@@ -1,5 +1,5 @@
 {
-  "intro": "Dokumenter er der, hvor dit team gemmer det, I skriver ned: planer, noter, spreadsheets, wireframes og hver fil, du uploader. Personer og agenter arbejder i de samme dokumenter med de samme adgangsregler, og hver ændring gemmes som en version, du kan gå tilbage til.",
+  "intro": "Dokumenter er der, hvor dit team gemmer det, I skriver ned: planer, noter, spreadsheets, websites, wireframes og hver fil, du uploader. Personer og agenter arbejder i de samme dokumenter med de samme adgangsregler, og hver ændring gemmes som en version, du kan gå tilbage til.",
   "sections": {
     "find": {
       "title": "Sådan finder du det",
@@ -74,11 +74,11 @@
       ]
     },
     "create": {
-      "title": "Opret et dokument, spreadsheet, en tabel eller wireframe",
+      "title": "Opret et dokument, spreadsheet, en tabel, et website eller en wireframe",
       "steps": [
         "Åbn mappen, hvor det skal ligge.",
-        "Tryk på <strong>Ny</strong>, og vælg <strong>Mappe</strong>, <strong>Dokument</strong>, <strong>Spreadsheet</strong>, <strong>Tabel</strong>, <strong>Wireframe</strong> eller <strong>Upload…</strong>.",
-        "Skriv en titel. Et nyt dokument åbner i editoren; et spreadsheet eller wireframe åbner klar til brug."
+        "Tryk på <strong>Ny</strong>, og vælg <strong>Mappe</strong>, <strong>Dokument</strong>, <strong>Spreadsheet</strong>, <strong>Tabel</strong>, <strong>Website</strong>, <strong>Wireframe</strong> eller <strong>Upload…</strong>.",
+        "Skriv en titel. Et nyt dokument åbner i editoren; et spreadsheet åbner klar til brug. Til et website eller en wireframe skriver du i stedet, hvad det skal bruges til."
       ],
       "after": [
         "Højreklik på en tom del af en mappe giver de samme valg. En tom mappe viser også knapper til dem, der hører til i den.",
@@ -123,23 +123,46 @@
         "Vælg en mappe, du kan skrive til. Den gemte fil får mappens adgangsregler, så kontrollér, hvem der kan læse den, før du gemmer."
       ]
     },
-    "htmlMockups": {
-      "title": "HTML-mockups",
+    "website": {
+      "title": "Design et website",
       "text": [
-        "Upload en selvstændig HTML-fil, hvis du allerede har en opsat side. Vælg en redigerbar wireframe for at skitsere flere sider, der deler komponenter; dens sider er skrevet i YAML. En agent kan redigere begge dele for dig.",
-        "Dokumenter viser HTML-mockups og wireframes i en indlejret forhåndsvisning. En HTML-fil har tre visninger: <strong>Preview</strong> viser siden, <strong>Code</strong> viser dens HTML i en editor, og <strong>Side by side</strong> viser begge dele, hvor siden opdateres, mens du skriver. Vælg <strong>Phone</strong> for at se siden i telefonbredde.",
-        "Hvis du vil ændre ordlyden uden at røre koden, trykker du på <strong>Edit text</strong> i Preview og skriver direkte på siden. JavaScript er slået fra, indtil du slår <strong>Interactive preview</strong> til; den kører en selvstændig HTML-fil, så du kan prøve dens knapper og funktioner.",
-        "For at få en agent til at ændre siden skal du skrive, hvad du vil have ændret, i chatten ved siden af den. På en bred skærm er chatten åben til venstre; <strong>Chat</strong> skjuler eller viser den. Samtalen er privat for dig. Ændringer gemmes i den samme kladde, indtil den udgives.",
+        "Beskriv det website, du vil have, og <strong>Web Designer</strong>, en af Nessies egne agenter, laver det foran dig. Du ændrer det på samme måde: sig, hvad der skal være anderledes, eller peg på det."
+      ],
+      "steps": [
+        "Vælg <strong>Opret</strong> → <strong>Website</strong>. I en mappe vælger du <strong>Ny</strong> → <strong>Website</strong>.",
+        "Sig, hvad websitet skal bruges til, og hvad der skal stå på det, eller start fra en idé. Tryk derefter på <strong>Design it</strong>.",
+        "Se siden blive skrevet oppefra og ned. Du kan allerede skrive den næste besked, mens den arbejder.",
+        "Bed om ændringer i chatten ved siden af siden. Den del, der ændres, er markeret på siden."
+      ],
+      "items": [
+        "<strong>Peg på en del.</strong> Tryk på <strong>Point & ask</strong>, klik på en overskrift, et billede eller en hel sektion, og sig, hvad der skal ændres ved den.",
+        "<strong>Tilføj dine egne billeder.</strong> Indsæt eller træk dem ind i chatten, og sig, hvor de hører hjemme. De gemmes i den samme mappe som siden.",
+        "<strong>Fortryd en ændring.</strong> <strong>Undo</strong> og <strong>Redo</strong> over siden virker på hele ændringer. Hver ændring står også i versionshistorikken.",
+        "<strong>Ret teksten selv.</strong> Tryk på <strong>Edit text</strong>, klik på en vilkårlig tekst på siden, og skriv.",
+        "<strong>Brug siden som en besøgende.</strong> <strong>Try it</strong> slår sidens knapper, menuer og formularer til. Intet, du skriver i en formular, bliver sendt.",
+        "<strong>Se den på andre skærme.</strong> Vælg <strong>Tablet</strong> eller <strong>Phone</strong> for at se siden i den bredde.",
+        "<strong>Vis den til andre.</strong> Del filen, og slå <strong>Anyone with the link can view</strong> til. Linket åbner selve siden, med billeder og typografi."
+      ],
+      "after": [
+        "Chatten er privat for dig. Siden deles med alle, der kan åbne filen, og de ser den også ændre sig.",
+        "På en telefon skiftes chatten og siden til at være på skærmen. Siden kommer frem, når der er noget at se, og <strong>Chat</strong> fører dig tilbage."
+      ]
+    },
+    "websiteCode": {
+      "title": "Sidens kode og sider, du allerede har",
+      "text": [
+        "Et website er her én HTML-fil. <strong>Code</strong> viser dens HTML i en editor, og <strong>Side by side</strong> viser koden og siden sammen, hvor siden opdateres, mens du skriver.",
+        "Upload en HTML-fil for at arbejde på en side, du allerede har. For at erstatte den med en ændret version vælger du <strong>Upload new version…</strong> i filens menu. Linket og versionshistorikken bevares.",
         "Når andre har filen åben, vises deres billeder i linjen over den, sammen med navnet på den, der ændrer den, herunder agenten. Deres ændringer vises, efterhånden som de gemmes.",
-        "Opdater en eksisterende mockup ved at vælge <strong>Upload new version…</strong> i filens menu og vælge den ændrede HTML-fil. Linket og versionshistorikken bevares.",
         "Hvis to personer redigerer det samme afsnit, sættes automatisk lagring på pause. Gennemgå begge ændringer i kodevisningen, og prøv at gemme igen."
       ]
     },
     "wireframes": {
       "title": "Wireframes",
       "text": [
-        "Vælg <strong>Ny</strong> → <strong>Wireframe</strong> for at skitsere et website eller en app. Følg links i forhåndsvisningen, eller brug <strong>Filer</strong> for at springe til en side. Hvis du ændrer <strong>Wireframe-stil</strong> til <strong>Kort</strong> eller <strong>Linjer</strong>, ændres den for alle, der åbner wireframen.",
-        "Tryk på <strong>Rediger med agent</strong>, og sig, hvad der skal ændres. Samtalen er privat for dig. Gemte ændringer vises for alle, der kan åbne wireframen."
+        "En wireframe er en enkel skitse af et website eller en app: hvad der står på hver side, og hvordan siderne hænger sammen, før nogen vælger farver. Vælg <strong>Ny</strong> → <strong>Wireframe</strong>, og beskriv den, som du ville beskrive et website. Siderne vises én efter én, mens de bliver tegnet.",
+        "Følg links i forhåndsvisningen, eller vælg en side på listen ved siden af. <strong>Point & ask</strong>, <strong>Undo</strong> og <strong>Redo</strong> virker som på et website. <strong>Cards</strong> og <strong>Lines</strong> ændrer, hvordan wireframen tegnes for alle, der åbner den, og <strong>Fullscreen</strong> viser en side for sig selv.",
+        "Samtalen er privat for dig. Gemte ændringer vises for alle, der kan åbne wireframen."
       ]
     },
     "wireframeImport": {
@@ -389,8 +412,12 @@
       "caption": "Opret et område: et navn, hvem der kan se det, og hvilke agenter der kan arbejde i det."
     },
     "newMenu": {
-      "alt": "Menuen Ny: Mappe, Dokument, Spreadsheet, Wireframe og Upload.",
-      "caption": "Ny tilføjer en mappe, et dokument, et spreadsheet eller et wireframe, eller uploader filer."
+      "alt": "Menuen Ny: Mappe, Dokument, Spreadsheet, Website, Wireframe og Upload.",
+      "caption": "Ny tilføjer en mappe, et dokument, et spreadsheet, et website eller en wireframe, eller uploader filer."
+    },
+    "website": {
+      "alt": "Et cafés website ved siden af chatten med Web Designer. Sidens overskrift er valgt, og beskeden “Gør det kortere, og centrer det” er ved at blive sendt.",
+      "caption": "Peg på en del af siden, og sig derefter, hvad der skal ændres ved den."
     },
     "archive": {
       "alt": "Et arkivs indhold vist i en dialog med en knap Pak ud.",

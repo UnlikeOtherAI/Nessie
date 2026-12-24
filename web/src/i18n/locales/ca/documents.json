@@ -1,5 +1,5 @@
 {
-  "intro": "Documents és on el teu equip guarda el que escriu: plans, notes, spreadsheets, maquetes i cada fitxer que puja. Les persones i els agents treballen als mateixos documents, amb les mateixes regles d'accés, i cada canvi es guarda com una versió a la qual pots tornar.",
+  "intro": "Documents és on el teu equip guarda el que escriu: plans, notes, spreadsheets, llocs web, maquetes i cada fitxer que puja. Les persones i els agents treballen als mateixos documents, amb les mateixes regles d’accés, i cada canvi es guarda com una versió a la qual pots tornar.",
   "sections": {
     "find": {
       "title": "On trobar-ho",
@@ -74,11 +74,11 @@
       ]
     },
     "create": {
-      "title": "Crea un document, un spreadsheet, una taula o una maqueta",
+      "title": "Crea un document, un spreadsheet, una taula, un lloc web o una maqueta",
       "steps": [
-        "Obre la carpeta on ha d'anar.",
-        "Prem <strong>Nou</strong> i tria <strong>Carpeta</strong>, <strong>Document</strong>, <strong>Spreadsheet</strong>, <strong>Taula</strong>, <strong>Maqueta</strong> o <strong>Puja…</strong>.",
-        "Escriu un títol. Un document nou s'obre a l'editor; un spreadsheet o una maqueta s'obre a punt per fer-los servir."
+        "Obre la carpeta on ha d’anar.",
+        "Prem <strong>Nou</strong> i tria <strong>Carpeta</strong>, <strong>Document</strong>, <strong>Spreadsheet</strong>, <strong>Taula</strong>, <strong>Lloc web</strong>, <strong>Maqueta</strong> o <strong>Puja…</strong>.",
+        "Escriu un títol. Un document nou s’obre a l’editor; un spreadsheet s’obre a punt per fer-lo servir. En un lloc web o una maqueta, digues en canvi per a què serveix."
       ],
       "after": [
         "En fer clic dret en una part buida d'una carpeta s'ofereixen les mateixes opcions. Una carpeta buida també mostra botons per a les que hi van.",
@@ -123,23 +123,46 @@
         "Tria una carpeta on puguis escriure. El fitxer desat adopta les regles d'accés de la carpeta, així que comprova qui el pot llegir abans de desar-lo."
       ]
     },
-    "htmlMockups": {
-      "title": "Maquetes en HTML",
+    "website": {
+      "title": "Dissenya un lloc web",
       "text": [
-        "Puja un fitxer HTML independent si ja tens una pàgina maquetada. Tria un wireframe per esbossar diverses pàgines que comparteixen components; les seves pàgines s’escriuen en YAML. Un agent pot editar-ne qualsevol dels dos per tu.",
-        "Documents mostra maquetes HTML i wireframes dins d’un marc de previsualització. Un fitxer HTML té tres vistes: <strong>Preview</strong> mostra la pàgina, <strong>Code</strong> mostra el seu HTML en un editor, i <strong>Side by side</strong> les mostra totes dues, amb la pàgina que s’actualitza mentre escrius. Tria <strong>Phone</strong> per veure la pàgina a l’amplada d’un telèfon.",
-        "Per canviar el text sense tocar el codi, prem <strong>Edit text</strong> a Preview i escriu a la pàgina. El JavaScript queda desactivat fins que activis la <strong>Interactive preview</strong>, que executa un fitxer HTML autocontingut perquè puguis provar els seus controls.",
-        "Per fer que un agent canviï la pàgina, escriu el que vols al xat que hi ha al costat. En pantalla ampla, el xat és obert a l’esquerra; <strong>Chat</strong> l’amaga o el mostra. La conversa és privada per a tu. Els canvis es desen al mateix esborrany fins que es publica.",
+        "Descriu el lloc web que vols i el <strong>Web Designer</strong>, un dels agents propis de Nessie, el crea davant teu. El canvies de la mateixa manera: digues què ha de ser diferent o assenyala-ho."
+      ],
+      "steps": [
+        "Tria <strong>Crea</strong> → <strong>Lloc web</strong>. En una carpeta, tria <strong>Nou</strong> → <strong>Lloc web</strong>.",
+        "Digues per a què serveix el lloc web i què hi ha de portar, o comença amb una idea d’exemple. Després prem <strong>Design it</strong>.",
+        "Mira com s’escriu la pàgina, de dalt a baix. Mentre treballa, ja pots escriure el missatge següent.",
+        "Demana canvis al xat que hi ha al costat de la pàgina. La part que canvia queda marcada a la pàgina."
+      ],
+      "items": [
+        "<strong>Assenyala una part.</strong> Prem <strong>Point & ask</strong>, fes clic en un títol, una imatge o una secció sencera i digues què ha de canviar.",
+        "<strong>Afegeix les teves imatges.</strong> Enganxa-les o deixa-les anar al xat i digues on van. Es desen a la mateixa carpeta que la pàgina.",
+        "<strong>Desfés un canvi.</strong> <strong>Undo</strong> i <strong>Redo</strong>, a sobre de la pàgina, actuen sobre canvis sencers. Cada canvi queda també a l’historial de versions.",
+        "<strong>Corregeix el text tu mateix.</strong> Prem <strong>Edit text</strong>, fes clic en qualsevol text de la pàgina i escriu.",
+        "<strong>Fes-la servir com un visitant.</strong> <strong>Try it</strong> activa els botons, els menús i els formularis de la pàgina. Res del que escriguis en un formulari s’envia.",
+        "<strong>Mira-la en altres pantalles.</strong> Tria <strong>Tablet</strong> o <strong>Phone</strong> per veure la pàgina amb aquesta amplada.",
+        "<strong>Ensenya-la a algú.</strong> Comparteix el fitxer i activa <strong>Anyone with the link can view</strong>. L’enllaç obre la pàgina mateixa, amb les seves imatges i estils."
+      ],
+      "after": [
+        "El xat és privat per a tu. La pàgina es comparteix amb tothom qui pugui obrir el fitxer, i també veuen com canvia.",
+        "En un telèfon, el xat i la pàgina es van alternant. La pàgina passa al davant quan hi ha alguna cosa per mirar, i <strong>Chat</strong> et torna a la conversa."
+      ]
+    },
+    "websiteCode": {
+      "title": "El codi de la pàgina i les pàgines que ja tens",
+      "text": [
+        "Aquí un lloc web és un únic fitxer HTML. <strong>Code</strong> mostra el seu HTML en un editor i <strong>Side by side</strong> mostra el codi i la pàgina junts, amb la pàgina que s’actualitza mentre escrius.",
+        "Puja un fitxer HTML per treballar en una pàgina que ja tens. Per substituir-la per una versió revisada, tria <strong>Upload new version…</strong> al menú del fitxer. L’enllaç i l’historial de versions es conserven.",
         "Quan altres persones tenen el fitxer obert, les seves fotos de perfil apareixen a la barra de sobre, juntament amb el nom de qui el canvia, també l’agent. Els seus canvis es mostren a mesura que es desen.",
-        "Per actualitzar una maqueta existent, tria <strong>Upload new version…</strong> al menú del fitxer i selecciona l’HTML revisat. L’enllaç i l’historial de versions es conserven.",
         "Si dues persones editen el mateix fragment, el desament automàtic s'atura. Revisa els dos canvis a la vista de codi i torna a provar de desar."
       ]
     },
     "wireframes": {
       "title": "Maquetes",
       "text": [
-        "Tria <strong>Nou</strong> → <strong>Wireframe</strong> per esbossar un lloc web o una aplicació. Segueix els enllaços de la previsualització o fes servir <strong>Fitxers</strong> per saltar a una pàgina. Canviar <strong>Estil del wireframe</strong> a <strong>Targetes</strong> o <strong>Línies</strong> el canvia per a tothom qui obri el wireframe.",
-        "Prem <strong>Edita amb l'agent</strong> i digues què vols canviar. La conversa és privada per a tu. Les edicions desades apareixen per a tothom qui pugui obrir el wireframe."
+        "Una maqueta és un esbós senzill d’un lloc web o d’una aplicació: què hi ha a cada pàgina i com s’enllacen les pàgines, abans que ningú triï els colors. Tria <strong>Nou</strong> → <strong>Maqueta</strong> i descriu-la, com descriuries un lloc web. Les pàgines apareixen una darrere l’altra a mesura que es dibuixen.",
+        "Segueix els enllaços de la previsualització o tria una pàgina de la llista del costat. <strong>Point & ask</strong>, <strong>Undo</strong> i <strong>Redo</strong> funcionen com en un lloc web. <strong>Cards</strong> i <strong>Lines</strong> canvien com es dibuixa la maqueta per a tothom qui l’obri, i <strong>Fullscreen</strong> mostra una pàgina sola.",
+        "La conversa és privada per a tu. Els canvis desats apareixen per a tothom qui pugui obrir la maqueta."
       ]
     },
     "wireframeImport": {
@@ -389,8 +412,12 @@
       "caption": "Crea un espai: un nom, qui el pot veure i quins agents hi poden treballar."
     },
     "newMenu": {
-      "alt": "El menú Nou: Carpeta, Document, Spreadsheet, Maqueta i Puja.",
-      "caption": "Nou afegeix una carpeta, un document, un spreadsheet o una maqueta, o puja fitxers."
+      "alt": "El menú Nou: Carpeta, Document, Spreadsheet, Lloc web, Maqueta i Puja.",
+      "caption": "Nou afegeix una carpeta, un document, un spreadsheet, un lloc web o una maqueta, o puja fitxers."
+    },
+    "website": {
+      "alt": "El lloc web d’una cafeteria obert al costat del xat amb el Web Designer. El títol de la pàgina està seleccionat i el missatge «Fes-ho més curt i centra-ho» està a punt d’enviar-se.",
+      "caption": "Assenyala una part de la pàgina i digues què ha de canviar."
     },
     "archive": {
       "alt": "El contingut d'un arxiu enumerat en un diàleg, amb un botó Desarxiva.",

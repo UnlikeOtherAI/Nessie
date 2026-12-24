@@ -412,8 +412,12 @@
       "caption": "Create a space: a name, who can see it and which agents can work in it."
     },
     "newMenu": {
-      "alt": "The New menu: Folder, Document, Spreadsheet, Wireframe and Upload.",
-      "caption": "New adds a folder, document, spreadsheet or wireframe, or uploads files."
+      "alt": "The New menu: Folder, Document, Spreadsheet, Website, Wireframe and Upload.",
+      "caption": "New adds a folder, document, spreadsheet, website or wireframe, or uploads files."
+    },
+    "website": {
+      "alt": "A café’s website open beside the chat with the Web Designer. The page’s heading is picked, and the message “Make this shorter and centre it” is about to be sent.",
+      "caption": "Point at a part of the page, then say what should change about it."
     },
     "archive": {
       "alt": "An archive's contents listed in a dialog, with an Unarchive button.",

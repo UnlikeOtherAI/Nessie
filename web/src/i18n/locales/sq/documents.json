@@ -1,5 +1,5 @@
 {
-  "intro": "Dokumentet është vendi ku ekipi juaj mban atë që shkruan: plane, shënime, spreadsheet-e, wireframe-e dhe çdo skedar që ngarkoni. Njerëzit dhe agjentët punojnë në të njëjtët dokumente, me të njëjtat rregulla qasjeje, dhe çdo ndryshim ruhet si version ku mund të ktheheni.",
+  "intro": "Dokumentet është vendi ku ekipi juaj mban atë që shkruan: plane, shënime, spreadsheet-e, sajte, wireframe-e dhe çdo skedar që ngarkoni. Njerëzit dhe agjentët punojnë në të njëjtët dokumente, me të njëjtat rregulla qasjeje, dhe çdo ndryshim ruhet si version ku mund të ktheheni.",
   "sections": {
     "find": {
       "title": "Ku ta gjeni",
@@ -74,11 +74,11 @@
       ]
     },
     "create": {
-      "title": "Krijoni një dokument, spreadsheet, tabelë ose wireframe",
+      "title": "Krijoni një dokument, spreadsheet, tabelë, sajt ose wireframe",
       "steps": [
         "Hapni dosjen ku duhet të shkojë.",
-        "Shtypni <strong>Të re</strong> dhe zgjidhni <strong>Dosje</strong>, <strong>Dokument</strong>, <strong>Spreadsheet</strong>, <strong>Tabelë</strong>, <strong>Wireframe</strong> ose <strong>Ngarko…</strong>.",
-        "Shkruani një titull. Një dokument i ri hapet në redaktues; një spreadsheet ose wireframe hapet gati për përdorim."
+        "Shtypni <strong>Të re</strong> dhe zgjidhni <strong>Dosje</strong>, <strong>Dokument</strong>, <strong>Spreadsheet</strong>, <strong>Tabelë</strong>, <strong>Sajt</strong>, <strong>Wireframe</strong> ose <strong>Ngarko…</strong>.",
+        "Shkruani një titull. Një dokument i ri hapet në redaktues; një spreadsheet hapet gati për përdorim. Për një sajt ose wireframe, në vend të kësaj thoni për çfarë shërben."
       ],
       "after": [
         "Klikimi me butonin e djathtë në një pjesë bosh të një dosjeje ofron të njëjtat zgjedhje. Një dosje bosh shfaq edhe butona për ato që mund të krijohen në të.",
@@ -123,23 +123,46 @@
         "Zgjidhni një dosje ku mund të shkruani. Skedari i ruajtur merr rregullat e qasjes së asaj dosjeje, prandaj kontrolloni kush mund ta lexojë para ruajtjes."
       ]
     },
-    "htmlMockups": {
-      "title": "Makete HTML",
+    "website": {
+      "title": "Dizajnoni një sajt",
       "text": [
-        "Ngarkoni një skedar HTML të pavarur nëse e keni tashmë një faqe të projektuar. Zgjidhni një wireframe për të skicuar disa faqe që ndajnë përbërës të përbashkët; faqet e tij shkruhen në YAML. Një agjent mund ta redaktojë cilindo prej tyre për ju.",
-        "Dokumentet i shfaqin maketet HTML dhe skicat në një kornizë të integruar për pamjen paraprake. Një skedar HTML ka tre pamje: <strong>Preview</strong> e shfaq faqen, <strong>Code</strong> e shfaq HTML-në e saj në një redaktor, dhe <strong>Side by side</strong> i shfaq të dyja, me faqen që përditësohet ndërsa shkruan. Zgjidh <strong>Phone</strong> për ta parë faqen në gjerësinë e një telefoni.",
-        "Për të ndryshuar tekstin pa prekur kodin, shtyp <strong>Edit text</strong> në Preview dhe shkruaj në faqe. JavaScript mbetet i çaktivizuar derisa të ndezësh <strong>Interactive preview</strong>, që ekzekuton një skedar HTML të pavarur, në mënyrë që të mund t'i provosh kontrollet e tij.",
-        "Për të ndryshuar faqen me agjentin, shkruani atë që dëshironi në bisedën pranë saj. Në ekran të gjerë biseda hapet në të majtë; <strong>Chat</strong> e fsheh ose e shfaq. Biseda është private për ju. Ndryshimet ruhen në të njëjtin draft deri në publikim.",
+        "Përshkruani sajtin që dëshironi dhe <strong>Web Designer</strong>, një nga agjentët e vetë Nessie-t, e bën para syve tuaj. Ndryshimet i kërkoni njësoj: thoni çfarë duhet të jetë ndryshe, ose tregojeni me shenjë."
+      ],
+      "steps": [
+        "Zgjidhni <strong>Krijo</strong> → <strong>Sajt</strong>. Në një dosje, zgjidhni <strong>E re</strong> → <strong>Sajt</strong>.",
+        "Thoni për çfarë shërben sajti dhe çfarë duhet të ketë, ose filloni nga një ide. Pastaj shtypni <strong>Design it</strong>.",
+        "Shikoni faqen duke u shkruar, nga lart poshtë. Mesazhin tjetër mund ta shkruani që tani, ndërsa ajo punon.",
+        "Kërkoni ndryshime në bisedën pranë faqes. Pjesa që ndryshon shënohet në faqe."
+      ],
+      "items": [
+        "<strong>Tregoni një pjesë.</strong> Shtypni <strong>Point & ask</strong>, klikoni një titull, një foto ose një seksion të tërë dhe thoni çfarë duhet të ndryshojë.",
+        "<strong>Shtoni fotot tuaja.</strong> Ngjitini ose hidhini në bisedë dhe thoni ku shkojnë. Ruhen në të njëjtën dosje me faqen.",
+        "<strong>Ktheni një ndryshim mbrapsht.</strong> <strong>Undo</strong> dhe <strong>Redo</strong> mbi faqe veprojnë mbi ndryshime të plota. Çdo ndryshim është edhe në historikun e versioneve.",
+        "<strong>Korrigjoni tekstin vetë.</strong> Shtypni <strong>Edit text</strong>, klikoni çdo tekst në faqe dhe shkruani.",
+        "<strong>Përdoreni si vizitor.</strong> <strong>Try it</strong> aktivizon butonat, menutë dhe formularët e faqes. Asgjë që shkruani në një formular nuk dërgohet.",
+        "<strong>Shikojeni në ekrane të tjera.</strong> Zgjidhni <strong>Tablet</strong> ose <strong>Phone</strong> për ta parë faqen në atë gjerësi.",
+        "<strong>Tregojani dikujt.</strong> Ndani skedarin dhe aktivizoni <strong>Anyone with the link can view</strong>. Lidhja hap vetë faqen, me fotot dhe stilet e saj."
+      ],
+      "after": [
+        "Biseda është private për ju. Faqja ndahet me këdo që mund ta hapë skedarin, dhe ata e shohin si ndryshon.",
+        "Në telefon biseda dhe faqja shfaqen me radhë. Faqja vjen përpara kur ka çfarë të shikohet, dhe <strong>Chat</strong> ju kthen mbrapsht."
+      ]
+    },
+    "websiteCode": {
+      "title": "Kodi i faqes dhe faqet që i keni tashmë",
+      "text": [
+        "Një sajt këtu është një skedar HTML. <strong>Code</strong> e shfaq HTML-në e tij në një redaktor, dhe <strong>Side by side</strong> i shfaq së bashku kodin dhe faqen, me faqen që përditësohet ndërsa shkruani.",
+        "Ngarkoni një skedar HTML për të punuar në një faqe që e keni tashmë. Për ta zëvendësuar me një të ndryshuar, zgjidhni <strong>Upload new version…</strong> nga menyja e skedarit. Lidhja dhe historiku i versioneve mbeten me skedarin.",
         "Kur të tjerë e kanë skedarin të hapur, fotografitë e tyre shfaqen në shiritin mbi të, bashkë me emrin e kujtdo që e ndryshon, përfshirë agjentin. Ndryshimet e tyre shfaqen ndërsa ruhen.",
-        "Për të përditësuar një maket ekzistues, zgjidh <strong>Upload new version…</strong> nga menyja e skedarit dhe përzgjidh skedarin HTML të ndryshuar. Lidhja dhe historiku i versioneve ruhen.",
         "Nëse dy persona ndryshojnë të njëjtën pjesë, ruajtja automatike pezullohet. Shqyrtoni të dyja ndryshimet në pamjen e kodit dhe provoni ta ruani përsëri."
       ]
     },
     "wireframes": {
       "title": "Wireframe-et",
       "text": [
-        "Zgjidhni <strong>E re</strong> → <strong>Wireframe</strong> për të skicuar një sajt ose aplikacion. Ndiqni lidhjet në pamjen paraprake ose përdorni <strong>Skedarët</strong> për të kaluar te një faqe. Ndryshimi i <strong>Stilit të wireframe-it</strong> në <strong>Karta</strong> ose <strong>Vija</strong> e ndryshon për këdo që hap wireframe-in.",
-        "Shtypni <strong>Redakto me agjent</strong> dhe thoni çfarë të ndryshojë. Biseda është private për ju. Redaktimet e ruajtura shfaqen për këdo që mund ta hapë wireframe-in."
+        "Një wireframe është një skicë e thjeshtë e një sajti ose aplikacioni: çfarë ka në çdo faqe dhe si lidhen faqet, para se dikush të zgjedhë ngjyra. Zgjidhni <strong>E re</strong> → <strong>Wireframe</strong> dhe përshkruajeni, siç do ta përshkruanit një sajt. Faqet shfaqen njëra pas tjetrës ndërsa vizatohen.",
+        "Ndiqni lidhjet në pamjen paraprake ose zgjidhni një faqe nga lista pranë saj. <strong>Point & ask</strong>, <strong>Undo</strong> dhe <strong>Redo</strong> funksionojnë si te sajti. <strong>Cards</strong> dhe <strong>Lines</strong> ndryshojnë mënyrën si vizatohet wireframe-i për këdo që e hap, ndërsa <strong>Fullscreen</strong> e shfaq një faqe më vete.",
+        "Biseda është private për ju. Ndryshimet e ruajtura shfaqen për këdo që mund ta hapë wireframe-in."
       ]
     },
     "wireframeImport": {
@@ -389,8 +412,12 @@
       "caption": "Krijo një hapësirë: një emër, kush mund ta shohë dhe cilët agjentë mund të punojnë në të."
     },
     "newMenu": {
-      "alt": "Menuja Të re: Dosje, Dokument, Spreadsheet, Wireframe dhe Ngarko.",
-      "caption": "Të re shton një dosje, dokument, spreadsheet ose wireframe, ose ngarkon skedarë."
+      "alt": "Menuja Të re: Dosje, Dokument, Spreadsheet, Sajt, Wireframe dhe Ngarko.",
+      "caption": "Të re shton një dosje, dokument, spreadsheet, sajt ose wireframe, ose ngarkon skedarë."
+    },
+    "website": {
+      "alt": "Sajti i një kafeneje i hapur pranë bisedës me Web Designer. Titulli i faqes është përzgjedhur dhe mesazhi “Bëje më të shkurtër dhe vëre në qendër” është gati të dërgohet.",
+      "caption": "Tregoni një pjesë të faqes, pastaj thoni çfarë duhet të ndryshojë."
     },
     "archive": {
       "alt": "Përmbajtja e një arkivi e listuar në një dialog, me një buton Hiq nga arkivi.",

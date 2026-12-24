@@ -1,5 +1,5 @@
 {
-  "intro": "Belgeler, ekibinizin yazılı olarak tuttuğu her şeyin yeridir: planlar, notlar, spreadsheet’ler, wireframe’ler ve yüklediğiniz her dosya. İnsanlar ve ajanlar aynı belgelerde, aynı erişim kurallarıyla çalışır ve her değişiklik, dönebileceğiniz bir sürüm olarak saklanır.",
+  "intro": "Belgeler, ekibinizin yazılı olarak tuttuğu her şeyin yeridir: planlar, notlar, spreadsheet’ler, web siteleri, wireframe’ler ve yüklediğiniz her dosya. İnsanlar ve ajanlar aynı belgelerde, aynı erişim kurallarıyla çalışır ve her değişiklik, dönebileceğiniz bir sürüm olarak saklanır.",
   "sections": {
     "find": {
       "title": "Nerede bulunur",
@@ -74,11 +74,11 @@
       ]
     },
     "create": {
-      "title": "Bir belge, spreadsheet, tablo ya da wireframe oluşturun",
+      "title": "Bir belge, spreadsheet, tablo, web sitesi ya da wireframe oluşturun",
       "steps": [
         "Belgenin gideceği klasörü açın.",
-        "<strong>Yeni</strong>’ye basın ve <strong>Klasör</strong>, <strong>Belge</strong>, <strong>Spreadsheet</strong>, <strong>Tablo</strong>, <strong>Wireframe</strong> ya da <strong>Yükle…</strong>’yi seçin.",
-        "Bir başlık yazın. Yeni bir belge düzenleyicide açılır; bir spreadsheet ya da wireframe ise kullanıma hazır olarak açılır."
+        "<strong>Yeni</strong>’ye basın ve <strong>Klasör</strong>, <strong>Belge</strong>, <strong>Spreadsheet</strong>, <strong>Tablo</strong>, <strong>Web sitesi</strong>, <strong>Wireframe</strong> ya da <strong>Yükle…</strong>’yi seçin.",
+        "Bir başlık yazın. Yeni bir belge düzenleyicide açılır; bir spreadsheet kullanıma hazır olarak açılır. Web sitesi ya da wireframe için başlık yerine ne işe yarayacağını anlatın."
       ],
       "after": [
         "Bir klasörün boş bir kısmına sağ tıklamak aynı seçenekleri sunar. Boş bir klasör, oraya ait olanlar için de düğmeler gösterir.",
@@ -123,23 +123,46 @@
         "Seçiçinde bir folder siz ebilir write içiçinde. The saved dosya takes that folder’s erişim rules, so check who ebilir read it before saving."
       ]
     },
-    "htmlMockups": {
-      "title": "HTML taslakları",
+    "website": {
+      "title": "Web sitesi tasarlayın",
       "text": [
-        "Zaten tasarlanmış bir sayfanız varsa bağımsız bir HTML dosyası yükleyin. Ortak bileşenleri paylaşan birkaç sayfayı taslak olarak çizmek için bir wireframe seçin; bu sayfalar YAML ile yazılır. Bir ajan, ikisinden birini sizin için düzenleyebilir.",
-        "Belgeler, HTML taslaklarını ve arayüz taslaklarını gömülü bir önizlemede gösterir. Bir HTML dosyasının üç görünümü vardır: <strong>Preview</strong> sayfayı gösterir, <strong>Code</strong> HTML’ini bir düzenleyicide gösterir, <strong>Side by side</strong> ikisini birlikte gösterir ve yazdıkça sayfa güncellenir. Sayfayı telefon genişliğinde görmek için <strong>Phone</strong> seçeneğini seçin.",
-        "Kodu değiştirmeden metni düzenlemek için Preview ekranında <strong>Edit text</strong> düğmesine basın ve sayfaya yazın. <strong>Interactive preview</strong> seçeneğini açana kadar JavaScript kapalı kalır; bu seçenek bağımsız bir HTML dosyasını çalıştırarak denetimlerini denemenizi sağlar.",
-        "Bir ajanın sayfayı değiştirmesi için, yanındaki sohbete ne istediğinizi yazın. Geniş ekranda sohbet solda açıktır; <strong>Chat</strong> onu gizler ya da gösterir. Sohbeti yalnızca siz görebilirsiniz. Düzenlemeler yayımlanana kadar aynı taslağa kaydedilir.",
+        "İstediğiniz web sitesini anlatın; Nessie’nin kendi ajanlarından biri olan <strong>Web Designer</strong> onu gözünüzün önünde yapsın. Değiştirmek de aynı şekilde olur: neyin farklı olması gerektiğini söyleyin ya da o kısmı gösterin."
+      ],
+      "steps": [
+        "<strong>Oluştur</strong> → <strong>Web sitesi</strong> seçeneğini seçin. Bir klasörün içindeyseniz <strong>Yeni</strong> → <strong>Web sitesi</strong> seçeneğini seçin.",
+        "Web sitesinin ne için olduğunu ve üzerinde neler olması gerektiğini söyleyin ya da hazır bir fikirle başlayın. Sonra <strong>Design it</strong> düğmesine basın.",
+        "Sayfanın yukarıdan aşağıya yazılışını izleyin. Ajan çalışırken sonraki mesajınızı şimdiden yazabilirsiniz.",
+        "Değişiklikleri sayfanın yanındaki sohbette isteyin. Değişen kısım sayfada işaretlenir."
+      ],
+      "items": [
+        "<strong>Bir kısmı gösterin.</strong> <strong>Point & ask</strong> düğmesine basın, bir başlığa, bir resme ya da bütün bir bölüme tıklayın ve onda neyin değişmesi gerektiğini söyleyin.",
+        "<strong>Kendi resimlerinizi ekleyin.</strong> Resimleri sohbete yapıştırın ya da bırakın ve nereye ait olduklarını söyleyin. Resimler sayfayla aynı klasöre kaydedilir.",
+        "<strong>Bir değişikliği geri alın.</strong> Sayfanın üstündeki <strong>Undo</strong> ve <strong>Redo</strong> bir değişikliği bütün olarak geri alır ya da yineler. Her değişiklik sürüm geçmişinde de durur.",
+        "<strong>Metni kendiniz düzeltin.</strong> <strong>Edit text</strong> düğmesine basın, sayfadaki herhangi bir yazıya tıklayın ve yazın.",
+        "<strong>Bir ziyaretçi gibi kullanın.</strong> <strong>Try it</strong>, sayfadaki düğmeleri, menüleri ve formları çalışır hâle getirir. Bir forma yazdığınız hiçbir şey gönderilmez.",
+        "<strong>Başka ekranlarda görün.</strong> Sayfayı o genişlikte görmek için <strong>Tablet</strong> ya da <strong>Phone</strong> seçeneğini seçin.",
+        "<strong>Birine gösterin.</strong> Dosyayı paylaşın ve <strong>Anyone with the link can view</strong> seçeneğini açın. Bağlantı, resimleri ve stilleriyle birlikte sayfanın kendisini açar."
+      ],
+      "after": [
+        "Sohbeti yalnızca siz görebilirsiniz. Sayfa, dosyayı açabilen herkesle paylaşılır ve onlar da sayfanın değiştiğini görür.",
+        "Telefonda sohbet ve sayfa sırayla görünür. İzlenecek bir şey olduğunda sayfa öne gelir, <strong>Chat</strong> sizi sohbete geri getirir."
+      ]
+    },
+    "websiteCode": {
+      "title": "Sayfanın kodu ve elinizde zaten olan sayfalar",
+      "text": [
+        "Burada bir web sitesi tek bir HTML dosyasıdır. <strong>Code</strong> HTML’ini bir düzenleyicide gösterir, <strong>Side by side</strong> ise kodu ve sayfayı birlikte gösterir; yazdıkça sayfa güncellenir.",
+        "Elinizde zaten olan bir sayfayla çalışmak için bir HTML dosyası yükleyin. Yerine güncellenmiş bir dosya koymak için dosya menüsünden <strong>Upload new version…</strong> seçeneğine tıklayın. Bağlantı ve sürüm geçmişi korunur.",
         "Dosyayı başkaları da açık tutuyorsa, onların profil resimleri üstündeki çubukta, değişiklik yapan herkesin adıyla birlikte görünür; ajan da dahil. Onların değişiklikleri kaydedildikçe görünür.",
-        "Var olan bir taslağı güncellemek için dosya menüsünden <strong>Upload new version…</strong> seçeneğine tıklayın ve güncellenmiş HTML dosyasını seçin. Bağlantı ve sürüm geçmişi korunur.",
         "İki kişi aynı bölümü düzenlerse otomatik kaydetme duraklatılır. Kod görünümünde iki değişikliği de gözden geçirin ve tekrar kaydetmeyi deneyin."
       ]
     },
     "wireframes": {
       "title": "Arayüz taslakları",
       "text": [
-        "Bir web sitesi veya uygulama taslağı oluşturmak için <strong>New</strong> → <strong>Wireframe</strong> seçeneğini kullanın. Sayfalar arasında geçmek için önizlemedeki bağlantıları veya <strong>Files</strong> menüsünü kullanın. <strong>Wireframe style</strong> menüsünden <strong>Cards</strong> ya da <strong>Lines</strong> görünümünü seçtiğinizde değişiklik taslağı açan herkese yansır.",
-        "Değişiklik istemek için <strong>Edit with agent</strong> seçeneğine tıklayın ve neyin değişmesini istediğinizi yazın. Sohbeti yalnızca siz görebilirsiniz. Kaydedilen değişiklikleri taslağa erişimi olan herkes görebilir."
+        "Wireframe, bir web sitesinin ya da uygulamanın sade bir taslağıdır: renklere karar verilmeden önce her sayfada neyin olduğunu ve sayfaların birbirine nasıl bağlandığını gösterir. <strong>Yeni</strong> → <strong>Wireframe</strong> seçeneğini seçin ve bir web sitesini anlatır gibi anlatın. Sayfalar çizildikçe birbiri ardına görünür.",
+        "Önizlemedeki bağlantıları izleyin ya da yanındaki listeden bir sayfa seçin. <strong>Point & ask</strong>, <strong>Undo</strong> ve <strong>Redo</strong> web sitesindekiyle aynı çalışır. <strong>Cards</strong> ve <strong>Lines</strong>, wireframe’in nasıl çizileceğini onu açan herkes için değiştirir; <strong>Fullscreen</strong> bir sayfayı tek başına gösterir.",
+        "Sohbeti yalnızca siz görebilirsiniz. Kaydedilen değişiklikleri wireframe’i açabilen herkes görebilir."
       ]
     },
     "wireframeImport": {
@@ -389,8 +412,12 @@
       "caption": "Alan oluşturun: bir ad, kimin görebileceği ve hangi ajanların içinde çalışabileceği."
     },
     "newMenu": {
-      "alt": "Yeni menüsü: Klasör, Belge, Spreadsheet, Wireframe ve Yükle.",
-      "caption": "Yeni, bir klasör, belge, spreadsheet ya da wireframe ekler ya da dosya yükler."
+      "alt": "Yeni menüsü: Klasör, Belge, Spreadsheet, Web sitesi, Wireframe ve Yükle.",
+      "caption": "Yeni, bir klasör, belge, spreadsheet, web sitesi ya da wireframe ekler ya da dosya yükler."
+    },
+    "website": {
+      "alt": "Bir kafenin web sitesi, Web Designer ile yapılan sohbetin yanında açık. Sayfanın başlığı seçili ve “Bunu kısalt ve ortala” mesajı gönderilmek üzere.",
+      "caption": "Sayfanın bir kısmını gösterin, sonra neyin değişmesi gerektiğini söyleyin."
     },
     "archive": {
       "alt": "Bir iletişim kutusunda listelenen bir arşivin içeriği ve bir Arşivden çıkar düğmesi.",

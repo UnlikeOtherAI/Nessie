@@ -1,5 +1,5 @@
 {
-  "intro": "Dokument är där ditt team sparar det det skriver ner: planer, anteckningar, spreadsheets, wireframes och varje fil du laddar upp. Personer och agenter arbetar i samma dokument, med samma åtkomstregler, och varje ändring sparas som en version du kan gå tillbaka till.",
+  "intro": "Dokument är där ditt team sparar det det skriver ner: planer, anteckningar, spreadsheets, webbplatser, wireframes och varje fil du laddar upp. Personer och agenter arbetar i samma dokument, med samma åtkomstregler, och varje ändring sparas som en version du kan gå tillbaka till.",
   "sections": {
     "find": {
       "title": "Så hittar du det",
@@ -74,11 +74,11 @@
       ]
     },
     "create": {
-      "title": "Skapa ett dokument, spreadsheet, tabell eller wireframe",
+      "title": "Skapa ett dokument, spreadsheet, tabell, webbplats eller wireframe",
       "steps": [
         "Öppna mappen där det ska ligga.",
-        "Tryck på <strong>Ny</strong> och välj <strong>Mapp</strong>, <strong>Dokument</strong>, <strong>Spreadsheet</strong>, <strong>Tabell</strong>, <strong>Wireframe</strong> eller <strong>Ladda upp…</strong>.",
-        "Skriv en titel. Ett nytt dokument öppnas i redigeraren; ett spreadsheet eller en wireframe öppnas redo att användas."
+        "Tryck på <strong>Ny</strong> och välj <strong>Mapp</strong>, <strong>Dokument</strong>, <strong>Spreadsheet</strong>, <strong>Tabell</strong>, <strong>Webbplats</strong>, <strong>Wireframe</strong> eller <strong>Ladda upp…</strong>.",
+        "Skriv en titel. Ett nytt dokument öppnas i redigeraren; ett spreadsheet öppnas redo att användas. För en webbplats eller en wireframe beskriver du i stället vad den ska användas till."
       ],
       "after": [
         "Ett högerklick på en tom del av en mapp visar samma val. En tom mapp visar också knappar för de val som hör hemma i den.",
@@ -123,23 +123,46 @@
         "Välj en mapp som du kan skriva till. Den sparade filen följer mappens åtkomstregler, så kontrollera vem som kan läsa den innan du sparar."
       ]
     },
-    "htmlMockups": {
-      "title": "HTML-mockuper",
+    "website": {
+      "title": "Designa en webbplats",
       "text": [
-        "Ladda upp en fristående HTML-fil om du redan har en utformad sida. Välj en redigerbar wireframe för att skissa flera sidor som delar komponenter; dess sidor är skrivna i YAML. En agent kan redigera båda åt dig.",
-        "Dokument visar HTML-mockuper och trådskisser i en inbäddad förhandsvisning. En HTML-fil har tre vyer: <strong>Preview</strong> visar sidan, <strong>Code</strong> visar dess HTML i en redigerare och <strong>Side by side</strong> visar båda, där sidan uppdateras medan du skriver. Välj <strong>Phone</strong> för att se sidan i telefonbredd.",
-        "Vill du ändra text utan att röra koden trycker du på <strong>Edit text</strong> i Preview och skriver direkt på sidan. JavaScript är avstängt tills du slår på <strong>Interactive preview</strong>, som kör en fristående HTML-fil så att du kan prova dess kontroller.",
-        "För att låta en agent ändra sidan skriver du vad du vill ändra i chatten bredvid den. På en bred skärm är chatten öppen till vänster; <strong>Chat</strong> döljer eller visar den. Konversationen är privat för dig. Ändringarna sparas i samma utkast tills det publiceras.",
+        "Beskriv webbplatsen du vill ha, så gör <strong>Web Designer</strong>, en av Nessies egna agenter, den inför dina ögon. Du ändrar den på samma sätt: säg vad som ska vara annorlunda, eller peka på det."
+      ],
+      "steps": [
+        "Välj <strong>Skapa</strong> → <strong>Webbplats</strong>. I en mapp väljer du <strong>Ny</strong> → <strong>Webbplats</strong>.",
+        "Säg vad webbplatsen ska användas till och vad som ska stå på den, eller utgå från en idé. Tryck sedan på <strong>Design it</strong>.",
+        "Se sidan skrivas, uppifrån och ner. Du kan redan skriva nästa meddelande medan den arbetar.",
+        "Be om ändringar i chatten bredvid sidan. Den del som ändras är markerad på sidan."
+      ],
+      "items": [
+        "<strong>Peka på en del.</strong> Tryck på <strong>Point & ask</strong>, klicka på en rubrik, en bild eller ett helt avsnitt och säg vad som ska ändras i den.",
+        "<strong>Lägg till egna bilder.</strong> Klistra in eller släpp dem i chatten och säg var de hör hemma. De sparas i samma mapp som sidan.",
+        "<strong>Ta tillbaka en ändring.</strong> <strong>Undo</strong> och <strong>Redo</strong> ovanför sidan fungerar på hela ändringar. Varje ändring finns också i versionshistoriken.",
+        "<strong>Rätta texten själv.</strong> Tryck på <strong>Edit text</strong>, klicka på valfri text på sidan och skriv.",
+        "<strong>Använd den som en besökare.</strong> <strong>Try it</strong> slår på sidans knappar, menyer och formulär. Inget du skriver i ett formulär skickas.",
+        "<strong>Se den på andra skärmar.</strong> Välj <strong>Tablet</strong> eller <strong>Phone</strong> för att se sidan i den bredden.",
+        "<strong>Visa den för någon.</strong> Dela filen och slå på <strong>Anyone with the link can view</strong>. Länken öppnar själva sidan, med bilder och stilar."
+      ],
+      "after": [
+        "Chatten är privat för dig. Sidan delas med alla som kan öppna filen, och de ser den ändras också.",
+        "På en telefon turas chatten och sidan om att visas. Sidan kommer fram när det finns något att titta på, och <strong>Chat</strong> tar dig tillbaka."
+      ]
+    },
+    "websiteCode": {
+      "title": "Sidans kod, och sidor du redan har",
+      "text": [
+        "En webbplats är här en enda HTML-fil. <strong>Code</strong> visar dess HTML i en redigerare, och <strong>Side by side</strong> visar koden och sidan tillsammans, där sidan uppdateras medan du skriver.",
+        "Ladda upp en HTML-fil för att arbeta med en sida du redan har. För att ersätta den med en reviderad version väljer du <strong>Upload new version…</strong> i filens meny. Länken och versionshistoriken bevaras.",
         "När andra har filen öppen visas deras profilbilder i fältet ovanför den, tillsammans med namnet på den som ändrar, agenten inräknad. Deras ändringar visas när de sparas.",
-        "Uppdatera en befintlig mockup genom att välja <strong>Upload new version…</strong> i filens meny och sedan välja den ändrade HTML-filen. Länken och versionshistoriken bevaras.",
         "Om två personer redigerar samma avsnitt pausas den automatiska sparningen. Granska båda ändringarna i kodvyn och försök spara igen."
       ]
     },
     "wireframes": {
       "title": "Wireframes",
       "text": [
-        "Välj <strong>Ny</strong> → <strong>Wireframe</strong> för att skissa en webbplats eller app. Följ länkar i förhandsvisningen eller använd <strong>Filer</strong> för att hoppa till en sida. Om du ändrar <strong>Wireframe-stil</strong> till <strong>Kort</strong> eller <strong>Linjer</strong> ändras den för alla som öppnar wireframen.",
-        "Tryck på <strong>Redigera med agent</strong> och säg vad som ska ändras. Konversationen är privat för dig. Sparade ändringar visas för alla som kan öppna wireframen."
+        "En wireframe är en enkel skiss av en webbplats eller app: vad som står på varje sida och hur sidorna hänger ihop, innan någon väljer färger. Välj <strong>Ny</strong> → <strong>Wireframe</strong> och beskriv den, som du skulle beskriva en webbplats. Sidorna dyker upp en efter en medan de ritas.",
+        "Följ länkar i förhandsvisningen eller välj en sida i listan bredvid. <strong>Point & ask</strong>, <strong>Undo</strong> och <strong>Redo</strong> fungerar som på en webbplats. <strong>Cards</strong> och <strong>Lines</strong> ändrar hur wireframen ritas för alla som öppnar den, och <strong>Fullscreen</strong> visar en sida för sig.",
+        "Konversationen är privat för dig. Sparade ändringar visas för alla som kan öppna wireframen."
       ]
     },
     "wireframeImport": {
@@ -389,8 +412,12 @@
       "caption": "Skapa ett utrymme: ett namn, vem som kan se det och vilka agenter som kan arbeta i det."
     },
     "newMenu": {
-      "alt": "Menyn Ny: Mapp, Dokument, Spreadsheet, Wireframe och Ladda upp.",
-      "caption": "Ny lägger till en mapp, ett dokument, ett spreadsheet eller en wireframe, eller laddar upp filer."
+      "alt": "Menyn Ny: Mapp, Dokument, Spreadsheet, Webbplats, Wireframe och Ladda upp.",
+      "caption": "Ny lägger till en mapp, ett dokument, ett spreadsheet, en webbplats eller en wireframe, eller laddar upp filer."
+    },
+    "website": {
+      "alt": "En cafés webbplats bredvid chatten med Web Designer. Sidans rubrik är markerad, och meddelandet ”Gör det kortare och centrera det” är på väg att skickas.",
+      "caption": "Peka på en del av sidan och säg sedan vad som ska ändras i den."
     },
     "archive": {
       "alt": "Ett arkivs innehåll listat i en dialog, med en knapp Packa upp.",

@@ -1,5 +1,5 @@
 {
-  "intro": "Dokumente ist der Ort, an dem Ihr Team festhält, was es niederschreibt: Pläne, Notizen, Spreadsheets, Wireframes und jede Datei, die Sie hochladen. Personen und Agenten arbeiten in denselben Dokumenten mit denselben Zugriffsregeln, und jede Änderung wird als Version aufbewahrt, zu der Sie zurückkehren können.",
+  "intro": "Dokumente ist der Ort, an dem Ihr Team festhält, was es niederschreibt: Pläne, Notizen, Spreadsheets, Websites, Wireframes und jede Datei, die Sie hochladen. Personen und Agenten arbeiten in denselben Dokumenten mit denselben Zugriffsregeln, und jede Änderung wird als Version aufbewahrt, zu der Sie zurückkehren können.",
   "sections": {
     "find": {
       "title": "Wo Sie es finden",
@@ -74,11 +74,11 @@
       ]
     },
     "create": {
-      "title": "Ein Dokument, ein Spreadsheet, eine Tabelle oder einen Wireframe anlegen",
+      "title": "Ein Dokument, ein Spreadsheet, eine Tabelle, eine Website oder einen Wireframe anlegen",
       "steps": [
         "Öffnen Sie den Ordner, in dem es liegen soll.",
-        "Drücken Sie <strong>Neu</strong> und wählen Sie <strong>Ordner</strong>, <strong>Dokument</strong>, <strong>Spreadsheet</strong>, <strong>Tabelle</strong>, <strong>Wireframe</strong> oder <strong>Hochladen…</strong>.",
-        "Geben Sie einen Titel ein. Ein neues Dokument öffnet sich im Editor; ein Spreadsheet oder ein Wireframe öffnet sich einsatzbereit."
+        "Drücken Sie <strong>Neu</strong> und wählen Sie <strong>Ordner</strong>, <strong>Dokument</strong>, <strong>Spreadsheet</strong>, <strong>Tabelle</strong>, <strong>Website</strong>, <strong>Wireframe</strong> oder <strong>Hochladen…</strong>.",
+        "Geben Sie einen Titel ein. Ein neues Dokument öffnet sich im Editor; ein Spreadsheet öffnet sich einsatzbereit. Bei einer Website oder einem Wireframe beschreiben Sie stattdessen, wofür Sie sie brauchen."
       ],
       "after": [
         "Ein Rechtsklick auf einen leeren Bereich eines Ordners bietet dieselben Möglichkeiten. Ein leerer Ordner zeigt außerdem Schaltflächen für die Typen, die hineingehören.",
@@ -123,23 +123,46 @@
         "Wählen Sie einen Ordner aus, in den Sie schreiben dürfen. Die gespeicherte Datei übernimmt die Zugriffsregeln dieses Ordners. Prüfen Sie daher vor dem Speichern, wer sie lesen kann."
       ]
     },
-    "htmlMockups": {
-      "title": "HTML-Mockups",
+    "website": {
+      "title": "Eine Website gestalten",
       "text": [
-        "Laden Sie eine eigenständige HTML-Datei hoch, wenn Sie bereits eine gestaltete Seite haben. Wählen Sie ein Wireframe, um mehrere Seiten mit gemeinsam genutzten Komponenten zu skizzieren; seine Seiten sind in YAML geschrieben. Beides kann ein Agent für Sie bearbeiten.",
-        "Dokumente zeigt HTML-Mockups und Wireframes in einem Vorschaufenster. Eine HTML-Datei hat drei Ansichten: <strong>Vorschau</strong> zeigt die Seite, <strong>Code</strong> zeigt ihr HTML in einem Editor und <strong>Nebeneinander</strong> zeigt beides, wobei sich die Seite beim Tippen aktualisiert. Mit <strong>Smartphone</strong> sehen Sie die Seite in der Breite eines Smartphones.",
-        "Um Text zu ändern, ohne den Code anzufassen, wählen Sie in der Vorschau <strong>Text bearbeiten</strong> und schreiben direkt auf der Seite. JavaScript bleibt ausgeschaltet, bis Sie <strong>Interaktive Vorschau</strong> einschalten. Sie führt eine eigenständige HTML-Datei aus, damit Sie deren Bedienelemente testen können.",
-        "Soll ein Agent die Seite ändern, schreiben Sie im Chat neben der Seite, was Sie möchten. Auf einem breiten Bildschirm ist der Chat links geöffnet; <strong>Chat</strong> blendet ihn aus oder ein. Die Unterhaltung ist nur für Sie sichtbar. Änderungen werden bis zur Veröffentlichung im selben Entwurf gespeichert.",
+        "Beschreiben Sie die gewünschte Website, und der <strong>Web Designer</strong>, einer der eigenen Agenten von Nessie, erstellt sie vor Ihren Augen. Änderungen machen Sie genauso: Sagen Sie, was anders sein soll, oder zeigen Sie darauf."
+      ],
+      "steps": [
+        "Wählen Sie <strong>Erstellen</strong> → <strong>Website</strong>. In einem Ordner wählen Sie <strong>Neu</strong> → <strong>Website</strong>.",
+        "Sagen Sie, wofür die Website gedacht ist und was darauf stehen soll, oder starten Sie mit einer Idee. Drücken Sie dann <strong>Gestalten</strong>.",
+        "Sehen Sie zu, wie die Seite von oben nach unten geschrieben wird. Sie können schon die nächste Nachricht schreiben, während gearbeitet wird.",
+        "Bitten Sie im Chat neben der Seite um Änderungen. Der Teil, der sich ändert, ist auf der Seite markiert."
+      ],
+      "items": [
+        "<strong>Auf einen Teil zeigen.</strong> Drücken Sie <strong>Zeigen & fragen</strong>, klicken Sie auf eine Überschrift, ein Bild oder einen ganzen Abschnitt und sagen Sie, was daran anders sein soll.",
+        "<strong>Eigene Bilder hinzufügen.</strong> Fügen Sie sie in den Chat ein oder ziehen Sie sie hinein und sagen Sie, wohin sie gehören. Sie werden im selben Ordner wie die Seite gespeichert.",
+        "<strong>Eine Änderung zurücknehmen.</strong> <strong>Rückgängig</strong> und <strong>Wiederholen</strong> über der Seite wirken auf ganze Änderungen. Jede Änderung steht außerdem im Versionsverlauf.",
+        "<strong>Den Wortlaut selbst korrigieren.</strong> Drücken Sie <strong>Text bearbeiten</strong>, klicken Sie auf einen beliebigen Text auf der Seite und tippen Sie.",
+        "<strong>Wie ein Besucher nutzen.</strong> <strong>Ausprobieren</strong> schaltet die Schaltflächen, Menüs und Formulare der Seite ein. Nichts, was Sie in ein Formular tippen, wird gesendet.",
+        "<strong>Auf anderen Bildschirmen ansehen.</strong> Wählen Sie <strong>Tablet</strong> oder <strong>Smartphone</strong>, um die Seite in dieser Breite zu sehen.",
+        "<strong>Jemandem zeigen.</strong> Teilen Sie die Datei und schalten Sie <strong>Alle mit dem Link können das Dokument ansehen</strong> ein. Der Link öffnet die Seite selbst, mit Bildern und Stilen."
+      ],
+      "after": [
+        "Der Chat ist nur für Sie sichtbar. Die Seite wird mit allen geteilt, die die Datei öffnen können; auch sie sehen die Änderungen entstehen.",
+        "Auf einem Smartphone wechseln sich Chat und Seite ab. Die Seite rückt nach vorn, wenn es etwas zu sehen gibt, und mit <strong>Chat</strong> kommen Sie zurück."
+      ]
+    },
+    "websiteCode": {
+      "title": "Der Code der Seite und vorhandene Seiten",
+      "text": [
+        "Eine Website besteht hier aus einer einzigen HTML-Datei. <strong>Code</strong> zeigt ihr HTML in einem Editor, und <strong>Nebeneinander</strong> zeigt Code und Seite zusammen, wobei sich die Seite beim Tippen aktualisiert.",
+        "Laden Sie eine HTML-Datei hoch, um an einer vorhandenen Seite zu arbeiten. Um sie durch eine überarbeitete Fassung zu ersetzen, wählen Sie im Dateimenü <strong>Neue Version hochladen…</strong>. Link und Versionsverlauf bleiben erhalten.",
         "Wenn andere die Datei geöffnet haben, erscheinen ihre Profilbilder in der Leiste darüber, zusammen mit dem Namen aller, die sie gerade ändern, auch des Agenten. Ihre Änderungen erscheinen, sobald sie gespeichert sind.",
-        "Um ein vorhandenes Mockup zu aktualisieren, wählen Sie im Dateimenü <strong>Neue Version hochladen…</strong> und dann die überarbeitete HTML-Datei. Link und Versionsverlauf bleiben erhalten.",
-        "Wenn zwei Personen dieselbe Stelle bearbeiten, pausiert das automatische Speichern. Prüfe beide Änderungen in der Codeansicht und versuche erneut zu speichern."
+        "Wenn zwei Personen dieselbe Stelle bearbeiten, pausiert das automatische Speichern. Prüfen Sie beide Änderungen in der Codeansicht und versuchen Sie erneut zu speichern."
       ]
     },
     "wireframes": {
       "title": "Wireframes",
       "text": [
-        "Wählen Sie <strong>Neu</strong> → <strong>Wireframe</strong>, um eine Website oder App zu skizzieren. Folgen Sie Links in der Vorschau oder verwenden Sie <strong>Dateien</strong>, um zu einer Seite zu springen. Wenn Sie den <strong>Wireframe-Stil</strong> in <strong>Karten</strong> oder <strong>Linien</strong> ändern, gilt das für alle, die das Wireframe öffnen.",
-        "Wählen Sie <strong>Mit Agent bearbeiten</strong> und beschreiben Sie die gewünschte Änderung. Die Unterhaltung ist nur für Sie sichtbar. Gespeicherte Änderungen werden allen angezeigt, die das Wireframe öffnen können."
+        "Ein Wireframe ist eine einfache Skizze einer Website oder App: was auf jeder Seite steht und wie die Seiten zusammenhängen, bevor jemand Farben auswählt. Wählen Sie <strong>Neu</strong> → <strong>Wireframe</strong> und beschreiben Sie es wie eine Website. Die Seiten erscheinen nacheinander, während sie gezeichnet werden.",
+        "Folgen Sie Links in der Vorschau oder wählen Sie eine Seite aus der Liste daneben. <strong>Zeigen & fragen</strong>, <strong>Rückgängig</strong> und <strong>Wiederholen</strong> funktionieren wie bei einer Website. <strong>Karten</strong> und <strong>Linien</strong> ändern, wie das Wireframe für alle gezeichnet wird, die es öffnen, und <strong>Vollbild</strong> zeigt eine Seite für sich allein.",
+        "Die Unterhaltung ist nur für Sie sichtbar. Gespeicherte Änderungen werden allen angezeigt, die das Wireframe öffnen können."
       ]
     },
     "wireframeImport": {
@@ -389,8 +412,12 @@
       "caption": "Bereich erstellen: ein Name, wer ihn sehen kann und welche Agenten darin arbeiten können."
     },
     "newMenu": {
-      "alt": "Das Menü Neu: Ordner, Dokument, Spreadsheet, Wireframe und Hochladen.",
-      "caption": "Neu legt einen Ordner, ein Dokument, ein Spreadsheet oder einen Wireframe an oder lädt Dateien hoch."
+      "alt": "Das Menü Neu: Ordner, Dokument, Spreadsheet, Website, Wireframe und Hochladen.",
+      "caption": "Neu legt einen Ordner, ein Dokument, ein Spreadsheet, eine Website oder einen Wireframe an oder lädt Dateien hoch."
+    },
+    "website": {
+      "alt": "Die Website eines Cafés neben dem Chat mit dem Web Designer. Die Überschrift der Seite ist ausgewählt, und die Nachricht „Bitte kürzer und zentriert“ wird gleich gesendet.",
+      "caption": "Zeigen Sie auf einen Teil der Seite und sagen Sie dann, was daran anders sein soll."
     },
     "archive": {
       "alt": "Der Inhalt eines Archivs in einem Dialog, mit einer Schaltfläche Entpacken.",

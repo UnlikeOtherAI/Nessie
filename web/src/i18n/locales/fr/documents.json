@@ -1,5 +1,5 @@
 {
-  "intro": "Documents est l’endroit où votre équipe conserve ce qu’elle consigne par écrit : plans, notes, spreadsheets, maquettes filaires et chaque fichier que vous téléversez. Personnes et agents travaillent dans les mêmes documents, avec les mêmes règles d’accès, et chaque modification est conservée sous forme de version à laquelle vous pouvez revenir.",
+  "intro": "Documents est l’endroit où votre équipe conserve ce qu’elle consigne par écrit : plans, notes, spreadsheets, sites web, maquettes filaires et chaque fichier que vous téléversez. Personnes et agents travaillent dans les mêmes documents, avec les mêmes règles d’accès, et chaque modification est conservée sous forme de version à laquelle vous pouvez revenir.",
   "sections": {
     "find": {
       "title": "Où le trouver",
@@ -74,11 +74,11 @@
       ]
     },
     "create": {
-      "title": "Créer un document, un spreadsheet, un tableau ou une maquette",
+      "title": "Créer un document, un spreadsheet, un tableau, un site web ou une maquette",
       "steps": [
         "Ouvrez le dossier où il doit aller.",
-        "Appuyez sur <strong>Nouveau</strong> et choisissez <strong>Dossier</strong>, <strong>Document</strong>, <strong>Spreadsheet</strong>, <strong>Tableau</strong>, <strong>Maquette</strong> ou <strong>Téléverser…</strong>.",
-        "Saisissez un titre. Un nouveau document s’ouvre dans l’éditeur ; un spreadsheet ou une maquette s’ouvre prêt à l’emploi."
+        "Appuyez sur <strong>Nouveau</strong> et choisissez <strong>Dossier</strong>, <strong>Document</strong>, <strong>Spreadsheet</strong>, <strong>Tableau</strong>, <strong>Site web</strong>, <strong>Wireframe</strong> ou <strong>Importer…</strong>.",
+        "Saisissez un titre. Un nouveau document s’ouvre dans l’éditeur ; un spreadsheet s’ouvre prêt à l’emploi. Pour un site web ou un wireframe, dites plutôt à quoi il sert."
       ],
       "after": [
         "Un clic droit sur une zone vide d’un dossier propose les mêmes choix. Un dossier vide affiche aussi des boutons pour les types qui s’y ajoutent.",
@@ -123,23 +123,46 @@
         "Choisissez un dossier dans lequel vous pouvez écrire. Le fichier enregistré suit les règles d’accès de ce dossier, alors vérifiez qui peut le lire avant de l’enregistrer."
       ]
     },
-    "htmlMockups": {
-      "title": "Maquettes HTML",
+    "website": {
+      "title": "Concevoir un site web",
       "text": [
-        "Importez un fichier HTML autonome si vous avez déjà une page mise en forme. Choisissez un wireframe pour esquisser plusieurs pages qui partagent des composants. Ses pages sont écrites en YAML. Un agent peut modifier l’un comme l’autre pour vous.",
-        "Documents affiche les maquettes HTML et les wireframes dans un cadre d’aperçu intégré. Un fichier HTML a trois affichages : <strong>Aperçu</strong> montre la page, <strong>Code</strong> montre son HTML dans un éditeur et <strong>Côte à côte</strong> montre les deux, la page se mettant à jour pendant que vous tapez. Choisissez <strong>Téléphone</strong> pour voir la page à la largeur d’un téléphone.",
-        "Pour modifier un texte sans toucher au code, appuyez sur <strong>Modifier le texte</strong> dans Aperçu et tapez sur la page. JavaScript reste désactivé tant que vous n’activez pas <strong>Aperçu interactif</strong>, qui exécute un fichier HTML autonome pour vous permettre d’essayer ses commandes.",
-        "Pour qu’un agent modifie la page, écrivez ce que vous voulez dans la discussion à côté d’elle. Sur un écran large, la discussion est ouverte à gauche. <strong>Discussion</strong> la masque ou l’affiche. La conversation est privée pour vous. Les modifications sont enregistrées dans le même brouillon jusqu’à sa publication.",
+        "Décrivez le site web que vous voulez et le <strong>Web Designer</strong>, l’un des agents de Nessie, le réalise sous vos yeux. Vous le modifiez de la même façon : dites ce qui doit changer, ou pointez-le."
+      ],
+      "steps": [
+        "Choisissez <strong>Créer</strong> → <strong>Site web</strong>. Dans un dossier, choisissez <strong>Nouveau</strong> → <strong>Site web</strong>.",
+        "Dites à quoi sert le site web et ce qu’il doit contenir, ou partez d’une idée proposée. Appuyez ensuite sur <strong>Concevoir</strong>.",
+        "Regardez la page s’écrire, de haut en bas. Vous pouvez déjà écrire le message suivant pendant qu’il travaille.",
+        "Demandez des changements dans la discussion à côté de la page. La partie qui change est marquée sur la page."
+      ],
+      "items": [
+        "<strong>Pointez une partie.</strong> Appuyez sur <strong>Pointer et demander</strong>, cliquez sur un titre, une image ou une section entière, et dites ce qui doit changer.",
+        "<strong>Ajoutez vos propres images.</strong> Collez-les ou déposez-les dans la discussion et dites où elles vont. Elles sont enregistrées dans le même dossier que la page.",
+        "<strong>Revenez sur un changement.</strong> <strong>Annuler</strong> et <strong>Rétablir</strong>, au-dessus de la page, agissent sur des changements entiers. Chaque changement figure aussi dans l’historique des versions.",
+        "<strong>Corrigez le texte vous-même.</strong> Appuyez sur <strong>Modifier le texte</strong>, cliquez sur n’importe quel texte de la page et tapez.",
+        "<strong>Utilisez-la comme un visiteur.</strong> <strong>Essayer</strong> active les boutons, les menus et les formulaires de la page. Rien de ce que vous saisissez dans un formulaire n’est envoyé.",
+        "<strong>Voyez-la sur d’autres écrans.</strong> Choisissez <strong>Tablette</strong> ou <strong>Téléphone</strong> pour voir la page à cette largeur.",
+        "<strong>Montrez-la à quelqu’un.</strong> Partagez le fichier et activez <strong>Toute personne disposant du lien peut consulter le document</strong>. Le lien ouvre la page elle-même, avec ses images et ses styles."
+      ],
+      "after": [
+        "La discussion est privée pour vous. La page est partagée avec tous ceux qui peuvent ouvrir le fichier, et ils la voient changer eux aussi.",
+        "Sur un téléphone, la discussion et la page passent tour à tour. La page passe devant quand il y a quelque chose à regarder, et <strong>Discussion</strong> vous ramène à la conversation."
+      ]
+    },
+    "websiteCode": {
+      "title": "Le code de la page et les pages que vous avez déjà",
+      "text": [
+        "Ici, un site web est un seul fichier HTML. <strong>Code</strong> montre son HTML dans un éditeur et <strong>Côte à côte</strong> montre le code et la page ensemble, la page se mettant à jour pendant que vous tapez.",
+        "Importez un fichier HTML pour travailler sur une page que vous avez déjà. Pour la remplacer par une version révisée, choisissez <strong>Importer une nouvelle version…</strong> dans le menu du fichier. Le lien et l’historique des versions sont conservés.",
         "Quand d’autres personnes ont le fichier ouvert, leurs photos apparaissent dans la barre au-dessus, avec le nom de la personne qui le modifie, y compris l’agent. Leurs modifications apparaissent au fur et à mesure qu’elles sont enregistrées.",
-        "Pour mettre à jour une maquette existante, choisissez <strong>Importer une nouvelle version…</strong> dans le menu du fichier et sélectionnez le fichier HTML révisé. Le lien et l’historique des versions sont conservés.",
         "Si deux personnes modifient le même passage, l’enregistrement automatique se met en pause. Vérifiez les deux modifications dans la vue du code, puis relancez l’enregistrement."
       ]
     },
     "wireframes": {
       "title": "Maquettes filaires",
       "text": [
-        "Choisissez <strong>Nouveau</strong> → <strong>Wireframe</strong> pour esquisser un site web ou une application. Suivez les liens dans la prévisualisation ou utilisez <strong>Fichiers</strong> pour passer à une page. Changer <strong>Style de wireframe</strong> en <strong>Cartes</strong> ou <strong>Lignes</strong> le modifie pour tous ceux qui ouvrent le wireframe.",
-        "Appuyez sur <strong>Modifier avec agent</strong> et dites ce qu’il faut changer. La conversation est privée pour vous. Les modifications enregistrées apparaissent pour tous ceux qui peuvent ouvrir le wireframe."
+        "Une maquette filaire est une esquisse simple d’un site web ou d’une application : ce qu’il y a sur chaque page et comment les pages sont reliées, avant que personne ne choisisse les couleurs. Choisissez <strong>Nouveau</strong> → <strong>Wireframe</strong> et décrivez-la, comme vous décririez un site web. Les pages apparaissent l’une après l’autre à mesure qu’elles sont dessinées.",
+        "Suivez les liens dans la prévisualisation ou choisissez une page dans la liste à côté. <strong>Pointer et demander</strong>, <strong>Annuler</strong> et <strong>Rétablir</strong> fonctionnent comme sur un site web. <strong>Cartes</strong> et <strong>Lignes</strong> changent la façon dont la maquette est dessinée pour tous ceux qui l’ouvrent, et <strong>Plein écran</strong> affiche une page seule.",
+        "La conversation est privée pour vous. Les modifications enregistrées apparaissent pour tous ceux qui peuvent ouvrir le wireframe."
       ]
     },
     "wireframeImport": {
@@ -389,8 +412,12 @@
       "caption": "Créer un espace : un nom, qui peut le voir et quels agents peuvent y travailler."
     },
     "newMenu": {
-      "alt": "Le menu Nouveau : Dossier, Document, Spreadsheet, Maquette et Téléverser.",
-      "caption": "Nouveau ajoute un dossier, un document, un spreadsheet ou une maquette, ou téléverse des fichiers."
+      "alt": "Le menu Nouveau : Dossier, Document, Spreadsheet, Site web, Wireframe et Importer.",
+      "caption": "Nouveau ajoute un dossier, un document, un spreadsheet, un site web ou une maquette, ou importe des fichiers."
+    },
+    "website": {
+      "alt": "Le site web d’un café ouvert à côté de la discussion avec le Web Designer. Le titre de la page est sélectionné et le message « Raccourcis ceci et centre-le » est sur le point d’être envoyé.",
+      "caption": "Pointez une partie de la page, puis dites ce qui doit changer."
     },
     "archive": {
       "alt": "Le contenu d’une archive listé dans une fenêtre, avec un bouton Extraire.",

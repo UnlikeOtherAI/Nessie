@@ -1,5 +1,5 @@
 {
-  "intro": "Dokumentit on paikka, jonne tiimisi kirjaa asiansa: suunnitelmat, muistiinpanot, spreadsheetit, wireframet ja jokainen lataamasi tiedosto. Ihmiset ja agentit työskentelevät samoissa dokumenteissa samoilla käyttöoikeussäännöillä, ja jokainen muutos tallentuu versiona, johon voit palata.",
+  "intro": "Dokumentit on paikka, jonne tiimisi kirjaa asiansa: suunnitelmat, muistiinpanot, spreadsheetit, verkkosivustot, wireframet ja jokainen lataamasi tiedosto. Ihmiset ja agentit työskentelevät samoissa dokumenteissa samoilla käyttöoikeussäännöillä, ja jokainen muutos tallentuu versiona, johon voit palata.",
   "sections": {
     "find": {
       "title": "Mistä sen löytää",
@@ -74,11 +74,11 @@
       ]
     },
     "create": {
-      "title": "Luo dokumentti, spreadsheet, tietotaulu tai wireframe",
+      "title": "Luo dokumentti, spreadsheet, tietotaulu, verkkosivusto tai wireframe",
       "steps": [
         "Avaa kansio, johon sen pitää tulla.",
-        "Paina <strong>Uusi</strong> ja valitse <strong>Kansio</strong>, <strong>Dokumentti</strong>, <strong>Spreadsheet</strong>, <strong>Tietotaulu</strong>, <strong>Wireframe</strong> tai <strong>Lataa…</strong>.",
-        "Kirjoita nimi. Uusi dokumentti avautuu editoriin; spreadsheet tai wireframe avautuu valmiina käytettäväksi."
+        "Paina <strong>Uusi</strong> ja valitse <strong>Kansio</strong>, <strong>Dokumentti</strong>, <strong>Spreadsheet</strong>, <strong>Tietotaulu</strong>, <strong>Verkkosivusto</strong>, <strong>Wireframe</strong> tai <strong>Lataa…</strong>.",
+        "Kirjoita nimi. Uusi dokumentti avautuu editoriin; spreadsheet avautuu valmiina käytettäväksi. Verkkosivustolle tai wireframelle kerro sen sijaan, mihin sitä tarvitaan."
       ],
       "after": [
         "Napsauttamalla hiiren oikealla kansion tyhjää kohtaa saat samat vaihtoehdot. Tyhjä kansio näyttää myös painikkeet niille, jotka sinne kuuluvat.",
@@ -123,23 +123,46 @@
         "Valitse kansio, johon voit kirjoittaa. Tallennettu tiedosto ottaa kyseisen kansion käyttöoikeussäännöt, joten tarkista, kuka voi lukea sen ennen tallentamista."
       ]
     },
-    "htmlMockups": {
-      "title": "HTML-mallit",
+    "website": {
+      "title": "Suunnittele verkkosivusto",
       "text": [
-        "Lataa erillinen HTML-tiedosto, jos sinulla on jo suunniteltu sivu. Valitse rautalankamalli, jos haluat hahmotella useita sivuja, joilla on yhteisiä komponentteja; sen sivut kirjoitetaan YAML-muodossa. Agentti voi muokata kumpaa tahansa puolestasi.",
-        "Dokumentit näyttää HTML-mallit ja rautalankamallit upotetussa esikatselussa. HTML-tiedostolla on kolme näkymää: <strong>Preview</strong> näyttää sivun, <strong>Code</strong> näyttää sen HTML-koodin editorissa ja <strong>Side by side</strong> näyttää molemmat, ja sivu päivittyy kirjoittaessasi. Valitse <strong>Phone</strong> nähdäksesi sivun puhelimen leveydellä.",
-        "Jos haluat muuttaa sanamuotoja koskematta koodiin, paina Preview-näkymässä <strong>Edit text</strong> -painiketta ja kirjoita suoraan sivulle. JavaScript on pois päältä, kunnes kytket päälle <strong>Interactive preview</strong> -tilan, joka suorittaa itsenäisen HTML-tiedoston, jotta voit kokeilla sen toimintoja.",
-        "Jos haluat agentin muuttavan sivua, kirjoita, mitä haluat, sen vieressä olevaan chatiin. Leveällä näytöllä chat on auki vasemmalla; <strong>Chat</strong> piilottaa tai näyttää sen. Keskustelu on sinulle yksityinen. Muutokset tallentuvat samaan luonnokseen, kunnes se julkaistaan.",
+        "Kuvaile haluamasi verkkosivusto, niin <strong>Web Designer</strong>, yksi Nessien omista agenteista, tekee sen silmiesi edessä. Muutat sitä samalla tavalla: kerro, mitä pitäisi olla toisin, tai osoita kohtaa."
+      ],
+      "steps": [
+        "Valitse <strong>Luo</strong> → <strong>Verkkosivusto</strong>. Kansiossa valitse <strong>Uusi</strong> → <strong>Verkkosivusto</strong>.",
+        "Kerro, mihin verkkosivusto on tarkoitettu ja mitä sillä pitää olla, tai aloita ideasta. Paina sitten <strong>Design it</strong>.",
+        "Seuraa, kun sivu kirjoitetaan ylhäältä alas. Voit kirjoittaa seuraavan viestin jo sillä aikaa, kun työ on kesken.",
+        "Pyydä muutoksia sivun vieressä olevassa chatissa. Muuttuva kohta merkitään sivulle."
+      ],
+      "items": [
+        "<strong>Osoita kohtaa.</strong> Paina <strong>Point & ask</strong>, napsauta otsikkoa, kuvaa tai kokonaista osiota ja kerro, mitä siinä pitää muuttaa.",
+        "<strong>Lisää omat kuvasi.</strong> Liitä tai pudota ne chattiin ja kerro, mihin ne kuuluvat. Ne tallennetaan samaan kansioon kuin sivu.",
+        "<strong>Peru muutos.</strong> Sivun yläpuolella olevat <strong>Undo</strong> ja <strong>Redo</strong> koskevat kokonaisia muutoksia. Jokainen muutos on myös versiohistoriassa.",
+        "<strong>Korjaa sanamuotoja itse.</strong> Paina <strong>Edit text</strong>, napsauta mitä tahansa tekstiä sivulla ja kirjoita.",
+        "<strong>Käytä sitä kuin vierailija.</strong> <strong>Try it</strong> kytkee päälle sivun painikkeet, valikot ja lomakkeet. Lomakkeeseen kirjoittamaasi ei lähetetä mihinkään.",
+        "<strong>Katso se muilla näytöillä.</strong> Valitse <strong>Tablet</strong> tai <strong>Phone</strong>, niin näet sivun sillä leveydellä.",
+        "<strong>Näytä se jollekulle.</strong> Jaa tiedosto ja kytke päälle <strong>Anyone with the link can view</strong>. Linkki avaa itse sivun kuvineen ja tyyleineen."
+      ],
+      "after": [
+        "Chat on yksityinen sinulle. Sivu on jaettu kaikille, jotka voivat avata tiedoston, ja he näkevät sen muuttuvan myös.",
+        "Puhelimessa chat ja sivu vuorottelevat. Sivu tulee esiin, kun siinä on jotain katsottavaa, ja <strong>Chat</strong> tuo sinut takaisin."
+      ]
+    },
+    "websiteCode": {
+      "title": "Sivun koodi ja jo olemassa olevat sivut",
+      "text": [
+        "Verkkosivusto on täällä yksi HTML-tiedosto. <strong>Code</strong> näyttää sen HTML-koodin editorissa ja <strong>Side by side</strong> näyttää koodin ja sivun yhdessä, ja sivu päivittyy kirjoittaessasi.",
+        "Lataa HTML-tiedosto, jos haluat työstää jo olemassa olevaa sivua. Korvaa se muokatulla versiolla valitsemalla tiedoston valikosta <strong>Upload new version…</strong>. Linkki ja versiohistoria säilyvät.",
         "Kun muilla on tiedosto auki, heidän profiilikuvansa näkyvät sen yläpuolella olevassa palkissa sekä sen henkilön nimi, joka muuttaa tiedostoa, agentti mukaan lukien. Muutokset näkyvät, kun ne tallennetaan.",
-        "Päivitä olemassa oleva malli valitsemalla tiedoston valikosta <strong>Upload new version…</strong> ja sitten muokattu HTML-tiedosto. Linkki ja versiohistoria säilyvät.",
         "Jos kaksi henkilöä muokkaa samaa kohtaa, automaattinen tallennus keskeytyy. Tarkista molemmat muutokset koodinäkymässä ja yritä tallentaa uudelleen."
       ]
     },
     "wireframes": {
       "title": "Wireframe-mallit",
       "text": [
-        "Valitse <strong>Uusi</strong> → <strong>Wireframe</strong> luonnostellaksesi verkkosivuston tai sovelluksen. Seuraa esikatselussa olevia linkkejä tai siirry sivulle käyttämällä <strong>Tiedostot</strong>. Kun muutat <strong>Wireframe style</strong> -tyylin <strong>Cards</strong>- tai <strong>Lines</strong>-muotoon, se muuttaa sen kaikille, jotka avaavat metallikehyksen.",
-        "Paina <strong>Muokkaa agentin kanssa</strong> ja sano, mitä haluat muuttaa. Keskustelu on sinulle yksityinen. Tallennetut muokkaukset näkyvät kaikille, jotka voivat avata rautalankakehyksen."
+        "Wireframe on yksinkertainen luonnos verkkosivustosta tai sovelluksesta: mitä kullakin sivulla on ja miten sivut liittyvät toisiinsa, ennen kuin kukaan valitsee värejä. Valitse <strong>Uusi</strong> → <strong>Wireframe</strong> ja kuvaile se niin kuin kuvailisit verkkosivuston. Sivut ilmestyvät yksi kerrallaan sitä mukaa kuin ne piirretään.",
+        "Seuraa esikatselussa olevia linkkejä tai valitse sivu vieressä olevasta luettelosta. <strong>Point & ask</strong>, <strong>Undo</strong> ja <strong>Redo</strong> toimivat kuten verkkosivustossa. <strong>Cards</strong> ja <strong>Lines</strong> muuttavat wireframen piirtotapaa kaikille, jotka sen avaavat, ja <strong>Fullscreen</strong> näyttää sivun yksinään.",
+        "Keskustelu on sinulle yksityinen. Tallennetut muokkaukset näkyvät kaikille, jotka voivat avata wireframen."
       ]
     },
     "wireframeImport": {
@@ -389,8 +412,12 @@
       "caption": "Luo tila: nimi, kuka sen näkee ja mitkä agentit voivat työskennellä siinä."
     },
     "newMenu": {
-      "alt": "Uusi-valikko: Kansio, Dokumentti, Spreadsheet, Wireframe ja Lataa.",
-      "caption": "Uusi lisää kansion, dokumentin, spreadsheetin tai wireframen, tai lataa tiedostoja."
+      "alt": "Uusi-valikko: Kansio, Dokumentti, Spreadsheet, Verkkosivusto, Wireframe ja Lataa.",
+      "caption": "Uusi lisää kansion, dokumentin, spreadsheetin, verkkosivuston tai wireframen, tai lataa tiedostoja."
+    },
+    "website": {
+      "alt": "Kahvilan verkkosivusto avattuna Web Designerin kanssa käytävän chatin vieressä. Sivun otsikko on valittu, ja viesti ”Lyhennä tätä ja keskitä se” on lähdössä.",
+      "caption": "Osoita sivun kohtaa ja kerro, mitä siinä pitää muuttaa."
     },
     "archive": {
       "alt": "Arkiston sisältö luetteloituna ikkunassa, ja painike Pura arkisto.",

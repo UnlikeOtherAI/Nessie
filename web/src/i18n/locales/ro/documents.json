@@ -1,5 +1,5 @@
 {
-  "intro": "Documente este locul în care echipa dvs. păstrează ce scrie: planuri, note, spreadsheet-uri, machete wireframe și fiecare fișier pe care îl încărcați. Persoanele și agenții lucrează în aceleași documente, cu aceleași reguli de acces, iar fiecare modificare se păstrează ca versiune la care vă puteți întoarce.",
+  "intro": "Documente este locul în care echipa dvs. păstrează ce scrie: planuri, note, spreadsheet-uri, site-uri web, machete wireframe și fiecare fișier pe care îl încărcați. Persoanele și agenții lucrează în aceleași documente, cu aceleași reguli de acces, iar fiecare modificare se păstrează ca versiune la care vă puteți întoarce.",
   "sections": {
     "find": {
       "title": "Unde îl găsiți",
@@ -74,11 +74,11 @@
       ]
     },
     "create": {
-      "title": "Creați un document, un spreadsheet, o tabelă sau un wireframe",
+      "title": "Creați un document, un spreadsheet, o tabelă, un site web sau un wireframe",
       "steps": [
         "Deschideți dosarul în care trebuie să ajungă.",
-        "Apăsați <strong>Nou</strong> și alegeți <strong>Dosar</strong>, <strong>Document</strong>, <strong>Spreadsheet</strong>, <strong>Tabelă</strong>, <strong>Wireframe</strong> sau <strong>Încărcați…</strong>.",
-        "Scrieți un titlu. Un document nou se deschide în editor; un spreadsheet sau un wireframe se deschide gata de folosit."
+        "Apăsați <strong>Nou</strong> și alegeți <strong>Dosar</strong>, <strong>Document</strong>, <strong>Spreadsheet</strong>, <strong>Tabelă</strong>, <strong>Site web</strong>, <strong>Wireframe</strong> sau <strong>Încărcați…</strong>.",
+        "Scrieți un titlu. Un document nou se deschide în editor; un spreadsheet se deschide gata de folosit. Pentru un site web sau un wireframe, spuneți în schimb la ce folosește."
       ],
       "after": [
         "Un clic dreapta pe o porțiune goală a unui dosar oferă aceleași alegeri. Un dosar gol afișează și butoane pentru cele care se pot crea în el.",
@@ -123,23 +123,46 @@
         "Alegeți un folder în care puteți scrie. Fișierul salvat preia regulile de acces ale acelui folder, așa că verificați cine îl poate citi înainte de a salva."
       ]
     },
-    "htmlMockups": {
-      "title": "Machete HTML",
+    "website": {
+      "title": "Proiectați un site web",
       "text": [
-        "Încărcați un fișier HTML independent dacă aveți deja o pagină concepută. Alegeți un wireframe pentru a schița mai multe pagini care au componente comune; paginile lui sunt scrise în YAML. Un agent poate edita pentru dumneavoastră oricare dintre cele două.",
-        "Documente afișează machetele HTML și wireframe-urile într-o previzualizare încorporată. Un fișier HTML are trei vizualizări: <strong>Preview</strong> arată pagina, <strong>Code</strong> arată HTML-ul ei într-un editor, iar <strong>Side by side</strong> arată pe amândouă, pagina actualizându-se pe măsură ce scrieți. Alegeți <strong>Phone</strong> ca să vedeți pagina la lățimea unui telefon.",
-        "Ca să schimbați textul fără să atingeți codul, apăsați <strong>Edit text</strong> în Preview și scrieți direct pe pagină. JavaScript rămâne oprit până când porniți <strong>Interactive preview</strong>, care rulează un fișier HTML independent, ca să puteți încerca comenzile lui.",
-        "Pentru a cere unui agent să modifice pagina, scrieți ce doriți în chatul de lângă ea. Pe un ecran larg, chatul este deschis în stânga; <strong>Chat</strong> îl ascunde sau îl afișează. Conversația este privată pentru dumneavoastră. Modificările se salvează în aceeași schiță până la publicare.",
+        "Descrieți site-ul web dorit, iar <strong>Web Designer</strong>, unul dintre agenții Nessie, îl realizează în fața dumneavoastră. Îl schimbați în același fel: spuneți ce ar trebui să fie altfel sau arătați spre el."
+      ],
+      "steps": [
+        "Alegeți <strong>Creați</strong> → <strong>Site web</strong>. Într-un dosar, alegeți <strong>Nou</strong> → <strong>Site web</strong>.",
+        "Spuneți la ce folosește site-ul web și ce ar trebui să conțină, sau porniți de la o idee de exemplu. Apoi apăsați <strong>Design it</strong>.",
+        "Priviți cum este scrisă pagina, de sus în jos. Cât timp lucrează, puteți scrie deja următorul mesaj.",
+        "Cereți modificări în chatul de lângă pagină. Partea care se schimbă este marcată pe pagină."
+      ],
+      "items": [
+        "<strong>Arătați spre o parte.</strong> Apăsați <strong>Point & ask</strong>, faceți clic pe un titlu, o imagine sau o secțiune întreagă și spuneți ce trebuie schimbat.",
+        "<strong>Adăugați propriile imagini.</strong> Lipiți-le sau trageți-le în chat și spuneți unde se potrivesc. Se salvează în același dosar cu pagina.",
+        "<strong>Anulați o modificare.</strong> <strong>Undo</strong> și <strong>Redo</strong>, deasupra paginii, lucrează cu modificări întregi. Fiecare modificare apare și în istoricul versiunilor.",
+        "<strong>Corectați singuri textul.</strong> Apăsați <strong>Edit text</strong>, faceți clic pe orice text din pagină și scrieți.",
+        "<strong>Folosiți-o ca un vizitator.</strong> <strong>Try it</strong> pornește butoanele, meniurile și formularele paginii. Nimic din ce scrieți într-un formular nu este trimis.",
+        "<strong>Vedeți-o pe alte ecrane.</strong> Alegeți <strong>Tablet</strong> sau <strong>Phone</strong> ca să vedeți pagina la lățimea respectivă.",
+        "<strong>Arătați-o cuiva.</strong> Partajați fișierul și activați <strong>Anyone with the link can view</strong>. Linkul deschide chiar pagina, cu imaginile și stilurile ei."
+      ],
+      "after": [
+        "Chatul este privat pentru dumneavoastră. Pagina este partajată cu toți cei care pot deschide fișierul, iar ei o văd schimbându-se.",
+        "Pe un telefon, chatul și pagina se alternează. Pagina vine în față când e ceva de urmărit, iar <strong>Chat</strong> vă readuce la conversație."
+      ]
+    },
+    "websiteCode": {
+      "title": "Codul paginii și paginile pe care le aveți deja",
+      "text": [
+        "Aici, un site web este un singur fișier HTML. <strong>Code</strong> arată HTML-ul lui într-un editor, iar <strong>Side by side</strong> arată codul și pagina împreună, pagina actualizându-se pe măsură ce scrieți.",
+        "Încărcați un fișier HTML ca să lucrați la o pagină pe care o aveți deja. Pentru a o înlocui cu una revizuită, alegeți <strong>Upload new version…</strong> din meniul fișierului. Linkul și istoricul versiunilor rămân împreună cu fișierul.",
         "Când alți oameni au fișierul deschis, pozele lor apar în bara de deasupra lui, împreună cu numele celui care îl modifică, inclusiv agentul. Modificările lor apar pe măsură ce sunt salvate.",
-        "Pentru a actualiza o machetă existentă, alegeți <strong>Upload new version…</strong> din meniul fișierului și selectați fișierul HTML revizuit. Linkul și istoricul versiunilor se păstrează.",
         "Dacă două persoane editează același pasaj, salvarea automată se întrerupe. Verifică ambele modificări în vizualizarea codului și încearcă din nou să salvezi."
       ]
     },
     "wireframes": {
       "title": "Wireframe-uri",
       "text": [
-        "Alegeți <strong>New</strong> → <strong>Wireframe</strong> pentru a schița un site web sau o aplicație. Urmați linkurile din previzualizare sau utilizați <strong>Files</strong> pentru a sări la o pagină. Schimbarea stilului <strong>Wireframe</strong> în <strong>Cards</strong> sau <strong>Lines</strong> îl schimbă pentru toți cei care deschid wireframe.",
-        "Apăsați <strong>Edit cu agent</strong> și spuneți ce să schimbați. Conversația este privată pentru tine. Editările salvate apar pentru toți cei care pot deschide wireframe-ul."
+        "Un wireframe este o schiță simplă a unui site web sau a unei aplicații: ce se află pe fiecare pagină și cum sunt legate paginile, înainte ca cineva să aleagă culorile. Alegeți <strong>Nou</strong> → <strong>Wireframe</strong> și descrieți-l, așa cum ați descrie un site web. Paginile apar una după alta, pe măsură ce sunt desenate.",
+        "Urmați linkurile din previzualizare sau alegeți o pagină din lista de alături. <strong>Point & ask</strong>, <strong>Undo</strong> și <strong>Redo</strong> funcționează ca la un site web. <strong>Cards</strong> și <strong>Lines</strong> schimbă felul în care este desenat wireframe-ul pentru toți cei care îl deschid, iar <strong>Fullscreen</strong> arată o pagină singură.",
+        "Conversația este privată pentru dumneavoastră. Modificările salvate apar pentru toți cei care pot deschide wireframe-ul."
       ]
     },
     "wireframeImport": {
@@ -389,8 +412,12 @@
       "caption": "Creați un spațiu: un nume, cine îl poate vedea și ce agenți pot lucra în el."
     },
     "newMenu": {
-      "alt": "Meniul Nou: Dosar, Document, Spreadsheet, Wireframe și Încarcă.",
-      "caption": "Nou adaugă un dosar, un document, un spreadsheet sau un wireframe, ori încarcă fișiere."
+      "alt": "Meniul Nou: Dosar, Document, Spreadsheet, Site web, Wireframe și Încarcă.",
+      "caption": "Nou adaugă un dosar, un document, un spreadsheet, un site web sau un wireframe, ori încarcă fișiere."
+    },
+    "website": {
+      "alt": "Site-ul web al unei cafenele deschis lângă chatul cu Web Designer. Titlul paginii este selectat, iar mesajul „Fă-l mai scurt și centrează-l” este pe punctul de a fi trimis.",
+      "caption": "Arătați spre o parte a paginii, apoi spuneți ce trebuie schimbat."
     },
     "archive": {
       "alt": "Conținutul unei arhive, listat într-un dialog, cu un buton Dezarhivează.",

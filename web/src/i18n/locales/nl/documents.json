@@ -1,5 +1,5 @@
 {
-  "intro": "Documenten is waar je team bewaart wat het opschrijft: plannen, notities, spreadsheets, wireframes en elk bestand dat je uploadt. Mensen en agents werken in dezelfde documenten, met dezelfde toegangsregels, en elke wijziging wordt bewaard als een versie waarnaar je kunt terugkeren.",
+  "intro": "Documenten is waar je team bewaart wat het opschrijft: plannen, notities, spreadsheets, websites, wireframes en elk bestand dat je uploadt. Mensen en agents werken in dezelfde documenten, met dezelfde toegangsregels, en elke wijziging wordt bewaard als een versie waarnaar je kunt terugkeren.",
   "sections": {
     "find": {
       "title": "Waar je het vindt",
@@ -74,11 +74,11 @@
       ]
     },
     "create": {
-      "title": "Een document, spreadsheet, tabel of wireframe maken",
+      "title": "Een document, spreadsheet, tabel, website of wireframe maken",
       "steps": [
         "Open de map waar het moet komen.",
-        "Druk op <strong>Nieuw</strong> en kies <strong>Map</strong>, <strong>Document</strong>, <strong>Spreadsheet</strong>, <strong>Tabel</strong>, <strong>Wireframe</strong> of <strong>Uploaden…</strong>.",
-        "Typ een titel. Een nieuw document opent in de editor; een spreadsheet of wireframe opent klaar om te gebruiken."
+        "Druk op <strong>Nieuw</strong> en kies <strong>Map</strong>, <strong>Document</strong>, <strong>Spreadsheet</strong>, <strong>Tabel</strong>, <strong>Website</strong>, <strong>Wireframe</strong> of <strong>Uploaden…</strong>.",
+        "Typ een titel. Een nieuw document opent in de editor; een spreadsheet opent klaar om te gebruiken. Bij een website of wireframe zeg je in plaats daarvan waar het voor is."
       ],
       "after": [
         "Met de rechtermuisknop op een leeg deel van een map krijg je dezelfde keuzes. Een lege map toont ook knoppen voor de keuzes die erin horen.",
@@ -123,23 +123,46 @@
         "Kies een map waarin je mag schrijven. Het opgeslagen bestand krijgt de toegangsregels van die map, dus controleer vóór het opslaan wie het kan lezen."
       ]
     },
-    "htmlMockups": {
-      "title": "HTML-mock-ups",
+    "website": {
+      "title": "Een website ontwerpen",
       "text": [
-        "Upload een zelfstandig HTML-bestand als je al een ontworpen pagina hebt. Kies een wireframe om meerdere pagina’s te schetsen die onderdelen delen; de pagina’s ervan zijn geschreven in YAML. Een agent kan een van beide voor je bewerken.",
-        "Documenten toont HTML-mock-ups en wireframes in een ingesloten voorbeeldvenster. Een HTML-bestand heeft drie weergaven: <strong>Preview</strong> toont de pagina, <strong>Code</strong> toont de HTML in een editor, en <strong>Side by side</strong> toont beide, waarbij de pagina meeverandert terwijl je typt. Kies <strong>Phone</strong> om de pagina in de breedte van een telefoon te zien.",
-        "Om tekst te wijzigen zonder de code aan te raken, druk je in Preview op <strong>Edit text</strong> en typ je op de pagina. JavaScript blijft uit totdat je <strong>Interactive preview</strong> aanzet; die voert een zelfstandig HTML-bestand uit, zodat je de bedieningselementen ervan kunt uitproberen.",
-        "Om een agent de pagina te laten wijzigen, schrijf je wat je wilt in de chat ernaast. Op een breed scherm staat de chat links open; <strong>Chat</strong> verbergt of toont hem. Het gesprek is alleen van jou. Wijzigingen worden in hetzelfde concept opgeslagen totdat je het publiceert.",
+        "Beschrijf de website die je wilt, en de <strong>Web Designer</strong>, een van de eigen agents van Nessie, maakt hem voor je ogen. Je wijzigt hem op dezelfde manier: zeg wat er anders moet, of wijs het aan."
+      ],
+      "steps": [
+        "Kies <strong>Aanmaken</strong> → <strong>Website</strong>. In een map kies je <strong>Nieuw</strong> → <strong>Website</strong>.",
+        "Zeg waar de website voor is en wat erop moet komen, of begin met een idee. Druk dan op <strong>Design it</strong>.",
+        "Kijk hoe de pagina van boven naar beneden wordt geschreven. Je kunt al het volgende bericht typen terwijl het bezig is.",
+        "Vraag om wijzigingen in de chat naast de pagina. Het onderdeel dat verandert, is op de pagina gemarkeerd."
+      ],
+      "items": [
+        "<strong>Wijs een onderdeel aan.</strong> Druk op <strong>Point & ask</strong>, klik op een kop, een afbeelding of een hele sectie en zeg wat daaraan moet veranderen.",
+        "<strong>Voeg je eigen afbeeldingen toe.</strong> Plak of sleep ze in de chat en zeg waar ze horen. Ze worden bewaard in dezelfde map als de pagina.",
+        "<strong>Maak een wijziging ongedaan.</strong> <strong>Undo</strong> en <strong>Redo</strong> boven de pagina werken op hele wijzigingen. Elke wijziging staat ook in de versiegeschiedenis.",
+        "<strong>Verbeter de tekst zelf.</strong> Druk op <strong>Edit text</strong>, klik op een willekeurige tekst op de pagina en typ.",
+        "<strong>Gebruik de pagina als een bezoeker.</strong> <strong>Try it</strong> zet de knoppen, menu’s en formulieren van de pagina aan. Wat je in een formulier typt, wordt niet verzonden.",
+        "<strong>Bekijk de pagina op andere schermen.</strong> Kies <strong>Tablet</strong> of <strong>Phone</strong> om de pagina in die breedte te zien.",
+        "<strong>Laat het aan iemand zien.</strong> Deel het bestand en zet <strong>Anyone with the link can view</strong> aan. De link opent de pagina zelf, met afbeeldingen en opmaak."
+      ],
+      "after": [
+        "De chat is alleen van jou. De pagina wordt gedeeld met iedereen die het bestand kan openen, en zij zien hem ook veranderen.",
+        "Op een telefoon wisselen de chat en de pagina elkaar af. De pagina komt naar voren als er iets te zien is, en met <strong>Chat</strong> ga je terug."
+      ]
+    },
+    "websiteCode": {
+      "title": "De code van de pagina, en pagina’s die je al hebt",
+      "text": [
+        "Een website bestaat hier uit één HTML-bestand. <strong>Code</strong> toont de HTML in een editor, en <strong>Side by side</strong> toont de code en de pagina samen, waarbij de pagina meeverandert terwijl je typt.",
+        "Upload een HTML-bestand om te werken aan een pagina die je al hebt. Om het te vervangen door een aangepaste versie kies je in het bestandsmenu <strong>Upload new version…</strong>. De link en versiegeschiedenis blijven behouden.",
         "Wanneer anderen het bestand open hebben, verschijnen hun profielfoto’s in de balk erboven, samen met de naam van wie het wijzigt, ook de agent. Hun wijzigingen zijn zichtbaar zodra ze worden opgeslagen.",
-        "Kies in het bestandsmenu <strong>Upload new version…</strong> om een bestaande mock-up bij te werken en selecteer het aangepaste HTML-bestand. De link en versiegeschiedenis blijven behouden.",
         "Als twee mensen dezelfde passage bewerken, pauzeert automatisch opslaan. Bekijk beide wijzigingen in de codeweergave en probeer opnieuw op te slaan."
       ]
     },
     "wireframes": {
       "title": "Wireframes",
       "text": [
-        "Kies <strong>Nieuw</strong> → <strong>Wireframe</strong> om een website of app te schetsen. Volg links in het voorbeeld of gebruik <strong>Bestanden</strong> om naar een pagina te springen. Verandert <strong>Wireframe-stijl</strong> in <strong>Kaarten</strong> of <strong>Lijnen</strong>, dan verandert dat voor iedereen die het wireframe opent.",
-        "Druk op <strong>Bewerken met agent</strong> en zeg wat er moet veranderen. Het gesprek is alleen van jou. Opgeslagen bewerkingen verschijnen voor iedereen die het wireframe kan openen."
+        "Een wireframe is een eenvoudige schets van een website of app: wat er op elke pagina staat en hoe de pagina’s samenhangen, voordat iemand kleuren kiest. Kies <strong>Nieuw</strong> → <strong>Wireframe</strong> en beschrijf het zoals je een website zou beschrijven. De pagina’s verschijnen een voor een terwijl ze worden getekend.",
+        "Volg links in het voorbeeld of kies een pagina uit de lijst ernaast. <strong>Point & ask</strong>, <strong>Undo</strong> en <strong>Redo</strong> werken zoals bij een website. <strong>Cards</strong> en <strong>Lines</strong> veranderen hoe het wireframe wordt getekend voor iedereen die het opent, en <strong>Fullscreen</strong> toont een pagina op zichzelf.",
+        "Het gesprek is alleen van jou. Opgeslagen wijzigingen verschijnen voor iedereen die het wireframe kan openen."
       ]
     },
     "wireframeImport": {
@@ -389,8 +412,12 @@
       "caption": "Een ruimte maken: een naam, wie haar kan zien en welke agents erin kunnen werken."
     },
     "newMenu": {
-      "alt": "Het menu Nieuw: Map, Document, Spreadsheet, Wireframe en Uploaden.",
-      "caption": "Nieuw voegt een map, document, spreadsheet of wireframe toe, of uploadt bestanden."
+      "alt": "Het menu Nieuw: Map, Document, Spreadsheet, Website, Wireframe en Uploaden.",
+      "caption": "Nieuw voegt een map, document, spreadsheet, website of wireframe toe, of uploadt bestanden."
+    },
+    "website": {
+      "alt": "De website van een café naast de chat met de Web Designer. De kop van de pagina is aangewezen en het bericht “Maak dit korter en centreer het” wordt zo verzonden.",
+      "caption": "Wijs een onderdeel van de pagina aan en zeg dan wat daaraan moet veranderen."
     },
     "archive": {
       "alt": "De inhoud van een archief in een venster, met een knop Uitpakken.",

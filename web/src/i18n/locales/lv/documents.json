@@ -1,5 +1,5 @@
 {
-  "intro": "Dokumenti ir vieta, kur jūsu komanda glabā to, ko uzraksta: plānus, piezīmes, spreadsheets, maketus un katru augšupielādēto failu. Personas un aģenti strādā vienos un tajos pašos dokumentos ar tiem pašiem piekļuves noteikumiem, un katra izmaiņa tiek saglabāta kā versija, uz kuru var atgriezties.",
+  "intro": "Dokumenti ir vieta, kur jūsu komanda glabā to, ko uzraksta: plānus, piezīmes, spreadsheets, vietnes, maketus un katru augšupielādēto failu. Personas un aģenti strādā vienos un tajos pašos dokumentos ar tiem pašiem piekļuves noteikumiem, un katra izmaiņa tiek saglabāta kā versija, uz kuru var atgriezties.",
   "sections": {
     "find": {
       "title": "Kur to atrast",
@@ -74,11 +74,11 @@
       ]
     },
     "create": {
-      "title": "Izveidojiet dokumentu, spreadsheet, tabulu vai maketu",
+      "title": "Izveidojiet dokumentu, spreadsheet, tabulu, vietni vai maketu",
       "steps": [
         "Atveriet mapi, kurā tam jāatrodas.",
-        "Nospiediet <strong>Jauns</strong> un izvēlieties <strong>Mape</strong>, <strong>Dokuments</strong>, <strong>Spreadsheet</strong>, <strong>Tabula</strong>, <strong>Makets</strong> vai <strong>Augšupielādēt…</strong>.",
-        "Ierakstiet nosaukumu. Jauns dokuments atveras redaktorā; spreadsheet vai makets atveras gatavs lietošanai."
+        "Nospiediet <strong>Jauns</strong> un izvēlieties <strong>Mape</strong>, <strong>Dokuments</strong>, <strong>Spreadsheet</strong>, <strong>Tabula</strong>, <strong>Vietne</strong>, <strong>Makets</strong> vai <strong>Augšupielādēt…</strong>.",
+        "Ierakstiet nosaukumu. Jauns dokuments atveras redaktorā; spreadsheet atveras gatavs lietošanai. Vietnei vai maketam tā vietā pasakiet, kam tas paredzēts."
       ],
       "after": [
         "Ar peles labo pogu noklikšķinot uz tukšas mapes vietas, piedāvā tās pašas izvēles. Tukša mape arī rāda pogas tām izvēlēm, kas tajā ietilpst.",
@@ -123,23 +123,46 @@
         "Izvēlieties mapi, kurā varat rakstīt. Saglabātais fails pārņem šīs mapes piekļuves noteikumus, tāpēc pirms saglabāšanas pārbaudiet, kas to var lasīt."
       ]
     },
-    "htmlMockups": {
-      "title": "HTML maketi",
+    "website": {
+      "title": "Izveidojiet vietnes dizainu",
       "text": [
-        "Augšupielādējiet atsevišķu HTML failu, ja jums jau ir noformēta lapa. Izvēlieties wireframe, lai uzskicētu vairākas lapas, kas kopīgo komponentus; tās lapas ir rakstītas YAML formātā. Aģents var jūsu vietā rediģēt jebkuru no tiem.",
-        "Dokumentos HTML maketi un karkasi tiek rādīti iegultā priekšskatījuma rāmī. HTML failam ir trīs skati: <strong>Preview</strong> rāda lapu, <strong>Code</strong> rāda tās HTML kodu redaktorā, bet <strong>Side by side</strong> rāda abus kopā, un lapa atjaunojas, kamēr rakstāt. Izvēlieties <strong>Phone</strong>, lai redzētu lapu tālruņa platumā.",
-        "Lai mainītu tekstu, neskarot kodu, nospiediet <strong>Edit text</strong> režīmā Preview un rakstiet tieši lapā. JavaScript paliek izslēgts, līdz ieslēdzat <strong>Interactive preview</strong>, kas palaiž pašpietiekamu HTML failu, lai varētu izmēģināt tā vadīklas.",
-        "Lai aģents mainītu lapu, uzrakstiet, ko vēlaties, tās blakus esošajā tērzēšanā. Platā ekrānā tērzēšana ir atvērta pa kreisi; <strong>Chat</strong> to paslēpj vai parāda. Saruna ir privāta jums. Līdz publicēšanai izmaiņas tiek saglabātas tajā pašā melnrakstā.",
+        "Aprakstiet vietni, kādu vēlaties, un <strong>Web Designer</strong>, viens no paša Nessie aģentiem, izveido to jūsu acu priekšā. Jūs to mainiet tāpat: pasakiet, kam jābūt citādi, vai norādiet uz to."
+      ],
+      "steps": [
+        "Izvēlieties <strong>Izveidot</strong> → <strong>Vietne</strong>. Mapē izvēlieties <strong>Jauns</strong> → <strong>Vietne</strong>.",
+        "Pasakiet, kam vietne paredzēta un kas tajā jābūt, vai sāciet no idejas. Pēc tam nospiediet <strong>Design it</strong>.",
+        "Skatieties, kā lapa tiek rakstīta no augšas uz leju. Nākamo ziņu varat rakstīt jau tad, kamēr darbs turpinās.",
+        "Lūdziet izmaiņas tērzēšanā blakus lapai. Mainītā daļa tiek atzīmēta lapā."
+      ],
+      "items": [
+        "<strong>Norādiet uz daļu.</strong> Nospiediet <strong>Point & ask</strong>, noklikšķiniet uz virsraksta, attēla vai visas sadaļas un pasakiet, kas tajā jāmaina.",
+        "<strong>Pievienojiet savus attēlus.</strong> Ielīmējiet vai ievelciet tos tērzēšanā un pasakiet, kur tiem jābūt. Tie tiek saglabāti tajā pašā mapē, kur lapa.",
+        "<strong>Atceliet izmaiņu.</strong> <strong>Undo</strong> un <strong>Redo</strong> virs lapas darbojas ar veselām izmaiņām. Katra izmaiņa ir arī versiju vēsturē.",
+        "<strong>Izlabojiet tekstu paši.</strong> Nospiediet <strong>Edit text</strong>, noklikšķiniet uz jebkura teksta lapā un rakstiet.",
+        "<strong>Lietojiet to kā apmeklētājs.</strong> <strong>Try it</strong> ieslēdz lapas pogas, izvēlnes un veidlapas. Nekas, ko ierakstāt veidlapā, netiek nosūtīts.",
+        "<strong>Apskatiet to citos ekrānos.</strong> Izvēlieties <strong>Tablet</strong> vai <strong>Phone</strong>, lai redzētu lapu šādā platumā.",
+        "<strong>Parādiet to kādam.</strong> Kopīgojiet failu un ieslēdziet <strong>Anyone with the link can view</strong>. Saite atver pašu lapu kopā ar attēliem un stiliem."
+      ],
+      "after": [
+        "Tērzēšana ir privāta jums. Lapa ir kopīga visiem, kas var atvērt failu, un viņi redz, kā tā mainās.",
+        "Tālrunī tērzēšana un lapa mainās pēc kārtas. Lapa iznāk priekšplānā, kad ir ko skatīties, un <strong>Chat</strong> atgriež jūs atpakaļ."
+      ]
+    },
+    "websiteCode": {
+      "title": "Lapas kods un lapas, kas jums jau ir",
+      "text": [
+        "Vietne šeit ir viens HTML fails. <strong>Code</strong> rāda tā HTML kodu redaktorā, bet <strong>Side by side</strong> rāda kodu un lapu kopā, un lapa atjaunojas, kamēr rakstāt.",
+        "Augšupielādējiet HTML failu, lai strādātu ar lapu, kas jums jau ir. Lai to aizstātu ar laboto, faila izvēlnē izvēlieties <strong>Upload new version…</strong>. Saite un versiju vēsture tiek saglabāta.",
         "Kad citi ir atvēruši failu, virs tā redzamajā joslā parādās viņu profila attēli kopā ar to cilvēku vārdiem, kas to maina, ieskaitot aģentu. Viņu izmaiņas parādās, tiklīdz tās ir saglabātas.",
-        "Lai atjauninātu esošu maketu, faila izvēlnē izvēlieties <strong>Upload new version…</strong> un atlasiet laboto HTML failu. Saite un versiju vēsture tiek saglabāta.",
         "Ja divi cilvēki rediģē vienu un to pašu fragmentu, automātiskā saglabāšana tiek apturēta. Pārskatiet abas izmaiņas koda skatā un mēģiniet saglabāt vēlreiz."
       ]
     },
     "wireframes": {
       "title": "Maketi",
       "text": [
-        "Izvēlieties <strong>New</strong> → <strong>Wireframe</strong>, lai ieskicētu vietni vai lietotni. Sekojiet saitēm priekšskatījumā vai izmantojiet <strong>Files</strong>, lai pārietu uz lapu. Mainot <strong>Wireframe style</strong> uz <strong>Cards</strong> vai <strong>Lines</strong>, tas mainās visiem, kas atver stiepļu modeli.",
-        "Nospiediet <strong>Edit with agent</strong> un pasakiet, ko mainīt. Saruna ir privāta jums. Saglabātās izmaiņas redz visi, kas var atvērt stiepļu modeli."
+        "Makets ir vienkārša vietnes vai lietotnes skice: kas ir katrā lapā un kā lapas savienojas, pirms kāds izvēlas krāsas. Izvēlieties <strong>Jauns</strong> → <strong>Makets</strong> un aprakstiet to tāpat kā vietni. Lapas parādās cita pēc citas, kamēr tās tiek zīmētas.",
+        "Sekojiet saitēm priekšskatījumā vai izvēlieties lapu sarakstā blakus. <strong>Point & ask</strong>, <strong>Undo</strong> un <strong>Redo</strong> darbojas tāpat kā vietnei. <strong>Cards</strong> un <strong>Lines</strong> maina to, kā makets tiek zīmēts visiem, kas to atver, un <strong>Fullscreen</strong> parāda lapu atsevišķi.",
+        "Saruna ir privāta jums. Saglabātās izmaiņas redz visi, kas var atvērt maketu."
       ]
     },
     "wireframeImport": {
@@ -389,8 +412,12 @@
       "caption": "Izveidot telpu: nosaukums, kas to var redzēt un kuri aģenti tajā var strādāt."
     },
     "newMenu": {
-      "alt": "Izvēlne Jauns: Mape, Dokuments, Spreadsheet, Makets un Augšupielādēt.",
-      "caption": "Jauns pievieno mapi, dokumentu, spreadsheet vai maketu, vai augšupielādē failus."
+      "alt": "Izvēlne Jauns: Mape, Dokuments, Spreadsheet, Vietne, Makets un Augšupielādēt.",
+      "caption": "Jauns pievieno mapi, dokumentu, spreadsheet, vietni vai maketu, vai augšupielādē failus."
+    },
+    "website": {
+      "alt": "Kafejnīcas vietne atvērta blakus tērzēšanai ar Web Designer. Lapas virsraksts ir atlasīts, un ziņa „Padariet šo īsāku un centrējiet to“ drīz tiks nosūtīta.",
+      "caption": "Norādiet uz lapas daļu, tad pasakiet, kas tajā jāmaina."
     },
     "archive": {
       "alt": "Arhīva saturs uzskaitīts dialoglodziņā ar pogu Izpakot.",

@@ -1,5 +1,5 @@
 {
-  "intro": "Os Documentos é onde a sua equipa guarda o que escreve: planos, notas, spreadsheets, wireframes e todos os ficheiros que carrega. Pessoas e agentes trabalham nos mesmos documentos, com as mesmas regras de acesso, e cada alteração fica guardada como uma versão para a qual pode voltar.",
+  "intro": "Os Documentos é onde a sua equipa guarda o que escreve: planos, notas, spreadsheets, websites, wireframes e todos os ficheiros que carrega. Pessoas e agentes trabalham nos mesmos documentos, com as mesmas regras de acesso, e cada alteração fica guardada como uma versão para a qual pode voltar.",
   "sections": {
     "find": {
       "title": "Onde o encontrar",
@@ -74,11 +74,11 @@
       ]
     },
     "create": {
-      "title": "Criar um documento, spreadsheet, tabela ou wireframe",
+      "title": "Criar um documento, spreadsheet, tabela, website ou wireframe",
       "steps": [
         "Abra a pasta onde deve ficar.",
-        "Carregue em <strong>Novo</strong> e escolha <strong>Pasta</strong>, <strong>Documento</strong>, <strong>Spreadsheet</strong>, <strong>Tabela</strong>, <strong>Wireframe</strong> ou <strong>Carregar…</strong>.",
-        "Escreva um título. Um novo documento abre-se no editor; um spreadsheet ou um wireframe abre-se pronto a usar."
+        "Carregue em <strong>Novo</strong> e escolha <strong>Pasta</strong>, <strong>Documento</strong>, <strong>Spreadsheet</strong>, <strong>Tabela</strong>, <strong>Website</strong>, <strong>Wireframe</strong> ou <strong>Carregar…</strong>.",
+        "Escreva um título. Um novo documento abre-se no editor; um spreadsheet abre-se pronto a usar. Para um website ou um wireframe, diga antes para que serve."
       ],
       "after": [
         "Clicar com o botão direito numa parte vazia de uma pasta oferece as mesmas opções. Uma pasta vazia mostra também botões para as que cabem nela.",
@@ -123,23 +123,46 @@
         "Escolha uma pasta na qual você possa escrever. O arquivo salvo assume as regras de acesso dessa pasta, então confira quem pode lê-lo antes de salvar."
       ]
     },
-    "htmlMockups": {
-      "title": "Maquetes em HTML",
+    "website": {
+      "title": "Desenhar um website",
       "text": [
-        "Carregue um arquivo HTML independente se já tiver uma página desenhada. Escolha um wireframe para esboçar várias páginas que compartilham componentes; as páginas dele são escritas em YAML. Um agente pode editar qualquer um dos dois para você.",
-        "Documentos mostra maquetes em HTML e wireframes em uma pré-visualização incorporada. Um arquivo HTML tem três visualizações: <strong>Preview</strong> mostra a página, <strong>Code</strong> mostra o HTML dela em um editor, e <strong>Side by side</strong> mostra as duas, com a página sendo atualizada enquanto você digita. Escolha <strong>Phone</strong> para ver a página na largura de um celular.",
-        "Para mudar o texto sem mexer no código, pressione <strong>Edit text</strong> em Preview e digite na página. O JavaScript fica desligado até você ativar a <strong>Interactive preview</strong>, que executa um arquivo HTML autocontido para que você possa testar os controles dele.",
-        "Para pedir a um agente que altere a página, escreva o que quer no chat ao lado. Em telas largas, o chat fica aberto à esquerda; o <strong>Chat</strong> oculta ou mostra o chat. A conversa é privada para você. As alterações são guardadas no mesmo rascunho até à publicação.",
-        "Quando outras pessoas têm o arquivo aberto, as fotos delas aparecem na barra acima dele, junto com o nome de quem estiver alterando, incluindo o agente. As alterações delas aparecem conforme são salvas.",
-        "Para atualizar uma maquete existente, escolha <strong>Upload new version…</strong> no menu do arquivo e selecione o HTML revisado. O link e o histórico de versões são preservados.",
+        "Descreva o website que quer e o <strong>Web Designer</strong>, um dos agentes do próprio Nessie, cria-o à sua frente. Altera-o da mesma forma: diga o que deve ser diferente ou aponte para o sítio."
+      ],
+      "steps": [
+        "Escolha <strong>Criar</strong> → <strong>Website</strong>. Numa pasta, escolha <strong>Novo</strong> → <strong>Website</strong>.",
+        "Diga para que serve o website e o que deve ter, ou parta de uma ideia de exemplo. Depois carregue em <strong>Design it</strong>.",
+        "Veja a página a ser escrita, de cima para baixo. Enquanto ele trabalha, já pode escrever a mensagem seguinte.",
+        "Peça alterações na conversa ao lado da página. A parte que muda fica assinalada na página."
+      ],
+      "items": [
+        "<strong>Aponte para uma parte.</strong> Carregue em <strong>Point & ask</strong>, clique num título, numa imagem ou numa secção inteira e diga o que deve mudar.",
+        "<strong>Junte as suas próprias imagens.</strong> Cole-as ou largue-as na conversa e diga onde ficam. Ficam guardadas na mesma pasta que a página.",
+        "<strong>Desfaça uma alteração.</strong> <strong>Undo</strong> e <strong>Redo</strong>, por cima da página, atuam sobre alterações inteiras. Cada alteração fica também no histórico de versões.",
+        "<strong>Corrija o texto você mesmo.</strong> Carregue em <strong>Edit text</strong>, clique em qualquer texto da página e escreva.",
+        "<strong>Use-a como um visitante.</strong> <strong>Try it</strong> ativa os botões, menus e formulários da página. Nada do que escrever num formulário é enviado.",
+        "<strong>Veja-a noutros ecrãs.</strong> Escolha <strong>Tablet</strong> ou <strong>Phone</strong> para ver a página com essa largura.",
+        "<strong>Mostre-a a alguém.</strong> Partilhe o ficheiro e ative <strong>Anyone with the link can view</strong>. O link abre a própria página, com as suas imagens e estilos."
+      ],
+      "after": [
+        "A conversa é privada para si. A página é partilhada com todas as pessoas que puderem abrir o ficheiro, e elas também veem a alteração.",
+        "Num telemóvel, a conversa e a página alternam. A página passa para a frente quando há algo para ver, e <strong>Chat</strong> traz de volta a conversa."
+      ]
+    },
+    "websiteCode": {
+      "title": "O código da página e as páginas que já tem",
+      "text": [
+        "Aqui, um website é um único ficheiro HTML. <strong>Code</strong> mostra o HTML dele num editor e <strong>Side by side</strong> mostra o código e a página juntos, com a página a atualizar-se enquanto escreve.",
+        "Carregue um ficheiro HTML para trabalhar numa página que já tem. Para a substituir por uma versão revista, escolha <strong>Upload new version…</strong> no menu do ficheiro. O link e o histórico de versões ficam com o ficheiro.",
+        "Quando outras pessoas têm o ficheiro aberto, as fotografias delas aparecem na barra acima dele, juntamente com o nome de quem o estiver a alterar, incluindo o agente. As alterações aparecem assim que são guardadas.",
         "Se duas pessoas editarem a mesma passagem, a gravação automática é interrompida. Reveja ambas as alterações na vista de código e tente gravar novamente."
       ]
     },
     "wireframes": {
       "title": "Wireframes",
       "text": [
-        "Escolha <strong>Nova</strong> → <strong>Wireframe</strong> para esboçar um site ou aplicativo. Siga os links na visualização ou use <strong>Arquivos</strong> para ir a uma página. Alterar o <strong>Estilo do wireframe</strong> para <strong>Cartões</strong> ou <strong>Linhas</strong> altera-o para todas as pessoas que abrirem o wireframe.",
-        "Pressione <strong>Editar com agente</strong> e diga o que deve mudar. A conversa é privada para você. As edições salvas aparecem para todos que podem abrir o wireframe."
+        "Um wireframe é um esboço simples de um website ou de uma aplicação: o que há em cada página e como as páginas se ligam, antes de alguém escolher as cores. Escolha <strong>Novo</strong> → <strong>Wireframe</strong> e descreva-o, como descreveria um website. As páginas aparecem uma a seguir à outra, à medida que são desenhadas.",
+        "Siga os links na pré-visualização ou escolha uma página na lista ao lado. <strong>Point & ask</strong>, <strong>Undo</strong> e <strong>Redo</strong> funcionam como num website. <strong>Cards</strong> e <strong>Lines</strong> mudam a forma como o wireframe é desenhado para todas as pessoas que o abrirem, e <strong>Fullscreen</strong> mostra uma página sozinha.",
+        "A conversa é privada para si. As alterações guardadas aparecem para todas as pessoas que puderem abrir o wireframe."
       ]
     },
     "wireframeImport": {
@@ -389,8 +412,12 @@
       "caption": "Criar um espaço: um nome, quem o pode ver e que agentes podem trabalhar nele."
     },
     "newMenu": {
-      "alt": "O menu Novo: Pasta, Documento, Spreadsheet, Wireframe e Carregar.",
-      "caption": "Novo acrescenta uma pasta, documento, spreadsheet ou wireframe, ou carrega ficheiros."
+      "alt": "O menu Novo: Pasta, Documento, Spreadsheet, Website, Wireframe e Carregar.",
+      "caption": "Novo acrescenta uma pasta, documento, spreadsheet, website ou wireframe, ou carrega ficheiros."
+    },
+    "website": {
+      "alt": "O website de um café aberto ao lado da conversa com o Web Designer. O título da página está selecionado e a mensagem “Torna isto mais curto e centra-o” está prestes a ser enviada.",
+      "caption": "Aponte para uma parte da página e diga o que deve mudar."
     },
     "archive": {
       "alt": "O conteúdo de um arquivo listado numa janela, com um botão Desarquivar.",
