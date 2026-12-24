@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { parseYaml } from '@nessie/wireframes'
-import type { DocumentPackage } from '@nessie/schemas'
+import { settleNodeLines, type DocumentPackage } from '@nessie/schemas'
 import type { LiveDraft } from '../../../../facades/knowledge/live-draft'
 import { renderWireframe, type RenderedWireframe } from './render'
 
@@ -44,14 +44,16 @@ export const drawWireframeDraft = (
   const { path, offset } = (draft.saved ? null : draft.at) ?? { path: '', offset: 0 }
   // A slip in a finished file is put right after all of them are written. Until
   // then that file stands as it was last drawn, and the ones after it go on.
-  const written = [...draft.files].map(([name, text]): [string, string | undefined] =>
-    [name, name === path || text === saved.files[name] || reads(name, text) ? text : drawn[name]])
-    .filter((file): file is [string, string] => file[1] !== undefined)
+  const written = [...draft.files].map(([name, source]): [string, string | undefined] => {
+    const text = settleNodeLines(source)
+    return [name, name === path || source === saved.files[name] || reads(name, text) ? text : drawn[name]]
+  }).filter((file): file is [string, string] => file[1] !== undefined)
   const files = { ...saved.files, ...Object.fromEntries(written) }
-  const candidates = path ? readable(files[path] ?? '', offset) : ['']
+  const candidates = path ? readable(draft.files.get(path) ?? '', offset) : ['']
   for (const text of candidates) {
     try {
-      const project = renderWireframe({ ...saved, files: path ? { ...files, [path]: text } : files }, siblingRoutes)
+      const project = renderWireframe({ ...saved, files: path ? { ...files, [path]: settleNodeLines(text) } : files },
+        siblingRoutes)
       // A page whose first lines do not name it yet is not among the pages.
       if (!isPage(path) || [...project.paths.values()].includes(path)) return project
     } catch { /* The words so far do not make a page: try without the last of them. */ }

@@ -63,16 +63,45 @@ page:
                 - {id: order_day, component: input, props: {label: "Collect on", inputType: date}}
 `
 
+/** The shared parts of a phone app, whole, because a model otherwise works them out before it draws anything. */
+export const WIREFRAME_GUIDE_PHONE = `documentType: templates
+specVersion: "1.1"
+id: templates
+templates:
+  main:
+    layout: {type: stack, gap: 0, padding: 0, align: stretch}
+    regions:
+      - id: header
+        kind: persistent
+        role: header
+        layout: {type: stack, gap: 0, padding: 0, align: stretch}
+        children:
+          - {id: bar, component: app_bar, props: {title: "Harbour Bakery", actions: [bell]}}
+      - id: main
+        kind: slot
+        role: main
+        layout: {type: stack, gap: 16, padding: 16, align: stretch}
+      - id: tabs
+        kind: persistent
+        role: footer
+        layout: {type: stack, gap: 0, padding: 0, align: stretch}
+        children:
+          - {id: tab_bar, component: bottom_tab_bar, props: {tabs: [{icon: house, label: "Today", route: home}, {icon: user, label: "Me", route: me}]}}
+`
+
 export const WIREFRAME_GUIDE = [
   '# Files, all under content/',
   'manifest.yaml names the project. sitemap.yaml lists routes: - {id: order, path: /order, page: order}. A page',
   'without a route cannot be linked to. templates.yaml holds what pages share: a persistent region has children, a',
   'slot is filled by each page. pages/<id>.yaml is one page; its page.name is what people read in the page list.',
   'Every document starts with documentType, specVersion: "1.1" and id.',
+  'The page people arrive on is always pages/home.yaml, id home, path /, whatever its page.name says. The template',
+  'every page uses stays main.',
   '',
   '# Writing YAML',
   'Spaces, two a level. A node is id, component, props, and children for a container. Put a node without children on',
-  'one line in braces. Put every text in double quotes. IDs are unique in a page, lowercase, with underscores.',
+  'one line in braces. A node with children is never in braces: id, component, props and children each get a line.',
+  'Put every text in double quotes. IDs are unique in a page, lowercase, with underscores.',
   'Spacing and columns go in props. surface: false takes the box off a node, surface: true gives it one.',
   '',
   '# Elements and their props. Pick the one that is the thing; do not build it from boxes.',
@@ -107,10 +136,10 @@ export const WIREFRAME_GUIDE = [
   '# Shapes of a site',
   'A website: template main as it is, with the menu in its header region, as the second child after the brand: a row',
   'of button nodes with variant link and a route, the last one primary; and a footer region, kind persistent, role',
-  'footer, after main. An app for work: a template with layout {type: row, gap: 0, padding: 0, align: stretch}, a',
-  'persistent region with role sidebar holding a nav, then the slot with role main. A phone app: pages with viewport',
-  '{device: mobile, orientation: portrait}, a persistent region holding app_bar {title, actions: [bell]}, the slot,',
-  'and one holding bottom_tab_bar {tabs: [{icon, label, route}]}. Put a page_header on each page for its own title.',
+  'footer, after main. An app for work: main with layout {type: row, gap: 0, padding: 0, align: stretch}, a',
+  'persistent region with role sidebar holding a nav, then the slot with role main. A phone app: every page has',
+  'viewport {device: mobile, orientation: portrait} and begins with a page_header, and templates.yaml is:',
+  WIREFRAME_GUIDE_PHONE,
   '',
   '# A page as it should look',
   WIREFRAME_GUIDE_PAGE,

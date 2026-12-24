@@ -1,9 +1,15 @@
-import { validateWireframePackage } from '@nessie/knowledge'
-import { applyPackageDelta, type DocumentPackage, type PackageDelta } from '@nessie/schemas'
+import { validateWireframePackage, withoutEmptyStart } from '@nessie/knowledge'
+import { applyPackageDelta, settleNodeLines, type DocumentPackage, type PackageDelta } from '@nessie/schemas'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { readWrittenFiles } from './written-files.js'
 
 type Edit = PackageDelta & { files: string }
+type Operation = PackageDelta['operations'][number]
+
+/** The text a change brings, with every node written the way YAML reads it. */
+const settled = (operation: Operation): Operation => 'content' in operation
+  ? { ...operation, content: settleNodeLines(operation.content) }
+  : operation.type === 'edit_file' ? { ...operation, replace: settleNodeLines(operation.replace) } : operation
 
 /**
  * What one call asks for: its whole files first, then the changes within files.
@@ -22,7 +28,7 @@ const operationsOf = (edit: Edit): { operations: PackageDelta['operations']; unu
     written.set(operation.path, text.replace(operation.find, () => operation.replace))
     return true
   })
-  const operations = [...files.map((file) => ({ type: 'write_file' as const, ...file })), ...changes]
+  const operations = [...files.map((file) => ({ type: 'write_file' as const, ...file })), ...changes].map(settled)
   if (operations.length === 0) throw new Error('Give files, operations, or both')
   return { operations, unused }
 }
@@ -53,8 +59,9 @@ export const changeToSave = (
     .map((all) => ({ revision, operations: all }))
   const refusals: { applies: boolean; delta: PackageDelta; error: unknown }[] = []
   for (const delta of attempts) {
-    const refusal = refusalOf(content, delta)
-    if (!refusal) return { delta, unused }
+    const whole = withoutEmptyStart(content, delta)
+    const refusal = refusalOf(content, whole)
+    if (!refusal) return { delta: whole, unused }
     refusals.push({ ...refusal, delta })
   }
   const written = refusals.find((refusal) => refusal.applies)

@@ -18,6 +18,9 @@ const EditSchema = PackageDeltaSchema.extend({
   files: z.string().default(''),
   operations: z.array(PackageDeltaSchema.shape.operations.element).default([]),
 })
+/** Last in the read, where a model still has it in mind when it begins to think. */
+const NEXT = 'This is all you need. The person looks at the page and sees nothing change until your save begins: name '
+  + 'the pages to yourself in a line, then write them in the call, not before it.'
 /** A small package in one read. Whole files only: a file left out is read by its path. */
 const filesThatFit = (files: Record<string, string>, maxChars: number): Record<string, string> => {
   let left = maxChars
@@ -51,6 +54,7 @@ export const runWireframePackageTool = async (
         : {
           files: Object.keys(content.files), guide: WIREFRAME_GUIDE,
           content: filesThatFit(content.files, maxChars),
+          next: NEXT,
         }) })
   }
   await assertWrite()

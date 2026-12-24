@@ -46,6 +46,7 @@ export {
 } from './document-primitives.js'
 export { documentImageArchive } from './document-image-archive.js'
 export { editDocumentPackage } from './package-edits.js'
+export { withoutEmptyStart } from './wireframe-start.js'
 export { validateWireframePackage } from './wireframe-validation.js'
 export {
   CORE_DOCUMENT_ROLES,

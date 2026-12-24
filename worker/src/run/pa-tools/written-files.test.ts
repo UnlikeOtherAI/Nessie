@@ -26,3 +26,14 @@ test('while it is written a file only ever grows, and no half of a file line is 
   assert.equal(seen.get('content/pages/home.yaml'), 'id: home\nname: "Domů"\n')
   assert.equal(seen.get('content/pages/order.yaml'), 'id: order')
 })
+
+test('a first document without its file line goes where its type and id say', () => {
+  const page = 'documentType: page\nspecVersion: "1.1"\nid: search\npage:\n  id: search\n'
+  const { before, files } = readWrittenFiles(`${page}=== content/sitemap.yaml\ndocumentType: sitemap\n`)
+  assert.equal(before, '')
+  assert.deepEqual(files.map(({ path }) => path), ['content/pages/search.yaml', 'content/sitemap.yaml'])
+  assert.equal(files[0]!.content, page)
+  assert.equal(readWrittenFiles('documentType: templates\nid: templates\n').files[0]!.path, 'content/templates.yaml')
+  assert.deepEqual(readWrittenFiles('documentType: page\nspecVersion: "1.1"\nid: sea', { unfinished: true }).files, [])
+  assert.deepEqual(readWrittenFiles('documentType: page\nspecVersion: "1.1"\n').files, [])
+})

@@ -76,3 +76,10 @@ test('a slip in a finished page holds up none of the pages after it', () => {
   // Whoever arrives now has seen no drawing of it: the saved page stands in.
   assert.ok(drawWireframeDraft(saved, { at: { path: order, offset: next.length }, files, saved: false }, []))
 })
+
+test('a node in braces with children under it is drawn, children and all', () => {
+  const text = written.replace(/- id: order\n +component: card\n +props: (.*)\n/, '- {id: order, component: card, props: $1}\n')
+  assert.ok(text.includes('- {id: order, component: card, props: {title: "Order"}}'))
+  assert.match(drawWireframeDraft(saved, { at: { path: PAGE, offset: text.length }, files: new Map([[PAGE, text]]),
+    saved: false }, [])?.rendered.pages.get('home') ?? '', /Your name/)
+})

@@ -408,6 +408,7 @@ export * from './site-agent-host-conversation.js'
 
 export * from './site-agent-host-resource.js'
 
+export { settleNodeLines } from './wireframe-node-lines.js'
 export { starterWireframe } from './wireframe-starter.js'
 export * from './task-document-links.js'
 export * from './activity-reads.js'

@@ -103,3 +103,24 @@ test('a correction that finds nothing leaves what was kept before it, and says s
     { type: 'edit_file', path: 'content/pages/order.yaml', find: '"broken', replace: '"Order"' }] }))
   assert.match(next.files['content/pages/home.yaml']!, /Fresh bread/)
 })
+
+test('the empty page a new wireframe starts with goes once no route leads to it', () => {
+  const start = 'content/pages/home.yaml'
+  const sitemap = SITEMAP.replace('  - {id: home, path: /, page: home}\n', '')
+  const order = `=== content/pages/order.yaml\n${page('order', '"Order"')}`
+  const moved = applyPackageDelta(content, run().save({ files: `${order}=== content/sitemap.yaml\n${sitemap}` }))
+  assert.deepEqual(Object.keys(moved.files).filter((path) => path.startsWith('content/pages/')), ['content/pages/order.yaml'])
+  // It stays while a route leads to it, and once somebody wrote on it.
+  assert.ok(applyPackageDelta(content, run().save({ files: `${order}=== content/sitemap.yaml\n${SITEMAP}` })).files[start])
+  const written = `=== ${start}\n${page('home', '"Fresh bread"')}${order}=== content/sitemap.yaml\n${sitemap}`
+  assert.ok(applyPackageDelta(content, run().save({ files: written })).files[start])
+})
+
+test('a node in braces with children under it is saved as YAML that reads', () => {
+  const form = page('home', '"Order"') + `        - {id: order, component: form, props: {submit: "Order"}}
+          children:
+            - {id: name, component: input, props: {label: "Name"}}
+`
+  const next = applyPackageDelta(content, run().save({ files: `=== content/pages/home.yaml\n${form}` }))
+  assert.match(next.files['content/pages/home.yaml']!, /- id: order\n {10}component: form\n {10}props: \{submit: "Order"\}\n {10}children:/)
+})

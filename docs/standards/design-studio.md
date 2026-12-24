@@ -34,7 +34,9 @@ A turn sent from the studio names its document in the message's
 asked anything and loads the designer's tools, so the model's first step can be
 the edit. The read is an ordinary recorded tool call. Nothing can be shown while
 the model thinks, so the designer runs at Quick thinking (`GlobalAgentBlueprint.thinking`)
-and its prompt keeps drafts out of its thoughts. The context may also carry
+and its prompt keeps drafts out of its thoughts. The pathless wireframe read ends
+with `next`, which says the same where the model is about to start. The context may
+also carry
 
 - `target`: the part of the page the person pointed at, by the name they see
   and as the file writes it. It is what "this" in the message means.
@@ -74,6 +76,12 @@ rules:
   edits (`changeToSave`). It still validates as a whole before it saves. An edit
   of words that a file written in the same call no longer has refuses nothing;
   the result names it.
+- **A slip that can mean only one thing is not refused.** A node in braces that
+  also has lines of its own, or lost a brace, gets lines of its own
+  (`settleNodeLines`, for the draft and the save alike). A first file without its
+  `===` line is placed by its `documentType` and `id` (`placeOf`). The empty home
+  page a wireframe starts with goes when the design has no route to it
+  (`withoutEmptyStart`). Anything that could mean two things is still refused.
 - **One unreadable file holds up no other.** While a wireframe is written, a
   finished file with a slip in it stands as it was last drawn, and the pages after
   it are drawn as they come (`drawWireframeDraft`).
@@ -126,7 +134,8 @@ page take turns, and the page comes forward while it is being drawn.
 `admin/test/{html-design,live-draft-store,wireframe-draft,wireframe-pages}.test.ts`,
 `worker/src/run/execute/{page-draft,page-draft-source,page-draft-writer,design-turn}.test.ts`,
 `worker/src/run/pa-tools/{wireframe-change,written-files}.test.ts`,
-`packages/knowledge/test/{page-steps,page-steps-db,wireframe-guide}.test.ts`, and the
+`packages/knowledge/test/{page-steps,page-steps-db,wireframe-guide}.test.ts`,
+`packages/schemas/src/__tests__/wireframe-node-lines.test.ts`, and the
 `knowledge-html` and `wireframe-packages` Playwright suites. A change to the
 prompt, the tools or the draft is also tried in a real conversation, timing the
 first change on the page.
