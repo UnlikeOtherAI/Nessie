@@ -31,13 +31,14 @@ const files = (order: string) => `=== content/pages/home.yaml\n${page('home', '"
 const run = () => {
   let kept: PackageDelta | null = null
   const pageDrafts = {
-    keep: (_call: string | null, _page: string, delta: PackageDelta) => { kept = delta },
+    keep: (_page: string, delta: PackageDelta) => { kept = delta },
     kept: (_page: string, revision: number | undefined) => kept?.revision === revision ? kept!.operations : null,
   } as unknown as PageDraftRecorder
-  const save = (edit: { files?: string; operations?: PackageDelta['operations']; revision?: number }, revision = 3) =>
-    changeToSave({ pageDrafts, toolCallId: 'call' }, { id: 'p1', revision }, content,
+  const change = (edit: { files?: string; operations?: PackageDelta['operations']; revision?: number }, revision = 3) =>
+    changeToSave({ pageDrafts }, { id: 'p1', revision }, content,
       { files: edit.files ?? '', operations: edit.operations ?? [], revision: edit.revision ?? 3 })
-  return { keptNow: () => kept, save }
+  const save = (...args: Parameters<typeof change>) => change(...args).delta
+  return { change, keptNow: () => kept, save }
 }
 
 test('whole files are saved first and changes within files after them', () => {
@@ -80,4 +81,25 @@ test('a change that does not fit the files is not kept, and one for another revi
   assert.equal(save({ files: files('"broken'), revision: 2 }).revision, 2)
   assert.throws(() => save({}), /files, operations, or both/)
   assert.throws(() => save({ files: `Here it is:\n${files('"Order"')}` }), /=== content\/pages\/home\.yaml/)
+})
+
+test('a file written anew needs no old correction, and a change of its new text still counts', () => {
+  const { change, save } = run()
+  assert.throws(() => save({ files: files('"Order "now""') }))
+  const { delta, unused } = change({ files: `=== content/pages/order.yaml\n${page('order', '"Order today"')}`, operations: [
+    { type: 'edit_file', path: 'content/pages/order.yaml', find: '"Order "now""', replace: '"Order now"' },
+    { type: 'edit_file', path: 'content/pages/order.yaml', find: 'today', replace: 'here' }] })
+  assert.deepEqual(unused, ['"Order "now""'])
+  assert.match(applyPackageDelta(content, delta).files['content/pages/order.yaml']!, /"Order here"/)
+})
+
+test('a correction that finds nothing leaves what was kept before it, and says so', () => {
+  const { save } = run()
+  assert.throws(() => save({ files: files('"broken') }))
+  assert.throws(() => save({ operations: [
+    { type: 'edit_file', path: 'content/pages/order.yaml', find: 'not there', replace: 'x' }] }),
+  /exactly once[\s\S]*everything you wrote before this call is kept/)
+  const next = applyPackageDelta(content, save({ operations: [
+    { type: 'edit_file', path: 'content/pages/order.yaml', find: '"broken', replace: '"Order"' }] }))
+  assert.match(next.files['content/pages/home.yaml']!, /Fresh bread/)
 })

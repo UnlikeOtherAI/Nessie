@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import type { PgRealtimeTransport } from '@nessie/runtime'
-import type { PackageDelta } from '@nessie/schemas'
+import type { LiveDraftMode, PackageDelta } from '@nessie/schemas'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { openDesignDraft } from '../pa-tools/design-draft.js'
 import type { DocumentStreamRecorder } from './document-stream.js'
@@ -21,29 +21,36 @@ type ToolCallDelta = Parameters<DocumentStreamRecorder['handleToolCallDelta']>[0
  * docs/standards/design-studio.md, "The page's live draft"
  */
 export type PageDraftRecorder = Pick<DocumentStreamRecorder, 'beginInvocation' | 'handleToolCallDelta' | 'close'> & {
+  /**
+   * The page this turn was sent from. Some models write the text first and the
+   * page it is for last: until they name one, the change is shown here.
+   */
+  about: (pageId: string) => void
   /** The run's tools exist from here on, and a draft is admitted the way they are. */
   bind: (contextFor: ContextFor) => void
   /** Whether this run has saved a design. */
   hasSaved: () => boolean
-  /**
-   * The call was refused for a slip in what it wrote. Its text is kept for the
-   * correction, and its drawing stays on the page until that is being written.
-   */
-  keep: (toolCallId: string | null, pageId: string, delta: PackageDelta) => void
+  /** The call was refused for a slip in what it wrote. Its text is kept for the correction. */
+  keep: (pageId: string, delta: PackageDelta) => void
   /** What refused calls of this run wrote for the page at this revision. */
   kept: (pageId: string, revision: number | undefined) => PackageDelta['operations'] | null
   /** The call saved its text as `revision`. */
   saved: (toolCallId: string | null, revision: string) => Promise<void>
-  /** The call is over. A draft it did not save goes from the page. */
-  settle: (toolCallId: string | null) => Promise<void>
+  /**
+   * The call is over. What it drew and did not save stays on the page until the
+   * correction is being written, and goes with the run that brings none.
+   */
+  settle: (toolCallId: string | null) => void
 }
 
 type TrackedCall = {
   ended: boolean
   id: string
   /** Refused, and shown until its correction is. */
-  kept: boolean
+  held: boolean
   opening: Promise<PageDraftWriter | null> | null
+  /** The page it is shown in. */
+  pageId: string | null
   source: DraftSource
   toolName: string
   writer: PageDraftWriter | null
@@ -53,18 +60,18 @@ export const createPageDraftRecorder = (input: {
   prisma: PrismaClient
   realtimeTransport: Pick<PgRealtimeTransport, 'publishDocumentEphemeral'>
   runId: string
-}): PageDraftRecorder => {
+}, openDraft: typeof openDesignDraft = openDesignDraft): PageDraftRecorder => {
   let contextFor: ContextFor | null = null
+  let turnPage: string | null = null
   let invocation: string | null = null
   let calls: { index: number; call: TrackedCall }[] = []
   let savedOnce = false
   const refused = new Map<string, PackageDelta>()
 
-  const open = async (call: TrackedCall): Promise<PageDraftWriter | null> => {
-    const target = call.source.target()
-    if (!target || !contextFor) return null
+  const open = async (call: TrackedCall, target: { pageId: string; mode: LiveDraftMode }) => {
+    if (!contextFor) return null
     try {
-      const draft = await openDesignDraft(contextFor(call.toolName, call.id), call.toolName, target)
+      const draft = await openDraft(contextFor(call.toolName, call.id), call.toolName, target)
       if (!draft || call.ended) return null
       const writer = await openPageDraftWriter({
         draftId: randomUUID(), files: draft.files, mode: target.mode, organizationId: draft.organizationId,
@@ -73,7 +80,7 @@ export const createPageDraftRecorder = (input: {
           target.pageId, draft.organizationId, 'page.draft', event),
       })
       // The correction is on the page now, so what it corrects can go.
-      await endAll((earlier) => earlier.kept)
+      await endAll((earlier) => earlier.held && earlier !== call)
       return writer
     } catch {
       // The tool meets the same refusal and tells the model. There is nothing to preview.
@@ -96,18 +103,20 @@ export const createPageDraftRecorder = (input: {
   }
 
   return {
+    about: (pageId) => { turnPage = pageId },
     bind: (next) => { contextFor = next },
     beginInvocation: (next) => {
       // Whatever the previous attempt was still writing is no longer the call that runs.
-      if (invocation !== next) void endAll((call) => !call.kept)
+      if (invocation !== next) void endAll((call) => !call.held)
       invocation = next
     },
     handleToolCallDelta: ({ id, index, text, toolName }: ToolCallDelta) => {
       const createSource = Object.hasOwn(DRAFT_SOURCES, toolName) ? DRAFT_SOURCES[toolName] : undefined
       if (!createSource) return
-      let call = calls.find((candidate) => candidate.index === index && !candidate.call.kept)?.call
+      let call = calls.find((candidate) => candidate.index === index && !candidate.call.held)?.call
       if (!call) {
-        call = { ended: false, id, kept: false, opening: null, source: createSource(), toolName, writer: null }
+        call = { ended: false, held: false, id, opening: null, pageId: null, source: createSource(), toolName,
+          writer: null }
         calls.push({ index, call })
       }
       // The id can arrive on a later fragment than the first.
@@ -115,10 +124,15 @@ export const createPageDraftRecorder = (input: {
       if (call.ended) return
       call.source.push(text)
       if (call.source.failed()) return void end(call, null)
+      const target = call.source.target()
+      // Shown in the page the turn is about, and now it names another.
+      if (call.pageId && target?.pageId && target.pageId !== call.pageId) return void end(call, null)
       if (call.writer) return call.writer.add(call.source.read(call.writer.files))
-      if (call.opening || !call.id || !call.source.target()) return
+      const pageId = target?.pageId ?? turnPage
+      if (call.opening || !call.id || !target || !pageId) return
       const tracked = call
-      call.opening = open(call).then((writer) => {
+      call.pageId = pageId
+      call.opening = open(call, { mode: target.mode, pageId }).then((writer) => {
         tracked.writer = writer
         // What was written while the page was being opened goes out first.
         if (writer && !tracked.source.failed()) writer.add(tracked.source.read(writer.files))
@@ -126,22 +140,20 @@ export const createPageDraftRecorder = (input: {
       })
     },
     hasSaved: () => savedOnce,
-    keep: (toolCallId, pageId, delta) => {
-      refused.set(pageId, delta)
-      const call = callOf(toolCallId)
-      if (call) call.kept = true
-    },
+    keep: (pageId, delta) => { refused.set(pageId, delta) },
     kept: (pageId, revision) => {
       const delta = refused.get(pageId)
       return delta?.revision === revision ? delta!.operations : null
     },
-    saved: (toolCallId, revision) => {
+    saved: async (toolCallId, revision) => {
       savedOnce = true
-      return end(callOf(toolCallId), revision)
+      await end(callOf(toolCallId), revision)
+      // A correction that was not shown while it was written leaves the refused drawing behind.
+      await endAll((call) => call.held)
     },
-    settle: async (toolCallId) => {
+    settle: (toolCallId) => {
       const call = callOf(toolCallId)
-      if (!call?.kept) await end(call, null)
+      if (call && !call.ended) call.held = true
     },
     close: () => endAll(),
   }

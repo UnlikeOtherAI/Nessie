@@ -241,8 +241,9 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
               {preview?.error || filePreview.error || !project ? <p role="alert" className="p-4">{t('wireframe.invalid')}</p>
                 : <WireframeBench busy={Boolean(live.draft) || edit.isPending} canWrite={canWrite} chat={chatControl}
                   error={actionError ? t('wireframe.actionError') : null} mode={project.content.settings.mode} name={name}
-                  note={picking ? t('htmlWorkbench.pick.hint') : null} page={{ id: page.id, revision }} path={path} picking={picking}
-                  styleBusy={edit.isPending} onPoint={pointing && html && !blank ? () => setPicking(!picking) : undefined}
+                  note={picking ? t('htmlWorkbench.pick.hint') : null} page={{ id: page.id, revision }} path={path}
+                  picking={picking} styleBusy={edit.isPending}
+                  onPoint={pointing && html && !blank ? () => setPicking(!picking) : undefined}
                   onMode={mode => {
                     setActionError(false)
                     if (revision !== undefined) edit.mutate({ revision,

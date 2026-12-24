@@ -55,7 +55,7 @@ export const runWireframePackageTool = async (
   }
   await assertWrite()
   const edit = EditSchema.parse(input)
-  const delta = changeToSave(context, page, content, edit)
+  const { delta, unused } = changeToSave(context, page, content, edit)
   const firstFile = delta.operations.find(operation => operation.type !== 'set_mode')
   return writingInPage(context, page, firstFile && 'path' in firstFile ? { kind: 'file', path: firstFile.path } : null,
     async () => {
@@ -65,6 +65,8 @@ export const runWireframePackageTool = async (
         authorId: context.agentId, authorType: 'agent', delta,
       })
       await context.pageDrafts?.saved(context.toolCallId, packageDraftRevision(updated.revision))
-      return result({ pageId: page.id, revision: updated.revision, saved: true })
+      return result({ pageId: page.id, revision: updated.revision, saved: true,
+        // Said, because the change it stands for may have been meant.
+        ...(unused.length > 0 ? { notFoundInTheNewText: unused } : {}) })
     })
 }

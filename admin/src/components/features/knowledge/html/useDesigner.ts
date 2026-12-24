@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { DesignTarget } from '@nessie/schemas'
 import { designAskedAt } from '../../../../facades/knowledge/design-hooks'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
+import { useDesignConversation } from '../../../../facades/knowledge/package-hooks'
 import type { LiveDraft } from '../../../../facades/knowledge/live-draft'
 import { useViewport } from '../../../../hooks/useViewport'
 import type { CollaborationPresence } from '../../../shared/presence/useCollaborationPresence'
@@ -10,6 +11,7 @@ import type { DesignStudio } from '../DesignConversation'
 import type { HtmlPointingState } from './HtmlPointing'
 import { useDesignChat } from './useDesignChat'
 import { useDesignSubject } from './useDesignSubject'
+import { useReportDesignChat } from './useReportDesignChat'
 
 /** A page that was asked for with its brief shows its first sign of the designer well within this. */
 const FIRST_SIGN_MS = 45_000
@@ -86,6 +88,8 @@ export const useDesigner = ({ available, blank, draft, kind, page, pages, path, 
     setReplied(true)
   }, [working, drawing])
   if (replied && chat.shown) setReplied(false)
+  const conversation = useDesignConversation(page.id, expected || replied).data
+  useReportDesignChat(conversation, !chat.shown && (working || replied))
   const pointing: HtmlPointingState | undefined = available
     ? { onEnd, onPick, picking, target: subject.target } : undefined
   return {

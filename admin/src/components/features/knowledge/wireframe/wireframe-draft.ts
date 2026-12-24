@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { parseYaml } from '@nessie/wireframes'
 import type { DocumentPackage } from '@nessie/schemas'
 import type { LiveDraft } from '../../../../facades/knowledge/live-draft'
 import { renderWireframe, type RenderedWireframe } from './render'
@@ -27,13 +28,26 @@ const readable = function* (text: string, at: number): Generator<string> {
   }
 }
 
-/** The wireframe as it stands in the middle of a change, or null where nothing of it can be drawn yet. */
+const reads = (path: string, text: string): boolean => {
+  try { parseYaml(text, path); return true } catch { return false }
+}
+
+/**
+ * The wireframe as it stands in the middle of a change, or null where nothing of it can be drawn yet.
+ * `drawn` are the files of the drawing before this one.
+ */
 export const drawWireframeDraft = (
   saved: DocumentPackage, draft: Pick<LiveDraft, 'at' | 'files' | 'saved'>, siblingRoutes: readonly string[],
+  drawn: DocumentPackage['files'] = {},
 ): RenderedWireframe | null => {
-  const files = { ...saved.files, ...Object.fromEntries(draft.files) }
   // Once it is saved, every line is whole.
   const { path, offset } = (draft.saved ? null : draft.at) ?? { path: '', offset: 0 }
+  // A slip in a finished file is put right after all of them are written. Until
+  // then that file stands as it was last drawn, and the ones after it go on.
+  const written = [...draft.files].map(([name, text]): [string, string | undefined] =>
+    [name, name === path || text === saved.files[name] || reads(name, text) ? text : drawn[name]])
+    .filter((file): file is [string, string] => file[1] !== undefined)
+  const files = { ...saved.files, ...Object.fromEntries(written) }
   const candidates = path ? readable(files[path] ?? '', offset) : ['']
   for (const text of candidates) {
     try {
@@ -72,19 +86,25 @@ export const useWireframeDrawing = (
   /** What the change started from: the saved files move on under a draft that has just been saved. */
   const from = useRef<{ content: DocumentPackage; id: string } | null>(null)
   if (draft && saved && from.current?.id !== draft.id) from.current = { content: saved, id: draft.id }
+  const drawnFiles = useRef<DocumentPackage['files'] | undefined>(undefined)
   const notify = useRef(onSaved)
   notify.current = onSaved
   const finished = useRef<string | null>(null)
 
   useEffect(() => {
     const start = from.current
-    if (!draft || !start) { setDrawing(null); return undefined }
+    if (!draft || !start) {
+      drawnFiles.current = undefined
+      setDrawing(null)
+      return undefined
+    }
     const draw = () => {
       const began = performance.now()
-      const project = drawWireframeDraft(start.content, draft, siblingRoutes)
+      const project = drawWireframeDraft(start.content, draft, siblingRoutes, drawnFiles.current)
       const now = performance.now()
       next.current = now + Math.min(LONGEST_REST_MS, (now - began) * REST_PER_DRAW)
       if (!project) return
+      drawnFiles.current = project.content.files
       const { at } = draft
       const page = at && isPage(at.path) ? at : null
       setDrawing((now) => {

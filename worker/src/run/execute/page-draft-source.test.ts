@@ -91,7 +91,7 @@ test('an operation the tool will refuse is passed over and the ones after it sti
   assert.equal(files.has('content/pages/missing.yaml'), false)
 })
 
-test('nothing is known about a call before it names its page and a file', () => {
+test('nothing is known about a call before it names a file, and its page may come last', () => {
   const source = createPackageDraftSource()
   source.push('{"pageId":"p1","operations":[{"type":"write_file","path":"content/pa')
   assert.equal(source.target(), null)
@@ -102,6 +102,11 @@ test('nothing is known about a call before it names its page and a file', () => 
   assert.equal(whole.target(), null)
   whole.push('me.yaml\\n')
   assert.deepEqual(whole.target(), { pageId: 'p1', mode: 'edit' })
+  const textFirst = createPackageDraftSource()
+  textFirst.push('{"files":"=== content/pages/home.yaml\\nid: home\\n')
+  assert.deepEqual(textFirst.target(), { pageId: null, mode: 'edit' })
+  textFirst.push('","pageId":"p1"')
+  assert.deepEqual(textFirst.target(), { pageId: 'p1', mode: 'edit' })
 })
 
 test('arguments the parser would read differently stop the preview', () => {

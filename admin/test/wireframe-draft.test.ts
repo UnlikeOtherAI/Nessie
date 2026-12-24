@@ -61,3 +61,18 @@ test('words changed inside a line are drawn as they are written, and never as a 
   assert.match(change('Fresh bread', 'Warm br') ?? '', /Warm br</)
   assert.equal(change('"Fresh bread"', '"Warm br'), undefined)
 })
+
+test('a slip in a finished page holds up none of the pages after it', () => {
+  const order = 'content/pages/order.yaml'
+  const next = written.replaceAll('home', 'order').replace('Fresh bread', 'Order here')
+  const broken = written.replace('component: input,', 'component: input: "",')
+  const files = new Map([[PAGE, broken], [order, next]])
+  const drawn = drawWireframeDraft(saved, { at: { path: PAGE, offset: broken.indexOf('- {id: name') },
+    files: new Map([[PAGE, broken.slice(0, broken.indexOf('- {id: name'))]]), saved: false }, [])
+  const project = drawWireframeDraft(saved, { at: { path: order, offset: next.length }, files, saved: false }, [],
+    drawn?.content.files)
+  assert.match(project?.rendered.pages.get('order') ?? '', /Order here/)
+  assert.match(project?.rendered.pages.get('home') ?? '', /Fresh bread/, 'the broken page stands as it was last drawn')
+  // Whoever arrives now has seen no drawing of it: the saved page stands in.
+  assert.ok(drawWireframeDraft(saved, { at: { path: order, offset: next.length }, files, saved: false }, []))
+})

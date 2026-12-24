@@ -15,8 +15,8 @@ export type DraftFiles = Map<string | null, string>
 /** Reads one tool call's arguments while they are written, as changes to the page it names. */
 export type DraftSource = {
   push: (fragment: string) => void
-  /** The page and the way it is being written, as soon as the arguments say both. */
-  target: () => { pageId: string; mode: LiveDraftMode } | null
+  /** The way a page is being written, as soon as the arguments say. The page is null until they name it. */
+  target: () => { pageId: string | null; mode: LiveDraftMode } | null
   /** Everything that became known since the last read, in the order it applies to `files`. */
   read: (files: ReadonlyMap<string | null, string>) => DraftSplice[]
   /** The arguments cannot be followed, so nothing more of this call is shown. */
@@ -38,9 +38,8 @@ export const createHtmlDraftSource = (): DraftSource => {
     },
     failed: () => content.error() !== null || edits.error() !== null,
     target: () => {
-      const pageId = edits.fields().pageId?.trim()
       const known = mode()
-      return pageId && known ? { pageId, mode: known } : null
+      return known && { pageId: edits.fields().pageId?.trim() || null, mode: known }
     },
     read: (files) => {
       if (mode() === 'rewrite') {
@@ -143,11 +142,8 @@ export const createPackageDraftSource = (): DraftSource => {
       operations.push(fragment)
     },
     failed: () => files.error() !== null || operations.error() !== null,
-    target: () => {
-      const pageId = operations.fields().pageId?.trim()
-      return pageId && (written().length > 0 || operations.items().some((item) => complete(item, 'path')))
-        ? { pageId, mode: 'edit' } : null
-    },
+    target: () => written().length > 0 || operations.items().some((item) => complete(item, 'path'))
+      ? { pageId: operations.fields().pageId?.trim() || null, mode: 'edit' } : null,
     read: (current) => {
       const text = new Map(current)
       const splices: DraftSplice[] = []

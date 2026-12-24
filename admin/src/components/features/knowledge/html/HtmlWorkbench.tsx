@@ -81,8 +81,8 @@ export type HtmlWorkbenchProps = {
  */
 export const HtmlWorkbench = ({
   blank = false, canWrite, chat, flushHandle, interactive, onClosePreview, onConflict, onEditingChange,
-  onInteractiveChange, onOpenFile, onPickingChange, onSave, onSaved, page, pages, pointing, presence, previewOpen, token, version, working,
-  writing = null,
+  onInteractiveChange, onOpenFile, onPickingChange, onSave, onSaved, page, pages, pointing, presence, previewOpen,
+  token, version, working, writing = null,
 }: HtmlWorkbenchProps) => {
   const { t } = useTranslation('knowledgeContent')
   const { t: common } = useTranslation('common')

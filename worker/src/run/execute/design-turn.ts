@@ -24,7 +24,7 @@ export const openDesignTurn = async (
   prisma: Pick<PrismaClient, 'message'>,
   payload: Pick<RunExecuteJobPayload, 'messageId'>,
   context: { agent: Pick<RunContext['agent'], 'systemManaged' | 'systemSlug'> },
-): Promise<{ read: PreparedCardCall; toolIds: readonly string[] } | null> => {
+): Promise<{ pageId: string; read: PreparedCardCall; toolIds: readonly string[] } | null> => {
   if (!isDesignerRun(context)) return null
   const message = await prisma.message.findUnique({ where: { id: payload.messageId }, select: { metadata: true } })
   const metadata = message?.metadata
@@ -33,6 +33,7 @@ export const openDesignTurn = async (
   if (!sent.success) return null
   const tools = TOOLS[sent.data.kind ?? 'package']
   return {
+    pageId: sent.data.pageId,
     read: { cardId: null, call: { arguments: { pageId: sent.data.pageId },
       toolCallId: `opening_${payload.messageId.replaceAll('-', '')}`, toolName: tools.read } },
     toolIds: tools.load,
