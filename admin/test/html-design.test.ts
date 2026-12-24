@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test, { type TestContext } from 'node:test'
 import { JSDOM } from 'jsdom'
 import { freePictureName } from '../src/lib/design-picture'
-import { writtenLast } from '../src/components/features/knowledge/html/html-follow'
+import { createPageFollower, writtenLast } from '../src/components/features/knowledge/html/html-follow'
 import { hasVisibleContent, headingBefore, isBlankPage, morphDocument } from '../src/components/features/knowledge/html/html-morph'
 import { describePicked, HTML_PARTS, pickableAt } from '../src/components/features/knowledge/html/html-pick'
 import { drawWireframeIcons } from '../src/components/features/knowledge/wireframe/wireframe-icons'
@@ -102,6 +102,23 @@ test('the styles a section brings with it are not a place on the page to follow'
   assert.equal(writtenLast(next('<style>.two{color:red}</style>')), undefined)
   const touched = next('<style>.two{color:red}</style><section class="two"><h2>Hours</h2></section>')
   assert.ok(writtenLast(touched)?.closest('.two'), 'the words after them are')
+})
+
+test('a browser that scrolls by whole pixels is followed all the way back to the top', (t) => {
+  const frames: (() => void)[] = []
+  const root = { scrollHeight: 4_000 }
+  const view = { CSSStyleSheet: class { replaceSync(): void { /* no styles here */ } }, innerHeight: 800, scrollY: 900,
+    document: { documentElement: root }, location: { hash: '' },
+    scrollTo: ({ top }: { top: number }) => { view.scrollY = Math.round(top) } }
+  const before = globalThis.requestAnimationFrame
+  globalThis.requestAnimationFrame = (step) => frames.push(() => step(0))
+  t.after(() => { globalThis.requestAnimationFrame = before })
+  const follower = createPageFollower(view as unknown as Window, () => assert.fail('nobody scrolled'))
+  follower.toTop()
+  let count = 0
+  for (; frames.length && count < 200; count += 1) frames.shift()!()
+  assert.equal(view.scrollY, 0)
+  assert.ok(count < 60, `it takes ${count} frames and then rests`)
 })
 
 test('pointing at a word or a line of a drawing means the whole thing around it', (t) => {

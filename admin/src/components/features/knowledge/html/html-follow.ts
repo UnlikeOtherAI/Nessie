@@ -46,10 +46,14 @@ export const createPageFollower = (view: Window, onChange: (following: boolean) 
     frame = 0
     if (!following) return
     if (moved()) return set(false)
-    const next = Math.abs(goal - placed) < 2 ? goal : placed + (goal - placed) * EASE
+    const left = goal - placed
+    // Never less than a pixel: a browser that keeps whole ones would stay short of the goal for good.
+    const next = Math.abs(left) < 2 ? goal : placed + Math.sign(left) * Math.max(1, Math.abs(left) * EASE)
     view.scrollTo({ top: next, behavior: 'instant' })
+    const from = placed
     placed = view.scrollY
-    if (Math.abs(goal - placed) >= 2 && next !== goal) frame = requestAnimationFrame(step)
+    // A page that became shorter stops where it ends.
+    if (next !== goal && placed !== from) frame = requestAnimationFrame(step)
   }
   const turn = (id: string): void => {
     turnToPart(view, `#${id}`)
