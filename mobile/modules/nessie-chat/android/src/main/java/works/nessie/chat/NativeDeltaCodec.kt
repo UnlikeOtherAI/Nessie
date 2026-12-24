@@ -58,10 +58,10 @@ internal object NativeDeltaCodec {
     }
 
     fun applyDelta(base: Any?, patch: Any?): Any? {
-        if (patch !is JSONObject || !patch.has(DELTA_TAG)) return patch
+        if (patch !is JSONObject || !patch.has(DELTA_TAG)) return patch ?: JSONObject.NULL
         val op = patch.opt(DELTA_TAG) as? String ?: return patch
         return when (op) {
-            "v" -> if (patch.has("v")) patch.get("v") else JSONObject.NULL
+            "v" -> if (patch.has("v")) (patch.opt("v") ?: JSONObject.NULL) else JSONObject.NULL
             "o" -> applyObjectDelta(base, patch)
             "a" -> applyArrayDelta(base, patch)
             else -> null

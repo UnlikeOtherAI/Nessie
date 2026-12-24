@@ -134,7 +134,7 @@ internal class ConversationTranscriptState {
                     (it.text("createdAt") == start.text("createdAt") && it.id < start.id)
             }
         } else emptyList()
-        rows = if (before.isEmpty()) conversationMerge(retained, batch) else conversationMerge(batch, rows)
+        rows = if (before.isEmpty()) conversationMerge(retained, batch) else conversationMerge(rows, batch)
         if (before.isNotEmpty() || replaceAll || !ready || retained.isEmpty()) {
             val meta = response.obj("meta")
             cursor = if (meta.optBoolean("hasMore")) meta.text("nextCursor").takeUnless { it == before }.orEmpty() else ""
