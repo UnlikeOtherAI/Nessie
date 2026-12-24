@@ -135,7 +135,7 @@
         "Spremembe zahtevajte v klepetu ob strani. Del, ki se spreminja, je na strani označen."
       ],
       "items": [
-        "<strong>Pokažite na del.</strong> Pritisnite <strong>Point & ask</strong>, kliknite naslov, sliko ali cel razdelek in povejte, kaj naj se pri njem spremeni.",
+        "<strong>Pokažite na del.</strong> Pritisnite <strong>Point & ask</strong>, kliknite naslov, sliko ali cel razdelek in povejte, kaj naj se pri njem spremeni. Delujejo tudi puščice in Enter.",
         "<strong>Dodajte svoje slike.</strong> Prilepite jih ali spustite v klepet in povejte, kam sodijo. Shranijo se v isto mapo kot stran. Dodate jih lahko tudi z gumbom <strong>Add photos</strong>, ko spletno mesto prvič opisujete.",
         "<strong>Razveljavite spremembo.</strong> <strong>Undo</strong> in <strong>Redo</strong> nad stranjo delujeta na celotnih spremembah. Vsaka sprememba je tudi v zgodovini različic.",
         "<strong>Besedilo popravite sami.</strong> Pritisnite <strong>Edit text</strong>, kliknite katero koli besedilo na strani in tipkajte.",

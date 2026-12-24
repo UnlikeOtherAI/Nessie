@@ -135,7 +135,7 @@
         "Be om ändringar i chatten bredvid sidan. Den del som ändras är markerad på sidan."
       ],
       "items": [
-        "<strong>Peka på en del.</strong> Tryck på <strong>Point & ask</strong>, klicka på en rubrik, en bild eller ett helt avsnitt och säg vad som ska ändras i den.",
+        "<strong>Peka på en del.</strong> Tryck på <strong>Point & ask</strong>, klicka på en rubrik, en bild eller ett helt avsnitt och säg vad som ska ändras i den. Piltangenterna och Enter fungerar också.",
         "<strong>Lägg till egna bilder.</strong> Klistra in eller släpp dem i chatten och säg var de hör hemma. De sparas i samma mapp som sidan. Du kan också lägga till dem med <strong>Add photos</strong> när du beskriver webbplatsen första gången.",
         "<strong>Ta tillbaka en ändring.</strong> <strong>Undo</strong> och <strong>Redo</strong> ovanför sidan fungerar på hela ändringar. Varje ändring finns också i versionshistoriken.",
         "<strong>Rätta texten själv.</strong> Tryck på <strong>Edit text</strong>, klicka på valfri text på sidan och skriv.",

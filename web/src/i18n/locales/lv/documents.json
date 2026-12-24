@@ -135,7 +135,7 @@
         "Lūdziet izmaiņas tērzēšanā blakus lapai. Mainītā daļa tiek atzīmēta lapā."
       ],
       "items": [
-        "<strong>Norādiet uz daļu.</strong> Nospiediet <strong>Point & ask</strong>, noklikšķiniet uz virsraksta, attēla vai visas sadaļas un pasakiet, kas tajā jāmaina.",
+        "<strong>Norādiet uz daļu.</strong> Nospiediet <strong>Point & ask</strong>, noklikšķiniet uz virsraksta, attēla vai visas sadaļas un pasakiet, kas tajā jāmaina. Darbojas arī bulttaustiņi un Enter.",
         "<strong>Pievienojiet savus attēlus.</strong> Ielīmējiet vai ievelciet tos tērzēšanā un pasakiet, kur tiem jābūt. Tie tiek saglabāti tajā pašā mapē, kur lapa. Tos var pievienot arī ar <strong>Add photos</strong>, kad pirmo reizi aprakstāt vietni.",
         "<strong>Atceliet izmaiņu.</strong> <strong>Undo</strong> un <strong>Redo</strong> virs lapas darbojas ar veselām izmaiņām. Katra izmaiņa ir arī versiju vēsturē.",
         "<strong>Izlabojiet tekstu paši.</strong> Nospiediet <strong>Edit text</strong>, noklikšķiniet uz jebkura teksta lapā un rakstiet.",

@@ -125,3 +125,18 @@ test('a server that cannot answer is asked again while there is something to sho
   await settle(600)
   assert.equal(text(), 'back')
 })
+
+test('a draft whose writer died leaves the page once the server stops showing it', async (t) => {
+  const { held, settle, store, text } = reader(t)
+  const draftId = randomUUID()
+  store.receive({ type: 'start', pageId, draftId, mode: 'rewrite' })
+  store.receive(splice(draftId, 1, 0, 0, 'half a page'))
+  await settle(80)
+  // Its row was written after its last frame, so the server gives up a little later than the reader asks.
+  held.snapshot = { draftId, mode: 'rewrite', seq: 1, files: [{ path: null, text: 'half a page' }] }
+  await settle(90_000)
+  assert.equal(text(), 'half a page')
+  held.snapshot = null
+  await settle(10_000)
+  assert.equal(store.current(), null)
+})

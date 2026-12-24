@@ -135,7 +135,7 @@
         "Be om endringer i chatten ved siden av siden. Delen som endres, er markert på siden."
       ],
       "items": [
-        "<strong>Pek på en del.</strong> Trykk på <strong>Point & ask</strong>, klikk på en overskrift, et bilde eller en hel seksjon, og si hva som skal endres ved den.",
+        "<strong>Pek på en del.</strong> Trykk på <strong>Point & ask</strong>, klikk på en overskrift, et bilde eller en hel seksjon, og si hva som skal endres ved den. Piltastene og Enter virker også.",
         "<strong>Legg til egne bilder.</strong> Lim dem inn i chatten eller slipp dem der, og si hvor de hører hjemme. De lagres i samme mappe som siden. Du kan også legge dem til med <strong>Add photos</strong> når du beskriver nettstedet første gang.",
         "<strong>Angre en endring.</strong> <strong>Undo</strong> og <strong>Redo</strong> over siden virker på hele endringer. Hver endring ligger også i versjonshistorikken.",
         "<strong>Rett teksten selv.</strong> Trykk på <strong>Edit text</strong>, klikk på en hvilken som helst tekst på siden og skriv.",

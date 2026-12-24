@@ -117,6 +117,12 @@ export const morphDocument = (live: Document, next: Document): Element[] => {
   syncChildren(live.head, next.head, new Set())
   if (syncAttributes(live.body, next.body)) touched.add(live.body)
   syncChildren(live.body, next.body, touched)
+  // What a template holds is no child of it, and two that hold different things count as equal.
+  const held = next.querySelectorAll('template')
+  live.querySelectorAll('template').forEach((template, index) => {
+    const { innerHTML } = held[index] ?? template
+    if (template.innerHTML !== innerHTML) template.innerHTML = innerHTML
+  })
   return [...touched].filter((element) => element.isConnected)
     .sort((a, b) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1)
 }
@@ -131,6 +137,13 @@ export const hasVisibleContent = (body: HTMLElement): boolean => {
       ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP)
   return words.nextNode() !== null
 }
+
+/** What draws or plays only once the page runs, so the still page cannot show it. */
+const RUNS_ALONE = 'script, iframe, object, embed, audio'
+
+/** Whether nothing is on this page as it was written: nothing to see, and nothing that would draw when it runs. */
+export const isBlankPage = (body: HTMLElement): boolean =>
+  !hasVisibleContent(body) && !body.ownerDocument.querySelector(RUNS_ALONE)
 
 /** The title or section the text at the end of the page stands under, to say what is being written. */
 export const headingBefore = (element: Element | undefined): string | null => {

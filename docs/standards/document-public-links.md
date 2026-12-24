@@ -28,7 +28,7 @@ A shared HTML file of up to 8 MB opens as the page itself (`viewer: 'html'`; a l
 
 - the page's own saved text names that address,
 - the address leads to a file in the page's folder or below it, with one of the file types in `document-public-link-files.ts`, and that file could be shared by itself,
-- nobody has been given edit access to the page alone. That person could name a file beside the page that they cannot open.
+- nobody has been given edit access to the page alone. That person could name a file beside the page that they cannot open. Known limit: once that access is taken away again the rule no longer sees it, so an address they wrote into the page before then is served if a picture, stylesheet, script or font by that name exists.
 
 A picture named inside a stylesheet file is not served, because the page's text does not name it.
 

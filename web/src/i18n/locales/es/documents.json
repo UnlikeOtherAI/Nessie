@@ -135,7 +135,7 @@
         "Pide cambios en el chat que hay junto a la página. La parte que cambia queda marcada en la página."
       ],
       "items": [
-        "<strong>Señala una parte.</strong> Pulsa <strong>Señalar y pedir</strong>, haz clic en un título, una imagen o una sección entera y di qué debe cambiar.",
+        "<strong>Señala una parte.</strong> Pulsa <strong>Señalar y pedir</strong>, haz clic en un título, una imagen o una sección entera y di qué debe cambiar. También funcionan las flechas y Entrar.",
         "<strong>Añade tus propias imágenes.</strong> Pégalas o suéltalas en el chat y di dónde van. Se guardan en la misma carpeta que la página. También puedes añadirlas con <strong>Añadir fotos</strong> cuando describes el sitio web por primera vez.",
         "<strong>Deshaz un cambio.</strong> <strong>Deshacer</strong> y <strong>Rehacer</strong>, encima de la página, actúan sobre cambios completos. Cada cambio queda además en el historial de versiones.",
         "<strong>Corrige el texto tú mismo.</strong> Pulsa <strong>Editar texto</strong>, haz clic en cualquier texto de la página y escribe.",

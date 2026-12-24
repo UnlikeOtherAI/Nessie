@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict'
 import { withDocumentMcpWriter } from '../../../api/test/document-window-mcp-writer.mjs'
-import { verifyAgentEdit, verifyChatBesideFile, verifyChatOnPhone } from './agent-edit.mjs'
+import { verifyAgentEdit, verifyChatBesideFile, verifyChatOnPhone, verifyKeyboardPointing } from './agent-edit.mjs'
 import { verifyRemoteWindow } from './remote-window.mjs'
 import { verifyTwoPeople } from './two-people.mjs'
 import { chooseHtmlView, htmlCode, readHtmlDraft, replacePreviewLine } from './workbench.mjs'
@@ -125,6 +125,7 @@ const main = async () => {
     await page.reload({ waitUntil: 'commit' })
     await detail.locator('h1').waitFor({ timeout: 180_000 })
     await verifyChatBesideFile({ call, html, page, shots })
+    await verifyKeyboardPointing({ page })
     // Asking the designer needs a model that answers; nothing above does.
     if (process.env.NESSIE_MODEL_BASE_URL) {
       const download = async versionId => (await fetch(

@@ -33,6 +33,8 @@ const operationsOf = (edit: Edit): { operations: PackageDelta['operations']; unu
   return { operations, unused }
 }
 
+const pathOf = (operation: Operation): string => 'path' in operation ? operation.path : operation.type
+
 /** Why this change cannot be saved, or null when it can. */
 const refusalOf = (content: DocumentPackage, delta: PackageDelta): { applies: boolean; error: unknown } | null => {
   let next: DocumentPackage
@@ -44,7 +46,9 @@ const refusalOf = (content: DocumentPackage, delta: PackageDelta): { applies: bo
 /**
  * The change to save. One slip in the YAML of a whole site refuses all of it,
  * so what was written is kept for this run and the next call may hold only the
- * correction. A model that sends everything again is served as well.
+ * correction. A model that sends everything again is served as well: this call
+ * stands alone only when it writes every file that was kept, so that nothing the
+ * person was promised is left behind.
  */
 export const changeToSave = (
   { pageDrafts }: Pick<BuiltinToolRuntimeContext, 'pageDrafts'>,
@@ -55,7 +59,9 @@ export const changeToSave = (
   // Somebody saved in between: the save itself says so.
   if (page.revision !== revision) return { delta: { revision, operations }, unused }
   const kept = pageDrafts?.kept(page.id, revision)
-  const attempts = [...(kept ? [[...kept, ...operations]] : []), operations]
+  const paths = new Set(operations.map(pathOf))
+  const alone = !kept || kept.every((operation) => paths.has(pathOf(operation)))
+  const attempts = [...(kept ? [[...kept, ...operations]] : []), ...(alone ? [operations] : [])]
     .map((all) => ({ revision, operations: all }))
   const refusals: { applies: boolean; delta: PackageDelta; error: unknown }[] = []
   for (const delta of attempts) {
@@ -70,5 +76,6 @@ export const changeToSave = (
   const { error } = written ?? refusals[0]!
   const reason = error instanceof Error ? error.message : 'The wireframe cannot be drawn'
   throw new Error(`${reason}\nNothing is saved yet, and everything you wrote ${written ? '' : 'before this call '}is `
-    + 'kept. Save again with only the correction: an edit_file for the wrong text, or the one file written anew.')
+    + 'kept. Save again with only the correction: an edit_file that finds the text as you wrote it, or the one file '
+    + 'written anew.')
 }

@@ -29,6 +29,13 @@ test('a page written anew grows from nothing to exactly what will be saved', () 
   assert.ok(seen.every((text) => content.startsWith(text)))
 })
 
+test('a file nobody can name is passed over, and the files after it are drawn', () => {
+  const files: DraftFiles = new Map([['content/sitemap.yaml', 'routes: []']])
+  write(createPackageDraftSource(), { pageId: 'p1', files: '=== /content/pages/home.yaml\nid: home\n'
+    + '=== content/../secret.yaml\nid: x\n=== content/pages/order.yaml\nid: order\n' }, files)
+  assert.deepEqual([...files], [['content/sitemap.yaml', 'routes: []'], ['content/pages/order.yaml', 'id: order\n']])
+})
+
 test('an edit changes only its place, whichever order the arguments come in', () => {
   const before = '<h1>Shop</h1><p>Open daily.</p>'
   for (const args of [

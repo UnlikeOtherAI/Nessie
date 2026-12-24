@@ -8,18 +8,20 @@ import { useInlineHtml } from './useInlineHtml'
  * off the page is handed to `onLink`. A form that would be sent is not, and
  * `onForm` hears of it.
  */
-export const SealedPageFrame = ({ files, onForm, onLink, onReady, source, testId, title }: {
+export const SealedPageFrame = ({ files, onForm, onLink, onReady, ownBack = false, source, testId, title }: {
   /** Kept the same between renders for as long as the files are the same. */
   files: PageFiles
   onForm?: () => void
   onLink?: (href: string) => void
   /** The page and its pictures are in the frame. */
   onReady?: () => void
+  /** Back goes through the parts of the page that were opened. Not where it belongs to the app around it. */
+  ownBack?: boolean
   source: string
   testId: string
   title: string
 }) => {
-  const html = useInlineHtml(source, files)
+  const html = useInlineHtml(source, files, ownBack)
   const shell = useRef<HTMLIFrameElement>(null)
   const port = useRef<MessagePort | null>(null)
   const heard = useRef({ onForm, onLink, onReady })

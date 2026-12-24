@@ -79,8 +79,9 @@ export const createPageDraftRecorder = (input: {
         publish: (event) => input.realtimeTransport.publishDocumentEphemeral(
           target.pageId, draft.organizationId, 'page.draft', event),
       })
-      // The correction is on the page now, so what it corrects can go.
-      await endAll((earlier) => earlier.held && earlier !== call)
+      // The correction is on the page now, so what it corrects can go. One that is still opening
+      // may be waiting to do the same, and goes with the save or the run.
+      await endAll((earlier) => earlier.held && earlier.writer !== null && earlier !== call)
       return writer
     } catch {
       // The tool meets the same refusal and tells the model. There is nothing to preview.

@@ -69,15 +69,18 @@ export const settleNodeLines = (text: string): string => {
   const settled: string[] = []
   /** Nodes whose brace is still to be closed: the column of the dash, and brackets left open since. */
   const around: { column: number; open: number }[] = []
+  const written = lines.flatMap((line, index) => line.trim() === '' ? [] : [index])
+  let passed = 0
   lines.forEach((line, index) => {
+    while (passed < written.length && written[passed]! <= index) passed += 1
     const outer = around.at(-1)
     if (outer) {
       if (outer.open === 0 && /^ *\},?\s*$/.test(line)) return void around.pop()
       if (outer.open === 0 && line.trim() !== '' && indentOf(line) <= outer.column) around.pop()
       else outer.open = Math.max(0, outer.open + scan(line).open)
     }
-    const [next = '', afterNext = ''] = lines.slice(index + 1).filter((later) => later.trim() !== '')
-    const node = readNode(line.trimEnd(), next, afterNext)
+    const after = (step: number): string => lines[written[passed + step] ?? -1] ?? ''
+    const node = readNode(line.trimEnd(), after(0), after(1))
     if (!node) return void settled.push(line)
     if (node.staysOpen) {
       // The bracket this line leaves open is the node's own.

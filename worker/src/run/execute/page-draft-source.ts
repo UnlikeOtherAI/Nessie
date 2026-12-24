@@ -2,6 +2,7 @@ import {
   createPartialJsonEditScanner,
   createPartialJsonItemScanner,
   createPartialJsonScanner,
+  PackagePathSchema,
   type LiveDraftMode,
   type PartialItem,
 } from '@nessie/schemas'
@@ -96,6 +97,8 @@ const followOperations = () => {
         continue
       }
       if (path === null) return
+      // No file can have this name, so nobody could be shown it.
+      if (!PackagePathSchema.safeParse(path).success) { next(); continue }
       const body = item[type === 'edit_file' ? 'replace' : 'content']
       if (!place) {
         if (type !== 'edit_file') {

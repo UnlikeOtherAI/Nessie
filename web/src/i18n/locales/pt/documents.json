@@ -135,7 +135,7 @@
         "Peça alterações na conversa ao lado da página. A parte que muda fica assinalada na página."
       ],
       "items": [
-        "<strong>Aponte para uma parte.</strong> Carregue em <strong>Point & ask</strong>, clique num título, numa imagem ou numa secção inteira e diga o que deve mudar.",
+        "<strong>Aponte para uma parte.</strong> Carregue em <strong>Point & ask</strong>, clique num título, numa imagem ou numa secção inteira e diga o que deve mudar. As teclas de seta e Enter também funcionam.",
         "<strong>Junte as suas próprias imagens.</strong> Cole-as ou largue-as na conversa e diga onde ficam. Ficam guardadas na mesma pasta que a página. Também as pode juntar com <strong>Add photos</strong> quando descreve o site pela primeira vez.",
         "<strong>Desfaça uma alteração.</strong> <strong>Undo</strong> e <strong>Redo</strong>, por cima da página, atuam sobre alterações inteiras. Cada alteração fica também no histórico de versões.",
         "<strong>Corrija o texto você mesmo.</strong> Carregue em <strong>Edit text</strong>, clique em qualquer texto da página e escreva.",

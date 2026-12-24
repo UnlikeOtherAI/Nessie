@@ -101,6 +101,8 @@ export const HtmlWorkbench = ({
   const textEdit = held !== null
   const [codeOpened, setCodeOpened] = useState(false)
   const [codeFocused, setCodeFocused] = useState(false)
+  // From the first key to leaving the code. A pause saves, and is no reason to take the text from under the cursor.
+  const [codeTyped, setCodeTyped] = useState(false)
   const stage = useRef<HtmlPreviewHandle>(null)
 
   const showCode = view !== 'preview'
@@ -111,9 +113,9 @@ export const HtmlWorkbench = ({
 
   const settled = useDebouncedValue(draft, PREVIEW_DELAY_MS)
   // Only typing beside the preview needs the pause; every other change shows at once.
-  const previewSource = held ?? (view === 'split' ? settled : draft)
+  const previewSource = held ?? (view === 'split' && pending ? settled : draft)
   // The designer's text shows as it is written, unless this person has words of their own in the file.
-  const live = textEdit || pending ? null : writing
+  const live = textEdit || pending || (codeTyped && showCode) ? null : writing
   const liveText = live?.files.get('') ?? null
   const mayEdit = canEdit && !live
   const editing = mayEdit && (textEdit || codeFocused)
@@ -197,7 +199,8 @@ export const HtmlWorkbench = ({
   const toggle = (on: boolean) =>
     `admin-button admin-button-compact ${on ? 'admin-button-tinted' : 'admin-button-secondary'}`
   const stageProps = {
-    blank: <HtmlBlankPage onAsk={chat && !chat.shown ? chat.onToggle : undefined} working={working} />,
+    blank: <HtmlBlankPage onAsk={chat && !chat.shown ? chat.onToggle : undefined}
+      onRun={blank || live ? undefined : () => changeInteractive(true)} working={working} />,
     errorLabel: t('htmlLoadError'), interactive: interactive && !live, loadingLabel: t('loadingPreview'),
     onForm: () => say('formHeld'), onLink, page, pages, source: liveText ?? previewSource, title: page.title, token, width,
   }
@@ -269,11 +272,13 @@ export const HtmlWorkbench = ({
           onBlur={(event) => {
             if (event.currentTarget.contains(event.relatedTarget as Node | null)) return
             setCodeFocused(false)
+            setCodeTyped(false)
             flush()
           }}
           onFocus={() => setCodeFocused(true)}>
           <Suspense fallback={<Skeleton className="p-4" label={t('htmlWorkbench.loadingCode')} variant="detail" />}>
-            <HtmlCodeEditor ariaLabel={t('htmlWorkbench.source')} onChange={change} onSave={saveNow}
+            <HtmlCodeEditor ariaLabel={t('htmlWorkbench.source')}
+              onChange={(value) => { setCodeTyped(true); change(value) }} onSave={saveNow}
               phrases={phrases} readOnly={!mayEdit} revision={live ?? revision} value={liveText ?? draft}
               writingAt={live?.at?.offset} />
           </Suspense>

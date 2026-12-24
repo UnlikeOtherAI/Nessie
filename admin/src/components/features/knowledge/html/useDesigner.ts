@@ -9,6 +9,7 @@ import { useViewport } from '../../../../hooks/useViewport'
 import type { CollaborationPresence } from '../../../shared/presence/useCollaborationPresence'
 import type { DesignStudio } from '../DesignConversation'
 import type { HtmlPointingState } from './HtmlPointing'
+import { useDesignAnswer } from './useDesignAnswer'
 import { useDesignChat } from './useDesignChat'
 import { useDesignSubject } from './useDesignSubject'
 import { useReportDesignChat } from './useReportDesignChat'
@@ -89,15 +90,18 @@ export const useDesigner = ({ available, blank, draft, kind, page, pages, path, 
   }, [working, drawing])
   if (replied && chat.shown) setReplied(false)
   const conversation = useDesignConversation(page.id, expected || replied).data
-  useReportDesignChat(conversation, !chat.shown && (working || replied))
+  // The answer is in view here only where it will be shown here: to whoever asked from this page.
+  useReportDesignChat(conversation, !chat.shown && (replied || (working && mine.current)))
+  const answer = useDesignAnswer(replied && !chat.shown ? conversation?.threadId : undefined, working)
   const pointing: HtmlPointingState | undefined = available
     ? { onEnd, onPick, picking, target: subject.target } : undefined
   return {
     chat, chatPane, pointing, setPicking, studio,
-    /** There is an answer the person has not seen. Called once they have. */
-    onReplySeen: replied && !chat.shown ? () => setReplied(false) : undefined,
+    /** An answer the person has not seen, and what to call once they have. */
+    reply: answer === null ? undefined : { onSeen: () => setReplied(false), words: answer },
     /** The control over the page that shows and hides the chat, where there is one. */
-    chatControl: available ? { onToggle: () => show(!chat.shown), replied, shown: chat.shown } : undefined,
+    chatControl: available
+      ? { onToggle: () => show(!chat.shown), replied: answer !== null, shown: chat.shown } : undefined,
     /** The designer is on this document's next change, whether or not any of it can be seen yet. */
     working,
   }

@@ -161,7 +161,7 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
     },
   })
   const blank = useMemo(() => project ? isBlankWireframe(project.parsed.documentMap.pages.values()) : false, [project])
-  const { chat, chatControl, chatPane, onReplySeen, pointing, setPicking, studio, working } = useDesigner({
+  const { chat, chatControl, chatPane, pointing, reply, setPicking, studio, working } = useDesigner({
     available: canWrite, blank, draft: live.draft, kind: 'package', page, pages: NO_PAGES, path, presence,
   })
   const registerScrollTo = presence.registerScrollTo
@@ -236,7 +236,7 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
           {!externalFiles ? <WireframeFiles packageId={page.id} spaceId={page.spaceId} compact={compact}
             open={filesOpen} onClose={() => setFilesOpen(false)} /> : null}
           <div className="min-w-0 flex-1">
-            <DesignStudioFrame chat={chat} chatRef={chatPane} onReplySeen={onReplySeen} pageId={page.id}
+            <DesignStudioFrame chat={chat} chatRef={chatPane} pageId={page.id} reply={reply}
               rootRef={chat.fitRef} studio={studio} testId="wireframe-studio">
               {preview?.error || filePreview.error || !project ? <p role="alert" className="p-4">{t('wireframe.invalid')}</p>
                 : <WireframeBench busy={Boolean(live.draft) || edit.isPending} canWrite={canWrite} chat={chatControl}

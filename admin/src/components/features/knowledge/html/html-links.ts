@@ -1,4 +1,11 @@
 /**
+ * Turns the drawn page to one of its parts, as its `:target`. Back belongs to
+ * the app around the frame, so this leaves no step behind.
+ */
+export const turnToPart = (view: Window, hash: string): void =>
+  view.location.replace(`${view.location.href.replace(/#.*$/s, '')}${hash}`)
+
+/**
  * Goes where a link on the drawn page leads. The frame has no address of its
  * own, so a link the browser followed would take it off the page: a part of
  * the page is shown here, as its `:target` too, and any other address is
@@ -7,7 +14,7 @@
 export const followPageLink = (view: Window, href: string, elsewhere: (href: string) => void): void => {
   const link = href.trim()
   if (!link.startsWith('#')) return elsewhere(link)
-  if (view.location.hash !== link) view.location.hash = link
+  if (view.location.hash !== link) turnToPart(view, link)
   if (link === '#') return view.scrollTo(0, 0)
   // Pressed again, the address stays the same and the browser does nothing.
   const part = view.document.querySelector(':target')

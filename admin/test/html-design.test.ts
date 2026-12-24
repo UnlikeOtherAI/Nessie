@@ -3,7 +3,7 @@ import test, { type TestContext } from 'node:test'
 import { JSDOM } from 'jsdom'
 import { freePictureName } from '../src/lib/design-picture'
 import { writtenLast } from '../src/components/features/knowledge/html/html-follow'
-import { hasVisibleContent, headingBefore, morphDocument } from '../src/components/features/knowledge/html/html-morph'
+import { hasVisibleContent, headingBefore, isBlankPage, morphDocument } from '../src/components/features/knowledge/html/html-morph'
 import { describePicked, HTML_PARTS, pickableAt } from '../src/components/features/knowledge/html/html-pick'
 import { drawWireframeIcons } from '../src/components/features/knowledge/wireframe/wireframe-icons'
 import { WIREFRAME_PARTS } from '../src/components/features/knowledge/wireframe/wireframe-parts'
@@ -62,6 +62,23 @@ test('attributes come and go, and a page that did not change reports nothing', (
   assert.equal(morphDocument(live, parse('<a href="#y">Go</a>')).length, 1)
   assert.equal(live.body.innerHTML, '<a href="#y">Go</a>')
   assert.deepEqual(morphDocument(live, parse('<a href="#y">Go</a>')), [])
+})
+
+test('what a template holds changes with the page', (t) => {
+  const live = page(t, '<p>One</p><template id="row"><li>Old</li></template>')
+  const template = live.querySelector('template')
+  const next = '<p>One</p><template id="row"><li>New</li></template>'
+  morphDocument(live, parse(next))
+  assert.equal(live.body.innerHTML, next)
+  assert.equal(live.querySelector('template'), template)
+})
+
+test('a page its own script draws is not a blank page', (t) => {
+  assert.equal(isBlankPage(page(t, '<style>p{}</style><div></div>').body), true)
+  assert.equal(isBlankPage(page(t, '<p>Hi</p>').body), false)
+  for (const own of ['<div id="root"></div><script>start()</script>', '<iframe src="map.html"></iframe>', '<audio src="a.mp3"></audio>']) {
+    assert.equal(isBlankPage(page(t, own).body), false, own)
+  }
 })
 
 test('styles and empty boxes are nothing a person would see', (t) => {

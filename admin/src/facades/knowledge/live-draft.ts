@@ -37,6 +37,8 @@ type Held = LiveDraft & {
 const REDRAW_MS = 80
 /** The snapshot trails the frames a little: a gap it does not cover yet is asked for again. */
 const RETRY_MS = 600
+/** Nobody has written for a while and the server still has the draft: its writer may be gone, so ask again. */
+const RECHECK_MS = 10_000
 /** A saved revision that never arrives stops hiding the page. */
 const SAVED_GRACE_MS = 15_000
 
@@ -124,7 +126,7 @@ export const createLiveDraftStore = (read: () => Promise<LiveDraftSnapshot | nul
     if (draft?.id !== snapshot.draftId || !draft.ready || snapshot.seq > draft.seq) {
       hold({ id: snapshot.draftId, mode: snapshot.mode, seq: snapshot.seq, at: null, saved: false, ready: true,
         files: new Map(snapshot.files.map((file) => [file.path ?? '', file.text])) })
-    }
+    } else wait(RECHECK_MS, () => void catchUp())
     waiting.forEach(receiveSplice)
     if (ahead) wait(RETRY_MS, () => void catchUp())
     publish()

@@ -26,16 +26,19 @@ export const HtmlPointing = ({ frame, pointing, written }: {
   const [chosen, setChosen] = useState<Element | null>(null)
   const { onEnd, onPick, parts = HTML_PARTS, picking, target } = pointing
   useEffect(() => { if (!target) setChosen(null) }, [target])
-  const choose = (element: Element) => {
+  const nameOf = (element: Element): string => {
     const { kind, words } = parts.describe(element)
     const name = t(`htmlWorkbench.pick.kinds.${kind}`)
+    return words ? t('htmlWorkbench.pick.named', { kind: name, words }) : name
+  }
+  const choose = (element: Element) => {
     const wider = parts.wider(element)
     setChosen(element)
     onPick({
       html: excerptOf(parts.written(element, written)),
-      label: words ? t('htmlWorkbench.pick.named', { kind: name, words }) : name,
+      label: nameOf(element),
     }, wider ? () => choose(wider) : null)
   }
-  return <HtmlPickLayer chosen={chosen} frame={frame} onCancel={onEnd} onPick={choose} parts={parts}
-    picking={picking} />
+  return <HtmlPickLayer chosen={chosen} frame={frame} nameOf={nameOf} onCancel={onEnd} onPick={choose}
+    parts={parts} picking={picking} />
 }

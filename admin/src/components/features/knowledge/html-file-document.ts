@@ -62,7 +62,7 @@ const LEADS_AWAY = /^\s*(?:[a-z][a-z0-9+.-]*:|\/\/)/i
 const takenOut = (node: Element, { name, value }: Attr): boolean => {
   if (name.startsWith('on') || RUNS.test(value)) return true
   if (name === 'srcset') return !value.includes('data:')
-  if (isLink(node)) return name === 'href' && LEADS_AWAY.test(value)
+  if (isLink(node)) return (name === 'href' || name === 'xlink:href') && LEADS_AWAY.test(value)
   return FILE_ATTRIBUTES.has(name) && !/^(?:#|data:|$)/.test(value)
 }
 

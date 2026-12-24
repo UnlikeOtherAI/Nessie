@@ -19,6 +19,8 @@ export type HtmlAssetCache = {
   marker: string
   /** The name of these attributes as they were written, the same for every element written the same way. */
   written: { get: (name: string) => readonly Attr[]; keep: (attributes: readonly Attr[]) => string }
+  /** What could not be read. A page that is still being written does not ask for it again with every word. */
+  failed: Set<string>
   /** Object URL to the link text it replaced, for restoring a saved document. */
   originals: Map<string, string>
   pending: Map<string, Promise<string | null>>
@@ -34,6 +36,7 @@ export const createHtmlAssetCache = (): HtmlAssetCache => {
   const attributes = new Map<string, readonly Attr[]>()
   let released = false
   return {
+    failed: new Set(),
     keep: (file, raw) => {
       if (released) return null
       const url = URL.createObjectURL(file)
@@ -182,16 +185,22 @@ export const createHtmlAssetReader = (
 ): HtmlAssetReader => {
   const { pending } = cache
 
-  /** Fetches a file once for the viewer's life. One that could not be read is asked for again by the next preview. */
+  /**
+   * Fetches a file once for the viewer's life. One that could not be read is asked for again by the next
+   * preview, unless that is only the next words of a page being written.
+   */
   const once = (key: string, load: () => Promise<string | null>): Promise<string | null> => {
     const known = pending.get(key)
     if (known) return known
+    if (late && cache.failed.has(key)) return Promise.resolve(null)
     if (pending.size >= MAX_ASSETS) return Promise.resolve(null)
     const task = load().catch(() => null)
     pending.set(key, task)
     void task.then((url) => {
       cache.settled.set(task, url)
-      if (url === null && pending.get(key) === task) pending.delete(key)
+      if (url !== null || pending.get(key) !== task) return
+      cache.failed.add(key)
+      pending.delete(key)
     })
     return task
   }
@@ -249,16 +258,18 @@ export const createHtmlAssetReader = (
  * frame away from it, and so would a form it sends. A link to a part of the
  * page goes there; any other is handed to the frame around it, which decides
  * (`html-prototype-preview.html`). A form the page does not handle by itself
- * only reports that it was filled in.
+ * only reports that it was filled in. `ownBack`: Back goes through the parts
+ * that were opened, as on a page by itself. Otherwise it belongs to the app
+ * around the page, and a link leaves no step behind.
  */
-const PAGE_LINKS = `addEventListener('click', event => {
+const pageLinks = (ownBack: boolean): string => `addEventListener('click', event => {
   const link = event.target instanceof Element && event.target.closest('a[href], area[href]')
   if (!link || event.defaultPrevented) return
   const href = link.getAttribute('href').trim()
   if (/^javascript:/i.test(href)) return
   event.preventDefault()
   if (!href.startsWith('#')) return parent.postMessage({ link: href }, '*')
-  if (location.hash !== href) location.hash = href
+  if (location.hash !== href) ${ownBack ? 'location.hash = href' : "location.replace(location.href.split('#')[0] + href)"}
   if (href === '#') scrollTo(0, 0)
   else document.getElementById(decodeURIComponent(href.slice(1)))?.scrollIntoView()
 })
@@ -272,7 +283,9 @@ addEventListener('submit', event => {
  * The page with its scripts, for the frame that runs them alone: its pictures
  * are written into it, since that frame can ask nobody for them.
  */
-export const inlineHtmlAssets = async (source: string, reader: HtmlAssetReader): Promise<string> => {
+export const inlineHtmlAssets = async (
+  source: string, reader: HtmlAssetReader, ownBack = false,
+): Promise<string> => {
   const doc = new DOMParser().parseFromString(source, 'text/html')
   const swap = async (node: Element, name: string) => {
     const raw = node.getAttribute(name)
@@ -286,11 +299,10 @@ export const inlineHtmlAssets = async (source: string, reader: HtmlAssetReader):
     const own = doc.createElement(name)
     for (const { name: key, value } of node.attributes) if (key === 'media' || key === 'type') own.setAttribute(key, value)
     own.textContent = text.replace(/<(?=\/(?:script|style)|!--)/gi, name === 'script' ? '\\x3c' : '\\3c ')
-    if (node.hasAttribute('defer')) {
-      node.remove()
-      doc.body.append(own)
-    } else node.replaceWith(own)
+    node.replaceWith(own)
   }
+  // A script that waits for the page runs at its end, and they keep the order the page names them in.
+  for (const node of [...doc.querySelectorAll('script[src][defer]')]) doc.body.append(node)
   for (const node of doc.querySelectorAll('[srcset]')) {
     // One picture is enough, and only the one named by `src` is written into the page.
     if (node.localName === 'source') node.remove()
@@ -309,7 +321,7 @@ export const inlineHtmlAssets = async (source: string, reader: HtmlAssetReader):
     }),
   ])
   const links = doc.createElement('script')
-  links.textContent = PAGE_LINKS
+  links.textContent = pageLinks(ownBack)
   doc.body.append(links)
   return `<!DOCTYPE html>\n${doc.documentElement.outerHTML}`
 }

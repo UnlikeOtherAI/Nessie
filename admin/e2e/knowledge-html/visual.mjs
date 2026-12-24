@@ -41,6 +41,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } })
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
+  let file = sampleHtml
   await page.route('**/api/v1/knowledge/pages/**/download*', (route) => {
     const css = route.request().url().includes('css-version')
     const image = route.request().url().includes('image-version')
@@ -50,7 +51,7 @@ try {
       body: css
         ? 'h1 { color: rgb(20, 100, 30); background: url("../logo.svg") no-repeat 0 0 / 0 0; }'
         : image ? '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"><rect width="1" height="1" fill="green"/></svg>'
-        : sampleHtml,
+        : file,
     })
   })
   await page.route('**/api/v1/knowledge/pages/report/steps', route =>
@@ -63,6 +64,13 @@ try {
   /** Waits until the newest save reads as it should. Nothing is saved by hand: typing rests, then saves. */
   const savedWhen = (words, there = true) => page.waitForFunction(([wanted, included]) =>
     document.querySelector('[data-testid="saved-html"]').textContent.includes(wanted) === included, [words, there])
+  /** Presses the page's own link to a part of itself. Back belongs to the app, so no step is left in it. */
+  const goesToPart = async (frame) => {
+    const steps = await page.evaluate(() => window.history.length)
+    await frame.getByRole('link', { name: 'This week' }).click()
+    await frame.locator('main:target').waitFor()
+    assert.equal(await page.evaluate(() => window.history.length), steps, 'a link in the page leaves no step in Back')
+  }
   const sittings = async () => Number(await saved.getAttribute('data-seals'))
   /** Puts the caret at the end of the paragraph that holds `text`, before its closing tag. */
   const caretAfter = async (text) => {
@@ -82,8 +90,9 @@ try {
   assert.match(await detail.locator('h1').evaluate((node) => getComputedStyle(node).backgroundImage), /^url\("blob:/)
   assert.equal(await page.locator('body').getAttribute('data-injected'), null)
   await shot('preview')
+  await goesToPart(detail)
   await page.getByRole('radio', { name: 'Phone' }).click()
-  assert.equal(await page.getByTestId('html-file-detail').evaluate((node) => node.clientWidth), 388)
+  await page.waitForFunction(() => document.querySelector('[data-testid="html-file-detail"]').clientWidth === 388)
   await shot('preview-phone-width')
   await page.getByRole('radio', { name: 'Full width' }).click()
 
@@ -135,13 +144,24 @@ try {
   assert.equal(await prototype.locator('body').evaluate(() => window.origin), 'null')
   assert.equal(await page.locator('body').getAttribute('data-injected'), null)
   await shot('interactive')
+  await goesToPart(prototype)
+  await tryButton(page).click()
+
+  // The page as it runs is drawn again for a new text, and that leaves no step in Back either.
+  const steps = await page.evaluate(() => window.history.length)
+  await tryButton(page).click()
+  await prototype.getByRole('button', { name: 'Count' }).waitFor()
+  await caretAfter('Typed in code.')
+  await page.keyboard.type(' While it runs.')
+  await prototype.getByText('While it runs.').waitFor()
+  assert.equal(await page.evaluate(() => window.history.length), steps)
   await tryButton(page).click()
 
   // Ctrl+S saves at once, without waiting for the typing to rest; every save of a sitting is one version.
-  await caretAfter('Typed in code.')
+  await caretAfter('While it runs.')
   await page.keyboard.type(' Saved at once.')
   await page.keyboard.press('ControlOrMeta+s')
-  await savedWhen('Typed in code. Saved at once.')
+  await savedWhen('While it runs. Saved at once.')
   assert.equal(await sittings(), 1, 'the sitting in the code stays open while the file is')
   // Undo takes back the person's own typing, and that saves too.
   await page.keyboard.press('ControlOrMeta+z')
@@ -168,6 +188,17 @@ try {
   await page.waitForTimeout(1_500)
   assert.equal(await saved.getAttribute('data-saves'), '0', 'a reader’s keystrokes change nothing')
   assert.equal(await page.getByRole('button', { name: 'Edit text' }).count(), 0)
+
+  // A page that its own script draws shows nothing here, says why, and runs when asked.
+  file = '<!DOCTYPE html><html><body><div id="root"></div><script>'
+    + 'document.getElementById("root").innerHTML = "<h1>Drawn by a script</h1>"</script></body></html>'
+  await page.goto(fixture, { waitUntil: 'domcontentloaded' })
+  await page.getByText('This page draws itself when it runs').waitFor()
+  assert.equal(await tryButton(page).isEnabled(), true)
+  await shot('script-page')
+  await page.getByTestId('html-blank').getByRole('button', { name: 'Try it' }).click()
+  await prototype.getByRole('heading', { name: 'Drawn by a script' }).waitFor()
+  file = sampleHtml
 
   // A phone has room for the page or its code, one at a time.
   await page.setViewportSize({ width: 390, height: 844 })

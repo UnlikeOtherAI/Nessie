@@ -78,6 +78,20 @@ test('what a refused call drew stays until its correction is drawn, and goes wit
   assert.equal(events.at(-1)!.draftId, events[2]!.draftId)
 })
 
+test('two refused calls still being opened end with the run', async () => {
+  const { drafts, kinds } = watched()
+  drafts.beginInvocation('both')
+  for (const index of [0, 1]) {
+    const id = `call-${index}`
+    drafts.handleToolCallDelta({ id, index, invocationId: 'both', text: `{"pageId":"p1",${PAGE}`,
+      toolName: 'wireframe_package_edit' })
+    drafts.settle(id)
+  }
+  await new Promise((resolve) => { setTimeout(resolve, 20) })
+  await drafts.close()
+  assert.deepEqual(kinds().filter((kind) => kind !== 'splice').sort(), ['end null', 'end null', 'start', 'start'])
+})
+
 test('a correction saved without being drawn takes the refused drawing with it', async () => {
   const { drafts, kinds, write } = watched()
   drafts.settle(await write(`{"pageId":"p1",${PAGE}`))

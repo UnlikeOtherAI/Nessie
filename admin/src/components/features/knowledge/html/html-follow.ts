@@ -1,7 +1,9 @@
+import { turnToPart } from './html-links'
+
 /** How much of the way to the writing point one frame covers. */
 const EASE = 0.16
-/** A page that moved further than this was scrolled by the person, not by us. */
-const OWN_MOVE = 6
+/** A page that moved further than this was scrolled by the person, not by us: slowly is scrolling too. */
+const OWN_MOVE = 1
 
 export type PageFollower = {
   /** Brings this element into view, unless the person has scrolled away. */
@@ -50,7 +52,7 @@ export const createPageFollower = (view: Window, onChange: (following: boolean) 
     if (Math.abs(goal - placed) >= 2 && next !== goal) frame = requestAnimationFrame(step)
   }
   const turn = (id: string): void => {
-    view.location.hash = id
+    turnToPart(view, `#${id}`)
     view.scrollTo({ top: 0, behavior: 'instant' })
     placed = view.scrollY
     goal = placed

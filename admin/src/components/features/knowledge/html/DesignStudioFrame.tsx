@@ -14,16 +14,16 @@ const DesignConversation = lazyDoorway(() => import('../DesignConversation').the
 
 /** A design and the chat about it: a website's file or a wireframe, with the designer on the left. */
 export const DesignStudioFrame = ({
-  chat, chatRef, children, onChatFocus, onReplySeen, pageId, rootRef, studio, testId,
+  chat, chatRef, children, onChatFocus, pageId, reply, rootRef, studio, testId,
 }: {
   chat: DesignChat
   chatRef?: RefObject<HTMLElement | null>
   children: ReactNode
   /** The person turned to the chat. */
   onChatFocus?: (event: FocusEvent<HTMLElement>) => void
-  /** An answer came while the chat was put away. Called once the person has seen it. */
-  onReplySeen?: () => void
   pageId: string
+  /** An answer that came while the chat was put away. `onSeen` once the person has read it. */
+  reply?: { onSeen: () => void; words: string }
   rootRef: (element: HTMLDivElement | null) => void
   studio: DesignStudio
   testId: string
@@ -52,7 +52,7 @@ export const DesignStudioFrame = ({
     </aside> : null}
     <div className="html-studio-main">
       <div className="html-studio-design">{children}</div>
-      {onReplySeen ? <DesignReply onOpen={() => chat.show(true)} onSeen={onReplySeen} pageId={pageId} /> : null}
+      {reply ? <DesignReply {...reply} onOpen={() => chat.show(true)} /> : null}
     </div>
   </div>
 }

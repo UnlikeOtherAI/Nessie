@@ -263,7 +263,9 @@
       "hint": "Sag im Chat, wofür sie ist, und sie erscheint hier, während sie entsteht.",
       "ask": "Seite beschreiben",
       "working": "Denke über deine Seite nach",
-      "workingHint": "Sie erscheint hier, während sie entsteht."
+      "workingHint": "Sie erscheint hier, während sie entsteht.",
+      "runs": "Diese Seite entsteht erst, wenn sie läuft",
+      "runsHint": "Ihr Inhalt kommt aus einem Skript, das in dieser Ansicht ausgeschaltet ist."
     },
     "starters": {
       "label": "Zum Beispiel",

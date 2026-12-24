@@ -135,7 +135,7 @@
         "Demana canvis al xat que hi ha al costat de la pàgina. La part que canvia queda marcada a la pàgina."
       ],
       "items": [
-        "<strong>Assenyala una part.</strong> Prem <strong>Point & ask</strong>, fes clic en un títol, una imatge o una secció sencera i digues què ha de canviar.",
+        "<strong>Assenyala una part.</strong> Prem <strong>Point & ask</strong>, fes clic en un títol, una imatge o una secció sencera i digues què ha de canviar. També funcionen les fletxes i Retorn.",
         "<strong>Afegeix les teves imatges.</strong> Enganxa-les o deixa-les anar al xat i digues on van. Es desen a la mateixa carpeta que la pàgina. També les pots afegir amb <strong>Add photos</strong> quan descrius el lloc web per primera vegada.",
         "<strong>Desfés un canvi.</strong> <strong>Undo</strong> i <strong>Redo</strong>, a sobre de la pàgina, actuen sobre canvis sencers. Cada canvi queda també a l’historial de versions.",
         "<strong>Corregeix el text tu mateix.</strong> Prem <strong>Edit text</strong>, fes clic en qualsevol text de la pàgina i escriu.",

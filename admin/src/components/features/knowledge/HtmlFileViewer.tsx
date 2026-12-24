@@ -13,7 +13,7 @@ import { usePanePresent } from '../../shared/presence/usePanePresent'
 import type { DesignChatControl } from './html/DesignChatToggle'
 import { DesignStudioFrame } from './html/DesignStudioFrame'
 import { HtmlWorkbench } from './html/HtmlWorkbench'
-import { hasVisibleContent } from './html/html-morph'
+import { isBlankPage } from './html/html-morph'
 import type { HtmlPointingState } from './html/HtmlPointing'
 import { adoptHtmlVersion, emptyHtmlSession, fileRevisionKey, ownHtmlVersion } from './html/html-session'
 import { useDesigner } from './html/useDesigner'
@@ -77,7 +77,7 @@ export const HtmlFileViewer = (props: Props) => {
   })
 
   const [blank, setBlank] = useState(false)
-  const { chat, chatControl, chatPane, onReplySeen, pointing, setPicking, studio, working } = useDesigner({
+  const { chat, chatControl, chatPane, pointing, reply, setPicking, studio, working } = useDesigner({
     available: Boolean(props.agent), blank, draft: live.draft, kind: 'html', page, pages: props.pages, presence,
   })
   const { fitRef } = chat
@@ -89,8 +89,8 @@ export const HtmlFileViewer = (props: Props) => {
   }
   const setRoot = useCallback((element: HTMLDivElement | null) => { setHost(element); fitRef(element) }, [fitRef])
 
-  return <DesignStudioFrame chat={chat} chatRef={chatPane} onChatFocus={saveBeforeAsking} onReplySeen={onReplySeen}
-    pageId={page.id} rootRef={setRoot} studio={studio} testId="html-studio">
+  return <DesignStudioFrame chat={chat} chatRef={chatPane} onChatFocus={saveBeforeAsking}
+    pageId={page.id} reply={reply} rootRef={setRoot} studio={studio} testId="html-studio">
     <HtmlFileSession {...props} interactive={interactive} live={live} onConflict={refresh} onEditingChange={setEditing}
       chat={chatControl}
       flushHandle={flush} onBlankChange={setBlank} onInteractiveChange={setInteractive}
@@ -130,7 +130,7 @@ function HtmlFileSession({ downloadPath, live, onBlankChange, ...props }: Sessio
   useShownRevision(live.store, shown && fileRevisionKey(shown))
   const text = shown?.text ?? null
   const blank = useMemo(() => text !== null
-    && !hasVisibleContent(new DOMParser().parseFromString(text, 'text/html').body), [text])
+    && isBlankPage(new DOMParser().parseFromString(text, 'text/html').body), [text])
   useEffect(() => { onBlankChange(blank) }, [blank, onBlankChange])
   // A version this viewer saved itself, or has moved past, has nothing to download.
   const needed = head && (!shown || fileRevisionKey(head) !== fileRevisionKey(shown))

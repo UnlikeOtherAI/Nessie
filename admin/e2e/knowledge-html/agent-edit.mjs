@@ -66,6 +66,33 @@ export const verifyChatBesideFile = async ({ call, html, page, shots }) => {
 }
 
 /**
+ * Pointing at a part of the page without a mouse: the arrows go from part to
+ * part and say what each is, Enter chooses, and Escape gives the focus back.
+ */
+export const verifyKeyboardPointing = async ({ page }) => {
+  await chooseHtmlView(page, 'preview')
+  const point = page.getByTestId('html-point')
+  const layer = page.getByTestId('html-pick-layer')
+  await point.focus()
+  await page.keyboard.press('Enter')
+  await layer.waitFor()
+  await page.keyboard.press('Escape')
+  await layer.waitFor({ state: 'detached' })
+  assert.equal(await point.evaluate((node) => node === document.activeElement), true, 'the focus is back on Point & ask')
+  await page.keyboard.press('Enter')
+  const said = layer.getByRole('status')
+  for (let step = 0; step < 12 && !(await said.textContent()).startsWith('Heading'); step += 1) {
+    await page.keyboard.press('ArrowDown')
+  }
+  const heading = await said.textContent()
+  assert.match(heading, /^Heading: “.+”$/)
+  await page.keyboard.press('Enter')
+  const chat = page.getByTestId('design-conversation')
+  await chat.getByText(heading).waitFor()
+  await chat.getByRole('button', { name: `Remove ${heading}` }).click()
+}
+
+/**
  * Asks the designer for one visible change and waits for the version it
  * saves. It needs a model that really answers, so it runs only when
  * `NESSIE_MODEL_BASE_URL` names an OpenAI-compatible endpoint (and

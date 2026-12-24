@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import {
+  useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PageParts } from './html-pick'
 
@@ -8,18 +10,22 @@ const boxOf = (element: Element): Box => {
   const { height, left, top, width } = element.getBoundingClientRect()
   return { height, left, top, width }
 }
+const STEPS: Record<string, number> = { ArrowDown: 1, ArrowLeft: -1, ArrowRight: 1, ArrowUp: -1 }
 /** A finger that moved this far was scrolling the page, not choosing on it. */
 const TAP_SLOP = 8
 
 /**
  * A sheet of glass over the page. The page's own frame runs no scripts and
  * cannot say what was pressed, so the press is taken here and looked up at the
- * same place in the page below. Scrolling goes through to it.
+ * same place in the page below. Scrolling goes through to it. With the keyboard
+ * the arrows go from part to part, and Enter chooses.
  */
-export const HtmlPickLayer = ({ chosen, frame, onCancel, onPick, parts, picking }: {
+export const HtmlPickLayer = ({ chosen, frame, nameOf, onCancel, onPick, parts, picking }: {
   /** The element the next message is about. It stays outlined until the message has gone. */
   chosen: Element | null
   frame: () => HTMLIFrameElement | null
+  /** What a part is called, for whoever hears the page rather than sees it. */
+  nameOf: (element: Element) => string
   onCancel: () => void
   onPick: (element: Element) => void
   parts: PageParts
@@ -50,6 +56,7 @@ export const HtmlPickLayer = ({ chosen, frame, onCancel, onPick, parts, picking 
   }, [chosen])
   useEffect(() => {
     if (!picking) return undefined
+    const before = document.activeElement
     layer.current?.focus({ preventScroll: true })
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return
@@ -57,7 +64,12 @@ export const HtmlPickLayer = ({ chosen, frame, onCancel, onPick, parts, picking 
       onCancel()
     }
     document.addEventListener('keydown', onKeyDown, true)
-    return () => document.removeEventListener('keydown', onKeyDown, true)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown, true)
+      // The sheet is gone and took the focus with it: back to where the person was.
+      if (document.activeElement !== document.body || !(before instanceof HTMLElement)) return
+      before.focus({ preventScroll: true })
+    }
   }, [onCancel, picking])
 
   const at = (event: ReactPointerEvent): Element | null => {
@@ -70,12 +82,28 @@ export const HtmlPickLayer = ({ chosen, frame, onCancel, onPick, parts, picking 
     const element = at(event)
     setUnder(element ? { box: boxOf(element), element } : null)
   }
+  const walk = (event: ReactKeyboardEvent) => {
+    if (event.key === 'Enter' && under) {
+      event.preventDefault()
+      return onPick(under.element)
+    }
+    const step = STEPS[event.key]
+    if (!step) return undefined
+    event.preventDefault()
+    const all = [...frame()?.contentDocument?.body.querySelectorAll('*') ?? []].filter((element) =>
+      parts.at(element) === element && element.getClientRects().length > 0)
+    const from = under ? all.indexOf(under.element) : -1
+    const next = from < 0 ? all.at(step > 0 ? 0 : -1) : all[(from + step + all.length) % all.length]
+    next?.scrollIntoView({ behavior: 'instant', block: 'nearest' })
+    return next ? setUnder({ box: boxOf(next), element: next }) : undefined
+  }
   const scroll = (left: number, top: number) => frame()?.contentWindow?.scrollBy(left, top)
 
   const label = under ? parts.describe(under.element) : null
   return <>
     {chosenBox ? <div aria-hidden="true" className="html-pick-box" data-chosen="" style={chosenBox} /> : null}
     {picking ? <div aria-label={t('htmlWorkbench.pick.hint')} className="html-pick-layer" data-testid="html-pick-layer"
+      onKeyDown={walk}
       onPointerDown={(event) => {
         press.current = { moved: false, x: event.clientX, y: event.clientY }
         look(event)
@@ -107,6 +135,7 @@ export const HtmlPickLayer = ({ chosen, frame, onCancel, onPick, parts, picking 
       {under && label ? <div className="html-pick-box" style={under.box}>
         <span data-below={under.box.top < 28 ? '' : undefined}>{t(`htmlWorkbench.pick.kinds.${label.kind}`)}</span>
       </div> : null}
+      <span className="sr-only" role="status">{under ? nameOf(under.element) : null}</span>
     </div> : null}
   </>
 }

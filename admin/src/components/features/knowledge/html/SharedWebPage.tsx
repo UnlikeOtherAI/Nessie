@@ -35,7 +35,7 @@ export const SharedWebPage = ({ from, source, title, token }: {
       </p>
     </div>
     <div className="relative min-h-0 flex-1">
-      <SealedPageFrame files={files} onForm={() => say('formHeld')} onLink={openLink} onReady={drawn}
+      <SealedPageFrame files={files} onForm={() => say('formHeld')} onLink={openLink} onReady={drawn} ownBack
         source={source} testId="shared-web-page" title={title} />
       {ready ? null : <div className="absolute inset-0 bg-[color:var(--main)] p-8"><SharedDocumentLoading /></div>}
     </div>

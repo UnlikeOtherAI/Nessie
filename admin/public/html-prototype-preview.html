@@ -7,7 +7,7 @@
 <script>
   // The channel belongs to this fixed shell. A later navigation or a message
   // from the uploaded document cannot attach another receiver to it.
-  const frame = document.querySelector('iframe')
+  let frame = document.querySelector('iframe')
   let owner = null
   window.addEventListener('message', event => {
     // The page tells only which link of its own was pressed, and that a form was filled in.
@@ -22,8 +22,12 @@
     owner = port
     port.onmessage = ({ data }) => {
       if (typeof data?.html !== 'string' || typeof data?.title !== 'string') return
-      frame.title = data.title
-      frame.srcdoc = data.html
+      // A frame that goes on to a second page leaves a step in Back. A new frame leaves none.
+      const next = frame.cloneNode()
+      next.title = data.title
+      next.srcdoc = data.html
+      frame.replaceWith(next)
+      frame = next
     }
     port.postMessage('ready')
   })

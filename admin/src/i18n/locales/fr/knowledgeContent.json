@@ -263,7 +263,9 @@
       "hint": "Dites dans la discussion à quoi elle sert ; elle apparaît ici au fil de l’écriture.",
       "ask": "Décrire la page",
       "working": "Réflexion sur votre page",
-      "workingHint": "Elle apparaît ici au fil de l’écriture."
+      "workingHint": "Elle apparaît ici au fil de l’écriture.",
+      "runs": "Cette page se dessine quand elle s’exécute",
+      "runsHint": "Son contenu vient d’un script, désactivé dans cette vue."
     },
     "starters": {
       "label": "Quelques idées",

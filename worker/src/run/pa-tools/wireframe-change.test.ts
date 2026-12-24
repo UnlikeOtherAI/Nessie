@@ -104,6 +104,22 @@ test('a correction that finds nothing leaves what was kept before it, and says s
   assert.match(next.files['content/pages/home.yaml']!, /Fresh bread/)
 })
 
+test('a correction never saves without what was kept in other files', () => {
+  const { keptNow, save } = run()
+  const home = page('home', '"Fresh bread"')
+  assert.throws(() => save({ files: `=== content/pages/home.yaml\n${home}`, operations: [
+    { type: 'edit_file', path: 'content/sitemap.yaml', find: 'documentType: sitemap', replace: 'documentType: {sitemap' }] }))
+  const kept = keptNow()
+  // It quotes the saved file rather than what was written over it, so it fits only without the rest.
+  assert.throws(() => save({ operations: [{ type: 'edit_file', path: 'content/sitemap.yaml',
+    find: 'documentType: sitemap', replace: 'documentType: sitemap\n# Two pages' }] }),
+  /exactly once[\s\S]*everything you wrote before this call is kept[\s\S]*as you wrote it/)
+  assert.equal(keptNow(), kept)
+  const next = applyPackageDelta(content, save({ operations: [{ type: 'edit_file', path: 'content/sitemap.yaml',
+    find: 'documentType: {sitemap', replace: 'documentType: sitemap' }] }))
+  assert.match(next.files['content/pages/home.yaml']!, /Fresh bread/)
+})
+
 test('the empty page a new wireframe starts with goes once no route leads to it', () => {
   const start = 'content/pages/home.yaml'
   const sitemap = SITEMAP.replace('  - {id: home, path: /, page: home}\n', '')

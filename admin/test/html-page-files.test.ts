@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import test, { type TestContext } from 'node:test'
 import { JSDOM } from 'jsdom'
 import {
-  createHtmlAssetReader, createInlineAssetCache, fileLinkedFrom, inlineHtmlAssets, sharedPageFiles,
+  createHtmlAssetCache, createHtmlAssetReader, createInlineAssetCache, fileLinkedFrom, inlineHtmlAssets,
+  sharedPageFiles,
 } from '../src/components/features/knowledge/html-file-assets'
 import { revealWritten } from '../src/components/features/knowledge/html/html-follow'
 import { followPageLink, hiddenPageOf } from '../src/components/features/knowledge/html/html-links'
@@ -81,6 +82,35 @@ test('a page that runs its scripts carries its files inside it, each fetched onc
   assert.equal(page.querySelector('link'), null)
   assert.ok([...page.scripts].some((script) => script.textContent!.includes('document.title')))
   assert.equal(asked.filter((address) => address === 'a.png').length, 1)
+})
+
+test('scripts that wait for the page keep their order, whichever arrives first', async (t) => {
+  withPage(t, '')
+  const files = sharedPageFiles(async (address) => {
+    if (address === 'data.js') await new Promise((resolve) => { setTimeout(resolve, 30) })
+    return { blob: async () => new Blob([`/* ${address} */`]), ok: true } as Response
+  })
+  const html = await inlineHtmlAssets('<head><script defer src="data.js"></script><script defer src="app.js"></script></head><p>x</p>',
+    createHtmlAssetReader(files, createInlineAssetCache()))
+  const scripts = [...new JSDOM(html).window.document.scripts].map((script) => script.textContent!.slice(0, 14))
+  assert.deepEqual(scripts.slice(0, 2), ['/* data.js */', '/* app.js */'])
+})
+
+test('a file that cannot be read is asked for once while the page is written, and again for the finished page', async (t) => {
+  withPage(t, '')
+  let asked = 0
+  const files = sharedPageFiles(async () => { asked += 1; return { ok: false } as Response })
+  const cache = createHtmlAssetCache()
+  for (let word = 0; word < 5; word += 1) {
+    const late: Promise<string | null>[] = []
+    const reader = createHtmlAssetReader(files, cache, (task) => late.push(task))
+    await reader.asset('film.mp4', reader.root)
+    await Promise.all(late)
+  }
+  assert.equal(asked, 1)
+  const reader = createHtmlAssetReader(files, cache)
+  assert.equal(await reader.asset('film.mp4', reader.root), null)
+  assert.equal(asked, 2)
 })
 
 test('a link to a part of the page goes there, and any other is handed on', (t) => {

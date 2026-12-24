@@ -263,7 +263,9 @@
       "hint": "Say in the chat what it is for, and it appears here as it is written.",
       "ask": "Describe the page",
       "working": "Thinking about your page",
-      "workingHint": "It appears here as it is written."
+      "workingHint": "It appears here as it is written.",
+      "runs": "This page draws itself when it runs",
+      "runsHint": "Its content comes from a script, which is off in this view."
     },
     "starters": {
       "label": "Try one of these",

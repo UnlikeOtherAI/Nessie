@@ -263,7 +263,9 @@
       "hint": "Napište do chatu, k čemu má sloužit, a bude se tu objevovat tak, jak vzniká.",
       "ask": "Popsat stránku",
       "working": "Přemýšlím nad vaší stránkou",
-      "workingHint": "Bude se tu objevovat tak, jak vzniká."
+      "workingHint": "Bude se tu objevovat tak, jak vzniká.",
+      "runs": "Tato stránka se vykreslí, až když běží",
+      "runsHint": "Její obsah vytváří skript, který je v tomto zobrazení vypnutý."
     },
     "starters": {
       "label": "Zkuste třeba",

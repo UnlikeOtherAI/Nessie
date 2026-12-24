@@ -135,7 +135,7 @@
         "在页面旁边的聊天里提出修改。被改动的部分会在页面上标出。"
       ],
       "items": [
-        "<strong>指出一个部分。</strong>按 <strong>Point & ask</strong>，点击标题、图片或整个区块，然后说明它要怎么改。",
+        "<strong>指出一个部分。</strong>按 <strong>Point & ask</strong>，点击标题、图片或整个区块，然后说明它要怎么改。也可以用方向键和 Enter。",
         "<strong>添加你自己的图片。</strong>把图片粘贴或拖进聊天，并说明放在哪里。图片会保存在与页面相同的文件夹里。第一次描述网站时，也可以用 <strong>Add photos</strong> 添加。",
         "<strong>撤回一次修改。</strong>页面上方的 <strong>Undo</strong> 和 <strong>Redo</strong> 以一次完整的修改为单位。每次修改也都在版本历史中。",
         "<strong>自己改文字。</strong>按 <strong>Edit text</strong>，点击页面上的任意文字并输入。",

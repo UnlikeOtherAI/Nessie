@@ -24,6 +24,7 @@ and sends the brief as the first message, so the first thing a person sees is
 their page being drawn. A photo that cannot be saved does not stop the page: a
 message says it is missing. **Start empty** opens the page with starters instead.
 On a page with nothing on it, **Try it**, **Point & ask** and **Edit text** are off.
+A page that only its own script draws is not such a page: it says so and offers **Try it**.
 The native creation sheet gets the row through `nessie:creation-options`
 ([native shell](../navigation/native-shell.md)).
 
@@ -73,7 +74,8 @@ rules:
   so the person never drops back to an empty page in between.
 - **A refused wireframe is kept.** When the YAML does not validate, the text
   stays with the run, and the next call may carry only the corrected files or
-  edits (`changeToSave`). It still validates as a whole before it saves. An edit
+  edits (`changeToSave`). It still validates as a whole before it saves, and a call
+  saves without what was kept only when it writes every file that was. An edit
   of words that a file written in the same call no longer has refuses nothing;
   the result names it.
 - **A slip that can mean only one thing is not refused.** A node in braces that
@@ -99,6 +101,12 @@ opens another.
 
 - **Point & ask.** Pressing a part of the page puts it in the message box as a
   chip. The arrow on the chip takes the part around it, and Escape ends pointing.
+  With the keyboard the arrows go from part to part and Enter chooses.
+- **Back belongs to the app.** Following the writing, a link inside the page and a
+  redrawn **Try it** leave no step in the browser's history. A shared page has no
+  app around it, so there Back goes through the parts that were opened.
+- **Typing in the code is left alone.** From the first key until the person leaves
+  the editor no draft takes the text's place, whatever has been saved meanwhile.
 - **Undo and Redo** are worked out from the saved versions (`stepsFrom`,
   `GET …/steps`). Going back saves the older content as the newest version, so
   nothing is lost and everybody sees the same page. They go through the version
@@ -115,6 +123,8 @@ opens another.
   up, so it shows in a strip under the design (`DesignReply`) until the person
   opens the chat or closes it. Meanwhile the studio reports that conversation as
   the one in view (`useReportDesignChat`), so it does not also ring as a new message.
+  Somebody who opens the page while the designer is at work asked elsewhere: for them
+  it rings.
 - **Forms send nothing** in a preview, in **Try it** or on a shared page. The
   page says so when one is sent, the share dialog says so before a link is made,
   and the designer says so once, with the save that first puts a form on the page.
@@ -133,7 +143,7 @@ page take turns, and the page comes forward while it is being drawn.
 
 `admin/test/{html-design,live-draft-store,wireframe-draft,wireframe-pages}.test.ts`,
 `worker/src/run/execute/{page-draft,page-draft-source,page-draft-writer,design-turn}.test.ts`,
-`worker/src/run/pa-tools/{wireframe-change,written-files}.test.ts`,
+`worker/src/run/pa-tools/{wireframe-change,wireframe-package,written-files}.test.ts`,
 `packages/knowledge/test/{page-steps,page-steps-db,wireframe-guide}.test.ts`,
 `packages/schemas/src/__tests__/wireframe-node-lines.test.ts`, and the
 `knowledge-html` and `wireframe-packages` Playwright suites. A change to the

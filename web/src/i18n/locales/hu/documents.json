@@ -135,7 +135,7 @@
         "Kérj módosításokat az oldal melletti csevegőben. Az oldalon meg van jelölve, melyik rész változik."
       ],
       "items": [
-        "<strong>Mutass rá egy részre.</strong> Nyomd meg a <strong>Point & ask</strong> gombot, kattints egy címsorra, képre vagy egész szakaszra, és mondd el, mit kell rajta módosítani.",
+        "<strong>Mutass rá egy részre.</strong> Nyomd meg a <strong>Point & ask</strong> gombot, kattints egy címsorra, képre vagy egész szakaszra, és mondd el, mit kell rajta módosítani. A nyílbillentyűk és az Enter is működnek.",
         "<strong>Tegyél be saját képeket.</strong> Illeszd be vagy húzd be őket a csevegőbe, és mondd meg, hová valók. Az oldallal azonos mappába kerülnek mentésre. Az <strong>Add photos</strong> gombbal már akkor is hozzáadhatod őket, amikor először leírod a webhelyet.",
         "<strong>Vonj vissza egy módosítást.</strong> Az oldal fölötti <strong>Undo</strong> és <strong>Redo</strong> egész módosításokkal működik. Minden módosítás a verzióelőzményekben is megvan.",
         "<strong>Javítsd ki a szöveget magad.</strong> Nyomd meg az <strong>Edit text</strong> gombot, kattints az oldal bármely szövegére, és írj.",

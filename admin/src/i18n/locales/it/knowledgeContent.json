@@ -263,7 +263,9 @@
       "hint": "Scrivi in chat a cosa serve e apparirà qui mentre viene scritta.",
       "ask": "Descrivi la pagina",
       "working": "Sto pensando alla tua pagina",
-      "workingHint": "Appare qui mentre viene scritta."
+      "workingHint": "Appare qui mentre viene scritta.",
+      "runs": "Questa pagina si disegna quando è in esecuzione",
+      "runsHint": "Il suo contenuto viene da uno script, disattivato in questa vista."
     },
     "starters": {
       "label": "Prova con una di queste",

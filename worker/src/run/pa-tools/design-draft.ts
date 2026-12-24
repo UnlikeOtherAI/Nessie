@@ -2,7 +2,7 @@ import { applyPackageDelta, type LiveDraftMode } from '@nessie/schemas'
 import type { DraftFiles } from '../execute/page-draft-source.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { openHtmlFile, openWireframePackage } from './design-page.js'
-import { authoringOutputBasis } from './wireframe-authoring.js'
+import { admitWireframeAuthoring, authoringOutputBasis } from './wireframe-authoring.js'
 
 /** A page with more text than this shows its change with the save. */
 const PREVIEWED_CHARS = 400_000
@@ -19,6 +19,8 @@ export const openDesignDraft = async (
   target: { pageId: string; mode: LiveDraftMode },
 ): Promise<{ files: DraftFiles; organizationId: string } | null> => {
   if (!context.resolvedBuiltinToolIds?.has(toolName)) return null
+  // Opening the page records a read of it, so that comes after this answer.
+  if (!await admitWireframeAuthoring(context, target.pageId)) return null
   const html = toolName === 'html_file_edit' ? await openHtmlFile(context, target.pageId) : null
   const wireframe = html ? null : await openWireframePackage(context, target.pageId)
   const { assertWrite, authoring, page } = (html ?? wireframe)!
