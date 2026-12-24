@@ -190,7 +190,7 @@
       "privacy": "Dein Chat ist privat. Gespeicherte Änderungen sehen alle, die diese Datei öffnen können.",
       "placeholder": "Beschreibe, was sich ändern soll",
       "placeholderTarget": "Was soll sich daran ändern?",
-      "placeholderBlank": "Beschreibe die gewünschte Seite",
+      "placeholderBlank": "Beschreibe die Seite",
       "placeholderWorking": "Noch etwas ergänzen",
       "empty": "Sag, was sich ändern soll. Die Seite ändert sich vor deinen Augen, und Rückgängig nimmt jede Änderung zurück.",
       "emptyPage": "Sag, wofür die Seite ist und was darauf stehen soll. Sie entsteht vor deinen Augen, und danach kannst du alles ändern."

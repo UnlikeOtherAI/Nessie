@@ -190,7 +190,7 @@
       "privacy": "Your chat is private. Saved edits are shared with everyone who can open this file.",
       "placeholder": "Describe what to change",
       "placeholderTarget": "What should change about it?",
-      "placeholderBlank": "Describe the page you want",
+      "placeholderBlank": "Describe the page",
       "placeholderWorking": "Add more while it works",
       "empty": "Say what to change. The page changes in front of you, and Undo takes any change back.",
       "emptyPage": "Say what the page is for and what should be on it. It is written in front of you, and you can change anything afterwards."

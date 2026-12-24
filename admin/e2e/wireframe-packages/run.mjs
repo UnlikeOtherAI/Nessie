@@ -144,6 +144,7 @@ try {
         assert.equal(state.posts.length, 1)
         assert.equal(state.posts[0].content, brief)
         assert.deepEqual(state.posts[0].wireframeContext, { pageId: documentId, shareEdits: true })
+        await chat.getByText(brief, { exact: true }).waitFor()
       } else {
         await dialog.getByRole('button', { name: 'Start empty', exact: true }).click()
         await chat.getByText('Your chat is private.', { exact: false }).waitFor()

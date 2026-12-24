@@ -67,17 +67,18 @@ const main = async () => {
     page.off('pageerror', reportLoadError)
     assert.equal(await detail.locator('h1').evaluate((node) => getComputedStyle(node).color), 'rgb(20, 100, 30)', 'nested CSS resolves')
     assert.equal(await page.locator('body').getAttribute('data-injected'), null, 'uploaded script cannot reach Nessie')
-    await page.getByRole('button', { name: 'Preview HTML' }).click()
+    await page.getByRole('button', { name: 'More file actions' }).click()
+    await page.getByRole('menuitem', { name: 'Full-size preview' }).click()
     await page.frameLocator('[data-testid="html-file-preview"]').locator('h1').waitFor()
     await page.getByRole('dialog').getByRole('button', { name: /Close/ }).click()
-    const nextVersion = async (after) => {
+    const savedWith = async (words) => {
       for (let attempt = 0; attempt < 40; attempt += 1) {
         const { text, ...version } = await readHtmlDraft(apiUrl, html.id, token, async () =>
           (await call(`/api/v1/knowledge/pages/${html.id}`)).latestVersion)
-        if (version.draftRevision > after) return { bytes: text, latest: { latestVersion: version } }
+        if (text.includes(words)) return { bytes: text, latest: { latestVersion: version } }
         await new Promise((done) => setTimeout(done, 250))
       }
-      throw new Error(`draft did not advance after revision ${after}`)
+      throw new Error(`never saved: ${words}`)
     }
     await mkdir(shots, { recursive: true })
     await page.screenshot({ path: join(shots, 'pane-preview.png') })
@@ -90,9 +91,9 @@ const main = async () => {
     ])
     await detail.getByText('Edited visually', { exact: true }).waitFor()
     assert.equal(written.status(), 201, await written.text())
-    const visual = await nextVersion(html.latestVersion.draftRevision ?? 0)
-    assert.equal(visual.latest.latestVersion.id, html.latestVersion.id, 'visual edit keeps the draft ID')
-    assert.equal(visual.latest.latestVersion.draftRevision, (html.latestVersion.draftRevision ?? 0) + 1)
+    const visual = await savedWith('Edited visually')
+    const steps = () => call(`/api/v1/knowledge/pages/${html.id}/steps`)
+    assert.equal((await steps()).undo.versionId, html.latestVersion.id, 'Undo leads back to the page as it was uploaded')
     assert.match(visual.bytes, /assets\/report\.css/, 'stylesheet link survives save')
     assert.match(visual.bytes, /onclick="counter\(\)"/)
     assert.match(visual.bytes, /function counter\(\)/)
@@ -108,16 +109,14 @@ const main = async () => {
     await page.getByRole('button', { name: 'Replace all' }).click()
     await detail.getByText('Report title, edited in code').waitFor()
     await page.screenshot({ path: join(shots, 'pane-side-by-side.png') })
-    const { bytes, latest: saved } = await nextVersion(visual.latest.latestVersion.draftRevision)
-    assert.equal(saved.latestVersion.id, visual.latest.latestVersion.id)
-    assert.ok(saved.latestVersion.draftRevision > visual.latest.latestVersion.draftRevision, 'the code edit is saved')
-    // Preview and Code both edit the active draft.
-    assert.equal(saved.latestVersion.versionNumber, visual.latest.latestVersion.versionNumber)
-    assert.match(bytes, /Report title, edited in code/, 'code edit is what was saved')
+    const { bytes, latest: saved } = await savedWith('Report title, edited in code')
+    // Leaving Edit text closed that sitting, so the code edit is a step of its own.
+    assert.equal((await steps()).undo.versionId, visual.latest.latestVersion.id)
+    assert.equal(saved.latestVersion.versionNumber, html.latestVersion.versionNumber, 'the file has one draft')
     assert.match(bytes, /Edited visually/)
     assert.match(bytes, /function counter\(\)/)
-    // The listing catches up with the save, and the editor that made it is not reloaded.
-    await page.getByText(`Version ${saved.latestVersion.versionNumber}`, { exact: true }).waitFor()
+    // The editor that made the change is not reloaded.
+    await page.waitForFunction(() => !document.querySelector('[data-nessie-document-editing]'))
     assert.equal(await page.locator('.cm-content').getAttribute('data-opened'), 'once', 'a save keeps the editor')
     await page.screenshot({ path: join(shots, 'pane-after-save.png') })
     await verifyTwoPeople({ browser, ownerToken: token, projectId: project.id, shots, spaceId: space.id })

@@ -78,7 +78,6 @@ try {
   assert.equal(await detail.locator('h1').evaluate((node) => getComputedStyle(node).color), 'rgb(20, 100, 30)')
   assert.match(await detail.locator('h1').evaluate((node) => getComputedStyle(node).backgroundImage), /^url\("blob:/)
   assert.equal(await page.locator('body').getAttribute('data-injected'), null)
-  assert.equal(await page.getByText('Version 3', { exact: true }).count(), 1, 'a clean file names its version')
   await shot('preview')
   await page.getByRole('radio', { name: 'Phone' }).click()
   assert.equal(await page.getByTestId('html-file-detail').evaluate((node) => node.clientWidth), 388)
@@ -129,7 +128,7 @@ try {
   await tryButton(page).click()
   await prototype.getByRole('button', { name: 'Count' }).click()
   await prototype.getByRole('button', { name: '1' }).waitFor()
-  await page.getByText('Styles and pictures kept in other files are not shown while this is on.').waitFor()
+  await page.getByText('You are using the page as a visitor. Nothing you type in it is sent.').waitFor()
   assert.equal(await prototype.locator('body').evaluate(() => window.origin), 'null')
   assert.equal(await page.locator('body').getAttribute('data-injected'), null)
   await shot('interactive')
@@ -141,7 +140,6 @@ try {
   await page.keyboard.press('ControlOrMeta+s')
   await saves(3)
   assert.match(await saved.textContent(), /Typed in code\. Saved at once\./)
-  await page.getByText('Version 4', { exact: true }).waitFor()
   assert.equal(await saved.getAttribute('data-seals'), '0', 'the sitting stays open while the file is')
   // Undo takes back the person's own typing, and that saves too.
   await page.keyboard.press('ControlOrMeta+z')
@@ -171,7 +169,7 @@ try {
   assert.equal(await saved.getAttribute('data-saves'), '0', 'a reader’s keystrokes change nothing')
   assert.equal(await page.getByRole('button', { name: 'Edit text' }).count(), 0)
 
-  // A phone: the same three views, the panes stacked.
+  // A phone has room for the page or its code, one at a time.
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(fixture, { waitUntil: 'domcontentloaded' })
   await detail.locator('h1').waitFor()
@@ -179,13 +177,7 @@ try {
   await chooseHtmlView(page, 'code')
   await htmlCode(page).waitFor()
   await shot('phone-code')
-  await chooseHtmlView(page, 'split')
-  await detail.locator('h1').waitFor()
-  const [code, preview] = await Promise.all([
-    page.locator('.html-code-editor').boundingBox(), page.locator('.html-preview-stage').boundingBox(),
-  ])
-  assert.ok(code.y + code.height <= preview.y + 1, 'a narrow workbench stacks the code above the page')
-  await shot('phone-side-by-side')
+  assert.equal(await page.getByTestId('html-view-split').count(), 0)
   // The one error allowed is the uploaded script failing to reach Nessie from the sealed frame.
   assert.ok(errors.length > 0 && errors.every((message) => message.includes('Blocked a frame with origin "null"')),
     `unexpected page errors: ${errors.join(' | ')}`)
