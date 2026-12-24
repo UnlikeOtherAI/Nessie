@@ -92,7 +92,8 @@
       "anyoneDescription": "Chiunque abbia il link può vedere questa pagina senza accedere, anche persone esterne a {{organization}}. Vede sempre l’ultima versione.",
       "open": "Apri",
       "download": "Invia invece il file da scaricare",
-      "note": "Anteprima del progetto. I moduli di questa pagina non inviano nulla."
+      "note": "Anteprima del progetto. I moduli di questa pagina non inviano nulla.",
+      "visitorsSee": "I visitatori vedono un’anteprima del progetto: lo dice una riga in alto e i moduli della pagina non inviano ancora nulla."
     }
   },
   "documentBody": "Contenuto del documento",
@@ -175,11 +176,11 @@
     "tryHint": "Usa la pagina come un visitatore: pulsanti, menu e moduli funzionano.",
     "tryNote": "Stai usando la pagina come un visitatore. Ciò che scrivi non viene inviato.",
     "linkAway": "Questo link porta fuori dalla pagina, quindi qui non si apre.",
-    "formHeld": "Il modulo è compilato. Un’anteprima non invia nulla.",
+    "formHeld": "Non inviato. È un’anteprima: i suoi moduli non inviano nulla.",
     "source": "Sorgente HTML",
     "loadingCode": "Caricamento del codice…",
     "editText": "Modifica testo",
-    "editTextHint": "Fai clic su un testo della pagina per modificarlo.",
+    "editTextHint": "Scegli un testo della pagina e scrivi per cambiarlo.",
     "editingBy": "{{name}} sta modificando",
     "agent": {
       "toggle": "Chat",
@@ -193,7 +194,9 @@
       "placeholderBlank": "Descrivi la pagina",
       "placeholderWorking": "Aggiungi un dettaglio",
       "empty": "Di’ cosa cambiare. La pagina cambia davanti a te e Annulla ripristina ogni modifica.",
-      "emptyPage": "Di’ a cosa serve la pagina e cosa deve contenere. Viene scritta davanti a te e poi puoi cambiare tutto."
+      "emptyPage": "Di’ a cosa serve la pagina e cosa deve contenere. Viene scritta davanti a te e poi puoi cambiare tutto.",
+      "answered": "C’è una nuova risposta nella chat.",
+      "open": "Apri la chat"
     },
     "find": {
       "find": "Trova",
@@ -233,7 +236,7 @@
     "pick": {
       "start": "Indica e chiedi",
       "title": "Scegli una parte della pagina e di’ cosa cambiare",
-      "hint": "Fai clic sulla parte della pagina da cambiare.",
+      "hint": "Scegli la parte della pagina da cambiare.",
       "named": "{{kind}}: «{{words}}»",
       "kinds": {
         "button": "Pulsante",
@@ -581,7 +584,8 @@
     "wireframe": {
       "title": "Nuovo wireframe",
       "name": "Wireframe",
-      "example": "Un’app per prenotare un tavolo: un elenco di ristoranti, un ristorante con gli orari liberi e una conferma."
+      "example": "Un’app per prenotare un tavolo: un elenco di ristoranti, un ristorante con gli orari liberi e una conferma.",
+      "about": "Uno schizzo in grigio di cosa c’è in ogni pagina e dove portano i link. Per una pagina dall’aspetto finito, crea un sito web."
     },
     "brief": "A cosa serve?",
     "briefHelp": "Lo vedi nascere e poi puoi cambiare tutto.",
@@ -592,6 +596,9 @@
     "empty": "Inizia da vuoto",
     "failed": "Impossibile crearlo. Riprova.",
     "made": "{{name}} è pronto da progettare",
-    "notAsked": "Impossibile inviare la descrizione. Scrivila nella chat della pagina."
+    "notAsked": "Impossibile inviare la descrizione. Scrivila nella chat della pagina.",
+    "photos": "Aggiungi foto",
+    "photosHelp": "Le tue foto per la pagina. Senza, si usano foto di repertorio.",
+    "photosMissed": "Non è stato possibile salvare alcune foto. Aggiungile nella chat della pagina."
   }
 }

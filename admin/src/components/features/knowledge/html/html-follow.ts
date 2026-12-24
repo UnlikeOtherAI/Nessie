@@ -64,8 +64,10 @@ export const createPageFollower = (view: Window, onChange: (following: boolean) 
     to: (element, place) => {
       const box = element.getBoundingClientRect()
       const top = view.scrollY + box.top
-      go(place === 'end' ? top + box.height - view.innerHeight * 0.8
-        : top - Math.max(24, (view.innerHeight - box.height) / 2))
+      if (place === 'middle') return go(top - Math.max(24, (view.innerHeight - box.height) / 2))
+      const end = top + box.height - view.innerHeight * 0.8
+      // Half a tag lays out differently from the whole one: writing does not go back up for that.
+      if (end > goal || goal - end > view.innerHeight) go(end)
     },
     toTop: () => {
       if (following && view.location.hash) turn('')
@@ -86,6 +88,13 @@ export const createPageFollower = (view: Window, onChange: (following: boolean) 
     },
   }
 }
+
+/**
+ * The part of the page written last. Each section brings its own styles, and
+ * those have no place on the page: following them would lead away from it.
+ */
+export const writtenLast = (touched: readonly Element[]): Element | undefined =>
+  touched.filter((element) => !element.closest('head, style, script, template')).at(-1)
 
 /** Elements that stand inside no other element of the same list. */
 const outermost = (elements: readonly Element[]): Element[] =>

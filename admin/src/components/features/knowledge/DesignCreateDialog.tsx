@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { starterWireframe } from '@nessie/schemas'
+import { DESIGN_PICTURES_MAX, starterWireframe } from '@nessie/schemas'
 import { useStartDesign } from '../../../facades/knowledge/design-hooks'
 import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
 import { useToasts } from '../../../providers/ToastProvider'
@@ -8,11 +8,13 @@ import { ConversationStarters } from '../../shared/ConversationStarters'
 import { Dialog } from '../../shared/Dialog'
 import { Input, Textarea } from '../../shared/FormControls'
 import { FormField } from '../../shared/FormField'
+import { DesignPictureButton } from './html/DesignPictureButton'
 import { DESIGN_IDEAS } from './html/DesignStarters'
+import { DesignSubjectChips } from './html/DesignSubjectChips'
 
 export type DesignKind = 'website' | 'wireframe'
 
-const NAME_CHARS = 48
+const NAME_CHARS = 60
 /** The first few words of what it is for. A name should tell one website from the next. */
 const nameFrom = (brief: string): string => {
   const start = brief.trim().split(/[:;,!?\n\u3001\u3002\uff0c\uff1a\uff1b]/, 1)[0]!.trim()
@@ -28,6 +30,27 @@ export const blankHtmlPage = (title: string, language: string): string => {
   return `<!DOCTYPE html>\n<html lang="${doc.documentElement.lang}">\n<head>\n<meta charset="utf-8">\n`
     + '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
     + `${doc.querySelector('title')!.outerHTML}\n</head>\n<body>\n</body>\n</html>\n`
+}
+
+/** The person's own photos for the page, chosen before there is a page to keep them beside. */
+const usePhotos = () => {
+  const [chosen, setChosen] = useState<{ file: File; id: number }[]>([])
+  const nextId = useRef(0)
+  const addPhotos = useCallback((files: File[]) => {
+    const pictures = files.filter((file) => file.type.startsWith('image/')).map((file) => {
+      nextId.current += 1
+      return { file, id: nextId.current }
+    })
+    setChosen((now) => [...now, ...pictures].slice(0, DESIGN_PICTURES_MAX))
+  }, [])
+  return useMemo(() => ({
+    addPhotos,
+    chips: {
+      pictures: chosen.map(({ file, id }) => ({ id, name: file.name, state: 'ready' as const })),
+      removePicture: (id: number) => setChosen((now) => now.filter((photo) => photo.id !== id)),
+    },
+    photos: chosen.map(({ file }) => file),
+  }), [addPhotos, chosen])
 }
 
 /**
@@ -46,6 +69,7 @@ export const DesignCreateDialog = ({ kind, onClose, onCreated, parentPageId, spa
   const { pushToast } = useToasts()
   const [brief, setBrief] = useState('')
   const [title, setTitle] = useState('')
+  const { addPhotos, chips, photos } = usePhotos()
   const suggested = nameFrom(brief) || t(`newDesign.${kind}.name`)
   const briefRef = useRef<HTMLTextAreaElement>(null)
   const start = useStartDesign()
@@ -53,15 +77,16 @@ export const DesignCreateDialog = ({ kind, onClose, onCreated, parentPageId, spa
     if (start.isPending) return
     const name = (title.trim() || suggested).replace(/[\\/]/g, '-')
     start.mutate({
-      brief: words, parentPageId, spaceId, title: name,
+      brief: words, parentPageId, pictures: photos, spaceId, title: name,
       content: kind === 'website'
         ? { file: new File([blankHtmlPage(name, i18n.language)], `${name}.html`, { type: 'text/html' }) }
         : { packageBody: JSON.stringify(starterWireframe({ home: t('wireframe.home'), title: name })) },
     }, {
       // The dialog keeps what was typed and says so below.
       onError: () => undefined,
-      onSuccess: ({ asked, page }) => {
-        if (!asked) pushToast({ body: t('newDesign.notAsked'), title: t('newDesign.made', { name }) })
+      onSuccess: ({ asked, page, picturesMissed }) => {
+        const missed = !asked ? 'newDesign.notAsked' : picturesMissed ? 'newDesign.photosMissed' : null
+        if (missed) pushToast({ body: t(missed), title: t('newDesign.made', { name }) })
         onCreated(page)
       },
     })
@@ -72,14 +97,29 @@ export const DesignCreateDialog = ({ kind, onClose, onCreated, parentPageId, spa
       event.preventDefault()
       if (brief.trim()) create(brief)
     }}>
+      {kind === 'wireframe'
+        ? <p className="text-sm text-[color:var(--tx2)]">{t('newDesign.wireframe.about')}</p> : null}
       <FormField help={t('newDesign.briefHelp')} label={t('newDesign.brief')}>
         <Textarea onChange={(event) => setBrief(event.target.value)} ref={briefRef} rows={5} value={brief}
           onKeyDown={(event) => {
             if (event.key !== 'Enter' || !(event.metaKey || event.ctrlKey)) return
             event.preventDefault()
             event.currentTarget.form?.requestSubmit()
+          }} onPaste={(event) => {
+            const files = kind === 'website' ? [...event.clipboardData.files] : []
+            if (!files.length) return
+            event.preventDefault()
+            addPhotos(files)
           }} placeholder={t(`newDesign.${kind}.example`)} />
       </FormField>
+      {/* A wireframe says what a picture will be; it shows none. */}
+      {kind === 'website' ? <div className="grid gap-2">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <DesignPictureButton label={t('newDesign.photos')} onPictures={addPhotos} />
+          <p className="min-w-0 flex-1 text-xs text-[color:var(--tx3)]">{t('newDesign.photosHelp')}</p>
+        </div>
+        <DesignSubjectChips subject={chips} />
+      </div> : null}
       <ConversationStarters label={t('newDesign.ideas')} onSelect={(idea) => { setBrief(idea); briefRef.current?.focus() }}
         starters={DESIGN_IDEAS.map((idea) => ({
           label: t(`htmlWorkbench.starters.ideas.${idea}`), message: t(`htmlWorkbench.starters.briefs.${idea}`),

@@ -92,7 +92,8 @@
       "anyoneDescription": "Cualquiera con el enlace puede ver esta página sin iniciar sesión, incluidas personas ajenas a {{organization}}. Siempre ven la última versión.",
       "open": "Abrir",
       "download": "Enviar el archivo para descargarlo",
-      "note": "Vista previa del diseño. Los formularios de esta página no envían nada."
+      "note": "Vista previa del diseño. Los formularios de esta página no envían nada.",
+      "visitorsSee": "Los visitantes ven una vista previa del diseño: lo indica una línea en la parte superior y los formularios de la página aún no envían nada."
     }
   },
   "documentBody": "Contenido del documento",
@@ -175,11 +176,11 @@
     "tryHint": "Usa la página como un visitante: sus botones, menús y formularios funcionan.",
     "tryNote": "Estás usando la página como un visitante. Nada de lo que escribas en ella se envía.",
     "linkAway": "Este enlace sale de la página, por eso no se abre aquí.",
-    "formHeld": "El formulario está completo. La vista previa no envía nada.",
+    "formHeld": "No se ha enviado. Es una vista previa y sus formularios no envían nada.",
     "source": "Código fuente HTML",
     "loadingCode": "Cargando código…",
     "editText": "Editar texto",
-    "editTextHint": "Haz clic en cualquier texto de la página para cambiarlo.",
+    "editTextHint": "Elige cualquier texto de la página y escribe para cambiarlo.",
     "editingBy": "{{name}} está editando",
     "agent": {
       "toggle": "Chat",
@@ -193,7 +194,9 @@
       "placeholderBlank": "Describe la página",
       "placeholderWorking": "Añade algún detalle",
       "empty": "Di qué hay que cambiar. La página cambia ante tus ojos y Deshacer revierte cualquier cambio.",
-      "emptyPage": "Di para qué es la página y qué debe tener. Se escribe ante tus ojos y después puedes cambiar lo que quieras."
+      "emptyPage": "Di para qué es la página y qué debe tener. Se escribe ante tus ojos y después puedes cambiar lo que quieras.",
+      "answered": "Hay una respuesta nueva en el chat.",
+      "open": "Abrir el chat"
     },
     "find": {
       "find": "Buscar",
@@ -233,7 +236,7 @@
     "pick": {
       "start": "Señalar y pedir",
       "title": "Elige una parte de la página y di qué cambiar en ella",
-      "hint": "Haz clic en la parte de la página que quieres cambiar.",
+      "hint": "Elige la parte de la página que quieres cambiar.",
       "named": "{{kind}}: «{{words}}»",
       "kinds": {
         "button": "Botón",
@@ -581,7 +584,8 @@
     "wireframe": {
       "title": "Nuevo wireframe",
       "name": "Wireframe",
-      "example": "Una aplicación para reservar mesa: una lista de restaurantes, un restaurante con sus horas libres y una confirmación."
+      "example": "Una aplicación para reservar mesa: una lista de restaurantes, un restaurante con sus horas libres y una confirmación.",
+      "about": "Un boceto en gris de lo que va en cada página y adónde llevan los enlaces. Para ver una página con aspecto acabado, crea un sitio web."
     },
     "brief": "¿Para qué es?",
     "briefHelp": "Verás cómo se crea y después puedes cambiar lo que quieras.",
@@ -592,6 +596,9 @@
     "empty": "Empezar en blanco",
     "failed": "No se pudo crear. Inténtalo de nuevo.",
     "made": "{{name}} está listo para diseñar",
-    "notAsked": "No se pudo enviar tu descripción. Escríbela en el chat de la página."
+    "notAsked": "No se pudo enviar tu descripción. Escríbela en el chat de la página.",
+    "photos": "Añadir fotos",
+    "photosHelp": "Tus propias fotos para la página. Sin ellas se usan fotos de archivo.",
+    "photosMissed": "No se pudieron guardar algunas fotos. Añádelas en el chat de la página."
   }
 }

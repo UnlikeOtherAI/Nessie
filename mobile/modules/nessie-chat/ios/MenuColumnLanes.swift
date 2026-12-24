@@ -53,6 +53,7 @@ let menuSymbols: [String: String] = [
   "micOff": "mic.slash", "phoneOff": "phone.down", "quote": "quote.opening", "server": "server.rack",
   "shoppingBasket": "basket", "smilePlus": "face.smiling", "sprout": "leaf", "squarePen": "square.and.pencil",
   "target": "target", "terminal": "terminal", "ticket": "ticket", "triangleAlert": "exclamationmark.triangle",
+  "sun": "sun.max", "tablet": "ipad", "undo": "arrow.uturn.backward",
   "flag": "flag", "user": "person", "handshake": "hands.sparkles", "heart": "heart",
   "circle-check": "checkmark.circle", "bolt": "bolt", "seedling": "leaf", "trophy": "trophy",
   "briefcase": "briefcase", "box-archive": "archivebox", "tag": "tag",

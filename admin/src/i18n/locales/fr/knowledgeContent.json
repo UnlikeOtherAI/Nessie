@@ -92,7 +92,8 @@
       "anyoneDescription": "Toute personne disposant du lien peut voir cette page sans se connecter, y compris en dehors de {{organization}}. Elle voit toujours la dernière version.",
       "open": "Ouvrir",
       "download": "Envoyer plutôt le fichier à télécharger",
-      "note": "Aperçu de la maquette. Les formulaires de cette page n’envoient rien."
+      "note": "Aperçu de la maquette. Les formulaires de cette page n’envoient rien.",
+      "visitorsSee": "Les visiteurs voient un aperçu de la maquette : une ligne en haut l’indique et les formulaires de la page n’envoient encore rien."
     }
   },
   "documentBody": "Contenu du document",
@@ -175,11 +176,11 @@
     "tryHint": "Utilisez la page comme un visiteur : ses boutons, menus et formulaires fonctionnent.",
     "tryNote": "Vous utilisez la page comme un visiteur. Rien de ce que vous y saisissez n’est envoyé.",
     "linkAway": "Ce lien mène hors de la page, il ne s’ouvre donc pas ici.",
-    "formHeld": "Le formulaire est rempli. Un aperçu n’envoie rien.",
+    "formHeld": "Non envoyé. C’est un aperçu : ses formulaires n’envoient rien.",
     "source": "Code source HTML",
     "loadingCode": "Chargement du code…",
     "editText": "Modifier le texte",
-    "editTextHint": "Cliquez sur un texte de la page pour le modifier.",
+    "editTextHint": "Choisissez un texte de la page et écrivez pour le modifier.",
     "editingBy": "{{name}} est en train de modifier",
     "agent": {
       "toggle": "Discussion",
@@ -193,7 +194,9 @@
       "placeholderBlank": "Décrivez la page",
       "placeholderWorking": "Ajoutez un détail",
       "empty": "Dites ce qu’il faut changer. La page change sous vos yeux et Annuler revient sur chaque modification.",
-      "emptyPage": "Dites à quoi sert la page et ce qu’elle doit contenir. Elle s’écrit sous vos yeux et vous pouvez ensuite tout modifier."
+      "emptyPage": "Dites à quoi sert la page et ce qu’elle doit contenir. Elle s’écrit sous vos yeux et vous pouvez ensuite tout modifier.",
+      "answered": "Il y a une nouvelle réponse dans la discussion.",
+      "open": "Ouvrir la discussion"
     },
     "find": {
       "find": "Rechercher",
@@ -233,7 +236,7 @@
     "pick": {
       "start": "Pointer et demander",
       "title": "Choisissez une partie de la page, puis dites ce qu’il faut y changer",
-      "hint": "Cliquez sur la partie de la page à modifier.",
+      "hint": "Choisissez la partie de la page à modifier.",
       "named": "{{kind}} : « {{words}} »",
       "kinds": {
         "button": "Bouton",
@@ -581,7 +584,8 @@
     "wireframe": {
       "title": "Nouveau wireframe",
       "name": "Wireframe",
-      "example": "Une application de réservation : une liste de restaurants, un restaurant avec ses créneaux libres et une confirmation."
+      "example": "Une application de réservation : une liste de restaurants, un restaurant avec ses créneaux libres et une confirmation.",
+      "about": "Une esquisse en gris du contenu de chaque page et de la destination des liens. Pour une page à l’aspect fini, créez plutôt un site web."
     },
     "brief": "À quoi sert-il ?",
     "briefHelp": "Vous le voyez se créer et pouvez ensuite tout modifier.",
@@ -592,6 +596,9 @@
     "empty": "Partir de zéro",
     "failed": "Création impossible. Réessayez.",
     "made": "{{name}} est prêt à concevoir",
-    "notAsked": "Votre description n’a pas pu être envoyée. Écrivez-la dans la discussion de la page."
+    "notAsked": "Votre description n’a pas pu être envoyée. Écrivez-la dans la discussion de la page.",
+    "photos": "Ajouter des photos",
+    "photosHelp": "Vos propres photos pour la page. Sans elles, des photos d’illustration sont utilisées.",
+    "photosMissed": "Certaines photos n’ont pas pu être enregistrées. Ajoutez-les dans la discussion de la page."
   }
 }

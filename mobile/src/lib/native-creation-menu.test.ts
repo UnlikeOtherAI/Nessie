@@ -68,7 +68,8 @@ test('Ticket follows Message: the row directly above the Message button', () => 
 })
 
 test('the native menu omits project creation when the admin hides it', () => {
-  assert.deepEqual(visibleNativeCreationOptions({ project: false, ticket: true, website: true }).map(({ action }) => action),
+  const shown = visibleNativeCreationOptions({ project: false, ticket: true, website: true })
+  assert.deepEqual(shown.map(({ action }) => action),
     ['channel', 'website', 'agent', 'ticket'])
 })
 
@@ -77,7 +78,8 @@ test('Ticket and Website are rows only for somebody the admin says can make one'
     visibleNativeCreationOptions({ project: true, ticket: false, website: false }).map((option) => option.action),
     ['project', 'channel', 'agent'],
   )
-  assert.deepEqual(visibleNativeCreationOptions({ project: true, ticket: true, website: true }), NATIVE_CREATION_OPTIONS)
+  const everything = visibleNativeCreationOptions({ project: true, ticket: true, website: true })
+  assert.deepEqual(everything, NATIVE_CREATION_OPTIONS)
 })
 
 test('every badge draws the web menu glyph, a Font Awesome 6 solid icon, at one size', () => {

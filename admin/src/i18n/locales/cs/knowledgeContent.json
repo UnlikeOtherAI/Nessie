@@ -92,7 +92,8 @@
       "anyoneDescription": "Kdokoli s odkazem si může stránku prohlédnout bez přihlášení, i lidé mimo {{organization}}. Vždy uvidí nejnovější verzi.",
       "open": "Otevřít",
       "download": "Místo toho poslat soubor ke stažení",
-      "note": "Náhled návrhu. Formuláře na této stránce nic neodesílají."
+      "note": "Náhled návrhu. Formuláře na této stránce nic neodesílají.",
+      "visitorsSee": "Návštěvníci uvidí náhled návrhu: říká to řádek nahoře a formuláře na stránce zatím nic neodesílají."
     }
   },
   "documentBody": "Obsah dokumentu",
@@ -175,11 +176,11 @@
     "tryHint": "Použijte stránku jako návštěvník: její tlačítka, nabídky a formuláře fungují.",
     "tryNote": "Používáte stránku jako návštěvník. Nic, co do ní napíšete, se neodešle.",
     "linkAway": "Tento odkaz vede mimo stránku, proto se tu neotevře.",
-    "formHeld": "Formulář je vyplněný. Náhled nic neodesílá.",
+    "formHeld": "Neodesláno. Je to náhled, jeho formuláře nic neodesílají.",
     "source": "Zdrojový kód HTML",
     "loadingCode": "Načítání kódu…",
     "editText": "Upravit text",
-    "editTextHint": "Klikněte na libovolný text na stránce a přepište ho.",
+    "editTextHint": "Vyberte libovolný text na stránce a přepište ho.",
     "editingBy": "{{name}} upravuje",
     "agent": {
       "toggle": "Chat",
@@ -193,7 +194,9 @@
       "placeholderBlank": "Popište stránku",
       "placeholderWorking": "Doplňte něco během práce",
       "empty": "Napište, co se má změnit. Stránka se vám mění před očima a každou změnu vrátíte tlačítkem Zpět.",
-      "emptyPage": "Napište, k čemu stránka je a co na ní má být. Vznikne vám před očima a potom na ní můžete cokoli změnit."
+      "emptyPage": "Napište, k čemu stránka je a co na ní má být. Vznikne vám před očima a potom na ní můžete cokoli změnit.",
+      "answered": "V chatu je nová odpověď.",
+      "open": "Otevřít chat"
     },
     "find": {
       "find": "Najít",
@@ -233,7 +236,7 @@
     "pick": {
       "start": "Ukázat a změnit",
       "title": "Vyberte část stránky a napište, co se na ní má změnit",
-      "hint": "Klikněte na část stránky, kterou chcete změnit.",
+      "hint": "Vyberte část stránky, kterou chcete změnit.",
       "named": "{{kind}}: „{{words}}“",
       "kinds": {
         "button": "Tlačítko",
@@ -581,7 +584,8 @@
     "wireframe": {
       "title": "Nový drátěný model",
       "name": "Drátěný model",
-      "example": "Aplikace na rezervaci stolu: seznam restaurací, jedna restaurace s volnými časy a potvrzení."
+      "example": "Aplikace na rezervaci stolu: seznam restaurací, jedna restaurace s volnými časy a potvrzení.",
+      "about": "Šedý náčrt toho, co je na které stránce a kam vedou odkazy. Pokud chcete vidět stránku v hotové podobě, vytvořte web."
     },
     "brief": "K čemu má být?",
     "briefHelp": "Uvidíte, jak vzniká, a potom můžete cokoli změnit.",
@@ -592,6 +596,9 @@
     "empty": "Začít s prázdnou",
     "failed": "Nepodařilo se to vytvořit. Zkuste to znovu.",
     "made": "{{name}} můžete začít navrhovat",
-    "notAsked": "Popis se nepodařilo odeslat. Napište ho do chatu ke stránce."
+    "notAsked": "Popis se nepodařilo odeslat. Napište ho do chatu ke stránce.",
+    "photos": "Přidat fotky",
+    "photosHelp": "Vlastní fotky na stránku. Bez nich se použijí fotky z fotobanky.",
+    "photosMissed": "Některé fotky se nepodařilo uložit. Přidejte je v chatu ke stránce."
   }
 }

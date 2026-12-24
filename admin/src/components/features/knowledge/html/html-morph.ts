@@ -132,10 +132,10 @@ export const hasVisibleContent = (body: HTMLElement): boolean => {
   return words.nextNode() !== null
 }
 
-/** The heading the text at the end of the page stands under, to say what is being written. */
+/** The title or section the text at the end of the page stands under, to say what is being written. */
 export const headingBefore = (element: Element | undefined): string | null => {
   if (!element) return null
-  const headings = [...element.ownerDocument.querySelectorAll('h1, h2, h3')].filter((heading) =>
+  const headings = [...element.ownerDocument.querySelectorAll('h1, h2')].filter((heading) =>
     heading === element || heading.contains(element) || element.contains(heading)
       || Boolean(heading.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING))
   const last = headings.at(-1)

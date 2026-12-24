@@ -17,6 +17,8 @@ export type ComposerPolicy = {
   plain: boolean
   /** Whether the `@` typeahead offers this agent; absent offers every agent the room's list holds. */
   offersAgent?: (agent: Pick<AgentRecord, 'agentKind' | 'systemManaged'>) => boolean
+  /** The box stays open at rest, with its buttons in view. */
+  open?: boolean
   /** What the next message is about, over the box: the owning surface sends it with the message. */
   subject?: ReactNode
   /** The owning surface's own buttons, in the box's toolbar. */

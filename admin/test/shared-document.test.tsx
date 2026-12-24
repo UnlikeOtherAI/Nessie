@@ -47,6 +47,15 @@ test('Share shows the server state and actions for the document', () => {
   assert.match(share({ canManage: false }), /Sharing by link is off/)
 })
 
+test('Share says what visitors of a web page get, before and after its link is made', () => {
+  const page = (active: boolean) => renderToStaticMarkup(<DocumentPublicLinkControls
+    read={DocumentPublicLinkReadSchema.parse({ link: active ? link : null, canManage: true, blockedBy: null, webPage: true })}
+    contacts={[]} kind="file" sharer="Alex Rivera" pending={false} error={false} onChange={noop} onCreate={noop} />)
+  for (const active of [false, true]) assert.match(page(active), /design preview.*forms on the page don’t send anything/)
+  assert.match(page(true), /admin-button-primary[^>]*>Copy<\/button>/)
+  assert.doesNotMatch(share({ active: true }), /design preview/)
+})
+
 test('a block explains the reason and leaves an existing link revocable', () => {
   for (const [blockedBy, message] of [
     ['policy', /Harbour Studio has turned off sharing by link.*Sam Patel/],

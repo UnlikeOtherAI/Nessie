@@ -92,7 +92,8 @@
       "anyoneDescription": "Anyone with the link can look at this page without signing in, including people outside {{organization}}. They always see the latest version.",
       "open": "Open",
       "download": "Send the file to download instead",
-      "note": "Design preview. Forms on this page don’t send anything."
+      "note": "Design preview. Forms on this page don’t send anything.",
+      "visitorsSee": "Visitors see a design preview: one line at the top says so, and forms on the page don’t send anything yet."
     }
   },
   "documentBody": "Document body",
@@ -175,11 +176,11 @@
     "tryHint": "Use the page as a visitor would: its buttons, menus and forms work.",
     "tryNote": "You are using the page as a visitor. Nothing you type in it is sent.",
     "linkAway": "This link leads away from the page, so it does not open here.",
-    "formHeld": "The form is filled in. A preview sends nothing.",
+    "formHeld": "Not sent. This is a preview, so its forms don’t send anything.",
     "source": "HTML source",
     "loadingCode": "Loading code…",
     "editText": "Edit text",
-    "editTextHint": "Click any text on the page to change it.",
+    "editTextHint": "Choose any text on the page and type to change it.",
     "editingBy": "{{name}} is editing",
     "agent": {
       "toggle": "Chat",
@@ -193,7 +194,9 @@
       "placeholderBlank": "Describe the page",
       "placeholderWorking": "Add more while it works",
       "empty": "Say what to change. The page changes in front of you, and Undo takes any change back.",
-      "emptyPage": "Say what the page is for and what should be on it. It is written in front of you, and you can change anything afterwards."
+      "emptyPage": "Say what the page is for and what should be on it. It is written in front of you, and you can change anything afterwards.",
+      "answered": "There is a new reply in the chat.",
+      "open": "Open chat"
     },
     "find": {
       "find": "Find",
@@ -233,7 +236,7 @@
     "pick": {
       "start": "Point & ask",
       "title": "Choose a part of the page, then say what to change about it",
-      "hint": "Click the part of the page you want to change.",
+      "hint": "Choose the part of the page you want to change.",
       "named": "{{kind}}: “{{words}}”",
       "kinds": {
         "button": "Button",
@@ -581,7 +584,8 @@
     "wireframe": {
       "title": "New wireframe",
       "name": "Wireframe",
-      "example": "An app for booking a table: a list of restaurants, one restaurant with its free times, and a confirmation."
+      "example": "An app for booking a table: a list of restaurants, one restaurant with its free times, and a confirmation.",
+      "about": "A grey sketch of what goes on each page and where the links lead. To see a page that looks finished, make a website instead."
     },
     "brief": "What is it for?",
     "briefHelp": "You watch it being made and can change anything afterwards.",
@@ -592,6 +596,9 @@
     "empty": "Start empty",
     "failed": "It could not be created. Try again.",
     "made": "{{name}} is ready to design",
-    "notAsked": "Your description could not be sent. Say it in the page’s chat."
+    "notAsked": "Your description could not be sent. Say it in the page’s chat.",
+    "photos": "Add photos",
+    "photosHelp": "Your own photos for the page. Without them, stock photos are used.",
+    "photosMissed": "Some photos could not be saved. Add them in the page’s chat."
   }
 }

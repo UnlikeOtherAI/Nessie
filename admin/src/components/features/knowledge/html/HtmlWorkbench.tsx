@@ -38,6 +38,8 @@ const PREVIEW_DELAY_MS = 350
 const NAMED_EDITORS = 2
 
 export type HtmlWorkbenchProps = {
+  /** The saved file has nothing on its page: there is nothing to try, point at or retype yet. */
+  blank?: boolean
   canWrite: boolean
   /** The designer's chat beside the file, where the person may use it. */
   chat?: DesignChatControl
@@ -78,8 +80,8 @@ export type HtmlWorkbenchProps = {
  * others save arrives in place while they are named in the bar.
  */
 export const HtmlWorkbench = ({
-  canWrite, chat, flushHandle, interactive, onClosePreview, onConflict, onEditingChange, onInteractiveChange,
-  onOpenFile, onPickingChange, onSave, onSaved, page, pages, pointing, presence, previewOpen, token, version, working,
+  blank = false, canWrite, chat, flushHandle, interactive, onClosePreview, onConflict, onEditingChange,
+  onInteractiveChange, onOpenFile, onPickingChange, onSave, onSaved, page, pages, pointing, presence, previewOpen, token, version, working,
   writing = null,
 }: HtmlWorkbenchProps) => {
   const { t } = useTranslation('knowledgeContent')
@@ -222,7 +224,7 @@ export const HtmlWorkbench = ({
               ]} />
           </div>
           <button type="button" aria-pressed={interactive} className={toggle(interactive)} data-testid="html-try"
-            onClick={() => changeInteractive(!interactive)} title={t('htmlWorkbench.tryHint')}>
+            disabled={blank && !interactive} onClick={() => changeInteractive(!interactive)} title={t('htmlWorkbench.tryHint')}>
             <Icon name="play" size="sm" />{t('htmlWorkbench.try')}
           </button>
         </> : null}
@@ -248,11 +250,11 @@ export const HtmlWorkbench = ({
               </button>
             </> : null}
             {pointing ? <button type="button" aria-pressed={picking} className={toggle(picking)}
-              data-testid="html-point" disabled={!mayEdit} onClick={togglePicking} title={t('htmlWorkbench.pick.title')}>
+              data-testid="html-point" disabled={!mayEdit || blank} onClick={togglePicking} title={t('htmlWorkbench.pick.title')}>
               <Icon name="pointer" size="sm" />{t('htmlWorkbench.pick.start')}
             </button> : null}
-            <button type="button" aria-pressed={textEdit} className={toggle(textEdit)} disabled={!mayEdit}
-              onClick={toggleTextEdit}>
+            <button type="button" aria-pressed={textEdit} className={toggle(textEdit)}
+              disabled={!mayEdit || (blank && !textEdit)} onClick={toggleTextEdit}>
               <Icon name="pencil" size="sm" />{t('htmlWorkbench.editText')}
             </button>
           </> : null}

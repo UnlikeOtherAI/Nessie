@@ -21,6 +21,10 @@ import type { ShareSubjectKind } from './finder/sharing-copy'
 export const publicLinkOpens = (read?: DocumentPublicLinkRead): boolean =>
   Boolean(read?.link && !read.blockedBy && read.link.download?.available !== false && read.link.download?.mode !== 'email')
 
+/** A page made to be shown to anybody. Its public link is what a person opens Share for, so it comes first there. */
+export const sharedAsWebPage = (kind: ShareSubjectKind | undefined, title: string | undefined): boolean =>
+  kind === 'file' && /\.html?$/i.test(title ?? '')
+
 export const DocumentPublicLinkControls = ({
   read, contacts, sharer, pending, error, onChange, organization, kind, onCreate,
 }: {
@@ -69,6 +73,8 @@ export const DocumentPublicLinkControls = ({
         <p className="text-sm font-medium">{t(opens ? 'publicLinks.anyone' : 'publicLinks.off')}</p>
         <p className="mt-0.5 text-xs text-[color:var(--tx3)]">{description}</p>
       </div>}
+    {read.webPage && !blockedBy && !link?.download
+      ? <Notice size="sm" tone="info">{t('publicLinks.webPage.visitorsSee')}</Notice> : null}
     {blockedBy === 'policy' ? (
       <AdministratorContact headline={headline} names={contacts}
         what={t('publicLinks.blockedPolicy', { organization: organizationName })}
@@ -85,8 +91,8 @@ export const DocumentPublicLinkControls = ({
           <input aria-label={t('publicLinks.link')} className="admin-input min-h-11 min-w-0 flex-1"
             onClick={event => event.currentTarget.select()} onFocus={event => event.currentTarget.select()}
             readOnly value={link.url} />
-          <button className="admin-button admin-button-secondary min-h-11" disabled={pending}
-            onClick={() => void copyLink(link.url)} type="button">{t('publicLinks.copy')}</button>
+          <button className={`admin-button min-h-11 ${read.webPage && !link.download ? 'admin-button-primary'
+            : 'admin-button-secondary'}`} disabled={pending} onClick={() => void copyLink(link.url)} type="button">{t('publicLinks.copy')}</button>
           {read.webPage && !link.download ? <a className="admin-button admin-button-secondary min-h-11" href={link.url}
             rel="noreferrer" target="_blank">{t('publicLinks.webPage.open')}</a> : null}
         </div>
@@ -109,7 +115,9 @@ export const DocumentPublicLinkControls = ({
   </div>
 }
 
-export const DocumentPublicLinkSection = ({ pageId, kind, read }: {
+export const DocumentPublicLinkSection = ({ first = false, pageId, kind, read }: {
+  /** It opens the dialog, ahead of the people who have access. */
+  first?: boolean
   pageId: string; kind?: ShareSubjectKind; read: ReturnType<typeof useDocumentPublicLink>
 }) => {
   const { t } = useTranslation('knowledgeContent')
@@ -125,7 +133,7 @@ export const DocumentPublicLinkSection = ({ pageId, kind, read }: {
     if (checked) create.mutate({ pageId }, { onError })
     else revoke.mutate(pageId, { onError })
   }
-  return <div className="border-t border-[color:var(--sep)] pt-3">
+  return <div className={`border-[color:var(--sep)] ${first ? 'border-b pb-4' : 'border-t pt-3'}`}>
     <QueryState errorLabel={t('publicLinks.loadFailed')} loadingLabel={t('publicLinks.loadingSharing')} query={read}>
       {() => read.data ? <DocumentPublicLinkControls contacts={contacts} error={error} kind={kind} onChange={onChange}
         onCreate={policy => { setError(false); create.mutate({ pageId, policy }, { onError }) }}

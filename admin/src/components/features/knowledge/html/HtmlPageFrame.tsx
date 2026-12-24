@@ -7,7 +7,9 @@ import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import { useReducedMotion } from '../../../../navigation/reduced-motion'
 import { Skeleton } from '../../../primitives/Skeleton'
 import { HTML_PREVIEW_SHELL, linkedTo, replaceHtmlBody, type PreparedHtml } from '../html-file-document'
-import { createPageFollower, markChanged, revealWritten, type PageFollower } from './html-follow'
+import {
+  createPageFollower, markChanged, revealWritten, writtenLast, type PageFollower,
+} from './html-follow'
 import { followPageLink, hiddenPageOf } from './html-links'
 import { hasVisibleContent, headingBefore, morphDocument } from './html-morph'
 import { HtmlPointing, type HtmlPointingState } from './HtmlPointing'
@@ -92,8 +94,8 @@ export const HtmlPageFrame = forwardRef<HtmlPreviewHandle, HtmlPageFrameProps>((
     if (start.current) doc.defaultView?.scrollTo({ top: start.current, behavior: 'instant' })
     start.current = 0
     setDrawn(next)
-    if (!writing || touched.length === 0) return
-    const last = touched.at(-1)!
+    const last = writtenLast(touched)
+    if (!writing || !last) return
     // A page of several shows one at a time: turn to the one being written.
     const page = hiddenPageOf(last)
     if (page) follower.current?.turnTo(page)

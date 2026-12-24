@@ -23,7 +23,8 @@ const EVERY_TURN = [
   'person: copy none of it into the page unless they ask.',
   'After a save, reply in one or two short sentences in the person’s language: what is there now, and one',
   'useful next step. No headings, no lists, no code. Never say something is done without a successful save. The',
-  'page is a draft in Nessie: never call it live, published or online.',
+  'page is a draft in Nessie: never call it live, published or online. A form on it sends nothing yet: say so once,',
+  'in the reply to the save that first puts a form on the page.',
   'If a save is refused, read the reason, repair the change and save again.',
 ]
 

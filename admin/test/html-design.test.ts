@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test, { type TestContext } from 'node:test'
 import { JSDOM } from 'jsdom'
-import { freePictureName } from '../src/components/features/knowledge/html/design-picture'
+import { freePictureName } from '../src/lib/design-picture'
+import { writtenLast } from '../src/components/features/knowledge/html/html-follow'
 import { hasVisibleContent, headingBefore, morphDocument } from '../src/components/features/knowledge/html/html-morph'
 import { describePicked, HTML_PARTS, pickableAt } from '../src/components/features/knowledge/html/html-pick'
 import { drawWireframeIcons } from '../src/components/features/knowledge/wireframe/wireframe-icons'
@@ -73,7 +74,17 @@ test('the part being written is named by the heading it stands under', (t) => {
   const live = page(t, '<h1>Bakery</h1><section><h2>Our\n  bread</h2><p id="p">Rye</p></section>')
   assert.equal(headingBefore(live.querySelector('#p')!), 'Our bread')
   assert.equal(headingBefore(live.querySelector('h1')!), 'Bakery')
+  live.querySelector('section')!.insertAdjacentHTML('beforeend', '<h3>Large</h3><p id="price">€42</p>')
+  assert.equal(headingBefore(live.querySelector('#price')!), 'Our bread', 'a card in a section does not name it')
   assert.equal(headingBefore(undefined), null)
+})
+
+test('the styles a section brings with it are not a place on the page to follow', (t) => {
+  const live = page(t, '<section id="one"><p>Rye</p></section>')
+  const next = (added: string) => morphDocument(live, parse(`<section id="one"><p>Rye</p></section>${added}`))
+  assert.equal(writtenLast(next('<style>.two{color:red}</style>')), undefined)
+  const touched = next('<style>.two{color:red}</style><section class="two"><h2>Hours</h2></section>')
+  assert.ok(writtenLast(touched)?.closest('.two'), 'the words after them are')
 })
 
 test('pointing at a word or a line of a drawing means the whole thing around it', (t) => {

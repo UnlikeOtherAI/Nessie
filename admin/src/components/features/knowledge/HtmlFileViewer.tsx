@@ -77,7 +77,7 @@ export const HtmlFileViewer = (props: Props) => {
   })
 
   const [blank, setBlank] = useState(false)
-  const { chat, chatControl, chatPane, pointing, setPicking, studio, working } = useDesigner({
+  const { chat, chatControl, chatPane, onReplySeen, pointing, setPicking, studio, working } = useDesigner({
     available: Boolean(props.agent), blank, draft: live.draft, kind: 'html', page, pages: props.pages, presence,
   })
   const { fitRef } = chat
@@ -89,8 +89,8 @@ export const HtmlFileViewer = (props: Props) => {
   }
   const setRoot = useCallback((element: HTMLDivElement | null) => { setHost(element); fitRef(element) }, [fitRef])
 
-  return <DesignStudioFrame chat={chat} chatRef={chatPane} onChatFocus={saveBeforeAsking} pageId={page.id}
-    rootRef={setRoot} studio={studio} testId="html-studio">
+  return <DesignStudioFrame chat={chat} chatRef={chatPane} onChatFocus={saveBeforeAsking} onReplySeen={onReplySeen}
+    pageId={page.id} rootRef={setRoot} studio={studio} testId="html-studio">
     <HtmlFileSession {...props} interactive={interactive} live={live} onConflict={refresh} onEditingChange={setEditing}
       chat={chatControl}
       flushHandle={flush} onBlankChange={setBlank} onInteractiveChange={setInteractive}
@@ -144,7 +144,7 @@ function HtmlFileSession({ downloadPath, live, onBlankChange, ...props }: Sessio
           id: head.id, versionNumber: head.versionNumber, draftRevision: head.draftRevision, text,
         }))
       }} /> : null}
-    {shown ? <HtmlWorkbench {...props} version={shown} writing={live.draft}
+    {shown ? <HtmlWorkbench {...props} blank={blank} version={shown} writing={live.draft}
       onSaved={(version, text) => setSession((now) => ownHtmlVersion(now, { ...version, text }))} />
       : failed || !head
         ? <p className="py-12 text-center text-sm text-[color:var(--danger-text)]" role="alert">{t('htmlLoadError')}</p>

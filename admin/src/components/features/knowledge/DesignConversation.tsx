@@ -42,7 +42,7 @@ export const DesignConversation = ({ pageId, studio, onClose }: {
   const { blank, kind, onWorking, path, progress, subject } = studio
   const composer = useMemo((): ComposerPolicy => ({
     holdSend: subject.pictures.some((picture) => picture.state === 'saving'),
-    onSent: subject.clear, onWorking, plain: false,
+    onSent: subject.clear, onWorking, open: true, plain: true,
     subject: subject.target || subject.pictures.length ? <DesignSubjectChips subject={subject} /> : undefined,
     // A wireframe says what a picture will be; it shows none.
     ...(kind === 'html' ? {
@@ -54,7 +54,7 @@ export const DesignConversation = ({ pageId, studio, onClose }: {
   return <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col" data-testid="design-conversation">
     <ComposerPolicyContext.Provider value={composer}>
       <RunProgressContext.Provider value={progress}>
-        <QueryState query={conversation} loadingVariant="feed"
+        <QueryState query={conversation} className="p-4" loadingVariant="feed"
           loadingLabel={t('wireframe.openingChat')} errorLabel={t('wireframe.chatError')}>
           {() => conversation.data ? <ChannelWorkspace onRouteBack={onClose} scope={{
             channel: conversation.data.channel, threadId: conversation.data.threadId,

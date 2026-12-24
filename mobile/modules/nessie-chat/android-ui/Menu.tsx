@@ -72,6 +72,7 @@ const symbols: Readonly<Record<string, Glyph>> = {
   micOff: 'mic-off', phoneOff: 'call-end', quote: 'format-quote', server: 'dns',
   shoppingBasket: 'shopping-basket', smilePlus: 'add-reaction', sprout: 'spa', squarePen: 'edit',
   target: 'gps-fixed', terminal: 'terminal', ticket: 'confirmation-number', triangleAlert: 'warning-amber',
+  sun: 'wb-sunny', tablet: 'tablet', undo: 'undo',
   flag: 'outlined-flag', user: 'person-outline', handshake: 'handshake', heart: 'favorite-border',
   'circle-check': 'check-circle-outline', bolt: 'bolt', seedling: 'spa', trophy: 'emoji-events',
   briefcase: 'work-outline', 'box-archive': 'archive', tag: 'sell',

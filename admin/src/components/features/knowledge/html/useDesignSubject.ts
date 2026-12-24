@@ -2,7 +2,7 @@ import { useCallback, useMemo, useRef, useState } from 'react'
 import { DESIGN_PICTURES_MAX, type DesignTarget } from '@nessie/schemas'
 import { useUploadFileNode } from '../../../../facades/knowledge/file-hooks'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
-import { freePictureName, pictureForWeb } from './design-picture'
+import { freePictureName, pictureForWeb } from '../../../../lib/design-picture'
 
 export type DesignPicture = { id: number; name: string; state: 'failed' | 'ready' | 'saving' }
 

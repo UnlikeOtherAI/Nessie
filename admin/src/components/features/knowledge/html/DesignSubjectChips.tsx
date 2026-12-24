@@ -1,11 +1,16 @@
+import './design-subject.css'
 import { useTranslation } from 'react-i18next'
 import { Icon, type IconName } from '../../../primitives/icons'
 import type { DesignSubject } from './useDesignSubject'
 
 /** Over the message box: what “this” means in the next message, and the pictures that go with it. */
-export const DesignSubjectChips = ({ subject }: { subject: DesignSubject }) => {
+export const DesignSubjectChips = ({ subject }: {
+  /** Pictures alone, or the part of the page they go with too. */
+  subject: Pick<DesignSubject, 'pictures' | 'removePicture'>
+    & Partial<Pick<DesignSubject, 'clearTarget' | 'target' | 'widen'>>
+}) => {
   const { t } = useTranslation('knowledgeContent')
-  const { clearTarget, pictures, removePicture, target, widen } = subject
+  const { clearTarget = () => undefined, pictures, removePicture, target, widen } = subject
   if (!target && pictures.length === 0) return null
   const chip = (icon: IconName, label: string, remove: () => void, extra?: { failed?: boolean; note?: string }) => <>
     <Icon name={icon} size="sm" />

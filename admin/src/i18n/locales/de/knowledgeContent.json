@@ -92,7 +92,8 @@
       "anyoneDescription": "Alle mit dem Link können diese Seite ohne Anmeldung ansehen, auch Personen außerhalb von {{organization}}. Sie sehen immer die neueste Version.",
       "open": "Öffnen",
       "download": "Stattdessen die Datei zum Herunterladen senden",
-      "note": "Entwurfsvorschau. Formulare auf dieser Seite senden nichts."
+      "note": "Entwurfsvorschau. Formulare auf dieser Seite senden nichts.",
+      "visitorsSee": "Besucher sehen eine Entwurfsvorschau: Das steht in der Zeile oben, und Formulare auf der Seite senden noch nichts."
     }
   },
   "documentBody": "Dokumentinhalt",
@@ -175,11 +176,11 @@
     "tryHint": "Nutze die Seite wie ein Besucher: Schaltflächen, Menüs und Formulare funktionieren.",
     "tryNote": "Du nutzt die Seite wie ein Besucher. Was du dort eingibst, wird nicht gesendet.",
     "linkAway": "Dieser Link führt von der Seite weg und öffnet sich hier nicht.",
-    "formHeld": "Das Formular ist ausgefüllt. Eine Vorschau sendet nichts.",
+    "formHeld": "Nicht gesendet. Das ist eine Vorschau, ihre Formulare senden nichts.",
     "source": "HTML-Quelltext",
     "loadingCode": "Code wird geladen…",
     "editText": "Text bearbeiten",
-    "editTextHint": "Klicke auf einen Text auf der Seite, um ihn zu ändern.",
+    "editTextHint": "Wähle einen Text auf der Seite und schreibe ihn um.",
     "editingBy": "{{name}} bearbeitet gerade",
     "agent": {
       "toggle": "Chat",
@@ -193,7 +194,9 @@
       "placeholderBlank": "Beschreibe die Seite",
       "placeholderWorking": "Noch etwas ergänzen",
       "empty": "Sag, was sich ändern soll. Die Seite ändert sich vor deinen Augen, und Rückgängig nimmt jede Änderung zurück.",
-      "emptyPage": "Sag, wofür die Seite ist und was darauf stehen soll. Sie entsteht vor deinen Augen, und danach kannst du alles ändern."
+      "emptyPage": "Sag, wofür die Seite ist und was darauf stehen soll. Sie entsteht vor deinen Augen, und danach kannst du alles ändern.",
+      "answered": "Im Chat gibt es eine neue Antwort.",
+      "open": "Chat öffnen"
     },
     "find": {
       "find": "Suchen",
@@ -233,7 +236,7 @@
     "pick": {
       "start": "Zeigen & fragen",
       "title": "Wähle einen Teil der Seite und sag, was sich daran ändern soll",
-      "hint": "Klicke auf den Teil der Seite, den du ändern möchtest.",
+      "hint": "Wähle den Teil der Seite, den du ändern möchtest.",
       "named": "{{kind}}: „{{words}}“",
       "kinds": {
         "button": "Schaltfläche",
@@ -581,7 +584,8 @@
     "wireframe": {
       "title": "Neues Wireframe",
       "name": "Wireframe",
-      "example": "Eine App zum Reservieren: eine Liste von Restaurants, ein Restaurant mit freien Zeiten und eine Bestätigung."
+      "example": "Eine App zum Reservieren: eine Liste von Restaurants, ein Restaurant mit freien Zeiten und eine Bestätigung.",
+      "about": "Eine graue Skizze davon, was auf welcher Seite steht und wohin die Links führen. Für eine Seite, die fertig aussieht, erstelle eine Website."
     },
     "brief": "Wofür ist sie?",
     "briefHelp": "Du siehst zu, wie sie entsteht, und kannst danach alles ändern.",
@@ -592,6 +596,9 @@
     "empty": "Leer beginnen",
     "failed": "Das konnte nicht erstellt werden. Versuche es erneut.",
     "made": "{{name}} kann gestaltet werden",
-    "notAsked": "Deine Beschreibung konnte nicht gesendet werden. Schreib sie in den Chat der Seite."
+    "notAsked": "Deine Beschreibung konnte nicht gesendet werden. Schreib sie in den Chat der Seite.",
+    "photos": "Fotos hinzufügen",
+    "photosHelp": "Eigene Fotos für die Seite. Ohne sie werden Archivfotos verwendet.",
+    "photosMissed": "Einige Fotos konnten nicht gespeichert werden. Füge sie im Chat der Seite hinzu."
   }
 }

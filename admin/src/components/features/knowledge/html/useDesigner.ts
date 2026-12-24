@@ -90,6 +90,8 @@ export const useDesigner = ({ available, blank, draft, kind, page, pages, path, 
     ? { onEnd, onPick, picking, target: subject.target } : undefined
   return {
     chat, chatPane, pointing, setPicking, studio,
+    /** There is an answer the person has not seen. Called once they have. */
+    onReplySeen: replied && !chat.shown ? () => setReplied(false) : undefined,
     /** The control over the page that shows and hides the chat, where there is one. */
     chatControl: available ? { onToggle: () => show(!chat.shown), replied, shown: chat.shown } : undefined,
     /** The designer is on this document's next change, whether or not any of it can be seen yet. */

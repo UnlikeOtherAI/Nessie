@@ -123,7 +123,7 @@ export const ChannelComposer = ({
   const { t } = useTranslation('channels')
   const { t: tCommon } = useTranslation('common')
   // A surface that asks for a plain box offers no `#` room mention (`composer-policy.ts`).
-  const { holdSend = false, plain, subject, takeFiles, tools } = useComposerPolicy()
+  const { holdSend = false, open = false, plain, subject, takeFiles, tools } = useComposerPolicy()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [sendSlotRef, sendWidth] = useSendSlotWidth()
   const initialMessageRef = useRef(message)
@@ -146,6 +146,7 @@ export const ChannelComposer = ({
   // staged, so nothing a person has written or attached is ever folded away.
   const expandedByContent =
     alwaysOpen
+    || open
     || message.trim().length > 0
     || attachments.staged.length > 0
     || attachments.error !== null
