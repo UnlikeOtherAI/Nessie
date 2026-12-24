@@ -3,6 +3,6 @@
   "audience": "internal",
   "title": "Private Outbox reply checks leave more room for opening Gmail",
   "changes": [
-    "Nessie checks Gmail thread IDs and fetches changed conversations linked to the Outbox. Background checks rotate through older messages awaiting replies and record provider failure categories without message or account details."
+    "Nessie checks Gmail thread IDs and fetches changed conversations linked to the Outbox. If Gmail limits requests, Nessie saves replies already read and waits for the next poll. Background checks rotate through older messages awaiting replies and record provider failure categories without message or account details."
   ]
 }

@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import { gmailMailSearchQuery } from '../src/gmail/mail-search-query.js'
 import {
-  listGmailInboxChanges, listGmailMailThreads, readGmailMailThread, readGmailMessageThreadId,
+  findGmailSentThreadId, listGmailInboxChanges, listGmailMailThreads, readGmailMailThread, readGmailMessageThreadId,
 } from '../src/gmail/mail-surface.js'
 
 const b64 = (value: string): string => Buffer.from(value).toString('base64url')
@@ -275,7 +275,7 @@ test('readGmailMessageThreadId resolves threadId from minimal message metadata',
     return response({ id: 'gmail-msg-1', threadId: 'gmail-thread-99' })
   }, 'token', 'gmail-msg-1')
   assert.equal(threadId, 'gmail-thread-99')
-  assert.match(requestedUrl, /\/messages\/gmail-msg-1\?format=minimal$/)
+  assert.match(requestedUrl, /\/messages\/gmail-msg-1\?format=minimal&fields=threadId$/)
 })
 
 test('gmailMailSearchQuery applies flaggedOnly and hasAttachments alone and together', () => {
@@ -289,4 +289,18 @@ test('gmailMailSearchQuery applies flaggedOnly and hasAttachments alone and toge
     gmailMailSearchQuery({ flaggedOnly: true, hasAttachments: true, filter: 'flagged' }, 'personal'),
     'has:attachment is:starred',
   )
+})
+
+test('a backfill by RFC id reads no headers and refuses an ambiguous result', async () => {
+  const lookup = (result: object) => findGmailSentThreadId(async (url) => {
+    const params = new URL(url).searchParams
+    assert.equal(params.get('fields'), 'threads(id),nextPageToken')
+    assert.equal(params.get('q'), '{in:inbox in:sent} rfc822msgid:sent+1@example.test')
+    assert.equal(params.get('maxResults'), '2')
+    return response(result)
+  }, 'token', '<sent+1@example.test>')
+  assert.equal(await lookup({ threads: [{ id: 'one' }] }), 'one')
+  assert.equal(await lookup({ threads: [{ id: 'one' }], nextPageToken: 'next' }), null)
+  assert.equal(await lookup({ threads: [{ id: 'one' }, { id: 'two' }] }), null)
+  assert.equal(await findGmailSentThreadId(async () => assert.fail(), 'token', 'invalid search'), null)
 })

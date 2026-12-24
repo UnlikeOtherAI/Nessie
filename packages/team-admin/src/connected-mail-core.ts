@@ -212,13 +212,19 @@ export const microsoftCredential = async (
   }
 }
 
+export class GmailReadUnavailable extends ConnectedMailError {
+  constructor(readonly quota: boolean) {
+    super('PROVIDER_FAILED')
+  }
+}
+
 /** Keep provider messages, URLs, addresses and mailbox identifiers out of logs and API errors. */
 export const gmailReadFailure = async (
   prisma: PrismaClient,
   connectionId: string,
   error: unknown,
   deps: ConnectedMailDeps,
-  operation: 'list' | 'thread' | 'mark' | 'reply-index',
+  operation: 'list' | 'thread' | 'mark' | 'reply-index' | 'backfill',
 ): Promise<ConnectedMailError> => {
   const common = commonFailure(error, deps)
   if (common) return common
@@ -233,10 +239,10 @@ export const gmailReadFailure = async (
     console.warn('[connected-mail] Gmail read failed', {
       operation, status: error.status, quota, retryable: error.retryable,
     })
-  } else {
-    console.warn('[connected-mail] Gmail read failed without a provider status', { operation })
+    return new GmailReadUnavailable(quota)
   }
-  return new ConnectedMailError('PROVIDER_FAILED')
+  console.warn('[connected-mail] Gmail read failed without a provider status', { operation })
+  return new GmailReadUnavailable(false)
 }
 
 /** What a Graph failure means to the person; a rejected token also stops the connection. */
