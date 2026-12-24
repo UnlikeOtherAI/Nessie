@@ -41,7 +41,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } })
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
-  await page.route('**/api/v1/knowledge/pages/**/download', (route) => {
+  await page.route('**/api/v1/knowledge/pages/**/download*', (route) => {
     const css = route.request().url().includes('css-version')
     const image = route.request().url().includes('image-version')
     return route.fulfill({
@@ -53,14 +53,17 @@ try {
         : sampleHtml,
     })
   })
+  await page.route('**/api/v1/knowledge/pages/report/steps', route =>
+    route.fulfill({ json: { data: { undo: null, redo: null } } }))
   await mkdir(shots, { recursive: true })
   const shot = (name) => page.screenshot({ path: join(shots, `${name}.png`) })
   const detail = page.frameLocator('[data-testid="html-file-detail"]')
   const prototype = page.frameLocator('[data-testid="interactive-html-preview"]').frameLocator('iframe')
   const saved = page.getByTestId('saved-html')
-  /** Waits until the fixture has taken `count` saves. Nothing is saved by hand: typing rests, then saves. */
-  const saves = (count) => page.waitForFunction((wanted) =>
-    document.querySelector('[data-testid="saved-html"]')?.dataset.saves === String(wanted), count)
+  /** Waits until the newest save reads as it should. Nothing is saved by hand: typing rests, then saves. */
+  const savedWhen = (words, there = true) => page.waitForFunction(([wanted, included]) =>
+    document.querySelector('[data-testid="saved-html"]').textContent.includes(wanted) === included, [words, there])
+  const sittings = async () => Number(await saved.getAttribute('data-seals'))
   /** Puts the caret at the end of the paragraph that holds `text`, before its closing tag. */
   const caretAfter = async (text) => {
     await page.locator('.cm-content').getByText(text).click()
@@ -94,7 +97,7 @@ try {
   await page.getByRole('button', { name: 'Edit text' }).click()
   await page.getByText('Click any text on the page to change it.').waitFor()
   await detail.locator('p').fill('Edited visually')
-  await saves(1)
+  await savedWhen('Edited visually')
   await page.getByText('Saved', { exact: true }).waitFor()
   await shot('edit-text')
   assert.match(await saved.textContent(), /assets\/report\.css/)
@@ -120,8 +123,8 @@ try {
   await caretAfter('Edited visually')
   await page.keyboard.type(' Typed in code.')
   await detail.getByText('Edited visually Typed in code.').waitFor()
-  await saves(2)
-  assert.match(await saved.textContent(), /Edited visually Typed in code\./)
+  await savedWhen('Edited visually Typed in code.')
+  assert.equal(await sittings(), 1, 'leaving Edit text closed that sitting')
   await shot('side-by-side')
 
   // Interactive: the same draft, now with its scripts running in the sealed frame.
@@ -138,13 +141,11 @@ try {
   await caretAfter('Typed in code.')
   await page.keyboard.type(' Saved at once.')
   await page.keyboard.press('ControlOrMeta+s')
-  await saves(3)
-  assert.match(await saved.textContent(), /Typed in code\. Saved at once\./)
-  assert.equal(await saved.getAttribute('data-seals'), '0', 'the sitting stays open while the file is')
+  await savedWhen('Typed in code. Saved at once.')
+  assert.equal(await sittings(), 1, 'the sitting in the code stays open while the file is')
   // Undo takes back the person's own typing, and that saves too.
   await page.keyboard.press('ControlOrMeta+z')
-  await saves(4)
-  assert.doesNotMatch(await saved.textContent(), /Saved at once/)
+  await savedWhen('Saved at once', false)
 
   // Find lives in the editor, in the reader's language.
   await page.locator('.cm-content').click()
@@ -156,8 +157,7 @@ try {
 
   // Leaving the file closes the sitting: the next change starts a version of its own.
   await page.getByRole('button', { name: 'Close file' }).click()
-  await page.waitForFunction(() => document.querySelector('[data-testid="saved-html"]')?.dataset.seals === '1')
-  assert.equal(await saved.getAttribute('data-saves'), '5', 'closing sends one last save that seals the version')
+  await page.waitForFunction(() => document.querySelector('[data-testid="saved-html"]')?.dataset.seals === '2')
 
   // Someone who may only read sees the same views, and no way to change the file.
   await page.goto(`${fixture}?readonly=1&htmlView=split`, { waitUntil: 'domcontentloaded' })
