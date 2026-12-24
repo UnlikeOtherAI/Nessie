@@ -147,7 +147,8 @@ export const runClientsOutboxReadTool = async (
   const scheduledHint = hasScheduledSiblings
     ? ' Scheduled drafts in the batch cannot be revised until a person cancels their schedule.'
     : ''
-  return { outputPreview: `${JSON.stringify({ view, items, nextCursor, rules, ...(requests.length ? { requests } : {}) })}\n${view === 'with_agent'
+  // Large message bodies can push the end of the page outside the inline preview.
+  return { outputPreview: `${JSON.stringify({ view, nextCursor, items, rules, ...(requests.length ? { requests } : {}) })}\n${view === 'with_agent'
     ? `Rewrite each one with clients_message_revise; the note says what the person wants changed.${withAgentHint}${scheduledHint}`
     : 'Use clients_message_revise on editable drafts with their current revision. A person reviews them in the Outbox.'}` }
 }
