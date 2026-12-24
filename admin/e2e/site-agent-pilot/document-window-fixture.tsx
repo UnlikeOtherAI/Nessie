@@ -83,6 +83,8 @@ const api = { get: async (path: string) => {
   if (route === `/api/v1/knowledge/pages/${pageId}/versions`) return [page.latestVersion!, version]
   if (route.startsWith(`/api/v1/knowledge/pages/${pageId}/`)
     && /\/(comments|attachments|backlinks|annotations|notes)$/.test(route)) return []
+  if (route === `/api/v1/knowledge/pages/${pageId}/steps`) return { undo: null, redo: null }
+  if (route === `/api/v1/knowledge/pages/${pageId}/live-draft`) return { draft: null }
   throw new Error(`Unexpected document-window fixture read: ${path}`)
 }, patch: async (path: string, input: unknown) => {
   if (path !== `/api/v1/knowledge/pages/${pageId}/package`) throw new Error('Unexpected document-window fixture write')
