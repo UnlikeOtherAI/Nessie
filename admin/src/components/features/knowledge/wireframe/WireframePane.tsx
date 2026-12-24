@@ -83,7 +83,7 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
   const live = useLiveDraft(page.id)
   const revision = query.data?.revision
   useShownRevision(live.store, revision === undefined ? null : packageDraftRevision(revision))
-  /** The one page a change was about, opened once its saved text is here. A change of several leaves the reader where they are. */
+  /** The one page a change was about, opened once its text is saved. After a change of several the reader stays put. */
   const goTo = useRef<string | null>(null)
   const drawing = useWireframeDrawing(project?.content, live.draft, siblingRoutes, pages => {
     goTo.current = pages.length === 1 ? pages[0]! : null
@@ -198,7 +198,8 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
   }, [showFullscreen, setFullscreen])
   const stage = <WireframeStage drawing={change} html={html} iframe={iframe} page={page}
     path={path} pointing={fullscreen ? undefined : pointing} token={token} version={query.data?.latestVersion?.id}
-    blank={blank && canWrite ? <HtmlBlankPage onAsk={chat.shown ? undefined : () => chat.show(true)} working={working} /> : null} />
+    blank={blank && canWrite
+      ? <HtmlBlankPage onAsk={chat.shown ? undefined : () => chat.show(true)} working={working} /> : null} />
   if (showFullscreen) {
     // Portalled to the body: the shell's stacks are transformed, which would confine `fixed` to the content area.
     return <div ref={setHost} className="h-full min-h-0" data-testid="wireframe-pane">

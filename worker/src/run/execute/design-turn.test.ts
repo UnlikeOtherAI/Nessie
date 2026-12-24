@@ -14,7 +14,8 @@ test('a turn from the studio reads its own document first, with the tool for tha
   assert.equal(html?.read.call.toolName, 'html_file_read')
   assert.deepEqual(html?.read.call.arguments, { pageId })
   assert.ok(html?.toolIds.includes('html_file_edit'))
-  const wireframe = await openDesignTurn(prismaWith({ wireframeContext: { pageId, shareEdits: true } }), payload, designer)
+  const wireframe = await openDesignTurn(
+    prismaWith({ wireframeContext: { pageId, shareEdits: true } }), payload, designer)
   assert.equal(wireframe?.read.call.toolName, 'wireframe_package_read')
   assert.ok(wireframe?.toolIds.includes('wireframe_package_edit'))
 })

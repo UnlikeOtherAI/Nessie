@@ -148,7 +148,9 @@ export const createPageDraftRecorder = (input: {
 }
 
 /** One recorder for the run: whatever settles its composed documents settles its page drafts too. */
-export const withPageDrafts = (documents: DocumentStreamRecorder, drafts: PageDraftRecorder): DocumentStreamRecorder => ({
+export const withPageDrafts = (
+  documents: DocumentStreamRecorder, drafts: PageDraftRecorder,
+): DocumentStreamRecorder => ({
   ...documents,
   beginInvocation: (invocationId) => {
     documents.beginInvocation(invocationId)

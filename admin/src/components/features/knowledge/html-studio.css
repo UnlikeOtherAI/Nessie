@@ -6,6 +6,7 @@
   height: 100%;
   min-height: 0;
   min-width: 0;
+  position: relative;
 }
 
 .html-studio-chat {
@@ -50,11 +51,13 @@
 
 .html-studio[data-chat='cover'] .html-studio-chat {
   border-right: 0;
-  flex: 1 1 auto;
+  inset: 0;
+  position: absolute;
 }
 
+/* Out of sight, but still laid out: a page that is not laid out forgets how far down it was. */
 .html-studio[data-chat='cover'] .html-studio-main {
-  display: none;
+  visibility: hidden;
 }
 
 /* An HTML file in Documents: one bar over the page, its code, or both. The

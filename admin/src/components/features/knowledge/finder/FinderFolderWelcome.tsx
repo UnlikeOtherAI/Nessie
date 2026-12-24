@@ -19,7 +19,8 @@ export type FinderFolderWelcomeProps = {
 
 /** The selected folder's next steps, shared by the reading pane and empty phone folders. */
 export const FinderFolderWelcome = ({
-  onCreateWebsite, onCreateWireframe, folderName, empty = false, onUpload, onCreateFolder, onCreateDocument, onCreateSpreadsheet,
+  onCreateWebsite, onCreateWireframe, folderName, empty = false, onUpload, onCreateFolder, onCreateDocument,
+  onCreateSpreadsheet,
   dropActive = false, dropCount,
 }: FinderFolderWelcomeProps) => {
   const { t } = useTranslation('knowledgeFinder')

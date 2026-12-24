@@ -4,6 +4,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import type { LiveDraft } from '../../../../facades/knowledge/live-draft'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
+import { useReducedMotion } from '../../../../navigation/reduced-motion'
 import { Skeleton } from '../../../primitives/Skeleton'
 import { HTML_PREVIEW_SHELL, linkedTo, replaceHtmlBody, type PreparedHtml } from '../html-file-document'
 import { createPageFollower, markChanged, revealWritten, type PageFollower } from './html-follow'
@@ -62,6 +63,7 @@ export const HtmlPageFrame = forwardRef<HtmlPreviewHandle, HtmlPageFrameProps>((
   testId, title, token, writing = null,
 }, ref) => {
   const { t } = useTranslation('knowledgeContent')
+  const calm = useReducedMotion()
   const { failed, prepared } = usePreparedHtml(source, page, pages, token, held, writing !== null)
   const frame = useRef<HTMLIFrameElement>(null)
   const input = useRef(onTextInput)
@@ -95,11 +97,11 @@ export const HtmlPageFrame = forwardRef<HtmlPreviewHandle, HtmlPageFrameProps>((
     // A page of several shows one at a time: turn to the one being written.
     const page = hiddenPageOf(last)
     if (page) follower.current?.turnTo(page)
-    if (writing === 'edit') markChanged(touched, getComputedStyle(frame.current!).getPropertyValue('--accent'))
-    else revealWritten(touched, known.current)
+    if (writing === 'edit') markChanged(touched, getComputedStyle(frame.current!).getPropertyValue('--accent'), calm)
+    else revealWritten(touched, known.current, calm)
     follower.current?.to(last, writing === 'edit' ? 'middle' : 'end')
     setHeading((now) => headingBefore(last) ?? now)
-  }, [writing])
+  }, [calm, writing])
 
   // The frame never leaves the page. WebKit does not report presses in a page without scripts: there the
   // browser still follows a link to a part of the page, and every other link has no address it can follow.
@@ -152,7 +154,8 @@ export const HtmlPageFrame = forwardRef<HtmlPreviewHandle, HtmlPageFrameProps>((
 
   useEffect(() => {
     const doc = frame.current?.contentDocument
-    if (!held || !doc?.body || !drawn?.complete || drawn.source !== source || doc.body.isContentEditable) return undefined
+    const ready = drawn?.complete && drawn.source === source
+    if (!held || !doc?.body || !ready || doc.body.isContentEditable) return undefined
     doc.body.contentEditable = 'true'
     doc.body.spellcheck = true
     doc.body.focus()
@@ -184,7 +187,8 @@ export const HtmlPageFrame = forwardRef<HtmlPreviewHandle, HtmlPageFrameProps>((
       sandbox="allow-same-origin" srcDoc={HTML_PREVIEW_SHELL} title={title}
       onLoad={() => setLoads((count) => count + 1)} />
     {empty && !held && blank ? <div className="html-blank">{blank}</div> : null}
-    {pointing && drawn ? <HtmlPointing frame={() => frame.current} pointing={pointing} written={drawn.restore} /> : null}
+    {pointing && drawn
+      ? <HtmlPointing frame={() => frame.current} pointing={pointing} written={drawn.restore} /> : null}
     {writing ? <div className="html-writing" data-testid="html-writing">
       <span className="html-writing-dot" aria-hidden="true" />
       <span className="html-writing-label" role="status">

@@ -146,5 +146,6 @@ export const createRunRecorders = (
     },
   })
 
-  return { documentStream, executionDeps: { ...deps, documentStream, pageDrafts, presence }, presence, thinkingRecorder }
+  const executionDeps = { ...deps, documentStream, pageDrafts, presence }
+  return { documentStream, executionDeps, presence, thinkingRecorder }
 }

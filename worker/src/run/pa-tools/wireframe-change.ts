@@ -36,7 +36,8 @@ export const changeToSave = (
   // Somebody saved in between: the save itself says so.
   if (page.revision !== revision) return { revision, operations }
   const kept = pageDrafts?.kept(page.id, revision)
-  const attempts = [...(kept ? [[...kept, ...operations]] : []), operations].map((all) => ({ revision, operations: all }))
+  const attempts = [...(kept ? [[...kept, ...operations]] : []), operations]
+    .map((all) => ({ revision, operations: all }))
   const refusals: { applies: boolean; delta: PackageDelta; error: unknown }[] = []
   for (const delta of attempts) {
     const refusal = refusalOf(content, delta)

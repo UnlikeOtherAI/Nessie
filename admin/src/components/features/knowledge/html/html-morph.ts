@@ -60,7 +60,9 @@ const inBoth = (have: readonly Node[], want: readonly Node[]): [number, number][
 }
 
 /** Makes one stretch of the list the other, place by place. What is new goes in before `after`. */
-const syncStretch = (live: Element, have: readonly Node[], want: readonly Node[], after: Node | null, touched: Set<Element>): void => {
+const syncStretch = (
+  live: Element, have: readonly Node[], want: readonly Node[], after: Node | null, touched: Set<Element>,
+): void => {
   for (let index = 0; index < Math.max(have.length, want.length); index += 1) {
     const current = have[index]
     const target = want[index]

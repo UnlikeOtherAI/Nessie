@@ -13,7 +13,9 @@ export type WrittenFile = { path: string; content: string }
  * With `unfinished`, a last line that may still become a file line is left
  * out, so the text of a file only ever grows.
  */
-export const readWrittenFiles = (text: string, { unfinished = false } = {}): { files: WrittenFile[]; before: string } => {
+export const readWrittenFiles = (
+  text: string, { unfinished = false } = {},
+): { files: WrittenFile[]; before: string } => {
   const lines = text.split('\n')
   if (unfinished && lines.at(-1)!.startsWith('=')) lines[lines.length - 1] = ''
   const starts = lines.flatMap((line, index) => FILE_LINE.test(line) ? [index] : [])

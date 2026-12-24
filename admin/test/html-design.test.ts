@@ -13,7 +13,10 @@ const page = (t: TestContext, body: string): Document => {
   for (const name of ['document', 'DOMParser', 'Node', 'NodeFilter'] as const) {
     const before = Object.getOwnPropertyDescriptor(globalThis, name)
     Object.defineProperty(globalThis, name, { configurable: true, value: dom.window[name], writable: true })
-    t.after(() => { if (before) Object.defineProperty(globalThis, name, before); else Reflect.deleteProperty(globalThis, name) })
+    t.after(() => {
+      if (before) Object.defineProperty(globalThis, name, before)
+      else Reflect.deleteProperty(globalThis, name)
+    })
   }
   return dom.window.document
 }

@@ -12,7 +12,9 @@ import { DesignSteps } from '../html/DesignSteps'
  * the page's name and how it is drawn on the left, and on the right what
  * changes it.
  */
-export const WireframeBench = ({ busy, canWrite, chat, children, error, mode, name, note, onMode, onPoint, page, path, picking, styleBusy }: {
+export const WireframeBench = ({
+  busy, canWrite, chat, children, error, mode, name, note, onMode, onPoint, page, path, picking, styleBusy,
+}: {
   /** A change is on its way into the wireframe. */
   busy: boolean
   canWrite: boolean

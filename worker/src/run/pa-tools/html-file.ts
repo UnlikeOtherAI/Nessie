@@ -70,7 +70,9 @@ export const runHtmlFileTool = async (
   args: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const input = toolName === 'html_file_read' ? ReadSchema.parse(args) : EditSchema.parse(args)
-  const { assertWrite, authoring, files, page, source, space, text, version } = await openHtmlFile(context, input.pageId)
+  const {
+    assertWrite, authoring, files, page, source, space, text, version,
+  } = await openHtmlFile(context, input.pageId)
   const result = (value: unknown): ToolExecutionResult => ({
     toolName, inputSummary: `pageId=${page.id}`, outputPreview: JSON.stringify(value),
   })

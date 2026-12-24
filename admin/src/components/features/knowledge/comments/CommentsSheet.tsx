@@ -15,14 +15,14 @@ export const CommentsSheet = ({ canResolve, onClose, open, pageId, projectId }: 
   return (
     <Sheet onClose={onClose} open={open} side="right" size="md" title={t('comments')}>
       <div className="relative flex h-full min-h-0 flex-col bg-[color:var(--main)]" data-testid="comments-sheet">
-        <button aria-label={t('close')} className="absolute right-2 top-2 z-10 inline-flex h-11 w-11 items-center
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6 pt-5">
+          <CommentsSection canResolve={canResolve} pageId={pageId} projectId={projectId} />
+        </div>
+        <button aria-label={t('close')} className="absolute right-2 top-2 inline-flex h-11 w-11 items-center
           justify-center rounded-[var(--radius-sm)] text-[color:var(--tx2)] hover:bg-[color:var(--overlay-weak)]"
         onClick={onClose} type="button">
           <Icon name="x" size="sm" />
         </button>
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6 pt-5">
-          <CommentsSection canResolve={canResolve} pageId={pageId} projectId={projectId} />
-        </div>
       </div>
     </Sheet>
   )

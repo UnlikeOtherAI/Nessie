@@ -308,7 +308,8 @@ export const useFinderMenus = ({
     }
   }, [
     documentTriggerFor, failed, knowledge, me?.user.id, navigate, onConvertToSpreadsheet,
-    onCreateRootFolder, onCreateWebsite, onCreateWireframe, onCreateSpreadsheet, onImportSpreadsheet, onNewFolderIn, onOpenArchive,
+    onCreateRootFolder, onCreateWebsite, onCreateWireframe, onCreateSpreadsheet, onImportSpreadsheet, onNewFolderIn,
+    onOpenArchive,
     onCreateTable, onOpenRoot, onRefresh, onUploadFiles,
     openDocument, openSharingFor, ownPersonal, pushToast, t,
     queryClient, reindex, removeShare, renderMoveTo, space, onUnarchive, pageActions,

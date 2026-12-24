@@ -22,7 +22,9 @@ const reader = (t: TestContext) => {
   const text = (path = '') => store.current()?.files.get(path)
   return { held, settle, store, text }
 }
-const splice = (draftId: string, seq: number, at: number, remove: number, insert: string, path: string | null = null): PageDraftEvent =>
+const splice = (
+  draftId: string, seq: number, at: number, remove: number, insert: string, path: string | null = null,
+): PageDraftEvent =>
   ({ type: 'splice', pageId, draftId, seq, path, at, remove, insert })
 
 test('a page written anew is followed from its first word without asking the server', async (t) => {

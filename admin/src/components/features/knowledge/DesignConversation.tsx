@@ -57,7 +57,8 @@ export const DesignConversation = ({ pageId, studio, onClose }: {
         <QueryState query={conversation} loadingVariant="feed"
           loadingLabel={t('wireframe.openingChat')} errorLabel={t('wireframe.chatError')}>
           {() => conversation.data ? <ChannelWorkspace onRouteBack={onClose} scope={{
-            channel: conversation.data.channel, threadId: conversation.data.threadId, agentId: conversation.data.agentId,
+            channel: conversation.data.channel, threadId: conversation.data.threadId,
+            agentId: conversation.data.agentId,
             wireframeContext: { pageId, shareEdits: true, ...(kind === 'html' ? { kind } : { path }), ...subject.context },
             emptyState: (send: (text: string) => void) => <DesignStarters blank={blank} kind={kind} onSend={send} />,
             placeholder: t(`htmlWorkbench.agent.${placeholder}`),

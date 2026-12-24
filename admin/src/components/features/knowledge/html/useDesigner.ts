@@ -4,6 +4,7 @@ import type { DesignTarget } from '@nessie/schemas'
 import { designAskedAt } from '../../../../facades/knowledge/design-hooks'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import type { LiveDraft } from '../../../../facades/knowledge/live-draft'
+import { useViewport } from '../../../../hooks/useViewport'
 import type { CollaborationPresence } from '../../../shared/presence/useCollaborationPresence'
 import type { DesignStudio } from '../DesignConversation'
 import type { HtmlPointingState } from './HtmlPointing'
@@ -31,7 +32,8 @@ export const useDesigner = ({ available, blank, draft, kind, page, pages, path, 
   presence: Pick<CollaborationPresence, 'participants'>
 }) => {
   const { t } = useTranslation('knowledgeContent')
-  const chat = useDesignChat(available)
+  const { capabilities: { coarsePointer } } = useViewport()
+  const chat =useDesignChat(available)
   const chatPane = useRef<HTMLElement>(null)
   // What the next message to the designer is about: a part of the page the person points at, and pictures.
   const subject = useDesignSubject(page, pages)
@@ -43,7 +45,7 @@ export const useDesigner = ({ available, blank, draft, kind, page, pages, path, 
     setPicking(false)
     chat.show(true)
     // On a touch screen the keyboard would cover the page that was just pointed at.
-    if (window.matchMedia('(pointer: fine)').matches) {
+    if (!coarsePointer) {
       requestAnimationFrame(() => chatPane.current?.querySelector<HTMLElement>('[role="textbox"]')?.focus())
     }
   }
@@ -84,7 +86,8 @@ export const useDesigner = ({ available, blank, draft, kind, page, pages, path, 
     setReplied(true)
   }, [working, drawing])
   if (replied && chat.shown) setReplied(false)
-  const pointing: HtmlPointingState | undefined = available ? { onEnd, onPick, picking, target: subject.target } : undefined
+  const pointing: HtmlPointingState | undefined = available
+    ? { onEnd, onPick, picking, target: subject.target } : undefined
   return {
     chat, chatPane, pointing, setPicking, studio,
     /** The control over the page that shows and hides the chat, where there is one. */

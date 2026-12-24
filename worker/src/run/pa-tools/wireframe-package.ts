@@ -48,7 +48,10 @@ export const runWireframePackageTool = async (
       ...(file !== undefined ? { path, offset, totalChars: file.length,
         content: file.slice(offset, offset + maxChars),
         nextOffset: offset + maxChars < file.length ? offset + maxChars : null }
-        : { files: Object.keys(content.files), guide: WIREFRAME_GUIDE, content: filesThatFit(content.files, maxChars) }) })
+        : {
+          files: Object.keys(content.files), guide: WIREFRAME_GUIDE,
+          content: filesThatFit(content.files, maxChars),
+        }) })
   }
   await assertWrite()
   const edit = EditSchema.parse(input)

@@ -37,7 +37,8 @@ test('file detail keeps attachments in the floating bar and makes Edit primary w
   const studio = file.slice(file.indexOf('const studioActions'), file.indexOf('return ('))
   assert.match(studio, /id: 'history'[\s\S]*?id: 'html-comments'[\s\S]*?const studioMenu[\s\S]*?id: 'download'/)
   assert.match(file, /menu=\{studio \? studioMenu : undefined\}/)
-  assert.match(file, /studio \? <>[\s\S]*?<AttachmentsDrawer[\s\S]*?beside === 'attachments'[\s\S]*?<CommentsSheet[\s\S]*?beside === 'comments'/)
+  assert.match(file, /studio \? <>[\s\S]*?<AttachmentsDrawer[\s\S]*?beside === 'attachments'/)
+  assert.match(file, /beside === 'attachments'[\s\S]*?<CommentsSheet[\s\S]*?beside === 'comments'/)
 })
 
 test('document detail keeps attachments in the floating bar and makes Edit primary', () => {

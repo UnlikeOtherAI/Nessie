@@ -86,7 +86,8 @@ export const prepareHtmlFile = async (
   late?: (task: Promise<string | null>) => void,
 ): Promise<PreparedHtml> => {
   let complete = true
-  const { asset, rewriteCss, root } = createHtmlAssetReader(teamPageFiles(page, pages, token), cache, late && ((task) => {
+  const files = teamPageFiles(page, pages, token)
+  const { asset, rewriteCss, root } = createHtmlAssetReader(files, cache, late && ((task) => {
     complete = false
     late(task)
   }))

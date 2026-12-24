@@ -278,7 +278,8 @@ export const HtmlWorkbench = ({
         </div> : null}
         {showPreview ? <div className="html-workbench-page">
           <HtmlPreviewStage {...stageProps} held={textEdit} ref={stage} testId="html-file-detail"
-            onTextInput={textEdit ? pageTyped : undefined} pointing={pointing && { ...pointing, picking }} writing={live && !live.saved ? live.mode : null} />
+            onTextInput={textEdit ? pageTyped : undefined} pointing={pointing && { ...pointing, picking }}
+            writing={live && !live.saved ? live.mode : null} />
           {pageNote && !live ? <p className="html-workbench-note" role="status">{pageNote}</p> : null}
         </div> : null}
       </div>

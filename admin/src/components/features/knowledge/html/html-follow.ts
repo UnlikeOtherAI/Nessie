@@ -87,19 +87,17 @@ export const createPageFollower = (view: Window, onChange: (following: boolean) 
   }
 }
 
-const calm = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
 /** Elements that stand inside no other element of the same list. */
 const outermost = (elements: readonly Element[]): Element[] =>
   elements.filter((element) => !elements.some((other) => other !== element && other.contains(element)))
 const innermost = (elements: readonly Element[]): Element[] =>
   elements.filter((element) => !elements.some((other) => other !== element && element.contains(other)))
 
-/** What has just been written eases in, once. */
-export const revealWritten = (elements: readonly Element[], known: WeakSet<Element>): void => {
+/** What has just been written eases in, once. `calm`: the person asked for less movement. */
+export const revealWritten = (elements: readonly Element[], known: WeakSet<Element>, calm: boolean): void => {
   const added = outermost(elements).filter((element) => !known.has(element))
   for (const element of elements) known.add(element)
-  if (calm()) return
+  if (calm) return
   for (const element of added) {
     element.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
       { duration: 320, easing: 'ease-out' })
@@ -107,12 +105,12 @@ export const revealWritten = (elements: readonly Element[], known: WeakSet<Eleme
 }
 
 /** Rings what an edit changed, so a small change on a long page is not missed. */
-export const markChanged = (elements: readonly Element[], color: string): void => {
+export const markChanged = (elements: readonly Element[], color: string, calm: boolean): void => {
   for (const element of innermost(elements)) {
     element.animate([
       { outline: `2px solid ${color}`, outlineOffset: '3px' },
       { outline: `2px solid ${color}`, outlineOffset: '3px', offset: 0.6 },
       { outline: '2px solid transparent', outlineOffset: '3px' },
-    ], { duration: calm() ? 1 : 1_800, easing: 'ease-out' })
+    ], { duration: calm ? 1 : 1_800, easing: 'ease-out' })
   }
 }

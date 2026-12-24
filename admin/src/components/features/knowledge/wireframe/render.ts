@@ -49,7 +49,9 @@ const FLUID_PAGE = `html,body{min-height:100%;margin:0}body{overflow:auto}
 @media(max-width:599px){.wf-page[style*="width:1280px"]{min-height:154vh!important}html:has(.wf-page[style*="width:1280px"]){zoom:.65}}`
 
 /** No package-supplied executable code or network access crosses into the preview. */
-export const wireframePreviewHtml = (project: RenderedWireframe, pageId: string, icons: WireframeIcons = {}): string => {
+export const wireframePreviewHtml = (
+  project: RenderedWireframe, pageId: string, icons: WireframeIcons = {},
+): string => {
   const source = project.rendered.pages.get(pageId)
   if (!source) throw new Error('The selected wireframe page is unavailable')
   const document = new DOMParser().parseFromString(source, 'text/html')

@@ -10,7 +10,7 @@ import { DesignConversationSchema } from './package-hooks'
 import { refreshWrittenKnowledgePage } from './written-directory'
 
 export type NewDesign = {
-  /** What it is for, in the person's words: the first thing the designer is asked. Empty leaves it to be asked later. */
+  /** What it is for, in the person's words: the first thing the designer is asked. Empty: nothing is asked yet. */
   brief: string
   /** The page as it is before anything is designed. */
   content: { file: File } | { packageBody: string }
