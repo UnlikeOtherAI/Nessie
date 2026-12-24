@@ -136,12 +136,12 @@
       ],
       "items": [
         "<strong>Wskaż część.</strong> Naciśnij <strong>Point & ask</strong>, kliknij nagłówek, obraz albo całą sekcję i powiedz, co ma się w niej zmienić.",
-        "<strong>Dodaj własne obrazy.</strong> Wklej je albo upuść na czacie i powiedz, gdzie mają trafić. Zapisują się w tym samym folderze co strona.",
+        "<strong>Dodaj własne obrazy.</strong> Wklej je albo upuść na czacie i powiedz, gdzie mają trafić. Zapisują się w tym samym folderze co strona. Możesz je też dodać przyciskiem <strong>Add photos</strong>, gdy po raz pierwszy opisujesz witrynę.",
         "<strong>Cofnij zmianę.</strong> <strong>Undo</strong> i <strong>Redo</strong> nad stroną działają na całe zmiany. Każda zmiana jest też w historii wersji.",
         "<strong>Popraw treść samodzielnie.</strong> Naciśnij <strong>Edit text</strong>, kliknij dowolny tekst na stronie i pisz.",
         "<strong>Korzystaj ze strony jak odwiedzający.</strong> <strong>Try it</strong> włącza przyciski, menu i formularze strony. Nic, co wpiszesz w formularzu, nie jest wysyłane.",
         "<strong>Zobacz ją na innych ekranach.</strong> Wybierz <strong>Tablet</strong> albo <strong>Phone</strong>, aby zobaczyć stronę w tej szerokości.",
-        "<strong>Pokaż ją komuś.</strong> Udostępnij plik i włącz <strong>Anyone with the link can view</strong>. Link otwiera samą stronę wraz z jej obrazami i stylami."
+        "<strong>Pokaż ją komuś.</strong> Udostępnij plik i włącz <strong>Anyone with the link can view</strong>. Link otwiera samą stronę wraz z jej obrazami i stylami. Formularze na stronie niczego nie wysyłają."
       ],
       "after": [
         "Czat jest prywatny dla ciebie. Stronę widzą wszyscy, którzy mogą otworzyć plik, i oni też widzą, jak się zmienia.",

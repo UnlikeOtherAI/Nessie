@@ -136,12 +136,12 @@
       ],
       "items": [
         "<strong>Parodykite į dalį.</strong> Paspauskite <strong>Point & ask</strong>, spustelėkite antraštę, paveikslėlį ar visą skiltį ir pasakykite, ką joje keisti.",
-        "<strong>Pridėkite savo paveikslėlių.</strong> Įklijuokite arba nutempkite juos į pokalbį ir pasakykite, kur jie turi būti. Jie išsaugomi tame pačiame aplanke kaip ir puslapis.",
+        "<strong>Pridėkite savo paveikslėlių.</strong> Įklijuokite arba nutempkite juos į pokalbį ir pasakykite, kur jie turi būti. Jie išsaugomi tame pačiame aplanke kaip ir puslapis. Juos taip pat galite pridėti mygtuku <strong>Add photos</strong>, kai pirmą kartą aprašote svetainę.",
         "<strong>Atšaukite pakeitimą.</strong> <strong>Undo</strong> ir <strong>Redo</strong> virš puslapio veikia su visais pakeitimais. Kiekvienas pakeitimas taip pat yra versijų istorijoje.",
         "<strong>Pataisykite tekstą patys.</strong> Paspauskite <strong>Edit text</strong>, spustelėkite bet kurį puslapio tekstą ir rašykite.",
         "<strong>Naudokitės kaip lankytojas.</strong> <strong>Try it</strong> įjungia puslapio mygtukus, meniu ir formas. Nieko, ką įvedate į formą, nesiunčiama.",
         "<strong>Pažiūrėkite kituose ekranuose.</strong> Pasirinkite <strong>Tablet</strong> arba <strong>Phone</strong>, kad pamatytumėte puslapį tokio pločio ekrane.",
-        "<strong>Parodykite kam nors.</strong> Bendrinkite failą ir įjunkite <strong>Anyone with the link can view</strong>. Nuoroda atidaro patį puslapį su paveikslėliais ir stiliais."
+        "<strong>Parodykite kam nors.</strong> Bendrinkite failą ir įjunkite <strong>Anyone with the link can view</strong>. Nuoroda atidaro patį puslapį su paveikslėliais ir stiliais. Puslapio formos nieko nesiunčia."
       ],
       "after": [
         "Pokalbis privatus jums. Puslapis bendrinamas su visais, kurie gali atidaryti failą, ir jie taip pat mato, kaip jis keičiasi.",

@@ -136,12 +136,12 @@
       ],
       "items": [
         "<strong>指出一个部分。</strong>按 <strong>Point & ask</strong>，点击标题、图片或整个区块，然后说明它要怎么改。",
-        "<strong>添加你自己的图片。</strong>把图片粘贴或拖进聊天，并说明放在哪里。图片会保存在与页面相同的文件夹里。",
+        "<strong>添加你自己的图片。</strong>把图片粘贴或拖进聊天，并说明放在哪里。图片会保存在与页面相同的文件夹里。第一次描述网站时，也可以用 <strong>Add photos</strong> 添加。",
         "<strong>撤回一次修改。</strong>页面上方的 <strong>Undo</strong> 和 <strong>Redo</strong> 以一次完整的修改为单位。每次修改也都在版本历史中。",
         "<strong>自己改文字。</strong>按 <strong>Edit text</strong>，点击页面上的任意文字并输入。",
         "<strong>像访客一样使用。</strong><strong>Try it</strong> 会让页面上的按钮、菜单和表单生效。你在表单里输入的内容不会被发送。",
         "<strong>在其他屏幕上查看。</strong>选择 <strong>Tablet</strong> 或 <strong>Phone</strong>，按该宽度查看页面。",
-        "<strong>给别人看。</strong>共享文件，并打开 <strong>Anyone with the link can view</strong>。链接打开的就是页面本身，图片和样式都在。"
+        "<strong>给别人看。</strong>共享文件，并打开 <strong>Anyone with the link can view</strong>。链接打开的就是页面本身，图片和样式都在。页面上的表单不会发送任何内容。"
       ],
       "after": [
         "聊天仅你可见。页面与所有能打开该文件的人共享，他们也会看到页面的变化。",

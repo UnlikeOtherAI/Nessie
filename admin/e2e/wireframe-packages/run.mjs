@@ -144,6 +144,9 @@ try {
         assert.equal(state.posts.length, 1)
         assert.equal(state.posts[0].content, brief)
         assert.deepEqual(state.posts[0].wireframeContext, { pageId: documentId, shareEdits: true })
+        // The page comes first, and says that it is being thought about. The brief is in the chat.
+        await page.getByTestId('html-blank').getByText('Thinking about your page', { exact: true }).waitFor()
+        await openChat()
         await chat.getByText(brief, { exact: true }).waitFor()
       } else {
         await dialog.getByRole('button', { name: 'Start empty', exact: true }).click()

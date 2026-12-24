@@ -136,12 +136,12 @@
       ],
       "items": [
         "<strong>Osoita kohtaa.</strong> Paina <strong>Point & ask</strong>, napsauta otsikkoa, kuvaa tai kokonaista osiota ja kerro, mitä siinä pitää muuttaa.",
-        "<strong>Lisää omat kuvasi.</strong> Liitä tai pudota ne chattiin ja kerro, mihin ne kuuluvat. Ne tallennetaan samaan kansioon kuin sivu.",
+        "<strong>Lisää omat kuvasi.</strong> Liitä tai pudota ne chattiin ja kerro, mihin ne kuuluvat. Ne tallennetaan samaan kansioon kuin sivu. Voit lisätä ne myös painikkeella <strong>Add photos</strong>, kun kuvailet verkkosivuston ensimmäisen kerran.",
         "<strong>Peru muutos.</strong> Sivun yläpuolella olevat <strong>Undo</strong> ja <strong>Redo</strong> koskevat kokonaisia muutoksia. Jokainen muutos on myös versiohistoriassa.",
         "<strong>Korjaa sanamuotoja itse.</strong> Paina <strong>Edit text</strong>, napsauta mitä tahansa tekstiä sivulla ja kirjoita.",
         "<strong>Käytä sitä kuin vierailija.</strong> <strong>Try it</strong> kytkee päälle sivun painikkeet, valikot ja lomakkeet. Lomakkeeseen kirjoittamaasi ei lähetetä mihinkään.",
         "<strong>Katso se muilla näytöillä.</strong> Valitse <strong>Tablet</strong> tai <strong>Phone</strong>, niin näet sivun sillä leveydellä.",
-        "<strong>Näytä se jollekulle.</strong> Jaa tiedosto ja kytke päälle <strong>Anyone with the link can view</strong>. Linkki avaa itse sivun kuvineen ja tyyleineen."
+        "<strong>Näytä se jollekulle.</strong> Jaa tiedosto ja kytke päälle <strong>Anyone with the link can view</strong>. Linkki avaa itse sivun kuvineen ja tyyleineen. Sivun lomakkeet eivät lähetä mitään."
       ],
       "after": [
         "Chat on yksityinen sinulle. Sivu on jaettu kaikille, jotka voivat avata tiedoston, ja he näkevät sen muuttuvan myös.",

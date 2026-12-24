@@ -136,12 +136,12 @@
       ],
       "items": [
         "<strong>部分を指し示す。</strong><strong>Point & ask</strong>を押し、見出し、画像、またはセクション全体をクリックして、そこをどう変えたいかを伝えます。",
-        "<strong>自分の画像を追加する。</strong>チャットに貼り付けるかドロップして、どこに使うかを伝えます。画像はページと同じフォルダーに保存されます。",
+        "<strong>自分の画像を追加する。</strong>チャットに貼り付けるかドロップして、どこに使うかを伝えます。画像はページと同じフォルダーに保存されます。最初にウェブサイトの内容を伝えるときに、<strong>Add photos</strong>で追加することもできます。",
         "<strong>変更を元に戻す。</strong>ページの上の<strong>Undo</strong>と<strong>Redo</strong>は、変更を1回分ずつ戻したりやり直したりします。すべての変更はバージョン履歴にも残ります。",
         "<strong>文言を自分で直す。</strong><strong>Edit text</strong>を押し、ページ上の文字をクリックして入力します。",
         "<strong>訪問者として試す。</strong><strong>Try it</strong>をオンにすると、ページのボタン、メニュー、フォームが動きます。フォームに入力した内容は送信されません。",
         "<strong>ほかの画面で見る。</strong><strong>Tablet</strong>または<strong>Phone</strong>を選ぶと、その幅でページを確認できます。",
-        "<strong>誰かに見せる。</strong>ファイルを共有し、<strong>Anyone with the link can view</strong>をオンにします。リンクを開くと、画像とスタイルを含めたページそのものが表示されます。"
+        "<strong>誰かに見せる。</strong>ファイルを共有し、<strong>Anyone with the link can view</strong>をオンにします。リンクを開くと、画像とスタイルを含めたページそのものが表示されます。ページ上のフォームからは何も送信されません。"
       ],
       "after": [
         "チャットはあなただけに非公開です。ページは、ファイルを開けるすべての人と共有され、その人たちにも変更が見えます。",

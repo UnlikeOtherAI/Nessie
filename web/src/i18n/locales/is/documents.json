@@ -136,12 +136,12 @@
       ],
       "items": [
         "<strong>Bentu á hluta.</strong> Ýttu á <strong>Point & ask</strong>, smelltu á fyrirsögn, mynd eða heilan kafla og segðu hvað á að breyta í því.",
-        "<strong>Bættu við eigin myndum.</strong> Límdu þær inn í spjallið eða slepptu þeim þar og segðu hvert þær eiga að fara. Þær vistast í sömu möppu og síðan.",
+        "<strong>Bættu við eigin myndum.</strong> Límdu þær inn í spjallið eða slepptu þeim þar og segðu hvert þær eiga að fara. Þær vistast í sömu möppu og síðan. Þú getur líka bætt þeim við með <strong>Add photos</strong> þegar þú lýsir vefsvæðinu í fyrsta sinn.",
         "<strong>Taktu breytingu til baka.</strong> <strong>Undo</strong> og <strong>Redo</strong> fyrir ofan síðuna virka á heilar breytingar. Sérhver breyting er líka í útgáfusögunni.",
         "<strong>Lagaðu orðalagið beint.</strong> Ýttu á <strong>Edit text</strong>, smelltu á hvaða texta sem er á síðunni og skrifaðu.",
         "<strong>Notaðu hana eins og gestur.</strong> <strong>Try it</strong> kveikir á hnöppum, valmyndum og eyðublöðum síðunnar. Ekkert sem þú skrifar í eyðublað er sent.",
         "<strong>Sjáðu hana á öðrum skjáum.</strong> Veldu <strong>Tablet</strong> eða <strong>Phone</strong> til að sjá síðuna í þeirri breidd.",
-        "<strong>Sýndu hana öðrum.</strong> Deildu skránni og kveiktu á <strong>Anyone with the link can view</strong>. Tengillinn opnar síðuna sjálfa, með myndum og stílum."
+        "<strong>Sýndu hana öðrum.</strong> Deildu skránni og kveiktu á <strong>Anyone with the link can view</strong>. Tengillinn opnar síðuna sjálfa, með myndum og stílum. Eyðublöð á síðunni senda ekkert."
       ],
       "after": [
         "Spjallið er einkamál þitt. Síðunni er deilt með öllum sem geta opnað skrána, og þeir sjá hana breytast líka.",

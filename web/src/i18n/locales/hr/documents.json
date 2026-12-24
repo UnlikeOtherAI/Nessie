@@ -136,12 +136,12 @@
       ],
       "items": [
         "<strong>Pokažite na dio.</strong> Pritisnite <strong>Point & ask</strong>, kliknite naslov, sliku ili cijeli odjeljak i recite što u njemu treba promijeniti.",
-        "<strong>Dodajte vlastite slike.</strong> Zalijepite ih ili ih povucite u chat i recite kamo idu. Spremaju se u istu mapu kao stranica.",
+        "<strong>Dodajte vlastite slike.</strong> Zalijepite ih ili ih povucite u chat i recite kamo idu. Spremaju se u istu mapu kao stranica. Možete ih dodati i gumbom <strong>Add photos</strong> kad prvi put opisujete web-stranicu.",
         "<strong>Vratite promjenu.</strong> <strong>Undo</strong> i <strong>Redo</strong> iznad stranice rade na cijelim promjenama. Svaka je promjena i u povijesti verzija.",
         "<strong>Sami ispravite tekst.</strong> Pritisnite <strong>Edit text</strong>, kliknite bilo koji tekst na stranici i tipkajte.",
         "<strong>Koristite je kao posjetitelj.</strong> <strong>Try it</strong> uključuje gumbe, izbornike i obrasce na stranici. Ništa što upišete u obrazac ne šalje se.",
         "<strong>Pogledajte je na drugim zaslonima.</strong> Odaberite <strong>Tablet</strong> ili <strong>Phone</strong> da vidite stranicu u toj širini.",
-        "<strong>Pokažite je nekome.</strong> Podijelite datoteku i uključite <strong>Anyone with the link can view</strong>. Poveznica otvara samu stranicu, sa slikama i stilovima."
+        "<strong>Pokažite je nekome.</strong> Podijelite datoteku i uključite <strong>Anyone with the link can view</strong>. Poveznica otvara samu stranicu, sa slikama i stilovima. Obrasci na stranici ništa ne šalju."
       ],
       "after": [
         "Chat je privatan za vas. Stranicu dijeli svatko tko može otvoriti datoteku i vidi kako se mijenja.",

@@ -136,12 +136,12 @@
       ],
       "items": [
         "<strong>Mutass rá egy részre.</strong> Nyomd meg a <strong>Point & ask</strong> gombot, kattints egy címsorra, képre vagy egész szakaszra, és mondd el, mit kell rajta módosítani.",
-        "<strong>Tegyél be saját képeket.</strong> Illeszd be vagy húzd be őket a csevegőbe, és mondd meg, hová valók. Az oldallal azonos mappába kerülnek mentésre.",
+        "<strong>Tegyél be saját képeket.</strong> Illeszd be vagy húzd be őket a csevegőbe, és mondd meg, hová valók. Az oldallal azonos mappába kerülnek mentésre. Az <strong>Add photos</strong> gombbal már akkor is hozzáadhatod őket, amikor először leírod a webhelyet.",
         "<strong>Vonj vissza egy módosítást.</strong> Az oldal fölötti <strong>Undo</strong> és <strong>Redo</strong> egész módosításokkal működik. Minden módosítás a verzióelőzményekben is megvan.",
         "<strong>Javítsd ki a szöveget magad.</strong> Nyomd meg az <strong>Edit text</strong> gombot, kattints az oldal bármely szövegére, és írj.",
         "<strong>Próbáld ki úgy, mint egy látogató.</strong> A <strong>Try it</strong> bekapcsolja az oldal gombjait, menüit és űrlapjait. Az űrlapba beírt semmi nem kerül elküldésre.",
         "<strong>Nézd meg más képernyőkön.</strong> Válaszd a <strong>Tablet</strong> vagy a <strong>Phone</strong> lehetőséget, hogy az oldalt ilyen szélességben lásd.",
-        "<strong>Mutasd meg valakinek.</strong> Oszd meg a fájlt, és kapcsold be az <strong>Anyone with the link can view</strong> lehetőséget. A hivatkozás magát az oldalt nyitja meg, a képeivel és stílusaival együtt."
+        "<strong>Mutasd meg valakinek.</strong> Oszd meg a fájlt, és kapcsold be az <strong>Anyone with the link can view</strong> lehetőséget. A hivatkozás magát az oldalt nyitja meg, a képeivel és stílusaival együtt. Az oldalon lévő űrlapok nem küldenek el semmit."
       ],
       "after": [
         "A csevegés csak a tiéd. Az oldalt mindenki látja, aki meg tudja nyitni a fájlt, és ők is látják, ahogy változik.",

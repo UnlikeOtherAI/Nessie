@@ -136,12 +136,12 @@
       ],
       "items": [
         "<strong>Auf einen Teil zeigen.</strong> Drücken Sie <strong>Zeigen & fragen</strong>, klicken Sie auf eine Überschrift, ein Bild oder einen ganzen Abschnitt und sagen Sie, was daran anders sein soll.",
-        "<strong>Eigene Bilder hinzufügen.</strong> Fügen Sie sie in den Chat ein oder ziehen Sie sie hinein und sagen Sie, wohin sie gehören. Sie werden im selben Ordner wie die Seite gespeichert.",
+        "<strong>Eigene Bilder hinzufügen.</strong> Fügen Sie sie in den Chat ein oder ziehen Sie sie hinein und sagen Sie, wohin sie gehören. Sie werden im selben Ordner wie die Seite gespeichert. Sie können sie auch über <strong>Fotos hinzufügen</strong> mitgeben, wenn Sie die Website zum ersten Mal beschreiben.",
         "<strong>Eine Änderung zurücknehmen.</strong> <strong>Rückgängig</strong> und <strong>Wiederholen</strong> über der Seite wirken auf ganze Änderungen. Jede Änderung steht außerdem im Versionsverlauf.",
         "<strong>Den Wortlaut selbst korrigieren.</strong> Drücken Sie <strong>Text bearbeiten</strong>, klicken Sie auf einen beliebigen Text auf der Seite und tippen Sie.",
         "<strong>Wie ein Besucher nutzen.</strong> <strong>Ausprobieren</strong> schaltet die Schaltflächen, Menüs und Formulare der Seite ein. Nichts, was Sie in ein Formular tippen, wird gesendet.",
         "<strong>Auf anderen Bildschirmen ansehen.</strong> Wählen Sie <strong>Tablet</strong> oder <strong>Smartphone</strong>, um die Seite in dieser Breite zu sehen.",
-        "<strong>Jemandem zeigen.</strong> Teilen Sie die Datei und schalten Sie <strong>Alle mit dem Link können das Dokument ansehen</strong> ein. Der Link öffnet die Seite selbst, mit Bildern und Stilen."
+        "<strong>Jemandem zeigen.</strong> Teilen Sie die Datei und schalten Sie <strong>Alle mit dem Link können das Dokument ansehen</strong> ein. Der Link öffnet die Seite selbst, mit Bildern und Stilen. Formulare auf der Seite senden nichts."
       ],
       "after": [
         "Der Chat ist nur für Sie sichtbar. Die Seite wird mit allen geteilt, die die Datei öffnen können; auch sie sehen die Änderungen entstehen.",

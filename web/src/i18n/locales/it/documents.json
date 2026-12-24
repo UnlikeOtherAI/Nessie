@@ -136,12 +136,12 @@
       ],
       "items": [
         "<strong>Indica una parte.</strong> Premi <strong>Indica e chiedi</strong>, clicca su un titolo, un’immagine o un’intera sezione e di’ cosa deve cambiare.",
-        "<strong>Aggiungi le tue immagini.</strong> Incollale o trascinale nella chat e di’ dove vanno. Vengono salvate nella stessa cartella della pagina.",
+        "<strong>Aggiungi le tue immagini.</strong> Incollale o trascinale nella chat e di’ dove vanno. Vengono salvate nella stessa cartella della pagina. Puoi aggiungerle anche con <strong>Aggiungi foto</strong> quando descrivi il sito web per la prima volta.",
         "<strong>Annulla una modifica.</strong> <strong>Annulla</strong> e <strong>Ripeti</strong>, sopra la pagina, agiscono su modifiche intere. Ogni modifica resta anche nella cronologia delle versioni.",
         "<strong>Correggi tu il testo.</strong> Premi <strong>Modifica testo</strong>, clicca su un testo qualsiasi della pagina e scrivi.",
         "<strong>Usala come un visitatore.</strong> <strong>Prova</strong> attiva i pulsanti, i menu e i moduli della pagina. Nulla di ciò che scrivi in un modulo viene inviato.",
         "<strong>Guardala su altri schermi.</strong> Scegli <strong>Tablet</strong> o <strong>Telefono</strong> per vedere la pagina a quella larghezza.",
-        "<strong>Mostrala a qualcuno.</strong> Condividi il file e attiva <strong>Chiunque abbia il link può visualizzare il documento</strong>. Il link apre la pagina stessa, con le sue immagini e i suoi stili."
+        "<strong>Mostrala a qualcuno.</strong> Condividi il file e attiva <strong>Chiunque abbia il link può visualizzare il documento</strong>. Il link apre la pagina stessa, con le sue immagini e i suoi stili. I moduli nella pagina non inviano nulla."
       ],
       "after": [
         "La chat è privata per te. La pagina è condivisa con tutti quelli che possono aprire il file, e vedono anche loro le modifiche.",

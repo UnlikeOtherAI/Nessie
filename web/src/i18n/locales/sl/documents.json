@@ -136,12 +136,12 @@
       ],
       "items": [
         "<strong>Pokažite na del.</strong> Pritisnite <strong>Point & ask</strong>, kliknite naslov, sliko ali cel razdelek in povejte, kaj naj se pri njem spremeni.",
-        "<strong>Dodajte svoje slike.</strong> Prilepite jih ali spustite v klepet in povejte, kam sodijo. Shranijo se v isto mapo kot stran.",
+        "<strong>Dodajte svoje slike.</strong> Prilepite jih ali spustite v klepet in povejte, kam sodijo. Shranijo se v isto mapo kot stran. Dodate jih lahko tudi z gumbom <strong>Add photos</strong>, ko spletno mesto prvič opisujete.",
         "<strong>Razveljavite spremembo.</strong> <strong>Undo</strong> in <strong>Redo</strong> nad stranjo delujeta na celotnih spremembah. Vsaka sprememba je tudi v zgodovini različic.",
         "<strong>Besedilo popravite sami.</strong> Pritisnite <strong>Edit text</strong>, kliknite katero koli besedilo na strani in tipkajte.",
         "<strong>Uporabite jo kot obiskovalec.</strong> <strong>Try it</strong> vklopi gumbe, menije in obrazce na strani. Nič, kar vnesete v obrazec, se ne pošlje.",
         "<strong>Oglejte si jo na drugih zaslonih.</strong> Izberite <strong>Tablet</strong> ali <strong>Phone</strong>, da si stran ogledate v tej širini.",
-        "<strong>Pokažite jo komu.</strong> Delite datoteko in vklopite <strong>Anyone with the link can view</strong>. Povezava odpre samo stran, s slikami in slogi."
+        "<strong>Pokažite jo komu.</strong> Delite datoteko in vklopite <strong>Anyone with the link can view</strong>. Povezava odpre samo stran, s slikami in slogi. Obrazci na strani ne pošiljajo ničesar."
       ],
       "after": [
         "Klepet je zaseben za vas. Stran si deli vsak, ki lahko odpre datoteko, in vidi, kako se spreminja.",

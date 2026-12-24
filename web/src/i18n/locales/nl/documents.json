@@ -136,12 +136,12 @@
       ],
       "items": [
         "<strong>Wijs een onderdeel aan.</strong> Druk op <strong>Point & ask</strong>, klik op een kop, een afbeelding of een hele sectie en zeg wat daaraan moet veranderen.",
-        "<strong>Voeg je eigen afbeeldingen toe.</strong> Plak of sleep ze in de chat en zeg waar ze horen. Ze worden bewaard in dezelfde map als de pagina.",
+        "<strong>Voeg je eigen afbeeldingen toe.</strong> Plak of sleep ze in de chat en zeg waar ze horen. Ze worden bewaard in dezelfde map als de pagina. Je kunt ze ook met <strong>Add photos</strong> toevoegen wanneer je de website voor het eerst beschrijft.",
         "<strong>Maak een wijziging ongedaan.</strong> <strong>Undo</strong> en <strong>Redo</strong> boven de pagina werken op hele wijzigingen. Elke wijziging staat ook in de versiegeschiedenis.",
         "<strong>Verbeter de tekst zelf.</strong> Druk op <strong>Edit text</strong>, klik op een willekeurige tekst op de pagina en typ.",
         "<strong>Gebruik de pagina als een bezoeker.</strong> <strong>Try it</strong> zet de knoppen, menu’s en formulieren van de pagina aan. Wat je in een formulier typt, wordt niet verzonden.",
         "<strong>Bekijk de pagina op andere schermen.</strong> Kies <strong>Tablet</strong> of <strong>Phone</strong> om de pagina in die breedte te zien.",
-        "<strong>Laat het aan iemand zien.</strong> Deel het bestand en zet <strong>Anyone with the link can view</strong> aan. De link opent de pagina zelf, met afbeeldingen en opmaak."
+        "<strong>Laat het aan iemand zien.</strong> Deel het bestand en zet <strong>Anyone with the link can view</strong> aan. De link opent de pagina zelf, met afbeeldingen en opmaak. Formulieren op de pagina versturen niets."
       ],
       "after": [
         "De chat is alleen van jou. De pagina wordt gedeeld met iedereen die het bestand kan openen, en zij zien hem ook veranderen.",

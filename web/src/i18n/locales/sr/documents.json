@@ -136,12 +136,12 @@
       ],
       "items": [
         "<strong>Pokažite na deo.</strong> Pritisnite <strong>Point & ask</strong>, kliknite naslov, sliku ili ceo odeljak i recite šta u njemu treba da se promeni.",
-        "<strong>Dodajte sopstvene slike.</strong> Nalepite ih ili ih prevucite u chat i recite gde pripadaju. Čuvaju se u istoj fascikli kao stranica.",
+        "<strong>Dodajte sopstvene slike.</strong> Nalepite ih ili ih prevucite u chat i recite gde pripadaju. Čuvaju se u istoj fascikli kao stranica. Možete ih dodati i dugmetom <strong>Add photos</strong> kada prvi put opisujete veb-sajt.",
         "<strong>Vratite izmenu.</strong> <strong>Undo</strong> i <strong>Redo</strong> iznad stranice rade na celim izmenama. Svaka izmena nalazi se i u istoriji verzija.",
         "<strong>Sami ispravite tekst.</strong> Pritisnite <strong>Edit text</strong>, kliknite bilo koji tekst na stranici i kucajte.",
         "<strong>Koristite je kao posetilac.</strong> <strong>Try it</strong> uključuje dugmad, menije i obrasce na stranici. Ništa što upišete u obrazac ne šalje se.",
         "<strong>Pogledajte je na drugim ekranima.</strong> Izaberite <strong>Tablet</strong> ili <strong>Phone</strong> da vidite stranicu u toj širini.",
-        "<strong>Pokažite je nekome.</strong> Podelite fajl i uključite <strong>Anyone with the link can view</strong>. Link otvara samu stranicu, sa slikama i stilovima."
+        "<strong>Pokažite je nekome.</strong> Podelite fajl i uključite <strong>Anyone with the link can view</strong>. Link otvara samu stranicu, sa slikama i stilovima. Obrasci na stranici ništa ne šalju."
       ],
       "after": [
         "Chat je privatan za vas. Stranicu deli svako ko može da otvori fajl i vidi kako se menja.",

@@ -136,12 +136,12 @@
       ],
       "items": [
         "<strong>Peka på en del.</strong> Tryck på <strong>Point & ask</strong>, klicka på en rubrik, en bild eller ett helt avsnitt och säg vad som ska ändras i den.",
-        "<strong>Lägg till egna bilder.</strong> Klistra in eller släpp dem i chatten och säg var de hör hemma. De sparas i samma mapp som sidan.",
+        "<strong>Lägg till egna bilder.</strong> Klistra in eller släpp dem i chatten och säg var de hör hemma. De sparas i samma mapp som sidan. Du kan också lägga till dem med <strong>Add photos</strong> när du beskriver webbplatsen första gången.",
         "<strong>Ta tillbaka en ändring.</strong> <strong>Undo</strong> och <strong>Redo</strong> ovanför sidan fungerar på hela ändringar. Varje ändring finns också i versionshistoriken.",
         "<strong>Rätta texten själv.</strong> Tryck på <strong>Edit text</strong>, klicka på valfri text på sidan och skriv.",
         "<strong>Använd den som en besökare.</strong> <strong>Try it</strong> slår på sidans knappar, menyer och formulär. Inget du skriver i ett formulär skickas.",
         "<strong>Se den på andra skärmar.</strong> Välj <strong>Tablet</strong> eller <strong>Phone</strong> för att se sidan i den bredden.",
-        "<strong>Visa den för någon.</strong> Dela filen och slå på <strong>Anyone with the link can view</strong>. Länken öppnar själva sidan, med bilder och stilar."
+        "<strong>Visa den för någon.</strong> Dela filen och slå på <strong>Anyone with the link can view</strong>. Länken öppnar själva sidan, med bilder och stilar. Formulär på sidan skickar ingenting."
       ],
       "after": [
         "Chatten är privat för dig. Sidan delas med alla som kan öppna filen, och de ser den ändras också.",

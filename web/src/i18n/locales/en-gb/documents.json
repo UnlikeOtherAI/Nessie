@@ -136,12 +136,12 @@
       ],
       "items": [
         "<strong>Point at a part.</strong> Press <strong>Point & ask</strong>, click a heading, a picture or a whole section, and say what should change about it.",
-        "<strong>Add your own pictures.</strong> Paste or drop them into the chat and say where they belong. They are saved in the same folder as the page.",
+        "<strong>Add your own pictures.</strong> Paste or drop them into the chat and say where they belong. They are saved in the same folder as the page. You can also add them with <strong>Add photos</strong> when you first describe the website.",
         "<strong>Take a change back.</strong> <strong>Undo</strong> and <strong>Redo</strong> above the page work on whole changes. Every change is also in the version history.",
         "<strong>Correct the wording yourself.</strong> Press <strong>Edit text</strong>, click any text on the page and type.",
         "<strong>Use it as a visitor would.</strong> <strong>Try it</strong> switches on the page’s buttons, menus and forms. Nothing you type in a form is sent.",
         "<strong>See it on other screens.</strong> Choose <strong>Tablet</strong> or <strong>Phone</strong> to see the page at that width.",
-        "<strong>Show it to somebody.</strong> Share the file and switch on <strong>Anyone with the link can view</strong>. The link opens the page itself, with its pictures and styles."
+        "<strong>Show it to somebody.</strong> Share the file and switch on <strong>Anyone with the link can view</strong>. The link opens the page itself, with its pictures and styles. Forms on the page don’t send anything."
       ],
       "after": [
         "The chat is private to you. The page is shared with everyone who can open the file, and they see it change too.",

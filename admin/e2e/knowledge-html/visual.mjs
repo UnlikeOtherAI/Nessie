@@ -95,7 +95,7 @@ try {
   // Editing text on the page: no code, it saves by itself, and the scripts and stylesheet link survive.
   assert.equal(await page.getByRole('button', { name: 'Save version' }).count(), 0, 'there is nothing to save by hand')
   await page.getByRole('button', { name: 'Edit text' }).click()
-  await page.getByText('Click any text on the page to change it.').waitFor()
+  await page.getByText('Choose any text on the page and type to change it.').waitFor()
   await detail.locator('p').fill('Edited visually')
   await savedWhen('Edited visually')
   await page.getByText('Saved', { exact: true }).waitFor()

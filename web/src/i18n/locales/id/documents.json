@@ -136,12 +136,12 @@
       ],
       "items": [
         "<strong>Tunjuk satu bagian.</strong> Tekan <strong>Point & ask</strong>, klik judul, gambar, atau satu seksi penuh, lalu katakan apa yang harus diubah.",
-        "<strong>Tambahkan gambar Anda sendiri.</strong> Tempel atau jatuhkan gambar ke obrolan dan katakan di mana tempatnya. Gambar disimpan di folder yang sama dengan halaman.",
+        "<strong>Tambahkan gambar Anda sendiri.</strong> Tempel atau jatuhkan gambar ke obrolan dan katakan di mana tempatnya. Gambar disimpan di folder yang sama dengan halaman. Anda juga bisa menambahkannya dengan <strong>Add photos</strong> saat pertama kali menjelaskan situs webnya.",
         "<strong>Batalkan sebuah perubahan.</strong> <strong>Undo</strong> dan <strong>Redo</strong> di atas halaman bekerja pada satu perubahan utuh. Setiap perubahan juga ada di riwayat versi.",
         "<strong>Perbaiki kata-katanya sendiri.</strong> Tekan <strong>Edit text</strong>, klik teks mana pun di halaman, lalu ketik.",
         "<strong>Pakai seperti pengunjung.</strong> <strong>Try it</strong> mengaktifkan tombol, menu, dan formulir di halaman. Apa pun yang Anda ketik di formulir tidak dikirim.",
         "<strong>Lihat di layar lain.</strong> Pilih <strong>Tablet</strong> atau <strong>Phone</strong> untuk melihat halaman dalam lebar itu.",
-        "<strong>Tunjukkan kepada orang lain.</strong> Bagikan berkasnya dan aktifkan <strong>Anyone with the link can view</strong>. Tautannya membuka halaman itu sendiri, lengkap dengan gambar dan gayanya."
+        "<strong>Tunjukkan kepada orang lain.</strong> Bagikan berkasnya dan aktifkan <strong>Anyone with the link can view</strong>. Tautannya membuka halaman itu sendiri, lengkap dengan gambar dan gayanya. Formulir di halaman itu tidak mengirim apa pun."
       ],
       "after": [
         "Obrolan ini bersifat pribadi untuk Anda. Halaman dibagikan kepada semua orang yang dapat membuka berkasnya, dan mereka juga melihatnya berubah.",

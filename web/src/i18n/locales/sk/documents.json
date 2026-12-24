@@ -136,12 +136,12 @@
       ],
       "items": [
         "<strong>Ukážte na časť.</strong> Stlačte <strong>Point & ask</strong>, kliknite na nadpis, obrázok alebo celú sekciu a povedzte, čo sa na nej má zmeniť.",
-        "<strong>Pridajte vlastné obrázky.</strong> Vložte ich alebo pretiahnite do chatu a povedzte, kam patria. Uložia sa do rovnakého priečinka ako stránka.",
+        "<strong>Pridajte vlastné obrázky.</strong> Vložte ich alebo pretiahnite do chatu a povedzte, kam patria. Uložia sa do rovnakého priečinka ako stránka. Môžete ich pridať aj tlačidlom <strong>Add photos</strong>, keď web prvýkrát opisujete.",
         "<strong>Vráťte zmenu.</strong> <strong>Undo</strong> a <strong>Redo</strong> nad stránkou fungujú po celých zmenách. Každá zmena je aj v histórii verzií.",
         "<strong>Opravte text sami.</strong> Stlačte <strong>Edit text</strong>, kliknite na ľubovoľný text na stránke a píšte.",
         "<strong>Použite ju ako návštevník.</strong> <strong>Try it</strong> zapne tlačidlá, ponuky a formuláre stránky. Nič, čo do formulára napíšete, sa neodošle.",
         "<strong>Pozrite si ju na iných obrazovkách.</strong> Vyberte <strong>Tablet</strong> alebo <strong>Phone</strong> a uvidíte stránku v tejto šírke.",
-        "<strong>Ukážte ju niekomu.</strong> Zdieľajte súbor a zapnite <strong>Anyone with the link can view</strong>. Odkaz otvorí samotnú stránku s obrázkami a štýlmi."
+        "<strong>Ukážte ju niekomu.</strong> Zdieľajte súbor a zapnite <strong>Anyone with the link can view</strong>. Odkaz otvorí samotnú stránku s obrázkami a štýlmi. Formuláre na stránke nič neodosielajú."
       ],
       "after": [
         "Chat je súkromný pre vás. Stránku vidí každý, kto môže súbor otvoriť, a zmeny sa zobrazujú aj jemu.",

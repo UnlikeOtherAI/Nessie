@@ -136,12 +136,12 @@
       ],
       "items": [
         "<strong>Señala una parte.</strong> Pulsa <strong>Señalar y pedir</strong>, haz clic en un título, una imagen o una sección entera y di qué debe cambiar.",
-        "<strong>Añade tus propias imágenes.</strong> Pégalas o suéltalas en el chat y di dónde van. Se guardan en la misma carpeta que la página.",
+        "<strong>Añade tus propias imágenes.</strong> Pégalas o suéltalas en el chat y di dónde van. Se guardan en la misma carpeta que la página. También puedes añadirlas con <strong>Añadir fotos</strong> cuando describes el sitio web por primera vez.",
         "<strong>Deshaz un cambio.</strong> <strong>Deshacer</strong> y <strong>Rehacer</strong>, encima de la página, actúan sobre cambios completos. Cada cambio queda además en el historial de versiones.",
         "<strong>Corrige el texto tú mismo.</strong> Pulsa <strong>Editar texto</strong>, haz clic en cualquier texto de la página y escribe.",
         "<strong>Úsala como lo haría un visitante.</strong> <strong>Probar</strong> activa los botones, menús y formularios de la página. Nada de lo que escribas en un formulario se envía.",
         "<strong>Mírala en otras pantallas.</strong> Elige <strong>Tableta</strong> o <strong>Teléfono</strong> para ver la página con ese ancho.",
-        "<strong>Enséñasela a alguien.</strong> Comparte el archivo y activa <strong>Cualquiera con el enlace puede ver el documento</strong>. El enlace abre la propia página, con sus imágenes y estilos."
+        "<strong>Enséñasela a alguien.</strong> Comparte el archivo y activa <strong>Cualquiera con el enlace puede ver el documento</strong>. El enlace abre la propia página, con sus imágenes y estilos. Los formularios de la página no envían nada."
       ],
       "after": [
         "El chat es privado para ti. La página se comparte con todas las personas que puedan abrir el archivo, y también ven cómo cambia.",

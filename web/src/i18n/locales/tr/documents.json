@@ -136,12 +136,12 @@
       ],
       "items": [
         "<strong>Bir kısmı gösterin.</strong> <strong>Point & ask</strong> düğmesine basın, bir başlığa, bir resme ya da bütün bir bölüme tıklayın ve onda neyin değişmesi gerektiğini söyleyin.",
-        "<strong>Kendi resimlerinizi ekleyin.</strong> Resimleri sohbete yapıştırın ya da bırakın ve nereye ait olduklarını söyleyin. Resimler sayfayla aynı klasöre kaydedilir.",
+        "<strong>Kendi resimlerinizi ekleyin.</strong> Resimleri sohbete yapıştırın ya da bırakın ve nereye ait olduklarını söyleyin. Resimler sayfayla aynı klasöre kaydedilir. Web sitesini ilk kez anlatırken <strong>Add photos</strong> ile de ekleyebilirsiniz.",
         "<strong>Bir değişikliği geri alın.</strong> Sayfanın üstündeki <strong>Undo</strong> ve <strong>Redo</strong> bir değişikliği bütün olarak geri alır ya da yineler. Her değişiklik sürüm geçmişinde de durur.",
         "<strong>Metni kendiniz düzeltin.</strong> <strong>Edit text</strong> düğmesine basın, sayfadaki herhangi bir yazıya tıklayın ve yazın.",
         "<strong>Bir ziyaretçi gibi kullanın.</strong> <strong>Try it</strong>, sayfadaki düğmeleri, menüleri ve formları çalışır hâle getirir. Bir forma yazdığınız hiçbir şey gönderilmez.",
         "<strong>Başka ekranlarda görün.</strong> Sayfayı o genişlikte görmek için <strong>Tablet</strong> ya da <strong>Phone</strong> seçeneğini seçin.",
-        "<strong>Birine gösterin.</strong> Dosyayı paylaşın ve <strong>Anyone with the link can view</strong> seçeneğini açın. Bağlantı, resimleri ve stilleriyle birlikte sayfanın kendisini açar."
+        "<strong>Birine gösterin.</strong> Dosyayı paylaşın ve <strong>Anyone with the link can view</strong> seçeneğini açın. Bağlantı, resimleri ve stilleriyle birlikte sayfanın kendisini açar. Sayfadaki formlar hiçbir şey göndermez."
       ],
       "after": [
         "Sohbeti yalnızca siz görebilirsiniz. Sayfa, dosyayı açabilen herkesle paylaşılır ve onlar da sayfanın değiştiğini görür.",

@@ -18,9 +18,12 @@ This file covers what the studio adds.
 | Docs → **New** → **Website** or **Wireframe** | The same dialog in the open folder |
 | An HTML file or a wireframe | The studio, for anybody who may edit it |
 
-The dialog asks what the page is for. **Create** makes the document, opens it
+The dialog asks what the page is for and, for a website, takes the person's
+photos. **Design it** makes the document, saves the photos beside it, opens it
 and sends the brief as the first message, so the first thing a person sees is
-their page being drawn. **Start empty** opens the page with starters instead.
+their page being drawn. A photo that cannot be saved does not stop the page: a
+message says it is missing. **Start empty** opens the page with starters instead.
+On a page with nothing on it, **Try it**, **Point & ask** and **Edit text** are off.
 The native creation sheet gets the row through `nessie:creation-options`
 ([native shell](../navigation/native-shell.md)).
 
@@ -29,7 +32,9 @@ The native creation sheet gets the row through `nessie:creation-options`
 A turn sent from the studio names its document in the message's
 `wireframeContext`. `openDesignTurn` reads that document before the model is
 asked anything and loads the designer's tools, so the model's first step can be
-the edit. The read is an ordinary recorded tool call. The context may also carry
+the edit. The read is an ordinary recorded tool call. Nothing can be shown while
+the model thinks, so the designer runs at Quick thinking (`GlobalAgentBlueprint.thinking`)
+and its prompt keeps drafts out of its thoughts. The context may also carry
 
 - `target`: the part of the page the person pointed at, by the name they see
   and as the file writes it. It is what "this" in the message means.
@@ -44,9 +49,12 @@ opens the page with the tool's own checks, and sends each change as a
 rules:
 
 - **The tool is the only writer.** A draft never touches the document. When the
-  call ends without a save the page goes back to what is saved.
+  run ends without a save the page goes back to what is saved.
 - **Nothing leaves before admission.** `openDesignDraft` applies the tool's
   authorisation first. A turn that may not save into a page previews nothing in it.
+- **The page is the turn's until the call names one.** Some models write the text
+  first and `pageId` last. Until then the change is shown in the page the turn was
+  sent from, past the same checks. A call that then names another page stops there.
 - **Numbered frames and a snapshot.** Each splice has a `seq`.
   `knowledge_page_live_drafts` holds the text up to a `seq` for whoever joins in
   the middle or misses a frame (`GET …/live-draft`, behind the lane's own read
@@ -59,15 +67,23 @@ rules:
   `wireframe_package_edit` takes whole files in one string, `files`, each after
   a line `=== content/pages/home.yaml`, and keeps `operations` for find-and-replace,
   deletes and the style. A design tool that takes its text in a list is not live.
+- **A refused change stays on the page** until its correction is being written,
+  so the person never drops back to an empty page in between.
 - **A refused wireframe is kept.** When the YAML does not validate, the text
-  stays with the run and on the page, and the next call may carry only the
-  corrected files or edits (`changeToSave`). It still validates as a whole
-  before it saves.
+  stays with the run, and the next call may carry only the corrected files or
+  edits (`changeToSave`). It still validates as a whole before it saves. An edit
+  of words that a file written in the same call no longer has refuses nothing;
+  the result names it.
+- **One unreadable file holds up no other.** While a wireframe is written, a
+  finished file with a slip in it stands as it was last drawn, and the pages after
+  it are drawn as they come (`drawWireframeDraft`).
 
 In the browser `useLiveDraft` holds the text and `morphDocument` changes only
 what differs on the page, matched by id or by tag and class. Images, scroll
 position and what did not change stay as they were. The preview follows the
-writing until the person scrolls, and **Follow** takes them back. A wireframe
+writing until the person scrolls, and **Follow** takes them back. It follows what
+has a place on the page: a section's own `<style>` is not followed, and half a tag
+that lays out shorter does not move the page back up. A wireframe
 draws whole lines only, and moves to the page being written until the person
 opens another.
 
@@ -87,6 +103,13 @@ opens another.
   right a day later.
 - **Pictures** are pasted, dropped or chosen in the message box and saved as
   files beside the page, under plain names the page can use.
+- **An answer is seen with the chat put away.** It names what the designer made
+  up, so it shows in a strip under the design (`DesignReply`) until the person
+  opens the chat or closes it. Meanwhile the studio reports that conversation as
+  the one in view (`useReportDesignChat`), so it does not also ring as a new message.
+- **Forms send nothing** in a preview, in **Try it** or on a shared page. The
+  page says so when one is sent, the share dialog says so before a link is made,
+  and the designer says so once, with the save that first puts a form on the page.
 - **Preview frames are sealed.** The page that is being changed has
   `allow-same-origin` and no scripts. A page that runs its scripts has no
   same-origin access. A wireframe runs only the engine's `runtime.js`. Links to a

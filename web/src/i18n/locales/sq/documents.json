@@ -136,12 +136,12 @@
       ],
       "items": [
         "<strong>Tregoni një pjesë.</strong> Shtypni <strong>Point & ask</strong>, klikoni një titull, një foto ose një seksion të tërë dhe thoni çfarë duhet të ndryshojë.",
-        "<strong>Shtoni fotot tuaja.</strong> Ngjitini ose hidhini në bisedë dhe thoni ku shkojnë. Ruhen në të njëjtën dosje me faqen.",
+        "<strong>Shtoni fotot tuaja.</strong> Ngjitini ose hidhini në bisedë dhe thoni ku shkojnë. Ruhen në të njëjtën dosje me faqen. Mund t’i shtoni edhe me <strong>Add photos</strong> kur e përshkruani faqen e internetit për herë të parë.",
         "<strong>Ktheni një ndryshim mbrapsht.</strong> <strong>Undo</strong> dhe <strong>Redo</strong> mbi faqe veprojnë mbi ndryshime të plota. Çdo ndryshim është edhe në historikun e versioneve.",
         "<strong>Korrigjoni tekstin vetë.</strong> Shtypni <strong>Edit text</strong>, klikoni çdo tekst në faqe dhe shkruani.",
         "<strong>Përdoreni si vizitor.</strong> <strong>Try it</strong> aktivizon butonat, menutë dhe formularët e faqes. Asgjë që shkruani në një formular nuk dërgohet.",
         "<strong>Shikojeni në ekrane të tjera.</strong> Zgjidhni <strong>Tablet</strong> ose <strong>Phone</strong> për ta parë faqen në atë gjerësi.",
-        "<strong>Tregojani dikujt.</strong> Ndani skedarin dhe aktivizoni <strong>Anyone with the link can view</strong>. Lidhja hap vetë faqen, me fotot dhe stilet e saj."
+        "<strong>Tregojani dikujt.</strong> Ndani skedarin dhe aktivizoni <strong>Anyone with the link can view</strong>. Lidhja hap vetë faqen, me fotot dhe stilet e saj. Formularët në faqe nuk dërgojnë asgjë."
       ],
       "after": [
         "Biseda është private për ju. Faqja ndahet me këdo që mund ta hapë skedarin, dhe ata e shohin si ndryshon.",

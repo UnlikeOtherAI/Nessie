@@ -136,12 +136,12 @@
       ],
       "items": [
         "<strong>Arătați spre o parte.</strong> Apăsați <strong>Point & ask</strong>, faceți clic pe un titlu, o imagine sau o secțiune întreagă și spuneți ce trebuie schimbat.",
-        "<strong>Adăugați propriile imagini.</strong> Lipiți-le sau trageți-le în chat și spuneți unde se potrivesc. Se salvează în același dosar cu pagina.",
+        "<strong>Adăugați propriile imagini.</strong> Lipiți-le sau trageți-le în chat și spuneți unde se potrivesc. Se salvează în același dosar cu pagina. Le puteți adăuga și cu <strong>Add photos</strong> când descrieți site-ul pentru prima dată.",
         "<strong>Anulați o modificare.</strong> <strong>Undo</strong> și <strong>Redo</strong>, deasupra paginii, lucrează cu modificări întregi. Fiecare modificare apare și în istoricul versiunilor.",
         "<strong>Corectați singuri textul.</strong> Apăsați <strong>Edit text</strong>, faceți clic pe orice text din pagină și scrieți.",
         "<strong>Folosiți-o ca un vizitator.</strong> <strong>Try it</strong> pornește butoanele, meniurile și formularele paginii. Nimic din ce scrieți într-un formular nu este trimis.",
         "<strong>Vedeți-o pe alte ecrane.</strong> Alegeți <strong>Tablet</strong> sau <strong>Phone</strong> ca să vedeți pagina la lățimea respectivă.",
-        "<strong>Arătați-o cuiva.</strong> Partajați fișierul și activați <strong>Anyone with the link can view</strong>. Linkul deschide chiar pagina, cu imaginile și stilurile ei."
+        "<strong>Arătați-o cuiva.</strong> Partajați fișierul și activați <strong>Anyone with the link can view</strong>. Linkul deschide chiar pagina, cu imaginile și stilurile ei. Formularele de pe pagină nu trimit nimic."
       ],
       "after": [
         "Chatul este privat pentru dumneavoastră. Pagina este partajată cu toți cei care pot deschide fișierul, iar ei o văd schimbându-se.",

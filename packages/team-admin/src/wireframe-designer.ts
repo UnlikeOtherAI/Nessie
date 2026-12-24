@@ -18,6 +18,8 @@ export const WIREFRAME_DESIGNER_BLUEPRINT: GlobalAgentBlueprint = {
     .map(tool => [tool.id, allowed.has(tool.id)])),
   identityToolIds: [],
   modelTier: 'low',
+  // The person looks at an empty page until the writing begins, and can ask for another change right after it.
+  thinking: 'quick',
   effort: 'low',
   home: 'per_user_dm',
   allowsSelfTriggers: false,

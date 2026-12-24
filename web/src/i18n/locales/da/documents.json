@@ -136,12 +136,12 @@
       ],
       "items": [
         "<strong>Peg på en del.</strong> Tryk på <strong>Point & ask</strong>, klik på en overskrift, et billede eller en hel sektion, og sig, hvad der skal ændres ved den.",
-        "<strong>Tilføj dine egne billeder.</strong> Indsæt eller træk dem ind i chatten, og sig, hvor de hører hjemme. De gemmes i den samme mappe som siden.",
+        "<strong>Tilføj dine egne billeder.</strong> Indsæt eller træk dem ind i chatten, og sig, hvor de hører hjemme. De gemmes i den samme mappe som siden. Du kan også tilføje dem med <strong>Add photos</strong>, når du beskriver webstedet første gang.",
         "<strong>Fortryd en ændring.</strong> <strong>Undo</strong> og <strong>Redo</strong> over siden virker på hele ændringer. Hver ændring står også i versionshistorikken.",
         "<strong>Ret teksten selv.</strong> Tryk på <strong>Edit text</strong>, klik på en vilkårlig tekst på siden, og skriv.",
         "<strong>Brug siden som en besøgende.</strong> <strong>Try it</strong> slår sidens knapper, menuer og formularer til. Intet, du skriver i en formular, bliver sendt.",
         "<strong>Se den på andre skærme.</strong> Vælg <strong>Tablet</strong> eller <strong>Phone</strong> for at se siden i den bredde.",
-        "<strong>Vis den til andre.</strong> Del filen, og slå <strong>Anyone with the link can view</strong> til. Linket åbner selve siden, med billeder og typografi."
+        "<strong>Vis den til andre.</strong> Del filen, og slå <strong>Anyone with the link can view</strong> til. Linket åbner selve siden, med billeder og typografi. Formularer på siden sender ikke noget."
       ],
       "after": [
         "Chatten er privat for dig. Siden deles med alle, der kan åbne filen, og de ser den også ændre sig.",

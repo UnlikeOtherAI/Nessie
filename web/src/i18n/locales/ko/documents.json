@@ -136,12 +136,12 @@
       ],
       "items": [
         "<strong>부분을 가리키세요.</strong> <strong>Point & ask</strong>를 누르고 제목, 그림 또는 섹션 전체를 클릭한 다음, 그 부분을 어떻게 바꿀지 말하세요.",
-        "<strong>내 사진을 추가하세요.</strong> 채팅에 붙여넣거나 끌어다 놓고 어디에 넣을지 말하세요. 사진은 페이지와 같은 폴더에 저장됩니다.",
+        "<strong>내 사진을 추가하세요.</strong> 채팅에 붙여넣거나 끌어다 놓고 어디에 넣을지 말하세요. 사진은 페이지와 같은 폴더에 저장됩니다. 웹사이트를 처음 설명할 때 <strong>Add photos</strong>로 추가할 수도 있습니다.",
         "<strong>변경을 되돌리세요.</strong> 페이지 위의 <strong>Undo</strong>와 <strong>Redo</strong>는 변경 한 건 단위로 작동합니다. 모든 변경은 버전 기록에도 남습니다.",
         "<strong>문구를 직접 고치세요.</strong> <strong>Edit text</strong>를 누르고 페이지의 글자를 클릭한 다음 입력하세요.",
         "<strong>방문자처럼 써 보세요.</strong> <strong>Try it</strong>을 켜면 페이지의 버튼, 메뉴, 양식이 작동합니다. 양식에 입력한 내용은 전송되지 않습니다.",
         "<strong>다른 화면에서 확인하세요.</strong> <strong>Tablet</strong> 또는 <strong>Phone</strong>을 선택하면 그 너비로 페이지를 볼 수 있습니다.",
-        "<strong>다른 사람에게 보여 주세요.</strong> 파일을 공유하고 <strong>Anyone with the link can view</strong>를 켜세요. 링크를 열면 사진과 스타일을 포함한 페이지가 그대로 열립니다."
+        "<strong>다른 사람에게 보여 주세요.</strong> 파일을 공유하고 <strong>Anyone with the link can view</strong>를 켜세요. 링크를 열면 사진과 스타일을 포함한 페이지가 그대로 열립니다. 페이지의 양식은 아무것도 전송하지 않습니다."
       ],
       "after": [
         "채팅은 나에게만 비공개입니다. 페이지는 파일을 열 수 있는 모든 사람과 공유되며, 그 사람들도 변경되는 모습을 볼 수 있습니다.",

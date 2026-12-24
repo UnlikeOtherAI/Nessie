@@ -136,12 +136,12 @@
       ],
       "items": [
         "<strong>Pointez une partie.</strong> Appuyez sur <strong>Pointer et demander</strong>, cliquez sur un titre, une image ou une section entière, et dites ce qui doit changer.",
-        "<strong>Ajoutez vos propres images.</strong> Collez-les ou déposez-les dans la discussion et dites où elles vont. Elles sont enregistrées dans le même dossier que la page.",
+        "<strong>Ajoutez vos propres images.</strong> Collez-les ou déposez-les dans la discussion et dites où elles vont. Elles sont enregistrées dans le même dossier que la page. Vous pouvez aussi les ajouter avec <strong>Ajouter des photos</strong> quand vous décrivez le site web pour la première fois.",
         "<strong>Revenez sur un changement.</strong> <strong>Annuler</strong> et <strong>Rétablir</strong>, au-dessus de la page, agissent sur des changements entiers. Chaque changement figure aussi dans l’historique des versions.",
         "<strong>Corrigez le texte vous-même.</strong> Appuyez sur <strong>Modifier le texte</strong>, cliquez sur n’importe quel texte de la page et tapez.",
         "<strong>Utilisez-la comme un visiteur.</strong> <strong>Essayer</strong> active les boutons, les menus et les formulaires de la page. Rien de ce que vous saisissez dans un formulaire n’est envoyé.",
         "<strong>Voyez-la sur d’autres écrans.</strong> Choisissez <strong>Tablette</strong> ou <strong>Téléphone</strong> pour voir la page à cette largeur.",
-        "<strong>Montrez-la à quelqu’un.</strong> Partagez le fichier et activez <strong>Toute personne disposant du lien peut consulter le document</strong>. Le lien ouvre la page elle-même, avec ses images et ses styles."
+        "<strong>Montrez-la à quelqu’un.</strong> Partagez le fichier et activez <strong>Toute personne disposant du lien peut consulter le document</strong>. Le lien ouvre la page elle-même, avec ses images et ses styles. Les formulaires de la page n’envoient rien."
       ],
       "after": [
         "La discussion est privée pour vous. La page est partagée avec tous ceux qui peuvent ouvrir le fichier, et ils la voient changer eux aussi.",
