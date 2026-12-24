@@ -33,7 +33,7 @@ export const useDesigner = ({ available, blank, draft, kind, page, pages, path, 
 }) => {
   const { t } = useTranslation('knowledgeContent')
   const { capabilities: { coarsePointer } } = useViewport()
-  const chat =useDesignChat(available)
+  const chat = useDesignChat(available)
   const chatPane = useRef<HTMLElement>(null)
   // What the next message to the designer is about: a part of the page the person points at, and pictures.
   const subject = useDesignSubject(page, pages)
