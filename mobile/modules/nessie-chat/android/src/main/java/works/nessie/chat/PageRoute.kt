@@ -11,6 +11,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.withContext
+import kotlin.coroutines.AbstractCoroutineContextElement
+import kotlin.coroutines.CoroutineContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -34,6 +36,10 @@ internal data class PageRoute(val owner: String, val address: String, val team: 
 }
 internal class PageFailure(val code: String, val detail: JSONObject? = null) : IOException(code) {
     val details get() = detail?.optJSONObject("details")
+}
+internal data class PageReadMode(val cacheOnly: Boolean = false, val forceNetwork: Boolean = false) :
+    AbstractCoroutineContextElement(Key) {
+    companion object Key : CoroutineContext.Key<PageReadMode>
 }
 internal data class PageEvent(val name: String, val cursor: String, val data: String)
 internal typealias PageRequest = suspend (Map<String, String>, ((PageEvent) -> Unit)?) -> String
@@ -153,12 +159,33 @@ internal class PageSession(
         }
     }
 
-    suspend fun exchange(path: String, method: String = "GET", body: Any? = null): JSONObject {
+    val cacheScope: String
+        get() = listOf(route.origin, route.user, route.organization, route.team).joinToString("|")
+
+    val allowsDeltaCache: Boolean
+        get() = !route.usesAdminScreen && !NativeDeltaHttp.isExcludedAddress(route.address)
+
+    fun cachedRecord(path: String, method: String = "GET", bodyJson: String? = null): NativeReadCache.Record? =
+        if (allowsDeltaCache) NativeReadCache.shared.record(cacheScope, path, method, bodyJson) else null
+
+    fun syncAt(path: String): String? =
+        if (allowsDeltaCache) NativeReadCache.shared.syncAt(cacheScope, path) else null
+
+    suspend fun exchange(
+        path: String, method: String = "GET", body: Any? = null, ifMatch: String? = null,
+    ): JSONObject {
         require(method in setOf("GET", "POST", "PATCH", "PUT", "DELETE"))
+        val readMode = currentCoroutineContext()[PageReadMode]
         val options = mutableMapOf("kind" to "json", "path" to path, "method" to method)
         if (body != null) options["body"] = body.toString()
+        if (!ifMatch.isNullOrEmpty()) options["ifMatch"] = ifMatch
+        if (readMode?.cacheOnly == true) options["cacheMode"] = "cache-only"
+        else if (readMode?.forceNetwork == true) options["cacheMode"] = "force-network"
+        if (method != "GET" && !NativeReadCache.isReadOnlyPost(path, method)) {
+            PageReadCache.noteMutation(route.generation)
+            NativeReadCache.shared.noteMutation(route.generation)
+        }
         val wire = perform(options)
-        if (method != "GET") PageReadCache.noteMutation(route.generation)
         return withContext(Dispatchers.Default) { if (wire.isBlank()) JSONObject() else JSONObject(wire) }
     }
 

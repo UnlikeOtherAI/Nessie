@@ -463,6 +463,7 @@ export const registerTaskRoutes = (
       sendApiError(reply, 404, result.error, 'Iteration not found in this task\'s project')
       return reply
     }
+    await announce(actorContext, result)
     return createApiResponse(TaskRecordSchema.parse(await shown(actorContext, result)))
   })
 
@@ -562,6 +563,7 @@ export const registerTaskRoutes = (
       return reply
     }
 
+    await announce(actorContext, result)
     return createApiResponse(TaskRecordSchema.parse(await shown(actorContext, result)))
   })
 }

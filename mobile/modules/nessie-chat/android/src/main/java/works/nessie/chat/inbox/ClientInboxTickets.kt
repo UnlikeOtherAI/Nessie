@@ -7,9 +7,11 @@ import java.util.UUID
 import works.nessie.ui.*
 
 @Composable
-internal fun InboxTicketLinks(session: PageSession, base: String, actions: PageActions) {
+internal fun InboxTicketLinks(
+    session: PageSession, base: String, actions: PageActions, liveVersion: Int = 0,
+) {
     val path = "$base/tickets"
-    val result = readPage(path, actions.version) { session.get(path) }
+    val result = readPageWithPolicy(path, actions.version + liveVersion, clearOnAccessLoss = true) { session.get(path) }
     result.value?.rows("tickets")?.forEach { ticket ->
         val project = segment(ticket.text("projectId"))
         val task = ticket.text("taskId")

@@ -79,6 +79,11 @@ internal object OutboxStore {
         bucket.rows = bucket.rows.filterNot { it.id == id }
     }
 
+    @Synchronized
+    fun clear() {
+        states.clear()
+    }
+
     private fun matchesFilters(item: JSONObject, filters: List<Pair<String, String>>): Boolean {
         val map = filters.toMap()
         val status = item.text("status")

@@ -194,6 +194,12 @@ export const softDeleteMessage = async (
       data: { deletedAt: new Date(), content: '' },
       include: messageInclude,
     })
+    if (existing.rootMessageId) {
+      await tx.message.update({
+        where: { id: existing.rootMessageId },
+        data: { updatedAt: new Date() },
+      })
+    }
     if (existing.role === 'assistant') await tx.messageCardText.deleteMany({ where: { messageId: input.messageId } })
     if (existing.requiresConfirmation && input.actorContext) {
       await writeAuditEntryInTransaction(tx, {

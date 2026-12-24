@@ -8,7 +8,10 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 private val changes = setOf(
-    "comms.updated", "comms.contacts.updated", "comms.outbox.updated", "message.created", "message.updated",
+    "comms.updated", "comms.contacts.updated", "comms.outbox.updated",
+    "message.new", "message.updated", "message.deleted", "message.disclosure.changed",
+    "task.updated", "task.activity", "board.updated", "directory.updated",
+    "table.changed", "dashboard.updated", "alert.created", "alert.read", "thread.read",
 )
 
 /** Events only invalidate. Never display a socket payload or derive permissions from it. */
@@ -18,6 +21,7 @@ internal suspend fun listenForInboxActivity(
 ) {
     val scopes = JSONArray()
         .put(JSONObject().put("kind", "organization").put("organizationId", route.organization))
+        .put(JSONObject().put("kind", "team").put("organizationId", route.organization).put("teamId", route.team))
         .put(JSONObject().put("kind", "user").put("organizationId", route.organization).put("userId", route.user))
     val subscription = JSONObject().put("type", "set_subscriptions").put("scopes", scopes).toString()
     val disconnected = CompletableDeferred<Int>()
@@ -29,8 +33,11 @@ internal suspend fun listenForInboxActivity(
         override fun onMessage(webSocket: WebSocket, text: String) {
             val item = runCatching { JSONObject(text) }.getOrNull() ?: return
             val type = item.text("type")
-            if (type == "subscribed" || (type == "event" && item.text("event") in changes)) {
-                receive(PageEvent(type, "", ""))
+            val eventName = item.text("event")
+            if (type == "subscribed" || (type == "event" && eventName in changes)) {
+                PageReadCache.noteMutation(route.generation)
+                NativeReadCache.shared.noteMutation(route.generation)
+                receive(PageEvent(if (type == "event") eventName else type, "", ""))
             }
         }
         override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {

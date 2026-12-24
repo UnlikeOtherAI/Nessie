@@ -76,20 +76,46 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
     val showSendAll = view == "to_review" || view == "scheduled"
     val sendableCount = store.rows.count(::outboxCanQuickSend)
 
+    var loadedCursors by remember(queuePath, LocalGrantRevision.current) { mutableStateOf<List<String>>(emptyList()) }
+
     suspend fun sync(silent: Boolean, more: Boolean = false) {
         if (more && (store.loading || store.cursor.isEmpty())) return
         if (!silent) store.loading = true
         store.failed = false
         try {
-            val queryFilters = if (more) filters + ("cursor" to store.cursor) else filters
-            val page = session.get(clientMarketingQuery("$outboxApi/items", *queryFilters.toTypedArray()))
+            val nextCursorToLoad = if (more) store.cursor else ""
+            val queryFilters = if (more) filters + ("cursor" to nextCursorToLoad) else filters
+            val page = kotlinx.coroutines.withContext(PageReadMode(forceNetwork = true)) {
+                session.get(clientMarketingQuery("$outboxApi/items", *queryFilters.toTypedArray()))
+            }
             val summaryQuery = clientMarketingQuery("$outboxApi/summary", "mine" to if (mine) "true" else "")
-            val summaryData = session.get(summaryQuery)
+            val summaryData = kotlinx.coroutines.withContext(PageReadMode(forceNetwork = true)) {
+                session.get(summaryQuery)
+            }
             if (!session.active()) return
             val incoming = page.rows("items")
-            store.rows = if (more) (store.rows + incoming).distinctBy { it.id } else incoming
+            if (more) {
+                if (nextCursorToLoad.isNotEmpty() && nextCursorToLoad !in loadedCursors) {
+                    loadedCursors = loadedCursors + nextCursorToLoad
+                }
+                store.rows = (store.rows + incoming).distinctBy { it.id }
+                store.cursor = page.text("nextCursor")
+            } else {
+                var merged = incoming
+                var lastCursor = page.text("nextCursor")
+                for (extraCursor in loadedCursors) {
+                    val extraPage = runCatching {
+                        kotlinx.coroutines.withContext(PageReadMode(forceNetwork = true)) {
+                            session.get(clientMarketingQuery("$outboxApi/items", *(filters + ("cursor" to extraCursor)).toTypedArray()))
+                        }
+                    }.getOrNull() ?: break
+                    merged = (merged + extraPage.rows("items")).distinctBy { it.id }
+                    lastCursor = extraPage.text("nextCursor")
+                }
+                store.rows = merged
+                store.cursor = lastCursor
+            }
             store.summary = summaryData
-            store.cursor = page.text("nextCursor")
             store.loaded = true
             store.failed = false
         } catch (cancelled: CancellationException) {

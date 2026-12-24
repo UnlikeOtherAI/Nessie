@@ -32,7 +32,24 @@ internal fun ClientInboxReader(session: PageSession, id: String, client: Boolean
     val permissions = conversation.obj("permissions")
     var ticketAnchor by remember(path, value == null) { mutableStateOf<String?>(null) }
     var earlier by remember(path, grant, value == null) { mutableStateOf<List<JSONObject>>(emptyList()) }
+    var earlierCursors by remember(path, grant, value == null) { mutableStateOf<List<String>>(emptyList()) }
     var olderCursor by remember(path, grant, value == null) { mutableStateOf<String?>(null) }
+    LaunchedEffect(path, grant, actions.version, activity) {
+        if (earlierCursors.isEmpty() || client) return@LaunchedEffect
+        val refreshedById = LinkedHashMap<String, JSONObject>()
+        for (pageCursor in earlierCursors) {
+            val page = runCatching {
+                kotlinx.coroutines.withContext(PageReadMode(forceNetwork = true)) {
+                    if (senderMode) session.get(clientsQuery("$base/sender", args + ("before" to pageCursor)))
+                    else session.get(clientsQuery("$base/messages", mapOf("before" to pageCursor)))
+                }
+            }.getOrNull() ?: continue
+            page.rows("messages").forEach { msg -> if (msg.id.isNotEmpty()) refreshedById[msg.id] = msg }
+        }
+        if (refreshedById.isNotEmpty()) {
+            earlier = earlier.map { refreshedById[it.id] ?: it }
+        }
+    }
     val cursor = olderCursor ?: value?.text("nextCursor").orEmpty().ifEmpty { value?.text("nextMessagesCursor").orEmpty() }
     val messages = (earlier + value?.rows("messages").orEmpty()).associateBy { it.id }.values
         .sortedBy { it.text("occurredAt") }
@@ -74,7 +91,7 @@ internal fun ClientInboxReader(session: PageSession, id: String, client: Boolean
         if (!senderMode) {
             InboxReaderActions(session, base, conversation, value.obj("translation"), actions,
                 invalidate = { invalidation++ }) { ticketAnchor = "" }
-            InboxTicketLinks(session, base, actions)
+            InboxTicketLinks(session, base, actions, liveVersion = activity)
         }
         if (cursor.isNotEmpty()) PageButton(session.inbox("reader.earlierMessages"), actions.busy == null) {
             actions.submitRecovering("earlier", { error ->
@@ -83,6 +100,7 @@ internal fun ClientInboxReader(session: PageSession, id: String, client: Boolean
             }) {
                 val page = if (senderMode) session.get(clientsQuery("$base/sender", args + ("before" to cursor)))
                     else session.get(clientsQuery("$base/messages", mapOf("before" to cursor)))
+                if (cursor.isNotEmpty() && cursor !in earlierCursors) earlierCursors = earlierCursors + cursor
                 earlier = (page.rows("messages") + earlier).distinctBy { it.id }
                 olderCursor = page.text("nextCursor").ifEmpty { page.text("before") }.takeUnless { it == cursor }.orEmpty()
             }
@@ -92,7 +110,7 @@ internal fun ClientInboxReader(session: PageSession, id: String, client: Boolean
             InboxSenderRequest(session, base, args, value, messages, actions, saveFile)
             return@ClientsNativeScreen
         }
-        val annotations = readInboxAnnotations(session, base, actions)
+        val annotations = readInboxAnnotations(session, base, actions, liveVersion = activity)
         messages.forEach { message ->
             key(message.id) {
                 InboxMessage(session, message, conversation, base, actions, permissions, value.obj("translation"), saveFile,

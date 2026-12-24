@@ -16,7 +16,8 @@ try {
   const components = readdirSync(ui, { recursive: true }).filter(file => file.endsWith('.swift'))
   run([...simulator, '-emit-module', '-module-name', 'NessieUI', '-emit-module-path', join(dir, 'NessieUI.swiftmodule'),
     ...components.map(file => join(ui, file))])
-  const files = ['ChatAPI', 'ChatWire', 'Catalogue.generated', 'ChatDrafts', 'ChatDraftStore', 'ChatSecretScan',
+  const files = ['ChatAPI', 'ChatAPI+ReadCache', 'ChatReadCache', 'NativeDeltaCodec',
+    'ChatWire', 'Catalogue.generated', 'ChatDrafts', 'ChatDraftStore', 'ChatSecretScan',
     'ChatPath', 'Clients/ClientsRoute', 'NativeAdminPage', 'AdminMailBody', 'AdminTemplateUpload', 'AdminBrowserSetup',
     'AdminPushUpload', 'AdminFilePicker', 'AdminNewsImage', 'AdminKeyReveal', 'AdminWorkflowCanvas']
   run([...simulator, '-typecheck', '-I', dir, ...files.map(name => join(ios, name + '.swift')),

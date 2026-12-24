@@ -218,8 +218,12 @@ private struct ClientsInboxQueue: View {
     let revision = grant
     let read = UUID()
     endpointRequest = read
+    if endpoints == nil, let cached = api.cachedGet("/api/v1/comms/endpoints") {
+      endpoints = cached["endpoints"].items
+      endpointGrant = revision
+    }
     do {
-      let value = try await api.get("/api/v1/comms/endpoints")["endpoints"].items
+      let value = try await api.get("/api/v1/comms/endpoints", forceNetwork: true)["endpoints"].items
       guard !Task.isCancelled, read == endpointRequest, grant == revision, api.isActive else { return }
       endpoints = value
       endpointGrant = revision

@@ -1,0 +1,696 @@
+{
+  "version": 1,
+  "canonical": [
+    {
+      "name": "primitives_and_numbers",
+      "value": {
+        "j": null,
+        "i": false,
+        "h": true,
+        "g": 1e+21,
+        "f": 100000000000000000000,
+        "e": 0.30000000000000004,
+        "d": 1e-7,
+        "c": 0.00001,
+        "b": -1,
+        "a": 0
+      },
+      "canonical": "{\"a\":0,\"b\":-1,\"c\":0.00001,\"d\":1e-7,\"e\":0.30000000000000004,\"f\":100000000000000000000,\"g\":1e21,\"h\":true,\"i\":false,\"j\":null}",
+      "sha256": "69aa97ed4527b50580ac2561ed4b11baf1c9e4903ccdad5b638cf98edddfa87b"
+    },
+    {
+      "name": "zero_and_neg_zero",
+      "value": {
+        "pos": 0,
+        "neg": 0
+      },
+      "canonical": "{\"neg\":0,\"pos\":0}",
+      "sha256": "41c4d2f7d479d842658161f7f9da33201b9541d15d0e9f9ad50141d0d5ba72cb"
+    },
+    {
+      "name": "unicode_and_escapes",
+      "value": {
+        "intl": "Český text",
+        "esc": "line1\n\t\"quote\"\\slash",
+        "emoji": "👍🚀"
+      },
+      "canonical": "{\"emoji\":\"👍🚀\",\"esc\":\"line1\\n\\t\\\"quote\\\"\\\\slash\",\"intl\":\"Český text\"}",
+      "sha256": "a37db254de7d4c2352e449ef6b32ee887ec65baacf829868c7d00a276a74d7fd"
+    },
+    {
+      "name": "nested_sorted",
+      "value": {
+        "z": {
+          "n": [],
+          "m": true
+        },
+        "a": [
+          {
+            "y": 2,
+            "x": 1
+          },
+          {
+            "y": 4,
+            "x": 3
+          }
+        ]
+      },
+      "canonical": "{\"a\":[{\"x\":1,\"y\":2},{\"x\":3,\"y\":4}],\"z\":{\"m\":true,\"n\":[]}}",
+      "sha256": "4dffa330999e2f92ad8b82695b0911a721aceaab39a80dcba6b558d35e18bb55"
+    },
+    {
+      "name": "dollar_d_literal",
+      "value": {
+        "nested": {
+          "value": 42,
+          "$d": "keep"
+        },
+        "$d": "custom"
+      },
+      "canonical": "{\"$d\":\"custom\",\"nested\":{\"$d\":\"keep\",\"value\":42}}",
+      "sha256": "2c0d266fb8691d859e1048c02865e18fcd106b5c07a0a6ae80605ead6bd46b59"
+    }
+  ],
+  "deltas": [
+    {
+      "name": "object_edit_add_remove",
+      "base": {
+        "data": {
+          "id": "p1",
+          "title": "Alpha",
+          "status": "open",
+          "obsolete": true,
+          "meta": {
+            "rev": 1,
+            "tag": "v1"
+          }
+        }
+      },
+      "patch": {
+        "$d": "o",
+        "s": {
+          "data": {
+            "$d": "o",
+            "s": {
+              "title": "Alpha Edited",
+              "status": "done",
+              "added": 42,
+              "meta": {
+                "$d": "o",
+                "s": {
+                  "rev": 2
+                }
+              }
+            },
+            "r": [
+              "obsolete"
+            ]
+          }
+        }
+      },
+      "target": {
+        "data": {
+          "id": "p1",
+          "title": "Alpha Edited",
+          "status": "done",
+          "added": 42,
+          "meta": {
+            "rev": 2,
+            "tag": "v1"
+          }
+        }
+      },
+      "baseHash": "b0b81b6129502f0b30140d4e43b4dc8dd9513056fcec50d047414800fb29a0fd",
+      "targetHash": "bde53fdab8c5a435636fe1c9e37c39e9b2c8bca0f70463681642eb6dbfa11101"
+    },
+    {
+      "name": "channels_id_array_edit_add_delete",
+      "base": {
+        "data": [
+          {
+            "id": "c1",
+            "label": "general",
+            "topic": "Old topic",
+            "unreadCount": 0
+          },
+          {
+            "id": "c2",
+            "label": "design",
+            "topic": "Specs",
+            "unreadCount": 2
+          },
+          {
+            "id": "c3",
+            "label": "archived",
+            "topic": null,
+            "unreadCount": 0
+          }
+        ]
+      },
+      "patch": {
+        "$d": "o",
+        "s": {
+          "data": {
+            "$d": "a",
+            "k": "id",
+            "u": {
+              "c1": {
+                "$d": "o",
+                "s": {
+                  "topic": "New topic 🎉",
+                  "unreadCount": 1
+                }
+              }
+            },
+            "a": [
+              {
+                "id": "c4",
+                "label": "launch",
+                "topic": "Go live",
+                "unreadCount": 0
+              }
+            ],
+            "r": [
+              "c3"
+            ]
+          }
+        }
+      },
+      "target": {
+        "data": [
+          {
+            "id": "c1",
+            "label": "general",
+            "topic": "New topic 🎉",
+            "unreadCount": 1
+          },
+          {
+            "id": "c2",
+            "label": "design",
+            "topic": "Specs",
+            "unreadCount": 2
+          },
+          {
+            "id": "c4",
+            "label": "launch",
+            "topic": "Go live",
+            "unreadCount": 0
+          }
+        ]
+      },
+      "baseHash": "6f27fcb5e96879d773a21321df452e52271f9f41e7b6f5e1a8867279cad6ea6d",
+      "targetHash": "ee7b1f64d265e3f535af8bfd5146e1cb117deea053b481527b0813379361d011"
+    },
+    {
+      "name": "board_tasks_reorder_and_edit",
+      "base": {
+        "data": {
+          "tasks": [
+            {
+              "id": "t1",
+              "title": "First",
+              "status": "todo",
+              "priority": "low"
+            },
+            {
+              "id": "t2",
+              "title": "Second",
+              "status": "todo",
+              "priority": "medium"
+            },
+            {
+              "id": "t3",
+              "title": "Third",
+              "status": "in_progress",
+              "priority": "high"
+            }
+          ]
+        }
+      },
+      "patch": {
+        "$d": "o",
+        "s": {
+          "data": {
+            "$d": "o",
+            "s": {
+              "tasks": {
+                "$d": "a",
+                "k": "id",
+                "u": {
+                  "t3": {
+                    "$d": "o",
+                    "s": {
+                      "status": "done"
+                    }
+                  },
+                  "t1": {
+                    "$d": "o",
+                    "s": {
+                      "title": "First edited",
+                      "priority": "urgent"
+                    }
+                  }
+                },
+                "o": [
+                  "t3",
+                  "t1",
+                  "t2"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "target": {
+        "data": {
+          "tasks": [
+            {
+              "id": "t3",
+              "title": "Third",
+              "status": "done",
+              "priority": "high"
+            },
+            {
+              "id": "t1",
+              "title": "First edited",
+              "status": "todo",
+              "priority": "urgent"
+            },
+            {
+              "id": "t2",
+              "title": "Second",
+              "status": "todo",
+              "priority": "medium"
+            }
+          ]
+        }
+      },
+      "baseHash": "addd551ef516077f25c5309cc676ffc094e2145062f4b4085828d873db50be7b",
+      "targetHash": "53f5a5e27a42dce0004dbe03455347dc948f290f01ec9feee8a084a3497157e8"
+    },
+    {
+      "name": "team_week_userId_keyed",
+      "base": {
+        "data": {
+          "members": [
+            {
+              "userId": "u1",
+              "displayName": "Ada",
+              "blocks": [
+                {
+                  "id": "b1",
+                  "title": "Standup"
+                }
+              ]
+            },
+            {
+              "userId": "u2",
+              "displayName": "Grace",
+              "blocks": []
+            }
+          ]
+        }
+      },
+      "patch": {
+        "$d": "o",
+        "s": {
+          "data": {
+            "$d": "o",
+            "s": {
+              "members": {
+                "$d": "a",
+                "k": "userId",
+                "u": {
+                  "u1": {
+                    "$d": "o",
+                    "s": {
+                      "blocks": {
+                        "$d": "a",
+                        "k": "id",
+                        "u": {
+                          "b1": {
+                            "$d": "o",
+                            "s": {
+                              "title": "Standup (moved)"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "u2": {
+                    "$d": "o",
+                    "s": {
+                      "blocks": {
+                        "$d": "a",
+                        "k": "id",
+                        "a": [
+                          {
+                            "id": "b2",
+                            "title": "Focus"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "target": {
+        "data": {
+          "members": [
+            {
+              "userId": "u1",
+              "displayName": "Ada",
+              "blocks": [
+                {
+                  "id": "b1",
+                  "title": "Standup (moved)"
+                }
+              ]
+            },
+            {
+              "userId": "u2",
+              "displayName": "Grace",
+              "blocks": [
+                {
+                  "id": "b2",
+                  "title": "Focus"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "baseHash": "a452e7e24c5ba5bd14954a9f5efdfbb023a80a01d492b5586ce2e76bd0a7072e",
+      "targetHash": "13180fbc4b0612cc0472002d7e37b68cd08733272b76421b39e8620966644fe2"
+    },
+    {
+      "name": "unread_channelId_keyed",
+      "base": {
+        "data": [
+          {
+            "channelId": "ch1",
+            "unreadCount": 3,
+            "mentionCount": 1
+          },
+          {
+            "channelId": "ch2",
+            "unreadCount": 5,
+            "mentionCount": 0
+          }
+        ]
+      },
+      "patch": {
+        "$d": "o",
+        "s": {
+          "data": {
+            "$d": "a",
+            "k": "channelId",
+            "u": {
+              "ch1": {
+                "$d": "o",
+                "s": {
+                  "unreadCount": 0,
+                  "mentionCount": 0
+                }
+              },
+              "ch2": {
+                "$d": "o",
+                "s": {
+                  "unreadCount": 6,
+                  "mentionCount": 1
+                }
+              }
+            }
+          }
+        }
+      },
+      "target": {
+        "data": [
+          {
+            "channelId": "ch1",
+            "unreadCount": 0,
+            "mentionCount": 0
+          },
+          {
+            "channelId": "ch2",
+            "unreadCount": 6,
+            "mentionCount": 1
+          }
+        ]
+      },
+      "baseHash": "ad6c9efba295ba9e4b3c79cbd9ecdfed0a84ae8cc531c272fb4a1384e92ac05e",
+      "targetHash": "bad45b121d0b3276aa6de35ea9cb8ae595895cf18f80b8ed82821ad00017c7dd"
+    },
+    {
+      "name": "threads_rootMessageId_keyed",
+      "base": {
+        "data": [
+          {
+            "rootMessageId": "m1",
+            "replyCount": 2,
+            "latestReply": "Hi"
+          },
+          {
+            "rootMessageId": "m2",
+            "replyCount": 1,
+            "latestReply": "Done"
+          }
+        ]
+      },
+      "patch": {
+        "$d": "o",
+        "s": {
+          "data": {
+            "$d": "a",
+            "k": "rootMessageId",
+            "u": {
+              "m1": {
+                "$d": "o",
+                "s": {
+                  "replyCount": 3,
+                  "latestReply": "Updated reply"
+                }
+              }
+            }
+          }
+        }
+      },
+      "target": {
+        "data": [
+          {
+            "rootMessageId": "m1",
+            "replyCount": 3,
+            "latestReply": "Updated reply"
+          },
+          {
+            "rootMessageId": "m2",
+            "replyCount": 1,
+            "latestReply": "Done"
+          }
+        ]
+      },
+      "baseHash": "4d559a3c7e91b8d90e5411b06e846acdc442d33a8a8156ac6822467c729b2dd7",
+      "targetHash": "4a97fbd0f698b06684422e2398c8245510f841bac917c0a396c3a9e599507d94"
+    },
+    {
+      "name": "contacts_recordId_and_schema_key",
+      "base": {
+        "data": {
+          "fields": [
+            {
+              "key": "email",
+              "label": "Email",
+              "required": true
+            },
+            {
+              "key": "tier",
+              "label": "Tier",
+              "required": false
+            }
+          ],
+          "records": [
+            {
+              "recordId": "r1",
+              "name": "Acme",
+              "stage": "lead"
+            },
+            {
+              "recordId": "r2",
+              "name": "Beta",
+              "stage": "customer"
+            }
+          ]
+        }
+      },
+      "patch": {
+        "$d": "o",
+        "s": {
+          "data": {
+            "$d": "o",
+            "s": {
+              "fields": {
+                "$d": "a",
+                "k": "key",
+                "u": {
+                  "email": {
+                    "$d": "o",
+                    "s": {
+                      "label": "Work Email"
+                    }
+                  }
+                }
+              },
+              "records": {
+                "$d": "a",
+                "k": "recordId",
+                "u": {
+                  "r1": {
+                    "$d": "o",
+                    "s": {
+                      "name": "Acme Corp",
+                      "stage": "qualified"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "target": {
+        "data": {
+          "fields": [
+            {
+              "key": "email",
+              "label": "Work Email",
+              "required": true
+            },
+            {
+              "key": "tier",
+              "label": "Tier",
+              "required": false
+            }
+          ],
+          "records": [
+            {
+              "recordId": "r1",
+              "name": "Acme Corp",
+              "stage": "qualified"
+            },
+            {
+              "recordId": "r2",
+              "name": "Beta",
+              "stage": "customer"
+            }
+          ]
+        }
+      },
+      "baseHash": "70c012a63372097c65f12e11455e43c5cce79bbe9e9f8a9ae83cf7bfa65c9c4c",
+      "targetHash": "40ae0cf6f92c32e73842f1517ddc591f5a6b8e668538749ef20add932a4ea3a6"
+    },
+    {
+      "name": "dev_work_taskId_keyed",
+      "base": {
+        "data": {
+          "items": [
+            {
+              "taskId": "dt1",
+              "title": "Fix delta",
+              "state": "open"
+            },
+            {
+              "taskId": "dt2",
+              "title": "Ship tests",
+              "state": "open"
+            }
+          ]
+        }
+      },
+      "patch": {
+        "$d": "o",
+        "s": {
+          "data": {
+            "$d": "o",
+            "s": {
+              "items": {
+                "$d": "a",
+                "k": "taskId",
+                "u": {
+                  "dt1": {
+                    "$d": "o",
+                    "s": {
+                      "state": "in_progress"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "target": {
+        "data": {
+          "items": [
+            {
+              "taskId": "dt1",
+              "title": "Fix delta",
+              "state": "in_progress"
+            },
+            {
+              "taskId": "dt2",
+              "title": "Ship tests",
+              "state": "open"
+            }
+          ]
+        }
+      },
+      "baseHash": "a7d81ffefaa63e82436dc4e4b1695b79f02a420b849eaf1a20158756ef59ffbc",
+      "targetHash": "8a146d764edc602f1fa09c32847f5f3f9eba7145dbc6b263aa2236f11c0783c5"
+    },
+    {
+      "name": "dollar_d_value_escape",
+      "base": {
+        "data": {
+          "payload": {
+            "a": 1
+          }
+        }
+      },
+      "patch": {
+        "$d": "o",
+        "s": {
+          "data": {
+            "$d": "o",
+            "s": {
+              "payload": {
+                "$d": "o",
+                "s": {
+                  "$d": "user-data",
+                  "x": 9
+                },
+                "r": [
+                  "a"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "target": {
+        "data": {
+          "payload": {
+            "$d": "user-data",
+            "x": 9
+          }
+        }
+      },
+      "baseHash": "ec6988b92604ec999072569f0ae6c91f0ccf3501219a2f8a93c7b1997509bc17",
+      "targetHash": "734f265f3bc2d7bf7f06827b5b2b0551c28f9af3dccbbbc713ee987c99e9d038"
+    }
+  ]
+}

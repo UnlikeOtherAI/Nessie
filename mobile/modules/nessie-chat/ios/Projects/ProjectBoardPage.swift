@@ -123,6 +123,10 @@ struct ProjectBoardPage: View {
       }
     }
     .nessieToast($toast)
+    .modifier(ClientsInboxLive(
+      api: api, key: "board:\(projectID):\(selectedBoardID)", interval: 60,
+      events: ["task.updated", "task.activity", "board.updated", "directory.updated"]
+    ) { await reload() })
     .task(id: revision) {
       if selectedBoardID.isEmpty, let initial = initialBoardID, !initial.isEmpty { selectedBoardID = initial }
       if !openedInitialTask, let task = initialTaskID, !task.isEmpty { activeTaskID = task }
@@ -216,13 +220,38 @@ struct ProjectBoardPage: View {
   }
 
   @MainActor private func reload() async {
-    if case .loaded = phase {} else { phase = .loading }
+    let seg = ClientsLink.segment(projectID)
+    var hadLoaded: Bool
+    if case .loaded = phase { hadLoaded = true } else { hadLoaded = false }
+    if !hadLoaded,
+      let entry = api.cachedGet("/api/v1/tasks/projects/" + seg),
+      let boardsVal = api.cachedGet("/api/v1/tasks/projects/" + seg + "/boards") {
+      let project = entry["project"] != .null ? entry["project"] : entry
+      let boards = boardsVal.items
+      let chosen = boards.first { $0.id == selectedBoardID }
+        ?? boards.first { $0["isDefault"].yes } ?? boards.first
+      var tasks: [ChatValue] = []
+      if let board = chosen {
+        let path = "/api/v1/tasks/projects/" + seg + "/boards/" + ClientsLink.segment(board.id) + "/tasks"
+        if let resp = api.cachedGet(path) {
+          tasks = resp["tasks"].items.isEmpty ? resp.items : resp["tasks"].items
+        }
+      }
+      let archived = !project["archivedAt"].text.isEmpty
+      let canWrite = !archived && (project["viewerCanWrite"].yes || entry["access"].text == "full")
+      phase = .loaded(BoardState(project: project, boards: boards, activeBoard: chosen, tasks: tasks, canWrite: canWrite))
+      hadLoaded = true
+    } else if !hadLoaded {
+      phase = .loading
+    }
     do {
-      let seg = ClientsLink.segment(projectID)
-      async let entryReq = api.get("/api/v1/tasks/projects/" + seg)
-      async let boardsReq = api.get("/api/v1/tasks/projects/" + seg + "/boards")
+      async let entryReq = api.get("/api/v1/tasks/projects/" + seg, forceNetwork: true)
+      async let boardsReq = api.get("/api/v1/tasks/projects/" + seg + "/boards", forceNetwork: true)
       let entry = try await entryReq
       let project = entry["project"] != .null ? entry["project"] : entry
+      if entry["access"].text == "limited" {
+        ChatReadCache.shared.evictSubtree(scope: api.cacheScope, path: "/api/v1/tasks/projects/" + seg)
+      }
       let boards = try await boardsReq.items
       let chosen = boards.first { $0.id == selectedBoardID }
         ?? boards.first { $0["isDefault"].yes }
@@ -230,7 +259,7 @@ struct ProjectBoardPage: View {
       var tasks: [ChatValue] = []
       if let board = chosen {
         let path = "/api/v1/tasks/projects/" + seg + "/boards/" + ClientsLink.segment(board.id) + "/tasks"
-        let resp = try await api.get(path)
+        let resp = try await api.get(path, forceNetwork: true)
         tasks = resp["tasks"].items.isEmpty ? resp.items : resp["tasks"].items
       }
       guard !Task.isCancelled, api.isActive else { return }
@@ -241,7 +270,10 @@ struct ProjectBoardPage: View {
       phase = .loaded(state)
     } catch {
       guard !Task.isCancelled, api.isActive else { return }
-      phase = .failed(projectsText("board.tasksError"))
+      let status = (error as? ChatFailure)?.status ?? 0
+      if !hadLoaded || status == 403 || status == 404 || status == 410 {
+        phase = .failed(projectsText("board.tasksError"))
+      }
     }
   }
 }

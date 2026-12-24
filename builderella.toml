@@ -1546,6 +1546,7 @@ inputs = [
   "cli/package.json",
   "mobile/package.json",
   "mobile/patches",
+  "mobile/test/fixtures/native-delta-vectors.json",
   "native/dictation-mobile/package.json",
   "desktop/package.json",
   "gateway/package.json",

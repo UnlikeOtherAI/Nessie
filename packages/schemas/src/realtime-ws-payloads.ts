@@ -327,6 +327,9 @@ export const DirectoryUpdatedEventSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('comms-endpoint'), id: z.string().uuid() }),
   z.object({ kind: z.literal('connected-mail-account'), id: z.string().uuid(), source: z.enum(['mailbox', 'gmail']) }),
   z.object({ kind: z.literal('crm-stages'), id: z.string().uuid() }),
+  z.object({ kind: z.literal('calendar'), id: z.string().min(1).max(200) }),
+  z.object({ kind: z.literal('dashboard'), id: z.string().uuid() }),
+  z.object({ kind: z.literal('favorite'), id: z.string().min(1).max(200) }),
 ])
 export type DirectoryUpdatedEvent = z.infer<typeof DirectoryUpdatedEventSchema>
 

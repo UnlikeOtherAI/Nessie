@@ -5,6 +5,12 @@ import SwiftUI
   @ObservedObject var api: ChatAPI
   let key: String
   let interval: Int
+  var events: Set<String> = [
+    "comms.updated", "comms.contacts.updated", "comms.outbox.updated",
+    "message.new", "message.updated", "message.deleted", "message.disclosure.changed",
+    "task.updated", "task.activity", "board.updated", "directory.updated",
+    "table.changed", "dashboard.updated", "alert.created", "alert.read", "thread.read",
+  ]
   let refresh: @MainActor () async -> Void
   @Environment(\.scenePhase) private var phase
   @State private var activity: AsyncStream<Void>.Continuation?
@@ -45,8 +51,11 @@ import SwiftUI
   private func listen() async {
     var delay = 1
     let org = api.drafts.scope.organization
-    let scopes = [["kind": "organization", "organizationId": org],
-      ["kind": "user", "organizationId": org, "userId": api.userID]]
+    let scopes: [[String: String]] = [
+      ["kind": "organization", "organizationId": org],
+      ["kind": "team", "organizationId": org, "teamId": api.teamID],
+      ["kind": "user", "organizationId": org, "userId": api.userID],
+    ]
     let subscription: [String: Any] = ["type": "set_subscriptions", "scopes": scopes]
     guard let frame = try? JSONSerialization.data(withJSONObject: subscription) else { return }
     while !Task.isCancelled, api.isActive {
@@ -79,10 +88,10 @@ import SwiftUI
             guard let item = try? JSONDecoder().decode(ChatValue.self, from: data) else { continue }
             if item["type"].text == "subscribed" {
               delay = 1
+              api.noteMutation()
               activity?.yield(())
-            } else if item["type"].text == "event" && [
-              "comms.updated", "comms.contacts.updated", "comms.outbox.updated", "message.created", "message.updated"
-            ].contains(item["event"].text) {
+            } else if item["type"].text == "event" && events.contains(item["event"].text) {
+              api.noteMutation()
               activity?.yield(())
             }
           }

@@ -4330,6 +4330,7 @@ model Message {
   // posted without one is unaffected.
   clientMessageId             String?                        @map("client_message_id")
   createdAt                   DateTime                       @default(now()) @map("created_at")
+  updatedAt                   DateTime                       @default(now()) @updatedAt @map("updated_at")
   editedAt                    DateTime?                      @map("edited_at")
   deletedAt                   DateTime?                      @map("deleted_at")
   thread                      Thread                         @relation(fields: [threadId], references: [id], onDelete: Cascade)
@@ -4368,6 +4369,7 @@ model Message {
   @@index([agentId, createdAt(sort: Desc), id(sort: Desc)], map: "messages_agent_id_created_at_id_keyset_idx")
   @@index([userId, createdAt(sort: Desc)], map: "messages_user_created_at_idx")
   @@index([rootMessageId, createdAt])
+  @@index([threadId, updatedAt], map: "messages_thread_id_updated_at_idx")
   @@map("messages")
 }
 
@@ -22174,4 +22176,22 @@ model SecurityFindingTicket {
 
   @@unique([projectId, findingId])
   @@map("security_finding_tickets")
+}
+
+/// Encrypted, team- and principal-scoped response snapshots powering native-app
+/// HTTP delta patches across horizontally scaled API replicas.
+model NativeDeltaSnapshot {
+  id          String   @id @db.Uuid
+  scopeHash   String   @map("scope_hash")
+  requestHash String   @map("request_hash")
+  contentHash String   @map("content_hash")
+  payload     String
+  byteSize    Int      @map("byte_size")
+  expiresAt   DateTime @map("expires_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@unique([scopeHash, requestHash, contentHash], map: "native_delta_snapshots_scope_request_content_key")
+  @@index([scopeHash, requestHash], map: "native_delta_snapshots_scope_request_idx")
+  @@index([expiresAt], map: "native_delta_snapshots_expires_at_idx")
+  @@map("native_delta_snapshots")
 }

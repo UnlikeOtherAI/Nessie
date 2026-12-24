@@ -8,12 +8,8 @@ import androidx.compose.foundation.lazy.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.conflate
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.*
 import org.json.JSONObject
 import works.nessie.ui.*
 
@@ -71,33 +67,51 @@ internal class ConversationTranscriptState {
     var older by mutableStateOf(false)
     var olderFailed by mutableStateOf(false)
     var refresh by mutableIntStateOf(0)
+    var fullResync = false
+    var deltaSyncAt = ""
     var acknowledged = ""
     var acknowledgedEnabled = true
+
+    fun isEpochCurrent(admitted: Int): Boolean = accessEpoch == admitted
+    var confirmed by mutableStateOf(false)
+    fun markDeltaApplied() { withdrawn = false; ready = true; confirmed = true }
 
     suspend fun read(session: PageSession, route: ConversationRoute, before: String = "") {
         val admitted = accessEpoch
         val base = "${route.threadApi}/messages"
-        val response = session.page(conversationQuery(base, "rootMessageId" to route.root, "before" to before))
+        if (before.isEmpty() && readTranscriptDeltaIfReady(this, session, route, admitted)) return
+        val replaceAll = fullResync
+        fullResync = false
+        val path = conversationQuery(base, "rootMessageId" to route.root, "before" to before)
+        val response = if (before.isEmpty()) {
+            kotlinx.coroutines.withContext(PageReadMode(forceNetwork = true)) { session.page(path) }
+        } else session.page(path)
         val batch = response.rows("data")
         val nextParent = if (before.isEmpty() && route.root.isNotEmpty()) {
-            session.get("$base/${segment(route.root)}").optJSONObject("message")
+            kotlinx.coroutines.withContext(PageReadMode(forceNetwork = true)) {
+                session.get("$base/${segment(route.root)}").optJSONObject("message")
+            }
         } else parent
         if (accessEpoch != admitted) return
         parent = nextParent
-        rows = if (before.isEmpty()) {
+        val retained = if (before.isEmpty() && !replaceAll) {
             val start = batch.minWithOrNull(compareBy<JSONObject> { it.text("createdAt") }.thenBy { it.id })
-            val retained = if (start == null) emptyList() else rows.filter {
+            if (start == null) emptyList() else rows.filter {
                 it.text("createdAt") < start.text("createdAt") ||
                     (it.text("createdAt") == start.text("createdAt") && it.id < start.id)
             }
-            conversationMerge(retained, batch)
-        } else conversationMerge(batch, rows)
-        if (before.isNotEmpty() || !ready || rows.size <= batch.size) {
+        } else emptyList()
+        rows = if (before.isEmpty()) conversationMerge(retained, batch) else conversationMerge(batch, rows)
+        if (before.isNotEmpty() || replaceAll || !ready || retained.isEmpty()) {
             val meta = response.obj("meta")
             cursor = if (meta.optBoolean("hasMore")) meta.text("nextCursor").takeUnless { it == before }.orEmpty() else ""
         }
+        if (before.isEmpty() && (retained.isEmpty() || deltaSyncAt.isEmpty())) {
+            session.syncAt(path)?.takeIf { it.isNotEmpty() }?.let { deltaSyncAt = it }
+        }
         withdrawn = false
         ready = true
+        confirmed = true
     }
 
     suspend fun previous(session: PageSession, route: ConversationRoute) {
@@ -147,9 +161,18 @@ internal class ConversationTranscriptState {
         val data = runCatching { JSONObject(event.data) }.getOrNull() ?: return
         val name = event.name
         if (channelStream) {
-            if (name == "realtime.gap" || (data.text("threadId") == route.thread &&
-                (name.startsWith("message.") || name == "card.updated" || name.startsWith("approval.")))
-            ) refresh++
+            if (name == "realtime.gap") {
+                refresh++
+            } else if (name == "thread.read" && (data.text("threadId") == route.thread || data.text("channelId") == route.channel)) {
+                refresh++
+            } else if (
+                (data.text("threadId") == route.thread &&
+                    (name.startsWith("message.") || name == "card.updated" || name.startsWith("approval."))) ||
+                (name == "message.reaction" && data.text("threadId").isEmpty() &&
+                    rows.any { it.id == data.text("messageId") })
+            ) {
+                refresh++
+            }
             return
         }
         if (name.startsWith("stream.document.")) documentEpoch++
@@ -205,6 +228,11 @@ internal fun rememberConversationTranscript(
     actions: PageActions,
 ): ConversationTranscriptState {
     val state = remember(session.route.owner, route.thread, route.root) { ConversationTranscriptState() }
+    LaunchedEffect(state, session.route.owner, route.thread, route.root) {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            seedTranscriptFromCache(state, session, route)
+        }
+    }
     val revision = LocalGrantRevision.current
     val observing = enabled && pageCanAcknowledge()
     // Renewals and navigation cancel the old reader. Notifications within
@@ -311,8 +339,8 @@ internal fun ConversationTranscript(
         if (start.isEmpty()) rows.lastIndex else rows.indexOfLast { it.transcriptTime() <= start }
     }
     val last = rows.lastOrNull()?.id
-    LaunchedEffect(state.ready, state, target) {
-        if (!state.ready) return@LaunchedEffect
+    LaunchedEffect(state.confirmed, state, target) {
+        if (!state.confirmed) return@LaunchedEffect
         if (target.isNotEmpty()) {
             val resolved = try {
                 session.get("${route.threadApi}/messages/${segment(target)}").obj("message")
@@ -348,7 +376,7 @@ internal fun ConversationTranscript(
             list.scrollToItem(rows.size + runs.size + state.documents.size + if (pending == null) 1 else 2)
         }
     }
-    val reading = pageCanAcknowledge() && activity == null && !state.withdrawn
+    val reading = pageCanAcknowledge() && activity == null && !state.withdrawn && state.confirmed
     LaunchedEffect(reading, newest, positioned, state.acknowledgedEnabled, LocalGrantRevision.current) {
         if (!reading || !positioned || !state.acknowledgedEnabled || newest.isEmpty() || state.acknowledged == newest ||
             !channel.optBoolean("viewerIsMember", true)) return@LaunchedEffect

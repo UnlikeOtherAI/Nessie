@@ -92,11 +92,12 @@ internal object DevSnapshots {
     }
 
     suspend fun read(context: Context, session: PageSession, path: String) = withContext(Dispatchers.IO) {
-        if (session.active()) load(file(context, session.route, path)) else null
+        if (session.active() && session.allowsDeltaCache) load(file(context, session.route, path)) else null
     }
 
     suspend fun fetch(context: Context, session: PageSession, path: String,
         request: suspend () -> JSONObject): JSONObject = withContext(Dispatchers.IO) {
+        if (!session.allowsDeltaCache) return@withContext request()
         val target = file(context, session.route, path)
         val ticket = Any()
         synchronized(this@DevSnapshots) {
@@ -115,7 +116,7 @@ internal object DevSnapshots {
         } catch (failure: PageFailure) {
             synchronized(this@DevSnapshots) {
                 if ((failure.accessLost || failure.code == "HTTP_410") && session.active()) {
-                    if (failure.code == "HTTP_401") clear(context) else AtomicFile(target).delete()
+                    if (failure.code == "HTTP_401") retire(session.route.generation) else AtomicFile(target).delete()
                     if (path.contains("/view?conversation=")) {
                         val transcript = file(context, session.route, path.substringBefore("/view?") + "/transcript")
                         AtomicFile(transcript).delete()

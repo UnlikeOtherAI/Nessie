@@ -54,7 +54,8 @@ internal fun ProjectDocsPage(
         DocsSpaceData(space, pages, activePage)
     }
 
-    LaunchedEffect(read.value?.activePage?.id) {
+    if (!read.accessLost) InboxLive(session, "docs:${projectId ?: explicitSpaceId}:$documentId", 60_000L, read.loading) { actions.refresh() }
+    LaunchedEffect(read.value?.activePage?.id, read.value?.activePage?.optInt("revision", -1)) {
         read.value?.activePage?.let { editingDoc = it }
     }
 
@@ -213,11 +214,12 @@ internal fun DocumentReaderSheet(
     onSaved: () -> Unit,
 ) {
     val actions = rememberActions()
-    var title by remember(page.id) { mutableStateOf(page.text("title")) }
+    val pageRevision = page.optInt("revision", -1)
+    var title by remember(page.id, pageRevision) { mutableStateOf(page.text("title")) }
     val initialBody = page.obj("latestVersion").text("body")
         .ifEmpty { page.obj("publishedVersion").text("body") }
         .ifEmpty { page.text("body") }
-    var bodyText by remember(page.id) { mutableStateOf(initialBody) }
+    var bodyText by remember(page.id, pageRevision) { mutableStateOf(initialBody) }
     var editing by remember(page.id) { mutableStateOf(false) }
 
     NessieSheet(
@@ -233,10 +235,14 @@ internal fun DocumentReaderSheet(
                 isLoading = actions.busy == "save-doc",
             ) {
                 actions.submit("save-doc", session.proj("common.forms.actionFailed")) {
+                    val ifMatch = if (page.has("revision") && !page.isNull("revision")) {
+                        "\"${page.optInt("revision", 0)}\""
+                    } else null
                     session.exchange(
                         "/api/v1/knowledge/pages/${segment(page.id)}",
                         "PATCH",
                         JSONObject().put("title", title.trim()).put("body", bodyText),
+                        ifMatch = ifMatch,
                     )
                     onSaved()
                 }
@@ -315,12 +321,17 @@ internal fun ProjectTablesPage(
     val read = readPage(Triple(projectId, tableId, deleted), actions.version) {
         if (tableId != null) {
             val seg = segment(tableId)
-            val table = session.projObj("/api/v1/tables/$seg")
-            val cols = table.rows("columns")
-            val queryResp = runCatching {
-                session.exchange("/api/v1/tables/$seg/query", "POST", JSONObject().put("limit", 100)).obj("data")
-            }.getOrNull()
-            val rows = queryResp?.rows("rows").orEmpty()
+            val raw = session.projObj("/api/v1/tables/$seg")
+            val table = raw.optJSONObject("table") ?: raw
+            val cols = raw.rows("columns").ifEmpty { table.rows("columns") }
+            val tableKey = table.text("key").ifEmpty { tableId }
+            val queryBody = JSONObject()
+                .put("version", "0")
+                .put("mode", "records")
+                .put("from", tableKey)
+                .put("take", 50)
+            val queryResp = session.exchange("/api/v1/tables/$seg/query", "POST", queryBody).obj("data")
+            val rows = queryResp.rows("rows")
             TablesData(emptyList(), table, cols, rows)
         } else {
             val endpoint = when {
@@ -333,6 +344,7 @@ internal fun ProjectTablesPage(
         }
     }
 
+    if (!read.accessLost) InboxLive(session, "tables:$projectId:$tableId:$deleted", 60_000L, read.loading) { actions.refresh() }
     val navTitle = read.value?.activeTable?.text("name")?.ifEmpty { null }
         ?: if (deleted) session.proj("tables.bin.title") else session.proj("tables.list.label")
 

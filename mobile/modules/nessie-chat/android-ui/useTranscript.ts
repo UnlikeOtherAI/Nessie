@@ -73,9 +73,10 @@ export function useTranscript(api: ChatSession, channelId: string, threadId: str
   const refresh = useCallback(async (cursor?: string, signal?: AbortSignal) => {
     const request = cursor ? 0 : ++latest.current
     const route = `/api/v1/messaging/threads/${threadId}/messages`
-    const page = record(await api.page(transcriptPath(threadId, rootId, cursor)))
+    const readOpts = cursor ? undefined : { cacheMode: 'force-network' as const }
+    const page = record(await api.page(transcriptPath(threadId, rootId, cursor), 'GET', undefined, readOpts))
     const rows = records(page.data)
-    const parentResult = rootId && !cursor ? record(await api.get(`${route}/${rootId}`)).message : undefined
+    const parentResult = rootId && !cursor ? record(await api.get(`${route}/${rootId}`, readOpts)).message : undefined
     const parent = parentResult ? record(parentResult) : undefined
     if (!active.current || signal?.aborted || (!cursor && request !== latest.current)) return rows
     const meta = record(page.meta)
@@ -107,7 +108,14 @@ export function useTranscript(api: ChatSession, channelId: string, threadId: str
     const controller = new AbortController()
     const { signal } = controller
     const surface = `/api/v1/messaging/threads/${threadId}`
-    const report = (cause: unknown) => { if (!signal.aborted) setError(describeError(cause, fallback)) }
+    const report = (cause: unknown) => {
+      if (signal.aborted) return
+      const status = cause && typeof cause === 'object' && 'status' in cause ? Number((cause as { status?: unknown }).status) : 0
+      if (status === 403 || status === 404 || status === 410) {
+        setView({ rows: [], parent: undefined, cursor: undefined, loaded: true })
+      }
+      setError(describeError(cause, fallback))
+    }
     const refreshAndAcknowledge = async () => {
       const rows = await refresh(undefined, signal)
       if (signal.aborted) return

@@ -1,34 +1,256 @@
 import Foundation
 
 extension ChatAPI {
-  /// Synchronously reads the last cached `data` payload for this generation and API path
-  /// so screens can paint immediately on revisit and refresh in the background.
-  func cachedGet(_ path: String) -> ChatValue? {
-    ChatReadCache.shared.cachedGet(generation: generation, path: path)
+  func applyFinanceHeaders(_ request: inout URLRequest, method: String, url: URL) {
+    guard method == "GET" else { return }
+    if ["/api/v1/finance/me/receipts", "/api/v1/finance/expense-review"].contains(url.path),
+      URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.contains(where: { $0.name == "id" }) == true {
+      request.setValue("1", forHTTPHeaderField: "x-nessie-employee-receipt-history")
+    }
+    if url.path.hasPrefix("/api/v1/finance/payroll/periods/") {
+      request.setValue("1", forHTTPHeaderField: "x-nessie-payroll-reporting-timezone")
+    }
+    if url.path == "/api/v1/finance/access/payroll" {
+      request.setValue("1", forHTTPHeaderField: "x-nessie-payroll-self-assignment")
+    }
+    if url.path.hasPrefix("/api/v1/finance/cash/receipts/"), UUID(uuidString: url.lastPathComponent) != nil {
+      request.setValue("3", forHTTPHeaderField: "x-nessie-finance-receipt-detail")
+    }
   }
 
-  func cachedPage(_ path: String) -> ChatValue? {
-    ChatReadCache.shared.cachedPage(generation: generation, path: path)
+  /// Persistent team- and principal-scoped key used to isolate disk cache entries across launches.
+  var cacheScope: String {
+    [endpoint.absoluteString, userID, organizationID, teamID].joined(separator: "|")
+  }
+
+  /// Admin (`/admin*`) and Finance (`/finance*`) routes never use native delta caching or disk persistence.
+  var allowsDeltaCache: Bool {
+    !isAdminPage
+      && path != "/admin" && !path.hasPrefix("/admin/")
+      && path != "/finance" && !path.hasPrefix("/finance/")
+  }
+
+  /// Synchronously reads the last cached `data` payload (memory or disk) for this scope and API path
+  /// so screens paint immediately on revisit or cold launch and delta-refresh in the background.
+  func cachedGet(_ path: String) -> ChatValue? {
+    cachedPage(path)?["data"]
+  }
+
+  func cachedPage(_ path: String, method: String = "GET", body: [String: Any]? = nil) -> ChatValue? {
+    guard allowsDeltaCache else { return nil }
+    return ChatReadCache.shared.record(scope: cacheScope, path: path, method: method, body: body)?.value
+  }
+
+  func cachedSyncAt(_ path: String) -> String? {
+    guard allowsDeltaCache else { return nil }
+    return ChatReadCache.shared.record(scope: cacheScope, path: path)?.syncAt
   }
 
   func resolveCachedRead(path: String, method: String, body: [String: Any]?) -> ChatValue? {
-    guard method == "GET", body == nil else { return nil }
-    return ChatReadCache.shared.freshPage(generation: generation, path: path)
+    guard allowsDeltaCache else { return nil }
+    return ChatReadCache.shared.freshRecord(
+      scope: cacheScope, generation: generation, path: path, method: method, body: body
+    )?.value
   }
 
-  func recordExchange(path: String, method: String, body: [String: Any]?, decoded: ChatValue) {
-    if method == "GET", body == nil {
-      ChatReadCache.shared.store(generation: generation, path: path, value: decoded)
-    } else if method != "GET" {
-      ChatReadCache.shared.noteMutation(generation: generation)
+  func cachedRecord(path: String, method: String, body: [String: Any]?) -> ChatReadCache.Record? {
+    guard allowsDeltaCache else { return nil }
+    return ChatReadCache.shared.record(scope: cacheScope, path: path, method: method, body: body)
+  }
+
+  func noteMutation() {
+    ChatReadCache.shared.noteMutation(generation: generation)
+  }
+
+  func noteMutationBeforeWrite(path: String, method: String) {
+    let upper = method.uppercased()
+    guard upper != "GET", !ChatReadCache.isReadOnlyPost(path: path, method: upper) else { return }
+    ChatReadCache.shared.noteMutation(generation: generation)
+  }
+
+  func attachDeltaHeaders(
+    to request: inout URLRequest,
+    path: String,
+    method: String,
+    body: [String: Any]?,
+    cached: ChatReadCache.Record?,
+    includeValidators: Bool = true
+  ) {
+    guard allowsDeltaCache, ChatReadCache.isCacheable(path: path, method: method) else { return }
+    request.setValue("1", forHTTPHeaderField: "X-Nessie-Native-Delta")
+    guard includeValidators, let cached else { return }
+    if let etag = cached.etag, !etag.isEmpty {
+      request.setValue(etag, forHTTPHeaderField: "If-None-Match")
+    }
+    if let base = cached.deltaBase, !base.isEmpty {
+      request.setValue(base, forHTTPHeaderField: "X-Nessie-Delta-Base")
     }
   }
 
-  func evictReadFailure(path: String, status: Int) {
+  func resolveDeltaResponse(
+    path: String,
+    method: String,
+    body: [String: Any]?,
+    status: Int,
+    headers: [AnyHashable: Any],
+    data: Data,
+    cached: ChatReadCache.Record?,
+    requestStartedAt: TimeInterval = Date().timeIntervalSinceReferenceDate,
+    requestEpoch: UInt64? = nil
+  ) -> ChatValue? {
+    guard isActive else { return nil }
+    let header: (String) -> String? = { name in
+      for (key, value) in headers {
+        if String(describing: key).caseInsensitiveCompare(name) == .orderedSame {
+          let text = String(describing: value).trimmingCharacters(in: .whitespacesAndNewlines)
+          return text.isEmpty ? nil : text
+        }
+      }
+      return nil
+    }
+    let etag = header("ETag")
+    let deltaHash = header("X-Nessie-Delta-Hash")
+    let deltaBase = header("X-Nessie-Delta-Base")
+    let deltaMode = header("X-Nessie-Delta-Mode")?.lowercased()
+    let baseHash = header("X-Nessie-Delta-Base-Hash")
+    let syncAt = header("X-Nessie-Sync-At")
+    let targetHash = deltaHash ?? NativeDeltaCodec.parseEtagHash(etag)
+
+    if status == 304 || deltaMode == "not-modified" {
+      guard let cached else { return nil }
+      return ChatReadCache.shared.touch(
+        scope: cacheScope, generation: generation, path: path, method: method, body: body,
+        deltaBase: deltaBase, syncAt: syncAt, expectedEtag: cached.etag, expectedHash: cached.contentHash,
+        now: requestStartedAt, expectedEpoch: requestEpoch
+      )
+    }
+
+    let decoded: ChatValue
+    if data.isEmpty {
+      decoded = .null
+    } else if let parsed = try? JSONDecoder().decode(ChatValue.self, from: data) {
+      decoded = parsed
+    } else {
+      return nil
+    }
+
+    if deltaMode == "patch" {
+      guard let cached else { return nil }
+      if let expectedBase = baseHash, let localHash = cached.contentHash, expectedBase != localHash {
+        ChatReadCache.shared.evict(scope: cacheScope, path: path, method: method, body: body)
+        return nil
+      }
+      guard let merged = NativeDeltaCodec.applyDelta(base: cached.value, patch: decoded) else {
+        ChatReadCache.shared.evict(scope: cacheScope, path: path, method: method, body: body)
+        return nil
+      }
+      let mergedHash = NativeDeltaCodec.canonicalHash(merged)
+      if let targetHash, targetHash != mergedHash {
+        ChatReadCache.shared.evict(scope: cacheScope, path: path, method: method, body: body)
+        return nil
+      }
+      let effectiveEtag = etag ?? targetHash.map { "W/\"nd1-\($0)\"" }
+      ChatReadCache.shared.store(
+        scope: cacheScope, generation: generation, path: path, method: method, body: body,
+        value: merged, etag: effectiveEtag, deltaBase: deltaBase, contentHash: mergedHash, syncAt: syncAt,
+        now: requestStartedAt, expectedEpoch: requestEpoch
+      )
+      return merged
+    }
+
+    if allowsDeltaCache && ChatReadCache.isCacheable(path: path, method: method) {
+      let effectiveEtag = etag ?? targetHash.map { "W/\"nd1-\($0)\"" }
+      ChatReadCache.shared.store(
+        scope: cacheScope, generation: generation, path: path, method: method, body: body,
+        value: decoded, etag: effectiveEtag, deltaBase: deltaBase, contentHash: targetHash, syncAt: syncAt,
+        now: requestStartedAt, expectedEpoch: requestEpoch
+      )
+    }
+    return decoded
+  }
+
+  func evictReadFailure(
+    path: String, method: String = "GET", body: [String: Any]? = nil,
+    status: Int, renewalAttempted: Bool = false
+  ) {
     if status == 401 {
-      ChatReadCache.shared.retire(generation)
-    } else if status == 403 || status == 404 {
-      ChatReadCache.shared.evict(generation: generation, path: path)
+      // Routine token expiry retires in-memory freshness only; wipe disk only if renewal failed.
+      if renewalAttempted {
+        ChatReadCache.shared.retireScope(cacheScope, generation: generation)
+      } else {
+        ChatReadCache.shared.retire(generation)
+      }
+    } else if status == 404 || status == 410
+      || (status == 403 && (method.uppercased() == "GET" || ChatReadCache.isReadOnlyPost(path: path, method: method))) {
+      // Run subtree eviction even on non-cacheable paths (e.g. /messages?updatedSince=).
+      if allowsDeltaCache {
+        ChatReadCache.shared.evictSubtree(scope: cacheScope, path: path, method: method, body: body)
+      }
     }
+  }
+
+  func page(
+    _ path: String, _ method: String = "GET", _ body: [String: Any]? = nil,
+    forceNetwork: Bool = false, headers: [String: String] = [:]
+  ) async throws -> ChatValue {
+    try await pageWithSync(path, method, body, forceNetwork: forceNetwork, headers: headers).value
+  }
+
+  @discardableResult
+  func get(
+    _ path: String, _ method: String = "GET", _ body: [String: Any]? = nil,
+    forceNetwork: Bool = false, headers: [String: String] = [:]
+  ) async throws -> ChatValue {
+    try await page(path, method, body, forceNetwork: forceNetwork, headers: headers)["data"]
+  }
+
+  func pageWithSync(
+    _ path: String, _ method: String = "GET", _ body: [String: Any]? = nil,
+    forceNetwork: Bool = false, headers: [String: String] = [:]
+  ) async throws -> (value: ChatValue, syncAt: String?) {
+    noteMutationBeforeWrite(path: path, method: method)
+    defer { noteMutationBeforeWrite(path: path, method: method) }
+    if !forceNetwork, headers.isEmpty, let cached = resolveCachedRead(path: path, method: method, body: body) {
+      return (cached, cachedSyncAt(path))
+    }
+    let cached = cachedRecord(path: path, method: method, body: body)
+    let first = try await performDeltaRequest(
+      path: path, method: method, body: body, cached: cached, includeValidators: true, headers: headers
+    )
+    if let resolved = first.resolved {
+      return (resolved, first.syncAt ?? cachedSyncAt(path))
+    }
+    let recovered = try await performDeltaRequest(
+      path: path, method: method, body: body, cached: nil, includeValidators: false, headers: headers
+    )
+    guard let resolved = recovered.resolved else { throw URLError(.cannotDecodeContentData) }
+    return (resolved, recovered.syncAt)
+  }
+
+  private func performDeltaRequest(
+    path: String, method: String, body: [String: Any]?,
+    cached: ChatReadCache.Record?, includeValidators: Bool, headers: [String: String]
+  ) async throws -> (resolved: ChatValue?, syncAt: String?) {
+    let startedAt = Date().timeIntervalSinceReferenceDate
+    let requestEpoch = ChatReadCache.shared.currentEpoch()
+    var req = try buildRequest(path, method)
+    if let body {
+      req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+      req.httpBody = try JSONSerialization.data(withJSONObject: body)
+    }
+    for (key, value) in headers { req.setValue(value, forHTTPHeaderField: key) }
+    attachDeltaHeaders(
+      to: &req, path: path, method: method, body: body, cached: cached, includeValidators: includeValidators
+    )
+    let (data, http) = try await executeDeltaPayload(
+      for: req, path: path, allowNotModified: includeValidators && cached != nil, requestBody: body
+    )
+    let syncAt = http.value(forHTTPHeaderField: "X-Nessie-Sync-At")
+    let resolved = resolveDeltaResponse(
+      path: path, method: method, body: body, status: http.statusCode,
+      headers: http.allHeaderFields, data: data, cached: cached,
+      requestStartedAt: startedAt, requestEpoch: requestEpoch
+    )
+    return (resolved, syncAt)
   }
 }

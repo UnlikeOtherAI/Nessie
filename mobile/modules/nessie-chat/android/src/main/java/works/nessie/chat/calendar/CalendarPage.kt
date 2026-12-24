@@ -72,6 +72,9 @@ internal fun CalendarPage(session: PageSession) {
     RefreshVisiblePage(session, read.loading || directory.loading || hours.loading || actions.busy != null) {
         actions.refresh()
     }
+    if (!read.accessLost) InboxLive(session, "calendar:$path", 120_000L, read.loading || actions.busy != null) {
+        actions.refresh()
+    }
     var consumed by remember(session.route.address) { mutableStateOf(false) }
     var invited by remember(session.route.address, read.accessLost) { mutableStateOf<Int?>(null) }
     fun schedule() {

@@ -51,6 +51,10 @@ struct ProjectDashboardsListPage: View {
     }
     .navigationTitle(projectsText("navigation.tileLabels.dashboards"))
     .nessieToast($toast)
+    .modifier(ClientsInboxLive(
+      api: api, key: "dashboards:\(projectID)", interval: 60,
+      events: ["dashboard.updated", "directory.updated"]
+    ) { await reload() })
     .task(id: revision) { await reload() }
   }
 
@@ -126,6 +130,10 @@ struct ProjectDashboardDetailPage: View {
       cancelTitle: projectsText("common.cancel")
     ) { Task { await deleteDashboard() } }
     .nessieToast($toast)
+    .modifier(ClientsInboxLive(
+      api: api, key: "dashboard:\(dashboardID)", interval: 60,
+      events: ["dashboard.updated", "directory.updated"]
+    ) { await reload() })
     .task(id: revision) { await reload() }
   }
 
@@ -142,7 +150,7 @@ struct ProjectDashboardDetailPage: View {
         eyebrow: widget["kind"].text.uppercased()
       )
       if let data {
-        let rows = data["rows"].items
+        let rows = data["dataset"]["rows"].items.isEmpty ? data["rows"].items : data["dataset"]["rows"].items
         let primaryValue = data["value"].text.isEmpty ? data["formattedValue"].text : data["value"].text
         if !primaryValue.isEmpty {
           NessieStatTile(widget["title"].text, value: primaryValue, caption: data["subtitle"].text)
@@ -170,10 +178,16 @@ struct ProjectDashboardDetailPage: View {
     if case .loaded(let dash) = loader.phase {
       for widget in dash["widgets"].items {
         let widgetPath = "/api/v1/integrations/dashboard-widgets/" + ClientsLink.segment(widget.id) + "/data"
-        if let res = try? await api.get(widgetPath) {
-          widgetData[widget.id] = res
+        if widgetData[widget.id] == nil, let seeded = api.cachedGet(widgetPath) { widgetData[widget.id] = seeded }
+        do {
+          widgetData[widget.id] = try await api.get(widgetPath, forceNetwork: true)
+        } catch {
+          let status = (error as? ChatFailure)?.status ?? 0
+          if status == 403 || status == 404 || status == 410 { widgetData.removeValue(forKey: widget.id) }
         }
       }
+    } else {
+      widgetData.removeAll()
     }
   }
 

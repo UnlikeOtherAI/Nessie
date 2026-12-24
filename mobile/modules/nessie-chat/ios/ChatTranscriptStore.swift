@@ -1,17 +1,11 @@
 import SwiftUI
 
-/// What the transcript can honestly say about itself: it is still reading, it has read, or the
-/// first read failed. An empty room is `.ready` with no rows; it is never the same as `.loading`.
+/// Transcript load phase (`.ready` with empty rows is distinct from `.loading`).
 enum ChatTranscriptPhase: Equatable {
-  case loading
-  case ready
-  case failed(String)
+  case loading, ready, failed(String)
 }
 
-/// The messages of one conversation: the latest page, the older pages the person asked for, and
-/// the root message of a reply thread. One store belongs to one team-scoped API, one thread and
-/// one root. Every read is applied only when it is newer than the last one applied, so a slow
-/// answer can neither bring back old rows nor starve a newer one.
+/// Team-scoped transcript store with latest-page + scrolled-view delta merging.
 @MainActor
 final class ChatTranscriptStore: ObservableObject {
   let thread: String
@@ -32,6 +26,8 @@ final class ChatTranscriptStore: ObservableObject {
   private var refreshing: Task<Void, Never>?
   private var refreshToken = UUID()
   private var refreshAgain = false
+  private var forceFullResync = false
+  private var deltaSyncAt: String?
   private var cardTextRequests: [ChatCardTextRequest: Task<(text: String?, transient: Bool), Never>] = [:]
   private var cardTextRetryAfter: [ChatCardTextRequest: Date] = [:]
   private var cardTextOrder: [ChatCardTextRequest] = []
@@ -39,14 +35,8 @@ final class ChatTranscriptStore: ObservableObject {
   init(
     api: ChatAPI, thread: String, root: String?, remember: Bool, seed: ChatTranscriptPage?, fresh: Bool = false
   ) {
-    self.api = api
-    self.fresh = fresh
-    self.thread = thread
-    self.root = root
-    self.remember = remember
-    rows = seed?.messages ?? []
-    parent = seed?.parent
-    cursor = seed?.cursor
+    self.api = api; self.fresh = fresh; self.thread = thread; self.root = root; self.remember = remember
+    rows = seed?.messages ?? []; parent = seed?.parent; cursor = seed?.cursor; deltaSyncAt = seed?.syncAt
     phase = seed == nil ? .loading : .ready
   }
 
@@ -103,34 +93,119 @@ final class ChatTranscriptStore: ObservableObject {
     cardTextOrder.removeAll { $0 == request }
   }
 
-  /// Reads the latest page. Throws what the read threw; the phase records a first failure.
-  func refresh() async throws {
+  /// Reads the latest page or incremental delta covering all loaded messages (including scrolled
+  /// older pages so edits, deletions, reactions, and reply updates land in place).
+  func refresh(fullResync: Bool = false) async throws {
     requested += 1
     let request = requested
     let origin = api
     do {
-      let page = try await ChatTranscriptPage.read(api, thread: thread, root: root)
-      try Task.checkCancellation()
-      guard origin === api, api.isActive, request > applied else { return }
-      applied = request
-      apply(page)
+      if !fullResync, let syncAt = deltaSyncAt, !rows.isEmpty {
+        let oldest = rows.first?["createdAt"].text
+        let delta = try await ChatTranscriptPage.readDelta(
+          api, thread: thread, root: root, updatedSince: syncAt, fromCreatedAt: oldest
+        )
+        try Task.checkCancellation()
+        guard origin === api, api.isActive, request > applied else { return }
+        if delta.hasMore {
+          // More than 200 changes occurred; replace rows with fresh page + cursor so no hole forms.
+          let page = try await ChatTranscriptPage.read(api, thread: thread, root: root, forceNetwork: true)
+          try Task.checkCancellation()
+          guard origin === api, api.isActive, request > applied else { return }
+          applied = request
+          apply(page, replaceAll: true)
+          return
+        }
+        applied = request
+        applyDelta(messages: delta.messages, parent: delta.parent, syncAt: delta.syncAt)
+      } else {
+        let page = try await ChatTranscriptPage.read(api, thread: thread, root: root, forceNetwork: true)
+        try Task.checkCancellation()
+        guard origin === api, api.isActive, request > applied else { return }
+        applied = request
+        apply(page, replaceAll: fullResync)
+      }
     } catch {
       if origin !== api || Task.isCancelled || error is CancellationError { throw error }
-      if phase != .ready { phase = .failed(error.localizedDescription) }
+      let status = (error as? ChatFailure)?.status ?? 0
+      if status == 403 || status == 404 || status == 410 {
+        rows = []
+        parent = nil
+        cursor = nil
+        deltaSyncAt = nil
+        phase = .failed(error.localizedDescription)
+      } else if phase != .ready {
+        phase = .failed(error.localizedDescription)
+      }
       throw error
     }
   }
 
-  private func apply(_ page: ChatTranscriptPage) {
+  private func applyDelta(messages: [ChatValue], parent nextParent: ChatValue?, syncAt: String?) {
+    if let nextParent, parent != nextParent { parent = nextParent }
+    if !messages.isEmpty {
+      let next = Self.merged(messages, rows)
+      if rows != next { rows = next }
+    }
+    if let syncAt, !syncAt.isEmpty { deltaSyncAt = syncAt }
+    if remember {
+      let latestSlice = Array(rows.suffix(40))
+      let sliceHasMore = rows.count > latestSlice.count || cursor != nil
+      let sliceCursor: String?
+      if rows.count > latestSlice.count, let oldestInSlice = latestSlice.first {
+        sliceCursor = "\(oldestInSlice["createdAt"].text)|\(oldestInSlice.id)"
+      } else {
+        sliceCursor = cursor
+      }
+      let snapshot = ChatTranscriptPage(
+        thread: thread, root: root, messages: latestSlice,
+        parent: parent, cursor: sliceCursor, syncAt: deltaSyncAt
+      )
+      ChatSeeds.shared.remember(snapshot, generation: api.generation)
+      if !messages.isEmpty || deltaSyncAt != nil {
+        let basePath = ChatTranscriptPage.messagesPath(thread: thread, root: root)
+        let envelope: ChatValue = .object([
+          "data": .array(latestSlice),
+          "meta": .object([
+            "hasMore": .flag(sliceHasMore),
+            "nextCursor": sliceCursor.map(ChatValue.string) ?? .null,
+            "prevCursor": .null,
+          ]),
+        ])
+        ChatReadCache.shared.store(
+          scope: api.cacheScope, generation: api.generation, path: basePath,
+          value: envelope, etag: nil, deltaBase: nil, contentHash: nil, syncAt: deltaSyncAt
+        )
+      }
+    }
+    if phase != .ready { phase = .ready }
+    if !fresh { fresh = true }
+    recheckExpiredCardTexts()
+  }
+
+  private func apply(_ page: ChatTranscriptPage, replaceAll: Bool = false) {
     if remember { ChatSeeds.shared.remember(page, generation: api.generation) }
     if parent != page.parent { parent = page.parent }
     let fetched = page.messages
-    let keep = fetched.first.map { first in rows.filter { $0["createdAt"].text < first["createdAt"].text } } ?? []
+    let keep: [ChatValue]
+    if replaceAll {
+      keep = []
+    } else if let first = fetched.first {
+      let firstKey = (first["createdAt"].text, first.id)
+      keep = rows.filter { ($0["createdAt"].text, $0.id) < firstKey }
+    } else {
+      keep = []
+    }
     let next = Self.merged(fetched, keep)
     if rows != next { rows = next }
     if keep.isEmpty, cursor != page.cursor { cursor = page.cursor }
+    if keep.isEmpty || deltaSyncAt == nil, let syncAt = page.syncAt, !syncAt.isEmpty { deltaSyncAt = syncAt }
     if phase != .ready { phase = .ready }
     if !fresh { fresh = true }
+    recheckExpiredCardTexts()
+  }
+
+  private func recheckExpiredCardTexts() {
     // Reconnecting reads the transcript. Only expired misses can retry as a result of that read.
     let now = Date()
     let expired = cardTextRetryAfter.compactMap { $0.value <= now ? $0.key : nil }
@@ -142,14 +217,21 @@ final class ChatTranscriptStore: ObservableObject {
 
   /// Asks for a read and returns at once. Asks that arrive while one runs are folded into one more.
   func requestRefresh() {
+    requestRefresh(fullResync: false)
+  }
+
+  func requestRefresh(fullResync: Bool) {
     refreshAgain = true
+    if fullResync { forceFullResync = true }
     guard refreshing == nil else { return }
     let token = UUID()
     refreshToken = token
     refreshing = Task { [weak self] in
       while let store = self, store.refreshAgain, !Task.isCancelled {
         store.refreshAgain = false
-        try? await store.refresh()
+        let full = store.forceFullResync
+        store.forceFullResync = false
+        try? await store.refresh(fullResync: full)
       }
       if let store = self, store.refreshToken == token { store.refreshing = nil }
     }

@@ -140,7 +140,12 @@ struct ProjectDocsPage: View {
       if let sid = initialSpaceID, !sid.isEmpty {
         space = try await api.get("/api/v1/knowledge/spaces/" + ClientsLink.segment(sid))
       } else if let pid = projectID {
-        space = try await api.get("/api/v1/knowledge/projects/" + ClientsLink.segment(pid) + "/documents", "POST", [:])
+        let spaces = (try? await api.get("/api/v1/knowledge/spaces").items) ?? []
+        if let existing = spaces.first(where: { $0["projectId"].text == pid }) {
+          space = existing
+        } else {
+          space = try await api.get("/api/v1/knowledge/projects/" + ClientsLink.segment(pid) + "/documents", "POST", [:])
+        }
       } else {
         let spaces = try await api.get("/api/v1/knowledge/spaces").items
         guard let first = spaces.first else {
@@ -259,13 +264,21 @@ struct DocumentReaderSheet: View {
     error = nil
     defer { saving = false }
     do {
+      var headers: [String: String] = [:]
+      if case .number(let rawRev) = page["revision"] {
+        headers["If-Match"] = "\"\(Int(rawRev))\""
+      }
       _ = try await api.get("/api/v1/knowledge/pages/" + ClientsLink.segment(page.id), "PATCH", [
         "title": title.trimmingCharacters(in: .whitespacesAndNewlines),
         "body": bodyText
-      ])
+      ], headers: headers)
       onClose()
     } catch {
-      self.error = (error as? ChatFailure)?.message ?? projectsText("common.forms.actionFailed")
+      let failure = error as? ChatFailure
+      if failure?.status == 409 {
+        _ = try? await api.get("/api/v1/knowledge/pages/" + ClientsLink.segment(page.id), forceNetwork: true)
+      }
+      self.error = failure?.message ?? projectsText("common.forms.actionFailed")
     }
   }
 }

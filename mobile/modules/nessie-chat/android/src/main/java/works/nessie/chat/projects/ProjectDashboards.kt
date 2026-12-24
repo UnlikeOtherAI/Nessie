@@ -143,6 +143,7 @@ internal fun ProjectDashboardDetailPage(session: PageSession, projectId: String,
                 onRetry = actions::refresh,
             )
             else -> {
+                if (!read.accessLost) InboxLive(session, "dashboard:$dashboardId", 60_000L, read.loading) { actions.refresh() }
                 val data = read.value ?: return@NessieScreen
                 val desc = data.dashboard.text("description")
                 if (desc.isNotEmpty()) {
@@ -159,7 +160,9 @@ internal fun ProjectDashboardDetailPage(session: PageSession, projectId: String,
                                     eyebrow = widget.text("kind").ifEmpty { null },
                                 )
                                 val value = payload?.text("value").orEmpty()
-                                val rows = payload?.rows("rows").orEmpty()
+                                val rows = payload?.obj("dataset")?.rows("rows")
+                                    ?.ifEmpty { payload.rows("rows") }
+                                    .orEmpty()
                                 when {
                                     value.isNotEmpty() -> NessieText(value, role = NessieTextRole.Title)
                                     rows.isNotEmpty() -> rows.take(10).forEach { row ->

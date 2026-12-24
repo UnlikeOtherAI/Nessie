@@ -107,14 +107,34 @@ export class ChatSession {
       throw chatHttpError(error)
     }
   }
-  async page(path: string, method = 'GET', body?: unknown) {
+  async page(
+    path: string,
+    method = 'GET',
+    body?: unknown,
+    opts?: { cacheMode?: 'default' | 'cache-only' | 'force-network'; ifMatch?: string },
+  ) {
     const wire = await this.perform({
-      kind: 'json', path, method, errorDetail: '1', ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      kind: 'json',
+      path,
+      method,
+      errorDetail: '1',
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      ...(opts?.cacheMode ? { cacheMode: opts.cacheMode } : {}),
+      ...(opts?.ifMatch ? { ifMatch: opts.ifMatch } : {}),
     })
     return wire ? JSON.parse(wire) : null
   }
-  async request(path: string, method: string, body?: unknown) { return (await this.page(path, method, body))?.data }
-  get(path: string) { return this.request(path, 'GET') }
+  async request(
+    path: string,
+    method: string,
+    body?: unknown,
+    opts?: { cacheMode?: 'default' | 'cache-only' | 'force-network'; ifMatch?: string },
+  ) {
+    return (await this.page(path, method, body, opts))?.data
+  }
+  get(path: string, opts?: { cacheMode?: 'default' | 'cache-only' | 'force-network'; ifMatch?: string }) {
+    return this.request(path, 'GET', undefined, opts)
+  }
   async directMessagePath(userId: string): Promise<string> {
     if (!uuid.test(userId)) throw new Error()
     const channel: Row | null = await this.request('/api/v1/messaging/dm/' + encodeURIComponent(userId), 'POST', {})

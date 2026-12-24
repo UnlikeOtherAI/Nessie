@@ -76,6 +76,10 @@ struct FamilyListPage: View {
       photo = nil
       Task { await sendPhoto(selected, list: list) }
     }
+    .modifier(ClientsInboxLive(
+      api: api, key: "family-list:\(boardID)", interval: 60,
+      events: ["task.updated", "task.activity", "board.updated", "directory.updated"]
+    ) { await model.load(api, boardID: boardID) })
     .task { await model.load(api, boardID: boardID) }
   }
 

@@ -17,6 +17,7 @@ struct ClientsInboxReader: View {
   @State private var contextErrors: [String: String] = [:]
   @State private var firstDeliveries: [String: String] = [:]
   @State private var earlier: [ChatValue] = []
+  @State private var earlierCursors: [String] = []
   @State private var cursor = ""
   @State private var ticketAnchor: String?
   @State private var error = ""
@@ -270,19 +271,24 @@ struct ClientsInboxReader: View {
     let generation = UUID()
     readGeneration = generation
     do {
-      let value = try await api.get(base)
+      let value = try await api.get(base, forceNetwork: true)
       guard !Task.isCancelled, generation == readGeneration, grant == revision, api.isActive else { return }
+      let changed = value != detail
       if transcriptGrant != revision {
         earlier = []
+        earlierCursors = []
         seen = ""
         contextEpoch += 1
-      } else if value["conversation"]["contact"] != conversation["contact"] {
+      } else if changed {
         contextEpoch += 1
       }
       detail = value
       transcriptGrant = revision
       error = ""
       if earlier.isEmpty { cursor = value["nextMessagesCursor"].text }
+      if !earlierCursors.isEmpty {
+        await refreshEarlierPages(revision: revision, generation: generation)
+      }
       if !client {
         reconcileFirstDeliveries()
         if phase == .active, permissions["canReply"].yes, let inbound = messages.last(where: { $0["kind"].text == "inbound" }),
@@ -295,7 +301,7 @@ struct ClientsInboxReader: View {
     } catch {
       guard !Task.isCancelled, generation == readGeneration, grant == revision else { return }
       if inboxAccessLost(error) {
-        detail = .null; earlier = []; cursor = ""; context = [:]; contextErrors = [:]; ticketAnchor = nil
+        detail = .null; earlier = []; earlierCursors = []; cursor = ""; context = [:]; contextErrors = [:]; ticketAnchor = nil
         transcriptGrant = revision
       }
       self.error = error.localizedDescription
@@ -322,7 +328,7 @@ struct ClientsInboxReader: View {
     await withTaskGroup(of: (String, Result<ChatValue, Error>).self) { group in
       for (key, path) in paths {
         group.addTask { [api] in
-          do { return (key, .success(try await api.get(path))) }
+          do { return (key, .success(try await api.get(path, forceNetwork: true))) }
           catch { return (key, .failure(error)) }
         }
       }
@@ -355,6 +361,21 @@ struct ClientsInboxReader: View {
     firstDeliveries = first
   }
 
+  @MainActor private func refreshEarlierPages(revision: ClientsGrant, generation: UUID) async {
+    var updatedByID: [String: ChatValue] = [:]
+    for pageCursor in earlierCursors {
+      guard !Task.isCancelled, generation == readGeneration, grant == revision, api.isActive else { return }
+      if let page = try? await api.get(inboxPath(base + "/messages", ["before": pageCursor]), forceNetwork: true) {
+        for item in page["messages"].items where !item.id.isEmpty {
+          updatedByID[item.id] = item
+        }
+      }
+    }
+    guard !updatedByID.isEmpty, generation == readGeneration, grant == revision else { return }
+    let refreshed = earlier.map { updatedByID[$0.id] ?? $0 }
+    if refreshed != earlier { earlier = refreshed }
+  }
+
   @MainActor private func loadEarlier() async {
     guard admitted && !busy else { return }
     let revision = grant
@@ -364,6 +385,7 @@ struct ClientsInboxReader: View {
     do {
       let page = try await api.get(inboxPath(base + "/messages", ["before": before]))
       guard grant == revision, admitted, cursor == before, conversation != .null else { return }
+      if !before.isEmpty && !earlierCursors.contains(before) { earlierCursors.append(before) }
       let ids = Set(earlier.map(\.id))
       earlier = page["messages"].items.filter { !ids.contains($0.id) } + earlier
       cursor = page["nextCursor"].text

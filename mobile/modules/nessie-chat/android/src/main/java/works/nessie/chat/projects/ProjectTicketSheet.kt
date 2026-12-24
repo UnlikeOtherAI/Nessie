@@ -42,14 +42,17 @@ internal fun ProjectTicketSheet(
     var newStep by remember { mutableStateOf("") }
     var newComment by remember { mutableStateOf("") }
     var loading by remember(taskId) { mutableStateOf(taskId != null) }
+    var loadFailed by remember(taskId) { mutableStateOf(false) }
 
     LaunchedEffect(taskId, actions.version) {
         if (taskId == null) {
             loading = false
+            loadFailed = false
             return@LaunchedEffect
         }
         loading = true
-        runCatching {
+        loadFailed = false
+        try {
             val seg = segment(taskId)
             val task = session.projObj("/api/v1/tasks/$seg")
             title = task.text("title")
@@ -60,9 +63,16 @@ internal fun ProjectTicketSheet(
             storyPoints = task.optInt("storyPoints").takeIf { it > 0 }?.toString().orEmpty()
             taskKey = task.text("key")
             val checkResp = runCatching { session.projObj("/api/v1/tasks/$seg/checklist") }.getOrNull()
-            checklist = checkResp?.rows("items").orEmpty()
-            comments = task.rows("comments")
+            checklist = checkResp?.rows("steps")?.ifEmpty { checkResp.rows("items") }.orEmpty()
+            comments = runCatching { session.projRows("/api/v1/tasks/$seg/comments") }.getOrDefault(task.rows("comments"))
             activity = runCatching { session.projRows("/api/v1/tasks/$seg/activity") }.getOrDefault(emptyList())
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            loadFailed = true
+            if (error.accessLost) {
+                title = ""; detail = ""; checklist = emptyList(); comments = emptyList(); activity = emptyList()
+            }
         }
         loading = false
     }
@@ -78,10 +88,10 @@ internal fun ProjectTicketSheet(
         isPresented = true,
         onClose = onClose,
         size = NessieSheetSize.Large,
-        confirm = if (canWrite) {
+        confirm = if (canWrite && !loadFailed) {
             NessieSheetAction(
                 title = session.proj("common.save"),
-                enabled = title.trim().isNotEmpty() && actions.busy == null,
+                enabled = !loading && title.trim().isNotEmpty() && actions.busy == null,
                 isLoading = actions.busy == "save-ticket",
             ) {
                 val trimmed = title.trim()
@@ -245,7 +255,8 @@ private fun TicketChecklistSection(
             NessieEmptyState(session.proj("checklist.empty"), icon = NessieIconName.Checklist)
         } else {
             items.forEachIndexed { idx, item ->
-                val done = item.optBoolean("completed")
+                val done = item.optBoolean("completed") || item.text("completedAt").isNotEmpty()
+                val stepKey = item.text("key").ifEmpty { item.id }
                 NessieChoiceRow(
                     title = item.text("title"),
                     isSelected = done,
@@ -259,7 +270,7 @@ private fun TicketChecklistSection(
                             session.exchange(
                                 "/api/v1/tasks/${segment(taskId)}/checklist",
                                 "PATCH",
-                                JSONObject().put("items", JSONArray(next)),
+                                JSONObject().put("action", "update").put("stepKey", stepKey).put("completed", !done),
                             )
                         }
                     },
@@ -294,7 +305,7 @@ private fun TicketChecklistSection(
                             session.exchange(
                                 "/api/v1/tasks/${segment(taskId)}/checklist",
                                 "PATCH",
-                                JSONObject().put("items", JSONArray(next)),
+                                JSONObject().put("action", "add").put("title", trimmed),
                             )
                         }
                     },

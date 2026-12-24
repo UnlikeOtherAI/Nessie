@@ -370,6 +370,11 @@ final class ChannelsHomeStore: ObservableObject {
     } catch is CancellationError {
     } catch {
       guard api.isActive, !Task.isCancelled else { return }
+      let status = (error as? ChatFailure)?.status ?? 0
+      if status == 403 || status == 404 || status == 410 {
+        data = nil
+        menu = nil
+      }
       problem = error.localizedDescription
     }
   }
@@ -413,8 +418,9 @@ final class ChannelsHomeStore: ObservableObject {
     column.snapshot = MenuColumnSnapshot(revision: (column.snapshot?.revision ?? 0) + 1, model: next.column)
   }
 
-  /// Coalesce bursts of events into one read.
+  /// Coalesce bursts of events into one forced network read (retaining delta validators).
   func scheduleReload(after delay: Duration = .milliseconds(400)) {
+    api?.noteMutation()
     pending?.cancel()
     pending = Task { [weak self] in
       try? await Task.sleep(for: delay)
@@ -424,9 +430,10 @@ final class ChannelsHomeStore: ObservableObject {
   }
 
   private static let refreshing: Set<String> = [
-    "message.new", "message.reply", "message.deleted", "thread.read", "directory.updated", "agent.updated",
-    "agent.spawned", "alert.created", "alert.read", "channel.updated", "channel.created",
-    "mail.account.updated", "mail.send.settled",
+    "message.new", "message.updated", "message.reply", "message.reply.meta", "message.deleted",
+    "message.disclosure.changed", "thread.read", "conversation.updated", "directory.updated",
+    "agent.updated", "agent.spawned", "alert.created", "alert.read",
+    "mail.account.updated", "mail.send.settled", "realtime.gap",
   ]
 
   private func listen() {
@@ -436,13 +443,17 @@ final class ChannelsHomeStore: ObservableObject {
         guard let self, let api = self.api, api.isActive else { return }
         do {
           // The delay resets only once events flow, so a stream that closes at once backs off.
-          try await api.channelEvents(after: lastEventID, connected: {}, receive: { [weak self] name, id, value in
-            guard let self else { return }
-            self.retryDelay = .seconds(1)
-            if !id.isEmpty { self.lastEventID = id }
-            let event = name.isEmpty ? value["type"].text : name
-            if Self.refreshing.contains(event) { self.scheduleReload() }
-          })
+          try await api.channelEvents(
+            after: lastEventID,
+            connected: { [weak self] in self?.scheduleReload(after: .milliseconds(100)) },
+            receive: { [weak self] name, id, value in
+              guard let self else { return }
+              self.retryDelay = .seconds(1)
+              if !id.isEmpty { self.lastEventID = id }
+              let event = name.isEmpty ? value["type"].text : name
+              if Self.refreshing.contains(event) { self.scheduleReload() }
+            }
+          )
         } catch is CancellationError {
           return
         } catch {

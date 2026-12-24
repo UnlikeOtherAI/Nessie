@@ -9,7 +9,10 @@ import {
   grantMessageDisclosure,
   grantScopeDisclosure,
 } from '../services/disclosure-grants.js'
-import { publishMessageDisclosureChanged } from '../services/disclosure-grant-realtime.js'
+import {
+  publishChannelDisclosureChanged,
+  publishMessageDisclosureChanged,
+} from '../services/disclosure-grant-realtime.js'
 import { prepareTeamMembershipSnapshot, consumeTeamMembershipSnapshot } from '@nessie/team-admin'
 import type { RouteDeps } from './types.js'
 
@@ -138,6 +141,26 @@ export const registerDisclosureGrantRoutes = (
 
     const { grantId } = routeParams(request.params, 'grantId')
     const now = new Date()
+    const [targetMessageGrant, targetScopeGrant] = await Promise.all([
+      prisma.disclosureGrant.findFirst({
+        where: {
+          id: grantId,
+          grantedByUserId: actorContext.actor.actorId,
+          organizationId: actorContext.tenant.organizationId,
+          revokedAt: null,
+        },
+        select: { messageId: true },
+      }),
+      prisma.scopeDisclosureGrant.findFirst({
+        where: {
+          id: grantId,
+          grantedByUserId: actorContext.actor.actorId,
+          organizationId: actorContext.tenant.organizationId,
+          revokedAt: null,
+        },
+        select: { destinationChannelId: true },
+      }),
+    ])
     const [messageGrants, scopeGrants] = await Promise.all([
       // Your share, your revoke. The filter was organisation-wide, which was
       // only ever safe because grant ids are not listed anywhere — an audit
@@ -166,6 +189,30 @@ export const registerDisclosureGrantRoutes = (
     if (messageGrants.count + scopeGrants.count === 0) {
       sendApiError(reply, 404, 'DISCLOSURE_GRANT_NOT_FOUND', 'Grant not found')
       return reply
+    }
+    if (messageGrants.count > 0 && targetMessageGrant?.messageId) {
+      try {
+        await publishMessageDisclosureChanged({
+          buildChannelRealtimeScopes,
+          messageId: targetMessageGrant.messageId,
+          prisma,
+          realtimeHub,
+        })
+      } catch (error) {
+        request.log.warn(error, 'Disclosure revocation committed but realtime notification failed')
+      }
+    }
+    if (scopeGrants.count > 0 && targetScopeGrant?.destinationChannelId) {
+      try {
+        await publishChannelDisclosureChanged({
+          buildChannelRealtimeScopes,
+          channelId: targetScopeGrant.destinationChannelId,
+          prisma,
+          realtimeHub,
+        })
+      } catch (error) {
+        request.log.warn(error, 'Scope disclosure revocation committed but realtime notification failed')
+      }
     }
     return createApiResponse({ revoked: true })
   })

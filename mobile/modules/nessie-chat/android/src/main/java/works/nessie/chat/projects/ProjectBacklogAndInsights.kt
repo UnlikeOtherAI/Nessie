@@ -107,7 +107,7 @@ internal fun ProjectBacklogPage(session: PageSession, projectId: String) {
                                                         session.exchange(
                                                             "/api/v1/tasks/iterations/${segment(iter.id)}",
                                                             "PATCH",
-                                                            JSONObject().put("status", "active"),
+                                                            JSONObject().put("action", "start"),
                                                         )
                                                         toast = NessieToast(session.proj("boardSettings.saved"))
                                                         actions.refresh()
@@ -124,7 +124,7 @@ internal fun ProjectBacklogPage(session: PageSession, projectId: String) {
                                                         session.exchange(
                                                             "/api/v1/tasks/iterations/${segment(iter.id)}",
                                                             "PATCH",
-                                                            JSONObject().put("status", "completed"),
+                                                            JSONObject().put("action", "complete"),
                                                         )
                                                         toast = NessieToast(session.proj("boardSettings.saved"))
                                                         actions.refresh()

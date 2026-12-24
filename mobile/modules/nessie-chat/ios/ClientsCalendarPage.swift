@@ -56,6 +56,10 @@ struct ClientsCalendarPage: View {
     }
     .navigationTitle(calendarText("title"))
     .refreshable { await load() }
+    .modifier(ClientsInboxLive(
+      api: api, key: "calendar:\(route)", interval: 120,
+      events: ["directory.updated"]
+    ) { await load() })
     .task(id: route + "#" + String(revision)) { await load() }
     .onChange(of: phase) { _, value in if value == .active { revision += 1 } }
     .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { now = $0 }
@@ -180,10 +184,17 @@ struct ClientsCalendarPage: View {
     loadID = id
     let request = address.request
     problem = nil
+    if week == .null, let cachedWeek = api.cachedGet(request) {
+      week = cachedWeek
+      if let cachedList = api.cachedGet("/api/v1/comms/calendars") { accounts = cachedList["accounts"].items }
+      loaded = request
+    }
     do {
-      async let directory = api.get("/api/v1/comms/calendars")
-      async let read = api.get(request)
-      async let settings = api.get("/api/v1/workflows/settings/scoped?scope=user&keys=person.workingHours")
+      async let directory = api.get("/api/v1/comms/calendars", forceNetwork: true)
+      async let read = api.get(request, forceNetwork: true)
+      async let settings = api.get(
+        "/api/v1/workflows/settings/scoped?scope=user&keys=person.workingHours", forceNetwork: true
+      )
       let (result, list) = try await (read, directory)
       let hours = try? await settings
       try Task.checkCancellation()
@@ -198,7 +209,11 @@ struct ClientsCalendarPage: View {
         schedule(slots.first?.lowerBound, guests: address["guest"] ?? "")
       }
     } catch {
-      if loadID == id && !Task.isCancelled && api.isActive { problem = error.localizedDescription }
+      if loadID == id && !Task.isCancelled && api.isActive {
+        let status = (error as? ChatFailure)?.status ?? 0
+        if status == 403 || status == 404 || status == 410 { week = .null; accounts = [] }
+        problem = error.localizedDescription
+      }
     }
   }
 }

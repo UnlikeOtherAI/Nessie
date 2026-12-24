@@ -1,7 +1,9 @@
 import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
+import { parseProjectId } from '@nessie/schemas'
 import { resolveLiveEntitlements } from '@nessie/runtime'
+import { publishDirectoryChange } from '../realtime/publish-invalidation.js'
 import {
   createProjectForUser,
   deleteProject,
@@ -174,6 +176,7 @@ export const registerProjectRoutes = (
       outcome: 'success',
     })
 
+    publishDirectoryChange(deps.realtimeHub, actorContext, { kind: 'project', id: parseProjectId(project.id) })
     return reply.code(201).send(
       createApiResponse(ProjectRecordSchema.parse(project)),
     )
@@ -272,6 +275,7 @@ export const registerProjectRoutes = (
     const [record] = await withProjectSharedTeams(prisma, {
       teamId: selectedTeamIdOf(actorContext.tenant), userId: actorContext.actor.actorId,
     }, [toProjectRecord(updatedProject)])
+    publishDirectoryChange(deps.realtimeHub, actorContext, { kind: 'project', id: parseProjectId(updatedProject.id) })
     return createApiResponse(ProjectRecordSchema.parse(record))
   })
 

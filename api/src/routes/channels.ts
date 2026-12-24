@@ -1,7 +1,8 @@
 import { routeParams, scalarQuery } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
-import { isAdminActor, SetChannelMuteRequestSchema } from '@nessie/schemas'
+import { isAdminActor, parseChannelId, SetChannelMuteRequestSchema } from '@nessie/schemas'
+import { publishDirectoryChange, publishUserDirectoryChange } from '../realtime/publish-invalidation.js'
 
 import {
   ChannelRecordSchema,
@@ -203,6 +204,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       metadata: { muted: updated.muted, setting: 'notifications' },
     })
 
+    publishUserDirectoryChange(deps.realtimeHub, actorContext, { kind: 'channel', id: parseChannelId(channelId) })
     return createApiResponse({ muted: updated.muted })
   })
 
@@ -261,6 +263,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       return reply
     }
 
+    publishDirectoryChange(deps.realtimeHub, actorContext, { kind: 'channel', id: parseChannelId(channel.id) })
     return createApiResponse(ChannelRecordSchema.parse(channel))
   })
 
@@ -291,6 +294,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       outcome: 'success',
       metadata: { archived: true },
     })
+    publishDirectoryChange(deps.realtimeHub, actorContext, { kind: 'channel', id: parseChannelId(channel.id) })
     return createApiResponse(ChannelRecordSchema.parse(channel))
   })
 

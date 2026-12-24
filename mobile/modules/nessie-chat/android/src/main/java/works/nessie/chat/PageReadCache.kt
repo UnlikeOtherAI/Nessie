@@ -28,11 +28,16 @@ internal object PageReadCache {
     private val entries = LinkedHashMap<CacheKey, Entry>(64, 0.75f, true)
     private val lastMutationAt = mutableMapOf<String, Long>()
 
+    private val EXCLUDED_SITES = listOf(
+        "Finance", "MailConversation", "DevSessionAccess", "DevDeepTest",
+        "AccountsConnect", "AccountsWhatsApp", "ContactImport",
+        "ClientInboxAnnotations", "ConversationCards",
+    )
+
     internal fun isCacheable(scope: PageCacheScope?, site: String): Boolean {
         if (scope == null || scope.generation.isEmpty()) return false
-        val path = scope.address.substringBefore('?').substringBefore('#')
-        if (path == "/finance" || path.startsWith("/finance/") || path == "/admin/finance") return false
-        if (site.contains("Finance", ignoreCase = true)) return false
+        if (NativeDeltaHttp.isExcludedAddress(scope.address)) return false
+        if (EXCLUDED_SITES.any { site.contains(it, ignoreCase = true) }) return false
         return true
     }
 

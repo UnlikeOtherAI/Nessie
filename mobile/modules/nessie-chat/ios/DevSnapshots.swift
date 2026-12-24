@@ -37,7 +37,7 @@ actor DevSnapshots {
   }
 
   func read(_ api: ChatAPI, _ path: String) -> ChatValue? {
-    guard api.isActive, !Task.isCancelled else { return nil }
+    guard api.isActive, api.allowsDeltaCache, !Task.isCancelled else { return nil }
     let url = file(api, path)
     guard let info = try? url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey]),
       let modified = info.contentModificationDate,
@@ -84,12 +84,12 @@ actor DevSnapshots {
       let value: ChatValue
       if let request { value = try await request() } else if path.hasSuffix("/transcript") {
         let cursor = read(api, path)?["cursor"].count ?? 0
-        value = try await api.get(path + "?after=" + String(cursor))
-      } else { value = try await api.get(path) }
+        value = try await api.get(path + "?after=" + String(cursor), forceNetwork: true)
+      } else { value = try await api.get(path, forceNetwork: true) }
       try Task.checkCancellation()
       guard api.isActive else { throw CancellationError() }
       let merged = DevSync.refresh(read(api, path), value, path: path)
-      if tickets[url.path] == ticket { save(merged, to: url) }
+      if api.allowsDeltaCache, tickets[url.path] == ticket { save(merged, to: url) }
       return merged
     } catch {
       if api.isActive, let failure = error as? ChatFailure,
@@ -117,7 +117,7 @@ actor DevSnapshots {
     try Task.checkCancellation()
     guard api.isActive else { throw CancellationError() }
     if cursor.isEmpty && response["item"].id != id { throw URLError(.badServerResponse) }
-    if let stored = read(api, path), stored["environmentId"] == environment {
+    if api.allowsDeltaCache, let stored = read(api, path), stored["environmentId"] == environment {
       save(DevExpanded.apply(response, row: row, cursor: cursor, to: stored), to: file(api, path))
     }
     return response
@@ -127,7 +127,7 @@ actor DevSnapshots {
     let page = try await api.get(ClientsLink.api(path, ["before": cursor]))
     try Task.checkCancellation()
     guard api.isActive else { throw CancellationError() }
-    if let current = read(api, path), current["olderCursor"].text == cursor,
+    if api.allowsDeltaCache, let current = read(api, path), current["olderCursor"].text == cursor,
       current["session"].id == page["session"].id {
       let merged = current.devReplacing([
         "entries": DevSync.join(page["entries"].items, current["entries"].items), "olderCursor": page["olderCursor"]
@@ -146,7 +146,7 @@ actor DevSnapshots {
       throw CancellationError()
     }
     let merged = DevSync.prepend(page, to: current)
-    save(DevSync.prepend(page, to: saved ?? current), to: file(api, path))
+    if api.allowsDeltaCache { save(DevSync.prepend(page, to: saved ?? current), to: file(api, path)) }
     return merged
   }
 }

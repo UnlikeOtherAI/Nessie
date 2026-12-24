@@ -171,6 +171,9 @@ internal fun ProjectBoardPage(session: PageSession, projectId: String) {
 
     val read = readPage(projectId to selectedBoardId, actions.version) {
         val entry = session.projObj("/api/v1/tasks/projects/$seg")
+        if (entry.text("access") == "limited") {
+            NativeReadCache.shared.evictSubtree(session.cacheScope, "/api/v1/tasks/projects/$seg")
+        }
         val project = entry.obj("project").takeIf { it.id.isNotEmpty() } ?: entry
         val boards = session.projRows("/api/v1/tasks/projects/$seg/boards")
         val chosen = boards.firstOrNull { it.id == selectedBoardId }
@@ -185,6 +188,7 @@ internal fun ProjectBoardPage(session: PageSession, projectId: String) {
         val canWrite = !archived && (project.optBoolean("viewerCanWrite") || entry.text("access") == "full")
         ProjectBoardData(project, boards, chosen, tasks, canWrite)
     }
+    if (!read.accessLost) InboxLive(session, "board:$projectId:$selectedBoardId", 60_000L, read.loading) { actions.refresh() }
 
     val activeBoard = read.value?.activeBoard
     val title = activeBoard?.let { session.projBoardName(it) }

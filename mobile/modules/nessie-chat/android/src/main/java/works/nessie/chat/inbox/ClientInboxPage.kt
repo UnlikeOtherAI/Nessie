@@ -58,7 +58,7 @@ private fun InboxQueue(session: PageSession, actions: PageActions) {
     }
     var search by remember(query["search"]) { mutableStateOf(query["search"].orEmpty()) }
     val grant = LocalGrantRevision.current
-    var depth by remember(query, sort, grant, actions.version) { mutableIntStateOf(1) }
+    var depth by remember(query, sort) { mutableIntStateOf(1) }
     var activity by remember(query) { mutableIntStateOf(0) }
     val args = mutableMapOf<String, String?>("state" to state.takeUnless { it == "all" }, "view" to view,
         "sort" to sort, "groupBy" to "sender".takeIf { query["lifecycle"] == null },
@@ -82,7 +82,7 @@ private fun InboxQueue(session: PageSession, actions: PageActions) {
         loaded.values.toList() to next
     }
     if (!read.accessLost) InboxLive(session, path, 15_000L, read.loading || actions.busy != null) { activity++ }
-    val endpoints = readPage(CLIENT_ENDPOINTS, actions.version) { session.get(CLIENT_ENDPOINTS) }
+    val endpoints = readPage(CLIENT_ENDPOINTS, actions.version + activity) { session.get(CLIENT_ENDPOINTS) }
     var composing by remember(query) { mutableStateOf(false) }
 
     val filters = if ("sort" in query) query + ("sort" to sort) else query

@@ -1,3 +1,4 @@
+import { selectedTeamIdOf } from '@nessie/db'
 import {
   CommsContactListDeleteInputSchema,
   CommsContactListInputSchema,
@@ -21,6 +22,7 @@ import {
   readContactList,
 } from '../../services/comms/contact-lists/service.js'
 import { visibleCommsTeamIds } from '../../services/comms/access.js'
+import { publishContactChange } from '../../services/comms/contacts/realtime.js'
 import { resolveCommsConversationScope } from '../../services/comms/conversation-query.js'
 import type { RouteDeps } from '../types.js'
 import type { ContactRouteHelpers } from './contacts.js'
@@ -85,6 +87,8 @@ export const registerCommsContactListRoutes = (
     if (!actor || !body || !scope) return reply
     try {
       const list = await createContactList(contacts, actor, scope, body.name)
+      const teamId = selectedTeamIdOf(actor.tenant) ?? scope.teamIds[0]!
+      void publishContactChange(deps.realtimeHub, scope.organizationId, teamId).catch(() => {})
       return reply.code(201).send(createApiResponse(CommsContactListSchema.parse(list)))
     } catch (error) {
       if (helpers.sendKnownError(reply, error)) return reply
@@ -99,9 +103,10 @@ export const registerCommsContactListRoutes = (
     const scope = actor && body && await scopeFor(actor, reply)
     if (!actor || !params || !body || !scope) return reply
     try {
-      return createApiResponse(CommsContactListSchema.parse(
-        await renameContactList(contacts, actor, scope, params.id, body.name),
-      ))
+      const renamed = await renameContactList(contacts, actor, scope, params.id, body.name)
+      const teamId = selectedTeamIdOf(actor.tenant) ?? scope.teamIds[0]!
+      void publishContactChange(deps.realtimeHub, scope.organizationId, teamId).catch(() => {})
+      return createApiResponse(CommsContactListSchema.parse(renamed))
     } catch (error) {
       if (helpers.sendKnownError(reply, error)) return reply
       throw error
@@ -116,6 +121,8 @@ export const registerCommsContactListRoutes = (
     if (!actor || !params || !body || !scope) return reply
     try {
       await deleteContactList(contacts, actor, scope, params.id)
+      const teamId = selectedTeamIdOf(actor.tenant) ?? scope.teamIds[0]!
+      void publishContactChange(deps.realtimeHub, scope.organizationId, teamId).catch(() => {})
       return reply.code(204).send()
     } catch (error) {
       if (helpers.sendKnownError(reply, error)) return reply
@@ -131,9 +138,10 @@ export const registerCommsContactListRoutes = (
       const scope = actor && body && await scopeFor(actor, reply)
       if (!actor || !params || !body || !scope) return reply
       try {
-        return createApiResponse(CommsContactListMembersResultSchema.parse(
-          await change(contacts, actor, scope, params.id, body.recordIds),
-        ))
+        const result = await change(contacts, actor, scope, params.id, body.recordIds)
+        const teamId = selectedTeamIdOf(actor.tenant) ?? scope.teamIds[0]!
+        void publishContactChange(deps.realtimeHub, scope.organizationId, teamId).catch(() => {})
+        return createApiResponse(CommsContactListMembersResultSchema.parse(result))
       } catch (error) {
         if (helpers.sendKnownError(reply, error)) return reply
         throw error

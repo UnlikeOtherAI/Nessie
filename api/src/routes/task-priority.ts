@@ -2,7 +2,7 @@ import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import { isAdminActor, TaskIdSchema, type AuthorizedActionContext } from '@nessie/schemas'
-import { setTicketPriority } from '@nessie/team-admin'
+import { publishTaskUpdated, setTicketPriority, taskTeamScope } from '@nessie/team-admin'
 import { SetTaskPriorityBodySchema } from '../contracts/tasks-board.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { taskEventOriginFor } from '../lib/task-event-origin.js'
@@ -31,6 +31,11 @@ export function registerTaskPriorityRoute(
     const result = await setTicketPriority(prisma, triageViewer(actor), task, body, taskEventOriginFor(request))
     if (result === 'forbidden') return sendApiError(reply, 403, 'TASK_READ_ONLY', 'You cannot change this priority.')
     if (result === 'stale') return sendApiError(reply, 409, 'TASK_REVISION_CHANGED', 'Read the current ticket before saving.')
+    await publishTaskUpdated(deps.realtimeHub, [await taskTeamScope(prisma, {
+      organizationId: actor.tenant.organizationId,
+      taskId,
+      fallbackTeamId: selectedTeamIdOf(actor.tenant),
+    })], taskId, task.status)
     return createApiResponse({ id: taskId, priority: body.priority, updatedAt: result.updatedAt })
   })
 }

@@ -66,6 +66,11 @@ class AndroidPagesModule : Module() {
                 DevSnapshots.clear(requireNotNull(appContext.reactContext))
                 ChannelsLaunchCache.clear(requireNotNull(appContext.reactContext))
                 PageReadCache.clear()
+                OutboxStore.clear()
+                OutboxOrder.clear()
+                val cacheRoot = java.io.File(requireNotNull(appContext.reactContext).noBackupFilesDir, "nessie-read-cache-v1")
+                NativeReadCache.shared.configureDiskRoot(cacheRoot)
+                NativeReadCache.shared.clearAllDisk()
             }
             update.apply()
         }
@@ -83,6 +88,9 @@ class AndroidPagesModule : Module() {
             DevSnapshots.retire(generation)
             ChannelsLaunchCache.retire(requireNotNull(appContext.reactContext), generation)
             PageReadCache.retire(generation)
+            NativeReadCache.shared.retire(generation)
+            OutboxStore.clear()
+            OutboxOrder.clear()
         }
         View(AndroidPageView::class) {
             Events("onAction")

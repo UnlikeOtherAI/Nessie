@@ -21,6 +21,7 @@ import { startHumanEmailConversation } from '../services/comms/email-start.js'
 import type { CommsMetaRuntime } from './comms/meta-runtime.js'
 import { CommsMailboxReplyError, markCommsMetaSeen, type CommsSmsRuntime } from '@nessie/team-admin'
 import { requireMailMutationRequest } from './connected-mail-route-context.js'
+import { publishCommsTeamHint } from '../realtime/publish-invalidation.js'
 import type { RouteDeps } from './types.js'
 
 const IdParamsSchema = z.object({ id: z.string().uuid() }).strict()
@@ -123,6 +124,7 @@ export const registerCustomerCommsReplyRoutes = (
         fileService: deps.fileService, publicAssetUrl: deps.config?.storage?.publicAssetUrl,
         realtime: { realtimeHub: deps.realtimeHub, buildChannelRealtimeScopes: deps.buildChannelRealtimeScopes },
       }, actor, params.id, input, input.composeMode === 'draft' ? emailMediaPersonForRequest(actor) : undefined)
+      publishCommsTeamHint(deps.realtimeHub, actor)
       return createApiResponse(result)
     } catch (error) {
       if (error instanceof EmailMediaError) return sendEmailMediaError(reply, error)
@@ -141,9 +143,12 @@ export const registerCustomerCommsReplyRoutes = (
     const input = parseInput(SmsConversationStartInputSchema, request.body, reply)
     if (!input) return reply
     try {
-      return createApiResponse(SmsConversationStartResultSchema.parse(
-        await startHumanSmsConversation({ prisma: deps.prisma, uoaIdentityDirectory: deps.uoaIdentityDirectory, sms,
-          assuranceResolver: deps.uoaAssuranceResolver }, actor, input)))
+      const started = await startHumanSmsConversation({
+        prisma: deps.prisma, uoaIdentityDirectory: deps.uoaIdentityDirectory, sms,
+        assuranceResolver: deps.uoaAssuranceResolver,
+      }, actor, input)
+      publishCommsTeamHint(deps.realtimeHub, actor)
+      return createApiResponse(SmsConversationStartResultSchema.parse(started))
     } catch (error) {
       if (error instanceof CommsSmsSendFailure) return sendApiError(reply, error.status, error.code, error.message)
       throw error

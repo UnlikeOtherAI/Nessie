@@ -21,24 +21,89 @@ struct ChatTranscriptPage {
   let messages: [ChatValue]
   let parent: ChatValue?
   let cursor: String?
+  let syncAt: String?
 
-  static func read(_ api: ChatAPI, thread: String, root: String?, before: String? = nil) async throws -> Self {
+  init(
+    thread: String, root: String?, messages: [ChatValue],
+    parent: ChatValue?, cursor: String?, syncAt: String? = nil
+  ) {
+    self.thread = thread
+    self.root = root
+    self.messages = messages
+    self.parent = parent
+    self.cursor = cursor
+    self.syncAt = syncAt
+  }
+
+  static func messagesPath(
+    thread: String, root: String?, before: String? = nil,
+    updatedSince: String? = nil, fromCreatedAt: String? = nil
+  ) -> String {
     let base = "/api/v1/messaging/threads/" + thread + "/messages"
     var components = URLComponents()
     var query: [URLQueryItem] = []
     if let root { query.append(.init(name: "rootMessageId", value: root)) }
     if let before { query.append(.init(name: "before", value: before)) }
+    if let updatedSince { query.append(.init(name: "updatedSince", value: updatedSince)) }
+    if let fromCreatedAt, !fromCreatedAt.isEmpty {
+      query.append(.init(name: "fromCreatedAt", value: fromCreatedAt))
+    }
     components.queryItems = query.isEmpty ? nil : query
-    let result = try await api.page(base + (components.string ?? ""))
+    return base + (components.string ?? "")
+  }
+
+  static func cached(_ api: ChatAPI, thread: String, root: String?) -> Self? {
+    let path = messagesPath(thread: thread, root: root)
+    guard let record = ChatReadCache.shared.record(scope: api.cacheScope, path: path) else { return nil }
+    let result = record.value
+    var ids = Set<String>()
+    let messages = result["data"].items.filter { ids.insert($0.id).inserted }.sorted {
+      ($0["createdAt"].text, $0.id) < ($1["createdAt"].text, $1.id)
+    }
+    let parent = root.flatMap { api.cachedGet("/api/v1/messaging/threads/\(thread)/messages/\($0)")?["message"] }
+    return Self(
+      thread: thread, root: root, messages: messages, parent: parent,
+      cursor: result["meta"]["hasMore"].yes ? result["meta"]["nextCursor"].text : nil,
+      syncAt: record.syncAt
+    )
+  }
+
+  static func read(
+    _ api: ChatAPI, thread: String, root: String?, before: String? = nil, forceNetwork: Bool = false
+  ) async throws -> Self {
+    let path = messagesPath(thread: thread, root: root, before: before)
+    let (result, syncAt) = try await api.pageWithSync(path, "GET", nil, forceNetwork: forceNetwork)
     var parent: ChatValue?
-    if let root, before == nil { parent = try await api.get(base + "/" + root)["message"] }
+    if let root, before == nil {
+      parent = try await api.get(
+        "/api/v1/messaging/threads/\(thread)/messages/\(root)", forceNetwork: forceNetwork
+      )["message"]
+    }
     try Task.checkCancellation()
     var ids = Set<String>()
     let messages = result["data"].items.filter { ids.insert($0.id).inserted }.sorted {
       ($0["createdAt"].text, $0.id) < ($1["createdAt"].text, $1.id)
     }
     return Self(thread: thread, root: root, messages: messages, parent: parent,
-      cursor: result["meta"]["hasMore"].yes ? result["meta"]["nextCursor"].text : nil)
+      cursor: result["meta"]["hasMore"].yes ? result["meta"]["nextCursor"].text : nil,
+      syncAt: syncAt)
+  }
+
+  static func readDelta(
+    _ api: ChatAPI, thread: String, root: String?, updatedSince: String, fromCreatedAt: String?
+  ) async throws -> (messages: [ChatValue], parent: ChatValue?, hasMore: Bool, syncAt: String?) {
+    let path = messagesPath(
+      thread: thread, root: root, updatedSince: updatedSince, fromCreatedAt: fromCreatedAt
+    )
+    let (result, syncAt) = try await api.pageWithSync(path, "GET", nil, forceNetwork: true)
+    var parent: ChatValue?
+    if let root {
+      parent = try await api.get(
+        "/api/v1/messaging/threads/\(thread)/messages/\(root)", forceNetwork: true
+      )["message"]
+    }
+    try Task.checkCancellation()
+    return (result["data"].items, parent, result["meta"]["hasMore"].yes, syncAt)
   }
 }
 
@@ -82,8 +147,9 @@ struct ChatConversation: View {
     if let page = api.preparedTranscript, page.thread == thread, page.root == root {
       seed = page
       seedIsFresh = true
-    } else if !inline, let page = ChatSeeds.shared.transcript(api.generation, thread: thread, root: root) {
-      // The messages from the last visit show at once; the first read replaces them.
+    } else if !inline, let page = ChatSeeds.shared.transcript(api.generation, thread: thread, root: root)
+      ?? ChatTranscriptPage.cached(api, thread: thread, root: root) {
+      // The messages from the last visit or disk cache show at once; the delta read updates them.
       seed = page
     }
     _store = StateObject(

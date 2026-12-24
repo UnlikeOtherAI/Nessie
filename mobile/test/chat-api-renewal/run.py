@@ -28,7 +28,8 @@ EXPECTED = [
     ("POST", UPLOAD, "Bearer renewed-download", "loopback", 1024 * 1024),
 ]
 SOURCES = [
-    "ChatAPI", "ChatWire", "Catalogue.generated", "ChatDrafts", "ChatDraftStore", "ChatSecretScan",
+    "ChatAPI", "ChatAPI+ReadCache", "ChatReadCache", "NativeDeltaCodec",
+    "ChatWire", "Catalogue.generated", "ChatDrafts", "ChatDraftStore", "ChatSecretScan",
 ]
 
 

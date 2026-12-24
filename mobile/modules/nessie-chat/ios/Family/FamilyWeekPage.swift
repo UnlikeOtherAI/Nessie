@@ -310,11 +310,18 @@ struct FamilyWeekPage: View {
   @MainActor private func load() async {
     let start = self.start
     let query = "?from=" + FamilyDay.iso(start) + "&to=" + FamilyDay.iso(FamilyDay.adding(days: 7, to: start))
+    let path = "/api/v1/comms/calendar/team-week" + query
+    if loaded == nil, let cached = api.cachedGet(path) {
+      let people = FamilyFace.all(cached)
+      phase = .loaded(Loaded(
+        start: start, week: cached, days: FamilyWeek.layout(cached, start: start), people: people,
+        faces: FamilyFace.byID(people), checkedAt: Date()))
+    }
     checking = true
     defer { if !Task.isCancelled { checking = false } }
     do {
       async let connect = offers()
-      let week = try await api.get("/api/v1/comms/calendar/team-week" + query)
+      let week = try await api.get(path, forceNetwork: true)
       let offered = await connect
       guard !Task.isCancelled, api.isActive, start == self.start else { return }
       offersCalendar = offered
@@ -326,8 +333,9 @@ struct FamilyWeekPage: View {
       showAdded()
     } catch {
       guard !Task.isCancelled, api.isActive, start == self.start else { return }
-      // A check that failed leaves the days that are showing, and says so.
-      if let shown = loaded, shown.start == start {
+      let status = (error as? ChatFailure)?.status ?? 0
+      // Clear visible state on definitive access denial; retain on transient errors.
+      if status != 403 && status != 404 && status != 410, let shown = loaded, shown.start == start {
         checkFailed = true
       } else {
         phase = .failed(familyText("calendar.weekError"))

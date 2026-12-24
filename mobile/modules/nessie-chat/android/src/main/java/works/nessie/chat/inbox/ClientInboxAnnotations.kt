@@ -9,10 +9,13 @@ internal data class InboxAnnotationsData(
 )
 
 @Composable
-internal fun readInboxAnnotations(session: PageSession, base: String, actions: PageActions): InboxAnnotationsData {
-    val records = readPage("$base/records", actions.version) { session.get("$base/records") }
-    val services = readPage("$base/service-requests", actions.version) { session.get("$base/service-requests") }
-    val suggestions = readPage("$base/crm-suggestions", actions.version) { session.get("$base/crm-suggestions") }
+internal fun readInboxAnnotations(
+    session: PageSession, base: String, actions: PageActions, liveVersion: Int = 0,
+): InboxAnnotationsData {
+    val v = actions.version + liveVersion
+    val records = readPageWithPolicy("$base/records", v, clearOnAccessLoss = true) { session.get("$base/records") }
+    val services = readPageWithPolicy("$base/service-requests", v, clearOnAccessLoss = true) { session.get("$base/service-requests") }
+    val suggestions = readPageWithPolicy("$base/crm-suggestions", v, clearOnAccessLoss = true) { session.get("$base/crm-suggestions") }
     return InboxAnnotationsData(records.value, services.value, suggestions.value)
 }
 

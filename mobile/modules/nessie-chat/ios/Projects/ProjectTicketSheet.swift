@@ -199,8 +199,10 @@ struct ProjectTicketSheet: View {
       let prio = task["priority"].text
       if !prio.isEmpty { priority = prio }
       if case .number(let pts) = task["storyPoints"] { storyPoints = String(Int(pts)) }
-      checklist = check?["items"].items ?? []
-      comments = comm?.items ?? []
+      let steps = check?["steps"].items ?? []
+      checklist = steps.isEmpty ? (check?["items"].items ?? []) : steps
+      let commentList = comm?["comments"].items ?? []
+      comments = commentList.isEmpty ? (comm?.items ?? []) : commentList
       activity = act?["items"].items ?? act?.items ?? []
     } catch {
       loadError = projectsText("board.tasksError")
@@ -237,7 +239,7 @@ struct ProjectTicketSheet: View {
   private func toggleChecklistItem(_ itemID: String, done: Bool) async {
     guard let id = taskID else { return }
     _ = try? await api.get("/api/v1/tasks/" + ClientsLink.segment(id) + "/checklist", "PATCH", [
-      "action": "toggle", "itemId": itemID, "done": done
+      "action": "update", "stepKey": itemID, "completed": done
     ])
     await load()
   }
@@ -247,7 +249,7 @@ struct ProjectTicketSheet: View {
     guard let id = taskID, !text.isEmpty else { return }
     newCheckItem = ""
     _ = try? await api.get("/api/v1/tasks/" + ClientsLink.segment(id) + "/checklist", "PATCH", [
-      "action": "add", "text": text
+      "action": "add", "title": text
     ])
     await load()
   }

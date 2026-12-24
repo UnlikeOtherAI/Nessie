@@ -35,6 +35,7 @@ final class ChatSessions: ObservableObject {
 
   static func clearCachedHome() {
     ChannelsHomeCache.shared.clearAll()
+    ChatReadCache.shared.clearAllDisk()
     Task { await DevSnapshots.shared.clear() }
   }
 

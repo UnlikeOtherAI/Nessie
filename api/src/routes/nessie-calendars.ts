@@ -17,6 +17,7 @@ import {
   updateEventForPerson,
   type NessieCalendarOutcome,
 } from '../services/nessie-calendars.js'
+import { publishDirectoryChange } from '../realtime/publish-invalidation.js'
 import type { RouteDeps } from './types.js'
 
 const REFUSALS = {
@@ -73,6 +74,7 @@ export const registerNessieCalendarRoutes = (app: FastifyInstance, deps: RouteDe
     if (!input) return reply
     const outcome = await createCalendarForPerson(prisma, actorContext, input)
     if (!answered(reply, outcome)) return reply
+    publishDirectoryChange(deps.realtimeHub, actorContext, { kind: 'calendar', id: outcome.value.id })
     reply.code(201)
     return createApiResponse(outcome.value)
   })
@@ -85,7 +87,9 @@ export const registerNessieCalendarRoutes = (app: FastifyInstance, deps: RouteDe
     const input = parseInput(NessieCalendarRenameSchema, request.body ?? {}, reply)
     if (!input) return reply
     const outcome = await renameCalendarForPerson(prisma, actorContext, calendarId, input.name)
-    return answered(reply, outcome) ? createApiResponse(outcome.value) : reply
+    if (!answered(reply, outcome)) return reply
+    publishDirectoryChange(deps.realtimeHub, actorContext, { kind: 'calendar', id: calendarId })
+    return createApiResponse(outcome.value)
   })
 
   app.delete('/api/v1/comms/calendars/:calendarId', async (request, reply) => {
@@ -94,7 +98,9 @@ export const registerNessieCalendarRoutes = (app: FastifyInstance, deps: RouteDe
     const calendarId = idOf(reply, routeParams(request.params).calendarId)
     if (!calendarId) return reply
     const outcome = await removeCalendarForPerson(prisma, actorContext, calendarId)
-    return answered(reply, outcome) ? createApiResponse(outcome.value) : reply
+    if (!answered(reply, outcome)) return reply
+    publishDirectoryChange(deps.realtimeHub, actorContext, { kind: 'calendar', id: calendarId })
+    return createApiResponse(outcome.value)
   })
 
   app.post('/api/v1/comms/calendars/:calendarId/events', async (request, reply) => {
@@ -106,6 +112,7 @@ export const registerNessieCalendarRoutes = (app: FastifyInstance, deps: RouteDe
     if (!input) return reply
     const outcome = await createEventForPerson(prisma, actorContext, calendarId, input)
     if (!answered(reply, outcome)) return reply
+    publishDirectoryChange(deps.realtimeHub, actorContext, { kind: 'calendar', id: calendarId })
     reply.code(201)
     return createApiResponse(NessieCalendarEventSchema.parse(outcome.value))
   })
@@ -118,7 +125,9 @@ export const registerNessieCalendarRoutes = (app: FastifyInstance, deps: RouteDe
     const input = parseInput(NessieEventWriteSchema, request.body ?? {}, reply)
     if (!input) return reply
     const outcome = await updateEventForPerson(prisma, actorContext, eventId, input)
-    return answered(reply, outcome) ? createApiResponse(NessieCalendarEventSchema.parse(outcome.value)) : reply
+    if (!answered(reply, outcome)) return reply
+    publishDirectoryChange(deps.realtimeHub, actorContext, { kind: 'calendar', id: eventId })
+    return createApiResponse(NessieCalendarEventSchema.parse(outcome.value))
   })
 
   app.delete('/api/v1/comms/calendars/events/:eventId', async (request, reply) => {
@@ -127,6 +136,8 @@ export const registerNessieCalendarRoutes = (app: FastifyInstance, deps: RouteDe
     const eventId = idOf(reply, routeParams(request.params).eventId)
     if (!eventId) return reply
     const outcome = await removeEventForPerson(prisma, actorContext, eventId)
-    return answered(reply, outcome) ? createApiResponse(outcome.value) : reply
+    if (!answered(reply, outcome)) return reply
+    publishDirectoryChange(deps.realtimeHub, actorContext, { kind: 'calendar', id: eventId })
+    return createApiResponse(outcome.value)
   })
 }

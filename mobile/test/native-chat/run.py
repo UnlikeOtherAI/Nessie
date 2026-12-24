@@ -11,7 +11,7 @@ def main():
     sources = tests.parent / "modules" / "nessie-chat" / "ios"
     suites = {
         "installed-release": ["ChatWire", "InstalledRelease"],
-        "chat-read-cache": ["ChatWire", "ChatReadCache"],
+        "chat-read-cache": ["ChatWire", "NativeDeltaCodec", "ChatReadCache"],
         "channels-home": [
             "ChatWire", "Catalogue.generated", "ChatPath", "ChatIdentityArt",
             "ChannelsHome", "ChannelsHomeCache",
@@ -49,6 +49,7 @@ def main():
 
     subprocess.run([sys.executable, tests / "chat-composer" / "run.py"], check=True)
     subprocess.run([sys.executable, tests / "native-approval" / "run.py"], check=True)
+    subprocess.run([sys.executable, tests / "native-delta" / "run.py"], check=True)
     sdk = subprocess.check_output(["xcrun", "--sdk", "iphonesimulator", "--show-sdk-path"], text=True).strip()
     views = ["ChatWire", "ChatCardShell", "NativeCardSupport", "NativeCompanionPlans", "NativeCompanionSupport",
              "NativeResearchActions", "NativeOutcomeCard", "NativeWorkflowRunCard", "NativeConnectCards"]

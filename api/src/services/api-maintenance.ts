@@ -23,6 +23,7 @@ import { sweepExecutorPairingCodes, sweepT3Broker } from '@nessie/executor-manag
 import { executorPairingAudit } from './executor-pairing-audit.js'
 import { sweepAgentAuthorizations } from './mcp-agent/authorization-sweep.js'
 import { sweepExpiredCrmCreateChallenges } from './comms/crm-records/create-attempt-cleanup.js'
+import { sweepExpiredNativeDeltaSnapshots } from '../lib/native-delta/store.js'
 
 /**
  * Horizontal-scaling invariant 2 (docs/standards/horizontal-scaling/overview.md, audit
@@ -95,6 +96,7 @@ export const runRefreshCredentialSweep = async (
       await prisma.debugLoginRoute.deleteMany({ where: expired })
       await prisma.mailboxShareRequest.deleteMany({ where: expired })
       await prisma.gmailMailboxTransfer.deleteMany({ where: expired })
+      await sweepExpiredNativeDeltaSnapshots(prisma)
     })
   } catch (error) {
     captureApiFault(error, 'maintenance', 'expired_refresh_credentials_sweep_failed')

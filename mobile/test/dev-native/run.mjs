@@ -35,7 +35,7 @@ try {
   const screens = readdirSync(ios).filter(name => /^Dev\w*\.swift$/.test(name)).map(name => join(ios, name))
   execFileSync('xcrun', ['swiftc', '-swift-version', '5', '-typecheck', '-sdk', sdk,
     '-target', 'arm64-apple-ios17.0-simulator', '-I', dir, ...screens,
-    ...['ChatAPI', 'ChatAPI+ReadCache', 'ChatReadCache', 'ChatWire', 'Catalogue.generated', 'ChatDrafts', 'ChatDraftStore', 'ChatSecretScan', 'ChatPath',
+    ...['ChatAPI', 'ChatAPI+ReadCache', 'ChatReadCache', 'NativeDeltaCodec', 'ChatWire', 'Catalogue.generated', 'ChatDrafts', 'ChatDraftStore', 'ChatSecretScan', 'ChatPath',
       'Clients/ClientsRoute'].map(source),
     here('../chat-api-renewal/PresentationStubs.swift'), here('TypecheckStubs.swift')], { stdio: 'inherit' })
 

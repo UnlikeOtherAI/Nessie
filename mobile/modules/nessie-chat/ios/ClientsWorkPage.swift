@@ -87,7 +87,7 @@ struct WorkRead<Content: View>: View {
     }
     .task(id: key) {
       do {
-        let value = try await api.get(path)
+        let value = try await api.get(path, forceNetwork: true)
         try Task.checkCancellation()
         if api.isActive { result = (key, .success(value)) }
       } catch {

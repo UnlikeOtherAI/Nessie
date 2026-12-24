@@ -42,6 +42,9 @@ internal fun FamilyListPage(session: PageSession, boardId: String) {
     val loaded = (state.phase as? NessieLoadPhase.Loaded)?.value
     val shopping = loaded?.list?.kind == FamilyListKind.Shopping
     LaunchedEffect(state, LocalGrantRevision.current) { state.load() }
+    InboxLive(session, "family-list:$boardId", 60_000L, state.phase is NessieLoadPhase.Loading) {
+        scope.launch { state.load() }
+    }
 
     val photos = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         val list = loaded?.list

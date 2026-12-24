@@ -272,7 +272,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
         visibility: thread.channel.visibility,
       }),
       {
-        data: { messageId, userId: actorContext.actor.actorId, emoji: body.emoji },
+        data: { threadId: thread.id, messageId, userId: actorContext.actor.actorId, emoji: body.emoji },
         event: 'message.reaction',
       },
     )

@@ -116,19 +116,30 @@ final class ProjectsReadModel: ObservableObject {
     api: ChatAPI,
     path: String,
     envelope: Bool = false,
-    errorKey: String = "directory.error"
+    errorKey: String = "directory.error",
+    forceNetwork: Bool = true
   ) async {
-    let hadData: Bool
-    if case .loaded = phase { hadData = true } else { hadData = false }
+    var hadData: Bool
+    if case .loaded = phase {
+      hadData = true
+    } else if let seeded = envelope ? api.cachedPage(path) : api.cachedGet(path) {
+      phase = .loaded(seeded)
+      hadData = true
+    } else {
+      hadData = false
+    }
     if hadData { isRefreshing = true } else { phase = .loading }
     defer { isRefreshing = false }
     do {
-      let value = envelope ? try await api.page(path) : try await api.get(path)
+      let value = envelope
+        ? try await api.page(path, forceNetwork: forceNetwork)
+        : try await api.get(path, forceNetwork: forceNetwork)
       guard !Task.isCancelled, api.isActive else { return }
       phase = .loaded(value)
     } catch {
       guard !Task.isCancelled, api.isActive else { return }
-      if !hadData || (error as? ChatFailure)?.status == 403 || (error as? ChatFailure)?.status == 404 {
+      let status = (error as? ChatFailure)?.status ?? 0
+      if !hadData || status == 403 || status == 404 || status == 410 {
         phase = .failed(projectsText(errorKey))
       }
     }

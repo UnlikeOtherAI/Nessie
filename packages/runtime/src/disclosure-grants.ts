@@ -316,6 +316,10 @@ export const grantMessageDisclosure = async (
   input: GrantMessageDisclosureInput,
 ): Promise<{ id: string }> => {
   return prisma.$transaction(async (tx) => {
+    // Lock the message row before taking the advisory lock to match the lock
+    // order of message edits (which lock the row first, then take the advisory
+    // lock in the BEFORE UPDATE trigger), preventing 40P01 deadlocks.
+    await tx.$executeRaw`SELECT id FROM "messages" WHERE "id" = ${input.messageId}::uuid FOR NO KEY UPDATE`
     // The content-change trigger takes this exact lock before it revokes
     // grants. Take it before reading, validating or upserting, so a grant can
     // never land for a body the granter did not review.

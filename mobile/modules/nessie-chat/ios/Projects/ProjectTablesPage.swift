@@ -95,12 +95,17 @@ struct ProjectTablesPage: View {
       .nessiePageMargin()
     }
     .nessieToast($toast)
+    .modifier(ClientsInboxLive(
+      api: api, key: "tables:\(projectID ?? ""):\(tableID ?? "")", interval: 60,
+      events: ["table.changed", "directory.updated"]
+    ) { await reload() })
     .task(id: revision) { await reload() }
   }
 
   private var navTitle: String {
-    if case .loaded(let state) = phase, let tbl = state.activeTable, !tbl["name"].text.isEmpty {
-      return tbl["name"].text
+    if case .loaded(let state) = phase, let tbl = state.activeTable {
+      let name = tbl["table"]["name"].text.isEmpty ? tbl["name"].text : tbl["table"]["name"].text
+      if !name.isEmpty { return name }
     }
     return projectsText("tables.title")
   }
@@ -115,7 +120,8 @@ struct ProjectTablesPage: View {
     let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !term.isEmpty else { return items }
     return items.filter { row in
-      if case .object(let cells) = row["cells"] {
+      let map = row["values"] != .null ? row["values"] : row["cells"]
+      if case .object(let cells) = map {
         return cells.values.contains { $0.text.localizedCaseInsensitiveContains(term) }
       }
       return false
@@ -123,11 +129,15 @@ struct ProjectTablesPage: View {
   }
 
   private func tableDataRow(_ row: ChatValue, columns: [ChatValue]) -> some View {
-    let values = row["cells"]
+    let values = row["values"] != .null ? row["values"] : row["cells"]
+    let colVal: (ChatValue) -> String = { col in
+      let byKey = col["key"].text.isEmpty ? "" : cellString(values[col["key"].text])
+      return byKey.isEmpty ? cellString(values[col.id]) : byKey
+    }
     let firstCol = columns.first
-    let rowTitle = firstCol.map { cellString(values[$0.id]) } ?? row.id
+    let rowTitle = firstCol.map(colVal) ?? row.id
     let cells: [NessieDataCell] = columns.dropFirst().prefix(5).compactMap { col in
-      let val = cellString(values[col.id])
+      let val = colVal(col)
       guard !val.isEmpty else { return nil }
       return NessieDataCell(col["name"].text, val)
     }
@@ -145,27 +155,49 @@ struct ProjectTablesPage: View {
   }
 
   @MainActor private func reload() async {
-    if case .loaded = phase {} else { phase = .loading }
+    let hadLoaded: Bool
+    if case .loaded = phase { hadLoaded = true } else { hadLoaded = false }
+    if !hadLoaded {
+      if let tid = tableID, !tid.isEmpty {
+        let seg = ClientsLink.segment(tid)
+        if let cachedTbl = api.cachedGet("/api/v1/tables/" + seg) {
+          let tKey = cachedTbl["table"]["key"].text.isEmpty ? tid : cachedTbl["table"]["key"].text
+          let qBody: [String: Any] = ["version": "0", "mode": "records", "from": tKey, "take": 50]
+          let cachedRows = api.cachedPage("/api/v1/tables/" + seg + "/query", method: "POST", body: qBody)?["data"]
+          let rows = cachedRows?["rows"].items ?? []
+          phase = .loaded(TablesState(tables: [], activeTable: cachedTbl, rows: rows))
+        } else { phase = .loading }
+      } else {
+        let suffix = projectID.flatMap { $0.isEmpty ? nil : "?projectId=" + ClientsLink.segment($0) } ?? ""
+        if let resp = api.cachedGet("/api/v1/tables" + suffix) {
+          let list = resp["tables"].items.isEmpty ? resp.items : resp["tables"].items
+          phase = .loaded(TablesState(tables: list, activeTable: nil, rows: []))
+        } else { phase = .loading }
+      }
+    }
     do {
       if let tid = tableID, !tid.isEmpty {
         let seg = ClientsLink.segment(tid)
-        async let tblReq = api.get("/api/v1/tables/" + seg)
-        async let rowsReq = api.get("/api/v1/tables/" + seg + "/query", "POST", ["limit": 50])
-        let tbl = try await tblReq
-        let rowsResp = try await rowsReq
+        let tbl = try await api.get("/api/v1/tables/" + seg, forceNetwork: true)
+        let tKey = tbl["table"]["key"].text.isEmpty ? (tbl["key"].text.isEmpty ? tid : tbl["key"].text) : tbl["table"]["key"].text
+        let qBody: [String: Any] = ["version": "0", "mode": "records", "from": tKey, "take": 50]
+        let rowsResp = try await api.get("/api/v1/tables/" + seg + "/query", "POST", qBody, forceNetwork: true)
         let rows = rowsResp["rows"].items.isEmpty ? rowsResp.items : rowsResp["rows"].items
         guard !Task.isCancelled, api.isActive else { return }
         phase = .loaded(TablesState(tables: [], activeTable: tbl, rows: rows))
       } else {
-        let suffix = projectID.map { "?projectId=" + ClientsLink.segment($0) } ?? ""
-        let resp = try await api.get("/api/v1/tables" + suffix)
+        let suffix = projectID.flatMap { $0.isEmpty ? nil : "?projectId=" + ClientsLink.segment($0) } ?? ""
+        let resp = try await api.get("/api/v1/tables" + suffix, forceNetwork: true)
         let list = resp["tables"].items.isEmpty ? resp.items : resp["tables"].items
         guard !Task.isCancelled, api.isActive else { return }
         phase = .loaded(TablesState(tables: list, activeTable: nil, rows: []))
       }
     } catch {
       guard !Task.isCancelled, api.isActive else { return }
-      phase = .failed(projectsText("directory.error"))
+      let status = (error as? ChatFailure)?.status ?? 0
+      if !hadLoaded || status == 403 || status == 404 || status == 410 {
+        phase = .failed(projectsText("directory.error"))
+      }
     }
   }
 
@@ -176,12 +208,13 @@ struct ProjectTablesPage: View {
     defer { saving = false }
     do {
       var body: [String: Any] = ["name": trimmed]
-      if let projectID { body["projectId"] = projectID }
+      if let projectID, !projectID.isEmpty { body["projectId"] = projectID }
       let created = try await api.get("/api/v1/tables", "POST", body)
       showCreate = false
       toast = NessieToast(projectsText("boardSettings.saved"))
       revision += 1
-      if !created.id.isEmpty { navigate(basePath + "/" + ClientsLink.segment(created.id)) }
+      let createdID = created["table"].id.isEmpty ? created.id : created["table"].id
+      if !createdID.isEmpty { navigate(basePath + "/" + ClientsLink.segment(createdID)) }
     } catch {
       toast = NessieToast(projectsText("common.forms.actionFailed"))
     }

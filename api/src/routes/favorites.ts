@@ -13,6 +13,7 @@ import {
   setFavorite,
   unsetFavorite,
 } from '../services/favorites.js'
+import { publishUserDirectoryChange } from '../realtime/publish-invalidation.js'
 import type { RouteDeps } from './types.js'
 
 export const registerFavoriteRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
@@ -60,6 +61,7 @@ export const registerFavoriteRoutes = (app: FastifyInstance, deps: RouteDeps): v
         targetId: params.targetId,
         targetType: params.targetType,
       })
+      publishUserDirectoryChange(deps.realtimeHub, actorContext, { kind: 'favorite', id: params.targetId })
       return createApiResponse(FavoriteRecordSchema.parse(favorite))
     } catch (error) {
       if (error instanceof FavoriteServiceError) {
@@ -85,6 +87,7 @@ export const registerFavoriteRoutes = (app: FastifyInstance, deps: RouteDeps): v
       targetId: params.targetId,
       targetType: params.targetType,
     })
+    publishUserDirectoryChange(deps.realtimeHub, actorContext, { kind: 'favorite', id: params.targetId })
     return acknowledge()
   })
 }

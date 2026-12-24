@@ -84,7 +84,12 @@ internal suspend fun PageSession.projRows(path: String): List<JSONObject> {
     val direct = response.opt("data")
     return when (direct) {
         is JSONArray -> direct.rows()
-        is JSONObject -> direct.rows("items").ifEmpty { direct.rows("rows") }
+        is JSONObject -> direct.rows("items")
+            .ifEmpty { direct.rows("rows") }
+            .ifEmpty { direct.rows("tasks") }
+            .ifEmpty { direct.rows("tables") }
+            .ifEmpty { direct.rows("deletedTables") }
+            .ifEmpty { direct.rows("comments") }
         else -> emptyList()
     }
 }

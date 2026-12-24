@@ -1,8 +1,10 @@
 import { z } from 'zod'
 
 /** Content-free invalidation; the reader obtains messages through current endpoint/team permissions. */
-export const CommsUpdatedEventSchema = z.object({ endpointId: z.string().uuid(),
-  conversationId: z.string().uuid() }).strict()
+export const CommsUpdatedEventSchema = z.object({
+  endpointId: z.string().uuid().optional(),
+  conversationId: z.string().uuid().optional(),
+}).strict()
 export type CommsUpdatedEvent = z.infer<typeof CommsUpdatedEventSchema>
 
 /** Team-scoped cache invalidation. Contact content is fetched through normal read permissions. */

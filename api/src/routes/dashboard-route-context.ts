@@ -85,6 +85,7 @@ export const createDashboardRouteContext = (deps: DashboardRouteDeps) => {
         authority: { sourceActor: actorContext, teamId: actorContext.tenant.teamId ?? null },
       }),
       actor,
+      actorContext,
     }
   }
 

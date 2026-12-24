@@ -8,6 +8,7 @@ import { MoveKnowledgePageBodySchema, PublishKnowledgePageBodySchema, RestoreKno
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js';
 import { readIfMatchRevision, sendMalformedIfMatch, sendRevisionConflict } from '../lib/if-match.js';
 import { emitAuditEvent } from '../services/audit.js';
+import { publishDirectoryChange } from '../realtime/publish-invalidation.js';
 import { actorAuthorType, attachPageEnvelope, createKnowledgeAccess, requireKnowledgePolicy, requireAgentCoreDocumentEditAuthority, requestIds, type KnowledgeRouteDeps } from './knowledge-base-access.js';
 import { sendKnowledgeMutationError } from './knowledge-base-errors.js';
 import { createSpreadsheetRouteContext, sendSpreadsheetError, spreadsheetActorFor, type SpreadsheetRouteContext } from './knowledge-spreadsheets-context.js';
@@ -154,6 +155,7 @@ export const registerKnowledgeBaseRoutes = (
         ...requestIds(request),
       })
     }
+    publishDirectoryChange(deps.realtimeHub, actorContext, { kind: 'knowledge-page', id: page.id, spaceId: page.spaceId })
     return createApiResponse(attachPageEnvelope(await projectPageParent(page, space, viewer), decision))
   })
 
@@ -200,6 +202,7 @@ export const registerKnowledgeBaseRoutes = (
       outcome: 'success',
       ...requestIds(request),
     })
+    publishDirectoryChange(deps.realtimeHub, actorContext, { kind: 'knowledge-page', id: page.id, spaceId: page.spaceId })
     return createApiResponse(attachPageEnvelope(page, decision))
   })
 
@@ -263,6 +266,7 @@ export const registerKnowledgeBaseRoutes = (
       metadata: { publishedVersionId: page.publishedVersionId },
       ...requestIds(request),
     })
+    publishDirectoryChange(deps.realtimeHub, actorContext, { kind: 'knowledge-page', id: page.id, spaceId: page.spaceId })
     return createApiResponse(attachPageEnvelope(page, decision))
   })
 
@@ -316,6 +320,7 @@ export const registerKnowledgeBaseRoutes = (
       metadata: { parentPageId: page.parentPageId, position: page.position },
       ...requestIds(request),
     })
+    publishDirectoryChange(deps.realtimeHub, actorContext, { kind: 'knowledge-page', id: page.id, spaceId: page.spaceId })
     return createApiResponse(attachPageEnvelope(page, decision))
   })
 
@@ -418,6 +423,7 @@ export const registerKnowledgeBaseRoutes = (
       metadata: { restoredVersionId: versionId, latestVersionId: page.latestVersion?.id ?? null },
       ...requestIds(request),
     })
+    publishDirectoryChange(deps.realtimeHub, actorContext, { kind: 'knowledge-page', id: page.id, spaceId: page.spaceId })
     return createApiResponse(attachPageEnvelope(page, decision))
   })
 }

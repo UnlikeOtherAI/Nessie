@@ -336,7 +336,7 @@ struct ContactsDirectory: View {
       } else { query["teamId"] = nil; query["listId"] = list }
       query["cursor"] = location["cursor"]
       query["direction"] = location["direction"]
-      return try await api.get(contactsURL("/api/v1/comms/contacts", query))
+      return try await api.get(contactsURL("/api/v1/comms/contacts", query), forceNetwork: true)
     }
   }
   var canPoll: Bool {
@@ -347,40 +347,53 @@ struct ContactsDirectory: View {
     let version = readVersion
     do {
       let rows = try await readDirectory()
+      let freshLists = try? await api.get("/api/v1/comms/contact-lists", forceNetwork: true)["lists"].items
       try Task.checkCancellation()
       guard canPoll && version == readVersion else { return }
       if result == .null { error = "" }
       result = rows
+      if let freshLists { lists = freshLists }
       if !preview.isEmpty || view == "people" && list.isEmpty && location["stage"].isEmpty && authority != nil {
-        let fresh = try await api.get(contactsURL("/api/v1/comms/contacts", ["view":"unlinked","limit":"5","teamId":team,"q":location["q"],"endpointId":location["endpoint"]]))
+        let fresh = try await api.get(
+          contactsURL("/api/v1/comms/contacts", ["view":"unlinked","limit":"5","teamId":team,"q":location["q"],"endpointId":location["endpoint"]]),
+          forceNetwork: true
+        )
         try Task.checkCancellation()
         if canPoll && version == readVersion { preview = fresh["rows"].items }
       }
     } catch {
-      if !Task.isCancelled && canPoll && version == readVersion { result = .null; preview = []; suggestions = []; self.error = error.localizedDescription }
+      if !Task.isCancelled && canPoll && version == readVersion {
+        let status = (error as? ChatFailure)?.status ?? 0
+        if status == 403 || status == 404 || status == 410 || result == .null {
+          result = .null; preview = []; suggestions = []
+        }
+        self.error = error.localizedDescription
+      }
     }
   }
   @MainActor func load() async {
-    error = ""; result = .null; preview = []; suggestions = []; authorities = .null; lists = []; stages = []; endpoints = []; personObject = ""
+    error = ""
+    if let cachedLists = api.cachedGet("/api/v1/comms/contact-lists") { lists = cachedLists["lists"].items }
+    if let cachedAuth = api.cachedGet("/api/v1/comms/crm-authorities") { authorities = cachedAuth }
     do {
       readVersion += 1
       result = try await readDirectory()
-      authorities = try await api.get("/api/v1/comms/crm-authorities")
+      authorities = try await api.get("/api/v1/comms/crm-authorities", forceNetwork: true)
       if let authority {
-        let catalog = try? await api.get("/api/v1/comms/crm-profiles/" + contactsID(authority["provider"].text) + "/" + contactsID(api.teamID) + "/catalog")
+        let catalog = try? await api.get("/api/v1/comms/crm-profiles/" + contactsID(authority["provider"].text) + "/" + contactsID(api.teamID) + "/catalog", forceNetwork: true)
         personObject = catalog?["objects"].items.first { $0["key"].text == "person" }?.id ?? ""
       }
-      lists = try await api.get("/api/v1/comms/contact-lists")["lists"].items
+      lists = try await api.get("/api/v1/comms/contact-lists", forceNetwork: true)["lists"].items
       if list.isEmpty && view != "suggestions" {
-        endpoints = try await api.get("/api/v1/comms/endpoints")["endpoints"].items.filter { $0["teamId"].text == team }
+        endpoints = try await api.get("/api/v1/comms/endpoints", forceNetwork: true)["endpoints"].items.filter { $0["teamId"].text == team }
         if view == "people" {
-          stages = try await api.get(contactsURL("/api/v1/comms/overview/stages", ["teamId":team]))["stages"].items
+          stages = try await api.get(contactsURL("/api/v1/comms/overview/stages", ["teamId":team]), forceNetwork: true)["stages"].items
           if location["stage"].isEmpty && authorities["authorities"].items.contains(where: { $0["teamId"].text == team }) {
-            preview = try await api.get(contactsURL("/api/v1/comms/contacts", ["view":"unlinked","limit":"5","teamId":team,"q":location["q"],"endpointId":location["endpoint"]]))["rows"].items
+            preview = try await api.get(contactsURL("/api/v1/comms/contacts", ["view":"unlinked","limit":"5","teamId":team,"q":location["q"],"endpointId":location["endpoint"]]), forceNetwork: true)["rows"].items
           }
         }
         if (view == "unlinked" ? result["rows"].items : preview).contains(where:{ $0["hasOpenSuggestion"].yes }) {
-          suggestions = try await api.get(contactsURL("/api/v1/comms/contact-suggestions",["teamId":team,"status":"open","limit":"100","page":"1"]))["rows"].items
+          suggestions = try await api.get(contactsURL("/api/v1/comms/contact-suggestions",["teamId":team,"status":"open","limit":"100","page":"1"]), forceNetwork: true)["rows"].items
         }
       }
     } catch { if !Task.isCancelled { self.error = error.localizedDescription } }

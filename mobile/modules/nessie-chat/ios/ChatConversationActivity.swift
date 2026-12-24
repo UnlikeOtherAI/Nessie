@@ -88,7 +88,11 @@ extension ChatConversation {
           }
         ) { name, id, data in
           if !id.isEmpty { eventID = id }
-          if live.receive(name, data: data) || name.hasPrefix("message.") { store.requestRefresh() }
+          if name == "realtime.gap" {
+            store.requestRefresh()
+          } else if live.receive(name, data: data) || name.hasPrefix("message.") {
+            store.requestRefresh()
+          }
         }
       } catch where Task.isCancelled { return } catch {}
       pause = Date().timeIntervalSince(began) > 10 ? 1_500_000_000 : min(pause * 2, 15_000_000_000)
@@ -127,10 +131,15 @@ extension ChatConversation {
       waitingRevision += 1
       store.requestRefresh()
     case "message.new", "message.reply", "message.reply.meta", "message.updated", "message.deleted",
-      "message.disclosure.changed":
-      guard here else { return }
+      "message.reaction", "message.disclosure.changed":
+      let reactionMatches = name == "message.reaction" && data["threadId"].text.isEmpty
+        && rows.contains(where: { $0.id == data["messageId"].text })
+      guard here || reactionMatches else { return }
       if name == "message.updated" || name == "message.disclosure.changed" { cardRevisions.bump(nil) }
       waitingRevision += 1
+      store.requestRefresh()
+    case "thread.read":
+      guard here || data["channelId"].text == channel.id else { return }
       store.requestRefresh()
     case "card.updated":
       cardRevisions.bump(data["cardId"].text)

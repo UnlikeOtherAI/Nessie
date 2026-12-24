@@ -167,7 +167,7 @@ internal data class Read<T>(
     val denied: Boolean = false,
 )
 internal val Exception.accessLost: Boolean
-    get() = this is PageFailure && code in setOf("HTTP_401", "HTTP_403", "HTTP_404")
+    get() = this is PageFailure && code in setOf("HTTP_401", "HTTP_403", "HTTP_404", "HTTP_410")
 
 internal suspend fun <T> Read<T>.failedRead(
     error: Exception, clearOnAccessLoss: Boolean, awaitRenewal: suspend (Read<T>) -> Unit,
@@ -206,9 +206,29 @@ internal fun <T> readPageWithPolicy(
             state = Read(value = cached.value as T?, loading = false)
             return@LaunchedEffect
         }
+        var seededFromDisk = false
+        if (state.value == null && !clearOnAccessLoss && PageReadCache.isCacheable(scope, site)) {
+            val diskValue = try {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO + PageReadMode(cacheOnly = true)) {
+                    load()
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                null
+            }
+            if (diskValue != null) {
+                seededFromDisk = true
+                state = Read(value = diskValue, loading = true)
+            }
+        }
         state = state.copy(loading = true, failed = false, accessLost = false, denied = false)
         state = try {
-            val fresh = load()
+            val fresh = if (version > 0 || seededFromDisk || clearOnAccessLoss) {
+                kotlinx.coroutines.withContext(PageReadMode(forceNetwork = true)) { load() }
+            } else {
+                load()
+            }
             PageReadCache.put(scope, site, key, fresh)
             Read(value = fresh, loading = false)
         } catch (cancelled: CancellationException) {
@@ -314,6 +334,9 @@ internal fun pagedFeed(filter: Boolean, actions: PageActions, load: suspend (Str
         val items = if (cursor == null) result.items else state.page.items + result.items
         result.copy(items = items.associateBy { it.id.ifEmpty { it.text("rootMessageId").ifEmpty { it.text("threadId") } } }.values.toList())
             .also { state.page = it }
+    }
+    read.value?.let { value ->
+        if (state.page != value) state.page = value
     }
     return read to state
 }

@@ -26,17 +26,8 @@ import { projectMessageAuthors } from './message-author-display.js'
 import type { ThreadMessageRecord } from '../contracts/messaging.js'
 
 /**
- * How a message row is loaded, shaped and paged for a reader.
- *
- * This is the bottom of the messaging stack: the Prisma `include` every writer
- * and reader shares, the row → wire mapper, and the thread feed. It owns no
- * mutation and no read cursor, so `message-create.ts` can depend on it without
- * the two files importing each other — the cycle that used to exist while the
- * shared shape lived in a module that also wrote.
- *
- * The `include` itself now lives in `@nessie/team-admin`, because the worker
- * authors messages too (the DeepSignal digest); it is re-exported here so this
- * module stays the one place the API asks for the shared shape.
+ * Row → wire mapper and thread feed loader (`messageInclude` is re-exported
+ * from `@nessie/team-admin` so API and worker share one shape).
  */
 
 export { messageInclude, loadAttachmentCounts }
@@ -280,6 +271,8 @@ export type ListThreadMessagesPage = {
     // forward cursor — always null, kept only to satisfy the one envelope.
     prevCursor: null
   }
+  /** Server timestamp captured before querying, emitted as X-Nessie-Sync-At. */
+  syncAt: string
 }
 
 export const listThreadMessages = async (
@@ -291,6 +284,8 @@ export const listThreadMessages = async (
     personDisplays?: LivePersonDisplayResolver
     before?: string
     after?: string
+    updatedSince?: string
+    fromCreatedAt?: string
     /**
      * Nothing from this moment on: the supervisors' read stops where a
      * supervised member's messages still wait for their judgement
@@ -314,7 +309,16 @@ export const listThreadMessages = async (
     uoaIdentity?: UoaSessionIdentity
   } = {},
 ): Promise<ListThreadMessagesPage> => {
-  const limit = Math.min(options.limit ?? DEFAULT_MESSAGE_PAGE_SIZE, MAX_MESSAGE_PAGE_SIZE)
+  const syncAt = typeof prisma.$queryRaw === 'function'
+    ? await prisma.$queryRaw<[{ now: Date }]>`SELECT clock_timestamp() AS now`
+        .then((r) => (r[0]?.now ? new Date(r[0].now).toISOString() : new Date().toISOString()))
+        .catch(() => new Date().toISOString())
+    : new Date().toISOString()
+  const isDeltaQuery = Boolean(options.updatedSince)
+  const limit = Math.min(
+    options.limit ?? (isDeltaQuery ? MAX_MESSAGE_PAGE_SIZE : DEFAULT_MESSAGE_PAGE_SIZE),
+    MAX_MESSAGE_PAGE_SIZE,
+  )
 
   // Internal `system`-role messages (e.g. the personal assistant's scheduled
   // kickoff prompt) drive a run but are never rendered in the thread feed —
@@ -344,25 +348,25 @@ export const listThreadMessages = async (
     }
   }
 
-  // `before`/`after` may also be plain ISO timestamps (createdAt range filter),
-  // distinct from the keyset cursor encoding "iso|id". A keyset cursor parse
-  // already consumed `before`; otherwise treat it as a range bound.
-  if (options.after) {
-    const afterDate = new Date(options.after)
-    if (!Number.isNaN(afterDate.getTime())) {
-      andClauses.push({ createdAt: { gt: afterDate } })
-    }
+  const parseIso = (raw?: string): Date | null => {
+    if (!raw) return null
+    const d = new Date(raw)
+    return Number.isNaN(d.getTime()) ? null : d
   }
+  const afterDate = parseIso(options.after)
+  if (afterDate) andClauses.push({ createdAt: { gt: afterDate } })
+  // 60s overlap guards against slow-committing writes; basisScopes re-evaluates
+  // expiry, scope-grant revocations, and membership changes in the loaded window.
+  const updatedSinceDate = parseIso(options.updatedSince)
+  if (updatedSinceDate) {
+    const floor = new Date(updatedSinceDate.getTime() - 60_000)
+    andClauses.push({ OR: [{ updatedAt: { gte: floor } }, { basisScopes: { some: {} } }] })
+  }
+  const fromCreatedAtDate = parseIso(options.fromCreatedAt)
+  if (fromCreatedAtDate) andClauses.push({ createdAt: { gte: fromCreatedAtDate } })
   if (options.heldFrom) andClauses.push({ createdAt: { lt: options.heldFrom } })
-  if (options.senderId) {
-    andClauses.push({
-      OR: [{ userId: options.senderId }, { agentId: options.senderId }],
-    })
-  }
-
-  if (andClauses.length > 0) {
-    where.AND = andClauses
-  }
+  if (options.senderId) andClauses.push({ OR: [{ userId: options.senderId }, { agentId: options.senderId }] })
+  if (andClauses.length > 0) where.AND = andClauses
 
   // Keyset pagination over (createdAt, id). We fetch the newest page first
   // (DESC) so an empty `before` returns the most recent messages, then reverse
@@ -489,5 +493,6 @@ export const listThreadMessages = async (
       // forward cursor.
       prevCursor: null,
     },
+    syncAt,
   }
 }

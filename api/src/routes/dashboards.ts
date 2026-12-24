@@ -32,6 +32,7 @@ import { createDashboardDatasetLoader } from '../services/dashboard-runtime.js'
 import { DashboardDeltaSchema, DashboardLayoutSchema } from '@nessie/schemas'
 import { randomUUID } from 'node:crypto'
 import { enqueueQueueJob } from '@nessie/db'
+import { publishDirectoryChange } from '../realtime/publish-invalidation.js'
 import { createDashboardRouteContext, type DashboardRouteDeps } from './dashboard-route-context.js'
 import { CreateDashboardBodySchema, IdParamsSchema } from '../contracts/dashboards.js'
 import { registerDashboardSourcesRoutes } from './dashboard-sources-routes.js'
@@ -58,7 +59,9 @@ export const registerDashboardRoutes = (app: FastifyInstance, deps: DashboardRou
     const body = parseInput(CreateDashboardBodySchema, request.body, reply, 'body')
     if (!body) return reply
     try {
-      return createApiResponse(await createDashboard(context, body))
+      const created = await createDashboard(context, body)
+      publishDirectoryChange(deps.realtimeHub, context.actorContext, { kind: 'dashboard', id: created.id })
+      return createApiResponse(created)
     } catch (error) {
       if (sendDashboardError(reply, error)) return reply
       throw error
@@ -103,6 +106,7 @@ export const registerDashboardRoutes = (app: FastifyInstance, deps: DashboardRou
     if (!params) return reply
     try {
       await deleteDashboard(context, params.id)
+      publishDirectoryChange(deps.realtimeHub, context.actorContext, { kind: 'dashboard', id: params.id })
       return createApiResponse({ deleted: true })
     } catch (error) {
       if (sendDashboardError(reply, error)) return reply
