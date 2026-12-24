@@ -41,6 +41,8 @@ import { createWireframeSiteAgentCapabilities } from './wireframe-site-agent'
 /** Nothing in the space can change how a wireframe is drawn. */
 const NO_PAGES: KnowledgePageRecord[] = []
 
+/** Share leads here as on a web page; there are no rarer actions of its own to add to its menu. */
+const NO_RARE_ACTIONS: [] = []
 const pageIn = (project: RenderedWireframe, path: string | undefined): string | undefined =>
   [...project.paths].find(([, file]) => file === path)?.[0]
 
@@ -218,7 +220,7 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
   const picking = Boolean(pointing?.picking) && !change
   return <div ref={setHost} className="h-full min-h-0" data-testid="wireframe-pane">
     <KnowledgePane title={documentDisplayName(page.title, page.kind)} screen={screen}
-      hideNavigation={hideNavigation} onBack={onBack}
+      hideNavigation={hideNavigation} onBack={onBack} shareDocument={page} menu={NO_RARE_ACTIONS}
       titleAside={<PresenceStrip presence={presence} />}
       actions={[
         ...(!externalFiles && compact ? [{ id: 'wireframe-files', label: t('wireframe.files'), icon: 'folder' as const,

@@ -238,8 +238,12 @@ try {
       await stockLink.waitFor()
       const originalParent = state.sibling.parentPageId
       state.sibling.parentPageId = deniedSiblingId
-      await stockLink.click()
-      await stockLink.waitFor({ state: 'detached' })
+      // A press can land on the drawing the page is just replacing.
+      for (let press = 0; press < 5 && await stockLink.count(); press += 1) {
+        await stockLink.click({ timeout: 2_000 }).catch(() => undefined)
+        await stockLink.waitFor({ state: 'detached', timeout: 3_000 }).catch(() => undefined)
+      }
+      assert.equal(await stockLink.count(), 0)
       assert.equal(page.url(), beforeSibling)
       state.sibling.parentPageId = originalParent
       state.pages.pop()
@@ -337,6 +341,8 @@ try {
           && response.request().method() === 'POST')
         await chat.getByRole('button', { name: 'Send message', exact: true }).click()
         await sent
+        // The box empties once the page has read the answer; a reload before that asks to send it again.
+        await page.waitForFunction(() => !document.querySelector('.html-studio-chat [role=textbox]')?.textContent)
         return state.posts.at(-1).wireframeContext
       }
       assert.deepEqual(await send('Change the shared footer'),
