@@ -38,12 +38,17 @@ export const encodeOutboxCursor = (filters: CursorFilters, position: OutboxPageP
 /** Where a cursor of exactly this read resumes, or null for a malformed cursor or another read's. */
 export const decodeOutboxCursor = (value: string, filters: CursorFilters): OutboxPagePosition | null => {
   try {
+    // Created and lifecycle queue times are required. Other lists can include
+    // rows that have no time yet (e.g. a send in progress).
+    const needsTime = filters.view === 'to_review' || (!filters.view && filters.lifecycle !== null)
     if (value.startsWith('ob1|')) {
       const [, at, id] = Page.parse(value.split('|'))
+      if (needsTime && at === '-') return null
       const position = { at: at === '-' ? null : new Date(at), id }
       return encodeOutboxCursor(filters, position) === value ? position : null
     }
     const cursor = LegacyCursor.parse(JSON.parse(Buffer.from(value, 'base64url').toString('utf8')))
+    if (needsTime && cursor.at === null) return null
     const position = { at: cursor.at ? new Date(cursor.at) : null, id: cursor.id }
     return encodeOutboxCursor(cursor.f, position) === encodeOutboxCursor(filters, position) ? position : null
   } catch {

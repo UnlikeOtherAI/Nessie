@@ -38,6 +38,16 @@ test('the agent can copy the cursor from screened output into its next screened 
   }
 })
 
+test('missing time is refused on lists ordered by a required timestamp', () => {
+  const position = { at: null, id: ITEM }
+  for (const filters of [{ ...FILTERS, view: 'to_review' as const },
+    { ...FILTERS, view: null, lifecycle: 'prospect' }]) {
+    const legacy = Buffer.from(JSON.stringify({ f: filters, ...position })).toString('base64url')
+    assert.equal(decodeOutboxCursor(legacy, filters), null)
+    assert.equal(decodeOutboxCursor(encodeOutboxCursor(filters, position), filters), null)
+  }
+})
+
 test('a cursor resumes only the read it was given for', () => {
   const at = new Date('2026-11-09T10:00:00.000Z')
   const cursor = encodeOutboxCursor(FILTERS, { at, id: ITEM })
