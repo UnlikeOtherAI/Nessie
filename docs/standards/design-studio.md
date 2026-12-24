@@ -78,7 +78,13 @@ opens another.
 - **Undo and Redo** are worked out from the saved versions (`stepsFrom`,
   `GET …/steps`). Going back saves the older content as the newest version, so
   nothing is lost and everybody sees the same page. They go through the version
-  restore route and its checks.
+  restore route and its checks. A person's own typing saves itself every second
+  or so, and one sitting of it is one step: the first save of a sitting keeps the
+  version before it, and leaving **Edit text** or **Code** ends the sitting.
+- **A message shows what it was about.** The part that was pointed at and the
+  pictures that came with it are drawn over the message from its
+  `wireframeContext` (`DesignSubjectNote`), so "make this shorter" still reads
+  right a day later.
 - **Pictures** are pasted, dropped or chosen in the message box and saved as
   files beside the page, under plain names the page can use.
 - **Preview frames are sealed.** The page that is being changed has
@@ -97,7 +103,7 @@ page take turns, and the page comes forward while it is being drawn.
 `admin/test/{html-design,live-draft-store,wireframe-draft,wireframe-pages}.test.ts`,
 `worker/src/run/execute/{page-draft,page-draft-source,page-draft-writer,design-turn}.test.ts`,
 `worker/src/run/pa-tools/{wireframe-change,written-files}.test.ts`,
-`packages/knowledge/test/{page-steps,wireframe-guide}.test.ts`, and the
+`packages/knowledge/test/{page-steps,page-steps-db,wireframe-guide}.test.ts`, and the
 `knowledge-html` and `wireframe-packages` Playwright suites. A change to the
 prompt, the tools or the draft is also tried in a real conversation, timing the
 first change on the page.

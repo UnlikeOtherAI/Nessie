@@ -9,7 +9,7 @@ import { PackagePathSchema } from './document-package.js'
  * it is written. Nothing here is the document: the tool still authorizes and
  * saves, and a draft that ends without a save leaves the page as it was.
  *
- * docs/standards/live-document-streaming.md, "The page's live draft"
+ * docs/standards/design-studio.md, "The page's live draft"
  */
 
 /** A draft nobody has written to for this long belongs to a writer that is gone. */

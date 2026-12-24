@@ -22,13 +22,22 @@ Normal files in an agent's home use the existing selected-team and human editing
 
 ## Hosts and public routes
 
-`/shared/:token` lives outside the signed-in shell. The link uses the organisation's own admin origin in a tenant-host deployment. A deployment without tenant hosts uses its configured admin origin. The browser sends the page host as `?host=` to the view route, which must reject a link opened at a different organisation's address. The page shows the title and available organisation branding. It renders Markdown, PDF, picture, video and audio previews, and offers other files as downloads. Internal document links render as text. A Markdown picture is served only when the shared projection references it and it belongs to that page.
+`/shared/:token` lives outside the signed-in shell. The link uses the organisation's own admin origin in a tenant-host deployment. A deployment without tenant hosts uses its configured admin origin. The browser sends the page host as `?host=` to the view route, which must reject a link opened at a different organisation's address. The page shows the title and available organisation branding. It renders Markdown, web pages, PDF, picture, video and audio previews, and offers other files as downloads. Internal document links render as text. A Markdown picture is served only when the shared projection references it and it belongs to that page.
+
+A shared HTML file of up to 8 MB opens as the page itself (`viewer: 'html'`; a larger one is a download). The screen draws it in a sealed frame: the page's scripts reach neither Nessie nor the network, its forms send nothing, and the content route answers with plain text, so the API's address never shows somebody's HTML. The page's pictures, stylesheets, scripts and fonts come from `…/files?address=`. That route serves a file only when
+
+- the page's own saved text names that address,
+- the address leads to a file in the page's folder or below it, with one of the file types in `document-public-link-files.ts`, and that file could be shared by itself,
+- nobody has been given edit access to the page alone. That person could name a file beside the page that they cannot open.
+
+A picture named inside a stylesheet file is not served, because the page's text does not name it.
 
 | Public API | Response |
 | --- | --- |
 | `GET /api/shared-documents/:token` | View metadata and branding for the permitted host |
 | `GET /api/shared-documents/:token/content` | Projected Markdown or file bytes |
 | `GET /api/shared-documents/:token/attachments/:attachmentId` | An admitted image referenced by the current shared Markdown |
+| `GET /api/shared-documents/:token/files?address=` | A file beside a shared web page that the page names |
 | `POST /api/shared-documents/:token/code` | Send a download code to the designated inbox |
 | `POST /api/shared-documents/:token/download` | Claim an attempt and return a file attachment |
 | `GET /api/shared-documents/:token/logo` | The local organisation's public-link logo, when available |

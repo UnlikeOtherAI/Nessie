@@ -18,7 +18,7 @@ type ToolCallDelta = Parameters<DocumentStreamRecorder['handleToolCallDelta']>[0
  * this process: a turn that may not save into the page previews nothing in it.
  * The tool remains the only writer; this only tells the page how a call ended.
  *
- * docs/standards/live-document-streaming.md, "The page's live draft"
+ * docs/standards/design-studio.md, "The page's live draft"
  */
 export type PageDraftRecorder = Pick<DocumentStreamRecorder, 'beginInvocation' | 'handleToolCallDelta' | 'close'> & {
   /** The run's tools exist from here on, and a draft is admitted the way they are. */

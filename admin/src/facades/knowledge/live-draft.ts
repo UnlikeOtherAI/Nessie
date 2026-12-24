@@ -13,7 +13,7 @@ import { useApiClient } from '../../providers/ApiClientProvider'
  * on from there. The draft is shown over the saved page until the revision it
  * was saved as has arrived, so the page never falls back in between.
  *
- * docs/standards/live-document-streaming.md, "The page's live draft"
+ * docs/standards/design-studio.md, "The page's live draft"
  */
 export type LiveDraft = {
   id: string

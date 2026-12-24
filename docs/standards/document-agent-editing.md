@@ -86,10 +86,12 @@ publish the newer draft.
 ## The designer's conversation
 
 A wireframe package and an HTML file each have a conversation with the
-Wireframe Designer beside them, for a writer in a browser. A package opens it
-with **Edit with agent**. An HTML file shows it on the left of the file
-whenever there is room, and **Chat** in the file's bar shows or hides it. It
-is one private thread per person and document, created by
+**Web Designer** beside them (`wireframe-designer`; the slug predates HTML
+pages). It is on the left of the document whenever there is room, and **Chat**
+in the document's bar shows or hides it. How a person works in it, and how the
+page changes while the answer is being written, is the
+[design studio](design-studio.md). It is one private thread per person and
+document, created by
 `POST /api/v1/knowledge/pages/:pageId/design-conversation` after the write check. Each send carries the document it was composed for, and
 the designer's tools refuse any other. What it saves is shared with everyone
 who can open the document; the conversation is not
@@ -111,6 +113,10 @@ saved version goes through the same `addFileVersion` writer as an upload, is
 queued for text extraction, and reaches open windows as `file.changed`.
 Files over 2 MiB and files that are not UTF-8 HTML are refused
 (`readHtmlSource` in `@nessie/knowledge`, shared with `nessie_doc_source_*`).
+
+`wireframe_package_edit` takes `files`, one string of whole files, each after a
+line `=== content/pages/home.yaml`, and `operations` for find-and-replace,
+deletes and the style. Both land in one revision.
 
 Any other agent that holds these two tools uses them under its own document
 permissions.

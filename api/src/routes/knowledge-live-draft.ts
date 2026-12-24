@@ -11,7 +11,7 @@ import type { KnowledgePresenceRouteContext } from './knowledge-presence.js'
  * itself. A row nobody has written to lately belongs to a writer that died, so
  * it is not shown while it waits for the sweep.
  *
- * docs/standards/live-document-streaming.md, "The page's live draft"
+ * docs/standards/design-studio.md, "The page's live draft"
  */
 export const registerKnowledgeLiveDraftRoute = (
   app: FastifyInstance,
