@@ -135,6 +135,7 @@
         "Değişiklikleri sayfanın yanındaki sohbette isteyin. Değişen kısım sayfada işaretlenir."
       ],
       "items": [
+        "<strong>Nasıl bir his vermesi gerektiğini söyleyin.</strong> “Sakin ve aydınlık” ya da “iddialı, koyu zeminde” demeniz yeterli: Web Designer buna uygun yazı tiplerini, renkleri ve düzeni seçer. Kendi eklediği fotoğraflar örnektir. Sayfayı paylaşmadan önce bunları kendi fotoğraflarınızla değiştirin.",
         "<strong>Bir kısmı gösterin.</strong> <strong>Point & ask</strong> düğmesine basın, bir başlığa, bir resme ya da bütün bir bölüme tıklayın ve onda neyin değişmesi gerektiğini söyleyin. Ok tuşları ve Enter da çalışır.",
         "<strong>Kendi resimlerinizi ekleyin.</strong> Resimleri sohbete yapıştırın ya da bırakın ve nereye ait olduklarını söyleyin. Resimler sayfayla aynı klasöre kaydedilir. Web sitesini ilk kez anlatırken <strong>Add photos</strong> ile de ekleyebilirsiniz.",
         "<strong>Bir değişikliği geri alın.</strong> Sayfanın üstündeki <strong>Undo</strong> ve <strong>Redo</strong> bir değişikliği bütün olarak geri alır ya da yineler. Her değişiklik sürüm geçmişinde de durur.",

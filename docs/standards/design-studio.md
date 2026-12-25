@@ -43,6 +43,62 @@ also carry
   and as the file writes it. It is what "this" in the message means.
 - `pictures`: names of the files they added, saved beside the page.
 
+## What a page is made of
+
+The designer writes what is this one page's own and the platform supplies the
+rest, so the page is finished sooner and nothing shared can be copied wrong.
+
+| Part | Where it is kept | Who writes it |
+| --- | --- | --- |
+| The shared style: measures, type scale, buttons, forms and the parts (`.first`, `.poster`, `.wide`, `.split`, `.row`, `.tiles`, `.lines` …), with how each folds on a phone | `WEB_PAGE_BASE_CSS`, `packages/knowledge/src/web-page-base.ts` | The platform, into the page's empty `<style id="base">` |
+| Colours for the page, for `.deep` and for `.band`, and the two typefaces | The page's own `<style>` | The designer |
+| Which parts, in which order, the words and the pictures | The body | The designer |
+| Addresses of hosted pictures and fonts | `web-page-addresses.ts` | The designer writes `{pictures}` and `{fonts}`; the platform puts the address in |
+
+- **One way to draw it.** `drawDesignedPage` fills in the style and the addresses
+  for the live draft and for the save, so what is watched is what is kept.
+- **The designer reads it folded.** `html_file_read` gives the designer the page with an
+  empty `<style id="base">` (`foldWebPageBase`), and an edit puts the saved text back
+  (`unfoldWebPageBase`), so a small change never brings a newer style along. Everybody
+  else reads the file as it is.
+- **The page's own rules win.** The shared style is a cascade layer. A page made
+  before it, or by hand, has no `<style id="base">` and is left as it is.
+- **The method is `WEB_PAGE_CRAFT`** (`packages/team-admin/src/web-page-craft.ts`):
+  what to decide before writing, how each part is written, which typefaces go
+  together, what each sample picture shows. It grew out of Google's
+  [Stitch skills](https://github.com/google-labs-code/stitch-skills) (Apache-2.0).
+- **A draw keeps sites apart.** Asked to choose, a model gives every business the
+  same first screen. The read of an empty page therefore carries `draw`
+  (`webPageDraw`): an order in which to try the openings and the large sections, and
+  which pairing of typefaces to take. The designer takes the first that suits the
+  business, and what the person asked for comes before it. The order depends on the
+  page's id, so a second attempt is not a different site.
+
+### What a save checks
+
+`settleDesignedPage` runs only for the designer's own saves.
+
+- **`mended`.** In a page written whole, a colour whose text cannot be read (under
+  4.5:1) is moved a shade until it can. In a smaller change the colour may be the person's
+  own choice, so it is only pointed out.
+- **`repair`.** What a visitor would trip over and only the designer can put right: a
+  link to nothing, a picture or font that does not exist, the same picture twice, a page
+  without its style, rules that undo how it folds. Only faults that this save brought
+  are named. The designer mends them in one more save, and never refuses the first.
+- **`draftRevision` goes with every edit.** It changes with each save while `versionId`
+  may stay. An edit that leaves it out is told so, not that somebody else saved.
+
+### Fonts and pictures
+
+Nessie serves both itself: `newsletter-fonts/` and `newsletter-stock/` in the app's
+public files, listed in `newsletter-hosted-fonts.ts` and `newsletter-stock-captions.ts`
+(`@nessie/schemas`) and shared with [newsletters](newsletter.md). The captions are all the
+designer knows about a picture, so they have to say what is in it. The preview, **Try it**
+and a shared page are sealed, so `html-file-assets.ts` brings the files in; the preview
+needs `blob:` in `style-src` and `font-src` of the app's CSP for that. A downloaded page
+fetches them from the app's own address (`NESSIE_NATIVE_ADMIN_PUBLIC_URL`), which is why
+`/newsletter-fonts/` answers any origin.
+
 ## The page's live draft
 
 `html_file_edit` and `wireframe_package_edit` are watched while their arguments
@@ -141,11 +197,14 @@ page take turns, and the page comes forward while it is being drawn.
 
 ## Checks
 
-`admin/test/{html-design,live-draft-store,wireframe-draft,wireframe-pages}.test.ts`,
+`admin/test/{html-design,html-page-files,entry-document-csp,live-draft-store,wireframe-draft,wireframe-pages}.test.ts`,
 `worker/src/run/execute/{page-draft,page-draft-source,page-draft-writer,design-turn}.test.ts`,
-`worker/src/run/pa-tools/{wireframe-change,wireframe-package,written-files}.test.ts`,
-`packages/knowledge/test/{page-steps,page-steps-db,wireframe-guide}.test.ts`,
+`worker/src/run/pa-tools/{design-html,html-file,wireframe-change,wireframe-package,written-files}.test.ts`,
+`packages/knowledge/test/{web-page,page-steps,page-steps-db,wireframe-guide}.test.ts`,
+`packages/team-admin/test/web-designer-prompt.test.ts`,
 `packages/schemas/src/__tests__/wireframe-node-lines.test.ts`, and the
 `knowledge-html` and `wireframe-packages` Playwright suites. A change to the
 prompt, the tools or the draft is also tried in a real conversation, timing the
-first change on the page.
+first change on the page. A change to the method or the shared style is tried on
+several unlike businesses, one of them not in English, and the pages are looked at
+side by side at 1440, 768 and 375 pixels.

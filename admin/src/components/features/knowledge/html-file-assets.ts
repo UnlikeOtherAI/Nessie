@@ -1,4 +1,6 @@
-import { newsletterStockPath, parseNewsletterStockId } from '@nessie/schemas'
+import {
+  hostedFontSlug, NEWSLETTER_HOSTED_FONT_FAMILIES, newsletterStockPath, parseNewsletterStockId,
+} from '@nessie/schemas'
 import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
 import { versionDownloadPath } from '../../../facades/knowledge/file-hooks'
 import { getBaseUrl } from '../../../lib/api-client'
@@ -83,6 +85,15 @@ const stockPicturePath = (raw: string): string | null => {
   const id = url ? /^\/newsletter-stock\/([a-z]+\/[a-z]+-\d)\.jpg$/.exec(url.pathname)?.[1] : undefined
   const known = id ? parseNewsletterStockId(id) : null
   return known ? newsletterStockPath(`${known.industry}/${known.slot}`) : null
+}
+
+const HOSTED_FONTS = new Set(NEWSLETTER_HOSTED_FONT_FAMILIES.map(hostedFontSlug))
+
+/** One of the font families Nessie hosts, or a file its stylesheet names, whatever address the page has for it. */
+const hostedFontPath = (raw: string, base: URL): string | null => {
+  const path = URL.canParse(raw, base.href) ? new URL(raw, base).pathname : ''
+  const family = /^\/newsletter-fonts\/([a-z0-9-]+)(?:\.css|\/[a-z0-9-]+\.woff2)$/.exec(path)?.[1]
+  return family && HOSTED_FONTS.has(family) ? path : null
 }
 
 /** Holds a picture's place in a page that is drawn before the picture has arrived. */
@@ -210,14 +221,10 @@ export const createHtmlAssetReader = (
     return blob && blob.size <= MAX_FILE_BYTES ? blob : null
   }
   const read = (raw: string, base: URL, ancestors: readonly string[] = [], words = false): Promise<string | null> => {
-    const stock = stockPicturePath(raw)
-    if (stock) {
-      return once(stock, async () => {
-        const picture = await bytes(() => fetch(stock))
-        return picture && cache.keep(picture, raw)
-      })
-    }
-    const file = find(raw, base)
+    // Nessie's own pictures and fonts come from the app itself, so a page shows them wherever it is opened.
+    const hosted = stockPicturePath(raw) ?? hostedFontPath(raw, base)
+    const file = hosted ? { key: hosted, load: () => fetch(hosted), url: new URL(hosted, VIRTUAL_ORIGIN) }
+      : find(raw, base)
     if (!file || ancestors.includes(file.key)) return Promise.resolve(null)
     return once(words ? `text ${file.key}` : file.key, async () => {
       const blob = await bytes(file.load)
@@ -229,12 +236,15 @@ export const createHtmlAssetReader = (
     })
   }
   const rewrite = async (css: string, base: URL, link: HtmlAssetReader['asset']): Promise<string> => {
-    const matches = [...css.matchAll(/url\(\s*(?:(['"])(.*?)\1|([^)]*?))\s*\)|@import\s+(['"])(.*?)\4/g)]
-    for (const match of matches) {
-      const raw = (match[2] ?? match[3] ?? match[5])?.trim()
-      if (!raw) continue
-      const url = await link(raw, base)
-      if (url) css = css.replace(match[0], match[0].replace(raw, url))
+    const links = [...css.matchAll(/url\(\s*(?:(['"])(.*?)\1|([^)]*?))\s*\)|@import\s+(['"])(.*?)\4/g)]
+      .flatMap((match) => {
+        const raw = (match[2] ?? match[3] ?? match[5])?.trim()
+        return raw ? [{ raw, whole: match[0] }] : []
+      })
+    const urls = await Promise.all(links.map(({ raw }) => link(raw, base)))
+    for (const [index, { raw, whole }] of links.entries()) {
+      const url = urls[index]
+      if (url) css = css.replace(whole, whole.replace(raw, url))
     }
     return css
   }

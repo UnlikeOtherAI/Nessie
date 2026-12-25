@@ -66,14 +66,15 @@ export const WIREFRAME_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     safe: false,
     parameters: { type: 'object', properties: {
       pageId: { type: 'string', description: 'Knowledge document ID of the HTML file.' },
-      versionId: { type: 'string', description: 'versionId from the last read.' },
-      draftRevision: { type: 'integer', minimum: 0, description: 'Draft revision from the last read.' },
+      versionId: { type: 'string', description: 'versionId from the last read or save.' },
+      draftRevision: { type: 'integer', minimum: 0, description: 'draftRevision from the same read or save. It changes '
+        + 'with every save, even while versionId stays the same.' },
       edits: { type: 'array', minItems: 1, maxItems: 32, items: { type: 'object', properties: {
         find: { type: 'string', minLength: 1, description: 'Literal text that occurs exactly once.' },
         replace: { type: 'string', description: 'Its replacement; empty deletes the match.' },
       }, required: ['find', 'replace'], additionalProperties: false } },
       content: { type: 'string', minLength: 1, description: 'The complete new file, for a full rewrite only.' },
       changeComment: { type: 'string', maxLength: 200, description: 'A few words on what changed.' },
-    }, required: ['pageId', 'versionId'] },
+    }, required: ['pageId', 'versionId', 'draftRevision'] },
   },
 ]

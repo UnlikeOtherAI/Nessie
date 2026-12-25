@@ -135,6 +135,7 @@
         "Tražite izmene u chatu pored stranice. Deo koji se menja označen je na stranici."
       ],
       "items": [
+        "<strong>Recite kakav utisak treba da ostavi.</strong> Dovoljno je „mirno i svetlo“ ili „upadljivo, na tamnoj pozadini“: Web Designer bira odgovarajuća pisma, boje i raspored. Fotografije koje sam doda su primeri. Zamenite ih svojima pre nego što podelite stranicu.",
         "<strong>Pokažite na deo.</strong> Pritisnite <strong>Point & ask</strong>, kliknite naslov, sliku ili ceo odeljak i recite šta u njemu treba da se promeni. Rade i strelice i Enter.",
         "<strong>Dodajte sopstvene slike.</strong> Nalepite ih ili ih prevucite u chat i recite gde pripadaju. Čuvaju se u istoj fascikli kao stranica. Možete ih dodati i dugmetom <strong>Add photos</strong> kada prvi put opisujete veb-sajt.",
         "<strong>Vratite izmenu.</strong> <strong>Undo</strong> i <strong>Redo</strong> iznad stranice rade na celim izmenama. Svaka izmena nalazi se i u istoriji verzija.",

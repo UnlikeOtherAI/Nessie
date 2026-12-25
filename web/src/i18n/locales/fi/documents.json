@@ -135,6 +135,7 @@
         "Pyydä muutoksia sivun vieressä olevassa chatissa. Muuttuva kohta merkitään sivulle."
       ],
       "items": [
+        "<strong>Kerro, millaiselta sen pitää tuntua.</strong> ”Rauhallinen ja vaalea” tai ”näyttävä, tummalla pohjalla” riittää: Web Designer valitsee siihen sopivat fontit, värit ja asettelun. Sen itse lisäämät kuvat ovat esimerkkejä. Vaihda ne omiisi ennen kuin jaat sivun.",
         "<strong>Osoita kohtaa.</strong> Paina <strong>Point & ask</strong>, napsauta otsikkoa, kuvaa tai kokonaista osiota ja kerro, mitä siinä pitää muuttaa. Myös nuolinäppäimet ja Enter toimivat.",
         "<strong>Lisää omat kuvasi.</strong> Liitä tai pudota ne chattiin ja kerro, mihin ne kuuluvat. Ne tallennetaan samaan kansioon kuin sivu. Voit lisätä ne myös painikkeella <strong>Add photos</strong>, kun kuvailet verkkosivuston ensimmäisen kerran.",
         "<strong>Peru muutos.</strong> Sivun yläpuolella olevat <strong>Undo</strong> ja <strong>Redo</strong> koskevat kokonaisia muutoksia. Jokainen muutos on myös versiohistoriassa.",

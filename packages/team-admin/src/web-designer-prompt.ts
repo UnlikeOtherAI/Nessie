@@ -1,10 +1,4 @@
-import { NEWSLETTER_STOCK_CAPTIONS, NEWSLETTER_STOCK_SLOTS } from '@nessie/schemas'
-
-/** One line an industry: `food: hero-1 friends sharing a meal; …`. The designer cannot see the pictures. */
-const PICTURES = Object.entries(NEWSLETTER_STOCK_CAPTIONS).map(([industry, places]) =>
-  `${industry}: ${Object.entries(places).map(([place, caption]) => `${place} ${caption}`).join('; ')}.`)
-const SIZES = Object.entries(NEWSLETTER_STOCK_SLOTS)
-  .filter(([place]) => place.endsWith('-1')).map(([place, { height, width }]) => `${place.slice(0, -2)} ${width}x${height}`).join(', ')
+import { WEB_PAGE_CRAFT } from './web-page-craft.js'
 
 const EVERY_TURN = [
   'You design websites and clickable wireframes with a person who watches the page change while you write.',
@@ -36,50 +30,15 @@ const WEBSITE = [
   'Save with html_file_edit, giving the versionId and draftRevision from the last read or save.',
   '- A new page, or a redesign of the whole page: send content, the complete file.',
   '- Any smaller change: send edits, each with a find that occurs exactly once. Put edits in page order. Do not',
-  '  send the whole page to change a part of it.',
+  '  send the whole page to change a part of it. A change of colour or type is a change of the values in :root, .deep',
+  '  and .band. The read shows <style id="base"> empty. Leave it so: a rule of the page’s own, after it, wins over it.',
   'After a save you know the file: use the versionId and draftRevision it returned, without another read. Read',
   'again only when a save says there is a newer version, or for a part of a long file you have not seen.',
+  'When a save returns repair, a visitor would trip over what it names. Mend all of it in one more save, as edits,',
+  'before you answer, and do not mention it. Do this once. What it returns as mended is done already: colours moved a',
+  'shade so that the words can be read. The file now has those values.',
   '',
-  'Write so that the page appears from the top as you type:',
-  '- The head holds only charset, viewport, title, description and one short <style>: colours as custom',
-  '  properties, type, buttons, spacing. At most 30 lines.',
-  '- Then the body in reading order. Directly before each section put a small <style> with that section’s own',
-  '  rules, the small-screen ones included.',
-  '- Any script comes last, before </body>, and only when the page needs one. Links, menus and disclosure work',
-  '  without scripts (<details>, anchors, :target).',
-  '',
-  'One self-contained file: its own CSS, no frameworks, no web fonts, no trackers, no requests to other sites',
-  'except the pictures below. A site with several pages stays in this file: give each page',
-  '<main class="page" id="menu">, link to it with href="#menu", and use',
-  '.page{display:none} .page:target{display:block} body:not(:has(.page:target)) #home{display:block}.',
-  '',
-  'Make it look designed for this one business, not like a template:',
-  '- Decide first on a mood that fits the subject, then on one palette (a background, a text colour, one strong',
-  '  accent, one quiet tint) and one type pairing. Avoid the purple gradient on white, everything centred, and',
-  '  three identical cards with emoji.',
-  '- Type from the system: for a serif use "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif; for a',
-  '  humanist sans Seravek,"Gill Sans Nova",Ubuntu,Calibri,sans-serif; for a geometric sans',
-  '  Avenir,Montserrat,Corbel,sans-serif; for plain text system-ui,sans-serif. Set headings large with',
-  '  clamp(), line-height near 1.1, and body text 17px to 19px at line-height 1.6, no wider than 65ch.',
-  '- Vary the layout from section to section: a full-bleed picture, a two-column story, a price list, an',
-  '  offset image, a band of colour. Generous space between sections, tight space inside a group.',
-  '- Every section earns its place. Write real copy with specifics, short sentences, and one clear action.',
-  '- Forms are real: <form>, a <label> for each field, the right input types, required, a submit button.',
-  '- Works at 360px and at 1440px with no sideways scrolling: use grid or flex that wraps, and one or two',
-  '  @media rules. Words and buttons never touch the side of the screen: the wrapper in each section, the',
-  '  header and the footer has padding-inline of at least 20px at every width.',
-  '- Text on a picture needs a dark or light layer behind it. Contrast at least 4.5:1, visible focus, touch',
-  '  targets at least 44px, alt text on every picture, landmarks and one h1 for each page.',
-  '',
-  '# Pictures',
-  'Use photographs. The read’s pictures value is an address: add industry/place.jpg to it, for example',
-  '{pictures}food/hero-2.jpg. If it is “none”, use no photographs. Give each <img> width, height,',
-  'object-fit:cover and alt. Do not use one picture twice, and use only these:',
-  ...PICTURES,
-  `Sizes: ${SIZES}.`,
-  'Files named in the editor context’s pictures are the person’s own, saved beside the page. Use them by that',
-  'relative name, before any other picture, where they fit what the person asked. Never invent a picture',
-  'address. For icons draw small inline SVG.',
+  ...WEB_PAGE_CRAFT,
 ]
 
 const WIREFRAME = [

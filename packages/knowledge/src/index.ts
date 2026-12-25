@@ -443,3 +443,8 @@ export { purgeArchiveFileCleanups } from './archive-file-cleanup.js'
 
 export { expireKnowledgePublicationReviews, lockKnowledgePublicationReview,
   pendingKnowledgePublication } from './publication-review.js'
+
+export { webPageFaults } from './web-page-check.js'
+export { mendPageColours } from './web-page-colours.js'
+export { fillWebPageAddresses, withWebPageAddresses, type WebPageAddresses } from './web-page-addresses.js'
+export { WEB_PAGE_BASE_CSS, withWebPageBase, foldWebPageBase, unfoldWebPageBase } from './web-page-base.js'

@@ -1,3 +1,4 @@
+import { fillWebPageAddresses } from '@nessie/knowledge'
 import {
   createPartialJsonEditScanner,
   createPartialJsonItemScanner,
@@ -6,6 +7,7 @@ import {
   type LiveDraftMode,
   type PartialItem,
 } from '@nessie/schemas'
+import { designAddresses, drawDesignedPage } from '../pa-tools/design-html.js'
 import { readWrittenFiles } from '../pa-tools/written-files.js'
 import { createDocumentEditTracker, type DocumentEditTracker } from './document-stream-edit.js'
 
@@ -24,11 +26,22 @@ export type DraftSource = {
   failed: () => boolean
 }
 
+/** The one change that turns `before` into `after`. */
+const spliceBetween = (before: string, after: string): DraftSplice => {
+  let at = 0
+  if (after.startsWith(before)) at = before.length
+  else while (before[at] === after[at]) at += 1
+  return { path: null, at, remove: before.length - at, insert: after.slice(at) }
+}
+
 /** `html_file_edit`: `content` writes the file anew, `edits` change it in place. */
 export const createHtmlDraftSource = (): DraftSource => {
   const content = createPartialJsonScanner('content')
   const edits = createPartialJsonEditScanner()
-  let written = 0
+  const addresses = designAddresses()
+  let read = 0
+  let ended = false
+  let drawn = ''
   let tracker: DocumentEditTracker | null = null
   const mode = (): LiveDraftMode | null => content.committed().length > 0 ? 'rewrite'
     : edits.edits().some((edit) => edit.find !== null) ? 'edit' : null
@@ -45,14 +58,23 @@ export const createHtmlDraftSource = (): DraftSource => {
     read: (files) => {
       if (mode() === 'rewrite') {
         const text = content.committed()
-        if (text.length === written) return []
-        const splice = { path: null, at: written, remove: 0, insert: text.slice(written) }
-        written = text.length
+        const whole = content.isComplete()
+        if (text.length === read && whole === ended) return []
+        read = text.length
+        ended = whole
+        // The page is drawn as the save will write it, with the shared style from the moment it names it.
+        const page = drawDesignedPage(text, !whole)
+        if (page === drawn) return []
+        const splice = spliceBetween(drawn, page)
+        drawn = page
         return [splice]
       }
       const splices: DraftSplice[] = []
       tracker ??= createDocumentEditTracker(files.get(null) ?? '')
-      tracker.pump(edits.edits(), {
+      const written = edits.edits().map((edit) => ({ ...edit,
+        find: edit.find && fillWebPageAddresses(edit.find, addresses),
+        replace: fillWebPageAddresses(edit.replace, addresses, !edit.replaceComplete) }))
+      tracker.pump(written, {
         beginEdit: ({ offset, removeLength }) =>
           splices.push({ path: null, at: offset, remove: removeLength, insert: '' }),
         insert: ({ content: insert, offset }) => splices.push({ path: null, at: offset, remove: 0, insert }),

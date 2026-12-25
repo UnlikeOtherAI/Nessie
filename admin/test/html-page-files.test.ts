@@ -84,6 +84,25 @@ test('a page that runs its scripts carries its files inside it, each fetched onc
   assert.equal(asked.filter((address) => address === 'a.png').length, 1)
 })
 
+test('a hosted font comes from the app itself, whatever address of Nessie the page names, with the files it needs', async (t) => {
+  withPage(t)
+  const asked: string[] = []
+  const before = globalThis.fetch
+  t.after(() => { globalThis.fetch = before })
+  globalThis.fetch = (async (address: string) => {
+    asked.push(address)
+    const css = '@font-face{font-family:Anton;src:url(anton/latin-1.woff2)}'
+    return { blob: async () => new Blob([address.endsWith('.css') ? css : 'font']), ok: true } as Response
+  }) as typeof fetch
+  const files = sharedPageFiles(async (address) => { throw new Error(address) })
+  const link = '<link rel="stylesheet" href="https://app.example.test/newsletter-fonts/anton.css">'
+  const html = await inlineHtmlAssets(`${link}<link rel="stylesheet" href="https://other.test/newsletter-fonts/unknown.css">
+    <h1>Site</h1>`, createHtmlAssetReader(files, createInlineAssetCache()))
+  assert.deepEqual(asked, ['/newsletter-fonts/anton.css', '/newsletter-fonts/anton/latin-1.woff2'])
+  assert.match(html, /<style>@font-face\{font-family:Anton;src:url\(data:[^)]*;base64,Zm9udA==\)\}<\/style>/)
+  assert.match(html, /unknown\.css/, 'a family Nessie does not host is left as it was written')
+})
+
 test('scripts that wait for the page keep their order, whichever arrives first', async (t) => {
   withPage(t, '')
   const files = sharedPageFiles(async (address) => {

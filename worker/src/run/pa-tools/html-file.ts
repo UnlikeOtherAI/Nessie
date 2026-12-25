@@ -1,12 +1,16 @@
 import { Readable } from 'node:stream'
 import { z } from 'zod'
-import { isExtractableUpload, KnowledgeFileVersionConflictError, knowledgeExtractJobKey } from '@nessie/knowledge'
+import {
+  fillWebPageAddresses, foldWebPageBase, isExtractableUpload, KnowledgeFileVersionConflictError,
+  knowledgeExtractJobKey, unfoldWebPageBase,
+} from '@nessie/knowledge'
 import { attributionFromActorContext } from '@nessie/runtime'
 import { DOCUMENT_INDEX_TOPIC, htmlDraftRevision } from '@nessie/schemas'
-import { documentPublicAdminOrigin } from '@nessie/team-admin/document-public-links'
+import { isEmptyWebPage, webPageDraw } from '@nessie/team-admin'
 import { enqueueQueueJob } from '../../queue.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { announcePageRead, writingInPage } from './collaboration-presence.js'
+import { designAddresses, settleDesignedPage } from './design-html.js'
 import { HTML_FILE_EDIT_MAX_BYTES, HTML_SOURCE_REFUSALS, openHtmlFile } from './design-page.js'
 import { buildWorkerKnowledgeOrigin, createWorkerKnowledgeProvider } from './knowledge-provider.js'
 import { wireframeAuthoringProvider } from './wireframe-authoring.js'
@@ -58,12 +62,6 @@ export const locateInHtml = (text: string, find: string) => {
   }
 }
 
-/** Where the pictures the designer may use are served, for a page that is opened anywhere. */
-const stockPictureAddress = (): string => {
-  const origin = documentPublicAdminOrigin()
-  return origin ? `${origin}/newsletter-stock/` : 'none'
-}
-
 export const runHtmlFileTool = async (
   toolName: 'html_file_read' | 'html_file_edit',
   context: BuiltinToolRuntimeContext,
@@ -73,6 +71,8 @@ export const runHtmlFileTool = async (
   const {
     assertWrite, authoring, files, page, source, space, text, version,
   } = await openHtmlFile(context, input.pageId)
+  // The designer reads the page the way it writes it: the shared style is named, not repeated.
+  const known = authoring ? foldWebPageBase(text) : text
   const result = (value: unknown): ToolExecutionResult => ({
     toolName, inputSummary: `pageId=${page.id}`, outputPreview: JSON.stringify(value),
   })
@@ -89,17 +89,25 @@ export const runHtmlFileTool = async (
     }
     // The people in the file see the designer there, as they see each other.
     await announcePageRead(context, page)
-    return result({ ...saved, totalChars: text.length, ...(find !== undefined ? locateInHtml(text, find)
-      : { offset, content: text.slice(offset, offset + maxChars),
-        nextOffset: offset + maxChars < text.length ? offset + maxChars : null,
-        ...(offset === 0 && authoring ? { pictures: stockPictureAddress() } : {}) }) })
+    return result({ ...saved, totalChars: known.length, ...(find !== undefined ? locateInHtml(known, find)
+      : { offset, content: known.slice(offset, offset + maxChars),
+        nextOffset: offset + maxChars < known.length ? offset + maxChars : null,
+        ...(authoring && isEmptyWebPage(text) ? { draw: webPageDraw(page.id) } : {}) }) })
   }
   await assertWrite()
   const edit = EditSchema.parse(input)
+  if (edit.versionId === version.id && edit.draftRevision === undefined && saved.draftRevision > 0) {
+    throw new Error('draftRevision is missing. Give it beside versionId, both from the last read or save.')
+  }
   if (edit.versionId !== version.id || (edit.draftRevision ?? 0) !== saved.draftRevision) {
     throw new Error('The file has a newer version. Read it again and adapt your edits.')
   }
-  const next = edit.content ?? applyHtmlEdits(text, edit.edits ?? [])
+  // It knows its own text from before the addresses were put in, too.
+  const edits = authoring ? edit.edits?.map(({ find, replace }) =>
+    ({ find: fillWebPageAddresses(find, designAddresses()), replace })) : edit.edits
+  const changed = edit.content ?? applyHtmlEdits(known, edits ?? [])
+  const { html: next, notes } = !authoring ? { html: changed, notes: {} }
+    : settleDesignedPage(edit.content ?? unfoldWebPageBase(changed, text), text, edit.content !== undefined)
   if (next === text) throw new Error('Those edits leave the file unchanged.')
   const bytes = Buffer.concat([source.bytes.subarray(0, source.textStart), Buffer.from(next, 'utf8')])
   if (bytes.length > HTML_FILE_EDIT_MAX_BYTES) throw new Error(HTML_SOURCE_REFUSALS.too_large)
@@ -135,7 +143,7 @@ export const runHtmlFileTool = async (
             attachmentId: attachment.id, origin } }).catch(() => undefined)
       }
       return result({ pageId: page.id, versionId: written.id, versionNumber: written.versionNumber,
-        draftRevision: written.draftRevision, saved: true })
+        draftRevision: written.draftRevision, saved: true, ...notes })
     } catch (error) {
       await files.delete(attachment.id, page.organizationId, attribution, undefined, { onlyUnreferenced: true })
         .catch(() => undefined)

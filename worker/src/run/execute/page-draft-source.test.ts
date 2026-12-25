@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { withWebPageBase } from '@nessie/knowledge'
 import { createHtmlDraftSource, createPackageDraftSource, type DraftFiles, type DraftSource } from './page-draft-source.js'
 
 /** Writes the arguments a few characters at a time, applying every change as a reader does. */
@@ -27,6 +28,36 @@ test('a page written anew grows from nothing to exactly what will be saved', () 
   assert.equal(files.get(null), content)
   assert.ok(seen.length > 5)
   assert.ok(seen.every((text) => content.startsWith(text)))
+})
+
+test('a page is drawn with the shared style from the moment it names it, whatever piece the name came in', () => {
+  const content = '<!doctype html><head><style id="base"></style><style>:root{--bg:#fff}</style></head><h1>Chléb</h1>'
+  for (const step of [1, 2, 5, 11, 400]) {
+    const files: DraftFiles = new Map([[null, '']])
+    const seen = write(createHtmlDraftSource(), { content, pageId: 'p1' }, files, step)
+    assert.equal(files.get(null), withWebPageBase(content))
+    const heading = seen.find((text) => text.includes('<h1>'))
+    assert.ok(heading?.includes('@layer base'), `in pieces of ${step}`)
+  }
+})
+
+test('a picture is drawn from its address, in a new page and in a change, and never from half of it', (t) => {
+  const before = process.env.NESSIE_NATIVE_ADMIN_PUBLIC_URL
+  process.env.NESSIE_NATIVE_ADMIN_PUBLIC_URL = 'https://app.example.test'
+  t.after(() => {
+    if (before === undefined) delete process.env.NESSIE_NATIVE_ADMIN_PUBLIC_URL
+    else process.env.NESSIE_NATIVE_ADMIN_PUBLIC_URL = before
+  })
+  const picture = (name: string) => `<img src="https://app.example.test/newsletter-stock/food/${name}.jpg">`
+  for (const step of [1, 3, 8, 400]) {
+    const files: DraftFiles = new Map([[null, '']])
+    const seen = write(createHtmlDraftSource(), { content: '<img src="{pictures}food/hero-1.jpg"><style>p{', pageId: 'p1' }, files, step)
+    assert.equal(files.get(null), `${picture('hero-1')}<style>p{`)
+    seen.push(...write(createHtmlDraftSource(), { pageId: 'p1', edits: [
+      { find: '{pictures}food/hero-1.jpg', replace: '{pictures}food/hero-2.jpg' }, { find: 'p{', replace: 'h1{' }] }, files, step))
+    assert.equal(files.get(null), `${picture('hero-2')}<style>h1{`)
+    assert.ok(seen.every((text) => !text.includes('{p')), `in pieces of ${step}`)
+  }
 })
 
 test('a file nobody can name is passed over, and the files after it are drawn', () => {
