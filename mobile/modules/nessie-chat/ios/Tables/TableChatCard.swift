@@ -85,7 +85,7 @@ struct TableChatCard: View {
     let projectID = card.metadata["tableRef"]["projectId"].text
     guard !projectID.isEmpty else { return .cantOpen }
     do {
-      let projects = try await card.api.get("/api/v1/projects").items
+      let projects = try await card.api.get("/api/v1/tasks/projects").items
       guard let project = projects.first(where: { $0.id == projectID }) else { return .cantOpen }
       return .projectOnly(project["name"].text)
     } catch {

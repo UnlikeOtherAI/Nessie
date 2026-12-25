@@ -72,7 +72,7 @@ struct FamilyHomeChildren: View {
   @MainActor private func load() async {
     do {
       let path = "/api/v1/identity/people?team=" + ClientsLink.segment(api.teamID) + "&status=ACTIVE&limit=100"
-      let roster = try await api.get(path, forceNetwork: true).items
+      let roster = try await api.get(path, forceNetwork: true)["items"].items
       let assignees = (try? await api.get("/api/v1/tasks/assignees"))?.items ?? []
       let colours = FamilyColour.ofRoster(roster, assignees: assignees)
       var children: [Child] = []
@@ -101,7 +101,7 @@ struct FamilyHomeChildren: View {
   @MainActor private func chats(_ path: String) async -> String? {
     let found: [ChatValue]
     do {
-      found = try await api.get(path, forceNetwork: true).items
+      found = try await api.get(path, forceNetwork: true)["items"].items
     } catch {
       return nil
     }

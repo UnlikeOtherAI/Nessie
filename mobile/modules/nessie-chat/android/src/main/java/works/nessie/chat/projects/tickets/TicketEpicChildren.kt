@@ -33,7 +33,7 @@ internal fun TicketEpicChildren(store: TicketStore, epic: JSONObject, create: ()
             val kept = if (more) tickets.orEmpty() else emptyList()
             val seen = kept.map { it.id }.toMutableSet()
             tickets = kept + page.rows("data").filter { seen.add(it.id) }
-            next = page.text("nextCursor").takeIf { page.obj("meta").optBoolean("hasMore") }
+            next = page.obj("meta").let { meta -> meta.text("nextCursor").takeIf { meta.optBoolean("hasMore") } }
             failed = false
         } catch (cancelled: CancellationException) {
             throw cancelled
