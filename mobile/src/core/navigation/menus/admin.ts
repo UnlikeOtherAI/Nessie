@@ -261,7 +261,15 @@ export const adminMenu = defineMenu<AdminMenuFacts>({
 
 type SettingsKey = 'profile' | 'notifications' | 'appearance' | 'status' | 'google' | 'accounts' | 'computers' | 'security'
 
-const SETTINGS_ROWS: readonly { path: string; key: SettingsKey; icon?: string; mark?: string; hideForGuest?: boolean }[] = [
+interface SettingsRow {
+  path: string
+  key: SettingsKey
+  icon?: string
+  mark?: string
+  hideForGuest?: boolean
+}
+
+const SETTINGS_ROWS: readonly SettingsRow[] = [
   { path: '/settings/profile', key: 'profile', icon: 'person' },
   { path: '/settings/notifications', key: 'notifications', icon: 'notifications' },
   { path: '/settings/appearance', key: 'appearance', icon: 'appearance' },
