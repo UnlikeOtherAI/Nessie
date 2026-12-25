@@ -1784,6 +1784,8 @@ description = "Typecheck @nessie/api against workspace declarations"
 hosts = ["any"]
 cpu = 4
 memory = "8GiB"
+# Uncached, this checks 80 packages; two runs hit the default 45m on busy machines with no error found.
+timeout = "95m"
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
