@@ -136,7 +136,7 @@ and send. Discard should leave no message. Repeat and choose Save securely.
 The fixture accepts only the synthetic value in the personal vault request
 and rejects a message containing it. Check the masked result in the transcript.
 
-Open `/comms/conversations/client?sender=alex&endpoint=box` with `--es approval ready`. The agent's
+Open `/comms/conversations/client?sender=alex` with `--es approval ready`. The agent's
 message and its approval card stand before Alex's email, in order of time. An email without its
 conversation is in the answer too and must not appear.
 
