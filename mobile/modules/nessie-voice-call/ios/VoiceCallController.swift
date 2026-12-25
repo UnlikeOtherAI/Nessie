@@ -1,17 +1,20 @@
 import Combine
 import Foundation
 
-/// What the JS side and native UI see of a call.
+/// What the screens see of a call.
 public struct VoiceCallSnapshot: Equatable {
     public var ownerKey: String? = nil
     public var phase: String
     public var muted: Bool
     public var error: String?
     public var fault: String? = nil
+    /// Why Nessie or this device would not carry the call on; the app says it in the person's language.
+    public var refusal: String? = nil
     public var agentName: String?
     public var startedAt: Double?
     public var liveAssistantText: String
     public var assistantSpeaking: Bool
+    public var transcript: [VoiceCallLine] = []
 
     public static let idle = VoiceCallSnapshot(
         phase: "idle",
@@ -23,77 +26,21 @@ public struct VoiceCallSnapshot: Equatable {
         liveAssistantText: "",
         assistantSpeaking: false
     )
-
-    public var dictionary: [String: Any] {
-        [
-            "ownerKey": ownerKey as Any? ?? NSNull(),
-            "phase": phase,
-            "muted": muted,
-            "error": error as Any? ?? NSNull(),
-            "fault": fault as Any? ?? NSNull(),
-            "agentName": agentName as Any? ?? NSNull(),
-            "startedAt": startedAt as Any? ?? NSNull(),
-            "liveAssistantText": liveAssistantText,
-            "assistantSpeaking": assistantSpeaking
-        ]
-    }
 }
 
-/// The last published snapshot, readable off the main actor.
-///
-/// `getActiveCallState()` answers the shell's very first render, so it cannot
-/// be asynchronous and must not block on the main queue — which is the queue
-/// doing the rendering.
-final class VoiceCallSnapshotBox: @unchecked Sendable {
-    private let lock = NSLock()
-    private var value: [String: Any] = VoiceCallSnapshot.idle.dictionary
-    private var pendingFaults: [(id: String, code: String)] = []
-
-    func read() -> [String: Any] { lock.withLock { value } }
-    func write(_ next: VoiceCallSnapshot) {
-        lock.withLock {
-            value = next.dictionary
-            if next.phase == "failed", let code = next.fault {
-                pendingFaults.append((id: UUID().uuidString, code: code))
-            }
-        }
-    }
-
-    func readFaults() -> [[String: String]] {
-        lock.withLock { pendingFaults.map { ["id": $0.id, "code": $0.code] } }
-    }
-
-    func acknowledgeFault(_ id: String) {
-        lock.withLock { pendingFaults.removeAll { $0.id == id } }
-    }
-}
-
-/// Deliberately outside the main-actor-isolated controller: the whole point of
-/// the box is that it can be read from whichever thread asks.
-private let latestVoiceCallSnapshot = VoiceCallSnapshotBox()
-
-/// The call, owned by the process rather than by the Expo module instance.
-///
-/// This is what makes rehydration possible. A JS reload tears down the module
-/// and every listener with it, but the CallKit call, the socket and the
-/// microphone are all still running — so the call lives on a singleton the next
-/// module instance can ask, rather than in the module that happened to start it.
+/// The call, owned by the process: the CallKit call, the socket and the microphone go on while
+/// screens come and go.
 @MainActor
 public final class VoiceCallController: ObservableObject {
     public static let shared = VoiceCallController()
 
     @Published public private(set) var liveSnapshot: VoiceCallSnapshot = .idle
 
-    /// Set by whichever module instance is currently alive.
-    var onSnapshot: ((VoiceCallSnapshot) -> Void)?
-
-    /// The state a freshly loaded JS bundle reads before it can subscribe.
-    nonisolated static var currentSnapshot: [String: Any] { latestVoiceCallSnapshot.read() }
-    nonisolated static var pendingFaults: [[String: String]] { latestVoiceCallSnapshot.readFaults() }
-
-    nonisolated static func acknowledgeFault(_ id: String) { latestVoiceCallSnapshot.acknowledgeFault(id) }
-
     private var ownerKey: String?
+    /// The session's generation that started the last call. A failure keeps it until the banner is closed.
+    private var generation: String?
+    /// The call's sign-in or team is over. It still has its words to deliver, and nobody sees it any more.
+    private var retired = false
     private var coordinator: AgentCallCoordinator?
     private var session: VoiceCallSession?
 
@@ -104,9 +51,8 @@ public final class VoiceCallController: ObservableObject {
               let credential = Self.credential(from: provisioning) else {
             throw NessieVoiceApiError.notProvisioned
         }
-        // The WebView is the *initial* provisioning path only: from here the
-        // native side renews the credential itself, because a locked phone has
-        // no foreground WebView to ask.
+        // The credential comes from the screen that starts the call. From here it is renewed below, because a
+        // locked phone shows no screen.
         guard coordinator == nil else {
             throw AgentCallCoordinator.CoordinatorError.callAlreadyActive
         }
@@ -118,6 +64,7 @@ public final class VoiceCallController: ObservableObject {
         session.onChange = { [weak self] in self?.publish() }
         coordinator.onChange = { [weak self] in self?.publish() }
         self.ownerKey = ownerKey
+        generation = provisioning["generation"] as? String
         self.session = session
         self.coordinator = coordinator
 
@@ -134,16 +81,31 @@ public final class VoiceCallController: ObservableObject {
         try? await coordinator?.endCall()
     }
 
+    /// A sign-in or a team ended, and its call with it, whichever screen started it. Whoever is here next sees
+    /// neither the call nor its failure. Without a generation any call ends.
+    public func retire(generation: String? = nil) {
+        guard generation == nil || self.generation == generation else { return }
+        setLiveSnapshot(.idle)
+        guard let coordinator, !retired else { return }
+        retired = true
+        Task { await coordinator.retire() }
+    }
+
     public func setMuted(_ muted: Bool, ownerKey: String) async {
         guard self.ownerKey == ownerKey else { return }
         try? await coordinator?.setMuted(muted)
+    }
+
+    public func dismissFailure() {
+        if liveSnapshot.phase == "failed" { setLiveSnapshot(.idle) }
     }
 
     public func snapshot() -> VoiceCallSnapshot {
         guard let coordinator, let session else { return .idle }
         let phase: String
         switch coordinator.state {
-        case .idle: phase = coordinator.lastError == nil && session.usagePersistenceError == nil ? "idle" : "failed"
+        case .idle:
+            phase = coordinator.lastError == nil && session.usagePersistenceProblem == nil ? "idle" : "failed"
         case .requesting, .connecting: phase = "connecting"
         case .active: phase = "live"
         case .held: phase = "held"
@@ -153,20 +115,20 @@ public final class VoiceCallController: ObservableObject {
             ownerKey: ownerKey,
             phase: phase,
             muted: coordinator.isMuted,
-            error: coordinator.lastError ?? session.usagePersistenceError,
+            error: coordinator.lastError ?? session.usagePersistenceProblem?.localizedDescription,
             fault: coordinator.lastFault?.rawValue,
+            refusal: coordinator.lastRefusal ?? session.usagePersistenceProblem?.refusal,
             agentName: session.agentName ?? coordinator.displayName,
             startedAt: session.startedAt.map { $0.timeIntervalSince1970 * 1_000 },
             liveAssistantText: session.liveAssistantText,
-            assistantSpeaking: session.assistantSpeaking
+            assistantSpeaking: session.assistantSpeaking,
+            transcript: session.transcript
         )
     }
 
     private func publish() {
         let snapshot = snapshot()
-        latestVoiceCallSnapshot.write(snapshot)
-        setLiveSnapshot(snapshot)
-        onSnapshot?(snapshot)
+        setLiveSnapshot(retired ? .idle : snapshot)
         // The call is over and reported; drop the objects so the next call
         // starts clean rather than inheriting a finished coordinator.
         if snapshot.phase == "idle" || snapshot.phase == "failed" {
@@ -175,15 +137,13 @@ public final class VoiceCallController: ObservableObject {
     }
 
     private func teardown() {
-        // The failure has already gone out as an event by the time this runs.
-        // What a *later* reader must see is that there is no call, so the box
-        // goes back to idle rather than keeping a stale error alive.
-        latestVoiceCallSnapshot.write(.idle)
-        setLiveSnapshot(.idle)
+        // The banner keeps showing a failure until the person closes it.
+        if liveSnapshot.phase != "failed" { setLiveSnapshot(.idle) }
         session?.onChange = nil
         coordinator?.onChange = nil
         coordinator?.invalidate()
         ownerKey = nil
+        retired = false
         session = nil
         coordinator = nil
     }

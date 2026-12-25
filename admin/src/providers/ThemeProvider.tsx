@@ -20,7 +20,7 @@ import { useUpdatePreferences } from '../facades/auth/hooks'
 import { useCurrentOrganization } from '../facades/organization/hooks'
 import { useThemeSettings } from '../facades/organization/themes'
 import { useAuthSession } from './AuthSessionProvider'
-import { DEFAULT_THEME, resolveThemeChoice } from './theme-resolution'
+import { DEFAULT_THEME, resolveThemeChoice, signInThemeOf } from './theme-resolution'
 import { useTenantHost } from '../facades/team/tenant-host'
 import { selectedTeamInterface } from '../facades/team/interface'
 import { writeOrganizationStyle } from '../lib/organization-theme-style'
@@ -52,7 +52,7 @@ type ThemeOption = {
   custom?: UploadedTheme
 }
 
-type ThemeContextValue = {
+export type ThemeContextValue = {
   brand: UploadedTheme | null
   /** The palette in force, when an organisation theme is applied or previewed. */
   organizationTheme: EvaluatedTheme | null
@@ -69,7 +69,7 @@ type ThemeContextValue = {
   followsDefault: boolean
 }
 
-const BUILT_IN_THEMES = [
+export const BUILT_IN_THEMES = [
   {
     id: 'nessie',
   },
@@ -111,7 +111,8 @@ const BUILT_IN_THEMES = [
   },
 ] as const satisfies readonly ThemeOption[]
 
-const ThemeContext = createContext<ThemeContextValue | null>(null)
+/** Exported for the native app, which supplies these values itself (native-admin/host). */
+export const ThemeContext = createContext<ThemeContextValue | null>(null)
 
 const systemPrefersDark = (mediaQuery?: MediaQueryList): boolean => {
   if (mediaQuery) return mediaQuery.matches
@@ -275,11 +276,7 @@ export const ThemeProvider = ({ children, renderPending, teamAppearance = true }
       organizationTheme: effective,
       setPreview,
       setTheme,
-      // An organisation palette has no counterpart on UOA's page, so hand it
-      // the built-in of the same appearance — the pair `system` already uses.
-      signInTheme: applied === 'organization' || applied.startsWith('custom:') || applied === 'team-default'
-        ? ((customTheme?.manifest.appearance ?? effective?.colorScheme) === 'light' ? 'daylight' : 'midnight')
-        : applied as SignInTheme,
+      signInTheme: signInThemeOf(applied, customTheme?.manifest.appearance ?? effective?.colorScheme),
       theme: choice,
       followsDefault: signedIn ? serverChoice === 'team-default' || serverChoice === undefined
         : localChoice === 'team-default' || localChoice === null,

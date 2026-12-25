@@ -70,7 +70,7 @@ Developer-ID and file-access design is not App Sandbox-compatible yet.
 
    Resolve unexpected Expo dependency or schema failures before publishing. The
    resolved iOS config must show `com.unlikeotherai.nessie`, team `23B7GTLBN7`, the planned
-   version/build number, and production as the WebView target.
+   version/build number, and production as the server.
 
    The team intentionally pins React and its types to the one hoisted
    version shared by the admin and native bundles. Those two packages are listed
@@ -105,11 +105,7 @@ The iOS job refuses to start EAS when that secret is absent.
 
 ### Build and upload with EAS
 
-The production profile includes native Clients on iPhone and iPad. It uses the
-hosted admin and the existing App Store signing configuration. Leave
-`EXPO_PUBLIC_NATIVE_CHAT_PREVIEW` and `NESSIE_DEVICE_ADMIN_DIST` unset for
-production. The app and hosted admin must both support the Clients handoff.
-See the [iOS Clients verification guide](testing/ios-clients-native.md).
+The production profile uses the existing App Store signing configuration. See the [iOS Clients verification guide](testing/ios-clients-native.md).
 
 After the one-time setup, the recurring path is:
 

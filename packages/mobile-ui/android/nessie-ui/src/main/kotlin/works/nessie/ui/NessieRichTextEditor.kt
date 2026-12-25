@@ -4,25 +4,18 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,12 +26,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.OffsetMapping
@@ -124,7 +114,7 @@ fun NessieRichTextEditor(
 private const val FIELD_LINES = 5
 private const val PAGE_LINES = 3
 
-/** The text itself. The page around it scrolls and cannot know where the caret is, so the text says so. */
+/** The text itself. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun RichTextInput(
@@ -137,23 +127,13 @@ private fun RichTextInput(
     val palette = LocalNessiePalette.current
     val document = state.document
     val styles = remember(document, palette) { document.styled(palette) }
-    val caret = remember { BringIntoViewRequester() }
-    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
-    val density = LocalDensity.current
-    val keyboard = WindowInsets.ime.getBottom(density)
-    val margin = with(density) { NessieSpace.s8.toPx() }
-    LaunchedEffect(state.isFocused, state.field.selection, layout, keyboard) {
-        val shown = layout
-        if (!state.isFocused || shown == null) return@LaunchedEffect
-        val line = shown.getCursorRect(state.field.selection.end.coerceIn(0, shown.layoutInput.text.length))
-        caret.bringIntoView(line.copy(top = line.top - margin, bottom = line.bottom + margin))
-    }
+    val caret = rememberCaretReveal(state.isFocused, state.field.selection)
     BasicTextField(
         value = state.field,
         onValueChange = state::type,
         modifier = modifier
             .fillMaxWidth()
-            .bringIntoViewRequester(caret)
+            .bringIntoViewRequester(caret.requester)
             .focusRequester(state.focus)
             .onFocusChanged { state.isFocused = it.isFocused }
             .semantics { contentDescription = label },
@@ -161,7 +141,7 @@ private fun RichTextInput(
         minLines = minLines,
         textStyle = NessieTextRole.Body.style.copy(color = palette.ink),
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-        onTextLayout = { layout = it },
+        onTextLayout = { caret.layout = it },
         cursorBrush = SolidColor(palette.link),
         visualTransformation = VisualTransformation {
             TransformedText(if (it.text == document.text) styles else it, OffsetMapping.Identity)
@@ -173,32 +153,14 @@ private fun RichTextInput(
 /** The formatting buttons themselves, for the row of a field and for the bar of a page. */
 @Composable
 private fun RichTextCommands(state: NessieRichTextState, labels: NessieRichTextLabels, modifier: Modifier = Modifier) {
-    val palette = LocalNessiePalette.current
-    Row(modifier.horizontalScroll(rememberScrollState())) {
-        for (command in state.document.commands) {
-            val active = state.isActive(command)
-            val tint = if (active) palette.link else palette.ink
-            NessiePressable(
-                { state.choose(command) },
-                Modifier.sizeIn(minWidth = NessieSize.touchTarget, minHeight = NessieSize.touchTarget),
-                feedback = NessieFeedback.Fade,
-                label = labels.command(command),
-                isSelected = active,
-                contentAlignment = Alignment.Center,
-            ) {
-                Box(
-                    Modifier
-                        .size(NessieSize.controlCompact)
-                        .background(if (active) palette.accentSoft else Color.Transparent, CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    val icon = command.icon
-                    if (icon != null) NessieIcon(icon, tint = tint)
-                    else NessieText(command.title, role = NessieTextRole.BodyStrong, tint = tint)
-                }
+    NessieFormatBar(
+        state.document.commands.map { command ->
+            NessieFormatItem(labels.command(command), command.icon, command.title, state.isActive(command)) {
+                state.choose(command)
             }
-        }
-    }
+        },
+        modifier,
+    )
 }
 
 /**

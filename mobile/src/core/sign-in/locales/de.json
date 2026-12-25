@@ -1,0 +1,168 @@
+{
+  "headline": {
+    "work": "Auch zwischen Meetings kann Gutes entstehen.",
+    "family": "Zuhause, ein bisschen besser organisiert."
+  },
+  "signIn": {
+    "getIn": "Eintreten",
+    "signIn": "Anmelden",
+    "loadFailed": "Anmeldeoptionen konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+    "retry": "Anmeldeoptionen erneut laden",
+    "none": "Es sind keine Anmeldeanbieter eingerichtet.",
+    "finishing": "Anmeldung läuft…",
+    "addTitle": "Weiteres Konto hinzufügen",
+    "addLede": "Mit einem weiteren Konto anmelden. Sie bleiben als {{email}} angemeldet und können im Kontomenü zwischen den Konten wechseln.",
+    "accounts": "Auf diesem Gerät angemeldet",
+    "continueAs": "Als {{email}} fortfahren",
+    "continueFailed": "{{email}} ist auf diesem Gerät nicht mehr angemeldet. Bitte erneut anmelden.",
+    "ended": "Deine Sitzung ist beendet. Melde dich erneut an, um fortzufahren.",
+    "language": "Sprache",
+    "documentation": "Dokumentation",
+    "local": "Lokale Entwicklung"
+  },
+  "reasons": {
+    "cancelled": "Die Anmeldung wurde abgebrochen.",
+    "expired": "Die Anmeldung ist abgelaufen. Bitte versuche es erneut.",
+    "unconfirmed": "Die Anmeldung konnte nicht bestätigt werden. Versuche es erneut.",
+    "failed": "Die Anmeldung konnte nicht abgeschlossen werden. Versuche es erneut.",
+    "offline": "Prüfe deine Verbindung und versuche es erneut.",
+    "limited": "Zu viele Versuche. Versuche es in {{minutes}} Min. erneut.",
+    "unavailable": "Der Anmeldedienst hat nicht geantwortet. Versuchen Sie es gleich noch einmal.",
+    "accessDenied": "Der Zugriff auf dieses Team wurde nicht gewährt. Wende dich an die Teamverwaltung.",
+    "accessUnavailable": "Der Teamzugriff kann gerade nicht geprüft werden. Versuche die Anmeldung in Kürze erneut.",
+    "accessUnverified": "Sie wurden abgemeldet, weil UnlikeOtherAI, der Dienst, über den Sie sich anmelden, Ihren Zugriff auf dieses Team nicht bestätigen konnte. Melden Sie sich erneut an, um fortzufahren.",
+    "deactivated": "Ihr Zugriff auf diese Organisation wurde deaktiviert. Bitten Sie einen ihrer Inhaber oder Administratoren, ihn wieder zu aktivieren, oder melden Sie sich mit einem anderen Konto an.",
+    "membershipEnded": "UnlikeOtherAI, der Dienst, über den Sie sich anmelden, führt Sie nicht mehr als Mitglied dieser Organisation. Falls das ein Irrtum ist, wenden Sie sich an einen ihrer Inhaber oder Administratoren, oder melden Sie sich erneut an, um eine andere Organisation zu öffnen.",
+    "credentials": "E-Mail-Adresse oder Passwort ungültig.",
+    "accountLimit": "Melden Sie sich auf diesem Gerät von einem Konto ab, um ein weiteres hinzuzufügen.",
+    "accountConflict": "Diese Anmeldung passt nicht zu dem Nessie-Konto, das wir für dich haben. Wende dich an den Support, damit er das behebt.",
+    "roleUnknown": "Nessie kennt deine Rolle in dieser Organisation nicht. Bitte einen Inhaber oder Administrator, sie zu ändern.",
+    "providerGone": "Die Anmeldung über UnlikeOtherAI ist in dieser Installation nicht verfügbar.",
+    "otherTeam": "Die erneuerte Sitzung hat nicht das angeforderte Team geöffnet. Versuche den Wechsel erneut."
+  },
+  "entry": {
+    "needsBrowser": "Öffne den Anmeldelink deiner Organisation in einem Webbrowser. Diese App kann diese Anmeldung noch nicht abschließen.",
+    "openBrowser": "Im Browser fortfahren",
+    "browserFailed": "Die Browser-Anmeldung konnte nicht geöffnet werden. Versuchen Sie es erneut.",
+    "brokenLink": "Dieser Anmeldelink der Organisation ist ungültig. Öffne einen neuen Link deiner Organisation.",
+    "unavailable": "Dieses Team ist nicht verfügbar oder Ihre Zugriffsrechte haben sich geändert.",
+    "tryAgain": "Erneut versuchen",
+    "opening": "{{name}} wird geöffnet…",
+    "noTeam": {
+      "work": "Du bist noch in keinem Team",
+      "family": "Du bist noch in keiner Familie"
+    },
+    "noTeamDetail": "Nimm eine Einladung an, erstelle etwas Neues oder melde dich mit einem anderen Konto an.",
+    "otherAccount": "Weiteres Konto hinzufügen",
+    "signOut": "Abmelden"
+  },
+  "invitations": {
+    "title": "Einladungen",
+    "invitedBy": "Eingeladen von {{name}}",
+    "accept": "Annehmen",
+    "decline": "Ablehnen",
+    "accepting": "Wird angenommen…",
+    "acceptFailed": "Diese Einladung konnte nicht angenommen werden. Bitte erneut versuchen.",
+    "declineFailed": "Die Einladung konnte nicht abgelehnt werden. Versuche es erneut."
+  },
+  "teams": {
+    "title": "Teams",
+    "team": "Team",
+    "add": "Team oder Familie hinzufügen",
+    "create": "Team erstellen",
+    "organisationWide": "Ganze Organisation",
+    "empty": "Keine Ergebnisse",
+    "close": "Schließen",
+    "switchAccountFailed": "{{email}} ist auf diesem Gerät nicht mehr angemeldet. Über das Kontomenü erneut hinzufügen.",
+    "switch": {
+      "unavailable": "Dieses Team ist nicht verfügbar oder Ihre Zugriffsrechte haben sich geändert.",
+      "unknown": "Es konnte nicht bestätigt werden, ob der Wechsel zu {{target}} abgeschlossen wurde. Prüfen Sie Ihre Verbindung und laden Sie die Seite vor einem erneuten Versuch neu.",
+      "reauthenticate": "Der Wechsel zu {{target}} konnte nicht abgeschlossen werden. Melden Sie sich erneut an, wenn Sie fortfahren möchten.",
+      "currentTeam": "Ihrem aktuellen Team",
+      "base": "Wechsel zu {{target}} fehlgeschlagen. Sie sind noch in {{current}}.",
+      "verification": "Für dieses Team ist eine weitere Anmeldebestätigung erforderlich.",
+      "serviceUnavailable": "Der Anmeldedienst hat nicht geantwortet. Versuchen Sie es gleich noch einmal.",
+      "conflict": "Eine andere Sitzungsaktualisierung wurde zuerst abgeschlossen. Versuchen Sie es erneut.",
+      "signInUoa": "Melden Sie sich bei Ihrem Anmeldeanbieter an, um das Team zu öffnen.",
+      "unlinked": "Dieses Team ist nicht mit Ihrem Anmeldeanbieter verknüpft und kann daher nicht geöffnet werden. Eine erneute Anmeldung hilft nicht. Ein Administrator muss es dort neu erstellen."
+    }
+  },
+  "create": {
+    "title": {
+      "organisation": "Organisation erstellen",
+      "team": "Team erstellen",
+      "family": "Familie erstellen"
+    },
+    "what": "Was möchten Sie erstellen?",
+    "inOrganisation": "In {{name}}",
+    "inThisOrganisation": "In dieser Organisation",
+    "newOrganisation": "Neue Organisation",
+    "name": "Name",
+    "nameRequired": "Geben Sie einen Namen ein.",
+    "familyName": "Familienname",
+    "example": {
+      "organisation": "z. B. Acme GmbH",
+      "team": "z. B. Design",
+      "family": "z. B. Familie Müller"
+    },
+    "explanation": {
+      "organisation": "Erstellt die Organisation in UnlikeOtherAI, macht Sie zu deren Inhaber und öffnet ihr erstes Team.",
+      "team": "Fügt Ihrer aktuellen Organisation ein Team hinzu und öffnet es.",
+      "family": "Sie werden der erste Elternteil der Familie und fügen danach alle anderen hinzu."
+    },
+    "submit": {
+      "organisation": "Organisation erstellen",
+      "team": "Team erstellen",
+      "family": "Familie erstellen"
+    },
+    "failed": "Erstellung fehlgeschlagen. Es wurde nichts geändert — bitte erneut versuchen."
+  },
+  "address": {
+    "taken": "Diese Adresse wird bereits verwendet.",
+    "tooShort": "Verwenden Sie mindestens 2 Zeichen.",
+    "tooLong": "Verwenden Sie höchstens 63 Zeichen.",
+    "charset": "Verwenden Sie nur Buchstaben, Zahlen und Bindestriche. Die Adresse muss mit einem Buchstaben oder einer Zahl beginnen und enden.",
+    "doubleHyphen": "Zwei Bindestriche hintereinander sind nicht erlaubt.",
+    "allDigits": "Eine Adresse darf nicht nur aus Zahlen bestehen.",
+    "reserved": "Diese Adresse ist reserviert.",
+    "checking": "Verfügbarkeit wird geprüft…",
+    "available": "Verfügbar",
+    "label": "Adresse",
+    "explanation": "Die Webadresse dafür. Sie können sie später ändern.",
+    "example": {
+      "organisation": "z. B. acme",
+      "team": "z. B. design"
+    }
+  },
+  "region": {
+    "title": "Abrechnungsregion",
+    "help": "Preise und Gebühren werden in {{currency}} berechnet. Das lässt sich später nicht ändern.",
+    "names": {
+      "UK": "Vereinigtes Königreich",
+      "US": "Vereinigte Staaten",
+      "EUROPE": "Europa"
+    }
+  },
+  "firstRun": {
+    "eyebrow": "Ersteinrichtung",
+    "title": "Erstellen Sie das Inhaberkonto für dieses Nessie-Team.",
+    "detail": "Hier hat noch niemand ein Konto. Das erste wird mit dem Token aus der Einrichtungsadresse des Servers erstellt.",
+    "email": "E-Mail",
+    "displayName": "Anzeigename",
+    "password": "Passwort",
+    "token": "Einrichtungstoken",
+    "create": "Inhaberkonto erstellen",
+    "failed": "Ersteinrichtung fehlgeschlagen",
+    "passwordShort": "Verwende mindestens 8 Zeichen.",
+    "tokenRefused": "Dieses Token ist ungültig. Kopiere es noch einmal aus der Einrichtungsadresse.",
+    "done": "Das erste Konto gibt es bereits. Melde dich stattdessen an.",
+    "required": "Erforderlich",
+    "invalidEmail": "Geben Sie eine gültige E-Mail-Adresse ein."
+  },
+  "code": {
+    "title": "Einmaliger Anmeldecode",
+    "detail": "Fügen Sie den Code oder dessen JSON ein, um eine neue Sitzung zu erstellen.",
+    "signIn": "Anmelden",
+    "refused": "Der Code ist ungültig, abgelaufen oder nicht verfügbar."
+  }
+}

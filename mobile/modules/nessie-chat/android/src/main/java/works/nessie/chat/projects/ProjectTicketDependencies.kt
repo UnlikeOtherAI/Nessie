@@ -64,7 +64,8 @@ internal fun ProjectTicketDependencies(
                                     session.proj("taskDependencies.removeNamed", "title" to spoken),
                                     onClick = {
                                         actions.submitRecovering("remove-dependency", session::projDependencyFailure) {
-                                            written = session.exchange("$path/${segment(ticket.id)}", "DELETE").obj("data")
+                                            val removed = session.exchange("$path/${segment(ticket.id)}", "DELETE")
+                                            written = removed.obj("data")
                                             onChanged()
                                         }
                                     },

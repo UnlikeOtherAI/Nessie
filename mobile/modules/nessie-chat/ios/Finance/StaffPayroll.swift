@@ -42,9 +42,18 @@ struct PayrollBook {
     let denied = Self(session: session, access: .null, home: .null, detail: .null)
     let permission = people ? "peopleVisible" : "runsVisible"
     do {
-      let access = try await session.scoped("payroll/access")
+      async let accessRead = session.scoped("payroll/access")
+      async let homeRead: Result<ChatValue, Error> = {
+        do { return .success(try await session.scoped("payroll")) }
+        catch { return .failure(error) }
+      }()
+      async let detailRead: Result<ChatValue, Error> = {
+        do { return .success(try await payrollDetail(session)) }
+        catch { return .failure(error) }
+      }()
+      let access = try await accessRead
       guard access[permission].yes else { return denied }
-      let home = try await session.scoped("payroll")
+      let home = try await homeRead.get()
       guard home[permission].yes else { return denied }
       guard case .array = home["allowedCommands"], case .array = home["actions"],
         home["filing"].text == "unsupported", ["unsupported", "recorded"].contains(home["payment"].text),
@@ -55,7 +64,7 @@ struct PayrollBook {
           !person["employeeNumber"].text.isEmpty && person["terms"].items.allSatisfy { UUID(uuidString: $0.id) != nil }
         }) else { throw URLError(.cannotParseResponse) }
       guard home["periods"].items.allSatisfy(validPayPeriod) else { throw URLError(.cannotParseResponse) }
-      let detail = try await payrollDetail(session)
+      let detail = try await detailRead.get()
       return Self(session: session, access: access, home: home, detail: detail)
     } catch let failure as ChatFailure where failure.status == 403 { return denied }
   }
@@ -74,7 +83,7 @@ struct PayrollScope {
   }
 
   func link(_ key: String, _ address: String) -> some View {
-    NessieListRow(payrollCopy(key), accessory: .chevron) { open(address) }
+    FinanceLeaveRow(label: payrollCopy(key)) { open(address) }
   }
 
   func save(_ command: [String: Any], onSuccess: @escaping (String) -> Void = { _ in }) {
@@ -104,7 +113,7 @@ struct StaffPayroll: View {
   private var people: Bool { session.route.path.hasPrefix(peopleRoot) }
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: { await MainActor.run { if !busy { version += 1 } } }, content: {
+    FinanceScreen(refresh: { if !busy { version += 1 } }, content: {
       if busy { NessieSpinner(financeCopy("cash.loading")) }
       if !message.isEmpty { NessieNotice(message).nessiePageMargin() }
       FinanceRead(session: session, failureKey: failure, load: load) { book, current, refresh in

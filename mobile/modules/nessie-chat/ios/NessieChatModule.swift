@@ -1,4 +1,8 @@
 import ExpoModulesCore
+#if canImport(NessieSession)
+// The probe apps (mobile/test) share the rest of this file and are built without the session module.
+import NessieSession
+#endif
 import os
 import SwiftUI
 import UIKit
@@ -13,53 +17,34 @@ public final class NessieChatModule: Module {
 
   public func definition() -> ModuleDefinition {
     Name("NessieChat")
-    Function("isSharedSessionPrepared") { (origin: String) -> Bool in
-      guard let api = URL(string: origin) else { return true }
-      return NativeSessionUpgrade.isPrepared(api: api)
-    }
-    AsyncFunction("prepareSharedSession") { (site: String, origin: String) async in
-      guard let admin = URL(string: site), let api = URL(string: origin) else { return }
-      await NativeSessionUpgrade.prepare(admin: admin, api: api)
-    }
     Function("hasCachedHome") { (origin: String) -> Bool in ChannelsHomeCache.shared.hasLastActive(endpoint: origin) }
-    Function("clearCachedHome") { ChatSessions.clearCachedHome() }
+    Function("clearCachedHome") { (keepsReads: Bool) in ChatSessions.clearCachedHome(keepsReads: keepsReads) }
+    Function("forgetPerson") { (userId: String) in
+      try ChatVoiceProvisioner.forget(user: userId)
+      try PersonStore.forget(userId)
+    }
+    Function("keepReads") { (origin: String, user: String, teams: [[String: String]]) in
+      ChatSessions.keepReads(origin: origin, user: user, teams: teams)
+    }
+    Function("mailboxOrder") { (origin: String, user: String, organization: String, team: String) -> [String] in
+      ClientsMailboxOrder.saved(scope: [origin, user, organization, team])
+    }
+    Function("saveMailboxOrder") { (origin: String, user: String, organization: String, team: String, ids: [String]) in
+      ClientsMailboxOrder.save(scope: [origin, user, organization, team], ids: ids)
+    }
     Function("readStartupTheme") { () -> String? in ChannelsHomeCache.shared.readStartupTheme() }
     Function("saveStartupTheme") { (json: String) in ChannelsHomeCache.shared.saveStartupTheme(json) }
     Function("readStartupTabs") { () -> String? in ChannelsHomeCache.shared.readStartupTabs() }
     Function("saveStartupTabs") { (json: String) in ChannelsHomeCache.shared.saveStartupTabs(json) }
-    Constant("sharedChannelsHomeVersion") { 1 }
-    Constant("teamPickerVersion") { 1 }
-    // One system navigation stack for every phone screen, web ones included (PhoneStack.swift).
-    Constant("phoneStackVersion") { 1 }
-    Constant("padStackVersion") { 1 }
-    // The Clients sections this build draws natively (Clients/ClientsRoute.swift). The shell
-    // advertises them to the page, which routes only those addresses to native screens.
-    Constant("clientsSections") { ClientsSection.nativeSections + ["connectedMail"] }
-    Constant("clientsLandscapeVersion") { 1 }
-    Constant("financeSections") { FinanceRoute.Section.allCases.map(\.rawValue) }
-    // The Dev screens this build draws natively (DevRoute.swift), advertised the same way.
-    Constant("devSections") { DevSection.nativeSections }
-    // The Projects screens this build draws natively (Projects/ProjectsRoute.swift).
-    Constant("projectsSections") { ProjectsSection.nativeSections }
-    // The Nessie Family screens this build draws natively (Family/FamilyRoute.swift).
-    Constant("familySections") { FamilySection.nativeSections }
     Function("stackMessage") { (json: String) in
       DispatchQueue.main.async { PhoneStackHost.receive(json) }
     }
     Function("admit") { (grant: [String: String], origin: String) in
       self.admit(grant, origin: origin)
     }
-    Function("admitClients") { (grant: [String: String], origin: String) -> Bool in
-      guard let path = grant["path"],
-        ClientsRoute(path: path) != nil || ChatPath.connectedMailRoute(path) != nil
-          || DevRoute(path: path) != nil || ProjectsRoute(path: path) != nil
-          || FinanceRoute(path) != nil || FamilyRoute(path: path) != nil
-          || (path.hasPrefix("/admin/") && grant["adminPage"] != nil) else { return false }
-      self.admit(grant, origin: origin)
-      return true
-    }
-    Function("adminScreen") { (owner: String, wire: String) in
-      AdminSnapshot.receive(owner: owner, wire: wire)
+    // Help and the assistant, as JSON (Assistant/AssistantState.swift).
+    Function("assistant") { (state: String) in
+      DispatchQueue.main.async { MainActor.assumeIsolated { AssistantStore.shared.receive(state) } }
     }
     Function("accounts") { (owner: String, data: String) in
       guard let accounts = try? JSONDecoder().decode([ChatValue].self, from: Data(data.utf8)) else {
@@ -76,12 +61,15 @@ public final class NessieChatModule: Module {
     Function("retireScope") { (generation: String) in
       DispatchQueue.main.async {
         ChatSessions.shared.retireScope(generation)
+        MainActor.assumeIsolated { ShakeReport.forget(generation) }
         ChatCreationPresenter.dismissIfRetired()
       }
     }
-    Events("onMore", "onCreation", "onStatusInk", "onDictation")
+    Events("onMore", "onCreation", "onStatusInk", "onDictation", "onDrawing", "onShake")
+    AsyncFunction("takeScreenshot") { (generation: String) -> Bool in
+      MainActor.assumeIsolated { ShakeReport.photograph(for: generation) }
+    }.runOnQueue(.main)
     // The message box's dictation asks the app's own dictation engine through these (ChatDictationBridge.swift).
-    Constant("dictationVersion") { 1 }
     Function("dictationConnected") { (connected: Bool) in
       DispatchQueue.main.async { MainActor.assumeIsolated { ChatDictationBridge.connect(connected) } }
     }
@@ -91,6 +79,11 @@ public final class NessieChatModule: Module {
     Function("dictationEvent") { (json: String) in
       DispatchQueue.main.async { MainActor.assumeIsolated { ChatDictationBridge.event(json) } }
     }
+    // Pages made elsewhere are read by the app's JavaScript (Docs/DrawingReader.swift).
+    Function("drawingConnected") { (connected: Bool) in
+      DispatchQueue.main.async { MainActor.assumeIsolated { DrawingReader.connect(connected) } }
+    }
+    Function("drawingReply") { (id: String, json: String) in DrawingReader.receive(id, json) }
     Function("presentCreation") { (owner: String, palette: [String: String]) in
       DispatchQueue.main.async { [weak self] in
         guard let self, let api = ChatSessions.shared.sessions[owner], let kind = ChatNewItem(path: api.path) else { return }
@@ -100,18 +93,22 @@ public final class NessieChatModule: Module {
         }
       }
     }
+    // The part of the app that handles push opens a call's ring screen from a notification tap.
+    Function("presentIncomingCall") { (callId: String, channelId: String) in
+      DispatchQueue.main.async { CallRingCenter.shared.present(callID: callId, channelID: channelId) }
+    }
     OnCreate {
       let module = self
       Task { @MainActor in
+        let session = SessionAuthority.shared
+        ChatSessionSource.current = ChatSessionSource(
+          issued: { session.issued($0) }, renew: { await session.renew($0) })
         NativeChatStatusInk.refresh = { [weak module] in module?.sendEvent("onStatusInk", [:]) }
         ChatDictationBridge.send = { [weak module] command in module?.sendEvent("onDictation", command) }
+        ShakeReport.send = { [weak module] in module?.sendEvent("onShake", [:]) }
+        DrawingReader.send = { [weak module] request in module?.sendEvent("onDrawing", request) }
         MoreSheetPresenter.send = { [weak module] event in
           module?.sendEvent("onMore", event)
-          if event["type"] as? String == "order", let ids = event["ids"] as? [String],
-            let home = ChatSessions.shared.sessions.values.first(where: { $0.path == "/channels-home" }) {
-            Task { _ = try? await home.get("/api/auth/me/navigation-sections", "PATCH",
-              ["teamId": home.teamID, "order": ids]) }
-          }
         }
       }
     }
@@ -127,14 +124,6 @@ public final class NessieChatModule: Module {
       Prop("teamPicker") { (view: ChatSurfaceView, json: String?) in
         view.teamPicker.snapshot = json.flatMap { try? JSONDecoder().decode(TeamPickerSnapshot.self, from: Data($0.utf8)) }
       }
-      Prop("panel") { (view: ChatSurfaceView, json: String?) in
-        view.panel.snapshot = json.flatMap { try? JSONDecoder().decode(ChannelPanelSnapshot.self, from: Data($0.utf8)) }
-      }
-      Prop("column") { (view: ChatSurfaceView, json: String?) in
-        view.column.snapshot = json.flatMap {
-          try? JSONDecoder().decode(MenuColumnSnapshot.self, from: Data($0.utf8))
-        }
-      }
       Prop("palette") { (view: ChatSurfaceView, values: [String: String]) in
         view.updatePalette(values)
       }
@@ -146,15 +135,7 @@ public final class NessieChatModule: Module {
 private struct OpenMessagePresenter: EnvironmentKey {
   static let defaultValue: (String) -> Void = { _ in }
 }
-private struct ChannelSectionAction: EnvironmentKey {
-  static let defaultValue: (String) -> Void = { _ in }
-}
 extension EnvironmentValues {
-  var channelSectionAction: (String) -> Void {
-    get { self[ChannelSectionAction.self] }
-    set { self[ChannelSectionAction.self] = newValue }
-  }
-
   var openMessagePresenter: (String) -> Void {
     get { self[OpenMessagePresenter.self] }
     set { self[OpenMessagePresenter.self] = newValue }
@@ -168,7 +149,6 @@ private struct NativeDestination: View {
   var body: some View {
     if let api = registry.sessions[owner], api.path != "/channels-home" {
       ChatWorkspace(api: api, action: action)
-        .environment(\.channelSectionAction, { action("channel-section", $0) })
         .environment(\.openMessagePresenter, { action("present-message", $0) })
         .id(owner)
         .onAppear { api.authorizationFailed = { action("renew", "") } }
@@ -186,6 +166,7 @@ struct LocalizedChatRoot<Content: View>: View {
       .background { ChatWindowPhase(phase: $phase).frame(width: 0, height: 0).accessibilityHidden(true) }
       .environment(\.colorScheme, palette.contentScheme)
       .environment(\.locale, Locale(identifier: palette.values["language"] ?? "en-GB"))
+      .modifier(ChosenTextSize(choice: palette.values["textSize"]))
   }
 }
 
@@ -319,7 +300,7 @@ private final class ChatCreationPresenter: NSObject, UIAdaptivePresentationContr
   private func complete(destination: String? = nil, confirmed: Bool = false) {
     guard Self.active === self, host != nil else { return }
     host = nil
-    // Keep the owner consumed until the web handler retires it. A theme or
+    // Keep the owner consumed until the core retires it. A theme or
     // credential renewal racing the terminal event must not reopen the sheet.
     guard api.isActive else { Self.active = nil; return }
     if let destination {
@@ -336,9 +317,7 @@ private final class ChatCreationPresenter: NSObject, UIAdaptivePresentationContr
 final class ChatSurfaceView: ExpoView {
   let onAction = EventDispatcher()
   let palette = ChatPalette(values: ChannelsHomeCache.shared.readStartupPalette())
-  let column = MenuColumnState()
   let teamPicker = TeamPickerState()
-  let panel = ChannelPanelState()
   private var stack: PhoneStackHost?
   private var displayedOwner: String?
   private let host = UIHostingController(rootView: AnyView(EmptyView()))
@@ -358,7 +337,6 @@ final class ChatSurfaceView: ExpoView {
   override func didMoveToWindow() {
     super.didMoveToWindow()
     if let stack {
-      // The stack lends the WebView back to React when its view leaves the window.
       if window == nil { stack.detach() } else { stack.attach(to: parentController) }
       return
     }
@@ -408,19 +386,6 @@ final class ChatSurfaceView: ExpoView {
       }))
       return
     }
-    if owner.hasPrefix("panel/") {
-      host.rootView = AnyView(LocalizedChatRoot(palette: palette, content: ChannelPanelView(state: panel) { [weak self] revision, id in
-        self?.onAction(["owner": owner, "columnRevision": revision, "id": id, "value": ""])
-      }))
-      return
-    }
-    if owner.hasPrefix("menu/") || owner.hasPrefix("column/") {
-      host.rootView = AnyView(
-        LocalizedChatRoot(palette: palette, content: MenuColumnView(state: column) { [weak self] revision, id, target in
-          self?.onAction(["owner": owner, "columnRevision": revision, "id": id, "value": target])
-        }))
-      return
-    }
     host.rootView = AnyView(
       LocalizedChatRoot(palette: palette, content: NativeDestination(owner: owner) { [weak self] id, value in
         self?.onAction(["owner": owner, "id": id, "value": value])
@@ -432,7 +397,7 @@ private final class ChatBundleMarker {}
 let nativeStrings =
   Bundle(for: ChatBundleMarker.self).url(forResource: "NessieChatStrings", withExtension: "bundle")
   .flatMap(Bundle.init(url:)) ?? Bundle.main
-private let localizedChat = OSAllocatedUnfairLock(
+let localizedChat = OSAllocatedUnfairLock(
   initialState: ChatLocalization(language: "en-GB", resources: nativeStrings))
 
 @discardableResult
@@ -461,5 +426,3 @@ func repliesLabel(_ count: Int) -> String {
 }
 
 func chatLocale() -> Locale { localizedChat.withLock { $0.locale } }
-
-func chatLanguageName() -> String { localizedChat.withLock { $0.languageName } }

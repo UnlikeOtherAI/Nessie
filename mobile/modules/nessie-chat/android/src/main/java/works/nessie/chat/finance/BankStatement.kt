@@ -34,7 +34,8 @@ internal fun BankStatement(scope: BankScope) {
     val row = scope.row
     val item = row.obj("statement")
     var decision by remember { mutableStateOf<BankDecision?>(null) }
-    NessieSection(title = session.bank("position")) {
+    val filename = item.text("filename")
+    NessieSection(title = filename.ifEmpty { session.bank("pasted") }) {
         NessieValueRow(session.cashText("account"), row.text("account"))
         NessieValueRow(session.cashText("status"), session.bank(if (item.optBoolean("closed")) "closed" else "open"))
         NessieValueRow(session.bank("endDate"), financeDay(item.text("endDate"), scope.locale))
@@ -42,8 +43,8 @@ internal fun BankStatement(scope: BankScope) {
             NessieValueRow(session.bank(key), financeAmount(row, scope.locale, item.text(key)))
         }
         for (key in listOf("unmatched", "unmatchedEntries")) NessieValueRow(session.bank(key), item.optInt(key).toString())
-        NessieNotice(session.bank("importedOn", "date" to item.text("importedOn")))
-        FinanceDownload(session, session.bank("download"), "statement-" + item.id + ".csv",
+        NessieNotice(session.bank("importedOn", "date" to session.copy.date(item.text("importedOn"))))
+        if (filename.isNotEmpty()) FinanceDownload(session, session.bank("download"), "statement-" + item.id + ".csv",
             "cash/statements/" + item.id + "/original", scope.current)
         for (tab in listOf("unmatched", "matched")) FinanceLink(session.bank("statementLines.$tab"),
             scope.path(tab, statement = item.id), scope::open)
@@ -74,7 +75,7 @@ internal fun BankStatement(scope: BankScope) {
             val prior = if (event.isNull("previousEndDate")) "" else financeDay(event.text("previousEndDate"), scope.locale) +
                 " · " + financeAmount(row, scope.locale, event.text("previousClosingAmount")) + " → "
             val balance = financeAmount(row, scope.locale, event.text("closingAmount"))
-            NessieListRow(session.bank(event.text("action")), subtitle = event.text("at"))
+            NessieListRow(session.bank(event.text("action")), subtitle = session.copy.date(event.text("at")))
             NessieValueRow(session.bank("closingAmount"), prior + financeDay(event.text("endDate"), scope.locale) + " · " + balance)
             NessieValueRow(session.bank("recordedBalance"), financeAmount(row, scope.locale, event.text("recordedBalance")))
             if (!event.isNull("reason")) NessieValueRow(session.bank("reason"), event.text("reason"))
@@ -86,6 +87,9 @@ internal fun BankStatement(scope: BankScope) {
 private fun BankDecisionEditor(scope: BankScope, edit: BankDecision, update: (BankDecision?) -> Unit) {
     val session = scope.session
     val title = session.bank("action." + edit.name)
+    val statement = scope.row.obj("statement")
+    FinanceUnsaved(edit.reason.isNotEmpty() || edit.name == "correct" &&
+        (edit.date != statement.text("endDate") || edit.amount != statement.text("closingAmount")))
     NessieNotice(session.bank("actionHelp." + edit.name, "date" to financeDay(edit.date, scope.locale)), title = title)
     if (edit.stale(scope.row.obj("statement"))) NessieNotice(session.cashText("conflict"), tone = NessieTone.Warning)
     else {

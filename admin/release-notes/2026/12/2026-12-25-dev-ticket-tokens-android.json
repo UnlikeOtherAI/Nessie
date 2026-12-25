@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "android",
+  "title": "See how many tokens a ticket used",
+  "changes": [
+    "Open a ticket in Dev to see how many tokens its T3 Code sessions used, by session, model and effort, with failed and restarted runs."
+  ]
+}

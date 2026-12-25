@@ -1,4 +1,4 @@
-import QuickLook
+import NessieUI
 import SwiftUI
 
 struct ClientsInboxMessage: View {
@@ -7,103 +7,134 @@ struct ClientsInboxMessage: View {
   let message: ChatValue
   let provider: String
   let translation: ChatValue
-  @State private var translated = ""
+  var customer = ""
+  var navigate: ((String) -> Void)?
+  var retryFiles: (() -> Void)?
+  @State private var translated = ChatValue.null
   @State private var original = false
-  @State private var error = ""
+  @State private var failed = false
   @State private var fetching = false
-  @State private var preview: URL?
-  @State private var directory: URL?
+
+  private var kind: String { message["kind"].text }
+  private var target: String { translation["targetLanguage"].text }
+  /// What the team wrote before it was translated for the customer, when the team reads that language.
+  private var retained: ChatValue {
+    let source = message["translationSource"]
+    guard kind == "outbound", translation["active"].yes, !target.isEmpty, source != .null,
+      inboxLanguage(source["sourceLanguage"].text) == inboxLanguage(target) else { return .null }
+    return source
+  }
+  private var automatic: Bool {
+    let source = message["translationSource"]
+    return translation["active"].yes && !target.isEmpty && !message["body"].text.isEmpty
+      && !message["deletedByCustomer"].yes && (kind == "inbound"
+        || kind == "outbound" && source != .null
+          && inboxLanguage(source["sourceLanguage"].text) != inboxLanguage(target))
+  }
+  private var shownTranslation: String {
+    if original { return "" }
+    if translated != .null && translated["targetLanguage"].text == target { return translated["body"].text }
+    return retained["body"].text
+  }
+  private var author: String {
+    if message["authorKind"].text == "provider" {
+      return inboxFormat("messages.sentFrom", ["provider": inboxText("providers." + provider)])
+    }
+    let label = message["authorLabel"].text
+    if !label.isEmpty { return label }
+    return kind == "inbound" ? inboxCustomerName(customer, provider: provider) : inboxText("messages.unknownAuthor")
+  }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 6) {
       HStack {
-        let author = message["authorLabel"].text
-        Text(author.isEmpty ? inboxText("messages." + message["kind"].text) : author).fontWeight(.semibold)
-        if message["kind"].text == "note" { Label(inboxText("reader.internalNote"), systemImage: "lock").font(.caption) }
+        Text(author).fontWeight(.semibold)
+        if message["authorKind"].text == "agent" { NessiePill(inboxText("messages.agent")) }
+        if kind == "note" { Label(inboxText("reader.internalNote"), systemImage: "lock").font(.caption) }
         Spacer()
         if let time = inboxDate(message["occurredAt"].text) { Text(time.formatted()).font(.caption) }
       }
       if message["deletedByCustomer"].yes { Text(inboxText("messages.unsent")).italic() }
       else {
-        Text(!original && !translated.isEmpty ? translated : message["body"].text).textSelection(.enabled)
-        if translation["available"].yes && !translation["targetLanguage"].text.isEmpty && !message["body"].text.isEmpty {
-          Button(inboxText(translated.isEmpty ? "translation.translateMessage" :
-            original ? "translation.showTranslation" : "translation.showOriginal")) {
-            if translated.isEmpty { Task { await translate() } } else { original.toggle() }
-          }.buttonStyle(.borderless).font(.caption).disabled(fetching)
-        }
-        ForEach(Array(message["attachments"].items.enumerated()), id: \.offset) { _, file in
-          let name = file["name"].text
-          let label = name.isEmpty ? inboxText("attachments." + file["kind"].text) : name
-          if !file["downloadUrl"].text.isEmpty {
-            Button { Task { await open(file) } } label: { Label(label, systemImage: "paperclip") }
-              .buttonStyle(.borderless).disabled(fetching)
-          } else {
-            Label(label, systemImage: "paperclip")
-            if file["fetch"].text == "failed" { Text(inboxText("attachments.failed")).font(.caption) }
-          }
-        }
+        content
+        ClientsInboxFiles(api: api, files: message["attachments"].items, provider: provider, retry: retryFiles)
       }
-      if message["kind"].text == "outbound" {
-        ClientsInboxReceipt(delivery: message, provider: provider, sent: message["occurredAt"].text)
-        if message["deliveryState"].text == "failed" {
-          let failure = message["deliveryErrorCode"].text
-          if ["NEEDS_REAUTHORIZATION", "WINDOW_CLOSED", "RECIPIENT_UNAVAILABLE", "RATE_LIMITED", "PROVIDER_REJECTED"].contains(failure) {
-            Text(inboxFormat("messages.deliveryError." + failure, ["provider": inboxText("providers." + provider)])).foregroundStyle(.red)
-          }
-          if provider == "sms", ["PREPAID_UNAVAILABLE", "BILLING_SMS_INSUFFICIENT_CREDITS"].contains(failure) {
-            let unconfirmed = failure == "PREPAID_UNAVAILABLE"
-            Text(inboxText(unconfirmed ? "billing.recovery.smsBillingNotSent" : "billing.recovery.smsCreditsNotSent"))
-            ClientsInboxFunding(api: api, unconfirmed: unconfirmed)
-          }
-        }
+      if kind == "inbound" && message["replyDisposition"].text == "no_reply_needed" {
+        Text(inboxText("reader.noReplyNeeded")).font(.caption).foregroundStyle(.secondary)
       }
-      if !error.isEmpty { Text(error).foregroundStyle(.red).font(.caption) }
+      if kind == "outbound" { delivery }
     }
     .task(id: [translation, message]) {
-      translated = ""
+      translated = .null
       original = false
-      guard translation["active"].yes, !message["deletedByCustomer"].yes, !message["body"].text.isEmpty else { return }
-      let source = message["translationSource"]
-      if message["kind"].text == "outbound", source != .null,
-        inboxLanguage(source["sourceLanguage"].text) == inboxLanguage(translation["targetLanguage"].text) {
-        translated = source["body"].text
-      } else if message["kind"].text == "inbound" || source != .null { await translate() }
+      failed = false
+      if automatic { await translate() }
     }
-    .quickLookPreview($preview)
-    .onChange(of: preview) { _, newValue in if newValue == nil { clean() } }
-    .onDisappear { clean() }
   }
+
+  @ViewBuilder private var content: some View {
+    let body = message["body"].text
+    let shown = shownTranslation
+    let displayed = shown.isEmpty ? body : shown
+    if body.isEmpty { EmptyView() }
+    else if provider == "email" && CommsEmailBody.isHTML(displayed) {
+      ClientsInboxEmailBody(identity: message.id, html: displayed, alwaysLoad: kind == "outbound")
+    } else { Text(displayed).textSelection(.enabled) }
+    let language = !shown.isEmpty && translated != .null ? translated["sourceLanguage"].text
+      : retained["targetLanguage"].text
+    let alternate = provider == "email" ? CommsEmailBody.plain(body) : body
+    if !shown.isEmpty && !language.isEmpty && shown.trimmingCharacters(in: .whitespacesAndNewlines)
+      != body.trimmingCharacters(in: .whitespacesAndNewlines) {
+      VStack(alignment: .leading, spacing: 2) {
+        Text(inboxFormat(kind == "outbound" ? "translation.sentToClientIn" : "translation.customerWroteIn",
+          ["language": inboxLanguageName(language)])).font(.caption.weight(.semibold))
+        Text(alternate).font(.subheadline).textSelection(.enabled)
+      }.foregroundStyle(.secondary)
+    }
+    if fetching { Text(inboxText("translation.translating")).font(.caption).foregroundStyle(.secondary) }
+    if failed { Text(inboxText("translation.translateFailed")).font(.caption).foregroundStyle(.red) }
+    if translation["available"].yes && !target.isEmpty && !body.isEmpty {
+      let known = translated != .null || retained != .null
+      Button(inboxText(!known ? "translation.translateMessage"
+        : shown.isEmpty ? "translation.showTranslation" : "translation.showOriginal")) {
+        if known { original.toggle() } else { Task { await translate() } }
+      }.buttonStyle(.borderless).font(.caption).disabled(fetching)
+    }
+  }
+
+  @ViewBuilder private var delivery: some View {
+    ClientsInboxReceipt(delivery: message, provider: provider, sent: message["occurredAt"].text)
+    if message["deliveryState"].text == "failed" {
+      let failure = message["deliveryErrorCode"].text
+      if ["NEEDS_REAUTHORIZATION", "WINDOW_CLOSED", "RECIPIENT_UNAVAILABLE", "RATE_LIMITED", "PROVIDER_REJECTED"]
+        .contains(failure) {
+        Text(inboxFormat("messages.deliveryError." + failure, ["provider": inboxText("providers." + provider)]))
+          .foregroundStyle(.red)
+      }
+      if provider == "sms", ["PREPAID_UNAVAILABLE", "BILLING_SMS_INSUFFICIENT_CREDITS"].contains(failure) {
+        let unconfirmed = failure == "PREPAID_UNAVAILABLE"
+        Text(inboxText(unconfirmed ? "billing.recovery.smsBillingNotSent" : "billing.recovery.smsCreditsNotSent"))
+        ClientsInboxFunding(api: api, unconfirmed: unconfirmed)
+      }
+    }
+    let item = message["outboxItemId"].text
+    if !item.isEmpty, let navigate {
+      Button(inboxText("followup.openSent")) { navigate("/comms/outbox/" + inboxSegment(item) + "?view=sent") }
+        .buttonStyle(.borderless).font(.caption)
+    }
+  }
+
   @MainActor private func translate() async {
     fetching = true
     defer { fetching = false }
+    failed = false
     do {
       let result = try await api.get(base + "/messages/" + inboxSegment(message.id) + "/translation", "POST",
-        ["targetLanguage": translation["targetLanguage"].text])
+        ["targetLanguage": target])
       try Task.checkCancellation()
-      translated = result["body"].text
-      error = ""
-    } catch { if !Task.isCancelled { self.error = error.localizedDescription } }
-  }
-  @MainActor private func open(_ file: ChatValue) async {
-    fetching = true
-    defer { fetching = false }
-    do {
-      let bytes = try await api.bytes(file["downloadUrl"].text)
-      guard api.isActive else { return }
-      clean()
-      let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-      try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-      directory = folder
-      let name = (file["name"].text as NSString).lastPathComponent
-      let url = folder.appendingPathComponent(["", ".", "..", "/"].contains(name) ? UUID().uuidString : name)
-      try bytes.write(to: url, options: [.atomic, .completeFileProtection])
-      preview = url
-    } catch { self.error = error.localizedDescription }
-  }
-  private func clean() {
-    if let directory { try? FileManager.default.removeItem(at: directory) }
-    directory = nil
+      translated = result
+      original = false
+    } catch { if !Task.isCancelled { failed = true } }
   }
 }
 

@@ -6,7 +6,8 @@
       "items": [
         "Oscail <strong>Docs</strong> sa chliathán ar thaobh na láimhe clé, téigh go fillteán agus oscail spreadsheet. Tá deilbhín grid ar spreadsheets.",
         "I dtionscadal, oscail <strong>Docs</strong> i roghchlár an tionscadail.",
-        "Coinníonn an barra ag bun spreadsheet oscailte a gníomhartha: sórtáil, scagadh, aimsigh, <strong>Sábháil leagan</strong>, <strong>Stair</strong>, <strong>Easpórtáil</strong> agus <strong>Lánscáileán</strong>."
+        "Coinníonn an barra ag bun spreadsheet oscailte a gníomhartha: sórtáil, scagadh, aimsigh, <strong>Sábháil leagan</strong>, <strong>Stair</strong>, <strong>Easpórtáil</strong> agus <strong>Lánscáileán</strong>.",
+        "Sna haipeanna iPhone, iPad agus Android, tá <strong>Cealaigh</strong>, <strong>Athdhéan</strong>, <strong>Formáid</strong>, <strong>Cealla, sraitheanna agus colúin</strong>, <strong>Scagaire</strong>, <strong>Aimsigh</strong> agus <strong>Bileoga</strong> sa bharra faoin ngreille. Tá <strong>Sórtáil…</strong>, <strong>Easpórtáil an scarbhileog</strong>, <strong>Sábháil leagan</strong> agus <strong>Sonraí agus stair</strong> sa roghchlár ar barr ar dheis."
       ]
     },
     "create": {
@@ -36,14 +37,16 @@
         "<strong>Sórtáil.</strong> Roghnaigh raon agus brúigh <strong>Sórtáil…</strong>. Sórtáil de réir colún amháin nó níos mó, agus tic <strong>Tá sraith ceannteideal ag na sonraí</strong> chun na ceannteidil a choinneáil ag barr.",
         "<strong>Scagaire.</strong> Cuireann <strong>Scagaire</strong> scagaire le gach colún. Scag de réir na luachanna a thic tú, nó de réir coinníll mar <strong>Níos mó ná</strong> nó <strong>Téacs ina bhfuil</strong>. Liostálann an stiall os cionn na greille na scagairí in úsáid; baineann <strong>Glan uile</strong> iad.",
         "<strong>Aimsigh &amp; cuir in ionad.</strong> Cuardaigh an bileog seo, gach bileog nó raon, le roghanna chun cás a mheaitseáil, cealla iomlána a mheaitseáil, cuardach laistigh de fhoirmlí nó úsáid abairtí rialta.",
-        "<strong>Lánscáileán.</strong> Líonann sé an fhuinneog leis an ngreille."
+        "<strong>Lánscáileán.</strong> Líonann sé an fhuinneog leis an ngreille.",
+        "<strong>Ar fhón nó ar tháibléad.</strong> Sna haipeanna, tapáil cill chun í a roghnú agus tapáil arís í chun í a chur in eagar. Tarraing na hanlaí cruinne chun raon a roghnú, nó tapáil ceannteideal chun sraith nó colún iomlán a roghnú. Agus foirmle á scríobh agat, cuireann tapáil ar chill a seoladh isteach. Chun leithead colúin a athrú, roghnaigh an colún agus tarraing an greim ar a cheannteideal."
       ]
     },
     "together": {
       "title": "Oibrigh ann le chéile",
       "text": [
         "Feiceann gach duine a bhfuil an scarbhileog oscailte aige athruithe a chéile agus iad ag tarlú, agus feiceann siad cé atá ann ag an mbarr. Má thiteann do cheangal, is féidir leat leanúint ag clóscríobh. Seolann Nessie d’eagarthóireachtaí sa scuaine nuair a bhíonn tú ar líne arís.",
-        "Má bhogann nó má scriosann duine sraitheanna agus eagar ag fanacht, déanann Nessie iarracht é a chur i bhfeidhm san áit cheart. Má thuairiscíonn sé nach bhféadfaí eagar a chur i bhfeidhm arís, seiceáil na sraitheanna lena mbaineann sula gcuireann tú isteach arís é."
+        "Má bhogann nó má scriosann duine sraitheanna agus eagar ag fanacht, déanann Nessie iarracht é a chur i bhfeidhm san áit cheart. Má thuairiscíonn sé nach bhféadfaí eagar a chur i bhfeidhm arís, seiceáil na sraitheanna lena mbaineann sula gcuireann tú isteach arís é.",
+        "Sna haipeanna, coinnigh Nessie oscailte go dtí go seoltar na heagair atá ag fanacht: má dhúnann tú é agus tú as líne, cailltear iad. Teastaíonn ceangal chun sraitheanna, colúin agus bileoga a chur leis, a scriosadh nó a bhogadh, chun bileog a athainmniú nó a dhúbláil, agus chun cealla a shórtáil, a scagadh, a chuardach agus a chóipeáil."
       ]
     },
     "versions": {
@@ -66,7 +69,7 @@
       ],
       "after": [
         "I leabhar oibre Excel, fanann sraitheanna atá folaithe ag scagaire folaithe. Ní choinníonn an leabhar oibre rialacha an scagaire.",
-        "San aip ghutháin suiteáilte, lean na <downloads>céimeanna sábhála céanna agus a bhaineann le híoslódálacha Docs eile</downloads>."
+        "Sna haipeanna iPhone, iPad agus Android, tá <strong>Easpórtáil an scarbhileog</strong> sa roghchlár ar barr ar dheis sa scarbhileog oscailte."
       ]
     },
     "agents": {
@@ -78,6 +81,7 @@
     "good": {
       "title": "Go maith le fios",
       "items": [
+        "Sna haipeanna, cuireann <strong>Cealaigh</strong> do chuid athruithe féin a rinne tú in aip ar ceal. Cealaítear athruithe a rinne tú i mbrabhsálaí ansin nó trí <strong>Stair</strong>.",
         "Coinnítear cealla cumaisc ó chomhad iompórtáilte sa chomhad ach ní thaispeántar mar chumaisc iad. Níl tacaíocht ar fáil fós do bhailíochtú sonraí, do thuairimí cille, do chairteanna, d’íomhánna nó do thábla pivot.",
         "Leanann spreadsheet rochtain an fhillteáin ina bhfuil sé, mar aon doiciméad eile. Féach <documents>Cé a fheiceann cad</documents>.",
         "Ní dhúisíonn athrú ar spreadsheet gníomhaire a bhreathnaíonn ar athruithe ar an bhfillteán."

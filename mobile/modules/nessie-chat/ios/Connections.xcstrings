@@ -1,0 +1,4352 @@
+{
+ "sourceLanguage": "en",
+ "version": "1.0",
+ "strings": {
+  "googleCapability.gmail.read.label": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read your email"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read your email"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Číst e-mail"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "E-Mails lesen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Leer tu correo"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lire vos e-mails"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Leggere le email"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read your email"
+     }
+    }
+   }
+  },
+  "googleCapability.gmail.read.description": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Search and read your messages, threads, labels and attachments."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Search and read your messages, threads, labels and attachments."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vyhledávat a číst zprávy, konverzace, štítky a přílohy."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nachrichten, Unterhaltungen, Labels und Anhänge suchen und lesen."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Buscar y leer mensajes, conversaciones, etiquetas y archivos adjuntos."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rechercher et lire vos messages, fils de discussion, libellés et pièces jointes."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cercare e leggere messaggi, conversazioni, etichette e allegati."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Search and read your messages, threads, labels and attachments."
+     }
+    }
+   }
+  },
+  "googleCapability.gmail.compose.label": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Write drafts and send email as you"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Write drafts and send email as you"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Psát koncepty a posílat e-maily za vás"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Entwürfe schreiben und E-Mails in Ihrem Namen senden"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Redactar borradores y enviar correos en tu nombre"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rédiger des brouillons et envoyer des e-mails en votre nom"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Scrivere bozze e inviare email a tuo nome"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Write drafts and send email as you"
+     }
+    }
+   }
+  },
+  "googleCapability.gmail.compose.description": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Create and edit drafts, and send them as you. Google grants drafting and sending together; Nessie still asks before anything is sent."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Create and edit drafts, and send them as you. Google grants drafting and sending together; Nessie still asks before anything is sent."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vytvářet a upravovat koncepty a odesílat e-maily za vás. Google uděluje oprávnění k psaní i odesílání společně; Nessie se před odesláním vždy zeptá."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Entwürfe erstellen und bearbeiten sowie E-Mails in Ihrem Namen senden. Google vergibt Schreib- und Sendeberechtigung gemeinsam; Nessie fragt vor jedem Versand."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Crear y editar borradores y enviar correos en tu nombre. Google concede juntos los permisos para redactar y enviar; Nessie siempre pregunta antes de enviar."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Créer et modifier des brouillons, et envoyer des e-mails en votre nom. Google accorde ensemble les droits de rédaction et d’envoi ; Nessie demande toujours confirmation avant tout envoi."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Creare e modificare bozze e inviare email a tuo nome. Google concede insieme i permessi di scrittura e invio; Nessie chiede sempre conferma prima di inviare."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Create and edit drafts, and send them as you. Google grants drafting and sending together; Nessie still asks before anything is sent."
+     }
+    }
+   }
+  },
+  "googleCapability.gmail.send.label": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Send email as you (no draft, no reading)"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Send email as you (no draft, no reading)"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Odesílat e-maily za vás"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "E-Mails in Ihrem Namen senden"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Enviar correos en tu nombre"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Envoyer des e-mails en votre nom"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Inviare email a tuo nome"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Send email as you (no draft, no reading)"
+     }
+    }
+   }
+  },
+  "googleCapability.gmail.send.description": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Send a message directly as you. Cannot read your mail and cannot use drafts."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Send a message directly as you. Cannot read your mail and cannot use drafts."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Odesílat zprávy přímo vaším jménem. Toto oprávnění neumožňuje číst poštu ani používat koncepty."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nachrichten direkt in Ihrem Namen senden. Damit lassen sich weder E-Mails lesen noch Entwürfe verwenden."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Enviar mensajes directamente en tu nombre. Este permiso no permite leer el correo ni usar borradores."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Envoyer directement des messages en votre nom. Cette autorisation ne permet ni de lire vos e-mails ni d’utiliser des brouillons."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Inviare messaggi direttamente a tuo nome. Questo permesso non consente di leggere la posta né di usare le bozze."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Send a message directly as you. Cannot read your mail and cannot use drafts."
+     }
+    }
+   }
+  },
+  "googleCapability.gmail.modify.label": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Organise your email"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Organize your email"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Uspořádat e-mail"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "E-Mails organisieren"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Organizar tu correo"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Organiser vos e-mails"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Organizzare le email"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Organize your email"
+     }
+    }
+   }
+  },
+  "googleCapability.gmail.modify.description": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Apply labels, archive, and move messages to trash."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Apply labels, archive, and move messages to trash."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Používat štítky, archivovat zprávy a přesouvat je do koše."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Labels anwenden, Nachrichten archivieren und in den Papierkorb verschieben."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aplicar etiquetas, archivar mensajes y moverlos a la papelera."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Appliquer des libellés, archiver des messages et les déplacer vers la corbeille."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Applicare etichette, archiviare i messaggi e spostarli nel cestino."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Apply labels, archive, and move messages to trash."
+     }
+    }
+   }
+  },
+  "googleCapability.calendar.read.label": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read your calendar"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read your calendar"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Číst kalendář"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kalender lesen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Leer tu calendario"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lire votre agenda"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Leggere il calendario"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read your calendar"
+     }
+    }
+   }
+  },
+  "googleCapability.calendar.read.description": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "List your calendars and read event details."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "List your calendars and read event details."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zobrazit kalendáře a podrobnosti událostí."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kalender auflisten und Termindetails lesen."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ver tus calendarios y consultar los detalles de los eventos."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lister vos agendas et consulter les détails des événements."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Elencare i calendari e leggere i dettagli degli eventi."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "List your calendars and read event details."
+     }
+    }
+   }
+  },
+  "googleCapability.calendar.freebusy.label": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "See when you are free"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "See when you are free"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zobrazit dostupnost"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Verfügbarkeit ansehen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ver tu disponibilidad"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Consulter vos disponibilités"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vedere la disponibilità"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "See when you are free"
+     }
+    }
+   }
+  },
+  "googleCapability.calendar.freebusy.description": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read only your busy/free blocks — never event titles, guests or notes."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read only your busy/free blocks — never event titles, guests or notes."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Číst pouze časové bloky obsazeno/volno – nikdy názvy událostí, hosty ani poznámky."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nur Frei-/Belegt-Zeiten lesen – niemals Termintitel, Gäste oder Notizen."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Consultar solo los bloques de ocupado/libre, nunca los títulos de eventos, invitados ni notas."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lire uniquement vos plages libres ou occupées, jamais les titres d’événements, les invités ou les notes."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Leggere solo gli intervalli libero/occupato, mai titoli degli eventi, ospiti o note."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read only your busy/free blocks — never event titles, guests or notes."
+     }
+    }
+   }
+  },
+  "googleCapability.calendar.write.label": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Manage calendar events"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Manage calendar events"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Spravovat události kalendáře"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kalendertermine verwalten"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Gestionar eventos del calendario"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Gérer les événements de l’agenda"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Gestire gli eventi del calendario"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Manage calendar events"
+     }
+    }
+   }
+  },
+  "googleCapability.calendar.write.description": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Create, update and cancel events, and invite guests. This also grants reading event details."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Create, update and cancel events, and invite guests. This also grants reading event details."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vytvářet, upravovat a rušit události a zvát hosty. Toto oprávnění zahrnuje také čtení podrobností událostí."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Termine erstellen, bearbeiten und absagen sowie Gäste einladen. Dazu gehört auch das Lesen von Termindetails."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Crear, actualizar y cancelar eventos e invitar a otras personas. Este permiso también permite leer los detalles de los eventos."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Créer, modifier et annuler des événements, et inviter des personnes. Cette autorisation permet aussi de lire les détails des événements."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Creare, aggiornare e annullare eventi e invitare ospiti. Questo permesso include anche la lettura dei dettagli degli eventi."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Create, update and cancel events, and invite guests. This also grants reading event details."
+     }
+    }
+   }
+  },
+  "googleCapability.meet.create.label": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Create Google Meet links"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Create Google Meet links"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vytvářet odkazy Google Meet"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Google-Meet-Links erstellen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Crear enlaces de Google Meet"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Créer des liens Google Meet"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Creare link Google Meet"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Create Google Meet links"
+     }
+    }
+   }
+  },
+  "googleCapability.meet.create.description": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Create a Meet space so a call can be started for you."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Create a Meet space so a call can be started for you."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vytvořit samostatný prostor Google Meet pro hovor."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Einen eigenständigen Google-Meet-Bereich für einen Anruf erstellen."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Crear un espacio independiente de Google Meet para una llamada."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Créer un espace Google Meet autonome pour un appel."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Creare uno spazio Google Meet autonomo per una chiamata."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Create a Meet space so a call can be started for you."
+     }
+    }
+   }
+  },
+  "googleCapability.contacts.read.label": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Look up your contacts"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Look up your contacts"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vyhledat kontakty"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kontakte suchen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Buscar en tus contactos"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rechercher vos contacts"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cercare i contatti"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Look up your contacts"
+     }
+    }
+   }
+  },
+  "googleCapability.contacts.read.description": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Resolve a name you mention to an email address, from your contacts and your organisation directory."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Resolve a name you mention to an email address, from your contacts and your organization directory."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Převést zmíněné jméno na e-mailovou adresu pomocí vašich kontaktů a firemního adresáře."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Einen erwähnten Namen mithilfe Ihrer Kontakte und des Organisationsverzeichnisses einer E-Mail-Adresse zuordnen."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Relacionar un nombre que menciones con una dirección de correo usando tus contactos y el directorio de tu organización."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Associer un nom mentionné à une adresse e-mail à partir de vos contacts et de l’annuaire de votre organisation."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Associare un nome menzionato a un indirizzo email usando i tuoi contatti e la directory dell’organizzazione."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Resolve a name you mention to an email address, from your contacts and your organization directory."
+     }
+    }
+   }
+  },
+  "googleCapability.drive.read.label": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Find and read your Google Drive files"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Find and read your Google Drive files"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vyhledávat a číst soubory na Disku Google"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ihre Google Drive-Dateien finden und lesen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Buscar y leer tus archivos de Google Drive"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Trouver et lire vos fichiers Google Drive"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Trovare e leggere i tuoi file di Google Drive"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Find and read your Google Drive files"
+     }
+    }
+   }
+  },
+  "googleCapability.drive.read.description": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Search your Drive, see file details and read the text of your files. Nothing in Drive is changed."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Search your Drive, see file details and read the text of your files. Nothing in Drive is changed."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Prohledávat váš Disk, zobrazit podrobnosti souborů a číst jejich text. Na Disku se nic nemění."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ihr Drive durchsuchen, Dateidetails ansehen und den Text Ihrer Dateien lesen. In Drive wird nichts geändert."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Buscar en tu Drive, ver los detalles de los archivos y leer su texto. No se cambia nada en Drive."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rechercher dans votre Drive, voir les détails des fichiers et lire leur texte. Rien n’est modifié dans Drive."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cercare nel tuo Drive, vedere i dettagli dei file e leggerne il testo. In Drive non viene modificato nulla."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Search your Drive, see file details and read the text of your files. Nothing in Drive is changed."
+     }
+    }
+   }
+  },
+  "googleCapability.docs.read.label": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read your Google Docs"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read your Google Docs"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Číst vaše Dokumenty Google"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ihre Google Docs lesen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Leer tus Documentos de Google"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lire vos Google Docs"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Leggere i tuoi Documenti Google"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read your Google Docs"
+     }
+    }
+   }
+  },
+  "googleCapability.docs.read.description": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read the text of a document you name or link to."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read the text of a document you name or link to."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Číst text dokumentu, který uvedete nebo na který pošlete odkaz."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Den Text eines Dokuments lesen, das Sie nennen oder verlinken."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Leer el texto de un documento que nombres o enlaces."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lire le texte d’un document que vous nommez ou dont vous donnez le lien."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Leggere il testo di un documento che nomini o di cui dai il link."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read the text of a document you name or link to."
+     }
+    }
+   }
+  },
+  "googleCapability.docs.write.label": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Create and add to your Google Docs"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Create and add to your Google Docs"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vytvářet Dokumenty Google a přidávat do nich"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Google Docs erstellen und ergänzen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Crear Documentos de Google y añadirles texto"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Créer des Google Docs et y ajouter du texte"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Creare Documenti Google e aggiungervi testo"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Create and add to your Google Docs"
+     }
+    }
+   }
+  },
+  "googleCapability.docs.write.description": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Create documents and add text to them. This also grants reading your documents; Nessie asks you before each change."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Create documents and add text to them. This also grants reading your documents; Nessie asks you before each change."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vytvářet dokumenty a přidávat do nich text. Toto oprávnění zahrnuje také čtení vašich dokumentů; Nessie se vás před každou změnou zeptá."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dokumente erstellen und Text hinzufügen. Dazu gehört auch das Lesen Ihrer Dokumente; Nessie fragt Sie vor jeder Änderung."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Crear documentos y añadirles texto. Este permiso también permite leer tus documentos; Nessie te pregunta antes de cada cambio."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Créer des documents et y ajouter du texte. Cette autorisation permet aussi de lire vos documents ; Nessie vous demande avant chaque modification."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Creare documenti e aggiungervi testo. Questo permesso include anche la lettura dei tuoi documenti; Nessie ti chiede conferma prima di ogni modifica."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Create documents and add text to them. This also grants reading your documents; Nessie asks you before each change."
+     }
+    }
+   }
+  },
+  "googleCapability.sheets.read.label": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read your Google Sheets"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read your Google Sheets"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Číst vaše Tabulky Google"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ihre Google Tabellen lesen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Leer tus Hojas de cálculo de Google"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lire vos Google Sheets"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Leggere i tuoi Fogli Google"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read your Google Sheets"
+     }
+    }
+   }
+  },
+  "googleCapability.sheets.read.description": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read cells and tabs in a spreadsheet you name or link to."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read cells and tabs in a spreadsheet you name or link to."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Číst buňky a listy tabulky, kterou uvedete nebo na kterou pošlete odkaz."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zellen und Tabellenblätter einer Tabelle lesen, die Sie nennen oder verlinken."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Leer celdas y pestañas de una hoja de cálculo que nombres o enlaces."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lire les cellules et les onglets d’une feuille de calcul que vous nommez ou dont vous donnez le lien."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Leggere celle e schede di un foglio di calcolo che nomini o di cui dai il link."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read cells and tabs in a spreadsheet you name or link to."
+     }
+    }
+   }
+  },
+  "googleCapability.sheets.write.label": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Add and change rows in your Google Sheets"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Add and change rows in your Google Sheets"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Přidávat a měnit řádky ve vašich Tabulkách Google"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zeilen in Ihren Google Tabellen hinzufügen und ändern"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Añadir y cambiar filas en tus Hojas de cálculo de Google"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ajouter et modifier des lignes dans vos Google Sheets"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aggiungere e modificare righe nei tuoi Fogli Google"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Add and change rows in your Google Sheets"
+     }
+    }
+   }
+  },
+  "googleCapability.sheets.write.description": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Add rows to a spreadsheet and replace the values in a range. This also grants reading your spreadsheets; Nessie asks you before each change."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Add rows to a spreadsheet and replace the values in a range. This also grants reading your spreadsheets; Nessie asks you before each change."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Přidávat řádky do tabulky a nahrazovat hodnoty v rozsahu. Toto oprávnění zahrnuje také čtení vašich tabulek; Nessie se vás před každou změnou zeptá."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zeilen zu einer Tabelle hinzufügen und die Werte in einem Bereich ersetzen. Dazu gehört auch das Lesen Ihrer Tabellen; Nessie fragt Sie vor jeder Änderung."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Añadir filas a una hoja de cálculo y sustituir los valores de un rango. Este permiso también permite leer tus hojas de cálculo; Nessie te pregunta antes de cada cambio."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ajouter des lignes à une feuille de calcul et remplacer les valeurs d’une plage. Cette autorisation permet aussi de lire vos feuilles de calcul ; Nessie vous demande avant chaque modification."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aggiungere righe a un foglio di calcolo e sostituire i valori di un intervallo. Questo permesso include anche la lettura dei tuoi fogli; Nessie ti chiede conferma prima di ogni modifica."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Add rows to a spreadsheet and replace the values in a range. This also grants reading your spreadsheets; Nessie asks you before each change."
+     }
+    }
+   }
+  },
+  "googleCapability.slides.read.label": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read your Google Slides"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read your Google Slides"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Číst vaše Prezentace Google"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ihre Google Präsentationen lesen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Leer tus Presentaciones de Google"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lire vos Google Slides"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Leggere le tue Presentazioni Google"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read your Google Slides"
+     }
+    }
+   }
+  },
+  "googleCapability.slides.read.description": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read the text and speaker notes of a presentation you name or link to."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read the text and speaker notes of a presentation you name or link to."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Číst text a poznámky řečníka prezentace, kterou uvedete nebo na kterou pošlete odkaz."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Den Text und die Sprechernotizen einer Präsentation lesen, die Sie nennen oder verlinken."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Leer el texto y las notas del orador de una presentación que nombres o enlaces."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lire le texte et les notes du présentateur d’une présentation que vous nommez ou dont vous donnez le lien."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Leggere il testo e le note del relatore di una presentazione che nomini o di cui dai il link."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read the text and speaker notes of a presentation you name or link to."
+     }
+    }
+   }
+  },
+  "microsoftCapability.mail.read.label": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read your Outlook mail"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read your Outlook mail"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Číst poštu v Outlooku"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ihre Outlook-E-Mails lesen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Leer tu correo de Outlook"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lire vos e-mails Outlook"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Leggere la posta di Outlook"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read your Outlook mail"
+     }
+    }
+   }
+  },
+  "microsoftCapability.mail.read.description": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Import new mail so your assistant can review it when it arrives. Nothing is sent, moved or deleted."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Import new mail so your assistant can review it when it arrives. Nothing is sent, moved or deleted."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Importovat novou poštu, aby ji asistent mohl projít, jakmile dorazí. Nic se neodesílá, nepřesouvá ani nemaže."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Neue E-Mails importieren, damit Ihr Assistent sie bei Eingang prüfen kann. Es wird nichts gesendet, verschoben oder gelöscht."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Importar el correo nuevo para que tu asistente lo revise al llegar. No se envía, mueve ni elimina nada."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Importer les nouveaux e-mails pour que votre assistant les examine à leur arrivée. Rien n’est envoyé, déplacé ni supprimé."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Importare la nuova posta così che il tuo assistente la esamini all’arrivo. Niente viene inviato, spostato o eliminato."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Import new mail so your assistant can review it when it arrives. Nothing is sent, moved or deleted."
+     }
+    }
+   }
+  },
+  "microsoftCapability.mail.write.label": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Organise and draft Outlook mail"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Organize and draft Outlook mail"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Třídit a připravovat koncepty v Outlooku"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Outlook-E-Mails organisieren und entwerfen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Organizar y redactar borradores en Outlook"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Organiser et rédiger vos e-mails Outlook"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Organizzare e preparare bozze in Outlook"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Organize and draft Outlook mail"
+     }
+    }
+   }
+  },
+  "microsoftCapability.mail.write.description": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mark messages read or flagged, move or archive conversations, and prepare Outlook drafts."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mark messages read or flagged, move or archive conversations, and prepare Outlook drafts."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Označovat zprávy jako přečtené nebo s hvězdičkou, přesouvat či archivovat konverzace a ukládat koncepty."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nachrichten als gelesen oder markiert kennzeichnen, Konversationen verschieben oder archivieren und Entwürfe anlegen."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Marcar mensajes como leídos o destacados, mover o archivar conversaciones y guardar borradores en Outlook."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Marquer les messages comme lus ou suivis, déplacer ou archiver des conversations et enregistrer des brouillons."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Contrassegnare messaggi come letti o speciali, spostare o archiviare conversazioni e salvare bozze."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mark messages read or flagged, move or archive conversations, and prepare Outlook drafts."
+     }
+    }
+   }
+  },
+  "microsoftCapability.mail.send.label": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Send Outlook mail as you"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Send Outlook mail as you"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Odesílat poštu z Outlooku vaším jménem"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Outlook-E-Mails in Ihrem Namen senden"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Enviar correo de Outlook en tu nombre"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Envoyer des e-mails Outlook en votre nom"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Inviare posta di Outlook a tuo nome"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Send Outlook mail as you"
+     }
+    }
+   }
+  },
+  "microsoftCapability.mail.send.description": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Send new Outlook emails and replies from your connected Microsoft 365 account."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Send new Outlook emails and replies from your connected Microsoft 365 account."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Odesílat nové e-maily a odpovědi z vašeho připojeného účtu Microsoft 365."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Neue E-Mails und Antworten über Ihr verbundenes Microsoft-365-Konto senden."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Enviar nuevos correos y respuestas desde tu cuenta conectada de Microsoft 365."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Envoyer de nouveaux e-mails et des réponses depuis votre compte Microsoft 365 connecté."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Inviare nuove e-mail e risposte dal tuo account Microsoft 365 collegato."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Send new Outlook emails and replies from your connected Microsoft 365 account."
+     }
+    }
+   }
+  },
+  "microsoftCapability.calendar.read.label": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read your Outlook calendar"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read your Outlook calendar"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Číst kalendář Outlooku"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ihren Outlook-Kalender lesen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Leer tu calendario de Outlook"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lire votre calendrier Outlook"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Leggere il calendario di Outlook"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read your Outlook calendar"
+     }
+    }
+   }
+  },
+  "microsoftCapability.calendar.read.description": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "List your calendars and read event details."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "List your calendars and read event details."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zobrazit kalendáře a podrobnosti událostí."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kalender auflisten und Termindetails lesen."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ver tus calendarios y consultar los detalles de los eventos."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lister vos agendas et consulter les détails des événements."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Elencare i calendari e leggere i dettagli degli eventi."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "List your calendars and read event details."
+     }
+    }
+   }
+  },
+  "microsoftCapability.calendar.write.label": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Manage calendar events"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Manage calendar events"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Spravovat události kalendáře"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kalendertermine verwalten"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Gestionar eventos del calendario"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Gérer les événements de l’agenda"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Gestire gli eventi del calendario"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Manage calendar events"
+     }
+    }
+   }
+  },
+  "microsoftCapability.calendar.write.description": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Create, update and cancel events, and invite guests. This also grants reading event details."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Create, update and cancel events, and invite guests. This also grants reading event details."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vytvářet, upravovat a rušit události a zvát hosty. Toto oprávnění zahrnuje také čtení podrobností událostí."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Termine erstellen, bearbeiten und absagen sowie Gäste einladen. Dazu gehört auch das Lesen von Termindetails."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Crear, actualizar y cancelar eventos e invitar a otras personas. Este permiso también permite leer los detalles de los eventos."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Créer, modifier et annuler des événements, et inviter des personnes. Cette autorisation permet aussi de lire les détails des événements."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Creare, aggiornare e annullare eventi e invitare ospiti. Questo permesso include anche la lettura dei dettagli degli eventi."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Create, update and cancel events, and invite guests. This also grants reading event details."
+     }
+    }
+   }
+  },
+  "microsoftCapability.teams.teams.read.label": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "See your teams and channels"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "See your teams and channels"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vidět vaše týmy a kanály"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ihre Teams und Kanäle sehen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ver tus equipos y canales"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Voir vos équipes et canaux"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vedere i tuoi team e canali"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "See your teams and channels"
+     }
+    }
+   }
+  },
+  "microsoftCapability.teams.teams.read.description": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "List the Teams teams you belong to and their channels. Not their messages."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "List the Teams teams you belong to and their channels. Not their messages."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vypsat týmy v Teams, do kterých patříte, a jejich kanály. Ne jejich zprávy."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Die Teams in Microsoft Teams auflisten, denen Sie angehören, und ihre Kanäle. Nicht deren Nachrichten."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Listar los equipos de Teams a los que perteneces y sus canales. No sus mensajes."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lister les équipes Teams dont vous faites partie et leurs canaux. Pas leurs messages."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Elencare i team di Teams di cui fai parte e i loro canali. Non i loro messaggi."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "List the Teams teams you belong to and their channels. Not their messages."
+     }
+    }
+   }
+  },
+  "microsoftCapability.teams.channels.read.label": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read channel messages"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read channel messages"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Číst zprávy v kanálech"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kanalnachrichten lesen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Leer mensajes de canales"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lire les messages des canaux"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Leggere i messaggi dei canali"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read channel messages"
+     }
+    }
+   }
+  },
+  "microsoftCapability.teams.channels.read.description": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read recent messages in the Teams channels you belong to."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read recent messages in the Teams channels you belong to."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Číst nedávné zprávy v kanálech Teams, do kterých patříte."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aktuelle Nachrichten in den Teams-Kanälen lesen, denen Sie angehören."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Leer los mensajes recientes de los canales de Teams a los que perteneces."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lire les messages récents des canaux Teams dont vous faites partie."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Leggere i messaggi recenti dei canali di Teams di cui fai parte."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read recent messages in the Teams channels you belong to."
+     }
+    }
+   }
+  },
+  "microsoftCapability.teams.channels.send.label": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Post in channels"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Post in channels"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Psát do kanálů"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "In Kanälen posten"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Publicar en canales"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Publier dans les canaux"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pubblicare nei canali"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Post in channels"
+     }
+    }
+   }
+  },
+  "microsoftCapability.teams.channels.send.description": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Post a message as you in a Teams channel. Nessie asks you before each one."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Post a message as you in a Teams channel. Nessie asks you before each one."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Napsat vaším jménem zprávu do kanálu Teams. Nessie se vás před každou zeptá."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "In Ihrem Namen eine Nachricht in einem Teams-Kanal posten. Nessie fragt Sie vor jeder einzelnen."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Publicar un mensaje en tu nombre en un canal de Teams. Nessie te pregunta antes de cada uno."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Publier un message en votre nom dans un canal Teams. Nessie vous demande avant chacun."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pubblicare un messaggio a tuo nome in un canale di Teams. Nessie ti chiede conferma prima di ciascuno."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Post a message as you in a Teams channel. Nessie asks you before each one."
+     }
+    }
+   }
+  },
+  "microsoftCapability.teams.chats.read.label": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read your chats"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read your chats"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Číst vaše chaty"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ihre Chats lesen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Leer tus chats"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lire vos conversations"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Leggere le tue chat"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read your chats"
+     }
+    }
+   }
+  },
+  "microsoftCapability.teams.chats.read.description": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "List your Teams chats and read their recent messages."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "List your Teams chats and read their recent messages."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vypsat vaše chaty v Teams a číst jejich nedávné zprávy."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ihre Teams-Chats auflisten und ihre aktuellen Nachrichten lesen."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Listar tus chats de Teams y leer sus mensajes recientes."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lister vos conversations Teams et lire leurs messages récents."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Elencare le tue chat di Teams e leggerne i messaggi recenti."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "List your Teams chats and read their recent messages."
+     }
+    }
+   }
+  },
+  "microsoftCapability.teams.chats.send.label": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Send chat messages"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Send chat messages"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Posílat zprávy do chatu"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Chatnachrichten senden"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Enviar mensajes de chat"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Envoyer des messages de conversation"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Inviare messaggi in chat"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Send chat messages"
+     }
+    }
+   }
+  },
+  "microsoftCapability.teams.chats.send.description": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Send a message as you in a Teams chat. Nessie asks you before each one."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Send a message as you in a Teams chat. Nessie asks you before each one."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Poslat vaším jménem zprávu do chatu v Teams. Nessie se vás před každou zeptá."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "In Ihrem Namen eine Nachricht in einem Teams-Chat senden. Nessie fragt Sie vor jeder einzelnen."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Enviar un mensaje en tu nombre en un chat de Teams. Nessie te pregunta antes de cada uno."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Envoyer un message en votre nom dans une conversation Teams. Nessie vous demande avant chacun."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Inviare un messaggio a tuo nome in una chat di Teams. Nessie ti chiede conferma prima di ciascuno."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Send a message as you in a Teams chat. Nessie asks you before each one."
+     }
+    }
+   }
+  },
+  "microsoftCapability.teams.meetings.create.label": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Create Teams meeting links"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Create Teams meeting links"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vytvářet odkazy na schůzky Teams"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Teams-Besprechungslinks erstellen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Crear enlaces de reunión de Teams"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Créer des liens de réunion Teams"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Creare link di riunioni Teams"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Create Teams meeting links"
+     }
+    }
+   }
+  },
+  "microsoftCapability.teams.meetings.create.description": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Create a Teams meeting so a call can be started for you."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Create a Teams meeting so a call can be started for you."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vytvořit schůzku Teams, aby šlo za vás zahájit hovor."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Eine Teams-Besprechung erstellen, damit für Sie ein Anruf gestartet werden kann."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Crear una reunión de Teams para que se pueda iniciar una llamada por ti."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Créer une réunion Teams pour qu’un appel puisse être lancé pour vous."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Creare una riunione Teams così che si possa avviare una chiamata per te."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Create a Teams meeting so a call can be started for you."
+     }
+    }
+   }
+  },
+  "microsoftCapability.onedrive.read.label": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read your OneDrive files"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read your OneDrive files"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Číst soubory na OneDrivu"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ihre OneDrive-Dateien lesen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Leer tus archivos de OneDrive"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lire vos fichiers OneDrive"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Leggere i file di OneDrive"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read your OneDrive files"
+     }
+    }
+   }
+  },
+  "microsoftCapability.onedrive.read.description": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Search, list and read the files in your OneDrive, Excel workbooks included."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Search, list and read the files in your OneDrive, Excel workbooks included."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hledat, vypisovat a číst soubory na vašem OneDrivu včetně sešitů Excelu."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Die Dateien in Ihrem OneDrive durchsuchen, auflisten und lesen, Excel-Arbeitsmappen eingeschlossen."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Buscar, listar y leer los archivos de tu OneDrive, incluidos los libros de Excel."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rechercher, lister et lire les fichiers de votre OneDrive, classeurs Excel compris."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cercare, elencare e leggere i file del tuo OneDrive, cartelle di lavoro Excel comprese."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Search, list and read the files in your OneDrive, Excel workbooks included."
+     }
+    }
+   }
+  },
+  "microsoftCapability.sharepoint.read.label": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read SharePoint sites"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read SharePoint sites"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Číst weby SharePointu"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "SharePoint-Websites lesen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Leer sitios de SharePoint"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lire les sites SharePoint"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Leggere i siti SharePoint"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read SharePoint sites"
+     }
+    }
+   }
+  },
+  "microsoftCapability.sharepoint.read.description": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Find the SharePoint sites you can open, list their document libraries and read their files."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Find the SharePoint sites you can open, list their document libraries and read their files."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Najít weby SharePointu, které můžete otevřít, vypsat jejich knihovny dokumentů a číst jejich soubory."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Die SharePoint-Websites finden, die Sie öffnen können, ihre Dokumentbibliotheken auflisten und ihre Dateien lesen."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Encontrar los sitios de SharePoint que puedes abrir, listar sus bibliotecas de documentos y leer sus archivos."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Trouver les sites SharePoint que vous pouvez ouvrir, lister leurs bibliothèques de documents et lire leurs fichiers."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Trovare i siti SharePoint che puoi aprire, elencarne le raccolte documenti e leggerne i file."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Find the SharePoint sites you can open, list their document libraries and read their files."
+     }
+    }
+   }
+  },
+  "microsoftCapability.excel.write.label": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Change your Excel workbooks"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Change your Excel workbooks"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Měnit vaše sešity Excelu"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ihre Excel-Arbeitsmappen ändern"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cambiar tus libros de Excel"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Modifier vos classeurs Excel"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Modificare le cartelle di lavoro Excel"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Change your Excel workbooks"
+     }
+    }
+   }
+  },
+  "microsoftCapability.excel.write.description": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Add rows and update cells in workbooks in your OneDrive. Microsoft grants changing any of your OneDrive files with this; Nessie only writes cells and asks you before each change."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Add rows and update cells in workbooks in your OneDrive. Microsoft grants changing any of your OneDrive files with this; Nessie only writes cells and asks you before each change."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Přidávat řádky a měnit buňky v sešitech na vašem OneDrivu. Microsoft tím dovolí měnit jakýkoli váš soubor na OneDrivu; Nessie zapisuje jen do buněk a před každou změnou se vás zeptá."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zeilen hinzufügen und Zellen in Arbeitsmappen in Ihrem OneDrive ändern. Microsoft erlaubt damit, jede Ihrer OneDrive-Dateien zu ändern; Nessie schreibt nur Zellen und fragt Sie vor jeder Änderung."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Añadir filas y cambiar celdas en libros de tu OneDrive. Con esto Microsoft permite cambiar cualquier archivo de tu OneDrive; Nessie solo escribe celdas y te pregunta antes de cada cambio."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ajouter des lignes et modifier des cellules dans les classeurs de votre OneDrive. Microsoft autorise ainsi la modification de n’importe quel fichier de votre OneDrive ; Nessie n’écrit que des cellules et vous demande avant chaque modification."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aggiungere righe e modificare celle nelle cartelle di lavoro del tuo OneDrive. Microsoft consente così di modificare qualsiasi file del tuo OneDrive; Nessie scrive solo celle e ti chiede conferma prima di ogni modifica."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Add rows and update cells in workbooks in your OneDrive. Microsoft grants changing any of your OneDrive files with this; Nessie only writes cells and asks you before each change."
+     }
+    }
+   }
+  },
+  "permissions.title": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Permissions"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Permissions"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Oprávnění"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Berechtigungen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Permisos"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Autorisations"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Autorizzazioni"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Permissions"
+     }
+    }
+   }
+  },
+  "permissions.description": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Choose permissions individually or grant them all. You can change access later."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Choose permissions individually or grant them all. You can change access later."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vyberte jednotlivá oprávnění nebo udělte všechna. Přístup můžete později změnit."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Wählen Sie einzelne Berechtigungen oder erteilen Sie alle. Sie können den Zugriff später ändern."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Elige permisos individuales o concédelos todos. Puedes cambiar el acceso más adelante."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Choisissez les autorisations une par une ou accordez-les toutes. Vous pourrez modifier les accès plus tard."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Scegli le singole autorizzazioni o concedile tutte. Puoi modificare l’accesso in seguito."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Choose permissions individually or grant them all. You can change access later."
+     }
+    }
+   }
+  },
+  "permissions.notEnabled": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "The operator of this Nessie installation has to enable this permission before it can be granted."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "The operator of this Nessie installation has to enable this permission before it can be granted."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Provozovatel této instalace Nessie musí toto oprávnění nejdřív povolit, než ho půjde udělit."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Der Betreiber dieser Nessie-Installation muss diese Berechtigung erst freischalten, bevor sie erteilt werden kann."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "El operador de esta instalación de Nessie tiene que habilitar este permiso antes de poder concederlo."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "L’opérateur de cette installation Nessie doit activer cette autorisation avant qu’elle puisse être accordée."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "L’operatore di questa installazione di Nessie deve abilitare questa autorizzazione prima che possa essere concessa."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "The operator of this Nessie installation has to enable this permission before it can be granted."
+     }
+    }
+   }
+  },
+  "permissions.notAvailable": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Not available yet"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Not available yet"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zatím není k dispozici"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Noch nicht verfügbar"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aún no disponible"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pas encore disponible"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Non ancora disponibile"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Not available yet"
+     }
+    }
+   }
+  },
+  "permissions.opening": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Opening…"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Opening…"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Otevírání…"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Wird geöffnet…"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Abriendo…"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ouverture…"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Apertura…"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Opening…"
+     }
+    }
+   }
+  },
+  "permissions.requestError": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Could not start the permission request. Please try again."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Could not start the permission request. Please try again."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Žádost o povolení nelze spustit. Zkuste to prosím znovu."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Die Berechtigungsanfrage konnte nicht gestartet werden. Bitte versuchen Sie es erneut."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No se pudo iniciar la solicitud de permiso. Por favor inténtalo de nuevo."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Impossible de démarrer la demande d'autorisation. Veuillez réessayer."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Impossibile avviare la richiesta di autorizzazione. Per favore riprova."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Could not start the permission request. Please try again."
+     }
+    }
+   }
+  },
+  "googlePage.grantAll": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Grant all permissions"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Grant all permissions"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Udělit všechna oprávnění"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Alle Berechtigungen erteilen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Conceder todos los permisos"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Accorder toutes les autorisations"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Concedi tutte le autorizzazioni"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Grant all permissions"
+     }
+    }
+   }
+  },
+  "googlePage.grantSelected": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Grant selected permissions"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Grant selected permissions"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Udělit vybraná oprávnění"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ausgewählte Berechtigungen erteilen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Conceder los permisos seleccionados"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Accorder les autorisations sélectionnées"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Concedi le autorizzazioni selezionate"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Grant selected permissions"
+     }
+    }
+   }
+  },
+  "googlePage.connect": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Connect Google"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Connect Google"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Připojit Google"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Google verbinden"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Conectar Google"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Connecter Google"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Collega Google"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Connect Google"
+     }
+    }
+   }
+  },
+  "microsoftPage.grantAll": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Grant all you can grant yourself"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Grant all you can grant yourself"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Udělit vše, co můžete udělit sami"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Alles erteilen, was Sie selbst erteilen können"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Conceder todo lo que puedes conceder tú"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Accorder tout ce que vous pouvez accorder vous-même"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Concedi tutto ciò che puoi concedere tu"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Grant all you can grant yourself"
+     }
+    }
+   }
+  },
+  "microsoftPage.adminApproval": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Needs administrator approval"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Needs administrator approval"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vyžaduje schválení správcem"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Freigabe durch Administrator nötig"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Requiere aprobación del administrador"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Approbation de l’administrateur requise"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Serve l’approvazione dell’amministratore"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Needs administrator approval"
+     }
+    }
+   }
+  },
+  "microsoftPage.adminApprovalNote": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "A permission marked Needs administrator approval works only after your Microsoft 365 administrator approves Nessie for your organisation; until then Microsoft stops a sign-in that asks for it. Your organisation can require approval for others too."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "A permission marked Needs administrator approval works only after your Microsoft 365 administrator approves Nessie for your organization; until then Microsoft stops a sign-in that asks for it. Your organization can require approval for others too."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Oprávnění označené Vyžaduje schválení správcem funguje, až když správce Microsoftu 365 schválí Nessie pro vaši organizaci; do té doby Microsoft přihlášení, které o něj žádá, zastaví. Vaše organizace může vyžadovat schválení i u dalších."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Eine Berechtigung mit Freigabe durch Administrator nötig funktioniert erst, wenn Ihr Microsoft-365-Administrator Nessie für Ihre Organisation freigibt; bis dahin stoppt Microsoft jede Anmeldung, die danach fragt. Ihre Organisation kann auch für andere eine Freigabe verlangen."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Un permiso marcado con Requiere aprobación del administrador solo funciona cuando el administrador de Microsoft 365 aprueba Nessie para tu organización; hasta entonces Microsoft detiene el inicio de sesión que lo pida. Tu organización puede exigir aprobación también para otros."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Une autorisation marquée Approbation de l’administrateur requise ne fonctionne qu’une fois que votre administrateur Microsoft 365 a approuvé Nessie pour votre organisation ; d’ici là, Microsoft arrête toute connexion qui la demande. Votre organisation peut aussi exiger une approbation pour d’autres."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Un’autorizzazione segnata con Serve l’approvazione dell’amministratore funziona solo dopo che l’amministratore di Microsoft 365 ha approvato Nessie per la tua organizzazione; fino ad allora Microsoft blocca l’accesso che la richiede. La tua organizzazione può richiedere l’approvazione anche per altre."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "A permission marked Needs administrator approval works only after your Microsoft 365 administrator approves Nessie for your organization; until then Microsoft stops a sign-in that asks for it. Your organization can require approval for others too."
+     }
+    }
+   }
+  },
+  "microsoftPage.connect": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Connect Microsoft"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Connect Microsoft"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Připojit Microsoft"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Microsoft verbinden"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Conectar Microsoft"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Connecter Microsoft"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Collega Microsoft"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Connect Microsoft"
+     }
+    }
+   }
+  },
+  "integrations.notConfigured": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "{{service}} is not set up on this deployment. Ask an administrator."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "{{service}} is not set up on this deployment. Ask an administrator."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "{{service}} není v tomto nasazení nastaveno. Obraťte se na správce."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "{{service}} ist in dieser Bereitstellung nicht eingerichtet. Bitte wende dich an einen Administrator."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "{{service}} no está configurado en este despliegue. Pide ayuda a un administrador."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "{{service}} n’est pas configuré sur ce déploiement. Contactez un administrateur."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "{{service}} non è configurato in questa installazione. Contatta un amministratore."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "{{service}} is not set up on this deployment. Ask an administrator."
+     }
+    }
+   }
+  },
+  "integrations.connectFailed": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Could not start the {{service}} connection. Try again."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Could not start the {{service}} connection. Try again."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Připojení ke službě {{service}} nelze zahájit. Zkuste to znovu."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Die Verbindung zu {{service}} konnte nicht gestartet werden. Versuche es erneut."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No se pudo iniciar la conexión a {{service}}. Inténtalo de nuevo."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Impossible de démarrer la connexion à {{service}}. Réessayez."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Impossibile avviare la connessione a {{service}}. Riprova."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Could not start the {{service}} connection. Try again."
+     }
+    }
+   }
+  },
+  "integrations.connectSlack": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Connect Slack"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Connect Slack"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Připojit Slack"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Slack verbinden"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Conectar Slack"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Connecter Slack"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Collega Slack"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Connect Slack"
+     }
+    }
+   }
+  },
+  "integrations.noAccounts": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No {{service}} account is connected yet."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No {{service}} account is connected yet."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zatím není připojen žádný účet {{service}}."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Noch ist kein {{service}}-Konto verbunden."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aún no hay ninguna cuenta de {{service}} conectada."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aucun compte {{service}} n’est encore connecté."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nessun account {{service}} è ancora collegato."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No {{service}} account is connected yet."
+     }
+    }
+   }
+  },
+  "page.accountListError": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Could not load your accounts."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Could not load your accounts."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Účty se nepodařilo načíst."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Konten konnten nicht geladen werden."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No se pudieron cargar tus cuentas."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Impossible de charger vos comptes."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Impossibile caricare gli account."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Could not load your accounts."
+     }
+    }
+   }
+  },
+  "page.accountListLoading": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Loading your accounts…"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Loading your accounts…"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Načítání účtů…"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Konten werden geladen…"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cargando cuentas…"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Chargement des comptes…"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Caricamento account…"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Loading your accounts…"
+     }
+    }
+   }
+  },
+  "page.serviceConnected": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "{{service}} connected."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "{{service}} connected."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "{{service}} je připojeno."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "{{service}} verbunden."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "{{service}} conectado."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "{{service}} est connecté."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "{{service}} connesso."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "{{service}} connected."
+     }
+    }
+   }
+  },
+  "page.serviceReauth": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "{{service}} needs you to sign in again."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "{{service}} needs you to sign in again."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ke službě {{service}} se musíte znovu přihlásit."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Du musst dich erneut bei {{service}} anmelden."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tienes que volver a iniciar sesión en {{service}}."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vous devez vous reconnecter à {{service}}."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Devi accedere di nuovo a {{service}}."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "{{service}} needs you to sign in again."
+     }
+    }
+   }
+  },
+  "page.callbackRetry": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Connection was not completed. Try again."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Connection was not completed. Try again."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Připojení nebylo dokončeno. Zkuste to znovu."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Die Verbindung wurde nicht hergestellt. Versuchen Sie es erneut."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La conexión no se completó. Intentar otra vez."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La connexion n'a pas été établie. Essayer à nouveau."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La connessione non è stata completata. Riprova."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Connection was not completed. Try again."
+     }
+    }
+   }
+  },
+  "google.startFailed": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Google could not start the connection. Try again."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Google could not start the connection. Try again."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Google se nepodařilo připojit. Zkuste to znovu."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Google konnte die Verbindung nicht starten. Versuchen Sie es erneut."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Google no pudo iniciar la conexión. Inténtalo de nuevo."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Google n’a pas pu démarrer la connexion. Réessayez."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Impossibile avviare la connessione a Google. Riprova."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Google could not start the connection. Try again."
+     }
+    }
+   }
+  },
+  "providers.apple_business": {
+   "extractionState": "manual",
+   "localizations": {
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Apple Messages for Business"
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Apple Messages for Business"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Apple Messages for Business"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Apple Messages for Business"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Apple Messages for Business"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Apple Messages for Business"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Apple Messages for Business"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Apple Messages for Business"
+     }
+    }
+   }
+  }
+ }
+}

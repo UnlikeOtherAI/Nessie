@@ -39,6 +39,8 @@ internal fun LedgerSetup(scope: LedgerScope, setup: Boolean) {
     var kind by remember { mutableStateOf("") }
     var date by remember { mutableStateOf(scope.today) }
     var currency by remember { mutableStateOf("") }
+    FinanceUnsaved(code.isNotEmpty() || name.isNotEmpty() || kind.isNotEmpty() || currency.isNotEmpty() ||
+        date.isNotEmpty() && date != scope.today)
     val types = listOf("asset", "liability", "equity", "income", "expense")
     NessiePageMargin {
         val command = if (setup) {
@@ -86,6 +88,7 @@ internal fun LedgerClose(scope: LedgerScope) {
     val session = scope.session
     var date by remember { mutableStateOf("") }
     var reason by remember { mutableStateOf("") }
+    FinanceUnsaved(date.isNotEmpty() || reason.isNotEmpty())
     val previous = scope.book.text("closedThrough")
     val sequence = scope.book.text("throughSequence")
     NessiePageMargin {

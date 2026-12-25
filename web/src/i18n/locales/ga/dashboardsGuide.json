@@ -69,7 +69,8 @@
     "after": [
       "Sábháiltear an eagrú ag deireadh gach tarraingthe nó athmhéide: deir an líne faoin teideal <strong>Ag sábháil…</strong>, agus ansin <strong>Sábháilte</strong>. Ní fhágann <strong>Déanta</strong> ach an eagarthóireacht, mar sin níl aon rud le sábháil nó le cur ar ceal. Mura bhfuil athrú ar an dashboard ag duine eile agus tú ag eagrú, deir an líne <strong>Nuashonraithe ag duine eile díreach anois</strong> agus athlódálann an dashboard lena athrú.",
       "Coinníonn dashboard eagrú ar leith do scáileáin leathana, mheánmhéide agus ghuthán. Eagraíonn tú an ceann a bhfuil tú ag féachaint air.",
-      "Eagraítear dashboard a osclaítear in aice le comhrá ar an mbealach céanna, le <strong>Cuir an leagan amach in eagar</strong> agus <strong>Déanta</strong>."
+      "Eagraítear dashboard a osclaítear in aice le comhrá ar an mbealach céanna, le <strong>Cuir an leagan amach in eagar</strong> agus <strong>Déanta</strong>.",
+      "Is féidir deais a leagan amach sna haipeanna fóin agus táibléid freisin: roghnaigh <strong>Cuir in eagar</strong> sa roghchlár ar barr ar dheis, ansin tarraing giuirléid lena hanla nó úsáid na roghanna bogtha agus méide ina roghchlár. Taispeánann an fón colún amháin, ina n-athraíonn tú ord agus airde na ngiuirléidí; ar scáileán níos leithne is féidir a leithead a athrú freisin agus iad a chur taobh le taobh."
     ]
   },
   "addWidget": {
@@ -86,7 +87,7 @@
       "Roghnaigh <strong>Cuir giuirléid leis</strong>. Léirítear an ghiuirléid ag bun an dashboard; tarraing í chuig an áit ina mbaineann sí."
     ],
     "after": [
-      "Cuireann an painéal giuirléid leis ina foirm is simplí agus úsáideann sé foinsí atá ann cheana. Chun foinse nua a nascadh, chun giuirléid a athrú nó a bhaint, nó chun comparáid le tréimhse roimhe sin a chur leis, treocht ar chárta, colúin in ionad líne, nó sliseoga stádais i dtábla, iarr ar Dhearthóir Dashboard."
+      "Cuireann an painéal giuirléid leis ina foirm is simplí agus úsáideann sé foinsí atá ann cheana. Chun foinse nua a nascadh, chun giuirléid a athrú nó a bhaint, nó chun comparáid le tréimhse roimhe sin a chur leis, treocht ar chárta, colúin in ionad líne, nó sliseoga stádais i dtábla, iarr ar Dhearthóir Dashboard. Sna haipeanna fóin agus táibléid is féidir leat giuirléid a athrú nó a bhaint tú féin freisin: agus an deais á cur in eagar agat, roghnaigh <strong>Cuir in eagar</strong> nó <strong>Bain</strong> i roghchlár na giuirléide."
     ]
   },
   "upToDate": {
@@ -156,7 +157,7 @@
   "versions": {
     "title": "Seiceáil cad a d’athraigh ar dheais",
     "steps": [
-      "Oscail an deais agus roghnaigh <strong>History</strong>.",
+      "Oscail an deais agus roghnaigh <strong>History</strong>. Sna haipeanna fóin agus táibléid, roghnaigh <strong>Leaganacha</strong> sa roghchlár ar barr ar dheis.",
       "In <strong>Versions</strong>, seiceáil cathain a d’athraigh an deais, cad a d’athraigh agus an ndearna gníomhaire an t-athrú."
     ],
     "after": [

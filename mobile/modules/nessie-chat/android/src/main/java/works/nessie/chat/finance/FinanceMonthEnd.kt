@@ -2,8 +2,13 @@ package works.nessie.chat
 
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import org.json.JSONObject
 import works.nessie.ui.*
+import java.time.format.DateTimeFormatter
+import java.time.YearMonth
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.util.Locale
@@ -12,21 +17,43 @@ internal fun PageSession.reportText(key: String) = finance("cashReports." + key)
 
 private data class MonthAccess(val month: String, val payroll: Boolean, val cash: Boolean)
 
-private suspend fun PageSession.monthAccess(): MonthAccess {
-    val payroll = try {
-        financeRead("payroll/access").optBoolean("canExportPapers")
-    } catch (error: PageFailure) {
-        if (error.code != "HTTP_403") throw error
-        false
+private suspend fun PageSession.monthAccess(): MonthAccess = coroutineScope {
+    val payrollTask = async {
+        try {
+            financeRead("payroll/access").optBoolean("canExportPapers")
+        } catch (error: PageFailure) {
+            if (error.code != "HTTP_403") throw error
+            false
+        }
     }
-    val today = try {
-        LocalDate.parse(financeRead("cash/reports/overview").getString("through"))
-    } catch (error: PageFailure) {
-        if (error.code != "HTTP_403" || !payroll) throw error
-        null
+    val todayTask = async {
+        try {
+            Result.success(LocalDate.parse(financeRead("cash/reports/overview").getString("through")))
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            Result.failure(error)
+        }
     }
+    val payroll = payrollTask.await()
+    val today = todayTask.await().fold(
+        onSuccess = { it },
+        onFailure = { error ->
+            if (error is PageFailure && error.code == "HTTP_403" && payroll) null else throw error
+        },
+    )
     val month = FinanceMonth((today ?: LocalDate.now(ZoneOffset.UTC)).toString().take(7))
-    return MonthAccess(uri.getQueryParameter("month") ?: month.previous, payroll, today != null)
+    MonthAccess(uri.getQueryParameter("month") ?: month.previous, payroll, today != null)
+}
+
+/** The last five years of months, newest first, and the month in the address when it is none of them. */
+private fun monthChoices(selected: String, locale: Locale): List<NessieOption<String>> {
+    val name = DateTimeFormatter.ofPattern("LLLL yyyy", locale)
+    val now = YearMonth.now(ZoneOffset.UTC)
+    val recent = (0 until 60).map { now.minusMonths(it.toLong()) }
+    val chosen = runCatching { YearMonth.parse(selected) }.getOrNull()
+    val months = if (chosen == null || chosen in recent) recent else recent + chosen
+    return months.map { NessieOption(it.toString(), it.format(name)) }
 }
 
 @Composable
@@ -37,7 +64,8 @@ internal fun FinanceMonthEnd(session: PageSession) {
             var selected by remember { mutableStateOf(access.month) }
             NessiePageMargin {
                 NessieFormField(session.reportText("packageMonth"), isRequired = true) {
-                    NessieTextField(selected, { selected = it.take(7) }, "YYYY-MM")
+                    NessieSelect(session.reportText("packageMonth"), selected, { selected = it },
+                        monthChoices(selected, session.copy.locale))
                 }
             }
             val period = remember(selected) { runCatching { FinanceMonth(selected) }.getOrNull() }

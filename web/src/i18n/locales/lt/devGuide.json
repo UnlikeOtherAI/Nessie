@@ -10,7 +10,7 @@
       "Atidarykite <strong>Dev</strong> pagrindinėje šoninėje juostoje, po <strong>Projektai</strong>. Atsiveria puslapis <strong>Darbas</strong>.",
       "Dev meniu yra trys puslapiai: <strong>Darbas</strong>, <strong>Mašinos</strong> ir <strong>Nesėkmingas CI</strong>, toliau – <strong>Reikia jūsų</strong> ir <strong>Vykdomos užduotys</strong>, po vieną eilutę kiekvienai užduočiai. Po jų – jūsų T3 Code seansai skiltyje <strong>T3 Sessions</strong>; paspauskite ją, kad atvertumėte arba uždarytumėte sąrašą.",
       "Telefone Dev atsiveria su meniu. Jame pasirinkite <strong>Darbas</strong> arba užduotį.",
-      "Mašinos puslapis atveriamas iš jos eilutės puslapyje <strong>Mašinos</strong>. Jame yra skirtukai <strong>Stebėjimas</strong>, <strong>Kompiuterių seansai</strong> ir <strong>Prieinamumas</strong>, o viršuje – <strong>Pristabdyti visą darbą</strong>."
+      "Mašinos puslapis atveriamas iš jos eilutės puslapyje <strong>Mašinos</strong>. Jame yra skirtukai <strong>Stebėjimas</strong>, <strong>Kompiuterių seansai</strong> ir <strong>Prieinamumas</strong>, o viršuje – <strong>Pristabdyti visą darbą</strong>. <strong>Stebėjimas</strong> grafike rodo procesoriaus ir vaizdo plokštės apkrovą per pastarąsias 60 sekundžių; telefono ir planšetės programėlėse palieskite grafiką, kad pamatytumėte konkretaus momento reikšmę."
     ]
   },
   "before": {
@@ -57,6 +57,7 @@
       "Skiltyje <strong>Dirba su ja</strong> kiekviena eilutė yra vienas kodavimo seansas: <strong>Pagrindinis seansas</strong>, <strong>Peržiūros seansas</strong> arba <strong>Pagalbinis seansas</strong>, su būsena, mašina ir modeliu.",
       "Atidarykite T3 Code seansą ir perskaitykite, ką jis padarė: jūsų nurodymus, agento žinutes ir kiekvieną paleistą įrankį; <strong>Rodyti išvestį</strong> parodo rezultatą. Slenkant aukštyn „T3 Code“ seanse, senesnės žinutės įkeliamos automatiškai.",
       "Norėdami atsakyti seansui ar pakeisti jo kryptį, spauskite <strong>Atidaryti T3 Code</strong>.",
+      "<strong>Panaudoti žetonai</strong> rodo, ką kiekvienas modelis perskaitė ir parašė šios užduoties T3 Code seansuose ir kiek vykdymų nepavyko arba buvo paleisti iš naujo. „Mažiausiai“ reiškia, kad apie dalį naudojimo nepranešta. Skaičiams reikia atnaujinto Nessie Computer mašinoje, kurioje veikia T3 Code.",
       "Apačioje <strong>Kas įvyko</strong> išvardija užduoties įvykius, naujausius pirma. Viršuje <strong>Atidaryti užduotį</strong> ir <strong>Atidaryti darbo pokalbį</strong> nuveda į užduotį jos lentoje ir į agento pokalbį apie ją."
     ],
     "readOnly": "Seanso puslapis skiltyje Dev yra žurnalas. Niekas, ką ten darote, nepasiekia seanso; atsakote jam T3 Code.",
@@ -153,17 +154,17 @@
     "agentPicks": "Daugiau agentui nieko nereikia. Jis mato, kuriuose kompiuteriuose veikia jūsų T3 Code ir kokie joje projektai, ir pats parenka projektą kiekvienai užduočiai; nei projekto, nei adreso jam įvesti nereikia."
   },
   "apps": {
-    "title": "Dev iPhone ir iPad programėlėse",
-    "intro": "iPhone ir iPad programėlėse atidarykite skirtuką <strong>Daugiau</strong> ir pasirinkite <strong>Dev</strong>. Jis atsidaro savo meniu (<strong>Darbas</strong>, <strong>Mašinos</strong> ir <strong>Nesėkmingas CI</strong>, toliau užduotys, kurioms reikia jūsų, ir vykdomos užduotys), o bet kuriame ekrane galite patraukti žemyn, kad jį perskaitytumėte iš naujo.",
+    "title": "Dev telefono programėlėse",
+    "intro": "Telefono programėlėse atverkite <strong>Daugiau</strong> ir pasirinkite <strong>Dev</strong>. Jis atsidaro savo meniu (<strong>Darbas</strong>, <strong>Mašinos</strong> ir <strong>Nesėkmingas CI</strong>, toliau užduotys, kurioms reikia jūsų, ir vykdomos užduotys), o bet kuriame ekrane galite patraukti žemyn, kad jį perskaitytumėte iš naujo.",
     "items": [
       "<strong>Darbas</strong>: perjunkite <strong>Vykdoma</strong> ir <strong>Baigta</strong> ir atidarykite užduotį.",
       "Užduotis: perskaitykite jos etapą, jos kodavimo seansus ir <strong>Kas įvyko</strong>, o skiltyje <strong>Kur ji vykdoma</strong> pasirinkite platformą arba mašiną. Kai seansas jūsų laukia, spauskite <strong>Atsakyti T3 Code</strong>.",
       "Seanso žurnalas: perskaitykite, ką padarė T3 Code seansas. Norėdami atsakyti, spauskite <strong>Atidaryti T3 Code</strong>.",
       "<strong>Mašinos</strong>: perskaitykite komandos mašinų, savo kompiuterių ir su jumis bendrinamų kompiuterių <strong>Pajėgumą</strong> ir pažiūrėkite T3 Code ryšius.",
-      "Mašina: skiltyje <strong>Prieinamumas</strong> nustatykite, kas yra mašina, kodavimo seansų ir komponavimų valandas, <strong>Seansų vienu metu</strong> ir <strong>Paskolinti komandai</strong> arba spauskite <strong>Pristabdyti visą darbą</strong> ar <strong>Tęsti darbą</strong>. Kiekvienas pasirinkimas išsaugomas iškart. Valandos naudoja laiko juostą, rodomą po dienomis."
+      "Mašina: skiltyje <strong>Prieinamumas</strong> nustatykite, kas yra mašina, kodavimo seansų ir komponavimų valandas, <strong>Seansų vienu metu</strong> ir <strong>Paskolinti komandai</strong> arba spauskite <strong>Pristabdyti visą darbą</strong> ar <strong>Tęsti darbą</strong>. Kiekvienas pasirinkimas išsaugomas iškart. Valandos naudoja laiko juostą, rodomą po dienomis.",
+      "Programavimo sesija: siųskite žinutę arba ją sustabdykite, kai leidžia ryšys. Terminalo ekraną galima skaityti, bet rašyti jame negalima."
     ],
-    "pages": "Žiniatinklyje, „iOS“ ir „Android“ įrenginiuose „Dev“ rodo šiame įrenginyje išsaugotus seansus ir pranešimus, kol atkuriamas ryšys. Patvirtinus prieigos teises vėl galėsite siųsti pranešimus. „iOS“ ir „Android“ įrenginiuose atverkite „Builderella“, kad peržiūrėtumėte komponavimo žurnalus, arba „DeepTest“, kad stebėtumėte esamas užklausas.",
-    "android": "„Android“ atverkite „Daugiau“ ir pasirinkite „Dev“. Čia galite peržiūrėti bilietus, skaityti seansų žurnalus arba keisti kompiuterio prieinamumą. Meniu „Dev“ atidarykite užduotį arba programavimo seansą. Pirmiausia rodomos užduotys, kurioms reikia jūsų atsakymo."
+    "pages": "Žiniatinklyje, „iOS“ ir „Android“ įrenginiuose „Dev“ rodo šiame įrenginyje išsaugotus seansus ir pranešimus, kol atkuriamas ryšys. Patvirtinus prieigos teises vėl galėsite siųsti pranešimus. „iOS“ ir „Android“ įrenginiuose atverkite „Builderella“, kad peržiūrėtumėte komponavimo žurnalus, arba „DeepTest“, kad stebėtumėte esamas užklausas."
   },
   "words": {
     "title": "Ką reiškia žodžiai",

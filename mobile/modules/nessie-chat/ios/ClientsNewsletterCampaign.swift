@@ -1,5 +1,5 @@
 import SwiftUI
-import Charts
+import NessieUI
 
 enum NewsletterAction: String, Identifiable {
   case send, schedule, duplicate, resend, resume
@@ -15,6 +15,15 @@ struct NewsletterCampaign: View {
   private var draft: Bool { status == "draft" }
   private var listName: String {
     store.rows("lists").first { $0.id == campaign["listId"].text }?.label ?? newsletterText("resend.theList")
+  }
+  /** The campaign's mailbox may be one the reader cannot send from; it is still what is chosen. */
+  private var offeredSenders: [ChatValue] {
+    let senders = store.rows("senders")
+    let chosen = campaign["sender"]
+    if chosen == .null || senders.contains(where: { $0["connectionId"].text == chosen["connectionId"].text }) {
+      return senders
+    }
+    return [chosen] + senders
   }
   var body: some View {
     List {
@@ -40,7 +49,7 @@ struct NewsletterCampaign: View {
     }
     .confirmationDialog(newsletterText("delete.title", ["name":campaign.label]), isPresented: $deleting, titleVisibility: .visible) {
       Button(newsletterText("actions.delete"), role: .destructive) {
-        store.perform {
+        store.perform(newsletterText("delete.failed")) {
           try await store.api.get(store.base, "DELETE", ["delete":true])
           store.open("/comms/newsletter")
         }
@@ -56,9 +65,19 @@ struct NewsletterCampaign: View {
           options: [("", newsletterText("setup.chooseList"))] + store.rows("lists").map { ($0.id,$0.label) }) {
             store.change("listId",newsletterNullable($0))
           }
-      } else { Text(newsletterText("setup.isResend")) }
+        if let list = store.rows("lists").first(where: { $0.id == campaign["listId"].text }) {
+          Text(newsletterText("setup.listCount", ["count": list["count"].count.formatted()])).font(.caption)
+        }
+      } else {
+        Text(newsletterText("setup.isResend"))
+        let resend = campaign["resend"]
+        let who = resend["newPeople"].yes && resend["unopened"].yes ? "both"
+          : resend["newPeople"].yes ? "newPeople" : "unopened"
+        Text(newsletterText("setup.resendTo." + who, ["list": listName])).font(.caption)
+      }
       NewsletterChoices(title: "setup.sender", value: campaign["sender"]["connectionId"].text,
-        options: [("",newsletterText("setup.chooseSender"))] + store.rows("senders").map { ($0["connectionId"].text,$0["address"].text) }) {
+        options: [("",newsletterText("setup.chooseSender"))]
+          + offeredSenders.map { ($0["connectionId"].text,clientsSenderLabel($0)) }) {
           store.change("senderConnectionId",newsletterNullable($0))
         }
       NewsletterField(key: "setup.senderName", initial: campaign["fromName"].text, limit: 100) { store.change("fromName",$0) }
@@ -69,8 +88,19 @@ struct NewsletterCampaign: View {
           store.change("agentId",newsletterNullable($0))
         }
     }.disabled(!draft)
+    if campaign["hasContent"].yes, campaign["content"] != .null {
+      Button { store.open(store.location.path + "/content?preview=1") } label: {
+        NewsletterThumbnail(store: store, name: campaign.id + "|" + String(campaign["content"].hashValue)) {
+          (campaign["content"], campaign["sendContext"])
+        }
+      }
+      .buttonStyle(.plain)
+      .accessibilityLabel(newsletterText("actions.preview"))
+    }
     if draft {
-      Button(newsletterText(campaign["hasContent"].yes ? "setup.editEmail" : "setup.writeEmail")) { store.open(store.location.path + "/content") }
+      Button(newsletterText(campaign["hasContent"].yes ? "setup.editEmail" : "setup.writeEmail")) {
+        store.open(store.location.path + "/content")
+      }
     }
     if store.rows("senders").isEmpty {
       Button(newsletterText("setup.noSenderLink")) { store.open("/admin/email-addresses") }
@@ -82,7 +112,7 @@ struct NewsletterCampaign: View {
     let testable = !campaign["fromName"].text.isEmpty && campaign["sender"] != .null
       && !campaign["subject"].text.isEmpty && campaign["hasContent"].yes
     Button(newsletterText("setup.sendTest")) {
-      store.perform {
+      store.perform(newsletterText("setup.testFailed")) {
         let result = try await store.api.get(store.base + "/test", "POST", ["language":newsletterText("native.languageCode")])
         store.notice = newsletterText("setup.testSent", ["email":result["sentTo"].text])
       }
@@ -101,7 +131,7 @@ struct NewsletterCampaign: View {
       Text(newsletterText(campaign["resend"] == .null ? "setup.scheduledNotice" : "setup.scheduledNoticeResend",
         ["count": campaign["counts"]["recipients"].count.formatted(), "list":listName, "when":newsletterDate(campaign["scheduledFor"].text)]))
       Button(newsletterText("setup.unschedule")) {
-        store.perform {
+        store.perform(newsletterText("setup.unscheduleFailed")) {
           try await store.api.get(store.base + "/unschedule", "POST", [:])
           await store.refresh()
         }
@@ -121,7 +151,11 @@ struct NewsletterCampaign: View {
     let auth = store.records["authorization"] ?? .null
     if status == "sending" {
       Text(newsletterText("status.sentSoFar", ["sent":counts["sent"].count.formatted(), "total":counts["recipients"].count.formatted()]))
-      ProgressView(value: Double(counts["sent"].count + counts["failed"].count), total: Double(max(1, counts["recipients"].count)))
+      ProgressView(value: Double(counts["sent"].count + counts["failed"].count),
+        total: Double(max(1, counts["recipients"].count)))
+      if counts["failed"].count >= 1 {
+        Text(newsletterText("report.failedSoFar", ["count": counts["failed"].count.formatted()])).foregroundStyle(.red)
+      }
       if auth["status"].text == "required" {
         Text(newsletterText("resume.required"))
         Button(newsletterText("resume.action")) { action = .resume }
@@ -132,6 +166,9 @@ struct NewsletterCampaign: View {
         if campaign["paused"]["reason"].text == "senderUnavailable" {
           Button(newsletterText("setup.noSenderLink")) { store.open("/admin/email-addresses") }
         }
+      }
+      if auth["status"].text == "active" && campaign["paused"] == .null {
+        Text(newsletterText("report.goingOut")).foregroundStyle(.secondary)
       }
     } else {
       let metrics = NewsletterMetrics(counts:counts)
@@ -194,22 +231,21 @@ struct NewsletterCampaign: View {
         ["fromList":counts["unsubscribedList"].count.formatted(), "all":counts["unsubscribedAll"].count.formatted()]))
     }
   }
+  /// The web's `FirstDayChart`: opens and clicks hour by hour.
+  private func firstDay(_ hours: [ChatValue]) -> some View {
+    let after = { (key: String, hour: ChatValue) in newsletterText(key, ["count": hour["hour"].count.formatted()]) }
+    return NessieSeriesChart(
+      newsletterText("report.firstDay"), categories: hours.map { after("report.hourTick", $0) },
+      series: [("opens", NessieTone.accent), ("clicks", .success)].map { field, tone in
+        NessieChartSeries(
+          newsletterText("report." + field), tone: .status(tone), values: hours.map { Double($0[field].count) })
+      },
+      shape: .area, curve: .smooth, placeNames: hours.map { after("report.hourAfter", $0) })
+  }
   @ViewBuilder private func activity(_ data: ChatValue, justSent: Bool) -> some View {
     if !justSent {
       Section(newsletterText("report.firstDay")) {
-        Chart {
-          ForEach(data["firstDay"].items, id: \.self) { hour in
-            ForEach(["opens","clicks"], id: \.self) { metric in
-              let label = newsletterText(metric == "opens" ? "table.opened" : "table.clicked")
-              let elapsed = Duration.seconds(hour["hour"].count * 3600).formatted(.units(allowed: [.hours], width: .wide))
-              LineMark(x: .value(newsletterText("report.afterSending"), hour["hour"].count),
-                       y: .value(label, hour[metric].count))
-                .foregroundStyle(by: .value(newsletterText("table.status"), label))
-                .accessibilityLabel(Text([label, elapsed, newsletterText("report.afterSending")].joined(separator: ", ")))
-                .accessibilityValue(Text(hour[metric].count.formatted()))
-            }
-          }
-        }.accessibilityLabel(newsletterText("report.firstDay")).frame(height: 160)
+        firstDay(data["firstDay"].items)
       }
     }
     if !data["links"].items.isEmpty {
@@ -221,181 +257,6 @@ struct NewsletterCampaign: View {
             LabeledContent(newsletterText("report.peopleClicked"), value:link["clickedUnique"].count.formatted())
             LabeledContent(newsletterText("report.totalClicks"), value:link["clicksTotal"].count.formatted())
           }
-        }
-      }
-    }
-  }
-}
-
-struct NewsletterCampaignAction: View {
-  @ObservedObject var store: NewsletterStore
-  let action: NewsletterAction
-  let listName: String
-  var source: ChatValue? = nil
-  private var campaign: ChatValue { source ?? store.item }
-  private var base: String { newsletterAPI + "/campaigns/" + campaign.id }
-  @Environment(\.dismiss) private var dismiss
-  @State private var value = ""
-  @State private var date = Date().addingTimeInterval(3600)
-  @State private var unopened = false
-  @State private var newPeople = false
-  @State private var audience: ChatValue = .null
-  @State private var authorization: ChatValue = .null
-  @State private var error = ""
-  @State private var busy = false
-  @State private var attempt = 0
-  @State private var statusVerified = false
-  @State private var statusUnavailable = false
-  private var resolving: Bool { action == .send || action == .schedule }
-  private var delivers: Bool { resolving || action == .resume }
-  private var ready: Bool {
-    guard !delivers || statusVerified else { return false }
-    switch action {
-    case .send, .schedule: return audience["state"].text == "ready" && audience["recipients"].count > 0 && (action == .send || date > Date())
-    case .resume: return authorization["status"].text == "required" && authorization["pendingRecipients"].count > 0
-      && !authorization["deliveryInProgress"].yes && campaign["sender"] != .null
-    case .resend: return (unopened || newPeople) && !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && value.count <= 200
-    case .duplicate: return !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && value.count <= 120
-    }
-  }
-  var body: some View {
-    NavigationStack {
-      Form {
-        if delivers && !statusVerified {
-          if statusUnavailable {
-            Text(newsletterText("native.statusUnknown"))
-            Button(newsletterText("native.checkStatus")) { attempt += 1 }
-          } else { ProgressView() }
-        } else if resolving {
-          if audience["state"].text != "ready" {
-            Text(newsletterText(audience == .null ? "audience.starting" : "audience.reading",
-              ["looked":audience["looked"].count.formatted(), "total":audience["total"].count.formatted()]))
-          } else if audience["recipients"].count == 0 { Text(newsletterText("audience.nobodyOnList")) }
-          else { Text(newsletterText(campaign["resend"] == .null ? "send.body" : "send.bodyResend",
-            ["subject":campaign["subject"].text, "list":listName, "count":audience["recipients"].count.formatted()])) }
-          if case .object(let skips) = audience["skipped"] {
-            ForEach(skips.keys.sorted(), id: \.self) { key in
-              if let count = skips[key]?.count, count > 0 {
-                Text(newsletterText("skipped." + key, ["count":count.formatted()]))
-              }
-            }
-          }
-          if action == .schedule {
-            DatePicker(newsletterText("schedule.when"), selection: $date, in: Date()...)
-            Text(newsletterText("schedule.fixedNow"))
-          } else { Text(newsletterText("send.irreversible")) }
-        } else if action == .resume {
-          Text(newsletterText("resume.confirmation", ["count":authorization["pendingRecipients"].count.formatted()]))
-          LabeledContent(newsletterText("resume.email"), value: campaign["subject"].text)
-          LabeledContent(newsletterText("resume.sender"), value: campaign["sender"]["address"].text)
-          Text(newsletterText("resume.history"))
-        } else if action == .resend {
-          Text(newsletterText("resend.lead"))
-          let count = store.records["report"]?["resendAudience"] ?? .null
-          Toggle(newsletterText("resend.newPeople", ["count":count["newPeople"].count.formatted(), "list":listName]), isOn: $newPeople)
-            .disabled(count["newPeople"].count == 0)
-          Toggle(newsletterText("resend.unopened", ["count":count["unopened"].count.formatted()]), isOn: $unopened)
-            .disabled(count["unopened"].count == 0)
-          TextField(newsletterText("resend.subject"), text: $value)
-        } else { TextField(newsletterText("new.name"), text: $value) }
-        if !error.isEmpty {
-          Text(error).foregroundStyle(.red)
-          if resolving && statusVerified { Button(newsletterText("actions.retry")) { attempt += 1 } }
-        }
-        if !delivers || statusVerified {
-          Button(newsletterText(action == .resend ? "resend.keepDraft" : action.rawValue + ".confirm",
-            ["count":audience["recipients"].count.formatted()])) { submit() }.disabled(!ready)
-        }
-      }.disabled(busy).interactiveDismissDisabled(busy)
-      .navigationTitle(newsletterText(action.rawValue + ".title"))
-      .toolbar { Button(newsletterText("actions.cancel")) { dismiss() }.disabled(busy) }
-      .onAppear {
-        value = action == .duplicate ? String(newsletterText("duplicate.defaultName", ["name":campaign.label]).prefix(120))
-          : newsletterText("resend.subjectPrefill", ["subject":campaign["subject"].text])
-      }
-      .task(id: attempt) {
-        guard delivers else { return }
-        audience = .null
-        error = ""
-        guard await checkStatus(), resolving else { return }
-        var restart = true
-        do {
-          repeat {
-            try Task.checkCancellation()
-            let result = try await store.api.get(base + "/audience", "POST", restart ? ["restart":true] : [:])
-            try Task.checkCancellation()
-            audience = result
-            restart = false
-          } while audience["state"].text == "resolving"
-        } catch { if !Task.isCancelled { self.error = error.localizedDescription } }
-      }
-    }
-  }
-  /// A missing reply might follow a committed send. Only these GETs can unlock a new confirmation.
-  private func checkStatus() async -> Bool {
-    statusVerified = false
-    statusUnavailable = false
-    do {
-      let latest = try await store.api.get(base)
-      try Task.checkCancellation()
-      guard latest.id == campaign.id else { throw ChatFailure(message: newsletterText("native.statusUnknown")) }
-      let status = latest["status"].text
-      guard ["draft","scheduled","sending","sent"].contains(status) else {
-        throw ChatFailure(message: newsletterText("native.statusUnknown"))
-      }
-      if action == .resume && status == "sending" {
-        let auth = try await store.api.get(base + "/send-authorization")
-        try Task.checkCancellation()
-        guard ["active","required"].contains(auth["status"].text) else {
-          throw ChatFailure(message: newsletterText("resume.unavailable"))
-        }
-        authorization = auth
-        store.records["authorization"] = auth
-      }
-      store.records["item"] = latest
-      if resolving ? status != "draft" : (status != "sending" || authorization["status"].text == "active") {
-        dismiss()
-        await store.refresh()
-        return false
-      }
-      statusVerified = true
-      return true
-    } catch {
-      if !Task.isCancelled { statusUnavailable = true; self.error = error.localizedDescription }
-      return false
-    }
-  }
-  private func submit() {
-    guard !busy && ready else { return }
-    busy = true
-    Task {
-      defer { busy = false }
-      do {
-        var input: [String: Any] = [:]
-        switch action {
-        case .send, .schedule:
-          input["language"] = newsletterText("native.languageCode")
-          if action == .schedule { input["at"] = ISO8601DateFormatter().string(from: date) }
-        case .duplicate: input["name"] = value
-        case .resend: input = ["unopened":unopened, "newPeople":newPeople, "subject":value]
-        case .resume:
-          input = ["expectedEpochId":authorization["epochId"].newsletterJSON, "contentRevision":authorization["contentRevision"].count,
-                   "senderAddress":campaign["sender"]["address"].text, "senderConnectionId":campaign["sender"]["connectionId"].text]
-        }
-        var result = try await store.api.get(base + "/" + action.rawValue, "POST", input)
-        while action == .resume && !result["complete"].yes {
-          guard UUID(uuidString: result["reviewId"].text) != nil else { throw ChatFailure(message: newsletterText("resume.failed")) }
-          input["reviewId"] = result["reviewId"].text
-          result = try await store.api.get(base + "/resume", "POST", input)
-        }
-        dismiss()
-        if action == .resend || action == .duplicate { store.openItem(result.id) }
-        else { await store.refresh() }
-      } catch {
-        self.error = error.localizedDescription
-        if delivers {
-          audience = .null
-          _ = await checkStatus()
         }
       }
     }

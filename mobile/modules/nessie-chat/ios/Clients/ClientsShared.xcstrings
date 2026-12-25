@@ -1591,59 +1591,6 @@
         }
       }
     },
-    "Open this page in Nessie on the web.": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otevřete tuto stránku v Nessie na webu."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Öffnen Sie diese Seite in Nessie im Web."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open this page in Nessie on the web."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open this page in Nessie on the web."
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open this page in Nessie on the web."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abre esta página en Nessie en la web."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ouvrez cette page dans Nessie sur le Web."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apri questa pagina in Nessie sul web."
-          }
-        }
-      }
-    },
     "Outbox": {
       "extractionState": "manual",
       "localizations": {

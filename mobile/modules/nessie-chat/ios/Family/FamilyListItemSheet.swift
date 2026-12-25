@@ -26,6 +26,7 @@ struct FamilyListItemSheet: View {
   @State private var photos: [ChatValue] = []
   @State private var picking = false
   @State private var picked: PhotosPickerItem?
+  @State private var shooting = false
   @State private var uploading = false
   @State private var changed = false
 
@@ -62,7 +63,12 @@ struct FamilyListItemSheet: View {
     .onChange(of: picked) { _, selected in
       guard let selected else { return }
       picked = nil
-      Task { await addPhoto(selected) }
+      Task { await addPicked(selected) }
+    }
+    .photoCamera(isPresented: $shooting) { outcome in
+      if outcome == .refused { error = familyText("native.camera.denied") }
+      guard let data = outcome.data else { return }
+      Task { await addPhoto(.taken(data)) }
     }
     .task { await loadPhotos() }
   }
@@ -117,11 +123,17 @@ struct FamilyListItemSheet: View {
         .nessiePageMargin()
       }
     }
-    NessieButton(
-      familyText(uploading ? "lists.sheet.photoAdding"
-        : photos.isEmpty ? "lists.sheet.photoAdd" : "lists.sheet.photoAnother"),
-      icon: .camera, variant: .secondary, fullWidth: true, isLoading: uploading
-    ) { picking = true }
+    // The library, and the camera when the device has one: the two ways the web's one file control offers.
+    NessieButtonRow {
+      NessieButton(
+        familyText(uploading ? "lists.sheet.photoAdding"
+          : photos.isEmpty ? "lists.sheet.photoAdd" : "lists.sheet.photoAnother"),
+        icon: .image, variant: .secondary, isLoading: uploading
+      ) { picking = true }
+      if PhotoCamera.available {
+        NessieButton(familyText("native.camera.take"), icon: .camera, variant: .secondary) { shooting = true }
+      }
+    }
     .disabled(uploading)
     .nessiePageMargin()
   }
@@ -183,12 +195,21 @@ struct FamilyListItemSheet: View {
     photos = list["attachments"].items.filter { !$0["removed"].yes && $0["mime"].text.hasPrefix("image/") }
   }
 
-  @MainActor private func addPhoto(_ selected: PhotosPickerItem) async {
+  @MainActor private func addPicked(_ selected: PhotosPickerItem) async {
+    do {
+      guard let file = try await FamilyPhotoFile(selected) else { throw URLError(.cannotDecodeContentData) }
+      await addPhoto(file)
+    } catch {
+      guard api.isActive else { return }
+      self.error = familyText("lists.sheet.photoFailed")
+    }
+  }
+
+  @MainActor private func addPhoto(_ file: FamilyPhotoFile) async {
     uploading = true
     error = nil
     defer { uploading = false }
     do {
-      guard let file = try await FamilyPhotoFile(selected) else { throw URLError(.cannotDecodeContentData) }
       let saved = try await api.upload(file.bytes, name: file.name, mime: file.mime)
       try await api.get(taskPath + "/attachments", "POST", ["attachmentIds": [saved.id]])
       changed = true
@@ -211,13 +232,20 @@ struct FamilyPhotoFile {
   let bytes: Data
   let name: String
   let mime: String
+}
 
+extension FamilyPhotoFile {
   init?(_ item: PhotosPickerItem) async throws {
     guard let bytes = try await item.loadTransferable(type: Data.self) else { return nil }
     let type = item.supportedContentTypes.first { $0.conforms(to: .image) }
-    self.bytes = bytes
-    name = "photo." + (type?.preferredFilenameExtension ?? "jpg")
-    mime = type?.preferredMIMEType ?? "image/jpeg"
+    self.init(
+      bytes: bytes, name: "photo." + (type?.preferredFilenameExtension ?? "jpg"),
+      mime: type?.preferredMIMEType ?? "image/jpeg")
+  }
+
+  /// A photo the camera just took.
+  static func taken(_ bytes: Data) -> FamilyPhotoFile {
+    FamilyPhotoFile(bytes: bytes, name: "photo.jpg", mime: "image/jpeg")
   }
 }
 
@@ -257,9 +285,8 @@ enum FamilyPhotoToList {
   private static let listsHelper = "basil"
 
   /// Returns the chat the photo was sent to, or nil when it was not sent.
-  static func send(_ photo: PhotosPickerItem, list: FamilyList, api: ChatAPI) async -> String? {
+  static func send(_ file: FamilyPhotoFile, list: FamilyList, api: ChatAPI) async -> String? {
     do {
-      guard let file = try await FamilyPhotoFile(photo) else { return nil }
       async let upload = api.upload(file.bytes, name: file.name, mime: file.mime)
       let channel = try await conversation(api)
       let saved = try await upload
@@ -281,8 +308,6 @@ enum FamilyPhotoToList {
       return try await api.get(
         "/api/v1/messaging/channels/conversations", "POST", ["agentIds": [hired], "userIds": [String]()])
     }
-    let assistant = try await api.get("/api/v1/messaging/personal-assistant")
-    if !assistant["channel"].id.isEmpty { return assistant["channel"] }
-    return try await api.get("/api/v1/messaging/personal-assistant/bootstrap", "POST", [:])["channel"]
+    return try await FamilyAssistant.chat(api)
   }
 }

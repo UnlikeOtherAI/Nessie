@@ -15,8 +15,7 @@ const WEB_VIBRATE_PATTERN: Partial<Record<HapticKind, number[]>> = {
 }
 
 // Posts the shared `nessie:haptic` bridge message inside the native shell
-// (mirrors `mobile/src/lib/haptics.ts`, which maps it onto expo-haptics'
-// impactAsync/selectionAsync/notificationAsync). Outside the shell it falls
+// (an installed app maps it onto the phone's own haptics). Outside the shell it falls
 // back to the browser's own coarse Vibration API for `warning`/`error` only;
 // every other kind is silent on the web since there is nothing meaningful to
 // render there.

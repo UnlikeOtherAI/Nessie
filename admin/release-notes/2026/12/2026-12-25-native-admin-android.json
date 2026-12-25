@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "android",
+  "title": "Admin and settings screens are now built in native Compose",
+  "changes": [
+    "Every Admin and Your settings screen now runs natively on Android phones and tablets, with no JavaScript screen controller behind it.",
+    "Personal settings, agents, the Agent Store, site agents, templates, apps, connected accounts, Nessie Computers, automations, workflows, organisation settings, billing, phone numbers, AI models and security all open directly in Jetpack Compose.",
+    "The older web-controller host and its bundled Admin runtime have been removed from the Android app."
+  ]
+}

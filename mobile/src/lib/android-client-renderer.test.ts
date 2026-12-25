@@ -23,6 +23,8 @@ test('the native newsletter editor uses the bundled catalogue and rejects unknow
   for (const type of Object.keys(catalogue.settings)) assert.equal(catalogue.fresh[type].type, type)
   const document = request('layoutDocument', catalogue.layouts[0], words)
   assert.equal(request('designerChange', { document, subject: '', previewText: '' }, { op: 'invalid' }).ok, false)
+  const page = request('emailCanvas', document, { hasLogo: false, language: 'en-GB', postalAddress: '', teamName: 'Acme' })
+  assert.equal(page.blocks.length, document.content.length)
   assert.equal(request('constructor'), undefined)
   const form = { id: randomUUID(), accepting: true, language: 'cs', style: 'classic', title: 'A < B',
     brandName: 'Acme', description: 'A & B', buttonLabel: '', successMessage: '', challenge: null,

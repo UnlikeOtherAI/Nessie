@@ -158,7 +158,10 @@ internal fun OutreachAttachmentSheet(session: PageSession, attachments: Outreach
     }
     if (attachments.picking) {
         MailDocuments(session, { if (video) attachments.picking = false else attachments.close() },
-            selectLabel = label("m.add"), include = { !video || it.text("mime").startsWith("video/") },
+            selectLabel = label("m.add"),
+            include = {
+                if (video) it.text("kind") == "file" && it.text("mime").startsWith("video/") else it.linksFromEmail()
+            },
             onPicked = { page, _ -> if (video) attachments.select(page) else attachments.document(page) })
         return
     }

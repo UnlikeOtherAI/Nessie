@@ -50,4 +50,38 @@ precondition(retained == recovered && noteStore.read("note")?.conversationKey ==
 let older = Data(#"{"text":"old draft","alsoSend":false,"attachments":[],"agents":{},"people":{}}"#.utf8)
 let decoded = try JSONDecoder().decode(ChatStoredDraft.self, from: older)
 precondition(decoded.text == "old draft" && decoded.conversationKey == nil)
+// Two people on one device, in folders of this check's own: `forget` empties the temporary folder too.
+let device = directory.appendingPathComponent("device", isDirectory: true)
+let passing = directory.appendingPathComponent("passing", isDirectory: true)
+for place in [device, passing] {
+  try FileManager.default.createDirectory(at: place, withIntermediateDirectories: true)
+}
+PersonStore.places = PersonStore.Places(support: device, passing: passing)
+func own(_ user: String) -> ChatDraftStore {
+  ChatDraftStore(scope: ChatDraftScope(
+    endpoint: endpoint, generation: "session", user: user, organization: "org", team: "product"))
+}
+let words = ChatStoredDraft(text: "Not sent yet")
+let defaults = UserDefaults.standard
+let mine = PersonStore.key("check", user: "person-sam", earlier: "check.earlier")
+let theirs = PersonStore.key("check", user: "person-kim")
+for key in [mine, theirs] { defaults.set("kept", forKey: key) }
+defer { for key in [mine, theirs] { defaults.removeObject(forKey: key) } }
+precondition(own("person-sam").write("room", words) && own("person-kim").write("room", words))
+// An attachment that was opened, and a file an earlier version kept without a name on it.
+try Data().write(to: passing.appendingPathComponent("opened.pdf"))
+let unnamed = device.appendingPathComponent("NessieChatDrafts", isDirectory: true)
+try FileManager.default.createDirectory(at: unnamed, withIntermediateDirectories: true)
+
+try PersonStore.forget("person-sam")
+precondition(own("person-sam").read("room") == nil && own("person-kim").read("room") == words)
+precondition(defaults.object(forKey: mine) == nil && defaults.string(forKey: theirs) == "kept")
+let opened = try FileManager.default.contentsOfDirectory(atPath: passing.path)
+precondition(opened.isEmpty)
+precondition(!FileManager.default.fileExists(atPath: unnamed.path))
+// A screen that closes after its person has left keeps nothing, until they are here again.
+precondition(!own("person-sam").write("room", words))
+PersonStore.arrived("person-sam")
+precondition(own("person-sam").write("room", words))
+
 print("Agent conversation retries and scoped draft restoration passed")

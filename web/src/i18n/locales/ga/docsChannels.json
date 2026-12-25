@@ -50,12 +50,12 @@
       "Faoi <strong>Sula scríobhfaidh siad</strong>, socraigh an iarrfar ainm agus ríomhphost, agus an gcaithfidh cuairteoirí aontú le do théarmaí.",
       "Faoi <strong>Cé a fhreagraíonn</strong>, cuir leis na daoine a fhreagraíonn, roghnaigh an gníomhaire a fhreagraíonn do chuairteoirí agus, faoi <strong>Freagraíonn as na fillteáin seo</strong>, na fillteáin Doiciméad as a bhféadfaidh sé freagairt. Socraítear treoracha an ghníomhaire don chomhrá seo ansin freisin. Gan fillteán, téann gach comhrá chuig d’fhoireann.",
       "Faoi <strong>Coinnigh sábháilte é</strong>, cuir do shuíomh leis faoi <strong>Láithreáin ghréasáin cheadaithe</strong> agus socraigh cé mhéad freagra uathoibríoch sa lá a gcuirfear bainisteoirí an chomhrá ar an eolas ina leith. Leanann an gníomhaire de bheith ag freagairt.",
-      "Faoi <strong>Cuir ar do shuíomh gréasáin é</strong>, brúigh <strong>Cóipeáil cód</strong> agus greamaigh an líne isteach i do shuíomh, díreach roimh an gclib deiridh den chorp. Ar Android, roinn an cód suiteála le forbróir do shuímh."
+      "Faoi <strong>Cuir ar do shuíomh gréasáin é</strong>, brúigh <strong>Cóipeáil cód</strong> agus greamaigh an líne isteach i do shuíomh, díreach roimh an gclib deiridh den chorp."
     ],
     "after": [
       "Taispeánann an leathanach <strong>Beo ar …</strong> nuair a luchtaítear an cnap ar do shuíomh. Tagann teachtaireachtaí isteach i mbosca isteach Clients.",
       "Faoi <strong>Show on</strong>, roghnaigh fón póca, táibléad agus/nó ríomhaire deisce. Bíonn na trí cinn roghnaithe ar dtús; díroghnaigh iad uile chun an comhrá a cheilt i ngach áit. Braitheann sé ar leithead an bhrabhsálaí: fón póca faoi 768 px, táibléad 768–1023 px, ríomhaire deisce ó 1024 px. Fanann réamhamharc an dearaidh le feiceáil.",
-      "Ar iPhone, tapáil <strong>Save</strong> tar éis duit an téacs a chur in eagar. Sábháiltear na hathruithe go huathoibríoch san aip ghréasáin. Chun an comhrá a athrú níos déanaí, oscail ó <strong>Cainéil</strong> é, nó brúigh <strong>Socruithe an chainéil</strong> sa bhosca isteach nuair a thaispeánann sé an comhrá sin amháin.",
+      "Chun an comhrá a athrú níos déanaí, oscail ó <strong>Cainéil</strong> é, nó brúigh <strong>Socruithe an chainéil</strong> sa bhosca isteach nuair a thaispeánann sé an comhrá sin amháin.",
       "Chun an cnap a bhaint de do shuíomh gréasáin, cas as <strong>Taispeáin ar do shuíomh gréasáin</strong> faoi <strong>Cuir ar do shuíomh gréasáin é</strong>. Imíonn sé laistigh de chúpla nóiméad, agus fanann a chomhráite sa bhosca isteach.",
       "Fad is nach bhfreagraíonn aon ghníomhaire do chuairteoirí, deir stádas an leathanaigh <strong>No agent answers visitors yet</strong>, agus freagraíonn d’fhoireann gach comhrá sa bhosca isteach."
     ],
@@ -132,7 +132,7 @@
       "Má deir Nessie <strong>Ag críochnú an tsocraithe</strong>, brúigh <strong>Bain triail eile as</strong>. Fanann freagraí as feidhm go dtí go ndearbhaíonn Meta an uimhir.",
       "Maireann síniú isteach Meta 15 nóiméad. Ina dhiaidh sin, logáil isteach le Meta arís.",
       "Is féidir leat freagra a thabhairt laistigh de 24 uair an chloig ó theachtaireacht dheireanach an chustaiméara, i dtéacs suas le 4 096 carachtar. Ina dhiaidh sin, fanann do dhréacht sa bhosca freagartha, ach tá <strong>Seol</strong> as feidhm go dtí go scríobhann an custaiméir arís.",
-      "Coimeádtar grianghraif, teachtaireachtaí guta, físeáin agus comhaid a sheolann custaiméirí lena dteachtaireacht. Is téacs amháin iad freagraí.",
+      "Coimeádtar grianghraif, teachtaireachtaí guta, físeáin agus comhaid a sheolann custaiméirí lena dteachtaireacht. Seinntear teachtaireachtaí gutha agus físeáin ansin, agus is féidir an luas a athrú sna haipeanna fóin. Is téacs amháin iad freagraí.",
       "Ní sheolann Nessie freagra faoi dhó go deo. Mura ndeimhníonn WhatsApp gur tháinig freagra, taispeánann an teachtaireacht <strong>Seachadadh neamhdheimhnithe</strong>.",
       "Ní oibríonn gníomhairí ach ar uimhir WhatsApp atá nasctha mar <strong>Foireann</strong>."
     ]
@@ -178,7 +178,7 @@
     "steps": [
       "Oscail leathanach an chainéil agus faigh an gníomhaire faoi <strong>Gníomhairí</strong>. Ar chomhrá suímh gréasáin, tá sé sa chéim <strong>Cé a fhreagraíonn</strong>.",
       "Tabhair <strong>Dréachtaí le ceadú</strong> nó <strong>Freagraíonn go huathoibríoch</strong> dó, nó <strong>Dréacht</strong> ar ríomhphost. Tagann an bosca le feiceáil faoin ról.",
-      "Ar iPhone, tapáil <strong>Save</strong> tar éis duit an téacs a chur in eagar. Sábháiltear na hathruithe go huathoibríoch san aip ghréasáin."
+      "Sna haipeanna fóin, tapáil <strong>Save</strong> tar éis duit an téacs a chur in eagar. Sábháiltear na hathruithe go huathoibríoch san aip ghréasáin."
     ],
     "after": [
       "Faigheann an gníomhaire iad gach uair a thagann teachtaireacht chustaiméara ar an gcainéal seo, scartha ón méid a scríobh an custaiméir. Ní shroicheann siad é in áit ar bith eile.",

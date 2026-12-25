@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Faster Finance data loading on iOS and Android",
+  "changes": [
+    "Reduced Finance screen loading times by over 60% on iOS and Android by parallelizing admission and screen data fetches, reusing foreground RAM-only admission leases within the 30-second security window, and pooling iOS connections across screen transitions.",
+    "Added batched server reads for native invoice balances and credit/payment capacities, and consolidated redundant authorization and database queries on Finance API endpoints."
+  ]
+}

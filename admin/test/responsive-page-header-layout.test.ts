@@ -56,3 +56,19 @@ test('a pinned action is not a reason to keep anything else', () => {
     overflowIds: ['filter'],
   })
 })
+
+test('a menu behind the same three dots joins More as soon as there is one', () => {
+  const withMenu = [
+    { id: 'history', priority: 50, width: 34 },
+    { id: 'comments', priority: 45, width: 110 },
+    { id: 'share', primary: true, priority: 120, width: 82 },
+    { id: 'menu', foldsIntoMore: true, priority: 60, width: 34 },
+  ]
+
+  assert.deepEqual(partitionPageHeaderActions(withMenu, 300, 34).overflowIds, [], 'on its own it is the only one')
+  // Its place goes to More, so nothing is gained yet and the next in line goes too.
+  assert.deepEqual(partitionPageHeaderActions(withMenu, 200, 34), {
+    visibleIds: ['history', 'share'],
+    overflowIds: ['comments', 'menu'],
+  })
+})

@@ -39,6 +39,8 @@ export type NewFileTypeContext = {
    * row that opens nothing.
    */
   openWireframeCreate?: (parentPageId: string | null) => void
+  /** Opens "New website": what it is for, and the designer starts on it. */
+  openWebsiteCreate?: (parentPageId: string | null) => void
   openSpreadsheetCreate?: (parentPageId: string | null) => void
   /**
    * Opens "Import spreadsheet…" for this folder — an `.xlsx`/`.csv`/`.tsv`
@@ -102,6 +104,15 @@ export const NEW_FILE_TYPES: NewFileType[] = [
     label: 'Table',
   },
   {
+    available: ({ openWebsiteCreate }) => Boolean(openWebsiteCreate),
+    description: 'Say what it is for and watch it being made',
+    icon: 'penTool',
+    id: 'website',
+    inFolderLabel: 'New website',
+    invoke: ({ openWebsiteCreate, parentPageId }) => openWebsiteCreate?.(parentPageId),
+    label: 'Website',
+  },
+  {
     available: ({ openWireframeCreate }) => Boolean(openWireframeCreate),
     description: 'Clickable pages, edited together', icon: 'shapes', id: 'wireframe',
     inFolderLabel: 'New wireframe', label: 'Wireframe',
@@ -158,6 +169,8 @@ const newFileTypeLabel = (
   where: 'under-new' | 'in-folder',
 ): string => {
   switch (id) {
+    case 'website':
+      return finderText(where === 'in-folder' ? 'newWebsite' : 'website', where === 'in-folder' ? 'New website' : 'Website')
     case 'wireframe':
       return finderText(where === 'in-folder' ? 'newWireframe' : 'wireframe', where === 'in-folder' ? 'New wireframe' : 'Wireframe')
     case 'document':

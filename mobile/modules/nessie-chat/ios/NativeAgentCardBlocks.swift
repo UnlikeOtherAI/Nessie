@@ -15,6 +15,8 @@ struct NativeCardBlockView: View {
   let disabled: Bool
   /// A single choice on a card whose only field it is answers the card at once, with the new answer.
   let answerQuickly: (NativeCardForm) -> Void
+  /// Where a link into Nessie opens.
+  let navigate: (String) -> Void
 
   private static let dayFormat: DateFormatter = {
     let formatter = DateFormatter()
@@ -58,13 +60,19 @@ struct NativeCardBlockView: View {
           ForEach(Array(field["blocks"].items.enumerated()), id: \.offset) { _, nested in
             NativeCardBlockView(
               api: api, model: model, agent: agent, field: nested, form: $form, issues: issues,
-              disabled: disabled, answerQuickly: answerQuickly)
+              disabled: disabled, answerQuickly: answerQuickly, navigate: navigate)
           }
         }
       }
     case "image": image
     case "link":
-      if let url = NativeCardLinks.external(field["href"].text) { Link(label, destination: url) }
+      if let url = NativeCardLinks.external(field["href"].text) {
+        Link(label, destination: url)
+      } else if let path = NativeCardLinks.appPath(field["href"].text) {
+        ChatCardLink(title: label) { navigate(path) }
+      } else {
+        Text(label)
+      }
     case "diagram": diagram
     case "secret": secret
     case "choice": choice
@@ -84,16 +92,12 @@ struct NativeCardBlockView: View {
   }
 
   private var diagram: some View {
-    VStack(alignment: .leading, spacing: 4) {
-      ForEach(Array(field["nodes"].items.enumerated()), id: \.offset) { _, node in
-        VStack(alignment: .leading, spacing: 1) {
-          Text(node.label).bold()
-          if !node["detail"].text.isEmpty { Text(node["detail"].text).font(.caption) }
-        }
-      }
-      ForEach(Array(field["edges"].items.enumerated()), id: \.offset) { _, edge in
-        Text(edge["from"].text + " → " + edge["to"].text).font(.caption)
-      }
+    VStack(alignment: .leading, spacing: 6) {
+      Text(L("Proposed operating plan")).font(.subheadline.weight(.semibold))
+      Text(L("A proposal, not a live connection. Arrows name delegation, data flow or activation; "
+        + "readiness shows what still needs checking or setup."))
+        .font(.caption).foregroundStyle(palette.textMuted)
+      NativeCardDiagram.plan(field)
     }
   }
 
@@ -122,6 +126,7 @@ struct NativeCardBlockView: View {
       }
       if open {
         SecureField(label, text: Binding(get: { form.secrets[key] ?? "" }, set: { form.secrets[key] = $0 }))
+          .secretOnScreen(form.secrets[key]?.isEmpty == false)
           .textFieldStyle(.roundedBorder).disabled(disabled)
           .autocorrectionDisabled().textInputAutocapitalization(.never)
         Text(secretHelp).font(.caption).foregroundStyle(palette.textMuted)
@@ -226,6 +231,19 @@ struct NativePortraitPicker: View {
 
   private var style: String { form.values["portraitStyle"]?.text ?? "" }
 
+  /// The pictures the web shows beside each style (admin/public/portrait-styles).
+  private static let samples = [
+    "photo": ["photo"], "illustrated": ["illustrated"], "character": ["nessie", "robot"], "abstract": ["abstract"]
+  ]
+
+  @ViewBuilder private func sample(_ name: String) -> some View {
+    if let path = nativeStrings.path(forResource: "portrait-" + name, ofType: "webp"),
+      let picture = UIImage(contentsOfFile: path) {
+      Image(uiImage: picture).resizable().scaledToFill().frame(width: 44, height: 44)
+        .clipShape(RoundedRectangle(cornerRadius: 6)).accessibilityHidden(true)
+    }
+  }
+
   private static let optionLabels = [
     "photo": "Real person",
     "illustrated": "Illustrated person",
@@ -267,7 +285,11 @@ struct NativePortraitPicker: View {
           Button {
             form.values["portraitStyle"] = .string(option)
           } label: {
-            Label(Self.name(option), systemImage: style == option ? "checkmark.circle.fill" : "circle")
+            HStack(spacing: 8) {
+              Image(systemName: style == option ? "checkmark.circle.fill" : "circle")
+              ForEach(Self.samples[option] ?? [], id: \.self) { sample($0) }
+              Text(Self.name(option))
+            }
           }.disabled(disabled).accessibilityAddTraits(style == option ? .isSelected : [])
         }
         if style == "photo" || style == "illustrated" {

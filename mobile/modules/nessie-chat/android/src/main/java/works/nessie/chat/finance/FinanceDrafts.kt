@@ -88,7 +88,7 @@ private fun DraftInventory(
             } else NessieSection(title = session.draftText("title")) {
                 for (row in rows) {
                     val name = row.draftAt("billTo.commercial.legalName").text("value").ifEmpty { session.draftText("unnamed") }
-                    val date = financeDay(row.text("savedAt").take(10), session.copy.locale)
+                    val date = session.copy.date(row.text("savedAt"))
                     NessieListRow(name, subtitle = session.draftText("intent") + " · " + date,
                         accessory = NessieRowAccessory.Chevron, onClick = {
                             if (current() && valid()) session.open(books.entities.path(DRAFT_ROOT + "/" + row.id))

@@ -5,7 +5,6 @@ import type { UoaPendingTeamInvite } from '@nessie/schemas'
 
 import type { TeamPicker, TeamPickerRow } from '../../lib/interface/catalogue.generated'
 import { teamDirectoryImageUrl } from '../../lib/team-avatar'
-import { NativeTeamPicker } from './NativeTeamPicker'
 import type { PopoverPlacement } from '../../lib/popover-placement'
 import { Popover } from '../../components/overlays/Popover'
 import { TeamAvatar } from '../../components/shared/TeamAvatar'
@@ -23,8 +22,6 @@ type TeamMenuProps = {
   anchorRef: RefObject<HTMLElement | null>
   placement?: PopoverPlacement
   loading?: boolean
-  nativePicker?: boolean
-  nativeChrome?: boolean
   allowFamily?: boolean
   teams: Team[]
   activeTeamId: string | null
@@ -67,8 +64,6 @@ export const TeamMenu = ({
   anchorRef,
   placement = 'right',
   loading = false,
-  nativePicker = false,
-  nativeChrome = false,
   allowFamily = true,
   teams,
   activeTeamId,
@@ -123,27 +118,11 @@ export const TeamMenu = ({
     addLabel: ssoProviderId ? t(allowFamily ? 'teams.addTeam' : 'teams.createTeamTitle') : undefined,
     error: error ?? undefined, busy: busyTeamKey !== null || busyInviteId !== null,
   }
-  if (nativePicker) {
-    const act = (id: string) => {
-      if (model.busy) return
-      if (id === 'add' && ssoProviderId) { onAddTeam(ssoProviderId); return }
-      const team = teamRows.find(({ row }) => row.id === id)?.team
-      if (team) { onSelect(team); return }
-      const invitation = inviteRows.find(({ row }) => row.id === id)?.invite
-      if (invitation) { onAcceptInvitation(invitation); return }
-      const declined = inviteRows.find(({ row }) => id === `decline/${row.id}`)?.invite
-      if (declined) onDeclineInvitation(declined)
-    }
-    if (!open) return null
-    const avatars = teamRows.map(({ avatar, row }) => ({ id: row.id, source: avatar }))
-    return <NativeTeamPicker model={model} avatars={avatars} act={act} close={onClose} />
-  }
   return (
     <Popover
       anchorRef={anchorRef}
       className={panelClassName}
       label={model.title}
-      layer={nativeChrome ? 'native' : undefined}
       onClose={onClose}
       open={open}
       placement={placement}

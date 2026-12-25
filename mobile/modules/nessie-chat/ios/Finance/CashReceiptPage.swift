@@ -37,7 +37,7 @@ struct CashReceiptPage: View {
 
   var body: some View {
     FinanceRead(session: session, load: load) { data, valid, refresh in
-      NessieScreen(surface: .grouped, onRefresh: { await MainActor.run { refresh() } }, content: {
+      FinanceScreen(refresh: { refresh() }, content: {
         if session.route.recordID == nil {
           if data["write"].yes {
             CashReceiptForm(session: session, row: .null, currency: data["preferredCurrency"].text,
@@ -96,11 +96,13 @@ struct CashReceiptPage: View {
       }
       if access.move != .null { movement(access, open: open) }
     }
-    FinanceDownload(session: session, title: cashCopy("openOriginal"), name: row["filename"].text,
-                    path: "cash/receipts/" + row.id + "/original", current: valid)
+    original(row, valid: valid)
     if !access.balanced { NessieNotice(cashCopy("receiptLineTotal"), tone: .warning).nessiePageMargin() }
     if access.move["matched"].yes && !access.move["existing"].yes && row["void"].yes {
       NessieNotice(cashCopy("matchedReceipt")).nessiePageMargin()
+      NessieSection {
+        FinanceLeaveRow(label: cashCopy("reconciliation")) { open("/finance/live/cash/reconciliation") }
+      }
     }
     ReceiptProposals(session: session, access: access, current: valid, refresh: refresh)
     NessieSection {
@@ -123,6 +125,17 @@ struct CashReceiptPage: View {
     history(row, open: open)
   }
 
+  /// A readable original opens in the app; every original can be taken out of it.
+  @ViewBuilder private func original(_ row: ChatValue, valid: @escaping () -> Bool) -> some View {
+    let path = "cash/receipts/" + row.id + "/original"
+    let name = row["filename"].text
+    if !row["originalMime"].text.isEmpty {
+      FinanceDownload(session: session, title: cashCopy("openOriginal"), name: name, path: path,
+                      current: valid, previewed: {})
+    }
+    FinanceDownload(session: session, title: cashCopy("download"), name: name, path: path, current: valid)
+  }
+
   private func payableLink(_ bill: ChatValue) -> String? {
     guard UUID(uuidString: bill.id) != nil, UUID(uuidString: bill["supplierId"].text) != nil else { return nil }
     return "/finance/live/cash/suppliers/" + bill["supplierId"].text + "?bill=" + bill.id
@@ -131,9 +144,12 @@ struct CashReceiptPage: View {
   @ViewBuilder private func movement(_ access: CashReceiptAccess, open: @escaping (String) -> Void) -> some View {
     let move = access.move
     let root = "/finance/live/cash/transactions/"
-    NessieListRow(move["account"].text, subtitle: move["date"].text, accessory: .chevron) { open(root + move.id) }
+    NessieListRow(move["account"].text, subtitle: financeDate(move["date"].text), accessory: .chevron) {
+      open(root + move.id)
+    }
     if move["reversal"] != .null {
-      NessieListRow(cashCopy("kind.reversal"), subtitle: move["reversal"]["date"].text, accessory: .chevron) {
+      let day = financeDate(move["reversal"]["date"].text)
+      NessieListRow(cashCopy("kind.reversal"), subtitle: day, accessory: .chevron) {
         open(root + move["reversal"].id)
       }
     }
@@ -148,9 +164,11 @@ struct CashReceiptPage: View {
       let event = events[index]
       let kind = event["kind"].text
       NessieSection(cashCopy("receiptHistory." + kind)) {
-        NessieValueRow(cashCopy("receiptHistory.recordedAt"), value: event["recordedAt"].text)
-        let actor = event["actorName"].text.isEmpty ? event["actorId"].text : event["actorName"].text
-        if !actor.isEmpty { NessieValueRow(ledgerCopy("actor"), value: actor) }
+        NessieValueRow(cashCopy("receiptHistory.recordedAt"), value: financeInstant(event["recordedAt"].text))
+        if event["actorId"] != .null || event["actorName"] != .null {
+          let actor = event["actorName"].text
+          NessieValueRow(ledgerCopy("actor"), value: actor.isEmpty ? financeCopy("cashLabels.actorUnavailable") : actor)
+        }
         if event["reason"] != .null { NessieValueRow(cashCopy("reason"), value: event["reason"].text) }
         if kind == "edited" { ReceiptFacts(row: event["previous"]) }
         if kind == "categorised" {
@@ -159,7 +177,7 @@ struct CashReceiptPage: View {
         }
         if event["movement"] != .null {
           let move = event["movement"]
-          NessieListRow(move["title"].text, subtitle: move["date"].text + " · " + move["account"].text,
+          NessieListRow(move["title"].text, subtitle: financeDate(move["date"].text) + " · " + move["account"].text,
                         accessory: .chevron) { open("/finance/live/cash/transactions/" + move.id) }
         }
       }
@@ -177,7 +195,7 @@ private struct ReceiptFacts: View {
 
   var body: some View {
     NessieValueRow(cashCopy("description"), value: row["label"].text)
-    NessieValueRow(cashCopy("date"), value: row["date"].text)
+    NessieValueRow(cashCopy("date"), value: financeDate(row["date"].text))
     NessieValueRow(cashCopy("amount"), value: financeAmount(row["money"]))
     ForEach(["merchant", "vatAmount", "supplier", "receiptNumber"], id: \.self) { key in
       let value = row[key].text

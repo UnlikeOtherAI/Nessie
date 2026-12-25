@@ -6,7 +6,8 @@
       "items": [
         "Otvorte <strong>Dokumenty</strong> na bočnom paneli vľavo, prejdite do priečinka a otvorte spreadsheet. Spreadsheety majú ikonu mriežky.",
         "V projekte otvorte <strong>Dokumenty</strong> v ponuke projektu.",
-        "Lišta dole v otvorenom spreadsheete obsahuje jeho akcie: triedenie, filter, hľadanie, <strong>Uložiť verziu</strong>, <strong>História</strong>, <strong>Export</strong> a <strong>Celá obrazovka</strong>."
+        "Lišta dole v otvorenom spreadsheete obsahuje jeho akcie: triedenie, filter, hľadanie, <strong>Uložiť verziu</strong>, <strong>História</strong>, <strong>Export</strong> a <strong>Celá obrazovka</strong>.",
+        "V aplikáciách pre iPhone, iPad a Android sú na lište pod mriežkou <strong>Späť</strong>, <strong>Znova</strong>, <strong>Formát</strong>, <strong>Bunky, riadky a stĺpce</strong>, <strong>Filter</strong>, <strong>Hľadať</strong> a <strong>Hárky</strong>. <strong>Zoradiť…</strong>, <strong>Exportovať tabuľku</strong>, <strong>Uložiť verziu</strong> a <strong>Podrobnosti a história</strong> nájdete v ponuke vpravo hore."
       ]
     },
     "create": {
@@ -36,14 +37,16 @@
         "<strong>Triedenie.</strong> Vyberte rozsah a stlačte <strong>Zoradiť…</strong>. Zoraďte podľa jedného alebo viacerých stĺpcov a zaškrtnite <strong>Dáta majú riadok hlavičky</strong>, aby zostali nadpisy hore.",
         "<strong>Filter.</strong> <strong>Filter</strong> pridá filter ku každému stĺpcu. Filtrujte podľa hodnôt, ktoré zaškrtnete, alebo podľa podmienky ako <strong>Väčšie než</strong> alebo <strong>Text obsahuje</strong>. Pás nad mriežkou vypisuje používané filtre; <strong>Zrušiť všetko</strong> ich odstráni.",
         "<strong>Hľadať &amp; nahradiť.</strong> Hľadajte v tomto hárku, vo všetkých hárkoch alebo v rozsahu, s možnosťami rozlišovať veľkosť písmen, zhodu celých buniek, hľadanie vo vzorcoch alebo regulárne výrazy.",
-        "<strong>Celá obrazovka.</strong> Vyplní okno mriežkou."
+        "<strong>Celá obrazovka.</strong> Vyplní okno mriežkou.",
+        "<strong>Na telefóne alebo tablete.</strong> V aplikáciách bunku ťuknutím vyberiete a ďalším ťuknutím ju začnete upravovať. Ťahaním za okrúhle úchytky vyberiete rozsah, ťuknutím na hlavičku celý riadok alebo stĺpec. Keď píšete vzorec, ťuknutie na bunku doň vloží jej adresu. Šírku stĺpca zmeníte tak, že stĺpec vyberiete a potiahnete za úchytku na jeho hlavičke."
       ]
     },
     "together": {
       "title": "Práca spoločne",
       "text": [
         "Každý, kto má tabuľku otvorenú, vidí zmeny ostatných hneď, ako vzniknú, a hore vidí, kto je v nej. Ak pripojenie vypadne, môžete ďalej písať. Nessie odošle zmeny vo fronte po návrate online.",
-        "Ak niekto počas čakania úpravy presunie alebo odstráni riadky, Nessie sa pokúsi použiť ju na správnom mieste. Ak oznámi, že úpravu nebolo možné znova použiť, pred opätovným zadaním skontrolujte dotknuté riadky."
+        "Ak niekto počas čakania úpravy presunie alebo odstráni riadky, Nessie sa pokúsi použiť ju na správnom mieste. Ak oznámi, že úpravu nebolo možné znova použiť, pred opätovným zadaním skontrolujte dotknuté riadky.",
+        "V aplikáciách Nessie nezatvárajte, kým sa čakajúce úpravy neodošlú: ak ju zatvoríte bez pripojenia, prídete o ne. Pripojenie je potrebné na pridávanie, odstraňovanie a presúvanie riadkov, stĺpcov a hárkov, na premenovanie alebo duplikovanie hárka, na triedenie, filtrovanie, hľadanie a kopírovanie buniek."
       ]
     },
     "versions": {
@@ -66,7 +69,7 @@
       ],
       "after": [
         "V excelovom zošite zostanú riadky skryté filtrom skryté. Zošit si pravidlá filtra neponechá.",
-        "V nainštalovanej telefónnej aplikácii postupujte podľa <downloads>rovnakých krokov uloženia ako pri iných sťahovaniach Dokumentov</downloads>."
+        "V aplikáciách pre iPhone, iPad a Android nájdete <strong>Exportovať tabuľku</strong> v ponuke vpravo hore v otvorenej tabuľke."
       ]
     },
     "agents": {
@@ -78,6 +81,7 @@
     "good": {
       "title": "Dobré vedieť",
       "items": [
+        "V aplikáciách vracia <strong>Späť</strong> vaše vlastné zmeny urobené v niektorej z aplikácií. Zmeny z prehliadača vrátite tam alebo cez <strong>História</strong>.",
         "Zlúčené bunky z importovaného súboru sa uchovajú v súbore, ale nezobrazujú sa ako zlúčené. Overenie údajov, komentáre buniek, grafy, obrázky a kontingenčné tabuľky zatiaľ nie sú podporované.",
         "Spreadsheet nasleduje prístup priečinka, v ktorom je, ako každý iný dokument. Pozri <documents>Kto čo vidí</documents>.",
         "Zmena spreadsheetu neprebudí agenta, ktorý sleduje priečinok kvôli zmenám."

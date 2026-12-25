@@ -200,6 +200,8 @@ export {
   type SnapshotReason,
   type SnapshotResult,
 } from './snapshot.js'
+export { editSpreadsheet, stepSpreadsheetHistory } from './person-edits.js'
+export { readSpreadsheetColumnValues, readSpreadsheetLayout, readSpreadsheetWindow } from './person-view.js'
 export {
   replaceInSpreadsheet,
   restructureSpreadsheet,

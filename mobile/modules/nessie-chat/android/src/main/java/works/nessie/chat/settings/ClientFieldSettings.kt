@@ -86,7 +86,19 @@ private fun ClientFieldList(
     }
 }
 
-private data class ClientFieldOption(val value: String, val label: String, val original: JSONObject)
+private data class ClientFieldOption(
+    val value: String, val label: String, val original: JSONObject, val id: Int = nextChoice++,
+) {
+    val fresh get() = original.length() == 0
+}
+
+private var nextChoice = 0
+
+private fun fieldSlug(label: String, limit: Int): String {
+    val slug = Normalizer.normalize(label, Normalizer.Form.NFD).replace(Regex("\\p{M}"), "")
+        .lowercase().replace(Regex("[^a-z0-9]+"), "_").trim('_')
+    return (if (slug.firstOrNull()?.isDigit() == true) "f_$slug" else slug).take(limit).trimEnd('_')
+}
 
 @Composable
 private fun ClientFieldEdit(
@@ -98,6 +110,8 @@ private fun ClientFieldEdit(
     var label by remember { mutableStateOf(initial.text("label")) }
     var id by remember { mutableStateOf(initial.text("key")) }
     var customKey by remember { mutableStateOf(field != null) }
+    var technical by remember { mutableStateOf(false) }
+    var reconnect by remember { mutableStateOf(false) }
     var description by remember { mutableStateOf(initial.text("description")) }
     var type by remember { mutableStateOf(initial.text("type").ifEmpty { "text" }) }
     var multiple by remember { mutableStateOf(initial.optBoolean("multiple")) }
@@ -107,7 +121,9 @@ private fun ClientFieldEdit(
     val existingTargets = initial.optJSONArray("targetObjectIds")
     var targets by remember { mutableStateOf((0 until (existingTargets?.length() ?: 0))
         .mapNotNull { existingTargets?.optString(it) }.toSet()) }
-    var json by remember { mutableStateOf(initial.obj("config").optJSONObject("schema")?.toString().orEmpty()) }
+    var node by remember {
+        mutableStateOf(initial.obj("config").optJSONObject("schema")?.let { SchemaNode.read(it) } ?: SchemaNode())
+    }
     var base by remember { mutableStateOf(schema) }
     var outcome by remember { mutableStateOf<JSONObject?>(null) }
     var confirm by remember { mutableStateOf(false) }
@@ -120,12 +136,15 @@ private fun ClientFieldEdit(
     val changed = base.text("schemaVersion") != schema.text("schemaVersion") ||
         base.text("authorityVersion") != schema.text("authorityVersion")
     val writable = schema.optBoolean("canConfigure")
-    val jsonSchema = if (type == "json") runCatching { JSONObject(json) }.getOrNull() else null
     val valid = id.matches(Regex("[a-z][a-z0-9_]{1,62}")) && label.isNotBlank() &&
         label.length <= (if (deep) 120 else 200)
     val saveTitle = session.crmField(if (operation.archive) "archive" else "save")
     fun submit(token: String = "") {
-        actions.submit("crm-field", session.crmField("loadFailed")) {
+        reconnect = false
+        actions.submitRecovering("crm-field", { error ->
+            reconnect = (error as? PageFailure)?.detail?.text("code") == "CRM_UNAUTHORIZED"
+            session.recordsFailure(error)
+        }) {
             val suffix = if (field == null) "/fields" else "/fields/" + segment(initial.text("key"))
             val versions = clientsBody("schemaVersion" to base.text("schemaVersion"),
                 "authorityVersion" to base.text("authorityVersion"))
@@ -141,7 +160,7 @@ private fun ClientFieldEdit(
                                     .put("value", option.value).put("label", option.label.trim()) } else emptyList<JSONObject>()))
                         if (type == "reference") content.put("targetObjectIds", JSONArray(targets.toList()))
                         if (type == "json") content.put("config",
-                            if (field == null) clientsBody("schema" to jsonSchema) else initial.obj("config"))
+                            if (field == null) clientsBody("schema" to node.json()) else initial.obj("config"))
                         session.clientsWrite(scope.base + suffix, if (field == null) "POST" else "PUT",
                             versions.put("field", content))
                     }
@@ -158,39 +177,67 @@ private fun ClientFieldEdit(
     else if (outcome == null) {
         ClientsField(session.crmField("label"), label) {
             label = it
-            if (!customKey) {
-                val slug = Normalizer.normalize(it, Normalizer.Form.NFD).replace(Regex("\\p{M}"), "")
-                    .lowercase().replace(Regex("[^a-z0-9]+"), "_").trim('_')
-                id = (if (slug.firstOrNull()?.isDigit() == true) "f_$slug" else slug).take(63).trimEnd('_')
-            }
+            if (!customKey) id = fieldSlug(it, 63)
         }
         if (field == null) {
-            ClientsField(session.crmField("key"), id) { customKey = true; id = it }
-            ClientsPicker(session.crmField("type"), type, types.map { it to session.crmField("types.$it") }) { type = it }
+            ClientsPicker(session.crmField("type"), type, types.map { it to session.crmField("types.$it") }) {
+                type = it
+                multiple = false
+            }
+        } else {
+            NessieListRow(session.crmField("type"), subtitle = session.crmField("types.$type"))
+            PageNote(session.crmField("typeFixed"))
         }
-        ClientsField(session.crmField("description"), description) { description = it }
-        if (canRepeat) NessieSwitchRow(session.crmField("multipleLabel"), multiple, { multiple = it })
+        if (canRepeat) NessieSwitchRow(session.crmField("multipleLabel"), multiple, { multiple = it },
+            lockedReason = if (field == null) null else session.crmField("typeFixed"))
         if (type == "select") {
             options.forEachIndexed { index, row ->
-                ClientsField(session.crmField("label"), row.label) { value ->
-                    options = options.toMutableList().apply { set(index, row.copy(label = value)) }
+                key(row.id) {
+                    val name = session.clientSettings("commsCrm.fields.optionLabel")
+                        .replace("{{number}}", (index + 1).toString())
+                    ClientsField(name, row.label) { value ->
+                        // A new choice takes its key from its name; an existing one keeps the key records hold.
+                        val key = if (!row.fresh) row.value else {
+                            val used = options.filter { it.id != row.id }.map { it.value }.toSet()
+                            val stem = fieldSlug(value, if (deep) 60 else 197).ifEmpty { "choice" }
+                            generateSequence(1) { it + 1 }.map { if (it == 1) stem else "${stem}_$it" }
+                                .first { it !in used }
+                        }
+                        options = options.map { if (it.id == row.id) row.copy(label = value, value = key) else it }
+                    }
+                    if (row.fresh) PageButton(session.crmField("remove")) {
+                        options = options.filter { it.id != row.id }
+                    }
                 }
-                ClientsField(session.crmField("key"), row.value) { value ->
-                    options = options.toMutableList().apply { set(index, row.copy(value = value)) }
-                }
-                PageButton(session.crmField("remove")) { options = options.filterIndexed { i, _ -> i != index } }
             }
             PageButton(session.crmField("addOption"), options.size < 200) {
                 options = options + ClientFieldOption("", "", JSONObject())
             }
         }
-        if (type == "reference") catalog.rows("objects").forEach { objectRow ->
-            NessieSwitchRow(objectRow.clientsLabel(), objectRow.id in targets, { enabled ->
-                targets = if (enabled && targets.size < 20) targets + objectRow.id
-                    else if (!enabled) targets - objectRow.id else targets
-            })
+        if (type == "reference") {
+            PageNote(session.clientSettings("commsCrm.profiles.targetObjects"))
+            catalog.rows("objects").forEach { objectRow ->
+                NessieSwitchRow(objectRow.clientsLabel(), objectRow.id in targets, { enabled ->
+                    targets = if (enabled && targets.size < 20) targets + objectRow.id
+                        else if (!enabled) targets - objectRow.id else targets
+                }, lockedReason = if (field == null) null else session.crmField("typeFixed"))
+            }
         }
-        if (type == "json" && field == null) ClientsField(session.crmField("types.json"), json) { json = it }
+        if (type == "json") SchemaNodeEditor(session, node, 0, field == null) { node = it }
+        ClientsField(session.crmField("description"), description) { description = it }
+        PageNote(session.crmField("descriptionHelp"))
+        NessieDisclosure(session.crmField("technical"), technical, { technical = it }) {
+            if (field == null) {
+                ClientsField(session.crmField("key"), id) { customKey = true; id = it }
+                PageNote(session.crmField("keyHelp"))
+            } else {
+                NessieListRow(session.crmField("key"), subtitle = id)
+                PageNote(session.crmField("keyFixed"))
+            }
+            if (type == "select" && options.isNotEmpty()) {
+                PageNote(session.crmField("optionKeys").replace("{{keys}}", options.joinToString(", ") { it.value }))
+            }
+        }
         if (duplicate) PageNote(session.crmField("errors.CRM_FIELD_EXISTS"))
     }
     if (changed) {
@@ -203,6 +250,7 @@ private fun ClientFieldEdit(
             outcome = null
         }
     }
+    if (reconnect) ClientsLink(session.crmField("reconnect")) { session.open("/admin/apps/deep-crm") }
     val currentOutcome = outcome
     if (currentOutcome != null) {
         val state = currentOutcome.text("state")
@@ -216,7 +264,7 @@ private fun ClientFieldEdit(
             options.all { it.value.isNotEmpty() && it.label.isNotBlank() } &&
             options.map { it.value }.distinct().size == options.size)
         val ready = valid && !duplicate && validOptions && description.length <= (if (deep) 500 else 2000) &&
-            (type != "reference" || targets.isNotEmpty()) && (type != "json" || field != null || jsonSchema != null)
+            (type != "reference" || targets.isNotEmpty()) && (type != "json" || field != null || node.valid)
         PageButton(saveTitle, writable && !changed && actions.busy == null && (operation.archive || ready)) {
             if (operation.archive) confirm = true else submit()
         }

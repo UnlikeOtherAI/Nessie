@@ -27,7 +27,7 @@ struct FinanceDrafts: View {
     } else {
       let load = { try await FinanceBooks.read(session) }
       FinanceRead(session: session, load: load) { books, current, refresh in
-        NessieScreen(surface: .grouped, onRefresh: { await MainActor.run { refresh() } }, content: {
+        FinanceScreen(refresh: { refresh() }, content: {
           if books.drafts == .null {
             DraftProblem(state: books.failed ? "unavailable" : "denied", retry: refresh)
           } else if choosing {
@@ -83,7 +83,7 @@ struct FinanceDrafts: View {
       NessieSection(draftCopy("title")) {
         ForEach(records, id: \.id) { row in
           let name = row["billTo"]["commercial"]["legalName"]["value"].text
-          let date = financeDate(String(row["savedAt"].text.prefix(10)))
+          let date = financeInstant(row["savedAt"].text)
           NessieListRow(name.isEmpty ? draftCopy("unnamed") : name,
                         subtitle: draftCopy("intent") + " · " + date, accessory: .chevron) {
             if current() { session.open(path(DraftAddress.root + "/" + row.id)) }

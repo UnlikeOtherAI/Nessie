@@ -69,7 +69,8 @@
     "after": [
       "Uppröðunin vistast í lok hverrar dráttar eða stærðarbreytingar: línan undir titlinum segir <strong>Vista…</strong>, síðan <strong>Vistað</strong>. <strong>Lokið</strong> hættir aðeins að breyta, þannig að ekkert er eftir að vista eða henda. Ef einhver annar breytti mælaborðinu á meðan þú raðaðir því segir línan <strong>Uppfært af öðrum rétt áðan</strong> og mælaborðið hleðst aftur með þeirra breytingu.",
       "Mælaborð geymir aðskilda uppröðun fyrir breiða, meðalstóra og síma-breidd skjái. Þú raðar þeirri sem þú ert að skoða.",
-      "Mælaborð sem er opnað við hlið samtals er raðað á sama hátt, með <strong>Breyta útliti</strong> og <strong>Lokið</strong>."
+      "Mælaborð sem er opnað við hlið samtals er raðað á sama hátt, með <strong>Breyta útliti</strong> og <strong>Lokið</strong>.",
+      "Einnig er hægt að raða mælaborði í síma- og spjaldtölvuforritunum: veldu <strong>Breyta</strong> í valmyndinni efst til hægri, dragðu síðan græju í handfanginu eða notaðu valkosti fyrir færslu og stærð í valmynd hennar. Síminn sýnir einn dálk þar sem þú breytir röð og hæð græja; á breiðari skjá geturðu líka breytt breidd þeirra og raðað þeim hlið við hlið."
     ]
   },
   "addWidget": {
@@ -86,7 +87,7 @@
       "Veldu <strong>Bæta við græju</strong>. Græjan birtist neðst á mælaborðinu; dragðu hana þangað sem hún á heima."
     ],
     "after": [
-      "Spjaldið bætir græju við í sinni einföldustu mynd og notar uppsprettur sem þegar eru til. Til að tengja nýja uppsprettu, breyta eða fjarlægja græju, eða bæta við samanburði við fyrra tímabil, þróunarlínu á spjaldi, dálkum í stað línu, eða stöðumerkjum í töflu, biddu Mælaborðshönnuðinn."
+      "Spjaldið bætir græju við í sinni einföldustu mynd og notar uppsprettur sem þegar eru til. Til að tengja nýja uppsprettu, breyta eða fjarlægja græju, eða bæta við samanburði við fyrra tímabil, þróunarlínu á spjaldi, dálkum í stað línu, eða stöðumerkjum í töflu, biddu Mælaborðshönnuðinn. Í síma- og spjaldtölvuforritunum geturðu líka breytt græju eða fjarlægt hana án aðstoðar: veldu <strong>Breyta</strong> eða <strong>Fjarlægja</strong> í valmynd græjunnar á meðan þú breytir mælaborðinu."
     ]
   },
   "upToDate": {
@@ -156,7 +157,7 @@
   "versions": {
     "title": "Athugaðu hvað breyttist á mælaborði",
     "steps": [
-      "Opnaðu mælaborðið og veldu <strong>History</strong>.",
+      "Opnaðu mælaborðið og veldu <strong>History</strong>. Í síma- og spjaldtölvuforritunum velurðu <strong>Útgáfur</strong> í valmyndinni efst til hægri.",
       "Í <strong>Versions</strong> skaltu athuga hvenær mælaborðið breyttist, hvað breyttist og hvort umboðsmaður hafi gert breytinguna."
     ],
     "after": [

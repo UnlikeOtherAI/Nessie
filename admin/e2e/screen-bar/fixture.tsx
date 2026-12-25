@@ -6,15 +6,12 @@ import { ScreenHeader } from '../../src/components/shared/ScreenHeader'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { ScreenBarLayerProvider } from '../../src/navigation/ScreenBarLayer'
 import { currentScreenLayerKey, screenBarFor, publishCurrentLayerKey } from '../../src/navigation/screen-bar'
-import { NativePhoneNavigationBridge } from '../../src/layouts/admin-shell/NativePhoneNavigationBridge'
 import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
 import { ShellStateProvider } from '../../src/providers/ShellStateContext'
 import { buildShellItems } from '../../src/layouts/admin-shell/shell-items'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import '../../src/styles.css'
 import { TransientMenuProvider } from '../../src/layouts/admin-shell/TransientMenuContext'
-import { NativeScreenBarMenu } from '../../src/layouts/admin-shell/NativeScreenBarMenu'
-import { NativeTabMenu } from '../../src/layouts/admin-shell/NativeTabMenu'
 import { NativeShellFixture } from './NativeShellFixture'
 
 const ROOT = new URLSearchParams(window.location.search).get('fixture') === 'other-root'
@@ -61,9 +58,6 @@ const Fixture = () => {
       onSelectAgent: () => {}, openDrawer: () => {}, controls: { team: <button onClick={() => shellItems.handlers.team?.()} type="button">Example team</button>,
         account: <button onClick={() => shellItems.handlers.account?.()} type="button">Account menu</button> },
       rootItemsEnabled: phoneLayout, teamLabel: 'Example team', shellItems }}>
-      <NativePhoneNavigationBridge />
-      <NativeScreenBarMenu />
-      <NativeTabMenu />
       <NativeShellFixture items={shellItems} />
       <main data-fixture-path={pathname} className="min-h-screen bg-[color:var(--main)] text-[color:var(--tx)]">
         <div style={{ display: root ? undefined : 'none' }}>

@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 
 struct ChatAccountMenu: View {
@@ -12,6 +13,13 @@ struct ChatAccountMenu: View {
   @State private var savingPresence = false
   @State private var error: String?
   @State private var confirmLogout = false
+  /// As many accounts as one device keeps signed in (`MAX_SIGNED_IN_ACCOUNTS`).
+  private var mayAddAccount: Bool { api.accounts.count + 1 < 6 }
+  /// Signing out of one of several goes on as the next one, so the row says which account it ends.
+  private var signOutTitle: String {
+    let email = user["email"].text
+    return api.accounts.isEmpty || email.isEmpty ? L("Sign out") : String(format: L("Sign out of %@"), email)
+  }
   private func go(_ path: String) {
     action("navigate", path)
     close()
@@ -30,7 +38,12 @@ struct ChatAccountMenu: View {
       presence = entry?["state"].text ?? ""
     } catch { self.error = error.localizedDescription }
   }
-  private func entry(_ title: String, _ symbol: String, _ path: String) -> some View {
+  private var unreadNews: Int { Int(palette.values["unreadNews"] ?? "") ?? 0 }
+  /// A reminder about billing keeps the row marked when every alert has been read.
+  private var unreadAlerts: Int {
+    max(Int(palette.values["unreadAlerts"] ?? "") ?? 0, palette.values["billingReminder", default: ""].isEmpty ? 0 : 1)
+  }
+  private func entry(_ title: String, _ symbol: String, _ path: String, unread: Int = 0) -> some View {
     Button {
       go(path)
     } label: {
@@ -38,6 +51,10 @@ struct ChatAccountMenu: View {
         Image(systemName: symbol).font(.body).foregroundStyle(palette.textMuted).frame(width: 25)
         Text(L(title)).foregroundStyle(palette.text)
         Spacer()
+        if unread > 0 {
+          NessieBadge(unread).nessieTheme(palette.conversationTheme)
+            .accessibilityLabel(String(format: L("%lld unread"), Int64(unread)))
+        }
         Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(
           palette.textMuted)
       }.contentShape(Rectangle())
@@ -61,7 +78,7 @@ struct ChatAccountMenu: View {
             ChatAvatar(
               name: user.label, photo: headerPhoto, size: 46,
               background: palette.controlSurface, foreground: palette.text, border: palette.surface,
-              presence: palette.values["presence"])
+              presence: palette.values["presence"], status: palette.values["statusEmoji"] ?? "")
             VStack(alignment: .leading) {
               Text(user.label).font(.headline)
               Text(user["email"].text).font(.caption).foregroundStyle(palette.textMuted)
@@ -71,7 +88,11 @@ struct ChatAccountMenu: View {
               go("/login?intent=add-account")
             } label: {
               Image(systemName: "person.badge.plus").frame(width: 44, height: 44)
-            }.buttonStyle(.borderless).accessibilityLabel(L("Add account"))
+            }.buttonStyle(.borderless).accessibilityLabel(L("Add account")).disabled(!mayAddAccount)
+          }
+          if !mayAddAccount {
+            Text(L("Sign out of an account on this device to add another."))
+              .font(.caption).foregroundStyle(palette.textMuted)
           }
           ForEach(api.accounts, id: \.self) { account in
             let accountUser = account["user"]
@@ -146,29 +167,39 @@ struct ChatAccountMenu: View {
               }
             } label: {
               HStack {
-                Text(status["emoji"].text + " " + status.label)
+                Text((status["emoji"].text.isEmpty ? "💬" : status["emoji"].text) + " " + status.label)
                 Spacer()
                 if status["activeNow"].yes { Image(systemName: "checkmark") }
               }
             }
           }
-          LabeledContent(L("Language"), value: chatLanguageName())
-          Button {
-            action("present-account-web", "")
-            close()
-          } label: {
-            Label(L("Open in web"), systemImage: "safari")
-          }
+          Picker(
+            L("Language"),
+            selection: Binding(
+              get: { palette.values["language"] ?? "en-GB" }, set: { action("language", $0) })
+          ) {
+            ForEach(ChatLocalization.languages, id: \.self) { Text(ChatLocalization.name(of: $0)).tag($0) }
+          }.pickerStyle(.menu)
+          VStack(alignment: .leading, spacing: 10) {
+            Text(L("Text size"))
+            Picker(
+              L("Text size"),
+              selection: Binding(
+                get: { palette.values["textSize"] ?? "medium" }, set: { action("text-size", $0) })
+            ) {
+              ForEach(["small", "medium", "large"], id: \.self) { Text(L("textSize." + $0)).tag($0) }
+            }.pickerStyle(.segmented)
+          }.padding(.vertical, 4)
         }.listRowBackground(palette.surface)
         Section {
           ForEach(ActionMenuSlot.allCases, id: \.self) { slot in
             switch slot {
             case .alerts:
-              entry("Alerts", "bell", "/alerts")
+              entry("Alerts", "bell", "/alerts", unread: unreadAlerts)
             case .clients:
               entry("Clients", "bubble.left.and.bubble.right", "/comms")
             case .news:
-              entry("News", "newspaper", "/news")
+              entry("News", "newspaper", "/news", unread: unreadNews)
             case .settings:
               entry("Your settings", "gearshape", "/settings")
             case .feedback:
@@ -182,7 +213,7 @@ struct ChatAccountMenu: View {
           Button(role: .destructive) {
             confirmLogout = true
           } label: {
-            Label(L("Sign out"), systemImage: "rectangle.portrait.and.arrow.right")
+            Label(signOutTitle, systemImage: "rectangle.portrait.and.arrow.right")
               .foregroundStyle(palette.danger)
           }
         }.listRowBackground(palette.surface)
@@ -341,12 +372,15 @@ struct ChatAvatar: View {
   var foreground: Color? = nil
   var border: Color? = nil
   var presence: String? = nil
+  /// The emoji of the person's status. Drawn inside the picture's bounds, which a bar button cuts off.
+  var status = ""
   /// A circle instead of a rounded square: a picture that fills a round bar control.
   var round = false
   /// A picture the caller already fetched and decoded, drawn instead of loading `photo`.
   var image: UIImage? = nil
   @State private var picture: (source: String, bitmap: UIImage)?
-  private var pictureKey: String { (chatAPI?.generation ?? "") + "|" + photo }
+  private var pictureKey: String { (chatAPI?.generation ?? "") + "|\(photoRevision)|" + photo }
+  private var photoRevision: Int { palette.values["userPhotoRevision"].flatMap(Int.init) ?? 0 }
   private var corner: CGFloat { round ? size / 2 : size * 0.26 }
   private var initialsColor: Color {
     foreground
@@ -382,13 +416,21 @@ struct ChatAvatar: View {
             )
             .offset(x: round ? -size * 0.03 : 1, y: round ? -size * 0.03 : 1)
         }
+      }
+      .overlay(alignment: .topTrailing) {
+        if !status.isEmpty {
+          Text(status).font(.system(size: size * 0.27)).fixedSize()
+            .frame(width: size * 0.4, height: size * 0.4)
+            .background(border ?? Color(uiColor: .systemBackground), in: Circle())
+        }
       }.accessibilityHidden(true)
       .task(id: pictureKey) {
         picture = nil
         guard image == nil, !photo.isEmpty else { return }
         if let spec = ChatAvatarSpec(decoding: photo) {
           if let api = chatAPI, !spec.paths.isEmpty,
-            let bitmap = await ChatAvatarStore.shared.image(api, paths: spec.paths), !Task.isCancelled
+            let bitmap = await ChatAvatarStore.shared.image(api, paths: spec.paths, revision: photoRevision),
+            !Task.isCancelled
           {
             picture = (pictureKey, bitmap)
             return

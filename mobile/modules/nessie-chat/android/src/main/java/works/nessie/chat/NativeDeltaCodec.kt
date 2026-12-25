@@ -307,7 +307,7 @@ internal object NativeDeltaPolicy {
         Regex("^/api/v1/executors/browser-sessions/[^/]+/screenshot$"),
         Regex("^/api/v1/executors/[^/]+/(?:coding-sessions|t3-sessions|monitor)(?:/|$)"),
         Regex("^/api/v1/executors/[^/]+/(?:access|pairing-pending)$"),
-        Regex("^/api/v1/executors/dev/work/[^/]+/log(?:/|$)"),
+        Regex("^/api/v1/executors/dev/work/[^/]+(?:/|$)"),
         Regex("^/api/v1/comms/conversations/[^/]+/draft-approval$"),
         Regex("^/api/v1/comms/approvals/[^/]+/draft$"),
         Regex("^/api/v1/workflows/triggers/[^/]+/history/[^/]+/evidence$"),
@@ -346,6 +346,7 @@ internal object NativeDeltaPolicy {
         }
         if (
             clean.endsWith("/stream") || clean.endsWith("/events") || clean.endsWith("/live") ||
+            clean.endsWith("/live-draft") ||
             clean == "/api/v1/messaging/activity" || clean.endsWith("/avatar") || clean.endsWith("/download")
         ) return false
         if (query.contains("updatedSince=") || query.contains("afterSeq=")) return false

@@ -6,7 +6,8 @@
       "items": [
         "Deschideți <strong>Documente</strong> din bara din stânga, mergeți într-un dosar și deschideți un spreadsheet. Spreadsheet-urile au o pictogramă de grilă.",
         "Într-un proiect, deschideți <strong>Documente</strong> din meniul proiectului.",
-        "Bara de jos a unui spreadsheet deschis conține acțiunile lui: sortare, filtrare, căutare, <strong>Salvează versiunea</strong>, <strong>Istoric</strong>, <strong>Exportă</strong> și <strong>Fullscreen</strong>."
+        "Bara de jos a unui spreadsheet deschis conține acțiunile lui: sortare, filtrare, căutare, <strong>Salvează versiunea</strong>, <strong>Istoric</strong>, <strong>Exportă</strong> și <strong>Fullscreen</strong>.",
+        "În aplicațiile pentru iPhone, iPad și Android, bara de sub grilă conține <strong>Anulați</strong>, <strong>Refaceți</strong>, <strong>Format</strong>, <strong>Celule, rânduri și coloane</strong>, <strong>Filtru</strong>, <strong>Găsire</strong> și <strong>Foi</strong>. <strong>Sortare…</strong>, <strong>Exportă foaia de calcul</strong>, <strong>Salvează versiunea</strong> și <strong>Detalii și istoric</strong> se află în meniul din dreapta sus."
       ]
     },
     "create": {
@@ -36,14 +37,16 @@
         "<strong>Sortare.</strong> Selectați un interval și apăsați <strong>Sortare…</strong>. Sortați după una sau mai multe coloane și bifați <strong>Data has header row</strong> ca titlurile să rămână sus.",
         "<strong>Filtru.</strong> <strong>Filtru</strong> adaugă un filtru la fiecare coloană. Filtrați după valorile bifate sau după o condiție, precum <strong>Mai mare decât</strong> sau <strong>Textul conține</strong>. Banda de deasupra grilei listează filtrele folosite; <strong>Clear all</strong> le elimină.",
         "<strong>Find &amp; replace.</strong> Căutați în această foaie, în toate foile sau într-un interval, cu opțiuni de potrivire a majusculelor, a celulelor întregi, de căutare în interiorul formulelor sau de folosire a expresiilor regulate.",
-        "<strong>Fullscreen.</strong> Umple fereastra cu grila."
+        "<strong>Fullscreen.</strong> Umple fereastra cu grila.",
+        "<strong>Pe telefon sau tabletă.</strong> În aplicații, atingeți o celulă ca să o selectați și atingeți-o din nou ca să o editați. Trageți de mânerele rotunde ca să selectați un interval sau atingeți un antet pentru un rând ori o coloană întreagă. În timp ce scrieți o formulă, atingerea unei celule îi introduce adresa. Ca să schimbați lățimea unei coloane, selectați coloana și trageți de mânerul de pe antetul ei."
       ]
     },
     "together": {
       "title": "Lucrați împreună în ea",
       "text": [
         "Toți cei care au foaia de calcul deschisă văd schimbările reciproce pe măsură ce se întâmplă și văd cine este în ea în partea de sus. Dacă se întrerupe conexiunea, puteți continua să tastați. Nessie trimite editările tale din coadă când ești din nou online.",
-        "Dacă cineva mută sau șterge rânduri în timp ce o editare așteaptă, Nessie încearcă să o aplice în locul potrivit. Dacă raportează că o modificare nu a putut fi reaplicată, verificați rândurile afectate înainte de a o introduce din nou."
+        "Dacă cineva mută sau șterge rânduri în timp ce o editare așteaptă, Nessie încearcă să o aplice în locul potrivit. Dacă raportează că o modificare nu a putut fi reaplicată, verificați rândurile afectate înainte de a o introduce din nou.",
+        "În aplicații, țineți Nessie deschis până când editările în așteptare sunt trimise: dacă îl închideți fără conexiune, ele se pierd. Aveți nevoie de conexiune ca să adăugați, să ștergeți sau să mutați rânduri, coloane și foi, să redenumiți sau să duplicați o foaie, să sortați, să filtrați, să căutați și să copiați celule."
       ]
     },
     "versions": {
@@ -66,7 +69,7 @@
       ],
       "after": [
         "În registrul de lucru Excel, rândurile ascunse de un filtru rămân ascunse. Registrul de lucru nu păstrează regulile de filtrare.",
-        "În aplicația pentru telefon instalată, urmați <downloads>aceiași pași de salvare ca pentru alte descărcări Docs</downloads>."
+        "În aplicațiile pentru iPhone, iPad și Android, <strong>Exportă foaia de calcul</strong> se află în meniul din dreapta sus al foii de calcul deschise."
       ]
     },
     "agents": {
@@ -78,6 +81,7 @@
     "good": {
       "title": "Bine de știut",
       "items": [
+        "În aplicații, <strong>Anulați</strong> retrage doar modificările dvs. făcute într-o aplicație. Cele făcute într-un browser se anulează acolo sau prin <strong>Istoric</strong>.",
         "Celulele îmbinate dintr-un fișier importat se păstrează în fișier, dar nu apar ca îmbinate. Validarea datelor, comentariile de celulă, graficele, imaginile și tabelele pivot nu sunt încă acceptate.",
         "Un spreadsheet urmează accesul dosarului în care se află, ca orice alt document. Vedeți <documents>Cine poate vedea ce</documents>.",
         "O modificare a unui spreadsheet nu trezește un agent care urmărește dosarul pentru schimbări."

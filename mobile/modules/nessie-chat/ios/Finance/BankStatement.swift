@@ -12,7 +12,7 @@ struct BankStatement: View {
   private var item: ChatValue { row["statement"] }
 
   var body: some View {
-    NessieSection(bankCopy("position")) {
+    NessieSection(item["filename"].text.isEmpty ? bankCopy("pasted") : item["filename"].text) {
       NessieValueRow(cashCopy("account"), value: row["account"].text)
       NessieValueRow(cashCopy("status"), value: bankCopy(item["closed"].yes ? "closed" : "open"))
       NessieValueRow(bankCopy("endDate"), value: financeDate(item["endDate"].text))
@@ -22,9 +22,11 @@ struct BankStatement: View {
       ForEach(["unmatched", "unmatchedEntries"], id: \.self) { key in
         NessieValueRow(bankCopy(key), value: String(item[key].count))
       }
-      NessieNotice(bankCopy("importedOn", ["date": item["importedOn"].text]))
-      FinanceDownload(session: scope.session, title: bankCopy("download"), name: "statement-" + item.id + ".csv",
-                      path: "cash/statements/" + item.id + "/original", current: scope.current)
+      NessieNotice(bankCopy("importedOn", ["date": financeInstant(item["importedOn"].text)]))
+      if !item["filename"].text.isEmpty {
+        FinanceDownload(session: scope.session, title: bankCopy("download"), name: "statement-" + item.id + ".csv",
+                        path: "cash/statements/" + item.id + "/original", current: scope.current)
+      }
       ForEach(["unmatched", "matched"], id: \.self) { tab in
         NessieListRow(bankCopy("statementLines." + tab), accessory: .chevron) {
           scope.open(scope.path(tab, statement: item.id))
@@ -78,6 +80,8 @@ struct BankStatement: View {
                current: scope.current) { _ in scope.refresh() }
     }
     NessieButton(financeCopy("cancel")) { decision = "" }
+      .financeUnsaved(!reason.isEmpty
+        || decision == "correct" && (date != item["endDate"].text || amount != item["closingAmount"].text))
   }
 
   private var stale: Bool {
@@ -111,7 +115,7 @@ struct BankStatement: View {
         let prior = old.isEmpty ? "" : financeDate(old) + " · " + financeAmount(row,
           amount: event["previousClosingAmount"].text) + " → "
         let balance = financeAmount(row, amount: event["closingAmount"].text)
-        NessieListRow(bankCopy(event["action"].text), subtitle: event["at"].text)
+        NessieListRow(bankCopy(event["action"].text), subtitle: financeInstant(event["at"].text))
         NessieValueRow(bankCopy("closingAmount"), value: prior + financeDate(event["endDate"].text) + " · " + balance)
         NessieValueRow(bankCopy("recordedBalance"), value: financeAmount(row, amount: event["recordedBalance"].text))
         if event["reason"] != .null { NessieValueRow(bankCopy("reason"), value: event["reason"].text) }

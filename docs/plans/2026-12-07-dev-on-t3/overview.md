@@ -40,8 +40,9 @@ capacity layer. No T3 Code source enters this repository.
   server, web and agent sides; the app's menu item is a change in the
   `nessie-computer` repository.
 - A Nessie-hosted T3 Connect for corporate single sign-on.
-- Usage and cost history from T3. T3 does not offer usage to outside agents;
-  the agent reads the allowance Nessie Computer already reports.
+- Cost history from T3. Its MCP tools return no usage; the ticket page counts
+  tokens through Nessie Computer instead
+  ([tokens used](../../standards/dev-section.md#tokens-used)).
 - Paired-agent (external MCP) mirrors of the new operations. Deliberate: the
   surfaces are the Dev pages and the internal agent tools.
 

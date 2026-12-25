@@ -13,6 +13,60 @@ func expect(_ condition: Bool, _ message: String, line: Int = #line) {
 
 func parse(_ text: String) -> [ChatMarkdownBlock] { ChatMarkdownParser.blocks(text) }
 
+// Team diagrams are read as the web reads them; anything else stays source.
+do {
+  let diagram = ChatTeamDiagram.parse("flowchart TD\r\n a[\"Vedoucí\"] -->|hledá| b;\n a -.-> c")
+  expect(diagram?.nodes.map(\.label) == ["Vedoucí", "b", "c"], "labels; got \(String(describing: diagram))")
+  expect(diagram?.links.map(\.temporary) == [false, true], "the dashed arrow is temporary")
+  expect(diagram?.links.first?.label == "hledá", "the arrow keeps its words")
+  expect(ChatTeamDiagram.parse("sequenceDiagram\nA->>B: hi") == nil, "another kind stays source")
+  expect(ChatTeamDiagram.parse("flowchart TD\n%%{init: {}}%%\na") == nil, "a directive stays source")
+  expect(ChatTeamDiagram.parse("flowchart TD\na((round))") == nil, "another shape stays source")
+}
+
+// Every other flowchart is read whole: shapes, groups, line kinds and chains.
+do {
+  let read = ChatFlowchart.parse("""
+    ---
+    title: Not a node
+    ---
+    %%{init: {"theme": "dark"}}%%
+    graph LR; A([Start]) --> B{"Ready?<br/>Really; sure"}
+      B -->|ano| C[(Store)] & D[[Sub]]
+      B -- ne --> E((Stop)):::warn
+      C -.-> D ==> E
+      A-B.c <--> d@{ shape: hex, label: "Six" }
+      subgraph one [First #quot;group#quot;]
+        direction TB
+        C
+        subgraph Second
+          E --- g[/lean/]
+        end
+      end
+      one -. later .-> A
+      style A fill:#fff
+    """)
+  expect(read?.direction == "rightward", "direction")
+  expect(read?.nodes.map(\.id) == ["A", "B", "C", "D", "E", "A-B.c", "d", "g"], "ids of \(String(describing: read))")
+  expect(read?.nodes.map(\.shape) == ["stadium", "diamond", "cylinder", "subroutine", "circle", "rectangle",
+                                      "hexagon", "leanRight"], "shapes")
+  expect(read?.nodes.first { $0.id == "B" }?.label == "Ready?\nReally; sure", "a quoted text keeps its semicolon")
+  expect(read?.links.map(\.line) == ["solid", "solid", "solid", "solid", "dotted", "thick", "solid", "solid",
+                                     "dotted"], "line kinds")
+  expect(read?.links.map(\.label) == ["", "ano", "ano", "ne", "", "", "", "", "later"], "words on arrows")
+  expect(read?.links[6].tail == "arrow" && read?.links[7].head == "none", "tips")
+  expect(read?.groups.map(\.title) == ["First \"group\"", "Second"], "groups")
+  expect(read?.groups.map(\.parent) == [nil, "one"], "a group inside a group")
+  expect(read?.groups.first?.direction == "downward", "a group's own direction")
+  expect(read?.nodes.map(\.group) == [nil, nil, "one", nil, "Second", nil, nil, "Second"], "who stands where")
+  let named = ChatFlowchart.parse("graph TD\nA e1@--x f>Flag]")
+  expect(named?.links.first?.head == "cross" && named?.nodes.last?.shape == "flag", "a named arrow and a flag")
+  for source in ["sequenceDiagram\nA->>B: hi", "pie\n\"a\": 1", "flowchart TD", "graph TD\nA -->",
+                 "graph TD\nsubgraph x\nA", "graph TD\nA[open", ""] {
+    expect(ChatFlowchart.parse(source) == nil, "stays source: \(source)")
+  }
+}
+
 // Headings and paragraphs.
 do {
   let blocks = parse("# Title\n\n### Smaller ###\nplain text\nsecond line")
@@ -99,6 +153,43 @@ do {
 // Windows line endings and an empty text.
 expect(parse("a\r\nb") == [.paragraph("a\nb")], "CRLF is one line break")
 expect(parse("").isEmpty, "empty text has no blocks")
+
+// Loosely written fences keep every word, as the web keeps it (admin/test/message-markdown.test.ts).
+func lines(_ text: String) -> String {
+  ChatMarkdownFences.normalize(text.components(separatedBy: "\n")).joined(separator: "\n")
+}
+expect(lines("hey ```is it done\nbi?```?") == "hey \n\n```\nis it done\nbi?\n```\n\n?", "a pair inside a sentence")
+expect(lines("```is it doneoi?") == "\n```\nis it doneoi?\n```\n", "prose on an open fence")
+expect(lines("hey ```is it done\nbi?") == "hey \n\n```\nis it done\nbi?\n```\n", "open fence mid-sentence")
+expect(lines("```ts\nconst answer = 42") == "```ts\nconst answer = 42", "an open language tag is left")
+expect(lines("```ts\nconst answer = 42\n```") == "```ts\nconst answer = 42\n```", "a standard pair is left")
+
+let pair = parse("hey ```is it done\nbi?```?")
+expect(
+  pair == [.paragraph("hey"), .code(language: "", text: "is it done\nbi?"), .paragraph("?")],
+  "a pair inside a sentence; got \(pair)")
+expect(parse("```is it doneoi?") == [.code(language: "", text: "is it doneoi?")], "prose on an open fence is kept")
+expect(parse("```ls -la\nmore text") == [.code(language: "", text: "ls -la\nmore text")], "the command is kept")
+let closing = parse("before\n```\nls -la\n``` after")
+expect(
+  closing == [.paragraph("before"), .code(language: "", text: "ls -la"), .paragraph("after")],
+  "words after a closing fence; got \(closing)")
+let ownLine = parse("```ls -la```\nmore text")
+expect(
+  ownLine == [.code(language: "", text: "ls -la"), .paragraph("more text")],
+  "a fence closed on its own line is a block; got \(ownLine)")
+expect(
+  parse("```a`b\nmore text") == [.paragraph("```a`b\nmore text")],
+  "a backtick in the language is no fence; got \(parse("```a`b\nmore text"))")
+expect(
+  parse("> ```js\n> code\n> ```") == [.quote([.code(language: "js", text: "code")])],
+  "a fence in a quote stays in the quote; got \(parse("> ```js\n> code\n> ```"))")
+expect(
+  parse("````md\n```js\nx\n```\n````") == [.code(language: "md", text: "```js\nx\n```")],
+  "a longer fence still holds a shorter one")
+expect(
+  parse("> ```is it done\n> more") == [.quote([.code(language: "", text: "is it done\nmore")])],
+  "a loose fence in a quote is made a block there too")
 
 if failures == 0 {
   print("chat-markdown: all checks passed")

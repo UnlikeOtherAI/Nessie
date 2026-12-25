@@ -1,0 +1,18 @@
+{
+  "outcomes": [
+    {
+      "id": "r1",
+      "status": "refused",
+      "version": null,
+      "error": {
+        "code": "required_value",
+        "path": "/rows/0/values/email",
+        "message": "This column can't be empty."
+      }
+    }
+  ],
+  "accepted": 0,
+  "refused": 1,
+  "rowCount": 4340,
+  "seq": null
+}

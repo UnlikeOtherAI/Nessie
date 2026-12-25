@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
-import { canPresentNativeChatLocation } from '../src/layouts/admin-shell/native-chat-location'
 import {
   NATIVE_CLIENTS_SECTIONS, isNativeClientsRoute, nativeClientsSectionOf, replacesNativeClientsLocation,
 } from '../src/navigation/native-clients-routes'
@@ -87,14 +86,6 @@ test('only the sections the installed build advertises are drawn natively', () =
   assert.equal(isNativeClientsRoute('/comms/outbox'), false)
 })
 
-test('a native Clients screen takes its query with it and never a hash', () => {
-  const at = (pathname: string, search = '', hash = '') =>
-    canPresentNativeChatLocation(pathname, { pathname, search, hash }, 'PUSH', null)
-  assert.equal(at('/comms/outbox', '?view=to_review&unsent=1'), true)
-  assert.equal(at('/comms/customers', `?view=people&list=${id}`), true)
-  assert.equal(at('/comms/outbox', '', '#top'), false)
-})
-
 test('Clients edit and picker queries stay native and replace their own history entry', () => {
   for (const [pathname, search] of [
     ['/calendar', '?edit=event-1'],
@@ -112,7 +103,7 @@ test('Clients edit and picker queries stay native and replace their own history 
 test('the page and the iOS build use the same section names', () => {
   const swift = readFileSync(
     join(import.meta.dirname, '../../mobile/modules/nessie-chat/ios/Clients/ClientsRoute.swift'), 'utf8')
-  const declared = swift.slice(swift.indexOf('enum ClientsSection'), swift.indexOf('static var nativeSections'))
+  const declared = swift.match(/enum ClientsSection[^]*?\n}/)?.[0] ?? ''
   const cases = [...declared.matchAll(/^\s+case (\w+)$/gm)].map(match => match[1])
   assert.deepEqual(cases, [...NATIVE_CLIENTS_SECTIONS])
 })

@@ -3,13 +3,11 @@ import { useTranslation } from 'react-i18next'
 
 import { Pill, type PillTone } from '../../../primitives/Pill'
 import { DataTable, type DataTableColumn } from '../../../shared/DataTable'
-import {
-  HelpRail, HelpRailGuideLink, HelpRailLayout, HelpRailSection, HelpRailTerms, useHelpRail,
-} from '../../../shared/HelpRail'
+import { HelpRail, HelpRailLayout, useHelpRail } from '../../../shared/HelpRail'
+import { PageHelpPassages } from '../../../shared/PageHelpPassages'
 import type { PageHeaderAction } from '../../../shared/page-header-action-types'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { PageIcon } from './ModelsHome'
-import { MODELS_GUIDE_HREF } from '../../model-tiers/tier-copy'
 import { ProfileEditorDialog, type ProfileEditorTarget } from './ProfileEditorDialog'
 import {
   draftOf, emptyDraft, PROFILE_STARTERS, type ProfileEdit, type ProfileModelOption, type ProfileRow, type ProfileStatus,
@@ -28,25 +26,9 @@ export type ModelProfilesScreenProps = {
   profiles: ProfileRow[]
 }
 
-const ProfilesHelpRail = ({ onClose }: { onClose: () => void }) => {
-  const { t } = useTranslation('aiModels')
-  return (
-    <HelpRail id="profiles-help-heading" onClose={onClose}>
-      <HelpRailSection title={t('help.profiles.what')}>{t('help.profiles.whatText')}</HelpRailSection>
-      <HelpRailSection title={t('help.profiles.whoDecides')}>{t('help.profiles.whoDecidesText')}</HelpRailSection>
-      <HelpRailSection title={t('help.profiles.words')}>
-        <HelpRailTerms
-          terms={[
-            { meaning: t('help.profiles.offeredMeaning'), term: t('help.profiles.offered') },
-            { meaning: t('help.profiles.hiddenMeaning'), term: t('help.profiles.hidden') },
-            { meaning: t('help.profiles.retiredMeaning'), term: t('help.profiles.retired') },
-          ]}
-        />
-      </HelpRailSection>
-      <HelpRailGuideLink href={MODELS_GUIDE_HREF} />
-    </HelpRail>
-  )
-}
+const ProfilesHelpRail = ({ onClose }: { onClose: () => void }) => (
+  <HelpRail id="profiles-help-heading" onClose={onClose}><PageHelpPassages topic="modelProfiles" /></HelpRail>
+)
 
 const PILLS: Record<ProfileStatus, PillTone> = { hidden: 'muted', offered: 'success', retired: 'muted' }
 

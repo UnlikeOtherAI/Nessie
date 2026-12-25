@@ -1,0 +1,69 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { mailAccountIds } from '../clients-native/journeys.mjs'
+import { cookieOf, native, nativeStatus, renewAfter, signInWithCode, startFixture } from './fixture-server.mjs'
+import { FIRST_RUN_TOKEN, SIGN_IN_CODE } from './sign-in.mjs'
+
+test('each renewal brings a new bearer and a credential that works once', { timeout: 30000 }, async t => {
+  const origin = await startFixture(t, { ANDROID_CHANNELS_FIXTURE: '1', ANDROID_RESUME_FIXTURE: '1',
+    ANDROID_REFRESH_DELAY_MS: '60' })
+  const first = await signInWithCode(origin)
+  assert.equal(first.status, 200)
+  const second = await renewAfter(origin, first)
+  assert.equal(second.status, 200)
+  assert.equal((await renewAfter(origin, first)).status, 401)
+  const third = await renewAfter(origin, second)
+  assert.equal(third.status, 200)
+  const answers = await Promise.all([first, second, third].map(async response => (await response.json()).data))
+  assert.equal(new Set(answers.map(row => row.token)).size, 3)
+  assert.equal(new Set(answers.map(row => row.me.context.teamId)).size, 1)
+  assert.equal(answers[2].me.context.teamInterface, 'work')
+  const state = await (await fetch(origin + '/__tablet-state')).json()
+  assert.equal(state.signIns, 1)
+  assert.equal(state.rotation, 2)
+  assert.deepEqual(state.launchEvents.map(row => row.event), ['refresh', 'rotated', 'refresh', 'refresh', 'rotated'])
+  const mail = await fetch(origin + '/api/v1/comms/mail/accounts/gmail/' + mailAccountIds.gmail + '/threads/thread-1',
+    { headers: { authorization: 'Bearer ' + answers[2].token } })
+  assert.match((await mail.json()).data.messages[0].body, /mailto:proof\+print@studio.invalid/)
+})
+
+test('an empty installation makes its first account, then offers a sign-in', async t => {
+  const origin = await startFixture(t, { NATIVE_SIGN_IN: 'first-run' })
+  const read = async path => (await (await fetch(origin + path)).json()).data
+  const person = { displayName: 'Alex Example', email: 'alex@example.com', password: 'made-up-password' }
+  const create = bootstrapToken => fetch(origin + '/api/auth/bootstrap', {
+    method: 'POST', headers: native, body: JSON.stringify({ bootstrapToken, ...person }),
+  })
+  assert.deepEqual(await read('/api/auth/providers'), [])
+  assert.equal((await read('/api/auth/me')).bootstrapMode, true)
+  assert.equal((await create(crypto.randomUUID())).status, 401)
+  assert.equal((await create(FIRST_RUN_TOKEN)).status, 201)
+  assert.equal((await create(FIRST_RUN_TOKEN)).status, 409)
+  assert.equal((await fetch(origin + '/api/auth/me')).status, 401)
+  assert.equal((await read('/api/auth/providers')).length, 1)
+})
+
+test('signing out ends the bearer and the credential of that account alone', async t => {
+  const origin = await startFixture(t)
+  const slot = '0123456789abcdef'
+  const first = await signInWithCode(origin)
+  const second = await fetch(origin + '/api/auth/debug-login/redeem', { method: 'POST',
+    headers: { ...native, 'x-nessie-account-slot': slot }, body: JSON.stringify({ token: SIGN_IN_CODE }) })
+  const both = { headers: { ...native, cookie: cookieOf(first) + '; ' + cookieOf(second) } }
+  const slots = async () => {
+    const { data } = await (await fetch(origin + '/api/auth/accounts', both)).json()
+    return data.accounts.map(row => row.slot)
+  }
+  assert.deepEqual(await slots(), [null, slot])
+  const { token } = (await first.json()).data
+  const accounts = bearer => nativeStatus(origin + '/api/v1/comms/mail/accounts', { authorization: 'Bearer ' + bearer })
+  assert.equal(await accounts(token), 200)
+  const out = await fetch(origin + '/api/auth/session', {
+    method: 'DELETE', headers: { ...native, cookie: cookieOf(first) },
+  })
+  assert.equal(out.status, 204)
+  assert.equal(await accounts(token), 401)
+  assert.equal((await renewAfter(origin, first)).status, 401)
+  assert.deepEqual(await slots(), [slot])
+  assert.equal(await accounts((await second.json()).data.token), 200)
+})

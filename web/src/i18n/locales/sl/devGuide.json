@@ -10,7 +10,7 @@
       "Odprite <strong>Dev</strong> v glavni stranski vrstici, pod <strong>Projekti</strong>. Odpre se na strani <strong>Delo</strong>.",
       "Meni razdelka Dev ima tri strani, <strong>Delo</strong>, <strong>Naprave</strong> in <strong>Neuspešni CI</strong>, nato <strong>Potrebujejo vas</strong> in <strong>Naloge v teku</strong> z eno vrstico na nalogo. Vaše seje T3 Code so za njimi pod <strong>T3 Sessions</strong>; pritisnite za odprtje ali zaprtje seznama.",
       "Na telefonu se Dev odpre v svojem meniju. Tam izberite <strong>Delo</strong> ali nalogo.",
-      "Stran posamezne naprave odprete iz njene vrstice na strani <strong>Naprave</strong>. Ima zavihke <strong>Nadzor</strong>, <strong>Seje računalnika</strong> in <strong>Razpoložljivost</strong>, na vrhu pa <strong>Začasno ustavi vse delo</strong>."
+      "Stran posamezne naprave odprete iz njene vrstice na strani <strong>Naprave</strong>. Ima zavihke <strong>Nadzor</strong>, <strong>Seje računalnika</strong> in <strong>Razpoložljivost</strong>, na vrhu pa <strong>Začasno ustavi vse delo</strong>. <strong>Nadzor</strong> na grafikonu prikazuje obremenitev procesorja in grafike v zadnjih 60 sekundah; v aplikacijah za telefon in tablico se dotaknite grafikona, da odčitate izbrani trenutek."
     ]
   },
   "before": {
@@ -57,6 +57,7 @@
       "Pod <strong>Delajo na njej</strong> je vsaka vrstica ena programerska seja: <strong>Glavna seja</strong>, <strong>Pregledna seja</strong> ali <strong>Pomožna seja</strong>, s stanjem, napravo in modelom.",
       "Odprite sejo T3 Code in preberite, kaj je naredila: vaša navodila, sporočila agenta in vsako orodje, ki ga je zagnal, z <strong>Pokaži izpis</strong> za rezultat. Ko se v seji T3 Code pomaknete navzgor, se starejša sporočila samodejno naložijo.",
       "Da seji odgovorite ali spremenite njeno smer, pritisnite <strong>Odpri v T3 Code</strong>.",
+      "<strong>Porabljeni žetoni</strong> pokaže, kaj je vsak model prebral in napisal v sejah T3 Code za to nalogo ter koliko zagonov je spodletelo ali se je znova zagnalo. »Najmanj« pomeni, da del porabe ni bil sporočen. Za številke potrebujete posodobljen Nessie Computer na napravi, na kateri teče T3 Code.",
       "<strong>Kaj se je zgodilo</strong> na dnu našteje dogodke naloge, najprej najnovejše. <strong>Odpri nalogo</strong> in <strong>Odpri delovni pogovor</strong> na vrhu vas pripeljeta do naloge na njeni tabli in do agentovega pogovora o njej."
     ],
     "readOnly": "Stran seje v razdelku Dev je zapis. Nič, kar tam naredite, ne doseže seje; nanjo odgovorite v T3 Code.",
@@ -153,17 +154,17 @@
     "agentPicks": "Več agent ne potrebuje. Vidi, na katerih računalnikih teče vaš T3 Code in katere projekte vsebuje, ter sam izbere projekt za vsako nalogo; projekta ali naslova mu ni treba vnašati."
   },
   "apps": {
-    "title": "Dev v aplikacijah za iPhone in iPad",
-    "intro": "V aplikacijah za iPhone in iPad odprite zavihek <strong>Več</strong> in izberite <strong>Dev</strong>. Odpre se na svojem meniju (<strong>Delo</strong>, <strong>Naprave</strong> in <strong>Neuspešni CI</strong>, nato naloge, ki vas potrebujejo, in naloge v teku), na kateri koli strani pa lahko povlečete navzdol in jo znova preberete.",
+    "title": "Dev v aplikacijah za telefon",
+    "intro": "V aplikacijah za telefon odprite <strong>Več</strong> in izberite <strong>Dev</strong>. Odpre se na svojem meniju (<strong>Delo</strong>, <strong>Naprave</strong> in <strong>Neuspešni CI</strong>, nato naloge, ki vas potrebujejo, in naloge v teku), na kateri koli strani pa lahko povlečete navzdol in jo znova preberete.",
     "items": [
       "<strong>Delo</strong>: preklapljajte med <strong>V teku</strong> in <strong>Končano</strong> ter odprite nalogo.",
       "Naloga: preberite njeno stopnjo, njene programerske seje in <strong>Kaj se je zgodilo</strong>, pod <strong>Kje se izvaja</strong> pa izberite platformo ali napravo. Ko seja čaka na vas, pritisnite <strong>Odgovori v T3 Code</strong>.",
       "Dnevnik seje: preberite, kaj je naredila seja T3 Code. Če želite nanjo odgovoriti, pritisnite <strong>Odpri v T3 Code</strong>.",
       "<strong>Naprave</strong>: preberite <strong>Zmogljivost</strong> za naprave ekipe, svoje računalnike in računalnike, deljene z vami, ter si oglejte povezave T3 Code.",
-      "Naprava: pod <strong>Razpoložljivost</strong> nastavite, kaj naprava je, ure za programerske seje in gradnje, <strong>Seje hkrati</strong> in <strong>Posodi ekipi</strong>, ali pritisnite <strong>Začasno ustavi vse delo</strong> ali <strong>Nadaljuj delo</strong>. Vsaka izbira se shrani, ko jo naredite. Ure uporabljajo časovni pas, prikazan pod dnevi."
+      "Naprava: pod <strong>Razpoložljivost</strong> nastavite, kaj naprava je, ure za programerske seje in gradnje, <strong>Seje hkrati</strong> in <strong>Posodi ekipi</strong>, ali pritisnite <strong>Začasno ustavi vse delo</strong> ali <strong>Nadaljuj delo</strong>. Vsaka izbira se shrani, ko jo naredite. Ure uporabljajo časovni pas, prikazan pod dnevi.",
+      "Programerska seja: pošljite sporočilo ali jo ustavite, kadar povezava to dovoli. Zaslon terminala je mogoče brati, vanj pa ne pisati."
     ],
-    "pages": "V spletu ter v sistemih iOS in Android Dev med vnovičnim povezovanjem prikaže seje in sporočila, shranjena v tej napravi. Ko Nessie potrdi vaš dostop, lahko spet pošiljate sporočila. V sistemih iOS in Android odprite Builderella za ogled dnevnikov gradnje ali DeepTest za spremljanje obstoječih zahtevkov.",
-    "android": "V Androidu odprite Več in izberite Dev, da pregledate zahtevke, preberete dnevnike sej ali spremenite razpoložljivost računalnika. V meniju Dev odprite opravilo ali programsko sejo. Najprej so prikazana opravila, ki čakajo na vaš odgovor."
+    "pages": "V spletu ter v sistemih iOS in Android Dev med vnovičnim povezovanjem prikaže seje in sporočila, shranjena v tej napravi. Ko Nessie potrdi vaš dostop, lahko spet pošiljate sporočila. V sistemih iOS in Android odprite Builderella za ogled dnevnikov gradnje ali DeepTest za spremljanje obstoječih zahtevkov."
   },
   "words": {
     "title": "Kaj pomenijo besede",

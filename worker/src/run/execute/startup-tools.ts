@@ -9,10 +9,13 @@ import { HELPING_HAND_TOOL_IDS } from '../tool-policy.js'
  *
  * They go beside what the catalog already holds and never displace it: on a
  * small model, what does not fit the schema room is left to be loaded when it
- * is needed. Only operations the run admitted are there to load.
+ * is needed. Only operations the run admitted are there to load. `first` is
+ * what this turn is known to need, ahead of the general ones.
  */
-export const holdStartupTools = (catalog: ToolCatalog, options: { liveRequester: boolean }): void => {
-  const startup = ['system_tool_feedback',
+export const holdStartupTools = (
+  catalog: ToolCatalog, options: { liveRequester: boolean; first?: readonly string[] },
+): void => {
+  const startup = [...(options.first ?? []), 'system_tool_feedback',
     ...(options.liveRequester ? [MEMORY_SAVE_TOOL_ID, ...HELPING_HAND_TOOL_IDS, 'kelpie_browsers'] : [])]
   catalog.execute({ action: 'load',
     operationIds: [...catalog.snapshot().activeIds, ...startup.filter((id) => catalog.hasOperation(id))] })

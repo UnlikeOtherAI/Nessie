@@ -81,11 +81,6 @@ func eligibility() {
   precondition(direct(record.setting("id", .string(destination))) == nil)
   let path = "/channels/" + channel + "/threads/" + thread
   let message = path + "?message=" + UUID().uuidString
-  precondition(origin.webPath("tickets", from: message) == path + "?tab=tickets")
-  precondition(origin.webPath("triggers", from: path) == path + "?tab=triggers")
-  precondition(origin.webPath("tickets", from: path + "?message=invalid") == nil)
-  precondition(origin.webPath("tickets", from: path + "?unexpected=true") == nil)
-  precondition(origin.webPath("tickets", from: "/channels/" + channel + "/threads/" + destination) == nil)
   precondition(ConversationRules.pushesThread(from: message, to: "/channels/" + channel + "/threads/" + destination))
   precondition(!ConversationRules.pushesThread(from: path, to: path + "?tab=triggers"))
   precondition(ConversationRules.pushesThread(
@@ -94,7 +89,9 @@ func eligibility() {
   precondition(ChatPath.retainedKey(message) == path)
   precondition(ChatPath.retainedKey(path + "?tab=triggers") == path)
   precondition(ChatPath.retainedKey(path + "/info?section=agents") == path + "/info?section=agents")
-  precondition(!ChatPath.canOpenFromChannels(path + "?tab=tickets"))
+  precondition(ChatPath.canOpenFromChannels(path + "?tab=tickets"))
+  precondition(!ChatPath.canOpenFromChannels(path + "/info?tab=tickets"))
+  precondition(!ChatPath.canOpenFromChannels(path + "?tab=unknown"))
 
   let builtIn = agent.setting("systemManaged", .flag(true))
   func access(_ value: ChatValue, admin: Bool = false, own: Bool = true) -> ConversationTriggerAccess {
@@ -135,30 +132,6 @@ func eligibility() {
   let rows = ConversationTriggerAccess.other(
     [represented, extra, extra, extra.setting("threadId", .string(destination))], thread: thread, live: live)
   precondition(rows == [extra])
-}
-
-func hostedSections() {
-  let path = "/channels/" + channel + "/threads/" + thread
-  let message = path + "?messageId=" + UUID().uuidString
-  func choices(_ id: String, path address: String? = nil, disabled: Bool = false) -> ChannelPanel {
-    let choice = ChannelControl(id: id, role: .choice, label: id, detail: nil, selected: nil, disabled: disabled,
-      artwork: nil, symbol: nil, trend: nil, trendLabel: nil)
-    return ChannelPanel(id: address ?? path, label: "Sections", controls: [choice], layout: .picker,
-      ink: nil, secondaryInk: nil, fill: nil, accent: nil)
-  }
-  let page = choices("tickets")
-  precondition(origin.present("tickets", from: message, homeOwned: true, panel: nil) == .web(path + "?tab=tickets"))
-  precondition(origin.present("tickets", from: message, homeOwned: false, panel: page) == .channelSection("tickets"))
-  precondition(origin.present("triggers", from: path, homeOwned: false, panel: choices("triggers"))
-    == .web(path + "?tab=triggers"))
-  let unavailable: [ChannelPanel?] = [
-    nil, choices("messages"), choices("tickets", disabled: true), choices("tickets", path: "/channels"),
-  ]
-  for panel in unavailable {
-    precondition(origin.present("tickets", from: message, homeOwned: false, panel: panel) == nil)
-  }
-  let revoked = direct(record.setting("source", source.setting("projectId", .null)))
-  precondition(revoked?.present("tickets", from: path, homeOwned: false, panel: page) == nil)
 }
 
 func ticketCard() {
@@ -266,9 +239,9 @@ func page(_ rows: [ChatValue], next: String? = nil) -> ChatValue {
   let bound = (0..<15).map { record.setting("id", .string(String($0))) }
   let plain = record.setting("source", .null)
   var pages = ConversationPages()
-  try pages.append(page([plain], next: "ignored"), part: .ongoing, channel: channel, agent: agentID)
+  try pages.append(page([plain], next: "ignored"), part: .ongoing, agent: agentID)
   precondition(pages.settled && pages.rows.isEmpty && pages.cursor == nil)
-  try pages.append(page(bound + [plain, bound[1]], next: "a"), part: .ongoing, channel: channel, agent: agentID)
+  try pages.append(page(bound + [plain, bound[1]], next: "a"), part: .ongoing, agent: agentID)
   precondition(pages.window(expanded: false, active: nil).count == 5)
   precondition(pages.window(expanded: false, active: "7").count == 8)
   precondition(pages.window(expanded: true, active: "7").count == 15)
@@ -287,7 +260,8 @@ func page(_ rows: [ChatValue], next: String? = nil) -> ChatValue {
   var cursor = "first"
   let read: AgentConversationList.Read = { path in
     paths.append(path)
-    precondition(ChatPath.query(path, "channelId") == channel)
+    // One history reaches all of the agent's rooms.
+    precondition(ChatPath.query(path, "channelId") == nil)
     precondition(ChatPath.query(path, "q") == "a+b & c")
     if ChatPath.query(path, "bound") == "only" {
       precondition(ChatPath.query(path, "limit") == "15")
@@ -347,7 +321,6 @@ func page(_ rows: [ChatValue], next: String? = nil) -> ChatValue {
 
 identityAndTitles()
 eligibility()
-hostedSections()
 ticketCard()
 moving()
 realtime()

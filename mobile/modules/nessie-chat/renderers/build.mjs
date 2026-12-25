@@ -19,7 +19,7 @@ export async function buildClientsRenderer({ check = false } = {}) {
         if (/^(admin|packages)\//.test(file) && !file.includes('/node_modules/')) sources.push(file)
       }
       sources.sort()
-      if (!sources.includes('packages/schemas/src/newsletter-email-render.ts')) throw new Error('Missing email renderer in build graph')
+      if (!sources.includes('packages/schemas/src/newsletter-email-canvas.ts')) throw new Error('Missing email renderer in build graph')
     },
   }
   const build = await rollup({ ...options, plugins:[...options.plugins, sourceGraph], onwarn(warning, warn) {

@@ -138,7 +138,7 @@
         "There are no formulas and no links between rows of different tables. The one lookup across tables is the filter <strong>is in another table's column</strong>.",
         "“This week”, “last month” and “in the last 30 days” are worked out in UTC.",
         "A spreadsheet imported from Docs is read at its last saved version.",
-        "A table works on phones as a list: search, open a row to edit its fields, or choose <strong>Show as a table</strong> for the full grid.",
+        "In the apps, an iPad or an Android tablet shows a table as a grid you can edit, paste into and set column widths in. On a phone a table is a list of cards: open one to edit its fields, or choose <strong>Show as a table</strong> in the table's menu for the grid.",
         "If the person who runs your Nessie switches Tables off, the Tables section disappears, and so do the table tools for agents and for connected AI programs."
       ]
     }

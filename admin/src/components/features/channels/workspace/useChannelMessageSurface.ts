@@ -21,6 +21,7 @@ import {
 } from '../channel-participants'
 import { buildFeedItems } from '../channel-feed'
 import { channelComposerDraftKey } from '../composer-draft'
+import { useComposerPolicy } from '../composer-policy'
 import { useAgentLivenessHint } from '../useAgentLivenessHint'
 import { useChannelComposer } from '../useChannelComposer'
 import { useChannelMessageActions } from '../useChannelMessageActions'
@@ -165,9 +166,15 @@ export const useChannelMessageSurface = ({
     getSendExtras: () => ({ ...kelpieComposer.getSendExtras(), ...(wireframeContext ? { wireframeContext } : {}) }),
     loadedMessages: threadMessagesArePlaceholder ? undefined : threadMessages,
   })
+  const { onWorking, takeFiles } = useComposerPolicy()
+  const agentWorking = pendingMessages.length > 0
+  useEffect(() => {
+    onWorking?.(agentWorking)
+    return () => onWorking?.(false)
+  }, [agentWorking, onWorking])
   const chatDrop = useFileDrop(
-    composer.attachments.addFiles,
-    composer.isSendPending || composer.hasUnresolvedAttempt || Boolean(wireframeContext),
+    takeFiles ?? composer.attachments.addFiles,
+    composer.isSendPending || composer.hasUnresolvedAttempt || Boolean(wireframeContext && !takeFiles),
   )
   const messageActions = useChannelMessageActions(activeThreadId)
   const cancelEdit = messageActions.cancelEdit

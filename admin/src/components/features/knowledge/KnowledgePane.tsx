@@ -7,7 +7,9 @@ import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useScreenBarLayer } from '../../../navigation/ScreenBarLayer'
 import { ScreenHeader } from '../../shared/ScreenHeader'
-import { ResponsivePageHeader, type PageHeaderAction } from '../../shared/ResponsivePageHeader'
+import {
+  ResponsivePageHeader, type PageHeaderAction, type PageHeaderMenuItem,
+} from '../../shared/ResponsivePageHeader'
 import { HeaderDocumentSharing } from './HeaderDocumentSharing'
 import { SharedByLinkMark } from './SharedByLinkMark'
 
@@ -17,6 +19,8 @@ type KnowledgePaneProps = {
   actions?: PageHeaderAction[]
   bottomActions?: PageHeaderAction[]
   bottomActionLabel?: string
+  /** The rarer actions, together in one menu. A pane that has one is for making something to show: Share leads. */
+  menu?: PageHeaderMenuItem[]
   /** Supporting header content; document actions use the shared floating bar. */
   below?: ReactNode
   footer?: ReactNode
@@ -39,7 +43,7 @@ type KnowledgePaneProps = {
 // the stage is retained off-screen and cannot be the visible doorway.
 export const KnowledgePane = ({
   actions, below, bottomActionLabel, bottomActions, children, footer, hideNavigation = false,
-  leading, onBack,
+  leading, menu, onBack,
   screen = false, title, titleAside, shareDocument,
 }: KnowledgePaneProps) => {
   const sharing = useDocumentLinkShare(shareDocument)
@@ -47,10 +51,14 @@ export const KnowledgePane = ({
   const { t } = useTranslation('knowledgeContent')
   const [sharingPageId, setSharingPageId] = useState<string | null>(null)
   const headerActions = [...(actions ?? [])]
-  if (sharing.action) headerActions.push(sharing.action)
+  if (sharing.action && !menu) headerActions.push(sharing.action)
   if (shareDocument) headerActions.push({
-    id: 'document-sharing', icon: 'share', label: t('publicLinks.sharing'), priority: 85,
-    onSelect: () => setSharingPageId(shareDocument.id),
+    id: 'document-sharing', icon: 'share', label: t(menu ? 'publicLinks.share' : 'publicLinks.sharing'),
+    onSelect: () => setSharingPageId(shareDocument.id), primary: Boolean(menu), priority: menu ? 120 : 85,
+  })
+  if (menu) headerActions.push({
+    compact: true, icon: 'ellipsis', id: 'document-menu', kind: 'menu', label: t('moreFileActions'),
+    items: sharing.action ? [...menu, sharing.action] : menu, priority: 60, title: t('moreFileActions'),
   })
   const sharedMark = shareDocument?.sharedByLink ? <SharedByLinkMark /> : null
   // A pane publishes when it owns a route or *is* an open stage. The same component also

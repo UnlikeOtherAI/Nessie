@@ -17,7 +17,7 @@ import {
 } from './sharing-copy'
 import { finderText } from './finder-text'
 import { userDisplayLabel } from '../../../../lib/user-display-label'
-import { DocumentPublicLinkSection, publicLinkOpens } from '../DocumentPublicLinkSection'
+import { DocumentPublicLinkSection, publicLinkOpens, sharedAsWebPage } from '../DocumentPublicLinkSection'
 import { useDocumentPublicLink } from '../../../../facades/knowledge/public-links'
 import type { ShareSubjectKind } from './sharing-copy'
 
@@ -175,10 +175,15 @@ export const AccessReadoutDialog = ({
   const teamAudience = publicAudience && access.mode === 'space' && access.visibility === 'team'
   const explanation = pageId && access.mode === 'project' ? documentsT('publicLinks.projectMembersAccess') : readout.body
 
+  const webPage = sharedAsWebPage(subjectKind, title)
+  const byLink = open && pageId ? <DocumentPublicLinkSection first={webPage} key={pageId} kind={subjectKind}
+    pageId={pageId} read={publicLink} /> : null
+
   return (
     <Dialog largeClose={Boolean(title)} onClose={onClose} open={open}
       title={title ? documentsT('publicLinks.shareTitle', { title }) : t('whoCanSee')}>
       <div className="grid gap-4">
+        {webPage ? byLink : null}
         <div className="grid gap-1.5">
           <p
             className="text-sm font-semibold text-[color:var(--tx)]"
@@ -218,9 +223,7 @@ export const AccessReadoutDialog = ({
             </p>
           </div>
         ) : null}
-        {open && pageId ? (
-          <DocumentPublicLinkSection key={pageId} kind={subjectKind} pageId={pageId} read={publicLink} />
-        ) : null}
+        {webPage ? null : byLink}
       </div>
 
       <div className="flex flex-wrap justify-end gap-2 pt-5">

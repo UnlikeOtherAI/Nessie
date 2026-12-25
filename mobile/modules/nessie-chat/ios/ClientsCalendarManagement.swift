@@ -85,7 +85,7 @@ struct ClientsCalendarManagement: View {
         problem = nil
         done()
         changed()
-      } catch { problem = error.localizedDescription }
+      } catch { problem = calendarReason(error) }
     }
   }
 }

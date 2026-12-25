@@ -100,7 +100,7 @@
   "files": {
     "title": "Fájlok és távoli képek",
     "items": [
-      "Nyisson meg egy mellékletet az előnézethez. iPhone-on és iPaden Quick Lookban, Androidon a rendszer megjelenítőjében nyílik meg.",
+      "Nyisson meg egy mellékletet az előnézethez. A telefonos alkalmazásokban a hang és a videó a Nessie-ben játszható le. A többi fájl iPhone-on és iPaden Quick Lookban nyílik meg; Androidon az a fájl, amelyet a Nessie nem tud megjeleníteni, másik alkalmazásban nyílik meg.",
       "Töltse le a fájlt, vagy a <strong>Mentés a Dokumentumokba</strong> paranccsal tegyen másolatot a <documents>Dokumentumok</documents> egyik mappájába.",
       "Mások leveleiben a távoli képek le vannak tiltva, hogy a feladó ne tudja, hogy megnyitotta az üzenetet; ha megbízik benne, válassza a <strong>Képek betöltése</strong> lehetőséget. A saját elküldött e-mailjei mindig megjelenítik a képeket."
     ]
@@ -141,7 +141,7 @@
     "title": "Telefonon és asztali gépen",
     "items": [
       "iPhone és iPad: natív levélképernyők húzási műveletekkel és Quick Lookkal. Az iPad egymás mellett mutatja a menüt, a listát és az üzenetet.",
-      "Android: natív képernyők húzással és visszavonással, széles kijelzőn egymás melletti lista és üzenet, a rendszer saját fájlmegjelenítője és mentése.",
+      "Android: natív képernyők húzással és visszavonással, széles kijelzőn egymás melletti lista és üzenet, a fájlok mentéséhez pedig a rendszer saját képernyője.",
       "Asztali alkalmazás: <strong>Mail</strong> menü billentyűparancsokkal az új e-mailhez, válaszhoz, válaszhoz mindenkinek, archiváláshoz és az összes postafiók szinkronizálásához."
     ]
   },

@@ -66,6 +66,13 @@ internal fun replyMetadata(conversation: JSONObject, stream: String, anchor: Str
         .put("expectedRevision", conversation.getInt("revision"))
         .put("expectedSendFenceRevision", conversation.getInt("sendFenceRevision"))
 
+/** A drafted email is sent against the conversation it was drafted for, as the server named it with the draft. */
+internal fun draftMetadata(review: JSONObject) =
+    JSONObject().put("streamId", review.getString("streamId"))
+        .put("inReplyToMessageId", review.getString("inReplyToMessageId"))
+        .put("expectedRevision", review.getInt("expectedRevision"))
+        .put("expectedSendFenceRevision", review.getInt("expectedSendFenceRevision"))
+
 internal suspend fun PageSession.translateReply(
     base: String, detail: JSONObject, anchor: String, body: String, payload: JSONObject,
 ) {

@@ -1,6 +1,8 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.*
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import works.nessie.ui.*
 import java.util.UUID
@@ -32,18 +34,10 @@ internal fun canStartTrigger(status: String, type: String, sentry: Boolean) = st
 private fun JSONObject.inConversation(thread: String) =
     segment(id).isNotEmpty() && (thread.isEmpty() || text("targetThreadId") == thread)
 
-private fun PageCopy.triggerTimes(trigger: JSONObject): String = buildList {
-    if (trigger.text("status") == "active" && trigger.text("nextRunAt").isNotEmpty()) {
-        add(invoke("Next run: %@", date(trigger.text("nextRunAt"))))
-    }
-    val last = trigger.text("lastFiredAt")
-    add(if (last.isEmpty()) invoke("It has not run yet.") else invoke("Last ran %@", date(last)))
-}.joinToString(" · ")
-
 @Composable
 internal fun ConversationTriggers(
     session: PageSession, route: ConversationRoute, agent: JSONObject, actions: PageActions,
-    move: ConversationMove?, access: TriggerAccess,
+    move: ConversationMove?, access: TriggerAccess, channel: JSONObject,
 ) {
     val t = session.copy
     val thread = route.thread
@@ -64,8 +58,11 @@ internal fun ConversationTriggers(
             try {
                 val data = session.page(conversationQuery("$path/done", "limit" to "15",
                     "threadId" to thread, "cursor" to cursor.orEmpty()))
-                val rows = data.rows("data").map { it.obj("trigger") }
-                    .filter { it.optBoolean("done") && it.inConversation(thread) }
+                // Each entry is the trigger and how its run ended.
+                val rows = data.rows("data").filter { entry ->
+                    val trigger = entry.optJSONObject("trigger")
+                    trigger != null && trigger.optBoolean("done") && trigger.inConversation(thread)
+                }
                 Feed(rows, conversationNext(data).ifBlank { null }, 0)
             } catch (failure: PageFailure) {
                 if (access.reader != TriggerReader.Participant || failure.code !in setOf("HTTP_403", "HTTP_404")) throw failure
@@ -82,20 +79,70 @@ internal fun ConversationTriggers(
             emptyList()
         }
     }
+    // What the runs are doing, as the web reads it beside the list (`useAgentTriggerActivity`): again every three
+    // seconds while one runs and every thirty otherwise, for a reader the server answers.
+    var tick by remember(identity) { mutableIntStateOf(0) }
+    var answered by remember(identity) { mutableStateOf(true) }
+    val presented = LocalPagePresented.current
+    val activity = readPage(identity, tick) {
+        if (access.reader == null || !answered) emptyList() else try {
+            // Faster than the cache's fresh window, so it asks the server each time.
+            withContext(PageReadMode(forceNetwork = true)) { session.page("$path/activity?state=live").rows("data") }
+        } catch (failure: PageFailure) {
+            // The server's no to a reader with no DM of theirs with the agent: the rows stand as they are.
+            if (failure.code !in setOf("HTTP_403", "HTTP_404")) throw failure
+            answered = false
+            emptyList()
+        }
+    }
+    val runs = activity.value.orEmpty()
+    val running = runs.any { it.rows("running").isNotEmpty() }
+    LaunchedEffect(identity, presented, running, answered) {
+        while (presented && answered) {
+            delay(if (running) 3_000 else 30_000)
+            tick++
+        }
+    }
+    // A private trigger among a team's says so; on a private agent and a Personal Assistant every trigger is private.
+    val marksPrivate = agent.text("agentKind") != "personal_assistant" && agent.text("visibility") != "private"
     val live = read.value.orEmpty()
     val completed = pages.page.items
-    val ids = (live + completed).mapTo(mutableSetOf()) { it.id }
+    val ids = (live + completed.map { it.obj("trigger") }).mapTo(mutableSetOf()) { it.id }
     val other = sources.value.orEmpty().filter { ids.add(it.id) }
-    if (access.emailSetup) NessieButton(t("Set up email triggers"), {
-        session.emit("present-web", route.threadPath + "?tab=triggers")
-    }, icon = NessieIconName.Mail, variant = NessieButtonVariant.Plain, fullWidth = true)
+    if (access.emailSetup) {
+        var settingUp by remember(identity) { mutableStateOf(false) }
+        NessieButton(t("Set up email triggers"), { settingUp = true },
+            icon = NessieIconName.Mail, variant = NessieButtonVariant.Plain, fullWidth = true)
+        if (settingUp) {
+            val own = channel.text("type") == "dm" && !channel.optBoolean("isGroupDm")
+            val place = EmailSetupPlace(agent.id, route.channel, thread, own,
+                own && thread != channel.text("defaultThreadId"))
+            ConversationEmailSetup(session, place, name, close = { settingUp = false }, saved = actions::refresh)
+        }
+    }
     if (move?.offered == true) NessieButton(t("conversation.moveUpdates"), move.send, enabled = !move.busy)
+    val readOnly = access.reader != TriggerReader.Manager
+    val mailboxes = rememberTriggerMailboxes(session, agent.id, live, actions)
     for (trigger in live) key(trigger.id) {
-        TriggerRow(session, trigger, access, actions, agent, false)
+        val opens = access.reader == TriggerReader.Manager || access.reader == TriggerReader.Participant ||
+            access.reader == TriggerReader.Personal && (TriggerFacts.isWatch(trigger) || TriggerFacts.isEmailReceived(trigger))
+        ConversationTriggerRow(
+            session, trigger, runs.firstOrNull { it.text("triggerId") == trigger.id }, readOnly, marksPrivate,
+            mailboxes = mailboxes,
+            onOpen = if (opens) ({ session.open("/admin/automations/triggers/${segment(trigger.id)}") }) else null,
+        )
+        if (access.reader == TriggerReader.Manager) TriggerControls(session, trigger, actions, agent)
     }
     if (completed.isNotEmpty() || pages.page.next != null) NessieSection(title = t("Completed")) {
-        for (trigger in completed) key(trigger.id) {
-            TriggerRow(session, trigger, access, actions, agent, true)
+        for (entry in completed) key(entry.obj("trigger").id) {
+            val trigger = entry.obj("trigger")
+            val opens = access.reader != null && (access.reader != TriggerReader.Personal ||
+                TriggerFacts.isWatch(trigger) || TriggerFacts.isEmailReceived(trigger))
+            ConversationTriggerRow(
+                session, trigger, JSONObject().put("lastOutcome", entry.opt("lastOutcome") ?: JSONObject.NULL), readOnly,
+                marksPrivate, completed = true,
+                onOpen = if (opens) ({ session.open("/admin/automations/triggers/${segment(trigger.id)}") }) else null,
+            )
         }
         pages.page.next?.let { next ->
             NessieLoadMore(if (history.loading) NessiePagingState.Loading else NessiePagingState.More,
@@ -119,10 +166,10 @@ internal fun ConversationTriggers(
     }
 }
 
+/** What somebody who manages the agent can do from the row: start it, and pause or resume it. */
 @Composable
-private fun TriggerRow(
-    session: PageSession, trigger: JSONObject, access: TriggerAccess, actions: PageActions,
-    agent: JSONObject, completed: Boolean,
+private fun TriggerControls(
+    session: PageSession, trigger: JSONObject, actions: PageActions, agent: JSONObject,
 ) {
     val t = session.copy
     val id = segment(trigger.id)
@@ -130,23 +177,10 @@ private fun TriggerRow(
     val type = trigger.text("type")
     val status = trigger.text("status")
     val config = trigger.obj("config")
-    val manager = access.reader == TriggerReader.Manager
-    val opens = manager || access.reader == TriggerReader.Participant ||
-        access.reader == TriggerReader.Personal && (!trigger.isNull("watchState") ||
-            type == "event" && config.cardStrings("events") == listOf("comms.email.received"))
     val navigate = { session.open("/admin/automations/triggers/$id") }
-    val label = trigger.text("name").ifBlank { trigger.text("description").ifBlank { t("Trigger") } }
-    val state = when (status) {
-        "paused" -> "Paused"
-        "error" -> "Failed"
-        "needs_reauthorization" -> "Reauthorise"
-        else -> "Active"
-    }
-    NessieListRow(label, subtitle = t.triggerTimes(trigger), meta = if (completed) null else t(state),
-        accessory = NessieRowAccessory.Chevron.takeIf { opens }, onClick = navigate.takeIf { opens })
-    if (!manager || completed) return
-    val detail = trigger.text("healthDetail")
-    if (detail.isNotBlank() && status in setOf("error", "needs_reauthorization")) NessieNotice(detail, tone = NessieTone.Danger)
+    if (TriggerFacts.managedName(trigger, session.triggerSpeech()) != null) return
+    // A watch that has arrived or ended has nothing left to pause, as on the web.
+    val settled = TriggerFacts.isSettledWatch(trigger)
     if (canStartTrigger(status, type, !config.isNull("sentry"))) {
         var request by remember(id) { mutableStateOf(UUID.randomUUID().toString()) }
         NessieButton(t("Run now"), {
@@ -159,8 +193,8 @@ private fun TriggerRow(
             }
         }, enabled = actions.busy == null)
     }
-    if (status == "needs_reauthorization") NessieLink(t("Reauthorise"), navigate)
-    if (status in setOf("active", "paused", "error")) {
+    if (!settled && status == "needs_reauthorization") NessieLink(t("Reauthorise"), navigate)
+    if (!settled && status in setOf("active", "paused", "error")) {
         val pause = status == "active"
         NessieButton(t(if (pause) "Pause" else "Resume"), {
             actions.submit(id, t("Try again")) {

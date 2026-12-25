@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { RefObject } from 'react'
-import { ScrollView, Text, TextInput, View } from 'react-native'
+import { Text, TextInput, View } from 'react-native'
 import type { TextStyle } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { NessieIconButton } from '../actions/NessieButton'
@@ -9,10 +9,12 @@ import type { NessieMenuItem } from '../actions/NessieMenu'
 import { NessiePageMargin } from '../screens/NessieScreen'
 import { NessieSheet } from '../screens/NessieSheet'
 import type { IconName } from '../theme/icons.generated'
-import { NessieIcon, NessiePressable, NessieText, elevationStyle } from '../theme/primitives'
-import { useNessiePalette } from '../theme/theme'
-import { radius, size, space, typeScale } from '../theme/tokens.generated'
+import { NessieIcon, elevationStyle } from '../theme/primitives'
+import { useNessiePalette, useNessieType } from '../theme/theme'
+import type { TypeRole } from '../theme/text-scale'
+import { radius, size, space } from '../theme/tokens.generated'
 import type { Palette } from '../theme/tokens.generated'
+import { NessieFormatBar } from './NessieFormatBar'
 import { fieldChrome, NessieFormField, NessieTextField } from './NessieTextField'
 import { inlineMarkers, isRichTextLink, RichMarkdown, richTextChange, richTextCommands } from './rich-markdown'
 import type { NessieRichTextCommand, RichEdit, RichSelection } from './rich-markdown'
@@ -37,10 +39,14 @@ export type NessieRichTextState = {
   isFocused: boolean
   /** Internal: the format the next typed character takes. */
   pending: NessieRichTextCommand | undefined
+  /** Internal: the formats the selected words have. */
+  active: ReadonlySet<string>
   /** Internal */
   setFocused: (focused: boolean) => void
   /** Internal */
   setPending: (command: NessieRichTextCommand | undefined) => void
+  /** Internal */
+  setActive: (active: ReadonlySet<string>) => void
   /** Internal: applies a command to the selection of the editor that is mounted. */
   choose: RefObject<(command: NessieRichTextCommand) => void>
 }
@@ -48,8 +54,12 @@ export type NessieRichTextState = {
 export function useNessieRichTextState(): NessieRichTextState {
   const [isFocused, setFocused] = useState(false)
   const [pending, setPending] = useState<NessieRichTextCommand>()
+  const [active, setActive] = useState<ReadonlySet<string>>(new Set())
   const choose = useRef<(command: NessieRichTextCommand) => void>(() => undefined)
-  return useMemo(() => ({ isFocused, pending, setFocused, setPending, choose }), [isFocused, pending])
+  return useMemo(
+    () => ({ isFocused, pending, active, setFocused, setPending, setActive, choose }),
+    [isFocused, pending, active],
+  )
 }
 
 /** The headings have no icon and are written out: H2, H3. */
@@ -58,12 +68,12 @@ const commandIcons: Partial<Record<NessieRichTextCommand, IconName>> = {
   inlineCode: 'code', codeBlock: 'codeBlock', link: 'link',
 }
 
-function richRuns(model: RichMarkdown, palette: Palette) {
+function richRuns(model: RichMarkdown, palette: Palette, type: { title: TypeRole; heading: TypeRole }) {
   const styles: Record<string, TextStyle> = {
     bold: { fontWeight: 'bold' },
     italic: { fontStyle: 'italic' },
-    heading2: typeScale.title,
-    heading3: typeScale.heading,
+    heading2: type.title,
+    heading3: type.heading,
     quote: { color: palette.inkMuted },
     link: { color: palette.link, textDecorationLine: 'underline' },
     inlineCode: { fontFamily: 'monospace', backgroundColor: palette.surfaceRaised },
@@ -99,11 +109,12 @@ export function NessieRichTextEditor(props: {
 }) {
   const { value, onChangeText, label, labels, variant = 'field' } = props
   const palette = useNessiePalette()
+  const type = useNessieType()
   const own = useNessieRichTextState()
   const state = props.state ?? own
-  const { pending, setPending, choose: chooser } = state
+  const { pending, setPending, setActive, choose: chooser } = state
   const model = useMemo(() => new RichMarkdown(value), [value])
-  const runs = useMemo(() => richRuns(model, palette), [model, palette])
+  const runs = useMemo(() => richRuns(model, palette, type), [model, palette, type])
   const input = useRef<TextInput>(null)
   const selection = useRef<RichSelection>({ start: 0, end: 0 })
   const [requested, setRequested] = useState<RichSelection>()
@@ -114,6 +125,7 @@ export function NessieRichTextEditor(props: {
     const caret = { start: next.displayOffset(edit.selection.start), end: next.displayOffset(edit.selection.end) }
     selection.current = caret
     setRequested(caret)
+    setActive(next.active(caret))
     onChangeText(edit.source)
   }
 
@@ -148,20 +160,24 @@ export function NessieRichTextEditor(props: {
       selection={requested}
       onSelectionChange={event => {
         selection.current = event.nativeEvent.selection
+        setActive(model.active(selection.current))
         setRequested(undefined)
       }}
       onChangeText={next => {
         if (next === model.text) return
         const [replaced, inserted] = richTextChange(model.text, next, selection.current)
-        save(model.literalEdit(replaced, inserted, pending && inlineMarkers[pending]))
-        if (inserted) setPending(undefined)
+        const edit = model.literalEdit(replaced, inserted, pending && inlineMarkers[pending])
+        save(edit)
+        if (inserted) {
+          setPending(edit.continues ? richTextCommands.find(one => inlineMarkers[one] === edit.continues) : undefined)
+        }
       }}
       onFocus={() => state.setFocused(true)}
       onBlur={() => state.setFocused(false)}
       selectionColor={palette.link}
       textAlignVertical="top"
       style={[
-        typeScale.body,
+        type.body,
         variant === 'field'
           ? { flex: 1, minHeight: size.controlRegular * 3, paddingVertical: space.s8 }
           : { minHeight: size.controlRegular * 2, padding: 0 },
@@ -213,44 +229,16 @@ export function NessieRichTextEditor(props: {
 /** The formatting buttons themselves, for the row of a field and for the bar of a page. */
 function RichTextCommands(props: { state: NessieRichTextState; labels: NessieRichTextLabels }) {
   const { state, labels } = props
-  const palette = useNessiePalette()
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      keyboardShouldPersistTaps="always"
-      style={{ flexGrow: 0, flexShrink: 1 }}
-    >
-      {richTextCommands.map(command => {
-        const active = state.pending === command
-        const tint = active ? palette.link : palette.ink
-        const icon = commandIcons[command]
-        return (
-          <NessiePressable
-            key={command}
-            feedback="fade"
-            accessibilityLabel={labels.command(command)}
-            accessibilityState={{ selected: active }}
-            onPress={() => state.choose.current(command)}
-            style={{
-              minHeight: size.touchTarget, minWidth: size.touchTarget, alignItems: 'center', justifyContent: 'center',
-            }}
-          >
-            <View
-              style={{
-                width: size.controlCompact, height: size.controlCompact, borderRadius: radius.full,
-                alignItems: 'center', justifyContent: 'center',
-                backgroundColor: active ? palette.accentSoft : 'transparent',
-              }}
-            >
-              {icon
-                ? <NessieIcon name={icon} tint={tint} />
-                : <NessieText variant="bodyStrong" tint={tint}>{command === 'heading2' ? 'H2' : 'H3'}</NessieText>}
-            </View>
-          </NessiePressable>
-        )
-      })}
-    </ScrollView>
+    <NessieFormatBar
+      items={richTextCommands.map(command => ({
+        label: labels.command(command),
+        icon: commandIcons[command],
+        title: command === 'heading2' ? 'H2' : 'H3',
+        isActive: (state.pending === command) !== state.active.has(command),
+        onPress: () => state.choose.current(command),
+      }))}
+    />
   )
 }
 

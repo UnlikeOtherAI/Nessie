@@ -48,7 +48,7 @@
   "designPreview": {
     "title": "Izaberite boje i fontove",
     "text": [
-      "Otvoren dizajn prikazuje parove fontova u redu iznad imejla, a njegove šeme boja kao kolonu tačkica desno. Pritisnite jednu da vidite promenu imejla. <strong>Slike</strong> menjaju delatnost, a na širokom ekranu <strong>Desktop</strong> i <strong>Telefon</strong> prikazuju imejl u oba formata. <strong>Svi dizajni</strong> vraća na spisak."
+      "Otvoren dizajn prikazuje parove fontova u redu iznad imejla, a njegove šeme boja kao kolonu tačkica desno. Pritisnite jednu da vidite promenu imejla. <strong>Slike</strong> menjaju delatnost, a na širokom ekranu <strong>Desktop</strong> i <strong>Telefon</strong> prikazuju imejl u oba formata. <strong>Svi dizajni</strong> vraća na spisak. U aplikacijama za iPhone, iPad i Android umesto toga birajte sa lista <strong>Boje</strong> i <strong>Fontovi</strong> iznad imejla."
     ],
     "figure": {
       "alt": "Biltenski dizajn otvoren na celom ekranu, sa četiri para fontova iznad, šest tačkica boja na desnoj ivici i dugmetom Koristi ovaj dizajn.",
@@ -94,8 +94,8 @@
     "text": [
       "Alat za izradu ima 31 blok u šest grupa. Prevucite jedan u imejl ili pritisnite da ga dodate posle izabranog bloka. Izaberite blok u imejlu da promenite njegove reči i podešavanja.",
       "У блоку текста означите речи и користите траку са алаткама да их форматирате или додате везу.",
-      "На телефону превуците прстом у страну у прегледу за рачунар да бисте видели целу ширину поруке.",
-      "Ако аутоматско чување на Android-у не успе када додирнете Назад, можете да покушате поново, одбаците измене или наставите са уређивањем.",
+      "U pregledaču na telefonu prevucite u stranu u pregledu za računar da vidite celu širinu imejla. U aplikacijama za iPhone, iPad i Android <strong>Desktop</strong> prikazuje celu širinu, umanjenu da stane na ekran.",
+      "U aplikacijama za iPhone, iPad i Android uređujete direktno na imejlu. Dodirnite blok da ga izaberete i pišite u naslovima, tekstu i dugmadima tamo gde se nalaze. Plus iznad ili ispod izabranog bloka dodaje novi blok na to mesto. Zadržite blok i prevucite ga da ga pomerite ili koristite traku pri dnu ekrana: <strong>Opozovi</strong>, <strong>Ponovi</strong>, <strong>Pomeri gore</strong>, <strong>Pomeri dole</strong> i <strong>Izmeni</strong> za podešavanja bloka. Meni na traci duplira ili uklanja blok i premešta ga u karticu, kolone ili traku pored njega. <strong>Struktura</strong> navodi sve blokove, a dodir na blok otvara njegova podešavanja.",
       "Ако је неко други уредио нацрт, учитајте новију верзију. Потврдите само ако желите да одбаците несачуване измене.",
       "Ако тим још није изабрао фасциклу за слике, у уређивачу отворите подешавања билтена и изаберите фасциклу."
     ],
@@ -178,7 +178,7 @@
       "Idite na <strong>Bilten</strong> › <strong>Obrasci za prijavu</strong> i pritisnite <strong>Novi obrazac za prijavu</strong>.",
       "Izaberite listu u koju se ljudi pridružuju pod <strong>Ljudi se pridružuju</strong> — ili dozvolite da obrazac ima sopstvenu novu listu — i <strong>Jezik</strong>. Pritisnite <strong>Napravi obrazac</strong>.",
       "Na kartici <strong>Obrazac</strong>, napišite šta obrazac kaže, dodajte polje za ime ili prezime ako želite, izaberite <strong>Izgled</strong> i izaberite sanduče sa kog dolazi imejl za potvrdu.",
-      "Pod <strong>Dodajte na svoj sajt</strong>, pritisnite <strong>Kopiraj kod</strong> i nalepite ga na svoj sajt, ili podelite <strong>Link do obrasca</strong> koji Nessie hostuje. На Android-у са овог екрана можете да поделите и објављену везу."
+      "Pod <strong>Dodajte na svoj sajt</strong>, pritisnite <strong>Kopiraj kod</strong> i nalepite ga na svoj sajt, ili podelite <strong>Link do obrasca</strong> koji Nessie hostuje."
     ],
     "after": [
       "Svaka prijava se potvrđuje imejlom pre nego što se računa, pa niko ne može biti dodat zato što neko drugi ukuca njegovu adresu. Kartica <strong>Prijave</strong> prikazuje svaku, označava lažne ili sumnjive i može ponovo da pošalje potvrdu.",

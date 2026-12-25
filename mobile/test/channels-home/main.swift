@@ -5,6 +5,10 @@ import Foundation
 // (docs/plans/2026-11-26-native-channels-home.md); no simulator.
 
 func L(_ key: String) -> String { key }
+func localizedText(_ key: String, table: String) -> String { key }
+enum ChatTranscript {
+  static func relative(_ text: String) -> String? { text }
+}
 func chatDate(_ text: String) -> Date? {
   try? Date.ISO8601FormatStyle(includingFractionalSeconds: true).parse(text)
 }

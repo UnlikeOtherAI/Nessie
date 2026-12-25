@@ -60,9 +60,18 @@ struct ReachOutboxContextSection: View {
   let path: String
   let navigate: (String) -> Void
   @State private var historyOpen = false
-  @State private var reasonOpen = true
-  @State private var findingsOpen = true
-  @State private var evidenceOpen = true
+  /// The reasoning parts this device keeps folded (`outbox-folds.ts`); none at first.
+  @AppStorage("nessie.comms.outboxFoldsClosed") private var closedFolds = ""
+
+  private func foldOpen(_ name: String) -> Binding<Bool> {
+    Binding(
+      get: { !closedFolds.split(separator: ",").contains(Substring(name)) },
+      set: { open in
+        var closed = closedFolds.split(separator: ",").map(String.init).filter { $0 != name }
+        if !open { closed.append(name) }
+        closedFolds = closed.joined(separator: ",")
+      })
+  }
 
   private var status: String { item["status"].text }
   private var agentName: String { item["agent"].label }
@@ -142,7 +151,7 @@ struct ReachOutboxContextSection: View {
             let reasonTitle = agentName.isEmpty
               ? reachText("b.brief.title")
               : reachText("b.brief.reasonBy", ["agent": agentName])
-            NessieDisclosure(reasonTitle, isExpanded: $reasonOpen) {
+            NessieDisclosure(reasonTitle, isExpanded: foldOpen("reason")) {
               HStack(alignment: .top, spacing: NessieSpace.s12) {
                 if !agentName.isEmpty {
                   NessieAvatar(name: agentName, size: .sm)
@@ -157,7 +166,7 @@ struct ReachOutboxContextSection: View {
             }
           }
           if !findings.isEmpty {
-            NessieDisclosure(reachText("b.brief.findings"), isExpanded: $findingsOpen) {
+            NessieDisclosure(reachText("b.brief.findings"), isExpanded: foldOpen("findings")) {
               VStack(alignment: .leading, spacing: NessieSpace.s8) {
                 ForEach(findings, id: \.self) { finding in
                   let text = finding["text"].text
@@ -187,7 +196,7 @@ struct ReachOutboxContextSection: View {
           if !evidence.isEmpty {
             NessieDisclosure(
               reachText("b.brief.evidence", ["count": "\(evidence.count)"]),
-              isExpanded: $evidenceOpen
+              isExpanded: foldOpen("evidence")
             ) {
               VStack(spacing: NessieSpace.s0) {
                 ForEach(evidence, id: \.id) { entry in

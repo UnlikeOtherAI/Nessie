@@ -6,6 +6,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import type { ExecutorAccessViewResponse } from '@nessie/schemas'
 
+import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
 import { ExecutorReachableFolders } from '../src/components/features/executors/ExecutorReachableFolders'
 import { ExecutorPermittedPrograms } from '../src/components/features/executors/ExecutorPermittedPrograms.js'
 import { ExecutorReviewedPolicy } from '../src/components/features/executors/ExecutorReviewedPolicy.js'
@@ -14,6 +15,8 @@ import { ExecutorReviewedPolicy } from '../src/components/features/executors/Exe
  * page offers no machine-permission review, even for older reports. */
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
+await initializeLocalization()
+await i18n.changeLanguage('en-GB')
 
 const executorId = '00000000-0000-4000-8000-0000000000e1'
 

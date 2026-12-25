@@ -1,6 +1,6 @@
 import './finder.css'
 import { FinderBulkSelection } from './FinderBulkSelection'
-import { useFinderWireframes } from './useFinderWireframes'
+import { useFinderDesigns } from './useFinderDesigns'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { Fragment, useCallback, useEffect, useMemo, useReducer, useState } from 'react'
 import { useLocation } from 'react-router-dom'
@@ -170,7 +170,7 @@ export const DocumentsFinder = ({
       { browseTo, openPagePath: knowledge.openPagePath, pagePath },
     )
 
-  const wireframes = useFinderWireframes(selectedSpaceId,
+  const designs = useFinderDesigns(selectedSpaceId,
     page => knowledge.openPageDeepLink({ pageId: page.id, spaceId: page.spaceId }))
   const spreadsheets = useFinderSpreadsheets({
     openPagePath: knowledge.openPagePath,
@@ -211,7 +211,8 @@ export const DocumentsFinder = ({
     onCreateDocument: (parentPageId) => knowledge.openCreate(parentPageId),
     onSelectDocuments: activeLevel && activeRows.length > 0 ? () => setBulkOpen(true) : undefined,
     onCreateRootFolder,
-    onCreateWireframe: spaceCanWrite ? wireframes.openCreate : undefined,
+    onCreateWebsite: spaceCanWrite ? designs.openWebsite : undefined,
+    onCreateWireframe: spaceCanWrite ? designs.openWireframe : undefined,
     onCreateSpreadsheet: spaceCanWrite ? spreadsheets.openCreate : undefined,
     onCreateTable: tablesOn ? newTable.openCreate : undefined,
     onOpenSettings: () => onOpenSettings(
@@ -251,7 +252,8 @@ export const DocumentsFinder = ({
     onOpenArchive: openArchive, onUnarchive: unarchiveById,
     onOpenRoot: (row) => (row.kind === 'space' && row.role === 'agent' ? openAgentHome(row.space) : openRootRow(row)),
     onCreateRootFolder,
-    onCreateWireframe: spaceCanWrite ? wireframes.openCreate : undefined,
+    onCreateWebsite: spaceCanWrite ? designs.openWebsite : undefined,
+    onCreateWireframe: spaceCanWrite ? designs.openWireframe : undefined,
     onCreateSpreadsheet: spaceCanWrite ? spreadsheets.openCreate : undefined,
     onCreateTable: tablesOn ? newTable.openCreate : undefined,
     onImportSpreadsheet: spaceCanWrite ? spreadsheets.openImport : undefined,
@@ -367,7 +369,7 @@ export const DocumentsFinder = ({
       : buildFinderFolderColumns({ knowledge, levels, rowsIn, single, orgScope, actions,
         agentOpenAction, statusBar, backToAgents, backToRoot, resizeFor, spaceCanWrite, activeKey,
         creatingFolderIn, openNewFolderIn, closeNewFolder, dispatch, drag, openPageIn, pagesQuery,
-        submitFolder, menus, uploads, selection, siblingSpaces, spreadsheets, wireframes,
+        submitFolder, menus, uploads, selection, siblingSpaces, spreadsheets, designs,
         onOpenTables: scopeProjectId && tablesOn
           ? () => void navigate(projectTablesPath(scopeProjectId)) : undefined })),
   ]
@@ -420,7 +422,8 @@ export const DocumentsFinder = ({
               folderName={activeLevel.title} target={{ parentPageId: activeParentPageId, spaceId: selectedSpaceId }}
               onCreateFolder={spaceCanWrite ? () => openNewFolderIn(activeLevel.key) : undefined}
               onCreateDocument={spaceCanWrite ? () => knowledge.openCreate(activeParentPageId) : undefined}
-              onCreateWireframe={spaceCanWrite ? () => wireframes.openCreate(activeParentPageId) : undefined}
+              onCreateWebsite={spaceCanWrite ? () => designs.openWebsite(activeParentPageId) : undefined}
+              onCreateWireframe={spaceCanWrite ? () => designs.openWireframe(activeParentPageId) : undefined}
               onCreateSpreadsheet={spaceCanWrite ? () => spreadsheets.openCreate(activeParentPageId) : undefined}
               uploads={uploads} /> : undefined}
             onOpenAgent={openAgentHome} projectId={scope.kind === 'project' ? scope.projectId : undefined}
@@ -464,7 +467,7 @@ export const DocumentsFinder = ({
               activeColumn={displayedColumns.length - 1}
               columns={displayedColumns.map((column, index) => index === displayedColumns.length - 1
                 ? <Fragment key="finder-overlays">{column}{archiveDialog}{menus.dialogs}{bulkDialog}
-                    {wireframes.dialog}{spreadsheets.dialogs}{uploads.importDialogs}</Fragment> : column)}
+                    {spreadsheets.dialogs}{uploads.importDialogs}</Fragment> : column)}
               columnWidths={displayedColumnSlots.map(widthFor)}
               stageScope="knowledge"
             />
@@ -481,11 +484,11 @@ export const DocumentsFinder = ({
         uploads={uploads}
       />
       <UploadLeaveGuard queue={uploads.queue} />
-      {treeView || listView ? <>{wireframes.dialog}{spreadsheets.dialogs}{uploads.importDialogs}</> : null}
+      {treeView || listView ? <>{spreadsheets.dialogs}{uploads.importDialogs}</> : null}
       {treeView || listView ? <>{menus.dialogs}{bulkDialog}</> : null}
       {treeView || listView ? archiveDialog : null}
       {transfers.prompt}
-      {newTable.dialog}
+      {newTable.dialog}{designs.dialog}
     </div>
   )
 }

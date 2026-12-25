@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { compactNativeTabNavigationState } from './compact-native-tab-navigation'
-import type { NativeTabNavigationState } from './native-shell-layout'
+import {
+  compactNativeTabNavigationState, createNativeTabNavigationState, type NativeTabNavigationState,
+} from './compact-native-tab-navigation'
+import { TABS } from './tabs'
 
 const state: NativeTabNavigationState = {
   index: 1,
@@ -30,4 +32,12 @@ test('iPhone keeps Clients direct and aggregates overflow attention on native Mo
 test('Admin and Search select More without changing their shared destination indices', () => {
   assert.equal(compactNativeTabNavigationState({ ...state, index: 4 }, 'More').index, 4)
   assert.equal(compactNativeTabNavigationState({ ...state, index: 5 }, 'More').index, 4)
+})
+
+test('a badge belongs to its own tab, and a tab with nothing unread has none', () => {
+  const { routes } = createNativeTabNavigationState(0, { channels: 3, comms: 4, projects: 2, knowledge: 0 }, TABS)
+  assert.deepEqual(routes.map((route) => [route.key, route.badge]), [
+    ['channels', '3'], ['comms', '4'], ['projects', '2'], ['knowledge', undefined],
+    ['admin', undefined], ['search', undefined],
+  ])
 })

@@ -4,112 +4,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import org.json.JSONObject
 import works.nessie.ui.*
+import java.time.Instant
 import java.util.UUID
 
-internal data class DevLocalThread(val machine: JSONObject, val thread: JSONObject) {
-    val target get() = "/dev/t3/${segment(machine.text("executorId"))}/${segment(thread.id)}"
-    val open get() = section !in setOf("archived", "settled", "snoozed")
-    val section: String get() {
-        for (key in listOf("archived", "settled", "snoozed", "pinned", "working")) {
-            if (thread.optBoolean(key) || thread.text("section") == key) return key
-        }
-        if (thread.optBoolean("running")) return "working"
-        return thread.obj("group").text("name").let { if (it.isEmpty()) "active" else "group:$it" }
-    }
-}
-
-/** Every computer's last known T3 list. A computer that is not answering keeps the one it sent. */
-@Composable
-internal fun devT3Lists(session: PageSession, machine: String?, actions: PageActions): Read<JSONObject> {
-    val path = cardQuery("$DEV_API/machines/t3-sessions", "executorId" to machine.orEmpty())
-    var revision by remember(session.route.owner) { mutableIntStateOf(0) }
-    val read = devSnapshotRead(session, path, actions.version + revision) {
-        session.page(path)
-    }
-    // The Work feed already refreshes these rows. Poll faster only until the first snapshot arrives.
-    val waiting = read.value?.rows("data").orEmpty().any {
-        it.optBoolean("enabled") && it.optBoolean("available") &&
-            (it.isNull("snapshot") || it.optBoolean("refreshing"))
-    }
-    if (waiting) RefreshVisiblePage(session, read.loading, 3_000L) { revision++ }
-    return read
-}
-
-internal fun devT3Threads(lists: JSONObject?): List<DevLocalThread> = lists?.rows("data").orEmpty().filter {
-    it.optBoolean("enabled") && !it.optBoolean("serviceOnly") && it.text("executorId").isNotBlank()
-}.flatMap { machine ->
-    machine.obj("snapshot").rows("rows").filter { it.id.isNotBlank() }.map { DevLocalThread(machine, it) }
-}.sortedByDescending { it.thread.text("updatedAt") }.distinctBy { it.target }
-
-/** Why there is no row to show, most useful reason first. */
-private fun devT3Empty(lists: List<JSONObject>): String {
-    val shown = lists.filter { it.optBoolean("enabled") && !it.optBoolean("serviceOnly") }
-    val answering = shown.filter { it.optBoolean("available") }
-    return when {
-        shown.isEmpty() -> if (lists.any { it.optBoolean("enabled") }) "executors.localT3.serviceOnly" else "nav.t3Off"
-        answering.any { it.isNull("snapshot") } -> "executors.localT3.waiting"
-        answering.isEmpty() -> "executors.localT3.paused"
-        else -> "executors.localT3.empty"
-    }
-}
-
-@Composable
-internal fun DevT3Sessions(session: PageSession, machine: String?, actions: PageActions) =
-    DevT3Rows(session, devT3Lists(session, machine, actions), actions)
-
-@Composable
-internal fun DevT3Rows(session: PageSession, read: Read<JSONObject>, actions: PageActions) {
-    if (read.failed) NessieErrorState(session.copy("dev.t3.loadError"), onRetry = actions::refresh,
-        layout = NessieStateLayout.Inline)
-    if (read.loading && read.value == null) NessieSpinner(label = session.copy("Loading…"))
-    val threads = devT3Threads(read.value)
-    if (threads.isEmpty()) read.value?.let {
-        NessieText(session.dev(devT3Empty(it.rows("data"))), Modifier.padding(horizontal = NessieSpace.s16),
-            color = NessieColorRole.InkMuted)
-    }
-
-    val groups = threads.map { it.section }.filter { it.startsWith("group:") }.distinct()
-    (listOf("pinned", "active", "working") + groups + listOf("snoozed", "settled", "archived")).forEach { group ->
-        val rows = threads.filter { it.section == group }
-        if (rows.isNotEmpty()) key(group) {
-            var expanded by remember { mutableStateOf(group !in setOf("snoozed", "archived", "settled")) }
-            var limit by remember { mutableIntStateOf(25) }
-            val list: @Composable () -> Unit = {
-                val shown = if (group == "settled") rows.take(limit) else rows
-                NessieSection { shown.forEach { DevT3Row(session, it) } }
-                if (shown.size < rows.size) NessieButton(session.copy("Load more"), onClick = { limit += 25 })
-            }
-            if (group == "active") list() else {
-                val label = when {
-                    group.startsWith("group:") -> group.substringAfter(":")
-                    group == "pinned" || group == "archived" -> session.dev("t3Organize.$group")
-                    else -> session.copy("dev.t3.group.$group")
-                }
-                NessieDisclosure(label, expanded, { expanded = it }, detail = rows.size.toString()) { list() }
-            }
-        }
-    }
-}
-
-@Composable
-private fun DevT3Row(session: PageSession, item: DevLocalThread) {
-    val thread = item.thread
-    val status = thread.text("status").ifEmpty { if (thread.optBoolean("running")) "working" else "ready" }
-    val pulls = thread.optInt("pullRequestCount")
-    NessieListRow(thread.text("title").ifBlank { session.copy("dev.t3.untitled") },
-        subtitle = devDetails(session.copy("dev.t3.status.$status"), item.machine.text("label"),
-            thread.text("projectTitle"), thread.text("branch"), thread.text("provider"), thread.text("model"),
-            if (pulls > 0) session.copy("dev.t3.pullRequests", pulls) else ""),
-        subtitleLines = Int.MAX_VALUE, meta = session.copy.date(thread.text("updatedAt")),
-        accessory = NessieRowAccessory.Chevron, onClick = { session.open(item.target) })
-}
-
-private data class DevSteer(val id: String, val text: String, val at: String, val notified: Boolean)
+/** A message this screen sent and has not read back yet. It is a steer only when a run was working. */
+private data class DevSteer(
+    val id: String, val text: String, val at: String, val steered: Boolean, val notified: Boolean,
+)
 
 @Composable
 internal fun DevT3(session: PageSession, machine: String, thread: String) {
@@ -123,14 +28,20 @@ private fun DevSession(
     session: PageSession, machine: String, thread: String, path: String, store: ClientDraftStore, saved: JSONObject?,
 ) {
     val actions = rememberActions()
-    val read = devRead(session, path, actions) { 10_000L }
-    val detail = read.value
+    val read = devRead(session, path, actions) { value ->
+        val live = setOf("preparing", "running", "starting", "queued", "waiting")
+        if (value.rows("runs").any { it.text("status") in live }) 3_500L else 8_000L
+    }
+    var earlierDetail by remember(session.route.owner, path) { mutableStateOf<JSONObject?>(null) }
+    LaunchedEffect(read.value) { if (read.value != null) earlierDetail = null }
+    val detail = earlierDetail ?: read.value
     val current = detail?.obj("session")
     val run = detail?.rows("runs")?.lastOrNull {
         it.text("status") in setOf("preparing", "starting", "running", "waiting")
     }?.id?.takeIf { it.isNotBlank() }
     val context = androidx.compose.ui.platform.LocalContext.current
-    val title = current?.text("title")?.ifBlank { null } ?: session.copy("dev.t3.title")
+    val title = detail?.obj("thread")?.text("title")?.ifBlank { null }
+        ?: current?.text("title")?.ifBlank { null } ?: session.dev("t3Session.defaultTitle")
     val canSend = detail?.optBoolean("canSend") == true && !read.failed
     val launching = detail?.obj("launchingAgent")?.text("name").orEmpty()
     var draft by remember { mutableStateOf(saved?.text("message").orEmpty()) }
@@ -156,15 +67,18 @@ private fun DevSession(
         store.enqueueEdit(JSONObject())
     }
     NessieScreen(scrolls = false, topBar = {
-        NessieTopBar(title = title, leading = NessieBarLeading.Back { session.emit("back") })
+        PageTopBar(title = title, leading = NessieBarLeading.Back { session.emit("back") })
     }, bottomBar = {
         if (detail != null) NessieCard {
             if (providers.isNotEmpty() && chosen != null) {
-                val index = providers.indexOf(chosen).toString()
-                DevChoice(session.copy("dev.t3.provider"), index,
-                    providers.mapIndexed { i, value -> i.toString() to devDetails(value.first, value.second) },
-                    canSend && actions.busy == null) {
-                    selection = providers[it.toInt()]
+                val options = providers.map { value ->
+                    val label = detail.rows("providers").firstOrNull { it.text("provider") == value.first }
+                        ?.text("label").orEmpty()
+                    LeadingOption(value, t3ProviderName(value.first, label), t3ProviderLeading(value.first),
+                        value.second.ifBlank { null })
+                }
+                LeadingPicker(session.copy("dev.t3.provider"), chosen, options, canSend && actions.busy == null) {
+                    selection = it
                     if (pendingChoice != selection) discardAttempt()
                 }
             }
@@ -180,7 +94,11 @@ private fun DevSession(
                     draft = value
                 }
             },
-                session.copy(if (canSend) "dev.t3.ask" else "dev.t3.readOnly"),
+                session.dev("t3Session." + when {
+                    canSend -> if (run == null) "askAnything" else "steerPlaceholder"
+                    detail.optBoolean("bridgeReady") -> "ticketPlaceholder"
+                    else -> "readOnlyPlaceholder"
+                }),
                 canSend = enabled && draft.isNotBlank() && draft.trim().length <= 32_000, isBusy = actions.busy != null, onSend = {
                 if (!enabled || draft.isBlank() || draft.trim().length > 32_000) return@NessieComposer
                 val choice = chosen ?: return@NessieComposer
@@ -199,7 +117,7 @@ private fun DevSession(
                     if (!result.optBoolean("delivered")) throw PageFailure("STEER_NOT_DELIVERED")
                     store.clear()
                     sent = sent + DevSteer("nessie-$actionId", text, result.text("steeredAt"),
-                        result.optInt("notifiedAgents") > 0)
+                        payload.text("targetRunId").isNotEmpty(), result.optInt("notifiedAgents") > 0)
                     draft = ""
                     attempt = null
                     actions.refresh()
@@ -208,15 +126,16 @@ private fun DevSession(
         }
     }) {
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
-        DevReadResult(session, read, actions, "log.loadError") { data ->
+        val effectiveRead = if (earlierDetail != null) read.copy(value = earlierDetail) else read
+        DevReadResult(session, effectiveRead, actions, "log.loadError") { data ->
             val item = data.obj("session")
             val label = data.text("machineLabel")
             val environment = data.text("environmentId")
             val cursor = if (data.optBoolean("hasMoreHistory")) data.text("historyCursor") else ""
             val earlier = {
                 actions.submit("history", session.dev("log.loadError")) {
-                    DevSnapshots.earlier(context, session, path, cursor, environment)
-                    actions.refresh()
+                    val updated = DevSnapshots.earlier(context, session, path, cursor, environment)
+                    if (updated != null) earlierDetail = updated else actions.refresh()
                 }
             }
             val messages = data.rows("messages")
@@ -231,7 +150,8 @@ private fun DevSession(
             key(path, environment) {
                 DevT3History(cursor, actions, earlier) {
                     items(pending.filterNot { it.id in received }.asReversed(), key = { "sent:" + it.id }) { entry ->
-                        DevT3Message(session, entry.text, entry.at, true, devDetails(session.copy("dev.t3.steer"),
+                        DevT3Message(session, entry.text, entry.at, true, devDetails(
+                            if (entry.steered) session.copy("dev.t3.steer") else "",
                             if (entry.notified && launching.isNotEmpty()) session.copy("dev.t3.notified", launching) else ""))
                     }
                     if (items.isNotEmpty()) items(items.asReversed(), key = ::devItemKey) { row ->
@@ -243,10 +163,13 @@ private fun DevSession(
                         }
                     }
                     else items(messages.asReversed(), key = { "message:" + it.id }) { message ->
-                        DevT3Message(session, message.text("text"), message.text("at"), message.text("kind") == "user", "")
+                        if (message.text("kind") == "status") {
+                            NessieText(message.text("text"), role = NessieTextRole.Caption)
+                        } else DevT3Message(
+                            session, message.text("text"), message.text("at"), message.text("kind") == "user", "")
                     }
                     if (items.isEmpty() && messages.isEmpty() && pending.isEmpty()) item {
-                        NessieText(session.copy(if (canSend) "dev.t3.emptyWritable" else "dev.t3.emptyReadOnly", label))
+                        NessieText(devEmptyThread(session, data, canSend, read.failed))
                     }
                     if (cursor.isNotBlank()) item(key = "history") {
                         NessieLoadMore(
@@ -256,8 +179,12 @@ private fun DevSession(
                     }
                     item(key = "controls") {
                         Column(verticalArrangement = Arrangement.spacedBy(NessieSpace.s16)) {
-                            CardText(devDetails(item.text("projectTitle"), label))
-                            if (item.optBoolean("canOrganize") && !read.failed) DevT3Tools(session, path, item, actions)
+                            CardText(devDetails(item.text("projectTitle"),
+                                session.dev("t3Session.drawers.onMachine", "machine" to label),
+                                devStanding(session, item)))
+                            if (item.optBoolean("canOrganize") && !read.failed) DevOrganizeMenu(
+                                session, DevOrganizeSubject.thread(machine, item, label, title), actions,
+                                moved = actions::refresh)
                             NessieButtonRow {
                                 listOf("terminal", "branches", "workspace").forEach { name ->
                                     NessieButton(session.copy("dev.t3.$name"), onClick = { drawer = if (drawer == name) "" else name })
@@ -283,6 +210,7 @@ private fun DevSession(
                                     }
                                     "workspace" -> {
                                         CardText(item.text("projectTitle"))
+                                        CardText(data.obj("thread").text("worktreePath"))
                                         CardLink(session, session.copy("dev.t3.openFiles"), external)
                                     }
                                 }
@@ -301,9 +229,40 @@ private fun DevSession(
     }
 }
 
-@Composable
-internal fun DevT3Message(session: PageSession, text: String, at: String, user: Boolean, meta: String) {
-    val author = session.copy(if (user) "You" else "dev.t3.title")
-    NessieMessageRow(author, session.copy.date(at), avatar = { NessieAvatar(author) },
-        note = meta.ifBlank { null }, content = { SelectionContainer { CardText(text) } })
+/** Said only when the session is off the working shelves, as on the web. */
+private fun devStanding(session: PageSession, row: JSONObject) = when {
+    row.optBoolean("archived") || row.text("section") == "archived" -> session.dev("t3Organize.archived")
+    devInstant(row.text("snoozedUntil"))?.isAfter(Instant.now()) == true -> session.dev("t3Session.shelves.snoozed")
+    row.optBoolean("settled") || row.text("settledAt").isNotEmpty() -> session.dev("t3Organize.settled")
+    else -> ""
+}
+
+/**
+ * The catalogue key for why a computer's T3 Code could not be read, from the code the server sends with
+ * its English sentence. A code with no words of its own, or no code, says the general one.
+ */
+internal fun devBridgeReason(code: String) = "native.bridge." + when (code) {
+    "bridge_unavailable" -> "unavailable"
+    "t3_offline" -> "offline"
+    "disabled" -> "disabled"
+    "bridge_timeout" -> "timeout"
+    "bridge_busy" -> "busy"
+    "bridge_disconnected" -> "changed"
+    "not_found" -> "missing"
+    else -> "failed"
+}
+
+/** What an empty conversation says: why the computer cannot be read, else what may be done here. */
+private fun devEmptyThread(session: PageSession, data: JSONObject, canSend: Boolean, failed: Boolean): String {
+    val machine = "machine" to data.text("machineLabel")
+    val agent = data.obj("launchingAgent").text("name")
+    return when {
+        failed -> session.dev("detail.historyFailed")
+        data.text("bridgeError").isNotEmpty() -> session.dev(devBridgeReason(data.text("bridgeErrorCode")))
+        canSend && agent.isNotEmpty() ->
+            session.dev("t3Session.steering.connectedWithAgent", machine, "agent" to agent)
+        canSend -> session.dev("t3Session.steering.connected", machine)
+        data.optBoolean("bridgeReady") -> session.dev("t3Session.ticketPlaceholder")
+        else -> session.dev("t3Session.steering.readOnlyInfo", machine)
+    }
 }

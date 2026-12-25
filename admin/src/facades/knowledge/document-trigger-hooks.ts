@@ -19,7 +19,7 @@ export const reviewablePageIds = (
     .map((row) => row.id)
     .sort()
 
-const useSpaceDocumentTriggers = (spaceId: string | undefined, pageIds: string) =>
+export const useSpaceDocumentTriggers = (spaceId: string | undefined, pageIds: string) =>
   useApiQuery<SpaceDocumentTriggersRecord>({
     enabled: Boolean(spaceId),
     path: withQueryParams(`/api/v1/knowledge/spaces/${encodeURIComponent(spaceId ?? '')}/document-triggers`, {

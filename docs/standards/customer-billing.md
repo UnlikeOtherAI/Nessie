@@ -299,13 +299,12 @@ invoices. See the [billing evaluations](../testing/billing-evaluation.md).
 The iOS app and the Mac App Store build of Nessie Desktop show no purchase
 control. Apple requires its own in-app purchase for anything bought inside an
 app (App Store guideline 3.1.1), and UOA sells Nessie's credits, plans and
-add-ons, so those apps leave buying to the web. `isAppStoreApp()`
-(`admin/src/lib/app-store-app.ts`) is the one check. It reads two structural
-facts the shells publish before the admin loads: the iOS app's
-`window.__nessieNativeShell.platform` inside the React Native WebView, and the
-Mac App Store build's `window.__nessieAppStore`, which only the `app-store`
-Cargo feature in `tauri:build:appstore` sets. The web, the Developer ID Mac
-app and Android keep every purchase.
+add-ons, so those apps leave buying to the web. The iOS app omits purchase controls directly in its native SwiftUI screens
+(`Admin/Org/OrgBilling.swift`, `Admin/Advanced/AdvancedCloudBrowsers.swift`),
+while the web admin uses `isAppStoreApp()` (`admin/src/lib/app-store-app.ts`),
+which checks the Mac App Store build's `window.__nessieAppStore` (set only by
+the `app-store` Cargo feature in `tauri:build:appstore`). The web, the
+Developer ID Mac app and Android keep every purchase.
 
 Inside an App Store app the billing page keeps the balance, usage, plan,
 statements, invoices and cancellation, and drops Buy credits, automatic

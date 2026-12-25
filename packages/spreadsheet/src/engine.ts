@@ -57,6 +57,8 @@ export interface SpreadsheetEngineModel {
    *  both actually expose, so this writes a matrix anchored at (row, column).
    *  It moves the model's selected view and puts it back. */
   setRangeStyles(sheet: number, row: number, column: number, styles: SpreadsheetCellStyle[][]): void
+  /** Draws or removes edges. The neighbours' touching edges are kept in step. */
+  setRangeBorder(sheet: number, range: SpreadsheetSelection, area: SpreadsheetBorderArea): void
   rangeClear(kind: 'all' | 'contents' | 'formatting', sheet: number, range: SpreadsheetSelection): void
   insertRows(sheet: number, row: number, count: number): void
   deleteRows(sheet: number, row: number, count: number): void
@@ -88,6 +90,15 @@ export interface SpreadsheetEngineModel {
   moveSheet(sheet: number, newIndex: number): void
   hideSheet(sheet: number): void
   unhideSheet(sheet: number): void
+  /** The copy lands right after its source, under a name the engine picks. */
+  duplicateSheet(sheet: number): void
+  setSheetColor(sheet: number, color: string | null): void
+}
+
+/** `item` in the engine's own words; `type` says which edges of the range get it. */
+export interface SpreadsheetBorderArea {
+  item: { style: string; color: string }
+  type: 'All' | 'Outer' | 'Inner' | 'Top' | 'Right' | 'Bottom' | 'Left' | 'None'
 }
 
 export class SpreadsheetEngineError extends Error {
@@ -157,7 +168,6 @@ interface RawNodeModel {
   getSelectedView(): { sheet: number; row: number; column: number; range: [number, number, number, number] }
   setSelectedSheet(sheet: number): void
   setSelectedCell(row: number, column: number): void
-  setSelectedRange(r0: number, c0: number, r1: number, c1: number): void
   getRowHeight(sheet: number, row: number): number
   getColumnWidth(sheet: number, column: number): number
   rangeClearAll(sheet: number, r0: number, c0: number, r1: number, c1: number): void
@@ -183,6 +193,16 @@ interface RawNodeModel {
   moveSheet(sheet: number, newIndex: number): void
   hideSheet(sheet: number): void
   unhideSheet(sheet: number): void
+  duplicateSheet(sheet: number): void
+  setSheetColor(sheet: number, color?: string): void
+  setAreaWithBorder(
+    sheet: number,
+    startRow: number,
+    startColumn: number,
+    endRow: number,
+    endColumn: number,
+    area: SpreadsheetBorderArea,
+  ): void
 }
 
 interface RawWasmArea {
@@ -202,6 +222,7 @@ interface RawWasmModel
     | 'rangeClearAll'
     | 'rangeClearContents'
     | 'rangeClearFormatting'
+    | 'setAreaWithBorder'
   > {
   getRowsWithData(sheet: number, column: number): Int32Array
   getColumnsWithData(sheet: number, row: number): Int32Array
@@ -210,6 +231,7 @@ interface RawWasmModel
   rangeClearAll(range: RawWasmArea): void
   rangeClearContents(range: RawWasmArea): void
   rangeClearFormatting(range: RawWasmArea): void
+  setAreaWithBorder(range: RawWasmArea, area: SpreadsheetBorderArea): void
 }
 
 const areaOf = (sheet: number, range: SpreadsheetSelection): RawWasmArea => ({
@@ -253,6 +275,7 @@ export function wrapNodeModel(raw: RawNodeModel): SpreadsheetEngineModel {
       raw.setSelectedSheet(view.sheet)
       raw.setSelectedCell(view.row, view.column)
     },
+    setRangeBorder: (s, range, area) => raw.setAreaWithBorder(s, range.r0, range.c0, range.r1, range.c1, area),
     rangeClear: (kind, s, range) => {
       const call =
         kind === 'all' ? raw.rangeClearAll : kind === 'contents' ? raw.rangeClearContents : raw.rangeClearFormatting
@@ -282,6 +305,8 @@ export function wrapNodeModel(raw: RawNodeModel): SpreadsheetEngineModel {
     moveSheet: (s, index) => raw.moveSheet(s, index),
     hideSheet: (s) => raw.hideSheet(s),
     unhideSheet: (s) => raw.unhideSheet(s),
+    duplicateSheet: (s) => raw.duplicateSheet(s),
+    setSheetColor: (s, color) => raw.setSheetColor(s, color ?? undefined),
   }
 }
 
@@ -319,6 +344,7 @@ export function wrapWasmModel(raw: RawWasmModel, scanColumns = 200): Spreadsheet
       if (path === 'num_fmt') assertSupportedNumberFormatLiterals(value)
       raw.updateRangeStyle(areaOf(s, range), path, value)
     },
+    setRangeBorder: (s, range, area) => raw.setAreaWithBorder(areaOf(s, range), area),
     rangeClear: (kind, s, range) => {
       const area = areaOf(s, range)
       if (kind === 'all') raw.rangeClearAll(area)

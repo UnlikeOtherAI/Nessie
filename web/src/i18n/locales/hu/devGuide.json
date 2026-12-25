@@ -10,7 +10,7 @@
       "Nyissa meg a <strong>Dev</strong> részt a fő oldalsávban, a <strong>Projektek</strong> alatt. A <strong>Munka</strong> oldalon nyílik meg.",
       "A Dev menüjében három oldal van, a <strong>Munka</strong>, a <strong>Gépek</strong> és a <strong>Hibás CI</strong>, utánuk az <strong>Önre vár</strong> és a <strong>Folyamatban lévő jegyek</strong>, jegyenként egy sorral. Ezek alatt találhatók a T3 Code-munkamenetei a <strong>T3 Sessions</strong> alatt; a lista megnyitásához vagy bezárásához kattints rá.",
       "Telefonon a Dev a menüjével nyílik meg. Ott válassza a <strong>Munka</strong> oldalt vagy egy jegyet.",
-      "Egy gép saját oldala a <strong>Gépek</strong> oldalon lévő sorából nyílik meg. A <strong>Megfigyelés</strong>, a <strong>Számítógép munkamenetei</strong> és az <strong>Elérhetőség</strong> lap található rajta, felül pedig a <strong>Minden munka szüneteltetése</strong>."
+      "Egy gép saját oldala a <strong>Gépek</strong> oldalon lévő sorából nyílik meg. A <strong>Megfigyelés</strong>, a <strong>Számítógép munkamenetei</strong> és az <strong>Elérhetőség</strong> lap található rajta, felül pedig a <strong>Minden munka szüneteltetése</strong>. A <strong>Megfigyelés</strong> diagramon mutatja a processzor és a grafikus kártya terhelését az elmúlt 60 másodpercben; a telefonos és táblagépes alkalmazásokban érintse meg a diagramot egy adott pillanat leolvasásához."
     ]
   },
   "before": {
@@ -57,6 +57,7 @@
       "A <strong>Dolgoznak rajta</strong> alatt minden sor egy kódolási munkamenet: <strong>Fő munkamenet</strong>, <strong>Ellenőrző munkamenet</strong> vagy <strong>Segéd-munkamenet</strong>, az állapotával, gépével és modelljével.",
       "Nyisson meg egy T3 Code-munkamenetet, hogy lássa, mit végzett: az utasításait, az ügynök üzeneteit és minden futtatott eszközt, az eredményhez a <strong>Kimenet megjelenítése</strong> gombbal. A T3 Code-munkamenetben felfelé görgetve automatikusan betöltődnek a régebbi üzenetek.",
       "Ha válaszolni szeretne a munkamenetnek vagy irányt váltana, nyomja meg a <strong>Megnyitás a T3 Code-ban</strong> gombot.",
+      "A <strong>Felhasznált tokenek</strong> megmutatja, mit olvasott és írt minden egyes modell a jegy T3 Code-munkameneteiben, és hány futás hiúsult meg vagy indult újra. A „legalább” azt jelenti, hogy a használat egy részét nem jelentették. A számokhoz naprakész Nessie Computer kell azon a gépen, amelyen a T3 Code fut.",
       "Alul a <strong>Mi történt</strong> a jegy eseményeit sorolja fel, a legújabbal kezdve. Felül a <strong>Jegy megnyitása</strong> és a <strong>Munkabeszélgetés megnyitása</strong> a jegyhez viszi a tábláján, illetve az ügynök róla szóló beszélgetéséhez."
     ],
     "readOnly": "A munkamenet oldala a Devben feljegyzés. Amit ott tesz, nem jut el a munkamenethez; a T3 Code-ban válaszol rá.",
@@ -153,17 +154,17 @@
     "agentPicks": "Az ügynöknek ennyi elég. Látja, mely számítógépeken fut az Ön T3 Code-ja és milyen projektek vannak benne, és maga választja ki minden jegyhez a projektet; projektet vagy címet nem kell megadnia neki."
   },
   "apps": {
-    "title": "Dev az iPhone és iPad alkalmazásban",
-    "intro": "Az iPhone és iPad alkalmazásban nyissa meg a <strong>Továbbiak</strong> lapot, és válassza a <strong>Dev</strong> elemet. A menüjével indul (<strong>Munka</strong>, <strong>Gépek</strong> és <strong>Hibás CI</strong>, majd az Önre váró és a folyamatban lévő jegyek), és bármelyik képernyőn lehúzással újra beolvashatja.",
+    "title": "Dev a telefonos alkalmazásokban",
+    "intro": "A telefonos alkalmazásokban nyissa meg a(z) <strong>Továbbiak</strong> lapot, és válassza a(z) <strong>Dev</strong> elemet. A menüjével indul (<strong>Munka</strong>, <strong>Gépek</strong> és <strong>Hibás CI</strong>, majd az Önre váró és a folyamatban lévő jegyek), és bármelyik képernyőn lehúzással újra beolvashatja.",
     "items": [
       "<strong>Munka</strong>: váltson a <strong>Folyamatban</strong> és a <strong>Kész</strong> között, és nyisson meg egy jegyet.",
       "Egy jegy: olvassa el a szakaszát, a kódolási munkameneteit és a <strong>Mi történt</strong> részt, a <strong>Hol fut</strong> alatt pedig válassza ki a platformot vagy a gépet. Ha egy munkamenet Önre vár, nyomja meg a <strong>Válasz a T3 Code-ban</strong> gombot.",
       "Egy munkamenet naplója: olvassa el, mit csinált egy T3 Code-munkamenet. A válaszadáshoz nyomja meg a <strong>Megnyitás a T3 Code-ban</strong> gombot.",
       "<strong>Gépek</strong>: olvassa el a csapat gépeinek, a saját számítógépeinek és a megosztott számítógépeknek a <strong>Kapacitás</strong> adatát, és nézze meg a T3 Code-kapcsolatokat.",
-      "Egy gép: az <strong>Elérhetőség</strong> alatt állítsa be, mi a gép, a kódolási munkamenetek és buildek óráit, az <strong>Egyidejű munkamenetek</strong> számát és a <strong>Kölcsönadás a csapatnak</strong> beállítást, vagy nyomja meg a <strong>Minden munka szüneteltetése</strong> vagy a <strong>Munka folytatása</strong> gombot. Minden választás azonnal mentődik. Az órák a napok alatt látható időzónában értendők."
+      "Egy gép: az <strong>Elérhetőség</strong> alatt állítsa be, mi a gép, a kódolási munkamenetek és buildek óráit, az <strong>Egyidejű munkamenetek</strong> számát és a <strong>Kölcsönadás a csapatnak</strong> beállítást, vagy nyomja meg a <strong>Minden munka szüneteltetése</strong> vagy a <strong>Munka folytatása</strong> gombot. Minden választás azonnal mentődik. Az órák a napok alatt látható időzónában értendők.",
+      "Kódolási munkamenet: küldjön üzenetet, vagy állítsa le, ha a kapcsolat engedi. A terminálképernyő olvasható, de írni nem lehet bele."
     ],
-    "pages": "A weben, iOS-en és Androidon a Dev az újracsatlakozás közben megjeleníti az eszközön mentett munkameneteket és üzeneteket. A hozzáférés ellenőrzése után újra küldhetsz üzeneteket. iOS-en és Androidon a Builderella alkalmazásban nézheti meg a buildnaplókat, a DeepTestben pedig a meglévő jegyeket követheti.",
-    "android": "Androidon nyissa meg a Továbbiak menüt, majd válassza a Dev lehetőséget. Itt ellenőrizheti a jegyeket, elolvashatja a munkamenetek naplóit, és módosíthatja egy gép elérhetőségét. A Dev menüből megnyithatsz egy feladatot vagy programozási munkamenetet. A válaszodra váró feladatok jelennek meg először."
+    "pages": "A weben, iOS-en és Androidon a Dev az újracsatlakozás közben megjeleníti az eszközön mentett munkameneteket és üzeneteket. A hozzáférés ellenőrzése után újra küldhetsz üzeneteket. iOS-en és Androidon a Builderella alkalmazásban nézheti meg a buildnaplókat, a DeepTestben pedig a meglévő jegyeket követheti."
   },
   "words": {
     "title": "Mit jelentenek a szavak",

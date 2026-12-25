@@ -7,13 +7,12 @@
   "where": {
     "title": "Gdje ga pronaći",
     "items": [
-      "Na iPhoneu (pregled, iOS 17 ili noviji) počnite na kartici <strong>Kanali</strong> i otvorite razgovor. Kartice za odobrenje i dopuštenja prikazuju se u razgovoru, pa na njih odgovarate ondje. Razgovor ne morate otvarati u pregledniku.",
-      "Na iPhoneu su odjeljci razgovora, primjerice <strong>Datoteke</strong>, vidljivi u samom razgovoru. Odaberite jedan da ga otvorite. Za povratak dodirnite gumb za natrag ili prijeđite prstom s lijevog ruba zaslona.",
-      "Na iPhoneu koristite alate okvira za poruku za zadatke kao što su prilaganje datoteka, postavljanje cilja ili pokretanje dubinskog istraživanja. Koji se alati prikazuju, ovisi o agentu, vašem timu i vašim dopuštenjima.",
+      "U aplikacijama za telefon krenite s kartice <strong>Kanali</strong> i otvorite razgovor. Kartice za odobrenja i dopuštenja pojavljuju se ondje, pa možete odgovoriti bez preglednika.",
+      "Alati uz polje poruke prilažu datoteke, postavljaju cilj ili pokreću dubinsko istraživanje. Koji se pojavljuju ovisi o agentu, vašem timu i dopuštenjima.",
       "U izborniku poruke kopirajte poveznicu da biste je otvorili u odgovarajućem timu i razgovoru ili je za sebe označite kao nepročitanu.",
       "Otvorite <strong>Pristiglu poštu</strong> na vrhu <strong>Kanala</strong> da vidite nepročitano po projektima te <strong>Izravne</strong> i <strong>Zajedničke</strong>. Dodirnite poruku da je otvorite u razgovoru. Broje se samo kanali kojima pripadate. Pri svakom pridruživanju kanalu brojač kreće od nule.",
       "U prikazu <strong>Kanali</strong> svaka sažeta kategorija prikazuje ukupan broj nepročitanih stavki u njoj.",
-      "Na iPhoneu otvorite <strong>Kanali</strong> i dodirnite lebdeći gumb <strong>+</strong> iznad donjih kartica. Odaberite <strong>Poruka</strong>, <strong>Projekt</strong>, <strong>Kanal</strong> ili <strong>Agent</strong>. Opcija <strong>Zadatak</strong> prikazuje se ako imate projekt u kojem možete stvarati zadatke.",
+      "U aplikacijama za telefon otvorite <strong>Kanali</strong> i dodirnite plutajući <strong>+</strong> iznad donjih kartica. Odaberite <strong>Poruka</strong>, <strong>Projekt</strong>, <strong>Kanal</strong> ili <strong>Agent</strong>. Opcija <strong>Zadatak</strong> prikazuje se ako imate projekt u kojem možete stvarati zadatke.",
       "U mobilnoj aplikaciji dodirnite <strong>Više</strong> na donjoj navigacijskoj traci. Gumb plus skriven je dok je izbornik otvoren.",
       "<strong>Personal Assistant</strong> u lijevom izborniku je razgovor s vašim vlastitim asistentom. Zamolite asistenta da pronađe osobu na trenutačnom popisu članova tima.",
       "Svaki agent s kojim razgovarate ima svoje razgovore pod njegovim imenom u izborniku. <strong>Novi razgovor</strong> pokreće novi.",
@@ -45,7 +44,7 @@
       "Ako kanal izgleda prazno, u njemu otvorite <strong>Nepročitane poruke</strong> kako biste pronašli razgovore s nepročitanim porukama.",
       "Dodajte zajedničkog agenta u kanal iz <strong>Pojedinosti</strong> → <strong>Agenti</strong> tog kanala. Privatni agenti rade samo u privatnom razgovoru svog vlasnika.",
       "Spomenite agenta s <strong>@</strong> da ga nešto pitate. U kanalu s drugim ljudima odgovara u niti odgovora ispod vaše poruke, pa glavni razgovor ostaje čitljiv; u razgovoru samo s vama odgovara u glavnom razgovoru.",
-      "Dok radi na nekoj poruci, ona dobiva reakciju 👀. Na Androidu otvorite reakcije na poruku da biste pregledali ili pronašli emotikone. Za dodavanje emojija u skicu dodirnite + i odaberite Emoji. Na oba mjesta možete odabrati kategoriju i ton kože.",
+      "Dok radi na nekoj poruci, ona dobiva reakciju 👀. Otvorite reakcije na poruku kako biste pregledali ili potražili emoji. Za dodavanje emojija u skicu dodirnite + i odaberite Emoji. Na oba mjesta možete odabrati kategoriju i ton kože.",
       "Bez spominjanja Jev, Nessieov model odlučivanja, procjenjuje treba li poruci uopće agent. <strong>Pojedinosti</strong> → <strong>Kako agenti odgovaraju</strong> postavlja te izbore za kanal: koje reakcije agenti smiju koristiti i koje odluke vode do daljnjeg rada.",
       "Kad vas agent spomene s <strong>@</strong> ili objavi karticu koja vas imenuje da odgovorite, dobivate stavku u svom zvonu i istu obavijest na svojim uređajima kao kad vas spomene osoba. <strong>Postavke › Obavijesti › Spominjanja</strong> uključuje ili isključuje obavijest na uređajima. Zaustavlja je i utišavanje kanala; stavka u zvonu ostaje."
     ]
@@ -144,9 +143,9 @@
       "Ispod kartice agent javlja kad je na zadatku postavio pitanje, kad je rad zapeo dok ga čovjek ne pogleda i kad rad završi ili se zaustavi. Njegovi koraci ostaju u niti rada zadatka.",
       "Za odgovor napišite jednu poruku ispod kartice. Ako je namijenjena radu na zadatku, agent je prosljeđuje doslovno u nit rada zadatka, gdje je čitaju osobe koje tu nit mogu otvoriti. Privici se ne prenose: datoteke dodajte na zadatak.",
       "Trebate dopuštenje za uređivanje ploče zadatka. Ako ste poslali više poruka, agent vas može zamoliti da odgovor ponovite u jednoj poruci ili da ga napišete na zadatku. Ako je rad završio ili agent ne može proslijediti vaš odgovor, napišite ga na zadatku.",
-      "Da novosti o zadatku prestanu stizati u vaš razgovor, izbrišite njegovu karticu u web-aplikaciji. Sam rad se nastavlja.",
+      "Ako u razgovoru više ne želite novosti o tiketu, izbrišite njegovu karticu. Sam rad se nastavlja.",
       "Ako zadatak prijeđe u projekt koji ne možete otvoriti, njegov se naslov više ne prikazuje. Objavljuje se samo kraj rada, kao zadatak premješten u drugi projekt.",
-      "Razgovor projekta ima karticu <strong>Zadaci</strong> s radom agenta na tom projektu. Dostupna je u web-aplikaciji; aplikacije za telefon je još nemaju.",
+      "Razgovor projekta ima karticu <strong>Zadaci</strong> s radom agenta na tom projektu.",
       "Kad premjestite novosti projekta, rad koji je već u tijeku dobiva novu karticu u novom razgovoru uz svoju sljedeću novost."
     ]
   },
@@ -210,7 +209,7 @@
       "Ako ste osoba koja mora odobriti, ali ne vidi taj razgovor, karticu dobivate i u razgovoru s Personal Assistantom.",
       "Za e-poštu iz vašeg Gmaila, <strong>Odobri i više ne pitaj</strong> ili <strong>Prestani pitati prije slanja e-pošte</strong> (<strong>za danas</strong>, <strong>za 30 dana</strong> ili <strong>dok ne isključim</strong>) sprema pravilo. Možete ga poništiti pod <strong>Povezani računi</strong>. Nikad se ne primjenjuje na raspored ni na automatizaciju.",
       "Nema zasebnog popisa odobrenja. Uvijek su u razgovoru iz kojeg potječu.",
-      "Na karticu za odobrenje ili dopuštenje odgovarajte kontrolama na samoj kartici, na iPhoneu kao i na webu. Ako kartica traži da se prijavite kod pružatelja usluge, učinite to s kartice.",
+      "Na karticu za odobrenje ili dopuštenje odgovorite kontrolama na samoj kartici. Ako kartica traži da se prijavite kod pružatelja usluge, učinite to s kartice.",
       "Stranicu ili popis zadataka možete otvoriti s kartice za objavu i nakon odluke."
     ],
     "figureAlt": "Kartica Agent Designera s prijedlogom agenta za prodaju, s gumbima Prihvati, Uredi i Odbij",
@@ -252,7 +251,7 @@
   "sendFiles": {
     "title": "Šaljite i otvarajte datoteke u razgovoru",
     "steps": [
-      "U okviru za poruku odaberite <strong>Priloži datoteke</strong> ili povucite datoteke u razgovor. Napišite što agent treba učiniti s njima, a zatim pošaljite poruku. Upotrijebite <strong>Ukloni</strong> pokraj datoteke da biste je izvadili prije slanja.",
+      "U okviru za poruku odaberite <strong>Priloži datoteke</strong> ili povucite datoteke u razgovor. Napišite što agent treba učiniti s njima, a zatim pošaljite poruku. Upotrijebite <strong>Ukloni</strong> pokraj datoteke da biste je izvadili prije slanja. U aplikacijama za telefon <strong>Snimi glasovnu poruku</strong> u okviru za poruku prilaže snimku koju drugi mogu preslušati u razgovoru.",
       "Da biste otvorili datoteku koju je netko poslao, odaberite njezin naziv u poruci. Upotrijebite <strong>Preuzmi</strong> da biste zadržali kopiju ili <strong>Spremi u Dokumente</strong> da biste odabrali mapu u koju možete pisati. Zatvorite pregled da biste se vratili na poruku.",
       "Ako Nessie nije mogla potvrditi isporuku, na izvornom pokušaju odaberite <strong>Pokušaj ponovno poslati ovu poruku</strong>. Time se provjerava isto slanje, a privici ostaju zajedno."
     ]
@@ -324,7 +323,7 @@
     "title": "Glasovni pozivi s agentom",
     "intro": "Pokrenite glasovni razgovor uživo s agentom iz zaglavlja razgovora. Zvuk ide izravno između vašeg uređaja i Fish Audio, OpenAI-ja ili Googlea, dok se tekstualni prijepis pohranjuje u razgovor.",
     "steps": [
-      "Otvorite razgovor s agentom kojeg želite nazvati i pritisnite gumb za poziv u zaglavlju. Na Androidu dopustite aplikaciji pristup mikrofonu za poziv.",
+      "Otvorite razgovor s agentom kojeg želite nazvati i pritisnite gumb za poziv u zaglavlju. U aplikacijama za telefon na upit dopustite pristup mikrofonu.",
       "O agentu → Model → Više mogućnosti → Glas — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Upotrijebite Natrag na razgovor tijekom poziva kako biste vidjeli odobrenja, kartice ili odgovore bez prekidanja zvuka."
     ],
@@ -332,7 +331,8 @@
       "Sirovi zvuk mikrofona i zvučnika šalje se izravno Fish Audio, OpenAI-ju ili Googleu i Nessie ga nikada ne pohranjuje niti prosljeđuje kao audio.",
       "Dijelovi prijepisa šalju se u numeriranim serijama te slijede dopuštenja preuzimanja i pravila čuvanja razgovora.",
       "Ako se veza prekine prije potvrde posljednje serije, Nessie čuva primljeni tekst te označava zapis i datoteku kao djelomične.",
-      "Poziv traje dok ima kredita za njegovo plaćanje. Ako ponestane tijekom poziva, otprilike minutu prije kraja čut ćete tri kratka zvučna signala, agent će se pozdraviti, a zapis poziva navest će da je ponestalo kredita."
+      "Poziv traje dok ima kredita za njegovo plaćanje. Ako ponestane tijekom poziva, otprilike minutu prije kraja čut ćete tri kratka zvučna signala, agent će se pozdraviti, a zapis poziva navest će da je ponestalo kredita.",
+      "Aplikacije za iPhone, iPad i Android zovu istim glasom kao web: Fish Audio, OpenAI ili Google, ovisno o postavci agenta."
     ]
   }
 }

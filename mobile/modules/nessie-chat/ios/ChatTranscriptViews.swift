@@ -13,6 +13,8 @@ struct ChatIdentity: Hashable {
   var glyph = ""
   var role = ""
   var webhook = false
+  /// Somebody's personal assistant standing in the room; its settings stay with its owner.
+  var assistantPresence = false
   var channelIDs: [String] = []
   /// A guest from outside the team, who has only their own projects (docs/standards/project-guests.md).
   var guest = false
@@ -155,20 +157,6 @@ struct ChatReplySummary: View {
   }
 }
 
-func chatThoughtLabel(_ thought: ChatThought) -> String {
-  switch thought.kind {
-  case "status":
-    switch thought.text {
-    case "checking_completion": return L("Checking the answer is complete…")
-    case "continuing": return L("Continuing the requested work…")
-    default: return L("Thinking…")
-    }
-  case "message": return L("Reading new messages…")
-  case "tool": return "⚙ " + thought.text
-  default: return thought.text
-  }
-}
-
 /// A run that is working: who, the last thing it did, the cards it is preparing, and its controls.
 /// It sits where the reply will land.
 struct ChatThinkingBubble: View {
@@ -192,6 +180,10 @@ struct ChatThinkingBubble: View {
         }.padding(10).frame(maxWidth: .infinity, alignment: .leading)
           .background(palette.controlSurface, in: RoundedRectangle(cornerRadius: 10))
       }
+      if !run.refused.isEmpty {
+        Text(L(run.refused == "stop" ? "run.stopFailed" : "run.pauseFailed"))
+          .font(.caption).foregroundStyle(palette.danger)
+      }
       HStack(alignment: .top, spacing: 4) {
         Button(action: open) {
           VStack(alignment: .leading, spacing: 4) {
@@ -200,19 +192,21 @@ struct ChatThinkingBubble: View {
               Text(identity.name).font(.caption.bold()).foregroundStyle(palette.text)
               ProgressView().controlSize(.mini).tint(palette.link)
             }
-            if run.thoughts.isEmpty {
+            let lines = ChatThinking.ticker(run.thoughts.map { ($0.kind, $0.text) }, limit: 3)
+            if lines.isEmpty {
               Text(L("Thinking…")).font(.caption).italic().foregroundStyle(palette.textMuted)
             } else {
-              ForEach(Array(run.thoughts.suffix(3).enumerated()), id: \.offset) { _, thought in
-                Text(chatThoughtLabel(thought)).font(.caption).foregroundStyle(palette.textMuted)
+              ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+                Text(line).font(.caption).foregroundStyle(palette.textMuted)
                   .lineLimit(2).multilineTextAlignment(.leading)
               }
             }
           }.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
         }.buttonStyle(.plain)
           .accessibilityLabel(String(format: L("View %@’s thought process"), identity.name))
-        if run.stopping {
-          Text(L("Stopping…")).font(.caption).foregroundStyle(palette.textMuted).frame(minHeight: 44)
+        if !run.pressed.isEmpty {
+          Text(L(run.pressed == "stop" ? "Stopping…" : "run.pausing"))
+            .font(.caption).foregroundStyle(palette.textMuted).frame(minHeight: 44)
         } else if let pause, let stop {
           Button(action: pause) {
             Image(systemName: "pause.circle").font(.title3).foregroundStyle(palette.text)
@@ -272,22 +266,6 @@ struct ChatLivenessRow: View {
   }
 }
 
-struct ChatDocumentRow: View {
-  @EnvironmentObject private var palette: ChatPalette
-  let title: String
-
-  var body: some View {
-    HStack(spacing: 8) {
-      Image(systemName: "doc.text").foregroundStyle(palette.textMuted)
-      Text(title.isEmpty ? L("Writing document…") : String(format: L("Writing “%@”…"), title))
-        .font(.footnote).foregroundStyle(palette.textMuted).lineLimit(1)
-      ProgressView().controlSize(.mini).tint(palette.textMuted)
-    }.padding(10).frame(maxWidth: .infinity, alignment: .leading)
-      .background(palette.controlSurface, in: RoundedRectangle(cornerRadius: 10))
-      .padding(.horizontal, 14).padding(.vertical, 4).accessibilityElement(children: .combine)
-  }
-}
-
 struct ChatWaitingCard: Hashable {
   let card: String
   let message: String
@@ -303,7 +281,6 @@ struct ChatWaitingCard: Hashable {
 /// in place or go to the message.
 struct ChatWaitingBanner: View {
   @EnvironmentObject private var palette: ChatPalette
-  @Environment(\.openMessagePresenter) private var openMessage
   let api: ChatAPI
   let channel: String
   let thread: String
@@ -358,15 +335,14 @@ struct ChatWaitingBanner: View {
           if expanded {
             ScrollView {
               let message = waiting.messageReference(channel: channel, thread: thread)
-              NativeAgentCard(api: api, id: waiting.card, message: message, navigate: navigate,
-                openInWeb: chatMessageReference(channelID: channel, message: message).map { target in
-                  { openMessage(target) }
-                })
+              NativeAgentCard(api: api, id: waiting.card, message: message, navigate: navigate)
             }.frame(maxHeight: 320)
           }
         }
         .padding(.horizontal, 14).padding(.vertical, 6)
         .background(palette.controlSurface)
+      } else {
+        LoadStandIn()
       }
     }
     .task(id: [api.owner, thread, root ?? "", revision]) {
@@ -377,50 +353,5 @@ struct ChatWaitingBanner: View {
         do { try await Task.sleep(nanoseconds: 30_000_000_000) } catch { return }
       }
     }
-  }
-}
-
-/// Who wrote a message, with what is known about them and a way to talk to them.
-struct ChatAuthorSheet: View {
-  @EnvironmentObject private var palette: ChatPalette
-  @Environment(\.dismiss) private var dismiss
-  let api: ChatAPI
-  let identity: ChatIdentity
-  let message: () -> Void
-  let openAgent: (String) -> Void
-  let openRoom: (String) -> Void
-
-  var body: some View {
-    NavigationStack {
-      VStack(spacing: 14) {
-        ChatAuthorAvatar(api: api, identity: identity, size: 96)
-        Text(identity.name).font(.title3.bold()).foregroundStyle(palette.text)
-        if identity.webhook {
-          Text(L("webhook")).font(.caption.weight(.semibold)).foregroundStyle(palette.textMuted)
-        } else if identity.isAgent {
-          Text(identity.role.isEmpty ? L("agent") : identity.role).font(.subheadline)
-            .foregroundStyle(palette.textMuted)
-        }
-        if !identity.userID.isEmpty, identity.userID != api.userID {
-          Button(L("Message")) {
-            dismiss()
-            message()
-          }.buttonStyle(.borderedProminent).tint(palette.contentAccent).frame(minHeight: 44)
-        } else if identity.isAgent, !identity.webhook, UUID(uuidString: identity.agentID) != nil {
-          Button(L("Open conversation")) {
-            dismiss()
-            openAgent(identity.agentID)
-          }.buttonStyle(.borderedProminent).tint(palette.contentAccent).frame(minHeight: 44)
-        } else if let room = identity.channelIDs.first {
-          Button(L("Open conversation")) {
-            dismiss()
-            openRoom(room)
-          }.buttonStyle(.borderedProminent).tint(palette.contentAccent).frame(minHeight: 44)
-        }
-        Spacer()
-      }.padding(.top, 24).frame(maxWidth: .infinity)
-        .background(palette.surface).toolbar { Button(L("Done")) { dismiss() } }
-        .navigationBarTitleDisplayMode(.inline)
-    }.tint(palette.link).presentationDetents([.medium])
   }
 }

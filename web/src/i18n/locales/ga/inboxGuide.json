@@ -100,7 +100,7 @@
   "files": {
     "title": "Comhaid agus íomhánna cianda",
     "items": [
-      "Oscail ceangaltán chun é a réamhamharc. Ar iPhone agus iPad osclaítear in Quick Look é, ar Android in amharcán an chórais.",
+      "Oscail ceangaltán chun é a réamhamharc. Sna haipeanna fóin, seinntear fuaim agus físeán laistigh de Nessie. Osclaítear comhaid eile in Quick Look ar iPhone agus iPad; ar Android, osclaítear comhad nach féidir le Nessie a thaispeáint in aip eile.",
       "Íoslódáil an comhad, nó roghnaigh <strong>Sábháil i gCáipéisí</strong> chun cóip a chur i bhfillteán sna <documents>Cáipéisí</documents>.",
       "Blocáiltear pictiúir iargúlta i ríomhphoist ó dhaoine eile ionas nach mbeidh a fhios ag an seoltóir gur oscail tú an teachtaireacht; roghnaigh <strong>Lódáil íomhánna</strong> má tá muinín agat as. Taispeánann do chuid ríomhphoist seolta féin a gcuid íomhánna i gcónaí."
     ]
@@ -141,7 +141,7 @@
     "title": "Ar fhóin agus ar ríomhaire",
     "items": [
       "iPhone agus iPad: scáileáin phoist dhúchasacha le gníomhartha svaidhpeála agus Quick Look. Taispeánann iPad roghchlár, liosta agus teachtaireacht taobh le taobh.",
-      "Android: scáileáin dhúchasacha le svaidhpeáil agus cealú, liosta agus teachtaireacht taobh le taobh ar scáileáin leathana, agus amharc is sábháil comhad an chórais.",
+      "Android: scáileáin dhúchasacha le svaidhpeáil agus cealú, liosta agus teachtaireacht taobh le taobh ar scáileáin leathana, agus scáileán an chórais féin chun comhaid a shábháil.",
       "Feidhmchlár deisce: roghchlár <strong>Mail</strong> le haicearraí do ríomhphost nua, freagairt, freagairt do gach duine, cartlannú agus sioncronú gach bosca."
     ]
   },

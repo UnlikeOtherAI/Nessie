@@ -302,6 +302,47 @@ test('applyDevModelDefaultsUpgrade & deriveDeletedPresetKeys preserve edits and 
   assert.equal(state.rows.find((r) => r.presetKey === 'sol-tiny'), undefined)
 })
 
+test('saved v1 review rows learn when a second reviewer is worth it, and an edited note stays', () => {
+  const v1 = createDefaultStoredDevModelPreferences(1, DEV_MODEL_PRESET_DEFAULTS.map((preset) =>
+    preset.presetKey === 'grok-review' ? { ...preset, notes: 'Reviews alongside Sol.' }
+      : preset.presetKey === 'sol-review' ? { ...preset, notes: 'Second review seat alongside Grok.' }
+        : preset))
+  const review = (stored: typeof v1) => compileDevModelPreferencesPrompt(stored.rows, {}).rows
+    .filter((row) => row.workTypeCell === 'Review')
+
+  const upgraded = applyDevModelDefaultsUpgrade(v1)
+  assert.deepEqual(upgraded.upgradedKeys, ['grok-review', 'sol-review'])
+  const [first, second] = review(upgraded.state)
+  assert.match(first!.notesCell, /^First reviewer\. Enough alone for a small, reversible change/)
+  assert.match(second!.notesCell, /^Second reviewer\. .*unclear risk/)
+  // Nessie's own wording reaches the CTO as guidance; only team-authored notes are fenced as data.
+  assert.deepEqual([first!.notesFenced, second!.notesFenced], [false, false])
+
+  const edited = { ...v1, rows: v1.rows.map((row) => row.presetKey === 'sol-review'
+    ? { ...row, editedFromDefault: true, notes: 'Always run both.' } : row) }
+  assert.equal(review(applyDevModelDefaultsUpgrade(edited).state)[1]!.notesCell, '`Always run both.`')
+})
+
+test('saved v1 coding rows drop to medium effort, and a row the team edited or deleted stays as it was', () => {
+  const v1 = createDefaultStoredDevModelPreferences(1, DEV_MODEL_PRESET_DEFAULTS.map((preset) =>
+    preset.presetKey === 'sol-coding'
+      ? { ...preset, effort: 'xhigh', maxEffort: null, notes: 'Features and fixes with a clear scope.' }
+      : preset))
+  const coding = (stored: typeof v1) => stored.rows.find((row) => row.presetKey === 'sol-coding')
+
+  const { state, upgradedKeys } = applyDevModelDefaultsUpgrade(v1)
+  assert.ok(upgradedKeys.includes('sol-coding'))
+  const cells = compileDevModelPreferencesPrompt(state.rows, {}).rows.find((row) => row.workTypeCell === 'Standard coding')
+  assert.equal(cells?.effortCell, 'medium, up to xhigh for harder work')
+  assert.match(cells!.notesCell, /after a failed check/)
+
+  const edited = { ...v1, rows: v1.rows.map((row) => row.presetKey === 'sol-coding'
+    ? { ...row, editedFromDefault: true, effort: 'high' } : row) }
+  assert.equal(coding(applyDevModelDefaultsUpgrade(edited).state)?.effort, 'high')
+  const deleted = { ...v1, deletedPresetKeys: ['sol-coding'], rows: v1.rows.filter((row) => row.presetKey !== 'sol-coding') }
+  assert.equal(coding(applyDevModelDefaultsUpgrade(deleted).state), undefined)
+})
+
 test('effortForChangedModel, vendor/alias attribution, and cross-vendor review hint behave correctly', () => {
   assert.deepEqual(effortForChangedModel('high', 'xhigh', ['low', 'medium', 'high', 'xhigh']), {
     effort: 'high', maxEffort: 'xhigh',

@@ -46,13 +46,21 @@ struct ComplianceDeadlines: View {
                           ["count": String(count.magnitude)])
   }
 
+  /// The authority's own name for the file, as the web's pill reads it.
+  private func format(_ row: ChatValue) -> String {
+    let code = row["exportFormat"].text
+    let dialect = row["exportDialect"].text
+    if dialect.isEmpty { return complianceCopy("formats." + code) }
+    return dialect.uppercased().contains(code.uppercased()) ? dialect : dialect + " " + code.uppercased()
+  }
+
   @ViewBuilder private func detail(_ row: ChatValue) -> some View {
     let due = row["dueDate"].text
     let statutory = row["statutoryDueDate"].text
     let days = reminders(row)
     let adjustment = row["adjustedBy"].text
     NessieValueRow(row["entityName"].text, value: countdown(row))
-    NessieValueRow(row["authority"].text, value: complianceCopy("formats." + row["exportFormat"].text))
+    NessieValueRow(row["authority"].text, value: format(row))
     if due == statutory {
       NessieNotice(complianceCopy("deadlines.dueOn", ["due": financeDate(due)]))
     } else {
@@ -76,6 +84,8 @@ private struct DeadlineForm: View {
   @State private var due = ""
   @State private var entity = ""
   @State private var issue = ""
+  @State private var start: [String: String]?
+  private var typed: [String: String] { values.merging(["due": due, "entity": entity]) { _, new in new } }
   private var creating: Bool { row == .null }
   private let categories = [
     "vat", "vat_ledger", "ec_sales", "intrastat", "einvoice", "cit", "cit_advance", "annual_accounts",
@@ -106,13 +116,17 @@ private struct DeadlineForm: View {
       NessieButton(complianceCopy(creating ? "actions.saveDeadline" : "actions.saveAdjustment"),
                    variant: .primary, action: save)
       NessieButton(financeCopy("cancel"), action: cancel)
-    }.onAppear {
+    }.financeUnsaved(start.map { $0 != typed } ?? false)
+    .onAppear {
       guard values.isEmpty else { return }
-      values = ["category": "other", "exportFormat": "portal", "cadence": "one_off",
+      let filled = ["category": "other", "exportFormat": "portal", "cadence": "one_off",
                 "reminders": creating ? "30, 14, 7, 3, 1" : reminders(row),
                 "adjustmentReason": row["adjustmentReason"].text]
+      let day = creating ? scope.read.dashboard["asOfDate"].text : row["dueDate"].text
+      values = filled
       entity = scope.initial
-      due = creating ? scope.read.dashboard["asOfDate"].text : row["dueDate"].text
+      due = day
+      start = filled.merging(["due": day, "entity": scope.initial]) { _, new in new }
     }
   }
 

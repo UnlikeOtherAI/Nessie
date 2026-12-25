@@ -2,7 +2,8 @@
 
 A spreadsheet is a knowledge page (`KnowledgePage.kind = 'spreadsheet'`) whose
 state is an IronCalc workbook. People edit it in the admin with the real
-IronCalc grid; agents edit the same workbook through the `sheet_*` tools and
+IronCalc grid and in the iOS and Android apps with a native grid the server
+calculates for; agents edit the same workbook through the `sheet_*` tools and
 the `nessie_sheet_*` MCP mirror; everybody sees everybody live.
 
 Every rule here was paid for by a measurement. The measurements are in
@@ -166,6 +167,79 @@ carries none by construction. `advisorySummaryForAction`
 unrebasable batch. A person typing while an agent inserts a row therefore loses
 their pending edit to a notice instead of having it replayed one row down.
 Anything that adds a server-built structural path must populate `intents`.
+
+## A client without an engine sends typed changes
+
+The browser runs IronCalc and submits its diff bytes to `/spreadsheet/ops`. The
+iOS and Android apps have no engine, and must not grow a second one: they say
+what the person did, and the server's engine does it. The contract is
+`packages/schemas/src/spreadsheet-edits.ts`; the routes are in
+`api/src/routes/knowledge-spreadsheets-edits.ts`, all under
+`/api/v1/knowledge/pages/:pageId/spreadsheet`:
+
+| Route | Grant | What it answers |
+| --- | --- | --- |
+| `GET /layout?sheet` | read | Sheets with colour and hidden state, extent, frozen lines, line sizes that are not the default (0 is hidden), `canWrite`, `canUndo`, `canRedo`, `headSeq` |
+| `GET /window?sheet&a1` | read | The cells of one rectangle that hold or look like something, each look once |
+| `GET /column-values?sheet&a1` | read | A column's different values, for a filter's list (at most 2 000) |
+| `POST /edits` | write | `{clientOpId, baseSeq, ownOpIds, operations, view?}` → the sequence number and the cells of `view` that changed, recalculated ones included |
+| `POST /undo` | write | `{clientOpId, direction, view?}` → the same answer |
+
+- **It is the same write door.** `editSpreadsheet` (`person-edits.ts`) goes
+  through `applySpreadsheetBatch`, and its operations run through the actions in
+  `writes.ts` and the style helpers in `agent-edits.ts` that the agents' tools
+  use. The automatic version, the audit row, the filter remap, idempotency on
+  `clientOpId` and `sheet.ops` on the live lane are therefore the same code.
+- **The server moves a stale change, because the app cannot.** `baseSeq` is the
+  sequence number of the state on screen. `person-rebase.ts` moves each
+  operation across the structural batches since, with the arithmetic the
+  browser's own rebase uses. What cannot be moved (the row is gone, the rows
+  were sorted, a pasted block was split) is refused with
+  `SPREADSHEET_STRUCTURAL_CONFLICT`; it is never applied at the old address.
+  `ownOpIds` names this client's own changes after `baseSeq` that the person
+  was already looking at, so an offline insert is not shifted over twice.
+- **A change to rows, columns, sheets or a sort travels alone in its batch.** A
+  journal row has one `structuralKind`, and peers shift by exactly that.
+- **Undo lives in the journal, per person.** `recording.ts` runs the change,
+  has the engine undo and redo it, and keeps the engine's inverse in
+  `undo_diffs`. An undo is one more batch naming the edit it took back
+  (`undo_kind`, `undo_of_seq`), so it works from another phone, after a restart
+  and on any replica. It is refused with `SPREADSHEET_UNDO_BLOCKED` when
+  somebody has since moved rows, columns or sheets under it. A restore, an
+  import and an engine upgrade start an empty history. A browser keeps its own
+  history and does not see this one.
+- **Refusals carry a code for every reason a person can act on**
+  (`SPREADSHEET_EDIT_ERROR_CODES`), because the apps say them in the person's
+  language and never show the server's English.
+
+`/find` takes `a1` and `regex`. `/replace` takes `scope`, `selection` and
+`all`; `all: false` replaces only the match in the first cell of `selection`.
+
+### How the apps hold a sheet
+
+`DocsSheetSession` is the same design in Swift
+(`mobile/modules/nessie-chat/ios/Docs/DocsSheet*.swift`) and Kotlin
+(`mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsSheet*.kt`).
+Change both. The grid and the formula line are `NessieSheetGrid` and
+`NessieFormulaLine` from the mobile design system.
+
+- **Cells are read in blocks of 100 rows by 26 columns**, only those the grid
+  says it shows. A live batch marks blocks and layout stale; what is on screen
+  is read again and the old values stay until the answer comes.
+- **What a person typed is drawn at once and marked as waiting.** A formula
+  shows its own text until the server answers. The apps calculate nothing.
+- **Writes leave one at a time, in order**, each with a `clientOpId` made when
+  the person acted, so a retry can never write twice. A lost connection keeps
+  the queue and retries after 1 to 30 seconds. The queue is in memory: closing
+  the app while offline loses what was not sent.
+- **Whatever can change a cell's address (inserting, deleting, moving, sorting,
+  most sheet commands, undo of a sent change) is refused offline** and blocks
+  further editing until it has landed and been read back, because every address
+  on the screen may be about to move. What is being typed is sent first.
+- **Refusals are said from the code**, in `DocsSheetRules.refusal`, never from
+  the server's text. A new code in `SPREADSHEET_EDIT_ERROR_CODES` needs a case
+  there on both platforms and its words in `Sheets.xcstrings`, which both apps
+  read. Without them the app only says that the change was not made.
 
 ## Evaluation is paused around every apply
 
@@ -581,13 +655,27 @@ the answer in the plan's `decisions.md`.
   database: ops cross, collaboration presence crosses and re-announces, the cache is fast-forwarded.
 - `worker/test/db/spreadsheet-sweeps.test.ts` — the three sweeps against real
   rows.
+- `packages/knowledge/test/spreadsheet-person-edits.test.ts` — typed changes and
+  undo against the real engine and database, including a browser replaying the
+  resulting journal; `spreadsheet-person-pure.test.ts` beside it covers the
+  history fold and the rebase without either.
 - `api/test/spreadsheet-sharing.test.ts` — the sharing matrix above, end to
   end through the routes, plus the live lane under a revoked share.
 - `packages/knowledge/test/spreadsheet-documents.test.ts` — a spreadsheet in a
   folder: its indexing state, the Latest listing, and the move rules.
 
+- `mobile/test/docs-native/sheets.swift` and `DocsSheetRulesTest.kt` — what the
+  apps work out themselves: the clipboard, number formats, the write queue, the
+  cells drawn before the answer, refusals and filters.
+
 ## Known gaps
 
+- **The apps do not have everything the browser grid has.** Missing: a fill
+  handle, pinch to zoom, suggestions while a formula is typed, and a preview of
+  borders before the server answers. Undo covers the person's own changes made
+  in an app, not those made in a browser, and not filters.
+- **An agent cannot colour a sheet tab.** Both bindings have `setSheetColor`, and
+  the apps use it; `sheet_tabs` still refuses the action.
 - **Server-built structural batches carry no intents** (see above). Every agent
   structural write is unrebasable by an open pane.
 - **A spreadsheet cannot be copied by a transfer**, only moved

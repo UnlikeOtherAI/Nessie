@@ -1,10 +1,25 @@
-import CryptoKit
 import Foundation
 
 /// A file already uploaded for a draft. A restored draft needs only its id; the bytes live on the server.
 struct ChatDraftFile: Codable, Hashable, Identifiable {
   let id: String
   let filename: String
+  var sizeBytes: Int?
+}
+
+/// What a message to the designer is about, by the web's rules (`DesignConversation.tsx`): one wireframe or HTML
+/// file, and the person's word that what the designer saves is shared with everyone who can open it.
+struct DocsDesignContext: Codable, Equatable {
+  let pageId: String
+  /// The page of the wireframe on screen when the person turned to ask. An HTML file is one file and has none.
+  var path: String?
+  let isWireframe: Bool
+
+  var body: [String: Any] {
+    var body: [String: Any] = ["pageId": pageId, "shareEdits": true]
+    if !isWireframe { body["kind"] = "html" } else if let path { body["path"] = path }
+    return body
+  }
 }
 
 /// The exact request of a send whose outcome is not known, kept so that a retry is the same request: the same
@@ -41,6 +56,8 @@ struct ChatSendAttempt: Codable, Equatable {
   var requested: Bool?
   /// The conversation created or reused for an opening home send, so a retry targets that same thread.
   var targetThreadId: String? = nil
+  /// The document the designer is asked to change.
+  var designContext: DocsDesignContext? = nil
 }
 
 /// What survives a restart for one composer: its words, the files already uploaded, who was picked, and an
@@ -65,22 +82,20 @@ struct ChatStoredDraft: Codable, Equatable {
 /// The folder stays out of backups and its files are readable only while the device is unlocked.
 final class ChatDraftStore {
   private let folder: URL
+  /// Whose shelf it is, or nil in a folder of a check's own.
+  private let user: String?
   private let queue = DispatchQueue(label: "works.nessie.chat.drafts", qos: .utility)
 
   init(scope: ChatDraftScope, directory: URL? = nil) {
     let key = [scope.endpoint.absoluteString, scope.user, scope.organization, scope.team].joined(separator: "|")
-    let root = directory ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
-      ?? FileManager.default.temporaryDirectory
-    folder = root.appendingPathComponent("NessieChatDrafts", isDirectory: true)
-      .appendingPathComponent(Self.digest(key), isDirectory: true)
-  }
-
-  private static func digest(_ value: String) -> String {
-    SHA256.hash(data: Data(value.utf8)).map { String(format: "%02x", $0) }.joined()
+    let name = PersonStore.digest(key)
+    user = directory == nil ? scope.user : nil
+    folder = directory?.appendingPathComponent(name, isDirectory: true)
+      ?? PersonStore.item(name, on: .messages, user: scope.user)
   }
 
   private func file(_ destination: String) -> URL {
-    folder.appendingPathComponent(Self.digest(destination) + ".json")
+    folder.appendingPathComponent(PersonStore.digest(destination) + ".json")
   }
 
   func read(_ destination: String) -> ChatStoredDraft? {
@@ -103,11 +118,9 @@ final class ChatDraftStore {
           return true
         }
         let data = try JSONEncoder().encode(draft)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        var parent = folder.deletingLastPathComponent()
-        var excluded = URLResourceValues()
-        excluded.isExcludedFromBackup = true
-        try? parent.setResourceValues(excluded)
+        if let user { try PersonStore.open(folder, user: user) } else {
+          try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        }
         try data.write(to: target, options: [.atomic, .completeFileProtection])
         return true
       } catch {

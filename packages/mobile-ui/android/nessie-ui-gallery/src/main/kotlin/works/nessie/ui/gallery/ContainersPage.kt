@@ -26,7 +26,9 @@ import works.nessie.ui.NessieErrorState
 import works.nessie.ui.NessieIconName
 import works.nessie.ui.NessieInset
 import works.nessie.ui.NessieLoadMore
-import works.nessie.ui.NessieHTMLPreview
+import works.nessie.ui.NessieMediaKind
+import works.nessie.ui.NessieMediaPhase
+import works.nessie.ui.NessieMediaState
 import works.nessie.ui.NessieNotice
 import works.nessie.ui.NessiePager
 import works.nessie.ui.NessiePagingState
@@ -83,10 +85,6 @@ internal fun ContainersPage() {
                 NessieButton("Decline", noop, size = NessieButtonSize.Compact)
             }
         }
-    }
-    Specimen("NessieHTMLPreview", "An authored document in a scrollable viewport.") {
-        NessieHTMLPreview("<h2>Renewal reminder</h2><p>Your plan renews on <strong>Friday</strong>.</p>",
-            height = 160.dp)
     }
     Specimen("NessieNotice", "Something the reader needs to know here, with what to do about it.") {
         NessieNotice("Your trial ends in 3 days.", tone = NessieTone.Info)
@@ -162,6 +160,12 @@ internal fun ContainersPage() {
     Specimen("NessieCodeBlock", "Text a machine reads: an identifier, a command, a log.") {
         NessieCodeBlock("curl -fsS https://api.example.com/health\n{\"status\":\"ok\"}")
     }
+    Specimen("NessieVectorImage", "An SVG file: fitted to the column, then opened larger to drag and pinch.") {
+        VectorSpecimens()
+    }
+    Specimen("NessieDrawnPage", "A page somebody else designed, in its own colours: tap it, drag it, pinch it.") {
+        DrawnSpecimens()
+    }
     Specimen("NessieAttachmentPill", "A file: attached, uploading, or removable.") {
         NessieAttachmentPill(
             "Q4-forecast.xlsx",
@@ -176,6 +180,21 @@ internal fun ContainersPage() {
             progress = 0.4f,
         )
         NessieAttachmentPill("contract.pdf", detail = "88 KB", icon = NessieIconName.FileText, onRemove = noop)
+    }
+    Specimen("NessieMediaPlayer", "A voice note, a call or a video that plays where it stands.") {
+        val audio = NessieMediaKind.Audio
+        val video = NessieMediaKind.Video
+        val ready = NessieMediaPhase.Ready
+        MediaSpecimen("Voice message", audio, NessieMediaState(ready, isPlaying = true, position = 12.0, length = 65.0))
+        MediaSpecimen("Call with Brightwater", audio, NessieMediaState(NessieMediaPhase.Loading))
+        MediaSpecimen(
+            "Voice message", audio, NessieMediaState(NessieMediaPhase.Failed("Couldn’t play this recording.")),
+        )
+        MediaSpecimen(
+            "site-visit.mp4", video,
+            NessieMediaState(ready, position = 48.0, length = 192.0, speed = 1.5f, isMuted = true),
+        )
+        MediaSpecimen("walkthrough.mov", video, NessieMediaState())
     }
 }
 

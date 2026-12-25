@@ -8,7 +8,7 @@ struct CashLabels: View {
 
   var body: some View {
     FinanceRead(session: session, load: load) { data, current, refresh in
-      NessieScreen(surface: .grouped, onRefresh: { await MainActor.run { refresh() } }, content: {
+      FinanceScreen(refresh: { refresh() }, content: {
         FinanceSettingsTabs(session: session, section: "labels", current: current)
         let rows = data["labels"].items
         if data["write"].yes && !group.isEmpty {
@@ -80,12 +80,14 @@ private struct CashLabelEdit: View {
   @State private var name = ""
   @State private var kind = "expense"
   @State private var confirm = false
+  @Environment(\.financeLeave) private var leave
 
   var body: some View {
     VStack(alignment: .leading, spacing: NessieSpace.s16) {
       if let row {
         NessieButton(cashLabel("viewTransactions", ["name": row["name"].text])) {
-          if current() { session.open("/finance/live/cash/transactions?" + group + "Id=" + row.id) }
+          let open = { if current() { session.open("/finance/live/cash/transactions?" + group + "Id=" + row.id) } }
+          if let leave { leave.go(open) } else { open() }
         }
       }
       if initial != row {
@@ -115,7 +117,9 @@ private struct CashLabelEdit: View {
         }
       }
       NessieButton(financeCopy("cancel"), action: cancel)
-    }.nessiePageMargin().onAppear {
+    }.nessiePageMargin()
+    .financeUnsaved(initial != nil && (row.map { name != $0["name"].text } ?? (!name.isEmpty || kind != "expense")))
+    .onAppear {
       initial = row
       name = row?["name"].text ?? ""
     }

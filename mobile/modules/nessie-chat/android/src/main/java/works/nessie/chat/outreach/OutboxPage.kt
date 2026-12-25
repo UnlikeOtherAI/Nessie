@@ -37,11 +37,11 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
         else -> outboxViews
     }
     val defaultView = if (criteria.any { it.first in listOf("unsent", "lifecycle") }) "" else "to_review"
-    var view by remember {
+    var view by remember(session.uri.toString()) {
         mutableStateOf(session.uri.getQueryParameter("view")?.takeIf { it in views } ?: defaultView)
     }
     var mine by remember { mutableStateOf(session.uri.getQueryParameter("mine") == "true") }
-    var request by remember { mutableStateOf(session.uri.getQueryParameter("request").orEmpty()) }
+    var request by remember(session.uri.toString()) { mutableStateOf(session.uri.getQueryParameter("request").orEmpty()) }
     var delivery by remember { mutableStateOf(session.uri.getQueryParameter("delivery").orEmpty()) }
     val filters = criteria + listOf("request" to request, "view" to view, "mine" to if (mine) "true" else "",
         "delivery" to if (view == "sent") delivery else "")
@@ -100,9 +100,11 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
                 }
                 store.rows = (store.rows + incoming).distinctBy { it.id }
                 store.cursor = page.text("nextCursor")
+                store.truncated = page.optBoolean("truncated")
             } else {
                 var merged = incoming
                 var lastCursor = page.text("nextCursor")
+                var truncated = page.optBoolean("truncated")
                 for (extraCursor in loadedCursors) {
                     val extraPage = runCatching {
                         kotlinx.coroutines.withContext(PageReadMode(forceNetwork = true)) {
@@ -111,9 +113,11 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
                     }.getOrNull() ?: break
                     merged = (merged + extraPage.rows("items")).distinctBy { it.id }
                     lastCursor = extraPage.text("nextCursor")
+                    truncated = extraPage.optBoolean("truncated")
                 }
                 store.rows = merged
                 store.cursor = lastCursor
+                store.truncated = truncated
             }
             store.summary = summaryData
             store.loaded = true
@@ -196,12 +200,14 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
         }
     }
 
+    // Send all stands left of the filter, and of Help beside it.
+    val barButtons = if (hasAssistantDoorway()) 2 else 1
     NessieScreen(
         scrolls = false,
         width = NessieScreenWidth.Full,
         topBar = {
             Box(Modifier.fillMaxWidth()) {
-                NessieTopBar(
+                PageTopBar(
                     title = label("b.title"),
                     leading = NessieBarLeading.Back { session.emit("back") },
                     actions = listOf(
@@ -217,7 +223,8 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
                     Box(
                         Modifier
                             .align(Alignment.BottomEnd)
-                            .padding(end = NessieSize.touchTarget + NessieSpace.s4, bottom = NessieSize.borderWidth)
+                            .padding(end = NessieSize.touchTarget * barButtons + NessieSpace.s4,
+                                bottom = NessieSize.borderWidth)
                             .height(NessieSize.barHeight),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -245,6 +252,17 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
             counts = store.summary?.obj("counts"),
             onSelect = { next -> view = next },
         )
+        OutboxScopeChips(
+            session,
+            unsent = criteria.contains("unsent" to "true"),
+            stage = outboxStageName(store, lifecycleStage),
+            request = if (request.isEmpty()) "" else (store.summary?.rows("requests").orEmpty()
+                .clientMarketingOptions().firstOrNull { it.first == request }?.second ?: label("b.menu.requests")),
+            clearUnsent = { session.open(outboxHome) },
+            clearStage = { session.open(clientMarketingQuery(outboxHome,
+                *filters.filter { it.first != "lifecycle" }.toTypedArray())) },
+            clearRequest = { request = "" },
+        )
         notice?.let { (text, tone) ->
             Box(Modifier.padding(horizontal = NessieSpace.s16, vertical = NessieSpace.s8)) {
                 NessieNotice(text, tone = tone)
@@ -269,13 +287,15 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
                     }
                 } else if (store.rows.isEmpty()) {
                     item(key = "empty") {
-                        NessieEmptyState(label(when {
-                            view == "sent" && delivery.isNotEmpty() -> "b.tracking.noMatches"
-                            mine -> "b.empty.mine"
-                            criteria.contains("unsent" to "true") -> "b.empty.unsent"
-                            criteria.any { it.first == "lifecycle" } -> "b.empty.lifecycle"
-                            else -> "b.empty.$view"
-                        }))
+                        OutboxEmpty(
+                            session, view = view, delivery = delivery, mine = mine,
+                            criteria = criteria, request = request, counts = store.summary?.obj("counts"),
+                            openStage = { stage ->
+                                val next = criteria.filter { it.first != "lifecycle" && it.first != "view" } +
+                                    ("view" to view) + ("lifecycle" to stage)
+                                session.open(clientMarketingQuery(outboxHome, *next.toTypedArray()))
+                            },
+                        ) { session.open(clientMarketingQuery(outboxHome, "view" to view)) }
                     }
                 } else {
                     items(store.rows, key = { it.id }) { item ->
@@ -295,6 +315,9 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
                             )
                             NessieDivider(inset = NessieSpace.s16)
                         }
+                    }
+                    if (store.truncated && store.cursor.isEmpty()) {
+                        item(key = "truncated") { PageNote(label("b.queue.truncated")) }
                     }
                     if (store.cursor.isNotEmpty()) {
                         item(key = "more") {
@@ -320,6 +343,9 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
         onClose = { filtersOpen = false },
     ) {
         NessieSwitchRow(label("mine"), mine, { mine = it })
+        if (lifecycleStage.isNotEmpty()) {
+            NessieValueRow(label("b.sales.title"), outboxStageName(store, lifecycleStage))
+        }
         if (requests.isNotEmpty() || request.isNotEmpty()) {
             val defaults = listOf("" to label("r.recipients.filters.all")) +
                 if (request.isNotEmpty() && requests.none { it.first == request })
@@ -350,6 +376,8 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
                 request = ""
                 delivery = ""
                 filtersOpen = false
+                if (lifecycleStage.isNotEmpty()) session.open(clientMarketingQuery(outboxHome,
+                    "view" to view, "unsent" to if (criteria.contains("unsent" to "true")) "true" else ""))
             }
         }
     }

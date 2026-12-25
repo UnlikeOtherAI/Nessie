@@ -4,20 +4,13 @@ Use the installed Nessie debug app on an existing portrait iPhone and landscape 
 
 ## Fixture and app
 
-Serve an admin bundle from the revision under test, built with `VITE_API_BASE_URL` unset. The fixture injects a synthetic login and starts at `/comms`. Use the loopback origin for both the WebView and the permitted native credential audience.
+[Journeys on the installed app](../../mobile/test/tablet-native/README.md) says how to start the server, build the app and sign in. These journeys use the Clients data (`CLIENTS_NATIVE_FIXTURE=1`) and sign in by themselves.
 
-```sh
-CLIENTS_NATIVE_FIXTURE=1 TABLET_NATIVE_ADMIN_DIST=/absolute/path/to/admin/dist \
-  node mobile/test/tablet-native/server.mjs
-```
-
-Use the regular Nessie app variant with `EXPO_PUBLIC_NATIVE_CHAT_PREVIEW` and `NESSIE_DEVICE_ADMIN_DIST` unset. Build the debug app with `EXPO_PUBLIC_ADMIN_URL=http://127.0.0.1:6517` and `EXPO_PUBLIC_CHAT_API_ORIGIN=http://127.0.0.1:6517`. Clear Metro's cache when changing the URLs. If the fixture lives on another machine, forward port 6517 to the simulator host's loopback. The fixture uses real navigation and grant publication through the installed bridge. The Dashboard test checks the native accessibility tree, the rendered fixture record and the issued grant's route, audience and synthetic session scope. The return-to-Channels test checks that the WebView becomes usable again and that Channels receives no native grant. Grant diagnostics retain only matched route paths.
+`/__clients-fixture` reports what the app read and wrote. Its `reads` list every address below `/api/v1/comms/` that was asked for, so a journey can check that a mailbox or a folder was opened by the app itself. Each journey resets the data before it starts.
 
 ## Installed journeys
 
 Generate one runner that includes both device classes.
-
-For an unsigned Debug simulator binary, complete Expo's developer-menu welcome before running the suite. Start Metro with `--no-dev` and pass `TEST_RUNNER_CLIENTS_UNSIGNED_SIMULATOR=1` to xcodebuild. This lets the runner dismiss Expo's specific missing-keychain-entitlement alert for push notifications. The navigation checks use the installed Clients sidebar's accessibility identifier, `nessie.interface.navigation`, and its Clients label.
 
 ```sh
 node mobile/test/tablet-native/create-ios-project.mjs /tmp/clients-ui \
@@ -32,14 +25,12 @@ Submit verification through Builderella on the appropriate macOS worker. With Bu
 xcodebuild test -project /tmp/clients-ui/NativeTabletTests.xcodeproj \
   -scheme NativeTabletTests -destination "platform=iOS Simulator,id=$CLIENTS_SIMULATOR_UDID" \
   -parallel-testing-enabled NO -resultBundlePath "$CLIENTS_RESULT_BUNDLE" \
-  -only-testing:NativeTabletTests/NativeClientsTests \
-  -skip-testing:NativeTabletTests/NativeClientsTests/testBeforeDashboard \
-  -skip-testing:NativeTabletTests/NativeClientsTests/testBeforeInbox
+  -only-testing:NativeTabletTests/NativeClientsTests
 ```
 
-On iPad use `-only-testing:NativeTabletTests/NativeClientsPadTests/testSplitDashboard` in place of the test selectors above. On the base revision select only `testBeforeDashboard` and `testBeforeInbox` on iPhone or `testBeforeSplitDashboard` on iPad. Use matching devices, viewports and appearances for captures.
+On iPad use `-only-testing:NativeTabletTests/NativeClientsPadTests/testSplitDashboard` in place of the test selectors above. Use matching devices, viewports and appearances when captures are compared with another revision.
 
-For large-phone landscape, open the installed app on the existing iPhone Duo simulator in an agent-device session. Start on the signed-in Clients menu with the loopback fixture running. Run the journey once with the regular configuration and once with the direct configuration.
+For large-phone landscape, open the installed app on the existing iPhone Duo simulator in an agent-device session. Start on the signed-in Clients menu with the loopback fixture running.
 
 ```sh
 node mobile/test/clients-native/landscape.mjs "$SESSION"

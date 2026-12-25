@@ -6,7 +6,8 @@
       "items": [
         "Sol kenar çubuğunda <strong>Belgeler</strong>’i açın, bir klasöre gidin ve bir spreadsheet’i açın. Spreadsheet’lerin bir ızgara simgesi vardır.",
         "Bir projede, proje menüsünde <strong>Belgeler</strong>’i açın.",
-        "Açık bir spreadsheet’in altındaki çubuk, eylemlerini tutar: sırala, filtrele, bul, <strong>Sürüm kaydet</strong>, <strong>Geçmiş</strong>, <strong>Dışa aktar</strong> ve <strong>Tam ekran</strong>."
+        "Açık bir spreadsheet’in altındaki çubuk, eylemlerini tutar: sırala, filtrele, bul, <strong>Sürüm kaydet</strong>, <strong>Geçmiş</strong>, <strong>Dışa aktar</strong> ve <strong>Tam ekran</strong>.",
+        "iPhone, iPad ve Android uygulamalarında ızgaranın altındaki çubukta <strong>Geri al</strong>, <strong>Yinele</strong>, <strong>Biçim</strong>, <strong>Hücreler, satırlar ve sütunlar</strong>, <strong>Filtre</strong>, <strong>Bul</strong> ve <strong>Sayfalar</strong> bulunur. <strong>Sırala…</strong>, <strong>Spreadsheet’i dışa aktar</strong>, <strong>Sürüm kaydet</strong> ve <strong>Ayrıntılar ve geçmiş</strong> sağ üstteki menüdedir."
       ]
     },
     "create": {
@@ -26,7 +27,7 @@
       ],
       "after": [
         "Eski .xls dosyaları içe aktarılamaz. Bunları Excel’de açın, .xlsx olarak kaydedin ve o dosyayı yükleyin.",
-        "To use spreadsheet as bir list ile typed columns, choose <strong>Make bir table şuradan this</strong>. <tables>Import it into Tables</tables> içiçinde çalışma ile bir separate kopya of its last saved sürüm."
+        "Spreadsheet’i sütun türleri olan bir liste olarak kullanmak için <strong>Bundan tablo oluştur</strong>’u seçin. Son kaydedilen sürümünün ayrı bir kopyasıyla çalışmak için <tables>onu Tablolar’a aktarın</tables>."
       ]
     },
     "edit": {
@@ -36,14 +37,16 @@
         "<strong>Sıralama.</strong> Bir aralık seçin ve <strong>Sırala…</strong>’ya basın. Bir ya da daha fazla sütuna göre sıralayın ve başlıkları üstte tutmak için <strong>Verilerin başlık satırı var</strong>’ı işaretleyin.",
         "<strong>Filtre.</strong> <strong>Filtre</strong>, her sütuna bir filtre ekler. İşaretlediğiniz değerlere göre ya da <strong>Büyüktür</strong> ya da <strong>Metin içerir</strong> gibi bir koşula göre filtreleyin. ızgaranın üstündeki şerit, kullanımda olan filtreleri listeler; <strong>Tümünü temizle</strong> bunları kaldırır.",
         "<strong>Bul &amp; değiştir.</strong> Bu sayfada, tüm sayfalarda ya da bir aralıkta arayın; büyük/küçük harfi eşleştirme, tam hücreleri eşleştirme, formüllerin içinde arama ya da düzenli ifadeler kullanma seçenekleriyle.",
-        "<strong>Tam ekran.</strong> Pencereyi ızgarayla doldurur."
+        "<strong>Tam ekran.</strong> Pencereyi ızgarayla doldurur.",
+        "<strong>Telefonda ya da tablette.</strong> Uygulamalarda bir hücreyi seçmek için ona dokunun, düzenlemek için yeniden dokunun. Aralık seçmek için yuvarlak tutamaçları sürükleyin; satırın ya da sütunun tamamı için başlığına dokunun. Formül yazarken bir hücreye dokunmak o hücrenin adresini ekler. Bir sütunun genişliğini değiştirmek için sütunu seçin ve başlığındaki tutamacı sürükleyin."
       ]
     },
     "together": {
       "title": "Birlikte çalışın",
       "text": [
-        "Everyone ile spreadsheet open sees each other’s changes as they happen, ve sees who olur içinde it at top. Eğer sizin connection drops, siz ebilir keep typing. Nessie sends sizin queued edits when siz olur back online.",
-        "Eğer someone moves veya deletes rows while bir edit olur waiting, Nessie tries içiçinde apply it içinde right place. Eğer it reports that bir edit could not olur re-applied, check affected rows before entering it again."
+        "Spreadsheet’i açık tutan herkes, birbirinin değişikliklerini yapıldıkça görür; üstte de o anda kimlerin içinde olduğu görünür. Bağlantınız kesilirse yazmayı sürdürebilirsiniz. Nessie, yeniden çevrimiçi olduğunuzda bekleyen düzenlemelerinizi gönderir.",
+        "Bir düzenleme beklerken biri satırları taşır ya da silerse Nessie düzenlemeyi doğru yere uygulamaya çalışır. Bir düzenlemenin yeniden uygulanamadığını bildirirse, yeniden girmeden önce etkilenen satırları kontrol edin.",
+        "Uygulamalarda, bekleyen düzenlemeler gönderilene kadar Nessie’yi açık tutun: çevrimdışıyken kapatırsanız bunlar kaybolur. Satır, sütun ve sayfa eklemek, silmek ya da taşımak, bir sayfayı yeniden adlandırmak ya da çoğaltmak, sıralamak, filtrelemek, aramak ve hücre kopyalamak için bağlantı gerekir."
       ]
     },
     "versions": {
@@ -65,8 +68,8 @@
         "<strong>İndir</strong>’e basın."
       ],
       "after": [
-        "In Excel workbook, rows hidden by bir filter stay hidden. The workbook does not retain filter rules.",
-        "In installed telefon app, follow <downloads>same save steps as for other Docs downloads</downloads>."
+        "Excel çalışma kitabında, bir filtrenin gizlediği satırlar gizli kalır. Çalışma kitabı filtre kurallarını saklamaz.",
+        "iPhone, iPad ve Android uygulamalarında <strong>Spreadsheet’i dışa aktar</strong>, açık spreadsheet’in sağ üstündeki menüdedir."
       ]
     },
     "agents": {
@@ -78,6 +81,7 @@
     "good": {
       "title": "Bilmeniz iyi olur",
       "items": [
+        "Uygulamalarda <strong>Geri al</strong>, yalnızca bir uygulamada yaptığınız kendi değişikliklerinizi geri alır. Tarayıcıda yaptığınız değişiklikler orada ya da <strong>Geçmiş</strong>’ten geri alınır.",
         "İçe aktarılan bir dosyadaki birleştirilmiş hücreler dosyada tutulur ama birleştirilmiş olarak gösterilmez. Veri doğrulama, hücre yorumları, grafikler, resimler ve pivot tablolar henüz desteklenmiyor.",
         "Bir spreadsheet, diğer her belge gibi içinde bulunduğu klasörün erişimini izler. Bkz. <documents>Kimin neyi görebildiği</documents>.",
         "Bir spreadsheet’teki değişiklik, klasörü değişiklikler için izleyen bir ajanı uyandırmaz."

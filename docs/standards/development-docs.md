@@ -12,11 +12,19 @@ This standard defines how engineering teams configure CTO/coding agents in Nessi
 ## 1. Fourteen Engineering Platform Skills
 
 All 14 skills live under `docs/platform-skills/` and are generated into `api/src/services/platform-skill-seed-data.ts` via `node scripts/generate-platform-skills.mjs`:
-- `cto-onboarding` (+ `references/capabilities.md`), `grill-me` (+ `references/questions.md`, `references/documents.md`; see [project kickoff](project-kickoff.md)), `grill-with-docs`, `to-spec`, `to-tickets`, `implement` (+ `references/tdd.md`, `references/pr.md`), `diagnosing-bugs`, `code-review`, `retro`, `codebase-design`, `connect-sentry`, `connect-clients-to-product`, `connect-signals`, `promise-keeper`.
+- `cto-onboarding` (+ `references/capabilities.md`), `grill-me` (+ `references/questions.md`, `references/documents.md`; see [project kickoff](project-kickoff.md)), `grill-with-docs`, `to-spec`, `to-tickets`, `implement` (+ `references/tdd.md`, `references/pr.md`), `diagnosing-bugs`, `code-review`, `retro` (+ `references/failure-evals.md`), `codebase-design`, `connect-sentry`, `connect-clients-to-product`, `connect-signals`, `promise-keeper`.
+
+**How the CTO works through them:**
+- **Measured targets.** Improvement tickets (`to-tickets`) carry the measured starting value, a target, the command that measures it and a stop condition. `implement` works to that target and reports a shortfall instead of moving it.
+- **Batches.** Tickets from one request share an epic and a short title tag. Pull requests opened by `dev_thread_publish` keep their fixed title.
+- **Review limit.** `code-review` stops after three rounds. A Blocker or High finding left then goes to a person with a recommendation. The limit never counts as a pass and never replaces a required review of the final head. Project policy or a person can set another limit.
+- **Hand-back.** `implement` returns when work is ready, not needed or blocked on a person.
+- **Failure evals.** `retro` reads T3 Code threads as well as Nessie runs. A failure seen in two or more runs becomes a small failing case before anyone changes a rule (`retro/references/failure-evals.md`).
 
 **Seeding and publication contract:**
 - `ensureInitialPlatformSkills` seeds new slugs as **draft** pages (never overwriting existing slugs). A platform superuser reviews and publishes them in **Admin → Advanced → Skills** before agents can use them.
 - Per-agent enablement lives in **Agent → Skills** (`AgentSkillSelection`). Multi-seat review models live in **Dev → Model Preferences** (`workTypeKey: 'review'`). When to invoke which skill or extra review seat lives in Team/Project `development.md`.
+- **Review depth:** `code-review` section 1 is the default when no rule decides: one independent reviewer for a small, reversible change with a clear scope, and two from different model families for a risky or unclear one. The notes on the two `review` presets carry the short form into the compiled prompt. The model judges the risk from the change; no code classifies it. A delivery policy, workflow review slots, `development.md` or a person's instruction always wins, and `dev_thread_review` enforces the policy whatever the skill says.
 
 ---
 

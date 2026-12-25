@@ -6,7 +6,8 @@
       "items": [
         "Open <strong>Docs</strong> in the left-hand rail, go to a folder and open a spreadsheet. Spreadsheets have a grid icon.",
         "In a project, open <strong>Docs</strong> in the project menu.",
-        "The bar at the bottom of an open spreadsheet holds its actions: sort, filter, find, <strong>Save version</strong>, <strong>History</strong>, <strong>Export</strong> and <strong>Fullscreen</strong>."
+        "The bar at the bottom of an open spreadsheet holds its actions: sort, filter, find, <strong>Save version</strong>, <strong>History</strong>, <strong>Export</strong> and <strong>Fullscreen</strong>.",
+        "In the iPhone, iPad and Android apps, the bar under the grid holds <strong>Undo</strong>, <strong>Redo</strong>, <strong>Format</strong>, <strong>Cells, rows and columns</strong>, <strong>Filter</strong>, <strong>Find</strong> and <strong>Sheets</strong>. <strong>Sort…</strong>, <strong>Export spreadsheet</strong>, <strong>Save version</strong> and <strong>Details and history</strong> are in the menu at the top right."
       ]
     },
     "create": {
@@ -36,14 +37,16 @@
         "<strong>Sort.</strong> Select a range and press <strong>Sort…</strong>. Sort by one or more columns, and tick <strong>Data has header row</strong> to keep the headings at the top.",
         "<strong>Filter.</strong> <strong>Filter</strong> adds a filter to each column. Filter by the values you tick, or by a condition such as <strong>Greater than</strong> or <strong>Text contains</strong>. The strip above the grid lists the filters in use; <strong>Clear all</strong> removes them.",
         "<strong>Find &amp; replace.</strong> Search this sheet, all sheets or a range, with options to match case, match whole cells, search inside formulas or use regular expressions.",
-        "<strong>Fullscreen.</strong> Fills the window with the grid."
+        "<strong>Fullscreen.</strong> Fills the window with the grid.",
+        "<strong>On a phone or tablet.</strong> In the apps, tap a cell to select it and tap it again to edit it. Drag the round handles to select a range, or tap a heading for a whole row or column. While you write a formula, tapping a cell puts its address in. To change a column’s width, select the column and drag the grip on its heading."
       ]
     },
     "together": {
       "title": "Work in it together",
       "text": [
         "Everyone with the spreadsheet open sees each other’s changes as they happen, and sees who is in it at the top. If your connection drops, you can keep typing. Nessie sends your queued edits when you are back online.",
-        "If someone moves or deletes rows while an edit is waiting, Nessie tries to apply it in the right place. If it reports that an edit could not be re-applied, check the affected rows before entering it again."
+        "If someone moves or deletes rows while an edit is waiting, Nessie tries to apply it in the right place. If it reports that an edit could not be re-applied, check the affected rows before entering it again.",
+        "In the apps, keep Nessie open until queued edits are sent: closing it while you are offline loses them. Adding, deleting or moving rows, columns and sheets, renaming or duplicating a sheet, sorting, filtering, finding and copying cells need a connection."
       ]
     },
     "versions": {
@@ -66,7 +69,7 @@
       ],
       "after": [
         "In the Excel workbook, rows hidden by a filter stay hidden. The workbook does not retain the filter rules.",
-        "In the installed phone app, follow the <downloads>same save steps as for other Docs downloads</downloads>."
+        "In the iPhone, iPad and Android apps, <strong>Export spreadsheet</strong> is in the menu at the top right of the open spreadsheet."
       ]
     },
     "agents": {
@@ -78,6 +81,7 @@
     "good": {
       "title": "Good to know",
       "items": [
+        "In the apps, <strong>Undo</strong> takes back your own changes made in an app. Changes you made in a browser are undone there or through <strong>History</strong>.",
         "Merged cells from an imported file are kept in the file but not shown as merged. Data validation, cell comments, charts, images and pivot tables are not supported yet.",
         "A spreadsheet follows the access of the folder it is in, like any other document. See <documents>Who can see what</documents>.",
         "A change to a spreadsheet does not wake an agent that watches the folder for changes."

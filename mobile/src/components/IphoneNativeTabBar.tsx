@@ -5,13 +5,13 @@ import { useNativeCopy } from '../i18n/native'
 import {
   NATIVE_MORE_TAB_INDEX,
   compactNativeTabNavigationState,
+  type NativeTabNavigationState,
 } from '../lib/compact-native-tab-navigation'
 import { getIphoneTabBarHostHeight } from '../lib/iphone-tab-bar'
-import { type NativeTabNavigationState } from '../lib/native-shell-layout'
-import { TABS, type TabDef } from '../lib/tabs'
+import type { TabDef } from '../lib/tabs'
 
 type IphoneNativeTabBarProps = {
-  tabs?: TabDef[]
+  tabs: TabDef[]
   activeTintColor: string
   bottomInset: number
   inactiveTintColor: string
@@ -22,8 +22,8 @@ type IphoneNativeTabBarProps = {
 
 /**
  * Keep iOS navigation in the native tab controller. Its transparent
- * scroll-edge appearance lets the page-matched native root supply the backdrop
- * without a second tinted slab, while theme-resolved active and inactive tints
+ * scroll-edge appearance lets the screen beneath supply the backdrop without a
+ * second tinted slab, while theme-resolved active and inactive tints
  * keep icons and titles legible over both dark menus and light pages.
  */
 export const IphoneNativeTabBar = ({
@@ -33,7 +33,7 @@ export const IphoneNativeTabBar = ({
   navigationState,
   onIndexChange,
   onMore,
-  tabs = TABS,
+  tabs,
 }: IphoneNativeTabBarProps): React.JSX.Element => {
   const copy = useNativeCopy()
   const iphoneState = compactNativeTabNavigationState(navigationState, copy.tabs.more)

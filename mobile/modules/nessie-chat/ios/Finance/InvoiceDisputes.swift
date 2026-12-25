@@ -85,7 +85,7 @@ struct InvoiceDisputes {
 
   func parts() -> [DisputePart] {
     var result = [DisputePart]()
-    for row in invoice["calculation"]["lines"].items {
+    for (position, row) in invoice["calculation"]["lines"].items.enumerated() {
       let line = invoice["content"]["lines"].items.first { $0["lineId"] == row["lineId"] } ?? .null
       let rates = line.atField("tax.value.components").items
       let net = ChatValue.object(["amount": row["netAmount"]])
@@ -98,7 +98,7 @@ struct InvoiceDisputes {
                                         "componentId": id]).settingField("money", money)
         let name = line["description"]["value"].text
         let tax = rate.isEmpty ? "taxPartWithoutRate" : "taxPart"
-        let label = disputeCopy(id.isEmpty ? "netPart" : tax, ["line": name.isEmpty ? row["lineId"].text : name,
+        let label = disputeCopy(id.isEmpty ? "netPart" : tax, ["line": name.isEmpty ? String(position + 1) : name,
           "rate": rate, "amount": financeAmount(money)])
         result.append(DisputePart(label: label, spec: spec, maximum: maximum))
       }
@@ -127,7 +127,7 @@ struct InvoiceDisputes {
   }
 }
 
-struct DisputeInput {
+struct DisputeInput: Equatable {
   var date: String
   var reason = ""
   var reference = ""

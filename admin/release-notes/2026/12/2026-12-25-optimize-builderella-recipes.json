@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Right-size Builderella build and test recipes across the fleet",
+  "changes": [
+    "Reduced over-reserved CPU and memory allocations across 26 Builderella recipes in builderella.toml and packages/mobile-ui/builderella.toml based on observed peak telemetry.",
+    "Raised Turbo build concurrency from 1 to 2 on 4-CPU build and typecheck recipes so reserved cores are used efficiently.",
+    "Broadened mobile-ios-js host eligibility from linux-x86_64 to Linux and Intel macOS. This is an internal build-infrastructure change with no effect on app use."
+  ]
+}

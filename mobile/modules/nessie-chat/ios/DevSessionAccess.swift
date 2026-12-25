@@ -9,6 +9,7 @@ struct DevSessionAccess: View {
   let base: String
   let canShare: Bool
   let revision: Int
+  let navigate: (String) -> Void
   let refresh: () -> Void
   @State private var record: ChatValue?
   @State private var closing = false
@@ -21,7 +22,13 @@ struct DevSessionAccess: View {
 
   var body: some View {
     Section {
-      if let record {
+      if let ticket = record?["ticketWork"]["ticket"], !ticket["taskId"].text.isEmpty {
+        NessieListRow(ticket["title"].text, accessory: .chevron) {
+          navigate("/projects/" + ClientsLink.segment(ticket["projectId"].text) + "/board?task="
+            + ClientsLink.segment(ticket["taskId"].text))
+        }
+      }
+      if let record, closable(record) {
         let pending = closing || record["closing"].yes
         NessieButton(devText(pending ? "watch.closing" : "watch.close"), destructive: true) {
           close(record)
@@ -37,20 +44,27 @@ struct DevSessionAccess: View {
       record = nil
       guard visible, phase == .active else { return }
       while !Task.isCancelled && api.isActive {
-        record = await closable()
+        record = await read()
         try? await Task.sleep(for: .seconds(20))
       }
     }
   }
 
-  private func closable() async -> ChatValue? {
+  /// The computer's own record of the session, which only its administrators are given.
+  private func read() async -> ChatValue? {
     let path = "/api/v1/executors/" + ClientsLink.segment(machine) + "/access"
-    guard let access = try? await api.get(path), access["executorId"].text == machine,
-      access["canManage"].yes, let list = try? await api.get(collection), list["canClose"].yes,
+    async let accessCall: ChatValue? = try? api.get(path)
+    async let listCall: ChatValue? = try? api.get(collection)
+    guard let access = await accessCall, access["executorId"].text == machine,
+      access["canManage"].yes, let list = await listCall,
       let row = list["sessions"].items.first(where: { $0["sessionId"].text == session }),
-      row["origin"].text != "external", !["closed", "failed"].contains(row["status"].text),
-      !row["ownerKey"].text.isEmpty, !Task.isCancelled, api.isActive else { return nil }
-    return row
+      !Task.isCancelled, api.isActive else { return nil }
+    return row.devReplacing(["canClose": list["canClose"]])
+  }
+
+  private func closable(_ row: ChatValue) -> Bool {
+    row["canClose"].yes && row["origin"].text != "external" && !["closed", "failed"].contains(row["status"].text)
+      && !row["ownerKey"].text.isEmpty
   }
 
   private func close(_ row: ChatValue) {

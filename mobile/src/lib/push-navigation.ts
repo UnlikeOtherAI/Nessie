@@ -4,7 +4,7 @@ export type PushData = Record<string, unknown>
 
 /**
  * Returns an internal Nessie path only. Native notification data is untrusted,
- * so it can never make the WebView open another origin.
+ * so it can never open another origin.
  */
 export const pathFromPushData = (data: PushData): string | null => {
   const exactPath = internalAdminPath(data.url)

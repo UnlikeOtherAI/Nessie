@@ -3,8 +3,7 @@
     "navigation": {
       "title": "Leia tee Nessies ringi",
       "text": [
-        "Kui avad oma meeskonna Nessie aadressi, alustad jaotisest <strong>Channels</strong>. Arvutis liigu alade vahel vasakul oleva navigeerimise abil või telefonis all olevate vahekaartidega. Telefoni brauseris kontrolli <strong>More</strong>, kui vahekaart pole nähtav. Kui avate Androidi rakenduse uuesti, saate valida, kuhu minna, samal ajal kui Nessie kontrollib, kas olete sisse logitud. Puuduta hiljuti kasutatud kanalit. See avaneb, kui Nessie kinnitab, et sul on endiselt juurdepääs.",
-        "Androidis keri avamenüüd allapoole, et näha suurtes rühmades rohkem kanaleid.",
+        "Kui avad oma meeskonna Nessie aadressi, alustad jaotisest <strong>Channels</strong>. Arvutis liigu alade vahel vasakul oleva navigeerimise abil või telefonis all olevate vahekaartidega. Telefoni brauseris kontrolli <strong>More</strong>, kui vahekaart pole nähtav.",
         "Naase jaotisse <strong>Channels</strong>, et <conversations>jätkata vestlust</conversations>, ava <strong>Projects</strong>, et <projects>leida projekt</projects>, või ava <strong>Docs</strong>, et <documents>leida fail</documents>.",
         "Kasuta <strong>Recent channels</strong>, et hüpata tagasi külastatud vestlusse. Arvutis kasuta ülariba nuppe <strong>Back</strong> ja <strong>Forward</strong>, et oma samme korrata."
       ]
@@ -47,6 +46,18 @@
       "text": [
         "Otsi ülesande juhiseid <docs>Nessie dokumentidest</docs>. Probleemist teatamiseks või paranduse soovitamiseks ava kontomenüü ja vali <strong>Send feedback</strong>. Telefonis leiad kontomenüü jaotise <strong>Channels</strong> ülaosast.",
         "Võid ka igalt agendilt oma sõnadega küsida, näiteks „Kuidas lisada kolleeg?“. Ta otsib juhised neist dokumentidest ja lisab lehe lingi. Ütle „Vii mind sinna“ ja ta avab lehe sinu eest."
+      ]
+    },
+    "phoneApps": {
+      "title": "Telefonirakendused",
+      "items": [
+        "Pärast uuendamist uutele telefonirakendustele logivad kõik korra uuesti sisse. Ka rakenduse kustutamine ja uuesti paigaldamine logib teid välja.",
+        "Ühes telefonis võib olla kuni kuus kontot; lisage ja vahetage neid kontomenüüs. Väljalogimisel eemaldatakse telefonist selle konto salvestatud andmed ja teavitused.",
+        "Rakendused hoiavad koopiat vestlustest, projektidest, piletitest, dokumentidest, tabelitest, töölaudadest, kliendiloenditest ja Perest, nii et kuvad avanevad kohe ja seejärel uuenevad.",
+        "Nad ei hoia koopiat halduslehtedest, Rahandusest, ühendatud e-postist, hoiatustest, paroolidest, Pere turvakuvadest ega otsingutulemustest.",
+        "Dev hoiab alles teie avatud seansid. T3 Code’i seanssi saab lugeda ka siis, kui selle arvuti on välja lülitatud.",
+        "Halduses ja Teie seadetes on samad lehed mis veebirakenduses; nähtav sõltub teie rollist. Agendi vastuses või kaardil olevad lingid Nessie lehtedele avanevad rakenduses. Jagatud lingid ja avalikud vormid avanevad brauseris.",
+        "Probleemist teatamiseks raputage telefoni või tahvelarvutit. Avaneb tagasiside leht, millele on lisatud ekraanipilt; saate selle enne saatmist eemaldada. Kui ekraanil on parool või võti, ei juhtu midagi."
       ]
     }
   }

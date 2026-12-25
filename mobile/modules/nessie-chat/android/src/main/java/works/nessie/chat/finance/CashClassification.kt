@@ -118,6 +118,8 @@ private fun ClassificationEditor(
         mutableStateOf(CashAllocation(row.optInt("revision"),
             row.rows("splits").map { CashPart(it.text("categoryId"), it.text("amount")) }, row.rows("tags").map { it.id }))
     }
+    val start = remember { draft }
+    FinanceUnsaved(draft != start)
     val money = data.obj("money")
     val categories = data.rows("labels").filter { it.text("group") == "category" }
     val tags = data.rows("labels").filter { it.text("group") == "tag" }

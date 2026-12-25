@@ -145,6 +145,18 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
     assert.equal(detail.statusCode, 200, detail.body)
     const read = DevWorkDetailSchema.parse(detail.json().data)
     assert.equal(read.stage, 'working')
+    assert.deepEqual(read.usage, { rows: [], missingRuns: 0 }, 'a T3 session nobody has counted yet')
+    const { environmentId } = await prisma.devThreadLink.findUniqueOrThrow({ where: { id: sessionId } })
+    const thread = await prisma.devUsageThread.create({ data: { organizationId, teamId, projectId, taskId,
+      environmentId, threadId: 'thread', role: 'implementer' } })
+    await prisma.devRunUsage.create({ data: { taskId, runId: 'private-run', usageThreadId: thread.id, ordinal: 1,
+      status: 'completed', attempts: 1, models: ['actual'], effort: 'high', coverage: 'complete', inputTokens: 5_000_000_000n,
+      cacheReadTokens: 4_000_000_000n, outputTokens: 12n, observedAt: new Date() } })
+    const counted = await app.inject({ method: 'GET', url: '/api/v1/executors/dev/work/' + taskId })
+    const [row] = DevWorkDetailSchema.parse(counted.json().data).usage!.rows
+    assert.equal(row?.inputTokens, 5_000_000_000)
+    assert.equal(row?.cacheWriteTokens, null)
+    assert.doesNotMatch(counted.body, /private-run/)
     const lineage = read.sessions[0]?.lineage
     assert.ok(lineage)
     assert.equal(lineage.branch, 'nessie/lib')

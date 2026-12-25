@@ -22,6 +22,9 @@ struct ChatInbox: View {
   @State private var loadingMore = false
   @State private var markingRead: Set<String> = []
   @State private var markingAllRead = false
+  /// Later pages are loaded; a refresh of the first would drop them.
+  @State private var extended = false
+  @Environment(\.scenePhase) private var scenePhase
 
   @MainActor private func load(_ append: Bool = false) async {
     guard !append || (!loadingMore && cursor != nil) else { return }
@@ -49,6 +52,7 @@ struct ChatInbox: View {
         ? result["nextCursor"].text : nil
       problem = nil
       loaded = true
+      extended = append
     } catch where !Task.isCancelled && unreadFilter == unread && filterChannel == channelID {
       problem = error.localizedDescription
     } catch {}
@@ -136,12 +140,18 @@ struct ChatInbox: View {
               ForEach(items.map { InboxRow(id: rowID($0), item: $0) }) { row in
                 let item = row.item
                 if unreadMessages {
+                  // A withheld message has no thread to mark; the web offers no action on it.
+                  let restricted = item["latestMessage"]["restricted"].yes
                   UnreadMessageRow(item: item) { navigate(item["href"].text) }
                     .swipeActions(edge: .trailing) {
-                      Button(L("Mark read")) { markUnreadItemRead(item) }.tint(palette.link)
+                      if !restricted {
+                        Button(L("Mark read")) { markUnreadItemRead(item) }.tint(palette.link)
+                      }
                     }
                     .contextMenu {
-                      Button(L("Mark read"), systemImage: "checkmark.circle") { markUnreadItemRead(item) }
+                      if !restricted {
+                        Button(L("Mark read"), systemImage: "checkmark.circle") { markUnreadItemRead(item) }
+                      }
                     }
                 } else {
                   let conversation = "/channels/" + item["channelId"].text + "/threads/" + item["threadId"].text
@@ -194,5 +204,16 @@ struct ChatInbox: View {
     .scrollContentBackground(.hidden)
     .background(palette.surface)
     .task(id: [api.owner, channelID ?? "", String(unread)]) { await load() }.refreshable { await load() }
+    .followsPersonEvents(api, unreadMessages ? PersonEventNames.unreadMessages : PersonEventNames.threads) {
+      if loaded && !extended { await load() }
+    }
+    // The unread list is read again every 15 seconds while on screen, and at once on coming back.
+    .task(id: [api.owner, channelID ?? "", scenePhase == .active ? "on" : "off"]) {
+      guard unreadMessages, scenePhase == .active else { return }
+      while !Task.isCancelled {
+        if loaded && !extended { await load() }
+        do { try await Task.sleep(for: .seconds(15)) } catch { return }
+      }
+    }
   }
 }

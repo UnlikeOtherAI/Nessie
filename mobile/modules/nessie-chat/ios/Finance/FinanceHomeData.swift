@@ -1,5 +1,19 @@
 import Foundation
 
+/// The business this person last chose in this team, kept as the web keeps it, so that every Finance
+/// address without an `entityId` opens it. It is all Finance keeps on the device.
+enum FinanceBusiness {
+  private static func key(_ session: FinanceSession) -> String {
+    PersonStore.key("finance.entity." + session.api.teamID, user: session.api.userID)
+  }
+
+  static func chosen(_ session: FinanceSession) -> String? { UserDefaults.standard.string(forKey: key(session)) }
+
+  static func choose(_ id: String, _ session: FinanceSession) {
+    UserDefaults.standard.set(id, forKey: key(session))
+  }
+}
+
 struct FinanceEntities {
   let rows: [ChatValue]
   let id: String?
@@ -21,7 +35,11 @@ struct FinanceEntities {
       id = matches.count == 1 ? matches.first?.id : nil
       invalid = id == nil
     } else {
-      id = active.first(where: { $0.id == page["defaultEntityId"].text })?.id ?? active.first?.id
+      // A business the person can no longer see gives way to the team's default.
+      let chosen = FinanceBusiness.chosen(session)
+      id = [chosen, page["defaultEntityId"].text].lazy.compactMap { wanted in
+        active.first(where: { $0.id == wanted })?.id
+      }.first ?? active.first?.id
       invalid = false
     }
   }
@@ -83,23 +101,39 @@ struct FinanceHomeData {
   }
 
   static func load(_ session: FinanceSession, includeReports: Bool = true) async throws -> Self {
+    let requestedEntity = session.route.params["entityId"]
+    let defaultEntity = requestedEntity == nil
     async let entities = HomeSource.read(session, "entities")
     async let settings = HomeSource.read(session, "cash?area=preferences&page=1&search=")
     async let ledger = HomeSource.read(session, "general-ledger")
     async let caps = HomeSource.read(session, "drafts/capabilities")
-    let source = try await entities
-    let selection = try FinanceEntities(source.data, requested: session.route.params["entityId"], session: session)
-    let valid = !selection.invalid && !source.failed
-    async let native = HomeSource.read(session, selection.path("native/context"), enabled: valid)
-    let prefs = try await settings
-    let permitted = includeReports && prefs.data != .null
-    async let home = HomeSource.read(session, "cash/reports/home", enabled: permitted)
-    async let overview = HomeSource.read(session, "cash/reports/overview", enabled: permitted)
-    let access = try await caps
-    async let inventory = HomeSource.read(enabled: includeReports && valid && access.data != .null) {
-      try await session.draftInventory(selection.path("drafts?limit=1"), limit: 1)
+    async let homeRead = HomeSource.read(session, "cash/reports/home", enabled: includeReports)
+    async let overviewRead = HomeSource.read(session, "cash/reports/overview", enabled: includeReports)
+    async let defaultNative = HomeSource.read(session, "native/context", enabled: defaultEntity)
+    async let defaultInventory = HomeSource.read(enabled: includeReports && defaultEntity) {
+      try await session.draftInventory("drafts?limit=1", limit: 1)
     }
-    let (context, cash, report, books, drafts) = try await (native, home, overview, ledger, inventory)
+
+    let source = try await entities
+    let selection = try FinanceEntities(source.data, requested: requestedEntity, session: session)
+    let valid = !selection.invalid && !source.failed
+
+    let context: HomeSource
+    let drafts: HomeSource
+    let (prefs, access, rawHome, rawOverview, books) = try await (settings, caps, homeRead, overviewRead, ledger)
+    if defaultEntity {
+      let (nativeData, invData) = try await (defaultNative, defaultInventory)
+      context = valid ? nativeData : .absent
+      drafts = (includeReports && valid && access.data != .null) ? invData : .absent
+    } else {
+      async let scopedNative = HomeSource.read(session, selection.path("native/context"), enabled: valid)
+      async let scopedInventory = HomeSource.read(enabled: includeReports && valid && access.data != .null) {
+        try await session.draftInventory(selection.path("drafts?limit=1"), limit: 1)
+      }
+      (context, drafts) = try await (scopedNative, scopedInventory)
+    }
+    let cash = (includeReports && prefs.data != .null) ? rawHome : .absent
+    let report = (includeReports && prefs.data != .null) ? rawOverview : .absent
     let inputs = [source, prefs, access, context, cash, report, books, drafts]
     try validate(prefs.data, context.data, cash.data, report.data, selection)
     let started = cash.data["started"].yes || context.data["ledger"] != .null

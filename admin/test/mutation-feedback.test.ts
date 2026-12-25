@@ -65,6 +65,8 @@ const REASON = 'Swallowed before the app-wide MutationCache.onError default (aud
   + 'toFormErrors/formErrorMessage here, then delete this line.'
 
 const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
+  'components/features/projects/ProjectKickoffCard.tsx':
+    'The card shows interview.failed and dismiss.isError as a FormError above its two buttons.',
   'components/features/sms/useNumberCalls.ts':
     'NumberCalls on the web and in Admin reads start.error and transfer.error next to the affected call.',
   'components/features/sms/useNumberDestination.ts':
@@ -79,30 +81,6 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
     'PricingDialog and native Pricing keep the editor open and show save.error below the rates.',
   'pages/admin/EnterprisePage.tsx':
     'useDomainSettings combines save, test and remove errors. DomainSettings renders that feedback in an alert.',
-  'pages/admin/native-admin/AgentInstructions.ts':
-    'Restore shows restoreFailed. Reconcile reads the HTTP status to distinguish a stale draft from denied access.',
-  'pages/admin/native-admin/AgentMemories.tsx':
-    'The setting has its own notice. The memory sheet displays edit, forget and reliability errors together.',
-  'pages/admin/native-admin/AppAccounts.tsx':
-    'Toolset failures are matched to the account ID. A failed disconnect stays in its confirmation sheet.',
-  'pages/admin/native-admin/BillingRegion.ts':
-    'useOrganisationRegion maps save.error to the region-error notice below the choices.',
-  'pages/admin/native-admin/Enterprise.tsx':
-    'useDomainSettings combines the three writes. Save errors appear in the sheet and other errors on the page.',
-  'pages/admin/native-admin/ModelProfiles.tsx':
-    'useProfileEditor awaits the write. The profile sheet displays refusal and offers retry for failed autosaves.',
-  'pages/admin/native-admin/OpsHealth.tsx':
-    'Refresh invalidates the health query, whose error offers retry. A failed redraw has a separate notice.',
-  'pages/admin/native-admin/ProfileTelephone.tsx':
-    'useTelephoneProfile picks the latest operation. Its errorKey appears in the number-error notice.',
-  'pages/admin/native-admin/SiteAgentEditor.tsx':
-    'The editor shows the active create or update error and keeps a failed removal in its confirmation sheet.',
-  'pages/admin/native-admin/StoreInstall.tsx':
-    'The install sheet displays install.error through agentStoreErrorMessage or the setup error.',
-  'pages/admin/native-admin/StoreListing.tsx':
-    'The confirmation sheet reads error from the active remove or withdraw action and keeps the reason for retry.',
-  'pages/admin/native-admin/SupervisedConversations.tsx':
-    'A failed download changes the selected attachment row to attachment.downloadFailed. The row can retry.',
   'pages/project/SharedBoardPage.tsx':
     'The ticket dialog renders save.isError as a FormError and stays open with the draft for a retry.',
   'pages/project/settings/BoardSharingSection.tsx':
