@@ -146,7 +146,7 @@ internal fun CalendarPage(session: PageSession) {
                     label == "$key:$category" -> session.copy("$key:other", count)
                     else -> label
                 })
-                PageButton(session.copy("Done"), actions.busy == null, ::dismiss)
+                PageButton(session.copy("Done"), actions.busy == null, onClick = ::dismiss)
             }
         }
         read.value?.let { data ->
