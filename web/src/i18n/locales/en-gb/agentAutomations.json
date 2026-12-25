@@ -6,12 +6,11 @@
       "<strong>Ask in the conversation.</strong> Tell an agent what to do and when — “every Monday at 8:00, summarise last week’s tickets” — and it saves the schedule itself.",
       "An agent’s page → <strong>Triggers</strong>: what wakes this agent. An organisation owner or admin sees its team-wide triggers and their own private ones; anyone else sees the triggers they set up in their own conversations with it. One-off schedules that have already run are listed under <strong>Done</strong>. <strong>Ask … for a new schedule</strong> opens your conversation with the agent, which can set up a schedule itself. An organisation owner or admin also gets <strong>Add a trigger yourself</strong>, which opens the form for any kind of trigger.",
       "<strong>Admin</strong> → <strong>Automations</strong> → <strong>Schedules and triggers</strong> — triggers you can access, with filters by agent, project, type and status.",
-      "On a phone or tablet, open Workflows and tap Import. Choose a .workflow.json file, check its name and tap Import again. The workflow opens as a draft.",
-      "On a phone or tablet, open a workflow in the designer. Drag a step to move it. To connect steps, tap the output of the first step and choose the next step from the list.",
+      "<workflows>Workflows</workflows> and <batchJobs>batch jobs</batchJobs> have their own tabs beside the triggers in <strong>Automations</strong>.",
       "A conversation with your <strong>Personal Assistant</strong> other than its main one → <strong>Triggers</strong>: the triggers you set up that post there. Only you see them.",
       "When it is just you and an agent, open any conversation other than its main conversation and choose <strong>Triggers</strong> to see the triggers that post there. Anything else that posts there is listed under <strong>Also posts here</strong>.",
       "In a channel, open <strong>Details</strong> → <strong>Automations</strong> to see what is set up for that channel.",
-      "A project board’s column settings, a document folder and a mailbox’s email settings offer the triggers that belong there: ticket change, document change and email received."
+      "A document folder and a mailbox’s email settings offer the triggers that belong there: document change and email received. A project board offers <strong>Set up with Project Manager</strong> for <tickets>ticket work</tickets>."
     ]
   },
   "before": {
@@ -27,7 +26,7 @@
       "<strong>Schedule</strong> — once at a set time, or on a repeating schedule such as <strong>Weekdays 9:00</strong>, in the timezone you choose.",
       "<strong>Interval</strong> — every so many minutes, from a first run you choose, optionally until a <strong>Stop after</strong> time.",
       "<strong>Event</strong> — when something happens in Nessie, such as a task changing state, a workflow finishing, a new comment on the team’s Facebook Page or Instagram account, or recipients opening a newsletter.",
-      "<strong>Webhook</strong> — when another service calls Nessie with this trigger’s own key. Choose Untrusted input and enter 2–8 categories. Jev sorts data without starting the agent or opening links. Suspicious or uncertain input stays in delivery history for review. Only you can open the original for 7 days. You can also save the category and reference in two text fields on a new DeepCRM record. This can start your CRM automations.",
+      "<strong>Webhook</strong>: when another service calls Nessie with this trigger’s own key. For data from people or services you do not trust, see <untrusted>Sort untrusted input</untrusted>.",
       "<strong>Ticket change</strong> — when a person assigns a ticket to the agent or moves it into a start-work column. Each ticket gets its own work thread. Its <strong>Started work</strong> card and its news go into a conversation for the project: the owner’s, for a private agent, or the person’s who started the work, for a shared agent.",
       "<strong>Document change</strong> — after a person saves a project document the agent watches. It reviews the change in a thread.",
       "<strong>Email received</strong> — when mail arrives in a mailbox: <strong>Review email</strong>, <strong>Prepare a reply</strong> or <strong>Reply automatically</strong>.",
@@ -149,13 +148,12 @@
       "Triggers on your Personal Assistant are yours alone. They post in your own conversation with it, unless you ask it to schedule work or a message for a channel you belong to.",
       "A trigger’s page links the conversation it posts into under <strong>Target</strong>, unless that is the agent’s main conversation or one you cannot open. If that conversation is listed under <strong>Ongoing</strong>, use <strong>Move updates to a new conversation</strong> in its menu; to move one routine, or a one-off reminder, tell the agent. See <conversations>working with an agent</conversations>.",
       "Apart from your Personal Assistant, built-in agents take no triggers from the form. You can still ask a built-in agent in conversation to schedule work: for example, ask Dashboard Designer to update a dashboard on a schedule. For a webhook, an event or another kind of trigger, use your Personal Assistant or one of your own agents.",
-      "Workflows and batch jobs live beside triggers in <strong>Admin</strong> → <strong>Automations</strong>. Run the workflow in the designer to refresh the sample step outputs for your selected team. Open a batch job in the team where you created it. The workflow catalogue counts the installations you can see in the selected team.",
+      "Open a batch job in the team where you created it. The workflow list counts only the installations you can see in the selected team.",
       "If a workflow reaches a blocked step, it waits. An administrator can open the run and unblock or skip that step. Cancelling the run stops pending steps from starting.",
       "If an event starts a workflow that needs a person to run an agent step, the run fails. Open the run to see the reason. Start a new run manually to use your own permissions.",
       "For conversations, approvals and stopping a run, see <conversations>working with an agent</conversations>."
     ]
   },
-  "repository": "Choose a project channel first. If setup times out, wait 90 seconds and ask the CTO to reconnect before repairing the sender or rotating its secret. In Triggers, choose GitHub or Forgejo and start Local apps on your Nessie Computer. After the CTO responds, reply to the launch message yourself with the repository, pull request and ticket. For Forgejo, store an application token locally with fj auth add-token. Use a Nessie Computer with the repository app and webhook permissions. Open the trigger and resume it after the signed test. The test starts no work. Ask the CTO to repair the connection or rotate the secret. Once enabled, Nessie checks the repository and sends review and CI updates to the original T3 Code session. Regular checks recover missed updates. Open the trigger’s delivery history to see what arrived and whether the host could verify it. The trigger receives events for all pull requests in the repository. The selected PR is only for verification. After deleting the trigger, remove the indicated webhook separately in the repository.",
   "sentry": {
     "title": "Turn Sentry issues into bug tickets",
     "steps": [
@@ -189,5 +187,161 @@
   "failurePause": {
     "title": "Pause after failures",
     "text": "A scheduled trigger pauses after three consecutive failures. Open the trigger from its alert, read the error and select Resume after fixing it. A successful run or Resume clears the count."
+  },
+  "events": {
+    "title": "Pick the event",
+    "text": [
+      "An event trigger wakes an agent when something happens. In the form for your own or a shared agent, choose it under <strong>What happens</strong>. Your Personal Assistant and <workflows>workflows</workflows> have shorter forms."
+    ],
+    "terms": [
+      {
+        "term": "Email received",
+        "meaning": "Mail arrives in a mailbox. It is listed when there is a mailbox you can use."
+      },
+      {
+        "term": "Someone comments on a post",
+        "meaning": "Every new public comment on one Facebook Page or Instagram account, in that post’s own thread. Connect the account under <strong>Clients</strong> → <strong>Channels</strong>, choose it under <strong>Channel</strong>, then pick <strong>Suggest replies for approval</strong> or <strong>Reply automatically</strong>."
+      },
+      {
+        "term": "Recipients open, click or unsubscribe from a newsletter",
+        "meaning": "What recipients did since the agent was last told, with a thread for each campaign. The newsletters it follows are chosen in <strong>Clients</strong> → <strong>Newsletter</strong>."
+      },
+      {
+        "term": "New GitHub issue",
+        "meaning": "Choose the <strong>Project</strong> and <strong>GitHub source</strong> and write <strong>Instructions</strong>. The repository must be connected under <strong>Connected sources</strong> in the board’s settings with <strong>Read & write</strong>, and the agent must already be in a public channel of that project. Existing issues are skipped. Labels, comments and closing are written back to GitHub; priority stays in Nessie."
+      },
+      {
+        "term": "Technical triage for Support",
+        "meaning": "The agent assesses issues that Support links to a ticket, while Support answers the customer. Choose the <strong>Channel</strong>, <strong>Project</strong> and <strong>Board</strong>."
+      },
+      {
+        "term": "Another event (advanced)",
+        "meaning": "Write <strong>Instructions</strong>, then open <strong>Advanced</strong> and list the <strong>Event names</strong>, one per line. <strong>Event filter JSON</strong> is optional."
+      }
+    ],
+    "after": [
+      "These events are always team-wide and have no <strong>Run now</strong>."
+    ]
+  },
+  "documentChange": {
+    "title": "Wake an agent when a document changes",
+    "steps": [
+      "In <documents>Documents</documents>, open the menu of a folder, document or file and choose <strong>Tell an agent when this changes…</strong>. You can also open the agent’s page → <strong>Triggers</strong> → <strong>Add a trigger yourself</strong> → <strong>Document change</strong>.",
+      "Choose the public project channel and the <strong>Space</strong>. Narrow it with <strong>Folder</strong>, <strong>Pages</strong> (up to 50) or <strong>Labels</strong>.",
+      "Under <strong>Wake the agent on</strong>, choose <strong>Documents</strong>, <strong>Files</strong> or both.",
+      "Under <strong>Wake it on</strong>, choose <strong>Every save</strong> or <strong>A publish</strong>. Switch on <strong>Also wake on another agent’s saves</strong> if you want those too.",
+      "Set the <strong>Quiet window (seconds)</strong>. It is 180 unless you change it, from 10 to 3600. All saves inside it wake the agent once.",
+      "Write the <strong>Instructions</strong> and create the trigger."
+    ],
+    "items": [
+      "The menu entry appears in a space that everyone in the channel can read, for people who can create triggers.",
+      "Spreadsheets never wake it, and neither do the agent’s own saves.",
+      "The agent reviews each document in a thread of its own. The document shows that it was sent for review and, later, that it was reviewed.",
+      "If the agent loses access, or the space becomes narrower than the channel, the trigger stops. Fix the access and choose <strong>Resume</strong>. It has no <strong>Run now</strong>."
+    ]
+  },
+  "ticketWork": {
+    "title": "Start work from a ticket",
+    "steps": [
+      "On the board, choose <strong>Configure</strong> → <strong>Board settings…</strong> → <strong>General</strong> → <strong>Set up with Project Manager</strong>. To fill in the form yourself, open the agent’s page → <strong>Triggers</strong> → <strong>Add a trigger yourself</strong> → <strong>Ticket change</strong>.",
+      "Choose the <strong>Board</strong> and, if you like, the <strong>Ticket types</strong>.",
+      "Switch on <strong>Start when a ticket is assigned to this agent</strong>, tick columns under <strong>Start work when a ticket enters</strong>, or both.",
+      "Under <strong>Work ends when a ticket enters</strong>, choose the columns that finish the work.",
+      "Write the <strong>Workflow instructions</strong> and create the trigger."
+    ],
+    "items": [
+      "Only a person who can edit the board starts work by moving a ticket. A move by an agent, an API token or a connected board does not.",
+      "<strong>Assign the ticket to the agent when work starts</strong> claims a ticket that nobody has.",
+      "To start by hand only, choose <strong>Only when I confirm Run now</strong>. Then open the ticket, choose <strong>Run now</strong> beside the rule and confirm with <strong>Start this ticket</strong>.",
+      "For a private agent you choose a <strong>Work project</strong>, and work starts only when a person assigns the agent to a ticket.",
+      "A column used by a rule shows an <strong>Agent workflow</strong> badge. See <boards>setting up a workflow with the Project Manager</boards>."
+    ]
+  },
+  "ticketMachine": {
+    "title": "Give ticket work a computer",
+    "text": [
+      "Ticket work that needs code or a terminal runs on a <computers>Nessie Computer</computers>. The agent must be added to a private computer."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> → <strong>Computers</strong> and open the computer.",
+      "On its <strong>Agents</strong> tab, add the agent."
+    ],
+    "after": [
+      "Removing the agent stops further commands and closes its ticket sessions on that computer. If the computer is offline, they close when it reconnects. There is no limit on hours or spend that stops the work."
+    ]
+  },
+  "workflowStart": {
+    "title": "Start a workflow from a trigger",
+    "steps": [
+      "Open the <workflows>workflow</workflows> and then its installation.",
+      "Under <strong>Triggers</strong>, choose <strong>Add trigger</strong>. You can also create a new trigger elsewhere and set <strong>Target kind</strong> to <strong>Workflow</strong>.",
+      "Choose <strong>Schedule</strong>, <strong>Interval</strong>, <strong>Webhook</strong>, <strong>Event</strong> or <strong>Manual</strong> and fill it in."
+    ],
+    "after": [
+      "A workflow trigger is team-wide. A run started automatically cannot run an agent step that needs a person: start that workflow yourself."
+    ]
+  },
+  "untrusted": {
+    "title": "Sort untrusted input",
+    "text": [
+      "Use this for a webhook that receives text from strangers, such as a public form. Jev checks and sorts each delivery without starting the agent, opening links or reading your files."
+    ],
+    "steps": [
+      "Open the agent’s page → <strong>Triggers</strong> → <strong>Add a trigger yourself</strong> and choose <strong>Webhook</strong>.",
+      "Under <strong>Webhook source</strong>, choose <strong>Untrusted input</strong>.",
+      "Enter 2 to 8 categories, separated by commas.",
+      "To keep a record of clear input, tick <strong>Create a DeepCRM record for clear input</strong> and fill in <strong>Object slug</strong>, <strong>Title field slug</strong> and <strong>Category field slug</strong>. Your CRM automations can then run.",
+      "Create the trigger and give its address to the sender. Read what arrives in the trigger’s delivery history."
+    ],
+    "terms": [
+      {
+        "term": "Sorted",
+        "meaning": "The input was clear and has a category."
+      },
+      {
+        "term": "Possible manipulation and Needs review",
+        "meaning": "It stays in the delivery history for you to look at."
+      },
+      {
+        "term": "View original input · kept for 7 days",
+        "meaning": "Opens what was sent. After that the original is no longer available."
+      }
+    ],
+    "after": [
+      "The trigger is always private and never starts a run. The categories and the CRM fields are fixed once it is created.",
+      "It accepts JSON up to 16 KiB and 30 new deliveries a minute. Identical deliveries are counted once."
+    ]
+  },
+  "repositoryGuide": {
+    "title": "Send GitHub or Forgejo reviews back to a coding session",
+    "text": [
+      "This trigger sends review and CI updates on a pull request back to the T3 Code session that is working on it."
+    ],
+    "steps": [
+      "Check that you own the Nessie Computer, have access to the project and are an organisation owner or admin. The agent needs the Project operator grant and access to the computer, and must be in the channel.",
+      "On that computer, sign in to GitHub or Forgejo from the command line, using an account that may manage the repository’s webhooks. For Forgejo, store an application token.",
+      "Open the agent’s page → <strong>Triggers</strong> → <strong>Add a trigger yourself</strong>, choose <strong>Webhook</strong>, then <strong>GitHub / Forgejo</strong> under <strong>Webhook source</strong>.",
+      "Choose a project channel and start <strong>Local apps</strong> on your Nessie Computer.",
+      "When the CTO responds, reply to the launch message yourself with the repository, pull request and ticket.",
+      "Wait for the signed test to be verified, then open the trigger and choose <strong>Resume</strong>. The test starts no work."
+    ],
+    "items": [
+      "If setup times out, wait 90 seconds and ask the CTO to reconnect before you repair the sender or rotate its secret.",
+      "The trigger receives events for every pull request in the repository. The one you named is used to verify the connection.",
+      "Nessie also checks the repository regularly, to recover updates it missed.",
+      "The trigger’s delivery history shows what arrived and whether the computer could verify it.",
+      "After you delete the trigger, remove the webhook it names from the repository yourself."
+    ]
+  },
+  "takeOver": {
+    "title": "Reauthorise or take over a trigger",
+    "steps": [
+      "Open a trigger marked <strong>Needs reauthorisation</strong> and read why it stopped.",
+      "Fix the cause, then choose <strong>Reauthorise</strong>.",
+      "If somebody else authorised a team-wide trigger, Nessie says so. Choose <strong>Take over and reauthorise</strong> to restart it with the agent’s access. For a Sentry webhook, taking over uses your access to the destination project."
+    ],
+    "after": [
+      "Only an organisation owner or admin can do this, in the team where the trigger was set up."
+    ]
   }
 }
