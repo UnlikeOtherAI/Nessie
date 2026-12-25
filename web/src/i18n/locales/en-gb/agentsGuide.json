@@ -3,7 +3,6 @@
   "where": {
     "title": "Where to find it",
     "items": [
-      "The handoff link opens the conversation that received the request.",
       "Select your team, then open <strong>Admin</strong> → <strong>Agents</strong>. Use <strong>Mine</strong> for your private agents, <strong>Shared</strong> for the team agents you can see, and <strong>Built-in</strong> for agents included with Nessie.",
       "<strong>New agent</strong> at the top of that list, or the <strong>Create</strong> menu → <strong>Agent</strong>, starts a new one.",
       "Select an agent in the list to open its page. If it offers <strong>Open conversation</strong>, use that to talk to it. Switch to <strong>Agent Store</strong> from the same screen to find agents you can add to your team.",
@@ -13,7 +12,7 @@
   "kinds": {
     "title": "The three kinds of agent",
     "items": [
-      "<strong>Your Personal Assistant.</strong> Everybody has one. Its conversation is private to you, and there it works with your permissions: your documents, your accounts, your projects.",
+      "<strong>Your Personal Assistant.</strong> Everybody has one. Its conversation is private to you, and there it works with your permissions: your documents, your accounts, your projects. See <assistant>your Personal Assistant</assistant>.",
       "<strong>Built-in agents.</strong> Marked <strong>Provided by Nessie</strong> and the same in every team. Each one has a private conversation with you, works with your permissions there, and changes only when Nessie is updated.",
       "<strong>Your own agents.</strong> The ones your team creates. A private agent appears under <strong>Mine</strong>; a shared one under <strong>Shared</strong>."
     ],
@@ -57,7 +56,7 @@
     "note": "Built-in tools start on unless you switch them off; connected apps and protected tools start off."
   },
   "hire": {
-    "advertising": "In the Agent Store, hire the Advertising Agent and open its conversation. Ask which clients your team can access with your UnlikeOtherAI sign-in. Select a client before asking about a campaign. Review the account, amount and dates before approving a change. If the outcome is unclear, ask the agent to check the campaign before trying again. Before deployment, check the saved creative and effective targeting. For Amazon, check the listing and bid. On Amazon and Microsoft the amount reserved for the schedule is local. Daily spending can exceed the average, and the provider has no verified lifetime cap. To upload an image or video, open the client’s assets from the approved request. Ask for your team’s alerts and the decisions in its audit log. The approval card links to the provider’s official budget policy. If the campaign changes during review, ask the agent to show the current version and make a new proposal. Ask the agent to find a draft country or language, edit campaign details or the cover image, or update saved copy for a particular language and platform.",
+    "advertising": "The <strong>Advertising Agent</strong> manages the campaigns of the clients you have in AdGoes.live. It reads your data with your UnlikeOtherAI sign-in, so you give it no token or vendor password, and it asks for your approval before each change.",
     "title": "Hire an agent Nessie provides",
     "intro": "Nessie provides agents made for one job. The first is the <strong>Sales Director</strong>: it finds work for the business and helps win it, following Nessie’s sales method. Hiring it adds it to your team as a shared agent that you own. You change its instructions, model and tools like those of any agent you made.",
     "steps": [
@@ -93,7 +92,31 @@
         "Each one has its own switch in <strong>Getting started</strong>, for whoever may grant it or take it away."
       ],
       "note": "The Sales Director asks for none of these."
-    }
+    },
+    "advertisingSteps": [
+      "Open <strong>Admin</strong> → <strong>Agent Store</strong>. On the <strong>Advertising Agent</strong> card, press <strong>Hire</strong>, then open its conversation.",
+      "Ask which clients your team can access. Pick one before you ask about a campaign.",
+      "Start with a question or a draft, for example the campaigns of that client and how they are performing.",
+      "When it proposes a change, read the card. Check the client and the exact change. If the change can spend money, check the ad account, daily budget, currency and time zone.",
+      "Press <strong>Approve</strong> to allow that one change, or <strong>Cancel</strong> to refuse it. Each change needs its own approval.",
+      "If the result is unclear or times out, ask the agent to check the campaign before you try again."
+    ],
+    "advertisingTermsIntro": "What the approval card shows:",
+    "advertisingTerms": [
+      "<strong>Client</strong> and <strong>Ad account</strong>: whose campaign it is and which account pays.",
+      "<strong>Daily budget</strong> and <strong>Lifetime maximum</strong>: the daily figure and, where the provider has one, the most it can spend.",
+      "<strong>Time zone</strong>, <strong>Start</strong>, <strong>End</strong> or <strong>Delivery dates (inclusive)</strong>: when it runs, in the ad account’s schedule time zone. <strong>End (exclusive)</strong> means delivery stops at that moment.",
+      "<strong>Local reservation</strong>: what Nessie holds for the whole schedule where the provider sets an average daily budget, as Amazon and Microsoft do. It is not a lifetime cap, and daily spending can exceed the average.",
+      "<strong>Creative for review</strong> and <strong>Effective targeting</strong>: the saved ad and audience to check before a paused ad is deployed. For Amazon, check the listing and bid as well.",
+      "<strong>Provider budget terms</strong>: the provider’s own rules, with a link to its official budget policy."
+    ],
+    "advertisingNotes": [
+      "To upload an image or video, use <strong>Open client assets</strong> on the approved request. To connect an ad account, use <strong>Continue to the provider</strong> on its card.",
+      "You can ask for your team’s alerts and audit decisions without choosing a client. To acknowledge an alert, you approve it on a card.",
+      "If the campaign changes while you are reviewing, ask the agent to show the current version and propose the change again.",
+      "It can find draft countries and languages, edit campaign details or the cover image, and update saved copy for one language and platform.",
+      "To switch single operations on or off, open the hired agent’s <strong>Advanced</strong> → <strong>Access</strong> → <strong>Tools and apps</strong> and use the <strong>AdGoes.live</strong> section."
+    ]
   },
   "store": {
     "title": "Find and share copies in the Agent Store",
@@ -131,7 +154,7 @@
       "<strong>To-dos</strong> — reusable checklists it works through, when to-dos are on.",
       "<strong>Sub-agents</strong> — the agents it can hand work to.",
       "<strong>Triggers</strong> — everything that wakes it: schedules, events, webhooks and manual starts. See <automations>triggers and automations</automations>.",
-      "<strong>Advanced</strong> — what you open rarely: its <strong>Documents</strong>, its <strong>Memories</strong>, its <strong>Access</strong> (what it may use and who may use it) and its <strong>Activity</strong> (conversations and runs that failed), then the to-dos switch and deleting it."
+      "<strong>Advanced</strong>: what you open rarely, its <strong>Documents</strong>, its <strong>Memories</strong>, its <strong>Access</strong> (what it may use and who may use it) and its <strong>Activity</strong> (<strong>Conversations</strong>, <strong>Tasks that failed</strong> and <strong>Helpers it started</strong>), then the to-dos switch and deleting it."
     ],
     "header": "At the top of the page, <strong>Open conversation</strong> is available for agents you can talk to directly. If you can view a shared agent but cannot edit it, use <strong>Create a copy you own</strong> to make your own copy. Under the name, on every tab, you can see what the agent is doing and who manages it. <strong>Stop</strong> appears while it works.",
     "figureAlt": "An agent’s page on the About tab, with the row of tabs from About to Advanced",
@@ -167,7 +190,7 @@
     "items": [
       "<strong>Instructions</strong>, on the <strong>About</strong> tab, are where every run starts. Say what the agent is for, how it should work and when it should ask. They are saved as the agent’s <code>AGENTS.md</code> document. Preferences learned in conversation stay in memory. To change the agent’s standing instructions, edit them here.",
       "Instructions can be as long as the work needs: the agent always reads them in full. When they are long, <strong>About</strong> says so, because shorter instructions leave more room for the work itself.",
-      "<strong>More options</strong> under the instructions holds <strong>Voice and manner</strong>: how the agent talks to people (pick a style such as <strong>Brief and direct</strong>, then edit the wording) and the voice it speaks in on a call. Its working style is kept in <code>personality.md</code>.",
+      "<strong>More options</strong> under the instructions holds <strong>Voice and manner</strong>: under <strong>How the agent talks to you</strong>, pick a style such as <strong>Brief and direct</strong>, then edit the wording. Its working style is kept in <code>personality.md</code>. The voice it uses on calls is set under <strong>Model</strong>.",
       "<strong>Advanced</strong> → <strong>Documents</strong> is the agent’s own document space. Put reference material there, and it reads it when it works. A document can be shared more narrowly than the agent.",
       "If <strong>About</strong> shows <strong>Restore required instructions</strong>, someone archived a file the agent needs. The person who manages the agent can choose <strong>Restore required file</strong> to restore it with its saved history.",
       "If <strong>About</strong> shows a newer draft, choose <strong>Open draft</strong> to review it. Check the version number, choose <strong>Use draft v…</strong> or <strong>Keep current version</strong>, then confirm. Both versions stay in the file’s history. To choose a version, you need to be able to edit the agent and read every version of the file.",
@@ -215,7 +238,7 @@
   },
   "phone": {
     "title": "Its voice on the phone",
-    "text": "<strong>About</strong> → <strong>Model</strong> → <strong>More options</strong> → <strong>Telephone voice</strong> chooses the model and voice the agent speaks with on a phone call. The team’s phone numbers themselves are set up in Clients; see <crm>phone numbers and customer channels</crm>. On guest calls, the agent greets the caller without using its private instructions."
+    "text": "<strong>About</strong> → <strong>Model</strong> → <strong>More options</strong> → <strong>Telephone voice</strong> chooses the model and voice the agent speaks with on a telephone call. It is separate from <strong>Voice</strong>, also under <strong>More options</strong>, which is the voice for calls you make from the app. The team’s phone numbers themselves are set up in Clients; see <crm>phone numbers and customer channels</crm>. On guest calls, the agent greets the caller without using its private instructions."
   },
   "model": {
     "title": "Choose its model",
@@ -223,11 +246,11 @@
       "Open the agent’s <strong>About</strong> tab and go to <strong>Model</strong>.",
       "Under <strong>How capable should it be?</strong>, pick a level, from <strong>Low</strong> to <strong>Ultra</strong>. Each shows the model it runs on and roughly how many replies or longer tasks a number of credits buys; a higher level costs more for the same work. A level you may not choose is greyed out and says why; see <levelAccess>Who can choose a level</levelAccess>.",
       "Under <strong>Thinking</strong>, keep <strong>Standard</strong>, or choose <strong>Quick</strong> for faster replies or <strong>Deep</strong> for more careful ones; see <thinking>Thinking</thinking>.",
-      "Open <strong>More options</strong> to run the agent on one of your own models instead, to set <strong>Effort</strong> (how hard the model thinks) on your own model, and for <strong>Working context</strong>, which can let the agent decide what to keep in mind on long tasks."
+      "Open <strong>More options</strong> to set <strong>Working context</strong> and the call <strong>Voice</strong>. On one of your own models it also shows <strong>Thinking</strong>, which sets how hard that model thinks."
     ],
     "notes": [
       "You pick a level, never a model by name. The people who run Nessie choose the model behind each level and how much it thinks. When they change it, your agent uses the new model from its next run.",
-      "Claude may still think at the lowest reasoning effort setting.",
+      "On your own model, <strong>Off</strong> turns thinking off only where the model allows it. Some models still think a little, at their lowest setting.",
       "The model behind a level can also depend on where your team’s models run; see <residency>Where models run</residency>. When your team runs in one region, the line under the level says so, for example “Processed in the European Union.”",
       "To run an agent on an AI plan you already pay for, link it in <strong>Connected accounts</strong>. An agent can also run on a model on your own computer; see <localModels>AI models on your own computers</localModels>.",
       "If no model is set up for the place where your team’s models run, the model field says so and names the place. Choose one of your own models, or ask an owner or admin to choose another place.",
@@ -246,7 +269,7 @@
         "The people who run Nessie decide what Standard and Deep mean on each level. Your choice keeps its meaning when you move the agent to another level.",
         "If a level stops offering the agent’s choice, the agent uses Standard, and its model field says so.",
         "Quick or Deep shows beside the level on the agent’s <strong>About</strong> tab and in a channel’s agent drawer, for example <strong>High · Deep thinking</strong>. Standard adds nothing.",
-        "On one of your own models there is no Thinking control: <strong>More options</strong> keeps <strong>Effort</strong>, on the provider’s own scale."
+        "On one of your own models, the level’s <strong>Thinking</strong> choices are replaced: <strong>More options</strong> shows <strong>Thinking</strong> on the provider’s own scale, from <strong>Off</strong> to <strong>Ultra</strong>."
       ]
     },
     "residency": {
@@ -321,6 +344,22 @@
         "Only the computer’s owner can choose it, for their own agents.",
         "The program never runs tools itself. It proposes them, and Nessie runs them with the agent’s own permissions, as with any other model.",
         "You are not asked for a context window: the program manages its own."
+      ]
+    },
+    "workingContext": {
+      "title": "Working context",
+      "text": [
+        "Under <strong>Model</strong> → <strong>More options</strong>, <strong>Working context</strong> decides how the agent handles what it has to keep in mind during a task. It does not limit what a task may spend."
+      ],
+      "terms": [
+        {
+          "term": "Standard",
+          "meaning": "The usual way. Every agent starts here."
+        },
+        {
+          "term": "Agent managed",
+          "meaning": "The agent decides what to keep, shorten or fetch again as it works. This can help with long tasks. Cost and quality depend on the model."
+        }
       ]
     }
   },
@@ -397,7 +436,7 @@
       "<strong>Private</strong> / <strong>Shared</strong> — who can see and use the agent.",
       "<strong>Owned by you</strong> / <strong>Team-owned</strong> — who can change it.",
       "<strong>Helper</strong> — a temporary agent another agent started for part of its work.",
-      "<strong>Needs attention</strong> — on the About tab: something stops the agent working as it should, such as a model that is no longer offered or a trigger that stopped. It links to the fix."
+      "<strong>Needs attention</strong>: on the About tab, something stops the agent working as it should, such as a model that is no longer offered or a trigger that stopped. It links to the fix; see <attention>Fix what Needs attention reports</attention>."
     ]
   },
   "good": {
@@ -408,6 +447,177 @@
       "Every email an agent writes waits for a person to press <strong>Send</strong>.",
       "To talk to agents, steer their work and answer what they ask, see <conversations>working with an agent</conversations>.",
       "A connected app such as ChatGPT or Claude can change an agent for you once you allow <strong>Create and change agents</strong>; see <connectAgents>Change an agent from a connected app</connectAgents>."
+    ]
+  },
+  "clientsChannels": {
+    "title": "Keep an eye on its Clients channels",
+    "text": [
+      "On the agent’s <strong>Advanced</strong> → <strong>Access</strong> page, <strong>Clients channels</strong> lists every customer channel it works on. Press a channel to open its page, where its role and instructions are changed."
+    ],
+    "items": [
+      "<strong>This channel is disconnected.</strong> Press <strong>Open the channel</strong> and reconnect it.",
+      "<strong>This channel can only read messages at the moment.</strong> The agent cannot send replies there until this is fixed on the channel’s page.",
+      "<strong>This agent’s access on this channel needs renewing.</strong> Press <strong>Open the channel</strong> and renew its role.",
+      "A website chat row also shows the folders it answers from, today’s automatic replies and whether they are paused.",
+      "To put the agent on another channel, press <strong>Add to another channel</strong>."
+    ]
+  },
+  "memberChats": {
+    "title": "Let the whole team chat with a shared agent one to one",
+    "text": [
+      "A member normally meets a shared agent in a channel. An organisation owner or admin can also give each person in the team a private chat with it."
+    ],
+    "steps": [
+      "Open the agent’s <strong>Advanced</strong> tab, choose <strong>Access</strong> and find <strong>Who may use it</strong>.",
+      "Switch on <strong>People in the team can chat with it one to one</strong>."
+    ],
+    "after": [
+      "Each person gets a chat of their own, and the agent works there with what that person can see. Nobody else in the team sees that chat.",
+      "The switch is for a shared agent your team made. It is not offered for built-in agents or sub-agents. Putting the agent into a chat with several people still takes an organisation owner or admin.",
+      "While it is off, only the agent’s owner and the organisation’s owners and admins can start such a chat. A supervised member can still use only the agents their admins allow."
+    ]
+  },
+  "needsAttention": {
+    "title": "Fix what Needs attention reports",
+    "text": [
+      "The <strong>About</strong> tab shows a <strong>Needs attention</strong> list when something stops the agent working as it should. Each line has a link to the place where you fix it."
+    ],
+    "terms": [
+      {
+        "term": "Its model is no longer available, so it cannot start new work.",
+        "meaning": "Press <strong>Choose another model</strong> and pick a level or a model under <strong>Model</strong>."
+      },
+      {
+        "term": "Its email address is suspended",
+        "meaning": "The reason follows, if there is one. Press <strong>Open its email settings</strong>."
+      },
+      {
+        "term": "A trigger has stopped running.",
+        "meaning": "Organisation owners and admins see this, with a count when there are several. Press <strong>Open Triggers</strong>, fix the cause, then see <automations>triggers and automations</automations>."
+      },
+      {
+        "term": "A task it started on its own failed.",
+        "meaning": "Press <strong>See what went wrong</strong>. It opens <strong>Activity</strong>, which says why."
+      }
+    ],
+    "after": [
+      "If the agent is not in any channel you can see, that is shown under <strong>Where it works</strong>. Add it from the channel."
+    ]
+  },
+  "memoryService": {
+    "title": "Connect the memory service and check it",
+    "text": [
+      "Learned memories are kept by a separate memory service, which whoever runs your Nessie connects. There is nothing for you to set up in the app, and the <strong>Memories</strong> page does not say whether the service is connected."
+    ],
+    "steps": [
+      "Open <strong>Apps</strong>, choose <strong>Verified by Nessie</strong> and select <strong>Memory</strong>.",
+      "Under <strong>Connection</strong>, press <strong>Check connection</strong>. Nessie tries one read and one save as you and writes no memory.",
+      "Read the result for <strong>Reading memories</strong> and <strong>Saving memories</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Works",
+        "meaning": "That part is connected."
+      },
+      {
+        "term": "Not set up on this Nessie",
+        "meaning": "The people who run it have not connected a memory service."
+      },
+      {
+        "term": "Needs your UnlikeOtherAI sign-in in this team",
+        "meaning": "Sign in with UnlikeOtherAI in this team, then check again."
+      },
+      {
+        "term": "Not paired with this Nessie: the memory service is switched off or holds a different secret",
+        "meaning": "Ask the people who run your Nessie."
+      },
+      {
+        "term": "The memory service refused it",
+        "meaning": "Ask the people who run your Nessie."
+      },
+      {
+        "term": "The memory service did not answer; try again shortly",
+        "meaning": "Wait a little and check again."
+      }
+    ]
+  },
+  "agentMail": {
+    "title": "Read an agent’s mail",
+    "text": [
+      "Open the agent’s <strong>Advanced</strong> → <strong>Access</strong> → <strong>Email</strong> and press <strong>Open inbox</strong>. You can read the mail here but not write it. Its address is at the top."
+    ],
+    "items": [
+      "<strong>Inbox</strong>, <strong>Sent</strong>, <strong>Quarantine</strong> and <strong>Spam</strong> show different mail.",
+      "In <strong>Inbox</strong> and <strong>Sent</strong>, use <strong>Search mail</strong>, then press <strong>Search</strong>. Press a result to open its conversation at that message.",
+      "If you manage the agent, each received message has buttons: <strong>Mark as Spam</strong> or <strong>Block sender</strong> in the inbox, <strong>Release to Inbox</strong>, <strong>Mark as Spam</strong> or <strong>Block sender</strong> in quarantine, and <strong>Restore to Inbox</strong> or <strong>Block sender</strong> in spam. Restoring a message also allows its sender.",
+      "Mail in <strong>Spam</strong> or <strong>Quarantine</strong> is deleted seven days after it arrives there. A held message shows the date.",
+      "If the page says you cannot read the agent’s email, press <strong>Open Access</strong>."
+    ]
+  },
+  "agentMailReasons": {
+    "title": "Why a message was held",
+    "items": [
+      "<strong>The mail service found malware in this message.</strong>",
+      "<strong>The sender’s domain didn’t confirm it sent this.</strong>",
+      "<strong>The mail service marked this as spam.</strong>",
+      "<strong>Someone marked this as spam.</strong>",
+      "<strong>The sender isn’t in this team or on the allowed list.</strong>",
+      "<strong>The sender’s address couldn’t be verified.</strong>",
+      "<strong>The sender is blocked.</strong>",
+      "<strong>Too many messages arrived in the last hour.</strong>",
+      "<strong>Jev found text that tries to instruct or take over the agent.</strong>",
+      "<strong>Too long for Jev to check. Release it only if you trust it.</strong>"
+    ]
+  },
+  "todos": {
+    "title": "Work through an agent’s to-dos",
+    "text": [
+      "A to-do is a checklist an agent works through, one step at a time. A template is a checklist you keep and start again and again.",
+      "Open the agent’s <strong>To-dos</strong> tab. If to-dos are off, the tab shows the <strong>Enable to-dos for this agent</strong> switch. It is also on the <strong>Advanced</strong> tab. Only an organisation owner or admin can turn it on or off."
+    ],
+    "steps": [
+      "Press <strong>New to-do</strong>. Switch on <strong>Save as template</strong> to make a template instead.",
+      "Where <strong>Visibility</strong> is offered, choose <strong>Only you</strong> or <strong>Shared with team</strong>.",
+      "Give it a title, or a name and a description for a template.",
+      "Under <strong>Ordered steps</strong>, give each step a <strong>Title</strong> and <strong>Instructions</strong>. Use <strong>Add step</strong> for more, and the arrows to change the order.",
+      "Press <strong>Create to-do</strong> or <strong>Create template</strong>. It appears in the list with its status and progress."
+    ],
+    "after": [
+      "Everyone who can see the agent can read the steps of a shared to-do, so keep passwords and keys out."
+    ]
+  },
+  "todoRun": {
+    "title": "Run a to-do and follow it",
+    "steps": [
+      "Press a to-do in the list to open it.",
+      "Choose the <strong>Channel to run in</strong> and press <strong>Run now</strong>. The agent must be in that channel; a private to-do runs only in your own conversation with it.",
+      "Watch the steps. Each is <strong>Pending</strong>, <strong>In progress</strong>, <strong>Completed</strong>, <strong>Failed</strong> or <strong>Skipped</strong>. You can set a step’s status yourself if you created the to-do, own the agent or are an organisation owner or admin.",
+      "Press <strong>Open thread</strong> to read the conversation, or <strong>Cancel to-do</strong> to stop it."
+    ],
+    "after": [
+      "A to-do is <strong>Open</strong>, <strong>In progress</strong>, <strong>Completed</strong> or <strong>Cancelled</strong>. <strong>Make template</strong> on an open to-do saves its steps for next time."
+    ]
+  },
+  "todoTemplates": {
+    "title": "Use and repeat a template",
+    "items": [
+      "<strong>Create to-do from template</strong> starts a fresh to-do from an <strong>Active</strong> template. A template can also be <strong>Draft</strong> or <strong>Archived</strong>.",
+      "<strong>Edit</strong> changes the template. It saves as you type. <strong>Archive</strong> retires it.",
+      "<strong>Repeat on a schedule</strong> runs it every so many hours. Choose the <strong>Channel</strong> and <strong>Every (hours)</strong>, then press <strong>Create schedule</strong>. Organisation owners and admins can do this.",
+      "Only organisation owners and admins can manage shared templates. Your private templates are yours to change.",
+      "An agent can propose a shared template. It shows <strong>proposed by the agent</strong> and <strong>awaiting approval</strong> until an admin answers the card in the conversation. A template it proposes for your private work is usable at once."
+    ]
+  },
+  "phoneApps": {
+    "title": "Agents in the phone apps",
+    "text": [
+      "The iPhone, iPad and Android apps have their own screens for agents. Open <strong>Admin</strong>, in the bottom bar or under <strong>More</strong>, then <strong>Agents</strong>."
+    ],
+    "items": [
+      "Use the chips <strong>Mine</strong>, <strong>Shared</strong> and <strong>Built-in</strong>, and <strong>New agent</strong> to add one. <strong>Agent Store</strong> is a tab beside <strong>Agents</strong>.",
+      "An agent’s page has the same tabs as on the web. <strong>Documents</strong>, <strong>Memories</strong>, <strong>Access</strong> and <strong>Activity</strong> are rows under <strong>Advanced</strong>.",
+      "Help with changing an agent is a <strong>Design Assistant</strong> row under its name, not a button in the title bar.",
+      "<strong>Publish to the Agent Store</strong>, the email inbox and <strong>Open conversation</strong> are there too."
     ]
   }
 }
