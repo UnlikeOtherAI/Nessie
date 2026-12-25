@@ -197,7 +197,7 @@ internal enum class AdminAgentCli(val wire: String, val label: String, val vendo
 /** What the levels are set up to run on for this person, and what that means in words. */
 internal class AdminAgentTiers(value: JSONObject = JSONObject()) {
     val offers: List<JSONObject> = value.rows("tiers")
-    private val residency = value.text("residency")
+    val residency = value.text("residency")
     private val credits = value.opt("referenceCredits") as? Number
 
     /** The offer a level runs on: its own, else the highest below it, else the lowest there is. */
