@@ -134,7 +134,9 @@ class NessieChatModule : Module() {
             && (url.isHttps || url.host in setOf("localhost", "127.0.0.1", "::1")))
         val owner = data.getValue("owner")
         UUID.fromString(owner)
-        val scope = listOf("generation", "userId", "teamId", "organizationId", "path").map { data.getValue(it) }
+        // A session may follow its page to another query, and to nothing else.
+        val scope = listOf("generation", "userId", "teamId", "organizationId").map { data.getValue(it) } +
+            data.getValue("path").substringBefore('?')
         synchronized(grants) {
             val existing = grants[owner]
             val token = data.getValue("token")

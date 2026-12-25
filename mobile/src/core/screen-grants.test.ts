@@ -20,7 +20,7 @@ const setUp = (adminUrl = 'https://app.nessie.works/', browser: string | null = 
         const named = teams.map(({ organizationId, teamId }) => `${organizationId}/${teamId}`)
         kept.push([origin, userId, ...named].join(' '))
       },
-      followsQuery,
+      followsQuery: () => followsQuery,
     },
     adminUrl, apiOrigin: 'https://api.nessie.works', teams: () => '[]', report,
   })

@@ -76,7 +76,7 @@ const setUp = (t: TestContext, options: Options = {}) => {
         granted.clear()
         did.push(`retireScope ${generation}`)
       },
-      followsQuery: false,
+      followsQuery: () => false,
       keepReads: (_origin, userId, teams) => {
         did.push(`keep reads of ${[userId, ...teams.map(({ teamId }) => teamId)].join(' ')}`)
       },

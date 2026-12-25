@@ -12,10 +12,10 @@ export type GrantModule = {
   /** The only teams whose reads may stay on the device. Everything read in another goes, in memory and on disk. */
   keepReads(origin: string, userId: string, teams: HeldTeam[]): void
   /**
-   * True when a session follows its screen to another query of the same page, as on iOS. A sheet over the page
-   * holds the session it opened with: a board names its open ticket in its address, and the ticket goes on saving.
+   * True when a session of this page follows its screen to another query. A sheet over the page holds the session
+   * it opened with: a board names its open ticket in its address, and the ticket goes on saving.
    */
-  readonly followsQuery: boolean
+  followsQuery(page: string): boolean
 }
 
 /** A closed screen keeps its session while it slides away. */
@@ -133,8 +133,9 @@ export class ScreenGrants {
 
   private follows(from: string, to: string): boolean {
     if (from === to) return true
+    const page = pageOf(to)
     // An Admin or Settings page is told what it shows for the address its session was given for.
-    return this.config.module.followsQuery && !/^\/(?:admin|settings)\//.test(to) && pageOf(from) === pageOf(to)
+    return page === pageOf(from) && !/^\/(?:admin|settings)\//.test(page) && this.config.module.followsQuery(page)
   }
 
   private retireScope(generation: string): void {
