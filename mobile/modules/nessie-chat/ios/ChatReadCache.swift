@@ -234,6 +234,11 @@ final class ChatReadCache: @unchecked Sendable {
     lock.withLock { lastMutation[generation] = now }
   }
 
+  func lastMutationTime(generation: String) -> TimeInterval? {
+    guard !generation.isEmpty else { return nil }
+    return lock.withLock { lastMutation[generation] }
+  }
+
   func retire(_ generation: String) {
     guard !generation.isEmpty else { return }
     lock.withLock {

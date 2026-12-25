@@ -1,5 +1,5 @@
 import { buildVisibleAgentWhere } from '@nessie/db'
-import { liveDevThreadStates, verifiedDevEnvironmentMachine } from '@nessie/executor-manage'
+import { liveDevThreadStates, verifiedDevEnvironmentMachine, verifiedDevEnvironmentMachines } from '@nessie/executor-manage'
 import { AgentToolPolicyError, mailboxPersonalAssistantWhere } from '@nessie/team-admin'
 import { DEV_T3_CATALOG_ID, DEV_T3_GRANT, DevT3Error, devThreadGrantees, devT3Connection, isDevThreadGrant,
   setAgentToolPolicyForRegistryEntry, type SecretResolver } from '@nessie/mcp-manage'
@@ -15,19 +15,22 @@ const personal = (viewer: DevViewer) => ({ organizationId: viewer.organizationId
   scopeType: 'user' as const, scopeId: viewer.userId, installedBy: viewer.userId })
 
 export async function presentEnvironment(prisma: PrismaClient, resolver: SecretResolver, row: StoredEnvironment,
-  viewer: DevViewer): Promise<DevEnvironment> {
+  viewer: DevViewer, preloaded?: {
+    instance?: { id: string; installedBy: string | null; scopeId: string | null; accountLabel: string };
+    verifiedMachineId?: string | null;
+  }): Promise<DevEnvironment> {
   if (!row.instanceId) throw new DevAccessError('NOT_FOUND')
-  const instance = await prisma.mcpServerInstance.findFirstOrThrow({ where: {
+  const instance = preloaded?.instance ?? await prisma.mcpServerInstance.findFirstOrThrow({ where: {
     id: row.instanceId, organizationId: viewer.organizationId, catalogEntryId: DEV_T3_CATALOG_ID, scopeType: 'user',
   } })
   const viewerOwns = instance.installedBy === viewer.userId && instance.scopeId === viewer.userId
   const agentIds = await devThreadGrantees(prisma, row.instanceId, viewer.organizationId)
-  const agents = await prisma.agent.findMany({
+  const agents = agentIds.length ? await prisma.agent.findMany({
     where: { organizationId: viewer.organizationId, teamId: viewer.teamId, id: { in: agentIds }, OR: [
       buildVisibleAgentWhere(viewer), ...(viewerOwns ? [mailboxPersonalAssistantWhere(viewer.userId)] : []),
     ] },
     take: 50, orderBy: [{ name: 'asc' }, { id: 'asc' }], select: { id: true, name: true },
-  })
+  }) : []
   let state: DevEnvironment['state'] = 'connected'
   let label = instance.accountLabel || 'T3 Code'
   try {
@@ -42,8 +45,10 @@ export async function presentEnvironment(prisma: PrismaClient, resolver: SecretR
     if (!(error instanceof DevT3Error)) throw error
     state = error.state === 'signed_out' ? 'signed_out' : 'unreachable'
   }
-  const machineId = row.machineId
-    ? await verifiedDevEnvironmentMachine(prisma, viewer, row.instanceId, row.machineId) : null
+  const machineId = preloaded && 'verifiedMachineId' in preloaded
+    ? preloaded.verifiedMachineId ?? null
+    : row.machineId
+      ? await verifiedDevEnvironmentMachine(prisma, viewer, row.instanceId, row.machineId) : null
   return { id: row.id, label, machineId, state, viewerOwns, agents, projects: [] }
 }
 
@@ -91,21 +96,41 @@ export const formatUnregisteredDevEnvironments = (
 
 export async function devEnvironments(prisma: PrismaClient, resolver: SecretResolver, viewer: DevViewer)
   : Promise<DevEnvironmentsResponse> {
-  const rows = await prisma.devEnvironment.findMany({ where: { organizationId: viewer.organizationId,
-    teamId: viewer.teamId, instanceId: { not: null } }, orderBy: { id: 'asc' }, take: 200 })
-  const instances = await prisma.mcpServerInstance.findMany({
-    where: { ...personal(viewer), lifecycleState: 'active' },
-    select: { id: true, accountLabel: true, transportConfig: true },
-    orderBy: { id: 'asc' },
-  })
-  const registered = new Set((await prisma.devEnvironment.findMany({
-    where: { organizationId: viewer.organizationId, teamId: viewer.teamId,
-      instanceId: { in: instances.map(x => x.id) } }, select: { instanceId: true },
-  })).map(x => x.instanceId))
+  const [rows, instances] = await Promise.all([
+    prisma.devEnvironment.findMany({ where: { organizationId: viewer.organizationId,
+      teamId: viewer.teamId, instanceId: { not: null } }, orderBy: { id: 'asc' }, take: 200 }),
+    prisma.mcpServerInstance.findMany({
+      where: { ...personal(viewer), lifecycleState: 'active' },
+      select: { id: true, accountLabel: true, transportConfig: true },
+      orderBy: { id: 'asc' },
+    }),
+  ])
+  const rowInstanceIds = rows.flatMap(row => row.instanceId ? [row.instanceId] : [])
+  const registered = new Set(rowInstanceIds)
+  if (rows.length >= 200 && instances.length) {
+    const extra = await prisma.devEnvironment.findMany({
+      where: { organizationId: viewer.organizationId, teamId: viewer.teamId,
+        instanceId: { in: instances.map(x => x.id) } }, select: { instanceId: true },
+    })
+    for (const item of extra) if (item.instanceId) registered.add(item.instanceId)
+  }
+  const [rowInstances, verifiedMachines] = await Promise.all([
+    rowInstanceIds.length ? prisma.mcpServerInstance.findMany({
+      where: { id: { in: rowInstanceIds }, organizationId: viewer.organizationId,
+        catalogEntryId: DEV_T3_CATALOG_ID, scopeType: 'user' },
+      select: { id: true, installedBy: true, scopeId: true, accountLabel: true },
+    }) : [],
+    verifiedDevEnvironmentMachines(prisma, viewer, rows.flatMap(row => row.instanceId && row.machineId
+      ? [{ instanceId: row.instanceId, expectedId: row.machineId }] : [])),
+  ])
+  const instanceById = new Map(rowInstances.map(instance => [instance.id, instance]))
   const environments: DevEnvironment[] = []
   for (let index = 0; index < rows.length; index += 5) {
     environments.push(...await Promise.all(rows.slice(index, index + 5).map(row =>
-      presentEnvironment(prisma, resolver, row, viewer))))
+      presentEnvironment(prisma, resolver, row, viewer, {
+        instance: row.instanceId ? instanceById.get(row.instanceId) : undefined,
+        verifiedMachineId: row.instanceId && row.machineId ? (verifiedMachines.get(row.instanceId) ?? null) : null,
+      }))))
   }
   return {
     environments,

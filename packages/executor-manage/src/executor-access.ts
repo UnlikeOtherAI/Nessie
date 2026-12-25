@@ -1,4 +1,4 @@
-import { resolveExecutorSharedAccess } from './executor-shared-access.js'
+import { resolveExecutorSharedAccess, resolveExecutorSharedAccessBatch } from './executor-shared-access.js'
 import { executorHumanOrganizationRole } from './executor-human-authority.js'
 import { executorHumanAssignmentWhere } from './executor-private-assignment-authority.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
@@ -52,6 +52,66 @@ export const resolveExecutorHumanAccess = async (
     privateAssignment: shared.admin ? 'admin' : privateAssignment?.role ?? (shared.use ? 'use' : 'none'),
     projectRole: projectMembership?.role ?? null,
   }
+}
+
+export const resolveExecutorHumanAccessBatch = async (
+  prisma: PrismaClient | Prisma.TransactionClient,
+  organizationId: string,
+  userId: string,
+  executors: readonly ExecutorAccessRow[],
+  actorContext?: AuthorizedActionContext,
+): Promise<Map<string, ExecutorHumanAccess>> => {
+  const result = new Map<string, ExecutorHumanAccess>()
+  if (!executors.length) return result
+  const hasOrg = executors.some(executor => executor.scopeKind === 'organization')
+  const hasNonOrg = executors.some(executor => executor.scopeKind !== 'organization')
+  const [regularRole, orgRole] = await Promise.all([
+    hasNonOrg ? executorHumanOrganizationRole(prisma, organizationId, userId, actorContext, false) : null,
+    hasOrg ? executorHumanOrganizationRole(prisma, organizationId, userId, actorContext, true) : null,
+  ])
+  const admitted = executors.filter(executor =>
+    (executor.scopeKind === 'organization' ? orgRole : regularRole) !== null)
+  for (const executor of executors) {
+    const role = executor.scopeKind === 'organization' ? orgRole : regularRole
+    if (!role) result.set(executor.id, { organizationRole: null, privateAssignment: 'none', projectRole: null })
+  }
+  if (!admitted.length) return result
+  const privateIds = admitted.filter(e => e.scopeKind === 'private').map(e => e.id)
+  const projectIds = [...new Set(admitted.flatMap(e =>
+    e.scopeKind === 'project' && e.projectId ? [e.projectId] : []))]
+  const [privateRows, projectRows, sharedByExecutor] = await Promise.all([
+    privateIds.length
+      ? prisma.executorPrivateAssignment.findMany({
+          where: { executorId: { in: privateIds }, ...executorHumanAssignmentWhere(userId, actorContext) },
+          select: { executorId: true, role: true },
+        })
+      : [],
+    projectIds.length
+      ? prisma.projectMember.findMany({
+          where: { projectId: { in: projectIds }, userId },
+          select: { projectId: true, role: true },
+        })
+      : [],
+    resolveExecutorSharedAccessBatch(prisma, admitted.map(e => e.id), userId, undefined, actorContext),
+  ])
+  const privateRoleByExecutor = new Map<string, 'use' | 'admin'>()
+  for (const row of privateRows) {
+    const existing = privateRoleByExecutor.get(row.executorId)
+    if (existing !== 'admin') privateRoleByExecutor.set(row.executorId, row.role)
+  }
+  const projectRoleByProject = new Map(projectRows.map(row => [row.projectId, row.role]))
+  for (const executor of admitted) {
+    const role = executor.scopeKind === 'organization' ? orgRole : regularRole
+    const shared = sharedByExecutor.get(executor.id) ?? { use: false, admin: false }
+    const privateRole = privateRoleByExecutor.get(executor.id)
+    result.set(executor.id, {
+      organizationRole: role,
+      privateAssignment: shared.admin ? 'admin' : privateRole ?? (shared.use ? 'use' : 'none'),
+      projectRole: executor.scopeKind === 'project' && executor.projectId
+        ? projectRoleByProject.get(executor.projectId) ?? null : null,
+    })
+  }
+  return result
 }
 
 export const canViewExecutor = (

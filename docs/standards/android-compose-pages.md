@@ -222,6 +222,8 @@ Sheets suspend it until all covering layers have closed.
 
 The small APK under `mobile/test/android-pages/device` runs production Compose
 screens against local responses. It cannot verify the Expo host or the app core.
+The Builderella recipe `mobile-android` builds it as far as the APK, because Kotlin
+accepts code that D8 refuses to turn into dex. An early return from `key` is one case.
 Use `mobile/test/android-pages/build-emulator.mjs` in a clean Builderella capture
 with the pinned Kelpie checkout for those. This build uses a bundled JS runtime,
 a test signing key and a loopback origin. Never distribute it.

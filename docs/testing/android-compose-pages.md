@@ -136,6 +136,10 @@ and send. Discard should leave no message. Repeat and choose Save securely.
 The fixture accepts only the synthetic value in the personal vault request
 and rejects a message containing it. Check the masked result in the transcript.
 
+Open `/comms/conversations/client?sender=alex&endpoint=box` with `--es approval ready`. The agent's
+message and its approval card stand before Alex's email, in order of time. An email without its
+conversation is in the answer too and must not appear.
+
 On `/comms/conversations/client` with `--es fault activityInbox`, wait without tapping.
 The event after five seconds adds Casey's reply. The next periodic read returns 403.
 Check that both the messages and the actions disappear.
@@ -150,6 +154,10 @@ With `ANDROID_RESUME_FIXTURE=1`, sign in once, force-stop and reopen twice. Each
 `/__tablet-state`. Open Channels → room → Back, Clients → All, Mail, Calendar and Dev → Work on phone and tablet.
 Set `ANDROID_RESUME_FIXTURE=no-dev` to remove Dev from the refreshed policy and confirm that a cached tab cannot open it.
 Choose a second tab while the first one loads and check that the later choice wins.
+
+With `CLIENTS_SENDER_FIXTURE=1`, open Casey Morgan from Clients → All. The emails and the Studio
+assistant's messages stand in one order by time. Approve the sample pack and answer the question on
+their cards. “This email must not appear.” is in the answer and must stay hidden.
 
 Enable `ANDROID_WORK_FIXTURE=1` and `ANDROID_WAITING_FIXTURE=1` on the same server
 for these checks. Use the synthetic account, never a customer account.

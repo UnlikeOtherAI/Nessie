@@ -3,12 +3,17 @@ package works.nessie.chat
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import org.json.JSONObject
 import works.nessie.ui.*
 
 @Composable
 internal fun DevTicket(session: PageSession, id: String) {
     val actions = rememberActions()
+    val context = LocalContext.current
+    LaunchedEffect(session.route.owner, id) {
+        DevSnapshots.prefetch(context, session, this, "$DEV_API/placement/${segment(id)}")
+    }
     val read = devRead(session, "$DEV_API/work/${segment(id)}", actions) { 10_000L }
     val key = read.value?.text("key").orEmpty()
     // Only its live verification is read and shown here: the ticket is worked on from its board.

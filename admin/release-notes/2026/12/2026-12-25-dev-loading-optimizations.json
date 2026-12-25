@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Faster Dev section loading on iOS and Android",
+  "changes": [
+    "Batched Dev backend queries across machines, environments, ticket work, and T3 session lists, and added stateless conditional ETag/304 responses for T3 session list polls.",
+    "Added synchronous in-memory snapshot hydration, non-blocking background disk persistence, in-flight request coalescing, and parallel screen prefetching across Dev screens on iOS and Android.",
+    "Removed redundant live bridge refetches when loading earlier T3 session messages on Android and parallelized computer session access checks on both platforms."
+  ]
+}

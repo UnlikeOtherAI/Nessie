@@ -85,6 +85,8 @@ internal object NativeDeltaHttp {
                 ctx.cachedRecord.etag?.takeIf { it.isNotEmpty() }?.let { builder.header("If-None-Match", it) }
                 ctx.cachedRecord.deltaBase?.takeIf { it.isNotEmpty() }?.let { builder.header("X-Nessie-Delta-Base", it) }
             }
+        } else {
+            options["ifNoneMatch"]?.takeIf { it.isNotEmpty() }?.let { builder.header("If-None-Match", it) }
         }
         options["ifMatch"]?.takeIf { it.isNotEmpty() }?.let { builder.header("If-Match", it) }
     }
@@ -117,5 +119,15 @@ internal object NativeDeltaHttp {
         )
     }
 
+    fun isConditionalNotModified(delta: DeltaRequestContext, options: Map<String, String>, code: Int): Boolean =
+        code == 304 && (!options["ifNoneMatch"].isNullOrEmpty() || (delta.allowsDelta && !delta.isDeltaRetry && delta.cachedRecord != null))
+
+    fun trackConditionalEtag(delta: DeltaRequestContext, options: Map<String, String>, path: String, etag: String?) {
+        if (options["trackEtag"] == "1" && delta.scope.isNotEmpty() && !etag.isNullOrEmpty()) {
+            DevSnapshots.recordEtag(delta.scope, path, etag)
+        }
+    }
+
     const val CACHE_MISS_SENTINEL = "__NESSIE_CACHE_MISS__"
+    const val NOT_MODIFIED_SENTINEL = "__NESSIE_NOT_MODIFIED__"
 }

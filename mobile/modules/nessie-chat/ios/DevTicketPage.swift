@@ -47,6 +47,9 @@ struct DevTicketPage: View {
       }
     }
     .refreshable { revision += 1 }
+    .task(id: ClientsGrant(api)) {
+      DevSnapshots.shared.prefetch(api, "/api/v1/executors/dev/placement/" + ClientsLink.segment(taskID))
+    }
     .navigationTitle(title.isEmpty ? devText("ticket.title") : title)
     .toolbar {
       if !links.isEmpty {

@@ -234,6 +234,16 @@ internal class PageSession(
         }
     }
 
+    suspend fun pageConditional(path: String, ifNoneMatch: String?): JSONObject? {
+        val options = mutableMapOf("kind" to "json", "path" to path, "method" to "GET", "trackEtag" to "1")
+        if (!ifNoneMatch.isNullOrEmpty()) options["ifNoneMatch"] = ifNoneMatch
+        val wire = perform(options)
+        if (wire == NativeDeltaHttp.NOT_MODIFIED_SENTINEL) return null
+        return withContext(Dispatchers.Default) {
+            (if (wire.isBlank()) JSONObject() else JSONObject(wire)).also { AgentDisplayName.relabel(it, path, copy) }
+        }
+    }
+
     /** A write the server applies only while the record is still at [revision]. Answers its `data`. */
     suspend fun fenced(path: String, method: String, body: JSONObject, revision: Int): JSONObject =
         exchange(path, method, body, ifMatch = "\"$revision\"").getJSONObject("data")

@@ -5,6 +5,7 @@ import { androidChannels } from '../android-pages/channels.mjs'
 import { androidWork, studioChat, proofAttachments } from '../android-pages/work.mjs'
 import { createFirstEmail } from './first-email.mjs'
 import { createClientJourneys, mailAccountIds } from './journeys.mjs'
+import { createSender } from './sender.mjs'
 
 const timestamp = '2026-11-04T10:30:00.000Z'
 const sampleForm = {
@@ -22,6 +23,8 @@ export function createNativeClientsFixture() {
   let work = channels && process.env.ANDROID_WORK_FIXTURE === '1' ? androidWork(form) : null
   let drafts = work && draftRecovery(mailAccountIds.gmail)
   let journeys = createClientJourneys()
+  const openSender = () => process.env.CLIENTS_SENDER_FIXTURE === '1' ? createSender(journeys.base.ids) : null
+  let sender = openSender()
   let recoveryCases
   let marker = randomUUID()
   let firstEmail = createFirstEmail(marker, journeys.base.ids)
@@ -48,6 +51,7 @@ export function createNativeClientsFixture() {
   const control = (method, action) => {
     if (method === 'POST' && action === 'reset') {
       journeys = createClientJourneys()
+      sender = openSender()
       recoveryCases = undefined
       if (channels) channels = androidChannels()
       if (work) {
@@ -128,6 +132,12 @@ export function createNativeClientsFixture() {
       const { data } = JSON.parse(options.body)
       return json(transform(data))
     } }, request)
+    if (sender) {
+      const conversation = transform => base.respond({ fulfill: options => json(transform(JSON.parse(options.body).data)) },
+        { ...request, method: () => 'GET', url: () => request.url().replace(/\/sender(?=\?|$)/, '') })
+      const outcome = sender(pathname, method, json, shared, conversation)
+      if (outcome !== false) return outcome
+    }
     if (recoveryCases) {
       const outcome = recoveryCases.handle(pathname, method, searchParams, request, route, json, shared)
       if (outcome !== false) return outcome
