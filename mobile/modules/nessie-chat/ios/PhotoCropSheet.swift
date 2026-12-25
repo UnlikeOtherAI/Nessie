@@ -3,18 +3,24 @@ import SwiftUI
 import UIKit
 
 /// A chosen photo waiting to be framed.
-struct FamilyPhotoCrop: Identifiable {
+struct PhotoToCrop: Identifiable {
   let id = UUID()
   let photo: UIImage
 }
 
-/// Frames a photo before it becomes the person's picture (`PictureCard.tsx`): how much larger, and
-/// which part is kept. The cut itself is the profile page's (`AdminCrop`).
-struct FamilyMeCropSheet: View {
+/// What the sheet says about the picture it frames.
+struct PhotoCropWords {
+  let title, description, use, zoom, horizontal, vertical: String
+}
+
+/// Frames a photo before it becomes somebody's or something's picture: how much larger, and which part
+/// is kept. The cut itself is the profile page's (`AdminCrop`).
+struct PhotoCropSheet: View {
   let photo: UIImage
   let name: String
+  let words: PhotoCropWords
   let saving: Bool
-  let failed: Bool
+  let problem: String?
   let onClose: () -> Void
   /// The finished picture as PNG bytes.
   let use: (Data?) -> Void
@@ -30,32 +36,31 @@ struct FamilyMeCropSheet: View {
 
   var body: some View {
     NessieSheetScaffold(
-      familyHomeText("me.picture.cropTitle"),
-      confirm: NessieSheetAction(familyHomeText("me.picture.usePhoto"), disabled: saving, isLoading: saving) {
+      words.title,
+      confirm: NessieSheetAction(words.use, disabled: saving, isLoading: saving) {
         use(crop.applied(to: photo).pngData())
       },
       onClose: { if !saving { onClose() } },
       content: {
-        Text(familyHomeText("me.picture.cropDescription")).nessieText(.footnote, .inkMuted).nessiePageMargin()
+        Text(words.description).nessieText(.footnote, .inkMuted).nessiePageMargin()
         NessieAvatar(name: name, image: Image(uiImage: crop.applied(to: photo)), size: .xxl, shape: .tile)
           .frame(maxWidth: .infinity)
-        control("me.crop.zoom", value: $zoom, in: 100...300, by: 10)
+        control(words.zoom, value: $zoom, in: 100...300, by: 10)
         // A side is moved only when something of it is cut off.
         if zoom > 100 || photo.size.width > photo.size.height {
-          control("me.crop.horizontal", value: $across, in: 0...100, by: 5)
+          control(words.horizontal, value: $across, in: 0...100, by: 5)
         }
         if zoom > 100 || photo.size.height > photo.size.width {
-          control("me.crop.vertical", value: $down, in: 0...100, by: 5)
+          control(words.vertical, value: $down, in: 0...100, by: 5)
         }
-        if failed { FamilyRefusalLine(text: familyHomeText("me.picture.saveFailed")) }
+        if let problem { NessieNotice(problem, tone: .danger).nessiePageMargin() }
       }
     )
     .interactiveDismissDisabled(saving)
   }
 
-  private func control(_ key: String, value: Binding<Int>, in range: ClosedRange<Int>, by step: Int) -> some View {
-    let label = familyHomeText(key)
-    return NessieFormField(label) {
+  private func control(_ label: String, value: Binding<Int>, in range: ClosedRange<Int>, by step: Int) -> some View {
+    NessieFormField(label) {
       NessieSelect(
         label, selection: value,
         options: stride(from: range.lowerBound, through: range.upperBound, by: step).map {

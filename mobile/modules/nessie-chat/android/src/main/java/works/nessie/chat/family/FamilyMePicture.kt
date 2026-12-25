@@ -2,7 +2,6 @@ package works.nessie.chat
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -23,29 +22,26 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.ByteArrayInputStream
-import java.io.File
 import works.nessie.ui.*
 
 private const val PORTRAITS_PER_ROW = 4
 
 /** Saves a PNG as the person's picture, through the one profile-picture path. */
 private suspend fun PageSession.saveFamilyPicture(context: Context, account: JSONObject, picture: Bitmap) {
-    withContext(Dispatchers.IO) {
-        val file = File.createTempFile("avatar-", ".png", context.cacheDir)
-        try {
-            file.outputStream().use { check(picture.compress(Bitmap.CompressFormat.PNG, 100, it)) }
-            val uri = Uri.fromFile(file).toString()
-            if (account.obj("auth").text("providerType") == "uoa") {
-                upload(uri, "avatar.png", "image/png", "/api/auth/me/avatar/uoa", method = "PUT")
-            } else {
-                val id = upload(uri, "avatar.png", "image/png").id
-                exchange("/api/auth/me/avatar", "PATCH", JSONObject().put("avatarAttachmentId", id))
-            }
-        } finally {
-            file.delete()
+    picture.asPngUpload(context) { uri ->
+        if (account.obj("auth").text("providerType") == "uoa") {
+            upload(uri, "avatar.png", "image/png", "/api/auth/me/avatar/uoa", method = "PUT")
+        } else {
+            val id = upload(uri, "avatar.png", "image/png").id
+            exchange("/api/auth/me/avatar", "PATCH", JSONObject().put("avatarAttachmentId", id))
         }
     }
 }
+
+private fun PageSession.familyCropWords() = PhotoCropWords(
+    famHome("me.picture.cropTitle"), famHome("me.picture.cropDescription"), famHome("me.picture.usePhoto"),
+    famHome("me.crop.zoom"), famHome("me.crop.horizontal"), famHome("me.crop.vertical"),
+)
 
 /**
  * The person's own picture as the family sees it, and the ways to change it: one of the family's
@@ -96,8 +92,9 @@ internal fun FamilyMePicture(session: PageSession, account: JSONObject, colour: 
         }
     }
     cropping?.let { photo ->
-        FamilyMeCropSheet(
-            session, photo, user.text("displayName"), saving = actions.busy != null, problem = problem,
+        PhotoCropSheet(
+            photo, user.text("displayName"), session.familyCropWords(), saving = actions.busy != null,
+            problem = problem,
             onClose = { cropping = null },
             use = { crop ->
                 save(saved = { cropping = null; chosen = null }) {
