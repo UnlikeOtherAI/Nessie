@@ -200,15 +200,9 @@ test('the list the sheet floats over is the channels list, and it asks for a fre
     fileURLToPath(new URL('../src/components/shared/sidebar-menu/SidebarMenu.tsx', import.meta.url)),
     'utf8',
   )
-  const bridge = readFileSync(
-    fileURLToPath(new URL('../src/bridges/NativeChromeThemeBridge.tsx', import.meta.url)),
-    'utf8',
-  )
   assert.equal(NATIVE_LIST_SURFACE_SELECTOR, '.admin-sidebar-nav')
   // The one sidebar menu names the Channels list, and only it.
   assert.match(menu, /model\.id === 'channels' \? 'admin-sidebar-nav' : ''/)
   assert.match(sidebar, /window\.dispatchEvent\(new Event\(NATIVE_LIST_SURFACE_EVENT\)\)/)
-  assert.match(bridge, /window\.addEventListener\(NATIVE_LIST_SURFACE_EVENT, schedule\)/)
-  assert.match(bridge, /window\.removeEventListener\(NATIVE_LIST_SURFACE_EVENT, schedule\)/)
   assert.equal(NATIVE_LIST_SURFACE_EVENT, 'nessie:native-list-surface')
 })

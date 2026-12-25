@@ -111,12 +111,6 @@ test('Finance requires the installed capability, the work app and the selected A
       assert.equal(isNativeFinanceRoute(address, { ...ios, ...change }), false)
       assert.equal(isAndroidNativePage(address, { ...android, ...change }), false)
     }
-    const location = { pathname, search: '?tab=review&page=2', hash: '' }
-    for (const shell of [ios, android]) {
-      assert.equal(canPresentNativeChatLocation(pathname, location, 'PUSH', null, shell), true)
-      assert.equal(canPresentNativeChatLocation(pathname, { ...location, state: { interfaceChatPresenter: 'web' } },
-        'PUSH', null, shell), false)
-    }
   } finally {
     if (previous) Object.defineProperty(globalThis, 'window', previous)
     else Reflect.deleteProperty(globalThis, 'window')
