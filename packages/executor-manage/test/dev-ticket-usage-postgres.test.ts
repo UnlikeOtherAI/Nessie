@@ -131,7 +131,9 @@ dbTest('a computer can only report the ticket threads that run on it', async () 
     assert.equal(await f.db.devRunUsage.count({ where: { taskId: f.ticket.taskId } }), 0)
     await f.beat(after(f.now, 5), { ownerPaused: true, ...f.report('writer', [run('x5', 1)]) })
     assert.equal(await f.db.devRunUsage.count({ where: { taskId: f.ticket.taskId } }), 0, 'a paused computer is not counted')
-    await f.beat(after(f.now, 6), f.report('writer', [run('ok', 1)]))
+    // The first heartbeat after a pause names the T3 address again; reports count from the next one.
+    await f.beat(after(f.now, 6))
+    await f.beat(after(f.now, 7), f.report('writer', [run('ok', 1)]))
     assert.equal((await readDevTicketUsage(f.db, f.ticket)).rows.length, 1)
     for (const other of [{ teamId: randomUUID() }, { projectId: randomUUID() }]) {
       assert.deepEqual(await readDevTicketUsage(f.db, { ...f.ticket, ...other }), { rows: [], missingRuns: 0 })

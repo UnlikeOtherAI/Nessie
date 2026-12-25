@@ -41,19 +41,27 @@ export const DevTicketUsageTable = ({ usage }: { usage: DevTicketUsage }) => {
                   row.restarts ? t('ticket.usage.restarts', { amount: row.restarts }) : null,
                 ].filter(Boolean).join(' · ')}
               </span>
+              <span className="text-xs text-[color:var(--tx2)] @3xl:hidden">
+                {[
+                  t('ticket.usage.line.input', { amount: amount(row, row.inputTokens) }),
+                  t('ticket.usage.line.cached', { amount: amount(row, row.cacheReadTokens) }),
+                  t('ticket.usage.line.output', { amount: amount(row, row.outputTokens) }),
+                ].join(' · ')}
+              </span>
             </span>
           ) },
-          { key: 'input', header: t('ticket.usage.input'), align: 'right', render: row => counted(row, row.inputTokens) },
-          { key: 'cached', header: t('ticket.usage.cached'), align: 'right',
+          { key: 'input', header: t('ticket.usage.input'), align: 'right', hideWhenNarrow: true,
+            render: row => counted(row, row.inputTokens) },
+          { key: 'cached', header: t('ticket.usage.cached'), align: 'right', hideWhenNarrow: true,
             render: row => counted(row, row.cacheReadTokens) },
-          { key: 'output', header: t('ticket.usage.output'), align: 'right', render: row => counted(row, row.outputTokens) },
+          { key: 'output', header: t('ticket.usage.output'), align: 'right', hideWhenNarrow: true,
+            render: row => counted(row, row.outputTokens) },
         ]}
         empty={t('ticket.usage.none')}
         expandable={false}
         label={t('ticket.usage.title')}
         rowKey={row => JSON.stringify([row.role, row.models, row.effort])}
         rows={usage.rows}
-        stackBelowSm
       />
       {usage.missingRuns ? (
         <p className="text-sm text-[color:var(--tx2)]">{t('ticket.usage.missing', { amount: usage.missingRuns })}</p>
