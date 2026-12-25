@@ -54,8 +54,10 @@ android.buildTypes {
 // Lint of a release has its own gate. Here it would only repeat it for every library.
 android.lint { checkReleaseBuilds false }
 `)
-// The generated 2 GB heap spends its time collecting garbage while the app is packed.
-appendFileSync('gradle.properties', '\norg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g\n')
+// The generated 2 GB heap spends its time collecting garbage while the app is packed. Kotlin shares
+// this heap: a daemon of its own would take as much again.
+appendFileSync('gradle.properties',
+  '\norg.gradle.jvmargs=-Xmx5g -XX:MaxMetaspaceSize=1g\nkotlin.compiler.execution.strategy=in-process\n')
 // Keep the release graph out of a failed page compile. Gradle otherwise waits for
 // the browser and native dependencies to finish even after Kotlin reports errors.
 const gradle = (win ? 'gradlew.bat' : 'sh ./gradlew') +
