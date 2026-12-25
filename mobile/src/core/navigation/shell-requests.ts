@@ -26,6 +26,7 @@ export type StackShell = {
   /** A web address in what a person reads: a page of the app, or the browser. */
   follow(url: string): void
   openTeamPicker(): void
+  toggleFocus(): void
   selectTab(key: string, path: string): void
   answer(request: number): void
   present(): void
@@ -50,6 +51,7 @@ export const stackRequest = (shell: StackShell, { id, value, columnRevision }: N
   else if (id === 'create') shell.create(value)
   else if (id === 'bar' && value === 'account') navigation.open('/account-menu')
   else if (id === 'bar' && value === 'team') shell.openTeamPicker()
+  else if (id === 'bar' && value === 'focus' && shell.signedIn()) shell.toggleFocus()
   // The stack waits for its answer even when the request changed nothing.
   if (numbered) shell.present()
 }

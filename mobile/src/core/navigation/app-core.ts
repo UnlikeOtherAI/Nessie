@@ -6,6 +6,7 @@ import type {
 import { LinkRouter } from '../links/router'
 import type { LinkConfig } from '../links/classify'
 import { SHELL_SLOTS, startServices, type ShellSlots } from '../services'
+import type { Setting } from '../services/settings'
 import { PersonRecord } from '../session/person-record'
 import { createSessionRequest, SessionEndedError, type SessionRequest } from '../session/request'
 import { SessionStore, type SessionChange } from '../session/store'
@@ -149,10 +150,7 @@ export class AppCore {
       sent: value => this.slots.sent?.(value),
       pictureReplaced: () => this.chrome.pictureReplaced('person'),
       access: () => this.slots.access,
-      change: (setting, value) => {
-        if (this.slots.change) this.slots.change(this, setting, value)
-        else this.unowned(setting)
-      },
+      change: (setting, value) => this.changeSetting(setting, value),
     })
     this.links = new LinkRouter(links, {
       signedIn: () => this.store.session() !== null,
@@ -260,9 +258,15 @@ export class AppCore {
       navigation: this.navigation, signedIn: () => this.store.session() !== null,
       create: value => this.create(value), follow: url => this.links.follow(url),
       openTeamPicker: () => this.openTeamPicker(),
+      toggleFocus: () => this.changeSetting('focus', ''),
       selectTab: (key, path) => this.selectTab(key, path),
       answer: request => this.config.presenter.answer?.(request), present: () => this.present(),
     }
+  }
+
+  private changeSetting(setting: Setting, value: string): void {
+    if (this.slots.change) this.slots.change(this, setting, value)
+    else this.unowned(setting)
   }
 
   // The hosted Admin controllers (stream S3).
