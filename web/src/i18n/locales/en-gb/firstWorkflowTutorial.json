@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "What you will do",
+    "text": [
+      "You will build a two-step workflow for a café: Nessie reads a supplier’s public web page, then an agent posts a short summary of it in a channel. You will test it, run it once and read the run."
+    ],
+    "items": [
+      "You need to be an organisation owner or admin, because only they create and run workflows. See <roles>Access levels</roles>.",
+      "A shared agent, not a private one, that has been added to a channel. See <firstAgent>Create your first agent</firstAgent> and <sharing>Who can use it and who can change it</sharing>.",
+      "A channel for the summary. See <firstChannel>Start a channel and talk with your team</firstChannel>.",
+      "The address of a public web page to watch, such as a supplier’s news page."
+    ]
+  },
+  "draw": {
+    "title": "1. Draw the workflow",
+    "steps": [
+      "Open <strong>Admin</strong> → <strong>Automations</strong> → <strong>Workflows</strong> and choose <strong>New workflow</strong>. The designer opens with an empty canvas.",
+      "In the name field at the top, type <strong>Supplier news</strong>.",
+      "On the left of the canvas choose <strong>Tools</strong>, then <strong>Web Fetch</strong>. Select the new step, and in <strong>Step settings</strong> type your page’s address, starting with https://, in <strong>URL</strong>.",
+      "Choose the <strong>+</strong> on the output of the Web Fetch step, then <strong>Agents</strong> and your agent. The agent step appears after it, already connected.",
+      "Select the agent step. Choose your channel under <strong>Channel</strong>. In <strong>Instruction</strong>, write <em>Summarise this page in three short lines for the café team:</em> and then copy the token shown under <strong>Use earlier step output</strong> for Web Fetch onto the end of it.",
+      "Choose <strong>Create workflow</strong>. The button disappears and the workflow saves itself from now on."
+    ],
+    "after": [
+      "The token is what hands the page’s text to the agent. See <draw>Draw a workflow</draw>."
+    ]
+  },
+  "test": {
+    "title": "2. Test it",
+    "text": [
+      "A test run is a real run: your agent works and posts in the channel."
+    ],
+    "steps": [
+      "Choose <strong>Test run</strong>. Nessie saves the workflow, installs it and starts a run.",
+      "When the run ends, select each step and look under <strong>Last test run</strong>. Both show <strong>Completed</strong>."
+    ]
+  },
+  "run": {
+    "title": "3. Run it and read the run",
+    "text": [
+      "The test run already installed the workflow, so there is nothing to install by hand. An installation is the copy that runs."
+    ],
+    "steps": [
+      "Go back to <strong>Admin</strong> → <strong>Automations</strong> → <strong>Workflows</strong>, open <strong>Supplier news</strong> and then its installation. Choose <strong>Start run</strong>.",
+      "Under <strong>Runs</strong>, open the newest run. You see its <strong>Run output</strong> and what each step did."
+    ]
+  },
+  "check": {
+    "title": "Check it worked",
+    "text": [
+      "The run is <strong>Completed</strong>, and the agent’s three lines about the page appear in your channel. If the run failed:"
+    ],
+    "items": [
+      "If the agent step says <strong>Agent task target is unavailable for this workflow run.</strong>, the agent is not in that channel. Add it from the channel’s <strong>Details</strong> → <strong>Agents</strong>, then run again.",
+      "If the Web Fetch step failed, check the address in <strong>URL</strong> opens without a sign-in. The error is on the step; see <failed>Fix a failed or blocked run</failed>."
+    ]
+  },
+  "next": {
+    "title": "What next",
+    "items": [
+      "<triggers>Start it automatically</triggers>: add a schedule so it runs every morning.",
+      "<install>Install and run it</install>: pause or disable an installation.",
+      "<batch>Batch jobs</batch> for working through a list one item at a time.",
+      "<scheduled>Have an agent do something on a schedule</scheduled>."
+    ]
+  }
+}
