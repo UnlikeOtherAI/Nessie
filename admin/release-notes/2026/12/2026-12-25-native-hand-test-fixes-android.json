@@ -8,6 +8,7 @@
     "Text, buttons and fields in panels, details and forms keep a margin from the edge of the screen.",
     "Channel details switch between General, People and the other parts with a row of chips, as on iPhone.",
     "Icons and text on a coloured button or switch are readable again, and pages take the colours of your theme.",
+    "While you arrange a dashboard, a chart you drag past another one trades places with it.",
     "Menu items you cannot use now are dimmed.",
     "Opening or closing a ticket keeps your place on the board, and New ticket in an epic opens its form again.",
     "Links in an open ticket, such as Open in Dev, open their page again instead of only closing the ticket.",
