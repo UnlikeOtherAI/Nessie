@@ -11,8 +11,14 @@ Home: **Admin → Advanced → Skills** (`/admin/advanced/skills`), shared Docum
 
 ## Publication and reads
 
-- Save = draft revision. **Check content** queues attributed durable review of raw docs + discovery/source metadata. Publish requires passing check for exact digest in same locked txn (metadata/path/ref/restored-version edits require recheck); pending/failed never replaces published. Legacy releases stay unchecked (pending audit); new seeds/imports unpublished. Checked releases revalidate on every read + provider-call/resume. Human provenance = separate source/license footer (never in Markdown/receipts).
+- Save = draft revision. **Check content** queues attributed durable review of raw docs + discovery/source metadata. Publishing checks the exact digest in a locked transaction and requires a passing check or the approval exception below. Metadata, path, reference and restored-version edits require another check. A pending or failed check never replaces a publication. Legacy releases stay unchecked (pending audit); new seeds/imports unpublished. Checked and approved releases revalidate on every read and on provider calls and resume. Human provenance = separate source/license footer (never in Markdown/receipts).
 - Publish snapshots metadata + exact doc versions (running agents keep pinned release). Unpublish revokes earlier releases too (republish never revives IDs). Archived docs unreadable from old release. History restore creates new version.
+
+### Publishing on a superuser's approval
+
+- A superuser who has read the text can turn on **Approve this version for Nessie** after a finished check returns **uncertain** or **unavailable**. Approval binds the exact digest and is cleared on edit.
+- Any **blocked** or **oversized** result for the digest prevents publishing. `requireApprovedCatalogContentReview` reruns structural checks at publication and on read.
+- The release retains the check used to publish and shows as approved for Nessie. The audit log records `skill.published_on_approval`. When a check cannot finish, look for the cause in the worker's `[catalog-content-review]` log before editing the skill.
 
 ### A skill fits one content check
 
