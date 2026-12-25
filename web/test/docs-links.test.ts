@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 
 import { LocaleProvider } from '../src/i18n/locale-context'
+import { localizePath } from '../src/i18n/paths'
 import { docsPages } from '../src/pages/docs-tree'
 import { movedSections } from '../src/pages/moved-pages'
 import { movedSectionTarget } from '../src/pages/moved-sections'
@@ -67,6 +68,6 @@ test('an old section link forwards in the reader’s language, and nothing else 
   assert.equal(movedSectionTarget('/docs/clients', '#tasks', 'en-gb'), null)
   assert.equal(movedSectionTarget('/docs/clients', '', 'en-gb'), null)
   assert.equal(movedSectionTarget('/docs/crm', '#team-finance', 'en-gb'), null)
-  const german = movedSectionTarget(encodeURI('/de/dokumentation/kunden'), '#team-finance', 'de')
-  assert.ok(german?.startsWith('/de/'), 'the German address forwards within German')
+  const german = movedSectionTarget(encodeURI(localizePath('/docs/clients', 'de')), '#team-finance', 'de')
+  assert.equal(german, localizePath('/docs/finance', 'de'), 'the German address forwards within German')
 })
