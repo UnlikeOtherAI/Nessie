@@ -49,7 +49,9 @@ export const MyCalendar = ({ onNew }: { onNew: (start: EventStart) => void }) =>
   const ahead = useLinkedEvents(teamId, userId ? { person: userId } : null)
   const tickets = useOwnOpenTickets()
   const lookUntil = addDays(plan.today, LOOK_AHEAD_DAYS)
-  const soon = useTeamCalendarWeek((tickets.data?.length ?? 0) > 0 ? teamId : null, plan.today, lookUntil, onlyMe)
+  const soon = useTeamCalendarWeek(
+    (tickets.data?.length ?? 0) > 0 ? teamId : null, plan.today.toISOString(), lookUntil.toISOString(), onlyMe,
+  )
   const change = useChangeCalendarEvent()
   const create = useCreateCalendarEvent()
 

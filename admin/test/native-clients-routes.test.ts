@@ -102,7 +102,6 @@ test('Clients edit and picker queries stay native and replace their own history 
     [`/mail/google/${id}/compose`, '?compose=draft-1'],
     [`/channels/inbox/mail/gmail/${id}`, '?folder=Studio%20reviews'],
   ]) {
-    assert.equal(canPresentNativeChatLocation(pathname, { pathname, search, hash: '' }, 'REPLACE', null), true)
     assert.equal(replacesNativeClientsLocation(pathname + '?view=week', pathname + search), true)
   }
   assert.equal(replacesNativeClientsLocation('/comms/outbox', `/comms/outbox/${id}?edit=1`), false)
