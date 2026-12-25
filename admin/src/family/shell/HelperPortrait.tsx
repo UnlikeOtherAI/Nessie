@@ -9,10 +9,10 @@ export const HelperPortrait = ({ helper, label, size = 56 }: {
   size?: number
 }) => (
   <IdentityTile
-    background="var(--family-loch)"
+    background="var(--fam-surface)"
     color="var(--family-ink)"
     fallback={{ kind: 'initials', text: label.slice(0, 1).toUpperCase() }}
-    fit="cover"
+    fit="contain"
     imageUrl={helperPortraitUrl(helper, size)}
     label={label}
     size={size}

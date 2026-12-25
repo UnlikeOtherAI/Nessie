@@ -35,7 +35,7 @@ export const FamilyMePage = () => {
       ) : null}
       <div className="fme-layout">
         <div className="fme-column">
-          <PictureCard colour={settings.colour} />
+          <PictureCard />
           <FamilyCard className="fme-colour" title={t('colour.title')}>
             <p className="fme-note">{t('colour.hint')}</p>
             <PersonColourChoice labels={{ ariaLabel: t('colour.title'), names, saveFailed: t('colour.saveFailed') }} size={48} />

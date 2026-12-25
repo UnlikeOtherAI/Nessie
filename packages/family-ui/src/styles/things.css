@@ -1,0 +1,69 @@
+/* ── A tick and its row ── */
+.fam-tick { display: inline-grid; width: calc(var(--fam-size-tick) * var(--fam-scale)); height: calc(var(--fam-size-tick) * var(--fam-scale)); box-sizing: border-box; flex: none; place-items: center; border: 1.6px solid var(--fam-mark); border-radius: var(--fam-radius-full); color: transparent; transition: background var(--fam-motion-tick) ease-out, border-color var(--fam-motion-tick) ease-out; }
+.fam-tick svg { width: 64%; height: 64%; fill: none; stroke: currentColor; stroke-dasharray: 20; stroke-dashoffset: 20; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.6; transition: stroke-dashoffset var(--fam-motion-tick) ease-out; }
+.fam-tick[data-on] { border-color: var(--fam-action); background: var(--fam-action); color: var(--fam-on-action); }
+.fam-tick[data-on] svg { stroke-dashoffset: 0; }
+
+.fam-list { display: flex; min-width: 0; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.fam-tick-row { display: flex; min-height: max(var(--fam-size-row), var(--fam-press)); align-items: center; border-bottom: 1px solid var(--fam-line); color: var(--fam-ink); }
+.fam-list > :last-child > .fam-tick-row,
+.fam-list > .fam-tick-row:last-child { border-bottom: 0; }
+.fam-tick-press { display: grid; width: var(--fam-press); min-height: var(--fam-press); flex: none; place-items: center; margin-inline-start: calc((var(--fam-size-tick) * var(--fam-scale) - var(--fam-press)) / 2); padding: 0; border: 0; border-radius: var(--fam-radius-full); background: none; cursor: pointer; }
+.fam-tick-press:hover .fam-tick:not([data-on]) { border-color: var(--fam-link); }
+.fam-tick-words { display: flex; min-width: 0; min-height: var(--fam-press); flex: 1 1 auto; flex-direction: column; justify-content: center; padding: 6px 8px 6px 4px; }
+.fam-tick-title { font: var(--fam-text-body); letter-spacing: var(--fam-track-body); overflow-wrap: anywhere; }
+.fam-tick-row[data-done] .fam-tick-title { color: var(--fam-ink-muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+.fam-tick-note { color: var(--fam-ink-muted); font: var(--fam-text-note); letter-spacing: var(--fam-track-note); }
+.fam-tick-note[data-late] { color: var(--fam-danger); }
+
+/* ── One field: ask, add, look for ── */
+.fam-field { display: flex; min-width: 0; min-height: max(var(--fam-size-field), calc(var(--fam-press) + 8px)); box-sizing: border-box; align-items: center; gap: 2px; padding: 4px 6px 4px 16px; border-radius: var(--fam-radius-field); background: var(--fam-surface); color: var(--fam-ink); }
+.fam-field:focus-within { box-shadow: 0 0 0 2px var(--fam-link); }
+.fam-field > svg { width: 20px; height: 20px; flex: none; margin-inline-end: 10px; color: var(--fam-ink-muted); }
+.fam-field > input:is([type='text'], [type='search']),
+.fam-field > input:not([type]) { width: 0; min-width: 0; min-height: var(--fam-press); flex: 1 1 auto; border: 0; outline: 0; background: none; color: inherit; font: var(--fam-text-body); letter-spacing: var(--fam-track-body); }
+.fam-field > input::placeholder { color: var(--fam-ink-muted); opacity: 1; }
+
+/* ── A row that opens something ── */
+.fam-row { display: flex; width: 100%; min-height: max(60px, var(--fam-press)); align-items: center; gap: var(--fam-space-inner); padding: 9px 0; border-bottom: 1px solid var(--fam-line); color: var(--fam-ink); }
+.fam-list > :last-child > .fam-row,
+.fam-list > .fam-row:last-child { border-bottom: 0; }
+.fam-row-icon { display: grid; width: calc(38px * var(--fam-scale)); height: calc(38px * var(--fam-scale)); flex: none; place-items: center; border-radius: var(--fam-radius-button); background: var(--fam-surface); color: var(--fam-ink); }
+.fam-row-icon svg { width: 20px; height: 20px; }
+.fam-row-words { min-width: 0; flex: 1 1 auto; }
+.fam-row-title { display: block; font: var(--fam-text-item); letter-spacing: var(--fam-track-item); overflow-wrap: anywhere; }
+.fam-row-line { display: -webkit-box; overflow: hidden; color: var(--fam-ink-muted); font: var(--fam-text-note); letter-spacing: var(--fam-track-note); overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: var(--fam-lines, 1); }
+.fam-row[data-new] .fam-row-title { font-weight: 600; }
+.fam-row[data-new] .fam-row-line { color: var(--fam-ink); }
+.fam-row[aria-current='page'] { border-color: transparent; border-radius: var(--fam-radius-button); background: var(--fam-surface); box-shadow: 0 0 0 8px var(--fam-surface); }
+.fam-row > svg { width: 18px; height: 18px; flex: none; color: var(--fam-mark); }
+.fam-badge { display: grid; min-width: 22px; height: 22px; box-sizing: border-box; flex: none; padding: 0 7px; place-items: center; border-radius: var(--fam-radius-full); background: var(--fam-action); color: var(--fam-on-action); font: 600 12px/1 var(--fam-font); font-variant-numeric: tabular-nums; }
+
+/* ── A helper: its picture on a plain tile ── */
+.fam-helpers { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--fam-portrait) + 48px), 1fr)); gap: var(--fam-space-inner); margin: 0; padding: 0; list-style: none; }
+.fam-helper { display: flex; width: 100%; height: 100%; flex-direction: column; padding: 14px; border-radius: var(--fam-radius-tile); background: var(--fam-surface); color: var(--fam-ink); }
+.fam-helper:hover:not(:disabled) { background: var(--fam-pressed); }
+.fam-helper img { width: 100%; height: var(--fam-portrait); margin-bottom: 10px; object-fit: contain; }
+.fam-helper-name { font: var(--fam-text-section); letter-spacing: var(--fam-track-section); }
+.fam-helper-job { color: var(--fam-ink-muted); font: var(--fam-text-note); }
+:root[data-family-view='young'] .fam-helper { align-items: center; text-align: center; }
+
+/* ── A young child's job: one thing and one large tick ── */
+.fam-job { display: flex; width: 100%; box-sizing: border-box; align-items: center; gap: var(--fam-space-pad); padding: 18px 20px; border-radius: var(--fam-radius-tile); box-shadow: inset 0 0 0 1px var(--fam-line); color: var(--fam-ink); font: var(--fam-text-lead); letter-spacing: var(--fam-track-lead); }
+.fam-job > span:first-child { min-width: 0; flex: 1 1 auto; overflow-wrap: anywhere; }
+.fam-job .fam-tick { width: 60px; height: 60px; border-width: 2.5px; }
+.fam-job[data-done] { background: var(--fam-good-soft); box-shadow: none; }
+
+.fam-progress { height: 6px; overflow: hidden; margin: 2px 0 6px; border-radius: var(--fam-radius-full); background: var(--fam-surface); }
+.fam-progress > i { display: block; width: var(--fam-part, 0%); height: 100%; border-radius: inherit; background: var(--fam-good); transition: width var(--fam-motion-fold) ease-out; }
+
+/* ── Chat: whose words these are ── */
+.fam-bubble { width: fit-content; max-width: min(78%, 520px); box-sizing: border-box; margin: 0; padding: 9px 15px; border-radius: var(--fam-radius-bubble); background: var(--fam-surface); color: var(--fam-ink); font: var(--fam-text-body); letter-spacing: var(--fam-track-body); overflow-wrap: anywhere; }
+.fam-bubble[data-mine] { margin-inline-start: auto; background: var(--fam-action); color: var(--fam-on-action); }
+
+/* ── Nothing here yet ── */
+.fam-empty { display: flex; max-width: 360px; flex-direction: column; align-items: center; gap: 6px; margin: 32px auto; padding: 0 16px; color: var(--fam-ink); text-align: center; }
+.fam-empty > svg { width: 32px; height: 32px; margin-bottom: 6px; color: var(--fam-mark); }
+.fam-empty > img { height: var(--fam-portrait); margin-bottom: 6px; object-fit: contain; }
+.fam-empty-title { margin: 0; font: var(--fam-text-section); letter-spacing: var(--fam-track-section); }
+.fam-empty .fam-button { margin-top: 12px; }

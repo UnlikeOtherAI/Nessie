@@ -126,8 +126,8 @@ export const ChannelMessageBody = ({
     <div
       className={
         message.role === 'assistant'
-          ? 'mt-0.5 border-l-2 border-[var(--accent)] pl-3'
-          : 'mt-0.5'
+          ? 'admin-msg-body mt-0.5 border-l-2 border-[var(--accent)] pl-3'
+          : 'admin-msg-body mt-0.5'
       }
     >
       {isEditingMessage ? (

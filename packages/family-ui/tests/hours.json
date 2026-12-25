@@ -1,0 +1,13 @@
+[
+  { "name": "one after another", "spans": [["a", 540, 600], ["b", 600, 660]],
+    "places": [["a", 540, 600, 0, 1], ["b", 600, 660, 0, 1]], "shown": [8, 20] },
+  { "name": "two at once", "spans": [["dentist", 1020, 1050], ["football", 1020, 1110]],
+    "places": [["football", 1020, 1110, 0, 2], ["dentist", 1020, 1050, 1, 2]], "shown": [8, 20] },
+  { "name": "a lane is used again", "spans": [["a", 540, 720], ["b", 540, 600], ["c", 600, 660], ["d", 780, 840]],
+    "places": [["a", 540, 720, 0, 2], ["b", 540, 600, 1, 2], ["c", 600, 660, 1, 2], ["d", 780, 840, 0, 1]],
+    "shown": [8, 20] },
+  { "name": "a moment has room for its words", "spans": [["a", 435, 435]],
+    "places": [["a", 435, 465, 0, 1]], "shown": [7, 20] },
+  { "name": "past both midnights", "spans": [["a", -120, 60], ["b", 1380, 1500], ["c", 1435, 1500]],
+    "places": [["a", 0, 60, 0, 1], ["b", 1380, 1440, 0, 2], ["c", 1410, 1440, 1, 2]], "shown": [0, 24] }
+]

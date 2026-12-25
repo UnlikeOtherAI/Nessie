@@ -8,7 +8,7 @@ import { helperAccessLabel } from './helper-access'
  * What a helper has been allowed to do, on its card: the access its job needs,
  * read from its setup list (`GET /api/v1/agents/recruits/agents/:id/setup`), the same
  * list the work interface's Getting started shows. Someone who may give or
- * take an access has its switch, which saves when pressed; anyone else sees
+ * take an access has its switch, which says it and saves when pressed; anyone else sees
  * whether it is allowed and that a parent can change it. Nothing shows for a
  * helper whose job needs nothing more.
  */
@@ -30,9 +30,11 @@ export const HelperAccess = ({ agentId, name }: { agentId: string; name: string 
               key={row.access}>
               <span className="family-helper-access-words">
                 <span>{label}</span>
-                <span className="family-helper-access-state">
-                  {row.done ? t('access.allowed') : row.canAct ? t('access.notAllowed') : t('access.askParent')}
-                </span>
+                {row.canAct ? null : (
+                  <span className="family-helper-access-state">
+                    {row.done ? t('access.allowed') : t('access.askParent')}
+                  </span>
+                )}
               </span>
               {row.canAct ? (
                 <Switch

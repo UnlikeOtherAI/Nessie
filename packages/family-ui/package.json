@@ -1,0 +1,31 @@
+{
+  "name": "@nessie/family-ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles.css",
+    "./tokens.css": "./src/tokens.generated.css",
+    "./tokens.json": "./tokens/tokens.json",
+    "./catalogue.json": "./catalogue/components.json"
+  },
+  "scripts": {
+    "generate": "node scripts/generate.mjs --write",
+    "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit",
+    "lint": "node scripts/generate.mjs && node scripts/check-catalogue.mjs && node ../../node_modules/eslint/bin/eslint.js \"src/**/*.{ts,tsx}\" \"scripts/*.mjs\" \"tests/*.mjs\" --max-warnings 0",
+    "test": "node --test --experimental-test-isolation=none tests/*.test.mjs"
+  },
+  "peerDependencies": {
+    "react": ">=19"
+  },
+  "devDependencies": {
+    "@types/react": "~19.2.18",
+    "react": "19.2.4",
+    "typescript": "^5.9.3"
+  }
+}

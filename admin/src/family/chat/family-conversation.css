@@ -1,0 +1,58 @@
+/* The shared conversation surface in the family's look: words in a bubble,
+   mine on the right in the action colour, theirs on the surface colour. The
+   rows, their actions, cards, attachments and threads stay the shared ones;
+   only `data-author` and the row's named parts are read here. */
+
+/* Who it is, and under the name what they are for. */
+.family-chat-conversation > section header { --page-header-height: 46px; }
+.family-chat-conversation > section header .page-header-below { margin-top: -8px; }
+.family-frame[data-navigation='single'] .family-chat-conversation > section header .page-header-below { padding-inline-start: calc(var(--page-gutter) + 36px + var(--page-header-gap)); }
+
+.family-chat-conversation .admin-chat-feed { padding-block: 12px; }
+.family-chat-conversation .admin-date-sep::before,
+.family-chat-conversation .admin-date-sep::after { background: none; border: 0; }
+.family-chat-conversation .admin-date-pill { border: 0; background: none; color: var(--fam-ink-muted); font: var(--fam-text-small); font-weight: 500; }
+
+.family-chat-conversation .admin-msg-row { gap: 8px; padding: 4px var(--fam-space-page); }
+.family-chat-conversation .admin-msg-row:hover { background: none; }
+.family-chat-conversation .admin-msg-row:focus-visible { border-radius: var(--fam-radius-button); box-shadow: inset 0 0 0 2px var(--fam-link); }
+.family-chat-conversation .admin-msg-main { display: flex; flex-direction: column; }
+.family-chat-conversation .admin-msg-head { margin: 0 4px 3px; }
+.family-chat-conversation .admin-msg-head :is(strong, span, button) { font: var(--fam-text-small); font-weight: 500; }
+.family-chat-conversation .admin-msg-head > :is(button, span:first-child) { color: var(--fam-ink-muted); }
+.family-chat-conversation .admin-msg-head > time { font: var(--fam-text-small); }
+.family-chat-conversation :is(.admin-msg-agent-tag, .admin-status-badge) { display: none; }
+.family-chat-conversation .admin-msg-body { margin-top: 0; padding-left: 0; border-left: 0; }
+
+.family-chat-conversation .admin-msg-body .admin-message-markdown {
+  width: fit-content;
+  max-width: min(84%, 560px);
+  box-sizing: border-box;
+  padding: 9px 15px;
+  border-radius: var(--fam-radius-bubble);
+  background: var(--fam-surface);
+  color: var(--fam-ink);
+  font: var(--fam-text-body);
+  letter-spacing: var(--fam-track-body);
+  overflow-wrap: anywhere;
+}
+
+/* Mine: on the right, without my own name and picture. */
+.family-chat-conversation .admin-msg-row[data-author='me'] > :not(.admin-msg-main) { display: none; }
+.family-chat-conversation .admin-msg-row[data-author='me'] .admin-msg-head { justify-content: flex-end; }
+.family-chat-conversation .admin-msg-row[data-author='me'] .admin-msg-head > :is(button, span:first-child) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.family-chat-conversation .admin-msg-row[data-author='me'] .admin-msg-body .admin-message-markdown { --tx: var(--fam-on-action); --tx2: var(--fam-on-action); --tx3: var(--fam-on-action); --lnk: var(--fam-on-action); margin-inline-start: auto; background: var(--fam-action); color: var(--fam-on-action); }
+.family-chat-conversation .admin-msg-row[data-author='me'] .admin-msg-actions { margin-inline-start: auto; }
+
+/* With one other in the chat, the header already says who it is. */
+.family-chat-conversation:is([data-kind='helper'], [data-kind='person']) .admin-msg-row > :not(.admin-msg-main) { display: none; }
+.family-chat-conversation:is([data-kind='helper'], [data-kind='person']) .admin-msg-head > button { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* The message box: one soft field, and a round button that sends. */
+.family-chat-conversation .admin-compose { border: 0; border-radius: var(--fam-radius-bubble); background: var(--fam-surface); }
+.family-chat-conversation .admin-compose:focus-within { box-shadow: 0 0 0 2px var(--fam-link); }
+.family-chat-conversation .admin-compose-bar { border-top-color: var(--fam-line); }
+.family-chat-conversation .admin-compose .mention-editor { color: var(--fam-ink); font: var(--fam-text-body); letter-spacing: var(--fam-track-body); }
+.family-chat-conversation .admin-compose-send { width: 34px; height: 34px; padding: 0; border-radius: var(--fam-radius-full); background: var(--fam-action); color: var(--fam-on-action); }
+.family-chat-conversation .admin-compose-action { border: 0; background: none; }
+.family-chat-conversation .admin-compose .voice-dictation-button { border: 0; background: none; color: var(--fam-ink); }

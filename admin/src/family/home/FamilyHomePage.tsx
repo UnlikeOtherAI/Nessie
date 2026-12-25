@@ -2,14 +2,13 @@ import { useMemo, useState, type ReactNode } from 'react'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 
-import { activeTeam } from '../../lib/teams'
 import { familyViewer, presentationOf } from '../../navigation/family-sections'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useFamilyChats } from '../chat/useFamilyChats'
 import { useFamilyHelpers } from '../helpers/YourHelpers'
 import { showsOwnConnections } from '../me/viewer'
-import { FamilyPage } from '../shell'
+import { FamilyPage, FamilyPicture } from '../shell'
 import { AddToShoppingCard } from './AddToShoppingCard'
 import { AskNessie } from './AskNessie'
 import { ChildHelpersCard } from './ChildHelpersCard'
@@ -56,8 +55,6 @@ export const FamilyHomePage = () => {
   const grownUp = presentation === 'grown-up'
   const title = grownUp ? greeting(partOfDay(now), name, t) : name ? t('greeting.child', { name }) : t('greetingAlone.child')
   const date = new Intl.DateTimeFormat(i18n.language, { weekday: 'long', day: 'numeric', month: 'long' }).format(now)
-  const familyName = activeTeam(me)?.label
-  const subtitle = grownUp && familyName ? t('subtitle', { date, family: familyName }) : date
   // The rooms where an agent may follow rules written for this person: their chats with helpers.
   const helperChannelIds = useMemo(() => family.chats
     .filter((chat) => chat.kind === 'helper').map((chat) => chat.channel.id), [family.chats])
@@ -66,7 +63,9 @@ export const FamilyHomePage = () => {
   const card = (id: HomeCard): ReactNode => {
     switch (id) {
       case 'ask': return <AskNessie key={id} />
-      case 'forYou': return <ForYouCard helperChannelIds={helperChannelIds} key={id} limit={rows} />
+      case 'forYou': return (
+        <ForYouCard clashes={grownUp} helperChannelIds={helperChannelIds} key={id} limit={rows} now={now} />
+      )
       case 'childHelpers': return (
         <ChildHelpersCard chats={family.chats} failed={helpers.agents.isError || family.isError}
           helpers={helpers.helpers}
@@ -74,7 +73,7 @@ export const FamilyHomePage = () => {
           onRetry={() => { void helpers.agents.refetch(); void family.refetch() }}
           plain={presentation === 'young'} />
       )
-      case 'jobs': return <JobsCard key={id} limit={rows} now={now} />
+      case 'jobs': return <JobsCard key={id} large={presentation === 'young'} limit={rows} now={now} />
       case 'today': return (
         <TodayCard connectsOwn={grownUp && showsOwnConnections(me)} key={id}
           limit={grownUp ? undefined : rows} now={now} opens={presentation === 'young' ? 'day' : 'week'} own={!grownUp} />
@@ -93,9 +92,15 @@ export const FamilyHomePage = () => {
     <FamilyPage
       // The person's picture is their way to Me on every screen size; a young child has no other.
       actions={[{
-        icon: 'person', id: 'family-home-me', label: t('me'), onSelect: () => void openRoute('/family/me'), priority: 1,
+        collapse: 'never', id: 'family-home-me', kind: 'custom', label: t('me'), priority: 1,
+        render: () => (
+          <button aria-label={t('me')} className="fam-press fhome-me" onClick={() => void openRoute('/family/me')}
+            title={t('me')} type="button">
+            <FamilyPicture size="large" />
+          </button>
+        ),
       }]}
-      subtitle={subtitle}
+      eyebrow={date}
       title={title}
     >
       <div className="fhome" data-viewer={viewer.supervised ? 'child' : viewer.parent ? 'parent' : 'grown-up'}

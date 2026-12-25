@@ -23,6 +23,7 @@
   "untitled": "Untitled",
   "wholeFamily": "Whole family",
   "clash": "Clash",
+  "overlaps": "Overlaps {{title}}",
   "clashLine": "{{name}} has {{first}} and {{second}} at the same time, {{start}} to {{end}}.",
   "clashLineYou": "You have {{first}} and {{second}} at the same time, {{start}} to {{end}}.",
   "clashLineYouChild": "You have {{first}} and {{second}} at the same time, {{start}} to {{end}}.",

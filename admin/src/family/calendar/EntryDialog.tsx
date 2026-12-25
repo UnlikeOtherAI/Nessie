@@ -2,21 +2,18 @@ import { useRef, useState, type FormEvent } from 'react'
 import type { NessieCalendar, NessieCalendarEvent, TeamCalendarRosterPerson } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 
-import { Icon } from '../../components/primitives/icons'
 import { Disclosure } from '../../components/shared/Disclosure'
 import { Input, Textarea } from '../../components/shared/FormControls'
 import { FormField } from '../../components/shared/FormField'
-import { UserAvatar } from '../../components/shared/UserAvatar'
 import { addDays, dayKey } from '../../components/features/team-calendar/days'
 import { useNessieCalendarActions } from '../../facades/team-calendar/nessie-calendars'
 import { claimError } from '../../lib/claimed-errors'
-import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { FamilyButton, FamilyFormDialog } from '../shell'
 import {
   emptyEntryDraft, entryDraftOf, entryWriteOf, familyPeopleOf, hourAfter, nextHour, type EntryDraft,
   type EntryProblem,
 } from './week'
-import { firstName } from './WhoseWeek'
+import { firstName } from './names'
 
 /** What the dialog is open on: a new entry for a day, or one that is there. */
 export type EntryTarget =
@@ -54,7 +51,6 @@ export const EntryDialog = ({ child, familyCalendar, familyName, onClose, onSave
   target: EntryTarget
 }) => {
   const { t, i18n } = useTranslation('family-calendar')
-  const { token } = useAuthSession()
   const { createCalendar, removeEvent, saveEvent } = useNessieCalendarActions()
   const existing = target.kind === 'existing' ? target : null
   const readOnly = existing ? !existing.calendar.canChange : false
@@ -147,9 +143,9 @@ export const EntryDialog = ({ child, familyCalendar, familyName, onClose, onSave
         <div aria-label={t('entry.when')} className="fcal-field" role="group">
           <span className="fcal-field-label">{t('entry.when')}</span>
           <div className="fcal-when-days">
-            <button aria-pressed={draft.day === todayKey} className="fcal-chip" data-testid="fcal-when-today"
+            <button aria-pressed={draft.day === todayKey} className="fam-chip" data-testid="fcal-when-today"
               onClick={() => set({ day: todayKey })} type="button">{t('today')}</button>
-            <button aria-pressed={draft.day === tomorrowKey} className="fcal-chip" data-testid="fcal-when-tomorrow"
+            <button aria-pressed={draft.day === tomorrowKey} className="fam-chip" data-testid="fcal-when-tomorrow"
               onClick={() => set({ day: tomorrowKey })} type="button">{t('tomorrow')}</button>
             <Input aria-label={t('entry.day')} className="fcal-when-day" data-testid="fcal-entry-day"
               onChange={(event) => set({ day: event.target.value })} type="date" value={draft.day} />
@@ -168,7 +164,7 @@ export const EntryDialog = ({ child, familyCalendar, familyName, onClose, onSave
           ) : (
             <div className="fcal-when-allday">
               <span>{t('allDay')}</span>
-              <FamilyButton data-testid="fcal-add-time" onClick={() => setStart(nextHour(new Date()))} tone="quiet">
+              <FamilyButton data-testid="fcal-add-time" onClick={() => setStart(nextHour(new Date()))} size="compact" tone="quiet">
                 {t('entry.addTime')}
               </FamilyButton>
             </div>
@@ -179,19 +175,17 @@ export const EntryDialog = ({ child, familyCalendar, familyName, onClose, onSave
           <div aria-label={t('entry.who')} className="fcal-field" data-invalid={problem === 'who' ? '' : undefined}
             role="group">
             <span className="fcal-field-label">{t('entry.who')}</span>
-            <div className="fcal-who-choices">
-              <button aria-pressed={draft.whoChosen && draft.people.length === 0} className="fcal-who-choice"
-                data-everyone="" data-person-colour="family" data-testid="fcal-who-everyone"
+            <div className="fam-chips" data-wraps="">
+              <button aria-pressed={draft.whoChosen && draft.people.length === 0} className="fam-chip"
+                data-testid="fcal-who-everyone"
                 onClick={() => set({ people: [], whoChosen: true })} type="button">
-                <Icon name="users" size="lg" />
                 {t('entry.everyone')}
               </button>
               {people.map((person) => (
-                <button aria-pressed={draft.people.includes(person.userId)} className="fcal-who-choice"
-                  data-person-colour={colours.get(person.userId)?.colour} data-testid="fcal-who-person"
+                <button aria-pressed={draft.people.includes(person.userId)} className="fam-chip" data-testid="fcal-who-person"
                   key={person.userId}
                   onClick={() => toggle(person.userId)} type="button">
-                  <UserAvatar displayName={person.displayName} size={28} token={token} userId={person.userId} />
+                  <span aria-hidden="true" className="fam-chip-dot" data-person-colour={colours.get(person.userId)?.colour} />
                   {person.self ? t('people.you') : firstName(person.displayName)}
                 </button>
               ))}
@@ -228,7 +222,7 @@ export const EntryDialog = ({ child, familyCalendar, familyName, onClose, onSave
           <div className="fcal-remove-ask" role="group">
             <span>{t('entry.removeAsk')}</span>
             <FamilyButton disabled={busy} onClick={() => setAsking(false)} tone="quiet">{t('entry.keep')}</FamilyButton>
-            <FamilyButton data-testid="fcal-entry-remove-confirm" disabled={busy} onClick={() => void remove()}>
+            <FamilyButton data-testid="fcal-entry-remove-confirm" disabled={busy} onClick={() => void remove()} tone="danger">
               {t('entry.remove')}
             </FamilyButton>
           </div>

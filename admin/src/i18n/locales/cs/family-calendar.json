@@ -23,6 +23,7 @@
   "untitled": "Bez názvu",
   "wholeFamily": "Celá rodina",
   "clash": "Kolize",
+  "overlaps": "Překrývá se: {{title}}",
   "clashLine": "{{name}} má dvě věci ve stejnou dobu: {{first}} a {{second}}, {{start}}–{{end}}.",
   "clashLineYou": "Máte dvě věci ve stejnou dobu: {{first}} a {{second}}, {{start}}–{{end}}.",
   "clashLineYouChild": "Máš dvě věci ve stejnou dobu: {{first}} a {{second}}, {{start}}–{{end}}.",

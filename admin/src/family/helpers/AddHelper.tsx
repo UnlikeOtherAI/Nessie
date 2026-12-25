@@ -1,4 +1,5 @@
 import { ApiClientError } from '@nessie/client-core'
+import { FamButton } from '@nessie/family-ui'
 import type { NessieRecruitSummary } from '@nessie/schemas'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -69,14 +70,15 @@ export const AddHelper = ({ onAdded }: { onAdded: () => void }) => {
     if (!offer.recruit.available) return <span className="family-helper-note">{t('store.notReady')}</span>
     if (!offer.recruit.canHire) return null
     return (
-      <FamilyButton
+      <FamButton
         aria-label={t('store.addNamed', { name: offer.name })}
         data-testid={`family-helper-add-${offer.key}`}
         disabled={hire.isPending}
         onClick={() => (offer.recruit.access.length > 0 ? setConfirming(offer) : add(offer))}
+        size="compact"
       >
         {adding === offer.key ? t('store.adding') : t('store.add')}
-      </FamilyButton>
+      </FamButton>
     )
   }
 
@@ -92,12 +94,12 @@ export const AddHelper = ({ onAdded }: { onAdded: () => void }) => {
           return (
             <HelperCard
               about={copy.about}
-              actions={actionFor({ key, name, recruit })}
+              action={actionFor({ key, name, recruit })}
               chip={helperAudienceLabel(recruit, t)}
               job={copy.job}
               key={key}
               name={name}
-              portrait={<HelperPortrait helper={helperPortraitOf(key)} label={name} size={72} />}
+              portrait={<HelperPortrait helper={helperPortraitOf(key)} label={name} size={52} />}
               testId={`family-helper-offer-${key}`}
             />
           )

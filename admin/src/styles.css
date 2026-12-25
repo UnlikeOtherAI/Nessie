@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import '@nessie/family-ui/tokens.css';
 
 /* A neutral waiting surface while live account/team appearance is resolved.
    Cached theme names never color startup or an account/team transition. The
@@ -7166,106 +7167,71 @@ select.admin-input:disabled {
 
 /* ── Nessie Family ──────────────────────────────────────────────────────────
    A team whose interface is `family` (ThemeProvider writes data-shell) wears
-   the family look of mockups/ and web/src/family/family.css: warm paper, white
-   cards with large radii, the logo's four colours and chunky rounded buttons.
-   Every family colour is a token here; family components read only these.
-   The block sits after the themes and matches with the same weight as
+   the family design system, `@nessie/family-ui`: its colours, type, spacing
+   and sizes for a grown-up, a child and a young child, by day and by night,
+   are the `--fam-*` tokens imported at the top of this file. Below, the names
+   the family's screens and the reused work components read are given those
+   values. The block sits after the themes and matches with the same weight as
    `:root[data-theme=…]`, so a family keeps its look whatever theme a person
-   picked for work. The shared tokens below it repaint the work components a
-   family screen reuses. Rules: docs/standards/design-system.md → Family. */
+   picked for work. Rules: docs/standards/design-system.md → Family. */
 :root[data-shell='family'] {
-  color-scheme: light;
-  --family-paper: #fff7ec;
-  --family-card: #ffffff;
-  --family-ink: #0b172a;
-  --family-muted: #5d6779;
-  --family-line: #f0e2cc;
-  --family-rule: #e3e8f0;
-  --family-soft: #f3f5f9;
-  --family-loch: #e3f1ff;
-  --family-blue: #0266fa;
-  --family-blue-deep: #0149b8;
-  --family-green: #06bc90;
-  --family-sun: #fcc503;
-  --family-pink: #ff2e8b;
-  --family-on-colour: #ffffff;
-  --family-shadow: 0 1px 3px rgba(11, 23, 42, 0.12);
-  --family-radius-card: 24px;
-  --family-radius-item: 18px;
-  --family-radius-pill: 999px;
-  --family-font: ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  /* The grown-ups' sizes. A child's and a young child's presentation raise
-     both (docs/plans/2026-12-22-family-redesign/people.md): every family type
-     size is multiplied by the scale, and nothing to press is smaller than
-     the press size. */
-  --family-scale: 1;
-  --family-press: 44px;
+  --family-paper: var(--fam-page);
+  --family-card: var(--fam-page);
+  --family-ink: var(--fam-ink);
+  --family-muted: var(--fam-ink-muted);
+  --family-line: var(--fam-line);
+  --family-rule: var(--fam-line);
+  --family-soft: var(--fam-surface);
+  --agent-tile: var(--fam-surface);
+  --family-loch: var(--fam-action-soft);
+  --family-blue: var(--fam-link);
+  --family-green: var(--fam-good);
+  --family-sun: var(--fam-alert);
+  --family-pink: var(--fam-danger);
+  --family-on-colour: var(--fam-on-action);
+  --family-radius-card: var(--fam-radius-field);
+  --family-radius-item: var(--fam-radius-button);
+  --family-radius-pill: var(--fam-radius-full);
+  --family-font: var(--fam-font);
+  --family-scale: var(--fam-scale);
+  --family-press: var(--fam-press);
 
-  --rail: var(--family-card);
-  --sb: var(--family-card);
-  --main: var(--family-paper);
-  --panel: var(--family-card);
-  --line: var(--family-line);
-  --sep: var(--family-line);
-  --bd: var(--family-line);
-  --border-strong: var(--family-rule);
-  --main-hover: var(--family-soft);
-  --panel-soft: var(--family-soft);
-  --lnk: var(--family-blue-deep);
-  --tx: var(--family-ink);
-  --tx2: var(--family-muted);
-  --tx3: var(--family-muted);
-  --accent: var(--family-blue);
-  --accent-soft: var(--family-loch);
-  --on-accent: var(--family-on-colour);
-  --scrim: rgba(11, 23, 42, 0.32);
+  --rail: var(--fam-surface);
+  --sb: var(--fam-surface);
+  --main: var(--fam-page);
+  --panel: var(--fam-sheet);
+  --line: var(--fam-line);
+  --sep: var(--fam-line);
+  --bd: var(--fam-line);
+  --border-strong: var(--fam-line);
+  --main-hover: var(--fam-surface);
+  --panel-soft: var(--fam-surface);
+  --lnk: var(--fam-link);
+  --tx: var(--fam-ink);
+  --tx2: var(--fam-ink-muted);
+  --tx3: var(--fam-ink-muted);
+  --accent: var(--fam-action);
+  --accent-soft: var(--fam-action-soft);
+  --on-accent: var(--fam-on-action);
+  --scrim: var(--fam-scrim);
+  --success-text: var(--fam-good);
+  --warning-text: var(--fam-alert);
+  --danger-text: var(--fam-danger);
+  --info: var(--fam-link);
+  --info-soft: var(--fam-surface);
+  --info-border: transparent;
+  --info-text: var(--fam-ink);
+  --person-orange: var(--fam-person-orange);
+  --person-blue: var(--fam-person-blue);
+  --person-green: var(--fam-person-green);
+  --person-violet: var(--fam-person-violet);
+  --person-pink: var(--fam-person-pink);
+  --person-sun: var(--fam-person-sun);
 }
 
-/* The presentation the family shell wrote for the person looking
-   (`data-family-view`, family/shell/FamilyShellFrame.tsx). */
-:root[data-shell='family'][data-family-view='child'] { --family-scale: 1.125; --family-press: 56px; }
-:root[data-shell='family'][data-family-view='young'] { --family-scale: 1.25; --family-press: 72px; }
-
-/* A child's family is a little brighter than a grown-up's: sunnier paper,
-   rounder cards that stand on a soft edge, and the logo's colours on what can
-   be pressed (docs/plans/2026-12-22-family-redesign/people.md → A child's look). */
-:root[data-shell='family'][data-family-view='child'],
-:root[data-shell='family'][data-family-view='young'] {
-  --family-paper: #fff0c9;
-  --family-line: #f3d28a;
-  --family-soft: #f4f6fb;
-  --family-radius-card: 28px;
-  --family-radius-item: 20px;
-}
-
-/* A grown-up's family follows the device into the dark. The same names,
-   darker paper: no family component changes colour by itself. A child's and a
-   young child's pages stay light and warm whatever the device is set to. */
+/* What lies over the page in the dark, for the reused work components. */
 @media (prefers-color-scheme: dark) {
-  :root[data-shell='family']:not([data-family-view='child']):not([data-family-view='young']) {
-    color-scheme: dark;
-    --family-paper: #12161f;
-    --family-card: #1b2130;
-    --family-ink: #f3efe7;
-    --family-muted: #9aa3b5;
-    --family-line: #2a3142;
-    --family-rule: #343c50;
-    --family-soft: #232a3a;
-    --family-loch: #17304f;
-    --family-blue: #5b9dff;
-    --family-blue-deep: #2f6fd0;
-    --family-green: #2fd3aa;
-    --family-sun: #fcc503;
-    --family-pink: #ff6aa9;
-    --family-on-colour: #0b172a;
-    --family-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
-    --scrim: rgba(0, 0, 0, 0.55);
-    /* What the reused work components (notices, pills, hovers) read on dark paper. */
-    --lnk: var(--family-blue);
-    --info-text: #7dd3fc;
-    --success-text: #86efac;
-    --warning-text: #fde68a;
-    --danger-text: #fca5a5;
+  :root[data-shell='family'] {
     --overlay-weak: rgba(255, 255, 255, 0.06);
     --overlay: rgba(255, 255, 255, 0.1);
     --overlay-strong: rgba(255, 255, 255, 0.2);

@@ -1,0 +1,77 @@
+/* ── The agenda: when, a stripe in the person's colour, what, and who ── */
+.fam-agenda { display: flex; min-width: 0; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+
+.fam-entry { display: grid; width: 100%; min-height: calc(44px * var(--fam-scale)); box-sizing: border-box; grid-template-columns: calc(var(--fam-size-time) * var(--fam-scale)) var(--fam-size-stripe) minmax(0, 1fr) auto; column-gap: 14px; padding: 8px 0; border-radius: var(--fam-radius-block); color: var(--fam-ink); }
+button.fam-entry:hover { background: var(--fam-surface); box-shadow: 0 0 0 8px var(--fam-surface); }
+.fam-entry-time { font: var(--fam-text-time); font-variant-numeric: tabular-nums; letter-spacing: var(--fam-track-time); }
+.fam-entry-time small { display: block; color: var(--fam-ink-muted); font: var(--fam-text-note); }
+.fam-entry-stripe { border-radius: 2px; background: var(--fam-person); }
+.fam-entry-words { min-width: 0; align-self: center; }
+.fam-entry-title { display: block; font: var(--fam-text-item); letter-spacing: var(--fam-track-item); overflow-wrap: anywhere; }
+.fam-entry-soon { margin-inline-start: 8px; color: var(--fam-link); font: var(--fam-text-note); font-weight: 500; white-space: nowrap; }
+.fam-entry-place { display: block; color: var(--fam-ink-muted); font: var(--fam-text-note); letter-spacing: var(--fam-track-note); overflow-wrap: anywhere; }
+.fam-entry-clash { display: flex; align-items: flex-start; gap: 5px; margin-top: 2px; color: var(--fam-alert); font: var(--fam-text-note); font-weight: 500; letter-spacing: var(--fam-track-note); }
+.fam-entry-clash svg { width: 15px; height: 15px; flex: none; margin-top: 2px; }
+.fam-entry > .fam-people { align-self: center; }
+.fam-entry[data-over] :is(.fam-entry-time, .fam-entry-title) { color: var(--fam-ink-muted); font-weight: 400; }
+.fam-entry[data-over] .fam-entry-stripe { opacity: 0.45; }
+.fam-entry[data-done] .fam-entry-title { color: var(--fam-ink-muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+.fam-entry[data-marked] { background: var(--fam-good-soft); box-shadow: 0 0 0 8px var(--fam-good-soft); }
+
+/* ── The strip of seven days ── */
+.fam-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.fam-day { display: flex; min-width: 0; min-height: var(--fam-press); flex-direction: column; align-items: center; padding: 4px 0; border-radius: var(--fam-radius-button); color: var(--fam-ink); }
+.fam-day-name { margin-bottom: 4px; color: var(--fam-ink-muted); font: var(--fam-text-small); }
+.fam-day-date { display: grid; width: calc(38px * var(--fam-scale)); height: calc(38px * var(--fam-scale)); place-items: center; border-radius: var(--fam-radius-full); font: var(--fam-text-item); font-size: calc(17px * var(--fam-scale)); font-variant-numeric: tabular-nums; transition: background var(--fam-motion-select) ease-out, color var(--fam-motion-select) ease-out; }
+.fam-day:hover .fam-day-date { background: var(--fam-surface); }
+.fam-day[data-today] .fam-day-date { color: var(--fam-link); font-weight: 600; }
+.fam-day[aria-current='date'] .fam-day-date { background: var(--fam-ink); color: var(--fam-on-ink); font-weight: 600; }
+.fam-day-dots { display: flex; min-height: 5px; justify-content: center; gap: 3px; margin-top: 5px; }
+.fam-day-dot { width: 5px; height: 5px; border-radius: var(--fam-radius-full); background: var(--fam-person); }
+
+/* ── Chips: whose week, a day with nothing on ── */
+.fam-chips { display: flex; min-width: 0; gap: var(--fam-space-small); margin: -4px; padding: 4px; overflow-x: auto; scrollbar-width: none; }
+.fam-chips[data-wraps] { flex-wrap: wrap; overflow: visible; }
+.fam-chip { position: relative; display: inline-flex; min-height: calc(34px * var(--fam-scale)); flex: none; align-items: center; gap: 7px; padding: 0 13px; border-radius: var(--fam-radius-full); box-shadow: inset 0 0 0 1px var(--fam-line); color: var(--fam-ink); font: var(--fam-text-note); font-weight: 500; white-space: nowrap; }
+.fam-chip::after { position: absolute; inset: calc((34px * var(--fam-scale) - var(--fam-press)) / 2) 0; content: ''; }
+.fam-chip:hover:not(:disabled) { background: var(--fam-surface); }
+.fam-chip:is([aria-checked='true'], [aria-pressed='true']) { background: var(--fam-ink); box-shadow: none; color: var(--fam-on-ink); }
+.fam-chip-dot { width: 8px; height: 8px; flex: none; border-radius: var(--fam-radius-full); background: var(--fam-person); }
+.fam-chip svg { width: 15px; height: 15px; color: var(--fam-ink-muted); }
+
+/* ── Hours: one day on a phone, seven beside each other on a larger screen ── */
+.fam-hours { --fam-columns: 1; display: grid; min-width: 0; box-sizing: border-box; grid-template-columns: calc(var(--fam-size-gutter) * var(--fam-scale)) repeat(var(--fam-columns), minmax(0, 1fr)); color: var(--fam-ink); }
+.fam-hours[data-days='7'] { min-width: 660px; grid-template-columns: var(--fam-tracks); }
+.fam-hours-head { padding: 8px; border-bottom: 1px solid var(--fam-line); color: var(--fam-ink-muted); font: var(--fam-text-note); }
+.fam-hours-head b { display: block; color: var(--fam-ink); font: var(--fam-text-section); font-weight: 500; font-variant-numeric: tabular-nums; }
+.fam-hours-head[data-today],
+.fam-hours-head[data-today] b { color: var(--fam-link); }
+.fam-hours-label { padding: 7px 6px 0 0; color: var(--fam-ink-muted); font: var(--fam-text-small); overflow-wrap: anywhere; }
+.fam-hours[data-days='7'] :is(.fam-hours-head, .fam-shelf, .fam-hours-day):not(:first-child) { border-inline-start: 1px solid var(--fam-line); }
+.fam-shelf { display: flex; min-width: 0; flex-direction: column; gap: 4px; padding: 0 0 10px; }
+.fam-hours[data-days='7'] .fam-shelf { padding: 6px 4px; border-bottom: 1px solid var(--fam-line); }
+.fam-hours-axis,
+.fam-hours-day { position: relative; height: calc(var(--fam-hours-shown) * var(--fam-size-hour) * var(--fam-scale)); }
+.fam-hours-axis time { position: absolute; transform: translateY(-50%); color: var(--fam-ink-muted); font: var(--fam-text-small); font-variant-numeric: tabular-nums; }
+.fam-hours-day { background: repeating-linear-gradient(to bottom, var(--fam-line) 0 1px, transparent 1px calc(var(--fam-size-hour) * var(--fam-scale))); }
+.fam-hours-add { position: absolute; inset: 0; border: 0; background: none; cursor: copy; }
+.fam-now { position: absolute; z-index: 0; right: 0; left: -4px; border-top: 1.5px solid var(--fam-link); pointer-events: none; }
+.fam-now::before { position: absolute; top: -5px; left: 0; width: 8px; height: 8px; border-radius: var(--fam-radius-full); background: var(--fam-link); content: ''; }
+
+.fam-block { position: absolute; z-index: 1; display: flex; min-width: 0; box-sizing: border-box; flex-direction: column; align-items: flex-start; justify-content: flex-start; overflow: hidden; padding: 5px 6px 4px 11px; border: 0; border-radius: var(--fam-radius-block); background: var(--fam-wash); box-shadow: 0 0 0 1px var(--fam-page); color: var(--fam-ink); font: var(--fam-text-strong); letter-spacing: var(--fam-track-strong); text-align: start; }
+button.fam-block { cursor: pointer; }
+button.fam-block:hover { filter: brightness(0.97); }
+.fam-block::before { position: absolute; inset: 0 auto 0 0; width: 3.5px; background: var(--fam-person); content: ''; }
+.fam-block b { display: block; max-width: 100%; font: inherit; hyphens: auto; overflow-wrap: break-word; }
+.fam-block span { display: block; color: var(--fam-ink-muted); font: var(--fam-text-small); font-variant-numeric: tabular-nums; }
+.fam-block[data-short] { flex-direction: row; align-items: center; gap: 7px; padding-block: 0; }
+.fam-block[data-short] b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fam-block[data-short] span { flex: none; }
+.fam-block[data-clash] { box-shadow: 0 0 0 1px var(--fam-page), inset 0 0 0 1px color-mix(in srgb, var(--fam-alert) 60%, transparent); }
+.fam-block[data-over] { opacity: 0.62; }
+.fam-block[data-marked] { outline: 2px solid var(--fam-good); }
+.fam-shelf .fam-block { position: relative; width: 100%; min-height: 30px; flex-direction: row; align-items: center; gap: 7px; padding: 4px 9px; }
+.fam-shelf .fam-block[data-job]::before { position: static; width: 13px; height: 13px; box-sizing: border-box; flex: none; border: 1.5px solid var(--fam-person); border-radius: var(--fam-radius-full); background: none; }
+.fam-shelf .fam-block[data-job][data-done]::before { background: var(--fam-person); }
+.fam-shelf .fam-block b { min-width: 0; flex: 1 1 auto; }
+.fam-shelf .fam-block[data-done] b { color: var(--fam-ink-muted); text-decoration: line-through; }

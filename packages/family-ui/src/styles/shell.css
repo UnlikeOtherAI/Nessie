@@ -1,0 +1,19 @@
+/* Where you are: the tab bar on a phone, the sidebar on a larger screen. */
+.fam-tabs { display: flex; box-sizing: border-box; min-height: calc(50px * var(--fam-scale) + env(safe-area-inset-bottom)); padding: 6px 4px calc(4px + env(safe-area-inset-bottom)); border-top: 1px solid var(--fam-line); background: var(--fam-bar); backdrop-filter: saturate(1.6) blur(20px); }
+.fam-tab { position: relative; display: flex; min-width: 0; flex: 1 1 0; flex-direction: column; align-items: center; gap: 3px; padding: 2px; border-radius: var(--fam-radius-button); color: var(--fam-ink-muted); font: var(--fam-text-tab); }
+.fam-tab svg { width: calc(25px * var(--fam-scale)); height: calc(25px * var(--fam-scale)); flex: none; }
+.fam-tab-word { overflow: hidden; max-width: 100%; text-overflow: ellipsis; white-space: nowrap; }
+.fam-tab[aria-current='page'] { color: var(--fam-link); }
+.fam-tab-count { position: absolute; top: -1px; left: calc(50% + 5px); display: grid; min-width: 17px; height: 17px; box-sizing: border-box; padding: 0 5px; place-items: center; border-radius: var(--fam-radius-full); background: var(--fam-action); color: var(--fam-on-action); font: 600 11px/1 var(--fam-font); font-variant-numeric: tabular-nums; }
+
+.fam-sidebar { display: flex; width: calc(var(--fam-size-sidebar) + (var(--fam-scale) - 1) * 100px); box-sizing: border-box; flex: none; flex-direction: column; gap: 2px; padding: 22px 14px 14px; overflow-y: auto; background: var(--fam-surface); color: var(--fam-ink); }
+.fam-sidebar-mark { display: flex; min-width: 0; align-items: center; gap: 10px; margin: 0 10px 18px; font: var(--fam-text-section); letter-spacing: var(--fam-track-section); }
+.fam-sidebar-mark img { width: 28px; height: 28px; object-fit: contain; }
+.fam-sidebar-mark span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fam-sidebar .fam-tab { min-height: max(42px, var(--fam-press)); flex: none; flex-direction: row; gap: 12px; padding: 0 12px; color: var(--fam-ink); font: var(--fam-text-item); letter-spacing: var(--fam-track-item); }
+.fam-sidebar .fam-tab svg { width: calc(21px * var(--fam-scale)); height: calc(21px * var(--fam-scale)); color: var(--fam-ink-muted); }
+.fam-sidebar .fam-tab:hover { background: var(--fam-pressed); }
+.fam-sidebar .fam-tab[aria-current='page'] { background: var(--fam-page); box-shadow: 0 0 0 1px var(--fam-line); }
+.fam-sidebar .fam-tab[aria-current='page'] svg { color: var(--fam-link); }
+.fam-sidebar .fam-tab-count { position: static; margin-inline-start: auto; }
+.fam-sidebar-foot { margin-top: auto; padding-top: 12px; }
