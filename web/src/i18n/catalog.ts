@@ -47,6 +47,9 @@ import type financeInvoicing from './locales/en-gb/financeInvoicing.json'
 import type financeLedger from './locales/en-gb/financeLedger.json'
 import type financePayroll from './locales/en-gb/financePayroll.json'
 import type financeSuppliers from './locales/en-gb/financeSuppliers.json'
+import type firstCustomerTutorial from './locales/en-gb/firstCustomerTutorial.json'
+import type firstNewsletterTutorial from './locales/en-gb/firstNewsletterTutorial.json'
+import type firstOutreachTutorial from './locales/en-gb/firstOutreachTutorial.json'
 import type googleWorkspaceGuide from './locales/en-gb/googleWorkspaceGuide.json'
 import type personalAssistant from './locales/en-gb/personalAssistant.json'
 import type phoneNumbersGuide from './locales/en-gb/phoneNumbersGuide.json'
@@ -144,6 +147,9 @@ export type Catalogs = {
   financeLedger: typeof financeLedger
   financePayroll: typeof financePayroll
   financeSuppliers: typeof financeSuppliers
+  firstCustomerTutorial: typeof firstCustomerTutorial
+  firstNewsletterTutorial: typeof firstNewsletterTutorial
+  firstOutreachTutorial: typeof firstOutreachTutorial
   googleWorkspaceGuide: typeof googleWorkspaceGuide
   personalAssistant: typeof personalAssistant
   phoneNumbersGuide: typeof phoneNumbersGuide

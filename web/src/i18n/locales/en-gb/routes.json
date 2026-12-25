@@ -85,5 +85,8 @@
   "security": "security",
   "deeptest": "deeptest",
   "desktop-app": "desktop-app",
-  "google-workspace": "google-workspace"
+  "google-workspace": "google-workspace",
+  "first-customer": "first-customer",
+  "first-outreach": "first-outreach",
+  "first-newsletter": "first-newsletter"
 }

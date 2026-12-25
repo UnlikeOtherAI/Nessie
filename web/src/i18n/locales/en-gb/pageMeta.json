@@ -437,6 +437,21 @@
       "navLabel": "Google Workspace",
       "title": "Connect Google Workspace",
       "summary": "Connect your Google account and choose what agents may do in Gmail, Calendar, Meet, Contacts, Drive, Docs, Sheets and Slides."
+    },
+    "firstCustomerTutorial": {
+      "navLabel": "Answer customers",
+      "title": "Answer customers from one inbox",
+      "summary": "Put a chat bubble on your website, let an agent answer from your own notes, then take the conversation over and reply in the Clients inbox."
+    },
+    "firstOutreachTutorial": {
+      "navLabel": "Message a contact list",
+      "title": "Send one message to a list of contacts",
+      "summary": "Add contacts to a list, write one email, review who will get it, send it and check what was sent."
+    },
+    "firstNewsletterTutorial": {
+      "navLabel": "Send a newsletter",
+      "title": "Send your first newsletter",
+      "summary": "Set up a sender and a signup form, design an email, test it, send it and read the results."
     }
   }
 }

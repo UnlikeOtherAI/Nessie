@@ -39,6 +39,9 @@ import { FinanceInvoicingGuidePage } from './finance-invoicing-guide'
 import { FinanceLedgerGuidePage } from './finance-ledger-guide'
 import { FinancePayrollGuidePage } from './finance-payroll-guide'
 import { FinanceSuppliersGuidePage } from './finance-suppliers-guide'
+import { FirstCustomerTutorialPage } from './first-customer-tutorial'
+import { FirstNewsletterTutorialPage } from './first-newsletter-tutorial'
+import { FirstOutreachTutorialPage } from './first-outreach-tutorial'
 import { FolderSyncPage } from './folder-sync'
 import { GoogleWorkspaceGuidePage } from './google-workspace-guide'
 import { InboxGuidePage } from './inbox-guide'
@@ -64,6 +67,9 @@ import { YourSettingsPage } from './your-settings'
 
 export const docsGuides: Page[] = [
   // Tutorials
+  docsGuide('/docs/first-customer', 'firstCustomerTutorial', FirstCustomerTutorialPage, 'tutorials'),
+  docsGuide('/docs/first-outreach', 'firstOutreachTutorial', FirstOutreachTutorialPage, 'tutorials'),
+  docsGuide('/docs/first-newsletter', 'firstNewsletterTutorial', FirstNewsletterTutorialPage, 'tutorials'),
 
   // Team chat
   docsGuide('/docs/channels', 'channelsGuide', TeamChannelsGuidePage, 'chat'),
