@@ -2,7 +2,7 @@
   "what": {
     "heading": "What the API is",
     "oneApi": "The Nessie HTTP API returns JSON. Use the routes and request formats described here for integrations that sign in as a person.",
-    "versioning": "The HTTP routes described here use <code>/api</code> with no version segment. Remote MCP clients use <code>POST /mcp</code> and its discovery documents."
+    "versioning": "Most routes live under <code>/api/v1/</code> followed by a section name such as <code>tasks</code> or <code>knowledge</code>. Sign-in, health checks and the receivers for outside services live under <code>/api</code> with no version segment. Remote MCP clients use <code>POST /mcp</code> and its discovery documents."
   },
   "baseUrl": {
     "heading": "Base URL",
@@ -12,7 +12,7 @@
   "auth": {
     "heading": "Authenticating",
     "intro": "Every request outside a small set of deliberately public routes carries an access token in the standard header:",
-    "token": "The API issues a short-lived session token after sign-in. Use that token as your bearer credential and renew your session as needed. <strong>Access keys</strong> in Nessie stores secrets for tools and integrations. For HTTP API access, use the sign-in flow below.",
+    "token": "The API issues a short-lived session token after sign-in. Use that token as your bearer credential and renew your session as needed. There is no personal API key: a program that acts as you signs in as you. The <strong>Access keys</strong> screen in Nessie holds credentials that agents and tools use to reach other services. It does not create keys for this API. Sending events in through a webhook uses its own keys, described under <hooks>Sending events into Nessie</hooks>.",
     "getting": {
       "heading": "Getting a token",
       "session": "<code>POST /api/auth/session</code> mints a session. It answers with the access token and the caller’s identity, and sets the renewal token as a separate HTTP-only cookie.",
@@ -37,13 +37,17 @@
     },
     "other": {
       "heading": "Credentials that are not session tokens",
-      "body": "Two other bearer credentials exist, and neither is a general-purpose key. A voice device credential is accepted only on the voice call routes; an agent access credential is accepted only on the MCP endpoint. Presenting either anywhere else is refused with a <code>403</code> naming the credential, not retried as a weaker session — see <mcp>MCP and connected tools</mcp> for how the agent credential is issued."
+      "body": "Voice device credentials and agent access credentials are also bearer credentials, and neither is a general-purpose key. A voice device credential is accepted only on the voice call routes; an agent access credential is accepted only on the MCP endpoint. Presenting either anywhere else is refused with a <code>403</code> naming the credential, not retried as a weaker session. See <mcp>MCP and connected tools</mcp> for how the agent credential is issued. Webhooks have their own keys, which work only on <hooks>their receiving addresses</hooks>."
     }
   },
   "firstRequest": {
     "title": "Check your API connection",
-    "text": ["Try the public health endpoint to check the API host before sending a token. When you self-host, substitute your deployment’s API host."],
-    "after": ["After signing in, call <code>GET /api/auth/me</code> with your session bearer token and check the returned identity and team before reading or writing team data. Keep the bearer token and renewal cookie in your client’s private storage. For an AI app that uses MCP, follow <mcp>MCP and connected tools</mcp>."]
+    "text": [
+      "Try the public health endpoint to check the API host before sending a token. When you self-host, substitute your deployment’s API host."
+    ],
+    "after": [
+      "After signing in, call <code>GET /api/auth/me</code> with your session bearer token and check the returned identity and team before reading or writing team data. Keep the bearer token and renewal cookie in your client’s private storage. For an AI app that uses MCP, follow <mcp>MCP and connected tools</mcp>."
+    ]
   },
   "recovery": {
     "title": "Recover API access",
@@ -104,87 +108,207 @@
     "columns": {
       "family": "Family",
       "prefix": "Prefix",
-      "covers": "What it covers"
+      "covers": "What it covers",
+      "who": "Who may call it"
     },
     "rows": {
       "agents": {
         "covers": "Agent definitions, their channel bindings, conversations, to-dos and status.",
-        "family": "Agents"
+        "family": "Agents",
+        "who": "Members, for agents they can see. Changes depend on your rights over the agent."
       },
       "approvals": {
         "covers": "The queue of actions an agent may not take unilaterally, and the one call that resolves them.",
-        "family": "Approvals"
+        "family": "Approvals",
+        "who": "Members allowed to decide the request."
       },
       "audit": {
-        "covers": "The organisation’s hash-chained audit trail, with a verification endpoint. Owners and admins.",
-        "family": "Audit"
+        "covers": "The organisation’s hash-chained audit trail, with a verification endpoint.",
+        "family": "Audit",
+        "who": "Organisation owners and admins."
       },
       "auth": {
         "covers": "Sign-in, renewal, sign-out, the current identity, a person’s own sessions.",
-        "family": "Auth"
+        "family": "Auth",
+        "who": "Sign-in routes are open. The rest act on your own sign-in."
       },
       "calls": {
         "covers": "In-channel calling, and the voice assistant’s session, transcript and device tokens.",
-        "family": "Calls and voice"
+        "family": "Calls and voice",
+        "who": "Members, for channels they are in."
       },
       "channels": {
         "covers": "The conversation model: channels hold threads, threads hold messages, replies nest under a root.",
-        "family": "Channels and threads"
+        "family": "Channels and threads",
+        "who": "Members, for the channels they can see."
       },
       "connectedTools": {
         "covers": "MCP servers this instance calls out to. See <mcp>MCP and connected tools</mcp>.",
-        "family": "Connected tools"
+        "family": "Connected tools",
+        "who": "Members, within what they can manage."
       },
       "cost": {
-        "covers": "Token and cost accounting, budgets and run timings; separately, credits and top-ups. Owners and admins.",
-        "family": "Cost and usage"
+        "covers": "Token and cost accounting, budgets and run timings; separately, plans, credits and top-ups.",
+        "family": "Cost and usage",
+        "who": "The ledger: platform operators only. Billing: signed-in people, within what the billing service allows them."
       },
       "executors": {
         "covers": "The computers agents work on, their environments, and the channel Nessie Computer connects through.",
-        "family": "Computers"
+        "family": "Computers",
+        "who": "People a computer is shared with. Nessie Computer connects with its own credential."
       },
       "health": {
-        "covers": "Liveness and readiness, both public. <code>/api/health/ready</code> also checks the database.",
-        "family": "Health"
+        "covers": "Liveness and readiness. <code>/api/health/ready</code> also checks the database.",
+        "family": "Health",
+        "who": "Anyone."
       },
       "knowledge": {
         "covers": "Spaces of versioned pages and files, with comments, backlinks and search.",
-        "family": "Knowledge"
+        "family": "Knowledge",
+        "who": "Members, for what is shared with them."
       },
       "mail": {
         "covers": "Connected mailboxes, agent mailboxes, and drafts an agent wrote for a person to approve.",
-        "family": "Mail"
+        "family": "Mail",
+        "who": "The mailbox’s owner and people it is shared with."
       },
       "organisation": {
-        "covers": "Tenant, team and membership administration, including invitations.",
-        "family": "Organisation and teams"
+        "covers": "Organisation, team and membership administration, including invitations.",
+        "family": "Organisation and teams",
+        "who": "Members can read parts of it. Owners and admins manage it."
       },
       "projects": {
-        "covers": "Work tracking: boards and columns under a project, tasks on them, iterations over those.",
-        "family": "Projects and boards"
+        "covers": "Work tracking: boards and columns under a project, and the tasks on them.",
+        "family": "Projects and boards",
+        "who": "Members, for projects they can open."
       },
       "runs": {
         "covers": "Live agent runs: cancel, continue, restart, bind to a computer.",
-        "family": "Runs"
+        "family": "Runs",
+        "who": "Members who can see the run. Stopping or changing one needs rights over it."
       },
       "search": {
         "covers": "One search across the selected team, returning only what you can read and saying what it searched.",
-        "family": "Search"
+        "family": "Search",
+        "who": "Members."
       },
       "secrets": {
         "covers": "Write-only credential storage with explicit grants, and layered configuration values.",
-        "family": "Secrets and settings"
+        "family": "Secrets and settings",
+        "who": "Members for their own entries. Shared ones need rights over that team or agent."
       },
       "triggers": {
         "covers": "Schedules and webhooks that start agent work, with their firing history.",
-        "family": "Triggers"
+        "family": "Triggers",
+        "who": "Members, for triggers they can see. Changes need rights over the trigger."
       },
       "uploads": {
         "covers": "Upload a file first, then link the returned id to a message.",
-        "family": "Uploads"
+        "family": "Uploads",
+        "who": "Members."
+      },
+      "agentLibrary": {
+        "covers": "The agent store, agent templates and skills that agents can use.",
+        "family": "Agent library",
+        "who": "Members. Some changes need admins or platform operators."
+      },
+      "workPlanning": {
+        "covers": "Connected outside boards, goals, batch task sets and shared boards.",
+        "family": "Work planning",
+        "who": "Members, for projects they can open."
+      },
+      "workflows": {
+        "covers": "Workflow definitions, installations and runs.",
+        "family": "Workflows",
+        "who": "Members. Some changes need workflow administration rights."
+      },
+      "events": {
+        "covers": "Publishing a named event. See <hooks>Sending events into Nessie</hooks>.",
+        "family": "Events",
+        "who": "Organisation owners and admins."
+      },
+      "policy": {
+        "covers": "Policy rules and checks of what is allowed.",
+        "family": "Access rules",
+        "who": "Rules: platform operators. Checking your own access: members."
+      },
+      "receivers": {
+        "covers": "Addresses that receive deliveries from other systems. See <hooks>Sending events into Nessie</hooks>.",
+        "family": "Incoming webhooks",
+        "who": "Anyone holding the webhook’s key, signature or secret address."
+      },
+      "people": {
+        "covers": "Profiles, statuses, supervision and safeguarding.",
+        "family": "People",
+        "who": "Members. Some parts are limited to the person, their supervisor or a reviewer."
+      },
+      "clientWork": {
+        "covers": "Customer conversations, contacts, customers, imports and the Outbox.",
+        "family": "Clients",
+        "who": "Members with Clients, for what their access rules allow."
+      },
+      "clientChannels": {
+        "covers": "Connected customer channels, website chat, site agents and provider setup.",
+        "family": "Client channels",
+        "who": "Members with rights over the channel. Some setup needs owners or admins."
+      },
+      "crm": {
+        "covers": "CRM records, profiles, suggestions and HubSpot sync.",
+        "family": "CRM sync",
+        "who": "Members with access to the records."
+      },
+      "calendars": {
+        "covers": "Nessie calendars and connected Google accounts.",
+        "family": "Calendars and Google",
+        "who": "The person who connected the account, and people a calendar is shared with."
+      },
+      "phone": {
+        "covers": "Numbers, text messaging setup and voice.",
+        "family": "Phone and texts",
+        "who": "Members with rights over the number. Buying and setup are limited further."
+      },
+      "finance": {
+        "covers": "Cash, invoicing, supplier bills, ledger, payroll and tax.",
+        "family": "Finance",
+        "who": "People given Finance access. Each action is checked against their permissions."
+      },
+      "tables": {
+        "covers": "Schemas, rows, saved views and imports for team databases, where enabled.",
+        "family": "Team tables",
+        "who": "Members, for tables they can read or change."
+      },
+      "models": {
+        "covers": "Providers, models, routing, levels, personal model subscriptions and local models.",
+        "family": "AI models",
+        "who": "Providers, models and routing: organisation owners and admins. Subscriptions: each person for their own."
+      },
+      "apps": {
+        "covers": "The app store, app connections, products and tools.",
+        "family": "Apps and tools",
+        "who": "Members for their own connections. Shared tools and approvals need owners or admins."
+      },
+      "dashboards": {
+        "covers": "Dashboards, widgets and their data sources.",
+        "family": "Dashboards",
+        "who": "Members, for dashboards shared with them."
+      },
+      "devSessions": {
+        "covers": "Coding sessions and browser sessions that run on a computer.",
+        "family": "Coding and browsers",
+        "who": "The computer’s owner and people it is shared with."
+      },
+      "platform": {
+        "covers": "Deployment-wide operations, announcements and push setup.",
+        "family": "Platform operation",
+        "who": "Platform operators."
+      },
+      "publicForms": {
+        "covers": "Site agent script, newsletter sign-up, contact forms and website chat.",
+        "family": "Public website",
+        "who": "Website visitors, within each route’s own checks."
       }
     },
-    "rights": "Rights are enforced per route, not per family. Broadly: the audit log, the cost ledger, policy rules and the inference control plane are surfaces for organisation owners and admins, while conversations, projects, knowledge and approvals are open to any member and narrowed by what that member can actually see."
+    "rights": "Rights are enforced per route, not per family, so the last column is a summary. The selected team is the data boundary: a signed-in request works inside one team, and being an organisation owner does not open another team’s content. A platform operator is a person who runs the deployment, which is not the same as an organisation owner."
   },
   "examples": {
     "heading": "Worked examples",
@@ -204,6 +328,32 @@
       "created": "A new message is <code>201</code>:",
       "replay": "A replay of the same idempotency key answers <code>200</code> with the original message and an empty <code>pendingAgentInvites</code>, because the first attempt already did the alerting and dispatch that the array describes.",
       "refusals": "Two refusals on this route are worth handling explicitly. Content past the chat length limit is <code>413 MESSAGE_TOO_LARGE</code>, and the right response is to upload the text as a file instead. Content that structurally looks like a credential is <code>422 SECRET_INTERCEPTED</code> — the server refuses before the message is stored, dispatched or logged, and the credential belongs in <code>/api/v1/workflows/secrets</code>."
+    }
+  },
+  "webhooks": {
+    "heading": "Sending events into Nessie",
+    "intro": "There are three ways for another system to tell Nessie that something happened. Pick by what should happen next: put a message in a channel, start an agent, or raise a named event that any matching trigger can react to.",
+    "channel": {
+      "heading": "Post into a channel",
+      "body": "A channel webhook is a secret address that posts what you send as a message in one channel. It wakes no agent. The address is the credential, so keep it private. Create it in the channel’s details and read <channelDocs>Channel webhooks</channelDocs> for the steps.",
+      "format": "Send <code>POST</code> with a JSON or plain-text body of up to 64 KiB. In JSON, the message is read from <code>text</code>, <code>content</code>, <code>message</code> or <code>markdown</code>, with an optional <code>title</code>; a message can be up to 8,000 characters.",
+      "responses": "A delivery answers <code>200</code> with <code>duplicate</code>, <code>messageId</code> and <code>ok</code>. Repeating an <code>Idempotency-Key</code>, <code>X-Nessie-Delivery-Id</code> or <code>X-GitHub-Delivery</code> value answers with <code>duplicate: true</code> and posts nothing new. An unknown address is <code>404</code>, an archived or deleted channel <code>410</code>, an empty message <code>400</code>, another content type <code>415</code>, and too many requests <code>429</code> (60 a minute for each webhook, 600 a minute for each sending address)."
+    },
+    "trigger": {
+      "heading": "Start an agent through its trigger",
+      "body": "A webhook trigger on an agent starts that agent when a delivery arrives. Set one up as described in <automations>Agent automations</automations>. There are two receiving addresses, and a trigger uses one of them.",
+      "key": "A trigger with no signing secret uses the shared address and its own key. Open the trigger and, under <strong>Webhook endpoint</strong>, choose <strong>Create a secret</strong>. The key is shown once. Send it as a bearer token, or in <code>X-Nessie-Trigger-Key</code>:",
+      "signed": "A trigger with a signing secret has its own address and accepts no key there or on the shared address. Send <code>X-Nessie-Signature</code> with the hexadecimal HMAC-SHA256 of the exact bytes of the body, using the signing secret. A <code>sha256=</code> prefix is allowed. You can give a signing secret, 16 to 2,048 characters, as <code>webhookSigningSecret</code> when you create the trigger through the API. Sentry and repository triggers verify their provider’s own signature instead.",
+      "address": "Use the addresses shown here, which start <code>/api/triggers</code>, on your API host. They are not under <code>/api/v1</code>.",
+      "accepted": "The body must be JSON. A delivery is queued and answered <code>202</code> before the agent starts:",
+      "dedupe": "To stop a retry firing twice, send the same value in <code>X-Nessie-Delivery-Id</code>, <code>X-GitHub-Delivery</code> or <code>X-Request-Id</code>. A repeat answers <code>existing: true</code>. Without one of these, every request fires.",
+      "refusals": "Refusals: <code>401</code> for a missing key or a bad signature, <code>403</code> for a key that matches no trigger, <code>404</code> for a signed address with no such trigger, <code>409</code> when the trigger is not available or the agent is in no channel, <code>415</code> for a body that is not JSON, and <code>429</code> with <code>Retry-After</code> when there are too many requests.",
+      "untrusted": "A trigger set to take input from people or systems you do not trust accepts only a JSON body of up to 16 KiB, and answers <code>429</code> when its intake is full."
+    },
+    "events": {
+      "heading": "Publish a named event",
+      "body": "<code>POST /api/v1/workflows/events</code> raises an event that system event triggers react to. It takes a session token, and only an organisation owner or admin can call it. Send <code>eventType</code>, and optionally <code>payload</code> and a <code>dedupeKey</code>.",
+      "responses": "The answer is <code>202</code> with <code>accepted</code>, <code>eventType</code>, <code>existing</code> and <code>source</code>. Repeating a <code>dedupeKey</code> for the same event answers <code>existing: true</code>. Names that Nessie raises itself are refused with <code>400 EVENT_NAME_RESERVED</code>."
     }
   }
 }
