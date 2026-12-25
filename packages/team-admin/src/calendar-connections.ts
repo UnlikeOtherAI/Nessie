@@ -3,7 +3,7 @@ import { GoogleCapabilityIdSchema, type GuestReply } from '@nessie/schemas'
 import { capabilityIsGranted, getGoogleCapability } from '@nessie/schemas/google-capabilities'
 import { microsoftCapabilityIsGranted } from '@nessie/schemas/microsoft-capabilities'
 import type { ConnectorConnectionContext, CommunicationsConnector } from '@nessie/comms-connect'
-import { listEvents, type CalendarEvent } from '@nessie/comms-google'
+import { listEventsInRange, type CalendarEvent } from '@nessie/comms-google'
 import { listMicrosoftEvents } from '@nessie/comms-microsoft'
 
 import {
@@ -267,9 +267,9 @@ const guestsOf = (
 type CalendarFetch = Parameters<typeof listMicrosoftEvents>[0]
 
 /**
- * A range of one connection's primary calendar. Google is asked for up to 250
- * events by its own paging cap, Microsoft through its bounded calendarView;
- * either refuses rather than returning a cut-short week.
+ * A range of one connection's primary calendar, read page by page: up to 2,000
+ * events from Google and 1,000 from Microsoft, enough for the six weeks a
+ * month is drawn in. Either refuses rather than returning a cut-short range.
  */
 export const readConnectionCalendarRange = async (
   fetchImpl: CalendarFetch,
@@ -285,8 +285,8 @@ export const readConnectionCalendarRange = async (
       ...guestsOf(event.attendees, credential.externalUserId), online: isOnlineEvent(event), ...meetingKeyOf(event),
     }))
   }
-  const events = await listEvents(fetchImpl, token, { ...range, maxResults: 100 })
-  if (events.length >= 100) throw new CalendarRangeTooLargeError()
+  const events = await listEventsInRange(fetchImpl, token, range)
+  if (!events) throw new CalendarRangeTooLargeError()
   // A working-location marker says where its owner works that day; it is not an event.
   return events.filter((event) => !event.workingLocation).map((event) => ({
     id: event.id, title: event.title, start: event.start, end: event.end, allDay: event.allDay,

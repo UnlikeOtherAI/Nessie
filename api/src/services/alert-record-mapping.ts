@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
-  AgentStoreAlertReasonSchema, ScheduledTriggerFailureSchema, ClientsAttentionSummarySchema,
+  AgentStoreAlertReasonSchema, CalendarShiftAlertMetadataSchema, ScheduledTriggerFailureSchema, ClientsAttentionSummarySchema,
   ConnectionHealthAlertMetadataSchema, ExecutorFolderSyncAlertSummarySchema, ExecutorSessionAlertMetadataSchema,
   FinanceComplianceAlertSummarySchema, SmsApplicationDecisionSummarySchema,
 } from '@nessie/schemas'
@@ -145,6 +145,13 @@ const agentStoreSummary = (alert: AlertWithRelations): UserAlertRecord['agentSto
   }
 }
 
+const calendarShiftSummary = (alert: AlertWithRelations): UserAlertRecord['calendarShift'] => {
+  const parsed = CalendarShiftAlertMetadataSchema.safeParse(alert.metadata)
+  if (!parsed.success) return null
+  const { teamId: _team, ...summary } = parsed.data
+  return { ...summary, eventId: alert.nessieCalendarEventId }
+}
+
 /** The names of the budgets a page of alerts reports, read once per page. */
 export const budgetScopeNamesFor = async (
   prisma: PrismaClient,
@@ -239,6 +246,8 @@ export const mapAlertRecord = (
   ...(alert.kind === 'connection_health'
     ? { connectionHealth: ConnectionHealthAlertMetadataSchema.safeParse(alert.metadata).data ?? null }
     : {}),
+  // Which shift, when and where, as it was when the row was written.
+  ...(alert.kind === 'calendar_shift' ? { calendarShift: calendarShiftSummary(alert) } : {}),
   // Finance compliance deadline reminders (written as `task_due` with no client task).
   ...(alert.kind === 'task_due' && !alert.taskId
     ? { financeCompliance: FinanceComplianceAlertSummarySchema.safeParse(alert.metadata).data ?? null }

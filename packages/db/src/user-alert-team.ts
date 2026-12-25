@@ -64,6 +64,8 @@ export const userAlertTeamWhere = (
     { budgetAlert: { is: { organizationId: reader.organizationId, scopeType: 'team', scopeId: teamId } } },
     { project: { is: projectInTeamWhere(teamId, reader.userId) } },
   ] },
+  // The team whose calendar the shift is, or was, on.
+  { kind: 'calendar_shift', metadata: { path: ['teamId'], equals: teamId } },
   // These are expressly organisation/personal resources, not another team's content.
   { kind: { in: ['team_invitation', 'sms_application_decision', 'local_inference_health'] } },
 ], reader.onlyKinds)
