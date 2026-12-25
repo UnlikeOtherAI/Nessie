@@ -60,32 +60,33 @@ internal fun InboxSenderRequest(
     val timeline = (messages.map { Triple(it.text("occurredAt"), it, null as InboxAgentThread?) } +
         threads.values.flatMap { read -> read.rows.map { Triple(it.text("createdAt"), it, read) } })
         .sortedWith(compareBy({ it.first }, { it.second.id }))
+    // D8 cannot turn an early return from `key` into dex, so each kind of message is a branch.
     for ((_, message, read) in timeline) key(message.id) {
+        val source = sources[message.text("conversationId")]
         if (read != null) {
             ReadOnlyMessage(session, message)
             // Approval and question cards are answered where the agent asked them.
             ConversationCards(session, message, read.channel, read.thread, actions::refresh)
-            return@key
-        }
-        val source = sources[message.text("conversationId")] ?: return@key
-        val stream = source.rows("streams").firstOrNull { it.id == message.text("streamId") }
-        val subject = stream?.text("subject").orEmpty().ifEmpty { source.text("topic") }
-            .ifEmpty { session.customerName(source.text("customerLabel"), source.text("provider")) }
-        val checked = message.id in selected
-        if (message.id in allowed && editable && target != null && (checked || selected.size < 200)) {
-            NessieSwitchRow(subject, checked, { include ->
-                selected = if (include) selected + message.id else selected - message.id
-                keep()
-            })
-        } else if (subject.isNotEmpty()) PageNote(subject)
-        val mailbox = endpoints.value.orEmpty().firstOrNull { it.id == stream?.text("endpointId") }
-            ?.text("address").orEmpty()
-        if (mailbox.isNotEmpty()) InboxCaption(mailbox)
-        InboxMessage(session, message, source, "$CLIENT_CONVERSATIONS/${segment(source.id)}", actions,
-            JSONObject(), JSONObject(), saveFile)
-        PageButton(session.inbox("sender.openConversation")) {
-            session.open(clientsQuery("/comms/conversations/" + segment(source.id),
-                session.clientsQueryValues() - "sender"))
+        } else if (source != null) {
+            val stream = source.rows("streams").firstOrNull { it.id == message.text("streamId") }
+            val subject = stream?.text("subject").orEmpty().ifEmpty { source.text("topic") }
+                .ifEmpty { session.customerName(source.text("customerLabel"), source.text("provider")) }
+            val checked = message.id in selected
+            if (message.id in allowed && editable && target != null && (checked || selected.size < 200)) {
+                NessieSwitchRow(subject, checked, { include ->
+                    selected = if (include) selected + message.id else selected - message.id
+                    keep()
+                })
+            } else if (subject.isNotEmpty()) PageNote(subject)
+            val mailbox = endpoints.value.orEmpty().firstOrNull { it.id == stream?.text("endpointId") }
+                ?.text("address").orEmpty()
+            if (mailbox.isNotEmpty()) InboxCaption(mailbox)
+            InboxMessage(session, message, source, "$CLIENT_CONVERSATIONS/${segment(source.id)}", actions,
+                JSONObject(), JSONObject(), saveFile)
+            PageButton(session.inbox("sender.openConversation")) {
+                session.open(clientsQuery("/comms/conversations/" + segment(source.id),
+                    session.clientsQueryValues() - "sender"))
+            }
         }
     }
     for (activity in data.rows("activities")) {
