@@ -81,12 +81,16 @@ internal fun CalendarMinePage(session: PageSession) {
             NessieSheet(entry.title, true, { connected = null }) { ConnectedEvent(session, clock, entry) }
         }
         CalendarTabs(session, "mine")
-        PlanDates(session, clock, range, ::change)
-        if (range.isChosen) PlanDayChoice(clock, range, now, entries) { change(mapOf("day" to planDayKey(it))) }
+        PlanDates(session, clock, range, now, change = ::change)
+        // Seven lines of hours need a tablet's width. A phone has the week as a strip of its days, each opening.
+        val asStrip = range.view == "week" && !wideScreen()
+        if (range.isChosen || asStrip) PlanDayChoice(clock, range, now, entries) {
+            change(mapOf("view" to if (asStrip) "day" else range.view, "day" to planDayKey(it)))
+        }
         OwnCalendarStep(session, self, actions)
         val asks = ahead.value?.rows("events").orEmpty().filter { awaitsAnswer(it, user, now) }
         AnswerShifts(session, clock, asks, actions)
-        if (range.view == "day" || range.view == "week") OwnHours(session, clock, range, entries, self, now, ::open) {
+        if (range.view == "day" || range.view == "week" && !asStrip) OwnHours(session, clock, range, entries, self, now, ::open) {
             change(mapOf("view" to "day", "day" to planDayKey(it)))
         }
         // A list names the days that have something; an empty day still says how free it is.

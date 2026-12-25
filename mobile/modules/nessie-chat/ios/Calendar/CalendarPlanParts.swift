@@ -15,33 +15,28 @@ struct CalendarTabs: View {
   }
 }
 
-/// Which days: how many at once, the one shown, and the way back and on.
+/// Which days: how many at once, then the ones shown between the way back and the way on, and today while it is
+/// elsewhere.
 struct PlanDates: View {
   let range: PlanRange
+  let now: Date
+  var views = PlanRange.views
   let change: ([String: String?]) -> Void
-
-  private var heading: String {
-    switch range.view {
-    case "week": return PlanClock.week(range.first)
-    case "month": return PlanClock.month(range.first)
-    case "list":
-      return PlanClock.between(PlanClock.day(range.first), PlanClock.day(ClientsCalendarClock.add(-1, to: range.end)))
-    default: return PlanClock.long(range.first)
-    }
-  }
 
   var body: some View {
     VStack(alignment: .leading, spacing: NessieSpace.s8) {
       NessieSegmentedControl(
         planText("view.label"), selection: Binding(get: { range.view }, set: { change(["view": $0]) }),
-        options: PlanRange.views.map { NessieOption($0, planText("view." + $0)) })
-      NessieDateField(heading, selection: Binding(get: { range.shown }, set: { show($0) }))
+        options: views.map { NessieOption($0, planText("view." + $0)) })
+      HStack(spacing: NessieSpace.s8) {
+        NessieIconButton(.chevronLeft, label: planText("step.\(range.view).back")) { show(range.move(-1)) }
+        NessieDateField(PlanClock.heading(range), selection: Binding(get: { range.shown }, set: { show($0) }))
+        NessieIconButton(.chevronRight, label: planText("step.\(range.view).on")) { show(range.move(1)) }
+      }
     }
     .nessiePageMargin()
-    NessieChipStrip {
-      NessieChip(planText("step.\(range.view).back"), icon: .chevronLeft) { show(range.move(-1)) }
-      NessieChip(planText("today")) { change(["day": nil]) }
-      NessieChip(planText("step.\(range.view).on"), icon: .chevronRight) { show(range.move(1)) }
+    if !range.showsToday(now) {
+      NessieChipStrip { NessieChip(planText("today")) { change(["day": nil]) } }
     }
   }
 
@@ -66,8 +61,10 @@ struct PlanRow: View {
   }
   private var line: String {
     var seen = Set<String>()
+    let leg = entry.event?["leg"].text ?? ""
     let parts = [
-      PlanClock.on(entry, day), entry.place, entry.event.map { planNames($0, people, reader: reader) } ?? "",
+      PlanClock.on(entry, day), leg.isEmpty ? "" : planText("travel." + leg), entry.place,
+      entry.event.map { planNames($0, people, reader: reader) } ?? "",
       entry.event?["crew"]["name"].text ?? ""
     ]
     return parts.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty && seen.insert($0).inserted }

@@ -75,6 +75,7 @@ internal class PlanClock(private val session: PageSession) {
     private val longDay = of("EEEEdMMMM")
     private val date = of("dMMM")
     private val weekdayName = SimpleDateFormat("EEE", locale)
+    private val weekdayWhole = SimpleDateFormat("EEEE", locale)
     private val monthName = of("MMMMyyyy")
     private val stamp = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, locale)
 
@@ -83,6 +84,14 @@ internal class PlanClock(private val session: PageSession) {
     fun long(value: Date): String = longDay.format(value)
     fun weekday(value: Date): String = weekdayName.format(value)
     fun month(value: Date): String = monthName.format(value)
+
+    /** What the days shown are called, beside a button that says the date itself. */
+    fun heading(range: PlanRange): String = when (range.view) {
+        "day" -> weekdayWhole.format(range.first)
+        "month" -> month(range.first)
+        else -> between(date.format(range.first), date.format(range.end.plusPlanDays(-1)))
+    }
+
     fun stamp(value: Date): String = stamp.format(value)
     fun week(first: Date): String = between(date.format(first), date.format(first.plusPlanDays(6)))
     fun between(start: String, end: String): String = session.plan("between", "start" to start, "end" to end)
@@ -110,10 +119,15 @@ internal class PlanClock(private val session: PageSession) {
         }
     }
 
-    /** What a row says of an entry on one day: the hours that are on it. */
+    /** What a row says of an entry on one day: the hours that are on it. With no day it says the day too. */
     fun on(entry: PlanEntry, day: Date?): String {
-        if (entry.allDay) return session.plan("allDay")
-        if (day == null) return "${day(entry.start)}, ${hours(entry.start, entry.end)}"
+        val whole = session.plan(if (entry.kind == "due") "kind.due" else "allDay")
+        if (day == null) return when {
+            !entry.allDay -> "${day(entry.start)}, ${hours(entry.start, entry.end)}"
+            entry.end > entry.start.plusPlanDays(1) -> between(day(entry.start), day(entry.end.plusPlanDays(-1)))
+            else -> "${day(entry.start)}, $whole"
+        }
+        if (entry.allDay) return whole
         val next = day.plusPlanDays(1)
         return when {
             entry.start < day && entry.end >= next -> session.plan("allDay")

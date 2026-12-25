@@ -11,6 +11,7 @@ struct CalendarMinePage: View {
   let api: ChatAPI
   let route: ClientsRoute
   let navigate: (String) -> Void
+  @Environment(\.horizontalSizeClass) private var width
   @StateObject private var store: PlanStore
   @State private var now = Date()
   @State private var starting: PlanStart?
@@ -28,6 +29,8 @@ struct CalendarMinePage: View {
     PlanNames(untitled: planText("untitled"), busy: planText("kind.busy"), away: planText("kind.off"))
   }
   private var range: PlanRange { PlanRange(route.query) }
+  /// Seven lines of hours need an iPad's width. An iPhone has the week as a strip of its days, each opening.
+  private var asStrip: Bool { range.view == "week" && width != .regular }
   private var week: String { PlanAPI.week(range.read, people: api.userID) }
   private var ahead: String { PlanAPI.linked("person", api.userID, limit: 100) }
 
@@ -35,8 +38,8 @@ struct CalendarMinePage: View {
     let entries = store[week].map { CalendarPlan.own($0, names: names, now: now) } ?? []
     NessieScreen(surface: .grouped, onRefresh: { await load() }) {
       CalendarTabs(route: route, current: "mine", navigate: navigate)
-      PlanDates(range: range, change: change)
-      if range.isChosen { PlanDayChoice(range: range, now: now, entries: entries, choose: show) }
+      PlanDates(range: range, now: now, change: change)
+      if range.isChosen || asStrip { PlanDayChoice(range: range, now: now, entries: entries, choose: show) }
       NessieLoadState(store.phase(week), retry: { store.revision += 1 }, content: { days($0, entries) })
     }
     .navigationTitle(calendarText("title"))
@@ -61,7 +64,7 @@ struct CalendarMinePage: View {
     let asks = asked.filter { CalendarPlan.awaitsAnswer($0, api.userID, now: now) }
     if person != .null { OwnCalendarStep(api: api, person: person, navigate: navigate) }
     AnswerShifts(asks: asks, store: store, navigate: navigate)
-    if range.view == "day" || range.view == "week" {
+    if range.view == "day" || (range.view == "week" && !asStrip) {
       OwnHours(range: range, entries: entries, hours: person["workingHours"], now: now, open: open) {
         change(["view": "day", "day": ClientsCalendarClock.dayKey($0)])
       }
@@ -100,7 +103,9 @@ struct CalendarMinePage: View {
     navigate(route.with(query: values.merging(["tab": "mine"]) { $1 }))
   }
 
-  private func show(_ day: Date) { change(["day": ClientsCalendarClock.dayKey(day)]) }
+  private func show(_ day: Date) {
+    change(["view": asStrip ? "day" : range.view, "day": ClientsCalendarClock.dayKey(day)])
+  }
 
   private func open(_ entry: PlanEntry) {
     if let address = entry.address { navigate(address) } else { connected = entry }

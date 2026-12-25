@@ -43,6 +43,9 @@ internal data class PlanRange(val view: String, val shown: Date) {
         else -> shown.plusPlanDays(steps)
     }
 
+    /** Whether the reader looks at today already. A list says so only when it starts today. */
+    fun showsToday(now: Date) = if (view == "list") shown == startOfPlanDay(now) else now >= first && now < end
+
     /** The day something new starts on: the chosen one, else today while it is on screen. */
     fun newDay(now: Date): Date = when {
         isChosen -> shown

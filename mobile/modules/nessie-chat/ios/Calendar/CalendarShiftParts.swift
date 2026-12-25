@@ -42,14 +42,16 @@ struct LookFirst<Checks: View>: View {
   }
 }
 
-/// The warnings of a plan, a row for each, opening the shift it is about.
+/// The warnings of a plan, a row for each. A row names and opens the event `opens` says: the shift it is about, or
+/// on that shift's own page the one it clashes with.
 struct PlanChecks: View {
   let checks: [ChatValue]
   let events: [ChatValue]
   let people: [ChatValue]
   let bookables: [ChatValue]
   let reader: String
-  /// Nil on the event's own page: it is already open.
+  var opens = "eventId"
+  /// Nil in the editor, where nothing is to be left.
   var navigate: ((String) -> Void)?
 
   /// Which event it is: a journey of a shift by which way it goes, since both are named after the shift.
@@ -63,13 +65,14 @@ struct PlanChecks: View {
 
   var body: some View {
     ForEach(Array(checks.enumerated()), id: \.offset) { _, check in
-      let id = check["eventId"].text
-      let event = events.first { $0.id == id }
+      let event = events.first { !$0.id.isEmpty && $0.id == check[opens].text }
       NessieListRow(
         planCheckSentence(check, people: people, bookables: bookables, events: events, reader: reader),
         subtitle: event.map(about),
-        leading: .icon(.warning, tone: .warning), accessory: navigate == nil ? .none : .chevron, titleLines: 4,
-        action: navigate.map { navigate in { navigate(CalendarPlan.address(event: id)) } })
+        leading: .icon(.warning, tone: .warning), accessory: navigate == nil || event == nil ? .none : .chevron,
+        titleLines: 4, action: navigate.flatMap { navigate in
+          event.map { event in { navigate(CalendarPlan.address(event: event.id)) } }
+        })
     }
   }
 }

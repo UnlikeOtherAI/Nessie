@@ -54,6 +54,11 @@ struct PlanRange: Equatable {
     }
   }
 
+  /// Whether the reader looks at today already. A list says so only when it starts today.
+  func showsToday(_ now: Date) -> Bool {
+    view == "list" ? ClientsCalendarClock.local.isDate(shown, inSameDayAs: now) : span.contains(now)
+  }
+
   /// The day something new starts on: the chosen one, else today while it is on screen.
   func newDay(_ now: Date) -> Date {
     if isChosen { return shown }

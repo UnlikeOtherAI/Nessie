@@ -29,7 +29,7 @@ struct CalendarShiftsPage: View {
   var body: some View {
     NessieScreen(surface: .grouped, onRefresh: { await load() }) {
       CalendarTabs(route: route, current: "shifts", navigate: navigate)
-      PlanDates(range: range, change: change)
+      PlanDates(range: range, now: now, change: change)
       if range.isChosen {
         PlanDayChoice(range: range, now: now, entries: planned(store[path]), tone: shiftTone) {
           change(["day": ClientsCalendarClock.dayKey($0)])
@@ -84,10 +84,13 @@ struct CalendarShiftsPage: View {
       around, everyone: people.map { $0["userId"].text }, week: store[week]?["people"].items ?? []))
       .filter { shown.contains($0["eventId"].text) }
     let canPlan = schedule["canPlan"].yes
-    let warnings = Dictionary(grouping: checks) { $0["eventId"].text }.mapValues { about in
+    let named = around + schedule["against"].items
+    // How many people are missing is on the shift's own row already.
+    let told = checks.filter { $0["kind"].text != "short" }
+    let warnings = Dictionary(grouping: told) { $0["eventId"].text }.mapValues { about in
       about.map {
         planCheckSentence(
-          $0, people: people, bookables: schedule["bookables"].items, events: around, reader: api.userID)
+          $0, people: people, bookables: schedule["bookables"].items, events: named, reader: api.userID)
       }.joined(separator: " ")
     }
     if canPlan {
@@ -96,7 +99,7 @@ struct CalendarShiftsPage: View {
       if !listed.isEmpty {
         LookFirst(count: listed.count) {
           PlanChecks(
-            checks: listed, events: around, people: people, bookables: schedule["bookables"].items,
+            checks: listed, events: named, people: people, bookables: schedule["bookables"].items,
             reader: api.userID, navigate: navigate)
         }
       }

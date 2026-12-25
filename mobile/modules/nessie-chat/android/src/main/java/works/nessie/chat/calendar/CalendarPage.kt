@@ -33,6 +33,7 @@ private fun Calendar.shiftDays(days: Int): Calendar = (clone() as Calendar).appl
 @Composable
 internal fun CalendarPage(session: PageSession) {
     val actions = rememberActions()
+    val clock = remember(session.copy) { PlanClock(session) }
     val query = session.clientsQueryValues()
     val day = calendarDay(query["day"])
     val week = query["view"] == "week"
@@ -138,22 +139,8 @@ internal fun CalendarPage(session: PageSession) {
         }
         CalendarTabs(session, "team")
         read.value?.let { data ->
-            NessiePageMargin {
-                NessieSegmentedControl(session.cal("view.label"), week,
-                    { selected -> change("view" to if (selected) "week" else null) },
-                    listOf(NessieOption(false, session.cal("view.day")), NessieOption(true, session.cal("view.week"))))
-            }
-            NessiePageMargin {
-                LocalDateTimeRow(session.copy, session.copy("Date"), day.time, {
-                    change("day" to dayFormat().format(it))
-                })
-            }
-            NessieChipStrip {
-                NessieChip(session.cal(if (week) "previousWeek" else "previousDay"),
-                    onClick = { change("day" to dayFormat().format(day.shiftDays(-count).time)) })
-                NessieChip(session.cal("today"), onClick = { change("day" to null) })
-                NessieChip(session.cal(if (week) "nextWeek" else "nextDay"),
-                    onClick = { change("day" to dayFormat().format(day.shiftDays(count).time)) })
+            PlanDates(session, clock, PlanRange(if (week) "week" else "day", day.time), now, listOf("day", "week")) {
+                change(*it.toList().toTypedArray())
             }
             NessiePageMargin {
                 val length = session.cal("freeTime.length")

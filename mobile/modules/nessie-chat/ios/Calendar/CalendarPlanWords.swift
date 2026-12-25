@@ -62,6 +62,16 @@ enum PlanClock {
     func short(_ date: Date) -> String { date.formatted(plain.day().month(.abbreviated)) }
     return between(short(first), short(ClientsCalendarClock.add(6, to: first)))
   }
+  /// What the days shown are called, beside a button that says the date itself.
+  static func heading(_ range: PlanRange) -> String {
+    switch range.view {
+    case "day": return range.first.formatted(plain.weekday(.wide))
+    case "month": return month(range.first)
+    default:
+      func short(_ date: Date) -> String { date.formatted(plain.day().month(.abbreviated)) }
+      return between(short(range.first), short(ClientsCalendarClock.add(-1, to: range.end)))
+    }
+  }
   static func between(_ start: String, _ end: String) -> String { planText("between", ["start": start, "end": end]) }
   static func hours(_ start: Date, _ end: Date) -> String { between(time(start), time(end)) }
 
@@ -86,10 +96,15 @@ enum PlanClock {
     ClientsCalendarClock.range(event).map { whole($0.lowerBound, $0.upperBound, allDay: event["allDay"].yes) } ?? ""
   }
 
-  /// What a row says of an entry on one day: the hours that are on it.
+  /// What a row says of an entry on one day: the hours that are on it. With no day it says the day too.
   static func on(_ entry: PlanEntry, _ shown: Date?) -> String {
-    if entry.allDay { return planText("allDay") }
-    guard let shown else { return day(entry.start) + ", " + hours(entry.start, entry.end) }
+    let all = planText(entry.kind == "due" ? "kind.due" : "allDay")
+    guard let shown else {
+      if !entry.allDay { return day(entry.start) + ", " + hours(entry.start, entry.end) }
+      return entry.end > ClientsCalendarClock.add(1, to: entry.start)
+        ? between(day(entry.start), day(ClientsCalendarClock.add(-1, to: entry.end))) : day(entry.start) + ", " + all
+    }
+    if entry.allDay { return all }
     if entry.start < shown {
       let covered = entry.end >= ClientsCalendarClock.add(1, to: shown)
       return covered ? planText("allDay") : planText("until", ["time": time(entry.end)])

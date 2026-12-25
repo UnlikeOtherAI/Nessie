@@ -1,6 +1,9 @@
 package works.nessie.chat
 
+import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import org.json.JSONObject
 import java.util.Date
 import works.nessie.ui.*
@@ -28,29 +31,25 @@ internal fun CalendarTabs(session: PageSession, current: String) {
         listOf("mine", "team", "shifts", "setup").map { NessieTab(it, session.plan("tab.$it")) })
 }
 
-/** Which days: how many at once, the one shown, and the way back and on. */
+/** Which days: how many at once, then the ones shown between the way back and the way on, and today while it is elsewhere. */
 @Composable
-internal fun PlanDates(session: PageSession, clock: PlanClock, range: PlanRange, change: (Map<String, String?>) -> Unit) {
+internal fun PlanDates(
+    session: PageSession, clock: PlanClock, range: PlanRange, now: Date, views: List<String> = PlanRange.views,
+    change: (Map<String, String?>) -> Unit,
+) {
+    fun show(day: Date?) = change(mapOf("day" to day?.let(::planDayKey)))
     NessiePageMargin {
         NessieSegmentedControl(session.plan("view.label"), range.view, { change(mapOf("view" to it)) },
-            PlanRange.views.map { NessieOption(it, session.plan("view.$it")) })
-    }
-    val heading = when (range.view) {
-        "day" -> clock.long(range.first)
-        "week" -> clock.week(range.first)
-        "list" -> clock.between(clock.day(range.first), clock.day(range.end.plusPlanDays(-1)))
-        else -> clock.month(range.first)
+            views.map { NessieOption(it, session.plan("view.$it")) })
     }
     NessiePageMargin {
-        LocalDateTimeRow(session.copy, heading, range.shown, { change(mapOf("day" to planDayKey(it))) })
+        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(NessieSpace.s8), Alignment.CenterVertically) {
+            NessieIconButton(NessieIconName.ChevronLeft, session.plan("step.${range.view}.back"), { show(range.move(-1)) })
+            Box(Modifier.weight(1f)) { LocalDateTimeRow(session.copy, clock.heading(range), range.shown, ::show) }
+            NessieIconButton(NessieIconName.ChevronRight, session.plan("step.${range.view}.on"), { show(range.move(1)) })
+        }
     }
-    NessieChipStrip {
-        NessieChip(session.plan("step.${range.view}.back"), icon = NessieIconName.ChevronLeft,
-            onClick = { change(mapOf("day" to planDayKey(range.move(-1)))) })
-        NessieChip(session.plan("today"), onClick = { change(mapOf("day" to null)) })
-        NessieChip(session.plan("step.${range.view}.on"), icon = NessieIconName.ChevronRight,
-            onClick = { change(mapOf("day" to planDayKey(range.move(1)))) })
-    }
+    if (!range.showsToday(now)) NessieChipStrip { NessieChip(session.plan("today"), onClick = { show(null) }) }
 }
 
 /** Names for a row: everybody, or as many as fit it, then how many more. */
@@ -70,7 +69,7 @@ internal fun PlanRow(
     val event = entry.event
     val missing = event?.let(::openPlaces) ?: 0
     val lines = listOf(
-        clock.on(entry, day), entry.place, event?.let { session.planNames(it, people) }.orEmpty(),
+        clock.on(entry, day), event?.text("leg").orEmpty().let { if (it.isEmpty()) it else session.plan("travel.$it") }, entry.place, event?.let { session.planNames(it, people) }.orEmpty(),
         event?.optJSONObject("crew")?.text("name").orEmpty(),
     ).filter(String::isNotBlank).distinct()
     val marks = listOfNotNull(

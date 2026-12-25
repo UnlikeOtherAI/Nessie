@@ -36,7 +36,7 @@ const scheduleOf = (events: NessieCalendarEvent[], more: Partial<CalendarSchedul
   })),
   calendars: [{ id: 'team', kind: 'team', name: 'Shifts', projectId: null, mine: false, canChange: true, events }],
   mine: [], crews: [{ ...NORTH, members: [JANA], leadUserId: null, placeId: null, bookableIds: [], notes: '' }],
-  places: [], bookables: [{ ...VAN, detail: '', seats: 3, notes: '' }], travel: [], checks: [], ...more,
+  places: [], bookables: [{ ...VAN, detail: '', seats: 3, notes: '' }], travel: [], checks: [], against: [], ...more,
 } as CalendarSchedule)
 const keys = (events: readonly NessieCalendarEvent[]) => events.map((event) => event.id)
 

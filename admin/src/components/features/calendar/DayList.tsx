@@ -32,7 +32,8 @@ export const EntryRow = ({ entry, day, people, words, warning, open, known, onOp
   const nameOf = (thing: { id: string; name: string } | undefined) =>
     (thing && !known?.has(thing.id) ? thing.name : undefined)
   const ticket = event?.task && { id: event.task.id, name: event.task.title }
-  const about = [event?.place ? nameOf(event.place) : entry.where, nameOf(event?.project),
+  const about = [event?.leg ? t(`travel.${event.leg}`) : undefined,
+    event?.place ? nameOf(event.place) : entry.where, nameOf(event?.project),
     ticket?.name !== entry.title ? nameOf(ticket) : undefined,
     nameOf(event?.crew), ...event?.bookables?.map(nameOf) ?? []].filter(Boolean)
   return (

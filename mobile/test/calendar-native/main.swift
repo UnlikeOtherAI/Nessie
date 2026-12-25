@@ -224,6 +224,8 @@ do {
   expectEqual(keys(range("list", "2026-12-10").days), ["2026-12-10", "2027-01-06"])
   let next = range("month", "2027-01-31").move(1)
   expectEqual(ClientsCalendarClock.dayKey(next), "2027-02-28", "a shorter month ends on its last day")
+  expectEqual(["day", "week", "month", "list"].map { range($0, "2026-12-10").showsToday(now) }, [false, true, true, false])
+  expectEqual(range("list", "2026-12-07").showsToday(now), true, "a list that starts today")
   expectEqual(range("week", "2026-12-10").newDay(now), monday, "today, while it is on screen")
   expectEqual(range("month", "2026-12-10").newDay(now), day(3), "the chosen day")
 }

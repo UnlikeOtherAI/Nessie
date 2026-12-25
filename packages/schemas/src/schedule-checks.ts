@@ -254,6 +254,14 @@ export const markRepeatedChecks = (
   return checks.map((check, index) => (first.get(keys[index]!)!.index === index ? check : { ...check, repeats: true }))
 }
 
+/** The events that checks name and an answer does not hold already: what a clash or a short rest is with. */
+export const checkedAgainst = (
+  checks: readonly ScheduleCheck[], events: readonly NessieCalendarEvent[], held: ReadonlySet<string> = new Set(),
+): NessieCalendarEvent[] => {
+  const named = new Set(checks.map((check) => check.otherEventId))
+  return events.filter((event) => named.has(event.id) && !held.has(event.id))
+}
+
 /**
  * What planning `candidate` would run into, before it is saved: `events` is
  * the plan around it, with the event as it is now when it is being changed.

@@ -237,6 +237,20 @@ dbTest('what a shift would run into is said before it is saved, from what its wr
   assert.deepEqual((await ask(boiler)).data.checks, [], 'a draft is not hinted at to somebody who cannot see it')
 })
 
+dbTest('a warning names what it is with, on the days asked about or not', async (t) => {
+  const team = await calendarTeam(t)
+  const { users } = team
+  team.as('jana')
+  const late = await team.plan({ title: 'Night delivery', attendees: [users.petr], start: at('14:00'), end: at('22:00') })
+  const early = await team.plan({ title: 'Early start', attendees: [users.petr], start: at('05:00', TUESDAY), end: at('09:00', TUESDAY) })
+  const tuesday = await team.schedule(TUESDAY, 1)
+  assert.deepEqual(team.eventsIn(tuesday).map((event) => event.id), [early.id])
+  assert.deepEqual(tuesday.checks.map((check) => [check.kind, check.otherEventId]), [['rest', late.id]])
+  assert.deepEqual(tuesday.against.map((event) => event.title), ['Night delivery'], 'Monday is not on screen, and is named')
+  assert.deepEqual((await team.schedule(MONDAY, 2)).against, [], 'what is in the answer already is not said twice')
+  assert.deepEqual((await team.detail(early.id)).against.map((event) => event.id), [late.id], 'its own page leads to it')
+})
+
 dbTest('people answer, start and take open places for themselves', async (t) => {
   const team = await calendarTeam(t)
   const { users } = team

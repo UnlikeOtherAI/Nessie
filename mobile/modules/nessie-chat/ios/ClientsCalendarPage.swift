@@ -24,6 +24,9 @@ struct ClientsCalendarPage: View {
   @State private var toast: NessieToast?
   @State private var now = Date()
   private var address: ClientsCalendarAddress { .init(route: route) }
+  private var range: PlanRange {
+    PlanRange(["view": address.week ? "week" : "day", "day": ClientsCalendarClock.dayKey(address.day)])
+  }
   private var calendars: [ChatValue] { week["calendars"].items }
   private var roster: [ChatValue] { week["roster"].items }
   private var people: [ChatValue] { week["people"].items }
@@ -36,7 +39,7 @@ struct ClientsCalendarPage: View {
   var body: some View {
     NessieScreen(surface: .grouped, onRefresh: { await load() }) {
       if let route = ClientsRoute(path: route) { CalendarTabs(route: route, current: "team", navigate: navigate) }
-      dates
+      PlanDates(range: range, now: now, views: ["day", "week"], change: update)
       if let problem {
         NessieErrorState(problem) { revision += 1 }
       } else if loaded != address.request {
@@ -86,24 +89,6 @@ struct ClientsCalendarPage: View {
     }
   }
 
-  @ViewBuilder private var dates: some View {
-    VStack(alignment: .leading, spacing: NessieSpace.s8) {
-      NessieSegmentedControl(
-        calendarText("view.label"),
-        selection: Binding(get: { address.week }, set: { update(["view": $0 ? "week" : nil]) }),
-        options: [NessieOption(false, calendarText("view.day")), NessieOption(true, calendarText("view.week"))])
-      NessieDateField(
-        address.week ? PlanClock.week(address.monday) : PlanClock.long(address.day),
-        selection: Binding(get: { address.day }, set: selectDay))
-    }
-    .nessiePageMargin()
-    NessieChipStrip {
-      NessieChip(calendarText(address.week ? "previousWeek" : "previousDay"), icon: .chevronLeft) { step(-1) }
-      NessieChip(calendarText("today")) { selectDay(now) }
-      NessieChip(calendarText(address.week ? "nextWeek" : "nextDay"), icon: .chevronRight) { step(1) }
-    }
-  }
-
   @ViewBuilder private var controls: some View {
     if let name = focused.map(planCalendarName) ?? account?["account"].text {
       NessieNotice(name) {
@@ -139,12 +124,6 @@ struct ClientsCalendarPage: View {
 
   private func update(_ values: [String: String?]) {
     navigate(address.changing(values.merging(["tab": "team"]) { $1 }))
-  }
-  private func selectDay(_ date: Date) {
-    update(["day": ClientsCalendarClock.local.isDateInToday(date) ? nil : ClientsCalendarClock.dayKey(date)])
-  }
-  private func step(_ direction: Int) {
-    selectDay(ClientsCalendarClock.add(direction * (address.week ? 7 : 1), to: address.day))
   }
   private func add(_ calendar: ChatValue, on day: Date) {
     let start = ClientsCalendarClock.local.isDateInToday(day) ? ClientsCalendarClock.roundedNow(3600)

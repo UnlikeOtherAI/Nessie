@@ -9,30 +9,37 @@ import { useToasts } from '../../../providers/ToastProvider'
 import { calendarEventPath } from './calendar-address'
 import type { CalendarWords } from './useCalendarWords'
 
-/** The warnings of a plan, a line for each, opening the shift it is about. */
+/**
+ * The warnings of a plan, a line for each. A line names and opens `eventOf`:
+ * the shift it is about, or on that shift's own page the one it clashes with.
+ */
 export const CheckList = ({ checks, sentence, eventOf, words }: {
   checks: readonly ScheduleCheck[]
   sentence: (check: ScheduleCheck) => string
-  eventOf: (id: string) => NessieCalendarEvent | undefined
+  eventOf: (check: ScheduleCheck) => NessieCalendarEvent | undefined
   words: CalendarWords
 }) => (
   <ul className="cal-checks">
     {checks.map((check, index) => {
-      const event = eventOf(check.eventId)
+      const event = eventOf(check)
+      const line = (
+        <>
+          <AlertTriangle aria-hidden="true" size={13} strokeWidth={2} />
+          <span>
+            <span className="cal-check-what">{sentence(check)}</span>
+            {event ? (
+              <span className="cal-row-note">
+                {[event.title, event.leg ? words.t(`travel.${event.leg}`) : undefined,
+                  words.when(new Date(event.start), new Date(event.end), event.allDay)].filter(Boolean).join(', ')}
+              </span>
+            ) : null}
+          </span>
+        </>
+      )
       return (
-        <li key={`${check.kind}:${check.eventId}:${check.userId ?? check.bookableId ?? index}`}>
-          <Link className="cal-check" to={calendarEventPath(check.eventId)}>
-            <AlertTriangle aria-hidden="true" size={13} strokeWidth={2} />
-            <span>
-              <span className="cal-check-what">{sentence(check)}</span>
-              {event ? (
-                <span className="cal-row-note">
-                  {[event.title, event.leg ? words.t(`travel.${event.leg}`) : undefined,
-                    words.when(new Date(event.start), new Date(event.end), event.allDay)].filter(Boolean).join(', ')}
-                </span>
-              ) : null}
-            </span>
-          </Link>
+        <li key={`${check.kind}:${check.eventId}:${check.userId ?? check.bookableId ?? index}:${check.otherEventId ?? ''}`}>
+          {event ? <Link className="cal-check" to={calendarEventPath(event.id)}>{line}</Link>
+            : <span className="cal-check">{line}</span>}
         </li>
       )
     })}
@@ -81,7 +88,7 @@ export const PlanBar = ({ drafts, checks, sentence, eventOf, words }: {
         ) : null}
       </div>
       {open && listed.length > 0 ? (
-        <CheckList checks={listed} eventOf={eventOf} sentence={sentence} words={words} />
+        <CheckList checks={listed} eventOf={(check) => eventOf(check.eventId)} sentence={sentence} words={words} />
       ) : null}
     </div>
   )

@@ -59,6 +59,7 @@ export const CalendarEventPage = () => {
   } })
 
   const checks = detail?.checks.filter((check) => !check.repeats) ?? []
+  const against = (id: string | undefined) => detail?.against.find((other) => other.id === id)
   const actions: PageHeaderAction[] = !detail?.canChange ? [] : [
     ...(event?.draft ? [{ id: 'publish', label: t('publish.publish', { count: 1 }), primary: true, priority: 3, disabled: change.isPending,
       onSelect: () => change.mutate({ eventId, patch: { draft: false } }) }] : []),
@@ -78,10 +79,9 @@ export const CalendarEventPage = () => {
                 {event.draft ? <p className="cal-draft-note">{t('draftNote')}</p> : null}
                 <OwnStanding detail={detail} now={now} userId={me?.user.id ?? ''} />
                 {checks.length > 0 ? (
-                  <CheckList checks={checks} eventOf={() => undefined} words={words}
+                  <CheckList checks={checks} eventOf={(check) => against(check.otherEventId)} words={words}
                     sentence={(check) => checkSentence(check, {
-                      words, people: detail.people, bookables: detail.bookables,
-                      eventOf: (id) => detail.journeys.find((journey) => journey.id === id),
+                      words, people: detail.people, bookables: detail.bookables, eventOf: against,
                     })} />
                 ) : null}
                 <EventFacts detail={detail} words={words} />

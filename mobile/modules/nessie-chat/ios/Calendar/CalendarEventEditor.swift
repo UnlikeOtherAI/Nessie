@@ -108,16 +108,17 @@ struct CalendarEventEditor: View {
     EventBasics(form: $form, plan: plan, fields: fields)
     if keepsPlace { NessieSwitchRow(planText("place.keep"), isOn: $keepPlace) }
     if fields.people { EventNamed(form: $form, plan: plan, fields: fields) }
-    if fields.headcount {
-      PlanNumber(label: planText("field.headcount"), text: $form.headcount, help: planText("field.headcountHelp"))
-      PlanNumber(label: planText("field.break"), text: $form.breakMinutes)
-    }
+    // Beside who and when, which is what puts it right.
     if !trial.checks.isEmpty {
       NessieSection(planText("check.label")) {
         PlanChecks(
           checks: trial.checks, events: trial.events, people: plan.people, bookables: plan.bookables,
           reader: api.userID)
       }
+    }
+    if fields.headcount {
+      PlanNumber(label: planText("field.headcount"), text: $form.headcount, help: planText("field.headcountHelp"))
+      PlanNumber(label: planText("field.break"), text: $form.breakMinutes)
     }
     EventExtras(api: api, form: $form, plan: plan, fields: fields)
     calendars(plan)

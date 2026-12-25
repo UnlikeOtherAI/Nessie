@@ -28,7 +28,7 @@ internal fun FamilyChildPage(session: PageSession) {
     }
     val owner = session.route.owner
     val actions = rememberActions()
-    val wide = familyWide()
+    val wide = wideScreen()
     val presented = LocalPagePresented.current
     var tab by remember(owner) {
         val asked = session.uri.getQueryParameter("tab")

@@ -1,5 +1,5 @@
 import {
-  markRepeatedChecks, openPlaces, parseCalendarRecordKey, scheduleChecks,
+  checkedAgainst, markRepeatedChecks, openPlaces, parseCalendarRecordKey, scheduleChecks,
   type AuthorizedActionContext, type CalendarLinked, type CalendarLinkedQuery, type NessieEventDetail,
 } from '@nessie/schemas'
 import type { Prisma } from '@prisma/client'
@@ -95,6 +95,8 @@ export const readNessieEventDetail = async (
   ])
   const placeIds = new Set([row, ...family].flatMap((entry) => [entry.placeId, entry.fromPlaceId]))
   const nearby = await presentNessieEvents(db, viewer, around, projects)
+  const checks = markRepeatedChecks(scheduleChecks({ events: nearby, people, bookables: resources.bookables, travel })
+    .filter((check) => check.eventId === row.id), nearby)
   const wantsAnswer = row.kind === 'shift' || (row.kind === 'journey' && !row.shiftId)
   return {
     event: event!,
@@ -113,8 +115,8 @@ export const readNessieEventDetail = async (
     journeys: rest.filter((entry) => entry.shiftId === row.id),
     shift,
     series,
-    checks: markRepeatedChecks(scheduleChecks({ events: nearby, people, bookables: resources.bookables, travel })
-      .filter((check) => check.eventId === row.id), nearby),
+    checks,
+    against: checkedAgainst(checks, nearby),
     createdByUserId: row.createdByUserId,
     createdAt: row.createdAt.toISOString(),
     updatedByUserId: row.updatedByUserId,

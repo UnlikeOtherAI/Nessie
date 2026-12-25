@@ -73,8 +73,8 @@ struct CalendarEventPage: View {
     if !checks.isEmpty {
       NessieSection(planText("check.label")) {
         PlanChecks(
-          checks: checks, events: detail["journeys"].items, people: detail["people"].items,
-          bookables: detail["bookables"].items, reader: api.userID)
+          checks: checks, events: detail["against"].items, people: detail["people"].items,
+          bookables: detail["bookables"].items, reader: api.userID, opens: "otherEventId", navigate: navigate)
       }
     }
     CalendarEventFacts(api: api, detail: detail, navigate: navigate)

@@ -84,10 +84,11 @@ internal fun CalendarEventEditor(
         EventBasics(session, form, plan, fields, ofShift, ::set)
         if (keepsPlace) NessieSwitchRow(session.plan("place.keep"), keepPlace, { keepPlace = it })
         if (fields.people) EventNamed(session, form, plan, fields, ::set)
-        else if (fields.headcount) EventNumbers(session, form, ::set)
+        // Beside who and when, which is what puts it right.
         if (tried.checks.isNotEmpty()) NessieSection(title = session.plan("check.label")) {
-            PlanChecks(session, clock, tried.checks, tried.events, plan.people, plan.bookables, opens = false)
+            PlanChecks(session, clock, tried.checks, tried.events, plan.people, plan.bookables, opens = null)
         }
+        if (fields.headcount) EventNumbers(session, form, ::set)
         EventExtras(session, form, plan, fields, ::set)
         val calendars = plan.calendars.filter { it.optBoolean("canChange") }.map { NessieOption(it.id, session.planCalendarName(it)) } +
             listOfNotNull(NessieOption("mine", session.plan("calendar.mine")).takeIf { plan.own == null },
@@ -159,7 +160,6 @@ private fun EventNamed(session: PageSession, form: PlanForm, plan: PlanAround, f
             session.plan("none"), NessieIconName.Flag) { set(form.copy(lead = it)) }
         if (fields.away) NessieSwitchRow(session.plan("field.away"), form.away, { set(form.copy(away = it)) })
     }
-    if (fields.headcount) EventNumbers(session, form, set)
 }
 
 @Composable

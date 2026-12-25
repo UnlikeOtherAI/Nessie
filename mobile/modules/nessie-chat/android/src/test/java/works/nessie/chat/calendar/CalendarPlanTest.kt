@@ -158,6 +158,8 @@ class CalendarPlanTest {
         assertEquals(listOf("2026-12-10", "2027-01-06"), keys(PlanRange("list", day).days))
         assertEquals("a shorter month ends on its last day", "2027-02-28",
             planDayKey(PlanRange("month", planDay("2027-01-31")).move(1)))
+        assertEquals(listOf(false, true, true, false), PlanRange.views.map { PlanRange(it, day).showsToday(now) })
+        assertEquals("a list that starts today", true, PlanRange("list", monday).showsToday(now))
         assertEquals("today, while it is on screen", monday, PlanRange("week", day).newDay(now))
         assertEquals("the chosen day", day, PlanRange("month", day).newDay(now))
     }

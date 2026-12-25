@@ -1,6 +1,6 @@
 import type { UoaAssuranceResolver } from '@nessie/runtime'
 import {
-  candidateChecks, markRepeatedChecks, scheduleChecks, zonedClockOf, zonedDaysBetween,
+  candidateChecks, checkedAgainst, markRepeatedChecks, scheduleChecks, zonedClockOf, zonedDaysBetween,
   type AuthorizedActionContext, type CalendarCopy, type CalendarPublish, type CalendarSchedule,
   type CalendarSchedulePerson, type CalendarTravelTime, type CalendarTried, type CalendarTry, type NessieCalendarEvent,
 } from '@nessie/schemas'
@@ -116,6 +116,8 @@ export const readCalendarSchedule = async (
     Date.parse(event.start) < input.to.getTime() && Date.parse(event.end) > input.from.getTime()
   const events = [...shared.flatMap((calendar) => calendar.events), ...named]
   const shown = new Set(events.filter(inRange).map((event) => event.id))
+  const checks = markRepeatedChecks(scheduleChecks({ events, people, bookables: resources.bookables, travel })
+    .filter((check) => shown.has(check.eventId)), events)
   return {
     from: input.from.toISOString(),
     to: input.to.toISOString(),
@@ -127,8 +129,8 @@ export const readCalendarSchedule = async (
     mine: named.filter(inRange),
     ...resources,
     travel,
-    checks: markRepeatedChecks(scheduleChecks({ events, people, bookables: resources.bookables, travel })
-      .filter((check) => shown.has(check.eventId)), events),
+    checks,
+    against: checkedAgainst(checks, events, shown),
   }
 }
 
@@ -155,8 +157,7 @@ export const tryCalendarPlan = async (
     bookables: around.bookables.filter((entry) => plan.bookableIds.includes(entry.id))
       .map(({ id, name, kind }) => ({ id, name, kind })),
   }, { events, people: around.people, bookables: around.bookables, travel: around.travel })
-  const named = new Set(checks.map((check) => check.otherEventId))
-  return { checks, events: events.filter((event) => named.has(event.id)) }
+  return { checks, events: checkedAgainst(checks, events) }
 }
 
 /** The calendars of the team this person may change, as the ids a range write is held to. */

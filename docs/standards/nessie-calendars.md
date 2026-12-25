@@ -227,7 +227,8 @@ their selected team. They are called by:
   is asked to answer it.
 - **The plan's routes** (`api/src/routes/calendar-schedule.ts`):
   `GET /api/v1/comms/calendar/schedule?from&to` reads what Shifts and Mine draw in one
-  answer (at most 42 days, and no provider is asked), `POST …/schedule/try` says what a
+  answer (at most 42 days, and no provider is asked), with what a warning is with outside
+  those days in `against`, `POST …/schedule/try` says what a
   shift or journey would run into and saves nothing (the apps ask it while one is being
   written; the web dialog works it out itself with the same `candidateChecks`),
   `POST …/schedule/publish` and `…/schedule/copy`, `POST`, `PATCH` and `DELETE` on `…/calendar/crews`, `/places` and
@@ -290,17 +291,21 @@ The same four tabs, four spans and pages, built from the mobile design system
 (`ios/Calendar`, `android/…/calendar`; `CalendarPlanDays` holds the rules for which
 days and hours are drawn):
 
+- **The dates** (`PlanDates`) are one row on every tab: back, what is shown with the
+  device's own date picker, on. **Today** is offered only while today is elsewhere.
 - **Day** has the week as a strip to choose another day from (`NessieDayGrid`), then
   the hours of that day, then everything on it as rows.
-- **Week** has a line of hours for each day (Mine), or a line for each person, crew,
-  project, place or vehicle across the seven days (Shifts, `ShiftRoster`), then
-  the same things as rows. A line's name opens what it stands for.
+- **Week** on Shifts has a line for each person, crew, project, place or vehicle across
+  the seven days (`ShiftRoster`), then the same things as rows. A line's name opens what
+  it stands for. On Mine a tablet draws a line of hours for each day; a phone has the
+  strip of days instead, each opening, and goes straight to the rows.
 - **Month** is a grid of whole weeks. A phone marks a day with dots, a tablet names
   what is on it. The chosen day is listed under it.
 - **List** is the next 28 days, those that have something.
 - The editor asks `POST …/schedule/try` half a second after the last change, and adds
   clashes with people's own connected calendars from the team's week. What it finds
-  is a warning in the sheet; saving is never held back by it.
+  is a warning in the sheet, right under who it is for; saving is never held back by it.
+  On an event's own page a warning opens the event it clashes with.
 
 Moving a card is done in its editor: the apps have no dragging.
 

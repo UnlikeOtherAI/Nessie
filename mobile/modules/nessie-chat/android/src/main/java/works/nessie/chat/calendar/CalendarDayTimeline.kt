@@ -36,7 +36,10 @@ private data class TimelineEntry(
     val calendar: JSONObject? = null,
     val detail: String = "",
     val selection: CalendarSelection? = null,
-)
+) {
+    /** Which event of a calendar kept in Nessie it is, whoever's line it stands on. */
+    val kept get() = event?.text("eventId")?.ifEmpty { null } ?: event?.id?.takeIf { calendar != null }
+}
 
 @Composable
 internal fun CalendarDayTimeline(
@@ -158,12 +161,14 @@ internal fun CalendarDayTimeline(
         }
         NessieCalendarGrid(ticks, lanes, Modifier.padding(horizontal = NessieSpace.s16), now = position(now))
     }
-    entries.sortWith(compareBy({ it.interval.start }, { it.interval.end }))
-    for ((index, entry) in entries.withIndex()) {
+    // A shift has a block on the line of everybody on it and of its calendar. Under the lines it is told once.
+    val told = entries.sortedWith(compareBy({ it.interval.start }, { it.interval.end })).groupBy { it.kept ?: it }.values
+    for ((index, same) in told.withIndex()) {
+        val entry = same.firstOrNull { it.calendar != null } ?: same.first()
         val event = entry.event
         NessieTimelineItem(time(entry), Modifier.padding(horizontal = NessieSpace.s16, vertical = NessieSpace.s8),
-            tone = entry.tone, isLast = index == entries.lastIndex) {
-            NessieListRow(entry.label, subtitle = listOf(entry.detail, if (event == null || event.isNull("title")) "" else event.text("location"))
+            tone = entry.tone, isLast = index == told.size - 1) {
+            NessieListRow(entry.label, subtitle = listOf(same.map { it.detail }.distinct().joinToString(", "), if (event == null || event.isNull("title")) "" else event.text("location"))
                 .filter(String::isNotBlank).joinToString(" · ").ifBlank { null },
                 accessory = NessieRowAccessory.Chevron, onClick = { select(entry) })
         }

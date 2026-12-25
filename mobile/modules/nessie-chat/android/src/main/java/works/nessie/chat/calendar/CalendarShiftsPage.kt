@@ -79,7 +79,7 @@ internal fun CalendarShiftsPage(session: PageSession) {
             change(mapOf("day" to planDayKey(first)))
         }
         CalendarTabs(session, "shifts")
-        PlanDates(session, clock, range, ::change)
+        PlanDates(session, clock, range, now, change = ::change)
         if (range.isChosen) PlanDayChoice(clock, range, now, planned, ::shiftTone) { change(mapOf("day" to planDayKey(it))) }
         if (hasRows) NessieChipStrip {
             planRowKinds.forEach { kind ->
@@ -88,10 +88,12 @@ internal fun CalendarShiftsPage(session: PageSession) {
         }
         schedule?.let { plan ->
             val bookables = plan.rows("bookables")
-            if (canPlan) PlanBar(session, clock, draftsIn(plan, events), listedChecks(checks, shown), around, people, bookables, actions)
-            val warnings = checks.groupBy { it.text("eventId") }.mapValues { (_, about) ->
+            val named = around + plan.rows("against")
+            if (canPlan) PlanBar(session, clock, draftsIn(plan, events), listedChecks(checks, shown), named, people, bookables, actions)
+            // How many people are missing is on the shift's own row already.
+            val warnings = checks.filter { it.text("kind") != "short" }.groupBy { it.text("eventId") }.mapValues { (_, about) ->
                 about.joinToString(" ") {
-                    session.checkSentence(it, clock, people, bookables) { id -> around.firstOrNull { row -> row.id == id } }
+                    session.checkSentence(it, clock, people, bookables) { id -> named.firstOrNull { row -> row.id == id } }
                 }
             }
             when {
@@ -140,14 +142,17 @@ private fun PlanBar(
     }
 }
 
-/** The warnings of a plan, a row for each, opening the shift it is about. */
+/**
+ * The warnings of a plan, a row for each. A row names and opens the event [opens] says: the shift it is about, on
+ * that shift's own page the one it clashes with, and null in the editor, where nothing is to be left.
+ */
 @Composable
 internal fun PlanChecks(
     session: PageSession, clock: PlanClock, checks: List<JSONObject>, events: List<JSONObject>, people: List<JSONObject>,
-    bookables: List<JSONObject>, opens: Boolean = true,
+    bookables: List<JSONObject>, opens: String? = "eventId",
 ) {
     checks.forEach { check ->
-        val event = events.firstOrNull { it.id == check.text("eventId") }
+        val event = opens?.let { key -> events.firstOrNull { it.id == check.text(key) } }
         val span = event?.let(::calendarEventInterval)
         // A journey of a shift by which way it goes: both are named after the shift.
         val way = event?.text("leg").orEmpty()
@@ -157,8 +162,8 @@ internal fun PlanChecks(
                 clock.whole(span.start, span.end, event.optBoolean("allDay")),
             ).filter(String::isNotEmpty).joinToString(", "),
             leading = NessieRowLeading.Icon(NessieIconName.Warning, NessieTone.Warning),
-            accessory = if (opens) NessieRowAccessory.Chevron else null,
-            onClick = if (opens) ({ session.open(calendarEventAddress(check.text("eventId"))) }) else null)
+            accessory = event?.let { NessieRowAccessory.Chevron },
+            onClick = event?.let { { session.open(calendarEventAddress(it.id)) } })
     }
 }
 

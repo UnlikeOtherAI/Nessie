@@ -118,6 +118,8 @@ export const CalendarScheduleSchema = z.object({
   bookables: z.array(CalendarBookableSchema),
   travel: z.array(CalendarTravelTimeSchema),
   checks: z.array(ScheduleCheckSchema),
+  /** What a check is with outside the range: the evening before its first day, say. */
+  against: z.array(NessieCalendarEventSchema),
 }).strict()
 export type CalendarSchedule = z.infer<typeof CalendarScheduleSchema>
 
@@ -202,6 +204,8 @@ export const NessieEventDetailSchema = z.object({
     lastStart: z.string(),
   }).strict().nullable(),
   checks: z.array(ScheduleCheckSchema),
+  /** The other events its checks name. */
+  against: z.array(NessieCalendarEventSchema),
   createdByUserId: z.string(),
   createdAt: z.string(),
   updatedByUserId: z.string().nullable(),
