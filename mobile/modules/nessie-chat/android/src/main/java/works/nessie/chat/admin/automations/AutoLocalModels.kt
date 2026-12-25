@@ -86,7 +86,7 @@ internal class AutoLocalModels(private val session: AdminSession) {
         it.id == id && it["role"].text == "local_weights"
     }
 
-    fun items(lines: AutoLines, hostId: String) = with(lines) {
+    fun items(lines: AutoLines, hostId: String): Unit = with(lines) {
         if (failed) {
             notice("local-error", adminText("settingsConnections.localInference.host.loadFailed"), NessieTone.Danger)
             return@with button("local-retry", adminText("common.retry")) { autoLaunch { load() } }

@@ -10,7 +10,9 @@ import works.nessie.ui.NessieTone
 /** The form of a batch job that does not exist yet. */
 @Composable
 internal fun AutoNewBatch(session: AdminSession) {
-    val form = remember(session) { AutoBatchForm(session, null, AutoSaver(), { session.open(Auto.batch(it.id)) }, {}) }
+    val form = remember(session) {
+        AutoBatchForm(session, null, AutoSaver(session), { session.open(Auto.batch(it.id)) }, {})
+    }
     form.Load()
     AutoScreen(session, session.adminText("taskSets.create.title")) { form.items(this) }
 }
@@ -61,11 +63,11 @@ internal class AutoBatchForm(
         invalid = draft.invalid
         if (invalid.isNotEmpty()) return saver.forget()
         val input = draft.input
-        saver.save(typed) {
+        saver.save(typed) { through ->
             val changed = input.fields.filter { (name, value) -> written[name] != value }
             if (changed.isNotEmpty()) {
                 val path = "/api/v1/tasks/task-sets/" + segment(job.id)
-                val answer = session.autoSend("PATCH", path, AutoValue.of(changed))
+                val answer = through.autoSend("PATCH", path, AutoValue.of(changed))
                 written = input
                 saved(answer)
             }
@@ -100,7 +102,7 @@ internal class AutoBatchForm(
 
     // MARK: Lines
 
-    fun items(lines: AutoLines) = with(lines) {
+    fun items(lines: AutoLines): Unit = with(lines) {
         text("name", adminText("taskSets.form.name"), draft.name, required = true, limit = 200) { copy(name = it) }
         text("objective", adminText("taskSets.form.objective"), draft.objective, area = true, required = true) {
             copy(objective = it)

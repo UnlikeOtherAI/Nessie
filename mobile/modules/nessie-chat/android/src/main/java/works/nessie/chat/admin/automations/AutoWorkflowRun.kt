@@ -140,7 +140,7 @@ private class AutoRunPage(private val session: AdminSession, private val id: Str
         load()
     }
 
-    fun lines(lines: AutoLines) = with(lines) {
+    fun lines(lines: AutoLines): Unit = with(lines) {
         val failed = adminText("workflows.thisRunError")
         if (pending(query, failed)) return@with
         val answer = query.data ?: AutoValue.NULL

@@ -33,7 +33,8 @@ internal class AutoTriggerRegistry(private val session: AdminSession) {
         private set
     var projects by mutableStateOf(emptyList<AutoValue>())
         private set
-    private var templates by mutableStateOf(emptyList<AutoValue>())
+    var templates by mutableStateOf(emptyList<AutoValue>())
+        private set
 
     /** The editor chooses its first agent and conversation from these, so it waits for them. */
     var loaded by mutableStateOf(false)

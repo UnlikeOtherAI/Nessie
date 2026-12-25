@@ -33,7 +33,7 @@ internal class AutoDocumentPicker(private val folder: Boolean) {
     fun items(
         lines: AutoLines, label: String, selected: String, space: String, disabled: Boolean = false,
         pick: (String, AutoValue?) -> Unit,
-    ) = with(lines) {
+    ): Unit = with(lines) {
         val prefix = if (folder) "folder-" else "file-"
         val failed = adminText("knowledgeContent.documentPicker.loadError")
         val current = chosenSpace ?: space

@@ -176,26 +176,29 @@ internal class AutoWork {
 
 /**
  * Saves a record as it changes: at once for a choice, when typing rests for a text, and what is held on the way out.
- * Every save carries the whole edited part, so a later one replaces an earlier one still waiting.
+ * Every save carries the whole edited part, so a later one replaces an earlier one still waiting. A write gets a
+ * session that outlives the page, because a person may leave before typing rests.
  */
-internal class AutoSaver {
+internal class AutoSaver(private val session: AdminSession) {
     enum class State { Idle, Saving, Saved, Failed }
 
     var state by mutableStateOf(State.Idle)
         private set
     var failure by mutableStateOf<Throwable?>(null)
         private set
-    private var held: (suspend () -> Unit)? = null
-    private var last: (suspend () -> Unit)? = null
+    private var held: (suspend (AdminSession) -> Unit)? = null
+    private var last: (suspend (AdminSession) -> Unit)? = null
     private var timer: Job? = null
     private var writing = false
+    private var kept: KeptPage? = null
 
-    fun save(typed: Boolean = false, write: suspend () -> Unit) {
+    fun save(typed: Boolean = false, wait: Long = 800, write: suspend (AdminSession) -> Unit) {
         held = write
+        if (kept == null) kept = session.page.keep()
         timer?.cancel()
         if (!typed) return flush()
         timer = autoLaunch {
-            delay(800)
+            delay(wait)
             timer = null
             flush()
         }
@@ -210,9 +213,10 @@ internal class AutoSaver {
         last = write
         writing = true
         state = State.Saving
+        val through = kept?.let { AdminSession(it.session, session.route, session.viewer) } ?: session
         autoLaunch {
             try {
-                write()
+                write(through)
                 failure = null
                 last = null
                 state = State.Saved
@@ -224,13 +228,15 @@ internal class AutoSaver {
                 state = State.Failed
             } finally {
                 writing = false
+                rest()
             }
-            if (held != null) flush()
+            if (timer == null) flush()
         }
     }
 
     fun retry() {
         if (held == null) held = last
+        if (kept == null) kept = session.page.keep()
         flush()
     }
 
@@ -239,6 +245,13 @@ internal class AutoSaver {
         timer?.cancel()
         timer = null
         held = null
+        rest()
+    }
+
+    private fun rest() {
+        if (writing || held != null) return
+        kept?.release?.invoke()
+        kept = null
     }
 }
 

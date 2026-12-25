@@ -103,7 +103,7 @@ private class AutoItemDraft(
         AutoLoad(path) { earlier.load(session, path) }
     }
 
-    fun items(lines: AutoLines) = with(lines) {
+    fun items(lines: AutoLines): Unit = with(lines) {
         val missing = when {
             prompt.isNotBlank() -> null
             item != null -> adminText("taskSets.item.instructionsRequired")
@@ -176,8 +176,8 @@ private class AutoItemDraft(
         if ("prompt" in touched) patch = patch.setting("prompt", prompt)
         if ("input" in touched) patch = patch.setting("input", value)
         if ("dependencies" in touched) patch = patch.setting("dependencies", dependencies)
-        saver.save(typed) {
-            session.autoSend("PATCH", base + "/" + segment(item.id), patch)
+        saver.save(typed) { through ->
+            through.autoSend("PATCH", base + "/" + segment(item.id), patch)
             changed()
         }
     }

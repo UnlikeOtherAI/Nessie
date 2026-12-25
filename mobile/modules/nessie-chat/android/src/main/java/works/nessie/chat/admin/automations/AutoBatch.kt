@@ -57,8 +57,8 @@ private class AutoBatchPage(private val session: AdminSession, private val id: S
     private val processors = AutoQuery()
     private val models = AutoLocalModels(session)
     private val work = AutoWork()
-    private val form = AutoSaver()
-    private val items = AutoSaver()
+    private val form = AutoSaver(session)
+    private val items = AutoSaver(session)
     private var selected by mutableStateOf(Auto.filled(session.query["item"]))
     private var adding by mutableStateOf(false)
     private var editing by mutableStateOf(false)
@@ -118,7 +118,7 @@ private class AutoBatchPage(private val session: AdminSession, private val id: S
 
     // MARK: Lines
 
-    fun lines(lines: AutoLines) = with(lines) {
+    fun lines(lines: AutoLines): Unit = with(lines) {
         val failed = adminText("taskSets.detail.loadError")
         if (pending(query, failed)) return@with
         val job = job ?: return@with empty("missing", failed)
