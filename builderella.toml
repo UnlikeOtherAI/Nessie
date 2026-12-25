@@ -193,6 +193,8 @@ inputs = [
   "executor/package.json", "executor/pnpm-lock.yaml", "executor/LICENSE", "executor/tray-windows/package.json",
   "executor/packages", "executor/scripts/compile.mjs", "executor/tsconfig.base.json", "executor/packaging/session-engine",
   "executor/patches/t3-session", "executor/src/t3-session/requests", "packages",
+  # The Apple association files, which the test of app links compares with the app.
+  "infrastructure/docker/native-links",
 ]
 
 [[recipes.mobile-check.steps]]

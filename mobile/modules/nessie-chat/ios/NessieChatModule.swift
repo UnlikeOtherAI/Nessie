@@ -69,9 +69,9 @@ public final class NessieChatModule: Module {
       }
     }
     Events("onMore", "onCreation", "onStatusInk", "onDictation", "onDrawing", "onShake")
-    AsyncFunction("takeScreenshot") { (generation: String) -> Bool in
-      MainActor.assumeIsolated { ShakeReport.photograph(for: generation) }
-    }.runOnQueue(.main)
+    AsyncFunction("takeScreenshot") { (generation: String) async -> Bool in
+      await MainActor.run { ShakeReport.photograph(for: generation) }
+    }
     // The message box's dictation asks the app's own dictation engine through these (ChatDictationBridge.swift).
     Function("dictationConnected") { (connected: Bool) in
       DispatchQueue.main.async { MainActor.assumeIsolated { ChatDictationBridge.connect(connected) } }
