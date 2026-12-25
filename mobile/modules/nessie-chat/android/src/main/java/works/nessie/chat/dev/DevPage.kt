@@ -70,11 +70,12 @@ internal fun ComputerSessionViewer(session: PageSession, machine: String, identi
 internal fun DevScreen(
     session: PageSession, title: String, actions: PageActions,
     bottomBar: (@Composable () -> Unit)? = null,
+    onRefresh: () -> Unit = actions::refresh,
     content: @Composable () -> Unit,
 ) {
     NessieScreen(topBar = {
         PageTopBar(title = title, leading = NessieBarLeading.Back { session.emit("back") })
-    }, onRefresh = { actions.refresh() }, bottomBar = bottomBar) {
+    }, onRefresh = onRefresh, bottomBar = bottomBar) {
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
         content()
     }

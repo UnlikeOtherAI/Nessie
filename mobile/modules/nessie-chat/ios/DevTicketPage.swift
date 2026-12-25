@@ -11,6 +11,22 @@ struct DevTicketPage: View {
   @State private var revision = 0
   @State private var title = ""
   @State private var links: [DevTicketLink] = []
+  @State private var stage = ""
+  /// Only its live verification is read and shown here: the ticket is worked on from its board.
+  @StateObject private var ticket: TicketStore
+
+  init(api: ChatAPI, taskID: String, navigate: @escaping (String) -> Void) {
+    self.api = api
+    self.taskID = taskID
+    self.navigate = navigate
+    _ticket = StateObject(wrappedValue: TicketStore(
+      api: api, projectID: "", board: nil, taskID: taskID, canWrite: false))
+  }
+
+  private struct VerificationRead: Equatable {
+    let revision: Int
+    let stage: String
+  }
 
   var body: some View {
     List {
@@ -18,6 +34,7 @@ struct DevTicketPage: View {
         api: api, path: "/api/v1/executors/dev/work/" + ClientsLink.segment(taskID), loadingKey: "ticket.loading",
         errorKey: "ticket.loadError", revision: revision
       ) { data in
+        DevTicketVerification(store: ticket)
         DevTicketStanding(data: data)
         DevTicketWaiting(sessions: data["sessions"].items, navigate: navigate)
         DevTicketSessions(
@@ -33,31 +50,54 @@ struct DevTicketPage: View {
     .navigationTitle(title.isEmpty ? devText("ticket.title") : title)
     .toolbar {
       if !links.isEmpty {
-        Menu {
-          ForEach(links) { link in Button(link.label) { navigate(link.path) } }
-        } label: {
-          Image(systemName: "ellipsis.circle")
+        NessieBarItems {
+          NessieMoreButton(items: links.map { link in
+            NessieMenuItem(id: link.path, link.label, icon: link.icon) { navigate(link.path) }
+          })
         }
-        .accessibilityLabel(L("More actions"))
       }
+    }
+    // A ticket that moves on may have been merged or deployed, so its checks are read again.
+    .task(id: VerificationRead(revision: revision, stage: stage)) {
+      guard !stage.isEmpty else { return }
+      ticket.onOpenRoute = navigate
+      await ticket.readVerification()
     }
   }
 
-  /// The bar names the ticket and offers its board and its conversation once they are known.
+  /// The bar names the ticket and offers its board, its conversation and its workflow once they are known.
   private func adopt(_ data: ChatValue) {
     // The bar is one line; the ticket's full name is the screen's first row.
     title = DevWords.ticketKey(data) ?? ""
+    stage = data["stage"].text
     links = [
-      DevTicketLink(label: devText("ticket.openTicket"), path: data["ticketPath"].text),
-      DevTicketLink(label: devText("ticket.openConversation"), path: data["threadPath"].text)
+      DevTicketLink(label: devText("ticket.openTicket"), icon: .ticket, path: data["ticketPath"].text),
+      DevTicketLink(label: devText("ticket.openConversation"), icon: .conversations, path: data["threadPath"].text),
+      DevTicketLink(
+        label: devText("workflows.v2.ticket"), icon: .automations,
+        path: "/admin/automations/workflows/designer?schema=2&view=ticket&ticket=" + ClientsLink.segment(taskID))
     ].filter { !$0.path.isEmpty }
   }
 }
 
-private struct DevTicketLink: Identifiable, Equatable {
+private struct DevTicketLink {
   let label: String
+  let icon: NessieIconName
   let path: String
-  var id: String { path }
+}
+
+/// Where the ticket's delivery and its live checks stand, as its sheet shows them, to read only.
+/// A ticket without live checks has no such part.
+private struct DevTicketVerification: View {
+  @ObservedObject var store: TicketStore
+
+  var body: some View {
+    if store.verification?["state"].text.isEmpty == false || store.readFailed("verification") {
+      Section { TicketLiveVerification(store: store) }
+        .listRowBackground(Color.clear)
+        .listRowInsets(EdgeInsets())
+    }
+  }
 }
 
 /// Where the ticket stands: its stage and why, its project and board, who works it, its pull request.
