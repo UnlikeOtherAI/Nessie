@@ -1,10 +1,13 @@
 // The MCP documentation page. The title, the lede, the route and every link to
 // it come from `registry.ts`; this file is the structure, and the prose is the
 // `mcp` catalog.
+import type { ReactNode } from 'react'
+
 import { useCopy } from '../i18n/catalog'
 import { LocalLink } from '../i18n/paths'
 import { Rich } from '../i18n/rich'
 import { GuideSection } from './guide-section'
+import { McpToolSections } from './mcp-tool-sections'
 
 /** Scope names are protocol identifiers, so they stay here; the catalog keys the words about each. */
 const scopes = [
@@ -21,6 +24,8 @@ const scopes = [
   ['coding_sessions_execute', 'codingSessionsExecute'],
   ['agents_read', 'agentsRead'],
   ['agents_write', 'agentsWrite'],
+  ['approvals_read', 'approvalsRead'],
+  ['approvals_write', 'approvalsWrite'],
   ['calendar_read', 'calendarRead'],
   ['calendar_write', 'calendarWrite'],
   ['finance_read', 'financeRead'],
@@ -30,6 +35,11 @@ const scopes = [
   ['channels_read', 'channelsRead'],
   ['channels_write', 'channelsWrite'],
 ] as const
+
+const connectorTags = {
+  connections: (children: ReactNode) => <LocalLink to="/docs/connections">{children}</LocalLink>,
+  google: (children: ReactNode) => <LocalLink to="/docs/google-workspace">{children}</LocalLink>,
+}
 
 const List = ({ items }: { items: readonly string[] }) => (
   <ul>
@@ -82,6 +92,8 @@ export const McpPage = () => {
 
       <GuideSection copy={copy.connectService} id="connect-a-service-in-apps" level={3} />
       <GuideSection copy={copy.reconnectService} id="repair-a-service-connection" level={3} />
+      <GuideSection copy={copy.agentRequest} id="connect-an-app-an-agent-asks-for" level={3} />
+      <GuideSection copy={copy.customApp} id="add-an-app-not-in-the-store" level={3} />
 
       <h3 id="catalogue-and-instances">{outbound.objects.heading}</h3>
       <p>{outbound.objects.intro}</p>
@@ -118,7 +130,6 @@ export const McpPage = () => {
       <p><Rich text={outbound.approvals.body} /></p>
       <p>{outbound.approvals.intro}</p>
       <List items={outbound.approvals.items} />
-      <p className="n-placeholder"><Rich text={outbound.approvals.gap} /></p>
 
       <hr />
 
@@ -129,7 +140,7 @@ export const McpPage = () => {
       <p><Rich text={copy.officialConnectors.supported.body} /></p>
       <p>{copy.officialConnectors.supported.audience}</p>
       <p><Rich text={copy.officialConnectors.supported.accounts} /></p>
-      <p>{copy.officialConnectors.supported.required}</p>
+      <p><Rich tags={connectorTags} text={copy.officialConnectors.supported.required} /></p>
 
       <h3 id="odoo">{copy.officialConnectors.odoo.heading}</h3>
       <p><Rich text={copy.officialConnectors.odoo.purpose} /></p>
@@ -153,7 +164,10 @@ export const McpPage = () => {
       </ol>
       <p><Rich text={copy.officialConnectors.odoo.goodToKnow} /></p>
 
-      <ConnectorGuide copy={copy.officialConnectors.google} id="google" />
+      <h3 id="google">{copy.officialConnectors.google.heading}</h3>
+      <p><Rich text={copy.officialConnectors.google.purpose} /></p>
+      <p><Rich text={copy.officialConnectors.google.where} /></p>
+      <p><Rich tags={connectorTags} text={copy.officialConnectors.google.more} /></p>
       <ConnectorGuide copy={copy.officialConnectors.googleAnalytics} id="google-analytics" />
       <h3 id="stripe">{copy.officialConnectors.stripeApi.heading}</h3>
       <p><Rich text={copy.officialConnectors.stripeApi.body} /></p>
@@ -235,6 +249,8 @@ export const McpPage = () => {
       <p>{inbound.scopes.trackers}</p>
       <p><Rich text={inbound.scopes.archiveUpload} /></p>
       <p>{inbound.scopes.htmlEdit}</p>
+
+      <McpToolSections copy={inbound.sections} />
 
       <h3 id="paired-app-access">{inbound.inheritance.heading}</h3>
       <p>{inbound.inheritance.body}</p>
