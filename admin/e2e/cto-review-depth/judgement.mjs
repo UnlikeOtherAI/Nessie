@@ -6,7 +6,7 @@
 //   NESSIE_MODEL_BASE_URL=<OpenAI-compatible …/v1> NESSIE_MODEL_NAME=<model>
 //   node admin/e2e/cto-review-depth/judgement.mjs
 //
-// Each case is a new conversation in a project's room between its owner and the CTO, which
+// Each case is a new project with its own CTO, talking to the project's owner. The CTO
 // holds the published `code-review` and `implement` skills and the team's
 // default Dev model preferences. No computer is connected, so the CTO says who
 // will review and starts nothing. It prints each reply in full with the tools
@@ -100,17 +100,26 @@ try {
     return session.value
   }
   for (const slug of ['code-review', 'implement']) await publishSkill(prisma, slug)
-  const agent = await post('/api/v1/agents', await token(), { name: 'CTO', visibility: 'team',
-    role: 'Leads the team’s software projects: plans the work, has it written, reviewed and merged.' })
-  await prisma.agent.update({ where: { id: agent.id }, data: { recruitKey: 'cto' } })
   const skills = await prisma.platformSkill.findMany({ where: { slug: { in: ['code-review', 'implement'] } }, select: { id: true } })
-  await prisma.agentSkillSelection.createMany({
-    data: skills.map((skill) => ({ agentId: agent.id, skillId: skill.id, loadMode: 'available' })) })
-  const project = await post('/api/v1/tasks/projects', await token(), { name: 'Print portal', teamId: seed.home.id })
-  const { id: channelId } = await prisma.channel.findFirstOrThrow({ where: { projectId: project.id } })
-  await post(`/api/v1/agents/${agent.id}/bindings`, await token(), { channelId })
+  // Each case has its own CTO and project, so nothing said in one reaches the next.
+  let hired = 0
+  const hireCto = async () => {
+    const number = ++hired
+    const agent = await post('/api/v1/agents', await token(), { name: `CTO ${number}`, visibility: 'team',
+      role: 'Leads the team’s software projects: plans the work, has it written, reviewed and merged.' })
+    // A team has one CTO at a time, so the previous case's one steps down.
+    await prisma.agent.updateMany({ where: { recruitKey: 'cto' }, data: { recruitKey: null } })
+    await prisma.agent.update({ where: { id: agent.id }, data: { recruitKey: 'cto' } })
+    await prisma.agentSkillSelection.createMany({
+      data: skills.map((skill) => ({ agentId: agent.id, skillId: skill.id, loadMode: 'available' })) })
+    const project = await post('/api/v1/tasks/projects', await token(), { name: `Print portal ${number}`, teamId: seed.home.id })
+    const { id: channelId } = await prisma.channel.findFirstOrThrow({ where: { projectId: project.id } })
+    await post(`/api/v1/agents/${agent.id}/bindings`, await token(), { channelId })
+    return { agent, channelId }
+  }
 
   for (let round = 1; round <= repeat; round++) for (const entry of cases) {
+    const { agent, channelId } = await hireCto()
     let threadId
     for (const [turn, message] of entry.turns.entries()) {
       const started = Date.now()
