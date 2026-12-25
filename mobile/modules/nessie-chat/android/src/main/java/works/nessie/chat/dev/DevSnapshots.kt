@@ -464,9 +464,9 @@ internal fun devSnapshotRead(
     session: PageSession, path: String, version: Int, cacheOnly: Boolean = false, request: suspend () -> JSONObject,
 ): Read<JSONObject> {
     val context = LocalContext.current
-    var read by remember(session.route.owner, path) {
+    var read: Read<JSONObject> by remember(session.route.owner, path) {
         val sync = DevSnapshots.cachedSync(session, path)
-        mutableStateOf(if (sync != null) Read(value = sync, loading = !cacheOnly) else Read())
+        mutableStateOf<Read<JSONObject>>(if (sync != null) Read(value = sync, loading = !cacheOnly) else Read())
     }
     LaunchedEffect(session.route.owner, path, version, cacheOnly, LocalGrantRevision.current) {
         if (read.value == null) {
@@ -478,14 +478,18 @@ internal fun devSnapshotRead(
             return@LaunchedEffect
         }
         read = read.copy(loading = true, failed = false)
-        read = try {
+        val next: Read<JSONObject> = try {
             Read(value = DevSnapshots.fetch(context, session, path, forceNetwork = version > 0, request = request),
                 loading = false)
         } catch (cancelled: CancellationException) { throw cancelled }
         catch (error: Exception) {
             if (error is PageFailure && error.code == "HTTP_410") Read(loading = false, failed = true, accessLost = true)
-            else read.copy(value = display(read.value) as? JSONObject).failedRead(error, true) { read = it; delay(RENEWAL_TIMEOUT_MS) }
+            else read.copy(value = display(read.value) as? JSONObject).failedRead(error, true) {
+                read = it
+                delay(RENEWAL_TIMEOUT_MS)
+            }
         }
+        read = next
     }
     return read
 }

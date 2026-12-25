@@ -87,7 +87,7 @@ test('Nessie Family carries its own identity on the same plugins', () => {
   assert.equal(family.slug, 'nessie-family')
   assert.equal(family.scheme, 'nessie-family')
   assert.equal(family.ios.bundleIdentifier, 'works.nessie.family')
-  assert.equal(family.ios.buildNumber, '27')
+  assert.equal(family.ios.buildNumber, '28')
   assert.equal(nessie.ios.buildNumber, appJson.expo.ios.buildNumber, 'the family build number never moves Nessie\'s')
   assert.equal(family.android.package, 'works.nessie.family')
   assert.deepEqual(family.ios.associatedDomains, ['applinks:family.nessie.works'])
