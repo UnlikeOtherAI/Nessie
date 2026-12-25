@@ -1,6 +1,7 @@
 import type { FastifyReply, FastifyRequest } from 'fastify'
-import type { PrismaClient, User } from '@prisma/client'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import { Prisma, type PrismaClient, type User } from '@prisma/client'
+import type { AuthorizedActionContext, TeamSectionPolicy } from '@nessie/schemas'
+import { buildTeamSectionPolicy, type TeamSectionRuleRow } from '@nessie/db'
 import {
   createUoaOrgMeRequestScope,
   prepareActorHumanAuthority,
@@ -22,6 +23,7 @@ import {
   createHeldUoaRequestAuthorization,
 } from './uoa-request-authorization.js'
 import { attachRequestUoaRead } from './request-uoa-read.js'
+import { attachRequestAdmissionFacts } from './request-admission-cache.js'
 import { mapUoaMemberRole } from './uoa-roles.js'
 import { admitsUoaSelectedTeam } from './uoa-selected-team-admission.js'
 
@@ -118,6 +120,189 @@ const reusableRequest = (request: FastifyRequest): boolean =>
   !request.headers.upgrade && (request.method === 'GET' || request.method === 'HEAD'
     || request.routeOptions.config?.presenceOnly === true)
 
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+type SingleSqlAdmissionRow = {
+  user_id: string | null
+  user_email: string | null
+  user_uoa_sub: string | null
+  user_display_name: string | null
+  user_password_hash: string | null
+  user_avatar_url: string | null
+  user_avatar_attachment_id: string | null
+  user_pronouns: string | null
+  user_super_admin: boolean | null
+  user_safeguarding_reviewer: boolean | null
+  user_mcp_access_inheritance_enabled: boolean | null
+  user_token_version: number | null
+  user_preferences: Prisma.JsonValue
+  user_created_at: Date | null
+  user_updated_at: Date | null
+  session_active: boolean
+  org_found: boolean
+  org_external_id: string | null
+  team_id: string | null
+  team_external_org_id: string | null
+  team_external_team_id: string | null
+  team_system_managed: boolean | null
+  member_role: string | null
+  member_deactivated_at: Date | null
+  is_guest: boolean
+  section_rules: TeamSectionRuleRow[] | null
+}
+
+type LocalAdmissionSnapshot = {
+  user: User | null
+  sessionActive: boolean
+  organization: { externalOrgId: string | null } | null
+  selected: { id?: string; externalOrgId: string | null; externalTeamId: string | null; systemManaged: boolean } | null
+  localMembership: { role: string | null; deactivatedAt: Date | null } | null
+  isGuest?: boolean
+  teamSectionPolicy?: TeamSectionPolicy
+}
+
+const canUseSingleSqlAdmission = (prisma: PrismaClient, claims: SessionTokenClaims): boolean =>
+  typeof prisma.$queryRaw === 'function'
+  && typeof (prisma as { $executeRawUnsafe?: unknown }).$executeRawUnsafe === 'function'
+  && UUID_PATTERN.test(claims.sub)
+  && UUID_PATTERN.test(claims.sid)
+  && UUID_PATTERN.test(claims.org)
+  && UUID_PATTERN.test(claims.team)
+
+const loadLocalAdmissionSnapshot = async (
+  deps: RequestAdmissionDependencies,
+  claims: SessionTokenClaims,
+): Promise<LocalAdmissionSnapshot> => {
+  const identity = claims.uoaIdentity
+  if (canUseSingleSqlAdmission(deps.prisma, claims)) {
+    const teamJoin = identity
+      ? Prisma.sql`
+          LEFT JOIN teams t ON t.id = ${claims.team}::uuid
+            AND t.external_org_id = ${identity.organizationId}
+            AND t.external_team_id = ${identity.teamId}
+            AND t.system_managed = false
+            AND EXISTS (SELECT 1 FROM projects p WHERE p.id = t.project_id AND p.organization_id = ${claims.org}::uuid)
+        `
+      : Prisma.sql`
+          LEFT JOIN teams t ON t.id = ${claims.team}::uuid
+            AND EXISTS (SELECT 1 FROM projects p WHERE p.id = t.project_id AND p.organization_id = ${claims.org}::uuid)
+        `
+    const rows = await deps.prisma.$queryRaw<SingleSqlAdmissionRow[]>(Prisma.sql`
+      SELECT
+        u.id AS user_id,
+        u.email AS user_email,
+        u.uoa_sub AS user_uoa_sub,
+        u.display_name AS user_display_name,
+        u.password_hash AS user_password_hash,
+        u.avatar_url AS user_avatar_url,
+        u.avatar_attachment_id AS user_avatar_attachment_id,
+        u.pronouns AS user_pronouns,
+        u.super_admin AS user_super_admin,
+        u.safeguarding_reviewer AS user_safeguarding_reviewer,
+        u.mcp_access_inheritance_enabled AS user_mcp_access_inheritance_enabled,
+        u.token_version AS user_token_version,
+        u.preferences AS user_preferences,
+        u.created_at AS user_created_at,
+        u.updated_at AS user_updated_at,
+        EXISTS (
+          SELECT 1 FROM refresh_tokens rt
+          WHERE rt.user_id = ${claims.sub}::uuid
+            AND rt.session_id = ${claims.sid}::uuid
+            AND rt.revoked_at IS NULL
+            AND rt.expires_at > NOW()
+        ) AS session_active,
+        (o.id IS NOT NULL) AS org_found,
+        o.external_org_id AS org_external_id,
+        t.id AS team_id,
+        t.external_org_id AS team_external_org_id,
+        t.external_team_id AS team_external_team_id,
+        t.system_managed AS team_system_managed,
+        om.role AS member_role,
+        om.deactivated_at AS member_deactivated_at,
+        EXISTS (
+          SELECT 1 FROM guest_setups gs
+          WHERE gs.team_id = ${claims.team}::uuid AND gs.user_id = ${claims.sub}::uuid
+        ) AS is_guest,
+        (
+          SELECT COALESCE(
+            json_agg(json_build_object('section', tsr.section, 'subject', tsr.subject, 'allowed', tsr.allowed)),
+            '[]'::json
+          )
+          FROM team_section_rules tsr
+          WHERE tsr.team_id = ${claims.team}::uuid AND tsr.subject IN ('', ${claims.sub})
+        ) AS section_rules
+      FROM (SELECT 1) AS _probe
+      LEFT JOIN users u ON u.id = ${claims.sub}::uuid
+      LEFT JOIN organizations o ON o.id = ${claims.org}::uuid
+      ${teamJoin}
+      LEFT JOIN organization_members om
+        ON om.organization_id = ${claims.org}::uuid AND om.user_id = ${claims.sub}::uuid
+    `)
+    const row = rows[0]
+    if (row && typeof row.org_found === 'boolean') {
+      const user: User | null = row.user_id
+        ? {
+            id: row.user_id,
+            email: row.user_email,
+            uoaSub: row.user_uoa_sub,
+            displayName: row.user_display_name,
+            passwordHash: row.user_password_hash,
+            avatarUrl: row.user_avatar_url,
+            avatarAttachmentId: row.user_avatar_attachment_id,
+            pronouns: row.user_pronouns,
+            superAdmin: Boolean(row.user_super_admin),
+            safeguardingReviewer: Boolean(row.user_safeguarding_reviewer),
+            mcpAccessInheritanceEnabled: Boolean(row.user_mcp_access_inheritance_enabled),
+            tokenVersion: row.user_token_version ?? 0,
+            preferences: row.user_preferences ?? null,
+            createdAt: row.user_created_at instanceof Date ? row.user_created_at : new Date(row.user_created_at!),
+            updatedAt: row.user_updated_at instanceof Date ? row.user_updated_at : new Date(row.user_updated_at!),
+          }
+        : null
+      const isGuest = Boolean(row.is_guest)
+      const rules = Array.isArray(row.section_rules) ? row.section_rules : []
+      return {
+        user,
+        sessionActive: Boolean(row.session_active),
+        organization: row.org_found ? { externalOrgId: row.org_external_id } : null,
+        selected: row.team_id
+          ? {
+              id: row.team_id,
+              externalOrgId: row.team_external_org_id,
+              externalTeamId: row.team_external_team_id,
+              systemManaged: Boolean(row.team_system_managed),
+            }
+          : null,
+        localMembership: !identity && (row.member_role !== null || row.member_deactivated_at !== null)
+          ? { role: row.member_role, deactivatedAt: row.member_deactivated_at }
+          : null,
+        isGuest,
+        teamSectionPolicy: buildTeamSectionPolicy(rules, isGuest),
+      }
+    }
+  }
+  const [user, sessionActive, organization, selected, localMembership] = await Promise.all([
+    deps.prisma.user.findUnique({ where: { id: claims.sub } }),
+    hasActiveUserSession(deps.prisma, claims.sub, claims.sid),
+    deps.prisma.organization.findUnique({ where: { id: claims.org }, select: { externalOrgId: true } }),
+    identity
+      ? deps.prisma.team.findFirst({ where: { id: claims.team,
+          project: { organizationId: claims.org }, externalOrgId: identity.organizationId,
+          externalTeamId: identity.teamId, systemManaged: false },
+          select: { id: true, externalOrgId: true, externalTeamId: true, systemManaged: true } })
+      : (deps.humanAuthority && claims.team
+          ? deps.prisma.team.findFirst({ where: { id: claims.team, project: { organizationId: claims.org } },
+              select: { externalOrgId: true, externalTeamId: true, systemManaged: true } })
+          : null),
+    !identity
+      ? deps.prisma.organizationMember.findUnique({ where: { organizationId_userId: {
+          organizationId: claims.org, userId: claims.sub,
+        } }, select: { role: true, deactivatedAt: true } })
+      : null,
+  ])
+  return { user, sessionActive, organization, selected, localMembership }
+}
+
 /**
  * Admits one human API request. The dependency boundary keeps token parsing,
  * revocation, local membership, and UOA's live proof together without making
@@ -146,26 +331,11 @@ export const createRequestAdmission = (deps: RequestAdmissionDependencies) => {
     // Their refusals are still decided in this order: person, token version, session, organisation, team.
     const { claims } = verification
     const identity = claims.uoaIdentity
-    const [user, sessionRevoked, sessionActive, organization, selected, localMembership] = await Promise.all([
-      deps.prisma.user.findUnique({ where: { id: claims.sub } }),
+    const [snapshot, sessionRevoked] = await Promise.all([
+      loadLocalAdmissionSnapshot(deps, claims),
       deps.isSessionRevokedById(claims.sid),
-      hasActiveUserSession(deps.prisma, claims.sub, claims.sid),
-      deps.prisma.organization.findUnique({ where: { id: claims.org }, select: { externalOrgId: true } }),
-      identity
-        ? deps.prisma.team.findFirst({ where: { id: claims.team,
-            project: { organizationId: claims.org }, externalOrgId: identity.organizationId,
-            externalTeamId: identity.teamId, systemManaged: false },
-            select: { id: true, externalOrgId: true, externalTeamId: true, systemManaged: true } })
-        : (deps.humanAuthority && claims.team
-            ? deps.prisma.team.findFirst({ where: { id: claims.team, project: { organizationId: claims.org } },
-                select: { externalOrgId: true, externalTeamId: true, systemManaged: true } })
-            : null),
-      !identity
-        ? deps.prisma.organizationMember.findUnique({ where: { organizationId_userId: {
-            organizationId: claims.org, userId: claims.sub,
-          } }, select: { role: true, deactivatedAt: true } })
-        : null,
     ])
+    const { user, sessionActive, organization, selected, localMembership } = snapshot
     if (!user) return reject(401, 'USER_NOT_FOUND', 'User no longer exists')
 
     if (isSessionTokenRevoked(claims, user.tokenVersion)) {
@@ -265,6 +435,17 @@ export const createRequestAdmission = (deps: RequestAdmissionDependencies) => {
       // A live local org member can still choose/recover a team after their old
       // team disappears. Org-only recovery never manufactures a team receipt.
       if (prepared.actorContext) actorContext = prepared.actorContext
+    }
+    if (snapshot.isGuest !== undefined && snapshot.teamSectionPolicy && actorContext.tenant.teamId === claims.team) {
+      attachRequestAdmissionFacts(actorContext, {
+        externalOrgId: organization.externalOrgId,
+        isGuest: snapshot.isGuest,
+        localRole,
+        organizationId: claims.org,
+        teamId: claims.team,
+        teamSectionPolicy: snapshot.teamSectionPolicy,
+        userId: user.id,
+      })
     }
     request.actorContext = actorContext
 

@@ -18,8 +18,9 @@ import {
   type LivePersonDisplayResolver,
 } from '@nessie/team-admin'
 import {
-  loadRoomCountedThreadIds, messageReadStateJoins, roomCountedThreadSql, unreadMessagePredicate,
+  feedVisibleMessageSql, loadRoomCountedThreadIds, messageReadStateJoins, roomCountedThreadSql, unreadMessagePredicate,
 } from '@nessie/team-admin/feed-visibility'
+import { requestAdmissionFactsOf } from './request-admission-cache.js'
 
 import { acknowledgeUnreadMessages } from './bulk-message-read.js'
 import { buildChannelListWhere } from './channels.js'
@@ -66,31 +67,51 @@ const loadUnreadPreviews = async (
 ): Promise<Map<string, UnreadMessageRow>> => {
   if (!threadIds.length) return new Map()
   const rows = await prisma.$queryRaw<UnreadMessageRow[]>(Prisma.sql`
-    WITH rooms AS (
-      SELECT t.id AS thread_id, cm.id, cm.created_at
+    WITH user_mcrs AS (
+      SELECT rm.thread_id, MIN(mcrs_min.last_read_at) AS min_read_at
+      FROM message_conversation_read_states mcrs_min
+      JOIN messages rm ON rm.id = mcrs_min.root_message_id
+      WHERE mcrs_min.user_id = ${userId}::uuid
+      GROUP BY rm.thread_id
+    ), rooms AS (
+      SELECT t.id AS thread_id, cm.id, cm.created_at, trs.last_read_at AS thread_last_read_at,
+        GREATEST(cm.created_at, LEAST(COALESCE(trs.last_read_at, '-infinity'::timestamp),
+          COALESCE(um.min_read_at, 'infinity'::timestamp))) AS min_read_at
       FROM threads t
       JOIN channel_members cm ON cm.channel_id = t.channel_id AND cm.user_id = ${userId}::uuid
-      WHERE t.id IN (${Prisma.join(threadIds.map((id) => Prisma.sql`${id}::uuid`))})
-        AND ${roomCountedThreadSql('t')}
+      LEFT JOIN thread_read_states trs ON trs.thread_id = t.id AND trs.user_id = ${userId}::uuid
+      LEFT JOIN user_mcrs um ON um.thread_id = t.id
+      WHERE t.id IN (${Prisma.join(threadIds.map((id) => Prisma.sql`${id}::uuid`))}) AND ${roomCountedThreadSql('t')}
+    ), candidates AS (
+      SELECT r.thread_id, m.id, m.created_at, m.user_id, m.root_message_id
+      FROM rooms r JOIN messages m ON m.thread_id = r.thread_id AND ${feedVisibleMessageSql('m')} AND m.created_at >= r.min_read_at
+      UNION
+      SELECT r.thread_id, m.id, m.created_at, m.user_id, m.root_message_id
+      FROM rooms r JOIN message_unread_marks mum ON mum.member_id = r.id
+      JOIN messages m ON m.id = mum.message_id AND m.thread_id = r.thread_id AND ${feedVisibleMessageSql('m')}
+    ), unread_rows AS (
+      SELECT r.thread_id, m.id, m.created_at
+      FROM rooms r JOIN candidates m ON m.thread_id = r.thread_id
+      LEFT JOIN message_unread_marks manual_unread ON manual_unread.member_id = r.id AND manual_unread.message_id = m.id
+      LEFT JOIN message_conversation_read_states mcrs ON mcrs.user_id = ${userId}::uuid AND mcrs.root_message_id = COALESCE(m.root_message_id, m.id)
+      WHERE manual_unread.message_id IS NOT NULL OR (
+        m.created_at > r.created_at AND (m.user_id IS NULL OR m.user_id <> ${userId}::uuid)
+        AND (COALESCE(mcrs.last_read_at, r.thread_last_read_at) IS NULL
+          OR m.created_at > COALESCE(mcrs.last_read_at, r.thread_last_read_at)
+          OR (m.created_at = mcrs.last_read_at AND m.root_message_id IS NOT NULL AND (
+            mcrs.last_read_message_id = m.root_message_id OR m.id > mcrs.last_read_message_id)))
+      )
     ), unread AS (
       SELECT m.thread_id, COUNT(*) AS unread_count, MAX(m.created_at) AS newest_at
-      FROM rooms cm
-      JOIN messages m ON m.thread_id = cm.thread_id
-      ${messageReadStateJoins(userId)}
-      WHERE ${unreadMessagePredicate(userId)}
-      GROUP BY m.thread_id
+      FROM unread_rows m GROUP BY m.thread_id
     )
-    SELECT u.thread_id, latest.message_id, u.unread_count
+    SELECT u.thread_id, latest.id AS message_id, u.unread_count
     FROM unread u
-    JOIN rooms cm ON cm.thread_id = u.thread_id
-    CROSS JOIN LATERAL (
-      SELECT m.id AS message_id FROM messages m
-      ${messageReadStateJoins(userId)}
+    JOIN LATERAL (
+      SELECT m.id FROM unread_rows m
       WHERE m.thread_id = u.thread_id AND m.created_at = u.newest_at
-        AND ${unreadMessagePredicate(userId)}
-      ORDER BY m.id DESC
-      LIMIT 1
-    ) latest
+      ORDER BY m.id DESC LIMIT 1
+    ) latest ON true
   `)
   return new Map(rows.map(row => [row.thread_id, row]))
 }
@@ -106,9 +127,16 @@ const listUnreadChannels = async (
   directOnly: boolean,
   channelId?: string,
 ) => {
+  const admitted = requestAdmissionFactsOf(input.sourceActor)
+  const viewerIsGuest = admitted && admitted.teamId === input.teamId && admitted.userId === input.userId
+    ? admitted.isGuest
+    : undefined
   const channels = await prisma.channel.findMany({
     where: {
-      AND: [buildChannelListWhere(input.userId, input.organizationId, { selectedTeamId: input.teamId })],
+      AND: [buildChannelListWhere(input.userId, input.organizationId, {
+        selectedTeamId: input.teamId,
+        ...(viewerIsGuest !== undefined ? { viewerIsGuest } : {}),
+      })],
       members: { some: { userId: input.userId } },
       ...(directOnly ? { type: 'dm' as const } : {}),
       ...(channelId ? { id: channelId } : {}),
@@ -120,6 +148,17 @@ const listUnreadChannels = async (
       type: true,
       dmKey: true,
       systemChannelType: true,
+      projectId: true,
+      project: {
+        select: {
+          id: true,
+          name: true,
+          avatarEmoji: true,
+          avatarAttachmentId: true,
+          channelRoot: true,
+          deletedAt: true,
+        },
+      },
       threads: { orderBy: { createdAt: 'asc' }, select: { agentId: true, id: true } },
     },
   })
@@ -134,27 +173,29 @@ const listUnreadChannels = async (
       const row = unreadByThread.get(id)
       return row ? [{ id, count: Number(row.unread_count), messageId: row.message_id }] : []
     })
+    const meta = { type: channel.type, projectId: channel.projectId, project: channel.project }
     if (channelId) return unreadThreads.map(({ messageId, count }) => ({
-      dmUserId, id: channel.id, label: channel.label, previewIds: [messageId], unreadCount: count,
+      dmUserId, id: channel.id, label: channel.label, previewIds: [messageId], unreadCount: count, meta,
     }))
     const previewIds = unreadThreads.flatMap(thread =>
       !directOnly || thread.id === defaultThreadId ? [thread.messageId] : [])
     const unreadCount = unreadThreads.reduce((total, thread) => total + thread.count, 0)
     return previewIds.length > 0
-      ? [{ dmUserId, id: channel.id, label: channel.label, previewIds, unreadCount }]
+      ? [{ dmUserId, id: channel.id, label: channel.label, previewIds, unreadCount, meta }]
       : []
   })
 }
 
-const listUnreadMessages = async (
+const listUnreadMessagesWithMeta = async (
   prisma: PrismaClient,
   input: UnreadMessageViewer,
   directOnly: boolean,
   channelId?: string,
   personDisplays?: LivePersonDisplayResolver,
-): Promise<UnreadMessageRecord[]> => {
+) => {
   const unreadChannels = await listUnreadChannels(prisma, input, directOnly, channelId)
-  if (!unreadChannels.length) return []
+  const metaById = new Map(unreadChannels.map((channel) => [channel.id, channel.meta]))
+  if (!unreadChannels.length) return { records: [] as UnreadMessageRecord[], metaById }
 
   const dmUserIds = [...new Set(unreadChannels.flatMap((channel) => (channel.dmUserId ? [channel.dmUserId] : [])))]
   const [messages, dmPeople] = await Promise.all([
@@ -177,6 +218,9 @@ const listUnreadMessages = async (
           teamId: input.teamId,
           userIds: dmUserIds,
           identity: input.uoaIdentity,
+          ...(requestAdmissionFactsOf(input.sourceActor)?.organizationId === input.organizationId
+            ? { externalOrgId: requestAdmissionFactsOf(input.sourceActor)!.externalOrgId }
+            : {}),
         })
       : Promise.resolve([]),
   ])
@@ -234,19 +278,31 @@ const listUnreadMessages = async (
     .filter((item): item is { record: UnreadMessageRecord; sortAt: Date } => item !== null)
     .sort((left, right) => right.sortAt.getTime() - left.sortAt.getTime())
     .map((item) => item.record)
-  if (!channelId) return records
+  if (!channelId) return { records, metaById }
 
   // Withheld previews share the room destination. Keep one room-level row
   // without exposing the identities or number of the withheld threads.
   const restricted = records.filter((record) => record.latestMessage.restricted)
   const latestRestricted = restricted[0]
-  if (!latestRestricted) return records
+  if (!latestRestricted) return { records, metaById }
   const unreadCount = restricted.reduce((total, record) => total + record.unreadCount, 0)
-  return records.flatMap((record) => {
-    if (record === latestRestricted) return [{ ...record, unreadCount }]
-    return record.latestMessage.restricted ? [] : [record]
-  })
+  return {
+    records: records.flatMap((record) => {
+      if (record === latestRestricted) return [{ ...record, unreadCount }]
+      return record.latestMessage.restricted ? [] : [record]
+    }),
+    metaById,
+  }
 }
+
+const listUnreadMessages = async (
+  prisma: PrismaClient,
+  input: UnreadMessageViewer,
+  directOnly: boolean,
+  channelId?: string,
+  personDisplays?: LivePersonDisplayResolver,
+): Promise<UnreadMessageRecord[]> =>
+  (await listUnreadMessagesWithMeta(prisma, input, directOnly, channelId, personDisplays)).records
 
 const unreadMessageHref = (
   channelId: string,
@@ -333,38 +389,11 @@ export const listChannelsInboxUnread = async (
   viewer: UnreadMessageViewer,
   personDisplays?: LivePersonDisplayResolver,
 ): Promise<ChannelsInboxUnreadResponse> => {
-  const [unreadRecords, threadsUnreadTotal] = await Promise.all([
-    listUnreadChannelMessages(prisma, viewer, undefined, personDisplays),
+  const [{ records: unreadRecords, metaById }, threadsUnreadTotal] = await Promise.all([
+    listUnreadMessagesWithMeta(prisma, viewer, false, undefined, personDisplays),
     countUnreadThreadActivity(prisma, viewer),
   ])
 
-  const channelIds = [...new Set(unreadRecords.map((record) => record.channelId))]
-  const channelMetaRows = channelIds.length === 0
-    ? []
-    : await prisma.channel.findMany({
-        where: {
-          AND: [buildChannelListWhere(viewer.userId, viewer.organizationId, { selectedTeamId: viewer.teamId })],
-          id: { in: channelIds },
-          members: { some: { userId: viewer.userId } },
-        },
-        select: {
-          id: true,
-          type: true,
-          projectId: true,
-          project: {
-            select: {
-              id: true,
-              name: true,
-              avatarEmoji: true,
-              avatarAttachmentId: true,
-              channelRoot: true,
-              deletedAt: true,
-            },
-          },
-        },
-      })
-
-  const metaById = new Map(channelMetaRows.map((row) => [row.id, row]))
   const direct: ChannelsInboxUnreadResponse['direct'] = []
   const shared: ChannelsInboxUnreadResponse['shared'] = []
   const projectMap = new Map<string, ChannelsInboxUnreadResponse['projects'][number] & { latestMs: number }>()

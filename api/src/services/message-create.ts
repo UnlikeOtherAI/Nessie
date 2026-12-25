@@ -105,9 +105,10 @@ export const createThreadMessage = async (
     throw new ChannelPostForbiddenError('The direct conversation has changed.')
   }
   await assertCommsActivityPost(prisma, thread.channel, input.userId, input.actorContext)
-  const isVerifiedAdmin = await canAdminPostInChannel(
-    prisma, thread.channel, input.userId, input.actorContext,
-  )
+  const ch = thread.channel
+  const isVerifiedAdmin = ch.adminOnlyPosting || ch.mandatoryAnnouncements || input.requiresConfirmation
+    ? await canAdminPostInChannel(prisma, ch, input.userId, input.actorContext)
+    : false
   if (input.requiresConfirmation && (
     input.rootMessageId || thread.agentId !== null
     || !thread.channel.adminOnlyPosting || !isVerifiedAdmin

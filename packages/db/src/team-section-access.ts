@@ -15,15 +15,12 @@ type SectionReader = Pick<PrismaClient, 'teamSectionRule' | 'guestSetup'>
  */
 const guestTeamSections: readonly ConfigurableTeamSection[] = ['projects', 'search']
 
-export async function readTeamSectionPolicy(
-  prisma: SectionReader, teamId: string, subject?: string,
-): Promise<TeamSectionPolicy> {
-  const [rules, guest] = await Promise.all([
-    prisma.teamSectionRule.findMany({
-      where: { teamId, subject: { in: subject ? ['', subject] : [''] } },
-    }),
-    subject ? prisma.guestSetup.count({ where: { teamId, userId: subject } }) : 0,
-  ])
+export type TeamSectionRuleRow = { section: string; subject: string; allowed: boolean }
+
+export function buildTeamSectionPolicy(
+  rules: readonly TeamSectionRuleRow[],
+  guest: boolean,
+): TeamSectionPolicy {
   const defaults = new Set<ConfigurableTeamSection>(guest ? guestTeamSections : configurableTeamSections)
   const overrides: TeamSectionPolicy['overrides'] = {}
   for (const rule of rules) {
@@ -35,6 +32,18 @@ export async function readTeamSectionPolicy(
     } else if (!rule.allowed) defaults.delete(section)
   }
   return { defaults: [...defaults], overrides }
+}
+
+export async function readTeamSectionPolicy(
+  prisma: SectionReader, teamId: string, subject?: string,
+): Promise<TeamSectionPolicy> {
+  const [rules, guestCount] = await Promise.all([
+    prisma.teamSectionRule.findMany({
+      where: { teamId, subject: { in: subject ? ['', subject] : [''] } },
+    }),
+    subject ? prisma.guestSetup.count({ where: { teamId, userId: subject } }) : 0,
+  ])
+  return buildTeamSectionPolicy(rules, guestCount > 0)
 }
 
 export async function memberCanUseTeamSection(

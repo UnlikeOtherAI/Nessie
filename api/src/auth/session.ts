@@ -1,55 +1,38 @@
-import { randomUUID, type webcrypto } from 'node:crypto'
-import { compactVerify, errors, jwtVerify, SignJWT } from 'jose'
-import { z } from 'zod'
+import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto'
 import {
   AuthProviderResponseTypeSchema,
   UoaSessionIdentitySchema,
+  type AuthProviderResponseType,
+  type UoaSessionIdentity,
 } from '@nessie/schemas'
 
 type VerificationResult =
   | { ok: true; claims: SessionTokenClaims }
   | { ok: false; code: 'TOKEN_EXPIRED' | 'TOKEN_INVALID'; message: string }
 
-// Keep UTF-8 secret bytes compatible with existing HMAC tokens. Import once per
-// configured secret, including concurrent first requests; never fetch a key.
-// eslint-disable-next-line no-restricted-syntax -- Bounded derived key material, never session or identity authority.
-const signingKeys = new Map<string, Promise<webcrypto.CryptoKey>>()
-const getSigningKey = (secret: string): Promise<webcrypto.CryptoKey> => {
-  let key = signingKeys.get(secret)
-  if (!key) {
-    key = crypto.subtle.importKey('raw', new TextEncoder().encode(secret),
-      { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify'])
-    if (signingKeys.size >= 4) signingKeys.delete(signingKeys.keys().next().value!)
-    signingKeys.set(secret, key)
-    void key.catch(() => { if (signingKeys.get(secret) === key) signingKeys.delete(secret) })
-  }
-  return key
-}
-
-const SessionTokenClaimsSchema = z.object({
-  exp: z.number().finite(),
-  iat: z.number().finite(),
-  org: z.string().min(1),
-  proj: z.string().min(1),
-  providerId: z.string().min(1),
-  providerType: AuthProviderResponseTypeSchema,
-  roles: z.array(z.string()),
-  sid: z.string().min(1),
-  sub: z.string().min(1),
-  team: z.string().min(1),
+export type SessionTokenClaims = {
+  exp: number
+  iat: number
+  org: string
+  proj: string
+  providerId: string
+  providerType: AuthProviderResponseType
+  roles: string[]
+  sid: string
+  sub: string
+  team: string
   // Server-issued generation for native device registration context changes.
-  pv: z.string().optional(),
+  pv?: string
   // User.tokenVersion revokes access independently of UOA's credential epoch.
   // Historical tokens without tv are checked as generation zero below.
-  tv: z.number().int().nonnegative().safe().optional(),
-  uoaIdentity: UoaSessionIdentitySchema.optional(),
-})
-
-export type SessionTokenClaims = z.infer<typeof SessionTokenClaimsSchema>
+  tv?: number
+  uoaIdentity?: UoaSessionIdentity
+}
 export type SessionTokenInput = Omit<SessionTokenClaims, 'exp' | 'iat' | 'sid'>
 
-const ValidSessionTokenClaimsSchema = SessionTokenClaimsSchema.passthrough()
-  .refine((claims) => claims.uoaIdentity === undefined || claims.providerType === 'uoa')
+const HS256_HEADER_B64 = Buffer.from('{"alg":"HS256","typ":"JWT"}').toString('base64url')
+const BASE64URL_RE = /^[A-Za-z0-9_-]+$/
+const VALID_PROVIDER_TYPES = new Set<string>(AuthProviderResponseTypeSchema.options)
 
 export const issueSessionToken = async (
   input: SessionTokenInput,
@@ -75,9 +58,10 @@ export const issueSessionToken = async (
     sid: sessionId ?? randomUUID(),
   }
 
-  const token = await new SignJWT(claims)
-    .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
-    .sign(await getSigningKey(secret))
+  const payloadB64 = Buffer.from(JSON.stringify(claims), 'utf8').toString('base64url')
+  const signingInput = `${HS256_HEADER_B64}.${payloadB64}`
+  const sigB64 = createHmac('sha256', Buffer.from(secret, 'utf8')).update(signingInput).digest('base64url')
+  const token = `${signingInput}.${sigB64}`
 
   return {
     claims,
@@ -100,38 +84,136 @@ export const isSessionTokenRevoked = (
   currentTokenVersion: number,
 ): boolean => (claims.tv ?? 0) !== currentTokenVersion
 
-const verifySessionTokenValue = async (
-  token: string,
-  secret: string,
-  allowExpired: boolean,
-): Promise<VerificationResult> => {
-  const invalid = { ok: false, code: 'TOKEN_INVALID', message: 'Invalid session token' } as const
-  if (token.split('.').length !== 3) return invalid
-  try {
-    const key = await getSigningKey(secret)
-    // Logout deliberately ignores the access TTL, but still verifies the exact
-    // signed bytes and the same claim shape before identifying a session.
-    const verified = allowExpired
-      ? await compactVerify(token, key, { algorithms: ['HS256'] })
-      : await jwtVerify(token, key, { algorithms: ['HS256'], requiredClaims: ['exp', 'iat'] })
-    if (verified.protectedHeader.alg !== 'HS256' || verified.protectedHeader.typ !== 'JWT'
-      || verified.protectedHeader.b64 !== undefined || verified.protectedHeader.crit !== undefined) return invalid
-    const claims = ValidSessionTokenClaimsSchema.safeParse(allowExpired
-      ? JSON.parse(new TextDecoder().decode(verified.payload as Uint8Array)) : verified.payload)
-    return claims.success ? { ok: true, claims: claims.data } : invalid
-  } catch (error) {
-    return error instanceof errors.JWTExpired
-      ? { ok: false, code: 'TOKEN_EXPIRED', message: 'Session expired' } : invalid
+const isNonEmptyString = (value: unknown): value is string =>
+  typeof value === 'string' && value.length > 0
+
+const parseClaimsFast = (raw: unknown): SessionTokenClaims | null => {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
+  const obj = raw as Record<string, unknown>
+  if (
+    typeof obj.exp !== 'number' || !Number.isFinite(obj.exp)
+    || typeof obj.iat !== 'number' || !Number.isFinite(obj.iat)
+    || !isNonEmptyString(obj.org)
+    || !isNonEmptyString(obj.proj)
+    || !isNonEmptyString(obj.providerId)
+    || typeof obj.providerType !== 'string' || !VALID_PROVIDER_TYPES.has(obj.providerType)
+    || !Array.isArray(obj.roles)
+    || !isNonEmptyString(obj.sid)
+    || !isNonEmptyString(obj.sub)
+    || !isNonEmptyString(obj.team)
+  ) {
+    return null
+  }
+  for (let i = 0; i < obj.roles.length; i += 1) {
+    if (typeof obj.roles[i] !== 'string') return null
+  }
+  if (obj.pv !== undefined && typeof obj.pv !== 'string') return null
+  if (
+    obj.tv !== undefined
+    && (typeof obj.tv !== 'number' || !Number.isSafeInteger(obj.tv) || obj.tv < 0)
+  ) {
+    return null
+  }
+  let uoaIdentity: SessionTokenClaims['uoaIdentity']
+  if (obj.uoaIdentity !== undefined) {
+    if (obj.providerType !== 'uoa') return null
+    const parsedIdentity = UoaSessionIdentitySchema.safeParse(obj.uoaIdentity)
+    if (!parsedIdentity.success) return null
+    uoaIdentity = parsedIdentity.data
+  }
+  return {
+    exp: obj.exp,
+    iat: obj.iat,
+    org: obj.org,
+    proj: obj.proj,
+    providerId: obj.providerId,
+    providerType: obj.providerType as AuthProviderResponseType,
+    roles: obj.roles as string[],
+    sid: obj.sid,
+    sub: obj.sub,
+    team: obj.team,
+    ...(obj.pv !== undefined ? { pv: obj.pv as string } : {}),
+    ...(obj.tv !== undefined ? { tv: obj.tv as number } : {}),
+    ...(uoaIdentity !== undefined ? { uoaIdentity } : {}),
   }
 }
 
-export const verifySessionToken = (
+const verifySessionTokenSync = (
   token: string,
   secret: string,
-): Promise<VerificationResult> => verifySessionTokenValue(token, secret, false)
+  allowExpired: boolean,
+): VerificationResult => {
+  const invalid = { ok: false, code: 'TOKEN_INVALID', message: 'Invalid session token' } as const
+  const firstDot = token.indexOf('.')
+  if (firstDot <= 0) return invalid
+  const secondDot = token.indexOf('.', firstDot + 1)
+  if (secondDot <= firstDot + 1 || secondDot >= token.length - 1) return invalid
+  if (token.indexOf('.', secondDot + 1) !== -1) return invalid
+
+  const headerB64 = token.slice(0, firstDot)
+  const payloadB64 = token.slice(firstDot + 1, secondDot)
+  const sigB64 = token.slice(secondDot + 1)
+  if (!BASE64URL_RE.test(headerB64) || !BASE64URL_RE.test(payloadB64) || !BASE64URL_RE.test(sigB64)) {
+    return invalid
+  }
+
+  let sigBuf: Buffer
+  try {
+    sigBuf = Buffer.from(sigB64, 'base64url')
+  } catch {
+    return invalid
+  }
+  const expectedSig = createHmac('sha256', Buffer.from(secret, 'utf8'))
+    .update(token.slice(0, secondDot))
+    .digest()
+  if (sigBuf.length !== expectedSig.length || !timingSafeEqual(sigBuf, expectedSig)) {
+    return invalid
+  }
+
+  let header: unknown
+  let payload: unknown
+  try {
+    header = JSON.parse(Buffer.from(headerB64, 'base64url').toString('utf8'))
+    payload = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8'))
+  } catch {
+    return invalid
+  }
+  if (!header || typeof header !== 'object' || Array.isArray(header)) return invalid
+  const h = header as Record<string, unknown>
+  if (
+    h.alg !== 'HS256'
+    || (h.typ !== undefined && h.typ !== 'JWT')
+    || h.b64 !== undefined
+    || h.crit !== undefined
+  ) {
+    return invalid
+  }
+
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return invalid
+  const p = payload as Record<string, unknown>
+  if (!allowExpired) {
+    const now = Math.floor(Date.now() / 1000)
+    if (typeof p.exp !== 'number' || !Number.isFinite(p.exp)) return invalid
+    if (typeof p.iat !== 'number' || !Number.isFinite(p.iat)) return invalid
+    if (p.nbf !== undefined && (typeof p.nbf !== 'number' || !Number.isFinite(p.nbf) || p.nbf > now)) {
+      return invalid
+    }
+    if (p.exp <= now) {
+      return { ok: false, code: 'TOKEN_EXPIRED', message: 'Session expired' }
+    }
+  }
+
+  const claims = parseClaimsFast(p)
+  return claims ? { ok: true, claims } : invalid
+}
+
+export const verifySessionToken = async (
+  token: string,
+  secret: string,
+): Promise<VerificationResult> => verifySessionTokenSync(token, secret, false)
 
 /** Logout authenticates an exact old session even after its access TTL ends. */
-export const verifySessionTokenForLogout = (
+export const verifySessionTokenForLogout = async (
   token: string,
   secret: string,
-): Promise<VerificationResult> => verifySessionTokenValue(token, secret, true)
+): Promise<VerificationResult> => verifySessionTokenSync(token, secret, true)

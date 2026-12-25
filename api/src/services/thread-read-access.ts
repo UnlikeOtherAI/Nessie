@@ -1,5 +1,5 @@
 import { resolveOriginalReaderEntitlements } from './original-reader-authority.js'
-import type { Prisma, ChannelSystemType, PrismaClient, Thread } from '@prisma/client'
+import { Prisma, type ChannelSystemType, type ChannelVisibility, type PrismaClient, type Thread } from '@prisma/client'
 import {
   commsActivityChannelWhere,
   resolveCommsActivityRoomAccess,
@@ -7,8 +7,9 @@ import {
 } from '@nessie/runtime'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 import { buildAccessibleChannelWhere, buildViewerThreadWhere, resolveReadableMailboxIds } from '@nessie/team-admin'
-import { channelInTeamWhere } from '@nessie/db'
+import { channelInTeamWhere, isTeamGuest, NO_SELECTED_TEAM_ID } from '@nessie/db'
 import { canReadDashboardConversation } from '@nessie/dashboard'
+import { requestAdmissionFactsOf } from './request-admission-cache.js'
 
 /** Who is opening a thread, as a route resolves them from its request. */
 export type ThreadReader = {
@@ -139,6 +140,127 @@ export const readableThreadIds = async (
   return threads.flatMap((thread, index) => access[index] ? [thread.id] : [])
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+const isRealPrismaClient = (prisma: PrismaClient): boolean =>
+  typeof (prisma as { $executeRawUnsafe?: unknown }).$executeRawUnsafe === 'function'
+
+type OrdinaryThreadSqlRow = {
+  id: string
+  channelId: string
+  title: string | null
+  agentId: string | null
+  startedByUserId: string | null
+  metadata: Prisma.JsonValue
+  workKind: string | null
+  createdAt: Date
+  updatedAt: Date
+  dashboardId: string | null
+  organizationId: string
+  projectId: string | null
+  channelType: 'dm' | 'standard'
+  channelVisibility: ChannelVisibility
+  systemChannelType: ChannelSystemType | null
+  channelDeletedAt: Date | null
+  projectTeamId: string | null
+  projectAnchorInTeam: boolean
+  isMember: boolean
+  isProjectMember: boolean
+  hasEmailConversation: boolean
+}
+
+const findOrdinaryThreadByPk = async (
+  prisma: PrismaClient,
+  threadId: string,
+  reader: ThreadReader,
+): Promise<{
+  handled: boolean
+  thread: (Thread & { channel: CandidateRoom; emailConversation: { mailboxId: string } | null }) | null
+}> => {
+  if (!UUID_RE.test(threadId) || !UUID_RE.test(reader.userId)) {
+    return { handled: true, thread: null }
+  }
+  const effectiveTeamId = reader.teamId || NO_SELECTED_TEAM_ID
+  const rows = await prisma.$queryRaw<OrdinaryThreadSqlRow[]>(Prisma.sql`
+    SELECT
+      t.id, t.channel_id AS "channelId", t.title, t.agent_id AS "agentId",
+      t.started_by_user_id AS "startedByUserId", t.metadata, t.work_kind AS "workKind",
+      t.created_at AS "createdAt", t.updated_at AS "updatedAt",
+      c.dashboard_id AS "dashboardId", c.organization_id AS "organizationId",
+      c.project_id AS "projectId", c.type::text AS "channelType",
+      c.visibility::text AS "channelVisibility", c.system_channel_type::text AS "systemChannelType",
+      c.deleted_at AS "channelDeletedAt",
+      p.team_id AS "projectTeamId",
+      EXISTS (SELECT 1 FROM teams tm WHERE tm.project_id = p.id AND tm.id = ${effectiveTeamId}::uuid) AS "projectAnchorInTeam",
+      EXISTS (SELECT 1 FROM channel_members cm WHERE cm.channel_id = c.id AND cm.user_id = ${reader.userId}::uuid) AS "isMember",
+      EXISTS (SELECT 1 FROM project_members pm WHERE pm.project_id = p.id AND pm.user_id = ${reader.userId}::uuid) AS "isProjectMember",
+      EXISTS (SELECT 1 FROM email_conversations ec WHERE ec.thread_id = t.id) AS "hasEmailConversation"
+    FROM threads t
+    JOIN channels c ON c.id = t.channel_id
+    LEFT JOIN projects p ON p.id = c.project_id
+    WHERE t.id = ${threadId}::uuid
+  `)
+  const row = rows[0]
+  if (!row) return { handled: true, thread: null }
+  if (row.organizationId !== reader.organizationId || row.channelDeletedAt !== null) {
+    return { handled: true, thread: null }
+  }
+  // Integrated/email rooms keep the existing full live-authority resolution path.
+  if (
+    row.dashboardId !== null
+    || row.systemChannelType === 'client_channel'
+    || row.systemChannelType === 'agent_email'
+    || row.hasEmailConversation
+  ) {
+    return { handled: false, thread: null }
+  }
+  const projectInTeam = Boolean(
+    row.projectId && (row.projectTeamId === effectiveTeamId || (row.projectTeamId === null && row.projectAnchorInTeam)),
+  )
+  if (!projectInTeam) return { handled: true, thread: null }
+
+  const isPublicStandard = row.channelType === 'standard'
+    && row.systemChannelType === null
+    && row.channelVisibility === 'public'
+  if (!row.isMember && !isPublicStandard) return { handled: true, thread: null }
+
+  // Guest check: a DM member or project member already satisfies `channelInTeamWhere`.
+  // Otherwise, check live guest status (reusing request admission when available).
+  const satisfiedEvenForGuest = row.isProjectMember || (row.channelType === 'dm' && row.isMember)
+  if (!satisfiedEvenForGuest) {
+    const admitted = requestAdmissionFactsOf(reader.sourceActor)
+    const guest = admitted && admitted.teamId === effectiveTeamId && admitted.userId === reader.userId
+      ? admitted.isGuest
+      : await isTeamGuest(prisma, { teamId: effectiveTeamId, userId: reader.userId })
+    if (guest) return { handled: true, thread: null }
+  }
+  return {
+    handled: true,
+    thread: {
+      id: row.id,
+      channelId: row.channelId,
+      title: row.title,
+      agentId: row.agentId,
+      startedByUserId: row.startedByUserId,
+      metadata: row.metadata,
+      workKind: row.workKind,
+      createdAt: row.createdAt,
+      updatedAt: row.updatedAt,
+      channel: {
+        id: row.channelId,
+        dashboardId: row.dashboardId,
+        organizationId: row.organizationId,
+        projectId: row.projectId,
+        type: row.channelType,
+        visibility: row.channelVisibility,
+        systemChannelType: row.systemChannelType,
+        agentMailbox: null,
+      },
+      emailConversation: null,
+    },
+  }
+}
+
 export const findThreadForUser = async (
   prisma: PrismaClient,
   threadId: string,
@@ -162,6 +284,10 @@ export const findThreadForUser = async (
   }) | null
 > => {
   const reader: ThreadReader = { organizationId, sourceActor, teamId, uoaIdentity, userId }
+  if (isRealPrismaClient(prisma)) {
+    const fast = await findOrdinaryThreadByPk(prisma, threadId, reader)
+    if (fast.handled) return fast.thread
+  }
   const readableMailboxIds = await resolveReadableMailboxIds(prisma, { organizationId, teamId, userId })
   const thread = await prisma.thread.findFirst({
     where: { id: threadId, ...candidateThreadWhere(reader, readableMailboxIds) },

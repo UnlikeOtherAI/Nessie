@@ -8,6 +8,7 @@ import { indexingStatesFor } from './native-indexing-status.js'
 import { pageRowFactsFor } from './native-list-enrichment.js'
 import { readableSpaceIdsSqlForViewer } from './native-search-access.js'
 import { readableVersionSql } from './native-recent-pages.js'
+import { nativePageIdsWithUnreadableVersions } from './native-version-disclosure.js'
 import { clampLimit, encodeCursor, parseCursor } from './pagination.js'
 import type { KnowledgePageStatus } from './types.js'
 
@@ -41,6 +42,8 @@ export type ListLatestPagesInput = {
   projectId?: string
   cursor?: string
   limit?: number
+  /** When true, also filters out pages whose retained history contains unreadable versions in parallel. */
+  filterUnreadableVersions?: boolean
 }
 
 export type LatestPageRow = KnowledgeVirtualRow
@@ -65,6 +68,7 @@ type LatestSqlRow = {
   ownerAgentId: string | null
   spaceProjectId: string
   projectName: string | null
+  sharedByLink: boolean
 }
 
 export type HomeSpaceFacts = {
@@ -118,6 +122,9 @@ export const listNativeLatestPages = async (
   prisma: PrismaClient,
   input: ListLatestPagesInput,
 ): Promise<{ data: LatestPageRow[]; meta: { cursor: string | null; hasMore: boolean } }> => {
+  if (input.filterUnreadableVersions && input.disclosureViewer?.kind === 'denied') {
+    return { data: [], meta: { cursor: null, hasMore: false } }
+  }
   const limit = clampLatestLimit(input.limit)
   const spaceFilter = readableSpaceIdsSqlForViewer(input.organizationId, input.viewer)
   const versionFilter = readableVersionSql(input.disclosureViewer)
@@ -137,7 +144,11 @@ export const listNativeLatestPages = async (
            s.metadata AS "spaceMetadata",
            s.owner_agent_id AS "ownerAgentId",
            s.project_id AS "spaceProjectId",
-           pr.name AS "projectName"
+           pr.name AS "projectName",
+           EXISTS (
+             SELECT 1 FROM document_public_links l
+             WHERE l.page_id = p.id AND l.revoked_at IS NULL AND l.team_id IS NOT NULL
+           ) AS "sharedByLink"
     FROM knowledge_pages p
     JOIN knowledge_spaces s ON s.id = p.space_id
     LEFT JOIN agents a ON a.id = s.owner_agent_id
@@ -166,8 +177,8 @@ export const listNativeLatestPages = async (
   }
   if (page.length === 0) return { data: [], meta }
 
-  const [facts, indexing, paths] = await Promise.all([
-    pageRowFactsFor(prisma, page.map((row) => ({ id: row.id, kind: row.kind }))),
+  const [facts, indexing, paths, restricted] = await Promise.all([
+    pageRowFactsFor(prisma, page.map((row) => ({ id: row.id, kind: row.kind })), { includeShareCount: false }),
     indexingStatesFor(prisma, page.map((row) => ({
       id: row.id,
       kind: row.kind,
@@ -179,27 +190,38 @@ export const listNativeLatestPages = async (
       viewer: input.disclosureViewer ? { ...input.viewer, disclosureViewer: input.disclosureViewer } : input.viewer,
       pageIds: page.map(row => row.id),
     }),
+    input.filterUnreadableVersions && input.disclosureViewer
+      ? nativePageIdsWithUnreadableVersions(
+          prisma,
+          input.organizationId,
+          page.map((row) => row.id),
+          input.disclosureViewer,
+        )
+      : Promise.resolve(new Set<string>()),
   ])
 
-  const data = page.map((row) => ({
-    id: row.id,
-    kind: row.kind,
-    title: row.title,
-    status: row.status,
-    mime: facts.get(row.id)?.mime ?? null,
-    sizeBytes: facts.get(row.id)?.sizeBytes ?? null,
-    createdBy: row.createdBy,
-    createdAt: row.createdAt.toISOString(),
-    updatedAt: row.updatedAt.toISOString(),
-    indexing: indexing.get(row.id) ?? { state: 'not_indexed' as const, reason: 'empty' as const },
-    home: buildKnowledgeHome({
-      spaceId: row.spaceId,
-      spaceName: row.spaceName,
-      spaceMetadata: row.spaceMetadata,
-      ownerAgentId: row.ownerAgentId,
-      projectId: row.spaceProjectId,
-      projectName: row.projectName,
-    }, paths.get(row.id) ?? []),
-  }))
+  const data = page
+    .filter((row) => !restricted.has(row.id))
+    .map((row) => ({
+      id: row.id,
+      kind: row.kind,
+      title: row.title,
+      status: row.status,
+      mime: facts.get(row.id)?.mime ?? null,
+      sizeBytes: facts.get(row.id)?.sizeBytes ?? null,
+      createdBy: row.createdBy,
+      createdAt: row.createdAt.toISOString(),
+      updatedAt: row.updatedAt.toISOString(),
+      sharedByLink: row.sharedByLink === true,
+      indexing: indexing.get(row.id) ?? { state: 'not_indexed' as const, reason: 'empty' as const },
+      home: buildKnowledgeHome({
+        spaceId: row.spaceId,
+        spaceName: row.spaceName,
+        spaceMetadata: row.spaceMetadata,
+        ownerAgentId: row.ownerAgentId,
+        projectId: row.spaceProjectId,
+        projectName: row.projectName,
+      }, paths.get(row.id) ?? []),
+    }))
   return { data, meta }
 }

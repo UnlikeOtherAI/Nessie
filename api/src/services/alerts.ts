@@ -12,9 +12,10 @@ import {
 
 import type { UserAlertRecord } from '../contracts/alerts.js'
 import { readVisibleAlertPage } from './alert-page.js'
-import { alertInclude, alertProjectId, budgetScopeNamesFor, mapAlertRecord,
+import { alertInclude, alertIncludeForKinds, alertProjectId, budgetScopeNamesFor, mapAlertRecord,
   type AlertWithRelations } from './alert-record-mapping.js'
 import { consumeAlertReaderAuthority, type AlertReader, type AlertReaderInput } from './alert-reader-authority.js'
+import { requestAdmissionFactsOf } from './request-admission-cache.js'
 import type { UserAlertReaderAuthority } from '@nessie/db'
 
 type ReaderInput = AlertReaderInput & {
@@ -67,15 +68,23 @@ const alertReadScope = async (
   ])
   const currentAuthority = reader.currentAuthority && billing ? { ...reader.currentAuthority, ...billing }
     : reader.currentAuthority
-  const visible: Prisma.UserAlertWhereInput = {
+  const admitted = requestAdmissionFactsOf(input.sourceActor)
+  const viewerIsGuest = admitted && admitted.teamId === input.teamId && admitted.userId === input.userId
+    ? admitted.isGuest
+    : undefined
+  const visibleForKinds = (kinds: readonly UserAlertKind[]): Prisma.UserAlertWhereInput => ({
     AND: [
-      visibleUserAlertWhere({ ...input, currentAuthority, onlyKinds: presentKinds }),
+      visibleUserAlertWhere({
+        ...input, currentAuthority, onlyKinds: kinds,
+        ...(viewerIsGuest !== undefined ? { viewerIsGuest } : {}),
+      }),
       sectionFilter,
       announcementVisibilityWhere(reader.currentTeamIds),
       ...(unreadOnly ? [{ readAt: null }] : []),
     ],
-  }
-  return { recipient, visible, presentKinds }
+  })
+  const visible = visibleForKinds(presentKinds)
+  return { recipient, visible, visibleForKinds, presentKinds }
 }
 
 export const listUserAlerts = async (
@@ -114,15 +123,64 @@ export const listUserAlerts = async (
   }
   // The total is counted against the same filters before the cursor is applied;
   // run it alongside the page read when requested so both share one round trip.
+  // Evaluating each alert kind in its own small query avoids PostgreSQL
+  // planning one large multi-kind OR across unrelated relations.
   const [total, rows] = await Promise.all([
-    input.includeTotal ? prisma.userAlert.count({ where: scope.visible }) : Promise.resolve(undefined),
+    input.includeTotal
+      ? (scope.presentKinds.length > 1
+          ? Promise.all(scope.presentKinds.map((kind) =>
+              prisma.userAlert.count({ where: scope.visibleForKinds([kind]) }),
+            )).then((counts) => counts.reduce((sum, count) => sum + count, 0))
+          : prisma.userAlert.count({ where: scope.visible }))
+      : Promise.resolve(undefined),
     readVisibleAlertPage(prisma, {
       recipient: scope.recipient,
       visible: scope.visible,
       cursor: parsed,
       backwards: input.direction === 'backward',
       take: limit + 1,
-      read: (where, orderBy) => prisma.userAlert.findMany({ where, orderBy, include: alertInclude }),
+      read: async (where, orderBy, candidates) => {
+        const byKind = new Map<UserAlertKind, string[]>()
+        let allHaveKind = candidates.length > 0
+        for (const candidate of candidates) {
+          if (!candidate.kind) {
+            allHaveKind = false
+            break
+          }
+          const ids = byKind.get(candidate.kind)
+          if (ids) ids.push(candidate.id)
+          else byKind.set(candidate.kind, [candidate.id])
+        }
+        if (!allHaveKind || byKind.size === 0) {
+          return prisma.userAlert.findMany({
+            where,
+            orderBy,
+            include: alertIncludeForKinds(scope.presentKinds),
+          }) as Promise<AlertWithRelations[]>
+        }
+        if (byKind.size === 1) {
+          const [kind, ids] = [...byKind.entries()][0]!
+          return prisma.userAlert.findMany({
+            where: { AND: [scope.visibleForKinds([kind]), { id: { in: ids } }] },
+            orderBy,
+            include: alertIncludeForKinds([kind]),
+          }) as Promise<AlertWithRelations[]>
+        }
+        const groups = await Promise.all([...byKind.entries()].map(([kind, ids]) =>
+          prisma.userAlert.findMany({
+            where: { AND: [scope.visibleForKinds([kind]), { id: { in: ids } }] },
+            include: alertIncludeForKinds([kind]),
+          }) as Promise<AlertWithRelations[]>,
+        ))
+        const byId = new Map<string, AlertWithRelations>()
+        for (const group of groups) {
+          for (const row of group) byId.set(row.id, row)
+        }
+        return candidates.flatMap((candidate) => {
+          const row = byId.get(candidate.id)
+          return row ? [row] : []
+        })
+      },
     }),
   ])
 
@@ -187,26 +245,57 @@ export const getAttentionSummary = async (
 }> => {
   const scope = await alertReadScope(prisma, input, true)
   // Only Board and Docs badges need individual alert ids for their version stamps.
-  if (!scope || !scope.presentKinds.includes('task_assigned') && !scope.presentKinds.includes('knowledge_published')) {
+  if (!scope) {
     return {
       assignedWork: { projects: {}, total: 0, versions: {} },
       knowledge: { projects: {}, total: 0, versions: {} },
-      unreadCount: scope ? await prisma.userAlert.count({ where: scope.visible }) : 0,
+      unreadCount: 0,
     }
   }
-  // One pass over the visibility predicate answers both the unread count and
-  // the two surface sections: every unread visible row, by id, kind and project.
-  const rows = await prisma.userAlert.findMany({
-    where: scope.visible,
-    select: { id: true, kind: true, projectId: true, task: alertInclude.task },
-  })
+  type SummaryAlertRow = {
+    id: string
+    kind: UserAlertKind
+    projectId: string | null
+    task?: { projectId: string | null } | null
+  }
+  const summaryRows: SummaryAlertRow[] = []
+  let unreadCount = 0
+  if (scope.presentKinds.length === 1) {
+    const kind = scope.presentKinds[0]!
+    if (kind === 'task_assigned' || kind === 'knowledge_published') {
+      const rows = await prisma.userAlert.findMany({
+        where: scope.visible,
+        select: { id: true, kind: true, projectId: true, ...(kind === 'task_assigned' ? { task: alertInclude.task } : {}) },
+      })
+      summaryRows.push(...rows)
+      unreadCount = rows.length
+    } else {
+      unreadCount = await prisma.userAlert.count({ where: scope.visible })
+    }
+  } else {
+    const results = await Promise.all(scope.presentKinds.map(async (kind) => {
+      const where = scope.visibleForKinds([kind])
+      if (kind === 'task_assigned' || kind === 'knowledge_published') {
+        const rows = await prisma.userAlert.findMany({
+          where,
+          select: { id: true, kind: true, projectId: true, ...(kind === 'task_assigned' ? { task: alertInclude.task } : {}) },
+        })
+        return { count: rows.length, rows }
+      }
+      return { count: await prisma.userAlert.count({ where }), rows: [] as typeof summaryRows }
+    }))
+    for (const result of results) {
+      unreadCount += result.count
+      if (result.rows.length > 0) summaryRows.push(...result.rows)
+    }
+  }
   const assignedWork: AttentionSummaryAccumulator = {
     projects: {}, total: 0, versions: {}, alertIds: {},
   }
   const knowledge: AttentionSummaryAccumulator = {
     projects: {}, total: 0, versions: {}, alertIds: {},
   }
-  for (const row of rows) {
+  for (const row of summaryRows) {
     if (row.kind !== 'task_assigned' && row.kind !== 'knowledge_published') continue
     const category = row.kind === 'task_assigned' ? assignedWork : knowledge
     category.total += 1
@@ -220,7 +309,7 @@ export const getAttentionSummary = async (
   return {
     assignedWork: finalizeAttentionSummary(assignedWork),
     knowledge: finalizeAttentionSummary(knowledge),
-    unreadCount: rows.length,
+    unreadCount,
   }
 }
 

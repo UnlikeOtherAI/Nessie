@@ -1,4 +1,4 @@
-import type { Prisma, PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient, UserAlertKind } from '@prisma/client'
 import {
   AgentStoreAlertReasonSchema, ScheduledTriggerFailureSchema, ClientsAttentionSummarySchema,
   ConnectionHealthAlertMetadataSchema, ExecutorFolderSyncAlertSummarySchema, ExecutorSessionAlertMetadataSchema,
@@ -42,7 +42,56 @@ export const alertInclude = {
   safeguardingCase: { select: { id: true } },
 } satisfies Prisma.UserAlertInclude
 
-export type AlertWithRelations = Prisma.UserAlertGetPayload<{ include: typeof alertInclude }>
+export const alertIncludeForKinds = (kinds: readonly UserAlertKind[]): Prisma.UserAlertInclude => {
+  const present = new Set<UserAlertKind>(kinds)
+  return {
+    message: alertInclude.message,
+    channel: alertInclude.channel,
+    actorUser: alertInclude.actorUser,
+    actorAgent: alertInclude.actorAgent,
+    ...(present.has('task_assigned') ? { task: alertInclude.task } : {}),
+    ...(present.has('automatic_membership_health')
+      ? { automaticMembershipRule: alertInclude.automaticMembershipRule } : {}),
+    ...(present.has('trigger_machine_access') ? { trigger: alertInclude.trigger } : {}),
+    ...(present.has('budget_alert') ? { budgetAlert: alertInclude.budgetAlert } : {}),
+    ...(present.has('clients_attention')
+      ? { commsEndpoint: alertInclude.commsEndpoint, commsConversation: alertInclude.commsConversation } : {}),
+    ...(present.has('deep_crm_tools_changed') || present.has('deep_crm_sync_health')
+      ? { productTeamEnablement: alertInclude.productTeamEnablement } : {}),
+    ...(present.has('agent_store') ? { agentListingVersion: alertInclude.agentListingVersion } : {}),
+    ...(present.has('executor_session') ? { executorHostSession: alertInclude.executorHostSession } : {}),
+    ...(present.has('supervisor_concern') ? { supervisorConcern: alertInclude.supervisorConcern } : {}),
+    ...(present.has('safeguarding_case') ? { safeguardingCase: alertInclude.safeguardingCase } : {}),
+  }
+}
+
+export type AlertWithRelations = Omit<
+  Prisma.UserAlertGetPayload<{ include: typeof alertInclude }>,
+  | 'task'
+  | 'automaticMembershipRule'
+  | 'trigger'
+  | 'budgetAlert'
+  | 'commsEndpoint'
+  | 'commsConversation'
+  | 'productTeamEnablement'
+  | 'agentListingVersion'
+  | 'executorHostSession'
+  | 'supervisorConcern'
+  | 'safeguardingCase'
+> & Partial<Pick<
+  Prisma.UserAlertGetPayload<{ include: typeof alertInclude }>,
+  | 'task'
+  | 'automaticMembershipRule'
+  | 'trigger'
+  | 'budgetAlert'
+  | 'commsEndpoint'
+  | 'commsConversation'
+  | 'productTeamEnablement'
+  | 'agentListingVersion'
+  | 'executorHostSession'
+  | 'supervisorConcern'
+  | 'safeguardingCase'
+>>
 
 export const alertProjectId = (alert: Pick<AlertWithRelations, 'kind' | 'projectId' | 'task'>) =>
   alert.kind === 'task_assigned' ? alert.task?.projectId ?? null : alert.projectId ?? null
