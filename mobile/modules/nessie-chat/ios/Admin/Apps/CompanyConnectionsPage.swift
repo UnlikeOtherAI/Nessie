@@ -187,8 +187,8 @@ struct CompanyLockedApps: View {
 
   @ViewBuilder private func row(_ app: ChatValue) -> some View {
     let count = app["connectionCount"].count
-    var lines = app["locks"].items.map { AppLockCopy.sentence($0, names: names) }
-    if count > 0 { lines.append(AppsText.adminPlural("apps.locks.accountsConnected", count)) }
+    let lines = app["locks"].items.map { AppLockCopy.sentence($0, names: names) }
+      + (count > 0 ? [AppsText.adminPlural("apps.locks.accountsConnected", count)] : [])
     NessieSection {
       NessieListRow(
         app["displayName"].text, subtitle: lines.joined(separator: "\n"), accessory: .chevron,

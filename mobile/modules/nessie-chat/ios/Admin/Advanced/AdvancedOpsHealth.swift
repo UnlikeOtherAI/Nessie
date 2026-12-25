@@ -8,7 +8,8 @@ struct AdvancedOpsHealthScreen: View {
 
   var body: some View {
     AdminScreen(
-      title: adminText("operations.health.title"), path: session.route.path, onRefresh: { actions.refresh() }
+      title: adminText("operations.health.title"), path: session.route.path,
+      onRefresh: { await actions.refresh() }
     ) {
       AdvancedText(adminText("operations.health.description"))
       AdvancedButton(adminText("operations.health.refresh"), icon: .refresh) { actions.refresh() }

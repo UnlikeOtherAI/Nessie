@@ -72,7 +72,8 @@ struct AdvancedSkillsScreen: View {
 
   var body: some View {
     AdminScreen(
-      title: adminText("platformSkills.title"), path: session.route.path, onRefresh: { actions.refresh() }
+      title: adminText("platformSkills.title"), path: session.route.path,
+      onRefresh: { await actions.refresh() }
     ) {
       AdvancedRead(
         key: "categories", version: actions.version, failure: adminText("platformSkills.loadError"),

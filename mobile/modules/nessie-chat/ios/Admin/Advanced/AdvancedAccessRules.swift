@@ -90,7 +90,7 @@ struct AdvancedAccessRulesScreen: View {
   var body: some View {
     AdminScreen(
       title: adminText("operations.rootPages.accessRulesTitle"), path: session.route.path,
-      onRefresh: { actions.refresh() }
+      onRefresh: { await actions.refresh() }
     ) {
       AdvancedText(adminText("operations.policy.defaultRulesDescription"))
       AdvancedButton(adminText("operations.policy.createTitle"), variant: .primary) { creating = true }

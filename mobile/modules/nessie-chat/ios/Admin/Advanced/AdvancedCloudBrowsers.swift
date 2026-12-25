@@ -14,7 +14,7 @@ struct AdvancedCloudBrowsersScreen: View {
   var body: some View {
     AdminScreen(
       title: adminText("browserCloud.platform.title"), path: session.route.path,
-      onRefresh: { actions.refresh() }
+      onRefresh: { await actions.refresh() }
     ) {
       AdvancedNotice(adminText("browserCloud.platform.operatorHelp"))
       AdvancedOutcome(actions: actions)

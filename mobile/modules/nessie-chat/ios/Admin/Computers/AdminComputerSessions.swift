@@ -11,7 +11,7 @@ private struct AdminComputerSessionList<Content: View>: View {
 
   var body: some View {
     List { content }
-      .refreshable { await refresh() }
+      .refreshable { refresh() }
       .navigationTitle(title)
       .navigationBarTitleDisplayMode(.inline)
       .nessieTheme(palette.conversationTheme)

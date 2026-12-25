@@ -201,7 +201,7 @@ struct AdminAgentPublishReview: View {
       AdminAgentField(adminText("agentStore.publish.audienceHeading")) {
         NessieSelect(
           adminText("agentStore.publish.audienceHeading"),
-          selection: Binding(get: { audience }, set: { if let next = $0 { offer(next, audience) } }),
+          selection: Binding(get: { audience }, set: { offer($0, audience) }),
           options: audiences.map { NessieOption($0, AdminAgentStoreWords.audience($0)) }
         )
         .disabled(actions.busy != nil)

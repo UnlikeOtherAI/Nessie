@@ -11,7 +11,8 @@ struct AdvancedPushScreen: View {
 
   var body: some View {
     AdminScreen(
-      title: adminText("settings.push.title"), path: session.route.path, onRefresh: { actions.refresh() }
+      title: adminText("settings.push.title"), path: session.route.path,
+      onRefresh: { await actions.refresh() }
     ) {
       AdvancedRead(
         key: "push", version: actions.version, failure: adminText("common.forms.actionFailed"),

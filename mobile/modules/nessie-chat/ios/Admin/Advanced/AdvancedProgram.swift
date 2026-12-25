@@ -12,7 +12,7 @@ struct AdvancedProgram: View {
   var body: some View {
     AdminScreen(
       title: name ?? adminText("settings.pairedAgents.program"), path: session.route.path,
-      onRefresh: { actions.refresh() }
+      onRefresh: { await actions.refresh() }
     ) {
       NessieSection {
         NessieListRow(

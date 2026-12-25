@@ -187,8 +187,7 @@ struct SendGrantsBlock: View {
   }
 
   @ViewBuilder private var addForm: some View {
-    var options = [NessieOption("", adminText("settingsConnections.send.chooseAgent"))]
-    options += available.map {
+    let options = [NessieOption("", adminText("settingsConnections.send.chooseAgent"))] + available.map {
       NessieOption($0.id, appsAgentName($0["name"].text, visibility: $0["visibility"].text))
     }
     NessieFormField(adminText("settingsConnections.send.agent")) {

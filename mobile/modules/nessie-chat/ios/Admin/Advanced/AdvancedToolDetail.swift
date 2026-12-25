@@ -17,7 +17,7 @@ struct AdvancedToolDetail: View {
   var body: some View {
     AdminScreen(
       title: name ?? adminText("workflowTools.detail.title"), path: session.route.path,
-      onRefresh: { actions.refresh() }
+      onRefresh: { await actions.refresh() }
     ) {
       if session.viewer.isOwnerOrAdmin {
         AdvancedRead(

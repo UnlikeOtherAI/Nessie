@@ -204,7 +204,9 @@ enum OrgPhoneForm {
   }
 
   /// What this business already said for a question: its latest answer elsewhere, else its saved details.
-  static func known(_ key: String, _ business: ChatValue, _ desk: OrgPhoneDesk, except id: String) -> String? {
+  @MainActor static func known(
+    _ key: String, _ business: ChatValue, _ desk: OrgPhoneDesk, except id: String
+  ) -> String? {
     let earlier = desk.applications.filter { $0["businessId"].text == business.id && $0.id != id }
       .sorted { $0["updatedAt"].text > $1["updatedAt"].text }.map { $0["fields"][key].text }
     let facts = [

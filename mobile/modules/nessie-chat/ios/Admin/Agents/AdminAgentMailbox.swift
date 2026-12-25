@@ -253,7 +253,7 @@ private struct AdminAgentMailThread: View {
     AdminAgentField(adminText("mailConnections.mail.conversation")) {
       NessieSelect(
         adminText("mailConnections.mail.conversation"),
-        selection: Binding(get: { message.id }, set: { if let next = $0 { chosen = next } }),
+        selection: Binding(get: { message.id }, set: { chosen = $0 }),
         options: messages.reversed().map { row in
           let name = row["fromName"].text
           return NessieOption(

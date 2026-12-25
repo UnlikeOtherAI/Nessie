@@ -71,7 +71,8 @@ struct AdvancedToolsScreen: View {
 
   var body: some View {
     AdminScreen(
-      title: adminText("workflowTools.page.advanced"), path: session.route.path, onRefresh: { actions.refresh() }
+      title: adminText("workflowTools.page.advanced"), path: session.route.path,
+      onRefresh: { await actions.refresh() }
     ) {
       VStack(alignment: .leading, spacing: NessieSpace.s16) {
         AdvancedChoice(

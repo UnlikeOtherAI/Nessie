@@ -151,9 +151,9 @@ import Foundation
           do {
             try await session.post(path, ["authorize": !isOn, "expectedScope": scope])
           } catch {
-            weeklyRefused = true
+            self.weeklyRefused = true
           }
-          await weekly.reload(session)
+          await self.weekly.reload(session)
         }
       })]
     if weeklyRefused {

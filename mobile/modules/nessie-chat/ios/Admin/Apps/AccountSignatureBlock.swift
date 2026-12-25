@@ -182,7 +182,7 @@ struct AccountSignatureBlock: View {
     .nessiePageMargin()
   }
 
-  @ViewBuilder private func preview(_ settings: ChatValue, person: ChatValue?) -> some View {
+  private func previewValues(_ settings: ChatValue, person: ChatValue?) -> [String: String] {
     var values: [String: String] = ["EMAIL": address]
     if let person {
       values.merge(personValues) { _, new in new }
@@ -192,6 +192,11 @@ struct AccountSignatureBlock: View {
       values["POSITION"] = settings["agentSubtitle"].appsText
         ?? adminText("emailSignatures.mailbox.subtitleDefault")
     }
+    return values
+  }
+
+  @ViewBuilder private func preview(_ settings: ChatValue, person: ChatValue?) -> some View {
+    let values = previewValues(settings, person: person)
     let title = adminText("emailSignatures.mailbox.previewTitle")
     let who = person.map {
       adminText("emailSignatures.mailbox.previewPerson", ["name": personName($0)])

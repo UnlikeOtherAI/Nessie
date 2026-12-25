@@ -87,13 +87,17 @@ struct AdminAgentConversations: View {
     }
   }
 
+  private func mixedEntries() -> [Listed] {
+    let spoken = list.chatRows.filter { !history || !$0["isGeneral"].yes || $0["lastActivityAt"] != .null }
+    let chatItems = spoken.map { Listed(item: $0, exchange: false) }
+    let exchangeItems = exchanges.rows.map { Listed(item: $0, exchange: true) }
+    return (chatItems + exchangeItems).sorted { $0.at == $1.at ? $0.id < $1.id : $0.at > $1.at }
+  }
+
   @ViewBuilder private var chats: some View {
     let part: ConversationListPart = history ? .chats : .ordinary
     let pages = list.chats
-    let spoken = list.chatRows.filter { !history || !$0["isGeneral"].yes || $0["lastActivityAt"] != .null }
-    let mixed = (spoken.map { Listed(item: $0, exchange: false) }
-      + exchanges.rows.map { Listed(item: $0, exchange: true) })
-      .sorted { $0.at == $1.at ? $0.id < $1.id : $0.at > $1.at }
+    let mixed = mixedEntries()
     let deeper = pages.cursor != nil || exchanges.hasMore
     let failed = pages.failed || exchanges.failed
     if !mixed.isEmpty || deeper || failed {

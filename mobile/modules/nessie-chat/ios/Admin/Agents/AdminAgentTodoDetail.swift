@@ -139,7 +139,7 @@ private struct AdminAgentTodoView: View {
       AdminAgentField(adminText("agents.todos.instances.channelForRun")) {
         NessieSelect(
           adminText("agents.todos.instances.channelForRun"),
-          selection: Binding(get: { target.id }, set: { room = $0 ?? "" }),
+          selection: Binding(get: { target.id }, set: { room = $0 }),
           options: rooms.map { NessieOption($0.id, "#" + $0["label"].text) })
       }
       AdminAgentButton(
@@ -168,7 +168,7 @@ private struct AdminAgentTodoView: View {
         AdminAgentField(label) {
           NessieSelect(
             label,
-            selection: Binding(get: { status }, set: { if let next = $0, next != status { move(step, next) } }),
+            selection: Binding(get: { status }, set: { if $0 != status { move(step, $0) } }),
             options: AdminAgentTodoRules.statuses.map {
               NessieOption($0, adminText("agents.todos.stepStatus." + $0))
             })
@@ -363,7 +363,7 @@ private struct AdminAgentTodoRepeat: View {
       AdminAgentField(adminText("agents.todos.scheduleChannel")) {
         NessieSelect(
           adminText("agents.todos.scheduleChannel"),
-          selection: Binding(get: { target.id }, set: { room = $0 ?? "" }),
+          selection: Binding(get: { target.id }, set: { room = $0 }),
           options: rooms.map { NessieOption($0.id, $0["label"].text) })
       }
       AdminAgentField(adminText("agents.todos.scheduleEveryHours"), required: true) {

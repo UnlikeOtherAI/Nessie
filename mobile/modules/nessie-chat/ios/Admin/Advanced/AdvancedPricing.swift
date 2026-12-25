@@ -13,7 +13,8 @@ struct AdvancedPricingScreen: View {
 
   var body: some View {
     AdminScreen(
-      title: adminText("opsBudget.pricing.title"), path: session.route.path, onRefresh: { actions.refresh() }
+      title: adminText("opsBudget.pricing.title"), path: session.route.path,
+      onRefresh: { await actions.refresh() }
     ) {
       AdvancedButton(adminText("opsBudget.pricing.addPrice"), variant: .primary) { adding = true }
       AdvancedButton(

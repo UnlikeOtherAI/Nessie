@@ -17,7 +17,8 @@ struct AdvancedAnnouncementsScreen: View {
 
   var body: some View {
     AdminScreen(
-      title: adminText("announcements.title"), path: session.route.path, onRefresh: { actions.refresh() }
+      title: adminText("announcements.title"), path: session.route.path,
+      onRefresh: { await actions.refresh() }
     ) {
       NessieTabStrip(selection: $tab, tabs: [
         NessieTab("strip", adminText("announcements.stripTab")),

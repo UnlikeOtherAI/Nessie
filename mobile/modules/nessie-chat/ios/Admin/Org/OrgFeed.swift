@@ -58,8 +58,8 @@ struct OrgFeed<Content: View>: View {
     let asked = path
     let cursor = next
     older.run(message: { _ in failure }) {
-      let next = asked + (asked.contains("?") ? "&" : "?") + "cursor=" + orgQuery(cursor)
-      let answer = page(try await session.page(next))
+      let nextPath = asked + (asked.contains("?") ? "&" : "?") + "cursor=" + orgQuery(cursor)
+      let answer = page(try await session.page(nextPath))
       guard asked == path, cursor == next else { return }
       let sent = Set(answer.rows.map { $0[key].text })
       rows = rows.filter { !sent.contains($0[key].text) } + answer.rows
