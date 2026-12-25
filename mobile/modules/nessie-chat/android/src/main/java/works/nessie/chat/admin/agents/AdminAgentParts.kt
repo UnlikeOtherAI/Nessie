@@ -177,6 +177,8 @@ internal fun AdminAgentLoad(
     /** Seconds between quiet reads, for what changes by itself. */
     poll: Int? = null,
     failure: String? = null,
+    /** Says what a refusal means, where its code says more than its words. */
+    explain: ((PageFailure) -> String)? = null,
     /** Draws nothing until there is an answer, for a part the screen can do without. */
     quiet: Boolean = false,
     /** What to say when there is no such thing, or not for this reader. */
@@ -184,6 +186,7 @@ internal fun AdminAgentLoad(
     content: @Composable (JSONObject) -> Unit,
 ) {
     var attempt by remember(path) { mutableIntStateOf(0) }
+    var said by remember(path) { mutableStateOf<String?>(null) }
     val presented = LocalPagePresented.current
     if (poll != null) {
         LaunchedEffect(path, presented) {
@@ -197,6 +200,7 @@ internal fun AdminAgentLoad(
         try {
             session.envelope(path)
         } catch (error: PageFailure) {
+            said = explain?.invoke(error)
             if (missing == null || error.agentStatus != 404) throw error
             JSONObject().put(GONE, true)
         }
@@ -207,7 +211,7 @@ internal fun AdminAgentLoad(
         value != null -> content(value)
         quiet -> Unit
         read.failed -> NessieErrorState(
-            failure ?: session.adminText("common.forms.actionFailed"), layout = NessieStateLayout.Inline,
+            said ?: failure ?: session.adminText("common.forms.actionFailed"), layout = NessieStateLayout.Inline,
             onRetry = { attempt++ },
         )
         else -> NessieSkeleton(count = 3)
@@ -237,16 +241,26 @@ internal fun AdminAgentFeed(
     path: String,
     version: Int = 0,
     failure: String? = null,
+    /** Says what a refusal means, where its code says more than its words. */
+    explain: ((PageFailure) -> String)? = null,
     slice: (JSONObject) -> AdminAgentSlice = AdminAgentSlice::of,
     content: @Composable ColumnScope.(List<JSONObject>) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     val refused = failure ?: session.adminText("common.forms.actionFailed")
     var attempt by remember(path) { mutableIntStateOf(0) }
+    var said by remember(path) { mutableStateOf<String?>(null) }
     var further by remember(path) { mutableStateOf<List<JSONObject>>(emptyList()) }
     var next by remember(path) { mutableStateOf<String?>(null) }
     var paging by remember(path) { mutableStateOf<NessiePagingState>(NessiePagingState.More) }
-    val read = readPage(path, version + attempt) { session.envelope(path) }
+    val read = readPage(path, version + attempt) {
+        try {
+            session.envelope(path)
+        } catch (error: PageFailure) {
+            said = explain?.invoke(error)
+            throw error
+        }
+    }
     val value = read.value
     val first = remember(value) { value?.let(slice) }
     LaunchedEffect(value) {
@@ -275,13 +289,16 @@ internal fun AdminAgentFeed(
                             } catch (gone: CancellationException) {
                                 throw gone
                             } catch (error: Exception) {
-                                NessiePagingState.Failed(session.errorMessage(error, refused))
+                                NessiePagingState.Failed(
+                                    (error as? PageFailure)?.let { explain?.invoke(it) }
+                                        ?: session.errorMessage(error, refused),
+                                )
                             }
                         }
                     }
                 })
             }
-            read.failed -> NessieErrorState(refused, layout = NessieStateLayout.Inline, onRetry = { attempt++ })
+            read.failed -> NessieErrorState(said ?: refused, layout = NessieStateLayout.Inline, onRetry = { attempt++ })
             else -> NessieSkeleton(count = 5)
         }
     }
