@@ -344,7 +344,7 @@ enum NativeDeltaPolicy {
         || sub == "pairing-pending" || sub == "monitor" {
         return true
       }
-      if parts.count >= 6 && parts[3] == "dev" && parts[4] == "work" && parts.count >= 7 && parts[6] == "log" {
+      if parts.count >= 6 && parts[3] == "dev" && parts[4] == "work" {
         return true
       }
     }

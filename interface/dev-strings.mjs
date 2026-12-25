@@ -28,7 +28,7 @@ const FOREIGN = [
 for (const key of ['description', 'email', 'add', 'remove', 'error', 'loading', 'loadError', 'private', 'doorway']) {
   FOREIGN.push(['executors', 'sharing.' + key])
 }
-FOREIGN.push(['executors', 'catalog.source'], ['executors', 'localT3.untitled'],
+FOREIGN.push(['workflows', 'v2.ticket'], ['executors', 'catalog.source'], ['executors', 'localT3.untitled'],
   ...['waiting', 'paused', 'empty', 'serviceOnly'].map(key => ['executors', 'localT3.' + key]),
   ['executors', 'catalog.more'],
   ...['more', 'show'].map(key => ['executors', 'localT3.' + key]),
