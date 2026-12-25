@@ -21,7 +21,8 @@
       "Un buzón de equipo desde el que enviar, conectado en <strong>Admin</strong> › <strong>Direcciones de correo</strong>. Las respuestas vuelven a él.",
       "Una lista de contactos en el equipo seleccionado. Consulta <lists>Contactos y el CRM</lists>. Comprueba que puedes leer los destinatarios y enviar desde el buzón antes de programar una campaña.",
       "Tu dirección postal en <strong>Boletín</strong> › <strong>Ajustes</strong> › <strong>Envío</strong>. Aparece en el pie de cada correo.",
-      "También puedes gestionar las direcciones de envío directamente desde la configuración del boletín."
+      "También puedes gestionar las direcciones de envío directamente desde la configuración del boletín.",
+      "Si no hay ningún remitente disponible, conecta un buzón desde el borrador o el formulario de suscripción."
     ]
   },
   "designs": {
@@ -47,7 +48,7 @@
   "designPreview": {
     "title": "Elige sus colores y fuentes",
     "text": [
-      "Un diseño abierto muestra sus pares de fuentes en una fila sobre el correo y sus combinaciones de colores como una columna de puntos a la derecha. Pulsa uno para ver cómo cambia el correo. <strong>Imágenes</strong> cambia el sector y, en una pantalla ancha, <strong>Escritorio</strong> y <strong>Teléfono</strong> muestran el correo con uno u otro ancho. <strong>Todos los diseños</strong> vuelve a la lista."
+      "Un diseño abierto muestra sus pares de fuentes en una fila sobre el correo y sus combinaciones de colores como una columna de puntos a la derecha. Pulsa uno para ver cómo cambia el correo. <strong>Imágenes</strong> cambia el sector y, en una pantalla ancha, <strong>Escritorio</strong> y <strong>Teléfono</strong> muestran el correo con uno u otro ancho. <strong>Todos los diseños</strong> vuelve a la lista. En las apps para iPhone, iPad y Android, elige en las listas <strong>Colores</strong> y <strong>Tipografías</strong> que hay encima del correo."
     ],
     "figure": {
       "alt": "Un diseño de boletín abierto en grande, con cuatro pares de fuentes encima, seis puntos de color en su borde derecho y un botón Usar este diseño.",
@@ -93,7 +94,8 @@
     "text": [
       "El editor tiene 31 bloques en seis grupos. Arrastra uno al correo, o púlsalo para añadirlo después del bloque que tengas seleccionado. Selecciona un bloque en el correo para cambiar su texto y sus ajustes.",
       "En un bloque de texto, selecciona las palabras y usa la barra de herramientas para darles formato o añadir un enlace.",
-      "En el teléfono, desliza la vista previa de escritorio hacia los lados para ver todo el ancho del correo.",
+      "En el navegador de un teléfono, desliza hacia los lados la vista previa de escritorio para ver todo el ancho del correo. En las apps para iPhone, iPad y Android, <strong>Escritorio</strong> muestra todo el ancho, reducido para que quepa.",
+      "En las apps para iPhone, iPad y Android editas sobre el propio correo. Toca un bloque para seleccionarlo y escribe en los títulos, el texto y los botones allí donde están. El signo más situado encima o debajo de un bloque seleccionado añade otro en ese lugar. Mantén pulsado un bloque y arrástralo para moverlo, o usa la barra de la parte inferior de la pantalla: <strong>Deshacer</strong>, <strong>Rehacer</strong>, <strong>Subir</strong>, <strong>Bajar</strong> y <strong>Editar</strong> para los ajustes del bloque. El menú de la barra duplica o elimina el bloque y lo mueve a la tarjeta, las columnas o la franja contigua. <strong>Esquema</strong> muestra todos los bloques y, al tocar uno, se abren sus ajustes.",
       "Si otra persona ha editado el borrador, carga la versión más reciente. Confirma solo si quieres descartar los cambios sin guardar.",
       "Si tu equipo aún no ha elegido una carpeta de imágenes, abre la configuración del boletín desde el editor y elige una."
     ],
@@ -155,7 +157,9 @@
     "title": "Mira cómo le fue a una campaña",
     "text": [
       "Abre una campaña enviada. <strong>Resumen</strong> muestra cuántos la abrieron, pulsaron, se dieron de baja y rebotaron, cada cifra frente a tu media, las primeras 24 horas, qué enlaces se pulsaron y por qué se fue la gente. <strong>Destinatarios</strong> enumera a cada persona y lo que hizo, y <strong>Mostrar</strong> lo acota a, por ejemplo, quienes no lo abrieron.",
-      "<strong>Reenviar…</strong> envía de nuevo la campaña a las personas que se unieron a la lista después, o a quienes no la abrieron. <strong>Boletín</strong> › <strong>Rendimiento</strong> compara todas tus campañas en un periodo que elijas."
+      "<strong>Reenviar…</strong> envía de nuevo la campaña a las personas que se unieron a la lista después, o a quienes no la abrieron. <strong>Boletín</strong> › <strong>Rendimiento</strong> compara todas tus campañas en un periodo que elijas.",
+      "Despliega un destinatario para consultar los detalles de entrega o abrir su ficha de contacto.",
+      "Abre una campaña programada para revisar los destinatarios y enviarte un correo de prueba. Desde el informe original, abre un reenvío para ver quién se encarga del seguimiento."
     ],
     "figure": {
       "alt": "El informe de una campaña enviada, con mosaicos de abiertos, pulsados, bajas y rebotes, y un gráfico de las primeras 24 horas.",
@@ -174,10 +178,11 @@
       "Ve a <strong>Boletín</strong> › <strong>Formularios de suscripción</strong> y pulsa <strong>Nuevo formulario de suscripción</strong>.",
       "Elige la lista a la que se unen las personas en <strong>Las personas se unen a</strong> —o deja que el formulario tenga su propia lista nueva— y el <strong>Idioma</strong>. Pulsa <strong>Crear formulario</strong>.",
       "En la pestaña <strong>Formulario</strong>, escribe lo que dice el formulario, añade un campo de nombre o apellido si quieres uno, elige un <strong>Aspecto</strong> y selecciona el buzón desde el que llega el correo de confirmación.",
-      "En <strong>Añadir a tu web</strong>, pulsa <strong>Copiar código</strong> y pégalo en tu sitio web, o comparte el <strong>Enlace al formulario</strong> que aloja Nessie. En Android también puedes compartir el enlace publicado desde esta pantalla."
+      "En <strong>Añadir a tu web</strong>, pulsa <strong>Copiar código</strong> y pégalo en tu sitio web, o comparte el <strong>Enlace al formulario</strong> que aloja Nessie."
     ],
     "after": [
-      "Cada suscripción se confirma por correo antes de contar, así que nadie puede añadir a otra persona escribiendo su dirección. La pestaña <strong>Suscripciones</strong> muestra cada una, marca las desechables o sospechosas y puede volver a enviar la confirmación."
+      "Cada suscripción se confirma por correo antes de contar, así que nadie puede añadir a otra persona escribiendo su dirección. La pestaña <strong>Suscripciones</strong> muestra cada una, marca las desechables o sospechosas y puede volver a enviar la confirmación.",
+      "Despliega una suscripción bloqueada para ver el motivo."
     ]
   },
   "subscriberAlerts": {

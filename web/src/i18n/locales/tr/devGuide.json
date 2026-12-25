@@ -8,9 +8,9 @@
     "items": [
       "Dev bölümünde İş’i açıp İş akışları’nı seçin. Bir şablonla veya boş tuvalle başlayın. Düzenlemek için bir adıma dokunun. Taslağı kaydedip bir sürüm yayımlayın. Biletin planını bağımlılıklar bölümünde düzenleyin.",
       "Ana kenar çubuğunda <strong>Projects</strong> (Projeler) altındaki <strong>Dev</strong>’i açın. <strong>Work</strong> (İşler) ile açılır.",
-      "Dev menüsünde üç sayfa vardır: <strong>Work</strong>, <strong>Machines</strong> (Makineler) ve <strong>Failing CI</strong> (Başarısız CI). Ardından her görev için bir satırla <strong>Needs you</strong> (Sizi bekleyenler) ve <strong>Tickets in progress</strong> (Devam eden görevler) gelir. Bilgisayarlarınızdaki kodlama oturumları bunlardan sonra listelenir.",
+      "Dev menüsünde üç sayfa vardır: <strong>Work</strong>, <strong>Machines</strong> (Makineler) ve <strong>Failing CI</strong> (Başarısız CI). Ardından her görev için bir satırla <strong>Needs you</strong> (Sizi bekleyenler) ve <strong>Tickets in progress</strong> (Devam eden görevler) gelir. Ardından T3 Code oturumlarınız <strong>T3 Sessions</strong> altında listelenir; listeyi açmak veya kapatmak için buna basın.",
       "Telefonda Dev, menüsüyle açılır. Oradan <strong>Work</strong>’ü ya da bir görevi seçin.",
-      "Bir makinenin kendi sayfası, <strong>Machines</strong>’teki satırından açılır. Sayfada <strong>Monitor</strong> (İzleme), <strong>Computer sessions</strong> (Bilgisayar oturumları) ve <strong>Availability</strong> (Kullanılabilirlik) sekmeleri, üstte de <strong>Pause all work</strong> (Tüm işi duraklat) bulunur."
+      "Bir makinenin kendi sayfası, <strong>Machines</strong>’teki satırından açılır. Sayfada <strong>Monitor</strong> (İzleme), <strong>Computer sessions</strong> (Bilgisayar oturumları) ve <strong>Availability</strong> (Kullanılabilirlik) sekmeleri, üstte de <strong>Pause all work</strong> (Tüm işi duraklat) bulunur. <strong>Monitor</strong>, son 60 saniyedeki işlemci ve grafik kullanımını bir grafikte gösterir; telefon ve tablet uygulamalarında belirli bir anı okumak için grafiğe dokunun."
     ]
   },
   "before": {
@@ -29,10 +29,10 @@
       "<strong>Her geliştirici onu kendisi kurar ve kendisi oturum açar.</strong> Nessie T3 Code’u kurmaz, hiçbir parçasını içermez ve onun yerini almaz.",
       "<strong>Nessie ona dışarıdan, bir uygulama olarak bağlanır</strong> ve yalnızca geliştirici istediğinde. Geliştirici bağlantıyı T3 Code’da onaylar ve oradan iptal edebilir.",
       "<strong>Nessie’nin bir görev için başlattığı thread, sıradan bir T3 Code thread’idir.</strong> T3 Code’un kendi uygulamalarında geliştiricinin diğer thread’lerinin yanında görünür.",
-      "Dev bölümünde yerel T3 Code oturumunuzu açarak eski mesajları okuyabilir, talimat gönderebilir veya çalışmayı durdurabilirsiniz. Tekrar giriş yapmanız gerekmez.",
+      "Dev bölümünde yerel T3 Code oturumunuzu açarak eski mesajları okuyabilir, talimat gönderebilir veya çalışmayı durdurabilirsiniz. Tekrar giriş yapmanız gerekmez. T3 Code oturumunda yukarı kaydırdığınızda eski mesajlar otomatik olarak yüklenir.",
       "<strong>Nessie yalnızca görevler için kendi başlattığı thread’leri okur.</strong> Geliştiricinin diğer T3 Code thread’leri Nessie’de hiçbir zaman listelenmez ve okunmaz. İş kaydında çalışma dalını ve son çalıştırmada kullanılan modeli görürsünüz. Bağlantı kesilirse aynı oturuma devam edin. Her yeni gönderim önceki incelemeyi geçersiz kılar. Bilgisayarın sahibi her kurulum isteğini ayrı ayrı onaylar. Dev bölümünde talep konuşmaları salt okunurdur."
     ],
-    "native": "Nessie Computer’ın kendisinin çalıştırdığı kodlama oturumları eskisi gibi çalışır: aynı listelerde görünür ve sahibi onları Dev’deki kendi sayfalarında yanıtlar."
+    "native": "Dev, T3 Code oturumlarını listeler. Nessie Computer’ın kendisinin çalıştırdığı kodlama oturumları eskisi gibi çalışır: bunları görevlerinden veya oturumu başlatan konuşmadan açın."
   },
   "work": {
     "title": "Hangi görevlerin geliştirildiğini görün",
@@ -43,7 +43,7 @@
       "Menüdeki <strong>Needs you</strong>’ya ya da listedeki <strong>Needs you</strong> aşamasına bakın. Bu görevler yalnızca sizin verebileceğiniz bir yanıtı bekler.",
       "O görevin geliştirmesini görmek için satırı açın."
     ],
-    "allSessions": "Listenin altında <strong>All coding sessions</strong> (Tüm kodlama oturumları), erişebildiğiniz bilgisayarlardaki her kodlama oturumunu, görevsiz başlatılanlar dahil gösterir.",
+    "allSessions": "Görev listesinin altında <strong>T3 Sessions</strong>, bunları gösteren her bilgisayardaki T3 Code oturumlarınızı listeler; her satırda bilgisayar, proje rozeti, durum rengi, PR sayısı ve model simgesi yer alır. Bir bilgisayar çevrimdışıyken son listesi burada kalır.",
     "figure": {
       "alt": "Dev’in Work sayfası: aşaması, üzerinde çalışan ajan ve oturumlar ve pull request’iyle bir görev listesi. Üstteki iki görev Needs you olarak işaretli.",
       "caption": "Work, geliştirilen görevleri listeler. Sizi bekleyenler önce gelir."
@@ -55,8 +55,9 @@
       "Görevi <strong>Work</strong>’ten ya da Dev menüsünden açın.",
       "Bir oturum sizi bekliyorsa üstteki bir bildirim bunu söyler. T3 Code oturumu için <strong>Answer in T3 Code</strong> (T3 Code’da yanıtla) düğmesine basıp orada yanıtlayın. Nessie Computer oturumu için Dev’deki sayfasında yanıtlamak üzere <strong>Answer it</strong>’e (Yanıtla) basın.",
       "<strong>Working on it</strong> altında her satır bir kodlama oturumudur: durumu, makinesi ve modeliyle <strong>Main session</strong> (Ana oturum), <strong>Review session</strong> (İnceleme oturumu) ya da <strong>Helper session</strong> (Yardımcı oturum).",
-      "Ne yaptığını okumak için bir T3 Code oturumunu açın: talimatlarınız, ajanın mesajları ve çalıştırdığı her araç; sonuç için <strong>Show output</strong> (Çıktıyı göster). Daha eski adımlar için <strong>Show earlier</strong>’a (Öncekileri göster) basın.",
+      "Ne yaptığını okumak için bir T3 Code oturumunu açın: talimatlarınız, ajanın mesajları ve çalıştırdığı her araç; sonuç için <strong>Show output</strong> (Çıktıyı göster). T3 Code oturumunda yukarı kaydırdığınızda eski mesajlar otomatik olarak yüklenir.",
       "Oturumu yanıtlamak ya da gidişatını değiştirmek için <strong>Open in T3 Code</strong>’a basın.",
+      "<strong>Tokens used</strong> (Kullanılan token’lar), bu talebin T3 Code oturumlarında her modelin ne kadar okuyup yazdığını ve kaç çalıştırmanın başarısız olduğunu ya da yeniden başladığını gösterir. “At least” (en az), kullanımın bir kısmının bildirilmediği anlamına gelir. Sayılar için T3 Code’u çalıştıran makinede güncel bir Nessie Computer gerekir.",
       "En alttaki <strong>What happened</strong> (Neler oldu), görevin olaylarını en yenisi üstte listeler. Üstteki <strong>Open ticket</strong> (Görevi aç) ve <strong>Open work conversation</strong> (Çalışma sohbetini aç), sizi panodaki göreve ve ajanın onunla ilgili sohbetine götürür."
     ],
     "readOnly": "Dev’deki oturum sayfası bir kayıttır. Orada yaptığınız hiçbir şey oturuma ulaşmaz; oturumu T3 Code’da yanıtlarsınız.",
@@ -153,17 +154,17 @@
     "agentPicks": "Bir ajanın ihtiyacı bu kadar. T3 Code’unuzun hangi bilgisayarlarda çalıştığını ve içindeki projeleri görür, her görev için projeyi kendisi seçer; bunun için proje ya da adres girmezsiniz."
   },
   "apps": {
-    "title": "iPhone ve iPad uygulamalarında Dev",
-    "intro": "iPhone ve iPad uygulamalarında <strong>More</strong> (Diğer) sekmesini açın ve <strong>Dev</strong>’i seçin. Dev kendi menüsünde açılır (<strong>Work</strong>, <strong>Machines</strong> ve <strong>Failing CI</strong>, ardından sizi bekleyen görevler ve devam eden görevler); herhangi bir ekranda aşağı çekerek onu yeniden okuyabilirsiniz.",
+    "title": "Telefon uygulamalarında Dev",
+    "intro": "Telefon uygulamalarında <strong>More</strong> sayfasını açıp <strong>Dev</strong> öğesini seçin. Dev kendi menüsünde açılır (<strong>Work</strong>, <strong>Machines</strong> ve <strong>Failing CI</strong>, ardından sizi bekleyen görevler ve devam eden görevler); herhangi bir ekranda aşağı çekerek onu yeniden okuyabilirsiniz.",
     "items": [
       "<strong>Work</strong>: <strong>In progress</strong> (Devam eden) ile <strong>Done</strong> (Tamamlanan) arasında geçiş yapın ve bir görev açın.",
       "Bir görev: aşamasını, kodlama oturumlarını ve <strong>What happened</strong> (Ne oldu) bölümünü okuyun; platformu ya da makineyi <strong>Where it runs</strong> (Nerede çalışır) altından seçin. Bir oturum sizi beklerken <strong>Answer in T3 Code</strong> (T3 Code’da yanıtla) düğmesine basın.",
       "Bir oturumun günlüğü: bir T3 Code oturumunun neler yaptığını okuyun. Yanıtlamak için <strong>Open in T3 Code</strong> (T3 Code’da aç) düğmesine basın.",
       "<strong>Machines</strong>: ekip makineleri, bilgisayarlarınız ve sizinle paylaşılan bilgisayarlar için <strong>Capacity</strong> (Kapasite) bölümünü okuyun ve T3 Code bağlantılarını görün.",
-      "Bir makine: <strong>Availability</strong> (Kullanılabilirlik) altında makinenin ne olduğunu, kodlama oturumları ve derlemeler için saatleri, <strong>Sessions at once</strong> (Aynı anda oturum) ve <strong>Lend to the team</strong> (Ekibe ödünç ver) ayarlarını yapın ya da <strong>Pause all work</strong> (Tüm işi duraklat) veya <strong>Resume work</strong> (İşi sürdür) düğmesine basın. Her seçim yaptığınız anda kaydedilir. Saatler, günlerin altında gösterilen saat dilimini kullanır."
+      "Bir makine: <strong>Availability</strong> (Kullanılabilirlik) altında makinenin ne olduğunu, kodlama oturumları ve derlemeler için saatleri, <strong>Sessions at once</strong> (Aynı anda oturum) ve <strong>Lend to the team</strong> (Ekibe ödünç ver) ayarlarını yapın ya da <strong>Pause all work</strong> (Tüm işi duraklat) veya <strong>Resume work</strong> (İşi sürdür) düğmesine basın. Her seçim yaptığınız anda kaydedilir. Saatler, günlerin altında gösterilen saat dilimini kullanır.",
+      "Kodlama oturumu: bağlantısı izin verdiğinde ileti gönderin veya durdurun. Terminal ekranı okunabilir ama içine yazı yazılamaz."
     ],
-    "pages": "Web, iOS ve Android’de Dev yeniden bağlanırken bu cihazda kayıtlı oturumları ve mesajları gösterir. Nessie erişiminizi doğruladığında tekrar mesaj gönderebilirsiniz.",
-    "android": "Android’de Diğer’i açın ve Dev’i seçerek iş kayıtlarını inceleyin, oturum günlüklerini okuyun veya bir bilgisayarın kullanılabilirliğini değiştirin. Dev menüsünden bir iş kaydı veya kodlama oturumu açın. Önce yanıtınızı bekleyen kayıtlar görünür."
+    "pages": "Web, iOS ve Android’de Dev yeniden bağlanırken bu cihazda kayıtlı oturumları ve mesajları gösterir. Nessie erişiminizi doğruladığında tekrar mesaj gönderebilirsiniz. iOS ve Android'de derleme günlüklerini incelemek için Builderella'yı, mevcut kayıtları takip etmek için DeepTest'i açın."
   },
   "words": {
     "title": "Sözcüklerin anlamı",
@@ -272,7 +273,7 @@
   },
   "organize": {
     "title": "T3 Code oturumlarını düzenleme",
-    "text": "Dev → Work → Tüm kodlama oturumları bölümünde ⋯ menüsünü açarak bir oturumu sabitleyin, erteleyin, tamamlayın veya arşivleyin. Gruplar birden çok bilgisayardaki oturumları bir araya getirebilir. Oturumu arşivden geri yükleyebilirsiniz. Menü oturumda, görevde ve günlükte de vardır. Görev devam ederken veya incelemedeyken ana oturum açık kalır.",
+    "text": "Dev → Work → T3 Sessions bölümünde ⋯ menüsünü açarak bir oturumu sabitleyin, erteleyin, tamamlayın veya arşivleyin. Gruplar birden çok bilgisayardaki oturumları bir araya getirebilir. Oturumu arşivden geri yükleyebilirsiniz. Menü oturumda, görevde ve günlükte de vardır. Görev devam ederken veya incelemedeyken ana oturum açık kalır.",
     "availability": "İş kaydı ve günlük menülerinden oturumu tamamlayabilir, yeniden açabilir, gruplandırabilir, arşivleyebilir veya geri yükleyebilirsiniz. T3 Code’da Ayarlar → Labs bölümünden Thread Groups’u açın."
   },
   "deepTest": {

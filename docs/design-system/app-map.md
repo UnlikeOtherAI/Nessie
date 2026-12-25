@@ -8,207 +8,203 @@ Counts below are declarations and files, **not independent screens**. Relative c
 
 ### admin/src/router.tsx
 
-197 literal route declarations.
+193 literal route declarations.
 
 | Route declaration | Owner hint | Source line |
 | --- | --- | --- |
-| `/` | `RootRouteRedirect` | [228](../../admin/src/router.tsx#L228) |
-| `/bootstrap` | `BootstrapPage` | [229](../../admin/src/router.tsx#L229) |
-| `/login` | `LoginRoute` | [230](../../admin/src/router.tsx#L230) |
-| `/knowledge-base/pages/:pageId` | `KnowledgePageRedirect` | [233](../../admin/src/router.tsx#L233) |
-| `/threads` | `ThreadsPage` | [237](../../admin/src/router.tsx#L237) |
-| `/unread-messages` | `UnreadMessagesPage` | [238](../../admin/src/router.tsx#L238) |
-| `/calendar` | `TeamCalendarPage` | [239](../../admin/src/router.tsx#L239) |
-| `/channels/inbox` | `ChannelsInboxTriagePage` | [240](../../admin/src/router.tsx#L240) |
-| `/channels/inbox/all` | `ConnectedMailPage` | [241](../../admin/src/router.tsx#L241) |
-| `/channels/inbox/direct` | `ChannelsInboxTriagePage` | [242](../../admin/src/router.tsx#L242) |
-| `/channels/inbox/shared` | `ChannelsInboxTriagePage` | [243](../../admin/src/router.tsx#L243) |
-| `/channels/inbox/projects/:projectId` | `ChannelsInboxTriagePage` | [244](../../admin/src/router.tsx#L244) |
-| `/channels/inbox/threads` | `ThreadsPage` | [245](../../admin/src/router.tsx#L245) |
-| `/channels/inbox/unread` | `ChannelsInboxTriagePage` | [246](../../admin/src/router.tsx#L246) |
-| `/channels/inbox/mail/compose` | `ConnectedMailPage` | [247](../../admin/src/router.tsx#L247) |
-| `/channels/inbox/mail/:source/:accountId` | `ConnectedMailPage` | [248](../../admin/src/router.tsx#L248) |
-| `/channels/inbox/mail/:source/:accountId/threads/:threadId` | `ConnectedMailPage` | [250](../../admin/src/router.tsx#L250) |
-| `/channels/inbox/mail/:source/:accountId/compose` | `ConnectedMailPage` | [253](../../admin/src/router.tsx#L253) |
-| `/channels` | `ChannelsPage` | [257](../../admin/src/router.tsx#L257) |
-| `new` | `ChannelConversationComposePage` | [262](../../admin/src/router.tsx#L262) |
-| `:channelId/threads/:threadId/replies/:rootMessageId` | `Parent-owned pane or registry entry` | [267](../../admin/src/router.tsx#L267) |
-| `:channelId/threads/:threadId/dashboards/:dashboardId` | `Parent-owned pane or registry entry` | [271](../../admin/src/router.tsx#L271) |
-| `:channelId/threads/:threadId` | `Parent-owned pane or registry entry` | [278](../../admin/src/router.tsx#L278) |
-| `:channelId/tools/:toolId` | `Parent-owned pane or registry entry` | [285](../../admin/src/router.tsx#L285) |
-| `:channelId/threads/:threadId/info` | `Parent-owned pane or registry entry` | [291](../../admin/src/router.tsx#L291) |
-| `:channelId/threads/:threadId/info/members` | `Parent-owned pane or registry entry` | [292](../../admin/src/router.tsx#L292) |
-| `:channelId/threads/:threadId/info/members/add` | `Parent-owned pane or registry entry` | [293](../../admin/src/router.tsx#L293) |
-| `:channelId/search` | `Parent-owned pane or registry entry` | [294](../../admin/src/router.tsx#L294) |
-| `:channelId/info` | `Parent-owned pane or registry entry` | [295](../../admin/src/router.tsx#L295) |
-| `:channelId/info/members` | `Parent-owned pane or registry entry` | [296](../../admin/src/router.tsx#L296) |
-| `:channelId/info/members/add` | `Parent-owned pane or registry entry` | [297](../../admin/src/router.tsx#L297) |
-| `:channelId` | `Parent-owned pane or registry entry` | [298](../../admin/src/router.tsx#L298) |
-| `/projects` | `ProjectsIndexPage` | [301](../../admin/src/router.tsx#L301) |
-| `/dev/computers/:executorId` | `DevComputerPage` | [304](../../admin/src/router.tsx#L304) |
-| `/dev/failing-ci` | `DevCiPage` | [305](../../admin/src/router.tsx#L305) |
-| `/dev/machines` | `DevMachinesPage` | [306](../../admin/src/router.tsx#L306) |
-| `/dev/work` | `DevWorkDoorwayPage` | [307](../../admin/src/router.tsx#L307) |
-| `/dev/work/:taskId` | `DevTicketPage` | [308](../../admin/src/router.tsx#L308) |
-| `/dev/work/:taskId/sessions/:sessionId` | `DevSessionLogPage` | [309](../../admin/src/router.tsx#L309) |
-| `/dev` | `DevWorkPage` | [310](../../admin/src/router.tsx#L310) |
-| `/dev/:executorId/:sessionId` | `DevSessionPage` | [311](../../admin/src/router.tsx#L311) |
-| `/knowledge-base/tables` | `TablesPage` | [314](../../admin/src/router.tsx#L314) |
-| `/knowledge-base/tables/import` | `TablesImportPage` | [315](../../admin/src/router.tsx#L315) |
-| `/knowledge-base/tables/deleted` | `TablesDeletedPage` | [316](../../admin/src/router.tsx#L316) |
-| `/knowledge-base/tables/:tableId` | `TablePage` | [317](../../admin/src/router.tsx#L317) |
-| `/knowledge-base/tables/:tableId/rows/:rowId` | `TableRowPage` | [318](../../admin/src/router.tsx#L318) |
-| `/projects/:projectId/docs/tables` | `TablesPage` | [319](../../admin/src/router.tsx#L319) |
-| `/projects/:projectId/docs/tables/import` | `TablesImportPage` | [320](../../admin/src/router.tsx#L320) |
-| `/projects/:projectId/docs/tables/:tableId` | `TablePage` | [321](../../admin/src/router.tsx#L321) |
-| `/projects/:projectId/docs/tables/:tableId/rows/:rowId` | `TableRowPage` | [322](../../admin/src/router.tsx#L322) |
-| `/projects/shared-boards/:shareId` | `SharedBoardPage` | [323](../../admin/src/router.tsx#L323) |
-| `/projects/directory` | `ProjectDirectoryPage` | [324](../../admin/src/router.tsx#L324) |
-| `/projects/:projectId` | `ProjectView` | [326](../../admin/src/router.tsx#L326) |
-| `/projects/:projectId/board` | `ProjectView` | [330](../../admin/src/router.tsx#L330) |
-| `/projects/:projectId/boards/:boardId/settings` | `BoardSettingsPage` | [334](../../admin/src/router.tsx#L334) |
-| `/projects/:projectId/backlog` | `ProjectView` | [338](../../admin/src/router.tsx#L338) |
-| `/projects/:projectId/insights` | `ProjectView` | [342](../../admin/src/router.tsx#L342) |
-| `/projects/:projectId/docs` | `ProjectView` | [346](../../admin/src/router.tsx#L346) |
-| `/projects/:projectId/settings` | `ProjectView` | [350](../../admin/src/router.tsx#L350) |
-| `/projects/:projectId/dashboards` | `ProjectView` | [354](../../admin/src/router.tsx#L354) |
-| `/projects/:projectId/dashboards/:dashboardId` | `ProjectDashboardPage` | [361](../../admin/src/router.tsx#L361) |
-| `/projects/:projectId/dashboards/:dashboardId/designer` | `ProjectDashboardPage` | [365](../../admin/src/router.tsx#L365) |
-| `/projects/:projectId/dashboards/:dashboardId/designer/replies/:rootMessageId` | `ProjectDashboardPage` | [369](../../admin/src/router.tsx#L369) |
-| `/projects/:projectId/dashboards/:dashboardId/designer/tools/:toolId` | `ProjectDashboardPage` | [373](../../admin/src/router.tsx#L373) |
-| `/knowledge-base` | `KnowledgeBasePage` | [376](../../admin/src/router.tsx#L376) |
-| `/knowledge-base/latest` | `KnowledgeBasePage` | [377](../../admin/src/router.tsx#L377) |
-| `/knowledge-base/shared-with-me` | `KnowledgeBasePage` | [378](../../admin/src/router.tsx#L378) |
-| `/knowledge-base/agents` | `KnowledgeBasePage` | [379](../../admin/src/router.tsx#L379) |
-| `/knowledge-base/agents/:agentId` | `KnowledgeBasePage` | [380](../../admin/src/router.tsx#L380) |
-| `/knowledge-base/spaces/:spaceId` | `KnowledgeBasePage` | [381](../../admin/src/router.tsx#L381) |
-| `/knowledge-base/spaces/:spaceId/items/*` | `KnowledgeBasePage` | [382](../../admin/src/router.tsx#L382) |
-| `/knowledge-base/agents/:agentId/items/*` | `KnowledgeBasePage` | [383](../../admin/src/router.tsx#L383) |
-| `/projects/:projectId/docs/spaces/:spaceId` | `ProjectView` | [384](../../admin/src/router.tsx#L384) |
-| `/projects/:projectId/docs/spaces/:spaceId/items/*` | `ProjectView` | [385](../../admin/src/router.tsx#L385) |
-| `/knowledge-base/views/:productView` | `KnowledgeBasePage` | [386](../../admin/src/router.tsx#L386) |
-| `/comms` | `ContextualListRoute` | [388](../../admin/src/router.tsx#L388) |
-| `/mail` | `ConnectedMailPage` | [390](../../admin/src/router.tsx#L390) |
-| `/mail/:source/:accountId` | `ConnectedMailPage` | [391](../../admin/src/router.tsx#L391) |
-| `/mail/:source/:accountId/threads/:threadId` | `ConnectedMailPage` | [393](../../admin/src/router.tsx#L393) |
-| `/mail/:source/:accountId/compose` | `ConnectedMailPage` | [396](../../admin/src/router.tsx#L396) |
-| `/admin` | `ContextualListRoute` | [399](../../admin/src/router.tsx#L399) |
-| `/admin/agents` | `AgentsPage` | [401](../../admin/src/router.tsx#L401) |
-| `/admin/site-agents` | `SiteAgentsPage` | [402](../../admin/src/router.tsx#L402) |
-| `/admin/site-agents/new` | `NewSiteAgentPage` | [403](../../admin/src/router.tsx#L403) |
-| `/admin/site-agents/:installationId` | `SiteAgentDetailPage` | [404](../../admin/src/router.tsx#L404) |
-| `/admin/agents/new` | `NewAgentPage` | [405](../../admin/src/router.tsx#L405) |
-| `/admin/agents/:agentId/todos/:todoId` | `AgentTodoDetailPage` | [406](../../admin/src/router.tsx#L406) |
-| `/admin/agents/:agentId/todo-templates/:templateId` | `AgentTodoDetailPage` | [407](../../admin/src/router.tsx#L407) |
-| `/admin/agents/:agentId/publish` | `AgentPublishPage` | [408](../../admin/src/router.tsx#L408) |
-| `/admin/agents/:agentId` | `AgentDetailPage` | [409](../../admin/src/router.tsx#L409) |
-| `/admin/agents/:agentId/communications` | `AgentCommunicationHistoryPage` | [410](../../admin/src/router.tsx#L410) |
-| `/admin/agents/:agentId/communications/:communicationId` | `AgentCommunicationPage` | [411](../../admin/src/router.tsx#L411) |
-| `/admin/agents/:agentId/mailbox` | `AgentMailboxPage` | [412](../../admin/src/router.tsx#L412) |
-| `/admin/agent-store` | `AgentStorePage` | [413](../../admin/src/router.tsx#L413) |
-| `/admin/agent-store/:slug` | `AgentListingPage` | [414](../../admin/src/router.tsx#L414) |
-| `/admin/apps` | `AppsPage` | [415](../../admin/src/router.tsx#L415) |
-| `/admin/apps/:slug` | `AppDetailPage` | [416](../../admin/src/router.tsx#L416) |
-| `/admin/apps/integrations/:slug` | `IntegrationPage` | [417](../../admin/src/router.tsx#L417) |
-| `/admin/computers` | `ComputersPage` | [418](../../admin/src/router.tsx#L418) |
-| `/admin/computers/sessions` | `ExecutorSessionsPage` | [419](../../admin/src/router.tsx#L419) |
-| `/admin/computers/:executorId` | `ComputerDetailPage` | [420](../../admin/src/router.tsx#L420) |
-| `/admin/computers/:executorId/sessions/:sessionId` | `ExecutorSessionPage` | [422](../../admin/src/router.tsx#L422) |
-| `/admin/automations` | `AutomationsPage` | [425](../../admin/src/router.tsx#L425) |
-| `/admin/automations/triggers/:triggerId` | `TriggerDetailPage` | [427](../../admin/src/router.tsx#L427) |
-| `/admin/automations/batch-jobs/new` | `TaskSetCreatePage` | [431](../../admin/src/router.tsx#L431) |
-| `/admin/automations/batch-jobs/:taskSetId` | `TaskSetDetailPage` | [435](../../admin/src/router.tsx#L435) |
-| `/admin/automations/workflows/designer` | `WorkflowDesignerPage` | [439](../../admin/src/router.tsx#L439) |
-| `/admin/automations/workflows/designer/:workflowTemplateId` | `WorkflowDesignerPage` | [443](../../admin/src/router.tsx#L443) |
-| `/admin/overview` | `OverviewPage` | [447](../../admin/src/router.tsx#L447) |
-| `/admin/people` | `PeoplePage` | [448](../../admin/src/router.tsx#L448) |
-| `/admin/people/:userId/conversations` | `SupervisedConversationsPage` | [450](../../admin/src/router.tsx#L450) |
-| `/admin/teams` | `TeamsPage` | [451](../../admin/src/router.tsx#L451) |
-| `/admin/teams/:teamId` | `TeamPage` | [452](../../admin/src/router.tsx#L452) |
-| `/admin/phone-numbers` | `SmsNumbersPage` | [453](../../admin/src/router.tsx#L453) |
-| `/admin/phone-numbers/new` | `SmsAddNumberPage` | [454](../../admin/src/router.tsx#L454) |
-| `/admin/phone-numbers/applications/:applicationId` | `SmsApplicationPage` | [455](../../admin/src/router.tsx#L455) |
-| `/admin/phone-numbers/:numberId` | `SmsNumberPage` | [456](../../admin/src/router.tsx#L456) |
-| `/admin/teams/:teamId/phone-numbers/:numberId` | `SmsTeamNumberPage` | [457](../../admin/src/router.tsx#L457) |
-| `/admin/email-addresses` | `EmailAddressesPage` | [458](../../admin/src/router.tsx#L458) |
-| `/admin/email-addresses/new` | `AddEmailAddressPage` | [459](../../admin/src/router.tsx#L459) |
-| `/admin/email-addresses/:accountId` | `EmailAddressAccountPage` | [460](../../admin/src/router.tsx#L460) |
-| `/admin/enterprise` | `EnterprisePage` | [461](../../admin/src/router.tsx#L461) |
-| `/admin/organisation` | `OrganizationPage` | [462](../../admin/src/router.tsx#L462) |
-| `/admin/models` | `ModelsPage` | [463](../../admin/src/router.tsx#L463) |
-| `/admin/connections` | `CompanyConnectionsPage` | [464](../../admin/src/router.tsx#L464) |
-| `/admin/connections/:accountId` | `CompanyAccountPage` | [465](../../admin/src/router.tsx#L465) |
-| `/admin/keys` | `KeysPage` | [466](../../admin/src/router.tsx#L466) |
-| `/admin/usage` | `UsagePage` | [467](../../admin/src/router.tsx#L467) |
-| `/admin/finance` | `FinanceSettingsPage` | [468](../../admin/src/router.tsx#L468) |
-| `/admin/billing` | `BillingPage` | [469](../../admin/src/router.tsx#L469) |
-| `/admin/billing/cycles` | `BillingCyclesPage` | [470](../../admin/src/router.tsx#L470) |
-| `/admin/billing/invoices` | `BillingInvoicesPage` | [471](../../admin/src/router.tsx#L471) |
-| `/admin/security` | `AdminSecurityPage` | [472](../../admin/src/router.tsx#L472) |
-| `/admin/security/audit/:entryId` | `AuditEntryPage` | [473](../../admin/src/router.tsx#L473) |
-| `/admin/security/programs/:credentialId` | `OrganizationPairedAgentDetailPage` | [475](../../admin/src/router.tsx#L475) |
-| `/admin/advanced/tools` | `ToolsPage` | [479](../../admin/src/router.tsx#L479) |
-| `/admin/advanced/tools/:toolId` | `ToolDetailPage` | [480](../../admin/src/router.tsx#L480) |
-| `/admin/advanced/browsers` | `CloudBrowserSettingsPage` | [481](../../admin/src/router.tsx#L481) |
-| `/admin/advanced/super-users` | `SuperUsersPage` | [482](../../admin/src/router.tsx#L482) |
-| `/admin/advanced/access-rules` | `PolicyPage` | [483](../../admin/src/router.tsx#L483) |
-| `/admin/advanced/announcements` | `AnnouncementsPage` | [484](../../admin/src/router.tsx#L484) |
-| `/admin/advanced/pricing` | `ModelPricingPage` | [485](../../admin/src/router.tsx#L485) |
-| `/admin/advanced/models` | `SuperModelsPage` | [486](../../admin/src/router.tsx#L486) |
-| `/admin/advanced/model-profiles` | `ModelProfilesPage` | [487](../../admin/src/router.tsx#L487) |
-| `/admin/advanced/telemetry` | `TelemetryPage` | [488](../../admin/src/router.tsx#L488) |
-| `/admin/advanced/skills` | `PlatformSkillsPage` | [489](../../admin/src/router.tsx#L489) |
-| `/admin/advanced/skills/:skillId` | `PlatformSkillsPage` | [490](../../admin/src/router.tsx#L490) |
-| `/admin/advanced/skills/:skillId/pages/:pageId` | `PlatformSkillsPage` | [491](../../admin/src/router.tsx#L491) |
-| `/admin/advanced/health` | `OpsHealthPage` | [492](../../admin/src/router.tsx#L492) |
-| `/admin/advanced/tool-feedback` | `ToolFeedbackPage` | [493](../../admin/src/router.tsx#L493) |
-| `/admin/advanced/tool-feedback/:reportId` | `ToolFeedbackPage` | [494](../../admin/src/router.tsx#L494) |
-| `/admin/advanced/agent-store-review` | `AgentStoreReviewPage` | [495](../../admin/src/router.tsx#L495) |
-| `/admin/advanced/agent-store-review/:versionId` | `AgentStoreSubmissionPage` | [497](../../admin/src/router.tsx#L497) |
-| `/admin/advanced/safeguarding` | `SafeguardingPage` | [501](../../admin/src/router.tsx#L501) |
-| `/admin/advanced/safeguarding/:caseId` | `SafeguardingCasePage` | [502](../../admin/src/router.tsx#L502) |
-| `/admin/advanced/agent-templates` | `AgentTemplatesPage` | [503](../../admin/src/router.tsx#L503) |
-| `/admin/advanced/agent-templates/:key` | `AgentTemplatePage` | [504](../../admin/src/router.tsx#L504) |
-| `/admin/advanced/agent-templates/:key/add-agent` | `AgentTemplateAgentPage` | [506](../../admin/src/router.tsx#L506) |
-| `/admin/advanced/agent-templates/:key/agents/:memberId` | `AgentTemplateAgentPage` | [510](../../admin/src/router.tsx#L510) |
-| `/admin/advanced/push` | `PushCredentialsPage` | [513](../../admin/src/router.tsx#L513) |
-| `/admin/advanced/debug` | `SessionDebugPage` | [514](../../admin/src/router.tsx#L514) |
-| `/admin/personal/profile` | `SettingsProfilePage` | [517](../../admin/src/router.tsx#L517) |
-| `/admin/personal/notifications` | `NotificationsPage` | [518](../../admin/src/router.tsx#L518) |
-| `/admin/personal/appearance` | `AppearancePage` | [519](../../admin/src/router.tsx#L519) |
-| `/admin/personal/status` | `StatusesPage` | [520](../../admin/src/router.tsx#L520) |
-| `/admin/personal/status/:statusId` | `StatusDetailPage` | [521](../../admin/src/router.tsx#L521) |
-| `/admin/personal/google` | `GooglePage` | [522](../../admin/src/router.tsx#L522) |
-| `/admin/personal/google/:accountId` | `GoogleAccountPage` | [523](../../admin/src/router.tsx#L523) |
-| `/admin/personal/hubspot` | `RedirectRoute` | [524](../../admin/src/router.tsx#L524) |
-| `/admin/personal/accounts` | `ConnectionsPage` | [525](../../admin/src/router.tsx#L525) |
-| `/admin/personal/accounts/:accountId` | `PersonalAccountPage` | [526](../../admin/src/router.tsx#L526) |
-| `/admin/personal/computers` | `YourComputersPage` | [527](../../admin/src/router.tsx#L527) |
-| `/admin/personal/keys` | `SecretsPage` | [528](../../admin/src/router.tsx#L528) |
-| `/admin/personal/usage` | `PersonalUsagePage` | [529](../../admin/src/router.tsx#L529) |
-| `/admin/personal/security` | `PersonalSecurityRedirect` | [530](../../admin/src/router.tsx#L530) |
-| `/admin/personal/security/programs/:credentialId` | `PairedAgentDetailPage` | [532](../../admin/src/router.tsx#L532) |
-| `/settings` | `ContextualListRoute` | [536](../../admin/src/router.tsx#L536) |
-| `/settings/profile` | `SettingsProfilePage` | [537](../../admin/src/router.tsx#L537) |
-| `/settings/notifications` | `NotificationsPage` | [538](../../admin/src/router.tsx#L538) |
-| `/settings/appearance` | `AppearancePage` | [539](../../admin/src/router.tsx#L539) |
-| `/settings/status` | `StatusesPage` | [540](../../admin/src/router.tsx#L540) |
-| `/settings/status/:statusId` | `StatusDetailPage` | [541](../../admin/src/router.tsx#L541) |
-| `/settings/google` | `GooglePage` | [542](../../admin/src/router.tsx#L542) |
-| `/settings/google/:accountId` | `GoogleAccountPage` | [543](../../admin/src/router.tsx#L543) |
-| `/settings/hubspot` | `RedirectRoute` | [544](../../admin/src/router.tsx#L544) |
-| `/settings/accounts` | `ConnectionsPage` | [545](../../admin/src/router.tsx#L545) |
-| `/settings/accounts/:accountId` | `PersonalAccountPage` | [546](../../admin/src/router.tsx#L546) |
-| `/settings/computers` | `YourComputersPage` | [547](../../admin/src/router.tsx#L547) |
-| `/settings/keys` | `SecretsPage` | [548](../../admin/src/router.tsx#L548) |
-| `/settings/usage` | `PersonalUsagePage` | [549](../../admin/src/router.tsx#L549) |
-| `/settings/security` | `SecurityPage` | [550](../../admin/src/router.tsx#L550) |
-| `/settings/security/programs/:credentialId` | `PairedAgentDetailPage` | [552](../../admin/src/router.tsx#L552) |
-| `/alerts` | `AlertsPage` | [557](../../admin/src/router.tsx#L557) |
-| `/news` | `NewsPage` | [560](../../admin/src/router.tsx#L560) |
-| `/search` | `SearchPage` | [562](../../admin/src/router.tsx#L562) |
-| `/feedback` | `FeedbackPage` | [566](../../admin/src/router.tsx#L566) |
-| `*` | `NotFoundPage` | [574](../../admin/src/router.tsx#L574) |
+| `/` | `RootRouteRedirect` | [124](../../admin/src/router.tsx#L124) |
+| `/bootstrap` | `BootstrapPage` | [125](../../admin/src/router.tsx#L125) |
+| `/login` | `LoginRoute` | [126](../../admin/src/router.tsx#L126) |
+| `/knowledge-base/pages/:pageId` | `KnowledgePageRedirect` | [129](../../admin/src/router.tsx#L129) |
+| `/threads` | `ThreadsPage` | [133](../../admin/src/router.tsx#L133) |
+| `/unread-messages` | `UnreadMessagesPage` | [134](../../admin/src/router.tsx#L134) |
+| `/calendar` | `TeamCalendarPage` | [135](../../admin/src/router.tsx#L135) |
+| `/channels/inbox` | `ChannelsInboxTriagePage` | [136](../../admin/src/router.tsx#L136) |
+| `/channels/inbox/all` | `ConnectedMailPage` | [137](../../admin/src/router.tsx#L137) |
+| `/channels/inbox/direct` | `ChannelsInboxTriagePage` | [138](../../admin/src/router.tsx#L138) |
+| `/channels/inbox/shared` | `ChannelsInboxTriagePage` | [139](../../admin/src/router.tsx#L139) |
+| `/channels/inbox/projects/:projectId` | `ChannelsInboxTriagePage` | [140](../../admin/src/router.tsx#L140) |
+| `/channels/inbox/threads` | `ThreadsPage` | [141](../../admin/src/router.tsx#L141) |
+| `/channels/threads` | `ChannelsThreadsRedirect` | [142](../../admin/src/router.tsx#L142) |
+| `/channels/inbox/unread` | `ChannelsInboxTriagePage` | [143](../../admin/src/router.tsx#L143) |
+| `/channels/inbox/mail/compose` | `ConnectedMailPage` | [144](../../admin/src/router.tsx#L144) |
+| `/channels/inbox/mail/:source/:accountId` | `ConnectedMailPage` | [145](../../admin/src/router.tsx#L145) |
+| `/channels/inbox/mail/:source/:accountId/threads/:threadId` | `ConnectedMailPage` | [147](../../admin/src/router.tsx#L147) |
+| `/channels/inbox/mail/:source/:accountId/compose` | `ConnectedMailPage` | [150](../../admin/src/router.tsx#L150) |
+| `/channels` | `ChannelsPage` | [154](../../admin/src/router.tsx#L154) |
+| `new` | `ChannelConversationComposePage` | [159](../../admin/src/router.tsx#L159) |
+| `:channelId/threads/:threadId/replies/:rootMessageId` | `Parent-owned pane or registry entry` | [163](../../admin/src/router.tsx#L163) |
+| `:channelId/threads/:threadId/dashboards/:dashboardId` | `Parent-owned pane or registry entry` | [165](../../admin/src/router.tsx#L165) |
+| `:channelId/threads/:threadId` | `Parent-owned pane or registry entry` | [170](../../admin/src/router.tsx#L170) |
+| `:channelId/tools/:toolId` | `Parent-owned pane or registry entry` | [175](../../admin/src/router.tsx#L175) |
+| `:channelId/threads/:threadId/info` | `Parent-owned pane or registry entry` | [180](../../admin/src/router.tsx#L180) |
+| `:channelId/threads/:threadId/info/members` | `Parent-owned pane or registry entry` | [181](../../admin/src/router.tsx#L181) |
+| `:channelId/threads/:threadId/info/members/add` | `Parent-owned pane or registry entry` | [182](../../admin/src/router.tsx#L182) |
+| `:channelId/search` | `Parent-owned pane or registry entry` | [183](../../admin/src/router.tsx#L183) |
+| `:channelId/info` | `Parent-owned pane or registry entry` | [184](../../admin/src/router.tsx#L184) |
+| `:channelId/info/members` | `Parent-owned pane or registry entry` | [185](../../admin/src/router.tsx#L185) |
+| `:channelId/info/members/add` | `Parent-owned pane or registry entry` | [186](../../admin/src/router.tsx#L186) |
+| `:channelId` | `Parent-owned pane or registry entry` | [187](../../admin/src/router.tsx#L187) |
+| `/projects` | `ProjectsIndexPage` | [190](../../admin/src/router.tsx#L190) |
+| `/knowledge-base/tables` | `TablesPage` | [195](../../admin/src/router.tsx#L195) |
+| `/knowledge-base/tables/import` | `TablesImportPage` | [196](../../admin/src/router.tsx#L196) |
+| `/knowledge-base/tables/deleted` | `TablesDeletedPage` | [197](../../admin/src/router.tsx#L197) |
+| `/knowledge-base/tables/:tableId` | `TablePage` | [198](../../admin/src/router.tsx#L198) |
+| `/knowledge-base/tables/:tableId/rows/:rowId` | `TableRowPage` | [199](../../admin/src/router.tsx#L199) |
+| `/projects/:projectId/docs/tables` | `TablesPage` | [200](../../admin/src/router.tsx#L200) |
+| `/projects/:projectId/docs/tables/import` | `TablesImportPage` | [201](../../admin/src/router.tsx#L201) |
+| `/projects/:projectId/docs/tables/:tableId` | `TablePage` | [202](../../admin/src/router.tsx#L202) |
+| `/projects/:projectId/docs/tables/:tableId/rows/:rowId` | `TableRowPage` | [203](../../admin/src/router.tsx#L203) |
+| `/projects/shared-boards/:shareId` | `SharedBoardPage` | [204](../../admin/src/router.tsx#L204) |
+| `/projects/directory` | `ProjectDirectoryPage` | [205](../../admin/src/router.tsx#L205) |
+| `/projects/security/:projectId` | `SecurityProjectPage` | [207](../../admin/src/router.tsx#L207) |
+| `/projects/security/:projectId/findings/:findingId` | `SecurityProjectFindingPage` | [208](../../admin/src/router.tsx#L208) |
+| `/projects/:projectId` | `ProjectView` | [210](../../admin/src/router.tsx#L210) |
+| `/projects/:projectId/board` | `ProjectView` | [214](../../admin/src/router.tsx#L214) |
+| `/projects/:projectId/boards/:boardId/settings` | `BoardSettingsPage` | [218](../../admin/src/router.tsx#L218) |
+| `/projects/:projectId/backlog` | `ProjectView` | [222](../../admin/src/router.tsx#L222) |
+| `/projects/:projectId/insights` | `ProjectView` | [226](../../admin/src/router.tsx#L226) |
+| `/projects/:projectId/docs` | `ProjectView` | [230](../../admin/src/router.tsx#L230) |
+| `/projects/:projectId/settings` | `ProjectView` | [234](../../admin/src/router.tsx#L234) |
+| `/projects/:projectId/dashboards` | `ProjectView` | [238](../../admin/src/router.tsx#L238) |
+| `/projects/:projectId/dashboards/:dashboardId` | `ProjectDashboardPage` | [245](../../admin/src/router.tsx#L245) |
+| `/projects/:projectId/dashboards/:dashboardId/designer` | `ProjectDashboardPage` | [249](../../admin/src/router.tsx#L249) |
+| `/projects/:projectId/dashboards/:dashboardId/designer/replies/:rootMessageId` | `ProjectDashboardPage` | [253](../../admin/src/router.tsx#L253) |
+| `/projects/:projectId/dashboards/:dashboardId/designer/tools/:toolId` | `ProjectDashboardPage` | [257](../../admin/src/router.tsx#L257) |
+| `/knowledge-base` | `KnowledgeBasePage` | [260](../../admin/src/router.tsx#L260) |
+| `/knowledge-base/latest` | `KnowledgeBasePage` | [261](../../admin/src/router.tsx#L261) |
+| `/knowledge-base/shared-with-me` | `KnowledgeBasePage` | [262](../../admin/src/router.tsx#L262) |
+| `/knowledge-base/agents` | `KnowledgeBasePage` | [263](../../admin/src/router.tsx#L263) |
+| `/knowledge-base/agents/:agentId` | `KnowledgeBasePage` | [264](../../admin/src/router.tsx#L264) |
+| `/knowledge-base/spaces/:spaceId` | `KnowledgeBasePage` | [265](../../admin/src/router.tsx#L265) |
+| `/knowledge-base/spaces/:spaceId/items/*` | `KnowledgeBasePage` | [266](../../admin/src/router.tsx#L266) |
+| `/knowledge-base/agents/:agentId/items/*` | `KnowledgeBasePage` | [267](../../admin/src/router.tsx#L267) |
+| `/projects/:projectId/docs/spaces/:spaceId` | `ProjectView` | [268](../../admin/src/router.tsx#L268) |
+| `/projects/:projectId/docs/spaces/:spaceId/items/*` | `ProjectView` | [269](../../admin/src/router.tsx#L269) |
+| `/knowledge-base/views/:productView` | `KnowledgeBasePage` | [270](../../admin/src/router.tsx#L270) |
+| `/comms` | `Parent-owned pane or registry entry` | [272](../../admin/src/router.tsx#L272) |
+| `/mail` | `ConnectedMailPage` | [274](../../admin/src/router.tsx#L274) |
+| `/mail/:source/:accountId` | `ConnectedMailPage` | [275](../../admin/src/router.tsx#L275) |
+| `/mail/:source/:accountId/threads/:threadId` | `ConnectedMailPage` | [277](../../admin/src/router.tsx#L277) |
+| `/mail/:source/:accountId/compose` | `ConnectedMailPage` | [280](../../admin/src/router.tsx#L280) |
+| `/admin` | `Parent-owned pane or registry entry` | [283](../../admin/src/router.tsx#L283) |
+| `/admin/agents` | `AgentsPage` | [285](../../admin/src/router.tsx#L285) |
+| `/admin/site-agents` | `SiteAgentsPage` | [286](../../admin/src/router.tsx#L286) |
+| `/admin/site-agents/new` | `NewSiteAgentPage` | [287](../../admin/src/router.tsx#L287) |
+| `/admin/site-agents/:installationId` | `SiteAgentDetailPage` | [288](../../admin/src/router.tsx#L288) |
+| `/admin/agents/new` | `NewAgentPage` | [289](../../admin/src/router.tsx#L289) |
+| `/admin/agents/:agentId/todos/:todoId` | `AgentTodoDetailPage` | [290](../../admin/src/router.tsx#L290) |
+| `/admin/agents/:agentId/todo-templates/:templateId` | `AgentTodoDetailPage` | [291](../../admin/src/router.tsx#L291) |
+| `/admin/agents/:agentId/publish` | `AgentPublishPage` | [292](../../admin/src/router.tsx#L292) |
+| `/admin/agents/:agentId` | `AgentDetailPage` | [293](../../admin/src/router.tsx#L293) |
+| `/admin/agents/:agentId/communications` | `AgentCommunicationHistoryPage` | [294](../../admin/src/router.tsx#L294) |
+| `/admin/agents/:agentId/communications/:communicationId` | `AgentCommunicationPage` | [295](../../admin/src/router.tsx#L295) |
+| `/admin/agents/:agentId/mailbox` | `AgentMailboxPage` | [296](../../admin/src/router.tsx#L296) |
+| `/admin/agent-store` | `AgentStorePage` | [297](../../admin/src/router.tsx#L297) |
+| `/admin/agent-store/:slug` | `AgentListingPage` | [298](../../admin/src/router.tsx#L298) |
+| `/admin/apps` | `AppsPage` | [299](../../admin/src/router.tsx#L299) |
+| `/admin/apps/:slug` | `AppDetailPage` | [300](../../admin/src/router.tsx#L300) |
+| `/admin/apps/integrations/:slug` | `IntegrationPage` | [301](../../admin/src/router.tsx#L301) |
+| `/admin/computers` | `ComputersPage` | [302](../../admin/src/router.tsx#L302) |
+| `/admin/computers/sessions` | `ExecutorSessionsPage` | [303](../../admin/src/router.tsx#L303) |
+| `/admin/computers/:executorId` | `ComputerDetailPage` | [304](../../admin/src/router.tsx#L304) |
+| `/admin/computers/:executorId/sessions/:sessionId` | `ExecutorSessionPage` | [306](../../admin/src/router.tsx#L306) |
+| `/admin/automations` | `AutomationsPage` | [309](../../admin/src/router.tsx#L309) |
+| `/admin/automations/triggers/:triggerId` | `TriggerDetailPage` | [311](../../admin/src/router.tsx#L311) |
+| `/admin/automations/batch-jobs/new` | `TaskSetCreatePage` | [315](../../admin/src/router.tsx#L315) |
+| `/admin/automations/batch-jobs/:taskSetId` | `TaskSetDetailPage` | [319](../../admin/src/router.tsx#L319) |
+| `/admin/automations/workflows/designer` | `WorkflowDesignerPage` | [323](../../admin/src/router.tsx#L323) |
+| `/admin/automations/workflows/designer/:workflowTemplateId` | `WorkflowDesignerPage` | [327](../../admin/src/router.tsx#L327) |
+| `/admin/overview` | `OverviewPage` | [331](../../admin/src/router.tsx#L331) |
+| `/admin/people` | `PeoplePage` | [332](../../admin/src/router.tsx#L332) |
+| `/admin/people/:userId/conversations` | `SupervisedConversationsPage` | [334](../../admin/src/router.tsx#L334) |
+| `/admin/teams` | `TeamsPage` | [335](../../admin/src/router.tsx#L335) |
+| `/admin/teams/:teamId` | `TeamPage` | [336](../../admin/src/router.tsx#L336) |
+| `/admin/phone-numbers` | `SmsNumbersPage` | [337](../../admin/src/router.tsx#L337) |
+| `/admin/phone-numbers/new` | `SmsAddNumberPage` | [338](../../admin/src/router.tsx#L338) |
+| `/admin/phone-numbers/applications/:applicationId` | `SmsApplicationPage` | [339](../../admin/src/router.tsx#L339) |
+| `/admin/phone-numbers/:numberId` | `SmsNumberPage` | [340](../../admin/src/router.tsx#L340) |
+| `/admin/teams/:teamId/phone-numbers/:numberId` | `SmsTeamNumberPage` | [341](../../admin/src/router.tsx#L341) |
+| `/admin/email-addresses` | `EmailAddressesPage` | [342](../../admin/src/router.tsx#L342) |
+| `/admin/email-addresses/new` | `AddEmailAddressPage` | [343](../../admin/src/router.tsx#L343) |
+| `/admin/email-addresses/:accountId` | `EmailAddressAccountPage` | [344](../../admin/src/router.tsx#L344) |
+| `/admin/enterprise` | `EnterprisePage` | [345](../../admin/src/router.tsx#L345) |
+| `/admin/organisation` | `OrganizationPage` | [346](../../admin/src/router.tsx#L346) |
+| `/admin/models` | `ModelsPage` | [347](../../admin/src/router.tsx#L347) |
+| `/admin/connections` | `CompanyConnectionsPage` | [348](../../admin/src/router.tsx#L348) |
+| `/admin/connections/:accountId` | `CompanyAccountPage` | [349](../../admin/src/router.tsx#L349) |
+| `/admin/keys` | `KeysPage` | [350](../../admin/src/router.tsx#L350) |
+| `/admin/usage` | `UsagePage` | [351](../../admin/src/router.tsx#L351) |
+| `/admin/finance` | `FinanceSettingsPage` | [352](../../admin/src/router.tsx#L352) |
+| `/admin/billing` | `BillingPage` | [353](../../admin/src/router.tsx#L353) |
+| `/admin/billing/cycles` | `BillingCyclesPage` | [354](../../admin/src/router.tsx#L354) |
+| `/admin/billing/invoices` | `BillingInvoicesPage` | [355](../../admin/src/router.tsx#L355) |
+| `/admin/security` | `AdminSecurityPage` | [356](../../admin/src/router.tsx#L356) |
+| `/admin/security/audit/:entryId` | `AuditEntryPage` | [357](../../admin/src/router.tsx#L357) |
+| `/admin/security/programs/:credentialId` | `OrganizationPairedAgentDetailPage` | [359](../../admin/src/router.tsx#L359) |
+| `/admin/advanced/tools` | `ToolsPage` | [363](../../admin/src/router.tsx#L363) |
+| `/admin/advanced/tools/:toolId` | `ToolDetailPage` | [364](../../admin/src/router.tsx#L364) |
+| `/admin/advanced/browsers` | `CloudBrowserSettingsPage` | [365](../../admin/src/router.tsx#L365) |
+| `/admin/advanced/super-users` | `SuperUsersPage` | [366](../../admin/src/router.tsx#L366) |
+| `/admin/advanced/access-rules` | `PolicyPage` | [367](../../admin/src/router.tsx#L367) |
+| `/admin/advanced/announcements` | `AnnouncementsPage` | [368](../../admin/src/router.tsx#L368) |
+| `/admin/advanced/pricing` | `ModelPricingPage` | [369](../../admin/src/router.tsx#L369) |
+| `/admin/advanced/models` | `SuperModelsPage` | [370](../../admin/src/router.tsx#L370) |
+| `/admin/advanced/model-profiles` | `ModelProfilesPage` | [371](../../admin/src/router.tsx#L371) |
+| `/admin/advanced/telemetry` | `TelemetryPage` | [372](../../admin/src/router.tsx#L372) |
+| `/admin/advanced/skills` | `PlatformSkillsPage` | [373](../../admin/src/router.tsx#L373) |
+| `/admin/advanced/skills/:skillId` | `PlatformSkillsPage` | [374](../../admin/src/router.tsx#L374) |
+| `/admin/advanced/skills/:skillId/pages/:pageId` | `PlatformSkillsPage` | [375](../../admin/src/router.tsx#L375) |
+| `/admin/advanced/health` | `OpsHealthPage` | [376](../../admin/src/router.tsx#L376) |
+| `/admin/advanced/tool-feedback` | `ToolFeedbackPage` | [377](../../admin/src/router.tsx#L377) |
+| `/admin/advanced/tool-feedback/:reportId` | `ToolFeedbackPage` | [378](../../admin/src/router.tsx#L378) |
+| `/admin/advanced/agent-store-review` | `AgentStoreReviewPage` | [379](../../admin/src/router.tsx#L379) |
+| `/admin/advanced/agent-store-review/:versionId` | `AgentStoreSubmissionPage` | [381](../../admin/src/router.tsx#L381) |
+| `/admin/advanced/safeguarding` | `SafeguardingPage` | [385](../../admin/src/router.tsx#L385) |
+| `/admin/advanced/safeguarding/:caseId` | `SafeguardingCasePage` | [386](../../admin/src/router.tsx#L386) |
+| `/admin/advanced/agent-templates` | `AgentTemplatesPage` | [387](../../admin/src/router.tsx#L387) |
+| `/admin/advanced/agent-templates/:key` | `AgentTemplatePage` | [388](../../admin/src/router.tsx#L388) |
+| `/admin/advanced/agent-templates/:key/add-agent` | `AgentTemplateAgentPage` | [390](../../admin/src/router.tsx#L390) |
+| `/admin/advanced/agent-templates/:key/agents/:memberId` | `AgentTemplateAgentPage` | [394](../../admin/src/router.tsx#L394) |
+| `/admin/advanced/push` | `PushCredentialsPage` | [397](../../admin/src/router.tsx#L397) |
+| `/admin/advanced/debug` | `SessionDebugPage` | [398](../../admin/src/router.tsx#L398) |
+| `/admin/personal/profile` | `SettingsProfilePage` | [401](../../admin/src/router.tsx#L401) |
+| `/admin/personal/notifications` | `NotificationsPage` | [402](../../admin/src/router.tsx#L402) |
+| `/admin/personal/appearance` | `AppearancePage` | [403](../../admin/src/router.tsx#L403) |
+| `/admin/personal/status` | `StatusesPage` | [404](../../admin/src/router.tsx#L404) |
+| `/admin/personal/status/:statusId` | `StatusDetailPage` | [405](../../admin/src/router.tsx#L405) |
+| `/admin/personal/google` | `GooglePage` | [406](../../admin/src/router.tsx#L406) |
+| `/admin/personal/google/:accountId` | `GoogleAccountPage` | [407](../../admin/src/router.tsx#L407) |
+| `/admin/personal/hubspot` | `RedirectRoute` | [408](../../admin/src/router.tsx#L408) |
+| `/admin/personal/accounts` | `ConnectionsPage` | [409](../../admin/src/router.tsx#L409) |
+| `/admin/personal/accounts/:accountId` | `PersonalAccountPage` | [410](../../admin/src/router.tsx#L410) |
+| `/admin/personal/computers` | `YourComputersPage` | [411](../../admin/src/router.tsx#L411) |
+| `/admin/personal/keys` | `SecretsPage` | [412](../../admin/src/router.tsx#L412) |
+| `/admin/personal/usage` | `PersonalUsagePage` | [413](../../admin/src/router.tsx#L413) |
+| `/admin/personal/security` | `PersonalSecurityRedirect` | [414](../../admin/src/router.tsx#L414) |
+| `/admin/personal/security/programs/:credentialId` | `PairedAgentDetailPage` | [416](../../admin/src/router.tsx#L416) |
+| `/settings` | `Parent-owned pane or registry entry` | [420](../../admin/src/router.tsx#L420) |
+| `/settings/profile` | `SettingsProfilePage` | [421](../../admin/src/router.tsx#L421) |
+| `/settings/notifications` | `NotificationsPage` | [422](../../admin/src/router.tsx#L422) |
+| `/settings/appearance` | `AppearancePage` | [423](../../admin/src/router.tsx#L423) |
+| `/settings/status` | `StatusesPage` | [424](../../admin/src/router.tsx#L424) |
+| `/settings/status/:statusId` | `StatusDetailPage` | [425](../../admin/src/router.tsx#L425) |
+| `/settings/google` | `GooglePage` | [426](../../admin/src/router.tsx#L426) |
+| `/settings/google/:accountId` | `GoogleAccountPage` | [427](../../admin/src/router.tsx#L427) |
+| `/settings/hubspot` | `RedirectRoute` | [428](../../admin/src/router.tsx#L428) |
+| `/settings/accounts` | `ConnectionsPage` | [429](../../admin/src/router.tsx#L429) |
+| `/settings/accounts/:accountId` | `PersonalAccountPage` | [430](../../admin/src/router.tsx#L430) |
+| `/settings/computers` | `YourComputersPage` | [431](../../admin/src/router.tsx#L431) |
+| `/settings/apps/:appId` | `ConnectAppPage` | [432](../../admin/src/router.tsx#L432) |
+| `/settings/keys` | `SecretsPage` | [433](../../admin/src/router.tsx#L433) |
+| `/settings/usage` | `PersonalUsagePage` | [434](../../admin/src/router.tsx#L434) |
+| `/settings/security` | `SecurityPage` | [435](../../admin/src/router.tsx#L435) |
+| `/settings/security/programs/:credentialId` | `PairedAgentDetailPage` | [437](../../admin/src/router.tsx#L437) |
+| `/alerts` | `AlertsPage` | [442](../../admin/src/router.tsx#L442) |
+| `/news` | `NewsPage` | [445](../../admin/src/router.tsx#L445) |
+| `/search` | `SearchPage` | [447](../../admin/src/router.tsx#L447) |
+| `/feedback` | `FeedbackPage` | [451](../../admin/src/router.tsx#L451) |
+| `*` | `NotFoundPage` | [459](../../admin/src/router.tsx#L459) |
 
 ### admin/src/router-clients-routes.tsx
 
@@ -258,7 +254,7 @@ Counts below are declarations and files, **not independent screens**. Relative c
 
 ### admin/src/router-finance-routes.tsx
 
-44 literal route declarations.
+45 literal route declarations.
 
 | Route declaration | Owner hint | Source line |
 | --- | --- | --- |
@@ -288,80 +284,84 @@ Counts below are declarations and files, **not independent screens**. Relative c
 | `/finance/live/cash/:cashArea` | `FinancePage` | [33](../../admin/src/router-finance-routes.tsx#L33) |
 | `/finance/live/cash/:cashArea/:cashRecordId` | `FinancePage` | [34](../../admin/src/router-finance-routes.tsx#L34) |
 | `/finance/live/month-end` | `FinancePage` | [35](../../admin/src/router-finance-routes.tsx#L35) |
-| `/finance/live/general-ledger` | `FinancePage` | [36](../../admin/src/router-finance-routes.tsx#L36) |
-| `/finance/live/general-ledger/:ledgerArea` | `FinancePage` | [37](../../admin/src/router-finance-routes.tsx#L37) |
-| `/finance/live/general-ledger/accounts/new` | `FinancePage` | [38](../../admin/src/router-finance-routes.tsx#L38) |
-| `/finance/live/general-ledger/journals/:journalId` | `FinancePage` | [39](../../admin/src/router-finance-routes.tsx#L39) |
-| `/finance/live/drafts/:draftId` | `FinancePage` | [40](../../admin/src/router-finance-routes.tsx#L40) |
-| `/finance/live` | `FinancePage` | [41](../../admin/src/router-finance-routes.tsx#L41) |
-| `/finance/live/issuer` | `FinancePage` | [42](../../admin/src/router-finance-routes.tsx#L42) |
-| `/finance/live/invoices` | `FinancePage` | [43](../../admin/src/router-finance-routes.tsx#L43) |
-| `/finance/live/invoices/preparations` | `FinancePage` | [44](../../admin/src/router-finance-routes.tsx#L44) |
-| `/finance/live/invoices/preparations/:preparationId` | `FinancePage` | [45](../../admin/src/router-finance-routes.tsx#L45) |
-| `/finance/live/invoices/:documentId` | `FinancePage` | [46](../../admin/src/router-finance-routes.tsx#L46) |
-| `/finance/live/credits` | `FinancePage` | [47](../../admin/src/router-finance-routes.tsx#L47) |
-| `/finance/live/credits/preparations` | `FinancePage` | [48](../../admin/src/router-finance-routes.tsx#L48) |
-| `/finance/live/credits/preparations/:preparationId` | `FinancePage` | [49](../../admin/src/router-finance-routes.tsx#L49) |
-| `/finance/live/credits/:documentId` | `FinancePage` | [50](../../admin/src/router-finance-routes.tsx#L50) |
-| `/finance/live/settlements` | `FinancePage` | [51](../../admin/src/router-finance-routes.tsx#L51) |
-| `/finance/live/settlements/:settlementId` | `FinancePage` | [52](../../admin/src/router-finance-routes.tsx#L52) |
-| `/finance/live/*` | `FinancePage` | [53](../../admin/src/router-finance-routes.tsx#L53) |
+| `/finance/live/compliance` | `FinancePage` | [36](../../admin/src/router-finance-routes.tsx#L36) |
+| `/finance/live/general-ledger` | `FinancePage` | [37](../../admin/src/router-finance-routes.tsx#L37) |
+| `/finance/live/general-ledger/:ledgerArea` | `FinancePage` | [38](../../admin/src/router-finance-routes.tsx#L38) |
+| `/finance/live/general-ledger/accounts/new` | `FinancePage` | [39](../../admin/src/router-finance-routes.tsx#L39) |
+| `/finance/live/general-ledger/journals/:journalId` | `FinancePage` | [40](../../admin/src/router-finance-routes.tsx#L40) |
+| `/finance/live/drafts/:draftId` | `FinancePage` | [41](../../admin/src/router-finance-routes.tsx#L41) |
+| `/finance/live` | `FinancePage` | [42](../../admin/src/router-finance-routes.tsx#L42) |
+| `/finance/live/issuer` | `FinancePage` | [43](../../admin/src/router-finance-routes.tsx#L43) |
+| `/finance/live/invoices` | `FinancePage` | [44](../../admin/src/router-finance-routes.tsx#L44) |
+| `/finance/live/invoices/preparations` | `FinancePage` | [45](../../admin/src/router-finance-routes.tsx#L45) |
+| `/finance/live/invoices/preparations/:preparationId` | `FinancePage` | [46](../../admin/src/router-finance-routes.tsx#L46) |
+| `/finance/live/invoices/:documentId` | `FinancePage` | [47](../../admin/src/router-finance-routes.tsx#L47) |
+| `/finance/live/credits` | `FinancePage` | [48](../../admin/src/router-finance-routes.tsx#L48) |
+| `/finance/live/credits/preparations` | `FinancePage` | [49](../../admin/src/router-finance-routes.tsx#L49) |
+| `/finance/live/credits/preparations/:preparationId` | `FinancePage` | [50](../../admin/src/router-finance-routes.tsx#L50) |
+| `/finance/live/credits/:documentId` | `FinancePage` | [51](../../admin/src/router-finance-routes.tsx#L51) |
+| `/finance/live/settlements` | `FinancePage` | [52](../../admin/src/router-finance-routes.tsx#L52) |
+| `/finance/live/settlements/:settlementId` | `FinancePage` | [53](../../admin/src/router-finance-routes.tsx#L53) |
+| `/finance/live/*` | `FinancePage` | [54](../../admin/src/router-finance-routes.tsx#L54) |
 
 ### web/src/pages/registry.ts
 
-49 literal route declarations.
+52 literal route declarations.
 
 | Route declaration | Owner hint | Source line |
 | --- | --- | --- |
-| `/new-business` | `Parent-owned pane or registry entry` | [149](../../web/src/pages/registry.ts#L149) |
-| `/sales` | `Parent-owned pane or registry entry` | [157](../../web/src/pages/registry.ts#L157) |
-| `/marketing` | `Parent-owned pane or registry entry` | [168](../../web/src/pages/registry.ts#L168) |
-| `/communication` | `Parent-owned pane or registry entry` | [176](../../web/src/pages/registry.ts#L176) |
-| `/support` | `Parent-owned pane or registry entry` | [184](../../web/src/pages/registry.ts#L184) |
-| `/employees` | `Parent-owned pane or registry entry` | [191](../../web/src/pages/registry.ts#L191) |
-| `/browsers` | `Parent-owned pane or registry entry` | [198](../../web/src/pages/registry.ts#L198) |
-| `/agents` | `Parent-owned pane or registry entry` | [205](../../web/src/pages/registry.ts#L205) |
-| `/dictation` | `Parent-owned pane or registry entry` | [216](../../web/src/pages/registry.ts#L216) |
-| `/site-agents` | `Parent-owned pane or registry entry` | [234](../../web/src/pages/registry.ts#L234) |
-| `/docs` | `Parent-owned pane or registry entry` | [242](../../web/src/pages/registry.ts#L242) |
-| `/docs/agents` | `Parent-owned pane or registry entry` | [250](../../web/src/pages/registry.ts#L250) |
-| `/docs/agent-conversations` | `Parent-owned pane or registry entry` | [258](../../web/src/pages/registry.ts#L258) |
-| `/docs/agent-automations` | `Parent-owned pane or registry entry` | [266](../../web/src/pages/registry.ts#L266) |
-| `/docs/projects` | `Parent-owned pane or registry entry` | [274](../../web/src/pages/registry.ts#L274) |
-| `/docs/boards` | `Parent-owned pane or registry entry` | [282](../../web/src/pages/registry.ts#L282) |
-| `/docs/board-sources` | `Parent-owned pane or registry entry` | [291](../../web/src/pages/registry.ts#L291) |
-| `/docs/dashboards` | `Parent-owned pane or registry entry` | [299](../../web/src/pages/registry.ts#L299) |
-| `/docs/documents` | `Parent-owned pane or registry entry` | [307](../../web/src/pages/registry.ts#L307) |
-| `/docs/spreadsheets` | `Parent-owned pane or registry entry` | [315](../../web/src/pages/registry.ts#L315) |
-| `/docs/tables` | `Parent-owned pane or registry entry` | [323](../../web/src/pages/registry.ts#L323) |
-| `/docs/folder-sync` | `Parent-owned pane or registry entry` | [332](../../web/src/pages/registry.ts#L332) |
-| `/docs/clients` | `Parent-owned pane or registry entry` | [340](../../web/src/pages/registry.ts#L340) |
-| `/docs/crm` | `Parent-owned pane or registry entry` | [348](../../web/src/pages/registry.ts#L348) |
-| `/docs/customer-channels` | `Parent-owned pane or registry entry` | [357](../../web/src/pages/registry.ts#L357) |
-| `/docs/newsletters` | `Parent-owned pane or registry entry` | [365](../../web/src/pages/registry.ts#L365) |
-| `/docs/outreach` | `Parent-owned pane or registry entry` | [373](../../web/src/pages/registry.ts#L373) |
-| `/docs/sales-agent` | `Parent-owned pane or registry entry` | [381](../../web/src/pages/registry.ts#L381) |
-| `/docs/browsers` | `Parent-owned pane or registry entry` | [389](../../web/src/pages/registry.ts#L389) |
-| `/docs/development` | `Parent-owned pane or registry entry` | [397](../../web/src/pages/registry.ts#L397) |
-| `/docs/dev` | `Parent-owned pane or registry entry` | [406](../../web/src/pages/registry.ts#L406) |
-| `/docs/installation` | `Parent-owned pane or registry entry` | [414](../../web/src/pages/registry.ts#L414) |
-| `/docs/using-nessie` | `Parent-owned pane or registry entry` | [422](../../web/src/pages/registry.ts#L422) |
-| `/docs/inbox` | `Parent-owned pane or registry entry` | [431](../../web/src/pages/registry.ts#L431) |
-| `/docs/people` | `Parent-owned pane or registry entry` | [439](../../web/src/pages/registry.ts#L439) |
-| `/docs/your-settings` | `Parent-owned pane or registry entry` | [447](../../web/src/pages/registry.ts#L447) |
-| `/docs/billing` | `Parent-owned pane or registry entry` | [455](../../web/src/pages/registry.ts#L455) |
-| `/docs/api` | `Parent-owned pane or registry entry` | [463](../../web/src/pages/registry.ts#L463) |
-| `/docs/connect` | `Parent-owned pane or registry entry` | [471](../../web/src/pages/registry.ts#L471) |
-| `/docs/mcp` | `Parent-owned pane or registry entry` | [479](../../web/src/pages/registry.ts#L479) |
-| `/docs/microsoft-365` | `Parent-owned pane or registry entry` | [487](../../web/src/pages/registry.ts#L487) |
-| `/docs/executors` | `Parent-owned pane or registry entry` | [495](../../web/src/pages/registry.ts#L495) |
-| `/docs/executor-setup` | `Parent-owned pane or registry entry` | [504](../../web/src/pages/registry.ts#L504) |
-| `/docs/local-models` | `Parent-owned pane or registry entry` | [513](../../web/src/pages/registry.ts#L513) |
-| `/eu` | `Parent-owned pane or registry entry` | [520](../../web/src/pages/registry.ts#L520) |
-| `/download` | `Parent-owned pane or registry entry` | [529](../../web/src/pages/registry.ts#L529) |
-| `/contact` | `Parent-owned pane or registry entry` | [537](../../web/src/pages/registry.ts#L537) |
-| `/terms` | `Parent-owned pane or registry entry` | [545](../../web/src/pages/registry.ts#L545) |
-| `/privacy` | `Parent-owned pane or registry entry` | [553](../../web/src/pages/registry.ts#L553) |
+| `/new-business` | `Parent-owned pane or registry entry` | [78](../../web/src/pages/registry.ts#L78) |
+| `/sales` | `Parent-owned pane or registry entry` | [86](../../web/src/pages/registry.ts#L86) |
+| `/marketing` | `Parent-owned pane or registry entry` | [97](../../web/src/pages/registry.ts#L97) |
+| `/communication` | `Parent-owned pane or registry entry` | [105](../../web/src/pages/registry.ts#L105) |
+| `/support` | `Parent-owned pane or registry entry` | [113](../../web/src/pages/registry.ts#L113) |
+| `/employees` | `Parent-owned pane or registry entry` | [120](../../web/src/pages/registry.ts#L120) |
+| `/browsers` | `Parent-owned pane or registry entry` | [127](../../web/src/pages/registry.ts#L127) |
+| `/agents` | `Parent-owned pane or registry entry` | [134](../../web/src/pages/registry.ts#L134) |
+| `/dictation` | `Parent-owned pane or registry entry` | [146](../../web/src/pages/registry.ts#L146) |
+| `/site-agents` | `Parent-owned pane or registry entry` | [164](../../web/src/pages/registry.ts#L164) |
+| `/docs` | `Parent-owned pane or registry entry` | [172](../../web/src/pages/registry.ts#L172) |
+| `/docs/agents` | `Parent-owned pane or registry entry` | [180](../../web/src/pages/registry.ts#L180) |
+| `/docs/agent-conversations` | `Parent-owned pane or registry entry` | [188](../../web/src/pages/registry.ts#L188) |
+| `/docs/agent-automations` | `Parent-owned pane or registry entry` | [196](../../web/src/pages/registry.ts#L196) |
+| `/docs/projects` | `Parent-owned pane or registry entry` | [204](../../web/src/pages/registry.ts#L204) |
+| `/docs/boards` | `Parent-owned pane or registry entry` | [212](../../web/src/pages/registry.ts#L212) |
+| `/docs/board-sources` | `Parent-owned pane or registry entry` | [221](../../web/src/pages/registry.ts#L221) |
+| `/docs/dashboards` | `Parent-owned pane or registry entry` | [229](../../web/src/pages/registry.ts#L229) |
+| `/docs/documents` | `Parent-owned pane or registry entry` | [237](../../web/src/pages/registry.ts#L237) |
+| `/docs/spreadsheets` | `Parent-owned pane or registry entry` | [245](../../web/src/pages/registry.ts#L245) |
+| `/docs/tables` | `Parent-owned pane or registry entry` | [253](../../web/src/pages/registry.ts#L253) |
+| `/docs/folder-sync` | `Parent-owned pane or registry entry` | [262](../../web/src/pages/registry.ts#L262) |
+| `/docs/clients` | `Parent-owned pane or registry entry` | [270](../../web/src/pages/registry.ts#L270) |
+| `/docs/crm` | `Parent-owned pane or registry entry` | [278](../../web/src/pages/registry.ts#L278) |
+| `/docs/customer-channels` | `Parent-owned pane or registry entry` | [287](../../web/src/pages/registry.ts#L287) |
+| `/docs/newsletters` | `Parent-owned pane or registry entry` | [295](../../web/src/pages/registry.ts#L295) |
+| `/docs/outreach` | `Parent-owned pane or registry entry` | [303](../../web/src/pages/registry.ts#L303) |
+| `/docs/sales-agent` | `Parent-owned pane or registry entry` | [311](../../web/src/pages/registry.ts#L311) |
+| `/docs/browsers` | `Parent-owned pane or registry entry` | [319](../../web/src/pages/registry.ts#L319) |
+| `/docs/software-factory` | `Parent-owned pane or registry entry` | [327](../../web/src/pages/registry.ts#L327) |
+| `/docs/development` | `Parent-owned pane or registry entry` | [335](../../web/src/pages/registry.ts#L335) |
+| `/docs/dev` | `Parent-owned pane or registry entry` | [344](../../web/src/pages/registry.ts#L344) |
+| `/docs/cto-engineering` | `Parent-owned pane or registry entry` | [353](../../web/src/pages/registry.ts#L353) |
+| `/docs/installation` | `Parent-owned pane or registry entry` | [361](../../web/src/pages/registry.ts#L361) |
+| `/docs/using-nessie` | `Parent-owned pane or registry entry` | [369](../../web/src/pages/registry.ts#L369) |
+| `/docs/inbox` | `Parent-owned pane or registry entry` | [378](../../web/src/pages/registry.ts#L378) |
+| `/docs/people` | `Parent-owned pane or registry entry` | [386](../../web/src/pages/registry.ts#L386) |
+| `/docs/your-settings` | `Parent-owned pane or registry entry` | [394](../../web/src/pages/registry.ts#L394) |
+| `/docs/billing` | `Parent-owned pane or registry entry` | [402](../../web/src/pages/registry.ts#L402) |
+| `/docs/api` | `Parent-owned pane or registry entry` | [410](../../web/src/pages/registry.ts#L410) |
+| `/docs/connect` | `Parent-owned pane or registry entry` | [418](../../web/src/pages/registry.ts#L418) |
+| `/docs/mcp` | `Parent-owned pane or registry entry` | [426](../../web/src/pages/registry.ts#L426) |
+| `/docs/microsoft-365` | `Parent-owned pane or registry entry` | [434](../../web/src/pages/registry.ts#L434) |
+| `/docs/executors` | `Parent-owned pane or registry entry` | [442](../../web/src/pages/registry.ts#L442) |
+| `/docs/executor-setup` | `Parent-owned pane or registry entry` | [451](../../web/src/pages/registry.ts#L451) |
+| `/docs/local-models` | `Parent-owned pane or registry entry` | [460](../../web/src/pages/registry.ts#L460) |
+| `/eu` | `Parent-owned pane or registry entry` | [467](../../web/src/pages/registry.ts#L467) |
+| `/download` | `Parent-owned pane or registry entry` | [476](../../web/src/pages/registry.ts#L476) |
+| `/contact` | `Parent-owned pane or registry entry` | [484](../../web/src/pages/registry.ts#L484) |
+| `/terms` | `Parent-owned pane or registry entry` | [492](../../web/src/pages/registry.ts#L492) |
+| `/licence` | `Parent-owned pane or registry entry` | [504](../../web/src/pages/registry.ts#L504) |
+| `/privacy` | `Parent-owned pane or registry entry` | [512](../../web/src/pages/registry.ts#L512) |
 
 Public web additionally mounts `/` and `*` in `web/src/routes.tsx`.
 
@@ -369,9 +369,9 @@ Public web additionally mounts `/` and `*` in `web/src/routes.tsx`.
 
 Every TSX source under the UI roots is listed below by directory. Hooks and fixture files can also use TSX; this is a completeness index, not a screen count. Native Swift/Rust surfaces are separate renderer implementations; see the catalog boundary section.
 
-[Admin source map](admin-source-map.md) (2174 TSX files)
+[Admin source map](admin-source-map.md) (2318 TSX files)
 
-### web/src: 134 TSX files
+### web/src: 140 TSX files
 
 **web/src**
 
@@ -387,7 +387,7 @@ Every TSX source under the UI roots is listed below by directory. Hooks and fixt
 
 **web/src/home**
 
-[assistant](../../web/src/home/assistant.tsx), [blocks](../../web/src/home/blocks.tsx), [closing](../../web/src/home/closing.tsx), [control](../../web/src/home/control.tsx), [docs-menu](../../web/src/home/docs-menu.tsx), [header](../../web/src/home/header.tsx), [hero-headline](../../web/src/home/hero-headline.tsx), [hero](../../web/src/home/hero.tsx), [newsletter-signup](../../web/src/home/newsletter-signup.tsx), [people-back](../../web/src/home/people-back.tsx), [pricing](../../web/src/home/pricing.tsx), [region-badge](../../web/src/home/region-badge.tsx), [region-flags](../../web/src/home/region-flags.tsx), [sales](../../web/src/home/sales.tsx), [streaks](../../web/src/home/streaks.tsx), [suite](../../web/src/home/suite.tsx), [support-chat](../../web/src/home/support-chat.tsx), [ui](../../web/src/home/ui.tsx), [under-the-hood](../../web/src/home/under-the-hood.tsx), [wave](../../web/src/home/wave.tsx), [work-line](../../web/src/home/work-line.tsx)
+[assistant](../../web/src/home/assistant.tsx), [blocks](../../web/src/home/blocks.tsx), [closing](../../web/src/home/closing.tsx), [control](../../web/src/home/control.tsx), [docs-menu](../../web/src/home/docs-menu.tsx), [header](../../web/src/home/header.tsx), [hero-headline](../../web/src/home/hero-headline.tsx), [hero](../../web/src/home/hero.tsx), [newsletter-signup](../../web/src/home/newsletter-signup.tsx), [people-back](../../web/src/home/people-back.tsx), [pricing](../../web/src/home/pricing.tsx), [region-badge](../../web/src/home/region-badge.tsx), [region-flags](../../web/src/home/region-flags.tsx), [sales](../../web/src/home/sales.tsx), [self-hosting](../../web/src/home/self-hosting.tsx), [streaks](../../web/src/home/streaks.tsx), [suite](../../web/src/home/suite.tsx), [support-chat](../../web/src/home/support-chat.tsx), [ui](../../web/src/home/ui.tsx), [under-the-hood](../../web/src/home/under-the-hood.tsx), [wave](../../web/src/home/wave.tsx), [work-line](../../web/src/home/work-line.tsx)
 
 **web/src/i18n**
 
@@ -399,7 +399,7 @@ Every TSX source under the UI roots is listed below by directory. Hooks and fixt
 
 **web/src/pages**
 
-[agent-automations](../../web/src/pages/agent-automations.tsx), [agent-conversations](../../web/src/pages/agent-conversations.tsx), [agent-docs](../../web/src/pages/agent-docs.tsx), [agents-guide](../../web/src/pages/agents-guide.tsx), [agents](../../web/src/pages/agents.tsx), [api](../../web/src/pages/api.tsx), [billing-guide](../../web/src/pages/billing-guide.tsx), [board-sources-guide](../../web/src/pages/board-sources-guide.tsx), [boards-guide](../../web/src/pages/boards-guide.tsx), [browsers-guide](../../web/src/pages/browsers-guide.tsx), [browsers](../../web/src/pages/browsers.tsx), [communication](../../web/src/pages/communication.tsx), [connect](../../web/src/pages/connect.tsx), [contact](../../web/src/pages/contact.tsx), [crm-guides](../../web/src/pages/crm-guides.tsx), [crm](../../web/src/pages/crm.tsx), [dashboards-guide](../../web/src/pages/dashboards-guide.tsx), [dev-guide](../../web/src/pages/dev-guide.tsx), [development-guide](../../web/src/pages/development-guide.tsx), [development](../../web/src/pages/development.tsx), [dictation](../../web/src/pages/dictation.tsx), [doc-media](../../web/src/pages/doc-media.tsx), [docs-card](../../web/src/pages/docs-card.tsx), [docs-home](../../web/src/pages/docs-home.tsx), [docs-search](../../web/src/pages/docs-search.tsx), [docs-sidebar](../../web/src/pages/docs-sidebar.tsx), [documents](../../web/src/pages/documents.tsx), [download](../../web/src/pages/download.tsx), [employees](../../web/src/pages/employees.tsx), [eu](../../web/src/pages/eu.tsx), [executor-setup](../../web/src/pages/executor-setup.tsx), [executors](../../web/src/pages/executors.tsx), [folder-sync](../../web/src/pages/folder-sync.tsx), [guide-section](../../web/src/pages/guide-section.tsx), [guide](../../web/src/pages/guide.tsx), [inbox-guide](../../web/src/pages/inbox-guide.tsx), [installation](../../web/src/pages/installation.tsx), [legal-text](../../web/src/pages/legal-text.tsx), [local-ai](../../web/src/pages/local-ai.tsx), [local-models-guide](../../web/src/pages/local-models-guide.tsx), [marketing](../../web/src/pages/marketing.tsx), [mcp](../../web/src/pages/mcp.tsx), [microsoft-365-guide](../../web/src/pages/microsoft-365-guide.tsx), [new-business](../../web/src/pages/new-business.tsx), [not-found](../../web/src/pages/not-found.tsx), [people-guide](../../web/src/pages/people-guide.tsx), [privacy](../../web/src/pages/privacy.tsx), [project-management](../../web/src/pages/project-management.tsx), [projects-guide](../../web/src/pages/projects-guide.tsx), [sales-agent-guide](../../web/src/pages/sales-agent-guide.tsx), [sales](../../web/src/pages/sales.tsx), [shared-documents](../../web/src/pages/shared-documents.tsx), [shell](../../web/src/pages/shell.tsx), [site-agents](../../web/src/pages/site-agents.tsx), [spreadsheets](../../web/src/pages/spreadsheets.tsx), [support](../../web/src/pages/support.tsx), [tables-guide](../../web/src/pages/tables-guide.tsx), [team-finance](../../web/src/pages/team-finance.tsx), [terms](../../web/src/pages/terms.tsx), [using-nessie](../../web/src/pages/using-nessie.tsx), [your-settings](../../web/src/pages/your-settings.tsx)
+[agent-automations](../../web/src/pages/agent-automations.tsx), [agent-conversations](../../web/src/pages/agent-conversations.tsx), [agent-docs](../../web/src/pages/agent-docs.tsx), [agents-guide](../../web/src/pages/agents-guide.tsx), [agents](../../web/src/pages/agents.tsx), [api](../../web/src/pages/api.tsx), [billing-guide](../../web/src/pages/billing-guide.tsx), [board-sources-guide](../../web/src/pages/board-sources-guide.tsx), [boards-guide](../../web/src/pages/boards-guide.tsx), [browsers-guide](../../web/src/pages/browsers-guide.tsx), [browsers](../../web/src/pages/browsers.tsx), [communication](../../web/src/pages/communication.tsx), [connect](../../web/src/pages/connect.tsx), [contact](../../web/src/pages/contact.tsx), [crm-guides](../../web/src/pages/crm-guides.tsx), [crm](../../web/src/pages/crm.tsx), [cto-engineering-guide](../../web/src/pages/cto-engineering-guide.tsx), [dashboards-guide](../../web/src/pages/dashboards-guide.tsx), [dev-guide](../../web/src/pages/dev-guide.tsx), [development-guide](../../web/src/pages/development-guide.tsx), [dictation](../../web/src/pages/dictation.tsx), [doc-media](../../web/src/pages/doc-media.tsx), [docs-card](../../web/src/pages/docs-card.tsx), [docs-home](../../web/src/pages/docs-home.tsx), [docs-search](../../web/src/pages/docs-search.tsx), [docs-sidebar](../../web/src/pages/docs-sidebar.tsx), [documents](../../web/src/pages/documents.tsx), [download](../../web/src/pages/download.tsx), [employees](../../web/src/pages/employees.tsx), [eu](../../web/src/pages/eu.tsx), [executor-setup](../../web/src/pages/executor-setup.tsx), [executors](../../web/src/pages/executors.tsx), [factory-link](../../web/src/pages/factory-link.tsx), [folder-sync](../../web/src/pages/folder-sync.tsx), [guide-section](../../web/src/pages/guide-section.tsx), [guide](../../web/src/pages/guide.tsx), [inbox-guide](../../web/src/pages/inbox-guide.tsx), [install-prompt](../../web/src/pages/install-prompt.tsx), [installation](../../web/src/pages/installation.tsx), [legal-text](../../web/src/pages/legal-text.tsx), [licence](../../web/src/pages/licence.tsx), [local-ai](../../web/src/pages/local-ai.tsx), [local-models-guide](../../web/src/pages/local-models-guide.tsx), [marketing](../../web/src/pages/marketing.tsx), [mcp](../../web/src/pages/mcp.tsx), [microsoft-365-guide](../../web/src/pages/microsoft-365-guide.tsx), [new-business](../../web/src/pages/new-business.tsx), [not-found](../../web/src/pages/not-found.tsx), [people-guide](../../web/src/pages/people-guide.tsx), [privacy](../../web/src/pages/privacy.tsx), [project-management](../../web/src/pages/project-management.tsx), [projects-guide](../../web/src/pages/projects-guide.tsx), [sales-agent-guide](../../web/src/pages/sales-agent-guide.tsx), [sales](../../web/src/pages/sales.tsx), [shared-documents](../../web/src/pages/shared-documents.tsx), [shell](../../web/src/pages/shell.tsx), [site-agents](../../web/src/pages/site-agents.tsx), [software-factory-guide](../../web/src/pages/software-factory-guide.tsx), [software-factory](../../web/src/pages/software-factory.tsx), [spreadsheets](../../web/src/pages/spreadsheets.tsx), [support](../../web/src/pages/support.tsx), [tables-guide](../../web/src/pages/tables-guide.tsx), [team-finance](../../web/src/pages/team-finance.tsx), [terms](../../web/src/pages/terms.tsx), [using-nessie](../../web/src/pages/using-nessie.tsx), [your-settings](../../web/src/pages/your-settings.tsx)
 
 **web/src/pages/area-visuals**
 
@@ -421,21 +421,93 @@ Every TSX source under the UI roots is listed below by directory. Hooks and fixt
 
 [SignedInTeams](../../web/src/signed-in-teams/SignedInTeams.tsx), [use-landing-teams](../../web/src/signed-in-teams/use-landing-teams.tsx)
 
-### mobile/src: 29 TSX files
+### mobile/src: 37 TSX files
 
 **mobile/src/components**
 
-[AndroidTabletTabBar](../../mobile/src/components/AndroidTabletTabBar.tsx), [AndroidTeamPicker](../../mobile/src/components/AndroidTeamPicker.tsx), [ComputerPairing](../../mobile/src/components/ComputerPairing.tsx), [DictationSurface](../../mobile/src/components/DictationSurface.tsx), [DuoNativeTabRail](../../mobile/src/components/DuoNativeTabRail.tsx), [IpadNativeAccountMenu](../../mobile/src/components/IpadNativeAccountMenu.tsx), [IpadNativeChrome](../../mobile/src/components/IpadNativeChrome.tsx), [IpadNativeChromeSurface](../../mobile/src/components/IpadNativeChromeSurface.tsx), [IpadNativeTabBar](../../mobile/src/components/IpadNativeTabBar.tsx), [IpadNativeTeamSwitcher](../../mobile/src/components/IpadNativeTeamSwitcher.tsx), [IphoneNativeTabBar](../../mobile/src/components/IphoneNativeTabBar.tsx), [KeyboardSessionControl](../../mobile/src/components/KeyboardSessionControl.tsx), [MobileAdminWebView](../../mobile/src/components/MobileAdminWebView.tsx), [NativeChannelsHome](../../mobile/src/components/NativeChannelsHome.tsx), [NativeChatPreview](../../mobile/src/components/NativeChatPreview.tsx), [NativeConnectionRecovery](../../mobile/src/components/NativeConnectionRecovery.tsx), [NativeCreationMenu](../../mobile/src/components/NativeCreationMenu.tsx), [NativeDictation](../../mobile/src/components/NativeDictation.tsx), [NativeFocusModeButton](../../mobile/src/components/NativeFocusModeButton.tsx), [NativeLaunchSplash](../../mobile/src/components/NativeLaunchSplash.tsx), [NativeScreenBar](../../mobile/src/components/NativeScreenBar.tsx), [NativeScreenBarRow](../../mobile/src/components/NativeScreenBarRow.tsx), [NativeShellFrame](../../mobile/src/components/NativeShellFrame.tsx), [NativeTeamAvatar](../../mobile/src/components/NativeTeamAvatar.tsx), [NativeTeamPicker](../../mobile/src/components/NativeTeamPicker.tsx), [PhoneKeyboard](../../mobile/src/components/PhoneKeyboard.tsx), [PhoneKeyboardBluetooth](../../mobile/src/components/PhoneKeyboardBluetooth.tsx), [PhoneKeyboardLan](../../mobile/src/components/PhoneKeyboardLan.tsx)
+[AndroidDock](../../mobile/src/components/AndroidDock.tsx), [AndroidPages](../../mobile/src/components/AndroidPages.tsx), [ComputerPairing](../../mobile/src/components/ComputerPairing.tsx), [DictationSurface](../../mobile/src/components/DictationSurface.tsx), [DuoNativeTabRail](../../mobile/src/components/DuoNativeTabRail.tsx), [IphoneNativeTabBar](../../mobile/src/components/IphoneNativeTabBar.tsx), [KeyboardSessionControl](../../mobile/src/components/KeyboardSessionControl.tsx), [NativeChannelsHome](../../mobile/src/components/NativeChannelsHome.tsx), [NativeCreationMenu](../../mobile/src/components/NativeCreationMenu.tsx), [NativeDictation](../../mobile/src/components/NativeDictation.tsx), [NativeLaunchSplash](../../mobile/src/components/NativeLaunchSplash.tsx), [NativeScreens](../../mobile/src/components/NativeScreens.tsx), [NativeShellFrame](../../mobile/src/components/NativeShellFrame.tsx), [NativeTeamPicker](../../mobile/src/components/NativeTeamPicker.tsx), [PhoneKeyboard](../../mobile/src/components/PhoneKeyboard.tsx), [PhoneKeyboardBluetooth](../../mobile/src/components/PhoneKeyboardBluetooth.tsx), [PhoneKeyboardLan](../../mobile/src/components/PhoneKeyboardLan.tsx)
+
+**mobile/src/core/navigation**
+
+[AndroidMoreSheet](../../mobile/src/core/navigation/AndroidMoreSheet.tsx), [AndroidScreenLayers](../../mobile/src/core/navigation/AndroidScreenLayers.tsx), [CoreShell](../../mobile/src/core/navigation/CoreShell.tsx), [HoldScreen](../../mobile/src/core/navigation/HoldScreen.tsx), [IosScreens](../../mobile/src/core/navigation/IosScreens.tsx), [ProjectTabPictures](../../mobile/src/core/navigation/ProjectTabPictures.tsx)
+
+**mobile/src/core/services**
+
+[AnnouncementNotice](../../mobile/src/core/services/AnnouncementNotice.tsx), [installed](../../mobile/src/core/services/installed.tsx)
+
+**mobile/src/core/sign-in/screens**
+
+[CodeScreen](../../mobile/src/core/sign-in/screens/CodeScreen.tsx), [CreateScreen](../../mobile/src/core/sign-in/screens/CreateScreen.tsx), [EntryFrame](../../mobile/src/core/sign-in/screens/EntryFrame.tsx), [EntryOverlay](../../mobile/src/core/sign-in/screens/EntryOverlay.tsx), [FirstRunScreen](../../mobile/src/core/sign-in/screens/FirstRunScreen.tsx), [HomelessScreen](../../mobile/src/core/sign-in/screens/HomelessScreen.tsx), [PasswordForm](../../mobile/src/core/sign-in/screens/PasswordForm.tsx), [ProviderButtons](../../mobile/src/core/sign-in/screens/ProviderButtons.tsx), [SignedOutScreen](../../mobile/src/core/sign-in/screens/SignedOutScreen.tsx), [TeamPickerScreen](../../mobile/src/core/sign-in/screens/TeamPickerScreen.tsx)
+
+**mobile/src/core/theme**
+
+[ScreenTheme](../../mobile/src/core/theme/ScreenTheme.tsx)
 
 **mobile/src/i18n**
 
 [native](../../mobile/src/i18n/native.tsx)
 
-### packages: 11 TSX files
+### packages: 86 TSX files
 
 **packages/client-core/src**
 
 [ApiClientProvider](../../packages/client-core/src/ApiClientProvider.tsx), [QueryProvider](../../packages/client-core/src/QueryProvider.tsx)
+
+**packages/mobile-ui/expo-gallery**
+
+[App](../../packages/mobile-ui/expo-gallery/App.tsx)
+
+**packages/mobile-ui/src/actions**
+
+[NessieButton](../../packages/mobile-ui/src/actions/NessieButton.tsx), [NessieMenu](../../packages/mobile-ui/src/actions/NessieMenu.tsx)
+
+**packages/mobile-ui/src/charts**
+
+[NessieArrangeGrid](../../packages/mobile-ui/src/charts/NessieArrangeGrid.tsx), [NessieBarRows](../../packages/mobile-ui/src/charts/NessieBarRows.tsx), [NessieDonutChart](../../packages/mobile-ui/src/charts/NessieDonutChart.tsx), [NessieGauge](../../packages/mobile-ui/src/charts/NessieGauge.tsx), [NessieScatterChart](../../packages/mobile-ui/src/charts/NessieScatterChart.tsx), [NessieSeriesChart](../../packages/mobile-ui/src/charts/NessieSeriesChart.tsx), [NessieSparkline](../../packages/mobile-ui/src/charts/NessieSparkline.tsx), [chartParts](../../packages/mobile-ui/src/charts/chartParts.tsx)
+
+**packages/mobile-ui/src/containers**
+
+[NessieCard](../../packages/mobile-ui/src/containers/NessieCard.tsx), [NessieDrawnPage](../../packages/mobile-ui/src/containers/NessieDrawnPage.tsx), [NessieMediaPlayer](../../packages/mobile-ui/src/containers/NessieMediaPlayer.tsx), [NessieVectorImage](../../packages/mobile-ui/src/containers/NessieVectorImage.tsx)
+
+**packages/mobile-ui/src/conversation**
+
+[NessieMessage](../../packages/mobile-ui/src/conversation/NessieMessage.tsx)
+
+**packages/mobile-ui/src/gallery**
+
+[Gallery](../../packages/mobile-ui/src/gallery/Gallery.tsx), [furniture](../../packages/mobile-ui/src/gallery/furniture.tsx)
+
+**packages/mobile-ui/src/gallery/examples**
+
+[AttachmentExample](../../packages/mobile-ui/src/gallery/examples/AttachmentExample.tsx), [ComplexExamples](../../packages/mobile-ui/src/gallery/examples/ComplexExamples.tsx), [ConversationExamples](../../packages/mobile-ui/src/gallery/examples/ConversationExamples.tsx), [DetailExamples](../../packages/mobile-ui/src/gallery/examples/DetailExamples.tsx), [DiagramSpecimens](../../packages/mobile-ui/src/gallery/examples/DiagramSpecimens.tsx), [DrawnSpecimens](../../packages/mobile-ui/src/gallery/examples/DrawnSpecimens.tsx), [EmailCanvasExample](../../packages/mobile-ui/src/gallery/examples/EmailCanvasExample.tsx), [EmailExample](../../packages/mobile-ui/src/gallery/examples/EmailExample.tsx), [FormExamples](../../packages/mobile-ui/src/gallery/examples/FormExamples.tsx), [ListExamples](../../packages/mobile-ui/src/gallery/examples/ListExamples.tsx), [RecordsExample](../../packages/mobile-ui/src/gallery/examples/RecordsExample.tsx), [SheetExample](../../packages/mobile-ui/src/gallery/examples/SheetExample.tsx), [VectorSpecimens](../../packages/mobile-ui/src/gallery/examples/VectorSpecimens.tsx), [WorkflowExample](../../packages/mobile-ui/src/gallery/examples/WorkflowExample.tsx)
+
+**packages/mobile-ui/src/gallery/pages**
+
+[ActionsPage](../../packages/mobile-ui/src/gallery/pages/ActionsPage.tsx), [ChartSpecimens](../../packages/mobile-ui/src/gallery/pages/ChartSpecimens.tsx), [ChartsPage](../../packages/mobile-ui/src/gallery/pages/ChartsPage.tsx), [ContainersPage](../../packages/mobile-ui/src/gallery/pages/ContainersPage.tsx), [FoundationsPage](../../packages/mobile-ui/src/gallery/pages/FoundationsPage.tsx), [InputsPage](../../packages/mobile-ui/src/gallery/pages/InputsPage.tsx), [ListsPage](../../packages/mobile-ui/src/gallery/pages/ListsPage.tsx), [MarkSamples](../../packages/mobile-ui/src/gallery/pages/MarkSamples.tsx), [MediaSpecimens](../../packages/mobile-ui/src/gallery/pages/MediaSpecimens.tsx), [ScreensPage](../../packages/mobile-ui/src/gallery/pages/ScreensPage.tsx), [WritingSpecimens](../../packages/mobile-ui/src/gallery/pages/WritingSpecimens.tsx)
+
+**packages/mobile-ui/src/inputs**
+
+[NessieAnnotatedText](../../packages/mobile-ui/src/inputs/NessieAnnotatedText.tsx), [NessieColorPicker](../../packages/mobile-ui/src/inputs/NessieColorPicker.tsx), [NessieDateField](../../packages/mobile-ui/src/inputs/NessieDateField.tsx), [NessieFormatBar](../../packages/mobile-ui/src/inputs/NessieFormatBar.tsx), [NessieRichTextEditor](../../packages/mobile-ui/src/inputs/NessieRichTextEditor.tsx), [NessieSelect](../../packages/mobile-ui/src/inputs/NessieSelect.tsx), [NessieStyledTextArea](../../packages/mobile-ui/src/inputs/NessieStyledTextArea.tsx), [NessieTextDiff](../../packages/mobile-ui/src/inputs/NessieTextDiff.tsx), [NessieTextField](../../packages/mobile-ui/src/inputs/NessieTextField.tsx)
+
+**packages/mobile-ui/src/lists**
+
+[NessieCalendarGrid](../../packages/mobile-ui/src/lists/NessieCalendarGrid.tsx), [NessieFormulaLine](../../packages/mobile-ui/src/lists/NessieFormulaLine.tsx), [NessieListRow](../../packages/mobile-ui/src/lists/NessieListRow.tsx), [NessiePictureGrid](../../packages/mobile-ui/src/lists/NessiePictureGrid.tsx), [NessieSection](../../packages/mobile-ui/src/lists/NessieSection.tsx), [NessieSheetGrid](../../packages/mobile-ui/src/lists/NessieSheetGrid.tsx), [NessieSwipeRow](../../packages/mobile-ui/src/lists/NessieSwipeRow.tsx), [SheetRecords](../../packages/mobile-ui/src/lists/SheetRecords.tsx)
+
+**packages/mobile-ui/src/marks**
+
+[NessieBrandMark](../../packages/mobile-ui/src/marks/NessieBrandMark.tsx), [NessiePill](../../packages/mobile-ui/src/marks/NessiePill.tsx), [NessieStageMark](../../packages/mobile-ui/src/marks/NessieStageMark.tsx)
+
+**packages/mobile-ui/src/screens**
+
+[NessieAttachmentPreview](../../packages/mobile-ui/src/screens/NessieAttachmentPreview.tsx), [NessieBars](../../packages/mobile-ui/src/screens/NessieBars.tsx), [NessieEmailCanvas](../../packages/mobile-ui/src/screens/NessieEmailCanvas.tsx), [NessieScreen](../../packages/mobile-ui/src/screens/NessieScreen.tsx), [NessieSheet](../../packages/mobile-ui/src/screens/NessieSheet.tsx), [NessieWorkflowCanvas](../../packages/mobile-ui/src/screens/NessieWorkflowCanvas.tsx), [WorkflowDiagram](../../packages/mobile-ui/src/screens/WorkflowDiagram.tsx), [emailNodes](../../packages/mobile-ui/src/screens/emailNodes.tsx)
+
+**packages/mobile-ui/src/states**
+
+[NessieStates](../../packages/mobile-ui/src/states/NessieStates.tsx)
+
+**packages/mobile-ui/src/theme**
+
+[NessieRichText](../../packages/mobile-ui/src/theme/NessieRichText.tsx), [primitives](../../packages/mobile-ui/src/theme/primitives.tsx), [theme](../../packages/mobile-ui/src/theme/theme.tsx)
 
 **packages/sign-in-surface/src**
 
@@ -449,7 +521,7 @@ Every TSX source under the UI roots is listed below by directory. Hooks and fixt
 
 Native source files are indexed separately. This is not a count of native screens; many files implement services, bridge code or tests rather than UI.
 
-### macos: 13 native source files
+### macos: 14 native source files
 
 - [macos/Nessie/App.swift](../../macos/Nessie/App.swift)
 - [macos/Nessie/ChatView.swift](../../macos/Nessie/ChatView.swift)
@@ -464,8 +536,9 @@ Native source files are indexed separately. This is not a count of native screen
 - [macos/Nessie/StatusPanel.swift](../../macos/Nessie/StatusPanel.swift)
 - [macos/Nessie/VoiceManager.swift](../../macos/Nessie/VoiceManager.swift)
 - [macos/Nessie/VoiceModeView.swift](../../macos/Nessie/VoiceModeView.swift)
+- [macos/Tests/StreamingCheck.swift](../../macos/Tests/StreamingCheck.swift)
 
-### desktop/src-tauri/src: 30 native source files
+### desktop/src-tauri/src: 33 native source files
 
 - [desktop/src-tauri/src/app_menu.rs](../../desktop/src-tauri/src/app_menu.rs)
 - [desktop/src-tauri/src/browser_window.rs](../../desktop/src-tauri/src/browser_window.rs)
@@ -481,6 +554,7 @@ Native source files are indexed separately. This is not a count of native screen
 - [desktop/src-tauri/src/executor_companion/runtime/local_pairing.rs](../../desktop/src-tauri/src/executor_companion/runtime/local_pairing.rs)
 - [desktop/src-tauri/src/executor_companion/runtime/managed_launch.rs](../../desktop/src-tauri/src/executor_companion/runtime/managed_launch.rs)
 - [desktop/src-tauri/src/executor_companion/runtime/menu_bar.rs](../../desktop/src-tauri/src/executor_companion/runtime/menu_bar.rs)
+- [desktop/src-tauri/src/executor_companion/runtime/tests.rs](../../desktop/src-tauri/src/executor_companion/runtime/tests.rs)
 - [desktop/src-tauri/src/executor_companion/runtime/windows_process.rs](../../desktop/src-tauri/src/executor_companion/runtime/windows_process.rs)
 - [desktop/src-tauri/src/kelpie.rs](../../desktop/src-tauri/src/kelpie.rs)
 - [desktop/src-tauri/src/kelpie/apple.rs](../../desktop/src-tauri/src/kelpie/apple.rs)
@@ -496,379 +570,8 @@ Native source files are indexed separately. This is not a count of native screen
 - [desktop/src-tauri/src/native_i18n.rs](../../desktop/src-tauri/src/native_i18n.rs)
 - [desktop/src-tauri/src/owned_window.rs](../../desktop/src-tauri/src/owned_window.rs)
 - [desktop/src-tauri/src/shell.rs](../../desktop/src-tauri/src/shell.rs)
+- [desktop/src-tauri/src/telemetry.rs](../../desktop/src-tauri/src/telemetry.rs)
+- [desktop/src-tauri/src/telemetry/tests.rs](../../desktop/src-tauri/src/telemetry/tests.rs)
 - [desktop/src-tauri/src/window_icons.rs](../../desktop/src-tauri/src/window_icons.rs)
 
-### mobile: 372 native source files
-
-- [mobile/modules/nessie-admin-cache/ios/NessieAdminCacheModule.swift](../../mobile/modules/nessie-admin-cache/ios/NessieAdminCacheModule.swift)
-- [mobile/modules/nessie-app-icon/ios/NessieAppIconModule.swift](../../mobile/modules/nessie-app-icon/ios/NessieAppIconModule.swift)
-- [mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/MailAttachmentFiles.kt](../../mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/MailAttachmentFiles.kt)
-- [mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/NessieChatMediaModule.kt](../../mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/NessieChatMediaModule.kt)
-- [mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/NessieChatModule.kt](../../mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/NessieChatModule.kt)
-- [mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/NessieMailAttachmentModule.kt](../../mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/NessieMailAttachmentModule.kt)
-- [mobile/modules/nessie-chat/android/src/test/java/works/nessie/chat/MailAttachmentFilesTest.kt](../../mobile/modules/nessie-chat/android/src/test/java/works/nessie/chat/MailAttachmentFilesTest.kt)
-- [mobile/modules/nessie-chat/ios/BasicChatSurface.swift](../../mobile/modules/nessie-chat/ios/BasicChatSurface.swift)
-- [mobile/modules/nessie-chat/ios/Catalogue.generated.swift](../../mobile/modules/nessie-chat/ios/Catalogue.generated.swift)
-- [mobile/modules/nessie-chat/ios/ChannelDecisionPolicyView.swift](../../mobile/modules/nessie-chat/ios/ChannelDecisionPolicyView.swift)
-- [mobile/modules/nessie-chat/ios/ChannelInfoPeopleAgents.swift](../../mobile/modules/nessie-chat/ios/ChannelInfoPeopleAgents.swift)
-- [mobile/modules/nessie-chat/ios/ChannelInfoView.swift](../../mobile/modules/nessie-chat/ios/ChannelInfoView.swift)
-- [mobile/modules/nessie-chat/ios/ChannelPanelView.swift](../../mobile/modules/nessie-chat/ios/ChannelPanelView.swift)
-- [mobile/modules/nessie-chat/ios/ChannelsHome.swift](../../mobile/modules/nessie-chat/ios/ChannelsHome.swift)
-- [mobile/modules/nessie-chat/ios/ChannelsHomeView.swift](../../mobile/modules/nessie-chat/ios/ChannelsHomeView.swift)
-- [mobile/modules/nessie-chat/ios/ChannelsToolbarTeamButton.swift](../../mobile/modules/nessie-chat/ios/ChannelsToolbarTeamButton.swift)
-- [mobile/modules/nessie-chat/ios/ChatAPI.swift](../../mobile/modules/nessie-chat/ios/ChatAPI.swift)
-- [mobile/modules/nessie-chat/ios/ChatAccountMenu.swift](../../mobile/modules/nessie-chat/ios/ChatAccountMenu.swift)
-- [mobile/modules/nessie-chat/ios/ChatAgentFailureNotice.swift](../../mobile/modules/nessie-chat/ios/ChatAgentFailureNotice.swift)
-- [mobile/modules/nessie-chat/ios/ChatAlertsView.swift](../../mobile/modules/nessie-chat/ios/ChatAlertsView.swift)
-- [mobile/modules/nessie-chat/ios/ChatBrowserSheet.swift](../../mobile/modules/nessie-chat/ios/ChatBrowserSheet.swift)
-- [mobile/modules/nessie-chat/ios/ChatCardCatalogue.swift](../../mobile/modules/nessie-chat/ios/ChatCardCatalogue.swift)
-- [mobile/modules/nessie-chat/ios/ChatCardShell.swift](../../mobile/modules/nessie-chat/ios/ChatCardShell.swift)
-- [mobile/modules/nessie-chat/ios/ChatCards.swift](../../mobile/modules/nessie-chat/ios/ChatCards.swift)
-- [mobile/modules/nessie-chat/ios/ChatComposer+Parts.swift](../../mobile/modules/nessie-chat/ios/ChatComposer+Parts.swift)
-- [mobile/modules/nessie-chat/ios/ChatComposer.swift](../../mobile/modules/nessie-chat/ios/ChatComposer.swift)
-- [mobile/modules/nessie-chat/ios/ChatComposerModel+Actions.swift](../../mobile/modules/nessie-chat/ios/ChatComposerModel+Actions.swift)
-- [mobile/modules/nessie-chat/ios/ChatComposerModel.swift](../../mobile/modules/nessie-chat/ios/ChatComposerModel.swift)
-- [mobile/modules/nessie-chat/ios/ChatComposerSheets.swift](../../mobile/modules/nessie-chat/ios/ChatComposerSheets.swift)
-- [mobile/modules/nessie-chat/ios/ChatComputerRunSheet.swift](../../mobile/modules/nessie-chat/ios/ChatComputerRunSheet.swift)
-- [mobile/modules/nessie-chat/ios/ChatConversation.swift](../../mobile/modules/nessie-chat/ios/ChatConversation.swift)
-- [mobile/modules/nessie-chat/ios/ChatConversationLogic.swift](../../mobile/modules/nessie-chat/ios/ChatConversationLogic.swift)
-- [mobile/modules/nessie-chat/ios/ChatDictation.swift](../../mobile/modules/nessie-chat/ios/ChatDictation.swift)
-- [mobile/modules/nessie-chat/ios/ChatDictationBridge.swift](../../mobile/modules/nessie-chat/ios/ChatDictationBridge.swift)
-- [mobile/modules/nessie-chat/ios/ChatDraftStore.swift](../../mobile/modules/nessie-chat/ios/ChatDraftStore.swift)
-- [mobile/modules/nessie-chat/ios/ChatDrafts.swift](../../mobile/modules/nessie-chat/ios/ChatDrafts.swift)
-- [mobile/modules/nessie-chat/ios/ChatIdentityArt.swift](../../mobile/modules/nessie-chat/ios/ChatIdentityArt.swift)
-- [mobile/modules/nessie-chat/ios/ChatLocalization.swift](../../mobile/modules/nessie-chat/ios/ChatLocalization.swift)
-- [mobile/modules/nessie-chat/ios/ChatMarkdownBlocks.swift](../../mobile/modules/nessie-chat/ios/ChatMarkdownBlocks.swift)
-- [mobile/modules/nessie-chat/ios/ChatMarkdownParser.swift](../../mobile/modules/nessie-chat/ios/ChatMarkdownParser.swift)
-- [mobile/modules/nessie-chat/ios/ChatMedia.swift](../../mobile/modules/nessie-chat/ios/ChatMedia.swift)
-- [mobile/modules/nessie-chat/ios/ChatMentions.swift](../../mobile/modules/nessie-chat/ios/ChatMentions.swift)
-- [mobile/modules/nessie-chat/ios/ChatNewMessageView.swift](../../mobile/modules/nessie-chat/ios/ChatNewMessageView.swift)
-- [mobile/modules/nessie-chat/ios/ChatPage.swift](../../mobile/modules/nessie-chat/ios/ChatPage.swift)
-- [mobile/modules/nessie-chat/ios/ChatPath.swift](../../mobile/modules/nessie-chat/ios/ChatPath.swift)
-- [mobile/modules/nessie-chat/ios/ChatPendingSendRow.swift](../../mobile/modules/nessie-chat/ios/ChatPendingSendRow.swift)
-- [mobile/modules/nessie-chat/ios/ChatPostRefusal.swift](../../mobile/modules/nessie-chat/ios/ChatPostRefusal.swift)
-- [mobile/modules/nessie-chat/ios/ChatResearchBriefView.swift](../../mobile/modules/nessie-chat/ios/ChatResearchBriefView.swift)
-- [mobile/modules/nessie-chat/ios/ChatResearchSheet.swift](../../mobile/modules/nessie-chat/ios/ChatResearchSheet.swift)
-- [mobile/modules/nessie-chat/ios/ChatSecretScan.swift](../../mobile/modules/nessie-chat/ios/ChatSecretScan.swift)
-- [mobile/modules/nessie-chat/ios/ChatSeeds.swift](../../mobile/modules/nessie-chat/ios/ChatSeeds.swift)
-- [mobile/modules/nessie-chat/ios/ChatSendReconciliation.swift](../../mobile/modules/nessie-chat/ios/ChatSendReconciliation.swift)
-- [mobile/modules/nessie-chat/ios/ChatTicketCreateView.swift](../../mobile/modules/nessie-chat/ios/ChatTicketCreateView.swift)
-- [mobile/modules/nessie-chat/ios/ChatTicketWorkNotice.swift](../../mobile/modules/nessie-chat/ios/ChatTicketWorkNotice.swift)
-- [mobile/modules/nessie-chat/ios/ChatTranscriptScrollStabilizer.swift](../../mobile/modules/nessie-chat/ios/ChatTranscriptScrollStabilizer.swift)
-- [mobile/modules/nessie-chat/ios/ChatTranscriptStore.swift](../../mobile/modules/nessie-chat/ios/ChatTranscriptStore.swift)
-- [mobile/modules/nessie-chat/ios/ChatTranscriptSupport.swift](../../mobile/modules/nessie-chat/ios/ChatTranscriptSupport.swift)
-- [mobile/modules/nessie-chat/ios/ChatTranscriptViews.swift](../../mobile/modules/nessie-chat/ios/ChatTranscriptViews.swift)
-- [mobile/modules/nessie-chat/ios/ChatVoiceNote.swift](../../mobile/modules/nessie-chat/ios/ChatVoiceNote.swift)
-- [mobile/modules/nessie-chat/ios/ChatVoiceProvisioner.swift](../../mobile/modules/nessie-chat/ios/ChatVoiceProvisioner.swift)
-- [mobile/modules/nessie-chat/ios/ChatWindowPhase.swift](../../mobile/modules/nessie-chat/ios/ChatWindowPhase.swift)
-- [mobile/modules/nessie-chat/ios/ChatWire.swift](../../mobile/modules/nessie-chat/ios/ChatWire.swift)
-- [mobile/modules/nessie-chat/ios/ChatWorkspace.swift](../../mobile/modules/nessie-chat/ios/ChatWorkspace.swift)
-- [mobile/modules/nessie-chat/ios/Clients/ClientsPage.swift](../../mobile/modules/nessie-chat/ios/Clients/ClientsPage.swift)
-- [mobile/modules/nessie-chat/ios/Clients/ClientsRoute.swift](../../mobile/modules/nessie-chat/ios/Clients/ClientsRoute.swift)
-- [mobile/modules/nessie-chat/ios/Clients/ClientsStrings.swift](../../mobile/modules/nessie-chat/ios/Clients/ClientsStrings.swift)
-- [mobile/modules/nessie-chat/ios/Clients/Sheets/ClientsComposeIntro.swift](../../mobile/modules/nessie-chat/ios/Clients/Sheets/ClientsComposeIntro.swift)
-- [mobile/modules/nessie-chat/ios/Clients/Sheets/ClientsComposeList.swift](../../mobile/modules/nessie-chat/ios/Clients/Sheets/ClientsComposeList.swift)
-- [mobile/modules/nessie-chat/ios/Clients/Sheets/ClientsComposePage.swift](../../mobile/modules/nessie-chat/ios/Clients/Sheets/ClientsComposePage.swift)
-- [mobile/modules/nessie-chat/ios/ClientsAccountsAccess.swift](../../mobile/modules/nessie-chat/ios/ClientsAccountsAccess.swift)
-- [mobile/modules/nessie-chat/ios/ClientsAccountsActivity.swift](../../mobile/modules/nessie-chat/ios/ClientsAccountsActivity.swift)
-- [mobile/modules/nessie-chat/ios/ClientsAccountsConnect.swift](../../mobile/modules/nessie-chat/ios/ClientsAccountsConnect.swift)
-- [mobile/modules/nessie-chat/ios/ClientsAccountsDetail.swift](../../mobile/modules/nessie-chat/ios/ClientsAccountsDetail.swift)
-- [mobile/modules/nessie-chat/ios/ClientsAccountsMail.swift](../../mobile/modules/nessie-chat/ios/ClientsAccountsMail.swift)
-- [mobile/modules/nessie-chat/ios/ClientsAccountsPage.swift](../../mobile/modules/nessie-chat/ios/ClientsAccountsPage.swift)
-- [mobile/modules/nessie-chat/ios/ClientsAccountsServiceForm.swift](../../mobile/modules/nessie-chat/ios/ClientsAccountsServiceForm.swift)
-- [mobile/modules/nessie-chat/ios/ClientsAccountsServices.swift](../../mobile/modules/nessie-chat/ios/ClientsAccountsServices.swift)
-- [mobile/modules/nessie-chat/ios/ClientsAccountsWhatsApp.swift](../../mobile/modules/nessie-chat/ios/ClientsAccountsWhatsApp.swift)
-- [mobile/modules/nessie-chat/ios/ClientsAccountsWidget.swift](../../mobile/modules/nessie-chat/ios/ClientsAccountsWidget.swift)
-- [mobile/modules/nessie-chat/ios/ClientsAccountsWidgetLanguages.swift](../../mobile/modules/nessie-chat/ios/ClientsAccountsWidgetLanguages.swift)
-- [mobile/modules/nessie-chat/ios/ClientsAccountsWidgetPreview.swift](../../mobile/modules/nessie-chat/ios/ClientsAccountsWidgetPreview.swift)
-- [mobile/modules/nessie-chat/ios/ClientsCalendarAddress.swift](../../mobile/modules/nessie-chat/ios/ClientsCalendarAddress.swift)
-- [mobile/modules/nessie-chat/ios/ClientsCalendarAvailability.swift](../../mobile/modules/nessie-chat/ios/ClientsCalendarAvailability.swift)
-- [mobile/modules/nessie-chat/ios/ClientsCalendarConnections.swift](../../mobile/modules/nessie-chat/ios/ClientsCalendarConnections.swift)
-- [mobile/modules/nessie-chat/ios/ClientsCalendarDay.swift](../../mobile/modules/nessie-chat/ios/ClientsCalendarDay.swift)
-- [mobile/modules/nessie-chat/ios/ClientsCalendarEventEditor.swift](../../mobile/modules/nessie-chat/ios/ClientsCalendarEventEditor.swift)
-- [mobile/modules/nessie-chat/ios/ClientsCalendarManagement.swift](../../mobile/modules/nessie-chat/ios/ClientsCalendarManagement.swift)
-- [mobile/modules/nessie-chat/ios/ClientsCalendarPage.swift](../../mobile/modules/nessie-chat/ios/ClientsCalendarPage.swift)
-- [mobile/modules/nessie-chat/ios/ClientsCalendarTimeline.swift](../../mobile/modules/nessie-chat/ios/ClientsCalendarTimeline.swift)
-- [mobile/modules/nessie-chat/ios/ClientsContactsEditor.swift](../../mobile/modules/nessie-chat/ios/ClientsContactsEditor.swift)
-- [mobile/modules/nessie-chat/ios/ClientsContactsImport.swift](../../mobile/modules/nessie-chat/ios/ClientsContactsImport.swift)
-- [mobile/modules/nessie-chat/ios/ClientsContactsLinkedSection.swift](../../mobile/modules/nessie-chat/ios/ClientsContactsLinkedSection.swift)
-- [mobile/modules/nessie-chat/ios/ClientsContactsMatch.swift](../../mobile/modules/nessie-chat/ios/ClientsContactsMatch.swift)
-- [mobile/modules/nessie-chat/ios/ClientsContactsMergeRecovery.swift](../../mobile/modules/nessie-chat/ios/ClientsContactsMergeRecovery.swift)
-- [mobile/modules/nessie-chat/ios/ClientsContactsPage.swift](../../mobile/modules/nessie-chat/ios/ClientsContactsPage.swift)
-- [mobile/modules/nessie-chat/ios/ClientsContactsPerson.swift](../../mobile/modules/nessie-chat/ios/ClientsContactsPerson.swift)
-- [mobile/modules/nessie-chat/ios/ClientsFormsDetailState.swift](../../mobile/modules/nessie-chat/ios/ClientsFormsDetailState.swift)
-- [mobile/modules/nessie-chat/ios/ClientsFormsEditor.swift](../../mobile/modules/nessie-chat/ios/ClientsFormsEditor.swift)
-- [mobile/modules/nessie-chat/ios/ClientsFormsFields.swift](../../mobile/modules/nessie-chat/ios/ClientsFormsFields.swift)
-- [mobile/modules/nessie-chat/ios/ClientsFormsMessages.swift](../../mobile/modules/nessie-chat/ios/ClientsFormsMessages.swift)
-- [mobile/modules/nessie-chat/ios/ClientsFormsPage.swift](../../mobile/modules/nessie-chat/ios/ClientsFormsPage.swift)
-- [mobile/modules/nessie-chat/ios/ClientsFormsPublication.swift](../../mobile/modules/nessie-chat/ios/ClientsFormsPublication.swift)
-- [mobile/modules/nessie-chat/ios/ClientsInboxAnnotations.swift](../../mobile/modules/nessie-chat/ios/ClientsInboxAnnotations.swift)
-- [mobile/modules/nessie-chat/ios/ClientsInboxApproval.swift](../../mobile/modules/nessie-chat/ios/ClientsInboxApproval.swift)
-- [mobile/modules/nessie-chat/ios/ClientsInboxAssignment.swift](../../mobile/modules/nessie-chat/ios/ClientsInboxAssignment.swift)
-- [mobile/modules/nessie-chat/ios/ClientsInboxClient.swift](../../mobile/modules/nessie-chat/ios/ClientsInboxClient.swift)
-- [mobile/modules/nessie-chat/ios/ClientsInboxComposer.swift](../../mobile/modules/nessie-chat/ios/ClientsInboxComposer.swift)
-- [mobile/modules/nessie-chat/ios/ClientsInboxEmail.swift](../../mobile/modules/nessie-chat/ios/ClientsInboxEmail.swift)
-- [mobile/modules/nessie-chat/ios/ClientsInboxForms.swift](../../mobile/modules/nessie-chat/ios/ClientsInboxForms.swift)
-- [mobile/modules/nessie-chat/ios/ClientsInboxLive.swift](../../mobile/modules/nessie-chat/ios/ClientsInboxLive.swift)
-- [mobile/modules/nessie-chat/ios/ClientsInboxMessage.swift](../../mobile/modules/nessie-chat/ios/ClientsInboxMessage.swift)
-- [mobile/modules/nessie-chat/ios/ClientsInboxPage.swift](../../mobile/modules/nessie-chat/ios/ClientsInboxPage.swift)
-- [mobile/modules/nessie-chat/ios/ClientsInboxReader.swift](../../mobile/modules/nessie-chat/ios/ClientsInboxReader.swift)
-- [mobile/modules/nessie-chat/ios/ClientsInboxRecovery.swift](../../mobile/modules/nessie-chat/ios/ClientsInboxRecovery.swift)
-- [mobile/modules/nessie-chat/ios/ClientsInboxSavedReplies.swift](../../mobile/modules/nessie-chat/ios/ClientsInboxSavedReplies.swift)
-- [mobile/modules/nessie-chat/ios/ClientsInboxSender.swift](../../mobile/modules/nessie-chat/ios/ClientsInboxSender.swift)
-- [mobile/modules/nessie-chat/ios/ClientsInboxSms.swift](../../mobile/modules/nessie-chat/ios/ClientsInboxSms.swift)
-- [mobile/modules/nessie-chat/ios/ClientsInboxTemplates.swift](../../mobile/modules/nessie-chat/ios/ClientsInboxTemplates.swift)
-- [mobile/modules/nessie-chat/ios/ClientsInboxTicketOptions.swift](../../mobile/modules/nessie-chat/ios/ClientsInboxTicketOptions.swift)
-- [mobile/modules/nessie-chat/ios/ClientsMailCompose.swift](../../mobile/modules/nessie-chat/ios/ClientsMailCompose.swift)
-- [mobile/modules/nessie-chat/ios/ClientsMailComposeFields.swift](../../mobile/modules/nessie-chat/ios/ClientsMailComposeFields.swift)
-- [mobile/modules/nessie-chat/ios/ClientsMailDraftStore.swift](../../mobile/modules/nessie-chat/ios/ClientsMailDraftStore.swift)
-- [mobile/modules/nessie-chat/ios/ClientsMailEditor.swift](../../mobile/modules/nessie-chat/ios/ClientsMailEditor.swift)
-- [mobile/modules/nessie-chat/ios/ClientsMailMedia.swift](../../mobile/modules/nessie-chat/ios/ClientsMailMedia.swift)
-- [mobile/modules/nessie-chat/ios/ClientsMailPage.swift](../../mobile/modules/nessie-chat/ios/ClientsMailPage.swift)
-- [mobile/modules/nessie-chat/ios/ClientsMailSignature.swift](../../mobile/modules/nessie-chat/ios/ClientsMailSignature.swift)
-- [mobile/modules/nessie-chat/ios/ClientsMailThread.swift](../../mobile/modules/nessie-chat/ios/ClientsMailThread.swift)
-- [mobile/modules/nessie-chat/ios/ClientsNewsletterCampaign.swift](../../mobile/modules/nessie-chat/ios/ClientsNewsletterCampaign.swift)
-- [mobile/modules/nessie-chat/ios/ClientsNewsletterDesigner.swift](../../mobile/modules/nessie-chat/ios/ClientsNewsletterDesigner.swift)
-- [mobile/modules/nessie-chat/ios/ClientsNewsletterEditor.swift](../../mobile/modules/nessie-chat/ios/ClientsNewsletterEditor.swift)
-- [mobile/modules/nessie-chat/ios/ClientsNewsletterForm.swift](../../mobile/modules/nessie-chat/ios/ClientsNewsletterForm.swift)
-- [mobile/modules/nessie-chat/ios/ClientsNewsletterHome.swift](../../mobile/modules/nessie-chat/ios/ClientsNewsletterHome.swift)
-- [mobile/modules/nessie-chat/ios/ClientsNewsletterMetrics.swift](../../mobile/modules/nessie-chat/ios/ClientsNewsletterMetrics.swift)
-- [mobile/modules/nessie-chat/ios/ClientsNewsletterPage.swift](../../mobile/modules/nessie-chat/ios/ClientsNewsletterPage.swift)
-- [mobile/modules/nessie-chat/ios/ClientsNewsletterPeople.swift](../../mobile/modules/nessie-chat/ios/ClientsNewsletterPeople.swift)
-- [mobile/modules/nessie-chat/ios/ClientsNewsletterPictures.swift](../../mobile/modules/nessie-chat/ios/ClientsNewsletterPictures.swift)
-- [mobile/modules/nessie-chat/ios/ClientsNewsletterPreviewAssets.swift](../../mobile/modules/nessie-chat/ios/ClientsNewsletterPreviewAssets.swift)
-- [mobile/modules/nessie-chat/ios/ClientsNewsletterRenderer.swift](../../mobile/modules/nessie-chat/ios/ClientsNewsletterRenderer.swift)
-- [mobile/modules/nessie-chat/ios/ClientsNewsletterRichText.swift](../../mobile/modules/nessie-chat/ios/ClientsNewsletterRichText.swift)
-- [mobile/modules/nessie-chat/ios/ClientsNewsletterSettings.swift](../../mobile/modules/nessie-chat/ios/ClientsNewsletterSettings.swift)
-- [mobile/modules/nessie-chat/ios/ClientsNewsletterStarts.swift](../../mobile/modules/nessie-chat/ios/ClientsNewsletterStarts.swift)
-- [mobile/modules/nessie-chat/ios/ClientsNewsletterStyle.swift](../../mobile/modules/nessie-chat/ios/ClientsNewsletterStyle.swift)
-- [mobile/modules/nessie-chat/ios/ClientsOutreachBatch.swift](../../mobile/modules/nessie-chat/ios/ClientsOutreachBatch.swift)
-- [mobile/modules/nessie-chat/ios/ClientsOutreachBatchForm.swift](../../mobile/modules/nessie-chat/ios/ClientsOutreachBatchForm.swift)
-- [mobile/modules/nessie-chat/ios/ClientsOutreachDocumentPicker.swift](../../mobile/modules/nessie-chat/ios/ClientsOutreachDocumentPicker.swift)
-- [mobile/modules/nessie-chat/ios/ClientsOutreachMarkdown.swift](../../mobile/modules/nessie-chat/ios/ClientsOutreachMarkdown.swift)
-- [mobile/modules/nessie-chat/ios/ClientsOutreachMedia.swift](../../mobile/modules/nessie-chat/ios/ClientsOutreachMedia.swift)
-- [mobile/modules/nessie-chat/ios/ClientsOutreachMergeFields.swift](../../mobile/modules/nessie-chat/ios/ClientsOutreachMergeFields.swift)
-- [mobile/modules/nessie-chat/ios/ClientsOutreachOutboxSession.swift](../../mobile/modules/nessie-chat/ios/ClientsOutreachOutboxSession.swift)
-- [mobile/modules/nessie-chat/ios/ClientsOutreachOutboxWrite.swift](../../mobile/modules/nessie-chat/ios/ClientsOutreachOutboxWrite.swift)
-- [mobile/modules/nessie-chat/ios/ClientsOutreachPage.swift](../../mobile/modules/nessie-chat/ios/ClientsOutreachPage.swift)
-- [mobile/modules/nessie-chat/ios/ClientsOutreachPictures.swift](../../mobile/modules/nessie-chat/ios/ClientsOutreachPictures.swift)
-- [mobile/modules/nessie-chat/ios/ClientsOutreachQueue.swift](../../mobile/modules/nessie-chat/ios/ClientsOutreachQueue.swift)
-- [mobile/modules/nessie-chat/ios/ClientsOutreachReader.swift](../../mobile/modules/nessie-chat/ios/ClientsOutreachReader.swift)
-- [mobile/modules/nessie-chat/ios/ClientsOutreachRichEditor.swift](../../mobile/modules/nessie-chat/ios/ClientsOutreachRichEditor.swift)
-- [mobile/modules/nessie-chat/ios/ClientsOutreachSignature.swift](../../mobile/modules/nessie-chat/ios/ClientsOutreachSignature.swift)
-- [mobile/modules/nessie-chat/ios/ClientsOutreachTemplates.swift](../../mobile/modules/nessie-chat/ios/ClientsOutreachTemplates.swift)
-- [mobile/modules/nessie-chat/ios/ClientsOutreachVersions.swift](../../mobile/modules/nessie-chat/ios/ClientsOutreachVersions.swift)
-- [mobile/modules/nessie-chat/ios/ClientsRecordFinance.swift](../../mobile/modules/nessie-chat/ios/ClientsRecordFinance.swift)
-- [mobile/modules/nessie-chat/ios/ClientsRecordFinanceAccess.swift](../../mobile/modules/nessie-chat/ios/ClientsRecordFinanceAccess.swift)
-- [mobile/modules/nessie-chat/ios/ClientsRecordFinanceSchedule.swift](../../mobile/modules/nessie-chat/ios/ClientsRecordFinanceSchedule.swift)
-- [mobile/modules/nessie-chat/ios/ClientsRecordFinanceSummary.swift](../../mobile/modules/nessie-chat/ios/ClientsRecordFinanceSummary.swift)
-- [mobile/modules/nessie-chat/ios/ClientsRecordsAddress.swift](../../mobile/modules/nessie-chat/ios/ClientsRecordsAddress.swift)
-- [mobile/modules/nessie-chat/ios/ClientsRecordsAffiliations.swift](../../mobile/modules/nessie-chat/ios/ClientsRecordsAffiliations.swift)
-- [mobile/modules/nessie-chat/ios/ClientsRecordsDetail.swift](../../mobile/modules/nessie-chat/ios/ClientsRecordsDetail.swift)
-- [mobile/modules/nessie-chat/ios/ClientsRecordsEndAffiliation.swift](../../mobile/modules/nessie-chat/ios/ClientsRecordsEndAffiliation.swift)
-- [mobile/modules/nessie-chat/ios/ClientsRecordsFields.swift](../../mobile/modules/nessie-chat/ios/ClientsRecordsFields.swift)
-- [mobile/modules/nessie-chat/ios/ClientsRecordsForm.swift](../../mobile/modules/nessie-chat/ios/ClientsRecordsForm.swift)
-- [mobile/modules/nessie-chat/ios/ClientsRecordsHours.swift](../../mobile/modules/nessie-chat/ios/ClientsRecordsHours.swift)
-- [mobile/modules/nessie-chat/ios/ClientsRecordsJSON.swift](../../mobile/modules/nessie-chat/ios/ClientsRecordsJSON.swift)
-- [mobile/modules/nessie-chat/ios/ClientsRecordsPage.swift](../../mobile/modules/nessie-chat/ios/ClientsRecordsPage.swift)
-- [mobile/modules/nessie-chat/ios/ClientsRecordsPerson.swift](../../mobile/modules/nessie-chat/ios/ClientsRecordsPerson.swift)
-- [mobile/modules/nessie-chat/ios/ClientsRecordsRelations.swift](../../mobile/modules/nessie-chat/ios/ClientsRecordsRelations.swift)
-- [mobile/modules/nessie-chat/ios/ClientsRecordsStage.swift](../../mobile/modules/nessie-chat/ios/ClientsRecordsStage.swift)
-- [mobile/modules/nessie-chat/ios/ClientsRecordsWatch.swift](../../mobile/modules/nessie-chat/ios/ClientsRecordsWatch.swift)
-- [mobile/modules/nessie-chat/ios/ClientsSettings.swift](../../mobile/modules/nessie-chat/ios/ClientsSettings.swift)
-- [mobile/modules/nessie-chat/ios/ClientsSettingsFieldEditor.swift](../../mobile/modules/nessie-chat/ios/ClientsSettingsFieldEditor.swift)
-- [mobile/modules/nessie-chat/ios/ClientsSettingsFieldRecovery.swift](../../mobile/modules/nessie-chat/ios/ClientsSettingsFieldRecovery.swift)
-- [mobile/modules/nessie-chat/ios/ClientsSettingsFields.swift](../../mobile/modules/nessie-chat/ios/ClientsSettingsFields.swift)
-- [mobile/modules/nessie-chat/ios/ClientsSettingsJSON.swift](../../mobile/modules/nessie-chat/ios/ClientsSettingsJSON.swift)
-- [mobile/modules/nessie-chat/ios/ClientsSettingsLifecycle.swift](../../mobile/modules/nessie-chat/ios/ClientsSettingsLifecycle.swift)
-- [mobile/modules/nessie-chat/ios/ClientsSettingsReplies.swift](../../mobile/modules/nessie-chat/ios/ClientsSettingsReplies.swift)
-- [mobile/modules/nessie-chat/ios/ClientsSettingsTranslation.swift](../../mobile/modules/nessie-chat/ios/ClientsSettingsTranslation.swift)
-- [mobile/modules/nessie-chat/ios/ClientsWorkDashboard.swift](../../mobile/modules/nessie-chat/ios/ClientsWorkDashboard.swift)
-- [mobile/modules/nessie-chat/ios/ClientsWorkPage.swift](../../mobile/modules/nessie-chat/ios/ClientsWorkPage.swift)
-- [mobile/modules/nessie-chat/ios/ClientsWorkSetup.swift](../../mobile/modules/nessie-chat/ios/ClientsWorkSetup.swift)
-- [mobile/modules/nessie-chat/ios/ClientsWorkSuggestions.swift](../../mobile/modules/nessie-chat/ios/ClientsWorkSuggestions.swift)
-- [mobile/modules/nessie-chat/ios/ClientsWorkTasks.swift](../../mobile/modules/nessie-chat/ios/ClientsWorkTasks.swift)
-- [mobile/modules/nessie-chat/ios/ConversationAgentSheets.swift](../../mobile/modules/nessie-chat/ios/ConversationAgentSheets.swift)
-- [mobile/modules/nessie-chat/ios/ConversationBar.swift](../../mobile/modules/nessie-chat/ios/ConversationBar.swift)
-- [mobile/modules/nessie-chat/ios/ConversationChrome.swift](../../mobile/modules/nessie-chat/ios/ConversationChrome.swift)
-- [mobile/modules/nessie-chat/ios/ConversationContext.swift](../../mobile/modules/nessie-chat/ios/ConversationContext.swift)
-- [mobile/modules/nessie-chat/ios/ConversationController.swift](../../mobile/modules/nessie-chat/ios/ConversationController.swift)
-- [mobile/modules/nessie-chat/ios/ConversationPanels.swift](../../mobile/modules/nessie-chat/ios/ConversationPanels.swift)
-- [mobile/modules/nessie-chat/ios/ConversationPeopleSheet.swift](../../mobile/modules/nessie-chat/ios/ConversationPeopleSheet.swift)
-- [mobile/modules/nessie-chat/ios/ConversationPresentations.swift](../../mobile/modules/nessie-chat/ios/ConversationPresentations.swift)
-- [mobile/modules/nessie-chat/ios/ConversationRoomPanels.swift](../../mobile/modules/nessie-chat/ios/ConversationRoomPanels.swift)
-- [mobile/modules/nessie-chat/ios/ConversationTriggerPanel.swift](../../mobile/modules/nessie-chat/ios/ConversationTriggerPanel.swift)
-- [mobile/modules/nessie-chat/ios/DevMachineHours.swift](../../mobile/modules/nessie-chat/ios/DevMachineHours.swift)
-- [mobile/modules/nessie-chat/ios/DevMachinePage.swift](../../mobile/modules/nessie-chat/ios/DevMachinePage.swift)
-- [mobile/modules/nessie-chat/ios/DevMachinesPage.swift](../../mobile/modules/nessie-chat/ios/DevMachinesPage.swift)
-- [mobile/modules/nessie-chat/ios/DevPage.swift](../../mobile/modules/nessie-chat/ios/DevPage.swift)
-- [mobile/modules/nessie-chat/ios/DevRoute.swift](../../mobile/modules/nessie-chat/ios/DevRoute.swift)
-- [mobile/modules/nessie-chat/ios/DevSessionLogPage.swift](../../mobile/modules/nessie-chat/ios/DevSessionLogPage.swift)
-- [mobile/modules/nessie-chat/ios/DevSettings.swift](../../mobile/modules/nessie-chat/ios/DevSettings.swift)
-- [mobile/modules/nessie-chat/ios/DevShared.swift](../../mobile/modules/nessie-chat/ios/DevShared.swift)
-- [mobile/modules/nessie-chat/ios/DevTicketPage.swift](../../mobile/modules/nessie-chat/ios/DevTicketPage.swift)
-- [mobile/modules/nessie-chat/ios/IntegrationChatCards.swift](../../mobile/modules/nessie-chat/ios/IntegrationChatCards.swift)
-- [mobile/modules/nessie-chat/ios/IntegrationLegacyCard.swift](../../mobile/modules/nessie-chat/ios/IntegrationLegacyCard.swift)
-- [mobile/modules/nessie-chat/ios/MenuColumnLanes.swift](../../mobile/modules/nessie-chat/ios/MenuColumnLanes.swift)
-- [mobile/modules/nessie-chat/ios/MenuColumnView.swift](../../mobile/modules/nessie-chat/ios/MenuColumnView.swift)
-- [mobile/modules/nessie-chat/ios/MoreSheet.swift](../../mobile/modules/nessie-chat/ios/MoreSheet.swift)
-- [mobile/modules/nessie-chat/ios/NativeAgentCard.swift](../../mobile/modules/nessie-chat/ios/NativeAgentCard.swift)
-- [mobile/modules/nessie-chat/ios/NativeAgentCardBlocks.swift](../../mobile/modules/nessie-chat/ios/NativeAgentCardBlocks.swift)
-- [mobile/modules/nessie-chat/ios/NativeAgentCardModel.swift](../../mobile/modules/nessie-chat/ios/NativeAgentCardModel.swift)
-- [mobile/modules/nessie-chat/ios/NativeAppSetupCard.swift](../../mobile/modules/nessie-chat/ios/NativeAppSetupCard.swift)
-- [mobile/modules/nessie-chat/ios/NativeAppSetupForms.swift](../../mobile/modules/nessie-chat/ios/NativeAppSetupForms.swift)
-- [mobile/modules/nessie-chat/ios/NativeApprovalCard.swift](../../mobile/modules/nessie-chat/ios/NativeApprovalCard.swift)
-- [mobile/modules/nessie-chat/ios/NativeApprovalDecisions.swift](../../mobile/modules/nessie-chat/ios/NativeApprovalDecisions.swift)
-- [mobile/modules/nessie-chat/ios/NativeApprovalDeepCrm.swift](../../mobile/modules/nessie-chat/ios/NativeApprovalDeepCrm.swift)
-- [mobile/modules/nessie-chat/ios/NativeApprovalMail.swift](../../mobile/modules/nessie-chat/ios/NativeApprovalMail.swift)
-- [mobile/modules/nessie-chat/ios/NativeApprovalModel.swift](../../mobile/modules/nessie-chat/ios/NativeApprovalModel.swift)
-- [mobile/modules/nessie-chat/ios/NativeApprovalOutreach.swift](../../mobile/modules/nessie-chat/ios/NativeApprovalOutreach.swift)
-- [mobile/modules/nessie-chat/ios/NativeApprovalOutreachPreview.swift](../../mobile/modules/nessie-chat/ios/NativeApprovalOutreachPreview.swift)
-- [mobile/modules/nessie-chat/ios/NativeApprovalRecord.swift](../../mobile/modules/nessie-chat/ios/NativeApprovalRecord.swift)
-- [mobile/modules/nessie-chat/ios/NativeApprovalTicket.swift](../../mobile/modules/nessie-chat/ios/NativeApprovalTicket.swift)
-- [mobile/modules/nessie-chat/ios/NativeApprovalTool.swift](../../mobile/modules/nessie-chat/ios/NativeApprovalTool.swift)
-- [mobile/modules/nessie-chat/ios/NativeCardSupport.swift](../../mobile/modules/nessie-chat/ios/NativeCardSupport.swift)
-- [mobile/modules/nessie-chat/ios/NativeCompanionPlans.swift](../../mobile/modules/nessie-chat/ios/NativeCompanionPlans.swift)
-- [mobile/modules/nessie-chat/ios/NativeCompanionSupport.swift](../../mobile/modules/nessie-chat/ios/NativeCompanionSupport.swift)
-- [mobile/modules/nessie-chat/ios/NativeConnectCards.swift](../../mobile/modules/nessie-chat/ios/NativeConnectCards.swift)
-- [mobile/modules/nessie-chat/ios/NativeConnectionFieldCopy.swift](../../mobile/modules/nessie-chat/ios/NativeConnectionFieldCopy.swift)
-- [mobile/modules/nessie-chat/ios/NativeConnectionFields.swift](../../mobile/modules/nessie-chat/ios/NativeConnectionFields.swift)
-- [mobile/modules/nessie-chat/ios/NativeCustomerQuestion.swift](../../mobile/modules/nessie-chat/ios/NativeCustomerQuestion.swift)
-- [mobile/modules/nessie-chat/ios/NativeDisplayCards.swift](../../mobile/modules/nessie-chat/ios/NativeDisplayCards.swift)
-- [mobile/modules/nessie-chat/ios/NativeInteractiveChatCard.swift](../../mobile/modules/nessie-chat/ios/NativeInteractiveChatCard.swift)
-- [mobile/modules/nessie-chat/ios/NativeListCards.swift](../../mobile/modules/nessie-chat/ios/NativeListCards.swift)
-- [mobile/modules/nessie-chat/ios/NativeLiveCards.swift](../../mobile/modules/nessie-chat/ios/NativeLiveCards.swift)
-- [mobile/modules/nessie-chat/ios/NativeOutcomeCard.swift](../../mobile/modules/nessie-chat/ios/NativeOutcomeCard.swift)
-- [mobile/modules/nessie-chat/ios/NativeResearchActions.swift](../../mobile/modules/nessie-chat/ios/NativeResearchActions.swift)
-- [mobile/modules/nessie-chat/ios/NativeRunCards.swift](../../mobile/modules/nessie-chat/ios/NativeRunCards.swift)
-- [mobile/modules/nessie-chat/ios/NativeSession.swift](../../mobile/modules/nessie-chat/ios/NativeSession.swift)
-- [mobile/modules/nessie-chat/ios/NativeWorkflowRunCard.swift](../../mobile/modules/nessie-chat/ios/NativeWorkflowRunCard.swift)
-- [mobile/modules/nessie-chat/ios/NessieChatModule.swift](../../mobile/modules/nessie-chat/ios/NessieChatModule.swift)
-- [mobile/modules/nessie-chat/ios/PadColumnSizing.swift](../../mobile/modules/nessie-chat/ios/PadColumnSizing.swift)
-- [mobile/modules/nessie-chat/ios/PadColumnSplitterView.swift](../../mobile/modules/nessie-chat/ios/PadColumnSplitterView.swift)
-- [mobile/modules/nessie-chat/ios/PadColumns.swift](../../mobile/modules/nessie-chat/ios/PadColumns.swift)
-- [mobile/modules/nessie-chat/ios/PhoneStack.swift](../../mobile/modules/nessie-chat/ios/PhoneStack.swift)
-- [mobile/modules/nessie-chat/ios/PhoneStackBar.swift](../../mobile/modules/nessie-chat/ios/PhoneStackBar.swift)
-- [mobile/modules/nessie-chat/ios/PhoneStackClientsColumn.swift](../../mobile/modules/nessie-chat/ios/PhoneStackClientsColumn.swift)
-- [mobile/modules/nessie-chat/ios/PhoneStackInbox.swift](../../mobile/modules/nessie-chat/ios/PhoneStackInbox.swift)
-- [mobile/modules/nessie-chat/ios/PhoneStackLayers.swift](../../mobile/modules/nessie-chat/ios/PhoneStackLayers.swift)
-- [mobile/modules/nessie-chat/ios/PhoneStackMotion.swift](../../mobile/modules/nessie-chat/ios/PhoneStackMotion.swift)
-- [mobile/modules/nessie-chat/ios/PhoneStackScreens.swift](../../mobile/modules/nessie-chat/ios/PhoneStackScreens.swift)
-- [mobile/modules/nessie-chat/ios/PhoneStackWeb.swift](../../mobile/modules/nessie-chat/ios/PhoneStackWeb.swift)
-- [mobile/modules/nessie-chat/ios/TeamPickerView.swift](../../mobile/modules/nessie-chat/ios/TeamPickerView.swift)
-- [mobile/modules/nessie-chat/ios/UnreadMessageRow.swift](../../mobile/modules/nessie-chat/ios/UnreadMessageRow.swift)
-- [mobile/modules/nessie-chat/ios/mail/InboxScreenControllers.swift](../../mobile/modules/nessie-chat/ios/mail/InboxScreenControllers.swift)
-- [mobile/modules/nessie-chat/ios/mail/MailHTMLMessageView.swift](../../mobile/modules/nessie-chat/ios/mail/MailHTMLMessageView.swift)
-- [mobile/modules/nessie-chat/ios/mail/MailModels.swift](../../mobile/modules/nessie-chat/ios/mail/MailModels.swift)
-- [mobile/modules/nessie-chat/ios/mail/MailStore.swift](../../mobile/modules/nessie-chat/ios/mail/MailStore.swift)
-- [mobile/modules/nessie-chat/ios/mail/NativeBridgeSheets.swift](../../mobile/modules/nessie-chat/ios/mail/NativeBridgeSheets.swift)
-- [mobile/modules/nessie-chat/ios/mail/NativeMailComposeSheet.swift](../../mobile/modules/nessie-chat/ios/mail/NativeMailComposeSheet.swift)
-- [mobile/modules/nessie-chat/ios/mail/NativeMailInboxView.swift](../../mobile/modules/nessie-chat/ios/mail/NativeMailInboxView.swift)
-- [mobile/modules/nessie-chat/ios/mail/NativeMailThreadView.swift](../../mobile/modules/nessie-chat/ios/mail/NativeMailThreadView.swift)
-- [mobile/modules/nessie-chat/ios/mail/NativeThreadsInboxView.swift](../../mobile/modules/nessie-chat/ios/mail/NativeThreadsInboxView.swift)
-- [mobile/modules/nessie-chat/ios/mail/NativeUnreadTriageView.swift](../../mobile/modules/nessie-chat/ios/mail/NativeUnreadTriageView.swift)
-- [mobile/modules/nessie-chat/ios/mail/NessieDocumentPickerSheet.swift](../../mobile/modules/nessie-chat/ios/mail/NessieDocumentPickerSheet.swift)
-- [mobile/modules/nessie-chat/ios/mail/SaveToDocumentsSheet.swift](../../mobile/modules/nessie-chat/ios/mail/SaveToDocumentsSheet.swift)
-- [mobile/modules/nessie-dictation/android/src/main/java/expo/modules/nessiedictation/DictationCore.kt](../../mobile/modules/nessie-dictation/android/src/main/java/expo/modules/nessiedictation/DictationCore.kt)
-- [mobile/modules/nessie-dictation/android/src/main/java/expo/modules/nessiedictation/DictationEngine.kt](../../mobile/modules/nessie-dictation/android/src/main/java/expo/modules/nessiedictation/DictationEngine.kt)
-- [mobile/modules/nessie-dictation/android/src/main/java/expo/modules/nessiedictation/DictationKeyboard.kt](../../mobile/modules/nessie-dictation/android/src/main/java/expo/modules/nessiedictation/DictationKeyboard.kt)
-- [mobile/modules/nessie-dictation/android/src/main/java/expo/modules/nessiedictation/DictationMicrophone.kt](../../mobile/modules/nessie-dictation/android/src/main/java/expo/modules/nessiedictation/DictationMicrophone.kt)
-- [mobile/modules/nessie-dictation/android/src/main/java/expo/modules/nessiedictation/DictationModel.kt](../../mobile/modules/nessie-dictation/android/src/main/java/expo/modules/nessiedictation/DictationModel.kt)
-- [mobile/modules/nessie-dictation/android/src/main/java/expo/modules/nessiedictation/KeyboardDictation.kt](../../mobile/modules/nessie-dictation/android/src/main/java/expo/modules/nessiedictation/KeyboardDictation.kt)
-- [mobile/modules/nessie-dictation/android/src/main/java/expo/modules/nessiedictation/KeyboardRecorder.kt](../../mobile/modules/nessie-dictation/android/src/main/java/expo/modules/nessiedictation/KeyboardRecorder.kt)
-- [mobile/modules/nessie-dictation/android/src/main/java/expo/modules/nessiedictation/NessieDictationModule.kt](../../mobile/modules/nessie-dictation/android/src/main/java/expo/modules/nessiedictation/NessieDictationModule.kt)
-- [mobile/modules/nessie-dictation/android/src/main/java/expo/modules/nessiedictation/PcmSegmenter.kt](../../mobile/modules/nessie-dictation/android/src/main/java/expo/modules/nessiedictation/PcmSegmenter.kt)
-- [mobile/modules/nessie-dictation/android/src/main/java/expo/modules/nessiedictation/SharedEngine.kt](../../mobile/modules/nessie-dictation/android/src/main/java/expo/modules/nessiedictation/SharedEngine.kt)
-- [mobile/modules/nessie-dictation/android/src/test/java/expo/modules/nessiedictation/KeyboardDictationTest.kt](../../mobile/modules/nessie-dictation/android/src/test/java/expo/modules/nessiedictation/KeyboardDictationTest.kt)
-- [mobile/modules/nessie-dictation/android/src/test/java/expo/modules/nessiedictation/PcmSegmenterTest.kt](../../mobile/modules/nessie-dictation/android/src/test/java/expo/modules/nessiedictation/PcmSegmenterTest.kt)
-- [mobile/modules/nessie-dictation/android/src/test/java/expo/modules/nessiedictation/SharedEngineTest.kt](../../mobile/modules/nessie-dictation/android/src/test/java/expo/modules/nessiedictation/SharedEngineTest.kt)
-- [mobile/modules/nessie-dictation/ios/DictationSegmenter.swift](../../mobile/modules/nessie-dictation/ios/DictationSegmenter.swift)
-- [mobile/modules/nessie-dictation/ios/HistorySync.mm](../../mobile/modules/nessie-dictation/ios/HistorySync.mm)
-- [mobile/modules/nessie-dictation/ios/KeyboardAudioOwner.swift](../../mobile/modules/nessie-dictation/ios/KeyboardAudioOwner.swift)
-- [mobile/modules/nessie-dictation/ios/KeyboardHandoff.swift](../../mobile/modules/nessie-dictation/ios/KeyboardHandoff.swift)
-- [mobile/modules/nessie-dictation/ios/NDStorage.mm](../../mobile/modules/nessie-dictation/ios/NDStorage.mm)
-- [mobile/modules/nessie-dictation/ios/NessieDictationModule.swift](../../mobile/modules/nessie-dictation/ios/NessieDictationModule.swift)
-- [mobile/modules/nessie-dictation/keyboard-ios/DictationKeyboard.swift](../../mobile/modules/nessie-dictation/keyboard-ios/DictationKeyboard.swift)
-- [mobile/modules/nessie-dictation/keyboard-ios/KeyboardKeys.swift](../../mobile/modules/nessie-dictation/keyboard-ios/KeyboardKeys.swift)
-- [mobile/modules/nessie-dictation/tests/DictationSegmenterTests.swift](../../mobile/modules/nessie-dictation/tests/DictationSegmenterTests.swift)
-- [mobile/modules/nessie-dictation/tests/KeyboardAudioOwnerTests.swift](../../mobile/modules/nessie-dictation/tests/KeyboardAudioOwnerTests.swift)
-- [mobile/modules/nessie-dictation/tests/KeyboardHandoffTests.swift](../../mobile/modules/nessie-dictation/tests/KeyboardHandoffTests.swift)
-- [mobile/modules/nessie-dictation/tests/SeedSimulatorDelivery.swift](../../mobile/modules/nessie-dictation/tests/SeedSimulatorDelivery.swift)
-- [mobile/modules/nessie-dictation/tests/host/KeyboardTestHost.swift](../../mobile/modules/nessie-dictation/tests/host/KeyboardTestHost.swift)
-- [mobile/modules/nessie-immersive/android/src/main/java/expo/modules/nessieimmersive/NessieImmersiveModule.kt](../../mobile/modules/nessie-immersive/android/src/main/java/expo/modules/nessieimmersive/NessieImmersiveModule.kt)
-- [mobile/modules/nessie-immersive/ios/NessieImmersiveModule.swift](../../mobile/modules/nessie-immersive/ios/NessieImmersiveModule.swift)
-- [mobile/modules/nessie-kelpie/android/src/main/java/expo/modules/nessiekelpie/KelpieBrowserActivity.kt](../../mobile/modules/nessie-kelpie/android/src/main/java/expo/modules/nessiekelpie/KelpieBrowserActivity.kt)
-- [mobile/modules/nessie-kelpie/android/src/main/java/expo/modules/nessiekelpie/KelpieBrowserService.kt](../../mobile/modules/nessie-kelpie/android/src/main/java/expo/modules/nessiekelpie/KelpieBrowserService.kt)
-- [mobile/modules/nessie-kelpie/android/src/main/java/expo/modules/nessiekelpie/KelpieGrant.kt](../../mobile/modules/nessie-kelpie/android/src/main/java/expo/modules/nessiekelpie/KelpieGrant.kt)
-- [mobile/modules/nessie-kelpie/android/src/main/java/expo/modules/nessiekelpie/KelpieSession.kt](../../mobile/modules/nessie-kelpie/android/src/main/java/expo/modules/nessiekelpie/KelpieSession.kt)
-- [mobile/modules/nessie-kelpie/android/src/main/java/expo/modules/nessiekelpie/KelpieWebViewProvider.kt](../../mobile/modules/nessie-kelpie/android/src/main/java/expo/modules/nessiekelpie/KelpieWebViewProvider.kt)
-- [mobile/modules/nessie-kelpie/android/src/main/java/expo/modules/nessiekelpie/NessieKelpieModule.kt](../../mobile/modules/nessie-kelpie/android/src/main/java/expo/modules/nessiekelpie/NessieKelpieModule.kt)
-- [mobile/modules/nessie-kelpie/ios/NessieKelpieModule.swift](../../mobile/modules/nessie-kelpie/ios/NessieKelpieModule.swift)
-- [mobile/modules/nessie-phone-keyboard/android/src/main/java/expo/modules/nessiephonekeyboard/KeyboardReports.kt](../../mobile/modules/nessie-phone-keyboard/android/src/main/java/expo/modules/nessiephonekeyboard/KeyboardReports.kt)
-- [mobile/modules/nessie-phone-keyboard/android/src/main/java/expo/modules/nessiephonekeyboard/PairingTransition.kt](../../mobile/modules/nessie-phone-keyboard/android/src/main/java/expo/modules/nessiephonekeyboard/PairingTransition.kt)
-- [mobile/modules/nessie-phone-keyboard/android/src/main/java/expo/modules/nessiephonekeyboard/PhoneKeyboard.kt](../../mobile/modules/nessie-phone-keyboard/android/src/main/java/expo/modules/nessiephonekeyboard/PhoneKeyboard.kt)
-- [mobile/modules/nessie-phone-keyboard/android/src/main/java/expo/modules/nessiephonekeyboard/PhoneKeyboardModule.kt](../../mobile/modules/nessie-phone-keyboard/android/src/main/java/expo/modules/nessiephonekeyboard/PhoneKeyboardModule.kt)
-- [mobile/modules/nessie-phone-keyboard/android/src/main/java/expo/modules/nessiephonekeyboard/ReportPump.kt](../../mobile/modules/nessie-phone-keyboard/android/src/main/java/expo/modules/nessiephonekeyboard/ReportPump.kt)
-- [mobile/modules/nessie-phone-keyboard/ios/ComputerBrowser.swift](../../mobile/modules/nessie-phone-keyboard/ios/ComputerBrowser.swift)
-- [mobile/modules/nessie-phone-keyboard/ios/ComputerLink.swift](../../mobile/modules/nessie-phone-keyboard/ios/ComputerLink.swift)
-- [mobile/modules/nessie-phone-keyboard/ios/ComputerLinkModule.swift](../../mobile/modules/nessie-phone-keyboard/ios/ComputerLinkModule.swift)
-- [mobile/modules/nessie-phone-keyboard/ios/ComputerLinkStore.swift](../../mobile/modules/nessie-phone-keyboard/ios/ComputerLinkStore.swift)
-- [mobile/modules/nessie-phone-keyboard/ios/PinnedClient.swift](../../mobile/modules/nessie-phone-keyboard/ios/PinnedClient.swift)
-- [mobile/modules/nessie-phone-keyboard/test/device/src/main/java/works/nessie/keyboardprobe/ProbeActivity.kt](../../mobile/modules/nessie-phone-keyboard/test/device/src/main/java/works/nessie/keyboardprobe/ProbeActivity.kt)
-- [mobile/modules/nessie-phone-keyboard/test/device/src/test/java/expo/modules/nessiephonekeyboard/KeyboardTest.kt](../../mobile/modules/nessie-phone-keyboard/test/device/src/test/java/expo/modules/nessiephonekeyboard/KeyboardTest.kt)
-- [mobile/modules/nessie-phone-keyboard/test/device/src/test/java/expo/modules/nessiephonekeyboard/PairingTransitionTest.kt](../../mobile/modules/nessie-phone-keyboard/test/device/src/test/java/expo/modules/nessiephonekeyboard/PairingTransitionTest.kt)
-- [mobile/modules/nessie-voice-call/ios/AgentCallCoordinator.swift](../../mobile/modules/nessie-voice-call/ios/AgentCallCoordinator.swift)
-- [mobile/modules/nessie-voice-call/ios/AgentCallSession.swift](../../mobile/modules/nessie-voice-call/ios/AgentCallSession.swift)
-- [mobile/modules/nessie-voice-call/ios/GeminiLiveClient+Audio.swift](../../mobile/modules/nessie-voice-call/ios/GeminiLiveClient+Audio.swift)
-- [mobile/modules/nessie-voice-call/ios/GeminiLiveClient+Connection.swift](../../mobile/modules/nessie-voice-call/ios/GeminiLiveClient+Connection.swift)
-- [mobile/modules/nessie-voice-call/ios/GeminiLiveClient+Protocol.swift](../../mobile/modules/nessie-voice-call/ios/GeminiLiveClient+Protocol.swift)
-- [mobile/modules/nessie-voice-call/ios/GeminiLiveClient.swift](../../mobile/modules/nessie-voice-call/ios/GeminiLiveClient.swift)
-- [mobile/modules/nessie-voice-call/ios/NessieVoiceApi.swift](../../mobile/modules/nessie-voice-call/ios/NessieVoiceApi.swift)
-- [mobile/modules/nessie-voice-call/ios/NessieVoiceCallModule.swift](../../mobile/modules/nessie-voice-call/ios/NessieVoiceCallModule.swift)
-- [mobile/modules/nessie-voice-call/ios/VoiceCallController.swift](../../mobile/modules/nessie-voice-call/ios/VoiceCallController.swift)
-- [mobile/modules/nessie-voice-call/ios/VoiceCallSession+Tools.swift](../../mobile/modules/nessie-voice-call/ios/VoiceCallSession+Tools.swift)
-- [mobile/modules/nessie-voice-call/ios/VoiceCallSession.swift](../../mobile/modules/nessie-voice-call/ios/VoiceCallSession.swift)
-- [mobile/modules/nessie-voice-call/ios/VoiceLog.swift](../../mobile/modules/nessie-voice-call/ios/VoiceLog.swift)
-- [mobile/modules/nessie-voice-call/ios/VoiceModels.swift](../../mobile/modules/nessie-voice-call/ios/VoiceModels.swift)
-- [mobile/modules/nessie-voice-call/ios/VoiceTranscriptCollector.swift](../../mobile/modules/nessie-voice-call/ios/VoiceTranscriptCollector.swift)
-- [mobile/modules/nessie-voice-call/ios/VoiceUsageRelay.swift](../../mobile/modules/nessie-voice-call/ios/VoiceUsageRelay.swift)
-- [mobile/plugins/ios/NessieSceneDelegate.swift](../../mobile/plugins/ios/NessieSceneDelegate.swift)
-- [mobile/test/agent-failure-notice/main.swift](../../mobile/test/agent-failure-notice/main.swift)
-- [mobile/test/appearance-native/NativeAppearanceTests.swift](../../mobile/test/appearance-native/NativeAppearanceTests.swift)
-- [mobile/test/appearance-native/NativeProjectIconsTests.swift](../../mobile/test/appearance-native/NativeProjectIconsTests.swift)
-- [mobile/test/channels-home/main.swift](../../mobile/test/channels-home/main.swift)
-- [mobile/test/chat-api-renewal/PresentationStubs.swift](../../mobile/test/chat-api-renewal/PresentationStubs.swift)
-- [mobile/test/chat-api-renewal/main.swift](../../mobile/test/chat-api-renewal/main.swift)
-- [mobile/test/chat-cards/LegacyStub.swift](../../mobile/test/chat-cards/LegacyStub.swift)
-- [mobile/test/chat-cards/TypecheckStubs.swift](../../mobile/test/chat-cards/TypecheckStubs.swift)
-- [mobile/test/chat-cards/main.swift](../../mobile/test/chat-cards/main.swift)
-- [mobile/test/chat-composer/main.swift](../../mobile/test/chat-composer/main.swift)
-- [mobile/test/chat-conversation-logic/main.swift](../../mobile/test/chat-conversation-logic/main.swift)
-- [mobile/test/chat-destination/main.swift](../../mobile/test/chat-destination/main.swift)
-- [mobile/test/chat-dictation/main.swift](../../mobile/test/chat-dictation/main.swift)
-- [mobile/test/chat-drafts/main.swift](../../mobile/test/chat-drafts/main.swift)
-- [mobile/test/chat-markdown/main.swift](../../mobile/test/chat-markdown/main.swift)
-- [mobile/test/chat-mentions/main.swift](../../mobile/test/chat-mentions/main.swift)
-- [mobile/test/chat-path/main.swift](../../mobile/test/chat-path/main.swift)
-- [mobile/test/clients-native/ClientsFixtureCase.swift](../../mobile/test/clients-native/ClientsFixtureCase.swift)
-- [mobile/test/clients-native/NativeClientsPadTests.swift](../../mobile/test/clients-native/NativeClientsPadTests.swift)
-- [mobile/test/clients-native/NativeClientsTests.swift](../../mobile/test/clients-native/NativeClientsTests.swift)
-- [mobile/test/clients-outreach/CheckMarkdown.swift](../../mobile/test/clients-outreach/CheckMarkdown.swift)
-- [mobile/test/clients-outreach/CheckOutboxWrite.swift](../../mobile/test/clients-outreach/CheckOutboxWrite.swift)
-- [mobile/test/clients-record-finance/main.swift](../../mobile/test/clients-record-finance/main.swift)
-- [mobile/test/clients-routes/main.swift](../../mobile/test/clients-routes/main.swift)
-- [mobile/test/clients-settings-field-recovery/main.swift](../../mobile/test/clients-settings-field-recovery/main.swift)
-- [mobile/test/companion-actions/TypecheckStubs.swift](../../mobile/test/companion-actions/TypecheckStubs.swift)
-- [mobile/test/companion-actions/main.swift](../../mobile/test/companion-actions/main.swift)
-- [mobile/test/contact-form-detail/main.swift](../../mobile/test/contact-form-detail/main.swift)
-- [mobile/test/dev-native/ModelStubs.swift](../../mobile/test/dev-native/ModelStubs.swift)
-- [mobile/test/dev-native/TypecheckStubs.swift](../../mobile/test/dev-native/TypecheckStubs.swift)
-- [mobile/test/dev-native/main.swift](../../mobile/test/dev-native/main.swift)
-- [mobile/test/native-admin-cache-probe/Probe.swift](../../mobile/test/native-admin-cache-probe/Probe.swift)
-- [mobile/test/native-approval/ViewStubs.swift](../../mobile/test/native-approval/ViewStubs.swift)
-- [mobile/test/native-approval/main.swift](../../mobile/test/native-approval/main.swift)
-- [mobile/test/pad-column-sizing/main.swift](../../mobile/test/pad-column-sizing/main.swift)
-- [mobile/test/phone-channels-toolbar/PhoneChannelsToolbarTests.swift](../../mobile/test/phone-channels-toolbar/PhoneChannelsToolbarTests.swift)
-- [mobile/test/session-recovery/RecoveryCheck.swift](../../mobile/test/session-recovery/RecoveryCheck.swift)
-- [mobile/test/tablet-native/NativeTabletTests.swift](../../mobile/test/tablet-native/NativeTabletTests.swift)
-- [mobile/test/voice-usage-relay-concurrency.swift](../../mobile/test/voice-usage-relay-concurrency.swift)
+[Mobile native source map](mobile-source-map.md) (3013 native source files)

@@ -16,18 +16,16 @@ import { formErrorMessage } from '../../../facades/forms/form-errors'
 
 // Describe which image the person currently sees, so the resolution order the
 // avatar actually uses is visible rather than guessed at.
-export const AvatarPanel = () => {
+export const useProfilePicture = () => {
   const { t } = useTranslation('settings')
   const { me, token } = useAuthSession()
   const revision = useMyAvatarRevision()
   const avatar = useMyAvatar()
   const [error, setError] = useState<string | null>(null)
 
-  if (!me) return null
-
   const { busy, managedByUoa } = avatar
-  const hasCustom = Boolean(me.user.avatarAttachmentId)
-  const hasProvider = Boolean(me.user.avatarUrl)
+  const hasCustom = Boolean(me?.user.avatarAttachmentId)
+  const hasProvider = Boolean(me?.user.avatarUrl)
 
   const handleSave = async (blob: Blob) => {
     setError(null)
@@ -45,6 +43,16 @@ export const AvatarPanel = () => {
       setError(formErrorMessage(removeError, t('avatar.removeFailed'))))
   }
 
+  const hint = managedByUoa ? t('avatar.uoaHint') : hasCustom ? t('avatar.customHint')
+    : hasProvider ? t('avatar.providerHint') : t('avatar.initialsHint')
+  // UOA resolves an image but does not tell us if it was uploaded or generated.
+  return { me, token, revision, t, busy, managedByUoa, hasCustom: managedByUoa || hasCustom,
+    hint, handleSave, handleRemove, error }
+}
+
+export const AvatarPanel = () => {
+  const { me, token, revision, t, busy, hasCustom, hint, handleSave, handleRemove, error } = useProfilePicture()
+  if (!me) return null
   return (
     <AvatarUploadPanel
       busy={busy}
@@ -53,17 +61,8 @@ export const AvatarPanel = () => {
       cropperDescription={t('avatar.cropperDescription')}
       cropperTitle={t('avatar.editPhoto')}
       error={error}
-      // UOA always resolves an image for a person it knows (uploaded, proxied
-      // or generated) and does not tell the browser which, so the remove
-      // control stays available: it clears whatever was uploaded there.
-      hasCustom={managedByUoa || hasCustom}
-      hint={managedByUoa
-        ? t('avatar.uoaHint')
-        : hasCustom
-          ? t('avatar.customHint')
-          : hasProvider
-            ? t('avatar.providerHint')
-            : t('avatar.initialsHint')}
+      hasCustom={hasCustom}
+      hint={hint}
       preview={
         <UserAvatar
           avatarAttachmentId={me.user.avatarAttachmentId}

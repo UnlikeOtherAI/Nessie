@@ -5,6 +5,7 @@ import { createApiResponse, parseInput } from '../../lib/api.js'
 import { OutboxError } from '@nessie/team-admin'
 import { conversationSalesStage, salesLifecycleSettings } from '../../services/comms/sales-lifecycle.js'
 import { outboxRouteAccess } from './outbox-access.js'
+import { publishCommsTeamHint, publishContactsTeamHint } from '../../realtime/publish-invalidation.js'
 import type { RouteDeps } from '../types.js'
 
 const IdParams = z.object({ id: z.string().uuid() }).strict()
@@ -22,7 +23,12 @@ export const registerSalesLifecycleRoutes = (app: FastifyInstance, deps: RouteDe
     const actor = mutatorFor(request, reply)
     const changes = actor && parseInput(SalesRulesUpdateSchema, request.body, reply)
     if (!actor || !changes) return reply
-    try { return createApiResponse(SalesRulesSchema.parse(await salesLifecycleSettings(deps, actor, changes))) }
+    try {
+      const rules = SalesRulesSchema.parse(await salesLifecycleSettings(deps, actor, changes))
+      publishCommsTeamHint(deps.realtimeHub, actor)
+      publishContactsTeamHint(deps.realtimeHub, actor)
+      return createApiResponse(rules)
+    }
     catch (error) { return fail(reply, error) }
   })
 
@@ -43,7 +49,11 @@ export const registerSalesLifecycleRoutes = (app: FastifyInstance, deps: RouteDe
     const params = actor && parseInput(IdParams, request.params, reply, 'params')
     const input = params && parseInput(SalesStageCorrectionSchema, request.body, reply)
     if (!actor || !params || !input) return reply
-    try { return createApiResponse(await conversationSalesStage(deps, actor, params.id, input.streamId, input)) }
+    try {
+      const updated = await conversationSalesStage(deps, actor, params.id, input.streamId, input)
+      publishCommsTeamHint(deps.realtimeHub, actor)
+      return createApiResponse(updated)
+    }
     catch (error) { return fail(reply, error) }
   })
 }

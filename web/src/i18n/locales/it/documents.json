@@ -1,5 +1,5 @@
 {
-  "intro": "Documenti è dove il tuo team conserva ciò che scrive: piani, note, spreadsheet, wireframe e ogni file caricato. Persone e agenti lavorano negli stessi documenti, con le stesse regole di accesso, e ogni modifica viene conservata come versione a cui puoi tornare.",
+  "intro": "Documenti è dove il tuo team conserva ciò che scrive: piani, note, spreadsheet, siti web, wireframe e ogni file caricato. Persone e agenti lavorano negli stessi documenti, con le stesse regole di accesso, e ogni modifica viene conservata come versione a cui puoi tornare.",
   "sections": {
     "find": {
       "title": "Dove trovarlo",
@@ -74,11 +74,11 @@
       ]
     },
     "create": {
-      "title": "Creare un documento, uno spreadsheet, una tabella o un wireframe",
+      "title": "Creare un documento, uno spreadsheet, una tabella, un sito web o un wireframe",
       "steps": [
         "Apri la cartella in cui deve andare.",
-        "Premi <strong>Nuovo</strong> e scegli <strong>Cartella</strong>, <strong>Documento</strong>, <strong>Spreadsheet</strong>, <strong>Tabella</strong>, <strong>Wireframe</strong> oppure <strong>Carica…</strong>.",
-        "Digita un titolo. Un nuovo documento si apre nell’editor; uno spreadsheet o un wireframe si apre pronto all’uso."
+        "Premi <strong>Nuovo</strong> e scegli <strong>Cartella</strong>, <strong>Documento</strong>, <strong>Spreadsheet</strong>, <strong>Tabella</strong>, <strong>Sito web</strong>, <strong>Wireframe</strong> oppure <strong>Carica…</strong>.",
+        "Digita un titolo. Un nuovo documento si apre nell’editor; uno spreadsheet si apre pronto all’uso. Per un sito web o un wireframe, di’ invece a cosa serve."
       ],
       "after": [
         "Un clic destro su una parte vuota di una cartella offre le stesse scelte. Una cartella vuota mostra anche i pulsanti per quelle che vi vanno.",
@@ -123,23 +123,47 @@
         "Scegli una cartella in cui puoi scrivere. Il file salvato assume le regole di accesso di quella cartella, quindi verifica chi può leggerlo prima di salvarlo."
       ]
     },
-    "htmlMockups": {
-      "title": "Mockup HTML",
+    "website": {
+      "title": "Progettare un sito web",
       "text": [
-        "Carica un file HTML autonomo se hai già una pagina impaginata. Scegli un wireframe per abbozzare più pagine che condividono componenti; le sue pagine sono scritte in YAML. Un agente può modificare l’uno o l’altro per te.",
-        "Documenti mostra i mockup HTML e i wireframe in un riquadro di anteprima integrato. Un file HTML ha tre viste: <strong>Anteprima</strong> mostra la pagina, <strong>Codice</strong> mostra il suo HTML in un editor e <strong>Affiancati</strong> mostra entrambi, con la pagina che si aggiorna mentre scrivi. Scegli <strong>Telefono</strong> per vedere la pagina alla larghezza di un telefono.",
-        "Per cambiare un testo senza toccare il codice, premi <strong>Modifica testo</strong> in Anteprima e scrivi sulla pagina. JavaScript resta disattivato finché non attivi <strong>Anteprima interattiva</strong>, che esegue un file HTML autonomo per farti provare i suoi comandi.",
-        "Per far cambiare la pagina a un agente, scrivi cosa vuoi nella chat accanto. Su uno schermo largo la chat è aperta a sinistra; <strong>Chat</strong> la nasconde o la mostra. La conversazione è privata per te. Le modifiche vengono salvate nella stessa bozza fino alla pubblicazione.",
+        "Descrivi il sito web che vuoi e il <strong>Web Designer</strong>, uno degli agenti di Nessie, lo crea davanti a te. Lo modifichi allo stesso modo: di’ cosa deve essere diverso, oppure indicalo."
+      ],
+      "steps": [
+        "Scegli <strong>Crea</strong> → <strong>Sito web</strong>. In una cartella, scegli <strong>Nuovo</strong> → <strong>Sito web</strong>.",
+        "Di’ a cosa serve il sito web e cosa deve contenere, oppure parti da un’idea di esempio. Poi premi <strong>Progetta</strong>.",
+        "Guarda la pagina mentre viene scritta, dall’alto verso il basso. Mentre lavora puoi già scrivere il messaggio successivo.",
+        "Chiedi le modifiche nella chat accanto alla pagina. La parte che cambia è segnata sulla pagina."
+      ],
+      "items": [
+        "<strong>Di’ che impressione deve dare.</strong> Basta «tranquillo e luminoso» oppure «deciso, su sfondo scuro»: il Web Designer sceglie caratteri, colori e impaginazione adatti. Le foto che aggiunge da sé sono esempi. Sostituiscile con le tue prima di condividere la pagina.",
+        "<strong>Indica una parte.</strong> Premi <strong>Indica e chiedi</strong>, clicca su un titolo, un’immagine o un’intera sezione e di’ cosa deve cambiare. Funzionano anche le frecce e Invio.",
+        "<strong>Aggiungi le tue immagini.</strong> Incollale o trascinale nella chat e di’ dove vanno. Vengono salvate nella stessa cartella della pagina. Puoi aggiungerle anche con <strong>Aggiungi foto</strong> quando descrivi il sito web per la prima volta.",
+        "<strong>Annulla una modifica.</strong> <strong>Annulla</strong> e <strong>Ripeti</strong>, sopra la pagina, agiscono su modifiche intere. Ogni modifica resta anche nella cronologia delle versioni.",
+        "<strong>Correggi tu il testo.</strong> Premi <strong>Modifica testo</strong>, clicca su un testo qualsiasi della pagina e scrivi.",
+        "<strong>Usala come un visitatore.</strong> <strong>Prova</strong> attiva i pulsanti, i menu e i moduli della pagina. Nulla di ciò che scrivi in un modulo viene inviato.",
+        "<strong>Guardala su altri schermi.</strong> Scegli <strong>Tablet</strong> o <strong>Telefono</strong> per vedere la pagina a quella larghezza.",
+        "<strong>Mostrala a qualcuno.</strong> Condividi il file e attiva <strong>Chiunque abbia il link può visualizzare il documento</strong>. Il link apre la pagina stessa, con le sue immagini e i suoi stili. I moduli nella pagina non inviano nulla."
+      ],
+      "after": [
+        "La chat è privata per te. La pagina è condivisa con tutti quelli che possono aprire il file, e vedono anche loro le modifiche.",
+        "Nelle app per telefono e tablet, scegli <strong>Nuovo sito web</strong> dal menu di una cartella. Anche lì vedi la pagina mentre viene disegnata, e <strong>Modifica con l’agente</strong> apre la chat. <strong>Indica e chiedi</strong>, <strong>Annulla</strong> e <strong>Ripeti</strong> ci sono solo nel browser e nell’app desktop."
+      ]
+    },
+    "websiteCode": {
+      "title": "Il codice della pagina e le pagine che hai già",
+      "text": [
+        "Qui un sito web è un unico file HTML. <strong>Codice</strong> mostra il suo HTML in un editor e <strong>Affiancati</strong> mostra il codice e la pagina insieme, con la pagina che si aggiorna mentre scrivi.",
+        "Carica un file HTML per lavorare su una pagina che hai già. Per sostituirla con una versione rivista, scegli <strong>Carica nuova versione…</strong> dal menu del file. Il link e la cronologia delle versioni restano con il file.",
         "Quando altre persone hanno il file aperto, le loro foto profilo compaiono nella barra sopra di esso, insieme al nome di chi lo sta modificando, agente compreso. Le loro modifiche appaiono man mano che vengono salvate.",
-        "Per aggiornare un mockup esistente, scegli <strong>Carica nuova versione…</strong> dal menu del file e seleziona il file HTML aggiornato. Il link e la cronologia delle versioni vengono conservati.",
         "Se due persone modificano lo stesso passaggio, il salvataggio automatico si interrompe. Controlla entrambe le modifiche nella vista del codice, poi riprova a salvare."
       ]
     },
     "wireframes": {
       "title": "Wireframe",
       "text": [
-        "Scegli <strong>Nuovo</strong> → <strong>Wireframe</strong> per tracciare un sito o un'app. Segui i collegamenti nella preview o usa <strong>Files</strong> per saltare a una pagina. Cambiare <strong>Stile wireframe</strong> in <strong>Cards</strong> o <strong>Lines</strong> lo cambia per tutti quelli che aprono il wireframe.",
-        "Premi <strong>Modifica con agente</strong> e indica cosa cambiare. La conversazione è privata per te. Le modifiche salvate appaiono per tutti quelli che possono aprire il wireframe."
+        "Un wireframe è uno schizzo semplice di un sito o di un’app: cosa c’è in ogni pagina e come le pagine sono collegate, prima che qualcuno scelga i colori. Scegli <strong>Nuovo</strong> → <strong>Wireframe</strong> e descrivilo, come descriveresti un sito web. Le pagine compaiono una dopo l’altra mentre vengono disegnate.",
+        "Segui i collegamenti nella preview o scegli una pagina dall’elenco accanto. <strong>Indica e chiedi</strong>, <strong>Annulla</strong> e <strong>Ripeti</strong> funzionano come in un sito web. <strong>Schede</strong> e <strong>Linee</strong> cambiano il modo in cui il wireframe viene disegnato per tutti quelli che lo aprono, e <strong>Schermo intero</strong> mostra una pagina da sola.",
+        "La conversazione è privata per te. Le modifiche salvate appaiono per tutti quelli che possono aprire il wireframe."
       ]
     },
     "wireframeImport": {
@@ -241,17 +265,26 @@
     "phone": {
       "title": "Sul tuo telefono",
       "text": [
-        "Documenti funziona allo stesso modo su un telefono. Le cartelle si aprono una alla volta; <strong>Nuovo</strong> → <strong>Carica…</strong> aggiunge foto e file dal telefono alla cartella in cui sei, e <strong>Condividi link</strong> invia un documento attraverso il foglio di condivisione del telefono."
+        "Le app per telefono hanno schermate Documenti proprie. Le cartelle si aprono una alla volta."
+      ],
+      "items": [
+        "Usa il pulsante + per un nuovo documento. Il menu crea cartelle, fogli di calcolo, tabelle e wireframe, importa un foglio di calcolo e carica file.",
+        "Tocca una riga per scriverci. I pulsanti sopra formattano le parole che selezioni, o quello che digiti subito dopo. Puoi pubblicare documenti e dare un nome alle versioni. Il testo non salvato resta sul telefono. Un documento con contenuti che l’app non può modificare si apre in sola lettura.",
+        "Nelle app puoi creare, importare e modificare i fogli di calcolo. Consulta <spreadsheets>Spreadsheet</spreadsheets>.",
+        "I file di testo si possono modificare. Audio e video si riproducono nella pagina del file. PDF e immagini si aprono nel visualizzatore del telefono. Un file HTML ha <strong>Anteprima</strong> e <strong>Codice</strong>, e ciò che modifichi in Codice si salva da solo. L’app disegna la pagina da sé e non esegue mai i suoi script, quindi in un browser può apparire diversa; premi <strong>Scarica</strong> per salvare il file e aprirlo lì. Anche i file SVG vengono disegnati, e i wireframe si aprono con pagine e link funzionanti. Tocca un file SVG per ingrandirlo.",
+        "<strong>Modifica con l’agente</strong> su un wireframe o un file HTML apre una chat con un agente che può modificarlo. La chat è privata. Chiunque possa aprire il file vede ciò che è salvato. Tutto il resto è nel menu <strong>More</strong>, in <strong>Dettagli</strong>: versioni, commenti, condivisione e, per un wireframe, <strong>Schede</strong> o <strong>Linee</strong>.",
+        "Per aggiungere una nota, tieni premuto per selezionare alcune parole in un paragrafo, poi tocca <strong>Aggiungi nota</strong>. Tocca un passaggio evidenziato per leggerne la nota e rispondere. Se la selezione va oltre un’interruzione di riga, la nota prende le parole che la precedono. Non puoi selezionare parole in un blocco di codice per una nota.",
+        "<strong>Cronologia versioni</strong> mostra un solo testo invece di due colonne. Le parole rimosse hanno un segno meno e sono barrate. Le parole aggiunte hanno un segno più e sono sottolineate."
       ]
     },
     "download": {
       "title": "Scarica un file sul tuo dispositivo",
       "steps": [
         "Apri un file caricato da <strong>Docs</strong> o da <strong>Docs</strong> di un progetto, quindi premi <strong>Download</strong>. Puoi anche scegliere <strong>Download</strong> dal menu della riga del file.",
-        "Nell'app Android, scegli una cartella di destinazione. Nell'app iPhone o iPad, scegli <strong>Save to Files</strong> nel foglio di condivisione. In un browser, il file passa attraverso i download del browser."
+        "Nelle app per telefono si apre il menu di condivisione, dove scegli dove salvare o inviare il file. In un browser, il file passa attraverso i download del browser."
       ],
       "after": [
-        "Se l'app ti chiede di aggiornare per i download, installa l'aggiornamento o apri Nessie nel browser. Per file oltre 64 MiB, usa il browser."
+        "Le app per telefono scaricano fino a 60 MiB alla volta. Per di più, usa un browser."
       ]
     },
     "project": {
@@ -389,8 +422,12 @@
       "caption": "Crea spazio: un nome, chi può vederlo e quali agenti possono lavorarci dentro."
     },
     "newMenu": {
-      "alt": "Il menu Nuovo: Cartella, Documento, Spreadsheet, Wireframe e Carica.",
-      "caption": "Nuovo aggiunge una cartella, un documento, uno spreadsheet o un wireframe, oppure carica file."
+      "alt": "Il menu Nuovo: Cartella, Documento, Spreadsheet, Sito web, Wireframe e Carica.",
+      "caption": "Nuovo aggiunge una cartella, un documento, uno spreadsheet, un sito web o un wireframe, oppure carica file."
+    },
+    "website": {
+      "alt": "Il sito web di un caffè aperto accanto alla chat con il Web Designer. Il titolo della pagina è selezionato e il messaggio «Rendilo più corto e centralo» sta per essere inviato.",
+      "caption": "Indica una parte della pagina, poi di’ cosa deve cambiare."
     },
     "archive": {
       "alt": "Il contenuto di un archivio elencato in una finestra, con un pulsante Estrai.",

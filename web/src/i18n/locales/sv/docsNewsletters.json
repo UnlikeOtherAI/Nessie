@@ -21,7 +21,8 @@
       "En teampostlåda att skicka från, ansluten under <strong>Admin</strong> › <strong>E-postadresser</strong>. Svar går tillbaka dit.",
       "En kontaktlista i det valda teamet. Se <lists>Kontakter och CRM</lists>. Kontrollera att du kan läsa mottagarna och skicka från brevlådan innan du schemalägger en kampanj.",
       "Din postadress under <strong>Nyhetsbrev</strong> › <strong>Inställningar</strong> › <strong>Utskick</strong>. Den skrivs ut i sidfoten på varje e-postmeddelande.",
-      "Du kan också hantera avsändaradresser direkt i inställningarna för nyhetsbrevet."
+      "Du kan också hantera avsändaradresser direkt i inställningarna för nyhetsbrevet.",
+      "Om ingen avsändare är tillgänglig kan du ansluta en brevlåda från utkastet eller registreringsformuläret."
     ]
   },
   "designs": {
@@ -47,7 +48,7 @@
   "designPreview": {
     "title": "Välj dess färger och typsnitt",
     "text": [
-      "En öppen design visar sina typsnittspar i en rad ovanför e-postmeddelandet och sina färgscheman som en kolumn av prickar till höger. Tryck på en för att se e-postmeddelandet ändras. <strong>Bilder</strong> byter bransch, och på en bred skärm visar <strong>Dator</strong> och <strong>Telefon</strong> e-postmeddelandet i båda bredderna. <strong>Alla designs</strong> går tillbaka till listan."
+      "En öppen design visar sina typsnittspar i en rad ovanför e-postmeddelandet och sina färgscheman som en kolumn av prickar till höger. Tryck på en för att se e-postmeddelandet ändras. <strong>Bilder</strong> byter bransch, och på en bred skärm visar <strong>Dator</strong> och <strong>Telefon</strong> e-postmeddelandet i båda bredderna. <strong>Alla designs</strong> går tillbaka till listan. I apparna för iPhone, iPad och Android väljer du i stället i listorna <strong>Färger</strong> och <strong>Typsnitt</strong> ovanför e-postmeddelandet."
     ],
     "figure": {
       "alt": "En nyhetsbrevsdesign öppen i stort format, med fyra typsnittspar ovanför, sex färgprickar vid högerkanten och en knapp för Använd den här designen.",
@@ -93,7 +94,8 @@
     "text": [
       "Redigeraren har 31 block i sex grupper. Dra ett till e-postmeddelandet, eller tryck på det för att lägga till det efter det block du valt. Välj ett block i e-postmeddelandet för att ändra dess ord och inställningar.",
       "Markera ord i ett textblock och använd verktygsfältet för att formatera dem eller lägga till en länk.",
-      "Svep åt sidan i förhandsvisningen för dator på telefonen för att se hela mejlets bredd.",
+      "I webbläsaren på en telefon sveper du åt sidan i förhandsvisningen för dator för att se e-postmeddelandets hela bredd. I apparna för iPhone, iPad och Android visar <strong>Dator</strong> hela bredden, förminskad så att den får plats.",
+      "I apparna för iPhone, iPad och Android redigerar du direkt i e-postmeddelandet. Tryck på ett block för att markera det och skriv i rubriker, text och knappar där de står. Plustecknet ovanför eller under ett markerat block lägger till ett nytt där. Håll på ett block och dra det för att flytta det, eller använd fältet längst ned på skärmen: <strong>Ångra</strong>, <strong>Gör om</strong>, <strong>Flytta upp</strong>, <strong>Flytta ned</strong> och <strong>Redigera</strong> för blockets inställningar. Fältets meny duplicerar eller tar bort blocket och flyttar in det i kortet, kolumnerna eller bandet bredvid. <strong>Disposition</strong> visar alla block, och när du trycker på ett öppnas dess inställningar.",
       "Om någon annan har redigerat utkastet kan du läsa in den nyare versionen. Bekräfta bara om du vill kasta ändringar som du inte har sparat.",
       "Om teamet inte har valt någon bildmapp än kan du öppna inställningarna för nyhetsbrevet i redigeraren och välja en mapp."
     ],
@@ -155,7 +157,9 @@
     "title": "Se hur en kampanj gick",
     "text": [
       "Öppna en skickad kampanj. <strong>Översikt</strong> visar hur många som öppnade, klickade, avregistrerade sig och studsade, var och en jämförd med ditt genomsnitt, de första 24 timmarna, vilka länkar som klickades och varför personer lämnade. <strong>Mottagare</strong> listar varje person och vad de gjorde, och <strong>Visa</strong> begränsar listan till exempel till alla som inte öppnade.",
-      "<strong>Skicka igen…</strong> skickar kampanjen på nytt till personer som gått med i listan sedan dess, eller till personer som inte öppnade den. <strong>Nyhetsbrev</strong> › <strong>Resultat</strong> jämför alla dina kampanjer över en period du väljer."
+      "<strong>Skicka igen…</strong> skickar kampanjen på nytt till personer som gått med i listan sedan dess, eller till personer som inte öppnade den. <strong>Nyhetsbrev</strong> › <strong>Resultat</strong> jämför alla dina kampanjer över en period du väljer.",
+      "Fäll ut en mottagare för att kontrollera leveransen eller öppna kontaktkortet.",
+      "Öppna en schemalagd kampanj för att kontrollera mottagarna och skicka ett testmejl till dig själv. Öppna ett nytt utskick från den ursprungliga rapporten för att se vem som följer upp."
     ],
     "figure": {
       "alt": "En skickad kampanjs rapport, med brickor för öppnade, klickade, avregistrerade och studsade, och ett diagram över de första 24 timmarna.",
@@ -174,10 +178,11 @@
       "Gå till <strong>Nyhetsbrev</strong> › <strong>Anmälningsformulär</strong> och tryck på <strong>Nytt anmälningsformulär</strong>.",
       "Välj listan personer går med i under <strong>Personer går med</strong> — eller låt formuläret ha sin egen nya lista — och <strong>Språk</strong>. Tryck på <strong>Skapa formulär</strong>.",
       "På fliken <strong>Formulär</strong> skriver du vad formuläret säger, lägger till ett fält för för- eller efternamn om du vill, väljer en <strong>Utseende</strong> och väljer vilken postlåda bekräftelsemejlet kommer från.",
-      "Under <strong>Lägg till på din webbplats</strong> trycker du på <strong>Kopiera kod</strong> och klistrar in den på din webbplats, eller delar <strong>Länk till formuläret</strong> som Nessie är värd för. På Android kan du även dela den publicerade länken från den här skärmen."
+      "Under <strong>Lägg till på din webbplats</strong> trycker du på <strong>Kopiera kod</strong> och klistrar in den på din webbplats, eller delar <strong>Länk till formuläret</strong> som Nessie är värd för."
     ],
     "after": [
-      "Varje anmälan bekräftas via e-post innan den räknas, så ingen läggs till för att någon annan skrivit in deras adress. Fliken <strong>Anmälningar</strong> visar varje anmälan, flaggar tillfälliga eller misstänkta, och kan skicka bekräftelsen igen."
+      "Varje anmälan bekräftas via e-post innan den räknas, så ingen läggs till för att någon annan skrivit in deras adress. Fliken <strong>Anmälningar</strong> visar varje anmälan, flaggar tillfälliga eller misstänkta, och kan skicka bekräftelsen igen.",
+      "Fäll ut en blockerad anmälan för att se orsaken."
     ]
   },
   "subscriberAlerts": {

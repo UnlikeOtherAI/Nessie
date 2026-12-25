@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
 import {
+  FAMILY_NAVIGATION,
   FAMILY_SECTIONS,
   familySectionVisible,
+  presentationOf,
   type FamilySection,
   type FamilySectionId,
   type FamilyViewer,
@@ -32,6 +34,7 @@ const FAMILY_ICON_PATHS: Record<FamilySectionId, ReactNode> = {
   safe: <><rect height="10" rx="2.5" width="14" x="5" y="11" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>,
   parents: <><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z" /><path d="M9 12l2 2 4-4" /></>,
   me: <><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>,
+  help: <><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8M12 17h.01" /></>,
   setup: <path d="M12 5v14M5 12h14" />,
 }
 
@@ -54,13 +57,23 @@ export const familyNavItem = (entry: FamilySection, label: string): NavItem => (
   icon: FAMILY_ICONS[entry.id],
 })
 
+const sectionById = (id: FamilySectionId): FamilySection => FAMILY_SECTIONS.find((entry) => entry.id === id)!
+
 /**
- * The sections this person may open that have a navigation entry, in order:
- * the rail's sections, then Me (the person's picture). Setup has no entry.
+ * The sections this person's presentation puts in reach and that they may
+ * open, in its order: the phone's tabs, then what its More holds. Setup has
+ * no entry for anybody; a young child's Me is behind their picture only.
  */
 export const familyNavItems = (
   viewer: FamilyViewer,
   label: (id: FamilySectionId) => string,
-): NavItem[] => FAMILY_SECTIONS
-  .filter((entry) => entry.entry !== 'none' && familySectionVisible(entry, viewer))
-  .map((entry) => familyNavItem(entry, label(entry.id)))
+): NavItem[] => {
+  const { more, tabs } = FAMILY_NAVIGATION[presentationOf(viewer)]
+  return [...tabs, ...more]
+    .map(sectionById)
+    .filter((entry) => familySectionVisible(entry, viewer))
+    .map((entry) => familyNavItem(entry, label(entry.id)))
+}
+
+/** How many of those items a phone shows as tabs; the rest are in More. */
+export const familyPhoneTabs = (viewer: FamilyViewer): number => FAMILY_NAVIGATION[presentationOf(viewer)].tabs.length

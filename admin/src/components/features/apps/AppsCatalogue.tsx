@@ -1,9 +1,4 @@
-import type { AppCategory } from '@nessie/schemas'
-import { useMemo, useState } from 'react'
-import { useApps } from '../../../facades/apps/hooks'
-import { useDebouncedValue } from '../../../hooks/useDebouncedValue'
 import { appText } from '../../../i18n/apps'
-import { useTabParam } from '../../../navigation/useTabParam'
 import { Button } from '../../primitives/Button'
 import { useCatalogueShelfPageSize } from '../../shared/catalogue/catalogue-grid'
 import { EmptyState } from '../../shared/EmptyState'
@@ -12,22 +7,9 @@ import { AppCategorySection } from './AppCategorySection'
 import { AppFeaturedStrip } from './AppFeaturedStrip'
 import { AppsToolbar } from './AppsToolbar'
 import { CatalogueBrowse, useShelfExpansion } from './CatalogueChrome'
-import {
-  APP_FILTER_ORDER,
-  CATALOGUE_FOOTER_NUDGE,
-  appFilterOptions,
-  buildCategorySections,
-  catalogueEmptyMessage,
-  catalogueMatchTotal,
-  filterApps,
-  installedShelf,
-  readStoredAppFilter,
-  searchTruncationNote,
-  visibleShelves,
-  writeStoredAppFilter,
-  type AppFilter,
-} from './app-catalogue-view'
-import { describeSearchResults, isAppSearchActive, searchResultsLabel } from './app-search'
+import { appFilterOptions, CATALOGUE_FOOTER_NUDGE } from './app-catalogue-view'
+import { useAppCatalogue } from './useAppCatalogue'
+import { searchResultsLabel } from './app-search'
 
 type AppsCatalogueProps = {
   /** Opens "Add a custom app"; the page owns the dialog. */
@@ -37,60 +19,12 @@ type AppsCatalogueProps = {
 
 export const AppsCatalogue = ({ onAddCustomApp, query }: AppsCatalogueProps) => {
   const { isExpanded, toggleExpanded } = useShelfExpansion()
-  const [activeCategory, setActiveCategory] = useState<AppCategory | null>(null)
-  const [storedFilter, setStoredFilter] = useState(readStoredAppFilter)
-
-  const debouncedQuery = useDebouncedValue(query, 150)
-  const [filter, selectFilter] = useTabParam('filter', APP_FILTER_ORDER, storedFilter)
-  const { data, isError, isPending } = useApps({
-    category: activeCategory ?? undefined,
-    installed: filter === 'installed',
-    query: isAppSearchActive(debouncedQuery) ? debouncedQuery : undefined,
-  })
   const pageSize = useCatalogueShelfPageSize()
-
-  const response = data?.response
-  const shownQuery = data?.applied.query ?? ''
-  const shownFilter: AppFilter = data?.applied.installed === true ? 'installed' : 'all'
-  const searching = isAppSearchActive(shownQuery)
-
-  const results = useMemo(
-    () => (searching ? describeSearchResults(response?.apps ?? [], shownQuery) : []),
-    [response, searching, shownQuery],
-  )
-  const sections = useMemo(
-    () => (searching ? [] : buildCategorySections(response?.apps ?? [], response?.categories ?? [])),
-    [response, searching],
-  )
-  const shelves = useMemo(() => visibleShelves(sections, activeCategory), [sections, activeCategory])
-  const featured = useMemo(
-    () => (searching || activeCategory || shownFilter === 'installed' ? [] : filterApps(response?.featured ?? [], shownFilter)),
-    [response, shownFilter, searching, activeCategory],
-  )
-  const installedFlatShelf = useMemo(
-    () => installedShelf(response?.apps ?? [], response?.installedCount ?? 0),
-    [response],
-  )
-  const flatInstalled = shownFilter === 'installed' && activeCategory === null
-  const matchTotal = catalogueMatchTotal(response?.categories ?? [])
-
-  const setFilter = (next: AppFilter) => {
-    writeStoredAppFilter(next)
-    setStoredFilter(next)
-    selectFilter(next)
-  }
-
-  const empty = searching
-    ? results.length === 0
-    : flatInstalled
-      ? installedFlatShelf.apps.length === 0
-      : shelves.length === 0
-  const emptyModel = catalogueEmptyMessage({
-    filter: shownFilter,
-    query: shownQuery,
-    totalCount: response?.totalCount ?? 0,
-  })
-  const truncation = searchTruncationNote(results.length, matchTotal)
+  const {
+    activeCategory, setActiveCategory, filter, setFilter, response, sections, empty, emptyModel,
+    isError, isPending, results, searching, truncation, matchTotal, shownQuery, shownFilter,
+    flatInstalled, installedFlatShelf, featured, shelves,
+  } = useAppCatalogue(query)
 
   return (
     <div className="min-w-0">

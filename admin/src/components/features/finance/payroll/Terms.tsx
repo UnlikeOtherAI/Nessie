@@ -29,7 +29,7 @@ export function TermsHistory({ person, session, mode, choose, reviewed, review }
         key={reviewed.id} session={session} canPrepare={!reviewed.superseded} />}
     </Section>}
     <Section title={t('termsHistory')}>
-      <DataTable label={t('termsHistory')} expandable={false} rows={person.terms} rowKey={term => term.id} columns={[
+      <DataTable stackBelowSm viewportClassName="finance-table" label={t('termsHistory')} expandable={false} rows={person.terms} rowKey={term => term.id} columns={[
         { key: 'from', header: t('from'), render: term => date(term.effectiveOn) },
         { key: 'job', header: t('jobTitle'), render: term => term.jobTitle },
         { key: 'department', header: t('department'), render: term => term.departmentName ?? t('unassigned') },

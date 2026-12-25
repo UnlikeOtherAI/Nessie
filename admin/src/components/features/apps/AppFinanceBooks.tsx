@@ -19,18 +19,23 @@ import { AppFinanceBooksProposals } from './AppFinanceBooksProposals'
 export const AppFinanceBooks = ({ app, onOpenAccounts, onOpenConnect }: {
   app: AppDetailRecord; onOpenAccounts: () => void; onOpenConnect: () => void
 }) => {
+  const scope = useBooksScope(app)
+  if (!scope) return null
+  const { teamId, identity } = scope
+  return <BooksSetup app={app} identity={identity} key={identity} onOpenAccounts={onOpenAccounts}
+    onOpenConnect={onOpenConnect} teamId={teamId} />
+}
+
+export function useBooksScope(app: AppDetailRecord) {
   const me = useOptionalAuthSession()?.me
   const context = useTeamContentContext()
   if (app.slug !== 'xero' || !me?.context.teamId || me.context.teamInterface === 'family') return null
   const identity = JSON.stringify([context.generation, me.user.id, me.session.sessionId,
     me.context.organizationId, me.context.teamId])
-  return <BooksSetup app={app} identity={identity} key={identity} onOpenAccounts={onOpenAccounts}
-    onOpenConnect={onOpenConnect} teamId={me.context.teamId} />
+  return { teamId: me.context.teamId, identity }
 }
-const BooksSetup = ({ app, identity, teamId, onOpenAccounts, onOpenConnect }: {
-  app: AppDetailRecord; identity: string; teamId: string; onOpenAccounts: () => void; onOpenConnect: () => void
-}) => {
-  const { t } = useTranslation('apps')
+
+export function useBooksConnection(app: AppDetailRecord, teamId: string) {
   const { data: teams } = useTeams()
   const [params, setParams] = useSearchParams()
   const linked = app.connections.find(row => row.id === params.get('connection'))
@@ -40,6 +45,22 @@ const BooksSetup = ({ app, identity, teamId, onOpenAccounts, onOpenConnect }: {
   const teamName = teams?.find(row => row.id === teamId)?.name
   const teamHomonym = (teams?.filter(row => row.name === teamName).length ?? 0) > 1
   const homonym = (label: string) => app.connections.filter(row => row.displayName === label).length > 1
+  const select = (id: string) => {
+    setSelection(id)
+    if (linked) setParams(previous => {
+      const next = new URLSearchParams(previous)
+      next.delete('connection'); next.delete('proposal')
+      return next
+    }, { replace: true })
+  }
+  return { connection, proposalId, teamName, teamHomonym, homonym, select }
+}
+
+const BooksSetup = ({ app, identity, teamId, onOpenAccounts, onOpenConnect }: {
+  app: AppDetailRecord; identity: string; teamId: string; onOpenAccounts: () => void; onOpenConnect: () => void
+}) => {
+  const { t } = useTranslation('apps')
+  const { connection, proposalId, teamName, teamHomonym, homonym, select } = useBooksConnection(app, teamId)
   return <section className="grid gap-4" data-nessie-private data-testid="finance-books-setup">
     <Section description={t('books.explanation')} title={t('books.title')}>
       <p className="mb-4 text-sm text-[color:var(--tx2)]">{t('books.nativeIndependent')}</p>
@@ -47,14 +68,7 @@ const BooksSetup = ({ app, identity, teamId, onOpenAccounts, onOpenConnect }: {
         {app.availableForNewConnections !== false ? <button className="admin-button admin-button-secondary"
           onClick={onOpenConnect} type="button">{t('app.connect')}</button> : null}</div> : <div className="grid max-w-2xl gap-4">
         <FormField label={t('books.connection')}>
-          <Select onChange={event => {
-            setSelection(event.target.value)
-            if (linked) setParams(previous => {
-              const next = new URLSearchParams(previous)
-              next.delete('connection'); next.delete('proposal')
-              return next
-            }, { replace: true })
-          }} value={connection.id}>
+          <Select onChange={event => select(event.target.value)} value={connection.id}>
             {app.connections.map(row => <option key={row.id} value={row.id}>
               {homonym(row.displayName) ? row.displayName + ' · ' + row.id : row.displayName}
             </option>)}
@@ -69,13 +83,7 @@ const BooksSetup = ({ app, identity, teamId, onOpenAccounts, onOpenConnect }: {
     </Section>
   </section>
 }
-const BooksConnection = ({ connectionId, connectionLabel, disambiguate, identity, teamName, onOpenAccounts,
-  proposalId }: {
-  connectionId: string; connectionLabel: string; disambiguate: boolean; identity: string; teamName: string
-  onOpenAccounts: () => void; proposalId?: string | undefined
-}) => {
-  const { t } = useTranslation('apps')
-  const navigate = useOpenRoute()
+export function useBooksVisibility() {
   const [visible, setVisible] = useState(() => document.visibilityState !== 'hidden')
   const [cycle, setCycle] = useState(0)
   useEffect(() => {
@@ -84,6 +92,17 @@ const BooksConnection = ({ connectionId, connectionLabel, disambiguate, identity
     window.addEventListener('focus', change)
     return () => { document.removeEventListener('visibilitychange', change); window.removeEventListener('focus', change) }
   }, [])
+  return { visible, cycle }
+}
+
+const BooksConnection = ({ connectionId, connectionLabel, disambiguate, identity, teamName, onOpenAccounts,
+  proposalId }: {
+  connectionId: string; connectionLabel: string; disambiguate: boolean; identity: string; teamName: string
+  onOpenAccounts: () => void; proposalId?: string | undefined
+}) => {
+  const { t } = useTranslation('apps')
+  const navigate = useOpenRoute()
+  const { visible, cycle } = useBooksVisibility()
   // A hidden or newly focused page remounts all declaration controls and discards its checked state.
   return visible ? <BooksControls connectionId={connectionId} connectionLabel={connectionLabel}
     disambiguate={disambiguate} identity={identity + ':' + cycle} key={cycle}
@@ -91,12 +110,7 @@ const BooksConnection = ({ connectionId, connectionLabel, disambiguate, identity
       void navigate('/admin/advanced/access-rules')
     }} /> : <p>{t('books.checkAgain')}</p>
 }
-const BooksControls = ({ connectionId, connectionLabel, disambiguate, identity, teamName, onPolicy, onOpenAccounts,
-  proposalId }: {
-  connectionId: string; connectionLabel: string; disambiguate: boolean; identity: string; teamName: string
-  onPolicy: () => void; onOpenAccounts: () => void; proposalId?: string | undefined
-}) => {
-  const { t } = useTranslation('apps')
+export function useBooksControls(connectionId: string, identity: string) {
   const { query, prepare, configure, retire } = useFinanceBooks(connectionId, identity, true)
   const [preparation, setPreparation] = useState<FinanceBooksPreparation | null>(null)
   const [retireOpen, setRetireOpen] = useState(false)
@@ -113,6 +127,19 @@ const BooksControls = ({ connectionId, connectionLabel, disambiguate, identity, 
   const policyDenied = reason === 'books.errors.viewDenied' || reason === 'books.errors.adminDenied'
   const accountRepair = ['connectionMissing', 'connectionInactive', 'booksMissing', 'credentialMissing',
     'credentialRejected', 'providerDenied', 'booksNotAuthorized'].some(code => reason === 'books.errors.' + code)
+  return { prepare, configure, retire, preparation, setPreparation, retireOpen, setRetireOpen, completedProposal,
+    setCompletedProposal, error, setup, reload, busy, reason, policyDenied, accountRepair }
+}
+
+const BooksControls = ({ connectionId, connectionLabel, disambiguate, identity, teamName, onPolicy, onOpenAccounts,
+  proposalId }: {
+  connectionId: string; connectionLabel: string; disambiguate: boolean; identity: string; teamName: string
+  onPolicy: () => void; onOpenAccounts: () => void; proposalId?: string | undefined
+}) => {
+  const { t } = useTranslation('apps')
+  const { prepare, configure, retire, preparation, setPreparation, retireOpen, setRetireOpen, completedProposal,
+    setCompletedProposal, error, setup, reload, busy, reason, policyDenied, accountRepair,
+  } = useBooksControls(connectionId, identity)
   if (error) return <div className="grid gap-3" role="alert">
     <p>{t(reason)}</p>
     <div className="flex flex-wrap gap-2">

@@ -83,7 +83,8 @@ export function workflowDiagram(graph: WorkflowGraphV2, labels: ColumnLabels = {
       connections.push({ id: key, fromNodeId: monitor.id, toNodeId: id })
     }
   })
-  const layouts: WorkflowConnectionLayout[] = getWorkflowConnectionLayouts(nodes, connections).map(l => ({ ...l, watches: watches.has(l.id) }))
+  const layouts: WorkflowConnectionLayout[] = getWorkflowConnectionLayouts(nodes, connections)
+    .map(l => ({ ...l, watches: watches.has(l.id) }))
   // Return paths have a visual handle but are never dependency inputs.
   const bottom = Math.max(0, ...nodes.map(n => n.y + getNodeHeight(n)))
   graph.loops.forEach((loop, index) => {

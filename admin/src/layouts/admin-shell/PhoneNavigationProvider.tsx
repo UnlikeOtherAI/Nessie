@@ -19,10 +19,7 @@ import {
   type PhoneTabAction,
 } from '../../navigation/phone-navigation-ledger'
 import { getPhoneTabRootPath } from '../../navigation/phone-navigation'
-import { NativePhoneNavigationBridge } from './NativePhoneNavigationBridge'
-import { isNativeClientsRoute } from '../../navigation/native-clients-routes'
 import { useLocalBackRegistry, useLocalBackSnapshot } from '../../navigation/LocalBackContext'
-import { useNativeLargePhoneLandscapeApp } from '../../navigation/mobile-shell'
 import { resolveBack, type BackAction } from '../../navigation/back'
 import { menuRootState, menuSelectionHistory, readMenuReturnTo } from '../../navigation/menu-return'
 import { ANNOUNCER_ATTRIBUTE } from '../../navigation/settle'
@@ -50,7 +47,6 @@ export const PhoneNavigationProvider = ({ children }: { children: ReactNode }) =
   const navigationType = useNavigationType()
   const localBack = useLocalBackSnapshot()
   const backRegistry = useLocalBackRegistry()
-  const nativeLargePhoneLandscape = useNativeLargePhoneLandscapeApp()
   const { t } = useTranslation('shell')
   useTrackLocationKey()
 
@@ -101,18 +97,6 @@ export const PhoneNavigationProvider = ({ children }: { children: ReactNode }) =
     },
     [],
   )
-
-  // The native Clients stack restores its own Back path when the sidebar
-  // closes. Web details return to their section menu on this transition.
-  const wasNativeLargePhoneLandscape = useRef(nativeLargePhoneLandscape)
-  useLayoutEffect(() => {
-    const returnedToPortrait = wasNativeLargePhoneLandscape.current && !nativeLargePhoneLandscape
-    wasNativeLargePhoneLandscape.current = nativeLargePhoneLandscape
-    if (!returnedToPortrait || isNativeClientsRoute(location.pathname)) return
-
-    const menuPath = getPhoneTabRootPath(location.pathname)
-    if (location.pathname !== menuPath) redirect(menuPath)
-  }, [location.pathname, nativeLargePhoneLandscape, redirect])
 
   const value = useMemo<PhoneNavigationApi>(() => {
     const currentLedger = (): PhoneHistoryLedger => ledgerRef.current ?? ledger
@@ -252,7 +236,6 @@ export const PhoneNavigationProvider = ({ children }: { children: ReactNode }) =
   return (
     <PhoneNavigationContext.Provider value={value}>
       {children}
-      <NativePhoneNavigationBridge />
       {/* The one polite live region: the settled screen's heading, debounced
           (docs/navigation/overview.md §12). Overlays announce through their own
           dialog semantics instead. */}

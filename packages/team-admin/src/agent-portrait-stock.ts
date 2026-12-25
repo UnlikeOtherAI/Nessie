@@ -1,4 +1,5 @@
-import { createReadStream, existsSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { createReadStream, existsSync, readFileSync } from 'node:fs'
 import type { Readable } from 'node:stream'
 import { fileURLToPath } from 'node:url'
 
@@ -29,6 +30,12 @@ import {
 
 export type StockPortrait = {
   backgroundColor: AgentAvatarBackgroundColor
+  /**
+   * `sha256:<hex>` of a picture that ships with the code, recorded on the
+   * agent that receives a copy so a redrawn picture can replace it
+   * (`refreshRecruitStockPortraits`). Null for a listing's, which is drawn once.
+   */
+  digest: string | null
   /** The style it was drawn in, recorded on the agent that receives a copy. */
   style: { preset: AgentAvatarPreset }
   open: (files: Pick<FileService, 'openStream'>) => Promise<{ mime: string; stream: Readable } | null>
@@ -73,6 +80,17 @@ const RECRUIT_PORTRAITS: Record<NessieRecruitKey, RecruitPortraits> = {
   tick: FAMILY_HELPER_PORTRAIT,
 }
 
+const shippedDigests = new Map<string, string>()
+
+/** The digest of a shipped picture, read once per process: the file never changes while it runs. */
+const shippedDigest = (path: string): string => {
+  const known = shippedDigests.get(path)
+  if (known) return known
+  const digest = `sha256:${createHash('sha256').update(readFileSync(path)).digest('hex')}`
+  shippedDigests.set(path, digest)
+  return digest
+}
+
 /** Where a recruit's portrait file is: one per house style, or its one portrait. */
 export const recruitPortraitPath = (key: NessieRecruitKey, preset: AgentAvatarPreset | null): string =>
   fileURLToPath(new URL(`../assets/recruit-portraits/${key}/${preset ?? 'portrait'}.webp`, import.meta.url))
@@ -87,6 +105,7 @@ export const recruitStockPortrait = (
     if (!existsSync(path)) return null
     return {
       backgroundColor: portraits.backgroundColor,
+      digest: shippedDigest(path),
       open: async () => ({ mime: 'image/webp', stream: createReadStream(path) }),
       style: { preset: portraits.preset },
     }
@@ -97,6 +116,7 @@ export const recruitStockPortrait = (
   if (!existsSync(path)) return null
   return {
     backgroundColor: portraits.backgrounds[preset],
+    digest: shippedDigest(path),
     open: async () => ({ mime: 'image/webp', stream: createReadStream(path) }),
     style: { preset },
   }
@@ -118,6 +138,7 @@ export const listingStockPortrait = async (
   const source = row.attachment
   return {
     backgroundColor: color.data,
+    digest: null,
     open: async (files) => {
       const opened = await files.openStream(source.id, source.organizationId)
       return opened ? { mime: opened.attachment.mime, stream: opened.stream } : null
@@ -163,7 +184,8 @@ export const stockPortraitForAgent = async (
 export const copyStockPortrait = async (
   files: Pick<FileService, 'openStream' | 'store'>,
   stock: StockPortrait,
-  place: { organizationId: string; teamId: string; uploaderId: string },
+  /** `uploaderId` is null when the installation makes the copy itself, for nobody in particular. */
+  place: { organizationId: string; teamId: string; uploaderId: string | null },
   attribution: LedgerAttribution,
 ): Promise<{ avatarAttachmentId: string; avatarBackgroundColor: AgentAvatarBackgroundColor } | null> => {
   const opened = await stock.open(files)
@@ -187,6 +209,7 @@ export const stockAvatarFields = (
 ) => ({
   ...copied,
   avatarOrigin: 'stock' as const,
+  avatarStockDigest: stock.digest,
   avatarStyle: stock.style,
 })
 

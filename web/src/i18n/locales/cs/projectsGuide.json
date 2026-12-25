@@ -33,10 +33,45 @@
       "Nový projekt má jednu nástěnku, <strong>Hlavní nástěnku</strong>, se sloupci K vyřízení, Probíhá, Kontrola a Hotovo, a typy úkolů Chyba, Funkce a Epic. Kterýkoli z nich můžete přejmenovat nebo změnit; viz <boards>Nástěnky a úkoly</boards>."
     ]
   },
+  "kickoff": {
+    "title": "Naplánujte nový projekt s funkcí Vyzpovídej mě",
+    "text": [
+      "Projekt se lépe staví, když nejdřív někdo položí těžké otázky. Váš agent CTO nebo jiný agent, který řídí projekty, vás může vyzpovídat a odpovědi sepsat do dokumentů."
+    ],
+    "steps": [
+      "Otevřete nový projekt. <strong>Přehled</strong> ukazuje kartu <strong>Naplánujte tento projekt</strong>.",
+      "Zvolte <strong>Vyzpovídej mě</strong>. V kanálu projektu se otevře konverzace a agent se zeptá, jak daleko chcete jít: produkt a architekturu, nebo jen produkt.",
+      "Odpovídejte na karty. Každá karta má několik otázek s navrhovanými odpověďmi a tím, co by znamenaly. Vyberte jednu, napište vlastní, nebo řekněte, že zatím nevíte.",
+      "Přečtěte si dokumenty, které agent zapíše do <strong>Dokumentů</strong> projektu: <code>project-brief.md</code>, <code>decisions.md</code> a, pokud jste mluvili o architektuře, <code>architecture.md</code>. Dokud je člověk nezveřejní, jsou to koncepty."
+    ],
+    "after": [
+      "Agent nejdřív přečte, co projekt už má, a na to se neptá znovu. Otázky mohou pokrýt, pro koho je projekt určen (jen vy, vaše firma nebo jiné firmy), platformy (web, nativní aplikace, Flutter nebo React Native), kolik lidí ho bude používat, jazyky, data a soukromí, přihlášení, peníze a termíny.",
+      "Karta zmizí, jakmile má projekt zadání. <strong>Není potřeba</strong> ji odstraní pro všechny a vrátit ji můžete v <strong>Nastavení</strong> → <strong>Obecné</strong>. Agenta můžete kdykoli požádat v některém kanálu projektu: „Vyzpovídej mě o tomto projektu.“",
+      "Karta se zobrazí jen tehdy, když agent, který řídí projekty, může pracovat v některém z veřejných kanálů projektu. Projekt starší než 30 dnů, který už má tikety, ji nezobrazí."
+    ]
+  },
   "overview": {
     "title": "Přehled",
     "text": [
       "<strong>Přehled</strong> je úvodní stránkou projektu. Jeho dlaždice otevírají <strong>Panely</strong>, <strong>Dokumenty</strong>, <strong>Dashboardy</strong>, <strong>Kanály</strong>, <strong>Lidi</strong> a <strong>Nastavení</strong>."
+    ]
+  },
+  "stalled": {
+    "title": "Tikety, které se přestaly hýbat",
+    "text": [
+      "Nessie kontroluje každý tiket Probíhá. Ty, které se nehýbou, jsou uvedeny v <strong>Přehledu</strong> pod <strong>Vyžaduje vaši akci</strong>, s důvodem a dobou, po kterou stojí:"
+    ],
+    "items": [
+      "<strong>Čeká na odpověď člověka</strong>: agent položil otázku nebo potřebuje schválení.",
+      "<strong>Čeká na jiný tiket</strong>: tiket, na kterém závisí, ještě není dokončen.",
+      "<strong>Sloučeno, ale stále Probíhá</strong>: kód je sloučen, ale tiket nebyl uzavřen.",
+      "<strong>Agent ještě nezačal</strong> nebo <strong>Agent na něm přestal pracovat</strong>: tiket patří agentovi, ale žádná práce neběží.",
+      "<strong>Nic se s ním neposouvá</strong>: agent na tiketu pracuje, ale alespoň hodinu se nic nestalo a nic není naplánováno.",
+      "<strong>Žádná aktivita</strong>: tiket se tři dny nikdo nedotkl."
+    ],
+    "after": [
+      "Když se tiket agenta odmlčí, Nessie tohoto agenta probudí, aby se na něj podíval. Agent pak pokračuje, zeptá se někoho, nebo řekne, kdy se na něj znovu podívá.",
+      "Agent, který projekt řídí, se při rozhovoru v kanálech projektu dozví, kolik tiketů se zaseklo. Zeptejte se ho „Které tikety stojí?“ a přečte si je a vyřeší, co může."
     ]
   },
   "people": {
@@ -64,6 +99,12 @@
     ],
     "after": [
       "Změníte to v <strong>Nastavení</strong> → <strong>Obecné</strong> → <strong>Viditelnost</strong>. Stránka řekne, co změna znamená, hned jak ji uděláte."
+    ]
+  },
+  "sharedTeams": {
+    "title": "Projekty sdílené s jiným týmem",
+    "text": [
+      "Když je nástěnka projektu sdílená s jiným týmem, malý obrázek toho týmu se zobrazí vedle názvu projektu v seznamech i nahoře v projektu. Přijatá nástěnka ukazuje obrázek týmu, od kterého pochází."
     ]
   },
   "agents": {
@@ -142,6 +183,10 @@
     "create": {
       "alt": "Dialog Vytvořit projekt s polem Název, volbou Viditelnosti nastavenou na Veřejný a tlačítkem Vytvořit projekt.",
       "caption": "Vytváření projektu."
+    },
+    "kickoff": {
+      "alt": "Přehled nového projektu s kartou Naplánujte tento projekt a tlačítky Vyzpovídej mě a Není potřeba",
+      "caption": "Nový projekt nabízí rozhovor na svém Přehledu."
     },
     "people": {
       "alt": "Nastavení lidí projektu: tři členové s jejich e-mailovými adresami a tlačítkem pro odebrání, a pod nimi Přidat do tohoto projektu s tlačítkem Přidat.",

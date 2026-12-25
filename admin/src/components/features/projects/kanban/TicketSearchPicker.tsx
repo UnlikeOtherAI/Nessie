@@ -6,7 +6,8 @@ import { ticketSearchNeedsText, useTicketSearch, type TicketSearch } from '../..
 import type { TaskRecord } from '../../../../facades/tasks/hooks'
 import { Popover } from '../../../overlays/Popover'
 import { Icon } from '../../../primitives/icons'
-import { TaskTypeMark } from '../../../shared/TaskTypeMark'
+import { TaskTypeMarkOrPlain } from '../../../shared/TaskTypeMark'
+import { taskTypeName } from '../../../shared/task-type-presentation'
 import { isArchivedStatus, statusLabel } from './kanban-config'
 
 type TicketSearchPickerProps = {
@@ -25,6 +26,8 @@ type TicketSearchPickerProps = {
   /** Tickets the list leaves out: the ticket being edited, the tickets already chosen. */
   exclude?: readonly string[]
   emptyLabel: string
+  /** Why a ticket that was found cannot be picked, said in its row; null for one that can. */
+  unavailable?: (ticket: TaskRecord) => string | null
   /** The trigger's id, for the field label that names it. */
   id?: string
   onPick: (ticket: TaskRecord | null) => void
@@ -35,14 +38,15 @@ const openFirst = (a: TaskRecord, b: TaskRecord): number =>
   Number(a.status === 'done' || isArchivedStatus(a.status)) - Number(b.status === 'done' || isArchivedStatus(b.status))
 
 /** A failed or cancelled epic takes no new tickets (PARENT_CLOSED), so it is shown but not offered. */
-const takesTickets = (ticket: TaskRecord, isEpic: boolean): boolean =>
+export const takesTickets = (ticket: TaskRecord, isEpic: boolean): boolean =>
   !isEpic || !(ticket.archivedAt || ticket.status === 'failed' || ticket.status === 'cancelled')
 
 /**
- * Pick one ticket of a board, found through the human ticket search
+ * Pick one ticket, found through the human ticket search
  * (`GET /api/v1/tasks/search`) — the Epic field's epics, *Add existing…*'s
- * tickets in no epic. Text narrows it on the server; with none, a board or epic
- * filter alone lists, and a search without one asks for text first. A listbox in
+ * tickets in no epic, the tickets another may depend on. A title, a number or a
+ * key narrows it on the server; with none, a board or epic filter alone lists,
+ * and a search without one asks for text first. A listbox in
  * the shared popover: arrow keys move, Enter picks, Escape closes back to the
  * trigger.
  */
@@ -58,6 +62,7 @@ export const TicketSearchPicker = ({
   privateContent = false,
   search,
   triggerClassName,
+  unavailable,
 }: TicketSearchPickerProps) => {
   const { t } = useTranslation('projects')
   const [open, setOpen] = useState(false)
@@ -89,6 +94,8 @@ export const TicketSearchPicker = ({
   // A disabled search keeps its last answer; it must not be offered under an emptied box.
   const tickets = (needsText ? [] : query.data ?? []).filter((ticket) => !excluded.has(ticket.id)).sort(openFirst)
   const rows: (TaskRecord | null)[] = [...tickets, ...(noneLabel ? [null] : [])]
+  const refusalOf = (ticket: TaskRecord): string | null =>
+    (!takesTickets(ticket, Boolean(search?.isEpic)) ? t('ticketPicker.closedEpic') : unavailable?.(ticket) ?? null)
 
   const pick = (ticket: TaskRecord | null) => {
     onPick(ticket)
@@ -110,7 +117,7 @@ export const TicketSearchPicker = ({
       event.preventDefault()
       const row = rows[highlight]
       if (row === null) pick(null)
-      else if (row && takesTickets(row, Boolean(search?.isEpic))) pick(row)
+      else if (row && !refusalOf(row)) pick(row)
     }
   }
 
@@ -165,7 +172,10 @@ export const TicketSearchPicker = ({
             <p className="px-3 py-2 text-sm text-[color:var(--tx3)]">{emptyLabel}</p>
           ) : null}
           {rows.map((row, index) => {
-            const offered = row === null || takesTickets(row, Boolean(search?.isEpic))
+            const refusal = row ? refusalOf(row) : null
+            const facts = row
+              ? [row.key, refusal ?? statusLabel(row.status, t), row.type ? taskTypeName(row.type, t) : null]
+              : []
             return (
               <button
                 aria-selected={index === highlight}
@@ -175,23 +185,29 @@ export const TicketSearchPicker = ({
                   index === highlight ? 'bg-[color:var(--overlay)] text-[color:var(--tx)]' : 'text-[color:var(--tx2)]',
                 ].join(' ')}
                 data-ticket-option={row?.id ?? 'none'}
-                disabled={!offered}
+                disabled={refusal !== null}
                 key={row?.id ?? 'none'}
                 onClick={() => pick(row)}
                 onMouseEnter={() => setHighlight(index)}
                 role="option"
-                title={offered ? undefined : t('ticketPicker.closedEpic')}
+                title={refusal ?? undefined}
                 type="button"
               >
                 {row === null ? (
                   <span aria-hidden className="flex h-5 w-5 flex-none items-center justify-center text-[color:var(--tx3)]">
                     <Icon name="minus" size="sm" />
                   </span>
-                ) : row.type ? <TaskTypeMark type={row.type} /> : <span aria-hidden className="h-5 w-5 flex-none" />}
-                <span className="min-w-0 flex-1 truncate">
-                  {row === null ? noneLabel : row.title ?? row.purpose ?? t('task.untitled')}
+                ) : <TaskTypeMarkOrPlain type={row.type} />}
+                <span className="grid min-w-0 flex-1">
+                  <span className="truncate">
+                    {row === null ? noneLabel : row.title ?? row.purpose ?? t('task.untitled')}
+                  </span>
+                  {row ? (
+                    <span className="truncate text-xs text-[color:var(--tx3)]" data-ticket-option-facts>
+                      {facts.filter(Boolean).join(' · ')}
+                    </span>
+                  ) : null}
                 </span>
-                {row ? <span className="shrink-0 text-xs text-[color:var(--tx3)]">{statusLabel(row.status, t)}</span> : null}
               </button>
             )
           })}

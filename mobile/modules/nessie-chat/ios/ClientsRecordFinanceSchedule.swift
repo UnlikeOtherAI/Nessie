@@ -6,17 +6,27 @@ struct ClientsFinanceScheduleGroup {
   let buckets: [(start: Date, end: Date, amount: Decimal)]
 }
 
-extension ClientsFinanceRead {
+extension FinanceSummarySource {
+  func fetchSchedule(_ client: (any FinanceClientIdentity)?, point: ChatValue) async throws -> ChatValue {
+    let filter: Any
+    if let client {
+      filter = ["basis": "reviewed_association", "client": client.reference] as [String: Any]
+    } else { filter = NSNull() }
+    return try await self.read("/api/v1/finance/native/schedule/query", ["snapshot": snapshot(point), "filter": filter])
+  }
+
   /// A partial forecast never becomes a dated total. Match every contribution to the same invoice
   /// and recorded dispute prefix before accepting reconciled, per-currency amounts.
-  func schedule(_ client: ClientsFinanceClient, invoices: ClientsFinanceInventory,
-    totals: [String: ClientsFinanceBalance]) async throws -> [ClientsFinanceScheduleGroup] {
+  func schedule(
+    _ client: (any FinanceClientIdentity)?, invoices: ClientsFinanceInventory,
+    totals: [String: ClientsFinanceBalance], prefetched: ChatValue? = nil
+  ) async throws -> [ClientsFinanceScheduleGroup] {
     let point = invoices.point
-    let filter: [String: Any] = ["basis": "reviewed_association", "client": client.reference]
-    let read = try await self.read("/api/v1/finance/native/schedule/query", ["snapshot": snapshot(point), "filter": filter])
+    let read: ChatValue
+    if let prefetched { read = prefetched } else { read = try await fetchSchedule(client, point: point) }
     let output = read["output"]
     let population = output["population"]
-    let reference = ChatValue.object(client.reference.mapValues(ChatValue.string))
+    let reference = client.map { ChatValue.object($0.reference.mapValues(ChatValue.string)) } ?? .null
     let ids = Set(invoices.records.keys)
     func matches(_ list: ChatValue, _ expected: Set<String>) -> Bool {
       guard case .array(let rows) = list else { return false }
@@ -27,7 +37,7 @@ extension ClientsFinanceRead {
       output["scheduleAsOfInstant"] == point["knownThrough"],
       ["complete", "complete_zero"].contains(output["state"].text), output["freshness"].text == "complete",
       output["reconciliation"]["state"].text == "exact", population["coverage"].text == "complete",
-      population["clientFilter"] == reference, matches(population["documentIds"], ids),
+      case .object(let fields) = population, fields["clientFilter"] == reference, matches(population["documentIds"], ids),
       case .array(let sources) = output["sources"], case .array(let contributions) = output["contributions"],
       contributions.count == ids.count, sources.count == Set(sources.map { $0["sourceId"].text }).count,
       matches(population["sourceIds"], Set(sources.map { $0["sourceId"].text })),

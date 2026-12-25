@@ -24,7 +24,7 @@
       "<strong>Project Manager</strong> — organiseert projectborden en bepaalt welke agents welke tickets en hoe oppakken.",
       "<strong>Dashboard Designer</strong> — bouwt dashboards uit je gegevens.",
       "<strong>CFO</strong> — reconstrueert en houdt de boeken van een bedrijf bij op basis van de echte gegevens, als concepten of volledig.",
-      "<strong>Wireframe Designer</strong> — bewerkt klikbare wireframes.",
+      "<strong>Web Designer</strong> — ontwerpt websites en klikbare wireframes.",
       "<strong>App Release Agent</strong> — Neemt een bestaand proces voor appreleases over of helpt er een op te zetten. Open het gesprek vanuit de lijst met ingebouwde agents. Kies bij het eerste gebruik zelfstandige correcties of uw definitieve goedkeuring. Verbind de benodigde accounts en computers. De agent controleert releasenotities, schermafbeeldingen, beschrijvingen en API-compatibiliteit en volgt de afgesproken planning en publicatierechten. Bij verlopen toegang kan opnieuw inloggen nodig zijn."
     ],
     "hire": "De <strong>Agent Store</strong> heeft ook een plank <strong>Aangeboden door Nessie</strong> met agents die je team kan inhuren, zoals de <strong>Verkoopdirecteur</strong>. Een ingehuurde agent is niet ingebouwd: hij komt als gewone gedeelde agent in je team en je kunt hem aanpassen. Zie <hire>Een agent inhuren die Nessie aanbiedt</hire>."
@@ -386,6 +386,7 @@
     "figureCaption": "Subagents: het diagram laat zien wie werk aan wie doorgeeft."
   },
   "delete": {
+    "mobile": "Op iOS en Android vind je de optie om de agent te verwijderen in het menu naast de naam van de agent.",
     "title": "Een agent verwijderen",
     "text": "Open <strong>Admin</strong> → <strong>Agents</strong> in het team van de agent. Je kunt je eigen agents verwijderen; eigenaren en beheerders van de organisatie kunnen ook gedeelde agents verwijderen. Gebruik de verwijderknop in de rij, of open de agent → <strong>Geavanceerd</strong> → <strong>Deze agent verwijderen</strong>. De bevestiging biedt <strong>ZIP downloaden</strong> aan, zodat je eerst de documenten kunt bewaren. De ZIP bevat geüploade bestanden, documenttekst, spreadsheets en mappen, tot 500 items en 60 MiB aan bestandsinhoud. Een mislukte download laat de agent en zijn documenten staan. Kies <strong>Agent verwijderen</strong> om de agent en zijn documentmappen te verwijderen, zijn triggers te verwijderen en lopende uitvoeringen te annuleren. Eerdere berichten en verwijzingen blijven staan onder <strong>Verwijderde agent</strong>."
   },

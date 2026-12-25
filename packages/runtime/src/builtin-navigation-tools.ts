@@ -89,11 +89,9 @@ const NESSIE_LINK_TOOL_DEFINITION: BuiltinToolDefinition = {
 const NESSIE_HELP_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: NESSIE_HELP_TOOL, category: 'conversation', label: 'Nessie help',
   summary: 'Look up how to do something in Nessie and which page it is on.', safe: true, requiresLiveRequester: true,
-  description: 'Look up how Nessie itself works and where things are: the steps from its guide and the pages to open. '
-    + 'Use it before telling somebody how or where to do something in Nessie; never describe menus from memory. '
-    + 'query is a few English words for the task, such as "invite colleague". language is the language the person '
-    + 'writes in: the steps come back with the names they see on screen. section reads one section or guide page '
-    + 'an answer named. With no arguments it lists every page and guide topic.',
+  description: 'Before explaining Nessie, check its guide for steps and pages. Never guess menus. '
+    + 'Use a short English query (e.g. "invite colleague") and the person’s language for UI labels. '
+    + 'Read a returned section id for details. Omit arguments to list pages and guide topics.',
   parameters: {
     type: 'object',
     properties: {
@@ -108,10 +106,8 @@ const NESSIE_OPEN_PAGE_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: NESSIE_OPEN_PAGE_TOOL, category: 'conversation', label: 'Open a page',
   summary: 'Open a page of Nessie on the screen of the person you are talking to.', safe: false,
   requiresLiveRequester: true,
-  description: 'Take the person you are talking to straight to a page of Nessie, on the screen they wrote from. '
-    + 'Use it when they ask to be taken, shown or opened a page, or say yes to your offer; never uninvited. '
-    + 'page is an address from nessie_help or from a link another tool returned, such as /admin/people. '
-    + 'Link the page in your reply too and say what to press there.',
+  description: 'Open a Nessie page on the sending device only on request or with consent. '
+    + 'Use a path from nessie_help or a tool link (e.g. /admin/people). Link it in your reply and explain what to press.',
   parameters: {
     type: 'object',
     properties: { page: { type: 'string', maxLength: 400 } },

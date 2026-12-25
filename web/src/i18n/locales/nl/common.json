@@ -1,8 +1,16 @@
 {
   "meta": {
     "homeTitle": "Nessie — Laat je team groeien met AI-medewerkers",
-    "homeDescription": "Nessie geeft je team AI-medewerkers die in dezelfde chat werken als je mensen. Ze vinden nieuwe opdrachten, bouwen software op je eigen computers, voeren je marketing uit via eigen browsers en beantwoorden klanten vanuit je documenten. Een Europees alternatief voor Slack. Zakelijke klanten kunnen het Nessie-platform ook op hun eigen infrastructuur draaien, met onze ondersteuning. Installeer Nessie Computer om je eigen computer aan te sluiten.",
+    "homeDescription": "Werk met je team en AI-agents op één plek. Gebruik Nessie Cloud of host Nessie zelf op je eigen infrastructuur.",
     "pageTitle": "{{title}} — Nessie"
+  },
+  "hosting": {
+    "title": "Nessie zelf hosten",
+    "free": "Het volledige platform is gratis zelf te hosten voor persoonlijk gebruik en voor organisaties met een geconsolideerde wereldwijde jaaromzet van € 10 miljoen of minder.",
+    "included": "Alle functies zijn inbegrepen, met onbeperkt gebruikers en agents. Je betaalt zelf voor je infrastructuur en de diensten die je gebruikt.",
+    "commercial": "Boven € 10 miljoen heb je een <licence>betaalde jaarlijkse commerciële licentie</licence> nodig.",
+    "terms": "Je mag geen concurrerend commercieel product of concurrerende dienst aanbieden. Elke versie komt na twee jaar beschikbaar onder Apache 2.0. <terms>Lees de licentie</terms>.",
+    "install": "Installatiehandleiding"
   },
   "nav": {
     "label": "Hoofdmenu",
@@ -167,7 +175,8 @@
     "privacy": "Privacy",
     "terms": "Voorwaarden",
     "cookiePreferences": "Cookievoorkeuren",
-    "copyright": "© {{year}} UnlikeOtherAI."
+    "copyright": "© {{year}} UnlikeOtherAI.",
+    "licence": "Licentie"
   },
   "pages": {
     "siteAgents": {
@@ -178,7 +187,7 @@
     "eu": {
       "navLabel": "Made in de EU en dataopslag",
       "title": "Made in de EU, en waar je data staat",
-      "summary": "Waar Nessie wordt gebouwd, waar je data staat en wat jij beheert bij een zakelijke implementatie."
+      "summary": "Waar Nessie wordt gebouwd, waar je data staat en wat jij beheert als je zelf host."
     },
     "contact": {
       "navLabel": "Contact",

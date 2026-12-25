@@ -7,7 +7,9 @@ import { Pill } from '../../../primitives/Pill'
 import { CountryFlag } from '../../../shared/CountryFlag'
 import { Select } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
-import { Row, RowList } from '../../../shared/RowList'
+import { RowList } from '../../../shared/RowList'
+import { ComplianceRow } from './ComplianceRow'
+import { FinanceMobileDisclosure } from '../FinanceMobileDisclosure'
 import { FinanceReadState } from '../FinanceReadState'
 
 export function CountryExportsCataloguePanel() {
@@ -34,19 +36,22 @@ export function CountryExportsCataloguePanel() {
 
   return (
     <div className="grid min-w-0 gap-4" data-compliance-catalogue>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <FormField className="finance-field min-w-[220px]" label={t('compliance.catalogue.countryFilter')}>
-          <Select value={countryFilter} onChange={(event) => setCountryFilter(event.target.value)}>
-            <option value="">{t('compliance.catalogue.allCountries', { count: EU_UK_COUNTRY_CODES.length })}</option>
-            {countryOptions.map((option) => (
-              <option key={option.code} value={option.code}>{option.label}</option>
-            ))}
-          </Select>
-        </FormField>
-        <p className="text-xs text-[color:var(--tx3)]">
-          {t('compliance.catalogue.showingCount', { count: countries.length })}
-        </p>
-      </div>
+      <FinanceMobileDisclosure label={t('compliance.catalogue.countryFilter')}
+        detail={countryOptions.find(country => country.code === countryFilter)?.label}>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <FormField className="finance-field min-w-0 sm:min-w-[220px]" label={t('compliance.catalogue.countryFilter')}>
+            <Select value={countryFilter} onChange={(event) => setCountryFilter(event.target.value)}>
+              <option value="">{t('compliance.catalogue.allCountries', { count: EU_UK_COUNTRY_CODES.length })}</option>
+              {countryOptions.map((option) => (
+                <option key={option.code} value={option.code}>{option.label}</option>
+              ))}
+            </Select>
+          </FormField>
+          <p className="text-xs text-[color:var(--tx3)]">
+            {t('compliance.catalogue.showingCount', { count: countries.length })}
+          </p>
+        </div>
+      </FinanceMobileDisclosure>
 
       {catalogue.isError ? (
         <FinanceReadState error={catalogue.error} minHeight retry={catalogue.refetch} role="alert" />
@@ -78,7 +83,7 @@ export function CountryExportsCataloguePanel() {
                 </h4>
                 <RowList label={`${countryLabel} ${t('compliance.catalogue.exportsHeading')}`}>
                   {entry.exports.map((spec) => (
-                    <Row
+                    <ComplianceRow
                       key={spec.obligationCode}
                       subtitle={
                         <span>
@@ -131,7 +136,7 @@ export function CountryExportsCataloguePanel() {
                       }))
                       .join(', ')
                     return (
-                      <Row
+                      <ComplianceRow
                         key={reg.registerCode}
                         subtitle={
                           <span>

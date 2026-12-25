@@ -190,9 +190,9 @@ try {
 
     // The colour on the Calendar; Tom, who chose none, takes the family's turn.
     await goto(page, '/family/calendar')
-    await page.locator('.fcal-people').waitFor()
-    const row = (name) => page.locator('.fcal-person', { hasText: name }).first()
-    // The reader's own row is named "You" (family-calendar people.you).
+    await page.getByTestId('fcal-whose-everyone').waitFor()
+    const row = (name) => page.getByTestId('fcal-whose-person').filter({ hasText: name }).first()
+    // The reader's own name is "You" (family-calendar people.you).
     assert.equal(await row(calendar.people.you).getAttribute('data-person-colour'), choice.colour)
     assert.ok(['blue', 'pink', 'green', 'sun'].includes(await row('Tom').getAttribute('data-person-colour')))
     assert.notEqual(await row('Tom').getAttribute('data-person-colour'), choice.colour)

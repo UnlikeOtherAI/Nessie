@@ -13,14 +13,16 @@ const failureKey: Record<string, string> = {
   MESSAGE_NOT_RECEIVED: 'delivery', ADDRESS_IN_USE: 'existing', CHALLENGE_UNAVAILABLE: 'unavailable',
   SEND_IN_PROGRESS: 'sendInProgress', SIGN_IN_FAILED: 'loginFailed', SHARE_EXPIRED: 'expired', TEAM_MEMBERSHIP_REQUIRED: 'membershipRequired',
 }
-export const ShareMailbox = ({ source }: { source: PrivateMailSource }) => {
+export const useShareMailbox = (source: PrivateMailSource, options?: {
+  reviewed: boolean; onDismiss: () => void; onPermissions: () => void
+}) => {
   const { t } = useTranslation('settingsConnections')
   const { search } = useLocation()
   const navigate = useOpenRoute()
   const consent = useAuthorizeCommsConnection()
   const shares = useMailboxShares()
   const change = useChangeMailboxShare()
-  const [open, setOpen] = useState(() => new URLSearchParams(search).get('reviewChannel') === 'team')
+  const [open, setOpen] = useState(() => !options?.reviewed && new URLSearchParams(search).get('reviewChannel') === 'team')
   const [password, setPassword] = useState('')
   const [failed, setFailed] = useState('')
   const review = useMailboxShareReview(source, open)
@@ -29,7 +31,13 @@ export const ShareMailbox = ({ source }: { source: PrivateMailSource }) => {
     row.own && row.sourceKind === source.kind && row.sourceId === source.id)
   const team = shares.data?.teamName
   const busy = change.isPending || consent.isPending
-  const dismiss = () => { setOpen(false); setPassword(''); setFailed(''); change.reset() }
+  const dismiss = () => {
+    setOpen(false)
+    setPassword('')
+    setFailed('')
+    change.reset()
+    options?.onDismiss()
+  }
   const showError = (error: unknown) => {
     const code = typeof error === 'object' && error && 'code' in error ? String(error.code) : ''
     setFailed(failureKey[code] ?? 'failed')
@@ -45,8 +53,7 @@ export const ShareMailbox = ({ source }: { source: PrivateMailSource }) => {
     dismiss()
     void navigate(`/comms/accounts/${encodeURIComponent(id)}`)
   }
-  const confirm = async (event: FormEvent) => {
-    event.preventDefault()
+  const confirm = async (entered = password) => {
     if (!checked || busy || review.isError || !team) return
     setFailed('')
     try {
@@ -54,7 +61,8 @@ export const ShareMailbox = ({ source }: { source: PrivateMailSource }) => {
       if (source.kind === 'gmail' && !checked.canShare) {
         if (!checked.consent?.length) {
           dismiss()
-          requestAnimationFrame(() => document.getElementById('google-mail-permissions')?.focus())
+          if (options) options.onPermissions()
+          else requestAnimationFrame(() => document.getElementById('google-mail-permissions')?.focus())
           return
         }
         const address = new URL(window.location.href)
@@ -65,8 +73,8 @@ export const ShareMailbox = ({ source }: { source: PrivateMailSource }) => {
         return
       }
       if (source.kind === 'mailbox' && !pending) {
-        if (!password) return
-        await change.mutateAsync({ action: 'stage', source, password })
+        if (!entered) return
+        await change.mutateAsync({ action: 'stage', source, password: entered })
         setPassword('')
         return
       }
@@ -79,10 +87,17 @@ export const ShareMailbox = ({ source }: { source: PrivateMailSource }) => {
       if (result) showChannel(result.endpointId)
     } catch (error) { showError(error) }
   }
-  if (!team || !shares.data?.canApprove) return null
   const needsPassword = checked && !checked.endpointId && source.kind === 'mailbox' && !pending
   const action = checked?.endpointId ? 'openChannel' : source.kind === 'gmail' && !checked?.canShare ? (checked?.consent?.length ? 'googleConsent' : 'permissions')
     : needsPassword ? 'verifyStart' : pending && !pending.verified ? 'check' : 'enable'
+  return { t, team, allowed: shares.data?.canApprove, open, setOpen, failed, cancel, confirm, busy, review, checked,
+    pending, needsPassword, password, setPassword, action }
+}
+
+export const ShareMailbox = ({ source }: { source: PrivateMailSource }) => {
+  const { t, team, allowed, open, setOpen, failed, cancel, confirm, busy, review, checked,
+    pending, needsPassword, password, setPassword, action } = useShareMailbox(source)
+  if (!team || !allowed) return null
   return (
     <>
       <Button compact onClick={() => setOpen(true)}>{t('mailShare.start', { team })}</Button>
@@ -91,7 +106,7 @@ export const ShareMailbox = ({ source }: { source: PrivateMailSource }) => {
         error={failed ? t(`mailShare.${failed}`) : null}
         largeClose={false}
         onClose={() => void cancel()}
-        onSubmit={(event) => void confirm(event)}
+        onSubmit={(event: FormEvent) => { event.preventDefault(); void confirm() }}
         open={open}
         pending={busy}
         submitDisabled={!checked || review.isError || Boolean(needsPassword && !password)}

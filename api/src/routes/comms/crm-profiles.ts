@@ -144,6 +144,7 @@ export const registerCrmProfileRoutes = (
     const actor = actorFor(request, reply)
     const params = parseInput(RecordParams, request.params, reply)
     if (!actor || !params) return reply
+    reply.header('Cache-Control', 'private, no-store')
     return answer(reply, async () =>
       CrmMutationResultSchema.nullable().parse(
         await relations.pending(actor, params, params.objectId, params.recordId),

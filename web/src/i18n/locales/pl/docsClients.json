@@ -51,7 +51,7 @@
   "teamFinance": {
     "title": "Praca z finansami zespołu",
     "text": [
-      "Wybierz zespół i otwórz <strong>Finanse</strong> w głównej nawigacji. Każdy zespół ma własne rekordy. Twój dostęp w tym zespole określa, co możesz zobaczyć i zmienić.",
+      "Wybierz zespół i otwórz <strong>Finanse</strong> w głównej nawigacji. Każdy zespół ma własne rekordy. Twój dostęp w tym zespole określa, co możesz zobaczyć i zmienić. Na telefonie otwórz Finanse z paska kart lub z sekcji Klienci. Aby zmienić firmę, wybierz Przegląd.",
       "Otwórz sekcję Dostęp w ustawieniach finansów. Upoważniony administrator zespołu może nadać członkowi uprawnienie do odczytu księgi kasowej lub rolę księgowego.",
       "Otwórz filtry obok tytułu listy, aby wyszukać pozycję lub zawęzić wyniki. Liczba na ikonie wskazuje liczbę aktywnych filtrów.",
       "Dotknij lub kliknij pole daty, aby otworzyć kalendarz. Wybierz dzień, aby ustawić konkretną datę, lub miesiąc, jeśli pole tego wymaga.",
@@ -84,6 +84,7 @@
     "title": "Przeglądanie kont i korygowanie transakcji",
     "steps": [
       "Otwórz <strong>Finanse</strong> › <strong>Konta</strong> i wybierz <strong>Dodaj konto</strong>. Wpisz nazwę, walutę, datę otwarcia i saldo początkowe. Do nowych wpisów używaj aktywnego konta.",
+      "Na telefonie otwórz filtry, aby zmienić zakres dat lub wyczyścić wyszukiwanie. Aby przełączyć się na inną firmę, otwórz listę firm w przeglądzie finansów.",
       "Otwórz konto, aby przejrzeć jego transakcje. Ustaw <strong>Do dnia</strong>, aby zobaczyć saldo na wskazaną datę księgowania. Wybierz <strong>Zarządzaj kontem</strong>, aby zmienić nazwę, zarchiwizować lub reaktywować konto. Przed archiwizacją zakończ pozostałe harmonogramy. Konto zachowuje historię i saldo.",
       "Z poziomu konta lub z <strong>Transakcje</strong> otwórz wpis, który chcesz skorygować. Najpierw usuń ewentualne dopasowanie do wyciągu bankowego, a w przypadku przelewu sprawdź oba konta. Wybierz <strong>Storno transakcji</strong> lub <strong>Storno przelewu</strong> i wpisz datę oraz powód. Storno przelewu równoważy oba wpisy. Jeśli transakcja pochodzi z rachunku, otwórz rachunek, aby go poprawić.",
       "Przejrzyj wnioski połączonych programów w sekcji <strong>Zatwierdzenia księgi kasowej</strong>.",
@@ -102,7 +103,7 @@
     "title": "Rejestrowanie i księgowanie rachunku za wydatek",
     "steps": [
       "Filtruj paragony według statusu. Aby odświeżyć listę transakcji, zastosuj zakres dat.",
-      "W Finansach otwórz Moje wynagrodzenie i wydatki, dodaj paragon, wskaż, kto zapłacił, i wyślij go do księgowości. Tutaj sprawdzisz jego status. Księgowa lub księgowy może zaakceptować paragon oczekujący na sprawdzenie albo zwrócić go z uzasadnieniem. Aby pobrać wystawiony pasek płacowy, otwórz paski płacowe i potwierdź swoją tożsamość. W widoku paragonów widać, ile paragonów pracowników czeka na sprawdzenie. Po zaakceptowaniu paragonu można go otworzyć w księdze kasowej. Po ponownym przesłaniu zwróconego paragonu pracownik i osoba prowadząca księgowość mogą otworzyć <strong>Poprzednie zgłoszenia</strong> w szczegółach paragonu, aby sprawdzić wcześniejsze dane i powód zwrotu. Oryginalny plik pozostaje w załączniku.",
+      "W Finansach otwórz Moje wynagrodzenie i wydatki, dodaj paragon, wskaż, kto zapłacił, i wyślij go do księgowości. Tutaj sprawdzisz jego status. Księgowa lub księgowy może zaakceptować paragon oczekujący na sprawdzenie albo zwrócić go z uzasadnieniem. Aby pobrać wystawiony pasek płacowy, otwórz paski płacowe i potwierdź swoją tożsamość. W widoku paragonów widać, ile paragonów pracowników czeka na sprawdzenie. Po zaakceptowaniu paragonu można go otworzyć w księdze kasowej. Po ponownym przesłaniu zwróconego paragonu pracownik i osoba prowadząca księgowość mogą otworzyć <strong>Poprzednie zgłoszenia</strong> w szczegółach paragonu, aby sprawdzić wcześniejsze dane i powód zwrotu. Oryginalny plik pozostaje w załączniku. Jeśli w aplikacji na iOS lub Androida nie masz pewności, czy paragon został wysłany, sprawdź jego status przed ponownym wysłaniem.",
       "Otwórz <strong>Finanse</strong> › <strong>Rachunki</strong>. W razie potrzeby dodaj dostawcę, następnie wybierz <strong>Dodaj rachunek</strong> i załącz oryginalny plik XML, PDF, JPEG lub PNG o wielkości do 10 MiB. Wpisz kwotę i walutę podane na rachunku. Możesz też poprosić o sugestię podczas dodawania paragonu. Możesz też zrobić zdjęcie paragonu telefonem. Przed zapisaniem sprawdź na podglądzie, czy data i łączna kwota są czytelne. Możesz odczytać nazwę sprzedawcy, datę, walutę, sumę i podany VAT. Przed zapisaniem sprawdź wartości i uzupełnij brakujące dane.",
       "Otwórz zapisany rachunek i wybierz <strong>Zaksięguj wydatek</strong>. Wybierz aktywne konto w walucie rachunku i wpisz rzeczywistą datę płatności. Oryginał możesz pobrać z rachunku.",
       "Aby poprawić zaksięgowany rachunek, najpierw usuń dopasowanie do wyciągu bankowego z jego transakcji. Otwórz rachunek, wybierz <strong>Unieważnij rachunek</strong> i podaj powód oraz datę korekty. Oryginał i korekta pozostają w <strong>Historia rachunków</strong>.",
@@ -246,9 +247,10 @@
   "where": {
     "title": "Gdzie to znaleźć",
     "items": [
-      "Na komputerze otwórz <strong>Clients</strong>, aby zobaczyć <strong>Dashboard</strong>. Na iPhonie stuknij <strong>Clients</strong> na pasku kart lub w menu <strong>More</strong>, a następnie wybierz stronę z menu. Jeśli brakuje potwierdzenia wysłania odpowiedzi na Androidzie, wróć do rozmowy i sprawdź stan doręczenia przed ponownym wysłaniem.",
-      "Na Androidzie Nessie automatycznie odnawia sesję. Jeśli pojawi się opcja ponowienia próby, dotknij jej, aby ponownie wczytać stronę. Jeśli nie otrzymasz potwierdzenia utworzenia spotkania, sprawdź kalendarz przed ponownym wysłaniem zaproszeń. W ustawieniach Androida możesz zmienić rozmiar czcionki lub wyświetlanych elementów bez zamykania wersji roboczej.",
-      "Otwórz sekcję <strong>Calendars</strong> tuż nad <strong>Outbox</strong>. Sekcja jest domyślnie zwinięta i zapamiętuje Twój wybór na tym urządzeniu. Na Androidzie nazwa wybranego kalendarza lub konta pojawia się nad przyciskiem wyświetlania wszystkich kalendarzy. Udostępniony kalendarz pokazuje uczestników. Opcja Pokaż wszystko przywraca filtr osób.",
+      "Na komputerze otwórz <strong>Clients</strong>, aby zobaczyć <strong>Dashboard</strong>. W aplikacjach na telefon dotknij <strong>Clients</strong> na pasku kart lub w sekcji <strong>More</strong>, a potem wybierz stronę z menu.",
+      "Jeśli nie otrzymasz potwierdzenia utworzenia spotkania, sprawdź kalendarz przed ponownym wysłaniem zaproszeń.",
+      "Otwórz sekcję <strong>Calendars</strong> tuż nad <strong>Outbox</strong>. Sekcja jest domyślnie zwinięta i zapamiętuje Twój wybór na tym urządzeniu. Udostępniony kalendarz pokazuje uczestników.",
+      "W aplikacjach na telefon stuknij trzy kropki obok skrzynki pocztowej w menu klientów, aby otworzyć jej ustawienia. Pod kalendarzem lista wyjaśnia, co oznacza każdy kolor.",
       "Menu Clients ma <strong>Skrzynkę</strong> z <strong>Wszystkie</strong>, <strong>Moje</strong> i <strong>Nieprzydzielone</strong>, a potem jeden wiersz na kanał w sekcji <strong>Konta</strong> oraz jeden na etap w sekcji <strong>Cykl życia</strong>. Twoje osobiste kanały są oznaczone jako <strong>Tylko ty</strong>, a znak + obok <strong>Skrzynka</strong> otwiera <strong>Dodaj kanał</strong>.",
       "<strong>Zadania</strong>, na górze menu, wymienia kontakty, które twój zespół ma obsłużyć.",
       "Ustawienia dla całego zespołu są w <strong>Administracja</strong> › <strong>Clients</strong>: <strong>Kanały</strong>, <strong>Zapisane odpowiedzi</strong> i <strong>Języki i tłumaczenie</strong>."
@@ -259,7 +261,7 @@
     "text": [
       "W sekcji Cykl życia w skrzynce nadawczej wybierz „Jeszcze niewysłane”, aby zobaczyć wiadomości oczekujące na sprawdzenie, zaplanowane lub zwrócone agentowi.",
       "W sekcji Klienci otwórz cykl życia w skrzynce nadawczej lub odbiorczej. Zobaczysz tylko etapy z wiadomościami. Po potwierdzeniu pierwszej wysyłki wiadomość pozostaje w nadawczej jako zimny kontakt. Odpowiedź klienta przenosi cały wątek do odbiorczej. Możesz tam przygotować kolejną wiadomość i sprawdzić ją w nadawczej na bieżącym etapie.",
-      "Historia pod szkicem lub wysłaną wiadomością zawiera poprzednie wersje. Jeśli agent przeredagował wiadomość, w historii znajdziesz także ostatnią notatkę z prośbą o zmiany. Administratorzy zespołu edytują etapy i instrukcje w Administracja › Klienci › Kartoteki klientów › Cykl sprzedaży. Jev przypisuje relacje do etapów na podstawie tych instrukcji."
+      "Historia pod szkicem lub wysłaną wiadomością zawiera poprzednie wersje. Jeśli agent przeredagował wiadomość, w historii znajdziesz także ostatnią notatkę z prośbą o zmiany. Administratorzy zespołu edytują etapy i instrukcje w Administracja › Klienci › Kartoteki klientów › Cykl sprzedaży. Jev przypisuje relacje do etapów na podstawie tych instrukcji. Aby samodzielnie poprawić etap, otwórz z rozmowy dane klienta i wybierz inny w sekcji Cykl sprzedaży."
     ]
   },
   "before": {
@@ -346,14 +348,14 @@
     "title": "Napisz e-mail",
     "text": [
       "Użyj <strong>Wstaw</strong> w <strong>Clients</strong> › <strong>Nowy e-mail</strong>, przy szkicu e-maila w <strong>Skrzynce wychodzącej</strong>, przy e-mailu otwartym przez <strong>Napisz szkic z AI</strong> albo podczas pisania w <strong>Skrzynce odbiorczej</strong> z podłączonej skrzynki.",
-      "W poczcie na Androidzie otwórz filtry wyszukiwania, aby znaleźć wiadomości według nadawcy, odbiorcy, tematu lub daty. Możesz wpisać cały temat ze spacjami.",
+      "W aplikacjach na telefon otwórz w Poczcie filtry wyszukiwania, aby znaleźć wiadomości według nadawcy, odbiorcy, tematu lub daty. Możesz wpisać cały temat ze spacjami.",
       "Przesuń palcem po wiadomości na liście, aby oznaczyć ją jako przeczytaną lub nieprzeczytaną, zarchiwizować ją albo zobaczyć więcej działań.",
-      "Na Androidzie możesz zaznaczyć wątki na kilku stronach i wykonać jedną czynność na wszystkich. Jeśli utracisz dostęp do skrzynki, otwórz jej ustawienia w sekcji Poczta. Jeśli operacja powiedzie się tylko częściowo, ponów ją tylko dla wątków, które pozostały zaznaczone. Przed ponownym otwarciem wersji roboczej Poczta sprawdza źródło. Jeśli to się nie uda, dotknij Ponów próbę.",
-      "Na Androidzie zaznacz tekst w sformatowanej wiadomości e-mail i stuknij przycisk formatowania. Stuknij załącznik, aby wyświetlić podgląd pliku PDF, obrazu lub tekstu dokumentu pakietu Office. Na tablecie z szerokim ekranem wiadomość otwiera się obok listy.",
+      "W aplikacjach na telefon można zaznaczyć kilka wątków i wybrać dla nich jedną akcję. Jeśli utracisz dostęp do skrzynki, otwórz jej ustawienia w sekcji Poczta. Jeśli operacja powiedzie się tylko częściowo, ponów ją tylko dla wątków, które pozostały zaznaczone. Przed ponownym otwarciem wersji roboczej Poczta sprawdza źródło. Jeśli to się nie uda, dotknij Ponów próbę.",
+      "Stuknij załącznik, aby wyświetlić podgląd pliku PDF, obrazu lub tekstu dokumentu pakietu Office. Na tablecie z szerokim ekranem wiadomość otwiera się obok listy.",
       "W wątku e-mail otwórz menu Więcej, aby udostępnić link na kanale, zapytać agenta lub utworzyć zgłoszenie w projekcie. Odpowiedni załącznik możesz też wysłać do Finansów. Sprawdź, kto zobaczy treści skopiowane z prywatnej skrzynki."
     ],
     "steps": [
-      "Napisz wiadomość. Pasek narzędzi dodaje pogrubienie, kursywę, nagłówki, listy, cytaty i linki.",
+      "Napisz wiadomość. Pasek narzędzi dodaje pogrubienie, kursywę, nagłówki, listy, cytaty i linki. W aplikacjach na telefon dotknij <strong>Zwykły tekst</strong>, aby wysłać e-mail bez formatowania, dokładnie tak, jak go wpisano.",
       "Aby dodać obraz, wybierz <strong>Wstaw</strong> › <strong>Obraz</strong>, a potem <strong>Ten komputer</strong> lub <strong>Dokumenty</strong>. Zaznacz wstawiony obraz, aby użyć <strong>Dodaj link</strong> albo <strong>Opisz obraz</strong>.",
       "Aby dodać wideo, wybierz <strong>Wstaw</strong> › <strong>Wideo</strong>, a potem <strong>Wklej link</strong> lub <strong>Dokumenty</strong>. Jeśli Nessie nie może pobrać kadru, wybierz obraz. Odbiorca naciska przycisk odtwarzania na obrazie, aby otworzyć wideo.",
       "Aby dodać dokument, wybierz <strong>Wstaw</strong> › <strong>Dokument</strong> i wskaż go w <strong>Dokumentach</strong>. E-mail pokazuje kartę, którą odbiorca może otworzyć.",

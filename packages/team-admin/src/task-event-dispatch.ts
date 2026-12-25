@@ -152,7 +152,8 @@ const enqueueTicketTriggerDispatch = async (
       select: { project: { select: { teamId: true } } } })
     const teamId = ticket?.project?.teamId
     if (!teamId || !await tx.workflowBinding.findFirst({ where: { installation: {
-      revokedAt: null, grantId: { not: null }, revision: { definition: { teamId, organizationId: scope.organizationId } },
+      revokedAt: null, grantId: { not: null },
+      revision: { definition: { teamId, organizationId: scope.organizationId } },
     } }, select: { id: true } })) return
   }
   const payload: TriggerTicketDispatchJobPayload = {

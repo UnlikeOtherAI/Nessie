@@ -1,6 +1,7 @@
 import type { Prisma, PrismaClient, TaskEval } from '@prisma/client'
 import {
-  EditTaskEvalsBodySchema, LiveVerificationEvalSchema, parseTaskId, TASK_EVAL_LIMIT, TaskEvalLinkSchema, taskEvalProgress,
+  EditTaskEvalsBodySchema, LiveVerificationEvalSchema, parseTaskId,
+  TASK_EVAL_LIMIT, TaskEvalLinkSchema, taskEvalProgress,
   type EditTaskEvalsBody, type TaskEvalRecord, type TaskEvalsRecord,
 } from '@nessie/schemas'
 
@@ -83,7 +84,8 @@ export const writeTaskEvals = async (
     const rows = await tx.taskEval.findMany({ where: { taskId: task.id }, orderBy })
     const target = 'evalId' in change ? rows.find((row) => row.id === change.evalId) : undefined
     const newLiveCriterion = 'liveVerification' in change && change.liveVerification && !target?.liveVerification
-    if (newLiveCriterion && (!actor.userId || !locked.projectId || !await canModifyProject(tx, { ...actor, userId: actor.userId }, locked.projectId))) {
+    if (newLiveCriterion && (!actor.userId || !locked.projectId
+      || !await canModifyProject(tx, { ...actor, userId: actor.userId }, locked.projectId))) {
       return { error: 'LIVE_EVAL_PERSON_REQUIRED' }
     }
     if (target?.liveVerification && change.action !== 'reorder'

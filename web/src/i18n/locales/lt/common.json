@@ -1,8 +1,16 @@
 {
   "meta": {
     "homeTitle": "Nessie — didinkite komandą su DI darbuotojais",
-    "homeDescription": "Nessie suteikia jūsų komandai DI darbuotojus, kurie dirba tame pačiame pokalbyje kaip ir jūsų žmonės. Jie suranda naujų užsakymų, kuria programinę įrangą jūsų kompiuteriuose, vykdo rinkodarą savo naršyklėse ir atsako klientams remdamiesi jūsų dokumentais. Europietiška Slack alternatyva; įmonių klientai ją taip pat gali paleisti savo infrastruktūroje, mums padedant. Įdiekite Nessie Computer, kad prijungtumėte savo kompiuterį.",
+    "homeDescription": "Dirbkite su komanda ir DI agentais vienoje vietoje. Naudokite Nessie Cloud arba talpinkite Nessie savo infrastruktūroje.",
     "pageTitle": "{{title}} — Nessie"
+  },
+  "hosting": {
+    "title": "Talpinkite Nessie patys",
+    "free": "Visą platformą galima nemokamai talpinti savarankiškai asmeniniam naudojimui ir organizacijoms, kurių konsoliduota metinė apyvarta visame pasaulyje yra 10 milijonų eurų arba mažesnė.",
+    "included": "Įtrauktos visos funkcijos, naudotojų ir agentų skaičius neribojamas. Už savo infrastruktūrą ir naudojamas paslaugas mokate patys.",
+    "commercial": "Jei apyvarta viršija 10 milijonų eurų, jums reikia <licence>mokamos metinės komercinės licencijos</licence>.",
+    "terms": "Negalite siūlyti konkuruojančio komercinio produkto ar paslaugos. Po dvejų metų kiekviena versija tampa prieinama pagal Apache 2.0. <terms>Skaitykite licenciją</terms>.",
+    "install": "Diegimo vadovas"
   },
   "nav": {
     "label": "Pagrindinis",
@@ -167,7 +175,8 @@
     "privacy": "Privatumas",
     "terms": "Sąlygos",
     "cookiePreferences": "Slapukų nuostatos",
-    "copyright": "© {{year}} UnlikeOtherAI."
+    "copyright": "© {{year}} UnlikeOtherAI.",
+    "licence": "Licencija"
   },
   "pages": {
     "siteAgents": {
@@ -178,7 +187,7 @@
     "eu": {
       "navLabel": "Sukurta ES, duomenų saugojimas ES",
       "title": "Sukurta ES ir kur saugomi jūsų duomenys",
-      "summary": "Kur kuriama Nessie, kur saugomi jūsų duomenys ir ką kontroliuoja įmonės diegimas."
+      "summary": "Kur kuriama Nessie, kur saugomi jūsų duomenys ir ką kontroliuojate, kai talpinate patys."
     },
     "contact": {
       "navLabel": "Kontaktai",

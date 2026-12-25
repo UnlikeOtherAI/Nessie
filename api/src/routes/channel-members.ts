@@ -1,5 +1,7 @@
 import { requestRecord, routeParams } from '../lib/request-input.js'
 import type { FastifyInstance, FastifyReply } from 'fastify'
+import { parseChannelId } from '@nessie/schemas'
+import { publishDirectoryChange } from '../realtime/publish-invalidation.js'
 
 import {
   AddChannelMemberBodySchema,
@@ -105,6 +107,7 @@ export const registerChannelMemberRoutes = (app: FastifyInstance, deps: RouteDep
       sendChannelMemberRefusal(reply, result)
       return reply
     }
+    publishDirectoryChange(deps.realtimeHub, actorContext, { kind: 'channel', id: parseChannelId(channelId) })
     return reply.code(204).send()
   })
 
@@ -156,6 +159,7 @@ export const registerChannelMemberRoutes = (app: FastifyInstance, deps: RouteDep
       sendChannelMemberRefusal(reply, result)
       return reply
     }
+    publishDirectoryChange(deps.realtimeHub, actorContext, { kind: 'channel', id: parseChannelId(channelId) })
     return reply.code(204).send()
   })
 }

@@ -3,14 +3,18 @@ import test from 'node:test'
 import i18n from 'i18next'
 import {
   FAMILY_HOME_PATH,
+  FAMILY_NAVIGATION,
   FAMILY_SECTIONS,
   FAMILY_SECTION_IDS,
+  familyPresentation,
   familySectionOf,
   familySectionVisible,
   familyViewer,
   isFamilySurfaceSection,
+  presentationOf,
+  type FamilyViewer,
 } from '../src/navigation/family-sections'
-import { familyNavItems } from '../src/navigation/family-nav-items'
+import { familyNavItems, familyPhoneTabs } from '../src/navigation/family-nav-items'
 import { matchSurface } from '../src/navigation/surfaces'
 import { isPhoneTabRoot } from '../src/navigation/phone-navigation'
 import { catalogBackend } from '../src/i18n/i18n'
@@ -46,7 +50,7 @@ test('Safe and Parents are for parents only; the supervised gate is one fact awa
     .filter((entry) => familySectionVisible(entry, viewer)).map((entry) => entry.id)
   assert.deepEqual(opens(parent), [...FAMILY_SECTION_IDS])
   assert.deepEqual(opens(grownUp), FAMILY_SECTION_IDS.filter((id) => id !== 'safe' && id !== 'parents'))
-  // Nothing marks a member supervised yet; a later tranche sets it in familyViewer.
+  // A child may open what another grown-up may; their presentation decides which of it is in reach.
   assert.deepEqual(opens(child), opens(grownUp))
   assert.equal(familyViewer({ user: { roleIds: ['owner'] } } as never).parent, true)
   assert.equal(familyViewer({ user: { roleIds: ['admin'] } } as never).parent, true)
@@ -54,17 +58,48 @@ test('Safe and Parents are for parents only; the supervised gate is one fact awa
   assert.equal(familyViewer(null).supervised, false)
 })
 
-test('navigation items carry the sections with an entry, Me last and Setup never', () => {
-  const ids = familyNavItems(parent, (id) => id).map((item) => item.id)
-  assert.deepEqual(ids, ['family-home', 'family-chat', 'family-lists', 'family-calendar', 'family-notes',
-    'family-helpers', 'family-safe', 'family-parents', 'family-me'])
-  const forGrownUp = familyNavItems(grownUp, (id) => id).map((item) => item.id)
-  assert.equal(forGrownUp.includes('family-safe'), false)
-  assert.equal(forGrownUp.includes('family-parents'), false)
+test('a grown-up, a child and a young child are each given their own places, in their own order', () => {
+  const ids = (viewer: FamilyViewer) => familyNavItems(viewer, (id) => id).map((item) => item.id)
+  // A grown-up: the day's four tabs, then More. Setup has no entry for anybody.
+  assert.deepEqual(ids(parent), ['family-home', 'family-chat', 'family-lists', 'family-calendar', 'family-helpers',
+    'family-notes', 'family-safe', 'family-parents', 'family-me', 'family-help'])
+  assert.equal(familyPhoneTabs(parent), 4)
+  assert.deepEqual(ids(grownUp), ids(parent).filter((id) => id !== 'family-safe' && id !== 'family-parents'))
+  // A child: helpers come second, and the grown-ups' places are not listed.
+  assert.deepEqual(ids(child), ['family-home', 'family-helpers', 'family-chat', 'family-lists', 'family-calendar',
+    'family-notes', 'family-me', 'family-help'])
+  assert.equal(familyPhoneTabs(child), 4)
+  // A young child: three places and no More.
+  const young = { ...child, presentation: 'young' as const }
+  assert.deepEqual(ids(young), ['family-home', 'family-helpers', 'family-chat'])
+  assert.equal(familyPhoneTabs(young), 3)
+  // Every place a presentation names is a section, and no presentation names Setup.
+  for (const { more, tabs } of Object.values(FAMILY_NAVIGATION)) {
+    for (const id of [...tabs, ...more]) assert.ok(FAMILY_SECTION_IDS.includes(id), id)
+    assert.equal([...tabs, ...more].includes('setup'), false)
+    assert.ok(tabs.length <= 4, 'a phone has four tabs and More')
+  }
   const chat = familyNavItems(parent, (id) => id).find((item) => item.id === 'family-chat')
   assert.equal(chat?.isActive('/family/chat'), true)
   assert.equal(chat?.isActive('/family'), false)
   assert.equal(familySectionOf('family-setup')?.entry, 'none')
+})
+
+test('the presentation follows whether the member is supervised and their age band', () => {
+  assert.equal(familyPresentation({ supervised: false }), 'grown-up')
+  assert.equal(familyPresentation({ ageBand: '8-9', supervised: false }), 'grown-up')
+  assert.equal(familyPresentation({ supervised: true }), 'child')
+  assert.equal(familyPresentation({ ageBand: null, supervised: true }), 'child')
+  for (const ageBand of ['under-6', '6-7'] as const) assert.equal(familyPresentation({ ageBand, supervised: true }), 'young')
+  for (const ageBand of ['8-9', '10-12'] as const) assert.equal(familyPresentation({ ageBand, supervised: true }), 'child')
+  // A teenager reads the grown-ups' layout; what they may do is still a supervised member's.
+  for (const ageBand of ['13-15', '16-17'] as const) {
+    assert.equal(familyPresentation({ ageBand, supervised: true }), 'grown-up')
+  }
+  const me = (context: object) => ({ context, user: { roleIds: ['member'] } }) as never
+  assert.equal(familyViewer(me({ ageBand: '6-7', supervised: true })).presentation, 'young')
+  assert.equal(familyViewer(me({ ageBand: '16-17', supervised: true })).supervised, true)
+  assert.equal(presentationOf({ parent: false, supervised: true }), 'child')
 })
 
 test('family namespaces are scoped to British English and Czech, and a family offers those two', () => {

@@ -1,8 +1,16 @@
 {
   "meta": {
     "homeTitle": "Nessie — Stækkaðu teymið með gervigreindarstarfsfólki",
-    "homeDescription": "Nessie gefur teyminu þínu gervigreindarstarfsfólk sem vinnur í sama spjalli og fólkið þitt. Það finnur ný verkefni, smíðar hugbúnað á þínum eigin tölvum, sér um markaðsmálin í eigin vöfrum og svarar viðskiptavinum úr skjölunum þínum. Evrópskur valkostur við Slack; fyrirtækjaviðskiptavinir geta einnig rekið Nessie-vettvanginn á eigin innviðum, með stuðningi frá okkur. Settu upp Nessie Computer til að tengja þína eigin vél.",
+    "homeDescription": "Vinndu með teyminu þínu og gervigreindarumboðsmönnum á einum stað. Notaðu Nessie Cloud eða hýstu Nessie á eigin innviðum.",
     "pageTitle": "{{title}} — Nessie"
+  },
+  "hosting": {
+    "title": "Hýstu Nessie á eigin vegum",
+    "free": "Það er ókeypis að hýsa allan vettvanginn sjálfur til einkanota og fyrir fyrirtæki og stofnanir með samstæðuveltu á heimsvísu upp á 10 milljónir evra eða minna á ári.",
+    "included": "Allir eiginleikar fylgja með, með ótakmarkaðan fjölda notenda og umboðsmanna. Þú greiðir fyrir eigin innviði og þá þjónustu sem þú notar.",
+    "commercial": "Fari veltan yfir 10 milljónir evra þarftu <licence>gjaldskylt árlegt viðskiptaleyfi</licence>.",
+    "terms": "Þú mátt ekki bjóða vöru eða þjónustu í atvinnuskyni sem er í samkeppni. Hver útgáfa verður fáanleg samkvæmt Apache 2.0 eftir tvö ár. <terms>Lestu leyfið</terms>.",
+    "install": "Uppsetningarleiðbeiningar"
   },
   "nav": {
     "label": "Aðalvalmynd",
@@ -167,7 +175,8 @@
     "privacy": "Persónuvernd",
     "terms": "Skilmálar",
     "cookiePreferences": "Vafrakökustillingar",
-    "copyright": "© {{year}} UnlikeOtherAI."
+    "copyright": "© {{year}} UnlikeOtherAI.",
+    "licence": "Leyfi"
   },
   "pages": {
     "siteAgents": {
@@ -178,7 +187,7 @@
     "eu": {
       "navLabel": "Smíðað í ESB og gagnastaðsetning",
       "title": "Smíðað í ESB, og hvar gögnin þín eru geymd",
-      "summary": "Hvar Nessie er smíðað, hvar gögnin þín eru geymd og hvað þú stjórnar í uppsetningu fyrir fyrirtæki."
+      "summary": "Hvar Nessie er smíðað, hvar gögnin þín eru geymd og hvað þú stjórnar þegar þú hýsir á eigin vegum."
     },
     "contact": {
       "navLabel": "Hafa samband",

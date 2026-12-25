@@ -15,7 +15,9 @@ export function workflowDeployments(units: Unit[]) {
       e.environment === 'staging' && e.repo === unit.repository && e.generation === unit.generation &&
       e.workUnit === unit.id && e.headSha === headSha && !!e.versionSha)
     return { workUnit: unit.id, repository: unit.repository, generation: unit.generation, headSha,
-      staging: staging ? { versionSha: staging.versionSha, checkId: staging.checkId, policyRevision: staging.policyRevision } : null }
+      staging: staging ? {
+        versionSha: staging.versionSha, checkId: staging.checkId, policyRevision: staging.policyRevision
+      } : null }
   }).sort((a, b) => a.workUnit.localeCompare(b.workUnit))
   return { views, stamp: JSON.stringify(views) }
 }
@@ -54,12 +56,14 @@ export function invalidateWorkflowReceipts(graph: WorkflowGraphV2, cursor: Workf
     // producing action simply to learn that a deployment has appeared.
     if (result?.state === 'completed' && graph.edges.some(e => e.from === key && e.requiredState === 'deployed')) {
       const { views, stamp } = workflowDeployments(units)
-      if (result.deploymentStamp === undefined && views.length && views.every(v => v.headSha && v.staging?.versionSha === v.headSha)) {
+      if (result.deploymentStamp === undefined && views.length
+        && views.every(v => v.headSha && v.staging?.versionSha === v.headSha)) {
         result.deployed = true
         result.deploymentStamp = stamp
       }
     }
-    const redeployed = result?.deploymentStamp !== undefined && result.deploymentStamp !== workflowDeployments(units).stamp
+    const redeployed = result?.deploymentStamp !== undefined
+      && result.deploymentStamp !== workflowDeployments(units).stamp
     if (!(derived || changedChild || stale || redeployed)) continue
     changed.add(key)
     if (!result) continue

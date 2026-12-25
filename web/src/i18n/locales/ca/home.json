@@ -200,7 +200,7 @@
       },
       "host": {
         "title": "Executa’l on han de viure les teves dades.",
-        "text": "Les empreses poden executar la plataforma Nessie a la infraestructura de la seva organització, amb la posada en marxa i el suport del nostre equip. Instal·la Nessie Computer per connectar el teu ordinador."
+        "text": "Tria Nessie Cloud o executa la plataforma completa als teus propis servidors."
       }
     },
     "panel": {
@@ -258,14 +258,14 @@
           "files": "Fitxers · el teu espai d’emmagatzematge",
           "models": "Models · els teus propis comptes d’IA"
         },
-        "free": "Posada en marxa i suport de l’equip de Nessie"
+        "free": "Totes les funcions, usuaris i agents il·limitats"
       }
     }
   },
   "pricing": {
     "kicker": "Preus",
-    "title": "Preus senzills que creixen amb el teu equip.",
-    "text": "Pagues per persona i per l’emmagatzematge que fas servir. Els empleats d’IA no ocupen cap plaça: poden fer servir els teus propis comptes d’IA o crèdits de Nessie.",
+    "title": "Tria on executar Nessie.",
+    "text": "Nosaltres gestionem Nessie Cloud per tu. Quan l’allotges tu, t’encarregues dels servidors, les actualitzacions i les còpies de seguretat.",
     "plan": {
       "name": "Nessie Cloud",
       "price": {
@@ -284,11 +284,6 @@
         "Portes d’aprovació, registre d’auditoria i llibre de costos"
       ],
       "cta": "Sol·licita una invitació"
-    },
-    "selfHost": {
-      "title": "Allotjament empresarial",
-      "text": "Les empreses poden executar la plataforma Nessie a la seva pròpia infraestructura; la posem en marxa i la mantenim amb elles. Escriu a <email/> per acordar-ho. Per connectar el teu ordinador, instal·la Nessie Computer.",
-      "cta": "Contacta amb nosaltres sobre l’allotjament empresarial"
     },
     "byo": {
       "title": "Porta els teus propis comptes d’IA",
@@ -310,7 +305,7 @@
       },
       {
         "value": "Tria tu",
-        "label": "d’infraestructura per a allotjament empresarial"
+        "label": "el proveïdor d’allotjament"
       }
     ]
   },
@@ -370,7 +365,7 @@
       "data": {
         "label": "dades",
         "value": "Fet a la UE",
-        "detail": "Allotjament empresarial a la teva infraestructura"
+        "detail": "Allotja Nessie a la teva infraestructura"
       }
     }
   },

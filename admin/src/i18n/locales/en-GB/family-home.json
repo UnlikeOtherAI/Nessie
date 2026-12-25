@@ -3,14 +3,17 @@
   "greeting": {
     "morning": "Good morning, {{name}}",
     "afternoon": "Good afternoon, {{name}}",
-    "evening": "Good evening, {{name}}"
+    "evening": "Good evening, {{name}}",
+    "child": "Hi {{name}}"
   },
   "greetingAlone": {
     "morning": "Good morning",
     "afternoon": "Good afternoon",
-    "evening": "Good evening"
+    "evening": "Good evening",
+    "child": "Hi"
   },
   "subtitle": "{{date}} · {{family}}",
+  "me": "Me",
   "card": {
     "loading": "Getting this ready…",
     "failed": "This didn't load.",
@@ -20,7 +23,22 @@
     "label": "Ask Nessie",
     "placeholder": "Ask Nessie anything…",
     "button": "Ask",
-    "failed": "Nessie didn't get that. Try again."
+    "failed": "Nessie didn't get that. Try again.",
+    "photo": "Add a photo",
+    "photoLine": "Have a look at this photo.",
+    "photoAdded": "Photo added: {{name}}",
+    "photoRemove": "Remove"
+  },
+  "forYou": {
+    "title": "For you",
+    "setup": "Setting up isn’t finished.",
+    "finish": "Finish",
+    "more_one": "Show {{count}} more",
+    "more_other": "Show {{count}} more",
+    "readFailed": "That couldn’t be marked as read.",
+    "jobFrom": "A new job from {{name}}",
+    "job": "A new job for you",
+    "jobDue": "A job is due"
   },
   "rules": {
     "line": "Your parents have set some rules for helpers.",
@@ -29,7 +47,10 @@
   "today": {
     "title": "Today",
     "week": "Whole week",
+    "day": "My day",
     "empty": "Nothing on today.",
+    "tomorrow": "Tomorrow",
+    "add": "Add something to today",
     "connect": "Connect your calendar so your plans show here."
   },
   "helpers": {
@@ -39,7 +60,18 @@
   "childHelpers": {
     "title": "Your helpers",
     "nessie": "Anything else",
-    "failed": "{{name}} didn't open. Try again."
+    "failed": "{{name}} didn't open. Try again.",
+    "asleep": {
+      "today": "Your helpers are asleep until {{time}}.",
+      "tomorrow": "Your helpers are asleep until {{time}} tomorrow.",
+      "later": "Your helpers are asleep. They’re back on {{day}} at {{time}}."
+    }
+  },
+  "jobs": {
+    "title": "Your jobs",
+    "progress": "{{done}} of {{total}}",
+    "empty": "No jobs today.",
+    "allDone": "All done for today."
   },
   "lists": {
     "shopping": "Shopping list",
@@ -47,6 +79,8 @@
     "open": "Open",
     "all": "All lists",
     "add": "Add something…",
+    "addChild": "Add to the shopping list…",
+    "added": "“{{title}}” is on the list.",
     "shoppingEmpty": "Nothing to get.",
     "toDoEmpty": "Nothing to do.",
     "refused": {
@@ -58,6 +92,7 @@
   "children": {
     "title": "Children",
     "onlyParents": "Only parents see this",
+    "jobs": "{{done}} of {{total}} jobs",
     "today_one": "{{count}} chat today · last with {{helpers}}",
     "today_other": "{{count}} chats today · last with {{helpers}}",
     "lastWith": "Last chat with {{helpers}}",

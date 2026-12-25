@@ -2,6 +2,7 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   prepareSavedActorAuthority,
   type HumanAuthorityAdmission,
+  type PgRealtimeTransport,
   type PreparedSavedActorAuthority,
 } from '@nessie/runtime'
 import { OUTBOX_LIMITS, type AuthorizedActionContext, type OutboxFailure, type OutboxSendJob } from '@nessie/schemas'
@@ -10,6 +11,7 @@ import {
   OUTBOX_UNSCHEDULED,
   sendOutboxClaim,
   settleOutboxSend,
+  teamScope,
   type OutboxSendClaim,
   type OutboxSenders,
 } from '@nessie/team-admin'
@@ -49,6 +51,7 @@ export type OutboxWorkerSenders = (input: {
 export type ScheduledOutboxDeps = {
   prisma: PrismaClient
   humanAuthorityAdmission?: HumanAuthorityAdmission
+  realtimeTransport?: Pick<PgRealtimeTransport, 'publishWs'>
   senders: OutboxWorkerSenders
   prepareAuthority?: PrepareOutboxAuthority
   now?: () => Date
@@ -92,6 +95,9 @@ export const sendScheduledOutboxItem = async (
     const late = now.getTime() - row.scheduledFor.getTime() >= OUTBOX_LIMITS.scheduleGiveUpMs
     if ((standing === 'unavailable' || standing === 'expired') && !late) return 'waiting'
     await returnToReview(deps.prisma, job, 'authorization', now)
+    await deps.realtimeTransport?.publishWs([teamScope(row.organizationId, row.teamId)], {
+      event: 'comms.outbox.updated', data: { itemId: job.itemId, action: 'changed' },
+    }).catch(() => undefined)
     return 'returned'
   }
   const claim = await deps.prisma.$transaction(async (tx) => {
@@ -107,10 +113,22 @@ export const sendScheduledOutboxItem = async (
     return claimed
   })
   if (claim === null) return 'not_due'
-  if (claim === 'denied') return 'returned'
+  if (claim === 'denied') {
+    await deps.realtimeTransport?.publishWs([teamScope(row.organizationId, row.teamId)], {
+      event: 'comms.outbox.updated', data: { itemId: job.itemId, action: 'changed' },
+    }).catch(() => undefined)
+    return 'returned'
+  }
+  await deps.realtimeTransport?.publishWs([teamScope(row.organizationId, row.teamId)], {
+    event: 'comms.outbox.updated', data: { itemId: job.itemId, action: 'sending' },
+  }).catch(() => undefined)
   const senders = deps.senders({ actorContext: authority.actorContext, claim,
     authorize: () => schedulerMaySend(deps.prisma, authority, row) })
   const answer = await sendOutboxClaim(deps.prisma, claim, senders)
   const settled = await settleOutboxSend(deps.prisma, claim, answer, deps.now?.() ?? new Date())
+  await deps.realtimeTransport?.publishWs([teamScope(row.organizationId, row.teamId)], {
+    event: 'comms.outbox.updated',
+    data: { itemId: job.itemId, action: settled.status === 'sent' ? 'sent' : 'changed' },
+  }).catch(() => undefined)
   return settled.status === 'sent' ? 'sent' : settled.status === 'scheduled' ? 'waiting' : 'returned'
 }

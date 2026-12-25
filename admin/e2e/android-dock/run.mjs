@@ -6,7 +6,7 @@
 // the Android shell: the shell is identified by two globals
 // (`ReactNativeWebView` and `__nessieNativeShell`), and its bottom clearance
 // arrives as one custom property on the document element
-// (`--nessie-native-bottom-overlay`, mobile/src/lib/native-shell.ts), so
+// (`--nessie-native-bottom-overlay`), so
 // installing both makes the page take exactly the code path the tablet takes.
 //
 // Three things are proved here:

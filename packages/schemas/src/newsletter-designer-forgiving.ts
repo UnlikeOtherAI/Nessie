@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { describeIssues, plainIssues, readJsonText } from './forgiving-arguments.js'
+
 /**
  * What a model's arguments are forgiven when it writes blocks, so a slip costs
  * a line in the answer rather than the whole email written again: a list or
@@ -8,48 +10,12 @@ import { z } from 'zod'
  * what is missing.
  */
 
-/**
- * A block is one of many shapes, and "none of them fits" tells a model nothing: say what the shape its type
- * picks out is missing instead, "text: Required" rather than "Invalid input".
- */
-const plainIssues = (issues: z.ZodIssue[]): z.ZodIssue[] => issues.flatMap((issue) => {
-  if (issue.code !== 'invalid_union') return [issue]
-  const members = issue.unionErrors.map((error) => plainIssues(error.issues))
-  const ofItsType = members.filter((member) => !member.some((entry) => entry.path.at(-1) === 'type'))
-  const plain = ofItsType.sort((one, other) => one.length - other.length)[0]
-  return plain ?? [{
-    ...issue, message: 'not a block that goes here: its type is missing, unknown, or one this place does not hold',
-  }]
-})
+const NO_BLOCK_FITS = 'not a block that goes here: its type is missing, unknown, or one this place does not hold'
 
 export const newsletterIssuesOf = (error: z.ZodError): string =>
-  plainIssues(error.issues).map((issue) => `${issue.path.join('.') || 'arguments'}: ${issue.message}`).join('; ')
+  describeIssues(plainIssues(error.issues, NO_BLOCK_FITS))
 
 const STRUCTURES = ['blocks', 'block', 'style', 'into'] as const
-
-/** Where JSON text stops being JSON, as the few characters either side of it. */
-const brokenNear = (text: string, error: unknown): string => {
-  const at = /position (\d+)/.exec(error instanceof Error ? error.message : '')?.[1]
-  if (at === undefined) return ''
-  const position = Number(at)
-  return ` It breaks after ${JSON.stringify(text.slice(Math.max(0, position - 40), position))}.`
-}
-
-/** A call's lists and objects read where a model sent them as JSON text, or why that text cannot be read. */
-const readJsonText = (args: unknown): { value: unknown } | { broken: string } => {
-  if (typeof args !== 'object' || args === null || Array.isArray(args)) return { value: args }
-  const read: Record<string, unknown> = { ...args }
-  for (const key of STRUCTURES) {
-    const value = read[key]
-    if (typeof value !== 'string' || !/^\s*[[{]/.test(value)) continue
-    try {
-      read[key] = JSON.parse(value)
-    } catch (error) {
-      return { broken: `${key}: sent as text that is not valid JSON; send the list or object itself.${brokenNear(value, error)}` }
-    }
-  }
-  return { value: read }
-}
 
 type Unknown = z.ZodIssue & { code: 'unrecognized_keys' }
 
@@ -76,7 +42,7 @@ export const checkWrittenBlocks = <Schema extends z.ZodTypeAny>(
   args: unknown,
   leftOut: string[],
 ): { ok: true; data: z.infer<Schema> } | { ok: false; reason: string } => {
-  const read = readJsonText(args)
+  const read = readJsonText(args, STRUCTURES)
   if ('broken' in read) return { ok: false, reason: read.broken }
   let current = read.value
   const dropped: string[] = []
@@ -86,7 +52,7 @@ export const checkWrittenBlocks = <Schema extends z.ZodTypeAny>(
       leftOut.push(...dropped)
       return { ok: true, data: parsed.data as z.infer<Schema> }
     }
-    const issues = plainIssues(parsed.error.issues)
+    const issues = plainIssues(parsed.error.issues, NO_BLOCK_FITS)
     const unknown = issues.filter((issue): issue is Unknown => issue.code === 'unrecognized_keys')
     if (unknown.length === 0 || unknown.length !== issues.length) {
       const also = dropped.length > 0 ? `; not settings there: ${dropped.join('; ')}` : ''

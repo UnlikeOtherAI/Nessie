@@ -12,7 +12,7 @@ import { createAgentRecord } from '@nessie/team-admin'
 
 import { sendApiError } from '../src/lib/api.js'
 import { registerChannelRoutes } from '../src/routes/channels.js'
-import { isOwnSharedAgentSingleDm } from '../src/services/private-agent-conversations.js'
+import { isMemberSharedAgentSingleDm } from '../src/services/private-agent-conversations.js'
 
 const ORG_ID = '00000000-0000-4000-8000-b22000000001'
 const TEAM_ID = '00000000-0000-4000-8000-b22000000002'
@@ -20,9 +20,11 @@ const MEMBER_ID = '00000000-0000-4000-8000-b22000000010'
 const COLLEAGUE_ID = '00000000-0000-4000-8000-b22000000011'
 const OWN_AGENT_ID = '00000000-0000-4000-8000-b22000000020'
 const OTHER_AGENT_ID = '00000000-0000-4000-8000-b22000000021'
+const OPEN_AGENT_ID = '00000000-0000-4000-8000-b22000000022'
 
 const makeSharedAgentEntitlementFakePrisma = (agents: Array<{
   id: string
+  memberConversations?: boolean
   ownerUserId: string | null
   teamId: string
   visibility: 'private' | 'team'
@@ -33,15 +35,21 @@ const makeSharedAgentEntitlementFakePrisma = (agents: Array<{
   organizationMember: {
     findUnique: async () => ({ deactivatedAt: null, role: 'member' }),
   },
+  // Nobody here is supervised, so no list of allowed agents narrows the answer.
+  scopedSetting: {
+    findMany: async () => [],
+  },
   agent: {
     findFirst: async (args: { where?: Record<string, unknown> }) => {
       const where = args.where ?? {}
       const id = where.id
-      const ownerUserId = where.ownerUserId
+      // Theirs to open: the caller's own, or one opened to the team's people.
+      const theirs = where.OR as [{ ownerUserId: string }, { memberConversations: true }]
       const visibility = where.visibility
       const match = agents.find((agent) =>
         agent.id === id
-        && agent.ownerUserId === ownerUserId
+        && (agent.ownerUserId === theirs[0].ownerUserId
+          || (theirs[1].memberConversations && agent.memberConversations === true))
         && agent.visibility === visibility
         && agent.teamId === TEAM_ID)
       return match ? { id: match.id } : null
@@ -49,14 +57,15 @@ const makeSharedAgentEntitlementFakePrisma = (agents: Array<{
   },
 }) as unknown as PrismaClient
 
-test('isOwnSharedAgentSingleDm admits only a 1:1 DM with a team agent the caller owns', async () => {
+test('isMemberSharedAgentSingleDm admits only a 1:1 DM with a team agent that is the caller’s to open', async () => {
   const prisma = makeSharedAgentEntitlementFakePrisma([
     { id: OWN_AGENT_ID, ownerUserId: MEMBER_ID, teamId: TEAM_ID, visibility: 'team' },
     { id: OTHER_AGENT_ID, ownerUserId: COLLEAGUE_ID, teamId: TEAM_ID, visibility: 'team' },
+    { id: OPEN_AGENT_ID, memberConversations: true, ownerUserId: COLLEAGUE_ID, teamId: TEAM_ID, visibility: 'team' },
   ])
 
   assert.equal(
-    await isOwnSharedAgentSingleDm(prisma, {
+    await isMemberSharedAgentSingleDm(prisma, {
       agentIds: [OWN_AGENT_ID],
       organizationId: ORG_ID,
       teamId: TEAM_ID,
@@ -67,7 +76,7 @@ test('isOwnSharedAgentSingleDm admits only a 1:1 DM with a team agent the caller
   )
 
   assert.equal(
-    await isOwnSharedAgentSingleDm(prisma, {
+    await isMemberSharedAgentSingleDm(prisma, {
       agentIds: [OTHER_AGENT_ID],
       organizationId: ORG_ID,
       teamId: TEAM_ID,
@@ -79,7 +88,7 @@ test('isOwnSharedAgentSingleDm admits only a 1:1 DM with a team agent the caller
   )
 
   assert.equal(
-    await isOwnSharedAgentSingleDm(prisma, {
+    await isMemberSharedAgentSingleDm(prisma, {
       agentIds: [OWN_AGENT_ID],
       organizationId: ORG_ID,
       teamId: TEAM_ID,
@@ -91,7 +100,7 @@ test('isOwnSharedAgentSingleDm admits only a 1:1 DM with a team agent the caller
   )
 
   assert.equal(
-    await isOwnSharedAgentSingleDm(prisma, {
+    await isMemberSharedAgentSingleDm(prisma, {
       agentIds: [OWN_AGENT_ID, OTHER_AGENT_ID],
       organizationId: ORG_ID,
       teamId: TEAM_ID,
@@ -100,6 +109,30 @@ test('isOwnSharedAgentSingleDm admits only a 1:1 DM with a team agent the caller
     }),
     false,
     'multi-agent conversations still require admin',
+  )
+
+  assert.equal(
+    await isMemberSharedAgentSingleDm(prisma, {
+      agentIds: [OPEN_AGENT_ID],
+      organizationId: ORG_ID,
+      teamId: TEAM_ID,
+      userId: MEMBER_ID,
+      userIds: [],
+    }),
+    true,
+    'a member opens another person’s shared agent once an admin opened it to the team’s people',
+  )
+
+  assert.equal(
+    await isMemberSharedAgentSingleDm(prisma, {
+      agentIds: [OPEN_AGENT_ID],
+      organizationId: ORG_ID,
+      teamId: TEAM_ID,
+      userId: MEMBER_ID,
+      userIds: [COLLEAGUE_ID],
+    }),
+    false,
+    'an agent opened to the team’s people is still placed among several people only by an admin',
   )
 })
 
@@ -212,4 +245,33 @@ dbTest('a regular member opens a 1:1 conversation with a shared agent they creat
   })
   assert.equal(wrongTeamResponse.statusCode, 403)
   assert.equal(wrongTeamResponse.json().error.code, 'FORBIDDEN')
+
+  // An admin opens the agent to the team's people. It sits in no room the
+  // colleague can see, and the switch is the doorway: they get a chat of their
+  // own, and a group with it is still an admin's to make.
+  await prisma.agent.update({ data: { memberConversations: true }, where: { id: agent.id } })
+  const opened = await app.inject({
+    headers: { 'x-test-team': team.id, 'x-test-user': colleagueId },
+    method: 'POST',
+    payload: { agentIds: [agent.id], userIds: [] },
+    url: '/api/v1/messaging/channels/conversations',
+  })
+  assert.equal(opened.statusCode, 201, opened.body)
+  assert.notEqual(opened.json().data.id, ownResponse.json().data.id, 'each person has their own chat with it')
+
+  const openedGroup = await app.inject({
+    headers: { 'x-test-team': team.id, 'x-test-user': colleagueId },
+    method: 'POST',
+    payload: { agentIds: [agent.id], userIds: [memberId] },
+    url: '/api/v1/messaging/channels/conversations',
+  })
+  assert.equal(openedGroup.statusCode, 403)
+
+  const openedElsewhere = await app.inject({
+    headers: { 'x-test-team': otherTeam.id, 'x-test-user': memberId },
+    method: 'POST',
+    payload: { agentIds: [agent.id], userIds: [] },
+    url: '/api/v1/messaging/channels/conversations',
+  })
+  assert.equal(openedElsewhere.statusCode, 403, 'the switch opens nothing from another team')
 })

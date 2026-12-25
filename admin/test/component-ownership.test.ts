@@ -18,6 +18,6 @@ test('named admin components have a single implementation of each exact render b
     owners.set(code, owner)
   })
   assert.ok(entries.some(({ name }) => name === 'PaginationFooter'))
-  assert.ok(entries.some(({ name }) => name === 'CalendarDay'))
+  assert.ok(entries.some(({ name }) => name === 'WeekStrip'))
   assert.deepEqual(duplicates, [])
 })

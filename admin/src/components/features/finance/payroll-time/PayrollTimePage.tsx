@@ -157,7 +157,7 @@ function TimeContent({ own }: { own: boolean }) {
             )}
             {person ? (
               <>
-                <DataTable
+                <DataTable stackBelowSm viewportClassName="finance-table"
                   label={person.number}
                   expandable={false}
                   rowKey={(d) => d.date}
@@ -221,7 +221,7 @@ function TimeContent({ own }: { own: boolean }) {
                 )}
               </>
             ) : (
-              <DataTable
+              <DataTable stackBelowSm viewportClassName="finance-table"
                 label={t('title')}
                 expandable={false}
                 rows={page.people}

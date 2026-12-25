@@ -81,6 +81,8 @@
   "installationUpdated": "v{{version}} · aktualizováno {{date}}",
   "couldNotReadFile": "Soubor se nepodařilo přečíst.",
   "importFailed": "Import se nezdařil — workflow se nepodařilo vytvořit.",
+  "importWorkflow": "Importovat workflow",
+  "workflowFile": "Soubor workflow",
   "import": "Importovat",
   "importing": "Importování…",
   "unknownImportError": "Soubor neobsahuje platný export workflow.",
@@ -184,6 +186,11 @@
   "canvasAria": "Plátno workflow",
   "emptyTitle": "Zatím žádné kroky",
   "emptyHelp": "Začněte spouštěčem — ten určuje, kdy workflow běží. Pak přidejte, co se má stát dál.",
+  "mobile": {
+    "loop": "Vrátit se ke kroku",
+    "reset": "Obnovit přiblížení",
+    "connect": "Připojit z"
+  },
   "zoomControls": "Přiblížení",
   "zoomIn": "Přiblížit",
   "zoomOut": "Oddálit",

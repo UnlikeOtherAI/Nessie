@@ -4,13 +4,15 @@
     "news": {
       "title": "Noutăți și note de lansare pentru Nessie",
       "text": [
-        "Deschide meniul contului și alege <strong>Noutăți</strong>. Noutățile necitite apar primele. În caz contrar, se deschide fila <strong>Note de lansare</strong>. Extinde o versiune ca să vezi ce s-a schimbat. Alege <strong>Încarcă mai multe</strong> pentru versiunile mai vechi."
+        "Deschide meniul contului și alege <strong>Noutăți</strong>. Noutățile necitite apar primele. În caz contrar, se deschide fila <strong>Note de lansare</strong>. Extinde o versiune ca să vezi ce s-a schimbat. Alege <strong>Încarcă mai multe</strong> pentru versiunile mai vechi.",
+        "Pe iPhone, iPad și Android, modificările pentru dispozitivul tău apar o singură dată după actualizarea aplicației. Folosește comutatorul pentru a opri afișarea automată. Deschide <strong>Noutăți</strong> → <strong>Note de lansare</strong> pentru a citi notele sau a reactiva afișarea."
       ]
     },
     "where": {
       "title": "Unde le găsiți",
       "text": [
-        "Deschideți meniul contului → <strong>Setările dvs.</strong>."
+        "Deschideți meniul contului → <strong>Setările dvs.</strong>.",
+        "Pe iOS și Android, alegeți echipa înainte de a deschide <strong>Admin</strong>. Dacă nu vedeți opțiunea, căutați-o în <strong>Mai multe</strong>. Permisiunile din acea echipă stabilesc ce setări puteți modifica."
       ],
       "items": [
         "<strong>Profil</strong> — cum apăreți.",
@@ -24,6 +26,7 @@
       "title": "Schimbați cum arată Nessie",
       "items": [
         "Deschideți <strong>Setările dvs.</strong> → <strong>Aspect</strong> → <strong>Colours</strong> pentru a alege o <strong>Theme</strong> pentru contul dvs.",
+        "Tema <strong>Classic</strong> urmează setarea de afișare a telefonului: fundal gri antracit în modul întunecat și alb în modul luminos.",
         "Sub <strong>Styles</strong>, alegeți <strong>Mărimea textului</strong> sau <strong>Stilul de navigare</strong>. <strong>Classic</strong> listează conversațiile unui agent lângă chat. <strong>Tree</strong> le listează sub agentul din meniul din stânga și deschide documentele ca arbore.",
         "Acolo unde aplicația o acceptă, schimbați pictograma <strong>App</strong> sub <strong>Styles</strong>.",
         "Pentru a schimba limba Nessie, deschideți meniul contului și alegeți <strong>Limbă</strong>."

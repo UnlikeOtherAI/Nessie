@@ -59,7 +59,8 @@ internal fun CalendarDayTimeline(
         if (event == null) onFree(entry.interval.start)
         else entry.selection?.let { onEvent(event, entry.calendar, it) }
     }
-    fun lane(label: String, start: Int, detail: String = "", working: List<CalendarInterval> = emptyList(),
+    // Shading means outside working hours, so a lane without hours has none.
+    fun lane(label: String, start: Int, detail: String = "", working: List<CalendarInterval> = listOf(day),
         onLabel: (() -> Unit)? = null) {
         lanes.add(NessieCalendarLane(label, detail, working.map(::span), entries.drop(start).map { entry ->
             NessieCalendarBlock(span(entry.interval), listOf(label, entry.label, time(entry))
@@ -88,7 +89,7 @@ internal fun CalendarDayTimeline(
         val first = entries.size
         val name = session.calendarPerson(person)
         val user = person.text("userId")
-        val working = person.optJSONObject("workingHours")?.let { calendarWorkingHours(it, day) }.orEmpty()
+        val working = person.optJSONObject("workingHours")?.let { calendarWorkingHours(it, day) }
         val details = buildList {
             if (now >= day.start && now < day.end) session.calendarAvailabilityLabel(person, now)?.let(::add)
             when (person.text("calendar")) {
@@ -99,8 +100,9 @@ internal fun CalendarDayTimeline(
                 else -> Unit
             }
             person.optJSONObject("workingHours")?.let { hours ->
-                if (working.isEmpty() && session.cal("notWorking") !in this) add(session.cal("notWorking"))
-                for (interval in working) add(clock.format(interval.start) + " – " + clock.format(interval.end))
+                if (working.isNullOrEmpty() && session.cal("notWorking") !in this) add(session.cal("notWorking"))
+                for (interval in working.orEmpty())
+                    add(clock.format(interval.start) + " – " + clock.format(interval.end))
                 val zone = hours.text("timeZone")
                 if (zone.isNotBlank() && zone != java.util.TimeZone.getDefault().id) add(zone.replace('_', ' '))
             }
@@ -113,12 +115,13 @@ internal fun CalendarDayTimeline(
             val interval = calendarEventInterval(event)?.intersect(day) ?: continue
             val personalEvent = personalEvents[eventKey(event)]
             if (personal != null && personalEvent != null) {
-                entries.add(TimelineEntry(interval, session.eventTitle(personalEvent), NessieTone.Accent,
-                    personalEvent, personal, name, CalendarSelection("calendars", personal.id, eventKey(personalEvent))))
+                entries.add(TimelineEntry(interval, session.eventTitle(personalEvent),
+                    calendarEventTone(personalEvent), personalEvent, personal, name,
+                    CalendarSelection("calendars", personal.id, eventKey(personalEvent))))
                 continue
             }
             entries.add(TimelineEntry(interval, session.eventTitle(event),
-                if (event.optBoolean("free")) NessieTone.Neutral else NessieTone.Info, event, detail = name,
+                calendarEventTone(event), event, detail = name,
                 selection = CalendarSelection("people", user, eventKey(event))))
         }
         for (event in person.rows("timeOff")) {
@@ -127,7 +130,7 @@ internal fun CalendarDayTimeline(
                 JSONObject(event.toString()).put("title", session.cal("away")), detail = name,
                 selection = CalendarSelection("people", user, eventKey(event), away = true)))
         }
-        lane(name.ifEmpty { session.copy("Member") }, first, details.joinToString(" · "), working,
+        lane(name.ifEmpty { session.copy("Member") }, first, details.joinToString(" · "), working ?: listOf(day),
             if (user.isNotBlank()) ({ onPerson(user) }) else null)
     }
     for (calendar in calendars) {
@@ -137,7 +140,7 @@ internal fun CalendarDayTimeline(
         for (event in calendar.rows("events")) {
             val interval = calendarEventInterval(event)?.intersect(day) ?: continue
             entries.add(TimelineEntry(interval, session.eventTitle(event),
-                NessieTone.Accent, event, calendar, session.calendarName(calendar),
+                calendarEventTone(event), event, calendar, session.calendarName(calendar),
                 CalendarSelection("calendars", calendar.id, eventKey(event))))
         }
         lane(session.calendarName(calendar), first)

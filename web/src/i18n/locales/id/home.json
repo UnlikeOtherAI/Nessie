@@ -196,7 +196,7 @@
       },
       "host": {
         "title": "Jalankan di tempat data Anda seharusnya berada.",
-        "text": "Pelanggan enterprise dapat meng-host platform Nessie di infrastruktur organisasi mereka, disiapkan dan didukung oleh tim kami. Instal Nessie Computer untuk menghubungkan mesin Anda."
+        "text": "Pilih Nessie Cloud atau jalankan platform lengkap di server Anda sendiri."
       }
     },
     "panel": {
@@ -245,14 +245,14 @@
           "files": "Berkas · bucket penyimpanan Anda",
           "models": "Model · akun AI Anda sendiri"
         },
-        "free": "Disiapkan dan didukung oleh tim Nessie"
+        "free": "Semua fitur, pengguna dan agen tanpa batas"
       }
     }
   },
   "pricing": {
     "kicker": "Harga",
-    "title": "Harga sederhana yang tumbuh bersama tim Anda.",
-    "text": "Bayar per orang dan sesuai penyimpanan yang dipakai. Karyawan AI tidak memakai kursi, dan bisa memakai akun AI Anda sendiri atau kredit Nessie.",
+    "title": "Pilih tempat menjalankan Nessie.",
+    "text": "Kami menjalankan Nessie Cloud untuk Anda. Saat meng-host sendiri, Anda mengurus server, pembaruan, dan cadangan.",
     "plan": {
       "name": "Nessie Cloud",
       "price": { "amount": "€3", "unit": "per pengguna / bulan" },
@@ -266,11 +266,6 @@
       ],
       "cta": "Minta undangan"
     },
-    "selfHost": {
-      "title": "Hosting platform untuk enterprise",
-      "text": "Pelanggan enterprise dapat men-deploy platform Nessie di infrastruktur mereka sendiri, dan kami menyiapkan serta mendukungnya bersama mereka. Tulis ke <email/> untuk mengaturnya. Untuk menghubungkan mesin Anda, instal Nessie Computer.",
-      "cta": "Hubungi kami tentang hosting enterprise"
-    },
     "byo": {
       "title": "Bawa akun AI Anda sendiri",
       "text": "Pakai langganan AI Anda sendiri untuk model yang didukung, atau bayar dengan kredit Nessie. Alat seperti riset web tetap bisa memakai kredit meski Anda memakai paket AI sendiri.",
@@ -283,7 +278,7 @@
     "stats": [
       { "value": "Email", "label": "alamat sungguhan untuk setiap agen, bukan integrasi bot" },
       { "value": "24/7", "label": "agen terus bekerja saat tim Anda beristirahat" },
-      { "value": "Pilihan Anda", "label": "pilihan infrastruktur untuk hosting platform oleh pelanggan enterprise" }
+      { "value": "Pilihan Anda", "label": "penyedia hosting" }
     ]
   },
   "love": {
@@ -311,7 +306,7 @@
       "api": { "label": "api", "value": "API HTTP", "detail": "Token Bearer, API yang sama dengan yang dipakai aplikasi" },
       "mcp": { "label": "mcp", "value": "Konektor MCP", "detail": "Pasangkan Claude Code atau Codex untuk bekerja atas nama Anda" },
       "executors": { "label": "komputer", "value": "Nessie Computer", "detail": "Mesin macOS, Linux, dan Windows" },
-      "data": { "label": "data", "value": "Buatan Eropa", "detail": "Hosting platform enterprise di infrastruktur Anda" }
+      "data": { "label": "data", "value": "Buatan Eropa", "detail": "Host Nessie di infrastruktur Anda" }
     }
   },
   "finalCta": {

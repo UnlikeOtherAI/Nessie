@@ -24,7 +24,7 @@
       "<strong>Project Manager</strong> — organise les tableaux de projet et décide quels agents traitent les tickets, et comment.",
       "<strong>Dashboard Designer</strong> — construit des tableaux de bord à partir de vos données.",
       "<strong>CFO</strong> — reconstruit et tient les comptes d’une entreprise à partir de ses justificatifs réels, sous forme de brouillons ou dans leur intégralité.",
-      "<strong>Wireframe Designer</strong> — modifie des maquettes filaires cliquables.",
+      "<strong>Web Designer</strong> — conçoit des sites web et des maquettes filaires cliquables.",
       "<strong>Agent de publication d’applications</strong> — Reprend un processus de publication d’applications ou aide à en créer un. Ouvrez sa conversation dans la liste des agents intégrés. Au premier usage, choisissez les corrections autonomes ou votre validation finale. Connectez les comptes et ordinateurs nécessaires. L’agent vérifie les notes de version, captures, descriptions et la compatibilité de l’API, puis respecte le calendrier et les autorisations convenus. Une nouvelle connexion peut être nécessaire si l’accès expire."
     ],
     "hire": "La <strong>Boutique d’agents</strong> propose aussi une étagère <strong>Proposés par Nessie</strong> d’agents que votre équipe peut embaucher, comme le <strong>Directeur commercial</strong>. Un agent embauché n’est pas intégré : il rejoint votre équipe comme un agent partagé ordinaire, que vous pouvez modifier. Voir <hire>Embaucher un agent fourni par Nessie</hire>."
@@ -386,6 +386,7 @@
     "figureCaption": "Sous-agents : le graphique montre qui confie du travail à qui."
   },
   "delete": {
+    "mobile": "Sur iOS et Android, ouvrez le menu à côté du nom de l’agent pour accéder à l’option de suppression.",
     "title": "Supprimer un agent",
     "text": "Ouvrez <strong>Admin</strong> → <strong>Agents</strong> dans l’équipe de l’agent. Vous pouvez supprimer vos propres agents ; les propriétaires et administrateurs de l’organisation peuvent aussi supprimer les agents partagés. Utilisez le bouton de suppression de la ligne, ou ouvrez l’agent → <strong>Avancé</strong> → <strong>Supprimer cet agent</strong>. La confirmation propose <strong>Télécharger le ZIP</strong> afin que vous puissiez d’abord conserver ses documents. Le ZIP comprend les fichiers importés, le texte des documents, les spreadsheets et les dossiers, jusqu’à 500 éléments et 60 Mio de contenu de fichiers. Un téléchargement en échec laisse l’agent et ses documents en place. Choisissez <strong>Supprimer l’agent</strong> pour retirer l’agent et ses dossiers de documents, supprimer ses déclencheurs et annuler les exécutions en cours. Les anciens messages et références restent sous <strong>Agent retiré</strong>."
   },

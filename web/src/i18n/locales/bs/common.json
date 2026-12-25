@@ -1,8 +1,16 @@
 {
   "meta": {
     "homeTitle": "Nessie — Razvijte svoj tim uz AI zaposlenike",
-    "homeDescription": "Nessie vašem timu daje AI zaposlenike koji rade u istom chatu kao vaši ljudi. Nalaze nove kupce i ugovore, prave softver na vašim računarima, vode marketing preko vlastitih preglednika i odgovaraju kupcima iz vaših dokumenata. Evropska alternativa Slacku; poslovni korisnici je mogu pokrenuti i na vlastitoj infrastrukturi, uz našu podršku. Instalirajte Nessie Computer da povežete vlastiti računar.",
+    "homeDescription": "Radite sa svojim timom i AI agentima na jednom mjestu. Koristite Nessie Cloud ili samostalno hostirajte Nessie na vlastitoj infrastrukturi.",
     "pageTitle": "{{title}} — Nessie"
+  },
+  "hosting": {
+    "title": "Samostalno hostirajte Nessie",
+    "free": "Cijelu platformu možete besplatno samostalno hostirati za ličnu upotrebu i za organizacije čiji konsolidovani godišnji promet na svjetskom nivou iznosi 10 miliona eura ili manje.",
+    "included": "Sve funkcije su uključene, uz neograničen broj korisnika i agenata. Vi snosite troškove svoje infrastrukture i usluga koje koristite.",
+    "commercial": "Iznad 10 miliona eura potrebna vam je <licence>plaćena godišnja komercijalna licenca</licence>.",
+    "terms": "Ne smijete nuditi konkurentski komercijalni proizvod ili uslugu. Svaka verzija postaje dostupna pod licencom Apache 2.0 nakon dvije godine. <terms>Pročitajte licencu</terms>.",
+    "install": "Vodič za instalaciju"
   },
   "nav": {
     "label": "Glavni",
@@ -167,7 +175,8 @@
     "privacy": "Privatnost",
     "terms": "Uslovi",
     "cookiePreferences": "Postavke kolačića",
-    "copyright": "© {{year}} UnlikeOtherAI."
+    "copyright": "© {{year}} UnlikeOtherAI.",
+    "licence": "Licenca"
   },
   "pages": {
     "siteAgents": {
@@ -178,7 +187,7 @@
     "eu": {
       "navLabel": "Napravljeno u EU i pohrana podataka",
       "title": "Napravljeno u EU i gdje se nalaze vaši podaci",
-      "summary": "Gdje se Nessie razvija, gdje se čuvaju vaši podaci i šta kontroliše poslovno postavljanje."
+      "summary": "Gdje se Nessie razvija, gdje se čuvaju vaši podaci i šta kontrolišete kod samostalnog hostiranja."
     },
     "contact": {
       "navLabel": "Kontakt",

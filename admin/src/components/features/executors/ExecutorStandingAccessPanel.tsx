@@ -77,7 +77,7 @@ const Tickets = ({ row }: { row: Row }) => {
  * Only a private machine can carry standing access, so the page mounts this
  * for private machines alone.
  */
-export const ExecutorStandingAccessPanel = ({ executorId }: { executorId: string }) => {
+export const useStandingAccess = (executorId: string) => {
   const { t } = useTranslation('executors')
   const { t: commonT } = useTranslation('common')
   const query = useExecutorStandingPolicies(executorId)
@@ -100,6 +100,12 @@ export const ExecutorStandingAccessPanel = ({ executorId }: { executorId: string
     })
   }
   const copy = ending ? standingAccessEndCopy(ending, t) : null
+  return { t, commonT, query, end, ending, confirming, setConfirming, endError, policies, askToEnd, confirmEnd, copy }
+}
+
+export const ExecutorStandingAccessPanel = ({ executorId }: { executorId: string }) => {
+  const { t, commonT, query, end, confirming, setConfirming, endError, policies, askToEnd, confirmEnd, copy } =
+    useStandingAccess(executorId)
   const endButton = (row: Row) => row.viewerCanEnd && row.status !== 'ended' ? (
     <button
       aria-label={t('standing.end.aria', { trigger: row.trigger?.name ?? t('standing.trigger.deleted') })}

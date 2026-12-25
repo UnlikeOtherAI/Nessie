@@ -149,7 +149,7 @@ const T3LocalSessionViewInner = ({
     ...devSnapshot(queryKey, LoadedSession, value => ({
       ...value, canSend: false, runtimeRequests: [],
       session: value.session && { ...value.session, canOrganize: false },
-    })),
+    }), { keep: true }),
     queryFn: async (): Promise<LocalDetail> => {
       const current = await api.get(basePath, LocalT3DetailSchema)
       const previous = client.getQueryData<LocalDetail>(queryKey)
@@ -343,6 +343,7 @@ const T3LocalSessionViewInner = ({
       items={mergedItems}
       hydratedItems={data?.hydratedItems ?? {}}
       runtimeRequests={data?.runtimeRequests ?? []}
+      historyCursor={data?.historyCursor}
       hasMoreHistory={hasMoreHistory}
       loadingEarlier={loadingEarlier}
       historyError={historyError}

@@ -42,7 +42,7 @@ const SessionDocumentPublicLinkSettings = lazyDoorway(() =>
 
 const securityTabFallback = <Skeleton className="p-6" variant="detail" />
 
-const ChangePasswordForm = ({ onClose }: { onClose: () => void }) => {
+export function usePasswordChange(onClose: () => void) {
   const { t } = useTranslation('settings')
   const { t: tCommon } = useTranslation('common')
   const changePassword = useChangePassword()
@@ -56,8 +56,7 @@ const ChangePasswordForm = ({ onClose }: { onClose: () => void }) => {
   }>({})
   const [error, setError] = useState<string | null>(null)
 
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
+  const save = async (currentPassword: string, newPassword: string, confirmPassword: string) => {
     setError(null)
     const errors: typeof fieldErrors = {}
     if (!currentPassword) errors.currentPassword = t('security.passwordRequired')
@@ -73,6 +72,18 @@ const ChangePasswordForm = ({ onClose }: { onClose: () => void }) => {
     } catch (cause) {
       setError(formErrorMessage(cause, t('security.passwordChangeFailed')))
     }
+  }
+
+  return { t, changePassword, currentPassword, setCurrentPassword, newPassword, setNewPassword,
+    confirmPassword, setConfirmPassword, fieldErrors, setFieldErrors, error, save }
+}
+
+const ChangePasswordForm = ({ onClose }: { onClose: () => void }) => {
+  const { t, changePassword, currentPassword, setCurrentPassword, newPassword, setNewPassword,
+    confirmPassword, setConfirmPassword, fieldErrors, setFieldErrors, error, save } = usePasswordChange(onClose)
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    return save(currentPassword, newPassword, confirmPassword)
   }
 
   return (
@@ -175,13 +186,14 @@ const TAB_OWNED_PARAMS = [...AUDIT_FILTER_PARAMS, ...AUDIT_PAGE_PARAMS, 'status'
  * parts. The avatar menu's Your settings (`/settings/security`) is a person's
  * own and shows only theirs.
  */
-export const SecurityPage = ({ organisation = false }: { organisation?: boolean }) => {
+export function useSecurityPage(organisation: boolean) {
   const { t } = useTranslation('settings')
   const { t: tc } = useTranslation('settingsConnections')
   const { t: shellT } = useTranslation('shell')
   const { t: documentsT } = useTranslation('knowledgeContent')
   const { me } = useAuthSession()
-  const { data: sessions = [], isLoading } = useSessions()
+  const query = useSessions()
+  const { data: sessions = [], isLoading } = query
   const isOrganizationAdmin = useIsOrganizationAdmin()
   const administers = useOrganizationAdministration() === 'allowed'
   // Single sign-on is the owner's or admin's; the programs list and the audit
@@ -198,8 +210,7 @@ export const SecurityPage = ({ organisation = false }: { organisation?: boolean 
   const authorizing = useProgramsArrival('authorize', tab, selectTab)
   const [passwordOpen, setPasswordOpen] = useState(false)
   const pagination = useClientPagination(sessions, 'security-sessions')
-  if (!me) return null
-  const isLocalAccount = me.auth.providerType === 'local-bootstrap'
+  const isLocalAccount = me?.auth.providerType === 'local-bootstrap'
   const labels: Record<SecurityTab, string> = {
     audit: shellT('adminNav.items.auditLog'),
     devices: t('security.activeSessions'),
@@ -208,6 +219,14 @@ export const SecurityPage = ({ organisation = false }: { organisation?: boolean 
     programs: t('security.nessieMcp'),
     sso: t('sso.title'),
   }
+  return { me, query, t, tc, administers, isOrganizationAdmin, tab, tabs, labels, selectTab, pairing, authorizing,
+    passwordOpen, setPasswordOpen, pagination, isLocalAccount, isLoading }
+}
+
+export const SecurityPage = ({ organisation = false }: { organisation?: boolean }) => {
+  const { me, t, tc, administers, tab, tabs, labels, selectTab, pairing, authorizing, passwordOpen, setPasswordOpen,
+    pagination, isLocalAccount, isLoading } = useSecurityPage(organisation)
+  if (!me) return null
   const host = { title: t('security.title'), tabs: <TabBar
     ariaLabel={t('security.sections')} items={tabs.map((value) => ({ label: labels[value], value }))}
     onChange={selectTab} value={tab} /> }
@@ -254,7 +273,7 @@ export const SecurityPage = ({ organisation = false }: { organisation?: boolean 
   </>
 }
 
-const adminProgramPath = (credentialId: string): string => `/admin/personal/security/programs/${credentialId}`
+export const adminProgramPath = (credentialId: string): string => `/admin/personal/security/programs/${credentialId}`
 
 /** Admin › Security: everybody's own, and the organisation's for the people who administer it. */
 export const AdminSecurityPage = () => <SecurityPage organisation />

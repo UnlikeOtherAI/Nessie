@@ -16,17 +16,7 @@ import { GuestProjectPicker } from './GuestProjectPicker'
  * address, an optional name, and the projects they will work in. A project
  * the dialog was opened from is chosen already.
  */
-export const GuestInvitationForm = ({
-  onCancel,
-  onSent,
-  projectId,
-  teamId,
-}: {
-  onCancel: () => void
-  onSent: () => void
-  projectId?: string | undefined
-  teamId: string | undefined
-}) => {
+export function useGuestInvitation(teamId: string | undefined, onSent: () => void, projectId?: string) {
   const { t } = useTranslation('settings')
   const { pushToast } = useToasts()
   const guests = useTeamGuests(teamId)
@@ -39,11 +29,11 @@ export const GuestInvitationForm = ({
   const [emailError, setEmailError] = useState<string | undefined>()
   const [projectsError, setProjectsError] = useState<string | undefined>()
 
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
+  const submit = async (event?: FormEvent<HTMLFormElement>, invalidEmail = false) => {
+    event?.preventDefault()
     const address = email.trim()
     const badEmail = !address ? t('members.invite.emailRequired')
-      : emailRef.current?.validity.typeMismatch ? t('members.invite.emailInvalid') : undefined
+      : invalidEmail || emailRef.current?.validity.typeMismatch ? t('members.invite.emailInvalid') : undefined
     setEmailError(badEmail)
     setProjectsError(projectIds.length === 0 ? t('members.guests.projectsRequired') : undefined)
     if (badEmail || projectIds.length === 0) return
@@ -53,6 +43,23 @@ export const GuestInvitationForm = ({
     onSent()
   }
 
+  return { t, guests, invite, form, emailRef, email, setEmail, name, setName, projectIds, setProjectIds, emailError,
+    setEmailError, projectsError, setProjectsError, submit }
+}
+
+export const GuestInvitationForm = ({
+  onCancel,
+  onSent,
+  projectId,
+  teamId,
+}: {
+  onCancel: () => void
+  onSent: () => void
+  projectId?: string | undefined
+  teamId: string | undefined
+}) => {
+  const { t, guests, invite, form, emailRef, email, setEmail, name, setName, projectIds, setProjectIds, emailError,
+    setEmailError, projectsError, setProjectsError, submit } = useGuestInvitation(teamId, onSent, projectId)
   return (
     <form className="space-y-4" noValidate onSubmit={(event) => void submit(event)}>
       <p className="text-sm text-[color:var(--tx2)]">{t('members.guests.inviteHelp')}</p>

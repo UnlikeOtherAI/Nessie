@@ -67,14 +67,20 @@ final class ChatRedirects: NSObject, URLSessionTaskDelegate, @unchecked Sendable
       completionHandler(request)
       return
     }
-    // Attachment downloads can redirect to short-lived signed HTTPS storage.
-    guard task.originalRequest?.httpMethod == "GET", old.path.hasPrefix("/api/attachments/"),
-      url.scheme == "https"
-    else {
+    // Stored files can redirect to short-lived signed HTTPS storage. The new request carries no session.
+    guard task.originalRequest?.httpMethod == "GET", Self.isStoredFile(old.path), url.scheme == "https" else {
       completionHandler(nil)
       return
     }
     completionHandler(URLRequest(url: url))
+  }
+
+  /// Attachments, a document version, a note's file and a file in a child's chat that a parent opens.
+  private static func isStoredFile(_ path: String) -> Bool {
+    let knowledge = path.hasPrefix("/api/v1/knowledge/pages/") || path.hasPrefix("/api/v1/knowledge/attachments/")
+    let supervised = "^/api/v1/identity/people/[^/]+/supervision/conversations/[^/]+/attachments/[^/]+$"
+    return path.hasPrefix("/api/attachments/") || knowledge && path.hasSuffix("/download")
+      || path.range(of: supervised, options: .regularExpression) != nil
   }
 }
 
@@ -90,4 +96,27 @@ struct ChatFailure: LocalizedError {
     guard let status else { return false }
     return (400..<500).contains(status) && ![408, 429].contains(status)
   }
+}
+
+/// A small square picture painted natively: flat colours, and images fitted whole into the middle of their box.
+struct AdminDrawing: Decodable, Equatable {
+  struct Layer: Decodable, Equatable {
+    let x, y, width, height: Double
+    let fill, image: String?
+  }
+
+  let size: Double
+  let layers: [Layer]
+}
+
+/// One line of a changed text. `DiffLine` in admin/src/components/shared/line-diff.ts.
+struct AdminDiffLine: Decodable, Equatable {
+  enum Kind: String, Decodable { case same, removed, added }
+  let kind: Kind
+  let text: String
+}
+
+/// The part of the chosen photo that is kept: 1 to 3 times larger, and 0 to 1 across what is cut off.
+struct AdminCrop: Decodable, Equatable {
+  let zoom, x, y: Double
 }

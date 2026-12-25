@@ -21,7 +21,8 @@
       "A team mailbox to send from, connected under <strong>Admin</strong> › <strong>Email addresses</strong>. Replies go back to it.",
       "A contact list in your selected team. See <lists>Contacts and the CRM</lists>. Check that you can read the recipients and send from the mailbox before you schedule a campaign.",
       "Your postal address under <strong>Newsletter</strong> › <strong>Settings</strong> › <strong>Sending</strong>. It is printed in the footer of every email.",
-      "You can also manage sender addresses directly from Newsletter settings."
+      "You can also manage sender addresses directly from Newsletter settings.",
+      "If no sender is available, connect a mailbox from the draft or signup form."
     ]
   },
   "designs": {
@@ -47,7 +48,7 @@
   "designPreview": {
     "title": "Choose its colors and fonts",
     "text": [
-      "An open design shows its font pairs in a row above the email and its color schemes as a column of dots at the right. Press one to see the email change. <strong>Pictures</strong> changes the industry, and on a wide screen <strong>Desktop</strong> and <strong>Phone</strong> show the email at either width. <strong>All designs</strong> goes back to the list."
+      "An open design shows its font pairs in a row above the email and its color schemes as a column of dots at the right. Press one to see the email change. <strong>Pictures</strong> changes the industry, and on a wide screen <strong>Desktop</strong> and <strong>Phone</strong> show the email at either width. <strong>All designs</strong> goes back to the list. In the iPhone, iPad and Android apps, choose from the <strong>Colors</strong> and <strong>Fonts</strong> lists above the email instead."
     ],
     "figure": {
       "alt": "A newsletter design opened large, with four font pairs above it, six color dots at its right edge, and a Use this design button.",
@@ -93,7 +94,8 @@
     "text": [
       "The builder has 31 blocks in six groups. Drag one into the email, or press it to add it after the block you have selected. Select a block in the email to change its words and settings.",
       "In a Text block, select the words you want to format or link, then choose an action on the toolbar.",
-      "On a phone, swipe sideways in the desktop preview to see the full width of the email.",
+      "In a phone's browser, swipe sideways in the desktop preview to see the full width of the email. In the iPhone, iPad and Android apps, <strong>Desktop</strong> shows the whole width, made smaller to fit.",
+      "In the iPhone, iPad and Android apps you edit on the email itself. Tap a block to select it, and type in headings, text and buttons where they are. The plus above or below a selected block adds one there. Hold a block and drag it to move it, or use the bar at the bottom of the screen: <strong>Undo</strong>, <strong>Redo</strong>, <strong>Move up</strong>, <strong>Move down</strong> and <strong>Edit</strong> for the block's settings. The bar's menu duplicates or removes the block, and moves it into the card, columns or band beside it. <strong>Outline</strong> lists every block, and tapping one opens its settings.",
       "If someone else edited the draft, choose Load the newer version. Confirm only if you want to discard your unsaved changes.",
       "If your team hasn’t chosen a pictures folder yet, open Newsletter settings from the editor to choose one."
     ],
@@ -155,7 +157,9 @@
     "title": "See how a campaign did",
     "text": [
       "Open a sent campaign. <strong>Overview</strong> shows how many opened, clicked, unsubscribed and bounced, each against your average, the first 24 hours, which links were clicked and why people left. <strong>Recipients</strong> lists each person and what they did, and <strong>Show</strong> narrows it to, say, everyone who did not open.",
-      "<strong>Resend…</strong> sends the campaign again to people who joined the list since, or to people who did not open it. <strong>Newsletter</strong> › <strong>Performance</strong> compares all your campaigns over a period you choose."
+      "<strong>Resend…</strong> sends the campaign again to people who joined the list since, or to people who did not open it. <strong>Newsletter</strong> › <strong>Performance</strong> compares all your campaigns over a period you choose.",
+      "Expand a recipient to check delivery details or open their contact record.",
+      "Open a scheduled campaign to check the audience and send yourself a test. From the original report, open any resend to see who follows up."
     ],
     "figure": {
       "alt": "A sent campaign's report, with tiles for opened, clicked, unsubscribed and bounced, and a chart of the first 24 hours.",
@@ -174,10 +178,11 @@
       "Go to <strong>Newsletter</strong> › <strong>Signup forms</strong> and press <strong>New signup form</strong>.",
       "Choose the list people join under <strong>People join</strong> — or let the form have its own new list — and the <strong>Language</strong>. Press <strong>Create form</strong>.",
       "On the <strong>Form</strong> tab, write what the form says, add a first or last name field if you want one, choose a <strong>Look</strong>, and pick the mailbox the confirmation email comes from.",
-      "On <strong>Add to your site</strong>, press <strong>Copy code</strong> and paste it into your website, or share the <strong>Link to the form</strong> that Nessie hosts. On Android, you can also share the published link from this screen."
+      "On <strong>Add to your site</strong>, press <strong>Copy code</strong> and paste it into your website, or share the <strong>Link to the form</strong> that Nessie hosts."
     ],
     "after": [
-      "Every signup is confirmed by email before it counts, so nobody is added by someone else typing their address. The <strong>Signups</strong> tab shows each one, flags throwaway or suspicious ones, and can send the confirmation again."
+      "Every signup is confirmed by email before it counts, so nobody is added by someone else typing their address. The <strong>Signups</strong> tab shows each one, flags throwaway or suspicious ones, and can send the confirmation again.",
+      "Expand a blocked signup to see why it was blocked."
     ]
   },
   "subscriberAlerts": {

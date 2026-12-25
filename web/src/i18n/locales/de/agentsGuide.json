@@ -24,7 +24,7 @@
       "<strong>Project Manager</strong> – organisiert Projekt-Boards und entscheidet, welche Agenten an welchen Tickets arbeiten und wie.",
       "<strong>Dashboard Designer</strong> – erstellt Dashboards aus Ihren Daten.",
       "<strong>CFO</strong> – baut die Bücher eines Unternehmens aus seinen tatsächlichen Belegen neu auf und führt sie weiter, als Entwürfe oder vollständig.",
-      "<strong>Wireframe Designer</strong> – bearbeitet klickbare Wireframes.",
+      "<strong>Web Designer</strong> – gestaltet Websites und klickbare Wireframes.",
       "<strong>Agent für App-Veröffentlichungen</strong> — Übernimmt einen bestehenden App-Veröffentlichungsprozess oder hilft, einen einzurichten. Öffnen Sie die Unterhaltung in der Liste der integrierten Agenten. Wählen Sie beim ersten Einsatz zwischen selbstständigen Korrekturen und Ihrer abschließenden Freigabe. Verbinden Sie Konten und Computer. Der Agent prüft Versionshinweise, Screenshots, Beschreibungen und API-Kompatibilität und beachtet den vereinbarten Zeitplan und die Veröffentlichungsrechte. Nach Ablauf des Zugriffs kann eine erneute Anmeldung nötig sein."
     ],
     "hire": "Im <strong>Agent Store</strong> gibt es außerdem ein Regal <strong>Von Nessie</strong> mit Agenten, die Ihr Team einstellen kann, zum Beispiel den <strong>Vertriebsleiter</strong>. Ein eingestellter Agent ist nicht eingebaut: Er kommt als gewöhnlicher geteilter Agent in Ihr Team und lässt sich ändern. Siehe <hire>Einen Agenten einstellen, den Nessie bereitstellt</hire>."
@@ -386,6 +386,7 @@
     "figureCaption": "Unteragenten: Das Diagramm zeigt, wer wem Arbeit übergibt."
   },
   "delete": {
+    "mobile": "Unter iOS und Android finden Sie die Option zum Löschen im Menü neben dem Namen des Agenten.",
     "title": "Einen Agenten löschen",
     "text": "Öffnen Sie <strong>Admin</strong> → <strong>Agenten</strong> im Team des Agenten. Sie können Ihre eigenen Agenten löschen; Organisationsinhaber und Administratoren können außerdem geteilte Agenten löschen. Verwenden Sie die Löschen-Schaltfläche der Zeile oder öffnen Sie den Agenten → <strong>Erweitert</strong> → <strong>Diesen Agenten löschen</strong>. Die Bestätigung bietet <strong>ZIP herunterladen</strong> an, damit Sie seine Dokumente vorher sichern können. Das ZIP enthält hochgeladene Dateien, Dokumenttexte, Spreadsheets und Ordner, bis zu 500 Elemente und 60 MiB Dateiinhalt. Schlägt der Download fehl, bleiben der Agent und seine Dokumente erhalten. Wählen Sie <strong>Agent löschen</strong>, um den Agenten und seine Dokumentordner zu entfernen, seine Trigger zu löschen und laufende Läufe abzubrechen. Frühere Nachrichten und Verweise bleiben unter <strong>Ausgeschiedener Agent</strong> erhalten."
   },

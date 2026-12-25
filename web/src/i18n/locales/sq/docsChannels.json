@@ -50,12 +50,12 @@
       "Te <strong>Para se të shkruajnë</strong>, vendosni nëse do të kërkoni një emër dhe email, dhe nëse vizitorët duhet të pranojnë kushtet tuaja.",
       "Te <strong>Kush përgjigjet</strong>, shtoni personat që përgjigjen, zgjidhni agjentin që u përgjigjet vizitorëve dhe, te <strong>Përgjigjet nga këto dosje</strong>, dosjet e Dokumenteve nga të cilat mund të përgjigjet. Udhëzimet e agjentit për këtë bisedë caktohen gjithashtu aty. Pa dosje, çdo bisedë shkon te ekipi juaj.",
       "Te <strong>Mbajeni të sigurt</strong>, shtoni faqen tuaj te <strong>Faqet e lejuara</strong> dhe caktoni në sa përgjigje automatike në ditë njoftohen menaxherët e bisedës. Agjenti vazhdon të përgjigjet.",
-      "Te <strong>Vendoseni në faqen tuaj</strong>, shtypni <strong>Kopjo kodin</strong> dhe ngjiteni rreshtin në faqen tuaj, pak përpara etiketës së mbylljes së trupit. Në Android, ndajeni kodin e instalimit me zhvilluesin e faqes."
+      "Te <strong>Vendoseni në faqen tuaj</strong>, shtypni <strong>Kopjo kodin</strong> dhe ngjiteni rreshtin në faqen tuaj, pak përpara etiketës së mbylljes së trupit."
     ],
     "after": [
       "Faqja shfaq <strong>Aktiv në …</strong> pasi flluska ngarkohet në faqen tuaj. Mesazhet arrijnë në kutinë hyrëse të Klientëve.",
       "Te <strong>Show on</strong>, zgjidhni telefon, tablet dhe/ose kompjuter. Fillimisht janë zgjedhur të tre; hiqni të gjitha shenjat për ta fshehur bisedën kudo. Zgjedhja varet nga gjerësia e shfletuesit: telefon nën 768 px, tablet 768–1023 px, kompjuter nga 1024 px. Pamja paraprake e dizajnit mbetet e dukshme.",
-      "Në iPhone, pasi të redaktoni tekstin, prekni <strong>Save</strong>. Në aplikacionin në ueb, ndryshimet ruhen automatikisht. Për ta ndryshuar bisedën më vonë, hapeni nga <strong>Kanalet</strong>, ose shtypni <strong>Cilësimet e kanalit</strong> në inbox kur shfaq vetëm këtë bisedë.",
+      "Për ta ndryshuar bisedën më vonë, hapeni nga <strong>Kanalet</strong>, ose shtypni <strong>Cilësimet e kanalit</strong> në inbox kur shfaq vetëm këtë bisedë.",
       "Për ta hequr flluskën nga faqja juaj, çaktivizoni <strong>Shfaq në faqen tuaj</strong> te <strong>Vendoseni në faqen tuaj</strong>. Zhduket brenda pak minutash dhe bisedat e saj mbeten në kutinë hyrëse.",
       "Sa kohë asnjë agjent nuk u përgjigjet vizitorëve, statusi i faqes thotë <strong>No agent answers visitors yet</strong>, dhe ekipi juaj u përgjigjet të gjitha bisedave në kutinë hyrëse."
     ],
@@ -132,7 +132,7 @@
       "Nëse Nessie thotë <strong>Përfundimi i konfigurimit</strong>, shtypni <strong>Provo përsëri</strong>. Përgjigjet mbeten të fikura derisa Meta ta konfirmojë numrin.",
       "Hyrja në Meta zgjat 15 minuta. Pas kësaj, hyni përsëri me Meta.",
       "Mund t’i përgjigjeni brenda 24 orësh nga mesazhi i fundit i klientit, me tekst deri në 4 096 karaktere. Pas kësaj, drafti juaj mbetet në kutinë e përgjigjes, por <strong>Dërgo</strong> është i fikur derisa klienti të shkruajë përsëri.",
-      "Fotot, mesazhet zanore, videot dhe skedarët që dërgojnë klientët ruhen së bashku me mesazhin e tyre. Përgjigjet janë vetëm tekst.",
+      "Fotot, mesazhet zanore, videot dhe skedarët që dërgojnë klientët ruhen së bashku me mesazhin e tyre. Mesazhet zanore dhe videot luhen aty, dhe në aplikacionet për telefon mund të ndryshoni shpejtësinë. Përgjigjet janë vetëm tekst.",
       "Nessie nuk dërgon kurrë një përgjigje dy herë. Nëse WhatsApp nuk konfirmon që përgjigja arriti, mesazhi shfaq <strong>Dorëzimi i pakonfirmuar</strong>.",
       "Agjentët punojnë vetëm në një numër WhatsApp të lidhur si <strong>Ekipi</strong>."
     ]
@@ -178,7 +178,7 @@
     "steps": [
       "Hapni faqen e kanalit dhe gjeni agjentin te <strong>Agjentët</strong>. Në një bisedë në faqe interneti është te hapi <strong>Kush përgjigjet</strong>.",
       "Jepini <strong>Drafte për miratim</strong> ose <strong>Përgjigjet automatikisht</strong>, ose <strong>Draft</strong> te emaili. Kutia shfaqet nën rol.",
-      "Në iPhone, pasi të redaktoni tekstin, prekni <strong>Save</strong>. Në aplikacionin në ueb, ndryshimet ruhen automatikisht."
+      "Në aplikacionet për telefon, prekni <strong>Save</strong> pasi të ndryshoni tekstin. Në aplikacionin në ueb, ndryshimet ruhen automatikisht."
     ],
     "after": [
       "Agjenti i merr sa herë që mbërrin një mesazh klienti në këtë kanal, të ndara nga ajo që shkroi klienti. Nuk i arrijnë askund tjetër.",

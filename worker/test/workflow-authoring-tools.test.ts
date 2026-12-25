@@ -28,15 +28,17 @@ test('an agent is told how to write a classifier and the steps on its paths', ()
   const definitions = new Map(BUILTIN_TOOL_DEFINITIONS.map((definition) => [definition.id, definition]))
 
   for (const id of ['workflow_create', 'workflow_update']) {
-    const graph = definitions.get(id)?.parameters.properties?.['graph'] as {
+    const graph = definitions.get(id)?.parameters.properties?.['graph'] as { anyOf: Array<{
       properties: { steps: { items: { properties: Record<string, {
         description?: string
         enum?: string[]
         properties?: Record<string, unknown>
         required?: string[]
       }> } } }
-    }
-    const step = graph.properties.steps.items.properties
+    }> }
+    const sequential = graph.anyOf.find(option => option.properties?.steps?.items?.properties?.['branch'])
+    assert.ok(sequential, id + ' retains the sequential workflow schema')
+    const step = sequential.properties.steps.items.properties
 
     assert.ok(step['type']?.enum?.includes('classify'), `${id} offers the classify step`)
     // Each answer type and what it needs, in the one place the model reads it.

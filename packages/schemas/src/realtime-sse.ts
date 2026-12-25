@@ -264,6 +264,7 @@ export const MessageReactionRecordSchema = z.object({
 export type MessageReactionRecord = z.infer<typeof MessageReactionRecordSchema>
 
 export const MessageReactionEventSchema = z.object({
+  threadId: ThreadIdSchema.optional(),
   messageId: NonEmptyStringSchema,
   agentId: AgentIdSchema.optional(),
   userId: z.string().uuid().optional(),

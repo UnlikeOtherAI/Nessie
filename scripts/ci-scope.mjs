@@ -170,11 +170,11 @@ const T3_CONTRACT_INPUTS = ['executor/pnpm-lock.yaml', 'executor/packages/t3-ses
   'executor/scripts/compile.mjs', 'executor/tsconfig.base.json',
   'executor/packaging/session-engine/', 'executor/patches/t3-session/', 'executor/src/t3-session/requests/'];
 const IMAGE_INPUTS = {
-  app: [...new Set([...T3_CONTRACT_INPUTS, 'api/', 'worker/', 'cli/', 'gateway/', ...CLOSURES.app])],
+  app: [...new Set([...T3_CONTRACT_INPUTS, 'admin/release-notes/', 'admin/scripts/release-notes.mjs', 'api/', 'worker/', 'cli/', 'gateway/', ...CLOSURES.app])],
   admin: [...new Set([...T3_CONTRACT_INPUTS, 'native/dictation/contract.ts', 'native/dictation/transcription.ts', 'admin/', 'api/prisma/', 'executor/packages/protocol/', ...CLOSURES.admin])],
   web: [...new Set([...T3_CONTRACT_INPUTS, 'web/', 'executor/packages/protocol/', ...CLOSURES.web])],
 };
-const IMAGE_BUILD_FILES = ['.dockerignore', 'executor/LICENSE', 'scripts/with-private-package-tokens.sh',
+const IMAGE_BUILD_FILES = ['.dockerignore', 'executor/LICENSE',
   'scripts/turbo-scoped.mjs', 'scripts/with-turbo-cache.mjs', 'scripts/verify-billing-protocol-vendor.mjs'];
 const IMAGE_BUILD_PREFIXES = ['scripts/lint-', 'scripts/report-raw-ui-strings'];
 
@@ -309,6 +309,7 @@ export function isImageInput(name, file) {
   // package's source is outside this image's build closure.
   return !isTurboConfiguration(file) && !isDocs(file) && (isGlobal(file) || IMAGE_BUILD_FILES.includes(file)
     || matchesPrefix(file, IMAGE_BUILD_PREFIXES)
+    || (name === 'web' && file === 'LICENSE')
     || (name === 'admin' && file === 'scripts/dev-ports.mjs')
     || file === `infrastructure/docker/Dockerfile.${name}`
     || file === `infrastructure/docker/${name}-nginx.conf`

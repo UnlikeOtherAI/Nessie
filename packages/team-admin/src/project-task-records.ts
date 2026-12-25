@@ -8,7 +8,7 @@ import {
   parseTaskId,
   parseUserId,
   TaskTypeIconSchema,
-  BoardSourceStateMappingsSchema, parseLinearBoardConfig, taskEvalProgress,
+  BoardSourceStateMappingsSchema, parseLinearBoardConfig, taskEvalProgress, ticketKey,
   type TaskEvalProgress, type TaskTypeSummary,
 } from '@nessie/schemas'
 
@@ -22,6 +22,9 @@ export type ProjectTaskRecord = {
   id: string
   organizationId: string
   projectId: string | null
+  /** Its number in the project and the key people say, `ERP-42`; null without a project. */
+  number: number | null
+  key: string | null
   /** The board this task lives on; null ⇒ the project's default board. */
   boardId: string | null
   iterationId: string | null
@@ -89,7 +92,7 @@ export const taskTypeSummarySelect = {
 } satisfies Prisma.TaskTypeSelect
 
 export const projectTaskInclude = {
-  project: { select: { liveVerificationRequired: true, liveVerificationTarget: true,
+  project: { select: { abbreviation: true, liveVerificationRequired: true, liveVerificationTarget: true,
     liveVerificationTargetRevision: true } },
   assignee: { select: { displayName: true } },
   assigneeAgent: { select: { name: true } },
@@ -204,6 +207,8 @@ export const mapProjectTaskWithContext = (
   id: parseTaskId(task.id),
   organizationId: parseOrganizationId(task.organizationId),
   projectId: task.projectId ? parseProjectId(task.projectId) : null,
+  number: task.number ?? null,
+  key: ticketKey(task.project?.abbreviation, task.number),
   boardId: task.boardId ?? null,
   fieldValues:
     task.fieldValues && typeof task.fieldValues === 'object' && !Array.isArray(task.fieldValues)

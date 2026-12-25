@@ -1,8 +1,8 @@
-# Functional Source License, Version 1.1, Apache 2.0 Future License
+# Nessie Source License, Version 1.0, Apache 2.0 Future License
 
 ## Abbreviation
 
-FSL-1.1-ALv2
+NSL-1.0-ALv2
 
 ## Notice
 
@@ -22,10 +22,37 @@ Conditions with the Software.
 
 ### License Grant
 
-Subject to your compliance with this License Grant and the Patents,
-Redistribution and Trademark clauses below, we hereby grant you the right to
+Subject to your compliance with these Terms and Conditions, including the
+Annual Commercial License requirement below, we grant you the right to
 use, copy, modify, create derivative works, publicly perform, publicly display
 and redistribute the Software for any Permitted Purpose identified below.
+
+### Annual Commercial License
+
+An organisation whose consolidated worldwide annual turnover exceeds
+EUR 10,000,000 must obtain and maintain a paid annual commercial license
+from us before exercising any rights under this License Grant. This applies
+also to internal use and to use on the organisation's behalf. The license
+must be renewed annually for as long as the requirement applies.
+
+For this purpose, use the turnover of the organisation and all entities
+under common control worldwide, including its ultimate parent and all
+entities that parent controls. Count the group as a whole, excluding
+intra-group transactions. Control means the direct or indirect power to
+direct an entity's management or policies. An independent organisation
+uses its own worldwide turnover.
+
+Use the most recently completed financial year and reassess at each
+financial year end. Until the first financial year ends, use turnover
+since formation. For accounts in another currency, use the average
+exchange rate for the relevant period published by the European Central
+Bank or, if unavailable, the relevant national central bank.
+
+For personal use on an individual's own behalf and for organisations at
+or below EUR 10,000,000, no license fee is due. This License Grant imposes
+no feature, user or agent limits. All uses remain subject to the Permitted
+Purpose restriction. Paying for an annual commercial license does not
+authorise a Competing Use.
 
 ### Permitted Purpose
 
@@ -88,8 +115,11 @@ trademarks, trade names, service marks or product names.
 
 We hereby irrevocably grant you an additional license to use the Software under
 the Apache License, Version 2.0 that is effective on the second anniversary of
-the date we make the Software available. On or after that date, you may use the
-Software under the Apache License, Version 2.0, in which case the following
+the date we first make that version of the Software available. This grant
+takes effect automatically for each version. Neither the Annual Commercial
+License requirement nor the Competing Use restriction applies to use under
+the Apache License, Version 2.0. On or after that date, you may use that
+version under the Apache License, Version 2.0, in which case the following
 will apply:
 
 Licensed under the Apache License, Version 2.0 (the "License"); you may not use
@@ -97,7 +127,7 @@ this file except in compliance with the License.
 
 You may obtain a copy of the License at
 
-http://www.apache.org/licenses/LICENSE-2.0
+https://www.apache.org/licenses/LICENSE-2.0
 
 Unless required by applicable law or agreed to in writing, software distributed
 under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR

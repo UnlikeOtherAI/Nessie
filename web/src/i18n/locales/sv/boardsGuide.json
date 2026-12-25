@@ -93,8 +93,14 @@
       "Välj <strong>Skapa uppgift</strong>. Ärendet visas i tavlans första kolumn."
     ],
     "after": [
-      "På iPhone eller iPad kan du klistra in en skärmbild i beskrivningen eller välja ett foto från bildbiblioteket.",
       "Om du stänger dialogen innan du skapar ärendet sparas ditt utkast till nästa gång."
+    ]
+  },
+  "ticketNumbers": {
+    "title": "Ärendenummer",
+    "text": [
+      "Varje ärende har ett nummer i sitt projekt, som visas efter projektets förkortning: <strong>ERP-42</strong> är ärende 42 i projektet ERP. Alla sökningar efter ärenden hittar det på hela nyckeln, enbart numret eller en del av titeln.",
+      "Nessie väljer förkortningen. Du ändrar den i projektets <strong>Inställningar</strong> → <strong>Allmänt</strong> → <strong>Förkortning</strong>. Den har 2 till 10 bokstäver eller siffror, och två projekt i ett team kan inte ha samma. Nycklarna du ser ändras; ärendenummer och länkar förblir desamma."
     ]
   },
   "assign": {
@@ -118,7 +124,7 @@
     ],
     "items": [
       "<strong>Kommentarer</strong>: skriv i rutan längst ner och välj <strong>Publicera</strong>. <strong>Bifoga</strong> lägger till en fil, antingen som ett dokument eller som en bilaga. Dina egna kommentarer kan redigeras eller tas bort från deras meny.",
-      "<strong>Bilagor</strong>: <strong>Ladda upp fil</strong>, eller släpp filer på listan. Att ta bort en fil markerar den som borttagen, med ditt namn och en valfri anledning; den kan fortfarande laddas ner.",
+      "<strong>Bilagor</strong>: <strong>Ladda upp fil</strong>, eller släpp filer på listan. Att ta bort en fil markerar den som borttagen, med ditt namn och en valfri anledning; den kan fortfarande laddas ner. Välj en fil för att förhandsvisa den; ljud och video spelas upp i förhandsvisningen.",
       "<strong>Dokument</strong>: länka ett dokument eller en mapp från projektets Dokument, ladda upp en fil, eller starta en <strong>Ny anteckning</strong> eller ett <strong>Nytt spreadsheet</strong> som hör till ärendet. Välj ett länkat dokument för att öppna det i Dokument, där en fil kan laddas ner. Varje länkat dokument visar sedan ärendet under <strong>Länkade ärenden</strong>.",
       "<strong>Etiketter</strong>: välj befintliga, eller skriv ett nytt namn och skapa det. <strong>Hantera etiketter…</strong> öppnar tavlans inställningar för etiketter.",
       "<strong>Aktivitet</strong>: ärendets tredje flik visar vad som ändrats och vem som ändrade det, nyast först, så länge ärendet finns. Om en ändring nämner något du inte längre kan öppna slutar listan där och säger det."
@@ -177,6 +183,20 @@
       "För att lägga ett ärende i en epic väljer du <strong>Epic</strong> i ärendet, eller drar dess kort till epicens kort.",
       "En epic visar <strong>Ärenden i den här epicen</strong> och hur många som är klara. <strong>Lägg till ärende</strong> skapar ett nytt i den; <strong>Lägg till befintligt…</strong> hämtar ett ärende som redan finns på tavlan.",
       "En epic kan inte ligga inuti en annan epic."
+    ]
+  },
+  "dependencies": {
+    "title": "Beroenden",
+    "text": [
+      "Ett beroende säger att ett ärende väntar på ett annat. Ett ärende kan bero på flera andra och flera kan bero på det, även mellan projekt i ditt team."
+    ],
+    "steps": [
+      "Öppna ärendet och hitta <strong>Beror på</strong>.",
+      "Välj <strong>Lägg till beroende</strong>, sök på titel eller nummer och välj ett ärende. Upprepa för varje ärende.",
+      "Välj <strong>Ta bort</strong> bredvid för att ta bort ett (ett kryss på telefonen)."
+    ],
+    "after": [
+      "<strong>Väntar på det här ärendet</strong> visar ärendena som beror på det här, och ett kort på tavlan visar hur många oavslutade ärenden det väntar på. Nessie nekar ett beroende som skulle bilda en cirkel och säger varför. Ett beroende informerar människor och agenter; det hindrar ingen från att flytta ett ärende."
     ]
   },
   "labels": {

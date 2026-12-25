@@ -1,60 +1,76 @@
+import NessieUI
 import SwiftUI
 
+/// Picks one of the team's documents: its space first, then the document.
 struct ReachDocumentPicker: View {
   let api: ChatAPI
-  let kind: String
-  @Binding var selected: ChatValue
+  let kind: ReachAttachments.Kind
+  let selected: ChatValue
+  let select: (ChatValue) -> Void
   @State private var spaces: [ChatValue] = []
   @State private var shared: [ChatValue] = []
   @State private var pages: [ChatValue] = []
-  @State private var root = ""
+  @State private var root: String?
+  @State private var query = ""
+  @State private var loading = false
   @State private var error = ""
   @State private var reload = 0
-  var sharedRow: ChatValue? { shared.first { "shared:" + $0.id == root } }
-  var space: String { sharedRow?["home"]["spaceId"].text ?? root }
-  var choices: [ChatValue] {
+
+  private var sharedRow: ChatValue? { shared.first { "shared:" + $0.id == root } }
+  private var space: String { sharedRow?["home"]["spaceId"].text ?? root ?? "" }
+  private var options: [NessieOption<String>] {
+    spaces.map { NessieOption($0.id, $0.label, icon: .folder) }
+      + shared.map { NessieOption("shared:" + $0.id, $0.label, icon: .share) }
+  }
+  private var choices: [ChatValue] {
     pages.filter { row in
       guard row["spaceId"].text == space else { return false }
-      switch kind {
-      case "picture": return row["kind"].text == "file" && ReachMedia.pictureTypes.contains(row["mime"].text)
-      case "video": return row["kind"].text == "file" && row["mime"].text.hasPrefix("video/")
-      default: return ["document", "file"].contains(row["kind"].text)
-      }
+      let fits = kind == .video
+        ? row["kind"].text == "file" && row["mime"].text.hasPrefix("video/")
+        : ["document", "file"].contains(row["kind"].text)
+      return fits && (query.isEmpty || title(row).localizedStandardContains(query))
     }
   }
+
   var body: some View {
-    Picker(reachText("m.documentSpace"), selection: $root) {
-      Text(reachText("m.documentSpace")).tag("")
-      ForEach(spaces, id: \.id) { Text($0.label).tag($0.id) }
-      if !shared.isEmpty {
-        Section(reachText("sharedWithMe")) {
-          ForEach(shared, id: \.id) { Text($0.label).tag("shared:" + $0.id) }
-        }
-      }
+    NessieFormField(
+      reachText("m.documentSpace"), help: reachText(kind == .video ? "m.videoHelp" : "m.documentHelp")
+    ) {
+      NessieSelect(reachText("m.documentSpace"), selection: $root, options: options)
     }
-    Picker(reachText("m." + kind), selection: Binding(get: { selected.id },
-      set: { id in selected = choices.first { $0.id == id } ?? .null })) {
-      Text(reachText("m." + kind)).tag("")
-      ForEach(choices, id: \.id) { Text(title($0)).tag($0.id) }
-    }.task(id: reload) {
+    .nessiePageMargin()
+    .task(id: reload) {
       do {
         async let available = all("/api/v1/knowledge/spaces", ["includePersonal": "true"])
         async let shares = all("/api/v1/knowledge/shared-with-me", [:])
         (spaces, shared) = try await (available, shares); error = ""
-      } catch { if !Task.isCancelled { spaces = []; shared = []; self.error = error.localizedDescription } }
+        if options.count == 1 { root = options.first?.value }
+      } catch { if !Task.isCancelled { spaces = []; shared = []; self.error = reachOutboxRefusal(error, reachText("b.problem.load")) } }
     }
-    .task(id: [root, String(reload)]) {
-      selected = .null; pages = []
+    .task(id: [root ?? "", String(reload)]) {
+      select(.null); pages = []; query = ""
       guard UUID(uuidString: space) != nil else { return }
+      loading = true
+      defer { loading = false }
       do {
         let response = try await api.get(reachURL("/api/v1/knowledge/spaces/" + space + "/page-summaries",
           ["sharedRootPageId": sharedRow?.id ?? ""]))
         try Task.checkCancellation()
         pages = response.items; error = ""
-      } catch { if !Task.isCancelled { self.error = error.localizedDescription } }
+      } catch { if !Task.isCancelled { self.error = reachOutboxRefusal(error, reachText("b.problem.load")) } }
     }
-    if !error.isEmpty { ReachFailure(message: error) { reload += 1 } }
+    if !error.isEmpty { NessieErrorState(error, layout: .inline) { reload += 1 } }
+    if loading { NessieSpinner() }
+    if !pages.isEmpty {
+      NessieSearchField(text: $query).nessiePageMargin()
+      LazyVStack(spacing: NessieSpace.s0) {
+        ForEach(choices, id: \.id) { row in
+          NessieChoiceRow(title(row), isSelected: selected.id == row.id) { select(row) }
+        }
+      }
+    }
   }
+
   private func title(_ row: ChatValue) -> String {
     var parts = [row.label]
     var parent = row["parentPageId"].text
@@ -64,6 +80,7 @@ struct ReachDocumentPicker: View {
     }
     return parts.joined(separator: " / ")
   }
+
   private func all(_ path: String, _ parameters: [String: String]) async throws -> [ChatValue] {
     var next = "", seen = Set<String>(), result: [ChatValue] = []
     repeat {

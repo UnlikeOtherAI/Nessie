@@ -132,10 +132,12 @@
     "channelDescription": "Iniciar una conversación de grupo",
     "project": "Proyecto",
     "projectDescription": "Organizar el trabajo en un espacio compartido",
+    "website": "Sitio web",
+    "websiteDescription": "Decir para qué es y ver cómo se crea",
     "agent": "Agente",
     "agentDescription": "Crear un agente privado o compartido",
     "new": "Crear nuevo",
-    "tooltipDescription": "Crear un mensaje, un canal, un proyecto o un agente."
+    "tooltipDescription": "Crear un mensaje, un canal, un proyecto, un sitio web o un agente."
   },
   "alerts": {
     "seeAll": "Ver todo",
@@ -323,7 +325,8 @@
     "archiveTitle": "¿Archivar {{name}}?",
     "archiveBody": "Puedes seguir consultando todo el contenido de este proyecto. Nadie puede editarlo ni añadir documentos, tableros o paneles. Los paneles conservarán sus datos actuales hasta que se restaure el proyecto.",
     "archiveError": "No se ha podido actualizar el proyecto. Inténtalo de nuevo.",
-    "archiveNotice": "Este proyecto está archivado. Su contenido es de solo lectura."
+    "archiveNotice": "Este proyecto está archivado. Su contenido es de solo lectura.",
+    "sharedWithOtherTeams": "Compartido con otro equipo"
   },
   "projectSections": {
     "overview": "Resumen",

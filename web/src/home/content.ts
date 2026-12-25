@@ -27,6 +27,8 @@ export const accountUrl = 'https://nessie.works/settings/profile'
 export const downloadUrl = '/download'
 /** The address people write to; the Contact us page offers it beside the form. */
 export const contactEmail = 'hello@nessie.works'
+export const repositoryUrl = 'https://github.com/UnlikeOtherAI/Nessie'
+export const selfHostHref = '/docs/installation#self-hosting'
 
 /** Every "get in touch" on the site opens the Contact us page, where the contact form is. */
 export const contactUrl = '/contact'
@@ -247,8 +249,6 @@ export function useControlCopy() {
 export const pricing = {
   // Text names only, no provider logos. Anthropic is deliberately not listed.
   providers: ['OpenAI Codex', 'Kimi', 'Z.ai', 'OpenRouter'],
-  // Enterprise hosting is arranged with a person, not read off a guide.
-  selfHostHref: `mailto:${contactEmail}`,
   siteAgentsHref: '/site-agents',
 }
 
@@ -307,7 +307,7 @@ export const terminalSessions: TerminalSession[] = [
 ]
 
 export const stackLinks = [
-  { href: '/docs/installation', id: 'host' },
+  { href: selfHostHref, id: 'host' },
   { href: '/docs/api', id: 'api' },
   { href: '/docs/mcp', id: 'mcp' },
   { href: '/docs/executors', id: 'executors' },
@@ -362,4 +362,5 @@ export const footerColumns = [
 export const legalLinks = [
   { href: '/privacy', key: 'privacy' },
   { href: '/terms', key: 'terms' },
+  { href: '/licence', key: 'licence' },
 ] as const

@@ -4,6 +4,8 @@ import {
   matchesT3Item, t3ProjectedItemKey, type T3ItemInput, type T3ItemResult,
   type T3DetailSource, type T3HistoryWindow, type T3ProjectedItem, type T3ThreadProjection, type T3TurnItem,
 } from '../../../../facades/executors/t3-session/original-types'
+import { hasDeferredBody, threadItemContent } from './thread-item-content'
+import { useT3HistoryScroll } from '../../dev/useT3HistoryScroll'
 import { Notice } from '../../../primitives/Notice'
 import { ExecutorSessionMarkdown as Markdown } from '../ExecutorSessionMarkdown'
 
@@ -14,51 +16,19 @@ const Output = ({ text }: { text: string }) =>
 /** Never serialize arbitrary tool/request payloads into the DOM. Their owning viewers handle them. */
 const ItemBody = ({ item }: { item: T3TurnItem }) => {
   const { t } = useTranslation('dev')
-  switch (item.type) {
-    case 'user_message': case 'assistant_message': case 'reasoning':
-      return <Markdown text={item.text} />
-    case 'proposed_plan': return <Markdown text={item.markdown} />
-    case 'todo_list': return <ol className="grid gap-2">{item.steps.map((step) =>
-      <li key={step.id} className="flex flex-wrap gap-2">
-        <span>{step.text}</span><span className="text-[color:var(--tx3)]">{t(`detail.step.${step.status}`)}</span>
-      </li>)}</ol>
-    case 'command_execution': return <>
-      <Output text={item.input} />
-      {item.output !== undefined ? <Output text={item.output} /> : null}
-    </>
-    case 'file_change': return <>
-      <p className="break-all">{item.fileName}</p>
-      {item.diffStr !== undefined ? <Output text={item.diffStr} /> : null}
-    </>
-    case 'system_notice': case 'run_interrupt_request': case 'run_interrupt_result':
-      return <Markdown text={item.message} />
-    case 'error': return <Notice tone="danger">{item.failure.message}</Notice>
-    case 'compaction': case 'handoff': return item.summary ? <Markdown text={item.summary} /> : null
-    case 'subagent': return <>
-      <Markdown text={item.prompt} />
-      {item.progress ? <Markdown text={item.progress} /> : null}
-      {item.result ? <Markdown text={item.result} /> : null}
-    </>
-    case 'approval_request': return <>
-      {item.prompt ? <Markdown text={item.prompt} /> : null}
-      {item.reason ? <Markdown text={item.reason} /> : null}
-      <p>{t('detail.requestUnavailable')}</p>
-    </>
-    case 'user_input_request': return <>
-      {item.questions.map((question) => <p key={question.id}>{question.question}</p>)}
-      <p>{t('detail.requestUnavailable')}</p>
-    </>
-    case 'secret_request': return <><p>{item.label}</p><p>{t('detail.requestUnavailable')}</p></>
-    case 'link_request': return <p>{item.reason}</p>
-    default: return <p className="text-[color:var(--tx3)]">{t('detail.viewerUnavailable')}</p>
-  }
+  return <>{threadItemContent(item, t).map((part, index) => {
+    switch (part.kind) {
+      case 'markdown': return <Markdown key={index} text={part.text} />
+      case 'text': return <p key={index} className="break-all">{part.text}</p>
+      case 'output': return <Output key={index} text={part.text} />
+      case 'error': return <Notice key={index} tone="danger">{part.text}</Notice>
+      case 'steps': return <ol key={index} className="grid gap-2">{part.rows.map(step => (
+        <li key={step.id} className="flex flex-wrap gap-2">
+          <span>{step.label}</span><span className="text-[color:var(--tx3)]">{step.status}</span>
+        </li>))}</ol>
+    }
+  })}</>
 }
-
-const hasDeferredBody = (item: T3TurnItem): boolean =>
-  ('textOmitted' in item && item.textOmitted === true)
-  || ('outputOmitted' in item && item.outputOmitted === true)
-  || ('promptOmitted' in item && item.promptOmitted === true)
-  || ('resultOmitted' in item && item.resultOmitted === true)
 
 const HistoryItem = ({ row, readItem, loadWork }: {
   row: T3ProjectedItem; readItem?: T3ItemReader; loadWork?: (anchor: string) => Promise<void>
@@ -93,7 +63,7 @@ const HistoryItem = ({ row, readItem, loadWork }: {
     }
   }
   const deferred = hasDeferredBody(item)
-  return <li className="min-w-0 break-words" data-source-item={t3ProjectedItemKey(row)}>
+  return <li data-t3-row="" className="min-w-0 break-words" data-source-item={t3ProjectedItemKey(row)}>
     <p className="mb-2 text-xs font-semibold text-[color:var(--tx2)]">
       {item.title ?? t('detail.activity')}
       {row.visibility === 'inherited' ? ` · ${t('detail.inherited')}` : ''}
@@ -132,10 +102,16 @@ export const T3SessionHistory = ({
   itemReadThreadId?: T3TurnItem['threadId']
 }) => {
   const { t } = useTranslation('dev')
-  return <section className="grid min-w-0 gap-5" aria-label={t('chat.title')}>
+  const cursor = history.historyCursor
+  const { scrollProps, triggerEarlier } = useT3HistoryScroll<HTMLElement>(
+    cursor ?? '', loading, failed,
+    history.hasMoreHistory && loadEarlier && cursor != null ? () => loadEarlier(cursor) : undefined,
+  )
+  return <section {...scrollProps} className="grid max-h-[70dvh] min-w-0 gap-5 overflow-y-auto [overflow-anchor:none]"
+    aria-label={t('chat.title')}>
     {history.hasMoreHistory ? loadEarlier && history.historyCursor != null
       ? <button type="button" className="admin-button admin-button-secondary justify-self-start"
-        disabled={loading} onClick={() => { if (history.historyCursor != null) loadEarlier(history.historyCursor) }}>
+        disabled={loading} onClick={triggerEarlier}>
         {t(loading ? 'detail.loading' : 'detail.earlier')}</button>
       : <p>{t('detail.historyUnavailable')}</p> : null}
     {failed ? <Notice role="alert" tone="warning">{t('detail.historyFailed')}</Notice> : null}

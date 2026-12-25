@@ -10,7 +10,6 @@ WORKDIR /manifests
 RUN --mount=type=bind,target=/src \
   cd /src && find . -maxdepth 4 \( \
       -name "package.json" -o -name "pnpm-lock.yaml" -o -name "pnpm-workspace.yaml" \
-      -o -path "./scripts/with-private-package-tokens.sh" \
       -o -path "*/patches/*" \
     \) ! -path "*/node_modules/*" ! -path "./.git/*" -type f \
     -exec cp --parents -p {} /manifests \;
@@ -19,10 +18,6 @@ FROM node:22-slim AS builder
 
 WORKDIR /app
 
-# pnpm's frozen lockfile resolution invokes Git for its pinned private package
-# entries, including when the installed workspace graph does not import them.
-# The system CA bundle validates GitHub's certificate and the read token is a
-# BuildKit secret supplied only to that install layer.
 RUN apt-get update \
   && apt-get install -y --no-install-recommends ca-certificates git \
   && rm -rf /var/lib/apt/lists/*
@@ -31,16 +26,10 @@ RUN apt-get update \
 # BuildKit caches `pnpm install` (~6-7m) across every normal source-only commit.
 COPY --from=manifests /manifests/ ./
 
-# Keep the admin image scoped to the admin dependency graph. A negative filter
-# installs every other workspace package, although pnpm still resolves the
-# lockfile's pinned private Git entries during a frozen install.
-RUN --mount=type=secret,id=deep_agent_read_token,required=true \
-  --mount=type=secret,id=remember_read_token,required=true \
-  --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
+# Keep the admin image scoped to the admin dependency graph.
+RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
   corepack enable \
-  && DEEP_AGENT_READ_TOKEN="$(cat /run/secrets/deep_agent_read_token)" \
-    REMEMBER_READ_TOKEN="$(cat /run/secrets/remember_read_token)" \
-    scripts/with-private-package-tokens.sh pnpm install --frozen-lockfile --store-dir=/root/.local/share/pnpm/store --filter=@nessie/admin... --filter=@nessie/api
+  && pnpm install --frozen-lockfile --store-dir=/root/.local/share/pnpm/store --filter=@nessie/admin... --filter=@nessie/api
 
 # Copy only the Prisma schema before generating the client so BuildKit caches
 # `prisma generate` (~2m) whenever schema.prisma is unchanged.

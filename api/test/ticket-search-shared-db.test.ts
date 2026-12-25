@@ -291,7 +291,7 @@ dbTest('comments and custom field values are in the ticket document, admitted in
     assert.deepEqual(key.hits[0]?.passage, { field: 'external_key', label: null, text: 'ENG-77' })
     const words = await only('webhook')
     assert.deepEqual(ids(words), [w.mirrored])
-    assert.equal(words.hits[0]?.card.context, 'Work · Linear ENG-77')
+    assert.match(words.hits[0]?.card.context ?? '', /^WOR-\d+ · Work · Linear ENG-77$/)
     const byId = await only(`ticket:${w.estimate}`)
     assert.deepEqual([ids(byId)[0], byId.hits[0]?.exact], [w.estimate, true])
   })

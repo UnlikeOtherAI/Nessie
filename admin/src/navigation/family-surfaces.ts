@@ -8,6 +8,7 @@ import { familyHelpersSurfaces } from '../family/helpers/surfaces'
 import { familySafeSurfaces } from '../family/safe/surfaces'
 import { familyParentsSurfaces } from '../family/parents/surfaces'
 import { familyMeSurfaces } from '../family/me/surfaces'
+import { familyHelpSurfaces } from '../family/help/surfaces'
 import { familySetupSurfaces } from '../family/setup/surfaces'
 
 /**
@@ -26,5 +27,6 @@ export const FAMILY_SURFACES: Surface[] = [
   ...familySafeSurfaces,
   ...familyParentsSurfaces,
   ...familyMeSurfaces,
+  ...familyHelpSurfaces,
   ...familySetupSurfaces,
 ]

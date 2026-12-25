@@ -1,8 +1,16 @@
 {
   "meta": {
     "homeTitle": "Nessie — Fes créixer el teu equip amb empleats d’IA",
-    "homeDescription": "Nessie dona al teu equip empleats d’IA que treballen al mateix xat que la teva gent. Et troben nous clients, desenvolupen programari als teus propis ordinadors, porten el teu màrqueting amb navegadors propis i responen els clients a partir dels teus documents. Una alternativa europea a Slack; les empreses també poden executar-la a la seva pròpia infraestructura, amb el nostre suport. Instal·la Nessie Computer per connectar el teu ordinador.",
+    "homeDescription": "Treballa amb el teu equip i amb agents d’IA en un sol lloc. Fes servir Nessie Cloud o allotja Nessie a la teva pròpia infraestructura.",
     "pageTitle": "{{title}} — Nessie"
+  },
+  "hosting": {
+    "title": "Allotja Nessie tu mateix",
+    "free": "Pots allotjar gratuïtament la plataforma completa per a ús personal i per a organitzacions amb un volum de negoci anual consolidat a escala mundial de 10 milions d’euros o menys.",
+    "included": "Inclou totes les funcions, amb usuaris i agents il·limitats. Tu assumeixes el cost de la teva infraestructura i dels serveis que facis servir.",
+    "commercial": "Per damunt de 10 milions d’euros, necessites una <licence>llicència comercial anual de pagament</licence>.",
+    "terms": "No pots oferir un producte o servei comercial competidor. Cada versió passa a estar disponible sota Apache 2.0 al cap de dos anys. <terms>Llegeix la llicència</terms>.",
+    "install": "Guia d’instal·lació"
   },
   "nav": {
     "label": "Principal",
@@ -167,7 +175,8 @@
     "privacy": "Privadesa",
     "terms": "Condicions",
     "cookiePreferences": "Preferències de galetes",
-    "copyright": "© {{year}} UnlikeOtherAI."
+    "copyright": "© {{year}} UnlikeOtherAI.",
+    "licence": "Llicència"
   },
   "pages": {
     "siteAgents": {
@@ -178,7 +187,7 @@
     "eu": {
       "navLabel": "Fet a la UE i residència de les dades",
       "title": "Fet a la UE, i on són les teves dades",
-      "summary": "On es fa Nessie, on són les teves dades i què controla un desplegament empresarial."
+      "summary": "On es fa Nessie, on són les teves dades i què controles quan l’allotges tu."
     },
     "contact": {
       "navLabel": "Contacte",

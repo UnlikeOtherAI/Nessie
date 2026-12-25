@@ -9,6 +9,21 @@ import org.junit.Test
 class PageReadTest {
     private val current = Read(value = "previous", loading = false)
 
+    @Test fun financeSettingsUseFinanceRatherThanAdminPage() {
+        val page = PageRoute("owner", "/admin/agents", "team", "user", "org", 1)
+        assertTrue(page.isAdminPage)
+        for (address in listOf("/admin/finance", "/admin/finance?section=labels")) {
+            val finance = page.copy(address = address)
+            assertFalse(finance.isAdminPage)
+        }
+    }
+
+    @Test fun yourSettingsDrawTheirNativeAdminPage() {
+        val page = PageRoute("owner", "/settings/profile", "team", "user", "org", 1)
+        assertTrue(page.isAdminPage)
+        assertFalse(page.copy(address = "/channels/one").isAdminPage)
+    }
+
     @Test fun meetingInvitationsAreNeverAutomaticallyRepeated() {
         val request = pageJsonBody("POST", "/api/v1/comms/calendar/meetings", "{}")
         assertTrue(request.isOneShot())

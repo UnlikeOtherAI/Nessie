@@ -265,7 +265,7 @@
       "To, kas drīkst sapludināt, nosaka jūsu repozitorija noteikumi un piegādes norādījumi, ko dodat CTO. Nessie neapiet zaru aizsardzību.",
       "Staging pārbaude salīdzina staging ziņoto versiju ar to, ko apstiprina. Tai vajadzīga staging adrese darbvietas piegādes politikā; ja staging vietnes nav, noņemiet šo soli.",
       "Ja pēc izlaides tiešraides pārbaude neizdodas, uzdevums atgriežas kolonnā <strong>Procesā</strong> kopā ar iemeslu. Pēc jaunas izlaides izvēlieties <strong>Check again</strong> (Pārbaudīt vēlreiz).",
-      "Darbplūsmas darbojas hostētajā Nessie. Savās mašīnās uzstādāt tikai lietotni Nessie Computer. Pašas Nessie platformas darbināšana jūsu infrastruktūrā ir atsevišķa vienošanās uzņēmumiem."
+      "Darbplūsmas darbojas Nessie Cloud vai jūsu pašmitinātajā platformā. Lai pievienotu mašīnu, instalējiet tajā Nessie Computer."
     ]
   }
 }

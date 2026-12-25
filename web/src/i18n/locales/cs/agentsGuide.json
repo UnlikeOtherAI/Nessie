@@ -24,7 +24,7 @@
       "<strong>Project Manager</strong> — organizuje nástěnky projektů a rozhoduje, které agenty a jak budou pracovat na úkolech.",
       "<strong>Dashboard Designer</strong> — sestavuje dashboardy z vašich dat.",
       "<strong>CFO</strong> — z reálných záznamů firmy znovu sestavuje a průběžně vede její účetnictví, jako koncepty nebo v plném rozsahu.",
-      "<strong>Wireframe Designer</strong> — upravuje klikatelné wireframy.",
+      "<strong>Web Designer</strong> — navrhuje weby a klikatelné wireframy.",
       "<strong>Agent pro vydávání aplikací</strong> — Převezme stávající postup vydávání aplikací nebo pomůže vytvořit nový. Otevřete jeho konverzaci v seznamu vestavěných agentů. Při prvním použití zvolte samostatné opravy, nebo své konečné schválení. Připojte potřebné účty a počítače. Agent kontroluje poznámky k vydání, snímky obrazovky, popisy a kompatibilitu API a dodržuje dohodnutý plán a oprávnění k publikování. Po vypršení přístupu může být nutné znovu se přihlásit."
     ],
     "hire": "V <strong>Agent Store</strong> je také police <strong>Od Nessie</strong> s agenty, které může váš tým najmout, například <strong>Obchodního ředitele</strong>. Najatý agent není vestavěný: připojí se k vašemu týmu jako běžný sdílený agent, kterého můžete měnit. Viz <hire>Najměte agenta od Nessie</hire>."
@@ -386,6 +386,7 @@
     "figureCaption": "Podřízení agenti: graf ukazuje, kdo komu předává práci."
   },
   "delete": {
+    "mobile": "V iOS a Androidu najdete možnost smazání v nabídce vedle jména agenta.",
     "title": "Smažte agenta",
     "text": "Otevřete <strong>Admin</strong> → <strong>Agenti</strong> v týmu agenta. Můžete mazat své vlastní agenty; vlastníci a správci organizace mohou mazat i sdílené agenty. Použijte tlačítko smazání v řádku, nebo otevřete agenta → <strong>Pokročilé</strong> → <strong>Smazat tohoto agenta</strong>. Potvrzení nabízí <strong>Stáhnout ZIP</strong>, abyste si nejprve mohli uchovat jeho dokumenty. ZIP obsahuje nahrané soubory, text dokumentů, spreadsheety a složky, až 500 položek a 60 MiB obsahu souborů. Neúspěšné stažení ponechá agenta a jeho dokumenty na místě. Zvolte <strong>Smazat agenta</strong>, aby se odstranil agent a jeho složky dokumentů, smazaly jeho spouštěče a zrušily probíhající běhy. Minulé zprávy a odkazy zůstávají pod <strong>Vyřazeným agentem</strong>."
   },

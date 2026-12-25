@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Agents can start T3 work from a chat message again",
+  "changes": [
+    "An agent can again check out a repository and start a T3 coding session when you ask for it in a chat message. Since 16 December it answered that it had no access to the project.",
+    "An agent waiting on a coding session answers when you write to it, instead of finishing the wait first."
+  ]
+}

@@ -12,6 +12,36 @@ private data class SalesStage(val key: String, val label: String, val instructio
         "mark" to mark, "color" to color.lowercase())
 }
 
+/** The stages every team starts with: their English wording and colour, as `DEFAULT_SALES_STAGES` has them. */
+private class ShippedStage(val label: String, val instruction: String, val color: String)
+
+private val shippedStages = mapOf(
+    "uncontacted" to ShippedStage("Uncontacted", "First outreach has not been accepted and no conversation has " +
+        "begun. Research and drafts do not count as contact.", "#88929e"),
+    "cold" to ShippedStage("Contacted · Cold", "Contact has been made. There is no meaningful evidence of " +
+        "interest. A routine acknowledgement alone is insufficient.", "#54a9ed"),
+    "prospect" to ShippedStage("Prospect", "The person expressed interest, asked for details or agreed to a " +
+        "next step.", "#eb9742"),
+    "client" to ShippedStage("Client", "A purchase, agreement or other reliable evidence establishes an " +
+        "active client relationship.", "#54b87a"),
+    "rejected" to ShippedStage("Rejected", "The person explicitly declined this outreach or asked for " +
+        "contact to stop.", "#d57578"),
+    "cancelled" to ShippedStage("Cancelled", "A previously agreed sale, service or engagement was called " +
+        "off.", "#a48acc"),
+    "other" to ShippedStage("Other", "The relationship clearly falls outside the other stages. Uncertainty " +
+        "alone is insufficient.", "#829b9e"),
+)
+
+/** Only the shipped wording is translated; a team's own name and rule travel as written. */
+private fun PageSession.stageName(stage: SalesStage): String =
+    if (shippedStages[stage.key]?.label == stage.label) clientSettings("commsOutbox.sales.marks." + stage.key)
+    else stage.label
+
+private fun PageSession.stageRule(stage: SalesStage): String =
+    if (shippedStages[stage.key]?.instruction == stage.instruction)
+        clientSettings("commsOutbox.sales.instructions." + stage.key)
+    else stage.instruction
+
 private fun JSONObject.salesStages() = rows("stages").map {
     SalesStage(it.text("key"), it.text("label"), it.text("instruction"), it.text("mark"), it.text("color"))
 }
@@ -34,6 +64,12 @@ internal fun ClientSalesLifecycle(session: PageSession, actions: PageActions) {
         if (!latest.optBoolean("canManage") || conflict) {
             if (conflict && latest.optBoolean("canManage")) {
                 PageNote(text("conflict"))
+                // What would be lost or reapplied, before either is chosen.
+                stages.filter { mine ->
+                    val before = original.firstOrNull { it.key == mine.key }
+                    before?.label != mine.label || before.instruction != mine.instruction
+                }.forEach { NessieListRow(title = session.stageName(it), subtitle = session.stageRule(it),
+                    subtitleLines = 8) }
                 PageButton(text("reapply")) {
                     val previous = original.associateBy { it.key }
                     val mine = stages.associateBy { it.key }
@@ -43,7 +79,8 @@ internal fun ClientSalesLifecycle(session: PageSession, actions: PageActions) {
                         val changed = mine[stage.key]
                         if (before == null || changed == null) stage else stage.copy(
                             label = if (before.label != changed.label) changed.label else stage.label,
-                            instruction = if (before.instruction != changed.instruction) changed.instruction else stage.instruction,
+                            instruction = if (before.instruction == changed.instruction) stage.instruction
+                            else changed.instruction,
                         )
                     } + stages.filter { it.key !in previous && fresh.none { row -> row.key == it.key } }
                     replacements = emptyMap()
@@ -51,20 +88,33 @@ internal fun ClientSalesLifecycle(session: PageSession, actions: PageActions) {
                 }
                 PageButton(text("useLatest"), onClick = ::reset)
             }
-            latest.salesStages().forEach { NessieListRow(title = it.label, subtitle = it.instruction) }
+            latest.salesStages().forEach {
+                NessieListRow(title = session.stageName(it), subtitle = session.stageRule(it), subtitleLines = 8,
+                    leading = NessieRowLeading.Stage(clientsStage(it.key, it.mark, color = it.color)))
+            }
         } else {
             stages.forEachIndexed { index, stage ->
                 key(stage.key) {
                     fun set(value: SalesStage) { stages = stages.toMutableList().apply { this[index] = value } }
                     NessieSection {
-                        ClientsField(text("name"), stage.label) { set(stage.copy(label = it)) }
-                        ClientsPicker(text("face"), stage.mark, marks.map { it to text("marks.$it") }) {
-                            set(stage.copy(mark = it))
+                        ClientsField(text("name"), session.stageName(stage)) { set(stage.copy(label = it)) }
+                        ClientsStageMarkPicker(text("face"), stage.mark, marks.map {
+                            ClientsStageOption(it, text("marks.$it"), clientsStage(stage.key, it, color = stage.color))
+                        }) { set(stage.copy(mark = it)) }
+                        NessiePageMargin {
+                            NessieColorPicker(
+                                text("color"),
+                                stage.color,
+                                { set(stage.copy(color = it)) },
+                                swatches = shippedStages.map { (mark, shipped) ->
+                                    NessieSwatch(shipped.color, text("marks.$mark"))
+                                },
+                            )
                         }
-                        ClientsField(text("color"), stage.color) { set(stage.copy(color = it)) }
                         NessiePageMargin {
                             NessieFormField(text("guidance")) {
-                                NessieTextArea(stage.instruction, { set(stage.copy(instruction = it)) }, text("guidance"))
+                                NessieTextArea(session.stageRule(stage), { set(stage.copy(instruction = it)) },
+                                    text("guidance"))
                             }
                         }
                         PageButton(text("up"), index > 0 && actions.busy == null) {
@@ -74,9 +124,15 @@ internal fun ClientSalesLifecycle(session: PageSession, actions: PageActions) {
                             stages = stages.toMutableList().apply { add(index + 1, removeAt(index)) }
                         }
                         if (stage.key !in listOf("cold", "uncontacted")) {
-                            ClientsPicker(text("archive"), null, listOf("" to text("unused")) +
-                                stages.filter { it.key != stage.key }.map { it.key to it.label }) { target ->
-                                replacements = replacements.mapValues { if (it.value == stage.key) target else it.value }
+                            // A stage others were moved into cannot itself go nowhere.
+                            val unused = if (stage.key in replacements.values) emptyList()
+                            else listOf("" to text("unused"))
+                            ClientsPicker(text("archive"), null,
+                                unused + stages.filter { it.key != stage.key }.map {
+                                    it.key to session.stageName(it)
+                                }) { target ->
+                                replacements = replacements
+                                    .mapValues { if (it.value == stage.key) target else it.value }
                                     .filterValues(String::isNotEmpty)
                                 if (target.isNotEmpty() && original.any { it.key == stage.key }) {
                                     replacements = replacements + (stage.key to target)
@@ -88,9 +144,9 @@ internal fun ClientSalesLifecycle(session: PageSession, actions: PageActions) {
                 }
             }
             original.filter { old -> stages.none { it.key == old.key } }.forEach { old ->
-                ClientsPicker(session.clientSettings("commsOutbox.sales.archived", "name" to old.label),
+                ClientsPicker(session.clientSettings("commsOutbox.sales.archived", "name" to session.stageName(old)),
                     replacements[old.key].orEmpty(), listOf("" to text("unused")) +
-                        stages.map { it.key to it.label }) { target ->
+                        stages.map { it.key to session.stageName(it) }) { target ->
                     replacements = if (target.isEmpty()) replacements - old.key else replacements + (old.key to target)
                 }
             }
@@ -104,10 +160,13 @@ internal fun ClientSalesLifecycle(session: PageSession, actions: PageActions) {
             } && wire.toString().toByteArray().size <= 13_000
             if (!valid) PageNote(text("invalid"))
             PageButton(text("save"), valid && dirty && actions.busy == null) {
-                actions.submit("sales-lifecycle", text("conflict")) {
+                actions.submitRecovering("sales-lifecycle", { error ->
+                    text(if (error.refusalStatus == 409) "conflict" else "failed")
+                }) {
                     try {
-                        val result = session.clientsWrite(path, "PATCH", clientsBody("version" to base.optInt("version"),
-                            "stages" to wire, "replacements" to JSONObject(replacements)))
+                        val body = clientsBody("version" to base.optInt("version"), "stages" to wire,
+                            "replacements" to JSONObject(replacements))
+                        val result = session.clientsWrite(path, "PATCH", body)
                         base = result
                         stages = result.salesStages()
                         replacements = emptyMap()

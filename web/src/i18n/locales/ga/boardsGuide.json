@@ -93,8 +93,14 @@
       "Roghnaigh <strong>Cruthaigh tasc</strong>. Léirítear an ticéad sa chéad cholún den chlár."
     ],
     "after": [
-      "Ar iPhone nó iPad, greamaigh gabháil scáileáin sa chur síos nó roghnaigh grianghraf ón leabharlann.",
       "Má dhúnann tú an dialóg sula gcruthaítear an ticéad, coinnítear do dhréacht don chéad uair eile."
+    ]
+  },
+  "ticketNumbers": {
+    "title": "Uimhreacha ticéad",
+    "text": [
+      "Tá uimhir ag gach ticéad ina thionscadal, taispeánta i ndiaidh ghiorrúchán an tionscadail: is é <strong>ERP-42</strong> ticéad 42 sa tionscadal ERP. Aimsíonn aon chuardach ticéad é leis an eochair iomlán, leis an uimhir amháin nó le cuid den teideal.",
+      "Roghnaíonn Nessie an giorrúchán. Chun é a athrú, oscail <strong>Settings</strong> an tionscadail → <strong>General</strong> → <strong>Abbreviation</strong>. Bíonn idir 2 agus 10 litir nó digit ann, agus ní féidir le dhá thionscadal i bhfoireann an ceann céanna a bheith acu. Athraíonn na heochracha a fheiceann tú; fanann uimhreacha na dticéad agus na naisc mar an gcéanna."
     ]
   },
   "assign": {
@@ -118,7 +124,7 @@
     ],
     "items": [
       "<strong>Tuairimí</strong>: scríobh sa bhosca ag an mbun agus roghnaigh <strong>Postáil</strong>. Cuireann <strong>Ceangail</strong> comhad leis, mar dhoiciméad nó mar cheangaltán. Is féidir do thuairimí féin a chur in eagar nó a scriosadh ón roghchlár.",
-      "<strong>Ceangaltáin</strong>: <strong>Uaslódáil comhad</strong>, nó scaoil comhaid ar an liosta. Marcálann comhad a bhaintear go bhfuil sé baite, le d’ainm agus cúis roghnach; is féidir é a íoslódáil fós.",
+      "<strong>Ceangaltáin</strong>: <strong>Uaslódáil comhad</strong>, nó scaoil comhaid ar an liosta. Marcálann comhad a bhaintear go bhfuil sé baite, le d’ainm agus cúis roghnach; is féidir é a íoslódáil fós. Roghnaigh comhad chun réamhamharc air; seinntear fuaim agus físeán sa réamhamharc.",
       "<strong>Doiciméid</strong>: nasc doiciméad nó fillteán ó Dhoiciméid an tionscadail, uaslódáil comhad, nó tosaigh <strong>Nóta nua</strong> nó <strong>Spreadsheet nua</strong> a bhaineann leis an ticéad. Roghnaigh doiciméad nasctha chun é a oscailt sna Doiciméid, áit a bhfuil comhad iníoslódáilte. Ansin liostálann gach doiciméad nasctha an ticéad faoi <strong>Ticéid nasctha</strong>.",
       "<strong>Lipéid</strong>: roghnaigh iad atá ann cheana, nó clóscríobh ainm nua agus cruthaigh é. Osclaíonn <strong>Bainistigh lipéid…</strong> socruithe lipéad an chláir.",
       "<strong>Gníomhaíocht</strong>: liostaíonn an tríú cluaisín den ticéad cad a d'athraigh air agus cé a d'athraigh é, an ceann is nuaí ar dtús, fad is atá an ticéad ann. Má ainmníonn athrú rud nach féidir leat a oscailt a thuilleadh, stopann an liosta ansin agus deir sé sin."
@@ -177,6 +183,20 @@
       "Chun ticéad a chur in eipic, roghnaigh an <strong>Eipic</strong> sa ticéad, nó tarraing a chárta ar chárta na heipice.",
       "Taispeánann eipic <strong>Ticéid san eipic seo</strong> agus cé mhéad atá déanta. Cruthaíonn <strong>Cuir ticéad leis</strong> ceann nua laistigh de; tugann <strong>Cuir ceann atá ann cheana leis…</strong> isteach ticéad atá ar an gclár cheana.",
       "Ní féidir eipic a bheith istigh in eipic eile."
+    ]
+  },
+  "dependencies": {
+    "title": "Spleáchais",
+    "text": [
+      "Deir spleáchas go bhfuil ticéad ag fanacht le ticéad eile. Is féidir le ticéad brath ar roinnt ticéad eile, agus is féidir le roinnt acu brath air, fiú idir tionscadail i d’fhoireann."
+    ],
+    "steps": [
+      "Oscail an ticéad agus aimsigh <strong>Depends on</strong>.",
+      "Roghnaigh <strong>Add dependency</strong>, cuardaigh de réir teidil nó uimhreach agus pioc ticéad. Déan arís é do gach ceann.",
+      "Chun ceann a bhaint, roghnaigh <strong>Remove</strong> lena thaobh (cros ar an bhfón)."
+    ],
+    "after": [
+      "Liostaíonn <strong>Waiting for this ticket</strong> na ticéid atá ag brath ar an gceann seo, agus taispeánann cárta ar an gclár cé mhéad ticéad neamhchríochnaithe a bhfuil sé ag fanacht leo. Diúltaíonn Nessie do spleáchas a dhéanfadh ciorcal agus deir sé cén fáth. Tugann spleáchas eolas do dhaoine agus do ghníomhairí; ní chuireann sé cosc ar aon duine ticéad a bhogadh."
     ]
   },
   "labels": {

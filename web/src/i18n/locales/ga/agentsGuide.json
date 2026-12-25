@@ -24,7 +24,7 @@
       "<strong>Bainisteoir Tionscadail</strong> — eagraíonn sé clár tionscadail agus socraíonn sé cé na gníomhairí a oibríonn ticéid, agus conas.",
       "<strong>Dearthóir Dashboard</strong> — tógann sé dashboards as do shonraí.",
       "<strong>CFO</strong> — atógann sé agus coinníonn sé leabhair cuideachta as a taifid fíora, mar dhréachtaí nó go hiomlán.",
-      "<strong>Dearthóir Wireframe</strong> — eagraíonn sé wireframes inchliceáilte.",
+      "<strong>Web Designer</strong> — dearann sé suíomhanna gréasáin agus wireframes inchliceáilte.",
       "<strong>App Release Agent</strong> — Glacann sé freagracht as próiseas eisiúna aipeanna atá ann cheana nó cabhraíonn sé ceann a bhunú. Oscail an comhrá ó liosta na ngníomhairí ionsuite. Ar an gcéad úsáid, roghnaigh ceartúcháin neamhspleácha nó do cheadú deiridh. Ceangail na cuntais agus na ríomhairí riachtanacha. Seiceálann sé nótaí eisiúna, gabhálacha scáileáin, tuairiscí agus comhoiriúnacht API agus leanann sé an sceideal agus na ceadanna foilsithe comhaontaithe. D’fhéadfadh logáil isteach arís a bheith riachtanach má théann an rochtain in éag."
     ],
     "hire": "Tá seilf <strong>Curtha ar fáil ag Nessie</strong> san <strong>Agent Store</strong> freisin le gníomhairí ar féidir le d’fhoireann iad a fhostú, mar an <strong>Stiúrthóir Díolacháin</strong>. Níl gníomhaire fostaithe ionsuite: tagann sé isteach i d’fhoireann mar ghnáthghníomhaire comhroinnte ar féidir leat é a athrú. Féach <hire>Fostaigh gníomhaire a chuireann Nessie ar fáil</hire>."
@@ -386,6 +386,7 @@
     "figureCaption": "Fo-ghníomhairí: taispeánann an chairt cé a thugann obair do cé."
   },
   "delete": {
+    "mobile": "Ar iOS agus Android, oscail an roghchlár in aice le hainm an ghníomhaire chun an rogha scriosta a aimsiú.",
     "title": "Scrios gníomhaire",
     "text": "Oscail <strong>Admin</strong> → <strong>Gníomhairí</strong> i bhfoireann an ghníomhaire. Is féidir leat do ghníomhairí féin a scriosadh; is féidir le húinéirí agus riarthóirí na heagraíochta gníomhairí comhroinnte a scriosadh freisin. Úsáid cnaipe scriosta na sraithe, nó oscail an gníomhaire → <strong>Ardchéimnithe</strong> → <strong>Scrios an gníomhaire seo</strong>. Tairgeann an dearbhú <strong>Íoslódáil ZIP</strong> ionas gur féidir leat a dhoiciméid a choinneáil ar dtús. Cuimsíonn an ZIP comhaid uaslódáilte, téacs doiciméad, spreadsheets agus fillteáin, suas le 500 mír agus 60 MiB d’ábhar comhaid. Fágann íoslódáil theipthe an gníomhaire agus a dhoiciméid mar atá siad. Roghnaigh <strong>Scrios gníomhaire</strong> chun an gníomhaire agus a fhillteáin doiciméad a bhaint, a spreagthaí a scriosadh agus na rithe reatha a chealú. Fanann teachtaireachtaí agus tagairtí roimhe seo faoi <strong>Gníomhaire Scortha</strong>."
   },

@@ -88,6 +88,11 @@ a picture confirmed without one is the person's own upload. A portrait older
 than these columns has a null origin and is treated as a possible upload,
 except by the one-off redraw.
 
+`Agent.avatarStockDigest` is the `sha256:<hex>` of the shipped picture a
+recruit's stock portrait is a copy of. It is read only while the origin is
+`stock`, and is null for a listing's or a template's stock and for a copy made
+before the column existed.
+
 ## Stock portraits
 
 - **Recruits** ship one portrait per house style with their tile colour in
@@ -107,6 +112,16 @@ except by the one-off redraw.
   storage, free (`avatarOrigin: stock`). With no stock in that style — Custom,
   or a listing still waiting — an install copies the publisher's own picture
   and a recruit hire draws one, billed.
+- **A redrawn recruit picture reaches the agents already hired.** The reconcile
+  job that follows each deploy's migrations
+  (`refreshRecruitStockPortraits`) looks at every recruit agent whose portrait
+  is a stock copy, finds the shipped picture a hire would receive today in the
+  style the copy was drawn in, and copies it again when its digest is not the
+  one recorded. A copy with no recorded digest is replaced once. Drawn and
+  uploaded portraits, and a copy of a published template's own picture, are
+  left alone. A copy that fails is logged and tried again by the next run.
+  Replacing a file under `assets/recruit-portraits/` is therefore all a redraw
+  takes.
 
 ## Redrawing
 
@@ -148,4 +163,5 @@ recovered after an uncertain provider dispatch stops with a retry invitation.
 
 `pnpm exec turbo run test:agent-portraits` with `DATABASE_URL` exported runs
 the API generation tests and the team-admin seam, style cascade and recruit
-hire database tests.
+hire database tests. `test:family-helper-tools` covers the copy a redrawn
+picture replaces (`family-helpers-db.test.ts`).

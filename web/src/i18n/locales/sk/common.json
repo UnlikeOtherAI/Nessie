@@ -1,8 +1,16 @@
 {
   "meta": {
     "homeTitle": "Nessie — Rozšírte svoj tím s AI zamestnancami",
-    "homeDescription": "Nessie dáva vášmu tímu AI zamestnancov, ktorí pracujú v tom istom chate ako vaši ľudia. Hľadajú nové zákazky, vyvíjajú softvér na vašich vlastných počítačoch, vedú váš marketing vo svojich prehliadačoch a odpovedajú zákazníkom z vašich dokumentov. Európska alternatíva k Slacku; podnikoví zákazníci ju môžu prevádzkovať aj na vlastnej infraštruktúre, s našou podporou. Na pripojenie vlastného počítača si nainštalujte Nessie Computer.",
+    "homeDescription": "Pracujte so svojím tímom a AI agentmi na jednom mieste. Používajte Nessie Cloud alebo hostujte Nessie na vlastnej infraštruktúre.",
     "pageTitle": "{{title}} — Nessie"
+  },
+  "hosting": {
+    "title": "Hostujte Nessie sami",
+    "free": "Celú platformu môžete sami hostovať bezplatne na osobné použitie a v organizáciách s konsolidovaným celosvetovým ročným obratom najviac 10 miliónov € (vrátane).",
+    "included": "Zahrnuté sú všetky funkcie bez obmedzenia počtu používateľov a agentov. Hradíte svoju infraštruktúru a služby, ktoré využívate.",
+    "commercial": "Nad 10 miliónov € potrebujete <licence>platenú ročnú komerčnú licenciu</licence>.",
+    "terms": "Nesmiete ponúkať konkurenčný komerčný produkt ani službu. Každá verzia sa po dvoch rokoch sprístupní pod licenciou Apache 2.0. <terms>Prečítajte si licenciu</terms>.",
+    "install": "Návod na inštaláciu"
   },
   "nav": {
     "label": "Hlavná navigácia",
@@ -167,7 +175,8 @@
     "privacy": "Ochrana súkromia",
     "terms": "Podmienky",
     "cookiePreferences": "Nastavenia cookies",
-    "copyright": "© {{year}} UnlikeOtherAI."
+    "copyright": "© {{year}} UnlikeOtherAI.",
+    "licence": "Licencia"
   },
   "pages": {
     "siteAgents": {
@@ -178,7 +187,7 @@
     "eu": {
       "navLabel": "Vyrobené v EÚ a miesto uloženia údajov",
       "title": "Vyrobené v EÚ a miesto, kde sú vaše údaje",
-      "summary": "Kde sa Nessie vyvíja, kde sú uložené vaše údaje a čo kontroluje podnikové nasadenie."
+      "summary": "Kde sa Nessie vyvíja, kde sú uložené vaše údaje a čo máte pod kontrolou pri vlastnom hostovaní."
     },
     "contact": {
       "navLabel": "Kontakt",

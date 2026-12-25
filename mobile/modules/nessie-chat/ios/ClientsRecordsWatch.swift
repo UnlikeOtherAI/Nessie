@@ -16,6 +16,8 @@ struct RecordsWatch: View {
   @State private var loaded = false
   @State private var error = ""
   @State private var agentError = ""
+  @State private var changed = false
+  @State private var agentsRead = false
   private var path: String { scope.profile + "/records/" + recordsSegment(recordID) + "/watch" }
   var body: some View {
     NavigationStack {
@@ -40,20 +42,23 @@ struct RecordsWatch: View {
             Text(recordsText("watch.messageMe")).tag("me")
             Text(recordsText("watch.tellAgent")).tag("agent")
           }
+          Text(recordsText(target == "me" ? "watch.messageHelp" : "watch.agentHelp"))
+            .font(.footnote).foregroundStyle(.secondary)
           if target == "agent" {
             if !agentError.isEmpty { RecordsProblem(message: agentError, retry: { await loadAgents() }) }
             Picker(recordsText("watch.agent"), selection: $agent) {
               Text(recordsText("watch.chooseAgent")).tag("")
               ForEach(agents,id: \.id) { Text($0.label).tag($0.id) }
             }.task { await loadAgents() }
+            if agentsRead && agents.isEmpty { Text(recordsText("watch.noAgents")) }
           }
           Text(recordsText(watch == .null ? "watch.startHelp" : "watch.fromNow"))
           Button(recordsText(watch == .null ? "watch.start" : !watch["enabled"].yes ? "watch.resume" : "watch.save")) {
             Task { await save(enabled: true) }
           }.disabled(schema == .null || (level == "custom" && (criteria.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
-            criteria.count > 2000)) || (target == "agent" && !agents.contains { $0.id == agent }))
+            criteria.count > 2000)) || (target == "agent" && !agents.contains { $0.id == agent }) || changed)
           if watch["enabled"].yes {
-            Button(recordsText("watch.pause")) { Task { await save(enabled: false) } }
+            Button(recordsText("watch.pause")) { Task { await save(enabled: false) } }.disabled(changed)
           }
         } else if error.isEmpty { ProgressView() }
       }.disabled(busy)
@@ -62,7 +67,7 @@ struct RecordsWatch: View {
     }.task { await load() }.interactiveDismissDisabled(busy)
   }
   @MainActor private func load() async {
-    loaded = false; error = ""
+    loaded = false; error = ""; changed = false
     do {
       watch = try await api.get(path)["watch"]
       if watch != .null {
@@ -70,16 +75,17 @@ struct RecordsWatch: View {
         target = watch["target"].text; agent = watch["agentId"].text
       }
       loaded = true
-    } catch { if !Task.isCancelled { self.error = recordsError(error) } }
+    } catch { if !Task.isCancelled { self.error = recordsText("watch.loadFailed") } }
   }
   @MainActor private func loadAgents() async {
-    agentError = ""; agents = []
+    agentError = ""; agents = []; agentsRead = false
     do {
       let eligible = try await api.get(path + "/targets")["agentIds"].items
       agents = try await api.get("/api/v1/agents").items.filter {
         $0["agentKind"].text == "shared" && eligible.contains($0["id"])
       }
-    } catch { if !Task.isCancelled { self.agentError = error.localizedDescription } }
+      agentsRead = true
+    } catch { if !Task.isCancelled { self.agentError = recordsText("watch.agentsFailed") } }
   }
   @MainActor private func save(enabled: Bool) async {
     guard !busy else { return }
@@ -97,7 +103,11 @@ struct RecordsWatch: View {
       }
       try await api.get(path,"PUT",body)
       dismiss()
-    } catch { self.error = recordsError(error) }
+    } catch {
+      let code = (error as? ChatFailure)?.code ?? ""
+      changed = ["CRM_WATCH_CHANGED", "CRM_SCHEMA_CHANGED", "CRM_AUTHORITY_CHANGED"].contains(code)
+      self.error = recordsText(changed ? "watch.changedElsewhere" : "watch.saveFailed")
+    }
   }
 }
 

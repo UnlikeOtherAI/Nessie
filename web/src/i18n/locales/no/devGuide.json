@@ -8,9 +8,9 @@
     "items": [
       "Åpne Arbeid under Dev og velg Arbeidsflyter. Start med en mal eller et tomt lerret. Trykk på et trinn for å redigere det. Lagre utkastet og publiser en versjon. Rediger planen for saken under avhengighetene.",
       "Åpne <strong>Dev</strong> i hovedsidemenyen, under <strong>Prosjekter</strong>. Den åpnes på <strong>Arbeid</strong>.",
-      "Devs meny har tre sider, <strong>Arbeid</strong>, <strong>Maskiner</strong> og <strong>Feilende CI</strong>, deretter <strong>Venter på deg</strong> og <strong>Saker som pågår</strong> med én rad per sak. Kodeøktene på datamaskinene dine står etter dem.",
+      "Devs meny har tre sider, <strong>Arbeid</strong>, <strong>Maskiner</strong> og <strong>Feilende CI</strong>, deretter <strong>Venter på deg</strong> og <strong>Saker som pågår</strong> med én rad per sak. T3 Code-øktene dine står under <strong>T3 Sessions</strong> etter dem; trykk for å åpne eller lukke listen.",
       "På en telefon åpnes Dev på menyen. Velg <strong>Arbeid</strong> eller en sak derfra.",
-      "En maskins egen side åpnes fra raden i <strong>Maskiner</strong>. Den har fanene <strong>Overvåking</strong>, <strong>Datamaskinøkter</strong> og <strong>Tilgjengelighet</strong>, og <strong>Sett alt arbeid på pause</strong> øverst."
+      "En maskins egen side åpnes fra raden i <strong>Maskiner</strong>. Den har fanene <strong>Overvåking</strong>, <strong>Datamaskinøkter</strong> og <strong>Tilgjengelighet</strong>, og <strong>Sett alt arbeid på pause</strong> øverst. <strong>Overvåking</strong> viser en graf over bruken av prosessor og grafikk de siste 60 sekundene; i telefon- og nettbrettappene kan du ta på grafen for å lese av et bestemt tidspunkt."
     ]
   },
   "before": {
@@ -29,10 +29,10 @@
       "<strong>Hver utvikler installerer den og logger inn selv.</strong> Nessie installerer ikke T3 Code, inneholder ingenting av den og erstatter den ikke.",
       "<strong>Nessie kobler seg til den utenfra, som en app</strong>, og bare når utvikleren velger det. Utvikleren godkjenner tilkoblingen i T3 Code og kan trekke den tilbake der.",
       "<strong>En tråd Nessie starter for en sak, er en vanlig T3 Code-tråd.</strong> Den vises i T3 Codes egne apper ved siden av utviklerens andre tråder.",
-      "Åpne den lokale T3 Code-økten i Dev for å lese tidligere meldinger, sende instruksjoner eller stoppe en kjøring. Du trenger ikke å logge inn på nytt.",
+      "Åpne den lokale T3 Code-økten i Dev for å lese tidligere meldinger, sende instruksjoner eller stoppe en kjøring. Du trenger ikke å logge inn på nytt. Rull opp i en T3 Code-økt for å laste inn eldre meldinger automatisk.",
       "<strong>Nessie leser bare trådene den selv har startet for saker.</strong> En utviklers andre T3 Code-tråder blir aldri listet opp eller lest i Nessie. Saken viser arbeidsgrenen og modellen fra siste kjøring. Fortsett i samme økt hvis tilkoblingen brytes. Hver gang du sender endringer, må de gjennomgås på nytt. Eieren av datamaskinen godkjenner hver forespørsel om oppsett separat. I Dev kan du bare lese tråder som er knyttet til saker."
     ],
-    "native": "Kodeøkter som Nessie Computer kjører selv, virker som før: de vises i de samme listene, og eieren svarer på dem på øktens egen side i Dev."
+    "native": "Dev viser T3 Code-økter. Kodeøkter som Nessie Computer kjører selv, virker som før: åpne dem fra saken sin eller fra samtalen som startet dem."
   },
   "work": {
     "title": "Se hvilke saker som utvikles",
@@ -43,7 +43,7 @@
       "Se på <strong>Venter på deg</strong> i menyen, eller stadiet <strong>Venter på deg</strong> i listen. Disse sakene venter på et svar bare du kan gi.",
       "Åpne en rad for å se utviklingen av den saken."
     ],
-    "allSessions": "Under listen viser <strong>Alle kodeøkter</strong> hver kodeøkt på datamaskinene du har tilgang til, også dem som er startet uten en sak.",
+    "allSessions": "Under saklisten viser <strong>T3 Sessions</strong> T3 Code-øktene dine fra alle datamaskiner som viser dem, med datamaskin, prosjektmerke, statusfarge, antall PR-er og modellikon for hver rad. Mens en datamaskin er frakoblet, ligger den siste listen fortsatt her.",
     "figure": {
       "alt": "Devs side Arbeid: en liste over saker med stadium, agenten og øktene som jobber med dem, og pull requesten. To saker øverst er merket Venter på deg.",
       "caption": "Arbeid lister sakene som utvikles. Saker som venter på deg, kommer først."
@@ -55,8 +55,9 @@
       "Åpne saken fra <strong>Arbeid</strong> eller fra Dev-menyen.",
       "Hvis en økt venter på deg, står det i et varsel øverst. For en T3 Code-økt trykker du på <strong>Svar i T3 Code</strong> og svarer der. For en Nessie Computer-økt trykker du på <strong>Svar på den</strong> for å svare på siden i Dev.",
       "Under <strong>Jobber med den</strong> er hver rad én kodeøkt: en <strong>Hovedøkt</strong>, en <strong>Gjennomgangsøkt</strong> eller en <strong>Hjelpeøkt</strong>, med tilstand, maskin og modell.",
-      "Åpne en T3 Code-økt for å lese hva den gjorde: instruksjonene dine, agentens meldinger og hvert verktøy den kjørte, med <strong>Vis utdata</strong> for resultatet. Trykk på <strong>Vis tidligere</strong> for eldre trinn.",
+      "Åpne en T3 Code-økt for å lese hva den gjorde: instruksjonene dine, agentens meldinger og hvert verktøy den kjørte, med <strong>Vis utdata</strong> for resultatet. Rull opp i en T3 Code-økt for å laste inn eldre meldinger automatisk.",
       "Vil du svare økten eller endre kursen, trykker du på <strong>Åpne i T3 Code</strong>.",
+      "<strong>Brukte tokener</strong> viser hva hver modell leste og skrev i T3 Code-øktene for denne saken, og hvor mange kjøringer som mislyktes eller startet på nytt. «Minst» betyr at en del av bruken ikke ble rapportert. Tallene krever en oppdatert Nessie Computer på maskinen som kjører T3 Code.",
       "<strong>Hva som har skjedd</strong> nederst lister sakens hendelser, nyeste først. <strong>Åpne saken</strong> og <strong>Åpne arbeidssamtalen</strong> øverst tar deg til saken på tavlen og til agentens samtale om den."
     ],
     "readOnly": "Øktsiden i Dev er en logg. Ingenting du gjør der, når økten; du svarer den i T3 Code.",
@@ -153,17 +154,17 @@
     "agentPicks": "Mer trenger ikke en agent. Den ser hvilke datamaskiner T3 Code kjører på og prosjektene i den, og velger selv prosjekt for hver sak; du skriver ikke inn prosjekt eller adresse for den."
   },
   "apps": {
-    "title": "Dev i iPhone- og iPad-appene",
-    "intro": "I iPhone- og iPad-appene åpner du fanen <strong>Mer</strong> og velger <strong>Dev</strong>. Den åpner på menyen sin (<strong>Arbeid</strong>, <strong>Maskiner</strong> og <strong>Feilende CI</strong>, så saker som venter på deg og saker som pågår), og du kan trekke ned på en hvilken som helst skjerm for å lese den på nytt.",
+    "title": "Dev i mobilappene",
+    "intro": "I mobilappene åpner du <strong>Mer</strong> og velger <strong>Dev</strong>. Den åpner på menyen sin (<strong>Arbeid</strong>, <strong>Maskiner</strong> og <strong>Feilende CI</strong>, så saker som venter på deg og saker som pågår), og du kan trekke ned på en hvilken som helst skjerm for å lese den på nytt.",
     "items": [
       "<strong>Arbeid</strong>: bytt mellom <strong>Pågår</strong> og <strong>Ferdig</strong>, og åpne en sak.",
       "En sak: les stadiet, kodeøktene og <strong>Hva som har skjedd</strong>, og velg plattform eller maskin under <strong>Hvor den kjører</strong>. Når en økt venter på deg, trykker du på <strong>Svar i T3 Code</strong>.",
       "Loggen til en økt: les hva en T3 Code-økt har gjort. For å svare på den trykker du på <strong>Åpne i T3 Code</strong>.",
       "<strong>Maskiner</strong>: les <strong>Kapasitet</strong> for teamets maskiner, datamaskinene dine og datamaskiner som er delt med deg, og se T3 Code-tilkoblingene.",
-      "En maskin: under <strong>Tilgjengelighet</strong> setter du hva maskinen er, timene for kodeøkter og bygg, <strong>Økter samtidig</strong> og <strong>Lån ut til teamet</strong>, eller du trykker på <strong>Sett alt arbeid på pause</strong> eller <strong>Gjenoppta arbeidet</strong>. Hvert valg lagres når du gjør det. Timene bruker tidssonen som vises under dagene."
+      "En maskin: under <strong>Tilgjengelighet</strong> setter du hva maskinen er, timene for kodeøkter og bygg, <strong>Økter samtidig</strong> og <strong>Lån ut til teamet</strong>, eller du trykker på <strong>Sett alt arbeid på pause</strong> eller <strong>Gjenoppta arbeidet</strong>. Hvert valg lagres når du gjør det. Timene bruker tidssonen som vises under dagene.",
+      "En kodeøkt: send en melding eller stopp den når tilkoblingen tillater det. En terminalskjerm kan leses, men ikke skrives i."
     ],
-    "pages": "På nettet, i iOS og på Android viser Dev økter og meldinger som er lagret på denne enheten mens forbindelsen gjenopprettes. Du kan sende meldinger igjen når Nessie har bekreftet tilgangen din.",
-    "android": "På Android åpner du Mer og velger Dev for å se saker, lese øktlogger eller endre når en maskin er tilgjengelig. Åpne en sak eller en kodeøkt fra Dev-menyen. Saker som venter på svar fra deg, vises først."
+    "pages": "På nettet, i iOS og på Android viser Dev økter og meldinger som er lagret på denne enheten mens forbindelsen gjenopprettes. Du kan sende meldinger igjen når Nessie har bekreftet tilgangen din. På iOS og Android kan du åpne Builderella for å se byggelogger eller DeepTest for å følge eksisterende saker."
   },
   "words": {
     "title": "Hva ordene betyr",
@@ -272,7 +273,7 @@
   },
   "organize": {
     "title": "Organiser T3 Code-økter",
-    "text": "Åpne ⋯ under Dev → Work → Alle kodeøkter for å feste, utsette, avslutte eller arkivere en økt. Grupper kan samle økter fra flere datamaskiner. Gjenopprett en økt fra arkivet. Menyen finnes også på økten, oppgaven og i loggen. Hovedøkten forblir åpen mens oppgaven pågår eller blir gjennomgått.",
+    "text": "Åpne ⋯ under Dev → Work → T3 Sessions for å feste, utsette, avslutte eller arkivere en økt. Grupper kan samle økter fra flere datamaskiner. Åpne Arkivert og velg Gjenopprett for å hente tilbake en økt. Menyen finnes også på økten, saken og i loggen. Hovedøkten forblir åpen mens saken pågår eller blir gjennomgått.",
     "availability": "I menyen på oppgaven og i loggen kan du avslutte, åpne på nytt, gruppere, arkivere og gjenopprette økten. Slå på Thread Groups i T3 Code under Innstillinger → Labs."
   },
   "deepTest": {

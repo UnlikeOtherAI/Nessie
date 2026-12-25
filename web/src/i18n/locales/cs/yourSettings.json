@@ -4,13 +4,15 @@
     "news": {
       "title": "Novinky a poznámky k vydání Nessie",
       "text": [
-        "Otevřete nabídku účtu a vyberte <strong>Novinky</strong>. Pokud máte nepřečtené novinky, zobrazí se jako první. Jinak se otevřou <strong>Poznámky k vydání</strong>. Rozbalte verzi a podívejte se, co se změnilo. Starší verze zobrazíte volbou <strong>Načíst další</strong>."
+        "Otevřete nabídku účtu a vyberte <strong>Novinky</strong>. Pokud máte nepřečtené novinky, zobrazí se jako první. Jinak se otevřou <strong>Poznámky k vydání</strong>. Rozbalte verzi a podívejte se, co se změnilo. Starší verze zobrazíte volbou <strong>Načíst další</strong>.",
+        "Na iPhonu, iPadu a Androidu se po aktualizaci aplikace jednou zobrazí novinky pro vaše zařízení. Přepínačem můžete automatické zobrazování vypnout. Chcete-li si novinky přečíst nebo zobrazování znovu zapnout, otevřete <strong>Novinky</strong> → <strong>Poznámky k vydání</strong>."
       ]
     },
     "where": {
       "title": "Kde to najdete",
       "text": [
-        "Otevřete nabídku účtu → <strong>Vaše nastavení</strong>."
+        "Otevřete nabídku účtu → <strong>Vaše nastavení</strong>.",
+        "Na iOS a Androidu vyberte tým a pak otevřete <strong>Správa</strong>. Pokud tuto položku nevidíte, najdete ji pod <strong>Více</strong>. O tom, která nastavení můžete měnit, rozhodují vaše oprávnění ve vybraném týmu."
       ],
       "items": [
         "<strong>Profil</strong> — jak vás vidí ostatní.",
@@ -24,6 +26,7 @@
       "title": "Změňte vzhled Nessie",
       "items": [
         "Otevřete <strong>Vaše nastavení</strong> → <strong>Vzhled</strong> → <strong>Barvy</strong> a vyberte <strong>Motiv</strong> pro svůj účet.",
+        "Motiv <strong>Klasický</strong> se řídí nastavením telefonu: v tmavém režimu má antracitové pozadí, ve světlém bílé.",
         "V části <strong>Styly</strong> zvolte <strong>Velikost textu</strong> nebo <strong>Styl navigace</strong>. <strong>Klasické</strong> zobrazuje konverzace agenta vedle chatu. <strong>Strom</strong> je uvádí pod agentem v levé nabídce a dokumenty otevírá jako strom.",
         "Pokud to aplikace podporuje, změňte v části <strong>Styly</strong> <strong>Ikonu aplikace</strong>.",
         "Jazyk Nessie změníte v nabídce účtu, kde zvolte <strong>Jazyk</strong>."

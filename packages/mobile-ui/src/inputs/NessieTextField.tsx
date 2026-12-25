@@ -3,9 +3,9 @@ import type { ReactNode } from 'react'
 import { TextInput, View } from 'react-native'
 import type { TextInputProps, ViewStyle } from 'react-native'
 import type { IconName } from '../theme/icons.generated'
-import { NessieIcon, NessiePressable, NessieText } from '../theme/primitives'
-import { useNessiePalette, useNessieStrings } from '../theme/theme'
-import { opacity, radius, size, space, typeScale } from '../theme/tokens.generated'
+import { NessieDivider, NessieIcon, NessiePressable, NessieText } from '../theme/primitives'
+import { useNessiePalette, useNessieStrings, useNessieType } from '../theme/theme'
+import { opacity, radius, size, space } from '../theme/tokens.generated'
 import type { Palette } from '../theme/tokens.generated'
 
 /** Internal: the frame every field shares — surface, border, and the focus and error states. */
@@ -88,6 +88,7 @@ export function NessieTextField(
 ) {
   const { placeholder, value, onChangeText, icon, isSecure = false, hasError = false, disabled, ...input } = props
   const palette = useNessiePalette()
+  const type = useNessieType()
   const strings = useNessieStrings()
   const [focused, setFocused] = useState(false)
   const [revealed, setRevealed] = useState(false)
@@ -107,7 +108,7 @@ export function NessieTextField(
         accessibilityLabel={placeholder}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
-        style={[typeScale.body, { flex: 1, paddingVertical: 0, color: palette.ink }]}
+        style={[type.body, { flex: 1, paddingVertical: 0, color: palette.ink }]}
       />
       {isSecure ? (
         <NessiePressable
@@ -133,7 +134,7 @@ export function NessieTextField(
 }
 
 /** Several lines of text that grow with what is written, between a least and a most number of lines. */
-export function NessieTextArea(props: {
+export function NessieTextArea(props: Pick<TextInputProps, 'autoCapitalize' | 'autoCorrect'> & {
   placeholder: string
   value: string
   onChangeText: (value: string) => void
@@ -144,12 +145,15 @@ export function NessieTextArea(props: {
 }) {
   const { minLines = 3, maxLines = 8, hasError = false } = props
   const palette = useNessiePalette()
+  const type = useNessieType()
   const [focused, setFocused] = useState(false)
-  const line = typeScale.body.lineHeight
+  const line = type.body.lineHeight
   return (
     <View style={[fieldChrome(palette, { focused, hasError, disabled: props.disabled }), { alignItems: 'flex-start' }]}>
       <TextInput
         multiline
+        autoCapitalize={props.autoCapitalize}
+        autoCorrect={props.autoCorrect}
         value={props.value}
         onChangeText={props.onChangeText}
         placeholder={props.placeholder}
@@ -162,7 +166,7 @@ export function NessieTextArea(props: {
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         style={[
-          typeScale.body,
+          type.body,
           {
             flex: 1,
             minHeight: line * minLines + space.s24,
@@ -176,6 +180,57 @@ export function NessieTextArea(props: {
   )
 }
 
+/**
+ * One line of a letter's heading, or of any page that is edited in place: a muted label, then the
+ * value, over a rule. It has no box and runs to the edges of the page. Give it a `value` to type, or
+ * children for what stands after the label when it is not text to type: a fact, or a menu. Long text
+ * wraps and the line grows; the keyboard's action key leaves it, so the value never holds a line break.
+ */
+export function NessieInlineField(
+  props: Pick<TextInputProps, 'keyboardType' | 'autoCapitalize' | 'autoComplete' | 'autoCorrect'> & {
+    label: string
+    onFocusChange?: (focused: boolean) => void
+    disabled?: boolean
+  } & ({ value: string; onChangeText: (value: string) => void } | { children: ReactNode }),
+) {
+  const palette = useNessiePalette()
+  const type = useNessieType()
+  return (
+    <View style={{ paddingHorizontal: space.s16 }}>
+      <View style={{ minHeight: size.controlRegular, flexDirection: 'row', gap: space.s8 }}>
+        <NessieText color="inkMuted" numberOfLines={1} style={{ paddingVertical: space.s12 }}>
+          {props.label}
+        </NessieText>
+        {'value' in props ? (
+          <TextInput
+            multiline
+            scrollEnabled={false}
+            submitBehavior="blurAndSubmit"
+            returnKeyType="next"
+            value={props.value}
+            onChangeText={(value) => props.onChangeText(value.replace(/[\r\n]+/g, ' '))}
+            keyboardType={props.keyboardType}
+            autoCapitalize={props.autoCapitalize}
+            autoComplete={props.autoComplete}
+            autoCorrect={props.autoCorrect}
+            selectionColor={palette.link}
+            cursorColor={palette.link}
+            editable={!props.disabled}
+            accessibilityLabel={props.label}
+            onFocus={() => props.onFocusChange?.(true)}
+            onBlur={() => props.onFocusChange?.(false)}
+            // The space above and below the words is the field's own, so a tap there starts it too.
+            style={[type.body, { flex: 1, padding: 0, paddingVertical: space.s12, color: palette.ink }]}
+          />
+        ) : (
+          <View style={{ flex: 1, paddingVertical: space.s12 }}>{props.children}</View>
+        )}
+      </View>
+      <NessieDivider />
+    </View>
+  )
+}
+
 /** The search field above a list. It filters as the person types; the list below shows the result. */
 export function NessieSearchField(props: {
   value: string
@@ -185,6 +240,7 @@ export function NessieSearchField(props: {
   onSubmit?: () => void
 }) {
   const palette = useNessiePalette()
+  const type = useNessieType()
   const strings = useNessieStrings()
   const placeholder = props.placeholder ?? strings.search
   return (
@@ -212,7 +268,7 @@ export function NessieSearchField(props: {
         autoCapitalize="none"
         returnKeyType="search"
         onSubmitEditing={props.onSubmit}
-        style={[typeScale.body, { flex: 1, paddingVertical: space.s6, color: palette.ink }]}
+        style={[type.body, { flex: 1, paddingVertical: space.s6, color: palette.ink }]}
       />
       {props.value.length > 0 ? (
         <NessiePressable

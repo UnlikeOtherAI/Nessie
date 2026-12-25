@@ -131,7 +131,8 @@ test('a state-transition heartbeat aborts a stale in-flight request and sends th
 
 test('PresenceProvider forwards the AbortSignal and cancels in-flight heartbeats on cleanup', () => {
   const provider = source('../src/providers/PresenceProvider.tsx')
-  assert.match(provider, /apiClient\.post\('\/api\/v1\/identity\/presence\/heartbeat', body, undefined, undefined, options\)/)
+  assert.match(provider,
+    /apiClient\.post\('\/api\/v1\/identity\/presence\/heartbeat', body, undefined, undefined, options\)/)
   assert.match(provider, /controller\.send\(localStateRef\.current === 'online', 'interval'\)/)
   assert.match(provider, /heartbeatRef\.current\?\.send\(localState === 'online', 'transition'\)/)
   assert.match(provider, /controller\.cancel\(\)/)

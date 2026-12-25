@@ -3,14 +3,17 @@
   "greeting": {
     "morning": "Dobré ráno, {{name}}",
     "afternoon": "Dobré odpoledne, {{name}}",
-    "evening": "Dobrý večer, {{name}}"
+    "evening": "Dobrý večer, {{name}}",
+    "child": "Ahoj, {{name}}"
   },
   "greetingAlone": {
     "morning": "Dobré ráno",
     "afternoon": "Dobré odpoledne",
-    "evening": "Dobrý večer"
+    "evening": "Dobrý večer",
+    "child": "Ahoj"
   },
   "subtitle": "{{date}} · {{family}}",
+  "me": "Já",
   "card": {
     "loading": "Chystáme to…",
     "failed": "Tohle se nenačetlo.",
@@ -20,7 +23,24 @@
     "label": "Zeptat se Nessie",
     "placeholder": "Zeptejte se Nessie na cokoli…",
     "button": "Zeptat se",
-    "failed": "Nessie zprávu nedostala. Zkuste to znovu."
+    "failed": "Nessie zprávu nedostala. Zkuste to znovu.",
+    "photo": "Přidat fotku",
+    "photoLine": "Podívej se prosím na tuhle fotku.",
+    "photoAdded": "Přidaná fotka: {{name}}",
+    "photoRemove": "Odebrat"
+  },
+  "forYou": {
+    "title": "K vyřízení",
+    "setup": "Nastavení ještě není hotové.",
+    "finish": "Dokončit",
+    "more_one": "Zobrazit {{count}} další",
+    "more_few": "Zobrazit {{count}} další",
+    "more_many": "Zobrazit {{count}} dalšího",
+    "more_other": "Zobrazit {{count}} dalších",
+    "readFailed": "Nepodařilo se označit jako přečtené.",
+    "jobFrom": "Nový úkol ({{name}})",
+    "job": "Nový úkol",
+    "jobDue": "Úkol má termín"
   },
   "rules": {
     "line": "Rodiče nastavili pomocníkům pár pravidel.",
@@ -29,7 +49,10 @@
   "today": {
     "title": "Dnes",
     "week": "Celý týden",
+    "day": "Můj den",
     "empty": "Dnes nic není.",
+    "tomorrow": "Zítra",
+    "add": "Přidat něco na dnešek",
     "connect": "Připojte si kalendář a uvidíte tu svoje plány."
   },
   "helpers": {
@@ -39,7 +62,18 @@
   "childHelpers": {
     "title": "Tvoji pomocníci",
     "nessie": "Na všechno ostatní",
-    "failed": "{{name}} se neotevřel. Zkus to znovu."
+    "failed": "{{name}} se neotevřel. Zkus to znovu.",
+    "asleep": {
+      "today": "Pomocníci spí do {{time}}.",
+      "tomorrow": "Pomocníci spí do zítřka do {{time}}.",
+      "later": "Pomocníci spí. Vrátí se: {{day}} v {{time}}."
+    }
+  },
+  "jobs": {
+    "title": "Tvoje úkoly",
+    "progress": "{{done}} z {{total}}",
+    "empty": "Dnes žádné úkoly.",
+    "allDone": "Pro dnešek hotovo."
   },
   "lists": {
     "shopping": "Nákupní seznam",
@@ -47,6 +81,8 @@
     "open": "Otevřít",
     "all": "Všechny seznamy",
     "add": "Přidat něco…",
+    "addChild": "Přidat na nákupní seznam…",
+    "added": "„{{title}}“ je na seznamu.",
     "shoppingEmpty": "Nic nechybí.",
     "toDoEmpty": "Žádné úkoly.",
     "refused": {
@@ -58,6 +94,7 @@
   "children": {
     "title": "Děti",
     "onlyParents": "Vidí jen rodiče",
+    "jobs": "Úkoly: {{done}} z {{total}}",
     "today_one": "Dnes {{count}} chat · poslední: {{helpers}}",
     "today_few": "Dnes {{count}} chaty · poslední: {{helpers}}",
     "today_many": "Dnes {{count}} chatu · poslední: {{helpers}}",

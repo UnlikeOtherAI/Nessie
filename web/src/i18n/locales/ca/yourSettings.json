@@ -4,13 +4,15 @@
     "news": {
       "title": "Novetats i notes de la versió de Nessie",
       "text": [
-        "Obriu el menú del compte i trieu <strong>Novetats</strong>. Si teniu novetats pendents de llegir, es mostren primer. Si no, s’obren les <strong>Notes de la versió</strong>. Obriu una versió per veure què ha canviat i trieu <strong>Carrega’n més</strong> per veure versions anteriors."
+        "Obriu el menú del compte i trieu <strong>Novetats</strong>. Si teniu novetats pendents de llegir, es mostren primer. Si no, s’obren les <strong>Notes de la versió</strong>. Obriu una versió per veure què ha canviat i trieu <strong>Carrega’n més</strong> per veure versions anteriors.",
+        "A l’iPhone, l’iPad i l’Android, els canvis per al dispositiu es mostren un cop després d’actualitzar l’aplicació. Desactiveu la visualització automàtica amb l’interruptor. Per llegir les notes o tornar-la a activar, obriu <strong>Novetats</strong> → <strong>Notes de la versió</strong>."
       ]
     },
     "where": {
       "title": "On trobar-ho",
       "text": [
-        "Obre el menú del compte → <strong>La teva configuració</strong>."
+        "Obre el menú del compte → <strong>La teva configuració</strong>.",
+        "A iOS i Android, tria l’equip abans d’obrir <strong>Admin</strong>. Si no veus aquesta opció, cerca-la a <strong>Més</strong>. Els teus permisos en aquest equip determinen quins paràmetres pots canviar."
       ],
       "items": [
         "<strong>Perfil</strong> — com apareixes.",
@@ -24,6 +26,7 @@
       "title": "Canvia l’aspecte de Nessie",
       "items": [
         "Obre <strong>La teva configuració</strong> → <strong>Aparença</strong> → <strong>Colors</strong> per triar un <strong>Tema</strong> per al teu compte.",
+        "El tema <strong>Classic</strong> segueix el mode del telèfon: fons gris carbó en mode fosc i blanc en mode clar.",
         "A <strong>Estils</strong>, tria la <strong>Mida del text</strong> o l’<strong>Estil de navegació</strong>. <strong>Clàssic</strong> mostra les converses d’un agent al costat del xat. <strong>Arbre</strong> les mostra sota l’agent al menú de l’esquerra i obre els documents com un arbre.",
         "Quan l’aplicació ho admeti, canvia la <strong>Icona de l’aplicació</strong> a <strong>Estils</strong>.",
         "Per canviar l’idioma de Nessie, obre el menú del compte i tria <strong>Idioma</strong>."

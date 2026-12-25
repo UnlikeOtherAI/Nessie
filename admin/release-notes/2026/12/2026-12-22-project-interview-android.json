@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "android",
+  "title": "Project interviews and clearer question cards on Android",
+  "changes": [
+    "A project's Overview shows Needs your action, with the tickets that stopped moving, and offers the project interview.",
+    "Question cards show the agent's message and the explanation under each option.",
+    "A card with one question can be answered with one tap."
+  ]
+}

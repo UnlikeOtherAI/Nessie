@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { FinanceCashAreaSchema } from '@nessie/schemas/finance-cash'
 import { makeMe } from '../live-entitlements/data'
+import { LeaveGuardProvider } from '../../src/providers/LeaveGuardProvider'
 import { NavigationFixtureFrame } from '../support/NavigationFixtureFrame'
 import { CashListEditor } from '../../src/components/features/finance/cash/CashListEditor'
 import { CashWorkspace } from '../../src/components/features/finance/cash/CashWorkspace'
@@ -11,10 +12,17 @@ import { BankWorkspace } from '../../src/components/features/finance/bank/BankWo
 import { GeneralLedgerWorkspace } from '../../src/components/features/finance/general-ledger/GeneralLedgerWorkspace'
 import { CashRecoveryAttention } from '../../src/components/features/finance/cash/CashRecoveryAttention'
 import { CashOperationLookup } from '../../src/components/features/finance/cash/CashOperationLookup'
+import { FinanceComplianceDashboard } from '../../src/components/features/finance/compliance/FinanceComplianceDashboard'
+import { FinanceEntityStrip } from '../../src/components/features/finance/entities/FinanceEntityStrip'
+import { PayrollPeople } from '../../src/components/features/finance/payroll/People'
+import type { PayrollSession } from '../../src/components/features/finance/payroll/shared'
+import { ActiveFinanceEntityProvider } from '../../src/facades/finance-entities/active-entity'
+import { PageBody } from '../../src/components/shared/PageBody'
 import { activateTeamContent } from '../../src/lib/team-content-context'
 import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import '../../src/styles.css'
+import '../../src/components/features/finance/finance-controls.css'
 
 if (!import.meta.env.DEV || !['localhost', '127.0.0.1'].includes(location.hostname)) throw Error('Local fixture only')
 const me = makeMe()
@@ -23,15 +31,52 @@ const scope = { organizationId: me.context.organizationId, teamId: me.context.te
 activateTeamContent({ apiOrigin: location.origin, userId: me.user.id, ...scope })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const today = '2026-11-03'
+const businesses = ['Cedar Studio', 'North Harbour Restoration and Conservation'].map((name, index) => ({
+  ...scope, id: index ? '25b7cd8e-9a4d-4e15-b265-aac0315879d3' : me.user.id, name, legalName: name, slug: 'office-' + index,
+  bookKey: 'office-' + index, entityKind: 'company', countryCode: 'GB', currency: 'GBP', legalForm: null,
+  companyRegistrationNumber: null, taxId: null, vatNumber: null, vatRegistered: false, fiscalYearStartMonth: 1,
+  fiscalYearStartDay: 1, reportingTimezone: 'Europe/London', isDefault: !index, archivedAt: null,
+  createdAt: today + 'T00:00:00Z', updatedAt: today + 'T00:00:00Z',
+}))
+const payroll = {
+  home: { ...scope, employers: businesses, allowedCommands: ['employee'],
+    employees: businesses.map(({ id }, index) => ({
+      id, employerId: id, employeeNumber: 'P00' + index, payslipName: index ? 'Leon Gray' : 'Jo Reed',
+      terms: [{ jobTitle: index ? 'Operations manager' : 'Designer' }],
+    })) },
+  canUse: () => true, refresh: () => {},
+} as unknown as PayrollSession
 const client = { get: async (path: string) => {
   const { pathname, searchParams: params } = new URL(path, location.origin)
   const area = params.get('area')
+  if (pathname.endsWith('/entities')) return { ...scope, entities: businesses, defaultEntityId: me.user.id }
+  if (pathname.endsWith('/compliance/dashboard')) return {
+    ...scope, asOfDate: today, monitors: [], recentChanges: [],
+    obligations: params.has('entityId') ? [{
+      ...scope, id: me.user.id, entityId: params.get('entityId'),
+      entityName: businesses.find(entity => entity.id === params.get('entityId'))?.name,
+      currency: 'GBP', category: 'vat', obligationCode: 'vat', cadence: 'quarterly', periodKey: '2026-Q3',
+      periodStart: '2026-07-01', periodEnd: '2026-09-30', exportDialect: null, source: 'statutory_seed',
+      adjustedBy: null, adjustmentReason: null, nextReminderAt: null, lastRemindedAt: null,
+      submittedAt: null, submissionReference: null, notes: null,
+      createdAt: today + 'T00:00:00Z', updatedAt: today + 'T00:00:00Z',
+      title: 'Quarterly VAT return', countryCode: 'GB', authority: 'HMRC', status: 'overdue',
+      exportFormat: 'xml', daysRemaining: -2, dueDate: '2026-11-01', statutoryDueDate: '2026-11-01',
+      reminderDaysBefore: [7],
+    }] : [],
+    summary: { overdueCount: params.has('entityId') ? 1 : 0, dueWithin30DaysCount: 0, upcomingCount: 0, submittedCount: 0,
+      activeMonitorsCount: 0, unacknowledgedChangesCount: 0 },
+  }
+  if (pathname.endsWith('/compliance/catalogue')) return { countries: [
+    { countryCode: 'GB', countryName: 'United Kingdom', currency: 'GBP', taxAuthority: 'HMRC', exports: [], registers: [] },
+    { countryCode: 'DE', countryName: 'Germany', currency: 'EUR', taxAuthority: 'BZSt', exports: [], registers: [] },
+  ].filter(row => !params.get('countryCode') || params.get('countryCode') === row.countryCode) }
   if (pathname === '/api/v1/finance/cash') {
     const status = params.get('receiptStatus')
     const selectedReceiptStatus = status === 'auto' ? 'unposted' : status
     return { ...scope, area, read: true, write: true, reconcile: true, preferredCurrency: 'GBP', page: 1,
       total: area === 'receipts' ? 1 : 0, ...(selectedReceiptStatus && { selectedReceiptStatus }),
-      rows: area === 'receipts' ? [{ id: me.user.id, title: 'Printing', receiptStatus: selectedReceiptStatus ?? 'posted',
+      rows: area === 'receipts' ? [{ id: me.user.id, title: 'Printing', date: today, receiptStatus: selectedReceiptStatus ?? 'posted',
         amount: '9.00', currency: 'GBP' }] : [] }
   }
   if (pathname.endsWith('/labels')) return { ...scope, write: true, labels: [] }
@@ -55,7 +100,10 @@ const CashList = () => {
   const { cashArea } = useParams()
   return cashArea === 'reconciliation' ? <BankWorkspace /> : <CashWorkspace area={FinanceCashAreaSchema.parse(cashArea)} />
 }
-const router = createHashRouter([{ element: <NavigationFixtureFrame />, children: [
+const router = createHashRouter([{ element: <LeaveGuardProvider><NavigationFixtureFrame /></LeaveGuardProvider>, children: [
+  { path: '/finance/live', element: <ActiveFinanceEntityProvider><PageBody><FinanceEntityStrip /></PageBody></ActiveFinanceEntityProvider> },
+  { path: '/finance/live/compliance', element: <FinanceComplianceDashboard /> },
+  { path: '/finance/live/payroll/people', element: <PayrollPeople session={payroll} /> },
   { path: '/finance/live/cash/:cashArea', element: <CashList /> },
   { path: '/finance/live/cash/:cashArea/edit/:cashAction', element: <CashListEditor /> },
   { path: '/finance/live/cash/operations', element: <CashOperationLookup /> },

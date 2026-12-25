@@ -47,6 +47,7 @@ always-present system prompt. They import no scripts or executable assets.
 | Project management | [project-management/SKILL.md](project-management/SKILL.md) |
 | T3 Code MCP | [t3-mcp/SKILL.md](t3-mcp/SKILL.md) |
 | CTO onboarding | [cto-onboarding/SKILL.md](cto-onboarding/SKILL.md) |
+| Grill me (a whole project) | [grill-me/SKILL.md](grill-me/SKILL.md) |
 | Grill with docs | [grill-with-docs/SKILL.md](grill-with-docs/SKILL.md) |
 | To spec | [to-spec/SKILL.md](to-spec/SKILL.md) |
 | To tickets | [to-tickets/SKILL.md](to-tickets/SKILL.md) |
@@ -65,7 +66,7 @@ always-present system prompt. They import no scripts or executable assets.
 The corpus was authored for Nessie, with product claims checked against Git
 revision `1e389a88c` on 2026-10-12, including the dynamically authorised
 DeepCRM operation catalog. It uses the repository's
-[FSL-1.1-ALv2 licence](../../LICENSE), copyright 2026 UnlikeOtherAI. No text
+[Nessie Source License 1.0](../../LICENSE), copyright 2026 UnlikeOtherAI. No text
 from installed skills, hidden prompts or third-party skill packages is
 redistributed here.
 
@@ -119,7 +120,7 @@ changes do not require unrelated builds or a live provider write. Changes to
 product behavior need their focused server or UI verification separately.
 
 Wireframe authoring defaults to **Available** after content review and publication.
-Document-capable agents and the private wireframe designer discover its metadata
+Document-capable agents and the private Web Designer discover its metadata
 through the existing skill catalogue; they read the guide on demand. Explicit
 skill exclusions and document permissions still apply. Source updates seed only
 missing drafts and never publish or replace a retained slug.

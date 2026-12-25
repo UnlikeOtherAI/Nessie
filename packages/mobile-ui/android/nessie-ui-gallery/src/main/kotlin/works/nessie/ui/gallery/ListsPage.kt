@@ -5,17 +5,22 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.painter.ColorPainter
+import androidx.compose.ui.text.font.FontFamily
+import works.nessie.ui.LocalNessiePalette
 import works.nessie.ui.NessieAvatarShape
-import works.nessie.ui.NessieCalendarGrid
-import works.nessie.ui.NessieTrendChart
 import works.nessie.ui.NessieChoiceKind
 import works.nessie.ui.NessieChoiceRow
 import works.nessie.ui.NessieDataCell
 import works.nessie.ui.NessieDataRow
+import works.nessie.ui.NessieFace
 import works.nessie.ui.NessieIconName
 import works.nessie.ui.NessieLink
 import works.nessie.ui.NessieListRow
 import works.nessie.ui.NessieListSection
+import works.nessie.ui.NessiePictureGrid
+import works.nessie.ui.NessiePictureState
+import works.nessie.ui.NessiePictureTile
 import works.nessie.ui.NessiePill
 import works.nessie.ui.NessieRowAccessory
 import works.nessie.ui.NessieRowLayout
@@ -24,6 +29,8 @@ import works.nessie.ui.NessieSection
 import works.nessie.ui.NessieSectionHeader
 import works.nessie.ui.NessieSectionStyle
 import works.nessie.ui.NessieSelectionMark
+import works.nessie.ui.NessieStage
+import works.nessie.ui.NessieStageTag
 import works.nessie.ui.NessieSwipeAction
 import works.nessie.ui.NessieSwipeRow
 import works.nessie.ui.NessieSwitchRow
@@ -41,15 +48,6 @@ internal fun ListsPage() {
     var plan by remember { mutableStateOf("team") }
     var chosen by remember { mutableStateOf(listOf("Mon", "Wed")) }
     var expanded by remember { mutableStateOf(true) }
-    var event by remember { mutableStateOf("") }
-    Specimen("NessieCalendarGrid", "Shared hours, selectable overlapping events and availability.") {
-        NessieCalendarGrid(calendarTicks, calendarLanes { event = it })
-        if (event.isNotEmpty()) NessieText(event)
-    }
-    Specimen("NessieTrendChart", "A shared numeric scale with readable values.") {
-        NessieTrendChart("Closed tickets", trendSeries, trendPoints)
-        trendValues.forEach { (day, value) -> NessieValueRow(day, value.toString()) }
-    }
     Specimen("NessieSection · Grouped", "Rows on a card. For settings, forms and details.", bleeds = true) {
         NessieSection(title = "Account", footer = "A footer explains what the group does, in a sentence.") {
             NessieListRow(
@@ -126,6 +124,11 @@ internal fun ListsPage() {
             )
             NessieListRow("Chosen", accessory = NessieRowAccessory.Check, isSelected = true, onClick = noop)
             NessieListRow("Not tappable", subtitle = "No action: the row is information.")
+            NessieListRow(
+                "With a stage", subtitle = "Named under the text, in its own colour.",
+                stageTag = NessieStageTag("Prospect", NessieStage(face = NessieFace.SmilePlus, tone = NessieTone.Info)),
+                onClick = noop,
+            )
         }
     }
     Specimen(
@@ -175,10 +178,24 @@ internal fun ListsPage() {
             )
         }
     }
+    Specimen("NessiePictureGrid · NessiePictureTile", "Pictures to choose from.") {
+        val pictures = listOf(
+            "Harbour" to NessiePictureState.Ready(ColorPainter(LocalNessiePalette.current.accent)),
+            "Workshop" to NessiePictureState.Loading,
+            "Old logo" to NessiePictureState.Failed,
+        )
+        NessiePictureGrid(pictures) { (name, picture), modifier ->
+            NessiePictureTile(name, picture, {}, modifier, isSelected = name == "Harbour")
+        }
+    }
     Specimen("NessieChoiceRow", "One of several, or any number of several.", bleeds = true) {
         NessieSection(title = "One", style = NessieSectionStyle.Plain) {
             NessieChoiceRow("Personal", plan == "personal", { plan = "personal" }, detail = "Only you.")
             NessieChoiceRow("Team", plan == "team", { plan = "team" }, detail = "Everyone in this team.")
+            NessieChoiceRow("Organisation", false, {}, detail = "Every team.",
+                lockedReason = "Only an owner can share this far.")
+            NessieChoiceRow("Serif", plan == "serif", { plan = "serif" }, detail = "A sample in its own font.",
+                titleFontFamily = FontFamily.Serif)
         }
         NessieSection(title = "Several", style = NessieSectionStyle.Plain) {
             for (day in days) {

@@ -8,9 +8,9 @@
     "items": [
       "In Dev, apri Lavoro e scegli Flussi di lavoro. Inizia con un modello o una tela vuota. Tocca un passaggio per modificarlo. Salva la bozza e pubblica una versione. Modifica il piano del ticket nelle sue dipendenze.",
       "Apri <strong>Dev</strong> nella barra laterale principale, sotto <strong>Progetti</strong>. Si apre su <strong>Lavoro</strong>.",
-      "Il menu di Dev ha tre pagine, <strong>Lavoro</strong>, <strong>Macchine</strong> e <strong>Controlli CI non riusciti</strong>, poi <strong>Aspetta te</strong> e <strong>Ticket in corso</strong> con una riga per ticket. Dopo sono elencate le sessioni di programmazione sui tuoi computer.",
+      "Il menu di Dev ha tre pagine, <strong>Lavoro</strong>, <strong>Macchine</strong> e <strong>Controlli CI non riusciti</strong>, poi <strong>Aspetta te</strong> e <strong>Ticket in corso</strong> con una riga per ticket. Dopo ci sono le tue sessioni T3 Code sotto <strong>Sessioni T3</strong>; premi per aprire o chiudere l’elenco.",
       "Sul telefono, Dev si apre sul suo menu. Scegli da lì <strong>Lavoro</strong> o un ticket.",
-      "La pagina di una macchina si apre dalla sua riga in <strong>Macchine</strong>. Ha le schede <strong>Monitoraggio</strong>, <strong>Sessioni dei computer</strong> e <strong>Disponibilità</strong>, e in alto <strong>Metti in pausa tutto il lavoro</strong>."
+      "La pagina di una macchina si apre dalla sua riga in <strong>Macchine</strong>. Ha le schede <strong>Monitoraggio</strong>, <strong>Sessioni dei computer</strong> e <strong>Disponibilità</strong>, e in alto <strong>Metti in pausa tutto il lavoro</strong>. <strong>Monitoraggio</strong> mostra in un grafico l’uso del processore e della scheda grafica negli ultimi 60 secondi; nelle app per telefono e tablet, tocca il grafico per leggere un momento preciso."
     ]
   },
   "before": {
@@ -29,10 +29,10 @@
       "<strong>Ogni sviluppatore lo installa e accede da sé.</strong> Nessie non installa T3 Code, non ne contiene alcuna parte e non lo sostituisce.",
       "<strong>Nessie vi si collega dall’esterno, come app</strong>, e solo quando lo sceglie lo sviluppatore. Lo sviluppatore approva il collegamento in T3 Code e può revocarlo da lì.",
       "<strong>Un thread che Nessie avvia per un ticket è un normale thread di T3 Code.</strong> Compare nelle app di T3 Code accanto agli altri thread dello sviluppatore.",
-      "In Dev, apri la tua sessione locale di T3 Code per leggere i messaggi precedenti, inviare istruzioni o interrompere un’esecuzione. Non devi accedere di nuovo.",
+      "In Dev, apri la tua sessione locale di T3 Code per leggere i messaggi precedenti, inviare istruzioni o interrompere un’esecuzione. Non devi accedere di nuovo. Scorri verso l’alto in una sessione di T3 Code per caricare automaticamente i messaggi precedenti.",
       "<strong>Nessie legge solo i thread che ha avviato per i ticket.</strong> Gli altri thread di T3 Code di uno sviluppatore non vengono mai elencati né letti in Nessie. Il ticket mostra il ramo di lavoro e il modello usato nell’ultima esecuzione. Se la connessione si interrompe, riprendi la stessa sessione. Ogni invio di modifiche annulla la revisione precedente. Il proprietario del computer approva ogni richiesta di configurazione separatamente. In Dev, le conversazioni dei ticket sono di sola lettura."
     ],
-    "native": "Le sessioni di programmazione eseguite da Nessie Computer funzionano come prima: compaiono negli stessi elenchi e il proprietario risponde dalla loro pagina in Dev."
+    "native": "Dev elenca le sessioni T3 Code. Le sessioni di programmazione eseguite da Nessie Computer funzionano come prima: apri una di esse dal relativo ticket o dalla conversazione che l’ha avviata."
   },
   "work": {
     "title": "Vedere quali ticket sono in sviluppo",
@@ -43,7 +43,7 @@
       "Guarda <strong>Aspetta te</strong> nel menu, o la fase <strong>Aspetta te</strong> nell’elenco. Quei ticket aspettano una risposta che puoi dare solo tu.",
       "Apri una riga per vedere lo sviluppo di quel ticket."
     ],
-    "allSessions": "Sotto l’elenco, <strong>Tutte le sessioni di programmazione</strong> mostra ogni sessione di programmazione sui computer che puoi raggiungere, comprese quelle avviate senza ticket.",
+    "allSessions": "Sotto l’elenco dei ticket, <strong>Sessioni T3</strong> mostra le tue sessioni T3 Code da ogni computer che le espone, con computer, badge del progetto, colore dello stato, numero di PR e icona del modello per ogni riga. Quando un computer è offline, il suo ultimo elenco resta qui.",
     "figure": {
       "alt": "La pagina Lavoro di Dev: un elenco di ticket con la fase, l’agente e le sessioni che ci lavorano e la pull request. Due ticket in alto sono contrassegnati Aspetta te.",
       "caption": "Lavoro elenca i ticket in sviluppo. Quelli che aspettano te vengono prima."
@@ -55,8 +55,9 @@
       "Apri il ticket da <strong>Lavoro</strong> o dal menu di Dev.",
       "Se una sessione ti aspetta, un avviso in alto lo dice. Per una sessione T3 Code, premi <strong>Rispondi in T3 Code</strong> e rispondi lì. Per una sessione di Nessie Computer, premi <strong>Rispondi</strong> per rispondere dalla sua pagina in Dev.",
       "In <strong>Chi ci sta lavorando</strong>, ogni riga è una sessione di programmazione: una <strong>Sessione principale</strong>, una <strong>Sessione di revisione</strong> o una <strong>Sessione di supporto</strong>, con stato, macchina e modello.",
-      "Apri una sessione T3 Code per leggere cosa ha fatto: le tue istruzioni, i messaggi dell’agente e ogni strumento eseguito, con <strong>Mostra output</strong> per il risultato. Premi <strong>Mostra precedenti</strong> per i passaggi più vecchi.",
+      "Apri una sessione T3 Code per leggere cosa ha fatto: le tue istruzioni, i messaggi dell’agente e ogni strumento eseguito, con <strong>Mostra output</strong> per il risultato. Scorri verso l’alto in una sessione di T3 Code per caricare automaticamente i messaggi precedenti.",
       "Per rispondere alla sessione o cambiarne la rotta, premi <strong>Apri in T3 Code</strong>.",
+      "<strong>Token usati</strong> mostra quanto ha letto e scritto ogni modello nelle sessioni di T3 Code di questo ticket e quante esecuzioni non sono riuscite o sono ripartite. «Almeno» significa che una parte dell’uso non è stata comunicata. Per avere i dati serve un Nessie Computer aggiornato sulla macchina che esegue T3 Code.",
       "<strong>Cosa è successo</strong>, in fondo, elenca gli eventi del ticket, i più recenti per primi. <strong>Apri ticket</strong> e <strong>Apri conversazione di lavoro</strong>, in alto, ti portano al ticket sulla sua bacheca e alla conversazione dell’agente al riguardo."
     ],
     "readOnly": "La pagina della sessione in Dev è un registro. Nulla di ciò che fai lì raggiunge la sessione; le rispondi in T3 Code.",
@@ -153,17 +154,17 @@
     "agentPicks": "A un agente non serve altro. Vede su quali computer gira il tuo T3 Code e quali progetti contiene, e sceglie da sé il progetto per ogni ticket; non gli indichi né un progetto né un indirizzo."
   },
   "apps": {
-    "title": "Dev nelle app per iPhone e iPad",
-    "intro": "Nelle app per iPhone e iPad apri la scheda <strong>Altro</strong> e scegli <strong>Dev</strong>. Si apre sul suo menu (<strong>Lavoro</strong>, <strong>Macchine</strong> e <strong>Controlli CI non riusciti</strong>, poi i ticket che aspettano te e i ticket in corso), e su qualsiasi schermata puoi trascinare verso il basso per rileggerla.",
+    "title": "Dev nelle app per telefono",
+    "intro": "Nelle app per telefono, apri <strong>Altro</strong> e scegli <strong>Dev</strong>. Si apre sul suo menu (<strong>Lavoro</strong>, <strong>Macchine</strong> e <strong>Controlli CI non riusciti</strong>, poi i ticket che aspettano te e i ticket in corso), e su qualsiasi schermata puoi trascinare verso il basso per rileggerla.",
     "items": [
       "<strong>Lavoro</strong>: passa da <strong>In corso</strong> a <strong>Completati</strong> e apri un ticket.",
       "Un ticket: leggi la sua fase, le sue sessioni di programmazione e <strong>Cosa è successo</strong>, e scegli la piattaforma o la macchina in <strong>Dove viene eseguito</strong>. Quando una sessione ti aspetta, premi <strong>Rispondi in T3 Code</strong>.",
       "Il log di una sessione: leggi cosa ha fatto una sessione T3 Code. Per rispondere, premi <strong>Apri in T3 Code</strong>.",
       "<strong>Macchine</strong>: leggi la <strong>Capacità</strong> delle macchine del team, dei tuoi computer e dei computer condivisi con te, e guarda le connessioni T3 Code.",
-      "Una macchina: in <strong>Disponibilità</strong> imposta cos'è la macchina, gli orari per le sessioni di programmazione e le build, le <strong>Sessioni contemporanee</strong> e <strong>Presta al team</strong>, oppure premi <strong>Metti in pausa tutto il lavoro</strong> o <strong>Riprendi lavoro</strong>. Ogni scelta si salva appena la fai. Gli orari usano il fuso orario mostrato sotto i giorni."
+      "Una macchina: in <strong>Disponibilità</strong> imposta cos'è la macchina, gli orari per le sessioni di programmazione e le build, le <strong>Sessioni contemporanee</strong> e <strong>Presta al team</strong>, oppure premi <strong>Metti in pausa tutto il lavoro</strong> o <strong>Riprendi lavoro</strong>. Ogni scelta si salva appena la fai. Gli orari usano il fuso orario mostrato sotto i giorni.",
+      "Una sessione di programmazione: invia un messaggio o interrompila quando la connessione lo consente. La schermata di un terminale si può leggere, ma non ci si può scrivere."
     ],
-    "pages": "Sul web, su iOS e su Android, Dev mostra le sessioni e i messaggi salvati sul dispositivo mentre si riconnette. Puoi tornare a inviare messaggi quando Nessie conferma il tuo accesso.",
-    "android": "Su Android, apri Altro e scegli Dev per consultare i ticket, leggere i registri delle sessioni o modificare la disponibilità di una macchina. Apri un ticket o una sessione di programmazione dal menu Dev. I ticket che attendono una tua risposta appaiono per primi."
+    "pages": "Sul web, su iOS e su Android, Dev mostra le sessioni e i messaggi salvati sul dispositivo mentre si riconnette. Puoi tornare a inviare messaggi quando Nessie conferma il tuo accesso. Su iOS e Android, apri Builderella per consultare i log delle build o DeepTest per seguire i ticket esistenti."
   },
   "words": {
     "title": "Cosa significano le parole",
@@ -272,7 +273,7 @@
   },
   "organize": {
     "title": "Organizzare le sessioni di T3 Code",
-    "text": "In Dev → Lavoro → Tutte le sessioni di programmazione, apri ⋯ per fissare, rimandare, concludere o archiviare una sessione. I gruppi possono riunire sessioni di più computer. Ripristina una sessione dall’archivio. Il menu è disponibile anche nella sessione, nel ticket e nel registro. La sessione principale resta aperta finché il ticket è in corso o in revisione.",
+    "text": "In Dev → Lavoro → Sessioni T3, apri ⋯ per fissare, rimandare, concludere o archiviare una sessione. I gruppi possono riunire sessioni di più computer. Ripristina una sessione dall’archivio. Il menu è disponibile anche nella sessione, nel ticket e nel registro. La sessione principale resta aperta finché il ticket è in corso o in revisione.",
     "availability": "Nei menu del ticket e del registro puoi concludere, riaprire, raggruppare, archiviare o ripristinare la sessione. Attiva i gruppi di thread in T3 Code da Impostazioni → Labs."
   },
   "deepTest": {

@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nessie Family redesign: Home for each person</title>
+<style>
+  :root {
+    --paper: #fff7ec; --card: #ffffff; --ink: #0b172a; --muted: #5d6779; --line: #efe4d3;
+    --blue: #0266fa; --blue-soft: #e6f0ff; --green: #06bc90; --sun: #fcc503; --pink: #ff2e8b;
+    --orange: #ff7a1a; --violet: #7a5cff; --bar: #fffaf2;
+  }
+  [data-theme='dark'] {
+    --paper: #12161f; --card: #1b2130; --ink: #f3efe7; --muted: #9aa3b5; --line: #2a3144;
+    --blue: #5b9dff; --blue-soft: #1d2a44; --bar: #161b27;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.4 ui-rounded, 'SF Pro Rounded', system-ui, sans-serif; background: #e9e4dc; color: #0b172a; }
+  header.top { padding: 20px 28px 4px; display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap; }
+  header.top h1 { font-size: 20px; margin: 0; }
+  header.top p { margin: 0; color: #5d6779; }
+  header.top button { font: inherit; padding: 6px 12px; border-radius: 999px; border: 1px solid #c9c1b4; background: #fff; cursor: pointer; }
+  .row { display: flex; gap: 28px; padding: 20px 28px 40px; flex-wrap: wrap; align-items: flex-start; }
+  figure { margin: 0; }
+  figcaption { font-weight: 700; margin: 0 0 8px 6px; }
+  figcaption small { display: block; font-weight: 400; color: #5d6779; }
+  .phone, .tablet { background: var(--paper); color: var(--ink); border-radius: 36px; border: 8px solid #1c1f26; overflow: hidden; display: flex; flex-direction: column; }
+  .phone { width: 340px; height: 700px; }
+  .tablet { width: 900px; height: 640px; flex-direction: row; border-radius: 28px; }
+  .scroll { flex: 1; overflow: hidden; padding: 18px 16px 10px; display: flex; flex-direction: column; gap: 12px; }
+  .hello { display: flex; align-items: center; gap: 10px; }
+  .hello h2 { margin: 0; font-size: 24px; line-height: 1.15; flex: 1; }
+  .hello h2 small { display: block; font-size: 13px; font-weight: 500; color: var(--muted); }
+  .child .hello h2 { font-size: 30px; } .young .hello h2 { font-size: 36px; }
+  .pic { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #fff; box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px currentColor; flex: none; }
+  .pic.s { width: 26px; height: 26px; font-size: 11px; box-shadow: none; }
+  .bell { width: 40px; height: 40px; border-radius: 50%; background: var(--card); display: grid; place-items: center; position: relative; border: 1px solid var(--line); }
+  .bell b { position: absolute; top: -4px; right: -4px; background: var(--pink); color: #fff; font-size: 11px; border-radius: 999px; padding: 1px 6px; }
+  .ask { display: flex; gap: 8px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 8px 8px 8px 16px; color: var(--muted); }
+  .ask span { flex: 1; } .ask i { width: 34px; height: 34px; border-radius: 50%; background: var(--blue-soft); color: var(--blue); display: grid; place-items: center; font-style: normal; }
+  .ask i.go { background: var(--blue); color: #fff; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 14px; }
+  .card h3 { margin: 0 0 8px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  .card h3 em { font-style: normal; font-weight: 500; color: var(--muted); margin-left: auto; font-size: 13px; }
+  .for-you { border-color: var(--sun); background: color-mix(in srgb, var(--sun) 12%, var(--card)); }
+  .item { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); }
+  .item:first-of-type { border-top: 0; }
+  .item p { margin: 0; flex: 1; } .item p small { display: block; color: var(--muted); font-size: 12.5px; }
+  .item time { width: 44px; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 13px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .btn { font: inherit; font-weight: 700; border: 0; border-radius: 999px; padding: 7px 14px; background: var(--blue); color: #fff; }
+  .btn.q { background: var(--blue-soft); color: var(--blue); }
+  .tick { width: 22px; height: 22px; border-radius: 8px; border: 2px solid var(--muted); flex: none; display: grid; place-items: center; color: #fff; font-size: 14px; }
+  .tick.on { background: var(--green); border-color: var(--green); }
+  .done { text-decoration: line-through; color: var(--muted); }
+  .child .tick { width: 32px; height: 32px; border-radius: 11px; } .child .item { padding: 11px 0; font-size: 17px; }
+  .young .tick { width: 44px; height: 44px; border-radius: 14px; font-size: 22px; } .young .item { padding: 13px 0; font-size: 20px; }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 14px 10px; text-align: center; }
+  .tile .face { width: 64px; height: 64px; border-radius: 22px; margin: 0 auto 8px; display: grid; place-items: center; font-size: 32px; }
+  .tile b { display: block; font-size: 17px; } .tile small { color: var(--muted); }
+  .tile.closed { opacity: .65; }
+  .young .tile .face { width: 96px; height: 96px; font-size: 48px; border-radius: 30px; } .young .tile b { font-size: 22px; }
+  .ring { width: 30px; height: 30px; border-radius: 50%; background: conic-gradient(var(--green) 40%, var(--line) 0); display: grid; place-items: center; }
+  .ring::after { content: ''; width: 20px; height: 20px; border-radius: 50%; background: var(--card); }
+  .tabs { display: flex; background: var(--bar); border-top: 1px solid var(--line); padding: 8px 6px 14px; }
+  .tabs span { flex: 1; text-align: center; font-size: 11px; color: var(--muted); }
+  .tabs span::before { content: attr(data-i); display: block; font-size: 20px; }
+  .tabs .on { color: var(--blue); font-weight: 700; }
+  .young .tabs span { font-size: 14px; } .young .tabs span::before { font-size: 28px; }
+  .side { width: 200px; background: var(--bar); border-right: 1px solid var(--line); padding: 18px 10px; display: flex; flex-direction: column; gap: 4px; }
+  .side span { padding: 9px 12px; border-radius: 14px; color: var(--muted); }
+  .side .on { background: var(--blue-soft); color: var(--blue); font-weight: 700; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .cols > div { display: flex; flex-direction: column; gap: 12px; }
+  .week { display: flex; gap: 4px; }
+  .week span { flex: 1; text-align: center; padding: 6px 0; border-radius: 14px; font-size: 12px; color: var(--muted); }
+  .week span b { display: block; font-size: 16px; color: var(--ink); }
+  .week .on { background: var(--blue); color: #fff; } .week .on b { color: #fff; }
+  .week span::after { content: '•'; display: block; color: var(--pink); line-height: .6; } .week .none::after { visibility: hidden; }
+  .sheet { margin-top: auto; background: var(--card); border-radius: 26px 26px 0 0; border: 1px solid var(--line); padding: 16px; }
+  .sheet h3 { margin: 0 0 6px; font-size: 18px; } .sheet p { margin: 2px 0; color: var(--muted); }
+  .sheet .acts { display: flex; gap: 8px; margin-top: 12px; }
+  .note { font-size: 12.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Home for each person</h1>
+  <p>Nessie Family redesign, 22 December 2026. Sketches of layout and order, not of final pixels.</p>
+  <button onclick="document.querySelectorAll('.phone,.tablet').forEach(e=>e.dataset.theme=e.dataset.theme==='dark'?'':'dark')">Light / dark</button>
+</header>
+
+<div class="row">
+  <figure>
+    <figcaption>Sarah, a parent <small>Grown-up presentation · five tabs</small></figcaption>
+    <div class="phone">
+      <div class="scroll">
+        <div class="hello"><h2>Good morning, Sarah<small>Tuesday 22 December · The Novaks</small></h2>
+          <span class="bell">🔔<b>2</b></span><span class="pic" style="background:var(--orange);color:var(--orange)"><span style="color:#fff">S</span></span></div>
+        <div class="ask"><span>Ask Nessie anything</span><i>🎤</i><i>📎</i><i class="go">↑</i></div>
+        <div class="card for-you"><h3>For you</h3>
+          <div class="item"><p>Digit asks to use the web<small>For Tom's homework</small></p><button class="btn">Allow</button></div>
+          <div class="item"><p>Finish setting up<small>2 steps left</small></p><button class="btn q">Open</button></div>
+        </div>
+        <div class="card"><h3>Today <em>Add</em></h3>
+          <div class="item"><time>08:30</time><span class="dot" style="background:var(--green)"></span><p>School trip, packed lunch<small>Tom</small></p></div>
+          <div class="item"><time>16:00</time><span class="dot" style="background:var(--green)"></span><p>Football<small>Tom · Sports hall</small></p></div>
+          <div class="item"><time>18:00</time><span class="dot" style="background:var(--sun)"></span><p>Grandma comes for dinner<small>Everyone</small></p></div>
+        </div>
+        <div class="card"><h3>Shopping <em>6</em></h3>
+          <div class="item"><span class="tick on">✓</span><p class="done">Milk</p></div>
+          <div class="item"><span class="tick"></span><p>Bread</p></div>
+          <div class="item"><span class="tick"></span><p>Apples</p></div>
+        </div>
+      </div>
+      <div class="tabs"><span class="on" data-i="🏠">Home</span><span data-i="💬">Chat</span><span data-i="☑️">Lists</span><span data-i="📅">Calendar</span><span data-i="⋯">More</span></div>
+    </div>
+  </figure>
+
+  <figure class="child">
+    <figcaption>Tom, 9 <small>Child presentation · Helpers is the second tab</small></figcaption>
+    <div class="phone">
+      <div class="scroll">
+        <div class="hello"><h2>Hi Tom</h2><span class="pic" style="background:var(--green);color:var(--green)"><span style="color:#fff">T</span></span></div>
+        <div class="tiles">
+          <div class="tile"><div class="face" style="background:#dff3ff">🦉</div><b>Digit</b><small>Maths and homework</small></div>
+          <div class="tile closed"><div class="face" style="background:#ffe9f3">📖</div><b>Story</b><small>Asleep until 7:00</small></div>
+          <div class="tile"><div class="face" style="background:#e9fff7">🦕</div><b>Nessie</b><small>Ask me anything</small></div>
+        </div>
+        <div class="card"><h3><span class="ring"></span>Your jobs <em>2 of 5</em></h3>
+          <div class="item"><span class="tick on">✓</span><p class="done">Feed the cat</p></div>
+          <div class="item"><span class="tick on">✓</span><p class="done">Pack PE kit</p></div>
+          <div class="item"><span class="tick"></span><p>Reading, 20 minutes</p></div>
+          <div class="item"><span class="tick"></span><p>Tidy your room</p></div>
+        </div>
+        <div class="card"><h3>Today</h3>
+          <div class="item"><time>16:00</time><p>Football<small>Sports hall</small></p></div>
+          <div class="item"><time>18:00</time><p>Grandma comes for dinner</p></div>
+        </div>
+      </div>
+      <div class="tabs"><span class="on" data-i="🏠">Home</span><span data-i="⭐">Helpers</span><span data-i="💬">Chat</span><span data-i="☑️">Jobs</span><span data-i="⋯">More</span></div>
+    </div>
+  </figure>
+
+  <figure class="young">
+    <figcaption>Mia, 6 <small>Young child presentation · three tabs, no More</small></figcaption>
+    <div class="phone">
+      <div class="scroll">
+        <div class="hello"><h2>Hi Mia</h2><span class="pic" style="background:var(--pink);color:var(--pink)"><span style="color:#fff">M</span></span></div>
+        <div class="tiles">
+          <div class="tile"><div class="face" style="background:#ffe9f3">📖</div><b>Story</b></div>
+          <div class="tile"><div class="face" style="background:#e9fff7">🦕</div><b>Nessie</b></div>
+        </div>
+        <div class="card"><h3>Your jobs <em>1 of 3</em></h3>
+          <div class="item"><span class="tick on">✓</span><p class="done">Brush teeth</p></div>
+          <div class="item"><span class="tick"></span><p>Get dressed</p></div>
+          <div class="item"><span class="tick"></span><p>Pack your bag</p></div>
+        </div>
+        <div class="card"><h3>Today</h3>
+          <div class="item"><p>Grandma comes for dinner</p></div>
+        </div>
+      </div>
+      <div class="tabs"><span class="on" data-i="🏠">Home</span><span data-i="⭐">Helpers</span><span data-i="💬">Chat</span></div>
+    </div>
+  </figure>
+
+  <figure>
+    <figcaption>Calendar on a phone <small>A week strip, the day, an entry opened</small></figcaption>
+    <div class="phone">
+      <div class="scroll" style="padding-bottom:0">
+        <div class="hello"><h2>Calendar<small>21 to 27 December</small></h2><button class="btn">Add</button></div>
+        <div class="week"><span>Mon<b>21</b></span><span class="on">Tue<b>22</b></span><span class="none">Wed<b>23</b></span><span>Thu<b>24</b></span><span>Fri<b>25</b></span><span class="none">Sat<b>26</b></span><span class="none">Sun<b>27</b></span></div>
+        <div class="card">
+          <div class="item"><time>08:30</time><span class="dot" style="background:var(--green)"></span><p>School trip, packed lunch<small>Tom</small></p></div>
+          <div class="item"><time>16:00</time><span class="dot" style="background:var(--green)"></span><p>Football<small>Tom · Sports hall</small></p></div>
+          <div class="item"><time>18:00</time><span class="dot" style="background:var(--sun)"></span><p>Grandma comes for dinner<small>Everyone</small></p></div>
+          <div class="item"><span class="tick"></span><p>Sign the trip form<small>To do · Sarah</small></p></div>
+        </div>
+        <div class="sheet"><h3>Football</h3>
+          <p>Tuesday 22 December, 16:00 to 17:00</p><p>Sports hall</p>
+          <p><span class="pic s" style="background:var(--green);display:inline-grid;vertical-align:middle">T</span> Tom</p>
+          <p class="note">Bring shin pads.</p>
+          <div class="acts"><button class="btn">Edit</button><button class="btn q">Remove</button></div>
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<div class="row">
+  <figure>
+    <figcaption>Sarah on a tablet <small>A sidebar with every section, Home in two columns</small></figcaption>
+    <div class="tablet">
+      <div class="side"><span class="on">Home</span><span>Chat</span><span>Lists</span><span>Calendar</span><span>Helpers</span><span>Notes</span><span>Safe</span><span>Parents</span><span style="margin-top:auto">Help</span><span>Sarah</span></div>
+      <div class="scroll" style="padding:22px">
+        <div class="hello"><h2>Good morning, Sarah<small>Tuesday 22 December · The Novaks</small></h2><span class="bell">🔔<b>2</b></span></div>
+        <div class="ask"><span>Ask Nessie anything</span><i>🎤</i><i>📎</i><i class="go">↑</i></div>
+        <div class="card for-you"><h3>For you</h3>
+          <div class="item"><p>Digit asks to use the web<small>For Tom's homework</small></p><button class="btn">Allow</button></div>
+        </div>
+        <div class="cols">
+          <div>
+            <div class="card"><h3>Today <em>Add</em></h3>
+              <div class="item"><time>08:30</time><span class="dot" style="background:var(--green)"></span><p>School trip, packed lunch<small>Tom</small></p></div>
+              <div class="item"><time>16:00</time><span class="dot" style="background:var(--green)"></span><p>Football<small>Tom · Sports hall</small></p></div>
+              <div class="item"><time>18:00</time><span class="dot" style="background:var(--sun)"></span><p>Grandma comes for dinner<small>Everyone</small></p></div>
+            </div>
+            <div class="card"><h3>Children</h3>
+              <div class="item"><span class="pic s" style="background:var(--green)">T</span><p>Tom<small>2 of 5 jobs · 1 chat with Digit today</small></p></div>
+              <div class="item"><span class="pic s" style="background:var(--pink)">M</span><p>Mia<small>1 of 3 jobs · no chats today</small></p></div>
+            </div>
+          </div>
+          <div>
+            <div class="card"><h3>Shopping <em>6</em></h3>
+              <div class="item"><span class="tick on">✓</span><p class="done">Milk</p></div>
+              <div class="item"><span class="tick"></span><p>Bread</p></div>
+              <div class="item"><span class="tick"></span><p>Apples</p></div>
+            </div>
+            <div class="card"><h3>To do <em>3</em></h3>
+              <div class="item"><span class="tick"></span><p>Sign the trip form<small>Today</small></p></div>
+              <div class="item"><span class="tick"></span><p>Book the dentist</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>
+</body>
+</html>

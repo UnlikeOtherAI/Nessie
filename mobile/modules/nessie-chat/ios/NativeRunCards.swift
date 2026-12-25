@@ -1,3 +1,4 @@
+import AuthenticationServices
 import SwiftUI
 
 /// Continue (`metadata.runStop`) and Restart (`metadata.runRestart`) under a run's stop notice.
@@ -7,7 +8,6 @@ struct NativeRunActionCard: View {
   let api: ChatAPI
   let message: ChatValue
   let kind: Kind
-  let openInWeb: (() -> Void)?
   let changed: () -> Void
   @State private var busy = false
   @State private var done = false
@@ -52,7 +52,7 @@ struct NativeRunActionCard: View {
           NativeCardButton(title: busy ? progress : title, prominent: true, disabled: busy) { press(runID) }
         }
         if let problem {
-          NativeCardProblem(message: problem, retry: nil, openInWeb: openInWeb)
+          NativeCardProblem(message: problem, retry: nil)
         }
       }
     }
@@ -60,12 +60,16 @@ struct NativeRunActionCard: View {
 }
 
 /// The in-chat connect-or-grant request for Google and Microsoft (`metadata.card`). Both fields are authored
-/// by the tool that failed, never by a model. The button opens the provider's own authorization page inside
-/// Nessie; the provider's sign-in itself is handed to the system browser from there, never drawn in a card.
+/// by the tool that failed, never by a model. The connect remedy starts the provider's own consent in the
+/// system browser for the one permission the card names; Manage opens the account's settings screen.
 struct NativeScopeRequestCard: View {
   @EnvironmentObject private var palette: ChatPalette
+  @Environment(\.webAuthenticationSession) private var browser
+  let api: ChatAPI
   let message: ChatValue
   let navigate: (String) -> Void
+  @State private var busy = false
+  @State private var problem: String?
 
   private static let google: Set<String> = [
     "gmail.read", "gmail.compose", "gmail.send", "gmail.modify", "calendar.read", "calendar.freebusy",
@@ -99,11 +103,48 @@ struct NativeScopeRequestCard: View {
           .font(.caption.weight(.semibold)).foregroundStyle(palette.textMuted)
         Text(L(copy + ".label")).font(.headline)
         Text(L(copy + ".description")).font(.subheadline)
+        if let problem { NativeCardProblem(message: problem, retry: connect ? { grant(request) } : nil) }
         NativeCardButton(
-          title: google ? (connect ? L("Connect Google") : L("Manage Google services"))
+          title: busy ? L("Opening…")
+            : google ? (connect ? L("Connect Google") : L("Manage Google services"))
             : (connect ? L("Connect Microsoft") : L("Manage Microsoft 365")),
-          prominent: true
-        ) { navigate(google ? "/settings/google" : "/admin/apps/integrations/microsoft-365") }
+          prominent: true, disabled: busy
+        ) {
+          if connect { grant(request) } else {
+            navigate(google ? "/settings/google" : "/admin/apps/integrations/microsoft-365")
+          }
+        }
+      }
+    }
+  }
+
+  /// One permission, chosen by the card: consent asks for exactly it, never the whole catalog.
+  @MainActor private func grant(_ request: (provider: String, capability: String)) {
+    guard !busy else { return }
+    busy = true
+    problem = nil
+    Task {
+      defer { busy = false }
+      do {
+        let state = UUID().uuidString.lowercased()
+        let identity = ClientsConnections.appIdentity()
+        let body = ClientsConnections.startBody(capabilities: [request.capability], state: state)
+        let result = try await api.get(
+          "/api/v1/comms/connections/" + request.provider + "/start", "POST", body)
+        try Task.checkCancellation()
+        guard api.isActive, let url = URL(string: result["authorizeUrl"].text), url.scheme == "https",
+          url.user == nil, url.password == nil else { throw URLError(.badURL) }
+        let callback = try await browser.authenticate(using: url, callbackURLScheme: identity.scheme)
+        try Task.checkCancellation()
+        guard ClientsConnections.validCallback(
+          callback, scheme: identity.scheme, provider: request.provider, state: state) else {
+          problem = connectionsText("page.callbackRetry")
+          return
+        }
+      } catch {
+        guard (error as NSError).domain != ASWebAuthenticationSessionError.errorDomain
+          || (error as NSError).code != ASWebAuthenticationSessionError.canceledLogin.rawValue else { return }
+        if api.isActive { problem = error.localizedDescription }
       }
     }
   }

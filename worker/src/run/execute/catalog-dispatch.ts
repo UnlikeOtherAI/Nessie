@@ -24,7 +24,8 @@ const unloadedOperation = (args: Record<string, unknown>, name: string) => ({
   inputSummary: summarizeToolInput(args),
   output: `Operation ${name} is available but not loaded. Call tool_catalog with action "load" and `
     + `operationIds [${JSON.stringify(name)}], wait for a successful load, then retry once in a `
-    + 'new tool-call batch. Calls in an already prepared batch are not reordered. Inactivity does not '
+    + 'new tool-call batch. Its fields were not shown to you when you wrote this call, so take their names '
+    + 'from the loaded schema. Calls in an already prepared batch are not reordered. Inactivity does not '
     + 'indicate missing authorization or credentials.',
   success: false,
 })

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "android",
+  "title": "See what changed on your Android device",
+  "changes": [
+    "After an app update, you can read what’s new without leaving the app.",
+    "Turn on “Don’t show these updates again” to skip future pop-ups. You can turn them back on in News under Release notes."
+  ]
+}

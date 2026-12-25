@@ -4,13 +4,15 @@
     "news": {
       "title": "Nessie novosti i bilješke o izdanjima",
       "text": [
-        "Otvorite meni računa i odaberite <strong>Novosti</strong>. Ako imate nepročitanih novosti, one se prikazuju prve. U suprotnom se otvaraju <strong>Bilješke o izdanjima</strong>. Otvorite izdanje da vidite šta se promijenilo. Odaberite <strong>Učitaj još</strong> za starija izdanja."
+        "Otvorite meni računa i odaberite <strong>Novosti</strong>. Ako imate nepročitanih novosti, one se prikazuju prve. U suprotnom se otvaraju <strong>Bilješke o izdanjima</strong>. Otvorite izdanje da vidite šta se promijenilo. Odaberite <strong>Učitaj još</strong> za starija izdanja.",
+        "Na iPhoneu, iPadu i Androidu promjene za vaš uređaj prikazuju se jednom nakon ažuriranja aplikacije. Prekidačem isključite automatski prikaz. Da biste pročitali bilješke ili ponovo uključili prikaz, otvorite <strong>Novosti</strong> → <strong>Bilješke o izdanjima</strong>."
       ]
     },
     "where": {
       "title": "Gdje to pronaći",
       "text": [
-        "Otvorite meni naloga → <strong>Vaše postavke</strong>."
+        "Otvorite meni naloga → <strong>Vaše postavke</strong>.",
+        "Na iOS-u i Androidu odaberite tim prije nego što otvorite <strong>Admin</strong>. Ako ne vidite tu opciju, potražite je pod <strong>Više</strong>. Vaše dozvole u tom timu određuju koje postavke možete mijenjati."
       ],
       "items": [
         "<strong>Profil</strong> — kako izgledate.",
@@ -24,6 +26,7 @@
       "title": "Promijenite izgled Nessieja",
       "items": [
         "Otvorite <strong>Vaše postavke</strong> → <strong>Izgled</strong> → <strong>Boje</strong> da izaberete <strong>Temu</strong> za svoj nalog.",
+        "Tema <strong>Classic</strong> prati način prikaza telefona: tamnosiva pozadina u tamnom načinu i bijela u svijetlom.",
         "Pod <strong>Stilovi</strong> izaberite <strong>Veličina teksta</strong> ili <strong>Stil navigacije</strong>. <strong>Klasično</strong> navodi razgovore agenta pored chata. <strong>Stablo</strong> ih navodi pod agentom u lijevom meniju i otvara dokumente kao stablo.",
         "Tamo gdje aplikacija to podržava, promijenite <strong>Ikonu aplikacije</strong> pod <strong>Stilovi</strong>.",
         "Da promijenite jezik Nessie, otvorite meni naloga i izaberite <strong>Jezik</strong>."

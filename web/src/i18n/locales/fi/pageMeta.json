@@ -70,7 +70,7 @@
     "installation": {
       "navLabel": "Aloita",
       "title": "Aloita Nessien kanssa",
-      "summary": "Kirjaudu Nessie Cloudiin, etsi tiimisi tai ota Nessie-alusta käyttöön organisaatiosi infrastruktuurissa yritysasiakkaana."
+      "summary": "Kirjaudu Nessie Cloudiin, etsi tiimisi tai asenna Nessie omalle palvelimellesi."
     },
     "api": {
       "navLabel": "API",

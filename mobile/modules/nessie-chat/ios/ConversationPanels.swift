@@ -90,14 +90,17 @@ struct AgentTodosPanel: View {
     var path = "/api/v1/agents/" + agent.id + "/todo-items?limit=25"
     if append, let cursor { path += "&cursor=" + cursor }
     do {
-      let page = try await api.page(path)
+      let page = try await api.page(path, forceNetwork: true)
       try Task.checkCancellation()
       rows = (append ? rows : []) + page["data"].items
       cursor = page["meta"]["hasMore"].yes && !page["meta"]["nextCursor"].text.isEmpty
         ? page["meta"]["nextCursor"].text : nil
       loaded = true
       problem = nil
-    } catch where !Task.isCancelled { problem = error.localizedDescription } catch {}
+    } catch where !Task.isCancelled {
+      if chatAccessLost(error) { rows = [] }
+      problem = error.localizedDescription
+    } catch {}
   }
 
   var body: some View {

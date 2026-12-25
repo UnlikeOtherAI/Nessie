@@ -4,13 +4,15 @@
     "news": {
       "title": "Actualités et notes de version de Nessie",
       "text": [
-        "Ouvrez le menu de votre compte et choisissez <strong>Actualités</strong>. Les actualités non lues s’affichent en premier. Sinon, l’onglet <strong>Notes de version</strong> s’ouvre. Dépliez une version pour voir les changements. Choisissez <strong>Charger la suite</strong> pour voir les versions précédentes."
+        "Ouvrez le menu de votre compte et choisissez <strong>Actualités</strong>. Les actualités non lues s’affichent en premier. Sinon, l’onglet <strong>Notes de version</strong> s’ouvre. Dépliez une version pour voir les changements. Choisissez <strong>Charger la suite</strong> pour voir les versions précédentes.",
+        "Sur iPhone, iPad et Android, les changements pour votre appareil s’affichent une fois après la mise à jour de l’application. Utilisez l’interrupteur pour désactiver l’affichage automatique. Ouvrez <strong>Actualités</strong> → <strong>Notes de version</strong> pour lire les notes ou réactiver cet affichage."
       ]
     },
     "where": {
       "title": "Où le trouver",
       "text": [
-        "Ouvrez le menu de votre compte → <strong>Vos paramètres</strong>."
+        "Ouvrez le menu de votre compte → <strong>Vos paramètres</strong>.",
+        "Sur iOS et Android, sélectionnez votre équipe avant d’ouvrir <strong>Admin</strong>. Si cette rubrique n’apparaît pas, cherchez-la dans <strong>Plus</strong>. Vos droits dans cette équipe déterminent les réglages que vous pouvez modifier."
       ],
       "items": [
         "<strong>Profil</strong> — votre apparence.",
@@ -24,6 +26,7 @@
       "title": "Changer l’apparence de Nessie",
       "items": [
         "Ouvrez <strong>Vos paramètres</strong> → <strong>Apparence</strong> → <strong>Couleurs</strong> pour choisir un <strong>Thème</strong> pour votre compte.",
+        "Le thème <strong>Classique</strong> suit le réglage de votre téléphone : le fond est gris anthracite en mode sombre et blanc en mode clair.",
         "Sous <strong>Styles</strong>, choisissez votre <strong>Taille du texte</strong> ou <strong>Style de navigation</strong>. <strong>Classique</strong> liste les conversations d’un agent à côté du chat. <strong>Arbre</strong> les liste sous l’agent dans le menu de gauche et ouvre les documents comme un arbre.",
         "Là où l’application le prend en charge, changez l’<strong>Icône de l’application</strong> sous <strong>Styles</strong>.",
         "Pour changer la langue de Nessie, ouvrez le menu de votre compte et choisissez <strong>Langue</strong>."

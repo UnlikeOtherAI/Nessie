@@ -75,10 +75,14 @@ export const personColours = (
 
 /** Each person on the week with the colour they are drawn in, as an entry names its owner. */
 export const entryPeopleOf = (
-  people: readonly Pick<TeamCalendarRosterPerson, 'userId' | 'colour' | 'displayName'>[],
-): Map<string, { userId: string; displayName: string | null; colour: PersonColour }> => {
+  people: readonly (Pick<TeamCalendarRosterPerson, 'userId' | 'colour' | 'displayName'> & { self?: boolean })[],
+): Map<string, { userId: string; displayName: string | null; colour: PersonColour; self: boolean }> => {
   const colours = personColours(people)
   return new Map(people.map((person) => [
-    person.userId, { userId: person.userId, displayName: person.displayName, colour: colours.get(person.userId)! },
+    person.userId,
+    {
+      colour: colours.get(person.userId)!, displayName: person.displayName, self: person.self === true,
+      userId: person.userId,
+    },
   ]))
 }

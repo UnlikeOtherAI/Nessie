@@ -10,9 +10,9 @@ export const outboxRouteAccess = (deps: RouteDeps) => {
     const actor = deps.requireActorContext(request, reply)
     return actor && deps.requireUserActor(actor, reply) ? actor : null
   }
-  const mutatorFor = (request: FastifyRequest, reply: FastifyReply) => {
+  const mutatorFor = (request: FastifyRequest, reply: FastifyReply, options: { emptyBody?: boolean } = {}) => {
     const actor = actorFor(request, reply)
-    return actor && requireMailMutationRequest(request, reply, deps) ? actor : null
+    return actor && requireMailMutationRequest(request, reply, deps, options) ? actor : null
   }
   const fail = (reply: FastifyReply, error: unknown): FastifyReply => {
     if (error instanceof SelectedTeamManagementError) {

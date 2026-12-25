@@ -5,11 +5,13 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
 import {
+  agentHoursState,
   ChannelSupervisionSchema,
   GuidanceLineSchema,
   MemberAgentHoursSchema,
   MemberAllowedAgentsSchema,
   MemberGuidanceSchema,
+  OwnAgentHoursSchema,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 import { createLivePersonDisplayResolver, listAgentsForUser, writeMemberSupervision } from '@nessie/team-admin'
@@ -166,10 +168,22 @@ databaseTest('member agent rules: who may write them, and that the member never 
   await t.test('hours are set, refused when empty, and cleared', async () => {
     const set = await call(prisma, actors.admin, 'PUT', `/api/v1/identity/people/${users.child}/agent-hours`, { hours })
     assert.deepEqual(MemberAgentHoursSchema.parse(set.body.data).hours, hours)
+    // The member reads what applies to them, and whether their agents answer now; nobody else's.
+    const own = OwnAgentHoursSchema.parse(
+      (await call(prisma, actors.child, 'GET', '/api/v1/identity/me/agent-hours')).body.data)
+    assert.deepEqual(own.hours, hours)
+    assert.equal(own.open, agentHoursState(own.hours!, new Date()).open)
+    assert.equal(own.reopens === null, own.open)
+    assert.deepEqual(OwnAgentHoursSchema.parse(
+      (await call(prisma, actors.sibling, 'GET', '/api/v1/identity/me/agent-hours')).body.data),
+    { hours: null, open: true, reopens: null })
     assert.equal((await call(prisma, actors.admin, 'PUT', `/api/v1/identity/people/${users.child}/agent-hours`,
       { hours: { ...hours, end: '07:00' } })).status, 400)
     const cleared = await call(prisma, actors.admin, 'PUT', `/api/v1/identity/people/${users.child}/agent-hours`, { hours: null })
     assert.equal(MemberAgentHoursSchema.parse(cleared.body.data).hours, null)
+    assert.deepEqual(OwnAgentHoursSchema.parse(
+      (await call(prisma, actors.child, 'GET', '/api/v1/identity/me/agent-hours')).body.data),
+    { hours: null, open: true, reopens: null })
     const audit = await prisma.auditLog.count({ where: { organizationId: fixture.organizationId,
       action: 'member.agent_hours.updated', resourceId: users.child } })
     assert.equal(audit, 2)

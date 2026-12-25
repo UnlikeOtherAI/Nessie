@@ -123,7 +123,7 @@ const fold = (container: HTMLElement, name: string) => {
 const openFolds = (container: HTMLElement) =>
   ['reason', 'findings', 'evidence'].filter((name) => fold(container, name).open)
 
-test('the Insert group belongs to editable, enabled rich email bodies', async (t) => {
+test('enabling Insert for a rich email body leaves the original draft untouched', async (t) => {
   t.after(installDom())
   const container = dom.window.document.createElement('div')
   const root = createRoot(container)
@@ -133,7 +133,7 @@ test('the Insert group belongs to editable, enabled rich email bodies', async (t
     previewLink: async () => ({ attachmentId: 'preview', title: null }),
     uploadPicture: async () => ({ id: 'picture' }),
   }
-  const body = { label: 'Email body', onChange: noop, value: 'Hi' }
+  const body = { label: 'Email body', onChange: () => assert.fail('Unexpected edit'), value: 'Hi a@pub.example' }
   const render = async (props: Partial<Parameters<typeof EmailComposer>[0]>) => {
     await act(async () => root.render(h(EmailComposer, { body, fields: [], media, ...props })))
     return container.querySelector('[role="group"][aria-label="Insert"]')
@@ -282,12 +282,12 @@ test('the message comes before the reasoning, addressed, with every part open', 
     assert.deepEqual(openFolds(container), ['reason', 'findings', 'evidence'])
     // The fold is a native disclosure: its summary is the keyboard-reachable control.
     assert.equal(fold(container, 'findings').querySelector('summary')?.textContent, 'What it found')
-    // The email is the shared composer; Send back to agent is the tier between Skip and Send.
+    // The email is the shared composer; Send back to agent is the tier between Don’t send and Send.
     assert.ok(container.querySelector('[data-testid="outbox-email"] .admin-markdown-editor'))
     const buttons = [...container.querySelectorAll('button')]
     const named = (label: string) => buttons.find((button) => button.textContent === label)
     assert.match(named('Send back to agent…')?.className ?? '', /admin-button-tinted/)
-    assert.match(named('Skip')?.className ?? '', /admin-button-secondary/)
+    assert.match(named('Don’t send')?.className ?? '', /admin-button-secondary/)
     assert.match(named('Send email')?.className ?? '', /admin-button-primary/)
   } finally {
     await unmount(root)
@@ -316,7 +316,7 @@ test('a person can review a follow-up prepared in the Inbox without an agent or 
     assert.match(container.textContent ?? '', /crown@pub\.example/)
     const labels = Array.from(container.querySelectorAll('button'), (button) => button.textContent)
     assert.ok(labels.includes('Send email'))
-    assert.ok(labels.includes('Skip'))
+    assert.ok(labels.includes('Don’t send'))
     assert.ok(!labels.includes('Send back to agent…'))
     assert.doesNotMatch(container.textContent ?? '', /Rush Sales|Why this message|undefined|\bnull\b/)
   } finally {
@@ -436,7 +436,7 @@ test('a reader who cannot change a message sees it, one line saying who can, and
         assert.match(container.textContent ?? '',
           /You can read these messages\. Someone who answers this channel can change and send them\./u)
         const controls = [...container.querySelectorAll('button')].map((button) => button.textContent ?? '')
-          .filter((label) => /Skip|Send|Schedule|Take back|Restore|Unschedule/u.test(label))
+          .filter((label) => /Don’t send|Send|Schedule|Take back|Restore|Unschedule/u.test(label))
         assert.deepEqual(controls, [], `${open.status}: no control the reader cannot use`)
       } finally {
         await unmount(root)
@@ -460,7 +460,7 @@ test('a stale human follow-up links its conversation and has no agent or send ac
     const buttons = [...container.querySelectorAll('button')]
     assert.ok(!buttons.some(button => /send back|restore agent/i.test(button.textContent ?? '')))
     assert.ok(buttons.some(button => /send email/i.test(button.textContent ?? '') && button.disabled))
-    assert.ok(buttons.some(button => /skip/i.test(button.textContent ?? '') && !button.disabled))
+    assert.ok(buttons.some(button => button.textContent === 'Don’t send' && !button.disabled))
   } finally {
     await unmount(root)
     container.remove()

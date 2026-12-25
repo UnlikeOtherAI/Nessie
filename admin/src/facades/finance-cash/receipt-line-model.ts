@@ -1,5 +1,5 @@
 import { FinanceReceiptPriceBasisSchema, FinanceReceiptTaxTreatmentSchema,
-  type FinanceCashReceiptLineInput } from '@nessie/schemas/finance-cash'
+  type FinanceCashReceiptDetail, type FinanceCashReceiptLineInput } from '@nessie/schemas/finance-cash'
 import type { FinanceFormModel } from '../../lib/interface/catalogue.generated'
 import { financeField, type FinanceField, type FinanceText } from '../finance-presentation'
 
@@ -7,7 +7,8 @@ export type ReceiptLineField = keyof FinanceCashReceiptLineInput
 type ReceiptLineForm = Omit<FinanceFormModel, 'fields'> & { fields: FinanceField<ReceiptLineField>[] }
 
 export function cashReceiptLineForm(
-  line: FinanceCashReceiptLineInput, t: FinanceText, save: string, supportsInclusive: boolean,
+  line: FinanceCashReceiptLineInput, t: FinanceText, save: string,
+  contractVersion: FinanceCashReceiptDetail['contractVersion'],
 ): ReceiptLineForm {
   const required = { required: true }
   const decimal = { ...required, control: 'decimal' as const }
@@ -19,7 +20,8 @@ export function cashReceiptLineForm(
         ({ id: option, label: t('cash.receiptLines.tax.' + option) })),
     }),
   ]
-  if (line.treatment === 'standard' && supportsInclusive) {
+  // Only the unversioned receipt format omits the price basis.
+  if (line.treatment === 'standard' && contractVersion !== undefined) {
     fields.push(financeField('priceBasis', t('cash.receiptLines.priceBasis'), line.priceBasis ?? 'exclusive', {
       ...required, control: 'choice', options: FinanceReceiptPriceBasisSchema.options.map(option =>
         ({ id: option, label: t('cash.receiptLines.price.' + option) })),

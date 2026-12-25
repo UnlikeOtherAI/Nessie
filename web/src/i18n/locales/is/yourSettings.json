@@ -4,13 +4,15 @@
     "news": {
       "title": "Fréttir og útgáfuupplýsingar Nessie",
       "text": [
-        "Opnaðu reikningsvalmyndina og veldu <strong>Fréttir</strong>. Ólesnar fréttir birtast fyrst. Annars opnast <strong>Útgáfuupplýsingar</strong>. Opnaðu útgáfu til að sjá breytingarnar. Veldu <strong>Hlaða fleiru</strong> til að sjá eldri útgáfur."
+        "Opnaðu reikningsvalmyndina og veldu <strong>Fréttir</strong>. Ólesnar fréttir birtast fyrst. Annars opnast <strong>Útgáfuupplýsingar</strong>. Opnaðu útgáfu til að sjá breytingarnar. Veldu <strong>Hlaða fleiru</strong> til að sjá eldri útgáfur.",
+        "Á iPhone, iPad og Android birtast breytingar fyrir tækið þitt einu sinni eftir að forritið er uppfært. Slökktu á sjálfvirkri birtingu með rofanum. Opnaðu <strong>Fréttir</strong> → <strong>Útgáfuupplýsingar</strong> til að lesa upplýsingarnar eða kveikja aftur á sjálfvirkri birtingu."
       ]
     },
     "where": {
       "title": "Hvar þú finnur það",
       "text": [
-        "Opnaðu reikningsvalmyndina → <strong>Stillingarnar þínar</strong>."
+        "Opnaðu reikningsvalmyndina → <strong>Stillingarnar þínar</strong>.",
+        "Í iOS og Android skaltu velja teymið þitt áður en þú opnar <strong>Stjórnun</strong>. Ef valkosturinn sést ekki skaltu leita að honum undir <strong>Meira</strong>. Heimildir þínar í teyminu ráða því hvaða stillingum þú getur breytt."
       ],
       "items": [
         "<strong>Prófíll</strong> — hvernig þú birtist.",
@@ -24,6 +26,7 @@
       "title": "Breyttu útliti Nessie",
       "items": [
         "Opnaðu <strong>Your settings</strong> → <strong>Appearance</strong> → <strong>Colours</strong> til að velja <strong>Theme</strong> fyrir reikninginn þinn.",
+        "Þemað <strong>Classic</strong> fylgir útlitsstillingu símans: kolgrár bakgrunnur í dökkri stillingu og hvítur í ljósri.",
         "Undir <strong>Styles</strong> skaltu velja <strong>Text size</strong> eða <strong>Navigation style</strong>. <strong>Classic</strong> sýnir samtöl umboðsmanns við hlið spjallsins. <strong>Tree</strong> sýnir þau undir umboðsmanninum í vinstri valmyndinni og opnar skjöl sem tré.",
         "Þar sem forritið styður það skaltu breyta <strong>App icon</strong> undir <strong>Styles</strong>.",
         "Til að breyta tungumáli Nessie skaltu opna reikningsvalmyndina og velja <strong>Language</strong>."

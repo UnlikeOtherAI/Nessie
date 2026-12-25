@@ -55,6 +55,7 @@ struct ClientsFormsMessages: View {
         if rows.isEmpty {
           Text(formsText(form["counts"]["total"].count == 0 ? "submissions.nobodyYet" : "submissions.empty"))
         }
+        if !rows.isEmpty { Text(countLine(rows.count)).font(.footnote).foregroundStyle(.secondary) }
         ForEach(rows, id: \.id) { row in
           Button { active = OpenMessage(row: row) } label: {
             VStack(alignment: .leading, spacing: 4) {
@@ -64,6 +65,10 @@ struct ClientsFormsMessages: View {
                 Text(answer(row, field: field)).lineLimit(2)
               }
               Text(messageDate(row)).font(.caption)
+              if !["", "none"].contains(row["marketing"].text) {
+                Text(formsText("submissions.marketing." + row["marketing"].text))
+                  .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+              }
             }
           }.buttonStyle(.plain)
         }
@@ -84,6 +89,18 @@ struct ClientsFormsMessages: View {
         navigate(route)
       }
     }
+  }
+
+  /// How many match, and how many of them are on screen when a page is all there is so far.
+  private func countLine(_ shown: Int) -> String {
+    let total = meta["total"].count
+    if shown < total {
+      return formsText("submissions.showing")
+        .replacingOccurrences(of: "{{total, number}}", with: total.formatted())
+        .replacingOccurrences(of: "{{shown, number}}", with: shown.formatted())
+    }
+    let form = total == 1 ? "_one" : (2...4).contains(total) ? "_few" : "_other"
+    return formsText("submissions.count" + form).replacingOccurrences(of: "{{count, number}}", with: total.formatted())
   }
 
   private func setQuery(_ value: String, _ text: String) {
@@ -120,7 +137,7 @@ struct ClientsFormsMessages: View {
       rows = previous + result["submissions"].items.filter { !priorIDs.contains($0.id) }
       meta = result["meta"]
       if !more { updateCounts(meta["counts"]) }
-    } catch { if key == request && !Task.isCancelled { problem = error.localizedDescription } }
+    } catch { if key == request && !Task.isCancelled { problem = formsRefusal(error, formsText("submissions.loadFailed")) } }
   }
 }
 
@@ -195,13 +212,13 @@ private struct ClientsFormsMessage: View {
   }
   private func markRead() async {
     do { try await api.get(path, "PATCH", ["read": true]); readProblem = nil }
-    catch { if !Task.isCancelled { readProblem = error.localizedDescription } }
+    catch { if !Task.isCancelled { readProblem = formsRefusal(error, formsText("submissions.loadFailed")) } }
   }
   private func remove() async {
     guard !busy else { return }
     busy = true
     defer { busy = false }
     do { try await api.get(path, "DELETE", ["delete": true]); dismiss() }
-    catch { deleteProblem = error.localizedDescription }
+    catch { deleteProblem = formsRefusal(error, formsText("submissions.removeFailed")) }
   }
 }

@@ -54,7 +54,8 @@ export default function PayrollSetupPanel({ section }: { section: 'employers' | 
       {employer && <Departments employer={employer} canEdit={data.canEdit} save={save}/>}
     </> : <Section title={label('employers')} actions={data.canEdit && <button className={button}
       onClick={() => select('new')}>{label('addEmployer')}</button>}>
-      <DataTable label={label('employers')} expandable={false} rows={data.employers} rowKey={e => e.id}
+      <DataTable stackBelowSm viewportClassName="finance-table" label={label('employers')} expandable={false} rows={data.employers} rowKey={e => e.id}
+        rowActionLabel={e => (applicableVersion(e, data.today) ?? e.versions[0])?.details.legalName ?? label('employers')}
         onRowClick={e => select(e.id)} columns={[
           { key: 'name', header: label('legalName'), render: e => (applicableVersion(e, data.today) ?? e.versions[0])?.details.legalName },
           { key: 'country', header: label('country'), render: e => names.of(e.country) },

@@ -1,7 +1,7 @@
 ---
 name: nessie-workflow-and-testing
 description: >-
-  Nessie Forgejo PR and merge queue workflow, focused local test commands
+  Nessie GitHub PR workflow, focused local test commands
   (pnpm test:changed, component partitions, DATABASE_URL), verification scope,
   UI/Playwright verification, real-conversation agent checks, translation gates,
   and release notes. Use when running tests, preparing a PR, or checking CI/verification rules.
@@ -9,16 +9,15 @@ description: >-
 
 # Nessie Workflow, PRs & Testing
 
-## Forgejo pull requests & merge queue
+## GitHub pull requests
 
-- **Primary PR host:** Forgejo on [build1](https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie), managed via `fj`. Never merge a PR yourself; a ready PR merges through build-1's [merge queue](../../../docs/standards/forgejo.md#the-merge-queue), which checks the batch, moves `main` only to a passing commit, and deploys it.
-- The next merge waits for the current `main` revision's [production receipt](../../../infrastructure/forgejo/production/README.md#reading-the-production-receipt).
+- **PR host:** the public [GitHub repository](https://github.com/UnlikeOtherAI/Nessie), managed via `gh`. Never merge a PR yourself. build1 is offline, and with it Forgejo, the merge queue, CI and automatic deploys. Read [Git host](../../../docs/standards/git-host.md) before pushing a branch that started on build1.
 - **Drafts are work in progress:** Any agent (including a sub-agent) may open a draft PR while implementation or verification is unfinished. Keep it draft until required local verification, translations, user docs, and screenshot evidence are complete.
-- Follow [Forgejo handoff and ownership](../../../docs/standards/forgejo.md#handoff-and-ownership) for verification, merge holds (`hold`, `priority`, `queue-failed` labels), and takeover. Run checks locally when Builderella is unavailable.
-- Pushing a branch starts no CI; build-1 runs full CI once per merge queue candidate (six jobs at a time with one shared Actions cache).
-- **Release notes & SemVer:** Admin releases use [SemVer](../../../docs/standards/admin-releases.md). Every PR adds one immutable English JSON entry under `admin/release-notes/YYYY/MM/` per [release notes standard](../../../docs/standards/release-notes.md).
+- Run checks through Builderella, or locally when it is unavailable, and record the results on the PR.
+- GitHub's CI and Deploy workflows are disabled, so a PR gets no check results. Don't wait for them.
+- **Release notes & SemVer:** Admin releases use [SemVer](../../../docs/standards/admin-releases.md). Every PR adds one or more immutable English entries with an explicit `audience` (`system`, `ios`, `android`, or `internal`). Keep technical maintenance internal and split mixed changes. Add JSON files under `admin/release-notes/YYYY/MM/` per [release notes standard](../../../docs/standards/release-notes.md).
 - **Translations:** Do not mark a PR ready until every user-visible string has accurate translations in every supported language and `pnpm lint:translations` passes. Raw UI copy CLI gate and cross-platform regression follow [focused gates (UI copy)](../../../docs/testing/focused-gates.md#ui-copy); website docs and Solutions follow [website localisation](../../../docs/standards/website-localisation.md).
-- **PR screenshots:** No PR verification screenshots in the repo (`pnpm lint` rejects tracked images outside product asset folders and the generated `docs/design-system/mobile-ui/screenshots/` catalogue validated by `pnpm lint:mobile-ui`). Embed only the most significant visible changes (max 20 final images unless approved) in the Forgejo PR description per [pull request screenshots](../../../docs/standards/pull-request-screenshots.md).
+- **PR screenshots:** No PR verification screenshots in the repo (`pnpm lint` rejects tracked images outside product asset folders and the generated `docs/design-system/mobile-ui/screenshots/` catalogue validated by `pnpm lint:mobile-ui`). Embed only the most significant visible changes (max 20 final images unless approved) in the PR description per [pull request screenshots](../../../docs/standards/pull-request-screenshots.md).
 
 ## Running tests & verification scope
 

@@ -84,10 +84,10 @@ private struct SettingsTracking: View {
     Form {
       if settings != .null {
         Section {
-          Toggle(settingsText("commsOutbox.tracking.label"), isOn: Binding(
-            get: { settings["enabled"].yes }, set: { enabled in
+          ClientsOptimisticToggle(title: settingsText("commsOutbox.tracking.label"), value: settings["enabled"].yes,
+            refused: request.problem.isEmpty ? nil : request.problem, change: { enabled in
               Task { await request.run { settings = try await api.get(path, "PATCH", ["enabled": enabled]) } }
-            })).disabled(!settings["canManage"].yes || request.pending)
+            }).disabled(!settings["canManage"].yes || request.pending)
         } footer: { Text(settingsText("commsOutbox.tracking.policy")) }
         if !settings["canManage"].yes { Text(settingsText("commsOutbox.tracking.adminOnly")) }
       }

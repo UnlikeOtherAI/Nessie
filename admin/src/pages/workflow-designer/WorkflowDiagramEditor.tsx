@@ -7,6 +7,62 @@ import { WorkflowV2Inspector } from '../../components/features/workflow-designer
 import { newNode, nodeKinds, removeWorkflowNode, workflowDiagram } from '../../lib/workflow-designer/graph-v2'
 import { useWorkflowViewport } from './useWorkflowViewport'
 
+export function useWorkflowDiagram({ graph, change, disabled, units }: {
+  graph: WorkflowGraphV2
+  change: (graph: WorkflowGraphV2) => void
+  disabled: boolean
+  units?: UnitEditor
+}) {
+  const { t } = useTranslation('workflows')
+  const [selected, select] = useState<string | null>(null)
+  const [origin, setOrigin] = useState<{ id: string; outcome?: string }>()
+  const [error, setError] = useState('')
+  const { nodes, connections, layouts } = useMemo(() => workflowDiagram(graph, {
+    selected: t('editorV2.selected'), unsure: t('v2.unsure'),
+  }), [graph, t])
+  const current = graph.nodes.find(n => n.id === selected)
+  const monitor = graph.monitors.find(m => m.id === selected)
+  const connect = (from: string, to: string, requiredState: WorkflowEdgeV2['requiredState'], outcome?: string) => {
+    if (disabled || !from || !to || !graph.nodes.some(n => n.id === from)
+      || !graph.nodes.some(n => n.id === to && n.type !== 'trigger')) return false
+    if (units && graph.edges.some(edge => edge.from === from && edge.to === to)) return false
+    const edges = [...graph.edges, { id: crypto.randomUUID(), from, to, requiredState, outcome }]
+    try { workflowOrder(graph.nodes.map(n => n.id), edges) }
+    catch { setError(t('v2.cycle')); return false }
+    change({ ...graph, edges })
+    setError('')
+    setOrigin(undefined)
+    return true
+  }
+  const remove = () => {
+    if (selected && !disabled) change(removeWorkflowNode(graph, selected))
+    select(null)
+  }
+  const disconnect = (key: string) => {
+    if (disabled) return
+    change({ ...graph, edges: graph.edges.filter(e => e.id !== key),
+      loops: graph.loops.filter(loop => 'return:' + loop.loopId !== key),
+      monitors: graph.monitors.map(m => ({ ...m, watches: m.watches.filter(id => m.id + ':' + id !== key) }))
+        .filter(m => m.watches.length) })
+  }
+  const add = (type: WorkflowNodeV2['type'], point: { x: number; y: number }) => {
+    if (disabled || units && graph.nodes.length >= 64) return
+    const node = units ? { ...newNode('t3_session', t('v2.workUnit')), id: crypto.randomUUID() }
+      : newNode(type, t('v2.' + type))
+    change({ ...graph, nodes: [...graph.nodes, node], layout: { ...graph.layout, [node.id]: point } })
+    select(node.id)
+  }
+  const watch = () => {
+    if (disabled || !current || units) return
+    const id = crypto.randomUUID()
+    change({ ...graph, monitors: [...graph.monitors, { type: 'monitor_progress', id, watches: [current.id],
+      title: t('v2.monitor_progress'), intervalSeconds: 900, tailMessages: 4, maxCharsPerMessage: 320 }] })
+    select(id)
+  }
+  return { selected, select, origin, setOrigin, error, nodes, connections, layouts, current, monitor,
+    connect, disconnect, remove, add, watch }
+}
+
 export function WorkflowDiagramEditor({ graph, change, context, disabled, units, revisions }: {
   units?: UnitEditor
   graph: WorkflowGraphV2
@@ -18,16 +74,12 @@ export function WorkflowDiagramEditor({ graph, change, context, disabled, units,
   const { t } = useTranslation('workflows')
   const canvasRef = useRef<HTMLDivElement | null>(null)
   const drag = useRef<{ nodeId: string; x: number; y: number; dx: number; dy: number } | null>(null)
-  const [selected, select] = useState<string | null>(null)
   const [hover, setHover] = useState<string | null>(null)
-  const [origin, setOrigin] = useState<{ id: string; outcome?: string }>()
-  const [error, setError] = useState('')
-  const { nodes, connections, layouts } = useMemo(() => workflowDiagram(graph, {
-    selected: t('editorV2.selected'), unsure: t('v2.unsure'),
-  }), [graph, t])
-  const current = graph.nodes.find(n => n.id === selected)
-  const monitor = graph.monitors.find(m => m.id === selected)
-  const viewport = useWorkflowViewport({ canvasRef, nodes, onBackgroundClick: () => { select(null); setOrigin(undefined) } })
+  const { selected, select, origin, setOrigin, error, nodes, connections, layouts, current, monitor,
+    connect, disconnect, remove, add, watch } = useWorkflowDiagram({ graph, change, disabled, units })
+  const viewport = useWorkflowViewport({
+    canvasRef, nodes, onBackgroundClick: () => { select(null); setOrigin(undefined) }
+  })
   const { fit } = viewport
   useEffect(() => {
     if (!canvasRef.current || typeof ResizeObserver === 'undefined') return
@@ -35,16 +87,6 @@ export function WorkflowDiagramEditor({ graph, change, context, disabled, units,
     observer.observe(canvasRef.current)
     return () => observer.disconnect()
   }, [fit])
-  const connect = (from: string, to: string, requiredState: WorkflowEdgeV2['requiredState'], outcome?: string) => {
-    if (disabled || !from || !to || !graph.nodes.some(n => n.id === to && n.type !== 'trigger')) return
-    if (units && graph.edges.some(edge => edge.from === from && edge.to === to)) return
-    const edges = [...graph.edges, { id: crypto.randomUUID(), from, to, requiredState, outcome }]
-    try { workflowOrder(graph.nodes.map(n => n.id), edges) }
-    catch { setError(t('v2.cycle')); return }
-    change({ ...graph, edges })
-    setError('')
-    setOrigin(undefined)
-  }
   const choose = (key: string) => {
     if (origin) connect(origin.id, key, 'completed', origin.outcome)
     select(key)
@@ -57,10 +99,6 @@ export function WorkflowDiagramEditor({ graph, change, context, disabled, units,
       e.stopPropagation()
       canvasRef.current?.setPointerCapture(e.pointerId)
     }
-  }
-  const remove = () => {
-    if (selected) change(removeWorkflowNode(graph, selected))
-    select(null)
   }
   return <div className="wf-board flex min-h-0 flex-1">
     <WorkflowCanvas readOnly={disabled} canvasRef={canvasRef} canvasProps={{
@@ -94,10 +132,7 @@ export function WorkflowDiagramEditor({ graph, change, context, disabled, units,
       }}
       onConnectionDelete={key => {
         if (disabled) return
-        change({ ...graph, edges: graph.edges.filter(e => e.id !== key),
-          loops: graph.loops.filter(loop => 'return:' + loop.loopId !== key),
-          monitors: graph.monitors.map(m => ({ ...m, watches: m.watches.filter(id => m.id + ':' + id !== key) }))
-            .filter(m => m.watches.length) })
+        disconnect(key)
         setHover(null)
       }}
       toolbar={<div className="wf-bar absolute left-2 right-2 top-2 z-[var(--layer-card)] rounded-xl shadow-sm">
@@ -109,27 +144,15 @@ export function WorkflowDiagramEditor({ graph, change, context, disabled, units,
           {nodes.map(n => <option key={n.id} value={n.id}>{n.label}</option>)}
         </select>
         {units ? <button type="button" disabled={disabled || graph.nodes.length >= 64} onClick={() => {
-          const node = { ...newNode('t3_session', t('v2.workUnit')), id: crypto.randomUUID() }
-          change({ ...graph, nodes: [...graph.nodes, node], layout: { ...graph.layout, [node.id]: viewport.getInsertionPoint(0) } })
-          select(node.id)
+          add('t3_session', viewport.getInsertionPoint(0))
         }}>+ {t('v2.workUnit')}</button> : <>
         <select disabled={disabled} aria-label={t('addStep')} value="" onChange={e => {
-          const type = e.target.value as WorkflowNodeV2['type']
-          const node = newNode(type, t('v2.' + type))
-          const point = viewport.getInsertionPoint(0)
-          change({ ...graph, nodes: [...graph.nodes, node], layout: { ...graph.layout, [node.id]: point } })
-          select(node.id)
+          add(e.target.value as WorkflowNodeV2['type'], viewport.getInsertionPoint(0))
         }}>
           <option value="">+ {t('addStep')}</option>
           {nodeKinds.map(kind => <option key={kind} value={kind}>{t('v2.' + kind)}</option>)}
         </select>
-        <button type="button" disabled={disabled || !current} onClick={() => {
-          if (!current) return
-          const id = crypto.randomUUID()
-          change({ ...graph, monitors: [...graph.monitors, { type: 'monitor_progress', id, watches: [current.id],
-            title: t('v2.monitor_progress'), intervalSeconds: 900, tailMessages: 4, maxCharsPerMessage: 320 }] })
-          select(id)
-        }}>+ {t('v2.monitor_progress')}</button></>}
+        <button type="button" disabled={disabled || !current} onClick={watch}>+ {t('v2.monitor_progress')}</button></>}
         {error && <output>{error}</output>}
         {origin && <button type="button" onClick={() => setOrigin(undefined)}>{t('cancel')}</button>}
       </div>}
@@ -140,8 +163,11 @@ export function WorkflowDiagramEditor({ graph, change, context, disabled, units,
         <button type="button" aria-label={t('closeStepSettings')} onClick={() => select(null)}>×</button>
       </header>
       {current && units && <WorkflowUnitInspector editor={units} id={current.id} connect={connect} remove={remove} />}
-      {current && !units && <WorkflowV2Inspector key={current.id} node={current} graph={graph} connect={connect} remove={remove}
-        context={context} revisions={revisions} change={next => change({ ...graph, nodes: graph.nodes.map(n => n.id === current.id ? next : n) })} />}
+      {current && !units && <WorkflowV2Inspector key={current.id} node={current} graph={graph}
+        connect={connect} remove={remove}
+        context={context} revisions={revisions}
+        change={next => change({ ...graph, nodes: graph.nodes.map(n => n.id === current.id ? next : n) })}
+      />}
       {monitor && <button type="button" onClick={remove}>{t('v2.remove')}</button>}
       {monitor && <fieldset>
         <legend>{t('v2.monitor_progress')}</legend>

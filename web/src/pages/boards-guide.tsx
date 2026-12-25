@@ -40,6 +40,7 @@ export const BoardsGuidePage = () => {
       </GuideSection>
       <GuideSection copy={copy.tickets} id="tickets" tags={tags} />
       <GuideSection copy={copy.createTicket} id="create-a-ticket" level={3} tags={tags} />
+      <GuideSection copy={copy.ticketNumbers} id="ticket-numbers" level={3} tags={tags} />
       <GuideSection copy={copy.assign} id="assign-a-ticket" level={3} tags={tags} />
       <GuideSection copy={copy.moveTicket} id="move-a-ticket" level={3} tags={tags} />
       <GuideSection copy={copy.ticketDetails} id="comments-files-documents-and-labels" level={3} tags={tags}>
@@ -52,6 +53,7 @@ export const BoardsGuidePage = () => {
       <GuideSection copy={copy.finish} id="finish-archive-or-cancel" level={3} tags={tags} />
       <GuideSection copy={copy.types} id="ticket-types-and-epics" tags={tags} />
       <GuideSection copy={copy.epics} id="epics" level={3} tags={tags} />
+      <GuideSection copy={copy.dependencies} id="dependencies" level={3} tags={tags} />
       <GuideSection copy={copy.labels} id="labels" tags={tags} />
       <GuideSection copy={copy.fields} id="custom-fields" tags={tags}>
         <GuideFigure copy={figures.fields} picture={{ height: 526, src: `${media}/custom-fields.webp`, width: 1600 }} />

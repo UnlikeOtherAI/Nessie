@@ -84,7 +84,7 @@ test('MARATHON-BUG-056: DeepCRM record detail waits for catalog before querying 
     },
   }
 
-  // While catalog is still loading and URL has no objectId, do not build a scope without objectId (avoids spurious 404).
+  // Wait for the catalog when the URL lacks an objectId to avoid a spurious 404.
   assert.deepEqual(
     resolveCrmRecordDetailScope({
       authority: deepCrmAuthority,

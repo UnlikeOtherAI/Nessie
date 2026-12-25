@@ -248,7 +248,7 @@ export const useMailboxConnection = ({
     }
     const oauthProvider = clientsOnly ? null : commsOAuthProvider(result, scope)
     if (oauthProvider && (!result.ui.requiresProviderConfirmation || confirmed)) {
-      await beginOAuth(oauthProvider, form.address.trim())
+      await beginOAuth(oauthProvider, result.email)
       return
     }
 
@@ -276,9 +276,10 @@ export const useMailboxConnection = ({
     setScreen(next)
   }
 
-  const continueFromAddress = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    const address = form.address.trim()
+  const continueFromAddress = async (event?: FormEvent<HTMLFormElement>, submitted = form.address) => {
+    event?.preventDefault()
+    if (submitted !== form.address) set('address', submitted)
+    const address = submitted.trim()
     if (!isUsableEmailAddress(address)) {
       setNotice(null)
       setErrorCode('INVALID_EMAIL_ADDRESS')
@@ -308,7 +309,7 @@ export const useMailboxConnection = ({
    * instruction: a placeholder posted as a value would silence the very sweep
    * the earlier screens depend on.
    */
-  const connectPayload = (screen: MailboxOnboardingStep) => {
+  const connectPayload = (screen: MailboxOnboardingStep, form: FormValues) => {
     const address = form.address.trim()
     const settings = screen === 'password' ? discovery?.trustedImapSmtp : undefined
     const base = {
@@ -371,12 +372,14 @@ export const useMailboxConnection = ({
     return { ...identity, ...(form.server.trim() ? { server: form.server.trim() } : {}) }
   }
 
-  const connectMailbox = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
+  const connectMailbox = (event?: FormEvent<HTMLFormElement>, edits?: Partial<Omit<FormValues, 'teamId'>>) => {
+    event?.preventDefault()
+    // Native sends secure input only on submit. Keep the other edits across a diagnosis.
+    if (edits) setForm(current => ({ ...current, ...edits, password: '' }))
     if (scope === 'team' && !form.teamId) return
     const from = screen
     clearFeedback()
-    connect.mutate(connectPayload(from), {
+    connect.mutate(connectPayload(from, { ...form, ...edits, teamId: form.teamId }), {
       onError: (cause: unknown) => {
         const detail = mailboxConnectionDiagnosis(cause)
         setDiagnosis(detail)

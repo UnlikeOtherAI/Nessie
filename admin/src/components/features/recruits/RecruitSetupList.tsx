@@ -14,7 +14,7 @@ import { recruitAccessWords } from './recruit-access-words'
 import { recruitSetupView, recruitShelfPath, type RecruitSetupRow } from './recruit-setup-view'
 
 /** Each row's sentence; one literal key per state so the translation lint checks every one. */
-const rowSentence = (row: RecruitSetupRow, t: TFunction<'recruits'>): string => {
+export const rowSentence = (row: RecruitSetupRow, t: TFunction<'recruits'>): string => {
   switch (row.kind) {
     case 'project_channel':
       if (row.done) return t('setup.projectChannel.done')
@@ -76,7 +76,7 @@ const AccessSwitch = ({ agentId, row }: { agentId: string; row: RecruitSetupRow 
  */
 const READY_SEEN_KEY = (agentId: string) => `nessie.recruitSetupReady.${agentId}`
 const THIS_VISIT = `${Date.now()}-${Math.random().toString(36).slice(2)}`
-const seenOnEarlierVisit = (agentId: string): boolean => {
+export const seenOnEarlierVisit = (agentId: string): boolean => {
   try {
     const stored = window.localStorage.getItem(READY_SEEN_KEY(agentId))
     if (stored === null) {

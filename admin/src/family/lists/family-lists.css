@@ -3,14 +3,14 @@
 /* Beside the lists the list's name is a panel heading; it keeps the family's title look. */
 .flist-list[data-panel] > header h2 {
   color: var(--family-ink);
-  font-size: 30px;
+  font-size: calc(30px * var(--family-scale));
   font-weight: 800;
   letter-spacing: -0.02em;
   text-transform: none;
 }
 
 .flist-list .family-page-body { width: 100%; max-width: 760px; }
-.flist-left { margin: -10px 0 0; color: var(--family-muted); font-size: 15px; font-weight: 700; }
+.flist-left { margin: -10px 0 0; color: var(--family-muted); font-size: calc(15px * var(--family-scale)); font-weight: 700; }
 .family-frame[data-navigation='single'] .flist-left { margin-top: -6px; }
 
 /* ── A card per list ── */
@@ -45,15 +45,15 @@
   border-radius: var(--family-radius-item);
   background: var(--family-pink);
   color: var(--family-on-colour);
-  font-size: 19px;
+  font-size: calc(19px * var(--family-scale));
 }
 
 .flist-card[data-kind='shopping'] .flist-card-icon { background: var(--family-green); }
 .flist-card[data-kind='toDo'] .flist-card-icon { background: var(--family-blue); }
 
 .flist-card-text { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
-.flist-card-text b { overflow: hidden; font-size: 17px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
-.flist-card-count { color: var(--family-muted); font-size: 14px; font-weight: 700; }
+.flist-card-text b { overflow: hidden; font-size: calc(17px * var(--family-scale)); font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.flist-card-count { color: var(--family-muted); font-size: calc(14px * var(--family-scale)); font-weight: 700; }
 
 /* ── The add field ── */
 .flist-add { display: flex; flex-direction: column; gap: 8px; }
@@ -70,7 +70,7 @@
 }
 
 .flist-add-field:focus-within { border-color: var(--family-blue); }
-.flist-add-plus { flex: none; color: var(--family-muted); font-size: 16px; }
+.flist-add-plus { flex: none; color: var(--family-muted); font-size: calc(16px * var(--family-scale)); }
 
 .flist-add-field input {
   min-width: 0;
@@ -80,7 +80,7 @@
   background: transparent;
   color: var(--family-ink);
   font: inherit;
-  font-size: 17px;
+  font-size: calc(17px * var(--family-scale));
   outline: none;
 }
 
@@ -96,7 +96,7 @@
   border-radius: var(--family-radius-pill);
   background: var(--family-loch);
   color: var(--family-blue);
-  font-size: 18px;
+  font-size: calc(18px * var(--family-scale));
   cursor: pointer;
 }
 
@@ -113,7 +113,7 @@
 }
 
 /* One plain line: what is happening, or what the server refused. */
-.flist-line { margin: 0; color: var(--family-muted); font-size: 14.5px; font-weight: 700; }
+.flist-line { margin: 0; color: var(--family-muted); font-size: calc(14.5px * var(--family-scale)); font-weight: 700; }
 
 .flist-line[data-tone='refused'] {
   padding: 10px 14px;
@@ -122,7 +122,7 @@
   color: var(--family-ink);
 }
 
-.flist-quiet { margin: 0 0 10px; color: var(--family-muted); font-size: 15px; }
+.flist-quiet { margin: 0 0 10px; color: var(--family-muted); font-size: calc(15px * var(--family-scale)); }
 .flist-empty-line { margin: 6px 0; }
 
 /* ── Items ── */
@@ -150,7 +150,7 @@
   border-radius: var(--family-radius-pill);
   background: var(--family-card);
   color: transparent;
-  font-size: 15px;
+  font-size: calc(15px * var(--family-scale));
   cursor: pointer;
   transition: background-color 120ms ease, border-color 120ms ease;
 }
@@ -183,7 +183,7 @@
 }
 
 .flist-item-body:focus-visible { border-radius: 8px; outline: 3px solid var(--family-blue); outline-offset: 2px; }
-.flist-item-title { font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
+.flist-item-title { font-size: calc(17px * var(--family-scale)); font-weight: 600; overflow-wrap: anywhere; }
 
 .flist-item[data-state='ticked'] .flist-item-title {
   color: var(--family-muted);
@@ -192,14 +192,14 @@
 
 .flist-item-meta { display: flex; align-items: center; gap: 8px; }
 .flist-item-meta:empty { display: none; }
-.flist-item-photo { color: var(--family-muted); font-size: 13px; }
+.flist-item-photo { color: var(--family-muted); font-size: calc(13px * var(--family-scale)); }
 
 .flist-item-day {
   padding: 3px 9px;
   border-radius: var(--family-radius-pill);
   background: var(--family-loch);
   color: var(--family-blue-deep);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--family-scale));
   font-weight: 800;
   white-space: nowrap;
 }
@@ -232,21 +232,21 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  min-height: 44px;
+  min-height: var(--family-press);
   padding: 0 6px;
   border: 0;
   background: none;
   color: var(--family-muted);
   font: inherit;
-  font-size: 15.5px;
+  font-size: calc(15.5px * var(--family-scale));
   font-weight: 800;
   cursor: pointer;
 }
 
 .flist-ticked-toggle:focus-visible { border-radius: 8px; outline: 3px solid var(--family-blue); }
-.flist-ticked-chevron { font-size: 13px; transform: rotate(-90deg); transition: transform 120ms ease; }
+.flist-ticked-chevron { font-size: calc(13px * var(--family-scale)); transform: rotate(-90deg); transition: transform 120ms ease; }
 .flist-ticked[data-open] .flist-ticked-chevron { transform: none; }
-.flist-clear { min-height: 38px; margin-left: auto; padding: 0 14px; font-size: 14px; }
+.flist-clear { min-height: 38px; margin-left: auto; padding: 0 14px; font-size: calc(14px * var(--family-scale)); }
 
 /* ── The item sheet and the list dialogs ── */
 .flist-sheet { display: grid; gap: 14px; }
@@ -260,7 +260,7 @@
   object-fit: cover;
 }
 
-.flist-sheet-question { margin: 0; font-size: 16px; }
+.flist-sheet-question { margin: 0; font-size: calc(16px * var(--family-scale)); }
 .flist-sheet-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; width: 100%; }
 .flist-sheet-remove { margin-right: auto; }
 

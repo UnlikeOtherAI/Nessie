@@ -108,3 +108,11 @@ test('a guest of the team has their own account pages and no work accounts or co
   assert.equal(isSettingsPathVisible('/settings', guest), true)
   assert.equal(isSettingsPathVisible('/settings/security/programs/one', guest), true)
 })
+
+test('an app somebody was asked to connect returns to whatever asked, else to Connected accounts', () => {
+  const path = '/settings/apps/t3-code'
+  assert.equal(surfaceRootPath(path), '/settings')
+  assert.equal(activeNavSection(path), activeNavSection('/settings/accounts'))
+  assert.equal(surfaceParent(path)?.pathname, '/settings/accounts')
+  assert.equal(isSettingsPathVisible(path, { billingAvailable: false, guest: true }), true)
+})

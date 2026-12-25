@@ -83,6 +83,11 @@ export const createResponsesConnector = (
     const { input, instructions } = mapMessagesToResponses(request.messages, {
       vision: true,
     })
+    // OpenAI checks input messages for a JSON instruction. Leading system
+    // messages map to top-level instructions, outside that check.
+    if (PROVIDER === 'openai' && request.responseFormat?.type === 'json_object') {
+      input.unshift({ role: 'developer', content: [{ type: 'input_text', text: 'Return a JSON object.' }] })
+    }
     const tools = mapToolsToResponses(request.tools)
       ?.map((tool) => (profile.nonStrictTools ? { ...tool, strict: false } : tool))
     return {

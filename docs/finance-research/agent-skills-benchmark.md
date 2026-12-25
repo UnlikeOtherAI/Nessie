@@ -1,6 +1,6 @@
 # Benchmark: Financial Agent Skills, CFO/Bookkeeping Agents & Skill Repositories
 
-> **Status:** **Pre-implementation research benchmark** (baseline prior to PR #173; original analysis — no third-party skill prose copied, FSL-1.1-ALv2 clean).
+> **Status:** **Pre-implementation research benchmark** (baseline prior to PR #173; original analysis — no third-party skill prose copied).
 >
 > **Post-baseline update:** This benchmark reflects the repository **before** PR #173 landed. `packages/team-admin/src/cfo-prompt.ts` has since grown from the 113-line prompt analysed below to 129 lines and now includes the skill bridge pointing CFO runs to `cfo-onboarding`, `finance-month-end`, `finance-commercial-tax`, `finance-personal-tax`, and the 28 `finance-accounting-{cc}` country bundles. Likewise, two-tier `finance.md` auto-loading, multi-entity models, the 28-country handler registry, compliance calendar, register monitors, declarative verification runner, and adversarial-review brief have been added since this baseline; **external repository comparisons below do not establish statutory tax compliance**, and unvalidated country exports remain accountant working papers until validated against official authority schemas.
 >

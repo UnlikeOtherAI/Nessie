@@ -134,12 +134,16 @@ export const resolveUserChannelRealtimeScopes = async (
   })
 
   // TODO: mid-stream channel join/leave is not reflected until reconnect.
+  const teamScopes: WsScope[] = input.teamId
+    ? [{ kind: 'team', organizationId: parseOrganizationId(input.organizationId), teamId: parseTeamId(input.teamId) }]
+    : []
   return [
     {
       kind: 'user',
       organizationId: parseOrganizationId(input.organizationId),
       userId: parseUserId(input.userId),
     },
+    ...teamScopes,
     ...buildUserChannelRealtimeScopes(
       [
       ...memberships.map((membership) => ({

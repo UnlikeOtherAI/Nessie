@@ -1,9 +1,16 @@
 import { ApiClientError } from '@nessie/client-core'
-import type { QueryClient } from '@tanstack/react-query'
+import { useQueries, type QueryClient } from '@tanstack/react-query'
+import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useIsOrganizationAdmin } from '../auth/hooks'
 import { projectKeys } from './keys'
-import { useProjects, useProjectMembers } from './hooks'
+import { projectMembersQuery, useProjects, useProjectMembers } from './hooks'
+
+// A cached membership must not outlive a failed or in-flight entitlement check.
+function currentMember(query: ReturnType<typeof useProjectMembers> | undefined, userId?: string) {
+  if (!userId || !query?.isSuccess || query.isFetching || query.isPlaceholderData) return false
+  return query.data.some(member => member.userId === userId)
+}
 
 /**
  * May this person change the project — rename it, manage its members, archive
@@ -25,12 +32,22 @@ export const useCanModifyProject = (projectId: string | null): boolean => {
   const membersQuery = useProjectMembers(isOrganizationAdmin ? null : projectId)
   if (!projects || projects.find((project) => project.id === projectId)?.archivedAt) return false
   if (isOrganizationAdmin) return true
-  const userId = me?.user.id
-  // A cached membership must not outlive a failed or in-flight entitlement
-  // check. Project controls therefore fail closed until this exact project's
-  // current member list has resolved.
-  if (!userId || !membersQuery.isSuccess || membersQuery.isFetching) return false
-  return membersQuery.data.some((member) => member.userId === userId)
+  return currentMember(membersQuery, me?.user.id)
+}
+
+/** The board source picker must check membership before it offers a project. */
+export function useBoardSourceProjects(open: boolean) {
+  const api = useApiClient()
+  const admin = useIsOrganizationAdmin()
+  const { me } = useAuthSession()
+  const list = useProjects(open)
+  const active = open && list.isSuccess && !list.isPlaceholderData
+    ? list.data.filter(project => !project.archivedAt && project.viewerCanWrite !== false) : []
+  const memberships = useQueries({
+    queries: admin || !me ? [] : active.map(project => projectMembersQuery(api, project.id)),
+  })
+  const projects = active.filter((_, index) => admin || currentMember(memberships[index], me?.user.id))
+  return { list, projects, checking: memberships.some(query => query.isFetching) }
 }
 
 /**

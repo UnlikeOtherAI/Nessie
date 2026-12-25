@@ -73,12 +73,12 @@ type ComputerDetailContentProps = {
   viewerUserId: string | null
 }
 
-export const ComputerDetailContent = ({ teamId, teamName, viewerUserId }: ComputerDetailContentProps) => {
+export const useComputerDetail = ({ teamId, teamName, viewerUserId, executorId }:
+  ComputerDetailContentProps & { executorId: string }) => {
   const { t } = useTranslation('computerPage')
   const navigate = useOpenRoute()
   const navigation = usePhoneNavigation()
   const shell = useShellEnvironment()
-  const { executorId = '' } = useParams<{ executorId?: string }>()
   const data = useComputerPageData(executorId, teamId, viewerUserId)
   const users = useUsers(Boolean(data.computer?.sharing))
   const prepare = usePrepareExecutorAccessChange()
@@ -135,8 +135,16 @@ export const ComputerDetailContent = ({ teamId, teamName, viewerUserId }: Comput
     ...(shell.runtime === 'tauri' ? { onOpenDevice: () => setPanel('device') } : {}),
     sync: folderSync.actions,
   }
-  const pending = [prepare, preparePromotion, setAgent, share, closeSession, endLease]
+  const pending = [prepare, preparePromotion, setAgent, setAgentPausesWork, share, closeSession, endLease]
     .some((mutation) => mutation.isPending)
+  return { t, data, error, folderSync, renaming, onBack, actions, pending, teamName, users, panel, setPanel,
+    prepared, setPrepared, backToList, promotion, setPromotion, navigate }
+}
+
+export const ComputerDetailContent = (props: ComputerDetailContentProps) => {
+  const { executorId = '' } = useParams<{ executorId?: string }>()
+  const { t, data, error, folderSync, renaming, onBack, actions, pending, teamName, users, panel, setPanel,
+    prepared, setPrepared, backToList, promotion, setPromotion } = useComputerDetail({ ...props, executorId })
   if (!data.computer) return (
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader backLabel={t('back')} onBack={onBack} title={t('fallbackTitle')} />

@@ -1,57 +1,64 @@
+import NessieUI
 import SwiftUI
 
+/// The saved versions of a message, newest first. One opens in place to show what it said.
 struct ReachVersions: View {
   let api: ChatAPI
   let path: String
-  @State private var open = false
   @State private var rows: [ChatValue] = []
   @State private var before = 0
-  @State private var selected = ChatValue.null
+  @State private var opened: Int?
+  @State private var words: [Int: ChatValue] = [:]
+  @State private var paging = NessiePagingState.loading
   @State private var busy = false
   @State private var error = ""
+  private static let titles = [
+    "to": "b.brief.to", "cc": "b.brief.cc", "subject": "b.message.subject", "body": "b.message.body"
+  ]
+
   var body: some View {
-    DisclosureGroup(reachText("b.history.title"), isExpanded: $open) {
+    VStack(spacing: NessieSpace.s0) {
       ForEach(rows, id: \.self) { version in
         let number = version["version"].count
-        Button {
-          Task { await show(number) }
-        } label: {
-          VStack(alignment: .leading) {
-            Text(reachText("b.history.version", ["version": "\(number)"]))
-            Text([version["authorName"].text, reachDate(version["savedAt"].text)?.formatted() ?? ""]
-              .filter { !$0.isEmpty }.joined(separator: " · ")).font(.caption)
-          }
-        }
-        if selected["version"].count == number {
-          ForEach(["to", "cc", "subject", "body"], id: \.self) { key in
-            if !selected[key].text.isEmpty {
-              LabeledContent(reachText(["to": "b.brief.to", "cc": "b.brief.cc",
-                "subject": "b.message.subject", "body": "b.message.body"][key]!), value: selected[key].text)
+        NessieDisclosure(
+          reachText("b.history.version", ["version": "\(number)"]),
+          detail: [version["authorName"].text, reachDate(version["savedAt"].text)?.formatted() ?? ""]
+            .filter { !$0.isEmpty }.joined(separator: " · "),
+          isExpanded: Binding(get: { opened == number }, set: { opened = $0 ? number : nil })
+        ) {
+          if let saved = words[number] {
+            ForEach(["to", "cc", "subject", "body"], id: \.self) { key in
+              if !saved[key].text.isEmpty {
+                NessieValueRow(reachText(Self.titles[key] ?? key), value: saved[key].text)
+              }
             }
+          } else {
+            NessieSpinner()
           }
         }
       }
-      if !error.isEmpty { ReachFailure(message: error) { Task { await load() } } }
-      if busy { ProgressView() }
-      if before > 0 { Button(reachText("b.history.older")) { Task { await load() } } }
-    }.task(id: open) { if open && rows.isEmpty { await load() } }
+      if !error.isEmpty { NessieErrorState(error, layout: .inline) { Task { await show() } } }
+      NessieLoadMore(paging, title: reachText("b.history.older")) { Task { await load() } }
+    }
+    .task { if rows.isEmpty { await load() } }
+    .task(id: opened) { await show() }
   }
+
   @MainActor private func load() async {
     guard !busy else { return }
-    busy = true
+    busy = true; paging = .loading
     defer { busy = false }
     do {
       let page = try await api.get(path + "/versions" + (before > 0 ? "?before=\(before)" : ""))
       rows += page["versions"].items
-      before = page["nextBefore"].count; error = ""
-    } catch { self.error = error.localizedDescription }
+      before = page["nextBefore"].count
+      paging = before > 0 ? .more : .finished
+    } catch { paging = .failed(reachOutboxRefusal(error, reachText("b.problem.load"))) }
   }
-  @MainActor private func show(_ number: Int) async {
-    guard !busy else { return }
-    if number == selected["version"].count { selected = .null; return }
-    busy = true
-    defer { busy = false }
-    do { selected = try await api.get(path + "/versions/\(number)"); error = "" }
-    catch { self.error = error.localizedDescription }
+
+  @MainActor private func show() async {
+    guard let number = opened, words[number] == nil else { return }
+    do { words[number] = try await api.get(path + "/versions/\(number)"); error = "" }
+    catch { if !Task.isCancelled { self.error = reachOutboxRefusal(error, reachText("b.problem.load")) } }
   }
 }

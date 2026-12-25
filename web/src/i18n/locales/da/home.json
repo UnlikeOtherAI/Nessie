@@ -200,7 +200,7 @@
       },
       "host": {
         "title": "Kør den, hvor dine data skal ligge.",
-        "text": "Erhvervskunder kan køre Nessie-platformen på deres organisations infrastruktur, sat op og understøttet af vores team. Installér Nessie Computer for at forbinde din egen maskine."
+        "text": "Vælg Nessie Cloud, eller kør den komplette platform på dine egne servere."
       }
     },
     "panel": {
@@ -258,14 +258,14 @@
           "files": "Filer · din egen storage-bucket",
           "models": "Modeller · dine egne AI-konti"
         },
-        "free": "Sat op og understøttet af Nessie-teamet"
+        "free": "Alle funktioner, ubegrænset antal brugere og agenter"
       }
     }
   },
   "pricing": {
     "kicker": "Priser",
-    "title": "Enkel pris, der vokser med dit team.",
-    "text": "Du betaler pr. person og for den lagerplads, du bruger. AI-medarbejdere optager ikke en plads – de kan bruge dine egne AI-konti eller Nessie-kreditter.",
+    "title": "Vælg, hvor Nessie skal køre.",
+    "text": "Vi driver Nessie Cloud for dig. Når du selvhoster, står du selv for dine servere, opdateringer og sikkerhedskopier.",
     "plan": {
       "name": "Nessie Cloud",
       "price": {
@@ -284,11 +284,6 @@
         "Godkendelsesled, revisionsspor og omkostningsregnskab"
       ],
       "cta": "Anmod om en invitation"
-    },
-    "selfHost": {
-      "title": "Hosting til erhvervskunder",
-      "text": "Erhvervskunder kan køre Nessie-platformen på deres egen infrastruktur, og vi sætter den op og understøtter den sammen med dem. Skriv til <email/> for at aftale det. Installér Nessie Computer for at forbinde din egen maskine.",
-      "cta": "Kontakt os om hosting for erhvervskunder"
     },
     "byo": {
       "title": "Medbring dine egne AI-konti",
@@ -310,7 +305,7 @@
       },
       {
         "value": "Dit valg",
-        "label": "af infrastruktur til hosting for erhvervskunder"
+        "label": "af hostingudbyder"
       }
     ]
   },
@@ -370,7 +365,7 @@
       "data": {
         "label": "data",
         "value": "Lavet i EU",
-        "detail": "Hosting for erhvervskunder på deres infrastruktur"
+        "detail": "Host Nessie på din infrastruktur"
       }
     }
   },

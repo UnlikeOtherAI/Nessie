@@ -30,11 +30,9 @@ type LocalInferenceEnablementProps = {
  * eligible person choose to set up their own computer later, which keeps a
  * browser admin from appearing to have inspected or activated it remotely.
  */
-export const LocalInferenceEnablement = ({
-  scope,
-  teamId = null,
-  userId = null,
-}: LocalInferenceEnablementProps) => {
+export function useLocalInferenceControl({
+  scope, teamId = null, userId = null,
+}: LocalInferenceEnablementProps) {
   const { t } = useTranslation('settingsConnections')
   const settings = useScopedSettings(
     scope,
@@ -79,6 +77,18 @@ export const LocalInferenceEnablement = ({
     })
   }
 
+  return { t, settings, write, error, success, setting, state, description, switchLabel, summary, commit }
+}
+
+export const LocalInferenceEnablement = ({
+  scope,
+  teamId = null,
+  userId = null,
+}: LocalInferenceEnablementProps) => {
+  const { t, settings, write, error, success, setting, state, description, switchLabel, summary, commit } =
+    useLocalInferenceControl(
+    { scope, teamId, userId },
+  )
   return (
     <section className="grid gap-3" data-testid={`local-inference-policy-${scope}`}>
       <QueryState

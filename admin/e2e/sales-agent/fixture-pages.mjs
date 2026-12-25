@@ -137,7 +137,7 @@ export const walkOutbox = async (context, { label, shots }) => {
     await shot(`${label}-outbox-${name}-can-send`)
     await page.goto(`${adminUrl}/e2e/outbox/index.html?path=${encodeURIComponent(path)}&state=readonly`)
     await see('You can read these messages.')
-    for (const control of ['Send email', 'Skip', 'Schedule…', 'Send back to agent…', 'Cancel schedule']) {
+    for (const control of ['Send email', 'Don’t send', 'Schedule…', 'Send back to agent…', 'Cancel schedule']) {
       assert(await page.getByRole('button', { name: control, exact: true }).count() === 0,
         `${name}: a reader who cannot change it is not offered ${control}`)
     }

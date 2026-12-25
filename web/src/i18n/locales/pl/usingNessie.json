@@ -3,7 +3,7 @@
     "navigation": {
       "title": "Znajdź drogę",
       "text": [
-        "Kiedy otwierasz adres Nessie swojego zespołu, zaczynasz w <strong>Kanały</strong>. Użyj nawigacji po lewej stronie na komputerze lub zakładek na dole na telefonie, aby przechodzić między obszarami. W przeglądarce telefonu sprawdź <strong>Więcej</strong>, jeśli zakładka jest poza widokiem. Gdy ponownie otworzysz aplikację na Androidzie, możesz wybrać, dokąd przejść, podczas gdy Nessie sprawdza, czy jesteś zalogowany. Dotknij ostatnio używanego kanału. Otworzy się, gdy Nessie potwierdzi, że nadal masz dostęp.",
+        "Kiedy otwierasz adres Nessie swojego zespołu, zaczynasz w <strong>Kanały</strong>. Użyj nawigacji po lewej stronie na komputerze lub zakładek na dole na telefonie, aby przechodzić między obszarami. W przeglądarce telefonu sprawdź <strong>Więcej</strong>, jeśli zakładka jest poza widokiem.",
         "Wróć do <strong>Kanały</strong>, aby <conversations>odebrać rozmowę</conversations>, otwórz <strong>Projekty</strong>, aby <projects>znaleźć projekt</projects>, lub otwórz <strong>Dokumenty</strong>, aby <documents>znaleźć plik</documents>.",
         "Użyj <strong>Ostatnich kanałów</strong>, aby wrócić do rozmowy, którą odwiedziłeś. Na komputerze użyj <strong>Wstecz</strong> i <strong>Naprzód</strong> na górnym pasku, aby odtworzyć, gdzie byłeś."
       ]
@@ -46,6 +46,18 @@
       "text": [
         "Szukaj w <docs>dokumentacji Nessie</docs> kroków do zadania. Aby zgłosić problem lub zaproponować poprawę, otwórz menu konta i wybierz <strong>Wyślij feedback</strong>. Na telefonie znajdź menu konta na górze <strong>Kanałów</strong>.",
         "Możesz też zapytać dowolnego agenta własnymi słowami, na przykład „Jak dodać współpracownika?”. Znajdzie kroki w tej dokumentacji i poda link do strony. Powiedz „Zabierz mnie tam”, a otworzy ci stronę."
+      ]
+    },
+    "phoneApps": {
+      "title": "Aplikacje na telefon",
+      "items": [
+        "Po aktualizacji do nowych aplikacji na telefon wszyscy logują się jeszcze raz. Usunięcie i ponowna instalacja aplikacji też wylogowuje.",
+        "Jeden telefon mieści do sześciu kont; dodajesz je i przełączasz w menu konta. Wylogowanie usuwa z telefonu zapisane dane i powiadomienia tego konta.",
+        "Aplikacje przechowują kopię czatów, projektów, zgłoszeń, dokumentów, tabel, pulpitów, list w sekcji Klienci i Rodziny, więc ekrany otwierają się od razu, a potem się aktualizują.",
+        "Nie przechowują kopii stron Administracji, Finansów, podłączonej poczty, alertów, haseł, ekranów bezpieczeństwa Rodziny ani wyników wyszukiwania.",
+        "Dev przechowuje otwarte przez Ciebie sesje. Sesję T3 Code można czytać, gdy jej komputer jest wyłączony.",
+        "Administracja i Twoje ustawienia mają te same strony co aplikacja internetowa; to, co widzisz, zależy od Twojej roli. Linki do stron Nessie w odpowiedzi agenta lub na karcie otwierają się w aplikacji. Udostępnione linki i publiczne formularze otwierają się w przeglądarce.",
+        "Aby zgłosić problem, potrząśnij telefonem lub tabletem. Otworzy się feedback z dołączonym obrazem ekranu, który możesz usunąć przed wysłaniem. Nic się nie dzieje, gdy na ekranie jest hasło lub klucz."
       ]
     }
   }

@@ -1,0 +1,596 @@
+# Cases the Swift reader (main.swift) and the Kotlin reader (kotlin/DocsHtmlTest.kt) both run.
+#
+#   ## name
+#   <<            the stored body, line for line
+#   >>
+#   html editable | html lossy | markdown editable
+#   outline       one line per block; two more spaces per level
+#   @@ edit N text  before writing, the Nth line of the editor is retyped (\n is a line break)
+#   @@ mark N A B bold, link N A B address, type N A B text, page N A B id title
+#                 before writing, the characters A to B of the Nth line get a mark (or lose it when all have it), a
+#                 link (no address takes it away), other words, or a link to a page
+#   @@ writes     what the editor writes back, \n standing for a line break (only when the document is editable)
+#
+# Outline: p "text" *"bold"* _"italic"_ ~"strike"~ +"underline"+ `"code"` ["link"]("href") <br>
+# [["page link" | "page id"]] @["mention id" | "shown text"]; img, code, hr, embed, unsupported, list, item, table, row.
+
+## stored headings
+<<
+<h1>Title</h1><h6>Sub</h6>
+>>
+html editable
+h1 "Title"
+h6 "Sub"
+@@ writes
+<h1>Title</h1><h6>Sub</h6>
+
+## every mark, nested as the web editor nests them
+<<
+<p>plain <strong>bold</strong> <em>italic</em> <code>code</code> <s>strike</s> <u>underline</u> <a target="_blank" rel="noopener noreferrer nofollow" href="https://example.com/a?b=1&amp;c=2">link</a> <strong><em>bolditalic</em></strong> <strong><code>boldcode</code></strong> <code><em>italiccode</em></code> <em><u>underitalic</u></em> <s><u>strikeunder</u></s> <a target="_blank" rel="noopener noreferrer nofollow" href="https://e.com"><strong>linkbold</strong></a> <a target="_blank" rel="noopener noreferrer nofollow" href="https://all.example"><strong><code><em><s><u>all</u></s></em></code></strong></a></p>
+>>
+html editable
+p "plain " *"bold"* " " _"italic"_ " " `"code"` " " ~"strike"~ " " +"underline"+ " " ["link"]("https://example.com/a?b=1&c=2") " " *_"bolditalic"_* " " *`"boldcode"`* " " `_"italiccode"_` " " _+"underitalic"+_ " " ~+"strikeunder"+~ " " [*"linkbold"*]("https://e.com") " " [*`_~+"all"+~_`*]("https://all.example")
+@@ writes
+<p>plain <strong>bold</strong> <em>italic</em> <code>code</code> <s>strike</s> <u>underline</u> <a target="_blank" rel="noopener noreferrer nofollow" href="https://example.com/a?b=1&amp;c=2">link</a> <strong><em>bolditalic</em></strong> <strong><code>boldcode</code></strong> <code><em>italiccode</em></code> <em><u>underitalic</u></em> <s><u>strikeunder</u></s> <a target="_blank" rel="noopener noreferrer nofollow" href="https://e.com"><strong>linkbold</strong></a> <a target="_blank" rel="noopener noreferrer nofollow" href="https://all.example"><strong><code><em><s><u>all</u></s></em></code></strong></a></p>
+
+## characters written as entities
+<<
+<p>a &amp; b &lt; c &gt; "d" &nbsp; e</p>
+>>
+html editable
+p "a & b < c > \"d\" \u00a0 e"
+@@ writes
+<p>a &amp; b &lt; c &gt; "d" &nbsp; e</p>
+
+## line breaks
+<<
+<p>one<br>two</p>
+>>
+html editable
+p "one" <br> "two"
+@@ writes
+<p>one<br>two</p>
+
+## lists, one inside the other
+<<
+<ul><li><p>a</p></li><li><p>b</p><ul><li><p>b1</p></li></ul></li></ul><ol start="3"><li><p>c</p></li></ol>
+>>
+html editable
+list ul
+  item
+    p "a"
+  item
+    p "b"
+    list ul
+      item
+        p "b1"
+list ol start=3
+  item
+    p "c"
+@@ writes
+<ul><li><p>a</p></li><li><p>b</p><ul><li><p>b1</p></li></ul></li></ul><ol start="3"><li><p>c</p></li></ol>
+
+## text around a nested list
+<<
+<ul><li>a<ul><li>b</li></ul>c</li><li>text</li></ul>
+>>
+html editable
+list ul
+  item
+    p "a"
+    list ul
+      item
+        p "b"
+    p "c"
+  item
+    p "text"
+@@ writes
+<ul><li><p>a</p><ul><li><p>b</p></li></ul><p>c</p></li><li><p>text</p></li></ul>
+
+## quotes inside quotes
+<<
+<blockquote><blockquote><p>deep</p></blockquote><p>q</p></blockquote>
+>>
+html editable
+quote
+  quote
+    p "deep"
+  p "q"
+@@ writes
+<blockquote><blockquote><p>deep</p></blockquote><p>q</p></blockquote>
+
+## code blocks keep their lines
+<<
+<pre><code class="language-ts">a
+  b &lt;tag&gt; &amp;</code></pre><pre><code>plain</code></pre>
+>>
+html editable
+code "ts" "a\n  b <tag> &"
+code "" "plain"
+@@ writes
+<pre><code class="language-ts">a\n  b &lt;tag&gt; &amp;</code></pre><pre><code>plain</code></pre>
+
+## rule
+<<
+<p>a</p><hr><p>b</p>
+>>
+html editable
+p "a"
+hr
+p "b"
+@@ writes
+<p>a</p><hr><p>b</p>
+
+## table as the web stores it
+<<
+<div class="tableWrapper"><table style="min-width: 75px;"><colgroup><col style="min-width: 25px;"><col style="min-width: 25px;"><col style="min-width: 25px;"></colgroup><tbody><tr><th><p>H1</p></th><th colspan="2"><p>H2</p></th></tr><tr><td><p>a</p></td><td><p>b</p></td><td><p>c</p></td></tr></tbody></table></div>
+>>
+html editable
+table
+  row
+    th [p "H1"]
+    th colspan=2 [p "H2"]
+  row
+    td [p "a"]
+    td [p "b"]
+    td [p "c"]
+@@ writes
+<div class="tableWrapper"><table style="min-width: 75px;"><colgroup><col style="min-width: 25px;"><col style="min-width: 25px;"><col style="min-width: 25px;"></colgroup><tbody><tr><th><p>H1</p></th><th colspan="2"><p>H2</p></th></tr><tr><td><p>a</p></td><td><p>b</p></td><td><p>c</p></td></tr></tbody></table></div>
+
+## table cells without paragraphs, and empty ones
+<<
+<table><tr><td>a<b>b</b></td><th>h</th><td></td><td><br></td></tr></table>
+>>
+html editable
+table
+  row
+    td [p "a" *"b"*]
+    th [p "h"]
+    td [p]
+    td [p <br>]
+@@ writes
+<div class="tableWrapper"><table style="min-width: 100px;"><colgroup><col style="min-width: 25px;"><col style="min-width: 25px;"><col style="min-width: 25px;"><col style="min-width: 25px;"></colgroup><tbody><tr><td><p>a<strong>b</strong></p></td><th><p>h</p></th><td><p></p></td><td><p><br></p></td></tr></tbody></table></div>
+
+## table with fixed column widths
+<<
+<div class="tableWrapper"><table style="width: 120px;"><colgroup><col style="width: 40px;"><col style="width: 80px;"></colgroup><tbody><tr><td colspan="2" colwidth="40,80"><p>x</p></td></tr></tbody></table></div>
+>>
+html editable
+table
+  row
+    td colspan=2 widths=40,80 [p "x"]
+@@ writes
+<div class="tableWrapper"><table style="width: 120px;"><colgroup><col style="width: 40px;"><col style="width: 80px;"></colgroup><tbody><tr><td colspan="2" colwidth="40,80"><p>x</p></td></tr></tbody></table></div>
+
+## picture that travels inside the document
+<<
+<p></p><img src="data:image/png;base64,iVBORw0KGgo=" alt="A picture" title="Pic" class="max-w-full h-auto">
+>>
+html editable
+p
+img "data:image/png;base64,iVBORw0KGgo=" alt="A picture" title="Pic"
+@@ writes
+<p></p><img src="data:image/png;base64,iVBORw0KGgo=" alt="A picture" title="Pic" class="max-w-full h-auto">
+
+## a picture splits the paragraph it stands in
+<<
+<p>a<img src="data:image/png;base64,iVBORw0KGgo=">b</p>
+>>
+html editable
+p "a"
+img "data:image/png;base64,iVBORw0KGgo=" alt="" title=""
+p "b"
+@@ writes
+<p>a</p><img src="data:image/png;base64,iVBORw0KGgo=" alt="" class="max-w-full h-auto"><p>b</p>
+
+## page links and mentions
+<<
+<p><a data-kb-page-id="123e4567-e89b-12d3-a456-426614174000" class="kb-wikilink">Page A</a> and <a data-kb-unresolved-title="New page" class="kb-wikilink kb-wikilink-unresolved">New page</a> by <span data-type="mention" data-id="123e4567-e89b-12d3-a456-426614174000" data-label="Ada Lovelace">@Ada Lovelace</span></p>
+>>
+html editable
+p [["Page A" | "123e4567-e89b-12d3-a456-426614174000"]] " and " [["New page" | ""]] " by " @["123e4567-e89b-12d3-a456-426614174000" | "@Ada Lovelace"]
+@@ writes
+<p><a data-kb-page-id="123e4567-e89b-12d3-a456-426614174000" class="kb-wikilink">Page A</a> and <a data-kb-unresolved-title="New page" class="kb-wikilink kb-wikilink-unresolved">New page</a> by <span data-type="mention" data-id="123e4567-e89b-12d3-a456-426614174000" data-label="Ada Lovelace">@Ada Lovelace</span></p>
+
+## widget embed
+<<
+<p>a</p><div data-dashboard-embed-id="abc"><span>child</span></div><p>b</p>
+>>
+html lossy
+p "a"
+embed "abc"
+p "b"
+
+## links the web editor refuses stay plain words
+<<
+<p><a href="javascript:alert(1)">x</a> <a href="/documents/a/b">rel</a> <a href="#frag">frag</a> <a href="data:text/html,x">data</a> <a href="tel:+1">tel</a> <a>No href</a></p>
+>>
+html lossy
+p "x " ["rel"]("/documents/a/b") " " ["frag"]("#frag") " data " ["tel"]("tel:+1") " No href"
+
+## link with formatting inside
+<<
+<p><a href="https://e.com"><strong>b</strong> <em>i</em></a></p>
+>>
+html editable
+p [*"b"*]("https://e.com") [" "]("https://e.com") [_"i"_]("https://e.com")
+@@ writes
+<p><a target="_blank" rel="noopener noreferrer nofollow" href="https://e.com"><strong>b</strong> <em>i</em></a></p>
+
+## two links to one address side by side stay two
+<<
+<p><a href="https://e.com">a</a><a href="https://e.com">b</a></p>
+>>
+html editable
+p ["a"]("https://e.com") ["b"]("https://e.com")
+@@ writes
+<p><a target="_blank" rel="noopener noreferrer nofollow" href="https://e.com">a</a><a target="_blank" rel="noopener noreferrer nofollow" href="https://e.com">b</a></p>
+
+## link whose address carries entities and quotes
+<<
+<p><a href="https://e.com/?a=1&amp;b=&quot;2&quot;">x &lt; y</a></p>
+>>
+html editable
+p ["x < y"]("https://e.com/?a=1&b=\"2\"")
+@@ writes
+<p><a target="_blank" rel="noopener noreferrer nofollow" href="https://e.com/?a=1&amp;b=&quot;2&quot;">x &lt; y</a></p>
+
+## spaces collapse and none opens or closes a paragraph
+<<
+<p>  a
+  b  </p><p>a <b> c</b> d </p>
+>>
+html editable
+p "a b"
+p "a " *"c"* " d"
+@@ writes
+<p>a b</p><p>a <strong>c</strong> d</p>
+
+## spaces that are not collapsed
+<<
+<p>a&nbsp;&nbsp;b</p>
+>>
+html editable
+p "a\u00a0\u00a0b"
+@@ writes
+<p>a&nbsp;&nbsp;b</p>
+
+## containers without blocks of their own
+<<
+<div>a</div><div>b</div>c<span>d</span>
+>>
+html editable
+p "a"
+p "b"
+p "cd"
+@@ writes
+<p>a</p><p>b</p><p>cd</p>
+
+## tags a writer left open
+<<
+<ul><li>a<p>b<li>c</ul><p>d<div>e
+>>
+html editable
+list ul
+  item
+    p "a"
+    p "b"
+  item
+    p "c"
+p "d"
+p "e"
+@@ writes
+<ul><li><p>a</p><p>b</p></li><li><p>c</p></li></ul><p>d</p><p>e</p>
+
+## a style left open across two blocks
+<<
+<p>z</p><b>a<p>b</p></b>
+>>
+html editable
+p "z"
+p *"a"*
+p *"b"*
+@@ writes
+<p>z</p><p><strong>a</strong></p><p><strong>b</strong></p>
+
+## task list
+<<
+<ul data-type="taskList"><li data-type="taskItem" data-checked="true"><label><input type="checkbox" checked="checked"><span></span></label><div><p>done</p></div></li><li data-type="taskItem" data-checked="false"><label><input type="checkbox"><span></span></label><div><p>todo</p></div></li></ul>
+>>
+html editable
+list ul tasks
+  item [x]
+    p "done"
+  item [ ]
+    p "todo"
+@@ writes
+<ul data-type="taskList"><li data-type="taskItem" data-checked="true"><label><input type="checkbox" checked="checked"><span></span></label><div><p>done</p></div></li><li data-type="taskItem" data-checked="false"><label><input type="checkbox"><span></span></label><div><p>todo</p></div></li></ul>
+
+## styles a span carries
+<<
+<p><span style="text-decoration: underline">u</span><span style="font-weight: bold">b</span><span style="font-style: italic">i</span><span style="font-weight:400">p</span></p>
+>>
+html editable
+p +"u"+ *"b"* _"i"_ "p"
+@@ writes
+<p><u>u</u><strong>b</strong><em>i</em>p</p>
+
+## content kept as words, which makes the document read-only here
+<<
+<p>before</p><video src="https://x/v.mp4">Fallback words</video><img src="https://x/y.png" alt="A remote picture"><p>after</p>
+>>
+html lossy
+p "before"
+unsupported "video" "Fallback words"
+unsupported "image" "A remote picture"
+p "after"
+
+## content a browser never shows
+<<
+<p>a<script>alert(1)</script>b</p><style>p{}</style><iframe src="https://x"></iframe>
+>>
+html lossy
+p "ab"
+
+## table parts outside a table
+<<
+<p>z</p><td>lost</td><p>kept</p><table><td>x</td><tr><td>y</td></tr></table>
+>>
+html lossy
+p "z"
+p "kept"
+table
+  row
+    td [p "y"]
+
+## ordered list that starts at one
+<<
+<ol><li><p>c</p></li></ol>
+>>
+html editable
+list ol
+  item
+    p "c"
+@@ writes
+<ol><li><p>c</p></li></ol>
+
+## entities
+<<
+<p>&hellip; &mdash; &#128512; &#x1F600; &unknown; &amp;lt;</p>
+>>
+html editable
+p "… — 😀 😀 &unknown; &lt;"
+@@ writes
+<p>… — 😀 😀 &amp;unknown; &amp;lt;</p>
+
+## nothing written yet
+<<
+>>
+html editable
+@@ writes
+
+## Markdown stays Markdown
+<<
+# Title
+
+Some **bold** text and a [link](https://example.com).
+
+- one
+- two
+>>
+markdown editable
+h1 "Title"
+p "Some " *"bold"* " text and a " ["link"]("https://example.com") "."
+list ul
+  item
+    p "one"
+  item
+    p "two"
+
+## Markdown headings keep their level
+<<
+## Two
+
+```
+# not a heading
+```
+
+> ### Three
+>>
+markdown editable
+h2 "Two"
+code "" "# not a heading"
+quote
+  h3 "Three"
+
+## a widget embed with nothing in it
+<<
+<p>a</p><div data-dashboard-embed-id="abc"></div><p>b</p>
+>>
+html editable
+p "a"
+embed "abc"
+p "b"
+@@ writes
+<p>a</p><div data-dashboard-embed-id="abc"></div><p>b</p>
+
+## alignment would be lost, so the document is read-only
+<<
+<p style="text-align: center">mid</p>
+>>
+html lossy
+p "mid"
+
+## a colour would be lost, so the document is read-only
+<<
+<p><span style="color: red">red</span></p>
+>>
+html lossy
+p "red"
+
+## an element with no block would be flattened, so the document is read-only
+<<
+<p>H<sub>2</sub>O</p>
+>>
+html lossy
+p "H2O"
+
+## typing keeps the styles and links around the change
+<<
+<p>Hello <strong>bold</strong> <a href="https://e.com">link</a></p>
+>>
+html editable
+p "Hello " *"bold"* " " ["link"]("https://e.com")
+@@ edit 0 Hello very bold link
+@@ writes
+<p>Hello very <strong>bold</strong> <a target="_blank" rel="noopener noreferrer nofollow" href="https://e.com">link</a></p>
+
+## a typed return is a line break, inside a list too
+<<
+<ul><li><p>one</p></li><li><p>two</p></li></ul>
+>>
+html editable
+list ul
+  item
+    p "one"
+  item
+    p "two"
+@@ edit 1 two\nthree
+@@ writes
+<ul><li><p>one</p></li><li><p>two<br>three</p></li></ul>
+
+## typing into code and a table cell
+<<
+<pre><code>a</code></pre><table><tr><td><p>x</p></td></tr></table>
+>>
+html editable
+code "" "a"
+table
+  row
+    td [p "x"]
+@@ edit 0 a<b\nc
+@@ edit 2 xy 😀
+@@ writes
+<pre><code>a&lt;b\nc</code></pre><div class="tableWrapper"><table style="min-width: 25px;"><colgroup><col style="min-width: 25px;"></colgroup><tbody><tr><td><p>xy 😀</p></td></tr></tbody></table></div>
+
+## a link stays one link across the styles and breaks inside it
+<<
+<p><a href="https://e.com">one<br><em>two</em> three</a></p>
+>>
+html editable
+p ["one"]("https://e.com") <br> [_"two"_]("https://e.com") [" three"]("https://e.com")
+@@ writes
+<p><a target="_blank" rel="noopener noreferrer nofollow" href="https://e.com">one<br><em>two</em> three</a></p>
+
+## a mark on part of two words leaves the rest as it was
+<<
+<p>one <strong>two</strong> three <a data-kb-page-id="p1" class="kb-wikilink">Page</a> four</p>
+>>
+html editable
+p "one " *"two"* " three " [["Page" | "p1"]] " four"
+@@ mark 0 2 5 italic
+@@ writes
+<p>on<em>e </em><strong><em>t</em>wo</strong> three <a data-kb-page-id="p1" class="kb-wikilink">Page</a> four</p>
+
+## a mark is taken from the middle of its words
+<<
+<p><strong>abcdef</strong></p>
+>>
+html editable
+p *"abcdef"*
+@@ mark 0 2 4 bold
+@@ writes
+<p><strong>ab</strong>cd<strong>ef</strong></p>
+
+## a mark over a page link and an emoji
+<<
+<p>a👍<a data-kb-page-id="p1" class="kb-wikilink">Page</a>b</p>
+>>
+html editable
+p "a👍" [["Page" | "p1"]] "b"
+@@ mark 0 1 8 bold
+@@ mark 0 1 8 underline
+@@ mark 0 7 8 underline
+@@ writes
+<p>a<strong><u>👍</u></strong><a data-kb-page-id="p1" class="kb-wikilink">Page</a><strong>b</strong></p>
+
+## inline code takes the place of every other mark
+<<
+<p><strong>ab</strong>cd</p>
+>>
+html editable
+p *"ab"* "cd"
+@@ mark 0 0 4 code
+@@ writes
+<p><code>abcd</code></p>
+
+## no mark joins inline code
+<<
+<p><code>ab</code>cd</p>
+>>
+html editable
+p `"ab"` "cd"
+@@ mark 0 0 4 bold
+@@ writes
+<p><code>ab</code><strong>cd</strong></p>
+
+## a link on the words selected
+<<
+<p>see <strong>the</strong> page now</p>
+>>
+html editable
+p "see " *"the"* " page now"
+@@ link 0 4 12 https://e.com
+@@ writes
+<p>see <a target="_blank" rel="noopener noreferrer nofollow" href="https://e.com"><strong>the</strong> page</a> now</p>
+
+## a link is taken from its words
+<<
+<p>see <a target="_blank" rel="noopener noreferrer nofollow" href="https://e.com">the <em>page</em></a> now</p>
+>>
+html editable
+p "see " ["the "]("https://e.com") [_"page"_]("https://e.com") " now"
+@@ link 0 4 12 
+@@ writes
+<p>see the <em>page</em> now</p>
+
+## typing behind the first run of a line
+<<
+<p>one <strong>two</strong> three</p>
+>>
+html editable
+p "one " *"two"* " three"
+@@ type 0 9 9 X
+@@ type 0 5 7 ax
+@@ writes
+<p>one <strong>tax</strong> tXhree</p>
+
+## typing over part of a page link takes the whole of it
+<<
+<p>a <a data-kb-page-id="p1" class="kb-wikilink">Page</a> b</p>
+>>
+html editable
+p "a " [["Page" | "p1"]] " b"
+@@ type 0 3 4 x
+@@ writes
+<p>a x b</p>
+
+## typing inside a page link lands behind it
+<<
+<p>a <a data-kb-page-id="p1" class="kb-wikilink">Page</a> b</p>
+>>
+html editable
+p "a " [["Page" | "p1"]] " b"
+@@ type 0 4 4 x
+@@ writes
+<p>a <a data-kb-page-id="p1" class="kb-wikilink">Page</a>x b</p>
+
+## a page link takes the place of the words selected
+<<
+<p>see <em>that</em> now</p>
+>>
+html editable
+p "see " _"that"_ " now"
+@@ page 0 4 6 p1 Page
+@@ writes
+<p>see <a data-kb-page-id="p1" class="kb-wikilink">Page</a><em>at</em> now</p>

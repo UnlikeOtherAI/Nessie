@@ -160,7 +160,8 @@ export async function publishVerifiedBranch(db: PrismaClient, writer: TicketWrit
     const work = writer.workUnitId
       ? await tx.workUnit.findUniqueOrThrow({ where: { id: writer.workUnitId, generation: writer.generation }, select })
       : await tx.agentTicketWork.findUniqueOrThrow({ where: { id: writer.workId }, select })
-    if (!live || live.workUnitId !== (writer.workUnitId ?? null) || live.pendingTurn || live.prNumber !== writer.prNumber || live.prHead !== writer.prHead
+    if (!live || live.workUnitId !== (writer.workUnitId ?? null) || live.pendingTurn
+      || live.prNumber !== writer.prNumber || live.prHead !== writer.prHead
       || !writer.prNumber && work.pullRequestUrl) throw mismatch()
     return work
   }

@@ -28,6 +28,10 @@
       "types": "./src/agent-source-conversation.ts",
       "default": "./dist/agent-source-conversation.js"
     },
+    "./agent-portrait-stock-refresh": {
+      "types": "./src/agent-portrait-stock-refresh.ts",
+      "default": "./dist/agent-portrait-stock-refresh.js"
+    },
     "./feed-visibility": {
       "types": "./src/feed-visibility.ts",
       "default": "./dist/feed-visibility.js"

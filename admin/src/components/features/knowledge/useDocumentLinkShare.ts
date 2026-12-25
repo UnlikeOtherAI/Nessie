@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { pageLink } from '../../../lib/document-link'
 import { DocumentLinkShareError, shareDocumentLink } from '../../../lib/share-document-link'
-import type { PageHeaderAction } from '../../shared/ResponsivePageHeader'
+import type { PageHeaderButtonAction } from '../../shared/ResponsivePageHeader'
 import type { KnowledgePageKind } from '../../../facades/knowledge/hooks'
 
 export type ShareableDocument = {
@@ -10,7 +10,7 @@ export type ShareableDocument = {
 }
 
 export const useDocumentLinkShare = (document?: ShareableDocument): {
-  action?: PageHeaderAction; message: string | null
+  action?: PageHeaderButtonAction; message: string | null
 } => {
   const { t } = useTranslation('knowledgeContent')
   const [pending, setPending] = useState(false)

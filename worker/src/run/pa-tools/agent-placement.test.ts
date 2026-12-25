@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { agentInTeamWhere, channelInTeamWhere } from '@nessie/db'
+import { agentInTeamWhere, buildVisibleAgentWhere, channelInTeamWhere } from '@nessie/db'
 import { runAgentBindChannelTool, runAgentListTool } from './agent-placement.js'
 
 import {
@@ -126,24 +126,10 @@ test('agent_list gives an owner unbound agents too, and narrows on a named one',
 
   const result = await runAgentListTool(context, { query: 'hardware' })
 
-  const where = queries[0]?.where as {
-    OR: Array<{ AND?: Array<{ OR?: Array<Record<string, unknown>> }> } & Record<string, unknown>>
-  }
-  // The owner retains the exact shared channel/stewardship branches and gets
-  // one additional route: every agent of the run's team, bound or not.
-  assert.ok(
-    where.OR.some(
-      (branch) => JSON.stringify(branch)
-        === JSON.stringify({ systemManaged: false, AND: [agentInTeamWhere(TEAM_ID, USER_ID)] }),
-    ),
-    'an owner still reaches unbound agents of the team',
-  )
-  assert.ok(
-    (where.OR[0]?.AND?.[1]?.OR ?? []).some((branch) =>
-      (branch as { ownerUserId?: string }).ownerUserId === USER_ID,
-    ),
-    'the ownership branch is present for an owner too',
-  )
+  const where = queries[0]?.where as { OR: unknown[] }
+  // Unbound agents are visible to the owner only through the selected team's visibility rules.
+  const viewer = { organizationId: ORG_ID, teamId: TEAM_ID, userId: USER_ID }
+  assert.deepEqual(where.OR, [buildVisibleAgentWhere(viewer, true)])
 
   assert.match(result.outputPreview, /Agents \(1\)/)
   assert.match(

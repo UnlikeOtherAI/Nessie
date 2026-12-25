@@ -200,7 +200,7 @@
       },
       "host": {
         "title": "Aja sitä siellä, missä datasi kuuluu olla.",
-        "text": "Yritysasiakkaat voivat ajaa Nessie-alustaa organisaationsa infrastruktuurissa, ja tiimimme asentaa ja tukee sen. Yhdistä oma koneesi asentamalla Nessie Computer."
+        "text": "Valitse Nessie Cloud tai aja koko alustaa omilla palvelimillasi."
       }
     },
     "panel": {
@@ -258,14 +258,14 @@
           "files": "Tiedostot · oma tallennustilasi",
           "models": "Mallit · omat tekoälytilisi"
         },
-        "free": "Nessie-tiimin asentama ja tukema"
+        "free": "Kaikki ominaisuudet, rajattomasti käyttäjiä ja agentteja"
       }
     }
   },
   "pricing": {
     "kicker": "Hinnoittelu",
-    "title": "Yksinkertainen hinta, joka kasvaa tiimisi mukana.",
-    "text": "Maksat henkilöistä ja käyttämästäsi tallennustilasta. Tekoälytyöntekijät eivät vie käyttäjäpaikkaa – ne voivat käyttää omia tekoälytilejäsi tai Nessie-krediittejä.",
+    "title": "Valitse, missä Nessietä ajetaan.",
+    "text": "Me ylläpidämme Nessie Cloudia puolestasi. Kun ylläpidät itse, huolehdit palvelimista, päivityksistä ja varmuuskopioista.",
     "plan": {
       "name": "Nessie Cloud",
       "price": {
@@ -284,11 +284,6 @@
         "Hyväksyntäportit, tarkastusjälki ja kustannuskirja"
       ],
       "cta": "Pyydä kutsu"
-    },
-    "selfHost": {
-      "title": "Yritysasiakkaiden ylläpito",
-      "text": "Yritysasiakkaat voivat ajaa Nessie-alustaa omassa infrastruktuurissaan, ja me asennamme ja tuemme sen heidän kanssaan. Kirjoita osoitteeseen <email/> sopiaksesi siitä. Yhdistä oma koneesi asentamalla Nessie Computer.",
-      "cta": "Ota yhteyttä yritysylläpidosta"
     },
     "byo": {
       "title": "Tuo omat tekoälytilisi",
@@ -310,7 +305,7 @@
       },
       {
         "value": "Sinä valitset",
-        "label": "infrastruktuurista yritysasiakkaiden ylläpitoon"
+        "label": "ylläpitopalveluntarjoajasta"
       }
     ]
   },
@@ -370,7 +365,7 @@
       "data": {
         "label": "data",
         "value": "Tehty EU:ssa",
-        "detail": "Yritysasiakkaiden ylläpito omassa infrastruktuurissa"
+        "detail": "Ylläpidä Nessietä omassa infrastruktuurissasi"
       }
     }
   },

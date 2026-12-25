@@ -56,13 +56,13 @@ export const useSharedDocumentView = (token: string) => useQuery({
   },
 })
 
-export const useSharedDocumentContent = (token: string, viewer: 'markdown' | 'image' | 'pdf' | null) => useQuery({
+export const useSharedDocumentContent = (token: string, viewer: 'markdown' | 'html' | 'image' | 'pdf' | null) => useQuery({
   queryKey: sharedDocumentKeys.content(token, viewer ?? 'none'),
   enabled: viewer !== null,
   gcTime: 0,
   retry: false,
   queryFn: async ({ signal }) => {
     const response = await readSharedDocumentResponse(sharedDocumentContentPath(token), signal)
-    return viewer === 'markdown' ? response.text() : response.blob()
+    return viewer === 'markdown' || viewer === 'html' ? response.text() : response.blob()
   },
 })

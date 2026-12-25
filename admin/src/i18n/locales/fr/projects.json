@@ -757,11 +757,16 @@
     "changeRefusal": {
       "teamNameManaged": "Le nom de l’équipe est géré par votre fournisseur de connexion.",
       "membershipManaged": "L’appartenance au projet est gérée par votre fournisseur de connexion.",
-      "generic": "Impossible d’enregistrer les modifications du projet. Réessayez."
+      "generic": "Impossible d’enregistrer les modifications du projet. Réessayez.",
+      "abbreviationTaken": "Un autre projet de cette équipe utilise déjà cette abréviation.",
+      "abbreviationInvalid": "Utilisez 2 à 10 lettres ou chiffres, de A à Z et de 0 à 9, en commençant par une lettre."
     },
     "nameRequired": "Un projet a besoin d’un nom. D’ici là, il garde l’ancien.",
     "inviteGuest": "Inviter un invité",
-    "inviteGuestHelp": "Une personne extérieure à l’équipe qui travaille uniquement dans ce projet."
+    "inviteGuestHelp": "Une personne extérieure à l’équipe qui travaille uniquement dans ce projet.",
+    "abbreviation": "Abréviation",
+    "abbreviationHelp": "Elle commence la clé de chaque ticket de ce projet, par exemple {{example}}. La modifier change les clés affichées ; les liens continuent de fonctionner.",
+    "abbreviationRule": "Utilisez 2 à 10 lettres ou chiffres, de A à Z et de 0 à 9, en commençant par une lettre."
   },
   "sourceSettings": {
     "signInError": "Impossible de démarrer la connexion",
@@ -1189,7 +1194,7 @@
     "progressNamed_other": "{{done}} tickets terminés sur {{count}}"
   },
   "ticketPicker": {
-    "search": "Rechercher des tickets…",
+    "search": "Rechercher par titre ou numéro…",
     "loading": "Chargement des tickets…",
     "error": "Impossible de charger les tickets.",
     "closedEpic": "Cet epic est clos : il ne prend plus de nouveaux tickets.",
@@ -1352,8 +1357,21 @@
         "title": "Guide d’ingénierie (development.md)",
         "description": "Publiez development.md dans les documents du projet avec les dépôts, tests, engagements et règles de revue.",
         "action": "Ouvrir les documents"
+      },
+      "project_brief": {
+        "title": "Entretien de projet"
       }
     }
+  },
+  "kickoff": {
+    "title": "Planifier ce projet",
+    "description": "{{agent}} vous demande pour qui il est, quelles plateformes il doit couvrir, quelle taille il doit atteindre, quelles langues il doit prendre en charge et quel budget il peut coûter, quelques questions à la fois. Vous pouvez passer chacune d’elles. Les réponses deviennent un brief de projet, un journal des décisions et, si vous le souhaitez, une architecture dans les Docs de ce projet.",
+    "startedDescription": "Vous avez commencé un entretien avec {{agent}}. Revenez-y pour répondre aux questions restantes.",
+    "start": "Interrogez-moi",
+    "continue": "Continuer",
+    "failed": "Impossible d’ouvrir l’entretien.",
+    "conversationTitle": "Entretien de projet",
+    "message": "Interrogez-moi sur ce projet. Posez-moi vos questions sur des cartes, quelques-unes à la fois, puis rédigez les réponses sous forme de documents dans ce projet."
   },
   "operationalSignals": {
     "open": "Ouvrir",
@@ -1362,12 +1380,24 @@
       "kinds": {
         "trigger_health": "Automatisation arrêtée ou réautorisation requise",
         "waiting_machine": "En attente d’un ordinateur hors ligne",
-        "approval": "En attente de votre approbation"
+        "approval": "En attente de votre approbation",
+        "stuck_ticket": "Bloqué"
+      },
+      "stalls": {
+        "waiting_person": "En attente de la réponse d’une personne",
+        "waiting_machine": "En attente d’un ordinateur",
+        "blocked": "En attente d’un autre ticket",
+        "merged": "Fusionné, mais toujours En cours",
+        "stopped": "L’agent a cessé d’y travailler",
+        "not_started": "L’agent n’a pas encore commencé",
+        "idle": "Rien ne le fait avancer",
+        "quiet": "Aucune activité"
       },
       "actions": {
         "trigger_health": "Corriger",
         "waiting_machine": "Ouvrir",
-        "approval": "Examiner"
+        "approval": "Examiner",
+        "stuck_ticket": "Ouvrir"
       }
     },
     "pulse": {
@@ -1400,5 +1430,39 @@
       "retire": "Retirer",
       "actionError": "Impossible de mettre à jour cette règle. Actualisez et réessayez."
     }
+  },
+  "taskDependencies": {
+    "title": "Dépend de",
+    "add": "Ajouter une dépendance",
+    "blocking": "En attente de ce ticket",
+    "empty": "Ce ticket ne dépend d’aucun autre.",
+    "noMatches": "Aucun ticket ne correspond.",
+    "alreadyWaits": "Attend déjà ce ticket",
+    "remove": "Retirer",
+    "removeNamed": "Retirer la dépendance à {{title}}",
+    "loading": "Chargement des dépendances…",
+    "loadError": "Impossible de charger les dépendances.",
+    "saveError": "Impossible d’enregistrer la dépendance. Réessayez.",
+    "waitingFor": "Attend {{count}} tickets non terminés",
+    "waitingFor_one": "Attend {{count}} ticket non terminé",
+    "waitingFor_few": "Attend {{count}} tickets non terminés",
+    "waitingFor_many": "Attend {{count}} tickets non terminés",
+    "waitingFor_other": "Attend {{count}} tickets non terminés",
+    "refusal": {
+      "notFound": "Impossible d’ajouter ce ticket : il n’existe peut-être plus, ou vous ne pouvez pas l’ouvrir.",
+      "self": "Un ticket ne peut pas dépendre de lui-même.",
+      "cycle": "Ce ticket attend déjà celui-ci : l’ajouter créerait une boucle.",
+      "cyclePath": "Ce ticket attend déjà celui-ci : l’ajouter créerait une boucle : {{path}}.",
+      "limit": "Un ticket peut dépendre de {{limit}} tickets au maximum."
+    }
+  },
+  "sharedTeams": {
+    "with": "Partagé avec {{teams}}",
+    "from": "Partagé par {{teams}}",
+    "others": "{{count}} autres équipes",
+    "others_one": "une autre équipe",
+    "others_few": "{{count}} autres équipes",
+    "others_many": "{{count}} autres équipes",
+    "others_other": "{{count}} autres équipes"
   }
 }

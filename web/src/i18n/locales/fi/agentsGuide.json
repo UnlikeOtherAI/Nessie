@@ -24,7 +24,7 @@
       "<strong>Project Manager</strong> — järjestää projektitauluja ja päättää, mitkä agentit työstävät tikettejä ja miten.",
       "<strong>Dashboard Designer</strong> — rakentaa kojelautoja datastasi.",
       "<strong>CFO</strong> — rakentaa yrityksen kirjanpidon uudelleen todellisista kirjauksista ja pitää sen ajan tasalla luonnoksina tai kokonaisuutena.",
-      "<strong>Wireframe Designer</strong> — muokkaa klikattavia wireframe-malleja.",
+      "<strong>Web Designer</strong> — suunnittelee verkkosivustoja ja klikattavia wireframe-malleja.",
       "<strong>App Release Agent</strong> — Ottaa vastuulleen nykyisen sovellusten julkaisuprosessin tai auttaa luomaan uuden. Avaa keskustelu sisäänrakennettujen agenttien luettelosta. Valitse ensimmäisellä kerralla itsenäiset korjaukset tai oma lopullinen hyväksyntäsi. Yhdistä tarvittavat tilit ja tietokoneet. Agentti tarkistaa julkaisutiedot, kuvakaappaukset, kuvaukset ja API-yhteensopivuuden sekä noudattaa sovittua aikataulua ja julkaisuoikeuksia. Käyttöoikeuden vanheneminen voi vaatia uuden kirjautumisen."
     ],
     "hire": "<strong>Agent Storessa</strong> on myös hylly <strong>Nessien tarjoama</strong>, jossa on agentteja, jotka tiimisi voi palkata, esimerkiksi <strong>Myyntijohtaja</strong>. Palkattu agentti ei ole sisäänrakennettu: se tulee tiimiisi tavallisena jaettuna agenttina, jota voit muokata. Katso <hire>Palkkaa agentti, jonka Nessie tarjoaa</hire>."
@@ -386,6 +386,7 @@
     "figureCaption": "Aliagentit: kaavio näyttää, kuka antaa työtä kenelle."
   },
   "delete": {
+    "mobile": "iOS- ja Android-sovelluksissa poistovaihtoehto on agentin nimen vieressä olevassa valikossa.",
     "title": "Poista agentti",
     "text": "Avaa agentin tiimissä <strong>Ylläpito</strong> → <strong>Agentit</strong>. Voit poistaa omat agenttisi; organisaation omistajat ja ylläpitäjät voivat poistaa myös jaettuja agentteja. Käytä rivin poistopainiketta tai avaa agentti → <strong>Tarkemmat</strong> → <strong>Poista tämä agentti</strong>. Vahvistusikkuna tarjoaa <strong>Lataa ZIP</strong> -painikkeen, jotta voit ensin säilyttää sen dokumentit. ZIP sisältää ladatut tiedostot, dokumenttien tekstin, spreadsheetit ja kansiot, enintään 500 kohdetta ja 60 MiB tiedostosisältöä. Epäonnistunut lataus jättää agentin ja sen dokumentit paikalleen. Valitse <strong>Poista agentti</strong>, jolloin agentti ja sen dokumenttikansiot poistetaan, sen triggerit poistetaan ja käynnissä olevat ajot peruutetaan. Aiemmat viestit ja viittaukset jäävät kohtaan <strong>Poistettu agentti</strong>."
   },

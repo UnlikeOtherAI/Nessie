@@ -13,22 +13,35 @@ internal fun PageSession.devWord(group: String, value: String): String {
     val key = "$group.$value"
     return dev(key).takeUnless { it == key }.orEmpty()
 }
+/** `key_one`, `key_few` or `key_other` for a count, in the language the app speaks. */
+internal fun PageSession.devCount(key: String, count: Int): String {
+    val form = when {
+        count == 1 -> "one"
+        copy.locale.language == "cs" && count in 2..4 -> "few"
+        else -> "other"
+    }
+    return dev("${key}_$form", "count" to count)
+}
 internal fun devDetails(vararg parts: String) = parts.filter(String::isNotBlank).joinToString(" · ")
 internal fun devTicketPath(id: String) = "/dev/work/${segment(id)}"
 internal fun devMachinePath(id: String) = "/dev/computers/${segment(id)}?view=availability"
 
 @Composable
-internal fun DevPage(session: PageSession, menu: DevOpenWork?) {
+internal fun DevPage(session: PageSession) {
     val parts = session.uri.pathSegments
     val view = session.uri.getQueryParameter("view")
     val keys = session.uri.queryParameterNames
     if (parts.firstOrNull() != "dev") return
     key(session.route.owner, session.route.address) {
         when {
-            parts.size == 1 && menu == null -> ReturningMenu(session, "dev", devOpenWork(session))
-            parts.size == 1 || parts == listOf("dev", "work") -> DevWork(session, view, menu)
+            parts.size == 1 || parts == listOf("dev", "work") -> DevWork(session, view)
             parts == listOf("dev", "failing-ci") -> DevCI(session)
-            parts == listOf("dev", "builderella") -> DevFleets(session)
+            parts == listOf("dev", "builderella") -> DevFleets(session, session.uri.getQueryParameter("fleet"))
+            parts == listOf("dev", "deeptest") -> DevDeepTest(session, false)
+            parts == listOf("dev", "deeptest", "agreement") -> DevDeepTest(session, true)
+            parts == listOf("dev", "deeptest", "example") -> DevDeepTestExample(session, "")
+            parts.size == 5 && parts.take(4) == listOf("dev", "deeptest", "example", "findings") ->
+                DevDeepTestExample(session, parts[4])
             parts == listOf("dev", "model-preferences") -> DevModels(session)
             parts.size == 3 && parts[1] == "builds" -> DevBuilds(session, parts[2])
             parts == listOf("dev", "machines") && view == "builds" -> DevBuilds(session, null)
@@ -42,20 +55,27 @@ internal fun DevPage(session: PageSession, menu: DevOpenWork?) {
                 DevMachine(session, parts[2])
             parts.size == 3 && parts[1] == "computers" -> DevMonitor(session, parts[2])
             parts.size == 4 && parts[1] == "t3" && keys.isEmpty() -> DevT3(session, parts[2], parts[3])
-            parts.size == 3 && session.uri.getQueryParameter("source") == "local-t3" -> DevT3(session, parts[1], parts[2])
-            parts.size == 3 -> DevComputerSession(session, parts[1], parts[2])
+            parts.size == 3 -> ComputerSessionViewer(session, parts[1], parts[2])
         }
     }
 }
 
 @Composable
+internal fun ComputerSessionViewer(session: PageSession, machine: String, identifier: String) {
+    if (session.uri.getQueryParameter("source") == "local-t3") DevT3(session, machine, identifier)
+    else DevComputerSession(session, machine, identifier)
+}
+
+@Composable
 internal fun DevScreen(
     session: PageSession, title: String, actions: PageActions,
-    bottomBar: (@Composable () -> Unit)? = null, content: @Composable () -> Unit,
+    bottomBar: (@Composable () -> Unit)? = null,
+    onRefresh: () -> Unit = actions::refresh,
+    content: @Composable () -> Unit,
 ) {
     NessieScreen(topBar = {
-        NessieTopBar(title = title, leading = NessieBarLeading.Back { session.emit("back") })
-    }, onRefresh = { actions.refresh() }, bottomBar = bottomBar) {
+        PageTopBar(title = title, leading = NessieBarLeading.Back { session.emit("back") })
+    }, onRefresh = onRefresh, bottomBar = bottomBar) {
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
         content()
     }
@@ -105,48 +125,44 @@ internal fun DevChoice(
     }
 }
 
-/** Share one snapshot between the restored Dev menu and the tablet Work pane. */
-internal class DevOpenWork(val actions: PageActions, val read: Read<JSONObject>)
+/** What a ticket's row says under its title, as the web's work table does: where it is, why, and who works on it. */
+private fun PageSession.devWorkFacts(ticket: JSONObject): String {
+    val sessions = ticket.rows("sessions")
+    val waiting = if (ticket.text("stage") != "needs_you") "" else sessions
+        .firstNotNullOfOrNull { it.optJSONObject("waiting") }?.text("kind").orEmpty()
+    val reason = devWord("stageReason", ticket.text("stageReason"))
+        .ifBlank { devWord("sessionWaiting", waiting) }
+    val computers = sessions.map { it.obj("machine").text("label") }.filter(String::isNotBlank).distinct()
+    return listOf(
+        devDetails(ticket.text("key").takeUnless { it == ticket.text("taskId") }.orEmpty(),
+            ticket.obj("project").text("name"), copy.date(ticket.text("updatedAt"))),
+        reason,
+        devDetails(ticket.obj("agent").text("name"),
+            if (sessions.isEmpty()) dev("work.notStarted") else devCount("work.sessions", sessions.size),
+            computers.joinToString(", ")),
+    ).filter(String::isNotBlank).joinToString("\n")
+}
 
+/**
+ * Nothing is being developed: either nothing was assigned yet, or there is no computer to develop on,
+ * and then the screen is the way to connect one.
+ */
 @Composable
-internal fun devOpenWork(session: PageSession): DevOpenWork {
+private fun DevFirstWork(session: PageSession) {
     val actions = rememberActions()
-    val read = devRead(session, "$DEV_API/work?view=open", actions)
-    RefreshVisiblePage(session, read.loading, 10_000L, actions::refresh)
-    return DevOpenWork(actions, read)
-}
-
-@Composable
-internal fun DevResumeRows(session: PageSession, work: DevOpenWork, path: String) {
-    DevReadResult(session, work.read, work.actions, "work.loadError") { data ->
-        val (waiting, active) = data.rows("items").filter { segment(it.text("taskId")).isNotBlank() }
-            .partition { it.text("stage") == "needs_you" }
-        for ((label, tickets) in listOf(session.dev("workStage.needs_you") to waiting, session.copy("Tickets") to active)) {
-            if (tickets.isEmpty()) continue
-            NessieSection(title = label) {
-                tickets.forEach { item ->
-                    val id = item.text("taskId")
-                    val address = devTicketPath(id)
-                    val ticketKey = item.text("key").takeUnless { it == id }.orEmpty()
-                    val reason = session.devWord("stageReason", item.text("stageReason"))
-                        .ifBlank { session.devWord("workStage", item.text("stage")) }
-                    NessieListRow(title = item.text("title"), subtitle = devDetails(ticketKey, reason),
-                        titleLines = 3, subtitleLines = Int.MAX_VALUE,
-                        isSelected = path == address || path.startsWith("$address/"),
-                        accessory = NessieRowAccessory.Chevron, onClick = { session.open(address) })
-                }
-            }
-        }
+    val read = devRead(session, "$DEV_API/machines", actions)
+    DevReadResult(session, read, actions, "work.loadError") { data ->
+        if (data.rows("machines").isEmpty()) DevComputerDoorway(session)
+        else NessieSection { NessieText(session.dev("work.empty.open")) }
     }
-    DevCatalog(session, work.actions)
 }
 
 @Composable
-private fun DevWork(session: PageSession, view: String?, menu: DevOpenWork?) {
+private fun DevWork(session: PageSession, view: String?) {
     val chosen = view ?: "open"
-    val open = if (chosen == "open") menu ?: devOpenWork(session) else null
-    val actions = open?.actions ?: rememberActions()
-    val read = open?.read ?: devRead(session, "$DEV_API/work?view=$chosen", actions)
+    val actions = rememberActions()
+    val read = devRead(session, "$DEV_API/work?view=$chosen", actions)
+    if (chosen == "open") RefreshVisiblePage(session, read.loading, 10_000L, actions::refresh)
     DevScreen(session, session.dev("work.title"), actions) {
         NessieButtonRow {
             listOf("open", "done").forEach { choice ->
@@ -158,19 +174,19 @@ private fun DevWork(session: PageSession, view: String?, menu: DevOpenWork?) {
         }
         DevReadResult(session, read, actions, "work.loadError") { data ->
             val rows = data.rows("items")
-            NessieSection {
+            if (rows.isEmpty() && chosen == "open") DevFirstWork(session)
+            else NessieSection {
                 if (rows.isEmpty()) NessieText(session.dev("work.empty.$chosen"))
                 rows.forEach { ticket ->
                     val id = ticket.text("taskId")
-                    NessieListRow(title = ticket.text("title"), subtitle = devDetails(
-                        ticket.obj("project").text("name"), ticket.obj("agent").text("name"),
-                        session.devWord("stageReason", ticket.text("stageReason")),
-                    ), meta = session.devWord("workStage", ticket.text("stage")),
+                    NessieListRow(title = ticket.text("title"), subtitle = session.devWorkFacts(ticket),
+                        subtitleLines = 4, meta = session.devWord("workStage", ticket.text("stage")),
                         accessory = NessieRowAccessory.Chevron, onClick = { session.open(devTicketPath(id)) })
+                    DevPullLink(session, ticket)
                 }
             }
         }
-        if (chosen == "open" && menu == null) DevCatalog(session, actions)
+        if (chosen == "open") DevCatalog(session, actions)
     }
 }
 
@@ -192,6 +208,8 @@ internal fun DevLog(session: PageSession, id: String) {
                     item.obj("machine").text("label"), item.text("model")))
                 CardLink(session, session.dev("ticket.openInT3"),
                     item.text("openUrl").takeIf { it.startsWith("https://") }.orEmpty())
+                if (item.obj("organize").optBoolean("canOrganize")) DevOrganizeMenu(
+                    session, DevOrganizeSubject.session(item), actions, ticketScope = true, moved = actions::refresh)
             }
             NessieNotice(session.dev("log.readOnly"))
             val cursor = earlier ?: data.text("olderCursor")

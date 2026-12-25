@@ -100,7 +100,7 @@
   "files": {
     "title": "Faili un attālie attēli",
     "items": [
-      "Atveriet pielikumu priekšskatījumam. iPhone un iPad tas atveras Quick Look, Android — sistēmas skatītājā.",
+      "Atveriet pielikumu priekšskatījumam. Tālruņa lietotnēs skaņa un video tiek atskaņoti Nessie. Citi faili iPhone un iPad atveras Quick Look; Android ierīcē fails, ko Nessie nevar parādīt, atveras citā lietotnē.",
       "Lejupielādējiet failu vai izvēlieties <strong>Saglabāt Dokumentos</strong>, lai kopiju ievietotu mapē sadaļā <documents>Dokumenti</documents>.",
       "Attālinātie attēli citu sūtītajās ziņās tiek bloķēti, lai sūtītājs neuzzinātu, ka atvērāt ziņu; ja uzticaties, izvēlieties <strong>Ielādēt attēlus</strong>. Jūsu pašu nosūtītie e-pasti vienmēr rāda savus attēlus."
     ]
@@ -141,7 +141,7 @@
     "title": "Tālrunī un datorā",
     "items": [
       "iPhone un iPad: vietējie pasta ekrāni ar vilkšanas darbībām un Quick Look. iPad rāda izvēlni, sarakstu un ziņu blakus.",
-      "Android: vietējie ekrāni ar vilkšanu un atsaukšanu, platos ekrānos saraksts un ziņa blakus, kā arī sistēmas failu skatīšana un saglabāšana.",
+      "Android: vietējie ekrāni ar vilkšanu un atsaukšanu, platos ekrānos saraksts un ziņa blakus, kā arī sistēmas ekrāns failu saglabāšanai.",
       "Datora lietotne: izvēlne <strong>Mail</strong> ar īsceļiem jaunai vēstulei, atbildei, atbildei visiem, arhivēšanai un visu pastkastu sinhronizēšanai."
     ]
   },

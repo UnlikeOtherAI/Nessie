@@ -1,3 +1,4 @@
+import { WorkflowExample } from './examples/WorkflowExample'
 import { useCallback, useEffect, useState } from 'react'
 import type { ReactElement } from 'react'
 import { BackHandler, StatusBar } from 'react-native'
@@ -10,6 +11,7 @@ import { NessieThemeProvider, builtInTheme } from '../theme/theme'
 import { ChatActionsExample, OverlayStatesExample } from './examples/ComplexExamples'
 import { ConversationExample, OverlaysExample } from './examples/ConversationExamples'
 import { DashboardExample, DetailExample } from './examples/DetailExamples'
+import { EmailExample } from './examples/EmailExample'
 import { FormExample, SettingsExample, SetupExample } from './examples/FormExamples'
 import { ListExample, TableExample } from './examples/ListExamples'
 import type { ExampleProps } from './furniture'
@@ -17,6 +19,7 @@ import { ActionsPage, MarksPage } from './pages/ActionsPage'
 import { ContainersPage, StatesPage } from './pages/ContainersPage'
 import { FoundationsPage } from './pages/FoundationsPage'
 import { InputsPage } from './pages/InputsPage'
+import { ChartsPage } from './pages/ChartsPage'
 import { ListsPage } from './pages/ListsPage'
 import { ConversationPage, ScreensPage } from './pages/ScreensPage'
 
@@ -72,6 +75,13 @@ export const nessieGalleryPages: readonly NessieGalleryPage[] = [
     summary: 'Sections and every kind of row',
     kind: 'components',
     render: () => <ListsPage />,
+  },
+  {
+    id: 'charts',
+    title: 'Charts and canvases',
+    summary: 'Charts, calendars, spreadsheets, diagrams',
+    kind: 'components',
+    render: () => <ChartsPage />,
   },
   {
     id: 'containers',
@@ -130,6 +140,13 @@ export const nessieGalleryPages: readonly NessieGalleryPage[] = [
     render: (props) => <FormExample {...props} />,
   },
   {
+    id: 'example-email',
+    title: 'Email',
+    summary: 'Edited in place: heading, growing text, signature, tools',
+    kind: 'example',
+    render: (props) => <EmailExample {...props} />,
+  },
+  {
     id: 'example-settings',
     title: 'Settings',
     summary: 'Grouped rows that save as they change',
@@ -149,6 +166,13 @@ export const nessieGalleryPages: readonly NessieGalleryPage[] = [
     summary: 'Inbox rows, message actions, reactions, replies, attachments, delivery states',
     kind: 'example',
     render: (props) => <ChatActionsExample {...props} />,
+  },
+  {
+    id: 'example-workflow',
+    title: 'Workflow',
+    summary: 'Move steps and connect outcomes',
+    kind: 'example',
+    render: (props) => <WorkflowExample {...props} />,
   },
   {
     id: 'example-dashboard',

@@ -8,7 +8,7 @@
     "heading": "地址",
     "intro": "Claude 和其他自定义客户端请使用通用 MCP 地址。",
     "summary": "对于支持远程 MCP 和 OAuth 的 AI 应用，复制此地址。Nessie 会打开一个登录和批准屏幕，显示应用以及你将返回的位置。",
-    "apiAddress": "你也可以使用 <code>{{apiEndpoint}}</code>。对于企业部署，在 <strong>Your settings › Security › Nessie MCP</strong> 中复制服务器地址。"
+    "apiAddress": "你也可以使用 <code>{{apiEndpoint}}</code>。自托管时，在 <strong>Your settings › Security › Nessie MCP</strong> 中复制服务器地址。"
   },
   "chatgpt": {
     "scope": "使用平时的 Nessie 账户登录，选择团队，并核对授予 ChatGPT 的权限。在该团队内，你可以让它查找项目、更新工单、列出并阅读文档、创建或编辑文档草稿、编辑电子表格、查找客户记录、阅读客户收件箱中的消息或起草简报。你还可以在发件箱中准备后续跟进消息，或查找渠道及团队现有的电话号码。",

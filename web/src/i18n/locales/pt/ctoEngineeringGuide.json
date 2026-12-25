@@ -9,7 +9,7 @@
   "where": {
     "title": "Onde fica cada parte",
     "items": [
-      "<strong>Agente → Competências</strong>: ative ou desative as 13 competências de engenharia integradas para qualquer agente.",
+      "<strong>Agente → Competências</strong>: ative ou desative as 14 competências de engenharia integradas para qualquer agente.",
       "<strong>Documentos</strong> e <strong>Projeto → Documentos</strong>: publique os seus guias de engenharia <code>development.md</code> da equipa e do projeto.",
       "<strong>Dev → Preferências de modelos</strong>: escolha modelos e níveis de esforço predefinidos para codificação e revisão na sua equipa.",
       "<strong>Projeto → Visão geral</strong>: acompanhe o que precisa da sua ação, trabalho de codificação ativo, pressão de clientes e falhas, erros repetidos dos agentes e ferramentas de rastreabilidade em falta.",
@@ -34,7 +34,7 @@
   "skills": {
     "title": "Escolha competências de engenharia para o seu agente",
     "text": [
-      "O Nessie inclui 13 competências de engenharia integradas. Abra um agente, vá a <strong>Competências</strong> e escolha como cada uma é carregada: <strong>Disponível</strong> (o agente carrega-a quando a tarefa pede), <strong>Sempre</strong> (carregada em todas as execuções) ou <strong>Excluída</strong> (desativada).",
+      "O Nessie inclui 14 competências de engenharia integradas. Abra um agente, vá a <strong>Competências</strong> e escolha como cada uma é carregada: <strong>Disponível</strong> (o agente carrega-a quando a tarefa pede), <strong>Sempre</strong> (carregada em todas as execuções) ou <strong>Excluída</strong> (desativada).",
       "Para um agente CTO ou líder de engenharia dedicado, defina <strong>Code review</strong> (<code>code-review</code>) e <strong>Engineering retro</strong> (<code>retro</code>) como <strong>Sempre</strong> se quiser que estejam ativas por predefinição, e mantenha as restantes como <strong>Disponível</strong> para manter as conversas focadas."
     ],
     "headers": {
@@ -47,6 +47,11 @@
         "<strong>Onboarding de CTO</strong><br/><code>cto-onboarding</code>",
         "Configuração",
         "Explore os repositórios, quadros e documentos do projeto, faça apenas as perguntas em falta e crie ou atualize os guias <code>development.md</code> da equipa e do projeto."
+      ],
+      [
+        "<strong>Interroga-me</strong><br/><code>grill-me</code>",
+        "Planejamento",
+        "Entrevista você sobre um projeto totalmente novo, com cartões de perguntas, e depois escreve um briefing do projeto, um registro de decisões e uma arquitetura nos seus Docs."
       ],
       [
         "<strong>Questionar com documentos</strong><br/><code>grill-with-docs</code>",
@@ -140,7 +145,9 @@
     "title": "Defina modelos predefinidos para codificação e revisão multimodelo",
     "text": [
       "Abra <dev>Dev → Preferências de modelos</dev> para decidir que modelos e níveis de esforço tratam do planeamento, implementação, correções rápidas e revisões independentes nos computadores ligados.",
-      "Emparelhar uma família de modelos para escrever código com outra família para revisão crítica deteta pontos cegos que um único modelo deixa passar. Atualize as preferências sempre que surgirem novos modelos — ou ajuste-as diretamente a partir do MCP."
+      "Emparelhar uma família de modelos para escrever código com outra família para revisão crítica deteta pontos cegos que um único modelo deixa passar. Atualize as preferências sempre que surgirem novos modelos — ou ajuste-as diretamente a partir do MCP.",
+      "Por predefinição, um agente CTO pede um revisor independente para uma alteração pequena e fácil de reverter. Pede dois, de famílias de modelos diferentes, quando a alteração afeta o início de sessão, as permissões, a faturação, os segredos ou os dados guardados, ou quando o risco não é claro. As suas próprias regras de revisão têm sempre prioridade.",
+      "Uma revisão termina após três rondas, a menos que o seu projeto defina outro limite. Se restar um problema grave, o agente apresenta-lho com uma recomendação em vez de iniciar outra ronda."
     ]
   },
   "learning": {
@@ -157,7 +164,8 @@
     ],
     "retroTitle": "Execute retrospetivas baseadas em rastros",
     "retroText": [
-      "Peça ao agente CTO para fazer uma retrospetiva de engenharia após um sprint, epic ou semana difícil. Em vez de adivinhar de memória, o agente inspeciona as execuções recentes concluídas e falhadas nos canais públicos do projeto para destacar as ferramentas que mais falharam, ciclos de repetição bloqueados e se a taxa de erro desceu após a última regra guardada."
+      "Peça ao agente CTO para fazer uma retrospetiva de engenharia após um sprint, epic ou semana difícil. Em vez de adivinhar de memória, o agente inspeciona as execuções recentes concluídas e falhadas nos canais públicos do projeto para destacar as ferramentas que mais falharam, ciclos de repetição bloqueados e se a taxa de erro desceu após a última regra guardada.",
+      "Se o agente puder usar o T3 Code num Nessie Computer ligado, também lê essas sessões de programação. Quando a mesma falha acontece mais do que uma vez, sugere um pequeno teste repetível que falha da mesma forma, para que veja se uma correção funciona mesmo."
     ]
   },
   "overview": {
@@ -166,7 +174,7 @@
       "Os projetos de software mostram um resumo operacional tranquilo e sem ruído diretamente em <strong>Projeto → Visão geral</strong>. Quando tudo está verde, nada extra sobrecarrega o ecrã. Os cartões aparecem apenas quando algo requer atenção ou decisão:"
     ],
     "items": [
-      "<strong>Requer a sua ação</strong>: automações em pausa ou com erro, tickets à espera de um computador offline e aprovações pendentes.",
+      "<strong>Requer a sua ação</strong>: automações pausadas ou com erro, tickets à espera de um computador offline, tickets que deixaram de avançar e aprovações pendentes que aguardam a sua confirmação.",
       "<strong>Pulso de engenharia ao vivo</strong>: sessões de codificação ativas com o modelo em uso, tickets a aguardar revisão e verificações ao vivo falhadas.",
       "<strong>Pressão de clientes e produção</strong>: tickets abertos de falhas do Sentry e problemas reportados por clientes ligados a partir de Clients.",
       "<strong>Erros repetidos dos agentes</strong>: regras de engenharia com regressão e ações de um clique <strong>Marcar como cumprida</strong> e <strong>Retirar</strong> diretamente no cartão.",

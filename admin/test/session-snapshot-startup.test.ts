@@ -30,6 +30,7 @@ const me = (overrides: Partial<MeResponse['user']> = {}): MeResponse => ({
     teamId: '33333333-3333-4333-8333-333333333333' as MeResponse['context']['teamId'],
     teamInterface: 'work',
     supervised: false,
+    ageBand: null,
   },
   memberships: [],
   session: { issuedAt: '2026-11-03T00:00:00.000Z', sessionId: 'session-1' },
@@ -102,6 +103,23 @@ test('a snapshot stored before the safeguarding reviewer flag existed still star
     const startup = readStartupSession()
     assert.equal(startup.sessionState, 'authenticated')
     assert.equal(startup.me?.user.safeguardingReviewer, false)
+    assert.deepEqual(startup.me, me())
+  })
+})
+
+test('a snapshot stored before a member\'s age band was in the session still starts it, with no band', async () => {
+  await withBrowser(() => {
+    const token = bearer(3_600)
+    signIn(token)
+    // A snapshot written by an admin release whose `/me` had no `context.ageBand`.
+    const olderContext: Partial<MeResponse['context']> = { ...me().context }
+    delete olderContext.ageBand
+    rememberSessionSnapshot({ accountSlot: SLOT, apiOrigin: ORIGIN, token },
+      { ...me(), context: olderContext } as MeResponse)
+
+    const startup = readStartupSession()
+    assert.equal(startup.sessionState, 'authenticated')
+    assert.equal(startup.me?.context.ageBand, null)
     assert.deepEqual(startup.me, me())
   })
 })

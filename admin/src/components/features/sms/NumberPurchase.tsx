@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTeamContentContext } from '../../../providers/useTeamContentContext'
 import { smsKeys } from '../../../facades/sms/keys'
-import { useSearchParams } from 'react-router-dom'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
 import { z } from 'zod'
@@ -36,18 +36,21 @@ type Failure = { number: string; detail: SmsErrorDetail | undefined }
  * Choose numbers, each with an optional name, and press the priced button; then pay for each. Choosing is the
  * wizard's `chooseNumber` step; payment is the `operation` parameter, one operation per number.
  */
-export const NumberPurchase = ({ application, business, onBack, requestedUse, offerSelector, active = true }: {
+export type PurchaseProps = {
   application: SmsApplication
   business: SmsBusiness
   onBack?: () => void
   active?: boolean
   requestedUse?: NumberUse
   offerSelector?: ReactNode
-}) => {
+}
+
+export const useNumberPurchase = ({ application, business, requestedUse }: PurchaseProps) => {
   const { t, i18n } = useTranslation('sms')
   const locale = i18n.resolvedLanguage
   const navigate = useOpenRoute()
   const [params, setParams] = useSearchParams()
+  const location = useLocation()
   const operationParam = params.get('operation')?.split(',').filter(Boolean) ?? []
   const directory = useSmsDirectory()
   // The digits typed, and those the list was read with: typing searches nothing until the search is pressed.
@@ -166,7 +169,7 @@ export const NumberPurchase = ({ application, business, onBack, requestedUse, of
       const updated = new URLSearchParams(current)
       updated.set('operation', operations.join(','))
       return updated
-    }, { replace: true })
+    }, { replace: true, state: location.state })
     else if (added.length && !failed) {
       // An added number retires its key; a name edited while it was being added stays for the person.
       const current = currentDraft.current
@@ -181,9 +184,36 @@ export const NumberPurchase = ({ application, business, onBack, requestedUse, of
   // the prices once it is set.
   const regionNeeded = inventory.data?.quotationIssue === 'BILLING_REGION_REQUIRED'
     || failure?.detail?.code === 'BILLING_REGION_REQUIRED'
+  const paying = paymentOperations.length > 0 && !(failure && !operationParam.length)
+  const onNumber = (id: string) => { void navigate('/admin/phone-numbers/' + id) }
+  const onAll = () => { recovery.clear(); void navigate('/admin/phone-numbers') }
+  const onCancelled = () => {
+    recovery.clear(); setFailure(null); action.reset()
+    setParams((current) => {
+      const next = new URLSearchParams(current)
+      next.delete('operation'); next.set('step', 'chooseNumber')
+      return next
+    }, { replace: true, state: location.state })
+    void inventory.refetch()
+  }
+  const onRegion = () => { setFailure(null); action.reset(); void inventory.refetch() }
+  return {
+    t, locale, inventory, change, failure, paying, paymentOperations, begun, onNumber, onAll, onCancelled, onRegion,
+    monthly, use, uses, stock, setPreferredUse, available, ticked, showOther, digits, searched, setDigits, names,
+    restriction, addressId, submitting, canChoose, quoted, expired, canRefresh, regionNeeded, purchase,
+  }
+}
+
+export const NumberPurchase = (props: PurchaseProps) => {
+  const { application, business, onBack, active = true, offerSelector } = props
+  const {
+    t, locale, inventory, change, failure, paying, paymentOperations, begun, onNumber, onAll, onCancelled, onRegion,
+    monthly, use, uses, stock, setPreferredUse, available, ticked, showOther, digits, searched, setDigits, names,
+    restriction, addressId, submitting, canChoose, quoted, expired, canRefresh, regionNeeded, purchase,
+  } = useNumberPurchase(props)
   const prices = regionNeeded ? <div className="grid gap-2" data-sms-region-doorway>
     <p className="font-medium">{t('regionNeeded')}</p>
-    <BillingRegionChoice onSet={() => { setFailure(null); action.reset(); void inventory.refetch() }} />
+    <BillingRegionChoice onSet={onRegion} />
   </div> : inventory.data?.quotationIssue === 'NUMBER_TYPE_PRICE_REQUIRED'
     ? <p role="status">{t('numberTypePriceMissing')}</p>
     : <NumberPrices monthly={monthly} sms={use !== 'voiceOnly'} expired={expired} quotation={inventory.data?.quotation} />
@@ -192,19 +222,8 @@ export const NumberPurchase = ({ application, business, onBack, requestedUse, of
   if (application.status !== 'approved') return <p>{t('approvalBeforePurchase')}</p>
   // A purchase refused before any payment began is told on the step it was pressed on, even when its claim left
   // an operation for the payment step to continue later.
-  const paying = paymentOperations.length > 0 && !(failure && !operationParam.length)
   if (paying) return <NumberPayments operationIds={paymentOperations} active={active} begun={begun}
-    notice={failureNotice} onNumber={(id) => { void navigate('/admin/phone-numbers/' + id) }}
-    onAll={() => { recovery.clear(); void navigate('/admin/phone-numbers') }} onCancelled={() => {
-      recovery.clear(); setFailure(null); action.reset()
-      // One update of the address: back to choosing, with the payment gone. Two would race, and the last wins.
-      setParams((current) => {
-        const next = new URLSearchParams(current)
-        next.delete('operation'); next.set('step', 'chooseNumber')
-        return next
-      }, { replace: true })
-      void inventory.refetch()
-    }} />
+    notice={failureNotice} onNumber={onNumber} onAll={onAll} onCancelled={onCancelled} />
   return <Section title={t('chooseNumber')}>
     <SmsQuery query={inventory}>{() => <div className="grid min-w-0 gap-5">
       {failureNotice}
@@ -222,7 +241,7 @@ export const NumberPurchase = ({ application, business, onBack, requestedUse, of
         onChange={(value) => change((current) => ({ ...current, addressId: value }))} />}
       {prices}
       <WizardActions onBack={onBack} busy={submitting} active={active}>
-        {quoted && !expired ? <button type="button" className="admin-button admin-button-primary"
+        {quoted && monthly && !expired ? <button type="button" className="admin-button admin-button-primary"
           disabled={!canChoose || submitting} onClick={() => { void purchase() }}>{t('addNumbersPrice', {
             count: ticked.length,
             price: smsMoney(smsPriceTimes(monthly.amount, ticked.length), monthly.currency, locale),

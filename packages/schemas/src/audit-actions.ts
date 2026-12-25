@@ -164,6 +164,7 @@ export const AuditActionSchema = z.enum([
   'agent.created',
   'agent.owner_changed',
   'agent.updated',
+  'agent.member_conversations.updated',
   'agent.retired',
   'agent.restored',
   'agent.deleted',

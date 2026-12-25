@@ -2,7 +2,8 @@
   "navigation": {
     "main": "Family",
     "more": "More",
-    "logo": "Nessie Family"
+    "logo": "Nessie Family",
+    "waiting": "{{label}}, {{count}} new"
   },
   "sections": {
     "home": "Home",
@@ -14,6 +15,7 @@
     "safe": "Safe",
     "parents": "Parents",
     "me": "Me",
+    "help": "Help",
     "setup": "First steps"
   },
   "helpers": {
@@ -132,7 +134,12 @@
       "overnight": "Goes past midnight into the next day.",
       "timeZone": "Time zone",
       "loadFailed": "Helper hours didn’t load. Try again.",
-      "saveFailed": "That didn’t save. Try again."
+      "saveFailed": "That didn’t save. Try again.",
+      "back": {
+        "today": "Helpers answer again at {{time}}.",
+        "tomorrow": "Helpers answer again tomorrow at {{time}}.",
+        "later": "Helpers answer again on {{day}} at {{time}}."
+      }
     },
     "allowed": {
       "title": "Helpers they can use",

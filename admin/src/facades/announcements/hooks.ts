@@ -29,6 +29,7 @@ export type NewsArticle = {
 }
 
 export type NewsFeed = {
+  internalNotes?: boolean
   articles: NewsArticle[]
   unreadCount: number
   notificationsMuted: boolean
@@ -58,7 +59,7 @@ export const useNews = ({ enabled = true }: { enabled?: boolean } = {}) => {
   return useApiQuery<NewsFeed>({
     enabled: enabled && Boolean(me?.user.id),
     path: '/api/v1/billing-platform/news',
-    queryKey: announcementKeys.newsForUser(me?.user.id),
+    queryKey: announcementKeys.newsForUser(me?.user.id, me?.context.teamId),
     refetchInterval: 30_000,
   })
 }
@@ -70,7 +71,7 @@ const useOptimisticNewsMutation = <TVariables>(
   const apiClient = useApiClient()
   const cache = useQueryClient()
   const { me } = useAuthSession()
-  const queryKey = announcementKeys.newsForUser(me?.user.id)
+  const queryKey = announcementKeys.newsForUser(me?.user.id, me?.context.teamId)
   return useMutation({
     mutationFn: (variables: TVariables) => mutationFn(apiClient, variables),
     onMutate: async (variables) => {

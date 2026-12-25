@@ -16,6 +16,7 @@ import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { Notice } from '../../../primitives/Notice'
 import { BankFeedback } from '../bank/BankFeedback'
 import { CashForm } from './CashForm'
+import { ReceiptCamera } from './CashReceiptOriginal'
 
 function editorOptions(data: FinanceCashPage, record: string | undefined, locale: string, t: (key: string) => string) {
   if (!record) return cashWorkspaceModel(data, locale, t).actions
@@ -73,12 +74,15 @@ export function CashListEditor() {
     <PageBody>
       {!valid || (data && !option) ? <Notice tone="warning" role="alert">{t('cash.denied')}</Notice>
         : !data ? <BankFeedback error={query.error} retry={query.refetch} /> : null}
-      {seed && cashAction && <CashForm action={useTemplate
-        ? seed.selection?.template?.kind === 'transfer' ? 'transfer' : 'entry' : cashAction as CashAction}
-        selection={useTemplate ? undefined : seed.selection} template={useTemplate ? seed.selection : undefined}
-        pageTitle={option?.label} preferredCurrency={seed.currency} visible={Boolean(option)}
-        canUse={() => Boolean(option) && query.canUse()}
-        onDirty={() => setDirty(true)} onCancel={close} onSaved={saved} onConflict={query.refetch} />}
+      <ReceiptCamera key={cashAction === 'receipt' ? search : undefined}
+        active={cashAction === 'receipt' && !query.isError && (!data || Boolean(option))}>
+        {seed && cashAction && <CashForm action={useTemplate
+          ? seed.selection?.template?.kind === 'transfer' ? 'transfer' : 'entry' : cashAction as CashAction}
+          selection={useTemplate ? undefined : seed.selection} template={useTemplate ? seed.selection : undefined}
+          pageTitle={option?.label} preferredCurrency={seed.currency} visible={Boolean(option)}
+          canUse={() => Boolean(option) && query.canUse()}
+          onDirty={() => setDirty(true)} onCancel={close} onSaved={saved} onConflict={query.refetch} />}
+      </ReceiptCamera>
     </PageBody>
     <ConfirmDialog open={blocker.state === 'blocked' && dirty} destructive title={t('agentPage:save.leaveTitle')}
       cancelLabel={t('agentPage:save.stay')} confirmLabel={t('agentPage:save.discard')}

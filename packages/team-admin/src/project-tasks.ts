@@ -6,6 +6,7 @@ import {
   type AuthorizedActionContext,
   type CreateTicketInput,
   type TaskEmbedOrigin,
+  type TaskDependencyRefusal,
   type TaskEventOrigin,
   parseLinearBoardConfig, statusToCategory,
 } from '@nessie/schemas'
@@ -41,13 +42,15 @@ import {
   type ParentReadable,
   type TaskHierarchyError,
 } from './task-hierarchy.js'
+import {
+  linkNewTaskDependencies, lockNewTaskDependencies, refuseUnreadableDependencies,
+} from './task-dependencies.js'
 import { isLiveCompletionDenied, type LiveVerificationTransport } from './ticket-live-verification-state.js'
 import { isProjectTaskTransitionValid, requiresTicketDelivery } from './project-task-status.js'
 import type { BoardSourceWriteBack, BoardSourceWriteBackError } from './board-source-writeback.js'
 import { dropStalePlacements } from './project-task-move.js'
 import { lockTicketForWork } from './ticket-work-lock.js'
 import {
-  boardTaskPoolWhere,
   resolveProjectTaskDetailPlacement,
   resolveTaskHomeBoard,
 } from './board-placement.js'
@@ -59,6 +62,7 @@ export { assignProjectTask, listAssignableProjectTaskUsers, type AssignableProje
 
 export * from './support-triage-access.js'
 export * from './support-triage-intake.js'
+export { archiveProjectDoneTasks } from './project-task-archive.js'
 export { updateProjectTask, type ProjectTaskUpdateFields } from './project-task-update.js'
 
 export {
@@ -155,7 +159,8 @@ export type CreateProjectTaskInput = CreateProjectTaskArguments & {
   rosterDeps?: UoaRosterDeps
   assignmentMember?: (userId: string) => Promise<boolean>
   assignmentAttention?: ProjectTaskAssignmentAttention
-  /** The door's own read gate, asked of the epic named: one the caller cannot read is not found. */
+  /** The door's own read gate, asked of the epic and every dependency named:
+   * one the caller cannot read is not found. */
   parentReadable?: ParentReadable
   /** Semantic projection claimed while the originating session still exists. */
   embedding?: { model: string; origin?: TaskEmbedOrigin }
@@ -168,7 +173,7 @@ export type CreateProjectTaskInput = CreateProjectTaskArguments & {
 
 export type ProjectTaskCreateError = {
   error: 'ASSIGNEE_NOT_MEMBER' | 'ASSIGNEE_AGENT_NOT_FOUND' | 'OWNER_NOT_MEMBER' | 'PROJECT_NOT_FOUND' | 'ITERATION_NOT_FOUND' | 'BOARD_NOT_FOUND' | 'BOARD_MANAGED'
-} | TaskLabelSetError | TaskTypeSetError | TaskHierarchyError
+} | TaskLabelSetError | TaskTypeSetError | TaskHierarchyError | TaskDependencyRefusal
 
 export const createProjectTask = async (
   prisma: PrismaClient,
@@ -242,12 +247,17 @@ export const createProjectTask = async (
       }, hierarchyPatch, 'refuse', { parentReadable: input.parentReadable })
     : null
   if (hierarchy && 'error' in hierarchy) return hierarchy
+  const dependsOnTaskIds = [...new Set(input.dependsOnTaskIds ?? [])]
+  const dependencyRefusal = await refuseUnreadableDependencies(dependsOnTaskIds, input.parentReadable)
+  if (dependencyRefusal) return dependencyRefusal
   const unassigned = !input.assigneeUserId && !input.assigneeAgentId
   const authorship = taskEventAuthorship({ ...input, userId: input.createdByUserId })
   const write = <T>(work: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> =>
     transaction ? work(transaction) : prisma.$transaction(work)
   const task = await catchTaskHierarchyRefusal(() =>
     catchTaskTypeOffBoard(input.typeId, () => write(async (tx) => {
+    const dependencyGone = await lockNewTaskDependencies(tx, dependsOnTaskIds, input.parentTaskId)
+    if (dependencyGone) return dependencyGone
     // The project row before the insert, and the epic judged again under it.
     if (hierarchy) await lockAndCheckTaskHierarchy(tx, hierarchy)
     if (input.projectId) {
@@ -279,6 +289,7 @@ export const createProjectTask = async (
       },
       include: projectTaskInclude,
     })
+    await linkNewTaskDependencies(tx, created.id, dependsOnTaskIds)
     if (created.remindAt) await enqueueClientTaskReminder(tx, created)
     // The insert holds the project row now, so the board the type was checked
     // against is still the one the ticket landed on.
@@ -298,6 +309,7 @@ export const createProjectTask = async (
         columnId: placement?.columnId ?? null,
         typeId: input.typeId ?? null,
         parentTaskId: input.parentTaskId ?? null,
+        ...(dependsOnTaskIds.length > 0 ? { dependsOnTaskIds } : {}),
       },
       scope: { organizationId: input.organizationId, projectId: input.projectId ?? null },
     })
@@ -458,43 +470,4 @@ export const transitionProjectTask = async (
   })
   if (task && 'error' in task) return task
   return task ? mapProjectTaskWithCount(prisma, task) : { error: 'INVALID_TRANSITION', from: existing.status }
-}
-
-/**
- * Tuck completed work behind the Archived toggle. One explicit project, never
- * an organisation-wide implicit set.
- *
- * `boardId` narrows further, to one board's own tickets — the Archive control
- * lives on a board's Done column, and a board owns its tickets, so a click
- * there must not reach another board's completed work. Omitted, it archives
- * the whole project, which is what the personal assistant's
- * `ticket_archive_done` asks for by naming a project and no board.
- */
-export const archiveProjectDoneTasks = async (
-  prisma: PrismaClient,
-  input: {
-    organizationId: string
-    projectId: string
-    boardId?: string | null
-    olderThanDays?: number | null
-  },
-): Promise<{ count: number } | { error: 'BOARD_NOT_FOUND' }> => {
-  let pool: Prisma.TaskWhereInput = {}
-  if (input.boardId) {
-    const board = await prisma.board.findFirst({
-      where: { id: input.boardId, projectId: input.projectId },
-      select: { id: true, isDefault: true },
-    })
-    if (!board) return { error: 'BOARD_NOT_FOUND' }
-    pool = boardTaskPoolWhere(board)
-  }
-  const now = new Date()
-  const cutoff = input.olderThanDays && input.olderThanDays > 0
-    ? new Date(now.getTime() - input.olderThanDays * 86_400_000)
-    : null
-  const { count } = await prisma.task.updateMany({
-    where: { organizationId: input.organizationId, projectId: input.projectId, status: 'done', archivedAt: null, ...pool, ...(cutoff ? { updatedAt: { lt: cutoff } } : {}) },
-    data: { archivedAt: now },
-  })
-  return { count }
 }

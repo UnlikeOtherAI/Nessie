@@ -1,5 +1,6 @@
 import {
-  FAMILY_CHAT_ROOT, FAMILY_PARENTS_PEOPLE, familyChildChatPath, familyChildPath, familyConversationPath,
+  FAMILY_CHAT_ROOT, FAMILY_PARENTS_PEOPLE, FAMILY_PARENTS_PLAN, familyChildChatPath, familyChildPath,
+  familyConversationPath,
 } from './family-paths'
 
 /**
@@ -34,6 +35,8 @@ export const familyAddressOf = ({ pathname, search = '' }: Address): string | nu
     return threadId ? familyChildChatPath(userId, threadId) : familyChildPath(userId)
   }
   if (/^\/admin\/people(?:\/[^/]+)?$/.test(path)) return FAMILY_PARENTS_PEOPLE
+  // A payment that needs a parent: the family's plan.
+  if (path === '/admin/billing') return FAMILY_PARENTS_PLAN
 
   // A person's own accounts (a connection alert, the consent return) and profile: Me.
   if (/^\/settings\/(?:accounts|profile)(?:\/.*)?$/.test(path)) return '/family/me'

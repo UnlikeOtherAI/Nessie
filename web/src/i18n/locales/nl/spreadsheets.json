@@ -6,7 +6,8 @@
       "items": [
         "Open <strong>Docs</strong> in de linkerbalk, ga naar een map en open een spreadsheet. Spreadsheets hebben een rasterpictogram.",
         "In een project open je <strong>Docs</strong> in het projectmenu.",
-        "De balk onderaan een geopende spreadsheet bevat zijn acties: sorteren, filteren, zoeken, <strong>Versie opslaan</strong>, <strong>Geschiedenis</strong>, <strong>Exporteren</strong> en <strong>Volledig scherm</strong>."
+        "De balk onderaan een geopende spreadsheet bevat zijn acties: sorteren, filteren, zoeken, <strong>Versie opslaan</strong>, <strong>Geschiedenis</strong>, <strong>Exporteren</strong> en <strong>Volledig scherm</strong>.",
+        "In de apps voor iPhone, iPad en Android staan in de balk onder het raster <strong>Ongedaan maken</strong>, <strong>Opnieuw</strong>, <strong>Opmaak</strong>, <strong>Cellen, rijen en kolommen</strong>, <strong>Filter</strong>, <strong>Zoeken</strong> en <strong>Bladen</strong>. <strong>Sorteren…</strong>, <strong>Spreadsheet exporteren</strong>, <strong>Versie opslaan</strong> en <strong>Details en geschiedenis</strong> staan in het menu rechtsboven."
       ]
     },
     "create": {
@@ -36,14 +37,16 @@
         "<strong>Sorteren.</strong> Selecteer een bereik en druk op <strong>Sorteren…</strong>. Sorteer op een of meer kolommen, en vink <strong>Gegevens hebben een koprij</strong> aan om de koppen bovenaan te houden.",
         "<strong>Filteren.</strong> <strong>Filter</strong> voegt een filter toe aan elke kolom. Filter op de waarden die je aanvinkt, of op een voorwaarde zoals <strong>Groter dan</strong> of <strong>Tekst bevat</strong>. De strook boven het raster toont de gebruikte filters; <strong>Alles wissen</strong> verwijdert ze.",
         "<strong>Zoeken &amp; vervangen.</strong> Zoek in dit werkblad, alle werkbladen of een bereik, met opties om hoofdlettergevoelig te zijn, hele cellen te matchen, binnen formules te zoeken of reguliere expressies te gebruiken.",
-        "<strong>Volledig scherm.</strong> Vult het venster met het raster."
+        "<strong>Volledig scherm.</strong> Vult het venster met het raster.",
+        "<strong>Op een telefoon of tablet.</strong> Tik in de apps op een cel om die te selecteren en tik nog eens om die te bewerken. Sleep de ronde grepen om een bereik te selecteren, of tik op een kop voor een hele rij of kolom. Terwijl je een formule schrijft, voegt een tik op een cel het adres ervan in. Wil je de breedte van een kolom wijzigen, selecteer dan de kolom en sleep de greep op de kop."
       ]
     },
     "together": {
       "title": "Samen werken",
       "text": [
         "Iedereen die de spreadsheet open heeft, ziet elkaars wijzigingen terwijl ze gebeuren en ziet bovenaan wie erin zit. Valt je verbinding weg, dan kun je blijven typen. Nessie verstuurt je in de wachtrij geplaatste bewerkingen zodra je weer online bent.",
-        "Verplaatst of verwijdert iemand rijen terwijl een bewerking wacht, dan probeert Nessie die op de juiste plek toe te passen. Meldt Nessie dat een bewerking niet opnieuw kon worden toegepast, controleer dan de betrokken rijen voordat je die opnieuw invoert."
+        "Verplaatst of verwijdert iemand rijen terwijl een bewerking wacht, dan probeert Nessie die op de juiste plek toe te passen. Meldt Nessie dat een bewerking niet opnieuw kon worden toegepast, controleer dan de betrokken rijen voordat je die opnieuw invoert.",
+        "Houd Nessie in de apps open tot wachtende bewerkingen zijn verzonden: sluit je de app terwijl je offline bent, dan gaan ze verloren. Voor het toevoegen, verwijderen of verplaatsen van rijen, kolommen en bladen, het hernoemen of dupliceren van een blad, en voor sorteren, filteren, zoeken en het kopiëren van cellen is een verbinding nodig."
       ]
     },
     "versions": {
@@ -66,7 +69,7 @@
       ],
       "after": [
         "In de Excel-werkmap blijven door een filter verborgen rijen verborgen. De werkmap bewaart de filterregels niet.",
-        "Volg in de geïnstalleerde telefoonapp de <downloads>zelfde opslagstappen als voor andere Docs-downloads</downloads>."
+        "In de apps voor iPhone, iPad en Android staat <strong>Spreadsheet exporteren</strong> in het menu rechtsboven in de geopende spreadsheet."
       ]
     },
     "agents": {
@@ -78,6 +81,7 @@
     "good": {
       "title": "Goed om te weten",
       "items": [
+        "In de apps maakt <strong>Ongedaan maken</strong> je eigen wijzigingen ongedaan die je in een app hebt gemaakt. Wijzigingen die je in een browser hebt gemaakt, maak je daar ongedaan of via <strong>Geschiedenis</strong>.",
         "Samengevoegde cellen uit een geïmporteerd bestand blijven in het bestand bewaard, maar worden niet als samengevoegd getoond. Gegevensvalidatie, celopmerkingen, grafieken, afbeeldingen en draaitabellen worden nog niet ondersteund.",
         "Een spreadsheet volgt de toegang van de map waarin hij staat, net als elk ander document. Zie <documents>Wie wat kan zien</documents>.",
         "Een wijziging aan een spreadsheet wekt geen agent die de map op wijzigingen bewaakt."

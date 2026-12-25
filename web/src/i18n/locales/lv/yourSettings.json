@@ -4,13 +4,15 @@
     "news": {
       "title": "Nessie jaunumi un laidienu piezīmes",
       "text": [
-        "Atveriet konta izvēlni un izvēlieties <strong>Jaunumi</strong>. Nelasītie jaunumi tiek rādīti vispirms. Ja tādu nav, tiek atvērtas <strong>Laidienu piezīmes</strong>. Izvērsiet versiju, lai redzētu izmaiņas. Lai skatītu vecākas versijas, izvēlieties <strong>Ielādēt vēl</strong>."
+        "Atveriet konta izvēlni un izvēlieties <strong>Jaunumi</strong>. Nelasītie jaunumi tiek rādīti vispirms. Ja tādu nav, tiek atvērtas <strong>Laidienu piezīmes</strong>. Izvērsiet versiju, lai redzētu izmaiņas. Lai skatītu vecākas versijas, izvēlieties <strong>Ielādēt vēl</strong>.",
+        "Ierīcēs iPhone, iPad un Android pēc lietotnes atjaunināšanas vienreiz tiek parādītas jūsu ierīces izmaiņas. Ar slēdzi izslēdziet automātisko rādīšanu. Lai lasītu piezīmes vai atkal ieslēgtu rādīšanu, atveriet <strong>Jaunumi</strong> → <strong>Laidienu piezīmes</strong>."
       ]
     },
     "where": {
       "title": "Kur to atrast",
       "text": [
-        "Atveriet konta izvēlni → <strong>Jūsu iestatījumi</strong>."
+        "Atveriet konta izvēlni → <strong>Jūsu iestatījumi</strong>.",
+        "iOS un Android ierīcēs vispirms izvēlieties komandu un tad atveriet sadaļu <strong>Admin</strong>. Ja tā nav redzama, meklējiet to sadaļā <strong>Vairāk</strong>. Jūsu tiesības šajā komandā nosaka, kurus iestatījumus varat mainīt."
       ],
       "items": [
         "<strong>Profils</strong> — kā jūs izskatāties.",
@@ -24,6 +26,7 @@
       "title": "Mainiet Nessie izskatu",
       "items": [
         "Atveriet <strong>Your settings</strong> → <strong>Appearance</strong> → <strong>Colours</strong>, lai savam kontam izvēlētos <strong>Theme</strong>.",
+        "Motīvs <strong>Classic</strong> seko tālruņa izskata iestatījumam: tumšajā režīmā fons ir tumši pelēks, gaišajā – balts.",
         "Sadaļā <strong>Styles</strong> izvēlieties <strong>Text size</strong> vai <strong>Navigation style</strong>. <strong>Classic</strong> aģenta sarunas uzskaita blakus tērzēšanai. <strong>Tree</strong> tās uzskaita zem aģenta kreisajā izvēlnē un dokumentus atver kā koku.",
         "Ja lietotne to atbalsta, sadaļā <strong>Styles</strong> mainiet <strong>App icon</strong>.",
         "Lai mainītu Nessie valodu, atveriet konta izvēlni un izvēlieties <strong>Language</strong>."

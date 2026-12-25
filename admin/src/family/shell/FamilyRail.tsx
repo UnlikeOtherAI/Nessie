@@ -9,14 +9,15 @@ import { useFamilyNavigation } from './useFamilyNavigation'
 export const FamilyRail = () => {
   const { pathname } = useLocation()
   const { t } = useTranslation('family-shell')
-  const { picture, rail, select } = useFamilyNavigation()
+  const { counts, picture, rail, select } = useFamilyNavigation()
   return (
     <nav aria-label={t('navigation.main')} className="family-rail">
       <span className="family-rail-mark">
         <img alt={t('navigation.logo')} height={52} src={familyAsset('logo/mark.webp')} width={52} />
       </span>
       {rail.map((item) => (
-        <FamilyNavButton active={item.isActive(pathname)} item={item} key={item.id} onSelect={select} />
+        <FamilyNavButton active={item.isActive(pathname)} count={counts.get(item.id)} item={item} key={item.id}
+          onSelect={select} />
       ))}
       {picture ? (
         <div className="family-rail-picture">

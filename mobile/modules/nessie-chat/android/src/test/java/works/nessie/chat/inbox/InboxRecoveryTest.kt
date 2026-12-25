@@ -51,4 +51,12 @@ class InboxRecoveryTest {
         assertEquals(setOf("order_id"), replyFields(resolved))
         assertEquals(source, fillReplyNames(source, ""))
     }
+
+    @Test fun explicitInboxOrderBeatsTheSavedChoiceAndBareRoutesUseIt() {
+        assertEquals("oldest", inboxOrder(null, "oldest"))
+        assertEquals("newest", inboxOrder("newest", "oldest"))
+        assertEquals("waiting", inboxOrder("waiting", "newest"))
+        assertEquals("newest", inboxOrder("unknown", "newest"))
+        assertEquals("waiting", inboxOrder(null, "unknown"))
+    }
 }

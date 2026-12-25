@@ -31,6 +31,7 @@ const emptySignals = (overrides: Partial<ProjectQualitySignals> = {}): ProjectQu
   hasDevThread: false,
   hasDevelopmentDoc: false,
   hasLinkedClientsTickets: false,
+  hasProjectBrief: false,
   ...overrides,
 })
 
@@ -81,6 +82,8 @@ test('software projects surface only missing quality checks with exact doorways 
   assert.equal(byId.get('analytics_demand')?.status, 'connected')
   assert.equal(byId.get('live_verification')?.status, 'missing')
   assert.equal(byId.get('live_verification')?.actionHref, `/projects/${PROJECT_ID}/settings?section=verification`)
+  // The brief has its own card on Overview, so it is never counted as a gap here.
+  assert.equal(byId.get('project_brief')?.status, 'missing')
 })
 
 test('dismissing checks or hiding a software project clears missingCount cleanly', () => {

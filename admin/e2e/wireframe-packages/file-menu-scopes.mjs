@@ -11,14 +11,17 @@ export const verifyWireframeMenuScopes = async ({ browser, output, baseline }) =
   for (const scope of ['project', 'readonly']) {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
     const state = createWireframeFixture()
-    await installWireframeFixture(context, state, { projectDocuments: scope === 'project', readOnly: scope === 'readonly' })
+    await installWireframeFixture(context, state, {
+      projectDocuments: scope === 'project', readOnly: scope === 'readonly',
+    })
     for (const listing of state.listings) listing.push(state.page)
     const page = await context.newPage()
     page.setDefaultTimeout(30_000); page.setDefaultNavigationTimeout(120_000)
     const errors = []
     page.on('pageerror', error => errors.push(String(error)))
     try {
-      const base = scope === 'project' ? `/projects/${projectId}/docs/spaces/${spaceId}` : `/knowledge-base/spaces/${spaceId}`
+      const base = scope === 'project'
+        ? `/projects/${projectId}/docs/spaces/${spaceId}` : `/knowledge-base/spaces/${spaceId}`
       await page.goto(`${ADMIN_URL}${base}?view=tree`)
       await page.locator(`[data-finder-row="${documentId}"]:visible`).click()
       const frame = page.frameLocator('[data-testid="wireframe-preview"]')
@@ -36,7 +39,8 @@ export const verifyWireframeMenuScopes = async ({ browser, output, baseline }) =
         assert.equal(await page.locator('[data-wireframe-file="content/components/footer.yaml"]').count(), 0)
         if (scope === 'readonly') {
           assert.equal(await page.getByRole('radio', { name: 'Lines', exact: true }).isDisabled(), true)
-          assert.equal(await page.getByRole('button', { name: 'Edit with agent', exact: true }).count(), 0)
+          assert.equal(await page.getByTestId('wireframe-chat-toggle').count(), 0)
+          assert.equal(await page.getByTestId('wireframe-point').count(), 0)
           assert.deepEqual(state.posts, [])
         }
       }

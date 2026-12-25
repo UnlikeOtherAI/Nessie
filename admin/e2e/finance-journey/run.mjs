@@ -85,7 +85,7 @@ try {
       }
       await page.getByRole('button', { name: 'Choose existing file', exact: true }).click()
       await page.getByRole('button', { name: 'Choose a ticket', exact: true }).click()
-      await page.getByRole('textbox', { name: 'Search tickets…', exact: true }).fill('Harbour Studio design notes')
+      await page.getByRole('textbox', { name: 'Search by title or number…', exact: true }).fill('Harbour Studio design notes')
       await page.getByRole('option', { name: /Harbour Studio design notes/ }).click()
       await page.getByRole('button', { name: /Preview file design-notes\.txt/ }).click()
       await viewer.getByText('Harbour Studio signed off the design notes.').waitFor()

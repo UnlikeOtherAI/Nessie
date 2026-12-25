@@ -71,8 +71,8 @@
         "text": "Keep your team's documents in a folder on your computer."
       },
       "hosting": {
-        "title": "Enterprise hosting",
-        "text": "Enterprise customers can run the whole Nessie platform on their own servers, with our support."
+        "title": "Self-host Nessie",
+        "text": "Run the complete platform on your own server. See the licence and installation steps."
       }
     }
   },

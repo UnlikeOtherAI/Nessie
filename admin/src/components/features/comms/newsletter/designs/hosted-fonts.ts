@@ -3,13 +3,12 @@
  * written by `scripts/update-newsletter-design-fonts.mjs`): every family a
  * design names. The admin's content policy loads no font from another origin,
  * so a preview shows a design's own fonts only through these copies; an email
- * that is sent links Google Fonts as before.
+ * that is sent links Google Fonts as before. The Web Designer links the same
+ * copies from the pages it writes.
  */
-import { NEWSLETTER_HOSTED_FONT_FAMILIES } from './hosted-font-families'
+import { hostedFontSlug, NEWSLETTER_HOSTED_FONT_FAMILIES } from '@nessie/schemas'
 
 const HOSTED = new Set<string>(NEWSLETTER_HOSTED_FONT_FAMILIES)
-
-export const hostedFontSlug = (family: string): string => family.toLowerCase().replaceAll(/[^a-z0-9]+/g, '-')
 
 /** The admin's own stylesheet for a family, or null for one it does not serve. */
 export const hostedFontHref = (family: string, origin = window.location.origin): string | null =>

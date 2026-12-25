@@ -86,6 +86,9 @@
     "codeRejected": "Could not verify the code. Check it or request a new one."
   },
   "avatar": {
+    "horizontal": "Horizontal position",
+    "vertical": "Vertical position",
+    "choosePhoto": "Choose a PNG, JPG or WebP photo up to 5 MB.",
     "saveFailed": "Failed to save photo",
     "removeFailed": "Failed to remove photo",
     "cropperDescription": "Drag to reposition, scroll or use the slider to zoom. The rounded square becomes your photo.",
@@ -674,6 +677,8 @@
     "accessLoadFailed": "We couldn’t load your organisation access. Try again in a moment.",
     "accessCheckFailed": "We couldn’t check whether you’re an organisation admin. Try again in a moment.",
     "adminOnlyPage": "Only organisation admins can see this page.",
+    "applyColour": "Apply colour",
+    "removeLogoConfirmation": "This removes the organisation’s logo for everyone.",
     "removeLogo": "Remove",
     "logoPermission": "Only organisation owners and admins can change the logo.",
     "timeZone": {
@@ -847,6 +852,7 @@
     }
   },
   "pairedAgents": {
+    "reviewCode": "Review permissions",
     "t3Launch": {
       "title": "Start coding sessions",
       "description": "Choose the T3 environment this program may use and the Nessie agent whose permissions it may use to start sessions in this team.",
@@ -870,6 +876,7 @@
     "openApp": "Open Nessie",
     "useBrowser": "Continue in browser",
     "chooseTeam": "Which team do you want to connect?",
+    "chooseTeamHint": "Pick a team to start in. On the next screen you can allow only that team or all your teams.",
     "returnFailed": "Nessie saved your decision, but could not open {{host}}.",
     "returnSent": "Your decision is saved. Return to the program to finish.",
     "openCallback": "Open {{host}}",
@@ -1069,7 +1076,11 @@
     "allTeams": "All my teams",
     "allTeamsWarning": "This program can use the permissions you grant in every team you can access, including teams you join later. Each team’s rules apply. You approve mailbox access separately.",
     "singleTeam": "Only {{team}}",
+    "otherTeamsExcluded_one": "Your other team isn’t included unless you turn on All my teams.",
+    "otherTeamsExcluded_other": "Your other {{count}} teams aren’t included unless you turn on All my teams.",
     "manageTeams": "To add one team, switch to it and open this program again. To allow all teams, open the team where you connected it.",
+    "manageTeamsOtherHome": "To allow all teams, switch to {{home}} and open this program there. You can also add {{team}} below.",
+    "manageTeamsConnectedHome": "To allow all teams, switch to {{home}} and open this program there.",
     "enableAllTeams": "Allow all teams",
     "addTeam": "Add {{team}}",
     "teamsTitle": "Teams",
@@ -1160,7 +1171,7 @@
       "production": "Production",
       "sandbox": "Sandbox"
     },
-    "sendTest": "Send test to this iPhone",
+    "sendTest": "Send a test to your last active iPhone",
     "removeApnsBody": "Push notifications through Apple will stop until a new key is uploaded.",
     "removeApnsTitle": "Remove the APNs credential?",
     "feedback": {
@@ -1746,7 +1757,12 @@
       "overnight": "Runs past midnight into the next day.",
       "timeZone": "Time zone",
       "loadFailed": "Couldn’t load hours. Try again.",
-      "saveFailed": "Couldn’t save. Try again."
+      "saveFailed": "Couldn’t save. Try again.",
+      "back": {
+        "today": "Agents answer you again at {{time}}.",
+        "tomorrow": "Agents answer you again tomorrow at {{time}}.",
+        "later": "Agents answer you again on {{day}} at {{time}}."
+      }
     },
     "allowed": {
       "title": "Agents they may use",

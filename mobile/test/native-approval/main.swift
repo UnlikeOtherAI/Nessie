@@ -11,6 +11,11 @@ func check(_ condition: Bool, _ message: String, line: Int = #line) {
   }
 }
 
+// Clients' own spelling of one part of an address (ClientsInboxPage).
+func inboxSegment(_ value: String) -> String {
+  value.addingPercentEncoding(withAllowedCharacters: .alphanumerics.union(CharacterSet(charactersIn: "-_.~"))) ?? value
+}
+
 func json(_ text: String) -> ChatValue {
   do { return try JSONDecoder().decode(ChatValue.self, from: Data(text.utf8)) } catch { fatalError("\(error)") }
 }
@@ -194,13 +199,13 @@ func mail(status: String = "pending", id: String = approval, recipients: String 
   json("""
     {"approvalId":"\(id)","mailboxAddress":"me@x.test","to":\(recipients),"cc":[],"bcc":["hidden@x.test"],
     "subject":"Hi","text":"Body\\n-- \\nAda","externalDisclosureSources":["Drive"],"status":"\(status)",
-    "attachments":[{"filename":"a.pdf"}]\(extra)}
+    "attachments":[{"id":"f","name":"a.pdf"}]\(extra)}
     """)
 }
 let draft = NativeMailDraft(mail(extra: #","html":"<p>Body</p>""#), approvalID: approval)
 check(draft?.bcc == ["hidden@x.test"] && draft?.html == "<p>Body</p>", "complete draft")
 check(draft?.signed.body == "Body" && draft?.signed.signature == "Ada", "signature split")
-check(draft?.attachments == ["a.pdf"] && draft?.sources == ["Drive"], "files and sources")
+check(draft?.attachments.map { $0["name"].text } == ["a.pdf"] && draft?.sources == ["Drive"], "files and sources")
 check(NativeMailDraft(mail(), approvalID: approval)?.html == nil, "text only")
 check(NativeMailDraft(mail(id: other), approvalID: approval) == nil, "another approval's draft")
 check(NativeMailDraft(mail(status: "approved"), approvalID: approval) == nil, "a settled draft")

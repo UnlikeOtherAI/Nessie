@@ -22,12 +22,15 @@ export type HtmlCodeEditorProps = {
   phrases: Record<string, string>
   readOnly: boolean
   /**
-   * Counts the times the owner replaced the text: an edit made on the page, or
-   * a version somebody else saved. The editor owns its text between those, so
-   * a slow render can never write an older text back over newer typing.
+   * Changes each time the owner replaced the text: an edit made on the page, a
+   * version somebody else saved, or a draft being written. The editor owns its
+   * text between those, so a slow render can never write an older text back
+   * over newer typing.
    */
-  revision: number
+  revision: unknown
   value: string
+  /** Where the owner is writing just now. It stays in view for whoever was watching it. */
+  writingAt?: number
 }
 
 /** Marks a replacement made by the owner, which is not the person typing. */
@@ -40,13 +43,14 @@ const fromOwner = Annotation.define<boolean>()
  * scrolls like a small one.
  */
 export const HtmlCodeEditor = ({
-  ariaLabel, onChange, onSave, phrases, readOnly, revision, value,
+  ariaLabel, onChange, onSave, phrases, readOnly, revision, value, writingAt,
 }: HtmlCodeEditorProps) => {
   const host = useRef<HTMLDivElement>(null)
   const editor = useRef<EditorView | null>(null)
-  const latest = useRef({ ariaLabel, onChange, onSave, phrases, readOnly, value })
-  latest.current = { ariaLabel, onChange, onSave, phrases, readOnly, value }
+  const latest = useRef({ ariaLabel, onChange, onSave, phrases, readOnly, value, writingAt })
+  latest.current = { ariaLabel, onChange, onSave, phrases, readOnly, value, writingAt }
   const applied = useRef(revision)
+  const watched = useRef<number | null>(null)
   const [access] = useState(() => new Compartment())
 
   useEffect(() => {
@@ -105,10 +109,17 @@ export const HtmlCodeEditor = ({
     // Only the stretch that differs is replaced, so the cursor and the scroll stay where the person
     // left them, and Undo takes back their own typing, never what somebody else saved.
     const change = textEdit(view.state.doc.toString(), latest.current.value)
+    const at = latest.current.writingAt
+    // The first change brings its place into view, and the next ones follow while it is still on screen.
+    const seen = watched.current === null || view.visibleRanges.some(({ from, to }) =>
+      from <= watched.current! && watched.current! <= to)
+    watched.current = at === undefined ? null : Math.min(at, latest.current.value.length)
     if (!change) return
     view.dispatch({
       annotations: [fromOwner.of(true), Transaction.addToHistory.of(false)],
       changes: change,
+      ...(seen && watched.current !== null
+        ? { effects: EditorView.scrollIntoView(watched.current, { y: 'nearest', yMargin: 48 }) } : {}),
     })
   }, [revision])
 

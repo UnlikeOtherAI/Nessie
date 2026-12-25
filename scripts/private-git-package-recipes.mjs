@@ -1,6 +1,6 @@
 // Audited compiler-only entrypoints at the exact Git dependency revisions.
 const deep = {
-  repository: 'git@github.com:UnlikeOtherAI/deep.agent.git',
+  repository: 'https://github.com/UnlikeOtherAI/deep.agent.git',
   cache: 'deep.git',
   builder: 'scripts/build-package.mjs',
   builderBlob: 'abb13d1e4dd87a90d4f7e0ee935065851446b465',
@@ -15,10 +15,10 @@ export const privateGitPackageRecipes = [
   { ...deep, name: '@deep/agent', path: 'packages/agent',
     commit: 'f0d8d1fc6f2cc8b92f81b3cabc17797b4034a7e2' },
   {
-    name: '@remember-ninja/learning', path: 'packages/learning',
-    commit: 'ad037a89a4f0d0d6511ce9e75d2db732606baa3f',
-    repository: 'git@github.com:UnlikeOtherAI/remember.ninja.git', cache: 'remember.git',
-    builder: 'packages/learning/build.mjs',
+    name: '@remember-ninja/learning', path: '',
+    commit: '174e73c4205c23eda92b5d3fb4dae1ef0db334f6',
+    repository: 'https://github.com/UnlikeOtherAI/remember.ninja-learning.git', cache: 'learning.git',
+    builder: 'build.mjs',
     builderBlob: '3dd3e7d1b0013a2f17f6435345906a178191f63d', configuration: {},
   },
 ]

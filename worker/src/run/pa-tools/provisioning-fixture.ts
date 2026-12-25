@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 
@@ -42,6 +43,41 @@ export const completedCoreDocuments = () => {
   }
 }
 
+/** Creation locks and re-reads the saved trigger before placing its reporting conversation. */
+export const withTriggerPlacement = (prisma: PrismaStub): PrismaStub => {
+  const triggers = prisma.agentTrigger as {
+    create?: (input: { data: Record<string, unknown> }) => Promise<{ id: string }>
+    findUnique?: unknown
+    findUniqueOrThrow?: unknown
+  } | undefined
+  const create = triggers?.create
+  if (!create || triggers?.findUnique || triggers?.findUniqueOrThrow || prisma.$queryRaw) return prisma
+  const rows = new Map<string, Record<string, unknown>>()
+  return {
+    ...prisma,
+    agentTrigger: {
+      ...triggers,
+      create: async (input: { data: Record<string, unknown> }) => {
+        const saved = await create(input)
+        rows.set(saved.id, { reportThreadId: null, ...input.data, ...saved })
+        return { id: saved.id }
+      },
+      findUnique: async ({ where }: { where: { id: string } }) => rows.get(where.id) ?? null,
+      findUniqueOrThrow: async ({ where }: { where: { id: string } }) => {
+        const row = rows.get(where.id)
+        assert.ok(row, 'Expected to read the trigger created in this transaction')
+        return row
+      },
+    },
+    $queryRaw: async (query: { sql: string; values: string[] }) => {
+      assert.match(query.sql, /SELECT id FROM agent_triggers WHERE id = .+ FOR NO KEY UPDATE/)
+      const [id] = query.values
+      assert.ok(id && rows.has(id))
+      return [{ id }]
+    },
+  }
+}
+
 export const buildContext = (
   role: 'owner' | 'admin' | 'member',
   prisma: PrismaStub,
@@ -79,7 +115,7 @@ export const buildContext = (
         count: async () => 1,
       },
       productAccountLink: { findUnique: async () => null },
-      ...prisma,
+      ...withTriggerPlacement(prisma),
     },
     realtimeTransport: {},
     run: { id: 'run-1', interactive: true, messageId: 'message-1', threadId: THREAD_ID },

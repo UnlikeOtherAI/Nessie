@@ -265,7 +265,7 @@
       "Chi può unire è stabilito dalle regole del tuo repository e dalle istruzioni di consegna che dai al CTO. Nessie non aggira la protezione dei rami.",
       "Il controllo dello staging confronta la versione che lo staging riporta con quella in approvazione. Richiede un indirizzo di staging nella policy di consegna dello spazio di lavoro; rimuovi il passaggio se non hai un sito di staging.",
       "Se una verifica dal vivo fallisce dopo un rilascio, il ticket torna in <strong>In corso</strong> con il motivo. Dopo un nuovo rilascio, scegli <strong>Ripeti il controllo</strong>.",
-      "I flussi di lavoro girano sulla piattaforma Nessie ospitata. Installi sulle tue macchine solo l’app Nessie Computer. Far girare la piattaforma Nessie sulla tua infrastruttura è un accordo enterprise separato."
+      "I flussi di lavoro girano su Nessie Cloud o sulla tua piattaforma self-hosted. Per collegare una macchina, installaci Nessie Computer."
     ]
   }
 }

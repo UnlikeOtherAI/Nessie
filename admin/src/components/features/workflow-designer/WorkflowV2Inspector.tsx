@@ -30,7 +30,8 @@ export function WorkflowV2Inspector({ node, graph, change, connect, context, rev
     const [root, key] = path.split('.')
     return [path, context?.[root!]?.[key!]] as const
   })
-  const measured = selected.every(([, value]) => value !== undefined) ? measureWorkflowSource(Object.fromEntries(selected)) : null
+  const measured = selected.every(([, value]) => value !== undefined)
+    ? measureWorkflowSource(Object.fromEntries(selected)) : null
   const insert = (path: string) => {
     if (node.type === 'classify') return patch({ source: [...new Set([...source, path])] })
     const key = 'prompt' in node ? 'prompt' : 'message' in node ? 'message' : 'detail' in node ? 'detail' : 'waitUntil'
@@ -103,7 +104,8 @@ export function WorkflowV2Inspector({ node, graph, change, connect, context, rev
           <option key={n.id} value={n.id}>{n.title}</option>)}</select> : <>
         <WorkflowBoardPicker value={node.boardId} change={boardId => patch({ boardId: boardId || undefined })} />{field('titleTemplate', node.titleTemplate, t('v2.titleTemplate'))}
         {field('detail', node.detail, t('v2.detail'))}
-        <WorkflowAgentPicker value={node.assigneeAgentId} change={assigneeAgentId => patch({ assigneeAgentId: assigneeAgentId || undefined })} />
+        <WorkflowAgentPicker value={node.assigneeAgentId}
+          change={assigneeAgentId => patch({ assigneeAgentId: assigneeAgentId || undefined })} />
       </>}
     </>}
     {node.type === 't3_session' && <select aria-label={t('v2.t3_session')} value={node.access}

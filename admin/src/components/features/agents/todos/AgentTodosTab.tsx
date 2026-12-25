@@ -28,12 +28,12 @@ import { formatTodoTimestamp, templateStatusTone, todoStatusTone } from './todo-
 const TodoItemEditor = lazyDoorway(() =>
   import('./TodoItemEditor').then((module) => module.TodoItemEditor))
 
-const rowName = (item: AgentTodoListItem) => item.kind === 'todo' ? item.todo.title : item.template.name
-const rowUpdatedAt = (item: AgentTodoListItem) => item.kind === 'todo' ? item.todo.updatedAt : item.template.updatedAt
-const rowProgress = (item: AgentTodoListItem, t: TFunction<'agents'>) => item.kind === 'todo'
+export const rowName = (item: AgentTodoListItem) => item.kind === 'todo' ? item.todo.title : item.template.name
+export const rowUpdatedAt = (item: AgentTodoListItem) => item.kind === 'todo' ? item.todo.updatedAt : item.template.updatedAt
+export const rowProgress = (item: AgentTodoListItem, t: TFunction<'agents'>) => item.kind === 'todo'
   ? t('todos.table.progressValue', { done: item.todo.steps.filter((step) => step.status === 'completed').length, total: item.todo.steps.length })
   : t('todos.table.stepCount', { count: item.template.steps.length })
-const rowStatus = (item: AgentTodoListItem, t: TFunction<'agents'>) => item.kind === 'todo'
+export const rowStatus = (item: AgentTodoListItem, t: TFunction<'agents'>) => item.kind === 'todo'
   ? t(`todos.status.${item.todo.status}`)
   : t(`todos.templateStatus.${item.template.status}`)
 

@@ -20,9 +20,8 @@ export type DelegatedDraftRequester = {
  */
 export const delegatedDraftRequester = async (
   prisma: PrismaClient, actor: AuthorizedActionContext,
-  input: {
-    organizationId: string; teamId: string; agentId: string; runId: string; toolName: string; rootRunId?: string | null
-  },
+  input: { organizationId: string; teamId: string; agentId: string; runId: string; toolName: string;
+    rootRunId?: string | null },
 ): Promise<DelegatedDraftRequester | null> => {
   const { organizationId, teamId, agentId, runId, rootRunId } = input
   const { actorId: userId, actorType } = actor.actor
@@ -75,7 +74,7 @@ export const delegatedDraftRequester = async (
       || !turnLeadsToOwnMessage(chain, { ...proof, agentId: root.agentId })
       || (await steeredMessageIdsOfRun(prisma, root.id)).length) return null
     const response = await prisma.agentCard.findUnique({
-      where: { responseMessageId: messageId }, select: { id: true },
+      where: { responseMessageId: messageId }, select: { id: true }
     })
     if (!response && !await readOwnTurnMessages(prisma, { id: root.id, ...proof }, root.agentId, userId)) return null
     if (!await isApprovedOutcomeDraftAssignment(prisma, {

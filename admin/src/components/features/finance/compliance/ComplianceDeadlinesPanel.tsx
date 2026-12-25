@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useMobileLayout } from '../../../../navigation/mobile-shell'
 import { useTranslation } from 'react-i18next'
 import type {
   CreateComplianceObligationInput,
@@ -11,7 +12,8 @@ import { Pill, type PillTone } from '../../../primitives/Pill'
 import { CountryFlag } from '../../../shared/CountryFlag'
 import { Input } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
-import { Row, RowList } from '../../../shared/RowList'
+import { RowList } from '../../../shared/RowList'
+import { ComplianceRow } from './ComplianceRow'
 import { AddDeadlineForm, parseReminderDays } from './AddDeadlineForm'
 
 type ComplianceDeadlinesPanelProps = {
@@ -58,6 +60,7 @@ export function ComplianceDeadlinesPanel({
   onCreate,
   onUpdate,
 }: ComplianceDeadlinesPanelProps) {
+  const mobile = useMobileLayout()
   const { t } = useTranslation('finance')
   const { t: common } = useTranslation('common')
   const [showAdd, setShowAdd] = useState(false)
@@ -125,7 +128,7 @@ export function ComplianceDeadlinesPanel({
 
       {sorted.length === 0 ? (
         <p className="text-sm text-[color:var(--tx2)]" role="status">
-          {t('compliance.deadlines.empty')}
+          {t(mobile ? 'compliance.deadlines.emptyMobile' : 'compliance.deadlines.empty')}
         </p>
       ) : (
         <RowList label={t('compliance.tabs.deadlines')}>
@@ -144,7 +147,7 @@ export function ComplianceDeadlinesPanel({
               })
               : t('compliance.deadlines.dueOn', { due: item.dueDate })
             return (
-              <Row
+              <ComplianceRow
                 key={item.id}
                 data={{ 'data-compliance-obligation-id': item.id }}
                 leading={<CountryFlag country={item.countryCode} />}
@@ -245,7 +248,7 @@ export function ComplianceDeadlinesPanel({
                     </div>
                   </form>
                 )}
-              </Row>
+              </ComplianceRow>
             )
           })}
         </RowList>

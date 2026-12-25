@@ -10,6 +10,7 @@ import { createFamilyHelpersRoutes } from '../helpers/routes'
 import { createFamilySafeRoutes } from '../safe/routes'
 import { createFamilyParentsRoutes } from '../parents/routes'
 import { createFamilyMeRoutes } from '../me/routes'
+import { createFamilyHelpRoutes } from '../help/routes'
 import { createFamilySetupRoutes } from '../setup/routes'
 
 /**
@@ -29,5 +30,6 @@ export const createFamilyRoutes = (
   ...createFamilySafeRoutes(lazyElement),
   ...createFamilyParentsRoutes(lazyElement),
   ...createFamilyMeRoutes(lazyElement),
+  ...createFamilyHelpRoutes(lazyElement),
   ...createFamilySetupRoutes(lazyElement),
 ]

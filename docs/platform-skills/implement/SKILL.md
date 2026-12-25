@@ -18,6 +18,7 @@ Execute the agreed scope without drift, silent shortcuts, or unverified claims.
 
 - Follow `references/tdd.md` for business logic, state machines, and bugfixes (skip heavy TDD ceremony for trivial copy/CSS tweaks).
 - Never copy throwaway prototype hacks verbatim into production PRs — reimplement cleanly against repo conventions.
+- **When the ticket sets a measurable target**, measure before you start and after each change, with the ticket's own command. Keep going until you reach it or run out of changes worth making. Never move the target, change how it is measured or cut something the ticket protects to get there. Falling short is a valid result: report the number you reached and what you ruled out.
 - Keep diffs focused on the ticket scope; fix root causes instead of adding speculative fallbacks or workaround comments.
 
 ## 3. Verify and prepare the PR
@@ -25,3 +26,13 @@ Execute the agreed scope without drift, silent shortcuts, or unverified claims.
 - Follow `references/pr.md` for verification, stacked two-way-door PRs, and anti-slop PR hygiene.
 - Verify UI changes against the critical user flows in `development.md` (desktop + mobile) and backend changes against real tests/lints before opening or marking a PR ready.
 - Run `code-review` (using **Dev → Model Preferences** `Review` seats when present in context, alongside `development.md`) before handoff.
+
+## 4. Come back with a decision, not a progress report
+
+Keep working through checks, review findings and fixes without asking the person to say "continue". Come back when one of these is true, and lead with it:
+
+- **Ready:** the PR is verified and reviewed. Say what was proved, the risk of merging and what a person must still approve.
+- **Not needed:** the problem no longer exists or the change is not worth making. Show the evidence and recommend closing it. Close a ticket or PR yourself only when you were told you may.
+- **Blocked:** only a person can move it on. Ask one clear question, with the options and the one you recommend.
+
+Approvals, spending, secrets, scope changes and irreversible steps always go to the person straight away. "Ready" never means permission to merge.

@@ -9,7 +9,7 @@
   "where": {
     "title": "Kus iga osa asub",
     "items": [
-      "<strong>Agent → Oskused</strong>: lülita 13 sisseehitatud arendusoskust mis tahes agendi jaoks sisse või välja.",
+      "<strong>Agent → Oskused</strong>: lülita 14 sisseehitatud arendusoskust mis tahes agendi jaoks sisse või välja.",
       "<strong>Dokumendid</strong> ja <strong>Projekt → Dokumendid</strong>: avalda kogu meeskonna ja projektipõhised <code>development.md</code> arendusjuhendid.",
       "<strong>Dev → Mudeli eelistused</strong>: vali oma meeskonnale vaikimisi koodikirjutamise ja ülevaatuse mudelid ning pingutustasemed.",
       "<strong>Projekt → Ülevaade</strong>: jälgi, mis vajab sinu sekkumist, aktiivset kooditööd, klientide ja krahhide survet, korduvaid agendi vigu ning puuduvaid jälgitavustööriistu.",
@@ -34,7 +34,7 @@
   "skills": {
     "title": "Vali agendile arendusoskused",
     "text": [
-      "Nessie sisaldab 13 sisseehitatud arendusoskust. Ava agent, mine jaotisse <strong>Oskused</strong> ja vali, kuidas iga oskus laaditakse: <strong>Saadaval</strong> (agent laadib selle siis, kui ülesanne seda nõuab), <strong>Alati</strong> (laaditakse igal käivitusel) või <strong>Välistatud</strong> (välja lülitatud).",
+      "Nessie sisaldab 14 sisseehitatud arendusoskust. Ava agent, mine jaotisse <strong>Oskused</strong> ja vali, kuidas iga oskus laaditakse: <strong>Saadaval</strong> (agent laadib selle siis, kui ülesanne seda nõuab), <strong>Alati</strong> (laaditakse igal käivitusel) või <strong>Välistatud</strong> (välja lülitatud).",
       "Pühendatud CTO- või juhtivarendusagendi puhul määra <strong>Koodi ülevaatus</strong> (<code>code-review</code>) ja <strong>Arenduse retrospektiiv</strong> (<code>retro</code>) olekusse <strong>Alati</strong>, kui soovid, et need oleksid vaikimisi aktiivsed, ja hoia ülejäänud olekus <strong>Saadaval</strong>, et vestlused püsiksid keskendunud."
     ],
     "headers": {
@@ -44,6 +44,7 @@
     },
     "rows": [
       ["<strong>CTO sissejuhatus</strong><br/><code>cto-onboarding</code>", "Seadistamine", "Uuriks projekti hoidlaid, tahvleid ja dokumente, küsiks ainult puuduvaid küsimusi ning koostaks või uuendaks meeskonna ja projekti <code>development.md</code> juhendeid."],
+      ["<strong>Küsitle mind</strong><br/><code>grill-me</code>", "Planeerimine", "Küsitleks sind kogu uue projekti kohta küsimuskaartidega ja kirjutaks seejärel projekti kokkuvõtte, otsustelogi ja arhitektuuri selle Dokumentidesse."],
       ["<strong>Läbiküsitlemine dokumentidega</strong><br/><code>grill-with-docs</code>", "Planeerimine", "Küsitleks sind põhjalikult, et lahendada disainiebaselgused enne kodeerimist, tuginedes olemasolevatele dokumentidele ja koodibaasile."],
       ["<strong>Spetsifikatsiooniks</strong><br/><code>to-spec</code>", "Planeerimine", "Muudaks läbi arutatud otsused lühikeseks ja testitavaks tootespetsifikatsiooniks selgete piiride ja näidetega."],
       ["<strong>Piletiteks</strong><br/><code>to-tickets</code>", "Planeerimine", "Jaotaks kinnitatud spetsifikatsiooni väikesteks, eraldi kontrollitavateks vertikaallõigu piletiteks projektitahvlil."],
@@ -88,7 +89,9 @@
     "title": "Määra koodikirjutamise ja mitme mudeliga ülevaatuse vaikesätted",
     "text": [
       "Ava <dev>Dev → Mudeli eelistused</dev>, et otsustada, millised mudelid ja pingutustasemed tegelevad planeerimise, teostuse, kiirete paranduste ja sõltumatute ülevaatustega sinu ühendatud arvutites.",
-      "Ühe mudeliperekonna sidumine koodi kirjutamiseks ja teise kriitiliseks ülevaatuseks aitab leida pimedaid nurki, mida üks mudel ei märka. Uuenda eelistusi alati, kui sinu arvutitesse lisandub uusi mudeleid — või muuda neid otse MCP kaudu."
+      "Ühe mudeliperekonna sidumine koodi kirjutamiseks ja teise kriitiliseks ülevaatuseks aitab leida pimedaid nurki, mida üks mudel ei märka. Uuenda eelistusi alati, kui sinu arvutitesse lisandub uusi mudeleid — või muuda neid otse MCP kaudu.",
+      "Vaikimisi küsib CTO-agent väikese ja kergesti tagasivõetava muudatuse jaoks ühe sõltumatu ülevaataja. Kaks, eri mudeliperekondadest, küsib ta siis, kui muudatus puudutab sisselogimist, õigusi, arveldust, saladusi või salvestatud andmeid või kui risk on ebaselge. Sinu enda ülevaatusreeglid on alati esikohal.",
+      "Ülevaatus lõpeb pärast kolme vooru, kui projektis pole määratud teist piiri. Kui alles jääb tõsine probleem, toob agent selle koos soovitusega sinu ette, mitte ei alusta uut vooru."
     ]
   },
   "learning": {
@@ -105,7 +108,8 @@
     ],
     "retroTitle": "Tee jäljepõhiseid retrospektiive",
     "retroText": [
-      "Palu CTO-agendil pärast sprinti, eepikut või rasket nädalat teha arenduse retrospektiiv. Mälu järgi oletamise asemel uurib agent hiljutisi lõpetatud ja ebaõnnestunud käivitusi projekti avalikes kanalites, et tuua esile, millised tööriistad ebaõnnestusid kõige sagedamini, millised käivitused jäid sama katkist sammu uuesti proovima ning kas veamäär langes pärast viimast salvestatud reeglit."
+      "Palu CTO-agendil pärast sprinti, eepikut või rasket nädalat teha arenduse retrospektiiv. Mälu järgi oletamise asemel uurib agent hiljutisi lõpetatud ja ebaõnnestunud käivitusi projekti avalikes kanalites, et tuua esile, millised tööriistad ebaõnnestusid kõige sagedamini, millised käivitused jäid sama katkist sammu uuesti proovima ning kas veamäär langes pärast viimast salvestatud reeglit.",
+      "Kui agent saab kasutada ühendatud Nessie Computeris T3 Code'i, loeb ta ka neid programmeerimisseansse. Kui sama tõrge juhtub rohkem kui üks kord, pakub ta välja väikese korratava testi, mis ebaõnnestub samal viisil, et näeksid, kas parandus tõesti toimib."
     ]
   },
   "overview": {
@@ -114,7 +118,7 @@
       "Tarkvaraprojektid näitavad rahulikku, müravaba tööülevaadet otse jaotises <strong>Projekt → Ülevaade</strong>. Kui kõik on korras, ei koorma ekraani miski üleliigne. Kaardid ilmuvad ainult siis, kui miski vajab sinu tähelepanu või otsust:"
     ],
     "items": [
-      "<strong>Vajab sinu tegevust</strong>: peatatud või katkised automatiseerimised, võrgust väljas arvutit ootavad piletid ja sinu kinnitust ootavad otsused.",
+      "<strong>Vajab sinu tegevust</strong>: peatatud või katkised automatiseeringud, võrgust väljas arvutit ootavad piletid, seisma jäänud piletid ja sinu kinnitust ootavad otsused.",
       "<strong>Reaalajas arenduspulss</strong>: aktiivsed kodeerimisseansid koos kasutatava mudeliga, ülevaatust ootavad piletid ja ebaõnnestunud reaalajas kontrollid.",
       "<strong>Klientide ja tootmise surve</strong>: avatud Sentry krahhide piletid ja Clientsist seotud kliendiprobleemid.",
       "<strong>Korduvad agendi vead</strong>: uuesti esinenud arendusreeglid ühe klõpsuga toimingutega <strong>Märgi täidetuks</strong> ja <strong>Saada pensionile</strong> otse kaardil.",

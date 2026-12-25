@@ -20,7 +20,8 @@ export function ProjectVerificationSection({ projectId, canModify }: { projectId
   })
   if (settings.isError) return <FormError>{t('verification.loadError')}</FormError>
   if (!settings.data) return <p role="status">{t('projectSettings.loading')}</p>
-  return <VerificationForm canModify={canModify && settings.data.canManage !== false} path={path} settings={settings.data} />
+  return <VerificationForm canModify={canModify && settings.data.canManage !== false}
+    path={path} settings={settings.data} />
 }
 
 function VerificationForm({ path, settings, canModify }: { path: string; settings: Settings; canModify: boolean }) {

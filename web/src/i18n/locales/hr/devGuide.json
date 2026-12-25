@@ -8,9 +8,9 @@
     "items": [
       "U odjeljku Dev otvorite Rad i odaberite Tijekovi rada. Počnite od predloška ili praznog platna. Dodirnite korak za uređivanje. Spremite skicu i objavite verziju. Plan tiketa uredite u njegovim ovisnostima.",
       "Otvorite <strong>Dev</strong> u glavnoj bočnoj traci, ispod <strong>Projekti</strong>. Otvara se na stranici <strong>Rad</strong>.",
-      "Izbornik odjeljka Dev ima tri stranice, <strong>Rad</strong>, <strong>Strojevi</strong> i <strong>CI koji ne prolazi</strong>, zatim <strong>Trebaju vas</strong> i <strong>Zadaci u tijeku</strong> s jednim retkom po zadatku. Nakon njih navedene su programske sesije na vašim računalima.",
+      "Izbornik odjeljka Dev ima tri stranice, <strong>Rad</strong>, <strong>Strojevi</strong> i <strong>CI koji ne prolazi</strong>, zatim <strong>Trebaju vas</strong> i <strong>Zadaci u tijeku</strong> s jednim retkom po zadatku. Vaše sesije T3 Code nalaze se nakon njih pod <strong>T3 Sessions</strong>; pritisnite za otvaranje ili zatvaranje popisa.",
       "Na telefonu se Dev otvara na svom izborniku. Ondje odaberite <strong>Rad</strong> ili zadatak.",
-      "Stranica pojedinog stroja otvara se iz njegova retka na stranici <strong>Strojevi</strong>. Ima kartice <strong>Nadzor</strong>, <strong>Sesije računala</strong> i <strong>Dostupnost</strong>, a na vrhu <strong>Pauziraj sav rad</strong>."
+      "Stranica pojedinog stroja otvara se iz njegova retka na stranici <strong>Strojevi</strong>. Ima kartice <strong>Nadzor</strong>, <strong>Sesije računala</strong> i <strong>Dostupnost</strong>, a na vrhu <strong>Pauziraj sav rad</strong>. <strong>Nadzor</strong> grafikonom prikazuje opterećenje procesora i grafičke kartice u posljednjih 60 sekundi; u aplikacijama za telefon i tablet dodirnite grafikon da očitate određeni trenutak."
     ]
   },
   "before": {
@@ -29,10 +29,10 @@
       "<strong>Svaki ga programer sam instalira i sam se prijavljuje.</strong> Nessie ne instalira T3 Code, ne sadrži nijedan njegov dio i ne zamjenjuje ga.",
       "<strong>Nessie se s njim povezuje izvana, kao aplikacija</strong>, i samo kada programer to odluči. Programer odobrava vezu u T3 Codeu i ondje je može opozvati.",
       "<strong>Nit koju Nessie pokrene za zadatak obična je nit u T3 Codeu.</strong> Pojavljuje se u aplikacijama samog T3 Codea uz ostale programerove niti.",
-      "U odjeljku Dev otvorite lokalnu sesiju T3 Code da biste pročitali ranije poruke, poslali upute ili zaustavili izvršavanje. Ne morate se ponovno prijaviti.",
+      "U odjeljku Dev otvorite lokalnu sesiju T3 Code da biste pročitali ranije poruke, poslali upute ili zaustavili izvršavanje. Ne morate se ponovno prijaviti. Pomaknite se prema gore u sesiji T3 Code kako bi se starije poruke automatski učitale.",
       "<strong>Nessie čita samo niti koje je pokrenuo za zadatke.</strong> Ostale programerove niti u T3 Codeu nikada se ne navode niti čitaju u Nessieju. U zadatku vidite radnu granu i model iz posljednjeg pokretanja. Nakon prekida veze nastavite istu sesiju. Nakon svakog slanja izmjena potreban je novi pregled. Vlasnik računala zasebno odobrava svaki zahtjev za postavljanje. Razgovori o zadacima u odjeljku Dev dostupni su samo za čitanje."
     ],
-    "native": "Programske sesije koje Nessie Computer sam pokreće i dalje rade kao prije: pojavljuju se na istim popisima, a njihov vlasnik na njih odgovara na njihovoj stranici u odjeljku Dev."
+    "native": "Dev prikazuje sesije T3 Code. Programske sesije koje Nessie Computer sam pokreće i dalje rade kao prije: otvorite ih iz njihova zadatka ili iz razgovora koji ih je pokrenuo."
   },
   "work": {
     "title": "Pogledajte koji se zadaci razvijaju",
@@ -43,7 +43,7 @@
       "Pogledajte <strong>Trebaju vas</strong> u izborniku ili fazu <strong>Trebaju vas</strong> na popisu. Ti zadaci čekaju odgovor koji samo vi možete dati.",
       "Otvorite redak da vidite razvoj tog zadatka."
     ],
-    "allSessions": "Ispod popisa, <strong>Sve programske sesije</strong> prikazuje svaku programsku sesiju na računalima kojima imate pristup, uključujući one pokrenute bez zadatka.",
+    "allSessions": "Ispod popisa zadataka, <strong>T3 Sessions</strong> prikazuje vaše sesije T3 Code sa svih računala koja ih prikazuju, s računalom, oznakom projekta, bojom statusa, brojem PR-ova i ikonom modela za svaki redak. Dok je računalo isključeno, njegov zadnji popis ostaje ovdje.",
     "figure": {
       "alt": "Stranica Rad u odjeljku Dev: popis zadataka s njihovom fazom, agentom i sesijama koje rade na njima te njihovim pull requestom. Dva zadatka na vrhu označena su s Trebaju vas.",
       "caption": "Stranica Rad navodi zadatke koji se razvijaju. Zadaci koji trebaju vas dolaze prvi."
@@ -55,8 +55,9 @@
       "Otvorite zadatak sa stranice <strong>Rad</strong> ili iz izbornika odjeljka Dev.",
       "Ako sesija čeka vas, to piše u obavijesti na vrhu. Za sesiju u T3 Codeu pritisnite <strong>Odgovori u T3 Codeu</strong> i odgovorite ondje. Za sesiju Nessie Computera pritisnite <strong>Odgovori</strong> da biste odgovorili na njezinoj stranici u odjeljku Dev.",
       "Pod <strong>Rade na njemu</strong> svaki je redak jedna programska sesija: <strong>Glavna sesija</strong>, <strong>Sesija pregleda</strong> ili <strong>Pomoćna sesija</strong>, sa stanjem, strojem i modelom.",
-      "Otvorite sesiju u T3 Codeu da pročitate što je napravila: vaše upute, poruke agenta i svaki alat koji je pokrenuo, uz <strong>Prikaži izlaz</strong> za rezultat. Pritisnite <strong>Prikaži ranije</strong> za starije korake.",
+      "Otvorite sesiju u T3 Codeu da pročitate što je napravila: vaše upute, poruke agenta i svaki alat koji je pokrenuo, uz <strong>Prikaži izlaz</strong> za rezultat. Pomaknite se prema gore u sesiji T3 Code kako bi se starije poruke automatski učitale.",
       "Da odgovorite sesiji ili joj promijenite smjer, pritisnite <strong>Otvori u T3 Codeu</strong>.",
+      "<strong>Iskorišteni tokeni</strong> pokazuje što je svaki model pročitao i napisao u T3 Code sesijama ovog tiketa te koliko pokretanja nije uspjelo ili je ponovno pokrenuto. „Najmanje“ znači da dio potrošnje nije prijavljen. Za brojke je potreban ažuran Nessie Computer na stroju na kojem radi T3 Code.",
       "<strong>Što se dogodilo</strong> na dnu navodi događaje zadatka, od najnovijih. <strong>Otvori zadatak</strong> i <strong>Otvori radni razgovor</strong> na vrhu vode vas do zadatka na njegovoj ploči i do agentova razgovora o njemu."
     ],
     "readOnly": "Stranica sesije u odjeljku Dev je zapis. Ništa što ondje napravite ne dolazi do sesije; na nju odgovarate u T3 Codeu.",
@@ -153,17 +154,17 @@
     "agentPicks": "To je sve što agentu treba. Vidi na kojim računalima radi vaš T3 Code i projekte u njemu te sam bira projekt za svaki zadatak; ne unosite mu ni projekt ni adresu."
   },
   "apps": {
-    "title": "Dev u aplikacijama za iPhone i iPad",
-    "intro": "U aplikacijama za iPhone i iPad otvorite karticu <strong>Više</strong> i odaberite <strong>Dev</strong>. Otvara se na svojem izborniku (<strong>Rad</strong>, <strong>Strojevi</strong> i <strong>CI koji ne prolazi</strong>, zatim zadaci koji trebaju vas i zadaci u tijeku), a povlačenjem prema dolje na bilo kojem zaslonu ponovno ga učitavate.",
+    "title": "Dev u aplikacijama za telefon",
+    "intro": "U aplikacijama za telefon otvorite <strong>Više</strong> i odaberite <strong>Dev</strong>. Otvara se na svojem izborniku (<strong>Rad</strong>, <strong>Strojevi</strong> i <strong>CI koji ne prolazi</strong>, zatim zadaci koji trebaju vas i zadaci u tijeku), a povlačenjem prema dolje na bilo kojem zaslonu ponovno ga učitavate.",
     "items": [
       "<strong>Rad</strong>: prebacujte se između <strong>U tijeku</strong> i <strong>Dovršeno</strong> te otvorite zadatak.",
       "Zadatak: pročitajte njegovu fazu, njegove programske sesije i <strong>Što se dogodilo</strong>, a pod <strong>Gdje se izvršava</strong> odaberite platformu ili stroj. Kad sesija čeka vas, pritisnite <strong>Odgovori u T3 Codeu</strong>.",
       "Zapisnik sesije: pročitajte što je sesija u T3 Codeu napravila. Za odgovor pritisnite <strong>Otvori u T3 Codeu</strong>.",
       "<strong>Strojevi</strong>: pročitajte <strong>Kapacitet</strong> timskih strojeva, vaših računala i računala podijeljenih s vama te pogledajte veze s T3 Codeom.",
-      "Stroj: pod <strong>Dostupnost</strong> postavite što je stroj, sate za programske sesije i buildove, <strong>Sesija odjednom</strong> i <strong>Posudi timu</strong> ili pritisnite <strong>Pauziraj sav rad</strong> ili <strong>Nastavi rad</strong>. Svaki se odabir sprema čim ga napravite. Sati koriste vremensku zonu prikazanu ispod dana."
+      "Stroj: pod <strong>Dostupnost</strong> postavite što je stroj, sate za programske sesije i buildove, <strong>Sesija odjednom</strong> i <strong>Posudi timu</strong> ili pritisnite <strong>Pauziraj sav rad</strong> ili <strong>Nastavi rad</strong>. Svaki se odabir sprema čim ga napravite. Sati koriste vremensku zonu prikazanu ispod dana.",
+      "Programerska sesija: pošaljite poruku ili je zaustavite kad veza to dopušta. Zaslon terminala može se čitati, ali se u njega ne može tipkati."
     ],
-    "pages": "Na webu, iOS-u i Androidu Dev tijekom ponovnog povezivanja prikazuje sesije i poruke spremljene na ovom uređaju. Poruke možete ponovno slati nakon provjere pristupa.",
-    "android": "Na Androidu otvorite Više i odaberite Dev da biste pregledali tikete, pročitali zapisnike sesija ili promijenili dostupnost računala. Iz izbornika Dev otvorite zadatak ili sesiju programiranja. Prvo se prikazuju zadaci koji čekaju vaš odgovor."
+    "pages": "Na webu, iOS-u i Androidu Dev tijekom ponovnog povezivanja prikazuje sesije i poruke spremljene na ovom uređaju. Poruke možete ponovno slati nakon provjere pristupa. Na iOS-u i Androidu otvorite Builderella za pregled zapisnika izgradnje ili DeepTest za praćenje postojećih zahtjeva."
   },
   "words": {
     "title": "Što riječi znače",
@@ -272,7 +273,7 @@
   },
   "organize": {
     "title": "Organiziranje sesija T3 Code",
-    "text": "U Dev → Work → Sve sesije programiranja otvorite ⋯ da biste prikvačili, odgodili, zaključili ili arhivirali sesiju. Grupe mogu sadržavati sesije s više računala. Vratite sesiju iz arhive. Izbornik je i na sesiji, zadatku i u zapisniku. Glavna sesija ostaje otvorena dok je zadatak u tijeku ili na pregledu.",
+    "text": "U Dev → Work → T3 Sessions otvorite ⋯ da biste prikvačili, odgodili, zaključili ili arhivirali sesiju. Grupe mogu sadržavati sesije s više računala. Sesiju možete vratiti iz arhive. Izbornik je i na sesiji, njezinu zadatku i u zapisniku. Glavna sesija ostaje otvorena dok je zadatak u tijeku ili na pregledu.",
     "availability": "U izborniku zadatka i zapisnika sesiju možete zaključiti, ponovno otvoriti, grupirati, arhivirati ili vratiti. Uključite Thread Groups u T3 Codeu pod Postavke → Labs."
   },
   "deepTest": {

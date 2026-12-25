@@ -1,7 +1,7 @@
 import { userDisplayLabel } from '../../lib/user-display-label'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import type { AgentStoreReviewDecision, AgentStoreSubmissionItem } from '@nessie/schemas'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { AgentListingHero } from '../../components/features/agent-store/AgentListingHero'
@@ -15,6 +15,7 @@ import { AGENT_STORE_REVIEW_PATH } from '../../components/features/agent-store/a
 import { isListingGroup, type ListingGroup } from '../../components/features/agent-store/listing-view'
 import { PublishFindingRow } from '../../components/features/agent-store/publish/PublishFindingRow'
 import { orderFindings } from '../../components/features/agent-store/publish/publish-view'
+import { instructionsOpened } from '../../components/features/agent-store/review/review-instructions'
 import { ReviewDecisionBar } from '../../components/features/agent-store/review/ReviewDecisionBar'
 import { Notice } from '../../components/primitives/Notice'
 import { Pill } from '../../components/primitives/Pill'
@@ -79,13 +80,7 @@ export const AgentStoreSubmissionPage = () => {
   const [opened, setOpened] = useState<ReadonlySet<string>>(new Set())
   const groupParam = searchParams.get('group')
   const group: ListingGroup | null = isListingGroup(groupParam) ? groupParam : null
-  const instructionIds = useMemo(
-    () => (data?.items ?? [])
-      .filter((item) => item.kind === 'identity' || item.kind === 'working_rules')
-      .map((item) => item.id),
-    [data],
-  )
-  const instructionsRead = instructionIds.length > 0 && instructionIds.every((id) => opened.has(id))
+  const instructionsRead = instructionsOpened(data?.items ?? [], opened)
 
   const back = () => {
     if (phoneNavigation) {

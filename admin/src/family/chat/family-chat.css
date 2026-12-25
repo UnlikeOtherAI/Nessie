@@ -8,7 +8,7 @@
   min-height: 0;
   --page-gutter: 18px;
   --page-header-height: 72px;
-  --page-header-title-font-size: 26px;
+  --page-header-title-font-size: calc(26px * var(--family-scale));
 }
 
 .family-chat-list > header { border-bottom-color: transparent; }
@@ -65,9 +65,9 @@
   white-space: nowrap;
 }
 
-.family-chat-row-text b { font-size: 15.5px; font-weight: 800; }
-.family-chat-row[data-kind='family'] .family-chat-row-text b { font-size: 16.5px; }
-.family-chat-row-text small { color: var(--family-muted); font-size: 13.5px; }
+.family-chat-row-text b { font-size: calc(15.5px * var(--family-scale)); font-weight: 800; }
+.family-chat-row[data-kind='family'] .family-chat-row-text b { font-size: calc(16.5px * var(--family-scale)); }
+.family-chat-row-text small { color: var(--family-muted); font-size: calc(13.5px * var(--family-scale)); }
 
 .family-chat-unread {
   display: grid;
@@ -79,7 +79,7 @@
   border-radius: var(--family-radius-pill);
   background: var(--family-blue);
   color: var(--family-on-colour);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--family-scale));
   font-weight: 800;
 }
 
@@ -112,7 +112,7 @@
 
 /* ── New chat and Add people ── */
 .family-chat-new { display: flex; flex-direction: column; gap: 18px; }
-.family-chat-choices h2 { margin: 0 0 10px; font-size: 16px; font-weight: 800; }
+.family-chat-choices h2 { margin: 0 0 10px; font-size: calc(16px * var(--family-scale)); font-weight: 800; }
 
 .family-chat-choice-grid {
   display: grid;
@@ -178,12 +178,58 @@
 
 .family-chat-conversation > section header h2 {
   color: var(--family-ink);
-  font-size: 20px;
+  font-size: calc(20px * var(--family-scale));
   font-weight: 800;
   letter-spacing: -0.01em;
   text-transform: none;
 }
 
-.family-chat-subtitle { color: var(--family-muted); font-size: 14px; }
+.family-chat-subtitle { color: var(--family-muted); font-size: calc(14px * var(--family-scale)); }
 /* A panel has no Back beside a list, so its empty leading lane takes no room. */
 .family-chat-conversation .page-header-leading:empty { display: none; }
+
+
+/* ── An empty chat with a helper: who it is and three things to ask ── */
+.family-chat-starters {
+  display: flex;
+  max-width: 440px;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 0 auto;
+  padding: 32px 20px;
+  color: var(--family-ink);
+  font-family: var(--family-font);
+  text-align: center;
+}
+
+.family-chat-starters h2 { margin: 6px 0 0; font-size: calc(22px * var(--family-scale)); font-weight: 800; }
+.family-chat-starters p { margin: 0; color: var(--family-muted); font-size: calc(15px * var(--family-scale)); line-height: 1.45; }
+
+.family-chat-starters-title {
+  margin-top: 14px;
+  color: var(--family-muted);
+  font-size: calc(13px * var(--family-scale));
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.family-chat-starters ul { display: flex; width: 100%; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+
+.family-chat-starters button {
+  width: 100%;
+  min-height: calc(var(--family-press) + 4px);
+  padding: 8px 18px;
+  border: 2px solid var(--family-rule);
+  border-radius: var(--family-radius-pill);
+  background: var(--family-card);
+  color: var(--family-ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: calc(15.5px * var(--family-scale));
+  font-weight: 700;
+}
+
+.family-chat-starters button:hover { border-color: var(--family-blue); background: var(--family-loch); }
+.family-chat-starters button:focus-visible { outline: 3px solid var(--family-blue); outline-offset: 2px; }

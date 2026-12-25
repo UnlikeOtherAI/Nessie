@@ -66,7 +66,11 @@ helpers ([Nessie Family](../plans/2026-11-17-family-teams/parents-and-children.m
   userId })` answers "is this person supervised in this team" for every
   server path; `readSupervisedMemberIds` asks it of several people at once.
   `/api/auth/me` carries `context.supervised` for the session's own team,
-  which the family shell reads as `familyViewer.supervised`.
+  which the family shell reads as `familyViewer.supervised`, and
+  `context.ageBand`: the supervised member's own band, null for everybody
+  else and when none was recorded. An interface draws itself for the member's
+  age from it (`familyPresentation`); nobody is told another person's band
+  there.
 
 Routes: `GET` and `PUT /api/v1/identity/people/:userId/supervision` (body
 `{ supervised, ageBand? }`). The answer carries `refusal` (`self`,

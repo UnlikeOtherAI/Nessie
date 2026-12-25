@@ -39,6 +39,12 @@ export const useTriggerEditAutosave = ({ enabled, form, save }: {
   const { flush, save: saveNow, saveAfterRest } = autosave
   const seen = useRef<TriggerFormState | null>(null)
   const touched = useRef(false)
+  const typing = useRef(false)
+  // Native fields have no corresponding focused DOM element.
+  const touchNative = (typed: boolean) => {
+    touched.current = true
+    typing.current = typed
+  }
 
   useEffect(() => {
     if (!enabled) {
@@ -52,7 +58,9 @@ export const useTriggerEditAutosave = ({ enabled, form, save }: {
     if (seen.current === form) return
     seen.current = form
     touched.current = false
-    if (isTypedField(document.activeElement)) saveAfterRest({ form, signingSecret: undefined })
+    const typed = typing.current || isTypedField(document.activeElement)
+    typing.current = false
+    if (typed) saveAfterRest({ form, signingSecret: undefined })
     else {
       // A typed field still waiting goes first; this save carries it too.
       flush()
@@ -68,5 +76,5 @@ export const useTriggerEditAutosave = ({ enabled, form, save }: {
     onInputCapture: touch,
     onKeyDownCapture: touch,
   }
-  return { ...autosave, held: autosave.error instanceof TriggerSaveHeld, formProps }
+  return { ...autosave, touchNative, held: autosave.error instanceof TriggerSaveHeld, formProps }
 }

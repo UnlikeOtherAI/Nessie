@@ -1,4 +1,5 @@
-import { isAdminRole, type MeResponse } from '@nessie/schemas'
+import type { MeResponse, SupervisionAgeBand } from '@nessie/schemas'
+import { isAdminRole } from '@nessie/schemas/membership-roles'
 import familySectionIds from './family-sections.json'
 
 // The family shell's sections (docs/plans/2026-11-17-family-teams/build.md):
@@ -10,7 +11,7 @@ import familySectionIds from './family-sections.json'
 // files, so a section is declared once.
 
 export type FamilySectionId =
-  | 'home' | 'chat' | 'lists' | 'calendar' | 'notes' | 'helpers' | 'safe' | 'parents' | 'me' | 'setup'
+  | 'home' | 'chat' | 'lists' | 'calendar' | 'notes' | 'helpers' | 'safe' | 'parents' | 'me' | 'help' | 'setup'
 
 /** The navigation section a family screen belongs to: `family-home`, `family-chat`, … */
 export type FamilySurfaceSection = `family-${FamilySectionId}`
@@ -44,7 +45,10 @@ const section = (
   ...options,
 })
 
-/** In display order: the rail, the phone tab bar and its More sheet, and the native tabs. */
+/**
+ * Every section, in the order their folders and tests list them. The order a
+ * person meets them in is their presentation's (`familyNavigation`).
+ */
 export const FAMILY_SECTIONS: readonly FamilySection[] = [
   section('home'),
   section('chat'),
@@ -55,6 +59,7 @@ export const FAMILY_SECTIONS: readonly FamilySection[] = [
   section('safe', { audience: 'safe', supervised: 'hidden' }),
   section('parents', { audience: 'parents', supervised: 'hidden' }),
   section('me', { entry: 'picture' }),
+  section('help'),
   // The first-run steps: a page with no navigation entry of its own.
   section('setup', { entry: 'none' }),
 ]
@@ -62,7 +67,53 @@ export const FAMILY_SECTIONS: readonly FamilySection[] = [
 /** The declared ids, in order (`family-sections.json`); a test holds the two equal. */
 export const FAMILY_SECTION_IDS = familySectionIds as readonly string[]
 
-export type FamilyViewer = { parent: boolean; supervised: boolean; keepsSafe?: boolean }
+/**
+ * How the family is drawn for a person (docs/plans/2026-12-22-family-redesign/people.md):
+ * the grown-ups' layout, a child's (8 to 12, or no age recorded) and a young
+ * child's (under 8). It changes order, number and size, never what the person
+ * may do: the server's rules for a supervised member decide that.
+ */
+export type FamilyPresentation = 'grown-up' | 'child' | 'young'
+
+const YOUNG_BANDS: readonly SupervisionAgeBand[] = ['under-6', '6-7']
+const GROWN_UP_BANDS: readonly SupervisionAgeBand[] = ['13-15', '16-17']
+
+/** From the two facts the session carries: whether the member is supervised, and their age band. */
+export const familyPresentation = (
+  facts: { supervised: boolean; ageBand?: SupervisionAgeBand | null },
+): FamilyPresentation => {
+  if (!facts.supervised) return 'grown-up'
+  if (facts.ageBand && GROWN_UP_BANDS.includes(facts.ageBand)) return 'grown-up'
+  return facts.ageBand && YOUNG_BANDS.includes(facts.ageBand) ? 'young' : 'child'
+}
+
+export type FamilyViewer = {
+  parent: boolean
+  supervised: boolean
+  keepsSafe?: boolean
+  /** Absent where only the gate's facts are known: then a supervised member is drawn as a child. */
+  presentation?: FamilyPresentation
+}
+
+export const presentationOf = (viewer: FamilyViewer): FamilyPresentation =>
+  viewer.presentation ?? familyPresentation(viewer)
+
+/**
+ * The sections a presentation puts in reach, in its order: the phone's tabs,
+ * then what its More holds. A wider screen lists both in one rail. A young
+ * child has three places and no More; their picture on Home opens Me.
+ */
+export const FAMILY_NAVIGATION: Record<FamilyPresentation, {
+  tabs: readonly FamilySectionId[]
+  more: readonly FamilySectionId[]
+}> = {
+  'grown-up': {
+    tabs: ['home', 'chat', 'lists', 'calendar'],
+    more: ['helpers', 'notes', 'safe', 'parents', 'me', 'help'],
+  },
+  child: { tabs: ['home', 'helpers', 'chat', 'lists'], more: ['calendar', 'notes', 'me', 'help'] },
+  young: { tabs: ['home', 'helpers', 'chat'], more: [] },
+}
 
 /**
  * The facts the gate reads about the person looking. `keepsSafe` is not in
@@ -71,14 +122,20 @@ export type FamilyViewer = { parent: boolean; supervised: boolean; keepsSafe?: b
  * it in; absent, it is false.
  */
 export const familyViewer = (
-  me: (Pick<MeResponse, 'user'> & { context?: Partial<Pick<MeResponse['context'], 'supervised'>> }) | null | undefined,
+  me: (Pick<MeResponse, 'user'> & {
+    context?: Partial<Pick<MeResponse['context'], 'supervised' | 'ageBand'>>
+  }) | null | undefined,
   facts: { keepsSafe?: boolean } = {},
-): FamilyViewer => ({
-  keepsSafe: facts.keepsSafe === true,
-  parent: me?.user.roleIds.some(isAdminRole) ?? false,
-  // `/api/auth/me` → `context.supervised` (docs/standards/member-supervision.md).
-  supervised: me?.context?.supervised === true,
-})
+): FamilyViewer => {
+  // `/api/auth/me` → `context.supervised` and `context.ageBand` (docs/standards/member-supervision.md).
+  const supervised = me?.context?.supervised === true
+  return {
+    keepsSafe: facts.keepsSafe === true,
+    parent: me?.user.roleIds.some(isAdminRole) ?? false,
+    presentation: familyPresentation({ ageBand: me?.context?.ageBand ?? null, supervised }),
+    supervised,
+  }
+}
 
 const audienceAdmits = (audience: FamilySection['audience'], viewer: FamilyViewer): boolean =>
   audience === 'everyone' || viewer.parent || (audience === 'safe' && viewer.keepsSafe === true)

@@ -9,7 +9,7 @@
   "where": {
     "title": "Kde co najdete",
     "items": [
-      "<strong>Agent → Dovednosti</strong>: zapněte nebo vypněte 13 vestavěných inženýrských dovedností pro libovolného agenta.",
+      "<strong>Agent → Dovednosti</strong>: zapněte nebo vypněte 14 vestavěných inženýrských dovedností pro libovolného agenta.",
       "<strong>Dokumenty</strong> a <strong>Projekt → Dokumenty</strong>: publikujte týmové a projektové inženýrské příručky <code>development.md</code>.",
       "<strong>Vývoj → Předvolby modelů</strong>: vyberte výchozí modely a úroveň úsilí pro programování a revize v týmu.",
       "<strong>Projekt → Přehled</strong>: sledujte, co vyžaduje vaši akci, aktivní práci na kódu, tlak od zákazníků a pádů, opakované chyby agentů a chybějící nástroje sledovatelnosti.",
@@ -34,7 +34,7 @@
   "skills": {
     "title": "Vyberte inženýrské dovednosti pro svého agenta",
     "text": [
-      "Nessie obsahuje 13 vestavěných inženýrských dovedností. Otevřete agenta, přejděte do <strong>Dovedností</strong> a vyberte, jak se každá dovednost načítá: <strong>K dispozici</strong> (agent ji načte, když si ji úkol vyžádá), <strong>Vždy</strong> (načítá se při každém spuštění) nebo <strong>Vyloučeno</strong> (vypnuto).",
+      "Nessie obsahuje 14 vestavěných inženýrských dovedností. Otevřete agenta, přejděte do <strong>Dovedností</strong> a vyberte, jak se každá dovednost načítá: <strong>K dispozici</strong> (agent ji načte, když si ji úkol vyžádá), <strong>Vždy</strong> (načítá se při každém spuštění) nebo <strong>Vyloučeno</strong> (vypnuto).",
       "Pro vyhrazeného CTO nebo vedoucího inženýrského agenta nastavte <strong>Revize kódu</strong> (<code>code-review</code>) a <strong>Inženýrské retro</strong> (<code>retro</code>) na <strong>Vždy</strong>, pokud mají být aktivní ve výchozím nastavení, a ostatní ponechte <strong>K dispozici</strong>, aby konverzace zůstaly soustředěné."
     ],
     "headers": {
@@ -44,6 +44,7 @@
     },
     "rows": [
       ["<strong>Zaškolení CTO</strong><br/><code>cto-onboarding</code>", "Nastavení", "Prozkoumal repozitáře, nástěnky a dokumenty projektu, položil jen chybějící otázky a navrhl nebo aktualizoval týmovou i projektovou příručku <code>development.md</code>."],
+      ["<strong>Vyzpovídej mě</strong><br/><code>grill-me</code>", "Plánování", "Vyzpovídá vás na kartách s otázkami o celém novém projektu a pak sepíše zadání projektu, záznam rozhodnutí a architekturu do jeho Dokumentů."],
       ["<strong>Vyptávání s dokumenty</strong><br/><code>grill-with-docs</code>", "Plánování", "Důkladně vás vyzpovídal, aby odstranil nejasnosti v návrhu ještě před psaním kódu na základě existujících dokumentů a kódu."],
       ["<strong>Do specifikace</strong><br/><code>to-spec</code>", "Plánování", "Převedl sladěnou diskusi do stručné, testovatelné produktové specifikace s jasnými hranicemi a příklady."],
       ["<strong>Do tiketů</strong><br/><code>to-tickets</code>", "Plánování", "Rozdělil schválenou specifikaci na malé, nezávisle ověřitelné vertikální tikety na nástěnce projektu."],
@@ -88,7 +89,9 @@
     "title": "Nastavte výchozí modely pro kódování a revize",
     "text": [
       "Otevřete <dev>Vývoj → Předvolby modelů</dev> a určete, které modely a úrovně úsilí řeší plánování, implementaci, rychlé opravy a nezávislé revize na připojených počítačích.",
-      "Spojení jedné rodiny modelů pro psaní kódu s jinou rodinou pro kritickou revizi odhalí slepá místa, která jeden model přehlédne. Předvolby aktualizujte, kdykoli se na počítačích objeví nové modely — nebo je upravte přímo přes MCP."
+      "Spojení jedné rodiny modelů pro psaní kódu s jinou rodinou pro kritickou revizi odhalí slepá místa, která jeden model přehlédne. Předvolby aktualizujte, kdykoli se na počítačích objeví nové modely — nebo je upravte přímo přes MCP.",
+      "CTO agent ve výchozím nastavení požádá u malé, snadno vratné změny o jednoho nezávislého revidujícího. O dva z různých rodin modelů požádá, když se změna týká přihlašování, oprávnění, fakturace, tajných údajů nebo uložených dat, nebo když riziko není jasné. Vaše vlastní pravidla pro revize mají vždy přednost.",
+      "Revize končí po třech kolech, pokud váš projekt nestanoví jiný limit. Když zůstane vážný problém, agent vám ho předloží s doporučením a další kolo nezačne."
     ]
   },
   "learning": {
@@ -105,7 +108,8 @@
     ],
     "retroTitle": "Spouštějte retrospektivy podložené stopami běhů",
     "retroText": [
-      "Požádejte CTO agenta o inženýrské retro po sprintu, epiku nebo náročném týdnu. Místo hádání z paměti agent projde nedávné dokončené i neúspěšné běhy ve veřejných kanálech projektu, aby ukázal, které nástroje selhávaly nejčastěji, které běhy uvízly při opakování stejného kroku a zda po posledním uloženém pravidle klesla chybovost."
+      "Požádejte CTO agenta o inženýrské retro po sprintu, epiku nebo náročném týdnu. Místo hádání z paměti agent projde nedávné dokončené i neúspěšné běhy ve veřejných kanálech projektu, aby ukázal, které nástroje selhávaly nejčastěji, které běhy uvízly při opakování stejného kroku a zda po posledním uloženém pravidle klesla chybovost.",
+      "Pokud agent může používat T3 Code na připojeném Nessie Computeru, přečte si i tyto programovací relace. Když se stejná chyba stane víckrát, navrhne malý opakovatelný test, který selže stejným způsobem, abyste viděli, jestli oprava opravdu funguje."
     ]
   },
   "overview": {
@@ -114,7 +118,7 @@
       "Softwarové projekty zobrazují klidný provozní souhrn bez šumu přímo v <strong>Projekt → Přehled</strong>. Když je vše v pořádku, nic zbytečného obrazovku nezahlcuje. Karty se objeví jen tehdy, když něco vyžaduje vaši pozornost nebo rozhodnutí:"
     ],
     "items": [
-      "<strong>Vyžaduje vaši akci</strong>: pozastavené nebo rozbité automatizace, tikety čekající na offline počítač a nevyřízená schválení.",
+      "<strong>Vyžaduje vaši akci</strong>: pozastavené nebo rozbité automatizace, tikety čekající na offline počítač, tikety, které se přestaly hýbat, a čekající schválení, která potřebují vaše potvrzení.",
       "<strong>Živý inženýrský puls</strong>: aktivní relace kódování s použitým modelem, tikety čekající na revizi a neúspěšné živé kontroly.",
       "<strong>Tlak od zákazníků a produkce</strong>: otevřené tikety pádů ze Sentry a chyby nahlášené zákazníky propojené z Clients.",
       "<strong>Opakované chyby agentů</strong>: porušená inženýrská pravidla s tlačítky <strong>Označit jako dodržené</strong> a <strong>Vyřadit</strong> přímo na kartě.",

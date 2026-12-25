@@ -49,7 +49,7 @@ export type HeartbeatSender = (
 ) => Promise<unknown>
 
 export type PresenceHeartbeatController = {
-  /** Send a heartbeat. Interval ticks skip if one is already in flight; state transitions abort any stale in-flight request and send immediately. */
+  /** Skip interval ticks during a request. A state change aborts the old request and sends immediately. */
   send: (active: boolean, mode?: 'interval' | 'transition') => boolean
   /** Abort any in-flight heartbeat and clear its timeout (e.g. on unmount or disable). */
   cancel: () => void

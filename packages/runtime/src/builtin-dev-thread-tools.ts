@@ -5,9 +5,9 @@ const requestKey = { type: 'string', format: 'uuid', description: 'A UUID for th
 const sourceDelegationIds = { type: 'array', maxItems: 20, items: { type: 'string', format: 'uuid' },
   description: 'IDs of the specialist results actually used in this message or brief. Use IDs from your result reads. Leave empty when no result was used.' }
 const message = { type: 'string', minLength: 1, maxLength: 20_000 }
-const tool = (id: string, label: string, summary: string, properties: Record<string, unknown>,
-  required: string[], safe: boolean): BuiltinToolDefinition => ({
-  id, category: 'coding-sessions', label, summary, description: summary, safe,
+const tool = (id: string, label: string, summary: string, description: string | null,
+  properties: Record<string, unknown>, required: string[], safe: boolean): BuiltinToolDefinition => ({
+  id, category: 'coding-sessions', label, summary, description: description ?? summary, safe,
   parameters: { type: 'object', properties, required },
 })
 
@@ -18,6 +18,7 @@ const modelSelection = { type: 'object', required: ['choiceId', 'model'], proper
 } }
 export const DEV_THREAD_TOOLS = [
   tool('dev_thread_start', 'Start ticket thread',
+    'Start an isolated writer for a ticket or work unit.',
     'Start one isolated ticket writer using a workspace and exact model options from dev_machines. '
     + 'Use an advertised effort or the exact offered option ID. Retry a lost reply with the identical arguments and key. '
     + 'Never ask the writer to install tools, use personal credentials, open another PR or merge.',
@@ -34,25 +35,30 @@ export const DEV_THREAD_TOOLS = [
     ['taskId', 'environmentId', 't3ProjectId', 'requestKey', 'message', 'title', 'role', 'workspaceStrategy',
       'selectionReason', 'modelSelection'], false),
   tool('dev_thread_recover', 'Recover ticket thread',
+    'Recover a ticket thread after losing the reply to a start request.',
     'Look up the original request from dev_machines. Reconcile a lost start with its saved selection and request key.',
     { taskId: { type: 'string', format: 'uuid' }, environmentId: { type: 'string', format: 'uuid' }, requestKey },
     ['taskId', 'environmentId', 'requestKey'], false),
   tool('dev_thread_provision', 'Ask the Computer owner about setup',
+    'Ask the Computer owner to approve setup for a ticket.',
     'Ask for a human decision before an operator installs a dependency or SDK or provisions a Computer. For a standalone start, omit taskId and environmentId. Setup still requires the owner’s decision.',
     { taskId: { type: 'string', format: 'uuid' }, environmentId: { type: 'string', format: 'uuid' },
       machineId: { type: 'string', format: 'uuid' }, component: { type: 'string' }, version: { type: 'string' },
       operation: { type: 'string', enum: ['install_dependency', 'install_sdk', 'provision_machine'] } },
     ['machineId', 'operation', 'component', 'version'], false),
   tool('dev_thread_review', 'Review the published ticket head',
+    'Request an independent review of a published ticket revision.',
     'Start an independent T3 review on a separate worktree pinned to the published head. Repeat while pending and after each push. Use the returned review sessionId for delivery decisions.',
     { sessionId, head: { type: 'string', pattern: '^[0-9a-f]{40}$' },
       workflowRequestId: { type: 'string', format: 'uuid', description: 'Only for a requested workflow review. Reuse its exact request ID.' } },
     ['sessionId', 'head'], false),
   tool('dev_thread_publish', 'Publish ticket pull request',
+    'Open or recover the ticket’s pull request for the pushed revision.',
     'After the writer pushes its assigned branch, verify the full head SHA with the host and open or recover this ticket’s one PR. Retry with the same head after a lost reply.',
     { sessionId, head: { type: 'string', pattern: '^[0-9a-f]{40}$' }, pullRequestUrl: { type: 'string' } },
     ['sessionId', 'head'], false),
   tool('dev_thread_coordinate', 'Coordinate ticket specialists',
+    'Assign specialists to the ticket with a brief and the agreed criteria.',
     'Use as the ticket coordinator. Assign saved specialists with a short role brief, selected team practices, '
     + 'the agreed decision, ticket criteria and needed evidence. Use ticket_read, ticket_checklist_read and '
     + 'ticket_evals_read and follow authorized decision links. For UI choose the saved Fable designer. '
@@ -69,14 +75,17 @@ export const DEV_THREAD_TOOLS = [
       answers: { type: 'object', additionalProperties: { type: 'string' } }, sourceDelegationIds,
       requestKey, selection: modelSelection, reason: { type: 'string', maxLength: 300 },
     }, ['sessionId', 'action'], false),
-  tool('dev_thread_send', 'Message ticket thread', 'Send instructions to a linked ticket thread.',
+  tool('dev_thread_send', 'Message ticket thread', 'Send instructions to a linked ticket thread.', null,
     { sessionId, requestKey, message, sourceDelegationIds }, ['sessionId', 'requestKey', 'message'], false),
   tool('dev_thread_read', 'Read ticket thread', 'Read a page of activity from a linked ticket thread.',
+    'Read a page of activity from a linked ticket thread. ticketUsage counts the tokens the ticket has used so far, by '
+    + 'role, model and effort. A null count was not reported; with incompleteRuns or missingRuns the counts are a minimum.',
     { sessionId, before: { type: 'string' }, after: { type: 'string' }, limit: { type: 'integer', maximum: 100 } },
     ['sessionId'], true),
-  tool('dev_thread_wait', 'Wait for ticket thread', 'Wait up to 30 seconds for a linked ticket thread.',
+  tool('dev_thread_wait', 'Wait for ticket thread', 'Wait up to 30 seconds for a linked ticket thread.', null,
     { sessionId, timeoutMs: { type: 'integer', maximum: 30_000 } }, ['sessionId'], true),
   tool('dev_thread_organize', 'Organize ticket session',
+    'Move, snooze or retire a specific ticket session.',
     'Change an exact session of this ticket or work unit. Keep its main writer open through review. '
     + 'Snooze requires snoozedUntil. Use retire only to settle or archive an explicitly superseded writer.',
     { sessionId, workUnitId: { type: 'string', format: 'uuid', description: 'Required when the session is linked to a work unit.' },
@@ -84,6 +93,7 @@ export const DEV_THREAD_TOOLS = [
       snoozedUntil: { type: 'string', format: 'date-time' }, retire: { type: 'boolean', enum: [true] } },
     ['sessionId', 'action'], false),
   tool('dev_thread_group', 'Group ticket session',
+    'Assign, create or clear a group for a ticket session.',
     'Assign an existing T3 Code group, create a group by name, or clear this session’s group.',
     { sessionId, workUnitId: { type: 'string', format: 'uuid', description: 'Required when the session is linked to a work unit.' },
       action: { type: 'string', enum: ['group', 'create_group', 'ungroup'] },
@@ -92,6 +102,8 @@ export const DEV_THREAD_TOOLS = [
           icon: { type: 'object', properties: { kind: { type: 'string', enum: ['emoji', 'lucide', 'monogram'] },
             emoji: { type: 'string' }, name: { type: 'string' }, text: { type: 'string' }, color: { type: 'string' } } } } } },
     ['sessionId', 'action'], false),
-  tool('dev_thread_interrupt', 'Interrupt ticket thread', 'Interrupt the current run. Set retire to permanently withdraw this writer and archive its thread.',
+  tool('dev_thread_interrupt', 'Interrupt ticket thread',
+    'Stop the current run or permanently retire the ticket writer.',
+    'Interrupt the current run. Set retire to permanently withdraw this writer and archive its thread.',
     { sessionId, requestKey, retire: { type: 'boolean' } }, ['sessionId', 'requestKey'], false),
 ]

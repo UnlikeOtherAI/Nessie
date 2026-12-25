@@ -56,15 +56,8 @@ const EMPTY_WORKSPACES: never[] = []
  * server holds; the dialog only closes. Removing, deactivating and handing
  * over ownership keep their confirmations.
  */
-export const MemberDetailsDialog = ({
-  member,
-  onClose,
-  open,
-  permissions,
-  scope,
-  teamId,
-  onReadConversations,
-}: MemberDetailsDialogProps) => {
+export function useMemberDetails({ member, onClose, open, permissions, scope, teamId }:
+  MemberDetailsDialogProps) {
   const { t } = useTranslation('settings')
   const { me } = useAuthSession()
   const [handoverOpen, setHandoverOpen] = useState(false)
@@ -189,6 +182,25 @@ export const MemberDetailsDialog = ({
     }
   }
 
+  return { t, me, handoverOpen, setHandoverOpen, action, setAction, teamAccess, role, teamIds, error, setError,
+    saveError, teams, roleOptions, isOwner, canChangeRole, canRemove, canToggleActivation, canChangeTeams, busy,
+    autosave, chooseRole, toggleTeam, name, actionLabel, actionTitle, changeMembership }
+}
+
+export const MemberDetailsDialog = ({
+  member,
+  onClose,
+  open,
+  permissions,
+  scope,
+  teamId,
+  onReadConversations,
+}: MemberDetailsDialogProps) => {
+  const { t, me, handoverOpen, setHandoverOpen, action, setAction, teamAccess, role, teamIds, error, setError,
+    saveError, teams, roleOptions, isOwner, canChangeRole, canRemove, canToggleActivation, canChangeTeams, busy,
+    autosave, chooseRole, toggleTeam, name, actionLabel, actionTitle, changeMembership } = useMemberDetails({
+      member, onClose, open, permissions, scope, teamId,
+    })
   return (
     <>
     <Dialog

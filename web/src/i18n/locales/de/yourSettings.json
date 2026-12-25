@@ -4,13 +4,15 @@
     "news": {
       "title": "Neuigkeiten und Versionshinweise zu Nessie",
       "text": [
-        "Öffnen Sie das Kontomenü und wählen Sie <strong>Neuigkeiten</strong>. Ungelesene Neuigkeiten werden zuerst angezeigt. Ansonsten öffnen sich die <strong>Versionshinweise</strong>. Klappen Sie eine Version auf, um die Änderungen zu sehen. Mit <strong>Mehr laden</strong> sehen Sie ältere Versionen."
+        "Öffnen Sie das Kontomenü und wählen Sie <strong>Neuigkeiten</strong>. Ungelesene Neuigkeiten werden zuerst angezeigt. Ansonsten öffnen sich die <strong>Versionshinweise</strong>. Klappen Sie eine Version auf, um die Änderungen zu sehen. Mit <strong>Mehr laden</strong> sehen Sie ältere Versionen.",
+        "Auf iPhone, iPad und Android sehen Sie nach einem App-Update einmalig die Änderungen für Ihr Gerät. Mit dem Schalter können Sie die automatische Anzeige ausschalten. Öffnen Sie <strong>Neuigkeiten</strong> → <strong>Versionshinweise</strong>, um die Hinweise zu lesen oder die Anzeige wieder einzuschalten."
       ]
     },
     "where": {
       "title": "Wo Sie es finden",
       "text": [
-        "Öffnen Sie Ihr Kontomenü → <strong>Deine Einstellungen</strong>."
+        "Öffnen Sie Ihr Kontomenü → <strong>Deine Einstellungen</strong>.",
+        "Wählen Sie unter iOS und Android zuerst Ihr Team und öffnen Sie dann <strong>Admin</strong>. Falls der Eintrag fehlt, schauen Sie unter <strong>Mehr</strong> nach. Ihre Berechtigungen in diesem Team bestimmen, welche Einstellungen Sie ändern können."
       ],
       "items": [
         "<strong>Profil</strong> — wie Sie erscheinen.",
@@ -24,6 +26,7 @@
       "title": "Darstellung von Nessie ändern",
       "items": [
         "Öffnen Sie <strong>Ihre Einstellungen</strong> → <strong>Erscheinungsbild</strong> → <strong>Farben</strong>, um ein <strong>Design</strong> für Ihr Konto auszuwählen.",
+        "Das Design <strong>Klassisch</strong> folgt dem Anzeigemodus deines Smartphones: anthrazitfarbener Hintergrund im Dunkelmodus, weißer Hintergrund im Hellmodus.",
         "Wählen Sie unter <strong>Stile</strong> die <strong>Textgröße</strong> oder den <strong>Navigationsstil</strong>. Bei <strong>Klassisch</strong> werden Unterhaltungen eines Agents neben dem Chat aufgelistet. Bei <strong>Baum</strong> erscheinen sie unter dem Agent im linken Menü, und Dokumente werden als Baum geöffnet.",
         "Ändern Sie, sofern von der App unterstützt, unter <strong>Stile</strong> das <strong>App-Symbol</strong>.",
         "Um die Sprache von Nessie zu ändern, öffnen Sie das Kontomenü und wählen Sie <strong>Sprache</strong>."

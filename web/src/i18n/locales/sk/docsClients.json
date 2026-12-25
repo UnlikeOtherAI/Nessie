@@ -51,7 +51,7 @@
   "teamFinance": {
     "title": "Práca s financiami tímu",
     "text": [
-      "Vyberte tím a v hlavnej navigácii otvorte <strong>Financie</strong>. Každý tím má vlastné záznamy. Vaše prístupové práva v danom tíme určujú, čo môžete vidieť a meniť.",
+      "Vyberte tím a v hlavnej navigácii otvorte <strong>Financie</strong>. Každý tím má vlastné záznamy. Vaše prístupové práva v danom tíme určujú, čo môžete vidieť a meniť. V telefóne otvorte Financie na paneli kariet alebo v sekcii Klienti. Ak chcete prepnúť na inú firmu, vyberte Prehľad.",
       "V nastaveniach financií otvorte časť Prístup. Oprávnený správca tímu môže členovi prideliť rolu čitateľa peňažného denníka alebo účtovníka.",
       "Pri názve zoznamu otvorte filtre a vyhľadajte položku alebo zúžte výsledky. Číslo na ikone udáva počet aktívnych filtrov.",
       "Ťuknutím alebo kliknutím na pole dátumu otvoríte kalendár. V poli dátumu vyberte deň, v poli mesiaca vyberte mesiac.",
@@ -84,6 +84,7 @@
     "title": "Kontrola účtov a oprava transakcií",
     "steps": [
       "Otvorte <strong>Financie</strong> › <strong>Účty</strong> a zvoľte <strong>Pridať účet</strong>. Zadajte jeho názov, menu, dátum začiatku a počiatočný zostatok. Pre nové záznamy použite aktívny účet.",
+      "V telefóne otvorte filtre a zmeňte obdobie alebo vymažte hľadaný výraz. Firmu môžete zmeniť v zozname podnikateľských subjektov v prehľade financií.",
       "Otvorte účet a zobrazte jeho transakcie. Nastavením poľa <strong>Do</strong> zobrazíte zostatok účtu k danému dátumu zaúčtovania. Zvoľte <strong>Spravovať účet</strong>, ak ho chcete premenovať, archivovať alebo znovu aktivovať. Pred archiváciou ukončite jeho zostávajúce plány. Účet si ponechá históriu aj zostatok.",
       "Z účtu alebo z <strong>Transakcie</strong> otvorte záznam, ktorý chcete opraviť. Najprv odstráňte prípadné párovanie s bankovým výpisom a pri prevode skontrolujte oba účty. Zvoľte <strong>Stornovať transakciu</strong> alebo <strong>Stornovať prevod</strong> a zadajte dátum a dôvod. Storno prevodu vytvorí protizápisy pre oba záznamy. Ak transakcia pochádza z dokladu, otvorte doklad a opravte ho.",
       "Požiadavky pripojených programov skontrolujte v časti <strong>Schválenia v peňažnom denníku</strong>.",
@@ -102,7 +103,7 @@
     "title": "Vytvorenie a zaúčtovanie výdavkového dokladu",
     "steps": [
       "Účtenky môžete filtrovať podľa stavu. Ak chcete aktualizovať zoznam transakcií, použite rozsah dátumov.",
-      "Vo financiách otvorte časť Moja výplata a výdavky, pridajte účtenku, uveďte, kto platil, a odošlite ju do účtárne. Tu uvidíte jej stav. Účtovník ju môže prijať alebo vrátiť s odôvodnením medzi účtenkami na kontrolu. Ak chcete stiahnuť vystavenú výplatnú pásku, otvorte výplatné pásky a potvrďte svoju totožnosť. V prehľade dokladov vidíte, koľko dokladov zamestnancov čaká na kontrolu. Po prijatí môžete doklad otvoriť v pokladničnej knihe. Po opätovnom odoslaní vrátenej účtenky si vy aj účtovník môžete v detaile účtenky otvoriť <strong>Predchádzajúce podania</strong> a pozrieť si pôvodné údaje a dôvod vrátenia. Pôvodný súbor zostáva priložený.",
+      "Vo financiách otvorte časť Moja výplata a výdavky, pridajte účtenku, uveďte, kto platil, a odošlite ju do účtárne. Tu uvidíte jej stav. Účtovník ju môže prijať alebo vrátiť s odôvodnením medzi účtenkami na kontrolu. Ak chcete stiahnuť vystavenú výplatnú pásku, otvorte výplatné pásky a potvrďte svoju totožnosť. V prehľade dokladov vidíte, koľko dokladov zamestnancov čaká na kontrolu. Po prijatí môžete doklad otvoriť v pokladničnej knihe. Po opätovnom odoslaní vrátenej účtenky si vy aj účtovník môžete v detaile účtenky otvoriť <strong>Predchádzajúce podania</strong> a pozrieť si pôvodné údaje a dôvod vrátenia. Pôvodný súbor zostáva priložený. Ak v aplikácii pre iOS alebo Android neviete, či sa účtenka odoslala, pred ďalším odoslaním skontrolujte jej stav.",
       "Otvorte <strong>Financie</strong> › <strong>Doklady</strong>. Ak treba, pridajte dodávateľa, potom zvoľte <strong>Pridať doklad</strong> a priložte originál vo formáte XML, PDF, JPEG alebo PNG, najviac 10 MiB. Zadajte sumu a menu uvedené na doklade. O návrh môžete požiadať aj pri pridávaní dokladu. Účtenku môžete aj odfotiť telefónom. Pred uložením v náhľade skontrolujte, či sú dátum a celková suma čitateľné. Môžete načítať obchodníka, dátum, menu, celkovú sumu a uvedenú DPH. Pred uložením skontrolujte hodnoty a chýbajúce údaje doplňte ručne.",
       "Otvorte uložený doklad a zvoľte <strong>Zaznamenať výdavok</strong>. Vyberte aktívny účet v mene dokladu a zadajte skutočný dátum úhrady. Originál si môžete stiahnuť z dokladu.",
       "Ak chcete upraviť zaúčtovaný doklad, najprv odstráňte jeho párovanie s bankovým výpisom v príslušnej transakcii. Otvorte doklad, zvoľte <strong>Stornovať doklad</strong> a uveďte dôvod a dátum opravy. Pôvodný záznam aj oprava zostanú v sekcii <strong>História dokladov</strong>.",
@@ -246,9 +247,10 @@
   "where": {
     "title": "Kde to nájdete",
     "items": [
-      "Na počítači otvorte <strong>Clients</strong> a zobrazí sa <strong>Dashboard</strong>. Na iPhone klepnite na <strong>Clients</strong> na lište kariet alebo v ponuke <strong>More</strong> a potom z ponuky vyberte stránku. Ak v Androide chýba potvrdenie o odoslaní odpovede, znova otvorte konverzáciu a pred ďalším odoslaním overte doručenie.",
-      "V Androide Nessie automaticky obnoví vaše prihlásenie. Ak sa zobrazí možnosť zopakovať pokus, ťuknutím na ňu znova načítate stránku. Ak nedostanete potvrdenie o vytvorení schôdzky, pred opätovným odoslaním pozvánok skontrolujte kalendár. V nastaveniach Androidu môžete zmeniť veľkosť písma alebo zobrazenia bez zatvorenia konceptu.",
-      "Otvorte sekciu <strong>Calendars</strong> priamo nad <strong>Outbox</strong>. Sekcia je predvolene zbalená a na tomto zariadení si pamätá vašu voľbu. V Androide sa názov vybraného kalendára alebo účtu zobrazuje nad tlačidlom na zobrazenie všetkých kalendárov. Zdieľaný kalendár zobrazí účastníkov. Voľba Zobraziť všetko obnoví filter osôb.",
+      "Na počítači otvorte <strong>Clients</strong> a zobrazí sa <strong>Dashboard</strong>. V aplikáciách pre telefóny klepnite na <strong>Clients</strong> v dolnej lište alebo v časti <strong>More</strong> a potom vyberte stránku z ponuky.",
+      "Ak nedostanete potvrdenie o vytvorení schôdzky, pred opätovným odoslaním pozvánok skontrolujte kalendár.",
+      "Otvorte sekciu <strong>Calendars</strong> priamo nad <strong>Outbox</strong>. Sekcia je predvolene zbalená a na tomto zariadení si pamätá vašu voľbu. Zdieľaný kalendár zobrazí účastníkov.",
+      "V aplikáciách pre telefón ťuknite v ponuke klientov na tri bodky vedľa schránky a otvorte jej nastavenia. Pod kalendárom je zoznam, ktorý vysvetľuje, čo ktorá farba znamená.",
       "Ponuka Clients má <strong>Schránku</strong> so <strong>Všetko</strong>, <strong>Moje</strong> a <strong>Nepriradené</strong>, potom jeden riadok pre každý kanál pod <strong>Účty</strong> a jeden pre každú fázu pod <strong>Životným cyklom</strong>. Osobné kanály sú označené <strong>Iba vy</strong> a znamienko + vedľa <strong>Schránky</strong> otvára <strong>Pridať kanál</strong>.",
       "<strong>Úlohy</strong> v hornej časti ponuky vypisuje nadväzujúce kroky, ktoré musí váš tím urobiť.",
       "Nastavenia pre celý tím sú pod <strong>Admin</strong> › <strong>Clients</strong>: <strong>Kanály</strong>, <strong>Uložené odpovede</strong> a <strong>Jazyky a preklad</strong>."
@@ -259,7 +261,7 @@
     "text": [
       "V časti Životný cyklus v priečinku Na odoslanie vyberte „Ešte neodoslané“. Uvidíte správy čakajúce na kontrolu, naplánované správy aj správy vrátené agentovi.",
       "V časti Klienti otvorte životný cyklus v odchádzajúcich alebo prijatých správach. Zobrazia sa iba fázy so správami. Po potvrdení prvého odoslania zostane správa medzi odchádzajúcimi ako studený kontakt. Odpoveď zákazníka presunie celé vlákno medzi prijaté. Odtiaľ môžete pripraviť ďalšiu správu na kontrolu medzi odchádzajúcimi v aktuálnej fáze.",
-      "História pod konceptom alebo odoslanou správou obsahuje staršie verzie. Ak agent správu prepísal, nájdete tu aj poslednú poznámku s požadovanými úpravami. Správcovia tímu upravujú fázy a pokyny v časti Správa › Klienti › Záznamy zákazníkov › Predajný cyklus. Jev podľa pokynov zaraďuje jednotlivé vzťahy."
+      "História pod konceptom alebo odoslanou správou obsahuje staršie verzie. Ak agent správu prepísal, nájdete tu aj poslednú poznámku s požadovanými úpravami. Správcovia tímu upravujú fázy a pokyny v časti Správa › Klienti › Záznamy zákazníkov › Predajný cyklus. Jev podľa pokynov zaraďuje jednotlivé vzťahy. Ak chcete fázu opraviť sami, otvorte z konverzácie údaje o zákazníkovi a v časti Predajný cyklus vyberte inú."
     ]
   },
   "before": {
@@ -346,14 +348,14 @@
     "title": "Napísať e-mail",
     "text": [
       "Použite <strong>Vložiť</strong> v <strong>Clients</strong> › <strong>Nový e-mail</strong>, pri koncepte e-mailu v <strong>Odchádzajúce</strong>, pri e-maile otvorenom cez <strong>Napísať s AI</strong>, alebo pri písaní v <strong>Doručená pošta</strong> z pripojenej schránky.",
-      "V pošte na Androide otvorte filtre vyhľadávania a vyhľadajte správy podľa odosielateľa, príjemcu, predmetu alebo dátumu. Môžete zadať celý predmet vrátane medzier.",
+      "V aplikáciách pre telefóny otvorte v Pošte filtre vyhľadávania a nájdite správy podľa odosielateľa, príjemcu, predmetu alebo dátumu. Môžete zadať celý predmet vrátane medzier.",
       "Potiahnutím prsta po e-maile v zozname ho môžete označiť ako prečítaný alebo neprečítaný, archivovať ho alebo zobraziť ďalšie akcie.",
-      "V Androide môžete vybrať vlákna na viacerých stránkach a vykonať s nimi jednu akciu. Ak stratíte prístup k schránke, otvorte jej nastavenia priamo v pošte. Ak sa akcia podarí len čiastočne, zopakujte ju iba pre vlákna, ktoré zostali vybrané. Pred opätovným otvorením konceptu pošta overí zdroj. Ak sa to nepodarí, skúste to znova.",
-      "V Androide vyberte text vo formátovanom e-maile a klepnite na tlačidlo formátovania. Klepnutím na prílohu zobrazíte ukážku PDF súboru, obrázka alebo textu dokumentu balíka Office. Na tablete so širokou obrazovkou sa správa otvorí vedľa zoznamu.",
+      "V aplikáciách pre telefóny môžete vybrať viac vlákien a zvoliť pre všetky jednu akciu. Ak stratíte prístup k schránke, otvorte jej nastavenia priamo v pošte. Ak sa akcia podarí len čiastočne, zopakujte ju iba pre vlákna, ktoré zostali vybrané. Pred opätovným otvorením konceptu pošta overí zdroj. Ak sa to nepodarí, skúste to znova.",
+      "Klepnutím na prílohu zobrazíte ukážku PDF súboru, obrázka alebo textu dokumentu balíka Office. Na tablete so širokou obrazovkou sa správa otvorí vedľa zoznamu.",
       "Vo vlákne e-mailov otvorte ponuku Viac. Môžete zdieľať odkaz v kanáli, opýtať sa agenta alebo vytvoriť tiket v projekte. Vhodnú prílohu môžete poslať do Financií. Overte si, kto uvidí obsah skopírovaný zo súkromnej schránky."
     ],
     "steps": [
-      "Napíšte správu. Panel nástrojov pridá tučné písmo, kurzívu, nadpisy, zoznamy, citácie a odkazy.",
+      "Napíšte správu. Panel nástrojov pridá tučné písmo, kurzívu, nadpisy, zoznamy, citácie a odkazy. V aplikáciách pre telefóny ťuknite na <strong>Obyčajný text</strong> a e-mail sa odošle bez formátovania, presne tak, ako ste ho napísali.",
       "Pri obrázku zvoľte <strong>Vložiť</strong> › <strong>Obrázok</strong>, potom <strong>Tento počítač</strong> alebo <strong>Dokumenty</strong>. Ak chcete použiť vložený obrázok, vyberte ho a zvoľte <strong>Pridať odkaz</strong> alebo <strong>Opísať obrázok</strong>.",
       "Pri videu zvoľte <strong>Vložiť</strong> › <strong>Video</strong>, potom <strong>Vložiť odkaz</strong> alebo <strong>Dokumenty</strong>. Ak Nessie nedokáže získať náhľad, zvoľte obrázok. Príjemca stlačí tlačidlo prehrávania na obrázku, aby video otvoril.",
       "Pri dokumente zvoľte <strong>Vložiť</strong> › <strong>Dokument</strong> a vyberte ho v <strong>Dokumenty</strong>. E-mail zobrazí kartu, ktorú môže príjemca otvoriť.",

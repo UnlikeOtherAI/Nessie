@@ -2,7 +2,8 @@
   "navigation": {
     "main": "Rodina",
     "more": "Další",
-    "logo": "Nessie Family"
+    "logo": "Nessie Family",
+    "waiting": "{{label}}, nových: {{count}}"
   },
   "sections": {
     "home": "Domů",
@@ -14,6 +15,7 @@
     "safe": "Trezor",
     "parents": "Rodiče",
     "me": "Já",
+    "help": "Nápověda",
     "setup": "První kroky"
   },
   "helpers": {
@@ -39,7 +41,7 @@
       "readOnly": "Jen čtete. Nic, co tu uděláte, se v chatech neobjeví, a {{name}} vidí, že rodiče mohou tyto chaty číst.",
       "readOnlyBadge": "Jen čtení",
       "conversations": "Chaty s pomocníky",
-      "empty": "Zatím žádné chaty s pomocníky.",
+      "empty": "{{name}} zatím nemá žádné chaty s pomocníky.",
       "loading": "Načítání…",
       "loadFailed": "Nepodařilo se načíst. Zkuste to znovu.",
       "choose": "Vyberte chat, který si chcete přečíst.",
@@ -48,8 +50,8 @@
       "earlier": "Zobrazit starší zprávy",
       "noMessages": "Zatím tu není co číst.",
       "memories": "Co si pomocníci zapamatovali",
-      "memoriesHint": "Z chatů s pomocníky",
-      "memoriesEmpty": "Pomocníci si z chatů zatím nic nezapamatovali.",
+      "memoriesHint": "Z chatů uživatele {{name}} s pomocníky",
+      "memoriesEmpty": "Pomocníci si z chatů uživatele {{name}} zatím nic nezapamatovali.",
       "truncated": "Zobrazuje se 100 nejnovějších chatů.",
       "back": "Chaty",
       "unchecked": "Nezkontrolováno",
@@ -134,7 +136,12 @@
       "overnight": "Pokračuje přes půlnoc do dalšího dne.",
       "timeZone": "Časové pásmo",
       "loadFailed": "Čas pomocníků se nenačetl. Zkuste to znovu.",
-      "saveFailed": "Neuložilo se to. Zkuste to znovu."
+      "saveFailed": "Neuložilo se to. Zkuste to znovu.",
+      "back": {
+        "today": "Pomocníci zase odpovídají od {{time}}.",
+        "tomorrow": "Pomocníci zase odpovídají zítra od {{time}}.",
+        "later": "Pomocníci zase odpovídají: {{day}} od {{time}}."
+      }
     },
     "allowed": {
       "title": "Pomocníci, které smí používat",

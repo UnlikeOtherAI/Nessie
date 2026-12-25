@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Find release notes in News",
+  "changes": [
+    "Open News and choose Release notes to read about changes that apply across Nessie."
+  ]
+}

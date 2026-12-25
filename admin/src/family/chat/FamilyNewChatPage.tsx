@@ -38,7 +38,7 @@ export const FamilyNewChatPage = () => {
   })
   const helpersById = new Map<string, AgentRecord>(choices.helpers.map((agent) => [agent.id, agent]))
   const plan = planNewChat({ agentIds: [...helpers], name, userIds: [...people] },
-    (id) => { const agent = helpersById.get(id); return agent ? chatsOneToOneOnly(agent) : false })
+    (id) => { const agent = helpersById.get(id); return agent ? chatsOneToOneOnly(agent, family) : false })
   const home = family.familyChat?.channel
   const ready = (plan.kind === 'one-to-one' || plan.kind === 'group') && Boolean(home) && !actions.pending
 

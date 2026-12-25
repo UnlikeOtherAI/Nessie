@@ -1,8 +1,16 @@
 {
   "meta": {
     "homeTitle": "Nessie — Bővítsd a csapatodat AI-munkatársakkal",
-    "homeDescription": "A Nessie olyan AI-munkatársakat ad a csapatodnak, akik ugyanabban a csevegésben dolgoznak, mint az embereid. Új megrendeléseket találnak, szoftvert építenek a saját számítógépeiden, a saját böngészőikkel viszik a marketinget, és a dokumentumaid alapján válaszolnak az ügyfeleknek. Európai Slack-alternatíva, amelyet a nagyvállalati ügyfelek a saját infrastruktúrájukon is üzemeltethetnek, a mi támogatásunkkal. A saját géped csatlakoztatásához telepítsd a Nessie Computert.",
+    "homeDescription": "Dolgozz egy helyen a csapatoddal és AI-ügynökökkel. Használd a Nessie Cloudot, vagy üzemeltesd a Nessie-t a saját infrastruktúrádon.",
     "pageTitle": "{{title}} — Nessie"
+  },
+  "hosting": {
+    "title": "Üzemeltesd magad a Nessie-t",
+    "free": "A teljes platform saját üzemeltetése ingyenes személyes használatra, valamint azoknak a szervezeteknek, amelyek konszolidált éves világszintű árbevétele legfeljebb 10 millió euró.",
+    "included": "Minden funkció benne van, korlátlan számú felhasználóval és ügynökkel. Az infrastruktúra és az igénybe vett szolgáltatások költségét te fizeted.",
+    "commercial": "10 millió euró felett <licence>fizetős éves kereskedelmi licencre</licence> van szükséged.",
+    "terms": "Nem kínálhatsz konkurens kereskedelmi terméket vagy szolgáltatást. Minden verzió két év után elérhetővé válik Apache 2.0 licenc alatt. <terms>Olvasd el a licencet</terms>.",
+    "install": "Telepítési útmutató"
   },
   "nav": {
     "label": "Fő menü",
@@ -167,7 +175,8 @@
     "privacy": "Adatvédelem",
     "terms": "Feltételek",
     "cookiePreferences": "Sütibeállítások",
-    "copyright": "© {{year}} UnlikeOtherAI."
+    "copyright": "© {{year}} UnlikeOtherAI.",
+    "licence": "Licenc"
   },
   "pages": {
     "siteAgents": {
@@ -178,7 +187,7 @@
     "eu": {
       "navLabel": "Uniós fejlesztés és adattárolás",
       "title": "Uniós fejlesztés és az adataid helye",
-      "summary": "Hol készül a Nessie, hol tárolódnak az adataid, és mit irányíthatsz egy nagyvállalati telepítésnél."
+      "summary": "Hol készül a Nessie, hol tárolódnak az adataid, és mit irányíthatsz saját üzemeltetésnél."
     },
     "contact": {
       "navLabel": "Kapcsolat",

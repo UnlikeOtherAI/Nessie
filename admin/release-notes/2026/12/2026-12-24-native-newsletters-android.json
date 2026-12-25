@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "audience": "android",
+  "title": "Edit newsletters on the email itself in the Android app",
+  "changes": [
+    "Tap a heading, text or button in the email and type. Add a block above or below the one you selected, and hold a block to drag it somewhere else.",
+    "Undo and redo your changes, move a block up or down, duplicate or remove it, and see every block in Outline.",
+    "Preview the email at phone or desktop width. Designs and starting points show a small picture of the email before you choose one.",
+    "Choose a picture from your team’s folder or Nessie’s stock pictures, or upload one from your device. The font list shows each font as it looks.",
+    "A campaign’s results include charts."
+  ]
+}

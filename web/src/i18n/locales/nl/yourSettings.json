@@ -4,13 +4,15 @@
     "news": {
       "title": "Nessie-nieuws en releaseopmerkingen",
       "text": [
-        "Open het accountmenu en kies <strong>Nieuws</strong>. Ongelezen nieuws verschijnt als eerste. Anders opent <strong>Releaseopmerkingen</strong>. Klap een versie uit om de wijzigingen te bekijken. Kies <strong>Meer laden</strong> voor oudere versies."
+        "Open het accountmenu en kies <strong>Nieuws</strong>. Ongelezen nieuws verschijnt als eerste. Anders opent <strong>Releaseopmerkingen</strong>. Klap een versie uit om de wijzigingen te bekijken. Kies <strong>Meer laden</strong> voor oudere versies.",
+        "Op iPhone, iPad en Android verschijnen wijzigingen voor je apparaat één keer na een app-update. Zet de automatische weergave uit met de schakelaar. Open <strong>Nieuws</strong> → <strong>Releaseopmerkingen</strong> om de opmerkingen te lezen of de automatische weergave weer aan te zetten."
       ]
     },
     "where": {
       "title": "Waar je het vindt",
       "text": [
-        "Open je accountmenu → <strong>Jouw instellingen</strong>."
+        "Open je accountmenu → <strong>Jouw instellingen</strong>.",
+        "Kies op iOS en Android eerst je team en open dan <strong>Admin</strong>. Zie je die optie niet, kijk dan onder <strong>Meer</strong>. Je rechten in dat team bepalen welke instellingen je kunt wijzigen."
       ],
       "items": [
         "<strong>Profiel</strong> — hoe je eruitziet.",
@@ -24,6 +26,7 @@
       "title": "Wijzigen hoe Nessie eruitziet",
       "items": [
         "Open <strong>Je instellingen</strong> → <strong>Uiterlijk</strong> → <strong>Kleuren</strong> om een <strong>Thema</strong> voor je account te kiezen.",
+        "Het thema <strong>Classic</strong> volgt de weergave-instelling van je telefoon: antraciet in de donkere modus en wit in de lichte modus.",
         "Kies onder <strong>Stijlen</strong> je <strong>Tekstgrootte</strong> of <strong>Navigatiestijl</strong>. <strong>Klassiek</strong> toont de gesprekken van een agent naast de chat. <strong>Structuur</strong> toont ze onder de agent in het linkermenu en opent documenten als een structuur.",
         "Wijzig waar de app dit ondersteunt het <strong>Apppictogram</strong> onder <strong>Stijlen</strong>.",
         "Open je accountmenu en kies <strong>Taal</strong> om de taal van Nessie te wijzigen."

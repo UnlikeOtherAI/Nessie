@@ -1,6 +1,9 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { coerceJsonEncodedToolArguments, coerceToolArgumentsToSchema } from './tool-argument-coercion.js'
+import {
+  coerceJsonEncodedToolArguments, coerceToolArgumentsToSchema, requireDeclaredArguments,
+} from './tool-argument-coercion.js'
+import { ToolArgumentsError } from './tool-util.js'
 
 describe('coerceJsonEncodedToolArguments scalars', () => {
   it('coerces "true" to true for agent_deepwater_access_set', () => {
@@ -133,5 +136,20 @@ describe('nullable and union schema parameters', () => {
       coerceToolArgumentsToSchema(schema, { limit: 'None', nested: '{"count":"4"}' }, { scalarsOnly: true }),
       { limit: 'None', nested: '{"count":"4"}' },
     )
+  })
+})
+
+describe('requireDeclaredArguments', () => {
+  it('names the missing field, the guessed one and the names the tool takes', () => {
+    assert.throws(
+      () => requireDeclaredArguments('kb_document_compose', { spaceId: 's', title: 'Zadání', content: '# Zadání' }),
+      (error: unknown) => error instanceof ToolArgumentsError
+        && error.message.startsWith('Missing: markdown. Not a field of kb_document_compose: content. It takes: spaceId, ')
+        && !error.message.includes('Zadání'),
+    )
+  })
+
+  it('lets a complete call and an unknown extra field through', () => {
+    requireDeclaredArguments('kb_document_compose', { spaceId: 's', title: 't', markdown: '', tone: 'brief' })
   })
 })

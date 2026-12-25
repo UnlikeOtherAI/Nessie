@@ -84,7 +84,8 @@ export function useNewInvoice(
   }
 
   const action = capabilities.data?.actions.create && capabilities.canUse() && !entityLoading && !entitySelectionInvalid
-    ? { id: 'new-finance-draft', label: t('headerActions.newInvoice'), priority: 100, primary: true, onSelect: start }
+    ? { id: 'new-finance-draft', icon: 'plus' as const,
+        label: t('headerActions.newInvoice'), priority: 100, primary: true, onSelect: start }
     : null
   return { action, storageFailed }
 }

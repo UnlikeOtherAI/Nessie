@@ -132,10 +132,12 @@
     "channelDescription": "Start a group conversation",
     "project": "Project",
     "projectDescription": "Organize work in a shared space",
+    "website": "Website",
+    "websiteDescription": "Say what it is for and watch it being made",
     "agent": "Agent",
     "agentDescription": "Create a private or shared agent",
     "new": "Create new",
-    "tooltipDescription": "Start a message, channel, project, or agent."
+    "tooltipDescription": "Start a message, channel, project, website, or agent."
   },
   "alerts": {
     "seeAll": "See all",
@@ -323,7 +325,8 @@
     "archiveTitle": "Archive {{name}}?",
     "archiveBody": "You can still browse everything in this project. Nobody can edit it or add documents, boards or dashboards. Dashboards will keep their current data until the project is restored.",
     "archiveError": "The project could not be updated. Try again.",
-    "archiveNotice": "This project is archived. Its contents are read-only."
+    "archiveNotice": "This project is archived. Its contents are read-only.",
+    "sharedWithOtherTeams": "Shared with another team"
   },
   "projectSections": {
     "overview": "Overview",

@@ -93,8 +93,14 @@
       "Vali <strong>Loo ülesanne</strong>. Pilet ilmub tahvli esimesse veergu."
     ],
     "after": [
-      "Kleebi iPhone’is või iPadis ekraanipilt kirjeldusse või vali fotokogust foto.",
       "Kui sulged dialoogi enne pileti loomist, jääb sinu mustand järgmiseks korraks alles."
+    ]
+  },
+  "ticketNumbers": {
+    "title": "Piletite numbrid",
+    "text": [
+      "Igal piletil on oma projektis number, mis on projekti lühendi järel: <strong>ERP-42</strong> on projekti ERP pilet 42. Iga piletiotsing leiab selle terve võtme, ainult numbri või pealkirja osa järgi.",
+      "Lühendi valib Nessie. Muutmiseks ava projekti <strong>Settings</strong> → <strong>General</strong> → <strong>Abbreviation</strong>. Selles on 2 kuni 10 tähte või numbrit ja ühe meeskonna kahel projektil ei saa olla sama lühend. Muutuvad nähtavad võtmed; piletite numbrid ja lingid jäävad samaks."
     ]
   },
   "assign": {
@@ -118,7 +124,7 @@
     ],
     "items": [
       "<strong>Kommentaarid</strong>: kirjuta kasti alla ja vali <strong>Postita</strong>. <strong>Manusta</strong> lisab faili kas dokumendina või manusena. Oma kommentaare saab muuta või kustutada nende menüüst.",
-      "<strong>Manused</strong>: <strong>Laadi fail üles</strong> või lohista failid loendisse. Faili eemaldamine märgib selle eemaldatuks, koos sinu nime ja valikulise põhjusega; seda saab ikka alla laadida.",
+      "<strong>Manused</strong>: <strong>Laadi fail üles</strong> või lohista failid loendisse. Faili eemaldamine märgib selle eemaldatuks, koos sinu nime ja valikulise põhjusega; seda saab ikka alla laadida. Eelvaateks vali fail; heli ja video esitatakse eelvaates.",
       "<strong>Dokumendid</strong>: seo dokument või kaust projekti Dokumentidest, laadi fail üles või alusta <strong>Uus märkus</strong> või <strong>Uus spreadsheet</strong>, mis kuulub piletile. Seotud dokumendi avamiseks vali see; see avaneb Dokumentides, kus faili saab alla laadida. Iga seotud dokument loetleb seejärel pileti jaotises <strong>Lingitud piletid</strong>.",
       "<strong>Sildid</strong>: vali olemasolevad või kirjuta uus nimi ja loo see. <strong>Halda silte…</strong> avab tahvli siltide seaded.",
       "<strong>Tegevus</strong>: pileti kolmas vaheleht loetleb uuemast vanemani, mis muutus ja kes seda muutis, seni kuni pilet on olemas. Kui muudatus nimetab midagi, mida te enam avada ei saa, loend peatub seal ja ütleb seda."
@@ -177,6 +183,20 @@
       "Pileti panemiseks epicusse vali pileti sees <strong>Epic</strong> või lohista selle kaart epicu kaardile.",
       "Epic näitab <strong>Selles epicus olevad piletid</strong> ja mitu neist on valmis. <strong>Lisa pilet</strong> loob uue selle sisse; <strong>Lisa olemasolev…</strong> toob pileti, mis on juba tahvlil.",
       "Epic ei saa olla teise epicu sees."
+    ]
+  },
+  "dependencies": {
+    "title": "Sõltuvused",
+    "text": [
+      "Sõltuvus ütleb, et pilet ootab teist piletit. Pilet võib sõltuda mitmest teisest ja mitu piletit võib sõltuda temast, ka sinu meeskonna eri projektide vahel."
+    ],
+    "steps": [
+      "Ava pilet ja leia <strong>Depends on</strong>.",
+      "Vali <strong>Add dependency</strong>, otsi pealkirja või numbri järgi ja vali pilet. Korda iga pileti puhul.",
+      "Sõltuvuse eemaldamiseks vali selle kõrval <strong>Remove</strong> (telefonis rist)."
+    ],
+    "after": [
+      "<strong>Waiting for this ticket</strong> loetleb piletid, mis sõltuvad sellest, ja kaart tahvlil näitab, mitut lõpetamata piletit see ootab. Nessie keeldub sõltuvusest, mis tekitaks ringi, ja ütleb põhjuse. Sõltuvus annab inimestele ja agentidele teavet; see ei takista kellelgi piletit liigutamast."
     ]
   },
   "labels": {

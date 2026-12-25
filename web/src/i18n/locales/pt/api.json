@@ -6,7 +6,7 @@
   },
   "baseUrl": {
     "heading": "URL base",
-    "origin": "O Nessie Cloud serve a API em https://api.nessie.works. O alojamento próprio da plataforma destina-se a clientes empresariais; o seu URL base é a origem em que a respetiva implementação serve a API — o operador define-o como <code>NESSIE_API_PUBLIC_URL</code>, e é esse mesmo valor que a API usa quando precisa de construir um URL absoluto próprio. Na instância que executamos, é <code>https://api.nessie.works</code>; uma instância de desenvolvimento iniciada com <code>pnpm dev</code> responde em <code>http://localhost:5454</code>.",
+    "origin": "O Nessie Cloud usa <code>https://api.nessie.works</code>. Quando aloja a plataforma por conta própria, use o endereço da API definido em <code>NESSIE_API_PUBLIC_URL</code>. O endereço predefinido de <code>pnpm dev</code> é <code>http://localhost:5454</code>.",
     "cors": "A aplicação Web de administração tem uma origem diferente da API, por isso os clientes de navegador estão sujeitos a uma lista de permissões CORS (<code>NESSIE_CORS_ORIGINS</code>). Os pedidos de um script ou de um servidor não têm origem a verificar e não são afetados."
   },
   "auth": {
@@ -16,7 +16,7 @@
     "getting": {
       "heading": "Obter um token",
       "session": "<code>POST /api/auth/session</code> cria uma sessão. Responde com o token de acesso e a identidade do chamador, e define o token de renovação como um cookie separado, apenas HTTP.",
-      "modes": "Use o provedor de identidade configurado em implantações hospedadas e empresariais. O modo local aceita e-mail e senha apenas para uma conta local em uma organização sem vínculo com uma identidade externa."
+      "modes": "Use o fornecedor de identidade configurado em implementações na cloud e autoalojadas. O modo local aceita e-mail e palavra-passe apenas para uma conta local numa organização sem vínculo a uma identidade externa."
     },
     "sso": {
       "heading": "Iniciar sessão através de um fornecedor de identidade",
@@ -43,7 +43,7 @@
   "firstRequest": {
     "title": "Verifique sua conexão com a API",
     "text": [
-      "Experimente o endpoint público de integridade para verificar o host da API antes de enviar um token. No hospedagem empresarial, substitua pelo host da API da sua implantação."
+      "Experimente o endpoint público de integridade para verificar o anfitrião da API antes de enviar um token. Quando aloja a plataforma por conta própria, substitua-o pelo anfitrião da API da sua implementação."
     ],
     "after": [
       "Depois de iniciar sessão, chame <code>GET /api/auth/me</code> com seu token bearer de sessão e verifique a identidade e a equipe retornadas antes de ler ou gravar dados da equipe. Mantenha o token bearer e o cookie de renovação no armazenamento privado do cliente. Para um aplicativo de IA que usa MCP, siga <mcp>MCP e ferramentas conectadas</mcp>."

@@ -16,7 +16,7 @@ import {
 } from './audit-filters'
 import { auditActionLabel } from './audit-words'
 
-const OUTCOME_ITEMS: ReadonlyArray<{ key: string; value: AuditOutcomeFilter }> = [
+export const OUTCOME_ITEMS: ReadonlyArray<{ key: string; value: AuditOutcomeFilter }> = [
   { key: 'all', value: 'all' },
   { key: 'succeeded', value: 'success' },
   { key: 'refused', value: 'denied' },
@@ -48,18 +48,7 @@ type AuditFiltersProps = {
  * value the trail holds (the list filters by equality), so Who and What offer
  * what is there rather than a box that matches nothing when mistyped.
  */
-export const AuditFilters = ({
-  actions: trailingActions,
-  enabled,
-  filters,
-  onChange,
-  onClear,
-  onOutcome,
-  onWhere,
-  outcome,
-  total,
-}: AuditFiltersProps) => {
-  const { t } = useTranslation('operations')
+export function useAuditChoices(filters: AuditFilterValues, enabled: boolean) {
   const actions = useAuditSummary('action', enabled)
   const actors = useAuditSummary('actorId', enabled)
   const teams = useTeams()
@@ -84,6 +73,22 @@ export const AuditFilters = ({
       .sort((left, right) => left.label.localeCompare(right.label))
   }, [actions.data?.entries, filters.action])
 
+  return { teams, projects, actorOptions, actionOptions, resolveActor }
+}
+
+export const AuditFilters = ({
+  actions: trailingActions,
+  enabled,
+  filters,
+  onChange,
+  onClear,
+  onOutcome,
+  onWhere,
+  outcome,
+  total,
+}: AuditFiltersProps) => {
+  const { t } = useTranslation('operations')
+  const { teams, projects, actorOptions, actionOptions } = useAuditChoices(filters, enabled)
   const count = total === undefined
     ? undefined
     : `${total.toLocaleString('en-GB')} ${total === 1 ? 'entry' : 'entries'}`

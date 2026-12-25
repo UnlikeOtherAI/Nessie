@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 
 struct ClientsInboxReader: View {
@@ -17,6 +18,7 @@ struct ClientsInboxReader: View {
   @State private var contextErrors: [String: String] = [:]
   @State private var firstDeliveries: [String: String] = [:]
   @State private var earlier: [ChatValue] = []
+  @State private var earlierCursors: [String] = []
   @State private var cursor = ""
   @State private var ticketAnchor: String?
   @State private var error = ""
@@ -25,7 +27,15 @@ struct ClientsInboxReader: View {
   private var grant: ClientsGrant { ClientsGrant(api) }
   private var admitted: Bool { transcriptGrant == grant && api.isActive }
   private var endpoints: [ChatValue] { contextValue("endpoints")["endpoints"].items }
-  private var people: [ChatValue] { contextValue("assignees")["assignees"].items }
+  /// Who can answer now comes first (`presence-order.ts`); each group keeps the order it arrived in.
+  private var people: [ChatValue] {
+    let everyone = contextValue("assignees")["assignees"].items
+    return ["online", "away", "offline"].flatMap { state in everyone.filter { presence($0.id) == state } }
+  }
+  private func presence(_ userID: String) -> String {
+    let known = contextValue("presence")["users"].items.first { $0["userId"].text == userID }?["state"].text
+    return ["online", "away"].first { $0 == known } ?? "offline"
+  }
   private var tickets: [ChatValue] { contextValue("tickets")["tickets"].items }
   private var services: [ChatValue] { contextValue("service-requests")["requests"].items }
   private var records: ChatValue { contextValue("records") }
@@ -61,7 +71,7 @@ struct ClientsInboxReader: View {
   }
 
   var body: some View {
-    List {
+    ClientsInboxTimeline(newest: client ? nil : messages.last?.id) {
       if !error.isEmpty {
         Text(error).foregroundStyle(.red)
         Button(inboxText("tickets.retry")) { Task { await reload() } }
@@ -78,7 +88,8 @@ struct ClientsInboxReader: View {
       }
     }
     .navigationTitle(client ? inboxText("reader.customerDetails") :
-      (!admitted || conversation["customerLabel"].text.isEmpty ? inboxText("reader.title") : conversation["customerLabel"].text))
+      (!admitted || conversation == .null ? inboxText("reader.title")
+        : inboxCustomerName(conversation["customerLabel"].text, provider: conversation["provider"].text)))
     .safeAreaInset(edge: .bottom) {
       if !client && conversation != .null && (permissions["canNote"].yes || permissions["canReply"].yes) {
         ClientsInboxComposer(api: api, detail: detail, endpoints: endpoints, messages: messages,
@@ -118,10 +129,14 @@ struct ClientsInboxReader: View {
         Button(inboxText("reader.earlierMessages")) { Task { await loadEarlier() } }.disabled(busy)
       }
       if messages.isEmpty { Text(inboxText("reader.noMessages")) }
-      ForEach(messages, id: \.id) { message in
+      ForEach(Array(messages.enumerated()), id: \.element.id) { index, message in
+        if let day = inboxDayOpening(message, after: index > 0 ? messages[index - 1] : nil) { NessieTranscriptDivider(day) }
         ClientsInboxMessage(api: api, base: base, message: message,
           provider: conversation["streams"].items.first { $0.id == message["streamId"].text }?["provider"].text ?? conversation["provider"].text,
-          translation: translation)
+          translation: translation, customer: conversation["customerLabel"].text, navigate: navigate,
+          retryFiles: permissions["canManage"].yes ? {
+            mutate("/api/v1/comms/messages/" + inboxSegment(message.id) + "/attachments/retry", "POST", [:])
+          } : nil)
           .contextMenu { actions(message) }
         ClientsInboxAnnotations(api: api, base: base, message: message, contact: conversation["contact"], services: services, records: records,
           suggestions: suggestions["suggestions"].items, navigate: navigate, reload: { await reload() })
@@ -133,8 +148,9 @@ struct ClientsInboxReader: View {
     Section {
       Text(conversation["topic"].text).font(.headline)
       if let lastActive { Text(inboxFormat("reader.lastActive", ["time": lastActive.formatted(.relative(presentation: .named))])).font(.caption) }
-      Text([inboxText("providers." + conversation["provider"].text),
-        endpoints.first { $0.id == conversation["endpointId"].text }?.label ?? ""].filter { !$0.isEmpty }.joined(separator: " · "))
+      Text(inboxVia(conversation, endpoints: endpoints))
+      let wait = inboxWait(conversation["oldestNeedsReplyAt"].text)
+      if !wait.isEmpty { Text(inboxFormat("reader.waitingFor", ["wait": wait])).font(.caption) }
       let personal = conversation["audience"].text == "personal"
       let holder = conversation["assignedUserId"].text
       let agent = conversation["automation"]
@@ -152,7 +168,10 @@ struct ClientsInboxReader: View {
             }
             if permissions["canAssign"].yes {
               ForEach(people, id: \.id) { person in
-                Button(person.label) { patch("assignedUserId", person.id) }.disabled(person.id == holder)
+                Button { patch("assignedUserId", person.id) } label: {
+                  Text(person.label)
+                  Text(inboxText("dashboard.members.status." + presence(person.id)))
+                }.disabled(person.id == holder)
               }
               Button(inboxText("reader.unassigned")) { patch("assignedUserId", NSNull()) }.disabled(holder.isEmpty)
             }
@@ -177,7 +196,8 @@ struct ClientsInboxReader: View {
       if agent["state"].text == "awaiting_approval" && conversation["provider"].text == "email" {
         ClientsInboxMailApproval(api: api, base: base, refresh: { await reload() })
       }
-      if agent["state"].text == "paused_authority" {
+      if agent["state"].text == "paused_authority"
+        || (conversation["provider"].text == "email" && !["", "off"].contains(agent["state"].text)) {
         Button(inboxText("agentLine.openChannel")) { navigate("/comms/accounts/" + inboxSegment(conversation["endpointId"].text)) }
       }
       if agent["canResume"].yes {
@@ -191,6 +211,7 @@ struct ClientsInboxReader: View {
             ["thread": agent["activity"]["threadId"].text]))
         }
       }
+      ClientsInboxCopyLink(api: api, conversationID: id)
       Button(inboxText("reader.customerDetails")) {
         navigate(inboxPath("/comms/conversations/" + inboxSegment(id) + "/client", query))
       }
@@ -200,22 +221,16 @@ struct ClientsInboxReader: View {
             "targetLanguage": translation["targetLanguage"].text])
         }.disabled(busy)
       }
-      if !outreach.id.isEmpty { Button(outreach.label) { navigate("/comms/outreach/batches/" + inboxSegment(outreach.id)) } }
+      if !outreach.id.isEmpty { Button(inboxText("doorways.sentIn") + " " + outreach["name"].text) { navigate("/comms/outreach/batches/" + inboxSegment(outreach.id)) } }
       if outbox["sent"]["conversationId"].text == id && !outbox["requestTitle"].text.isEmpty {
-        Button(outbox["requestTitle"].text) { navigate("/comms/outbox/" + inboxSegment(outbox.id) + "?view=sent") }
+        Button(inboxFormat("doorway.sentFrom", ["request": outbox["requestTitle"].text])) { navigate("/comms/outbox/" + inboxSegment(outbox.id) + "?view=sent") }
       }
       if suggestions["reviewStatus"].text == "deferred" {
         Text(inboxText("crmSuggestions.checkDeferred"))
         Button(inboxText("crmSuggestions.retry")) { mutate(base + "/crm-suggestions/retry", "POST", [:]) }
       }
       if permissions["canNote"].yes { Button(inboxText("tickets.create")) { ticketAnchor = "" } }
-      ForEach(tickets, id: \.self) { ticket in
-        if !ticket["projectId"].text.isEmpty {
-          Button(ticket["title"].text) {
-            navigate(inboxPath("/projects/" + inboxSegment(ticket["projectId"].text) + "/board", ["task": ticket["taskId"].text]))
-          }
-        } else { Text(ticket["title"].text) }
-      }
+      ClientsInboxTicketLinks(tickets: tickets, hidden: contextValue("tickets")["hidden"].count, navigate: navigate)
     }
   }
 
@@ -256,7 +271,11 @@ struct ClientsInboxReader: View {
     Task {
       defer { busy = false }
       do { try await api.get(path, method, body); await reload() }
-      catch { await reload(); self.error = error.localizedDescription }
+      catch {
+        await reload()
+        let changed = (error as? ChatFailure)?.status == 409
+        self.error = inboxReason(error, fallback: changed ? "agentLine.changed" : "tickets.retry")
+      }
     }
   }
   @MainActor private func reload() async {
@@ -270,19 +289,24 @@ struct ClientsInboxReader: View {
     let generation = UUID()
     readGeneration = generation
     do {
-      let value = try await api.get(base)
+      let value = try await api.get(base, forceNetwork: true)
       guard !Task.isCancelled, generation == readGeneration, grant == revision, api.isActive else { return }
+      let changed = value != detail
       if transcriptGrant != revision {
         earlier = []
+        earlierCursors = []
         seen = ""
         contextEpoch += 1
-      } else if value["conversation"]["contact"] != conversation["contact"] {
+      } else if changed {
         contextEpoch += 1
       }
       detail = value
       transcriptGrant = revision
       error = ""
       if earlier.isEmpty { cursor = value["nextMessagesCursor"].text }
+      if !earlierCursors.isEmpty {
+        await refreshEarlierPages(revision: revision, generation: generation)
+      }
       if !client {
         reconcileFirstDeliveries()
         if phase == .active, permissions["canReply"].yes, let inbound = messages.last(where: { $0["kind"].text == "inbound" }),
@@ -295,10 +319,10 @@ struct ClientsInboxReader: View {
     } catch {
       guard !Task.isCancelled, generation == readGeneration, grant == revision else { return }
       if inboxAccessLost(error) {
-        detail = .null; earlier = []; cursor = ""; context = [:]; contextErrors = [:]; ticketAnchor = nil
+        detail = .null; earlier = []; earlierCursors = []; cursor = ""; context = [:]; contextErrors = [:]; ticketAnchor = nil
         transcriptGrant = revision
       }
-      self.error = error.localizedDescription
+      self.error = inboxReason(error)
     }
   }
 
@@ -315,6 +339,7 @@ struct ClientsInboxReader: View {
       "outbox": inboxPath("/api/v1/comms/outbox/items", ["conversationId": id])]
     if permissions["canAssign"].yes {
       paths["assignees"] = inboxPath("/api/v1/comms/assignees", ["conversationId": id])
+      paths["presence"] = "/api/v1/identity/presence"
     } else { context["assignees"] = nil; contextErrors["assignees"] = nil }
     if conversation["audience"].text != "personal" {
       paths["crm-suggestions"] = base + "/crm-suggestions"
@@ -322,7 +347,7 @@ struct ClientsInboxReader: View {
     await withTaskGroup(of: (String, Result<ChatValue, Error>).self) { group in
       for (key, path) in paths {
         group.addTask { [api] in
-          do { return (key, .success(try await api.get(path))) }
+          do { return (key, .success(try await api.get(path, forceNetwork: true))) }
           catch { return (key, .failure(error)) }
         }
       }
@@ -335,7 +360,8 @@ struct ClientsInboxReader: View {
         case .failure(let error):
           context[key] = nil
           let optional = ["service-requests", "records", "outreach", "outbox"].contains(key)
-          contextErrors[key] = optional && inboxAccessLost(error) ? nil : error.localizedDescription
+          // Without presence the picker still works; everyone reads as offline, as on the web.
+          contextErrors[key] = key == "presence" || optional && inboxAccessLost(error) ? nil : inboxReason(error)
         }
         if key == "endpoints" { reconcileFirstDeliveries() }
       }
@@ -350,9 +376,24 @@ struct ClientsInboxReader: View {
       do {
         let state = try ClientsInboxFirstDelivery.reconcile(api: api, id: id, endpoint: endpoint, messages: messages)
         if !state.isEmpty { first[endpoint.id] = state }
-      } catch { contextErrors["first-delivery"] = error.localizedDescription }
+      } catch { contextErrors["first-delivery"] = inboxReason(error) }
     }
     firstDeliveries = first
+  }
+
+  @MainActor private func refreshEarlierPages(revision: ClientsGrant, generation: UUID) async {
+    var updatedByID: [String: ChatValue] = [:]
+    for pageCursor in earlierCursors {
+      guard !Task.isCancelled, generation == readGeneration, grant == revision, api.isActive else { return }
+      if let page = try? await api.get(inboxPath(base + "/messages", ["before": pageCursor]), forceNetwork: true) {
+        for item in page["messages"].items where !item.id.isEmpty {
+          updatedByID[item.id] = item
+        }
+      }
+    }
+    guard !updatedByID.isEmpty, generation == readGeneration, grant == revision else { return }
+    let refreshed = earlier.map { updatedByID[$0.id] ?? $0 }
+    if refreshed != earlier { earlier = refreshed }
   }
 
   @MainActor private func loadEarlier() async {
@@ -364,9 +405,10 @@ struct ClientsInboxReader: View {
     do {
       let page = try await api.get(inboxPath(base + "/messages", ["before": before]))
       guard grant == revision, admitted, cursor == before, conversation != .null else { return }
+      if !before.isEmpty && !earlierCursors.contains(before) { earlierCursors.append(before) }
       let ids = Set(earlier.map(\.id))
       earlier = page["messages"].items.filter { !ids.contains($0.id) } + earlier
       cursor = page["nextCursor"].text
-    } catch { if grant == revision && admitted { self.error = error.localizedDescription } }
+    } catch { if grant == revision && admitted { self.error = inboxReason(error) } }
   }
 }

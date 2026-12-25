@@ -4,9 +4,11 @@ import {
   listBoards,
   listProjectsForUser,
   listTeamsForOrganization,
+  ProjectAbbreviationTakenError,
   ProjectValidationError,
   UoaBoundOrganizationError,
 } from '@nessie/team-admin'
+import { ProjectAbbreviationSchema } from '@nessie/schemas'
 import { z } from 'zod'
 
 import { resolveRunLiveEntitlements } from '../run-live-authority.js'
@@ -112,6 +114,7 @@ export const runProjectListTool = async (
   const matches = projects.filter((project) => {
     if (!needle) return true
     if (project.name.toLowerCase().includes(needle)) return true
+    if (project.abbreviation?.toLowerCase() === needle) return true
     return teams.some(
       (team) =>
         (team.projectIds ?? []).includes(project.id) && team.name.toLowerCase().includes(needle),
@@ -126,7 +129,8 @@ export const runProjectListTool = async (
     const teamText = projectTeams.length === 0
       ? 'no teams yet — a channel needs one'
       : projectTeams.map(formatTeamRef).join(', ')
-    return `- ${formatProjectMarkdownLink(project)} | teams: ${teamText}`
+    return `- ${formatProjectMarkdownLink(project)} | teams: ${teamText}${
+      project.abbreviation ? ` | ticket keys: ${project.abbreviation}` : ''}`
   })
 
   const empty = needle
@@ -145,6 +149,7 @@ export const runProjectListTool = async (
 // named, and a named one is still checked there.
 const ProjectCreateInputSchema = z.object({
   name: z.string().min(1, 'name is required.'),
+  abbreviation: ProjectAbbreviationSchema.optional(),
   teamId: z.string().uuid().optional(),
 })
 
@@ -169,6 +174,7 @@ export const runProjectCreateTool = async (
     project = await createProjectForUser(context.prisma, {
       resolveLiveEntitlements: liveEntitlements,
       name: args.name,
+      ...(args.abbreviation ? { abbreviation: args.abbreviation } : {}),
       organizationId: member.organizationId,
       selectedTeamId: member.teamId,
       teamId,
@@ -177,7 +183,9 @@ export const runProjectCreateTool = async (
   } catch (error) {
     // The route turns this into a 400; the message is already written for a
     // person, so it travels to the model as it is.
-    if (error instanceof ProjectValidationError) throw new Error(error.message)
+    if (error instanceof ProjectValidationError || error instanceof ProjectAbbreviationTakenError) {
+      throw new Error(error.message)
+    }
     throw error
   }
 
@@ -200,6 +208,7 @@ export const runProjectCreateTool = async (
     outputPreview: [
       `Created project ${formatProjectMarkdownLink(project)}`
       + ` in team ${formatTeamRef(team ?? { id: teamId, name: 'team' })}`,
+      ...(project.abbreviation ? [`Its ticket keys start with ${project.abbreviation}, as in ${project.abbreviation}-1.`] : []),
       'You are its only member — nobody else was added. Anyone you add later has the same rights in it as you.',
       'It already has its own #general channel, and its board:',
       ...boards.flatMap((board) => formatBoardStructureLines({ ...board, projectId: project.id })),

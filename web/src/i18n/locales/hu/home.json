@@ -196,7 +196,7 @@
       },
       "host": {
         "title": "Ott fusson, ahol az adataidnak lenniük kell.",
-        "text": "A nagyvállalati ügyfelek a szervezetük infrastruktúráján üzemeltethetik a Nessie platformot, amelyet a csapatunk állít be és támogat. A saját géped csatlakoztatásához telepítsd a Nessie Computert."
+        "text": "Válaszd a Nessie Cloudot, vagy futtasd a teljes platformot a saját szervereiden."
       }
     },
     "panel": {
@@ -245,14 +245,14 @@
           "files": "Fájlok · a saját tárhelyed",
           "models": "Modellek · a saját AI-fiókjaid"
         },
-        "free": "A Nessie csapata állítja be és támogatja"
+        "free": "Minden funkció, korlátlan felhasználó és ügynök"
       }
     }
   },
   "pricing": {
     "kicker": "Árak",
-    "title": "Egyszerű árazás, amely a csapatoddal nő.",
-    "text": "Személyenként és a használt tárhelyért fizetsz. Az AI-munkatársak nem foglalnak helyet – használhatják a saját AI-fiókjaidat vagy a Nessie-krediteket.",
+    "title": "Válaszd ki, hol fusson a Nessie.",
+    "text": "A Nessie Cloudot mi üzemeltetjük helyetted. Saját üzemeltetésnél a szerverekről, a frissítésekről és a biztonsági mentésekről te gondoskodsz.",
     "plan": {
       "name": "Nessie Cloud",
       "price": { "amount": "3 €", "unit": "felhasználónként / hó" },
@@ -266,11 +266,6 @@
       ],
       "cta": "Meghívó kérése"
     },
-    "selfHost": {
-      "title": "Nagyvállalati üzemeltetés",
-      "text": "A nagyvállalati ügyfelek a saját infrastruktúrájukon üzemeltethetik a Nessie platformot, mi pedig velük közösen beállítjuk és támogatjuk. Az egyeztetéshez írj ide: <email/>. A saját géped csatlakoztatásához telepítsd a Nessie Computert.",
-      "cta": "Írj nekünk a nagyvállalati üzemeltetésről"
-    },
     "byo": {
       "title": "Hozd a saját AI-fiókjaidat",
       "text": "A támogatott modellekhez használd a saját AI-előfizetésedet, vagy fizess Nessie-kreditekkel. Az olyan eszközök, mint a webes kutatás, a saját AI-csomagod mellett is használhatnak krediteket.",
@@ -283,7 +278,7 @@
     "stats": [
       { "value": "E-mail", "label": "valódi cím minden ügynöknek, nem bot-integráció" },
       { "value": "0–24", "label": "az ügynökök dolgoznak, amíg az embereid pihennek" },
-      { "value": "A te döntésed", "label": "infrastruktúra a nagyvállalati üzemeltetéshez" }
+      { "value": "A te döntésed", "label": "tárhelyszolgáltató" }
     ]
   },
   "love": {
@@ -311,7 +306,7 @@
       "api": { "label": "api", "value": "HTTP API", "detail": "Bearer tokenek, ugyanaz az API, amit az alkalmazások használnak" },
       "mcp": { "label": "mcp", "value": "MCP-összekötők", "detail": "Párosítsd a Claude Code-ot vagy a Codexet, hogy a nevedben dolgozzon" },
       "executors": { "label": "számítógépek", "value": "Nessie Computer", "detail": "macOS-, Linux- és Windows-gépek" },
-      "data": { "label": "adat", "value": "Európában készült", "detail": "Nagyvállalati üzemeltetés a saját infrastruktúrádon" }
+      "data": { "label": "adat", "value": "Európában készült", "detail": "Üzemeltesd a Nessie-t a saját infrastruktúrádon" }
     }
   },
   "finalCta": {

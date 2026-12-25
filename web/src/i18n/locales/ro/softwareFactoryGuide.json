@@ -265,7 +265,7 @@
       "Cine poate îmbina este stabilit de regulile depozitului dumneavoastră și de instrucțiunile de livrare pe care le dați CTO-ului. Nessie nu ocolește protecția ramurilor.",
       "Controlul de staging compară versiunea raportată de staging cu cea care se aprobă. Are nevoie de o adresă de staging în politica de livrare a spațiului de lucru; eliminați pasul dacă nu aveți un site de staging.",
       "Dacă o verificare live eșuează după o lansare, tichetul revine la <strong>În lucru</strong> cu motivul. După o lansare nouă, alegeți <strong>Verifică din nou</strong>.",
-      "Fluxurile de lucru rulează pe Nessie găzduit. Instalați pe mașinile dumneavoastră doar aplicația Nessie Computer. Rularea platformei Nessie pe propria infrastructură este un acord enterprise separat."
+      "Fluxurile de lucru rulează pe Nessie Cloud sau pe platforma pe care o găzduiți. Pentru a conecta o mașină, instalați pe ea Nessie Computer."
     ]
   }
 }

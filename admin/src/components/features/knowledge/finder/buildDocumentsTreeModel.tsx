@@ -423,5 +423,4 @@ export const buildDocumentsTreeModel = (input: DocumentsTreeInput): SidebarMenuM
   return { ...frame, groups }
 }
 
-export { buildProjectDocumentsChildren, type ProjectDocumentsInput } from './buildProjectDocumentsChildren'
 export { documentsTreeIcon } from './documents-tree-rows'

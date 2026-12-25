@@ -6,7 +6,8 @@
       "items": [
         "Iftaħ <strong>Dokumenti</strong> fil-kolonna tax-xellug, mur għal folder u iftaħ spreadsheet. Spreadsheets għandhom ikona tal-grilja.",
         "F’proġett, iftaħ <strong>Dokumenti</strong> fil-menu tal-proġett.",
-        "Il-bar fil-qiegħ ta’ spreadsheet miftuħ fih l-azzjonijiet tiegħu: sort, filter, find, <strong>Issejvja verżjoni</strong>, <strong>Storja</strong>, <strong>Esporta</strong> u <strong>Skrin sħiħ</strong>."
+        "Il-bar fil-qiegħ ta’ spreadsheet miftuħ fih l-azzjonijiet tiegħu: sort, filter, find, <strong>Issejvja verżjoni</strong>, <strong>Storja</strong>, <strong>Esporta</strong> u <strong>Skrin sħiħ</strong>.",
+        "Fl-apps għal iPhone, iPad u Android, il-barra taħt il-grilja fiha <strong>Annulla</strong>, <strong>Erġa’ għamel</strong>, <strong>Formatta</strong>, <strong>Ċelluli, ringieli u kolonni</strong>, <strong>Filtru</strong>, <strong>Fittex</strong> u <strong>Folji</strong>. <strong>Ordna…</strong>, <strong>Esporta l-ispreadsheet</strong>, <strong>Issejvja verżjoni</strong> u <strong>Dettalji u storja</strong> jinsabu fil-menu fuq fil-lemin."
       ]
     },
     "create": {
@@ -36,14 +37,16 @@
         "<strong>Ordna.</strong> Agħżel firxa u agħfas <strong>Ordna…</strong>. Ordna skont kolonna waħda jew aktar, u agħmel tikka f’<strong>Id-dejta għandha ringiela tal-intestatura</strong> biex l-intestaturi jibqgħu fuq nett.",
         "<strong>Filtru.</strong> <strong>Filtru</strong> iżid filtru f’kull kolonna. Iffiltra skont il-valuri li tikkontrolla, jew skont kundizzjoni bħal <strong>Akbar minn</strong> jew <strong>It-test fih</strong>. Il-linja ta’ fuq il-grilja telenka l-filtri li qed jintużaw; <strong>Neħħi kollox</strong> ineħħihom.",
         "<strong>Fittex u ibdel.</strong> Ifittex f’dan is-sheet, fis-sheets kollha jew f’firxa, b’għażliet biex taqbel l-ittri kbar u ż-zgħar, taqbel iċ-ċelluli sħaħ, tfittex ġewwa formulas jew tuża regular expressions.",
-        "<strong>Skrin sħiħ.</strong> Timla t-tieqa bil-grilja."
+        "<strong>Skrin sħiħ.</strong> Timla t-tieqa bil-grilja.",
+        "<strong>Fuq mowbajl jew tablet.</strong> Fl-apps, tektek fuq ċellula biex tagħżilha u erġa’ tektek fuqha biex teditjaha. Iġbed il-mankijiet tondi biex tagħżel firxa, jew tektek fuq intestatura għal ringiela jew kolonna sħiħa. Waqt li tkun qed tikteb formula, jekk tektek fuq ċellula jiddaħħal l-indirizz tagħha. Biex tbiddel il-wisa’ ta’ kolonna, agħżel il-kolonna u iġbed il-manku fuq l-intestatura tagħha."
       ]
     },
     "together": {
       "title": "Ħdem fih flimkien",
       "text": [
         "Kulħadd bl-ispreadsheet miftuħ jara l-bidliet ta’ xulxin kif iseħħu, u jara min jinsab fih fil-parti ta’ fuq. Jekk tonqos il-konnessjoni tiegħek, tista’ tibqa’ tittajpja. Nessie tibgħat l-editji fil-kju tiegħek meta terġa’ tkun online.",
-        "Jekk xi ħadd imexxi jew iħassar ringieli waqt li edit ikun qed jistenna, Nessie tipprova tapplikah fil-post it-tajjeb. Jekk tirrapporta li edit ma setax jerġa’ jiġi applikat, iċċekkja r-ringieli affettwati qabel terġa’ ddaħħlu."
+        "Jekk xi ħadd imexxi jew iħassar ringieli waqt li edit ikun qed jistenna, Nessie tipprova tapplikah fil-post it-tajjeb. Jekk tirrapporta li edit ma setax jerġa’ jiġi applikat, iċċekkja r-ringieli affettwati qabel terġa’ ddaħħlu.",
+        "Fl-apps, żomm Nessie miftuħ sakemm jintbagħtu l-bidliet li qed jistennew: jekk tagħlqu waqt li tkun offline, jintilfu. Għandek bżonn konnessjoni biex iżżid, tħassar jew tmexxi ringieli, kolonni u folji, tibdel l-isem ta’ folja jew tidduplikaha, u biex tordna, tiffiltra, tfittex u tikkopja ċelluli."
       ]
     },
     "versions": {
@@ -66,7 +69,7 @@
       ],
       "after": [
         "Fil-workbook Excel, ringieli moħbija minn filtru jibqgħu moħbija. Il-workbook ma jżommx ir-regoli tal-filtru.",
-        "Fl-app tat-telefon installata, segwi l-<downloads>istess passi ta’ ssejvjar bħal għal downloads oħra tad-Dokumenti</downloads>."
+        "Fl-apps għal iPhone, iPad u Android, <strong>Esporta l-ispreadsheet</strong> jinsab fil-menu fuq fil-lemin tal-ispreadsheet miftuħ."
       ]
     },
     "agents": {
@@ -78,6 +81,7 @@
     "good": {
       "title": "Affarijiet utli li jridu jkunu magħrufa",
       "items": [
+        "Fl-apps, <strong>Annulla</strong> ireġġa’ lura biss il-bidliet tiegħek li għamilt f’app. Bidliet li għamilt f’browser tannullahom hemmhekk jew permezz ta’ <strong>Storja</strong>.",
         "Iċ-ċelluli mgħaqqda minn fajl importat jinżammu fil-fajl imma ma jidhrux bħala mgħaqqda. Data validation, kummenti fuq iċ-ċelluli, charts, stampi u pivot tables għadhom ma jiġux appoġġjati.",
         "Spreadsheet isegwi l-aċċess tal-folder fejn jinsab, bħal kull dokument ieħor. Ara <documents>Min jista’ jara x’</documents>.",
         "Bidla f’spreadsheet ma tqajjamx aġent li jara l-folder għal bidliet."

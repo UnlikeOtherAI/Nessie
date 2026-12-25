@@ -4,13 +4,15 @@
     "news": {
       "title": "Nessie haberleri ve sürüm notları",
       "text": [
-        "Hesap menünüzü açıp <strong>Haberler</strong>’i seçin. Okunmamış haberler önce gösterilir. Okunmamış haber yoksa <strong>Sürüm notları</strong> açılır. Nelerin değiştiğini görmek için bir sürümü genişletin. Eski sürümler için <strong>Daha fazla yükle</strong>’yi seçin."
+        "Hesap menünüzü açıp <strong>Haberler</strong>’i seçin. Okunmamış haberler önce gösterilir. Okunmamış haber yoksa <strong>Sürüm notları</strong> açılır. Nelerin değiştiğini görmek için bir sürümü genişletin. Eski sürümler için <strong>Daha fazla yükle</strong>’yi seçin.",
+        "iPhone, iPad ve Android’de uygulama güncellendikten sonra cihazınızla ilgili değişiklikler bir kez görünür. Otomatik gösterimi anahtarla kapatabilirsiniz. Notları okumak veya otomatik gösterimi yeniden açmak için <strong>Haberler</strong> → <strong>Sürüm notları</strong> yolunu izleyin."
       ]
     },
     "where": {
       "title": "Nerede bulunur",
       "text": [
-        "Hesap menünüzü açın → <strong>Ayarlarınız</strong>."
+        "Hesap menünüzü açın → <strong>Ayarlarınız</strong>.",
+        "iOS ve Android’de <strong>Yönetici</strong> bölümünü açmadan önce ekibinizi seçin. Bu seçeneği görmüyorsanız <strong>Diğer</strong> bölümüne bakın. Hangi ayarları değiştirebileceğinizi o ekipteki izinleriniz belirler."
       ],
       "items": [
         "<strong>Profil</strong> — nasıl göründüğünüz.",
@@ -24,6 +26,7 @@
       "title": "Nessie’nin görünümünü değiştirin",
       "items": [
         "Hesabınız için bir <strong>Tema</strong> seçmek üzere <strong>Ayarlarınız</strong> → <strong>Görünüm</strong> → <strong>Renkler</strong> bölümünü açın.",
+        "<strong>Classic</strong> teması telefonunuzun görünüm ayarına uyar: koyu modda arka plan kömür grisi, açık modda beyazdır.",
         "<strong>Stiller</strong> altında <strong>Metin boyutu</strong> veya <strong>Gezinme stili</strong> seçin. <strong>Klasik</strong>, bir ajanın konuşmalarını sohbetin yanında listeler. <strong>Ağaç</strong>, bunları sol menüde ajanın altında listeler ve belgeleri ağaç olarak açar.",
         "Uygulama destekliyorsa <strong>Uygulama simgesi</strong> ayarını <strong>Stiller</strong> altında değiştirin.",
         "Nessie’nin dilini değiştirmek için hesap menünüzü açın ve <strong>Dil</strong> seçeneğini seçin."

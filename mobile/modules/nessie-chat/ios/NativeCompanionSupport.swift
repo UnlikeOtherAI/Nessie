@@ -10,12 +10,22 @@ struct CompanionFile: Identifiable {
 
   /// Writes `data` under `name`, with the last path component only so a server-chosen name cannot escape.
   static func make(_ data: Data, name: String) throws -> CompanionFile {
+    let file = try destination(name: name)
+    do {
+      try data.write(to: file.url, options: .atomic)
+      return file
+    } catch {
+      file.remove()
+      throw error
+    }
+  }
+
+  static func destination(name: String) throws -> CompanionFile {
     let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     let last = (name as NSString).lastPathComponent
     let safe = last.isEmpty || last == "." || last == ".." ? "file" : last
     let url = folder.appendingPathComponent(safe)
-    try data.write(to: url, options: .atomic)
     return CompanionFile(folder: folder, url: url)
   }
 

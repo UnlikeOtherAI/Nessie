@@ -6,7 +6,7 @@
   },
   "baseUrl": {
     "heading": "Basis-URL",
-    "origin": "Nessie Cloud serveert de API op https://api.nessie.works. Zelf hosten van het platform is bedoeld voor zakelijke klanten; de basis-URL is de oorsprong waarop hun implementatie de API serveert — de beheerder stelt die in als <code>NESSIE_API_PUBLIC_URL</code>, en dezelfde waarde gebruikt de API wanneer die zelf een absolute URL moet maken. Op de instantie die wij draaien, is dat <code>https://api.nessie.works</code>; een ontwikkelinstantie die je met <code>pnpm dev</code> start, antwoordt op <code>http://localhost:5454</code>.",
+    "origin": "Nessie Cloud gebruikt <code>https://api.nessie.works</code>. Als je zelf host, gebruik je het API-adres dat in <code>NESSIE_API_PUBLIC_URL</code> is ingesteld. Het standaardadres voor <code>pnpm dev</code> is <code>http://localhost:5454</code>.",
     "cors": "De webapp van de admin heeft een andere oorsprong dan de API, daarom gelden voor browserclients een CORS-toegestane lijst (<code>NESSIE_CORS_ORIGINS</code>). Verzoeken van een script of een server hebben geen oorsprong om te controleren en zijn daar niet door geraakt."
   },
   "auth": {
@@ -16,7 +16,7 @@
     "getting": {
       "heading": "Een token krijgen",
       "session": "<code>POST /api/auth/session</code> maakt een sessie aan. Het antwoord bevat het toegangstoken en de identiteit van de aanroeper, en zet het verlengtoken als een apart HTTP-only cookie.",
-      "modes": "Gebruik de geconfigureerde identiteitsprovider bij gehoste en enterprise-implementaties. In de lokale modus accepteert Nessie alleen e-mailadres en wachtwoord voor een lokaal account in een organisatie zonder externe identiteitskoppeling."
+      "modes": "Gebruik de geconfigureerde identiteitsprovider bij cloudimplementaties en zelfgehoste implementaties. In de lokale modus accepteert Nessie alleen e-mailadres en wachtwoord voor een lokaal account in een organisatie zonder externe identiteitskoppeling."
     },
     "sso": {
       "heading": "Aanmelden via een identiteitsprovider",
@@ -43,7 +43,7 @@
   "firstRequest": {
     "title": "Je API-verbinding controleren",
     "text": [
-      "Probeer het openbare health-endpoint om de API-host te controleren voordat je een token verstuurt. Vervang bij enterprise-hosting de API-host door die van je implementatie."
+      "Probeer het openbare health-endpoint om de API-host te controleren voordat je een token verstuurt. Als je zelf host, vervang je de API-host door die van je implementatie."
     ],
     "after": [
       "Roep na het inloggen <code>GET /api/auth/me</code> aan met je bearer-sessietoken en controleer de geretourneerde identiteit en het team voordat je teamgegevens leest of schrijft. Bewaar het bearer-token en de vernieuwingscookie in de privéopslag van je client. Gebruik voor een AI-app die MCP gebruikt <mcp>MCP en verbonden tools</mcp>."

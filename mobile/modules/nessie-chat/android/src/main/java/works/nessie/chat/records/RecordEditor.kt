@@ -10,18 +10,6 @@ import java.util.Locale
 import java.util.UUID
 import works.nessie.ui.*
 
-internal fun recordFieldDisplay(value: Any?, field: JSONObject = JSONObject()): String = when (value) {
-    null, JSONObject.NULL -> ""
-    is JSONArray -> (0 until value.length()).map { recordFieldDisplay(value.opt(it), field) }
-        .filter { it.isNotEmpty() }.joinToString(", ")
-    is JSONObject -> when (field.text("type")) {
-        "personal_name" -> listOf("first", "middle", "last").map(value::text).filter { it.isNotEmpty() }.joinToString(" ")
-        "reference" -> value.clientsLabel().ifEmpty { value.text("recordId") }
-        else -> value.toString()
-    }
-    else -> field.rows("options").firstOrNull { it.opt("value") == value }?.clientsLabel() ?: value.toString()
-}
-
 @Composable
 internal fun RecordEditor(
     session: PageSession,
@@ -32,10 +20,17 @@ internal fun RecordEditor(
     initialValues: JSONObject = JSONObject(),
     draftContext: String = "",
     afterSaveFailure: String? = null,
+    expectedAuthority: JSONObject? = null,
     onSaved: suspend (String, String) -> Unit,
 ) {
     val read = readPage(session.route.owner to scope.base, actions.version) {
-        session.get(scope.base + "/schema").also { require(scope.accepts(it)) }
+        session.get(scope.base + "/schema").also {
+            require(scope.accepts(it))
+            if (expectedAuthority != null) {
+                require(it.text("authorityId") == expectedAuthority.obj("binding").text("authorityId") &&
+                    it.text("authorityVersion") == expectedAuthority.obj("provenance").text("authorityVersion"))
+            }
+        }
     }
     ClientsRead(session, read, actions, session.records("fields.loadFailed")) { schema ->
         val objectId = schema.text("objectId")
@@ -51,9 +46,17 @@ internal fun RecordEditor(
         var persistenceError by remember(store) { mutableStateOf(false) }
         val redacted = record?.optJSONArray("redactedKeys")
         val hidden = (0 until (redacted?.length() ?: 0)).map { redacted?.optString(it) }.toSet()
-        val fields = schema.rows("fields").filter {
-            it.text("key") !in hidden && !it.optBoolean("readOnly") && it.text("type") != "unsupported"
+        fun locked(field: JSONObject) =
+            field.optBoolean("readOnly") || (record != null && field.optBoolean("immutableOnUpdate"))
+        val shown = recordShownFields(schema, { record?.obj("values")?.isNull(it.text("key")) == false }, record != null)
+        val fields = shown.filter { it.text("key") !in hidden && !it.optBoolean("readOnly") }
+        val layout = recordLayout(schema, shown) {
+            val name = it.text("key")
+            record?.obj("values")?.isNull(name) == false || initialValues.has(name)
         }
+        var problems by remember(store) { mutableStateOf(mapOf<String, String>()) }
+        var showMore by remember(store) { mutableStateOf(false) }
+        var reconnect by remember(store) { mutableStateOf(false) }
         val changes = remember(store) {
             val values = attempt?.obj("values") ?: recovery.obj("values")
             mutableStateMapOf<String, Any?>().apply {
@@ -73,7 +76,8 @@ internal fun RecordEditor(
                 catch (_: Exception) { persistenceError = true }
             }
         }
-        if (persistenceError || attempt != null) PageNote(session.records("create.keepOpen"))
+        if (persistenceError) PageNote(session.records("create.keepOpen"))
+        if (attempt != null && actions.busy == null) PageNote(session.records("create.recovery"))
         val canSave = if (record == null) schema.optBoolean("canCreate", true) else record.opt("version") != null
         fun fieldValue(field: JSONObject): Any? {
             val key = field.text("key")
@@ -84,9 +88,25 @@ internal fun RecordEditor(
             return if (field.text("type") == "personal_name") clientsBody("first" to initialName) else initialName
         }
         fun submit(continueToken: String = "") {
-            val invalid = session.records("fields.invalidValue")
-            var failure = invalid
-            actions.submitRecovering("record", { failure }) {
+            var failure = ""
+            reconnect = false
+            if (attempt == null && continueToken.isEmpty()) {
+                problems = fields.filter { field ->
+                    !locked(field) && (record == null || changes.containsKey(field.text("key"))) &&
+                        !recordValid(field, fieldValue(field))
+                }.associate { field ->
+                    val empty = fieldValue(field).let { it == null || it == JSONObject.NULL }
+                    field.text("key") to session.records(if (empty) "fields.requiredValue" else "fields.invalidValue")
+                }
+                if (problems.isNotEmpty()) {
+                    if (layout.primary.none { it.text("key") in problems }) showMore = true
+                    return
+                }
+            }
+            actions.submitRecovering("record", { error ->
+                reconnect = (error as? PageFailure)?.detail?.text("code") == "CRM_UNAUTHORIZED"
+                failure.ifEmpty { session.recordsFailure(error) }
+            }) {
                 val values = JSONObject()
                 fields.forEach { field ->
                     val key = field.text("key")
@@ -123,84 +143,45 @@ internal fun RecordEditor(
                     val id = record?.id ?: response.text("recordId")
                     require(segment(id).isNotEmpty())
                     if (record == null) store.clear()
-                    failure = afterSaveFailure ?: invalid
+                    failure = afterSaveFailure.orEmpty()
                     onSaved(id, objectId)
                 }
             }
         }
+        @Composable fun row(field: JSONObject) {
+            val name = field.text("key")
+            val frozen = attempt != null || actions.busy == "record"
+            RecordFormField(session, actions, scope, field, fieldValue(field)?.takeUnless { it == JSONObject.NULL },
+                locked = frozen || locked(field), restricted = name in hidden, error = problems[name]) {
+                changes[name] = it ?: JSONObject.NULL
+                problems = problems - name
+            }
+        }
         if (result == null) {
-            fields.forEach { field ->
-                if (attempt == null && actions.busy != "record") {
-                    RecordField(session, actions, scope, field, fieldValue(field)) { changes[field.text("key")] = it ?: JSONObject.NULL }
-                } else NessieListRow(field.clientsLabel(), subtitle = recordFieldDisplay(fieldValue(field), field))
+            if (reconnect) ClientsLink(session.records("fields.reconnect")) { session.open("/admin/apps/deep-crm") }
+            if (problems.isNotEmpty()) PageNote(session.records("profiles.invalidValues"))
+            layout.primary.forEach { row(it) }
+            if (layout.more.isNotEmpty()) {
+                NessieDisclosure(session.records("profiles.moreFields"), showMore, { showMore = it }) {
+                    layout.more.forEach { group ->
+                        if (group.label.isNotEmpty()) PageNote(group.label)
+                        group.fields.forEach { row(it) }
+                    }
+                }
             }
             PageButton(session.records("fields.save"), canSave && actions.busy == null) { submit() }
+            if (record == null && (attempt != null || changes.isNotEmpty())) {
+                PageButton(session.records("create.discardDraft"), actions.busy == null) {
+                    actions.submit("discard", session.records("create.keepOpen")) {
+                        store.clear()
+                        attempt = null
+                        changes.clear()
+                        problems = emptyMap()
+                    }
+                }
+            }
         } else {
             RecordOutcome(session, actions, result!!) { submit(it) }
-        }
-    }
-}
-
-@Composable
-private fun RecordField(
-    session: PageSession, actions: PageActions, scope: ClientsRecordScope,
-    field: JSONObject, value: Any?, change: (Any?) -> Unit,
-) {
-    val label = field.clientsLabel()
-    val type = field.text("type")
-    val multiple = field.optBoolean("multiple")
-    when {
-        multiple && type != "reference" -> {
-            val items = value as? JSONArray ?: JSONArray()
-            val itemField = JSONObject(field.toString()).put("multiple", false)
-            for (index in 0 until items.length()) {
-                key(index) {
-                    RecordField(session, actions, scope, itemField, items.opt(index)) {
-                        change(JSONArray(items.toString()).put(index, it ?: JSONObject.NULL))
-                    }
-                    PageButton(session.records("fields.remove")) { change(JSONArray(items.toString()).apply { remove(index) }) }
-                }
-            }
-            PageButton(session.records("fields.addAnother")) { change(JSONArray(items.toString()).put(JSONObject.NULL)) }
-        }
-        type == "reference" -> RecordReferenceField(session, actions, scope, field, value, change)
-        type in listOf("date", "datetime") && !multiple -> RecordDate(session, label, type == "date", value, change)
-        type == "hours" && !multiple -> RecordHours(session, label, value as? JSONObject, change)
-        type == "json" && !multiple -> RecordJson(session, label, field.obj("config").obj("schema"), value, change)
-        type == "boolean" && !multiple -> NessieSwitchRow(label, value == true, { change(it) })
-        type == "select" && !multiple -> {
-            val options = field.rows("options")
-            ClientsPicker(label, value?.toString(), options.map { it.optString("value") to it.clientsLabel() }) { key ->
-                change(options.firstOrNull { it.optString("value") == key }?.opt("value"))
-            }
-        }
-        type in listOf("personal_name", "currency", "location") && !multiple -> {
-            val name = value as? JSONObject ?: JSONObject()
-            val members = when (type) {
-                "personal_name" -> listOf("first", "last") + if (name.has("full")) listOf("full") else emptyList()
-                "currency" -> listOf("amount", "currency")
-                else -> listOf("line1", "line2", "city", "postal", "region", "country") +
-                    if (name.has("lat") || name.has("lng")) listOf("lat", "lng") else emptyList()
-            }
-            members.forEach { part ->
-                ClientsField(session.records("profiles.members.$part"), recordFieldDisplay(name.opt(part))) { input ->
-                    val updated = JSONObject(name.toString())
-                    if (input.isBlank()) updated.remove(part)
-                    else updated.put(part, if (part in listOf("lat", "lng")) input.toDoubleOrNull() ?: input else input)
-                    change(updated.takeIf { it.length() > 0 })
-                }
-            }
-        }
-        else -> {
-            var draft by remember(value) { mutableStateOf(recordFieldDisplay(value)) }
-            ClientsField(label, draft) { text ->
-                draft = text
-                change(when {
-                    text.isBlank() -> JSONObject.NULL
-                    type == "number" -> text.toDoubleOrNull()?.takeIf(Double::isFinite) ?: text
-                    else -> text
-                })
-            }
         }
     }
 }
@@ -296,7 +277,7 @@ internal fun RecordLifecycleActions(
 
 
 @Composable
-private fun RecordReferenceField(
+internal fun RecordReferenceField(
     session: PageSession, actions: PageActions, scope: ClientsRecordScope,
     field: JSONObject, value: Any?, change: (Any?) -> Unit,
 ) {

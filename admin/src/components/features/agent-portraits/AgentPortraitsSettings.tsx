@@ -33,7 +33,7 @@ const KEYS = [SETTING_KEYS.agentAvatarStyle]
  * replaces the whole row. After the style changes, what a redraw would do has
  * changed with it, so the offer is read again and brought into view once.
  */
-export const AgentPortraitsSettings = () => {
+export const useAgentPortraitSettings = () => {
   const canManage = useIsOrganizationAdmin()
   // The session says at once whether there is a team; its name arrives with the team list.
   const teamId = useAuthSession().me?.context.teamId ?? null
@@ -88,26 +88,36 @@ export const AgentPortraitsSettings = () => {
     await afterStyleChange()
   }
 
+  const level = levelSettings.data ? {
+    lockedHere: setting?.lockedHere ?? false,
+    lockReason: scopedSettingLockReason(setting),
+    setAt: setting?.setAtScope ?? null,
+    style: portraitStyleInForce(setting),
+  } : null
+  const owner = teamId ? { kind: 'team' as const, name: team?.name ?? null } : { kind: 'organisation' as const }
+  const onRedraw = () => startRedraw.mutate(undefined, { onSuccess: setStarted })
+  return { canManage, contacts, levelSettings, level, changeLevel, changeOrganisation, organisation, owner,
+    changed, startRedraw, onRedraw, started, redraw }
+}
+
+export const AgentPortraitsSettings = () => {
+  const { canManage, contacts, levelSettings, level, changeLevel, changeOrganisation, organisation, owner,
+    changed, startRedraw, onRedraw, started, redraw } = useAgentPortraitSettings()
   return (
     <PortraitStylePanel
       canManage={canManage}
       contacts={contacts}
       failed={levelSettings.isError}
-      level={levelSettings.data ? {
-        lockedHere: setting?.lockedHere ?? false,
-        lockReason: scopedSettingLockReason(setting),
-        setAt: setting?.setAtScope ?? null,
-        style: portraitStyleInForce(setting),
-      } : null}
+      level={level}
       onLevelChange={changeLevel}
       onOrganisationChange={changeOrganisation}
       organisation={organisation}
-      owner={teamId ? { kind: 'team', name: team?.name ?? null } : { kind: 'organisation' }}
+      owner={owner}
       redraw={(
         <PortraitRedrawOffer
           announce={changed}
           failed={startRedraw.isError}
-          onRedraw={() => startRedraw.mutate(undefined, { onSuccess: setStarted })}
+          onRedraw={onRedraw}
           started={started}
           starting={startRedraw.isPending}
           summary={redraw.data ?? null}

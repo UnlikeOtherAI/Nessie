@@ -69,7 +69,8 @@
     "after": [
       "De indeling wordt aan het eind van elke verplaatsing of formaatwijziging opgeslagen: de regel onder de titel zegt <strong>Opslaan…</strong>, daarna <strong>Opgeslagen</strong>. <strong>Klaar</strong> sluit alleen het bewerken af, dus er is niets op te slaan of weg te gooien. Heeft iemand anders het dashboard gewijzigd terwijl jij de indeling aanpaste, dan zegt de regel <strong>Zojuist bijgewerkt door iemand anders</strong> en laadt het dashboard opnieuw met hun wijziging.",
       "Een dashboard houdt een aparte indeling aan voor brede, middelgrote en telefoonschermen. Je past degene aan waar je naar kijkt.",
-      "Een dashboard dat naast een gesprek is geopend, wordt op dezelfde manier ingedeeld, met <strong>Indeling bewerken</strong> en <strong>Klaar</strong>."
+      "Een dashboard dat naast een gesprek is geopend, wordt op dezelfde manier ingedeeld, met <strong>Indeling bewerken</strong> en <strong>Klaar</strong>.",
+      "Ook in de telefoon- en tabletapps kun je een dashboard indelen: kies <strong>Bewerken</strong> in het menu rechtsboven en sleep een widget aan zijn greep, of gebruik de opties voor verplaatsen en grootte in zijn menu. Een telefoon toont één kolom, waarin je de volgorde en hoogte van widgets wijzigt; op een breder scherm kun je ook de breedte wijzigen en widgets naast elkaar zetten."
     ]
   },
   "addWidget": {
@@ -86,7 +87,7 @@
       "Kies <strong>Widget toevoegen</strong>. De widget verschijnt onderaan het dashboard; sleep hem naar de plek waar hij hoort."
     ],
     "after": [
-      "Het paneel voegt een widget toe in zijn eenvoudigste vorm en gebruikt bronnen die al bestaan. Om een nieuwe bron te koppelen, een widget te wijzigen of te verwijderen, of een vergelijking met een eerdere periode toe te voegen, een trendlijn op een kaart, kolommen in plaats van een lijn, of statuschips in een tabel, vraag je het aan Dashboard Designer."
+      "Het paneel voegt een widget toe in zijn eenvoudigste vorm en gebruikt bronnen die al bestaan. Om een nieuwe bron te koppelen, een widget te wijzigen of te verwijderen, of een vergelijking met een eerdere periode toe te voegen, een trendlijn op een kaart, kolommen in plaats van een lijn, of statuschips in een tabel, vraag je het aan Dashboard Designer. In de telefoon- en tabletapps kun je een widget ook zelf wijzigen of verwijderen: kies tijdens het bewerken van het dashboard <strong>Bewerken</strong> of <strong>Verwijderen</strong> in het menu van de widget."
     ]
   },
   "upToDate": {
@@ -156,7 +157,7 @@
   "versions": {
     "title": "Controleren wat er op een dashboard is gewijzigd",
     "steps": [
-      "Open het dashboard en kies <strong>Geschiedenis</strong>.",
+      "Open het dashboard en kies <strong>Geschiedenis</strong>. Kies in de telefoon- en tabletapps <strong>Versies</strong> in het menu rechtsboven.",
       "Controleer bij <strong>Versies</strong> wanneer het dashboard is gewijzigd, wat er is gewijzigd en of een agent de wijziging heeft gemaakt."
     ],
     "after": [

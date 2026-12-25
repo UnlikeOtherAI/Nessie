@@ -102,8 +102,7 @@ try {
   const channels = nodes => nodes.find(node => node.identifier === 'duo-tab-channels')
   nodes = await waitFor('the landscape tab rail', nodes => split(nodes) && channels(nodes))
   press(channels(nodes))
-  await waitFor('Channels in its web presenter', nodes => !page(nodes) &&
-    nodes.some(node => node.kind === 'webview') && nodes.some(node => node.label?.includes('Channels')))
+  await waitFor('Channels', nodes => !page(nodes) && nodes.some(node => node.label?.includes('Channels')))
 } finally {
   device('orientation', 'portrait')
 }

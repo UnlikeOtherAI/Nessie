@@ -3,12 +3,30 @@ import Foundation
 
 enum ConversationListPart: Hashable {
   case ongoing, chats, ordinary
+  /// Workspace threads, folded apart beside a room.
+  case tickets, documents, events
 
-  func path(agent: String, channel: String, search: String, cursor: String?) -> String {
+  static let folds: [ConversationListPart] = [.tickets, .documents, .events]
+
+  /// The server's `work` filter for a fold.
+  var work: String? {
+    switch self {
+    case .tickets: "ticket"
+    case .documents: "document"
+    case .events: "event"
+    case .ongoing, .chats, .ordinary: nil
+    }
+  }
+
+  /// One history reaches all of the agent's rooms, so no room is named.
+  func path(agent: String, search: String, cursor: String?) -> String {
     var target = URLComponents()
     target.path = "/api/v1/agents/" + agent + "/conversations"
-    var query = [URLQueryItem(name: "channelId", value: channel)]
-    if self != .ordinary { query.append(.init(name: "bound", value: self == .ongoing ? "only" : "exclude")) }
+    var query: [URLQueryItem] = []
+    if self == .ongoing || self == .chats {
+      query.append(.init(name: "bound", value: self == .ongoing ? "only" : "exclude"))
+    }
+    if let work { query.append(.init(name: "work", value: work)) }
     if self == .ongoing { query.append(.init(name: "limit", value: "15")) }
     if !search.isEmpty { query.append(.init(name: "q", value: search)) }
     if let cursor { query.append(.init(name: "cursor", value: cursor)) }
@@ -27,10 +45,10 @@ struct ConversationPages {
   var retryAppend = false
   var settled: Bool { depth > 0 && !failed && !loading }
 
-  mutating func append(_ page: ChatValue, part: ConversationListPart, channel: String, agent: String) throws {
+  mutating func append(_ page: ChatValue, part: ConversationListPart, agent: String) throws {
     guard case .array(let items) = page["data"] else { throw URLError(.cannotParseResponse) }
     let eligible = items.filter {
-      !$0.id.isEmpty && $0["channel"].id == channel && $0["agentId"].text == agent
+      !$0.id.isEmpty && $0["agentId"].text == agent
         && (part != .ongoing || !$0["source"]["kind"].text.isEmpty)
     }
     var seen = Set(rows.map(\.id))
@@ -83,8 +101,11 @@ final class AgentConversationList: ObservableObject {
     let excluded = Set(ongoing.rows.map(\.id))
     return chats.rows.filter { !excluded.contains($0.id) }
   }
+  func fold(_ part: ConversationListPart) -> ConversationPages { sections[part] ?? ConversationPages() }
+  var running: Bool { sections.values.contains { $0.rows.contains { $0["activeRun"] != .null } } }
   var empty: Bool {
     chats.settled && (query?.split != true || ongoing.settled) && chats.rows.isEmpty && ongoing.rows.isEmpty
+      && (query?.split != false || ConversationListPart.folds.allSatisfy { fold($0).settled && fold($0).rows.isEmpty })
   }
 
   func stop() {
@@ -127,7 +148,11 @@ final class AgentConversationList: ObservableObject {
   func refresh(_ read: @escaping Read) async {
     guard let query, !Task.isCancelled else { return }
     async let plain: Void = load(query.split ? .chats : .ordinary, read: read)
-    if query.split { await load(.ongoing, read: read) }
+    if query.split {
+      await load(.ongoing, read: read)
+    } else {
+      for part in ConversationListPart.folds { await load(part, read: read) }
+    }
     await plain
   }
 
@@ -144,11 +169,11 @@ final class AgentConversationList: ObservableObject {
     do {
       let count = append ? 1 : max(1, before.depth)
       for _ in 0..<count {
-        let path = part.path(agent: query.agent, channel: query.channel, search: query.search, cursor: next.cursor)
+        let path = part.path(agent: query.agent, search: query.search, cursor: next.cursor)
         let page = try await read(path)
         guard request == revision else { return }
         try Task.checkCancellation()
-        try next.append(page, part: part, channel: query.channel, agent: query.agent)
+        try next.append(page, part: part, agent: query.agent)
         if next.cursor == nil { break }
       }
       next.failed = false

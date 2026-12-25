@@ -83,9 +83,23 @@ export const agentWorkingInTeamWhere = (teamId: string, viewer: TeamViewer): Pri
 })
 
 /**
+ * An agent an admin opened to the people of its team
+ * (docs/standards/agent-member-conversations.md). Each of them may start their
+ * own chat with it, so each reaches it without a room: the switch is the
+ * doorway. The row-level twin of `opensMemberConversations`.
+ */
+export const memberConversationAgentWhere = (): Prisma.AgentWhereInput => ({
+  agentKind: 'shared', memberConversations: true, parentAgentId: null, surfacePolicy: 'shared', visibility: 'team',
+})
+
+/**
  * Owners and admins can open a shared agent without a channel binding. The
  * selected team, deletion and private-owner restrictions still apply. Callers
  * opt in only after resolving the person's current organisation role.
+ *
+ * A person also reaches an agent opened to the team's people. The audience
+ * with no person (`buildTeamReadableAgentWhere`) is what a run may tell the
+ * whole team, and stays the agents working in a public room.
  */
 const buildAgentAudienceWhere = (
   input: Pick<VisibleAgentWhereInput, 'organizationId' | 'teamId'>,
@@ -114,7 +128,7 @@ const buildAgentAudienceWhere = (
             },
           },
         },
-        ...(person ? [buildOwnedAgentWhere(person)] : []),
+        ...(person ? [buildOwnedAgentWhere(person), memberConversationAgentWhere()] : []),
       ],
     } satisfies Prisma.AgentWhereInput]),
     person ? buildAgentVisibilityWhere(person) : { visibility: 'team' },

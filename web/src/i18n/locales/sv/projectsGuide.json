@@ -33,10 +33,45 @@
       "Det nya projektet har en tavla, <strong>Huvudtavla</strong>, med kolumnerna Att göra, Pågår, Granskning och Klar, och ärendetyperna Bugg, Funktion och Epic. Byt namn på eller ändra någon av dem; se <boards>Tavlor och ärenden</boards>."
     ]
   },
+  "kickoff": {
+    "title": "Planera ett nytt projekt med Förhör mig",
+    "text": [
+      "Ett projekt blir enklare att bygga när någon ställer de svåra frågorna först. Din CTO-agent, eller någon annan agent som kör projekt, kan intervjua dig och skriva ner svaren som dokument."
+    ],
+    "steps": [
+      "Öppna det nya projektet. <strong>Översikten</strong> visar kortet <strong>Planera projektet</strong>.",
+      "Välj <strong>Förhör mig</strong>. En konversation öppnas i projektets kanal, och agenten frågar hur långt du vill gå: produkt och arkitektur, eller bara produkt.",
+      "Svara på korten. Varje kort har några frågor, med föreslagna svar och vad varje svar skulle innebära. Välj ett, skriv ditt eget eller säg att du inte vet än.",
+      "Läs dokumenten som agenten skriver i projektets <strong>Dokument</strong>: <code>project-brief.md</code>, <code>decisions.md</code> och, om ni pratade om arkitekturen, <code>architecture.md</code>. De är utkast tills en person publicerar dem."
+    ],
+    "after": [
+      "Agenten läser först vad projektet redan har och frågar inte om det igen. Frågorna kan handla om vem projektet är till för (bara du, ditt företag eller andra företag), plattformarna (webb, native-appar, Flutter eller React Native), hur många som ska använda det, språk, data och integritet, inloggning, pengar och datum.",
+      "Kortet försvinner när projektet har en beskrivning. <strong>Behövs inte</strong> tar bort det för alla, och du kan hämta tillbaka det under <strong>Inställningar</strong> → <strong>Allmänt</strong>. Du kan också be agenten när som helst i någon av projektets kanaler: “Förhör mig om det här projektet.”",
+      "Kortet visas bara när en agent som kör projekt kan arbeta i en av projektets offentliga kanaler. Ett projekt som är äldre än 30 dagar och redan har ärenden visar det inte."
+    ]
+  },
   "overview": {
     "title": "Översikten",
     "text": [
       "<strong>Översikt</strong> är projektets startsida. Dess rutor öppnar <strong>Tavlor</strong>, <strong>Dokument</strong>, <strong>Instrumentpaneler</strong>, <strong>Kanaler</strong>, <strong>Personer</strong> och <strong>Inställningar</strong>."
+    ]
+  },
+  "stalled": {
+    "title": "Ärenden som slutat röra sig",
+    "text": [
+      "Nessie kontrollerar varje ärende som Pågår. De som inte rör sig visas under <strong>Kräver din åtgärd</strong> på <strong>Översikten</strong>, med orsaken och hur länge det har pågått:"
+    ],
+    "items": [
+      "<strong>Väntar på att någon ska svara</strong>: en agent har ställt en fråga eller behöver ett godkännande.",
+      "<strong>Väntar på ett annat ärende</strong>: ett ärende som det är beroende av är inte klart.",
+      "<strong>Sammanfogad, men fortfarande Pågår</strong>: koden är sammanfogad, men ärendet stängdes inte.",
+      "<strong>Agenten har inte börjat</strong> eller <strong>Agenten slutade arbeta med det</strong>: ärendet tillhör en agent, men inget arbete pågår.",
+      "<strong>Ingen går vidare med det</strong>: en agent arbetar med ärendet, men inget har hänt på minst en timme och inget är planerat.",
+      "<strong>Ingen aktivitet</strong>: ingen har rört ärendet på tre dagar."
+    ],
+    "after": [
+      "När en agents eget ärende blir tyst väcker Nessie agenten för att titta på det. Agenten fortsätter sedan, frågar någon, eller säger när den tittar igen.",
+      "En agent som kör projektet får veta hur många ärenden som har stannat när du pratar med den i projektets kanaler. Fråga den “Vilka ärenden har fastnat?” så läser den dem och löser det den kan."
     ]
   },
   "people": {
@@ -64,6 +99,12 @@
     ],
     "after": [
       "Ändra det under <strong>Inställningar</strong> → <strong>Allmänt</strong> → <strong>Synlighet</strong>. Sidan säger vad ändringen innebär så snart du gör den."
+    ]
+  },
+  "sharedTeams": {
+    "title": "Projekt som delas med ett annat team",
+    "text": [
+      "När en tavla i ett projekt delas med ett annat team visas det teamets lilla bild bredvid projektets namn i listor och högst upp i projektet. En tavla du har fått visar bilden av teamet den kommer från."
     ]
   },
   "agents": {
@@ -142,6 +183,10 @@
     "create": {
       "alt": "Dialogen Skapa ett projekt med ett fält för namn, ett val för synlighet satt till Offentligt och en knapp Skapa projekt.",
       "caption": "Skapa ett projekt."
+    },
+    "kickoff": {
+      "alt": "Översikten för ett nytt projekt med kortet Planera projektet och knapparna Förhör mig och Behövs inte",
+      "caption": "Ett nytt projekt erbjuder intervjun på sin Översikt."
     },
     "people": {
       "alt": "Projektets personinställningar: tre medlemmar med sina e-postadresser och en knapp för att ta bort, och under dem Lägg till i det här projektet med en knapp Lägg till.",

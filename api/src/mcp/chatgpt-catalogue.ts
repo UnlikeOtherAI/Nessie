@@ -42,7 +42,7 @@ const tool = (description: string, annotations: typeof read, inputs: string, res
 const named = fields('id name')
 const meta = fields('nextCursor hasMore total')
 const reference = fields('provider teamId recordId objectId')
-const task = fields('id projectId boardId columnId title detail status priority dueDate position parentTaskId assigneeUserId')
+const task = fields('id key projectId boardId columnId title detail status priority dueDate position parentTaskId assigneeUserId')
 const board = fields('id name projectId', { columns: fields('id name position category') })
 const file = fields('id kind filename mime sizeBytes inline')
 const comment = fields('id taskId body createdAt updatedAt', { author: fields('userId displayName') })
@@ -65,7 +65,7 @@ const item = { ...itemSummary, message: fields('body subject') }
 const channel = fields('id label provider status repliesEnabled lastSyncedAt')
 
 const catalogue = {
-  nessie_project_list: tool('Find accessible projects by name.', read, 'query', { projects: fields('id name description visibility') }),
+  nessie_project_list: tool('Find accessible projects by name.', read, 'query', { projects: fields('id name abbreviation description visibility') }),
   nessie_board_list: tool('List boards in a project.', read, 'projectId', { boards: board }),
   nessie_board_get: tool('Read a board, its columns and its tickets.', read, 'projectId boardId',
     fields('truncated', { board, tasks: task })),

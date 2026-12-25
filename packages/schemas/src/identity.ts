@@ -14,6 +14,7 @@ import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol
 import { ClientLanguageTagSchema, ClientsTranslationModeSchema } from './comms-translation.js'
 import { ConfigurableTeamSectionSchema, TeamNavigationPreferencesSchema } from './navigation-preferences.js'
 import { TeamInterfaceFieldSchema } from './team-interface.js'
+import { SupervisionAgeBandSchema } from './member-supervision.js'
 import { SupervisorConcernKindSchema } from './supervision-outcomes.js'
 
 export const AuthProviderResponseTypeSchema = z.enum([
@@ -226,6 +227,10 @@ export const MeContextSchema = z.object({
   // (docs/standards/member-supervision.md). Absent from an older answer, which
   // reads as not supervised.
   supervised: z.boolean().default(false),
+  // A supervised member's own age band, when an admin recorded one, so an
+  // interface can be drawn for their age. Null for everybody else: nobody is
+  // told another person's band here.
+  ageBand: SupervisionAgeBandSchema.nullable().default(null),
   channelId: ChannelIdSchema.nullish(),
   bootstrapMode: z.boolean(),
   // A guest of the team (docs/standards/project-guests.md): an ordinary member

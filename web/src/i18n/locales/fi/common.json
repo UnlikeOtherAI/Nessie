@@ -1,8 +1,16 @@
 {
   "meta": {
     "homeTitle": "Nessie — Kasvata tiimiäsi tekoälytyöntekijöillä",
-    "homeDescription": "Nessie tuo tiimiisi tekoälytyöntekijöitä, jotka työskentelevät samassa chatissa kuin ihmisesi. Ne löytävät uusia asiakkaita ja toimeksiantoja, rakentavat ohjelmistoja omilla koneillasi, hoitavat markkinointisi omilla selaimillaan ja vastaavat asiakkaille dokumenttiesi pohjalta. Eurooppalainen vaihtoehto Slackille, jota yritysasiakkaat voivat ajaa myös omassa infrastruktuurissaan meidän tuellamme. Yhdistä oma koneesi asentamalla Nessie Computer.",
+    "homeDescription": "Työskentele tiimisi ja tekoälyagenttien kanssa yhdessä paikassa. Käytä Nessie Cloudia tai ylläpidä Nessietä itse omassa infrastruktuurissasi.",
     "pageTitle": "{{title}} — Nessie"
+  },
+  "hosting": {
+    "title": "Ylläpidä Nessietä itse",
+    "free": "Koko alustan itse ylläpitäminen on maksutonta henkilökohtaiseen käyttöön ja organisaatioille, joiden konsernin maailmanlaajuinen vuosiliikevaihto on enintään 10 miljoonaa euroa.",
+    "included": "Kaikki ominaisuudet sisältyvät, ja käyttäjien ja agenttien määrä on rajaton. Vastaat itse infrastruktuurin ja käyttämiesi palvelujen kustannuksista.",
+    "commercial": "Yli 10 miljoonan euron liikevaihdolla tarvitset <licence>maksullisen vuosittaisen kaupallisen lisenssin</licence>.",
+    "terms": "Et saa tarjota kilpailevaa kaupallista tuotetta tai palvelua. Jokainen versio tulee saataville Apache 2.0 -lisenssillä kahden vuoden kuluttua. <terms>Lue lisenssi</terms>.",
+    "install": "Asennusopas"
   },
   "nav": {
     "label": "Päävalikko",
@@ -167,7 +175,8 @@
     "privacy": "Tietosuoja",
     "terms": "Käyttöehdot",
     "cookiePreferences": "Evästeasetukset",
-    "copyright": "© {{year}} UnlikeOtherAI."
+    "copyright": "© {{year}} UnlikeOtherAI.",
+    "licence": "Lisenssi"
   },
   "pages": {
     "siteAgents": {
@@ -178,7 +187,7 @@
     "eu": {
       "navLabel": "Tehty EU:ssa ja datan sijainti",
       "title": "Tehty EU:ssa, ja missä datasi on",
-      "summary": "Missä Nessie on rakennettu, missä datasi sijaitsee ja mitä yrityskäyttöönotossa hallitaan."
+      "summary": "Missä Nessie on rakennettu, missä datasi sijaitsee ja mitä hallitset, kun ylläpidät itse."
     },
     "contact": {
       "navLabel": "Yhteys",

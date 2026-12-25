@@ -1,5 +1,5 @@
 {
-  "intro": "Zainstaluj Nessie Computer na maszynie, która będzie wykonywać pracę, pod kontem, które posiada foldery i programy, których chcesz używać. Łączy się z Twoim zespołem Nessie. Hostowanie samej platformy Nessie to osobna konfiguracja przedsiębiorstwa.",
+  "intro": "Zainstaluj Nessie Computer na maszynie, która będzie wykonywać pracę, pod kontem, które posiada foldery i programy, których chcesz używać. Łączy się z Twoim zespołem Nessie. Hostowanie samej platformy Nessie to osobna instalacja.",
   "downloads": "Pliki do pobrania",
   "guide": "Instalacja Nessie Computer",
   "macos": {

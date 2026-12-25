@@ -9,7 +9,7 @@ export const projectsSkill: SectionSkill = {
   when: 'Find projects, boards, tickets, quality readiness checks and remembered engineering corrections.',
   scopes: { read: ['boards_read'], change: ['boards_write', 'documents_read'] },
   things: [
-    { kind: 'project', text: '`projectId` ← nessie_project_list' },
+    { kind: 'project', text: '`projectId` ← nessie_project_list, nessie_project_create' },
     { kind: 'board', text: '`boardId` ← nessie_board_list, nessie_board_create · column `columnId` ← nessie_board_get' },
     { kind: 'ticket', text: '`taskId` ← nessie_task_search, nessie_task_create' },
     'epic `parentTaskId` ← nessie_task_search with `isEpic`, nessie_board_get · '
@@ -21,6 +21,8 @@ export const projectsSkill: SectionSkill = {
     { kind: 'document', text: '`pageId` ← nessie_task_get, nessie_doc_search' },
   ],
   links: [
+    'ticket → the tickets it waits for: nessie_task_dependency_list, nessie_task_dependency_update '
+      + '(`addTaskIds`, `removeTaskIds`).',
     { link: TICKET_DOCUMENT_LINK, via: 'nessie_task_get, nessie_task_document_link_add' },
   ],
   rules: [
@@ -36,5 +38,5 @@ export const projectsSkill: SectionSkill = {
     { section: 'documents', for: 'Documents a ticket links to' },
     { section: 'clients-inbox', for: 'Tickets made from customer conversations (nessie_clients_conversation_tickets_list)' },
   ],
-  toolSetHash: '56f589c48a27f414',
+  toolSetHash: '554b582a74ee3090',
 }

@@ -3,49 +3,17 @@ import { useTranslation } from 'react-i18next'
 
 import { Pill, type PillTone } from '../../../primitives/Pill'
 import { DataTable, type DataTableColumn } from '../../../shared/DataTable'
-import {
-  HelpRail, HelpRailGuideLink, HelpRailLayout, HelpRailSection, HelpRailTerms, useHelpRail,
-} from '../../../shared/HelpRail'
+import { HelpRail, HelpRailLayout, useHelpRail } from '../../../shared/HelpRail'
+import { PageHelpPassages } from '../../../shared/PageHelpPassages'
 import type { PageHeaderAction } from '../../../shared/page-header-action-types'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { PageIcon } from './ModelsHome'
-import { MODELS_GUIDE_HREF } from '../../model-tiers/tier-copy'
 import { ProfileEditorDialog, type ProfileEditorTarget } from './ProfileEditorDialog'
+import {
+  draftOf, emptyDraft, PROFILE_STARTERS, type ProfileEdit, type ProfileModelOption, type ProfileRow, type ProfileStatus,
+} from './model-profiles'
 
-/** Offered: people can pick it. Hidden: saved, but nobody can. Retired: kept for the work that used it. */
-export type ProfileStatus = 'hidden' | 'offered' | 'retired'
-
-/** One model profile: a model named for one kind of work, with a note on when to use it. */
-export type ProfileRow = {
-  dataHandling: string
-  displayName: string
-  enabled: boolean
-  guidance: string
-  id: string
-  intendedUses: string
-  latencyExpectation: string
-  limitations: string
-  model: string
-  /** An older profile that runs several models in turn; its model is not changed here. */
-  multiStage: boolean
-  name: string
-  provider: string
-  providerDisplayName: string
-  status: ProfileStatus
-}
-
-/** A model the editor may choose: switched on at the organisation. */
-export type ProfileModelOption = {
-  displayName: string
-  model: string
-  provider: string
-  providerDisplayName: string
-}
-
-export type ProfileEdit = Omit<ProfileRow, 'displayName' | 'id' | 'multiStage' | 'providerDisplayName' | 'status'>
-
-/** The five starting points offered while fewer than five profiles exist, as `aiModels` keys. */
-export const PROFILE_STARTERS = ['discovery', 'planning', 'production', 'visual', 'review'] as const
+export { PROFILE_STARTERS, type ProfileEdit, type ProfileModelOption, type ProfileRow, type ProfileStatus }
 
 export type ModelProfilesScreenProps = {
   /** Opens the editor to start: a new profile, or one row's id. */
@@ -58,36 +26,9 @@ export type ModelProfilesScreenProps = {
   profiles: ProfileRow[]
 }
 
-const emptyDraft = (starter?: { guidance: string; name: string }): ProfileEdit => ({
-  dataHandling: '', enabled: true, guidance: starter?.guidance ?? '', intendedUses: '', latencyExpectation: '',
-  limitations: '', model: '', name: starter?.name ?? '', provider: '',
-})
-
-const draftOf = (row: ProfileRow): ProfileEdit => ({
-  dataHandling: row.dataHandling, enabled: row.enabled, guidance: row.guidance, intendedUses: row.intendedUses,
-  latencyExpectation: row.latencyExpectation, limitations: row.limitations, model: row.model, name: row.name,
-  provider: row.provider,
-})
-
-const ProfilesHelpRail = ({ onClose }: { onClose: () => void }) => {
-  const { t } = useTranslation('aiModels')
-  return (
-    <HelpRail id="profiles-help-heading" onClose={onClose}>
-      <HelpRailSection title={t('help.profiles.what')}>{t('help.profiles.whatText')}</HelpRailSection>
-      <HelpRailSection title={t('help.profiles.whoDecides')}>{t('help.profiles.whoDecidesText')}</HelpRailSection>
-      <HelpRailSection title={t('help.profiles.words')}>
-        <HelpRailTerms
-          terms={[
-            { meaning: t('help.profiles.offeredMeaning'), term: t('help.profiles.offered') },
-            { meaning: t('help.profiles.hiddenMeaning'), term: t('help.profiles.hidden') },
-            { meaning: t('help.profiles.retiredMeaning'), term: t('help.profiles.retired') },
-          ]}
-        />
-      </HelpRailSection>
-      <HelpRailGuideLink href={MODELS_GUIDE_HREF} />
-    </HelpRail>
-  )
-}
+const ProfilesHelpRail = ({ onClose }: { onClose: () => void }) => (
+  <HelpRail id="profiles-help-heading" onClose={onClose}><PageHelpPassages topic="modelProfiles" /></HelpRail>
+)
 
 const PILLS: Record<ProfileStatus, PillTone> = { hidden: 'muted', offered: 'success', retired: 'muted' }
 

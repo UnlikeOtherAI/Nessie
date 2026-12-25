@@ -23,7 +23,7 @@ const makeOption = (
   value,
 })
 
-const typeOptions = (t: (key: string) => string): Array<ChoiceOption<TriggerType>> => [
+export const typeOptions = (t: (key: string) => string): Array<ChoiceOption<TriggerType>> => [
   makeOption('manual', t('types.manual'), t('picker.manual')),
   makeOption('scheduled', t('types.schedule'), t('picker.schedule')),
   makeOption('interval', t('types.interval'), t('picker.interval')),
@@ -31,7 +31,7 @@ const typeOptions = (t: (key: string) => string): Array<ChoiceOption<TriggerType
   makeOption('event', t('types.event'), t('picker.event')),
 ]
 
-const agentOptions = (t: (key: string) => string): Array<ChoiceOption<TriggerType>> => [
+export const agentOptions = (t: (key: string) => string): Array<ChoiceOption<TriggerType>> => [
   makeOption('ticket_changed', t('types.ticketChange'), t('picker.ticketChange')),
   makeOption('document_changed', t('types.documentChange'), t('picker.documentChange')),
 ]

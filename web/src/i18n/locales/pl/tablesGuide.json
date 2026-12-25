@@ -138,7 +138,7 @@
         "Nie ma formuł ani powiązań między wierszami różnych tabel. Jedynym wyszukiwaniem między tabelami jest filtr <strong>znajduje się w kolumnie innej tabeli</strong>.",
         "„Ten tydzień”, „ostatni miesiąc” i „w ciągu ostatnich 30 dni” są liczone w UTC.",
         "Spreadsheet zaimportowany z Dokumentów jest odczytywany w ostatniej zapisanej wersji.",
-        "Na telefonie tabela działa jak lista: wyszukaj, otwórz wiersz, by edytować jego pola, albo wybierz <strong>Pokaż jako tabelę</strong>, aby zobaczyć pełną siatkę.",
+        "W aplikacjach iPad lub tablet z Androidem pokazuje tabelę jako siatkę, którą można edytować, wklejać do niej i ustawiać szerokości kolumn. Na telefonie tabela to lista kart: otwórz kartę, aby edytować pola, albo wybierz w menu tabeli <strong>Pokaż jako tabelę</strong>, aby zobaczyć siatkę.",
         "Jeśli osoba zarządzająca Twoim Nessie wyłączy Tabele, znika sekcja Tabele, a wraz z nią narzędzia tabel dla agentów i podłączonych programów AI."
       ]
     }

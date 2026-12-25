@@ -21,6 +21,7 @@ import {
   DOCUMENT_SESSION_REAP_LOCK,
   reapAbandonedDocumentSessions,
 } from './control/document-session-reaper.js'
+import { deleteAbandonedPageDrafts } from './control/page-draft-reaper.js'
 import {
   expireStaleControlClaims,
   reapExpiredCloudBrowserSessions,
@@ -297,11 +298,13 @@ const documentSessionReapInterval = setInterval(() => {
   }
 
   documentSessionReapInFlight = true
-  void withSweepLock(pool, DOCUMENT_SESSION_REAP_LOCK, () =>
-    reapAbandonedDocumentSessions(prisma, {
+  void withSweepLock(pool, DOCUMENT_SESSION_REAP_LOCK, async () => {
+    await deleteAbandonedPageDrafts(prisma)
+    await reapAbandonedDocumentSessions(prisma, {
       publishSse: (threadId, event, data) =>
         realtimeTransport.publishSse(threadId, event, data),
-    }))
+    })
+  })
     .catch((error: unknown) => {
       console.error('[worker.document-session-reaper] failed', error)
     })

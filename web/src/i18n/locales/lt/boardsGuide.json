@@ -93,8 +93,14 @@
       "Pasirinkite <strong>Sukurti užduotį</strong>. Užduotis pasirodo pirmajame lentos stulpelyje."
     ],
     "after": [
-      "„iPhone“ arba „iPad“ įklijuokite ekrano kopiją į aprašą arba pasirinkite nuotrauką iš nuotraukų bibliotekos.",
       "Jei uždarote langą prieš sukurdami užduotį, jūsų juodraštis išsaugomas kitam kartui."
+    ]
+  },
+  "ticketNumbers": {
+    "title": "Užduočių numeriai",
+    "text": [
+      "Kiekviena užduotis turi numerį savo projekte, rodomą po projekto santrumpos: <strong>ERP-42</strong> yra projekto ERP 42 užduotis. Bet kuri užduočių paieška ją randa pagal visą raktą, vien pagal numerį arba pagal pavadinimo dalį.",
+      "Santrumpą parenka Nessie. Norėdami ją pakeisti, atidarykite projekto <strong>Nustatymai</strong> → <strong>Bendra</strong> → <strong>Santrumpa</strong>. Ją sudaro nuo 2 iki 10 raidžių arba skaitmenų, ir du vienos komandos projektai negali turėti tokios pačios. Pasikeičia rodomi raktai; užduočių numeriai ir nuorodos lieka tie patys."
     ]
   },
   "assign": {
@@ -118,7 +124,7 @@
     ],
     "items": [
       "<strong>Komentarai</strong>: rašykite apatinėje dėžutėje ir pasirinkite <strong>Skelbti</strong>. <strong>Pridėti</strong> įdeda failą — kaip dokumentą ar kaip priedą. Savo komentarus galite redaguoti ar ištrinti iš jų meniu.",
-      "<strong>Priedai</strong>: <strong>Įkelti failą</strong> arba įmeskite failus į sąrašą. Pašalinus failą, jis pažymimas kaip pašalintas su jūsų vardu ir pasirinktinai priežastimi; jį vis tiek galima atsisiųsti.",
+      "<strong>Priedai</strong>: <strong>Įkelti failą</strong> arba įmeskite failus į sąrašą. Pašalinus failą, jis pažymimas kaip pašalintas su jūsų vardu ir pasirinktinai priežastimi; jį vis tiek galima atsisiųsti. Pasirinkite failą, kad jį peržiūrėtumėte; garsas ir vaizdo įrašai leidžiami peržiūroje.",
       "<strong>Dokumentai</strong>: susiekite dokumentą ar aplanką iš projekto dokumentų, įkelkite failą arba pradėkite <strong>Nauja pastaba</strong> ar <strong>Nauja spreadsheet</strong>, priklausančią užduočiai. Pasirinkus susietą dokumentą, jis atidaromas Dokumentuose, kur failą galima atsisiųsti. Kiekvienas susietas dokumentas po to išvardija užduotį skiltyje <strong>Susietos užduotys</strong>.",
       "<strong>Žymos</strong>: pasirinkite esamas arba įveskite naują pavadinimą ir sukurkite jį. <strong>Tvarkyti žymas…</strong> atveria lentos žymų nustatymus.",
       "<strong>Veikla</strong>: trečiasis užklausos skirtukas pateikia, kas pasikeitė ir kas tai pakeitė, nuo naujausio, kol užklausa egzistuoja. Jei pakeitime minima kas nors, ko nebegalite atidaryti, sąrašas ten sustoja ir tai pasako."
@@ -177,6 +183,20 @@
       "Norėdami įdėti užduotį į epą, užduotyje pasirinkite <strong>Epas</strong> arba vilkite jos kortelę ant epo kortelės.",
       "Epe rodomos <strong>Šiame epe esančios užduotys</strong> ir kiek jų atlikta. <strong>Pridėti užduotį</strong> sukuria naują jame; <strong>Pridėti esamą…</strong> įtraukia užduotį, jau esančią lentoje.",
       "Epas negali būti kito epo viduje."
+    ]
+  },
+  "dependencies": {
+    "title": "Priklausomybės",
+    "text": [
+      "Priklausomybė reiškia, kad užduotis laukia kitos užduoties. Užduotis gali priklausyti nuo kelių kitų, ir kelios gali priklausyti nuo jos, taip pat tarp jūsų komandos projektų."
+    ],
+    "steps": [
+      "Atidarykite užduotį ir raskite <strong>Priklauso nuo</strong>.",
+      "Pasirinkite <strong>Pridėti priklausomybę</strong>, ieškokite pagal pavadinimą arba numerį ir pasirinkite užduotį. Pakartokite kiekvienai.",
+      "Norėdami pašalinti priklausomybę, šalia jos pasirinkite <strong>Pašalinti</strong> (telefone – kryželis)."
+    ],
+    "after": [
+      "<strong>Laukia šios užduoties</strong> išvardija užduotis, kurios priklauso nuo šios, o kortelė lentoje rodo, kelių nebaigtų užduočių ji laukia. Nessie atmeta priklausomybę, kuri sudarytų ratą, ir paaiškina kodėl. Priklausomybė informuoja žmones ir agentus; ji niekam netrukdo perkelti užduoties."
     ]
   },
   "labels": {

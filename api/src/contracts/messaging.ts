@@ -328,6 +328,11 @@ export const ListThreadMessagesQuerySchema = z.object({
   channelId: ChannelIdSchema.optional(),
   before: z.string().min(1).optional(),
   after: z.string().min(1).optional(),
+  // Native delta sync: returns messages created, edited, deleted, reacted to, or
+  // replied to at or after `updatedSince`, optionally bounded below by the oldest
+  // loaded message timestamp (`fromCreatedAt`) so scrolled views receive edits.
+  updatedSince: z.string().min(1).optional(),
+  fromCreatedAt: z.string().min(1).optional(),
   limit: z.coerce.number().int().positive().max(200).optional(),
   senderId: z.string().uuid().optional(),
   // When set, lists replies of that root message; otherwise lists top-level

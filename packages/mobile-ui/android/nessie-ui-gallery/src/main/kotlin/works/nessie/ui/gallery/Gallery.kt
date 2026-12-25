@@ -49,6 +49,7 @@ private val pages = listOf(
     GalleryPage("marks", "Marks", "Pills, badges, chips, avatars") { MarksPage() },
     GalleryPage("inputs", "Inputs", "Fields, selects, tabs, steppers, dates") { InputsPage() },
     GalleryPage("lists", "Lists", "Sections and every kind of row") { ListsPage() },
+    GalleryPage("charts", "Charts and canvases", "Charts, calendars, spreadsheets, diagrams") { ChartsPage() },
     GalleryPage("containers", "Containers", "Cards, notices, stats, steps, timelines") { ContainersPage() },
     GalleryPage("states", "States and paging", "Empty, error, loading, load more, pager, saving") { StatesPage() },
     GalleryPage("screens", "Bars and sheets", "Top bar, tab bar, bottom bar, sheet, select sheet") { ScreensPage() },
@@ -78,6 +79,12 @@ private val pages = listOf(
         GalleryPageKind.Example,
     ) { FormExample(it) },
     GalleryPage(
+        "example-email",
+        "Email",
+        "Edited in place: heading, growing text, signature, tools",
+        GalleryPageKind.Example,
+    ) { EmailExample(it) },
+    GalleryPage(
         "example-settings",
         "Settings",
         "Grouped rows that save as they change",
@@ -95,6 +102,12 @@ private val pages = listOf(
         "Inbox rows, message actions, reactions, replies, attachments, delivery states",
         GalleryPageKind.Example,
     ) { ChatActionsExample(it) },
+    GalleryPage(
+        "example-workflow",
+        "Workflow",
+        "Move steps and connect outcomes",
+        GalleryPageKind.Example,
+    ) { WorkflowExample(it) },
     GalleryPage(
         "example-dashboard",
         "Dashboard",

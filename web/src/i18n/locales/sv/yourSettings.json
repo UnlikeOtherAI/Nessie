@@ -4,13 +4,15 @@
     "news": {
       "title": "Nyheter och versionsinformation för Nessie",
       "text": [
-        "Öppna kontomenyn och välj <strong>Nyheter</strong>. Olästa nyheter visas först. Annars öppnas <strong>Versionsinformation</strong>. Fäll ut en version för att se ändringarna. Välj <strong>Läs in fler</strong> för att se äldre versioner."
+        "Öppna kontomenyn och välj <strong>Nyheter</strong>. Olästa nyheter visas först. Annars öppnas <strong>Versionsinformation</strong>. Fäll ut en version för att se ändringarna. Välj <strong>Läs in fler</strong> för att se äldre versioner.",
+        "På iPhone, iPad och Android visas ändringarna för din enhet en gång efter en appuppdatering. Stäng av automatisk visning med reglaget. Öppna <strong>Nyheter</strong> → <strong>Versionsinformation</strong> för att läsa informationen eller slå på automatisk visning igen."
       ]
     },
     "where": {
       "title": "Var du hittar det",
       "text": [
-        "Öppna kontomenyn → <strong>Dina inställningar</strong>."
+        "Öppna kontomenyn → <strong>Dina inställningar</strong>.",
+        "Välj ditt team innan du öppnar <strong>Admin</strong> i iOS eller Android. Om du inte ser alternativet kan du leta under <strong>Mer</strong>. Dina behörigheter i teamet avgör vilka inställningar du kan ändra."
       ],
       "items": [
         "<strong>Profil</strong> — hur du visas.",
@@ -24,6 +26,7 @@
       "title": "Ändra hur Nessie ser ut",
       "items": [
         "Öppna <strong>Dina inställningar</strong> → <strong>Utseende</strong> → <strong>Färger</strong> för att välja ett <strong>Tema</strong> för kontot.",
+        "Temat <strong>Classic</strong> följer telefonens skärminställning: kolgrå bakgrund i mörkt läge och vit i ljust läge.",
         "Under <strong>Stilar</strong> väljer du <strong>Textstorlek</strong> eller <strong>Navigationstil</strong>. <strong>Klassisk</strong> listar en agents konversationer bredvid chatten. <strong>Träd</strong> listar dem under agenten i vänstermenyn och öppnar dokument som ett träd.",
         "Där appen stöder det ändrar du <strong>Appikon</strong> under <strong>Stilar</strong>.",
         "Om du vill byta språk i Nessie öppnar du kontomenyn och väljer <strong>Språk</strong>."

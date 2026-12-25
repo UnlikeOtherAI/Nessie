@@ -47,6 +47,8 @@ const familyRecruit = (input: {
   instructions: input.instructions,
   interface: input.audience,
   key: input.key,
+  // A helper is for the whole family to talk to, each in their own chat.
+  memberConversations: true,
   minimumAge: input.minimumAge ?? null,
   name: input.name,
   offeredTo: OFFERED_TO[input.for],

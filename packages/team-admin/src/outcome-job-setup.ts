@@ -177,7 +177,7 @@ const verifySetupCardResponse = async (
     where: { id: revision.approvalCardId },
     include: {
       responseMessage: { select: { userId: true, deletedAt: true, threadId: true, role: true } },
-      run: { select: { outcomeJobId: true } },
+      run: { select: { outcomeJobId: true } }
     },
   })
   const prepared = PreparedApproval.safeParse(card?.preparedActions)

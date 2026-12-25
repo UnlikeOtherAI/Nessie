@@ -14,12 +14,12 @@ documents.
 
 1. `ticket_board_read` names the project's boards, their columns and ticket
    types. Use the returned ids; never guess them.
-2. Find before creating. Use `ticket_search` with the key, ticket id or
-   project terms in `text`. Check board, type, epic and archived work if
+2. Find before creating. Use `ticket_search` with the key (`ERP-42`), number,
+   ticket id or project terms in `text`. Check board, type, epic and archived work if
    needed. In a project channel a shared agent searches only that project.
    The Personal Assistant can search across projects. `ticket_list` lists one.
-3. `ticket_read` gives the description, labels, epic, counts of comments and
-   files, and how many evals are ticked. Read the evals, the checklist and the
+3. `ticket_read` gives the description, labels, epic, the tickets it depends
+   on, counts of comments and files, and how many evals are ticked. Read the evals, the checklist and the
    comments before you act on a ticket.
 
 ## Plan an agreed change
@@ -40,8 +40,8 @@ documents.
 - Refine each affected ticket in place with `ticket_update`. Preserve intent,
   human text, discussion and unrelated criteria. Link the existing plan with
   `ticket_document_link_add` and record the agreed version in the ticket.
-  Group related tickets under a same-board epic. Name each blocking ticket
-  and what it unlocks. Put implementation steps in Checklist and observable
+  Group related tickets under a same-board epic. Record what a ticket must
+  wait for with `ticket_dependencies_update`, and say in the ticket why. Put implementation steps in Checklist and observable
   outcomes, including failure cases, in Evals.
 - Start with release dates and calendar events you can read. A shared agent
   can see a ticket's iteration ID with `ticket_read`. Ask the team for the
@@ -77,6 +77,21 @@ documents.
 - Several tickets that make one outcome belong in an epic: create the epic
   with an epic type from `ticket_board_read`, then give each ticket its
   `parentTicketId`.
+
+## Dependencies: what a ticket waits for
+
+`ticket_dependencies_update` takes `ticketId` with `addTicketIds`,
+`removeTicketIds` or both. A dependency means the ticket cannot sensibly start
+until the other one is done. Do not add one for work that is only related.
+
+- The other ticket can be on any board. A shared agent can use tickets of its
+  own project; the Personal Assistant, any ticket its person can read.
+- A refusal changes nothing. If the tickets would wait for each other in a
+  circle, tell the person which tickets are in it and ask which one comes
+  first.
+- A dependency does not stop a ticket from being moved or assigned, and
+  finishing one starts nothing. Before you start a ticket, check that what it
+  waits for is done. If it is not, say so.
 
 ## Evals: how the ticket is judged done
 
@@ -159,4 +174,5 @@ the blocked ones. For each ticket near done, give its evals ticked as
 An agent connected through Nessie's MCP server uses the same functions under
 other names: `nessie_task_evals_read` and `nessie_task_evals_write` for
 evals, `nessie_task_checklist_read` and `nessie_task_checklist_write` for the
-checklist.
+checklist, and `nessie_task_dependency_list` and
+`nessie_task_dependency_update` for dependencies.

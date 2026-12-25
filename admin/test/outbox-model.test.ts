@@ -6,8 +6,13 @@ import type { TFunction } from 'i18next'
 import {
   messageEdited,
   nextOutboxItem,
+  outboxActiveFilterCount,
   outboxConversationPath,
   outboxCriteria,
+  outboxItemCanQuickSend,
+  outboxItemCanQuickSkip,
+  outboxItemHasTracking,
+  outboxItemIsRewriting,
   outboxItemPath,
   outboxItemsIn,
   outboxOthersWaiting,
@@ -136,4 +141,31 @@ test('a name that only repeats the business is not shown twice', () => {
   assert.equal(outboxRecipientPerson(to('Jana Nováková', 'Restaurace Plavecká')), 'Jana Nováková')
   assert.equal(outboxRecipientPerson(to('Dvořák', 'Café Dvořák a syn')), 'Dvořák')
   assert.equal(outboxRecipientPerson(to('Jana Nováková')), 'Jana Nováková')
+})
+
+test('row status helpers block sending during agent rewrite and detect tracking and active filters', () => {
+  const ready = item('a', 'to_review')
+  const rewriting = item('b', 'with_agent')
+  const scheduled = item('c', 'scheduled')
+  assert.equal(outboxItemIsRewriting(rewriting), true)
+  assert.equal(outboxItemIsRewriting(ready), false)
+  assert.equal(outboxItemCanQuickSend(ready), true)
+  assert.equal(outboxItemCanQuickSend(scheduled), true)
+  assert.equal(outboxItemCanQuickSend(rewriting), false)
+  assert.equal(outboxItemCanQuickSend({ ...ready, canSend: false }), false)
+  assert.equal(outboxItemCanQuickSend({ ...ready, message: { body: 'Hi', subject: '  ' } }), false)
+  assert.equal(outboxItemCanQuickSkip(ready), true)
+  assert.equal(outboxItemCanQuickSkip(rewriting), false)
+  assert.equal(outboxItemCanQuickSkip(scheduled), false)
+
+  assert.equal(outboxItemHasTracking(ready), true)
+  assert.equal(outboxItemHasTracking({ ...ready, message: { ...ready.message, trackOpens: false } }), false)
+  assert.equal(outboxItemHasTracking({ ...ready, trackingAllowed: false }), false)
+  assert.equal(outboxItemHasTracking({ ...item('s', 'sent'), pixelIssued: true }), true)
+  assert.equal(outboxItemHasTracking({ ...item('s', 'sent'), pixelIssued: false }), false)
+  assert.equal(outboxItemHasTracking({ ...ready, channel: 'sms' }), false)
+
+  assert.equal(outboxActiveFilterCount({ view: 'to_review' }), 0)
+  assert.equal(outboxActiveFilterCount({ view: 'sent', mine: true, delivery: 'bounced', request: REQUEST }), 3)
+  assert.equal(outboxActiveFilterCount({ lifecycle: 'cold' }), 1)
 })

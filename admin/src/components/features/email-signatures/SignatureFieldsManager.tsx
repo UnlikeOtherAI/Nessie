@@ -26,7 +26,7 @@ const keyChip = (key: string) => (
  * here shows the `{KEY}` the template will use as it is typed. Removing a
  * field asks first, because it deletes everyone's stored answer with it.
  */
-export const SignatureFieldsManager = ({ fields }: { fields: SignatureField[] }) => {
+export const useSignatureFieldManager = (fields: SignatureField[]) => {
   const { t } = useTranslation('emailSignatures')
   const [label, setLabel] = useState('')
   const [removing, setRemoving] = useState<SignatureField | null>(null)
@@ -56,6 +56,17 @@ export const SignatureFieldsManager = ({ fields }: { fields: SignatureField[] })
     update.mutate({ fieldId: field.id, label: draft }, { onError: reportError })
   }
 
+  return {
+    t, label, setLabel, removing, setRemoving, create, update, remove, drafts, setDrafts,
+    actionError, setActionError, previewKey, taken, add, saveLabel,
+  }
+}
+
+export const SignatureFieldsManager = ({ fields }: { fields: SignatureField[] }) => {
+  const {
+    t, label, setLabel, removing, setRemoving, create, remove, drafts, setDrafts,
+    actionError, previewKey, taken, add, saveLabel,
+  } = useSignatureFieldManager(fields)
   return (
     <SettingsGroup description={t('fields.description')} title={t('fields.title')}>
       <SettingsRow description={t('fields.builtin.description')} title={t('fields.builtin.fullName')}>

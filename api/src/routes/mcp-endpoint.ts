@@ -310,6 +310,10 @@ export const registerMcpEndpointRoutes = (
       let runnerTarget: string | undefined
       let connected: AgentConnectionTeam[]
       try {
+        const hasTeamListCall = calls.some(item => item.name === 'nessie_team_list')
+        const hasDirectoryCall = calls.some(item => item.name === 'nessie_team_list' || item.name === 'nessie_team_target')
+        const batchHasTeamTargets = Array.isArray(request.body)
+          && calls.some(item => typeof item.arguments?.teamId === 'string')
         const directoryTool = call?.name === 'nessie_team_list' || call?.name === 'nessie_team_target'
         runnerTarget = typeof call?.arguments?.teamId === 'string'
           ? call.arguments.teamId : undefined
@@ -332,9 +336,10 @@ export const registerMcpEndpointRoutes = (
           }
           if (!pathContext && targetUnavailable) throw new TeamDirectoryError(true)
         } else if (credential.allTeams) {
-          connected = directoryTool ? await standingTeams(prisma, credential, authority) : []
+          connected = hasDirectoryCall || batchHasTeamTargets
+            ? await standingTeams(prisma, credential, authority, undefined, hasTeamListCall) : []
         } else {
-          connected = await agentConnectionTeams(prisma, credential, call?.name === 'nessie_team_list')
+          connected = await agentConnectionTeams(prisma, credential, hasTeamListCall)
         }
       } catch (error) {
         if (!(error instanceof TeamDirectoryError)) throw error
@@ -353,6 +358,7 @@ export const registerMcpEndpointRoutes = (
       const connection: McpConnection = {
         resourceOrigin: resolveMcpResourceOrigin(request, deps.config),
         requireTeamId: !target && credential.allTeams,
+        teamAccess: target ? 'fixed' : credential.allTeams ? 'all' : 'selected',
         ...(target ? { pathTeamId: targetId } : {}),
         contextIn: async (team, section) => {
           const admittedContext = async (actor: AuthorizedActionContext) => {

@@ -40,7 +40,8 @@ const isClientFastifyError = (
  */
 export const registerApiErrorHandler = (app: FastifyInstance): void => {
   app.setErrorHandler((error: unknown, request: FastifyRequest, reply: FastifyReply) => {
-    if ((error instanceof Prisma.PrismaClientKnownRequestError || error instanceof Prisma.PrismaClientUnknownRequestError)
+    if ((error instanceof Prisma.PrismaClientKnownRequestError
+      || error instanceof Prisma.PrismaClientUnknownRequestError)
       && /\bLIVE_VERIFICATION_REQUIRED\b/u.test(error.message)) {
       sendApiError(reply, 409, 'LIVE_VERIFICATION_REQUIRED', 'Done is available after the live check passes.')
       return
@@ -49,6 +50,12 @@ export const registerApiErrorHandler = (app: FastifyInstance): void => {
       || error instanceof Prisma.PrismaClientUnknownRequestError)
       && error.message.includes('PROJECT_ARCHIVED')) {
       sendApiError(reply, 409, 'PROJECT_ARCHIVED', 'This project is archived and read-only. Restore it before making changes.')
+      return
+    }
+    if ((error instanceof Prisma.PrismaClientKnownRequestError
+      || error instanceof Prisma.PrismaClientUnknownRequestError)
+      && /\bBOARD_ARCHIVED\b/u.test(error.message)) {
+      sendApiError(reply, 409, 'BOARD_ARCHIVED', 'This board is archived and read-only.')
       return
     }
     if (sendPersonDisplayError(reply, error)) return

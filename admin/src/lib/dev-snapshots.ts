@@ -6,8 +6,9 @@ const MAX_CHARS = 2_500_000
 const MAX_RECORDS = 96
 const DAY = 86_400_000
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
-type Entry = { id: string; at: number; data: unknown }
-type Projection = (data: unknown) => unknown
+/** `keep`: shown however old it is, like T3 Code's own saved threads. Size and record limits still apply. */
+type Entry = { id: string; at: number; data: unknown; keep?: true }
+type Projection = { read: (data: unknown) => unknown; keep: boolean }
 const stores = new WeakMap<TeamContentContext, ReturnType<typeof devStore>>()
 
 /** The query generation is unique to one document. Only the admitted scope is stable across launches. */
@@ -19,6 +20,7 @@ export function devStore(storage: () => Store, now = Date.now) {
   let scope: string | undefined
   let rows: Map<string, Entry> | undefined
   let timer: ReturnType<typeof setTimeout> | undefined
+  const fresh = (row: Entry) => row.at <= now() && (row.keep === true || now() - row.at < DAY)
   const clear = () => {
     clearTimeout(timer)
     timer = undefined
@@ -35,7 +37,7 @@ export function devStore(storage: () => Store, now = Date.now) {
         const saved = JSON.parse(raw)
         if (saved.scope !== scope || !Array.isArray(saved.rows) || saved.rows.length > MAX_RECORDS) throw Error()
         for (const row of saved.rows) {
-          if (typeof row?.id === 'string' && Number.isFinite(row.at) && row.at <= now() && now() - row.at < DAY) {
+          if (typeof row?.id === 'string' && Number.isFinite(row.at) && fresh(row)) {
             map.set(row.id, row)
           }
         }
@@ -53,7 +55,7 @@ export function devStore(storage: () => Store, now = Date.now) {
     const saved: string[] = []
     for (const row of ordered) {
       const json = JSON.stringify(row)
-      if (saved.length >= MAX_RECORDS || json.length + 1 > budget || now() - row.at >= DAY) {
+      if (saved.length >= MAX_RECORDS || json.length + 1 > budget || !fresh(row)) {
         rows.delete(row.id)
         continue
       }
@@ -75,13 +77,13 @@ export function devStore(storage: () => Store, now = Date.now) {
     },
     read(id: string) {
       const entry = scope && load().get(id)
-      return entry && now() - entry.at < DAY ? entry.data : undefined
+      return entry && fresh(entry) ? entry.data : undefined
     },
-    save(id: string, data: unknown) {
+    save(id: string, data: unknown, keep = false) {
       if (!scope || data === undefined) return
       const previous = load().get(id)
       if (previous && now() - previous.at < DAY / 2 && JSON.stringify(previous.data) === JSON.stringify(data)) return
-      load().set(id, { id, at: now(), data })
+      load().set(id, { id, at: now(), data, ...(keep ? { keep } : null) })
       // A continuous stream must not keep postponing the write.
       timer ??= setTimeout(flush, 250)
     },
@@ -92,8 +94,13 @@ export function devStore(storage: () => Store, now = Date.now) {
   }
 }
 
-/** Only opted-in, schema-checked reads enter the cache. Mutations and query metadata never do. */
-export function devSnapshot<T>(key: QueryKey, schema: { parse(data: unknown): T }, display?: (value: T) => T) {
+/**
+ * Only opted-in, schema-checked reads enter the cache. Mutations and query metadata never do.
+ * `keep` is for a computer's T3 sessions: they stay readable while it is off, for as long as access lasts.
+ */
+export function devSnapshot<T>(
+  key: QueryKey, schema: { parse(data: unknown): T }, display?: (value: T) => T, { keep = false } = {},
+) {
   const context = readTeamContentContext()
   const id = identity(key, context)
   const project = (raw: unknown) => {
@@ -103,7 +110,7 @@ export function devSnapshot<T>(key: QueryKey, schema: { parse(data: unknown): T 
     } catch { return undefined }
   }
   return {
-    meta: { devProjection: project },
+    meta: { devProjection: { read: project, keep } satisfies Projection },
     initialData: () => {
       const store = stores.get(context)
       if (!store || !isCurrentTeamContent(context)) return undefined
@@ -150,7 +157,7 @@ export function bindDevSnapshots(client: QueryClient, context: TeamContentContex
         }
       }
     } else if (project && action.type === 'success') {
-      store.save(identity(query.queryKey, context), project(query.state.data))
+      store.save(identity(query.queryKey, context), project.read(query.state.data), project.keep)
     }
   })
   return store

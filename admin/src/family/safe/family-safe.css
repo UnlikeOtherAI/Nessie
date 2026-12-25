@@ -32,12 +32,12 @@
 .fsafe-row-open { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .fsafe-row-open:hover .fsafe-row-title { text-decoration: underline; }
 .fsafe-row-open:focus-visible { border-radius: 8px; outline: 3px solid var(--family-blue); outline-offset: 2px; }
-.fsafe-row-title { overflow-wrap: anywhere; font-size: 18px; font-weight: 800; }
-.fsafe-row-note { margin: 0; color: var(--family-muted); font-size: 15px; white-space: pre-line; overflow-wrap: anywhere; }
+.fsafe-row-title { overflow-wrap: anywhere; font-size: calc(18px * var(--family-scale)); font-weight: 800; }
+.fsafe-row-note { margin: 0; color: var(--family-muted); font-size: calc(15px * var(--family-scale)); white-space: pre-line; overflow-wrap: anywhere; }
 .fsafe-row-actions { display: flex; flex: none; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 
 .fsafe-login-facts { display: grid; gap: 2px; margin: 0; }
-.fsafe-login-facts > div { display: flex; flex-wrap: wrap; gap: 6px; font-size: 15px; }
+.fsafe-login-facts > div { display: flex; flex-wrap: wrap; gap: 6px; font-size: calc(15px * var(--family-scale)); }
 .fsafe-login-facts dt { color: var(--family-muted); }
 .fsafe-login-facts dt::after { content: ':'; }
 .fsafe-login-facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; font-weight: 700; }
@@ -47,11 +47,11 @@
 .fsafe-login-password dt { flex: none; padding-top: 7px; }
 .fsafe-login-password dd { flex: 1 1 0; }
 .fsafe-reveal { min-width: 0; }
-.fsafe-reveal code { font-size: 16px; font-weight: 700; color: var(--family-ink); }
-.fsafe-reveal .family-button { min-height: 36px; padding: 4px 14px; font-size: 15px; }
+.fsafe-reveal code { font-size: calc(16px * var(--family-scale)); font-weight: 700; color: var(--family-ink); }
+.fsafe-reveal .family-button { min-height: 36px; padding: 4px 14px; font-size: calc(15px * var(--family-scale)); }
 
-.fsafe-keepers-intro { margin: 0; color: var(--family-ink); font-size: 16px; }
-.fsafe-keepers-heading { margin: 6px 0 0; color: var(--family-muted); font-size: 13px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
+.fsafe-keepers-intro { margin: 0; color: var(--family-ink); font-size: calc(16px * var(--family-scale)); }
+.fsafe-keepers-heading { margin: 6px 0 0; color: var(--family-muted); font-size: calc(13px * var(--family-scale)); font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
 .fsafe-keepers { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 
 .fsafe-keeper {
@@ -65,9 +65,9 @@
   background: var(--family-card);
 }
 
-.fsafe-keeper-name { min-width: 0; flex: 1 1 auto; overflow-wrap: anywhere; font-size: 17px; font-weight: 800; }
-.fsafe-keeper-state { color: var(--family-muted); font-size: 14px; }
-.fsafe-keepers-note { margin: 0; color: var(--family-muted); font-size: 14px; }
+.fsafe-keeper-name { min-width: 0; flex: 1 1 auto; overflow-wrap: anywhere; font-size: calc(17px * var(--family-scale)); font-weight: 800; }
+.fsafe-keeper-state { color: var(--family-muted); font-size: calc(14px * var(--family-scale)); }
+.fsafe-keepers-note { margin: 0; color: var(--family-muted); font-size: calc(14px * var(--family-scale)); }
 
 .family-frame[data-navigation='single'] .fsafe-row { flex-wrap: wrap; }
 .family-frame[data-navigation='single'] .fsafe-row-main { flex-basis: calc(100% - 54px); }

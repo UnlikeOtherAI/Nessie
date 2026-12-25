@@ -1,5 +1,5 @@
 {
-  "intro": "Telepítsd a Nessie Computert azon a gépen, amely elvégzi a munkát, annak a fióknak a neve alatt, amely a használni kívánt mappákat és programokat birtokolja. Az alkalmazás csatlakozik a Nessie-csapathoz. Maga a Nessie-platform hosztolása külön vállalati beállítás.",
+  "intro": "Telepítsd a Nessie Computert azon a gépen, amely elvégzi a munkát, annak a fióknak a neve alatt, amely a használni kívánt mappákat és programokat birtokolja. Az alkalmazás csatlakozik a Nessie-csapathoz. A Nessie-platform hosztolása külön telepítés.",
   "downloads": "Letöltések",
   "guide": "A Nessie Computer telepítése",
   "macos": {

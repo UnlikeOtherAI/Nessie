@@ -39,6 +39,9 @@ public enum NessieGallery {
     NessieGalleryPage("marks", "Marks", "Pills, badges, chips, avatars") { MarksPage() },
     NessieGalleryPage("inputs", "Inputs", "Fields, selects, tabs, steppers, dates") { InputsPage() },
     NessieGalleryPage("lists", "Lists", "Sections and every kind of row") { ListsPage() },
+    NessieGalleryPage("charts", "Charts and canvases", "Charts, calendars, spreadsheets, diagrams") {
+      ChartsPage()
+    },
     NessieGalleryPage("containers", "Containers", "Cards, notices, stats, steps, timelines") {
       ContainersPage()
     },
@@ -65,6 +68,9 @@ public enum NessieGallery {
       FormExample()
     },
     NessieGalleryPage(
+      "example-email", "Email", "Edited in place: heading, growing text, signature, tools", kind: .example
+    ) { EmailExample() },
+    NessieGalleryPage(
       "example-settings", "Settings", "Grouped rows that save as they change", kind: .example
     ) { SettingsExample() },
     NessieGalleryPage(
@@ -74,6 +80,9 @@ public enum NessieGallery {
       "example-chat-actions", "Chat actions & threads",
       "Inbox rows, message actions, reactions, replies, attachments, delivery states", kind: .example
     ) { ChatActionsExample() },
+    NessieGalleryPage("example-workflow", "Workflow", "Move steps and connect outcomes", kind: .example) {
+      WorkflowExample()
+    },
     NessieGalleryPage("example-dashboard", "Dashboard", "Stats, progress, a short list", kind: .example) {
       DashboardExample()
     },

@@ -47,7 +47,7 @@ struct ClientsCalendarConnections: View {
       }.map { $0["provider"].text }
       loaded = true
       problem = nil
-    } catch { if !Task.isCancelled { problem = error.localizedDescription } }
+    } catch { if !Task.isCancelled { problem = calendarReason(error, loading: true) } }
   }
   private func connect(_ provider: String, id: String? = nil) {
     guard !working, ["google", "microsoft"].contains(provider) else { return }
@@ -79,7 +79,7 @@ struct ClientsCalendarConnections: View {
       } catch {
         if (error as NSError).domain != ASWebAuthenticationSessionError.errorDomain
           || (error as NSError).code != ASWebAuthenticationSessionError.canceledLogin.rawValue {
-          problem = error.localizedDescription
+          problem = calendarReason(error)
         }
       }
     }

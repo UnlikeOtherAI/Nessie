@@ -40,7 +40,6 @@ struct IntegrationResultsCards: View {
   let channel: ChatValue
   let message: ChatValue
   let navigate: (String) -> Void
-  let openInWeb: (() -> Void)?
 
   var body: some View {
     let results = IntegrationResult.read(message["metadata"])
@@ -59,7 +58,7 @@ struct IntegrationResultsCards: View {
     }
     ForEach(Array(results.enumerated()), id: \.offset) { _, result in
       switch result {
-      case .basic(let surface): BasicChatCard(surface: surface, openInWeb: openInWeb)
+      case .basic(let surface): BasicChatCard(surface: surface)
       case .legacy(let card):
         if !showsActivity || !card.isActivity { LegacyIntegrationCardView(card: card, navigate: navigate) }
       }

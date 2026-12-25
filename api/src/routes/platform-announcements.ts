@@ -3,6 +3,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { readStreamCapped } from '../lib/markdown.js'
+import { createInternalNotesReader, mayReadInternalNotes } from '../services/internal-release-notes.js'
 import type { RouteDeps } from './types.js'
 
 const IMAGE_LIMIT_BYTES = 5 * 1024 * 1024
@@ -98,6 +99,8 @@ const articleForWire = (article: {
 export const registerPlatformAnnouncementRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext, requireSuperAdmin, requireUserActor } = deps
 
+  const internalReleaseNotes = createInternalNotesReader()
+
   const reader = (request: FastifyRequest, reply: FastifyReply): string | null => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return null
@@ -125,22 +128,38 @@ export const registerPlatformAnnouncementRoutes = (app: FastifyInstance, deps: R
   })
 
   app.get('/api/v1/billing-platform/news', async (request, reply) => {
-    const userId = reader(request, reply)
-    if (!userId) return reply
-    const [articles, state] = await Promise.all([
+    const actor = requireActorContext(request, reply)
+    if (!actor || !requireUserActor(actor, reply)) return reply
+    const userId = actor.actor.actorId
+    const [articles, state, internalNotes] = await Promise.all([
       prisma.platformNewsArticle.findMany({
         where: { publicationVersion: { not: null } },
         orderBy: { publicationVersion: 'desc' },
       }),
       prisma.platformNewsReadState.findUnique({ where: { userId } }),
+      mayReadInternalNotes(prisma, actor),
     ])
     const unreadCount = articles.filter((article) =>
       (article.publicationVersion ?? 0) > (state?.lastSeenPublicationVersion ?? 0)).length
     return createApiResponse({
+      ...(internalNotes ? { internalNotes: true } : {}),
       articles: articles.map(articleForWire),
       unreadCount,
       notificationsMuted: state?.notificationsMuted ?? false,
     })
+  })
+
+  app.get('/api/v1/billing-platform/news/internal-release-notes', async (request, reply) => {
+    reply.header('cache-control', 'private, no-store')
+    const actor = requireActorContext(request, reply)
+    if (!actor) return reply
+    if (!await mayReadInternalNotes(prisma, actor)) {
+      return sendApiError(reply, 403, 'FORBIDDEN', 'Internal release notes are unavailable')
+    }
+    const query = parseInput(z.object({ before: z.string().regex(/^[a-z0-9-]+$/).max(256).optional() }).strict(),
+      request.query, reply, 'query')
+    if (!query) return reply
+    return createApiResponse(await internalReleaseNotes(query.before))
   })
 
   app.get('/api/news/:id/image', async (request, reply) => {

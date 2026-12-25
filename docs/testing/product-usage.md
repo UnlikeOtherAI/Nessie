@@ -37,6 +37,29 @@ it. It retains daily first-party totals for 395 days and exports only daily
 totals to Nessie's separate GA property. Google event retention is two months;
 aggregate reports may remain longer. Return buckets count opens, not users.
 
+## The phone apps without a page
+
+`mobile/src/core/services/usage.ts` runs the same `ProductUsage` counter in the
+native app and attaches it, so the hosted Admin controllers count their saves
+with it and **Help improve Nessie** in Your settings switches it. The areas
+come from the same surface registry, by the address on top of the history.
+
+- The choice is kept in the app's own storage, under the same key. The page
+  kept it in the WebView's storage, which native code cannot read. An
+  installation that was updated from such a version therefore starts off, and
+  a fresh one starts on. An earlier version is recognised by the saved app
+  language, which every version wrote; it is read before anybody can sign in.
+- A touch inside a SwiftUI or Compose screen does not reach the counter.
+  Opening another screen counts as one, so first actions and active seconds
+  are lower than on the web and must not be compared with it.
+- Messages, tasks and documents created in SwiftUI or Compose are not counted.
+  Only the hosted Admin controllers report operations.
+- React Native cannot refuse a redirect and sends its own user agent and no
+  `Origin`. Check that the collector accepts such a request before a release.
+- `EXPO_PUBLIC_PRODUCT_ANALYTICS_ENDPOINT` overrides the address, as
+  `VITE_PRODUCT_ANALYTICS_ENDPOINT` does on the web. Development builds have
+  none and count nothing.
+
 ## Configuration and release gate
 
 `VITE_PRODUCT_ANALYTICS_ENDPOINT` defaults to the production URL. An explicit

@@ -93,8 +93,14 @@
       "Vyberte <strong>Vytvoriť úlohu</strong>. Tiket sa objaví v prvom stĺpci nástenky."
     ],
     "after": [
-      "Na iPhone alebo iPade vložte snímku obrazovky do opisu alebo vyberte fotografiu z knižnice.",
       "Ak zatvoríte dialóg skôr, než vytvoríte tiket, váš koncept sa uchová na ďalší raz."
+    ]
+  },
+  "ticketNumbers": {
+    "title": "Čísla tiketov",
+    "text": [
+      "Každý tiket má vo svojom projekte číslo, ktoré stojí za skratkou projektu: <strong>ERP-42</strong> je tiket 42 v projekte ERP. Každé hľadanie tiketov ho nájde podľa celého kľúča, samotného čísla alebo časti názvu.",
+      "Skratku vyberie Nessie. Zmeníte ju v časti <strong>Nastavenia</strong> projektu → <strong>Všeobecné</strong> → <strong>Skratka</strong>. Má 2 až 10 písmen alebo číslic a žiadne dva projekty v tíme nemajú rovnakú. Zmenia sa zobrazené kľúče; čísla tiketov a odkazy zostanú rovnaké."
     ]
   },
   "assign": {
@@ -118,7 +124,7 @@
     ],
     "items": [
       "<strong>Komentáre</strong>: píšte do poľa dole a vyberte <strong>Odoslať</strong>. <strong>Priložiť</strong> pridá súbor, buď ako dokument, alebo ako prílohu. Svoje vlastné komentáre môžete upraviť alebo vymazať z ich ponuky.",
-      "<strong>Prílohy</strong>: <strong>Nahrať súbor</strong>, alebo pretiahnite súbory do zoznamu. Odstránenie súboru ho označí ako odstránený, s vaším menom a voliteľným dôvodom; dá sa stále stiahnuť.",
+      "<strong>Prílohy</strong>: <strong>Nahrať súbor</strong>, alebo pretiahnite súbory do zoznamu. Odstránenie súboru ho označí ako odstránený, s vaším menom a voliteľným dôvodom; dá sa stále stiahnuť. Výberom súboru zobrazíte náhľad; zvuk a video sa v ňom prehrajú.",
       "<strong>Dokumenty</strong>: prepojte dokument alebo priečinok z Dokumentov projektu, nahrajte súbor alebo spustite <strong>Nová poznámka</strong> či <strong>Nový spreadsheet</strong>, ktoré patria k tiketu. Vyberte prepojený dokument, aby sa otvoril v Dokumentoch, kde sa dá súbor stiahnuť. Každý prepojený dokument potom túto úlohu uvádza pod <strong>Prepojené úlohy</strong>.",
       "<strong>Štítky</strong>: vyberte existujúce, alebo napíšte nový názov a vytvorte ho. <strong>Spravovať štítky…</strong> otvorí nastavenia štítkov nástenky.",
       "<strong>Aktivita</strong>: tretia karta úlohy uvádza od najnovšieho, čo sa zmenilo a kto to zmenil, kým úloha existuje. Ak zmena uvádza niečo, čo už nemôžete otvoriť, zoznam sa tam zastaví a povie to."
@@ -177,6 +183,20 @@
       "Ak chcete dať tiket do epiku, vyberte <strong>Epik</strong> v tikete, alebo pretiahnite jeho kartu na kartu epiku.",
       "Epik zobrazuje <strong>Tikety v tomto epiku</strong> a koľko z nich je hotových. <strong>Pridať tiket</strong> vytvorí nový v ňom; <strong>Pridať existujúci…</strong> pridá tiket, ktorý už je na nástenke.",
       "Epik nemôže byť vnútri iného epiku."
+    ]
+  },
+  "dependencies": {
+    "title": "Závislosti",
+    "text": [
+      "Závislosť hovorí, že tiket čaká na iný tiket. Tiket môže závisieť od viacerých ďalších a viaceré môžu závisieť od neho, aj medzi projektmi vášho tímu."
+    ],
+    "steps": [
+      "Otvorte tiket a nájdite <strong>Závisí od</strong>.",
+      "Zvoľte <strong>Pridať závislosť</strong>, hľadajte podľa názvu alebo čísla a vyberte tiket. Zopakujte pre každý ďalší.",
+      "Ak chcete závislosť zrušiť, zvoľte vedľa nej <strong>Odstrániť</strong> (na telefóne krížik)."
+    ],
+    "after": [
+      "<strong>Čakajú na tento tiket</strong> uvádza tikety, ktoré od tohto závisia, a karta na nástenke ukazuje, na koľko nedokončených tiketov čaká. Závislosť, ktorá by vytvorila kruh, Nessie odmietne a povie prečo. Závislosť informuje ľudí a agentov; nikomu nebráni tiket presunúť."
     ]
   },
   "labels": {

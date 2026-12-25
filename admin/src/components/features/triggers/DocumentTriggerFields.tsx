@@ -41,7 +41,8 @@ type DocumentTriggerFieldsProps = {
   setForm: Dispatch<SetStateAction<TriggerFormState>>
 }
 
-export const DocumentTriggerFields = ({ errors, form, projectId, setForm }: DocumentTriggerFieldsProps) => {
+export function useDocumentTriggerFields({ form, projectId, setForm }:
+  Omit<DocumentTriggerFieldsProps, 'errors'>) {
   const { t } = useTranslation('triggers')
   const state = form.document ?? getDefaultDocumentState()
   const spacesQuery = useKnowledgeSpaces(projectId ?? undefined, Boolean(projectId))
@@ -85,6 +86,12 @@ export const DocumentTriggerFields = ({ errors, form, projectId, setForm }: Docu
   }
   const quiet = Number(state.quietSeconds)
 
+  return { t, state, options, patch, spaceOptions, pageLabel, keepPages, quiet }
+}
+
+export const DocumentTriggerFields = ({ errors, form, projectId, setForm }: DocumentTriggerFieldsProps) => {
+  const { t, state, options, patch, spaceOptions, pageLabel, keepPages, quiet } =
+    useDocumentTriggerFields({ form, projectId, setForm })
   return (
     <div className="grid gap-5 md:grid-cols-2">
       <div className="grid content-start gap-1.5">

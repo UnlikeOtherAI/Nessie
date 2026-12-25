@@ -163,11 +163,12 @@ test('a trusted event\'s wake holds its policy\'s tools and the result tool; any
   assert.ok(!chat.names.includes(EVENT_RESULT_SUBMIT_TOOL_ID), 'offered only to a wake of an event that takes a result')
   assert.ok(chat.names.includes('web_search'))
   assert.deepEqual([...withheldForInternalEvent(null)], [EVENT_RESULT_SUBMIT_TOOL_ID])
-  assert.deepEqual(
-    [...resolveWithheldRunToolIds({ clientsChannels: true, isHandoffTurn: false, todosEnabled: true,
-      tablesEnabled: true })],
-    [EVENT_RESULT_SUBMIT_TOOL_ID, CLIENTS_SERVICE_RESULT_TOOL_ID],
-  )
+  const ordinary = { clientsChannels: true, isHandoffTurn: false, todosEnabled: true, tablesEnabled: true }
+  const reserved = [EVENT_RESULT_SUBMIT_TOOL_ID, CLIENTS_SERVICE_RESULT_TOOL_ID]
+  assert.deepEqual([...resolveWithheldRunToolIds({ ...ordinary, liveRequester: true })], reserved)
+  const jobs = BUILTIN_TOOL_DEFINITIONS.filter(tool => tool.id.startsWith('outcome_job_')).map(tool => tool.id)
+  assert.ok(jobs.length > 0)
+  assert.deepEqual([...resolveWithheldRunToolIds(ordinary)], [...jobs, ...reserved])
 })
 
 const runContext = (): RunContext => ({

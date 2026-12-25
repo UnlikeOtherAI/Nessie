@@ -66,11 +66,12 @@ struct ReachFailure: View {
 
 struct ReachPurpose: View {
   @Binding var value: String
+  var help = "r.purpose.help."
   var body: some View {
     Picker(reachText("r.purpose.label"), selection: $value) {
       ForEach(["marketing", "service"], id: \.self) { Text(reachText("r.purpose." + $0)).tag($0) }
     }
-    Text(reachText("r.purpose.help." + value)).font(.footnote).foregroundStyle(.secondary)
+    Text(reachText(help + value)).font(.footnote).foregroundStyle(.secondary)
   }
 }
 
@@ -83,7 +84,8 @@ struct ReachLanguage: View {
   var body: some View {
     Picker(title, selection: $value) {
       ForEach(languages.contains(value) ? languages : [value] + languages, id: \.self) { language in
-        Text(language.isEmpty ? title : Locale.current.localizedString(forIdentifier: language) ?? language).tag(language)
+        Text(language.isEmpty ? title : Locale.current.localizedString(forIdentifier: language) ?? language)
+          .tag(language)
       }
     }
   }
@@ -104,7 +106,9 @@ struct ClientsOutreachPage: View {
         ReachHome(api: api, parameters: query, navigate: navigate)
       } else if let id = segments.last, UUID(uuidString: id) != nil {
         switch Array(segments.dropLast()) {
-        case ["comms", "outbox"]: ReachReader(api: api, id: id, parameters: query, navigate: navigate, edit: ReachOutboxSession.scoped(api).edit(id))
+        case ["comms", "outbox"]:
+          ReachReader(api: api, id: id, parameters: query, navigate: navigate,
+            edit: ReachOutboxSession.scoped(api).edit(id))
         case ["comms", "outreach", "batches"]: ReachBatch(api: api, id: id, navigate: navigate)
         case ["comms", "outreach", "templates"]: ReachTemplate(api: api, id: id)
         default: Text(reachText("r.batch.notFound"))
@@ -121,6 +125,8 @@ struct ReachHome: View {
   @State private var rows: [ChatValue] = []
   @State private var rights = ReachRights()
   @State private var cursor = ""
+  /// How many pages the person has asked for. Every read, the timed one too, reads them all again.
+  @State private var pages = 1
   @State private var loaded = false
   @State private var busy = false
   @State private var creating = false
@@ -134,7 +140,7 @@ struct ReachHome: View {
   private var key: ClientsReadKey { ClientsReadKey(grant: ClientsGrant(api), query: parameters) }
   private var current: Bool { loadedFor == key }
   private var canCreate: Bool {
-    rightsGrant == key.grant && (templates ? rights.writer : !rights.creators.isEmpty)
+    rightsGrant == key.grant && (!templates || rights.writer)
   }
 
   var body: some View {
@@ -153,75 +159,116 @@ struct ReachHome: View {
       }
       if current && !error.isEmpty {
         ReachFailure(message: error) { Task { await load() } }
-      } else if !current || !loaded { ProgressView() }
-      else if rows.isEmpty { Text(reachText(templates ? "t.list.firstTime.body" : "r.home.firstTime.body")) }
+      } else if !current || !loaded {
+        ProgressView()
+      } else if rows.isEmpty {
+        Text(reachText(templates ? "t.list.firstTime.body" : "r.home.firstTime.body"))
+      }
       ForEach(current ? rows : [], id: \.id) { row in
         Button { navigate(reachHome + (templates ? "/templates/" : "/batches/") + row.id) } label: {
           VStack(alignment: .leading) {
             Text(row.label)
-            Text(templates ? reachText("r.purpose." + row["purpose"].text)
-              : reachText("r.status." + row["status"].text) + " · " + row["endpoint"].label)
+            Text(templates ? reachText("r.purpose." + row["purpose"].text) + "\n" + reachWordingSummary(row)
+              : reachBatchDetail(row))
               .font(.caption).foregroundStyle(.secondary)
           }
         }
       }
-      if current && !cursor.isEmpty { Button(reachText("r.home.more")) { Task { await load(more: true) } }.disabled(busy) }
+      if current && !cursor.isEmpty {
+        Button(reachText("r.home.more")) {
+          pages += 1
+          Task { await load() }
+        }.disabled(busy)
+      }
     }
     .navigationTitle(reachText(templates ? "r.home.templatesTitle" : "r.home.title"))
     .task(id: key) {
       if parameters["new"] != "1" { usedDoor = nil }
+      pages = 1
       await load()
+      while !templates && !Task.isCancelled {
+        let sending = rows.contains { $0["status"].text == "sending" }
+        try? await Task.sleep(for: .seconds(sending ? 4 : 30))
+        if !Task.isCancelled && !busy { await load() }
+      }
     }.refreshable { await load() }
     .sheet(isPresented: $creating) {
       NavigationStack {
         if createTemplate {
-          ReachTemplateCreate(api: api) { id in creating = false; navigate(reachHome + "/templates/" + id) }
+          ReachTemplateCreate(api: api) { id in
+            creating = false
+            navigate(reachHome + "/templates/" + id)
+          }
         } else {
           ReachBatchForm(api: api, rights: rights, batch: .null, initialList: parameters["list"] ?? "",
-            navigate: { creating = false; navigate($0) }) { batch in
-            creating = false
-            navigate(reachHome + "/batches/" + batch.id)
-          }
+            navigate: {
+              creating = false
+              navigate($0)
+            }, saved: { batch in
+              creating = false
+              navigate(reachHome + "/batches/" + batch.id)
+            })
         }
-      }.disabled(rightsGrant != key.grant || (createTemplate ? !rights.writer : rights.creators.isEmpty))
+      }.disabled(rightsGrant != key.grant || (createTemplate && !rights.writer))
     }
   }
 
-  @MainActor private func load(more: Bool = false) async {
-    guard !more || !busy && current else { return }
+  @MainActor private func load() async {
     let scope = key
     let read = UUID()
     request = read
     busy = true
     defer { if request == read { busy = false } }
     do {
-      var filter = parameters.filter { ["conversationId", "recordId"].contains($0.key) }
-      if more { filter["cursor"] = cursor }
-      async let pageRead = api.get(templates ? reachRoot + "/templates" : reachURL(reachRoot + "/batches", filter))
       async let rightsRead = ReachRights.read(api)
-      let (page, access) = try await (pageRead, rightsRead)
+      let listed = try await readRows()
+      let access = try await rightsRead
       guard request == read, !Task.isCancelled, ClientsGrant(api) == scope.grant, api.isActive else { return }
       rights = access
       rightsGrant = scope.grant
-      let next = page[templates ? "templates" : "rows"].items
-      rows = more ? rows + next.filter { r in !rows.contains { $0.id == r.id } } : next
-      cursor = page["meta"]["nextCursor"].text
+      rows = listed.rows
+      cursor = listed.cursor
       loaded = true
       loadedFor = scope
       error = ""
-      let door = parameters["list"] ?? ""
-      if !templates && usedDoor != door && parameters["new"] == "1" && !rights.creators.isEmpty {
-        usedDoor = door
-        createTemplate = false
-        creating = true
-      }
+      openDoor()
     } catch {
       guard request == read, !Task.isCancelled, ClientsGrant(api) == scope.grant else { return }
-      if !current || ReachOutboxEdit.denied(error) { rows = []; cursor = ""; loaded = false }
-      rights = ReachRights()
-      rightsGrant = nil
+      let denied = ReachOutboxEdit.denied(error)
+      if !current || denied {
+        rows = []
+        cursor = ""
+        loaded = false
+        rights = ReachRights()
+        rightsGrant = nil
+      }
       loadedFor = scope
-      self.error = error.localizedDescription
+      self.error = reachRefusal(error, reachText(templates ? "t.list.loadFailed" : "r.home.loadFailed"))
+    }
+  }
+
+  private func readRows() async throws -> (rows: [ChatValue], cursor: String) {
+    var filter = parameters.filter { ["conversationId", "recordId"].contains($0.key) }
+    if templates { filter = [:] }
+    var found: [ChatValue] = []
+    var next = ""
+    for index in 0..<pages {
+      if index > 0 && next.isEmpty { break }
+      filter["cursor"] = next
+      let page = try await api.get(reachURL(reachRoot + (templates ? "/templates" : "/batches"), filter))
+      let listed = page[templates ? "templates" : "rows"].items.filter { $0["archivedAt"].text.isEmpty }
+      found += listed.filter { row in !found.contains { $0.id == row.id } }
+      next = page["meta"]["nextCursor"].text
+    }
+    return (found, next)
+  }
+
+  private func openDoor() {
+    let door = parameters["list"] ?? ""
+    if !templates && usedDoor != door && parameters["new"] == "1" {
+      usedDoor = door
+      createTemplate = false
+      creating = true
     }
   }
 }

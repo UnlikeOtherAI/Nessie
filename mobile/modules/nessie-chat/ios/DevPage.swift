@@ -18,7 +18,7 @@ struct DevPage: View {
       }
     }
     .id(path)
-    .id(ObjectIdentifier(api))
+    .id(ObjectIdentifier(api.drafts))
     // Reads follow the screen only while it is the one in front.
     .environment(\.nativeClientsPageVisible, visible)
     .onAppear { visible = true }
@@ -33,26 +33,29 @@ struct DevPage: View {
     action("navigate", path)
   }
 
+  @ViewBuilder private func session(_ machine: String, _ identifier: String, source: String?) -> some View {
+    if source == "local-t3" {
+      DevT3SessionDetailPage(api: api, executorID: machine, threadID: identifier, navigate: navigate)
+    } else {
+      DevComputerSession(api: api, machine: machine, session: identifier, source: source, navigate: navigate)
+    }
+  }
+
   @ViewBuilder private func page(_ route: DevRoute) -> some View {
     switch route.section {
-    case .work, .menu:
-      if route.parts.count == 1 && UIDevice.current.userInterfaceIdiom == .phone {
-        DevMenu(api: api, navigate: navigate)
-      } else {
-        DevWorkPage(api: api, done: route.query["view"] == "done", navigate: navigate)
-      }
+    case .work: DevWorkPage(api: api, done: route.query["view"] == "done", navigate: navigate)
     case .build: DevBuilds(api: api, id: route.value(2), navigate: navigate)
     case .failingCI: DevCI(api: api, navigate: navigate)
-    case .models: DevModels(api: api)
-    case .fleets: DevFleets(api: api, open: navigate)
+    case .models: DevModels(api: api, navigate: navigate)
+    case .fleetDashboard: DevFleets(api: api, selected: route.query["fleet"], open: navigate)
+    case .deepTest, .deepAgreement:
+      DevDeepTest(api: api, agreement: route.section == .deepAgreement, open: navigate)
+    case .deepExample:
+      DevDeepTestExample(findingID: route.value(4), navigate: navigate)
     case .session:
-      if route.query["source"] == "local-t3" {
-        DevT3SessionDetailPage(api: api, executorID: route.value(1), threadID: route.value(2), navigate: navigate)
-      } else {
-        DevComputerSession(api: api, machine: route.value(1), session: route.value(2), source: route.query["source"])
-      }
+      session(route.value(1), route.value(2), source: route.query["source"])
     case .ticket: DevTicketPage(api: api, taskID: route.value(2), navigate: navigate)
-    case .sessionLog: DevSessionLogPage(api: api, sessionID: route.value(4))
+    case .sessionLog: DevSessionLogPage(api: api, sessionID: route.value(4), navigate: navigate)
     case .machines:
       switch route.query["view"] {
       case "monitor": DevMonitor(api: api, machine: nil, navigate: navigate)
@@ -120,6 +123,7 @@ struct DevWorkPage: View {
             ForEach(items, id: \.self) { item in
               DevLinkRow { navigate(DevRoute.ticket(item["taskId"].text)) } label: { DevWorkRow(item: item) }
                 .accessibilityIdentifier("nessie.native.dev.ticket")
+              DevPullLink(pull: item["pullRequest"])
             }
           }
         }
@@ -188,9 +192,28 @@ private struct DevWorkRow: View {
         if let reason { Text(reason).font(.caption).foregroundStyle(palette.textMuted) }
       }
       Text(working).font(.caption).foregroundStyle(palette.textMuted)
+      // The branch of the writer that holds the ticket now; the rest is on the ticket's page.
+      let writer = item["sessions"].items.first { $0["lineage"]["active"].yes }?["lineage"] ?? .null
+      if !writer["branch"].text.isEmpty, let branch = TicketWriters.lineage(writer).first {
+        Text(branch).font(.caption).foregroundStyle(palette.textMuted)
+      }
     }
     .padding(.vertical, 2)
     .accessibilityElement(children: .combine)
+  }
+}
+
+/// A ticket's pull request and how its checks stand, opening where it lives.
+private struct DevPullLink: View {
+  @Environment(\.openURL) private var openURL
+  let pull: ChatValue
+
+  var body: some View {
+    if let url = URL(string: pull["url"].text), url.scheme == "https" {
+      NessieButton(
+        "#" + String(pull["number"].count) + " · " + DevWords.pull(pull), variant: .plain, size: .compact
+      ) { openURL(url) }
+    }
   }
 }
 
@@ -210,10 +233,15 @@ struct DevSessionRow: View {
     VStack(alignment: .leading, spacing: 4) {
       Text([
         devWord("sessionRole", session["role"].text), devWord("sessionSource", session["source"].text),
-        DevTime.relative(session["updatedAt"].text)
+        session["organize"]["group"]["name"].text, DevTime.relative(session["updatedAt"].text)
       ].filter { !$0.isEmpty }.joined(separator: " · "))
         .font(.caption).foregroundStyle(palette.textMuted)
       Text(session["title"].text).font(.headline).fixedSize(horizontal: false, vertical: true)
+      if session["lineage"] != .null {
+        ForEach(TicketWriters.lineage(session["lineage"]), id: \.self) { line in
+          Text(line).font(.caption).foregroundStyle(palette.textMuted)
+        }
+      }
       DevWords.sessionPill(session)
       if session["waiting"] != .null, !session["waiting"]["answerableHere"].yes {
         Text(devWord("sessionAnswerIn", session["source"].text)).font(.caption).foregroundStyle(palette.textMuted)

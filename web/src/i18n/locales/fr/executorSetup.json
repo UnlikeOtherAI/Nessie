@@ -1,5 +1,5 @@
 {
-  "intro": "Installez Nessie Computer sur la machine qui fera le travail, sous le compte qui possède les dossiers et les programmes que vous voulez utiliser. Il se connecte à votre équipe Nessie. Héberger la plateforme Nessie elle-même est une configuration d’entreprise distincte.",
+  "intro": "Installez Nessie Computer sur la machine qui fera le travail, sous le compte qui possède les dossiers et les programmes que vous voulez utiliser. Il se connecte à votre équipe Nessie. Héberger la plateforme Nessie relève d’une installation distincte.",
   "downloads": "Téléchargements",
   "guide": "Installer Nessie Computer",
   "macos": {

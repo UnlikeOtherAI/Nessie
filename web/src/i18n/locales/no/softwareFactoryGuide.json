@@ -265,7 +265,7 @@
       "Hvem som kan slå sammen, styres av repositoryets regler og leveranseinstruksene du gir CTO-en. Nessie går ikke utenom grenbeskyttelsen.",
       "Sjekken i staging sammenligner versjonen staging melder med den som godkjennes. Den krever en staging-adresse i arbeidsområdets leveranseregler; fjern steget hvis du ikke har et staging-miljø.",
       "Hvis en sjekk i drift mislykkes etter en utgivelse, går saken tilbake til <strong>Pågår</strong> med årsaken. Etter en ny utgivelse velger du <strong>Sjekk igjen</strong>.",
-      "Arbeidsflyter kjører i den skybaserte Nessie-tjenesten. Du installerer bare Nessie Computer-appen på maskinene dine. Å kjøre selve Nessie-plattformen på egen infrastruktur er en egen avtale for bedrifter."
+      "Arbeidsflyter kjører på Nessie Cloud eller på den selvdriftede plattformen din. Installer Nessie Computer på en maskin for å koble den til."
     ]
   }
 }

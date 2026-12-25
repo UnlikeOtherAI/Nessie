@@ -703,9 +703,8 @@ This is deliberately machine-only: no separate page, user action,
 or HTTP service is required. People receive the normal answer or saved checkpoint;
 the internal summary is context for the next inference.
 
-CI and Docker install `@deep/agent` with the externally managed
-`DEEP_AGENT_READ_TOKEN`; the token rules are in
-[private Git dependencies](build-and-release.md#private-git-dependencies).
+CI and Docker install `@deep/agent` from the same
+[public Git dependencies](build-and-release.md#public-git-dependencies) as local builds.
 
 Which context window a run plans with is in
 [working context](working-context.md#which-context-window-a-run-plans-with).

@@ -26,6 +26,44 @@ const clamp = (value: number, min: number, max: number): number =>
 
 type Offset = { x: number; y: number }
 
+function renderImageCrop(
+  img: HTMLImageElement, zoom: number, offset: Offset, shape: 'circle' | 'rounded',
+) {
+  const natural = { w: img.naturalWidth, h: img.naturalHeight }
+  const canvas = document.createElement('canvas')
+  canvas.width = OUTPUT
+  canvas.height = OUTPUT
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return null
+
+  const f = OUTPUT / STAGE
+  const outCover = Math.max(OUTPUT / natural.w, OUTPUT / natural.h)
+  const drawW = natural.w * outCover * zoom
+  const drawH = natural.h * outCover * zoom
+  const dx = OUTPUT / 2 - drawW / 2 + offset.x * f
+  const dy = OUTPUT / 2 - drawH / 2 + offset.y * f
+
+  ctx.save()
+  ctx.beginPath()
+  if (shape === 'circle') {
+    ctx.arc(OUTPUT / 2, OUTPUT / 2, OUTPUT / 2, 0, Math.PI * 2)
+  } else {
+    ctx.roundRect(0, 0, OUTPUT, OUTPUT, ROUNDED_OUTPUT_RADIUS)
+  }
+  ctx.closePath()
+  ctx.clip()
+  ctx.drawImage(img, dx, dy, drawW, drawH)
+  ctx.restore()
+
+  return canvas
+}
+
+export function profileCrop(img: HTMLImageElement, zoom: number, x: number, y: number) {
+  const scale = STAGE * clamp(zoom, MIN_ZOOM, MAX_ZOOM) / Math.min(img.naturalWidth, img.naturalHeight)
+  const offset = (size: number, position: number) => (0.5 - clamp(position, 0, 1)) * (size * scale - STAGE)
+  return renderImageCrop(img, zoom, { x: offset(img.naturalWidth, x), y: offset(img.naturalHeight, y) }, 'rounded')
+}
+
 type CircleImageCropperProps = {
   file: File
   busy?: boolean
@@ -125,31 +163,8 @@ export const CircleImageCropper = ({
   const handleSave = () => {
     const img = imgRef.current
     if (!img || !natural) return
-    const canvas = document.createElement('canvas')
-    canvas.width = OUTPUT
-    canvas.height = OUTPUT
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
-
-    const f = OUTPUT / STAGE
-    const outCover = Math.max(OUTPUT / natural.w, OUTPUT / natural.h)
-    const drawW = natural.w * outCover * zoom
-    const drawH = natural.h * outCover * zoom
-    const dx = OUTPUT / 2 - drawW / 2 + offset.x * f
-    const dy = OUTPUT / 2 - drawH / 2 + offset.y * f
-
-    ctx.save()
-    ctx.beginPath()
-    if (shape === 'circle') {
-      ctx.arc(OUTPUT / 2, OUTPUT / 2, OUTPUT / 2, 0, Math.PI * 2)
-    } else {
-      ctx.roundRect(0, 0, OUTPUT, OUTPUT, ROUNDED_OUTPUT_RADIUS)
-    }
-    ctx.closePath()
-    ctx.clip()
-    ctx.drawImage(img, dx, dy, drawW, drawH)
-    ctx.restore()
-
+    const canvas = renderImageCrop(img, zoom, offset, shape)
+    if (!canvas) return
     canvas.toBlob((blob) => {
       if (blob) onSave(blob)
     }, 'image/png')

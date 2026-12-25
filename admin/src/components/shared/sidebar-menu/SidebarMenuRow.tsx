@@ -6,10 +6,10 @@ import { Link } from 'react-router-dom'
 
 import { prewarmRowHandlers } from '../../../navigation/prewarm'
 import { preloadRouteScreenCode } from '../../../navigation/screen-code'
-import { Icon, type IconName } from '../../primitives/icons'
+import { Icon } from '../../primitives/icons'
 import { sidebarAriaCurrent } from '../row-a11y'
 import { rowHasDisclosure, rowHasStartDisclosure, type SidebarMenuListShape, useSidebarMenu } from './context'
-import { sidebarActionToControlItem, type SidebarMenuAction, type SidebarMenuRow } from './model'
+import { isNamedIcon, sidebarActionToControlItem, type SidebarMenuAction, type SidebarMenuRow } from './model'
 import { useContextAction } from '../../overlays/useContextAction'
 import { SidebarRowMenu, SidebarRowMenuTrigger } from './SidebarRowMenu'
 
@@ -21,10 +21,6 @@ type SidebarMenuRowShellProps = {
   row: SidebarMenuRow
   shape: SidebarMenuListShape
 }
-
-const isNamedIcon = (leading: SidebarMenuRow['leading']): leading is { icon: IconName } =>
-  typeof leading === 'object' && leading !== null && 'icon' in leading
-  && typeof (leading as { icon: unknown }).icon === 'string'
 
 const Leading = ({ leading, touch }: { leading: SidebarMenuRow['leading']; touch: boolean }) => (
   <span className="sidebar-menu-lead">
@@ -90,7 +86,7 @@ export const SidebarMenuRowShell = ({ childrenId, dragHandle, expanded, row, sha
   const labels = row.expansion && row.expansion.mode !== 'open' ? row.expansion.labels : undefined
 
   const entry: EntryContent = {
-    kind: 'row', depth: shape.level, title: row.label, hint: row.hint,
+    kind: 'row', depth: shape.level, title: row.label, hint: row.hint ?? row.plainHint,
     icon: isNamedIcon(row.leading) ? row.leading.icon : undefined,
     count: row.count?.text, countLabel: row.count?.label, unread: unread ? String(unreadCount) : undefined,
     unreadLabel: unread ? unreadLabel(unreadCount) : undefined,

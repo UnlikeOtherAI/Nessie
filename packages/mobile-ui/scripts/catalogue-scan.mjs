@@ -12,7 +12,7 @@ export const FAMILIES = [
   { id: 'actions', label: 'Actions', summary: 'Buttons, button rows, links, icon buttons, FAB, menus' },
   { id: 'marks', label: 'Marks', summary: 'Status pills, badges, dots, chips, avatars, dividers' },
   { id: 'inputs', label: 'Inputs', summary: 'Form fields, text/rich editors, search, selects, tabs, dates' },
-  { id: 'lists', label: 'Lists', summary: 'Sections, rows, choices, switches, data rows, calendar, trend chart' },
+  { id: 'lists', label: 'Lists', summary: 'Sections, rows, choices, switches, data rows, calendar, charts, arrange grid' },
   { id: 'containers', label: 'Containers', summary: 'Cards, notices, disclosures, stats, progress, steps, timelines' },
   { id: 'states', label: 'States & paging', summary: 'Empty, error, spinner, skeleton, load more, pager, toast' },
   { id: 'screens', label: 'Screens & bars', summary: 'Screen frame, headers, top/tab/bottom bars, sheets, dialogs' },
@@ -111,10 +111,10 @@ export const COMPLEX_FLOW_DOCS = {
   },
   'example-detail': {
     category: 'Entity detail',
-    headline: 'Entity detail with HTML preview, facts, timeline and bottom actions',
+    headline: 'Entity detail with facts, timeline and bottom actions',
     usage:
       'Reference layout for Invoice, Ticket, Client and Computer detail screens: page header with status pills, ' +
-      'actionable warning notice, bounded NessieHTMLPreview, grouped key-value facts, history timeline and ' +
+      'actionable warning notice, grouped key-value facts, history timeline and ' +
       'pinned NessieBottomBar finishing actions.',
     interactions: [
       'Primary action sits first in NessieBottomBar; destructive Void lives in top-bar overflow behind confirm.',
@@ -134,6 +134,22 @@ export const COMPLEX_FLOW_DOCS = {
     responsive:
       'Centers form fields at readableWidth on tablet while filling phone width with full touch targets.',
   },
+  'example-email': {
+    category: 'Forms & editing',
+    headline: 'Email edited in place, from edge to edge',
+    usage:
+      'Reference for the Outbox and any page that is written rather than filled in: NessieInlineField lines ' +
+      'for the heading, a NessieRichTextEditor in the page style that grows with the text, the signature under ' +
+      'it in the same type, NessieRichTextBar above the keyboard and Send as a paper plane in the top bar.',
+    interactions: [
+      'Tap To and Cc fades in; it goes again when it is left empty.',
+      'Tap the text and the pill with formatting (Aa) and the paperclip appears above the keyboard.',
+      'The page scrolls and keeps the caret in view; the text never scrolls inside itself.',
+      'Everything other than Send is in the top bar’s More menu.',
+    ],
+    responsive:
+      'Runs from edge to edge on phone; on tablet the letter keeps a readable measure in the middle of the page.',
+  },
   'example-settings': {
     category: 'Forms & editing',
     headline: 'Instant-save grouped settings with locked controls',
@@ -146,12 +162,25 @@ export const COMPLEX_FLOW_DOCS = {
     responsive:
       'Grouped cards center on tablet and stack cleanly edge-to-edge on phone.',
   },
+  'example-workflow': {
+    category: 'Forms & editing',
+    headline: 'Workflow with a decision and two branches',
+    usage:
+      'Use NessieWorkflowCanvas to arrange steps. The step list below also lets people select a step or ' +
+      'choose a destination without dragging.',
+    interactions: [
+      'Drag a step to move it. Drag an output to another step or tap the output and choose a destination.',
+      'Pan, zoom or fit the whole diagram. Tap a step or connection to select it.',
+    ],
+    responsive:
+      'The canvas fits the graph to the available width and keeps the zoom controls at touch size.',
+  },
   'example-dashboard': {
     category: 'Overview & analytics',
-    headline: 'Section home with stat grid, progress card, calendar grid and trend chart',
+    headline: 'Section home with stat grid, progress card, calendar grid and series chart',
     usage:
       'Overview surface showing actionable counts in NessieStatGrid, in-flight job progress, shared ' +
-      'NessieCalendarGrid availability lanes, NessieTrendChart with readable value rows and urgent links out.',
+      'NessieCalendarGrid availability lanes, NessieSeriesChart with readable value rows and urgent links out.',
     interactions: [
       'Pull to refresh reloads metrics; calendar events are selectable; section header links to full lists.',
     ],
@@ -224,7 +253,7 @@ function scanProductionFileRefs(repoRoot, components) {
   const roots = [
     { platform: 'swift', dir: 'mobile/modules/nessie-chat/ios', ext: /\.swift$/ },
     { platform: 'compose', dir: 'mobile/modules/nessie-chat/android/src/main', ext: /\.kt$/ },
-    { platform: 'reactNative', dir: 'mobile/modules/nessie-chat/android-ui', ext: /\.tsx?$/ },
+    { platform: 'reactNative', dir: 'mobile/src', ext: /\.tsx?$/ },
   ];
   const corpora = roots.map(({ platform, dir, ext }) => {
     const files = walkFiles(repoRoot, dir)
@@ -316,7 +345,7 @@ export function scanCatalogue(
   const rnGallery = rnAll.filter((f) => f.pkgRel.startsWith('src/gallery/'));
 
   // Conservative renderer-wide visual fingerprints cover every component, helper (e.g. rich-markdown,
-  // Color.kt, calendarTracks, trendScale), token, icon and gallery screen for that platform.
+  // Color.kt, calendarTracks, chartLayout), token, icon and gallery screen for that platform.
   const rendererVisualHashes = {
     ios: hashTree(tokensHash, [...swiftLib, ...swiftGallery]),
     compose: hashTree(tokensHash, [...composeLib, ...composeGallery]),

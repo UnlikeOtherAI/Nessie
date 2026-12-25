@@ -2,19 +2,19 @@ import SwiftUI
 import UIKit
 
 enum ConversationSheet: String, Identifiable {
-  case people, reminders, agent
+  case people, reminders, agent, call
   var id: String { rawValue }
 }
 
 enum ConversationPrompt: Identifiable {
-  case rename, leave, archive, callStarted(URL), failure(String)
+  case rename, leave, archive, callRefused(CallStartFailure), failure(String)
 
   var id: String {
     switch self {
     case .rename: return "rename"
     case .leave: return "leave"
     case .archive: return "archive"
-    case .callStarted: return "call"
+    case .callRefused: return "call-refused"
     case .failure: return "failure"
     }
   }
@@ -55,14 +55,34 @@ final class ConversationController: ObservableObject {
   private var initialTitle = ""
   var identity: () -> ChatPageIdentity = { ChatPageIdentity(path: "", directory: nil) }
   var navigate: (String) -> Void = { _ in }
-  var openWeb: () -> Void = {}
   var toggleStar: () -> Void = {}
   var channelChanged: (ChatValue) -> Void = { _ in }
   private var loadedKey = ""
+  private var callNotes: (any NSObjectProtocol)?
 
   init(api: ChatAPI) {
     self.api = api
     address = api.path
+    callNotes = NotificationCenter.default.addObserver(
+      forName: CallRingCenter.roomCallChanged, object: nil, queue: .main
+    ) { [weak self] note in
+      MainActor.assumeIsolated { self?.callChanged(in: note.object as? String) }
+    }
+  }
+
+  deinit {
+    if let callNotes { NotificationCenter.default.removeObserver(callNotes) }
+  }
+
+  /// A call started, ended or was answered in this room: the header reads the room's call again.
+  func callChanged(in channel: String?) {
+    guard !disposed, api.isActive, current(api, address),
+          channel?.isEmpty != false || channel == identity().conversationContext?.channel.id else { return }
+    Task { [weak self] in
+      guard let self, self.current(self.api, self.address),
+            let context = self.identity().conversationContext else { return }
+      self.extras.call = await self.readCall(context)
+    }
   }
 
   func bind(_ next: ChatAPI, path: String) {
@@ -102,10 +122,13 @@ final class ConversationController: ObservableObject {
     kept = nil
     identity = { ChatPageIdentity(path: "", directory: nil) }
     navigate = { _ in }
-    openWeb = {}
     toggleStar = {}
     channelChanged = { _ in }
     refreshDirectory = {}
+    if let callNotes {
+      NotificationCenter.default.removeObserver(callNotes)
+      self.callNotes = nil
+    }
   }
 
   func current(_ origin: ChatAPI, _ path: String) -> Bool {
@@ -203,16 +226,36 @@ final class ConversationController: ObservableObject {
   private func readCall(_ context: ConversationContext) async -> ConversationCall? {
     guard !context.isAssistant, let value = await read("/api/v1/messaging/channels/" + context.channel.id + "/call")
     else { return nil }
-    return ConversationCall(value, me: context.userID)
+    return ConversationCall(value)
   }
 
   func setHasReminders(_ value: Bool) { extras.hasReminders = value }
+
+  /// A call started, ended or was answered: what the header, the banner and the caller's controls show.
+  func refreshCall() async {
+    guard let context = identity().conversationContext, current(api, address) else { return }
+    let origin = api
+    let path = address
+    let call = await readCall(context)
+    guard current(origin, path) else { return }
+    extras.call = call
+  }
+
+  /// Cancels the ringing call or ends the running one.
+  func finishCall() async throws {
+    guard let context = identity().conversationContext, let call = extras.call else { return }
+    if call.status == "ringing" {
+      try await api.get("/api/v1/messaging/calls/" + call.id + "/cancel", "POST", [:])
+    } else {
+      try await api.get("/api/v1/messaging/channels/" + context.channel.id + "/call", "DELETE")
+    }
+    extras.call = await readCall(context)
+  }
 
   func perform(_ command: ConversationCommand) {
     let page = identity()
     switch command {
     case .favorite: toggleStar()
-    case .web: openWeb()
     case .search: if let path = page.searchPath { navigate(path) }
     case .details: if let path = page.infoPath { navigate(path) }
     case .reminders: sheet = .reminders
@@ -228,14 +271,13 @@ final class ConversationController: ObservableObject {
     case .archive:
       guard let context = page.conversationContext else { return }
       if context.isArchived { attempt { try await self.archive(context, archived: false) } } else { prompt = .archive }
-    case .join, .mute, .call, .endCall:
+    case .join, .mute, .call:
       guard let context = page.conversationContext else { return }
       attempt {
         switch command {
         case .join: try await self.join(context)
         case .mute: try await self.mute(context)
-        case .call: try await self.call(context)
-        default: try await self.endCall(context)
+        default: try await self.call(context)
         }
       }
     }
@@ -308,26 +350,24 @@ final class ConversationController: ObservableObject {
       try await ChatVoiceProvisioner.startCall(api: api, context: context, agent: context.voiceAgent())
       return
     }
-    if let url = extras.call?.url {
-      _ = await UIApplication.shared.open(url)
+    if extras.call != nil {
+      sheet = .call
       return
     }
     guard (extras.memberCount ?? 0) >= 2, extras.call == nil, !extras.callStarting else { return }
     extras.callStarting = true
     defer { extras.callStarting = false }
-    let record = try await api.get("/api/v1/messaging/channels/" + context.channel.id + "/call", "POST", [:])
-    extras.call = ConversationCall(record, me: context.userID)
-    if let url = extras.call?.url { prompt = .callStarted(url) }
-  }
-
-  private func endCall(_ context: ConversationContext) async throws {
-    guard let call = extras.call, call.startedByMe else { return }
-    if call.status == "ringing" {
-      try await api.get("/api/v1/messaging/calls/" + call.id + "/cancel", "POST", [:])
-    } else {
-      try await api.get("/api/v1/messaging/channels/" + context.channel.id + "/call", "DELETE")
+    let record: ChatValue
+    do {
+      record = try await api.get("/api/v1/messaging/channels/" + context.channel.id + "/call", "POST", [:])
+    } catch {
+      let code = (error as? ChatFailure)?.code ?? ""
+      if code == "ACTIVE_CALL_EXISTS" { extras.call = await readCall(context) }
+      prompt = .callRefused(CallStartFailure(code: code, running: extras.call?.url))
+      return
     }
-    extras.call = await readCall(context)
+    extras.call = ConversationCall(record)
+    if extras.call != nil { sheet = .call }
   }
 
   /// The channel's record as the server holds it after a change, so the bar shows what is true.

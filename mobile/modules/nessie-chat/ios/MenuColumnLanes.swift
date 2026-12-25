@@ -39,10 +39,11 @@ let menuSymbols: [String: String] = [
   "debug": "ladybug", "expand": "arrow.up.left.and.arrow.down.right", "flaskConical": "testtube.2",
   "grip": "line.3.horizontal", "reorder": "line.3.horizontal", "hand": "hand.raised", "health": "waveform.path.ecg",
   "lifecycleStage": "flag", "listTree": "list.bullet.indent", "loader": "arrow.triangle.2.circlepath",
-  "merge": "arrow.triangle.merge", "minus": "minus", "moon": "moon",
+  "merge": "arrow.triangle.merge", "minus": "minus", "moon": "moon", "sun": "sun.max",
   "button": "capsule", "heading": "textformat.size", "image": "photo", "newsletter": "newspaper",
   "spacer": "arrow.up.and.down", "textBlock": "text.alignleft",
   "play": "play", "packageCheck": "shippingbox", "pointer": "cursorarrow", "redo": "arrow.uturn.forward",
+  "undo": "arrow.uturn.backward", "tablet": "ipad",
   "reply": "arrowshape.turn.up.left", "ruler": "ruler", "squareCheck": "checkmark.square",
   "thumbsUp": "hand.thumbsup", "trendingUp": "chart.line.uptrend.xyaxis", "x": "xmark",
   "annoyed": "face.dashed", "ban": "nosign", "bellOff": "bell.slash", "bold": "bold",
@@ -66,7 +67,7 @@ func menuHasLeading(_ entry: MenuEntry) -> Bool {
   if entry.glyph != nil { return true }
   if let avatar = entry.avatar, !avatar.isEmpty { return true }
   if let icon = entry.icon, menuSymbols[icon] != nil { return true }
-  return false
+  return entry.mark != nil || entry.tone != nil
 }
 
 /// Reserve the icon lane for sibling rows in a group that contains at least one leading icon/avatar.

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Redrawn recruit portraits reach the agents already hired",
+  "changes": [
+    "A hire records which shipped picture its stock portrait is a copy of (Agent.avatarStockDigest). The reconcile job after each deploy copies the shipped picture again wherever the recorded one differs or is missing, so replacing a file under packages/team-admin/assets/recruit-portraits is all a redraw takes.",
+    "The first deploy copies every recruit's stock portrait once, because copies made before the record cannot be named. Drawn and uploaded portraits, and copies of a published template's own picture, are left alone."
+  ]
+}

@@ -123,7 +123,7 @@ private struct WorkMerge: View {
       VStack(alignment: .leading) {
         Text(contact.label).font(.headline)
         ForEach(contact["channels"].items, id: \.self) { channel in
-          Text(channel["senderKey"].text).font(.caption)
+          Text(contactsChannelKey(channel)).font(.caption)
         }
       }
     }

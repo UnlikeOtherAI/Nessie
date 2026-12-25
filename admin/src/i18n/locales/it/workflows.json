@@ -81,6 +81,8 @@
   "installationUpdated": "v{{version}} · aggiornato {{date}}",
   "couldNotReadFile": "Impossibile leggere il file.",
   "importFailed": "Importazione non riuscita — impossibile creare il workflow.",
+  "importWorkflow": "Importa workflow",
+  "workflowFile": "File del workflow",
   "import": "Importa",
   "importing": "Importazione…",
   "unknownImportError": "Il file non è un export workflow valido.",
@@ -184,6 +186,11 @@
   "canvasAria": "Area del workflow",
   "emptyTitle": "Ancora nessun passaggio",
   "emptyHelp": "Inizia con un trigger: decide quando viene eseguito il workflow. Poi aggiungi cosa deve succedere dopo.",
+  "mobile": {
+    "loop": "Torna al passaggio",
+    "reset": "Reimposta zoom",
+    "connect": "Collega da"
+  },
   "zoomControls": "Zoom",
   "zoomIn": "Ingrandisci",
   "zoomOut": "Riduci",

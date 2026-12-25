@@ -1,86 +1,212 @@
 import ImageIO
 import UIKit
 
-/// Resolve only pictures named by the email. Private Documents bytes come from
-/// the selected team's API, and public stock downloads carry no credentials.
-enum NewsletterPictures {
-  static func preview(document: ChatValue, api: ChatAPI, pages: [ChatValue], sent: ChatValue) async throws -> [String:Any] {
-    var ids = Set<String>()
-    var stock = Set<String>()
-    var usesLogo = false
-    func collect(_ node: ChatValue) {
-      switch node {
-      case .object(let fields):
-        if fields["type"]?.text == "Logo" { usesLogo = true }
-        if let id = fields["pictureId"]?.text, UUID(uuidString:id) != nil { ids.insert(id) }
-        if let id = fields["stockId"]?.text, id.range(of: #"^[a-z]+/[a-z]+-[0-9]+$"#, options:.regularExpression) != nil {
-          stock.insert(id)
-        }
-        fields.values.forEach(collect)
-      case .array(let children): children.forEach(collect)
-      default: break
-      }
-    }
-    collect(document)
-    let publicSession = NewsletterPreviewAssets.session()
-    defer { publicSession.invalidateAndCancel() }
-    var pictures: [String:String] = [:]
-    var stocks: [String:String] = [:]
-    var used = 0
-    for id in ids.sorted() {
-      try Task.checkCancellation()
-      guard used < 12 * 1024 * 1024 else { break }
-      var data: Data?
-      if sent != .null,
-         let url = snapshotURL(sent["pictures"][id].text, api: api) {
-        data = try? await publicThumbnail(url, session:publicSession)
-      } else if sent == .null, let page = pages.first(where: { $0.id == id }), let size = Int(page["sizeBytes"].text),
-                size <= 25 * 1024 * 1024, UUID(uuidString:page["latestVersion"].id) != nil {
-        let path = "/api/v1/knowledge/pages/" + id + "/versions/" + page["latestVersion"].id + "/download"
-        if let bytes = try? await api.bytes(path), let source = CGImageSourceCreateWithData(bytes as CFData,nil) { data = thumbnail(source) }
-      }
-      if let data { pictures[id] = "data:image/jpeg;base64," + data.base64EncodedString(); used += data.count }
-    }
-    if let origin = api.adminOrigin {
-      for id in stock.sorted() {
-        try Task.checkCancellation()
-        guard used < 12 * 1024 * 1024, let url = URL(string:"/newsletter-stock/" + id + ".jpg", relativeTo:origin)?.absoluteURL else { break }
-        if let data = try? await publicThumbnail(url, session:publicSession) {
-          stocks[id] = "data:image/jpeg;base64," + data.base64EncodedString()
-          used += data.count
+/// The pictures an email's drawing asks for, by the names `emailCanvas` gives them. The team's own come from its
+/// Documents with the reader's own access; Nessie's artwork and what a sent email published are read without it.
+@MainActor
+final class NewsletterPictures {
+  enum Size: Int {
+    /// Enough for an email across a tablet, and for a drawing of one in a list.
+    case full = 1200, small = 320
+  }
+
+  private struct Place {
+    var url: URL?
+    /// A path of the team's API, read as the person.
+    var path: String?
+    var limit = 25 * 1024 * 1024
+    var isMark = false
+  }
+
+  private weak var store: NewsletterStore?
+  private var grant: ClientsGrant?
+  private var reading: [String: Task<UIImage?, Never>] = [:]
+  private var files: Task<[ChatValue], Never>?
+  private let memory: NSCache<NSString, UIImage> = {
+    let memory = NSCache<NSString, UIImage>()
+    memory.totalCostLimit = 64 * 1024 * 1024
+    return memory
+  }()
+  /// The team has no logo: every email drawn for it has its name instead.
+  private(set) var hasNoLogo = false
+
+  init(_ store: NewsletterStore) { self.store = store }
+
+  /// Hands over each picture as it arrives; nil is one that cannot be had now.
+  func read(
+    _ sources: [String], size: Size, sent: ChatValue, each: @escaping @MainActor (String, UIImage?) -> Void
+  ) async {
+    await withTaskGroup(of: Void.self) { group in
+      for source in sources {
+        group.addTask { @MainActor in
+          let image = await self.read(source, size: size, sent: sent)
+          if !Task.isCancelled { each(source, image) }
         }
       }
     }
-    var assets: [String:Any] = ["pictures":pictures,"stock":stocks]
-    if usesLogo {
-      let data: Data?
-      if sent == .null, let bytes = try? await api.bytes("/api/v1/identity/team/avatar"),
-         let source = CGImageSourceCreateWithData(bytes as CFData,nil) {
-        data = thumbnail(source, preserveAlpha:true)
-      } else if sent != .null, let url = snapshotURL(sent["logoUrl"].text, api:api) {
-        data = try? await publicThumbnail(url, session:publicSession, preserveAlpha:true)
-      } else { data = nil }
-      if let data { assets["logoUrl"] = "data:image/png;base64," + data.base64EncodedString() }
+  }
+
+  private func read(_ source: String, size: Size, sent: ChatValue) async -> UIImage? {
+    guard let api = store?.api else { return nil }
+    let grant = ClientsGrant(api)
+    if self.grant != grant { forget(grant) }
+    guard let place = await place(of: source, size: size, sent: sent), self.grant == grant else { return nil }
+    let name = (place.path ?? place.url?.absoluteString ?? "") + "@\(size.rawValue)"
+    if let image = memory.object(forKey: name as NSString) { return image }
+    if let task = reading[name] { return await task.value }
+    let isLogo = source == "logo"
+    let task = Task { () -> UIImage? in
+      do {
+        if let path = place.path { return await Self.decoded(try await api.bytes(path), size) }
+        guard let url = place.url else { return nil }
+        return try await Self.download(url, limit: place.limit, isMark: place.isMark, size)
+      } catch {
+        if isLogo && self.grant == grant && (error as? ChatFailure)?.status == 404 { self.hasNoLogo = true }
+        return nil
+      }
     }
-    return assets
+    reading[name] = task
+    let image = await task.value
+    guard self.grant == grant else { return nil }
+    reading[name] = nil
+    if let image, let pixels = image.cgImage {
+      memory.setObject(image, forKey: name as NSString, cost: pixels.bytesPerRow * pixels.height)
+    }
+    return image
   }
-  private static func snapshotURL(_ value: String, api: ChatAPI) -> URL? {
-    guard let path = URLComponents(string:value)?.path,
-          path.range(of:#"^/api/newsletter/assets/[a-zA-Z0-9._-]+$"#, options:.regularExpression) != nil else { return nil }
-    return URL(string:path, relativeTo:api.endpoint)?.absoluteURL
+
+  private func forget(_ grant: ClientsGrant) {
+    self.grant = grant
+    reading = [:]
+    files = nil
+    hasNoLogo = false
+    memory.removeAllObjects()
   }
-  private static func publicThumbnail(_ url: URL, session: URLSession, preserveAlpha: Bool = false) async throws -> Data? {
-    let (file,response) = try await session.download(from:url)
+
+  /// A tile's picture of one of the team's files; nothing when it cannot be read.
+  static func tile(page: ChatValue, api: ChatAPI) async -> UIImage? {
+    let version = page["latestVersion"].id
+    guard let size = Int(page["sizeBytes"].text), size <= 25 * 1024 * 1024, UUID(uuidString: version) != nil,
+          let bytes = try? await api.bytes("/api/v1/knowledge/pages/" + page.id + "/versions/" + version + "/download")
+    else { return nil }
+    return await decoded(bytes, .small)
+  }
+
+  /// A tile's picture of one of Nessie's stock pictures.
+  static func tile(stock: String, api: ChatAPI) async -> UIImage? {
+    try? await download(stock: stock, .small, api: api)
+  }
+
+  /// One of Nessie's stock pictures, for a web page of the team that shows it.
+  static func full(stock: String, api: ChatAPI) async -> UIImage? {
+    try? await download(stock: stock, .full, api: api)
+  }
+
+  /// From the installed admin's public artwork.
+  private static func download(stock: String, _ size: Size, api: ChatAPI) async throws -> UIImage? {
+    guard let url = address(stock: stock, size, api: api) else { return nil }
+    return try await download(url, limit: 25 * 1024 * 1024, isMark: false, size)
+  }
+
+  private static func address(stock: String, _ size: Size, api: ChatAPI) -> URL? {
+    guard stock.range(of: #"^[a-z]+/[a-z]+-[0-9]+$"#, options: .regularExpression) != nil, let origin = api.adminOrigin
+    else { return nil }
+    let name = size == .small ? stock.replacingOccurrences(of: "/", with: "/thumb/") : stock
+    return URL(string: "/newsletter-stock/" + name + ".jpg", relativeTo: origin)?.absoluteURL
+  }
+
+  private func place(of source: String, size: Size, sent: ChatValue) async -> Place? {
+    guard let api = store?.api else { return nil }
+    if source == "logo" {
+      if sent != .null { return Place(url: snapshot(sent["logoUrl"].text, api)) }
+      return Place(path: "/api/v1/identity/team/avatar")
+    }
+    let parts = source.split(separator: ":", maxSplits: 1).map(String.init)
+    guard parts.count == 2 else { return nil }
+    switch parts[0] {
+    case "stock":
+      return Self.address(stock: parts[1], size, api: api).map { Place(url: $0) }
+    case "social":
+      guard matches(parts[1], "^[a-z-]+/[a-z0-9-]+$"), let origin = api.adminOrigin else { return nil }
+      let url = URL(string: "/newsletter-social/" + parts[1] + ".png", relativeTo: origin)?.absoluteURL
+      return Place(url: url, limit: 64 * 1024, isMark: true)
+    case "picture":
+      guard UUID(uuidString: parts[1]) != nil else { return nil }
+      if sent != .null { return Place(url: snapshot(sent["pictures"][parts[1]].text, api)) }
+      guard let file = await teamFiles().first(where: { $0.id == parts[1] }),
+            let bytes = Int(file["sizeBytes"].text), bytes <= 25 * 1024 * 1024,
+            UUID(uuidString: file["latestVersion"].id) != nil else { return nil }
+      return Place(path: "/api/v1/knowledge/pages/" + parts[1] + "/versions/" + file["latestVersion"].id + "/download")
+    default: return nil
+    }
+  }
+
+  /// What is in the team's pictures folder: as the page read it, or read here where the page has no use for the list.
+  private func teamFiles() async -> [ChatValue] {
+    guard let store else { return [] }
+    if let listed = store.records["pictures"] { return listed.items }
+    if let files { return await files.value }
+    let task = Task { () -> [ChatValue] in
+      do {
+        var next: [String: ChatValue] = [:]
+        if let settings = store.records["settings"] { next["settings"] = settings } else {
+          next["settings"] = try await store.api.get(newsletterAPI + "/settings")
+        }
+        try await store.addPictures(store.api, to: &next)
+        return next["pictures"]?.items ?? []
+      } catch {
+        // Read again for the next picture: this one stays a frame.
+        self.files = nil
+        return []
+      }
+    }
+    files = task
+    return await task.value
+  }
+
+  private func snapshot(_ value: String, _ api: ChatAPI) -> URL? {
+    guard let path = URLComponents(string: value)?.path,
+          matches(path, #"^/api/newsletter/assets/[a-zA-Z0-9._-]+$"#) else { return nil }
+    return URL(string: path, relativeTo: api.endpoint)?.absoluteURL
+  }
+
+  private func matches(_ text: String, _ pattern: String) -> Bool {
+    text.range(of: pattern, options: .regularExpression) != nil
+  }
+
+  private nonisolated static func download(
+    _ url: URL, limit: Int, isMark: Bool, _ size: Size
+  ) async throws -> UIImage? {
+    let reader = session()
+    defer { reader.finishTasksAndInvalidate() }
+    let (file, response) = try await reader.download(from: url)
+    defer { try? FileManager.default.removeItem(at: file) }
     guard let http = response as? HTTPURLResponse, http.statusCode == 200, http.mimeType?.hasPrefix("image/") == true,
-          let size = try file.resourceValues(forKeys:[.fileSizeKey]).fileSize, size <= 25 * 1024 * 1024,
-          let source = CGImageSourceCreateWithURL(file as CFURL,nil) else { return nil }
-    return thumbnail(source, preserveAlpha:preserveAlpha)
+          let bytes = try file.resourceValues(forKeys: [.fileSizeKey]).fileSize, (1...limit).contains(bytes) else {
+      return nil
+    }
+    let data = try Data(contentsOf: file)
+    guard !isMark || data.starts(with: [137, 80, 78, 71, 13, 10, 26, 10]) else { return nil }
+    return await decoded(data, size)
   }
-  private static func thumbnail(_ source: CGImageSource, preserveAlpha: Bool = false) -> Data? {
-    let options: [CFString:Any] = [kCGImageSourceCreateThumbnailFromImageAlways:true, kCGImageSourceThumbnailMaxPixelSize:720,
-                                    kCGImageSourceCreateThumbnailWithTransform:true]
-    guard let image = CGImageSourceCreateThumbnailAtIndex(source,0,options as CFDictionary) else { return nil }
-    let result = UIImage(cgImage:image)
-    return preserveAlpha ? result.pngData() : result.jpegData(compressionQuality:0.8)
+
+  private nonisolated static func decoded(_ data: Data, _ size: Size) async -> UIImage? {
+    let options: [CFString: Any] = [
+      kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceThumbnailMaxPixelSize: size.rawValue,
+      kCGImageSourceCreateThumbnailWithTransform: true, kCGImageSourceShouldCacheImmediately: true
+    ]
+    guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+          let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
+    return UIImage(cgImage: image)
+  }
+
+  /// For what anybody may read: it carries no cookie and no credential, and keeps nothing.
+  nonisolated static func session() -> URLSession {
+    let config = URLSessionConfiguration.ephemeral
+    config.httpShouldSetCookies = false
+    config.httpCookieStorage = nil
+    config.urlCredentialStorage = nil
+    config.urlCache = nil
+    return URLSession(configuration: config, delegate: ChatRedirects(), delegateQueue: nil)
   }
 }

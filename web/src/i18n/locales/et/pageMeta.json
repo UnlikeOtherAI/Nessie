@@ -70,7 +70,7 @@
     "installation": {
       "navLabel": "Alusta",
       "title": "Alusta Nessiega",
-      "summary": "Logi Nessie Cloudi sisse, leia oma meeskond või juuruta ettevõttekliendina Nessie platvorm oma organisatsiooni taristus."
+      "summary": "Logi Nessie Cloudi sisse, leia oma meeskond või paigalda Nessie oma serverisse."
     },
     "api": {
       "navLabel": "API",

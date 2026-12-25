@@ -21,14 +21,24 @@ struct ChatWorkspace: View {
         ChatCreationSheet(api: api, kind: kind, action: action)
       } else if api.path == "/account-menu" {
         NativeChatPage(api: api, path: api.path, action: action)
+      } else if api.path == "/required-apps" {
+        RequiredAppsPage(api: api, action: action)
+      } else if api.path == "/billing-hold" {
+        BillingHoldPage(api: api, action: action)
       } else {
         GeometryReader { geometry in
           NavigationStack(path: presentation) {
             palette.list.navigationDestination(for: String.self) { path in
               if ClientsRoute(path: path) != nil {
                 ClientsPage(api: api, path: path, action: action)
+              } else if let route = FinanceRoute(path) {
+                FinancePage(api: api, route: route, action: action)
               } else if DevRoute(path: path) != nil {
                 DevPage(api: api, path: path, action: action)
+              } else if ProjectsRoute(path: path) != nil {
+                ProjectsPage(api: api, path: path, action: action)
+              } else if FamilyRoute(path: path) != nil {
+                FamilyPage(api: api, path: path, action: action)
               } else {
                 NativeChatPage(api: api, path: api.path, action: action)
               }
@@ -78,11 +88,22 @@ struct ChatDirectory {
     guard me["user"].id == api.userID, me["context"]["teamId"].text == api.teamID else {
       throw ChatFailure(message: L("Your team changed. Reopen Channels."))
     }
-    var availableAgents = agents.items
-    let agent = assistant["agent"]
-    if !agent.id.isEmpty && !availableAgents.contains(where: { $0.id == agent.id }) { availableAgents.append(agent) }
-    return Self(me: me, channels: channels.items, agents: availableAgents, assistant: assistant,
-      mentions: ChatMentions(people: people, agents: availableAgents))
+    return make(me: me, channels: channels.items, roster: agents.items, assistant: assistant, people: people)
+  }
+
+  /// The directory with its assistant's own record in the roster, and called what its team calls it in a
+  /// conversation: a family says Nessie (`AgentDisplayName.inConversation`), so every author, run and mention does.
+  private static func make(
+    me: ChatValue, channels: [ChatValue], roster: [ChatValue], assistant: ChatValue, people: [ChatValue]
+  ) -> Self {
+    var available = roster
+    let own = assistant["agent"]
+    if !own.id.isEmpty && !available.contains(where: { $0.id == own.id }) { available.append(own) }
+    let family = me["context"]["teamInterface"].text == "family"
+    let agents = available.map { AgentDisplayName.inConversation($0, family: family) }
+    return Self(me: me, channels: channels, agents: agents, assistant: assistant,
+      mentions: ChatMentions(people: people, agents: agents, ownAssistant: family ? L("Nessie") : "Personal Assistant",
+        family: family))
   }
 }
 
@@ -96,6 +117,7 @@ struct RoomConversationsToolView: View {
   let mentions: ChatMentions
   let navigate: (String) -> Void
   let onChannelUpdated: (ChatValue) -> Void
+  var readsExchanges = false
   @State private var selectedAgentID = ""
 
   private var selectedAgent: ChatValue? {
@@ -136,7 +158,8 @@ struct RoomConversationsToolView: View {
           agents: agents,
           mentions: mentions,
           navigate: navigate,
-          onChannelUpdated: onChannelUpdated
+          onChannelUpdated: onChannelUpdated,
+          readsExchanges: readsExchanges
         )
         .id(agent.id)
       } else {
@@ -299,7 +322,26 @@ struct ChatCreate: View {
             "/api/v1/tasks/projects", "POST", ["name": trimmed, "teamId": api.teamID, "visibility": visibility])
           open("/projects/" + p.id)
         }
-      } catch { problem = error.localizedDescription }
+      } catch {
+        problem =
+          kind == .project
+          ? L("Unable to create the project.")
+          : (error as? ChatFailure)?.code == "CHANNEL_SLUG_CONFLICT"
+            ? L("A channel with that name already exists.") : L("Unable to create channel.")
+      }
+    }
+  }
+  /// What the chosen visibility means for people outside the project or the channel.
+  private var visibilityHelp: String {
+    switch (kind == .project, visibility == "public") {
+    case (true, true): L("Anyone in the organisation can find this project and open it.")
+    case (true, false):
+      L("Shown with a lock. People outside it see only its name and members; a member can add them.")
+    case (false, true): L("Anyone in the organisation can find this channel, read it and join.")
+    case (false, false):
+      L(
+        "Shown with a lock. People outside it see only its name and who is in it, "
+          + "and are added by someone already here.")
     }
   }
   var body: some View {
@@ -322,14 +364,19 @@ struct ChatCreate: View {
       NavigationStack {
         Form {
           if kind == .channel {
-            TextField(L("Name"), text: $name)
-              .textInputAutocapitalization(.never)
-              .autocorrectionDisabled()
-              .onChange(of: name) { _, next in
-                let filtered = ChatChannelSlug.editing(next)
-                if filtered != next { name = filtered }
-              }
-              .listRowBackground(palette.surface)
+            Section {
+              TextField(L("Name"), text: $name)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .onChange(of: name) { _, next in
+                  let filtered = ChatChannelSlug.editing(next)
+                  if filtered != next { name = filtered }
+                }
+                .listRowBackground(palette.surface)
+            } footer: {
+              Text(L("Lowercase letters, numbers and hyphens. Spaces become hyphens."))
+                .foregroundStyle(palette.textMuted)
+            }
             Picker(L("Project"), selection: $project) {
               if !guest { Text(L("Shared Channels")).tag("") }
               ForEach(projects, id: \.id) { Text($0.label).tag($0.id) }
@@ -337,10 +384,14 @@ struct ChatCreate: View {
           } else {
             TextField(L("Name"), text: $name).listRowBackground(palette.surface)
           }
-          Picker(L("Visibility"), selection: $visibility) {
-            Text(L("Public")).tag("public")
-            Text(L("Protected")).tag("protected")
-          }.listRowBackground(palette.surface)
+          Section {
+            Picker(L("Visibility"), selection: $visibility) {
+              Text(L("Public")).tag("public")
+              Text(L("Protected")).tag("protected")
+            }.listRowBackground(palette.surface)
+          } footer: {
+            Text(visibilityHelp).foregroundStyle(palette.textMuted)
+          }
           if let problem {
             Text(problem).foregroundStyle(palette.danger).listRowBackground(palette.surface)
           }
@@ -387,10 +438,7 @@ struct ChatCreate: View {
 extension ChatDirectory {
   /// The Channels home has already read what a conversation's page starts from.
   init(home: ChannelsHomeData) {
-    var agents = home.agents
-    let assistant = home.assistant["agent"]
-    if !assistant.id.isEmpty && !agents.contains(where: { $0.id == assistant.id }) { agents.append(assistant) }
-    self.init(me: home.me, channels: home.channels, agents: agents, assistant: home.assistant,
-      mentions: ChatMentions(people: home.users, agents: agents))
+    self = Self.make(me: home.me, channels: home.channels, roster: home.agents, assistant: home.assistant,
+      people: home.users)
   }
 }

@@ -14,7 +14,7 @@ import { Dialog } from '../../shared/Dialog'
 import { FormActions, FormError } from '../../shared/FormActions'
 import { AuthorizationTeamsProgress } from './AuthorizationTeamsProgress'
 import { AuthorizeProgramTeams } from './AuthorizeProgramTeams'
-import { pendingTeamLabel } from './authorization-team-steps'
+import { countOtherProgramTeams, pendingTeamLabel } from './authorization-team-steps'
 import { hasMailScope } from './paired-agent-presentation'
 import { MailboxChoices, useMailboxSelection } from './MailboxChoices'
 import { PairingDecision, useGrantedScopes, usePairingTenantReady, useTeamAvatarConsent } from './PairingDecision'
@@ -35,15 +35,9 @@ import { useAuthorizationTeamSteps } from './useAuthorizationTeamSteps'
  * are added after Allow, one switch at a time (`useAuthorizationTeamSteps`),
  * and the browser leaves once they are.
  */
-export const AuthorizeProgramDialog = ({
-  onClose,
-  standalone = false,
-  requestId,
-}: {
-  onClose: () => void
-  standalone?: boolean
-  requestId: string
-}) => {
+export function useAuthorization({ onClose, requestId, standalone = false }: {
+  onClose: () => void; requestId: string; standalone?: boolean
+}) {
   const { t } = useTranslation('settings')
   const { me } = useAuthSession()
   const pending = usePendingAgentOAuthAuthorization(requestId)
@@ -127,7 +121,25 @@ export const AuthorizeProgramDialog = ({
     || (stepping && (steps.state.kind === 'working' || steps.state.kind === 'leaving'))
   const choosingMail = stepping && steps.state.kind === 'choosing-mail'
   const currentTeam = activeTeam(me)?.label
+  const otherTeamCount = useMemo(() => countOtherProgramTeams(me), [me])
 
+  return { t, me, pending, tenantReady, actionError, handoff, returnToProgram, selection, granted, allTeams,
+    teamAvatar, chooseAllTeams, mailboxes, setMailboxes, progress, stepping, steps, submit, busy, choosingMail,
+    currentTeam, otherTeamCount }
+}
+
+export const AuthorizeProgramDialog = ({
+  onClose,
+  standalone = false,
+  requestId,
+}: {
+  onClose: () => void
+  standalone?: boolean
+  requestId: string
+}) => {
+  const { t, me, pending, tenantReady, actionError, handoff, returnToProgram, selection, granted, allTeams,
+    teamAvatar, chooseAllTeams, mailboxes, setMailboxes, progress, stepping, steps, submit, busy, choosingMail,
+    currentTeam, otherTeamCount } = useAuthorization({ onClose, requestId, standalone })
   if (standalone && pending.isPending) return <EntryHold identity={openingTeamIdentity({ me })} />
 
   if (handoff) {
@@ -194,7 +206,7 @@ export const AuthorizeProgramDialog = ({
             note={t('pairedAgents.verifyRedirect', { host: pending.data.redirectHost })}
             teamAvatar={teamAvatar.choice}
           >
-            {pending.data.resourceTeamId ? <p>{t('pairedAgents.singleTeam', { team: pending.data.resourceTeamId })}</p> : <AuthorizeProgramTeams all={allTeams} currentTeam={currentTeam ?? me?.context.teamId ?? ''} onChange={chooseAllTeams} />}
+            {pending.data.resourceTeamId ? <p>{t('pairedAgents.singleTeam', { team: pending.data.resourceTeamId })}</p> : <AuthorizeProgramTeams all={allTeams} currentTeam={currentTeam ?? me?.context.teamId ?? ''} onChange={chooseAllTeams} otherTeamCount={otherTeamCount} />}
           </PairingDecision>
         ) : null}
 

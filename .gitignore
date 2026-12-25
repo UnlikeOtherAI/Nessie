@@ -26,6 +26,8 @@ macos/**/xcshareddata/
 # The Browser column's committed start-page picture is a build input, drawn
 # under the play button for a browser that has never run.
 !admin/src/components/features/browser-cloud/start-page-google.png
+!mobile/modules/nessie-chat/ios/BrowserArt/start-page-google.png
+!mobile/modules/nessie-chat/android/src/main/assets/browser/start-page-google.png
 # The Nessie Computer app icon the Computers page draws on its mock desktops.
 !admin/public/nessie-computer-icon.png
 # The newsletter Social block's icons (scripts/generate-newsletter-social-icons.mjs).
@@ -90,3 +92,6 @@ __pycache__/
 
 # Generated framework from the pinned Kelpie SDK
 desktop/src-tauri/resources/kelpie/
+
+# Generated from the reviewed notes at iOS prebuild, packaged by NessieChat.
+mobile/modules/nessie-chat/ios/release-notes.generated.json

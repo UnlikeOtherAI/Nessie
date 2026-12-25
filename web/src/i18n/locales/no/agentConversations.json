@@ -7,13 +7,12 @@
   "where": {
     "title": "Slik finner du den",
     "items": [
-      "På iPhone (forhåndsvisningen, iOS 17 eller nyere) starter du fra fanen <strong>Kanaler</strong> og åpner samtalen. Godkjennings- og tillatelseskort vises i samtalen, så du svarer på dem der. Du trenger ikke åpne samtalen i en nettleser.",
-      "På iPhone er seksjonene i en samtale, for eksempel <strong>Filer</strong>, synlige i selve samtalen. Velg en for å åpne den. Du går tilbake med tilbakeknappen eller ved å sveipe inn fra venstre kant av skjermen.",
-      "På iPhone bruker du verktøyene i meldingsfeltet til oppgaver som å legge ved filer, sette et mål eller starte dyp research. Hvilke verktøy som vises, avhenger av agenten, teamet ditt og tillatelsene dine.",
+      "I mobilappene starter du på fanen <strong>Kanaler</strong> og åpner samtalen. Godkjennings- og tillatelseskort vises der, så du kan svare uten nettleser.",
+      "Verktøyene ved meldingsfeltet legger ved filer, setter et mål eller starter en grundig undersøkelse. Hvilke som vises, avhenger av agenten, teamet og tillatelsene dine.",
       "Kopier lenken fra meldingsmenyen for å åpne meldingen i riktig team og samtale, eller merk den som ulest for deg selv.",
       "Åpne <strong>Innboks</strong> øverst i <strong>Kanaler</strong> for å se uleste etter prosjekt, <strong>Direkte</strong> og <strong>Delte</strong>. Trykk på en melding for å åpne den i samtalen. Bare kanaler du er medlem av teller. Hver gang du blir med i en kanal, starter tallet på null.",
       "Under <strong>Kanaler</strong> viser hver sammenfoldede seksjon det totale antallet uleste elementer i seksjonen.",
-      "Åpne <strong>Kanaler</strong> på iPhone, og trykk på den flytende <strong>+</strong>-knappen over fanene nederst. Velg <strong>Melding</strong>, <strong>Prosjekt</strong>, <strong>Kanal</strong> eller <strong>Agent</strong>. <strong>Oppgave</strong> vises hvis du har et prosjekt der du kan opprette oppgaver.",
+      "I mobilappene åpner du <strong>Kanaler</strong> og trykker på det flytende <strong>+</strong> over de nederste fanene. Velg <strong>Melding</strong>, <strong>Prosjekt</strong>, <strong>Kanal</strong> eller <strong>Agent</strong>. <strong>Oppgave</strong> vises hvis du har et prosjekt der du kan opprette oppgaver.",
       "Trykk på <strong>Mer</strong> i det nederste navigasjonsfeltet i mobilappen. Plussknappen er skjult mens menyen er åpen.",
       "<strong>Personlig assistent</strong> i den venstre menyen er samtalen med din egen assistent. Be assistenten finne en person i teamets oppdaterte medlemsliste.",
       "Hver agent du snakker med, har sine samtaler under navnet sitt i menyen. <strong>Ny samtale</strong> starter en ny.",
@@ -45,7 +44,7 @@
       "Hvis en kanal ser tom ut, åpner du <strong>Uleste meldinger</strong> i kanalen for å finne samtaler med uleste meldinger.",
       "Legg en delt agent til i en kanal fra kanalens <strong>Detaljer</strong> → <strong>Agenter</strong>. Private agenter jobber bare i eierens private samtale.",
       "Nevn agenten med <strong>@</strong> for å spørre den om noe. I en kanal med andre folk svarer den i svartråden under meldingen din, slik at hovedchatten fortsatt er lesbar. I en samtale med bare deg svarer den i hovedchatten.",
-      "Mens den jobber ut fra en melding, får meldingen en 👀-reaksjon. På Android åpner du reaksjonene på en melding for å bla i eller søke etter emojier. Trykk på + og velg Emoji for å legge til en emoji i utkastet. Begge steder kan du velge kategori og hudtone.",
+      "Mens den jobber ut fra en melding, får meldingen en 👀-reaksjon. Åpne reaksjonene på en melding for å bla gjennom eller søke etter emoji. Trykk på + og velg Emoji for å legge til en emoji i utkastet. Begge steder kan du velge kategori og hudtone.",
       "Uten en nevning avgjør Jev, Nessies beslutningsmodell, om en melding i det hele tatt trenger en agent. <strong>Detaljer</strong> → <strong>Hvordan agenter svarer</strong> setter disse valgene for kanalen: hvilke reaksjoner agenter kan bruke, og hvilke avgjørelser som fører til oppfølgingsarbeid.",
       "Når en agent nevner deg med <strong>@</strong>, eller legger ut et kort som peker ut deg til å svare, får du en oppføring i varselklokken din og det samme varselet på enhetene dine som når en person nevner deg. <strong>Innstillinger › Varsler › Omtaler</strong> slår varselet på enhetene av eller på. Det stopper også når du demper kanalen; oppføringen i varselklokken blir stående."
     ]
@@ -144,9 +143,9 @@
       "Under kortet sier agenten fra når den har stilt et spørsmål på saken, når arbeidet står fast til et menneske ser på det, og når arbeidet blir ferdig eller stopper. Stegene blir i sakens arbeidstråd.",
       "Svar med én melding under kortet. Er den ment for arbeidet med saken, sender agenten den ord for ord videre til sakens arbeidstråd, der de som kan åpne tråden, leser den. Vedlegg følger ikke med: legg filer på saken.",
       "Du trenger tillatelse til å redigere sakens tavle. Har du sendt flere meldinger, kan agenten be deg gjenta svaret i én melding eller skrive det på saken. Er arbeidet avsluttet, eller kan ikke agenten sende svaret ditt videre, skriv det på saken.",
-      "Slett kortet i nettappen for å stoppe nyhetene om en sak i samtalen din. Selve arbeidet fortsetter.",
+      "Slett kortet til en sak for å stoppe nyhetene om den i samtalen din. Selve arbeidet fortsetter.",
       "Flyttes en sak til et prosjekt du ikke kan åpne, vises ikke tittelen lenger. Bare slutten på arbeidet blir postet, som en sak som er flyttet til et annet prosjekt.",
-      "En prosjektsamtale har fanen <strong>Saker</strong> med agentens arbeid i det prosjektet. Den finnes i nettappen; telefonappene har den ikke ennå.",
+      "En prosjektsamtale har fanen <strong>Saker</strong> med agentens arbeid i det prosjektet.",
       "Når du har flyttet oppdateringene til et prosjekt, får pågående arbeid et nytt kort i den nye samtalen med sin neste nyhet."
     ]
   },
@@ -210,7 +209,7 @@
       "Hvis du er personen som må godkjenne, men ikke kan se samtalen, kommer kortet også til samtalen med din Personlige assistent.",
       "For e-post fra din egen Gmail lagrer <strong>Godkjenn, og ikke spør igjen</strong> eller <strong>Slutt å spørre før e-post sendes</strong> (<strong>for i dag</strong>, <strong>for 30 dager</strong> eller <strong>til jeg slår det av</strong>) en regel. Du kan trekke den tilbake under <strong>Tilkoblede kontoer</strong>. Den gjelder aldri en tidsplan eller en automatisering.",
       "Det finnes ingen egen liste over godkjenninger. De ligger alltid i samtalen de kom fra.",
-      "Svar på et godkjennings- eller tillatelseskort med kontrollene på selve kortet, på iPhone som på nettet. Hvis et kort ber deg logge inn hos en leverandør, gjør du det fra kortet.",
+      "Svar på et godkjennings- eller tillatelseskort med knappene på selve kortet. Hvis et kort ber deg logge inn hos en leverandør, gjør du det fra kortet.",
       "Du kan åpne siden eller oppgavelisten fra publiseringskortet også etter at du har bestemt deg."
     ],
     "figureAlt": "Et kort fra Agent Designer som foreslår en salgsagent, med Godta, Rediger og Avslå",
@@ -252,7 +251,7 @@
   "sendFiles": {
     "title": "Send og åpne filer i chatten",
     "steps": [
-      "I meldingsboksen velger du <strong>Legg ved filer</strong>, eller drar filer inn i samtalen. Skriv hva agenten skal gjøre med dem, og send meldingen. Bruk <strong>Fjern</strong> ved siden av en fil for å ta den ut før sending.",
+      "I meldingsboksen velger du <strong>Legg ved filer</strong>, eller drar filer inn i samtalen. Skriv hva agenten skal gjøre med dem, og send meldingen. Bruk <strong>Fjern</strong> ved siden av en fil for å ta den ut før sending. I mobilappene legger <strong>Ta opp talemelding</strong> i meldingsboksen ved et opptak som andre kan spille av i samtalen.",
       "Hvis du vil åpne en fil noen har sendt, velger du navnet i meldingen. Bruk <strong>Last ned</strong> for å beholde en kopi, eller <strong>Lagre i Dokumenter</strong> for å velge en mappe du kan skrive til. Lukk forhåndsvisningen for å gå tilbake til meldingen.",
       "Hvis Nessie ikke kunne bekrefte leveringen, velger du <strong>Prøv å sende denne meldingen på nytt</strong> på det opprinnelige forsøket. Dette kontrollerer den samme sendingen og holder vedleggene samlet."
     ]
@@ -324,7 +323,7 @@
     "title": "Taleanrop med en agent",
     "intro": "Start en direktesendt talesamtale med en agent fra overskriften i samtalen. Lyden går direkte mellom enheten din og Fish Audio, OpenAI eller Google, mens teksttranskripsjonen strømmes inn i chatten.",
     "steps": [
-      "Åpne en samtale med agenten du vil ringe, og trykk på ringeknappen i overskriften. På Android må du gi appen tilgang til mikrofonen under samtalen.",
+      "Åpne en samtale med agenten du vil ringe, og trykk på ringeknappen i overskriften. I mobilappene gir du tilgang til mikrofonen når du blir spurt.",
       "Om → Modell → Flere alternativer → Stemme — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Bruk Tilbake til chat under samtalen for å se godkjenninger, kort eller svar uten å avslutte lyden."
     ],
@@ -332,7 +331,8 @@
       "Ubehandlet lyd fra mikrofon og høyttaler sendes direkte til Fish Audio, OpenAI eller Google og blir aldri lagret eller videresendt som lyd av Nessie.",
       "Transkripsjonsdeler sendes i nummererte puljer i tråd med samtalens tilgangs- og lagringsregler.",
       "Hvis forbindelsen faller ut før siste pulje blir bekreftet, tar Nessie vare på mottatt tekst og merker loggen og filen som delvis.",
-      "En samtale varer så lenge det finnes kreditter til å betale for den. Hvis de går tom under samtalen, hører du tre korte pip omtrent ett minutt før slutten, agenten sier ha det, og samtaleposten viser at kredittene gikk tom."
+      "En samtale varer så lenge det finnes kreditter til å betale for den. Hvis de går tom under samtalen, hører du tre korte pip omtrent ett minutt før slutten, agenten sier ha det, og samtaleposten viser at kredittene gikk tom.",
+      "Appene for iPhone, iPad og Android ringer med samme stemme som på nettet: Fish Audio, OpenAI eller Google, avhengig av hva agenten er satt til."
     ]
   }
 }

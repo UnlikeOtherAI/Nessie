@@ -100,7 +100,7 @@
   "files": {
     "title": "Fitxers i imatges remotes",
     "items": [
-      "Obre un adjunt per previsualitzar-lo. A l’iPhone i l’iPad s’obre amb Vista ràpida, i a Android amb el visor del sistema.",
+      "Obre un adjunt per previsualitzar-lo. A les aplicacions per a telèfon, el so i el vídeo es reprodueixen dins de Nessie. Els altres fitxers s’obren amb Vista ràpida a l’iPhone i l’iPad; a Android, un fitxer que Nessie no pot mostrar s’obre en una altra aplicació.",
       "Baixa el fitxer o tria <strong>Desa a Documents</strong> per posar-ne una còpia en una carpeta de <documents>Documents</documents>.",
       "Les imatges remotes dels correus d’altres persones es bloquegen perquè el remitent no sàpiga que has obert el missatge; si hi confies, tria <strong>Carrega les imatges</strong>. Els teus propis correus enviats sempre mostren les imatges."
     ]
@@ -141,7 +141,7 @@
     "title": "Al mòbil i a l’ordinador",
     "items": [
       "iPhone i iPad: pantalles de correu natives amb accions de lliscament i Vista ràpida. L’iPad mostra menú, llista i missatge de costat.",
-      "Android: pantalles natives amb lliscar i desfer, llista i missatge de costat en pantalles amples, i el visor i desat de fitxers del sistema.",
+      "Android: pantalles natives amb lliscar i desfer, llista i missatge de costat en pantalles amples, i la pantalla del sistema per desar fitxers.",
       "Aplicació d’escriptori: un menú <strong>Mail</strong> amb dreceres per a correu nou, respondre, respondre a tothom, arxivar i sincronitzar totes les bústies."
     ]
   },

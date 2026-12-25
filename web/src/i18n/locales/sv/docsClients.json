@@ -51,7 +51,7 @@
   "teamFinance": {
     "title": "Arbeta med teamets ekonomi",
     "text": [
-      "Välj ditt team och öppna <strong>Ekonomi</strong> i huvudnavigeringen. Varje team har sina egna poster. Din åtkomst i teamet avgör vad du kan se och ändra.",
+      "Välj ditt team och öppna <strong>Ekonomi</strong> i huvudnavigeringen. Varje team har sina egna poster. Din åtkomst i teamet avgör vad du kan se och ändra. Öppna Ekonomi på telefonen via flikraden eller under Kunder. Välj Översikt för att byta företag.",
       "Öppna Åtkomst i ekonomiinställningarna. En behörig teamadministratör kan ge en medlem läsrättigheter till kassaboken eller rollen som bokförare.",
       "Öppna filtren bredvid listans rubrik för att söka eller begränsa resultaten. Siffran på ikonen visar antalet aktiva filter.",
       "Tryck eller klicka på datumfältet för att öppna kalendern. Välj en dag för ett visst datum eller en månad om fältet efterfrågar en månad.",
@@ -84,6 +84,7 @@
     "title": "Granska konton och korrigera transaktioner",
     "steps": [
       "Öppna <strong>Ekonomi</strong> › <strong>Konton</strong> och välj <strong>Lägg till konto</strong>. Ange namn, valuta, öppningsdatum och ingående saldo. Använd ett aktivt konto för nya poster.",
+      "Öppna filtren på telefonen om du vill ändra datumintervallet eller rensa sökningen. Byt företag genom att öppna företagslistan i ekonomiöversikten.",
       "Öppna ett konto för att granska dess transaktioner. Ställ in <strong>Till och med</strong> för att se saldot per den bokningsdagen. Välj <strong>Hantera konto</strong> för att byta namn på, arkivera eller återaktivera kontot. Avsluta eventuella återstående scheman innan du arkiverar kontot. Kontot behåller sin historik och sitt saldo.",
       "Öppna posten du vill korrigera, från kontot eller från <strong>Transaktioner</strong>. Ta först bort eventuell matchning mot kontoutdraget och kontrollera båda kontona vid en överföring. Välj <strong>Motbokför transaktion</strong> eller <strong>Motbokför överföring</strong> och ange datum och anledning. En motbokning av en överföring kvittar båda posterna. Om transaktionen kommer från ett kvitto, öppna kvittot för att korrigera det.",
       "Granska begäranden från anslutna program under <strong>Godkännanden i kassaboken</strong>.",
@@ -102,7 +103,7 @@
     "title": "Registrera och bokför ett utgiftskvitto",
     "steps": [
       "Filtrera kvitton efter status. Tillämpa ett datumintervall under transaktioner för att uppdatera listan.",
-      "Öppna Min lön och mina utlägg under Ekonomi. Lägg till ett kvitto, ange vem som betalade och skicka det till bokföringen. Här kan du följa statusen. Den som sköter bokföringen kan godkänna kvittot som ska granskas eller skicka tillbaka det med en motivering. Öppna Lönebesked och bekräfta din identitet för att ladda ned ett utfärdat lönebesked. Under Kvitton ser du hur många kvitton från anställda som väntar på granskning. När du har godkänt ett kvitto kan du öppna det i kassaboken. När du har skickat in ett returnerat kvitto igen kan du och bokföraren öppna <strong>Tidigare inskickade uppgifter</strong> i kvittots detaljvy för att se de tidigare uppgifterna och orsaken till returen. Originalfilen finns kvar som bilaga.",
+      "Öppna Min lön och mina utlägg under Ekonomi. Lägg till ett kvitto, ange vem som betalade och skicka det till bokföringen. Här kan du följa statusen. Den som sköter bokföringen kan godkänna kvittot som ska granskas eller skicka tillbaka det med en motivering. Öppna Lönebesked och bekräfta din identitet för att ladda ned ett utfärdat lönebesked. Under Kvitton ser du hur många kvitton från anställda som väntar på granskning. När du har godkänt ett kvitto kan du öppna det i kassaboken. När du har skickat in ett returnerat kvitto igen kan du och bokföraren öppna <strong>Tidigare inskickade uppgifter</strong> i kvittots detaljvy för att se de tidigare uppgifterna och orsaken till returen. Originalfilen finns kvar som bilaga. Om du är osäker på om ett kvitto skickades i iOS eller Android kontrollerar du statusen innan du skickar det igen.",
       "Öppna <strong>Ekonomi</strong> › <strong>Kvitton</strong>. Lägg till leverantören vid behov, välj sedan <strong>Lägg till kvitto</strong> och bifoga originalet som XML, PDF, JPEG eller PNG, upp till 10 MiB. Ange beloppet och valutan som visas på kvittot. Du kan också be om ett förslag när du lägger till kvittot. Du kan också fotografera kvittot med telefonen. Kontrollera i förhandsvisningen att datum och totalbelopp går att läsa innan du sparar. Be att få läsa av säljare, datum, valuta, totalbelopp och angiven moms. Kontrollera uppgifterna och fyll i det som saknas innan du sparar.",
       "Öppna det sparade kvittot och välj <strong>Registrera utgift</strong>. Välj ett aktivt konto i kvittots valuta och ange det faktiska betalningsdatumet. Du kan ladda ner originalet från kvittot.",
       "För att korrigera ett bokfört kvitto, ta först bort eventuell matchning mot kontoutdraget för dess transaktion. Öppna kvittot, välj <strong>Makulera kvitto</strong> och ange en anledning och korrigeringsdatum. Originalet och korrigeringen finns kvar i <strong>Kvittohistorik</strong>.",
@@ -246,9 +247,10 @@
   "where": {
     "title": "Så hittar du det",
     "items": [
-      "Öppna <strong>Clients</strong> på datorn för att se <strong>Dashboard</strong>. På iPhone trycker du på <strong>Clients</strong> i flikraden eller under <strong>More</strong> och väljer sedan en sida i menyn. Om du saknar bekräftelse på ett svar i Android öppnar du konversationen igen och kontrollerar leveransen innan du skickar om svaret.",
-      "På Android förnyar Nessie din inloggning automatiskt. Om du ser ett alternativ för att försöka igen trycker du på det för att läsa in sidan på nytt. Om du inte får någon bekräftelse på att mötet har skapats bör du kontrollera kalendern innan du skickar inbjudningarna igen. Du kan ändra teckenstorleken eller visningsstorleken i Android-inställningarna utan att stänga utkastet.",
-      "Öppna <strong>Calendars</strong> precis ovanför <strong>Outbox</strong>. Avsnittet är hopfällt från början och kommer ihåg ditt val på den här enheten. På Android visas namnet på den valda kalendern eller det valda kontot ovanför knappen för att visa alla kalendrar. Den delade kalendern visar deltagarna. Visa alla återställer personfiltret.",
+      "Öppna <strong>Clients</strong> på datorn för att se <strong>Dashboard</strong>. I mobilapparna trycker du på <strong>Clients</strong> i flikfältet eller under <strong>More</strong> och väljer sedan en sida i menyn.",
+      "Om du inte får någon bekräftelse på att mötet har skapats bör du kontrollera kalendern innan du skickar inbjudningarna igen.",
+      "Öppna <strong>Calendars</strong> precis ovanför <strong>Outbox</strong>. Avsnittet är hopfällt från början och kommer ihåg ditt val på den här enheten. Den delade kalendern visar deltagarna.",
+      "I telefonapparna trycker du på de tre prickarna bredvid en brevlåda i kundmenyn för att öppna dess inställningar. Under kalendern förklarar en lista vad varje färg betyder.",
       "Clients-menyn har <strong>Inkorg</strong> med <strong>Alla</strong>, <strong>Mina</strong> och <strong>Ej tilldelade</strong>, sedan en rad per kanal under <strong>Konton</strong> och en per steg under <strong>Livscykel</strong>. Dina personliga kanaler är markerade med <strong>Endast du</strong>, och plustecknet bredvid <strong>Inkorg</strong> öppnar <strong>Lägg till kanal</strong>.",
       "<strong>Uppgifter</strong>, överst i menyn, listar de uppföljningar ditt team måste göra.",
       "Inställningar för hela teamet finns under <strong>Admin</strong> › <strong>Clients</strong>: <strong>Kanaler</strong>, <strong>Sparade svar</strong> och <strong>Språk och översättning</strong>."
@@ -259,7 +261,7 @@
     "text": [
       "Välj ”Inte skickat än” under Livscykel i Utkorgen för att se meddelanden som väntar på granskning, är schemalagda eller har skickats tillbaka till agenten.",
       "Öppna livscykeln i utkorgen eller inkorgen under Kunder. Bara faser med meddelanden visas. Efter den första bekräftade sändningen ligger meddelandet kvar i utkorgen som en kall kontakt. När kunden svarar flyttas hela samtalet till inkorgen. Där kan du förbereda en uppföljning och granska den i utkorgen i den aktuella fasen.",
-      "Tidigare versioner finns i versionshistoriken under ett utkast eller skickat meddelande. Om agenten har skrivit om meddelandet visas även den senaste kommentaren om de begärda ändringarna här. Teamadministratörer ändrar faser och instruktioner under Administration › Kunder › Kundregister › Säljcykel. Jev använder instruktionerna för att klassificera kundrelationerna."
+      "Tidigare versioner finns i versionshistoriken under ett utkast eller skickat meddelande. Om agenten har skrivit om meddelandet visas även den senaste kommentaren om de begärda ändringarna här. Teamadministratörer ändrar faser och instruktioner under Administration › Kunder › Kundregister › Säljcykel. Jev använder instruktionerna för att klassificera kundrelationerna. Om du själv vill rätta en fas öppnar du kundens uppgifter från konversationen och väljer en annan under Säljcykel."
     ]
   },
   "before": {
@@ -346,14 +348,14 @@
     "title": "Skriv ett mejl",
     "text": [
       "Använd <strong>Infoga</strong> i <strong>Clients</strong> › <strong>Nytt mejl</strong>, ett mejlutkast i <strong>Utkorg</strong>, ett mejl som öppnats med <strong>Skriv utkast med AI</strong> eller när du skriver i <strong>Inkorg</strong> från en ansluten brevlåda.",
-      "Öppna sökfiltren i e-posten på Android för att hitta meddelanden efter avsändare, mottagare, ämne eller datum. Du kan skriva in hela ämnet med blanksteg.",
+      "I mobilapparna öppnar du sökfiltren i E-post för att hitta meddelanden efter avsändare, mottagare, ämne eller datum. Du kan skriva in hela ämnet med blanksteg.",
       "Svep på ett mejl i listan för att markera det som läst eller oläst, arkivera det eller se fler åtgärder.",
-      "På Android kan du välja trådar på flera sidor och utföra samma åtgärd på alla. Om du förlorar åtkomsten till en brevlåda öppnar du dess inställningar i E-post. Om åtgärden bara lyckas delvis kan du försöka igen för de trådar som fortfarande är markerade. E-post kontrollerar källan innan ett utkast öppnas igen. Försök igen om kontrollen misslyckas.",
-      "Markera text i ett formaterat mejl på Android och tryck på en formateringsknapp. Tryck på en bilaga för att förhandsgranska en PDF, en bild eller texten i ett Office-dokument. På en surfplatta med bred skärm öppnas meddelandet bredvid listan.",
+      "I mobilapparna kan du markera flera trådar och välja en åtgärd för alla. Om du förlorar åtkomsten till en brevlåda öppnar du dess inställningar i E-post. Om åtgärden bara lyckas delvis kan du försöka igen för de trådar som fortfarande är markerade. E-post kontrollerar källan innan ett utkast öppnas igen. Försök igen om kontrollen misslyckas.",
+      "Tryck på en bilaga för att förhandsgranska en PDF, en bild eller texten i ett Office-dokument. På en surfplatta med bred skärm öppnas meddelandet bredvid listan.",
       "Öppna Mer i en e-posttråd för att dela en länk i en kanal, fråga en agent eller skapa ett ärende i ett projekt. Du kan även skicka en lämplig bilaga till Ekonomi. Kontrollera vem som kan se det du kopierar från din privata brevlåda."
     ],
     "steps": [
-      "Skriv meddelandet. Verktygsfältet lägger till fetstil, kursiv, rubriker, listor, citat och länkar.",
+      "Skriv meddelandet. Verktygsfältet lägger till fetstil, kursiv, rubriker, listor, citat och länkar. I mobilapparna trycker du på <strong>Oformaterat</strong> för att skicka e-postmeddelandet utan formatering, precis som du skrev det.",
       "För en bild väljer du <strong>Infoga</strong> › <strong>Bild</strong> och sedan <strong>Den här datorn</strong> eller <strong>Dokument</strong>. Markera den infogade bilden för att använda <strong>Lägg till länk</strong> eller <strong>Beskriv bilden</strong>.",
       "För en video väljer du <strong>Infoga</strong> › <strong>Video</strong> och sedan <strong>Klistra in en länk</strong> eller <strong>Dokument</strong>. Om Nessie inte kan hämta en stillbild väljer du en bild. Mottagaren trycker på play-knappen på bilden för att öppna videon.",
       "För ett dokument väljer du <strong>Infoga</strong> › <strong>Dokument</strong> och väljer det under <strong>Dokument</strong>. Mejlet visar ett kort som mottagaren kan öppna.",

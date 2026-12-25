@@ -167,7 +167,7 @@
     "after": [
       "Sendingen stopper hvis Nessie har registrert at en mottaker har meldt seg av alle nyhetsbrevene fra teamet, eller at adressen er permanent ugyldig.",
       "Feil ordlyd? <strong>Send tilbake til agent…</strong> med et notat. Agenten leser det med <strong>Read The Outbox</strong> og returnerer en omskriving merket <strong>Omskrevet</strong>.",
-      "Er beviset feil, for eksempel feil rad eller feil virksomhet? En omskriving endrer emnet, teksten og begrunnelsen. Hvis du vil erstatte beviset, trykker du på <strong>Hopp over</strong> og ber agenten om en erstatning i en ny forespørsel. Be den nevne den gamle meldingen i begrunnelsen. Den gamle forespørselen har allerede den adressen, og det gamle utkastet blir liggende under <strong>Hoppet over</strong>.",
+      "Er beviset feil, for eksempel feil rad eller feil virksomhet? En omskriving endrer emnet, teksten og begrunnelsen. Hvis du vil erstatte beviset, trykker du på <strong>Ikke send</strong> og ber agenten om en erstatning i en ny forespørsel. Be den nevne den gamle meldingen i begrunnelsen. Den gamle forespørselen har allerede den adressen, og det gamle utkastet blir liggende under <strong>Sendes ikke</strong>.",
       "Når kunden svarer, åpner du samtalen i <strong>Clients</strong> for å <followUp>klargjøre oppfølgingen i Utboks</followUp>."
     ],
     "figure": {

@@ -6,8 +6,10 @@ import {
   MAX_RAW_BODY_CHARS,
   MAX_TOOL_RESULT_CHARS,
   summarizeToolInput,
+  ToolArgumentsError,
   truncate,
   truncateToolResult,
+  wrapTool,
 } from './tool-util.js'
 
 test('summarizeToolInput redacts secret-bearing fields recursively', () => {
@@ -126,4 +128,12 @@ test('truncate defaults to the content-tool cap', () => {
   assert.equal(capped.length, MAX_PREVIEW_LENGTH)
   assert.ok(capped.endsWith('…'))
   assert.equal(truncate('a'.repeat(4_000)).length, 4_000)
+})
+
+test('arguments the model can put right are marked correctable, other failures are not', async () => {
+  const wrong = await wrapTool('card', async () => { throw new ToolArgumentsError('card.title: Required') })
+  assert.deepEqual(wrong, { correctable: true, failureKind: 'invalid_arguments', inputSummary: 'card',
+    output: 'Tool error: card.title: Required', success: false })
+  const broken = await wrapTool('card', async () => { throw new Error('storage is unavailable') })
+  assert.equal(broken.correctable, undefined)
 })

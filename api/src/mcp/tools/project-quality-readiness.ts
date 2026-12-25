@@ -72,7 +72,9 @@ export const projectQualityReadinessTools = (): McpToolDefinition[] => [
     description:
       'Read a software project’s trackability checks (bug tracking, crash reporting, server monitoring, '
       + 'analytics/demand, live verification, development.md) and live Overview operational signals '
-      + '(needs action, engineering pulse, incoming pressure, regressed corrections).',
+      + '(needs action, engineering pulse, incoming pressure, regressed corrections). needsAction includes every '
+      + 'ticket In progress that is not moving (stuck_ticket) with its reason and since when. project_brief is the '
+      + 'project interview’s own check, and kickoff names the agent and channel that can run it for this person.',
     effect: 'read',
     requiredScope: 'boards_read',
     inputSchema: { projectId },

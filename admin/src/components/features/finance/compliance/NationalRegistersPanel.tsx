@@ -13,7 +13,8 @@ import { Icon } from '../../../primitives/icons'
 import { Pill, type PillTone } from '../../../primitives/Pill'
 import { CountryFlag } from '../../../shared/CountryFlag'
 import { Section } from '../../../shared/PageBody'
-import { Row, RowList } from '../../../shared/RowList'
+import { RowList } from '../../../shared/RowList'
+import { ComplianceRow } from './ComplianceRow'
 import { MonitorRegisterForm, RecordRegisterCheckForm } from './RegisterForms'
 
 type NationalRegistersPanelProps = {
@@ -99,7 +100,7 @@ export function NationalRegistersPanel({
                 t('compliance.registers.neverChecked'),
               )
               return (
-                <Row
+                <ComplianceRow
                   key={monitor.id}
                   data={{ 'data-compliance-monitor-id': monitor.id }}
                   leading={<CountryFlag country={monitor.countryCode} />}
@@ -170,7 +171,7 @@ export function NationalRegistersPanel({
                       }}
                     />
                   )}
-                </Row>
+                </ComplianceRow>
               )
             })}
           </RowList>
@@ -185,7 +186,7 @@ export function NationalRegistersPanel({
         ) : (
           <RowList label={t('compliance.registers.changesHeading')}>
             {recentChanges.map((change) => (
-              <Row
+              <ComplianceRow
                 key={change.id}
                 data={{ 'data-compliance-change-id': change.id }}
                 leading={<CountryFlag country={change.countryCode} />}
@@ -237,7 +238,7 @@ export function NationalRegistersPanel({
                     ))}
                   </div>
                 )}
-              </Row>
+              </ComplianceRow>
             ))}
           </RowList>
         )}

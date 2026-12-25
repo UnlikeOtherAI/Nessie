@@ -14,7 +14,7 @@ extension VoiceCallSession {
         }
 
         if name == "pa_send" {
-            guard client?.hasDeclaredTool("pa_send") == true else {
+            guard gemini?.hasDeclaredTool("pa_send") == true else {
                 return ["ok": false, "error": "Load longer-work with tool_catalog first."]
             }
             let text = (arguments["text"] as? String)?
@@ -39,7 +39,7 @@ extension VoiceCallSession {
                 catalogSequence = catalog.sequence
                 if catalog.revision != catalogRevision {
                     catalogRevision = catalog.revision
-                    client?.queueCatalogDeclarations(catalog.functionDeclarations.map(\.foundationValue))
+                    gemini?.queueCatalogDeclarations(catalog.functionDeclarations.map(\.foundationValue))
                 }
             }
             return answer.result.foundationValue

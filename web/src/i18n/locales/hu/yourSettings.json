@@ -4,13 +4,15 @@
     "news": {
       "title": "A Nessie hírei és kiadási megjegyzései",
       "text": [
-        "Nyisd meg a fiókmenüt, és válaszd a <strong>Hírek</strong> menüpontot. Az olvasatlan hírek jelennek meg először. Egyébként a <strong>Kiadási megjegyzések</strong> nyílik meg. Nyiss le egy verziót a változások megtekintéséhez. A régebbi verziókhoz válaszd a <strong>Továbbiak betöltése</strong> gombot."
+        "Nyisd meg a fiókmenüt, és válaszd a <strong>Hírek</strong> menüpontot. Az olvasatlan hírek jelennek meg először. Egyébként a <strong>Kiadási megjegyzések</strong> nyílik meg. Nyiss le egy verziót a változások megtekintéséhez. A régebbi verziókhoz válaszd a <strong>Továbbiak betöltése</strong> gombot.",
+        "iPhone-on, iPaden és Androidon az alkalmazás frissítése után egyszer jelennek meg az eszközt érintő változások. A kapcsolóval kikapcsolhatod az automatikus megjelenítést. A jegyzetek elolvasásához vagy a megjelenítés újbóli bekapcsolásához nyisd meg a <strong>Hírek</strong> → <strong>Kiadási megjegyzések</strong> menüpontot."
       ]
     },
     "where": {
       "title": "Hol találja",
       "text": [
-        "Nyissa meg a fiókmenüt → <strong>Az Ön beállításai</strong>."
+        "Nyissa meg a fiókmenüt → <strong>Az Ön beállításai</strong>.",
+        "iOS-en és Androidon előbb válaszd ki a csapatot, majd nyisd meg az <strong>Admin</strong> menüt. Ha nem látod, keresd a <strong>Továbbiak</strong> alatt. A csapatban kapott jogosultságaid határozzák meg, mely beállításokat módosíthatod."
       ],
       "items": [
         "<strong>Profil</strong> — hogyan jelenik meg.",
@@ -24,6 +26,7 @@
       "title": "A Nessie megjelenésének módosítása",
       "items": [
         "Nyisd meg a <strong>Saját beállítások</strong> → <strong>Megjelenés</strong> → <strong>Színek</strong> menüt, és válassz <strong>Témát</strong> a fiókodhoz.",
+        "A(z) <strong>Classic</strong> téma a telefon megjelenési beállítását követi: sötét módban antracitszürke, világos módban fehér a háttér.",
         "A <strong>Stílusok</strong> alatt válaszd ki a <strong>Szövegméret</strong> vagy a <strong>Navigációs stílus</strong> értékét. A <strong>Klasszikus</strong> az ügynök beszélgetéseit a csevegés mellett listázza. A <strong>Fa</strong> az ügynök alatt sorolja őket a bal oldali menüben, és a dokumentumokat faként nyitja meg.",
         "Ahol az alkalmazás támogatja, a <strong>Stílusok</strong> alatt módosítsd az <strong>Alkalmazásikont</strong>.",
         "A Nessie nyelvének módosításához nyisd meg a fiókmenüt, és válaszd a <strong>Nyelv</strong> lehetőséget."

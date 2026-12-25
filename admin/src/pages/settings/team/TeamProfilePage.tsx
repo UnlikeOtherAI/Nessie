@@ -35,7 +35,7 @@ const currentAddress = (me: MeResponse | null, teamId: string | undefined) => {
   return { orgSlug: entry.orgSlug, teamSlug: entry.teamSlug }
 }
 
-const renameHelp = (
+export const renameHelp = (
   externallyManaged: boolean,
   renamable: boolean,
   t: (key: string) => string,
@@ -57,7 +57,7 @@ const renameHelp = (
  * outside the product you were standing in.
  */
 
-export const TeamProfilePage = ({ host, team }: { host?: SettingsTabHostProps; team?: TeamRecord }) => {
+export const useTeamProfile = (team?: TeamRecord) => {
   const { t } = useTranslation('settings')
   const rename = useRenameTeam()
   const { me, reconcileSession } = useAuthSession()
@@ -118,13 +118,14 @@ export const TeamProfilePage = ({ host, team }: { host?: SettingsTabHostProps; t
   }, (_patch, cause) => setError(formErrorMessage(cause, t('team.saveFailed'))))
 
   // The name saves when it is left or on Enter; an emptied field goes back to the name the team has.
-  const commitName = () => {
+  const commitName = (value = name) => {
     if (!team) return
-    const next = name.trim()
+    const next = value.trim()
     if (!next) {
       setName(storedName.current)
       return
     }
+    setName(next)
     if (next === storedName.current) return
     setError(null)
     autosave.save({ name: next })
@@ -136,6 +137,13 @@ export const TeamProfilePage = ({ host, team }: { host?: SettingsTabHostProps; t
     autosave.save({ slug: slug.trim() })
   }
   const baseDomain = tenantHost?.teamHostBaseDomain
+  return { t, me, name, setName, slug, setSlug, slugDirty, address, externallyManaged, renamable, commitName,
+    changeAddress, baseDomain, autosave, error }
+}
+
+export const TeamProfilePage = ({ host, team }: { host?: SettingsTabHostProps; team?: TeamRecord }) => {
+  const { t, me, name, setName, slug, setSlug, slugDirty, address, externallyManaged, renamable, commitName,
+    changeAddress, baseDomain, autosave, error } = useTeamProfile(team)
 
   return (
     <SettingsPanel eyebrow={t('team.teams')} host={host} title={t('profile.title')}>
@@ -149,7 +157,7 @@ export const TeamProfilePage = ({ host, team }: { host?: SettingsTabHostProps; t
             >
               <Input
                 disabled={!team || !renamable}
-                onBlur={commitName}
+                onBlur={() => commitName()}
                 onChange={(event) => setName(event.target.value)}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter') commitName()

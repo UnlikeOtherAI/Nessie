@@ -9,7 +9,7 @@ import { InertGate } from '../settings/ScopedSettingGate'
 import { lockActionLabel, lockControlModel, type LockAction } from './app-lock-presentation'
 import { useLockerName } from './useLockerName'
 
-const CONFIRM: Record<AppLockScope, { audience: string; body: string }> = {
+export const CONFIRM: Record<AppLockScope, { audience: string; body: string }> = {
   instance: {
     audience: appText('locks.confirm.audience.instance'),
     body: appText('locks.confirm.body.instance'),
@@ -29,7 +29,7 @@ const CONFIRM: Record<AppLockScope, { audience: string; body: string }> = {
  * theirs (`lockScopes`); a lock in force that is somebody else's keeps its
  * control on screen, inert, naming who can lift it.
  */
-export const AppLockControl = ({ app }: { app: AppDetailRecord }) => {
+export const useAppLock = ({ app }: { app: AppDetailRecord }) => {
   const setLocked = useSetAppLocked()
   const nameOf = useLockerName()
   // The scope outlives `open`, so the dialog keeps its words while it closes.
@@ -55,6 +55,11 @@ export const AppLockControl = ({ app }: { app: AppDetailRecord }) => {
   const press = (action: LockAction) =>
     action.locked ? apply(action.scope, false) : setConfirm({ open: true, scope: action.scope })
 
+  return { setLocked, confirm, error, model, close, apply, press }
+}
+
+export const AppLockControl = ({ app }: { app: AppDetailRecord }) => {
+  const { setLocked, confirm, error, model, close, apply, press } = useAppLock({ app })
   return (
     <div className="grid gap-3" data-testid="app-lock">
       <div className="grid gap-1 text-sm text-[color:var(--tx2)]" data-testid="app-lock-state">
@@ -95,7 +100,9 @@ export const AppLockControl = ({ app }: { app: AppDetailRecord }) => {
         onConfirm={() => apply(confirm.scope, true)}
         open={confirm.open}
         pending={setLocked.isPending}
-        title={appText(`locks.confirm.title.${confirm.scope}`, { name: app.displayName, audience: CONFIRM[confirm.scope].audience })}
+        title={appText(`locks.confirm.title.${confirm.scope}`, {
+          name: app.displayName, audience: CONFIRM[confirm.scope].audience,
+        })}
       />
     </div>
   )

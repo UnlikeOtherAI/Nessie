@@ -8,9 +8,9 @@
     "items": [
       "Avage jaotises Dev töövaade ja valige töövood. Alustage mallist või tühjalt lõuendilt. Muutmiseks puudutage sammu. Salvestage mustand ja avaldage versioon. Pileti plaani saate muuta selle sõltuvuste all.",
       "Ava põhikülgribal <strong>Dev</strong>, jaotise <strong>Projects</strong> (Projektid) all. See avaneb lehel <strong>Work</strong> (Töö).",
-      "Devi menüüs on kolm lehte, <strong>Work</strong>, <strong>Machines</strong> (Masinad) ja <strong>Failing CI</strong> (Ebaõnnestuv CI), seejärel <strong>Needs you</strong> (Vajab sind) ja <strong>Tickets in progress</strong> (Töös olevad piletid), igal piletil oma rida. Nende järel on sinu arvutite kodeerimisseansid.",
+      "Devi menüüs on kolm lehte, <strong>Work</strong>, <strong>Machines</strong> (Masinad) ja <strong>Failing CI</strong> (Ebaõnnestuv CI), seejärel <strong>Needs you</strong> (Vajab sind) ja <strong>Tickets in progress</strong> (Töös olevad piletid), igal piletil oma rida. Nende all on sinu T3 Code'i seansid jaotises <strong>T3 Sessions</strong>; loendi avamiseks või sulgemiseks vajuta sellele.",
       "Telefonis avaneb Dev menüüga. Vali sealt <strong>Work</strong> või pilet.",
-      "Masina leht avaneb selle realt lehel <strong>Machines</strong>. Sellel on vahekaardid <strong>Monitor</strong> (Seire), <strong>Computer sessions</strong> (Arvutiseansid) ja <strong>Availability</strong> (Saadavus) ning üleval <strong>Pause all work</strong> (Peata kogu töö)."
+      "Masina leht avaneb selle realt lehel <strong>Machines</strong>. Sellel on vahekaardid <strong>Monitor</strong> (Seire), <strong>Computer sessions</strong> (Arvutiseansid) ja <strong>Availability</strong> (Saadavus) ning üleval <strong>Pause all work</strong> (Peata kogu töö). <strong>Monitor</strong> näitab graafikul protsessori ja graafikakaardi kasutust viimase 60 sekundi jooksul; telefoni- ja tahvlirakendustes puuduta graafikut, et näha kindla hetke väärtust."
     ]
   },
   "before": {
@@ -29,10 +29,10 @@
       "<strong>Iga arendaja paigaldab selle ja logib sisse ise.</strong> Nessie ei paigalda T3 Code'i, ei sisalda sellest midagi ega asenda seda.",
       "<strong>Nessie ühendub sellega väljastpoolt, rakendusena</strong>, ja ainult siis, kui arendaja seda soovib. Arendaja kinnitab ühenduse T3 Code'is ja saab selle seal tühistada.",
       "<strong>Lõim, mille Nessie pileti jaoks alustab, on tavaline T3 Code'i lõim.</strong> See kuvatakse T3 Code'i enda rakendustes arendaja teiste lõimede kõrval.",
-      "Ava jaotises Dev kohalik T3 Code’i seanss, et lugeda varasemaid sõnumeid, saata juhiseid või peatada töö. Uuesti sisse logida pole vaja.",
+      "Ava jaotises Dev kohalik T3 Code’i seanss, et lugeda varasemaid sõnumeid, saata juhiseid või peatada töö. Uuesti sisse logida pole vaja. T3 Code’i seansis üles kerides laaditakse vanemad sõnumid automaatselt.",
       "<strong>Nessie loeb ainult lõimi, mida ta ise piletite jaoks alustas.</strong> Arendaja teisi T3 Code'i lõimi Nessie kunagi ei loetle ega loe. Ülesandel näete tööharu ja viimati kasutatud mudelit. Pärast ühenduse katkemist jätkake sama seanssi. Pärast iga muudatuste saatmist on vaja uut ülevaatust. Arvuti omanik kinnitab iga seadistustaotluse eraldi. Dev-vaates saab piletite vestlusi ainult lugeda."
     ],
-    "native": "Kodeerimisseansid, mida Nessie Computer ise käitab, töötavad nagu enne: need on samades loendites ja omanik vastab neile seansi lehel Devis."
+    "native": "Dev loetleb T3 Code'i seansid. Kodeerimisseansid, mida Nessie Computer ise käitab, töötavad nagu enne: ava üks selle tööülesande või seda alustanud vestluse kaudu."
   },
   "work": {
     "title": "Vaata, milliseid pileteid arendatakse",
@@ -43,7 +43,7 @@
       "Vaata menüüs jaotist <strong>Needs you</strong> või loendis etappi <strong>Needs you</strong>. Need piletid ootavad vastust, mille saad anda ainult sina.",
       "Ava rida, et näha selle pileti arendust."
     ],
-    "allSessions": "Loendi all näitab <strong>All coding sessions</strong> (Kõik kodeerimisseansid) kõiki kodeerimisseansse arvutites, millele sul on ligipääs, ka neid, mis alustati ilma piletita.",
+    "allSessions": "Loendi all näitab <strong>T3 Sessions</strong> kõiki sinu T3 Code'i seansse igast arvutist, mis neid näitab, ja igal real arvutit, projekti silti, oleku värvi, PR-ide arvu ja mudeli ikooni. Kui arvuti on võrgust väljas, jääb selle viimane loend siia.",
     "figure": {
       "alt": "Devi leht Work: piletite loend koos etapi, nende kallal töötava agendi ja seansside ning pull requestiga. Kaks ülemist piletit on märgitud Needs you.",
       "caption": "Work loetleb arendatavad piletid. Sind vajavad on esimesed."
@@ -55,8 +55,9 @@
       "Ava pilet lehelt <strong>Work</strong> või Devi menüüst.",
       "Kui mõni seanss ootab sind, ütleb seda teade üleval. T3 Code'i seansi puhul vajuta <strong>Answer in T3 Code</strong> (Vasta T3 Code'is) ja vasta seal. Nessie Computeri seansi puhul vajuta <strong>Answer it</strong> (Vasta sellele), et vastata selle lehel Devis.",
       "Jaotises <strong>Working on it</strong> on iga rida üks kodeerimisseanss: <strong>Main session</strong> (Põhiseanss), <strong>Review session</strong> (Ülevaatusseanss) või <strong>Helper session</strong> (Abiseanss), koos oleku, masina ja mudeliga.",
-      "Ava T3 Code'i seanss ja loe, mida see tegi: sinu juhised, agendi sõnumid ja iga käivitatud tööriist, tulemuse näitab <strong>Show output</strong> (Näita väljundit). Vanemate sammude jaoks vajuta <strong>Show earlier</strong> (Näita varasemaid).",
+      "Ava T3 Code'i seanss ja loe, mida see tegi: sinu juhised, agendi sõnumid ja iga käivitatud tööriist, tulemuse näitab <strong>Show output</strong> (Näita väljundit). T3 Code’i seansis üles kerides laaditakse vanemad sõnumid automaatselt.",
       "Seansile vastamiseks või suuna muutmiseks vajuta <strong>Open in T3 Code</strong>.",
+      "<strong>Tokens used</strong> (Kasutatud tokenid) näitab, mida iga mudel selle pileti T3 Code’i seanssides luges ja kirjutas ning mitu käitust ebaõnnestus või taaskäivitus. „At least“ (vähemalt) tähendab, et osa kasutusest jäi teatamata. Arvude jaoks peab T3 Code’i käitavas masinas olema ajakohane Nessie Computer.",
       "<strong>What happened</strong> (Mis juhtus) all loetleb pileti sündmused, uusimad eespool. <strong>Open ticket</strong> (Ava pilet) ja <strong>Open work conversation</strong> (Ava töövestlus) üleval viivad piletini selle tahvlil ja agendi vestluseni sellest."
     ],
     "readOnly": "Seansi leht Devis on logi. Mitte midagi, mida seal teed, ei jõua seansini; vastad sellele T3 Code'is.",
@@ -153,17 +154,17 @@
     "agentPicks": "Rohkem agendil vaja pole. Ta näeb, millistes arvutites sinu T3 Code töötab ja milliseid projekte seal on, ning valib iga pileti projekti ise; sina ei sisesta talle projekti ega aadressi."
   },
   "apps": {
-    "title": "Dev iPhone’i ja iPadi rakendustes",
-    "intro": "iPhone’i ja iPadi rakendustes ava vaheleht <strong>More</strong> ja vali <strong>Dev</strong>. See avaneb oma menüül (<strong>Work</strong>, <strong>Machines</strong> ja <strong>Failing CI</strong>, seejärel piletid, mis vajavad sind, ja töös olevad piletid) ning igal ekraanil saad alla tõmmata, et seda uuesti lugeda.",
+    "title": "Dev telefonirakendustes",
+    "intro": "Avage telefonirakendustes <strong>More</strong> ja valige <strong>Dev</strong>. See avaneb oma menüül (<strong>Work</strong>, <strong>Machines</strong> ja <strong>Failing CI</strong>, seejärel piletid, mis vajavad sind, ja töös olevad piletid) ning igal ekraanil saad alla tõmmata, et seda uuesti lugeda.",
     "items": [
       "<strong>Work</strong>: lülitu vaadete <strong>In progress</strong> ja <strong>Done</strong> vahel ning ava pilet.",
       "Pilet: loe selle etappi, selle kodeerimisseansse ja jaotist <strong>What happened</strong> ning vali platvorm või masin jaotises <strong>Where it runs</strong>. Kui seanss ootab sind, vajuta <strong>Answer in T3 Code</strong>.",
       "Seansi logi: loe, mida T3 Code’i seanss tegi. Sellele vastamiseks vajuta <strong>Open in T3 Code</strong>.",
       "<strong>Machines</strong>: loe <strong>Capacity</strong> meeskonna masinate, sinu arvutite ja sinuga jagatud arvutite kohta ning vaata T3 Code’i ühendusi.",
-      "Masin: jaotises <strong>Availability</strong> sea, mis masin see on, kodeerimisseansside ja järkude tunnid, <strong>Sessions at once</strong> ja <strong>Lend to the team</strong>, või vajuta <strong>Pause all work</strong> või <strong>Resume work</strong>. Iga valik salvestub, kui selle teed. Tunnid kasutavad päevade all näidatud ajavööndit."
+      "Masin: jaotises <strong>Availability</strong> sea, mis masin see on, kodeerimisseansside ja järkude tunnid, <strong>Sessions at once</strong> ja <strong>Lend to the team</strong>, või vajuta <strong>Pause all work</strong> või <strong>Resume work</strong>. Iga valik salvestub, kui selle teed. Tunnid kasutavad päevade all näidatud ajavööndit.",
+      "Kodeerimisseanss: saatke sõnum või peatage seanss, kui ühendus seda lubab. Terminali kuva saab lugeda, kuid sinna ei saa kirjutada."
     ],
-    "pages": "Veebis, iOS-is ja Androidis näitab Dev ühenduse taastamise ajal sellesse seadmesse salvestatud seansse ja sõnumeid. Pärast juurdepääsu kinnitamist saad jälle sõnumeid saata.",
-    "android": "Androidis ava Rohkem ja vali Dev, et vaadata pileteid, lugeda seansilogisid või muuta arvuti saadavust. Ava menüüst Dev tööülesanne või programmeerimisseanss. Sinu vastust ootavad ülesanded on eespool."
+    "pages": "Veebis, iOS-is ja Androidis näitab Dev ühenduse taastamise ajal sellesse seadmesse salvestatud seansse ja sõnumeid. Pärast juurdepääsu kinnitamist saad jälle sõnumeid saata. Ava iOS-is või Androidis Builderella, et vaadata järguloge, või DeepTest, et jälgida olemasolevaid pöördumisi."
   },
   "words": {
     "title": "Mida sõnad tähendavad",
@@ -272,7 +273,7 @@
   },
   "organize": {
     "title": "T3 Code’i seansside korraldamine",
-    "text": "Ava Dev → Work → Kõik kodeerimisseansid ja vali ⋯, et seanss kinnitada, edasi lükata, lõpetada või arhiivida. Rühm võib koondada mitme arvuti seansse. Taasta seanss arhiivist. Menüü on ka seansi, tööülesande ja logi juures. Põhiseanss jääb avatuks, kuni tööülesanne on töös või ülevaatamisel.",
+    "text": "Ava Dev → Work → T3 Sessions ja vali ⋯, et seanss kinnitada, edasi lükata, lõpetada või arhiivida. Rühm võib koondada mitme arvuti seansse. Taasta seanss arhiivist. Menüü on ka seansi, tööülesande ja logi juures. Põhiseanss jääb avatuks, kuni tööülesanne on töös või ülevaatamisel.",
     "availability": "Ülesande ja logi menüüs saab seansi lõpetada, uuesti avada, rühmitada, arhiivida või taastada. Lülita T3 Code’is sisse Thread Groups menüüs Seaded → Labs."
   },
   "deepTest": {

@@ -1,0 +1,59 @@
+{
+  "title": "Help",
+  "subtitle": "How Nessie Family works. Each page opens on the Nessie Family website.",
+  "opensSite": "Opens on the Nessie Family website",
+  "chapters": {
+    "starting": {
+      "title": "Starting",
+      "line": "Set up your family, add people and pick helpers."
+    },
+    "who": {
+      "title": "Who is in a family",
+      "line": "Parents, other grown-ups and children, and what each can do."
+    },
+    "parents": {
+      "title": "What parents can see",
+      "line": "What a parent can read, and what stays private."
+    },
+    "helpers": {
+      "title": "Helpers",
+      "line": "What helpers are, what they may do and who decides."
+    },
+    "home": {
+      "title": "Home",
+      "line": "Your day on one page."
+    },
+    "chat": {
+      "title": "Chat",
+      "line": "Talking with the family, with Nessie and with helpers."
+    },
+    "lists": {
+      "title": "Lists",
+      "line": "Shopping, To do and lists of your own."
+    },
+    "calendar": {
+      "title": "Calendar",
+      "line": "Everyone’s week, and how to add to it."
+    },
+    "notes": {
+      "title": "Notes",
+      "line": "Things worth keeping, for you or for everyone."
+    },
+    "safe": {
+      "title": "The Safe",
+      "line": "Logins and documents only parents can open."
+    },
+    "safety": {
+      "title": "Keeping children safe",
+      "line": "Helper hours, house rules and what happens when something worries Nessie."
+    },
+    "me": {
+      "title": "Me",
+      "line": "Your picture, colour, language and connections."
+    },
+    "plans": {
+      "title": "Plans",
+      "line": "What the family pays for and how to change it."
+    }
+  }
+}

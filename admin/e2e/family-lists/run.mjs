@@ -6,7 +6,7 @@
 // do lists, adds a second signed-in person, then at 1280 px: adds three items
 // (focus staying in the field), ticks one and unticks it, sees a refused tick
 // put back with one line, gives an item a person and a day and finds it on
-// the Calendar, adds a Calendar item and finds it on To do, sees another
+// the Calendar, sees another
 // person's new item arrive without a reload, clears ticked items, makes a new
 // list, renames it and removes it, and sends a photo from Shopping to the
 // helper's chat. At 390 px the lists and a list are separate screens; Czech
@@ -221,18 +221,10 @@ try {
     await page.locator('.fcal-entry', { hasText: 'Bread' }).first().waitFor()
     check('a dated item is on the Calendar')
 
-    // The Calendar's Add puts its item on To do.
-    await page.getByRole('button', { name: 'Add', exact: true }).first().click()
-    const add = page.getByRole('dialog')
-    await add.getByLabel('What').fill('Dentist')
-    await add.getByRole('button', { name: 'Add', exact: true }).click()
-    await add.waitFor({ state: 'detached' })
-    const toDoItems = await tasksOf(toDo)
-    assert.ok(toDoItems.some((task) => task.title === 'Dentist' && task.dueDate), 'the Calendar item is on To do')
+    // The Calendar's own Add writes to the family calendar (admin/e2e/family-calendar), not to a list.
     await goto(page, listPath(toDo))
-    await item(page, 'Dentist').locator('.flist-item-day').waitFor()
+    await page.getByRole('button', { name: 'New list' }).waitFor()
     await shot(page, '1280-en-to-do')
-    check('the Calendar\'s Add puts its item on To do, where it shows with its day')
 
     // A new list, renamed, then removed.
     await page.getByRole('button', { name: 'New list' }).click()

@@ -81,6 +81,8 @@
   "installationUpdated": "v{{version}} · actualizado {{date}}",
   "couldNotReadFile": "No se pudo leer el archivo.",
   "importFailed": "Error al importar: no se pudo crear el workflow.",
+  "importWorkflow": "Importar workflow",
+  "workflowFile": "Archivo de workflow",
   "import": "Importar",
   "importing": "Importando…",
   "unknownImportError": "El archivo no es una exportación válida de workflow.",
@@ -184,6 +186,11 @@
   "canvasAria": "Lienzo del workflow",
   "emptyTitle": "Aún no hay pasos",
   "emptyHelp": "Empieza con un disparador: decide cuándo se ejecuta el workflow. Después añade lo que debe ocurrir a continuación.",
+  "mobile": {
+    "loop": "Volver al paso",
+    "reset": "Restablecer el zoom",
+    "connect": "Conectar desde"
+  },
   "zoomControls": "Zoom",
   "zoomIn": "Acercar",
   "zoomOut": "Alejar",

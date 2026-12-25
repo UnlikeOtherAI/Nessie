@@ -35,7 +35,7 @@ export const createAdminQueryClient = (canNotify: () => boolean = () => true) =>
   // Keep visited screens available independently of their refresh policy.
   client.setDefaultOptions({
     ...client.getDefaultOptions(),
-    queries: { ...client.getDefaultOptions().queries, gcTime: (isReactNativeWebView() ? 3 : 30) * 60 * 1000 },
+    queries: { ...client.getDefaultOptions().queries, gcTime: (isReactNativeWebView() ? 10 : 30) * 60 * 1000 },
   })
   client.getQueryCache().subscribe((event) => {
     if (event.type === 'updated' && event.action.type === 'error' && canNotify()) {

@@ -1,8 +1,3 @@
-import {
-  isAndroidNativePage, isReactNativeWebView, readNativeShellInfo, supportsNativeChat,
-} from '../lib/native-shell'
-import { canPresentNativeChatLocation } from './admin-shell/native-chat-location'
-import { NativePhoneChat, isNativePhoneChatRoute, NativePhoneDestination } from './admin-shell/NativePhoneChat'
 import { useBillingAccess } from '../facades/billing/access'
 import {
   BillingAccessHold, BillingAccessNotice, useBillingAccessReminder,
@@ -10,23 +5,15 @@ import {
 import { alertsBadgeCount } from '../facades/billing/access-view'
 import { useSectionFeatures } from '../providers/useSectionFeatures'
 import { useOpenRoute } from '../navigation/useOpenRoute'
-import { useRedirect } from '../navigation/redirect'
-import { CollapsedPickerPresentation } from '../components/primitives/ChannelPanelHost';
-import { NativeChannelPanel } from '../components/shared/interface/NativeChannelPanel';
-import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useNavigationType, useOutlet } from 'react-router-dom';
+import { useOutlet } from 'react-router-dom';
 import { DashboardRealtimeProvider } from '../providers/DashboardRealtimeProvider';
 import { KnowledgeProviderDoorway, ShellKnowledgeProvider } from './admin-shell/ShellKnowledgeProvider';
 import { lazyDoorway, preloadWhenIdle } from '../hooks/lazy-doorway';
 import { preloadConversationScreenCode } from '../navigation/screen-code';
 import { isDesktopApp } from '../lib/desktop';
-import { useNativePadStack, useNativeSplitStack, useNativeStack, useNativeStackList } from '../navigation/native-stack';
-import { NativeListColumn } from './admin-shell/NativeListColumn';
-import {
-  useMobileLayout, useNativeAndroidApp, useNativeIPadApp, useNativeLargePhoneLandscapeApp,
-  useNativePhoneApp, useNativeTabletSidebarApp, useNativeTabletToolbarApp, useNavigationLayout,
-} from '../navigation/mobile-shell';
+import { useMobileLayout, useNavigationLayout } from '../navigation/mobile-shell';
 import { AgentIdentityProvider } from '../providers/AgentIdentityProvider';
 import { PresenceProvider } from '../providers/PresenceProvider';
 import { PushSurfacePresenceHeartbeat } from '../bridges/PushSurfacePresenceHeartbeat';
@@ -41,25 +28,16 @@ import { useAppViewport } from '../navigation/app-viewport';
 import { SeededRoute, useShellRoutes } from '../navigation/SeededRoute';
 import { SHELL_MAIN_ID, SkipToContentLink } from '../navigation/SkipToContentLink';
 import { isPhoneTabRoot, phoneTabRootHasContextualList } from '../navigation/phone-navigation';
-import { NativeCreationBridge } from './admin-shell/NativeCreationBridge';
-import { NativeSearchOverlay } from './admin-shell/NativeSearchOverlay';
 import { NativeChromeThemeBridge } from '../bridges/NativeChromeThemeBridge';
 import { ResizableSidebar } from './admin-shell/ResizableSidebar';
 import { SidebarDialogs } from './admin-shell/SidebarDialogs';
-import { NativeProjectShortcuts } from '../bridges/NativeProjectShortcuts';
 import { SidebarRail } from './admin-shell/SidebarRail';
 import { TopBar } from './admin-shell/TopBar';
 import { TransientMenuProvider } from './admin-shell/TransientMenuContext';
-import { NativeScreenBarMenu } from './admin-shell/NativeScreenBarMenu';
-import { NativeTabMenu } from './admin-shell/NativeTabMenu';
 import { useRecordRecentChannelVisits } from './admin-shell/topbar-navigation';
 import { UserMenuTrigger } from './admin-shell/UserMenuTrigger';
 import { useAdminShell } from './admin-shell/useAdminShell';
 import { buildShellNavigation } from './admin-shell/AdminShellNavigation';
-import { buildShellBar } from './admin-shell/shell-bar';
-import { usePhoneNavigation } from '../navigation/PhoneNavigationContext';
-import { useScreenBar } from '../navigation/useScreenBar';
-import { SHELL_LAYER_KEY } from '@nessie/screen-bar';
 import { TeamSwitcher } from './admin-shell/TeamSwitcher';
 import { useAttentionSummary } from '../facades/alerts/summary';
 import { useThreadActivityEvents } from '../facades/threads/activity-hooks';
@@ -69,7 +47,6 @@ import { useDeepWaterRunEvents } from '../facades/deep-water/events';
 import { useDeepCrmProductEvents } from '../facades/integrations/deep-crm-events';
 import { useFocusMode } from '../providers/FocusModeProvider';
 import { AnnouncementStrip } from '../components/shared/AnnouncementStrip';
-
 import { teamsFromMe } from '../lib/teams';
 import { buildShellItems } from './admin-shell/shell-items';
 import { useRecentChannels } from './admin-shell/useRecentChannels';
@@ -96,9 +73,6 @@ export const AdminShellLayout = () => (
 );
 
 const AuthenticatedAdminShellLayout = () => {
-  const location = useLocation();
-  const navigationType = useNavigationType();
-  const webChatPath = useRef<string | null>(null);
   const billingAccess = useBillingAccess();
   const billingReminder = useBillingAccessReminder(billingAccess);
   const [noticeTarget, setNoticeTarget] = useState<HTMLElement | null>(null);
@@ -116,13 +90,11 @@ const AuthenticatedAdminShellLayout = () => {
     document.body.classList.toggle('overlays-focus-mode', focusModeEnabled);
     return () => document.body.classList.remove('overlays-focus-mode');
   }, [focusModeEnabled]);
+
   const shell = useAdminShell();
   // One press from every screen: an agent's name, Documents, and a conversation.
-  // A phone on a section's list renders no lazy screen, so the router's own
-  // idle preload of the conversation screen never runs there.
   useEffect(() => {
-    const rest = supportsNativeChat() ? [] : [{ preload: preloadConversationScreenCode }];
-    preloadWhenIdle(AgentDetailDrawer, KnowledgeProviderDoorway, ...rest);
+    preloadWhenIdle(AgentDetailDrawer, KnowledgeProviderDoorway, { preload: preloadConversationScreenCode });
   }, []);
   useRecordRecentChannelVisits();
   useAppViewport();
@@ -144,76 +116,30 @@ const AuthenticatedAdminShellLayout = () => {
     attentionCountByProjectId.set(projectId, (attentionCountByProjectId.get(projectId) ?? 0) + count);
   }
   const mobileLayout = useMobileLayout();
-  // Tablets keep the section list pinned when their window has room.
   const navigationLayout = useNavigationLayout();
   const shellRoutes = useShellRoutes(AdminShellLayout);
   const phoneLayout = navigationLayout === 'single';
-  // The iPad and wide iPhone Clients present the context list beside the web detail.
-  const padStack = useNativePadStack() && !phoneLayout;
-  const splitStack = useNativeSplitStack() && !phoneLayout;
-  const [paintedAndroidRoute, setPaintedAndroidRoute] = useState<string | null>(null);
-  const androidPage = isAndroidNativePage(shell.pathname + location.search);
-  const nativeChatRoute = androidPage
-    || ((phoneLayout || splitStack) && isNativePhoneChatRoute(shell.pathname + location.search));
-  const showNativeChat = !billingAccess.held && nativeChatRoute
-    && canPresentNativeChatLocation(shell.pathname, location, navigationType, webChatPath.current);
-  useLayoutEffect(() => {
-    webChatPath.current = nativeChatRoute && !showNativeChat ? location.pathname : null;
-  }, [location.key, location.pathname, nativeChatRoute, showNativeChat]);
-  // On an installed shell's own navigation stack a native conversation is
-  // pushed over the web screen it was opened from, so that screen stays
-  // mounted beneath it. A conversation the app starts on has nothing beneath.
-  const nativeStack = useNativeStack() && (phoneLayout || splitStack);
-  const webStackMounted = useRef(false);
-  const keepWebStack = nativeStack && showNativeChat && webStackMounted.current;
-  useLayoutEffect(() => {
-    if (!phoneLayout && !splitStack) webStackMounted.current = false;
-    else if (!showNativeChat) webStackMounted.current = true;
-  }, [splitStack, phoneLayout, showNativeChat]);
-  const nativeShell = isReactNativeWebView();
   // The Tauri window takes the same chrome palette: it paints the empty frame a
   // reload leaves behind, and macOS draws its titlebar furniture in it.
   const desktopApp = isDesktopApp();
-  const nativeIPadApp = useNativeIPadApp();
-  const tabletSidebar = useNativeTabletSidebarApp();
-  const tabletToolbar = useNativeTabletToolbarApp();
-  const nativeAndroidApp = useNativeAndroidApp();
-  const nativeLargePhoneLandscape = useNativeLargePhoneLandscapeApp();
-  const nativePhoneApp = useNativePhoneApp();
   const showPhoneTabRoot = phoneLayout && isPhoneTabRoot(shell.pathname);
   const rootHasContextualList = phoneTabRootHasContextualList(shell.pathname);
   // A contextual-list root is already the section menu. An outlet root such
   // as Search renders the work page, so its header menu still needs a drawer.
   const phoneRootUsesListAsPage = showPhoneTabRoot && rootHasContextualList;
-  // The callback, not `shell`: the shell object is rebuilt every render, so an
-  // effect depending on it would close the drawer on every render.
   const closeMobileDrawer = shell.closeMobileDrawer;
   useEffect(() => {
     if (phoneRootUsesListAsPage) closeMobileDrawer();
   }, [closeMobileDrawer, phoneRootUsesListAsPage]);
 
   const isComposeRoute = shell.pathname === '/channels/new';
-  // The web tab bar is only for mobile *web*; the native app draws its own
-  // native glass tab bar around the WebView.
-  const showWebTabBar = mobileLayout && !nativeShell && !isComposeRoute;
-  const showNativePhoneTabBar = nativePhoneApp && !isComposeRoute;
-  // Whenever a bottom tab bar is present — the web tab bar on mobile web, or the
-  // native app's own tab bar on phone/iPad — drop the entire top bar. Navigation
-  // lives in the bottom bar (which carries its own Search tab) and each page
-  // supplies its own mobile header (hamburger + title).
-  const hideTopBar = isComposeRoute || showWebTabBar
-    || tabletToolbar || (nativeShell && !tabletSidebar && (nativePhoneApp || nativeIPadApp));
+  const showWebTabBar = mobileLayout && !isComposeRoute;
+  // Whenever the web bottom tab bar is present, drop the entire top bar.
+  const hideTopBar = isComposeRoute || showWebTabBar;
 
   // Capture the matched route as a concrete element. The phone transition
-  // keeps that element mounted while it leaves; retaining a live <Outlet>
-  // would resolve both layers against the new route and duplicate the incoming
-  // page instead of preserving the outgoing one.
+  // keeps that element mounted while it leaves.
   const outlet = useOutlet();
-  // The shell's actions, the mobile drawer's open callback, and the header
-  // shared bars and control slots reach every page — routed or seeded — as one
-  // memoised context value (07-F10: three single-purpose contexts collapsed
-  // into one, so an unrelated shell re-render does not force every
-  // `ResponsivePageHeader`/`PhoneNavigationButton` in the tree to re-render).
   const shellItems = useMemo(() => buildShellItems({
     labels: {
       recents: shellT('recentChannels.title'), emptyRecents: shellT('recentChannels.empty'),
@@ -222,9 +148,8 @@ const AuthenticatedAdminShellLayout = () => {
     },
     recents, unreadCount: alertsBadge, focusEnabled: focusModeEnabled, focusUpdating,
     onNavigate: navigate, onToggleFocus: toggleFocusMode,
-    onAccount: () => (window as Window & { __nessieToggleAccountMenu?: () => void }).__nessieToggleAccountMenu?.(),
-    onTeam: (left) => (window as Window & { __nessieToggleTeamMenu?: (left?: number) => void })
-      .__nessieToggleTeamMenu?.(left === undefined ? undefined : Number(left)),
+    onAccount: () => undefined,
+    onTeam: () => undefined,
   }), [
     accountT, alertsBadge, focusModeEnabled, focusUpdating, inboxT,
     navigate, recents, shellT, toggleFocusMode,
@@ -239,11 +164,20 @@ const AuthenticatedAdminShellLayout = () => {
       onSelectAgent: shell.selectAgent,
       openDrawer: shell.openMobileDrawer,
       shellItems,
-      rootItemsEnabled: hideTopBar && phoneLayout && !tabletToolbar,
-      setNoticeTarget: hideTopBar && !nativeShell ? setNoticeTarget : undefined,
+      rootItemsEnabled: hideTopBar && phoneLayout,
+      setNoticeTarget: hideTopBar ? setNoticeTarget : undefined,
       billingReminder,
       teamLabel,
-      controls: { team: <TeamSwitcher variant="mobile-header" />, account: <UserMenuTrigger className="inline-flex h-[var(--page-header-action-height)] w-[var(--page-header-action-height)] items-center justify-center" onLogout={shell.logoutAndRedirect} placement="topbar" /> },
+      controls: {
+        team: <TeamSwitcher variant="mobile-header" />,
+        account: (
+          <UserMenuTrigger
+            className="inline-flex h-[var(--page-header-action-height)] w-[var(--page-header-action-height)] items-center justify-center"
+            onLogout={shell.logoutAndRedirect}
+            placement="topbar"
+          />
+        ),
+      },
     }),
     [
       shell.logoutAndRedirect,
@@ -254,41 +188,14 @@ const AuthenticatedAdminShellLayout = () => {
       shellItems,
       billingReminder,
       hideTopBar,
-      nativeShell,
       phoneLayout,
-      tabletToolbar,
       teamLabel,
     ],
   );
 
-  const history = usePhoneNavigation()?.history;
-  const shellBar = buildShellBar(teamLabel, shellItems, {
-    showAccount: tabletToolbar || splitStack || shell.pathname === '/channels',
-    canBack: history?.canBack ?? false, canForward: history?.canForward ?? false,
-    labels: { back: shellT('history.back'), forward: shellT('history.forward'),
-      search: shellT('navigation.search'), help: shellT('navigation.helpAndFeedback') },
-    onBack: () => history?.goBack(), onForward: () => history?.goForward(),
-    onSearch: searchAllowed ? () => window.dispatchEvent(new Event('nessie:open-search-overlay')) : undefined,
-    onHelp: () => navigate('/feedback'),
-  });
-  useScreenBar(shellBar, {
-    active: tabletToolbar || (navigationLayout === 'split' && nativeShell && !tabletSidebar),
-    layerKey: SHELL_LAYER_KEY,
-  });
   const { sidebarSection, secNavElement, drawerNavElement, rootListElement } = buildShellNavigation({
     shell, attentionCountByProjectId,
   });
-  const nativeChannelsHome = supportsNativeChat() && readNativeShellInfo()?.channelsHome === 1;
-  const nativePadChannelsHome = padStack && sidebarSection === 'channels' && nativeChannelsHome;
-  const redirect = useRedirect();
-  useEffect(() => {
-    const firstChannelId = shell.personalAssistantChannelId ?? shell.defaultChannelId;
-    if (nativePadChannelsHome && shell.pathname === '/channels' && firstChannelId) {
-      redirect(`/channels/${firstChannelId}`);
-    }
-  }, [nativePadChannelsHome, redirect, shell.defaultChannelId, shell.pathname, shell.personalAssistantChannelId]);
-  // The iPad's list column shows this section's list, or its sections when there is none.
-  useNativeStackList(padStack ? (secNavElement ? sidebarSection : null) : undefined);
 
   // A cold start seeds the screens beneath the landed route
   // (docs/navigation/overview.md §8): a root's page on a phone is the section's list;
@@ -298,14 +205,6 @@ const AuthenticatedAdminShellLayout = () => {
       ? rootListElement
       : <SeededRoute pathname={pathname} routes={shellRoutes} />;
 
-  // On `split` the pinned list column is the section's root, and the detail
-  // column is its own navigation stack: a detail → nested push slides inside
-  // this column with the detail retained beneath, exactly as on a phone.
-  // Android tablets use the wide web layout without an iOS split stack. Retire only
-  // the covered detail once its owner paints. The sidebar still supplies live actions.
-  const showWebDetail = androidPage && showNativeChat
-    ? paintedAndroidRoute !== location.key
-    : !splitStack || keepWebStack || (!showNativeChat && !(nativePadChannelsHome && shell.pathname === '/channels'));
   const mainContent = phoneLayout ? (
     <main
       className="min-w-0 flex-1 overflow-clip bg-[color:var(--main)]"
@@ -320,49 +219,29 @@ const AuthenticatedAdminShellLayout = () => {
       id={SHELL_MAIN_ID}
       tabIndex={-1}
     >
-      {/* A split stack opened on a native page has no web screen beneath it yet. */}
-      {showWebDetail ? (
-        <PhoneNavigationViewport frozen={splitStack && showNativeChat && !androidPage} layout="split"
-          pathname={shell.pathname} seed={seedScreen}>
-          {outlet}
-        </PhoneNavigationViewport>
-      ) : null}
+      <PhoneNavigationViewport layout="split" pathname={shell.pathname} seed={seedScreen}>
+        {outlet}
+      </PhoneNavigationViewport>
     </main>
   );
 
-  // Root content is the section's contextual list when one exists; /search
-  // and /dashboards are full outlet pages with no secondary sidebar, so their
-  // root page is the outlet itself rather than the channels fallback.
-  const phonePageContent = phoneRootUsesListAsPage
-    ? rootListElement
-    : mainContent;
+  const phonePageContent = phoneRootUsesListAsPage ? rootListElement : mainContent;
 
-  const nativeChatAddress = `${location.pathname}${location.search}`;
   const contentRegion = phoneLayout ? (
-    showNativeChat && !keepWebStack && (!androidPage || paintedAndroidRoute === location.key) ? null :
     <>
-      {!phoneRootUsesListAsPage && !showNativeChat ? (
+      {!phoneRootUsesListAsPage ? (
         <MobileNavDrawer onClose={shell.closeMobileDrawer} open={shell.mobileDrawerOpen}>
           {drawerNavElement}
         </MobileNavDrawer>
       ) : null}
-      {/*
-        The surface registry is total, so every route a phone can stand on
-        classifies and the viewport is mounted unconditionally. It used to be
-        conditional because unclassified routes (/threads, /alerts, /feedback,
-        /channels/new) would have made the stack throw; those now have rows,
-        and rendering them outside the stack was itself the defect — they lost
-        every retained screen beneath them.
-      */}
-      <PhoneNavigationViewport frozen={showNativeChat && !androidPage} pathname={shell.pathname} seed={seedScreen}>
+      <PhoneNavigationViewport pathname={shell.pathname} seed={seedScreen}>
         {phonePageContent}
       </PhoneNavigationViewport>
     </>
   ) : (
     <>
-      {secNavElement ? splitStack
-        ? (nativePadChannelsHome ? null : <NativeListColumn>{secNavElement}</NativeListColumn>) : (
-        <ResizableSidebar fixed={nativeLargePhoneLandscape} section={sidebarSection}>
+      {secNavElement ? (
+        <ResizableSidebar section={sidebarSection}>
           {secNavElement}
         </ResizableSidebar>
       ) : null}
@@ -374,17 +253,11 @@ const AuthenticatedAdminShellLayout = () => {
     'admin-frame',
     focusModeEnabled ? 'focus-mode' : '',
     showWebTabBar ? 'has-mobile-tabbar' : '',
-    showNativePhoneTabBar ? 'has-native-phone-tabbar' : '',
-    nativeAndroidApp ? 'has-native-android-shell' : '',
-    nativeIPadApp ? 'has-native-ipad-shell' : '',
   ]
     .filter(Boolean)
     .join(' ');
 
   return (
-    <CollapsedPickerPresentation.Provider
-      value={readNativeShellInfo()?.channelPanels === 1 ? NativeChannelPanel : null}
-    >
     <DashboardRealtimeProvider>
     <AgentIdentityProvider>
     <PresenceProvider>
@@ -397,22 +270,14 @@ const AuthenticatedAdminShellLayout = () => {
         {sectionFeatures.enabled('dev') ? <Suspense fallback={null}><DevSessionNotificationBridge /></Suspense> : null}
         <TransientMenuProvider>
             <ShellStateProvider value={shellState}>
-                {(phoneLayout || padStack) && nativeChannelsHome &&
-                  <NativePhoneChat path="/channels-home" logout={shell.logoutAndRedirect} />}
-                {nativeShell && <NativePhoneDestination
-                  kind={showNativeChat ? 'chat' : phoneRootUsesListAsPage && !billingAccess.held ? 'menu' : 'web'} />}
-                {showNativeChat ? <NativePhoneChat path={nativeChatAddress} logout={shell.logoutAndRedirect}
-                  onAndroidPage={androidPage ? setPaintedAndroidRoute : undefined} /> : null}
                 <SiteAgentFallbackRail />
-                {nativeShell ? <NativeScreenBarMenu key={`${me?.user.id}:${me?.context.teamId}`} /> : null}
-                {nativePhoneApp ? <><NativeTabMenu /><NativeProjectShortcuts /></> : null}
                 <SkipToContentLink />
                 <div className={frameClassName} data-navigation={navigationLayout}>
-                  {nativeShell || desktopApp ? <NativeChromeThemeBridge /> : null}
+                  {desktopApp ? <NativeChromeThemeBridge /> : null}
                   <AnnouncementStrip />
                   {hideTopBar ? null : (
                     <TopBar
-                      hideSearch={!searchAllowed || (nativeIPadApp && !tabletSidebar)}
+                      hideSearch={!searchAllowed}
                       onLogout={shell.logoutAndRedirect}
                       showAccountMenu={mobileLayout}
                     />
@@ -420,13 +285,13 @@ const AuthenticatedAdminShellLayout = () => {
 
                   {billingAccess.held && shell.pathname.startsWith('/admin/billing') ? (
                     <BillingAccessNotice query={billingAccess}
-                      bannerTarget={hideTopBar && !nativeShell ? noticeTarget : null} />
+                      bannerTarget={hideTopBar ? noticeTarget : null} />
                   ) : null}
                   <div className="admin-shell">
                     {!mobileLayout && (
                       <SidebarRail
-                        searchVisible={tabletToolbar || !hideTopBar}
-                        showIdentityControls={!tabletToolbar}
+                        searchVisible={!hideTopBar}
+                        showIdentityControls
                         onCreateAgent={shell.navigateToNewAgent}
                         onCreateChannel={() => shell.openCreateChannel()}
                         onCreateMessage={shell.navigateToNewConversation}
@@ -448,25 +313,6 @@ const AuthenticatedAdminShellLayout = () => {
                 </div>
 
                 {showWebTabBar && <MobileTabBar />}
-                {(tabletToolbar || (!tabletSidebar && (nativeIPadApp || nativePhoneApp))) && <TeamSwitcher variant="native-bridge" />}
-                {(tabletToolbar || (!tabletSidebar && (nativeIPadApp || nativePhoneApp))) ? (
-                  <UserMenuTrigger
-                    nativeShellBridge
-                    onLogout={shell.logoutAndRedirect}
-                    placement="topbar"
-                  />
-                ) : null}
-                {/* Phone and older iPad builds reach creation through the native bridge. */}
-                {!tabletSidebar && (nativeIPadApp || nativePhoneApp) ? (
-                  <NativeCreationBridge
-                    onCreateAgent={shell.navigateToNewAgent}
-                    onCreateChannel={shell.openCreateChannel}
-                    onCreateMessage={shell.navigateToNewConversation}
-                    onCreateProject={me?.context.standing === 'guest' ? undefined : shell.openCreateProject}
-                    onCreateTicket={shell.canCreateTicket ? shell.openCreateTicket : undefined}
-                  />
-                ) : null}
-                {searchAllowed && nativeShell && navigationLayout === 'split' && <NativeSearchOverlay />}
 
                 <SidebarDialogs
                   createChannelTarget={shell.createChannelTarget}
@@ -489,6 +335,5 @@ const AuthenticatedAdminShellLayout = () => {
     </PresenceProvider>
     </AgentIdentityProvider>
     </DashboardRealtimeProvider>
-    </CollapsedPickerPresentation.Provider>
   );
 };

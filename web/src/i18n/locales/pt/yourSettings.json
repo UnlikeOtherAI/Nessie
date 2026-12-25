@@ -4,13 +4,15 @@
     "news": {
       "title": "Novidades e notas de lançamento do Nessie",
       "text": [
-        "Abre o menu da tua conta e escolhe <strong>Novidades</strong>. Se tiveres novidades por ler, aparecem primeiro. Caso contrário, abre-se <strong>Notas de lançamento</strong>. Expande uma versão para ver as alterações. Escolhe <strong>Carregar mais</strong> para veres versões anteriores."
+        "Abre o menu da tua conta e escolhe <strong>Novidades</strong>. Se tiveres novidades por ler, aparecem primeiro. Caso contrário, abre-se <strong>Notas de lançamento</strong>. Expande uma versão para ver as alterações. Escolhe <strong>Carregar mais</strong> para veres versões anteriores.",
+        "No iPhone, iPad e Android, as alterações para o seu dispositivo aparecem uma vez após a atualização da aplicação. Use o interruptor para desativar a apresentação automática. Abra <strong>Novidades</strong> → <strong>Notas de lançamento</strong> para ler as notas ou reativar a apresentação."
       ]
     },
     "where": {
       "title": "Onde encontrar",
       "text": [
-        "Abra o menu da sua conta → <strong>As suas definições</strong>."
+        "Abra o menu da sua conta → <strong>As suas definições</strong>.",
+        "No iOS e no Android, escolha sua equipe antes de abrir <strong>Admin</strong>. Se não vir essa opção, procure em <strong>Mais</strong>. Suas permissões nessa equipe determinam quais configurações você pode alterar."
       ],
       "items": [
         "<strong>Perfil</strong> — como aparece.",
@@ -24,6 +26,7 @@
       "title": "Altere a aparência do Nessie",
       "items": [
         "Abra <strong>Suas configurações</strong> → <strong>Aparência</strong> → <strong>Cores</strong> para escolher um <strong>Tema</strong> para sua conta.",
+        "O tema <strong>Classic</strong> segue a definição de aparência do telemóvel: fundo cinzento-carvão no modo escuro e branco no modo claro.",
         "Em <strong>Estilos</strong>, escolha o <strong>Tamanho do texto</strong> ou o <strong>Estilo de navegação</strong>. <strong>Clássico</strong> lista as conversas de um agente ao lado do chat. <strong>Árvore</strong> lista-as abaixo do agente no menu esquerdo e abre documentos como uma árvore.",
         "Quando o aplicativo oferecer suporte, altere o <strong>Ícone do aplicativo</strong> em <strong>Estilos</strong>.",
         "Para mudar o idioma do Nessie, abra o menu da sua conta e escolha <strong>Idioma</strong>."

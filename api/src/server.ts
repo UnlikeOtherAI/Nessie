@@ -29,6 +29,7 @@ import { createLivePersonDisplayResolver, resolveUoaBaseUrl } from '@nessie/team
 import { registerRequestTiming } from './lib/request-timing.js'
 import { createUoaIdentityDirectory } from './services/uoa-identity-directory.js'
 import { registerAccountSlotGuard } from './lib/refresh-cookie.js'
+import { registerNativeDeltaHook } from './lib/native-delta/hook.js'
 import { registerRawBodyJsonParser } from './lib/raw-body-json-parser.js'
 import { registerApiErrorHandler } from './lib/error-handler.js'
 import { createLifecycleState } from './lifecycle.js'
@@ -304,6 +305,7 @@ export const buildApp = async (
   registerSupervisedMemberHook(app, prisma)
   registerTeamSectionHook(app, prisma)
   registerAccountSlotGuard(app)
+  registerNativeDeltaHook(app, { prisma, encryptionKeyRing })
   // Per-domain route modules. Each `register<Domain>Routes(app, deps)` closes
   // over the shared `RouteDeps` (server context + buildApp-local resources),
   // replacing the implicit closures these handlers used while inlined here.
@@ -438,7 +440,12 @@ export const startApiServer = async (
     // `migrate deploy` (docs/standards/horizontal-scaling/overview.md §5).
     await runReconcile(prisma, (message) => {
       console.log(`[reconcile] ${message}`)
-    })
+    }, null, createFileService({
+      maxUploadBytes: config.storage.maxUploadBytes,
+      prisma,
+      signedDownloadMinBytes: config.storage.signedDownloadMinBytes,
+      storage: getStorage(config.storage),
+    }))
     const { startWorker } = await import('@nessie/worker')
     const embeddedWorker = await startWorker({
       localInferenceFrames,

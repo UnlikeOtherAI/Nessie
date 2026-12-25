@@ -283,6 +283,7 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
 
     const column = await createBoardColumn(prisma, board, body)
     if (isBoardMutationError(column)) { boardMutationError(reply, column); return reply }
+    await repaint(project)
     return reply.code(201).send(createApiResponse(BoardColumnRecordSchema.parse(column)))
   })
 
@@ -311,6 +312,7 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
         boardMutationError(reply, result)
         return reply
       }
+      await repaint(project)
       return createApiResponse(BoardColumnRecordSchema.parse(result))
     },
   )
@@ -338,6 +340,7 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
         boardMutationError(reply, result)
         return reply
       }
+      await repaint(project)
       return acknowledge()
     },
   )

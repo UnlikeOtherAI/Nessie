@@ -265,7 +265,7 @@
       "Las normas de tu repositorio y las instrucciones de entrega que das al CTO deciden quién puede fusionar. Nessie no se salta la protección de ramas.",
       "La verificación de preproducción compara la versión que informa preproducción con la que se aprueba. Necesita una dirección de preproducción en la política de entrega del espacio de trabajo; quita el paso si no tienes un sitio de preproducción.",
       "Si una verificación en vivo falla tras una publicación, el ticket vuelve a <strong>En curso</strong> con el motivo. Tras una nueva publicación, elige <strong>Volver a comprobar</strong>.",
-      "Los flujos de trabajo se ejecutan en el Nessie alojado. Solo instalas la aplicación Nessie Computer en tus máquinas. Ejecutar la plataforma Nessie en tu propia infraestructura es un acuerdo empresarial aparte."
+      "Los flujos de trabajo se ejecutan en Nessie Cloud o en tu plataforma autoalojada. Para conectar una máquina, instala Nessie Computer en ella."
     ]
   }
 }

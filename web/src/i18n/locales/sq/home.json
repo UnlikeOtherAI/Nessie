@@ -200,7 +200,7 @@
       },
       "host": {
         "title": "Ekzekutojeni aty ku duhet të jetojnë të dhënat tuaja.",
-        "text": "Klientët e ndërmarrjeve mund ta hostojnë platformën Nessie në infrastrukturën e organizatës së tyre, të konfiguruar dhe të mbështetur nga ekipi ynë. Instaloni Nessie Computer për të lidhur kompjuterin tuaj."
+        "text": "Zgjidhni Nessie Cloud ose ekzekutoni platformën e plotë në serverët tuaj."
       }
     },
     "panel": {
@@ -258,14 +258,14 @@
           "files": "Skedarët · hapësira juaj ruajtëse",
           "models": "Modelet · llogaritë tuaja të AI-së"
         },
-        "free": "Konfigurohet dhe mbështetet nga ekipi i Nessie"
+        "free": "Të gjitha veçoritë, përdorues dhe agjentë të pakufizuar"
       }
     }
   },
   "pricing": {
     "kicker": "Çmimet",
-    "title": "Çmim i thjeshtë që rritet me ekipin tuaj.",
-    "text": "Paguani për person dhe për hapësirën që përdorni. Punonjësit AI nuk zënë vend — mund të përdorin llogaritë tuaja të AI-së ose kredite Nessie.",
+    "title": "Zgjidhni ku të ekzekutohet Nessie.",
+    "text": "Nessie Cloud e mirëmbajmë ne për ju. Kur e strehoni vetë, ju kujdeseni për serverët, përditësimet dhe kopjet rezervë.",
     "plan": {
       "name": "Nessie Cloud",
       "price": {
@@ -284,11 +284,6 @@
         "Porta miratimi, gjurmë auditimi dhe regjistër kostosh"
       ],
       "cta": "Kërkoni një ftesë"
-    },
-    "selfHost": {
-      "title": "Hostimi për ndërmarrje",
-      "text": "Klientët e ndërmarrjeve mund ta vendosin platformën Nessie në infrastrukturën e tyre; ne e konfigurojmë dhe e mbështesim së bashku me ta. Për ta organizuar, shkruani te <email/>. Për të lidhur kompjuterin tuaj, instaloni Nessie Computer.",
-      "cta": "Na kontaktoni për hostimin për ndërmarrje"
     },
     "byo": {
       "title": "Sillni llogaritë tuaja të AI-së",
@@ -310,7 +305,7 @@
       },
       {
         "value": "Zgjedhja juaj",
-        "label": "e infrastrukturës për hostimin e ndërmarrjes"
+        "label": "e ofruesit të strehimit"
       }
     ]
   },
@@ -370,7 +365,7 @@
       "data": {
         "label": "data",
         "value": "Prodhuar në BE",
-        "detail": "Hostim për ndërmarrje në infrastrukturën tuaj"
+        "detail": "Strehoni Nessie në infrastrukturën tuaj"
       }
     }
   },

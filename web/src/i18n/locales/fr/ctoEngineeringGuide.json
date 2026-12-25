@@ -9,7 +9,7 @@
   "where": {
     "title": "Où trouver chaque élément",
     "items": [
-      "<strong>Agent → Compétences</strong> : activez ou désactivez les 13 compétences d’ingénierie intégrées pour n’importe quel agent.",
+      "<strong>Agent → Compétences</strong> : activez ou désactivez les 14 compétences d’ingénierie intégrées pour n’importe quel agent.",
       "<strong>Documents</strong> et <strong>Projet → Documents</strong> : publiez les manuels d’ingénierie <code>development.md</code> de votre équipe et ceux propres à chaque projet.",
       "<strong>Dev → Préférences de modèle</strong> : choisissez les modèles et niveaux d’effort par défaut pour coder et relire au sein de votre équipe.",
       "<strong>Projet → Aperçu</strong> : surveillez ce qui demande votre action, le travail de codage actif, la pression des clients et des plantages, les erreurs répétées des agents et les outils de traçabilité manquants.",
@@ -34,7 +34,7 @@
   "skills": {
     "title": "Choisissez les compétences d’ingénierie de votre agent",
     "text": [
-      "Nessie inclut 13 compétences d’ingénierie intégrées. Ouvrez un agent, allez dans <strong>Compétences</strong> et choisissez comment chaque compétence se charge : <strong>Disponible</strong> (l’agent la charge lorsqu’une tâche le demande), <strong>Toujours</strong> (chargée à chaque exécution) ou <strong>Exclue</strong> (désactivée).",
+      "Nessie inclut 14 compétences d’ingénierie intégrées. Ouvrez un agent, allez dans <strong>Compétences</strong> et choisissez comment chaque compétence se charge : <strong>Disponible</strong> (l’agent la charge lorsqu’une tâche le demande), <strong>Toujours</strong> (chargée à chaque exécution) ou <strong>Exclue</strong> (désactivée).",
       "Pour un agent CTO ou ingénieur principal dédié, réglez <strong>Revue de code</strong> (<code>code-review</code>) et <strong>Rétro d’ingénierie</strong> (<code>retro</code>) sur <strong>Toujours</strong> si vous les voulez actives par défaut, et laissez les autres sur <strong>Disponible</strong> pour garder des conversations ciblées."
     ],
     "headers": {
@@ -44,6 +44,7 @@
     },
     "rows": [
       ["<strong>Prise en main CTO</strong><br/><code>cto-onboarding</code>", "Mise en place", "Explore les dépôts, tableaux et documents d’un projet, pose uniquement les questions manquantes et rédige ou met à jour vos manuels <code>development.md</code> d’équipe et de projet."],
+      ["<strong>Interrogez-moi</strong><br/><code>grill-me</code>", "Planification", "Vous interroge sur un projet entièrement nouveau à l’aide de cartes de questions, puis rédige un brief de projet, un journal des décisions et une architecture dans ses Docs."],
       ["<strong>Cadrer avec les docs</strong><br/><code>grill-with-docs</code>", "Planification", "Vous interroge en profondeur pour lever les ambiguïtés de conception avant de coder, en s’appuyant sur vos documents et votre base de code existants."],
       ["<strong>Vers la spec</strong><br/><code>to-spec</code>", "Planification", "Transforme une discussion alignée en une spécification produit concise et testable, avec des limites et des exemples clairs."],
       ["<strong>Vers les tickets</strong><br/><code>to-tickets</code>", "Planification", "Découpe une spécification approuvée en petits tickets verticaux vérifiables indépendamment sur un tableau de projet."],
@@ -88,7 +89,9 @@
     "title": "Définissez les modèles par défaut de codage et de revue multi-modèles",
     "text": [
       "Ouvrez <dev>Dev → Préférences de modèle</dev> pour décider quels modèles et niveaux d’effort assurent la planification, l’implémentation, les corrections rapides et les revues indépendantes sur vos ordinateurs connectés.",
-      "Associer une famille de modèles pour écrire le code à une autre famille pour la revue critique permet de repérer des angles morts qu’un seul modèle manque. Mettez à jour vos préférences dès que de nouveaux modèles apparaissent sur vos ordinateurs — ou ajustez-les directement depuis MCP."
+      "Associer une famille de modèles pour écrire le code à une autre famille pour la revue critique permet de repérer des angles morts qu’un seul modèle manque. Mettez à jour vos préférences dès que de nouveaux modèles apparaissent sur vos ordinateurs — ou ajustez-les directement depuis MCP.",
+      "Par défaut, un agent CTO demande un relecteur indépendant pour une petite modification facile à annuler. Il en demande deux, de familles de modèles différentes, lorsqu’une modification touche à la connexion, aux autorisations, à la facturation, aux secrets ou aux données enregistrées, ou lorsque le risque n’est pas clair. Vos propres règles de revue passent toujours en premier.",
+      "Une revue s’arrête après trois tours, sauf si votre projet fixe une autre limite. S’il reste un problème grave, l’agent vous le soumet avec une recommandation au lieu de lancer un nouveau tour."
     ]
   },
   "learning": {
@@ -105,7 +108,8 @@
     ],
     "retroTitle": "Lancez des rétrospectives fondées sur les traces",
     "retroText": [
-      "Demandez à votre agent CTO d’exécuter une rétro d’ingénierie après un sprint, un epic ou une semaine difficile. Au lieu de deviner de mémoire, l’agent inspecte les exécutions récentes réussies et échouées dans les canaux publics du projet pour repérer quels outils ont échoué le plus souvent, quelles exécutions ont bouclé sur la même étape défectueuse et si les taux d’erreur ont baissé après votre dernière règle enregistrée."
+      "Demandez à votre agent CTO d’exécuter une rétro d’ingénierie après un sprint, un epic ou une semaine difficile. Au lieu de deviner de mémoire, l’agent inspecte les exécutions récentes réussies et échouées dans les canaux publics du projet pour repérer quels outils ont échoué le plus souvent, quelles exécutions ont bouclé sur la même étape défectueuse et si les taux d’erreur ont baissé après votre dernière règle enregistrée.",
+      "Si l’agent peut utiliser T3 Code sur un Nessie Computer connecté, il lit aussi ces sessions de code. Quand le même échec se produit plus d’une fois, il propose un petit test reproductible qui échoue de la même façon, pour que vous puissiez voir si une correction fonctionne vraiment."
     ]
   },
   "overview": {
@@ -114,7 +118,7 @@
       "Les projets logiciels affichent un résumé opérationnel sobre et sans bruit directement dans <strong>Projet → Aperçu</strong>. Quand tout est au vert, rien de superflu n’encombre l’écran. Les cartes n’apparaissent que lorsqu’un point demande votre attention ou une décision :"
     ],
     "items": [
-      "<strong>Demande votre action</strong> : automatisations en pause ou en panne, tickets en attente d’un ordinateur hors ligne et approbations en attente de votre validation.",
+      "<strong>Demande votre action</strong> : automatisations en pause ou en panne, tickets en attente d’un ordinateur hors ligne, tickets qui ont cessé d’avancer et approbations en attente de votre validation.",
       "<strong>Activité d’ingénierie en direct</strong> : sessions de codage actives avec le modèle utilisé, tickets en attente de revue et vérifications en direct en échec.",
       "<strong>Pression clients et production</strong> : tickets de plantage Sentry ouverts et problèmes signalés par les clients reliés depuis Clients.",
       "<strong>Erreurs répétées de l’agent</strong> : règles d’ingénierie en régression avec les actions directes <strong>Marquer respectée</strong> et <strong>Retirer</strong> sur la carte.",

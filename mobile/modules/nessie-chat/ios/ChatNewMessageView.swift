@@ -38,7 +38,8 @@ private final class CreatedConversationTarget {
 
   private var addressableAgents: [ChatValue] {
     agents.filter { agent in
-      agent["dmAddressable"].yes || (isOrgAdmin && !agent["systemManaged"].yes)
+      agent["dmAddressable"].yes || agent["memberConversations"].yes
+        || (isOrgAdmin && !agent["systemManaged"].yes)
     }
   }
 

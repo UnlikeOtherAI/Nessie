@@ -6,7 +6,7 @@
   },
   "baseUrl": {
     "heading": "URL de base",
-    "origin": "Nessie Cloud sert l’API à l’adresse https://api.nessie.works. L’auto-hébergement de la plateforme est réservé aux clients entreprises ; son URL de base est l’origine à laquelle leur déploiement sert l’API. L’exploitant la définit dans <code>NESSIE_API_PUBLIC_URL</code>, et c’est cette même valeur que l’API utilise lorsqu’elle doit générer sa propre URL absolue. Sur l’instance que nous exploitons, il s’agit de <code>https://api.nessie.works</code> ; une instance de développement lancée avec <code>pnpm dev</code> répond sur <code>http://localhost:5454</code>.",
+    "origin": "Nessie Cloud utilise <code>https://api.nessie.works</code>. Si vous l’auto-hébergez, utilisez l’adresse de l’API définie dans <code>NESSIE_API_PUBLIC_URL</code>. L’adresse par défaut avec <code>pnpm dev</code> est <code>http://localhost:5454</code>.",
     "cors": "L’application web d’administration n’a pas la même origine que l’API : les clients navigateur sont donc soumis à une liste d’autorisations CORS (<code>NESSIE_CORS_ORIGINS</code>). Les requêtes émises par un script ou un serveur n’ont aucune origine à vérifier et ne sont pas concernées."
   },
   "auth": {
@@ -16,7 +16,7 @@
     "getting": {
       "heading": "Obtenir un jeton",
       "session": "<code>POST /api/auth/session</code> crée une session. La réponse contient le jeton d’accès et l’identité de l’appelant, et le jeton de renouvellement est placé dans un cookie HTTP distinct, inaccessible au JavaScript.",
-      "modes": "Utilisez le fournisseur d’identité configuré sur les déploiements hébergés et d’entreprise. Le mode local accepte un e-mail et un mot de passe uniquement pour un compte local dans une organisation sans liaison externe d’identité."
+      "modes": "Utilisez le fournisseur d’identité configuré sur les déploiements cloud et auto-hébergés. Le mode local accepte un e-mail et un mot de passe uniquement pour un compte local dans une organisation sans liaison externe d’identité."
     },
     "sso": {
       "heading": "Se connecter via un fournisseur d’identité",
@@ -43,7 +43,7 @@
   "firstRequest": {
     "title": "Vérifier votre connexion API",
     "text": [
-      "Essayez le point de terminaison public de santé pour vérifier l’hôte de l’API avant d’envoyer un jeton. Pour l’hébergement d’entreprise, remplacez l’hôte de l’API de votre déploiement."
+      "Essayez le point de terminaison public de santé pour vérifier l’hôte de l’API avant d’envoyer un jeton. Si vous l’auto-hébergez, remplacez-le par l’hôte de l’API de votre déploiement."
     ],
     "after": [
       "Après la connexion, appelez <code>GET /api/auth/me</code> avec votre jeton bearer de session et vérifiez l’identité et l’équipe renvoyées avant de lire ou d’écrire des données d’équipe. Gardez le jeton bearer et le cookie de renouvellement dans le stockage privé de votre client. Pour une application IA qui utilise MCP, suivez <mcp>MCP et outils connectés</mcp>."

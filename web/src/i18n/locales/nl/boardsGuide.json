@@ -93,8 +93,14 @@
       "Kies <strong>Taak aanmaken</strong>. Het ticket verschijnt in de eerste kolom van het bord."
     ],
     "after": [
-      "Plak op een iPhone of iPad een schermafbeelding in de beschrijving of kies een foto uit de fotobibliotheek.",
       "Als je het venster sluit voordat je het ticket aanmaakt, wordt je concept voor de volgende keer bewaard."
+    ]
+  },
+  "ticketNumbers": {
+    "title": "Ticketnummers",
+    "text": [
+      "Elk ticket heeft een nummer in zijn project, dat achter de afkorting van het project staat: <strong>ERP-42</strong> is ticket 42 in het project ERP. Elke zoekopdracht naar tickets vindt het op de hele sleutel, op alleen het nummer of op een deel van de titel.",
+      "Nessie kiest de afkorting. Wijzig die in de <strong>Instellingen</strong> van het project → <strong>Algemeen</strong> → <strong>Afkorting</strong>. Ze heeft 2 tot 10 letters of cijfers en twee projecten in een team kunnen niet dezelfde hebben. De sleutels die je ziet veranderen; ticketnummers en links blijven gelijk."
     ]
   },
   "assign": {
@@ -118,7 +124,7 @@
     ],
     "items": [
       "<strong>Opmerkingen</strong>: schrijf in het vak onderaan en kies <strong>Plaatsen</strong>. <strong>Bijvoegen</strong> voegt een bestand toe, als document of als bijlage. Je eigen opmerkingen kun je bewerken of verwijderen via hun menu.",
-      "<strong>Bijlagen</strong>: <strong>Bestand uploaden</strong>, of sleep bestanden op de lijst. Een bestand verwijderen markeert het als verwijderd, met jouw naam en een optionele reden; het kan nog steeds worden gedownload.",
+      "<strong>Bijlagen</strong>: <strong>Bestand uploaden</strong>, of sleep bestanden op de lijst. Een bestand verwijderen markeert het als verwijderd, met jouw naam en een optionele reden; het kan nog steeds worden gedownload. Selecteer een bestand om er een voorbeeld van te zien; geluid en video speel je daar af.",
       "<strong>Documenten</strong>: koppel een document of map uit de Documenten van het project, upload een bestand, of start een <strong>Nieuwe notitie</strong> of <strong>Nieuwe spreadsheet</strong> die bij het ticket hoort. Kies een gekoppeld document om het in Documenten te openen, waar een bestand kan worden gedownload. Elk gekoppeld document toont het ticket daarna onder <strong>Gekoppelde tickets</strong>.",
       "<strong>Labels</strong>: kies bestaande labels, of typ een nieuwe naam en maak die aan. <strong>Labels beheren…</strong> opent de labelinstellingen van het bord.",
       "<strong>Activiteit</strong>: het derde tabblad van het ticket toont wat er is veranderd en wie het veranderde, nieuwste eerst, zolang het ticket bestaat. Noemt een wijziging iets wat u niet meer kunt openen, dan stopt de lijst daar en zegt dat."
@@ -177,6 +183,20 @@
       "Om een ticket in een epic te zetten, kies je de <strong>Epic</strong> in het ticket, of sleep je de kaart op de kaart van de epic.",
       "Een epic toont <strong>Tickets in deze epic</strong> en hoeveel er af zijn. <strong>Ticket toevoegen</strong> maakt er een nieuw in; <strong>Bestaande toevoegen…</strong> haalt een ticket dat al op het bord staat erin.",
       "Een epic kan niet binnen een andere epic staan."
+    ]
+  },
+  "dependencies": {
+    "title": "Afhankelijkheden",
+    "text": [
+      "Een afhankelijkheid zegt dat een ticket op een ander wacht. Een ticket kan van meerdere andere afhangen en meerdere kunnen ervan afhangen, ook tussen projecten in je team."
+    ],
+    "steps": [
+      "Open het ticket en zoek <strong>Hangt af van</strong>.",
+      "Kies <strong>Afhankelijkheid toevoegen</strong>, zoek op titel of nummer en kies een ticket. Herhaal dit voor elk ticket.",
+      "Kies <strong>Verwijderen</strong> ernaast om er een weg te halen (een kruisje op een telefoon)."
+    ],
+    "after": [
+      "<strong>Wacht op dit ticket</strong> toont de tickets die van dit ticket afhangen, en een kaart op het bord laat zien op hoeveel onvoltooide tickets ze wacht. Nessie weigert een afhankelijkheid die een kring zou vormen en zegt waarom. Een afhankelijkheid informeert mensen en agents; ze houdt niemand tegen om een ticket te verplaatsen."
     ]
   },
   "labels": {

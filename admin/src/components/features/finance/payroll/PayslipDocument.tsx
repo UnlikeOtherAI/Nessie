@@ -43,7 +43,7 @@ export function PayslipDocument({ view, back, downloadPath, canUse }: {
       {(['earning', 'deduction', 'employerLiability'] as const).map(kind => {
         const rows = view.lines.map((line, index) => ({ ...line, index })).filter(line => line.kind === kind)
         return rows.length ? <Section key={kind} title={t(kind)}>
-          <DataTable expandable={false} label={t(kind)} rows={rows} rowKey={row => String(row.index)}
+          <DataTable stackBelowSm viewportClassName="finance-table" expandable={false} label={t(kind)} rows={rows} rowKey={row => String(row.index)}
             columns={[{ key: 'item', header: t('item'), render: row => row.label },
               { key: 'amount', header: t('amount'), align: 'right',
                 render: row => <Money amount={row.amount} currency={view.currency} /> }]} />

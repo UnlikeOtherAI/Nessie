@@ -14,10 +14,30 @@
     "material": "memory",
     "codepoint": "e322"
   },
+  "alignCenter": {
+    "sf": "text.aligncenter",
+    "material": "format-align-center",
+    "codepoint": "e234"
+  },
+  "alignLeft": {
+    "sf": "text.alignleft",
+    "material": "format-align-left",
+    "codepoint": "e236"
+  },
+  "alignRight": {
+    "sf": "text.alignright",
+    "material": "format-align-right",
+    "codepoint": "e237"
+  },
   "announcements": {
     "sf": "megaphone",
     "material": "campaign",
     "codepoint": "ef49"
+  },
+  "annoyed": {
+    "sf": "face.dashed",
+    "material": "sentiment-dissatisfied",
+    "codepoint": "e811"
   },
   "appearance": {
     "sf": "paintpalette",
@@ -99,6 +119,11 @@
     "material": "bar-chart",
     "codepoint": "e26b"
   },
+  "bold": {
+    "sf": "bold",
+    "material": "format-bold",
+    "codepoint": "e238"
+  },
   "book": {
     "sf": "book",
     "material": "menu-book",
@@ -113,6 +138,16 @@
     "sf": "brain.head.profile",
     "material": "smart-toy",
     "codepoint": "f06c"
+  },
+  "brain": {
+    "sf": "brain",
+    "material": "psychology",
+    "codepoint": "ea4a"
+  },
+  "briefcase": {
+    "sf": "briefcase",
+    "material": "work-outline",
+    "codepoint": "e943"
   },
   "button": {
     "sf": "capsule",
@@ -219,6 +254,11 @@
     "material": "cancel",
     "codepoint": "e5c9"
   },
+  "cloud": {
+    "sf": "cloud",
+    "material": "cloud",
+    "codepoint": "e2bd"
+  },
   "cloudUpload": {
     "sf": "icloud.and.arrow.up",
     "material": "cloud-upload",
@@ -228,6 +268,11 @@
     "sf": "chevron.left.forwardslash.chevron.right",
     "material": "code",
     "codepoint": "e86f"
+  },
+  "codeBlock": {
+    "sf": "curlybraces",
+    "material": "data-object",
+    "codepoint": "ead3"
   },
   "columns": {
     "sf": "rectangle.split.2x1",
@@ -414,6 +459,11 @@
     "material": "forward",
     "codepoint": "e154"
   },
+  "frown": {
+    "sf": "face.dashed",
+    "material": "mood-bad",
+    "codepoint": "e7f3"
+  },
   "gauge": {
     "sf": "speedometer",
     "material": "speed",
@@ -433,6 +483,11 @@
     "sf": "hand.raised",
     "material": "pan-tool",
     "codepoint": "e925"
+  },
+  "handshake": {
+    "sf": "hands.sparkles",
+    "material": "handshake",
+    "codepoint": "ebcb"
   },
   "heading": {
     "sf": "textformat.size",
@@ -474,6 +529,11 @@
     "material": "info",
     "codepoint": "e88e"
   },
+  "italic": {
+    "sf": "italic",
+    "material": "format-italic",
+    "codepoint": "e23f"
+  },
   "key": {
     "sf": "key",
     "material": "vpn-key",
@@ -489,10 +549,20 @@
     "material": "flag",
     "codepoint": "e153"
   },
+  "lightbulb": {
+    "sf": "lightbulb",
+    "material": "lightbulb-outline",
+    "codepoint": "e90f"
+  },
   "link": {
     "sf": "link",
     "material": "link",
     "codepoint": "e157"
+  },
+  "linkRemove": {
+    "sf": "scissors",
+    "material": "link-off",
+    "codepoint": "e16f"
   },
   "list": {
     "sf": "list.bullet",
@@ -534,6 +604,11 @@
     "material": "mark-email-read",
     "codepoint": "f18c"
   },
+  "meh": {
+    "sf": "face.dashed",
+    "material": "sentiment-neutral",
+    "codepoint": "e812"
+  },
   "menu": {
     "sf": "line.3.horizontal",
     "material": "menu",
@@ -548,6 +623,11 @@
     "sf": "bubble.left",
     "material": "message",
     "codepoint": "e0c9"
+  },
+  "micOff": {
+    "sf": "mic.slash",
+    "material": "mic-off",
+    "codepoint": "e02b"
   },
   "microphone": {
     "sf": "mic",
@@ -604,6 +684,11 @@
     "material": "notifications",
     "codepoint": "e7f4"
   },
+  "numberedList": {
+    "sf": "list.number",
+    "material": "format-list-numbered",
+    "codepoint": "e242"
+  },
   "organisation": {
     "sf": "building.2",
     "material": "business",
@@ -618,6 +703,11 @@
     "sf": "paperclip",
     "material": "attach-file",
     "codepoint": "e226"
+  },
+  "paperPlane": {
+    "sf": "paperplane.fill",
+    "material": "send",
+    "codepoint": "e163"
   },
   "pause": {
     "sf": "pause.fill",
@@ -653,6 +743,11 @@
     "sf": "phone",
     "material": "call",
     "codepoint": "e0b0"
+  },
+  "phoneOff": {
+    "sf": "phone.down",
+    "material": "phone-disabled",
+    "codepoint": "e9cc"
   },
   "pieChart": {
     "sf": "chart.pie",
@@ -694,6 +789,11 @@
     "material": "qr-code",
     "codepoint": "ef6b"
   },
+  "quote": {
+    "sf": "text.quote",
+    "material": "format-quote",
+    "codepoint": "e244"
+  },
   "radioOff": {
     "sf": "circle",
     "material": "radio-button-unchecked",
@@ -703,6 +803,11 @@
     "sf": "largecircle.fill.circle",
     "material": "radio-button-checked",
     "codepoint": "e837"
+  },
+  "redo": {
+    "sf": "arrow.uturn.forward",
+    "material": "redo",
+    "codepoint": "e15a"
   },
   "redo": {
     "sf": "arrow.uturn.forward",
@@ -814,6 +919,11 @@
     "material": "table-chart",
     "codepoint": "e265"
   },
+  "sprout": {
+    "sf": "leaf",
+    "material": "eco",
+    "codepoint": "ea35"
+  },
   "squareCheck": {
     "sf": "checkmark.square",
     "material": "check-box",
@@ -834,10 +944,20 @@
     "material": "stop",
     "codepoint": "e047"
   },
+  "strikethrough": {
+    "sf": "strikethrough",
+    "material": "strikethrough-s",
+    "codepoint": "e257"
+  },
   "sun": {
     "sf": "sun.max",
     "material": "light-mode",
     "codepoint": "e518"
+  },
+  "target": {
+    "sf": "target",
+    "material": "track-changes",
+    "codepoint": "e8e1"
   },
   "team": {
     "sf": "person.3",
@@ -859,10 +979,20 @@
     "material": "notes",
     "codepoint": "e26c"
   },
+  "textFormat": {
+    "sf": "textformat",
+    "material": "text-format",
+    "codepoint": "e165"
+  },
   "thumbsUp": {
     "sf": "hand.thumbsup",
     "material": "thumb-up",
     "codepoint": "e8dc"
+  },
+  "ticket": {
+    "sf": "ticket",
+    "material": "confirmation-number",
+    "codepoint": "e638"
   },
   "tools": {
     "sf": "wrench.and.screwdriver",
@@ -879,10 +1009,25 @@
     "material": "trending-up",
     "codepoint": "e8e5"
   },
+  "trophy": {
+    "sf": "trophy",
+    "material": "emoji-events",
+    "codepoint": "ea23"
+  },
   "unassigned": {
     "sf": "person.crop.circle.badge.questionmark",
     "material": "person-off",
     "codepoint": "e510"
+  },
+  "underline": {
+    "sf": "underline",
+    "material": "format-underlined",
+    "codepoint": "e249"
+  },
+  "undo": {
+    "sf": "arrow.uturn.backward",
+    "material": "undo",
+    "codepoint": "e166"
   },
   "unfold": {
     "sf": "chevron.up.chevron.down",
@@ -923,5 +1068,20 @@
     "sf": "bolt",
     "material": "bolt",
     "codepoint": "ea0b"
+  },
+  "collapse": {
+    "sf": "arrow.down.right.and.arrow.up.left",
+    "material": "fullscreen-exit",
+    "codepoint": "e5d1"
+  },
+  "soundOn": {
+    "sf": "speaker.wave.2",
+    "material": "volume-up",
+    "codepoint": "e050"
+  },
+  "soundOff": {
+    "sf": "speaker.slash",
+    "material": "volume-off",
+    "codepoint": "e04f"
   }
 }

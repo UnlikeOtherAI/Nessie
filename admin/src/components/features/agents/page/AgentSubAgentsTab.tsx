@@ -17,7 +17,7 @@ import { SpecialistJobRuns } from './SpecialistJobRuns'
 import { SubAgentRelationshipList } from './SubAgentRelationshipList'
 import { OutcomeJobDetails } from '../../channels/OutcomeJobMessage'
 
-export const AgentSubAgentsTab = ({ agentId, jobOnly = false }: { agentId: string; jobOnly?: boolean }) => {
+export function useSpecialistPage(agentId: string, jobOnly = false) {
   const { t, i18n } = useTranslation('specialistTeams')
   const [searchParams, patchParams] = useSearchParamPatch()
   const rootRunId = searchParams.get('job') ?? ''
@@ -35,6 +35,13 @@ export const AgentSubAgentsTab = ({ agentId, jobOnly = false }: { agentId: strin
   const edge = editing && editing !== 'new' ? editing : undefined
   // A team of one is the first-time view: the explanation and the first step.
   const firstTime = graph ? graph.edges.every((relation) => relation.temporary) : false
+  return { t, i18n, rootRunId, setRootRunId, outcomeQuery, selectedOutcome, outcomeJobId, displayedQuery,
+    editing, setEditing, removing, setRemoving, remove, graph, edge, firstTime }
+}
+
+export const AgentSubAgentsTab = ({ agentId, jobOnly = false }: { agentId: string; jobOnly?: boolean }) => {
+  const { t, i18n, rootRunId, setRootRunId, outcomeQuery, selectedOutcome, outcomeJobId, displayedQuery,
+    editing, setEditing, removing, setRemoving, remove, graph, edge, firstTime } = useSpecialistPage(agentId, jobOnly)
   if (jobOnly && !rootRunId) return <PageBody><Section title={t('title')}
     description={t('outcome.jobOnlyHint')}>{null}</Section></PageBody>
   if (jobOnly && outcomeQuery.isSuccess && !outcomeJobId) {

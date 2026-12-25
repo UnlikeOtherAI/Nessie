@@ -1,0 +1,42 @@
+package works.nessie.chat
+
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.Assert.*
+import org.junit.Test
+
+class ConversationTranscriptDeltaTest {
+    private fun msg(id: String, createdAt: String, content: String, extra: JSONObject.() -> Unit = {}): JSONObject =
+        JSONObject()
+            .put("id", id)
+            .put("createdAt", createdAt)
+            .put("content", content)
+            .apply(extra)
+
+    @Test fun mergesScrolledOlderPageEditsReactionsAndTombstonesInPlace() {
+        val initial = listOf(
+            msg("m1", "2026-12-23T10:00:00Z", "Older page message 1"),
+            msg("m2", "2026-12-23T10:01:00Z", "Older page message 2"),
+            msg("m3", "2026-12-23T10:02:00Z", "Latest message 3"),
+        )
+        val delta = listOf(
+            msg("m1", "2026-12-23T10:00:00Z", "Older page message 1 (edited)") {
+                put("editedAt", "2026-12-23T10:05:00Z")
+                put("reactions", JSONArray().put(JSONObject().put("emoji", "👍").put("count", 1)))
+            },
+            msg("m2", "2026-12-23T10:01:00Z", "") {
+                put("deletedAt", "2026-12-23T10:05:30Z")
+            },
+            msg("m4", "2026-12-23T10:06:00Z", "Brand new message 4"),
+        )
+
+        val merged = conversationMerge(initial, delta)
+        assertEquals(listOf("m1", "m2", "m3", "m4"), merged.map { it.id })
+        assertEquals("Older page message 1 (edited)", merged[0].text("content"))
+        assertEquals("2026-12-23T10:05:00Z", merged[0].text("editedAt"))
+        assertEquals(1, merged[0].getJSONArray("reactions").length())
+        assertEquals("2026-12-23T10:05:30Z", merged[1].text("deletedAt"))
+        assertEquals("Latest message 3", merged[2].text("content"))
+        assertEquals("Brand new message 4", merged[3].text("content"))
+    }
+}

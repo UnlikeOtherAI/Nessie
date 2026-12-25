@@ -1,5 +1,17 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application android:theme="@android:style/Theme.Material.Light.NoActionBar" android:label="Nessie Pages">
+    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Only for the family walk, which reads a loopback example server (FamilyServer.kt). -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <queries>
+        <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
+    </queries>
+    <application android:theme="@android:style/Theme.Material.Light.NoActionBar" android:label="Nessie Pages"
+        android:usesCleartextTraffic="true">
+        <provider android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.FileSystemFileProvider"
+            android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/receipt_paths" />
+        </provider>
         <activity android:name="works.nessie.chat.PagesProbe" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -9,7 +21,10 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="nessie-pages-probe" android:host="news" />
                 <data android:scheme="nessie-pages-probe" android:host="dev" />
+                <data android:scheme="nessie-pages-probe" android:host="admin" />
+                <data android:scheme="nessie-pages-probe" android:host="finance" />
             </intent-filter>
         </activity>
     </application>

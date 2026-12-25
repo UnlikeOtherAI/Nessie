@@ -47,7 +47,7 @@
     "title": "Dine samtaler forbliver dit teams",
     "items": [
       "<strong>Teams er adskilt.</strong> Intet fra ét teams kanaler, dokumenter eller agenter dukker op i et andet team, heller ikke for organisationens ejer.",
-      "<strong>Bygget og hostet i Europa.</strong> Nessie er lavet af en europæisk virksomhed og hostet hos europæiske udbydere. Erhvervskunder kan køre det på egen infrastruktur, sat op og støttet af vores team.",
+      "<strong>Bygget og hostet i Europa.</strong> Nessie er lavet af en europæisk virksomhed og hostet hos europæiske udbydere. Du kan også hoste Nessie på din egen infrastruktur.",
       "<strong>Dit login, dine folk.</strong> Din organisation, dine teams og dine personer kommer fra din identitetsudbyder, aldrig fra en anden kopi."
     ],
     "link": "Læs, <eu>hvor dine data ligger</eu>."

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Check builds and follow fixes in the mobile Dev menu",
+  "changes": [
+    "On iOS and Android, choose a Builderella fleet to see machines, queued jobs, logs and artifacts. Confirm changes to jobs and machines before they take effect.",
+    "Open DeepTest to check your access, read the agreement and follow existing tickets on the project board.",
+    "Temporary database failures during task-set delivery leave messages available for retry. Memory extraction skips private history before reading its contents."
+  ]
+}

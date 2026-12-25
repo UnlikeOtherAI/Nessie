@@ -9,7 +9,7 @@
   "where": {
     "title": "Dove si trova ogni parte",
     "items": [
-      "<strong>Agente → Competenze</strong>: attiva o disattiva le 13 competenze di ingegneria integrate per qualsiasi agente.",
+      "<strong>Agente → Competenze</strong>: attiva o disattiva le 14 competenze di ingegneria integrate per qualsiasi agente.",
       "<strong>Documenti</strong> e <strong>Progetto → Documenti</strong>: pubblica i playbook di ingegneria <code>development.md</code> di team e di progetto.",
       "<strong>Dev → Preferenze modello</strong>: scegli i modelli e i livelli di impegno predefiniti per sviluppo e revisione del tuo team.",
       "<strong>Progetto → Panoramica</strong>: tieni d’occhio ciò che richiede la tua azione, il lavoro di coding attivo, la pressione di clienti e crash, gli errori ripetuti degli agenti e gli strumenti di tracciabilità mancanti.",
@@ -34,7 +34,7 @@
   "skills": {
     "title": "Scegli le competenze di ingegneria per il tuo agente",
     "text": [
-      "Nessie include 13 competenze di ingegneria integrate. Apri un agente, vai su <strong>Competenze</strong> e scegli come caricare ciascuna competenza: <strong>Disponibile</strong> (l’agente la carica quando un’attività la richiede), <strong>Sempre</strong> (caricata a ogni esecuzione) o <strong>Esclusa</strong> (disattivata).",
+      "Nessie include 14 competenze di ingegneria integrate. Apri un agente, vai su <strong>Competenze</strong> e scegli come caricare ciascuna competenza: <strong>Disponibile</strong> (l’agente la carica quando un’attività la richiede), <strong>Sempre</strong> (caricata a ogni esecuzione) o <strong>Esclusa</strong> (disattivata).",
       "Per un agente CTO o lead engineer dedicato, imposta <strong>Revisione codice</strong> (<code>code-review</code>) e <strong>Retrospettiva ingegneria</strong> (<code>retro</code>) su <strong>Sempre</strong> se le vuoi attive di default, e lascia le altre su <strong>Disponibile</strong> così le conversazioni restano mirate."
     ],
     "headers": {
@@ -44,6 +44,7 @@
     },
     "rows": [
       ["<strong>Onboarding CTO</strong><br/><code>cto-onboarding</code>", "Configurazione", "Esplori repository, bacheche e documenti del progetto, ponga solo le domande mancanti e rediga o aggiorni i playbook <code>development.md</code> di team e progetto."],
+      ["<strong>Interrogami</strong><br/><code>grill-me</code>", "Pianificazione", "Ti intervista su un progetto nuovo con schede di domande, poi scrive un brief di progetto, un registro delle decisioni e un’architettura nei suoi Docs."],
       ["<strong>Approfondisci con i documenti</strong><br/><code>grill-with-docs</code>", "Pianificazione", "Ti intervisti a fondo per risolvere ambiguità di design prima di scrivere codice, basandosi su documenti e codebase esistenti."],
       ["<strong>In specifica</strong><br/><code>to-spec</code>", "Pianificazione", "Trasformi una discussione condivisa in una specifica di prodotto concisa e testabile con confini ed esempi chiari."],
       ["<strong>In ticket</strong><br/><code>to-tickets</code>", "Pianificazione", "Suddivida una specifica approvata in piccoli ticket vertical-slice verificabili autonomamente su una bacheca di progetto."],
@@ -88,7 +89,9 @@
     "title": "Imposta i modelli predefiniti per sviluppo e revisione multi-modello",
     "text": [
       "Apri <dev>Dev → Preferenze modello</dev> per decidere quali modelli e livelli di impegno gestiscono pianificazione, implementazione, correzioni rapide e revisioni indipendenti sui computer collegati.",
-      "Abbinare una famiglia di modelli per scrivere codice con una famiglia diversa per la revisione avversariale individua punti ciechi che un singolo modello non vede. Aggiorna le preferenze ogni volta che compaiono nuovi modelli sui tuoi computer — o modificale direttamente da MCP."
+      "Abbinare una famiglia di modelli per scrivere codice con una famiglia diversa per la revisione avversariale individua punti ciechi che un singolo modello non vede. Aggiorna le preferenze ogni volta che compaiono nuovi modelli sui tuoi computer — o modificale direttamente da MCP.",
+      "Per impostazione predefinita, un agente CTO chiede un revisore indipendente per una modifica piccola e facile da annullare. Ne chiede due, di famiglie di modelli diverse, quando una modifica riguarda l’accesso, le autorizzazioni, la fatturazione, i segreti o i dati salvati, o quando il rischio non è chiaro. Le tue regole di revisione hanno sempre la precedenza.",
+      "Una revisione si ferma dopo tre giri, a meno che il tuo progetto non fissi un altro limite. Se resta un problema grave, l'agente te lo presenta con una raccomandazione invece di iniziare un altro giro."
     ]
   },
   "learning": {
@@ -105,7 +108,8 @@
     ],
     "retroTitle": "Esegui retrospettive basate sulle tracce",
     "retroText": [
-      "Chiedi al tuo agente CTO di eseguire una retrospettiva di ingegneria dopo uno sprint, un’epic o una settimana difficile. Invece di indovinare a memoria, l’agente esamina le esecuzioni recenti completate e fallite nei canali pubblici del progetto per evidenziare quali strumenti hanno fallito più spesso, quali esecuzioni sono rimaste bloccate a ritentare lo stesso passaggio guasto e se il tasso di errore è calato dopo l’ultima regola salvata."
+      "Chiedi al tuo agente CTO di eseguire una retrospettiva di ingegneria dopo uno sprint, un’epic o una settimana difficile. Invece di indovinare a memoria, l’agente esamina le esecuzioni recenti completate e fallite nei canali pubblici del progetto per evidenziare quali strumenti hanno fallito più spesso, quali esecuzioni sono rimaste bloccate a ritentare lo stesso passaggio guasto e se il tasso di errore è calato dopo l’ultima regola salvata.",
+      "Se l'agente può usare T3 Code su un Nessie Computer collegato, legge anche quelle sessioni di programmazione. Quando lo stesso errore si ripete, propone un piccolo test ripetibile che fallisce allo stesso modo, così puoi vedere se una correzione funziona davvero."
     ]
   },
   "overview": {
@@ -114,7 +118,7 @@
       "I progetti software mostrano un riepilogo operativo calmo e privo di rumore direttamente in <strong>Progetto → Panoramica</strong>. Quando tutto è verde, nulla di superfluo appesantisce la schermata. Le schede compaiono solo quando qualcosa richiede la tua attenzione o una decisione:"
     ],
     "items": [
-      "<strong>Richiede la tua azione</strong>: automazioni in pausa o interrotte, ticket in attesa di un computer offline e approvazioni in sospeso in attesa della tua conferma.",
+      "<strong>Richiede la tua azione</strong>: automazioni in pausa o interrotte, ticket in attesa di un computer offline, ticket che si sono fermati e approvazioni in sospeso in attesa della tua conferma.",
       "<strong>Polso ingegneristico live</strong>: sessioni di coding attive con il modello in uso, ticket in attesa di revisione e controlli di verifica live falliti.",
       "<strong>Pressione clienti e produzione</strong>: ticket di crash Sentry aperti e problemi segnalati dai clienti collegati da Clienti.",
       "<strong>Errori ripetuti degli agenti</strong>: regole di ingegneria regredite con azioni in un clic <strong>Segna rispettata</strong> e <strong>Ritira</strong> direttamente sulla scheda.",

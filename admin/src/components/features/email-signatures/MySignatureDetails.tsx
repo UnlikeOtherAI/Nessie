@@ -16,7 +16,7 @@ import { SignaturePreview } from './SignaturePreview'
  * company signature with fields exists, because before that there is nothing
  * to answer.
  */
-export const MySignatureDetails = () => {
+export const useMySignature = () => {
   const { t } = useTranslation('emailSignatures')
   const { me } = useAuthSession()
   const overview = useSignatureOverview()
@@ -28,6 +28,11 @@ export const MySignatureDetails = () => {
   const configured = template && hasSignatureContent(template)
   const manage = catalog.data?.canManageTeam || catalog.data?.canManageOrganization
   const choose = catalog.data?.canChoose && Boolean(catalog.data.templates.length)
+  return { me, t, navigate, overview, catalog, fields, named, template, configured, manage, choose }
+}
+
+export const MySignatureDetails = () => {
+  const { me, t, navigate, overview, catalog, fields, named, template, configured, manage, choose } = useMySignature()
   const myValues = useSignatureValues(configured ? me?.user.id ?? null : null)
   if (!me || (!configured && !choose && !manage)) return null
   return (

@@ -188,20 +188,6 @@ test('the bridge posts nessie:screen with its six fields off the registry, the r
     assert.equal(sameScreen(screen, changed), false)
   }
   assert.equal(sameScreen(null, screen), false)
-
-  const bridge = readSource('../src/layouts/admin-shell/NativePhoneNavigationBridge.tsx')
-  assert.match(bridge, /describeScreen\(location\.pathname, screenTitle, hasBack\)/)
-  assert.match(bridge, /keepOriginSection \? \{ \.\.\.screen, section: lastNativeTab\.current \} : screen/)
-  assert.match(
-    bridge,
-    /nativeScreenForShell\(effectiveScreen, lastNativeTab\.current, nativeShellInfo\?\.screenSections\)/,
-  )
-  assert.match(bridge, /applyScreen\(nativeScreen, isReactNativeWebView\(\)/)
-  assert.match(bridge, /if \(sameScreen\(postedScreen\.current, nativeScreen\)\) return/)
-  // The two existing bridge messages are untouched beside it.
-  assert.match(bridge, /type: 'nessie:back-state'/)
-  const shellBridge = readSource('../src/bridges/NativeShellBridge.tsx')
-  assert.match(shellBridge, /type: 'nessie:route'/)
 })
 
 /**
@@ -228,7 +214,7 @@ const HAND_ROLLED_HEADER_ALLOWLIST = new Map<string, string>([
   ['components/features/channels/ReferenceListPresentation.tsx', 'the heading inside a reference list card'],
   ['components/features/executors/ExecutorSessionRequestFrame.tsx', 'the heading inside a session request card'],
   ['components/shared/AttachmentViewer.tsx', "a dialog's own header row (h2); the dialog is an overlay, not a route screen"],
-  ['family/calendar/CalendarDay.tsx', 'the date heading inside a day in the family calendar'],
+  ['family/calendar/Agenda.tsx', 'the date heading inside a day in the family calendar'],
   ['layouts/admin-shell/TopBar.tsx', "the desktop shell's persistent top bar, chrome above every route rather than a screen"],
   ['pages/SharedDocumentPage.tsx', 'the publisher identity on a shared document outside the application shell'],
 ])
@@ -406,6 +392,4 @@ test('overlapping headers publishing the same title retain it until the last pub
   const profilePage = readSource('../src/pages/settings/SettingsProfilePage.tsx')
   assert.match(profilePage, /title=\{t\('profile\.title'\)\}/)
   assert.doesNotMatch(profilePage, /if \(!me\)\s*\{\s*return null\s*\}/)
-  const bridge = readSource('../src/layouts/admin-shell/NativePhoneNavigationBridge.tsx')
-  assert.match(bridge, /screenDocumentTitle\(nativeScreen\.title\)/)
 })

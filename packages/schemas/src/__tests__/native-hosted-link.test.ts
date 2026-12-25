@@ -12,6 +12,14 @@ test('native links preserve the destination while separating team and family add
     { path: '/family/chat?topic=1' })
 })
 
+test('native links open the calendar, feedback and a browser in a window of its own', () => {
+  for (const path of ['/calendar', '/feedback', '/browser-window/00000000-0000-4000-8000-000000000001']) {
+    assert.deepEqual(parseNativeHostedLink(`https://app.nessie.works${path}`, 'nessie'), { path })
+    assert.deepEqual(parseNativeHostedLink(`https://eu.nessie.works/design${path}`, 'nessie'),
+      { host: 'eu.nessie.works', team: 'design', path })
+  }
+})
+
 test('native links refuse lookalikes, public routes, other variants and credentials', () => {
   for (const url of [
     'https://app.nessie.works.example/channels',

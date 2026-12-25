@@ -70,7 +70,7 @@
     "installation": {
       "navLabel": "Sākt darbu",
       "title": "Sāciet darbu ar Nessie",
-      "summary": "Piesakieties Nessie Cloud, atrodiet savu komandu vai kā uzņēmuma klients izvietojiet Nessie platformu savā organizācijas infrastruktūrā."
+      "summary": "Piesakieties Nessie Cloud, atrodiet savu komandu vai instalējiet Nessie savā serverī."
     },
     "api": {
       "navLabel": "API",

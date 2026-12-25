@@ -6,7 +6,7 @@
   },
   "baseUrl": {
     "heading": "Base URL",
-    "origin": "Nessie is self-hosted, so the base URL is whatever origin your deployment serves the API on — the operator sets it as <code>NESSIE_API_PUBLIC_URL</code>, and the same value is what the API uses when it has to mint an absolute URL of its own. On the instance we run, that is <code>https://api.nessie.works</code>; a development instance started with <code>pnpm dev</code> answers on <code>http://localhost:5454</code>.",
+    "origin": "Nessie Cloud uses <code>https://api.nessie.works</code>. When you self-host, use the API address set in <code>NESSIE_API_PUBLIC_URL</code>. The default for <code>pnpm dev</code> is <code>http://localhost:5454</code>.",
     "cors": "The admin web app is a different origin from the API, so browser clients are subject to a CORS allowlist (<code>NESSIE_CORS_ORIGINS</code>). Requests from a script or a server have no origin to check and are unaffected."
   },
   "auth": {
@@ -16,7 +16,7 @@
     "getting": {
       "heading": "Getting a token",
       "session": "<code>POST /api/auth/session</code> mints a session. It answers with the access token and the caller’s identity, and sets the renewal token as a separate HTTP-only cookie.",
-      "modes": "Use the configured identity provider on hosted and enterprise deployments. Local mode accepts an email and password only for a local account in an organization without an external identity binding."
+      "modes": "Use the configured identity provider on cloud and self-hosted deployments. Local mode accepts an email and password only for a local account in an organization without an external identity binding."
     },
     "sso": {
       "heading": "Signing in through an identity provider",
@@ -43,7 +43,7 @@
   "firstRequest": {
     "title": "Check your API connection",
     "text": [
-      "Try the public health endpoint to check the API host before sending a token. For enterprise hosting, substitute your deployment’s API host."
+      "Try the public health endpoint to check the API host before sending a token. When you self-host, substitute your deployment’s API host."
     ],
     "after": [
       "After signing in, call <code>GET /api/auth/me</code> with your session bearer token and check the returned identity and team before reading or writing team data. Keep the bearer token and renewal cookie in your client’s private storage. For an AI app that uses MCP, follow <mcp>MCP and connected tools</mcp>."

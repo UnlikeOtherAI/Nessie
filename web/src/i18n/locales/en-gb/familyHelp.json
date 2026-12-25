@@ -18,9 +18,9 @@
         "<strong>Add your family.</strong> Invite the other parent, the other grown-ups and your children."
       ],
       "after": [
-        "On iPhone or iPad, open <strong>Nessie Family</strong> and sign in. If you have no family in the UnlikeOtherAI Authenticator, enter a family name and press <strong>Create a family</strong>.",
+        "Open the <strong>Nessie Family</strong> app and sign in. If you have no family in the UnlikeOtherAI Authenticator, enter a family name and press <strong>Create a family</strong>.",
         "Any step can wait: press <strong>Do this later</strong>. What you leave waits in <strong>Me</strong>, under <strong>Setting up</strong>. The people you invite only go through their own part: a grown-up connects their own email and calendar, and a child just gets a welcome.",
-        "To come back, open <strong>Nessie Family</strong> on your iPhone or iPad if you have it installed, or press <strong>Sign in</strong> at the top of this website. Open the regular <strong>Nessie</strong> app to use your work teams."
+        "To come back, open the <strong>Nessie Family</strong> app if you have it installed, or press <strong>Sign in</strong> at the top of this website. Open the regular <strong>Nessie</strong> app to use your work teams."
       ]
     },
     "who": {
@@ -93,7 +93,10 @@
     "calendar": {
       "title": "Calendar",
       "text": [
-        "<strong>Calendar</strong> shows the whole family’s week. What the family sees of your calendar is your choice, and nobody can change it for you:"
+        "<strong>Calendar</strong> shows the next seven days as one list. <strong>Today</strong> and <strong>Tomorrow</strong> are always there. A later day appears when something is on, and the days with nothing on share one line; press one of them to add to it. The row of days at the top has a dot for each person who has something that day. The arrows move a week, and the dates between them open a month so you can jump further.",
+        "Press a face to see one person’s week. <strong>Everyone</strong> brings the whole family back. When two things overlap for the same person, the day says so in a sentence. The line beginning <strong>Last checked</strong> says when the week was read and which calendars it covers, so a quiet week is not mistaken for everybody’s whole week.",
+        "To add something, press <strong>Add</strong> or the plus on a day. Say what it is, pick the day, add a time if it has one, and choose who it is for: one or more people, or <strong>Everyone</strong>. The new entry is marked in the list, and <strong>Undo</strong> takes it away again.",
+        "If you connected a calendar of your own, <strong>Calendar settings</strong> is where you choose what the family sees of it. Nobody can change this for you:"
       ],
       "items": [
         "<strong>Everything</strong> — what is on, when and where. Anything you marked private still shows only as busy.",
@@ -101,7 +104,7 @@
         "<strong>Nothing</strong> — nothing of your calendar. You still see your own week."
       ],
       "after": [
-        "Press <strong>Add</strong> to put something on the family calendar. It is kept on the To do list with its date."
+        "A child of 8 to 12 sees <strong>My week</strong>: what is theirs and what is for everyone. They can add to their own week, and the form says who will see it. A younger child opens <strong>My day</strong> from <strong>Today</strong> on Home: large cards for what is still to come today, read aloud when pressed, with <strong>Ask a grown-up</strong> underneath."
       ]
     },
     "notes": {

@@ -8,19 +8,8 @@ struct ListsPage: View {
   @State private var plan = "team"
   @State private var days: Set<String> = ["mon", "wed"]
   @State private var expanded = true
-  @State private var event = ""
 
   var body: some View {
-    Specimen("NessieCalendarGrid", "Shared hours, selectable overlapping events and availability.") {
-      NessieCalendarGrid(ticks: calendarTicks, lanes: calendarLanes { event = $0 })
-      if !event.isEmpty { Text(event).nessieText(.captionStrong) }
-    }
-    Specimen("NessieTrendChart", "A shared numeric scale with readable values.") {
-      NessieTrendChart("Closed tickets", series: trendSeries, points: trendPoints)
-      ForEach(trendValues.indices, id: \.self) { index in
-        NessieValueRow(trendValues[index].0, value: trendValues[index].1.formatted())
-      }
-    }
     Specimen("NessieSection · grouped", "Rows on a card. For settings, forms and details.", bleeds: true) {
       NessieSection("Account", footer: "A footer explains what the group does, in a sentence.") {
         NessieListRow("Profile", leading: .icon(.person), accessory: .chevron) {}
@@ -51,6 +40,9 @@ struct ListsPage: View {
         NessieListRow("Status pill", leading: .icon(.computer), accessory: .pill("Online", tone: .success)) {}
         NessieListRow("Chosen", accessory: .check, isSelected: true) {}
         NessieListRow("Not tappable", subtitle: "No action: the row is information.")
+        NessieListRow(
+          "With a stage", subtitle: "Named under the text, in its own colour.",
+          stageTag: NessieStageTag("Prospect", stage: NessieStage(face: .smilePlus, tone: .info))) {}
       }
     }
     Specimen("NessieSectionHeader", "With a count, a trailing action, or collapsible.", bleeds: true) {
@@ -71,10 +63,24 @@ struct ListsPage: View {
         NessieSwitchRow("Two-step sign-in", isOn: $locked, lockedReason: "Required by your organisation.")
       }
     }
+    Specimen("NessiePictureGrid · NessiePictureTile", "Pictures to choose from.") {
+      NessiePictureGrid {
+        NessiePictureTile("Harbour", picture: .ready(Image(systemName: "photo")), isSelected: true) {}
+        NessiePictureTile("Workshop", picture: .loading) {}
+        NessiePictureTile("Old logo", picture: .failed) {}
+      }
+    }
     Specimen("NessieChoiceRow", "One of several, or any number of several.", bleeds: true) {
       NessieSection("One", style: .plain) {
         NessieChoiceRow("Personal", detail: "Only you.", isSelected: plan == "personal") { plan = "personal" }
         NessieChoiceRow("Team", detail: "Everyone in this team.", isSelected: plan == "team") { plan = "team" }
+        NessieChoiceRow(
+          "Organisation", detail: "Every team.", isSelected: false, lockedReason: "Only an owner can share this far."
+        ) {}
+        NessieChoiceRow(
+          "Serif", detail: "A sample in its own font.", isSelected: plan == "serif",
+          titleFont: .system(.body, design: .serif)
+        ) { plan = "serif" }
       }
       NessieSection("Several", style: .plain) {
         ForEach(["mon", "tue", "wed"], id: \.self) { day in

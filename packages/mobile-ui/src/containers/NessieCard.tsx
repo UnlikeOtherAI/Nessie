@@ -1,3 +1,4 @@
+import { createContext, useContext } from 'react'
 import type { ReactNode } from 'react'
 import { ScrollView, View } from 'react-native'
 import { NessieRowLayout } from '../lists/NessieListRow'
@@ -8,16 +9,20 @@ import { toneFill, toneIcon, toneSoft, toneText, useNessiePalette, useNessieStri
 import type { NessieTone } from '../theme/theme'
 import { radius, size, space } from '../theme/tokens.generated'
 
+/** Internal: set by a grid that gives each tile its width, so the card fills it. */
+export const NessieCardFills = createContext(false)
+
 /**
  * A framed surface for one self-contained thing: a card in a conversation, a result, a summary.
  * It fills a phone's column and stops at a readable width on a tablet. A card never holds another card.
  */
 export function NessieCard(props: { children: ReactNode }) {
   const palette = useNessiePalette()
+  const fills = useContext(NessieCardFills)
   return (
     <View
       style={{
-        maxWidth: size.readableWidth,
+        maxWidth: fills ? undefined : size.readableWidth,
         alignSelf: 'stretch',
         borderRadius: radius.lg,
         backgroundColor: palette.surface,

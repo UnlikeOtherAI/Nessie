@@ -5,7 +5,6 @@ import { useFullScreenSidePanelOpen } from '../../hooks/useSidePanelGeometry'
 import { useViewport } from '../../hooks/useViewport'
 import { useSiteAgentSeparator } from '../../hooks/useSiteAgentSeparator'
 import { getCookie, setCookie } from '../../lib/storage'
-import { useNativeListColumnBridge } from './native-list-column'
 import { useTranslation } from 'react-i18next'
 
 // The pre-section cookie. It is still read as the starting point for a
@@ -96,9 +95,6 @@ const SectionResizableSidebar = ({
   const { t } = useTranslation('shell')
   const sidebarRef = useRef<HTMLDivElement>(null)
   const separator = useRef<HTMLDivElement | null>(null)
-  // The native shells draw their own chrome over this column, and only the
-  // document knows where a resizable, per-section width ended up.
-  useNativeListColumnBridge(sidebarRef, section)
   const [isResizing, setIsResizing] = useState(false)
   const { capabilities: { coarsePointer } } = useViewport()
   // A side panel narrow enough to cover the screen is drawn inside the detail

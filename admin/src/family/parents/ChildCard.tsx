@@ -9,6 +9,11 @@ import { MemberPicture } from './MemberPicture'
 import { familyChildPath } from '../../navigation/family-paths'
 import type { FamilyMember } from './useFamilyMembers'
 
+/** The time for a chat of today, the day for an older one: short enough to stay on the card's one line. */
+const chatWhen = (at: Date, language: string | undefined) =>
+  new Intl.DateTimeFormat(language, at.toDateString() === new Date().toDateString()
+    ? { timeStyle: 'short' } : { day: 'numeric', month: 'short' }).format(at)
+
 /**
  * One child on Parents: picture in their colour, name and age, their newest
  * chat with a helper, and a mark when a parent should look — an alert about
@@ -29,8 +34,7 @@ export const ChildCard = ({ child }: { child: FamilyMember }) => {
     && alert.supervisorConcern?.memberUserId === child.userId)
   const assistantName = useFamilyAssistantName()
   const helpers = newest ? newest.agents.map((agent) => shownAgentName(agent, assistantName)).join(', ') : ''
-  const when = newest ? new Intl.DateTimeFormat(i18n.resolvedLanguage, { dateStyle: 'medium', timeStyle: 'short' })
-    .format(new Date(newest.lastMessageAt)) : ''
+  const when = newest ? chatWhen(new Date(newest.lastMessageAt), i18n.resolvedLanguage) : ''
 
   return (
     <button className="fpar-child" data-person-colour={child.colour} data-testid="fpar-child-card"

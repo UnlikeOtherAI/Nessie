@@ -167,7 +167,7 @@
     "after": [
       "Slanje se zaustavlja ako je Nessie zabilježio da se primalac odjavio sa svih biltena tima ili da je njegova adresa trajno nevažeća.",
       "Riječi pogrešne? <strong>Vrati agentu…</strong> s napomenom. Agent to čita s <strong>Read The Outbox</strong> i vraća ponovno napisanu verziju označenu s <strong>Ponovo napisano</strong>.",
-      "Pogrešan dokaz, poput pogrešnog reda ili kompanije? Prepisivanje mijenja predmet, tekst i razlog. Da zamijenite dokaz, pritisnite <strong>Preskoči</strong> i zatražite zamjenu od agenta u novom zahtjevu. Zatražite da u razlogu navede staru poruku. Stari zahtjev već čuva tu adresu, a stari nacrt ostaje pod <strong>Preskočeno</strong>.",
+      "Pogrešan dokaz, poput pogrešnog reda ili kompanije? Prepisivanje mijenja predmet, tekst i razlog. Da zamijenite dokaz, pritisnite <strong>Ne šalji</strong> i zatražite zamjenu od agenta u novom zahtjevu. Zatražite da u razlogu navede staru poruku. Stari zahtjev već čuva tu adresu, a stari nacrt ostaje pod <strong>Neće se slati</strong>.",
       "Kada kupac odgovori, otvorite njegov razgovor u <strong>Klijentima</strong> da <followUp>pripremite nastavak u Izlaznoj pošti</followUp>."
     ],
     "figure": {

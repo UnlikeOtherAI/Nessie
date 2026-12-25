@@ -1,55 +1,55 @@
-# Licensing
+# Licensing Nessie
 
-## Plain English summary
+The [Nessie Source License 1.0 (NSL-1.0-ALv2)](../LICENSE) covers the
+complete platform. You can [self-host Nessie](self-hosting.md) with every
+feature and any number of users and agents. You pay for your own hosting
+and the services you connect. [Nessie Cloud](https://nessie.works/#pricing)
+has separate pricing.
 
-- **Self-hosting is free**, including for commercial and internal business
-  use by companies of any size. Run Nessie for your own organisation, teams,
-  and employees without paying for a license or asking permission.
-- **You can read, modify, and fork the code** for your own use, for
-  non-commercial education or research, or while providing professional
-  services (integration, support, customisation) to someone else running
-  Nessie.
-- **You cannot take a current release and turn it into a competing
-  commercial product or service** — for example, hosting it as a paid
-  multi-tenant SaaS that substitutes for Nessie itself, or for any other
-  product UnlikeOtherAI offers using this code.
-- **Every release converts to Apache License 2.0 automatically, two years
-  after its publication date.** At that point the competing-use restriction
-  disappears for that release, and it becomes permissively licensed open
-  source. UnlikeOtherAI keeps shipping newer releases under FSL, so the
-  currently shipping product stays protected while the two-year-old code
-  becomes fully open.
+| Who is using Nessie? | Software licence fee |
+| --- | --- |
+| An individual for personal use | Free |
+| An organisation with consolidated worldwide annual turnover up to and including €10 million | Free |
+| An organisation with consolidated worldwide annual turnover above €10 million | [A paid annual commercial licence is required](mailto:hello@nessie.works?subject=Nessie%20commercial%20licence) |
 
-This is the [Functional Source License, Version 1.1, Apache 2.0 Future
-License](https://fsl.software/) (FSL-1.1-ALv2). The full legal terms are in
-[`../LICENSE`](../LICENSE); this page is a summary, not a substitute for
-reading it.
+Use the most recently completed financial year. Count the whole group,
+including the ultimate parent and its subsidiaries, and exclude sales
+within the group. A subsidiary with €2 million in sales in a group with
+€12 million in consolidated turnover needs a paid annual licence. A group
+at exactly €10 million can self-host for free. The licence explains how
+to handle a first financial year and currency conversion.
 
-## Why FSL
+## What the licence allows
 
-Nessie needs to be safely self-hostable by any organisation — including
-competitors' internal teams — without becoming free infrastructure for a
-competing hosted Nessie product built on today's code. FSL-1.1-ALv2 gives
-both: unrestricted self-hosting and internal use today, and a firm two-year
-commitment that the code becomes genuinely open (Apache-2.0), release by
-release.
+You can run, study, modify and redistribute Nessie for permitted purposes,
+including internal work, non-commercial education and research, and
+professional services for another licensee. Retain copyright notices and
+include the terms or a link to them when distributing copies or changes.
 
-## Contributions
+You cannot offer a competing commercial product or service, even with a
+paid annual licence. This includes selling hosted access to a substitute
+for Nessie. See the full definition of Competing Use in the licence.
 
-Third-party packages retain their own licenses. The shared mobile navigation
-uses MIT-licensed Ionic Core; its complete notice is distributed at
-`/licenses/ionic.txt` by the admin bundle. The
-[navigation review](navigation/mobile-navigation-review.md) records the
-dependency choice and compatibility assessment.
+## When Apache 2.0 applies
 
-Contributions to this repository are licensed under the same terms as the
-rest of the codebase: FSL-1.1-ALv2, on the same two-year path to Apache
-License 2.0. If you are contributing on behalf of an organisation other than
-UnlikeOtherAI, or the contribution is substantial, UnlikeOtherAI may ask you
-to sign a separate contributor agreement before merging it.
+Each version is source-available. Exactly two years after UnlikeOtherAI
+first makes that version available, you can use it under the
+[Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) automatically.
+Neither the turnover requirement nor the restriction on competing use applies
+under Apache 2.0. A newer version has its own two-year period. Earlier
+versions retain the terms under which they were distributed.
 
-## Questions
+## Contributions and other software
 
-This page is a plain-English explanation, not legal advice. If you need a
-legal opinion on how FSL-1.1-ALv2 applies to your situation, consult your own
-counsel.
+Contributions to this repository use the same terms and conversion period
+as the rest of the platform. UnlikeOtherAI may request a contributor
+agreement for substantial contributions or work on behalf of an organisation.
+
+The [Remember client](https://github.com/UnlikeOtherAI/remember.ninja-learning)
+uses the Nessie Source License. Its server is a separate service.
+Separate repositories such as [Deep Agent](https://github.com/UnlikeOtherAI/deep.agent)
+and [Nessie Computer](https://github.com/UnlikeOtherAI/nessie-computer)
+and third-party packages have their own terms. The admin bundle includes
+[the MIT notice for Ionic Core](../admin/public/licenses/ionic.txt).
+
+This summary is for guidance. The [full licence](../LICENSE) governs.

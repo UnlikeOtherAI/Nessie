@@ -8,9 +8,9 @@
     "items": [
       "În Dev, deschideți Lucru și alegeți Fluxuri de lucru. Porniți de la un șablon sau o planșă goală. Atingeți un pas pentru a-l edita. Salvați schița și publicați o versiune. Modificați planul tichetului în secțiunea de dependențe.",
       "Deschideți <strong>Dev</strong> din bara laterală principală, sub <strong>Projects</strong> (Proiecte). Se deschide pe <strong>Work</strong> (Lucru).",
-      "Meniul Dev are trei pagini, <strong>Work</strong>, <strong>Machines</strong> (Mașini) și <strong>Failing CI</strong> (CI cu erori), apoi <strong>Needs you</strong> (Vă așteaptă) și <strong>Tickets in progress</strong> (Tichete în lucru), cu un rând pentru fiecare tichet. După ele sunt listate sesiunile de programare de pe computerele dumneavoastră.",
+      "Meniul Dev are trei pagini, <strong>Work</strong>, <strong>Machines</strong> (Mașini) și <strong>Failing CI</strong> (CI cu erori), apoi <strong>Needs you</strong> (Vă așteaptă) și <strong>Tickets in progress</strong> (Tichete în lucru), cu un rând pentru fiecare tichet. Sesiunile dumneavoastră T3 Code vin după ele, sub <strong>T3 Sessions</strong>; apăsați pe el pentru a deschide sau închide lista.",
       "Pe telefon, Dev se deschide pe meniul său. Alegeți de acolo <strong>Work</strong> sau un tichet.",
-      "Pagina unei mașini se deschide din rândul ei din <strong>Machines</strong>. Are filele <strong>Monitor</strong> (Monitorizare), <strong>Computer sessions</strong> (Sesiuni ale computerelor) și <strong>Availability</strong> (Disponibilitate), iar sus <strong>Pause all work</strong> (Pune pe pauză tot lucrul)."
+      "Pagina unei mașini se deschide din rândul ei din <strong>Machines</strong>. Are filele <strong>Monitor</strong> (Monitorizare), <strong>Computer sessions</strong> (Sesiuni ale computerelor) și <strong>Availability</strong> (Disponibilitate), iar sus <strong>Pause all work</strong> (Pune pe pauză tot lucrul). <strong>Monitor</strong> arată într-un grafic utilizarea procesorului și a plăcii grafice din ultimele 60 de secunde; în aplicațiile pentru telefon și tabletă, atingeți graficul ca să citiți un anumit moment."
     ]
   },
   "before": {
@@ -29,10 +29,10 @@
       "<strong>Fiecare dezvoltator îl instalează și se autentifică singur.</strong> Nessie nu instalează T3 Code, nu conține nimic din el și nu îl înlocuiește.",
       "<strong>Nessie se conectează la el din exterior, ca aplicație</strong>, și numai când alege dezvoltatorul. Dezvoltatorul aprobă conexiunea în T3 Code și o poate revoca acolo.",
       "<strong>Un fir pe care Nessie îl pornește pentru un tichet este un fir T3 Code obișnuit.</strong> Apare în aplicațiile T3 Code alături de celelalte fire ale dezvoltatorului.",
-      "În Dev, deschide sesiunea locală T3 Code pentru a citi mesajele anterioare, a trimite instrucțiuni sau a opri o execuție. Nu trebuie să te autentifici din nou.",
+      "În Dev, deschide sesiunea locală T3 Code pentru a citi mesajele anterioare, a trimite instrucțiuni sau a opri o execuție. Nu trebuie să te autentifici din nou. Derulează în sus într-o sesiune T3 Code pentru a încărca automat mesajele mai vechi.",
       "<strong>Nessie citește doar firele pe care le-a pornit pentru tichete.</strong> Celelalte fire T3 Code ale unui dezvoltator nu sunt niciodată listate sau citite în Nessie. Tichetul arată ramura de lucru și modelul folosit la ultima rulare. Dacă se întrerupe conexiunea, reia aceeași sesiune. Fiecare trimitere de modificări invalidează verificarea anterioară. Proprietarul computerului aprobă separat fiecare solicitare de configurare. În Dev, conversațiile asociate tichetelor pot fi doar citite."
     ],
-    "native": "Sesiunile de programare pe care le rulează însuși Nessie Computer funcționează ca înainte: apar în aceleași liste, iar proprietarul le răspunde pe pagina lor din Dev."
+    "native": "Dev afișează sesiunile T3 Code. Sesiunile de programare pe care le rulează însuși Nessie Computer funcționează ca înainte: deschideți-o din tichetul ei sau din conversația care a pornit-o."
   },
   "work": {
     "title": "Vedeți ce tichete sunt în dezvoltare",
@@ -43,7 +43,7 @@
       "Uitați-vă la <strong>Needs you</strong> din meniu sau la etapa <strong>Needs you</strong> din listă. Acele tichete așteaptă un răspuns pe care îl puteți da doar dumneavoastră.",
       "Deschideți un rând pentru a vedea dezvoltarea acelui tichet."
     ],
-    "allSessions": "Sub listă, <strong>All coding sessions</strong> (Toate sesiunile de programare) arată fiecare sesiune de programare de pe computerele la care aveți acces, inclusiv cele pornite fără tichet.",
+    "allSessions": "Sub listă, <strong>T3 Sessions</strong> afișează sesiunile dumneavoastră T3 Code de pe fiecare calculator care le arată, cu calculatorul, insigna proiectului, culoarea stării, numărul de PR-uri și pictograma modelului pentru fiecare rând. Cât timp un calculator este offline, ultima lui listă rămâne aici.",
     "figure": {
       "alt": "Pagina Work din Dev: o listă de tichete cu etapa, agentul și sesiunile care lucrează la ele și pull requestul. Două tichete de sus sunt marcate Needs you.",
       "caption": "Work listează tichetele în dezvoltare. Cele care vă așteaptă sunt primele."
@@ -55,8 +55,9 @@
       "Deschideți tichetul din <strong>Work</strong> sau din meniul Dev.",
       "Dacă o sesiune vă așteaptă, o notificare de sus vă spune. Pentru o sesiune T3 Code, apăsați <strong>Answer in T3 Code</strong> (Răspunde în T3 Code) și răspundeți acolo. Pentru o sesiune Nessie Computer, apăsați <strong>Answer it</strong> (Răspunde) pentru a răspunde pe pagina ei din Dev.",
       "Sub <strong>Working on it</strong>, fiecare rând este o sesiune de programare: o <strong>Main session</strong> (Sesiune principală), o <strong>Review session</strong> (Sesiune de revizuire) sau o <strong>Helper session</strong> (Sesiune ajutătoare), cu starea, mașina și modelul.",
-      "Deschideți o sesiune T3 Code pentru a citi ce a făcut: instrucțiunile dumneavoastră, mesajele agentului și fiecare instrument rulat, cu <strong>Show output</strong> (Afișează rezultatul) pentru rezultat. Apăsați <strong>Show earlier</strong> (Afișează anterioarele) pentru pașii mai vechi.",
+      "Deschideți o sesiune T3 Code pentru a citi ce a făcut: instrucțiunile dumneavoastră, mesajele agentului și fiecare instrument rulat, cu <strong>Show output</strong> (Afișează rezultatul) pentru rezultat. Derulează în sus într-o sesiune T3 Code pentru a încărca automat mesajele mai vechi.",
       "Pentru a răspunde sesiunii sau a-i schimba direcția, apăsați <strong>Open in T3 Code</strong>.",
+      "<strong>Tokens used</strong> (Tokenuri folosite) arată ce a citit și a scris fiecare model în sesiunile T3 Code ale acestui tichet și câte rulări au eșuat sau au repornit. „At least” (cel puțin) înseamnă că o parte din utilizare nu a fost raportată. Pentru cifre este nevoie de un Nessie Computer actualizat pe mașina care rulează T3 Code.",
       "<strong>What happened</strong> (Ce s-a întâmplat), în partea de jos, listează evenimentele tichetului, cele mai noi primele. <strong>Open ticket</strong> (Deschide tichetul) și <strong>Open work conversation</strong> (Deschide conversația de lucru), sus, vă duc la tichet pe panoul lui și la conversația agentului despre el."
     ],
     "readOnly": "Pagina sesiunii din Dev este un jurnal. Nimic din ce faceți acolo nu ajunge la sesiune; îi răspundeți în T3 Code.",
@@ -153,17 +154,17 @@
     "agentPicks": "Un agent nu are nevoie de altceva. Vede pe ce computere rulează T3 Code și proiectele din el și alege singur proiectul pentru fiecare tichet; nu îi introduceți nici proiect, nici adresă."
   },
   "apps": {
-    "title": "Dev în aplicațiile pentru iPhone și iPad",
-    "intro": "În aplicațiile pentru iPhone și iPad, deschideți fila <strong>More</strong> (Mai multe) și alegeți <strong>Dev</strong>. Se deschide pe meniul său (<strong>Work</strong>, <strong>Machines</strong> și <strong>Failing CI</strong>, apoi tichetele care vă așteaptă și tichetele în lucru), iar pe orice ecran puteți trage în jos pentru a-l citi din nou.",
+    "title": "Dev în aplicațiile pentru telefon",
+    "intro": "În aplicațiile pentru telefon, deschideți <strong>More</strong> și alegeți <strong>Dev</strong>. Se deschide pe meniul său (<strong>Work</strong>, <strong>Machines</strong> și <strong>Failing CI</strong>, apoi tichetele care vă așteaptă și tichetele în lucru), iar pe orice ecran puteți trage în jos pentru a-l citi din nou.",
     "items": [
       "<strong>Work</strong>: comutați între <strong>In progress</strong> (În lucru) și <strong>Done</strong> (Finalizate) și deschideți un tichet.",
       "Un tichet: citiți etapa lui, sesiunile lui de programare și <strong>What happened</strong> (Ce s-a întâmplat), apoi alegeți platforma sau mașina la <strong>Where it runs</strong> (Unde rulează). Când o sesiune vă așteaptă, apăsați <strong>Answer in T3 Code</strong> (Răspunde în T3 Code).",
       "Jurnalul unei sesiuni: citiți ce a făcut o sesiune T3 Code. Pentru a-i răspunde, apăsați <strong>Open in T3 Code</strong> (Deschide în T3 Code).",
       "<strong>Machines</strong>: citiți <strong>Capacity</strong> (Capacitate) pentru mașinile echipei, computerele dumneavoastră și computerele partajate cu dumneavoastră, și vedeți conexiunile T3 Code.",
-      "O mașină: la <strong>Availability</strong> (Disponibilitate) stabiliți ce este mașina, orele pentru sesiunile de programare și compilări, <strong>Sessions at once</strong> (Sesiuni simultane) și <strong>Lend to the team</strong> (Împrumută echipei), sau apăsați <strong>Pause all work</strong> (Pune pe pauză tot lucrul) ori <strong>Resume work</strong> (Reia lucrul). Fiecare alegere se salvează când o faceți. Orele folosesc fusul orar afișat sub zile."
+      "O mașină: la <strong>Availability</strong> (Disponibilitate) stabiliți ce este mașina, orele pentru sesiunile de programare și compilări, <strong>Sessions at once</strong> (Sesiuni simultane) și <strong>Lend to the team</strong> (Împrumută echipei), sau apăsați <strong>Pause all work</strong> (Pune pe pauză tot lucrul) ori <strong>Resume work</strong> (Reia lucrul). Fiecare alegere se salvează când o faceți. Orele folosesc fusul orar afișat sub zile.",
+      "O sesiune de programare: trimiteți un mesaj sau opriți-o când conexiunea permite. Ecranul unui terminal poate fi citit, dar nu se poate scrie în el."
     ],
-    "pages": "Pe web, iOS și Android, Dev afișează sesiunile și mesajele salvate pe acest dispozitiv în timpul reconectării. Poți trimite din nou mesaje după ce Nessie îți confirmă accesul.",
-    "android": "Pe Android, deschide Mai multe și alege Dev pentru a verifica tichetele, a citi jurnalele sesiunilor sau a modifica disponibilitatea unui calculator. Deschide un tichet sau o sesiune de programare din meniul Dev. Tichetele care așteaptă răspunsul tău apar primele."
+    "pages": "Pe web, iOS și Android, Dev afișează sesiunile și mesajele salvate pe acest dispozitiv în timpul reconectării. Poți trimite din nou mesaje după ce Nessie îți confirmă accesul. Pe iOS și Android, deschideți Builderella pentru a consulta jurnalele de compilare sau DeepTest pentru a urmări tichetele existente."
   },
   "words": {
     "title": "Ce înseamnă cuvintele",
@@ -272,7 +273,7 @@
   },
   "organize": {
     "title": "Organizarea sesiunilor T3 Code",
-    "text": "În Dev → Work → Toate sesiunile de programare, deschide ⋯ pentru a fixa, amâna, încheia sau arhiva o sesiune. Grupurile pot reuni sesiuni de pe mai multe calculatoare. Restaurează o sesiune din arhivă. Meniul se găsește și în sesiune, în tichet și în jurnal. Sesiunea principală rămâne deschisă cât timp tichetul este în lucru sau în revizuire.",
+    "text": "În Dev → Work → T3 Sessions, deschide ⋯ pentru a fixa, amâna, încheia sau arhiva o sesiune. Grupurile pot reuni sesiuni de pe mai multe calculatoare. Restaurează o sesiune din arhivă. Meniul se găsește și în sesiune, în tichet și în jurnal. Sesiunea principală rămâne deschisă cât timp tichetul este în lucru sau în revizuire.",
     "availability": "Din meniul tichetului și al jurnalului poți încheia, redeschide, grupa, arhiva sau restaura sesiunea. Activează Thread Groups în T3 Code, la Setări → Labs."
   },
   "deepTest": {

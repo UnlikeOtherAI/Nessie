@@ -20,6 +20,12 @@ import works.nessie.ui.*
 
 @Composable
 internal fun AndroidDestination(session: PageSession) {
+    val palette = LocalPagePalette.current
+    val missing = palette["missingTitle"].orEmpty()
+    if (missing.isNotEmpty()) {
+        MissingPage(missing, palette["missingMessage"].orEmpty()) { session.emit("back") }
+        return
+    }
     val wrongTeam = listOf("team", "teamId").any { key ->
         session.uri.getQueryParameters(key).any { it.isNotEmpty() && it != session.route.team }
     }
@@ -29,24 +35,17 @@ internal fun AndroidDestination(session: PageSession) {
         }) { PageButton(session.copy("Switch team")) { session.emit("team-picker") } }
         return
     }
-    val palette = LocalPagePalette.current
+    // Calls ring over whatever page is on screen.
+    IncomingCallHost(session)
     val channelsWidth = palette["channelsWidth"]?.toFloatOrNull() ?: 0f
-    val menu = palette["returningMenu"].orEmpty()
-    val root = menu.isNotEmpty() && session.uri.path == "/$menu"
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val available = maxWidth.value
-        val beside = available >= 720f && (channelsWidth > 0f || menu.isNotEmpty())
-        val work = if (menu == "dev" && (root || beside)) devOpenWork(session) else null
-        if (root && !beside) {
-            ReturningMenu(session, menu, work)
-            return@BoxWithConstraints
-        }
         Row(Modifier.fillMaxSize()) {
-            if (beside) {
+            if (available >= 720f && channelsWidth > 0f) {
                 val context = LocalContext.current
-                val preferences = remember { context.getSharedPreferences("channels-layout", 0) }
+                val preferences = remember { PersonStore.preferences(context, PersonPreferences.Menu) }
                 val min = kotlin.math.ceil(28000f / available).toInt().coerceIn(20, 40)
-                val initial = if (menu.isEmpty()) (100 * channelsWidth / available).toInt().coerceIn(min, 40) else 25
+                val initial = (100 * channelsWidth / available).toInt().coerceIn(min, 40)
                 var fraction by remember { mutableIntStateOf(preferences.getInt("sidebar-percent", initial)) }
                 val percent = fraction.coerceIn(min, 40)
                 fun resize(value: Int) {
@@ -54,28 +53,52 @@ internal fun AndroidDestination(session: PageSession) {
                     preferences.edit().putInt("sidebar-percent", value).apply()
                 }
                 Box(Modifier.fillMaxWidth(percent / 100f)) {
-                    if (menu.isEmpty()) ChannelsPage(session, percent, min, ::resize)
-                    else ReturningMenu(session, menu, work, percent, min, ::resize)
+                    WithHistory({ session.emit("history", it) }, "sidebarHistory") {
+                        // Help and the assistant speak about the page, so the list beside it does not offer them.
+                        CompositionLocalProvider(LocalAssistantPage provides null) {
+                            ChannelsPage(session, percent, min, ::resize)
+                        }
+                    }
                 }
             }
-            Box(Modifier.weight(1f)) {
-                if (root && menu == "comms") ClientWorkPage(session) else PageContent(session, work)
-            }
+            Box(Modifier.weight(1f)) { PageContent(session) }
         }
     }
 }
 
+/** The app core knows no screen for this address (mobile/src/core/navigation/presenter.ts). */
 @Composable
-private fun PageContent(session: PageSession, work: DevOpenWork?) {
+private fun MissingPage(title: String, message: String, back: () -> Unit) {
+    NessieScreen(topBar = { NessieTopBar("", leading = NessieBarLeading.Back(back)) }) {
+        NessieEmptyState(title, message = message, icon = NessieIconName.Search)
+    }
+}
+
+@Composable
+private fun PageContent(session: PageSession) {
     val parts = session.uri.pathSegments
     val root = parts.firstOrNull()
     val area = parts.getOrNull(1)
     val child = parts.getOrNull(2)
-    // AndroidAdmissions has already validated the complete address against the shared registry.
+    // The app core admits only addresses of the shared registry (`packages/screen-bar`).
     when {
         root == "account-menu" -> AccountPage(session)
+        root == "required-apps" -> RequiredAppsSheet(session)
+        root == "billing-hold" -> BillingHoldPage(session)
         root == "alerts" -> AlertsPage(session)
-        root == "dev" -> DevPage(session, work)
+        session.route.isAdminPage -> AdminPage(session)
+        root == "dev" -> DevPage(session)
+        // The project list stands beside this screen, so the screen itself is the directory.
+        session.uri.path == "/projects" && LocalPagePalette.current["besideList"] == "true" ->
+            ProjectsDirectoryPage(session)
+        root == "projects" -> ProjectsPage(session)
+        root == "family" -> FamilyPage(session)
+        root == "knowledge-base" || root == "documents" -> KnowledgeBaseNativePage(session)
+        root == "search" -> GlobalSearchNativePage(session)
+        root == "news" -> NewsNativePage(session)
+        root == "feedback" -> FeedbackNativePage(session)
+        root == "browser-window" -> BrowserWindowPage(session, area.orEmpty())
+        root == "finance" || session.uri.path == "/admin/finance" -> FinancePage(session)
         root == "calendar" -> CalendarPage(session)
         root == "mail" -> MailPage(session)
         root == "threads" -> ThreadsPage(session)
@@ -87,7 +110,12 @@ private fun PageContent(session: PageSession, work: DevOpenWork?) {
             "unread", "direct", "shared", "projects" -> UnreadPage(session)
             else -> MailPage(session)
         }
-        root == "channels" -> ConversationPage(session)
+        root == "channels" && child == "threads" && parts.size == 6 && parts[4] == "dashboards" ->
+            DashboardPage(session, parts[5])
+        root == "channels" -> {
+            ConversationPage(session)
+            ConversationRepositorySetup(session)
+        }
         root == "compose" && area in listOf("project", "ticket", "channel") -> CreationPage(session)
         root == "compose" && area in listOf("clients-contacts", "clients-list") -> ContactsPage(session)
         root == "compose" && area == "clients-intro" -> ClientSettingsPage(session)
@@ -103,7 +131,7 @@ private fun PageContent(session: PageSession, work: DevOpenWork?) {
         root == "comms" && area in listOf("objects", "records", "customers", "locations", "businesses") -> RecordsPage(session)
         root == "comms" && area in listOf("crm-settings", "profile-model", "fields", "sales-lifecycle",
             "saved-replies", "email-tracking", "translation-settings") -> ClientSettingsPage(session)
-        else -> LaunchedEffect(session.route.owner) { session.emit("present-web") }
+        else -> LaunchedEffect(session.route.owner) { session.emit("open-or-missing") }
     }
 }
 
@@ -159,7 +187,7 @@ internal data class Read<T>(
     val denied: Boolean = false,
 )
 internal val Exception.accessLost: Boolean
-    get() = this is PageFailure && code in setOf("HTTP_401", "HTTP_403", "HTTP_404")
+    get() = this is PageFailure && code in setOf("HTTP_401", "HTTP_403", "HTTP_404", "HTTP_410")
 
 internal suspend fun <T> Read<T>.failedRead(
     error: Exception, clearOnAccessLoss: Boolean, awaitRenewal: suspend (Read<T>) -> Unit,
@@ -182,12 +210,55 @@ internal fun <T> readPage(key: Any, version: Int, load: suspend () -> T): Read<T
 internal fun <T> readPageWithPolicy(
     key: Any, version: Int, clearOnAccessLoss: Boolean, load: suspend () -> T,
 ): Read<T> {
-    var state by remember(key) { mutableStateOf(Read<T>()) }
-    LaunchedEffect(key, version, LocalGrantRevision.current) {
+    val scope = LocalPageCacheScope.current
+    val site = load.javaClass.name
+    val grantRevision = LocalGrantRevision.current
+    var state by remember(key) {
+        val cached = PageReadCache.get(scope, site, key)
+        @Suppress("UNCHECKED_CAST")
+        val initial = if (cached != null) Read(value = cached.value as T?, loading = true) else Read()
+        mutableStateOf(initial)
+    }
+    LaunchedEffect(key, version, grantRevision) {
+        val cached = PageReadCache.get(scope, site, key)
+        if (!clearOnAccessLoss && version == 0 && cached != null && PageReadCache.isFresh(scope, cached)) {
+            @Suppress("UNCHECKED_CAST")
+            state = Read(value = cached.value as T?, loading = false)
+            return@LaunchedEffect
+        }
+        var seededFromDisk = false
+        if (state.value == null && !clearOnAccessLoss && PageReadCache.isCacheable(scope, site)) {
+            val diskValue = try {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO + PageReadMode(cacheOnly = true)) {
+                    load()
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                null
+            }
+            if (diskValue != null) {
+                seededFromDisk = true
+                state = Read(value = diskValue, loading = true)
+            }
+        }
         state = state.copy(loading = true, failed = false, accessLost = false, denied = false)
-        state = try { Read(value = load(), loading = false) }
-        catch (cancelled: CancellationException) { throw cancelled }
-        catch (error: Exception) {
+        state = try {
+            val fresh = if (version > 0 || seededFromDisk || clearOnAccessLoss) {
+                kotlinx.coroutines.withContext(PageReadMode(forceNetwork = true)) { load() }
+            } else {
+                load()
+            }
+            PageReadCache.put(scope, site, key, fresh)
+            Read(value = fresh, loading = false)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            if (error is PageFailure && error.code == "HTTP_401" && scope != null) {
+                PageReadCache.retire(scope.generation)
+            } else if (error.accessLost) {
+                PageReadCache.evict(scope, site, key)
+            }
             state.failedRead(error, clearOnAccessLoss) { pending ->
                 // PageSession already asked for a fresh credential. Its new revision cancels
                 // this effect and restarts the read. Give the ten-second restore plus bridge
@@ -237,7 +308,7 @@ internal fun PageList(
 ) {
     val t = session.copy
     NessieScreen(scrolls = false, topBar = {
-        NessieTopBar(title = title, leading = NessieBarLeading.Back { session.emit("back") })
+        PageTopBar(title = title, leading = NessieBarLeading.Back { session.emit("back") })
     }) {
         controls()
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
@@ -248,9 +319,6 @@ internal fun PageList(
                 }
                 if (read.loading && read.value == null) item { NessieSpinner(label = t("Loading…")) }
                 content()
-                item {
-                    PageButton(t("Open in web")) { session.emit("present-web") }
-                }
             }
         }
     }
@@ -283,6 +351,9 @@ internal fun pagedFeed(filter: Boolean, actions: PageActions, load: suspend (Str
         val items = if (cursor == null) result.items else state.page.items + result.items
         result.copy(items = items.associateBy { it.id.ifEmpty { it.text("rootMessageId").ifEmpty { it.text("threadId") } } }.values.toList())
             .also { state.page = it }
+    }
+    read.value?.let { value ->
+        if (state.page != value) state.page = value
     }
     return read to state
 }

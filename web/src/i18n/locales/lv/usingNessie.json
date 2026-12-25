@@ -3,7 +3,7 @@
     "navigation": {
       "title": "Atrodiet ceļu apkārt",
       "text": [
-        "Atverot savas komandas Nessie adresi, sākat sadaļā <strong>Channels</strong>. Izmantojiet navigāciju kreisajā pusē datorā vai cilnes apakšā tālrunī, lai pārvietotos starp apgabaliem. Tālruņa pārlūkprogrammā pārbaudiet <strong>More</strong>, ja cilne nav redzama. Atkārtoti atverot Android lietotni, varat izvēlēties, kurp doties, kamēr Nessie pārbauda, vai esat pierakstījies. Pieskarieties nesen izmantotam kanālam. Tas atvērsies, kad Nessie apstiprinās, ka jums joprojām ir piekļuve.",
+        "Atverot savas komandas Nessie adresi, sākat sadaļā <strong>Channels</strong>. Izmantojiet navigāciju kreisajā pusē datorā vai cilnes apakšā tālrunī, lai pārvietotos starp apgabaliem. Tālruņa pārlūkprogrammā pārbaudiet <strong>More</strong>, ja cilne nav redzama.",
         "Atgriezieties sadaļā <strong>Channels</strong>, lai <conversations>turpinātu sarunu</conversations>, atveriet <strong>Projects</strong>, lai <projects>atrastu projektu</projects>, vai atveriet <strong>Docs</strong>, lai <documents>atrastu failu</documents>.",
         "Izmantojiet <strong>Recent channels</strong>, lai atgrieztos pie apmeklētas sarunas. Datorā izmantojiet augšējās joslas <strong>Back</strong> un <strong>Forward</strong>, lai atkārtotu iepriekš apmeklēto vietu secību."
       ]
@@ -46,6 +46,18 @@
       "text": [
         "Meklējiet <docs>Nessie dokumentācijā</docs> darbības konkrētam uzdevumam. Lai ziņotu par problēmu vai ieteiktu uzlabojumu, atveriet konta izvēlni un izvēlieties <strong>Send feedback</strong>. Tālrunī konta izvēlni atrodiet <strong>Channels</strong> augšdaļā.",
         "Varat arī saviem vārdiem jautāt jebkuram aģentam, piemēram, “Kā pievienot kolēģi?”. Tas atrod darbības šajā dokumentācijā un pievieno lapas saiti. Sakiet “Aizved mani turp”, un tas atvērs lapu jūsu vietā."
+      ]
+    },
+    "phoneApps": {
+      "title": "Tālruņa lietotnes",
+      "items": [
+        "Pēc atjaunināšanas uz jaunajām tālruņa lietotnēm visi vēlreiz pierakstās. Arī lietotnes dzēšana un pārinstalēšana jūs izraksta.",
+        "Vienā tālrunī var būt līdz sešiem kontiem; tos pievieno un pārslēdz konta izvēlnē. Izrakstoties no tālruņa tiek noņemti šī konta saglabātie dati un paziņojumi.",
+        "Lietotnes glabā tērzēšanu, projektu, biļešu, dokumentu, tabulu, paneļu, klientu sarakstu un Ģimenes kopiju, tāpēc ekrāni atveras uzreiz un pēc tam atjauninās.",
+        "Tās neglabā administrēšanas lapu, Finanšu, pievienotā pasta, brīdinājumu, paroļu, Ģimenes drošības ekrānu un meklēšanas rezultātu kopijas.",
+        "Dev saglabā jūsu atvērtās sesijas. T3 Code sesiju var lasīt arī tad, kad tās dators ir izslēgts.",
+        "Administrēšanai un Jūsu iestatījumiem ir tās pašas lapas kā tīmekļa lietotnē; redzamais atkarīgs no jūsu lomas. Saites uz Nessie lapām aģenta atbildē vai kartītē atveras lietotnē. Kopīgotas saites un publiskas veidlapas atveras pārlūkā.",
+        "Lai ziņotu par problēmu, sakratiet tālruni vai planšetdatoru. Tiek atvērtas atsauksmes ar pievienotu ekrāna attēlu, ko pirms nosūtīšanas varat noņemt. Nekas nenotiek, kamēr ekrānā ir parole vai atslēga."
       ]
     }
   }

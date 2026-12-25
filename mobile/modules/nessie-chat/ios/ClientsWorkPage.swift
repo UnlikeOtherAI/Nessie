@@ -6,6 +6,13 @@ func workText(_ key: String, _ values: [String: String] = [:]) -> String {
   }
 }
 
+/// `key_one`, `key_few` or `key_other` for a count, in the language the app speaks.
+func workCount(_ key: String, _ count: Int) -> String {
+  let language = chatLocale().language.languageCode?.identifier
+  let form = count == 1 ? "_one" : language == "cs" && (2...4).contains(count) ? "_few" : "_other"
+  return workText(key + form, ["count": count.formatted(.number.locale(chatLocale()))])
+}
+
 func workSegment(_ value: String) -> String {
   ClientsLink.segment(value)
 }
@@ -49,7 +56,7 @@ struct ClientsWorkPage: View {
         WorkTaskDetail(api: api, route: location, navigate: navigate)
       }
     }
-    .id(ObjectIdentifier(api).debugDescription + location.path)
+    .id(ObjectIdentifier(api.drafts).debugDescription + location.path)
   }
 }
 
@@ -59,31 +66,44 @@ struct WorkRead<Content: View>: View {
   let api: ChatAPI
   let path: String
   var errorKey = "tasks.loadFailed"
+  /// What stands in for the content when a refusal means this is something else.
+  var otherwise: (Error) -> AnyView? = { _ in nil }
   @ViewBuilder let content: (ChatValue) -> Content
   @State private var result: (ClientsReadKey, Result<ChatValue, Error>)?
 
   var body: some View {
     let key = ClientsReadKey(grant: ClientsGrant(api), query: ["path": path])
-    if let result, result.0 == key {
-      switch result.1 {
-      case .success(let value): content(value)
-      case .failure:
-        VStack(alignment: .leading) {
-          Text(workText(errorKey))
-          Button(workText("common.retry")) { self.result = nil }
-        }
-      }
-    } else {
-      ProgressView(workText("common.loading"))
-        .task(id: key) {
-          do {
-            let value = try await api.get(path)
-            try Task.checkCancellation()
-            if api.isActive { result = (key, .success(value)) }
-          } catch {
-            if !Task.isCancelled && api.isActive { result = (key, .failure(error)) }
+    let cached = api.cachedGet(path)
+    Group {
+      if let result, result.0 == key {
+        switch result.1 {
+        case .success(let value): content(value)
+        case .failure(let error):
+          if let other = otherwise(error) {
+            other
+          } else if let cached {
+            content(cached)
+          } else {
+            VStack(alignment: .leading) {
+              Text(workText(errorKey))
+              Button(workText("common.retry")) { self.result = nil }
+            }
           }
         }
+      } else if let cached {
+        content(cached)
+      } else {
+        ProgressView(workText("common.loading"))
+      }
+    }
+    .task(id: key) {
+      do {
+        let value = try await api.get(path, forceNetwork: true)
+        try Task.checkCancellation()
+        if api.isActive { result = (key, .success(value)) }
+      } catch {
+        if !Task.isCancelled && api.isActive { result = (key, .failure(error)) }
+      }
     }
   }
 }

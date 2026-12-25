@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { createMcpSecretResolver, devT3Connection } from '@nessie/mcp-manage'
-import { verifiedDevEnvironmentMachine } from '@nessie/executor-manage'
+import { verifiedDevEnvironmentMachines } from '@nessie/executor-manage'
 import { recordAgentSteeringNotice } from './dev-session-steering-notice.js'
 import { getTask } from './tasks.js'
 import type { RouteDeps } from '../routes/types.js'
@@ -133,9 +133,10 @@ export async function resolveAuthorizedT3Link(
     take: 20,
   })
   const scope = { organizationId: actor.tenant.organizationId, teamId }
-  const verified = await Promise.all(envs.map(async env => env.instanceId
-    && await verifiedDevEnvironmentMachine(deps.prisma, scope, env.instanceId, machineId) ? env : null))
-  const envById = new Map(verified.flatMap(env => env ? [[env.id, env] as const] : []))
+  const verifiedMap = await verifiedDevEnvironmentMachines(deps.prisma, scope,
+    envs.flatMap(env => env.instanceId ? [{ instanceId: env.instanceId, expectedId: machineId }] : []))
+  const envById = new Map(envs.flatMap(env => env.instanceId && verifiedMap.get(env.instanceId) === machineId
+    ? [[env.id, env] as const] : []))
   if (!envById.size) return null
   const link = await deps.prisma.devThreadLink.findFirst({
     where: {

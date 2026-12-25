@@ -167,7 +167,7 @@
     "after": [
       "Dërgimi ndalet nëse Nessie ka regjistruar se një marrës është çregjistruar nga të gjitha buletinet e ekipit ose se adresa e tij është përgjithmonë e pavlefshme.",
       "Fjalët nuk janë të sakta? <strong>Ktheje te agjenti…</strong> me një shënim. Agjenti e lexon me <strong>Read The Outbox</strong> dhe kthen një rishkrim të shënuar <strong>Rishkruar</strong>.",
-      "Dëshmia është e gabuar, si rreshti ose kompania e gabuar? Një rishkrim ndryshon subjektin, tekstin dhe arsyen. Për ta zëvendësuar dëshminë, shtypni <strong>Kapërce</strong> dhe kërkojini agjentit një zëvendësim në një kërkesë të re. Kërkojini të emërtojë mesazhin e vjetër në arsyen e tij. Kërkesa e vjetër e mban tashmë atë adresë dhe drafti i vjetër mbetet te <strong>Kapërcyer</strong>.",
+      "Dëshmia është e gabuar, si rreshti ose kompania e gabuar? Një rishkrim ndryshon subjektin, tekstin dhe arsyen. Për ta zëvendësuar dëshminë, shtypni <strong>Mos dërgo</strong> dhe kërkojini agjentit një zëvendësim në një kërkesë të re. Kërkojini të emërtojë mesazhin e vjetër në arsyen e tij. Kërkesa e vjetër e mban tashmë atë adresë dhe drafti i vjetër mbetet te <strong>Nuk do të dërgohen</strong>.",
       "Kur klienti përgjigjet, hapni bisedën e tij te <strong>Klientët</strong> për të <followUp>përgatitur ndjekjen tuaj në Kutinë dalëse</followUp>."
     ],
     "figure": {

@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import { catalogs } from './support/catalogs.js'
 import type { Language } from '../src/i18n/languages.js'
-import { INTEGRATIONS } from '../src/pages/admin/integrations/integrations.js'
+import { INTEGRATIONS } from '../src/components/features/apps/integrations.js'
 
 const languages: Language[] = ['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es']
 

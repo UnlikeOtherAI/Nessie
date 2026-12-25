@@ -1,5 +1,5 @@
 import '../setup/agent-create.css'
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AgentRecord } from '../../../../lib/api-client'
 import { useTabParam } from '../../../../navigation/useTabParam'
@@ -49,7 +49,7 @@ type NewAgentFlowProps = {
  * The mode a person lands on is the one they last used
  * (docs/plans/2026-10-05-agent-setup-modes.md).
  */
-export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
+export function useNewAgentFlow(onCreated: NewAgentFlowProps['onCreated']) {
   const { t } = useTranslation('agentPage')
   const { t: setupT } = useTranslation('agentSetup')
   const isOrganizationAdmin = useIsOrganizationAdmin()
@@ -89,15 +89,25 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
   const started = assistant.chat.messages.length > 0
     || Boolean(form.state.name.trim() || form.state.systemPrompt.trim())
 
+  const pending = useRef(false)
   const create = () => {
+    if (pending.current || form.blocker !== null || form.isCreating) return
+    pending.current = true
     void form.create().then((agent) => {
-      if (!agent) return
+      if (!agent) { pending.current = false; return }
       // The next New agent starts with no conversation, as it starts with no form.
       assistant.clearConversation()
       onCreated(agent)
     })
   }
 
+  return { t, setupT, isOrganizationAdmin, mode, selectMode, form, assistant, webTools, dispatch,
+    modelOptionsOpen, setModelOptionsOpen, describe, startOver, started, create }
+}
+
+export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
+  const { t, setupT, isOrganizationAdmin, mode, selectMode, form, assistant, webTools, dispatch,
+    modelOptionsOpen, setModelOptionsOpen, describe, startOver, started, create } = useNewAgentFlow(onCreated)
   // The one thing this page makes. What is still missing is said on the
   // button itself, not in a strip that appears and disappears above the form.
   const actions: PageHeaderAction[] = [

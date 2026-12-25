@@ -24,6 +24,7 @@ import { NessieRecruitError } from './errors.js'
 import { recruitAccessOffers } from './access.js'
 import { listOfferedRecruits, resolveOfferedRecruit, type OfferedRecruit } from './offered.js'
 import { readPackageSkillPublication } from './publication.js'
+import { findNessieRecruit } from './registry.js'
 import { findHiredRecruitAgent, readNessieRecruitSetup, type NessieRecruitSetupDeps } from './setup.js'
 
 /*
@@ -183,6 +184,12 @@ export const hireNessieRecruit = async (
       uploaderId: actor.actor.actorId,
     })
   } else {
+    // What the definition that ships says of the hire, read by key like its
+    // access: the team's people may each chat with it one to one
+    // (docs/standards/agent-member-conversations.md). An admin can change it.
+    if (findNessieRecruit(recruit.key)?.memberConversations) {
+      await prisma.agent.update({ data: { memberConversations: true }, where: { id: lead.id } })
+    }
     await givePackagePortraits(prisma, deps, actor, {
       agents: created, key: recruit.key, leadId: lead.id, teamId: place.teamId,
     })

@@ -1,8 +1,10 @@
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import {
+  agentHoursState,
   MemberAgentHoursSchema,
   MemberAllowedAgentsSchema,
+  OwnAgentHoursSchema,
   UpdateMemberAgentHoursBodySchema,
   UpdateMemberAllowedAgentsBodySchema,
   type AuthorizedActionContext,
@@ -27,6 +29,8 @@ import type { RouteDeps } from './types.js'
  *
  * - `GET|PUT /api/v1/identity/people/:userId/agent-hours`: when the member's agents
  *   answer; `hours: null` is always.
+ * - `GET /api/v1/identity/me/agent-hours`: the caller's own hours and whether their
+ *   agents answer now, so a screen can say when they are back.
  * - `GET|PUT /api/v1/identity/people/:userId/allowed-agents`: the agents a supervised
  *   member may use; empty is every agent. A list is kept when supervision is
  *   turned off and applies again when it is turned back on.
@@ -53,6 +57,18 @@ export const registerMemberAgentHoursRoutes = (
 
   const targetOf = (actorContext: AuthorizedActionContext, userId: string) => ({
     organizationId: actorContext.tenant.organizationId, teamId: selectedTeamIdOf(actorContext.tenant), userId,
+  })
+
+  // A member reads what applies to themselves, never what to change: without
+  // it they learn their agents are away only by writing to one.
+  app.get('/api/v1/identity/me/agent-hours', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) return reply
+    const { hours } = await readMemberAgentRules(prisma, targetOf(actorContext, actorContext.actor.actorId))
+    const state = hours ? agentHoursState(hours, new Date()) : { open: true as const }
+    return createApiResponse(OwnAgentHoursSchema.parse({
+      hours, open: state.open, reopens: state.open ? null : state.reopens,
+    }))
   })
 
   app.get('/api/v1/identity/people/:userId/agent-hours', async (request, reply) => {

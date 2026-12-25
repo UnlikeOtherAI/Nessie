@@ -9,6 +9,8 @@ import {
 import { z } from 'zod'
 import { SiteAgentCapabilitySchema, SiteAgentPublicationContextSchema } from '@nessie/schemas'
 
+import { isScreenlessSiteAgentPage } from './site-agent-capability-access.js'
+
 export const SITE_AGENT_PROCEDURE_SAFE_PROBABILITY = 0.99
 const REVIEW_TIMEOUT_MS = 10_000
 const REVIEW_MODEL = 'typesafe-ai/jev'
@@ -24,14 +26,15 @@ const PageSchema = z.object({
   toolNames: z.array(z.string().min(1).max(120)).max(100),
   evidence: z.object({
     title: z.string().min(1).max(240).refine((value) => value.trim().length > 0),
-    text: z.string().min(1).max(20_000).refine((value) => value.trim().length > 0),
+    text: z.string().max(20_000),
     tools: z.array(z.object({
       name: z.string().min(1).max(120), description: z.string().max(1_000),
       inputSchema: z.record(z.unknown()).optional(),
     }).strict()).max(100),
     capabilities: z.array(SiteAgentCapabilitySchema).max(64).optional(),
     context: SiteAgentPublicationContextSchema,
-  }).strict(),
+  }).strict().refine((evidence) => evidence.text.trim().length > 0 || isScreenlessSiteAgentPage(evidence.tools),
+    'A page that can be read must supply its text'),
 }).strict()
 const CandidateSchema = z.string().min(1).max(4_000).refine((value) => value.trim().length > 0)
 const InputSchema = z.object({ candidate: CandidateSchema, page: PageSchema }).strict()

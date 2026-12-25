@@ -35,7 +35,8 @@ export function LiveVerificationAuthority({ path, settings, agents, standaloneMe
           <Input type="url" value={pullRequestUrl} onChange={event => setPullRequestUrl(event.target.value)} />
         </FormField>
         <FormField label={t('verification.merged')} required>
-          <Input value={mergedSha} maxLength={40} spellCheck={false} onChange={event => setMergedSha(event.target.value)} />
+          <Input value={mergedSha} maxLength={40} spellCheck={false}
+            onChange={event => setMergedSha(event.target.value)} />
         </FormField>
         <div><button className="admin-button admin-button-secondary" type="submit"
           disabled={!pullRequestUrl || !/^[a-f0-9]{40}$/iu.test(mergedSha.trim()) || save.isPending}>
@@ -54,7 +55,8 @@ export function LiveVerificationAuthority({ path, settings, agents, standaloneMe
         <FormField label={t('verification.authority.tester')} required>
           <Select value={agentId} onChange={event => setAgentId(event.target.value)}>
             <option value="">{t('verification.none')}</option>
-            {agents.filter(agent => agent.id !== writerAgentId).map(agent => <option key={agent.id} value={agent.id}>{agent.name}</option>)}
+            {agents.filter(agent => agent.id !== writerAgentId).map(agent =>
+              <option key={agent.id} value={agent.id}>{agent.name}</option>)}
           </Select>
         </FormField>
         <div className="flex flex-wrap gap-2">

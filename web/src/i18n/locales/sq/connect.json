@@ -8,7 +8,7 @@
     "heading": "Adresa",
     "intro": "Për Claude dhe klientë të tjerë të personalizuar, përdorni adresën e përgjithshme MCP.",
     "summary": "Për një aplikacion AI që mbështet MCP në distancë me OAuth, kopjoni këtë adresë. Nessie hap një ekran hyrjeje dhe miratimi që tregon aplikacionin dhe vendin ku do të ktheheni.",
-    "apiAddress": "Mund të përdorni edhe <code>{{apiEndpoint}}</code>. Për një vendosje ndërmarrjeje, kopjoni adresën e serverit te <strong>Cilësimet tuaja › Siguria › Nessie MCP</strong>."
+    "apiAddress": "Mund të përdorni edhe <code>{{apiEndpoint}}</code>. Kur e strehoni vetë, kopjoni adresën e serverit te <strong>Cilësimet tuaja › Siguria › Nessie MCP</strong>."
   },
   "chatgpt": {
     "scope": "Hyni me llogarinë tuaj të zakonshme në Nessie, zgjidhni një ekip dhe kontrolloni lejet që i jepni ChatGPT. Brenda atij ekipi mund t’i kërkoni të gjejë një projekt, të përditësojë një kërkesë, të shfaqë listën e dokumenteve dhe t’i lexojë, të krijojë ose të redaktojë një draft dokumenti, të redaktojë një fletëllogaritëse, të gjejë të dhënat e një klienti, të lexojë mesazhet hyrëse nga klientët ose të përgatisë një variant paraprak të buletinit. Mund të përgatisni gjithashtu një mesazh vijues në kutinë dalëse ose të kërkoni një kanal apo një numër telefoni që ekipi e përdor tashmë.",

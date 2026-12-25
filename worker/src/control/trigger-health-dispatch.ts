@@ -283,12 +283,14 @@ async function resolveWorkflowCircuitRecipient(deps: TriggerHealthDispatchDeps,
   for (const proof of candidates) {
     const user = await deps.prisma.user.findUnique({ where: { uoaSub: proof.subject }, select: { id: true } })
     if (!user) continue
-    const decision = await deps.humanAuthorityAdmission!({ organizationId: context.organizationId, teamId, userId: user.id,
+    const decision = await deps.humanAuthorityAdmission!({
+      organizationId: context.organizationId, teamId, userId: user.id,
       uoaIdentity: { subject: proof.subject, organizationId: externalOrgId, teamId: team.externalTeamId,
         tokenVersion: proof.tokenVersion, assuranceCredentialId: proof.id } })
     if (decision.status === 'unavailable') throw new HumanAuthorityDeferredError('unavailable')
     if (decision.status !== 'allowed' || decision.entitlements.kind !== 'uoa'
-      || !decision.entitlements.teamIds.includes(teamId) || !isAdminRole(decision.entitlements.organizationRole)) continue
+      || !decision.entitlements.teamIds.includes(teamId)
+      || !isAdminRole(decision.entitlements.organizationRole)) continue
     if (!decision.recheckBy || decision.recheckBy.getTime() <= Date.now()) throw new HumanAuthorityDeferredError('unavailable')
     return user.id
   }
@@ -342,7 +344,9 @@ export const handleTriggerHealthAlert = async (
   // finds a different eligible person.
   const circuitAlertId = createHash('sha256').update(eventKey).digest('hex').slice(0, 32)
     .replace(/^(........)(....).(...).(...)(............)$/u, '$1-$2-8$3-a$4-$5')
-  if (payload.scheduledFailure && await deps.prisma.userAlert.findUnique({ where: { id: circuitAlertId }, select: { id: true } })) {
+  if (payload.scheduledFailure && await deps.prisma.userAlert.findUnique({
+    where: { id: circuitAlertId }, select: { id: true }
+  })) {
     return summary
   }
   const defer = () => new QueueRetryAfterError('Waiting for a workflow trigger alert recipient.', 5 * 60_000)
@@ -361,7 +365,9 @@ export const handleTriggerHealthAlert = async (
     data: recipientIds.map((userId) => ({
       eventKey,
       kind: 'trigger_health' as const,
-      ...(payload.scheduledFailure ? { id: circuitAlertId, metadata: { scheduledFailure: payload.scheduledFailure } } : {}),
+      ...(payload.scheduledFailure ? {
+        id: circuitAlertId, metadata: { scheduledFailure: payload.scheduledFailure }
+      } : {}),
       organizationId: context.organizationId,
       triggerId: payload.triggerId,
       ...(recipients.commsEndpointId ? { commsEndpointId: recipients.commsEndpointId } : {}),

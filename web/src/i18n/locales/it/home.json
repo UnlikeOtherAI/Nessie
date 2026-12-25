@@ -200,7 +200,7 @@
       },
       "host": {
         "title": "Fallo girare dove devono stare i tuoi dati.",
-        "text": "I clienti enterprise possono eseguire la piattaforma Nessie sull’infrastruttura della propria organizzazione, configurata e supportata dal nostro team. Installa Nessie Computer per collegare la tua macchina."
+        "text": "Scegli Nessie Cloud o esegui la piattaforma completa sui tuoi server."
       }
     },
     "panel": {
@@ -258,14 +258,14 @@
           "files": "File · il tuo bucket di archiviazione",
           "models": "Modelli · i tuoi account AI"
         },
-        "free": "Configurato e supportato dal team Nessie"
+        "free": "Tutte le funzionalità, utenti e agenti illimitati"
       }
     }
   },
   "pricing": {
     "kicker": "Prezzi",
-    "title": "Prezzi semplici che crescono con il tuo team.",
-    "text": "Paghi per persona e per lo spazio che usi. I dipendenti AI non occupano un posto: possono usare i tuoi account AI o i crediti Nessie.",
+    "title": "Scegli dove eseguire Nessie.",
+    "text": "Nessie Cloud lo gestiamo noi per te. Con il self-hosting, ti occupi tu di server, aggiornamenti e backup.",
     "plan": {
       "name": "Nessie Cloud",
       "price": {
@@ -284,11 +284,6 @@
         "Approvazioni, registro di audit e registro dei costi"
       ],
       "cta": "Richiedi un invito"
-    },
-    "selfHost": {
-      "title": "Hosting per aziende",
-      "text": "I clienti enterprise possono eseguire la piattaforma Nessie sulla propria infrastruttura; la configuriamo e la supportiamo insieme a loro. Scrivi a <email/> per organizzarla. Per collegare la tua macchina, installa Nessie Computer.",
-      "cta": "Contattaci per l’hosting enterprise"
     },
     "byo": {
       "title": "Porta i tuoi account AI",
@@ -310,7 +305,7 @@
       },
       {
         "value": "A tua scelta",
-        "label": "dell’infrastruttura per l’hosting aziendale"
+        "label": "del fornitore di hosting"
       }
     ]
   },
@@ -370,7 +365,7 @@
       "data": {
         "label": "dati",
         "value": "Realizzato in UE",
-        "detail": "Hosting aziendale sulla tua infrastruttura"
+        "detail": "Ospita Nessie sulla tua infrastruttura"
       }
     }
   },

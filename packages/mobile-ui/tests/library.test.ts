@@ -7,6 +7,7 @@ import { monthGrid } from '../src/inputs/calendar'
 import { avatarInitials, avatarTone } from '../src/marks/avatar'
 import { applyPalette, parseColor, schemeForSurface, withAlpha } from '../src/theme/color'
 import { defaultStrings, formatPage } from '../src/theme/strings'
+import { scaleType } from '../src/theme/text-scale'
 import type { Palette } from '../src/theme/tokens.generated'
 
 const require = createRequire(import.meta.url)
@@ -37,6 +38,16 @@ test('host colours replace roles and switch the scheme', () => {
   assert.equal(palette.accent, '#ff0000')
   assert.equal(palette.ink, '#0b1120')
   assert.equal(base.surface, '#ffffff')
+})
+
+test('letters and lines grow together at the text size of the person', () => {
+  const type = { body: { fontSize: 16, lineHeight: 22, fontWeight: '400' }, mono: {
+    fontSize: 13, lineHeight: 18, fontWeight: '400', fontFamily: 'Menlo',
+  } } as const
+  assert.equal(scaleType(type, 1), type)
+  assert.deepEqual(scaleType(type, 1.125).body, { fontSize: 18, lineHeight: 24.75, fontWeight: '400' })
+  assert.deepEqual(scaleType(type, 0.875).body.fontSize, 14)
+  assert.equal(scaleType(type, 0.875).mono.fontFamily, 'Menlo')
 })
 
 test('the page string takes both numbers', () => {

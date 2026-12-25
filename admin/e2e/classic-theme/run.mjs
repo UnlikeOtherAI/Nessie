@@ -158,6 +158,24 @@ try {
           await page.locator('.sidebar-menu:visible').first().waitFor()
           if (name === 'clients-menu') await page.locator('.sidebar-menu-retry:visible').first().waitFor()
           await shot(name)
+          if (name === 'channels-menu') {
+            const list = page.locator('.admin-sidebar-nav:visible').first()
+            for (const [colorScheme, background] of [
+              ['dark', 'rgb(28, 29, 33)'], ['light', 'rgb(255, 255, 255)'],
+            ]) {
+              await page.emulateMedia({ colorScheme })
+              if (phase === 'after') {
+                await page.waitForFunction(({ colorScheme, background }) => {
+                  const list = document.querySelector('.admin-sidebar-nav')
+                  return document.documentElement.dataset.deviceAppearance === colorScheme
+                    && list && getComputedStyle(list).backgroundColor === background
+                }, { colorScheme, background })
+                const palette = await list.evaluate(readPalette)
+                assert(contrast(palette['--tx2'], background) >= 4.5, `${colorScheme} navigation text AA`)
+              }
+              await shot(`${name}-${colorScheme}`)
+            }
+          }
         }
       }
       assert.deepEqual(errors, [], `${device}: no browser errors`)

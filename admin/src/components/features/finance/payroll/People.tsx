@@ -2,6 +2,8 @@ import { Section } from '../../../shared/PageBody'
 import { PayrollTimeDoorway } from '../payroll-time/PayrollTimePage'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { useFinancePageActions } from '../useFinancePageActions'
+import { FinanceMobileDisclosure } from '../FinanceMobileDisclosure'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useTabParam } from '../../../../navigation/useTabParam'
 import { payrollPath, personPath } from '../../../../facades/finance-payroll/api'
@@ -44,6 +46,10 @@ export function PayrollPeople({ session, person, adding = false }: { session: Pa
   const roster = useFullTeamRoster(session.home.teamId, 'ACTIVE', !!person?.uoaSubject)
   const names = new Map(roster.data?.map(member => [member.uoaSub, member.displayName || member.email]))
   const [recipient, setRecipient] = useState<string | null>(null)
+  const peopleActions = useFinancePageActions(canAdd ? [
+    { id: 'add', priority: 1, primary: true, label: t('addPerson'), onSelect: () => { void open(list + '/new') } },
+    { id: 'import', label: t('importPeople'), priority: 2, onSelect: () => { void open(list + '/import') } },
+  ] : [])
   if (adding) return <PayrollPage title={t('addPerson')} back={list}>
     {canAdd && !session.home.employers.length ? <EmployerDoorway /> : canAdd ? <CommandForm session={session} submit={t('addPerson')}
       make={form => ({ action: 'employee', employerId: stringField(form, 'employerId'), employeeNumber: stringField(form, 'number'),
@@ -60,13 +66,14 @@ export function PayrollPeople({ session, person, adding = false }: { session: Pa
   const people = session.home.employees.filter(p => [p.employeeNumber, p.payslipName]
     .some(value => value?.toLocaleLowerCase().includes(needle)))
   const singleEmployer = people.length > 0 && session.home.employers.some(e => people.every(p => p.employerId === e.id))
-  if (!person) return <PayrollPage title={t('people')} back="/finance" actions={canAdd ? [{
-    id: 'add', priority: 1, primary: true, label: t('addPerson'), onSelect: () => { void open(list + '/new') },
-  }, { id: 'import', label: t('importPeople'), priority: 2, onSelect: () => { void open(list + '/import') } }] : []}>
+  if (!person) return <PayrollPage title={t('people')} back="/finance" actions={peopleActions}>
     <StaffPayrollDetails session={session} />
-    <Field label={t('searchNumber')}><input className={control} value={search}
-      onChange={e => setSearch(e.target.value)} type="search" /></Field>
-    <DataTable label={t('people')} expandable={false} rows={people}
+    <FinanceMobileDisclosure label={t('searchNumber')} detail={search.trim()}>
+      <Field label={t('searchNumber')}><input className={control} value={search}
+        onChange={e => setSearch(e.target.value)} type="search" /></Field>
+    </FinanceMobileDisclosure>
+    <DataTable label={t('people')} expandable={false} rows={people} stackBelowSm viewportClassName="finance-table"
+      rowActionLabel={payrollPersonLabel}
       rowKey={p => p.id} onRowClick={p => { void open(personPath(p.id)) }} columns={[
         { key: 'number', header: t('personAndNumber'), render: p => payrollPersonLabel(p) },
         { key: 'contract', header: t('jobTitle'), render: p => p.terms.find(term => !term.superseded)?.jobTitle ??

@@ -104,7 +104,10 @@ export class PgQueueProvider implements QueueProvider {
           AND status = 'processing'
       `,
       [claim.id, claim.attempt],
-    )
+    ).catch((error: unknown) => {
+      captureNodeFault(error, { component: 'runtime', phase: 'queue', faultCode: 'ack_failed' })
+      throw error
+    })
 
     return this.settled('acknowledge', claim, result.rowCount ?? 0)
   }
@@ -113,29 +116,29 @@ export class PgQueueProvider implements QueueProvider {
   // statement, so another process claims a job a drain released at once, and a
   // delayed retry re-arms every subscriber's due timer.
   //
-  // A typed disposition is applied through its legacy equivalent
-  // (`legacyNackArguments`) until the queue gives `release` and `defer` their
-  // own semantics.
+  // Preserve the monotonic attempt fence. A planned hand-back restores the
+  // slot by moving the limit, including on the last allowed attempt.
   async nack(
     claim: QueueJobClaim,
     disposition?: string | QueueNackDisposition,
-    legacyOptions: { retryAfterMs?: number } = {},
+    legacyOptions: { retryAfterMs?: number; reportDeadLetter?: boolean } = {},
   ): Promise<boolean> {
     const { options, reason } = typeof disposition === 'object'
       ? legacyNackArguments(disposition)
       : { options: legacyOptions, reason: disposition }
     const retryAfterMs = Math.max(0, Math.trunc(options.retryAfterMs ?? 0))
+    const restoreSlot = retryAfterMs > 0 || (typeof disposition === 'object' && disposition.kind === 'release')
     const result = await this.pool.query(
       `
         UPDATE queue_jobs
         SET
           status = CASE
-            WHEN $4 > 0 THEN 'pending'
+            WHEN $6::boolean THEN 'pending'
             WHEN attempt >= max_attempts THEN 'dead'
             ELSE 'pending'
           END,
           max_attempts = CASE
-            WHEN $4 > 0 THEN max_attempts + 1
+            WHEN $6::boolean THEN max_attempts + 1
             ELSE max_attempts
           END,
           error_message = $3,
@@ -150,12 +153,12 @@ export class PgQueueProvider implements QueueProvider {
           AND status = 'processing'
         RETURNING status, pg_notify($5, topic)
       `,
-      [claim.id, claim.attempt, reason ?? null, retryAfterMs, QUEUE_NOTIFY_CHANNEL],
+      [claim.id, claim.attempt, reason ?? null, retryAfterMs, QUEUE_NOTIFY_CHANNEL, restoreSlot],
     ).catch((error: unknown) => {
       captureNodeFault(error, { component: 'runtime', phase: 'queue', faultCode: 'nack_failed' })
       throw error
     })
-    if (result.rows[0]?.status === 'dead') {
+    if (result.rows[0]?.status === 'dead' && legacyOptions.reportDeadLetter !== false) {
       captureNodeFault(new Error('Queue job exhausted its attempts'), {
         component: 'runtime', phase: 'queue', faultCode: 'job_dead_lettered',
       })
@@ -184,7 +187,14 @@ export class PgQueueProvider implements QueueProvider {
         [claim.id],
       )
       .then((result) => result.rows[0])
-      .catch(() => undefined)
+      .catch((error: unknown) => {
+        captureNodeFault(error, { component: 'runtime', phase: 'queue', faultCode: 'settlement_lookup_failed' })
+        return null
+      })
+    if (observed === null) {
+      logQueueError('Could not look up the current claim after a refused queue settlement.')
+      return false
+    }
 
     // Only a row that a successor now holds says anything about concurrent
     // execution. A row that is gone was swept or deleted, and saying "alongside

@@ -1,14 +1,17 @@
 import Combine
 import Network
+import NessieUI
 import SwiftUI
 
 /// The Channels tab's data, live: one read of everything the menu shows, refreshed
 /// over the home's own event stream and whenever the app comes back.
 @MainActor
 final class ChannelsHomeStore: ObservableObject {
-  @Published private(set) var data: ChannelsHomeData?
+  @Published var data: ChannelsHomeData?
   @Published private(set) var menu: ChannelsHomeMenu?
   @Published private(set) var problem: String?
+  /// Why something the list was asked to change was refused, said once and then gone.
+  @Published var toast: NessieToast?
   @Published private(set) var recents: [RecentChannel] = []
   @Published private(set) var api: ChatAPI?
   @Published private(set) var cachedBar: ChannelsHomeData.Bar?
@@ -24,11 +27,11 @@ final class ChannelsHomeStore: ObservableObject {
       compose()
     }
   }
+  var tree = ChannelsTreeState()
   /// What the menu column draws; each composition is a new revision.
   let column = MenuColumnState()
   private(set) var cachedScope: (endpoint: String, userID: String, organizationID: String, teamID: String)
   var pendingDestination: ChannelsHomeData.Destination?
-  var pendingWebPath: String?
   private var pages: [String: ChatAPI] = [:]
   private var events: Task<Void, Never>?
   private var readiness: Task<Void, Never>?
@@ -52,8 +55,9 @@ final class ChannelsHomeStore: ObservableObject {
     candidateIDs = Set(data?.availabilityCandidates.map(\.id) ?? [])
     collapsed = Set(UserDefaults.standard.stringArray(forKey: "nessie.channels.collapsed." + scope) ?? [])
     expandedInbox = Set(UserDefaults.standard.stringArray(forKey: "nessie.channels.expandedInbox." + scope) ?? [])
-    recents = readRecents()
+    recents = RecentChannel.saved(scope: scope)
     observeCredentials(of: api)
+    restoreTree()
     if data != nil {
       compose()
     } else if let disk = ChannelsHomeCache.shared.load(
@@ -70,7 +74,7 @@ final class ChannelsHomeStore: ObservableObject {
     mailOrder = UserDefaults.standard.stringArray(forKey: "nessie.channels.mailOrder." + cached.scope) ?? []
     collapsed = Set(UserDefaults.standard.stringArray(forKey: "nessie.channels.collapsed." + cached.scope) ?? [])
     expandedInbox = Set(UserDefaults.standard.stringArray(forKey: "nessie.channels.expandedInbox." + cached.scope) ?? [])
-    recents = readRecents()
+    recents = RecentChannel.saved(scope: scope)
     applyCached(cached)
   }
 
@@ -93,9 +97,10 @@ final class ChannelsHomeStore: ObservableObject {
     self.api = api
     cachedScope = (api.endpoint.absoluteString, api.userID, api.drafts.scope.organization, api.teamID)
     observeCredentials(of: api)
+    restoreTree()
   }
 
-  private var scope: String {
+  var scope: String {
     [cachedScope.userID, cachedScope.organizationID, cachedScope.teamID].joined(separator: ":")
   }
 
@@ -289,20 +294,6 @@ final class ChannelsHomeStore: ObservableObject {
     compose()
   }
 
-  /// Star or unstar as the conversation's own bar does: a favourite, with an older preference
-  /// entry for the same item cleared on unstar.
-  func setStar(type: String, id: String, room: String?, on: Bool) async {
-    guard let api, api.isActive, let data else { return }
-    let starred = data.me["user"]["preferences"]["starred"].items
-    let same: (ChatValue) -> Bool = { ($0["type"].text == type && $0.id == id) || (room != nil && $0.id == room) }
-    if !on, starred.contains(where: same) {
-      let kept = starred.filter { !same($0) }.map { ["type": $0["type"].text, "id": $0.id] }
-      _ = try? await api.get("/api/auth/me/preferences", "PATCH", ["starred": kept])
-    }
-    _ = try? await api.page("/api/v1/messaging/favorites/" + type + "/" + id, on ? "PUT" : "DELETE")
-    await reload()
-  }
-
   func stop() {
     if let mailMutationObserver {
       NotificationCenter.default.removeObserver(mailMutationObserver)
@@ -322,11 +313,11 @@ final class ChannelsHomeStore: ObservableObject {
     candidateIDs = []
     pending?.cancel()
     pendingDestination = nil
-    pendingWebPath = nil
     for page in pages.values { page.retire() }
     pages = [:]
     // Nothing from the last sign-in or team stays on screen.
     data = nil
+    tree.branches = [:]
     cachedBar = nil
     menu = nil
     problem = nil
@@ -349,15 +340,8 @@ final class ChannelsHomeStore: ObservableObject {
       cachedBar = nil
       problem = nil
       compose()
-      if let currentMenu = menu {
-        ChannelsHomeCache.shared.save(CachedChannelsHome.from(
-          data: fresh, menu: currentMenu,
-          scope: CachedHomeScope(
-            endpoint: api.endpoint.absoluteString, userID: api.userID,
-            organizationID: api.organizationID, teamID: api.teamID
-          )
-        ))
-      }
+      Task { [weak self] in await self?.refreshTree() }
+      saveForLaunch(fresh, api)
       // An agent that has just appeared is asked about at once, not at the next round.
       if candidates != candidateIDs {
         availabilityRequest = UUID()
@@ -370,6 +354,11 @@ final class ChannelsHomeStore: ObservableObject {
     } catch is CancellationError {
     } catch {
       guard api.isActive, !Task.isCancelled else { return }
+      let status = (error as? ChatFailure)?.status ?? 0
+      if status == 403 || status == 404 || status == 410 {
+        data = nil
+        menu = nil
+      }
       problem = error.localizedDescription
     }
   }
@@ -382,7 +371,7 @@ final class ChannelsHomeStore: ObservableObject {
   }
   var defaultDetailPath: String? { data?.defaultDetailPath }
 
-  private func compose() {
+  func compose() {
     guard let data else { return }
     let now = Date()
     // A published answer stops being current at validUntil even if its next network read stalls.
@@ -397,7 +386,9 @@ final class ChannelsHomeStore: ObservableObject {
         self.compose()
       }
     }
-    var next = data.menu(collapsed: collapsed, expandedInbox: expandedInbox, selectedPath: selectedPath, now: now)
+    var next = data.menu(collapsed: collapsed, expandedInbox: expandedInbox, selectedPath: selectedPath, now: now,
+      tree: tree)
+    syncTree(next.branches)
     if focused {
       // Focus mode mutes attention cues, as the web menu does.
       next.column = MenuColumn(id: next.column.id, label: next.column.label, entries: next.column.entries.map {
@@ -413,8 +404,9 @@ final class ChannelsHomeStore: ObservableObject {
     column.snapshot = MenuColumnSnapshot(revision: (column.snapshot?.revision ?? 0) + 1, model: next.column)
   }
 
-  /// Coalesce bursts of events into one read.
+  /// Coalesce bursts of events into one forced network read (retaining delta validators).
   func scheduleReload(after delay: Duration = .milliseconds(400)) {
+    api?.noteMutation()
     pending?.cancel()
     pending = Task { [weak self] in
       try? await Task.sleep(for: delay)
@@ -424,9 +416,10 @@ final class ChannelsHomeStore: ObservableObject {
   }
 
   private static let refreshing: Set<String> = [
-    "message.new", "message.reply", "message.deleted", "thread.read", "directory.updated", "agent.updated",
-    "agent.spawned", "alert.created", "alert.read", "channel.updated", "channel.created",
-    "mail.account.updated", "mail.send.settled",
+    "message.new", "message.updated", "message.reply", "message.reply.meta", "message.deleted",
+    "message.disclosure.changed", "thread.read", "conversation.updated", "directory.updated",
+    "agent.updated", "agent.spawned", "alert.created", "alert.read",
+    "mail.changed", "mail.account.updated", "mail.send.settled", "realtime.gap",
   ]
 
   private func listen() {
@@ -436,13 +429,17 @@ final class ChannelsHomeStore: ObservableObject {
         guard let self, let api = self.api, api.isActive else { return }
         do {
           // The delay resets only once events flow, so a stream that closes at once backs off.
-          try await api.channelEvents(after: lastEventID, connected: {}, receive: { [weak self] name, id, value in
-            guard let self else { return }
-            self.retryDelay = .seconds(1)
-            if !id.isEmpty { self.lastEventID = id }
-            let event = name.isEmpty ? value["type"].text : name
-            if Self.refreshing.contains(event) { self.scheduleReload() }
-          })
+          try await api.channelEvents(
+            after: lastEventID,
+            connected: { [weak self] in self?.scheduleReload(after: .milliseconds(100)) },
+            receive: { [weak self] name, id, value in
+              guard let self else { return }
+              self.retryDelay = .seconds(1)
+              if !id.isEmpty { self.lastEventID = id }
+              let event = name.isEmpty ? value["type"].text : name
+              if Self.refreshing.contains(event) { self.scheduleReload() }
+            }
+          )
         } catch is CancellationError {
           return
         } catch {
@@ -476,12 +473,6 @@ final class ChannelsHomeStore: ObservableObject {
     guard let room, room["type"].text != "dm" else { return }
     recents = Array(([RecentChannel(id: room.id, title: room["label"].text)] + recents.filter { $0.id != room.id })
       .prefix(8))
-    UserDefaults.standard.set(recents.map { [$0.id, $0.title] }, forKey: "nessie.channels.recent." + scope)
-  }
-
-  private func readRecents() -> [RecentChannel] {
-    (UserDefaults.standard.array(forKey: "nessie.channels.recent." + scope) as? [[String]] ?? []).compactMap {
-      $0.count == 2 ? RecentChannel(id: $0[0], title: $0[1]) : nil
-    }
+    RecentChannel.save(recents, scope: scope)
   }
 }

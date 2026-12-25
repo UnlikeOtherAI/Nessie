@@ -114,60 +114,6 @@
       "rgbaSha256": "be51fbfc87d2dca3834ae3f9cc6055df5ad4c2286eef03ce4eee1366d778981b"
     },
     {
-      "original": "assets/family/helpers/atom.png",
-      "converted": "assets/family/helpers/atom.webp",
-      "before": 893014,
-      "after": 470072,
-      "width": 1024,
-      "height": 1024,
-      "rgbaSha256": "d6d6d2e64387223c94bf85dc96890c72fc64b3ab26175fcebfa2741b958b27d0"
-    },
-    {
-      "original": "assets/family/helpers/basil.png",
-      "converted": "assets/family/helpers/basil.webp",
-      "before": 757147,
-      "after": 440292,
-      "width": 1024,
-      "height": 1024,
-      "rgbaSha256": "82c2141eefe0533fc06ee7bf2645cf7d87be8ce5a44d266decb166dea0e5aa57"
-    },
-    {
-      "original": "assets/family/helpers/clip.png",
-      "converted": "assets/family/helpers/clip.webp",
-      "before": 826793,
-      "after": 438616,
-      "width": 1024,
-      "height": 1024,
-      "rgbaSha256": "21c2280c24a66196aff51f480fa8fecf7ba26af8681dbfdd4c0e085f14c250a5"
-    },
-    {
-      "original": "assets/family/helpers/coach.png",
-      "converted": "assets/family/helpers/coach.webp",
-      "before": 801115,
-      "after": 454600,
-      "width": 1024,
-      "height": 1024,
-      "rgbaSha256": "9184be6b2718c187d0b519046339276581fa42fc13e4a57d593b1dfeec65d3e0"
-    },
-    {
-      "original": "assets/family/helpers/digit.png",
-      "converted": "assets/family/helpers/digit.webp",
-      "before": 853238,
-      "after": 472404,
-      "width": 1024,
-      "height": 1024,
-      "rgbaSha256": "dee9481d593426b4bbb7f97b943c37f974999aed63ee094758b93314284c2a9f"
-    },
-    {
-      "original": "assets/family/helpers/lingo.png",
-      "converted": "assets/family/helpers/lingo.webp",
-      "before": 867639,
-      "after": 489730,
-      "width": 1024,
-      "height": 1024,
-      "rgbaSha256": "475c0d997b0d8eef821913fe61d03612c84fcda53e16ad745211a2e77a4f56bc"
-    },
-    {
       "original": "assets/family/helpers/nessie.png",
       "converted": "assets/family/helpers/nessie.webp",
       "before": 945094,
@@ -175,24 +121,6 @@
       "width": 1024,
       "height": 1024,
       "rgbaSha256": "91026c66e7af284bba0b9c8e12c3c5f68b71d3cfed0049a9b164b2b3d23bcb7c"
-    },
-    {
-      "original": "assets/family/helpers/sage.png",
-      "converted": "assets/family/helpers/sage.webp",
-      "before": 856034,
-      "after": 467080,
-      "width": 1024,
-      "height": 1024,
-      "rgbaSha256": "66af4daa87c08841ad636088848cd7dd63f57e6aa0ef37cd33bd3f1ab1587fe9"
-    },
-    {
-      "original": "assets/family/helpers/tick.png",
-      "converted": "assets/family/helpers/tick.webp",
-      "before": 840307,
-      "after": 456136,
-      "width": 1024,
-      "height": 1024,
-      "rgbaSha256": "b1676c9ce41ae091292a49432370151379a4d29f6c46cac46c44aebcf2a754d6"
     },
     {
       "original": "assets/family/logo/apple-touch-icon-180.png",
@@ -293,5 +221,94 @@
       "height": 1024,
       "rgbaSha256": "e6ec9432160082995d2d951ad0e32717aaab8f4b40f662b9adce41290d5e007c"
     }
-  ]
+  ],
+  "helperRedraw": {
+    "host": "Maxis",
+    "date": "2026-12-22",
+    "encoder": "Sharp 0.35.5 / libvips 8.18.7, webpsave lossless=true exact=true effort=6",
+    "comparison": "decoded full RGBA byte equality with the 1024-square intermediate PNG, including RGB under zero alpha",
+    "files": [
+      {
+        "original": "assets/family/helpers/digit.png",
+        "converted": "assets/family/helpers/digit.webp",
+        "before": 1223713,
+        "after": 706442,
+        "width": 1024,
+        "height": 1024,
+        "rgbaSha256": "0264703e8016c228a237daa0e09cf1f27a69d5dd63033d6ed3171e4e1594d764"
+      },
+      {
+        "original": "assets/family/helpers/lingo.png",
+        "converted": "assets/family/helpers/lingo.webp",
+        "before": 711846,
+        "after": 413728,
+        "width": 1024,
+        "height": 1024,
+        "rgbaSha256": "d7f7391cf742849c593aa580f3955adfb75254fca85de866dce92720629e9724"
+      },
+      {
+        "original": "assets/family/helpers/atom.png",
+        "converted": "assets/family/helpers/atom.webp",
+        "before": 745544,
+        "after": 414006,
+        "width": 1024,
+        "height": 1024,
+        "rgbaSha256": "42a9f473e373914aeeab8e4f907427720b0ca0009c311b7b55916d03a98492cd"
+      },
+      {
+        "original": "assets/family/helpers/sage.png",
+        "converted": "assets/family/helpers/sage.webp",
+        "before": 880151,
+        "after": 526496,
+        "width": 1024,
+        "height": 1024,
+        "rgbaSha256": "dfa4a6e863d7f5b904d62e86f807d2889ccdce05a265ebe764c75948ff4b8519"
+      },
+      {
+        "original": "assets/family/helpers/coach.png",
+        "converted": "assets/family/helpers/coach.webp",
+        "before": 948951,
+        "after": 544446,
+        "width": 1024,
+        "height": 1024,
+        "rgbaSha256": "8a5f1859f92f1e94777be922d7c3deaa059dd64f508be2ddf3959f4adb5e556e"
+      },
+      {
+        "original": "assets/family/helpers/basil.png",
+        "converted": "assets/family/helpers/basil.webp",
+        "before": 1342099,
+        "after": 750926,
+        "width": 1024,
+        "height": 1024,
+        "rgbaSha256": "be50f435c607ea153bb859b5d9cf85eaa261e5d6b07b51a7b4a0840379cbd0d1"
+      },
+      {
+        "original": "assets/family/helpers/tick.png",
+        "converted": "assets/family/helpers/tick.webp",
+        "before": 1055166,
+        "after": 599620,
+        "width": 1024,
+        "height": 1024,
+        "rgbaSha256": "8d3e0d76ee6ba81437231cad073968b32a234d14cd4a0a81b08466aa225a76ad"
+      },
+      {
+        "original": "assets/family/helpers/clip.png",
+        "converted": "assets/family/helpers/clip.webp",
+        "before": 1076857,
+        "after": 578458,
+        "width": 1024,
+        "height": 1024,
+        "rgbaSha256": "70c324271021a916b50c6d82646d7f7f64edf8727b34b6118a45dd4d8bb8a189"
+      },
+      {
+        "original": "assets/family/helpers/atlas.png",
+        "converted": "assets/family/helpers/atlas.webp",
+        "before": 673464,
+        "after": 379838,
+        "width": 1024,
+        "height": 1024,
+        "rgbaSha256": "de096381695d27e1a9c77563b2a49f098bae0e2d4d51b6f2444835716da77273"
+      }
+    ]
+  }
 }

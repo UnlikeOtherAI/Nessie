@@ -46,6 +46,7 @@ private struct WorkDashboardCards: View {
   let route: WorkRoute
   let configure: Bool
   let navigate: (String) -> Void
+  @State private var retried = 0
   private var team: String { api.teamID }
   private var tab: String { ["assigned","unassigned"].contains(route.value("tab")) ? route.value("tab") : "open" }
   private var range: String { ["7","30"].contains(route.value("range")) ? route.value("range") : "14" }
@@ -56,8 +57,8 @@ private struct WorkDashboardCards: View {
   var body: some View {
     Section(workText("dashboard.lifecycle.title")) {
       WorkRead(api: api, path: scope("/api/v1/comms/overview/lifecycle"), errorKey: "dashboard.lifecycle.error") { value in
-        WorkLifecycle(value: value, configure: configure, navigate: navigate)
-      }
+        WorkLifecycle(value: value, configure: configure, navigate: navigate) { retried += 1 }
+      }.id(retried)
     }
     WorkSuggestions(api: api, path: scope("/api/v1/comms/contact-suggestions", ["status":"open","limit":"5","page":String(route.page("suggestionPage"))]),
       route: route, team: team, navigate: navigate)
@@ -70,19 +71,12 @@ private struct WorkDashboardCards: View {
           }
         }
         if value["rows"].items.isEmpty { Text(workText("dashboard.inbox.empty")) }
-        ForEach(value["rows"].items, id: \.id) { row in
-          Button { navigate("/comms/conversations/" + workSegment(row.id)) } label: {
-            VStack(alignment: .leading, spacing: 4) {
-              Text(row["customerLabel"].text.isEmpty ? workText("queue.unknownCustomer") : row["customerLabel"].text).font(.headline)
-              let message = row["latestMessage"]
-              if message == .null { Text(workText("dashboard.inbox.noMessages")) }
-              else {
-                Label(message["preview"].text.isEmpty ? row["provider"].text : message["preview"].text,
-                  systemImage: message["kind"].text == "inbound" ? "arrow.down.left" : "arrow.up.right").lineLimit(2)
-              }
-              if let at = workDate(row["oldestNeedsReplyAt"].text) {
-                Text(workText("dashboard.inbox.waiting", ["date": at.formatted()])).font(.caption)
-              }
+        WorkRead(api: api, path: "/api/v1/identity/presence", errorKey: "dashboard.inbox.error") { presence in
+          ForEach(value["rows"].items, id: \.id) { row in
+            let holder = row["assignee"]["userId"].text
+            Button { navigate("/comms/conversations/" + workSegment(row.id)) } label: {
+              WorkQueueRow(api: api, row: row, presence: holder.isEmpty ? nil
+                : presence["users"].items.first { $0["userId"].text == holder }?["state"].text ?? "offline")
             }
           }
         }
@@ -95,7 +89,9 @@ private struct WorkDashboardCards: View {
     Section(workText("dashboard.members.title")) {
       WorkRead(api: api, path: scope("/api/v1/comms/overview/team"), errorKey: "dashboard.members.error") { value in
         WorkRead(api: api, path: "/api/v1/identity/presence", errorKey: "dashboard.members.error") { presence in
-          WorkMembers(members: value["members"].items, presence: presence["users"].items, route: route, team: team, navigate: navigate)
+          WorkMembers(
+            api: api, members: value["members"].items, presence: presence["users"].items,
+            route: route, team: team, navigate: navigate)
         }
       }
     }
@@ -113,10 +109,10 @@ private struct WorkDashboardCards: View {
         let kinds = ["opened", "closed"]
         let days = data["days"].items
         let label = workText("dashboard.conversations.chartLabel")
-        NessieTrendChart(label, series: kinds.map { kind in
-          NessieTrendSeries(workText("dashboard.conversations." + kind), tone: kind == "opened" ? .info : .success)
-        }, points: days.map { day in
-          NessieTrendPoint(day["date"].text, values: kinds.map { Double(day[$0].count) })
+        NessieSeriesChart(label, categories: days.map { $0["date"].text }, series: kinds.map { kind in
+          NessieChartSeries(
+            workText("dashboard.conversations." + kind), tone: .status(kind == "opened" ? .info : .success),
+            values: days.map { Double($0[kind].count) })
         })
         DisclosureGroup(label) {
           ForEach(days, id: \.self) { day in
@@ -135,6 +131,7 @@ private struct WorkLifecycle: View {
   let value: ChatValue
   let configure: Bool
   let navigate: (String) -> Void
+  let retry: () -> Void
   var body: some View {
     switch value["state"].text {
     case "ready":
@@ -147,7 +144,10 @@ private struct WorkLifecycle: View {
         }
       }
     case "needs_team": Text(workText("dashboard.lifecycle.needsTeam"))
-    case "unavailable": Text(workText("dashboard.lifecycle.unavailable", ["provider":value["provider"].text == "deepcrm" ? "DeepCRM" : "HubSpot"]))
+    case "unavailable":
+      Text(workText("dashboard.lifecycle.unavailable",
+        ["provider": value["provider"].text == "deepcrm" ? "DeepCRM" : "HubSpot"]))
+      Button(workText("dashboard.lifecycle.retry"), action: retry)
     default:
       Text(workText("dashboard.lifecycle.notConfigured"))
       if configure { Button(workText("dashboard.lifecycle.setUp")) { navigate("/admin/apps/deep-crm") } }
@@ -157,6 +157,7 @@ private struct WorkLifecycle: View {
 }
 
 private struct WorkMembers: View {
+  let api: ChatAPI
   let members: [ChatValue]
   let presence: [ChatValue]
   let route: WorkRoute
@@ -184,16 +185,8 @@ private struct WorkMembers: View {
     }
     if rows.isEmpty { Text(workText(status.isEmpty ? "dashboard.members.empty" : "dashboard.members.noMatch")) }
     ForEach(Array(rows.dropFirst((page - 1) * 5).prefix(5)), id: \.self) { member in
-      let count = member["openAssigned"].count
-      let user = member["userId"].text
-      VStack(alignment: .leading) {
-        Text(member.label.isEmpty ? workText("common.unknownUser") : member.label).font(.headline)
-        Text(workText("dashboard.members.status." + stateOf(member))).font(.caption)
-        if count > 0 && !user.isEmpty {
-          Button(workText("dashboard.members.open", ["count":String(count)])) {
-            navigate(WorkRoute("/comms/inbox").updating(["view":"all","team":team,"assignee":user]))
-          }
-        } else { Text(workText("dashboard.members.none")) }
+      WorkMemberRow(api: api, member: member, presence: byID[member["userId"].text] ?? .null) { user in
+        navigate(WorkRoute("/comms/inbox").updating(["view":"all","team":team,"assignee":user]))
       }
     }
     WorkPager(page: page, count: pages) { navigate(route.updating(["memberPage":String($0)])) }

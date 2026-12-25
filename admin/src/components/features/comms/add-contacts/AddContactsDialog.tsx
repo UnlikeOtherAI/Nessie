@@ -188,7 +188,8 @@ const AddContactsFlow = ({
 
   const waiting = phase === 'choose' && (authorities.isLoading || sourceOptions.isLoading)
   const listChooser = (
-    <ListChooser disabled={listBusy} lists={lists} onChange={(next) => { setList(next); setLocalError(null) }} value={list} />
+    <ListChooser disabled={listBusy} lists={lists}
+      onChange={(next) => { setList(next); setLocalError(null) }} value={list} />
   )
   const fileSource = way === 'import' && (choice.source === 'file' || choice.source === 'linkedin')
   const doneList = batch?.listId ? lists.find((row) => row.id === batch.listId) ?? null : null

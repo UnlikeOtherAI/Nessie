@@ -10,6 +10,7 @@ import {
   type T3LocalMessageItem,
   type T3ProjectedTurnItemRow,
 } from '../../src/components/features/dev/T3SessionSurface'
+import { prependPage } from '../../src/components/features/dev/t3-local-history'
 import '../../src/styles.css'
 
 const THREAD_ID = 'local-fixture-thread'
@@ -121,9 +122,26 @@ const EARLIER_ITEMS: T3ProjectedTurnItemRow[] = [
   },
 ]
 
+const proof = (first: number, last: number): T3ProjectedTurnItemRow[] =>
+  Array.from({ length: last - first + 1 }, (_, offset) => {
+    const id = `proof-${first + offset}`
+    return {
+      position: offset, visibility: 'local', sourceThreadId: THREAD_ID, sourceItemId: id,
+      item: { id, type: 'user_message', text: `Print proof ${first + offset}` },
+    }
+  })
+
 const Fixture = () => {
-  const [items, setItems] = useState<T3ProjectedTurnItemRow[]>(INITIAL_ITEMS)
-  const [hasMore, setHasMore] = useState(true)
+  const short = location.search === '?short'
+  const [timeline, setTimeline] = useState({
+    items: short ? proof(6, 6) : [...proof(33, 48), ...INITIAL_ITEMS],
+    historyCursor: (short ? '5' : 'first') as string | null,
+    hasMoreHistory: true, bridgeReady: true, environmentId: 'fixture',
+  })
+  const [requests, setRequests] = useState<string[]>([])
+  const [loading, setLoading] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const { items, hasMoreHistory: hasMore, historyCursor } = timeline
   const [hydrated, setHydrated] = useState<Record<string, Record<string, unknown>>>({})
   const [pendingSteers, setPendingSteers] = useState<T3LocalMessageItem[]>([])
   const [draft, setDraft] = useState('')
@@ -131,7 +149,7 @@ const Fixture = () => {
   const [pendingRequestIds, setPendingRequestIds] = useState<string[]>(['req-approve-1'])
 
   return (
-    <div className="h-screen w-screen overflow-hidden" data-fixture="local-t3-session">
+    <div className="h-screen w-screen overflow-hidden" data-fixture="local-t3-session" data-cursors={requests.join(',')}>
       <T3SessionSurface
         title="Plan a Nessie Software Factory"
         projectTitle="Nessie"
@@ -146,17 +164,37 @@ const Fixture = () => {
         hydratedItems={hydrated}
         runtimeRequests={pendingRequestIds.map(id => ({ id, kind: 'approval', status: 'pending' }))}
         hasMoreHistory={hasMore}
-        loadingEarlier={false}
-        onLoadEarlier={() => {
-          setItems(prev => [...EARLIER_ITEMS, ...prev])
-          setHasMore(false)
+        historyCursor={historyCursor}
+        loadingEarlier={loading}
+        historyError={failed ? 'Retry history' : null}
+        onLoadEarlier={async () => {
+          if (!historyCursor) throw new Error('History exhausted')
+          setRequests(previous => [...previous, historyCursor])
+          setLoading(true)
+          setFailed(false)
+          await new Promise(resolve => setTimeout(resolve, 180))
+          setLoading(false)
+          if (location.search === '?retry' && !requests.length) { setFailed(true); return }
+          if (short) {
+            const number = Number(historyCursor)
+            setTimeline(previous => prependPage(previous, historyCursor, {
+              items: proof(number, number), nextCursor: number > 1 ? String(number - 1) : null,
+              hasMoreHistory: number > 1,
+            }))
+            return
+          }
+          const first = historyCursor === 'first'
+          setTimeline(previous => prependPage(previous, historyCursor, {
+            items: first ? proof(17, 33) : [...EARLIER_ITEMS, ...proof(1, 17)],
+            nextCursor: first ? 'before+2=/' : null, hasMoreHistory: first,
+          }))
         }}
         onLoadWork={async anchor => {
           if (anchor.sourceItemId !== 'item-cmd') throw new Error('Unexpected work anchor')
-          setItems(prev => prev.flatMap(row => row !== anchor ? [row] : [
+          setTimeline(prev => ({ ...prev, items: prev.items.flatMap(row => row !== anchor ? [row] : [
             { ...row, item: { ...row.item, deferredWork: undefined } },
             { ...row, sourceItemId: 'work-1', item: { id: 'work-1', type: 'system_notice', message: 'Build finished' } },
-          ]))
+          ]) }))
         }}
         onLoadItem={async (sourceThreadId, itemId) => {
           setHydrated(prev => ({

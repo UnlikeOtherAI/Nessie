@@ -48,9 +48,9 @@ type MemberInvitationDialogProps = {
 }
 
 /** One invite dialog for both roster scopes; only teams can add an existing person. */
-export const MemberInvitationDialog = ({
-  initialMode = 'existing', onClose, open, projectId, scope, team,
-}: MemberInvitationDialogProps) => {
+export function useMemberInvitation({
+  initialMode = 'existing', onClose, open, scope, team,
+}: MemberInvitationDialogProps) {
   const { t } = useTranslation('settings')
   const { me, token } = useAuthSession()
   const { pushToast } = useToasts()
@@ -111,15 +111,15 @@ export const MemberInvitationDialog = ({
 
   const selectMode = (next: InviteMode) => setMode(next)
 
-  const submitInvite = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
+  const submitInvite = async (event?: FormEvent<HTMLFormElement>, invalidEmail = false) => {
+    event?.preventDefault()
     setTargetError(null)
     const address = email.trim()
     if (!address) {
       setEmailError(t('members.invite.emailRequired'))
       return
     }
-    if (emailRef.current?.validity.typeMismatch) {
+    if (invalidEmail || emailRef.current?.validity.typeMismatch) {
       setEmailError(t('members.invite.emailInvalid'))
       return
     }
@@ -157,6 +157,22 @@ export const MemberInvitationDialog = ({
   const busy = inviteForm.isPending || addCandidateForm.isPending
   const candidateItems = candidates.data?.data.items ?? []
 
+  return { t, me, token, setSearchParams, invite, addMember, inviteForm, addCandidateForm, email, setEmail,
+    emailError, setEmailError, name, setName, supervised, setSupervised, ageBand, setAgeBand, canSupervise,
+    targetError, candidateQuery, setCandidateQuery, debouncedCandidateQuery, mode, offersGuests, emailRef,
+    invitationTeam, candidates,
+    selectMode, submitInvite, addCandidate, busy, candidateItems }
+}
+
+export const MemberInvitationDialog = ({
+  initialMode = 'existing', onClose, open, projectId, scope, team,
+}: MemberInvitationDialogProps) => {
+  const { t, me, token, setSearchParams, invite, addMember, inviteForm, addCandidateForm, email, setEmail,
+    emailError, setEmailError, name, setName, supervised, setSupervised, ageBand, setAgeBand, canSupervise,
+    targetError, candidateQuery, setCandidateQuery, debouncedCandidateQuery, mode, offersGuests, emailRef,
+    invitationTeam, candidates,
+    selectMode, submitInvite, addCandidate, busy, candidateItems } =
+    useMemberInvitation({ initialMode, onClose, open, scope, team })
   return (
     <Dialog
       description={t(scope === 'team' ? 'members.invite.teamDescription' : 'members.invite.organizationDescription',

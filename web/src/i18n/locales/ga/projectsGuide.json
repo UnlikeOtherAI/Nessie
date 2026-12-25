@@ -33,10 +33,45 @@
       "Tá clár amháin ag an tionscadal nua, <strong>Príomhchlár</strong>, leis na colúin Le déanamh, Ar siúl, Athbhreithniú agus Déanta, agus na cineálacha ticéad Fabhta, Gné agus Eipic. Athainmnigh nó athraigh aon cheann acu; féach <boards>Cláir agus ticéid</boards>."
     ]
   },
+  "kickoff": {
+    "title": "Tionscadal nua a phleanáil le Cuir ceisteanna orm",
+    "text": [
+      "Is furasta tionscadal a thógáil nuair a chuireann duine na ceisteanna deacra ar dtús. Is féidir le do ghníomhaire CTO, nó gníomhaire eile a reáchtálann tionscadail, agallamh a chur ort agus na freagraí a scríobh mar dhoiciméid."
+    ],
+    "steps": [
+      "Oscail an tionscadal nua. Taispeánann <strong>Forbhreathnú</strong> an cárta <strong>Pleanáil an tionscadal seo</strong>.",
+      "Roghnaigh <strong>Cuir ceisteanna orm</strong>. Osclaítear comhrá i gcainéal an tionscadail, agus fiafraíonn an gníomhaire cé chomh fada is atá uait dul: dearadh agus ailtireacht, nó dearadh amháin.",
+      "Freagair na cártaí. Tá cúpla ceist ar gach cárta, freagraí molta agus cad a chiallódh gach ceann. Roghnaigh ceann, scríobh do cheann féin, nó abair nach bhfuil a fhios agat fós.",
+      "Léigh na doiciméid a scríobhann an gníomhaire sa <strong>Docs</strong> den tionscadal: <code>project-brief.md</code>, <code>decisions.md</code> agus, má labhair sibh faoin ailtireacht, <code>architecture.md</code>. Is dréachtaí iad go dtí go bhfoilsíonn duine iad."
+    ],
+    "after": [
+      "Léann an gníomhaire cad atá ag an tionscadal cheana féin ar dtús agus ní fhiafraíonn sé faoi arís. Is féidir leis na ceisteanna a chlúdach cé dó a bhfuil an tionscadal (duitse amháin, do chuideachta nó cuideachtaí eile), na hardáin (gréasán, aipeanna dúchasacha, Flutter nó React Native), cé mhéad duine a úsáidfidh é, teangacha, sonraí agus príobháideacht, sínithe isteach, airgead agus dátaí.",
+      "Imíonn an cárta nuair a bhíonn brief ag an tionscadal. Baineann <strong>Níl gá leis</strong> de do chách é, agus is féidir leat é a thabhairt ar ais i <strong>Socruithe</strong> → <strong>Ginearálta</strong>. Is féidir leat an gníomhaire a iarraidh am ar bith i gcainéal poiblí den tionscadal: “Cuir ceisteanna orm faoin tionscadal seo.”",
+      "Taispeántar an cárta ach amháin nuair is féidir le gníomhaire a reáchtálann tionscadail oibriú i gcainéal poiblí den tionscadal. Ní thaispeántar é do thionscadal atá níos sine ná 30 lá agus a bhfuil ticéid aige cheana."
+    ]
+  },
   "overview": {
     "title": "An forbhreathnú",
     "text": [
       "Is é <strong>Overview</strong> leathanach tosaigh an tionscadail. Osclaíonn a tíleanna <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> agus <strong>Settings</strong>."
+    ]
+  },
+  "stalled": {
+    "title": "Ticéid nár bhog",
+    "text": [
+      "Seiceálann Nessie gach ticéad Ar siúl. Liostaítear na cinn nach bhfuil ag bogadh ar <strong>Forbhreathnú</strong> faoi <strong>Éilíonn gníomh uait</strong>, leis an gcúis agus cé fada atá sé ag tarlú:"
+    ],
+    "items": [
+      "<strong>Ag fanacht le duine freagra a thabhairt</strong>: d’fhiafraigh gníomhaire ceist nó teastaíonn cead uaidh.",
+      "<strong>Ag fanacht le ticéad eile</strong>: braitheann sé ar ticéad nach bhfuil críochnaithe.",
+      "<strong>Cumasctha, ach fós Ar siúl</strong>: tá an cód cumasctha, ach níor dúnadh an ticéad.",
+      "<strong>Níor thosaigh an gníomhaire</strong> nó <strong>Scoir an gníomhaire ag obair air</strong>: baineann an ticéad le gníomhaire, ach níl aon obair ar siúl.",
+      "<strong>Níl aon rud ag bogadh é</strong>: tá gníomhaire ag obair ar an ticéad, ach ní tharla aon rud le uair an chloig ar a laghad, agus níl aon rud beartaithe.",
+      "<strong>Gan gníomhaíocht</strong>: níor bhain duine ar bith leis an ticéad le trí lá."
+    ],
+    "after": [
+      "Nuair a stopann ticéad de chuid gníomhaire, dúisíonn Nessie an gníomhaire sin chun breathnú air. Ansin leanann an gníomhaire ar aghaidh, fiafraíonn sé de dhuine éigin, nó insíonn sé cathain a bhreathnóidh sé air arís.",
+      "Nuair a labhraíonn tú le gníomhaire a reáchtálann an tionscadal i gcainéil an tionscadail, insítear dó cé mhéad ticéad a stop. Fiafraigh de “Cé na ticéid atá ina stad?” agus léifidh sé iad agus réiteoidh sé an méid ar féidir leis."
     ]
   },
   "people": {
@@ -64,6 +99,12 @@
     ],
     "after": [
       "Athraigh é in <strong>Socruithe</strong> → <strong>Ginearálta</strong> → <strong>Infheictheacht</strong>. Insíonn an leathanach cad a chiallaíonn an t-athrú chomh luath agus a dhéanann tú é."
+    ]
+  },
+  "sharedTeams": {
+    "title": "Tionscadail atá comhroinnte le foireann eile",
+    "text": [
+      "Nuair a chomhroinntear clár de chuid tionscadail le foireann eile, bíonn pictiúr beag na foirne sin le hais ainm an tionscadail i liostaí agus ag barr an tionscadail. Taispeánann clár a fuair tú pictiúr na foirne ar tháinig sé uaithi."
     ]
   },
   "agents": {
@@ -142,6 +183,10 @@
     "create": {
       "alt": "Dialóg Cruthaigh tionscadal le réimse Ainm, rogha Infheictheachta socraithe go Poiblí agus cnaipe Cruthaigh tionscadal.",
       "caption": "Tionscadal á chruthú."
+    },
+    "kickoff": {
+      "alt": "Forbhreathnú tionscadail nua leis an gcárta Pleanáil an tionscadal seo agus na cnaipí Cuir ceisteanna orm agus Níl gá leis",
+      "caption": "Cuireann tionscadal nua an t-agallamh ar fáil ar a Fhorbhreathnú."
     },
     "people": {
       "alt": "Socruithe Daoine an tionscadail: trí bhall lena seoltaí ríomhphoist agus cnaipe baint, agus faoi sin Cuir leis an tionscadal seo le cnaipe Cuir leis.",

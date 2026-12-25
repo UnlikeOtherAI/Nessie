@@ -10,13 +10,8 @@ import { RetainedImportReviewDialog } from './RetainedImportReviewDialog'
 import { ExecutorSsoVerificationFields } from './ExecutorSsoVerificationFields'
 import { retainedReviewPresentation, type RetainedRecipientDisplay } from './retained-review-presentation'
 
-export const RetainedEnrollmentReview = ({ enrollmentId, facade, display, onClose, onImport }: {
-  enrollmentId: string
-  facade: RetainedImportFacade
-  display: RetainedRecipientDisplay
-  onClose: () => void
-  onImport: (grantId: string) => void
-}) => {
+export const useRetainedReview = (
+  facade: RetainedImportFacade, enrollmentId: string, onImport: (id: string) => void) => {
   const { t } = useTranslation('executors')
   const now = useNow(1_000)
   const [stage, setStage] = useState<'issuer' | 'import' | 'revoke'>('issuer')
@@ -44,7 +39,10 @@ export const RetainedEnrollmentReview = ({ enrollmentId, facade, display, onClos
       setTwoFactorRequired(challenge.twoFactorRequired)
     }, onError: failed, onSettled: () => facade.verification.reset() })
   }
-  const confirm = () => {
+  const ready = (entry: ExecutorSsoVerification | null) => !entry || (
+    verificationExpiry > now && /^\d{6}$/.test(entry.code)
+    && (!twoFactorRequired || /^\d{6}$/.test(entry.twoFactorCode ?? '')))
+  const confirm = (entry = verification) => {
     if (!issuer || pending || facade.issuer.isError) return
     setError(null)
     if (stage === 'revoke') {
@@ -57,10 +55,10 @@ export const RetainedEnrollmentReview = ({ enrollmentId, facade, display, onClos
         acceptedBaseline: 'not_attested_by_original_source', grantExpiresAtMs: issuer.challenge.expiresAtMs })
       setStage('import')
     } else if (status === 'pending-human') {
-      if (!verification) { startVerification(); return }
-      if (verificationExpiry <= Date.now()) return
+      if (!entry) { startVerification(); return }
+      if (!ready(entry) || verificationExpiry <= Date.now()) return
       facade.approve.mutate({ enrollmentId, approval: { keyId: issuer.challenge.keyId,
-        delegation: 'prospective-source-issuer', ssoVerification: verification } }, {
+        delegation: 'prospective-source-issuer', ssoVerification: entry } }, {
         onSuccess: () => setVerification(null),
         onError: cause => setError(t(cause instanceof ApiClientError && cause.status === 403
           ? 'retainedImport.denied' : 'retainedImport.verificationFailed')),
@@ -68,23 +66,35 @@ export const RetainedEnrollmentReview = ({ enrollmentId, facade, display, onClos
       })
     }
   }
+  const canRevoke = status !== 'revoked'
+  const canConfirm = (entry = verification) => stage === 'revoke' ? canRevoke : stage === 'import' ? status === 'active'
+    : status === 'active' || (status === 'pending-human' && ready(entry))
+  return { t, now, stage, setStage, verification, setVerification, verificationExpiry, twoFactorRequired,
+    error, issuer, status, pending, startVerification, confirm, canRevoke, canConfirm }
+}
+
+export const RetainedEnrollmentReview = ({ enrollmentId, facade, display, onClose, onImport }: {
+  enrollmentId: string
+  facade: RetainedImportFacade
+  display: RetainedRecipientDisplay
+  onClose: () => void
+  onImport: (grantId: string) => void
+}) => {
+  const { t, now, stage, setStage, verification, setVerification, verificationExpiry, twoFactorRequired,
+    error, issuer, status, pending, startVerification, confirm, canRevoke, canConfirm } =
+    useRetainedReview(facade, enrollmentId, onImport)
   if (!issuer || facade.issuer.isError) return <Dialog open dismissDisabled={pending}
     onClose={onClose} title={t('retainedImport.reviewAction')}>
     <QueryState query={facade.issuer} loadingLabel={t('retainedImport.loading')}
       errorLabel={t(facade.issuer.error instanceof ApiClientError && facade.issuer.error.status === 403
         ? 'retainedImport.denied' : 'retainedImport.unavailable')}>{() => null}</QueryState>
   </Dialog>
-  const codeReady = !verification || (verificationExpiry > now && /^\d{6}$/.test(verification.code)
-    && (!twoFactorRequired || /^\d{6}$/.test(verification.twoFactorCode ?? '')))
-  const canRevoke = status !== 'revoked'
-  const canConfirm = stage === 'revoke' ? canRevoke : stage === 'import' ? status === 'active'
-    : status === 'active' || (status === 'pending-human' && codeReady)
   return <RetainedImportReviewDialog review={{ ...retainedReviewPresentation(t, display, issuer.challenge), kind: stage,
     scope: { kind: 'whole_source' }, expiresAt: new Date(issuer.challenge.expiresAtMs).toJSON() ?? '',
-    fingerprint: issuer.challenge.keyId }} pending={pending} canConfirm={canConfirm} error={error}
+    fingerprint: issuer.challenge.keyId }} pending={pending} canConfirm={canConfirm()} error={error}
     confirmLabel={stage === 'issuer' ? status === 'active' ? t('retainedImport.action.import')
       : !verification && status === 'pending-human' ? t('review.sendCode') : t('retainedImport.action.issuer') : undefined}
-    onConfirm={confirm} onClose={onClose}
+    onConfirm={() => confirm()} onClose={onClose}
     secondaryActions={stage !== 'revoke' && canRevoke ? <button type="button" disabled={pending}
       className="admin-button admin-button-secondary" onClick={() => { setVerification(null); setStage('revoke') }}>
       {t('retainedImport.action.revoke')}</button> : null}

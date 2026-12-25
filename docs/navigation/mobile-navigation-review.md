@@ -5,7 +5,8 @@
 Use the public `createGesture` API from `@ionic/core` 9.0.5 for the shared
 phone stack's edge Back. Keep Nessie's surface registry, retained screens,
 route controller, Back resolver and Web Animations motion driver as the single
-navigation framework. Both the iOS and Android WebViews run this code; Android
+navigation framework. At the time both phone apps ran this code in a page; they
+now draw every screen natively ([the native stack](native-stack.md)). Android
 hardware Back continues through the same resolver and paired screen motion.
 
 This adopts a maintained gesture engine, not Ionic's complete router or visual
@@ -25,7 +26,7 @@ is no separate navigation path for channels, reply threads or projects.
 | Stackflow | [Mobile stack and swipe-back design](https://stackflow.so/docs/get-started/introduction); [MIT license](https://github.com/daangn/stackflow/blob/main/LICENSE). | Purpose-built for React WebViews; a credible full-stack alternative. Adoption would require replacing the retained activity/history integration and translating every route and state-driven stage, with a smaller ecosystem than Ionic. |
 | React Navigation native stack | [Native iOS and Android implementation](https://reactnavigation.org/docs/native-stack-navigator/); [MIT license](https://github.com/react-navigation/react-navigation/blob/main/packages/native-stack/LICENSE). | Strong option for a future native-screen architecture. The current product renders its screens inside one WebView; wrapping that one view in a navigator cannot animate the individual web screens. Each screen would need a native boundary, with shared state and deep links redesigned. |
 
-Nessie's license is FSL-1.1-ALv2. Ionic's MIT permission covers commercial use,
+Nessie uses the [Nessie Source License 1.0](../../LICENSE). Ionic's MIT permission covers commercial use,
 modification and distribution, subject to retaining its copyright and permission
 notice. Ionic remains MIT; adding it does not relicense Nessie's own code.
 The complete installed notice ships as `admin/public/licenses/ionic.txt` and is

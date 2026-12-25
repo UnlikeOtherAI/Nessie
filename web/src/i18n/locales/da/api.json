@@ -6,7 +6,7 @@
   },
   "baseUrl": {
     "heading": "Basis-URL",
-    "origin": "Nessie Cloud serverer API’et på https://api.nessie.works. Selvhosting af platformen er til enterprise-kunder; dens basis-URL er den oprindelse, deres udrulning serverer API’et på — operatøren sætter den som <code>NESSIE_API_PUBLIC_URL</code>, og det er også den værdi, API’et bruger, når det selv skal opbygge en absolut URL. På den instans, vi kører, er det <code>https://api.nessie.works</code>; en udviklingsinstans startet med <code>pnpm dev</code> svarer på <code>http://localhost:5454</code>.",
+    "origin": "Nessie Cloud bruger <code>https://api.nessie.works</code>. Når du selvhoster, skal du bruge den API-adresse, der er sat i <code>NESSIE_API_PUBLIC_URL</code>. Standarden for <code>pnpm dev</code> er <code>http://localhost:5454</code>.",
     "cors": "Admin-webappen har en anden oprindelse end API’et, så browserklienter er underlagt en CORS-tilladelsesliste (<code>NESSIE_CORS_ORIGINS</code>). Forespørgsler fra et script eller en server har ingen oprindelse at kontrollere og påvirkes ikke."
   },
   "auth": {
@@ -16,7 +16,7 @@
     "getting": {
       "heading": "Sådan får du et token",
       "session": "<code>POST /api/auth/session</code> udsteder en session. Den svarer med adgangstokenet og den kaldendes identitet og sætter fornyelsestokenet som en separat HTTP-only-cookie.",
-      "modes": "Brug den konfigurerede identitetsudbyder på hostede installationer og enterprise-installationer. Lokal tilstand accepterer kun en mailadresse og adgangskode for en lokal konto i en organisation uden en ekstern identitetsbinding."
+      "modes": "Brug den konfigurerede identitetsudbyder på cloudinstallationer og selvhostede installationer. Lokal tilstand accepterer kun en mailadresse og adgangskode for en lokal konto i en organisation uden en ekstern identitetsbinding."
     },
     "sso": {
       "heading": "Login via en identitetsudbyder",
@@ -43,7 +43,7 @@
   "firstRequest": {
     "title": "Kontrollér din API-forbindelse",
     "text": [
-      "Prøv det offentlige health-endpoint for at kontrollere API-værten, før du sender et token. Ved enterprise-hosting skal du erstatte den med din deployments API-vært."
+      "Prøv det offentlige health-endpoint for at kontrollere API-værten, før du sender et token. Når du selvhoster, skal du erstatte den med din installations API-vært."
     ],
     "after": [
       "Når du har logget ind, skal du kalde <code>GET /api/auth/me</code> med dit session bearer-token og kontrollere den returnerede identitet og det valgte team, før du læser eller skriver teamdata. Opbevar bearer-tokenet og fornyelsescookien i klientens private lager. Hvis en AI-app bruger MCP, skal du følge <mcp>MCP og forbundne værktøjer</mcp>."

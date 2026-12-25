@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom'
 import { Trans, useTranslation } from 'react-i18next'
 import type {
   LocalUsageBy,
-  LocalUsagePeriod,
   LocalUsageRow,
 } from '@nessie/schemas'
 import { useLocalUsage } from '../../../facades/usage/hooks'
@@ -13,16 +12,7 @@ import { DataTable, type DataTableColumn } from '../../shared/DataTable'
 import { Section } from '../../shared/PageBody'
 import { QueryState } from '../../shared/QueryState'
 import { cacheReadShare, formatCacheShare, formatEstimate, formatTokens, formatUsd } from './usage-format'
-
-const USAGE_BY: readonly LocalUsageBy[] = ['team', 'agent', 'person']
-const USAGE_PERIODS: readonly LocalUsagePeriod[] = ['week', 'month', 'year']
-
-// Where a named row opens: its own page, so "which agent is this" is one tap.
-const ROW_HREF: Record<LocalUsageBy, ((id: string) => string) | null> = {
-  agent: (id) => `/admin/agents/${id}`,
-  person: null,
-  team: (id) => `/admin/teams/${id}`,
-}
+import { ROW_HREF, USAGE_BY, USAGE_PERIODS } from './local-usage'
 
 const rowKey = (row: LocalUsageRow): string => row.id ?? `unnamed:${row.kind}`
 

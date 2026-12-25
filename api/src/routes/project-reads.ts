@@ -22,6 +22,7 @@ import {
 
 import { ProjectMemberRecordSchema, ProjectRecordSchema } from '../contracts/team.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { withDirectorySharedTeams, withProjectSharedTeams } from '../services/project-shared-teams.js'
 import { listSelectedTeamPeople } from '../services/selected-team-people.js'
 import type { RouteDeps } from './types.js'
 
@@ -54,12 +55,13 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
     // Anybody but an organisation owner or admin only sees the projects they
     // are a member of. The shared reader is the one the `project_list` tool
     // asks too.
-    const projects = await listProjectsForUser(prisma, {
+    const viewer = {
       isOrganizationAdmin: isAdminActor(actorContext),
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
-    })
+    }
+    const projects = await withProjectSharedTeams(prisma, viewer, await listProjectsForUser(prisma, viewer))
 
     return createApiResponse(ProjectRecordSchema.array().parse(projects))
   })
@@ -74,13 +76,17 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
 
     const query = parseInput(PaginationParamsSchema, request.query, reply)
     if (!query) return reply
-    const page = await listProjectDirectoryPage(prisma, {
+    const viewer = {
       isOrganizationAdmin: isAdminActor(actorContext),
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
-    }, query, {personDisplays:deps.personDisplays,uoaIdentity:actorContext.actionContext.uoaIdentity})
-    return createApiResponse(ProjectDirectoryEntrySchema.array().parse(page.data), page.meta)
+    }
+    const page = await listProjectDirectoryPage(prisma, viewer, query, {
+      personDisplays: deps.personDisplays, uoaIdentity: actorContext.actionContext.uoaIdentity,
+    })
+    return createApiResponse(ProjectDirectoryEntrySchema.array().parse(
+      await withDirectorySharedTeams(prisma, viewer, page.data)), page.meta)
   })
 
   // Explicit lookup is wider than browsing by exactly one fact: a protected
@@ -186,11 +192,12 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
     if (access === 'limited') {
       return createApiResponse(ProjectDirectoryEntrySchema.parse({ access: 'limited', ...base }))
     }
-    const viewerCanWrite = !project.archivedAt && (viewer.isOrganizationAdmin || isMember)
+    const [record] = await withProjectSharedTeams(prisma, viewer, [toProjectRecord(project, { viewerCanWrite:
+      !project.archivedAt && (viewer.isOrganizationAdmin || isMember) })])
     return createApiResponse(ProjectDirectoryEntrySchema.parse({
       access: 'full',
       ...base,
-      project: toProjectRecord(project, { viewerCanWrite }),
+      project: record,
       viewerIsMember: isMember,
     }))
   })
@@ -250,7 +257,9 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
         : [],
       // Who here is a guest from outside the team (docs/standards/project-guests.md), so colleagues know who reads.
       guestTeamId && userIds.length > 0
-        ? prisma.guestSetup.findMany({ where: { teamId: guestTeamId, userId: { in: userIds } }, select: { userId: true } })
+        ? prisma.guestSetup.findMany({
+          where: { teamId: guestTeamId, userId: { in: userIds } }, select: { userId: true }
+        })
         : [],
       canReadMirroredRoster
         ? listSelectedTeamPeople(prisma, {

@@ -15,7 +15,7 @@ import { agentPageViewLabel, type AgentAdvancedSurface } from './agent-page-tabs
 import { AgentTodosSetting } from './AgentConfigFields'
 import { AgentPageBand } from './AgentPageIntro'
 
-const SURFACE_DESCRIPTIONS: Record<AgentAdvancedSurface, string> = {
+export const SURFACE_DESCRIPTIONS: Record<AgentAdvancedSurface, string> = {
   access: 'advanced.accessDescription',
   activity: 'advanced.activityDescription',
   documents: 'advanced.documentsDescription',

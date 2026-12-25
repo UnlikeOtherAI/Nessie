@@ -40,6 +40,7 @@ import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
 import { admitMcpAgentActor } from './agents.js'
 import { describeWriteFailure, TASK_NOT_REACHABLE } from './board-write-failure.js'
 import { withClientConversation } from '../../services/comms/conversation-tickets.js'
+import { readDependencies } from './task-dependencies.js'
 import { readTaskDocuments } from './task-documents.js'
 
 export { describeWriteFailure, TASK_NOT_REACHABLE } from './board-write-failure.js'
@@ -90,6 +91,7 @@ const CREATE_TICKET_DESCRIPTIONS = {
   purpose: 'A short reason for the ticket.',
   detail: 'The description, in Markdown.',
   parentTaskId: 'An open epic of that board; the ticket becomes one of its tickets. parentTicketId is the same argument.',
+  dependsOnTaskIds: 'Tickets of the team the new ticket waits for, from nessie_task_search.',
   parentTicketId: 'The same epic as parentTaskId, under the name the Personal Assistant’s tools use. Send one of the two.',
   typeId: 'A type of the board the ticket lands on, from nessie_task_type_list. Absent is no type.',
   labelIds: 'The ticket’s labels, each a label of that board from nessie_label_list.',
@@ -204,7 +206,8 @@ export const boardTools = (includeBoardTasks = false): McpToolDefinition[] => [
       'Read one task by id, including where it originates and whether it can '
       + 'be written through Nessie, its labels, its attachments and how many '
       + 'comments it has (read them with nessie_task_comment_list). `task.parent` is '
-      + 'the epic it is in and, for an epic, `task.progress` counts its tasks done. '
+      + 'the epic it is in and, for an epic, `task.progress` counts its tasks done. `task.key` is the key people say, '
+      + 'such as ERP-42. `task.dependencies` are the tickets it waits for and `task.blocking` those waiting for it. '
       + '`documents` lists the linked pages this person may read (open one with nessie_doc_get); '
       + 'without documents_read, `documentsNotRead` says why none were read. '
       + 'Set includeWork to see whether a board change started agent work, why a pickup was skipped, '
@@ -229,6 +232,7 @@ export const boardTools = (includeBoardTasks = false): McpToolDefinition[] => [
         context.prisma, task as unknown as ProjectTaskRecord, taskViewerOf(context.actorContext,
           context.personDisplays),
       )
+      const seen = { ...task, ...placed, ...await readDependencies(context, task.id) }
       const viewer = ticketDisplayViewer(context.prisma, context.actorContext, context.personDisplays)
       const work = input.includeWork === true && viewer.viewerUserId
         ? await loadTaskTicketWork(context.prisma, {
@@ -241,8 +245,8 @@ export const boardTools = (includeBoardTasks = false): McpToolDefinition[] => [
       return {
         origin: describeOrigin(task.externalLink),
         task: context.scopes.includes('clients_read')
-          ? await withClientConversation(context.prisma, context.actorContext, { ...task, ...placed })
-          : { ...task, ...placed },
+          ? await withClientConversation(context.prisma, context.actorContext, seen)
+          : seen,
         ...(work && { work: {
           records: work.records.map(({ agent, status, stateReason, startedAt, endedAt }) =>
             ({ agent, status, stateReason, startedAt, endedAt })),

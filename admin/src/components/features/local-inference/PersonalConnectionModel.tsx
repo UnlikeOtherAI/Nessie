@@ -6,7 +6,7 @@ import { FormField } from '../../shared/FormField'
 import { Select } from '../../shared/FormControls'
 
 /** Reused from AI plans and the computer's own detail. */
-export const PersonalConnectionModel = ({ host }: { host: LocalInferenceHost }) => {
+export const useConnectionModel = (host: LocalInferenceHost) => {
   const { t } = useTranslation('settingsConnections')
   const update = usePersonalConnectionModel()
   const [error, setError] = useState<string>()
@@ -22,17 +22,24 @@ export const PersonalConnectionModel = ({ host }: { host: LocalInferenceHost }) 
         : cause instanceof ApiClientError && cause.code === 'POLICY_DENIED'
           ? t('localInference.chatgpt.modelDenied') : t('localInference.chatgpt.modelFailed'))
   }
+  const disabled = update.isPending || host.availability !== 'online' || host.paused || host.models.length === 0
+  const select = (value: string) => {
+    const model = host.models.find(item => valueOf(item) === value)
+    if (!model || disabled) return
+    setError(undefined)
+    update.mutate({ hostId: host.id, expectedRevision: choice?.revision ?? 0,
+      modelName: model.name, manifestDigest: model.manifestDigest }, { onError: failed })
+  }
+  return { t, update, error, choice, valueOf, selected, offered, disabled, select }
+}
+
+export const PersonalConnectionModel = ({ host }: { host: LocalInferenceHost }) => {
+  const { t, update, error, choice, valueOf, selected, offered, disabled, select } = useConnectionModel(host)
   return <div className="basis-full max-w-xl">
     <FormField error={error} label={t('localInference.chatgpt.model')}
       help={t('localInference.chatgpt.modelHelp')}>
-      <Select disabled={update.isPending || host.availability !== 'online' || host.paused || host.models.length === 0}
-        onChange={event => {
-          const model = host.models.find(item => valueOf(item) === event.target.value)
-          if (!model) return
-          setError(undefined)
-          update.mutate({ hostId: host.id, expectedRevision: choice?.revision ?? 0,
-            modelName: model.name, manifestDigest: model.manifestDigest }, { onError: failed })
-        }} value={selected}>
+      <Select disabled={disabled}
+        onChange={event => select(event.target.value)} value={selected}>
         <option disabled value="">{t('localInference.chatgpt.chooseModel')}</option>
         {choice && !offered ? <option disabled value={selected}>
           {t('localInference.chatgpt.modelUnavailable', { model: choice.displayName })}

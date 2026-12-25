@@ -33,10 +33,45 @@
       "Nowy projekt ma jedną tablicę, <strong>Główną tablicę</strong>, z kolumnami Do zrobienia, W toku, Przegląd i Gotowe oraz typami zgłoszeń Błąd, Funkcja i Epik. Zmień nazwę dowolnej z nich albo je zmień; zobacz <boards>Tablice i zgłoszenia</boards>."
     ]
   },
+  "kickoff": {
+    "title": "Zaplanuj nowy projekt z funkcją Przepytaj mnie",
+    "text": [
+      "Projekt łatwiej zbudować, gdy ktoś najpierw zada trudne pytania. Twój agent CTO albo inny agent prowadzący projekty może przeprowadzić z tobą wywiad i zapisać odpowiedzi jako dokumenty."
+    ],
+    "steps": [
+      "Otwórz nowy projekt. <strong>Przegląd</strong> pokazuje kartę <strong>Zaplanuj ten projekt</strong>.",
+      "Wybierz <strong>Przepytaj mnie</strong>. W kanale projektu otworzy się rozmowa, w której agent zapyta, jak daleko chcesz sięgnąć: sam produkt i architekturę czy tylko produkt.",
+      "Odpowiadaj na karty. Każda karta ma kilka pytań z sugerowanymi odpowiedziami i opisem, co każda z nich oznacza. Wybierz jedną, napisz własną albo powiedz, że jeszcze nie wiesz.",
+      "Przeczytaj dokumenty, które agent zapisze w zakładce <strong>Dokumenty</strong> tego projektu: <code>project-brief.md</code>, <code>decisions.md</code> i, jeśli rozmawialiście o architekturze, <code>architecture.md</code>. Są to wersje robocze, dopóki osoba ich nie opublikuje."
+    ],
+    "after": [
+      "Agent najpierw czyta to, co projekt już ma, i nie pyta o to ponownie. Pytania mogą dotyczyć tego, dla kogo jest projekt (tylko ciebie, twojej firmy czy innych firm), platform (web, aplikacje natywne, Flutter lub React Native), liczby osób, które będą z niego korzystać, języków, danych i prywatności, logowania, pieniędzy i terminów.",
+      "Karta znika, gdy projekt ma opis. <strong>Niepotrzebne</strong> usuwa ją dla wszystkich, a przywrócić ją możesz w <strong>Ustawienia</strong> → <strong>Ogólne</strong>. Agenta możesz też w każdej chwili zapytać na jednym z kanałów projektu: „Przepytaj mnie o tym projekcie.”",
+      "Karta pojawia się tylko wtedy, gdy agent prowadzący projekty może działać na jednym z publicznych kanałów projektu. Projekt starszy niż 30 dni, który ma już zgłoszenia, jej nie pokaże."
+    ]
+  },
   "overview": {
     "title": "Przegląd",
     "text": [
       "<strong>Overview</strong> jest pierwszą stroną projektu. Jego kafelki otwierają <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> i <strong>Settings</strong>."
+    ]
+  },
+  "stalled": {
+    "title": "Zgłoszenia, które przestały się ruszać",
+    "text": [
+      "Nessie sprawdza każde zgłoszenie W toku. Te, które się nie ruszają, są wymienione w <strong>Przeglądzie</strong> w sekcji <strong>Wymaga twojej akcji</strong>, z powodem i z informacją, jak długo to trwa:"
+    ],
+    "items": [
+      "<strong>Czeka na odpowiedź osoby</strong>: agent zadał pytanie albo potrzebuje zatwierdzenia.",
+      "<strong>Czeka na inne zgłoszenie</strong>: zgłoszenie, od którego zależy, nie jest skończone.",
+      "<strong>Scalone, ale nadal W toku</strong>: kod został scalony, ale zgłoszenia nie zamknięto.",
+      "<strong>Agent jeszcze nie zaczął</strong> albo <strong>Agent przestał nad tym pracować</strong>: zgłoszenie należy do agenta, ale żadna praca nie trwa.",
+      "<strong>Nic tego nie popycha</strong>: agent pracuje nad zgłoszeniem, ale przez co najmniej godzinę nic się nie działo i nic nie jest zaplanowane.",
+      "<strong>Brak aktywności</strong>: nikt nie dotknął zgłoszenia od trzech dni."
+    ],
+    "after": [
+      "Gdy zgłoszenie agenta przestaje się ruszać, Nessie budzi tego agenta, żeby na nie spojrzał. Agent wtedy kontynuuje, pyta kogoś albo podaje, kiedy znów zajrzy.",
+      "Gdy rozmawiasz z agentem prowadzącym projekty na kanałach projektu, informuje on, ile zgłoszeń przestało się ruszać. Zapytaj go „Które zgłoszenia są zablokowane?”, a odczyta je i rozwiąże, co może."
     ]
   },
   "people": {
@@ -64,6 +99,12 @@
     ],
     "after": [
       "Zmień to w <strong>Ustawienia</strong> → <strong>Ogólne</strong> → <strong>Widoczność</strong>. Strona od razu mówi, co oznacza zmiana."
+    ]
+  },
+  "sharedTeams": {
+    "title": "Projekty udostępnione innemu zespołowi",
+    "text": [
+      "Gdy tablica w projekcie jest udostępniona innemu zespołowi, mały obrazek tego zespołu pojawia się obok nazwy projektu na listach i u góry projektu. Otrzymana tablica pokazuje obrazek zespołu, od którego pochodzi."
     ]
   },
   "agents": {
@@ -142,6 +183,10 @@
     "create": {
       "alt": "Okno Utwórz projekt z polem Nazwa, wyborem widoczności ustawionym na Publiczny i przyciskiem Utwórz projekt.",
       "caption": "Tworzenie projektu."
+    },
+    "kickoff": {
+      "alt": "Przegląd nowego projektu z kartą Zaplanuj ten projekt oraz przyciskami Przepytaj mnie i Niepotrzebne",
+      "caption": "Nowy projekt oferuje wywiad na swoim Przeglądzie."
     },
     "people": {
       "alt": "Ustawienia Osób projektu: trzech członków z ich adresami e-mail i przyciskiem usunięcia, a pod nimi Dodaj do tego projektu z przyciskiem Dodaj.",

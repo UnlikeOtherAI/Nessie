@@ -4,13 +4,13 @@
 // repository it shows a dashed gap rather than a reassuring sentence.
 import { useCopy } from '../i18n/catalog'
 import { emailTag, linkTags } from '../i18n/link-tags'
-import { contactEmail } from '../home/content'
+import { contactEmail, selfHostHref } from '../home/content'
 import { Rich } from '../i18n/rich'
 
 export const EuPage = () => {
   const copy = useCopy('eu')
   const { holds } = copy
-  const tags = { ...linkTags({ installation: '/docs/installation', privacy: '/privacy' }), ...emailTag(contactEmail) }
+  const tags = { ...linkTags({ installation: selfHostHref, privacy: '/privacy' }), ...emailTag(contactEmail) }
   return (
     <>
       <h2>{copy.builder.title}</h2>

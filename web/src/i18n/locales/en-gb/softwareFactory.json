@@ -143,7 +143,7 @@
   "computers": {
     "title": "4. Choose the computers and the models",
     "text": [
-      "The work runs on machines you control. Install <strong>Nessie Computer</strong>, a small app for Mac, Windows and Linux, on each one and connect it to your team. It connects out to Nessie, so you do not open anything in your network. This is the app for a person’s or a team’s own machine. Hosting the whole Nessie platform on your own infrastructure is a separate service for enterprise customers."
+      "The work runs on machines you control. Install <strong>Nessie Computer</strong>, a small app for Mac, Windows and Linux, on each one and connect it to your team. It connects out to Nessie, so you do not open anything in your network. The platform itself can run in Nessie Cloud or on your own servers."
     ],
     "legend": [
       "<strong>You decide.</strong> You set the hours a machine works, how many sessions it runs at once, which folders and programs it may use, and which agents may use it. <strong>Pause all work</strong> stops a machine straight away.",

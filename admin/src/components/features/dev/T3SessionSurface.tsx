@@ -47,6 +47,7 @@ export type T3SessionSurfaceProps = {
   items?: readonly T3ProjectedTurnItemRow[]
   hydratedItems?: Readonly<Record<string, Record<string, unknown>>>
   runtimeRequests?: readonly T3RuntimeRequestSummary[]
+  historyCursor?: string | null
   hasMoreHistory?: boolean
   loadingEarlier?: boolean
   historyError?: string | null
@@ -94,6 +95,7 @@ export const T3SessionSurface = ({
   items = [],
   hydratedItems = {},
   runtimeRequests = [],
+  historyCursor,
   hasMoreHistory = false,
   loadingEarlier = false,
   historyError = null,
@@ -215,11 +217,13 @@ export const T3SessionSurface = ({
       ) : null}
 
       <T3SessionTimeline
+        key={threadId}
         items={items}
         hydratedItems={hydratedItems}
         runtimeRequests={runtimeRequests}
         fallbackMessages={messages}
         pendingSteers={pendingSteers}
+        historyCursor={historyCursor}
         hasMoreHistory={hasMoreHistory}
         loadingEarlier={loadingEarlier}
         historyError={historyError}

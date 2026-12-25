@@ -28,7 +28,7 @@ import { triggerUrl } from '../facades/alerts/trigger-url'
  * Creating and editing were already a dialog and stay one.
  */
 
-export const TriggersPage = ({ host }: { host?: SettingsTabHostProps }) => {
+export function useTriggerList() {
   const { t } = useTranslation('triggers')
   const navigate = useOpenRoute()
   const redirect = useRedirect()
@@ -46,7 +46,6 @@ export const TriggersPage = ({ host }: { host?: SettingsTabHostProps }) => {
     }
   }, [legacySelection, location.state, redirect])
 
-  const scroll = useScrollMemory('triggers:list')
   const typeOptions: Array<{ label: string; value: TriggerTypeFilter }> = [
     { label: t('types.all'), value: 'all' },
     { label: t('types.manual'), value: 'manual' },
@@ -58,6 +57,12 @@ export const TriggersPage = ({ host }: { host?: SettingsTabHostProps }) => {
     { label: t('types.documentChange'), value: 'document_changed' },
   ]
 
+  return { t, navigate, state, typeOptions }
+}
+
+export const TriggersPage = ({ host }: { host?: SettingsTabHostProps }) => {
+  const { t, navigate, state, typeOptions } = useTriggerList()
+  const scroll = useScrollMemory('triggers:list')
   return (
     <div className="flex h-full min-h-0 flex-col">
       {/* One header for the Automations screen: its tab strip is the host's,

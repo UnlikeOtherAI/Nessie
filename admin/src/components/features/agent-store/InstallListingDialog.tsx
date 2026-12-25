@@ -261,20 +261,7 @@ const InstallForm = ({ onClose, options, optionsLoading, plan, slug }: InstallFo
  */
 export const InstallListingDialog = ({ listing, onClose, open }: InstallListingDialogProps) => {
   const { t } = useTranslation('agentStore')
-  const plan = useAgentInstallPlan(listing.slug, open)
-  const modelOptions = useAgentModelOptions()
-  const { t: tiersT } = useTranslation('modelTiers')
-  const offers = useModelTierOffers()
-  // A new agent starts on one of the team's tiers or the installer's own
-  // plan; its own page is the doorway to a model on the owner's computer.
-  const options = useMemo(
-    () => choosableModelOptions([
-      ...(modelOptions.data ?? []).filter((option) =>
-        modelOptionSource(option) !== 'local' && modelOptionSource(option) !== 'ledger'),
-      ...tierOptions(offers.data?.tiers ?? [], tiersT),
-    ]),
-    [modelOptions.data, offers.data, tiersT],
-  )
+  const { plan, modelOptions, offers, options } = useInstallOptions(listing.slug, open)
   const title = plan.data?.teamName
     ? t('install.title', { name: listing.name, team: plan.data.teamName })
     : t('install.titleNoTeam', { name: listing.name })
@@ -298,4 +285,22 @@ export const InstallListingDialog = ({ listing, onClose, open }: InstallListingD
       )}
     </Dialog>
   )
+}
+
+export function useInstallOptions(slug: string, open: boolean) {
+  const plan = useAgentInstallPlan(slug, open)
+  const modelOptions = useAgentModelOptions()
+  const { t: tiersT } = useTranslation('modelTiers')
+  const offers = useModelTierOffers()
+  // A new agent starts on one of the team's tiers or the installer's own
+  // plan; its own page is the doorway to a model on the owner's computer.
+  const options = useMemo(
+    () => choosableModelOptions([
+      ...(modelOptions.data ?? []).filter((option) =>
+        modelOptionSource(option) !== 'local' && modelOptionSource(option) !== 'ledger'),
+      ...tierOptions(offers.data?.tiers ?? [], tiersT),
+    ]),
+    [modelOptions.data, offers.data, tiersT],
+  )
+  return { plan, modelOptions, offers, options }
 }

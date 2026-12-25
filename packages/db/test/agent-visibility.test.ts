@@ -6,8 +6,10 @@ import type { PrismaClient } from '@prisma/client'
 import {
   buildAgentVisibilityWhere,
   buildOwnedAgentWhere,
+  buildTeamReadableAgentWhere,
   buildVisibleAgentWhere,
   listVisibleAgentIdsForUser,
+  memberConversationAgentWhere,
 } from '../src/agent-visibility.js'
 import { agentInTeamWhere, channelInTeamWhere, NO_SELECTED_TEAM_ID } from '../src/team-scope.js'
 
@@ -45,11 +47,19 @@ test('buildVisibleAgentWhere centralizes channel reach, live stewardship, and pr
             },
           },
           buildOwnedAgentWhere({ organizationId, userId }),
+          // Opened to the team's people: the switch is the doorway, no room needed.
+          memberConversationAgentWhere(),
         ],
       },
       buildAgentVisibilityWhere({ organizationId, userId }),
     ],
   })
+})
+
+test('a run tells the whole team only about agents working in a public room, opened or not', () => {
+  const doorways = (buildTeamReadableAgentWhere({ organizationId, teamId }).AND?.[1] as { OR: unknown[] }).OR
+  assert.equal(doorways.length, 1)
+  assert.ok(!JSON.stringify(doorways).includes('memberConversations'))
 })
 
 test('a viewer with no selected team sees no agent at all', () => {
@@ -83,6 +93,7 @@ test('a fresh UOA owner keeps unbound and directly granted agent reach', () => {
         },
       },
       { ownerUserId: userId, parentAgentId: null },
+      memberConversationAgentWhere(),
     ],
   })
 })

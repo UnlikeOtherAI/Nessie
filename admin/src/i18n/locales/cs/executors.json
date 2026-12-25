@@ -353,5 +353,135 @@
       "expired": "Tato žádost nebo oprávnění vypršely. Vytvořte novou žádost.",
       "revoked": "Oprávnění odvoláno. Tento klíč již nemůže autorizovat nové kontroly spouštění."
     }
+  },
+  "operations": {
+    "file": {
+      "list": "Procházet soubory",
+      "read": "Číst soubory",
+      "write": "Upravovat pracovní kopie"
+    },
+    "command": {
+      "run": "Spouštět povolené programy"
+    },
+    "browser": {
+      "open": "Otevřít izolovaný prohlížeč",
+      "observe": "Číst izolovaný prohlížeč",
+      "act": "Používat izolovaný prohlížeč",
+      "connected": {
+        "open": "Připojit schválenou kartu prohlížeče",
+        "observe": "Číst připojenou kartu",
+        "act": "Používat připojenou kartu"
+      }
+    },
+    "coding": {
+      "launch": "Spustit programovací relaci",
+      "observe": "Kontrolovat průběh programování"
+    },
+    "workspace": {
+      "review": "Zkontrolovat pracovní změny",
+      "promote": "Zapsat schválené změny do počítače"
+    },
+    "sandbox": {
+      "stop": "Zastavit pracovní relaci"
+    },
+    "mcp": {
+      "tools": "Zjišťovat nástroje místních aplikací",
+      "call": "Používat nástroje místních aplikací"
+    }
+  },
+  "change": {
+    "pause": {
+      "title": "Pozastavit počítač",
+      "description": "Zastaví rozdělanou práci a nedovolí novou, dokud počítač neobnovíte."
+    },
+    "resume": {
+      "title": "Obnovit počítač",
+      "description": "Povolí na tomto počítači novou práci. Zastavené relace se znovu nespustí."
+    },
+    "revoke": {
+      "title": "Odpojit počítač",
+      "description": "Zastaví veškerou práci a zruší toto spárování. Abyste počítač mohli používat, spárujte ho znovu. Jeho historie zůstane v Nessie."
+    },
+    "remove": {
+      "title": "Smazat počítač",
+      "description": "Zastaví veškerou práci, zruší toto spárování a odebere počítač ze seznamu Počítače. Abyste ho mohli používat, spárujte ho znovu. Jeho historie zůstane v Nessie."
+    },
+    "drain": {
+      "title": "Přestat přijímat práci",
+      "description": "Zastaví probíhající relace a nedovolí novou práci. Z tohoto stavu nelze pokračovat."
+    },
+    "descriptor": {
+      "approveTitle": "Schválit změny počítače",
+      "disableTitle": "Zakázat oprávnění počítače",
+      "approveDescription": "Tato oprávnění budou moci agenti používat.",
+      "disableDescription": "Agenti už tato oprávnění nebudou moci používat.",
+      "approve": "Schválit změny",
+      "disable": "Zakázat oprávnění"
+    },
+    "grant": {
+      "addTitle": "Přidat agenta",
+      "removeTitle": "Odebrat přístup agenta",
+      "allowed": "{{name}} bude moci používat schválená oprávnění tohoto počítače.",
+      "removed": "{{name}} už nebude smět používat tento počítač.",
+      "missing": "Vybraného agenta se nepodařilo načíst. Zavřete tuto změnu a zkuste to znovu.",
+      "permission": "Oprávnění: {{operation}}."
+    },
+    "access": {
+      "allow": "Povolit přístup",
+      "remove": "Odebrat přístup"
+    },
+    "assignment": {
+      "changeTitle": "Změnit přístup k počítači",
+      "removeTitle": "Odebrat přístup k počítači",
+      "lose": "{{name}} ztratí přístup k tomuto počítači.",
+      "manage": "{{name}} bude moci spravovat tento počítač a určovat, kdo ho smí používat.",
+      "use": "{{name}} bude moci používat tento počítač.",
+      "missing": "Vybranou osobu nebo agenta se nepodařilo načíst. Zavřete tuto změnu a zkuste to znovu."
+    },
+    "standing": {
+      "title": "Povolit trvalý přístup k počítači",
+      "description": "{{name}} bude zpracovávat tikety z „{{trigger}}“ na {{machines}}. Kdokoli, kdo může upravovat tuto nástěnku, pak může přimět Claude, aby tam spouštěl příkazy vaším jménem, s vaším přihlášením do gitu a programovacího agenta, v mezích a podle pokynů, které jste viděli.",
+      "missing": "Agenta se nepodařilo načíst. Zavřete tuto změnu a zkuste to znovu.",
+      "allow": "Povolit přístup k počítači"
+    },
+    "unknown": {
+      "title": "Zkontrolovat změnu počítače",
+      "description": "Tuto změnu v této verzi Nessie nelze zkontrolovat.",
+      "confirm": "Potvrdit"
+    }
+  },
+  "launcher": {
+    "listFiles": {
+      "label": "Vypsat soubory pracovního prostoru",
+      "description": "Agent vidí názvy souborů ve složkách, které tento počítač sdílí."
+    },
+    "readFile": {
+      "label": "Přečíst soubor pracovního prostoru",
+      "description": "Agent přečte jeden soubor ze složek, které tento počítač sdílí."
+    },
+    "writeDraft": {
+      "label": "Zapsat do kopie konceptu",
+      "description": "Agent zapisuje do samostatné kopie složky; původní soubory zůstávají beze změny."
+    },
+    "reviewDraft": {
+      "label": "Zapsat do kopie konceptu a zkontrolovat",
+      "description": "Agent zapisuje do samostatné kopie a vypíše, co změnil, abyste to zkontrolovali. Do původních souborů se nic nedostane, dokud změny nepoužijete."
+    },
+    "site": {
+      "label": "Jednat na schváleném webu",
+      "description": "Agent otevře jeden web, který vlastník počítače povolil, přečte ho a klikne a píše v něm. Nejdřív web ověřte u vlastníka: seznam povolených webů zůstává v počítači."
+    },
+    "command": {
+      "label": "Spustit příkaz v pracovním prostoru a zkontrolovat výsledek",
+      "description": "Agent spustí jeden z programů, které tento počítač povoluje, v samostatné kopii složky a vypíše, co se změnilo, abyste to před použitím zkontrolovali."
+    },
+    "codex": {
+      "label": "Pracovat ve spravované relaci Codex",
+      "description": "Agent spustí jednu úlohu Codex v samostatné kopii v počítači. Přihlášení zůstává v počítači; Nessie vidí jen průběh úlohy a co změnila, nikdy to, co vypsala."
+    },
+    "localApps": {
+      "label": "Místní aplikace v tomto počítači",
+      "description": "Programy, které vlastník počítače povolil v jeho místní konfiguraci – například místní prohlížeč nebo kódovacího agenta. Agent vidí nástroje každého programu."
+    }
   }
 }

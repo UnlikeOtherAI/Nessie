@@ -757,11 +757,16 @@
     "changeRefusal": {
       "teamNameManaged": "The team name is managed by your sign-in provider.",
       "membershipManaged": "Project membership is managed by your sign-in provider.",
-      "generic": "Could not save the project changes. Try again."
+      "generic": "Could not save the project changes. Try again.",
+      "abbreviationTaken": "Another project in this team already uses that abbreviation.",
+      "abbreviationInvalid": "Use 2 to 10 letters or digits, A to Z and 0 to 9, starting with a letter."
     },
     "nameRequired": "A project needs a name. Until it has one, it keeps the old name.",
     "inviteGuest": "Invite a guest",
-    "inviteGuestHelp": "Someone from outside the team who works in this project only."
+    "inviteGuestHelp": "Someone from outside the team who works in this project only.",
+    "abbreviation": "Abbreviation",
+    "abbreviationHelp": "Starts every ticket key in this project, for example {{example}}. Changing it changes the keys you see; links keep working.",
+    "abbreviationRule": "Use 2 to 10 letters or digits, A to Z and 0 to 9, starting with a letter."
   },
   "sourceSettings": {
     "signInError": "Could not start sign-in",
@@ -1189,7 +1194,7 @@
     "progressNamed_other": "{{done}} of {{count}} tickets done"
   },
   "ticketPicker": {
-    "search": "Search tickets…",
+    "search": "Search by title or number…",
     "loading": "Loading tickets…",
     "error": "Could not load tickets.",
     "closedEpic": "This epic is closed, so it takes no new tickets.",
@@ -1352,8 +1357,21 @@
         "title": "Engineering playbook (development.md)",
         "description": "Publish development.md in Project Docs with repos, test commands, promises, and review rules.",
         "action": "Open docs"
+      },
+      "project_brief": {
+        "title": "Project interview"
       }
     }
+  },
+  "kickoff": {
+    "title": "Plan this project",
+    "description": "{{agent}} asks you who it is for, which platforms it needs, how big it has to get, which languages it speaks and what it may cost, a few questions at a time. You can skip any of them. The answers become a project brief, a decision log and, if you want one, an architecture in this project’s Docs.",
+    "startedDescription": "You have started an interview with {{agent}}. Go back to it to answer the rest of the questions.",
+    "start": "Grill me",
+    "continue": "Continue",
+    "failed": "Could not open the interview.",
+    "conversationTitle": "Project interview",
+    "message": "Grill me about this project. Ask me your questions on cards, a few at a time, then write the answers up as documents in this project."
   },
   "operationalSignals": {
     "open": "Open",
@@ -1362,12 +1380,24 @@
       "kinds": {
         "trigger_health": "Automation stopped or needs reauthorization",
         "waiting_machine": "Waiting for an offline computer",
-        "approval": "Waiting for your approval"
+        "approval": "Waiting for your approval",
+        "stuck_ticket": "Not moving"
+      },
+      "stalls": {
+        "waiting_person": "Waiting for a person to answer",
+        "waiting_machine": "Waiting for a computer",
+        "blocked": "Waiting for another ticket",
+        "merged": "Merged, but still In progress",
+        "stopped": "The agent stopped working on it",
+        "not_started": "The agent has not started",
+        "idle": "Nothing is moving it",
+        "quiet": "No activity"
       },
       "actions": {
         "trigger_health": "Fix",
         "waiting_machine": "Open",
-        "approval": "Review"
+        "approval": "Review",
+        "stuck_ticket": "Open"
       }
     },
     "pulse": {
@@ -1399,5 +1429,39 @@
       "retire": "Retire",
       "actionError": "Could not update this rule. Refresh and try again."
     }
+  },
+  "taskDependencies": {
+    "title": "Depends on",
+    "add": "Add dependency",
+    "blocking": "Waiting for this ticket",
+    "empty": "This ticket depends on no other tickets.",
+    "noMatches": "No tickets match.",
+    "alreadyWaits": "Already waits for this ticket",
+    "remove": "Remove",
+    "removeNamed": "Remove dependency on {{title}}",
+    "loading": "Loading dependencies…",
+    "loadError": "Could not load the dependencies.",
+    "saveError": "Could not save the dependency. Try again.",
+    "waitingFor": "Waits for {{count}} unfinished tickets",
+    "waitingFor_one": "Waits for {{count}} unfinished ticket",
+    "waitingFor_few": "Waits for {{count}} unfinished tickets",
+    "waitingFor_many": "Waits for {{count}} unfinished tickets",
+    "waitingFor_other": "Waits for {{count}} unfinished tickets",
+    "refusal": {
+      "notFound": "That ticket can’t be added: it may be gone, or not one you can open.",
+      "self": "A ticket can’t depend on itself.",
+      "cycle": "That ticket already waits for this one, so adding it would make a circle.",
+      "cyclePath": "That ticket already waits for this one, so adding it would make a circle: {{path}}.",
+      "limit": "A ticket can depend on {{limit}} tickets at most."
+    }
+  },
+  "sharedTeams": {
+    "with": "Shared with {{teams}}",
+    "from": "Shared by {{teams}}",
+    "others": "{{count}} other teams",
+    "others_one": "another team",
+    "others_few": "{{count}} other teams",
+    "others_many": "{{count}} other teams",
+    "others_other": "{{count}} other teams"
   }
 }

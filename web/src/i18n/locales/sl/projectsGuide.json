@@ -33,10 +33,45 @@
       "Novi projekt ima eno tablo, <strong>Glavno tablo</strong>, s stolpci Za narediti, V teku, Pregled in Opravljeno ter vrstami nalog Napaka, Funkcija in Epik. Preimenujte ali spremenite katerega koli od njih; glejte <boards>Table in naloge</boards>."
     ]
   },
+  "kickoff": {
+    "title": "Načrtujte nov projekt z možnostjo Izprašajte me",
+    "text": [
+      "Projekt je lažje zgraditi, če mu kdo najprej postavi težka vprašanja. Vaš agent CTO ali drug agent, ki vodi projekte, vas lahko izprašuje in odgovore zapiše kot dokumente."
+    ],
+    "steps": [
+      "Odprite nov projekt. <strong>Pregled</strong> prikaže kartico <strong>Načrtujte ta projekt</strong>.",
+      "Izberite <strong>Izprašajte me</strong>. V kanalu projekta se odpre pogovor, v katerem agent vpraša, kako daleč želite iti: izdelek in arhitektura ali samo izdelek.",
+      "Odgovarjajte na kartice. Vsaka kartica ima nekaj vprašanj s predlaganimi odgovori in opisom, kaj bi kateri pomenil. Izberite enega, napišite svojega ali povejte, da še ne veste.",
+      "Preberite dokumente, ki jih agent zapiše v razdelku <strong>Dokumenti</strong> projekta: <code>project-brief.md</code>, <code>decisions.md</code> in, če ste govorili o arhitekturi, <code>architecture.md</code>. Dokler jih oseba ne objavi, so osnutki."
+    ],
+    "after": [
+      "Agent najprej prebere, kaj projekt že ima, in o tem ne bo ponovno spraševal. Vprašanja lahko zajemajo, za koga je projekt (samo za vas, za vaše podjetje ali za druga podjetja), platforme (splet, nativne aplikacije, Flutter ali React Native), koliko ljudi ga bo uporabljalo, jezike, podatke in zasebnost, prijavo, denar in roke.",
+      "Kartica izgine, ko projekt dobi opis. <strong>Ni potrebno</strong> jo odstrani za vse, vrnete pa jo lahko v <strong>Nastavitve</strong> → <strong>Splošno</strong>. Agenta lahko kadar koli vprašate tudi v enem od kanalov projekta: „Izprašajte me o tem projektu.“",
+      "Kartica se prikaže samo, če lahko agent, ki vodi projekte, deluje v enem od javnih kanalov projekta. Projekt, starejši od 30 dni, ki že ima naloge, je ne prikaže."
+    ]
+  },
   "overview": {
     "title": "Pregled",
     "text": [
       "<strong>Pregled</strong> je prva stran projekta. Njegove ploščice odprejo <strong>Table</strong>, <strong>Dokumente</strong>, <strong>Nadzorne plošče</strong>, <strong>Kanale</strong>, <strong>Ljudi</strong> in <strong>Nastavitve</strong>."
+    ]
+  },
+  "stalled": {
+    "title": "Naloge, ki so se nehale premikati",
+    "text": [
+      "Nessie preveri vsako nalogo V teku. Tiste, ki se ne premikajo, so na <strong>Pregledu</strong> navedene pod <strong>Zahteva vaše ukrepanje</strong>, z razlogom in s tem, kako dolgo traja:"
+    ],
+    "items": [
+      "<strong>Čaka na odgovor osebe</strong>: agent je postavil vprašanje ali potrebuje odobritev.",
+      "<strong>Čaka na drugo nalogo</strong>: naloga, od katere je odvisna, ni končana.",
+      "<strong>Združeno, a še vedno V teku</strong>: koda je združena, naloga pa ni bila zaprta.",
+      "<strong>Agent še ni začel</strong> ali <strong>Agent je nehal delati na tem</strong>: naloga pripada agentu, vendar nobeno delo ne teče.",
+      "<strong>Nič je ne premika</strong>: agent dela na nalogi, vendar se vsaj eno uro ni nič zgodilo in nič ni načrtovano.",
+      "<strong>Ni aktivnosti</strong>: nihče se naloge tri dni ni dotaknil."
+    ],
+    "after": [
+      "Ko se naloga agenta utiša, Nessie zbudi tega agenta, da jo pogleda. Agent nato nadaljuje, koga vpraša ali pove, kdaj jo bo znova pogledal.",
+      "Ko se z agentom, ki vodi projekt, pogovarjate v kanalih projekta, vam pove, koliko nalog se je ustavilo. Vprašajte ga „Katere naloge so zataknjene?“, in prebral jih bo ter rešil, kar lahko."
     ]
   },
   "people": {
@@ -64,6 +99,12 @@
     ],
     "after": [
       "Spremenite v <strong>Nastavitve</strong> → <strong>Splošno</strong> → <strong>Vidnost</strong>. Stran pove, kaj pomeni sprememba, takoj ko jo naredite."
+    ]
+  },
+  "sharedTeams": {
+    "title": "Projekti v skupni rabi z drugo ekipo",
+    "text": [
+      "Ko je tabla projekta v skupni rabi z drugo ekipo, se mala slika te ekipe prikaže ob imenu projekta na seznamih in na vrhu projekta. Prejeta tabla prikazuje sliko ekipe, od katere prihaja."
     ]
   },
   "agents": {
@@ -142,6 +183,10 @@
     "create": {
       "alt": "Pogovorno okno Ustvari projekt s poljem Ime, izbiro Vidnost nastavljeno na Javen in gumbom Ustvari projekt.",
       "caption": "Ustvarjanje projekta."
+    },
+    "kickoff": {
+      "alt": "Pregled novega projekta s kartico Načrtujte ta projekt ter gumboma Izprašajte me in Ni potrebno",
+      "caption": "Nov projekt na svojem Pregledu ponuja pogovor."
     },
     "people": {
       "alt": "Nastavitve oseb projekta: trije člani z njihovimi e-poštnimi naslovi in gumbom za odstranitev, pod njimi pa Dodaj v ta projekt z gumbom Dodaj.",

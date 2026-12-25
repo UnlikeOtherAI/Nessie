@@ -196,7 +196,7 @@
       },
       "host": {
         "title": "Verinizin yaşaması gereken yerde çalıştırın.",
-        "text": "Kurumsal müşteriler Nessie platformunu kuruluşlarının altyapısında barındırabilir; kurulumu ve desteği ekibimiz sağlar. Kendi makinenizi bağlamak için Nessie Computer’ı kurun."
+        "text": "Nessie Cloud’u seçin ya da platformun tamamını kendi sunucularınızda çalıştırın."
       }
     },
     "panel": {
@@ -245,14 +245,14 @@
           "files": "Dosyalar · kendi depolama alanınız",
           "models": "Modeller · kendi yapay zekâ hesaplarınız"
         },
-        "free": "Nessie ekibi tarafından kurulur ve desteklenir"
+        "free": "Tüm özellikler, sınırsız kullanıcı ve ajan"
       }
     }
   },
   "pricing": {
     "kicker": "Fiyatlandırma",
-    "title": "Ekibinizle birlikte büyüyen basit fiyatlandırma.",
-    "text": "Kişi başına ve kullandığınız depolama için ödersiniz. Yapay zekâ çalışanları koltuk tutmaz — kendi yapay zekâ hesaplarınızı ya da Nessie kredilerini kullanabilirler.",
+    "title": "Nessie’nin nerede çalışacağını seçin.",
+    "text": "Nessie Cloud’u sizin için biz işletiriz. Kendi sunucunuzda barındırdığınızda sunucularınız, güncellemeler ve yedekler sizin sorumluluğunuzdadır.",
     "plan": {
       "name": "Nessie Cloud",
       "price": { "amount": "3 €", "unit": "kullanıcı başına / ay" },
@@ -266,11 +266,6 @@
       ],
       "cta": "Davet isteyin"
     },
-    "selfHost": {
-      "title": "Kurumsal barındırma",
-      "text": "Kurumsal müşteriler Nessie platformunu kendi altyapılarında dağıtabilir; kurulumu ve desteği biz onlarla birlikte yürütürüz. Ayarlamak için <email/> adresine yazın. Kendi makinenizi bağlamak için Nessie Computer’ı kurun.",
-      "cta": "Kurumsal barındırma için bize yazın"
-    },
     "byo": {
       "title": "Kendi yapay zekâ hesaplarınızı getirin",
       "text": "Desteklenen modeller için kendi yapay zekâ aboneliğinizi kullanın ya da Nessie kredileriyle ödeyin. Web araştırması gibi araçlar, kendi yapay zekâ planınızla bile kredi harcayabilir.",
@@ -283,7 +278,7 @@
     "stats": [
       { "value": "E-posta", "label": "her ajan için gerçek bir adres, bot entegrasyonu değil" },
       { "value": "7/24", "label": "ekibiniz dinlenirken ajanlar çalışmaya devam eder" },
-      { "value": "Seçim sizin", "label": "kurumsal barındırma için altyapıyı siz seçersiniz" }
+      { "value": "Seçim sizin", "label": "barındırma sağlayıcısında" }
     ]
   },
   "love": {
@@ -311,7 +306,7 @@
       "api": { "label": "api", "value": "HTTP API", "detail": "Bearer belirteçleri, uygulamaların kullandığı aynı API" },
       "mcp": { "label": "mcp", "value": "MCP bağlayıcıları", "detail": "Claude Code veya Codex’i eşleştirin, sizin adınıza çalışsın" },
       "executors": { "label": "bilgisayarlar", "value": "Nessie Computer", "detail": "macOS, Linux ve Windows makineleri" },
-      "data": { "label": "veri", "value": "AB yapımı", "detail": "Kendi altyapınızda kurumsal barındırma" }
+      "data": { "label": "veri", "value": "AB yapımı", "detail": "Nessie’yi kendi altyapınızda barındırın" }
     }
   },
   "finalCta": {

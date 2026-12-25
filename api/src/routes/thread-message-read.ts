@@ -14,7 +14,7 @@ import type { RouteDeps } from './types.js'
  * direct feed and the sender's first pages must use the same disclosure
  * and author projection, including the caller's own send keys.
  */
-export const readThreadMessagePage = async (
+export const readThreadMessagePageWithSync = async (
   deps: Pick<RouteDeps, 'prisma' | 'personDisplays'>, actor: AuthorizedActionContext,
   signedThreadRead: boolean, threadId: string, query: ListThreadMessagesQuery = {},
 ) => {
@@ -23,6 +23,8 @@ export const readThreadMessagePage = async (
     sourceActor: actor,
     after: query.after,
     before: query.before,
+    updatedSince: query.updatedSince,
+    fromCreatedAt: query.fromCreatedAt,
     limit: query.limit,
     senderId: query.senderId,
     rootMessageId: query.rootMessageId,
@@ -32,8 +34,16 @@ export const readThreadMessagePage = async (
     teamId: actor.tenant.teamId ?? null,
     uoaIdentity: actor.actionContext.uoaIdentity,
   })
-  return createApiResponse(ThreadMessageRecordSchema.array().parse(page.data), page.meta)
+  return {
+    response: createApiResponse(ThreadMessageRecordSchema.array().parse(page.data), page.meta),
+    syncAt: page.syncAt,
+  }
 }
+
+export const readThreadMessagePage = async (
+  deps: Pick<RouteDeps, 'prisma' | 'personDisplays'>, actor: AuthorizedActionContext,
+  signedThreadRead: boolean, threadId: string, query: ListThreadMessagesQuery = {},
+) => (await readThreadMessagePageWithSync(deps, actor, signedThreadRead, threadId, query)).response
 
 export const registerThreadMessageReadRoute = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext } = deps
@@ -66,10 +76,11 @@ export const registerThreadMessageReadRoute = (app: FastifyInstance, deps: Route
     if (query.channelId && query.channelId.toLowerCase() !== thread.channel.id) {
       return sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
     }
-    const page = await readThreadMessagePage(
+    const { response, syncAt } = await readThreadMessagePageWithSync(
       deps, actorContext, request.authenticatedWith === 'session', thread.id, query,
     )
     reply.header('Cache-Control', 'private, no-store')
-    return page
+    reply.header('X-Nessie-Sync-At', syncAt)
+    return response
   })
 }

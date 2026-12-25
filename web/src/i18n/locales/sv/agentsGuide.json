@@ -24,7 +24,7 @@
       "<strong>Project Manager</strong> — organiserar projekttavlor och bestämmer vilka agenter som arbetar med ärenden och hur.",
       "<strong>Dashboard Designer</strong> — bygger instrumentpaneler utifrån dina data.",
       "<strong>CFO</strong> — bygger upp och för ett företags bokföring från dess verkliga underlag, som utkast eller i sin helhet.",
-      "<strong>Wireframe Designer</strong> — redigerar klickbara wireframes.",
+      "<strong>Web Designer</strong> — designar webbplatser och klickbara wireframes.",
       "<strong>App Release Agent</strong> — Tar över en befintlig process för appreleaser eller hjälper till att skapa en. Öppna samtalet från listan över inbyggda agenter. Välj självständiga rättelser eller ditt slutliga godkännande vid första användningen. Anslut nödvändiga konton och datorer. Agenten kontrollerar versionsinformation, skärmbilder, beskrivningar och API-kompatibilitet och följer överenskommen tidsplan och publiceringsbehörighet. Utgången åtkomst kan kräva ny inloggning."
     ],
     "hire": "<strong>Agent Store</strong> har också en hylla <strong>Tillhandahålls av Nessie</strong> med agenter som ditt team kan anlita, till exempel <strong>Säljchefen</strong>. En anlitad agent är inte inbyggd: Den kommer in i ditt team som en vanlig delad agent som du kan ändra. Se <hire>Anlita en agent som Nessie tillhandahåller</hire>."
@@ -386,6 +386,7 @@
     "figureCaption": "Underagenter: diagrammet visar vem som lämnar arbete till vem."
   },
   "delete": {
+    "mobile": "I iOS och Android hittar du alternativet för att ta bort agenten i menyn bredvid agentens namn.",
     "title": "Ta bort en agent",
     "text": "Öppna <strong>Admin</strong> → <strong>Agenter</strong> i agentens team. Du kan ta bort dina egna agenter; ägare och administratörer i organisationen kan också ta bort delade agenter. Använd radens raderingsknapp, eller öppna agenten → <strong>Avancerat</strong> → <strong>Ta bort den här agenten</strong>. Bekräftelsen erbjuder <strong>Ladda ner ZIP</strong> så att du kan spara dess dokument först. ZIP-filen innehåller uppladdade filer, dokumenttext, spreadsheets och mappar, upp till 500 objekt och 60 MiB filinnehåll. Om nedladdningen misslyckas finns agenten och dess dokument kvar. Välj <strong>Ta bort agent</strong> för att ta bort agenten och dess dokumentmappar, radera dess utlösare och avbryta pågående körningar. Tidigare meddelanden och referenser finns kvar under <strong>Borttagen agent</strong>."
   },

@@ -68,6 +68,9 @@ fi
 temporary="$(mktemp "$archive/.numbering.XXXXXX")"
 awk -v archive="$archive" '
   {
+    catalog=archive "/.public/notes/" $1 ".json"
+    if ((getline entry < catalog) <= 0) { close(catalog); next }
+    close(catalog)
     descriptor=archive "/releases/" $1 ".json"
     if ((getline line < descriptor) > 0) releases[++count]=line
     close(descriptor)

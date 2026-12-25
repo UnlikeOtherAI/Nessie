@@ -41,9 +41,9 @@ or publish an update channel from this source checkpoint.
 
 The executor's source, local controls, native custody helpers, sandbox tools,
 installers and releases belong to the public `UnlikeOtherAI/nessie-computer`
-repository. Nessie's server and product source remain private. The public
-repository uses the existing FSL-1.1-ALv2 licence unchanged: competing commercial
-uses are restricted until each version's two-year Apache 2.0 conversion.
+repository under [its own licence](../../executor/LICENSE). The platform's
+[Nessie Source License](../../LICENSE) applies separately. See the
+[licensing guide](../licensing.md) for the platform's turnover threshold.
 
 ## Source and compatibility
 
@@ -54,7 +54,7 @@ The private schema and runtime packages consume those implementations.
 
 Nessie pins the executor source as a Git submodule, including its public
 workspace packages. Updating that pin is a reviewed product dependency change.
-There is no independent editable executor implementation in the private tree.
+There is no independent editable executor implementation in the platform tree.
 Computer releases may implement operations before the corresponding Nessie
 feature lands. The server tool registry exposes only server-supported operations:
 `imessage.send` remains excluded until its owner-only switch and Personal

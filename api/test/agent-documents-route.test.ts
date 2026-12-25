@@ -4,7 +4,7 @@ import { Readable } from 'node:stream'
 import test from 'node:test'
 
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { agentInTeamWhere, channelInTeamWhere } from '@nessie/db'
+import { agentInTeamWhere, channelInTeamWhere, memberConversationAgentWhere } from '@nessie/db'
 import type { KnowledgeProvider, KnowledgeSpaceRecord } from '@nessie/knowledge'
 import { isAgentAccessibleToActor } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
@@ -57,6 +57,8 @@ const privateVisibleAgentWhere = (viewerId: string) => ({
           ownerUserId: viewerId,
           parentAgentId: null,
         },
+        // Opened to the team's people (docs/standards/agent-member-conversations.md).
+        memberConversationAgentWhere(),
       ],
     },
     {

@@ -1,6 +1,7 @@
 import { AgentRecordSchema } from '@nessie/schemas'
 import type {
   AgentAvatarBackgroundColor,
+  AgentMemberConversations,
   AgentAvatarStyle,
   AgentConversationRecord,
   AgentEffort,
@@ -165,6 +166,18 @@ export const useStartAgentConversation = () =>
       void queryClient.invalidateQueries({ queryKey: threadKeys.activityRoot })
       void queryClient.invalidateQueries({ queryKey: channelKeys.all })
     },
+  })
+
+/**
+ * Opens a shared agent to the people of its team, or closes it: each may then
+ * start their own one-to-one chat with it
+ * (docs/standards/agent-member-conversations.md).
+ */
+export const useSetAgentMemberConversations = (agentId: string) =>
+  useApiMutation<AgentMemberConversations, boolean>({
+    invalidate: [agentKeys.all],
+    mutationFn: (api, allowed) =>
+      api.put(`/api/v1/agents/${encodeURIComponent(agentId)}/member-conversations`, { allowed }),
   })
 
 export const useCloneAgent = () =>

@@ -8,9 +8,9 @@
     "items": [
       "Skiltyje „Dev“ atverkite darbą ir pasirinkite darbo eigas. Pradėkite nuo šablono arba tuščios drobės. Palieskite žingsnį, kad jį pakeistumėte. Išsaugokite juodraštį ir paskelbkite versiją. Bilieto planą keiskite jo priklausomybių skiltyje.",
       "Atidarykite <strong>Dev</strong> pagrindinėje šoninėje juostoje, po <strong>Projektai</strong>. Atsiveria puslapis <strong>Darbas</strong>.",
-      "Dev meniu yra trys puslapiai: <strong>Darbas</strong>, <strong>Mašinos</strong> ir <strong>Nesėkmingas CI</strong>, toliau – <strong>Reikia jūsų</strong> ir <strong>Vykdomos užduotys</strong>, po vieną eilutę kiekvienai užduočiai. Po jų išvardyti jūsų kompiuterių kodavimo seansai.",
+      "Dev meniu yra trys puslapiai: <strong>Darbas</strong>, <strong>Mašinos</strong> ir <strong>Nesėkmingas CI</strong>, toliau – <strong>Reikia jūsų</strong> ir <strong>Vykdomos užduotys</strong>, po vieną eilutę kiekvienai užduočiai. Po jų – jūsų T3 Code seansai skiltyje <strong>T3 Sessions</strong>; paspauskite ją, kad atvertumėte arba uždarytumėte sąrašą.",
       "Telefone Dev atsiveria su meniu. Jame pasirinkite <strong>Darbas</strong> arba užduotį.",
-      "Mašinos puslapis atveriamas iš jos eilutės puslapyje <strong>Mašinos</strong>. Jame yra skirtukai <strong>Stebėjimas</strong>, <strong>Kompiuterių seansai</strong> ir <strong>Prieinamumas</strong>, o viršuje – <strong>Pristabdyti visą darbą</strong>."
+      "Mašinos puslapis atveriamas iš jos eilutės puslapyje <strong>Mašinos</strong>. Jame yra skirtukai <strong>Stebėjimas</strong>, <strong>Kompiuterių seansai</strong> ir <strong>Prieinamumas</strong>, o viršuje – <strong>Pristabdyti visą darbą</strong>. <strong>Stebėjimas</strong> grafike rodo procesoriaus ir vaizdo plokštės apkrovą per pastarąsias 60 sekundžių; telefono ir planšetės programėlėse palieskite grafiką, kad pamatytumėte konkretaus momento reikšmę."
     ]
   },
   "before": {
@@ -29,10 +29,10 @@
       "<strong>Kiekvienas kūrėjas ją įdiegia ir prisijungia pats.</strong> Nessie neįdiegia T3 Code, neturi jokios jos dalies ir jos nepakeičia.",
       "<strong>Nessie jungiasi prie jos iš išorės, kaip programa</strong>, ir tik kai kūrėjas taip nusprendžia. Kūrėjas patvirtina ryšį T3 Code ir ten gali jį atšaukti.",
       "<strong>Gija, kurią Nessie pradeda užduočiai, yra įprasta T3 Code gija.</strong> Ji rodoma pačiose T3 Code programose šalia kitų kūrėjo gijų.",
-      "Skiltyje „Dev“ atverkite vietinį „T3 Code“ seansą, kad galėtumėte skaityti ankstesnius pranešimus, siųsti nurodymus ar sustabdyti vykdymą. Dar kartą prisijungti nereikia.",
+      "Skiltyje „Dev“ atverkite vietinį „T3 Code“ seansą, kad galėtumėte skaityti ankstesnius pranešimus, siųsti nurodymus ar sustabdyti vykdymą. Dar kartą prisijungti nereikia. Slenkant aukštyn „T3 Code“ seanse, senesnės žinutės įkeliamos automatiškai.",
       "<strong>Nessie skaito tik tas gijas, kurias pati pradėjo užduotims.</strong> Kitos kūrėjo T3 Code gijos Nessie niekada nerodomos ir neskaitomos. Užduotyje matysite darbinę šaką ir paskutinį kartą naudotą modelį. Nutrūkus ryšiui, tęskite tą patį seansą. Išsiuntus pakeitimus, ankstesnė peržiūra nebegalioja. Kompiuterio savininkas kiekvieną sąrankos užklausą patvirtina atskirai. Skiltyje „Dev“ užduočių pokalbius galima tik skaityti."
     ],
-    "native": "Kodavimo seansai, kuriuos vykdo pati Nessie Computer, veikia kaip anksčiau: jie rodomi tuose pačiuose sąrašuose, o jų savininkas atsako į juos seanso puslapyje skiltyje Dev."
+    "native": "Dev rodo T3 Code seansus. Kodavimo seansai, kuriuos vykdo pati Nessie Computer, veikia kaip anksčiau: atverkite vieną iš jo užduoties arba iš pokalbio, kuris jį pradėjo."
   },
   "work": {
     "title": "Pamatykite, kurios užduotys kuriamos",
@@ -43,7 +43,7 @@
       "Žiūrėkite meniu <strong>Reikia jūsų</strong> arba etapą <strong>Reikia jūsų</strong> sąraše. Tos užduotys laukia atsakymo, kurį galite duoti tik jūs.",
       "Atidarykite eilutę, kad matytumėte tos užduoties kūrimą."
     ],
-    "allSessions": "Po sąrašu <strong>Visi kodavimo seansai</strong> rodo visus kodavimo seansus jums prieinamuose kompiuteriuose, taip pat pradėtus be užduoties.",
+    "allSessions": "Po užduočių sąrašu <strong>T3 Sessions</strong> rodo visus jūsų T3 Code seansus iš kiekvieno kompiuterio, kuris juos rodo; kiekvienoje eilutėje – kompiuteris, projekto ženkliukas, būsenos spalva, PR skaičius ir modelio piktograma. Kai kompiuteris neprisijungęs, jo paskutinis sąrašas lieka čia.",
     "figure": {
       "alt": "Dev puslapis Darbas: užduočių sąrašas su etapu, su jomis dirbančiu agentu ir seansais bei pull request. Dvi viršutinės užduotys pažymėtos Reikia jūsų.",
       "caption": "Darbas išvardija kuriamas užduotis. Tos, kurioms reikia jūsų, yra pirmos."
@@ -55,8 +55,9 @@
       "Atidarykite užduotį iš puslapio <strong>Darbas</strong> arba iš Dev meniu.",
       "Jei seansas jūsų laukia, apie tai praneša įspėjimas viršuje. T3 Code seanso atveju spauskite <strong>Atsakyti T3 Code</strong> ir atsakykite ten. Nessie Computer seanso atveju spauskite <strong>Atsakyti</strong> ir atsakykite jo puslapyje skiltyje Dev.",
       "Skiltyje <strong>Dirba su ja</strong> kiekviena eilutė yra vienas kodavimo seansas: <strong>Pagrindinis seansas</strong>, <strong>Peržiūros seansas</strong> arba <strong>Pagalbinis seansas</strong>, su būsena, mašina ir modeliu.",
-      "Atidarykite T3 Code seansą ir perskaitykite, ką jis padarė: jūsų nurodymus, agento žinutes ir kiekvieną paleistą įrankį; <strong>Rodyti išvestį</strong> parodo rezultatą. Senesnius žingsnius rodo <strong>Rodyti ankstesnius</strong>.",
+      "Atidarykite T3 Code seansą ir perskaitykite, ką jis padarė: jūsų nurodymus, agento žinutes ir kiekvieną paleistą įrankį; <strong>Rodyti išvestį</strong> parodo rezultatą. Slenkant aukštyn „T3 Code“ seanse, senesnės žinutės įkeliamos automatiškai.",
       "Norėdami atsakyti seansui ar pakeisti jo kryptį, spauskite <strong>Atidaryti T3 Code</strong>.",
+      "<strong>Panaudoti žetonai</strong> rodo, ką kiekvienas modelis perskaitė ir parašė šios užduoties T3 Code seansuose ir kiek vykdymų nepavyko arba buvo paleisti iš naujo. „Mažiausiai“ reiškia, kad apie dalį naudojimo nepranešta. Skaičiams reikia atnaujinto Nessie Computer mašinoje, kurioje veikia T3 Code.",
       "Apačioje <strong>Kas įvyko</strong> išvardija užduoties įvykius, naujausius pirma. Viršuje <strong>Atidaryti užduotį</strong> ir <strong>Atidaryti darbo pokalbį</strong> nuveda į užduotį jos lentoje ir į agento pokalbį apie ją."
     ],
     "readOnly": "Seanso puslapis skiltyje Dev yra žurnalas. Niekas, ką ten darote, nepasiekia seanso; atsakote jam T3 Code.",
@@ -153,17 +154,17 @@
     "agentPicks": "Daugiau agentui nieko nereikia. Jis mato, kuriuose kompiuteriuose veikia jūsų T3 Code ir kokie joje projektai, ir pats parenka projektą kiekvienai užduočiai; nei projekto, nei adreso jam įvesti nereikia."
   },
   "apps": {
-    "title": "Dev iPhone ir iPad programėlėse",
-    "intro": "iPhone ir iPad programėlėse atidarykite skirtuką <strong>Daugiau</strong> ir pasirinkite <strong>Dev</strong>. Jis atsidaro savo meniu (<strong>Darbas</strong>, <strong>Mašinos</strong> ir <strong>Nesėkmingas CI</strong>, toliau užduotys, kurioms reikia jūsų, ir vykdomos užduotys), o bet kuriame ekrane galite patraukti žemyn, kad jį perskaitytumėte iš naujo.",
+    "title": "Dev telefono programėlėse",
+    "intro": "Telefono programėlėse atverkite <strong>Daugiau</strong> ir pasirinkite <strong>Dev</strong>. Jis atsidaro savo meniu (<strong>Darbas</strong>, <strong>Mašinos</strong> ir <strong>Nesėkmingas CI</strong>, toliau užduotys, kurioms reikia jūsų, ir vykdomos užduotys), o bet kuriame ekrane galite patraukti žemyn, kad jį perskaitytumėte iš naujo.",
     "items": [
       "<strong>Darbas</strong>: perjunkite <strong>Vykdoma</strong> ir <strong>Baigta</strong> ir atidarykite užduotį.",
       "Užduotis: perskaitykite jos etapą, jos kodavimo seansus ir <strong>Kas įvyko</strong>, o skiltyje <strong>Kur ji vykdoma</strong> pasirinkite platformą arba mašiną. Kai seansas jūsų laukia, spauskite <strong>Atsakyti T3 Code</strong>.",
       "Seanso žurnalas: perskaitykite, ką padarė T3 Code seansas. Norėdami atsakyti, spauskite <strong>Atidaryti T3 Code</strong>.",
       "<strong>Mašinos</strong>: perskaitykite komandos mašinų, savo kompiuterių ir su jumis bendrinamų kompiuterių <strong>Pajėgumą</strong> ir pažiūrėkite T3 Code ryšius.",
-      "Mašina: skiltyje <strong>Prieinamumas</strong> nustatykite, kas yra mašina, kodavimo seansų ir komponavimų valandas, <strong>Seansų vienu metu</strong> ir <strong>Paskolinti komandai</strong> arba spauskite <strong>Pristabdyti visą darbą</strong> ar <strong>Tęsti darbą</strong>. Kiekvienas pasirinkimas išsaugomas iškart. Valandos naudoja laiko juostą, rodomą po dienomis."
+      "Mašina: skiltyje <strong>Prieinamumas</strong> nustatykite, kas yra mašina, kodavimo seansų ir komponavimų valandas, <strong>Seansų vienu metu</strong> ir <strong>Paskolinti komandai</strong> arba spauskite <strong>Pristabdyti visą darbą</strong> ar <strong>Tęsti darbą</strong>. Kiekvienas pasirinkimas išsaugomas iškart. Valandos naudoja laiko juostą, rodomą po dienomis.",
+      "Programavimo sesija: siųskite žinutę arba ją sustabdykite, kai leidžia ryšys. Terminalo ekraną galima skaityti, bet rašyti jame negalima."
     ],
-    "pages": "Žiniatinklyje, „iOS“ ir „Android“ įrenginiuose „Dev“ rodo šiame įrenginyje išsaugotus seansus ir pranešimus, kol atkuriamas ryšys. Patvirtinus prieigos teises vėl galėsite siųsti pranešimus.",
-    "android": "„Android“ atverkite „Daugiau“ ir pasirinkite „Dev“. Čia galite peržiūrėti bilietus, skaityti seansų žurnalus arba keisti kompiuterio prieinamumą. Meniu „Dev“ atidarykite užduotį arba programavimo seansą. Pirmiausia rodomos užduotys, kurioms reikia jūsų atsakymo."
+    "pages": "Žiniatinklyje, „iOS“ ir „Android“ įrenginiuose „Dev“ rodo šiame įrenginyje išsaugotus seansus ir pranešimus, kol atkuriamas ryšys. Patvirtinus prieigos teises vėl galėsite siųsti pranešimus. „iOS“ ir „Android“ įrenginiuose atverkite „Builderella“, kad peržiūrėtumėte komponavimo žurnalus, arba „DeepTest“, kad stebėtumėte esamas užklausas."
   },
   "words": {
     "title": "Ką reiškia žodžiai",
@@ -272,7 +273,7 @@
   },
   "organize": {
     "title": "T3 Code seansų tvarkymas",
-    "text": "Skiltyje Dev → Work → Visi programavimo seansai atverkite ⋯ ir prisekite, atidėkite, užbaikite ar archyvuokite seansą. Grupėje gali būti seansų iš kelių kompiuterių. Seansą galite atkurti iš archyvo. Meniu yra ir seanse, užduotyje bei žurnale. Pagrindinis seansas lieka atviras, kol užduotis vykdoma arba peržiūrima.",
+    "text": "Skiltyje Dev → Work → T3 Sessions atverkite ⋯ ir prisekite, atidėkite, užbaikite ar archyvuokite seansą. Grupėje gali būti seansų iš kelių kompiuterių. Seansą galite atkurti iš archyvo. Meniu yra ir seanse, užduotyje bei žurnale. Pagrindinis seansas lieka atviras, kol užduotis vykdoma arba peržiūrima.",
     "availability": "Užduoties ir žurnalo meniu sesiją galima užbaigti, vėl atverti, grupuoti, archyvuoti arba atkurti. Įjunkite Thread Groups programoje T3 Code, pasirinkę Nustatymai → Labs."
   },
   "deepTest": {

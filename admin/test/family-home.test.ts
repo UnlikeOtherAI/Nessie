@@ -7,8 +7,8 @@ import { shownAgentName } from '../src/components/shared/assistant-name'
 import type { AgentRecord, ThreadMessageRecord } from '../src/lib/api-client'
 import type { FamilyChat } from '../src/family/chat/chat-list'
 import {
-  childChatLine, childHelperDoors, firstNameOf, helperRepliesToShow, homeLayout, itemsInPlace, newestHelperReply,
-  partOfDay, toDoPicks, type HelperReply,
+  childChatLine, childHelperDoors, firstNameOf, helperRepliesToShow, homeLayout, homeRowLimit, itemsInPlace, jobRows,
+  jobsOf, newestHelperReply, partOfDay, toDoPicks, type HelperReply,
 } from '../src/family/home/home-model'
 import { familyHomeSurfaces } from '../src/family/home/surfaces'
 import type { ListItem } from '../src/family/lists/list-model'
@@ -25,22 +25,30 @@ const NOW = new Date(2026, 10, 18, 15, 0)
 const minutesAgo = (minutes: number) => new Date(NOW.getTime() - minutes * 60_000).toISOString()
 const daysAgo = (days: number) => minutesAgo(days * 24 * 60)
 
-test('a parent, another grown-up and a child each get their own Home', () => {
+test('a grown-up, a child and a young child each get their own Home', () => {
   const parent = homeLayout({ parent: true, supervised: false })
-  assert.deepEqual(parent.top, ['ask', 'setup', 'rules'])
-  assert.deepEqual(parent.left, ['today', 'helperReplies'])
-  assert.deepEqual(parent.right, ['shopping', 'toDo', 'children'])
+  assert.deepEqual(parent.top, ['ask', 'forYou'])
+  assert.deepEqual(parent.left, ['today', 'children'])
+  assert.deepEqual(parent.right, ['shopping', 'toDo', 'helperReplies'])
   // Another grown-up: the parent's Home without the children.
-  assert.deepEqual(homeLayout({ parent: false, supervised: false }).right, ['shopping', 'toDo'])
-  assert.deepEqual(homeLayout({ parent: false, supervised: false }).left, ['today', 'helperReplies'])
-  // A child: their helpers first, nothing about other people's chats.
+  assert.deepEqual(homeLayout({ parent: false, supervised: false }).left, ['today'])
+  assert.deepEqual(homeLayout({ parent: false, supervised: false }).right, parent.right)
+  // A child: their helpers first, then their jobs and day; nothing about other people's chats.
   for (const viewer of [{ parent: false, supervised: true }, { parent: true, supervised: true }]) {
     const child = homeLayout(viewer)
-    assert.deepEqual(child.left, ['childHelpers', 'today'])
-    assert.deepEqual(child.right, ['shopping', 'toDo'])
-    assert.equal([...child.top, ...child.left, ...child.right].includes('children'), false)
-    assert.equal([...child.top, ...child.left, ...child.right].includes('helperReplies'), false)
+    assert.deepEqual(child.top, ['childHelpers'])
+    assert.deepEqual(child.left, ['jobs', 'today'])
+    assert.deepEqual(child.right, ['forYou', 'addShopping'])
+    const all = [...child.top, ...child.left, ...child.right]
+    for (const card of ['children', 'helperReplies', 'ask'] as const) assert.equal(all.includes(card), false, card)
   }
+  // A young child: three cards, and nothing that needs reading a list of other things.
+  const young = homeLayout({ parent: false, presentation: 'young', supervised: true })
+  assert.deepEqual([...young.top, ...young.left, ...young.right], ['childHelpers', 'jobs', 'today'])
+  // An older child is drawn as a grown-up who is no parent.
+  assert.deepEqual(homeLayout({ parent: false, presentation: 'grown-up', supervised: true }).top, ['ask', 'forYou'])
+  // Fewer and larger rows, the younger the reader.
+  assert.deepEqual((['grown-up', 'child', 'young'] as const).map(homeRowLimit), [5, 4, 3])
 })
 
 test('the greeting follows the hour and the first name', () => {
@@ -117,6 +125,29 @@ test('To do on Home: mine and nobody\'s, overdue and today\'s first, at most fiv
     ['mine-overdue', 'earlier-today', 'today', 'later-today', 'later'])
 })
 
+test('Your jobs counts today: what is given to the reader and open, and what of theirs was ticked today', () => {
+  const today = new Date(2026, 10, 18, 8).toISOString()
+  const yesterday = new Date(2026, 10, 17, 20).toISOString()
+  const open = [
+    item('teeth', { assigneeUserId: 'tom' }),
+    item('bins', { assigneeUserId: 'sarah' }),
+    item('nobodys'),
+    item('homework', { assigneeUserId: 'tom', dueDate: new Date(2026, 10, 17).toISOString() }),
+  ]
+  const ticked = [
+    item('bed', { assigneeUserId: 'tom', updatedAt: today }, 'ticked'),
+    item('old', { assigneeUserId: 'tom', updatedAt: yesterday }, 'ticked'),
+    item('hers', { assigneeUserId: 'sarah', updatedAt: today }, 'ticked'),
+  ]
+  assert.deepEqual(jobsOf(open, ticked, 'tom', NOW), { done: 1, total: 3 })
+  assert.deepEqual(jobsOf(open, ticked, 'nobody', NOW), { done: 0, total: 0 })
+  // The rows: the reader's open jobs, the overdue one first, at most the limit.
+  assert.deepEqual(jobRows(open, ticked, new Set(), 'tom', NOW, 4).map((entry) => entry.task.id), ['homework', 'teeth'])
+  assert.deepEqual(jobRows(open, ticked, new Set(), 'tom', NOW, 1).map((entry) => entry.task.id), ['homework'])
+  // One ticked here stays on the card until Home opens again.
+  assert.equal(jobRows(open, ticked, new Set(['bed']), 'tom', NOW, 4).some((entry) => entry.task.id === 'bed'), true)
+})
+
 test('a ticked item keeps its place on Home until Home opens again', () => {
   const open = [item('milk', { position: 0 }), item('bread', { position: 2 })]
   const ticked = [item('eggs', { position: 1 }, 'ticked'), item('old', { position: 3 }, 'ticked')]
@@ -165,11 +196,15 @@ test('a child opens a helper through a chat they have, or one the server starts;
   const digit = agent('digit')
   const lingo = agent('lingo')
   const own = agent('own', { dmAddressable: true })
+  const atom = agent('atom', { memberConversations: true })
   const doors = childHelperDoors(
-    [{ agent: digit, recruitKey: 'digit' }, { agent: lingo, recruitKey: 'lingo' }, { agent: own, recruitKey: null }],
+    [{ agent: digit, recruitKey: 'digit' }, { agent: lingo, recruitKey: 'lingo' }, { agent: own, recruitKey: null },
+      { agent: atom, recruitKey: 'atom' }],
     [chat('with-digit', 'helper', [digit]), chat('family', 'family', [lingo]), chat('group', 'group', [lingo, digit])],
   )
-  assert.deepEqual(doors.map((door) => [door.helper.agent.id, door.channelId]), [['digit', 'with-digit'], ['own', null]])
+  // Lingo was never opened to the family and Tom has no chat with it, so it is left out.
+  assert.deepEqual(doors.map((door) => [door.helper.agent.id, door.channelId]),
+    [['digit', 'with-digit'], ['own', null], ['atom', null]])
 })
 
 test('work addresses a family meets open the family\'s own screens', () => {
@@ -178,6 +213,8 @@ test('work addresses a family meets open the family\'s own screens', () => {
   assert.equal(at('/admin/people/u-1/conversations', '?conversation=t-1'), familyChildChatPath('u-1', 't-1'))
   assert.equal(at('/admin/people/u-1/conversations'), '/family/parents/children/u-1')
   assert.equal(at('/admin/people'), '/family/parents/people')
+  // A payment alert: the family's plan.
+  assert.equal(at('/admin/billing'), '/family/parents/plan')
   // A connection alert and the consent return: Me.
   assert.equal(at('/settings/accounts', '?tab=mail'), '/family/me')
   assert.equal(at('/settings/accounts', '?connected=google'), '/family/me')
@@ -194,7 +231,7 @@ test('work addresses a family meets open the family\'s own screens', () => {
   assert.equal(at('/knowledge-base/shared-with-me'), '/family/notes')
   assert.equal(at('/agents/a-1'), '/family/helpers')
   // Anything else is not a family screen: the gate sends it Home.
-  for (const pathname of ['/admin/billing', '/dev', '/comms/tasks', '/channels/new', '/family/chat', '/settingsx']) {
+  for (const pathname of ['/admin/usage', '/dev', '/comms/tasks', '/channels/new', '/family/chat', '/settingsx']) {
     assert.equal(at(pathname), null, pathname)
   }
 })

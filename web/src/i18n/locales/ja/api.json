@@ -6,7 +6,7 @@
   },
   "baseUrl": {
     "heading": "ベースURL",
-    "origin": "Nessie CloudのAPIは、https://api.nessie.works で提供されます。プラットフォームのセルフホストはエンタープライズのお客様向けです。そのベースURLは、デプロイメントがAPIを提供するオリジンです。運用者が<code>NESSIE_API_PUBLIC_URL</code>として設定し、APIが独自の絶対URLを作成する必要がある場合にも、同じ値を使います。当社が運用するインスタンスでは、<code>https://api.nessie.works</code>です。<code>pnpm dev</code>で起動した開発用インスタンスは、<code>http://localhost:5454</code>で応答します。",
+    "origin": "Nessie Cloudでは<code>https://api.nessie.works</code>を使います。セルフホストする場合は、<code>NESSIE_API_PUBLIC_URL</code>に設定したAPIアドレスを使ってください。<code>pnpm dev</code>の既定のアドレスは<code>http://localhost:5454</code>です。",
     "cors": "管理画面のWebアプリは、APIとは別のオリジンです。そのため、ブラウザのクライアントはCORSの許可リスト（<code>NESSIE_CORS_ORIGINS</code>）の対象になります。スクリプトやサーバーからのリクエストには確認すべきオリジンがないため、影響はありません。"
   },
   "auth": {
@@ -16,7 +16,7 @@
     "getting": {
       "heading": "トークンの取得",
       "session": "<code>POST /api/auth/session</code>でセッションを作成します。アクセストークンと呼び出し元のIDを返し、更新用トークンを別のHTTP専用Cookieとして設定します。",
-      "modes": "ホスト型とエンタープライズのデプロイでは、設定済みのIDプロバイダーを使います。ローカルモードでは、外部IDバインディングのない組織のローカルアカウントに限り、メールアドレスとパスワードを受け付けます。"
+      "modes": "クラウドとセルフホストのデプロイでは、設定済みのIDプロバイダーを使います。ローカルモードでは、外部IDバインディングのない組織のローカルアカウントに限り、メールアドレスとパスワードを受け付けます。"
     },
     "sso": {
       "heading": "識別プロバイダー経由でのサインイン",
@@ -43,7 +43,7 @@
   "firstRequest": {
     "title": "API接続を確認する",
     "text": [
-      "トークンを送信する前に、公開ヘルスエンドポイントを試してAPIホストを確認します。エンタープライズホスティングでは、デプロイのAPIホストに置き換えます。"
+      "トークンを送信する前に、公開ヘルスエンドポイントを試してAPIホストを確認します。セルフホストする場合は、デプロイのAPIホストに置き換えます。"
     ],
     "after": [
       "サインイン後、セッションのベアラートークンを使って<code>GET /api/auth/me</code>を呼び出し、チームデータを読み書きする前に返されたIDとチームを確認します。ベアラートークンと更新Cookieは、クライアントの非公開ストレージに保管してください。MCPを使うAIアプリでは、<mcp>MCPと接続済みツール</mcp>に従います。"

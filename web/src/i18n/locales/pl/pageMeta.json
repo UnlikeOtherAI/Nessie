@@ -75,7 +75,7 @@
     "installation": {
       "navLabel": "Rozpocznij",
       "title": "Rozpocznij z Nessie",
-      "summary": "Zaloguj się do Nessie Cloud, znajdź swój zespół lub wdroż platformę Nessie na infrastrukturze Twojej organizacji jako klient przedsiębiorstwa."
+      "summary": "Zaloguj się do Nessie Cloud, znajdź swój zespół lub zainstaluj Nessie na własnym serwerze."
     },
     "api": {
       "navLabel": "API",

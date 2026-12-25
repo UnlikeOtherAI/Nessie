@@ -71,8 +71,8 @@
         "text": "Trzymaj dokumenty zespołu w folderze na swoim komputerze."
       },
       "hosting": {
-        "title": "Hosting korporacyjny",
-        "text": "Klienci korporacyjni mogą uruchomić całą platformę Nessie na własnych serwerach, z naszym wsparciem."
+        "title": "Hostuj Nessie samodzielnie",
+        "text": "Uruchom całą platformę na własnym serwerze. Zobacz licencję i kroki instalacji."
       }
     }
   },

@@ -33,10 +33,45 @@
       "Novi projekt ima jednu ploču, <strong>Glavna ploča</strong>, sa stupcima Za napraviti, U tijeku, Pregled i Gotovo te vrstama zadataka Bug, Feature i Epic. Preimenujte ili promijenite bilo koju od njih; pogledajte <boards>Ploče i zadatke</boards>."
     ]
   },
+  "kickoff": {
+    "title": "Isplanirajte novi projekt s opcijom Ispitajte me",
+    "text": [
+      "Projekt je lakše izgraditi kada ga netko najprije ispita o teškim pitanjima. Vaš CTO agent ili drugi agent koji vodi projekte može vas ispitati i odgovore zapisati kao dokumente."
+    ],
+    "steps": [
+      "Otvorite novi projekt. <strong>Pregled</strong> prikazuje karticu <strong>Planiraj ovaj projekt</strong>.",
+      "Odaberite <strong>Ispitajte me</strong>. U kanalu projekta otvara se razgovor u kojem agent pita koliko daleko želite ići: proizvod i arhitektura ili samo proizvod.",
+      "Odgovarajte na kartice. Svaka kartica ima nekoliko pitanja s predloženim odgovorima i opisom što bi svaki značio. Odaberite jedan, napišite svoj ili recite da još ne znate.",
+      "Pročitajte dokumente koje agent zapiše u dijelu <strong>Dokumenti</strong> projekta: <code>project-brief.md</code>, <code>decisions.md</code> i, ako ste razgovarali o arhitekturi, <code>architecture.md</code>. Dok ih osoba ne objavi, to su nacrti."
+    ],
+    "after": [
+      "Agent prvo čita što projekt već ima i ne pita o tome ponovno. Pitanja mogu obuhvaćati za koga je projekt (samo za vas, za vašu tvrtku ili druge tvrtke), platforme (web, nativne aplikacije, Flutter ili React Native), koliko će ljudi koristiti, jezike, podatke i privatnost, prijavu, novac i rokove.",
+      "Kartica nestaje kada projekt dobije sažetak. <strong>Nije potrebno</strong> je uklanja za sve, a možete je vratiti u <strong>Postavke</strong> → <strong>Općenito</strong>. Agenta možete u bilo kojem trenutku zamoliti i u jednom od kanala projekta: „Ispitajte me o ovom projektu.“",
+      "Kartica se prikazuje samo kada agent koji vodi projekte može raditi u jednom od javnih kanala projekta. Projekt stariji od 30 dana koji već ima zadatke je ne prikazuje."
+    ]
+  },
   "overview": {
     "title": "Pregled",
     "text": [
       "<strong>Pregled</strong> je početna stranica projekta. Njegove pločice otvaraju <strong>Ploče</strong>, <strong>Dokumente</strong>, <strong>Nadzorne ploče</strong>, <strong>Kanale</strong>, <strong>Osobe</strong> i <strong>Postavke</strong>."
+    ]
+  },
+  "stalled": {
+    "title": "Zadaci koji su stali",
+    "text": [
+      "Nessie provjerava svaki zadatak U tijeku. Oni koji se ne pomiču navedeni su na <strong>Pregledu</strong> pod <strong>Zahtijeva vašu radnju</strong>, s razlogom i trajanjem:"
+    ],
+    "items": [
+      "<strong>Čeka odgovor osobe</strong>: agent je postavio pitanje ili treba odobrenje.",
+      "<strong>Čeka drugi zadatak</strong>: zadatak o kojem ovisi nije završen.",
+      "<strong>Spojeno, ali još uvijek U tijeku</strong>: kod je spojen, ali zadatak nije zatvoren.",
+      "<strong>Agent još nije započeo</strong> ili <strong>Agent je prestao raditi na njemu</strong>: zadatak pripada agentu, ali nijedan rad nije u tijeku.",
+      "<strong>Ništa ga ne pomiče</strong>: agent radi na zadatku, ali se najmanje sat vremena ništa nije dogodilo i ništa nije planirano.",
+      "<strong>Nema aktivnosti</strong>: nitko nije dirao zadatak tri dana."
+    ],
+    "after": [
+      "Kada se zadatak agenta utiša, Nessie tog agenta probudi da ga pogleda. Agent zatim nastavlja, pita nekoga ili kaže kada će ga ponovno pogledati.",
+      "Kada razgovarate s agentom koji vodi projekt na kanalima projekta, on vas obavještava koliko je zadataka stalo. Pitajte ga „Koji su zadaci zapeli?“ i on će ih pročitati i riješiti što može."
     ]
   },
   "people": {
@@ -64,6 +99,12 @@
     ],
     "after": [
       "Promijenite u <strong>Postavke</strong> → <strong>Općenito</strong> → <strong>Vidljivost</strong>. Stranica kaže što promjena znači čim je napravite."
+    ]
+  },
+  "sharedTeams": {
+    "title": "Projekti podijeljeni s drugim timom",
+    "text": [
+      "Kad je ploča projekta podijeljena s drugim timom, mala slika tog tima pojavljuje se pokraj naziva projekta na popisima i na vrhu projekta. Primljena ploča pokazuje sliku tima od kojeg dolazi."
     ]
   },
   "agents": {
@@ -142,6 +183,10 @@
     "create": {
       "alt": "Dijaloški okvir Stvori projekt s poljem Naziv, izborom Vidljivost postavljenim na Javno i gumbom Stvori projekt.",
       "caption": "Stvaranje projekta."
+    },
+    "kickoff": {
+      "alt": "Pregled novog projekta s karticom Planiraj ovaj projekt i gumbima Ispitajte me i Nije potrebno",
+      "caption": "Novi projekt na svom Pregledu nudi intervju."
     },
     "people": {
       "alt": "Postavke Osobe projekta: tri člana s adresama e-pošte i gumbom za uklanjanje, a ispod njih Dodaj u ovaj projekt s gumbom Dodaj.",

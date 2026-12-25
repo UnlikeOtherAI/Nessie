@@ -8,9 +8,9 @@
     "items": [
       "Åbn Arbejde under Dev, og vælg Arbejdsgange. Start med en skabelon eller et tomt lærred. Tryk på et trin for at redigere det. Gem kladden, og udgiv en version. Rediger sagens plan under dens afhængigheder.",
       "Åbn <strong>Dev</strong> i hovedsidepanelet under <strong>Projekter</strong>. Den åbner på <strong>Arbejde</strong>.",
-      "Devs menu har tre sider, <strong>Arbejde</strong>, <strong>Maskiner</strong> og <strong>Fejlende CI</strong>, og derefter <strong>Har brug for dig</strong> og <strong>Tickets i gang</strong> med en række pr. ticket. Kodesessionerne på dine computere står efter dem.",
+      "Devs menu har tre sider, <strong>Arbejde</strong>, <strong>Maskiner</strong> og <strong>Fejlende CI</strong>, og derefter <strong>Har brug for dig</strong> og <strong>Tickets i gang</strong> med en række pr. ticket. Dine T3 Code-sessioner står under <strong>T3 Sessions</strong> efter dem; tryk på den for at åbne eller lukke listen.",
       "På en telefon åbner Dev på sin menu. Vælg <strong>Arbejde</strong> eller et ticket derfra.",
-      "En maskines egen side åbnes fra dens række under <strong>Maskiner</strong>. Den har fanerne <strong>Overvågning</strong>, <strong>Computersessioner</strong> og <strong>Tilgængelighed</strong> og <strong>Sæt alt arbejde på pause</strong> øverst."
+      "En maskines egen side åbnes fra dens række under <strong>Maskiner</strong>. Den har fanerne <strong>Overvågning</strong>, <strong>Computersessioner</strong> og <strong>Tilgængelighed</strong> og <strong>Sæt alt arbejde på pause</strong> øverst. <strong>Overvågning</strong> viser en graf over brugen af processor og grafikkort de seneste 60 sekunder; i telefon- og tabletapps kan du røre ved grafen for at aflæse et bestemt tidspunkt."
     ]
   },
   "before": {
@@ -29,10 +29,10 @@
       "<strong>Hver udvikler installerer den og logger selv ind.</strong> Nessie installerer ikke T3 Code, indeholder intet af den og erstatter den ikke.",
       "<strong>Nessie forbinder til den udefra som en app</strong> og kun, når udvikleren vælger det. Udvikleren godkender forbindelsen i T3 Code og kan tilbagekalde den dér.",
       "<strong>En tråd, som Nessie starter for et ticket, er en almindelig T3 Code-tråd.</strong> Den vises i T3 Codes egne apps ved siden af udviklerens andre tråde.",
-      "Åbn din lokale T3 Code-session i Dev for at læse tidligere beskeder, sende instruktioner eller stoppe en kørsel. Du behøver ikke at logge ind igen.",
+      "Åbn din lokale T3 Code-session i Dev for at læse tidligere beskeder, sende instruktioner eller stoppe en kørsel. Du behøver ikke at logge ind igen. Rul op i en T3 Code-session for automatisk at hente ældre beskeder.",
       "<strong>Nessie læser kun de tråde, den selv har startet for tickets.</strong> En udviklers andre T3 Code-tråde bliver aldrig vist eller læst i Nessie. Opgaven viser arbejdsgrenen og modellen fra den seneste kørsel. Fortsæt i samme session efter en afbrydelse. Hver gang du sender ændringer, skal de gennemgås igen. Computerens ejer godkender hver anmodning om opsætning separat. I Dev kan du kun læse tråde, der er knyttet til en opgave."
     ],
-    "native": "Kodesessioner, som Nessie Computer selv kører, virker som før: de vises i de samme lister, og deres ejer besvarer dem på deres egen side i Dev."
+    "native": "Dev viser T3 Code-sessioner. Kodesessioner, som Nessie Computer selv kører, virker som før: åbn en fra dens ticket eller fra samtalen, der startede den."
   },
   "work": {
     "title": "Se, hvilke tickets der er under udvikling",
@@ -43,7 +43,7 @@
       "Se på <strong>Har brug for dig</strong> i menuen eller stadiet <strong>Har brug for dig</strong> i listen. De tickets venter på et svar, som kun du kan give.",
       "Åbn en række for at se udviklingen af det ticket."
     ],
-    "allSessions": "Under listen viser <strong>Alle kodesessioner</strong> hver kodesession på de computere, du kan nå, også dem, der er startet uden et ticket.",
+    "allSessions": "Under listen viser <strong>T3 Sessions</strong> dine T3 Code-sessioner fra alle computere, der viser dem, med computer, projektmærke, statusfarve, antal PR'er og modelikon for hver række. Mens en computer er offline, bliver dens sidste liste stående her.",
     "figure": {
       "alt": "Devs side Arbejde: en liste over tickets med deres stadie, agenten og sessionerne, der arbejder på dem, og deres pull request. To tickets øverst er markeret Har brug for dig.",
       "caption": "Arbejde viser de tickets, der er under udvikling. Tickets, der har brug for dig, kommer først."
@@ -55,8 +55,9 @@
       "Åbn ticketet fra <strong>Arbejde</strong> eller fra Dev-menuen.",
       "Hvis en session venter på dig, står det i en meddelelse øverst. For en T3 Code-session trykker du på <strong>Svar i T3 Code</strong> og svarer dér. For en Nessie Computer-session trykker du på <strong>Svar på den</strong> for at svare på dens side i Dev.",
       "Under <strong>Arbejder på det</strong> er hver række én kodesession: en <strong>Hovedsession</strong>, en <strong>Reviewsession</strong> eller en <strong>Hjælpesession</strong> med tilstand, maskine og model.",
-      "Åbn en T3 Code-session for at læse, hvad den gjorde: dine instruktioner, agentens beskeder og hvert værktøj, den kørte, med <strong>Vis output</strong> for resultatet. Tryk på <strong>Vis tidligere</strong> for ældre trin.",
+      "Åbn en T3 Code-session for at læse, hvad den gjorde: dine instruktioner, agentens beskeder og hvert værktøj, den kørte, med <strong>Vis output</strong> for resultatet. Rul op i en T3 Code-session for automatisk at hente ældre beskeder.",
       "Vil du svare sessionen eller ændre dens kurs, så tryk på <strong>Åbn i T3 Code</strong>.",
+      "<strong>Brugte tokens</strong> viser, hvad hver model læste og skrev i ticketens T3 Code-sessioner, og hvor mange kørsler der fejlede eller blev genstartet. »Mindst« betyder, at en del af forbruget ikke blev rapporteret. Tallene kræver en opdateret Nessie Computer på den maskine, der kører T3 Code.",
       "<strong>Hvad der skete</strong> nederst viser ticketets hændelser, nyeste først. <strong>Åbn ticket</strong> og <strong>Åbn arbejdssamtalen</strong> øverst fører til ticketet på dets tavle og til agentens samtale om det."
     ],
     "readOnly": "Sessionssiden i Dev er en log. Intet, du gør dér, når frem til sessionen; du svarer den i T3 Code.",
@@ -153,17 +154,17 @@
     "agentPicks": "Mere behøver en agent ikke. Den ser, hvilke computere din T3 Code kører på, og projekterne i den, og vælger selv projektet til hvert ticket; du skal ikke angive et projekt eller en adresse for den."
   },
   "apps": {
-    "title": "Dev i apps til iPhone og iPad",
-    "intro": "I apps til iPhone og iPad åbner du fanen <strong>Mere</strong> og vælger <strong>Dev</strong>. Den åbner på sin menu (<strong>Arbejde</strong>, <strong>Maskiner</strong> og <strong>Fejlende CI</strong>, derefter tickets, der har brug for dig, og tickets i gang), og du kan trække ned på en hvilken som helst skærm for at læse den igen.",
+    "title": "Dev i telefonapps",
+    "intro": "I telefonapps skal du åbne <strong>Mere</strong> og vælge <strong>Dev</strong>. Den åbner på sin menu (<strong>Arbejde</strong>, <strong>Maskiner</strong> og <strong>Fejlende CI</strong>, derefter tickets, der har brug for dig, og tickets i gang), og du kan trække ned på en hvilken som helst skærm for at læse den igen.",
     "items": [
       "<strong>Arbejde</strong>: skift mellem <strong>I gang</strong> og <strong>Færdig</strong>, og åbn et ticket.",
       "Et ticket: læs dets fase, dets kodesessioner og <strong>Hvad der skete</strong>, og vælg platformen eller maskinen under <strong>Hvor det kører</strong>. Når en session venter på dig, så tryk på <strong>Svar i T3 Code</strong>.",
       "En sessions log: læs, hvad en T3 Code-session gjorde. For at svare på den skal du trykke på <strong>Åbn i T3 Code</strong>.",
       "<strong>Maskiner</strong>: læs <strong>Kapacitet</strong> for teammaskiner, dine computere og computere delt med dig, og se T3 Code-forbindelserne.",
-      "En maskine: under <strong>Tilgængelighed</strong> indstiller du, hvad maskinen er, timerne til kodesessioner og builds, <strong>Sessioner ad gangen</strong> og <strong>Lån ud til teamet</strong>, eller du trykker på <strong>Sæt alt arbejde på pause</strong> eller <strong>Genoptag arbejdet</strong>. Hvert valg gemmes, når du træffer det. Timerne bruger den tidszone, der vises under dagene."
+      "En maskine: under <strong>Tilgængelighed</strong> indstiller du, hvad maskinen er, timerne til kodesessioner og builds, <strong>Sessioner ad gangen</strong> og <strong>Lån ud til teamet</strong>, eller du trykker på <strong>Sæt alt arbejde på pause</strong> eller <strong>Genoptag arbejdet</strong>. Hvert valg gemmes, når du træffer det. Timerne bruger den tidszone, der vises under dagene.",
+      "En kodesession: send en besked, eller stop den, når forbindelsen tillader det. En terminalskærm kan læses, men ikke skrives i."
     ],
-    "pages": "På nettet og i apps til iOS og Android viser Dev sessioner og beskeder, der er gemt på denne enhed, mens forbindelsen genoprettes. Du kan sende beskeder igen, når din adgang er bekræftet.",
-    "android": "På Android skal du åbne Mere og vælge Dev for at se sager, læse sessionslogfiler eller ændre en maskines tilgængelighed. Åbn en opgave eller en kodningssession fra Dev-menuen. Opgaver, der venter på dit svar, står først."
+    "pages": "På nettet og i apps til iOS og Android viser Dev sessioner og beskeder, der er gemt på denne enhed, mens forbindelsen genoprettes. Du kan sende beskeder igen, når din adgang er bekræftet. På iOS og Android kan du åbne Builderella for at se buildlogfiler eller DeepTest for at følge eksisterende sager."
   },
   "words": {
     "title": "Hvad ordene betyder",
@@ -272,7 +273,7 @@
   },
   "organize": {
     "title": "Organisér T3 Code-sessioner",
-    "text": "Åbn ⋯ under Dev → Work → Alle kodningssessioner for at fastgøre, udsætte, afslutte eller arkivere en session. Grupper kan samle sessioner fra flere computere. Gendan en session fra arkivet. Menuen findes også på sessionen, opgaven og loggen. Hovedsessionen forbliver åben, mens opgaven er i gang eller til gennemgang.",
+    "text": "Under Dev → Work → T3 Sessions åbner du ⋯ for at fastgøre, udsætte, afslutte eller arkivere en session. Grupper kan samle sessioner fra flere computere. Åbn Arkiveret og vælg Gendan for at hente en session tilbage. Menuen findes også på sessionen, opgaven og loggen. Hovedsessionen forbliver åben, mens opgaven er i gang eller til gennemgang.",
     "availability": "Menuen på opgaven og i loggen lader dig afslutte, genåbne, gruppere, arkivere og gendanne sessionen. Slå Thread Groups til i T3 Code under Indstillinger → Labs."
   },
   "deepTest": {

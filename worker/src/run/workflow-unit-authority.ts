@@ -46,7 +46,10 @@ export async function recordUnitReview(tx: Db, writer: UnitWriter, receipt: {
     provider: receipt.provider, checkId: receipt.sessionId, policyRevision: receipt.policyRevision,
     environment: 't3_review', attempt: receipt.attempt,
   }
-  const value = { ...identity, warnings: receipt.warnings, model: receipt.model, effort: receipt.effort, runId: receipt.runId, passed: receipt.passed }
+  const value = {
+    ...identity, warnings: receipt.warnings, model: receipt.model,
+    effort: receipt.effort, runId: receipt.runId, passed: receipt.passed
+  }
   await tx.$executeRaw`
     UPDATE workflow_work_units SET evidence = coalesce((
       SELECT jsonb_agg(entry) FROM jsonb_array_elements(evidence) entry

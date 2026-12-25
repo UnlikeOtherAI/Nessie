@@ -93,8 +93,14 @@
       "Velg <strong>Opprett oppgave</strong>. Saken vises i tavlens første kolonne."
     ],
     "after": [
-      "På iPhone eller iPad kan du lime inn et skjermbilde i beskrivelsen eller velge et bilde fra bildebiblioteket.",
       "Hvis du lukker dialogen før du oppretter saken, lagres utkastet ditt til neste gang."
+    ]
+  },
+  "ticketNumbers": {
+    "title": "Saksnumre",
+    "text": [
+      "Hver sak har et nummer i prosjektet sitt, vist etter prosjektets forkortelse: <strong>ERP-42</strong> er sak 42 i prosjektet ERP. Ethvert søk etter saker finner den på hele nøkkelen, på nummeret alene eller på en del av tittelen.",
+      "Nessie velger forkortelsen. Du endrer den i prosjektets <strong>Innstillinger</strong> → <strong>Generelt</strong> → <strong>Forkortelse</strong>. Den har 2 til 10 bokstaver eller sifre, og to prosjekter i et team kan ikke ha den samme. Nøklene du ser, endres; saksnumre og lenker forblir de samme."
     ]
   },
   "assign": {
@@ -118,7 +124,7 @@
     ],
     "items": [
       "<strong>Kommentarer</strong>: skriv i boksen nederst og velg <strong>Publiser</strong>. <strong>Legg ved</strong> legger til en fil, enten som et dokument eller som et vedlegg. Dine egne kommentarer kan redigeres eller slettes fra menyen deres.",
-      "<strong>Vedlegg</strong>: <strong>Last opp fil</strong>, eller slipp filer på listen. Når du fjerner en fil, merkes den som fjernet, med ditt navn og en valgfri grunn; den kan fortsatt lastes ned.",
+      "<strong>Vedlegg</strong>: <strong>Last opp fil</strong>, eller slipp filer på listen. Når du fjerner en fil, merkes den som fjernet, med ditt navn og en valgfri grunn; den kan fortsatt lastes ned. Velg en fil for å forhåndsvise den; lyd og video spilles av i forhåndsvisningen.",
       "<strong>Dokumenter</strong>: lenk et dokument eller en mappe fra prosjektets Dokumenter, last opp en fil, eller start et <strong>Nytt notat</strong> eller <strong>Nytt spreadsheet</strong> som hører til saken. Velg et lenket dokument for å åpne det i Dokumenter, der en fil kan lastes ned. Hvert koblede dokument viser deretter saken under <strong>Koblede saker</strong>.",
       "<strong>Etiketter</strong>: velg eksisterende, eller skriv et nytt navn og opprett det. <strong>Administrer etiketter…</strong> åpner tavlens innstillinger for etiketter.",
       "<strong>Aktivitet</strong>: sakens tredje fane viser hva som er endret og hvem som endret det, nyeste først, så lenge saken finnes. Nevner en endring noe du ikke lenger kan åpne, stopper listen der og sier det."
@@ -177,6 +183,20 @@
       "For å legge en sak i en epic velger du <strong>Epic</strong> i saken, eller drar kortet inn over epicens kort.",
       "En epic viser <strong>Saker i denne epicen</strong> og hvor mange som er ferdige. <strong>Legg til sak</strong> oppretter en ny inni den; <strong>Legg til eksisterende…</strong> henter inn en sak som allerede er på tavlen.",
       "En epic kan ikke ligge inni en annen epic."
+    ]
+  },
+  "dependencies": {
+    "title": "Avhengigheter",
+    "text": [
+      "En avhengighet sier at en sak venter på en annen. En sak kan avhenge av flere andre, og flere kan avhenge av den, også på tvers av prosjekter i teamet ditt."
+    ],
+    "steps": [
+      "Åpne saken og finn <strong>Avhenger av</strong>.",
+      "Velg <strong>Legg til avhengighet</strong>, søk på tittel eller nummer og velg en sak. Gjenta for hver av dem.",
+      "Velg <strong>Fjern</strong> ved siden av for å ta bort en (et kryss på telefonen)."
+    ],
+    "after": [
+      "<strong>Venter på denne saken</strong> viser sakene som avhenger av denne, og et kort på tavlen viser hvor mange uferdige saker det venter på. Nessie avviser en avhengighet som ville dannet en sirkel, og sier hvorfor. En avhengighet informerer mennesker og agenter; den hindrer ingen i å flytte en sak."
     ]
   },
   "labels": {

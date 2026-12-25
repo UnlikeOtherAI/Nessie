@@ -6,7 +6,7 @@
   },
   "baseUrl": {
     "heading": "Basis-URL",
-    "origin": "Nessie Cloud stellt die API unter https://api.nessie.works bereit. Das selbst gehostete Plattform-Setup ist für Enterprise-Kunden gedacht; ihre Basis-URL ist der Ursprung, unter dem ihre Installation die API ausliefert – der Betreiber setzt sie als <code>NESSIE_API_PUBLIC_URL</code>, und derselbe Wert verwendet die API, wenn sie eine eigene absolute URL erzeugen muss. Auf der von uns betriebenen Instanz ist das <code>https://api.nessie.works</code>; eine mit <code>pnpm dev</code> gestartete Entwicklungsinstanz antwortet unter <code>http://localhost:5454</code>.",
+    "origin": "Nessie Cloud verwendet <code>https://api.nessie.works</code>. Wenn Sie selbst hosten, verwenden Sie die in <code>NESSIE_API_PUBLIC_URL</code> festgelegte API-Adresse. Der Standard für <code>pnpm dev</code> ist <code>http://localhost:5454</code>.",
     "cors": "Die Admin-Webanwendung hat einen anderen Ursprung als die API, daher unterliegen Browser-Clients einer CORS-Allowlist (<code>NESSIE_CORS_ORIGINS</code>). Anfragen von einem Skript oder einem Server haben keinen Ursprung, der geprüft werden könnte, und sind davon nicht betroffen."
   },
   "auth": {
@@ -16,7 +16,7 @@
     "getting": {
       "heading": "Ein Token abrufen",
       "session": "<code>POST /api/auth/session</code> erstellt eine Sitzung. Die Antwort enthält das Zugriffstoken und die Identität des Aufrufers und setzt das Erneuerungstoken als eigenes HTTP-only-Cookie.",
-      "modes": "Verwenden Sie bei gehosteten und Enterprise-Installationen den konfigurierten Identitätsanbieter. Im lokalen Modus sind E-Mail-Adresse und Passwort nur für ein lokales Konto in einer Organisation ohne externe Identitätsbindung zulässig."
+      "modes": "Verwenden Sie bei Cloud- und selbst gehosteten Installationen den konfigurierten Identitätsanbieter. Im lokalen Modus sind E-Mail-Adresse und Passwort nur für ein lokales Konto in einer Organisation ohne externe Identitätsbindung zulässig."
     },
     "sso": {
       "heading": "Anmeldung über einen Identitätsanbieter",
@@ -43,7 +43,7 @@
   "firstRequest": {
     "title": "API-Verbindung prüfen",
     "text": [
-      "Rufen Sie den öffentlichen Health-Endpunkt auf, um den API-Host zu prüfen, bevor Sie ein Token senden. Ersetzen Sie bei Enterprise-Hosting den Host durch den Ihrer Bereitstellung."
+      "Rufen Sie den öffentlichen Health-Endpunkt auf, um den API-Host zu prüfen, bevor Sie ein Token senden. Wenn Sie selbst hosten, setzen Sie den API-Host Ihrer Bereitstellung ein."
     ],
     "after": [
       "Melden Sie sich an und rufen Sie dann mit Ihrem Bearer-Sitzungstoken <code>GET /api/auth/me</code> auf. Prüfen Sie die zurückgegebene Identität und das Team, bevor Sie Teamdaten lesen oder ändern. Speichern Sie Bearer-Token und Erneuerungs-Cookie an einem privaten Ort in Ihrem Client. Wenn eine KI-App MCP verwendet, folgen Sie <mcp>MCP und verbundene Tools</mcp>."

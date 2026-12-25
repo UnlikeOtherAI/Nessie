@@ -4,6 +4,7 @@ import type {
   MemberAgentHours,
   MemberAllowedAgents,
   MemberGuidance,
+  OwnAgentHours,
   SupervisedMembersGuidance,
   UpdateGuidanceLineBody,
   UpdateMemberAgentHoursBody,
@@ -67,6 +68,22 @@ export const useMemberAgentHours = (userId: string | null, enabled = true) => {
     enabled: Boolean(userId && teamId) && enabled,
     path: `${memberPath(userId ?? '')}/agent-hours`,
     queryKey: memberRulesKeys.hours(teamId, userId ?? ''),
+  })
+}
+
+/**
+ * The hours that apply to the reader and whether agents answer them now
+ * (`GET /api/v1/identity/me/agent-hours`). Read again every few minutes, so a
+ * screen left open learns that the hours opened or closed.
+ */
+export const useOwnAgentHours = (enabled = true) => {
+  const teamId = useSessionTeamId()
+  return useApiQuery<OwnAgentHours>({
+    enabled: Boolean(teamId) && enabled,
+    path: '/api/v1/identity/me/agent-hours',
+    queryKey: memberRulesKeys.ownHours(teamId),
+    refetchInterval: 5 * 60_000,
+    staleTime: 60_000,
   })
 }
 

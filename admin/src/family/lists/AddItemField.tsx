@@ -1,14 +1,16 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { VoiceDictationControl } from '../../components/features/channels/VoiceDictationControl'
 import { Icon } from '../../components/primitives/icons'
 
 import type { PhotoState } from './usePhotoToList'
 
 /**
  * The add field at the top of a list. Enter adds and empties it, and focus
- * stays, so several items go in one after another. On Shopping a camera
- * button sends a photo to the helper who keeps the lists.
+ * stays, so several items go in one after another. The microphone is the
+ * chat's own dictation and writes what was said into the field. On Shopping a
+ * camera button sends a photo to the helper who keeps the lists.
  */
 export const AddItemField = ({ onAdd, photo, placeholder }: {
   onAdd: (title: string) => void
@@ -43,6 +45,8 @@ export const AddItemField = ({ onAdd, photo, placeholder }: {
           placeholder={placeholder}
           value={value}
         />
+        <VoiceDictationControl
+          onInsertTranscript={(text) => setValue((current) => [current.trim(), text.trim()].filter(Boolean).join(' '))} />
         {photo ? (
           <>
             <button

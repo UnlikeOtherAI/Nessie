@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "The phone apps keep their own session and no longer contain a web engine",
+  "changes": [
+    "The refresh credential lives in the iOS Keychain or the Android Keystore and never crosses the React Native bridge. The hidden page's cookie is not imported, so people sign in once after the update.",
+    "Admin and settings screens still run the shared TypeScript controllers, now in Hermes. Swift and Compose draw them.",
+    "Kelpie, the browser that agents drive, is the only web engine left in the apps. pnpm lint fails if another one is added.",
+    "Installed older versions still load the web app as before."
+  ]
+}

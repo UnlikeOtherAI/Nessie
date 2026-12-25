@@ -33,7 +33,6 @@
     "addFailed": "{{name}} could not be added. Try again.",
     "nameTaken": "Another helper is already called {{name}}. Rename it first.",
     "notReady": "Not ready yet",
-    "parentsOnly": "A parent can add helpers.",
     "allAdded": "Every helper is already working for your family.",
     "forAdults": "Grown-ups",
     "forEveryone": "Everyone",

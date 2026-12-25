@@ -4,13 +4,15 @@ import { devMachineVisible, lockT3PhysicalThread, matchPhysicalT3Links, organize
   physicalT3OrganizePolicy,
   readPhysicalT3Links, readT3AfterChange, readT3SessionLists, refreshT3OrganizeList, reserveT3GroupCreation,
   retiresT3Thread, t3OrganizeViewer,
-  t3TicketOrganizePolicy, verifiedDevEnvironmentMachine } from '@nessie/executor-manage'
+  verifiedDevEnvironmentMachine, verifiedDevEnvironmentMachines } from '@nessie/executor-manage'
+import { projectInTeamWhere } from '@nessie/db'
 import { applyDevT3Organize, createMcpSecretResolver, devT3Connection, devT3OrganizeError,
   readBackDevT3Organize, t3ThreadWorking, type DevT3Client } from '@nessie/mcp-manage'
 import { canUserReadRunDerivedRecord, type EncryptionKeyRingInput } from '@nessie/runtime'
 import { projectTaskVisibilityWhere } from '@nessie/team-admin'
 import { DevSessionOrganizeStateSchema, isT3GroupAction, type AuthorizedActionContext, type DevWorkSession,
   type T3SessionList, type T3ThreadOrganize, type T3ThreadOrganizeResult } from '@nessie/schemas'
+import { preloadTaskReadability, taskViewerOf } from './tasks.js'
 import type { RouteDeps } from '../routes/types.js'
 
 type Deps = Pick<RouteDeps, 'prisma' | 'taskVisibilityFor' | 'personDisplays'> & {
@@ -48,35 +50,126 @@ function protection(input: T3ThreadOrganize, holds: Policy['holds'], readable: R
   return { ok: false, code: 'ticket_hold', ticketHold: holds[0]!.hold! } as const
 }
 
-export async function withT3OrganizeAccess(deps: Deps, actor: AuthorizedActionContext, lists: T3SessionList[]) {
+export async function withT3OrganizeAccess(
+  deps: Deps, actor: AuthorizedActionContext, lists: T3SessionList[], targetThreadId?: string,
+) {
   const { prisma } = deps
   const viewer = await t3OrganizeViewer(prisma, actor)
   if (!viewer) return lists
-  const threadIds = [...new Set(lists.flatMap(list => list.snapshot?.rows.map(row => row.id) ?? []))]
-  const recordsByThread = new Map<string, Awaited<ReturnType<typeof readPhysicalT3Links>>>()
-  for (let start = 0; start < threadIds.length; start += 1000) {
-    const batch = await readPhysicalT3Links(prisma, threadIds.slice(start, start + 1000))
-    for (const record of batch) {
-      const threadId = record.link.threadId!
-      const group = recordsByThread.get(threadId) ?? []
-      group.push(record)
-      recordsByThread.set(threadId, group)
+  const threadIds = targetThreadId
+    ? (lists.some(list => list.snapshot?.rows.some(row => row.id === targetThreadId)) ? [targetThreadId] : [])
+    : [...new Set(lists.flatMap(list => list.snapshot?.rows.map(row => row.id) ?? []))]
+  const loadPhysical = async () => {
+    const map = new Map<string, Awaited<ReturnType<typeof readPhysicalT3Links>>>()
+    for (let start = 0; start < threadIds.length; start += 1000) {
+      const batch = await readPhysicalT3Links(prisma, threadIds.slice(start, start + 1000))
+      for (const record of batch) {
+        const threadId = record.link.threadId!
+        const group = map.get(threadId) ?? []
+        group.push(record)
+        map.set(threadId, group)
+      }
+    }
+    return map
+  }
+  const [recordsByThread, hosts] = await Promise.all([
+    loadPhysical(),
+    lists.length ? prisma.executor.findMany({ where: { id: { in: lists.map(list => list.executorId) } },
+      select: { id: true, t3ConnectHost: true } }) : [],
+  ])
+  const host = new Map(hosts.map(item => [item.id, item.t3ConnectHost]))
+  const allLinks = [...recordsByThread.values()].flat().map(record => record.link)
+  const access = new Map<string, { readable: boolean; canUse: boolean;
+    hold: { taskId: string; key: string } | null }>()
+  if (allLinks.length) {
+    const onTeamLinks = allLinks.filter(link => onTeam(link, viewer))
+    const allTaskIds = [...new Set(allLinks.map(link => link.taskId))]
+    const allLinkIds = [...new Set(allLinks.map(link => link.id))]
+    const onTeamEnvIds = [...new Set(onTeamLinks.map(link => link.environmentId))]
+    const [visibility, policyTasks, writers, envs] = await Promise.all([
+      onTeamLinks.length ? deps.taskVisibilityFor(actor) : null,
+      prisma.task.findMany({
+        where: { id: { in: allTaskIds } },
+        select: { id: true, organizationId: true, projectId: true, runId: true, title: true, status: true,
+          assignmentRevision: true, startGeneration: true, externalLink: { select: { externalKey: true } },
+          project: { select: { teamId: true, deletedAt: true } } },
+      }),
+      prisma.devTicketWriter.findMany({
+        where: { id: { in: allLinkIds }, source: 't3' },
+        select: { id: true, organizationId: true, teamId: true, taskId: true, projectId: true,
+          releasedAt: true, withdrawnAt: true, assignmentRevision: true, generation: true,
+          workUnit: { select: { generation: true } } },
+      }),
+      onTeamEnvIds.length ? prisma.devEnvironment.findMany({
+        where: { id: { in: onTeamEnvIds } }, select: { id: true, instanceId: true },
+      }) : [],
+    ])
+    const envById = new Map(envs.map(env => [env.id, env]))
+    const candidateInstanceIds = [...new Set(envs.flatMap(env => env.instanceId ? [env.instanceId] : []))]
+    const visibleOnTeamTaskIds = onTeamLinks.length ? [...new Set(onTeamLinks.map(link => link.taskId))] : []
+    const [visibleTasks, ownedInstances] = await Promise.all([
+      visibleOnTeamTaskIds.length ? prisma.task.findMany({
+        where: {
+          id: { in: visibleOnTeamTaskIds },
+          organizationId: viewer.organizationId,
+          ...(visibility ? projectTaskVisibilityWhere(visibility) : {}),
+        },
+        select: { id: true, runId: true },
+      }) : [],
+      candidateInstanceIds.length ? prisma.mcpServerInstance.findMany({
+        where: { id: { in: candidateInstanceIds }, organizationId: viewer.organizationId,
+          installedBy: viewer.userId, scopeType: 'user', scopeId: viewer.userId, lifecycleState: 'active' },
+        select: { id: true },
+      }) : [],
+    ])
+    const canRead = visibleTasks.length
+      ? await preloadTaskReadability(prisma, taskViewerOf(actor, deps.personDisplays), visibleTasks)
+      : null
+    const readableTaskIds = new Set<string>()
+    for (const task of visibleTasks) {
+      if (canRead && await canRead(task)) readableTaskIds.add(task.id)
+    }
+    const ownedSet = new Set(ownedInstances.map(instance => instance.id))
+    const policyTaskById = new Map(policyTasks.map(task => [task.id, task]))
+    const writerById = new Map(writers.map(writer => [writer.id, writer]))
+    // Verify team anchor for hold checks across any team present in allLinks.
+    const teamIds = [...new Set(allLinks.map(link => link.teamId))]
+    const holdTeamTasks = new Set<string>()
+    if (teamIds.length) {
+      const teamTasks = await prisma.task.findMany({
+        where: {
+          id: { in: allTaskIds },
+          OR: teamIds.map(teamId => ({ project: { is: { ...projectInTeamWhere(teamId, null), deletedAt: null } } })),
+        },
+        select: { id: true, project: { select: { id: true } } },
+      })
+      for (const task of teamTasks) holdTeamTasks.add(task.id)
+    }
+    for (const link of allLinks) {
+      const readable = onTeam(link, viewer) && readableTaskIds.has(link.taskId)
+      const rawTask = policyTaskById.get(link.taskId)
+      const task = rawTask && rawTask.organizationId === link.organizationId
+        && rawTask.projectId === link.projectId && holdTeamTasks.has(rawTask.id) ? rawTask : null
+      const rawWriter = writerById.get(link.id)
+      const writer = rawWriter && rawWriter.organizationId === link.organizationId
+        && rawWriter.teamId === link.teamId && rawWriter.taskId === link.taskId
+        && rawWriter.projectId === link.projectId ? rawWriter : null
+      const primary = link.role === 'implementer'
+      const retired = Boolean(writer && (writer.releasedAt || writer.withdrawnAt || task
+        && (writer.assignmentRevision !== task.assignmentRevision
+          || writer.generation !== (writer.workUnit?.generation ?? task.startGeneration))))
+      const active = primary && !retired
+      const hold = task && active && (task.status === 'in_progress' || task.status === 'review')
+        ? { taskId: link.taskId, key: task.externalLink?.externalKey || task.title || link.taskId } : null
+      const env = readable ? envById.get(link.environmentId) : null
+      access.set(link.id, { readable, canUse: Boolean(env?.instanceId && ownedSet.has(env.instanceId)), hold })
     }
   }
-  const hosts = await prisma.executor.findMany({ where: { id: { in: lists.map(list => list.executorId) } },
-    select: { id: true, t3ConnectHost: true } })
-  const host = new Map(hosts.map(item => [item.id, item.t3ConnectHost]))
-  const access = new Map(await Promise.all([...recordsByThread.values()].flat().map(async ({ link }) => {
-    const readable = onTeam(link, viewer) && await canReadTicket(deps, actor, link)
-    const policy = await t3TicketOrganizePolicy(prisma, link)
-    const env = readable ? await prisma.devEnvironment.findUnique({ where: { id: link.environmentId } }) : null
-    return [link.id, { readable, canUse: env?.instanceId && await ownerInstance(prisma, viewer, env.instanceId),
-      hold: policy.hold }] as const
-  })))
   return lists.map(list => {
     const snapshot = list.snapshot
     if (!snapshot) return list
     return { ...list, snapshot: { ...snapshot, rows: snapshot.rows.flatMap(row => {
+      if (targetThreadId && row.id !== targetThreadId) return [row]
       const links = matchPhysicalT3Links(recordsByThread.get(row.id) ?? [], {
         executorId: list.executorId, environmentId: snapshot.environmentId,
         threadId: row.id, connectHost: host.get(list.executorId) })
@@ -187,15 +280,31 @@ export async function withTicketT3Organize(deps: Deps, actor: AuthorizedActionCo
   const viewer = await t3OrganizeViewer(prisma, actor)
   if (!viewer) return sessions
   const ids = sessions.filter(session => session.source === 't3').map(session => session.id)
+  if (!ids.length) return sessions
   const links = await prisma.devThreadLink.findMany({ where: { id: { in: ids },
     organizationId: viewer.organizationId, teamId: viewer.teamId, threadId: { not: null } } })
+  if (!links.length) return sessions
   const byId = new Map(links.map(link => [link.id, link]))
+  const envIds = [...new Set(links.map(link => link.environmentId))]
+  const envs = await prisma.devEnvironment.findMany({ where: { id: { in: envIds } } })
+  const envById = new Map(envs.map(env => [env.id, env]))
+  const instanceIds = [...new Set(envs.flatMap(env => env.instanceId ? [env.instanceId] : []))]
+  const [ownedRows, verifiedMachines] = await Promise.all([
+    instanceIds.length ? prisma.mcpServerInstance.findMany({
+      where: { id: { in: instanceIds }, organizationId: viewer.organizationId,
+        installedBy: viewer.userId, scopeType: 'user', scopeId: viewer.userId, lifecycleState: 'active' },
+      select: { id: true },
+    }) : [],
+    verifiedDevEnvironmentMachines(prisma, viewer, envs.flatMap(env => env.instanceId
+      ? [{ instanceId: env.instanceId, expectedId: env.machineId ?? undefined }] : [])),
+  ])
+  const ownedSet = new Set(ownedRows.map(row => row.id))
   return Promise.all(sessions.map(async session => {
     const link = byId.get(session.id)
     if (!link?.threadId || !session.organize) return session
-    const env = await prisma.devEnvironment.findUnique({ where: { id: link.environmentId } })
-    if (!env?.instanceId || !await ownerInstance(prisma, viewer, env.instanceId)) return session
-    if (!await verifiedDevEnvironmentMachine(prisma, viewer, env.instanceId, env.machineId ?? undefined)) return session
+    const env = envById.get(link.environmentId)
+    if (!env?.instanceId || !ownedSet.has(env.instanceId)) return session
+    if (!verifiedMachines.get(env.instanceId)) return session
     const instanceId = env.instanceId
     const key = JSON.stringify([viewer.organizationId, viewer.teamId, viewer.userId, instanceId, link.credentialDigest])
     const [support, physical] = await Promise.all([cachedTicketCapabilities(key, async () => {

@@ -21,12 +21,8 @@ import { ReadyMadeSubAgents } from './ReadyMadeSubAgents'
  * what the writer takes. An emptied responsibility is held, with its rule
  * shown, until it has words again. Close is the only other button.
  */
-export const SpecialistRelationshipEditor = ({ coordinatorAgentId, edge, target, onClose }: {
-  coordinatorAgentId: string
-  edge?: AgentSpecialistEdge
-  target?: AgentSpecialistNode
-  onClose: () => void
-}) => {
+export function useSpecialistEditor(coordinatorAgentId: string, edge: AgentSpecialistEdge | undefined,
+  onClose: () => void) {
   const { t } = useTranslation('specialistTeams')
   const candidates = useSpecialistCandidates(coordinatorAgentId, !edge)
   const save = useSaveSpecialist()
@@ -48,8 +44,8 @@ export const SpecialistRelationshipEditor = ({ coordinatorAgentId, edge, target,
       setEnabled(storedEnabled.current)
     },
   )
-  const create = (event: FormEvent) => {
-    event.preventDefault()
+  const create = (event?: FormEvent) => {
+    event?.preventDefault()
     setAttemptedCreate(true)
     if (edge || !specialistAgentId || !purpose.trim()) return
     save.mutate({ coordinatorAgentId, specialistAgentId, purpose: purpose.trim(), enabled }, { onSuccess: onClose })
@@ -61,6 +57,19 @@ export const SpecialistRelationshipEditor = ({ coordinatorAgentId, edge, target,
     if (typed) autosave.saveAfterRest(relationship)
     else autosave.save(relationship)
   }
+  return { t, candidates, save, specialistAgentId, setSpecialistAgentId, purpose, setPurpose,
+    enabled, setEnabled, error, attemptedCreate, autosave, create, write }
+}
+
+export const SpecialistRelationshipEditor = ({ coordinatorAgentId, edge, target, onClose }: {
+  coordinatorAgentId: string
+  edge?: AgentSpecialistEdge
+  target?: AgentSpecialistNode
+  onClose: () => void
+}) => {
+  const { t, candidates, save, specialistAgentId, setSpecialistAgentId, purpose, setPurpose,
+    enabled, setEnabled, error, attemptedCreate, autosave, create, write } =
+    useSpecialistEditor(coordinatorAgentId, edge, onClose)
   return (
     <Dialog open onClose={onClose} dismissDisabled={!edge && save.isPending}
       title={edge ? t('editRelationship') : t('addSpecialist')}>

@@ -8,7 +8,7 @@
     "heading": "Adressen",
     "intro": "Bruk den generelle MCP-adressen for Claude og andre tilpassede klienter.",
     "summary": "For en KI-app som støtter ekstern MCP med OAuth, kopierer du denne adressen. Nessie åpner en innloggings- og godkjenningsside som viser appen og hvor du kommer tilbake.",
-    "apiAddress": "Du kan også bruke <code>{{apiEndpoint}}</code>. For en bedriftsdistribusjon kopierer du serveradressen i <strong>Dine innstillinger › Sikkerhet › Nessie MCP</strong>."
+    "apiAddress": "Du kan også bruke <code>{{apiEndpoint}}</code>. Når du drifter selv, kopierer du serveradressen i <strong>Dine innstillinger › Sikkerhet › Nessie MCP</strong>."
   },
   "chatgpt": {
     "scope": "Logg inn med den vanlige Nessie-kontoen din, velg et team og se gjennom tillatelsene du gir ChatGPT. I det teamet kan du be den finne et prosjekt, oppdatere en sak, vise en liste over dokumenter og lese dem, opprette eller redigere et dokumentutkast, redigere et regneark, slå opp en kunde, lese innkommende kundemeldinger eller skrive et utkast til et nyhetsbrev. Du kan også klargjøre en oppfølgingsmelding i utboksen eller finne en kanal eller et telefonnummer teamet allerede bruker.",

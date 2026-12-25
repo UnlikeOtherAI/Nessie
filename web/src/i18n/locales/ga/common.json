@@ -1,8 +1,16 @@
 {
   "meta": {
     "homeTitle": "Nessie — Fás do fhoireann le fostaithe intleachta shaorga",
-    "homeDescription": "Tugann Nessie fostaithe intleachta saorga d’fhoireann a oibríonn sa chomhrá céanna le do chuid daoine. Faigheann siad custaiméirí nua duit, tógann siad bogearraí ar do ríomhairí féin, reáchtálann siad do mhargaíocht trí bhrabhsálaithe dá gcuid féin agus freagraíonn siad do chustaiméirí as do dhoiciméid. Malairt Eorpach ar Slack é; is féidir le custaiméirí fiontair é a rith ar a mbonneagar féin freisin, lenár dtacaíocht. Suiteáil Nessie Computer chun do mheaisín féin a nascadh.",
+    "homeDescription": "Oibrigh le d’fhoireann agus le gníomhairí intleachta saorga in aon áit amháin. Úsáid Nessie Cloud nó déan féinóstáil ar Nessie ar do bhonneagar féin.",
     "pageTitle": "{{title}} — Nessie"
+  },
+  "hosting": {
+    "title": "Déan féinóstáil ar Nessie",
+    "free": "Tá féinóstáil an ardáin iomláin saor in aisce le haghaidh úsáide pearsanta agus d’eagraíochtaí a bhfuil láimhdeachas bliantúil comhdhlúite domhanda €10 milliún nó níos lú acu.",
+    "included": "Tá gach gné san áireamh, le húsáideoirí agus gníomhairí gan teorainn. Íocann tú as do bhonneagar agus as aon seirbhísí a úsáideann tú.",
+    "commercial": "Os cionn €10 milliún, teastaíonn <licence>ceadúnas tráchtála bliantúil íoctha</licence> uait.",
+    "terms": "Ní cheadaítear duit táirge ná seirbhís tráchtála iomaíoch a thairiscint. Cuirtear gach leagan ar fáil faoi Apache 2.0 tar éis dhá bhliain. <terms>Léigh an ceadúnas</terms>.",
+    "install": "Treoir suiteála"
   },
   "nav": {
     "label": "Príomh",
@@ -167,7 +175,8 @@
     "privacy": "Príobháideachas",
     "terms": "Téarmaí",
     "cookiePreferences": "Roghanna fianán",
-    "copyright": "© {{year}} UnlikeOtherAI."
+    "copyright": "© {{year}} UnlikeOtherAI.",
+    "licence": "Ceadúnas"
   },
   "pages": {
     "siteAgents": {
@@ -178,7 +187,7 @@
     "eu": {
       "navLabel": "Déanta san AE agus áit chónaithe sonraí",
       "title": "Déanta san AE, agus cá bhfuil do shonraí",
-      "summary": "Cá dtógtar Nessie, cá bhfuil do shonraí, agus cad a rialaíonn imscaradh fiontair."
+      "summary": "Cá dtógtar Nessie, cá bhfuil do shonraí, agus cad a rialaíonn tú nuair a dhéanann tú féinóstáil."
     },
     "contact": {
       "navLabel": "Teagmháil",

@@ -43,7 +43,7 @@ export const useKanbanSiteAgent = (root: RefObject<HTMLDivElement | null>, input
         .filter((card) => siteAgentElementInView(element, card)).flatMap((card) => {
           const record = input.tasks.get(card.dataset.kanbanCard ?? '')
           return record ? [{ ref: refs.current.observe(card, 'data-kanban-card'),
-            label: (record.title ?? record.purpose ?? '').slice(0, 200), nested: Boolean(record.parentTaskId) }] : []
+            key: record.key ?? null, label: (record.title ?? record.purpose ?? '').slice(0, 200), nested: Boolean(record.parentTaskId) }] : []
         })
       const groups = [...element.querySelectorAll<HTMLElement>('[data-kanban-group]')]
         .filter((group) => siteAgentElementInView(element, group)).map((group) => ({

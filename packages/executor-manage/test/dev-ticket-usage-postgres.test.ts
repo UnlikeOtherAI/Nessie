@@ -1,0 +1,161 @@
+import assert from 'node:assert/strict'
+import { generateKeyPairSync, randomUUID, sign } from 'node:crypto'
+import test from 'node:test'
+import { DEV_T3_CATALOG_ID, ExecutorDaemonHeartbeatRequestSchema, ExecutorDaemonHeartbeatResponseSchema,
+  canonicalExecutorPayload, type T3RunUsage } from '@nessie/schemas'
+import { readDevTicketUsage, trackDevUsageThread } from '../src/dev-ticket-usage.js'
+import { reportExecutorHeartbeat } from '../src/executor-daemon.js'
+import { leaseTestPrisma, seedLeaseWorld } from './lease-fixture.js'
+
+const dbTest = process.env.DATABASE_URL ? test : test.skip
+const run = (runId: string, ordinal: number, extra: Partial<T3RunUsage> = {}): T3RunUsage => ({
+  runId, ordinal, status: 'completed', attempts: 1, startedAt: '2026-12-20T10:00:00.000Z',
+  completedAt: '2026-12-20T10:05:00.000Z', models: ['model-a'], effort: 'high', coverage: 'complete',
+  inputTokens: 1000, cacheReadTokens: 800, cacheWriteTokens: 50, outputTokens: 40, otherInputTokens: null,
+  otherOutputTokens: null, ...extra,
+})
+
+const seed = async () => {
+  const db = leaseTestPrisma()
+  const world = await seedLeaseWorld(db, { scope: 'private' })
+  const { executorId, organizationId, projectId, adminId } = world
+  const teamId = world.adminContext.tenant.teamId!
+  const keys = generateKeyPairSync('ed25519')
+  const host = `t3-${executorId}.t3coderelay.com`
+  const now = new Date()
+  await db.executor.update({ where: { id: executorId }, data: { activeConnectionEpoch: 1n, t3ConnectHost: host,
+    t3ConnectObservedAt: now, lastSeenAt: now,
+    machinePublicKey: keys.publicKey.export({ type: 'spki', format: 'der' }).toString('base64url') } })
+  await db.mcpCatalogEntry.createMany({ skipDuplicates: true, data: { id: DEV_T3_CATALOG_ID, name: 'nessie-t3-code',
+    label: 'T3 Code', description: 'Fixture', protocol: 'http', authMethod: 'oauth2', createdBy: adminId,
+    defaultTransportConfig: {} } })
+  const instance = await db.mcpServerInstance.create({ data: { organizationId, catalogEntryId: DEV_T3_CATALOG_ID,
+    scopeType: 'user', scopeId: adminId, installedBy: adminId, accountLabel: randomUUID(), lifecycleState: 'active',
+    transportConfig: { transport: 'http', url: `https://${host}/mcp` } } })
+  const physical = randomUUID()
+  const environment = await db.devEnvironment.create({ data: { organizationId, teamId, instanceId: instance.id,
+    machineId: executorId, remoteEnvironmentId: physical } })
+  const task = await db.task.create({ data: { organizationId, projectId, title: 'Count tokens' } })
+  const link = (threadId: string, environmentId = environment.id) => db.devThreadLink.create({ data: { organizationId,
+    teamId, environmentId, taskId: task.id, projectId, remoteProjectId: 'p', threadId, role: 'implementer',
+    requestKey: randomUUID(), requestDigest: 'x', credentialDigest: 'x', title: 'Work', agentId: world.agentId,
+    runId: randomUUID() } })
+  const beat = async (at: Date, extra: Record<string, unknown> = {}) => {
+    const payload = { executorId, connectionEpoch: '1', observedAt: at.toISOString(), t3ConnectHost: host, ...extra }
+    const signature = sign(null, Buffer.from(canonicalExecutorPayload('nessie.executor.daemon.heartbeat.v1', payload)),
+      keys.privateKey).toString('base64url')
+    const body = ExecutorDaemonHeartbeatRequestSchema.parse({ ...payload, signature })
+    return ExecutorDaemonHeartbeatResponseSchema.parse(await reportExecutorHeartbeat(db, body as never, at, 'fixture'))
+  }
+  const ticket = { organizationId, teamId, projectId, taskId: task.id }
+  return { db, world, beat, link, environment, physical, ticket, now,
+    report: (threadId: string, runs: T3RunUsage[], environmentId = physical) =>
+      ({ t3ThreadUsage: { environmentId, threads: [{ threadId, runs }] } }),
+    cleanup: async () => {
+      await db.task.deleteMany({ where: { projectId } })
+      await db.devEnvironment.deleteMany({ where: { organizationId } })
+      await db.mcpServerInstance.deleteMany({ where: { id: instance.id } })
+      await db.devThreadLink.deleteMany({ where: { organizationId } })
+      await world.cleanup()
+      await db.$disconnect()
+    } }
+}
+const after = (at: Date, seconds: number) => new Date(+at + seconds * 1000)
+
+dbTest('a run counts once however often and however concurrently it is reported', async () => {
+  const f = await seed()
+  try {
+    const link = await f.link('writer')
+    await trackDevUsageThread(f.db, { ...f.ticket, environmentId: f.environment.id, threadId: 'reviewer', role: 'reviewer' })
+    await trackDevUsageThread(f.db, { ...f.ticket, environmentId: f.environment.id, threadId: 'reviewer', role: 'reviewer' })
+    const asked = await f.beat(f.now)
+    assert.equal(asked.t3ThreadUsageRequest?.environmentId, f.physical)
+    assert.deepEqual([...asked.t3ThreadUsageRequest!.threadIds].sort(), ['reviewer', 'writer'])
+    assert.equal((await f.beat(after(f.now, 1))).t3ThreadUsageRequest, undefined, 'one request per interval')
+
+    const runs = [run('r3', 3), run('r4', 4, { status: 'failed', attempts: 3, otherInputTokens: 100, otherOutputTokens: 10 })]
+    await Promise.all([2, 2, 3, 4].map(second => f.beat(after(f.now, second), f.report('writer', runs))))
+    await f.beat(after(f.now, 5), f.report('reviewer', [run('v1', 1, { models: ['model-b'], effort: null, inputTokens: 5,
+      cacheReadTokens: 0, cacheWriteTokens: null, outputTokens: 0 })]))
+    const usage = await readDevTicketUsage(f.db, f.ticket)
+    assert.deepEqual(usage, { missingRuns: 2, rows: [
+      { role: 'implementer', models: ['model-a'], effort: 'high', runs: 2, failedRuns: 1, restarts: 2, incompleteRuns: 0,
+        inputTokens: 2100, cacheReadTokens: 1600, cacheWriteTokens: 100, outputTokens: 90,
+        subagentInputTokens: 100, subagentOutputTokens: 10 },
+      { role: 'reviewer', models: ['model-b'], effort: null, runs: 1, failedRuns: 0, restarts: 0, incompleteRuns: 0,
+        inputTokens: 5, cacheReadTokens: 0, cacheWriteTokens: null, outputTokens: 0,
+        subagentInputTokens: null, subagentOutputTokens: null },
+    ] })
+    const kept = await f.db.devThreadLink.findUniqueOrThrow({ where: { id: link.id } })
+    assert.equal(+kept.updatedAt, +link.updatedAt, 'counting does not make a session look active')
+  } finally { await f.cleanup() }
+})
+
+dbTest('missing usage stays unknown and a thinner read never replaces a complete one', async () => {
+  const f = await seed()
+  try {
+    await f.link('writer')
+    await f.beat(f.now)
+    const none = { inputTokens: null, cacheReadTokens: null, cacheWriteTokens: null, outputTokens: null }
+    await f.beat(after(f.now, 1), f.report('writer', [
+      run('r1', 1), run('r2', 2, { coverage: 'unavailable', models: ['silent'], ...none }),
+      run('r3', 3, { coverage: 'not_started', models: [], status: 'cancelled', ...none }),
+      run('r4', 4, { coverage: 'partial', outputTokens: 7 }),
+    ]))
+    await f.beat(after(f.now, 2), f.report('writer', [run('r1', 1, { coverage: 'unavailable', ...none })]))
+    await f.beat(after(f.now, 1.5), f.report('writer', [run('r4', 4, { inputTokens: 1 })]))
+    const usage = await readDevTicketUsage(f.db, f.ticket)
+    assert.equal(usage.missingRuns, 0)
+    const [known, silent] = usage.rows
+    assert.equal(known?.runs, 2)
+    assert.equal(known?.incompleteRuns, 0, 'the later complete reading of r4 replaced the partial one')
+    assert.equal(known?.inputTokens, 1001)
+    assert.equal(silent?.incompleteRuns, 1)
+    assert.equal(silent?.inputTokens, null)
+    assert.equal(silent?.outputTokens, null)
+  } finally { await f.cleanup() }
+})
+
+dbTest('a computer can only report the ticket threads that run on it', async () => {
+  const f = await seed()
+  try {
+    await f.link('writer')
+    const elsewhere = await f.db.devEnvironment.create({ data: { organizationId: f.ticket.organizationId,
+      teamId: f.ticket.teamId, remoteEnvironmentId: randomUUID() } })
+    await f.link('foreign', elsewhere.id)
+    assert.deepEqual((await f.beat(f.now)).t3ThreadUsageRequest?.threadIds, ['writer'])
+    await f.beat(after(f.now, 1), f.report('foreign', [run('x1', 1)]))
+    await f.beat(after(f.now, 2), f.report('unlinked', [run('x2', 1)]))
+    await f.beat(after(f.now, 3), f.report('writer', [run('x3', 1)], randomUUID()))
+    await f.beat(after(f.now, 4), f.report('writer', [run('x4', 1)], elsewhere.remoteEnvironmentId!))
+    assert.equal(await f.db.devRunUsage.count({ where: { taskId: f.ticket.taskId } }), 0)
+    await f.beat(after(f.now, 5), { ownerPaused: true, ...f.report('writer', [run('x5', 1)]) })
+    assert.equal(await f.db.devRunUsage.count({ where: { taskId: f.ticket.taskId } }), 0, 'a paused computer is not counted')
+    // The first heartbeat after a pause names the T3 address again; reports count from the next one.
+    await f.beat(after(f.now, 6))
+    await f.beat(after(f.now, 7), f.report('writer', [run('ok', 1)]))
+    assert.equal((await readDevTicketUsage(f.db, f.ticket)).rows.length, 1)
+    for (const other of [{ teamId: randomUUID() }, { projectId: randomUUID() }]) {
+      assert.deepEqual(await readDevTicketUsage(f.db, { ...f.ticket, ...other }), { rows: [], missingRuns: 0 })
+    }
+  } finally { await f.cleanup() }
+})
+
+dbTest('an active thread is read every five minutes and a quiet one once a day', async () => {
+  const f = await seed()
+  try {
+    await f.link('writer')
+    await f.beat(f.now)
+    const at = async (requested: number, changed: number) => {
+      await f.db.devUsageThread.updateMany({ where: { taskId: f.ticket.taskId },
+        data: { requestedAt: after(f.now, -requested), changedAt: after(f.now, -changed) } })
+      await f.db.$executeRaw`UPDATE dev_thread_links SET updated_at = ${after(f.now, -changed)}
+        WHERE task_id = ${f.ticket.taskId}::uuid`
+      return Boolean((await f.beat(after(f.now, 1))).t3ThreadUsageRequest)
+    }
+    assert.equal(await at(200, 0), false)
+    assert.equal(await at(400, 0), true)
+    assert.equal(await at(400, 100_000), false)
+    assert.equal(await at(90_000, 100_000), true)
+  } finally { await f.cleanup() }
+})

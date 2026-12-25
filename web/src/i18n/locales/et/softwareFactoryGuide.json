@@ -265,7 +265,7 @@
       "Kes võib ühendada, määravad sinu repositooriumi reeglid ja CTO-le antud juhised. Nessie ei möödu haru kaitsest.",
       "Lavakeskkonna kontroll võrdleb lavakeskkonna teatatud versiooni kinnitatava versiooniga. See vajab töötsooni tarnepoliitikas lavakeskkonna aadressi; eemalda samm, kui sul pole lavasaiti.",
       "Kui live-kontroll ebaõnnestub pärast väljalaset, läheb pilet tagasi veergu <strong>Töös</strong> koos põhjusega. Uue väljalaske järel vali <strong>Kontrolli uuesti</strong>.",
-      "Töövood töötavad hostitud Nessie peal. Paigaldad oma masinatesse ainult rakenduse Nessie Computer. Nessie platvormi käitamine enda infrastruktuuril on eraldi ettevõtte kokkulepe."
+      "Töövood töötavad Nessie Cloudis või sinu isemajutatud platvormil. Masina ühendamiseks paigalda sellele Nessie Computer."
     ]
   }
 }

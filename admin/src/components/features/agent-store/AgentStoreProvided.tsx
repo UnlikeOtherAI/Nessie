@@ -149,49 +149,8 @@ const RecruitUnavailable = ({ recruit, sentence }: { recruit: NessieRecruitSumma
  * to the recruits whose words match (`keys`).
  */
 export const AgentStoreProvided = ({ keys }: { keys?: readonly string[] }) => {
-  const { t } = useTranslation('recruits')
-  const recruits = useNessieRecruits()
-  const hire = useHireNessieRecruit()
-  const navigate = useOpenRoute()
-  const firstConversation = useFirstAgentConversation()
-  const forChannel = useForChannel()
-  const { pushToast } = useToasts()
-  const [error, setError] = useState<string | null>(null)
-  const rows = (recruits.data?.recruits ?? []).flatMap((recruit) => {
-    const copy = recruitCopy(recruit, t)
-    return copy && (!keys || keys.includes(recruit.key)) ? [{ copy, recruit }] : []
-  })
+  const { t, recruits, hire, rows, hireRecruit, error } = useRecruitShelf(keys)
   if (recruits.isSuccess && rows.length === 0) return null
-
-  const hireRecruit = (recruit: NessieRecruitSummary, copy: RecruitCopy) => {
-    setError(null)
-    // The press grants what the list above showed this reader may grant.
-    const access = recruit.access.flatMap((offer) => (offer.canGrant ? [offer.access] : []))
-    hire.mutate({ access, key: recruit.key }, {
-      onError: (cause) => {
-        const code = cause instanceof ApiClientError ? cause.code : undefined
-        setError(code === 'RECRUIT_NAME_TAKEN' ? t('shelf.nameTaken', { name: copy.name })
-          : code === 'RECRUIT_UNAVAILABLE' ? copy.unavailable : t('shelf.hireError'))
-      },
-      onSuccess: (result) => {
-        if (result.created) {
-          const hired = result.subAgentCount > 0
-            ? t('shelf.hiredWith', { count: result.subAgentCount }) : t('shelf.hired')
-          pushToast({
-            // The first message is sent in the person's name: say so, so it is no surprise.
-            body: result.afterImport && !forChannel ? `${hired} ${t('shelf.firstMessageSent')}` : hired,
-            title: result.name,
-          })
-        }
-        const agentPath = `/admin/agents/${encodeURIComponent(result.agentId)}`
-        if (forChannel) void navigate(recruitHiredChannelPath(forChannel, result.agentId))
-        // A new agent that came with notes starts by going through them with the person who added it.
-        else if (result.created && result.afterImport) firstConversation(result.agentId, agentPath)
-        else void navigate(agentPath)
-      },
-    })
-  }
-
   return (
     <div className="mt-8" data-testid="agent-store-provided">
       <Section description={t('shelf.description')} title={t('shelf.title')}>
@@ -263,4 +222,50 @@ export const AgentStoreProvided = ({ keys }: { keys?: readonly string[] }) => {
       </Section>
     </div>
   )
+}
+
+export function useRecruitShelf(keys?: readonly string[]) {
+  const { t } = useTranslation('recruits')
+  const recruits = useNessieRecruits()
+  const hire = useHireNessieRecruit()
+  const navigate = useOpenRoute()
+  const firstConversation = useFirstAgentConversation()
+  const forChannel = useForChannel()
+  const { pushToast } = useToasts()
+  const [error, setError] = useState<string | null>(null)
+  const rows = (recruits.data?.recruits ?? []).flatMap((recruit) => {
+    const copy = recruitCopy(recruit, t)
+    return copy && (!keys || keys.includes(recruit.key)) ? [{ copy, recruit }] : []
+  })
+
+  const hireRecruit = (recruit: NessieRecruitSummary, copy: RecruitCopy) => {
+    setError(null)
+    // The press grants what the list above showed this reader may grant.
+    const access = recruit.access.flatMap((offer) => (offer.canGrant ? [offer.access] : []))
+    hire.mutate({ access, key: recruit.key }, {
+      onError: (cause) => {
+        const code = cause instanceof ApiClientError ? cause.code : undefined
+        setError(code === 'RECRUIT_NAME_TAKEN' ? t('shelf.nameTaken', { name: copy.name })
+          : code === 'RECRUIT_UNAVAILABLE' ? copy.unavailable : t('shelf.hireError'))
+      },
+      onSuccess: (result) => {
+        if (result.created) {
+          const hired = result.subAgentCount > 0
+            ? t('shelf.hiredWith', { count: result.subAgentCount }) : t('shelf.hired')
+          pushToast({
+            // The first message is sent in the person's name: say so, so it is no surprise.
+            body: result.afterImport && !forChannel ? `${hired} ${t('shelf.firstMessageSent')}` : hired,
+            title: result.name,
+          })
+        }
+        const agentPath = `/admin/agents/${encodeURIComponent(result.agentId)}`
+        if (forChannel) void navigate(recruitHiredChannelPath(forChannel, result.agentId))
+        // A new agent that came with notes starts by going through them with the person who added it.
+        else if (result.created && result.afterImport) firstConversation(result.agentId, agentPath)
+        else void navigate(agentPath)
+      },
+    })
+  }
+
+  return { t, recruits, hire, rows, hireRecruit, error }
 }

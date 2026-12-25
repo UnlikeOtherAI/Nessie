@@ -88,8 +88,9 @@ export const documentPackageTools = (): McpToolDefinition[] => [
   },
   {
     name: 'nessie_doc_package_edit', title: 'Edit a wireframe package', effect: 'write',
-    description: 'Apply atomic wireframe file edits to a read revision. Use edit_files for the same exact replacement '
-      + 'in multiple files. Each find must match exactly once per file. Each affected file in edit_files counts '
+    description: 'Apply atomic wireframe file edits to a read revision. write_file writes a whole file, new or in place '
+      + 'of the old one; create_file refuses to write over one. Use edit_files for the same exact replacement in '
+      + 'multiple files. Each find must match exactly once per file. Each affected file in edit_files counts '
       + 'toward the 64-operation limit. A conflict requires a fresh read and adapted edits.',
     inputSchema: { pageId: z.string().uuid(), revision: PackageDeltaSchema.shape.revision, operations: editOperations },
     run: async (context, input) => {

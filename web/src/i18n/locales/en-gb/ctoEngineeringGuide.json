@@ -9,7 +9,7 @@
   "where": {
     "title": "Where each part lives",
     "items": [
-      "<strong>Agent → Skills</strong>: turn the 13 built-in engineering skills on or off for any agent.",
+      "<strong>Agent → Skills</strong>: turn the 14 built-in engineering skills on or off for any agent.",
       "<strong>Docs</strong> and <strong>Project → Docs</strong>: publish your team-wide and project-specific <code>development.md</code> engineering playbooks.",
       "<strong>Dev → Model preferences</strong>: pick default coding and review models and effort levels for your team.",
       "<strong>Project → Overview</strong>: watch what needs your action, active coding work, customer and crash pressure, repeated agent mistakes, and missing trackability tools.",
@@ -34,7 +34,7 @@
   "skills": {
     "title": "Choose engineering skills for your agent",
     "text": [
-      "Nessie includes 13 built-in engineering skills. Open an agent, go to <strong>Skills</strong>, and choose how each skill loads: <strong>Available</strong> (the agent loads it whenever a task calls for it), <strong>Always</strong> (loaded on every run), or <strong>Excluded</strong> (turned off).",
+      "Nessie includes 14 built-in engineering skills. Open an agent, go to <strong>Skills</strong>, and choose how each skill loads: <strong>Available</strong> (the agent loads it whenever a task calls for it), <strong>Always</strong> (loaded on every run), or <strong>Excluded</strong> (turned off).",
       "For a dedicated CTO or lead engineering agent, set <strong>Code review</strong> (<code>code-review</code>) and <strong>Engineering retro</strong> (<code>retro</code>) to <strong>Always</strong> if you want them active by default, and keep the rest <strong>Available</strong> so conversations stay focused."
     ],
     "headers": {
@@ -44,6 +44,7 @@
     },
     "rows": [
       ["<strong>CTO onboarding</strong><br/><code>cto-onboarding</code>", "Setup", "Explore a project’s repos, boards and docs, ask only the missing questions, and draft or update your team and project <code>development.md</code> playbooks."],
+      ["<strong>Grill me</strong><br/><code>grill-me</code>", "Planning", "Interview you about a whole new project on question cards, then write a project brief, a decision log and an architecture in its Docs."],
       ["<strong>Grill with docs</strong><br/><code>grill-with-docs</code>", "Planning", "Interview you thoroughly to resolve design ambiguity before coding, grounded in your existing docs and codebase."],
       ["<strong>To spec</strong><br/><code>to-spec</code>", "Planning", "Turn an aligned discussion into a concise, testable product specification with clear boundaries and examples."],
       ["<strong>To tickets</strong><br/><code>to-tickets</code>", "Planning", "Break an approved spec into small, independently verifiable vertical-slice tickets on a project board."],
@@ -88,7 +89,9 @@
     "title": "Set coding and multi-model review defaults",
     "text": [
       "Open <dev>Dev → Model preferences</dev> to decide which models and effort levels handle planning, implementation, fast fixes and independent reviews across your connected computers.",
-      "Pairing one model family for writing code with a different model family for adversarial review catches blind spots that a single model misses. Update preferences whenever new models appear on your computers — or adjust them straight from MCP."
+      "Pairing one model family for writing code with a different model family for adversarial review catches blind spots that a single model misses. Update preferences whenever new models appear on your computers — or adjust them straight from MCP.",
+      "By default, a CTO agent asks for one independent reviewer on a small change that is easy to undo. It asks for two, from different model families, when a change touches sign-in, permissions, billing, secrets or stored data, or when the risk is unclear. Your own review rules always come first.",
+      "A review stops after three rounds unless your project sets another limit. If a serious problem remains, the agent brings it to you with a recommendation instead of starting another round."
     ]
   },
   "learning": {
@@ -105,7 +108,8 @@
     ],
     "retroTitle": "Run trace-backed retrospectives",
     "retroText": [
-      "Ask your CTO agent to run an engineering retro after a sprint, an epic or a rough week. Instead of guessing from memory, the agent inspects recent completed and failed runs in the project’s public channels to highlight which tools failed most often, which runs got stuck retrying the same broken step, and whether error rates dropped after your latest saved rule."
+      "Ask your CTO agent to run an engineering retro after a sprint, an epic or a rough week. Instead of guessing from memory, the agent inspects recent completed and failed runs in the project’s public channels to highlight which tools failed most often, which runs got stuck retrying the same broken step, and whether error rates dropped after your latest saved rule.",
+      "If the agent can use T3 Code on a connected Nessie Computer, it reads those coding sessions too. When the same failure happens more than once, it suggests a small repeatable test that fails in the same way, so you can see whether a fix really works."
     ]
   },
   "overview": {
@@ -114,7 +118,7 @@
       "Software projects show a calm, zero-noise operational summary right on <strong>Project → Overview</strong>. When everything is green, nothing extra clutters the screen. Cards appear only when something needs your attention or a decision:"
     ],
     "items": [
-      "<strong>Needs your action</strong>: paused or broken automations, tickets waiting on an offline computer, and pending approvals waiting for your sign-off.",
+      "<strong>Needs your action</strong>: paused or broken automations, tickets waiting on an offline computer, tickets that stopped moving, and pending approvals waiting for your sign-off.",
       "<strong>Live engineering pulse</strong>: active coding sessions with the model in use, tickets awaiting review, and failed live verification checks.",
       "<strong>Customer and production pressure</strong>: open Sentry crash tickets and customer-reported issues linked from Clients.",
       "<strong>Repeated agent mistakes</strong>: regressed engineering rules with one-click <strong>Mark kept</strong> and <strong>Retire</strong> actions right on the card.",

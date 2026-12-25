@@ -34,7 +34,6 @@
     "addFailed": "Pomocníka {{name}} se nepodařilo přidat. Zkuste to znovu.",
     "nameTaken": "Jiný pomocník se už jmenuje {{name}}. Nejdřív ho přejmenujte.",
     "notReady": "Zatím není připravený",
-    "parentsOnly": "Pomocníky může přidat rodič.",
     "allAdded": "Pro vaši rodinu už pracují všichni pomocníci.",
     "forAdults": "Dospělí",
     "forEveryone": "Všichni",

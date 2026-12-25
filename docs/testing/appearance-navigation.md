@@ -81,10 +81,6 @@ Use `PROJECT_ICONS_EVIDENCE_DIR` for captures and `PROJECT_ICONS_BASELINE=1` wit
 `PROJECT_ICONS_NATIVE_FIXTURE=1` selects the same projects in the native fixture;
 `mobile/test/appearance-native/NativeProjectIconsTests.swift` opens the picture
 project and captures the real iPhone tab bar.
-When switching native fixture builds, list the previous static bundle roots in
-`TABLET_NATIVE_ARCHIVE_DIRS` (the host's path delimiter). This retains immutable
-objects for an already accepted release, matching hosting. Accept the fixture's
-Update prompt before capturing the new build; do not clear the app's saved cache.
 
 Screenshot evidence is written beneath `~/.nessie/testing/appearance-navigation`
 (or `APPEARANCE_EVIDENCE_DIR`) and attached to the PR rather than committed.
@@ -95,12 +91,9 @@ separately from the JavaScript revision for any native runtime check; source
 typechecks and bridge serialization alone do not establish native rendering.
 
 The real iOS journey uses `APPEARANCE_NATIVE_FIXTURE=1` with
-`mobile/test/tablet-native/server.mjs`. Forward its loopback port to the Mac and
-export the current mobile bundle against that origin as described in
-[tablet verification](tablet-sidebar-navigation.md). Generate the local XCTest
-project with `node mobile/test/tablet-native/create-ios-project.mjs <output>
-mobile/test/appearance-native/NativeAppearanceTests.swift`, then run
-`NativeTabletTests/testAppearanceNativeTabs` on an existing compatible iPhone
+`mobile/test/tablet-native/server.mjs`. [Journeys on the installed
+app](../../mobile/test/tablet-native/README.md) says how to start it and run
+`mobile/test/appearance-native/NativeAppearanceTests.swift` on an existing iPhone
 simulator. It changes the order through Appearance, inspects the actual native
 tab positions, adds and moves a project shortcut, and opens it. This fixture and
 runner are local-only and are never packaged or published.

@@ -71,7 +71,7 @@ test('the shell, the admin helper and the router name the same route', () => {
   // The route must stay out of the admin shell, or every document window
   // would open a second sidebar, rail and tab bar.
   const routeAt = router.indexOf('...createPublicRoutes(suspended)')
-  const shellAt = router.indexOf('element: <AdminShellLayout />')
+  const shellAt = router.search(/element: <AdminShellLayout\b/)
   assert.ok(routeAt > 0 && shellAt > 0 && routeAt < shellAt)
 })
 

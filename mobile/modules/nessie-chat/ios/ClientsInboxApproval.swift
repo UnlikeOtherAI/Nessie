@@ -41,7 +41,9 @@ struct ClientsInboxMailApproval: View {
               }
               Text(draft["subject"].text).font(.headline)
               Text(draft["text"].text).textSelection(.enabled)
-              ForEach(draft["attachments"].items, id: \.self) { file in Text(file["name"].text) }
+              if !draft["attachments"].items.isEmpty {
+                ClientsInboxFiles(api: api, files: draft["attachments"].items, provider: "email")
+              }
               ForEach(draft["coveredEmails"].items, id: \.id) { mail in
                 Text(mail["subject"].text + " · " + (inboxDate(mail["occurredAt"].text)?.formatted() ?? ""))
               }
@@ -57,7 +59,7 @@ struct ClientsInboxMailApproval: View {
           .toolbar { Button(inboxText("close")) { open = false }.disabled(busy) }
           .task {
             do { draft = try await api.get(base + "/draft-approval") }
-            catch { self.error = error.localizedDescription }
+            catch { self.error = inboxReason(error) }
           }
         }
       }
@@ -72,7 +74,7 @@ struct ClientsInboxMailApproval: View {
           ["resolution": resolution])
         open = false
         await refresh()
-      } catch { self.error = error.localizedDescription }
+      } catch { self.error = inboxReason(error) }
     }
   }
 }

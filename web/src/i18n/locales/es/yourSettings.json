@@ -4,13 +4,15 @@
     "news": {
       "title": "Novedades y notas de la versión de Nessie",
       "text": [
-        "Abre el menú de tu cuenta y elige <strong>Novedades</strong>. Si tienes novedades sin leer, se muestran primero. Si no, se abre <strong>Notas de la versión</strong>. Despliega una versión para ver los cambios y elige <strong>Cargar más</strong> para ver versiones anteriores."
+        "Abre el menú de tu cuenta y elige <strong>Novedades</strong>. Si tienes novedades sin leer, se muestran primero. Si no, se abre <strong>Notas de la versión</strong>. Despliega una versión para ver los cambios y elige <strong>Cargar más</strong> para ver versiones anteriores.",
+        "En iPhone, iPad y Android, los cambios para tu dispositivo aparecen una vez después de actualizar la aplicación. Usa el interruptor para que dejen de mostrarse automáticamente. Abre <strong>Novedades</strong> → <strong>Notas de la versión</strong> para leer las notas o volver a activar la visualización automática."
       ]
     },
     "where": {
       "title": "Dónde encontrarlo",
       "text": [
-        "Abre el menú de tu cuenta → <strong>Tus ajustes</strong>."
+        "Abre el menú de tu cuenta → <strong>Tus ajustes</strong>.",
+        "En iOS y Android, elige tu equipo antes de abrir <strong>Admin</strong>. Si no ves esta opción, búscala en <strong>Más</strong>. Tus permisos en ese equipo determinan qué ajustes puedes cambiar."
       ],
       "items": [
         "<strong>Perfil</strong> — cómo apareces.",
@@ -24,6 +26,7 @@
       "title": "Cambia el aspecto de Nessie",
       "items": [
         "Abre <strong>Tus ajustes</strong> → <strong>Apariencia</strong> → <strong>Colores</strong> para elegir un <strong>Tema</strong> para tu cuenta.",
+        "El tema <strong>Clásico</strong> sigue el modo del teléfono: fondo gris carbón en modo oscuro y blanco en modo claro.",
         "En <strong>Estilos</strong>, elige el <strong>Tamaño del texto</strong> o el <strong>Estilo de navegación</strong>. <strong>Clásico</strong> muestra las conversaciones de un agente junto al chat. <strong>Árbol</strong> las muestra bajo el agente en el menú izquierdo y abre los documentos como un árbol.",
         "Cuando la aplicación lo admita, cambia el <strong>Icono de la aplicación</strong> en <strong>Estilos</strong>.",
         "Para cambiar el idioma de Nessie, abre el menú de tu cuenta y elige <strong>Idioma</strong>."

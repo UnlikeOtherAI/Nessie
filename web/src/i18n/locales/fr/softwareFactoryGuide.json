@@ -265,7 +265,7 @@
       "Qui peut fusionner est défini par les règles de votre dépôt et par les consignes de livraison que vous donnez au CTO. Nessie ne contourne pas la protection des branches.",
       "Le contrôle de préproduction compare la version signalée par la préproduction avec celle qui est en cours d’approbation. Il faut une adresse de préproduction dans la politique de livraison de l’espace de travail ; supprimez l’étape si vous n’avez pas de site de préproduction.",
       "Si une vérification en conditions réelles échoue après une publication, le ticket revient à <strong>En cours</strong> avec le motif. Après une nouvelle publication, choisissez <strong>Vérifier à nouveau</strong>.",
-      "Les flux de travail s’exécutent sur Nessie hébergé. Vous n’installez que l’application Nessie Computer sur vos machines. Faire tourner la plateforme Nessie elle-même sur votre propre infrastructure relève d’un accord distinct pour les entreprises."
+      "Les flux de travail s’exécutent sur Nessie Cloud ou sur votre plateforme auto-hébergée. Pour connecter une machine, installez-y Nessie Computer."
     ]
   }
 }

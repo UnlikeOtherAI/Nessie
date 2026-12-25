@@ -5,12 +5,8 @@ import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { AppFinanceBooksSource } from './AppFinanceBooksSource'
 
 /** Only a concrete unchecked human control creates a declaration. Fixture presses are synthetic evidence. */
-export const AppFinanceBooksDeclaration = ({ preparation, teamName, connectionLabel, disambiguate,
-  busy, onConfirm, onCancel }: {
-  preparation: FinanceBooksPreparation; teamName: string; connectionLabel: string; disambiguate: boolean; busy: boolean
-  onConfirm: (input: FinanceBooksConfigure) => void; onCancel: () => void
-}) => {
-  const { t } = useTranslation('apps')
+export function useBooksDeclaration(preparation: FinanceBooksPreparation,
+  onConfirm: (input: FinanceBooksConfigure) => void) {
   const [checked, setChecked] = useState(false)
   const [confirm, setConfirm] = useState(false)
   const [key] = useState(() => crypto.randomUUID())
@@ -22,6 +18,22 @@ export const AppFinanceBooksDeclaration = ({ preparation, teamName, connectionLa
     return () => window.clearInterval(timer)
   }, [preparation.expiresAt])
   const setup = preparation.setup
+  const submit = () => {
+    if (!checked || expired || Date.now() >= Date.parse(preparation.expiresAt)) return
+    onConfirm({ contractVersion: 1, key, preparationId: preparation.preparationId,
+      expectedGenerationId: setup.binding?.generationId ?? null, exclusiveSalesOwnership: true })
+  }
+  return { checked, setChecked, confirm, setConfirm, expired, setup, submit }
+}
+
+export const AppFinanceBooksDeclaration = ({ preparation, teamName, connectionLabel, disambiguate,
+  busy, onConfirm, onCancel }: {
+  preparation: FinanceBooksPreparation; teamName: string; connectionLabel: string; disambiguate: boolean; busy: boolean
+  onConfirm: (input: FinanceBooksConfigure) => void; onCancel: () => void
+}) => {
+  const { t } = useTranslation('apps')
+  const { checked, setChecked, confirm, setConfirm, expired, setup, submit,
+  } = useBooksDeclaration(preparation, onConfirm)
   const declaration = t('books.declaration')
   if (expired) return <div className="grid gap-3"><p role="status">{t('books.errors.preparationExpired')}</p>
     <button className="admin-button admin-button-secondary" onClick={onCancel} type="button">{t('books.checkAgain')}</button></div>
@@ -44,8 +56,6 @@ export const AppFinanceBooksDeclaration = ({ preparation, teamName, connectionLa
       <p>{declaration}</p><p>{t('books.exclusive')}</p>
     </div>} cancelLabel={t('books.cancel')} confirmDisabled={!checked || expired} confirmLabel={t('books.confirmOwnership')}
       onCancel={() => setConfirm(false)}
-      onConfirm={() => { if (checked && !expired) onConfirm({ contractVersion: 1, key,
-        preparationId: preparation.preparationId, expectedGenerationId: setup.binding?.generationId ?? null,
-        exclusiveSalesOwnership: true }) }} open={confirm} pending={busy} stackActionsOnPhone title={t('books.confirmTitle')} />
+      onConfirm={submit} open={confirm} pending={busy} stackActionsOnPhone title={t('books.confirmTitle')} />
   </div>
 }

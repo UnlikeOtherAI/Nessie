@@ -86,6 +86,9 @@
     "codeRejected": "Kód se nepodařilo ověřit. Zkontrolujte ho nebo si vyžádejte nový."
   },
   "avatar": {
+    "horizontal": "Vodorovná poloha",
+    "vertical": "Svislá poloha",
+    "choosePhoto": "Vyberte fotku ve formátu PNG, JPG nebo WebP o velikosti do 5 MB.",
     "saveFailed": "Fotku se nepodařilo uložit",
     "removeFailed": "Fotku se nepodařilo odebrat",
     "cropperDescription": "Přetažením změňte polohu, posouváním nebo posuvníkem přibližte. Zaoblený čtverec bude vaší fotkou.",
@@ -674,6 +677,8 @@
     "accessLoadFailed": "Přístup k organizaci se nepodařilo načíst. Zkuste to za chvíli znovu.",
     "accessCheckFailed": "Nepodařilo se ověřit, zda jste správcem organizace. Zkuste to za chvíli znovu.",
     "adminOnlyPage": "Tuto stránku mohou zobrazit pouze správci organizace.",
+    "applyColour": "Použít barvu",
+    "removeLogoConfirmation": "Logo organizace se odstraní všem členům.",
     "removeLogo": "Odebrat",
     "logoPermission": "Logo mohou změnit pouze vlastníci a správci organizace.",
     "timeZone": {
@@ -847,6 +852,7 @@
     }
   },
   "pairedAgents": {
+    "reviewCode": "Zkontrolovat oprávnění",
     "t3Launch": {
       "title": "Spouštění relací pro programování",
       "description": "Vyberte prostředí T3, které může tento program používat, a agenta Nessie, jehož oprávnění může využít ke spouštění relací v tomto týmu.",
@@ -870,6 +876,7 @@
     "openApp": "Otevřít Nessie",
     "useBrowser": "Pokračovat v prohlížeči",
     "chooseTeam": "Který tým chcete připojit?",
+    "chooseTeamHint": "Vyberte tým, ve kterém začnete. Na další obrazovce můžete povolit jen tento tým, nebo všechny své týmy.",
     "returnFailed": "Nessie vaše rozhodnutí uložila, ale nepodařilo se otevřít {{host}}.",
     "returnSent": "Vaše rozhodnutí je uložené. Dokončete připojení v programu.",
     "openCallback": "Otevřít {{host}}",
@@ -1069,7 +1076,13 @@
     "allTeams": "Všechny moje týmy",
     "allTeamsWarning": "Program může udělená oprávnění využít ve všech týmech, do kterých máte přístup, včetně těch, ke kterým se připojíte později. Platí pravidla každého týmu. Přístup k poštovním schránkám schvalujete zvlášť.",
     "singleTeam": "Pouze {{team}}",
+    "otherTeamsExcluded_one": "Váš další tým nebude zahrnut, pokud nezapnete Všechny moje týmy.",
+    "otherTeamsExcluded_few": "Vaše další {{count}} týmy nebudou zahrnuty, pokud nezapnete Všechny moje týmy.",
+    "otherTeamsExcluded_many": "Vašich dalších {{count}} týmu nebude zahrnuto, pokud nezapnete Všechny moje týmy.",
+    "otherTeamsExcluded_other": "Vašich dalších {{count}} týmů nebude zahrnuto, pokud nezapnete Všechny moje týmy.",
     "manageTeams": "Chcete-li přidat jeden tým, přepněte se do něj a znovu otevřete tento program. Všechny týmy můžete povolit v týmu, kde jste program připojili.",
+    "manageTeamsOtherHome": "Chcete-li povolit všechny týmy, přepněte se do týmu {{home}} a otevřete tam tento program. Níže můžete také přidat {{team}}.",
+    "manageTeamsConnectedHome": "Chcete-li povolit všechny týmy, přepněte se do týmu {{home}} a otevřete tam tento program.",
     "enableAllTeams": "Povolit všechny týmy",
     "addTeam": "Přidat {{team}}",
     "teamsTitle": "Týmy",
@@ -1160,7 +1173,7 @@
       "production": "Produkční",
       "sandbox": "Testovací"
     },
-    "sendTest": "Odeslat test na tento iPhone",
+    "sendTest": "Odeslat test na poslední aktivní iPhone",
     "removeApnsBody": "Push oznámení přes Apple se zastaví, dokud nenahrajete nový klíč.",
     "removeApnsTitle": "Odebrat přihlašovací údaj APNs?",
     "feedback": {
@@ -1696,7 +1709,7 @@
       "readOnly": "Pouze čtete: nic, co tu uděláte, se v konverzacích neobjeví. {{name}} vidí upozornění, že je správci tohoto týmu mohou číst.",
       "readOnlyBadge": "Jen ke čtení",
       "conversations": "Konverzace s agenty",
-      "empty": "Zatím žádné konverzace s agenty.",
+      "empty": "{{name}} zatím nemá žádné konverzace s agenty.",
       "loading": "Načítání…",
       "loadFailed": "Nepodařilo se načíst. Zkuste to znovu.",
       "choose": "Vyberte konverzaci, kterou chcete číst.",
@@ -1705,8 +1718,8 @@
       "earlier": "Zobrazit starší zprávy",
       "noMessages": "Zatím tu není co číst.",
       "memories": "Co si agenti zapamatovali",
-      "memoriesHint": "Z konverzací s agenty",
-      "memoriesEmpty": "Agenti si z těchto konverzací zatím nic nezapamatovali.",
+      "memoriesHint": "Z konverzací uživatele {{name}} s agenty",
+      "memoriesEmpty": "Agenti si z konverzací uživatele {{name}} zatím nic nezapamatovali.",
       "truncated": "Zobrazuje se 100 nejnovějších konverzací.",
       "back": "Konverzace",
       "unchecked": "Nezkontrolováno",
@@ -1746,7 +1759,12 @@
       "overnight": "Pokračuje přes půlnoc do dalšího dne.",
       "timeZone": "Časové pásmo",
       "loadFailed": "Hodiny se nepodařilo načíst. Zkuste to znovu.",
-      "saveFailed": "Nepodařilo se uložit. Zkuste to znovu."
+      "saveFailed": "Nepodařilo se uložit. Zkuste to znovu.",
+      "back": {
+        "today": "Agenti vám zase odpovídají od {{time}}.",
+        "tomorrow": "Agenti vám zase odpovídají zítra od {{time}}.",
+        "later": "Agenti vám zase odpovídají: {{day}} od {{time}}."
+      }
     },
     "allowed": {
       "title": "Agenti, které smí používat",

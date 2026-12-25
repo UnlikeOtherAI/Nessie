@@ -117,6 +117,11 @@ persisting evidence, including saves that do not request a model check.
   last-seen metadata), DM keys include the UOA team, and legacy team-less
   channels fail closed; managed instances and their product-linked catalog
   entries reject every generic lifecycle, secret and catalog mutation.
+  A self-hosted operator can explicitly leave DeepSignal disconnected on
+  the API and worker with `NESSIE_DEEPSIGNAL_MCP_ENABLED=false` and no
+  DeepSignal app key. In that case no identity service is created and
+  DeepSignal chat and history calls fail before dispatch. The default
+  startup checks remain in force for all enabled installations.
   Generic OAuth remains available for ordinary connectors. Everything else —
   the shared `resolveInstanceMcpTransport`/`callInstanceTool` seam, the per-org
   HMAC webhook and its coalesced, budgeted rolling digest, the Signals page —

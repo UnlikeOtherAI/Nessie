@@ -10,6 +10,8 @@ import Foundation
 struct VoiceSessionCredential: Decodable {
     let voiceSessionId: String
     let ledgerSessionId: String
+    /// `gemini-websocket`, `fish-websocket` or `openai-webrtc`.
+    let transport: String
     let accessToken: String
     let websocketUrl: String
     let model: String
@@ -26,9 +28,14 @@ struct VoiceSessionCredential: Decodable {
     let threadId: String
     let agentId: String
     let agentName: String
+    /// OpenAI's answer to the offer this app sent. Only an OpenAI call has one.
+    let sdpAnswer: String?
+
+    var isFish: Bool { transport == "fish-websocket" }
+    var isOpenAi: Bool { transport == "openai-webrtc" }
 }
 
-/// A fresh Google credential for the *same* call, from `…/rotate`.
+/// A fresh credential for the *same* call, from `…/rotate`: Google's, or OpenAI's answer to a new offer.
 struct VoiceSessionRotation: Decodable {
     let voiceSessionId: String
     let ledgerSessionId: String
@@ -40,6 +47,7 @@ struct VoiceSessionRotation: Decodable {
     let functionDeclarations: [JSONValue]
     let catalogRevision: String
     let catalogSequence: Int
+    let sdpAnswer: String?
 }
 
 struct VoiceSeedTurn: Decodable {

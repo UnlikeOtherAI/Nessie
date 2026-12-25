@@ -1,6 +1,8 @@
+import type { TFunction } from 'i18next'
 import {
   AGENT_STORE_ITEM_GROUPS,
   agentStoreItemGroup,
+  type AgentListingAppNeed,
   type AgentListingCounts,
   type AgentListingDetail,
   type AgentListingItemSummary,
@@ -79,3 +81,53 @@ export const groupItems = <TItem extends Pick<AgentListingItemSummary, 'kind' | 
         .sort((left, right) => left.position - right.position),
     }))
     .filter((entry) => entry.items.length > 0)
+
+export function listingItemCopy(t: TFunction<'agentStore'>) {
+  const groupLabel: Record<AgentStoreItemGroup, string> = {
+    checklists: t('listing.groupChecklists'),
+    documents: t('listing.groupDocuments'),
+    instructions: t('listing.groupInstructions'),
+    learned: t('listing.groupLearned'),
+    listing: t('publish.groupListing'),
+    schedules: t('listing.groupSchedules'),
+  }
+  const sectionLabel: Record<LearnedSection, string> = {
+    examples: t('listing.learnedExamples'),
+    lessons: t('listing.learnedLessons'),
+    procedures: t('listing.learnedProcedures'),
+  }
+  const detail = (item: AgentListingItemSummary): string | null => {
+    if (item.kind === 'identity') return t('listing.kindIdentity')
+    if (item.kind === 'working_rules') return t('listing.kindWorkingRules')
+    if (item.kind === 'document' && item.documentRole) {
+      const role = {
+        example: t('listing.roleExample'),
+        experience: t('listing.roleExperience'),
+        knowledge: t('listing.roleKnowledge'),
+        procedure: t('listing.roleProcedure'),
+        template: t('listing.roleTemplate'),
+      }[item.documentRole]
+      return item.folder ? `${role} · ${item.folder}` : role
+    }
+    return null
+  }
+  return { groupLabel, sectionLabel, detail }
+}
+
+export function listingAboutCopy(t: TFunction<'agentStore'>) {
+  const rowLabel: Record<ComesWithRow['kind'], string> = {
+    checklists: t('listing.comesChecklists'),
+    documents: t('listing.comesDocuments'),
+    examples: t('listing.comesExamples'),
+    instructions: t('listing.comesInstructions'),
+    lessons: t('listing.comesLessons'),
+    procedures: t('listing.comesProcedures'),
+    schedules: t('listing.comesSchedules'),
+  }
+  const appState: Record<AgentListingAppNeed['state'], string> = {
+    connectable: t('listing.appConnectable'),
+    connected: t('listing.appConnected'),
+    unavailable: t('listing.appUnavailable'),
+  }
+  return { rowLabel, appState }
+}

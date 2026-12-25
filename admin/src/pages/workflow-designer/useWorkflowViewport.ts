@@ -4,6 +4,7 @@ import type {
   PointerEvent as ReactPointerEvent,
   RefObject,
 } from 'react'
+import { useViewport } from '../../hooks/useViewport'
 import {
   fitViewport,
   IDENTITY_VIEWPORT,
@@ -97,8 +98,8 @@ export const useWorkflowViewport = ({
 }: UseWorkflowViewportInput) => {
   const [viewport, setViewport] = useState<WorkflowViewport>(IDENTITY_VIEWPORT)
   const [isPanning, setIsPanning] = useState(false)
-  const [tool, setTool] = useState<CanvasTool>(() =>
-    typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches ? 'pan' : 'select')
+  const { capabilities: { coarsePointer } } = useViewport()
+  const [tool, setTool] = useState<CanvasTool>(coarsePointer ? 'pan' : 'select')
   const [spaceHeld, setSpaceHeld] = useState(false)
   const viewportRef = useRef(viewport)
   const nodesRef = useRef(nodes)

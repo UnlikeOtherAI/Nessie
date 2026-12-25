@@ -40,7 +40,7 @@ try {
         'no session sections without a computer')
       const headers = await menu.locator('[data-menu-item="header"]')
         .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-menu-label')))
-      for (const header of ['Needs you', 'Tickets in progress', 'Working', 'Settled']) {
+      for (const header of ['Needs you', 'Tickets in progress', 'T3 Sessions', 'Working', 'Settled']) {
         assert(!headers.includes(header), `no ${header} section without a computer`)
       }
       for (const id of ['dev-work', 'dev-machines', 'dev-failing-ci']) {

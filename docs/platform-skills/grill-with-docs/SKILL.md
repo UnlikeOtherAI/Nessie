@@ -5,7 +5,7 @@ description: Interview the developer thoroughly to resolve design ambiguity befo
 
 # Grill with docs before coding
 
-Align on the **why**, boundaries, and hard-to-reverse decisions before writing code.
+Align on the **why**, boundaries, and hard-to-reverse decisions before writing code. This is for one feature; to question a whole project or its architecture, use `grill-me`.
 
 1. **Calibrate by expected pain (`P(rework) × cost(rework)`):**
    - **Skip grilling** on small, reversible two-way doors (copy fixes, isolated refactors, clear single-file bugfixes) — follow `development.md` and proceed.

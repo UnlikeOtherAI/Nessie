@@ -9,7 +9,7 @@
   "where": {
     "title": "Var varje del finns",
     "items": [
-      "<strong>Agent → Färdigheter</strong>: slå på eller av de 13 inbyggda utvecklingsfärdigheterna för valfri agent.",
+      "<strong>Agent → Färdigheter</strong>: slå på eller av de 14 inbyggda utvecklingsfärdigheterna för valfri agent.",
       "<strong>Dokument</strong> och <strong>Projekt → Dokument</strong>: publicera teamgemensamma och projektspecifika <code>development.md</code>-handböcker.",
       "<strong>Dev → Modellpreferenser</strong>: välj standardmodeller för kodning och granskning samt ansträngningsnivåer för teamet.",
       "<strong>Projekt → Översikt</strong>: håll koll på vad som kräver din åtgärd, aktivt kodningsarbete, kund- och kraschtryck, upprepade agentmisstag och saknade spårbarhetsverktyg.",
@@ -34,7 +34,7 @@
   "skills": {
     "title": "Välj utvecklingsfärdigheter för din agent",
     "text": [
-      "Nessie innehåller 13 inbyggda utvecklingsfärdigheter. Öppna en agent, gå till <strong>Färdigheter</strong> och välj hur varje färdighet laddas: <strong>Tillgänglig</strong> (agenten laddar den när en uppgift kräver det), <strong>Alltid</strong> (laddas vid varje körning) eller <strong>Exkluderad</strong> (avstängd).",
+      "Nessie innehåller 14 inbyggda utvecklingsfärdigheter. Öppna en agent, gå till <strong>Färdigheter</strong> och välj hur varje färdighet laddas: <strong>Tillgänglig</strong> (agenten laddar den när en uppgift kräver det), <strong>Alltid</strong> (laddas vid varje körning) eller <strong>Exkluderad</strong> (avstängd).",
       "För en dedikerad CTO- eller ledande utvecklingsagent kan du sätta <strong>Kodgranskning</strong> (<code>code-review</code>) och <strong>Utvecklingsretrospektiv</strong> (<code>retro</code>) till <strong>Alltid</strong> om du vill ha dem aktiva som standard, och låta resten vara <strong>Tillgänglig</strong> så att samtalen håller fokus."
     ],
     "headers": {
@@ -47,6 +47,11 @@
         "<strong>CTO onboarding</strong><br/><code>cto-onboarding</code>",
         "Konfiguration",
         "Utforska ett projekts repos, tavlor och dokument, bara ställa de frågor som saknas och utforma eller uppdatera teamets och projektets <code>development.md</code>-handböcker."
+      ],
+      [
+        "<strong>Förhör mig</strong><br/><code>grill-me</code>",
+        "Planering",
+        "Intervjua dig om ett helt nytt projekt på frågekort och skriv sedan en projektbeskrivning, en beslutslogg och en arkitektur i dess Dokument."
       ],
       [
         "<strong>Grill with docs</strong><br/><code>grill-with-docs</code>",
@@ -140,7 +145,9 @@
     "title": "Ställ in standardvärden för kodning och granskning med flera modeller",
     "text": [
       "Öppna <dev>Dev → Modellpreferenser</dev> för att bestämma vilka modeller och ansträngningsnivåer som hanterar planering, implementation, snabba fixar och oberoende granskningar på dina anslutna datorer.",
-      "Att para ihop en modellfamilj för kodskrivning med en annan för kritisk granskning fångar blinda fläckar som en enda modell missar. Uppdatera preferenserna när nya modeller dyker upp på dina datorer — eller justera dem direkt via MCP."
+      "Att para ihop en modellfamilj för kodskrivning med en annan för kritisk granskning fångar blinda fläckar som en enda modell missar. Uppdatera preferenserna när nya modeller dyker upp på dina datorer — eller justera dem direkt via MCP.",
+      "Som standard ber en CTO-agent om en oberoende granskare för en liten ändring som är lätt att ångra. Den ber om två, från olika modellfamiljer, när en ändring rör inloggning, behörigheter, fakturering, hemligheter eller lagrade data, eller när risken är oklar. Dina egna granskningsregler går alltid först.",
+      "En granskning avslutas efter tre omgångar, om inte ditt projekt anger en annan gräns. Om ett allvarligt problem finns kvar tar agenten upp det med dig och ger en rekommendation i stället för att starta en ny omgång."
     ]
   },
   "learning": {
@@ -157,7 +164,8 @@
     ],
     "retroTitle": "Kör spårbaserade retrospektiv",
     "retroText": [
-      "Be din CTO-agent köra en utvecklingsretrospektiv efter en sprint, ett epos eller en tuff vecka. I stället för att gissa från minnet granskar agenten de senaste avslutade och misslyckade körningarna i projektets publika kanaler för att lyfta fram vilka verktyg som misslyckades oftast, vilka körningar som fastnade i samma trasiga steg och om felfrekvensen sjönk efter din senaste sparade regel."
+      "Be din CTO-agent köra en utvecklingsretrospektiv efter en sprint, ett epos eller en tuff vecka. I stället för att gissa från minnet granskar agenten de senaste avslutade och misslyckade körningarna i projektets publika kanaler för att lyfta fram vilka verktyg som misslyckades oftast, vilka körningar som fastnade i samma trasiga steg och om felfrekvensen sjönk efter din senaste sparade regel.",
+      "Om agenten kan använda T3 Code på en ansluten Nessie Computer läser den även de kodningssessionerna. När samma fel inträffar mer än en gång föreslår den ett litet repeterbart test som misslyckas på samma sätt, så att du ser om en rättning verkligen fungerar."
     ]
   },
   "overview": {
@@ -166,7 +174,7 @@
       "Programvaruprojekt visar en lugn driftöversikt utan brus direkt på <strong>Projekt → Översikt</strong>. När allt är grönt belamrar inget extra skärmen. Kort visas bara när något kräver din uppmärksamhet eller ett beslut:"
     ],
     "items": [
-      "<strong>Kräver din åtgärd</strong>: pausade eller trasiga automatiseringar, ärenden som väntar på en offlinedator och väntande godkännanden.",
+      "<strong>Kräver din åtgärd</strong>: pausade eller trasiga automationer, ärenden som väntar på en offlinedator, ärenden som har stannat och väntande godkännanden som kräver ditt beslut.",
       "<strong>Livepuls för utveckling</strong>: aktiva kodningssessioner med vilken modell som används, ärenden som väntar på granskning och misslyckade liveverifieringar.",
       "<strong>Kund- och produktionstryck</strong>: öppna kraschärenden från Sentry och kundrapporterade problem länkade från Clients.",
       "<strong>Upprepade agentmisstag</strong>: återfallna regler med ett-klicksåtgärderna <strong>Markera som följd</strong> och <strong>Pensionera</strong> direkt på kortet.",

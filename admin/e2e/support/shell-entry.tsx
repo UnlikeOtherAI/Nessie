@@ -1,5 +1,4 @@
 import { SectionFeatureGate } from '../../src/layouts/admin-shell/SectionFeatureGate'
-import { NativeTabMenu } from '../../src/layouts/admin-shell/NativeTabMenu'
 import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider, useLocation } from 'react-router-dom'
 import { ApiClientProvider, createApiClient } from '@nessie/client-core'
@@ -102,7 +101,6 @@ const Entry = () => {
               : <ScreenHeader title={pathname.startsWith('/dev') ? 'Computers' : 'Clients'} />}
       </main>
       {phone && !native ? <MobileTabBar /> : null}
-      {native ? <NativeTabMenu /> : null}
     </div>
   </div></TeamOpeningProvider>
 }

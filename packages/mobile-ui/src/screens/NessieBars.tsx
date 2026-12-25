@@ -24,6 +24,7 @@ export type NessieBarLeading = { kind: 'back' | 'close' | 'menu'; onPress: () =>
 
 /**
  * The bar at the top of a screen: where you are, the way back, and at most two actions plus “More”.
+ * `primary` is the action that finishes the screen, such as Send, and stands outermost.
  * It draws in the bar scope and keeps clear of the status bar.
  */
 export function NessieTopBar(props: {
@@ -32,6 +33,7 @@ export function NessieTopBar(props: {
   leading?: NessieBarLeading
   actions?: NessieBarAction[]
   overflow?: NessieMenuItem[][]
+  primary?: NessieBarAction
 }) {
   const theme = useNessieTheme()
   const strings = useNessieStrings()
@@ -69,19 +71,25 @@ export function NessieTopBar(props: {
             ) : null}
           </View>
           {(props.actions ?? []).slice(0, 2).map((action) => (
-            <NessieIconButton
-              key={action.id ?? action.label}
-              icon={action.icon}
-              label={action.label}
-              badge={action.badge}
-              disabled={action.disabled}
-              onPress={action.onPress}
-            />
+            <BarButton key={action.id ?? action.label} action={action} />
           ))}
           {props.overflow?.length ? <NessieMoreButton sections={props.overflow} /> : null}
+          {props.primary ? <BarButton action={props.primary} /> : null}
         </View>
       </View>
     </NessieScope>
+  )
+}
+
+function BarButton({ action }: { action: NessieBarAction }) {
+  return (
+    <NessieIconButton
+      icon={action.icon}
+      label={action.label}
+      badge={action.badge}
+      disabled={action.disabled}
+      onPress={action.onPress}
+    />
   )
 }
 

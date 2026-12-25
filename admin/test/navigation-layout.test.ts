@@ -21,6 +21,9 @@ test('the native shell decides by its named form factor, never by width alone', 
   const native = { reactNativeWebView: true, narrow: false }
   // A phone stays one stack however wide it reports.
   assert.equal(deriveNavigationLayout({ ...native, tabletMin: false, largePhoneLandscape: false }), 'single')
+  assert.equal(deriveNavigationLayout({
+    ...native, tabletMin: true, largePhoneLandscape: false, nativePhoneStack: true,
+  }), 'single')
   // An iPad keeps its pinned column; squeezed into a narrow Split View it
   // drops to one stack.
   assert.equal(deriveNavigationLayout({ ...native, tabletMin: true, largePhoneLandscape: false }), 'split')
@@ -30,6 +33,11 @@ test('the native shell decides by its named form factor, never by width alone', 
   )
   // An unfolded iPhone in landscape gets adjacent columns while it lasts.
   assert.equal(deriveNavigationLayout({ ...native, tabletMin: false, largePhoneLandscape: true }), 'split')
+  for (const tabletMin of [true, false]) {
+    const turned = { ...native, tabletMin, largePhoneLandscape: true }
+    assert.equal(deriveNavigationLayout({ ...turned, nativePhoneStack: true }), 'single')
+    assert.equal(deriveNavigationLayout({ ...turned, nativePhoneStack: false }), 'split')
+  }
 })
 
 test('usePhoneLayout is only the single-layout reading of the one decision', () => {

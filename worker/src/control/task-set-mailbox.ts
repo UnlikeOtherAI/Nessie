@@ -34,7 +34,7 @@ export const authorizeTaskSetMailbox = async (prisma: PrismaClient, mail: {
     || preparedActor.actor.actorId !== set.ownerUserId
     || preparedActor.tenant.organizationId !== set.organizationId
     || !isDeepStrictEqual(preparedActor.actionContext.uoaIdentity ?? null, actor.actionContext.uoaIdentity ?? null))) {
-    throw new Error('Task set delivery identity changed.')
+    throw new TaskSetBlocked('delivery_identity_changed')
   }
   await assertTaskSetDeliveryDestination(prisma, set, preparedActor ?? actor, disclosure)
   return 'ready'

@@ -4,8 +4,7 @@ import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 
-process.env.NESSIE_CRM_PERSON_E2E_FIXTURE = '1'
-process.env.NESSIE_DEEPCRM_TOOLS_E2E_FIXTURE = '1'
+process.env.NESSIE_FINANCE_LISTS_E2E_FIXTURE = '1'
 const admin = await startAdmin()
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
 const shots = process.env.FINANCE_LIST_SHOTS_DIR
@@ -15,8 +14,9 @@ try {
   const fixture = '/e2e/finance-journey/list-workspaces.html'
   const routeUrl = url => new URL(url.hash.slice(1), url.origin)
   await warmAdmin(browser, fixture + '#/finance/live/cash/transactions')
-  for (const width of [1280, 390]) {
-    const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width === 390 })
+  for (const width of [1280, 390, 320]) {
+    const phone = width < 600
+    const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: phone })
     const page = await context.newPage()
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
@@ -33,17 +33,112 @@ try {
     }
     const shot = async name => {
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
-      if (shots) await page.screenshot({ path: join(shots, width + '-' + name + '.png') })
+      if (shots) await page.screenshot({ animations: 'disabled', path: join(shots, width + '-' + name + '.png') })
     }
     try {
+      const toggle = text => page.locator('summary').filter({ hasText: text })
+      const business = 'North Harbour Restoration and Conservation'
+      await visit('/finance/live')
+      const entity = page.getByTestId('finance-entity-chip-office-1')
+      await entity.waitFor({ state: 'attached' })
+      if (phone) {
+        assert.equal(await entity.isVisible(), false)
+        await toggle('Business entities').click()
+      }
+      await entity.click()
+      await page.waitForURL(url => routeUrl(url).searchParams.has('entityId'))
+      await button('Manage entities').waitFor()
+      await page.locator('[data-testid="finance-entity-chip-office-1"][aria-checked="true"]').waitFor()
+      await shot('businesses')
+      if (phone) {
+        await toggle(business).click()
+        assert.equal(await entity.isVisible(), false)
+      }
+
+      await visit('/finance/live/compliance')
+      await page.locator('[data-compliance-deadlines]').waitFor()
+      const year = page.getByLabel('Tax year', { exact: true })
+      if (phone) {
+        assert.equal(await year.isVisible(), false)
+        assert.equal(await page.getByText('Overdue deadlines').isVisible(), false)
+        await toggle('Calendar').click()
+      }
+      await page.getByLabel('Filter by entity', { exact: true }).selectOption({ label: business + ' (GB)' })
+      await year.selectOption('2027')
+      await page.locator('button:enabled').filter({ hasText: 'Generate 2027 calendar' }).waitFor()
+      await page.getByText('Quarterly VAT return').waitFor()
+      await shot('calendar')
+      if (phone) {
+        await toggle(business).click()
+        await page.getByText('Overdue deadlines').waitFor()
+        const row = page.locator('[data-compliance-obligation-id]')
+        assert.equal(await row.getByRole('button', { name: 'Mark submitted' }).isVisible(), false)
+        await shot('overdue')
+        await row.locator('summary').click()
+        await row.getByRole('button', { name: 'Mark submitted' }).waitFor()
+        await row.getByRole('button', { name: 'Adjust date & reminders' }).click()
+        await row.locator('[data-compliance-adjust-form]').waitFor()
+        assert.equal(await row.evaluate(el => el.scrollWidth > el.clientWidth + 1), false)
+        await row.getByRole('button', { name: 'Cancel' }).click()
+        assert.equal(await year.isVisible(), false)
+      }
+      await choose('Compliance & registers', '28-country exports')
+      await page.locator('[data-compliance-country="GB"]').waitFor()
+      if (phone) {
+        assert.equal(await year.isVisible(), false)
+        await toggle('Country').click()
+      }
+      const country = page.getByLabel('Country', { exact: true })
+      await country.selectOption('DE')
+      await page.locator('[data-compliance-country="GB"]').waitFor({ state: 'detached' })
+      await page.locator('[data-compliance-country="DE"]').waitFor()
+      if (phone) await toggle('Germany').click()
+      await shot('catalogue')
+
+      await visit('/finance/live/payroll/people')
+      await page.getByText('Jo Reed · P000').first().waitFor()
+      const search = page.getByRole('searchbox')
+      if (phone) {
+        assert.equal(await search.isVisible(), false)
+        await button('More page actions').click()
+        await page.getByText('Add a person', { exact: true }).first().waitFor()
+        await page.getByText('Import people', { exact: true }).first().waitFor()
+        await page.keyboard.press('Escape')
+        await toggle('Search by name or pay number').click()
+      }
+      assert.equal(await page.locator('.admin-expandable-table__viewport').first()
+        .evaluate(el => el.scrollWidth > el.clientWidth + 1), false)
+      await search.fill('P001')
+      await page.getByText('Jo Reed · P000').first().waitFor({ state: 'detached' })
+      await page.getByText('Leon Gray · P001').first().waitFor()
+      if (phone) await toggle('P001').click()
+      await shot('payroll')
+      if (phone) await toggle('P001').click()
+      await search.fill('')
+      await page.getByText('Jo Reed · P000').first().waitFor()
+
+      // Start with a fresh hash router so Back has a known history index after reload.
+      await page.goto('about:blank')
       await visit(base + 'transactions')
-      await button('Record transaction').click()
+      await page.getByRole('heading', { name: 'Transactions', exact: true }).waitFor()
+      const titleFits = async () => {
+        const heading = page.getByRole('heading', { level: 1 }).first()
+        await heading.waitFor()
+        assert.equal(await heading.evaluate(el => el.scrollWidth <= el.clientWidth + 1
+          && el.offsetHeight <= 2 * parseFloat(getComputedStyle(el).lineHeight) + 1), true)
+      }
+      await titleFits()
+      if (width === 320) {
+        await button('More page actions').click()
+        await page.getByRole('menuitem', { name: 'Record transaction' }).click()
+      } else await button('Record transaction').click()
       await page.waitForURL(url => routeUrl(url).pathname.endsWith('/edit/entry'))
       await page.reload()
       await page.getByLabel(/^Description/).fill('Petty cash')
       await button('Cancel').click()
       await page.getByRole('dialog').getByRole('button', { name: 'Stay' }).click()
       assert.equal(await page.getByLabel(/^Description/).inputValue(), 'Petty cash')
+      await page.getByRole('dialog').waitFor({ state: 'hidden' })
       await page.goBack()
       await page.getByRole('dialog').getByRole('button', { name: 'Discard changes' }).click()
       await page.waitForURL(url => routeUrl(url).pathname === base + 'transactions')
@@ -53,15 +148,36 @@ try {
       assert.equal(routeUrl(new URL(page.url())).searchParams.has('since'), false)
       await filters.getByRole('button', { name: 'Apply period' }).click()
       await page.waitForURL(url => routeUrl(url).searchParams.get('since') === '2026-01-05')
+      await page.keyboard.press('Escape')
+      await filters.waitFor({ state: 'hidden' })
       await visit(base + 'receipts')
       await page.getByText('Printing', { exact: true }).first().waitFor()
+      if (phone) {
+        await titleFits()
+        await button('Add receipt').waitFor()
+        await page.getByText('Status · Awaiting entry').waitFor()
+        await page.getByRole('cell').filter({ hasText: 'Date' }).first().waitFor()
+        await button('Filters (1)').click()
+      }
       await choose('Status', 'Recorded', 'radio')
       await page.waitForURL(url => routeUrl(url).searchParams.get('status') === 'posted')
+      if (phone) {
+        await filters.getByRole('button', { name: 'Clear filters' }).click()
+        await page.waitForURL(url => routeUrl(url).searchParams.get('status') === 'all')
+        await page.keyboard.press('Escape')
+        await filters.waitFor({ state: 'hidden' })
+      }
       await visit(base + 'reconciliation')
       await choose('Bank reconciliation', 'Statements')
       await page.waitForURL(url => routeUrl(url).searchParams.get('tab') === 'statements')
       await page.getByRole('tabpanel', { name: 'Statements', exact: true }).waitFor()
       await button('Filters').waitFor()
+      if (phone) {
+        await titleFits()
+        await button('More page actions').click()
+        await page.getByText('Import statement', { exact: true }).first().waitFor()
+        await page.keyboard.press('Escape')
+      }
       await shot('bank')
       await visit(base + 'reports')
       await page.locator('.admin-page-footer').getByRole('button', { name: 'Next page' }).waitFor()
