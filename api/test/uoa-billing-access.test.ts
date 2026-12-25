@@ -113,3 +113,39 @@ test('a page of parallel requests makes one UOA billing read, reused only within
     assert.equal(reads, 7)
   } finally { await app.close() }
 })
+
+test('single-team MCP credentials are gated at the hook while multi-team credentials defer to target-team admission', async () => {
+  const app = Fastify()
+  let reads = 0
+  let credential: { allTeams: boolean; hasAdditionalTeams?: boolean } = { allTeams: false, hasAdditionalTeams: false }
+  app.addHook('preHandler', async request => {
+    request.actorContext = actorContext as never
+    request.agentCredential = credential as never
+  })
+  registerBillingAccessHook(app, {} as never, {
+    readAccess: async () => {
+      reads += 1
+      return { ...projection(), access: { allowed: false, status: 'payment_required', deadline: null } } as never
+    },
+  })
+  app.post('/mcp', { config: { agentCredential: true } }, async () => ({ ok: true }))
+  try {
+    // Single-team credential: blocked immediately with HTTP 402.
+    const single = await app.inject({ method: 'POST', url: '/mcp' })
+    assert.equal(single.statusCode, 402)
+    assert.equal(single.json().error.code, 'BILLING_ACCESS_REQUIRED')
+    assert.equal(reads, 1)
+
+    // allTeams credential: hook defers billing check to target-team admission inside mcp-endpoint.
+    credential = { allTeams: true, hasAdditionalTeams: false }
+    const allTeams = await app.inject({ method: 'POST', url: '/mcp' })
+    assert.equal(allTeams.statusCode, 200)
+    assert.equal(reads, 1)
+
+    // Explicit multi-team credential: hook also defers to target-team admission.
+    credential = { allTeams: false, hasAdditionalTeams: true }
+    const multiTeam = await app.inject({ method: 'POST', url: '/mcp' })
+    assert.equal(multiTeam.statusCode, 200)
+    assert.equal(reads, 1)
+  } finally { await app.close() }
+})

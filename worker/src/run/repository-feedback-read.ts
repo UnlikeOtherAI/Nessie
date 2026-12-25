@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import type { Request } from './dev-ticket-pull-request.js'
-import type { TicketWriter } from './dev-ticket-writer.js'
-import { digest } from './dev-ticket-workspace.js'
+import { pullRequestMarker, type TicketWriter } from './dev-ticket-writer.js'
+import { digest, repositoryRoot } from './dev-ticket-workspace.js'
 
 const sha = z.string().regex(/^[a-f0-9]{40,64}$/)
 const id = z.union([z.number().int().positive().safe(), z.string().regex(/^[1-9]\d{0,19}$/)]).transform(String)
@@ -75,7 +75,7 @@ export async function readRepositoryFeedback(writer: TicketWriter, request: Requ
   : Promise<RepositoryFeedbackSnapshot> {
   const route = writer.intent.repository
   const github = route.provider === 'github'
-  const root = '/repos/' + route.repository
+  const root = repositoryRoot(route)
   const pr = root + '/pulls/' + writer.prNumber
   const deadline = AbortSignal.timeout(readTimeoutMs)
   let requests = 0
@@ -103,7 +103,7 @@ export async function readRepositoryFeedback(writer: TicketWriter, request: Requ
   }
   const read = withinBudget
   const sameRepo = (repo: z.infer<typeof repository> | null) => repo?.id === route.repositoryId
-    && repo.full_name.toLowerCase() === route.repository.toLowerCase()
+    && (github || repo.full_name.toLowerCase() === route.repository.toLowerCase())
   const originalBranch = (row: z.infer<typeof pull>) => row.head.ref === writer.branch
     || !github && row.state === 'closed' && row.head.ref === `refs/pull/${row.number}/head`
       && (row.head.label === writer.branch
@@ -111,8 +111,7 @@ export async function readRepositoryFeedback(writer: TicketWriter, request: Requ
   const valid = (row: z.infer<typeof pull>) => row.number === writer.prNumber && sameRepo(row.base.repo)
     && sameRepo(row.head.repo) && originalBranch(row) && row.base.ref === route.base
     && row.user?.login?.toLowerCase() === route.publisher.toLowerCase()
-    && row.body?.split(/\r?\n/).includes('<!-- nessie-ticket ' + writer.taskId + ' writer '
-      + (writer.intent.transfer?.marker ?? writer.id) + ' -->')
+    && row.body?.split(/\r?\n/).includes(pullRequestMarker(writer))
   const identity = z.object({ login: z.string() }).parse(await read('/user'))
   if (!sameRepo(repository.parse(await read(root))) || identity.login.toLowerCase() !== route.publisher.toLowerCase()) {
     throw new Error('Publisher repository identity changed')
