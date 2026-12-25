@@ -22,8 +22,10 @@ export type VisibleHours = { from: number; to: number }
 
 export type LaneBlock = {
   key: string
-  /** The event's own id in the answer: the reader's own events keep theirs, so one kept in Nessie can be opened. */
+  /** The event's own id in the answer. */
   id: string
+  /** The event kept in Nessie it is, where the reader may open it. */
+  eventId?: string
   /**
    * `busy` is an event; `free` is time its owner marked free (drawn, never
    * busy); `away` is time off, here or out of office at the provider.
@@ -110,7 +112,7 @@ export const visibleHoursFor = (people: readonly TeamCalendarPerson[], days: rea
 
 type Stretch = TimeInterval
   & Pick<LaneBlock, 'kind' | 'allDay' | 'title' | 'location' | 'guests' | 'moreGuests' | 'meeting' | 'guestReplies'
-    | 'online' | 'people' | 'everyone'> & { id: string }
+    | 'online' | 'people' | 'everyone' | 'eventId'> & { id: string }
 
 const stretchesOf = (person: TeamCalendarPerson): Stretch[] => [
   ...person.events.map((event): Stretch => ({
@@ -127,6 +129,7 @@ const stretchesOf = (person: TeamCalendarPerson): Stretch[] => [
     ...(event.online ? { online: true as const } : {}),
     ...(event.people ? { people: event.people } : {}),
     ...(event.everyone ? { everyone: true as const } : {}),
+    ...(event.eventId ? { eventId: event.eventId } : {}),
   })),
   // Time off entered here: away, with nothing more said.
   ...person.timeOff.map((entry, index): Stretch => ({
@@ -192,9 +195,9 @@ export const layoutAvailability = (
     self: person.self,
     sharing: person.sharing,
     state,
-    // Time off and working hours are the person's to tell the team, so they are
-    // drawn whatever the lane says of the calendar itself; its events only when shown.
-    blocks: blocksOf(state === 'shown' ? person : { ...person, events: [] }, days, hours),
+    // Time off, working hours and what is planned in Nessie are drawn whatever
+    // the lane says of the person's own calendar: the read sends nothing it may not.
+    blocks: blocksOf(person, days, hours),
     shades: shadesOf(person, days, hours),
     timeZone: person.workingHours?.timeZone ?? null,
   }
@@ -256,8 +259,9 @@ export const nowPosition = (now: Date, days: readonly Date[], hours: VisibleHour
 /**
  * What a person is doing at `now`, as far as the reader may know: away, busy,
  * outside their working hours, or free, each until a time where one is known.
- * A person whose calendar is not shown is away while their time off says so
- * and otherwise null, because not knowing is never "free".
+ * A person whose calendar is not shown is away or busy while their time off or
+ * a plan kept in Nessie says so, and otherwise null, because not knowing is
+ * never "free".
  */
 export type PersonNow =
   | { kind: 'away'; until: Date }
@@ -274,8 +278,10 @@ const coveredUntil = (intervals: readonly TimeInterval[], now: Date): Date | nul
 export const personNow = (person: TeamCalendarPerson, now: Date): PersonNow | null => {
   const timeOff = person.timeOff.map((entry) => ({ start: new Date(entry.start), end: new Date(entry.end) }))
   if (person.calendar !== 'connected') {
+    // Being off or on a shift is known without their calendar; being free never is.
     const offUntil = coveredUntil(timeOff, now)
-    return offUntil ? { kind: 'away', until: offUntil } : null
+    const takenUntil = coveredUntil(busyIntervalsOf(person, localDate), now)
+    return offUntil ? { kind: 'away', until: offUntil } : takenUntil ? { kind: 'busy', until: takenUntil } : null
   }
   const awayUntil = coveredUntil([...person.events.filter((event) => event.away).map(eventInterval), ...timeOff], now)
   if (awayUntil) return { kind: 'away', until: awayUntil }

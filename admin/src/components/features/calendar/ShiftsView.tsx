@@ -11,7 +11,7 @@ import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { TabBar } from '../../primitives/TabBar'
 import { ActionMenuButton } from '../../shared/ActionMenuButton'
 import { EmptyState } from '../../shared/EmptyState'
-import { addDays, dayKey } from '../team-calendar/days'
+import { dayKey } from '../team-calendar/days'
 import {
   calendarBookablePath, calendarCrewPath, calendarEventPath, calendarPath, calendarPlacePath, planDays, PLAN_VIEWS, SHIFT_ROWS,
   type PlanView, type ShiftRowsBy,
@@ -162,7 +162,7 @@ export const ShiftsView = ({ onNew }: { onNew: (start: EventStart) => void }) =>
       </CalendarProblem>
       {copying ? (
         <CopyWeekDialog day={plan.day} onClose={() => setCopying(false)}
-          onCopied={(first) => { setCopying(false); plan.setDay(addDays(first, 0)) }} words={words} />
+          onCopied={(first) => { setCopying(false); plan.setDay(first) }} words={words} />
       ) : null}
     </div>
   )

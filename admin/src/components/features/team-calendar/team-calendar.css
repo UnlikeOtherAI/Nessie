@@ -274,7 +274,9 @@
 .tcal-unknown span { padding: 1px 6px; border-radius: 4px; background: var(--panel); }
 .tcal-unknown-note { color: var(--tx3); }
 /* Away on such a row is the hatch alone; the words belong to the reason. */
-.tcal-row[data-state]:not([data-state='shown']) .tcal-block-text { display: none; }
+.tcal-row[data-state]:not([data-state='shown'], [data-partly]) .tcal-block-text { display: none; }
+/* What is planned in Nessie on such a row is drawn; the dashed edge says the rest is not known. */
+.tcal-row[data-partly] .tcal-lane { outline: 1px dashed color-mix(in srgb, var(--tx3) 60%, transparent); outline-offset: -4px; }
 
 .tcal-now {
   position: absolute;

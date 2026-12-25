@@ -295,10 +295,10 @@ export const TeamCalendarView = ({ onNew }: {
             colours={colours}
             days={address.days}
             formats={formats.grid}
-            calendars={{ lanes: shownLanes, onAdd: addEvent, onEdit: (_, event) => openEvent(event.id) }}
+            calendars={{ lanes: shownLanes, onAdd: addEvent }}
             // When everyone is free together is the overview's question, not one calendar's.
             free={focused ? undefined : { blocks: freeBlocks, checked: free.checked.length, total: people.length }}
-            onEditOwn={openEvent}
+            onOpenEvent={openEvent}
             ownEvents={ownEvents}
             hours={hours}
             now={now}

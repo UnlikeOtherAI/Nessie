@@ -134,13 +134,14 @@ const readPerson = async (
     const calendar = calendarRows.length > 0 ? 'unavailable'
       // The missing permission is the owner's to fix; a teammate learns only that nothing is connected.
       : self && rows.length > 0 ? 'needs_permission' : 'not_connected'
-    return withOwn({ ...base, calendar, events: [] })
+    // What they keep in Nessie is known, and drawn; the rest of their time is still not.
+    return withOwn({ ...base, calendar, events: [] }, shownEvents(nessie.events, mode))
   }
   // One calendar that could not be read makes the whole week unknown: a
   // partial week would show its gaps as free time.
   const results = [...outcomes.values()]
   if (results.some((outcome) => outcome.state !== 'connected')) {
-    return withOwn({ ...base, calendar: 'unavailable', events: [] })
+    return withOwn({ ...base, calendar: 'unavailable', events: [] }, shownEvents(nessie.events, mode))
   }
   const events = [
     ...results.flatMap((outcome) => (outcome.state === 'connected' ? outcome.events : [])),

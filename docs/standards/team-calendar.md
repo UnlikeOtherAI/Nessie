@@ -125,7 +125,9 @@ Every rule below exists for that reason.
    read returns) makes that person's week `unavailable` with no events; one
    failing account of two makes the whole person `unavailable`, because a
    partial week shows its gaps as free time. Only the cause's error name is
-   logged.
+   logged. What is planned for that person in Nessie is still on their row
+   ([in the team's week](nessie-calendars.md#in-the-teams-week)); the row stays
+   unknown beside it.
 6. **What a teammate learns of a missing calendar.** A Microsoft account
    connected for mail only is `needs_permission` to its owner and
    `not_connected` to everyone else. A teammate never sees another person's
@@ -175,8 +177,11 @@ Outbox.
   marked free, outlined; away and time outside working hours, hatched; and for
   a calendar that is not shown, the reason in words ("No calendar connected",
   "Calendar can't be read right now", "Shows the team nothing of their
-  calendar") with "Not counted as free". Under each name, while today is on
-  screen: away, busy, not working or free, and until when.
+  calendar") with "Not counted as free". Where such a row has shifts or other
+  events kept in Nessie, they are drawn inside a dashed edge and the reason
+  moves under the name. Under each name, while today is on screen: away, busy,
+  not working or free, and until when. The details of anything kept in Nessie
+  open its own page.
 - **Density.** A row is 38px, an event's text 11px, so a team of thirty fits
   a screen. What a block cannot hold is on its card.
 - **On a phone** a day is too wide for the screen, so the lanes keep a

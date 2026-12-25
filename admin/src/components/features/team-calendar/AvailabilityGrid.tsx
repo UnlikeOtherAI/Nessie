@@ -40,7 +40,7 @@ const REASONS: Record<Exclude<LaneState, 'shown'>, string> = {
  */
 export const AvailabilityGrid = ({
   rows, days, hours, now, nowPercent, statuses, colours, formats, todayKey, onOpenPerson, free, onPickSlot, team,
-  calendars, ownEvents, onEditOwn,
+  calendars, ownEvents, onOpenEvent,
 }: {
   rows: readonly AvailabilityRow[]
   days: readonly Date[]
@@ -70,11 +70,11 @@ export const AvailabilityGrid = ({
   calendars?: {
     lanes: readonly CalendarLane[]
     onAdd: (calendar: NessieCalendar) => void
-    onEdit: (calendar: NessieCalendar, event: NessieCalendarEvent) => void
   }
-  /** The reader's own events kept in Nessie, by id: their details offer Edit. */
-  ownEvents?: ReadonlySet<string>
-  onEditOwn?: (eventId: string) => void
+  /** The reader's own events kept in Nessie, by id: on their own row a block is one of these. */
+  ownEvents: ReadonlySet<string>
+  /** Open an event kept in Nessie in full. */
+  onOpenEvent: (eventId: string) => void
 }) => {
   const { t, i18n } = useTranslation('teamCalendar')
   const { token } = useAuthSession()
@@ -140,9 +140,10 @@ export const AvailabilityGrid = ({
     })
     const note = !titled && block.kind === 'busy' && !row.self ? t('details.busyOnly', { name: nameOf(row) })
       : block.kind === 'free' ? t('details.markedFree') : null
+    const kept = block.eventId ?? (row.self && ownEvents.has(block.id) ? block.id : undefined)
     return {
       ...(block.meeting ? { meeting: block.meeting } : {}),
-      ...(row.self && ownEvents?.has(block.id) && onEditOwn ? { onEdit: () => onEditOwn(block.id) } : {}),
+      ...(kept ? { onOpen: () => onOpenEvent(kept) } : {}),
       model: {
         title: whatOf(block), kind: block.kind, titled, when: timesOf(block.start, block.end, block.allDay),
         ...(block.location ? { where: block.location } : {}),
@@ -154,7 +155,7 @@ export const AvailabilityGrid = ({
     }
   }
   const cardOfCalendarEvent = (calendar: NessieCalendar, event: NessieCalendarEvent): CardTarget => ({
-    ...(calendar.canChange && calendars ? { onEdit: () => calendars.onEdit(calendar, event) } : {}),
+    onOpen: () => onOpenEvent(event.id),
     model: {
       title: event.title, kind: event.away ? 'away' : 'busy', titled: true,
       when: timesOf(new Date(event.start), new Date(event.end), event.allDay),
@@ -255,10 +256,15 @@ export const AvailabilityGrid = ({
       {rows.map((row) => {
         const name = nameOf(row)
         const line = statusLine(statuses?.get(row.userId)) ?? zoneLine(row)
+        // A row whose own calendar is not shown may still hold what is planned in Nessie. The blocks then
+        // say what is known, and the reason the rest is not moves under the name.
+        const reason = row.state === 'shown' ? null : t(REASONS[row.state])
+        const partly = reason !== null && row.blocks.some((block) => block.kind !== 'away' || block.title !== undefined)
         return (
           <div
             className="tcal-row"
             data-person-colour={colours.get(row.userId)}
+            data-partly={partly ? '' : undefined}
             data-self={row.self ? '' : undefined}
             data-state={row.state}
             key={row.userId}
@@ -271,6 +277,7 @@ export const AvailabilityGrid = ({
                   {name}
                 </button>
                 {line ? <span className="tcal-who-note">{line}</span> : null}
+                {partly ? <span className="tcal-who-note" title={t('row.notCountedFree')}>{reason}</span> : null}
               </span>
             </div>
             <div className="tcal-lane" role="cell">
@@ -299,9 +306,9 @@ export const AvailabilityGrid = ({
                   </span>
                 </button>
               ))}
-              {row.state === 'shown' ? null : (
+              {reason === null || partly ? null : (
                 <p className="tcal-unknown">
-                  <span>{t(REASONS[row.state])}</span>
+                  <span>{reason}</span>
                   <span className="tcal-unknown-note">{t('row.notCountedFree')}</span>
                 </p>
               )}

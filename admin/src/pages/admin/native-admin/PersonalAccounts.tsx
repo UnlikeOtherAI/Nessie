@@ -93,7 +93,7 @@ function Mail({ accounts, connected, ...frame }: Section & { connected: () => vo
   { id: 'google', kind: 'row', label: t('googlePage.manage'),
     run: () => void openRoute(settingsPath('/settings/google')) },
   { id: 'calendar', kind: 'row', label: t('calendarSharing.openTeamCalendar'), detail: t('calendarSharing.description'),
-    run: () => void openRoute('/calendar') }]
+    run: () => void openRoute('/calendar?tab=team') }]
   if (current.isError) items.push({ id: 'visibility-error', kind: 'notice', tone: 'danger', label: t('page.accountListError') })
   else if (current.isLoading || save.isPending) items.push({ id: 'visibility', kind: 'loading' })
   else items.push({ id: 'visibility', kind: 'select', label: t('calendarSharing.title'), selected: current.value,

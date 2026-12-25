@@ -189,8 +189,12 @@ read alike:
   title where the reader may read that calendar (every member for the team's;
   people who can open the project for a project's), and as busy time with
   nothing else otherwise: the hour is taken, and that is all the reader learns.
-  They are drawn only on a row whose calendar is shown; an unknown row stays
-  unknown.
+  A row whose own calendar is not shown (no calendar connected, one that cannot
+  be read, or a person who shows nothing) still has the titled ones, because
+  the reader reads them on the team's calendar anyway: an installer with no
+  calendar connected has their shifts on their row. That row stays unknown and
+  is never counted as free, and time the reader may only know as busy is left
+  off it.
 - **An `away` event on every named person's row as time off**, whatever that
   person shows of their calendar, as their own time off is.
 - **One event on several rows is one meeting**: the rows that show its title

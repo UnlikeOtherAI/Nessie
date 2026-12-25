@@ -7,6 +7,7 @@
     "test:email-media-agents": "node --check e2e/outbox-real/api.mjs && node --check e2e/outbox-real/run.mjs && node --check e2e/outbox-real/rich.mjs && node --check e2e/outbox-real/model.mjs",
     "test:e2e:family-calendar": "node --max-old-space-size=2048 e2e/family-calendar/run.mjs",
     "test:e2e:team-calendar": "node --max-old-space-size=2048 e2e/team-calendar/run.mjs",
+    "test:e2e:calendar-plan": "node --max-old-space-size=2048 e2e/calendar-plan/run.mjs",
     "test:e2e:family-me": "node --max-old-space-size=2048 e2e/family-me/run.mjs",
     "test:e2e:activity": "node --max-old-space-size=2048 e2e/activity-groups/run.mjs",
     "test:e2e:family-parents": "node --max-old-space-size=2048 e2e/family-parents/run.mjs",

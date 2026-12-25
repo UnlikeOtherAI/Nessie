@@ -20,7 +20,9 @@ import type { ShownEvent } from './team-calendar-events.js'
  *   names: a meeting, a shift, a journey alike. On each named person's row the
  *   event is drawn with its title where the reader may read that calendar
  *   (every member for the team's, people who can open the project for a
- *   project's) or is named on it, and as busy time otherwise. An `away` event
+ *   project's) or is named on it, and as busy time otherwise. A row whose own
+ *   calendar is not shown has the first kind too: an installer with no calendar
+ *   connected still has their shifts, and nobody is told the rest is free. An `away` event
  *   (a holiday) is time away, drawn on every named person's row whatever that
  *   person shows of their calendar, as their time off is.
  * - **The calendars themselves**, as far as the reader may read them, with
@@ -102,8 +104,6 @@ export const readNessieWeek = async (
         ...entry.row,
         timeOff: [...entry.row.timeOff, ...away].sort((left, right) => left.start.localeCompare(right.start)),
       }
-      // A meeting is drawn only on a row whose calendar is shown: an unknown row stays unknown.
-      if (row.calendar !== 'connected') return { ...entry, row }
       const added = on.filter((event) => !event.away).map((event, index): ShownEvent => {
         const titled = event.calendar.ownerKind === 'team' || names(event, input.viewerId)
           || (event.calendar.projectId !== null && projects.has(event.calendar.projectId))
@@ -122,7 +122,9 @@ export const readNessieWeek = async (
             }
           // A project's event to somebody who cannot open the project: the time is taken, and that is all.
           : { event: base }
-      })
+        // A row that cannot be read shows the plans the reader may read on their own calendar, and stays
+        // unknown beside them. Time that is only busy is not told there: it would say what the row does not.
+      }).filter(({ event }) => row.calendar === 'connected' || event.title !== undefined)
       return { ...entry, row, shown: [...entry.shown, ...added] }
     }),
   }
