@@ -4,11 +4,22 @@ import { GuideSections, type GuideSection } from './guide'
 
 const sections: GuideSection[] = [
   { id: 'find-your-way', key: 'navigation' },
-  { id: 'search-your-team', key: 'search' },
-  { id: 'catch-up-on-alerts', key: 'alerts' },
+  {
+    id: 'search-your-team',
+    key: 'search',
+    subsections: [{ id: 'what-search-covers', key: 'searchCovers' }],
+  },
+  {
+    id: 'catch-up-on-alerts',
+    key: 'alerts',
+    subsections: [{ id: 'what-lands-in-alerts', key: 'alertKinds' }],
+  },
   { id: 'switch-teams', key: 'teams' },
+  { id: 'several-accounts', key: 'accounts' },
   { id: 'phone-apps', key: 'phoneApps' },
+  { id: 'announcement-strip', key: 'strip' },
   { id: 'find-help', key: 'help' },
+  { id: 'send-feedback', key: 'feedback' },
 ]
 
 export const UsingNessiePage = () => {
@@ -18,6 +29,8 @@ export const UsingNessiePage = () => {
       copy={copy}
       sections={sections}
       tags={{
+        calls: (text) => <LocalLink to="/docs/calls">{text}</LocalLink>,
+        kinds: (text) => <LocalLink to="/docs/your-settings#notification-kinds">{text}</LocalLink>,
         conversations: (text) => <LocalLink to="/docs/agent-conversations">{text}</LocalLink>,
         docs: (text) => <LocalLink to="/docs">{text}</LocalLink>,
         inbox: (text) => <LocalLink to="/docs/inbox">{text}</LocalLink>,
