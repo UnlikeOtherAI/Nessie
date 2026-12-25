@@ -1,4 +1,4 @@
-import { isWorkflowBranch } from '@nessie/schemas'
+import { isWorkflowBranch, nessieT3Title } from '@nessie/schemas'
 import { DevT3Refusal, isTicketAudienceLineage, t3RunObservation } from '@nessie/mcp-manage'
 import { verifiedTransfer } from './dev-ticket-pull-request.js'
 import { AT_REST_SECRET_PURPOSE, encryptWithKeyRing, toEncryptionKeyRing } from '@nessie/runtime'
@@ -179,7 +179,7 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
       }
       const sent = await plan.client.launch({ clientRequestId: link.id,
         ...(input.coordination ? {} : { message: launchMessage }),
-        title: input.title.slice(0, 135) + ' [' + link.id + ']',
+        title: nessieT3Title(input.title, 143) + ' [' + link.id + ']',
         projectId: input.t3ProjectId, runtimeMode: 'approval-required', modelSelection: plan.checked.modelSelection,
         workspaceStrategy: { type: 'worktree', baseRef: transfer?.head ?? 'origin/' + route.repository.base,
           branch, startFromOrigin: !transfer } })
