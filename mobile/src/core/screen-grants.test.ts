@@ -125,12 +125,16 @@ test('links out of the family app stay under its own folder', () => {
   assert.equal(admitted[0]?.nativeBrowserClientId, id(7))
 })
 
-test('an Admin screen is named by its address, and a page the registry does not know is not', () => {
+test('a one-time intent address rides on its native grant without altering the screen path', () => {
   const { grants, admitted } = setUp()
-  for (const path of ['/admin/agents', '/admin/agents?teamId=wrong', '/admin/finance?section=labels']) {
-    grants.admit(sessionOf(), [{ key: path, path }])
-  }
-  assert.deepEqual(admitted.map(({ adminPage }) => adminPage), ['agents', undefined, undefined])
+  grants.admit(sessionOf(), [
+    { key: 'security', path: '/settings/security', intent: '/settings/security?authorize=secret' },
+    { key: 'agents', path: '/admin/agents' },
+  ])
+  assert.deepEqual(admitted.map(({ path, intent }) => [path, intent]), [
+    ['/settings/security', '/settings/security?authorize=secret'],
+    ['/admin/agents', undefined],
+  ])
 })
 
 test('a session without a team is reported and never handed on', () => {

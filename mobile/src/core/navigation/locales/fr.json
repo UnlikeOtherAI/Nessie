@@ -302,7 +302,13 @@
     "fallback": "Ouvrez les actualités depuis le menu de votre compte.",
     "open": "Ouvrir"
   },
-  "history": {"back": "Retour", "forward": "Suivant", "recent": "Canaux récents", "noRecent": "Aucun canal récent", "help": "Aide et commentaires"},
+  "history": {
+    "back": "Retour",
+    "forward": "Suivant",
+    "recent": "Canaux récents",
+    "noRecent": "Aucun canal récent",
+    "help": "Aide et commentaires"
+  },
   "sessionNotice": {
     "approval": "{{program}} attend votre validation",
     "question": "{{program}} a une question pour vous",
@@ -312,5 +318,41 @@
     "body": "{{title}} · {{computer}}",
     "open": "Ouvrir la session",
     "turnEnded": "{{program}} attend votre prochain message"
+  },
+  "admin": {
+    "title": "Admin",
+    "failedWorkflowRuns": "Exécutions de flux de travail en échec : {{total}}",
+    "groups": {
+      "agents": "Agents",
+      "workflows": "Workflows",
+      "computers": "Ordinateurs",
+      "billing": "Utilisation + facturation",
+      "security": "Sécurité",
+      "connections": "Applications et connexions",
+      "finance": "Finances",
+      "preferences": "Profil",
+      "appearance": "Apparence",
+      "people": "Personnes",
+      "models": "Modèles d’IA",
+      "clients": "Clients",
+      "phoneNumbers": "Numéros de téléphone",
+      "emailAddresses": "Adresses e-mail",
+      "advanced": "Avancé",
+      "enterprise": "Entreprise",
+      "superUsers": "Super-utilisateurs"
+    }
+  },
+  "yourSettings": {
+    "title": "Vos paramètres",
+    "items": {
+      "profile": "Profil",
+      "notifications": "Notifications",
+      "appearance": "Apparence",
+      "status": "Statut",
+      "google": "Google",
+      "accounts": "Comptes connectés",
+      "computers": "Vos ordinateurs",
+      "security": "Sécurité"
+    }
   }
 }

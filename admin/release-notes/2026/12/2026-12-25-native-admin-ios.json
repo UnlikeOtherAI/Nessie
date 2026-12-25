@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "ios",
+  "title": "Admin and settings screens are now built in native SwiftUI",
+  "changes": [
+    "Every Admin and Your settings screen now runs natively on iPhone and iPad, with no JavaScript screen controller behind it.",
+    "Personal settings, agents, the Agent Store, site agents, templates, apps, connected accounts, Nessie Computers, automations, workflows, organisation settings, billing, phone numbers, AI models and security all open directly in SwiftUI.",
+    "The older web-controller host and its bundled Admin runtime have been removed from the iOS app."
+  ]
+}

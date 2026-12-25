@@ -138,7 +138,7 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
     /** A menu has no session of its own. What its assistant reads, it reads as any open page of this team. */
     private fun menuSession(copy: PageCopy): PageSession? {
         val transport = appContext.registry.getModule("NessieAndroidChat") as NessieChatModule
-        val route = transport.routes.value.values.firstOrNull { !it.waitingForAdmin } ?: return null
+        val route = transport.routes.value.values.firstOrNull() ?: return null
         return PageSession(route, copy, { transport.routes.value.containsKey(route.owner) },
             { options, receive -> transport.request(route, options, receive) }) { name, value ->
             onAction(mapOf("owner" to route.owner, "id" to name, "value" to value))
@@ -258,7 +258,7 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
                                     }
                                 }
                             }
-                            if (!route.waitingForAdmin) LaunchedEffect(id) {
+                            LaunchedEffect(id) {
                                 withFrameNanos { }
                                 session.emit("ready")
                             }

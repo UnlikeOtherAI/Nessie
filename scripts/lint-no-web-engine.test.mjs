@@ -15,6 +15,9 @@ test('each way to name a web engine is found, with its line', () => {
     ['import android.webkit.WebView', 'android.webkit'],
     ['implementation "androidx.webkit:webkit:1.14.0"', 'androidx.webkit'],
     ["import { WebView } from 'react-native-webview'", 'react-native-webview'],
+    ["import '@nessie/admin-host'", '@nessie/admin-host'],
+    ["import '../../../admin/src/pages/admin/native-admin/host/contract'", 'pages/admin/native-admin'],
+    ["const withAdmin = require('./metro-admin')", 'metro-admin'],
   ]) assert.deepEqual(enginesIn(`first\n${line}`), [{ line: 2, name }], line)
 })
 

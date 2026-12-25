@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
-import { canPresentNativeChatLocation } from '../src/layouts/admin-shell/native-chat-location'
 import {
   isAndroidNativePage, nativeDevSections, nativeStackForm, supportsNativeChat, supportsNativeDevStack,
 } from '../src/lib/native-shell'
@@ -75,27 +74,6 @@ test('the page and the iOS build use the same screen names and addresses', () =>
 })
 
 test('the app draws only the tabs it has; the rest of a page stays on the page', () => {
-  const location = (search: string) => ({ pathname: '', search, hash: '' })
-  const presents = (path: string, search = '') =>
-    canPresentNativeChatLocation(path, { ...location(search), pathname: path }, 'PUSH', null)
-  for (const [path, search] of [
-    ['/dev/work', ''], ['/dev/work', '?view=done'], ['/dev/work', '?view=open'], [`/dev/work/${id}`, ''],
-    [`/dev/work/${id}/sessions/${id}`, ''], ['/dev/machines', ''], ['/dev/machines', '?view=capacity'],
-    [`/dev/computers/${id}`, '?view=availability'],
-    [`/dev/computers/${id}`, ''], [`/dev/computers/${id}`, '?view=monitor'], [`/dev/computers/${id}`, '?view=sessions'],
-    ['/dev/machines', '?view=builds'], ['/dev/builds/job_00000000000000000000000000000001', ''],
-    ['/dev/machines', '?view=monitor'], ['/dev/work', '?source=codex'], ['/dev/failing-ci', ''],
-    ['/dev/builderella', '?fleet=flt_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'],
-    ['/dev/deeptest', ''], ['/dev/deeptest', '?access=identity'], ['/dev/deeptest/agreement', ''],
-    ['/dev/builderella', ''], ['/dev/model-preferences', ''],
-  ] as const) assert.equal(presents(path, search), true, path + search)
-  for (const [path, search] of [
-    ['/dev/deeptest', '?kyc=return'], ['/dev/deeptest/agreement', '?sign=1'],
-    ['/dev/builderella', '?fleet=flt_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&fleet=x'],
-    ['/dev/builderella', '?fleet=example'], ['/dev/work', '?view=other'], ['/dev/work', '?view=done&x=1'],
-    [`/dev/work/${id}`, '?x=1'], [`/dev/work/${id}/sessions/${id}`, '?before=1'],
-    [`/dev/computers/${id}`, '?view=availability&view=monitor'],
-  ] as const) assert.equal(presents(path, search), false, path + search)
   assert.equal(nativeDevQueryAllowed('machine', ''), true)
   assert.equal(nativeDevQueryAllowed('session', '?source=unknown'), false)
   assert.equal(isNativeDevRoute('/dev/machines?view=builds', new Set(['machines'])), false)

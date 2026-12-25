@@ -10,7 +10,6 @@ struct ChatSessionSource: Sendable {
 }
 
 final class ChatAPI: ObservableObject {
-  @Published var adminScreen: AdminSnapshot?
   let isAdminPage: Bool
   @Published var accounts: [ChatValue] = []
   private var preparation: Task<ChatDirectory, Error>?
@@ -26,6 +25,7 @@ final class ChatAPI: ObservableObject {
   private let teamDirectoryJSON: String
   let owner: String
   @Published private(set) var path: String
+  private(set) var intent: String?
   private(set) var highlightMessageID: String?
   private(set) var nativeBrowserClientID: String?
   let userID: String
@@ -52,12 +52,18 @@ final class ChatAPI: ObservableObject {
       let generation = grant["generation"], !generation.isEmpty,
       let token = grant["token"], !token.isEmpty
     else { return nil }
-    isAdminPage = grant["adminPage"] != nil && ["/admin/", "/settings/"].contains(where: path.hasPrefix)
+    let cleanPath = path.split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false).first.map(String.init) ?? path
+    let isFinance = cleanPath == "/admin/finance" || cleanPath.hasPrefix("/admin/finance/")
+    isAdminPage = !isFinance && (
+      cleanPath == "/admin" || cleanPath.hasPrefix("/admin/")
+        || cleanPath == "/settings" || cleanPath.hasPrefix("/settings/")
+    )
     teamDirectoryJSON = grant["teams"] ?? "[]"
     self.teams =
       (try? JSONDecoder().decode([ChatValue].self, from: Data(teamDirectoryJSON.utf8))) ?? []
     self.owner = owner
     self.path = path
+    self.intent = grant["intent"]
     self.highlightMessageID = grant["highlightMessageId"].flatMap { UUID(uuidString: $0) == nil ? nil : $0 }
     nativeBrowserClientID = grant["nativeBrowserClientId"]
     self.userID = user
@@ -107,6 +113,7 @@ final class ChatAPI: ObservableObject {
       !replacement.isEmpty
     else { return }
     if path != grantPath { path = grantPath }
+    intent = grant["intent"]
     highlightMessageID = grant["highlightMessageId"].flatMap { UUID(uuidString: $0) == nil ? nil : $0 }
     nativeBrowserClientID = grant["nativeBrowserClientId"]
     replaceToken(replacement)
