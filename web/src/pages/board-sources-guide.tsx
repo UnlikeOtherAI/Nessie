@@ -6,7 +6,10 @@ import { GuideSection } from './guide-section'
 // project board — connecting, mapping statuses, fields and people, write mode,
 // syncing, watchers, Linear's per-project boards, and removing a source.
 
-const tags = linkTags({ boards: '/docs/boards' })
+const tags = linkTags({
+  before: '/docs/board-sources#before-you-start',
+  boards: '/docs/boards',
+})
 
 export const BoardSourcesGuidePage = () => {
   const copy = useCopy('boardSourcesGuide')
@@ -15,6 +18,7 @@ export const BoardSourcesGuidePage = () => {
       <GuideSection copy={copy.purpose} id="what-connected-sources-are-for" tags={tags} />
       <GuideSection copy={copy.where} id="where-to-find-them" tags={tags} />
       <GuideSection copy={copy.before} id="before-you-start" tags={tags} />
+      <GuideSection copy={copy.providers} id="what-each-provider-needs" tags={tags} />
       <GuideSection copy={copy.connect} id="connect-a-source" tags={tags} />
       <GuideSection copy={copy.mapping} id="match-statuses-fields-and-people" tags={tags} />
       <GuideSection copy={copy.sync} id="keep-it-up-to-date" tags={tags} />

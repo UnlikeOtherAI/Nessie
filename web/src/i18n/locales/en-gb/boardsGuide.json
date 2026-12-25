@@ -9,7 +9,7 @@
     "title": "Where to find them",
     "items": [
       "In <strong>Projects</strong>, expand a project and choose <strong>Boards</strong>. Each board is listed underneath; the project's default board opens first.",
-      "On a phone, open the project; the boards are a strip at the top of the board.",
+      "On a phone, open the project; the boards are a strip at the top of the board. See <phone>Boards and projects on a phone</phone>.",
       "<strong>Create new</strong> → <strong>Ticket</strong> adds a ticket to any project and board from anywhere in the app.",
       "Searching for a ticket by its title opens it on its board."
     ]
@@ -38,8 +38,8 @@
   "boardSettings": {
     "title": "Board settings",
     "text": [
-      "Open a board and choose <strong>Configure</strong> → <strong>Board settings…</strong>. Its tabs are <strong>General</strong>, <strong>Columns</strong>, <strong>Watchers</strong>, <strong>Labels</strong>, <strong>Types</strong> and <strong>Connected sources</strong>. On <strong>General</strong> you rename the board, change its icon, and choose <strong>Make default</strong> to make it the board the project opens on.",
-      "In Board settings → Sharing, choose a team and its access level. A team can view, view and comment, create and edit its own tickets, or edit all editable tickets. With own-ticket access, new tickets are assigned to their creator. After reassignment or unassignment, they can still view and comment. Use Edit access to change or remove a grant. Receiving teams open the board from Projects → Browse all projects."
+      "Open a board and choose <strong>Configure</strong> → <strong>Board settings…</strong>. Its tabs are <strong>General</strong>, <strong>Columns</strong>, <strong>Watchers</strong>, <strong>Labels</strong>, <strong>Types</strong>, <strong>Connected sources</strong> and <strong>Sharing</strong>. On <strong>General</strong> you rename the board, change its icon, and choose <strong>Make default</strong> to make it the board the project opens on.",
+      "A guest does not see the <strong>Sharing</strong> tab. See <share>Share a board with another team</share> for what that tab does."
     ]
   },
   "columns": {
@@ -156,7 +156,7 @@
     ],
     "after": [
       "Evals never move a ticket: you can move it to Done with evals still unticked. Choosing a document link opens the document in Documents, where a file can be downloaded; a link does not give anyone access to a document they could not open before.",
-      "A workflow is stricter. It cannot move a ticket to Done while an Eval is unticked, unless that was allowed in the workflow with a reason, which is posted on the ticket. Evals that check the live site keep the ticket out of Done for everyone until they pass."
+      "A workflow is stricter. It cannot move a ticket to Done while an Eval is unticked, unless that was allowed in the workflow with a reason, which is posted on the ticket. Evals that check the live site keep the ticket out of Done for everyone until they pass. <live>Live verification</live> explains how to set them up."
     ]
   },
   "finish": {
@@ -312,5 +312,77 @@
       "alt": "The General tab of board settings with the board name, icon, a note that this is the default board, the Project Manager section with a Set up with Project Manager button, and Delete board.",
       "caption": "Board settings → General, where the Project Manager is."
     }
+  },
+  "shareBoard": {
+    "title": "Share a board with another team",
+    "text": [
+      "Teams are separate: another team sees nothing of yours unless someone shares it. You share one board at a time, on purpose, with another team you belong to. That team gets this board only, not the project or its other boards."
+    ],
+    "steps": [
+      "Open the board and choose <strong>Configure</strong> → <strong>Board settings…</strong> → <strong>Sharing</strong>. If you can see the board but cannot change its settings, choose <strong>Configure</strong> → <strong>Sharing</strong>.",
+      "Choose <strong>Share with your first team</strong>, or <strong>Share board</strong> if the board is already shared.",
+      "Under <strong>Team</strong>, choose a team. The list holds the other teams you belong to, including teams in other organisations.",
+      "Under <strong>Access</strong>, choose what that team may do.",
+      "Choose <strong>Share board</strong>. The team appears under <strong>Teams with access</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Can view",
+        "meaning": "Read the board, its tickets and their comments."
+      },
+      {
+        "term": "Can view and comment",
+        "meaning": "Also add comments to tickets."
+      },
+      {
+        "term": "Can create and edit own tickets",
+        "meaning": "Also create tickets, which are assigned to whoever creates them, and edit the title, description, column and priority of tickets assigned to them. On other tickets, including one that has been reassigned or unassigned, they can view and comment."
+      },
+      {
+        "term": "Can edit",
+        "meaning": "Also create tickets and edit the title, description, column and priority of any ticket that can be edited from a shared board."
+      }
+    ],
+    "after": [
+      "To change or end access, choose <strong>Edit access</strong> beside the team, pick another level or <strong>No access</strong>, and choose <strong>Save</strong>.",
+      "Only the team that owns the board can change sharing, and you need to be a full member of it, not a guest. Anyone who can open the project can give <strong>Can view</strong>. The other three levels need permission to change the project's boards."
+    ]
+  },
+  "sharedBoard": {
+    "title": "Open a board shared with your team",
+    "steps": [
+      "Switch to the team the board was shared with, then choose <strong>Projects</strong> → <strong>Browse all projects</strong>.",
+      "Under <strong>Boards shared with this team</strong>, choose the board. The section appears only when something has been shared.",
+      "Check the label beside the board's name, which is your access level. The small picture shows the team the board came from.",
+      "Choose a ticket to read it. With the right access you can comment, edit it, or choose <strong>New task</strong>."
+    ],
+    "after": [
+      "A shared board is shown as a list, archived tickets included. A ticket shows its title, description, column, priority and comments. Assignees, labels, types, attachments and linked documents are not shown.",
+      "Some tickets can only be read: archived ones, which also take no comments, tickets linked to GitHub, Jira, Linear or Trello, and tickets that have had an approval or a workflow step. A ticket that needs <live>live verification</live> cannot be moved to Done until the check passes.",
+      "The project itself stays closed to your team. Guests of your team do not get shared boards."
+    ]
+  },
+  "clientTicket": {
+    "title": "A ticket from a Clients conversation",
+    "text": [
+      "A ticket that was made from a conversation with a customer says <strong>Created from a Clients conversation</strong>. <strong>Open conversation</strong> beside it takes you there, if you are allowed to read that conversation."
+    ],
+    "after": [
+      "To make one, see <clients>Turn a conversation into a ticket</clients>."
+    ]
+  },
+  "phone": {
+    "title": "Boards and projects on a phone",
+    "text": [
+      "The iPhone and Android apps have their own screens for projects and boards."
+    ],
+    "items": [
+      "Choosing a project in <strong>Projects</strong> opens its board on a phone, and its <strong>Overview</strong> on a tablet. The tabs at the top move between the project's sections, including <strong>Overview</strong>, <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> and <strong>Settings</strong>.",
+      "When a project has more than one board, their names sit above the tickets. In the card and line views, choose <strong>All</strong> or a column name below them to narrow the list to that column.",
+      "The plus button adds a ticket. At the top of the board you can filter it, open <strong>Board settings…</strong>, and open a menu for syncing connected sources, archiving finished tickets, the project's members and <strong>New board…</strong>. Which entries appear depends on the board and your access.",
+      "A ticket opens as a sheet. After editing its title or description, choose <strong>Save</strong>.",
+      "Board settings have the same tabs as on the web. Project settings offer <strong>General</strong>, <strong>People</strong>, <strong>Boards</strong>, <strong>Fields</strong>, <strong>Computers</strong> and <strong>Live verification</strong>.",
+      "Boards shared with your team are listed under <strong>Boards shared with this team</strong> on the <strong>All projects</strong> screen."
+    ]
   }
 }
