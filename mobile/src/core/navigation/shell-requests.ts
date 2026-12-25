@@ -31,11 +31,16 @@ export type StackShell = {
   present(): void
 }
 
-/** The iPad's sections column. The section a person stands in stays as it is. */
+/**
+ * The iPad's sections column. The section a person stands in shows its list and otherwise stays as it is. One that has
+ * no list, such as Docs, returns to its first screen.
+ */
 const chooseSection = (shell: StackShell, key: string): void => {
   const { state } = shell.navigation.getView()
   const tab = state.tabs.find(item => item.key === key)
-  if (tab && !(state.selected === key && padListOf(state).section !== 'settings')) shell.selectTab(key, tab.path)
+  const { section } = padListOf(state)
+  const stays = state.selected === key && section !== null && section !== 'settings'
+  if (tab && !stays) shell.selectTab(key, tab.path)
 }
 
 export const stackRequest = (shell: StackShell, { id, value, columnRevision }: NativeRequest): void => {
