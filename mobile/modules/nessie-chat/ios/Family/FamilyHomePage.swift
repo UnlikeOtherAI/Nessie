@@ -1,3 +1,4 @@
+import NessieFamilyUI
 import NessieUI
 import SwiftUI
 
@@ -13,13 +14,22 @@ enum FamilyHome {
   /// The notice a person dismisses once (`MEMBER_GUIDANCE_NOTICE`, kept in `person.dismissedNotices`).
   static let rulesNotice = "member-guidance"
 
-  static func cards(_ viewer: FamilyViewer) -> [FamilyHomeCard] {
+  /// The cards above both columns of a wide screen, then each column. A phone takes them in turn.
+  struct Layout {
+    let top: [FamilyHomeCard]
+    let left: [FamilyHomeCard]
+    let right: [FamilyHomeCard]
+    var all: [FamilyHomeCard] { top + left + right }
+  }
+
+  static func layout(_ viewer: FamilyViewer) -> Layout {
     switch viewer.presentation {
-    case .young: return [.childHelpers, .jobs, .today]
-    case .child: return [.childHelpers, .jobs, .today, .forYou, .addShopping]
+    case .young: return Layout(top: [.childHelpers], left: [.jobs], right: [.today])
+    case .child: return Layout(top: [.childHelpers], left: [.jobs, .today], right: [.forYou, .addShopping])
     case .grownUp:
-      return [.ask, .forYou, .today] + (viewer.parent && !viewer.supervised ? [.children] : [])
-        + [.shopping, .toDo, .helperReplies]
+      return Layout(
+        top: [.ask, .forYou], left: [.today] + (viewer.parent && !viewer.supervised ? [.children] : []),
+        right: [.shopping, .toDo, .helperReplies])
     }
   }
 
@@ -46,6 +56,9 @@ final class FamilyHomeModel: ObservableObject {
     let viewer: FamilyViewer
     let name: String
     let lists: [FamilyList]
+    /// Everybody's colour, by user id.
+    let colours: [String: FamPersonColour]
+    var me: FamPerson
   }
 
   struct Day {
@@ -70,6 +83,7 @@ final class FamilyHomeModel: ObservableObject {
   struct Child: Identifiable {
     let member: FamilyMember
     let line: String
+    let picture: Image?
     var id: String { member.id }
   }
 
@@ -90,6 +104,7 @@ final class FamilyHomeModel: ObservableObject {
   func load(_ api: ChatAPI) async {
     do {
       async let project = FamilyHousehold.projectID(api)
+      async let assignees = try? api.get("/api/v1/tasks/assignees")
       let account = try await api.get("/api/auth/me")
       let viewer = FamilyViewer(
         account: account, teamID: api.teamID, teamName: api.teams.first { $0.id == api.teamID }?.label ?? "")
@@ -98,10 +113,16 @@ final class FamilyHomeModel: ObservableObject {
         lists = FamilyLists.ordered(
           try await api.get("/api/v1/tasks/projects/" + ClientsLink.segment(projectID) + "/boards").items)
       }
+      let name = account["user"]["displayName"].text
+      let users = await assignees?.items ?? []
+      let colours = FamilyColours.of(users)
       guard !Task.isCancelled, api.isActive else { return }
-      phase = .loaded(Base(viewer: viewer, name: account["user"]["displayName"].text, lists: lists))
-      let cards = FamilyHome.cards(viewer)
+      phase = .loaded(Base(
+        viewer: viewer, name: name, lists: lists, colours: colours,
+        me: FamPerson(id: viewer.userID, name: name, colour: colours[viewer.userID] ?? .family)))
+      let cards = FamilyHome.layout(viewer).all
       await withTaskGroup(of: Void.self) { group in
+        group.addTask { await self.readPicture(api, person: viewer.userID) }
         if cards.contains(.forYou) { group.addTask { await self.readForYou(api, viewer: viewer) } }
         if cards.contains(.today) { group.addTask { await self.readDay(api) } }
         if cards.contains(.childHelpers) { group.addTask { await self.readDoors(api) } }
@@ -119,6 +140,12 @@ final class FamilyHomeModel: ObservableObject {
       if case .loaded = phase { return }
       phase = .failed(familyText("home.card.failed"))
     }
+  }
+
+  private func readPicture(_ api: ChatAPI, person: String) async {
+    guard let picture = await FamilyPictures.read(api, user: person), case .loaded(var base) = phase else { return }
+    base.me = FamPerson(id: base.me.id, name: base.me.name, colour: base.me.colour, picture: picture)
+    phase = .loaded(base)
   }
 
   func readForYou(_ api: ChatAPI, viewer: FamilyViewer) async {
@@ -268,7 +295,9 @@ final class FamilyHomeModel: ObservableObject {
         let chats = (try? await api.get(
           "/api/v1/identity/people/" + ClientsLink.segment(child.userID) + "/supervision/conversations"))?["items"]
           .items
-        rows.append(Child(member: child, line: Self.childLine(chats)))
+        rows.append(Child(
+          member: child, line: Self.childLine(chats),
+          picture: await FamilyPictures.read(api, user: child.userID)))
       }
       guard api.isActive else { return }
       children = .loaded(rows)
@@ -291,42 +320,81 @@ final class FamilyHomeModel: ObservableObject {
   }
 }
 
-/// `/family` — Home. What is asked first, then the day, the lists and what helpers said, drawn
-/// for who is looking.
+/// `/family`: Home. What is asked first, then the day, the lists and what helpers said, drawn for
+/// who is looking.
 struct FamilyHomePage: View {
   let api: ChatAPI
   let navigate: (String) -> Void
   /// Something that changes what is waiting was done here (an alert read).
   let changed: () -> Void
 
+  @Environment(\.nessieLook) private var look
   @StateObject private var model = FamilyHomeModel()
   @State private var revision = 0
+  @State private var width: CGFloat = 0
+
+  private var base: FamilyHomeModel.Base? {
+    if case .loaded(let base) = model.phase { return base }
+    return nil
+  }
+
+  /// A tablet with room for them has two columns; a phone, and a tablet held upright, one.
+  private var isWide: Bool { width - 2 * look.margin > 760 }
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: { await model.load(api) }, content: {
-      NessieLoadState(model.phase, skeleton: .cards, retry: { revision += 1 }, content: { base in
-        NessiePageHeader(
-          FamilyHome.greeting(name: base.name, presentation: base.viewer.presentation, now: Date()),
-          subtitle: subtitle(base))
-        ForEach(FamilyHome.cards(base.viewer), id: \.self) { card in
-          FamilyHomeCards(api: api, model: model, base: base, navigate: navigate, changed: changed).card(card)
-        }
-      })
-    })
-    .navigationTitle(familyText("home.title"))
-    .toolbar {
-      ToolbarItem(placement: .topBarTrailing) {
-        NessieIconButton(.person, label: familyText("home.me"), variant: .plain, size: .compact) {
-          navigate(FamilyRoute.myself)
-        }
+    FamilyScreen(
+      base.map { FamilyHome.greeting(name: $0.name, presentation: $0.viewer.presentation, now: Date()) }
+        ?? familyText("home.title"),
+      eyebrow: FamilyDay.longDay(Date()), width: .full, onRefresh: { await model.load(api) }, actions: { me },
+      content: {
+        FamilyLoad(phase: model.phase, rows: 5, retry: { revision += 1 }, content: { base in
+          if isWide { wide(base) } else { cards(FamilyHome.layout(base.viewer).all, base) }
+        })
+        .nessiePageMargin()
+      }
+    )
+    .background {
+      GeometryReader { room in
+        Color.clear.onAppear { width = room.size.width }.onChange(of: room.size.width) { _, next in width = next }
       }
     }
     .task(id: revision) { await model.load(api) }
   }
 
-  private func subtitle(_ base: FamilyHomeModel.Base) -> String {
-    let date = FamilyDay.longDay(Date())
-    return base.viewer.presentation == .grownUp && !base.viewer.teamName.isEmpty
-      ? familyText("home.subtitle", ["date": date, "family": base.viewer.teamName]) : date
+  /// The person's own picture is their way to Me; a young child has no other.
+  private var me: some View {
+    Button { navigate(FamilyRoute.myself) } label: {
+      Group {
+        if let base { FamDisc(base.me, size: .large) } else { NessieIcon(.person) }
+      }
+      .frame(minWidth: 44, minHeight: 44)
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(.nessieFade)
+    .accessibilityLabel(familyText("home.me"))
+    .accessibilityIdentifier("family.home.me")
+  }
+
+  private func cards(_ cards: [FamilyHomeCard], _ base: FamilyHomeModel.Base) -> some View {
+    VStack(alignment: .leading, spacing: FamSpace.section) {
+      ForEach(cards, id: \.self) { card in
+        FamilyHomeCards(api: api, model: model, base: base, navigate: navigate, changed: changed).card(card)
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .topLeading)
+  }
+
+  private func wide(_ base: FamilyHomeModel.Base) -> some View {
+    let layout = FamilyHome.layout(base.viewer)
+    let room = width - 2 * look.margin - 64
+    let left = room * 1.4 / 2.4
+    return VStack(alignment: .leading, spacing: FamSpace.section) {
+      cards(layout.top, base)
+        .frame(width: base.viewer.presentation == .grownUp ? left : nil, alignment: .leading)
+      HStack(alignment: .top, spacing: 64) {
+        cards(layout.left, base).frame(width: left)
+        cards(layout.right, base)
+      }
+    }
   }
 }

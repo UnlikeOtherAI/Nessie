@@ -40,25 +40,30 @@ public struct NessieMenu<Label: View>: View {
   }
 
   public var body: some View {
-    Menu {
-      ForEach(Array(sections.enumerated()), id: \.offset) { _, items in
-        Section {
-          ForEach(items) { item in
-            Button(role: item.destructive ? .destructive : nil, action: item.action) {
-              if item.selected {
-                SwiftUI.Label(item.title, systemImage: NessieIconName.check.symbol)
-              } else if let icon = item.icon {
-                SwiftUI.Label(item.title, systemImage: icon.symbol)
-              } else {
-                Text(item.title)
-              }
+    Menu { NessieMenuContent(sections: sections) } label: { label }
+  }
+}
+
+/// The choices of a menu, whether a button opens it or a long press does.
+struct NessieMenuContent: View {
+  let sections: [[NessieMenuItem]]
+
+  var body: some View {
+    ForEach(Array(sections.enumerated()), id: \.offset) { _, items in
+      Section {
+        ForEach(items) { item in
+          Button(role: item.destructive ? .destructive : nil, action: item.action) {
+            if item.selected {
+              SwiftUI.Label(item.title, systemImage: NessieIconName.check.symbol)
+            } else if let icon = item.icon {
+              SwiftUI.Label(item.title, systemImage: icon.symbol)
+            } else {
+              Text(item.title)
             }
-            .disabled(item.disabled)
           }
+          .disabled(item.disabled)
         }
       }
-    } label: {
-      label
     }
   }
 }

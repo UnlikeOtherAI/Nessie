@@ -23,4 +23,5 @@ Pod::Spec.new do |s|
   s.dependency 'ExpoModulesCore'
   s.dependency 'NessieVoiceCall'
   s.dependency 'NessieUI'
+  s.dependency 'NessieFamilyUI'
 end

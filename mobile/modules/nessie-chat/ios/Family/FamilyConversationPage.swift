@@ -1,3 +1,4 @@
+import NessieFamilyUI
 import NessieUI
 import SwiftUI
 
@@ -39,15 +40,17 @@ struct FamilyConversationPage: View {
   var body: some View {
     Group {
       if missing {
-        NessieScreen {
-          NessieEmptyState(familyText("chat.missing"), icon: .conversations) {
-            NessieButton(familyText("chat.backToChats")) { replace(FamilyRoute.chats) }
+        FamPage {
+          FamEmpty(familyText("chat.missing"), icon: .conversations) {
+            FamButton(familyText("chat.backToChats"), tone: .quiet) { replace(FamilyRoute.chats) }
           }
+          .nessiePageMargin()
         }
       } else {
         switch phase {
-        case .loading: NessieScreen { NessieSkeleton(.list) }
-        case .failed(let message): NessieScreen { NessieErrorState(message) { revision += 1 } }
+        case .loading: FamPage { FamWaiting(rows: 6).nessiePageMargin() }
+        case .failed(let message):
+          FamPage { FamWaiting(failed: message) { revision += 1 }.nessiePageMargin() }
         case .loaded(let loaded): conversation(loaded)
         }
       }
@@ -81,13 +84,11 @@ struct FamilyConversationPage: View {
     let channel = loaded.chat.channel
     let thread = replyRoot == nil ? channel["defaultThreadId"].text : replyThread ?? ""
     return VStack(alignment: .leading, spacing: 0) {
-      if replyRoot == nil, let subtitle = subtitle(loaded) {
-        Text(subtitle).nessieText(.footnote, .inkMuted).lineLimit(1).nessiePageMargin()
-      }
       if let notice = loaded.notice {
-        NessieNotice(notice, tone: .info).nessiePageMargin()
+        Text(notice).famText(.small, \.inkMuted).multilineTextAlignment(.center)
+          .frame(maxWidth: .infinity).padding(.vertical, 6).nessiePageMargin()
       }
-      if let refusal { FamilyRefusalLine(text: refusal) }
+      if let refusal { FamilyRefusal(refusal).nessiePageMargin() }
       if loaded.empty, said == 0, replyRoot == nil, let key = starterKey(loaded) {
         starters(key, thread: thread)
       }
@@ -96,6 +97,20 @@ struct FamilyConversationPage: View {
         mentions: loaded.directory.mentions, navigate: open, activityOnly: true
       )
       .id(thread + "/" + (replyRoot ?? "") + "/" + String(said))
+    }
+    .toolbar {
+      // Who it is with, under the chat's name.
+      ToolbarItem(placement: .principal) {
+        VStack(spacing: 0) {
+          Text(FamilyChats.name(loaded.chat)).famText(.item, \.ink, weight: .semibold)
+          if replyRoot == nil, let subtitle = subtitle(loaded) {
+            Text(subtitle).famText(.small, \.inkMuted)
+          }
+        }
+        .lineLimit(1)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+      }
     }
     .environment(\.composerPlaceholder, placeholder(loaded.chat))
     .accessibilityElement(children: .contain)
@@ -139,13 +154,29 @@ struct FamilyConversationPage: View {
   }
 
   private func starters(_ key: String, thread: String) -> some View {
-    NessieSection(familyText("chat.starters.title")) {
+    VStack(spacing: 0) {
+      if let portrait = FamilyArt.helper(key) {
+        portrait.resizable().scaledToFit().frame(height: FamSize.discHero).accessibilityHidden(true)
+      }
+      Text(familyText(key == "nessie" ? "chat.nessieRole" : "helpers.helper." + key + ".about"))
+        .famText(.body, \.inkMuted).multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: 420)
+        .padding(.top, FamSpace.inner)
+      Text(familyText("chat.starters.title")).famText(.strong, \.ink)
+        .padding(.top, FamSpace.page).padding(.bottom, FamSpace.tight)
+        .accessibilityAddTraits(.isHeader)
       ForEach(["one", "two", "three"], id: \.self) { which in
         let line = familyText("chat.starters." + key + "." + which)
-        NessieListRow(line, leading: .icon(.message, tone: .accent)) { say(line, thread: thread) }
+        FamButton(line, tone: .quiet, isWide: true) { say(line, thread: thread) }
           .disabled(sending)
+          .padding(.top, FamSpace.small)
       }
     }
+    .frame(maxWidth: 480)
+    .frame(maxWidth: .infinity)
+    .padding(.vertical, FamSpace.pad)
+    .nessiePageMargin()
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("family.conversation.starters")
   }

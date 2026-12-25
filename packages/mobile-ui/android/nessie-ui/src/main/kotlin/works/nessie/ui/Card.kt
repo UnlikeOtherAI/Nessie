@@ -29,14 +29,14 @@ import androidx.compose.ui.unit.Constraints
 @Composable
 fun NessieCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val palette = LocalNessiePalette.current
-    val shape = RoundedCornerShape(NessieRadius.lg)
+    val shape = RoundedCornerShape(look.cardRadius)
     Column(
         modifier
             .widthIn(max = NessieSize.readableWidth)
             .fillMaxWidth()
-            .background(palette.surfaceRaised, shape)
+            .background(if (look.isOpen) palette.surface else palette.surfaceRaised, shape)
             .border(NessieSize.borderWidth, palette.border, shape)
-            .padding(NessieSpace.s12),
+            .padding(if (look.isOpen) NessieSpace.s16 else NessieSpace.s12),
         verticalArrangement = Arrangement.spacedBy(NessieSpace.s8),
         content = content,
     )
@@ -107,7 +107,7 @@ fun NessieNotice(
     Row(
         modifier
             .fillMaxWidth()
-            .background(palette.toneSoft(tone), RoundedCornerShape(NessieRadius.lg))
+            .background(palette.toneSoft(tone), RoundedCornerShape(look.cardRadius))
             .padding(NessieSpace.s12)
             .semantics { liveRegion = LiveRegionMode.Polite },
         horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8),

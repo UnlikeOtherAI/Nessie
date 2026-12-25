@@ -1,3 +1,4 @@
+import NessieFamilyUI
 import NessieUI
 import SwiftUI
 
@@ -6,8 +7,9 @@ struct FamilyMe {
   let account: ChatValue
   let viewer: FamilyViewer
   var settings: [String: ChatValue]
+  /// As the whole family sees it, chosen or not.
+  var colour: FamPersonColour
 
-  static let colours = ["orange", "blue", "green", "violet", "pink", "sun"]
   static let keys = ["person.colour", "person.formOfAddress", "calendar.teamVisibility", "person.firstRun"]
 
   var userID: String { account["user"].id }
@@ -37,12 +39,14 @@ struct FamilyMePage: View {
   @State private var leaving = false
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: { await load() }, content: {
-      NessieLoadState(phase, skeleton: .detail, retry: { revision += 1 }, content: { mine in
-        Text(familyText("me.subtitle")).nessieText(.label, .inkMuted).nessiePageMargin()
-        if let refusal { FamilyRefusalLine(text: refusal) }
-        FamilyMePicture(api: api, userID: mine.userID, name: mine.name)
-        colour(mine)
+    FamilyScreen(
+      familyText("me.title"), note: familyText("me.subtitle"), spacing: FamSpace.pad, onRefresh: { await load() }
+    ) {
+      switch phase {
+      case .loaded(let mine):
+        if let refusal { FamilyRefusal(refusal).nessiePageMargin() }
+        FamilyMePicture(api: api, userID: mine.userID, name: mine.name, colour: mine.colour)
+        colour(mine).padding(.top, FamSpace.inner).nessiePageMargin()
         addressSection
         language(mine)
         if !mine.viewer.supervised {
@@ -52,9 +56,10 @@ struct FamilyMePage: View {
         }
         setup(mine)
         account(mine)
-      })
-    })
-    .navigationTitle(familyText("me.title"))
+      default:
+        FamilyLoad(phase: phase, rows: 6, retry: { revision += 1 }, content: { _ in EmptyView() }).nessiePageMargin()
+      }
+    }
     .nessieConfirm(
       familyText("me.account.signOut"), isPresented: $leaving, confirmTitle: familyText("me.account.signOut"),
       cancelTitle: familyText("parents.invite.cancel"), destructive: false
@@ -67,12 +72,17 @@ struct FamilyMePage: View {
   }
 
   private func colour(_ mine: FamilyMe) -> some View {
-    NessieSection(familyText("me.colour.title"), footer: familyText("me.colour.hint")) {
-      ForEach(FamilyMe.colours, id: \.self) { colour in
-        NessieChoiceRow(
-          familyText("me.colour.names." + colour), isSelected: mine.settings["person.colour"]?.text == colour
-        ) { Task { await write("person.colour", colour, failed: "me.colour.saveFailed") } }
-      }
+    FamSection(familyText("me.colour.title")) {
+      Text(familyText("me.colour.hint")).famText(.note, \.inkMuted).fixedSize(horizontal: false, vertical: true)
+      FamColourChoice(
+        chosen: FamPersonColour(rawValue: mine.settings["person.colour"]?.text ?? ""),
+        name: { familyText("me.colour.names." + $0.rawValue) },
+        choose: { chosen in
+          Task {
+            await write("person.colour", chosen.rawValue, failed: "me.colour.saveFailed")
+            await readColour()
+          }
+        })
     }
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("family.me.colour")
@@ -166,6 +176,13 @@ struct FamilyMePage: View {
     refusal = familyText(failed)
   }
 
+  @MainActor private func readColour() async {
+    let users = (try? await api.get("/api/v1/tasks/assignees").items) ?? []
+    guard api.isActive, !users.isEmpty, case .loaded(var mine) = phase else { return }
+    mine.colour = FamilyColours.of(users)[mine.userID] ?? .family
+    phase = .loaded(mine)
+  }
+
   @MainActor private func saveAddress() async {
     guard case .loaded(let mine) = phase else { return }
     let wanted = address.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -190,15 +207,17 @@ struct FamilyMePage: View {
   @MainActor private func load() async {
     do {
       async let kept = try? FamilySettings.read(api, FamilyMe.keys)
+      async let users = try? api.get("/api/v1/tasks/assignees")
       let account = try await api.get("/api/auth/me")
       let settings = await kept ?? [:]
+      let colours = FamilyColours.of(await users?.items ?? [])
       guard !Task.isCancelled, api.isActive else { return }
       let team = api.teams.first { $0.id == api.teamID }?.label ?? ""
       let first: Bool
       if case .loaded = phase { first = false } else { first = true }
       phase = .loaded(FamilyMe(
         account: account, viewer: FamilyViewer(account: account, teamID: api.teamID, teamName: team),
-        settings: settings))
+        settings: settings, colour: colours[account["user"].id] ?? .family))
       if first { address = settings["person.formOfAddress"]?.text ?? "" }
     } catch {
       guard !Task.isCancelled, api.isActive else { return }
@@ -218,23 +237,23 @@ struct FamilyHelpPage: View {
   @State private var chapters: [FamilyHelp.Chapter] = []
 
   var body: some View {
-    NessieScreen(surface: .grouped) {
-      Text(familyText("help.subtitle")).nessieText(.label, .inkMuted).nessiePageMargin()
-      NessieSection(footer: familyText("help.opensSite")) {
+    FamilyScreen(familyText("help.title"), note: familyText("help.subtitle")) {
+      FamRows {
         ForEach(chapters) { chapter in
-          NessieListRow(
+          FamRow(
             familyText("help.chapters." + chapter.key + ".title"),
-            subtitle: familyText("help.chapters." + chapter.key + ".line"),
-            leading: .icon(.externalLink, tone: .neutral)
-          ) {
-            if let page = FamilyHelp.page(chapter, language: chatLocale().identifier) { openURL(page) }
-          }
+            line: familyText("help.chapters." + chapter.key + ".line"), lines: 3,
+            action: {
+              if let page = FamilyHelp.page(chapter, language: chatLocale().identifier) { openURL(page) }
+            },
+            mark: { EmptyView() }, trailing: { NessieIcon(.externalLink, size: .sm, role: .inkSubtle) })
         }
       }
+      .nessiePageMargin()
       .accessibilityElement(children: .contain)
       .accessibilityIdentifier("family.help")
+      Text(familyText("help.opensSite")).famText(.note, \.inkMuted).nessiePageMargin()
     }
-    .navigationTitle(familyText("help.title"))
     .task {
       guard let viewer = try? await FamilyViewer.load(api) else { return }
       let keeps = await FamilySafeAccess.keeps(api, viewer: viewer)

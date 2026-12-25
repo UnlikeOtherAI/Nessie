@@ -105,11 +105,6 @@ extension View {
   public func nessieBottomBar<Bar: View>(@ViewBuilder _ bar: () -> Bar) -> some View {
     modifier(NessieBottomBarModifier(bar: bar()))
   }
-
-  /// Insets a block of a screen to the page margin. Sections and cards do this themselves.
-  public func nessiePageMargin() -> some View {
-    padding(.horizontal, NessieSpace.s16)
-  }
 }
 
 /// The heading of a page inside its scroll: what this screen is, in a line, and one sentence if it needs it.

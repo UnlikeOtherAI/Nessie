@@ -236,9 +236,14 @@ data class NessiePalette(
     }
 }
 
-/** The colours of the three scopes: the work surface, the menus and the bars. */
+/** The colours of the three scopes (the work surface, the menus and the bars), and the look they are drawn in. */
 @Immutable
-data class NessieThemeSpec(val content: NessiePalette, val navigation: NessiePalette, val bar: NessiePalette)
+data class NessieThemeSpec(
+    val content: NessiePalette,
+    val navigation: NessiePalette,
+    val bar: NessiePalette,
+    val look: NessieLook = NessieLook(),
+)
 
 /** The built-in themes, for previews and for hosts with no theme of their own. */
 object NessieThemes {

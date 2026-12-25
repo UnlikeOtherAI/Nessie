@@ -99,7 +99,7 @@ fun NessieDateField(
             { draft = value },
             Modifier
                 .semantics { stateDescription = shownValue }
-                .background(palette.surfaceRaised, RoundedCornerShape(NessieRadius.md))
+                .background(palette.surfaceRaised, RoundedCornerShape(look.controlRadius))
                 .heightIn(min = NessieSize.controlCompact)
                 .padding(horizontal = NessieSpace.s12),
             feedback = NessieFeedback.Fade,

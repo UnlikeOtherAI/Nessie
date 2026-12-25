@@ -1,4 +1,5 @@
 import Foundation
+import NessieFamilyUI
 import NessieUI
 
 /// Localized text from `Family.xcstrings` with `{{placeholder}}` substitution. The catalogue is
@@ -118,10 +119,13 @@ enum FamilyDay {
     date.formatted(Date.FormatStyle(locale: chatLocale()).weekday(.wide).day().month(.wide))
   }
 
-  /// "Thu 24", a day of the week strip.
-  static func weekdayAndDay(_ date: Date) -> String {
-    date.formatted(Date.FormatStyle(locale: chatLocale()).weekday(.abbreviated).day())
+  /// "Thu".
+  static func weekday(_ date: Date) -> String {
+    date.formatted(Date.FormatStyle(locale: chatLocale()).weekday(.abbreviated))
   }
+
+  /// "24".
+  static func dayNumber(_ date: Date) -> String { String(calendar.component(.day, from: date)) }
 
   /// "24 Dec".
   static func dayAndMonth(_ date: Date) -> String {
@@ -296,9 +300,16 @@ struct FamilyPerson: Identifiable, Equatable {
   let id: String
   let name: String
   let isSelf: Bool
+  let colour: FamPersonColour
+
+  var disc: FamPerson { FamPerson(id: id, name: name, colour: colour) }
 
   static func roster(_ users: [ChatValue], viewer: String) -> [FamilyPerson] {
-    let people = users.map { FamilyPerson(id: $0.id, name: $0["displayName"].text, isSelf: $0.id == viewer) }
+    let colours = FamilyColours.of(users)
+    let people = users.map {
+      FamilyPerson(
+        id: $0.id, name: $0["displayName"].text, isSelf: $0.id == viewer, colour: colours[$0.id] ?? .family)
+    }
     return people.filter(\.isSelf) + people.filter { !$0.isSelf }
   }
 }

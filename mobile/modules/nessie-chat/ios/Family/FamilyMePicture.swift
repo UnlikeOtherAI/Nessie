@@ -1,6 +1,23 @@
+import NessieFamilyUI
 import NessieUI
 import PhotosUI
 import SwiftUI
+
+/// A person's own profile picture, for the discs that show one.
+enum FamilyPictures {
+  /// Nil when they have none, which is drawn as their letter.
+  static func image(_ api: ChatAPI, user: String) async -> UIImage? {
+    guard !user.isEmpty,
+      let bytes = try? await api.bytes("/api/v1/identity/users/" + ClientsLink.segment(user) + "/avatar"),
+      api.isActive, !Task.isCancelled
+    else { return nil }
+    return UIImage(data: bytes)
+  }
+
+  static func read(_ api: ChatAPI, user: String) async -> Image? {
+    await image(api, user: user).map(Image.init(uiImage:))
+  }
+}
 
 /// The person's picture: the one everyone in the family sees, and the family's portraits to pick
 /// another from, or a photo. A portrait is saved as the person's ordinary profile picture; there
@@ -9,51 +26,62 @@ struct FamilyMePicture: View {
   let api: ChatAPI
   let userID: String
   let name: String
+  let colour: FamPersonColour
 
   @State private var picture: UIImage?
   @State private var saving = false
   @State private var failed = false
   @State private var photo: PhotosPickerItem?
 
+  @Environment(\.famPalette) private var palette
+
   private var columns: [GridItem] {
-    [GridItem(.adaptive(minimum: NessieSize.avatarXl), spacing: NessieSpace.s12)]
+    [GridItem(.adaptive(minimum: 72, maximum: 96), spacing: FamSpace.inner)]
+  }
+
+  private func tile<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+    let shape = RoundedRectangle(cornerRadius: FamRadius.field, style: .continuous)
+    return palette.surface
+      .aspectRatio(1, contentMode: .fit)
+      .overlay { content() }
+      .clipShape(shape)
+      .overlay { shape.strokeBorder(palette.line, lineWidth: 1) }
+      .contentShape(shape)
   }
 
   var body: some View {
-    NessieSection {
-      NessieRowLayout {
-        NessieAvatar(name: name, image: picture.map(Image.init(uiImage:)), size: .xl)
-      } content: {
-        VStack(alignment: .leading, spacing: NessieSpace.s2) {
-          Text(name).nessieText(.title, .ink)
-          Text(familyText("me.picture.seenByFamily")).nessieText(.footnote, .inkMuted)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-      } trailing: {
-        if saving { NessieSpinner(familyText("me.picture.saving")) }
+    HStack(spacing: FamSpace.page) {
+      FamDisc(
+        FamPerson(id: userID, name: name, colour: colour, picture: picture.map(Image.init(uiImage:))), size: .hero)
+      VStack(alignment: .leading, spacing: FamSpace.hair) {
+        Text(name).famText(.lead, \.ink)
+        Text(familyText(saving ? "me.picture.saving" : "me.picture.seenByFamily")).famText(.note, \.inkMuted)
       }
     }
-    NessieSection(familyText("me.picture.title")) {
-      LazyVGrid(columns: columns, alignment: .leading, spacing: NessieSpace.s12) {
+    .nessiePageMargin()
+    FamSection(familyText("me.picture.title")) {
+      LazyVGrid(columns: columns, alignment: .leading, spacing: FamSpace.inner) {
         ForEach(Array(FamilyArt.avatars.enumerated()), id: \.element) { index, portrait in
           Button {
             Task { await save(FamilyArt.image(portrait)) }
           } label: {
-            NessieAvatar(
-              name: familyText("me.picture.portrait", ["number": String(index + 1)]),
-              image: FamilyArt.image(portrait).map(Image.init(uiImage:)), size: .xl)
+            tile {
+              if let image = FamilyArt.image(portrait) { Image(uiImage: image).resizable().scaledToFill() }
+            }
           }
-          .buttonStyle(.plain)
+          .buttonStyle(.nessieFade)
+          .accessibilityLabel(familyText("me.picture.portrait", ["number": String(index + 1)]))
         }
         PhotosPicker(selection: $photo, matching: .images) {
-          NessieAvatar(name: familyText("me.picture.photo"), icon: .camera, size: .xl)
+          tile { NessieIcon(.camera, size: .lg).foregroundStyle(palette.ink) }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.nessieFade)
+        .accessibilityLabel(familyText("me.picture.photo"))
       }
       .disabled(saving)
-      .familyCardBlock()
-      if failed { FamilyRefusalLine(text: familyText("me.picture.saveFailed"), inCard: true) }
+      if failed { FamilyRefusal(familyText("me.picture.saveFailed")) }
     }
+    .nessiePageMargin()
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("family.me.pictures")
     .task(id: userID) { await read() }
@@ -68,11 +96,7 @@ struct FamilyMePicture: View {
   }
 
   @MainActor private func read() async {
-    guard !userID.isEmpty,
-      let bytes = try? await api.bytes("/api/v1/identity/users/" + ClientsLink.segment(userID) + "/avatar"),
-      api.isActive, !Task.isCancelled
-    else { return }
-    picture = UIImage(data: bytes)
+    if let own = await FamilyPictures.image(api, user: userID) { picture = own }
   }
 
   /// Every profile picture is a square PNG: a photo keeps its middle.

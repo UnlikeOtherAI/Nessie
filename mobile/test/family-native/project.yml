@@ -8,6 +8,8 @@ options:
 packages:
   NessieUI:
     path: ../../../packages/mobile-ui
+  NessieFamilyUI:
+    path: ../../../packages/family-ui
 targets:
   FamilyProbe:
     type: application
@@ -28,6 +30,8 @@ targets:
     dependencies:
       - package: NessieUI
         product: NessieUI
+      - package: NessieFamilyUI
+        product: NessieFamilyUI
     info:
       path: .artifacts/Info.plist
       properties:

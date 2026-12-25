@@ -61,29 +61,6 @@ struct FamilyWeekDay: Identifiable, Equatable {
   }
 }
 
-/// The days as the list draws them: a day with something stands alone, and so does one that is
-/// always open (today and tomorrow, so an empty one still says so). A run of later days with
-/// nothing on is one quiet line.
-enum FamilyDayGroup: Identifiable {
-  case day(FamilyWeekDay)
-  case quiet([FamilyWeekDay])
-
-  var id: String {
-    switch self {
-    case .day(let day): return day.id
-    case .quiet(let days): return "quiet:" + (days.first?.id ?? "")
-    }
-  }
-
-  /// Whether a day (`YYYY-MM-DD`) is drawn in this group.
-  func holds(_ day: String) -> Bool {
-    switch self {
-    case .day(let own): return own.id == day
-    case .quiet(let days): return days.contains { $0.id == day }
-    }
-  }
-}
-
 /// The part of the day an instant falls in, as a young child is told it: a sun or a moon.
 enum FamilyDayPart {
   case morning, afternoon, evening, night
@@ -226,20 +203,6 @@ enum FamilyWeek {
       }
       return FamilyWeekDay(date: date, entries: day)
     }
-  }
-
-  static func groups(_ days: [FamilyWeekDay], alwaysOpen: Set<String>) -> [FamilyDayGroup] {
-    var groups: [FamilyDayGroup] = []
-    for day in days {
-      if !day.entries.isEmpty || alwaysOpen.contains(day.id) {
-        groups.append(.day(day))
-      } else if case .quiet(let run) = groups.last {
-        groups[groups.count - 1] = .quiet(run + [day])
-      } else {
-        groups.append(.quiet([day]))
-      }
-    }
-    return groups
   }
 
   /// What the days on screen cover besides the family's own calendar: the people whose connected

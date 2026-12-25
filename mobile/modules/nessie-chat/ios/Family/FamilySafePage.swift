@@ -1,3 +1,4 @@
+import NessieFamilyUI
 import NessieUI
 import SwiftUI
 
@@ -19,26 +20,29 @@ struct FamilySafePage: View {
   @State private var chosenTab: String?
 
   var body: some View {
-    NessieScreen(surface: .grouped, content: {
-      NessieLoadState(phase, skeleton: .list, retry: { revision += 1 }, content: { loaded in
+    FamilyScreen(familyText("safe.title"), note: note, spacing: FamSpace.pad) {
+      switch phase {
+      case .loaded(let loaded):
         if let project = loaded.projectID, !loaded.viewer.supervised {
           open(loaded.viewer, project)
         } else {
-          NessieEmptyState(familyText("safe.closed"), icon: .lock)
+          FamEmpty(familyText("safe.closed"), icon: .lock).nessiePageMargin()
         }
-      })
-    })
-    .navigationTitle(familyText("safe.title"))
+      default: FamilyLoad(phase: phase, retry: { revision += 1 }, content: { _ in EmptyView() }).nessiePageMargin()
+      }
+    }
     .task(id: revision) { await load() }
+  }
+
+  private var note: String? {
+    guard case .loaded(let loaded) = phase, loaded.projectID != nil, !loaded.viewer.supervised else { return nil }
+    return familyText(loaded.viewer.parent ? "safe.subtitleParent" : "safe.subtitleGrownUp")
   }
 
   @ViewBuilder private func open(_ viewer: FamilyViewer, _ project: String) -> some View {
     let tabs = viewer.parent ? ["logins", "documents", "people"] : ["logins", "documents"]
     let tab = Binding(
       get: { chosenTab ?? (tabs.contains(asked) ? asked : "logins") }, set: { chosenTab = $0 })
-    Text(familyText(viewer.parent ? "safe.subtitleParent" : "safe.subtitleGrownUp"))
-      .nessieText(.label, .inkMuted)
-      .nessiePageMargin()
     NessieSegmentedControl(
       familyText("safe.tabs.label"), selection: tab,
       options: tabs.map { NessieOption($0, familyText("safe.tabs." + $0)) }

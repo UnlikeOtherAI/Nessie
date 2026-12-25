@@ -1,3 +1,4 @@
+import NessieFamilyUI
 import NessieUI
 import SwiftUI
 
@@ -128,6 +129,44 @@ enum FamilyChats {
   }
 }
 
+/// A chat's picture: the whole family for the family chat, the other person or the helper for a
+/// one-to-one chat, and the first two in it for a group chat, one over the other's corner.
+struct FamilyChatMark: View {
+  @Environment(\.famPalette) private var palette
+  let chat: FamilyChat
+  let helpers: [FamilyHelper]
+  let colours: [String: FamPersonColour]
+  let pictures: [String: Image]
+
+  private func disc(_ user: ChatValue, _ size: FamDisc.Size) -> FamDisc {
+    FamDisc(
+      FamPerson(
+        id: user.id, name: user["displayName"].text, colour: colours[user.id] ?? .family, picture: pictures[user.id]),
+      size: size)
+  }
+
+  @ViewBuilder var body: some View {
+    if chat.kind == .family {
+      FamDisc(.wholeFamily, size: .large)
+    } else if chat.personalAssistant {
+      FamilyHelpers.nessie(.md)
+    } else if chat.kind == .group, chat.people.count > 1 {
+      ZStack {
+        disc(chat.people[0], .regular).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        disc(chat.people[1], .regular).background(Circle().fill(palette.page).padding(-2))
+          .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+      }
+      .frame(width: FamSize.discLarge, height: FamSize.discLarge)
+    } else if let person = chat.people.first {
+      disc(person, .large)
+    } else if let agent = chat.helpers.first {
+      (helpers.first { $0.id == agent.id } ?? FamilyHelper(agent: agent, key: nil)).avatar(.md)
+    } else {
+      FamDisc(.wholeFamily, size: .large)
+    }
+  }
+}
+
 /// `/family/chat` — every chat the person is in, in one list: the family chat first, then the
 /// rest newest first, each with its name, last line and unread count. New chat stands at the top.
 /// A chat opens as the page's own conversation, pushed in the same stack.
@@ -138,56 +177,45 @@ struct FamilyChatsPage: View {
   private struct Loaded {
     let chats: [FamilyChat]
     let agents: [ChatValue]
+    let helpers: [FamilyHelper]
+    let colours: [String: FamPersonColour]
     let viewer: String
   }
 
+  @State private var pictures: [String: Image] = [:]
   @State private var phase: NessieLoadPhase<Loaded> = .loading
   @State private var lines: [String: String] = [:]
   @State private var revision = 0
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: { await load() }, content: {
-      NessieLoadState(phase, skeleton: .list, retry: { revision += 1 }, content: { loaded in
-        if !loaded.chats.isEmpty {
-          NessieSection {
-            ForEach(loaded.chats) { chat in row(chat) }
-          }
-          // A group with a name: without `contain`, the name would replace every row's own.
-          .accessibilityElement(children: .contain)
-          .accessibilityLabel(familyText("chat.listLabel"))
-        }
+    FamilyScreen(
+      familyText("chat.title"), onRefresh: { await load() },
+      actions: { FamilyHeaderAction(familyText("chat.newChat")) { navigate(FamilyRoute.newChat) } },
+      content: {
+        FamilyLoad(phase: phase, rows: 6, retry: { revision += 1 }, content: { loaded in
+          FamRows { ForEach(loaded.chats) { row($0, loaded) } }
+            // A group with a name: without `contain`, the name would replace every row's own.
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(familyText("chat.listLabel"))
+        })
+        .nessiePageMargin()
       })
-    })
-    .navigationTitle(familyText("chat.title"))
-    .toolbar {
-      ToolbarItem(placement: .topBarTrailing) {
-        NessieIconButton(.plus, label: familyText("chat.newChat"), variant: .plain, size: .compact) {
-          navigate(FamilyRoute.newChat)
-        }
-      }
-    }
     .task(id: revision) { await load() }
   }
 
-  private func row(_ chat: FamilyChat) -> some View {
-    let name = FamilyChats.name(chat)
+  private func row(_ chat: FamilyChat, _ loaded: Loaded) -> some View {
     let unread = chat.unread
-    return NessieListRow(
-      name, subtitle: lines[chat.id], leading: .avatar(NessieAvatar(name: name, icon: icon(chat))),
-      accessory: unread > 0 ? .badge(unread) : .chevron, isEmphasized: unread > 0, titleLines: 1,
-      subtitleLines: 1
-    ) { navigate(FamilyRoute.conversation(chat.id)) }
+    return FamRow(
+      FamilyChats.name(chat), line: lines[chat.id], isNew: unread > 0,
+      action: { navigate(FamilyRoute.conversation(chat.id)) },
+      mark: {
+        FamilyChatMark(chat: chat, helpers: loaded.helpers, colours: loaded.colours, pictures: pictures)
+      },
+      trailing: { if unread > 0 { FamBadge(unread) } }
+    )
+    .accessibilityElement(children: .combine)
+    .accessibilityAddTraits(.isButton)
     .accessibilityValue(unread > 0 ? familyCount("chat.unread", unread) : "")
-  }
-
-  /// A person's chat shows their initials; every other kind says what it is.
-  private func icon(_ chat: FamilyChat) -> NessieIconName? {
-    switch chat.kind {
-    case .family: return .home
-    case .group: return .users
-    case .helper: return chat.personalAssistant ? .sparkles : .bot
-    case .person: return nil
-    }
   }
 
   /// The person's own assistant's chat, when they have one. Reading it never makes one.
@@ -199,20 +227,35 @@ struct FamilyChatsPage: View {
     do {
       async let users = try? api.get("/api/v1/identity/users")
       async let agents = try? api.get("/api/v1/agents?scope=all")
+      async let recruits = try? FamilyHelpers.recruits(api)
       async let assistant = assistantChannel()
       let channels = try await api.get("/api/v1/messaging/channels").items
       let helpers = await agents?.items ?? []
+      let people = await users?.items ?? []
       let chats = FamilyChats.build(
-        channels: channels, users: await users?.items ?? [], agents: helpers, viewer: api.userID,
-        assistantChannel: await assistant)
+        channels: channels, users: people, agents: helpers, viewer: api.userID, assistantChannel: await assistant)
+      let shelf = await recruits ?? []
       guard !Task.isCancelled, api.isActive else { return }
-      let loaded = Loaded(chats: chats, agents: helpers, viewer: api.userID)
+      let loaded = Loaded(
+        chats: chats, agents: helpers, helpers: FamilyHelpers.build(agents: helpers, recruits: shelf),
+        colours: FamilyColours.of(people), viewer: api.userID)
       phase = .loaded(loaded)
+      async let faces: Void = readPictures(loaded)
       await readLines(loaded)
+      await faces
     } catch {
       guard !Task.isCancelled, api.isActive else { return }
       if case .loaded = phase { return }
       phase = .failed(familyText("chat.error"))
+    }
+  }
+
+  /// The pictures of the people the rows draw.
+  @MainActor private func readPictures(_ loaded: Loaded) async {
+    let people = Set(loaded.chats.flatMap { $0.people.prefix(2).map(\.id) }).subtracting(pictures.keys)
+    await withTaskGroup(of: (String, Image?).self) { group in
+      for person in people { group.addTask { (person, await FamilyPictures.read(api, user: person)) } }
+      for await (person, picture) in group { if let picture { pictures[person] = picture } }
     }
   }
 

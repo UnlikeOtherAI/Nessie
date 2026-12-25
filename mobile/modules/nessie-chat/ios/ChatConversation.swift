@@ -224,11 +224,12 @@ struct ChatConversation: View {
     let tag = who.webhook ? L("webhook") : (agent ? L("agent") : (who.guest ? L("guest") : nil))
     let readOnly = channel["viewerCanPost"] == .flag(false)
     let actions = readable ? messageActions(m, readOnly: readOnly) : []
+    let side = side(m)
     return NessieMessageRow(
       author: display, time: chatDate(m.transcriptTime).map { ChatTranscript.clock($0) } ?? "",
       avatar: portrait, tag: tag, note: readable && m["editedAt"] != .null ? L("(edited)") : nil,
-      isHighlighted: highlight == m.id, onAuthor: open,
-      trailing: actions.isEmpty ? nil : AnyView(
+      isHighlighted: highlight == m.id, side: side, menu: side == .row || actions.isEmpty ? [] : [actions],
+      onAuthor: open, trailing: actions.isEmpty || side != .row ? nil : AnyView(
         NessieMoreButton(items: actions).accessibilityLabel(L("Message actions")))
     ) {
       if m["restricted"].yes {
@@ -238,8 +239,16 @@ struct ChatConversation: View {
       } else {
         let plan = ChatCards.plan(m)
         if ChatCards.needsTextVersion(plan) || (!m["content"].text.isEmpty && !ChatCards.replacesText(plan)) {
-          ChatMessageProse(message: m, plan: plan, api: api, store: store, recheck: store.cardTextRecheck,
+          let prose = ChatMessageProse(
+            message: m, plan: plan, api: api, store: store, recheck: store.cardTextRecheck,
             mentions: scopedMentions, openMention: openMention, openAgentMention: openAgentMention)
+          if side == .mine {
+            NessieBubble(isMine: true) { prose.environmentObject(palette.onBubble) }
+          } else if side == .row {
+            prose
+          } else {
+            NessieBubble(isMine: false) { prose }
+          }
         }
         ChatCards(channel: channel, api: api, message: m, plan: plan, navigate: navigate,
           runChanged: store.requestRefresh, activityOnly: activityOnly)
@@ -260,6 +269,14 @@ struct ChatConversation: View {
         }
       }
     }
+  }
+
+  /// Where messages stand in bubbles: the reader's own on the right, and with one other in the chat
+  /// nobody's name, which the screen's title already says.
+  private func side(_ m: ChatValue) -> NessieMessageSide {
+    guard palette.bubbles else { return .row }
+    if m["role"].text == "user", m["userId"].text == api.userID || m["author"].id == api.userID { return .mine }
+    return .theirs(named: channel["type"].text != "dm" || channel["isGroupDm"].yes)
   }
 
   private func reactionChips(_ message: ChatValue) -> some View {

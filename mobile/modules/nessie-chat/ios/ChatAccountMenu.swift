@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 
 struct ChatAccountMenu: View {
@@ -221,6 +222,8 @@ struct ChatAccountMenu: View {
 
 final class ChatPalette: ObservableObject {
   @Published var values: [String: String]
+  /// The design of a product with one of its own (the family app); nil draws Nessie's.
+  @Published var theme: NessieTheme?
   init(values: [String: String] = [:]) {
     self.values = values
   }
@@ -255,6 +258,8 @@ final class ChatPalette: ObservableObject {
     return fallback
   }
   var focused: Bool { values["focus"] == "true" }
+  /// Whether messages stand in bubbles rather than in rows.
+  var bubbles: Bool { theme?.look.isOpen == true }
   var listScheme: ColorScheme { Self.readableInk(on: list) == .white ? .dark : .light }
   var clearance: CGFloat { CGFloat(Double(values["clearance"] ?? "") ?? 0) }
   var list: Color { color("list", default: surface) }

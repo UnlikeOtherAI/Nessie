@@ -1,4 +1,5 @@
 import Combine
+import NessieFamilyUI
 import NessieUI
 import SwiftUI
 import UIKit
@@ -84,16 +85,28 @@ final class FamilyChrome: ObservableObject {
   @Published var menu: FamilyMenu
   @Published var selection: FamilyTab = .home
   @Published var waiting: [FamilyTab: Int] = [:]
-  @Published var name = ""
+  /// The person themselves, at the foot of a tablet's column.
+  @Published var me: FamPerson?
   var select: (FamilyTab) -> Void = { _ in }
 
   init(menu: FamilyMenu) { self.menu = menu }
 
   /// The tabs of a phone: the person's own, and More when anything sits behind it.
-  var barItems: [NessieTabItem<FamilyTab>] {
-    (menu.tabs + (menu.more.isEmpty ? [] : [.more])).map {
-      NessieTabItem($0, $0.title, icon: $0.icon, badge: waiting[$0].flatMap { $0 > 0 ? $0 : nil })
-    }
+  var barItems: [FamTabItem<FamilyTab>] {
+    (menu.tabs + (menu.more.isEmpty ? [] : [.more])).map { item($0, under: "family.tabs.") }
+  }
+
+  /// Every section of a tablet; the person stands at the foot.
+  var columnItems: [FamTabItem<FamilyTab>] {
+    (menu.tabs + menu.more).filter { $0 != .myself }.map { item($0, under: "family.column.") }
+  }
+
+  private func item(_ tab: FamilyTab, under place: String) -> FamTabItem<FamilyTab> {
+    let count = waiting[tab] ?? 0
+    return FamTabItem(
+      tab, tab.title, icon: tab.icon, count: count,
+      spoken: count > 0 ? tab.title + ", " + familyCount("chat.unread", count) : nil,
+      identifier: place + tab.rawValue)
   }
 
   var barSelection: FamilyTab { menu.tabs.contains(selection) ? selection : .more }
@@ -102,41 +115,50 @@ final class FamilyChrome: ObservableObject {
 /// The phone's tab bar.
 struct FamilyTabBar: View {
   @ObservedObject var chrome: FamilyChrome
+  /// The safe area under the bar, which its ground covers.
+  let floor: CGFloat
   @EnvironmentObject private var palette: ChatPalette
 
   var body: some View {
-    NessieTabBar(
-      selection: Binding(get: { chrome.barSelection }, set: { chrome.select($0) }), items: chrome.barItems)
-    .familyAppearance(palette)
-    .accessibilityIdentifier("family.tabs")
+    FamTabBar(chrome.barItems, chosen: chrome.barSelection, floor: floor) { chrome.select($0) }
+      .familyAppearance(palette)
+      .accessibilityIdentifier("family.tabs")
   }
 }
 
 /// A tablet's side column: every section at once, and the person at the foot.
 struct FamilySideColumn: View {
   @ObservedObject var chrome: FamilyChrome
+  let isNarrow: Bool
   @EnvironmentObject private var palette: ChatPalette
 
   var body: some View {
-    NessieScreen(surface: .grouped, width: .full, content: {
-      NessiePageHeader(familyText("shell.navigation.logo"))
-      NessieSection {
-        ForEach((chrome.menu.tabs + chrome.menu.more).filter { $0 != .myself }, id: \.self) { tab in row(tab) }
-      }
-      NessieSection { row(.myself, title: chrome.name.isEmpty ? FamilyTab.myself.title : chrome.name) }
-    })
+    FamSidebar(
+      familyText("shell.navigation.logo"), mark: FamilyArt.mark, items: chrome.columnItems, chosen: chrome.selection,
+      isNarrow: isNarrow, choose: { chrome.select($0) }, foot: { foot })
     .familyAppearance(palette)
     .accessibilityIdentifier("family.column")
   }
 
-  private func row(_ tab: FamilyTab, title: String? = nil) -> some View {
-    let selected = chrome.selection == tab
-    let waiting = chrome.waiting[tab] ?? 0
-    return NessieListRow(
-      title ?? tab.title, leading: .icon(tab.icon, tone: selected ? .accent : .neutral),
-      accessory: waiting > 0 ? .badge(waiting) : .none, isEmphasized: selected, isSelected: selected, titleLines: 1
-    ) { chrome.select(tab) }
-    .accessibilityIdentifier("family.column." + tab.rawValue)
+  @ViewBuilder private var foot: some View {
+    if let me = chrome.me {
+      Button { chrome.select(.myself) } label: {
+        HStack(spacing: FamSpace.inner) {
+          FamDisc(me)
+          if !isNarrow {
+            Text(me.name).famText(.item, \.ink).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
+          }
+        }
+        .padding(.horizontal, isNarrow ? 0 : 10)
+        .frame(maxWidth: .infinity, minHeight: 48)
+        .contentShape(Rectangle())
+      }
+      .buttonStyle(FamPressStyle())
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel(me.name)
+      .accessibilityAddTraits(chrome.selection == .myself ? [.isButton, .isSelected] : .isButton)
+      .accessibilityIdentifier("family.column.me")
+    }
   }
 }
 
@@ -147,21 +169,22 @@ struct FamilyMorePage: View {
   @State private var menu: FamilyMenu?
 
   var body: some View {
-    NessieScreen(surface: .grouped, content: {
-      if let menu {
-        NessieSection {
-          ForEach(menu.more, id: \.self) { tab in
-            NessieListRow(tab.title, leading: .icon(tab.icon, tone: .accent), accessory: .chevron, titleLines: 1) {
-              navigate(tab.path)
+    FamilyScreen(familyText("shell.navigation.more")) {
+      Group {
+        if let menu {
+          FamRows {
+            ForEach(menu.more, id: \.self) { tab in
+              FamRow(
+                tab.title, action: { navigate(tab.path) }, mark: { FamRowIcon(tab.icon) }, trailing: { FamChevron() })
+                .accessibilityIdentifier("family.more." + tab.rawValue)
             }
-            .accessibilityIdentifier("family.more." + tab.rawValue)
           }
+        } else {
+          FamWaiting(rows: 4)
         }
-      } else {
-        NessieSkeleton(.list, count: 4)
       }
-    })
-    .navigationTitle(familyText("shell.navigation.more"))
+      .nessiePageMargin()
+    }
     .task {
       guard let viewer = try? await FamilyViewer.load(api) else { return }
       menu = FamilyMenu.of(viewer, keepsSafe: await FamilySafeAccess.keeps(api, viewer: viewer))

@@ -1,4 +1,5 @@
 import AVFoundation
+import NessieFamilyUI
 import NessieUI
 import SwiftUI
 
@@ -20,6 +21,7 @@ final class FamilyVoice: ObservableObject {
 /// One thing in a young child's day: a sun or a moon for the part of the day, what it is, when
 /// in words, where, and the faces of who is involved. Pressing it reads it aloud.
 private struct FamilyYoungCard: View {
+  @Environment(\.famPalette) private var palette
   let moment: FamilyYoungMoment
   /// Tomorrow's cards say neither "Now" nor "Next".
   let tomorrow: Bool
@@ -65,32 +67,48 @@ private struct FamilyYoungCard: View {
 
   var body: some View {
     let daylight = entry.allDay || FamilyDayPart(entry.start).isDaylight
+    let now = !tomorrow && moment.when == .now
+    let company = people.isEmpty ? [FamPerson.wholeFamily] : people.map(\.person)
     Button { say(spoken) } label: {
-      NessieCard {
-        HStack(alignment: .top, spacing: NessieSpace.s12) {
-          NessieIcon(daylight ? .sun : .moon, size: .xl, role: daylight ? .warning : .info)
-          VStack(alignment: .leading, spacing: NessieSpace.s4) {
-            if let label { NessiePill(label, tone: moment.when == .now ? .success : .accent) }
-            Text(title).nessieText(.title, .ink).multilineTextAlignment(.leading)
-            Text(words).nessieText(.body, .inkMuted)
-            if !entry.location.isEmpty {
-              Text(entry.location).nessieText(.body, .inkMuted).multilineTextAlignment(.leading)
-            }
-          }
-          .frame(maxWidth: .infinity, alignment: .leading)
-          if people.isEmpty {
-            NessieAvatar(name: familyText("calendar.wholeFamily"), icon: .users, size: .md)
-          } else {
-            NessieAvatarStack(names: people.map(\.name), size: .md)
-          }
+      HStack(spacing: FamSpace.pad) {
+        FamilyDaySky(isDay: daylight, colour: people.count == 1 ? people[0].colour : .family)
+        VStack(alignment: .leading, spacing: 1) {
+          if let label { Text(label).famText(.strong, \.link) }
+          Text(title).famText(.lead, \.ink)
+          Text(words).famText(.note, \.inkMuted)
+          if !entry.location.isEmpty { Text(entry.location).famText(.note, \.inkMuted) }
         }
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        FamPeople(company)
       }
+      .padding(.vertical, now ? FamSpace.pad : FamSpace.inner)
+      .padding(.horizontal, now ? FamSpace.pad : 0)
+      .background(
+        now ? palette.surface : .clear, in: RoundedRectangle(cornerRadius: FamRadius.field, style: .continuous))
+      .contentShape(Rectangle())
     }
-    .buttonStyle(.nessiePressable)
+    .buttonStyle(FamPressStyle(radius: FamRadius.field))
     .accessibilityElement(children: .ignore)
     .accessibilityAddTraits(.isButton)
     .accessibilityLabel(spoken)
-    .nessiePageMargin()
+    .accessibilityIdentifier("family.young.card")
+  }
+}
+
+/// The part of the day as a sun or a moon, on the wash of whose it is.
+private struct FamilyDaySky: View {
+  @Environment(\.famPalette) private var palette
+  let isDay: Bool
+  let colour: FamPersonColour
+
+  var body: some View {
+    let ink = colour.ink(palette)
+    NessieIcon(isDay ? .sun : .moon, size: .xl).foregroundStyle(ink)
+      .frame(width: 60, height: 60)
+      .background(
+        ink.opacity(palette.tint + 0.04), in: RoundedRectangle(cornerRadius: FamRadius.field, style: .continuous))
   }
 }
 
@@ -123,10 +141,9 @@ struct FamilyYoungDayPage: View {
   @StateObject private var voice = FamilyVoice()
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: { await load() }, content: {
-      NessieLoadState(phase, skeleton: .cards, retry: { revision += 1 }, content: { day($0) })
-    })
-    .navigationTitle(familyText("calendar.myDay"))
+    FamilyScreen(familyText("calendar.myDay"), spacing: FamSpace.page, onRefresh: { await load() }) {
+      FamilyLoad(phase: phase, retry: { revision += 1 }, content: { day($0) }).nessiePageMargin()
+    }
     .task(id: revision) { await load() }
     .task(id: scenePhase) { await keepFresh() }
     .onChange(of: scenePhase) { _, phase in
@@ -140,19 +157,24 @@ struct FamilyYoungDayPage: View {
     if moments.isEmpty {
       // An evening with the day behind it is not a day with nothing on.
       let hadSomething = loaded.today.entries.contains { $0.kind != .item }
-      NessieEmptyState(
+      FamEmpty(
         familyText(hadSomething ? "calendar.young.allDone" : "calendar.young.nothingToday"),
         icon: hadSomething ? .checkCircle : .sun)
     } else {
-      ForEach(moments) { moment in
-        FamilyYoungCard(moment: moment, tomorrow: false, faces: loaded.faces, say: voice.say)
+      VStack(spacing: 6) {
+        ForEach(moments) { moment in
+          FamilyYoungCard(moment: moment, tomorrow: false, faces: loaded.faces, say: voice.say)
+        }
       }
     }
-    NessieDisclosure(familyText("calendar.tomorrow"), isExpanded: $showsTomorrow) { tomorrow(loaded) }
-    NessieButton(familyText("calendar.young.ask"), icon: .message, variant: .primary, fullWidth: true) {
-      navigate(loaded.chat)
-    }
-    .nessiePageMargin()
+    FamButton(
+      familyText("calendar.tomorrow"), icon: showsTomorrow ? .chevronUp : .chevronDown, tone: .quiet
+    ) { showsTomorrow.toggle() }
+    .accessibilityAddTraits(showsTomorrow ? .isSelected : [])
+    .accessibilityIdentifier("family.young.tomorrow")
+    if showsTomorrow { tomorrow(loaded) }
+    FamButton(familyText("calendar.young.ask")) { navigate(loaded.chat) }
+      .accessibilityIdentifier("family.young.ask")
     if !loaded.others.isEmpty { seenBy(loaded.others) }
   }
 
@@ -160,9 +182,9 @@ struct FamilyYoungDayPage: View {
     let later = loaded.tomorrow.entries.filter { $0.kind != .item }
       .map { FamilyYoungMoment(entry: $0, when: $0.allDay ? .allDay : .later) }
     if later.isEmpty {
-      Text(familyText("calendar.young.nothingTomorrow")).nessieText(.body, .inkMuted).nessiePageMargin()
+      FamQuiet(familyText("calendar.young.nothingTomorrow"))
     } else {
-      VStack(alignment: .leading, spacing: NessieSpace.s12) {
+      VStack(spacing: 6) {
         ForEach(later) { moment in
           FamilyYoungCard(moment: moment, tomorrow: true, faces: loaded.faces, say: voice.say)
         }
@@ -174,17 +196,18 @@ struct FamilyYoungDayPage: View {
   private func seenBy(_ others: [FamilyFace]) -> some View {
     let seen = familyText("calendar.young.seenBy", ["names": familyList(others.map(\.said))])
     return Button { voice.say(seen) } label: {
-      HStack(spacing: NessieSpace.s8) {
-        NessieAvatarStack(names: others.map(\.name), size: .sm, limit: 5)
-        Text(seen).nessieText(.footnote, .inkMuted).multilineTextAlignment(.leading)
+      HStack(spacing: 10) {
+        FamPeople(others.map(\.person), most: 6)
+        Text(seen).famText(.note, \.inkMuted).multilineTextAlignment(.leading)
+          .fixedSize(horizontal: false, vertical: true)
           .frame(maxWidth: .infinity, alignment: .leading)
       }
+      .contentShape(Rectangle())
     }
     .buttonStyle(.nessieFade)
     .accessibilityElement(children: .ignore)
     .accessibilityAddTraits(.isButton)
     .accessibilityLabel(seen)
-    .nessiePageMargin()
   }
 
   // MARK: - Reads

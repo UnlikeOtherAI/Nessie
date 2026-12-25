@@ -25,12 +25,14 @@ enum FamilyHelpers {
   static let keys = ["digit", "lingo", "atom", "sage", "coach", "basil", "tick", "clip", "atlas"]
 
   static func avatar(name: String, key: String?, size: NessieAvatarSize = .md) -> NessieAvatar {
-    NessieAvatar(name: name, image: key.flatMap(FamilyArt.helper), icon: key == nil ? .bot : nil, size: size)
+    NessieAvatar(
+      name: name, image: key.flatMap(FamilyArt.helper), icon: key == nil ? .bot : nil, size: size, shape: .tile)
   }
 
   /// The person's own Nessie, drawn as the family's.
   static func nessie(_ size: NessieAvatarSize = .md) -> NessieAvatar {
-    NessieAvatar(name: familyText("chat.nessie"), image: FamilyArt.helper("nessie"), icon: .sparkles, size: size)
+    NessieAvatar(
+      name: familyText("chat.nessie"), image: FamilyArt.helper("nessie"), icon: .sparkles, size: size, shape: .tile)
   }
 
   /// Agents that are helpers: not the app's own work agents, and not the person's assistant.

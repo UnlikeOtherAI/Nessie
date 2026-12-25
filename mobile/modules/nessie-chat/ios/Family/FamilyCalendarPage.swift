@@ -40,10 +40,9 @@ struct FamilyCalendarPage: View {
             api: api, viewer: viewer, newEntryDay: newEntryDay, navigate: navigate, openSettings: openSettings)
         }
       } else {
-        NessieScreen(surface: .grouped) {
-          NessieLoadState(phase, skeleton: .list, retry: { revision += 1 }, content: { _ in EmptyView() })
+        FamilyScreen(familyText("calendar.title")) {
+          FamilyLoad(phase: phase, rows: 5, retry: { revision += 1 }, content: { _ in EmptyView() }).nessiePageMargin()
         }
-        .navigationTitle(familyText("calendar.title"))
       }
     }
     .task(id: revision) { await load() }

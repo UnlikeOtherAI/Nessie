@@ -159,7 +159,7 @@ private fun RichTextInput(
             .semantics { contentDescription = label },
         readOnly = state.linkSelection != null,
         minLines = minLines,
-        textStyle = NessieTextRole.Body.style.copy(color = palette.ink),
+        textStyle = nessieTextStyle(NessieTextRole.Body).copy(color = palette.ink),
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
         onTextLayout = { layout = it },
         cursorBrush = SolidColor(palette.link),

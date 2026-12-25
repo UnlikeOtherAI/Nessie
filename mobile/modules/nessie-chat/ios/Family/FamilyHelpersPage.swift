@@ -1,3 +1,4 @@
+import NessieFamilyUI
 import NessieUI
 import SwiftUI
 
@@ -44,7 +45,6 @@ struct FamilyHelpersPage: View {
   @State private var phase: NessieLoadPhase<Loaded> = .loading
   @State private var revision = 0
   @State private var chosenTab: String?
-  @State private var opened: FamilyHelper?
   @State private var offer: FamilyShelfOffer?
   @State private var opening = false
   @State private var refusal: String?
@@ -55,12 +55,11 @@ struct FamilyHelpersPage: View {
   }
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: { await load() }, content: {
-      NessieLoadState(phase, skeleton: .list, retry: { revision += 1 }, content: { loaded in
+    FamilyScreen(
+      familyText("helpers.title"), note: note, width: .full, spacing: FamSpace.pad, onRefresh: { await load() }
+    ) {
+      FamilyLoad(phase: phase, rows: 6, retry: { revision += 1 }, content: { loaded in
         if !loaded.viewer.supervised {
-          Text(familyCount("helpers.subtitle", loaded.helpers.count + 1))
-            .nessieText(.label, .inkMuted)
-            .nessiePageMargin()
           NessieSegmentedControl(
             familyText("helpers.tabs.label"), selection: tab,
             options: [
@@ -68,18 +67,12 @@ struct FamilyHelpersPage: View {
               NessieOption("add", familyText("helpers.tabs.add"))
             ]
           )
-          .nessiePageMargin()
+          .frame(maxWidth: 420)
         }
-        if let refusal { FamilyRefusalLine(text: refusal) }
+        if let refusal { FamilyRefusal(refusal) }
         if tab.wrappedValue == "add", !loaded.viewer.supervised { shelf(loaded) } else { mine(loaded) }
       })
-    })
-    .navigationTitle(familyText("helpers.title"))
-    .sheet(item: $opened) { helper in
-      FamilyHelperSheet(api: api, helper: helper, parent: parent) { changed in
-        opened = nil
-        if changed { revision += 1 }
-      }
+      .nessiePageMargin()
     }
     .sheet(item: $offer) { offer in
       FamilyAddHelperSheet(api: api, offer: offer) { added in
@@ -94,20 +87,35 @@ struct FamilyHelpersPage: View {
     .task(id: revision) { await load() }
   }
 
-  private var parent: Bool {
-    if case .loaded(let loaded) = phase { return loaded.viewer.parent }
-    return false
+  /// How many the family has, for a grown-up.
+  private var note: String? {
+    guard case .loaded(let loaded) = phase, !loaded.viewer.supervised else { return nil }
+    return familyCount("helpers.subtitle", loaded.helpers.count + 1)
   }
 
-  @ViewBuilder private func mine(_ loaded: Loaded) -> some View {
-    NessieSection {
-      row(
-        name: familyText("chat.nessie"), job: familyText("helpers.nessie.job"), avatar: FamilyHelpers.nessie(.lg),
-        detail: nil, chat: { open(familyText("chat.nessie")) { try await FamilyHelpers.assistantChat(api).id } })
+  private var columns: [GridItem] {
+    [GridItem(.adaptive(minimum: 300), spacing: FamSpace.pad, alignment: .top)]
+  }
+
+  private func mine(_ loaded: Loaded) -> some View {
+    let nessie = familyText("chat.nessie")
+    return LazyVGrid(columns: columns, alignment: .leading, spacing: FamSpace.pad) {
+      FamCard {
+        FamilyHelperHead(name: nessie, job: familyText("helpers.nessie.job"), avatar: FamilyHelpers.nessie(.lg)) {
+          FamButton(familyText("helpers.card.chat"), tone: .quiet, isCompact: true) {
+            open(nessie) { try await FamilyHelpers.assistantChat(api).id }
+          }
+          .disabled(opening)
+          .accessibilityLabel(familyText("helpers.card.chatWith", ["name": nessie]))
+        }
+      }
+      .accessibilityElement(children: .contain)
+      .accessibilityIdentifier("family.helper.nessie")
       ForEach(loaded.helpers) { helper in
-        row(
-          name: helper.name, job: helper.job, avatar: helper.avatar(.lg), detail: { opened = helper },
-          chat: { open(helper.name) { try await FamilyHelpers.chat(with: helper.id, api) } })
+        FamilyHelperCard(
+          api: api, helper: helper, parent: loaded.viewer.parent, opening: opening,
+          chat: { open(helper.name) { try await FamilyHelpers.chat(with: helper.id, api) } },
+          changed: { revision += 1 })
       }
     }
     .accessibilityElement(children: .contain)
@@ -115,66 +123,41 @@ struct FamilyHelpersPage: View {
     .accessibilityIdentifier("family.helpers.mine")
   }
 
-  /// One helper: the row opens its chat, and the button at its end what it may do.
-  private func row(
-    name: String, job: String, avatar: NessieAvatar, detail: (() -> Void)?, chat: @escaping () -> Void
-  ) -> some View {
-    NessieRowLayout {
-      avatar
-    } content: {
-      Button(action: chat) {
-        VStack(alignment: .leading, spacing: NessieSpace.s2) {
-          Text(name).nessieText(.bodyStrong, .ink)
-          if !job.isEmpty { Text(job).nessieText(.footnote, .inkMuted) }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentShape(Rectangle())
-      }
-      .buttonStyle(.plain)
-      .disabled(opening)
-      .accessibilityLabel(familyText("helpers.card.chatWith", ["name": name]))
-    } trailing: {
-      if let detail {
-        NessieIconButton(
-          .ellipsis, label: familyText("helpers.access.cardHeading", ["name": name]), variant: .plain,
-          size: .compact, action: detail)
-      }
-    }
-  }
-
   @ViewBuilder private func shelf(_ loaded: Loaded) -> some View {
     if let shelf = loaded.shelf {
       if shelf.isEmpty {
-        NessieEmptyState(familyText("helpers.store.allAdded"), icon: .checkCircle)
+        FamEmpty(familyText("helpers.store.allAdded"), icon: .checkCircle)
       } else {
-        NessieSection {
-          ForEach(shelf) { offer in shelfRow(offer) }
+        LazyVGrid(columns: columns, alignment: .leading, spacing: FamSpace.pad) {
+          ForEach(shelf) { shelfCard($0) }
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(familyText("helpers.tabs.add"))
         .accessibilityIdentifier("family.helpers.shelf")
       }
     } else {
-      NessieErrorState(familyText("helpers.storeError"), layout: .inline) { revision += 1 }
+      FamWaiting(failed: familyText("helpers.storeError")) { revision += 1 }
     }
   }
 
-  private func shelfRow(_ offer: FamilyShelfOffer) -> some View {
-    let ready = offer.recruit["available"].yes
-    let avatar = FamilyHelpers.avatar(name: offer.name, key: offer.key, size: .lg)
-    let detail = familyDetails(offer.job, FamilyHelpers.audience(offer.recruit))
-    if !ready {
-      return NessieListRow(
-        offer.name, subtitle: detail, leading: .avatar(avatar),
-        accessory: .pill(familyText("helpers.store.notReady"), tone: .neutral))
+  private func shelfCard(_ offer: FamilyShelfOffer) -> some View {
+    FamCard {
+      FamilyHelperHead(
+        name: offer.name, job: offer.job,
+        avatar: FamilyHelpers.avatar(name: offer.name, key: offer.key, size: .lg)
+      ) {
+        if !offer.recruit["available"].yes {
+          Text(familyText("helpers.store.notReady")).famText(.note, \.inkMuted)
+        } else if offer.recruit["canHire"].yes {
+          FamButton(familyText("helpers.store.add"), isCompact: true) { self.offer = offer }
+            .accessibilityLabel(familyText("helpers.store.addNamed", ["name": offer.name]))
+        }
+      }
+      Text(offer.about).famText(.note, \.inkMuted).fixedSize(horizontal: false, vertical: true)
+      Text(FamilyHelpers.audience(offer.recruit)).famText(.small, \.inkMuted, weight: .medium)
     }
-    guard offer.recruit["canHire"].yes else {
-      return NessieListRow(offer.name, subtitle: detail, leading: .avatar(avatar))
-    }
-    return NessieListRow(
-      offer.name, subtitle: detail, leading: .avatar(avatar),
-      accessory: .pill(familyText("helpers.store.add"), tone: .accent)
-    ) { self.offer = offer }
+    .accessibilityElement(children: .contain)
+    .accessibilityIdentifier("family.helper.offer." + offer.key)
   }
 
   private func open(_ name: String, _ find: @escaping () async throws -> String) {

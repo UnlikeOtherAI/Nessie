@@ -4,19 +4,19 @@ import SwiftUI
 /// It fills a phone's column and stops at a readable width on a tablet. A card never holds another card.
 public struct NessieCard<Content: View>: View {
   @Environment(\.nessiePalette) private var palette
+  @Environment(\.nessieLook) private var look
   private let content: Content
 
   public init(@ViewBuilder content: () -> Content) { self.content = content() }
 
   public var body: some View {
+    let shape = RoundedRectangle.nessie(look.cardRadius)
     VStack(alignment: .leading, spacing: NessieSpace.s8) { content }
-      .padding(NessieSpace.s12)
+      .padding(look.isOpen ? NessieSpace.s16 : NessieSpace.s12)
       .frame(maxWidth: NessieSize.readableWidth, alignment: .leading)
-      .background(palette.surfaceRaised, in: RoundedRectangle.nessie(NessieRadius.lg))
-      .background(palette.surface, in: RoundedRectangle.nessie(NessieRadius.lg))
-      .overlay {
-        RoundedRectangle.nessie(NessieRadius.lg).strokeBorder(palette.border, lineWidth: NessieSize.borderWidth)
-      }
+      .background(look.isOpen ? Color.clear : palette.surfaceRaised, in: shape)
+      .background(palette.surface, in: shape)
+      .overlay { shape.strokeBorder(palette.border, lineWidth: NessieSize.borderWidth) }
       .frame(maxWidth: .infinity, alignment: .leading)
   }
 }
@@ -84,6 +84,7 @@ public struct NessieInset<Content: View>: View {
 /// It stays until its cause is gone or the person dismisses it. For a passing confirmation use a toast.
 public struct NessieNotice<Actions: View>: View {
   @Environment(\.nessiePalette) private var palette
+  @Environment(\.nessieLook) private var look
   @Environment(\.nessieStrings) private var strings
   private let message: String
   private let title: String?
@@ -118,7 +119,7 @@ public struct NessieNotice<Actions: View>: View {
       }
     }
     .padding(NessieSpace.s12)
-    .background(tone.soft(palette), in: RoundedRectangle.nessie(NessieRadius.lg))
+    .background(tone.soft(palette), in: RoundedRectangle.nessie(look.cardRadius))
   }
 }
 

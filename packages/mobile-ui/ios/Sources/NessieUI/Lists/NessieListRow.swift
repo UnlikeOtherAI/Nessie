@@ -22,7 +22,7 @@ public struct NessieRowLayout<Leading: View, Content: View, Trailing: View>: Vie
       content.frame(maxWidth: .infinity, alignment: .leading)
       trailing
     }
-    .padding(.horizontal, NessieSpace.s16)
+    .nessiePageMargin()
     .padding(.vertical, NessieSpace.s8)
     .frame(minHeight: NessieSize.rowMinHeight)
     .contentShape(Rectangle())
@@ -259,7 +259,7 @@ public struct NessieSwitchRow: View {
     }
     .tint(palette.accent)
     .disabled(lockedReason != nil)
-    .padding(.horizontal, NessieSpace.s16)
+    .nessiePageMargin()
     .padding(.vertical, NessieSpace.s8)
     .frame(minHeight: NessieSize.rowMinHeight)
   }

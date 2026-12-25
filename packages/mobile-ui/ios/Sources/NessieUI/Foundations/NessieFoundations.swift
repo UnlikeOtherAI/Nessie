@@ -4,14 +4,16 @@ import SwiftUI
 
 private struct NessieTextModifier: ViewModifier {
   @Environment(\.nessiePalette) private var palette
+  @Environment(\.nessieLook) private var look
   let style: NessieTextStyle
   let role: NessieColorRole?
 
   func body(content: Content) -> some View {
+    let font = look.fonts[style] ?? style.font
     if let role {
-      content.font(style.font).foregroundStyle(palette[role])
+      content.font(font).foregroundStyle(palette[role])
     } else {
-      content.font(style.font)
+      content.font(font)
     }
   }
 }
@@ -42,6 +44,7 @@ public enum NessieIconSize: Sendable {
 /// One icon from the shared vocabulary. Decorative unless given a label.
 public struct NessieIcon: View {
   @Environment(\.nessiePalette) private var palette
+  @Environment(\.nessieLook) private var look
   @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
   private let name: NessieIconName
   private let size: NessieIconSize
@@ -58,7 +61,7 @@ public struct NessieIcon: View {
   public var body: some View {
     let side = size.points * min(scale, 1.4)
     let image = Image(systemName: name.symbol)
-      .font(.system(size: side * 0.86, weight: .medium))
+      .font(.system(size: side * 0.86, weight: look.isOpen ? .regular : .medium))
       .frame(width: side, height: side)
     Group {
       if let role { image.foregroundStyle(palette[role]) } else { image }

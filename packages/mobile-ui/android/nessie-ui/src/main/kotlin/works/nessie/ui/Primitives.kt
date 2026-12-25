@@ -64,7 +64,7 @@ private val textStyles: Map<NessieTextRole, TextStyle> = NessieTextRole.entries.
     )
 }
 
-/** The Compose text style of a type role, for a text field or any text `NessieText` does not draw. */
+/** The style of a type role in Nessie's own design. `nessieTextStyle` gives the one in force. */
 val NessieTextRole.style: TextStyle get() = textStyles.getValue(this)
 
 /**
@@ -86,7 +86,7 @@ fun NessieText(
     selectable: Boolean = false,
 ) {
     val palette = LocalNessiePalette.current
-    val style = role.style.copy(
+    val style = nessieTextStyle(role).copy(
         color = tint.takeOrElse { palette[color] },
         textAlign = textAlign,
         fontFeatureSettings = if (tabularNumbers) "tnum" else null,

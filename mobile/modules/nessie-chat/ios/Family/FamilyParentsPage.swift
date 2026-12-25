@@ -1,3 +1,4 @@
+import NessieFamilyUI
 import NessieUI
 import SwiftUI
 
@@ -46,41 +47,45 @@ struct FamilyParentsPage: View {
   @State private var revision = 0
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: { await load() }, content: {
-      NessieLoadState(phase, skeleton: .list, retry: { revision += 1 }, content: { loaded in
-        Text(familyText("parents.subtitle")).nessieText(.label, .inkMuted).nessiePageMargin()
-        NessieSection(familyText("parents.children.title"), footer: familyText("parents.children.told")) {
-          if loaded.children.isEmpty {
-            Text(familyText("parents.children.empty")).nessieText(.body, .inkMuted).familyCardBlock()
-          }
-          ForEach(loaded.children) { child in
-            NessieListRow(
-              child.member.name, subtitle: child.line, meta: child.member.age, leading: .avatar(child.member.avatar),
-              accessory: child.unchecked
-                ? .pill(familyText("parents.children.unchecked"), tone: .warning) : .chevron
-            ) { navigate(FamilyRoute.child(child.member.userID)) }
-          }
+    FamilyScreen(
+      familyText("parents.title"), note: familyText("parents.subtitle"), onRefresh: { await load() }
+    ) {
+      FamilyLoad(phase: phase, rows: 5, retry: { revision += 1 }, content: { loaded in
+        FamSection(familyText("parents.children.title")) {
+          if loaded.children.isEmpty { FamQuiet(familyText("parents.children.empty")) }
+          FamRows { ForEach(loaded.children) { row($0) } }
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("family.parents.children")
-        NessieSection {
-          NessieListRow(
+        FamRows {
+          FamRow(
             familyText("parents.links.people"),
-            subtitle: familyText("parents.links.peopleHint", [
+            line: familyText("parents.links.peopleHint", [
               "adults": familyCount("parents.links.adults", loaded.roster.adults.count),
               "children": familyCount("parents.links.children", loaded.roster.children.count)
             ]),
-            leading: .icon(.users, tone: .accent), accessory: .chevron
-          ) { navigate(FamilyRoute.people) }
-          NessieListRow(
-            familyText("parents.links.plan"), subtitle: familyText("parents.links.planHint"),
-            leading: .icon(.credits, tone: .accent), accessory: .chevron
-          ) { navigate(FamilyRoute.plan) }
+            action: { navigate(FamilyRoute.people) }, mark: { FamRowIcon(.users) }, trailing: { FamChevron() })
+          FamRow(
+            familyText("parents.links.plan"), line: familyText("parents.links.planHint"),
+            action: { navigate(FamilyRoute.plan) }, mark: { FamRowIcon(.credits) }, trailing: { FamChevron() })
         }
+        Text(familyText("parents.children.told")).famText(.note, \.inkMuted)
+          .fixedSize(horizontal: false, vertical: true)
       })
-    })
-    .navigationTitle(familyText("parents.title"))
+      .nessiePageMargin()
+    }
     .task(id: revision) { await load() }
+  }
+
+  private func row(_ child: Child) -> some View {
+    let member = child.member
+    return FamRow(
+      member.name, line: familyDetails(member.age, child.line), lines: 2,
+      action: { navigate(FamilyRoute.child(member.userID)) }, mark: { member.avatar.accessibilityHidden(true) },
+      trailing: {
+        if child.unchecked { NessiePill(familyText("parents.children.unchecked"), tone: .warning) }
+        FamChevron()
+      })
   }
 
   @MainActor private func load() async {

@@ -1,12 +1,15 @@
+import NessieFamilyUI
 import NessieUI
 import SwiftUI
 
 /// The native Nessie Family host on iOS. Routes every family address to its SwiftUI screen, built
-/// from `NessieUI` components in the family's colours and tied to the family's grant.
+/// from the family's design system (`NessieFamilyUI`) and tied to the family's grant.
 struct FamilyPage: View {
   @EnvironmentObject private var palette: ChatPalette
   @ObservedObject var api: ChatAPI
   let path: String
+  /// The first screen of its section.
+  var isRoot = false
   let action: ChatAction
 
   var body: some View {
@@ -23,6 +26,7 @@ struct FamilyPage: View {
     .tint(palette.link)
     .familyAppearance(palette)
     .environment(\.chatAPI, api)
+    .environment(\.familyRoot, isRoot)
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("nessie.native.family")
   }
@@ -82,7 +86,16 @@ struct FamilyPage: View {
   }
 }
 
-/// A plain line under a control: what was refused, in the family's words.
+/// What was refused, in the family's words, under the control that asked.
+struct FamilyRefusal: View {
+  let text: String
+
+  init(_ text: String) { self.text = text }
+
+  var body: some View { Text(text).famText(.note, \.danger).fixedSize(horizontal: false, vertical: true) }
+}
+
+/// The same as a notice of its own, among shared components.
 struct FamilyRefusalLine: View {
   let text: String
   /// It stands inside a section card, where a row would.
@@ -102,7 +115,7 @@ extension View {
   /// card's edges as a row is. A section sets its children flush, as rows want.
   func familyCardBlock() -> some View {
     frame(maxWidth: .infinity, alignment: .leading)
-      .padding(.horizontal, NessieSpace.s16)
+      .nessiePageMargin()
       .padding(.vertical, NessieSpace.s12)
   }
 }

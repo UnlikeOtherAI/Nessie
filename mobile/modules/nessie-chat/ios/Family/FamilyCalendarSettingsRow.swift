@@ -1,3 +1,4 @@
+import NessieFamilyUI
 import NessieUI
 import SwiftUI
 
@@ -34,12 +35,9 @@ struct FamilyCalendarSettingsRow: View {
     if !connections.isEmpty || offersCalendar {
       // An account that cannot be read mends itself; one that waits for its owner says so.
       let needsOwner = connections.contains { !["connected", "unavailable"].contains($0["state"].text) }
-      NessieSection {
-        NessieListRow(
-          familyText(needsOwner ? "calendar.settings.attention" : "calendar.settings.open"), subtitle: line,
-          leading: .icon(needsOwner ? .warning : .settings, tone: needsOwner ? .warning : .neutral),
-          accessory: .chevron, subtitleLines: 3, action: open)
-      }
+      FamRow(
+        familyText(needsOwner ? "calendar.settings.attention" : "calendar.settings.open"), line: line, lines: 3,
+        action: open, mark: { FamRowIcon(needsOwner ? .warning : .settings) }, trailing: { FamChevron() })
     }
   }
 }

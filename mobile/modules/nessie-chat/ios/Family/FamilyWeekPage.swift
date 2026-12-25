@@ -1,11 +1,12 @@
+import NessieFamilyUI
 import NessieUI
 import SwiftUI
 
 /// The family's next seven days on one screen (docs/plans/2026-12-22-family-redesign/calendar.md):
 /// the family's own calendar, each person's connected calendar as far as they show the family,
-/// and the family's dated to-dos, from today (`GET /api/v1/comms/calendar/team-week`). A strip of
-/// the days, names to choose whose week, one list, and a line that says when it was last checked
-/// and what it covers. A child's screen is "My week": what is theirs and the whole family's, with
+/// and the family's dated to-dos, from today (`GET /api/v1/comms/calendar/team-week`). Names to
+/// choose whose week, a strip of the days, the day against the clock (a tablet's whole week), and
+/// a line that says when it was last checked and what it covers. A child's screen is "My week": what is theirs and the whole family's, with
 /// nobody else to choose. An entry opens; the family's own can be changed and removed.
 struct FamilyWeekPage: View {
   let api: ChatAPI
@@ -26,12 +27,6 @@ struct FamilyWeekPage: View {
     let checkedAt: Date
   }
 
-  /// A place in the list the screen is asked to show; the count lets the same one be asked twice.
-  private struct Shown: Equatable {
-    var anchor = ""
-    var count = 0
-  }
-
   @Environment(\.horizontalSizeClass) private var widthClass
   @Environment(\.scenePhase) private var scenePhase
   @State private var today: Date
@@ -39,8 +34,8 @@ struct FamilyWeekPage: View {
   @State private var offset: Int
   /// Whose week: never remembered, so the screen always opens on everyone.
   @State private var chosen: String?
+  /// The day in hand: a phone shows it alone, a week draws it wider.
   @State private var selected: String
-  @State private var shown = Shown()
   @State private var phase: NessieLoadPhase<Loaded> = .loading
   @State private var revision = 0
   /// The last check did not get through; the days shown are the ones before it.
@@ -50,9 +45,9 @@ struct FamilyWeekPage: View {
   @State private var offersCalendar: Bool?
   @State private var target: FamilyEntryTarget?
   @State private var facts: FamilyWeekEntry?
-  /// The entry just added, marked in the list until the next press.
+  /// The entry just added, marked until the next press.
   @State private var added: ChatValue?
-  /// The added entry the list has already gone to.
+  /// The added entry the screen has already gone to.
   @State private var shownAdded: String?
   @State private var toast: NessieToast?
   @State private var askedCleared = false
@@ -107,28 +102,15 @@ struct FamilyWeekPage: View {
   }
 
   var body: some View {
-    ScrollViewReader { proxy in
-      NessieScreen(surface: .grouped, width: wide ? .full : .readable, onRefresh: { await load() }, content: {
-        FamilyWeekRange(start: start, moveBy: { move(to: offset + $0) }, jump: { day in
-          move(to: Self.days(from: today, to: FamilyDay.startOfDay(day)))
-        })
-        NessieLoadState(phase, skeleton: .list, retry: { revision += 1 }, content: { week($0) })
-      })
-      .onChange(of: shown) { _, asked in
-        withAnimation { proxy.scrollTo(asked.anchor, anchor: .top) }
+    FamilyScreen(title, width: .full, spacing: FamSpace.pad, onRefresh: { await load() }, actions: {
+      FamilyHeaderAction(familyText("calendar.entry.open")) { add(FamilyDay.date(of: selected) ?? start) }
+    }, content: {
+      if let people = loaded?.people, !child, people.count > 1 {
+        FamilyWhoseWeek(people: people, chosen: chosen, choose: choose)
       }
-    }
-    .navigationTitle(title)
-    .toolbar {
-      ToolbarItemGroup(placement: .topBarTrailing) {
-        if offset != 0 {
-          NessieButton(familyText("calendar.today"), variant: .plain, size: .compact) { move(to: 0) }
-        }
-        NessieIconButton(.plus, label: familyText("calendar.entry.open"), variant: .plain, size: .compact) {
-          add(start)
-        }
-      }
-    }
+      strip.nessiePageMargin()
+      FamilyLoad(phase: phase, rows: 6, retry: { revision += 1 }, content: { week($0) }).nessiePageMargin()
+    })
     .sheet(item: $target, onDismiss: clearAsked) { target in
       FamilyCalendarEntrySheet(
         api: api, target: target, familyCalendar: loaded.flatMap { FamilyWeek.familyCalendar($0.week) },
@@ -155,35 +137,40 @@ struct FamilyWeekPage: View {
 
   // MARK: - The seven days
 
-  @ViewBuilder private func week(_ loaded: Loaded) -> some View {
-    let days = loaded.days.map { $0.shown(for: who) }
-    NessieTabStrip(
-      selection: Binding(
-        get: { selected },
-        set: {
-          settle()
-          show($0)
-        }),
-      tabs: days.map { NessieTab($0.id, FamilyDay.weekdayAndDay($0.date), count: $0.entries.count) })
-      .accessibilityElement(children: .contain)
-      .accessibilityLabel(familyText("calendar.weekStrip"))
-    if !child, loaded.people.count > 1 {
-      FamilyWhoseWeek(people: loaded.people, chosen: chosen, choose: choose)
-    }
-    FamilyWeekFreshness(
-      week: loaded.week, checkedAt: loaded.checkedAt, failed: checkFailed, checking: checking
-    ) { revision += 1 }
-    FamilyWeekAgenda(
-      groups: groups(days), faces: loaded.faces, who: who, child: child, today: today,
-      marked: added.map { "entry:" + $0.id }, wide: wide, add: add, open: open)
-    if !viewer.supervised {
-      FamilyCalendarSettingsRow(week: loaded.week, offersCalendar: offersCalendar == true, open: openSettings)
-    }
+  /// The seven days as they are known: with nothing on them until they have been read.
+  private var days: [FamilyWeekDay] {
+    loaded?.days.map { $0.shown(for: who) }
+      ?? (0..<7).map { FamilyWeekDay(date: FamilyDay.adding(days: $0, to: start), entries: []) }
   }
 
-  /// Today and tomorrow always have a heading, so an empty one still says so.
-  private func groups(_ days: [FamilyWeekDay]) -> [FamilyDayGroup] {
-    FamilyWeek.groups(days, alwaysOpen: [FamilyDay.key(today), FamilyDay.key(FamilyDay.adding(days: 1, to: today))])
+  private var strip: some View {
+    let isHome = offset == 0 && selected == FamilyDay.key(today)
+    return FamilyWeekStrip(
+      days: days, faces: loaded?.faces ?? [:], today: today, chosen: wide ? nil : selected,
+      choose: {
+        settle()
+        selected = $0
+      },
+      moveBy: { move(to: offset + $0) },
+      jump: { move(to: Self.days(from: today, to: FamilyDay.startOfDay($0))) },
+      backToToday: isHome ? nil : { move(to: 0) })
+  }
+
+  private func week(_ loaded: Loaded) -> some View {
+    let days = self.days
+    return VStack(alignment: .leading, spacing: FamSpace.section) {
+      FamilyWeekHours(
+        days: wide ? days : days.filter { $0.id == selected }, faces: loaded.faces, who: who, child: child,
+        today: today, marked: added.map { "entry:" + $0.id }, wide: selected, add: add, open: open)
+      VStack(alignment: .leading, spacing: FamSpace.inner) {
+        FamilyWeekFreshness(
+          week: loaded.week, checkedAt: loaded.checkedAt, failed: checkFailed, checking: checking
+        ) { revision += 1 }
+        if !viewer.supervised {
+          FamilyCalendarSettingsRow(week: loaded.week, offersCalendar: offersCalendar == true, open: openSettings)
+        }
+      }
+    }
   }
 
   // MARK: - Presses
@@ -196,26 +183,17 @@ struct FamilyWeekPage: View {
 
   private func move(to next: Int) {
     settle()
+    selected = FamilyDay.key(FamilyDay.adding(days: next, to: today))
     guard next != offset else { return }
     // Other days' entries are never drawn under these dates.
     phase = .loading
     checkFailed = false
     offset = next
-    selected = FamilyDay.key(FamilyDay.adding(days: next, to: today))
   }
 
   private func choose(_ person: String?) {
     settle()
     chosen = person
-  }
-
-  /// Takes the list to a day: its section, or its place in a line of empty days.
-  private func show(_ day: String) {
-    selected = day
-    guard let loaded,
-      let anchor = groups(loaded.days.map { $0.shown(for: who) }).first(where: { $0.holds(day) })?.id
-    else { return }
-    shown = Shown(anchor: anchor, count: shown.count + 1)
   }
 
   private func add(_ day: Date) {
@@ -343,11 +321,11 @@ struct FamilyWeekPage: View {
     }
   }
 
-  /// A new entry: the list goes to its day once the days that hold it have been read.
+  /// A new entry: the screen goes to its day once the days that hold it have been read.
   private func showAdded() {
     guard let added, shownAdded != added.id, let instant = FamilyDay.instant(added["start"].text)
     else { return }
     shownAdded = added.id
-    show(FamilyDay.key(instant))
+    selected = FamilyDay.key(instant)
   }
 }

@@ -87,22 +87,26 @@ struct FamilyChildChatPage: View {
       } ?? ""
       NessieMessageRow(
         author: author, time: time,
-        avatar: NessieAvatar(name: author, icon: helper ? .bot : nil, size: .sm)
+        avatar: NessieAvatar(name: author, icon: helper ? .bot : nil, size: .sm), side: .theirs(named: true)
       ) {
-        if message["restricted"].yes {
-          Text(L("Restricted message")).nessieText(.body, .inkMuted)
-        } else if !message["deletedAt"].isNull {
-          Text(L("Message deleted")).nessieText(.body, .inkMuted)
-        } else {
-          NessieRichText(attributed: AttributedString(NessieRichMarkdown(chatMessageText(message)).rendered))
-            .textSelection(.enabled)
-          if message["attachmentCount"].count >= 1 {
-            FamilyChildChatFiles(api: api, base: base, messageID: message.id, opener: opener) {
-              refusal = familyText("shell.supervision.reader.loadFailed")
-            }
+        NessieBubble(isMine: false) { words(message) }
+        if message["attachmentCount"].count >= 1, message["deletedAt"].isNull, !message["restricted"].yes {
+          FamilyChildChatFiles(api: api, base: base, messageID: message.id, opener: opener) {
+            refusal = familyText("shell.supervision.reader.loadFailed")
           }
         }
       }
+    }
+  }
+
+  @ViewBuilder private func words(_ message: ChatValue) -> some View {
+    if message["restricted"].yes {
+      Text(L("Restricted message")).nessieText(.body, .inkMuted)
+    } else if !message["deletedAt"].isNull {
+      Text(L("Message deleted")).nessieText(.body, .inkMuted)
+    } else {
+      NessieRichText(attributed: AttributedString(NessieRichMarkdown(chatMessageText(message)).rendered))
+        .textSelection(.enabled)
     }
   }
 

@@ -1,4 +1,5 @@
 import Combine
+import NessieFamilyUI
 import NessieUI
 import SwiftUI
 import UIKit
@@ -17,36 +18,49 @@ final class FamilyShellController: UIViewController, UINavigationControllerDeleg
   private var shown: UINavigationController?
   private let bar: UIHostingController<AnyView>
   private let column: UIHostingController<AnyView>
-  private let barFloor = UIView()
+  private var barFloor: CGFloat = 0
+  private var columnNarrow = false
   private var wide = false
   private var barHidden = false
   private var waiting: Task<Void, Never>?
   private var watching: AnyCancellable?
-  private static let columnWidth: CGFloat = 288
+  /// Everybody's colour, by the name they are shown under, once it has been read.
+  private let coloured: ([String: FamPersonColour]) -> Void
+  /// Under this much room the column keeps its icons alone, so a week still has seven columns.
+  private static let narrowBelow: CGFloat = 1000
+  private static let narrowColumn: CGFloat = 76
 
-  init(session: FamilySession, api: ChatAPI, viewer: FamilyViewer, palette: ChatPalette) {
+  init(
+    session: FamilySession, api: ChatAPI, viewer: FamilyViewer, palette: ChatPalette,
+    coloured: @escaping ([String: FamPersonColour]) -> Void
+  ) {
     self.session = session
     self.api = api
     self.viewer = viewer
     self.palette = palette
+    self.coloured = coloured
     let chrome = FamilyChrome(menu: FamilyMenu.of(viewer, keepsSafe: false))
-    chrome.name = session.account["user"]["displayName"].text
+    chrome.me = FamPerson(id: viewer.userID, name: session.account["user"]["displayName"].text, colour: .family)
     self.chrome = chrome
-    bar = UIHostingController(
-      rootView: AnyView(LocalizedChatRoot(palette: palette, content: FamilyTabBar(chrome: chrome))))
-    column = UIHostingController(
-      rootView: AnyView(LocalizedChatRoot(palette: palette, content: FamilySideColumn(chrome: chrome))))
+    bar = UIHostingController(rootView: Self.barView(chrome, palette, floor: 0))
+    column = UIHostingController(rootView: Self.columnView(chrome, palette, isNarrow: false))
     super.init(nibName: nil, bundle: nil)
     chrome.select = { [weak self] tab in self?.select(tab, userAsked: true) }
   }
 
   @MainActor required dynamic init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
+  private static func barView(_ chrome: FamilyChrome, _ palette: ChatPalette, floor: CGFloat) -> AnyView {
+    AnyView(LocalizedChatRoot(palette: palette, content: FamilyTabBar(chrome: chrome, floor: floor)))
+  }
+
+  private static func columnView(_ chrome: FamilyChrome, _ palette: ChatPalette, isNarrow: Bool) -> AnyView {
+    AnyView(LocalizedChatRoot(palette: palette, content: FamilySideColumn(chrome: chrome, isNarrow: isNarrow)))
+  }
+
   override func viewDidLoad() {
     super.viewDidLoad()
     view.backgroundColor = UIColor(palette.surface)
-    barFloor.backgroundColor = UIColor(palette.surface)
-    view.addSubview(barFloor)
     for chromeHost in [bar, column] {
       addChild(chromeHost)
       chromeHost.view.backgroundColor = .clear
@@ -73,22 +87,32 @@ final class FamilyShellController: UIViewController, UINavigationControllerDeleg
       reshape()
     }
     let bounds = view.bounds
-    let barHeight = bar.sizeThatFits(in: CGSize(width: bounds.width, height: 200)).height
     let floor = view.safeAreaInsets.bottom
+    // The bar draws its own ground under the home indicator, so the screen shows through it whole.
+    if barFloor != floor {
+      barFloor = floor
+      bar.rootView = Self.barView(chrome, palette, floor: floor)
+    }
+    let narrow = bounds.width < Self.narrowBelow
+    if columnNarrow != narrow {
+      columnNarrow = narrow
+      column.rootView = Self.columnView(chrome, palette, isNarrow: narrow)
+    }
     column.view.isHidden = !wide
     bar.view.isHidden = wide
-    barFloor.isHidden = wide
     if wide {
-      column.view.frame = CGRect(x: 0, y: 0, width: Self.columnWidth, height: bounds.height)
-      shown?.view.frame = CGRect(
-        x: Self.columnWidth, y: 0, width: bounds.width - Self.columnWidth, height: bounds.height)
+      // A child's column is wider, as everything written in it is larger.
+      let columnWidth = narrow ? Self.narrowColumn : FamSize.sidebar + (palette.famView.scale - 1) * 100
+      column.view.frame = CGRect(x: 0, y: 0, width: columnWidth, height: bounds.height)
+      shown?.view.frame = CGRect(x: columnWidth, y: 0, width: bounds.width - columnWidth, height: bounds.height)
       shown?.additionalSafeAreaInsets = .zero
     } else {
-      let drop = barHidden ? barHeight + floor : 0
-      bar.view.frame = CGRect(x: 0, y: bounds.height - floor - barHeight + drop, width: bounds.width, height: barHeight)
-      barFloor.frame = CGRect(x: 0, y: bounds.height - floor + drop, width: bounds.width, height: floor)
+      let height = bar.sizeThatFits(in: CGSize(width: bounds.width, height: 200)).height
+      bar.view.frame = CGRect(
+        x: 0, y: bounds.height - (barHidden ? 0 : height), width: bounds.width, height: height)
       shown?.view.frame = bounds
-      shown?.additionalSafeAreaInsets = UIEdgeInsets(top: 0, left: 0, bottom: barHidden ? 0 : barHeight, right: 0)
+      shown?.additionalSafeAreaInsets = UIEdgeInsets(
+        top: 0, left: 0, bottom: barHidden ? 0 : height - floor, right: 0)
     }
   }
 
@@ -104,7 +128,6 @@ final class FamilyShellController: UIViewController, UINavigationControllerDeleg
 
   private func repaint() {
     view.backgroundColor = UIColor(palette.surface)
-    barFloor.backgroundColor = UIColor(palette.surface)
     for stack in stacks.values {
       FamilyAppearance.dress(stack.navigationBar, palette: palette)
       stack.overrideUserInterfaceStyle = palette.contentScheme == .dark ? .dark : .light
@@ -161,8 +184,11 @@ final class FamilyShellController: UIViewController, UINavigationControllerDeleg
   }
 
   private func makeStack(_ tab: FamilyTab) -> UINavigationController {
-    let stack = UINavigationController(rootViewController: screen(tab.path))
+    let root = screen(tab.path)
+    (root as? ChatScreenController)?.isFamilyRoot = true
+    let stack = UINavigationController(rootViewController: root)
     stack.delegate = self
+    stack.setNavigationBarHidden(true, animated: false)
     FamilyAppearance.dress(stack.navigationBar, palette: palette)
     stack.overrideUserInterfaceStyle = palette.contentScheme == .dark ? .dark : .light
     return stack
@@ -225,6 +251,9 @@ final class FamilyShellController: UIViewController, UINavigationControllerDeleg
   func navigationController(
     _ navigationController: UINavigationController, willShow viewController: UIViewController, animated: Bool
   ) {
+    // A section's first screen draws its own title; what is opened from it has the bar and Back.
+    navigationController.setNavigationBarHidden(
+      viewController === navigationController.viewControllers.first, animated: animated)
     guard navigationController === shown else { return }
     let hidden = coversBar(navigationController)
     guard hidden != barHidden else { return }
@@ -239,12 +268,22 @@ final class FamilyShellController: UIViewController, UINavigationControllerDeleg
 
   /// The counts on Home and Chat, read again every half minute and whenever the person moves.
   private func watch() async {
+    await readPeople()
     let keepsSafe = await FamilySafeAccess.keeps(api, viewer: viewer)
     let menu = FamilyMenu.of(viewer, keepsSafe: keepsSafe)
     if menu != chrome.menu { chrome.menu = menu }
     while !Task.isCancelled {
       await readWaiting()
       try? await Task.sleep(for: .seconds(30))
+    }
+  }
+
+  /// Everybody's colour, for every screen, and the person's own at the foot of the column.
+  private func readPeople() async {
+    guard let users = try? await api.get("/api/v1/tasks/assignees").items, api.isActive else { return }
+    coloured(FamilyColours.byName(users))
+    if let me = chrome.me, let colour = FamilyColours.of(users)[viewer.userID] {
+      chrome.me = FamPerson(id: me.id, name: me.name, colour: colour, picture: me.picture)
     }
   }
 

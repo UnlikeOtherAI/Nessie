@@ -169,6 +169,7 @@ export const icons = {
   share: { sf: 'square.and.arrow.up', material: 'share' },
   shieldAlert: { sf: 'exclamationmark.shield', material: 'gpp-maybe' },
   shieldCheck: { sf: 'checkmark.shield', material: 'verified-user' },
+  shoppingBasket: { sf: 'basket', material: 'shopping-basket' },
   signOut: { sf: 'rectangle.portrait.and.arrow.right', material: 'logout' },
   sliders: { sf: 'slider.horizontal.3', material: 'tune' },
   smile: { sf: 'face.smiling', material: 'mood' },

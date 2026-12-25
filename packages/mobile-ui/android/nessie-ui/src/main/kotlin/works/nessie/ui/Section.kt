@@ -86,7 +86,9 @@ fun NessieSectionHeader(
         }
     }
     Row(
-        modifier.fillMaxWidth().padding(horizontal = NessieSpace.s16),
+        modifier.fillMaxWidth()
+            .padding(horizontal = look.margin)
+            .padding(top = if (look.isOpen) NessieSpace.s12 else NessieSpace.s0),
         horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -111,16 +113,23 @@ enum class NessieSectionStyle { Grouped, Plain }
  * A child that draws nothing takes no hairline.
  */
 @Composable
-internal fun DividedColumn(modifier: Modifier, inset: Dp, color: Color, content: @Composable () -> Unit) {
+internal fun DividedColumn(
+    modifier: Modifier,
+    inset: Dp,
+    color: Color,
+    insetEnd: Dp = NessieSpace.s0,
+    content: @Composable () -> Unit,
+) {
     val breaks = remember { mutableStateOf(IntArray(0)) }
     Layout(
         content = content,
         modifier = modifier.drawBehind {
             val thickness = NessieSize.borderWidth.toPx()
             val start = inset.toPx()
-            val left = if (layoutDirection == LayoutDirection.Ltr) start else 0f
+            val end = insetEnd.toPx()
+            val left = if (layoutDirection == LayoutDirection.Ltr) start else end
             for (top in breaks.value) {
-                drawRect(color, Offset(left, top.toFloat()), Size(size.width - start, thickness))
+                drawRect(color, Offset(left, top.toFloat()), Size(size.width - start - end, thickness))
             }
         },
     ) { measurables, constraints ->
@@ -160,17 +169,20 @@ fun NessieSection(
     content: @Composable () -> Unit,
 ) {
     val palette = LocalNessiePalette.current
-    val grouped = style == NessieSectionStyle.Grouped
+    // On a card of its own; otherwise on the page.
+    val grouped = style == NessieSectionStyle.Grouped && !look.isOpen
     val raised = grouped && LocalNessieScreenSurface.current == NessieScreenSurface.Plain
+    val margin = look.margin
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(NessieSpace.s4)) {
         if (title != null) NessieSectionHeader(title)
         DividedColumn(
             Modifier
                 .padding(horizontal = if (grouped) NessieSpace.s16 else NessieSpace.s0)
                 .fillMaxWidth()
-                .clip(if (grouped) RoundedCornerShape(NessieRadius.lg) else RectangleShape)
+                .clip(if (grouped) RoundedCornerShape(look.cardRadius) else RectangleShape)
                 .background(if (raised) palette.surfaceRaised else palette.surface),
-            inset = NessieSpace.s16,
+            inset = margin,
+            insetEnd = if (look.isOpen) margin else NessieSpace.s0,
             color = palette.divider,
             content = content,
         )
@@ -178,8 +190,8 @@ fun NessieSection(
             NessieText(
                 footer,
                 Modifier.padding(
-                    start = if (grouped) NessieSpace.s32 else NessieSpace.s16,
-                    end = if (grouped) NessieSpace.s32 else NessieSpace.s16,
+                    start = if (grouped) NessieSpace.s32 else margin,
+                    end = if (grouped) NessieSpace.s32 else margin,
                     top = NessieSpace.s2,
                 ),
                 role = NessieTextRole.Footnote,

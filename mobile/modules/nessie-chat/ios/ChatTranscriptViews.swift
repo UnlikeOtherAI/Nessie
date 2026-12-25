@@ -225,9 +225,13 @@ struct ChatThinkingBubble: View {
         }
       }
     }
-    .padding(.leading, 10).padding(.vertical, 6)
-    .overlay(RoundedRectangle(cornerRadius: 12)
-      .strokeBorder(palette.divider, style: StrokeStyle(lineWidth: 1, dash: [4])))
+    .padding(.leading, palette.bubbles ? 6 : 10).padding(.vertical, 6)
+    .overlay {
+      if !palette.bubbles {
+        RoundedRectangle(cornerRadius: 12)
+          .strokeBorder(palette.divider, style: StrokeStyle(lineWidth: 1, dash: [4]))
+      }
+    }
     .padding(.horizontal, 14).padding(.vertical, 4)
   }
 }
@@ -240,7 +244,17 @@ struct ChatStreamingRow: View {
   let identity: ChatIdentity
   let mentions: ChatMentions
 
-  var body: some View {
+  @ViewBuilder var body: some View {
+    if palette.bubbles {
+      NessieBubble(isMine: false) { ChatMarkdown(text: run.text, mentions: mentions) }
+        .accessibilityElement(children: .contain).accessibilityLabel(identity.name)
+        .nessiePageMargin().padding(.vertical, 6).frame(maxWidth: .infinity, alignment: .leading)
+    } else {
+      row
+    }
+  }
+
+  private var row: some View {
     HStack(alignment: .top, spacing: 10) {
       ChatAuthorAvatar(api: api, identity: identity, size: 34)
       VStack(alignment: .leading, spacing: 5) {

@@ -39,7 +39,7 @@ fun NessieRowLayout(
         modifier
             .fillMaxWidth()
             .heightIn(min = NessieSize.rowMinHeight)
-            .padding(horizontal = NessieSpace.s16, vertical = NessieSpace.s8),
+            .padding(horizontal = look.margin, vertical = NessieSpace.s8),
         horizontalArrangement = Arrangement.spacedBy(NessieSpace.s12),
         verticalAlignment = Alignment.CenterVertically,
     ) {

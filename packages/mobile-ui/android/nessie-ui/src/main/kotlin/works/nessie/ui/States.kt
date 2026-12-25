@@ -401,7 +401,7 @@ fun NessieToastHost(toast: NessieToast?, onDismiss: () -> Unit, modifier: Modifi
         delay(toast.seconds * MILLIS_PER_SECOND)
         dismiss()
     }
-    val shape = RoundedCornerShape(NessieRadius.lg)
+    val shape = RoundedCornerShape(look.cardRadius)
     Row(
         modifier
             .padding(NessieSpace.s16)

@@ -272,7 +272,7 @@ fun NessieComposer(
                 onValueChange = onValueChange,
                 readOnly = isBusy,
                 modifier = Modifier.weight(1f),
-                textStyle = NessieTextRole.Body.style.copy(color = palette.ink),
+                textStyle = nessieTextStyle(NessieTextRole.Body).copy(color = palette.ink),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 maxLines = COMPOSER_LINES,
                 cursorBrush = SolidColor(palette.link),

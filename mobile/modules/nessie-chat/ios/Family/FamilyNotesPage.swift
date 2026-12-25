@@ -1,3 +1,4 @@
+import NessieFamilyUI
 import NessieUI
 import SwiftUI
 
@@ -85,32 +86,14 @@ struct FamilyNotesPage: View {
   }
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: { await load() }, content: {
-      NessieLoadState(phase, skeleton: .list, retry: { revision += 1 }, content: { loaded in
-        NessieSearchField(text: $query, placeholder: familyText("notes.search.placeholder"))
-          .accessibilityLabel(familyText("notes.search.label"))
-          .nessiePageMargin()
-        if let refusal { FamilyRefusalLine(text: refusal) }
-        let family = loaded.family.filter { FamilyNotes.matches($0, query) }
-        let mine = loaded.mine.filter { FamilyNotes.matches($0, query) }
-        let searching = !query.trimmingCharacters(in: .whitespaces).isEmpty
-        if searching, family.isEmpty, mine.isEmpty {
-          Text(familyText("notes.search.none")).nessieText(.body, .inkMuted).nessiePageMargin()
-        } else {
-          if loaded.spaces.family != nil, !searching || !family.isEmpty { shelf(.family, family) }
-          if !searching || !mine.isEmpty { shelf(.mine, mine) }
-        }
-      })
-    })
-    .navigationTitle(familyText("notes.title"))
-    .toolbar {
-      ToolbarItem(placement: .topBarTrailing) {
-        NessieIconButton(.plus, label: familyText("notes.newNote"), variant: .plain, size: .compact) {
+    FamilyScreen(
+      familyText("notes.title"), onRefresh: { await load() },
+      actions: {
+        FamilyHeaderAction(familyText("notes.newNote")) {
           if loaded?.spaces.family == nil { make(.mine) } else { choosing = true }
         }
         .disabled(making || loaded == nil)
-      }
-    }
+      }, content: { FamilyLoad(phase: phase, rows: 6, retry: { revision += 1 }, content: shelves).nessiePageMargin() })
     .nessieActions(
       familyText("notes.new.title"), isPresented: $choosing,
       items: [
@@ -121,20 +104,40 @@ struct FamilyNotesPage: View {
     .task(id: revision) { await load() }
   }
 
+  @ViewBuilder private func shelves(_ loaded: Loaded) -> some View {
+    FamField(
+      familyText("notes.search.placeholder"), text: $query, label: familyText("notes.search.label"), icon: .search,
+      submit: .search)
+    if let refusal { FamilyRefusal(refusal) }
+    let family = loaded.family.filter { FamilyNotes.matches($0, query) }
+    let mine = loaded.mine.filter { FamilyNotes.matches($0, query) }
+    let searching = !query.trimmingCharacters(in: .whitespaces).isEmpty
+    if searching, family.isEmpty, mine.isEmpty {
+      FamQuiet(familyText("notes.search.none"))
+    } else {
+      if loaded.spaces.family != nil, !searching || !family.isEmpty { shelf(.family, family) }
+      if !searching || !mine.isEmpty { shelf(.mine, mine) }
+    }
+  }
+
   private func shelf(_ shelf: FamilyNotes.Shelf, _ notes: [ChatValue]) -> some View {
     let key = "notes.shelf." + shelf.rawValue
-    return NessieSection(familyText(key + ".title"), footer: familyText(key + ".who")) {
-      if notes.isEmpty {
-        Text(familyText(key + ".empty")).nessieText(.body, .inkMuted).familyCardBlock()
-      }
-      ForEach(notes, id: \.id) { note in
-        let title = note["title"].text
-        NessieListRow(
-          title.isEmpty ? familyText("notes.untitled") : title,
-          subtitle: note["summary"].text.isEmpty ? nil : note["summary"].text,
-          meta: FamilyNotes.changed(note["updatedAt"].text), leading: .icon(.note, tone: .neutral),
-          accessory: .chevron, titleLines: 1, subtitleLines: 2
-        ) { navigate(FamilyRoute.note(note.id)) }
+    return FamSection(familyText(key + ".title")) {
+      Text(familyText(key + ".who")).famText(.note, \.inkMuted)
+      if notes.isEmpty { FamQuiet(familyText(key + ".empty")).padding(.top, FamSpace.small) }
+      FamRows {
+        ForEach(notes, id: \.id) { note in
+          let title = note["title"].text
+          FamRow(
+            title.isEmpty ? familyText("notes.untitled") : title,
+            line: note["summary"].text, action: { navigate(FamilyRoute.note(note.id)) },
+            mark: { FamRowIcon(.note) },
+            trailing: {
+              if let changed = FamilyNotes.changed(note["updatedAt"].text) {
+                Text(changed).famText(.small, \.inkMuted).multilineTextAlignment(.trailing).frame(maxWidth: 110)
+              }
+            })
+        }
       }
     }
     .accessibilityElement(children: .contain)

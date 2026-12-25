@@ -40,7 +40,7 @@ internal fun NessieMenuPopover(isOpen: Boolean, sections: List<List<NessieMenuIt
         expanded = isOpen,
         onDismissRequest = onClose,
         modifier = Modifier.widthIn(min = menuWidth),
-        shape = RoundedCornerShape(NessieRadius.lg),
+        shape = RoundedCornerShape(look.cardRadius),
         containerColor = palette.surface,
         tonalElevation = NessieSpace.s0,
         shadowElevation = NessieElevation.Floating.dp,

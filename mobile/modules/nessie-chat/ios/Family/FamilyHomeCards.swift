@@ -1,3 +1,4 @@
+import NessieFamilyUI
 import NessieUI
 import PhotosUI
 import SwiftUI
@@ -14,36 +15,40 @@ struct FamilyHomeCards {
 
   private var limit: Int { FamilyHome.rowLimit(base.viewer.presentation) }
 
+  private func list(_ kind: FamilyList.Kind) -> FamilyList? { base.lists.first { $0.kind == kind } }
+
   @ViewBuilder func card(_ card: FamilyHomeCard) -> some View {
     switch card {
     case .ask: FamilyAskCard(api: api, navigate: navigate)
     case .forYou:
       FamilyForYouCard(
         api: api, model: model, viewer: base.viewer, limit: limit, navigate: navigate, changed: changed)
-    case .childHelpers:
-      FamilyChildHelpersCard(api: api, model: model, young: base.viewer.presentation == .young, navigate: navigate)
-    case .jobs: FamilyJobsCard(api: api, list: model.toDo, viewer: base.viewer, limit: limit)
-    case .today: FamilyTodayCard(model: model, viewer: base.viewer, limit: limit, navigate: navigate)
-    case .helperReplies: FamilyHelperRepliesCard(model: model, navigate: navigate)
-    case .shopping:
-      if let list = base.lists.first(where: { $0.kind == .shopping }) {
-        FamilyHomeListCard(api: api, model: model.shopping, list: list, viewer: base.viewer, navigate: navigate)
+    case .childHelpers: FamilyChildHelpersCard(api: api, model: model, navigate: navigate)
+    case .jobs:
+      if let list = list(.toDo) {
+        FamilyJobsCard(
+          api: api, model: model.toDo, list: list, viewer: base.viewer, limit: limit, navigate: navigate)
       }
-    case .toDo:
-      if let list = base.lists.first(where: { $0.kind == .toDo }) {
-        FamilyHomeListCard(api: api, model: model.toDo, list: list, viewer: base.viewer, navigate: navigate)
+    case .today: FamilyTodayCard(api: api, model: model, viewer: base.viewer, limit: limit, navigate: navigate)
+    case .helperReplies: FamilyHelperRepliesCard(model: model, viewer: base.viewer, navigate: navigate)
+    case .shopping, .toDo:
+      if let list = list(card == .shopping ? .shopping : .toDo) {
+        FamilyHomeListCard(
+          api: api, model: card == .shopping ? model.shopping : model.toDo, list: list, viewer: base.viewer,
+          navigate: navigate)
       }
-    case .children: FamilyChildrenCard(model: model, navigate: navigate)
+    case .children: FamilyChildrenCard(model: model, jobs: model.toDo, colours: base.colours, navigate: navigate)
     case .addShopping:
-      if base.lists.contains(where: { $0.kind == .shopping }) {
-        FamilyAddShoppingCard(api: api, model: model.shopping)
+      if let list = list(.shopping) {
+        FamilyAddShoppingCard(api: api, model: model.shopping, list: list, navigate: navigate)
       }
     }
   }
 }
 
 /// Ask Nessie: one field. What is asked is said in the person's own chat with their Nessie, a
-/// photo with it when they add one, and that chat opens with the answer arriving.
+/// photo with it when they add one, and that chat opens with the answer arriving. The keyboard's
+/// own microphone dictates into it.
 struct FamilyAskCard: View {
   let api: ChatAPI
   let navigate: (String) -> Void
@@ -58,27 +63,25 @@ struct FamilyAskCard: View {
   private var line: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
 
   var body: some View {
-    NessieSection {
-      NessieRowLayout {
-        FamilyHelpers.nessie(.sm)
-      } content: {
-        NessieTextField(familyText("home.ask.placeholder"), text: $text)
-          .submitLabel(.send)
-          .onSubmit(ask)
-          .accessibilityLabel(familyText("home.ask.label"))
-      } trailing: {
-        NessieIconButton(.arrowUp, label: familyText("home.ask.button"), variant: .filled, size: .compact, action: ask)
-          .disabled(busy || (line.isEmpty && photo == nil))
+    VStack(alignment: .leading, spacing: 6) {
+      FamField(
+        familyText("home.ask.placeholder"), text: $text, label: familyText("home.ask.label"), icon: .sparkles,
+        submit: .send, onSubmit: ask
+      ) {
+        FamRoundButton(.camera, label: familyText("home.ask.photo")) { picking = true }.disabled(busy)
+        // The send button comes with something to send: an empty field stays quiet.
+        if !line.isEmpty || photo != nil {
+          FamRoundButton(.arrowUp, label: familyText("home.ask.button"), tone: .action, action: ask).disabled(busy)
+        }
       }
       if let photo {
-        NessieAttachmentPill(
-          name: familyText("home.ask.photoAdded", ["name": photo.name]), icon: .image, onRemove: { self.photo = nil }
-        )
-        .nessiePageMargin()
-      } else {
-        NessieButton(familyText("home.ask.photo"), icon: .camera, variant: .plain, size: .compact) { picking = true }
-          .nessiePageMargin()
+        HStack(spacing: FamSpace.inner) {
+          Text(familyText("home.ask.photoAdded", ["name": photo.name])).famText(.note, \.inkMuted).lineLimit(1)
+          FamLink(familyText("home.ask.photoRemove")) { self.photo = nil }
+        }
+        .padding(.horizontal, FamSpace.pad)
       }
+      if failed { FamilyRefusal(familyText("home.ask.failed")) }
     }
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("family.home.ask")
@@ -88,7 +91,6 @@ struct FamilyAskCard: View {
       picked = nil
       Task { @MainActor in photo = try? await FamilyPhotoFile(selected) }
     }
-    if failed { FamilyRefusalLine(text: familyText("home.ask.failed")) }
   }
 
   private func ask() {
@@ -121,149 +123,44 @@ struct FamilyAskCard: View {
   }
 }
 
-/// For you: what waits on this person and nothing else. That parents set rules for helpers, the
-/// setup steps still to do, and each unread alert with its one action. With nothing waiting the
-/// card is not there.
-struct FamilyForYouCard: View {
-  let api: ChatAPI
-  @ObservedObject var model: FamilyHomeModel
-  let viewer: FamilyViewer
-  let limit: Int
-  let navigate: (String) -> Void
-  let changed: () -> Void
-
-  @State private var all = false
-  @State private var refusal: String?
-
-  private var waiting: [ChatValue] {
-    if case .loaded(let alerts) = model.alerts { return alerts.filter { $0["readAt"].text.isEmpty } }
-    return []
-  }
-
-  private var failed: Bool {
-    if case .failed = model.alerts { return true }
-    return false
-  }
-
-  var body: some View {
-    let waiting = self.waiting
-    let fixed = (model.setupWaiting ? 1 : 0) + (model.rulesNotice ? 1 : 0)
-    if model.rulesNotice {
-      NessieNotice(familyText("home.rules.line"), tone: .info) {
-        NessieButton(familyText("home.rules.dismiss"), size: .compact) { dismissRules() }
-      }
-      .nessiePageMargin()
-    }
-    if model.setupWaiting {
-      NessieNotice(familyText("home.forYou.setup"), tone: .info) {
-        NessieButton(familyText("home.forYou.finish"), variant: .primary, size: .compact) {
-          navigate(FamilyRoute.setup)
-        }
-      }
-      .nessiePageMargin()
-    }
-    if failed || !waiting.isEmpty {
-      let shown = all ? waiting : Array(waiting.prefix(max(1, limit - fixed)))
-      NessieSection(familyText("home.forYou.title")) {
-        if failed {
-          NessieErrorState(familyText("home.card.failed"), layout: .inline) {
-            Task { await model.readForYou(api, viewer: viewer) }
-          }
-        }
-        ForEach(shown, id: \.id) { alert in
-          NessieListRow(
-            describe(alert), subtitle: when(alert), leading: .dot(.accent), accessory: .chevron, titleLines: 3
-          ) { open(alert) }
-        }
-        if waiting.count > shown.count {
-          NessieLink(familyCount("home.forYou.more", waiting.count - shown.count)) { all = true }
-            .familyCardBlock()
-        }
-      }
-      .accessibilityElement(children: .contain)
-      .accessibilityIdentifier("family.home.forYou")
-    }
-    if let refusal { FamilyRefusalLine(text: refusal) }
-  }
-
-  /// A family has jobs, not assigned work: its own words for the two alerts about them.
-  private func describe(_ alert: ChatValue) -> String {
-    switch alert["kind"].text {
-    case "task_assigned":
-      let name = alert["actorDisplayName"].text
-      return name.isEmpty ? familyText("home.forYou.job") : familyText("home.forYou.jobFrom", ["name": name])
-    case "task_due" where !alert["taskId"].text.isEmpty: return familyText("home.forYou.jobDue")
-    default: return ChatAlertsView.describe(alert)
-    }
-  }
-
-  private func when(_ alert: ChatValue) -> String? {
-    FamilyDay.instant(alert["createdAt"].text).map {
-      $0.formatted(.relative(presentation: .named).locale(chatLocale()))
-    }
-  }
-
-  private func open(_ alert: ChatValue) {
-    refusal = nil
-    Task { @MainActor in
-      do {
-        try await api.get("/api/v1/messaging/alerts/read", "POST", ["ids": [alert.id]])
-        guard api.isActive else { return }
-        if case .loaded(let alerts) = model.alerts { model.alerts = .loaded(alerts.filter { $0.id != alert.id }) }
-        changed()
-      } catch {
-        guard api.isActive else { return }
-        refusal = familyText("home.forYou.readFailed")
-      }
-    }
-    if let work = ChatAlertRoute.destination(alert), let family = FamilyAddresses.family(work) {
-      navigate(family)
-    }
-  }
-
-  private func dismissRules() {
-    model.rulesNotice = false
-    Task {
-      let read = try? await FamilySettings.read(api, ["person.dismissedNotices"])
-      let known = (read?["person.dismissedNotices"] ?? .null)["notices"].items.map(\.text)
-        .filter { $0 != FamilyHome.rulesNotice }
-      let kept = Array((known + [FamilyHome.rulesNotice]).suffix(32))
-      try? await FamilySettings.write(api, "person.dismissedNotices", ["notices": kept])
-    }
-  }
-}
-
-/// A child's helpers, each one tap from its chat, and Nessie for anything else.
+/// A child's helpers, each a tile one tap from its chat, and Nessie for anything else. Outside the
+/// hours a parent set the tiles stay and say when helpers are back.
 struct FamilyChildHelpersCard: View {
   let api: ChatAPI
   @ObservedObject var model: FamilyHomeModel
-  /// A young child's rows are larger.
-  let young: Bool
   let navigate: (String) -> Void
 
+  @Environment(\.famView) private var view
   @State private var opening: String?
   @State private var refusal: String?
 
+  /// A young child's tile is the portrait and the name alone.
+  private func job(_ words: String) -> String? { view == .young ? nil : words }
+
   var body: some View {
-    NessieSection(familyText("home.childHelpers.title"), footer: model.asleep) {
-      NessieLoadState(model.doors, skeleton: .list, retry: { Task { await model.readDoors(api) } }, content: { doors in
-        ForEach(doors) { door in
-          NessieListRow(
-            door.helper.name, subtitle: door.helper.job, leading: .avatar(door.helper.avatar(young ? .xl : .lg)),
-            accessory: .chevron
-          ) { open(door) }
-          .disabled(opening != nil)
+    FamSection(familyText("home.childHelpers.title")) {
+      if let asleep = model.asleep {
+        FamNotice(asleep, icon: .moon, tone: .info).padding(.bottom, 6)
+      }
+      FamilyLoad(phase: model.doors, retry: { Task { await model.readDoors(api) } }, content: { doors in
+        FamHelperGrid {
+          ForEach(doors) { door in
+            FamHelperTile(
+              door.helper.name, job: job(door.helper.job), portrait: door.helper.key.flatMap(FamilyArt.helper)
+            ) { open(door) }
+          }
+          FamHelperTile(
+            familyText("chat.nessie"), job: job(familyText("home.childHelpers.nessie")),
+            portrait: FamilyArt.helper("nessie")
+          ) { openNessie() }
         }
-        NessieListRow(
-          familyText("chat.nessie"), subtitle: familyText("home.childHelpers.nessie"),
-          leading: .avatar(FamilyHelpers.nessie(young ? .xl : .lg)), accessory: .chevron
-        ) { openNessie() }
+        .opacity(model.asleep == nil ? 1 : 0.6)
         .disabled(opening != nil)
       })
+      if let refusal { FamilyRefusal(refusal) }
     }
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("family.home.helpers")
-    if let refusal { FamilyRefusalLine(text: refusal) }
   }
 
   private func open(_ door: FamilyHomeModel.Door) {
@@ -291,26 +188,25 @@ struct FamilyChildHelpersCard: View {
   }
 }
 
-/// From your helpers: the newest thing each helper said, one row a chat. A family with no helper
-/// yet is offered one.
+/// From your helpers: the newest thing each helper said, one row a chat. A parent in a family with
+/// no helper yet is offered one.
 struct FamilyHelperRepliesCard: View {
   @ObservedObject var model: FamilyHomeModel
+  let viewer: FamilyViewer
   let navigate: (String) -> Void
 
   var body: some View {
-    if case .loaded(let replies) = model.replies, !replies.isEmpty || model.noHelpers {
-      NessieSection(familyText("home.helpers.title")) {
-        ForEach(replies) { reply in
-          NessieListRow(
-            reply.helper.name, subtitle: reply.text, leading: .avatar(reply.helper.avatar()), accessory: .chevron,
-            titleLines: 1, subtitleLines: 2
-          ) { navigate(FamilyRoute.conversation(reply.channel)) }
+    if case .loaded(let replies) = model.replies, !replies.isEmpty || (model.noHelpers && viewer.parent) {
+      FamSection(familyText("home.helpers.title")) {
+        FamRows {
+          ForEach(replies) { reply in
+            FamRow(
+              reply.helper.name, line: reply.text, action: { navigate(FamilyRoute.conversation(reply.channel)) },
+              mark: { reply.helper.avatar(.md) }, trailing: { EmptyView() })
+          }
         }
         if replies.isEmpty {
-          NessieListRow(
-            familyText("home.helpers.none"), leading: .icon(.sparkles, tone: .accent), accessory: .chevron,
-            titleLines: 3
-          ) { navigate(FamilyRoute.helpers + "?tab=add") }
+          FamLink(familyText("home.helpers.none")) { navigate(FamilyRoute.helpers + "?tab=add") }
         }
       }
       .accessibilityElement(children: .contain)
@@ -319,24 +215,45 @@ struct FamilyHelperRepliesCard: View {
   }
 }
 
-/// Children: a row a child with how their chats with helpers went today. Only parents see it.
+/// Children: a row a child with today's jobs and how their chats with helpers went. Only parents
+/// see it.
 struct FamilyChildrenCard: View {
   @ObservedObject var model: FamilyHomeModel
+  /// The family's To do list, for each child's jobs.
+  @ObservedObject var jobs: FamilyListModel
+  let colours: [String: FamPersonColour]
   let navigate: (String) -> Void
 
   var body: some View {
     if case .loaded(let children) = model.children, !children.isEmpty {
-      NessieSection(familyText("home.children.title"), footer: familyText("home.children.onlyParents")) {
-        ForEach(children) { child in
-          NessieListRow(
-            child.member.firstName, subtitle: child.line, leading: .avatar(child.member.avatar),
-            accessory: .chevron
-          ) { navigate(FamilyRoute.child(child.member.userID)) }
-          .accessibilityHint(familyText("home.children.readNamed", ["name": child.member.firstName]))
-        }
-      }
+      FamSection(familyText("home.children.title"), trailing: {
+        Text(familyText("home.children.onlyParents")).famText(.note, \.inkMuted)
+      }, content: {
+        FamRows { ForEach(children) { row($0) } }
+      })
       .accessibilityElement(children: .contain)
       .accessibilityIdentifier("family.home.children")
     }
+  }
+
+  private func row(_ child: FamilyHomeModel.Child) -> some View {
+    let member = child.member
+    let progress = FamilyHomeItems.jobs(open: jobs.open, ticked: jobs.ticked, person: member.userID, now: Date())
+    return FamRow(member.firstName, line: child.line, lines: 2, mark: {
+      FamDisc(
+        FamPerson(
+          id: member.userID, name: member.name, colour: colours[member.userID] ?? .family, picture: child.picture),
+        size: .large)
+    }, trailing: {
+      if progress.total > 0 {
+        Text(familyText(
+          "home.children.jobs", ["done": String(progress.done), "total": String(progress.total)]))
+          .famText(.note, \.inkMuted)
+      }
+      FamButton(familyText("home.children.read"), tone: .quiet, isCompact: true) {
+        navigate(FamilyRoute.child(member.userID))
+      }
+      .accessibilityLabel(familyText("home.children.readNamed", ["name": member.firstName]))
+    })
   }
 }
