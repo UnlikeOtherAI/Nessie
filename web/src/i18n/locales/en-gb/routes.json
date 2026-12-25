@@ -69,5 +69,7 @@
   "finance-ledger": "finance-ledger",
   "finance-payroll": "finance-payroll",
   "finance-compliance": "finance-compliance",
-  "finance-agents": "finance-agents"
+  "finance-agents": "finance-agents",
+  "channels": "channels",
+  "calls": "calls"
 }

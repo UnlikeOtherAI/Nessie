@@ -36,6 +36,6 @@ const sections: GuideSectionSpec<Keys>[] = [
   { id: 'good-to-know', key: 'good' },
 ];
 
-export const ChannelsGuidePage = () => (
+export const TeamChannelsGuidePage = () => (
   <GuideSections copy={useCopy('channelsGuide')} sections={sections} tags={tags} />
 );

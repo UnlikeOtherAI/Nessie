@@ -23,6 +23,8 @@ import type boardSourcesGuide from './locales/en-gb/boardSourcesGuide.json'
 import type boardsGuide from './locales/en-gb/boardsGuide.json'
 import type browsers from './locales/en-gb/browsers.json'
 import type browsersGuide from './locales/en-gb/browsersGuide.json'
+import type callsGuide from './locales/en-gb/callsGuide.json'
+import type channelsGuide from './locales/en-gb/channelsGuide.json'
 import type communication from './locales/en-gb/communication.json'
 import type common from './locales/en-gb/common.json'
 import type connect from './locales/en-gb/connect.json'
@@ -104,6 +106,8 @@ export type Catalogs = {
   boardsGuide: typeof boardsGuide
   browsers: typeof browsers
   browsersGuide: typeof browsersGuide
+  callsGuide: typeof callsGuide
+  channelsGuide: typeof channelsGuide
   communication: typeof communication
   common: typeof common
   connect: typeof connect

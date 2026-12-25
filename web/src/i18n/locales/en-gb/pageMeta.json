@@ -357,6 +357,16 @@
       "navLabel": "Agents and approvals",
       "title": "Use agents and connected programs with Finance",
       "summary": "Approve what a program proposes, connect Xero, put the CFO agent to work and use Finance from Claude or ChatGPT."
+    },
+    "channelsGuide": {
+      "navLabel": "Channels and messages",
+      "title": "Talk with your team in channels and direct messages",
+      "summary": "Create and join channels, send direct messages, reply in threads and choose how agents respond."
+    },
+    "callsGuide": {
+      "navLabel": "Calls",
+      "title": "Start and answer calls",
+      "summary": "Ring the people in a conversation, answer or decline calls, and choose Google Meet, Jitsi or Microsoft Teams."
     }
   }
 }

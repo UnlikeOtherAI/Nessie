@@ -10,6 +10,8 @@ import { BillingGuidePage } from './billing-guide'
 import { BoardSourcesGuidePage } from './board-sources-guide'
 import { BoardsGuidePage } from './boards-guide'
 import { BrowsersGuidePage } from './browsers-guide'
+import { CallsGuidePage } from './calls-guide'
+import { TeamChannelsGuidePage } from './channels-guide'
 import { ConnectPage } from './connect'
 import {
   ChannelsGuidePage, ClientsGuidePage, CrmGuidePage, NewslettersGuidePage, OutreachGuidePage,
@@ -21,11 +23,14 @@ import { DevGuidePage } from './dev-guide'
 import { DocumentsPage } from './documents'
 import { ExecutorsPage } from './executors'
 import { ExecutorSetupPage } from './executor-setup'
+import { FinanceAgentsGuidePage } from './finance-agents-guide'
 import { FinanceBankGuidePage } from './finance-bank-guide'
 import { FinanceCashGuidePage } from './finance-cash-guide'
+import { FinanceComplianceGuidePage } from './finance-compliance-guide'
 import { FinanceGuidePage } from './finance-guide'
 import { FinanceInvoicingGuidePage } from './finance-invoicing-guide'
 import { FinanceLedgerGuidePage } from './finance-ledger-guide'
+import { FinancePayrollGuidePage } from './finance-payroll-guide'
 import { FinanceSuppliersGuidePage } from './finance-suppliers-guide'
 import { FolderSyncPage } from './folder-sync'
 import { InboxGuidePage } from './inbox-guide'
@@ -45,6 +50,8 @@ import { YourSettingsPage } from './your-settings'
 
 export const docsGuides: Page[] = [
   // Team chat
+  docsGuide('/docs/channels', 'channelsGuide', TeamChannelsGuidePage, 'chat'),
+  docsGuide('/docs/calls', 'callsGuide', CallsGuidePage, 'chat'),
   docsGuide('/docs/inbox', 'inboxGuide', InboxGuidePage, 'chat'),
 
   // Agents
@@ -84,6 +91,9 @@ export const docsGuides: Page[] = [
   docsGuide('/docs/finance-suppliers', 'financeSuppliers', FinanceSuppliersGuidePage, 'finance'),
   docsGuide('/docs/finance-invoicing', 'financeInvoicing', FinanceInvoicingGuidePage, 'finance'),
   docsGuide('/docs/finance-ledger', 'financeLedger', FinanceLedgerGuidePage, 'finance'),
+  docsGuide('/docs/finance-payroll', 'financePayroll', FinancePayrollGuidePage, 'finance'),
+  docsGuide('/docs/finance-compliance', 'financeCompliance', FinanceComplianceGuidePage, 'finance'),
+  docsGuide('/docs/finance-agents', 'financeAgents', FinanceAgentsGuidePage, 'finance'),
 
   // Computers
   docsGuide('/docs/executors', 'executors', ExecutorsPage, 'computers'),
