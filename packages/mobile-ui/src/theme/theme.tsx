@@ -90,6 +90,13 @@ export function NessieScope(props: { scope: NessieScopeName; children: ReactNode
   return <ThemeContext.Provider value={value}>{props.children}</ThemeContext.Provider>
 }
 
+/** Internal: a filled shape draws what is inside it in colours that read on the fill. */
+export function NessiePaletteProvider(props: { palette: Palette; children: ReactNode }) {
+  const parent = useContext(ThemeContext)
+  const value = useMemo<ThemeContextValue>(() => ({ ...parent, palette: props.palette }), [parent, props.palette])
+  return <ThemeContext.Provider value={value}>{props.children}</ThemeContext.Provider>
+}
+
 /** Internal: `NessieScreen` tells its content which surface it is on. */
 export function NessieScreenSurfaceProvider(props: { surface: 'plain' | 'grouped'; children: ReactNode }) {
   const parent = useContext(ThemeContext)

@@ -29,7 +29,7 @@ import works.nessie.ui.NessieToastHost
 
 /**
  * The body of a family screen: the page, its gaps, its scrolling, under a `bar` where the screen was
- * opened from another. What stands on it keeps the page's margin with `nessiePageMargin`, as the
+ * opened from another. What stands on it keeps the page's margin with `NessiePageMargin`, as the
  * shared components do themselves. `isWide` gives a week or two columns the whole width; anything
  * else keeps one column that stays easy to read on a large screen.
  */

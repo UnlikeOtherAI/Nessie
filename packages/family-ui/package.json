@@ -16,8 +16,9 @@
   },
   "scripts": {
     "generate": "node scripts/generate.mjs --write",
+    "gallery": "node scripts/build-gallery.mjs",
     "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit",
-    "lint": "node scripts/generate.mjs && node scripts/check-catalogue.mjs && node ../../node_modules/eslint/bin/eslint.js \"src/**/*.{ts,tsx}\" \"scripts/*.mjs\" \"tests/*.mjs\" --max-warnings 0",
+    "lint": "node scripts/generate.mjs && node scripts/check-catalogue.mjs && node scripts/build-gallery.mjs --check && node ../../node_modules/eslint/bin/eslint.js \"src/**/*.{ts,tsx}\" \"gallery/*.tsx\" \"scripts/*.mjs\" \"tests/*.mjs\" --max-warnings 0",
     "test": "node --test --experimental-test-isolation=none tests/*.test.mjs"
   },
   "peerDependencies": {

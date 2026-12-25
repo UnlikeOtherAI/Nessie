@@ -160,6 +160,10 @@ for (const entry of catalogue.components) {
     const name = entry[platform.key];
     if (typeof name !== 'string' || name === '') continue;
     if (!platform.declares(name)) fail(`${label}: ${platform.library} has no ${name} (${platform.name})`);
+    for (const part of entry.parts?.[platform.key] ?? []) {
+      if (!platform.declares(part)) fail(`${label}: ${platform.library} has no ${part} (${platform.name})`);
+      seen[platform.key].add(part);
+    }
     if (entry.page !== null) {
       const pageId = forPlatform(entry.page, platform.key);
       const page = platform.pages.get(pageId);

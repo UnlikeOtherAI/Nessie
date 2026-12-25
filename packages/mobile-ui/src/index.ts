@@ -92,6 +92,7 @@ export type { NessieTrendPoint, NessieTrendSeries } from './lists/NessieTrendCha
 
 // Conversation
 export type { NessieConversationRowProps } from './conversation/conversationRow'
+export * from './conversation/NessieBubble'
 export * from './conversation/NessieMessage'
 export { NessieRichText } from './theme/NessieRichText'
 export type { NessieRichRun } from './theme/NessieRichText'

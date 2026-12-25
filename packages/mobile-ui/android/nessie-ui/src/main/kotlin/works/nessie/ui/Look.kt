@@ -1,10 +1,8 @@
 package works.nessie.ui
 
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
@@ -45,7 +43,3 @@ internal val look: NessieLook
 @Composable
 @ReadOnlyComposable
 fun nessieTextStyle(role: NessieTextRole): TextStyle = look.fonts[role] ?: role.style
-
-/** Insets a block of a screen to the page margin. Sections and rows do this themselves. */
-@Composable
-fun Modifier.nessiePageMargin(): Modifier = padding(horizontal = look.margin)

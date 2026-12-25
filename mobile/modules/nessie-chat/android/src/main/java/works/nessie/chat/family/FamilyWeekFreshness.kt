@@ -69,7 +69,7 @@ internal fun FamilyCalendarSettingsRow(session: PageSession, week: JSONObject, o
     FamRow(
         session.fam(if (needsOwner) "calendar.settings.attention" else "calendar.settings.open"),
         line = line, lines = 3,
-        onClick = { session.emit("present-web") },
+        onClick = { session.open(FamilyPaths.MYSELF) },
         mark = { FamRowIcon(if (needsOwner) NessieIconName.Warning else NessieIconName.Settings) },
         trailing = { FamChevron() },
     )

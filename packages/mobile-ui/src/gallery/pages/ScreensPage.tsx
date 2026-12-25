@@ -3,6 +3,7 @@ import { View } from 'react-native'
 import { NessieButton, NessieButtonRow } from '../../actions/NessieButton'
 import type { NessieMenuItem } from '../../actions/NessieMenu'
 import { NessieAttachmentPill } from '../../containers/NessieCard'
+import { NessieBubble } from '../../conversation/NessieBubble'
 import {
   NessieComposer,
   NessieConversationRow,
@@ -254,6 +255,16 @@ export function ConversationPage() {
           state={{ status: 'failed', message: 'Not sent. You’re offline.' }}
           onRetry={noop}
         />
+      </Specimen>
+      <Specimen name="NessieBubble" note="What a message says, where two or three talk rather than a team.">
+        <View style={{ gap: space.s8, alignSelf: 'stretch' }}>
+          <NessieBubble isMine={false}>
+            <NessieText variant="body">Swimming starts at four on Thursday.</NessieText>
+          </NessieBubble>
+          <NessieBubble isMine>
+            <NessieText variant="body">I’ll take them.</NessieText>
+          </NessieBubble>
+        </View>
       </Specimen>
       <Specimen name="NessieReactionChip">
         <Flow>

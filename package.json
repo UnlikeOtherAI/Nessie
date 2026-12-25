@@ -34,6 +34,8 @@
     "lint:local-state-paths": "node scripts/lint-local-state-paths.mjs",
     "lint:related-surfaces": "node scripts/lint-related-surfaces.mjs && node --test scripts/lint-related-surfaces.test.mjs",
     "lint:mobile-ui": "node packages/mobile-ui/scripts/generate.mjs && node packages/mobile-ui/scripts/check-catalogue.mjs && node packages/mobile-ui/scripts/build-catalogue.mjs --check",
+    "lint:family-ui": "node packages/family-ui/scripts/generate.mjs && node packages/family-ui/scripts/check-catalogue.mjs && node packages/family-ui/scripts/build-gallery.mjs --check",
+    "family-ui:gallery": "node packages/family-ui/scripts/build-gallery.mjs",
     "mobile-ui:catalogue": "node packages/mobile-ui/scripts/build-catalogue.mjs",
     "lint:migrations": "node scripts/lint-migrations.mjs",
     "prisma:generate": "pnpm --filter @nessie/api prisma:generate",

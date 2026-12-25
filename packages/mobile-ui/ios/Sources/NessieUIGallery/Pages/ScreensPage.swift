@@ -142,6 +142,14 @@ struct ConversationPage: View {
         author: "You", time: "09:45", avatar: NessieAvatar(name: "Dana Petrova"), text: "Approve them, please.",
         state: .failed("Not sent. You’re offline."), onRetry: {})
     }
+    Specimen("NessieBubble", "What a message says, where two or three talk rather than a team.") {
+      VStack(spacing: NessieSpace.s8) {
+        NessieBubble(isMine: false) { Text("Swimming starts at four on Thursday.").nessieText(.body) }
+          .frame(maxWidth: .infinity, alignment: .leading)
+        NessieBubble(isMine: true) { Text("I’ll take them.").nessieText(.body) }
+          .frame(maxWidth: .infinity, alignment: .trailing)
+      }
+    }
     Specimen("NessieReactionChip") {
       Flow {
         NessieReactionChip(NessieReaction("👍", count: 4, isMine: true)) {}
