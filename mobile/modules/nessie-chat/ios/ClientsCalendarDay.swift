@@ -137,8 +137,11 @@ struct ClientsCalendarDetails: View {
 
   private var facts: [String] {
     var facts: [String] = []
-    if event["free"].yes { facts.append(calendarText("details.markedFree")) }
-    else if event["title"] == .null { facts.append(calendarText("details.busyOnly")) }
+    if event["free"].yes {
+      facts.append(calendarText("details.markedFree"))
+    } else if event["title"] == .null {
+      facts.append(calendarText("details.busyOnly"))
+    }
     if event["online"].yes { facts.append(calendarText("card.online")) }
     if event["everyone"].yes { facts.append(calendarText("nessie.event.everyoneNamed")) }
     let meeting = event["meeting"].text
