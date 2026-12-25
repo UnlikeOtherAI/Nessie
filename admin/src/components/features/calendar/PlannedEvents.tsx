@@ -51,7 +51,8 @@ const Planned = ({ thing, start, heading, className = '' }: PlannedEventsProps) 
   const setup = usePlanningSetup(teamId)
   const [creating, setCreating] = useState<EventStart | null>(null)
 
-  // Somebody who does not plan the team's shifts can still set aside time of their own for a project, a ticket or a customer.
+  // Somebody who does not plan the team's shifts can still set aside time of
+  // their own for a project, a ticket or a customer.
   const kind: NessieEventKind | null = setup.data?.canPlan ? 'shift'
     : setup.data && (start.projectId || start.task || start.client) ? 'block' : null
   const plan = () => {

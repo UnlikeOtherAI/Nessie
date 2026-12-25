@@ -103,7 +103,11 @@ export const CalendarCrewPage = () => {
     } : {},
   }
   if (row && setup && canPlan) return <CrewEditor frame={frame} key={id} row={row} setup={setup} words={words} />
-  return <ResourceFrame {...frame}>{row && setup ? <CrewFacts row={row} setup={setup} words={words} /> : null}</ResourceFrame>
+  return (
+    <ResourceFrame {...frame}>
+      {row && setup ? <CrewFacts row={row} setup={setup} words={words} /> : null}
+    </ResourceFrame>
+  )
 }
 
 const PlaceEditor = ({ row, setup, words, frame }: Editor<CalendarPlace>) => {
@@ -122,7 +126,11 @@ export const CalendarPlacePage = () => {
   const row = setup?.places.find((place) => place.id === id)
   const frame = { kind: 'places' as const, row, query, thing: { place: id }, start: { placeId: id } }
   if (row && setup && canPlan) return <PlaceEditor frame={frame} key={id} row={row} setup={setup} words={words} />
-  return <ResourceFrame {...frame}>{row && setup ? <PlaceFacts row={row} setup={setup} words={words} /> : null}</ResourceFrame>
+  return (
+    <ResourceFrame {...frame}>
+      {row && setup ? <PlaceFacts row={row} setup={setup} words={words} /> : null}
+    </ResourceFrame>
+  )
 }
 
 const BookableEditor = ({ row, setup, words, frame }: Editor<CalendarBookable>) => {
@@ -141,5 +149,9 @@ export const CalendarBookablePage = () => {
   const row = setup?.bookables.find((bookable) => bookable.id === id)
   const frame = { kind: 'bookables' as const, row, query, thing: { bookable: id }, start: { bookableIds: [id] } }
   if (row && setup && canPlan) return <BookableEditor frame={frame} key={id} row={row} setup={setup} words={words} />
-  return <ResourceFrame {...frame}>{row && setup ? <BookableFacts row={row} setup={setup} words={words} /> : null}</ResourceFrame>
+  return (
+    <ResourceFrame {...frame}>
+      {row && setup ? <BookableFacts row={row} setup={setup} words={words} /> : null}
+    </ResourceFrame>
+  )
 }

@@ -12,18 +12,24 @@ import { Input, Select, Textarea } from '../../shared/FormControls'
 import { FormField } from '../../shared/FormField'
 import { RecipientBar } from '../../shared/RecipientBar'
 import { BookableField, LinkFields, PersonSelect, PlaceField, RepeatFields, TravelFields } from './EventExtras'
-import { fieldsOf, kindsFor, withStart, type EventForm, type EventStart } from './event-form'
+import { fieldsOf, kindsFor, spanOf, withStart, type EventForm, type EventStart } from './event-form'
 import { checkSentence, useCalendarWords } from './useCalendarWords'
 import { useEventForm } from './useEventForm'
 import './calendar.css'
 
-/** What an event may also have. Each is offered by name and opens when it is wanted, or when the event has it already. */
+/**
+ * What an event may also have. Each is offered by name and opens when it is
+ * wanted, or when the event has it already.
+ */
 const EXTRAS = ['links', 'bookables', 'travel', 'repeat', 'notes'] as const
 type Extra = (typeof EXTRAS)[number]
 const filled = (form: EventForm): Record<Extra, boolean> => ({
   links: Boolean(form.projectId || form.task || form.client), bookables: form.bookableIds.length > 0,
   travel: form.there.on || form.back.on, repeat: form.repeat.every !== 'never', notes: Boolean(form.notes),
 })
+
+/** What was saved, as whoever opened the dialog says it back. */
+export type SavedEvent = { id: string; title: string; when: string }
 
 /**
  * Add or change anything on a calendar kept in Nessie: what it is, when,
@@ -34,7 +40,7 @@ export const EventDialog = ({ start, detail, onClose, onSaved }: {
   start?: EventStart | undefined
   detail?: NessieEventDetail | undefined
   onClose: () => void
-  onSaved?: ((eventId: string) => void) | undefined
+  onSaved?: ((saved: SavedEvent) => void) | undefined
 }) => {
   const { t } = useTranslation('calendarPlan')
   const { me, token } = useAuthSession()
@@ -58,7 +64,10 @@ export const EventDialog = ({ start, detail, onClose, onSaved }: {
   const save = async (as: 'draft' | 'published') => {
     const saved = await state.save(as)
     if (!saved) return
-    onSaved?.(saved)
+    const span = spanOf(form)
+    onSaved?.({
+      id: saved, title: form.title.trim(), when: span ? words.when(span.start, span.end, form.allDay) : '',
+    })
     onClose()
   }
   const submit = (event: FormEvent) => {
@@ -135,7 +144,8 @@ export const EventDialog = ({ start, detail, onClose, onSaved }: {
         {fields.from ? (
           <div className="cal-form-pair">
             <PlaceField id="cal-event-from" label={t('field.from')} location={form.fromLocation} placeId={form.fromPlaceId}
-              onChange={({ placeId, location }) => set({ fromPlaceId: placeId, fromLocation: location })} places={schedule?.places ?? []} />
+              onChange={({ placeId, location }) => set({ fromPlaceId: placeId, fromLocation: location })}
+              places={schedule?.places ?? []} />
             <PlaceField id="cal-event-to" label={t('field.to')} location={form.location} onChange={set} placeId={form.placeId}
               places={schedule?.places ?? []} />
             <FormField id="cal-event-km" label={t('field.distance')}>
@@ -167,7 +177,9 @@ export const EventDialog = ({ start, detail, onClose, onSaved }: {
                 onChange={(next) => set({ attendees: next.filter((entry) => entry.kind === 'user').map((entry) => entry.id) })}
                 recipients={form.attendees.map((id) => ({ id, kind: 'user' as const }))}
                 self={me ? { label: t('you'), userId: me.user.id } : null}
-                users={roster.map((person) => ({ id: person.userId, displayName: userDisplayLabel(person.displayName) }))}
+                users={roster.map((person) => ({
+                  id: person.userId, displayName: userDisplayLabel(person.displayName),
+                }))}
               />
             )}
             {form.kind === 'event' ? <Checkbox checked={form.everyone} label={t('field.everyone')} onChange={(everyone) => set({ everyone })} /> : null}
@@ -199,7 +211,8 @@ export const EventDialog = ({ start, detail, onClose, onSaved }: {
                 <AlertTriangle aria-hidden="true" size={13} strokeWidth={2} />
                 <span>{checkSentence(check, {
                   words, people: roster, bookables: schedule?.bookables ?? [],
-                  eventOf: (id) => schedule?.calendars.flatMap((calendar) => calendar.events).find((event) => event.id === id),
+                  eventOf: (id) => schedule?.calendars.flatMap((calendar) => calendar.events)
+                    .find((event) => event.id === id),
                 })}</span>
               </li>
             ))}

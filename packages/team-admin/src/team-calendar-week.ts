@@ -239,5 +239,8 @@ export const readTeamCalendarWeek = async (
     userId: person.userId, displayName: person.displayName, self: person.userId === viewerId,
     colour: colours.get(person.userId) ?? null,
   }))
-  return { from: range.timeMin, to: range.timeMax, roster, people: result, items, calendars: nessie.calendars, mine: nessie.mine }
+  return {
+    from: range.timeMin, to: range.timeMax, roster, people: result, items,
+    calendars: nessie.calendars, mine: nessie.mine,
+  }
 }

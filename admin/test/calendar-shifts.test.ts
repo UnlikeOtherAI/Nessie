@@ -101,7 +101,8 @@ test('planned hours leave out the break, and only drafts the reader may publish 
   const hours = hoursOf(schedule, [day(23)])
   assert.equal(hours.get(JANA)?.workMinutes, 7 * 60 + 30)
   assert.deepEqual(keys(draftsIn(schedule)), ['s2'])
-  assert.deepEqual(draftsIn({ ...schedule, calendars: schedule.calendars.map((calendar) => ({ ...calendar, canChange: false })) }), [])
+  const kept = schedule.calendars.map((calendar) => ({ ...calendar, canChange: false }))
+  assert.deepEqual(draftsIn({ ...schedule, calendars: kept }), [])
 })
 
 test('moving the start keeps the length, also through midnight, and a weekly repeat follows its day', () => {
@@ -125,7 +126,8 @@ test('the dialog says which field is wrong, and sends only what this kind of eve
     location: 'ignored: the place says where', bookableIds: [VAN.id], away: true,
   }), { personal: false, draft: true })
   assert.ok('event' in written)
-  assert.deepEqual([written.event.headcount, written.event.breakMinutes, written.event.placeId, written.event.draft, written.event.away],
+  const { headcount, breakMinutes, placeId, draft, away } = written.event
+  assert.deepEqual([headcount, breakMinutes, placeId, draft, away],
     [3, 30, HARBOUR.id, true, false])
   // A person's own time names nobody and is never a draft.
   const own = writeOf(newForm({ kind: 'block', ...start, calendarId: 'mine', title: 'Focus', attendees: [PETR] }), { personal: true, draft: true })

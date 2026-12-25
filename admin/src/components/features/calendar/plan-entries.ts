@@ -48,7 +48,8 @@ export const ticketPath = (ticket: { id: string; projectId: string | null }): st
 export const whereOf = (event: Pick<NessieCalendarEvent, 'place' | 'location'>): string | undefined =>
   event.place?.name ?? (event.location || undefined)
 
-const answerOf = (event: NessieCalendarEvent, userId: string) => event.answers?.find((answer) => answer.userId === userId)
+const answerOf = (event: NessieCalendarEvent, userId: string) =>
+  event.answers?.find((answer) => answer.userId === userId)
 /** Work somebody was put on and has not answered yet, while an answer still helps. */
 export const awaitsAnswer = (event: NessieCalendarEvent, userId: string, now: Date): boolean =>
   event.kind === 'shift' && !event.draft && !event.everyone && event.attendees.includes(userId)
@@ -84,7 +85,8 @@ export const ownEntries = (week: TeamCalendarWeek, words: PlanWords, now: Date):
   if (!self) return []
   const changeable = changeableCalendars(week.calendars)
   const kept = new Map<string, NessieCalendarEvent>()
-  for (const event of [...week.mine, ...week.calendars.filter((calendar) => calendar.mine).flatMap((own) => own.events)]) {
+  const own = week.calendars.filter((calendar) => calendar.mine).flatMap((calendar) => calendar.events)
+  for (const event of [...week.mine, ...own]) {
     kept.set(event.id, event)
   }
   const connected = self.events.filter((event) => !kept.has(event.id) && !(event.eventId && kept.has(event.eventId)))
@@ -121,10 +123,12 @@ export const spansDay = (entry: PlanEntry): boolean =>
   entry.allDay || entry.end.getTime() - entry.start.getTime() >= DAY_MS
 
 export const onDay = (entry: PlanEntry, day: Date): boolean =>
-  entry.start < addDays(day, 1) && (entry.end > day || (entry.start >= day && entry.end.getTime() === entry.start.getTime()))
+  entry.start < addDays(day, 1)
+  && (entry.end > day || (entry.start >= day && entry.end.getTime() === entry.start.getTime()))
 
 const inOrder = (left: PlanEntry, right: PlanEntry): number =>
-  left.start.getTime() - right.start.getTime() || right.end.getTime() - left.end.getTime() || left.title.localeCompare(right.title)
+  left.start.getTime() - right.start.getTime() || right.end.getTime() - left.end.getTime()
+  || left.title.localeCompare(right.title)
 
 /** One day's entries: what covers the day first, then the rest as the day goes. */
 export const entriesOn = (entries: readonly PlanEntry[], day: Date): { whole: PlanEntry[]; timed: PlanEntry[] } => {
@@ -141,7 +145,9 @@ const taken = (entries: readonly PlanEntry[]) => entries.filter(takesTime)
   .map((entry) => ({ start: entry.start, end: entry.end }))
 
 /** Minutes of the day's working hours still free; null where the person set no hours or does not work that day. */
-export const freeMinutesOn = (entries: readonly PlanEntry[], hours: WorkingHours | null, day: Date, from = day): number | null => {
+export const freeMinutesOn = (
+  entries: readonly PlanEntry[], hours: WorkingHours | null, day: Date, from = day,
+): number | null => {
   if (!hours) return null
   const working = workingIntervals(hours, day, addDays(day, 1))
   if (working.length === 0) return null

@@ -1,7 +1,8 @@
 import { projectTaskVisibilityFor, readTeamCalendarWeek, TeamCalendarAccessError,
   type TeamCalendarWeekDeps } from '@nessie/team-admin'
 import {
-  commonFreeTimeAnswer, TEAM_CALENDAR_MAX_PEOPLE, TEAM_CALENDAR_MAX_RANGE_DAYS, TEAM_CALENDAR_MAX_RANGE_MS, type TeamCalendarWeek,
+  commonFreeTimeAnswer, TEAM_CALENDAR_MAX_PEOPLE, TEAM_CALENDAR_MAX_RANGE_DAYS, TEAM_CALENDAR_MAX_RANGE_MS,
+  type TeamCalendarWeek,
 } from '@nessie/schemas'
 import { z } from 'zod'
 

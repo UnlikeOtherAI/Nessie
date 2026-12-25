@@ -1,6 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
-  AgentStoreAlertReasonSchema, CalendarShiftAlertMetadataSchema, ScheduledTriggerFailureSchema, ClientsAttentionSummarySchema,
+  AgentStoreAlertReasonSchema, CalendarShiftAlertMetadataSchema, ScheduledTriggerFailureSchema,
+  ClientsAttentionSummarySchema,
   ConnectionHealthAlertMetadataSchema, ExecutorFolderSyncAlertSummarySchema, ExecutorSessionAlertMetadataSchema,
   FinanceComplianceAlertSummarySchema, SmsApplicationDecisionSummarySchema,
 } from '@nessie/schemas'
@@ -148,8 +149,11 @@ const agentStoreSummary = (alert: AlertWithRelations): UserAlertRecord['agentSto
 const calendarShiftSummary = (alert: AlertWithRelations): UserAlertRecord['calendarShift'] => {
   const parsed = CalendarShiftAlertMetadataSchema.safeParse(alert.metadata)
   if (!parsed.success) return null
-  const { teamId: _team, ...summary } = parsed.data
-  return { ...summary, eventId: alert.nessieCalendarEventId }
+  const { reason, count, title, start, end, allDay, where, note } = parsed.data
+  return {
+    reason, count, title, start, end, allDay, eventId: alert.nessieCalendarEventId,
+    ...(where === undefined ? {} : { where }), ...(note === undefined ? {} : { note }),
+  }
 }
 
 /** The names of the budgets a page of alerts reports, read once per page. */

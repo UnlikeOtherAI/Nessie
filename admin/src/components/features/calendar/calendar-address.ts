@@ -29,7 +29,8 @@ export type PlanView = (typeof PLAN_VIEWS)[number]
 /** How many days a list runs for. */
 export const LIST_DAYS = 28
 
-const daysFrom = (first: Date, count: number): Date[] => Array.from({ length: count }, (_, index) => addDays(first, index))
+const daysFrom = (first: Date, count: number): Date[] =>
+  Array.from({ length: count }, (_, index) => addDays(first, index))
 
 /** The local days a view of `day` draws. A month is whole weeks, so its first and last ones reach outside it. */
 export const planDays = (view: PlanView, day: Date): Date[] => {
@@ -66,7 +67,8 @@ export type SetupPart = (typeof SETUP_PARTS)[number]
 export const CALENDAR_PATH = '/calendar'
 /** The page of the Calendar, at one of its parts. */
 export const calendarPath = (query: Partial<Record<'tab' | 'view' | 'day' | 'by' | 'part', string>> = {}): string => {
-  const search = new URLSearchParams(Object.entries(query).filter((entry): entry is [string, string] => Boolean(entry[1])))
+  const search = new URLSearchParams(Object.entries(query)
+    .filter((entry): entry is [string, string] => Boolean(entry[1])))
   const text = search.toString()
   return text ? `${CALENDAR_PATH}?${text}` : CALENDAR_PATH
 }

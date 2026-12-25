@@ -77,12 +77,14 @@ const writeResource = async (
   if (resource === 'place') {
     return written(action, input.id, fields, {
       create: (given) => checked(CalendarPlaceWriteSchema, given, (value) => places.create(actor, value)),
-      change: (target, given) => checked(CalendarPlacePatchSchema, given, (value) => places.patch(actor, target, value)),
+      change: (target, given) =>
+        checked(CalendarPlacePatchSchema, given, (value) => places.patch(actor, target, value)),
     })
   }
   return written(action, input.id, fields, {
     create: (given) => checked(CalendarBookableWriteSchema, given, (value) => bookables.create(actor, value)),
-    change: (target, given) => checked(CalendarBookablePatchSchema, given, (value) => bookables.patch(actor, target, value)),
+    change: (target, given) =>
+      checked(CalendarBookablePatchSchema, given, (value) => bookables.patch(actor, target, value)),
   })
 }
 

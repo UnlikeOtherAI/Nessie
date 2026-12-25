@@ -29,8 +29,8 @@ export const PersonColourChoice = ({ labels, size = 32 }: { labels: PersonColour
 
   return (
     <div className="person-colour-choice grid gap-2" data-person-colour={value ?? 'none'}>
-      <PersonColourSwatches ariaLabel={labels.ariaLabel} disabled={current.isLoading} names={labels.names} onChange={choose} size={size}
-        value={value} />
+      <PersonColourSwatches ariaLabel={labels.ariaLabel} disabled={current.isLoading} names={labels.names}
+        onChange={choose} size={size} value={value} />
       {save.isError ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">{labels.saveFailed}</p> : null}
     </div>
   )

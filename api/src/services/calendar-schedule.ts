@@ -45,11 +45,13 @@ export const listLinkedForPerson = (
 
 export const publishForPerson = (
   deps: CalendarScheduleServiceDeps, actorContext: Actor, input: CalendarPublish,
-): Outcome<CalendarPublished> => asCalendarPerson(actorContext, (viewer) => publishCalendarDrafts(deps.prisma, viewer, input))
+): Outcome<CalendarPublished> =>
+  asCalendarPerson(actorContext, (viewer) => publishCalendarDrafts(deps.prisma, viewer, input))
 
 export const copyForPerson = (
   deps: CalendarScheduleServiceDeps, actorContext: Actor, input: CalendarCopy,
-): Outcome<{ copied: number }> => asCalendarPerson(actorContext, (viewer) => copyCalendarRange(deps.prisma, viewer, input))
+): Outcome<{ copied: number }> =>
+  asCalendarPerson(actorContext, (viewer) => copyCalendarRange(deps.prisma, viewer, input))
 
 export const answerForPerson = (
   deps: CalendarScheduleServiceDeps, actorContext: Actor, eventId: string, input: NessieEventAnswerWrite,
@@ -81,7 +83,8 @@ export type CalendarResourceService<Row, Write, Patch> = {
 
 export const crewsForPerson: CalendarResourceService<CalendarCrew, CalendarCrewWrite, CalendarCrewPatch> = {
   create: (deps, actor, input) => asCalendarPerson(actor, (viewer) => createCalendarCrew(deps.prisma, viewer, input)),
-  patch: (deps, actor, id, input) => asCalendarPerson(actor, (viewer) => patchCalendarCrew(deps.prisma, viewer, id, input)),
+  patch: (deps, actor, id, input) =>
+    asCalendarPerson(actor, (viewer) => patchCalendarCrew(deps.prisma, viewer, id, input)),
   remove: (deps, actor, id) => asCalendarPerson(actor, async (viewer) => {
     await removeCalendarCrew(deps.prisma, viewer, id)
     return { id }
@@ -90,15 +93,19 @@ export const crewsForPerson: CalendarResourceService<CalendarCrew, CalendarCrewW
 
 export const placesForPerson: CalendarResourceService<CalendarPlace, CalendarPlaceWrite, CalendarPlacePatch> = {
   create: (deps, actor, input) => asCalendarPerson(actor, (viewer) => createCalendarPlace(deps.prisma, viewer, input)),
-  patch: (deps, actor, id, input) => asCalendarPerson(actor, (viewer) => patchCalendarPlace(deps.prisma, viewer, id, input)),
+  patch: (deps, actor, id, input) =>
+    asCalendarPerson(actor, (viewer) => patchCalendarPlace(deps.prisma, viewer, id, input)),
   remove: (deps, actor, id) => asCalendarPerson(actor, async (viewer) => {
     await removeCalendarPlace(deps.prisma, viewer, id)
     return { id }
   }),
 }
 
-export const bookablesForPerson: CalendarResourceService<CalendarBookable, CalendarBookableWrite, CalendarBookablePatch> = {
-  create: (deps, actor, input) => asCalendarPerson(actor, (viewer) => createCalendarBookable(deps.prisma, viewer, input)),
+export const bookablesForPerson: CalendarResourceService<
+  CalendarBookable, CalendarBookableWrite, CalendarBookablePatch
+> = {
+  create: (deps, actor, input) =>
+    asCalendarPerson(actor, (viewer) => createCalendarBookable(deps.prisma, viewer, input)),
   patch: (deps, actor, id, input) => asCalendarPerson(actor, (viewer) =>
     patchCalendarBookable(deps.prisma, viewer, id, input)),
   remove: (deps, actor, id) => asCalendarPerson(actor, async (viewer) => {

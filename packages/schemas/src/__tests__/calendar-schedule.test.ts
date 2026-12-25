@@ -48,7 +48,9 @@ const person = (userId: string, more: Partial<ScheduleCheckPerson> = {}): Schedu
   ({ userId, workingHours: null, timeOff: [], ...more })
 const people = [person(JANA), person(PETR), person(EVA)]
 const at = (day: number, hour: number, minute = 0) => new Date(Date.UTC(2026, 10, day, hour, minute)).toISOString()
-const event = (id: string, start: string, end: string, more: Partial<NessieCalendarEvent> = {}): NessieCalendarEvent => ({
+const event = (
+  id: string, start: string, end: string, more: Partial<NessieCalendarEvent> = {},
+): NessieCalendarEvent => ({
   id, calendarId: 'c', kind: 'shift', title: id, start, end, allDay: false, away: false, everyone: false, attendees: [JANA], ...more,
 })
 const place = (id: string) => ({ id, name: id, address: '' })
@@ -70,9 +72,11 @@ test('away, busy elsewhere and outside working hours are told apart', () => {
   const shift = event('shift', at(23, 12), at(23, 18))
   const holiday = event('holiday', at(23, 0), at(24, 0), { kind: 'event', allDay: true, away: true })
   assert.deepEqual(kinds({ events: [shift, holiday], people }), [['away', 'shift', JANA]])
-  assert.deepEqual(kinds({ events: [shift], people: [person(JANA, { timeOff: [{ start: at(23, 0), end: at(24, 0) }] })] }),
+  const away = person(JANA, { timeOff: [{ start: at(23, 0), end: at(24, 0) }] })
+  assert.deepEqual(kinds({ events: [shift], people: [away] }),
     [['away', 'shift', JANA]])
-  assert.deepEqual(kinds({ events: [shift], people: [person(JANA, { busy: [{ start: new Date(at(23, 13)), end: new Date(at(23, 14)) }] })] }),
+  const meeting = person(JANA, { busy: [{ start: new Date(at(23, 13)), end: new Date(at(23, 14)) }] })
+  assert.deepEqual(kinds({ events: [shift], people: [meeting] }),
     [['busy', 'shift', JANA]])
   assert.deepEqual(kinds({ events: [shift], people: [person(JANA, { workingHours: hours })] }), [['outside_hours', 'shift', JANA]])
 })

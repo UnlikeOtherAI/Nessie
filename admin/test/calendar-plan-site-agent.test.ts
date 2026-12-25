@@ -33,14 +33,16 @@ const fixture = (initial: PlanSnapshot | null) => {
     snapshot: () => shown, show: record('show'), open: record('open'), begin: record('begin'),
   } as PlanPageTools)
   const run = (name: string, input: Record<string, unknown> = {}) =>
-    tools.find((tool) => tool.name === name)!.execute(input, { signal: new AbortController().signal }) as Record<string, unknown>
+    tools.find((tool) => tool.name === name)!
+      .execute(input, { signal: new AbortController().signal }) as Record<string, unknown>
   const inspect = () => run('calendar_inspect') as { items: { ref: string }[]; toPlan?: { ref: string }[] }
   return { tools, run, calls, inspect, change: (next: PlanSnapshot | null) => { shown = next } }
 }
 
 test('one tool reads, three act on the page, and none claims to save or send', () => {
   const { tools } = fixture(shifts)
-  assert.deepEqual(tools.map((tool) => [tool.name, tool.annotations?.readOnlyHint, tool.annotations?.consequentialHint]), [
+  const kinds = tools.map((tool) => [tool.name, tool.annotations?.readOnlyHint, tool.annotations?.consequentialHint])
+  assert.deepEqual(kinds, [
     ['calendar_inspect', true, false], ['calendar_show', false, false], ['calendar_open', false, false], ['calendar_new', false, false],
   ])
 })

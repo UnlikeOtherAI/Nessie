@@ -94,7 +94,9 @@ export const readCalendarSchedule = async (
   input: { actorContext: AuthorizedActionContext; viewer: NessieCalendarViewer; from: Date; to: Date },
 ): Promise<CalendarSchedule> => {
   const { viewer } = input
-  const wide = { from: new Date(input.from.getTime() - CHECK_MARGIN_MS), to: new Date(input.to.getTime() + CHECK_MARGIN_MS) }
+  const wide = {
+    from: new Date(input.from.getTime() - CHECK_MARGIN_MS), to: new Date(input.to.getTime() + CHECK_MARGIN_MS),
+  }
   const projects = await listAccessibleProjectIds(deps.prisma, viewer)
   const [people, calendars, resources, travel, schedule] = await Promise.all([
     readSchedulePeople(deps, { ...input, ...wide }),
@@ -136,7 +138,8 @@ const changeableCalendarIds = async (tx: Prisma.TransactionClient, viewer: Nessi
   const calendars = await tx.nessieCalendar.findMany({
     where: { ...inViewerTeam(viewer), ownerKind: { not: 'person' } }, select: NESSIE_CALENDAR_FIELDS,
   })
-  return calendars.filter((row) => canReadCalendar(row, viewer, projects) && readerMayChange(row, viewer)).map((row) => row.id)
+  return calendars.filter((row) => canReadCalendar(row, viewer, projects) && readerMayChange(row, viewer))
+    .map((row) => row.id)
 }
 
 /**
@@ -174,7 +177,9 @@ export const publishCalendarDrafts = (
 export const copyCalendarRange = (
   db: NessieCalendarDb, viewer: NessieCalendarViewer, input: CalendarCopy,
 ): Promise<{ copied: number }> => inCalendarTransaction(db, async (tx) => {
-  const zone = (await readTimeZone(tx, { organizationId: viewer.organizationId, teamId: viewer.teamId, userId: viewer.userId })).timeZone
+  const { timeZone: zone } = await readTimeZone(tx, {
+    organizationId: viewer.organizationId, teamId: viewer.teamId, userId: viewer.userId,
+  })
   const days = zonedDaysBetween(
     zonedClockOf(new Date(input.from), zone).date, zonedClockOf(new Date(input.onto), zone).date)
   if (days === 0) return { copied: 0 }

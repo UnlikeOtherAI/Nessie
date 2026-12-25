@@ -78,7 +78,8 @@ const asJson = (rule: CalendarRepeat) => rule as unknown as Prisma.InputJsonValu
 
 const copyColumns = (row: NessieEventRow) => ({
   calendarId: row.calendarId, kind: row.kind, draft: row.draft, title: row.title, allDay: row.allDay,
-  location: row.location, notes: row.notes, away: row.away, everyone: row.everyone, attendeeUserIds: row.attendeeUserIds,
+  location: row.location, notes: row.notes, away: row.away, everyone: row.everyone,
+  attendeeUserIds: row.attendeeUserIds,
   leadUserId: row.leadUserId, headcount: row.headcount, breakMinutes: row.breakMinutes, projectId: row.projectId,
   taskId: row.taskId, clientKey: row.clientKey, placeId: row.placeId, fromPlaceId: row.fromPlaceId,
   fromLocation: row.fromLocation, crewId: row.crewId, bookableIds: row.bookableIds, distanceKm: row.distanceKm,

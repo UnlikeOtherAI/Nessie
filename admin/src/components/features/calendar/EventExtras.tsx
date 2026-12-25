@@ -69,9 +69,16 @@ export const LinkFields = ({ form, set }: FormPart) => {
   )
 }
 
-/** Vehicles, rooms and equipment to take: one of each at a time is all there is, so a taken one says so when it is chosen. */
+/**
+ * Vehicles, rooms and equipment to take: one of each at a time is all there
+ * is, so a taken one says so when it is chosen.
+ */
 export const BookableField = ({ id, label, chosen, onChange, bookables }: {
-  id: string; label: string; chosen: readonly string[]; onChange: (ids: string[]) => void; bookables: readonly CalendarBookable[]
+  id: string
+  label: string
+  chosen: readonly string[]
+  onChange: (ids: string[]) => void
+  bookables: readonly CalendarBookable[]
 }) => {
   const { t } = useTranslation('calendarPlan')
   const taken = chosen.flatMap((key) => bookables.filter((bookable) => bookable.id === key))
@@ -128,9 +135,13 @@ const Way = ({ leg, form, set, words, schedule, people }: FormPart & {
     const merged = { ...way, ...next }
     // The way between two places takes what it last took, until somebody says otherwise.
     const known = next.fromPlaceId && form.placeId ? schedule?.travel.find((entry) =>
-      [entry.fromPlaceId, entry.toPlaceId].includes(next.fromPlaceId!) && [entry.fromPlaceId, entry.toPlaceId].includes(form.placeId)) : undefined
+      [entry.fromPlaceId, entry.toPlaceId].includes(next.fromPlaceId!)
+        && [entry.fromPlaceId, entry.toPlaceId].includes(form.placeId)) : undefined
     set({ [leg]: known
-      ? { ...merged, minutes: String(known.minutes), distanceKm: known.distanceKm === null ? merged.distanceKm : String(known.distanceKm) } : merged })
+      ? {
+        ...merged, minutes: String(known.minutes),
+        distanceKm: known.distanceKm === null ? merged.distanceKm : String(known.distanceKm),
+      } : merged })
   }
   const base = schedule?.crews.find((crew) => crew.id === form.crewId)?.placeId ?? ''
   /** The way back is the way there, turned round, and a crew sets out from its own place. */
@@ -148,7 +159,8 @@ const Way = ({ leg, form, set, words, schedule, people }: FormPart & {
             <Input inputMode="numeric" min={1} onChange={(event) => change({ minutes: event.target.value })} type="number" value={way.minutes} />
           </FormField>
           <PlaceField id={`cal-way-${leg}-from`} label={t(leg === 'there' ? 'travel.from' : 'travel.to')} location={way.fromLocation}
-            onChange={({ placeId, location }) => change({ fromPlaceId: placeId, fromLocation: location })} placeId={way.fromPlaceId}
+            onChange={({ placeId, location }) => change({ fromPlaceId: placeId, fromLocation: location })}
+            placeId={way.fromPlaceId}
             places={schedule?.places ?? []} />
           <PersonSelect id={`cal-way-${leg}-driver`} label={t('field.driver')} none={t('travel.nobody')} onChange={(driverUserId) => change({ driverUserId })}
             people={people} value={way.driverUserId} words={words} />

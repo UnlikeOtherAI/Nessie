@@ -46,7 +46,8 @@ const Cell = ({ day, month, chosen, entries, todayKey, words, warnings, drag, si
         ) : null}
       </button>
       {single ? null : shown.map((entry) => (
-        <EntryButton day={day} entry={entry} key={entry.id} onOpen={onOpen} warning={warnings.get(entry.id)} words={words} />
+        <EntryButton day={day} entry={entry} key={entry.id} onOpen={onOpen} warning={warnings.get(entry.id)}
+          words={words} />
       ))}
       {!single && shown.length < all.length ? (
         <button className="cal-cell-more" onClick={() => onDay(day)} type="button">

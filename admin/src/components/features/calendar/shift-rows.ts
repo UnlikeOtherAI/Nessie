@@ -35,12 +35,17 @@ export const scheduledEvents = (schedule: CalendarSchedule): NessieCalendarEvent
   }
   return [...seen.values()].sort((left, right) => Date.parse(left.start) - Date.parse(right.start))
 }
-/** What the Shifts page is about: shifts and journeys. A person's holiday is on their row too, because it takes their day. */
+/**
+ * What the Shifts page is about: shifts and journeys. A person's holiday is on
+ * their row too, because it takes their day.
+ */
 export const isShiftWork = (event: NessieCalendarEvent): boolean => event.kind === 'shift' || event.kind === 'journey'
 
-const byStart = (left: NessieCalendarEvent, right: NessieCalendarEvent) => Date.parse(left.start) - Date.parse(right.start)
+const byStart = (left: NessieCalendarEvent, right: NessieCalendarEvent) =>
+  Date.parse(left.start) - Date.parse(right.start)
 const named = <T extends { id: string; name: string }>(
-  things: readonly T[], events: readonly NessieCalendarEvent[], idsOf: (event: NessieCalendarEvent) => readonly string[],
+  things: readonly T[], events: readonly NessieCalendarEvent[],
+  idsOf: (event: NessieCalendarEvent) => readonly string[],
 ): ShiftRow[] => things.map((thing) => ({
   key: thing.id, name: thing.name, events: events.filter((event) => idsOf(event).includes(thing.id)).sort(byStart),
 }))
@@ -134,7 +139,9 @@ export const cellStart = (row: string, by: ShiftRowsBy): Partial<{
  * answered without asking a connected calendar, so clashes with one are worked
  * out here, from the team week this reader is shown.
  */
-export const checksWithBusy = (schedule: CalendarSchedule, week: readonly TeamCalendarPerson[] | undefined): ScheduleCheck[] => {
+export const checksWithBusy = (
+  schedule: CalendarSchedule, week: readonly TeamCalendarPerson[] | undefined,
+): ScheduleCheck[] => {
   if (!week) return schedule.checks
   const nessie = new Set(scheduledEvents(schedule).map((event) => event.id))
   const busy = new Map(week.map((person) => [person.userId, busyIntervalsOf({

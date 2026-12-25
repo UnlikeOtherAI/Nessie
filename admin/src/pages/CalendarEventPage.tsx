@@ -3,7 +3,7 @@ import type { NessieEventScope } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
 
-import { calendarPath } from '../components/features/calendar/calendar-address'
+import { calendarEventPath, calendarPath } from '../components/features/calendar/calendar-address'
 import { CalendarProblem } from '../components/features/calendar/CalendarProblem'
 import { EventDialog } from '../components/features/calendar/EventDialog'
 import { EventFacts } from '../components/features/calendar/EventFacts'
@@ -77,10 +77,11 @@ export const CalendarEventPage = () => {
                 {event.draft ? <p className="cal-draft-note">{t('draftNote')}</p> : null}
                 <OwnStanding detail={detail} now={now} userId={me?.user.id ?? ''} />
                 {detail.checks.length > 0 ? (
-                  <CheckList checks={detail.checks} eventOf={() => undefined} words={words} sentence={(check) => checkSentence(check, {
-                    words, people: detail.people, bookables: detail.bookables,
-                    eventOf: (id) => detail.journeys.find((journey) => journey.id === id),
-                  })} />
+                  <CheckList checks={detail.checks} eventOf={() => undefined} words={words}
+                    sentence={(check) => checkSentence(check, {
+                      words, people: detail.people, bookables: detail.bookables,
+                      eventOf: (id) => detail.journeys.find((journey) => journey.id === id),
+                    })} />
                 ) : null}
                 <EventFacts detail={detail} words={words} />
               </>
@@ -89,7 +90,10 @@ export const CalendarEventPage = () => {
         </div>
       </PageBody>
       {editing && detail ? <EventDialog detail={detail} onClose={() => setEditing(false)} /> : null}
-      {copy ? <EventDialog onClose={() => setCopy(null)} onSaved={(id) => { void openRoute(`/calendar/events/${id}`) }} start={copy} /> : null}
+      {copy ? (
+        <EventDialog onClose={() => setCopy(null)} start={copy}
+          onSaved={({ id }) => { void openRoute(calendarEventPath(id)) }} />
+      ) : null}
       <ConfirmDialog
         body={event?.seriesId ? (
           <div className="cal-form-scope">

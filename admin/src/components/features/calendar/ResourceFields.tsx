@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import {
-  PERSON_COLOURS, type CalendarBookable, type CalendarBookablePatch, type CalendarCrew, type CalendarCrewPatch, type CalendarPlace,
+  PERSON_COLOURS, type CalendarBookable, type CalendarBookablePatch, type CalendarCrew,
+  type CalendarCrewPatch, type CalendarPlace,
   type CalendarPlacePatch, type CalendarSchedule, type PersonColour,
 } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
@@ -31,12 +32,16 @@ const NotesField = ({ value, help, onChange, onBlur }: {
   const id = useId()
   return (
     <FormField help={help} id={id} label={t('field.notes')}>
-      <Textarea maxLength={5000} onBlur={onBlur} onChange={(event) => onChange(event.target.value)} rows={4} value={value} />
+      <Textarea maxLength={5000} onBlur={onBlur} onChange={(event) => onChange(event.target.value)} rows={4}
+        value={value} />
     </FormField>
   )
 }
 
-/** A crew: who is in it and leads it, where it sets out from and what it takes. A shift given to it starts with all of that. */
+/**
+ * A crew: who is in it and leads it, where it sets out from and what it
+ * takes. A shift given to it starts with all of that.
+ */
 export const CrewFields = ({ value, set, flush, setup, words }: Fields<CalendarCrew, CalendarCrewPatch>) => {
   const { t } = useTranslation('calendarPlan')
   const { t: colours } = useTranslation('settings')
@@ -55,7 +60,9 @@ export const CrewFields = ({ value, set, flush, setup, words }: Fields<CalendarC
           }}
           recipients={value.members.map((member) => ({ id: member, kind: 'user' as const }))}
           self={me ? { label: t('you'), userId: me.user.id } : null}
-          users={setup.people.map((person) => ({ id: person.userId, displayName: userDisplayLabel(person.displayName) }))} />
+          users={setup.people.map((person) => ({
+            id: person.userId, displayName: userDisplayLabel(person.displayName),
+          }))} />
       </FormField>
       <div className="cal-form-pair">
         <PersonSelect id={`${id}-lead`} label={t('field.lead')} none={t('none')} onChange={(leadUserId) => set({ leadUserId: leadUserId || null })}

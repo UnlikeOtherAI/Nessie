@@ -56,7 +56,7 @@ export const RowName = ({ row, by, words, hours, onRow }: { row: ShiftRow } & Pi
       {row.userId ? <UserAvatar displayName={row.name} size={24} token={token} userId={row.userId} /> : null}
       <span className="cal-who-text">
         <button className="cal-who-name" onClick={() => onRow(row)} type="button">
-          {row.userId ? words.nameOf({ userId: row.userId, displayName: row.name, ...(row.self ? { self: true } : {}) }) : row.name}
+          {row.userId ? words.nameOf({ displayName: row.name, ...(row.self ? { self: true } : {}) }) : row.name}
         </button>
         {time ? (
           <span className="cal-who-note" data-over={time.hoursMinutes !== null && planned > time.hoursMinutes ? '' : undefined}>
@@ -78,7 +78,8 @@ const Cell = ({ row, day, by, people, words, warnings, canPlan, movable, onOpen,
   return (
     <div className="cal-board-cell" data-over={drop.isOver ? '' : undefined} data-today={key === todayKey ? '' : undefined} ref={drop.setNodeRef}>
       {cards.map(({ event, journeys }) => (
-        <ShiftCard by={by} day={day} event={event} journeys={journeys} key={event.id} movable={movable(event)} onOpen={onOpen}
+        <ShiftCard by={by} day={day} event={event} journeys={journeys} key={event.id} movable={movable(event)}
+          onOpen={onOpen}
           people={people} row={row.key} warning={warnings.get(event.id)} words={words} />
       ))}
       {canPlan ? (

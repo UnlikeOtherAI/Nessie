@@ -24,7 +24,8 @@ import { readAllNessieEvents } from './nessie-calendar-present.js'
 type Tx = Prisma.TransactionClient
 
 const CREW_FIELDS = {
-  id: true, name: true, colour: true, memberUserIds: true, leadUserId: true, placeId: true, bookableIds: true, notes: true,
+  id: true, name: true, colour: true, memberUserIds: true, leadUserId: true, placeId: true, bookableIds: true,
+  notes: true,
 } as const
 const PLACE_FIELDS = { id: true, name: true, address: true, notes: true } as const
 const BOOKABLE_FIELDS = { id: true, kind: true, name: true, detail: true, seats: true, notes: true } as const
@@ -82,7 +83,10 @@ export const createCalendarCrew = (
   await refuseUnlessPlanner(tx, viewer)
   refuseOverLimit(await tx.nessieCalendarCrew.count({ where: inViewerTeam(viewer) }))
   return toCrew(await tx.nessieCalendarCrew.create({
-    data: { ...await crewColumns(tx, viewer, input), name: input.name, ...inViewerTeam(viewer), createdByUserId: viewer.userId },
+    data: {
+      ...await crewColumns(tx, viewer, input), name: input.name, ...inViewerTeam(viewer),
+      createdByUserId: viewer.userId,
+    },
     select: CREW_FIELDS,
   }))
 })
@@ -96,7 +100,9 @@ export const patchCalendarCrew = (
   db: NessieCalendarDb, viewer: NessieCalendarViewer, crewId: string, input: CalendarCrewPatch,
 ): Promise<CalendarCrew> => inCalendarTransaction(db, async (tx) => {
   await refuseUnlessPlanner(tx, viewer)
-  const current = await tx.nessieCalendarCrew.findFirst({ where: { ...inViewerTeam(viewer), id: crewId }, select: CREW_FIELDS })
+  const current = await tx.nessieCalendarCrew.findFirst({
+    where: { ...inViewerTeam(viewer), id: crewId }, select: CREW_FIELDS,
+  })
   if (!current) return gone('crew')
   const row = await tx.nessieCalendarCrew.update({
     where: { id: current.id }, data: await crewColumns(tx, viewer, input), select: CREW_FIELDS,
@@ -119,12 +125,15 @@ export const patchCalendarCrew = (
     }
     const after = new Map((await readAllNessieEvents(tx, ahead)).map((event) => [event.id, event]))
     await syncJourneys(tx, viewer, [...after.values()])
-    await tellPeopleOfChanges(tx, viewer, before.map((event) => ({ before: event, after: after.get(event.id) ?? null })))
+    await tellPeopleOfChanges(tx, viewer,
+      before.map((event) => ({ before: event, after: after.get(event.id) ?? null })))
   }
   return toCrew(row)
 })
 
-export const removeCalendarCrew = async (db: NessieCalendarDb, viewer: NessieCalendarViewer, crewId: string): Promise<void> => {
+export const removeCalendarCrew = async (
+  db: NessieCalendarDb, viewer: NessieCalendarViewer, crewId: string,
+): Promise<void> => {
   await refuseUnlessPlanner(db, viewer)
   const { count } = await db.nessieCalendarCrew.deleteMany({ where: { ...inViewerTeam(viewer), id: crewId } })
   if (count === 0) gone('crew')
@@ -145,7 +154,9 @@ export const patchCalendarPlace = async (
   db: NessieCalendarDb, viewer: NessieCalendarViewer, placeId: string, input: CalendarPlacePatch,
 ): Promise<CalendarPlace> => {
   await refuseUnlessPlanner(db, viewer)
-  const { count } = await db.nessieCalendarPlace.updateMany({ where: { ...inViewerTeam(viewer), id: placeId }, data: input })
+  const { count } = await db.nessieCalendarPlace.updateMany({
+    where: { ...inViewerTeam(viewer), id: placeId }, data: input,
+  })
   if (count === 0) return gone('place')
   return db.nessieCalendarPlace.findUniqueOrThrow({ where: { id: placeId }, select: PLACE_FIELDS })
 }
@@ -158,11 +169,15 @@ export const removeCalendarPlace = (
   db: NessieCalendarDb, viewer: NessieCalendarViewer, placeId: string,
 ): Promise<void> => inCalendarTransaction(db, async (tx) => {
   await refuseUnlessPlanner(tx, viewer)
-  const place = await tx.nessieCalendarPlace.findFirst({ where: { ...inViewerTeam(viewer), id: placeId }, select: PLACE_FIELDS })
+  const place = await tx.nessieCalendarPlace.findFirst({
+    where: { ...inViewerTeam(viewer), id: placeId }, select: PLACE_FIELDS,
+  })
   if (!place) return gone('place')
   const words = [place.name, place.address].filter(Boolean).join(', ').slice(0, 500)
   await tx.nessieCalendarEvent.updateMany({ where: { placeId, location: null }, data: { location: words } })
-  await tx.nessieCalendarEvent.updateMany({ where: { fromPlaceId: placeId, fromLocation: null }, data: { fromLocation: words } })
+  await tx.nessieCalendarEvent.updateMany({
+    where: { fromPlaceId: placeId, fromLocation: null }, data: { fromLocation: words },
+  })
   await tx.nessieCalendarPlace.delete({ where: { id: placeId } })
 })
 

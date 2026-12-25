@@ -43,7 +43,8 @@ export const placeEntries = (entries: readonly PlanEntry[], day: Date): PlacedEn
   let groupEnd = -1
   const close = () => {
     const columns = Math.max(0, ...group.map((item) => item.column + 1))
-    placed.push(...group.map(({ entry, top, bottom, column }) => ({ entry, top, height: bottom - top, column, columns })))
+    placed.push(...group.map(({ entry, top, bottom, column }) =>
+      ({ entry, top, height: bottom - top, column, columns })))
     group = []
   }
   for (const item of drawn) {

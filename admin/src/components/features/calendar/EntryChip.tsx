@@ -8,7 +8,8 @@ import type { PlanEntry } from './plan-entries'
 
 /** One picture for each kind of thing on a calendar, the same on every view of it. */
 export const KIND_ICON = {
-  event: CalendarClock, shift: Briefcase, journey: Car, block: SquareCheckBig, busy: CalendarClock, due: Flag, off: Palmtree,
+  event: CalendarClock, shift: Briefcase, journey: Car, block: SquareCheckBig,
+  busy: CalendarClock, due: Flag, off: Palmtree,
 } as const satisfies Record<PlanEntry['kind'], unknown>
 
 export const KindIcon = ({ kind, size = 12 }: { kind: PlanEntry['kind']; size?: number }) => {
@@ -45,7 +46,11 @@ export const entryLook = (entry: Pick<PlanEntry, 'kind' | 'draft' | 'free' | 'do
 })
 
 /** What an entry says in one line: its picture, its time when it has one, and what it is. */
-export const EntryLine = ({ entry, time, marks }: { entry: PlanEntry; time?: string | undefined; marks?: ReactNode }) => (
+export const EntryLine = ({ entry, time, marks }: {
+  entry: PlanEntry
+  time?: string | undefined
+  marks?: ReactNode
+}) => (
   <>
     <KindIcon kind={entry.kind} />
     {time ? <span className="cal-time">{time}</span> : null}

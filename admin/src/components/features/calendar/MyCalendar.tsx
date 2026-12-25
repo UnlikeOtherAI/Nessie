@@ -80,7 +80,9 @@ export const MyCalendar = ({ onNew }: { onNew: (start: EventStart) => void }) =>
   } })
   const move = (entry: PlanEntry, span: { start: Date; end: Date }) => {
     setMoved((current) => new Map(current).set(entry.id, span))
-    void change.mutateAsync({ eventId: entry.id, patch: { start: span.start.toISOString(), end: span.end.toISOString() } })
+    void change.mutateAsync({
+      eventId: entry.id, patch: { start: span.start.toISOString(), end: span.end.toISOString() },
+    })
       .then(() => week.refetch()).catch(() => undefined).finally(() => settle(entry.id))
   }
   const drag = usePlanDrag({ onMove: move, onPlan: setAside })
@@ -97,8 +99,9 @@ export const MyCalendar = ({ onNew }: { onNew: (start: EventStart) => void }) =>
   const planTicket = (ticket: { id: string; title: string | null; projectId: string | null }) => {
     const from = plan.day > now ? plan.day : now
     const first = startOfDay(from)
-    const gap = nextGap(entries, hours, Array.from({ length: LOOK_AHEAD_DAYS }, (_, index) => addDays(first, index)), from, TICKET_MINUTES)
-      ?? { start: new Date(first.getFullYear(), first.getMonth(), first.getDate() + 1, 9), end: new Date(first.getFullYear(), first.getMonth(), first.getDate() + 1, 10) }
+    const ahead = Array.from({ length: LOOK_AHEAD_DAYS }, (_, index) => addDays(first, index))
+    const nextMorning = (hour: number) => new Date(first.getFullYear(), first.getMonth(), first.getDate() + 1, hour)
+    const gap = nextGap(entries, hours, ahead, from, TICKET_MINUTES) ?? { start: nextMorning(9), end: nextMorning(10) }
     const title = ticket.title ?? t('untitled')
     onNew({ kind: 'block', calendarId: 'mine', title, task: { id: ticket.id, title }, projectId: ticket.projectId ?? '', ...gap })
   }

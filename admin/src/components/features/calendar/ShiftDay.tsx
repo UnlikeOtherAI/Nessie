@@ -14,10 +14,12 @@ const HOUR = 60
 /** The hours worth drawing: what is planned with an hour around it, and never less than a working day. */
 export const hoursShown = (rows: readonly ShiftRow[], day: Date): { from: number; until: number } => {
   const end = addDays(day, 1)
-  const spans = rows.flatMap((row) => row.events).filter((event) => !event.allDay && eventOnDay(event, day)).map((event) => {
+  const timed = rows.flatMap((row) => row.events).filter((event) => !event.allDay && eventOnDay(event, day))
+  const spans = timed.map((event) => {
     const start = new Date(event.start)
     const finish = new Date(event.end)
-    return [start < day ? 0 : start.getHours(), finish >= end ? 24 : Math.ceil(finish.getHours() + finish.getMinutes() / HOUR)] as const
+    const until = finish >= end ? 24 : Math.ceil(finish.getHours() + finish.getMinutes() / HOUR)
+    return [start < day ? 0 : start.getHours(), until] as const
   })
   return {
     from: Math.max(0, Math.min(8, ...spans.map(([from]) => from)) - 1),
@@ -42,11 +44,14 @@ const Timeline = ({ row, day, from, until, now, shared }: {
   const { words, warnings, onOpen, canPlan, onAdd } = shared
   const total = (until - from) * HOUR
   const minute = (instant: Date): number => {
-    const clock = instant <= day ? 0 : instant >= addDays(day, 1) ? 24 * HOUR : instant.getHours() * HOUR + instant.getMinutes()
+    const clock = instant <= day ? 0
+      : instant >= addDays(day, 1) ? 24 * HOUR : instant.getHours() * HOUR + instant.getMinutes()
     return Math.min(Math.max(clock - from * HOUR, 0), total)
   }
   const drawn = linesOf(row.events.filter((event) => eventOnDay(event, day)).map((event) => ({
-    event, from: event.allDay ? 0 : minute(new Date(event.start)), until: event.allDay ? total : minute(new Date(event.end)),
+    event,
+    from: event.allDay ? 0 : minute(new Date(event.start)),
+    until: event.allDay ? total : minute(new Date(event.end)),
   })))
   const lines = Math.max(1, ...drawn.map((item) => item.line + 1))
   return (
@@ -100,7 +105,10 @@ export const ShiftDay = ({ day, now, ...shared }: BoardShared & { day: Date; now
   )
 }
 
-/** The same day on a phone: a card for each shift under the person, crew or place it is on. Rows with nothing are one line. */
+/**
+ * The same day on a phone: a card for each shift under the person, crew or
+ * place it is on. Rows with nothing are one line.
+ */
 export const ShiftDayCards = ({ day, ...shared }: BoardShared & { day: Date }) => (
   <div className="cal-cards">
     {shared.rows.map((row) => {
@@ -112,8 +120,9 @@ export const ShiftDayCards = ({ day, ...shared }: BoardShared & { day: Date }) =
           {cards.length === 0 ? <p className="cal-cards-none">{shared.words.t('rows.nothing')}</p> : (
             <div className="cal-cards-list">
               {cards.map(({ event, journeys }) => (
-                <ShiftCard by={shared.by} day={day} event={event} journeys={journeys} key={event.id} movable={false} onOpen={shared.onOpen}
-                  people={shared.people} row={row.key} warning={shared.warnings.get(event.id)} words={shared.words} />
+                <ShiftCard by={shared.by} day={day} event={event} journeys={journeys} key={event.id} movable={false}
+                  onOpen={shared.onOpen} people={shared.people} row={row.key} warning={shared.warnings.get(event.id)}
+                  words={shared.words} />
               ))}
             </div>
           )}

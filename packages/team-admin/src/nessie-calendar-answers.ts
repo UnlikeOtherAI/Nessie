@@ -94,7 +94,8 @@ export const takeNessieEventPlace = (
   }
   if (openPlaces(shown!) === 0) throw new NessieCalendarError('invalid', 'Every place on that shift is taken.')
   const after = await tx.nessieCalendarEvent.update({
-    where: { id: eventId }, data: { attendeeUserIds: [...row.attendeeUserIds, viewer.userId], updatedByUserId: viewer.userId },
+    where: { id: eventId },
+    data: { attendeeUserIds: [...row.attendeeUserIds, viewer.userId], updatedByUserId: viewer.userId },
     select: NESSIE_EVENT_FIELDS,
   })
   await tx.nessieCalendarEventAnswer.upsert({

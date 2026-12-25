@@ -268,7 +268,8 @@ export const CrmRecordDetail = ({ below, kind }: {
                                 />
                               ) : null}
                               {!isPerson && taskReference ? (
-                                <PlannedEvents start={{ client: taskReference }} thing={{ record: calendarRecordKey(taskReference) }} />
+                                <PlannedEvents start={{ client: taskReference }}
+                                  thing={{ record: calendarRecordKey(taskReference) }} />
                               ) : null}
                               {below?.(detail.record.id)}
                             </div>

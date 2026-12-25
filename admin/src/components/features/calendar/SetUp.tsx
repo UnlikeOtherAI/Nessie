@@ -53,7 +53,8 @@ export const SetUp = ({ part, onPart, onNew, onNewResource }: {
             : part === 'calendars' ? (
               <>
                 <CalendarsSection
-                  calendarName={words.calendarName} calendars={setup.data.calendars} hasProviderCalendar={(self?.connections?.length ?? 0) > 0}
+                  calendarName={words.calendarName} calendars={setup.data.calendars}
+                  hasProviderCalendar={(self?.connections?.length ?? 0) > 0}
                   onAddEvent={(calendar) => onNew({ kind: 'event', calendarId: calendar.id, ...nextSpan('event', now) })}
                 />
                 <CalendarPlanners calendars={setup.data.calendars} people={setup.data.people} words={words} />

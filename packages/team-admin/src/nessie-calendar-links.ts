@@ -97,7 +97,9 @@ export const settleLinks = async (
     if (taskId) {
       const task = await db.task.findFirst({
         where: { AND: [
-          projectTaskVisibilityWhere({ accessibleProjectIds: accessible, actorUserId: viewer.userId, teamId: viewer.teamId }),
+          projectTaskVisibilityWhere({
+            accessibleProjectIds: accessible, actorUserId: viewer.userId, teamId: viewer.teamId,
+          }),
           { id: taskId, organizationId: viewer.organizationId },
         ] },
         select: { projectId: true },
@@ -122,7 +124,8 @@ export const settleLinks = async (
       select: { memberUserIds: true, leadUserId: true, bookableIds: true },
     })
     if (!crew) return refuse('That crew is not one of this team’s.')
-    const namesNobody = !columns.everyone && (columns.attendeeUserIds === undefined || (!current && columns.attendeeUserIds.length === 0))
+    const namesNobody = !columns.everyone
+      && (columns.attendeeUserIds === undefined || (!current && columns.attendeeUserIds.length === 0))
     if (namesNobody) {
       columns.attendeeUserIds = distinct([...crew.memberUserIds, ...(crew.leadUserId ? [crew.leadUserId] : [])])
       columns.everyone = false

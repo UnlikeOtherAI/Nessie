@@ -13,7 +13,9 @@ import { Popover } from '../../overlays/Popover'
 import { Input } from '../../shared/FormControls'
 
 /** What a customer is called, read from the CRM that holds them; the calendar keeps only which record it is. */
-export const useCustomerName = (reference: ClientTaskReference | null | undefined): { name: string | null; missing: boolean } => {
+export const useCustomerName = (
+  reference: ClientTaskReference | null | undefined,
+): { name: string | null; missing: boolean } => {
   const detail = useCrmRecordDetail(reference
     ? { kind: 'objects', provider: reference.provider, teamId: reference.teamId, objectId: reference.objectId } : null,
   reference?.recordId ?? '')
@@ -80,7 +82,9 @@ export const CustomerField = ({ id, value, onChange }: {
         {found.length === 0 ? <p className="cal-empty">{t(reading ? 'loading' : 'customer.none')}</p> : found.map((record) => (
           <button aria-selected={false} className="cal-pick" key={`${record.objectId}:${record.id}`} role="option" type="button"
             onClick={() => {
-              onChange({ provider: record.provider, teamId: record.teamId, objectId: record.objectId, recordId: record.id })
+              onChange({
+                provider: record.provider, teamId: record.teamId, objectId: record.objectId, recordId: record.id,
+              })
               setText('')
               setOpen(false)
             }}>{record.displayName}</button>

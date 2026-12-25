@@ -75,7 +75,10 @@ export type EventStart = Partial<Omit<EventForm, 'startDay' | 'startTime' | 'end
 const times = (start: Date, end: Date, allDay: boolean) => {
   // An all-day event ends at the midnight after its last day, and its field names that last day.
   const last = allDay ? addDays(end, -1) : end
-  return { startDay: dayKey(start), startTime: timeValue(start), endDay: dayKey(last < start ? start : last), endTime: timeValue(end) }
+  return {
+    startDay: dayKey(start), startTime: timeValue(start),
+    endDay: dayKey(last < start ? start : last), endTime: timeValue(end),
+  }
 }
 
 export const newForm = ({ start, end, ...known }: EventStart): EventForm => ({
@@ -86,7 +89,10 @@ export const newForm = ({ start, end, ...known }: EventStart): EventForm => ({
   notes: '', ...known, ...times(start, end, known.allDay ?? false),
 })
 
-/** When something planned with no day on screen starts: a shift tomorrow morning, anything else at the next full hour. */
+/**
+ * When something planned with no day on screen starts: a shift tomorrow
+ * morning, anything else at the next full hour.
+ */
 export const nextSpan = (kind: NessieEventKind, now: Date): { start: Date; end: Date } => {
   const at = (days: number, hour: number) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + days, hour)
   return kind === 'shift' ? { start: at(1, 8), end: at(1, 16) } : { start: at(0, now.getHours() + 1), end: at(0, now.getHours() + 2) }
@@ -108,7 +114,9 @@ const travelForm = (journey: NessieCalendarEvent | undefined, leg: 'there' | 'ba
 /** The form of an event that is there, with the journeys beside it. */
 export const formOf = ({ event, journeys }: Pick<NessieEventDetail, 'event' | 'journeys'>): EventForm => {
   const start = new Date(event.start)
-  const base = newForm({ kind: event.kind, calendarId: event.calendarId, start, end: new Date(event.end), allDay: event.allDay })
+  const base = newForm({
+    kind: event.kind, calendarId: event.calendarId, start, end: new Date(event.end), allDay: event.allDay,
+  })
   const { repeat } = event
   return {
     ...base, title: event.title, everyone: event.everyone, attendees: [...event.attendees], away: event.away,
@@ -172,8 +180,10 @@ export const withStart = (form: EventForm, change: Partial<Pick<EventForm, 'star
   if (!before || !start || before.end <= before.start) return next
   // A weekly repeat on the day it started on follows that day.
   const { days } = form.repeat
-  const repeat = days.length === 1 && days[0] === weekdayOf(before.start) ? { ...form.repeat, days: [weekdayOf(start)] } : form.repeat
-  return { ...next, repeat, ...times(start, new Date(start.getTime() + before.end.getTime() - before.start.getTime()), form.allDay) }
+  const follows = days.length === 1 && days[0] === weekdayOf(before.start)
+  const repeat = follows ? { ...form.repeat, days: [weekdayOf(start)] } : form.repeat
+  const end = new Date(start.getTime() + before.end.getTime() - before.start.getTime())
+  return { ...next, repeat, ...times(start, end, form.allDay) }
 }
 
 const number = (value: string): number | null => {
@@ -212,7 +222,8 @@ export const writeOf = (
   if (!span || span.end <= span.start) return { problem: 'time' }
   const fields = fieldsOf(form, personal)
   const parsed = NessieEventWriteSchema.safeParse({
-    kind: form.kind, title: form.title, start: span.start.toISOString(), end: span.end.toISOString(), allDay: form.allDay,
+    kind: form.kind, title: form.title,
+    start: span.start.toISOString(), end: span.end.toISOString(), allDay: form.allDay,
     ...(draft && !personal ? { draft: true } : {}),
     location: form.placeId ? '' : form.location, placeId: form.placeId || null, notes: form.notes,
     away: fields.away && form.away, everyone: fields.people && form.everyone,

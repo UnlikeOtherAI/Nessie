@@ -13,8 +13,8 @@ import { ActionMenuButton } from '../../shared/ActionMenuButton'
 import { EmptyState } from '../../shared/EmptyState'
 import { dayKey } from '../team-calendar/days'
 import {
-  calendarBookablePath, calendarCrewPath, calendarEventPath, calendarPath, calendarPlacePath, planDays, PLAN_VIEWS, SHIFT_ROWS,
-  type PlanView, type ShiftRowsBy,
+  calendarBookablePath, calendarCrewPath, calendarEventPath, calendarPath, calendarPlacePath, planDays,
+  PLAN_VIEWS, SHIFT_ROWS, type PlanView, type ShiftRowsBy,
 } from './calendar-address'
 import { CalendarDates, DayStrip } from './CalendarDates'
 import { CalendarProblem } from './CalendarProblem'
@@ -104,7 +104,8 @@ export const ShiftsView = ({ onNew }: { onNew: (start: EventStart) => void }) =>
     return missing > 0 ? [[event.id, t('mark.open', { count: missing })] as const] : []
   }))
   const drag = usePlanDrag({
-    onMove: (entry, span) => save(entry, { start: span.start.toISOString(), end: span.end.toISOString() }), onPlan: () => undefined,
+    onMove: (entry, span) => save(entry, { start: span.start.toISOString(), end: span.end.toISOString() }),
+    onPlan: () => undefined,
   })
   const board: BoardShared = {
     rows, by, people, words, warnings, todayKey, canPlan, hours, onOpen: open, onAdd: add, onRow: openRow,
@@ -114,7 +115,8 @@ export const ShiftsView = ({ onNew }: { onNew: (start: EventStart) => void }) =>
   const drawn = useMemo((): PlanSnapshot | null => (data ? {
     part: 'shifts', view, from: plan.from, to: plan.to, by, canPlan: data.canPlan,
     items: entries.map((entry) => ({
-      entry, people: namesOn(entry, people, words), warning: warnings.get(entry.id), open: entry.event ? openPlaces(entry.event) : 0,
+      entry, people: namesOn(entry, people, words), warning: warnings.get(entry.id),
+      open: entry.event ? openPlaces(entry.event) : 0,
     })),
   } : null), [by, data, entries, people, plan.from, plan.to, view, warnings, words])
   usePlanSiteAgent(root, drawn, {
@@ -123,7 +125,10 @@ export const ShiftsView = ({ onNew }: { onNew: (start: EventStart) => void }) =>
     begin: (start) => onNew({ calendarId: data?.scheduleCalendarId ?? 'schedule', ...start }),
   })
   const openDay = (day: Date) => plan.show(single ? { day } : { view: 'day', day })
-  const listed = { entries, onOpen: (entry: PlanEntry) => { if (entry.event) open(entry.event) }, open: openLines, people, todayKey, warnings, words }
+  const listed = {
+    entries, onOpen: (entry: PlanEntry) => { if (entry.event) open(entry.event) },
+    open: openLines, people, todayKey, warnings, words,
+  }
   const marked = new Set(planDays('week', plan.day).filter((day) => work.some((event) => eventOnDay(event, day))).map(dayKey))
 
   return (
@@ -141,7 +146,9 @@ export const ShiftsView = ({ onNew }: { onNew: (start: EventStart) => void }) =>
       </CalendarDates>
       {single && view === 'day' ? <DayStrip marked={marked} plan={plan} words={words} /> : null}
       <CalendarProblem query={schedule}>
-        {data && canPlan ? <PlanBar checks={checks} drafts={draftsIn(data)} eventOf={eventOf} sentence={sentence} words={words} /> : null}
+        {data && canPlan ? (
+          <PlanBar checks={checks} drafts={draftsIn(data)} eventOf={eventOf} sentence={sentence} words={words} />
+        ) : null}
         {data && work.length === 0 ? (
           <EmptyState title={t('shifts.none')}
             action={canPlan ? <button className="admin-button admin-button-primary" onClick={() => add('open', days[0]! > plan.today ? days[0]! : plan.today)} type="button">
@@ -154,8 +161,8 @@ export const ShiftsView = ({ onNew }: { onNew: (start: EventStart) => void }) =>
             : view === 'day' ? (single ? <ShiftDayCards {...board} day={plan.day} /> : <ShiftDay {...board} day={plan.day} now={now} />)
               : view === 'month' ? (
                 <DndContext {...drag.context}>
-                  <MonthGrid days={days} drag={drag} entries={entries} onDay={openDay} onOpen={listed.onOpen} shown={plan.day}
-                    single={single} todayKey={todayKey} warnings={warnings} words={words} />
+                  <MonthGrid days={days} drag={drag} entries={entries} onDay={openDay} onOpen={listed.onOpen}
+                    shown={plan.day} single={single} todayKey={todayKey} warnings={warnings} words={words} />
                   {single ? <DayList {...listed} days={[plan.day]} empty={t('shifts.noneOnDay')} /> : null}
                 </DndContext>
               ) : <DayList {...listed} days={days} empty={t('shifts.noneOnDay')} onDay={(day) => plan.show({ view: 'day', day })} />}

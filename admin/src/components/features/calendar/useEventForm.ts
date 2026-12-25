@@ -10,7 +10,8 @@ import {
 } from '../../../facades/team-calendar/schedule'
 import { addDays, startOfDay } from '../team-calendar/days'
 import {
-  formOf, kindsFor, newForm, nothingChanged, patchOf, spanOf, writeOf, type EventForm, type EventStart, type FormProblem,
+  formOf, kindsFor, newForm, nothingChanged, patchOf, spanOf, writeOf,
+  type EventForm, type EventStart, type FormProblem,
 } from './event-form'
 import { checksWithBusy, scheduledEvents } from './shift-rows'
 
@@ -22,10 +23,13 @@ const candidateOf = (form: EventForm, id: string, schedule: CalendarSchedule): N
   const place = schedule.places.find((entry) => entry.id === form.placeId)
   const headcount = Number(form.headcount)
   return {
-    id, calendarId: form.calendarId, kind: form.kind, title: form.title, start: span.start.toISOString(), end: span.end.toISOString(),
+    id, calendarId: form.calendarId, kind: form.kind, title: form.title,
+    start: span.start.toISOString(), end: span.end.toISOString(),
     allDay: form.allDay, away: form.away, everyone: form.everyone, attendees: form.everyone ? [] : form.attendees,
-    ...(headcount > 0 ? { headcount } : {}), ...(place ? { place: { id: place.id, name: place.name, address: place.address } } : {}),
-    bookables: schedule.bookables.filter((entry) => form.bookableIds.includes(entry.id)).map(({ id: key, name, kind }) => ({ id: key, name, kind })),
+    ...(headcount > 0 ? { headcount } : {}),
+    ...(place ? { place: { id: place.id, name: place.name, address: place.address } } : {}),
+    bookables: schedule.bookables.filter((entry) => form.bookableIds.includes(entry.id))
+      .map(({ id: key, name, kind }) => ({ id: key, name, kind })),
   }
 }
 
@@ -78,7 +82,10 @@ export const useEventForm = ({ teamId, start, detail }: {
   }, [data, form, id, personal, week.data])
 
   const set = (next: Partial<EventForm>) => { setProblem(null); setForm((current) => ({ ...current, ...next })) }
-  /** Another kind goes where that kind is kept: a shift with the team's shifts, time for oneself on one's own calendar. */
+  /**
+   * Another kind goes where that kind is kept: a shift with the team's
+   * shifts, time for oneself on one's own calendar.
+   */
   const setKind = (kind: NessieEventKind) => {
     const shared = data?.scheduleCalendarId ?? 'schedule'
     const calendarId = kind === 'block' ? own?.id ?? 'mine'
@@ -96,10 +103,11 @@ export const useEventForm = ({ teamId, start, detail }: {
     const previous = data?.crews.find((entry) => entry.id === form.crewId)
     if (!crew) { set({ crewId: '' }); return }
     const kept = form.attendees.filter((userId) => !previous?.members.includes(userId))
+    const taken = form.bookableIds.filter((key) => !previous?.bookableIds.includes(key))
     set({
       crewId, everyone: false, leadUserId: crew.leadUserId ?? '',
       attendees: [...new Set([...crew.members, ...(crew.leadUserId ? [crew.leadUserId] : []), ...kept])],
-      bookableIds: [...new Set([...form.bookableIds.filter((key) => !previous?.bookableIds.includes(key)), ...crew.bookableIds])],
+      bookableIds: [...new Set([...taken, ...crew.bookableIds])],
     })
   }
 
@@ -111,7 +119,9 @@ export const useEventForm = ({ teamId, start, detail }: {
     if ('problem' in checked) { setProblem(checked.problem); return null }
     try {
       let placeId = ''
-      if (keepPlace && keepsPlace(form)) placeId = (await places.create.mutateAsync({ name: form.location.trim().slice(0, 120) })).id
+      if (keepPlace && keepsPlace(form)) {
+        placeId = (await places.create.mutateAsync({ name: form.location.trim().slice(0, 120) })).id
+      }
       const at = placeId ? { placeId, location: '' } : {}
       if ('event' in checked) {
         return (await create.mutateAsync({ calendarId: form.calendarId, event: { ...checked.event, ...at } })).id
@@ -128,7 +138,8 @@ export const useEventForm = ({ teamId, start, detail }: {
   }
 
   return {
-    form, set, setKind, setCalendar, setCrew, scope, setScope, keepPlace, setKeepPlace, problem, pending, save, checks, personal,
+    form, set, setKind, setCalendar, setCrew, scope, setScope, keepPlace, setKeepPlace,
+    problem, pending, save, checks, personal,
     schedule: data, changeable, own, canKeepPlace: keepsPlace(form) && (data?.canPlan ?? false),
     dirty: detail ? JSON.stringify(form) !== JSON.stringify(before) : true,
   }

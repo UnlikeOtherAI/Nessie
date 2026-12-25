@@ -5,6 +5,7 @@ import { dayOfKey } from '../team-calendar/days'
 import { PLAN_VIEWS, SHIFT_ROWS, type PlanView, type ShiftRowsBy } from './calendar-address'
 import type { EventStart } from './event-form'
 import type { PlanEntry } from './plan-entries'
+import type { CalendarWords } from './useCalendarWords'
 
 /**
  * The page tools (WebMCP) of the Calendar's Mine and Shifts: what is drawn,
@@ -66,12 +67,13 @@ type Lease = { kind: 'entry'; entry: PlanEntry } | { kind: 'ticket'; ticket: Non
 
 /** The people an entry names, for the page's own words; none for one that is everybody's or nobody's. */
 export const namesOn = (
-  entry: PlanEntry, people: readonly { userId: string; displayName: string | null }[],
-  words: { nameOf: (person: { displayName: string | null } | undefined) => string },
+  entry: PlanEntry, people: readonly { userId: string; displayName: string | null; self?: boolean }[],
+  words: Pick<CalendarWords, 'nameOf'>,
 ): string[] => (entry.event?.attendees ?? []).map((id) => words.nameOf(people.find((person) => person.userId === id)))
 
 const itemOf = ({ entry, people, warning, open }: PlanItem) => ({
-  title: entry.title, kind: entry.kind, start: entry.start.toISOString(), end: entry.end.toISOString(), allDay: entry.allDay,
+  title: entry.title, kind: entry.kind,
+  start: entry.start.toISOString(), end: entry.end.toISOString(), allDay: entry.allDay,
   ...(entry.where ? { where: entry.where } : {}),
   ...(entry.event?.project ? { project: entry.event.project.name } : {}),
   ...(entry.event?.crew ? { crew: entry.event.crew.name } : {}),

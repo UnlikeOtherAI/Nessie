@@ -2,7 +2,8 @@ import { useInfiniteQuery } from '@tanstack/react-query'
 import type {
   CalendarBookable, CalendarBookablePatch, CalendarBookableWrite, CalendarCopy, CalendarCrew, CalendarCrewPatch,
   CalendarCrewWrite, CalendarLinked, CalendarLinkedQuery, CalendarPlace, CalendarPlacePatch, CalendarPlaceWrite,
-  CalendarPublish, CalendarPublished, CalendarSchedule, NessieCalendarEvent, NessieCalendarPlanners, NessieEventAnswerWrite, NessieEventDetail,
+  CalendarPublish, CalendarPublished, CalendarSchedule, NessieCalendarEvent, NessieCalendarPlanners,
+  NessieEventAnswerWrite, NessieEventDetail,
   NessieEventPatch, NessieEventProgressWrite, NessieEventScope, NessieEventWrite,
 } from '@nessie/schemas'
 

@@ -27,7 +27,8 @@ export const EntryRow = ({ entry, day, people, words, warning, open, onOpen, act
   const { t } = words
   const { event } = entry
   const whole = spansDay(entry)
-  const about = [entry.where, event?.project?.name, event?.task && event.task.title !== entry.title ? event.task.title : undefined,
+  const about = [entry.where, event?.project?.name,
+    event?.task && event.task.title !== entry.title ? event.task.title : undefined,
     event?.crew?.name, ...event?.bookables?.map((bookable) => bookable.name) ?? []].filter(Boolean)
   return (
     <li className="cal-row" {...entryLook(entry, event?.crew?.colour)}>
@@ -93,8 +94,8 @@ export const DayList = ({ days, entries, todayKey, people, words, warnings, open
           {whole.length + timed.length === 0 ? <p className="cal-empty">{empty}</p> : (
             <ul className="cal-rows">
               {[...whole, ...timed].map((entry) => (
-                <EntryRow day={day} entry={entry} key={entry.id} onOpen={onOpen} open={open?.get(entry.id)} people={people}
-                  warning={warnings.get(entry.id)} words={words} />
+                <EntryRow day={day} entry={entry} key={entry.id} onOpen={onOpen} open={open?.get(entry.id)}
+                  people={people} warning={warnings.get(entry.id)} words={words} />
               ))}
             </ul>
           )}

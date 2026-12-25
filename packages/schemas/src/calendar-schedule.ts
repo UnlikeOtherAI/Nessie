@@ -38,7 +38,8 @@ export const CalendarCrewWriteSchema = z.object({
 export type CalendarCrewWrite = z.infer<typeof CalendarCrewWriteSchema>
 export const CalendarCrewSchema = z.object({
   id: z.string(), name: z.string(), colour: PersonColourSchema.nullable(), members: z.array(z.string()),
-  leadUserId: z.string().nullable(), placeId: z.string().nullable(), bookableIds: z.array(z.string()), notes: z.string(),
+  leadUserId: z.string().nullable(), placeId: z.string().nullable(), bookableIds: z.array(z.string()),
+  notes: z.string(),
 }).strict()
 export type CalendarCrew = z.infer<typeof CalendarCrewSchema>
 
@@ -136,7 +137,8 @@ export type CalendarPublished = z.infer<typeof CalendarPublishedSchema>
  * as drafts. Days are counted on the copier's clock, so times of day hold
  * across a clock change.
  */
-export const CalendarCopySchema = z.object({ from: instant, to: instant, onto: instant }).strict().superRefine(rangeIsSound)
+export const CalendarCopySchema = z.object({ from: instant, to: instant, onto: instant }).strict()
+  .superRefine(rangeIsSound)
 export type CalendarCopy = z.infer<typeof CalendarCopySchema>
 export const CalendarCopiedSchema = z.object({ copied: z.number().int() }).strict()
 
@@ -174,7 +176,8 @@ export const NessieEventDetailSchema = z.object({
   /** The shift a journey belongs to. */
   shift: NessieCalendarEventSchema.nullable(),
   series: z.object({
-    count: z.number().int(), position: z.number().int(), previousId: z.string().nullable(), nextId: z.string().nullable(),
+    count: z.number().int(), position: z.number().int(),
+    previousId: z.string().nullable(), nextId: z.string().nullable(),
     lastStart: z.string(),
   }).strict().nullable(),
   checks: z.array(ScheduleCheckSchema),

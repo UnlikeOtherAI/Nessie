@@ -51,7 +51,11 @@ const PlaceFact = ({ place, words: said }: { place?: NessieCalendarEvent['place'
     : <><span>{said}</span><MapLink address={said} /></>
 }
 
-const JourneyLine = ({ journey, words, detail }: { journey: NessieCalendarEvent; words: CalendarWords; detail: NessieEventDetail }) => {
+const JourneyLine = ({ journey, words, detail }: {
+  journey: NessieCalendarEvent
+  words: CalendarWords
+  detail: NessieEventDetail
+}) => {
   const { t } = useTranslation('calendarPlan')
   const start = new Date(journey.start)
   const end = new Date(journey.end)

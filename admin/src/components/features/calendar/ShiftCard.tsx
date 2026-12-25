@@ -36,7 +36,9 @@ export const hoursOn = (event: Pick<NessieCalendarEvent, 'start' | 'end' | 'allD
 }
 
 /** A shift on the board: its hours, what it is, and the two things its row does not already say. */
-export const ShiftCard = ({ event, journeys, row, by, day, people, words, warning, movable, onOpen }: ShiftCardProps) => {
+export const ShiftCard = ({
+  event, journeys, row, by, day, people, words, warning, movable, onOpen,
+}: ShiftCardProps) => {
   const { t } = words
   const drag = useDraggable({
     id: `${row}:${dayKey(day)}:${event.id}`, data: { event, row, day } satisfies BoardDragged, disabled: !movable,
@@ -45,7 +47,8 @@ export const ShiftCard = ({ event, journeys, row, by, day, people, words, warnin
   const where = by === 'place' ? undefined : whereOf(event)
   const what = by === 'project' ? undefined : event.project?.name
   const crew = by === 'crew' || by === 'person' ? undefined : event.crew?.name
-  const travel = journeys.reduce((total, journey) => total + (Date.parse(journey.end) - Date.parse(journey.start)) / 60_000, 0)
+  const travel = journeys.reduce((total, journey) =>
+    total + (Date.parse(journey.end) - Date.parse(journey.start)) / 60_000, 0)
   const standing = by === 'person' ? standingOf(event, row) : null
   return (
     <button

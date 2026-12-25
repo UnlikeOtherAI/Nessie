@@ -130,7 +130,9 @@ const linkWhere = async (
   if (query.project) return projects.includes(query.project) ? { projectId: query.project } : null
   if (query.task) {
     const task = await db.task.findFirst({ where: { AND: [
-      projectTaskVisibilityWhere({ accessibleProjectIds: [...projects], actorUserId: viewer.userId, teamId: viewer.teamId }),
+      projectTaskVisibilityWhere({
+        accessibleProjectIds: [...projects], actorUserId: viewer.userId, teamId: viewer.teamId,
+      }),
       { id: query.task, organizationId: viewer.organizationId },
     ] }, select: { id: true } })
     return task ? { taskId: query.task } : null
@@ -176,7 +178,8 @@ export const listLinkedNessieEvents = async (
   })
   const page = rows.slice(0, query.limit)
   const involved = new Set(page.flatMap((row) => row.attendeeUserIds))
-  const people = involved.size === 0 ? [] : await readSchedulePeople(deps, { ...input, from: now, to: new Date(now.getTime() + 1) })
+  const people = involved.size === 0 ? []
+    : await readSchedulePeople(deps, { ...input, from: now, to: new Date(now.getTime() + 1) })
   return {
     events: await presentNessieEvents(db, viewer, page, projects),
     people: people.filter((person) => involved.has(person.userId))

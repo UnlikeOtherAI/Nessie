@@ -14,7 +14,10 @@ const PX_PER_MINUTE = HOUR_PX / 60
 
 export type DraggedTicket = { id: string; title: string; projectId: string | null }
 /** What is being dragged. */
-export type PlanDragged = { type: 'entry' | 'stretch'; entry: PlanEntry } | { type: 'ticket'; ticket: DraggedTicket; minutes: number }
+export type PlanDragged =
+  | { type: 'entry'; entry: PlanEntry }
+  | { type: 'stretch'; entry: PlanEntry }
+  | { type: 'ticket'; ticket: DraggedTicket; minutes: number }
 /** What it can be dropped on: a day with hours, or a day alone. */
 export type PlanDropzone = { type: 'hours' | 'day'; day: Date }
 /** Where it would land if it were let go now. */
@@ -74,7 +77,8 @@ export const usePlanDrag = ({ onMove, onPlan }: {
       end()
       if (!target || !subject) return
       if (subject.type === 'ticket') onPlan(subject.ticket, target)
-      else if (target.start.getTime() !== subject.entry.start.getTime() || target.end.getTime() !== subject.entry.end.getTime()) {
+      else if (target.start.getTime() !== subject.entry.start.getTime()
+        || target.end.getTime() !== subject.entry.end.getTime()) {
         onMove(subject.entry, target)
       }
     },

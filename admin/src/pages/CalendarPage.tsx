@@ -25,7 +25,10 @@ import { useTabParam } from '../navigation/useTabParam'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 import { useToasts } from '../providers/ToastProvider'
 
-/** What belongs to one part of the page and not the next. The day stays: another part of the same day is the next question. */
+/**
+ * What belongs to one part of the page and not the next. The day stays:
+ * another part of the same day is the next question.
+ */
 const PART_PARAMS = ['view', 'by', 'part', 'people', 'calendar', 'account', 'length'] as const
 
 /**
@@ -95,7 +98,10 @@ export const CalendarPage = () => {
       {creating ? (
         <EventDialog onClose={() => setCreating(null)} start={creating}
           // What was added may be on a day that is not on screen, so the way to it is offered.
-          onSaved={(id) => pushToast({ title: t('saved.added'), actionLabel: t('open'), onOpen: () => { void openRoute(calendarEventPath(id)) } })} />
+          onSaved={({ id, title, when }) => pushToast({
+            title: t('saved.added'), body: [title, when].join(' · '), actionLabel: t('open'),
+            onOpen: () => { void openRoute(calendarEventPath(id)) },
+          })} />
       ) : null}
       {adding ? <NewResourceDialog kind={adding} onClose={() => setAdding(null)} /> : null}
     </HelpRailLayout>

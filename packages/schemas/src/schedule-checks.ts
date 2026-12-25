@@ -79,7 +79,8 @@ const overlap = (left: { start: number; end: number }, right: { start: number; e
 export const travelMinutesBetween = (
   travel: readonly CalendarTravelTime[], left: string, right: string,
 ): CalendarTravelTime | null => travel.find((way) =>
-  (way.fromPlaceId === left && way.toPlaceId === right) || (way.fromPlaceId === right && way.toPlaceId === left)) ?? null
+  (way.fromPlaceId === left && way.toPlaceId === right)
+  || (way.fromPlaceId === right && way.toPlaceId === left)) ?? null
 
 /** The people an event names, the whole roster when it names everybody. */
 export const peopleOnEvent = (
@@ -143,14 +144,16 @@ const personChecks = (
   let travelled = false
   for (const item of work) {
     const gap = last ? (item.start - last.end) / MINUTE : null
-    if (last && gap !== null && gap > SAME_STRETCH_MINUTES && gap < REST_MINUTES && dateOf(last.start) !== dateOf(item.start)) {
+    if (last && gap !== null && gap > SAME_STRETCH_MINUTES && gap < REST_MINUTES
+      && dateOf(last.start) !== dateOf(item.start)) {
       found.push({ kind: 'rest', eventId: item.event.id, userId, otherEventId: last.event.id, minutes: Math.round(gap) })
     }
     if (item.event.kind === 'journey') travelled = true
     else {
       const from = shift?.event.place
       const to = item.event.place
-      if (shift && from && to && from.id !== to.id && item.start >= shift.end && dateOf(shift.start) === dateOf(item.start)) {
+      if (shift && from && to && from.id !== to.id && item.start >= shift.end
+        && dateOf(shift.start) === dateOf(item.start)) {
         const known = travelMinutesBetween(travel, from.id, to.id)
         const between = (item.start - shift.end) / MINUTE
         const about = { eventId: item.event.id, userId, otherEventId: shift.event.id }
@@ -233,7 +236,8 @@ export type PlannedTime = {
 }
 
 const minutesIn = (intervals: readonly TimeInterval[]): number =>
-  Math.round(mergeIntervals(intervals).reduce((total, { start, end }) => total + (end.getTime() - start.getTime()), 0) / MINUTE)
+  Math.round(mergeIntervals(intervals)
+    .reduce((total, { start, end }) => total + (end.getTime() - start.getTime()), 0) / MINUTE)
 
 /**
  * How much work and travel each person has between two instants, beside the

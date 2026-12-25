@@ -6,7 +6,8 @@ import { userDisplayLabel } from '../../../lib/user-display-label'
 import { addDays, dayKey, localDate } from '../team-calendar/days'
 import type { PlanView } from './calendar-address'
 
-type Named = { userId: string; displayName: string | null; self?: boolean }
+/** Somebody to name: a teammate, or a row that is about one. */
+type Named = { displayName: string | null; self?: boolean }
 
 /** Dates, times, lengths and names as the Calendar writes them, in the reader's language. */
 export const useCalendarWords = () => {
@@ -62,7 +63,7 @@ export type CalendarWords = ReturnType<typeof useCalendarWords>
 export const checkSentence = (
   check: ScheduleCheck, { words, people, eventOf, bookables }: {
     words: CalendarWords
-    people: readonly Named[]
+    people: readonly (Named & { userId: string })[]
     eventOf: (id: string) => NessieCalendarEvent | undefined
     bookables: readonly { id: string; name: string }[]
   },

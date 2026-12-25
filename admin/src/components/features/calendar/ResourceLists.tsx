@@ -38,7 +38,8 @@ const CrewList = ({ setup, words, onNew }: ListProps) => {
             <span>{crew.name}<span className="cal-row-note @3xl:hidden">{placeOf(crew)}</span></span></span>
         ) },
         { key: 'members', header: t('crew.members'), render: (crew) => (crew.members.length === 0 ? t('none')
-          : <PeopleFaces event={{ attendees: crew.members, everyone: false }} limit={6} nameOf={words.nameOf} people={setup.people} />) },
+          : <PeopleFaces event={{ attendees: crew.members, everyone: false }} limit={6} nameOf={words.nameOf}
+            people={setup.people} />) },
         { key: 'place', header: t('crew.place'), hideWhenNarrow: true, render: (crew) => placeOf(crew) ?? '' },
       ]}
       empty={<Nothing kind="crews" onNew={onNew} setup={setup} />} expandable={false} label={t('setup.crews')}

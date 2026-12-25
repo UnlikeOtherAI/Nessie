@@ -68,7 +68,8 @@ const WholeDay = ({ day, whole, words, warnings, onOpen }: { day: Date; whole: r
   return (
     <div className="cal-whole" data-over={drop.isOver ? '' : undefined} ref={drop.setNodeRef}>
       {whole.map((entry) => (
-        <EntryButton day={day} entry={entry} key={entry.id} onOpen={onOpen} warning={warnings.get(entry.id)} words={words} />
+        <EntryButton day={day} entry={entry} key={entry.id} onOpen={onOpen} warning={warnings.get(entry.id)}
+          words={words} />
       ))}
     </div>
   )
@@ -103,7 +104,8 @@ const HourColumn = ({ day, timed, hours, now, todayKey, words, warnings, drag, o
       ))}
       {landing ? (
         <div aria-hidden="true" className="cal-landing" style={{
-          top: px(minute(landing.start)), height: Math.max(px(15), px((landing.end.getTime() - landing.start.getTime()) / 60_000)),
+          top: px(minute(landing.start)),
+          height: Math.max(px(15), px((landing.end.getTime() - landing.start.getTime()) / 60_000)),
         }}>{words.between(landing.start, landing.end)}</div>
       ) : null}
       {key === todayKey ? <span aria-hidden="true" className="cal-now" style={{ top: px(minute(now)) }} /> : null}

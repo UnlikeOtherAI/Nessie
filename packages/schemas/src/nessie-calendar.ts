@@ -212,7 +212,8 @@ export const NessieCalendarEventSchema = z.object({
   attendees: z.array(z.string()),
   project: z.object({ id: z.string(), name: z.string() }).strict().optional(),
   task: z.object({
-    id: z.string(), title: z.string(), number: z.number().nullable(), projectId: z.string().nullable(), done: z.boolean(),
+    id: z.string(), title: z.string(), number: z.number().nullable(), projectId: z.string().nullable(),
+    done: z.boolean(),
   }).strict().optional(),
   client: ClientTaskReferenceSchema.optional(),
   place: NessieEventPlaceSchema.optional(),

@@ -59,7 +59,8 @@ export const CopyWeekDialog = ({ day, words, onClose, onCopied }: {
         {weeks.map((week) => {
           const key = dayKey(week)
           return <Checkbox checked={chosen.includes(key)} key={key} label={range(week)}
-            onChange={(on) => setChosen((current) => (on ? [...current, key] : current.filter((entry) => entry !== key)))} />
+            onChange={(on) => setChosen((current) => (
+              on ? [...current, key] : current.filter((entry) => entry !== key)))} />
         })}
       </fieldset>
     </FormDialog>

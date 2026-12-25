@@ -88,8 +88,15 @@ export const syncJourneys = async (
         continue
       }
       const data = journeyOf(shift, leg, way, vehicles)
-      if (journey) await tx.nessieCalendarEvent.update({ where: { id: journey.id }, data: { ...data, updatedByUserId: viewer.userId } })
-      else made.push({ ...data, id: randomUUID(), ...inViewerTeam(viewer), shiftId: shift.id, leg, createdByUserId: viewer.userId })
+      if (journey) {
+        await tx.nessieCalendarEvent.update({
+          where: { id: journey.id }, data: { ...data, updatedByUserId: viewer.userId },
+        })
+      } else {
+        made.push({
+          ...data, id: randomUUID(), ...inViewerTeam(viewer), shiftId: shift.id, leg, createdByUserId: viewer.userId,
+        })
+      }
     }
   }
   if (gone.length > 0) await tx.nessieCalendarEvent.deleteMany({ where: { id: { in: gone } } })

@@ -30,11 +30,14 @@ type Tx = Prisma.TransactionClient
 /** Run in one transaction, joining the caller's when there is one. */
 export const inCalendarTransaction = <T>(db: NessieCalendarDb, run: (tx: Tx) => Promise<T>): Promise<T> =>
   '$transaction' in db && typeof db.$transaction === 'function'
-    // A year of a daily shift with journeys is a thousand rows: more than the five seconds a transaction gets by default.
+    // A year of a daily shift with journeys is a thousand rows: more than the
+    // five seconds a transaction gets by default.
     ? db.$transaction(run, { timeout: 30_000, maxWait: 10_000 }) : run(db)
 
 const zoneOf = async (tx: Tx, viewer: NessieCalendarViewer): Promise<string> =>
-  (await readTimeZone(tx, { organizationId: viewer.organizationId, teamId: viewer.teamId, userId: viewer.userId })).timeZone
+  (await readTimeZone(tx, {
+    organizationId: viewer.organizationId, teamId: viewer.teamId, userId: viewer.userId,
+  })).timeZone
 
 const readEvent = async (tx: Tx, viewer: NessieCalendarViewer, eventId: string): Promise<NessieEventRow> => {
   const event = await tx.nessieCalendarEvent.findFirst({
@@ -44,8 +47,11 @@ const readEvent = async (tx: Tx, viewer: NessieCalendarViewer, eventId: string):
   return event
 }
 
-const readEvents = async (tx: Tx, viewer: NessieCalendarViewer, ids: readonly string[]): Promise<Map<string, NessieEventRow>> =>
-  new Map((await readAllNessieEvents(tx, { ...inViewerTeam(viewer), id: { in: [...ids] } })).map((row) => [row.id, row]))
+const readEvents = async (
+  tx: Tx, viewer: NessieCalendarViewer, ids: readonly string[],
+): Promise<Map<string, NessieEventRow>> =>
+  new Map((await readAllNessieEvents(tx, { ...inViewerTeam(viewer), id: { in: [...ids] } }))
+    .map((row) => [row.id, row]))
 
 const presentOne = async (tx: Tx, viewer: NessieCalendarViewer, eventId: string): Promise<NessieCalendarEvent> => {
   const [event] = await presentNessieEvents(
@@ -127,7 +133,8 @@ const travelWithJourneyChanged = async (
 /** What people answered about a time or a place no longer stands once it changes, unless they have started. */
 const clearStaleAnswers = async (tx: Tx, changes: readonly NessieEventChange[]): Promise<void> => {
   const moved = changes.flatMap(({ before, after }) => (before && after
-    && (!sameTimes(before, after) || before.placeId !== after.placeId || before.location !== after.location) ? [after.id] : []))
+    && (!sameTimes(before, after) || before.placeId !== after.placeId || before.location !== after.location)
+    ? [after.id] : []))
   if (moved.length > 0) {
     await tx.nessieCalendarEventAnswer.deleteMany({ where: { eventId: { in: moved }, startedAt: null } })
   }
@@ -183,7 +190,8 @@ export const patchNessieEvent = (
   }
 
   const { gone, made } = repeatChanges
-    ? await replaceSeries(tx, viewer, await readEvent(tx, viewer, eventId), patch.repeat ?? null, zone) : { gone: [], made: [] }
+    ? await replaceSeries(tx, viewer, await readEvent(tx, viewer, eventId), patch.repeat ?? null, zone)
+    : { gone: [], made: [] }
 
   const rows = await readEvents(tx, viewer, ids)
   const changes: NessieEventChange[] = [

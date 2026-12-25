@@ -130,7 +130,8 @@ test('a calendar that is not shown is a reason, never an empty lane', () => {
   assert.equal(away!.state, 'hidden')
   assert.deepEqual(away!.blocks.map((block) => block.kind), ['away'])
   assert.equal(away!.shades.length, 2)
-  // So is a shift kept in Nessie, with the way to its page. The row stays unknown beside it: never free, only busy while it runs.
+  // So is a shift kept in Nessie, with the way to its page. The row stays
+  // unknown beside it: never free, only busy while it runs.
   const installer = person('tom', { calendar: 'not_connected', workingHours: defaultWorkingHours(HERE),
     events: [{ ...timed('n0', at(0, 9), at(0, 12)), title: 'Install the kitchen', eventId: 'shift-1', kind: 'shift' }] })
   const [planned] = layoutAvailability([installer], [MONDAY], DEFAULT_VISIBLE_HOURS)

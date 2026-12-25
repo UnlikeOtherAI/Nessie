@@ -74,7 +74,8 @@ export const tellPeopleOfChanges = async (
   if (told.length === 0) return 0
   const namesEverybody = told.some(({ before, after }) => before?.everyone || after?.everyone)
   const everybody = namesEverybody
-    ? (await tx.teamMember.findMany({ where: { teamId: viewer.teamId }, select: { userId: true } })).map((row) => row.userId)
+    ? (await tx.teamMember.findMany({ where: { teamId: viewer.teamId }, select: { userId: true } }))
+      .map((row) => row.userId)
     : []
   const peopleOn = (row: NessieEventRow | null): readonly string[] =>
     !row ? [] : row.everyone ? everybody : row.attendeeUserIds
@@ -127,5 +128,7 @@ export const tellPlanner = async (
     organizationId: viewer.organizationId, kind: 'calendar_shift', readAt: null,
     userId: row.createdByUserId, actorUserId: viewer.userId, nessieCalendarEventId: row.id,
   } })
-  await ring(tx, viewer, [{ userId: row.createdByUserId, eventId: row.id, metadata: metadataOf(viewer, reason, [row], note) }])
+  await ring(tx, viewer, [{
+    userId: row.createdByUserId, eventId: row.id, metadata: metadataOf(viewer, reason, [row], note),
+  }])
 }

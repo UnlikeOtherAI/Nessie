@@ -9,7 +9,11 @@ import { RecipientBar } from '../../shared/RecipientBar'
 import type { Teammate } from './PeopleFaces'
 import type { CalendarWords } from './useCalendarWords'
 
-const Planners = ({ calendar, people, words }: { calendar: NessieCalendar; people: readonly Teammate[]; words: CalendarWords }) => {
+const Planners = ({ calendar, people, words }: {
+  calendar: NessieCalendar
+  people: readonly Teammate[]
+  words: CalendarWords
+}) => {
   const { t } = useTranslation('calendarPlan')
   const { me, token } = useAuthSession()
   const save = useSetPlanners()

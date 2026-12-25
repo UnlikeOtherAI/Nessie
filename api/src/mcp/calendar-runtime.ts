@@ -66,7 +66,9 @@ export type McpCalendarRuntime = {
   calendars: {
     list: (actor: Actor) => ReturnType<typeof listCalendarsForPerson>
     create: (actor: Actor, input: NessieCalendarCreate) => ReturnType<typeof createCalendarForPerson>
-    change: (actor: Actor, calendarId: string, input: NessieCalendarChange) => ReturnType<typeof changeCalendarForPerson>
+    change: (
+      actor: Actor, calendarId: string, input: NessieCalendarChange,
+    ) => ReturnType<typeof changeCalendarForPerson>
     remove: (actor: Actor, calendarId: string) => ReturnType<typeof removeCalendarForPerson>
     createEvent: (actor: Actor, calendarId: string, input: NessieEventWrite) => ReturnType<typeof createEventForPerson>
     patchEvent: (actor: Actor, eventId: string, input: NessieEventPatch) => ReturnType<typeof patchEventForPerson>
