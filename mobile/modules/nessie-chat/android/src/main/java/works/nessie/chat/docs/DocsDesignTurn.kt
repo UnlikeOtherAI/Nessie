@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
 
 private const val TURN_REST = 2_000L
 
@@ -58,26 +59,46 @@ internal class DocsDesignTurn {
                 Log.w("Docs", "the designer's answer was not read", error)
                 null
             } ?: continue
+            if (said.isWhole && !isReadInChat) read(open, session)
             if (question != open) return null
+            answer = said.line
+            // Whoever waits here is let go with the question.
             question = null
-            answer = said
-            return if (isReadInChat) null else said
+            return if (isReadInChat) null else said.line
         }
         if (question == open) question = null
         return null
     }
 
+    /** [isWhole] when these are all the words the designer said: nothing is left to read in the conversation. */
+    private class Said(val line: String, val isWhole: Boolean)
+
+    private fun thread(question: Question) = "/api/v1/messaging/threads/${segment(question.thread)}"
+
+    /** Said in full over the page, the answer does not wait as unread in Channels. A mark that failed stays unread. */
+    private suspend fun read(question: Question, session: PageSession) {
+        try {
+            session.post("${thread(question)}/read", JSONObject())
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            Log.w("Docs", "the designer's answer was not marked as read", error)
+        }
+    }
+
     /** The designer can say something on the way: its last words are the answer once it has stopped working. */
-    private suspend fun answered(question: Question, session: PageSession): String? =
+    private suspend fun answered(question: Question, session: PageSession): Said? =
         withContext(PageReadMode(forceNetwork = true)) {
-            val thread = "/api/v1/messaging/threads/${segment(question.thread)}"
-            val said = session.page(clientsQuery("$thread/messages", mapOf("fromCreatedAt" to question.sentAt)))
+            val base = thread(question)
+            val said = session.page(clientsQuery("$base/messages", mapOf("fromCreatedAt" to question.sentAt)))
                 .rows("data").filter { it.text("role") == "assistant" }.map(session.copy::messageText)
-                .lastOrNull(String::isNotEmpty)
-            if (said == null || session.get("$thread/thinking").rows("runs").isNotEmpty()) {
+                .filter(String::isNotEmpty)
+            if (said.isEmpty() || session.get("$base/thinking").rows("runs").isNotEmpty()) {
                 null
             } else {
-                DocsContent.read(said).line(TURN_LONGEST)
+                val content = DocsContent.read(said.last())
+                val line = content.line(TURN_LONGEST)
+                Said(line, isWhole = said.size == 1 && line == content.line(Int.MAX_VALUE))
             }
         }
 }

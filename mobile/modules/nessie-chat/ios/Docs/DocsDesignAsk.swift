@@ -26,7 +26,12 @@ struct DocsDesignAsk: ViewModifier {
         docsText("wireframe.edit"), isPresented: $isPresented,
         confirm: NessieSheetAction(docsText("design.send"), disabled: isBlank || busy, isLoading: busy) { send() }
       ) { form }
-      .onChange(of: isPresented) { _, shown in if !shown { failure = nil } }
+      .onChange(of: isPresented) { _, shown in
+        guard !shown else { return }
+        failure = nil
+        // Left on, the keyboard would come back over the page when the person returns from the conversation.
+        typing = false
+      }
       .task(id: turn.question) {
         guard let answer = await turn.follow(api) else { return }
         toast = NessieToast(answer, actionTitle: docsText("design.chat"), duration: 15) { open() }
@@ -48,7 +53,11 @@ struct DocsDesignAsk: ViewModifier {
         NessieListRow(docsText("design.wholeChat"), leading: .icon(.message), accessory: .chevron) { open() }
       }
     }
-    .onAppear { typing = true }
+    .task {
+      // A sheet that is still coming up does not take the keyboard.
+      do { try await Task.sleep(for: .milliseconds(400)) } catch { return }
+      typing = true
+    }
   }
 
   private func send() {
@@ -57,6 +66,7 @@ struct DocsDesignAsk: ViewModifier {
     act {
       try await DocsDesignChats.ask(api, page: page, words: words, path: path)
       turn.words = ""
+      typing = false
       isPresented = false
     }
   }
@@ -64,6 +74,7 @@ struct DocsDesignAsk: ViewModifier {
   private func open() {
     act {
       let address = try await DocsDesignChats.open(api, page: page, path: path)
+      typing = false
       isPresented = false
       turn.isReadInChat = true
       navigate(address)

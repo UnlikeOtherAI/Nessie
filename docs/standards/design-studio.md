@@ -210,7 +210,8 @@ whole conversation with the designer as an ordinary chat:
   watches it being drawn. The words go into the same private conversation. While the answer
   is owed the button says **Working…**; the answer is then shown over the page, with a way
   to the chat. `DocsDesignTurn` reads it from the thread every two seconds while the page is
-  open: the last thing the designer said, once no run is left in the thread.
+  open: the last thing the designer said, once no run is left in the thread. An answer shown
+  there in full is marked as read, so it does not wait in Channels.
 - The page is drawn while it is being written. `DocsLiveDraft` listens for `page.draft`
   on the page's lane and reads the snapshot at most every half second. It keeps the
   draft until the revision that `end` names has been read.

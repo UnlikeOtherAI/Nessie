@@ -39,24 +39,43 @@ import Foundation
       do { try await Task.sleep(for: Self.rest) } catch { return nil }
       // One read that failed is followed by the next.
       guard let said = try? await answered(open, api) else { continue }
+      if said.isWhole, !isReadInChat, !Task.isCancelled { await read(open, api) }
       guard !Task.isCancelled, question == open else { return nil }
+      answer = said.line
+      // Whoever waits here is let go with the question.
       question = nil
-      answer = said
-      return isReadInChat ? nil : said
+      return isReadInChat ? nil : said.line
     }
     if !Task.isCancelled, question == open { question = nil }
     return nil
   }
 
+  /// `isWhole` when these are all the words the designer said, so there is nothing left to read in the conversation.
+  private struct Said {
+    let line: String
+    let isWhole: Bool
+  }
+
+  private func thread(_ question: Question) -> String {
+    "/api/v1/messaging/threads/" + ClientsLink.segment(question.thread)
+  }
+
+  /// Said in full over the page, the answer does not wait as unread in Channels. A mark that failed stays unread.
+  private func read(_ question: Question, _ api: ChatAPI) async {
+    _ = try? await api.get(thread(question) + "/read", "POST")
+  }
+
   /// The designer can say something on the way: its last words are the answer once it has stopped working.
-  private func answered(_ question: Question, _ api: ChatAPI) async throws -> String? {
-    let thread = "/api/v1/messaging/threads/" + ClientsLink.segment(question.thread)
+  private func answered(_ question: Question, _ api: ChatAPI) async throws -> Said? {
+    let base = thread(question)
     let since = question.sentAt.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
-    let found = try await api.get(thread + "/messages?fromCreatedAt=" + since, forceNetwork: true)
-    let said = found.items.last { $0["role"].text == "assistant" && !chatMessageText($0).isEmpty }
-    guard let said, try await api.get(thread + "/thinking", forceNetwork: true)["runs"].items.isEmpty else {
+    let found = try await api.get(base + "/messages?fromCreatedAt=" + since, forceNetwork: true)
+    let said = found.items.filter { $0["role"].text == "assistant" }.map(chatMessageText).filter { !$0.isEmpty }
+    guard let last = said.last, try await api.get(base + "/thinking", forceNetwork: true)["runs"].items.isEmpty else {
       return nil
     }
-    return DocsContent.read(chatMessageText(said)).line(atMost: Self.longest)
+    let content = DocsContent.read(last)
+    let line = content.line(atMost: Self.longest)
+    return Said(line: line, isWhole: said.count == 1 && line == content.line(atMost: .max))
   }
 }
