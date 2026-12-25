@@ -6,7 +6,7 @@ import {
   type AuthorizedActionContext, type CatalogContentSnapshot,
 } from '@nessie/schemas'
 import { hashJsonValue } from './json-fingerprint.js'
-import { catalogStructuralFindings } from './catalog-content-evaluation.js'
+import { catalogContentFitsOneCheck, catalogStructuralFindings } from './catalog-content-evaluation.js'
 
 export class CatalogContentReviewError extends Error {
   constructor(public readonly status: number, message: string) { super(message) }
@@ -63,5 +63,30 @@ export const requireCleanCatalogContentReview = async (
     scannerVersion: CATALOG_CONTENT_SCANNER_VERSION, rubricVersion: CATALOG_CONTENT_RUBRIC_VERSION,
   }, orderBy: { createdAt: 'desc' } })
   if (!review) throw new CatalogContentReviewError(409, 'This version needs a complete successful check before it can be applied')
+  return review
+}
+
+/**
+ * A superuser approved this exact content after a finished check could not
+ * decide. Approval settles doubt or an outage. It never overrides a hazard: a
+ * blocked check, a structural finding or a bundle too large to check refuses it.
+ */
+export const requireApprovedCatalogContentReview = async (
+  tx: Prisma.TransactionClient | PrismaClient,
+  input: { subjectId: string; snapshot: CatalogContentSnapshot; reviewId?: string | null },
+) => {
+  const subject = { subjectId: input.subjectId, subjectKind: input.snapshot.subjectKind,
+    digest: catalogContentDigest(input.snapshot), scannerVersion: CATALOG_CONTENT_SCANNER_VERSION,
+    rubricVersion: CATALOG_CONTENT_RUBRIC_VERSION }
+  const refused = catalogStructuralFindings(input.snapshot).length > 0 || !catalogContentFitsOneCheck(input.snapshot)
+    || await tx.catalogContentReview.findFirst({ where: { ...subject, state: { in: ['blocked', 'oversized'] } } })
+  if (refused) {
+    throw new CatalogContentReviewError(409, 'The check found a problem in this version. Approval cannot override it')
+  }
+  const review = await tx.catalogContentReview.findFirst({ where: { ...subject,
+    ...(input.reviewId ? { id: input.reviewId } : {}), completedAt: { not: null },
+    state: { in: ['clean', 'uncertain', 'unavailable'] },
+  }, orderBy: { createdAt: 'desc' } })
+  if (!review) throw new CatalogContentReviewError(409, 'Check this version before publishing it on approval')
   return review
 }

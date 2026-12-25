@@ -48,7 +48,7 @@ On top of that, Nessie's **config JWT never enabled the workspace chooser**
 > behaviour described here still apply. The record below is kept as written
 > (including the "why not the alternatives" reasoning, which was correct for
 > the UOA model of the time). New model, migration, and verification:
-> [2026-08-15-uoa-org-tenancy.md](2026-08-15-uoa-org-tenancy.md).
+> 2026-08-15-uoa-org-tenancy.md.
 
 UOA gives each user **one org but many teams (workspaces) per domain**
 (UOA design §9.1). Nessie's isolation boundary is the **Organization**; a Team is

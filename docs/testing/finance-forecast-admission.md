@@ -2,7 +2,7 @@
 
 This machine-only module computes exact cash metrics and conditional statistical evidence from frozen, eligible observations. It does not train or serve a model, authenticate an actor, consume a holdout durably, promote a model or enable a Finance capability. Point and interval admission remain withheld; inference and promotion remain unavailable even when every assessment check passes. Learned dates, timing, risk and pipeline remain unsupported.
 
-The owning contract is [forecasting](../plans/2026-11-07-clients-finance/forecasting.md), with [architecture](../plans/2026-11-07-clients-finance/architecture.md) and [operations](../plans/2026-11-07-clients-finance/operations.md). Native Finance has no Xero prerequisite. This module introduces no identity/profile store, database, route, UI, writer, provider request or financial effect. Lack of matured permitted native history continues to withhold live predictions. No central acceptance case is completed by this calculation.
+The owning contract is forecasting, with architecture and operations. Native Finance has no Xero prerequisite. This module introduces no identity/profile store, database, route, UI, writer, provider request or financial effect. Lack of matured permitted native history continues to withhold live predictions. No central acceptance case is completed by this calculation.
 
 ## Interfaces and boundaries
 

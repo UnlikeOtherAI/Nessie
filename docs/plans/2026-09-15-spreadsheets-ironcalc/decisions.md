@@ -123,7 +123,7 @@ forces on this plan, all measured:
 
 ## Spike C/D — render and touch (agent branch `agent/spike-render`, 2026-09-16)
 
-Full record in [spike-cd-render-touch.md](spike-cd-render-touch.md).
+Full record in spike-cd-render-touch.md.
 
 - **Render passes** under React 19.2 in `StrictMode`: editing, undo/redo,
   insert-row with the formula following, a peer's diffs applied paused and

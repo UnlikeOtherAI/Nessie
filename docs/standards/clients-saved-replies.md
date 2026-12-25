@@ -2,9 +2,7 @@
 
 Open **Clients → Saved replies** to find reusable replies in team Knowledge
 spaces. Open a reply to edit it in Documents. The conversation composer's
-**Saved replies** picker inserts the published version. See the
-[saved replies contract](../plans/2026-09-28-comms/saved-replies.md) for the
-editor, picker and import behavior.
+**Saved replies** picker inserts the published version.
 
 ## MCP
 

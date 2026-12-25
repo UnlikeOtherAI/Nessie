@@ -73,7 +73,7 @@ On product `306835dc1b3dde6e9c6f98a96f9c1f415e5934d4`, the 60 private Trigger ca
 
 The full command took 319.80 seconds, including 47.04 seconds from invocation to the frozen plan. Raising the signed HTTP width alone leaves the occupied worker slots in place. To measure a further speedup, compare worker pool sizes on the same frozen cases and retain both the full command time and the worker intervals. Slot occupancy includes time awaiting database and provider responses. CPU utilization requires its own measurement.
 
-To reproduce the calculation, select the distinct run IDs in `batch-results.json` from the per-case observations. Match those IDs to the completed calls in `worker-timing.json`. Divide the sum of their durations by three times the interval from earliest start to latest finish. Both files are under `raw/` in `private-trigger-306835-60-evidence.tar.gz` in the Minis acceptance directory. The independent scorer records the corresponding case outcomes. [Candidate score](agent-permissions/candidate-306835dc.md)
+To reproduce the calculation, select the distinct run IDs in `batch-results.json` from the per-case observations. Match those IDs to the completed calls in `worker-timing.json`. Divide the sum of their durations by three times the interval from earliest start to latest finish. Both files are under `raw/` in `private-trigger-306835-60-evidence.tar.gz` in the Minis acceptance directory. The independent scorer records the corresponding case outcomes. Candidate score
 
 | Input | SHA-256 |
 | --- | --- |

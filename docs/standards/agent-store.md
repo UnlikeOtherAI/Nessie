@@ -15,9 +15,7 @@ private agent remains readable to its current owner in the selected team
 without local UOA membership copies. Copied or revoked authority grants no
 read, and authority outages remain retryable.
 
-The [product plan](../plans/2026-10-05-agent-store/overview.md) defines the MVP;
-its [delivery checklist](../plans/2026-10-05-agent-store/05-delivery.md) records
-verification and implementation decisions. Ratings, payment, cross-installation
+Ratings, payment, cross-installation
 distribution, agent tools and updating an installed agent in place are outside
 this version.
 

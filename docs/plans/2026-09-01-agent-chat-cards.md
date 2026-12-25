@@ -8,16 +8,16 @@ once, writes the response as a user turn in its reply thread, and wakes the
 card's agent. Phase 4 items remain deliberately unbuilt.
 **Date:** 2026-09-01 (design), 2026-09-02 (built)
 **Related:**
-[2026-08-31-approvals-suspend-resume-and-auto-review.md](2026-08-31-approvals-suspend-resume-and-auto-review.md)
+2026-08-31-approvals-suspend-resume-and-auto-review.md
 (the run suspend/resume machinery a *waiting* card reuses — Stage 1 landed in
 `cd0fbe9`, its status header is stale),
-[2026-08-31-conversational-agent-setup/core-decisions.md](2026-08-31-conversational-agent-setup/core-decisions.md)
+2026-08-31-conversational-agent-setup/core-decisions.md
 (the opaque-id + viewer-scoped presenter card pattern this design adopts),
-[2026-08-29-approvals-in-chat.md](2026-08-29-approvals-in-chat.md)
+2026-08-29-approvals-in-chat.md
 (superseded; its "a model-invoked gate fails open" lesson still applies),
 [2026-08-11-disclosure-boundaries-build.md](2026-08-11-disclosure-boundaries-build.md)
 (why the card message goes through the one write chokepoint),
-[2026-08-07-images-in-agent-context.md](../done/2026-08-07-images-in-agent-context.md)
+2026-08-07-images-in-agent-context.md
 (the "beside content" note that carries card state into the model's context).
 
 ## The idea in one paragraph

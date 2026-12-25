@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useArtifacts, useCancelJob, useJob, useNow, useWhoAmI } from '../api/hooks';
 import type { AttemptView, JobView } from '../api/schemas';
 import { JobStatus } from '../components/bits';
+import { CacheBadge, CacheMountSummary, OptimizationCallout } from '../components/OptimizationBits';
 import { Icon } from '../components/icons';
 import { JobResult } from '../components/JobResult';
 import { LogViewer } from '../components/LogViewer';
@@ -85,6 +86,12 @@ function JobBody({ job }: { job: JobView }) {
         actions={<CancelAction job={job} />}
       >
         <JobStatus job={job} />
+        {job.cache_status ? (
+          <>
+            <span className="meta-sep" aria-hidden="true" />
+            <CacheBadge status={job.cache_status} compact />
+          </>
+        ) : null}
         <span className="meta-sep" aria-hidden="true" />
         <span>{job.project_name}</span>
         <span className="meta-sep" aria-hidden="true" />
@@ -228,6 +235,7 @@ function OverviewTab({ job, now }: { job: JobView; now: number }) {
           confirmed. Cleanup now: {cleanup.label.toLowerCase()}.
         </Callout>
       ) : null}
+      <OptimizationCallout hints={job.optimization_hints} />
       <JobResult job={job} />
       {job.queue_reason ? (
         <Card title="Why it is waiting">
@@ -280,6 +288,7 @@ function AttemptSummary({ attempt, now, attempts }: { attempt: AttemptView; now:
           )}
         </Fact>
       </Facts>
+      <CacheMountSummary usage={attempt.usage} />
       <Resources attempt={attempt} until={until} />
     </Card>
   );

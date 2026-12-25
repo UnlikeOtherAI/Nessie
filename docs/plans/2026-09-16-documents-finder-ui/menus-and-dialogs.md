@@ -1,6 +1,6 @@
 # Documents as a Finder — menus and dialogs
 
-Part of [the Finder plan](overview.md). The context-menu primitive, the five
+Part of the Finder plan. The context-menu primitive, the five
 menus item by item with enablement and copy, and every dialog the menus and
 the toolbar open. Copy in quotes is exact; `{…}` is interpolated.
 

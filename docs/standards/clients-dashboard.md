@@ -2,8 +2,7 @@
 
 Open **Clients → Dashboard** for the team queue, assignment counts, conversation
 trend and CRM lifecycle summary. The Clients menu shows open conversation counts
-and connected accounts that need attention. The
-[dashboard contract](../plans/2026-09-28-comms/dashboard.md) describes these reads.
+and connected accounts that need attention.
 
 ## MCP
 

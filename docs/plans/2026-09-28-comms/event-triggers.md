@@ -4,7 +4,7 @@ Status: build contract, 28 September 2026. Implemented by Opus agents in the
 tranches of §10 without questions back to the designer. The exact shapes —
 the catalogue's TypeScript, the two entries, the worked example, Prisma and
 migration SQL, every Zod schema, function signature, route and tool — are in
-[event-triggers-contracts.md](event-triggers-contracts.md); this chapter is
+event-triggers-contracts.md; this chapter is
 the design, the paths and the rules. Section references such as "C§3" point
 into the contracts file.
 

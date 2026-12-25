@@ -18,11 +18,20 @@ async function make(label: string, i: number) {
 }
 let controllers: Promise<Awaited<ReturnType<typeof make>>[]> | undefined
 
-// The second controller predates adaptive scheduling. Keep the two responses
-// independent so changing tabs also exercises the dashboard's query lifetime.
-function fleet(fleetId: string, adaptive: boolean) {
+// The second controller predates adaptive scheduling and cache/optimization hints.
+// Keep the two responses independent so changing tabs exercises query lifetime.
+const queueBacklogHint = {
+  code: 'project_queue_backlog',
+  severity: 'warning',
+  title: '3 queued builds for atlas / ci',
+  message: 'Older queued runs may be superseded by newer commits.',
+  action: 'Review older queued jobs and cancel superseded ones.',
+  related_jobs: [sample.jobs[0].id],
+}
+
+function fleet(fleetId: string, modern: boolean) {
   const machines = sample.fleet.machines.map((machine, index) => {
-    if (!adaptive) return machine
+    if (!modern) return machine
     if (index === 0) return { ...machine, adaptive: {
       cpu_scale_bps: 8075, avg_cpu_used_milli: 24_640, avg_cpu_percent: 77,
       clean_runs: 1, distress_events: 2, last_distress_at: sample.fleet.server_time - 360_000,
@@ -34,7 +43,78 @@ function fleet(fleetId: string, adaptive: boolean) {
     } }
     return machine
   })
-  return { ...sample.fleet, fleet_id: fleetId, machines }
+  return { ...sample.fleet, fleet_id: fleetId, machines, optimization_hints: modern ? [queueBacklogHint] : [] }
+}
+
+function jobsFor(modern: boolean) {
+  if (!modern) return sample.jobs
+  return sample.jobs.map((job, index) => {
+    if (index === 0) return {
+      ...job,
+      cache_status: 'uncached',
+      optimization_hints: [{
+        code: 'uncached_build',
+        severity: 'warning',
+        title: 'Running without a build cache',
+        message: 'No result cache key and no declared workspace caches.',
+        action: 'Add caches in builderella.toml or set cacheable: true.',
+        related_jobs: [],
+      }],
+    }
+    if (index === 1) return {
+      ...job,
+      cache_status: 'warm_cache',
+      optimization_hints: [{
+        code: 'overreserved_memory',
+        severity: 'warning',
+        title: 'Memory over-reserved',
+        message: 'Peak memory was 12% of the 48 GiB reservation.',
+        action: 'Lower memory in builderella.toml.',
+        related_jobs: [],
+      }],
+    }
+    if (job.phase === 'finished' && job.attempts.length > 0) {
+      const first = job.attempts[0]
+      return {
+        ...job,
+        cache_status: 'warm_cache',
+        optimization_hints: [{
+          code: 'overreserved_memory',
+          severity: 'warning',
+          title: 'Memory over-reserved',
+          message: 'Peak memory was 12% of the 16 GiB reservation.',
+          action: 'Lower memory in builderella.toml.',
+          related_jobs: [],
+        }],
+        attempts: [{
+          ...first,
+          reserved: { cpu_milli: 8000, memory_bytes: 16 * 1024 ** 3, disk_bytes: 1024 ** 3 },
+          started_at: sample.fleet.server_time - 120_000,
+          exited_at: sample.fleet.server_time - 60_000,
+          usage: {
+            cpu_time_ms: 10_000,
+            memory_current_bytes: 0,
+            memory_peak_bytes: 2 * 1024 ** 3,
+            processes: 0,
+            disk_bytes: 1024 ** 2,
+            warm_caches: ['cargo-target'],
+            cold_caches: ['pnpm-store'],
+          },
+        }, ...job.attempts.slice(1)],
+      }
+    }
+    return { ...job, cache_status: 'result_cacheable' }
+  })
+}
+
+function queueFor(modern: boolean) {
+  if (!modern) return sample.queue
+  const byId = new Map(jobsFor(true).map(job => [job.id, job]))
+  return {
+    ...sample.queue,
+    entries: sample.queue.entries.map(entry => ({ ...entry, job: byId.get(entry.job.id) ?? entry.job })),
+    optimization_hints: [queueBacklogHint],
+  }
 }
 
 const compatibility = {
@@ -77,11 +157,15 @@ export async function builderellaFixture(params: URLSearchParams, init?: Request
   const { token, path } = JSON.parse(new TextDecoder().decode(clear))
   const resource = path.split('?')[0].slice(1)
   const status = token === 'demo' ? 200 : 401
+  const modern = source === sources[0]
+  const jobs = jobsFor(modern)
   const data = resource === 'whoami' ? { ...sample.whoami, fleet_id: fleetId, name: source.host.label }
-    : resource === 'fleet' ? fleet(fleetId, source === sources[0])
-      : resource === 'fleet/compatibility' ? compatibility
-        : resource.startsWith('jobs/') ? sample.jobs.find(job => job.id === resource.slice(5))
-          : sample[resource as keyof typeof sample]
+    : resource === 'fleet' ? fleet(fleetId, modern)
+      : resource === 'queue' ? queueFor(modern)
+        : resource === 'jobs' ? jobs
+          : resource === 'fleet/compatibility' ? compatibility
+            : resource.startsWith('jobs/') ? jobs.find(job => job.id === resource.slice(5))
+              : sample[resource as keyof typeof sample]
   if (resource === 'events') await new Promise(resolve => setTimeout(resolve, 1800))
   const text = status !== 200 || resource === 'events' ? '' : JSON.stringify(data ?? [])
   const input = new Blob([JSON.stringify({ status, text })]).stream().pipeThrough(new CompressionStream('gzip'))

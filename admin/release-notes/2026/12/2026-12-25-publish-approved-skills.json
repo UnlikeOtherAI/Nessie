@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Publish a skill you approve when its check cannot decide",
+  "changes": [
+    "In Admin, Advanced, Skills, a super-admin can approve the current version in Skill details and publish it when its content check is uncertain or unavailable. Until now such a skill could not be published at all.",
+    "Approval never overrides a problem the check found, a credential or hidden text in the documents, or a skill too large to check. Any edit removes it.",
+    "When a content check cannot finish, the worker log now names the cause."
+  ]
+}

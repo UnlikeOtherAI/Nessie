@@ -4,7 +4,7 @@
 
 > **Superseded in part (2026-07-06):** the retrieval/RAG pipeline, agent tool
 > contract (§3), and external-source facade (§2.1) are redesigned by
-> [plans/2026-07-06-documents-rag-redesign.md](plans/2026-07-06-documents-rag-redesign.md)
+> plans/2026-07-06-documents-rag-redesign.md
 > (hybrid RAG over `KnowledgePageChunk`, `knowledge-base` tool family,
 > Librarian agent, ticket-bound docs). Read those sections through that plan.
 
@@ -900,7 +900,7 @@ tools:
 Every handler re-derives the caller's `SpaceViewer` per call (`loadSpaceViewer`
 + the same delegating-PA-vs-autonomous-agent principal resolution as the §9
 comment tools) — there is no bypass for agents, matching
-[plans/2026-07-06-documents-rag-redesign.md](plans/2026-07-06-documents-rag-redesign.md)
+plans/2026-07-06-documents-rag-redesign.md
 §3.3/§6.1.
 
 `ensureLibrarianAgent` (`api/src/services/librarian.ts`,

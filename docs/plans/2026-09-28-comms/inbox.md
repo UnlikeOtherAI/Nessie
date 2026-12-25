@@ -143,7 +143,7 @@ Inbox · All            [Open ▾]  [⇅]  [⌕]
   off includes replied and unreplied within the chosen state and other filters.
   The URL stores `unreplied=true`, sent as `onlyUnreplied=true` to the API.
   It never replaces the status choice or selects replied-only. Search is unchanged
-  ([review](../2026-10-10-clients-first-run-review.md) §6a).
+  (review §6a).
 
 **Row**, about 76px, the whole row one link:
 
@@ -184,7 +184,7 @@ Inbox · All            [Open ▾]  [⇅]  [⌕]
   picture never wears one; §3 says why.
 
 **As built (inbox rows, 2026-10-11):** the row is Respond.io's, which the user
-asked the Inbox to match ([review](../2026-10-10-clients-first-run-review.md)
+asked the Inbox to match (review
 §6a):
 
 ```
@@ -594,9 +594,9 @@ migration (`20261011120000_comms_delivery_receipts`).
   `admin/test/comms-presence.test.ts` pins the order, the last-active rule
   and the typing throttle; `api/test/presence-since-postgres.test.ts` and
   `comms-meta-typing-postgres.test.ts` the server sides.
-- **Docs.** Update [Interface](interface.md) §4–5 where they describe the
+- **Docs.** Update Interface §4–5 where they describe the
   list or the composer, and record the slice in
-  [Implementation](implementation.md).
+  Implementation.
 
 **As built (inbox rows, 2026-10-11):** `api/test/comms-inbox-rows-postgres.test.ts`
 covers the unread count (notes, replies and unsent messages excluded; a list

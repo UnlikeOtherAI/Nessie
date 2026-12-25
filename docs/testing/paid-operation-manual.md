@@ -1,7 +1,7 @@
 # Manual acceptance: collect payment before paid work
 
 Status: acceptance script, not a passing verification report. See the
-[recovery audit](../plans/2026-11-15-billing-recovery.md). Run this against an
+recovery audit. Run this against an
 isolated deployment of the coordinated UOA, Ledger and Nessie changes.
 Hosting is outside this acceptance scope.
 

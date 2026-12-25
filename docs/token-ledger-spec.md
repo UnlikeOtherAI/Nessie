@@ -272,7 +272,7 @@ saved evaluation; it never overwrites `token_ledger_events` or treats an
 existing row as settlement. Exact per-turn Ledger correlation and terminal
 provider usage, authoritative complete-set flags and exact paid actual cost are
 required; token counts alone leave settlement unknown. See
-[evaluation usage evidence](plans/2026-10-28-agent-reliability-and-skills/usage-evidence.md)
+evaluation usage evidence
 for the immutable sidecar contract and the six historical unknowns.
 
 The local Nessie token/connector/file ledgers above are operational telemetry;

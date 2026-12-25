@@ -120,6 +120,9 @@ export function standalonePollChecks(dbTest: typeof test, nativeStart: CommandFa
       const authority = { teamId, projectId, ...repository, baseRef: 'origin/main' }
       const delivered = await poll(first)
       assert.deepEqual(delivered?.payload.standaloneT3Authority, authority)
+      const { name } = await db.project.findUniqueOrThrow({ where: { id: projectId } })
+      const titled = (args: unknown) => (args as { arguments: { title?: string } }).arguments.title
+      assert.equal(titled(delivered?.payload.args), name + ': Run the checks.')
       // The Computer refuses a payload whose digest it cannot repeat.
       assert.equal(delivered?.argumentDigest, executorCommandArgumentDigest(delivered!.payload))
       assert.equal((await db.executorCommand.findUniqueOrThrow({ where: { id: first } })).argumentDigest,
@@ -133,7 +136,8 @@ export function standalonePollChecks(dbTest: typeof test, nativeStart: CommandFa
       assert.equal(await db.devT3LaunchRoute.count({ where: { commandId: first } }), 0)
 
       // A typed message records its own delivery, so its run names that receipt's trigger.
-      const typed = await nativeStart(world, launch, 'typed-message', selected)
+      const typed = await nativeStart(world, launch, 'typed-message',
+        { ...selected, title: 'Nessie: KEY-7 · Přihlášení' })
       const chat = await db.$transaction(tx => recordManualStartDelivery(tx, world.holderContext, { agentId }, {
         kind: 'conversation_message', actionKey: 'ordinary', subjectId: launch.message.id,
         binding: { channelId, threadId: world.threadId, principalUserId: null, uoaSubject: null } }))
@@ -142,7 +146,10 @@ export function standalonePollChecks(dbTest: typeof test, nativeStart: CommandFa
       const setRun = (data: { triggerId: string | null; triggerDeliveryId: string | null }) =>
         db.run.update({ where: { id: launch.run.id }, data })
       await setRun({ triggerId, triggerDeliveryId })
-      assert.deepEqual((await poll(typed))?.payload.standaloneT3Authority, authority)
+      await db.project.update({ where: { id: projectId }, data: { abbreviation: 'KEY' } })
+      const start = (await poll(typed))?.payload
+      assert.deepEqual(start?.standaloneT3Authority, authority)
+      assert.equal(titled(start?.args), name + ': Přihlášení')
       // A rule's run is refused, even when a person wrote the message it answers.
       const rule = await db.agentTrigger.create({ data: { agentId, type: 'manual', enabled: false, status: 'paused' } })
       const fired = await db.agentTriggerDelivery.create({ data: { triggerId: rule.id, dedupeKey: randomUUID(),

@@ -5,19 +5,19 @@ prompt block, document streaming restriction, and the agent Documents tab now
 ship as one KB extension.
 **Date:** 2026-08-31
 **Related:**
-[2026-08-31-agent-tables.md](2026-08-31-agent-tables.md) (agent-owned typed
+2026-08-31-agent-tables.md (agent-owned typed
 rows; this design reuses its ownership/visibility verdicts),
 agent to-dos
-([2026-08-31-agent-todos.md](2026-08-31-agent-todos.md) — the Designer-tab and
+(2026-08-31-agent-todos.md — the Designer-tab and
 audience-superset patterns),
-[2026-08-30-agent-scopes-personal-team-global.md](2026-08-30-agent-scopes-personal-team-global.md)
+2026-08-30-agent-scopes-personal-team-global.md
 (`Agent.visibility` — landed; private visibility is part of the shared
 agent-audience predicate),
 [2026-08-29-people-and-their-agents.md](2026-08-29-people-and-their-agents.md)
 (ownership = stewardship, landed),
-[2026-08-13-live-document-streaming/overview.md](../done/2026-08-13-live-document-streaming/overview.md)
+2026-08-13-live-document-streaming/overview.md
 (the compose/edit primitive this design rides),
-[2026-08-11-viewer-scoped-agent-knowledge.md](2026-08-11-viewer-scoped-agent-knowledge.md)
+2026-08-11-viewer-scoped-agent-knowledge.md
 + [2026-08-11-disclosure-boundaries-build.md](2026-08-11-disclosure-boundaries-build.md)
 (the provenance rules every read/write here obeys).
 

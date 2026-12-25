@@ -2,8 +2,7 @@
 
 Authoritative standard, in the shape [`AGENTS.md`](../../AGENTS.md) points to:
 `AGENTS.md` carries the one-line invariant and links here; **this file is the
-rule**. Plan: [`plans/2026-09-26-admin-ux-overhaul.md`](../plans/2026-09-26-admin-ux-overhaul.md)
-§6.7, §10.1, §10.2 and §10.13; as-built record in its build brief, "Phase 4:
+rule**.
 accounts".
 
 - **One read model, six stores, no second table.** An account is a login a

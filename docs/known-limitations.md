@@ -2,7 +2,7 @@
 
 A candid, code-verified register of Nessie's current limitations, modeled on the
 "Known Limitations" candor practice from block/buzz's `ARCHITECTURE.md` (see
-[docs/reviews/2026-07-23-buzz-comparison.md](reviews/2026-07-23-buzz-comparison.md)
+docs/reviews/2026-07-23-buzz-comparison.md
 §3, "Docs candor").
 
 **How to read this.** Every entry below was checked against the code at the
