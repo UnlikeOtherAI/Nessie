@@ -342,6 +342,21 @@
       "navLabel": "Ledger and reports",
       "title": "Keep the books, run reports and close the month",
       "summary": "Set up the general ledger, post records, read cash and accounting reports and send your accountant the month’s records."
+    },
+    "financePayroll": {
+      "navLabel": "Payroll",
+      "title": "Run payroll",
+      "summary": "Set up employers and payroll roles, run and approve pay, issue payslips and record who has been paid."
+    },
+    "financeCompliance": {
+      "navLabel": "Compliance and registers",
+      "title": "Track filing deadlines and register changes",
+      "summary": "Keep each business’s filing deadlines with reminders, watch national registers and look up what each country asks for."
+    },
+    "financeAgents": {
+      "navLabel": "Agents and approvals",
+      "title": "Use agents and connected programs with Finance",
+      "summary": "Approve what a program proposes, connect Xero, put the CFO agent to work and use Finance from Claude or ChatGPT."
     }
   }
 }

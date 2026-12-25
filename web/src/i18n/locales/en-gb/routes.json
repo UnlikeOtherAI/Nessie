@@ -66,5 +66,8 @@
   "finance-bank": "finance-bank",
   "finance-suppliers": "finance-suppliers",
   "finance-invoicing": "finance-invoicing",
-  "finance-ledger": "finance-ledger"
+  "finance-ledger": "finance-ledger",
+  "finance-payroll": "finance-payroll",
+  "finance-compliance": "finance-compliance",
+  "finance-agents": "finance-agents"
 }

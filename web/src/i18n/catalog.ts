@@ -29,11 +29,14 @@ import type connect from './locales/en-gb/connect.json'
 import type contact from './locales/en-gb/contact.json'
 import type crm from './locales/en-gb/crm.json'
 import type ctoEngineeringGuide from './locales/en-gb/ctoEngineeringGuide.json'
+import type financeAgents from './locales/en-gb/financeAgents.json'
 import type financeBank from './locales/en-gb/financeBank.json'
 import type financeCash from './locales/en-gb/financeCash.json'
+import type financeCompliance from './locales/en-gb/financeCompliance.json'
 import type financeGuide from './locales/en-gb/financeGuide.json'
 import type financeInvoicing from './locales/en-gb/financeInvoicing.json'
 import type financeLedger from './locales/en-gb/financeLedger.json'
+import type financePayroll from './locales/en-gb/financePayroll.json'
 import type financeSuppliers from './locales/en-gb/financeSuppliers.json'
 import type teamFinance from './locales/en-gb/teamFinance.json'
 import type dashboardsGuide from './locales/en-gb/dashboardsGuide.json'
@@ -107,11 +110,14 @@ export type Catalogs = {
   contact: typeof contact
   crm: typeof crm
   ctoEngineeringGuide: typeof ctoEngineeringGuide
+  financeAgents: typeof financeAgents
   financeBank: typeof financeBank
   financeCash: typeof financeCash
+  financeCompliance: typeof financeCompliance
   financeGuide: typeof financeGuide
   financeInvoicing: typeof financeInvoicing
   financeLedger: typeof financeLedger
+  financePayroll: typeof financePayroll
   financeSuppliers: typeof financeSuppliers
   teamFinance: typeof teamFinance
   dashboardsGuide: typeof dashboardsGuide
