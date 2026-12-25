@@ -59,18 +59,34 @@ struct FinanceMonthEnd: View {
   }
 
   private func access() async throws -> MonthAccess {
-    var payroll = false
-    do {
-      payroll = try await session.scoped("payroll/access")["canExportPapers"].yes
-    } catch let error as ChatFailure where error.status == 403 { payroll = false }
+    async let payrollRead: Bool = {
+      do {
+        return try await session.scoped("payroll/access")["canExportPapers"].yes
+      } catch let error as ChatFailure where error.status == 403 {
+        return false
+      }
+    }()
+    async let cashRead: Result<String, Error> = {
+      do {
+        return .success(try await session.scoped("cash/reports/overview")["through"].text)
+      } catch {
+        return .failure(error)
+      }
+    }()
+    let payroll = try await payrollRead
     let today: String
     let cash: Bool
-    do {
-      today = try await session.scoped("cash/reports/overview")["through"].text
+    switch await cashRead {
+    case .success(let value):
+      today = value
       cash = true
-    } catch let error as ChatFailure where error.status == 403 && payroll {
-      today = Date().ISO8601Format()
-      cash = false
+    case .failure(let error):
+      if let failure = error as? ChatFailure, failure.status == 403, payroll {
+        today = Date().ISO8601Format()
+        cash = false
+      } else {
+        throw error
+      }
     }
     guard let period = FinanceMonth(String(today.prefix(7))) else { throw URLError(.badServerResponse) }
     return MonthAccess(month: session.route.params["month"] ?? period.previous, payroll: payroll, cash: cash)

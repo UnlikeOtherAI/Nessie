@@ -57,6 +57,7 @@
       "在 <strong>Working on it</strong> 下，每一行是一个编程会话：<strong>Main session</strong>（主会话）、<strong>Review session</strong>（评审会话）或 <strong>Helper session</strong>（辅助会话），并显示状态、机器和模型。",
       "打开 T3 Code 会话阅读它做了什么：你的指示、智能体的消息以及它运行的每个工具，结果用 <strong>Show output</strong>（显示输出）查看。在 T3 Code 会话中向上滚动，即可自动加载更早的消息。",
       "要回复会话或改变它的方向，按 <strong>Open in T3 Code</strong>。",
+      "<strong>Tokens used</strong>（已用令牌）显示每个模型在此工单的 T3 Code 会话中读取和写入了多少，以及有多少次运行失败或重新启动。“At least”（至少）表示有一部分用量未上报。要看到这些数字，运行 T3 Code 的机器上需要最新版的 Nessie Computer。",
       "底部的 <strong>What happened</strong>（发生了什么）按从新到旧列出工单的事件。顶部的 <strong>Open ticket</strong>（打开工单）和 <strong>Open work conversation</strong>（打开工作对话）带你前往看板上的工单，以及智能体关于它的对话。"
     ],
     "readOnly": "Dev 中的会话页面只是记录。你在那里做的任何操作都不会传到会话；请在 T3 Code 中回复它。",

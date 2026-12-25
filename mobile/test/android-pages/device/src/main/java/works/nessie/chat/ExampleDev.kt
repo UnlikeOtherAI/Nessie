@@ -31,6 +31,12 @@ internal class ExampleDev {
             "/api/v1/integrations/deeptest/projects/print" -> """{"project":{"id":"print"},"findings":[
                 {"ticket":{"id":"ticket","key":"SEC-85","progress":"doing"}}]}"""
             "$DEV_API/work" -> """{"items":[{"taskId":"paper","title":"Choose paper","stage":"working"}]}"""
+            "$DEV_API/work/paper" -> """{"taskId":"paper","title":"Choose paper","stage":"working","sessions":[],
+                "events":[],"usage":{"missingRuns":4,"rows":[
+                {"role":"implementer","models":["gpt-6.2-astra"],"effort":"high","runs":6,"failedRuns":1,"restarts":2,
+                "incompleteRuns":0,"inputTokens":18432120,"cacheReadTokens":16904448,"outputTokens":96310},
+                {"role":"reviewer","models":["claude-opus-5-5"],"effort":"medium","runs":2,"failedRuns":0,"restarts":0,
+                "incompleteRuns":1,"inputTokens":2140900,"cacheReadTokens":0,"outputTokens":null}]}}"""
             "$DEV_API/features" -> """{"otherSessions":false}"""
             "$DEV_API/machines/t3-sessions" -> """[{"executorId":"studio","label":"Studio Mac","enabled":true,
                 "available":true,"snapshot":{"environmentId":"print","rows":[$thread]}}]"""

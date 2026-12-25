@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "ios",
+  "title": "Tab controls stay within reach on iPhone",
+  "changes": [
+    "Open the team picker, Alerts, Focus and your account from the top of each tab.",
+    "The tab bar stays in place when the keyboard closes.",
+    "Back from Finance Overview returns to the Finance list."
+  ]
+}

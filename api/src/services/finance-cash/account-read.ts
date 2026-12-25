@@ -34,11 +34,14 @@ async function accountRows(db: Prisma.TransactionClient, bookId: string,
 export async function readCashAccounts(db: Prisma.TransactionClient, bookId: string, q: FinanceCashQuery,
   name: Prisma.StringFilter | undefined): Promise<CashRowsResult> {
   const where = { bookId, id: q.accountId, name, currency: q.currency, archivedAt: q.activeOnly ? null : undefined }
-  const accounts = await db.financeCashAccount.findMany({ where,
-    skip: (q.page - 1) * FINANCE_CASH_PAGE_SIZE, take: FINANCE_CASH_PAGE_SIZE,
-    orderBy: [{ archivedAt: { sort: 'asc', nulls: 'first' } }, { name: 'asc' }, { id: 'asc' }] })
+  const [accounts, total] = await Promise.all([
+    db.financeCashAccount.findMany({ where,
+      skip: (q.page - 1) * FINANCE_CASH_PAGE_SIZE, take: FINANCE_CASH_PAGE_SIZE,
+      orderBy: [{ archivedAt: { sort: 'asc', nulls: 'first' } }, { name: 'asc' }, { id: 'asc' }] }),
+    db.financeCashAccount.count({ where }),
+  ])
   const rows = await accountRows(db, bookId, accounts, accountDate(q))
-  return { total: await db.financeCashAccount.count({ where }), rows }
+  return { total, rows }
 }
 
 const movementLinkState = {
@@ -114,18 +117,22 @@ export async function readCashMovements(db: Prisma.TransactionClient, bookId: st
       && await cashReceiptPeriodLocked(db, bookId, entry)) selectedEntry.locked = true
     return { selectedEntry, total: 0, rows: [] }
   }
-  const selectedAccount = q.accountId
-    ? (await accountRows(db, bookId, [await loadCashAccount(db, bookId, q.accountId)], accountDate(q)))[0]
-    : undefined
   const filter = q.scheduleId ? {
     ...where, OR: [{ scheduleId: q.scheduleId }, { reverses: { scheduleId: q.scheduleId } }],
   } : where
-  const movements = await db.financeCashEntry.findMany({ where: filter, skip: (q.page - 1) * FINANCE_CASH_PAGE_SIZE,
-    take: FINANCE_CASH_PAGE_SIZE, orderBy: [{ bookedOn: 'desc' }, { id: 'asc' }], include: movementLinks })
+  const [selectedAccount, movements, schedule, total] = await Promise.all([
+    q.accountId
+      ? loadCashAccount(db, bookId, q.accountId)
+          .then(account => accountRows(db, bookId, [account], accountDate(q)))
+          .then(list => list[0])
+      : Promise.resolve(undefined),
+    db.financeCashEntry.findMany({ where: filter, skip: (q.page - 1) * FINANCE_CASH_PAGE_SIZE,
+      take: FINANCE_CASH_PAGE_SIZE, orderBy: [{ bookedOn: 'desc' }, { id: 'asc' }], include: movementLinks }),
+    q.includeScheduleName && q.scheduleId
+      ? db.financeCashSchedule.findFirst({ where: { bookId, id: q.scheduleId }, select: { description: true } })
+      : Promise.resolve(null),
+    db.financeCashEntry.count({ where: filter }),
+  ])
   const rows = await movementRows(db, bookId, movements)
-  const schedule = q.includeScheduleName && q.scheduleId ? await db.financeCashSchedule.findFirst({
-    where: { bookId, id: q.scheduleId }, select: { description: true },
-  }) : null
-  return { selectedAccount, ...(schedule && { scheduleName: schedule.description }),
-    total: await db.financeCashEntry.count({ where: filter }), rows }
+  return { selectedAccount, ...(schedule && { scheduleName: schedule.description }), total, rows }
 }

@@ -2,7 +2,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import type { FileService } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { FinanceCashPageSchema, type FinanceCashCommand, type FinanceCashQuery } from '@nessie/schemas/finance-cash'
-import { FinanceNativeAccessError, isFinanceNativePermissionRefusal, prepareFinanceNativeAccess } from '../finance-native-access.js'
+import { checkFinanceCashActions, FinanceNativeAccessError, isFinanceNativePermissionRefusal, prepareFinanceNativeAccess } from '../finance-native-access.js'
 import { isFinanceProgramCashAction } from '@nessie/schemas/finance-intents'
 import { pairedFinanceCredentialId } from '../finance-paired-access.js'
 import { normalizeFinanceMoney } from '../finance-money/index.js'
@@ -121,10 +121,15 @@ export async function readFinanceCash(db: PrismaClient, actor: AuthorizedActionC
   const access = await prepareFinanceNativeAccess(db, actor, { resourceType, action: 'view' })
   const { organizationId, teamId } = access
   try {
-    const [write, reconcile] = await Promise.all([
-      canUseFinanceCashAction(db, actor, query.area === 'receipts' ? 'edit' : 'create'),
-      canUseFinanceCashAction(db, actor, 'link'),
-    ])
+    const writeAction = query.area === 'receipts' ? 'edit' : 'create'
+    const isHuman = actor.actor.actorType === 'user' && !actor.actionContext.agentId && !actor.actionContext.toolId
+    const [write, reconcile] = isHuman
+      ? await checkFinanceCashActions(db, actor, [writeAction, 'link'] as const)
+          .then(flags => [flags[writeAction], flags.link] as const)
+      : await Promise.all([
+          canUseFinanceCashAction(db, actor, writeAction),
+          canUseFinanceCashAction(db, actor, 'link'),
+        ])
     return await db.$transaction(async tx => {
       const resolved = await resolveFinanceEntityKey(
         tx,

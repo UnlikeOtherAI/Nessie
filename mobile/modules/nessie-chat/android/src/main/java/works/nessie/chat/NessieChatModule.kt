@@ -83,6 +83,7 @@ class NessieChatModule : Module() {
                 if (owner.isEmpty()) grants.keys.toList().forEach(::retire) else retire(owner)
             }
             if (owner.isEmpty()) {
+                FinanceAdmissionLease.clear()
                 clearOutbox()
                 PageReadCache.clear()
                 NativeReadCache.shared.clear()
@@ -94,6 +95,7 @@ class NessieChatModule : Module() {
                 grants.filterValues { it.scope.first() == generation }.keys.forEach(::retire)
                 clearOutbox()
             }
+            FinanceAdmissionLease.clear()
             ShakeReport.forget(generation)
         }
         OnActivityEntersForeground {
@@ -103,8 +105,12 @@ class NessieChatModule : Module() {
                 if (ready) sendEvent("onShake", emptyMap<String, Any>())
             }
         }
-        OnActivityEntersBackground { ShakeReport.stop() }
+        OnActivityEntersBackground {
+            FinanceAdmissionLease.clear()
+            ShakeReport.stop()
+        }
         OnDestroy {
+            FinanceAdmissionLease.clear()
             ShakeReport.stop()
             DrawingReader.connect(false)
             DrawingReader.send = null
@@ -132,6 +138,7 @@ class NessieChatModule : Module() {
             else require(existing.scope == scope && existing.origin == url)
             val previous = routes.value[owner]
             val revision = (previous?.revision ?: 0) + if (existing?.token == token) 0 else 1
+            if (existing != null && existing.token != token) FinanceAdmissionLease.clear()
             if (existing != null) existing.token = token
             val route = pageRoute(data, origin, revision, previous)
             OutboxEdits.enter(route)
@@ -226,6 +233,7 @@ class NessieChatModule : Module() {
     /** Every page that holds the refused bearer takes the newer one. Its revision stays, so no read restarts. */
     private suspend fun renew(session: PageSessionAuthority, refused: String): Boolean {
         val newer = session.renew(refused) ?: return false
+        FinanceAdmissionLease.clear()
         synchronized(grants) { grants.values.filter { it.token == refused }.forEach { it.token = newer } }
         return true
     }

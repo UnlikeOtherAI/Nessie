@@ -57,6 +57,7 @@
       "Pod <strong>Rade na njemu</strong> svaki red je jedna sesija kodiranja: <strong>Glavna sesija</strong>, <strong>Sesija pregleda</strong> ili <strong>Pomoćna sesija</strong>, sa stanjem, mašinom i modelom.",
       "Otvorite T3 Code sesiju da pročitate šta je uradila: vaša uputstva, poruke agenta i svaki alat koji je pokrenuo, uz <strong>Prikaži izlaz</strong> za rezultat. Pomerite se nagore u sesiji T3 Code da bi se starije poruke automatski učitale.",
       "Da biste odgovorili sesiji ili joj promenili smer, pritisnite <strong>Otvori u T3 Code-u</strong>.",
+      "<strong>Potrošeni tokeni</strong> pokazuje šta je svaki model pročitao i napisao u T3 Code sesijama ovog tiketa i koliko pokretanja nije uspelo ili je ponovo pokrenuto. „Najmanje“ znači da deo potrošnje nije prijavljen. Za brojke je potreban ažuran Nessie Computer na mašini na kojoj radi T3 Code.",
       "<strong>Šta se desilo</strong> na dnu navodi događaje zadatka, od najnovijih. <strong>Otvori zadatak</strong> i <strong>Otvori radni razgovor</strong> pri vrhu vode vas do zadatka na njegovoj tabli i do agentovog razgovora o njemu."
     ],
     "readOnly": "Stranica sesije u odeljku Dev je zapis. Ništa što tamo uradite ne stiže do sesije; na nju odgovarate u T3 Code-u.",

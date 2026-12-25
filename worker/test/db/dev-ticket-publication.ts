@@ -120,6 +120,7 @@ export async function checkPublication(db: PrismaClient, writer: TicketWriter, r
     if (name === 't3_thread_launch') {
       key = String(args.clientRequestId).split('/').at(-1)!
       branch = 'nessie-review/' + key
+      assert.match(String(args.title), /^Nessie: Review ticket /)
       assert.deepEqual(args.workspaceStrategy, { type: 'worktree', branch, baseRef: state.head, startFromOrigin: false })
       return ok({ threadId: 'review-' + key, projectId: 'demo', modelSelection: args.modelSelection,
         runId: 'review-run', status: 'running' })
@@ -143,6 +144,10 @@ export async function checkPublication(db: PrismaClient, writer: TicketWriter, r
   wrong = false
   const first = await review()
   assert.ok(first.approved)
+  assert.deepEqual(await db.devUsageThread.findMany({ where: { taskId: link.taskId, role: 'reviewer' },
+    select: { teamId: true, projectId: true, environmentId: true } }),
+  [{ teamId: link.teamId, projectId: link.projectId, environmentId: link.environmentId }],
+  'a repeated review lists its thread once')
   const result = deliveryReceipt.parse((await db.agentTicketWork.findUniqueOrThrow({
     where: { id: writer.workId } })).deliveryReceipt)
   const scope = { ...writer, reviewer: result.deliveryPolicy }

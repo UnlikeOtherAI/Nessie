@@ -137,6 +137,19 @@ const setUp = (t: TestContext, options: Options = {}) => {
 const stackAsks = (id: string, value: string, columnRevision: number | null = null) =>
   ({ owner: 'stack', id, value, columnRevision })
 
+test('the iPhone tab bar changes Focus only for a signed-in person', async t => {
+  const changes: string[] = []
+  const { core, start } = setUp(t, { slots: { ...SHELL_SLOTS,
+    change: (_core, setting) => { changes.push(setting) },
+  } })
+  core.receive(stackAsks('bar', 'focus'))
+  assert.deepEqual(changes, [])
+  await start()
+  core.selectTab('comms', '/comms')
+  core.receive(stackAsks('bar', 'focus'))
+  assert.deepEqual(changes, ['focus'])
+})
+
 test('the app opens at Channels without a page, and a tap is answered at once', async t => {
   const { core, start, addresses, history, messages } = setUp(t)
   await start()

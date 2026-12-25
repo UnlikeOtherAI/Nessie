@@ -180,7 +180,7 @@ export { executorHumanOrganizationRole } from './executor-human-authority.js'
 export { executorInSelectedTeamWhere } from './executor-team-scope.js'
 export { verifiedDevEnvironmentMachine, verifiedDevEnvironmentMachines } from './dev-environment-machine.js'
 export { hasAssignedDevBuildRoute } from './dev-machine-state.js'
-export { standaloneT3HumanOrigin } from './dev-direct-authority.js'
+export { standaloneT3HumanOrigin, standaloneT3PersonRunWhere } from './dev-direct-authority.js'
 export {
   buildExecutorCatalogueFact,
   listExecutorCatalogueFacts,
@@ -415,6 +415,7 @@ export { agentBuildTicketProjectWhere, buildRepository, buildWakeKey,
   readPublishedBuildHead } from './build-revisions.js'
 export { sampleBuilds } from './build-samples.js'
 export * from './dev-pause.js'
+export { readDevTicketUsage, trackDevUsageThread } from './dev-ticket-usage.js'
 export * from './dev-agent-capacity.js'
 export * from './dev-agent-session.js'
 export { ticketWorkSessionOriginsOf } from './ticket-work-session-origins.js'

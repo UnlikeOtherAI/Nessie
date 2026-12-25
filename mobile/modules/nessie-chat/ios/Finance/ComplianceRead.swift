@@ -26,7 +26,12 @@ struct ComplianceRead {
 
   static func read(_ session: FinanceSession) async throws -> Self {
     let raw = session.route.params["entityId"]
-    let list = try await HomeSource.read(session, "entities")
+    async let listRead = HomeSource.read(session, "entities")
+    async let defaultDashboard: Result<ChatValue, Error>? = raw == nil ? {
+      do { return .success(try await dashboard(session, entity: "")) }
+      catch { return .failure(error) }
+    }() : nil
+    let list = try await listRead
     let entities = try FinanceEntities(list.data, requested: raw, session: session)
     let entity = raw == nil ? "" : entities.id ?? ""
     do {
@@ -34,7 +39,12 @@ struct ComplianceRead {
         return Self(session: session, entities: entities, entity: "", dashboard: .null,
                     failure: "compliance.errors.invalid")
       }
-      let data = try await dashboard(session, entity: entity)
+      let data: ChatValue
+      if let prefetched = await defaultDashboard {
+        data = try prefetched.get()
+      } else {
+        data = try await dashboard(session, entity: entity)
+      }
       return Self(session: session, entities: entities, entity: entity, dashboard: data, failure: nil)
     } catch {
       try Task.checkCancellation()
