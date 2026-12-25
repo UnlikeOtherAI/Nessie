@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { generateKeyPairSync, randomUUID, sign } from 'node:crypto'
 import test from 'node:test'
-import { DEV_T3_CATALOG_ID, ExecutorDaemonHeartbeatRequestSchema, ExecutorDaemonHeartbeatSchema,
+import { DEV_T3_CATALOG_ID, ExecutorDaemonHeartbeatRequestSchema, ExecutorDaemonHeartbeatResponseSchema,
   canonicalExecutorPayload, type T3RunUsage } from '@nessie/schemas'
 import { readDevTicketUsage, trackDevUsageThread } from '../src/dev-ticket-usage.js'
 import { reportExecutorHeartbeat } from '../src/executor-daemon.js'
@@ -45,7 +45,7 @@ const seed = async () => {
     const signature = sign(null, Buffer.from(canonicalExecutorPayload('nessie.executor.daemon.heartbeat.v1', payload)),
       keys.privateKey).toString('base64url')
     const body = ExecutorDaemonHeartbeatRequestSchema.parse({ ...payload, signature })
-    return ExecutorDaemonHeartbeatSchema.parse(await reportExecutorHeartbeat(db, body as never, at, 'fixture'))
+    return ExecutorDaemonHeartbeatResponseSchema.parse(await reportExecutorHeartbeat(db, body as never, at, 'fixture'))
   }
   const ticket = { organizationId, teamId, projectId, taskId: task.id }
   return { db, world, beat, link, environment, physical, ticket, now,

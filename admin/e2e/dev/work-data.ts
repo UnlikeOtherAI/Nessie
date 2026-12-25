@@ -240,7 +240,7 @@ export const devWorkDetails: Record<string, DevWorkDetail> = {
         subagentInputTokens: null, subagentOutputTokens: null },
     ] } },
   [needsApproval.taskId]: { ...needsApproval, ticketPath: '/admin/projects/30000000-0000-4000-8000-000000000002/tickets/NES-414',
-    threadPath: '/admin/channels/platform', events: [
+    threadPath: '/admin/channels/platform', usage: { rows: [], missingRuns: 0 }, events: [
       event('414-6', '2026-12-07T09:58:00.000Z', 'approval_requested', approval.id, 'Approve the reviewed migration.'),
       event('414-5', '2026-12-07T09:43:00.000Z', 'session_progress', approval.id, 'Checked the rollback plan.'),
       event('414-4', '2026-12-07T09:25:00.000Z', 'session_progress', approval.id, 'Migration rehearsal passed.'),

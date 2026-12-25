@@ -57,9 +57,20 @@ try {
         await surface.getByText('example/web · nessie/keyboard-menu → main').first().waitFor()
         await surface.getByText('Configured · gpt-6.2-astra / high').first().waitFor()
         await surface.getByText('Last run · gpt-6.2-astra / —').first().waitFor()
+        // Known counts, a minimum, and a count nobody reported are three different answers.
+        const tokens = surface.getByTestId('dev-ticket-usage')
+        await tokens.getByText('gpt-6.2-astra · high').first().waitFor()
+        const words = await tokens.innerText()
+        for (const word of ['18.4m', 'Failed: 1', 'Restarts: 2', 'at least 2.1m', 'Not reported', 'not counted: 4']) {
+          assert.ok(words.includes(word), `tokens used says "${word}" at ${width}: ${words}`)
+        }
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the page does not scroll sideways')
       }
       await page.waitForTimeout(400)
       await page.screenshot({ animations: 'disabled', fullPage: true, path: resolve(output, `${screen.name}-${width}.png`) })
+      if (screen.name === 'ticket-needs-you') {
+        await surface.getByTestId('dev-ticket-usage').getByText('No counts yet.', { exact: false }).waitFor()
+      }
     }
     assert.deepEqual(errors, [], `no page errors at ${width}`)
     await context.close()
