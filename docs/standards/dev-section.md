@@ -506,6 +506,9 @@ no person types either.
 
 `dev_thread_start` commits a launch receipt before dispatch and uses its id as
 T3's `clientRequestId`, so a retried or concurrent start fills one thread.
+Every T3 thread Nessie starts, for a ticket, its review or a direct request, is named
+`Nessie: <what it does>` by `nessieT3Title`. The launch marker stays at the end of the
+title because recovery of a lost reply matches on it.
 Removing a registration revokes its grants and keeps the ticket history and original connection ID.
 Withdrawal blocks sends and publication immediately. The worker interrupts the original T3 thread,
 archives it and checks that it is archived with no active run before releasing the reservation.

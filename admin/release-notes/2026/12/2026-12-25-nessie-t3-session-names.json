@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Tell Nessie's T3 Code sessions from your own",
+  "changes": [
+    "Every T3 Code session Nessie starts now has a name that begins with \"Nessie:\", followed by what the session does.",
+    "Sessions an agent starts straight on a computer get the new name once Nessie Computer is updated on that computer."
+  ]
+}

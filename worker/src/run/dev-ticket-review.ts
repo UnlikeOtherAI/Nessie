@@ -1,6 +1,7 @@
 import { selectWorkflowReview, type ReviewRequest } from './workflow-review-selection.js'
 import { z } from 'zod'
 import type { Prisma } from '@prisma/client'
+import { nessieT3Title } from '@nessie/schemas'
 import { recordUnitReview } from './workflow-unit-authority.js'
 import type { DevThreadLink, PrismaClient } from '@prisma/client'
 import { deliveryReceipt, invalidateReview, reviewBlocksDelivery, sha } from './ticket-work-delivery.js'
@@ -74,7 +75,7 @@ export async function reviewTicket(db: PrismaClient, writer: TicketWriter, link:
   const branch = 'nessie-review/' + key
   await revalidate()
   const launched = await client.launch({ projectId: writer.intent.t3ProjectId,
-    title: 'Review ticket ' + writer.taskId, clientRequestId: writer.id + '/review/' + key,
+    title: nessieT3Title('Review ticket ' + writer.taskId, 200), clientRequestId: writer.id + '/review/' + key,
     message: 'Review this PR independently without editing, committing, pushing or merging. Inspect only the pinned head. '
       + 'Return a single JSON object as your final message. Use verdict "approved" only with no findings, otherwise '
       + '"changes_requested". Include each finding as a string in findings. PR ' + url + '\n'
