@@ -113,6 +113,9 @@ export const reserveDevStart = async (tx: Prisma.TransactionClient, encryption: 
   if (ticket) await recordDevAdmission(tx, ticket.taskId, result.reason)
   if (result.reason) return result.reason
   if (direct) {
+    // The Computer sends load only when asked. Ask before the check, so a start refused for a missing
+    // reading passes on retry, and an accepted one is observed.
+    await requestExecutorMonitor(tx, [id], now, 180_000)
     const standalone = standaloneT3Admission(machine, hardware, count, owns, now,
       authority ? authority.baseRef : undefined)
     if (!standalone.available) return standalone.reason ?? 't3_capacity_unknown'
@@ -121,8 +124,6 @@ export const reserveDevStart = async (tx: Prisma.TransactionClient, encryption: 
       const claimed = await tx.devT3LaunchRoute.findUnique({ where: { teamId_requestKey: route } })
       if (claimed?.commandId !== commandId) return 't3_launch_wrong_computer'
     }
-    // Reserve a bounded window for the already authorised owner charge to be observed.
-    await requestExecutorMonitor(tx, [id], now, 180_000)
   }
   if (binding.ticketWorkId && !await nativeWriter(tx, binding.ticketWorkId, id, commandId, args.arguments)) {
     return 'ticket_writer_reserved'
