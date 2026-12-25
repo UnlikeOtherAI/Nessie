@@ -1,0 +1,58 @@
+{
+  "goal": {
+    "title": "What you will do",
+    "text": [
+      "You will create an agent that writes the chalkboard descriptions for a small café, put it in a channel and get its first answer. At the end you have a shared agent that your team can ask again tomorrow."
+    ],
+    "items": [
+      "Be signed in to your team. See <signIn>sign in to your team</signIn>.",
+      "Be an organisation owner or admin, because only they can add an agent to a channel. See <roles>access levels</roles>.",
+      "Have credits or a model of your own for agents to run on. Creating the agent with the Agent Designer uses credits. See <billing>billing</billing>."
+    ]
+  },
+  "create": {
+    "title": "1. Create the agent",
+    "steps": [
+      "Press <strong>Create</strong> and choose <strong>Agent</strong>. The new agent page opens on the <strong>Create</strong> tab, with the Agent Designer's chat beside an empty <strong>Draft</strong>.",
+      "In the chat, type the following and press <strong>Send</strong>: \"Name it Menu writer. It writes chalkboard descriptions for the food in our café. Two friendly sentences at most, and it never invents ingredients. Share it with the team.\" The Agent Designer fills in the <strong>Draft</strong>. If it asks you a question, answer it.",
+      "Read the <strong>Draft</strong>. It should show the name Menu writer and <strong>Shared with the team</strong>. If it shows <strong>Only you</strong>, ask the Agent Designer to share the agent with the team.",
+      "Press <strong>Create agent</strong>. Your own conversation with Menu writer opens."
+    ]
+  },
+  "add": {
+    "title": "2. Put it in a channel",
+    "steps": [
+      "Press <strong>Create</strong> and choose <strong>Channel</strong>. In <strong>Name</strong>, type <code>kitchen</code>, leave <strong>Visibility</strong> on <strong>Public</strong> and press <strong>Create channel</strong>. The new channel opens.",
+      "Press <strong>Details</strong> in the channel header and choose <strong>Agents</strong>. Under <strong>Add to this channel</strong>, press <strong>Add</strong> beside Menu writer. This needs an organisation owner or admin. Menu writer now appears among the agents in the channel."
+    ]
+  },
+  "ask": {
+    "title": "3. Ask it for something",
+    "steps": [
+      "Go back to the #kitchen conversation. In the message box, type @, choose Menu writer from the list and add: \"Today's soup is roast tomato with basil. Please write the chalkboard line.\" Press <strong>Send message</strong>. Your message appears with Menu writer's name in it.",
+      "Wait for the answer. It appears under your message, either in the channel or as a thread. If it is a thread, open the replies under your message. You should see one or two sentences about the soup."
+    ],
+    "after": [
+      "To change the wording, reply under the answer and mention Menu writer again, for example: \"@Menu writer shorter, please.\""
+    ]
+  },
+  "check": {
+    "title": "Check it worked",
+    "text": [
+      "You have finished when Menu writer has answered in #kitchen. If nothing arrives, check these two things."
+    ],
+    "items": [
+      "Menu writer is not in the channel. Open <strong>Details</strong>, then <strong>Agents</strong>, and add it. If the <strong>Add</strong> button cannot be pressed, ask an organisation owner or admin. See <settings>a channel's settings</settings>.",
+      "The name was typed by hand and not chosen from the list, so it is plain text. Type @ again, pick Menu writer and send the message again. See <respond>how agents respond</respond>."
+    ]
+  },
+  "next": {
+    "title": "What next",
+    "items": [
+      "<scheduled>Have an agent do something on a schedule</scheduled>.",
+      "<instructions>Change what it is told to do</instructions>.",
+      "<access>Choose what it may use</access>, such as web search or your documents.",
+      "<conversations>Work with agents in conversations and channels</conversations>."
+    ]
+  }
+}
