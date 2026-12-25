@@ -23,10 +23,12 @@ export const NATIVE_PROJECTS_SECTIONS = [
   'search',
   'news',
   'feedback',
+  'browserWindow',
 ] as const
 export type NativeProjectsSection = typeof NATIVE_PROJECTS_SECTIONS[number]
 
 const ID = '[^/?#]+'
+const UUID = '[a-fA-F0-9]{8}-(?:[a-fA-F0-9]{4}-){3}[a-fA-F0-9]{12}'
 const PROJECT_ID = '(?!directory(?:/|$)|security(?:/|$)|shared-boards(?:/|$))[^/?#]+'
 
 /** Order matters: literal routes precede the `:projectId` catch-all. */
@@ -57,6 +59,8 @@ export const NATIVE_PROJECTS_ROUTES: ReadonlyArray<{
   { section: 'search', pattern: /^\/search\/?$/ },
   { section: 'news', pattern: /^\/news\/?$/ },
   { section: 'feedback', pattern: /^\/feedback\/?$/ },
+  // One live cloud browser on its own, as Nessie Desktop pops it out of the conversation.
+  { section: 'browserWindow', pattern: new RegExp(`^/browser-window/${UUID}/?$`) },
 ]
 
 /** The Projects screen that owns an address, whether or not this build draws it. */
@@ -94,6 +98,7 @@ const ALLOWED_QUERY_KEYS: Readonly<Record<NativeProjectsSection, ReadonlySet<str
   search: new Set(['query', 'mode']),
   news: new Set(['tab']),
   feedback: new Set(),
+  browserWindow: new Set(),
 }
 
 /** Whether the native Projects screen handles every query parameter on this address. */

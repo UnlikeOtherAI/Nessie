@@ -43,6 +43,8 @@ test('projectsSectionForLayout resolves every Projects route cleanly', () => {
   assert.equal(projectsSectionForLayout('/search', false), 'search')
   assert.equal(projectsSectionForLayout('/news', false), 'news')
   assert.equal(projectsSectionForLayout('/feedback', false), 'feedback')
+  assert.equal(projectsSectionForLayout(`/browser-window/${bid}`, false), 'browserWindow')
+  assert.equal(projectsSectionForLayout('/browser-window/session-1', false), null)
   assert.equal(projectsSectionForLayout('/channels', false), null)
 })
 
@@ -65,5 +67,5 @@ test('nativeProjectsQueryAllowed validates section queries and isComposePage adm
   assert.equal(isComposePage('/news?tab=news'), true)
   assert.equal(isComposePage('/feedback'), true)
   assert.equal(isComposePage(`/projects/${pid}/dashboards/${bid}/designer`), true)
-  assert.equal(NATIVE_PROJECTS_SECTIONS.length, 19)
+  assert.equal(NATIVE_PROJECTS_SECTIONS.length, 20)
 })

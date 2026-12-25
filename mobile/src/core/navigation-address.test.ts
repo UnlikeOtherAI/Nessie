@@ -102,6 +102,15 @@ test('the browser tool keeps which browser to take control of', () => {
   for (const layout of [IPHONE, ANDROID_PHONE]) assert.equal(resolveAddress(address, layout)?.address, address)
 })
 
+test('a browser in a window of its own opens as a screen, by an id only', () => {
+  const address = `/browser-window/${id(5)}`
+  for (const layout of [IPHONE, IPAD, ANDROID_PHONE]) {
+    assert.deepEqual(resolveAddress(address, layout), { address, presenter: 'page', missing: false })
+    assert.equal(resolveAddress(`${address}?utm_source=mail`, layout)?.address, address)
+    assert.equal(resolveAddress('/browser-window/session-1', layout)?.missing, true)
+  }
+})
+
 test('a page that needs a field keeps it and drops the rest', () => {
   assert.equal(resolveAddress(`/finance/live/cash/accounts?proposal=${id(4)}&from=mail`, IPHONE)?.address,
     `/finance/live/cash/accounts?proposal=${id(4)}`)

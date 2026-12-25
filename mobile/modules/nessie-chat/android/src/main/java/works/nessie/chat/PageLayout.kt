@@ -97,6 +97,7 @@ private fun PageContent(session: PageSession) {
         root == "search" -> GlobalSearchNativePage(session)
         root == "news" -> NewsNativePage(session)
         root == "feedback" -> FeedbackNativePage(session)
+        root == "browser-window" -> BrowserWindowPage(session, area.orEmpty())
         root == "finance" || session.uri.path == "/admin/finance" -> FinancePage(session)
         root == "calendar" -> CalendarPage(session)
         root == "mail" -> MailPage(session)

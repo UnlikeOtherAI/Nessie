@@ -94,6 +94,8 @@ struct ProjectsPage: View {
       NewsNativePage(api: api, navigate: navigate)
     case .feedback:
       FeedbackNativePage(api: api)
+    case .browserWindow:
+      ChannelBrowserWindowPage(api: api, session: route.value(1)) { action("back", "") }
     }
   }
 }

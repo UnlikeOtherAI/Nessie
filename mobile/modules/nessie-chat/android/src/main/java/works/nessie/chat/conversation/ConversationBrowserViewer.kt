@@ -12,7 +12,9 @@ import works.nessie.ui.*
 /** One live cloud browser: its picture, what the viewer may do with it, and the controls of whoever drives. */
 @Composable
 internal fun BrowserViewer(
-    session: PageSession, browser: String, thread: String, claim: Boolean,
+    session: PageSession, browser: String,
+    /** An agent's window is sized through its conversation; empty where the browser stands on its own. */
+    thread: String, claim: Boolean,
     /** Take control was pressed on the conversation's miniature: claim once, whoever's run this is. */
     takeRequested: Boolean, handBackTo: String, ended: () -> Unit,
 ) {
@@ -21,14 +23,19 @@ internal fun BrowserViewer(
     val actions = rememberActions()
     val canvas = remember(browser) { BrowserCanvas(session, browser) }
     var detail by remember(browser) { mutableStateOf<JSONObject?>(null) }
+    // The server no longer shows this browser: it closed, or it is not this person's to watch.
+    var gone by remember(browser) { mutableStateOf(false) }
     var askShare by remember(browser) { mutableStateOf(false) }
     var claimed by remember(browser) { mutableStateOf(false) }
     suspend fun load() {
         try {
             detail = session.get(path)
+            gone = false
         } catch (failure: PageFailure) {
-            // A closed browser is no longer readable; the list beside it says so on its next read.
-            if (failure.code == "HTTP_404") detail = null
+            if (failure.code == "HTTP_404") {
+                detail = null
+                gone = true
+            }
         }
     }
     fun take(sharedWithTeam: Boolean) = actions.submit("take", copy("Couldn’t take control — try Take control above.")) {
@@ -52,6 +59,10 @@ internal fun BrowserViewer(
     }
     LaunchedEffect(browser, canvas.attempt) { canvas.run { succeeded { load() } } }
 
+    if (gone) {
+        NessieEmptyState(copy("This browser has closed."), icon = NessieIconName.Globe)
+        return
+    }
     val read = detail
     if (read == null) {
         NessieSpinner(label = copy("Connecting to the browser…"))
@@ -95,7 +106,7 @@ internal fun BrowserViewer(
         }
         NessieText(status, role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted)
         if (canDrive) BrowserNavigation(session, canvas) { change("home", "$path/home", "POST") }
-        if (live && (!direct || canDrive)) {
+        if (live && (if (direct) canDrive else thread.isNotEmpty())) {
             val stated = read.obj("viewport")
             val size = canvas.viewport.takeIf { it != Offset.Zero }
                 ?: Offset(stated.optInt("width").toFloat(), stated.optInt("height").toFloat())
