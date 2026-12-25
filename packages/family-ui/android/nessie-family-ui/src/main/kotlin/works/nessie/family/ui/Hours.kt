@@ -50,16 +50,22 @@ object FamHourMath {
 
     /**
      * The whole hours to draw: 8 to 20, and wider when something starts earlier or ends later. `now`, in
-     * minutes, is given when today is drawn alone: the hours then open at the present one, so an empty
-     * morning is not what an afternoon shows.
+     * minutes, is given when today is drawn alone: the hours then open at the present one, and what
+     * ended before it is left out unless the `whole` day is asked for.
      */
-    fun shown(spans: List<Span>, now: Int? = null): IntRange {
+    fun shown(spans: List<Span>, now: Int? = null, whole: Boolean = false): IntRange {
         val places = place(spans)
         val present = (now ?: 0) / 60
         val end = maxOf(LAST_HOUR, present + 1)
-        val open = minOf(maxOf(FIRST_HOUR, present), end - FEWEST_HOURS)
-        val from = places.minOfOrNull { it.start / 60 } ?: open
+        var from = minOf(maxOf(FIRST_HOUR, present), end - FEWEST_HOURS)
+        // The last to end first, so an entry that is drawn brings in the ones it reaches.
+        for (place in places.sortedByDescending { it.end }) {
+            if (whole || place.end > minOf(present, from) * 60) from = minOf(from, place.start / 60)
+        }
         val last = places.maxOfOrNull { (it.end + 59) / 60 } ?: end
-        return minOf(from, open) until maxOf(last, end)
+        return from until maxOf(last, end)
     }
+
+    /** The entries that stand in these hours; the others ended before them. */
+    fun places(spans: List<Span>, shown: IntRange): List<Place> = place(spans).filter { it.end > shown.first * 60 }
 }

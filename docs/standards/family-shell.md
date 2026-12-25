@@ -89,7 +89,8 @@ fields and dates come from `packages/mobile-ui`, dressed by its `NessieLook`
   stands above the hours. A phone shows one day and a strip of seven to choose
   from, a wider screen the seven beside each other. The sums are the same on
   every platform and are held by `packages/family-ui/tests/hours.json`. On a phone today
-  opens at the present hour, or at the day's first entry when that came earlier.
+  opens at the present hour; what ended before it stands behind "Earlier". A clash is
+  said in words only while it is still ahead.
 - **A page is never wider than its frame.** `.family-page` takes the frame's
   width and no more, so a title too long for a phone is cut short with an
   ellipsis by the shared header. A header whose actions would leave the title

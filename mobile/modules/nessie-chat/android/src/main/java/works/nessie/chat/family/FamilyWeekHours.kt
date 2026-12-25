@@ -70,7 +70,8 @@ internal fun FamilyWeekHours(
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(FamSpace.inner)) {
         for (day in days) {
-            for (line in FamilyClashWords.sentences(session, day.entries, who, faces, child)) {
+            val ahead = day.entries.filter { it.end.after(now) }
+            for (line in FamilyClashWords.sentences(session, ahead, who, faces, child)) {
                 FamNotice(
                     line, note = if (days.size > 1) FamilyDay.longDay(day.date, locale) else null,
                     icon = NessieIconName.Warning, tone = FamNoticeTone.Alert)
@@ -79,6 +80,7 @@ internal fun FamilyWeekHours(
         if (days.size == 1 && days[0].entries.isEmpty()) FamQuiet(session.fam("calendar.nothingOn"))
         FamHours(
             days.map(::drawn), shelfLabel = session.fam("calendar.item.toDo"), now = minutes(now, today),
+            earlierLabel = { session.fam("calendar.earlierHours", "number" to it.toString()) },
             hourLabel = { FamilyDay.hour(hour(it), locale) }, wide = wide,
         )
     }

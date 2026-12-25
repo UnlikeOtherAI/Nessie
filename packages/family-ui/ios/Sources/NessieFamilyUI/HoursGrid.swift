@@ -98,16 +98,20 @@ private struct FamTracks: Layout {
 
 /// A day, or seven beside each other, against the clock. Above the hours stands what has none:
 /// whole days and jobs. Overlapping entries stand side by side. In a week the day in hand is
-/// drawn wider than the others.
+/// drawn wider than the others. Today by itself opens at the present hour, with what is over
+/// behind a press.
 public struct FamHours: View {
   @Environment(\.famPalette) private var palette
   @Environment(\.famHasLongTimes) private var longTimes
   @ScaledMetric(relativeTo: .body) private var unit: CGFloat = 1
   @State private var width: CGFloat = 0
+  /// The day whose earlier hours somebody asked for.
+  @State private var whole: String?
   private let days: [FamHoursDay]
   private let shelfLabel: String
   private let now: Int?
   private let wide: String?
+  private let earlierLabel: (Int) -> String
   private let hourLabel: (Int) -> String
 
   /// Under this many minutes a block has room for one line.
@@ -116,14 +120,16 @@ public struct FamHours: View {
   private var roomy: CGFloat { longTimes ? 132 : 104 }
 
   /// `hourLabel` says "17:00" for 17. `now` is minutes since midnight, for the line on today.
-  /// `wide` is the day drawn wider.
+  /// `wide` is the day drawn wider. `earlierLabel` says "Earlier (2)" for what ended before the hours shown.
   public init(
-    _ days: [FamHoursDay], shelfLabel: String, now: Int?, wide: String? = nil, hourLabel: @escaping (Int) -> String
+    _ days: [FamHoursDay], shelfLabel: String, now: Int?, wide: String? = nil,
+    earlierLabel: @escaping (Int) -> String, hourLabel: @escaping (Int) -> String
   ) {
     self.days = days
     self.shelfLabel = shelfLabel
     self.now = now
     self.wide = wide
+    self.earlierLabel = earlierLabel
     self.hourLabel = hourLabel
   }
 
@@ -142,8 +148,17 @@ public struct FamHours: View {
     return width > 0 && (width - FamSize.gutter * unit) * share / CGFloat(lanes) < roomy * unit
   }
 
+  /// The hours to draw, and how many entries ended before them.
+  private var hours: (shown: Range<Int>, earlier: Int) {
+    let all = days.flatMap(spans)
+    let today = days.first.flatMap { !isWeek && $0.isToday ? $0.id : nil }
+    let shown = FamHourMath.shown(all, now: today == nil ? nil : now, whole: today != nil && today == whole)
+    return (shown, all.count - FamHourMath.places(all, in: shown).count)
+  }
+
   public var body: some View {
-    let shown = FamHourMath.shown(days.flatMap(spans), now: !isWeek && days.first?.isToday == true ? now : nil)
+    let hours = hours
+    let shown = hours.shown
     VStack(alignment: .leading, spacing: 0) {
       if isWeek {
         tracks {
@@ -161,6 +176,10 @@ public struct FamHours: View {
           ForEach(days) { shelf($0) }
         }
         if isWeek { Rectangle().fill(palette.line).frame(height: 1) } else { Color.clear.frame(height: 10) }
+      }
+      if hours.earlier > 0 {
+        FamLink(earlierLabel(hours.earlier)) { whole = days.first?.id }
+          .padding(.leading, FamSize.gutter * unit).padding(.top, 6).padding(.bottom, 16)
       }
       tracks {
         axis(shown)
@@ -216,7 +235,7 @@ public struct FamHours: View {
   }
 
   private func column(_ day: FamHoursDay, _ shown: Range<Int>) -> some View {
-    let places = FamHourMath.place(spans(day))
+    let places = FamHourMath.places(spans(day), in: shown)
     let entries = Dictionary(day.entries.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     let top = { (minutes: Int) in (CGFloat(minutes) / 60 - CGFloat(shown.lowerBound)) * hour }
     return GeometryReader { room in

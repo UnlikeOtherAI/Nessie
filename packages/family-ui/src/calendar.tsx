@@ -1,7 +1,7 @@
-import { useMemo, type CSSProperties, type ReactNode } from 'react'
+import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 
 import { hoursShown, placeHours, type FamHourSpan } from './hours'
-import { classes, FamPeople, flag, type FamPerson, type FamPersonColour } from './parts'
+import { classes, FamLink, FamPeople, flag, type FamPerson, type FamPersonColour } from './parts'
 
 /** An entry as a row: when, a stripe in the person's colour, what, and who. */
 export const FamEntry = ({ clash, colour, done, end, label, marked, onOpen, over, people, place, soon, start, title }: {
@@ -166,10 +166,13 @@ const ONE_LINE_MINUTES = 45
 /**
  * A day, or seven beside each other, against the clock. Above the hours stands
  * what has none: whole days and jobs. Overlapping entries stand side by side.
- * In a week the day in hand is drawn wider than the others.
+ * In a week the day in hand is drawn wider than the others. Today by itself opens
+ * at the present hour, with what is over behind a press.
  */
-export const FamHours = ({ days, hourLabel, label, nowMinutes, shelfLabel, wide }: {
+export const FamHours = ({ days, earlierLabel, hourLabel, label, nowMinutes, shelfLabel, wide }: {
   days: readonly FamHoursDay[]
+  /** "Earlier (2)", for what ended before the hours shown. */
+  earlierLabel: (count: number) => string
   /** "17:00" for 17, in the reader's language. */
   hourLabel: (hour: number) => string
   label: string
@@ -179,11 +182,14 @@ export const FamHours = ({ days, hourLabel, label, nowMinutes, shelfLabel, wide 
   /** The key of the day drawn wider. */
   wide?: string
 }) => {
+  /** The day whose earlier hours somebody asked for. */
+  const [whole, setWhole] = useState<string | null>(null)
+  const only = days.length === 1 ? days[0] : undefined
   const shown = useMemo(() => {
     const spans = days.flatMap((day) => [...day.entries])
-    const hours = hoursShown(spans, days.length === 1 && days[0]?.today ? nowMinutes : undefined)
+    const hours = hoursShown(spans, only?.today ? nowMinutes : undefined, only?.key === whole)
     return { ...hours, count: hours.to - hours.from }
-  }, [days])
+  }, [days, nowMinutes, only, whole])
   const top = (minutes: number): string => `${((minutes / 60 - shown.from) / shown.count) * 100}%`
   const tracks = `calc(var(--fam-size-gutter) * var(--fam-scale)) ${days
     .map((day) => (day.key === wide ? 'minmax(0, 1.8fr)' : 'minmax(0, 1fr)')).join(' ')}`
@@ -211,6 +217,14 @@ export const FamHours = ({ days, hourLabel, label, nowMinutes, shelfLabel, wide 
           ))}
         </>
       ) : null}
+      {only && shown.earlier > 0 ? (
+        <>
+          <span aria-hidden="true" />
+          <div className="fam-hours-earlier">
+            <FamLink onClick={() => setWhole(only.key)}>{earlierLabel(shown.earlier)}</FamLink>
+          </div>
+        </>
+      ) : null}
       <div aria-hidden="true" className="fam-hours-axis">
         {Array.from({ length: shown.count }, (_, index) => shown.from + index).map((hour) => (
           <time key={hour} style={{ top: top(hour * 60) }}>{hourLabel(hour)}</time>
@@ -222,7 +236,9 @@ export const FamHours = ({ days, hourLabel, label, nowMinutes, shelfLabel, wide 
             <button aria-label={day.label} className="fam-hours-add" onClick={day.onAdd}
               title={day.label} type="button" />
           ) : null}
-          {placeHours(day.entries).map(({ end, lane, lanes, span, start }) => (
+          {placeHours(day.entries).filter((place) => place.end > shown.from * 60).map((
+            { end, lane, lanes, span, start },
+          ) => (
             <Block entry={span} key={span.key} short={end - start < ONE_LINE_MINUTES} style={{
               height: `calc(${((end - start) / 60 / shown.count) * 100}% - 1px)`,
               left: `${(lane / lanes) * 100}%`,

@@ -10,6 +10,9 @@ final class HourMathTests: XCTestCase {
     let spans: [[Value]]
     let places: [[Value]]
     let shown: [Int]
+    /// How many ended before the hours shown, and the hours of the whole day where they differ.
+    let earlier: Int?
+    let whole: [Int]?
   }
 
   private enum Value: Decodable {
@@ -44,6 +47,9 @@ final class HourMathTests: XCTestCase {
         item.places.map { $0.dropFirst().map(\.number) }, item.name)
       let shown = FamHourMath.shown(spans, now: item.now)
       XCTAssertEqual([shown.lowerBound, shown.upperBound], item.shown, item.name)
+      XCTAssertEqual(places.count - FamHourMath.places(spans, in: shown).count, item.earlier ?? 0, item.name)
+      let whole = FamHourMath.shown(spans, now: item.now, whole: true)
+      XCTAssertEqual([whole.lowerBound, whole.upperBound], item.whole ?? item.shown, item.name)
     }
   }
 }

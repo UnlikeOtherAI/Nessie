@@ -25,14 +25,16 @@ struct FamilyWeekHours: View {
     TimelineView(.everyMinute) { clock in
       VStack(alignment: .leading, spacing: FamSpace.inner) {
         ForEach(days) { day in
-          ForEach(FamilyClashWords.sentences(day.entries, who: who, faces: faces, child: child), id: \.self) { line in
+          let ahead = day.entries.filter { $0.end > clock.date }
+          ForEach(FamilyClashWords.sentences(ahead, who: who, faces: faces, child: child), id: \.self) { line in
             FamNotice(line, note: days.count > 1 ? FamilyDay.longDay(day.date) : nil, icon: .warning, tone: .alert)
           }
         }
         if days.count == 1, days[0].entries.isEmpty { FamQuiet(familyText("calendar.nothingOn")) }
         FamHours(
           days.map { drawn($0, now: clock.date) }, shelfLabel: familyText("calendar.item.toDo"),
-          now: Self.minutes(clock.date, in: today), wide: wide, hourLabel: Self.hour)
+          now: Self.minutes(clock.date, in: today), wide: wide,
+          earlierLabel: { familyText("calendar.earlierHours", ["number": String($0)]) }, hourLabel: Self.hour)
       }
     }
   }

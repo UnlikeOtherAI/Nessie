@@ -50,6 +50,7 @@ button.fam-entry:hover { background: var(--fam-surface); box-shadow: 0 0 0 8px v
 .fam-hours[data-days='7'] :is(.fam-hours-head, .fam-shelf, .fam-hours-day):not(:first-child) { border-inline-start: 1px solid var(--fam-line); }
 .fam-shelf { display: flex; min-width: 0; flex-direction: column; gap: 4px; padding: 0 0 10px; }
 .fam-hours[data-days='7'] .fam-shelf { padding: 6px 4px; border-bottom: 1px solid var(--fam-line); }
+.fam-hours-earlier { padding: 6px 0 16px; }
 .fam-hours-axis,
 .fam-hours-day { position: relative; height: calc(var(--fam-hours-shown) * var(--fam-size-hour) * var(--fam-scale)); }
 .fam-hours-axis time { position: absolute; transform: translateY(-50%); color: var(--fam-ink-muted); font: var(--fam-text-small); font-variant-numeric: tabular-nums; }

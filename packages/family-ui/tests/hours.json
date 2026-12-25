@@ -12,10 +12,19 @@
     "places": [["a", 0, 60, 0, 1], ["b", 1380, 1440, 0, 2], ["c", 1410, 1440, 1, 2]], "shown": [0, 24] },
   { "name": "today opens at the present hour", "now": 1075, "spans": [["a", 1080, 1140]],
     "places": [["a", 1080, 1140, 0, 1]], "shown": [17, 20] },
-  { "name": "today opens at what came first", "now": 1075, "spans": [["a", 960, 1050]],
+  { "name": "today keeps what ended within the hour", "now": 1075, "spans": [["a", 960, 1050]],
     "places": [["a", 960, 1050, 0, 1]], "shown": [16, 20] },
   { "name": "today before the first hour", "now": 400, "spans": [["a", 600, 660]],
     "places": [["a", 600, 660, 0, 1]], "shown": [8, 20] },
   { "name": "today near midnight", "now": 1410, "spans": [["a", 1380, 1440]],
-    "places": [["a", 1380, 1440, 0, 1]], "shown": [21, 24] }
+    "places": [["a", 1380, 1440, 0, 1]], "shown": [21, 24] },
+  { "name": "an evening leaves out what is over", "now": 1344,
+    "spans": [["football", 960, 1050], ["dentist", 1020, 1050], ["piano", 1321, 1366], ["tea", 1391, 1451]],
+    "places": [["football", 960, 1050, 0, 2], ["dentist", 1020, 1050, 1, 2], ["piano", 1321, 1366, 0, 1],
+      ["tea", 1391, 1440, 0, 1]], "shown": [20, 24], "earlier": 2, "whole": [16, 24] },
+  { "name": "what is drawn brings in what it reaches", "now": 1075, "spans": [["a", 540, 1080], ["b", 510, 570]],
+    "places": [["b", 510, 570, 0, 2], ["a", 540, 1080, 1, 2]], "shown": [8, 20] },
+  { "name": "before the first hour only what is over is left out", "now": 430,
+    "spans": [["a", 300, 380], ["b", 420, 450]], "places": [["a", 300, 380, 0, 1], ["b", 420, 450, 0, 1]],
+    "shown": [7, 20], "earlier": 1, "whole": [5, 20] }
 ]

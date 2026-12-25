@@ -22,7 +22,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -101,17 +105,25 @@ private val ROOMY_LONG = 132.dp
  * A day, or seven beside each other, against the clock. Above the hours stands what has none: whole
  * days and jobs. Overlapping entries stand side by side. In a week the day in hand, `wide`, is drawn
  * wider than the others. `hourLabel` says "17:00" for 17; `now` is minutes since midnight, for the
- * line on today.
+ * line on today. Today by itself opens at the present hour, with what is over behind a press:
+ * `earlierLabel` says "Earlier (2)" for it.
  */
 @Composable
 fun FamHours(
-    days: List<FamHoursDay>, shelfLabel: String, now: Int?, hourLabel: (Int) -> String, modifier: Modifier = Modifier,
-    wide: String? = null,
+    days: List<FamHoursDay>, shelfLabel: String, now: Int?, earlierLabel: (Int) -> String, hourLabel: (Int) -> String,
+    modifier: Modifier = Modifier, wide: String? = null,
 ) = BoxWithConstraints(modifier.fillMaxWidth()) {
     val palette = LocalFamPalette.current
     val isWeek = days.size > 1
-    val present = now?.takeIf { !isWeek && days.firstOrNull()?.isToday == true }?.let { it / HOUR * HOUR }
-    val shown = remember(days, present) { FamHourMath.shown(days.flatMap(::spans), present) }
+    // The day whose earlier hours somebody asked for.
+    var whole by rememberSaveable { mutableStateOf<String?>(null) }
+    val today = days.firstOrNull()?.takeIf { !isWeek && it.isToday }?.id
+    val present = now?.takeIf { today != null }?.let { it / HOUR * HOUR }
+    val isWhole = today != null && today == whole
+    val shown = remember(days, present, isWhole) { FamHourMath.shown(days.flatMap(::spans), present, isWhole) }
+    val earlier = remember(days, shown) {
+        days.sumOf { it.entries.size - FamHourMath.places(spans(it), shown).size }
+    }
     val parts = days.fold(0f) { sum, day -> sum + share(days, day, wide) }
     val roomy = (if (famHasLongTimes(LocalConfiguration.current.locales[0])) ROOMY_LONG else ROOMY) * unit
     // How wide a day is drawn.
@@ -130,6 +142,12 @@ fun FamHours(
                 )
             }) { Shelf(it, isWeek, isTight = across(it) < roomy) }
             if (isWeek) FamLine() else Box(Modifier.height(10.dp))
+        }
+        if (earlier > 0) {
+            FamLink(
+                earlierLabel(earlier), { whole = today },
+                Modifier.padding(start = FamSize.gutter * unit, top = 6.dp, bottom = 16.dp),
+            )
         }
         val hour = FamSize.hour * unit
         val room = Modifier.padding(top = 9.dp * unit).height(hour * shown.count())
@@ -206,7 +224,7 @@ private const val NOW = "now"
 @Composable
 private fun DayColumn(day: FamHoursDay, shown: IntRange, hour: Dp, now: Int?, isTight: (Int) -> Boolean) {
     val palette = LocalFamPalette.current
-    val places = remember(day.entries) { FamHourMath.place(spans(day)) }
+    val places = remember(day.entries, shown) { FamHourMath.places(spans(day), shown) }
     val entries = remember(day.entries) { day.entries.associateBy { it.id } }
     val add = day.addLabel
     val line = now?.takeIf { day.isToday && it >= shown.first * HOUR && it <= (shown.last + 1) * HOUR }

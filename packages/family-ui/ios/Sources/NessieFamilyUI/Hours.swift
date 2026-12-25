@@ -58,15 +58,23 @@ public enum FamHourMath {
   }
 
   /// The whole hours to draw: 8 to 20, and wider when something starts earlier or ends later.
-  /// `now`, in minutes, is given when today is drawn alone: the hours then open at the present one, so
-  /// an empty morning is not what an afternoon shows.
-  public static func shown(_ spans: [Span], now: Int? = nil) -> Range<Int> {
+  /// `now`, in minutes, is given when today is drawn alone: the hours then open at the present one, and
+  /// what ended before it is left out unless the `whole` day is asked for.
+  public static func shown(_ spans: [Span], now: Int? = nil, whole: Bool = false) -> Range<Int> {
     let places = place(spans)
     let present = (now ?? 0) / 60
     let end = max(20, present + 1)
-    let open = min(max(8, present), end - 3)
-    let from = places.map { $0.start / 60 }.min() ?? open
+    var from = min(max(8, present), end - 3)
+    // The last to end first, so an entry that is drawn brings in the ones it reaches.
+    for place in places.sorted(by: { $0.end > $1.end }) where whole || place.end > min(present, from) * 60 {
+      from = min(from, place.start / 60)
+    }
     let last = places.map { ($0.end + 59) / 60 }.max() ?? end
-    return min(from, open)..<max(last, end)
+    return from..<max(last, end)
+  }
+
+  /// The entries that stand in these hours; the others ended before them.
+  public static func places(_ spans: [Span], in shown: Range<Int>) -> [Place] {
+    place(spans).filter { $0.end > shown.lowerBound * 60 }
   }
 }

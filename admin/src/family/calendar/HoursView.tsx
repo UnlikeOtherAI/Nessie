@@ -10,7 +10,7 @@ import { entryOpens, minutesOf, type FamilyPerson, type WeekDay, type WeekEntry 
  * The days against the clock: one on a phone, seven beside each other where
  * there is room. What has no time — a whole day, a job — stands above the
  * hours under "To do". Two things at once for one person are said in a
- * sentence first, then drawn side by side. A press on an empty day adds to it.
+ * sentence first, while they are still ahead, then drawn side by side. A press on an empty day adds to it.
  */
 export const HoursView = ({
   child, days, formats, markedKey, now, onAdd, onOpen, people, selfId, todayKey, who, wide,
@@ -63,7 +63,8 @@ export const HoursView = ({
     today: day.key === todayKey,
   }))
   const only = days.length === 1 ? days[0] : undefined
-  const lines = days.flatMap((day) => clashes.sentences(day.entries, who).map((line) => ({ day, line })))
+  const lines = days.flatMap((day) => clashes.sentences(day.entries.filter((entry) => entry.end > now), who)
+    .map((line) => ({ day, line })))
   return (
     <div className="fcal-hours" data-testid="fcal-hours">
       {lines.map(({ day, line }) => (
@@ -74,6 +75,7 @@ export const HoursView = ({
       <div className="fcal-hours-scroll">
         <FamHours
           days={drawn}
+          earlierLabel={(count) => t('earlierHours', { number: count })}
           hourLabel={(value) => hour.get(value) ?? ''}
           label={only ? formats.day.format(only.date) : t('weekStrip')}
           nowMinutes={now.getHours() * 60 + now.getMinutes()}

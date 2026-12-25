@@ -82,6 +82,10 @@ const shown: Record<string, () => ReactNode> = {
     <FamHours days={[{
       entries: [
         {
+          colour: 'sun', end: 9 * 60, key: 'school', label: 'School run', over: true, start: 8 * 60 + 30,
+          time: '8:30', title: 'School run',
+        },
+        {
           colour: 'blue', end: 17 * 60, key: 'swimming', label: 'Swimming', onOpen: nothing, start: 16 * 60, time: '16:00',
           title: 'Swimming',
         },
@@ -91,7 +95,8 @@ const shown: Record<string, () => ReactNode> = {
         },
       ],
       heading: { date: '24', name: 'Thu' }, key: 'Thu', label: 'Thursday 24', shelf: [], today: true,
-    }]} hourLabel={(hour) => `${hour}:00`} label="Thursday" nowMinutes={15 * 60 + 20} shelfLabel="All day" />
+    }]} earlierLabel={(count) => `Earlier (${count})`} hourLabel={(hour) => `${hour}:00`} label="Thursday"
+      nowMinutes={15 * 60 + 20} shelfLabel="All day" />
   ),
   FamJobCard: () => (
     <>

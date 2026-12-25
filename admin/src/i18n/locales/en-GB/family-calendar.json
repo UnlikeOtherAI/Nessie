@@ -4,6 +4,7 @@
   "myDay": "My day",
   "range": "{{start}} – {{end}}",
   "earlier": "Seven days earlier",
+  "earlierHours": "Earlier ({{number}})",
   "later": "Seven days later",
   "jump": "Go to a date",
   "jumpFrom": "{{range}}. Go to a date",

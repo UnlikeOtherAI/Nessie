@@ -10,6 +10,8 @@ class FamHourMathTest {
     private val span = Regex("""\["(\w+)", *(-?\d+), *(-?\d+)]""")
     private val place = Regex("""\["(\w+)", *(\d+), *(\d+), *(\d+), *(\d+)]""")
     private val shown = Regex(""""shown": *\[(\d+), *(\d+)]""")
+    private val whole = Regex(""""whole": *\[(\d+), *(\d+)]""")
+    private val earlier = Regex(""""earlier": *(\d+)""")
     private val now = Regex(""""now": *(\d+)""")
 
     @Test
@@ -29,7 +31,12 @@ class FamHourMathTest {
             val (from, until) = shown.find(case)!!.destructured
             assertEquals(name, places, FamHourMath.place(spans))
             val present = now.find(case)?.groupValues?.get(1)?.toInt()
-            assertEquals(name, from.toInt() until until.toInt(), FamHourMath.shown(spans, present))
+            val hours = FamHourMath.shown(spans, present)
+            assertEquals(name, from.toInt() until until.toInt(), hours)
+            val over = earlier.find(case)?.groupValues?.get(1)?.toInt() ?: 0
+            assertEquals(name, over, places.size - FamHourMath.places(spans, hours).size)
+            val (wholeFrom, wholeUntil) = (whole.find(case) ?: shown.find(case)!!).destructured
+            assertEquals(name, wholeFrom.toInt() until wholeUntil.toInt(), FamHourMath.shown(spans, present, true))
         }
     }
 }

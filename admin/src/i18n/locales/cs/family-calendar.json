@@ -4,6 +4,7 @@
   "myDay": "Můj den",
   "range": "{{start}} – {{end}}",
   "earlier": "O sedm dní zpět",
+  "earlierHours": "Dříve ({{number}})",
   "later": "O sedm dní dál",
   "jump": "Přejít na datum",
   "jumpFrom": "{{range}}. Přejít na datum",

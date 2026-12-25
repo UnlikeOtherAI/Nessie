@@ -219,9 +219,11 @@ export function carters() {
   // The calendar: something on now and next whenever the walk runs, so a young child's day has both.
   home.event('Piano lesson', fromNow(-20), fromNow(25), { people: [mia.id], location: 'Music school' })
   home.event('Tea together', fromNow(50), fromNow(110))
-  // Two things at once for Tom.
-  home.event('Football', at(0, 16), at(0, 17, 30), { people: [tom.id], location: 'School field' })
-  home.event('Tom’s dentist', at(0, 17), at(0, 17, 30), { people: [tom.id] })
+  // Two things at once for Tom, still ahead whenever the walk runs: a clash that is over is not said.
+  const late = new Date().getHours() >= 17
+  const ends = late ? fromNow(80) : at(0, 17, 30)
+  home.event('Football', late ? fromNow(-10) : at(0, 16), ends, { people: [tom.id], location: 'School field' })
+  home.event('Tom’s dentist', late ? fromNow(50) : at(0, 17), ends, { people: [tom.id] })
   home.event('Swimming lesson', at(1, 10), at(1, 11), { people: [mia.id], location: 'Leisure centre' })
   home.event('Parents’ evening', at(1, 18), at(1, 19, 30), { people: [sarah.id, jo.id] })
   home.event('Grandma visits', at(2), at(4), { allDay: true, notes: 'She arrives on the 11:40 train.' })
