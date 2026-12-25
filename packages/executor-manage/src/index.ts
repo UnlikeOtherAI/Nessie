@@ -427,6 +427,6 @@ export { approveT3PairedLaunchGrant, listT3PairedLaunchGrantChoices, revokeT3Pai
 
 export { allowsExternalTicketLaunch, requireIsolationDrain,
   currentIsolationTarget, ticketIsolationBinding } from './dev-ticket-isolation.js'
-export { ticketWorkspaceSchema, ticketWorkspaceRepository, readTicketWorkspaces } from './ticket-workspace-policy.js'
+export { ticketWorkspaceSchema, ticketWorkspaceRepository, readTicketPublishers, readTicketWorkspaces } from './ticket-workspace-policy.js'
 export { ticketWriterFence, lockWriterFence, sameWriterFence, reserveTicketWriter, type WriterFence } from './dev-ticket-writer.js'
 export { standaloneT3Repository } from './dev-direct-repository.js'
