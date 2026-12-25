@@ -16,7 +16,8 @@ extension ChatPalette {
     guard values["view"] != nil else { return }
     let named = try? JSONDecoder().decode([String: String].self, from: Data((values["people"] ?? "{}").utf8))
     let palette = famPalette
-    let theme = palette.theme(people: (named ?? [:]).mapValues { (FamPersonColour(rawValue: $0) ?? .family).ink(palette) })
+    let inks = (named ?? [:]).mapValues { (FamPersonColour(rawValue: $0) ?? .family).ink(palette) }
+    let theme = palette.theme(people: inks)
     if theme != self.theme { self.theme = theme }
   }
 }

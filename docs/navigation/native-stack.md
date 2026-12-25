@@ -53,6 +53,27 @@ What each native request does now, and who owns it, is in
 [native actions](../plans/2026-12-24-native-without-webview/native-actions.md).
 Tests: `mobile/src/core/*.test.ts`.
 
+## Nessie Family
+
+The family app is the same core, stack and session with the family's sections
+and look. What differs:
+
+- **Its own chrome.** `navigation/family-chrome.ts` says which sections stand in
+  the bar or the column, and `FamilyChrome.swift` / `FamilyChrome.kt` draw them
+  with `packages/family-ui`. A section's first screen draws its own header; the
+  bar above the stack shows only over a deeper screen.
+- **Who is looking.** `theme/palette.ts` sends `view` (grown-up, child or young)
+  and `people` (each person's colour) with the palette. `dressFamily()` turns
+  them into the shared native library's `NessieLook`, so a shared screen, such as
+  a conversation, takes the family look without a copy of it.
+- **Landing.** An address of a section the person may not open (Safe or Parents
+  for a child) lands on Home.
+- **Nothing private is kept.** Safe, a child's chats and Plan stay out of the
+  page cache.
+
+The journeys are in
+[the native family screens](../testing/focused-gates/family-native.md).
+
 ## The bar
 
 The iOS bar has one appearance for every screen, set on the bar itself, so a

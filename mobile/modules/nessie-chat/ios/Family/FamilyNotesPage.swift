@@ -68,7 +68,8 @@ struct FamilyNotesPage: View {
       FamRows {
         ForEach(notes, id: \.id) { note in
           FamRow(
-            note.title.isEmpty ? familyText("notes.untitled") : note.title, line: note.summary, action: { navigate(FamilyRoute.note(note.id)) },
+            note.title.isEmpty ? familyText("notes.untitled") : note.title, line: note.summary,
+            action: { navigate(FamilyRoute.note(note.id)) },
             mark: { FamRowIcon(.note) },
             trailing: {
               Text(FamilyNotes.changed(note)).famText(.small, \.inkMuted)
