@@ -66,6 +66,8 @@ fun NessieScreen(
     val measure = if (readable) Modifier.widthIn(max = NessieSize.readableWidth) else Modifier
     // With no bottom bar the content itself keeps clear of the system navigation.
     val systemEdge = if (bottomBar == null) Modifier.windowInsetsPadding(WindowInsets.navigationBars) else Modifier
+    // An open page starts where its bar does; a page of cards stands in the middle.
+    val across = if (look.isOpen) Alignment.Start else Alignment.CenterHorizontally
     var floatingHeight by remember { mutableIntStateOf(0) }
     val covered = if (floating == null) 0 else floatingHeight
     val pageScroll = LocalBringIntoViewSpec.current
@@ -83,7 +85,7 @@ fun NessieScreen(
                                     .fillMaxSize()
                                     .verticalScroll(rememberScrollState())
                                     .padding(top = NessieSpace.s16, bottom = end),
-                                horizontalAlignment = Alignment.CenterHorizontally,
+                                horizontalAlignment = across,
                             ) {
                                 CompositionLocalProvider(LocalBringIntoViewSpec provides pageScroll) {
                                     Column(

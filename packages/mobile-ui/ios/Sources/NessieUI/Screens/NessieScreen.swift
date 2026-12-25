@@ -20,6 +20,7 @@ public enum NessieScreenSurface: Sendable {
 /// Bars, a pinned footer and a toast are added with `nessieTopBar`, `nessieBottomBar` and `nessieToast`.
 public struct NessieScreen<Content: View>: View {
   @Environment(\.nessiePalette) private var palette
+  @Environment(\.nessieLook) private var look
   private let surface: NessieScreenSurface
   private let width: NessieScreenWidth
   private let scrolls: Bool
@@ -48,7 +49,8 @@ public struct NessieScreen<Content: View>: View {
       ScrollView {
         VStack(alignment: .leading, spacing: spacing) { content }
           .frame(maxWidth: width.points, alignment: .leading)
-          .frame(maxWidth: .infinity)
+          // An open page starts where its bar does; a page of cards stands in the middle.
+          .frame(maxWidth: .infinity, alignment: look.isOpen ? .leading : .center)
           .padding(.vertical, NessieSpace.s16)
       }
       .scrollDismissesKeyboard(.interactively)
