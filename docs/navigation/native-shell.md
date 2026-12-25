@@ -24,7 +24,10 @@ release they were built from, not in `mobile/`.
 
 The desktop app and older phones advertise `__nessieLocalDictation`. The hosted
 composer and AI Models use the native-owned status/download/enable/transcribe
-bridge. The current phone apps call the recognizer without a page. Desktop also
+bridge. The current phone apps call the recognizer without a page. Their hosted Admin
+screens advertise it too: AI Models › Audio reads the status, downloads, turns
+on or off and removes the model, and opens the app's dictation screen
+(`mobile/src/admin-host/dictation-messages.ts`). Desktop also
 owns an opt-in loopback API; phones do not expose a listener. Model
 verification, admission and the API contract are in [local dictation](../testing/local-dictation.md).
 

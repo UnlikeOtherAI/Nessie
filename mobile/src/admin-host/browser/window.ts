@@ -67,6 +67,9 @@ const own = {
   },
   __nessieNativeAppIcon: isAppIconSwitchAvailable() ? getAppIcon() : undefined,
   __nessieNativeAppForeground: true,
+  /** The app dictates on the device, and has a screen for it (`../dictation-messages.ts`). */
+  __nessieLocalDictation: true,
+  __nessieNativeDictationControls: true,
 }
 
 type HostWindow = typeof globalThis & typeof own & {
