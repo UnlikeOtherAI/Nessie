@@ -3,7 +3,7 @@
   "audience": "internal",
   "title": "Faster API request admission and read queries across core surfaces",
   "changes": [
-    "Collapsed local session request admission and UOA consume checks into single SQL round trips, replaced async WebCrypto JWT verification with synchronous HMAC-SHA256 verification, and reused same-request admission facts across section checks, alert reads, knowledge viewers, and display-name lookups.",
-    "Removed redundant guest-setup, mailbox, task, and agent visibility joins from alerts, agents, boards, tasks, threads, unread counts, and knowledge listings, cutting median API latency by over 55% across core read and write endpoints."
+    "Collapsed local session request admission and UOA consume checks into single SQL round trips, and reused same-request admission facts across section checks, alert reads, knowledge viewers, and display-name lookups.",
+    "Removed redundant guest-setup, mailbox, task, and agent visibility joins from alerts, agents, boards, tasks, threads, unread counts, and knowledge listings."
   ]
 }
