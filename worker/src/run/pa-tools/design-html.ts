@@ -1,5 +1,5 @@
 import {
-  mendPageColours, webPageFaults, withWebPageAddresses, withWebPageBase, type WebPageAddresses,
+  mendPageColours, webPageFaults, withFilledDrawings, withWebPageAddresses, withWebPageBase, type WebPageAddresses,
 } from '@nessie/knowledge'
 import { documentPublicAdminOrigin } from '@nessie/team-admin/document-public-links'
 
@@ -14,9 +14,9 @@ export const designAddresses = (): WebPageAddresses => {
   return { fonts: at('newsletter-fonts'), pictures: at('newsletter-stock') }
 }
 
-/** The page as the designer means it, with its files' addresses and the shared style where it names them. */
+/** The page as the designer means it: its files' addresses, its drawings in their frames and the shared style. */
 export const drawDesignedPage = (asGiven: string, more = false): string =>
-  withWebPageBase(withWebPageAddresses(asGiven, designAddresses(), more))
+  withWebPageBase(withFilledDrawings(withWebPageAddresses(asGiven, designAddresses(), more)))
 
 /** What the designer hears about a page beside its new revision. */
 export type DesignNotes = {

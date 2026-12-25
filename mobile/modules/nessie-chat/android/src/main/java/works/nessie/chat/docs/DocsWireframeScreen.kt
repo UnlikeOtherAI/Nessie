@@ -7,6 +7,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.launch
 import works.nessie.ui.*
 
@@ -49,9 +50,13 @@ internal fun DocsWireframeScreen(session: PageSession, page: DocsPage, file: Str
     val around = rememberWireframeAround(session, page)
     val written = page.latestVersion?.body.orEmpty()
     val routes = remember(around.siblings) { around.siblings.flatMap { it.routes.keys.sorted() } }
-    LaunchedEffect(player, written, routes) { player.read(written, routes, file) }
     // An agent edits wireframes while people look at them.
     val presence = rememberDocsPresence(session, page.id, false, "wireframe") { changed() }
+    val live = rememberLiveDraft(session, presence, page.id)
+    LaunchedEffect(live, page.revision) { live.shown("package:${page.revision}") }
+    val reading by rememberUpdatedState(DocsWireframeReading(written, routes, live.files))
+    // A drawing that takes long is finished before the next begins, and those in between are passed over.
+    LaunchedEffect(player) { snapshotFlow { reading }.conflate().collect { player.read(it, file) } }
     val acting = remember { DocsActionState() }
     val mayTell = rememberMayTellAgents(session, page.spaceId)
     var detailed by remember { mutableStateOf(false) }
@@ -89,6 +94,11 @@ internal fun DocsWireframeScreen(session: PageSession, page: DocsPage, file: Str
         }
         actions.error?.let { NessiePageMargin { NessieNotice(it, tone = NessieTone.Warning) } }
         DocsPresenceSection(session, presence.peers)
+        if (live.files == null && DocsDesignChats.awaits(page.id)) {
+            NessiePageMargin {
+                NessieNotice(session.docs("design.workingHint"), title = session.docs("design.working"))
+            }
+        }
         if (written.isEmpty()) NessieEmptyState(session.docs("state.noContent"), icon = page.icon)
         else DocsWireframePage(session, page, player, follow)
     }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { starterWireframe } from '@nessie/schemas'
-import { drawWireframeDraft } from '../src/components/features/knowledge/wireframe/wireframe-draft'
+import { drawWireframeDraft } from '../src/components/features/knowledge/wireframe/draft-render'
 
 const PAGE = 'content/pages/home.yaml'
 const saved = starterWireframe({ title: 'Bakery', home: 'Home' })

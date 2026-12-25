@@ -177,6 +177,15 @@ const NAMED = /(<style id="base">)([^<]*)(?=<\/style>)/
 export const withWebPageBase = (html: string): string =>
   html.replace(NAMED, (as, open: string, css: string) => css.trim() ? as : `${open}${WEB_PAGE_BASE_CSS}`)
 
+/**
+ * A drawing fills the frame it stands in, as a photo does. The style cannot say so for an inline SVG, so its own tag
+ * does, at its end: a tag that is still being written gives out nothing that changes later.
+ */
+export const withFilledDrawings = (html: string): string =>
+  html.replace(/<svg\b(?:[^<>"]|"[^"]*")*(?=>)/g, (tag) =>
+    /\srole="img"/.test(tag) && /\sviewBox=/.test(tag) && !/\spreserveAspectRatio=/.test(tag)
+      ? `${tag} preserveAspectRatio="xMidYMid slice"` : tag)
+
 /** The page as the designer writes it, with the shared style only named: the rest is the same in every page. */
 export const foldWebPageBase = (html: string): string => html.replace(NAMED, '$1')
 

@@ -304,6 +304,14 @@
       "types": "./src/dev-model-preferences.ts",
       "default": "./dist/dev-model-preferences.js"
     },
+    "./design-starter": {
+      "types": "./src/design-starter.ts",
+      "default": "./dist/design-starter.js"
+    },
+    "./wireframe-node-lines": {
+      "types": "./src/wireframe-node-lines.ts",
+      "default": "./dist/wireframe-node-lines.js"
+    },
     "./wireframe-starter": {
       "types": "./src/wireframe-starter.ts",
       "default": "./dist/wireframe-starter.js"

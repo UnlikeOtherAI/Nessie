@@ -47,6 +47,12 @@ private const val LONGEST_SIDE = 1_600
 
 /** A photo as the data a document carries itself, scaled down so the document stays within its limit. */
 private fun docsPictureSource(resolver: ContentResolver, uri: Uri): String? {
+    val source = "data:image/jpeg;base64," + Base64.encodeToString(docsPictureJpeg(resolver, uri), Base64.NO_WRAP)
+    return source.takeIf { DocsHTMLReader.isEmbeddedPicture(it) }
+}
+
+/** A photo no larger than a page needs it. Throws when this phone cannot read it. */
+internal fun docsPictureJpeg(resolver: ContentResolver, uri: Uri): ByteArray {
     val decoded = ImageDecoder.decodeBitmap(ImageDecoder.createSource(resolver, uri)) { decoder, info, _ ->
         val size = info.size
         val scale = min(1f, LONGEST_SIDE.toFloat() / max(1, max(size.width, size.height)))
@@ -60,8 +66,7 @@ private fun docsPictureSource(resolver: ContentResolver, uri: Uri): String? {
     }
     val bytes = ByteArrayOutputStream()
     flat.compress(Bitmap.CompressFormat.JPEG, 85, bytes)
-    val source = "data:image/jpeg;base64," + Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP)
-    return source.takeIf { DocsHTMLReader.isEmbeddedPicture(it) }
+    return bytes.toByteArray()
 }
 
 /** The photo picker and the search for a document to link. */

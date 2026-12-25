@@ -9,6 +9,8 @@ struct DocsWebView: View {
   /// Whether this person may change this file here.
   let writable: Bool
   let presence: DocsPresence
+  /// What the designer is writing into it.
+  @ObservedObject var live: DocsLiveDraft
   let navigate: (String) -> Void
   let changed: () -> Void
 
@@ -24,13 +26,14 @@ struct DocsWebView: View {
 
   init(
     api: ChatAPI, page: DocsPage, version: DocsVersion, writable: Bool, presence: DocsPresence,
-    navigate: @escaping (String) -> Void, changed: @escaping () -> Void
+    live: DocsLiveDraft, navigate: @escaping (String) -> Void, changed: @escaping () -> Void
   ) {
     self.api = api
     self.page = page
     self.version = version
     self.writable = writable
     self.presence = presence
+    self.live = live
     self.navigate = navigate
     self.changed = changed
     _session = StateObject(wrappedValue: DocsWebSession(api: api))
@@ -62,10 +65,10 @@ struct DocsWebView: View {
     }
     .task(id: DocsWebReading(version: version.file.key, writable: writable, attempt: attempt)) {
       await session.read(page, version, writable: writable, changed: changed)
+      live.shown(version.file.key)
     }
-    .task(id: request) {
-      guard let request else { return }
-      await player.draw(request, page: page)
+    .onChange(of: request, initial: true) { _, next in
+      if let next { player.draw(next, page: page) }
     }
     .onChange(of: code) { _, shown in
       if shown { player.rest() } else { stopTyping() }
@@ -140,7 +143,9 @@ struct DocsWebView: View {
   }
 
   @ViewBuilder private var preview: some View {
-    if let document = player.document {
+    if player.isBlank, !player.failed {
+      blank
+    } else if let document = player.document {
       NessieDrawnPage(document, pictures: player.pictures, label: page.title, reach: player.reach) { name in
         Task { if let id = await player.act(name) { navigate(DocsLinks.address(id)) } }
       }
@@ -152,13 +157,28 @@ struct DocsWebView: View {
     }
   }
 
+  /// The designer has the page to write, or nobody has asked for anything yet.
+  @ViewBuilder private var blank: some View {
+    if live.files != nil || DocsDesignChats.awaits(page: page.id) {
+      let missed = DocsDesignChats.missedPhotos(page: page.id)
+      NessieEmptyState(
+        docsText("design.working"), message: docsText(missed ? "design.photosMissed" : "design.workingHint"),
+        icon: .sparkles)
+    } else {
+      NessieEmptyState(
+        docsText("design.blank"), message: editable ? docsText("design.blankHint") : nil, icon: .document)
+    }
+  }
+
   /// Nothing is drawn behind the source: it is drawn from the newest words when it is looked at.
   private var request: DocsWebRequest? {
-    guard !code, width > 0, let source = session.edit?.draft else { return nil }
+    let draft = live.files?.first?.text
+    guard !code, width > 0, let source = draft ?? session.edit?.draft else { return nil }
     let window = UIApplication.shared.connectedScenes.lazy.compactMap { ($0 as? UIWindowScene)?.windows.first }.first
     return DocsWebRequest(
       source: source, width: width, height: window?.bounds.height ?? 800,
-      scale: UIFontMetrics.default.scaledValue(for: 16, compatibleWith: letters.traits) / 16, attempt: attempt)
+      scale: UIFontMetrics.default.scaledValue(for: 16, compatibleWith: letters.traits) / 16, attempt: attempt,
+      isDraft: draft != nil)
   }
 }
 

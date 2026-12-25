@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { contrastRatio } from '@nessie/schemas'
 import {
-  foldWebPageBase, mendPageColours, unfoldWebPageBase, WEB_PAGE_BASE_CSS, webPageFaults, withWebPageBase,
+  foldWebPageBase, mendPageColours, unfoldWebPageBase, WEB_PAGE_BASE_CSS, webPageFaults, withFilledDrawings,
+  withWebPageBase,
 } from '../src/index.js'
 
 const colours = (root: string, band = '--bg:#1d4b4f;--ink:#ffffff;--soft:#d5e4e3') =>
@@ -20,6 +21,21 @@ test('the shared style is written where the page names it, once, and nothing els
   assert.equal(withWebPageBase(styled), styled)
   const plain = '<style id="base">h1{color:red}</style><style></style>'
   assert.equal(withWebPageBase(plain), plain)
+})
+
+test('a drawing fills its frame unless it says how it wants to stand, and an icon is left alone', () => {
+  const plain = '<svg viewBox="0 0 800 600" role="img" aria-label="Tide > 2 m">'
+  assert.equal(withFilledDrawings(plain), `${plain.slice(0, -1)} preserveAspectRatio="xMidYMid slice">`)
+  assert.equal(withFilledDrawings(withFilledDrawings(plain)), withFilledDrawings(plain))
+  for (const kept of [
+    '<svg viewBox="0 0 24 24" aria-hidden="true">', '<svg role="img" aria-label="No box">',
+    '<svg viewBox="0 0 600 700" preserveAspectRatio="xMidYMin meet" role="img">',
+  ]) assert.equal(withFilledDrawings(kept), kept)
+  // Whatever is written so far stays as it was given out when the next letters arrive.
+  const whole = `<main>${plain}<path d="M0 0"/></svg></main>`
+  for (let end = 1; end <= whole.length; end += 1) {
+    assert.ok(withFilledDrawings(whole.slice(0, end)).startsWith(withFilledDrawings(whole.slice(0, end - 1))))
+  }
 })
 
 test('the designer reads the page without the shared style, and a change keeps the one it was saved with', () => {

@@ -12,6 +12,7 @@ struct DocsWireframeScreen: View {
 
   @StateObject private var player = DocsWireframePlayer()
   @StateObject private var presence = DocsPresence()
+  @StateObject private var live = DocsLiveDraft()
   @State private var siblings: [DocsWireframeSibling] = []
   @State private var writable = false
   @State private var mayTell = false
@@ -32,6 +33,9 @@ struct DocsWireframeScreen: View {
         header
         if let failure { NessieNotice(failure, tone: .warning).nessiePageMargin() }
         DocsPresenceSection(peers: presence.peers)
+        if live.files == nil, DocsDesignChats.awaits(page: page.id) {
+          NessieNotice(docsText("design.workingHint"), title: docsText("design.working")).nessiePageMargin()
+        }
         content
       }
       .padding(.top, NessieSpace.s8)
@@ -58,15 +62,20 @@ struct DocsWireframeScreen: View {
       Task { follow(await player.answer(key, value)) }
     })
     .nessieToast($player.toast)
-    .task(id: WireframeRequest(body: written, routes: routes)) {
-      await player.read(written, siblings: routes, file: file)
+    .onChange(of: DocsWireframeReading(body: written, routes: routes, draft: live.files), initial: true) { _, next in
+      player.read(next, file: file)
     }
+    .onChange(of: page.revision, initial: true) { _, next in live.shown("package:" + String(next)) }
     .task(id: page.id) { await findSiblings() }
     // Not knowing is not permission: the style stays a reader's.
     .task(id: page.id) { writable = (try? await DocsAPI.canEdit(api, page: page)) ?? false }
     .task(id: page.spaceID) { mayTell = await DocsAPI.mayTellAgents(api, spaceID: page.spaceID) }
     // An agent edits wireframes while people look at them.
-    .task(id: page.id) { await presence.run(api: api, pageID: page.id, surface: "wireframe", writerDone: changed) }
+    .task(id: page.id) {
+      live.listen(on: presence, api: api, pageID: page.id)
+      await presence.run(api: api, pageID: page.id, surface: "wireframe", writerDone: changed)
+      live.leave()
+    }
   }
 
   private var menu: [NessieMenuItem] {
@@ -198,11 +207,6 @@ struct DocsWireframeScreen: View {
       changed()
     }
   }
-}
-
-private struct WireframeRequest: Equatable {
-  let body: String
-  let routes: [String]
 }
 
 /// Asks for the value of a field that was tapped in a drawing.

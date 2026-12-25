@@ -77,6 +77,8 @@ internal fun DocsFileScreen(session: PageSession, page: DocsPage, pin: DocsPin?,
     // A version another person saved is read as soon as they are done.
     var typing by remember { mutableStateOf(false) }
     val presence = rememberDocsPresence(session, page.id, typing) { changed() }
+    // One saved version stays as it was.
+    val live = rememberLiveDraft(session, presence, page.id, follows = pin == null)
     NessieScreen(
         surface = NessieScreenSurface.Grouped,
         topBar = {
@@ -148,7 +150,7 @@ internal fun DocsFileScreen(session: PageSession, page: DocsPage, pin: DocsPin?,
             DocsFileKind.Archive -> DocsArchiveSection(session, page, version, writable, changed)
             DocsFileKind.Markdown -> DocsMarkdownFile(session, path, version.id) { creating = it }
             DocsFileKind.Web -> if (drawnWeb) {
-                DocsWebView(session, page, version, edits, { typing = it }, changed)
+                DocsWebView(session, page, version, edits, live, { typing = it }, changed)
             } else {
                 DocsSourceView(session, page, path, version)
             }

@@ -25,6 +25,7 @@ struct DocsFileScreen: View {
   @State private var toast: NessieToast?
   @State private var request: DocsRequest?
   @StateObject private var presence = DocsPresence()
+  @StateObject private var live = DocsLiveDraft()
   @Environment(\.dismiss) private var dismiss
 
   private var kind: DocsFileKind { DocsFileKind(name: page.title) }
@@ -88,7 +89,12 @@ struct DocsFileScreen: View {
     .nessieToast($toast)
     .task(id: page.id) { await allow() }
     // A version another person saved is read as soon as they are done.
-    .task(id: page.id) { await presence.run(api: api, pageID: page.id, writerDone: changed) }
+    .task(id: page.id) {
+      // One saved version stays as it was.
+      if pin == nil { live.listen(on: presence, api: api, pageID: page.id) }
+      await presence.run(api: api, pageID: page.id, writerDone: changed)
+      live.leave()
+    }
     .task(id: pin?.versionID) { await readPin() }
     .task { tables = await DocsAPI.tablesEnabled(api) }
     .task(id: page.spaceID) { mayTell = await DocsAPI.mayTellAgents(api, spaceID: page.spaceID) }
@@ -158,7 +164,7 @@ struct DocsFileScreen: View {
       if isDrawnWeb {
         DocsWebView(
           api: api, page: page, version: version, writable: writable && DocsFileNames.isEditableWeb(page),
-          presence: presence, navigate: navigate, changed: changed
+          presence: presence, live: live, navigate: navigate, changed: changed
         )
         .id(page.id)
       } else {

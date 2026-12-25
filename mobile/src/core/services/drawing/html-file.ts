@@ -23,6 +23,8 @@ export type HtmlView = {
   document?: DrawnDocument
   /** False when the page is longer than what is drawn. */
   complete?: boolean
+  /** Nothing stands on the page yet, and nothing in it says that a script would draw it. */
+  blank?: true
 }
 
 /** What a tap did: another view of the page, a place on it to go to, or a page of the space to open. */
@@ -123,7 +125,8 @@ export class HtmlPage {
       hooks: { fixed: 'ends', meaning: element => this.meaning(element), picture: address => this.picture(address) },
     })
     if (this.wants.size > 0) return { wants: [...this.wants] }
-    return { wants: [], document: drawn, complete: document.complete }
+    const blank = isBlank(document.body) && !/<script\b/i.test(request.source)
+    return { wants: [], document: drawn, complete: document.complete, ...(blank ? { blank } : {}) }
   }
 
   // Files
@@ -243,6 +246,9 @@ export class HtmlPage {
     this.reached = new Set(this.places.values())
   }
 }
+
+const isBlank = (body: HtmlElement): boolean =>
+  body.children.every(child => child.kind === 'text' ? !child.text.trim() : child.tag === 'style')
 
 const INLINE = new Set(['a', 'abbr', 'b', 'cite', 'code', 'em', 'i', 'small', 'span', 'strong', 'sub', 'sup', 'u'])
 

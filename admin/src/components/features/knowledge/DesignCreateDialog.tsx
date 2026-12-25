@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { DESIGN_PICTURES_MAX, starterWireframe } from '@nessie/schemas'
+import { DESIGN_PICTURES_MAX, designName, starterWebsite, starterWireframe } from '@nessie/schemas'
 import { useStartDesign } from '../../../facades/knowledge/design-hooks'
 import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
 import { useToasts } from '../../../providers/ToastProvider'
@@ -13,24 +13,6 @@ import { DESIGN_IDEAS } from './html/DesignStarters'
 import { DesignSubjectChips } from './html/DesignSubjectChips'
 
 export type DesignKind = 'website' | 'wireframe'
-
-const NAME_CHARS = 60
-/** The first few words of what it is for. A name should tell one website from the next. */
-const nameFrom = (brief: string): string => {
-  const start = brief.trim().split(/[:;,!?\n\u3001\u3002\uff0c\uff1a\uff1b]/, 1)[0]!.trim()
-  if (start.length <= NAME_CHARS) return start
-  const cut = start.slice(0, NAME_CHARS + 1)
-  return cut.slice(0, cut.lastIndexOf(' ') > 0 ? cut.lastIndexOf(' ') : NAME_CHARS)
-}
-
-/** A page with nothing on it. It says what a browser needs to know, and the designer writes the rest. */
-export const blankHtmlPage = (title: string, language: string): string => {
-  const doc = document.implementation.createHTMLDocument(title)
-  doc.documentElement.lang = language
-  return `<!DOCTYPE html>\n<html lang="${doc.documentElement.lang}">\n<head>\n<meta charset="utf-8">\n`
-    + '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-    + `${doc.querySelector('title')!.outerHTML}\n</head>\n<body>\n</body>\n</html>\n`
-}
 
 /** The person's own photos for the page, chosen before there is a page to keep them beside. */
 const usePhotos = () => {
@@ -70,7 +52,7 @@ export const DesignCreateDialog = ({ kind, onClose, onCreated, parentPageId, spa
   const [brief, setBrief] = useState('')
   const [title, setTitle] = useState('')
   const { addPhotos, chips, photos } = usePhotos()
-  const suggested = nameFrom(brief) || t(`newDesign.${kind}.name`)
+  const suggested = designName(brief) || t(`newDesign.${kind}.name`)
   const briefRef = useRef<HTMLTextAreaElement>(null)
   const start = useStartDesign()
   const create = (words: string) => {
@@ -79,7 +61,7 @@ export const DesignCreateDialog = ({ kind, onClose, onCreated, parentPageId, spa
     start.mutate({
       brief: words, parentPageId, pictures: photos, spaceId, title: name,
       content: kind === 'website'
-        ? { file: new File([blankHtmlPage(name, i18n.language)], `${name}.html`, { type: 'text/html' }) }
+        ? { file: new File([starterWebsite({ language: i18n.language, title: name })], `${name}.html`, { type: 'text/html' }) }
         : { packageBody: JSON.stringify(starterWireframe({ home: t('wireframe.home'), title: name })) },
     }, {
       // The dialog keeps what was typed and says so below.

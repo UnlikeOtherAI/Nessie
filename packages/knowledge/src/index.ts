@@ -447,4 +447,6 @@ export { expireKnowledgePublicationReviews, lockKnowledgePublicationReview,
 export { webPageFaults } from './web-page-check.js'
 export { mendPageColours } from './web-page-colours.js'
 export { fillWebPageAddresses, withWebPageAddresses, type WebPageAddresses } from './web-page-addresses.js'
-export { WEB_PAGE_BASE_CSS, withWebPageBase, foldWebPageBase, unfoldWebPageBase } from './web-page-base.js'
+export {
+  WEB_PAGE_BASE_CSS, foldWebPageBase, unfoldWebPageBase, withFilledDrawings, withWebPageBase,
+} from './web-page-base.js'
