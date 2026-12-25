@@ -19,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -173,6 +174,7 @@ fun NessieSection(
     val palette = LocalNessiePalette.current
     val grouped = style == NessieSectionStyle.Grouped
     val raised = grouped && LocalNessieScreenSurface.current == NessieScreenSurface.Plain
+    val fill = if (raised) palette.surfaceRaised else palette.surface
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(NessieSpace.s4)) {
         if (title != null) NessieSectionHeader(title)
         DividedColumn(
@@ -180,11 +182,12 @@ fun NessieSection(
                 .padding(horizontal = if (grouped) NessieSpace.s16 else NessieSpace.s0)
                 .fillMaxWidth()
                 .clip(if (grouped) RoundedCornerShape(NessieRadius.lg) else RectangleShape)
-                .background(if (raised) palette.surfaceRaised else palette.surface),
+                .background(fill),
             inset = NessieSpace.s16,
             color = palette.divider,
-            content = content,
-        )
+        ) {
+            CompositionLocalProvider(LocalNessieRowFill provides fill, content = content)
+        }
         if (footer != null) {
             NessieText(
                 footer,
