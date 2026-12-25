@@ -57,18 +57,15 @@ private struct AdminAgentRemoval: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: NessieSpace.s16) {
-      NessieNotice(adminText("agents.list.deleteWarning", ["name": agent.name]), tone: .warning)
+      AdminAgentNote(adminText("agents.list.deleteWarning", ["name": agent.name]), tone: .warning)
       AdminAgentProblem(actions: actions)
-      NessieButton(downloadTitle, icon: .download, fullWidth: true, isLoading: downloading) { backUp() }
-        .disabled(actions.busy != nil)
-      if saved { NessieNotice(adminText("agents.list.zipStarted")) }
-      NessieButton(
-        adminText("agents.list.deleteAgent"), variant: .primary, destructive: true, fullWidth: true,
-        isLoading: actions.busy == "delete"
+      AdminAgentButton(downloadTitle, icon: .download, busy: downloading, enabled: actions.busy == nil) { backUp() }
+      if saved { AdminAgentNote(adminText("agents.list.zipStarted")) }
+      AdminAgentButton(
+        adminText("agents.list.deleteAgent"), variant: .primary, destructive: true, busy: actions.busy == "delete",
+        enabled: actions.busy == nil
       ) { remove() }
-        .disabled(actions.busy != nil)
     }
-    .nessiePageMargin()
     .interactiveDismissDisabled(actions.busy != nil)
     .sheet(item: $shared) { DocsShareSheet(url: $0.url) }
   }

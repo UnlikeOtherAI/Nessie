@@ -124,7 +124,7 @@ struct AdminAgentProblem: View {
 
   var body: some View {
     if let problem = actions.problem, only == nil || only == actions.failed {
-      NessieNotice(problem, tone: .danger, onDismiss: { actions.clear() })
+      AdminAgentNote(problem, tone: .danger, onDismiss: { actions.clear() })
     }
   }
 }
@@ -307,5 +307,10 @@ extension Binding {
   /// Whether an optional holds something, for a sheet about it. Closing the sheet empties it.
   func adminAgentShown<Wrapped>() -> Binding<Bool> where Value == Wrapped? {
     Binding<Bool>(get: { wrappedValue != nil }, set: { if !$0 { wrappedValue = nil } })
+  }
+
+  /// The same value for a picker that starts empty. Picking always leaves a value.
+  func adminAgentChoice() -> Binding<Value?> {
+    Binding<Value?>(get: { wrappedValue }, set: { if let next = $0 { wrappedValue = next } })
   }
 }
