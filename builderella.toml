@@ -327,7 +327,7 @@ description = "Builds the whole Android app for an arm64 emulator, against the j
 artifacts = ["mobile/android/app/build/outputs/apk/emulator/*.apk"]
 hosts = ["any"]
 requires = ["android-sdk", "jdk>=17"]
-cpu = 4
+cpu = 2
 memory = "11GiB"
 timeout = "240m"
 inputs = [
