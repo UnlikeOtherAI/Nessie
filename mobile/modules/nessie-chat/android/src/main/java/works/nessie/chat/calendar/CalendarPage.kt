@@ -212,6 +212,7 @@ internal fun CalendarPage(session: PageSession) {
                     }
                 }
             }
+            CalendarLegend(session, showsFreeTime = focus == null)
             val roster = data.rows("roster").filter { it.text("userId").isNotEmpty() }
             val ids = roster.map { it.text("userId") }.toSet()
             val selected = query["people"].orEmpty().split(',').filter(String::isNotBlank).toSet()
