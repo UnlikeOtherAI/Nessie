@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Admin test follows the new coding effort",
+  "changes": [
+    "The Dev model preference preview test expects the Standard coding row at medium effort, up to xhigh. It failed on main after the default changed."
+  ]
+}
