@@ -57,10 +57,11 @@ internal fun DocsApi.downloadPath(page: DocsPage, version: DocsVersion): String 
 
 internal suspend fun DocsApi.uploadFile(
     session: PageSession, spaceId: String, parentId: String?, file: DocsPickedFile,
-) {
+): DocsPage {
     var path = "/api/v1/knowledge/spaces/${segment(spaceId)}/files"
     if (parentId != null) path += "?parentPageId=" + segment(parentId)
-    session.upload(file.uri.toString(), file.name, file.mime, path)
+    return DocsPage.of(session.upload(file.uri.toString(), file.name, file.mime, path))
+        ?: throw PageFailure(pageMissing)
 }
 
 /**

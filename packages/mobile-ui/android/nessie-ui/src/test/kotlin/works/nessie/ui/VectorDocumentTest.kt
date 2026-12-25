@@ -69,6 +69,14 @@ class VectorDocumentTest {
     }
 
     @Test
+    fun aPageFillsItsFrameWhereItAsksTo() {
+        val asked = read("", "viewBox='0 0 10 10' preserveAspectRatio='xMidYMid slice'")
+        val filled = VectorMatrix.fit(Rect(0f, 0f, 10f, 10f), Rect(0f, 0f, 100f, 50f), asked!!.ratio)
+        near(Offset(0f, -25f), filled.place(Offset.Zero))
+        assertNull(read("")!!.ratio)
+    }
+
+    @Test
     fun styleGoesFromAttributeToRuleToInline() {
         val sheet = "<style>.a{fill:#00f} #b{fill:lime} rect{fill:yellow}</style>"
         val fills = shapes(read(sheet + "<g fill='red'><path d='M0 0h1'/><rect width='1' height='1'/>" +

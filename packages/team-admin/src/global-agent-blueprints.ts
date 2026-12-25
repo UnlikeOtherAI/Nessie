@@ -9,6 +9,7 @@ import {
   type AgentEffort,
   type AgentModelTier,
   type AgentRunLimits,
+  type StoredAgentThinking,
 } from '@nessie/schemas'
 import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
 
@@ -73,6 +74,8 @@ export type GlobalAgentBlueprint = {
    * private tier or their own model for their copy (model funding).
    */
   modelTier: AgentModelTier
+  /** How hard it thinks relative to that tier. Left out: the tier's Standard. */
+  thinking?: StoredAgentThinking
   /** Unused while on the organisation's models: the tier brings its own effort. */
   effort: AgentEffort
   runLimits?: AgentRunLimits

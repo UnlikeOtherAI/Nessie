@@ -15,6 +15,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.findViewTreeLifecycleOwner
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.launch
 import works.nessie.ui.*
 
@@ -40,22 +41,26 @@ private fun rememberWebSession(session: PageSession, page: DocsPage): DocsWebSes
 
 /**
  * An HTML file: the page as the phone draws it, and its source to read or to change. [writable] says whether this
- * person may change this file here, [onTyping] whether they are in its source now.
+ * person may change this file here, [code] whether its source is shown in place of the page, and [live] is what the
+ * designer is writing into it. [onTyping] hears whether the person is in its source now.
  */
 @Composable
 internal fun DocsWebView(
-    session: PageSession, page: DocsPage, version: DocsVersion, writable: Boolean, onTyping: (Boolean) -> Unit,
-    changed: () -> Unit,
+    session: PageSession, page: DocsPage, version: DocsVersion, writable: Boolean, code: MutableState<Boolean>,
+    live: DocsLiveDraft, onTyping: (Boolean) -> Unit, changed: () -> Unit,
 ) {
     val cache = LocalContext.current.cacheDir
     val sitting = rememberWebSession(session, page)
     val player = remember(page.id) { DocsWebPlayer(session, cache) }
     DisposableEffect(player) { onDispose { player.leave() } }
-    var code by remember(page.id) { mutableStateOf(false) }
+    var showsCode by code
     var attempt by remember { mutableIntStateOf(0) }
     val refresh by rememberUpdatedState(changed)
     val revision = version.file.key
-    LaunchedEffect(sitting, revision, writable, attempt) { sitting.read(page, version, writable) { refresh() } }
+    LaunchedEffect(sitting, revision, writable, attempt) {
+        sitting.read(page, version, writable) { refresh() }
+        live.shown(revision)
+    }
 
     val edit = sitting.edit
     if (edit == null) {
@@ -68,17 +73,20 @@ internal fun DocsWebView(
     }
     NessiePageMargin {
         NessieSegmentedControl(
-            session.docs("view.label"), code,
+            session.docs("view.label"), showsCode,
             { shown ->
-                code = shown
+                showsCode = shown
                 if (shown) player.rest() else sitting.flush()
             },
             listOf(NessieOption(false, session.docs("view.preview")), NessieOption(true, session.docs("view.code"))),
         )
     }
-    DocsWebStanding(session, sitting, edit, code)
+    DocsWebStanding(session, sitting, edit, showsCode)
     when {
-        !code -> DocsWebPreview(session, page, player, edit.draft, attempt) { attempt++ }
+        !showsCode -> {
+            val draft = live.files?.firstOrNull()?.text
+            DocsWebPreview(session, page, player, draft ?: edit.draft, draft != null, writable, attempt) { attempt++ }
+        }
         writable && sitting.isPlain -> DocsWebSource(session, sitting, edit.draft, onTyping)
         else -> DocsSourceView(session, page, DocsApi.downloadPath(page, version), version, drawn = true)
     }
@@ -89,7 +97,9 @@ internal fun DocsWebView(
 private fun DocsWebStanding(session: PageSession, sitting: DocsWebSession, edit: DocsHtmlEdit, code: Boolean) {
     var kept by remember { mutableStateOf<String?>(null) }
     val held = edit.held
-    NessiePageMargin {
+    // The page follows its two views at once when there is nothing to say about the words.
+    val stands = sitting.restored != null || sitting.notKept || held != null || sitting.state != NessieSaveState.Idle
+    if (stands) NessiePageMargin {
         Column(verticalArrangement = Arrangement.spacedBy(NessieSpace.s8)) {
             sitting.restored?.let {
                 NessieNotice(it, tone = if (held == null) NessieTone.Info else NessieTone.Warning)
@@ -106,10 +116,6 @@ private fun DocsWebStanding(session: PageSession, sitting: DocsWebSession, edit:
                     }
                 }
                 sitting.state != NessieSaveState.Idle -> NessieSaveStatus(sitting.state, onRetry = sitting::retry)
-                edit.head.number > 0 -> NessieText(
-                    session.docs("versions.number", "number" to edit.head.number),
-                    role = NessieTextRole.Footnote, color = NessieColorRole.InkSubtle,
-                )
             }
         }
     }
@@ -161,16 +167,20 @@ private fun DocsWebSource(
 /** The page itself. It is drawn from the newest words whenever it is looked at. */
 @Composable
 private fun DocsWebPreview(
-    session: PageSession, page: DocsPage, player: DocsWebPlayer, source: String, attempt: Int, again: () -> Unit,
+    session: PageSession, page: DocsPage, player: DocsWebPlayer, source: String, isDraft: Boolean, writable: Boolean,
+    attempt: Int, again: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     val height = LocalConfiguration.current.screenHeightDp.toFloat()
     val scale = LocalDensity.current.fontScale
     BoxWithConstraints {
-        val request = DocsWebRequest(source, maxWidth.value, height, scale, attempt)
-        LaunchedEffect(player, request) { player.draw(request, page) }
+        val request by rememberUpdatedState(DocsWebRequest(source, maxWidth.value, height, scale, attempt, isDraft))
+        val file by rememberUpdatedState(page)
+        // A drawing that takes long is finished before the next begins, and those in between are passed over.
+        LaunchedEffect(player) { snapshotFlow { request }.conflate().collect { player.draw(it, file) } }
         val document = player.document
         when {
+            player.isBlank && !player.failed -> DocsWebBlank(session, page, isDraft, writable)
             document != null -> Column(verticalArrangement = Arrangement.spacedBy(NessieSpace.s12)) {
                 NessieDrawnPage(
                     document, pictures = player.pictures, label = page.title, reach = player.reach,
@@ -187,5 +197,23 @@ private fun DocsWebPreview(
             player.failed -> NessieErrorState(session.docs("web.loadError"), onRetry = again)
             else -> NessieSkeleton(variant = NessieSkeletonVariant.Detail)
         }
+    }
+}
+
+/** The designer has the page to write, or nobody has asked for anything yet. */
+@Composable
+private fun DocsWebBlank(session: PageSession, page: DocsPage, isDraft: Boolean, writable: Boolean) {
+    if (isDraft || DocsDesignChats.awaits(page)) {
+        val missed = DocsDesignChats.missedPhotos(page.id)
+        NessieEmptyState(
+            session.docs("design.working"),
+            message = session.docs(if (missed) "design.photosMissed" else "design.workingHint"),
+            icon = NessieIconName.Sparkles,
+        )
+    } else {
+        NessieEmptyState(
+            session.docs("design.blank"), message = if (writable) session.docs("design.blankHint") else null,
+            icon = NessieIconName.Document,
+        )
     }
 }

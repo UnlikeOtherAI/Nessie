@@ -68,20 +68,6 @@ enum DocsWireframeAPI {
     docsQuery(DocsLinks.address(pageID), ["wfPackage": pageID, "wfFile": file])
   }
 
-  private struct Starter: Decodable, Sendable { let body: String }
-
-  /// What a new wireframe holds: two pages that lead to each other, made by the code the web makes them with.
-  @MainActor static func starter(_ title: String) async throws -> String {
-    let request = [
-      "screen": "", "action": "startWireframe", "title": title, "home": docsText("wireframe.home"),
-      "about": docsText("wireframe.about"), "footer": docsText("wireframe.footer")
-    ]
-    guard let made = try await DrawingReader.ask(request, for: Starter.self) else {
-      throw ChatFailure(message: docsText("wireframe.createError"))
-    }
-    return made.body
-  }
-
   /// Cards or lines, for everybody who opens the wireframe.
   static func style(_ api: ChatAPI, page: DocsPage, mode: String) async throws {
     _ = try await api.get(path(page.id), "PATCH", [

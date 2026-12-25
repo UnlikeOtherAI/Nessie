@@ -2,7 +2,8 @@ import NessieUI
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// What can be added to a folder: a document, a spreadsheet, a wireframe, a folder, or files from this device.
+/// What can be added to a folder: a document, a spreadsheet, a website, a wireframe, a folder, or files from this
+/// device.
 struct DocsCreate: ViewModifier {
   let api: ChatAPI
   let owner: DocsOwner
@@ -15,6 +16,7 @@ struct DocsCreate: ViewModifier {
   let changed: () -> Void
 
   @State private var naming: Kind?
+  @State private var designing: DocsDesignKind?
   @State private var name = ""
   @State private var saving = false
   @State private var picking = false
@@ -26,20 +28,18 @@ struct DocsCreate: ViewModifier {
 
   private enum Kind: String {
     case document, folder, spreadsheet
-    case wireframe = "package"
 
     var heading: String {
       switch self {
       case .document: return docsText("action.newDocument")
       case .folder: return docsText("action.newFolder")
       case .spreadsheet: return docsText("ticket.newSpreadsheet")
-      case .wireframe: return docsText("wireframe.new")
       }
     }
 
     var field: String {
       switch self {
-      case .document, .wireframe: return docsText("field.title")
+      case .document: return docsText("field.title")
       case .folder: return docsText("field.folderName")
       case .spreadsheet: return docsText("ticket.spreadsheetTitle")
       }
@@ -89,6 +89,7 @@ struct DocsCreate: ViewModifier {
         }
         .nessiePageMargin()
       }
+      .modifier(DocsDesignCreate(api: api, kind: $designing, place: designPlace, created: open))
       .nessieToast($toast)
       .modifier(DocsSheetImportResult(api: api, imported: $imported, open: navigate))
       .task { tables = await DocsAPI.tablesEnabled(api) }
@@ -103,7 +104,8 @@ struct DocsCreate: ViewModifier {
         importing = true
         picking = true
       },
-      NessieMenuItem(docsText("wireframe.new"), icon: .shapes) { ask(.wireframe) },
+      NessieMenuItem(docsText("design.website.title"), icon: .globe) { designing = .website },
+      NessieMenuItem(docsText("wireframe.new"), icon: .shapes) { designing = .wireframe },
       NessieMenuItem(docsText("action.uploadFiles"), icon: .upload) {
         importing = false
         picking = true
@@ -116,6 +118,25 @@ struct DocsCreate: ViewModifier {
       }, at: 2)
     }
     return items
+  }
+
+  private var designPlace: DocsDesignPlace? {
+    target.map { listing in
+      let beside = listing.pages.filter { $0.parentID == folder?.id }.map(\.title)
+      return DocsDesignPlace(spaceID: listing.spaceID, parentID: folder?.id, taken: Set(beside))
+    }
+  }
+
+  /// The person arrives at the page as the designer begins. One it was not asked for stays in the folder, with the
+  /// reason.
+  private func open(_ design: DocsStartedDesign) {
+    changed()
+    guard design.asked else {
+      toast = NessieToast(docsText("design.notAsked"))
+      return
+    }
+    guard let target else { return }
+    navigate(owner.address(spaceID: target.spaceID, chain: target.chain(to: folder) + [design.pageID]))
   }
 
   private var asking: Binding<Bool> {
@@ -165,16 +186,14 @@ struct DocsCreate: ViewModifier {
     defer { saving = false }
     do {
       let created = try await DocsAPI.createPage(
-        api, spaceID: target.spaceID, parentID: folder?.id, kind: naming.rawValue, title: title,
-        body: naming == .wireframe ? DocsWireframeAPI.starter(title) : nil)
+        api, spaceID: target.spaceID, parentID: folder?.id, kind: naming.rawValue, title: title)
       self.naming = nil
       changed()
       if naming != .folder {
         navigate(owner.address(spaceID: target.spaceID, chain: target.chain(to: folder) + [created.id]))
       }
     } catch {
-      let words = naming == .wireframe ? "wireframe.createError" : "error.actionFailed"
-      toast = NessieToast((error as? ChatFailure)?.message ?? docsText(words))
+      toast = NessieToast((error as? ChatFailure)?.message ?? docsText("error.actionFailed"))
     }
   }
 }

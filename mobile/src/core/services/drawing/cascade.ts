@@ -2,6 +2,7 @@ import { matches, readDeclarations, readStylesheet, type CssWindow, type Declara
 import { expand } from './css-shorthand'
 import { readFixed, type Measure } from './css-values'
 import type { HtmlElement } from './html'
+import { roomOf } from './rooms'
 
 /** What a browser gives every page before the page says anything. */
 const BASE = `
@@ -59,6 +60,9 @@ const SIZES: Record<string, number> = { 'xx-small': 9, 'x-small': 10, small: 13,
 
 /** What an element looks like once every rule has had its say. */
 export class Style {
+  /** How wide this box is inside, where what it holds is measured by it. */
+  private room: number | undefined
+
   constructor(
     private readonly values: ReadonlyMap<string, string>, readonly custom: ReadonlyMap<string, string>,
     readonly parent: Style | null, readonly font: number, private readonly page: PageMeasure,
@@ -76,6 +80,10 @@ export class Style {
   /** Words with the page's own variables put in. */
   fill(value: string): string { return filled(value, this.custom) ?? '' }
 
+  /** The width that what stands inside is measured by. */
+  get container(): number | undefined { return this.room ?? this.parent?.container }
+  set container(width: number | undefined) { this.room = width }
+
   get measure(): Measure { return { ...this.page, font: this.font } }
 
   /** Everything inside takes what is inherited and nothing else: words between boxes, for one. */
@@ -84,7 +92,9 @@ export class Style {
   }
 }
 
-export type PageMeasure = CssWindow & { root: number; scale: number }
+export type PageMeasure = CssWindow & { root: number; scale: number; container?: number }
+
+const CONTAINS = /\b(?:inline-)?size\b/i
 
 type Match = { declaration: Declaration; weight: number; order: number }
 
@@ -105,12 +115,12 @@ class RuleBook {
   find(element: HtmlElement, pseudo: string, into: Match[]): void {
     const keys = ['*', element.tag.toLowerCase(), `#${element.get('id') ?? ''}`, ...element.classes.map(name => `.${name}`)]
     for (const key of new Set(keys)) {
-      for (const { selector, declarations, order } of this.keyed.get(key) ?? []) {
+      for (const { selector, declarations, order, layered } of this.keyed.get(key) ?? []) {
         if (selector.pseudo !== pseudo || !matches(element, selector)) continue
         for (const declaration of declarations) {
           into.push({
             declaration, order,
-            weight: selector.weight + this.rank * 1e8 + (declaration.important ? 1e10 : 0),
+            weight: selector.weight + (layered ? this.rank - 1 : this.rank) * 1e8 + (declaration.important ? 1e10 : 0),
           })
         }
       }
@@ -148,7 +158,7 @@ export class Cascade {
       order += found.length
       return found
     })
-    this.books = [base, new RuleBook(rules, 1)]
+    this.books = [base, new RuleBook(rules, 2)]
     this.page = { ...window, root: 16 * scale, scale }
   }
 
@@ -185,6 +195,7 @@ export class Cascade {
       }
       custom = own
     }
+    const page = parent?.container === undefined ? this.page : { ...this.page, container: parent.container }
     const values = new Map<string, string>()
     for (const { declaration } of found) {
       if (declaration.name.startsWith('--')) continue
@@ -192,7 +203,11 @@ export class Cascade {
       if (value === undefined) continue
       for (const [name, part] of expand(declaration.name, value)) this.set(values, name, part, parent)
     }
-    return new Style(values, custom, parent, this.font(values, parent), this.page)
+    const style = new Style(values, custom, parent, this.font(values, parent, page), page)
+    if (!pseudo && CONTAINS.test(`${values.get('container-type') ?? ''} ${values.get('container') ?? ''}`)) {
+      style.container = roomOf(element, style, this.window.width)
+    }
+    return style
   }
 
   private set(values: Map<string, string>, name: string, value: string, parent: Style | null): void {
@@ -201,7 +216,7 @@ export class Cascade {
     else values.set(name, given)
   }
 
-  private font(values: ReadonlyMap<string, string>, parent: Style | null): number {
+  private font(values: ReadonlyMap<string, string>, parent: Style | null, page: PageMeasure): number {
     const around = parent?.font ?? this.page.root
     const words = values.get('font-size')?.toLowerCase()
     if (!words) return around
@@ -211,7 +226,7 @@ export class Cascade {
     if (words === 'larger') return around * 1.2
     if (words.endsWith('%')) return around * (parseFloat(words) / 100 || 1)
     // Letters in fixed units grow with the reader's own size; the others already have.
-    const plain = readFixed(words, { ...this.page, font: around / this.scale, root: 16 })
+    const plain = readFixed(words, { ...page, font: around / this.scale, root: 16 })
     return plain === undefined ? around : Math.max(1, plain * this.scale)
   }
 }

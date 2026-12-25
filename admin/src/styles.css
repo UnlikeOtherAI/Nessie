@@ -3626,6 +3626,11 @@ html[data-desktop-platform='linux'] #root {
   color: #a96400;
 }
 
+.create-menu-icon-website {
+  background: color-mix(in srgb, #0e8fb3 18%, transparent);
+  color: #0b7391;
+}
+
 .create-menu-icon-agent {
   background: color-mix(in srgb, #7a5af8 18%, transparent);
   color: #5b3ed6;

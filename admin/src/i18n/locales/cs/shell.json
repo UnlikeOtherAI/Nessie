@@ -132,10 +132,12 @@
     "channelDescription": "Zahájit skupinovou konverzaci",
     "project": "Projekt",
     "projectDescription": "Organizovat práci ve sdíleném prostoru",
+    "website": "Web",
+    "websiteDescription": "Popsat, k čemu má být, a sledovat, jak vzniká",
     "agent": "Agent",
     "agentDescription": "Vytvořit soukromého nebo sdíleného agenta",
     "new": "Vytvořit nový",
-    "tooltipDescription": "Vytvořit zprávu, kanál, projekt nebo agenta."
+    "tooltipDescription": "Vytvořit zprávu, kanál, projekt, web nebo agenta."
   },
   "alerts": {
     "seeAll": "Zobrazit vše",

@@ -19,6 +19,7 @@ import {
 import { documentPublicAdminOrigin, resolveDocumentPublicOrigin, sharedDocumentBrand } from './document-public-link-address.js'
 import type { EmailDocumentLinks, EmailDocumentTarget } from './email-document-links.js'
 
+export { findSharedPageFile, pageNamesFile } from './document-public-link-files.js'
 export { documentPublicAdminOrigin, isPublicDocumentImage, projectSharedMarkdown, sharedDocumentBrand }
 
 const tokenPattern = /^(?:d_)?[A-Za-z0-9_-]{43}$/
@@ -70,12 +71,13 @@ export const readDocumentPublicLink = async (
   if (!reader || !await readPersonDocument(db, page, reader)) return forbidden
   const policy = await documentPublicLinksAllowed(db, person)
   const row = await readLink(db, person, pageId)
-  const blockedBy = publicLinkPageBlock(page) ?? (!policy ? 'policy'
-    : await readPublicDocumentContent(db, page, row ? Boolean(row.downloadMode) : true) ? null : 'sensitivity')
+  const content = await readPublicDocumentContent(db, page, row ? Boolean(row.downloadMode) : true)
+  const blockedBy = publicLinkPageBlock(page) ?? (!policy ? 'policy' : content ? null : 'sensitivity')
   const origin = row ? await readOrigin(db, person.organizationId) : null
   const canManage = await personCanCreatePublicLink(db, page, person, reader)
   return { link: row && origin ? mapLink(row, origin, canManage) : null, canManage, blockedBy,
-    ...(page.space.ownerAgentId ? { downloadOnly: true as const } : {}) }
+    ...(page.space.ownerAgentId ? { downloadOnly: true as const }
+      : content?.view.viewer === 'html' ? { webPage: true as const } : {}) }
 }
 
 type LinkAuditRequest = { ipAddress?: string | undefined; userAgent?: string | undefined }
@@ -211,7 +213,9 @@ export const resolveDocumentPublicLink = async (db: Prisma.TransactionClient, to
   const content = await resolveActiveLink(db, row)
   if (!content) return null
   const download = row.downloadMode ? { email: row.recipientEmail, id: row.id } : null
-  return { ...content, download, organization: row.organization, teamId: row.teamId, pageId: row.pageId }
+  const { id, organizationId, parentPageId, spaceId } = row.page
+  return { ...content, download, organization: row.organization, teamId: row.teamId, pageId: row.pageId,
+    page: { id, organizationId, parentPageId, spaceId } }
 }
 
 const emailTarget = (

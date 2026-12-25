@@ -124,6 +124,32 @@ final class DrawnLayoutTests: XCTestCase {
     XCTAssertEqual(fitted.map(\.minX), [0, 100, 200, 0])
   }
 
+  func testAGridSharesOutTheLeastHeightItMustHave() throws {
+    let frames = try frames("""
+      {"layout":"grid","minHeight":100,"tracks":[{"share":1}],"children":[{"height":20},{"height":20}]}
+      """)
+    XCTAssertEqual(frames.map(\.minY), [0, 50])
+  }
+
+  func testNothingThatCanGiveWayMakesAGridWiderThanItsRoom() throws {
+    let yielding = [
+      "{\"layout\":\"block\",\"children\":[{\"picture\":{\"key\":\"wide\"},\"maxWidth\":{\"part\":1}}]}",
+      "{\"layout\":\"block\",\"clips\":true,\"children\":[{\"width\":300,\"height\":10}]}",
+      "{\"layout\":\"block\",\"minWidth\":0,\"children\":[{\"width\":300,\"height\":10}]}"
+    ]
+    for box in yielding {
+      let frames = try frames("""
+        {"layout":"grid","tracks":[{"share":1},{"share":1}],"children":[\(box),\(words("a"))]}
+        """, width: 200)
+      XCTAssertEqual(frames.map(\.width), [100, 100], box)
+    }
+    let firm = try frames("""
+      {"layout":"grid","tracks":[{"share":1},{"share":1}],"children":[
+        {"layout":"block","children":[{"width":150,"height":10}]},\(words("a"))]}
+      """, width: 200)
+    XCTAssertEqual(firm.map(\.width), [150, 50])
+  }
+
   func testATableGivesRoomToTheColumnsThatNeedIt() throws {
     let frames = try frames("""
       {"layout":"grid","table":true,"tracks":[{"auto":true},{"auto":true}],"children":[

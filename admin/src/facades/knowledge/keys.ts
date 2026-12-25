@@ -53,6 +53,8 @@ export const knowledgeKeys = {
   // What changed on a page, so it refreshes with the page like its backlinks.
   history: (pageId?: string) =>
     ['knowledge-page', pageId ?? 'none', 'history'] as const,
+  // Where Undo and Redo lead from one saved state of a page, so a new state asks anew.
+  steps: (pageId: string, saved: string) => ['knowledge-page', pageId, 'steps', saved] as const,
   bodyDisclosure: (pageId: string) => ['knowledge-body-disclosure', pageId] as const,
   myDocs: ['knowledge-my-docs'] as const,
   projectDocuments: (projectId?: string) =>

@@ -8,13 +8,15 @@
 // It reads the families from the designs, fetches each from Google Fonts
 // (regular and bold, Latin and Latin Extended), writes
 // admin/public/newsletter-fonts/<family>.css with its files beside it, removes
-// families no design names any more, and rewrites the list the admin reads.
+// families no design names any more, and rewrites the list everything reads.
+// Websites use the same files (docs/standards/design-studio.md → "Type and
+// pictures"): a family listed there has to stay in a design, or be added here.
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 
 const root = new URL('..', import.meta.url)
 const catalogue = new URL('packages/newsletter-designs/src/catalogue/', root)
 const fonts = new URL('admin/public/newsletter-fonts/', root)
-const list = new URL('admin/src/components/features/comms/newsletter/designs/hosted-font-families.ts', root)
+const list = new URL('packages/schemas/src/newsletter-hosted-fonts.ts', root)
 // Google answers with woff2 and one block a script only to a browser it knows.
 const AGENT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'
 const SCRIPTS = new Set(['latin', 'latin-ext'])
@@ -77,6 +79,10 @@ await writeFile(list, [
   'export const NEWSLETTER_HOSTED_FONT_FAMILIES: readonly string[] = [',
   ...[...families].sort().map((family) => `  ${JSON.stringify(family).replaceAll('"', "'")},`),
   ']',
+  '',
+  "/** The name a family's stylesheet has in the admin's public folder. */",
+  'export const hostedFontSlug = (family: string): string =>',
+  "  family.toLowerCase().replaceAll(/[^a-z0-9]+/g, '-')",
   '',
 ].join('\n'))
 console.log(`update-newsletter-design-fonts: ${families.size} families, ${(bytes / 1024 / 1024).toFixed(1)} MB`)

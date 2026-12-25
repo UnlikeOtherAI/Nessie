@@ -92,11 +92,27 @@ final class NewsletterPictures {
     return await decoded(bytes, .small)
   }
 
-  /// A tile's picture of one of Nessie's stock pictures, from the installed admin's public artwork.
+  /// A tile's picture of one of Nessie's stock pictures.
   static func tile(stock: String, api: ChatAPI) async -> UIImage? {
-    let path = "/newsletter-stock/" + stock.replacingOccurrences(of: "/", with: "/thumb/") + ".jpg"
-    guard let origin = api.adminOrigin, let url = URL(string: path, relativeTo: origin)?.absoluteURL else { return nil }
-    return try? await download(url, limit: 25 * 1024 * 1024, isMark: false, .small)
+    try? await download(stock: stock, .small, api: api)
+  }
+
+  /// One of Nessie's stock pictures, for a web page of the team that shows it.
+  static func full(stock: String, api: ChatAPI) async -> UIImage? {
+    try? await download(stock: stock, .full, api: api)
+  }
+
+  /// From the installed admin's public artwork.
+  private static func download(stock: String, _ size: Size, api: ChatAPI) async throws -> UIImage? {
+    guard let url = address(stock: stock, size, api: api) else { return nil }
+    return try await download(url, limit: 25 * 1024 * 1024, isMark: false, size)
+  }
+
+  private static func address(stock: String, _ size: Size, api: ChatAPI) -> URL? {
+    guard stock.range(of: #"^[a-z]+/[a-z]+-[0-9]+$"#, options: .regularExpression) != nil, let origin = api.adminOrigin
+    else { return nil }
+    let name = size == .small ? stock.replacingOccurrences(of: "/", with: "/thumb/") : stock
+    return URL(string: "/newsletter-stock/" + name + ".jpg", relativeTo: origin)?.absoluteURL
   }
 
   private func place(of source: String, size: Size, sent: ChatValue) async -> Place? {
@@ -109,10 +125,7 @@ final class NewsletterPictures {
     guard parts.count == 2 else { return nil }
     switch parts[0] {
     case "stock":
-      guard matches(parts[1], #"^[a-z]+/[a-z]+-[0-9]+$"#) else { return nil }
-      let name = size == .small ? parts[1].replacingOccurrences(of: "/", with: "/thumb/") : parts[1]
-      guard let origin = api.adminOrigin else { return nil }
-      return Place(url: URL(string: "/newsletter-stock/" + name + ".jpg", relativeTo: origin)?.absoluteURL)
+      return Self.address(stock: parts[1], size, api: api).map { Place(url: $0) }
     case "social":
       guard matches(parts[1], "^[a-z-]+/[a-z0-9-]+$"), let origin = api.adminOrigin else { return nil }
       let url = URL(string: "/newsletter-social/" + parts[1] + ".png", relativeTo: origin)?.absoluteURL

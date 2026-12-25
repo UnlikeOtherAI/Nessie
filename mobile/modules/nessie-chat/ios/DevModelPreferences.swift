@@ -59,7 +59,8 @@ enum DevModelPreferences {
   static let presets: [String: Preset] = [
     "opus-daily": Preset("claude-opus-5-5", "daily_driver", "medium", nil,
                          "Long-running and complex work, and anything no other row covers."),
-    "sol-coding": Preset("sol-6.2", "standard_coding", "xhigh", nil, "Features and fixes with a clear scope."),
+    "sol-coding": Preset("sol-6.2", "standard_coding", "medium", "xhigh",
+      "Features and fixes with a clear scope. Use the maximum effort after a failed check or a rejected review."),
     "sol-tiny": Preset("sol-6.2", "tiny_jobs", "low", nil, "Renames, copy edits and one-file changes."),
     "astra-complex": Preset("astra-6.3", "complex_coding_architecture", "high", "xhigh",
       "Complex coding and architecture. Cheaper than Fable; if it gets stuck, fall back to Fable."),

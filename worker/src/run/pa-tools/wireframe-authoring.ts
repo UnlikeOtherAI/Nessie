@@ -37,12 +37,14 @@ export const admitWireframeAuthoring = async (context: BuiltinToolRuntimeContext
   return { userId, teamId, messageIds }
 }
 
-/** The run sink remains intact. Only this document's author-directed output receives this projection. */
-export const wireframeAuthoringProvider = async (
+export type WireframeAuthoring = NonNullable<Awaited<ReturnType<typeof admitWireframeAuthoring>>>
+
+/** Who may read what this turn writes into the page. Throws when the turn holds a source it may not share there. */
+export const authoringOutputBasis = async (
   context: BuiltinToolRuntimeContext,
   page: KnowledgePageRecord,
-  authoring: NonNullable<Awaited<ReturnType<typeof admitWireframeAuthoring>>>,
-): Promise<KnowledgeProvider> => {
+  authoring: WireframeAuthoring,
+) => {
   const sink = context.consumedSources
   if (!sink) throw new Error('Shared authoring requires retained source provenance.')
   const space = await context.prisma.knowledgeSpace.findUniqueOrThrow({ where: { id: page.spaceId },
@@ -54,11 +56,21 @@ export const wireframeAuthoringProvider = async (
     allowed: [...(page.latestVersion?.basisScopes ?? []), knowledgeSpaceReadScope(space),
       { scopeType: 'organization', scopeId: page.organizationId }, { scopeType: 'team', scopeId: authoring.teamId }],
   })
+  return { basisScopes, sink, space }
+}
+
+/** The run sink remains intact. Only this document's author-directed output receives this projection. */
+export const wireframeAuthoringProvider = async (
+  context: BuiltinToolRuntimeContext,
+  page: KnowledgePageRecord,
+  authoring: WireframeAuthoring,
+): Promise<KnowledgeProvider> => {
+  const { basisScopes, sink, space } = await authoringOutputBasis(context, page, authoring)
   // Record the explicit publication authority separately from audience restrictions.
   // The private run/message lineage is unchanged and remains available to authorized audit readers.
   await writeAuditEntry(context.prisma, {
     action: page.kind === 'package' ? 'kb.package.authoring_authorized' : 'kb.file.authoring_authorized', actorId: authoring.userId, actorType: 'user',
-    channelId: context.channel.id, organizationId: page.organizationId, projectId: space?.projectId ?? null,
+    channelId: context.channel.id, organizationId: page.organizationId, projectId: space.projectId,
     teamId: authoring.teamId, requestId: context.actorContext.actionContext.requestId,
     resourceType: 'knowledge_page', resourceId: page.id, outcome: 'success',
     metadata: { runId: context.run.id, messageIds: authoring.messageIds, revision: page.revision },

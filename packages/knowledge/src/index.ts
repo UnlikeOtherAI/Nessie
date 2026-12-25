@@ -46,6 +46,8 @@ export {
 } from './document-primitives.js'
 export { documentImageArchive } from './document-image-archive.js'
 export { editDocumentPackage } from './package-edits.js'
+export { withoutEmptyStart } from './wireframe-start.js'
+export { validateWireframePackage } from './wireframe-validation.js'
 export {
   CORE_DOCUMENT_ROLES,
   CoreDocumentIntegrityError,
@@ -354,6 +356,7 @@ export {
   projectReadableKnowledgePage,
 } from './readable-page.js'
 export { readablePageTree } from './readable-page-tree.js'
+export { readPageSteps, stepsFrom } from './page-steps.js'
 export { listNativePageSummaries } from './native-page-summaries.js'
 export type { ListPageSummariesInput } from './native-page-summaries.js'
 export { readableKnowledgePageVersionsWhere, readableKnowledgeVersionWhere } from './version-disclosure-where.js'
@@ -440,3 +443,10 @@ export { purgeArchiveFileCleanups } from './archive-file-cleanup.js'
 
 export { expireKnowledgePublicationReviews, lockKnowledgePublicationReview,
   pendingKnowledgePublication } from './publication-review.js'
+
+export { webPageFaults } from './web-page-check.js'
+export { mendPageColours } from './web-page-colours.js'
+export { fillWebPageAddresses, withWebPageAddresses, type WebPageAddresses } from './web-page-addresses.js'
+export {
+  WEB_PAGE_BASE_CSS, foldWebPageBase, unfoldWebPageBase, withFilledDrawings, withWebPageBase,
+} from './web-page-base.js'

@@ -9,6 +9,14 @@ import org.json.JSONObject
 import works.nessie.ui.*
 import java.util.UUID
 
+/**
+ * What a wireframe is drawn from: its package, the routes of the packages beside it, and the files somebody is writing
+ * into it right now.
+ */
+internal data class DocsWireframeReading(
+    val body: String = "", val routes: List<String> = emptyList(), val draft: List<DocsDraftFile>? = null,
+)
+
 /** A wireframe while somebody tries it: the page on screen, the pages before it, and what its elements ask. */
 internal class DocsWireframePlayer(private val session: PageSession, private val scope: CoroutineScope) {
     var view by mutableStateOf<DocsWireframeView?>(null)
@@ -24,16 +32,17 @@ internal class DocsWireframePlayer(private val session: PageSession, private val
         private set
 
     private val screen = UUID.randomUUID().toString()
-    private var body = ""
-    private var routes = emptyList<String>()
+    private var reading = DocsWireframeReading()
     /** Counts what was asked, so that a late answer never covers a newer one. */
     private var turn = 0
 
-    /** Reads the package again when it or the packages beside it changed. The page on screen stays. */
-    suspend fun read(body: String, siblings: List<String>, file: String?) {
-        if (this.body == body && routes == siblings && view != null) return
-        this.body = body
-        routes = siblings
+    /**
+     * Reads the package again when it or the packages beside it changed. The page on screen stays, unless somebody
+     * begins to write another.
+     */
+    suspend fun read(next: DocsWireframeReading, file: String?) {
+        if (reading == next && view != null) return
+        reading = next
         open(view?.path ?: file)
     }
 
@@ -55,9 +64,12 @@ internal class DocsWireframePlayer(private val session: PageSession, private val
     private fun request(action: String) = JSONObject().put("screen", screen).put("action", action)
 
     private suspend fun open(path: String?) {
-        val request = request("openWireframe").put("body", body).put("siblings", JSONArray(routes))
+        val request = request("openWireframe").put("body", reading.body).put("siblings", JSONArray(reading.routes))
             .put("close", session.docs("wireframe.close"))
         if (path != null) request.put("path", path)
+        reading.draft?.let { draft ->
+            request.put("draft", JSONArray(draft.map { JSONObject().put("path", it.path).put("text", it.text) }))
+        }
         val mine = ++turn
         val next = try {
             DrawingReader.ask(request, DocsWireframeView::of)
@@ -65,6 +77,8 @@ internal class DocsWireframePlayer(private val session: PageSession, private val
             null
         }
         if (mine != turn) return
+        // Too little of the change stands to draw it: what is on screen stays.
+        if (next == null && reading.draft != null && view != null) return
         failed = next == null
         if (next != null) {
             view = next

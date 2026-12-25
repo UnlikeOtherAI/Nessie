@@ -19,24 +19,29 @@ extension Array where Element == DocsBlock {
   }
 }
 
-/// A photo as the data a document carries itself, scaled down so the document stays within its limit.
 enum DocsPicture {
   private static let longestSide: CGFloat = 1_600
 
+  /// A photo as the data a document carries itself, scaled down so the document stays within its limit.
   static func source(_ data: Data) -> String? {
+    guard let jpeg = jpeg(data) else { return nil }
+    let source = "data:image/jpeg;base64," + jpeg.base64EncodedString()
+    return DocsHTMLReader.isEmbeddedPicture(source) ? source : nil
+  }
+
+  /// A photo no larger than a page needs it.
+  static func jpeg(_ data: Data) -> Data? {
     guard let image = UIImage(data: data) else { return nil }
     let scale = min(1, longestSide / max(image.size.width, image.size.height, 1))
     let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
     let format = UIGraphicsImageRendererFormat()
     format.scale = 1
     format.opaque = true
-    let jpeg = UIGraphicsImageRenderer(size: size, format: format).jpegData(withCompressionQuality: 0.85) { context in
+    return UIGraphicsImageRenderer(size: size, format: format).jpegData(withCompressionQuality: 0.85) { context in
       UIColor.white.setFill()
       context.fill(CGRect(origin: .zero, size: size))
       image.draw(in: CGRect(origin: .zero, size: size))
     }
-    let source = "data:image/jpeg;base64," + jpeg.base64EncodedString()
-    return DocsHTMLReader.isEmbeddedPicture(source) ? source : nil
   }
 }
 

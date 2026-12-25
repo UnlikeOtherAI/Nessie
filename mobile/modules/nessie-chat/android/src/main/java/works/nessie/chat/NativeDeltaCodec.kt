@@ -346,6 +346,7 @@ internal object NativeDeltaPolicy {
         }
         if (
             clean.endsWith("/stream") || clean.endsWith("/events") || clean.endsWith("/live") ||
+            clean.endsWith("/live-draft") ||
             clean == "/api/v1/messaging/activity" || clean.endsWith("/avatar") || clean.endsWith("/download")
         ) return false
         if (query.contains("updatedSince=") || query.contains("afterSeq=")) return false

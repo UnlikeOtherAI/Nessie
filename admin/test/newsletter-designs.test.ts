@@ -7,10 +7,12 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import {
   NEWSLETTER_DESIGN_CATEGORIES,
   NEWSLETTER_DESIGN_LIMITS,
+  NEWSLETTER_HOSTED_FONT_FAMILIES,
   NEWSLETTER_STOCK_INDUSTRIES,
   NEWSLETTER_STOCK_SLOT_IDS,
   NewsletterEmailDocumentSchema,
   auditNewsletterContrast,
+  hostedFontSlug,
   instantiateNewsletterDesign,
   newsletterDesignSlots,
   newsletterStockId,
@@ -18,9 +20,6 @@ import {
   validateNewsletterDesign,
   type NewsletterDesign,
 } from '@nessie/schemas'
-
-import { hostedFontSlug } from '../src/components/features/comms/newsletter/designs/hosted-fonts'
-import { NEWSLETTER_HOSTED_FONT_FAMILIES } from '../src/components/features/comms/newsletter/designs/hosted-font-families'
 
 /**
  * Every design Nessie ships (docs/standards/newsletter.md → "Designs") is

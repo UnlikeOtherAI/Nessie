@@ -409,6 +409,8 @@
   "syncedTo_other": "Synchronizováno s {{count}} počítači",
   "syncPaused": "Synchronizace na počítači {{name}} je pozastavená",
   "newWireframe": "Nový drátěný model",
+  "newWebsite": "Nový web",
+  "website": "Web",
   "wireframe": "Drátěný model",
   "familyWireframe": "Drátěný model",
   "bulk": {

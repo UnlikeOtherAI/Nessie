@@ -10,6 +10,8 @@ struct DocsWebRequest: Equatable {
   let scale: CGFloat
   /// Asks again after a failure.
   let attempt: Int
+  /// Somebody is writing the page and this is how far they are.
+  var isDraft = false
 }
 
 private struct DocsWebDrawing: Decodable, Sendable {
@@ -17,6 +19,7 @@ private struct DocsWebDrawing: Decodable, Sendable {
   let wants: [String]
   let document: NessieDrawnDocument?
   let complete: Bool?
+  let blank: Bool?
 }
 
 private struct DocsWebTurn: Decodable, Sendable {
@@ -26,49 +29,54 @@ private struct DocsWebTurn: Decodable, Sendable {
 }
 
 /// An HTML file on screen. The app's JavaScript reads the markup; this half fetches what the page uses from its own
-/// space, with this person's own access, and nothing from anywhere else.
+/// space, with this person's own access, and Nessie's stock pictures from the installed web app. Nothing else is
+/// fetched, whatever the page names.
 @MainActor final class DocsWebPlayer: ObservableObject {
   @Published private(set) var document: NessieDrawnDocument?
   @Published private(set) var pictures: [String: UIImage] = [:]
   @Published private(set) var reach: NessieDrawnReach?
   /// False when the page is longer than what is drawn.
   @Published private(set) var isWhole = true
+  /// Nothing stands on the page yet.
+  @Published private(set) var isBlank = false
   @Published private(set) var failed = false
 
   /// The largest file a page may use, as on the web.
   private static let most = 8 * 1024 * 1024
-  private static let prefix = "nessie-file:"
+  private static let file = "nessie-file:"
+  private static let stock = "nessie-stock:"
 
   private let api: ChatAPI
   private let screen = UUID().uuidString
   private var files: [String: DocsPage] = [:]
   private var loaded: [String: UIImage] = [:]
-  /// Counts what was asked, so that a late answer never covers a newer one.
-  private var turn = 0
+  private let newest = DocsNewest<(DocsWebRequest, DocsPage)>()
 
   init(api: ChatAPI) { self.api = api }
 
-  func draw(_ request: DocsWebRequest, page: DocsPage) async {
-    turn += 1
-    let mine = turn
-    await findFiles(beside: page)
-    guard mine == turn, !Task.isCancelled else { return }
+  func draw(_ request: DocsWebRequest, page: DocsPage) {
+    newest.ask((request, page)) { [weak self] in await self?.read($0.0, page: $0.1) }
+  }
+
+  private func read(_ request: DocsWebRequest, page: DocsPage) async {
+    // What is beside the page does not change while it is written.
+    if !request.isDraft || files.isEmpty { await findFiles(beside: page) }
     do {
       var view = try await DrawingReader.ask(opening(request, page), for: DocsWebDrawing.self)
       while let wants = view?.wants, !wants.isEmpty {
         let texts = await words(of: wants)
-        guard mine == turn, !Task.isCancelled else { return }
         view = try await DrawingReader.ask(
           ["screen": screen, "action": "giveTexts", "texts": texts], for: DocsWebDrawing.self)
       }
-      guard mine == turn, !Task.isCancelled else { return }
+      // A page that is written anew begins with nothing: the one before it stays until there is something to see.
+      if request.isDraft, view?.blank == true, document != nil, !isBlank { return }
       failed = view?.document == nil
       guard let next = view?.document else { return }
       show(next)
       isWhole = view?.complete != false
-      await loadPictures(of: next, mine)
+      isBlank = view?.blank == true
+      await loadPictures(of: next)
     } catch {
-      guard mine == turn, !Task.isCancelled else { return }
       failed = true
     }
   }
@@ -138,34 +146,40 @@ private struct DocsWebTurn: Decodable, Sendable {
 
   // MARK: Pictures
 
-  private func named(in document: NessieDrawnDocument) -> [String] {
-    document.pictures.filter { $0.hasPrefix(Self.prefix) }.map { String($0.dropFirst(Self.prefix.count)) }
+  /// What a picture is kept under: a file of the space by the version it is of.
+  private func key(_ name: String) -> String {
+    guard name.hasPrefix(Self.file) else { return name }
+    return name + ":" + (files[String(name.dropFirst(Self.file.count))].map(Self.version) ?? "")
   }
-
-  private func key(_ id: String) -> String { id + ":" + (files[id].map(Self.version) ?? "") }
 
   private func kept(for document: NessieDrawnDocument) -> [String: UIImage] {
     var found: [String: UIImage] = [:]
-    for id in named(in: document) { found[Self.prefix + id] = loaded[key(id)] }
+    for name in document.pictures { found[name] = loaded[key(name)] }
     return found
   }
 
-  private func loadPictures(of document: NessieDrawnDocument, _ mine: Int) async {
-    let missing = named(in: document).filter { loaded[key($0)] == nil }
+  private func loadPictures(of document: NessieDrawnDocument) async {
+    let missing = document.pictures.filter {
+      ($0.hasPrefix(Self.file) || $0.hasPrefix(Self.stock)) && loaded[key($0)] == nil
+    }
     guard !missing.isEmpty else { return }
     await withTaskGroup(of: Void.self) { jobs in
-      for id in missing { jobs.addTask { await self.loadPicture(id) } }
+      for name in missing { jobs.addTask { await self.loadPicture(name) } }
       await jobs.waitForAll()
     }
     // One new layout for all of them, over whatever has been unfolded meanwhile.
-    guard mine == turn, !Task.isCancelled, let now = self.document else { return }
-    show(now)
+    if let now = self.document { show(now) }
   }
 
-  private func loadPicture(_ id: String) async {
-    guard let bytes = await bytes(of: id) else { return }
+  private func loadPicture(_ name: String) async {
+    if name.hasPrefix(Self.stock) {
+      let image = await NewsletterPictures.full(stock: String(name.dropFirst(Self.stock.count)), api: api)
+      if let image { loaded[key(name)] = image }
+      return
+    }
+    guard let bytes = await bytes(of: String(name.dropFirst(Self.file.count))) else { return }
     let image = await Task.detached(priority: .userInitiated) { DrawingPictures.decoded(bytes) }.value
-    if let image { loaded[key(id)] = image }
+    if let image { loaded[key(name)] = image }
   }
 
   deinit {

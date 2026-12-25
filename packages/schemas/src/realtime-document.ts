@@ -5,6 +5,7 @@ import {
   CollabPresenceLeaveSchema,
   CollabPresenceRequestSchema,
 } from './collaboration-presence.js'
+import { PageDraftEventSchema } from './live-draft.js'
 import {
   SpreadsheetAppliedBatchSchema,
   SpreadsheetPresenceEventSchema,
@@ -21,6 +22,7 @@ import {
 export const DOCUMENT_SSE_EVENTS = [
   'file.changed',
   'package.changed',
+  'page.draft',
   'sheet.ops',
   // TODO(next release): remove the three `sheet.presence*` names. Nothing
   // publishes them any more; they stay one release so a replica still running
@@ -77,6 +79,7 @@ export const DocumentSseEventSchema = z.discriminatedUnion('event', [
   z.object({ event: z.literal('package.changed'), data: z.object({
     pageId: z.string().uuid(), revision: z.number().int().nonnegative(),
   }) }),
+  z.object({ event: z.literal('page.draft'), data: PageDraftEventSchema }),
   z.object({ event: z.literal('sheet.ops'), data: SpreadsheetAppliedBatchSchema }),
   z.object({ event: z.literal('sheet.presence'), data: SpreadsheetPresenceEventSchema }),
   z.object({ event: z.literal('sheet.presence.leave'), data: SpreadsheetPresenceLeaveSchema }),

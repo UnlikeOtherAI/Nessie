@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Fix iOS DevSnapshots compile call and Expo module test stand-in",
+  "changes": [
+    "Removed the extra path argument from DevSnapshots.fetchConditionalT3List's ChatAPI.executeDeltaPayload call on iOS.",
+    "Added runOnQueue to AsyncFunctionDefinition in mobile/test/ios-module/ExpoStandIn.swift so full iOS module compilation succeeds."
+  ]
+}

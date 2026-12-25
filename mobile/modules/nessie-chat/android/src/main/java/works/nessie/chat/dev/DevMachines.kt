@@ -1,6 +1,7 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -14,6 +15,10 @@ import java.util.TimeZone
 @Composable
 internal fun DevMachines(session: PageSession) {
     val actions = rememberActions()
+    val context = LocalContext.current
+    LaunchedEffect(session.route.owner) {
+        DevSnapshots.prefetch(context, session, this, "$DEV_API/environments")
+    }
     val read = devRead(session, "$DEV_API/machines", actions) { 10_000L }
     val machines = read.value?.rows("machines").orEmpty()
     var online by remember { mutableStateOf(emptyMap<String, Boolean>()) }

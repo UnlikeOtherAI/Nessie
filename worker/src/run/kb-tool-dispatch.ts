@@ -51,10 +51,12 @@ export const dispatchKbTool = (
   switch (toolName) {
     case 'wireframe_package_read':
     case 'wireframe_package_edit':
-      return wrapTool(inputSummary, () => runWireframePackageTool(toolName, context, args))
+      return wrapTool(inputSummary, () => runWireframePackageTool(toolName, context, args)
+        .finally(() => context.pageDrafts?.settle(context.toolCallId)))
     case 'html_file_read':
     case 'html_file_edit':
-      return wrapTool(inputSummary, () => runHtmlFileTool(toolName, context, args))
+      return wrapTool(inputSummary, () => runHtmlFileTool(toolName, context, args)
+        .finally(() => context.pageDrafts?.settle(context.toolCallId)))
     case 'kb_workbook_read':
       return wrapTool(inputSummary, () => runKbWorkbookReadTool(context, args))
     case 'kb_comments_list':
