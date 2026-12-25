@@ -20,6 +20,7 @@ import works.nessie.family.ui.FamNotice
 import works.nessie.family.ui.FamNoticeTone
 import works.nessie.family.ui.FamPerson
 import works.nessie.family.ui.FamPersonColour
+import works.nessie.family.ui.famHasLongTimes
 import works.nessie.ui.NessieIconName
 import works.nessie.ui.NessiePageMargin
 import works.nessie.ui.NessieSpace
@@ -70,10 +71,12 @@ internal suspend fun familyTry(write: suspend () -> Unit): Boolean = familyOptio
  * edges as a row is, a step apart. A section sets its children flush, as rows want.
  */
 @Composable
-internal fun FamilyCardBlock(content: @Composable ColumnScope.() -> Unit) = Column(
-    Modifier.fillMaxWidth().padding(horizontal = NessieSpace.s16, vertical = NessieSpace.s12),
-    verticalArrangement = Arrangement.spacedBy(NessieSpace.s12), content = content,
-)
+internal fun FamilyCardBlock(content: @Composable ColumnScope.() -> Unit) = NessiePageMargin {
+    Column(
+        Modifier.fillMaxWidth().padding(vertical = NessieSpace.s12),
+        verticalArrangement = Arrangement.spacedBy(NessieSpace.s12), content = content,
+    )
+}
 
 /** What was refused, in the family's words. */
 @Composable
@@ -149,6 +152,10 @@ internal object FamilyDay {
     }
 
     fun time(date: Date, locale: Locale): String = DateFormat.getTimeInstance(DateFormat.SHORT, locale).format(date)
+
+    /** A whole hour beside the day's grid: "17:00", or "5 PM" where a clock has twelve hours. */
+    fun hour(date: Date, locale: Locale): String =
+        if (famHasLongTimes(locale)) shaped("j", date, locale) else time(date, locale)
 
     private fun shaped(skeleton: String, date: Date, locale: Locale): String =
         SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(locale, skeleton), locale).format(date)

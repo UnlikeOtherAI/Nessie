@@ -4,6 +4,7 @@ import SwiftUI
 /// An entry as a row: when, a stripe in the person's colour, what, and who.
 public struct FamEntry: View {
   @Environment(\.famPalette) private var palette
+  @Environment(\.famHasLongTimes) private var longTimes
   @ScaledMetric(relativeTo: .body) private var unit: CGFloat = 1
   private let title: String
   private let start: String
@@ -65,7 +66,7 @@ public struct FamEntry: View {
         if let end { Text(end).famText(.note, \.inkMuted) }
       }
       .monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
-      .frame(width: FamSize.time * unit, alignment: .topLeading)
+      .frame(width: (longTimes ? FamSize.timeLong : FamSize.time) * unit, alignment: .topLeading)
       .frame(maxHeight: .infinity, alignment: .top)
       RoundedRectangle(cornerRadius: 1.5).fill(colour.ink(palette)).opacity(isOver ? 0.45 : 1)
         .frame(width: FamSize.stripe).frame(maxHeight: .infinity)

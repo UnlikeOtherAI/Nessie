@@ -87,9 +87,10 @@ fun NessieText(
     fontFamily: FontFamily? = null,
 ) {
     val palette = LocalNessiePalette.current
-    val style = nessieTextStyle(role).copy(
+    val base = nessieTextStyle(role)
+    val style = base.copy(
         color = tint.takeOrElse { palette[color] },
-        fontFamily = fontFamily ?: role.style.fontFamily,
+        fontFamily = fontFamily ?: base.fontFamily,
         textAlign = textAlign,
         fontFeatureSettings = if (tabularNumbers) "tnum" else null,
     )

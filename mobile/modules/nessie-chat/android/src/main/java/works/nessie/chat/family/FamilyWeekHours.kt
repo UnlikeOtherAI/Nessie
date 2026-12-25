@@ -79,7 +79,7 @@ internal fun FamilyWeekHours(
         if (days.size == 1 && days[0].entries.isEmpty()) FamQuiet(session.fam("calendar.nothingOn"))
         FamHours(
             days.map(::drawn), shelfLabel = session.fam("calendar.item.toDo"), now = minutes(now, today),
-            hourLabel = { FamilyDay.time(hour(it), locale) }, wide = wide,
+            hourLabel = { FamilyDay.hour(hour(it), locale) }, wide = wide,
         )
     }
 }

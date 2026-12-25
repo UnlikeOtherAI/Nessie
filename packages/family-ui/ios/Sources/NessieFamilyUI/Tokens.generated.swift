@@ -160,6 +160,7 @@ public enum FamRadius {
 /// Fixed measurements, in points.
 public enum FamSize {
   public static let time: CGFloat = 50
+  public static let timeLong: CGFloat = 68
   public static let stripe: CGFloat = 3
   public static let disc: CGFloat = 28
   public static let discSmall: CGFloat = 22

@@ -65,7 +65,7 @@ fun FamEntry(
             Modifier.fillMaxWidth().padding(vertical = FamSpace.small).height(IntrinsicSize.Min),
             horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(Modifier.width(FamSize.time * unit).fillMaxHeight()) {
+            Column(Modifier.width(timeWidth).fillMaxHeight()) {
                 FamText(
                     start, FamType.Time, colour = if (isOver) palette.inkMuted else palette.ink,
                     weight = if (isOver) FontWeight.W400 else null, isNumbers = true,

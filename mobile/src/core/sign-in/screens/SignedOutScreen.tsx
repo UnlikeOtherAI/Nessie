@@ -42,6 +42,9 @@ export function SignedOutScreen(props: Props) {
       </EntryFrame>
     )
   }
+  const languages = interfaceLanguages(interfaceOfApp(app))
+  // An interface with fewer languages shows British words in place of the ones it lacks.
+  const language = languages.some(({ code }) => code === locale) ? locale : 'en-GB'
   return (
     <EntryFrame presentation={presentation} locale={locale}>
       {app === 'family' && <FamilyMark />}
@@ -52,10 +55,8 @@ export function SignedOutScreen(props: Props) {
       <NessiePageMargin>
         <View style={{ gap: space.s16, paddingTop: space.s16 }}>
           <NessieFormField label={copy.signIn.language}>
-            <NessieSelect placeholder={copy.signIn.language} value={locale} onChange={onLanguage}
-              options={interfaceLanguages(interfaceOfApp(app)).map(({ code, nativeName }) => (
-                { value: code, title: nativeName }
-              ))} />
+            <NessieSelect placeholder={copy.signIn.language} value={language} onChange={onLanguage}
+              options={languages.map(({ code, nativeName }) => ({ value: code, title: nativeName }))} />
           </NessieFormField>
           <NessieButton variant="plain" title={copy.code.title} onPress={() => entrance.openCode()} />
           {onGuides && <NessieButton variant="plain" title={copy.signIn.documentation} onPress={onGuides} />}
@@ -71,7 +72,7 @@ function FamilyMark() {
   return (
     <NessiePageMargin>
       <Image source={require('../../../../assets/family/mark.png')} accessible={false} resizeMode="contain"
-        style={[styles.mark, { marginTop: Math.max(space.s24, Math.round(height * 0.16)) }]} />
+        style={[styles.mark, { marginTop: Math.round(height * 0.06) }]} />
     </NessiePageMargin>
   )
 }

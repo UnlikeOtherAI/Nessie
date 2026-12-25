@@ -5,6 +5,10 @@ private struct FamPaletteKey: EnvironmentKey {
   static let defaultValue = FamPalette.day
 }
 
+private struct FamLongTimesKey: EnvironmentKey {
+  static let defaultValue = false
+}
+
 private struct FamViewKey: EnvironmentKey {
   static let defaultValue = FamView.grownUp
 }
@@ -13,6 +17,12 @@ extension EnvironmentValues {
   public var famPalette: FamPalette {
     get { self[FamPaletteKey.self] }
     set { self[FamPaletteKey.self] = newValue }
+  }
+
+  /// Whether a time says which half of the day it is in: "10:53 AM". Entries leave it room.
+  public var famHasLongTimes: Bool {
+    get { self[FamLongTimesKey.self] }
+    set { self[FamLongTimesKey.self] = newValue }
   }
 
   /// Who is looking.

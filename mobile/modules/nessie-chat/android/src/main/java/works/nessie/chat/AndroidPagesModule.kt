@@ -2,6 +2,7 @@ package works.nessie.chat
 
 import android.content.Context
 import android.util.Log
+import android.view.MotionEvent
 import android.view.ViewGroup
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -129,6 +130,10 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
         requestLayout()
     }
 
+    // The core keeps the other tabs' screens built above the open one, with no opacity. React Native's
+    // `pointerEvents` does not reach a native child, so an unseen screen would take the open one's taps.
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean = alpha > 0f && super.dispatchTouchEvent(event)
+
     var owner by mutableStateOf<String?>(null)
     var presented by mutableStateOf(false)
     var column by mutableStateOf<String?>(null)
@@ -249,7 +254,9 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
                                 LocalClientsAccountAuthorization provides authorization,
                                 LocalClientMarketingOrigins provides ClientMarketingOrigins(route.adminOrigin, route.teamGoogleReviewURL),
                                 LocalPageDictation provides transport.dictation) {
-                                if (palette["sheet"] != "true" && session.uri.path != "/account-menu") {
+                                // The notes are the work app's; Nessie Family has none of its own.
+                                if (context.packageName != "works.nessie.family" &&
+                                    palette["sheet"] != "true" && session.uri.path != "/account-menu") {
                                     InstalledReleasePrompt(session)
                                 }
                                 val assistant = remember(session) {

@@ -71,8 +71,8 @@ fun NessieSectionHeader(
             }
             NessieText(
                 if (LocalNessieScope.current == NessieScopeKind.Navigation) title.uppercase() else title,
-                role = NessieTextRole.CaptionStrong,
-                color = NessieColorRole.InkMuted,
+                role = if (look.isOpen) NessieTextRole.Heading else NessieTextRole.CaptionStrong,
+                color = if (look.isOpen) NessieColorRole.Ink else NessieColorRole.InkMuted,
                 isHeading = true,
             )
             if (count != null) {

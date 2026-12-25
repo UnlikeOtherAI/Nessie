@@ -104,7 +104,7 @@ private fun FamilyParentsCorner(session: PageSession, data: FamilyParentsData) =
         )
         FamRows(ways) { way ->
             FamRow(
-                way.title, line = way.line, onClick = { session.open(way.path) }, mark = { FamRowIcon(way.icon) },
+                way.title, line = way.line, lines = 2, onClick = { session.open(way.path) }, mark = { FamRowIcon(way.icon) },
                 trailing = { FamChevron() },
             )
         }

@@ -109,6 +109,17 @@ enum FamilyDay {
     date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: chatLocale()))
   }
 
+  /// Whether a clock in this language has twelve hours: "5:00 PM".
+  static var hasLongTimes: Bool {
+    DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: chatLocale())?.contains("a") == true
+  }
+
+  /// A whole hour beside the day's grid: "17:00", or "5 PM".
+  static func hour(_ date: Date) -> String {
+    guard hasLongTimes else { return time(date) }
+    return date.formatted(Date.FormatStyle(locale: chatLocale()).hour(.defaultDigits(amPM: .abbreviated)))
+  }
+
   /// "Thu 24 Dec".
   static func shortDay(_ date: Date) -> String {
     date.formatted(Date.FormatStyle(locale: chatLocale()).weekday(.abbreviated).day().month(.abbreviated))

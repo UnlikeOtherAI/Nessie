@@ -38,7 +38,7 @@ struct FamilyWeekHours: View {
   }
 
   private static func hour(_ value: Int) -> String {
-    FamilyDay.calendar.date(bySettingHour: value, minute: 0, second: 0, of: Date()).map(FamilyDay.time) ?? ""
+    FamilyDay.calendar.date(bySettingHour: value, minute: 0, second: 0, of: Date()).map(FamilyDay.hour) ?? ""
   }
 
   /// Minutes from a day's midnight, below nought and past 24 hours for what crosses it.

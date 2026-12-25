@@ -26,6 +26,7 @@ extension View {
   /// Gives a family screen the family's design and the app's words for the shared controls.
   func familyAppearance(_ palette: ChatPalette) -> some View {
     environment(\.nessieStrings, palette.conversationStrings)
+      .environment(\.famHasLongTimes, FamilyDay.hasLongTimes)
       .famAppearance(palette.famPalette, view: palette.famView, people: palette.theme?.look.people ?? [:])
   }
 }

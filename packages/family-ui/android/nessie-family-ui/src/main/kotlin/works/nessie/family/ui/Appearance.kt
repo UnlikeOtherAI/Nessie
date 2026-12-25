@@ -20,6 +20,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -41,6 +42,9 @@ import works.nessie.ui.NessieLook
 import works.nessie.ui.NessieTextRole
 import works.nessie.ui.NessieThemeSpec
 import works.nessie.ui.NessieThemes
+import java.text.DateFormat
+import java.text.SimpleDateFormat
+import java.util.Locale
 
 val LocalFamPalette = staticCompositionLocalOf { FamPalette.day }
 
@@ -110,6 +114,15 @@ fun FamPalette.theme(people: Map<String, Color> = emptyMap(), isWide: Boolean = 
 fun FamAppearance(palette: FamPalette, view: FamView = FamView.GrownUp, content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalFamPalette provides palette, LocalFamView provides view, content = content)
 }
+
+/** Whether a time in this language says which half of the day it is in: "10:53 AM". */
+fun famHasLongTimes(locale: Locale): Boolean =
+    (DateFormat.getTimeInstance(DateFormat.SHORT, locale) as? SimpleDateFormat)?.toPattern()?.contains('a') == true
+
+/** The column an entry's times stand in. */
+internal val timeWidth: Dp
+    @Composable @ReadOnlyComposable get() =
+        (if (famHasLongTimes(LocalConfiguration.current.locales[0])) FamSize.timeLong else FamSize.time) * unit
 
 /** How much larger than usual the reader's text is, for a measure that follows it. */
 internal val unit: Float
