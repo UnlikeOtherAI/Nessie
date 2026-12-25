@@ -150,8 +150,8 @@ export async function reconcilePull(writer: TicketWriter, route: TicketWorkspace
   }
   if (!withdrawing) await checkBranch()
   // The state goes back too, so the agent does not have to look the pull request up elsewhere.
-  return { number: selected, head: value.head.sha, pullRequestUrl: prefixOf(repo.repository) + selected, state: value.state,
-    draft: value.draft ?? false, base: value.base.sha,
+  return { number: selected, head: value.head.sha, pullRequestUrl: prefixOf(repo.repository) + selected,
+    state: value.state, draft: value.draft ?? false, base: value.base.sha,
     conflicts: value.mergeable == null ? 'unknown' : value.mergeable ? 'clear' : 'present' }
 }
 
