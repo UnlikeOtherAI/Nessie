@@ -502,6 +502,21 @@
       "navLabel": "Automate with a workflow",
       "title": "Automate a routine with a workflow",
       "summary": "Draw a two-step workflow that reads a web page and has an agent summarise it, then test and run it."
+    },
+    "firstTeamTutorial": {
+      "navLabel": "Set up your team",
+      "title": "Set up your team and invite people",
+      "summary": "Name your team, give it a picture, invite two colleagues and set your own profile."
+    },
+    "firstChannelTutorial": {
+      "navLabel": "Start a channel",
+      "title": "Start a channel, talk and call",
+      "summary": "Create a channel, add people, reply in a thread, send a direct message and start a call."
+    },
+    "modelsAndCostTutorial": {
+      "navLabel": "Models and cost",
+      "title": "Choose AI model levels and control cost",
+      "summary": "Compare model levels, limit the expensive ones, set an agent’s level and see what was used."
     }
   }
 }

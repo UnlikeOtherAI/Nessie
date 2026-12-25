@@ -43,12 +43,14 @@ import { FinancePayrollGuidePage } from './finance-payroll-guide'
 import { FinanceSuppliersGuidePage } from './finance-suppliers-guide'
 import { FirstAgentTutorialPage } from './first-agent-tutorial'
 import { FirstBooksTutorialPage } from './first-books-tutorial'
+import { FirstChannelTutorialPage } from './first-channel-tutorial'
 import { FirstCustomerTutorialPage } from './first-customer-tutorial'
 import { FirstInvoiceTutorialPage } from './first-invoice-tutorial'
 import { FirstKnowledgeSpaceTutorialPage } from './first-knowledge-space-tutorial'
 import { FirstNewsletterTutorialPage } from './first-newsletter-tutorial'
 import { FirstOutreachTutorialPage } from './first-outreach-tutorial'
 import { FirstProjectTutorialPage } from './first-project-tutorial'
+import { FirstTeamTutorialPage } from './first-team-tutorial'
 import { FirstWorkflowTutorialPage } from './first-workflow-tutorial'
 import { FolderSyncPage } from './folder-sync'
 import { GoogleWorkspaceGuidePage } from './google-workspace-guide'
@@ -57,6 +59,7 @@ import { InstallationPage } from './installation'
 import { LocalModelsGuidePage } from './local-models-guide'
 import { McpPage } from './mcp'
 import { Microsoft365GuidePage } from './microsoft-365-guide'
+import { ModelsAndCostTutorialPage } from './models-and-cost-tutorial'
 import { docsGuide, type Page } from './page'
 import { PeopleGuidePage } from './people-guide'
 import { PersonalAssistantGuidePage } from './personal-assistant-guide'
@@ -77,6 +80,8 @@ import { YourSettingsPage } from './your-settings'
 
 export const docsGuides: Page[] = [
   // Tutorials
+  docsGuide('/docs/first-team', 'firstTeamTutorial', FirstTeamTutorialPage, 'tutorials'),
+  docsGuide('/docs/first-channel', 'firstChannelTutorial', FirstChannelTutorialPage, 'tutorials'),
   docsGuide('/docs/first-agent', 'firstAgentTutorial', FirstAgentTutorialPage, 'tutorials'),
   docsGuide('/docs/scheduled-agent', 'scheduledAgentTutorial', ScheduledAgentTutorialPage, 'tutorials'),
   docsGuide('/docs/agent-approvals', 'agentApprovalsTutorial', AgentApprovalsTutorialPage, 'tutorials'),
@@ -89,6 +94,7 @@ export const docsGuides: Page[] = [
   docsGuide('/docs/first-invoice', 'firstInvoiceTutorial', FirstInvoiceTutorialPage, 'tutorials'),
   docsGuide('/docs/first-books', 'firstBooksTutorial', FirstBooksTutorialPage, 'tutorials'),
   docsGuide('/docs/connect-ai-app', 'connectAiAppTutorial', ConnectAiAppTutorialPage, 'tutorials'),
+  docsGuide('/docs/models-and-cost', 'modelsAndCostTutorial', ModelsAndCostTutorialPage, 'tutorials'),
 
   // Team chat
   docsGuide('/docs/channels', 'channelsGuide', TeamChannelsGuidePage, 'chat'),

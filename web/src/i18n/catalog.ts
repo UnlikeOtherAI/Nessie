@@ -51,14 +51,17 @@ import type financePayroll from './locales/en-gb/financePayroll.json'
 import type financeSuppliers from './locales/en-gb/financeSuppliers.json'
 import type firstAgentTutorial from './locales/en-gb/firstAgentTutorial.json'
 import type firstBooksTutorial from './locales/en-gb/firstBooksTutorial.json'
+import type firstChannelTutorial from './locales/en-gb/firstChannelTutorial.json'
 import type firstCustomerTutorial from './locales/en-gb/firstCustomerTutorial.json'
 import type firstInvoiceTutorial from './locales/en-gb/firstInvoiceTutorial.json'
 import type firstKnowledgeSpaceTutorial from './locales/en-gb/firstKnowledgeSpaceTutorial.json'
 import type firstNewsletterTutorial from './locales/en-gb/firstNewsletterTutorial.json'
 import type firstOutreachTutorial from './locales/en-gb/firstOutreachTutorial.json'
 import type firstProjectTutorial from './locales/en-gb/firstProjectTutorial.json'
+import type firstTeamTutorial from './locales/en-gb/firstTeamTutorial.json'
 import type firstWorkflowTutorial from './locales/en-gb/firstWorkflowTutorial.json'
 import type googleWorkspaceGuide from './locales/en-gb/googleWorkspaceGuide.json'
+import type modelsAndCostTutorial from './locales/en-gb/modelsAndCostTutorial.json'
 import type personalAssistant from './locales/en-gb/personalAssistant.json'
 import type phoneNumbersGuide from './locales/en-gb/phoneNumbersGuide.json'
 import type scheduledAgentTutorial from './locales/en-gb/scheduledAgentTutorial.json'
@@ -161,14 +164,17 @@ export type Catalogs = {
   financeSuppliers: typeof financeSuppliers
   firstAgentTutorial: typeof firstAgentTutorial
   firstBooksTutorial: typeof firstBooksTutorial
+  firstChannelTutorial: typeof firstChannelTutorial
   firstCustomerTutorial: typeof firstCustomerTutorial
   firstInvoiceTutorial: typeof firstInvoiceTutorial
   firstKnowledgeSpaceTutorial: typeof firstKnowledgeSpaceTutorial
   firstNewsletterTutorial: typeof firstNewsletterTutorial
   firstOutreachTutorial: typeof firstOutreachTutorial
   firstProjectTutorial: typeof firstProjectTutorial
+  firstTeamTutorial: typeof firstTeamTutorial
   firstWorkflowTutorial: typeof firstWorkflowTutorial
   googleWorkspaceGuide: typeof googleWorkspaceGuide
+  modelsAndCostTutorial: typeof modelsAndCostTutorial
   personalAssistant: typeof personalAssistant
   phoneNumbersGuide: typeof phoneNumbersGuide
   scheduledAgentTutorial: typeof scheduledAgentTutorial
