@@ -1,6 +1,7 @@
 import { reserveDevStart } from './dev-session-slots.js'
 import { standaloneT3Authority } from './dev-direct-authority.js'
 import { standaloneT3Bridge } from './dev-machine-state.js'
+import { requestExecutorMonitor } from './executor-monitor.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { isLocalTicketAgent } from './executor-local-ticket-coding.js'
 import { captureHumanAuthorityReference } from '@nessie/runtime'
@@ -201,6 +202,8 @@ export const pollExecutorCommandInTransaction = async (
             await settleUndeliveredCommand(tx, encryptionSecret, command.id, { code, success: false }, now)
             return null
           }
+          // A checkout comes before a start, which needs a fresh load reading.
+          await requestExecutorMonitor(tx, [executorId], now, 180_000)
         }
         payload = { ...payload, standaloneT3Authority: authority }
       }

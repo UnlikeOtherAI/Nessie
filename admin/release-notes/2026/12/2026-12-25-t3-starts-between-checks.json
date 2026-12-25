@@ -5,6 +5,8 @@
   "changes": [
     "Starting a T3 coding session from chat works at any time while the computer is online. It used to work only for 30 seconds after each two-minute check of the computer's apps, and otherwise answered that T3 was unavailable.",
     "Nessie Computer no longer refuses a T3 start from chat because its checksum did not match.",
-    "When you write to an agent, it can read your machines and T3 setup again."
+    "A T3 start from a project channel asks the computer for its current load. It used to be refused because nobody had the Machines page open.",
+    "When you write to an agent, it can read your machines and T3 setup again.",
+    "The project setup check no longer tells an agent that it may not start work. Each start is checked on its own."
   ]
 }
