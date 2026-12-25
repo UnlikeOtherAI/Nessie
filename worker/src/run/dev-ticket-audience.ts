@@ -3,6 +3,7 @@ import type { Prisma } from '@prisma/client'
 import { agentInSelectedTeamWhere, buildTeamReadableAgentWhere, conversableSiteAgentFilter } from '@nessie/db'
 import { isTicketAudienceLineage } from '@nessie/mcp-manage'
 import type { BasisScope, ConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
+import { projectWideLaunchChannelIds } from './executor-host-output.js'
 
 export const specialistSourceIds = z.array(z.string().uuid()).max(20).optional()
   .transform(ids => [...new Set(ids)].sort())
@@ -60,8 +61,11 @@ export async function stripShareableTicketAgentScopes(scope: TicketAudienceScope
 export async function outgoingTicketLineage(scope: TicketAudienceScope, sources: ConsumedSourceSink | undefined,
   delegationIds: string[] = [], answerItemId?: string) {
   if (!sources) throw new Error('Ticket writer source tracking is unavailable.')
-  const rawBasis = sources.list().filter(source => !answerItemId || source.scopeType !== 'ticket_writer_question'
+  // A session's log is host output. The agent reads it to correct or replace that session.
+  const launchChannels = await projectWideLaunchChannelIds(scope.prisma, scope, sources)
+  const rawBasis = sources.list().filter(source => (!answerItemId || source.scopeType !== 'ticket_writer_question'
     || source.scopeId !== answerItemId)
+    && !(source.scopeType === 'channel' && launchChannels.has(source.scopeId)))
   const allowedSpecialistAgentIds = delegationIds.length
     ? (await scope.prisma.agentDelegation.findMany({ where: {
       id: { in: delegationIds }, organizationId: scope.organizationId, kind: 'specialist',

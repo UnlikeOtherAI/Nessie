@@ -238,19 +238,19 @@ r1 have landed on their mains.
 
 | Wave | Tranche | Repo | Scope | Depends on |
 | --- | --- | --- | --- | --- |
-| 0 | [d1](d1-eval-engine-and-selection.md) | deep.agent | `selectWithinBudget`, fixture-world engine + assertion interpreter + result schemas, doc corrections | — |
-| 0 | [r1](r1-registry-lifecycle.md) | remember.ninja | `lifecycle.ts` + `procedure-format.ts` in the shared package; promotion by use; `rejected`; readable-cohort `use`/`verify`; `estimatedBytes`; drop the dead outbox | — |
-| 0 | [n1](n1-context-budget.md) | Nessie | One memory budget resolver, caps on learned entries and the checkpoint note, memory token telemetry split, the prompt-size gate | — |
-| 0 | [n2](n2-experience-and-outcomes.md) | Nessie | `run_id` + applied/outcome on the recall ledger, thought counters, outcomes from terminal status / Jev next-turn / reactions, failed-run episodes, `use` outcome reports | — |
-| 0 | [n8](n8-learning-eval-harness.md) | Nessie | Harness, fixture MCP world server, the first nine fixtures, baselines B0/B3/B5 measured on today's system | d1 for the engine (may start on a local copy) |
-| 1 | [n3](n3-learned-procedures.md) | Nessie | Procedure/template/example capture in the seven-section format with tool-call templates; existing-memory awareness; Remember admission with manifest | r1, n2 |
-| 1 | [n4](n4-applicability-recall.md) | Nessie | Index lines, tool filter, score floor, `memory_read`, state-aware recall, dedupe | n1, n3 |
-| 1 | [n5](n5-memories-view-lifecycle.md) | Nessie | Lifecycle mirror on thoughts, Reliable switch, state and evidence in the Memories tab, run-log doorway | r1, n2, n4 |
+| 0 | d1 | deep.agent | `selectWithinBudget`, fixture-world engine + assertion interpreter + result schemas, doc corrections | — |
+| 0 | r1 | remember.ninja | `lifecycle.ts` + `procedure-format.ts` in the shared package; promotion by use; `rejected`; readable-cohort `use`/`verify`; `estimatedBytes`; drop the dead outbox | — |
+| 0 | n1 | Nessie | One memory budget resolver, caps on learned entries and the checkpoint note, memory token telemetry split, the prompt-size gate | — |
+| 0 | n2 | Nessie | `run_id` + applied/outcome on the recall ledger, thought counters, outcomes from terminal status / Jev next-turn / reactions, failed-run episodes, `use` outcome reports | — |
+| 0 | n8 | Nessie | Harness, fixture MCP world server, the first nine fixtures, baselines B0/B3/B5 measured on today's system | d1 for the engine (may start on a local copy) |
+| 1 | n3 | Nessie | Procedure/template/example capture in the seven-section format with tool-call templates; existing-memory awareness; Remember admission with manifest | r1, n2 |
+| 1 | n4 | Nessie | Index lines, tool filter, score floor, `memory_read`, state-aware recall, dedupe | n1, n3 |
+| 1 | n5 | Nessie | Lifecycle mirror on thoughts, Reliable switch, state and evidence in the Memories tab, run-log doorway | r1, n2, n4 |
 | 1 | [r2](r2-production-enablement.md) | remember.ninja (+ Nessie ops) | Source-epoch fence for the revocation race, lift the migration ceiling per the runbook, UOA delegations, `NESSIE_REMEMBER_URL` | r1 |
-| 2 | [n6](n6-corrections-and-time.md) | Nessie | Supersede by id from the extraction, `observedAt`/`validFrom`, as-of answers (TMP, DEP) | n3, n5 |
-| 2 | [n7](n7-failure-learning-and-jev-arm.md) | Nessie | Recovery procedures from failed runs (FX07); the Jev applicability arm as an experiment | n3, n4, n8 |
-| 2 | [n9](n9-local-models.md) | Nessie | Small-model procedure format checks, Ollama arms, writer→reader matrix | n4, n8 |
-| 3 | [d2](d2-helper-retirement.md) | deep.agent | Retire `distilLearning`/`verifyLearning`, fix `brief.md`, `createAgent` compaction | n3 proven |
+| 2 | n6 | Nessie | Supersede by id from the extraction, `observedAt`/`validFrom`, as-of answers (TMP, DEP) | n3, n5 |
+| 2 | n7 | Nessie | Recovery procedures from failed runs (FX07); the Jev applicability arm as an experiment | n3, n4, n8 |
+| 2 | n9 | Nessie | Small-model procedure format checks, Ollama arms, writer→reader matrix | n4, n8 |
+| 3 | d2 | deep.agent | Retire `distilLearning`/`verifyLearning`, fix `brief.md`, `createAgent` compaction | n3 proven |
 
 Milestone 1 = waves 0 and 1 with the evals.md wave-1 gates green. Wave 2 and
 3 extend; nothing in them is required for the milestone.

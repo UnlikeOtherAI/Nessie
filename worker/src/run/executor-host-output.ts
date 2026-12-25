@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 
 import { CODING_SESSION_TOOL_NAME_SET } from './coding-session-tools.js'
 import type { BasisScope, ConsumedSourceSink } from './execute/disclosure-basis.js'
@@ -41,6 +41,50 @@ export const launchConversationScope = (channelId: string): BasisScope => ({
   scopeId: channelId,
   scopeType: 'channel',
 })
+
+/**
+ * The launch channels stamped on this run's host output that every reader of
+ * the project can already read: a live, ordinary, public channel of this very
+ * project. What a project's readers see may leave the run there: a ticket
+ * comment, or the brief of the ticket's own coding session.
+ *
+ * Only a host-output stamp is a candidate (`addHostOutputScope`): launching
+ * local apps in a public project channel is consent to show the program's
+ * output to that room, whose audience contains the board's.
+ *
+ * Structural, like the rest of the disclosure machinery: a public standard
+ * channel is readable by every active organisation member
+ * (`buildAccessibleChannelWhere`), and every project reader is one. A
+ * protected channel is read by its members alone, a private one is a DM or a
+ * system room, and a channel of another project says nothing about this one
+ * — none is implied here. Nor is a channel that carries private-conversation
+ * lineage: releasing it needs the person asking, whatever the channel has
+ * become since.
+ */
+export const projectWideLaunchChannelIds = async (
+  prisma: Pick<Prisma.TransactionClient, 'channel'>,
+  input: { organizationId: string; projectId: string },
+  sources: Pick<ConsumedSourceSink, 'hostOutputScopes' | 'privateConversationSources'> | undefined,
+): Promise<Set<string>> => {
+  const lineage = new Set((sources?.privateConversationSources() ?? []).map(({ sourceChannelId }) => sourceChannelId))
+  const candidates = [...new Set((sources?.hostOutputScopes() ?? []).flatMap((scope) => (
+    scope.scopeType === 'channel' && !lineage.has(scope.scopeId) ? [scope.scopeId] : []
+  )))]
+  if (candidates.length === 0) return new Set()
+  const channels = await prisma.channel.findMany({
+    where: {
+      deletedAt: null,
+      id: { in: candidates },
+      organizationId: input.organizationId,
+      projectId: input.projectId,
+      systemChannelType: null,
+      type: 'standard',
+      visibility: 'public',
+    },
+    select: { id: true },
+  })
+  return new Set(channels.map(({ id }) => id))
+}
 
 // Their tool names too: a ToolCall keeps its name when its binding is gone.
 // The coding-session tools are `mcp.call`s under names of their own.

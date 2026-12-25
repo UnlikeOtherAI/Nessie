@@ -142,10 +142,6 @@
     gap: 8px;
   }
 
-  .tiles > div:first-child {
-    grid-column: 1 / -1;
-  }
-
   .tile {
     padding: 10px 12px;
   }
@@ -256,7 +252,8 @@
     color: var(--muted);
   }
 
-  .jobs-table td[data-label='Job'] {
+  .jobs-table td[data-label='Job'],
+  .jobs-table td[data-label='Cache'] {
     grid-column: 1 / -1;
   }
 
@@ -380,4 +377,53 @@
   margin: 8px 0 0;
   font-size: 0.875rem;
   overflow-wrap: anywhere;
+}
+
+/* Optimization hints & cache mount summaries. */
+.opt-list {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.opt-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.opt-item + .opt-item {
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.opt-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+
+.opt-action {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.opt-related {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 12.5px;
+}
+
+.cache-mounts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin-top: 8px;
 }

@@ -288,7 +288,7 @@ worktrees; never commit credentials, session material or unrelated team data.
 - [Agent capability evaluation guide](../agent-capability-evaluation-guide.md)
 - [Platform skills policy, publication and reads](../../standards/platform-skills.md)
 - [Generic workers and evidence](../../standards/generic-workers.md)
-- [Unified tool catalog](../../done/2026-09-28-unified-tool-catalog.md)
+- Unified tool catalog
 - [Shipped skill sources](../../platform-skills/README.md)
 - [Agent skill policy](../../../packages/knowledge/src/agent-skill-policy.ts)
 - [Run skill admission](../../../worker/src/run/execute/run-skill-admission.ts)

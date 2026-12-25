@@ -1,1000 +1,114 @@
 # The team model: organisation, team, project
 
-Authoritative standard for what an organisation, a team, a project and a
-channel are, and which of them the SSO owns. `AGENTS.md` carries the one-line
-invariant and points here; **this file is the rule**. It exists because four
-documents each restated the hierarchy in their own words and all four ended up
-with it backwards, as `Organisation → Project → Team → Channel`.
-
-**The schema currently contradicts this document** (§"What the schema does
-today"). Write code and copy for the model below, not for the foreign key.
-
-The inversion is now in its **expand phase**: `Project.teamId` is written for
-new person-created projects, for a new team's anchor project
-(`createTeamEnvironment`) and for the bootstrap project (`db/seed.ts`), while
-`Team.projectId` remains only to read anchor-only rows, which test fixtures
-still create. The backfill
-(`20261002090000_project_team_backfill`) gives a project that anchors a team
-a session can select (a UOA-bound team in a bound organisation, any non-system
-team in an unbound one) that team — the oldest of them when it anchors several
-— and every other unowned project the organisation's oldest non-system team,
-UOA-bound first; `20261003090000_channel_root_per_team` gave the existing
-channel root that same home team. `20261002110000_task_team` puts an existing
-projectless ticket no run places in that same home team.
-
-An operation that places something in a project takes both the selected
-`projectId` and `teamId` and resolves them through `Project.teamId`; it never
-defaults to a team's old anchor project. Team-only homes and system surfaces
-have no caller-selected project, so they retain that anchor as their temporary
-default until the audited backfill removes it. Do not use the latter exception
-to weaken an explicit placement check.
+**Scope:** Hierarchy (`Organisation → Team → Project → Channel`), team data boundary, project/channel/message authority, soft delete, visibility, channel slugs, UOA relays, people/roster routes, automatic domain access, ownership handover.
+**Gate:** `api/test/system-teams-db.test.ts`; `api/test/team-boundary-homes-db.test.ts`; `api/test/team-boundary-placement-db.test.ts`; `scripts/inspect-team-shape.sql`.
 
 ## The model
 
-UnlikeOtherAI (UOA), the SSO, owns two levels, and people are members of the
-lower one:
-
 ```text
-UOA Organisation
-  └── UOA Team        (people are members; one person is in many teams)
+Organisation  = UOA organisation   (the tenant)
+  Team        = UOA team           (people are members; one person is in many)
+    Project   (Nessie-only)        (a body of work, in exactly one team; boards/knowledge/tasks/approvals)
+      Channel (Nessie-only)        (a room in a project)
+    agents    (team-scoped)
 ```
 
-Nessie mirrors both, one for one, and adds its own constructs inside them:
-
-```text
-Organisation      = UOA organisation     the tenant
-  Team       = UOA team             a person is in many
-    Project       (no UOA counterpart)   a body of work, in exactly one team
-      Channel     (no UOA counterpart)   a room in a project
-      boards, knowledge, tasks, approvals — project-scoped
-    agents — team-scoped
-```
-
-Read the right column as *is the same thing as*, not *is derived from*: a
-team does not mirror a UOA team, it **is** one.
-
-Three facts, each load-bearing:
-
-1. **A team IS a UOA team.** Not a copy of one, not a container for one —
-   the same thing, named differently. The product says *team*; the SSO says
-   *team*.
-2. **A project is a construct within Nessie.** UOA has no counterpart for it.
-   Its name belongs to Nessie, including the original project at `Team.projectId`.
-   Project and team renames never change each other's names. The [rename guide](../testing/team-organization-profile.md)
-   defines their separate settings surfaces, permissions and repair path.
-3. **A project belongs to exactly one team.** "Which team does this
-   project belong to?" must always have exactly one answer.
-
-### Reading guide: the names are crossed
-
-This is the part that trips everyone, so read it once and it will stop biting:
-
-- In **Nessie's** schema and routes, `Team`, `teamId`, `TeamMember` all mean
-  **team**. The local Prisma model still wears the SSO's word.
-- On the **UOA wire**, `teamId`, `teamRole` and `/org/organisations/:orgId/teams`
-  are the same object under UOA's own word.
-- `Team.externalTeamId` is where the two words meet — the local column
-  wears *our* word and holds *their* id, which is the exact reverse of the model
-  name it sits on.
-- Older docs and comments say "UOA team". That means UOA team. Same thing.
-
-**The exceptions**, which are Team and Project rows that are not user
-teams or user projects, and which fact 3's absolute does not cover: each
-team's `channelRoot` Project (`Project.teamId` set to that team), which holds
-the team's shared channels, and the `systemManaged` Teams under it (the root's
-own, the Personal Assistant's, the global agents', and the external-agent
-surfaces'). **Every system team hangs from its team's channel-root project**
-(`ensureSystemTeam`,
-[packages/team-admin/src/system-teams.ts](../../packages/team-admin/src/system-teams.ts)),
-which no person can delete and whose team keeps every home inside it. They
-used to hang from the project of whichever user team happened to seed them
-first, and deleting that project soft-deleted every member's Personal
-Assistant and Agent Designer DM with it — and nothing healed them. The root's
-own team is resolved **by name** (`STANDALONE_CHANNEL_TEAM_NAME`) for exactly
-this reason: "any system team under the root" would hand standalone channels
-to the Personal Assistant's team. A home's `Channel.teamId` is therefore a
-hidden system team; the team a home *is in* is always its project's
-(`Project.teamId`). Migration `20261003090000_channel_root_per_team` gave each
-organisation's existing root its home team (`api/test/system-teams-db.test.ts`,
-`api/test/team-boundary-homes-db.test.ts`), and
-`20261003090100_channel_root_team_homes` moved what in it belonged to another
-team into that team's own root, creating it: an agent mailbox's operations
-room (`agent_email`) to its agent's team, an external-agent DM to the team
-whose UOA id its key names (`api/test/team-boundary-placement-db.test.ts`).
-
-A home needs a real team of the organisation. Asked for one in no team, or in
-an id that names no team, the root ensure throws `TeamHomeUnavailableError`
-(`409 TEAM_REQUIRED` through the API's error backstop), never a 500; sign-in
-(`ensureSystemAgentsForMember`) skips the homes and still lands, and a local
-session with no team membership stands in its organisation's home team
-(`loadLocalSessionScope`).
+- **Three facts:** (1) A team IS a UOA team (same entity, different word; `Team.externalTeamId` holds UOA's team id). (2) A project is Nessie-only; project and team renames never change each other ([rename guide](../testing/team-organization-profile.md)). (3) A project belongs to exactly one team.
+- **Expand-phase placement:** Write `Project.teamId` for new projects, `createTeamEnvironment`, and `db/seed.ts` (`Team.projectId` remains only for legacy anchor rows/fixtures). Explicit placement takes both `projectId` + `teamId` and resolves via `Project.teamId` (never defaults to old anchor; team-only homes/system surfaces keep temporary anchor default).
+- **System exceptions:** Each team's non-deletable `channelRoot` Project (`Project.teamId` = that team) hosts shared rooms and `systemManaged` Teams (`ensureSystemTeam`, [system-teams.ts](../../packages/team-admin/src/system-teams.ts): root's own resolved by name `STANDALONE_CHANNEL_TEAM_NAME`, PA, global agents, external-agent surfaces). A home's `Channel.teamId` is the hidden system team; owning team is always `Project.teamId`. Missing/invalid team throws `TeamHomeUnavailableError` (`409 TEAM_REQUIRED`, never 500); `ensureSystemAgentsForMember` skips homes; `loadLocalSessionScope` stands in org's home team.
 
 ## The team is the data boundary
 
-**Teams in one organisation are wholly independent.** Selecting a team selects
-one body of product data. Nothing that belongs to another team is listed,
-opened, searched, counted, suggested, recalled by an agent or written to from
-it — not for a person who is in both teams, and not for an organisation owner
-or admin. Seeing another team's content takes a team switch, and after the
-switch the first team's content is gone from view in turn. [Board sharing](board-lifecycle.md#board-sharing) grants explicit access to an individual board.
-
-Exactly three things live above a team, at the organisation:
-
-1. **People.** Identity and membership are UOA's; a person is one person in
-   every team they are in.
-2. **The organisation owner and admin.** The role itself, managing people and
-   creating teams. Their management reach over projects and channels (rule 3
-   below) applies **inside the selected team**; it is not a view across teams.
-3. **Settings.** An organisation setting, and what an admin enforces on teams
-   through it — scoped settings, model availability, budgets, policy. A
-   setting flows down to a team. Content never flows up to the organisation or
-   sideways to another team.
-
-Everything else is team content: projects, channels, direct messages, every
-agent conversation (the Personal Assistant's and a global agent's included),
-agents and what they remember, knowledge, files, boards and tickets, runs,
-approvals, connected accounts, Clients, alerts and search results. Published Apps and [Agent Store](agent-store.md) catalogue entries distribute prepared copies at their declared audience; they grant no access to source content. Store drafts, management and installs remain team-scoped.
-
-**"Public" means public within the team.** A public project or channel is
-open to every member of its team and absent for everybody else. Wherever a
-section below, or another standard, says "organisation-wide" or "any
-organisation member" about content, read "within the selected team"; this
-section wins, and the sentence that disagrees is the one to correct.
-
-**In a UOA-bound organisation, every team—including a team carrying the
-local `organizationWide` flag—requires actual current UOA team membership.**
-The flag never grants membership, roles, content or a session context. Creating
-such a team already relays creation to UOA and binds the returned organisation
-and team IDs; UOA's `join_creator` admits the creator. Other people must obtain
-membership through UOA. An open-to-organisation self-join policy is not automatic
-membership. Channels retain their existing participation and privacy rules.
-
-A no-IdP local installation may keep its local organisation-wide projection
-behavior. Existing bound-installation projection rows and the display flag are
-migration debt, not authority. Their broader removal remains in the
-[identity authority debt plan](../plans/2026-10-13-uoa-identity-authority-debt.md).
-A strict selected-team security check does not wait for that full migration.
-
-Ordinary human resource routes require a fresh exact UOA roster verdict for
-the selected non-system team, bound to the selected local and external
-organisation. Missing, malformed or empty roster data fails closed. Independent
-resource/disclosure checks still apply. Identity/organisation operations opt
-into the existing typed route admission purpose and carry no selected product
-project/team or reusable resource-read receipt. This purpose never broadens a
-resource query by dropping its team filter.
-
-A normal `/auth/me` response is content-capable: it is published only after the
-selected context is admitted. A refused selection receives the existing typed
-renewal response, with no Me/bootstrap DTO. The client retires that generation,
-disk snapshot and visible Me before awaiting renewal; a held or unavailable
-renewal cannot restore it. Refresh forgets a refused remembered team and can
-recover only through its freshly proved canonical UOA-issued source context.
-A successful upstream rotation retains its new refresh handle even when later
-verification is unavailable. Definitive source refusal retains the existing
-reauthentication policy. Explicit team recovery validates its target at UOA;
-no local flag or arbitrary fallback target grants access.
-
-This is a correction, not a refinement. Until 2026-10-02 this file said a
-public project was readable by every organisation member, kept one shared
-`#general` for the whole organisation, and Rule zero told agents never to
-narrow by the session's team — so a second team opened onto the first team's
-projects and assistant conversations, by design.
+- **Teams in one organisation are wholly independent:** Nothing crosses teams — not even for org owners/admins — without switching teams. Explicit exceptions: [board sharing](board-lifecycle.md#board-sharing), published Apps / [Agent Store](agent-store.md) prepared copies (drafts/mgmt/installs stay team-scoped), customer billing org overview ([organisation billing](organisation-billing.md)).
+- **Only three things live at the organisation level:** (1) People (UOA identity/membership), (2) Org owner/admin role (management inside selected team only, never cross-team view), (3) Settings (flow down; content never flows up/sideways). Everything else (projects, channels, DMs, PA/global-agent convos, agents, memories, knowledge, files, boards/tickets, runs, approvals, connected accounts, Clients, alerts, search) is team content. **"Public" means public within the selected team.**
+- **UOA-bound team membership:** Every team in a UOA-bound org — including local `organizationWide` — requires actual current UOA team membership (`join_creator` admits creator; open self-join policy ≠ membership). Local no-IdP installs keep local `organizationWide` projection.
+- **Fresh exact-team roster:** Ordinary human resource routes require a fresh exact UOA roster verdict for the selected non-system team bound to local + external org (missing/malformed/empty fails closed). Identity/org ops opt into typed route admission purpose (no selected project/team or reusable receipt; never drops team filter).
+- **`/auth/me` admission:** Content-capable — refused selection returns typed renewal response with no Me/bootstrap DTO; client retires generation, disk snapshot, and visible Me before awaiting renewal (held/unavailable renewal cannot restore it). Refresh forgets refused remembered team and recovers via fresh canonical UOA source context; rotation keeps new refresh handle if later check unavailable; definitive refusal keeps reauth policy; explicit team recovery validates target at UOA.
 
 ### How it is enforced
 
-The selected team is the session's `team` claim (`tenant.teamId` on a request;
-the owning team of the run's channel for an agent). It is a **required** field
-of every viewer the shared access predicates take, and it is checked **before**
-visibility, membership, ownership or an admin role, so no arm can widen past
-it. A project is in a team through `Project.teamId` (or, until the backfill, by
-being that team's anchor); everything inside a project follows its project. A
-team id named in a request body or query never replaces the selected team.
-
-A refused sibling-team id answers exactly as a missing one does.
-
-Where it lives: `ProjectViewer`, `ChannelModifier`, `ChannelReachScope` and the
-ticket visibility carry the team (`packages/team-admin`), and every channel and
-project read composes `projectInTeamWhere` / `channelInTeamWhere` /
-`taskInTeamWhere` (`packages/db/src/team-scope.ts`). An organisation admin's
-"every project" is the team's list (`listAccessibleProjectIds`), never an
-`'all'` sentinel. A projectless ticket is in the team its creator had selected
-(`Task.teamId`, written by `createProjectTask` from the request's
-`tenant.teamId`, or the run's team for an agent), or the team of the run that
-made it. A context with no team at all (an agent
-credential paired without one) matches no team: `selectedTeamIdOf` fails
-closed. In the worker an agent's team is its run's channel's project's team
-(`resolveRunTeamId`) — a home or direct message is in its team's channel root,
-so a run woken there (a reminder, a schedule, mail, ticket work, delegated
-work in a built-in agent's home) acts in that team, never in the hidden system
-team its `Channel.teamId` names. Every home and direct message key names its
-team (`personalAssistantHomeKey`, `globalAgentHomeKey`, `personDmKey`,
-`groupDmKey`, `sharedAgentDmKey` in `@nessie/schemas` → `system-home-keys.ts`,
-the one place they are spelled), so a person in two teams has a separate
-assistant conversation, global-agent home and DM in each, and switching teams
-back returns to the first team's conversations intact. A team named in a request
-is never a way out of the selected one: `createProjectForUser` and
-`createChannelForUser` answer any other team as missing, and `?teamId=` on
-`GET /api/v1/messaging/channels` only narrows inside the selected team.
-
-Realtime follows the same line. A channel event is published on
-`[organisation, channel]` and every connection carries the team its session
-selected, so the per-delivery channel check (`getVisibleChannel`) drops another
-team's room. Team content with no channel to gate it — `task.updated`,
-`task.activity`, `board.updated` — is published on a `team` scope instead of
-the organisation's; a connection subscribing to its organisation is given its
-own team's scope and no other.
-
-Agents, knowledge, disclosure and memory compose the same fragments:
-
-- **Agents.** An ordinary agent is in the team it records (`agentInTeamWhere`,
-  `Agent.teamId`). Every creation path writes the selected team — the route's
-  `tenant.teamId`, a chat tool's run team, a spawned worker its parent's — and
-  `createAgentRecord` falls back to the organisation's home team (its oldest
-  SSO-bound team, else its oldest) only for a seed with nobody standing
-  anywhere. Migration `20261002100000_agent_team_backfill` gave every older
-  agent its own team, else its parent's or its project's, else the home team.
-  `buildVisibleAgentWhere`, the agent list's owner/admin arm and
-  `isAgentAccessibleToActor` all check it first, and so does every narrower
-  read built on `buildAgentVisibilityWhere` — tool policy and grants (their
-  writers take the actor's team with the actor), triggers, run lists,
-  execution environments, the agents a mention summons, the model "In use"
-  counts — through `agentInTeamWhere` or, where a system agent may appear,
-  `agentWorkingInTeamWhere`. Deletion, avatar and mailbox mutations check that predicate atomically. The Personal Assistant and global agents are
-  organisation rows (code-owned blueprints); their homes, the conversations in
-  them and what is learned there are per team (below).
-- **Knowledge.** A space is in its project's team, and an agent's documents
-  home in its agent's (`knowledgeSpaceInTeamWhere`); a team's channel root
-  holds no documents (`teamContentProjectWhere`). `organization`
-  visibility therefore means the whole team. `SpaceViewer.team` carries the
-  team's projects and agents so `canReadSpace`, `canWriteSpace`, the SQL search
-  filter, page shares, My Docs (one per team) and the Finder root decide alike.
-- **Disclosure and memory.** `resolveDisclosureViewer` takes a required
-  `teamId` and returns one team's channels, projects and agents, never the
-  union of every team a person is in. Every memory write stamps the team it
-  was made in — a person's message, an explicit capture, a run's
-  consolidation (the team of the room's project, a home's included) — and a
-  thought is the team it was stamped with, exactly (`thoughtInTeamSql`):
-  recall, search (inside its ranking query, so no other team's memory takes
-  a place, an access update or a recall row), single-thought reads and the
-  experience stats all apply it, so a memory made in one team is never
-  another's, whatever its audience or room. A thought stamped with a home's
-  hidden system team (a run woken there with no team) is no real team's. The
-  same words captured in two teams are two memories. Every reply and run is
-  in a room of one team, so the read helpers (`canUserReadDisclosureBasis`,
-  `canUserReadRunBasis`, `canUserReadRunDerivedRecord`) judge the reader in
-  the team of that room (`resolveChannelOwningTeamId`) — a push included.
-
-**The code does not fully obey this yet.** The rule landed first so that no
-new code is written against the old one; the predicates are being moved onto
-it area by area. Projects, channels, tickets and boards, message search and
-their realtime events have moved, and so have agents, knowledge, disclosure
-and memory (below), and each team's own channel root for its shared rooms,
-direct messages and Personal Assistant and global-agent homes; so have Clients, connected accounts, mail, browser accounts, secrets, approvals and their bell items,
-a person's provider account (`CommsConnection.teamId`) and agent to-dos (`AgentTodo.teamId`), each the team's it was made in; so have agent, to-do, DeepCRM, approval and mail realtime events (`agentRealtimeScopes`), event triggers, workflow installations, plans, resource locks (`ResourceLock.teamId`: conflicts are per team; no lock path is shared infrastructure), execution reads, audit reads (an organisation control-plane row with no team stays readable) and the token, outcome and connector ledger reads (the monthly estimate stays an organisation budget input). Still pending: executors and standing policies, the agent and executor catalogues, local usage by team/agent/person, run timings and file usage, overview counts, presence and statuses, favourites, the remaining alerts, uploads and avatars, and the roster's product hints. Until an area has moved, its
-reads are still organisation-wide — treat that as the defect being fixed, never
-as licence. The fragments every predicate composes are in
-[`packages/db/src/team-scope.ts`](../../packages/db/src/team-scope.ts).
-
-### How it is not enforced
-
-The first attempt at this (PR 1062, never merged) grew to 250,000 lines and
-never passed its own suites. Do not repeat its shape:
-
-- **No second enforcement layer.** No row-level security, no extra database
-  roles, no signed or expiring scope carried into each transaction. The
-  boundary lives in the access predicates that already decide every read.
-- **No copies of dynamic data.** A history row references a person or an agent
-  by id and the name is resolved when it is read. Do not snapshot a name into
-  a history table to avoid a lookup; a rename showing in old history is
-  correct.
-- **Fix the leak that was reported.** A fixture that needs an identity lookup
-  is not evidence of a leak. If closing a leak seems to need a new framework,
-  stop and say so before building it.
+- **Required `team` claim (`tenant.teamId`, or run channel's owning team):** Checked **before** visibility, membership, ownership, or admin role. Body/query team id never replaces selected team; refused sibling-team id answers identically to missing id (`404`). `selectedTeamIdOf` fails closed when absent.
+- **No second layer & no dynamic copies:** Enforcement lives strictly in existing access predicates — no RLS, extra DB roles, or signed/expiring tx scopes. Never snapshot mutable person/agent names into history tables.
+- **Shared predicates & scoping:** `ProjectViewer`, `ChannelModifier`, `ChannelReachScope`, ticket visibility (`packages/team-admin`); `projectInTeamWhere`, `channelInTeamWhere`, `taskInTeamWhere`, `agentInTeamWhere`, `agentWorkingInTeamWhere`, `knowledgeSpaceInTeamWhere`, `teamContentProjectWhere` ([team-scope.ts](../../packages/db/src/team-scope.ts)).
+- Org admin's "every project" is `listAccessibleProjectIds` (never `'all'`). Projectless tickets carry `Task.teamId` (`createProjectTask`). Worker uses `resolveRunTeamId` (never hidden system team). Home/DM keys live solely in `@nessie/schemas` → `system-home-keys.ts` (`personalAssistantHomeKey`, `globalAgentHomeKey`, `personDmKey`, `groupDmKey`, `sharedAgentDmKey`). `createProjectForUser`/`createChannelForUser` answer foreign team as missing; `?teamId=` on `GET /api/v1/messaging/channels` only narrows inside selected team.
+- **Realtime:** Channel events publish on `[org, channel]`, filtered per delivery by `getVisibleChannel` with connection's selected team. Channelless events (`task.updated`, `task.activity`, `board.updated`) use `team` scope; agent/to-do/DeepCRM/approval/mail events use `agentRealtimeScopes`.
+- **Agents, Knowledge, Disclosure & Memory:**
+  - Agents: `Agent.teamId`; `createAgentRecord` falls back to home team only for memberless seeds. `buildVisibleAgentWhere`, `isAgentAccessibleToActor`, `buildAgentVisibilityWhere` compose `agentInTeamWhere` / `agentWorkingInTeamWhere` (covers tool policy/grants, triggers, run lists, envs, mentions, model "In use", atomic delete/avatar/mailbox mutations). PA/global agents are org blueprint rows; homes/convos/memories are per team.
+  - Knowledge: `knowledgeSpaceInTeamWhere`, `teamContentProjectWhere` (channel root holds no docs), `SpaceViewer.team` (`canReadSpace`, `canWriteSpace`, SQL search, page shares, per-team My Docs, Finder root).
+  - Disclosure/Memory: `resolveDisclosureViewer` requires `teamId`. Every memory write stamps room's project team; `thoughtInTeamSql` filters recall, ranking search, single-thought reads, experience stats (hidden system team = no real team). `canUserReadDisclosureBasis`, `canUserReadRunBasis`, `canUserReadRunDerivedRecord` judge reader in room's team (`resolveChannelOwningTeamId`, push included).
+- **Migration status (pending = defects, never licence):**
+  - Moved: projects, channels, tickets/boards, msg search/realtime, agents, knowledge, disclosure/memory, per-team channel roots/DMs/homes, Clients, connected accounts, mail, browser accounts, secrets, approvals/bell, `CommsConnection.teamId`, `AgentTodo.teamId`, `agentRealtimeScopes`, event triggers, workflow installs, plans, `ResourceLock.teamId`, execution/audit/ledger reads (null-team org control-plane rows stay readable; monthly estimate stays org budget input).
+  - Pending: executors & standing policies, agent/executor catalogues, local usage by team/agent/person, run timings & file usage, overview counts, presence/statuses, favourites, remaining alerts, uploads/avatars, roster product hints.
 
 ## Vocabulary
 
-| Concept | UOA calls it | We call it, everywhere |
-|---|---|---|
-| The tenant | Organisation | **organisation** |
-| The group of people you work in | Team | **team** |
-| A body of work inside a team | — | **project** |
-| A room inside a project | — | **channel** |
+| Concept | UOA | Nessie (everywhere) |
+| --- | --- | --- |
+| Tenant | Organisation | **organisation** |
+| Group of people | Team | **team** |
+| Body of work in a team | — | **project** |
+| Room in a project | — | **channel** |
 
-Do not say "team" to a person for the thing UOA calls a team. The reason is not
-tidiness: two words for one group of people is how two rows came to carry one
-name. `CreateProjectDialog` used to ask for a project name and silently create
-a `"{Name} Team"` beside it, and the team switcher labels rows
-`team.teamName ?? project.projectName` — so whichever row was written first is
-what a person sees, and renaming the other one changes nothing. The dialog now
-creates the project in the session's active team (`me.context.teamId`) and
-offers no team picker: placing a project in another team is a team switch
-first.
-
-**The admin does not fully obey this yet.** Roughly two dozen strings still say
-"team" where the model says otherwise — `CreateSpaceDialog` says "Everyone on
-your team". Those are the copy equivalent of `Team.projectId`: known, wrong, and
-scheduled with the vocabulary pass in the plan below. Do not add more; do not
-take an existing one as licence. Budgets no longer are one: the budget form
-offers Organisation · A team · A project as the hierarchy, and the resolver
-applies a project's budget before its team's, then the organisation's
-([tech-and-run-budgets.md](tech-and-run-budgets.md)).
+- Never say "team" for a Nessie project (legacy strings like `CreateSpaceDialog` are known debt). `CreateProjectDialog` creates in `me.context.teamId` with no team picker. Budgets follow Organisation → team → project ([tech-and-run-budgets.md](tech-and-run-budgets.md)).
 
 ## What the schema does today, and why it is wrong
 
-**Write for the model above, not for the foreign key.** Concretely, that means:
-name new identifiers and all copy *team* and *project*; add no new
-dependency on `Team.projectId`; add no feature or constraint that assumes a
-project can hold several teams; and treat "which team is this project
-in" as a question with one answer even where the join could currently return
-several. Existing queries still have to traverse the FK as it is — that is
-expected, and does not make the current direction the model.
-
-**The foreign key is inverted.** `Team.projectId` makes a Project the *parent*
-of a Team, so the schema reads Organisation → Project → Team — the opposite
-of the model above.
-
-**What the inversion actually causes**, kept separate from what merely travels
-with it — the tidy version of this list said one foreign key explained all four,
-and two of them have their own causes:
-
-- **Caused by the FK.** `createTeamEnvironment` must fabricate a Project
-  for every UOA team, because `Team.projectId` is non-nullable and a Team
-  cannot commit without a Project to hang from. The phantom project is forced,
-  not chosen. (`Channel.projectId` is non-nullable too, so a channel compels one
-  independently.)
-- **Half caused by the FK.** That fabricated project *exists* because of the FK,
-  but it *shares the team's name* because `createTeamEnvironment`
-  computes one `name` and hands it to both rows. The duplicate that
-  `syncExternalTeamNames` then has to heal twice is that convention, not
-  the FK.
-
-Two more defects are commonly filed with these and do **not** follow from the
-direction, though inverting it happens to resolve both:
-
-- `CreateProjectDialog` once asked for a project name and silently created a
-  `"{Name} Team"`, because there was **no way to create a project inside an
-  existing team** — `createTeamForUser` required a `projectId`, so the
-  dialog manufactured a team to hold the project. The shape of the creation
-  API was the bug. `POST /api/v1/tasks/projects` now takes the existing `teamId` and
-  writes `Project.teamId`; the dialog sends the session's active team.
-- Several teams hanging off one project is a **missing `@unique` on
-  `Team.projectId`**, not a direction problem. Adding that constraint would fix
-  it while leaving the direction wrong — which is precisely why the fix below is
-  the inversion and not the constraint.
-
-**The fix is to invert the relationship**, not to constrain it: a project
-carries the team it belongs to (`Project.teamId`), rather than a team
-carrying its project. Adding a unique constraint to the current direction would
-freeze the wrong shape permanently. The migration touches `Channel` (which
-carries `organizationId`, `projectId` and `teamId` today, with nothing
-forbidding an inconsistent triple), `ProjectMember`, and everything
-project-scoped; it is scoped — not yet fully specified — in
-[docs/plans/2026-09-02-uoa-as-a-service-unification.md](../plans/2026-09-02-uoa-as-a-service-unification.md),
-and `scripts/inspect-team-shape.sql` sizes it against real data.
+- `Team.projectId` is inverted (`Organisation → Project → Team`); do not add dependencies on it, do not assume multiple teams per project, and never add `@unique` on `Team.projectId` (would freeze the wrong direction). Fix is inverting to `Project.teamId` (sizing script: `scripts/inspect-team-shape.sql`).
+- `POST /api/v1/tasks/projects` accepts existing `teamId` and writes `Project.teamId`. Backfill migrations already landed: `20261002090000_project_team_backfill`, `20261003090000_channel_root_per_team`, `20261002110000_task_team`, `20261003090100_channel_root_team_homes`, `20261002100000_agent_team_backfill`, `20260916130000_project_and_channel_visibility`, `20260914120000_default_shared_channels`.
 
 ## Who may change a project or a channel
 
-Three rules, and one predicate each for projects and channels that every route,
-service and assistant tool asks —
-[`packages/team-admin/src/resource-authority.ts`](../../packages/team-admin/src/resource-authority.ts):
+Predicates live in [resource-authority.ts](../../packages/team-admin/src/resource-authority.ts):
 
-1. **Any organisation member may create a project or a channel.** What has to
-   be earned is the placement, not the act: `createProjectForUser` requires
-   the team named in the request to be the session's selected team and one the
-   person is in, and `canPlaceChannelInTeam` (below) does the same for a
-   channel. A channel placed inside an existing project changes that project,
-   so `createChannelForUser` also requires `canModifyProject` for it, inside
-   the selected team (`ChannelProjectAccessError`); a shared (standalone)
-   channel lands in the selected team's channel root. An
-   organisation owner or admin may place either in any project of the selected
-   team; another team is a team switch first.
-2. **Inside a project or a channel, every member of it has equal rights** —
-   rename it and edit its settings, add and remove its members, archive or
-   delete it, and change a project's shape (boards, columns, custom fields,
-   sources, iterations, watchers). The creator is simply the first member.
-   `ProjectMember.role` and `ChannelMember.role` still exist and are still
-   written (`owner` for the creator) but **grant nothing**; do not gate a new
-   decision on them. Dropping the columns is a separate migration.
-3. **Management is not participation.** An organisation owner or admin manages
-   any **standard, non-system, non-group-DM** channel and any project of the
-   selected team — protected ones they never joined included — and **may add
-   themselves to one**. Another team's project or channel answers them exactly
-   as a missing one. `canModifyChannel` admits them; so do the member
-   routes, `canManageChannelAgents` and the agent-binding routes, none of which
-   ask for membership any more.
+| Rule | Contract |
+| --- | --- |
+| 1. Create | Any org member may create a project (`createProjectForUser`: selected team + membership) or channel (`createChannelForUser`: `canPlaceChannelInTeam` + `canModifyProject` for existing project → `ChannelProjectAccessError`; standalone lands in team's `channelRoot`). |
+| 2. Equal members | Inside a project/channel, every member has equal rights (rename, settings, members, archive/delete, boards/columns/fields/sources/iterations/watchers). `ProjectMember.role` and `ChannelMember.role` grant nothing — never gate new decisions on them. |
+| 3. Management ≠ participation | Org owner/admin manages any standard, non-system, non-group-DM channel and any project in selected team (may add self), via `canModifyChannel`, `canManageChannelAgents`, member/binding routes. Non-member admin gets NO composer (`ChannelRoomControls.canPost` = membership only), omits `lastMessageAt`/`unreadCount`, and writes no side-effect `ChannelMember` row. System channels closed to all; DMs closed to non-participants (`channel_not_found`, never `dm_members_fixed`; fixed member pair; among participants only channel/team/org owner/admin renames or archives). Team roles reach no ordinary channel. |
+| Messages | Author-only soft delete (`softDeleteMessage`; takes no role). Exception: person in 1:1 agent DM deleting ticket work card ([ticket-work.md](ticket-work.md#started-work-acknowledgement)). |
+| Read-only & announcements | Org owner/admin or exact UOA team owner/admin configures flags on standard non-system channel (bound: live subject-asserted roles; unbound: local). Read-only admits human posts from those admins only when also channel members (no agent/system path). Mandatory announcements need public channel; confirmation-required needs public read-only channel (receipt roster: sender + current admins; [user-alerts.md](user-alerts.md#mandatory-announcements-and-confirmations)). |
+| Verified request role | REST callers pass `isAdminActor(actorContext)` into `canModifyChannel`, `updateChannel`, `setChannelArchived`, `createChannelForUser`, `mapChannelRecord`, `listChannelsForUser` (from `request-admission.ts`). Worker tools (`resolveActingMember`) still read `OrganizationMember` (migration gap). |
+| Read vs Modify split | `canModifyProject` (member or org owner/admin; refusal `404 PROJECT_NOT_FOUND` via `requireProjectModifier`) is separate from `resolveProjectAccess` (`'full'` for member, org owner/admin, or `public`; `'limited'` for non-member `protected`; `'none'` otherwise incl. other team). `canModifyChannel` returns row (`404` invisible, `403` visible); drives `ChannelRecord.viewerCanManage`. |
+| Project membership | Nessie-owned (`POST`/`DELETE /api/v1/tasks/projects/:projectId/members`; NOT gated by `requireUnboundMembershipManagement`). Exception: UOA-bound team anchor (`Team.projectId` with `externalTeamId`) is SSO-projected by `ensureTeamMemberships` → refuses local write with `409 TEAM_PROJECT_MEMBERSHIP_MANAGED_BY_SSO`. |
 
-   This **reverses the Slack/Teams rule** this document carried until
-   2026-09-16, under which an administrator outside a closed channel could
-   neither read it, change it, nor let themselves in. The reversal is a settled
-   product decision, not a drift: an admin is expected to have owner-level
-   management reach over anything they can see, and the previous rule made the
-   one control they most needed — placing an agent in a room — unreachable
-   without first joining, which management must never silently do.
-
-   What the reversal does **not** widen is participation. An admin who is not a
-   member gets **no composer** (`ChannelRoomControls.canPost` is membership and
-   nothing else), and their channel record omits `lastMessageAt` and
-   `unreadCount`, which are derived from message history they have not read.
-   They administer the room without being able to speak in it, and no
-   management action writes them a `ChannelMember` row as a side effect.
-
-   Two things stay closed to every role. A **direct message**, group or not, is
-   reachable only by its participants. A **system channel** is
-   lifecycle-protected and refused for everybody. A **team** role does not
-   grant ordinary channel management. The announcement controls below are a
-   narrow exception.
-
-   A plain member of the selected team outside a project or channel reads
-   what its visibility allows — a **public** one in full, a **protected** one
-   as name, description and members only — and changes nothing. See "What a person
-   outside a project may see" below.
-
-**A message belongs to its author.** Only the author deletes a message (a soft
-delete, `softDeleteMessage`); a fellow member, an owner or admin, or a team role
-may not. The function takes no role. One exception: the person of a one-person
-agent DM deletes a ticket work card there ([ticket work](ticket-work.md#started-work-acknowledgement)).
-
-**Read-only posting and mandatory announcements have a separate admin gate.**
-An organisation owner/admin or the exact UOA team's owner/admin may configure
-these flags on a standard, non-system channel; a channel-member role alone
-never grants the gate. For a UOA-bound organisation, request admission carries
-the live subject-asserted organisation and team roles. Local installs use their
-local org/team roles. A read-only channel accepts a human message only from
-one of these administrators, who must also participate in the channel to use
-its composer. Agent and system writes cannot use the human admin path.
-Mandatory announcements require a public channel and notify the active scope
-even when a recipient has not joined the room. Confirmation-required posts
-also require a public read-only channel; the sender and current administrators
-may view its receipt roster. See [user alerts](user-alerts.md#mandatory-announcements-and-confirmations)
-for the notification and reminder behavior.
-
-**The role that decides is the verified request role.** REST callers pass
-`isAdminActor(actorContext)` into `canModifyChannel`, `updateChannel`,
-`setChannelArchived`, `createChannelForUser`, `mapChannelRecord` and
-`listChannelsForUser`. `request-admission.ts` sets those roles from UOA's live
-authorization in a bound organisation, so a demotion or promotion upstream
-takes effect on the next request. Only callers with no request role — the
-worker's assistant tools, `resolveActingMember` — still read the
-`OrganizationMember` row, which remains the migration gap described below.
-
-**Reading a project is now wider than changing it, and the two predicates are
-deliberately separate.** `canModifyProject` keeps its definition — a project
-member, or an organisation owner or admin — and still answers `404
-PROJECT_NOT_FOUND` on refusal (`requireProjectModifier`), because somebody who
-cannot change a project must not learn from the status code whether they could
-have. Every write route keeps taking it unchanged: boards, columns, custom
-fields, sources, iterations and watchers.
-
-Reading is `resolveProjectAccess` (`@nessie/team-admin`), which answers, for
-a project of the selected team, `'full'` for a member, an org owner/admin, **or
-anyone looking at a `public` project**; `'limited'` for somebody opening a
-`protected` project they are not in; and `'none'` otherwise — another team's
-project included. The two must not be collapsed back together: widening the
-read to public projects would, through a shared predicate, hand every member of
-the team write access to every board and field in it. They were identical until 2026-09-16 precisely
-because read and modify coincided, and they no longer do. `canModifyChannel` returns the channel row with the
-answer; a refusal is a 404 to somebody who cannot see the channel and a 403 to
-somebody who can. The same predicate drives `ChannelRecord.viewerCanManage`,
-renaming another person's agent conversation in the room, and removing another
-person's assistant from it.
-
-**Out of scope, deliberately.** A **system channel** (the Personal Assistant's
-home, a global agent's home DM) is lifecycle-protected and refused for
-everybody. A **direct message** is reachable only by its participants:
-participation is checked first, so nobody outside a DM — an organisation owner or
-admin, a team owner or admin — renames, archives or learns anything about it (a
-member-route refusal to an outsider is `channel_not_found`, never
-`dm_members_fixed`). Its members are a fixed pair the member routes refuse to
-change, and among its participants only a channel or team owner/admin role or an
-organisation owner/admin may rename or archive it. **[Binding an agent](agent-channel-binding.md)** into a
-channel, triggers and workflows are agent and organisation capabilities with
-their own gates, not project or channel settings.
-
-**Project membership is Nessie's own.** UOA owns organisation and team
-membership; it has never heard of a project. So `POST`/`DELETE
-/api/v1/tasks/projects/:projectId/members` manage a project's members in a UOA-bound
-organisation exactly as in an unbound one, and
-`requireUnboundMembershipManagement` does not gate them. The one exception is
-the anchor project a UOA-bound team carries (`Team.projectId` with
-`externalTeamId` set): sign-in writes its `ProjectMember` rows from the verified
-team membership (`ensureTeamMemberships`), re-projects their role and removes them
-when UOA withdraws the team, so a local write there would fight the projection.
-Those routes refuse it with `409 TEAM_PROJECT_MEMBERSHIP_MANAGED_BY_SSO`; change
-the team's membership instead. A member added to a project must be an active
-member of the organisation. The admin manages it in the project's Settings ›
-People, which the header's Members and the Overview's People tile open; that
-refusal is said there in the page's own words.
+Agent binding, triggers, and workflows keep their own gates ([agent-channel-binding.md](agent-channel-binding.md)).
 
 ### Deleting a project or a channel
 
-**Every member may delete** — deleting is inside rule 2, like archiving and
-renaming — and every delete is a **soft delete**. Nothing guards the last member
-of a project either: any member may remove any member, themselves included.
-
-- `DELETE /api/v1/tasks/projects/:projectId` (`deleteProject`) stamps
-  `Project.deletedAt`, and `deletedAt` with `archivedAt` on every channel still
-  in it, in one transaction. No row is removed: boards, tasks, fields, sources,
-  iterations, members, channels and their history stay intact for a restore.
-  Live documents, separately managed active knowledge spaces, executors and
-  UOA-bound team anchors block deletion. The empty Project Documents home is
-  archived in the same transaction and document history is retained.
-  A system DM is never among the channels stamped: the system teams
-  hang from the channel-root project, which this route refuses outright.
-- `DELETE /api/v1/messaging/channels/:channelId` (`deleteChannel`, gated by
-  `canModifyChannel`) stamps `Channel.deletedAt` together with `archivedAt`, so
-  every archived-channel filter already hides it and its name is released.
-- **Readers filter `deletedAt: null`.** Projects: `isProjectAccessibleToUser`,
-  `listAccessibleProjectIds`, `listProjectsForUser`, `listProjectDirectory`,
-  `listTeamsForOrganization`'s project ids, `loadUserMemberships`, the project
-  routes' own reads, context switching, budget/secret/status/knowledge scope
-  checks, and the worker's ticket search. Channels: `canModifyChannel` (so a
-  deleted channel cannot be renamed, unarchived, re-membered or deleted again),
-  `getVisibleChannel` (which the realtime scope check asks),
-  `getChannelIfMember`, `buildAccessibleChannelWhere` (thread and agent
-  conversation reads), `listChannelsForUser` even with `includeArchived`,
-  `joinPublicChannel`, and the member-change routes.
-- Message search (`api/src/services/message-search.ts`) filters both channel and
-  message tombstones before either the full-text or semantic ranking arm sees a
-  candidate, and its candidate rooms are the selected team's alone.
-- **There is no restore yet.** Nothing unsets `deletedAt`; a restore surface is
-  planned and has all the data it needs.
-- **Where the admin deletes.** A project is deleted from its Settings ›
-  General, behind a confirm; a refused delete lists every block at once, each
-  in the page's words with the doorway that clears it (Docs for knowledge, the
-  organisation's Computers for machines). A room is archived or deleted from
-  its Details › General — Delete calls `DELETE /api/v1/messaging/channels/:channelId`, not
-  an archive under another name. A project has no archive.
+- Soft delete only (any member, no last-member guard; no restore UI yet; no project archive).
+- `DELETE /api/v1/tasks/projects/:projectId` (`deleteProject`): stamps `Project.deletedAt` + channels' `deletedAt`/`archivedAt` atomically (archives empty Project Documents home; retains history). Blocked by live docs, separately managed active knowledge spaces, executors, UOA-bound team anchors, and `channelRoot` project (Settings › General lists every block with clearing doorway).
+- `DELETE /api/v1/messaging/channels/:channelId` (`deleteChannel`, `canModifyChannel`): stamps `deletedAt` + `archivedAt` (Details › General; distinct from archive).
+- All readers filter `deletedAt: null` (`isProjectAccessibleToUser`, `listAccessibleProjectIds`, `listProjectsForUser`, `listProjectDirectory`, `listTeamsForOrganization`, `loadUserMemberships`, ticket search, `canModifyChannel`, `getVisibleChannel`, `getChannelIfMember`, `buildAccessibleChannelWhere`, `listChannelsForUser` incl. `includeArchived`, `joinPublicChannel`, member routes). `api/src/services/message-search.ts` filters channel + message tombstones before FTS/semantic ranking.
 
 ### What a person outside a project may see
 
-A project carries a `visibility` a person chooses when creating it —
-`public` or `protected`. `private` is not among them: it exists in
-`ChannelVisibility` for direct messages and system surfaces, and is never
-user-selectable, never offered in a create form, and never returned by a read
-that shapes a room for a non-member.
-
-Any active organisation member may read `GET /api/v1/tasks/projects/directory`
-(`listProjectDirectory`), reachable from the Projects sidebar as "Browse all
-projects". It lists the selected team's live projects — never another team's —
-shaped by role:
-
-- A **protected** project the viewer is not in is **absent** for them. It is
-  discoverable by direct URL and by an explicit `/api/v1/tasks/projects/search` query
-  rather than listed — "not in the browse listing" is the rule, not
-  "invisible".
-- For a project they are not in, **only its name, description, visibility and
-  members** (id, display name, avatar sources) — `access: 'limited'`. No
-  counts, avatar, boards, tasks, fields, sources, iterations, channels,
-  settings or watchers. The row is built field by field and parsed through a
-  `.strict()` schema, so a field added to the project read cannot reach an
-  outsider by default.
-- A member of the project, or an organisation owner or admin, gets
-  `access: 'full'` with the ordinary project record.
-
-`GET /api/v1/tasks/projects/:projectId` is the doorway a protected project is opened
-through, and answers the same discriminated union for a project of the
-selected team: `full` for a member, an org owner/admin, or anyone looking at a
-public project; `limited` for somebody opening a protected project they are not
-in; `404` for everybody else, and for every project of another team.
-
-**The lock is derived, never transmitted.** There is no `locked` field on the
-wire. A client draws a lock exactly when `visibility === 'protected'`, through
-one shared marker (`RoomVisibilityGlyph`), so the five surfaces that show it
-cannot disagree.
-
-**Every existing project was backfilled to `public`** by
-`20260916130000_project_and_channel_visibility`, and every existing *standard*
-channel stored `private` was moved to `protected` by the same migration. DM and
-system channels keep `private`, which six migrations' CHECK constraints and two
-PL/pgSQL triggers require. The project backfill is a deliberate disclosure
-expansion: on deploy day every organisation member gained the full record of
-every existing project.
-
-The directory is read-only: it carries no modify controls, and the project write
-routes still answer an outsider `404 PROJECT_NOT_FOUND`. `Project.description`
-is written by the project's members through `PATCH /api/v1/tasks/projects/:projectId`,
-which also accepts `visibility`; the project's Settings › General offers both,
-and says what making a project protected or public does before it is saved.
-
-**Team roles reach no channel.** A team owner or admin outside a channel has no
-arm into it; the only place a team role still counts is among the participants
-of a direct message (the legacy DM rule above), which requires participation
-first.
+- Project `visibility`: `public` | `protected` (`private` reserved for DMs/system only).
+- `GET /api/v1/tasks/projects/directory` (`listProjectDirectory`): selected team's live projects only; omits non-member `protected` projects (discoverable via direct URL or `/api/v1/tasks/projects/search`). Non-member receives `access: 'limited'` (`.strict()` schema: name, description, visibility, members `[id, displayName, avatar sources]` only — zero counts/avatar/boards/tasks/fields/sources/iterations/channels/settings/watchers). Member/org owner/admin gets `access: 'full'`.
+- `GET /api/v1/tasks/projects/:projectId`: `full` (member, org owner/admin, or `public`), `limited` (non-member `protected`), or `404` (missing / other team). Lock icon derived from `visibility === 'protected'` via `RoomVisibilityGlyph` (no `locked` wire field). `PATCH /api/v1/tasks/projects/:projectId` edits `description` / `visibility`.
 
 ## Channel names, and what an archived channel keeps
 
-A channel's name is its slug and its label at once — one name, and it is the
-addressable one (`validateChannelLabel` is the single chokepoint every write
-goes through). The name is unique **within the container the person is looking
-at**, which under the model above is one team's body of work:
-
-- A channel inside a project is unique across that project. A project holds one
-  team, so per-project and per-team are the same rule stated at the row that
-  exists today; do not add a second constraint that assumes otherwise.
-- A shared (standalone) channel is unique across its team's `channelRoot`
-  project — the one container a team's shared channels live in.
-- The two namespaces are independent. `#general` may exist as a shared channel
-  *and* in every project; twice inside one of them, never.
-
-**Channel names are lowercase, seeds included.** A seed that writes a channel
-row directly (`createTeamEnvironment`, the bootstrap plan) bypasses
-`validateChannelLabel`, so it must write the slug form itself — `general`,
-never `General`. Project and team names are display names and keep their case.
-
-**Every team starts with shared `#general` and `#random`.**
-`ensureSharedChannelRootInTransaction`
-([packages/team-admin/src/channel-create.ts](../../packages/team-admin/src/channel-create.ts))
-creates both, public and memberless, when it creates a team's `channelRoot`
-project or finds one that has **never held a shared room** (a standard channel
-with no `systemChannelType`; a mailbox's operations room is not one) —
-archived rows count. It runs when a team is first entered: in the bootstrap seed, in
-every sign-in and team-switch transaction (`resolveUoaTeamContext`, recovery)
-*after* the account-link claim and the team target, so a refused claim still
-writes nothing, and under every system-agent bootstrap (`ensureSystemTeam`).
-A root an older release created empty is healed at the next entry. The predicate is "ever held", never "currently has" — a person who
-deletes (archives) one keeps it deleted. Do not add a "re-create if missing"
-check anywhere; it would resurrect deleted channels. Migration
-`20260914120000_default_shared_channels` backfilled existing organisations with
-the same predicate.
-
-**Every project starts with its own `#general`, and nothing else.**
-`createProjectForUser`
-([packages/team-admin/src/project-structure.ts](../../packages/team-admin/src/project-structure.ts))
-writes it, public and memberless, in the project's own team — the same function
-behind `POST /api/v1/tasks/projects` and the `project_create` tool. Creating a project
-never creates a shared channel and never a channel named after the project; the
-`project_create` tool result tells the model the project already has `#general`
-and to create another channel only when the person asked for one.
-
-**An archived channel does not hold its name.** `DELETE /api/v1/messaging/channels/:id`
-archives rather than hard-deletes, and every list a person can see hides
-archived channels — so before this, deleting `#random` left no trace except the
-refusal to create a new one, naming a channel nobody could see, open, or
-rename. Both halves of the rule carry the condition: the partial unique index
-`channels_project_slug_standard_key` is `WHERE type = 'standard' AND archived_at
-IS NULL`, and `ensureChannelSlugAvailable` filters `archivedAt: null`. Never
-change one without the other — a check looser than the index is a 500, and a
-check tighter than the index is an invisible conflict again.
-
-The cost is paid at the other end: unarchiving can now collide, so
-`setChannelArchived` re-checks the name on the way back and refuses in a
-sentence that says which channel to rename (409 `CHANNEL_SLUG_CONFLICT`), rather
-than failing on the constraint.
-
-### Placing a channel in a team requires standing in it
-
-A team id arrives in the request body, so it is the one fact that has to be
-earned before a channel lands there — an organisation membership names no
-team. `canPlaceChannelInTeam`
-([packages/team-admin/src/channel-create.ts](../../packages/team-admin/src/channel-create.ts))
-allows exactly: a `TeamMember` row on the team; a `ProjectMember` row on the
-team's project, which is how someone working a project reaches its rooms; an
-organisation owner or admin; or a `systemManaged` team, one of the two
-exceptions named above (the standalone-channel root, the Personal Assistant's
-team), which has no members by construction. Placing a channel in an existing (non
-channel-root) project additionally takes `canModifyProject`, so a team member who
-is not in the project is refused. A missing team context is a 400
-`CHANNEL_TEAM_CONTEXT_REQUIRED` — never a default team id filled in on the
-caller's behalf.
-
-The same shape governs minting a call link for a named team: a link for a
-*named team* (`POST /api/v1/messaging/meetings/links`, the PA's `meeting_link_create`)
-requires `TeamMember` (`entitlement: 'team_member'`), because the caller named
-the team directly, while a call started from a channel
-(`call_start`/`startCallForUser`) is entitled by channel membership
-(`entitlement: 'channel_member'`) instead — a public channel's members are not
-necessarily in its team, so requiring `TeamMember` there would refuse calls the
-channel route allows. `createCallLinkForTeamUser` takes the caller's own
-`organizationId` and refuses a team outside it the same way a missing team
-does: see [docs/standards/calls.md](calls.md).
+- `validateChannelLabel` enforces lowercase slug-as-label (seeds bypass it, must write lowercase). Project/team names keep display case. Unique per project or per team's `channelRoot` (independent namespaces).
+- **Default rooms:** `ensureSharedChannelRootInTransaction` ([channel-create.ts](../../packages/team-admin/src/channel-create.ts)) creates public memberless `#general` + `#random` only when root **never held** a shared standard room (archived counts; never "currently has" — runs post-claim in `resolveUoaTeamContext`/recovery + `ensureSystemTeam`). `createProjectForUser` ([project-structure.ts](../../packages/team-admin/src/project-structure.ts), `POST /api/v1/tasks/projects`, `project_create`) creates only the project's `#general`.
+- **Archived releases slug:** Partial unique index `channels_project_slug_standard_key` (`WHERE type = 'standard' AND archived_at IS NULL`) and `ensureChannelSlugAvailable` (`archivedAt: null`) must stay aligned. Unarchive collision in `setChannelArchived` → `409 CHANNEL_SLUG_CONFLICT`.
+- **Team standing for channel creation & calls:** `canPlaceChannelInTeam` ([channel-create.ts](../../packages/team-admin/src/channel-create.ts)) admits `TeamMember`, `ProjectMember` on team's project, org owner/admin, or `systemManaged` team (plus `canModifyProject` for existing non-root project); missing team → `400 CHANNEL_TEAM_CONTEXT_REQUIRED`. Named-team call link (`POST /api/v1/messaging/meetings/links`, `meeting_link_create`) requires `TeamMember` (`entitlement: 'team_member'`); channel call (`call_start`/`startCallForUser`) uses `channel_member` (`createCallLinkForTeamUser`, [calls.md](calls.md)).
 
 ## Changing what UOA owns, from inside Nessie
 
-The team's profile (`/admin/teams/:teamId` → General) relays name and address
-changes to UOA. The legacy anchor project's Settings → General name field
-uses the same relay, so a person can rename the team from that existing doorway.
-Both require an organisation owner or admin, the selected team, and UOA's live
-`teams.manage` permission. Platform super-admin access is not required.
-
-UOA stores the team identity. Its accepted response supplies the name returned
-to Nessie, and the live directory cache is invalidated. Bound Team rows retain
-only stable references; upstream mutations do not recreate durable identity
-copies (see [authority cutover](uoa-authority-cutover.md)). The legacy project's
-product label adopts the accepted name when edited through its own form;
-ordinary project names remain Nessie-owned and locally editable.
-
-A rejected or unavailable upstream write leaves local project fields untouched.
-Attachment validation runs before the external mutation. The UOA write and the
-local product update cannot share a transaction: if the latter fails after UOA
-accepts the rename, retrying the form reconciles the project label.
-
-### Creation, renames, and the unbound install
-
-**Creating** an organisation or team happens in-app against UOA's org API
-rather than by redirecting a person into its chooser for a second interactive
-login; the local rows are still born only in `materializeUoaTeam`, from what
-the silent switch grant proved — an organisation-wide team excepted
-(§"Which door creates a team")
-([docs/plans/2026-09-02-in-app-organisation-creation.md](../plans/2026-09-02-in-app-organisation-creation.md)).
-The same materialization provisions Nessie's own agents for the person who
-entered — the Personal Assistant and every global agent, one row per
-organisation and a home DM each — so a team or organisation somebody just
-created is never without them until their next login
-([global agents](global-agents.md) → the bootstrap paragraph).
-The org name is UOA's mirror, so a **rename is a relayed
-`PUT /org/organisations/:orgId` write**. An install with no IdP keeps one
-unbound organisation (`externalOrgId` null). Budgets, policies, audit, the
-member directory, and org settings all scope per UOA organisation
-([docs/plans/2026-08-15-uoa-org-tenancy.md](../plans/2026-08-15-uoa-org-tenancy.md)).
-The standing gap between this and "no duplicated data at all" — three local
-membership tables against UOA's two, a Project level UOA has no concept of,
-and the delta/revocation machinery UOA still lacks — is mapped in
-[docs/plans/2026-09-02-uoa-as-a-service-unification.md](../plans/2026-09-02-uoa-as-a-service-unification.md). A family is the one organisation nobody sees ([family](team-model/family.md)).
-
-### Which UOA route family, and why it is not a detail
-
-UOA exposes two, and picking the wrong one fails for exactly the tenants who
-matter most:
-
-- **`/domain/*`** — domain-hash bearer alone, no acting person. It is scoped to
-  organisations that were **created on** the calling product's domain, so an
-  organisation founded on another UOA-integrated domain answers the generic
-  `404` for every method. This is why the team avatar rendered as initials
-  in settings while the sidebar showed the team's real SSO icon (the
-  sidebar falls back to UOA's public, unscoped team image), and why an upload
-  could not override that icon at all.
-- **`/org/*`** — the same domain hash plus a short-lived product-signed
-  assertion of the signed-in person (`withUoaRosterSubjectAssertion`). UOA
-  re-resolves that person's live membership and capability, and the
-  organisation's origin domain is deliberately not a predicate. This is the path
-  for anything about the team the session is standing in.
-
-An assertion is pinned to the **organisation** it names, not the team.
-`withUoaRosterSubjectAssertion`
-([packages/team-admin/src/uoa-org-roster.ts](../../packages/team-admin/src/uoa-org-roster.ts))
-compares `active.orgId` to the route's `:orgId`, and
-separately requires `active.teamId` to be one of the caller's *live* teams in
-that organisation; the route's own `:teamId` is deliberately not compared, and
-UOA's contract says why — "the active team is caller provenance, not authority
-for a requested team". So `/org/*` **can** reach another team in the same
-organisation, and a service handling one must resolve the actor's capability
-for that exact target rather than trusting the provenance field.
-
-*(This paragraph previously said the opposite — that an assertion was pinned to
-the team it names and `/org/*` could only ever reach the current team. That was
-never true of the code, and reading it as true is what would push a
-same-organisation read onto `/domain/*` unnecessarily.)*
-
-Reads of a team in *another organisation* still stay on `/domain/*`, backstopped
-by UOA's public team image. `/domain/*` keeps its local owner/admin backstop
-because it has no acting-person assertion. The
-**Organization** section is different: Nessie declares
-`nessie.organisation.manage` in its signed UOA config, gives that capability to
-the configured organisation-admin role, and reads the caller's fresh
-`GET /org/me` role before showing or serving that section. UOA's `owner` role
-holds every declared capability structurally. A local `OrganizationMember` row
-is intended to retain only Nessie-owned linkage or extension data. The current
-authentication path still reads its role and activation fields, so those fields
-remain a migration gap and a second authority until the live boundary below
-replaces them. A failed live role read answers retryably and fails closed.
-
-### Who may ask, and who authorizes it
-
-The relay admits an authenticated caller with a current UOA subject assertion;
-**UOA authorizes the exact target**. It re-resolves the person's live
-membership and capability for every write, so a demoted or removed
-administrator stops being able to change membership upstream even if a local
-row still says otherwise. A team administrator need not have an
-organisation-admin role, so `requireOrgAdmin` must not gate team membership
-routes. Roster reads remain available to people entitled by UOA to see that
-team.
-
-The organisation-wide Members section is distinct: its declared
-`nessie.organisation.manage` capability is checked from fresh `GET /org/me`
-standing before its roster or mutations run. Neither path may relay with only a
-domain-hash bearer, because that would replace UOA's live authorization with a
-local membership decision.
-
-### The current durable projection is a migration gap
-
-`OrganizationMember`, `TeamMember` and UOA-derived `ProjectMember` rows currently
-copy UOA claims (an organisation-wide team's rows project the organisation's).
-`authenticateRequest` re-resolves the acting role from the
-durable `OrganizationMember` row, making that copy an enforcement authority.
-Session-time reconciliation narrows the gap but does not make the copy an
-acceptable cache:
-
-- Every session rotation carries a verified team directory, and
-  `reconcileUoaMembershipProjection`
-  ([api/src/services/uoa-roles.ts](../../api/src/services/uoa-roles.ts)) removes
-  each UOA-bound `TeamMember` row that directory no longer asserts, then
-  deactivates an `OrganizationMember` for a bound organisation UOA no longer
-  places the person in at all. Deactivation keeps the row and its history, and
-  `ensureTeamMemberships` clears it again the moment UOA re-asserts a team
-  there — in a bound organisation `deactivatedAt` is copied UOA state too.
-- In a UOA-bound organisation, a session whose `OrganizationMember` row is gone
-  is refused (`ORGANIZATION_MEMBERSHIP_REQUIRED`) rather than passed through:
-  every session there was minted from a proven UOA membership, so an absent row
-  means the membership was withdrawn. An unbound organisation keeps the
-  pass-through, because a local install legitimately holds sessions with no row.
-- Rows with no binding are never reconciled: a `Team` with no `externalTeamId`
-  and an `Organization` with no `externalOrgId` have no upstream authority to be
-  reconciled against.
-
-The target state removes these UOA-owned roles and memberships from durable
-authorization. Bound-tenant consumers call one UOA API-backed boundary and may
-reuse a result only in bounded process memory with a short freshness deadline,
-credential-epoch scoping and prompt invalidation. No webhook, snapshot or delta
-materialises a durable member or hierarchy projection. Stable UOA references
-and Nessie-owned extension data may remain; the no-IdP organisation keeps its
-local membership model.
-
-### Live entitlement readers and the team directory read
-
-Disclosure, memory recall, agent-edit checks and `GET /api/v1/identity/teams` read UOA's
-live `/org/me` answer, taking authority only from its `teams` and role, never
-from `team_directory`: see [reading UOA's live answer](team-model/uoa-reads.md).
-
-### Which door creates a team, and who may write membership locally
-
-"Is UOA the authority here?" is answered by **the acting tenant's binding** —
-`Organization.externalOrgId`, and `Team.externalTeamId` for a team write — never
-by the deployment's `config.mode`. A `mode: 'local'` install with an enabled
-`uoa` provider is a full UOA deployment, and a `selfHosted` install with no
-providers is the unbound org-tenant that keeps local control; the mode says
-neither. `requireUnboundMembershipManagement`
-([api/src/routes/membership-mode-gate.ts](../../api/src/routes/membership-mode-gate.ts))
-is that predicate, and local role changes, deactivation, local account creation
-and local team-member writes all sit behind it. Project membership does not
-(§"Who may change a project or a channel").
-
-The same rule decides who may create a team. `POST /api/v1/identity/teams` and the
-`team_create` agent tool write a purely local `Team`, so inside a UOA-bound
-organisation they refuse with `403 TEAM_CREATION_OWNED_BY_IDP` and name the door
-that relays, `POST /api/v1/identity/teams/teams`. A team is a UOA team; a locally created
-one there would be a level of the hierarchy UOA has never heard of, holding
-`TeamMember` rows nothing upstream authorized.
-
-All three doors take `organizationWide` for an owner or admin only. Through the
-relay it is the one team whose local row is not born in materialization: once
-UOA has created it, `materializeOrganizationWideTeam` writes the row with its
-flag and projects the organisation, and the creator's switch joins that row.
+- Team profile (`/admin/teams/:teamId` → General) and legacy anchor project Settings → General relay name/address to UOA (org owner/admin + selected team + live `teams.manage`; no super-admin needed; invalidates live dir cache; bound Team keeps stable refs only; failed UOA write leaves local project untouched; retry reconciles project label if local write fails post-UOA). Org rename: `PUT /org/organisations/:orgId`.
+- Creation runs in-app against UOA org API; local rows birth in `materializeUoaTeam` (except `organizationWide` → `materializeOrganizationWideTeam`) and bootstrap PA + global agents ([global-agents.md](global-agents.md)). A family is the one unseen org ([family](team-model/family.md)).
+- **Route families:** `/domain/*` (domain-hash bearer only; origin-domain scoped → 404 on cross-domain orgs; keep for other-org team reads with local owner/admin backstop) vs `/org/*` (domain hash + `withUoaRosterSubjectAssertion`, [uoa-org-roster.ts](../../packages/team-admin/src/uoa-org-roster.ts): checks `active.orgId === :orgId` and live `active.teamId`; `:teamId` is NOT compared, so `/org/*` reaches sibling teams and services must authorize exact target).
+- Organization section checks declared `nessie.organisation.manage` from fresh `GET /org/me` (`owner` holds all structurally; failed read fails closed retryably). Never gate team membership routes with `requireOrgAdmin`.
+- **Durable projection gap:** `OrganizationMember`, `TeamMember`, UOA-derived `ProjectMember` remain migration debt. `reconcileUoaMembershipProjection` ([uoa-roles.ts](../../api/src/services/uoa-roles.ts)) deletes withdrawn bound `TeamMember` rows and sets `OrganizationMember.deactivatedAt` (`ensureTeamMemberships` clears on re-assert); absent `OrganizationMember` in bound org → `ORGANIZATION_MEMBERSHIP_REQUIRED`. Target state eliminates durable role/membership authorization. Live readers use `/org/me` `teams` + role, never `team_directory` ([uoa-reads.md](team-model/uoa-reads.md)).
+- **Authority gate:** Check tenant binding (`Organization.externalOrgId` / `Team.externalTeamId`), never `config.mode`, via `requireUnboundMembershipManagement` ([membership-mode-gate.ts](../../api/src/routes/membership-mode-gate.ts)). Local `POST /api/v1/identity/teams` and `team_create` refuse bound orgs with `403 TEAM_CREATION_OWNED_BY_IDP` (use relay `POST /api/v1/identity/teams/teams`).
 
 ## What Nessie must not store
 
-UOA owns identity and the organisation/team hierarchy, so Nessie keeps no second
-copy of it: no local authority over an organisation's or team's name and
-no second authority over who is in which team. That is the target, not a
-description of today — `OrganizationMember`, `TeamMember` and `ProjectMember`
-all still exist and are re-projected from UOA's claims rather than derived live,
-and profile and team names are still mirrored locally. The binding keys (`Organization.externalOrgId`,
-`Team.externalTeamId`, `User.uoaSub`) are not duplication — they are what
-makes asking UOA possible. That rule, and the outstanding gaps against it, are
-in the plan above; [Clients/SMS authority](../testing/clients-sms-production-provider.md) uses live exact-team proof.
+- Keep binding keys only (`Organization.externalOrgId`, `Team.externalTeamId`, `User.uoaSub`), never second authorities for org/team names or membership.
+- `GET /api/v1/identity/users`: bound org reads live active UOA org roster (paginated to completion, joined by `User.uoaSub`, never email/name) via 30s bounded in-memory display cache (`uoa-live-cache.ts`: keyed org/actor/active team/epoch, coalesces misses, never auth input, dropped on invalidation/writes); owner gets management record, members get `toMemberDirectoryView` (`api/src/services/users.ts`, omits deactivated/`deactivatedAt`, narrows `channelIds`).
+- `GET /api/v1/identity/people` (`?team=<id>` or org Everyone tab, `api/src/routes/people.ts`): bound org checks `requireOrganizationAdministrator` (`organization-roster-access.ts`) + per-team rosters (`uoa-team-memberships.ts`; unreadable team adds nothing; outage fails read).
+- Unbound reads local `OrganizationMember`/`TeamMember` (`organizationTeamsWhere`; local writes use `requireOrgAdmin`, self-role change refused, Owner protected; duplicate add → `409 USER_ALREADY_IN_TEAM`). Foreign/system `?team=` → `404 TEAM_NOT_FOUND` (`api/src/routes/team-target-query.ts`). `?team=<id>` also works on `/api/v1/identity/team/members*`, `/invitations*` (audits `metadata.targetTeamId`), and `/automatic-membership*`.
+- **Automatic team access by DNS-verified email domain:** Nessie holds policy; UOA authorizes every `addTeamMember` call with fresh 60s org-scoped subject assertion for the authorizing admin (no backend mode; never names a role or removes membership; skips existing members).
+- **Organisation ownership handover:** `POST /api/v1/identity/organization/ownership-transfer` (`{ memberId }`: UOA sub or local user id). Owner rows cannot be removed/deactivated/altered by ordinary routes (pickers exclude Owner). Bound: UOA transaction with `previousOwnerRole: admin`; unbound: atomic promote + demote under ordered locks. UI refreshes outgoing owner session.
 
-The first identity-read migration slice is deliberately narrower than that
-target. In a UOA-bound organisation, legacy `GET /api/v1/identity/users` now reads the live
-ACTIVE UOA organisation roster through the current actor's subject assertion,
-paginates it to completion, and joins only product-owned fields by
-`User.uoaSub`. Its 30-second in-memory display cache is scoped by organisation,
-actor, active team and credential epoch; it has entry and total-member bounds,
-coalesces same-key misses under a bounded in-flight set, prevents invalidated
-loads from refilling it, never serves expired data after an upstream failure,
-and is never an authorization input. A missing legacy subject binding is a migration error,
-never an email/name join. The unbound organisation retains the local route.
-
-`GET /api/v1/identity/users` is the people directory every addressing doorway is built on
-(DM picker, sidebar, search, mentions, project and watcher pickers), so any
-authenticated member of the organisation may read it; the response, not the
-door, is shaped by role. An owner receives the management record. Everyone
-else receives `toMemberDirectoryView` (`api/src/services/users.ts`): id,
-display name, email, organisation role, avatar sources, active status and
-timestamps, with deactivated people omitted, `deactivatedAt` never sent, and
-`channelIds` narrowed to channels the viewer shares. That view is rebuilt
-field by field so a new owner-record field never reaches members by default,
-and it adds no local profile copy — in a bound organisation it is the same
-live UOA roster read.
-Other renderers and authorization checks still read the mirrors/projections
-named above, so this slice does not complete the authority migration; the
-audited sequence and upstream blockers are recorded in the unification plan.
-
-### The people read model: `GET /api/v1/identity/people`
-
-Admin › People reads one route for both rosters: `GET /api/v1/identity/people?team=<id>`
-(the working team's, each person with their role in it) and `GET /api/v1/identity/people`
-(the organisation's, with each person's teams and roles: the Everyone tab its
-administrators get) (`api/src/routes/people.ts`). It names no other team. Which source
-answers is the organisation's binding, as everywhere else in this document:
-
-- **Bound:** the provider's roster, relayed with the caller's own subject
-  assertion — the organisation's behind the live administration standing
-  (`requireOrganizationAdministrator`, shared with the member routes in
-  `organization-roster-access.ts`), a team's with no local gate in front, so
-  the provider decides whether this person may read that exact team. The
-  provider's organisation roster carries no teams, so each person's teams are
-  the organisation's team rosters read as the same person, each assertion built
-  from the route's own relay deps, assurance resolver included
-  (`uoa-team-memberships.ts`); a team the caller may not read adds nothing
-  rather than failing the rest, and an outage fails the read rather than
-  answering with fewer teams. That map is held in process memory only, in the
-  one live cache every relayed identity read uses (`uoa-live-cache.ts`, which
-  the `GET /api/v1/identity/users` directory above now shares): keyed by organisation,
-  subject, active team, credential epoch and the team list, 30 seconds,
-  bounded, never an authorization input, and dropped by every roster write on
-  the member routes. A second API instance holds its own and forgets it within
-  the same 30 seconds — the trade-off the identity directory already makes.
-- **Unbound:** the install's own `OrganizationMember` and `TeamMember` rows,
-  its teams being the organisation's non-system ones (`organizationTeamsWhere`,
-  the definition `GET /api/v1/identity/teams` also reads). The organisation's roster
-  answers a local owner or admin; a team's, the team's own members and the
-  organisation's owners and admins. Every local management write uses `requireOrgAdmin`,
-  matching the page’s `permissions`. Owners and admins have the same product
-  authority; self-role changes remain refused and every Owner is protected from ordinary
-  role changes and deactivation. Only an Owner's explicit handover changes ownership.
-  Adding somebody to a
-  team they are already in (`POST /api/v1/identity/teams/:teamId/members`) is
-  `409 USER_ALREADY_IN_TEAM`, never the unique index surfacing as a 500, and
-  Add to team reads its lists again when it gets one.
-
-A team named by `?team=` must be one of the organisation's own, never a
-system team: anything else is `404 TEAM_NOT_FOUND` before a request leaves for
-the provider, never a fall-back to the team the session is working in. The
-team member routes (`/api/v1/identity/team/members*`, `/api/v1/identity/team/invitations*`) take the
-same `?team=<id>`, so a change made from a team's roster reaches that team; the
-provider authorises each target as before, and the audit entry names it
-(`metadata.targetTeamId`), since the entry's own team column is the actor's
-working team. A team's automatic access rules (`/api/v1/identity/team/automatic-membership*`)
-take it too: the provider is asked whether the caller may add members to that
-exact team, a rule is only reached through the team it belongs to, and the
-rule's own audit entries already name its team. People itself always sends
-the working team. With no
-team named they all act on the working team, as they always have
-(`api/src/routes/team-target-query.ts`).
-
-### Nessie policy may decide placement; UOA still authorizes it
-
-There is exactly one place where a Nessie-side rule causes someone to join a
-team: **automatic team access by DNS-verified email domain**
-([docs/plans/2026-09-04-automatic-team-membership-by-verified-domain.md](../plans/2026-09-04-automatic-team-membership-by-verified-domain.md)).
-It does not contradict the rule above, and the distinction is the whole reason
-it is allowed to exist:
-
-- Nessie holds the **policy** — which domain, proven how, placing people into
-  which teams, audited here.
-- UOA holds the **membership and its authorization**. Every grant is a relay to
-  `addTeamMember` carrying a fresh, 60-second org-scoped subject assertion for
-  the administrator who authorized the rule, so UOA re-resolves that person's
-  live organisation membership and role before every write. A demoted or removed
-  administrator's rule stops granting upstream, without Nessie noticing first.
-
-Two consequences bind any future change here. **Backend mode is not an option**:
-the subject assertion is the *entire* authorization of `POST /api/v1/identity/team/members`
-— the local owner/admin gate in front of it (§"Who may ask, and who authorizes
-it") is a consistency check on who may ask, not a substitute — so relaying with
-the domain-hash bearer alone would remove the real check and rebuild a weaker
-one on the durable `TeamMember` copy this document requires the migration to
-remove.
-The automatic-membership grants do not pass through that route at all: they call
-`addTeamMember` directly with the authorizing administrator's own assertion.
-And **no automatic path may name a role or remove a membership**: membership is
-read first and the add is skipped when the person is already there, so a team
-owner is never demoted, and narrowing or disabling a rule stops future grants
-and nothing else.
-
-
-### Organisation ownership handover
-
-Admin and Owner share management powers. Owner rows cannot be removed,
-deactivated or changed through ordinary membership routes, and generic role
-pickers exclude Owner. Admin → People offers **Hand over ownership** to the
-current owner for another active member. `POST /api/v1/identity/organization/ownership-transfer`
-takes `{ memberId }`: the provider subject in a bound organisation or the local
-user id in an unbound install. UOA-bound handover uses the caller's fresh subject
-assertion and UOA's canonical ownership transaction, with `previousOwnerRole: admin`;
-Nessie never writes bound membership rows. Unbound handover atomically promotes
-the recipient and demotes the caller to Admin, rechecking live standing under
-ordered locks. The UI refreshes the outgoing owner's session after success.
-
-Project archives preserve access and freeze content; see [project archives](../testing/project-archives.md).
-
-Customer billing is the explicit financial exception: one organisation overview and one organisation LIVE/Sandbox policy under current UOA billing-manager authority. Selected teams still admit the actor and scope product content/runtime attribution; they never filter organisation finances. See [organisation billing](organisation-billing.md).
+**Related:** [project-archives.md](../testing/project-archives.md).

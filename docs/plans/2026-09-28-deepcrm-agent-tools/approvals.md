@@ -1,6 +1,6 @@
 # Approvals — DeepCRM's `input_required` as a Nessie approval card
 
-Requirement 4's second half. Decision D7 of the [overview](overview.md). The
+Requirement 4's second half. Decision D7 of the overview. The
 rule this chapter keeps is the approval-gating standard's: *an approval is
 answered in the conversation it came from, and there is no list of them*.
 
@@ -13,7 +13,7 @@ Two elicitations, both `resultType: "input_required"` with a single
 | Key | Raised by | Who may answer, per DeepCRM | Schema | TTL |
 |---|---|---|---|---|
 | `confirm` | `crm_object_type_archive`, `crm_attribute_archive`, `crm_relation_type_archive` when values would be hidden and no approval is needed | the **same** human (`payload.uoaUserId === ctx.onBehalfOf.uoaUserId`), same app | `{ confirmed: boolean }` | 900 s |
-| `approval` | the 17 `withApproval` tools when the person's policy says deny-with-approval (`APPROVAL_REQUIRED`) | a **different** human whose role satisfies `required_role` — `owner` for `crm_record_erase`, `crm_suppression_remove` and the webhook tools, `admin` otherwise ([deepcrm-changes.md](deepcrm-changes.md) makes an owner satisfy `admin`) | `{ approved: boolean, note?: string }` | 24 h |
+| `approval` | the 17 `withApproval` tools when the person's policy says deny-with-approval (`APPROVAL_REQUIRED`) | a **different** human whose role satisfies `required_role` — `owner` for `crm_record_erase`, `crm_suppression_remove` and the webhook tools, `admin` otherwise (deepcrm-changes.md makes an owner satisfy `admin`) | `{ approved: boolean, note?: string }` | 24 h |
 
 The continuation is the same `tools/call` with `inputResponses` and the echoed
 `requestState` as params-level siblings of `arguments`; DeepCRM executes from

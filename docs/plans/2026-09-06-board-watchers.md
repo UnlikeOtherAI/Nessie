@@ -7,7 +7,7 @@ agent watchers in favour of ticket triggers)
 **Doorways:** the board header's Configure menu (whose sync row's sub-line
 carries `read-only`); a watcher's own card in chat links back to the board.
 **Builds on:** [2026-09-05 project boards](2026-09-05-project-boards-external-sources-and-custom-fields/overview.md)
-and [2026-09-05 API-key connectors](2026-09-05-api-key-board-source-connectors/overview.md).
+and 2026-09-05 API-key connectors.
 
 The owner asked for three things: a switch that makes a mirrored board
 read-only; a picker on any board that names agents or people to tell when a

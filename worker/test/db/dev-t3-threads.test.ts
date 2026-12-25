@@ -270,7 +270,7 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     const claims = await Promise.all([claimDevThreadChecks(prisma, due, ticketWorkId),
       claimDevThreadChecks(prisma, due, ticketWorkId)])
     assert.deepEqual(claims.flat().filter(row => row.id === link.id), [candidate])
-    let itemId = 'first'
+    let itemId = 'turn-item:runtime-request:' + 'nested%2525253A'.repeat(30)
     let pendingRequestCount = 1
     let reads = 0
     let wakes = 0
@@ -298,6 +298,7 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
         assert.equal(input.reason, 't3_request')
         assert.equal(input.event.id, link.id)
         assert.doesNotMatch(JSON.stringify(input.event), /private request text/)
+        assert.match(JSON.stringify(input.event), /until someone approves its last tool call/)
         if (failDelivery) throw new Error('temporary delivery failure')
         wakes++
         return { outcome: 'woken', workId: input.workId }

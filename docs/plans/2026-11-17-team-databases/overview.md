@@ -39,7 +39,7 @@ in a spreadsheet document:
 ## What exists today
 
 - **Agent tables were designed and never built.**
-  [The August plan](../2026-08-31-agent-tables.md) has no code: no models, no
+  The August plan has no code: no models, no
   package, no tools. It is superseded by this plan. Its ownership model
   (tables owned by an agent, visibility inherited from the agent, organisation
   as the boundary) is dropped: tables are the team's, and

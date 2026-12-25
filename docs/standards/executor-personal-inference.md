@@ -1,471 +1,72 @@
 # Executor personal inference authority
 
-Implementation foundation for the [approved ChatGPT plan](../plans/2026-10-13-executor-chatgpt.md).
-This foundation does not enable sign-in, store an OpenAI credential or publish a
-ChatGPT model. Those capabilities remain unavailable until the prerequisites below
-are implemented and verified.
+**Scope:** Foundation for ChatGPT personal-plan inference (`executor/chatgpt`), private authority, `~/.nessie/personal-inference` guard, protected paths, reservations/receipts, background consent, and original UOA proof admission (sign-in/cred storage gated on prerequisites). Refs: [auth](../executor-protocol/personal-inference-auth.md), [backend](../testing/executor-chatgpt-backend.md), [platform](../testing/executor-chatgpt-platform-implementation.md).
+**Gate:** `test:personal-inference` (`@nessie/team-admin`, `@nessie/api`, `@nessie/worker`, isolated migrated DB); [executor-personal-inference tests](../testing/executor-personal-inference.md).
 
 ## Source and capability contract
 
-`ExecutorInferenceSource` names computation, separately from transport. Existing
-local hosts may omit it; that absence belongs only to the existing local-weights
-contract. ChatGPT must declare `kind: chatgpt`, `processing: openai_cloud`,
-`billingSource: personal_plan`, a local opaque profile id, account generation and
-consent revision. Its selected provider is `executor/chatgpt`, never `local/ollama`.
-Ordinary OAuth refresh does not change account generation.
-
-The source projection is available on discovered models, capability snapshots,
-signed attempt requests and result receipts. The existing host still refuses
-ChatGPT attempts until a source-aware backend is integrated. Direct Desktop
-Ollama hosting remains local-only. A transport connection or a binding id is
-never proof of local computation.
-
-Provider capacities are factual metadata. ChatGPT's source-specific model contract
-admits the documented reference capacities without widening the existing local
-weight bounds. Missing ChatGPT context or output capacity rejects the model.
-Application input budgets and required output caps are separate future admission
-decisions; this schema does not claim the SIWC wire accepts `max_output_tokens`.
+- `ExecutorInferenceSource` separates computation from transport (absent = legacy local-weights only). ChatGPT declares `kind: chatgpt`, `processing: openai_cloud`, `billingSource: personal_plan`, opaque local profile id, account generation (unchanged by OAuth refresh), and consent revision. Provider = `executor/chatgpt` (never `local/ollama`).
+- Projection rides discovered models, capability snapshots, signed attempt requests, and receipts (existing host refuses ChatGPT until source-aware backend is integrated). Missing ChatGPT context or output capacity rejects model (no widening of local-weight bounds; SIWC wire does not claim `max_output_tokens`).
+- Explicit effort is a constraint even when thinking display is off: verified ChatGPT supports `low`, `medium`, `high`, `xhigh`, `max`. Explicit `none` is refused pre-credential/POST (picker shows localized repair message and blocks save; never silently stripped).
 
 ## Private authority
 
-`personalInferenceAuthorityDecision` is the shared structural predicate. A trusted
-caller supplies live authenticated facts: server origin, identity issuer, stable
-UOA subject reference, organisation/team/owner, private agent or the existing
-sole-reader built-in overlay, original run root, and initiating person. An owned
-team agent is insufficient. A background origin additionally names its durable
-automation authorization and exact local background consent revision.
-
-The team in a computer's principal is always the local `Team.id`. A computer's
-`pairingTeamId` may hold a UOA team id instead; the principal resolves it, as
-every other executor feature does, because agents, runs and the selected team
-carry the local id.
-
-The predicate validates the projection; it does not look up live membership or
-prove an automation exists. Control-plane admission must derive these fields from
-live records and validated lineage, never model arguments or a caller's visibility
-claim. The signed executor payload carries `personalAuthority` beside `args` and
-`owner`. The local dispatcher binds its run/agent/owner ids to that envelope.
-Reserved `nessie/personal-authority` metadata passes it to local code only. Detached
-session metadata retains the original proof; launch/resume rechecks the current
-local protection fence. Fresh server dispatch must still revalidate live authority.
+- `personalInferenceAuthorityDecision`: validates live facts supplied by trusted caller (server origin, issuer, stable UOA subject ref, org/team/owner, private agent or sole-reader built-in overlay, original run root, initiating person; background origin adds durable automation auth + exact local background consent revision). Team in computer principal is always local `Team.id` (`pairingTeamId` resolved if UOA id). Owned team agent is insufficient.
+- Signed payload carries `personalAuthority` beside `args`/`owner` (bound to daemon's actual locally paired API origin; malformed/foreign rejected; reserved `nessie/personal-authority` passes to local code only). Detached metadata keeps original proof; launch/resume rechecks protection fence; fresh dispatch revalidates live authority.
 
 ## One OS-account admission guard
 
-Ending a stdio-MCP session closes its transport; a launch contained in a
-Windows Job also has its process tree stopped. This teardown is not
-credential-custody evidence, and there is no personal host lease to release
-(below).
-Linux `/proc` scans treat both `ENOENT` and `ESRCH` as an enumerated process
-having exited during the scan; other read failures invalidate the table. An
-unrelated task exiting must not suppress generation-checked cancellation of
-the live visible tree, and this handling supplies no positive custody verdict.
-
-`PersonalInferenceGuard` uses the canonical owner-private
-`~/.nessie/personal-inference` directory. Every packaged daemon registers; host
-terminal/coding and custom stdio-MCP admissions register under the same exclusive
-`admission.lock`. Credentials are written only by `activate`'s callback while that
-lock remains held, after independent runtime-inventory verification and existing
-session checks. The protection fence is durable before the callback runs. A failed
-write retains it. The OS custodian compares server, issuer, stable owner subject
-and owner reference. Each explicitly connected profile retains its own organisation,
-team and background consent; one team's profile never automatically authorizes
-another team. `deactivate(profileId, clearCredentials)` clears that profile's
-credentials before removing its fence. Other connected profiles retain protection;
-failed deletion retains it. Guard version 2 records the activating process's
-PID/kernel generation before its callback can obtain or read credentials.
-Restarted credential runtimes register before reading tokens. Removing the last
-profile also requires positive absence or PID reuse for every recorded credential
-runtime; unreadable/live owners retain the fence. A process cannot release its own
-live credential claim. The final controller must never parse credential bytes:
-POSIX credential CAS reads prior bytes in JS and therefore runs only inside a
-registered process whose exit is independently proven. Unlinking files or aborting
-fetch cannot erase strings retained in a live heap. A missing guard beside a profiles directory fails closed.
-
-Admission publishes a fully written, synced, secured process-generation claim
-through an atomic hard link. A crash before publication leaves a nonblocking draft;
-a crash afterwards leaves a reclaimable PID/kernel-start/unique-token claim.
-Recovery confirms death or PID reuse and serializes recovery of that exact token,
-including recovery-owner crashes. Live or unreadable live owners are never stolen.
-Wall-clock age is not a recovery criterion. Unknown/malformed claims fail closed.
-
-Registrations carry process identity and a guard version. They are cooperative
-runtime evidence, not OS isolation or a complete independent process inventory.
-Only Nessie Computer's own runtimes and credential runtimes register.
-
-A signed-in plan and the programs agents start share the computer
-(Ondrej, 11 November 2026; the executor's `SECURITY.md`). Terminals, coding agents and custom stdio
-programs are not registered in the guard, a protected profile refuses none of
-them, and none of them refuses a sign-in or an activation. Such a program runs
-as the owner and can read the plan's token file, exactly as it can already read
-Codex's and Claude Code's own sign-ins; private run authority permits
-inference and was never credential-inaccessible host isolation. The native
-inventory taken before a plan starts counts Nessie Computer's own runtimes on
-macOS and Linux, not the programs they started. Through 1.0.40 every such
-program was refused while a profile was protected, and one that had run kept a
-plan from signing in; a record that version left is dropped at the next
-sign-in. On Windows the background service keeps plan sign-ins under its own
-account, so programs a service-run team starts can read them, for any owner of
-that computer. Live Nessie runtimes of another version still refuse a sign-in.
-Proven isolated execution is a later capability.
-
-Unpackaged development/test runtimes retain inactive behavior and are not eligible
-credential holders. Independent activation verification must reject such a live
-participant rather than pretending it is a protected packaged runtime.
+- `PersonalInferenceGuard` (`~/.nessie/personal-inference`, `admission.lock`): packaged daemons register; `activate`'s callback writes credentials only under held lock after independent runtime-inventory verification + session checks (fence durable pre-callback; failed write retains fence). OS custodian matches server, issuer, stable subject, owner ref; each profile keeps its own org/team/background consent (no cross-team spillover).
+- Guard v2 records activating PID/kernel generation before callback reads creds. Restarted credential runtimes register pre-read. `deactivate(profileId, clearCredentials)` clears creds before removing fence (failed delete retains). Removing last profile requires positive absence/PID reuse of every recorded credential runtime (final controller never parses cred bytes; missing guard beside profiles dir fails closed).
+- Claims publish via atomic hard link (PID/kernel-start/unique-token; recovery proves death/PID reuse — never wall-clock age; live/unreadable never stolen). Unpackaged dev/test runtimes stay inactive and are rejected by activation verification.
+- **Shared OS account:** terminals, coding agents, and custom stdio MCP programs do *not* register and are not refused by protected profiles (they run as OS owner and can read token files like Codex/Claude Code sign-ins; Windows service keeps plan sign-ins under service account).
+- Native inventory counts Nessie Computer's own runtimes only (other-version Nessie runtimes still refuse sign-in). Linux `/proc` treats `ENOENT`/`ESRCH` as exited (other errors invalidate table).
 
 ## Protected files and exports
 
-`personal-inference-paths.ts` is the one exclusion policy. It resolves real parents,
-including aliases and missing destination tails. Workspace grants cannot overlap
-the canonical protected subtree in either direction. Existing reads and writes
-recheck the root; an old HOME-sized grant is refused. Sandbox snapshots, guest
-copies and DeepTest source snapshots reuse that same workspace admission. No
-provider credential is placed in a COW copy or a product file result.
+`personal-inference-paths.ts` is the sole exclusion policy (resolves real parents, aliases, missing tails). Workspace grants cannot overlap protected subtree in either direction (old HOME-sized grants refused). Sandbox snapshots, guest copies, and DeepTest source snapshots reuse this admission; no creds in COW copies or file results.
 
 ## Prerequisites before authentication
 
-There is deliberately no production default for `verifyRuntimeInventory`.
-Authentication is not allowed to substitute the registry itself or a constant
-successful verdict. It must independently account for old/unmanaged daemons and
-detached host sessions and establish their compatible executable/runtime identity.
-
-Windows SYSTEM/service connections cannot select a separate guard by their own
-HOME. Authentication must prove the interactive-user connection context and
-account for privileged service participants against that same protection scope;
-unknown context blocks activation. Service-pipe OAuth token transport is forbidden.
-
-The next tranche must supply that verifier/context boundary, fresh server authority
-projections, scoped profile lifecycle and source-aware backend before any credential
-write becomes reachable. Cloud disclosure/region policy, billing and unknown-usage
-settlement remain separate required consumers of the source contract.
-
-The standalone executor ChatGPT backend uses only the documented public SIWC
-catalogue and Responses endpoints through a mandatory scoped auth consumer.
-Its composed backend keeps local and cloud discovery independent and dispatches
-only to the explicit source. Production composition remains local-only until
-the verified auth consumer and source-aware server resource admission are wired.
-Provider wire details and fixture evidence are in
-[ChatGPT backend verification](../testing/executor-chatgpt-backend.md).
-
-Focused authority regression invocation and the limits of its evidence are in
-[personal inference tests](../testing/executor-personal-inference.md).
-The staged OAuth and explicit companion host-delegation contract is documented
-in [personal inference auth](../executor-protocol/personal-inference-auth.md);
-its pending activation prerequisites remain mandatory.
-
-
-A signed private-authority projection is also bound to the daemon's actual
-locally paired API origin before command dispatch. Another pairing cannot
-nominate the protected origin merely by signing matching owner/subject fields.
-Missing legacy metadata still follows the guard's inactive/protected decision;
-malformed or foreign authority is rejected whenever it is supplied.
+- No production default for `verifyRuntimeInventory` (must independently verify unmanaged daemons + detached hosts; never substitute registry or constant true).
+- Windows SYSTEM/service connections must prove interactive-user context + account for privileged service participants against same guard scope (unknown blocks activation; service-pipe OAuth token transport forbidden).
+- Standalone ChatGPT backend uses documented SIWC catalogue + Responses endpoints via mandatory scoped auth consumer (local/cloud discovery independent; production remains local-only until wired).
+- Packaged Linux/macOS/Windows controllers require kernel process generation, native creator, current guard version, complete compatible inventory (Windows adds service-owned stable machine epoch; macOS requires Developer ID provenance; user-state refs cannot replace service authority).
 
 ### Original personal inference reservations
 
-The trusted dispatcher projects only the current physical run ID onto an inherited
-private authority. Source, owner, root, binding and natural capacities stay pinned.
-It commits the deterministic root reservation and immutable delegation snapshot
-with the sealed attempt before queue delivery. Main ChatGPT calls omit the unsupported
-output limit; an explicitly smaller required ceiling refuses before dispatch.
-Interrupted published calls retain unknown usage without approximate settlement.
-A purpose-bound authenticated accepted receipt may settle its original reservation
-after cancellation or connection renewal, without reviving a run, admitting new
-work or replaying a provider request. This sink does not grant claim/frame authority.
-Caller wiring and signed integration remain required before activation.
+- Trusted dispatcher projects physical run ID onto inherited private authority (keeps source/owner/root/binding/capacities pinned); commits deterministic root reservation + immutable delegation snapshot with sealed attempt pre-delivery. Main ChatGPT calls omit unsupported output limit (smaller required ceiling refuses pre-POST).
+- **Receipts & termination:** two distinct monotonic timestamps on original attempt — transport release and confirmed provider termination. False receipt releases cloud transport slot keeping usage unknown; later true receipt marks provider proof on original attempt only (never releases newer call or invents tokens). Physical false receipts keep uncertain slots. Poll/admission projections carry exact cloud source generation/consent (weights-only poll cannot claim cloud work).
+- **Verified nonacceptance:** distinct from local `acceptedAt` (pre-POST). Closed evidence only for typed pre-POST refusal or structured HTTP 400/401/403/429 (signed error receipt w/ no output/usage marks original reservation unused). Invalid envelopes, 5xx/timeouts, incomplete streams, cancellation stay unknown.
+- **Accept ACK gate:** provider POST requires durable server accept ACK first (delayed/failed/fenced/lost ACK = no POST; may emit pre-dispatch nonacceptance). Recovery locks original root/physical run/attempt to serialize with acceptance: accepted keeps unknown liability; never-accepted irreversibly closes lease + dispatch authority before releasing unused reservation + exact cloud transport slot.
+- **Epoch fencing:** physical-weights can consume completed receipt post-reconnect; ChatGPT keeps exact admitted host epoch even on completed-receipt path. Result provider type includes `executor/chatgpt` (does not register deployment connector or route to paid).
+- **`personalInputAuthority`:** content-free projection from sealed input + consumed-source sink (request digest + per-component digest/adapter/source refs, never prompt/profile/creds).
+- Poll + acceptance revalidate it plus current generation/consent, private binding/owner grant, model/capacities, original root, claim fence, and live selected-team settings/entitlements/cloud policy pre-decryption and pre-ACK. Live msg/doc/skill/Goal refs + owner-only private authors rechecked for OpenAI recipient.
+- **Custody & recovery:** personal result receipts stay in encrypted protected storage until exact ACK (physical cache expiry/8-row limit don't discard). `PersonalReceiptTransport` + `reconcileReceipts()` submit original receipts while stopped/paused (no replay/claim). Read-only `/api/local-inference/daemon/receipts/status` authenticates original recovery receipt via historical result authority and returns `{acknowledged:true,resultDigest:string|null}` only.
 
-Cloud termination receipts record two distinct monotonic timestamps on the
-original attempt: transport release and positively confirmed provider termination.
-A false receipt releases cloud transport capacity while provider usage stays
-unknown. A later true receipt adds provider proof only to that original attempt;
-it cannot release a newer call using the same task admission. Neither timestamp
-invents token usage or settles a root reservation. Physical false receipts still
-retain uncertain slots. Poll and admission projections carry exact cloud source
-generation/consent; a weights-only poll cannot claim cloud work.
+## Deployment omission boundaries
 
-Verified nonacceptance is separate from local `acceptedAt`: that local timestamp
-precedes provider submission. The trusted backend emits closed evidence only for
-a typed pre-POST refusal or a structured HTTP 400/401/403/429 rejection. The signed
-error receipt has no generated output or usage. Its original reservation becomes
-unused; this releases liability rather than estimating tokens. Invalid envelopes,
-5xx/timeouts, incomplete streams and cancellation remain unknown. A provider
-termination timestamp alone never releases unknown token liability.
+- **Titles:** send txn captures source omission (stable sender ref, locks custom agent/private built-in grant against Save; missing sender/grant defers; legacy null omits). Monotonic — later model change cannot clear.
+- **Judgement:** 1:1 checks captured source + private model pre-window (structural reply/card routing continues).
+- **Memory & portraits:** extraction omitted for personal runs; consolidation/extraction check thread for captured personal source before reading transcript/deployment clients (passes original run ID separately from synthetic accounting origin). Admitted personal built-in contexts expose no deployment model/memory-capture clients. Requested save/search & portrait refuse pre-client; unsupported mandatory reviewers keep human gate.
+- **Embeddings:** recall + message embeddings omit personal runs (monotonically stamped under Save lock; auto memory capture reads txn's stamped decision; sweep/backfill check admission pre-text; public non-DM channels eligible).
 
-Optional deployment consumers have separate omission boundaries. Conversation
-titles capture source omission inside the send transaction, using the stable
-sender reference independently of an optional UOA billing session. Custom agent
-and existing private builtin grant row locks fence that capture against Save.
-Missing sender or builtin grant defers optional title work; legacy jobs without
-captured source also omit it. A later model selection cannot remove captured
-omission. Eligible jobs still check the current private model and captured
-personal runs before reading title input. One-on-one judgement checks captured source and the owner's
-private model before loading a private window; structural reply/card routing
-continues. Completion memory extraction is omitted for personal runs, and queued
-consolidation/extraction first check the actual thread for any captured personal
-source, including when their current run is deployment funded, then recheck the
-original source run before reading transcript
-or invoking deployment judge, utility, capture or embeddings clients. Extraction
-receives that original run ID separately from its synthetic accounting origin.
-Missing original source refuses optional extraction. Admitted personal builtin
-contexts expose neither deployment model clients nor memory capture clients.
-Automatic recall and reply embedding enqueue omit personal runs; requested
-memory save/search and portrait generation refuse actionably before raw client
-access. Unsupported mandatory reviewers retain the human approval gate. The
-shared sweep/backfill embedding pipeline remains separate source admission work;
-this omission boundary does not establish its safety or enable activation.
-Compaction and other requested capabilities still require source-aware support.
+## Surfaces, private creation & generation guards
 
-Personal provider dispatch requires a durable successful server accept ACK first.
-A delayed ACK keeps POST blocked; a failed, fenced or lost ACK starts no POST and
-can produce signed pre-dispatch nonacceptance. The physical weights host retains
-its separate acceptance behavior. On worker interruption, original root/physical
-run/attempt locks serialize recovery with acceptance. Accepted attempts retain
-unknown liability. A never-accepted attempt first irreversibly closes its lease
-and dispatch authority under those locks, then releases only its original unused
-reservation and exact cloud transport slot. A concurrent accept therefore wins
-with unknown liability or loses to a closed attempt; it cannot submit after
-unused settlement. Actual database fixtures hold both lock orders.
+- Public host reads expose closed role (`local_weights` | `chatgpt`), computer label, nullable profile/team refs (ChatGPT scoped to selected team; local weights own-host list). Global PA/Designer availability resolves caller's sole-reader grant in selected-team DM.
+- **Private custom creation:** `POST /api/v1/agents` with `visibility: private` + `executorModelSelection: {hostId, modelName, manifestDigest}` (no provider/model/non-null subscription fields; prepares + activates atomically with agent + home; omits avatar/style/paid catalogue). `GET /api/v1/agents/models?scope=private_create` reads own selected-team observations + cached valid subscription metadata (no Ledger/billing needed; exclusive of existing-agent scope; never auto-selects connected plan).
+- UI: Connected accounts → Your AI plans; Computer → AI models (disconnect withdraws agent access only; tells owner to sign out locally). Private PA/Designer drawer shows owner's funding only (shared channel uses shared definition). Usage links point to ChatGPT settings (no quota estimate). Missing model warns with source label (never raw profile namespace).
+- **Generation guard:** computer/catalogue/availability/funding reads bind to admitted team content generation; retirement cancels reads + clears state synchronously; late responses verify initiating generation before cache write.
 
-A physical-weights dispatch can consume its exact already-completed receipt
-after the host reconnects, with current owner, binding and policy checks intact.
-An unfinished old-epoch request cannot generate again. Personal ChatGPT dispatch
-keeps its exact admitted host epoch, including on this completed-receipt path.
+## Unattended background consent & automation grants
 
-Runtime invocation/result provider types include the actual `executor/chatgpt`
-source. This structural result identifier does not register a deployment model
-connector and cannot turn a missing personal admission into a paid route.
-
-Queued personal attempts retain `personalInputAuthority`, a bounded, content-free
-projection issued from the sealed provider input and additive consumed-source
-sink. It binds the original request digest and each ordered wire component's
-digest/adapter/source receipts. Compaction retains inherited source receipts.
-The projection contains scope/author/version references and hashes, never prompt
-text, identity profiles or credentials. This retention alone grants no admission;
-queued poll and durable acceptance must independently revalidate it before
-opening request bytes. Historical settlement authority stays separate.
-
-Cloud claim and acceptance consume the retained proof through independent live
-admission, before decryption/lease and before the successful ACK that permits a
-provider POST. Current resource generation/consent, private binding/owner grant,
-source/model/capacities, original private root, current physical claim fence and
-fresh selected-team settings/entitlements/cloud hosting policy are mandatory.
-Controller capture retains exact Goal and inherited source receipts for main,
-worker, utility, reviewer and compaction calls; missing capture refuses actionably.
-Live message/document/skill/Goal references and owner-only private authors are
-rechecked for the actual OpenAI recipient. Receipt-only authentication never
-admits these source reads or new work. Accepted revocation retains unknown
-original liability; never-accepted interruption closes dispatch before unused.
-
-Public host reads expose the closed role (`local_weights` or `chatgpt`), product
-computer label, and nullable stable profile/team references. ChatGPT rows are
-scoped to the authenticated caller's selected team; local weights retain their
-existing own-host list. Global PA/Designer availability admits the caller
-through their own selected-team agent DM, as the conversation list does, and
-resolves only that caller's exact private grant, then checks current source,
-resource, model, principal and cloud policy. Optional `inference` detail exposes
-source/provider/model and the owned executor computer doorway only to its exact
-custodian. Availability is an eligibility projection, never a substitute for the
-queued admission or independent native runtime activation proof.
-
-
-Private custom creation uses `POST /api/v1/agents` with `visibility: private` and
-`executorModelSelection: {hostId, modelName, manifestDigest}`. Provider, model
-and non-null subscription fields cannot accompany that selection. The API
-prepares the current owned observation and activates it in the same transaction
-as the agent and private home. Failure publishes none of them. This path omits
-optional deployment avatar/style work and never queries the paid catalogue.
-`GET /api/v1/agents/models?scope=private_create` reads only the actual human's
-selected-team executor observations and already cached own subscription model
-metadata before an agent exists; it needs no Ledger
-catalogue or UOA billing session. Existing-agent and draft scopes are exclusive.
-The home remains the private agent chat and the doorway is its model chooser.
-
-The draft subscription arm only reads the existing bounded metadata cache after
-revalidating the linked account's current owner/status/credential epoch. Cache
-absence or expiry omits those rows without vault access or provider discovery.
-The ordinary model catalogue remains the existing route for deployment/default
-and uncached subscription choices; the free executor arm is independent of it.
-
-The existing New agent form chooses this draft scope from its one reducer and
-offers the private catalogue as soon as it arrives, even if the ordinary
-catalogue fails. Changing the audience to the team removes executor choices;
-returning to private preserves the explicit model selection in the draft.
-Create sends the observed host/model/digest selection directly, with no
-preliminary Ledger selection or separate activation request. A connected plan
-is never automatically selected as the default.
-
-ChatGPT connections live in Connected accounts → Your AI plans, with an
-in-context computer doorway beside the model choice and private conversation
-composer. Computer → AI models reuses the same host status and repair controls,
-parameterized by the explicit source role. Cloud controls name ChatGPT and
-the actual computer; Ollama controls retain their local-only words. A control
-plane disconnect withdraws agent access and directs the owner to sign out on
-the computer to remove local provider credentials. It does not claim a browser
-request erased local credentials.
-
-The private PA/Designer drawer reads the owner's current funding projection
-before naming its model. A shared channel uses the shared agent definition;
-its model chip and readiness never borrow the reader's private plan choice.
-Usage links point to ChatGPT's usage settings and display no estimated quota.
-
-Computer, catalogue, availability and private funding reads require an admitted
-team content generation. Retirement stops reads (including manual retries) and
-clears their presentation synchronously. Every result also checks the initiating
-generation before reaching cache, so a late response from a prior API origin,
-account, organisation or team cannot paint after a switch. Reauthentication of
-the same identity still gets a fresh generation. Server scope remains authority.
-
-A missing personal model offers repair in Connected accounts, not organisation
-model administration. Its warning uses the source label and never renders the
-opaque profile namespace from the stored model identifier.
-The shared model label also names the personal plan on About. Unsupported stored
-`none` effort stays visible with a localized repair message and blocks saving;
-the picker never changes it silently or offers it for ChatGPT. Supported effort
-choices include `max`. Shared agent configuration is not changed by private funding.
-
-Optional message embeddings retain server-derived per-message source admission.
-Send and completion producers stamp it under the same agent model Save lock;
-private PA/Designer choices resolve the channel's exact sole-reader grant before
-first-use input is loaded. Explicit executor choices and earlier personal run
-provenance omit deployment embeddings. Omission is monotonic in storage and
-cannot be cleared by changing a later model, channel choice or backfill payload.
-Other private Ledger and subscription routes keep ordinary embedding behavior.
-Public channels with no DM key remain eligible; the shared source predicate is a
-total boolean so its negation also admits ordinary queued writes and sweeps.
-Historical null admission is classified from metadata before text reads. Missing
-structural home authority refuses optional embedding. Sweep selects identifiers,
-then source admission precedes content loading; backfill and delayed jobs use the
-same gate. No omitted content is sent to the deployment embedding client.
-
-The send's source stamp also governs post-commit automatic memory capture, whose
-extraction and embedding clients use deployment inference. The producer updates
-its returned message metadata from the transaction's admission decision; the
-original Prisma create result still has the default source before that stamp.
-Private or unresolved messages omit capture before reading those clients. This
-shared delivery path covers typed sends, conversation opening and voice handoff.
-Later model changes cannot widen the send's recorded source decision.
-
-
-Personal result receipts remain in encrypted protected storage until exact result
-ACK; the physical cache's expiry and eight-row limit do not discard cloud work.
-Cloud origin admission is bounded before durable acceptance/provider dispatch;
-the custody producer retains original host/parent epochs, key fingerprint and
-immutable attempt/source/fences without prompt or token bytes. It must provide
-exclusive journal writer authority or process-safe serialization. Unknown writes
-and deletes force an independent protected reload before further mutation.
-`PersonalReceiptTransport` retains that admission and submits original-purpose
-HTTPS result/termination receipts when current live transport fails. The Loop's
-`reconcileReceipts()` is available while stopped or paused and never claims or
-replays provider work. Native custody/producer composition remains a separate
-activation requirement; availability of the callbacks is not readiness proof.
-
-Explicit effort is a constraint even when the thinking display is disabled.
-The current verified ChatGPT model supports low, medium, high, xhigh and max.
-An explicit none is refused before inference credentials or provider POST; it
-must not disappear into an omitted effort and a provider default. An operational
-caller with no explicit effort remains distinct from a user selecting none.
-
-Local unattended consent is advertised as `personalBackgroundConsentRevision` on the exact observed ChatGPT model/source. Absent or null denies unattended inference; a positive revision must equal the automation grant's retained local background revision. It is independent of the account's cloud disclosure consent revision. This observation alone never grants an automation: explicit durable owner authorization for that exact automation and source is also required.
-
-Personal results and terminations always pass through original signed receipt custody before encrypted journal/termination intent deletion, including live sessions. The read-only `/api/local-inference/daemon/receipts/status` authenticates a typed original recovery receipt using historical result authority and returns only `{acknowledged:true,resultDigest:string|null}` from that exact stored attempt. It neither settles the recovery body nor reads prompt/result bytes, admits work, renews a profile or dispatches inference. Retained origins whose live ACK lost local custody state recover automatically from this server proof and resubmit their exact original termination; no usage or provider-stop proof is invented.
-
-Per-automation product grants are explicit owner actions at `POST /api/v1/workflows/triggers/:triggerId/personal-inference-authorization` with `{authorize, expectedRevision}`. Grants bind the current private scheduled trigger definition, exact owner/team/principal, observed source/model/binding and local background consent. Revocation increments the retained revision and removes the grant. No creator identity, admin status or model-authored tool call grants permission. Unattended inference is default-deny and requires both current local consent and the exact owner grant at dispatch and acceptance. The grant control lives on the existing saved private automation detail page
-as one switch named for the agent. Pressed while local background consent is
-still missing, it waits — the status is read again every five seconds and the
-page says “Waiting for you to allow it on Studio Mac” with the computer's name —
-and makes the same explicit grant once the computer agrees; there is no
-separate check-again step. A grant stays per automation; the switch never
-grants an agent's other scheduled tasks.
-
-The automation grant action belongs to the trigger lifecycle registrar. Malformed
-retained principal/source/inventory metadata refuses with the same actionable
-authority response; it never becomes a default provider or an inferred grant.
-
-Automation grant production and consumption share one definition digest and
-metadata reader. The reader compares exact owner/principal, automation revision,
-source/generation/consent, binding/model and root target. Acceptance may retain
-the trigger row lock while checking the current grant. The reader grants no
-native consent and cannot turn a trigger's creator into an authorizing owner.
-
-Worker resolution and signed queued claim/accept now read that grant for a
-scheduled private root. The retained origin includes the exact grant revision;
-editing or regranting cannot silently replace an admitted origin. Acceptance
-retains the trigger row lock in its existing root/run/source transaction so
-revocation cannot race it into spending on stale permission. Missing local
-background consent still denies every background call. Native consent controls and the in-context owner authorization UI are implemented.
-Withdrawal fences active background admission and future dispatch. Re-enabling
-local consent increments its revision and requires a fresh automation grant;
-foreground use remains available. See [platform evidence](../testing/executor-chatgpt-platform-implementation.md).
-
-Personal inference exposes one public domain facade in team-admin. Original
-interruption settlement lives there for API and worker consumers: it retains
-accepted unknown liability and only releases never-accepted work after closing
-its dispatch authority. Reuse this implementation for grant revocation; do not
-import worker internals into API or invent zero usage to release a request.
-
-Grant publication completes before reconciling original automation attempts, so
-the writer never acquires run locks while holding its agent and trigger locks.
-Revoked, replaced or edited grants stop the addressed background attempts and
-publish the existing transport wake. The retained grant revision is also read by
-each replica's reconnect/periodic reconciliation, covering a crash or lost wake
-after publication. Reconciliation reads the current host's exact model and
-background revision under the same resource/host ordering as acceptance; an
-origin's retained revision is never substituted for live local permission.
-Acceptance and reconciliation retain original root/run locks;
-accepted calls keep unknown liability until a real original receipt arrives.
-This does not stop interactive requests or fabricate provider termination.
-
-Local background permission has its own positive revision, compared against
-the current native publication; it is independent of account generation and
-cloud disclosure consent. Withdrawal/re-enabling must advance that revision,
-so an old automation grant cannot regain authority or invalidate interactive
-model selections. The credential actor advertises the guard's source-bound local
-revision, checks it before leasing inference access and observes withdrawal on
-active background leases. Foreground requests retain their existing source.
-New background receipt origins require current local permission; historical
-original receipts remain recoverable after withdrawal. The native owner action
-uses the same admission lock and independent inventory as activation. The local console and per-automation UI are implemented. Installed Linux mock
-verification covers withdrawal, fresh authorization and preserved foreground use;
-signed Windows/macOS installed activation remains separately gated.
-
-The automation status read is shared with the grant writer's private-target and
-live-source checks. `GET /api/v1/workflows/triggers/:triggerId/personal-inference-authorization`
-returns only eligibility, current permission state and revision; it cannot issue
-a grant or expose the source principal, provider registration or task prompt.
-The existing trigger detail owns its Allow/Turn off controls, reached from the
-agent's Triggers rows. A member may read their own private scheduled target
-through that same detail reader; source ownership and selected-team entitlement
-remain required, without organization administration rights or an admin override.
-
-Packaged Linux, macOS and Windows controllers use the same native inventory
-handoff. The Windows reply additionally requires a service-owned stable machine
-epoch; every platform requires its exact kernel process generation, native
-creator, current guard version and complete compatible inventory before key
-creation or access. macOS unsigned candidates cannot satisfy Developer ID
-provenance. Windows user-state references cannot replace service machine
-authority. Enabling the controller path does not declare an installed package
-compatible: old or unproven alternate consumers keep activation unavailable.
-
+- Local unattended consent rides observed model as `personalBackgroundConsentRevision` (independent of account generation and cloud disclosure consent; absent/null denies background). Re-enabling increments revision requiring fresh automation grant (foreground unaffected). Credential actor checks revision pre-lease and observes active-lease withdrawal.
+- Per-automation grant: `GET|POST /api/v1/workflows/triggers/:triggerId/personal-inference-authorization` (`POST` `{authorize, expectedRevision}`), binding trigger digest, owner/team/principal, source/model/binding, and local consent (revoke bumps revision + drops grant). Default-deny; creator/admin/model calls never grant.
+- UI switch waits (5 s poll) if local consent missing ("Waiting for you to allow it on {computer}"), then grants automatically.
+- Acceptance retains trigger row lock in root/run/source txn (prevents revocation race). Grant publication finishes *before* reconciling original attempts (never holds run locks under agent/trigger locks); revoked/replaced/edited grants stop addressed background attempts via team-admin domain facade (API never imports worker internals) + transport wake + periodic replica reconciliation.
 
 ### Original human proof at admission
 
-A personal source validates three separate original authorizations: the paired
-executor or delegated host, the editor who selected the binding, and the person
-who authorized the run. A later login or the host owner's proof cannot replace
-any of them. Binding selection stores the complete original UOA identity reference
-once; legacy bindings without that reference require a new explicit selection.
-Run admission reads the immutable original captured by the central run enqueue.
-
-The application prepares opaque, process-local receipts before opening a protected
-transaction. Under source and policy locks it consumes those exact receipts and
-rechecks scope, custody, epochs, keys and immutable source references without
-network calls. Executor source locks precede agent policy, root and resource locks
-across selection, Save, private creation and attempt acceptance. Missing admission
-dependencies, revoked proof and upstream outages
-hold new work. An unavailable check preserves the queued run or attempt for retry;
-it does not revoke the source, decrypt input or close the original reservation.
-Existing historical receipt settlement remains bounded to its
-original attempt and cannot authorize another operation. Unbound local membership
-continues through its canonical local authority.
-
-Personal host custody references the stable local user identifier rather than a
-mirrored organization membership. UOA-bound installations need no local membership
-row to establish custody; live UOA authorization remains required.
+- Personal source validates 3 distinct original authorizations: paired executor/delegated host, binding editor, and run authorizer (later login or host owner cannot replace any). Binding selection stores complete original UOA identity ref once (legacy missing ref requires re-selection); run admission uses immutable original from central run enqueue.
+- Prepare opaque process-local receipts pre-txn; consume under locks (no network calls). Lock order: **executor source → agent policy → root → resource**.
+- Missing deps/revoked proof/outages hold new work (`unavailable` preserves queued run/attempt for retry without revoking, decrypting, or closing reservation). Host custody uses stable local user ID (no mirrored `OrganizationMember` needed for UOA-bound installs; live UOA auth required). Unbound local keeps canonical local authority.

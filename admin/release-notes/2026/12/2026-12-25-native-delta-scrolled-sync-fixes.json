@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Tighter scrolled-history and attachment delta sync on mobile",
+  "changes": [
+    "Scrolled Clients inbox pages and earlier chat history pages on iOS and Android now reconcile insertions, deletions, and overlapping rows cleanly on refresh.",
+    "In-place attachment and reaction updates now advance thread delta timestamps, and Android delta patches handle fields cleared to null without falling back to a full reload."
+  ]
+}

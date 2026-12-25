@@ -2,7 +2,7 @@
 
 Status: **built — Phases 0 to 5 landed on the integration branch, 2026-09-16.**
 What each requirement became, and the four things that did not land, are in
-[delivery-audit.md](delivery-audit.md). The invariants now live in
+delivery-audit.md. The invariants now live in
 [`docs/standards/spreadsheets.md`](../../standards/spreadsheets.md), which is
 the file to read before changing any of this; this directory stays as the
 record of how it was decided. Written 2026-09-15 for Ondrej; reworked the same
@@ -15,7 +15,7 @@ turn and says why.
 
 - [overview.md](overview.md) (this file) — goal, the ten decisions,
   architecture, phase table, ownership map, settled decisions, unknowns.
-- [library-assessment.md](library-assessment.md) — what IronCalc is and is
+- library-assessment.md — what IronCalc is and is
   not, verified against its source and a live probe of the Node binding.
 - [storage-and-concurrency.md](storage-and-concurrency.md) — canonical model,
   journal, sequencing, snapshots and versions, engine upgrades, import and
@@ -26,19 +26,19 @@ turn and says why.
   client ordering rules.
 - [agent-tools.md](agent-tools.md) — the builtin `sheet_*` and MCP
   `nessie_sheet_*` surface.
-- [admin-ui.md](admin-ui.md) — navigation (Rule zero), embedding, theme,
+- admin-ui.md — navigation (Rule zero), embedding, theme,
   phone.
-- [phases.md](phases.md) — waves, exclusive path ownership, acceptance
+- phases.md — waves, exclusive path ownership, acceptance
   criteria, tests.
 - [decisions.md](decisions.md) — the Phase 0 spike record: measured engine
   facts, the corrections they force on this plan, and the owner's calls, plus
   the Phase 2 and Phase 3b corrections measured while building.
-- [delivery-audit.md](delivery-audit.md) — every requirement, where it landed,
+- delivery-audit.md — every requirement, where it landed,
   and the four things that did not.
 - [spike-b-xlsx.md](spike-b-xlsx.md) — xlsx and CSV fidelity measurements.
-- [spike-cd-render-touch.md](spike-cd-render-touch.md) — the admin render
+- spike-cd-render-touch.md — the admin render
   and phone-touch spikes.
-- [phase-3a-ui.md](phase-3a-ui.md) — the admin UI shell as built: its
+- phase-3a-ui.md — the admin UI shell as built: its
   screenshots, its bundle numbers, the departures from `admin-ui.md` and what
   each one was measured against.
 

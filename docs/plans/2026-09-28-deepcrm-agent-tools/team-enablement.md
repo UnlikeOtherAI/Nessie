@@ -1,6 +1,6 @@
 # Team enablement — one switch, the Clients CRM choice
 
-Requirement 6. Decisions D3 (the sync identity), D9 of the [overview](overview.md).
+Requirement 6. Decisions D3 (the sync identity), D9 of the overview.
 
 ## The switch
 

@@ -732,7 +732,7 @@ A fixture is never a live provider pass. The first live pass is Ondrej's own
 Page and Instagram account through a Meta app in Standard access: connect,
 receive on both, reply on both, an echo from Meta Business Suite, an unsent
 Instagram message, a revoked token, and the error numbers of §3. It is
-recorded in [the implementation record](implementation.md) when it happens.
+recorded in the implementation record when it happens.
 
 ## 12. Deliberately not in this change
 
