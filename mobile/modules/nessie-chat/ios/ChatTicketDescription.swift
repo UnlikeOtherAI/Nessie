@@ -152,6 +152,7 @@ private struct TicketDescriptionEditor: UIViewRepresentable {
   }
 
   func updateUIView(_ view: Editor, context: Context) {
+    view.followTextSize(context.environment.dynamicTypeSize)
     view.change = { text = $0 }
     view.pasteImage = pasteImage
     view.isEditable = isEnabled

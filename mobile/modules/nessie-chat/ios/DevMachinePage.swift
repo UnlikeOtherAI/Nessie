@@ -13,6 +13,7 @@ struct DevMachinePage: View {
   @State private var canPause = false
   @State private var pausePending = false
   @State private var pauseFailed = false
+  @State private var leases: [ChatValue] = []
 
   private var pausePath: String { "/api/v1/executors/" + ClientsLink.segment(machineID) + "/dev-pause" }
 
@@ -40,6 +41,7 @@ struct DevMachinePage: View {
           .onChange(of: machine) { _, next in adopt(next) }
           paused(machine)
           if pauseFailed { Section { DevNote(text: devText("pauseAll.failed"), tone: .danger) } }
+          DevMachineLeases(api: api, leases: $leases)
           DevMachineAvailability(api: api, machine: machine) { revision += 1 }
         } else {
           Section { Text(devText("monitor.notFound")) }
@@ -47,6 +49,10 @@ struct DevMachinePage: View {
       }
     }
     .refreshable { revision += 1 }
+    .task(id: revision) {
+      let next = await DevMachineLeases.read(api, machineID: machineID)
+      if !Task.isCancelled, api.isActive { leases = next }
+    }
     .navigationTitle(title.isEmpty ? devText("machines.columns.machine") : title)
     .toolbar {
       if canPause {

@@ -31,8 +31,8 @@ type ExecutorRunLauncherDialogProps = {
 }
 
 type OperationOption = {
-  description: string
-  label: string
+  /** Its name and its sentence are `launcher.<id>` in the person's language. */
+  id: string
   operationKeys: ImplementedExecutorOperationKey[]
   value: string
 }
@@ -41,44 +41,37 @@ type OperationOption = {
 // never infers a related privilege just because the user permitted a draft.
 const operationOptions: OperationOption[] = [
   {
-    description: 'The agent sees the names of the files in the folders this computer shares.',
-    label: 'List workspace files',
+    id: 'listFiles',
     operationKeys: ['file.list'],
     value: 'file.list',
   },
   {
-    description: 'The agent reads one file from the folders this computer shares.',
-    label: 'Read a workspace file',
+    id: 'readFile',
     operationKeys: ['file.read'],
     value: 'file.read',
   },
   {
-    description: 'The agent writes in a separate copy of the folder; the original files stay as they are.',
-    label: 'Write a draft copy',
+    id: 'writeDraft',
     operationKeys: ['file.write'],
     value: 'file.write',
   },
   {
-    description: 'The agent writes in a separate copy and lists what it changed for you to review. Nothing reaches the original files until you apply it.',
-    label: 'Write and review a draft copy',
+    id: 'reviewDraft',
     operationKeys: ['file.write', 'workspace.review'],
     value: 'file.write+workspace.review',
   },
   {
-    description: 'The agent opens one site the computer’s owner allowed, reads it, and clicks and types in it. Check the site with the owner first: the list of allowed sites stays on the computer.',
-    label: 'Act in an approved site',
+    id: 'site',
     operationKeys: ['browser.open', 'browser.observe', 'browser.act', 'sandbox.stop'],
     value: 'browser.open+browser.observe+browser.act+sandbox.stop',
   },
   {
-    description: 'The agent runs one of the programs this computer allows, in a separate copy of the folder, and lists what changed for you to review before anything is applied.',
-    label: 'Run and review a workspace command',
+    id: 'command',
     operationKeys: ['command.run', 'workspace.review', 'sandbox.stop'],
     value: 'command.run+workspace.review+sandbox.stop',
   },
   {
-    description: 'The agent starts one Codex task in a separate copy on the computer. Its sign-in stays on the computer; Nessie sees only how the task is going and what it changed, never what it printed.',
-    label: 'Work in a managed Codex session',
+    id: 'codex',
     operationKeys: ['coding.launch', 'coding.observe', 'workspace.review', 'sandbox.stop'],
     value: 'coding.launch+coding.observe+workspace.review+sandbox.stop',
   },
@@ -86,8 +79,7 @@ const operationOptions: OperationOption[] = [
     // The pair is a transport onto whatever programs the reviewed policy
     // names. The dialog never learns those names: candidates are opaque, so
     // the copy says what the owner decided rather than what is installed.
-    description: 'Programs this computer’s owner enabled in its local configuration — for example a local browser or a coding agent. The agent sees each program’s own tools.',
-    label: 'Local apps on this computer',
+    id: 'localApps',
     operationKeys: ['mcp.tools', 'mcp.call'],
     value: 'mcp.tools+mcp.call',
   },
@@ -124,6 +116,7 @@ export const ExecutorRunLauncherDialog = ({
   const launch = useLaunchExecutorRun()
   const { t } = useTranslation('common')
   const { t: triggerText } = useTranslation('triggers')
+  const { t: computerText } = useTranslation('executors')
   const firstAgent = repositoryAgentId ?? agents[0]?.id ?? ''
   const instruction = repositoryAgentId ? triggerText('repository.launch') : initialContent
   const [agentId, setAgentId] = useState('')
@@ -241,10 +234,14 @@ export const ExecutorRunLauncherDialog = ({
             value={operationValue}
           >
             {operationOptions.map((option) => (
-              <option key={option.value} value={option.value}>{option.label}</option>
+              <option key={option.value} value={option.value}>
+                  {computerText(`launcher.${option.id}.label`)}
+                </option>
             ))}
           </select>
-          <span className="text-xs leading-5 text-[var(--tx3)]">{selectedOperation?.description}</span>
+          <span className="text-xs leading-5 text-[var(--tx3)]">
+            {selectedOperation ? computerText(`launcher.${selectedOperation.id}.description`) : null}
+          </span>
         </label>
 
         <fieldset className="grid gap-2">

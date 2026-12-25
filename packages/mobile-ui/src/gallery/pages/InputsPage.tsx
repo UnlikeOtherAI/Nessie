@@ -5,6 +5,7 @@ import {
   NessieRichTextBar, NessieRichTextEditor, useNessieRichTextState,
 } from '../../inputs/NessieRichTextEditor'
 import type { NessieRichTextLabels } from '../../inputs/NessieRichTextEditor'
+import { NessieColorPicker } from '../../inputs/NessieColorPicker'
 import { NessieDateField } from '../../inputs/NessieDateField'
 import { NessieSegmentedControl, NessieSelect, NessieStepper, NessieTabStrip } from '../../inputs/NessieSelect'
 import type { NessieOption } from '../../inputs/NessieSelect'
@@ -13,6 +14,7 @@ import {
 } from '../../inputs/NessieTextField'
 import { NessieText } from '../../theme/primitives'
 import { noop, Specimen } from '../furniture'
+import { AnnotatedTextSpecimen, FormattingSpecimen, TextDiffSpecimen } from './WritingSpecimens'
 
 const priorities: NessieOption<string>[] = [
   { value: 'low', title: 'Low' },
@@ -50,8 +52,18 @@ export function InputsPage() {
   const [tab, setTab] = useState('open')
   const [seats, setSeats] = useState(3)
   const [due, setDue] = useState(() => new Date(1_797_000_000_000))
+  const [colour, setColour] = useState('#2563eb')
   return (
     <>
+      <Specimen name="NessieColorPicker" note="Swatches, any colour by channel or hex, and contrast.">
+        <NessieColorPicker
+          label="Accent"
+          value={colour}
+          onChange={setColour}
+          swatches={[{ value: '#2563eb', name: 'Blue' }, { value: '#54b87a', name: 'Green' }, { value: '#d57578', name: 'Red' }]}
+          checks={[{ label: 'White text on it', against: '#ffffff' }]}
+        />
+      </Specimen>
       <Specimen name="NessieFormField" note="Label above, help or error below. Wraps any input.">
         <NessieFormField label="Title" isRequired help="Shown in the list and in notifications.">
           <NessieTextField placeholder="Add a title" value={name} onChangeText={setName} />
@@ -68,6 +80,18 @@ export function InputsPage() {
       </Specimen>
       <Specimen name="NessieTextArea" note="Grows from its minimum to its maximum, then scrolls.">
         <NessieTextArea placeholder="Add a note" value={notes} onChangeText={setNotes} />
+      </Specimen>
+      <Specimen
+        name="NessieStyledTextArea"
+        note="Words in their own styles, with a NessieFormatBar for the ones selected."
+      >
+        <FormattingSpecimen />
+      </Specimen>
+      <Specimen name="NessieTextDiff" note="Removed and added words carry a sign and a line, not only a colour.">
+        <TextDiffSpecimen />
+      </Specimen>
+      <Specimen name="NessieAnnotatedText" note="A tap opens a marked passage. Selected words offer an action.">
+        <AnnotatedTextSpecimen />
       </Specimen>
       <Specimen name="NessieInlineField" note="A line of a letter's heading, edited in place, with no box." bleeds>
         <View>

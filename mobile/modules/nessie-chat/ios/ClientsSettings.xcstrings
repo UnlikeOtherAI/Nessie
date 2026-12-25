@@ -4771,6 +4771,59 @@
         }
       }
     },
+    "commsCrm.fields.loadFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CRM fields could not be loaded. Check the team’s CRM connection and permissions."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CRM fields could not be loaded. Check the team’s CRM connection and permissions."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CRM fields could not be loaded. Check the team’s CRM connection and permissions."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pole CRM se nepodařilo načíst. Zkontrolujte připojení a oprávnění týmu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CRM-Felder konnten nicht geladen werden. Prüfen Sie Verbindung und Berechtigungen des Teams."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron cargar los campos CRM. Comprueba la conexión y los permisos del equipo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de charger les champs CRM. Vérifiez la connexion et les droits de l’équipe."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile caricare i campi CRM. Controlla connessione e permessi del team."
+          }
+        }
+      }
+    },
     "commsCrm.fields.multipleLabel": {
       "extractionState": "manual",
       "localizations": {
@@ -7735,6 +7788,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "Volto"
+          }
+        }
+      }
+    },
+    "commsOutbox.sales.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t save your changes. Check the replacement for each archived stage and try again."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t save your changes. Check the replacement for each archived stage and try again."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t save your changes. Check the replacement for each archived stage and try again."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Změny se nepodařilo uložit. Zkontrolujte náhradu za každou archivovanou fázi a zkuste to znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Änderungen konnten nicht gespeichert werden. Prüfen Sie den Ersatz für jede archivierte Phase und versuchen Sie es erneut."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se han podido guardar los cambios. Comprueba la etapa de sustitución de cada etapa archivada y vuelve a intentarlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’enregistrer vos modifications. Vérifiez l’étape de remplacement de chaque étape archivée, puis réessayez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile salvare le modifiche. Controlla la fase sostitutiva per ogni fase archiviata e riprova."
           }
         }
       }

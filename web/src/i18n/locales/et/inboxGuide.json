@@ -100,7 +100,7 @@
   "files": {
     "title": "Failid ja välised pildid",
     "items": [
-      "Ava manus eelvaateks. iPhone’is ja iPadis avaneb see Quick Lookis, Androidis süsteemi vaaturis.",
+      "Ava manus eelvaateks. Telefonirakendustes esitatakse heli ja video Nessies. Muud failid avanevad iPhone’is ja iPadis Quick Lookis; Androidis avaneb fail, mida Nessie ei saa näidata, teises rakenduses.",
       "Laadi fail alla või vali <strong>Salvesta dokumentidesse</strong>, et panna koopia jaotise <documents>Dokumendid</documents> kausta.",
       "Teiste saadetud kirjade välised pildid on blokeeritud, et saatja ei teaks, et avasid kirja; kui usaldad teda, vali <strong>Laadi pildid</strong>. Sinu enda saadetud kirjad näitavad pilte alati."
     ]
@@ -141,7 +141,7 @@
     "title": "Telefonis ja arvutis",
     "items": [
       "iPhone ja iPad: omakeelsed postivaated pühkimistoimingute ja Quick Lookiga. iPad näitab menüüd, loendit ja kirja kõrvuti.",
-      "Android: omakeelsed vaated pühkimise ja tagasivõtmisega, laiadel ekraanidel loend ja kiri kõrvuti ning süsteemi failivaatur ja salvestamine.",
+      "Android: süsteemiomased vaated pühkimise ja tagasivõtmisega, laiadel ekraanidel loend ja kiri kõrvuti ning failide salvestamiseks süsteemi enda vaade.",
       "Arvutirakendus: menüü <strong>Mail</strong> kiirklahvidega uue kirja, vastamise, kõigile vastamise, arhiivimise ja kõigi postkastide sünkroonimise jaoks."
     ]
   },

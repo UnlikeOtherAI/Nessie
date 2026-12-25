@@ -157,7 +157,7 @@ internal fun OutboxRow(
     val title = recipient.text("business").ifEmpty { recipient.clientMarketingLabel() }
     val message = item.obj("message")
     val subject = if (item.text("channel") == "email") message.text("subject").trim() else ""
-    val preview = outboxPlainPreview(message.text("body"))
+    val preview = outboxPlainPreview(commsEmailPlainText(message.text("body")))
     val scheduledTime = outboxScheduledLabel(item, session.copy.locale)
     val rewriting = outboxIsRewriting(item)
     val seen = item.optBoolean("seen")

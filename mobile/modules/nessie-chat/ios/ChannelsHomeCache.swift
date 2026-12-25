@@ -146,7 +146,7 @@ struct CachedChannelsHome: Codable, Equatable {
       case .web(let target):
         let route = CachedHomeRoute.web(target)
         if route.isValid { routes[key] = route }
-      case .toggle, .toggleInbox, .create, .refreshMail, .reorderMail, .markRead, .star:
+      case .toggle, .toggleInbox, .create, .refreshMail, .reorderMail, .markRead, .star, .tree:
         break
       }
     }

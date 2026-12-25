@@ -2,7 +2,7 @@
 
 Font and display size changes belong to the current activity. Keep the route
 and live draft while the system updates the view configuration. Retiring a
-restored session ends its calls, including on a handoff to a hosted session.
+restored session ends its calls.
 Use the original send action to check an uncertain mailbox delivery. A
 delivery-unknown response without an action ID still requires checking Sent
 before starting another message.
@@ -68,10 +68,10 @@ The shell owns the route registry, including legacy addresses and sheet presenta
 
 The conversation calls `ConversationCards(session: PageSession, message: JSONObject,
 channelId: String, threadId: String, onRefresh: () -> Unit)` with the full message wire
-object. All navigation uses `session.open(path)` or `session.emit("back")`. Use
-`session.emit("present-web")` only for an explicit Open in web action. Personal assistant email setup uses the
-validated Triggers address, as on iOS. Only offer it for the current non-guest
-participant with the Admin and Clients sections enabled. The active picker must
+object. All navigation uses `session.open(path)` or `session.emit("back")`. A page
+that cannot draw its address sends `session.emit("open-or-missing")`, and the core says "Can't open this here" in its
+place. Personal assistant email setup uses the validated Triggers address, as on iOS. Only offer it for the current
+non-guest participant with the Admin and Clients sections enabled. The active picker must
 publish the Triggers choice for that room and thread. Page actions
 carry the owner and are ignored after retirement.
 
@@ -101,67 +101,32 @@ carry the owner and are ignored after retirement.
   The production module and the standalone device fixture compile the same screen files.
   Keep Expo imports in the host modules.
 
-## Launch and the hosted shell
+## Launch
 
-The v2 capability in the shell selects Compose routes. Older installations keep
-the v1 matcher. The bridge owns navigation history and validates each route
-against the current document, team generation and owner. A route grant alone
-does not hide the hosted page. A matching Compose frame must acknowledge it.
-Opening a sheet keeps the matching parent mounted underneath it.
+The app core decides which pages are open and which stay mounted
+([the native stack](../navigation/native-stack.md#the-app-core)). Compose draws
+them and keeps no history of its own.
 
-On a returning Android launch, show the local Channels menu first. If the cached surface
-takes more than four seconds to draw, begin native session restoration once. Keep the
-hosted document unmounted during that attempt. Loading its
-small copy catalogue and reading the private launch cache require no network.
-The cache contains labels and route references, never credentials or message
-bodies. A tap is an intent to navigate. Resolve it against the current account,
-team and live directory when the matching owner is visible. Either the tap or
-the directory response can arrive first. Keep a mailbox choice on a failed
-account read and offer Retry or Cancel. Only replace the private menu with a
-complete directory. Resolve a selected tab by key against the live tab order.
-After the splash fades, Kotlin can renew the last signed-in account using
-the HttpOnly cookie for its slot. Use only the installed API origin and the
-saved Admin origin. Commit any rotated cookie before allowing a document to
-start. An ordinary refresh omits the slot from its body. Reject any explicit
-change of slot, user, organisation or team. Only a server-issued session can
-open the live directory and native destinations. Keep the bearer in memory.
+On a returning launch, show the Channels menu of the last run first
+(`home/ChannelsLaunchCache.kt`). It needs no network. The cache holds labels and
+route references for a week, never credentials or message bodies. It goes at the
+first frame of the live screen. A tap is an intent to navigate: resolve it
+against the current account, team and live directory. Either the tap or the
+directory can arrive first. Keep a mailbox choice on a failed account read and
+offer Retry or Cancel. Only replace the private menu with a complete directory.
 
-On this path, resolve Channels, Clients and Dev dock actions in the native shell.
-Check the actual address against the section and the renewed section policy.
-Map Channels creation actions to the same destinations that Clients opens by
-address. A creation sheet owns a child grant. Only the child takes input while
-the parent stays mounted. Closing the matching child restores that parent.
-Navigating elsewhere retires both grants. The menu watchdog stays paused during
-cookie rotation, including while committing the response to the cookie store.
-During direct startup the first Channels frame stops the mount watchdog for
-that owner. Keep the cached menu interactive until the live directory or Retry
-paints. Only then acknowledge a push. The directory has a 30-second read
-deadline and can recover in Compose without starting Admin.
-On a 401, refresh once for both current owners. Validate the account slot,
-identity and section access again, keep the owner IDs and generation stable,
-and advance the credential revision. Never replay a write automatically.
-While a creation sheet is open, keep incoming pushes pending until dismissal.
-On tablets, keep the section menu beside its detail and preserve the chosen
-sidebar width. Opening a conversation's email trigger settings requires the
-new owner's published section model as well as a painted destination.
+Meanwhile the core restores the session natively
+(`mobile/modules/nessie-session`). Only a session the server issued can open the
+live directory. The bearer stays in memory. On a 401 the session is renewed once
+for every open page. Owner ids and the generation stay the same and the
+credential revision moves on. Never replay a write automatically.
 
-First-time sign-in, account recovery, switching teams and hosted destinations
-start Admin. If Compose cannot mount the menu or the refresh fails, let Admin
-handle recovery. Bind a pending action to the same user, organisation and
-team, and replay it only after the matching destination has painted. Never
-reuse an earlier selection after Back or a tab change.
-
-A slow hosted page can still acknowledge its first valid route after the
-connection timeout. Dismiss recovery when that happens. A failed or replaced
-document cannot dismiss recovery. Wait for a new load to start.
-
-Start the Android page watchdog on the first grant. Keep the web route live
-until Compose reports ready. Renewing credentials must not restart the timer.
-Request notification permission after handoff and respect a previous refusal.
-While a native sheet or inline editor is active, keep the latest notification
-in the shell. Do not inject it, replay it or advertise it on document startup.
-Apply this rule to both returning launches and hosted sessions. A revalidation
-that hides a sensitive reader must not release a retained edit.
+A creation sheet has a grant of its own. Only the sheet takes input while its
+parent stays mounted, and closing it returns to that parent. While a sheet or an
+inline editor is open, the core keeps the latest notification and opens it
+afterwards. A revalidation that hides a sensitive reader must not release a
+retained edit. The app asks for the notification permission after the first
+screen is drawn and respects an earlier refusal.
 
 Use the private draft store to record uncertain writes before sending. Scope
 each receipt to the origin, account, organisation, team and destination. Restore
@@ -250,24 +215,22 @@ in a project they can use and talk to agents there. Their menu omits project
 creation and shared rooms. Computer, browser and research actions require the
 corresponding work tools. Badge other guests from the team's people directory.
 
-On a tablet, keep the hosted section menu active beside the native detail. Remove
-the hosted detail when Compose confirms the current history entry has painted.
-Sheets still suspend the menu until all covering layers have closed.
+On a tablet the section menu stays beside the detail and keeps the chosen width.
+Sheets suspend it until all covering layers have closed.
 
 ## Android verification
 
 The small APK under `mobile/test/android-pages/device` runs production Compose
-screens against local responses. It cannot verify the Expo or WebView handoff.
+screens against local responses. It cannot verify the Expo host or the app core.
 Use `mobile/test/android-pages/build-emulator.mjs` in a clean Builderella capture
-with the pinned Kelpie checkout to test that handoff. This build uses a bundled
-JS runtime, a test signing key and a loopback Admin origin. Never distribute it.
+with the pinned Kelpie checkout for those. This build uses a bundled JS runtime,
+a test signing key and a loopback origin. Never distribute it.
 
-For a local test account, run `mobile/test/tablet-native/server.mjs` with
-`TABLET_NATIVE_ADMIN_DIST` set to the checked Admin bundle, `CLIENTS_NATIVE_FIXTURE=1`
-and `ANDROID_CHANNELS_FIXTURE=1`. Reverse emulator port 6517 to the same host port.
-Set `ANDROID_DOCUMENT_DELAY_MS` on a clean emulator install to delay document navigation.
-In this mode the site declines service worker registration so the next launch still
-fetches the delayed document. Omit the variable to exercise the normal cache.
+`mobile/test/tablet-native/server.mjs` answers a local test account with
+`CLIENTS_NATIVE_FIXTURE=1` and `ANDROID_CHANNELS_FIXTURE=1`. Reverse emulator port
+6517 to the same host port. The app signs in on its own screen with a one-off
+code; [Journeys on the installed app](../../mobile/test/tablet-native/README.md)
+has the steps.
 Set `ANDROID_TICKET_GATE=denied` to verify read-only rooms and replies even when
 the agent conversation endpoint returns 404. These switches only affect the
 loopback fixture. Verify launch and authenticated navigation separately.

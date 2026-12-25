@@ -10,7 +10,7 @@
       "Buka <strong>Dev</strong> di bilah samping utama, di bawah <strong>Proyek</strong>. Halaman yang terbuka adalah <strong>Pekerjaan</strong>.",
       "Menu Dev memiliki tiga halaman, <strong>Pekerjaan</strong>, <strong>Mesin</strong>, dan <strong>CI gagal</strong>, lalu <strong>Memerlukan Anda</strong> dan <strong>Tiket yang sedang dikerjakan</strong> dengan satu baris per tiket. Sesi T3 Code Anda tercantum setelahnya di bawah <strong>T3 Sessions</strong>; tekan untuk membuka atau menutup daftar.",
       "Di ponsel, Dev terbuka pada menunya. Pilih <strong>Pekerjaan</strong> atau sebuah tiket dari sana.",
-      "Halaman sebuah mesin dibuka dari barisnya di <strong>Mesin</strong>. Di dalamnya ada tab <strong>Monitor</strong>, <strong>Sesi komputer</strong>, dan <strong>Ketersediaan</strong>, serta <strong>Jeda semua pekerjaan</strong> di bagian atas."
+      "Halaman sebuah mesin dibuka dari barisnya di <strong>Mesin</strong>. Di dalamnya ada tab <strong>Monitor</strong>, <strong>Sesi komputer</strong>, dan <strong>Ketersediaan</strong>, serta <strong>Jeda semua pekerjaan</strong> di bagian atas. <strong>Monitor</strong> menampilkan grafik pemakaian prosesor dan grafis selama 60 detik terakhir; di aplikasi ponsel dan tablet, sentuh grafik untuk membaca satu saat tertentu."
     ]
   },
   "before": {
@@ -153,17 +153,17 @@
     "agentPicks": "Hanya itu yang diperlukan agen. Agen melihat di komputer mana T3 Code Anda berjalan dan proyek apa saja di dalamnya, lalu memilih sendiri proyek untuk setiap tiket; Anda tidak perlu memasukkan proyek atau alamat."
   },
   "apps": {
-    "title": "Dev di aplikasi iPhone dan iPad",
-    "intro": "Di aplikasi iPhone dan iPad, buka tab <strong>Lainnya</strong> lalu pilih <strong>Dev</strong>. Dev terbuka di menunya (<strong>Pekerjaan</strong>, <strong>Mesin</strong>, dan <strong>CI gagal</strong>, lalu tiket yang memerlukan Anda dan tiket yang sedang dikerjakan). Tarik ke bawah di layar mana pun untuk memuatnya ulang.",
+    "title": "Dev di aplikasi ponsel",
+    "intro": "Di aplikasi ponsel, buka <strong>Lainnya</strong> dan pilih <strong>Dev</strong>. Dev terbuka di menunya (<strong>Pekerjaan</strong>, <strong>Mesin</strong>, dan <strong>CI gagal</strong>, lalu tiket yang memerlukan Anda dan tiket yang sedang dikerjakan). Tarik ke bawah di layar mana pun untuk memuatnya ulang.",
     "items": [
       "<strong>Pekerjaan</strong>: beralih antara <strong>Sedang dikerjakan</strong> dan <strong>Selesai</strong>, lalu buka sebuah tiket.",
       "Sebuah tiket: baca tahapnya, sesi coding-nya, dan <strong>Yang terjadi</strong>, lalu pilih platform atau mesin di <strong>Tempat berjalan</strong>. Saat sebuah sesi menunggu Anda, tekan <strong>Jawab di T3 Code</strong>.",
       "Log sebuah sesi: baca apa yang dilakukan sesi T3 Code. Untuk menjawabnya, tekan <strong>Buka di T3 Code</strong>.",
       "<strong>Mesin</strong>: baca <strong>Kapasitas</strong> mesin tim, komputer Anda, dan komputer yang dibagikan kepada Anda, serta lihat koneksi T3 Code.",
-      "Sebuah mesin: di <strong>Ketersediaan</strong>, atur jenis mesin, jam untuk sesi coding dan build, <strong>Sesi sekaligus</strong>, dan <strong>Pinjamkan ke tim</strong>, atau tekan <strong>Jeda semua pekerjaan</strong> atau <strong>Lanjutkan pekerjaan</strong>. Setiap pilihan tersimpan saat Anda membuatnya. Jam mengikuti zona waktu yang ditampilkan di bawah hari."
+      "Sebuah mesin: di <strong>Ketersediaan</strong>, atur jenis mesin, jam untuk sesi coding dan build, <strong>Sesi sekaligus</strong>, dan <strong>Pinjamkan ke tim</strong>, atau tekan <strong>Jeda semua pekerjaan</strong> atau <strong>Lanjutkan pekerjaan</strong>. Setiap pilihan tersimpan saat Anda membuatnya. Jam mengikuti zona waktu yang ditampilkan di bawah hari.",
+      "Sesi pengodean: kirim pesan atau hentikan saat koneksinya memungkinkan. Layar terminal bisa dibaca tetapi tidak bisa diketik."
     ],
-    "pages": "Di web, iOS, dan Android, Dev menampilkan sesi dan pesan yang tersimpan di perangkat ini saat menyambungkan kembali. Anda bisa mengirim pesan lagi setelah Nessie mengonfirmasi akses Anda. Di iOS dan Android, buka Builderella untuk melihat log build atau DeepTest untuk memantau tiket yang sudah ada.",
-    "android": "Di Android, buka Lainnya dan pilih Dev untuk memeriksa tiket, membaca log sesi, atau mengubah ketersediaan komputer. Buka tiket atau sesi pemrograman dari menu Dev. Tiket yang menunggu tanggapan Anda ditampilkan lebih dulu."
+    "pages": "Di web, iOS, dan Android, Dev menampilkan sesi dan pesan yang tersimpan di perangkat ini saat menyambungkan kembali. Anda bisa mengirim pesan lagi setelah Nessie mengonfirmasi akses Anda. Di iOS dan Android, buka Builderella untuk melihat log build atau DeepTest untuk memantau tiket yang sudah ada."
   },
   "words": {
     "title": "Arti kata-katanya",

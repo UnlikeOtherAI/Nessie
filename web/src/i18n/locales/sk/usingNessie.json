@@ -3,8 +3,7 @@
     "navigation": {
       "title": "Zorientujte sa",
       "text": [
-        "Keď otvoríte adresu Nessie svojho tímu, začnete v časti <strong>Kanály</strong>. Na počítači sa medzi oblasťami pohybujte navigáciou vľavo, na telefóne kartami dolu. V prehliadači telefónu skontrolujte <strong>Viac</strong>, ak kartu nevidíte. Keď znova otvoríte aplikáciu pre Android, môžete si vybrať, kam prejsť, kým Nessie overuje vaše prihlásenie. Ťuknite na niektorý z nedávnych kanálov. Otvorí sa, keď Nessie overí, že k nemu stále máte prístup.",
-        "Na Androide posuňte úvodnú ponuku nadol a uvidíte ďalšie kanály vo veľkých skupinách.",
+        "Keď otvoríte adresu Nessie svojho tímu, začnete v časti <strong>Kanály</strong>. Na počítači sa medzi oblasťami pohybujte navigáciou vľavo, na telefóne kartami dolu. V prehliadači telefónu skontrolujte <strong>Viac</strong>, ak kartu nevidíte.",
         "Vráťte sa do <strong>Kanály</strong> a <conversations>pokračujte v konverzácii</conversations>, otvorte <strong>Projekty</strong> a <projects>nájdite projekt</projects> alebo otvorte <strong>Dokumenty</strong> a <documents>nájdite súbor</documents>.",
         "Pomocou <strong>Nedávne kanály</strong> sa vráťte ku konverzácii, ktorú ste navštívili. Na počítači použite <strong>Späť</strong> a <strong>Ďalej</strong> v hornom paneli a prejdite si navštívené miesta."
       ]
@@ -47,6 +46,18 @@
       "text": [
         "V <docs>dokumentácii Nessie</docs> vyhľadajte postup pre danú úlohu. Ak chcete nahlásiť problém alebo navrhnúť zlepšenie, otvorte ponuku účtu a vyberte <strong>Odoslať spätnú väzbu</strong>. V telefóne nájdete ponuku účtu hore v časti <strong>Kanály</strong>.",
         "Môžete sa tiež opýtať ktoréhokoľvek agenta vlastnými slovami, napríklad „Ako pridám kolegu?“. Postup vyhľadá v tejto dokumentácii a pridá odkaz na stránku. Povedzte „Zober ma tam“ a stránku vám otvorí."
+      ]
+    },
+    "phoneApps": {
+      "title": "Aplikácie pre telefóny",
+      "items": [
+        "Po aktualizácii na nové aplikácie pre telefóny sa všetci raz znova prihlásia. Odhlási vás aj odstránenie a nová inštalácia aplikácie.",
+        "Jeden telefón pojme až šesť účtov; pridávate a prepínate ich v ponuke účtu. Odhlásením sa z telefónu odstránia uložené údaje a upozornenia daného účtu.",
+        "Aplikácie uchovávajú kópiu četov, projektov, tiketov, dokumentov, tabuliek, násteniek, zoznamov v Klientoch a Rodiny, takže sa obrazovky otvoria hneď a potom sa aktualizujú.",
+        "Neuchovávajú kópie stránok Správy, Financií, pripojenej pošty, upozornení, hesiel, bezpečnostných obrazoviek Rodiny ani výsledkov vyhľadávania.",
+        "Dev uchováva relácie, ktoré ste otvorili. Relácia T3 Code zostane čitateľná, aj keď je jej počítač vypnutý.",
+        "Správa a Vaše nastavenia majú rovnaké stránky ako webová aplikácia; čo vidíte, závisí od vašej roly. Odkazy na stránky Nessie v odpovedi agenta alebo na karte sa otvoria v aplikácii. Zdieľané odkazy a verejné formuláre sa otvárajú v prehliadači.",
+        "Ak chcete nahlásiť problém, zatraste telefónom alebo tabletom. Otvorí sa spätná väzba s priloženým obrázkom obrazovky, ktorý môžete pred odoslaním odstrániť. Kým je na obrazovke heslo alebo kľúč, nestane sa nič."
       ]
     }
   }

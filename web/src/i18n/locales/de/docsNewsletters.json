@@ -48,7 +48,7 @@
   "designPreview": {
     "title": "Farben und Schriften wählen",
     "text": [
-      "Eine geöffnete Vorlage zeigt ihre Schriftpaare in einer Reihe über der E-Mail und ihre Farbschemata als Spalte von Punkten rechts. Drücken Sie auf eines, um zu sehen, wie sich die E-Mail ändert. <strong>Bilder</strong> wechselt die Branche, und auf einem breiten Bildschirm zeigen <strong>Desktop</strong> und <strong>Smartphone</strong> die E-Mail in der jeweiligen Breite. <strong>Alle Vorlagen</strong> führt zurück zur Liste."
+      "Eine geöffnete Vorlage zeigt ihre Schriftpaare in einer Reihe über der E-Mail und ihre Farbschemata als Spalte von Punkten rechts. Drücken Sie auf eines, um zu sehen, wie sich die E-Mail ändert. <strong>Bilder</strong> wechselt die Branche, und auf einem breiten Bildschirm zeigen <strong>Desktop</strong> und <strong>Smartphone</strong> die E-Mail in der jeweiligen Breite. <strong>Alle Vorlagen</strong> führt zurück zur Liste. In den Apps für iPhone, iPad und Android wählen Sie stattdessen aus den Listen <strong>Farben</strong> und <strong>Schriften</strong> über der E-Mail."
     ],
     "figure": {
       "alt": "Eine groß geöffnete Newsletter-Vorlage mit vier Schriftpaaren darüber, sechs Farbpunkten am rechten Rand und einer Schaltfläche Diese Vorlage verwenden.",
@@ -94,8 +94,8 @@
     "text": [
       "Der Editor hat 31 Blöcke in sechs Gruppen. Ziehen Sie einen in die E-Mail oder drücken Sie darauf, um ihn nach dem gewählten Block einzufügen. Wählen Sie einen Block in der E-Mail, um seinen Text und seine Einstellungen zu ändern.",
       "Markieren Sie Wörter in einem Textblock. Über die Werkzeugleiste können Sie die Auswahl formatieren oder verlinken.",
-      "Wische auf dem Handy in der Desktop-Vorschau zur Seite, um die ganze E-Mail zu sehen.",
-      "Wenn das automatische Speichern unter Android nach dem Tippen auf „Zurück“ fehlschlägt, kannst du es erneut versuchen, Änderungen verwerfen oder weiterbearbeiten.",
+      "Im Browser eines Telefons wischen Sie in der Desktop-Vorschau zur Seite, um die ganze Breite der E-Mail zu sehen. In den Apps für iPhone, iPad und Android zeigt <strong>Desktop</strong> die ganze Breite, passend verkleinert.",
+      "In den Apps für iPhone, iPad und Android bearbeiten Sie direkt die E-Mail. Tippen Sie auf einen Block, um ihn auszuwählen, und schreiben Sie in Überschriften, Texten und Schaltflächen an Ort und Stelle. Das Plus über oder unter einem ausgewählten Block fügt dort einen neuen ein. Halten Sie einen Block gedrückt und ziehen Sie ihn, um ihn zu verschieben, oder nutzen Sie die Leiste am unteren Bildschirmrand: <strong>Rückgängig</strong>, <strong>Wiederholen</strong>, <strong>Nach oben</strong>, <strong>Nach unten</strong> und <strong>Bearbeiten</strong> für die Einstellungen des Blocks. Über das Menü der Leiste duplizieren oder entfernen Sie den Block oder verschieben ihn in die Karte, die Spalten oder das Band daneben. <strong>Gliederung</strong> listet alle Blöcke auf; ein Tipp auf einen Block öffnet seine Einstellungen.",
       "Wenn jemand anderes den Entwurf bearbeitet hat, lade die neuere Version. Bestätige dies nur, wenn du deine ungespeicherten Änderungen verwerfen möchtest.",
       "Wenn dein Team noch keinen Bilderordner ausgewählt hat, öffne im Editor die Newsletter-Einstellungen und wähle einen Ordner aus."
     ],
@@ -178,7 +178,7 @@
       "Gehen Sie zu <strong>Newsletter</strong> › <strong>Anmeldeformulare</strong> und drücken Sie <strong>Neues Anmeldeformular</strong>.",
       "Wählen Sie unter <strong>Personen treten bei</strong> die Liste, der die Menschen beitreten – oder lassen Sie das Formular eine eigene neue Liste anlegen – und die <strong>Sprache</strong>. Drücken Sie <strong>Formular erstellen</strong>.",
       "Schreiben Sie auf dem Tab <strong>Formular</strong>, was das Formular sagt, fügen Sie gegebenenfalls ein Feld für Vor- oder Nachnamen hinzu, wählen Sie ein <strong>Aussehen</strong> und das Postfach, von dem die Bestätigungs-E-Mail kommt.",
-      "Drücken Sie unter <strong>Auf Ihre Website übernehmen</strong> auf <strong>Code kopieren</strong> und fügen Sie ihn in Ihre Website ein, oder teilen Sie den <strong>Link zum Formular</strong>, den Nessie hostet. Unter Android können Sie auf dieser Seite auch den veröffentlichten Link teilen."
+      "Drücken Sie unter <strong>Auf Ihre Website übernehmen</strong> auf <strong>Code kopieren</strong> und fügen Sie ihn in Ihre Website ein, oder teilen Sie den <strong>Link zum Formular</strong>, den Nessie hostet."
     ],
     "after": [
       "Jede Anmeldung wird per E-Mail bestätigt, bevor sie zählt, sodass niemand von jemand anderem eingetragen werden kann, der Ihre Adresse tippt. Der Tab <strong>Anmeldungen</strong> zeigt jede einzeln, kennzeichnet Wegwerfadressen oder verdächtige und kann die Bestätigung erneut senden.",

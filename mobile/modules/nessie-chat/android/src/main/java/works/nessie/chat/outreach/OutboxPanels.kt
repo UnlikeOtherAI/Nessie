@@ -1,5 +1,6 @@
 package works.nessie.chat
 
+import android.content.Context
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import java.util.Date
 import org.json.JSONObject
@@ -21,6 +23,7 @@ internal enum class OutboxPanel(val title: String) {
 }
 
 internal const val SCHEDULE_LIMIT_MS = 90 * 86_400_000L
+private const val OUTBOX_FOLDS_KEY = "nessie.comms.outboxFoldsClosed"
 
 /** When the message goes. It opens on the time the agent suggested, if that is still ahead. */
 @Composable
@@ -74,9 +77,16 @@ internal fun OutboxContextSection(session: PageSession, item: JSONObject, path: 
     if (!hasHistory && !hasContext) return
 
     var historyOpen by remember(item.id) { mutableStateOf(false) }
-    var reasonOpen by remember(item.id) { mutableStateOf(true) }
-    var findingsOpen by remember(item.id) { mutableStateOf(true) }
-    var evidenceOpen by remember(item.id) { mutableStateOf(true) }
+    // The reasoning parts this device keeps folded (`outbox-folds.ts`); none at first.
+    val context = LocalContext.current
+    val folds = remember { context.getSharedPreferences(OUTBOX_FOLDS_KEY, Context.MODE_PRIVATE) }
+    var closedFolds by remember(item.id) {
+        mutableStateOf(folds.getStringSet(OUTBOX_FOLDS_KEY, null).orEmpty().toSet())
+    }
+    fun foldOpen(name: String, open: Boolean) {
+        closedFolds = if (open) closedFolds - name else closedFolds + name
+        folds.edit().putStringSet(OUTBOX_FOLDS_KEY, closedFolds).apply()
+    }
     val evidenceTitles = remember(evidence) {
         evidence.mapNotNull { entry -> entry.id.takeIf(String::isNotEmpty)?.let { it to entry.clientMarketingLabel() } }
             .toMap()
@@ -139,7 +149,11 @@ internal fun OutboxContextSection(session: PageSession, item: JSONObject, path: 
                 val reasonTitle = if (agentName.isNotEmpty()) {
                     outreachCopy(session, "b.brief.reasonBy", "agent" to agentName)
                 } else outreachCopy(session, "b.brief.title")
-                NessieDisclosure(reasonTitle, isExpanded = reasonOpen, onToggle = { reasonOpen = it }) {
+                NessieDisclosure(
+                    reasonTitle,
+                    isExpanded = "reason" !in closedFolds,
+                    onToggle = { foldOpen("reason", it) },
+                ) {
                     NessiePageMargin(Modifier.padding(bottom = NessieSpace.s12)) {
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(NessieSpace.s12),
@@ -154,8 +168,8 @@ internal fun OutboxContextSection(session: PageSession, item: JSONObject, path: 
             if (findings.isNotEmpty()) {
                 NessieDisclosure(
                     outreachCopy(session, "b.brief.findings"),
-                    isExpanded = findingsOpen,
-                    onToggle = { findingsOpen = it },
+                    isExpanded = "findings" !in closedFolds,
+                    onToggle = { foldOpen("findings", it) },
                 ) {
                     NessiePageMargin(Modifier.padding(bottom = NessieSpace.s12)) {
                         Column(verticalArrangement = Arrangement.spacedBy(NessieSpace.s8)) {
@@ -195,8 +209,8 @@ internal fun OutboxContextSection(session: PageSession, item: JSONObject, path: 
             if (evidence.isNotEmpty()) {
                 NessieDisclosure(
                     outreachCopy(session, "b.brief.evidence", "count" to evidence.size),
-                    isExpanded = evidenceOpen,
-                    onToggle = { evidenceOpen = it },
+                    isExpanded = "evidence" !in closedFolds,
+                    onToggle = { foldOpen("evidence", it) },
                 ) {
                     Column(Modifier.padding(bottom = NessieSpace.s12)) {
                         for (entry in evidence) {

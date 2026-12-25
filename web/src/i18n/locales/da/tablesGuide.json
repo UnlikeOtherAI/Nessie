@@ -138,7 +138,7 @@
         "Der er ingen formler og ingen forbindelser mellem rækker i forskellige tabeller. Det eneste opslag på tværs af tabeller er filteret <strong>er i en anden tabels kolonne</strong>.",
         "«Denne uge», «sidste måned» og «de seneste 30 dage» beregnes i UTC.",
         "Et spreadsheet importeret fra Docs læses i sin sidst gemte version.",
-        "En tabel fungerer på telefoner som en liste: søg, åbn en række for at redigere dens felter, eller vælg <strong>Vis som tabel</strong> for det fulde gitter.",
+        "I apps viser en iPad eller en Android-tablet en tabel som et gitter, du kan redigere, indsætte i og indstille kolonnebredder i. På en telefon er en tabel en liste af kort: åbn et for at redigere felterne, eller vælg <strong>Vis som tabel</strong> i tabellens menu for at se gitteret.",
         "Hvis den, der driver jeres Nessie, slår Tabeller fra, forsvinder afsnittet Tabeller, og det samme gør tabelværktøjerne for agenter og tilsluttede AI-programmer."
       ]
     }

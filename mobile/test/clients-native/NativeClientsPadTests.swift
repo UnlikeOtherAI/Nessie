@@ -2,8 +2,6 @@ import UIKit
 import XCTest
 
 final class NativeClientsPadTests: ClientsFixtureCase {
-    private var web: XCUIElement { app.webViews.firstMatch }
-
     override func setUpWithError() throws {
         try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "Requires iPad")
         try launchFixture(.landscapeLeft)
@@ -25,29 +23,25 @@ final class NativeClientsPadTests: ClientsFixtureCase {
         XCTAssertGreaterThan(row.frame.midX, dashboard.frame.maxX)
     }
 
-    func testBeforeSplitDashboard() {
-        let clients = web.links["Clients"].firstMatch
-        let dashboard = web.links["Dashboard"].firstMatch
-        XCTAssertTrue(clients.waitForExistence(timeout: 90), app.debugDescription)
-        clients.tap()
-        XCTAssertTrue(dashboard.waitForExistence(timeout: 15), app.debugDescription)
-        XCTAssertGreaterThan(dashboard.frame.midX, clients.frame.midX)
-        dashboard.tap()
-        let row = web.links.matching(NSPredicate(format: "label CONTAINS %@", "Casey Morgan")).firstMatch
-        showQueueRow(row, beside: dashboard)
-        XCTAssertFalse(page.exists)
-        capture("clients-dashboard-ipad-landscape-before")
+    /// The leading column starts on the list of the open section, with the sections one step back.
+    private func openClients() {
+        if clientsMenu.exists { return }
+        let sections = element("nessie.interface.sections")
+        if !sections.exists { app.navigationBars.buttons["BackButton"].firstMatch.waitAndTap() }
+        XCTAssertTrue(sections.waitForExistence(timeout: 15), app.debugDescription)
+        sections.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Clients'")).firstMatch.waitAndTap()
+        XCTAssertTrue(clientsMenu.waitForExistence(timeout: 15), app.debugDescription)
     }
 
     func testSplitDashboard() throws {
+        openClients()
         let dashboard = clientsMenu.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] %@", "Dashboard")).firstMatch
-        XCTAssertTrue(dashboard.waitForExistence(timeout: 90), app.debugDescription)
+        XCTAssertTrue(dashboard.waitForExistence(timeout: 30), app.debugDescription)
         dashboard.tap()
         XCTAssertTrue(page.waitForExistence(timeout: 20), app.debugDescription)
-        XCTAssertFalse(web.descendants(matching: .any)[pageID].exists)
         let row = nativePage().buttons.matching(NSPredicate(format: "label CONTAINS %@", "Casey Morgan")).firstMatch
         showQueueRow(row, beside: dashboard)
-        capture("clients-dashboard-ipad-landscape-after")
+        capture("clients-dashboard-ipad-landscape")
         row.tap()
         let receipt = "Fixture receipt " + (try fixture().marker)
         let message = page.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", receipt)).firstMatch

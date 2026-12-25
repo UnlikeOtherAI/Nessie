@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 
 let accountsHome = "/comms/accounts"
@@ -22,14 +23,15 @@ final class AccountsAction: ObservableObject {
   @Published var error: String?
   private var task: Task<Void, Never>?
 
-  func run(_ operation: @escaping @MainActor () async throws -> Void) {
+  func run(refusal: @escaping (Error) -> String = { accountsRefusal($0) },
+    _ operation: @escaping @MainActor () async throws -> Void) {
     guard !busy else { return }
     busy = true
     error = nil
     task = Task {
       defer { busy = false }
       do { try await operation() }
-      catch { if !Task.isCancelled { self.error = error.localizedDescription } }
+      catch { if !Task.isCancelled { self.error = refusal(error) } }
     }
   }
 
@@ -67,7 +69,7 @@ struct AccountsLoad<Content: View>: View {
             let value = try await load()
             try Task.checkCancellation()
             data = value
-          } catch { if !Task.isCancelled { failure = error.localizedDescription } }
+          } catch { if !Task.isCancelled { failure = accountsRefusal(error) } }
         }
       }
     }
@@ -100,7 +102,7 @@ struct ClientsAccountsPage: View {
     } else if parts.count >= 3, parts.prefix(2) == ["comms", "accounts"], UUID(uuidString: parts[2]) != nil {
       let id = parts[2]
       if parts.count == 3 {
-        AccountsDetail(api: api, id: id, navigate: navigate)
+        AccountsDetail(api: api, id: id, hired: query("hired"), navigate: navigate)
       } else if parts[3] == "activity", parts.count == 4 || (parts.count == 6 || parts.count == 8)
         && parts[4] == "threads" && UUID(uuidString: parts[5]) != nil
         && (parts.count == 6 || parts[6] == "replies" && UUID(uuidString: parts[7]) != nil) {
@@ -113,15 +115,6 @@ struct ClientsAccountsPage: View {
   private var unavailable: some View {
     Text(accountsText("accounts.error")).navigationTitle(accountsText("accounts.title"))
   }
-}
-
-func accountsState(_ endpoint: ChatValue) -> String {
-  if endpoint["status"].text == "disconnected" { return "disconnected" }
-  if endpoint["connection"]["status"].text == "needs_reauthorization" { return "needs_reconnecting" }
-  if endpoint["status"].text == "read_only" {
-    return endpoint["provider"].text == "whatsapp" && endpoint["audience"] != .null ? "finishing_setup" : "read_only"
-  }
-  return "connected"
 }
 
 struct AccountsList: View {
@@ -142,7 +135,8 @@ struct AccountsList: View {
       }
     }
     forms.sort { $0["form"]["installation"]["lastSeenAt"].text > $1["form"]["installation"]["lastSeenAt"].text }
-    return .object(["endpoints": data["endpoints"], "availableMailboxes": data["availableMailboxes"], "forms": .array(forms)])
+    return .object(["endpoints": data["endpoints"], "availableMailboxes": data["availableMailboxes"],
+      "forms": .array(forms)])
   }
 
   var body: some View {
@@ -162,6 +156,9 @@ struct AccountsList: View {
                 VStack(alignment: .leading) {
                   Text(URL(string: origin)?.host ?? origin)
                   Text(form.label).font(.caption).foregroundStyle(.secondary)
+                  let seen = row.id.contains("contact-forms") ? "seenContact" : "seen"
+                  AccountsHint(text: accountsText("accounts.websites." + seen,
+                    ["when": DevTime.relative(form["installation"]["lastSeenAt"].text)]))
                 }
               }
             }
@@ -171,18 +168,15 @@ struct AccountsList: View {
           Button {
             navigate(accountsHome + "/" + row.id)
           } label: {
-            VStack(alignment: .leading) {
-              Text(row.label).foregroundStyle(.primary)
-              if row["address"].text != row.label { Text(row["address"].text).font(.subheadline) }
-              Text(accountsText("accounts.channelState." + accountsState(row))).font(.caption)
-            }
+            AccountsListRow(endpoint: row, team: api.teams.first { $0.id == api.teamID }?.label ?? "")
           }
         }
         if !api.teamID.isEmpty {
           Button(accountsText("accounts.add.action")) { adding = true }
             .sheet(isPresented: $adding) {
               NavigationStack {
-                AccountsAdd(api: api, mailboxes: data["availableMailboxes"].items.filter { $0["teamId"].text == api.teamID }, navigate: { route in
+                AccountsAdd(api: api, mailboxes: data["availableMailboxes"].items.filter { $0["teamId"].text ==
+                  api.teamID }, navigate: { route in
                   adding = false
                   navigate(route)
                 }, cancel: { adding = false })
@@ -194,5 +188,25 @@ struct AccountsList: View {
     .id(revision)
     .refreshable { revision += 1 }
     .navigationTitle(accountsText("accounts.title"))
+  }
+}
+
+private struct AccountsListRow: View {
+  let endpoint: ChatValue
+  let team: String
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 2) {
+      Text(endpoint.label).foregroundStyle(.primary)
+      let subtitle = accountsSubtitle(endpoint, team: team)
+      if !subtitle.isEmpty { Text(subtitle).font(.subheadline).foregroundStyle(.secondary) }
+      let state = accountsStateLine(endpoint)
+      HStack(spacing: NessieSpace.s6) {
+        NessieBrandMark(commsProviderMark(endpoint["provider"].text), size: .sm)
+        Text(accountsText("providers." + endpoint["provider"].text) + " · " + state.text)
+          .font(.caption).foregroundStyle(state.attention ? Color.orange : Color.secondary)
+      }
+      if let health = accountsHealthLine(endpoint) { AccountsWarning(text: health) }
+    }
   }
 }

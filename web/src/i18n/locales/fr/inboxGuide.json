@@ -100,7 +100,7 @@
   "files": {
     "title": "Fichiers et images distantes",
     "items": [
-      "Ouvrez une pièce jointe pour l’afficher. Sur iPhone et iPad elle s’ouvre dans Coup d’œil, sur Android dans la visionneuse du système.",
+      "Ouvrez une pièce jointe pour l’afficher. Dans les applications mobiles, le son et la vidéo sont lus dans Nessie. Les autres fichiers s’ouvrent dans Coup d’œil sur iPhone et iPad ; sur Android, un fichier que Nessie ne peut pas afficher s’ouvre dans une autre application.",
       "Téléchargez le fichier, ou choisissez <strong>Enregistrer dans les Documents</strong> pour en placer une copie dans un dossier des <documents>Documents</documents>.",
       "Les images distantes des e-mails reçus d’autres personnes sont bloquées, pour que l’expéditeur ignore que vous avez ouvert le message ; choisissez <strong>Charger les images</strong> si vous lui faites confiance. Vos propres e-mails envoyés affichent toujours leurs images."
     ]
@@ -141,7 +141,7 @@
     "title": "Sur téléphone et ordinateur",
     "items": [
       "iPhone et iPad : écrans de courrier natifs avec balayage et Coup d’œil. L’iPad affiche côte à côte le menu, la liste et le message.",
-      "Android : écrans natifs avec balayage et annulation, liste et message côte à côte sur les grands écrans, visionneuse et enregistrement de fichiers du système.",
+      "Android : écrans natifs avec balayage et annulation, liste et message côte à côte sur les grands écrans, et écran du système pour enregistrer les fichiers.",
       "Application de bureau : un menu <strong>Mail</strong> avec des raccourcis pour un nouvel e-mail, répondre, répondre à tous, archiver et synchroniser toutes les boîtes."
     ]
   },

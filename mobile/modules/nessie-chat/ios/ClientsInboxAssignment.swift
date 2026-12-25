@@ -31,7 +31,7 @@ struct ClientsInboxAssignment: View {
   var body: some View {
     NavigationStack {
       List {
-        Text(choose == nil ? identity["senderKey"].text : suggestion["displayName"].text).font(.headline)
+        Text(choose == nil ? contactsChannelKey(identity) : suggestion["displayName"].text).font(.headline)
         if !identity["assignment"]["label"].text.isEmpty { Text(identity["assignment"]["label"].text) }
         TextField(inboxText("crm.assignment.search"), text: $search)
         if !ready && error.isEmpty { ProgressView() }
@@ -93,7 +93,7 @@ struct ClientsInboxAssignment: View {
           }
           locationObject = catalog["mapping"]["objects"]["location"].text
           ready = true
-        } catch { self.error = error.localizedDescription }
+        } catch { self.error = inboxReason(error) }
       }
       .task(id: [search, ready ? "ready" : ""]) {
         rows = []
@@ -144,7 +144,7 @@ struct ClientsInboxAssignment: View {
           try Task.checkCancellation()
           rows = found
           error = ""
-        } catch { if !Task.isCancelled { self.error = error.localizedDescription } }
+        } catch { if !Task.isCancelled { self.error = inboxReason(error) } }
       }
     }
   }
@@ -164,7 +164,7 @@ struct ClientsInboxAssignment: View {
       cursors[kind] = page["nextCursor"].text
       rows += page["records"].items.map { kind == "person" ? person($0) : Match(name: $0["displayName"].text,
         target: ["kind": kind, "objectId": $0["objectId"].text, "provider": $0["provider"].text, "recordId": $0.id]) }
-    } catch { self.error = error.localizedDescription }
+    } catch { self.error = inboxReason(error) }
   }
   private func person(_ record: ChatValue) -> Match {
     Match(name: record["displayName"].text, target: ["kind": "person", "provider": record["key"]["provider"].text,
@@ -188,7 +188,7 @@ struct ClientsInboxAssignment: View {
       dismiss()
     } catch {
       conflict = (error as? ChatFailure)?.status == 409
-      self.error = error.localizedDescription
+      self.error = inboxReason(error)
     }
   }
 }

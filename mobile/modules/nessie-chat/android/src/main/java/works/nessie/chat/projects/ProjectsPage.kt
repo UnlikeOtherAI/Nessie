@@ -20,6 +20,18 @@ internal fun PageSession.projCount(key: String, count: Int): String {
     return proj("${key}_other", "count" to count)
 }
 
+/** "3 min ago", the glance on a comment or a file (web `relativeTime`); a month back it is the date. */
+internal fun PageSession.projAgo(iso: String): String {
+    val at = parseTime(iso)?.time ?: return ""
+    val minutes = Math.round((System.currentTimeMillis() - at) / 60_000.0).toInt()
+    if (minutes < 1) return proj("comments.relative.justNow")
+    if (minutes < 60) return projCount("comments.relative.minutes", minutes)
+    val hours = Math.round(minutes / 60.0).toInt()
+    if (hours < 48) return projCount("comments.relative.hours", hours)
+    val days = Math.round(hours / 24.0).toInt()
+    return if (days < 30) projCount("comments.relative.days", days) else copy.date(iso)
+}
+
 internal fun projDetails(vararg parts: String): String =
     parts.filter(String::isNotBlank).joinToString(" · ")
 
@@ -132,7 +144,10 @@ internal fun ProjectSectionTabs(session: PageSession, projectId: String, active:
 internal fun ProjectsPage(session: PageSession) {
     val parts = session.uri.pathSegments
     if (parts.firstOrNull() != "projects") return
-    key(session.route.owner, session.route.address) {
+    // A board's filters and the ticket open over a board or an overview are its query: changing one keeps
+    // the screen and what it has read.
+    val keeps = parts.size == 3 && parts[2] == "board" || parts.size == 2 && parts[1] != "directory"
+    key(session.route.owner, if (keeps) session.uri.path else session.route.address) {
         when {
             parts.size == 1 -> ProjectsMenuPage(session)
             parts.size == 2 && parts[1] == "directory" -> ProjectsDirectoryPage(session)
@@ -146,20 +161,27 @@ internal fun ProjectsPage(session: PageSession) {
             parts.size == 3 && parts[2] == "insights" -> ProjectInsightsPage(session, parts[1])
             parts.size == 3 && parts[2] == "dashboards" -> ProjectDashboardsPage(session, parts[1])
             parts.size == 4 && parts[2] == "dashboards" -> ProjectDashboardDetailPage(session, parts[1], parts[3])
-            parts.size == 3 && parts[2] == "settings" -> ProjectSettingsPage(session, parts[1])
+            (parts.size == 5 || parts.size == 7) && parts[2] == "dashboards" && parts[4] == "designer" ->
+                ProjectDashboardDetailPage(session, parts[1], parts[3], parts.drop(4))
+            parts.size == 3 && parts[2] == "settings" -> {
+                val source = session.uri.getQueryParameter("source").orEmpty()
+                if (session.uri.getQueryParameter("section") == "sources" && source.isNotEmpty()) {
+                    ProjectSourceLinkPage(session, parts[1], source)
+                } else {
+                    ProjectSettingsPage(session, parts[1])
+                }
+            }
             parts.size == 5 && parts[2] == "boards" && parts[4] == "settings" ->
                 ProjectBoardSettingsPage(session, parts[1], parts[3])
             parts.size >= 4 && parts[2] == "docs" && parts[3] == "tables" -> {
                 val tableId = if (parts.size >= 5 && parts[4] != "deleted") parts[4] else null
                 val deleted = parts.size >= 5 && parts[4] == "deleted"
-                ProjectTablesPage(session, parts[1], tableId, deleted)
+                val rowId = if (parts.size >= 7 && parts[5] == "rows") parts[6] else null
+                ProjectTablesPage(session, parts[1], tableId, deleted, rowId)
             }
-            parts.size >= 3 && parts[2] == "docs" -> {
-                val docId = if (parts.size >= 4 && parts[3] !in setOf("folder", "tables")) parts[3] else null
-                val folderId = if (parts.size >= 5 && parts[3] == "folder") parts[4] else null
-                ProjectDocsPage(session, parts[1], docId, folderId)
-            }
-            else -> LaunchedEffect(session.route.owner) { session.emit("present-web") }
+            parts.size >= 3 && parts[2] == "docs" -> DocsPlaceScreen(session, DocsPlace.of(session.route.address))
+            // The core draws its own "can't open this here" screen over an address nothing knows.
+            else -> LaunchedEffect(session.route.owner) { session.emit("missing") }
         }
     }
 }

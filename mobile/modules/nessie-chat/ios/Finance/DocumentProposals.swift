@@ -42,7 +42,7 @@ struct DocumentProposals: View {
       return title + " · " + financeAmount(totals, amount: totals["grossAmount"].text)
     }, open: { id in
       session.open(books.entities.path(financePath(session.route.path, ["proposal": id])))
-    }, review: { row, valid in
+    }, refusal: { _ in preparationCopy("unavailable") }, review: { row, valid in
       let review = row["review"]
       NessieSection(title) {
         if !review["documentNumber"].text.isEmpty {
@@ -53,9 +53,7 @@ struct DocumentProposals: View {
         if !review["reason"].text.isEmpty {
           NessieValueRow(commercialCopy("fields.reason"), value: review["reason"].text)
         }
-        if row["status"].text == "pending", let end = workDate(row["expiresAt"].text) {
-          NessieValueRow(financeCopy("emailTriggerReplies.expires"), value: end.formatted())
-        } else if row["status"].text == "completed", UUID(uuidString: row["receipt"]["resultId"].text) != nil {
+        if row["status"].text == "completed", UUID(uuidString: row["receipt"]["resultId"].text) != nil {
           NessieButton(commercialCopy(issuing ? "preparation.openIssued" : "preparation.resume")) {
             let path = "/finance/live/" + kind + "s/" + (issuing ? "" : "preparations/")
             if valid() { session.open(books.entities.path(path + row["receipt"]["resultId"].text)) }

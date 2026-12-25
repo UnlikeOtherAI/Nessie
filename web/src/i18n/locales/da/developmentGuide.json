@@ -62,7 +62,7 @@
     "grouping": "I Devs menu viser <strong>Har brug for dig</strong> de tickets, der venter på dit svar. Derefter følger kodesessionerne på dine computere; <strong>Working</strong> viser sessioner, der kører eller venter på svar. Åbn <strong>Settled</strong> for at gå tilbage til en tidligere session.",
     "sections": "Brug <strong>Alle</strong> for at se rapporterede sessioner efter kilde, eller vælg <strong>Codex</strong> eller <strong>Claude</strong> for at indsnævre listen. Brug <strong>Indlæs flere sessioner</strong>, hvis det vises. Ældre samtaler kan mangle, hvis computeren endnu ikke har rapporteret dem.",
     "rollout": "Hvis <strong>T3</strong> siger, at historikken ikke er tilgængelig, har Nessie ingen autoriseret T3-historik at vise dig dér. Skift til <strong>Alle</strong> for at se andre rapporterede sessioner.",
-    "transcript": "Åbn en Nessie Computer-session under <strong>Dev</strong> på nettet eller på iPhone. Opdaterede computere viser beskeder, værktøjsaktivitet og filændringer, mens de sker. Nessie gemmer rapporterede hændelser i 30 dage. Den, der tilsluttede computeren, kan sende en opfølgning eller afbryde den igangværende tur. Personer med delt adgang kan læse med. En T3 Code-session er kun til læsning i Dev; besvar den i T3 Code."
+    "transcript": "Åbn en Nessie Computer-session i <strong>Dev</strong>. Opdaterede computere viser beskeder, værktøjsaktivitet og filændringer, mens de sker. Nessie gemmer rapporterede hændelser i 30 dage. Den, der tilsluttede computeren, kan sende en opfølgning eller afbryde den igangværende tur. Personer med delt adgang kan læse med. Du kan svare på en T3 Code-session i Dev, når forbindelsen tillader det."
   },
   "start": {
     "title": "Start selv en Codex-session",

@@ -9,15 +9,20 @@ struct FamilyFace: Equatable {
   /// "You" for the reader, the first name for anybody else.
   let said: String
   let isSelf: Bool
+  /// Their colour, the same on every device.
+  let colour: String
 
   /// Everybody in the family, in the roster's order.
   static func all(_ week: ChatValue) -> [FamilyFace] {
-    FamilyWeek.roster(week).map { person in
+    let roster = FamilyWeek.roster(week)
+    let colours = FamilyColour.byID(roster)
+    return roster.map { person in
       let name = person["displayName"].text
       let own = person["self"].yes
       return FamilyFace(
         id: person["userId"].text, name: name,
-        said: own ? familyText("calendar.people.you") : FamilyWeek.firstName(name), isSelf: own)
+        said: own ? familyText("calendar.people.you") : FamilyWeek.firstName(name), isSelf: own,
+        colour: colours[person["userId"].text] ?? "")
     }
   }
 
@@ -78,9 +83,11 @@ struct FamilyCalendarEntryRow: View {
 
   var body: some View {
     // The source line already names the owner of somebody's own calendar.
-    NessieListRow(
-      title, subtitle: familyDetails(when, entry.location, source ?? owner), leading: leading,
-      accessory: accessory, subtitleLines: 2, action: open)
+    FamilyColourMarked(entry.named.isEmpty ? [nil] : people.map(\.colour)) {
+      NessieListRow(
+        title, subtitle: familyDetails(when, entry.location, source ?? owner), leading: leading,
+        accessory: accessory, subtitleLines: 2, action: open)
+    }
   }
 }
 

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { createNativeThemeFixture } from '../navigation/native-theme-fixtures.mjs'
+import { opensInSettings } from './settings.mjs'
 
 export async function checkAppearance({ page, tap, form, visible, notice, base }) {
   const url = base + '/admin/personal/appearance'
@@ -59,4 +60,5 @@ export async function checkAppearance({ page, tap, form, visible, notice, base }
   await tap('custom')
   await visible('description')
   assert.deepEqual(portraits, [])
+  await opensInSettings({ page, base }, 'appearance?tab=styles')
 }

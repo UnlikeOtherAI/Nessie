@@ -14,13 +14,10 @@ review. They run outside CI.
   request and returns a compressed response for Swift to verify. This check
   needs macOS with Xcode.
 - `pnpm --filter @nessie/admin exec node scripts/run-tests.mjs unit "test/native-dev-routes.test.ts"`:
-  the page's table against the Swift one and the router, the tabs that stay the
-  page's, and which shells are handed Dev.
-- `pnpm --filter @nessie/mobile test` includes `android-ui/dev-routes.test.ts`
-  and `android-ui/dev-model.test.ts` (addresses, wording, a machine's settings)
-  and the `nativeDev` cases in `src/lib/native-shell.test.ts`.
+  the shared address table against the Swift one and the router, and what an
+  older phone is handed.
 - `pnpm lint:navigation-surfaces` and `pnpm lint:translations` keep the string
-  catalogue and Android's copy in step.
+  catalogue in step with the admin's words.
 
 ## On a simulator or emulator
 
@@ -58,16 +55,13 @@ and retry after a failed page.
 
 ### Ticket and machine checks
 
-The Dev fixture answers the page and the app over one loopback origin with the
-web suite's mock tickets, sessions and machines (`admin/e2e/dev/work-data.ts`).
+The Dev fixture answers over one loopback origin with the web suite's mock
+tickets, sessions and machines (`admin/e2e/dev/work-data.ts`).
 Writes change its copy, so a pause, a limit and a pin show their result.
 
-```sh
-pnpm --filter @nessie/admin build          # VITE_API_BASE_URL unset
-cd mobile
-DEV_NATIVE_FIXTURE=1 TABLET_NATIVE_ADMIN_DIST="$PWD/../admin/dist" \
-  npx tsx test/tablet-native/server.mjs    # http://127.0.0.1:6517, starts at /dev
-```
+Start it with `DEV_NATIVE_FIXTURE=1`, build the app and sign in as described in
+[Journeys on the installed app](../../mobile/test/tablet-native/README.md). Dev is
+one of the tabs or stands under **More**.
 
 `GET /__dev-fixture` reports the writes it received and each machine's pause and
 settings. `POST` with the header `x-dev-fixture: reset`, `empty` or `filled`
@@ -77,12 +71,11 @@ Build the debug app with `EXPO_PUBLIC_ADMIN_URL` and
 `EXPO_PUBLIC_CHAT_API_ORIGIN` set to `http://127.0.0.1:6517`, and start Metro
 with the same two values.
 
-- **iPhone and iPad:** leave `EXPO_PUBLIC_NATIVE_CHAT_PREVIEW` unset, so the
-  build behaves as a released one. Build with `xcodebuild -workspace
+- **iPhone and iPad:** build with `xcodebuild -workspace
   ios/Nessie.xcworkspace -scheme Nessie -destination id=<simulator>` and no
   `-sdk` flag: forcing the simulator SDK also forces it on the A2UI build tool,
   which must run on the Mac.
-- **Android:** set `EXPO_PUBLIC_NATIVE_CHAT_PREVIEW=1` for Metro, and forward the
+- **Android:** forward the
   two ports (`adb reverse tcp:6517 tcp:6517`, `adb reverse tcp:8082 tcp:8082`).
   In a debug build, hide Expo's floating tools button (its dev menu, **Tools
   button**): it sits over the bar's trailing control.
@@ -90,11 +83,11 @@ with the same two values.
 The journey: Dev's menu, its **T3 Sessions** section opened and closed, Work (In progress and Done), a ticket that needs you,
 its session's log with a tool's output, Back to the menu; Machines, a paused
 machine, Resume work, Pause all work, Sessions at once, a switch, a day's hours;
-the Monitor tab (the page, in the same stack) and Back; a ticket's machine under
+the Monitor tab and Back; a ticket's machine under
 Where it runs; Work with the fixture `empty`. After each write, read
 `/__dev-fixture`. On an iPad, check that Work is the first detail beside the
 list.
 
-The fixture is not the API: it proves the screens, the handoff and the requests
+The fixture is not the API: it proves the screens and the requests
 the apps send. The endpoints themselves are covered by the server gates in
 [the Dev section](../standards/dev-section.md#verification).

@@ -18,6 +18,13 @@ struct TimeDayEditor: View {
   private var effect: String { changes["effect"] ?? absence["effect"].text }
   private var absent: Bool { !own && !effect.isEmpty }
   private var rate: String { timeCopy("rate", ["currency": currency]) }
+  private var typed: Bool {
+    normal.map { $0 != hours["normalHours"].text } ?? false
+      || extra.contains { kind, value in
+        value != (hours["extraHours"].items.first { $0["kind"].text == kind }?["hours"].text ?? "")
+      }
+      || changes.contains { key, value in value != absence[key].text }
+  }
 
   private func value(_ key: String, fallback: String = "") -> Binding<String> {
     Binding(get: {
@@ -33,6 +40,10 @@ struct TimeDayEditor: View {
   }
 
   var body: some View {
+    Group { fields }.financeUnsaved(typed)
+  }
+
+  @ViewBuilder private var fields: some View {
     if rates != .null {
       NessieSection {
         NessieValueRow(rate, value: rates["normal"].text)
@@ -134,6 +145,7 @@ private struct TimeRateEditor: View {
 
   var body: some View {
     NessieButton(timeCopy("setRates"), fullWidth: true) { expanded.toggle() }
+      .financeUnsaved(!normal.isEmpty || !extras.isEmpty)
     if expanded {
       TimeField(label: label, text: $normal)
       ForEach($extras) { $item in

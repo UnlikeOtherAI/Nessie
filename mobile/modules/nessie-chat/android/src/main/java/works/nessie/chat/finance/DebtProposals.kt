@@ -23,6 +23,8 @@ internal fun DebtProposals(read: IssuedRead, value: JSONObject, current: () -> B
         target, current, refresh, { acceptsDebt(owner, it) }, ::allowed, ::label, { id ->
             val address = clientsQuery(read.route.root + "/" + value.id, mapOf("debtProposal" to id))
             if (current()) session.open(read.books.entities.path(address))
+        }, refusal = { status ->
+            if (status == 409) session.dispute("changed") else session.docText("states.unavailable")
         }) { row, _ ->
         val review = row.obj("review")
         NessieSection(title = value.text("number")) {
@@ -97,8 +99,9 @@ private fun DisputePart.matches(part: JSONObject) =
 @Composable
 private fun ProposedCustomer(session: PageSession, row: JSONObject, version: Long) {
     val title = session.finance("commsOutbox.history.version", "version" to version.toString())
-    NessieValueRow(title, row.text("nativeRecordId"))
-    DraftCustomer(session, session.clientFilter(row.toString())) { client, _ -> NessieNotice(client.name) }
+    DraftCustomer(session, session.clientFilter(row.toString())) { client, _ ->
+        NessieValueRow(title, client.name.ifEmpty { session.finance("live.unnamedClient") })
+    }
 }
 
 @Composable

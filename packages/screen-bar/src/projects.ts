@@ -23,10 +23,12 @@ export const NATIVE_PROJECTS_SECTIONS = [
   'search',
   'news',
   'feedback',
+  'browserWindow',
 ] as const
 export type NativeProjectsSection = typeof NATIVE_PROJECTS_SECTIONS[number]
 
 const ID = '[^/?#]+'
+const UUID = '[a-fA-F0-9]{8}-(?:[a-fA-F0-9]{4}-){3}[a-fA-F0-9]{12}'
 const PROJECT_ID = '(?!directory(?:/|$)|security(?:/|$)|shared-boards(?:/|$))[^/?#]+'
 
 /** Order matters: literal routes precede the `:projectId` catch-all. */
@@ -44,17 +46,21 @@ export const NATIVE_PROJECTS_ROUTES: ReadonlyArray<{
   { section: 'boardSettings', pattern: new RegExp(`^/projects/${PROJECT_ID}/boards/${ID}/settings/?$`) },
   { section: 'tables', pattern: new RegExp(`^/projects/${PROJECT_ID}/docs/tables(?:/(?:import|deleted|${ID}(?:/rows/${ID})?))?/?$`) },
   { section: 'docs', pattern: new RegExp(`^/projects/${PROJECT_ID}/docs(?:/(?:spaces/${ID}(?:/items/.+)?|folder/${ID}|${ID}))?/?$`) },
-  { section: 'dashboard', pattern: new RegExp(`^/projects/${PROJECT_ID}/dashboards/${ID}/?$`) },
+  { section: 'dashboard', pattern: new RegExp(`^/projects/${PROJECT_ID}/dashboards/${ID}(?:/designer(?:/(?:replies|tools)/${ID})?)?/?$`) },
+  { section: 'dashboard', pattern: new RegExp(`^/channels/${ID}/threads/${ID}/dashboards/${ID}/?$`) },
   { section: 'dashboards', pattern: new RegExp(`^/projects/${PROJECT_ID}/dashboards/?$`) },
   { section: 'board', pattern: new RegExp(`^/projects/${PROJECT_ID}/board/?$`) },
   { section: 'backlog', pattern: new RegExp(`^/projects/${PROJECT_ID}/backlog/?$`) },
   { section: 'insights', pattern: new RegExp(`^/projects/${PROJECT_ID}/insights/?$`) },
   { section: 'settings', pattern: new RegExp(`^/projects/${PROJECT_ID}/settings/?$`) },
   { section: 'overview', pattern: new RegExp(`^/projects/${PROJECT_ID}/?$`) },
-  { section: 'knowledge', pattern: new RegExp(`^/knowledge-base(?:/(?:latest|shared-with-me|agents(?:/${ID}(?:/items/.+)?)?|spaces/${ID}(?:/items/.+)?|views/${ID}|tables(?:/(?:import|deleted|${ID}(?:/rows/${ID})?))?))?/?$`) },
+  { section: 'knowledge', pattern: new RegExp(`^/knowledge-base(?:/(?:latest|shared-with-me|agents(?:/${ID}(?:/items/.+)?)?|spaces/${ID}(?:/items/.+)?|views/${ID}|pages/${ID}|tables(?:/(?:import|deleted|${ID}(?:/rows/${ID})?))?))?/?$`) },
+  { section: 'knowledge', pattern: new RegExp(`^/documents/${ID}/${ID}/?$`) },
   { section: 'search', pattern: /^\/search\/?$/ },
   { section: 'news', pattern: /^\/news\/?$/ },
   { section: 'feedback', pattern: /^\/feedback\/?$/ },
+  // One live cloud browser on its own, as Nessie Desktop pops it out of the conversation.
+  { section: 'browserWindow', pattern: new RegExp(`^/browser-window/${UUID}/?$`) },
 ]
 
 /** The Projects screen that owns an address, whether or not this build draws it. */
@@ -74,16 +80,25 @@ const ALLOWED_QUERY_KEYS: Readonly<Record<NativeProjectsSection, ReadonlySet<str
   board: new Set(['board', 'task', 'view', 'assignee', 'type', 'archived']),
   backlog: new Set(['board', 'task']),
   insights: new Set(['board']),
-  docs: new Set(['spaceId', 'pageId', 'view', 'sort', 'folder']),
-  tables: new Set(['view', 'sort', 'page']),
+  // `versionId` and `draftRevision` pin a file to one saved version, as an agent's instruction draft is read;
+  // `wfPackage` and `wfFile` name a file of a wireframe.
+  docs: new Set([
+    'spaceId', 'pageId', 'view', 'sort', 'folder', 'versionId', 'draftRevision', 'wfPackage', 'wfFile',
+  ]),
+  tables: new Set(['view', 'sort', 'page', 'into', 'document', 'upload', 'sheet', 'headings', 'import', 'create']),
   dashboards: new Set(),
   dashboard: new Set(),
   settings: new Set(['section', 'create', 'source', 'connect']),
   boardSettings: new Set(['tab', 'source', 'connect']),
-  knowledge: new Set(['spaceId', 'pageId', 'view', 'sort', 'folder']),
+  knowledge: new Set([
+    'spaceId', 'pageId', 'view', 'sort', 'folder', 'research',
+    'into', 'document', 'upload', 'sheet', 'headings', 'import', 'create', 'versionId', 'draftRevision',
+    'wfPackage', 'wfFile',
+  ]),
   search: new Set(['query', 'mode']),
   news: new Set(['tab']),
   feedback: new Set(),
+  browserWindow: new Set(),
 }
 
 /** Whether the native Projects screen handles every query parameter on this address. */
@@ -105,6 +120,6 @@ export function nativeProjectsQueryAllowed(section: NativeProjectsSection, searc
     return false
   }
   const view = query.get('view')
-  if (section === 'board' && view !== null && !['board', 'list', 'compact'].includes(view)) return false
+  if (section === 'board' && view !== null && !['board', 'cards', 'compact', 'lines', 'list'].includes(view)) return false
   return true
 }

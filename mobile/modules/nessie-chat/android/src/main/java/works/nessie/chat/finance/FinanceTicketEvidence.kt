@@ -5,13 +5,14 @@ import kotlinx.coroutines.delay
 import org.json.JSONObject
 import works.nessie.ui.*
 
-internal suspend fun PageSession.financeEvidenceFiles(ticket: String): List<JSONObject> {
+/** The ticket with the files that can still be linked from it. */
+internal suspend fun PageSession.financeEvidenceFiles(ticket: String): Pair<JSONObject, List<JSONObject>> {
     require(financeId(ticket))
     val path = "/api/v1/tasks/" + ticket
     val task = get(path)
     require(task.id == ticket && task.text("organizationId") == route.organization)
     val files = get("$path/attachments").getJSONArray("attachments")
-    return files.rows().also { rows ->
+    return task to files.rows().also { rows ->
         require(rows.size == files.length() && rows.all { it.text("taskId") == ticket && financeId(it.id) })
     }.filter {
         !it.optBoolean("removed") && (it.isNull("external") || it.obj("external").text("status") == "stored") &&
@@ -38,6 +39,18 @@ internal fun FinanceTicketEvidence(session: PageSession, month: String, current:
         }
         if (!showing && saved.isNotEmpty()) {
             NessieNotice(session.finance("cashReports.periodEvidenceSaved", "filename" to saved), tone = NessieTone.Success)
+        }
+    }
+}
+
+/** The ticket a piece of evidence comes from. A ticket with no project opens on its own page. */
+@Composable
+internal fun FinanceTicketDoorway(session: PageSession, task: JSONObject, current: () -> Boolean) {
+    val project = task.text("projectId")
+    if (financeId(task.id) && (project.isEmpty() || financeId(project))) {
+        val page = if (project.isEmpty()) "/dev/work/" + task.id else "/projects/$project/board?task=" + task.id
+        FinanceLink(session.finance("evidence.openSource"), page) {
+            if (current()) session.open(it)
         }
     }
 }
@@ -86,14 +99,24 @@ private fun EvidenceChoices(
     link: suspend (String, JSONObject) -> Unit,
 ) {
     var attachment by remember { mutableStateOf("") }
-    FinanceRead(session, rememberActions(), { session.financeEvidenceFiles(ticket) }) { rows, valid ->
+    var search by remember { mutableStateOf("") }
+    var page by remember { mutableIntStateOf(1) }
+    FinanceRead(session, rememberActions(), { session.financeEvidenceFiles(ticket) }) { (task, rows), valid ->
+        FinanceTicketDoorway(session, task) { allowed() && valid() }
         if (rows.isEmpty()) NessieNotice(session.finance("evidence.noTicketFiles"))
         else {
             val file = rows.firstOrNull { it.id == attachment }
-            NessieFormField(session.cashText("original"), isRequired = true) {
+            val found = rows.filter { it.text("filename").contains(search.trim(), ignoreCase = true) }
+            NessieTextField(search, { search = it; page = 1; attachment = "" }, session.finance("evidence.search"),
+                enabled = actions.busy == null)
+            if (found.isEmpty()) NessieNotice(session.finance("evidence.empty"))
+            else NessieFormField(session.cashText("original"), isRequired = true) {
                 NessieSelect(session.cashText("choose"), attachment, { attachment = it; actions.clearError() },
-                    rows.map { NessieOption(it.id, it.text("filename")) }, enabled = actions.busy == null)
+                    found.drop((page - 1) * 25).take(25).map { NessieOption(it.id, it.text("filename")) },
+                    enabled = actions.busy == null)
             }
+            if (found.size > 25) NessiePager(page, page * 25 < found.size,
+                { page--; attachment = "" }, { page++; attachment = "" })
             if (review) {
                 if (file != null) key(file.id) {
                     DraftFileReview(session, actions, ticket, file, { allowed() && valid() && attachment == file.id }, link)

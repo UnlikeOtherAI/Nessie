@@ -227,7 +227,6 @@ bash scripts/self-host.sh`}</Sample>
       <Domain copy={copy.domain} />
 
       <h2 id="upgrading">{copy.upgrading.heading}</h2>
-      <p><Rich text={copy.upgrading.appUpdate} /></p>
       <p><Rich text={copy.upgrading.parked} /></p>
 
       <h2 id="troubleshooting">{copy.scaling.heading}</h2>

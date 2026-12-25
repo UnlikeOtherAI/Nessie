@@ -25,7 +25,7 @@ struct CommercialReview: View {
   private var result: String { attempt["receipt"]["resultId"].text }
 
   var body: some View {
-    Group {
+    VStack(alignment: .leading, spacing: NessieSpace.s16) {
       if showing {
         if busy { NessieSpinner(commercialCopy("preparation.working")) }
         if !state.isEmpty {

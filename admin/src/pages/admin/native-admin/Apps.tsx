@@ -18,6 +18,7 @@ import {
 import { searchResultsLabel } from '../../../components/features/apps/app-search'
 import { appTrustBadge, appTrustOrigin, appTrustState, showsTrustBadgeOnCard } from '../../../components/features/apps/app-trust'
 import { integrationPath } from '../../../components/features/apps/integrations-shelf'
+import { CONNECTOR_ICONS, INTEGRATION_GLYPHS } from '../../../components/features/apps/integration-glyphs'
 import { useAddAppForm } from '../../../components/features/apps/useAddAppForm'
 import { useAppCatalogue } from '../../../components/features/apps/useAppCatalogue'
 import { useIntegrationCards } from '../../../components/features/apps/useIntegrationCards'
@@ -101,8 +102,16 @@ function Verified({ query, browse, ...screen }: AdminPublisher & AdminScreen & {
   const term = useDebouncedValue(query, 150)
   const pages = useNessieApps(term)
   const items = [...screen.items]
-  for (const card of cards) items.push({ id: card.slug, kind: 'row', label: card.name, detail: card.description,
-    meta: card.category + ' · ' + appText('integrations.verified'), run: () => void open(integrationPath(card.slug)) })
+  for (const card of cards) {
+    // The service's own mark where it brings one, else the mark the web's shelf draws for it.
+    const glyph = INTEGRATION_GLYPHS[card.slug]
+    const portrait = CONNECTOR_ICONS[card.slug]
+    const mark = portrait || glyph.kind !== 'brand' ? undefined : glyph.name
+    items.push({ id: card.slug, kind: 'row', label: card.name, detail: card.description,
+      meta: card.category + ' · ' + appText('integrations.verified'),
+      ...(portrait ? { avatar: true, portrait } : {}), ...(mark ? { mark } : {}),
+      run: () => void open(integrationPath(card.slug)) })
+  }
   const first = pages.data?.pages[0]
   const apps = pages.data?.pages.flatMap(page => page.apps) ?? []
   const total = first ? nessieAppsTotal(first) : 0

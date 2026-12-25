@@ -9,7 +9,8 @@ const ios = new URL('../../modules/nessie-chat/ios/', import.meta.url)
 const page = readFileSync(new URL('ClientsRecordFinance.swift', ios), 'utf8')
 // Keep both UI sinks behind the same executable decision. Single action entry also cancels polling.
 assert.match(page, /try await handoff\.lease\.revalidate\(handoff\.client, permissions: handoff\.permissions\)\s+try handoff\.lease\.check\(\)\s+guard visible else \{ return \}\s+navigate\(handoff\.path\)/)
-assert.equal([...page.matchAll(/\bnavigate\(/g)].length, 1)
+// The one other way on is the team's Finance itself, which names no record.
+assert.equal([...page.matchAll(/\bnavigate\((?!"\/finance"\))/g)].length, 1)
 const publication = page.slice(page.indexOf('try await read.revalidate(resolved'))
 assert.ok(page.includes('try await read.summary(') && page.indexOf('try await read.summary(') < page.indexOf('try await read.revalidate(resolved'))
 assert.match(publication, /try read\.check\(\)\s+guard visible else \{ return \}/)

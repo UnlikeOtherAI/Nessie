@@ -3,8 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { useModelTierPlan } from '../../../facades/inference-models/tiers'
 import { useCuratedProfiles, useSaveCuratedProfile } from '../../../facades/inference-profiles/hooks'
 import type { AdminItem, AdminPublisher, AdminScreen, FormValues } from '../../../lib/native-admin-presentation'
-import { openExternalUrl } from '../../../lib/open-external-url'
-import { MODELS_GUIDE_HREF } from '../../../components/features/model-tiers/tier-copy'
 import {
   draftOf, emptyDraft, PROFILE_STARTERS, toDraft, toProfileRow, type ProfileEdit, type ProfileModelOption,
 } from '../../../components/features/inference-models/home/model-profiles'
@@ -13,13 +11,11 @@ import { AdminContent, useAdminList } from './AdminContent'
 
 export default function ModelProfiles({ publish }: AdminPublisher) {
   const { t } = useTranslation('aiModels')
-  const { t: common } = useTranslation('common')
   const { state } = useAdminList()
   const profiles = useCuratedProfiles(true)
   const plan = useModelTierPlan()
   const save = useSaveCuratedProfile()
   const [editor, edit] = useState<ProfileEditorTarget>()
-  const [help, explain] = useState(false)
   const title = t('profiles.title')
   const items: AdminItem[] = []
   const screen = { title, publish, items }
@@ -48,18 +44,9 @@ export default function ModelProfiles({ publish }: AdminPublisher) {
   for (const row of rows) items.push({ id: row.id, kind: 'row', label: row.name, meta: t(`profiles.status.${row.status}`),
     detail: [row.displayName, row.providerDisplayName].filter(Boolean).join(' · '),
     run: () => edit({ draft: draftOf(row), id: row.id, multiStage: row.multiStage }) })
-  items.push({ id: 'help', kind: 'button', label: t('help.profiles.what'), run: () => explain(true) })
   if (editor) return <ProfileEditor {...screen} editor={editor} models={models} onSave={write}
     planState={state(plan, t('profiles.loadFailed'), 'plan-')} onClose={() => edit(undefined)} />
-  const close = () => explain(false)
-  return <AdminContent {...screen} sheet={help ? { title, close, items: [
-    { id: 'what', kind: 'row', label: t('help.profiles.what'), detail: t('help.profiles.whatText') },
-    { id: 'who', kind: 'row', label: t('help.profiles.whoDecides'), detail: t('help.profiles.whoDecidesText') },
-    ...(['offered', 'hidden', 'retired'] as const).map(id => ({ id, kind: 'row' as const,
-      label: t(`help.profiles.${id}`), detail: t(`help.profiles.${id}Meaning`) })),
-    { id: 'guide', kind: 'button', label: common('helpRail.guide'), run: () => void openExternalUrl(MODELS_GUIDE_HREF) },
-    { id: 'close', kind: 'button', label: common('close'), run: close },
-  ] } : undefined} />
+  return <AdminContent {...screen} />
 }
 
 type EditorProps = AdminPublisher & AdminScreen & {

@@ -100,7 +100,7 @@
   "files": {
     "title": "Skedarët dhe figurat e jashtme",
     "items": [
-      "Hapni një bashkëngjitje për ta parë. Në iPhone e iPad hapet në Quick Look, në Android në shikuesin e sistemit.",
+      "Hapni një bashkëngjitje për ta parë. Në aplikacionet për telefon, zëri dhe videoja luhen brenda Nessie. Skedarët e tjerë hapen në Quick Look në iPhone e iPad; në Android, një skedar që Nessie nuk mund ta shfaqë hapet në një aplikacion tjetër.",
       "Shkarkojeni skedarin ose zgjidhni <strong>Ruaj te Dokumentet</strong> për të vënë një kopje në një dosje te <documents>Dokumentet</documents>.",
       "Figurat nga interneti në emailet e të tjerëve bllokohen, që dërguesi të mos e dijë se e hapët mesazhin; zgjidhni <strong>Ngarko figurat</strong> nëse i besoni. Emailet tuaja të dërguara i shfaqin gjithmonë figurat e tyre."
     ]
@@ -141,7 +141,7 @@
     "title": "Në telefon dhe kompjuter",
     "items": [
       "iPhone e iPad: ekrane poste native me rrëshqitje dhe Quick Look. iPad shfaq menunë, listën dhe mesazhin krah për krah.",
-      "Android: ekrane native me rrëshqitje dhe zhbërje, listë e mesazh krah për krah në ekrane të gjera dhe shikimi e ruajtja e skedarëve të sistemit.",
+      "Android: ekrane native me rrëshqitje dhe zhbërje, listë e mesazh krah për krah në ekrane të gjera dhe ekrani i vetë sistemit për ruajtjen e skedarëve.",
       "Aplikacioni për kompjuter: menu <strong>Mail</strong> me shkurtore për email të ri, përgjigje, përgjigje të gjithëve, arkivim dhe sinkronizim të të gjitha kutive."
     ]
   },

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { opensInSettings } from './settings.mjs'
 
 const reply = (route, data) => route.fulfill({ json: { data } })
 const date = '2026-12-19T12:00:00Z'
@@ -65,6 +66,9 @@ export async function checkLinkedSettings({ page, base, fixtures, visible, notic
   await visit('advanced/super-users', 'denied')
   await visit('advanced/agent-store-review', 'denied')
   await visit('advanced/agent-store-review/' + id, 'denied')
+  for (const address of ['status', 'status/' + id, 'security/programs/' + id]) {
+    await opensInSettings({ page, base }, address)
+  }
   assert.deepEqual(protectedReads, [])
 }
 

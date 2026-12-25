@@ -12,6 +12,8 @@ struct RecordsDetail: View {
   @State private var error = ""
   @State private var finance = false
   @State private var contacts: [ChatValue] = []
+  @State private var linkedIdentities: Set<String> = []
+  @State private var contactsRead = false
   @State private var selectedContactID = ""
   @State private var contactError = ""
   @State private var fallback: ChatValue = .null
@@ -66,6 +68,11 @@ struct RecordsDetail: View {
       else {
         if deleted { Text(recordsText("recordLifecycle.deletedHelp")) }
         else {
+          if role == "person" && contactsRead {
+            RecordsPersonIntro(api: api, name: record.label, contacts: contacts, linked: linkedIdentities) { other in
+              navigate(address.updating(["review": "with:" + other], removing: ["assign","link"]))
+            }
+          }
           Picker(recordsText("profiles.sections"), selection: Binding(get: { selected }, set: selectPanel)) {
             ForEach(panels, id: \.self) {
               Text(panelLabel($0)).tag($0)
@@ -88,7 +95,7 @@ struct RecordsDetail: View {
             }, id: \.self) { field in
               let value = record["values"][field["key"].text]
               VStack(alignment: .leading) {
-                Text(field.label).font(.caption).foregroundStyle(.secondary)
+                Text(recordsFieldLabel(field)).font(.caption).foregroundStyle(.secondary)
                 if record["redactedKeys"].items.contains(field["key"]) { Text(recordsText("fields.restricted")) }
                 else if field["type"].text == "reference" {
                   ForEach(field["multiple"].yes ? value.items : [value], id: \.self) { ref in
@@ -97,7 +104,7 @@ struct RecordsDetail: View {
                     }
                   }
                 } else {
-                  Text(field["options"].items.first { $0["value"] == value }?.label ?? value.recordsDisplay)
+                  Text(recordsReadable(value, field: field)).textSelection(.enabled)
                 }
               }
             }
@@ -107,6 +114,12 @@ struct RecordsDetail: View {
             ForEach(contacts, id: \.id) { contact in
               ContactsLinkedSection(api: api, contact: contact, authority: authority, section: "details",
                 navigate: navigate, refresh: { Task { await loadContacts() } })
+            }
+            if contactsRead && contacts.isEmpty && contactError.isEmpty {
+              Section {
+                Text(recordsText("person.noIdentities"))
+                Button(recordsText("person.unlinkedDoorway")) { navigate("/comms/customers?view=unlinked") }
+              }
             }
             if scope.kind == "contacts" { ContactsMarketing(api: api, id: recordID, navigate: navigate) }
           }
@@ -124,7 +137,7 @@ struct RecordsDetail: View {
               get: { contact.id }, set: { selectedContactID = $0 }
             )) {
               ForEach(contacts, id: \.id) { row in
-                Text(row.label.isEmpty ? row["identities"].items.first?["senderKey"].text ?? row.id : row.label).tag(row.id)
+                Text(row.label.isEmpty ? row["identities"].items.first.map(contactsChannelKey) ?? row.id : row.label).tag(row.id)
               }
             }
           }
@@ -143,10 +156,16 @@ struct RecordsDetail: View {
             section: selected, role: role, address: address, navigate: navigate).id(selected)
         }
         if selected != "finance" {
+          if !deleted {
+            RecordsTickets(api: api, provider: scope.provider, object: object, recordID: record.id, navigate: navigate)
+          }
           Button(recordsText("profiles.openDirectory")) { navigate(scope.directory(object)) }
           if role != "person" { Button(recordsText("fields.title")) { navigate(bound.fields) } }
           if scope.provider == "deepcrm" {
-            if !deleted { Button(recordsText("watch.title")) { watching = true } }
+            if !deleted {
+              RecordsWatchButton(api: api, path: scope.profile + "/records/" + recordsSegment(recordID) + "/watch",
+                showing: watching) { watching = true }
+            }
             Button(recordsText(deleted ? "recordLifecycle.restore" : "recordLifecycle.delete"),
               role: deleted ? nil : .destructive) { lifecycle = true }
           }
@@ -160,7 +179,7 @@ struct RecordsDetail: View {
         if intent.action == "chooseIdentity" {
           NavigationStack {
             List(intent.contact["identities"].items, id: \.id) { row in
-              Button(row["senderKey"].text) {
+              Button(contactsChannelKey(row)) {
                 navigate(address.updating(["assign":row.id], removing: ["link"]))
               }
             }
@@ -267,6 +286,8 @@ struct RecordsDetail: View {
       }
       try Task.checkCancellation()
       contacts = rows
+      linkedIdentities = Set(p["identities"].items.map(\.id))
+      contactsRead = true
     } catch { if !Task.isCancelled { contactError = recordsError(error) } }
   }
 }
@@ -382,7 +403,14 @@ private struct RecordsAssignments: View {
         Button(recordsText("assignment.viewContacts")) { navigate("/comms/customers") }
       } else {
         ForEach(page["identities"].items, id: \.id) { row in
-          Button(row["senderKey"].text) { navigate("/comms/customers/" + recordsSegment(row["contactId"].text)) }
+          Button { navigate("/comms/customers/" + recordsSegment(row["contactId"].text)) } label: {
+            VStack(alignment: .leading) {
+              let address = contactsChannelKey(row)
+              Text(address)
+              let name = row["senderLabel"].text
+              if !name.isEmpty && name != address { Text(name).font(.caption) }
+            }
+          }
         }
       }
     }.task { await load() }

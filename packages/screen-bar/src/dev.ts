@@ -4,7 +4,8 @@
  * advertises the ones it has in `window.__nessieNativeShell.nativeDev`.
  */
 export const NATIVE_DEV_SECTIONS = ['work', 'ticket', 'sessionLog', 'machines', 'machine', 't3Session',
-  'menu', 'session', 'build', 'failingCI', 'models', 'fleetDashboard', 'deepTest', 'deepAgreement'] as const
+  'menu', 'session', 'build', 'failingCI', 'models', 'fleetDashboard', 'deepTest', 'deepAgreement',
+  'deepExample'] as const
 export type NativeDevSection = typeof NATIVE_DEV_SECTIONS[number]
 
 const ID = '[^/?#]+'
@@ -24,6 +25,7 @@ export const NATIVE_DEV_ROUTES: ReadonlyArray<{ section: NativeDevSection; patte
   { section: 'models', pattern: /^\/dev\/model-preferences\/?$/ },
   { section: 'deepTest', pattern: /^\/dev\/deeptest\/?$/ },
   { section: 'deepAgreement', pattern: /^\/dev\/deeptest\/agreement\/?$/ },
+  { section: 'deepExample', pattern: new RegExp('^/dev/deeptest/example(/findings/' + ID + ')?/?$') },
   { section: 'fleetDashboard', pattern: /^\/dev\/builderella\/?$/ },
   { section: 'session', pattern: new RegExp('^/dev/(?!work/|t3/|deeptest/|machines/|computers/|builds/)' + ID + '/' + ID + '/?$') },
 ]
@@ -42,6 +44,10 @@ export function nativeDevQueryAllowed(section: NativeDevSection, search: string)
   if (query.getAll('view').length > 1 || query.getAll('source').length > 1) return false
   if (section === 'fleetDashboard') {
     return query.size === 0 || (query.size === 1 && /^flt_[a-f0-9]{32}$/.test(query.get('fleet') ?? ''))
+  }
+  // The access banner deep-links to the identity check; the screen reads which part to open.
+  if (section === 'deepTest') {
+    return query.size === 0 || (query.size === 1 && query.get('access') === 'identity')
   }
   if ([...query.keys()].some(name => name !== 'view' && name !== 'source')) return false
   if (section === 'session') return !query.has('view') && (source === null

@@ -69,7 +69,8 @@
     "after": [
       "A disposição é guardada no fim de cada arrastamento ou redimensionamento: a linha por baixo do título diz <strong>A guardar…</strong> e depois <strong>Guardado</strong>. <strong>Concluído</strong> limita-se a sair da edição, por isso não há nada a guardar ou a descartar. Se outra pessoa alterou o dashboard enquanto o organizava, a linha diz <strong>Atualizado por outra pessoa agora mesmo</strong> e o dashboard recarrega com a alteração dela.",
       "Um dashboard guarda uma disposição separada para ecrãs largos, médios e de largura de telemóvel. Organiza aquela que está a ver.",
-      "Um dashboard aberto ao lado de uma conversa organiza-se da mesma forma, com <strong>Editar disposição</strong> e <strong>Concluído</strong>."
+      "Um dashboard aberto ao lado de uma conversa organiza-se da mesma forma, com <strong>Editar disposição</strong> e <strong>Concluído</strong>.",
+      "As apps para telemóvel e tablet também permitem organizar um painel: escolha <strong>Editar</strong> no menu no canto superior direito e arraste um widget pela pega, ou use as opções de mover e de tamanho no menu dele. O telemóvel mostra uma só coluna, onde altera a ordem e a altura dos widgets; num ecrã mais largo pode também alterar a largura e colocá-los lado a lado."
     ]
   },
   "addWidget": {
@@ -86,7 +87,7 @@
       "Escolha <strong>Acrescentar widget</strong>. O widget aparece no fundo do dashboard; arraste-o para o lugar a que pertence."
     ],
     "after": [
-      "O painel acrescenta um widget na sua forma mais simples e usa fontes que já existem. Para ligar uma nova fonte, alterar ou remover um widget, ou acrescentar uma comparação com um período anterior, uma linha de tendência num cartão, colunas em vez de uma linha, ou chips de estado numa tabela, peça ao Designer de Dashboards."
+      "O painel acrescenta um widget na sua forma mais simples e usa fontes que já existem. Para ligar uma nova fonte, alterar ou remover um widget, ou acrescentar uma comparação com um período anterior, uma linha de tendência num cartão, colunas em vez de uma linha, ou chips de estado numa tabela, peça ao Designer de Dashboards. Nas apps para telemóvel e tablet também pode alterar ou remover um widget por si: enquanto edita o painel, escolha <strong>Editar</strong> ou <strong>Remover</strong> no menu do widget."
     ]
   },
   "upToDate": {
@@ -156,7 +157,7 @@
   "versions": {
     "title": "Confira o que mudou em um painel",
     "steps": [
-      "Abra o painel e escolha <strong>Histórico</strong>.",
+      "Abra o painel e escolha <strong>Histórico</strong>. Nas apps para telemóvel e tablet, escolha <strong>Versões</strong> no menu no canto superior direito.",
       "Em <strong>Versões</strong>, confira quando o painel mudou, o que mudou e se um agente fez a alteração."
     ],
     "after": [

@@ -48,7 +48,7 @@
   "designPreview": {
     "title": "Renklerini ve yazı tiplerini seçin",
     "text": [
-      "Açık bir tasarım, e-postanın üstünde bir satırda yazı tipi çiftlerini, sağda ise renk şemalarını nokta sütunu olarak gösterir. Birine basarak e-postanın değiştiğini görün. <strong>Resimler</strong> sektörü değiştirir; geniş ekranda <strong>Masaüstü</strong> ve <strong>Telefon</strong> e-postayı her genişlikte gösterir. <strong>Tüm tasarımlar</strong> listeye geri döner."
+      "Açık bir tasarım, e-postanın üstünde bir satırda yazı tipi çiftlerini, sağda ise renk şemalarını nokta sütunu olarak gösterir. Birine basarak e-postanın değiştiğini görün. <strong>Resimler</strong> sektörü değiştirir; geniş ekranda <strong>Masaüstü</strong> ve <strong>Telefon</strong> e-postayı her genişlikte gösterir. <strong>Tüm tasarımlar</strong> listeye geri döner. iPhone, iPad ve Android uygulamalarında bunun yerine e-postanın üstündeki <strong>Renkler</strong> ve <strong>Yazı tipleri</strong> listelerinden seçin."
     ],
     "figure": {
       "alt": "Büyük açılmış bir bülten tasarımı; üstte dört yazı tipi çifti, sağ kenarında altı renk noktası ve Bu tasarımı kullan düğmesi.",
@@ -94,8 +94,8 @@
     "text": [
       "Düzenleyicide altı grupta 31 blok bulunur. Birini e-postaya sürükleyin ya da seçili bloktan sonra eklemek için üzerine basın. Sözlerini ve ayarlarını değiştirmek için e-postada bir bloğu seçin.",
       "Metin bloğunda sözcükleri seçin ve araç çubuğundan biçimlendirin veya bağlantı ekleyin.",
-      "Telefonda e-postanın tamamını görmek için masaüstü önizlemesinde yana kaydırın.",
-      "Android’de Geri’ye dokunduktan sonra otomatik kaydetme başarısız olursa yeniden deneyebilir, değişiklikleri atabilir veya düzenlemeye devam edebilirsiniz.",
+      "Telefonun tarayıcısında, e-postayı tam genişliğiyle görmek için masaüstü önizlemesinde yana kaydırın. iPhone, iPad ve Android uygulamalarında <strong>Masaüstü</strong>, genişliğin tamamını ekrana sığacak şekilde küçülterek gösterir.",
+      "iPhone, iPad ve Android uygulamalarında doğrudan e-postanın üzerinde düzenleme yaparsınız. Seçmek için bir bloğa dokunun; başlıklara, metne ve düğmelere bulundukları yerde yazın. Seçili bloğun üstündeki ya da altındaki artı işareti oraya yeni bir blok ekler. Bir bloğu taşımak için basılı tutup sürükleyin ya da ekranın altındaki çubuğu kullanın: <strong>Geri al</strong>, <strong>Yinele</strong>, <strong>Yukarı taşı</strong>, <strong>Aşağı taşı</strong> ve bloğun ayarları için <strong>Düzenle</strong>. Çubuğun menüsü bloğu çoğaltır ya da kaldırır, yanındaki karta, sütunlara ya da şeride taşır. <strong>Ana hat</strong> tüm blokları listeler; birine dokunduğunuzda ayarları açılır.",
       "Taslağı başka biri düzenlediyse yeni sürümü yükleyin. Yalnızca kaydedilmemiş değişikliklerinizden vazgeçmek istiyorsanız onaylayın.",
       "Ekibiniz henüz bir resim klasörü seçmediyse düzenleyiciden bülten ayarlarını açıp bir klasör seçin."
     ],
@@ -178,7 +178,7 @@
       "<strong>Bülten</strong> › <strong>Kayıt formları</strong>’na gidin ve <strong>Yeni kayıt formu</strong>’na basın.",
       "İnsanların <strong>Katılım</strong> altında katılacağı listeyi — ya da formun kendi yeni listesine sahip olmasını — ve <strong>Dil</strong>’i seçin. <strong>Form oluştur</strong>’a basın.",
       "<strong>Form</strong> sekmesinde formun ne söylediğini yazın, isterseniz bir ad ya da soyad alanı ekleyin, bir <strong>Görünüm</strong> seçin ve onay e-postasının hangi posta kutusundan geleceğini seçin.",
-      "<strong>Sitenize ekleyin</strong> altında <strong>Kodu kopyala</strong>’ya basın ve web sitenize yapıştırın ya da Nessie’nin barındırdığı <strong>Forma bağlantı</strong>’yı paylaşın. Android’de yayımlanan bağlantıyı bu ekrandan da paylaşabilirsiniz."
+      "<strong>Sitenize ekleyin</strong> altında <strong>Kodu kopyala</strong>’ya basın ve web sitenize yapıştırın ya da Nessie’nin barındırdığı <strong>Forma bağlantı</strong>’yı paylaşın."
     ],
     "after": [
       "Her kayıt, sayılmadan önce e-posta ile onaylanır; bu nedenle kimse, bir başkasının adresini yazmasıyla eklenemez. <strong>Kayıtlar</strong> sekmesi her birini gösterir, geçici ya da şüpheli olanları işaretler ve onayı yeniden gönderebilir.",

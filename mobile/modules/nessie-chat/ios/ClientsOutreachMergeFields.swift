@@ -20,6 +20,7 @@ struct ReachMergeFields: View {
   }
   var body: some View {
     Section(reachText("t.fields.title")) {
+      Text(reachText("t.fields.lead")).font(.footnote).foregroundStyle(.secondary)
       ForEach(["first_name", "name"], id: \.self) { key in
         LabeledContent("{{" + key + "}}", value: reachText("t.fields.builtin." + key))
       }
@@ -75,7 +76,7 @@ struct ReachMergeFields: View {
         }
         try Task.checkCancellation()
         attributes = options; error = ""
-      } catch { if !Task.isCancelled { self.error = error.localizedDescription } }
+      } catch { if !Task.isCancelled { self.error = reachTemplateRefusal(error, reachText("t.fields.failed")) } }
     }
   }
   @MainActor private func write(_ fields: [[String: String]]) async {
@@ -85,6 +86,6 @@ struct ReachMergeFields: View {
     do {
       let result = try await api.get(reachRoot + "/templates/" + template.id, "PATCH", ["mergeFields": fields])
       saved(result["template"]); name = ""; attribute = ""; error = ""
-    } catch { self.error = error.localizedDescription }
+    } catch { self.error = reachTemplateRefusal(error, reachText("t.fields.failed")) }
   }
 }

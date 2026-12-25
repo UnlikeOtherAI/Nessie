@@ -1,6 +1,7 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.*
+import kotlinx.coroutines.CancellationException
 import org.json.JSONObject
 import works.nessie.ui.*
 
@@ -58,7 +59,7 @@ internal fun RecordsPage(session: PageSession) {
                     PageNote(session.records("create.noCrm"))
                     if (data.canConfigure) ClientsLink(session.records("create.configure")) {
                         session.open("/admin/apps/deep-crm")
-                    }
+                    } else PageNote(session.records("create.askAdmin"))
                 } else {
                     val objects = data.catalog.obj("mapping").obj("objects")
                     val kind = when (family) { "businesses" -> "businesses"; "customers" -> "contacts"; else -> "objects" }
@@ -105,7 +106,19 @@ private fun RecordDirectory(
     val path = clientsQuery("$CLIENTS_API/crm-records/" + scope.kind, "teamId" to scope.team,
         "objectId" to scope.objectId, "role" to if (location) "location" else "", "query" to query,
         "recordState" to state, "limit" to limit, "cursor" to cursor)
-    val read = readPage(session.route.owner to path, actions.version) { session.get(path) }
+    val read = readPage(session.route.owner to path, actions.version) {
+        val data = session.get(path)
+        // Business and location rows carry facts beside the name, and naming a choice needs the schema.
+        val schemas = if (scope.kind != "businesses" && !location) emptyMap() else data.rows("records")
+            .filter { it.text("teamId") == scope.team && it.text("provider") == scope.provider }
+            .map { it.text("objectId") }.filter { segment(it).isNotEmpty() }.distinct()
+            .associateWith { id ->
+                try { session.get(scope.copy(objectId = id).base + "/schema") }
+                catch (cancelled: CancellationException) { throw cancelled }
+                catch (_: Exception) { JSONObject() }
+            }
+        data to schemas
+    }
     ClientsField(session.records("profiles.searchRecords"), draft) { draft = it }
     PageButton(session.records("profiles.searchRecords"), draft.trim() != query) {
         session.clientsUpdate("q" to draft.trim(), "cursor" to "", "trail" to "")
@@ -129,8 +142,11 @@ private fun RecordDirectory(
     if (!location) ClientsLink(session.records("fields.title")) {
         session.open(clientsQuery("/comms/fields/" + scope.kind, "object" to scope.objectId))
     }
-    ClientsRead(session, read, actions, session.records("fields.loadFailed")) { data ->
-        if (data.rows("scopes").any { it.text("status") != "ready" }) PageNote(session.records("fields.loadFailed"))
+    ClientsRead(session, read, actions, session.records("fields.loadFailed")) { (data, schemas) ->
+        data.rows("scopes").map { it.text("status") }.filter { it != "ready" }.distinct().forEach { status ->
+            val message = session.records("fields.errors.$status")
+            PageNote(if (message.endsWith("fields.errors.$status")) session.records("fields.loadFailed") else message)
+        }
         val records = data.rows("records").filter {
             it.text("teamId") == scope.team && it.text("provider") == scope.provider &&
                 segment(it.id).isNotEmpty() && segment(it.text("objectId")).isNotEmpty()
@@ -143,7 +159,9 @@ private fun RecordDirectory(
             else -> "profiles.noRecords"
         }))
         records.forEach { row ->
-            ClientsLink(row.clientsLabel()) { session.open(scope.detail(row.text("objectId"), row.id)) }
+            val schema = schemas[row.text("objectId")] ?: JSONObject()
+            NessieListRow(row.clientsLabel(), subtitle = session.recordSummary(row, schema, scope.kind, location)
+                .ifEmpty { null }, onClick = { session.open(scope.detail(row.text("objectId"), row.id)) })
         }
         if (cursor.isNotEmpty()) PageButton(session.records("previous")) {
             val previous = trail.lastOrNull().orEmpty()
@@ -189,12 +207,25 @@ private fun RecordDetails(session: PageSession, actions: PageActions, scope: Cli
         var editor by remember(id) { mutableStateOf(false) }
         PageNote(record.clientsLabel())
         if (deleted) PageNote(session.records("recordLifecycle.deleted"))
+        val contacts = readRecordContacts(session, actions, bound, id,
+            role.takeIf { !deleted && it in listOf("person", "business", "location") }.orEmpty())
+        var reviewing by remember(id) { mutableStateOf(0) }
+        val person = contacts.value
+        if (!deleted && role == "person" && person != null) RecordPersonIntro(
+            session, record.clientsLabel(), person,
+        ) { other ->
+            reviewing += 1
+            session.clientsUpdate("review" to "with:$other")
+        }
         val fields = schema.rows("fields")
         NessieSection(title = session.records("fields.title")) {
-            fields.filterNot { it.text("key") in hidden }.forEach { field ->
+            fields.forEach { field ->
                 val value = record.obj("values").opt(field.text("key"))
-                val display = recordFieldDisplay(value, field)
-                if (display.isNotEmpty()) NessieListRow(title = field.clientsLabel(), subtitle = display)
+                val display = if (field.text("key") in hidden) session.records("fields.restricted")
+                    else session.recordReadable(value, field)
+                if (display.isNotEmpty()) {
+                    NessieListRow(session.fieldLabel(field), subtitle = display, subtitleLines = Int.MAX_VALUE)
+                }
             }
         }
         if (!deleted) {
@@ -202,12 +233,13 @@ private fun RecordDetails(session: PageSession, actions: PageActions, scope: Cli
         }
         RecordLifecycleActions(session, actions, bound, record, schema, deleted)
         if (!deleted) {
+            RecordTickets(session, actions, bound, id)
             RecordJournal(session, actions, bound, schema, id, role)
-            RecordAssignedContacts(session, actions, bound, id, role)
+            RecordAssignedContacts(session, actions, contacts, role, reviewing)
             if (role == "person" && scope.kind == "contacts") RecordMarketing(session, actions, id)
             RecordStageSettings(session, actions, bound, schema)
             RecordAffiliations(session, actions, bound, record, schema, catalog, role)
-            RecordRelations(session, actions, bound, record, schema, catalog)
+            RecordRelations(session, actions, bound, record, schema, catalog, role)
             if (scope.provider == "deepcrm") RecordWatch(session, actions, bound, schema, id)
             RecordFinance(session, actions, bound, schema, id, role)
         }

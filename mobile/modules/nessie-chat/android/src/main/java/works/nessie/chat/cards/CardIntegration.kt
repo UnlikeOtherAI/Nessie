@@ -111,6 +111,15 @@ private fun BasicNode(surface: CardBasicSurface, name: String) {
     }
 }
 
+/** The products Nessie names; anything else is an integration, never its raw slug. */
+private fun productName(slug: String, t: PageCopy): String = when (slug) {
+    "deep-water" -> "Deep Water"
+    "deeptest" -> "DeepTest"
+    "buildme" -> "buildme.live"
+    "deepsignal" -> "DeepSignal"
+    else -> t("Integration")
+}
+
 @Composable
 internal fun CardIntegrations(card: ConversationCard) {
     val entries = remember(card.message) { card.metadata.rows("uiCards") }
@@ -127,7 +136,7 @@ internal fun CardIntegrations(card: ConversationCard) {
             val props = raw
             val status = raw.text("status")
             NessieCard {
-                NessieCardHeader(raw.text("title"), eyebrow = raw.text("productSlug").ifBlank { card.t("Integration") },
+                NessieCardHeader(raw.text("title"), eyebrow = productName(raw.text("productSlug"), card.t),
                     status = when (status) {
                         "completed" -> card.t("Completed")
                         "failed" -> card.t("Failed")
@@ -135,6 +144,7 @@ internal fun CardIntegrations(card: ConversationCard) {
                         "running" -> card.t("Running")
                         "queued" -> card.t("Queued")
                         "needs_setup" -> card.t("Needs setup")
+                        "idle" -> card.t("Idle")
                         else -> null
                     })
                 CardText(props.text("summary"))

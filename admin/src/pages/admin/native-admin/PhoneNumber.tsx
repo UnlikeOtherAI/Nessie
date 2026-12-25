@@ -47,10 +47,8 @@ function NumberReader({ publish, teamId, id }: AdminPublisher & { teamId?: strin
   if (teamId && number.smsCapable && number.status === 'setup') {
     items.push({ id: 'setup-needed', kind: 'notice', label: t('teamSetupNeeded') })
   }
-  items.push({ id: 'help', kind: 'row', label: t('howItWorks'),
-    detail: t(!number.smsCapable ? 'help.callsOnly' : !teamId ? 'help.numbers'
-      : number.personalOwnerSubject ? 'help.personal' : 'help.team') })
-  const screen = { title: number.name, publish, items }
+  const screen = { title: number.name, publish, items, ...(!number.smsCapable ? { helpTopic: 'callsOnly' as const }
+    : teamId && number.personalOwnerSubject ? { helpTopic: 'personalNumber' as const } : {}) }
   if (teamId) return <NumberRouting {...screen} number={number} team />
   if (number.status === 'released') {
     items.push({ id: 'released', kind: 'notice', label: t('releasedExplanation') })

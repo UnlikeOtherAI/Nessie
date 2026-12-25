@@ -55,6 +55,7 @@ internal fun FinanceTime(session: PageSession) {
             val people = page.rows("people")
             val person = people.firstOrNull { it.id == session.uri.getQueryParameter("person") }
                 ?: people.singleOrNull()?.takeIf { own }
+            val leave = financeLeave()
             fun move(id: String, target: String? = null) {
                 if (!current() || actions.busy != null) return
                 val url = session.uri.buildUpon().clearQuery()
@@ -64,7 +65,7 @@ internal fun FinanceTime(session: PageSession) {
                 }
                 url.appendQueryParameter("period", id)
                 if (target != null) url.appendQueryParameter("person", target)
-                session.open(url.toString())
+                leave { session.open(url.toString()) }
             }
             NessiePageMargin {
                 NessieFormField(session.timeText("period")) {

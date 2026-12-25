@@ -6996,7 +6996,1710 @@
           }
         }
       }
-    }
+    },
+    "errors.notSaved": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nepodařilo se to uložit. Zkuste to znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das konnte nicht gespeichert werden. Versuchen Sie es erneut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This could not be saved. Try again."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This could not be saved. Try again."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This could not be saved. Try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo guardar. Inténtalo de nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’enregistrer. Réessayez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile salvare. Riprova."
+          }
+        }
+      }
+    },
+    "errors.CONTACT_FORM_FIELD_INVALID": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jedno z polí není platné. Zkontrolujte jeho popisek, typ a možnosti."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eines der Felder ist ungültig. Prüfen Sie Bezeichnung, Art und Optionen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One of the fields is not valid. Check its label, kind and options."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One of the fields is not valid. Check its label, kind and options."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One of the fields is not valid. Check its label, kind and options."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uno de los campos no es válido. Revisa su etiqueta, su tipo y sus opciones."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’un des champs n’est pas valide. Vérifiez son libellé, son type et ses options."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uno dei campi non è valido. Controlla etichetta, tipo e opzioni."
+          }
+        }
+      }
+    },
+    "errors.CONTACT_FORM_LIMIT": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tým může mít nejvýš 50 kontaktních formulářů. Pokud chcete vytvořit další, jeden smažte."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Team kann bis zu 50 Kontaktformulare haben. Löschen Sie eines, um ein neues anzulegen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A team can have up to 50 contact forms. Delete one to make another."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A team can have up to 50 contact forms. Delete one to make another."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A team can have up to 50 contact forms. Delete one to make another."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un equipo puede tener hasta 50 formularios de contacto. Elimina uno para crear otro."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une équipe peut avoir jusqu’à 50 formulaires de contact. Supprimez-en un pour en créer un autre."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un team può avere fino a 50 moduli di contatto. Eliminane uno per crearne un altro."
+          }
+        }
+      }
+    },
+    "errors.CONTACT_FORM_LIST_NOT_CONSENTED": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vybrat lze jen vlastní seznamy kontaktních formulářů, protože napsat zprávu neznamená souhlasit s marketingem."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur die eigenen Listen eines Kontaktformulars sind wählbar, weil eine Nachricht keine Zustimmung zu Marketing ist."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only a contact form's own lists can be chosen, because writing in is not agreeing to marketing."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only a contact form's own lists can be chosen, because writing in is not agreeing to marketing."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only a contact form's own lists can be chosen, because writing in is not agreeing to marketing."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo se pueden elegir las listas propias de un formulario de contacto, porque escribir no es aceptar el marketing."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seules les listes propres à un formulaire de contact peuvent être choisies, car écrire n’est pas accepter le marketing."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si possono scegliere solo gli elenchi propri di un modulo di contatto, perché scrivere non significa accettare il marketing."
+          }
+        }
+      }
+    },
+    "errors.CONTACT_FORM_NOT_ACCEPTING": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento formulář teď zprávy nepřijímá."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Formular nimmt gerade keine Nachrichten an."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This form is not taking messages right now."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This form is not taking messages right now."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This form is not taking messages right now."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este formulario no admite mensajes ahora mismo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce formulaire n’accepte pas de messages pour le moment."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo modulo al momento non accetta messaggi."
+          }
+        }
+      }
+    },
+    "errors.CONTACT_FORM_NOT_FOUND": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento kontaktní formulář už neexistuje."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Kontaktformular gibt es nicht mehr."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This contact form does not exist any more."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This contact form does not exist any more."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This contact form does not exist any more."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este formulario de contacto ya no existe."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce formulaire de contact n’existe plus."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo modulo di contatto non esiste più."
+          }
+        }
+      }
+    },
+    "errors.CONTACT_FORM_SUBMISSION_NOT_FOUND": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tato zpráva už neexistuje."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Nachricht gibt es nicht mehr."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This message does not exist any more."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This message does not exist any more."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This message does not exist any more."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este mensaje ya no existe."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce message n’existe plus."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo messaggio non esiste più."
+          }
+        }
+      }
+    },
+    "errors.CONTACT_FORM_TOO_MANY": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Z této adresy teď přišlo příliš mnoho zpráv."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorerst zu viele Nachrichten von dieser Adresse."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too many messages from this address for now."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too many messages from this address for now."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too many messages from this address for now."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demasiados mensajes desde esta dirección por ahora."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trop de messages depuis cette adresse pour le moment."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Troppi messaggi da questo indirizzo per ora."
+          }
+        }
+      }
+    },
+    "table.messages": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} zpráv"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} Nachrichten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} messages"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} messages"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} messages"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} mensajes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} messages"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} messaggi"
+          }
+        }
+      }
+    },
+    "table.messages_one": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} zpráva"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} Nachricht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} message"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} message"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} message"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} mensaje"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} message"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} messaggio"
+          }
+        }
+      }
+    },
+    "table.messages_few": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} zprávy"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} Nachrichten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} messages"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} messages"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} messages"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} mensajes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} messages"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} messaggi"
+          }
+        }
+      }
+    },
+    "table.messages_other": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} zpráv"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} Nachrichten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} messages"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} messages"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} messages"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} mensajes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} messages"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} messaggi"
+          }
+        }
+      }
+    },
+    "table.unread": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} nepřečtených"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} ungelesen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} unread"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} unread"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} unread"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} sin leer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} non lus"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} non letti"
+          }
+        }
+      }
+    },
+    "table.unread_one": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} nepřečtená"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} ungelesen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} unread"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} unread"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} unread"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} sin leer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} non lu"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} non letto"
+          }
+        }
+      }
+    },
+    "table.unread_few": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} nepřečtené"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} ungelesen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} unread"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} unread"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} unread"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} sin leer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} non lus"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} non letti"
+          }
+        }
+      }
+    },
+    "table.unread_other": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} nepřečtených"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} ungelesen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} unread"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} unread"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} unread"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} sin leer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} non lus"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} non letti"
+          }
+        }
+      }
+    },
+    "table.noList": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bez seznamu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Liste"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No list"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No list"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No list"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin lista"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune liste"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun elenco"
+          }
+        }
+      }
+    },
+    "submissions.count": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} zpráv"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} Nachrichten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} messages"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} messages"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} messages"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} mensajes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} messages"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} messaggi"
+          }
+        }
+      }
+    },
+    "submissions.count_one": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} zpráva"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} Nachricht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} message"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} message"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} message"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} mensaje"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} message"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} messaggio"
+          }
+        }
+      }
+    },
+    "submissions.count_few": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} zprávy"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} Nachrichten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} messages"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} messages"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} messages"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} mensajes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} messages"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} messaggi"
+          }
+        }
+      }
+    },
+    "submissions.count_other": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} zpráv"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} Nachrichten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} messages"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} messages"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} messages"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} mensajes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} messages"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count, number}} messaggi"
+          }
+        }
+      }
+    },
+    "submissions.showing": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zobrazeno {{shown, number}} z {{total, number}}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{shown, number}} von {{total, number}} angezeigt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Showing {{shown, number}} of {{total, number}}"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Showing {{shown, number}} of {{total, number}}"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Showing {{shown, number}} of {{total, number}}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrando {{shown, number}} de {{total, number}}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{shown, number}} sur {{total, number}} affichés"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{shown, number}} di {{total, number}} mostrati"
+          }
+        }
+      }
+    },
+    "setup.after.where": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Člověk se dostane na"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Person kommt auf"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They land on"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They land on"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They land on"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La persona llega a"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La personne arrive sur"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La persona arriva su"
+          }
+        }
+      }
+    },
+    "embed.code.styled": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přináší si vlastní styly omezené na formulář, takže styly vašeho webu zůstanou nedotčené."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er bringt eigene Styles mit, die nur für das Formular gelten, sodass die Styles Ihrer Website unberührt bleiben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It brings its own styles, scoped to the form, so your site's styles stay your own."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It brings its own styles, scoped to the form, so your site's styles stay your own."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It brings its own styles, scoped to the form, so your site's styles stay your own."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trae sus propios estilos, limitados al formulario, para que los estilos de tu sitio sigan siendo tuyos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il apporte ses propres styles, limités au formulaire, pour que les styles de votre site restent les vôtres."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porta con sé i suoi stili, limitati al modulo, così gli stili del tuo sito restano tuoi."
+          }
+        }
+      }
+    },
+    "embed.code.unstyled": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nepřináší žádné styly, takže vzhled mu dají styly vašeho webu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er bringt keine Styles mit, sodass die Styles Ihrer Website das Formular gestalten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It brings no styles, so your site's own styles dress it."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It brings no styles, so your site's own styles dress it."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It brings no styles, so your site's own styles dress it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No trae estilos, así que lo visten los estilos de tu sitio."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il n’apporte aucun style : ce sont les styles de votre site qui l’habillent."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non porta stili, quindi lo vestono gli stili del tuo sito."
+          }
+        }
+      }
+    },
+    "standing": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{total, number}} zpráv · nepřečtené: {{unread, number}}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{total, number}} Nachrichten · {{unread, number}} ungelesen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{total, number}} messages · {{unread, number}} unread"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{total, number}} messages · {{unread, number}} unread"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{total, number}} messages · {{unread, number}} unread"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{total, number}} mensajes · {{unread, number}} sin leer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{total, number}} messages · non lus : {{unread, number}}"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{total, number}} messaggi · {{unread, number}} da leggere"
+          }
+        }
+      }
+    },
+    "standing_one": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{total, number}} zpráva · nepřečtené: {{unread, number}}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{total, number}} Nachricht · {{unread, number}} ungelesen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{total, number}} message · {{unread, number}} unread"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{total, number}} message · {{unread, number}} unread"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{total, number}} message · {{unread, number}} unread"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{total, number}} mensaje · {{unread, number}} sin leer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{total, number}} message · non lus : {{unread, number}}"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{total, number}} messaggio · {{unread, number}} da leggere"
+          }
+        }
+      }
+    },
+    "standing_few": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{total, number}} zprávy · nepřečtené: {{unread, number}}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{total, number}} Nachrichten · {{unread, number}} ungelesen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{total, number}} messages · {{unread, number}} unread"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{total, number}} messages · {{unread, number}} unread"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{total, number}} messages · {{unread, number}} unread"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{total, number}} mensajes · {{unread, number}} sin leer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{total, number}} messages · non lus : {{unread, number}}"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{total, number}} messaggi · {{unread, number}} da leggere"
+          }
+        }
+      }
+    },
+    "standing_other": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{total, number}} zpráv · nepřečtené: {{unread, number}}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{total, number}} Nachrichten · {{unread, number}} ungelesen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{total, number}} messages · {{unread, number}} unread"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{total, number}} messages · {{unread, number}} unread"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{total, number}} messages · {{unread, number}} unread"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{total, number}} mensajes · {{unread, number}} sin leer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{total, number}} messages · non lus : {{unread, number}}"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{total, number}} messaggi · {{unread, number}} da leggere"
+          }
+        }
+      }
+    },
+    "submissions.loadFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zprávy se nepodařilo načíst."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Nachrichten konnten nicht geladen werden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The messages could not be loaded."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The messages could not be loaded."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The messages could not be loaded."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron cargar los mensajes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les messages n’ont pas pu être chargés."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile caricare i messaggi."
+          }
+        }
+      }
+    },
+    "submissions.removeFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zprávu se nepodařilo smazat."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Nachricht konnte nicht gelöscht werden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The message could not be deleted."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The message could not be deleted."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The message could not be deleted."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo eliminar el mensaje."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le message n’a pas pu être supprimé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile eliminare il messaggio."
+          }
+        }
+      }
+    },
+    "loadFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontaktní formuláře se nepodařilo načíst."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Kontaktformulare konnten nicht geladen werden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The contact forms could not be loaded."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The contact forms could not be loaded."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The contact forms could not be loaded."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron cargar los formularios de contacto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les formulaires de contact n’ont pas pu être chargés."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile caricare i moduli di contatto."
+          }
+        }
+      }
+    },
+    "preview.widthLabel": {"extractionState":"manual","localizations":{"en-GB":{"stringUnit":{"state":"translated","value":"Preview width"}},"en-US":{"stringUnit":{"state":"translated","value":"Preview width"}},"cs":{"stringUnit":{"state":"translated","value":"Šířka náhledu"}},"de":{"stringUnit":{"state":"translated","value":"Vorschaubreite"}},"es":{"stringUnit":{"state":"translated","value":"Ancho de la vista previa"}},"fr":{"stringUnit":{"state":"translated","value":"Largeur de l’aperçu"}},"it":{"stringUnit":{"state":"translated","value":"Larghezza dell’anteprima"}},"en":{"stringUnit":{"state":"translated","value":"Preview width"}}}},
+    "preview.width.desktop": {"extractionState":"manual","localizations":{"en-GB":{"stringUnit":{"state":"translated","value":"Desktop"}},"en-US":{"stringUnit":{"state":"translated","value":"Desktop"}},"cs":{"stringUnit":{"state":"translated","value":"Počítač"}},"de":{"stringUnit":{"state":"translated","value":"Desktop"}},"es":{"stringUnit":{"state":"translated","value":"Escritorio"}},"fr":{"stringUnit":{"state":"translated","value":"Ordinateur"}},"it":{"stringUnit":{"state":"translated","value":"Desktop"}},"en":{"stringUnit":{"state":"translated","value":"Desktop"}}}},
+    "preview.width.phone": {"extractionState":"manual","localizations":{"en-GB":{"stringUnit":{"state":"translated","value":"Phone"}},"en-US":{"stringUnit":{"state":"translated","value":"Phone"}},"cs":{"stringUnit":{"state":"translated","value":"Telefon"}},"de":{"stringUnit":{"state":"translated","value":"Smartphone"}},"es":{"stringUnit":{"state":"translated","value":"Teléfono"}},"fr":{"stringUnit":{"state":"translated","value":"Téléphone"}},"it":{"stringUnit":{"state":"translated","value":"Telefono"}},"en":{"stringUnit":{"state":"translated","value":"Phone"}}}},
+    "embed.flow.help": {"extractionState":"manual","localizations":{"en-GB":{"stringUnit":{"state":"translated","value":"The same for the snippet, the link and a direct post."}},"en-US":{"stringUnit":{"state":"translated","value":"The same for the snippet, the link and a direct post."}},"cs":{"stringUnit":{"state":"translated","value":"Platí stejně pro úryvek kódu, odkaz i přímé odeslání."}},"de":{"stringUnit":{"state":"translated","value":"Gleich für das Snippet, den Link und das direkte Senden."}},"es":{"stringUnit":{"state":"translated","value":"Igual para el fragmento de código, el enlace y un envío directo."}},"fr":{"stringUnit":{"state":"translated","value":"Pareil pour l’extrait de code, le lien et un envoi direct."}},"it":{"stringUnit":{"state":"translated","value":"Vale per lo snippet, per il link e per un invio diretto."}},"en":{"stringUnit":{"state":"translated","value":"The same for the snippet, the link and a direct post."}}}},
+    "look.styles.classic.help": {"extractionState":"manual","localizations":{"en-GB":{"stringUnit":{"state":"translated","value":"A card with its own styles: one column, a title, the fields and the button."}},"en-US":{"stringUnit":{"state":"translated","value":"A card with its own styles: one column, a title, the fields and the button."}},"cs":{"stringUnit":{"state":"translated","value":"Karta s vlastními styly: jeden sloupec, titulek, pole a tlačítko."}},"de":{"stringUnit":{"state":"translated","value":"Eine Karte mit eigenen Styles: eine Spalte, ein Titel, die Felder und die Schaltfläche."}},"es":{"stringUnit":{"state":"translated","value":"Una tarjeta con estilos propios: una columna, un título, los campos y el botón."}},"fr":{"stringUnit":{"state":"translated","value":"Une carte avec ses propres styles : une colonne, un titre, les champs et le bouton."}},"it":{"stringUnit":{"state":"translated","value":"Una scheda con stili propri: una colonna, un titolo, i campi e il pulsante."}},"en":{"stringUnit":{"state":"translated","value":"A card with its own styles: one column, a title, the fields and the button."}}}},
+    "look.styles.horizontal.help": {"extractionState":"manual","localizations":{"en-GB":{"stringUnit":{"state":"translated","value":"The fields and the button on one row, for a footer or a banner."}},"en-US":{"stringUnit":{"state":"translated","value":"The fields and the button on one row, for a footer or a banner."}},"cs":{"stringUnit":{"state":"translated","value":"Pole a tlačítko na jednom řádku, do patičky nebo banneru."}},"de":{"stringUnit":{"state":"translated","value":"Die Felder und die Schaltfläche in einer Zeile, für eine Fußzeile oder ein Banner."}},"es":{"stringUnit":{"state":"translated","value":"Los campos y el botón en una sola fila, para un pie de página o un banner."}},"fr":{"stringUnit":{"state":"translated","value":"Les champs et le bouton sur une seule ligne, pour un pied de page ou une bannière."}},"it":{"stringUnit":{"state":"translated","value":"I campi e il pulsante su una riga, per un piè di pagina o un banner."}},"en":{"stringUnit":{"state":"translated","value":"The fields and the button on one row, for a footer or a banner."}}}},
+    "look.styles.unstyled.help": {"extractionState":"manual","localizations":{"en-GB":{"stringUnit":{"state":"translated","value":"No styles at all; your site's own CSS dresses it."}},"en-US":{"stringUnit":{"state":"translated","value":"No styles at all; your site's own CSS dresses it."}},"cs":{"stringUnit":{"state":"translated","value":"Žádné styly; vzhled mu dá CSS vašeho webu."}},"de":{"stringUnit":{"state":"translated","value":"Gar keine Styles; das CSS Ihrer Website gestaltet es."}},"es":{"stringUnit":{"state":"translated","value":"Sin ningún estilo; lo viste el CSS de tu sitio."}},"fr":{"stringUnit":{"state":"translated","value":"Aucun style ; c’est le CSS de votre site qui l’habille."}},"it":{"stringUnit":{"state":"translated","value":"Nessuno stile; lo veste il CSS del tuo sito."}},"en":{"stringUnit":{"state":"translated","value":"No styles at all; your site's own CSS dresses it."}}}}
   },
   "version": "1.0"
 }

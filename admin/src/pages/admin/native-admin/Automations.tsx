@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router-dom'
 import { useAutomationTabs } from '../AutomationsPage'
 import { useTriggerList } from '../../TriggersPage'
 import { useTaskSetList } from '../../TaskSetsPage'
@@ -12,17 +13,25 @@ import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import type { AdminPublisher, AdminItem } from '../../../lib/native-admin-presentation'
 import type { AccountFrame } from './AccountSection'
 import { AdminContent, useAdminList } from './AdminContent'
+import { DocumentTriggerCreate } from './DocumentTriggerCreate'
 import { TriggerEditor } from './TriggerEditor'
 import { pick, textField } from './AdminFields'
 import { Workflows } from './Workflows'
 
 export default function Automations({ publish }: AdminPublisher) {
   const { t, tab, tabs, selectTab } = useAutomationTabs()
+  const [search] = useSearchParams()
   const items: AdminItem[] = [{ id: 'automations', kind: 'tabs', label: t('automations.ariaLabel'), selected: tab,
     choices: tabs.map(({ label, value }) => ({ id: value, label, run: () => selectTab(value) })) }]
   const frame = { title: t('automations.title'), publish, items }
   if (tab === 'batch-jobs') return <Batches {...frame} />
   if (tab === 'workflows') return <Workflows {...frame} />
+  // Documents' "Tell an agent when this changes" arrives here naming what was chosen.
+  const spaceId = search.get('documentSpace')
+  const pageId = search.get('documentPage')
+  if (spaceId && pageId) {
+    return <DocumentTriggerCreate frame={{ ...frame, items: [] }} spaceId={spaceId} pageId={pageId} />
+  }
   return <Triggers {...frame} />
 }
 

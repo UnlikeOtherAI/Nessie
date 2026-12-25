@@ -43,16 +43,33 @@ internal fun OutreachPage(session: PageSession) {
     val title = outreachCopy(session, tab)
     val root = "$outreachApi/$type"
     val path = if (id.isEmpty()) root else "$root/$id"
-    var cursor by remember(actions.version) { mutableStateOf("") }
-    var earlier by remember(actions.version) { mutableStateOf(emptyList<JSONObject>()) }
-    val read = readPage(session.route.address to cursor, actions.version) {
-        val url = if (type == "batches" && id.isEmpty()) clientMarketingQuery(path,
-            "cursor" to cursor, "recordId" to session.uri.getQueryParameter("recordId").orEmpty(),
-            "conversationId" to session.uri.getQueryParameter("conversationId").orEmpty()) else path
-        session.get(url) to session.outreachRights()
+    // Pages are counted, not held: the timed reload reads again everything already shown.
+    var pages by remember(session.route.address) { mutableIntStateOf(1) }
+    val read = readPage(session.route.address, actions.version) {
+        val listed = if (id.isNotEmpty()) null else outreachPages(session,
+            if (type == "templates") path else clientMarketingQuery(path,
+                "recordId" to session.uri.getQueryParameter("recordId").orEmpty(),
+                "conversationId" to session.uri.getQueryParameter("conversationId").orEmpty()),
+            if (type == "templates") "templates" else "rows", pages)
+        val data = if (id.isEmpty()) JSONObject() else session.get(path)
+        Triple(data, listed, session.outreachRights())
     }
-    ClientMarketingScreen(session, title, outreachCopy(session, "r.batch.notFound"), actions, read) {
-        val (data, rights) = read.value ?: return@ClientMarketingScreen
+    // As on the web: every 4 seconds while a batch is going out, every 30 otherwise.
+    val listed = read.value?.second
+    val seconds = if (listed == null || type == "templates") 0
+        else if (listed.rows.any { it.text("status") == "sending" }) 4 else 30
+    LaunchedEffect(session.route.address, seconds) {
+        while (seconds > 0) {
+            kotlinx.coroutines.delay(seconds * 1_000L)
+            if (actions.busy == null) actions.refresh()
+        }
+    }
+    val failed = outreachCopy(session, when {
+        type == "templates" -> if (id.isEmpty()) "t.list.loadFailed" else "t.page.loadFailed"
+        else -> if (id.isEmpty()) "r.home.loadFailed" else "r.batch.loadFailed"
+    })
+    ClientMarketingScreen(session, title, failed, actions, read) {
+        val (data, found, rights) = read.value ?: return@ClientMarketingScreen
         if (id.isNotEmpty()) {
             if (type == "templates") OutreachTemplate(session, path, data.obj("template"), rights, actions)
             else OutreachBatch(session, path, data, rights, actions)
@@ -66,7 +83,8 @@ internal fun OutreachPage(session: PageSession) {
                     session.open("$outreachHome?tab=templates")
                 }
             }
-            val canCreate = if (type == "templates") rights.canWrite else rights.writers.isNotEmpty()
+            // As on the web, anyone may start a batch; the form says when there is no channel to send from.
+            val canCreate = type != "templates" || rights.canWrite
             if (canCreate) PageButton(outreachCopy(session, if (type == "templates") "t.list.new" else "r.home.newBatch")) {
                 create = !create
             }
@@ -76,17 +94,20 @@ internal fun OutreachPage(session: PageSession) {
                     session.open("$outreachHome/batches/${segment(next.id)}")
                 }
             }
-            val rows = (earlier + data.rows(if (type == "templates") "templates" else "rows")).distinctBy { it.id }
+            val rows = found?.rows.orEmpty().filter { it.text("archivedAt").isEmpty() }
             if (rows.isEmpty()) NessieEmptyState(outreachCopy(session, if (type == "templates") "t.list.firstTime.body"
                 else "r.home.firstTime.body"))
-            for (row in rows) ClientMarketingLink(row.clientMarketingLabel(),
-                row.text("status").ifEmpty { null }?.let { outreachCopy(session, "r.status.$it") }) {
-                session.open("$outreachHome/$type/${segment(row.id)}")
+            for (row in rows) key(row.id) {
+                val detail = if (type == "templates") outreachCopy(session, "r.purpose." + row.text("purpose")) +
+                    "\n" + outreachWordingSummary(session, row)
+                else outreachBatchDetail(session, row)
+                NessieListRow(row.clientMarketingLabel(), subtitle = detail, subtitleLines = 5,
+                    accessory = NessieRowAccessory.Chevron,
+                    onClick = { session.open("$outreachHome/$type/${segment(row.id)}") })
             }
-            val next = data.obj("meta").text("nextCursor")
-            if (next.isNotEmpty() && next != cursor) PageButton(outreachCopy(session, "r.home.more")) {
-                earlier = rows
-                cursor = next
+            if (found?.next?.isNotEmpty() == true) PageButton(outreachCopy(session, "r.home.more"), !read.loading) {
+                pages++
+                actions.refresh()
             }
         }
     }

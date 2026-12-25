@@ -13,7 +13,8 @@ internal fun PayrollTabs(scope: PayrollScope, path: String, keys: List<String>, 
         val count = counts[name] ?: 0
         NessieTab(name, scope.label(name) + if (count > 0) " ($count)" else "")
     }
-    NessieTabStrip(selected, { if (it != selected && scope.ready) scope.open("$path?tab=$it") }, tabs)
+    val leave = financeLeave()
+    NessieTabStrip(selected, { if (it != selected && scope.ready) leave { scope.open("$path?tab=$it") } }, tabs)
 }
 
 @Composable
@@ -94,6 +95,7 @@ internal fun PayrollStart(scope: PayrollScope) {
 @Composable
 private fun PayrollDates(scope: PayrollScope, employer: JSONObject, original: JSONObject?) {
     val inputs = remember { mutableStateMapOf<String, String>() }
+    FinanceUnsaved(inputs.isNotEmpty())
     val session = scope.session
     val british = employer.text("country") == "GB"
     fun field(name: String) = inputs[name] ?: original?.text(name) ?:

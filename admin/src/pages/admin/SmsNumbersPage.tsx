@@ -11,7 +11,7 @@ import { TeamCallUsage } from '../../components/features/voice/TeamCallUsage'
 
 export const SmsNumbersPage = () => {
   const { t, i18n, navigate, tabs, tab, setTab, canManage, configured, directory } = useNumbersHome()
-  return <SmsPage title={t('phoneNumbers')} help="help.numbers" actions={canManage && configured ? [{
+  return <SmsPage title={t('phoneNumbers')} actions={canManage && configured ? [{
     id: 'add-number', label: t('addNumber'), priority: 1, primary: true,
     onSelect: () => void navigate('/admin/phone-numbers/new'),
   }] : []} tabs={configured === false ? undefined : <TabBar ariaLabel={t('numberSections')}

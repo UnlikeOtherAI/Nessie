@@ -36,10 +36,14 @@ actor NessieVoiceApi {
     func reports() -> [Sent] { sent }
 
     private var recordIds: [String] = []
-    func submitTranscript(voiceSessionId: String, lines: [VoiceTranscriptLine], durationMs: Int) async throws {
+    private var recordEndings: [String?] = []
+    func submitTranscript(voiceSessionId: String, lines: [VoiceTranscriptLine], durationMs: Int,
+                          endedFor: String?) async throws {
         recordIds.append(voiceSessionId)
+        recordEndings.append(endedFor)
     }
     func records() -> [String] { recordIds }
+    func endings() -> [String?] { recordEndings }
 
     func reportUsage(_ report: VoiceUsageEnvelope) async throws {
         if report.voiceSessionId == rejectedSession {
@@ -96,9 +100,11 @@ actor NessieVoiceApi {
                                     voiceSessionId: "new-call", ledgerSessionId: "new-ledger", model: "voice")
         await newer.retryPending()
         await newer.record(["promptTokenCount": 6])
-        await newer.finish(lines: lines, durationMs: 1000)
+        await newer.finish(lines: lines, durationMs: 1000, endedFor: "credits_exhausted")
         let recorded = await deniedApi.records()
         precondition(recorded == ["new-call"], "a blocked call submitted its transcript")
+        let endings = await deniedApi.endings()
+        precondition(endings == ["credits_exhausted"], "the record lost why the call ended")
         let later = await deniedApi.reports()
         precondition(later.map(\.voiceSessionId) == ["new-call", "new-call"],
                      "old denial blocked a new call")

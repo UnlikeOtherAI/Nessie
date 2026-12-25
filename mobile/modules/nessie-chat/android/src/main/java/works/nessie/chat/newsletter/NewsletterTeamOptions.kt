@@ -74,12 +74,12 @@ internal fun NewsletterTeamOptions(session: PageSession, settings: JSONObject, a
             if (spaceId.isEmpty() || segment(parent).isEmpty()) PageNote(label("designs.brand.picturesNoFolder"))
             else {
                 val files = newsletterFolderPictures(session, actions, spaceId, parent)
-                val options = listOf("" to label("designs.brand.clearPicture")) + files.clientMarketingOptions()
                 val current = brand.obj("ownPictures")
                 for (slot in catalogue.value?.newsletterItems("slots").orEmpty().filterIsInstance<String>()) key(slot) {
                     val title = newsletterCopy(session, "designs.brand.places." + slot.substringBefore('-'),
                         "number" to slot.substringAfterLast('-', ""))
-                    ClientMarketingChoice(title, current.text(slot), options) { file ->
+                    NewsletterBrandPicture(session, title, folder, files, current.text(slot),
+                        actions::refresh) { file ->
                         val next = JSONObject(current.toString())
                         if (file.isEmpty()) next.remove(slot) else next.put(slot, file)
                         save("brand", clientMarketingBody("ownPictures" to next))
@@ -97,6 +97,8 @@ private fun NewsletterSocialLinks(session: PageSession, brand: JSONObject, actio
     fun label(key: String) = newsletterCopy(session, key)
     val links = brand.rows("socialLinks")
     for ((index, link) in links.withIndex()) key(index, link.text("network")) {
+        NessieListRow(link.text("network").replaceFirstChar(Char::titlecase),
+            leading = NessieRowLeading.Mark(socialNetworkMark(link.text("network"))))
         NewsletterSavedField(session, "builder.fields.profileUrl", link.text("url"), 2000, actions) {
             change(JSONArray(links.toMutableList().apply { set(index, JSONObject(link.toString()).put("url", it)) }))
         }
@@ -125,6 +127,7 @@ private fun NewsletterChallengeSettings(session: PageSession, configured: JSONOb
     var site by remember(configured.text("siteKey")) { mutableStateOf(configured.text("siteKey")) }
     var secret by remember(configured.toString(), provider) { mutableStateOf("") }
     var remove by remember { mutableStateOf(false) }
+    SecretOnScreen(secret.isNotEmpty())
     NessieSection(title = label("title")) {
         ClientMarketingChoice(label("provider"), provider,
             listOf("" to label("none")) + listOf("turnstile", "hcaptcha").map { it to label("providers.$it") }) {

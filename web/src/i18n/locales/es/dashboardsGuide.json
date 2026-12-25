@@ -69,7 +69,8 @@
     "after": [
       "La disposición se guarda al terminar cada arrastre o cambio de tamaño: la línea bajo el título dice <strong>Guardando…</strong>, y luego <strong>Guardado</strong>. <strong>Listo</strong> solo sale de la edición, así que no hay nada que guardar ni descartar. Si otra persona cambió el panel mientras lo ordenabas, la línea indica <strong>Actualizado por otra persona hace un momento</strong> y el panel se recarga con su cambio.",
       "Un panel mantiene una disposición distinta para pantallas anchas, medianas y de ancho de teléfono. Ordenas la que estás viendo.",
-      "Un panel abierto junto a una conversación se ordena de la misma forma, con <strong>Editar disposición</strong> y <strong>Listo</strong>."
+      "Un panel abierto junto a una conversación se ordena de la misma forma, con <strong>Editar disposición</strong> y <strong>Listo</strong>.",
+      "Las apps para teléfono y tableta también permiten organizar un panel: elige <strong>Editar</strong> en el menú de arriba a la derecha y arrastra un widget por su tirador o usa las opciones de movimiento y tamaño de su menú. El teléfono muestra una sola columna, donde cambias el orden y la altura de los widgets; en una pantalla más ancha también puedes cambiar su anchura y ponerlos uno al lado del otro."
     ]
   },
   "addWidget": {
@@ -86,7 +87,7 @@
       "Elige <strong>Añadir widget</strong>. El widget aparece al final del panel; arrástralo hasta donde corresponda."
     ],
     "after": [
-      "El panel añade un widget en su forma más sencilla y usa fuentes que ya existen. Para conectar una fuente nueva, cambiar o quitar un widget, o añadir una comparación con un periodo anterior, una línea de tendencia en una tarjeta, columnas en lugar de una línea, o etiquetas de estado en una tabla, pídeselo al Diseñador de paneles."
+      "El panel añade un widget en su forma más sencilla y usa fuentes que ya existen. Para conectar una fuente nueva, cambiar o quitar un widget, o añadir una comparación con un periodo anterior, una línea de tendencia en una tarjeta, columnas en lugar de una línea, o etiquetas de estado en una tabla, pídeselo al Diseñador de paneles. En las apps para teléfono y tableta también puedes cambiar o quitar un widget por tu cuenta: mientras editas el panel, elige <strong>Editar</strong> o <strong>Eliminar</strong> en el menú del widget."
     ]
   },
   "upToDate": {
@@ -156,7 +157,7 @@
   "versions": {
     "title": "Comprueba qué ha cambiado en un panel",
     "steps": [
-      "Abre el panel y elige <strong>Historial</strong>.",
+      "Abre el panel y elige <strong>Historial</strong>. En las apps para teléfono y tableta, elige <strong>Versiones</strong> en el menú de arriba a la derecha.",
       "En <strong>Versiones</strong>, comprueba cuándo cambió el panel, qué cambió y si un agente hizo el cambio."
     ],
     "after": [

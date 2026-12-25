@@ -97,6 +97,7 @@ private fun PayrollImportFlow(scope: PayrollScope, target: PayrollTarget) {
     val input = form.input
     val preview = form.preview
     val map = preview == null
+    FinanceUnsaved(form.paste.isNotEmpty() || files.selection != null || input != null)
     fun perform(failure: String, work: suspend () -> Unit) {
         if (!busy && scope.current()) actions.submitRecovering("import", { session.importLabel(failure) }, work)
     }

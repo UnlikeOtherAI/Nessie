@@ -56,6 +56,12 @@ internal fun ConversationBrowser(
         if (devices.value?.isEmpty() == true) {
             NessieNotice(copy("Sign in to Nessie on a Mac or Windows PC and leave the app open, or open Kelpie with the same account."))
         }
+        if (session.route.nativeBrowserClientId != null) {
+            NessieButton(copy("Open browser on this device"), {
+                close()
+                session.emit("open-browser")
+            })
+        }
         NessieSection(title = copy("Your browsers")) {
             for (device in devices.value.orEmpty()) {
                 val status = device.text("status")
@@ -69,7 +75,13 @@ internal fun ConversationBrowser(
                     "android" -> "Android"
                     else -> code
                 }
-                NessieListRow(device.conversationLabel(), subtitle = "$platform · " + copy(browserStatus(status)),
+                val localAi = when {
+                    device.optBoolean("modelReady") -> "kelpie.aiReady"
+                    device.optBoolean("modelInstalled") -> "kelpie.aiLoading"
+                    else -> "kelpie.aiAbsent"
+                }
+                val facts = listOf(platform, copy(browserStatus(status)), copy(localAi)).joinToString(" · ")
+                NessieListRow(device.conversationLabel(), subtitle = facts,
                     isSelected = selected, accessory = if (selected) NessieRowAccessory.Check else null,
                     onClick = if (available) ({ choose(device) }) else null)
             }

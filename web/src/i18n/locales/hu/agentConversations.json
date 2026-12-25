@@ -7,13 +7,12 @@
   "where": {
     "title": "Hol találja",
     "items": [
-      "iPhone-on (az előzetes verzió, iOS 17 vagy újabb) a <strong>Csatornák</strong> fülön kezdje, és nyissa meg a beszélgetést. A jóváhagyási és engedélykérő kártyák a beszélgetésben jelennek meg, ezért ott válaszol rájuk. A beszélgetést nem kell böngészőben megnyitni.",
-      "iPhone-on a beszélgetés szakaszai, például a <strong>Fájlok</strong>, magában a beszélgetésben láthatók. A megnyitáshoz válasszon ki egyet. Visszalépni a vissza gombbal vagy a képernyő bal szélétől indított csúsztatással lehet.",
-      "iPhone-on az üzenetmező eszközeivel olyan feladatokat végezhet, mint fájlok csatolása, cél kitűzése vagy mélykutatás indítása. Hogy mely eszközök jelennek meg, az az ügynöktől, a csapatától és az engedélyeitől függ.",
+      "A telefonos alkalmazásokban induljon a(z) <strong>Csatornák</strong> lapról, és nyissa meg a beszélgetést. A jóváhagyási és engedélykártyák itt jelennek meg, így böngésző nélkül válaszolhat.",
+      "Az üzenetmező eszközeivel fájlokat csatolhat, célt tűzhet ki vagy mélyreható kutatást indíthat. Hogy melyik jelenik meg, az ügynöktől, a csapattól és a jogosultságaitól függ.",
       "Az üzenet menüjéből kimásolhatod a hivatkozást, amely a megfelelő csapat beszélgetésében nyitja meg az üzenetet, vagy olvasatlanként jelölheted meg magadnak.",
       "Nyissa meg a <strong>Beérkezett</strong> részt a <strong>Csatornák</strong> tetején, hogy projektenként, valamint a <strong>Közvetlen</strong> és <strong>Megosztott</strong> csoportban lássa az olvasatlanokat. Koppintson egy üzenetre a beszélgetésben való megnyitáshoz. Csak azok a csatornák számítanak, amelyeknek tagja. Minden csatlakozáskor a számláló nulláról indul.",
       "A <strong>Csatornák</strong> nézetben minden összecsukott szakasz az olvasatlan elemeinek teljes számát mutatja.",
-      "iPhone-on nyissa meg a <strong>Csatornák</strong> lapot, majd koppintson az alsó fülek felett lebegő <strong>+</strong> gombra. Válassza az <strong>Üzenet</strong>, <strong>Projekt</strong>, <strong>Csatorna</strong> vagy <strong>Ügynök</strong> lehetőséget. A <strong>Jegy</strong> akkor jelenik meg, ha van olyan projektje, amelyben létrehozhat jegyet.",
+      "A telefonos alkalmazásokban nyissa meg a(z) <strong>Csatornák</strong> lapot, és koppintson az alsó lapok fölött lebegő <strong>+</strong> gombra. Válassza az <strong>Üzenet</strong>, <strong>Projekt</strong>, <strong>Csatorna</strong> vagy <strong>Ügynök</strong> lehetőséget. A <strong>Jegy</strong> akkor jelenik meg, ha van olyan projektje, amelyben létrehozhat jegyet.",
       "A mobilalkalmazás alsó navigációs sávján koppintson a <strong>Továbbiak</strong> gombra. A pluszjel gombja a menü bezárásáig rejtve marad.",
       "A bal oldali menüben a <strong>Személyi asszisztens</strong> az Ön saját asszisztensének beszélgetése. Kérje meg az asszisztensét, hogy keressen meg valakit a csapat aktuális taglistáján.",
       "Minden ügynök, akivel beszélget, a neve alatt tartja a beszélgetéseit a menüben. Az <strong>Új beszélgetés</strong> újat indít.",
@@ -45,7 +44,7 @@
       "Ha egy csatorna üresnek tűnik, nyisd meg benne az <strong>Olvasatlan üzenetek</strong> nézetet az olvasatlan üzeneteket tartalmazó beszélgetésekhez.",
       "Egy megosztott ügynököt a csatorna <strong>Részletek</strong> → <strong>Ügynökök</strong> menüpontjából adhat hozzá a csatornához. A privát ügynökök csak tulajdonosuk privát beszélgetésében dolgoznak.",
       "Az ügynököt a <strong>@</strong> jellel említve kérdezhet tőle valamit. Egy több emberből álló csatornában a válaszát az Ön üzenete alatti válaszszálban adja, így a fő csevegés átlátható marad; egy csak Önt és az ügynököt tartalmazó beszélgetésben a fő csevegésben válaszol.",
-      "Amíg egy üzenetből dolgozik, ahhoz az üzenethez 👀 reakció tartozik. Androidon az üzenet reakcióinál böngészhet az emojik között, vagy kereshet is. Ha emojit szeretne beszúrni a piszkozatba, koppintson a + jelre, majd válassza az Emoji lehetőséget. Mindkét helyen kiválaszthatja a kategóriát és a bőrszínt.",
+      "Amíg egy üzenetből dolgozik, ahhoz az üzenethez 👀 reakció tartozik. Nyissa meg egy üzenet reakcióit az emojik böngészéséhez vagy kereséséhez. Ha emojit szeretne beszúrni a piszkozatba, koppintson a + jelre, majd válassza az Emoji lehetőséget. Mindkét helyen kiválaszthatja a kategóriát és a bőrszínt.",
       "Megemlítés nélkül a Jev, a Nessie döntési modellje megítéli, hogy egy üzenethez kell-e egyáltalán ügynök. A <strong>Részletek</strong> → <strong>Hogyan válaszolnak az ügynökök</strong> menüpontban állítható be ez a csatornára: mely reakciókat használhatnak az ügynökök, és mely döntések vezetnek további munkához.",
       "Ha egy ügynök a <strong>@</strong> jellel megemlíti Önt, vagy olyan kártyát küld, amely Önt nevezi meg válaszadóként, bejegyzést kap a harangikonjában, és ugyanazt az értesítést kapja az eszközein, mint amikor egy személy említi meg. A <strong>Beállítások › Értesítések › Említések</strong> be- vagy kikapcsolja az eszközökre érkező értesítést. A csatorna némítása szintén leállítja; a harangikon bejegyzése megmarad."
     ]
@@ -144,9 +143,9 @@
       "A kártya alatt az ügynök jelzi, ha kérdést tett fel a jegyen, ha a munka elakadt, amíg egy ember meg nem nézi, és ha a munka befejeződik vagy leáll. A lépései a jegy munkaszálában maradnak.",
       "A válaszhoz írj egy üzenetet a kártya alá. Ha a jegyen végzett munkának szól, az ügynök szó szerint átadja a jegy munkaszálába, ahol azok olvassák, akik a szálat meg tudják nyitni. A mellékletek nem kerülnek át: a fájlokat a jegyhez add hozzá.",
       "Ehhez szerkesztési jogra van szükséged a jegy tábláján. Ha több üzenetet küldtél, az ügynök megkérhet, hogy a választ ismételd meg egyetlen üzenetben, vagy írd meg a jegyen. Ha a munka véget ért, vagy az ügynök nem tudja átadni a válaszodat, írd meg a jegyen.",
-      "Hogy egy jegy hírei ne érkezzenek többé a beszélgetésedbe, töröld a kártyáját a webalkalmazásban. Maga a munka folytatódik.",
+      "Ha nem kér több hírt egy jegyről a beszélgetésében, törölje a kártyáját. Maga a munka folytatódik.",
       "Ha egy jegy olyan projektbe kerül, amelyet nem tudsz megnyitni, a címe többé nem látszik. Csak a munka vége kerül ki, egy másik projektbe került jegyként.",
-      "A projekt beszélgetésének van egy <strong>Jegyek</strong> lapja az ügynök abban a projektben végzett munkájával. A webalkalmazásban érhető el; a telefonos alkalmazásokban még nincs.",
+      "A projekt beszélgetésének van egy <strong>Jegyek</strong> lapja az ügynök abban a projektben végzett munkájával.",
       "Egy projekt frissítéseinek áthelyezése után a már folyó munka a következő hírével új kártyát kap az új beszélgetésben."
     ]
   },
@@ -210,7 +209,7 @@
       "Ha Ön az a személy, akinek jóvá kell hagynia, de nem látja azt a beszélgetést, a kártya a Személyi asszisztensének beszélgetésében is megjelenik.",
       "Az Ön saját Gmail-fiókjából érkező e-mailek esetén a <strong>Jóváhagyás, és ne kérdezzen újra</strong> vagy az <strong>E-mail küldése előtt ne kérdezzen</strong> (<strong>mai napra</strong>, <strong>30 napra</strong> vagy <strong>amíg ki nem kapcsolom</strong>) szabályt ment. Ezt a <strong>Csatlakoztatott fiókok</strong> menüpontban visszavonhatja. Soha nem vonatkozik ütemezésre vagy automatizálásra.",
       "Külön jóváhagyási lista nincs. A kártyák mindig abban a beszélgetésben vannak, amelyből származnak.",
-      "A jóváhagyási vagy engedélykérő kártyára a kártyán lévő vezérlőkkel válaszoljon, iPhone-on ugyanúgy, mint a weben. Ha egy kártya arra kéri, hogy jelentkezzen be egy szolgáltatónál, azt a kártyáról tegye meg.",
+      "A jóváhagyási vagy engedélykártyára a kártyán lévő vezérlőkkel válaszolhat. Ha egy kártya arra kéri, hogy jelentkezzen be egy szolgáltatónál, azt a kártyáról tegye meg.",
       "A közzétételi kártyáról a döntés után is megnyithatod az oldalt vagy a teendőlistát."
     ],
     "figureAlt": "Egy Ügynöktervező-kártya, amely értékesítési ügynököt javasol, Elfogadás, Szerkesztés és Elutasítás gombokkal",
@@ -252,7 +251,7 @@
   "sendFiles": {
     "title": "Fájlok küldése és megnyitása a csevegésben",
     "steps": [
-      "Az üzenetmezőben válaszd a <strong>Fájlok csatolása</strong> lehetőséget, vagy húzd a fájlokat a beszélgetésbe. Írd le, mit tegyen velük az ügynök, majd küldd el az üzenetet. Küldés előtt a fájl eltávolításához használd mellette az <strong>Eltávolítás</strong> lehetőséget.",
+      "Az üzenetmezőben válaszd a <strong>Fájlok csatolása</strong> lehetőséget, vagy húzd a fájlokat a beszélgetésbe. Írd le, mit tegyen velük az ügynök, majd küldd el az üzenetet. Küldés előtt a fájl eltávolításához használd mellette az <strong>Eltávolítás</strong> lehetőséget. A telefonos alkalmazásokban az üzenetmező <strong>Hangüzenet felvétele</strong> lehetősége olyan felvételt csatol, amelyet a többiek a beszélgetésben lejátszhatnak.",
       "Egy más által küldött fájl megnyitásához válaszd ki a nevét az üzenetben. A <strong>Letöltés</strong> lehetőséggel elmenthetsz egy példányt, a <strong>Mentés a Dokumentumokba</strong> lehetőséggel pedig kiválaszthatsz egy írható mappát. Az üzenethez való visszatéréshez zárd be az előnézetet.",
       "Ha a Nessie nem tudta megerősíteni a kézbesítést, az eredeti kísérletnél válaszd az <strong>Üzenet küldésének újrapróbálása</strong> lehetőséget. Ez ugyanazt a küldést ellenőrzi, és a mellékleteket együtt tartja."
     ]
@@ -324,7 +323,7 @@
     "title": "Hanghívások egy ügynökkel",
     "intro": "Indíts élő hangbeszélgetést egy ügynökkel közvetlenül a beszélgetés fejlécéből. A hang közvetlenül az eszközöd és a Fish Audio, az OpenAI vagy a Google között halad, míg a szöveges átirat bekerül a beszélgetésbe.",
     "steps": [
-      "Nyiss meg egy beszélgetést a hívni kívánt ügynökkel, és nyomd meg a fejlécben a hívás gombot. Androidon a híváshoz engedélyezze az alkalmazásnak a mikrofon használatát.",
+      "Nyiss meg egy beszélgetést a hívni kívánt ügynökkel, és nyomd meg a fejlécben a hívás gombot. A telefonos alkalmazásokban kérésre engedélyezze a mikrofon használatát.",
       "Névjegy → Modell → További lehetőségek → Hang — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Hívás közben a Vissza a chathez gombbal megtekintheted a jóváhagyásokat, kártyákat vagy válaszokat a hívás bontása nélkül."
     ],
@@ -332,7 +331,8 @@
       "A mikrofon és a hangszóró nyers hangja közvetlenül a Fish Audio, az OpenAI-hoz vagy a Google-höz jut el, és a Nessie soha nem tárolja hangként.",
       "Az átirat sorszámozott csomagokban érkezik a beszélgetésbe, annak letöltési és megőrzési szabályai szerint.",
       "Ha a kapcsolat megszakad az utolsó csomag visszaigazolása előtt, a Nessie megőrzi az addigi szöveget, és részlegesnek jelöli a hívásrekordot és a letölthető fájlt.",
-      "Egy hívás addig tart, amíg van kredit a kifizetésére. Ha a hívás közben elfogy, körülbelül egy perccel a vége előtt három rövid sípszót hall, az ügynök elköszön, és a hívásrekord jelzi, hogy elfogyott a kredit."
+      "Egy hívás addig tart, amíg van kredit a kifizetésére. Ha a hívás közben elfogy, körülbelül egy perccel a vége előtt három rövid sípszót hall, az ügynök elköszön, és a hívásrekord jelzi, hogy elfogyott a kredit.",
+      "Az iPhone-, iPad- és Android-alkalmazások ugyanazzal a hanggal telefonálnak, mint a web: Fish Audio, OpenAI vagy Google, az ügynök beállításától függően."
     ]
   }
 }

@@ -12,6 +12,7 @@ import expo.modules.kotlin.Promise
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
@@ -155,7 +156,7 @@ internal class PageDictation(private val publish: (String, String) -> Unit) {
 internal val LocalPageDictation = staticCompositionLocalOf<PageDictation?> { null }
 
 internal data class DictationControl(val action: NessieBarAction, val error: String?, val active: Boolean,
-    val recording: Boolean, val busy: Boolean, val permissionDenied: Boolean)
+    val recording: Boolean, val busy: Boolean, val permissionDenied: Boolean, val cancel: NessieBarAction?)
 
 @Composable
 internal fun DictationFeedback(control: DictationControl, copy: PageCopy) {
@@ -196,6 +197,7 @@ internal fun rememberDictationControl(session: PageSession, onTranscript: (Strin
     var teamChosen by remember(owner) { mutableStateOf(false) }
     var question by remember(owner) { mutableStateOf<CompletableDeferred<DictationRoute>?>(null) }
     var canSetUp by remember(owner) { mutableStateOf(false) }
+    var dictating by remember(owner) { mutableStateOf<Job?>(null) }
     val presented = LocalPagePresented.current
     val focused by rememberUpdatedState(pageCanAcknowledge())
     var permission by remember(owner) { mutableStateOf<CompletableDeferred<Boolean>?>(null) }
@@ -238,7 +240,7 @@ internal fun rememberDictationControl(session: PageSession, onTranscript: (Strin
             error = null
             permissionDenied = false
             val wasRecording = recording
-            scope.launch {
+            val job = scope.launch {
                 try {
                     if (wasRecording) {
                         recorder.stop(owner)
@@ -271,6 +273,16 @@ internal fun rememberDictationControl(session: PageSession, onTranscript: (Strin
                     if (!wasRecording || error != null) { recording = false; busy = false }
                 }
             }
+            if (!wasRecording) dictating = job
         }
-    return DictationControl(action, error, recording || busy, recording, busy, permissionDenied)
+    // Stops without a transcript, whether it is still asking, recording or writing the words out.
+    val cancel = if (recording || busy) NessieBarAction(NessieIconName.Close, t("Cancel voice recording")) {
+        permission?.cancel()
+        question?.complete(DictationRoute.Cancel)
+        recorder.retire(owner)
+        dictating?.cancel()
+        recording = false
+        busy = false
+    } else null
+    return DictationControl(action, error, recording || busy, recording, busy, permissionDenied, cancel)
 }

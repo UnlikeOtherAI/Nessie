@@ -1,5 +1,4 @@
 import type { PlatformSkill } from '@nessie/schemas'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
 import { skillPath } from '../../../facades/platform-skills/hooks'
@@ -24,7 +23,6 @@ export default function PlatformSkills({ publish }: AdminPublisher) {
     library, categoriesQuery, mutation, navigate, skillHome } = work
   const { t: common } = useTranslation('common')
   const { state, footer } = useAdminList()
-  const [help, explain] = useState(false)
   const items: AdminItem[] = []
   const title = (page?.title === 'SKILL.md' ? skill?.name : page?.title) ?? folder?.title ?? skill?.name ?? t('title')
   const screen = { title, items, publish }
@@ -58,21 +56,12 @@ export default function PlatformSkills({ publish }: AdminPublisher) {
   } else {
     items.push(...catalogue(work), ...footer({ ...library, maxPageSize: 50 }, true))
   }
-  items.push({ id: 'help', kind: 'button', label: t('help.guidanceTitle'), run: () => explain(true) })
   if (work.detailsOpen) return <SkillDetails {...screen} work={work} />
   if (work.categoriesOpen) return <SkillCategories {...screen} work={work} />
   if (work.importOpen) return <SkillImport {...screen} work={work} />
   let sheet: AdminSheet | undefined
   const busy = mutation.isPending
-  if (help) {
-    const close = () => explain(false)
-    sheet = { title: t('title'), close, items: [
-      { id: 'guidance', kind: 'row', label: t('help.guidanceTitle'), detail: t('help.guidance') },
-      { id: 'authority', kind: 'row', label: t('help.authorityTitle'), detail: t('help.authority') },
-      { id: 'publishing', kind: 'row', label: t('help.publishTitle'), detail: t('help.publish') },
-      { id: 'close', kind: 'button', label: t('close'), run: close },
-    ] }
-  } else if (skill && work.creatingFolder) {
+  if (skill && work.creatingFolder) {
     const close = () => { if (!busy) work.setCreatingFolder(false) }
     sheet = { title: t('newFolder'), close, items: [
       { id: 'title', kind: 'field', form: 'folder', label: t('name'), value: '', required: true, limit: 160 },

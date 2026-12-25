@@ -31,6 +31,16 @@ struct RecordsForm: View {
   var body: some View { EmptyView() }
 }
 
+// The media player reads through the voice call module, which this check does not load.
+extension View {
+  func filePreview(_ url: Binding<URL?>, api: ChatAPI) -> some View { self }
+}
+
+// PhoneStackCoreScreens sets it on the view in the iPad's list column.
+extension EnvironmentValues {
+  var nativeListColumn: Bool { false }
+}
+
 final class ChatPalette: ObservableObject {
   let conversationTheme = NessieTheme.light
   let conversationStrings = NessieStrings()

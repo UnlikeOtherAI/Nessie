@@ -1,28 +1,15 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { iconLanes } from '../../modules/nessie-chat/android-ui/menu-lanes'
-import type { MenuEntry } from '../../modules/nessie-chat/catalogue.generated'
-
-const require = createRequire(import.meta.url)
-const materialGlyphs = require('@expo/vector-icons/build/vendor/react-native-vector-icons/glyphmaps/MaterialIcons.json') as Record<string, number>
+import { NAMES_WITHOUT_AN_ICON } from '../core/navigation/menu-icons'
 
 const testDir = dirname(fileURLToPath(import.meta.url))
 
 const read = (relativePath: string): string =>
   readFileSync(resolve(testDir, relativePath), 'utf8')
-
-const extractObjectKeys = (block: string): string[] => {
-  const keys: string[] = []
-  for (const match of block.matchAll(/['"]?([a-zA-Z0-9_-]+)['"]?\s*:\s*['"][^'"]+['"]/g)) {
-    keys.push(match[1])
-  }
-  return keys
-}
 
 const EXTRA_MARKS = [
   'flag', 'user', 'handshake', 'heart', 'circle-check', 'bolt', 'seedling', 'trophy',
@@ -33,33 +20,39 @@ const EXTRA_MARKS = [
 
 const APPLE_MESSAGES_RESTRICTED = new Set(['message', 'message.fill', 'facetime', 'facetime.fill'])
 
-test('every admin icon and custom menu mark is mapped in both iOS and Android native menus', () => {
-  const registrySource = read('../../../admin/src/components/primitives/icons/registry.ts')
-  const iconsBlock = registrySource.split('export const ICONS = {')[1].split('} satisfies')[0]
-  const registryIcons = [...iconsBlock.matchAll(/^\s*([a-zA-Z0-9_]+)\s*:/gm)]
-    .map(match => match[1])
-    .filter(name => name !== 'shortcutArrow' && name !== 'd')
+const registrySource = read('../../../admin/src/components/primitives/icons/registry.ts')
+const iconsBlock = registrySource.split('export const ICONS = {')[1].split('} satisfies')[0]
+const registryIcons = [...iconsBlock.matchAll(/^\s*([a-zA-Z0-9_]+)\s*:/gm)]
+  .map(match => match[1])
+  .filter(name => name !== 'shortcutArrow' && name !== 'd')
 
-  const swiftSource = read('../../modules/nessie-chat/ios/MenuColumnLanes.swift')
-  const swiftBlock = swiftSource.split('let menuSymbols: [String: String] = [')[1].split(']')[0]
-  const swiftMap = Object.fromEntries(
-    [...swiftBlock.matchAll(/"([^"]+)"\s*:\s*"([^"]+)"/g)].map(match => [match[1], match[2]]),
-  )
+const swiftSource = read('../../modules/nessie-chat/ios/MenuColumnLanes.swift')
+const swiftBlock = swiftSource.split('let menuSymbols: [String: String] = [')[1].split(']')[0]
+const swiftMap = Object.fromEntries(
+  [...swiftBlock.matchAll(/"([^"]+)"\s*:\s*"([^"]+)"/g)].map(match => [match[1], match[2]]),
+)
 
-  const androidSource = read('../../modules/nessie-chat/android-ui/Menu.tsx')
-  const androidBlock = androidSource.split('const symbols: Readonly<Record<string, Glyph>> = {')[1].split('}')[0]
-  const androidMap = Object.fromEntries(
-    extractObjectKeys(androidBlock).map(key => {
-      const m = androidBlock.match(new RegExp(`['"]?${key}['"]?\\s*:\\s*'([^']+)'`))
-      return [key, m?.[1] ?? '']
-    }),
-  )
+/** `plain` of `MenuIcons.kt`, where Android looks a name up. */
+const plain = (name: string): string => name.replace(/[-_]/g, '').toLowerCase()
+const kotlinSource = read('../../modules/nessie-chat/android/src/main/java/works/nessie/chat/home/MenuIcons.kt')
+const designNames = Object.keys(JSON.parse(read('../../../packages/mobile-ui/tokens/icons.json')) as object)
+const designIcons = designNames.map(plain)
+const androidNames = [...kotlinSource.matchAll(/^ {4}"([^"]+)" to NessieIconName\.(\w+),$/gm)]
+  .map(match => ({ name: match[1], icon: match[2] }))
+const drawnOnAndroid = new Set([...designIcons, ...androidNames.map(({ name }) => plain(name))])
 
+/** The lists the apps draw: the web's own two, which the app builds from the same modules, and the core's. */
+const coreMenus = '../core/navigation/menus'
+const controllers = [
+  '../../../admin/src/layouts/admin-shell/admin-nav-items.tsx',
+  '../../../admin/src/layouts/admin-shell/settings-nav-items.tsx',
+  ...readdirSync(resolve(testDir, coreMenus)).filter(file => file.endsWith('.ts')).map(file => `${coreMenus}/${file}`),
+]
+
+test('every admin icon and custom menu mark has a symbol in the iOS menus', () => {
   const expected = [...registryIcons, ...EXTRA_MARKS]
   const missingIos = expected.filter(name => !swiftMap[name])
-  const missingAndroid = expected.filter(name => !androidMap[name])
   assert.deepEqual(missingIos, [], `missing icons in iOS menuSymbols: ${missingIos.join(', ')}`)
-  assert.deepEqual(missingAndroid, [], `missing icons in Android symbols: ${missingAndroid.join(', ')}`)
 
   assert.equal(swiftMap['facebook-messenger'], 'bubble.left')
   assert.equal(swiftMap.facebook, 'bubble.left')
@@ -67,9 +60,6 @@ test('every admin icon and custom menu mark is mapped in both iOS and Android na
   for (const [key, symbol] of Object.entries(swiftMap)) {
     assert.match(symbol, /^[a-z0-9]+(\.[a-z0-9]+)*$/, `invalid SF symbol format for ${key}: ${symbol}`)
     assert.ok(!APPLE_MESSAGES_RESTRICTED.has(symbol), `restricted Apple symbol ${symbol} used for ${key}`)
-  }
-  for (const [key, glyph] of Object.entries(androidMap)) {
-    assert.ok(glyph in materialGlyphs, `unknown MaterialIcons glyph for ${key}: ${glyph}`)
   }
 
   const coreGlyphs = '/Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreServices/CoreGlyphs.bundle'
@@ -83,23 +73,36 @@ test('every admin icon and custom menu mark is mapped in both iOS and Android na
   }
 })
 
-test('Android iconLanes groups the same siblings as iOS menuIconLanes', () => {
-  const row = (id: string, kind: string, depth: number, icon?: string): MenuEntry => ({
-    id, kind, depth, title: id, icon, commands: [],
-  })
-  const entries: MenuEntry[] = [
-    row('h1', 'header', 0),
-    row('o1', 'row', 0),
-    row('o2', 'row', 0, 'clock'),
-    row('o3', 'fold', 0),
-    row('o4', 'row', 1),
-    row('h2', 'header', 0),
-    row('l1', 'row', 0),
-    row('l2', 'row', 0),
-    row('l3', 'row', 0),
-    row('l4', 'row', 1, 'columns'),
-    row('l5', 'row', 1),
+test('every admin icon has an icon in the Android menus, or is on the list of names nobody may send', () => {
+  assert.ok(androidNames.length > 0, 'the names in MenuIcons.kt were not read')
+  for (const { name, icon } of androidNames) {
+    assert.ok(designIcons.includes(plain(icon)), `${name} asks for ${icon}, which the design system does not have`)
+    assert.ok(!designIcons.includes(plain(name)), `${name} is a name of the design system already`)
+  }
+  const missing = registryIcons.filter(name => !drawnOnAndroid.has(plain(name)))
+  assert.deepEqual(missing.sort(), [...NAMES_WITHOUT_AN_ICON].sort())
+})
+
+test('no list sends a name that a platform would leave blank', () => {
+  const without: readonly string[] = NAMES_WITHOUT_AN_ICON
+  for (const file of controllers) {
+    const source = read(file)
+    const sent = [...source.matchAll(/\bicon: '([^']+)'/g)].map(match => match[1])
+    const blank = sent.filter(name => !swiftMap[name] || !drawnOnAndroid.has(plain(name)))
+    assert.deepEqual(blank, [], `${file} sends icons that iOS or Android cannot draw: ${blank.join(', ')}`)
+    // A name can also reach a row through a table or a helper, so no literal of these files may be one.
+    const named = [...source.matchAll(/'([^'\n]+)'/g)].map(match => match[1]).filter(name => without.includes(name))
+    assert.deepEqual(named, [], `${file} names icons that Android cannot draw: ${named.join(', ')}`)
+  }
+})
+
+test('page help and the workflow canvas send names of the design system, which iOS reads as they are', () => {
+  const help = read('../../../admin/src/facades/page-help/model.ts').split('export type HelpIcon =')[1].split('\n')[0]
+  const canvas = read('../../../admin/src/pages/admin/native-admin/WorkflowCanvas.ts')
+  const sent = [
+    ...[...help.matchAll(/'([^']+)'/g)].map(match => match[1]),
+    ...[...canvas.matchAll(/\bicon: '([^']+)'/g)].map(match => match[1]),
   ]
-  const mapped = new Set(['clock', 'columns'])
-  assert.deepEqual([...iconLanes(entries, name => Boolean(name && mapped.has(name)))].sort(), ['l4', 'l5', 'o1', 'o2'])
+  assert.ok(sent.length >= 11, 'the names were not read')
+  assert.deepEqual(sent.filter(name => !designNames.includes(name)), [])
 })

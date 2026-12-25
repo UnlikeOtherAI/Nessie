@@ -24,10 +24,28 @@ extension ChatConversation {
           Button(L("Dismiss")) { self.error = nil }
         }.padding(.horizontal, 12)
       }
-      if store.phase != .ready || isEmpty {
+      if store.phase == .ready, isEmpty, root == nil, let empty = surfaceCopy.emptyConversation {
+        empty
+      } else if store.phase == .ready, isEmpty, root == nil,
+        channel["systemChannelType"].text == "external_agent" {
+        ChatExternalAgentIntro(api: api, channel: channel) { prompt in
+          // Sent by the composer, the one way a message leaves this conversation.
+          let draft = api.drafts.composer(channel: channel.id, thread: thread, replyRoot: root)
+          guard draft.attempt == nil else { return }
+          draft.text = prompt
+          draft.retryRequested += 1
+        }
+      } else if store.phase == .ready, isEmpty, root == nil, channel["type"].text == "standard",
+        thread == channel["defaultThreadId"].text, channel["unreadCount"].count > 0 {
+        NessieEmptyState(L("message.unreadInConversations")) {
+          NessieButton(L("inbox.unreadMessages"), size: .compact) {
+            navigate("/unread-messages?channelId=" + channel.id)
+          }
+        }
+      } else if store.phase != .ready || isEmpty {
         ChatTranscriptPlaceholder(phase: store.phase, isEmpty: isEmpty) { store.retry() }
       }
-      if cursor != nil {
+      if cursor != nil, surfaceCopy.excerpt == nil {
         if store.loadingOlder {
           HStack(spacing: 8) {
             ProgressView().tint(palette.link)
@@ -43,17 +61,29 @@ extension ChatConversation {
             .frame(maxWidth: .infinity, minHeight: 44).padding(.vertical, 4)
         }
       }
-      ForEach(items) { item in
+      ForEach(ChatTranscript.folding(items, days: foldedDays)) { item in
         switch item {
-        case .day(_, let label): NessieTranscriptDivider(label)
+        case .day(let id, let label):
+          Button { foldedDays.formSymmetricDifference([id]) } label: {
+            NessieTranscriptDivider(label + (foldedDays.contains(id) ? " ▸" : " ▾"))
+          }
+          .buttonStyle(.plain)
         case .unread: NessieTranscriptDivider(L("New messages"), mark: .unread)
         case .tombstone: ChatTombstone()
-        case .message(let m): transcriptRow(m)
+        case .message(let m):
+          transcriptRow(m)
+          if m.id == parent?.id, let earlier = surfaceCopy.excerpt?.earlier { earlier }
+          if let line = steeringLine(under: m) {
+            Text(line).font(.caption).foregroundStyle(palette.textMuted)
+              .frame(maxWidth: .infinity, alignment: .trailing).padding(.horizontal, 14)
+          }
         case .stream(let run):
           ChatStreamingRow(api: api, run: run, identity: runIdentity(run), mentions: scopedMentions)
         }
       }
-      ChatPendingSendRow(api: api, channel: channel.id, thread: thread, root: root, transcript: rows)
+      if surfaceCopy.agentFeed == nil {
+        ChatPendingSendRow(api: api, channel: channel.id, thread: thread, root: root, transcript: rows)
+      }
       ForEach(runs) { run in
         ChatThinkingBubble(
           api: api, run: run, identity: runIdentity(run), open: {
@@ -62,12 +92,23 @@ extension ChatConversation {
           pause: activityOnly ? nil : { pause(run) }, stop: activityOnly ? nil : { stop(run) })
       }
       if showsLiveness { ChatLivenessRow() }
-      ForEach(live.documents) { ChatDocumentRow(title: $0.title) }
+      ForEach(surfaceCopy.agentFeed == nil ? live.documents : []) { document in
+        ChatDocumentRow(document: document) { written = NamedSheet(id: document.id) }
+      }
       Color.clear.frame(height: 1).id("end")
         .onAppear { atEnd = true }
         .onDisappear { if !isPresentingSheet { atEnd = false } }
     }
   }
+  /// The conversation's live browser, over the messages and never over the composer.
+  @ViewBuilder private var browserMiniature: some View {
+    if let found = ChannelBrowserTool.doorway(
+      api: api, channel: channel, agents: agents, mapped: agents.first { $0.id == directAgentID }) {
+      ChannelBrowserMiniatureSlot(
+        api: api, channel: channel.id, thread: found.thread, agent: found.agent, navigate: navigate)
+    }
+  }
+
   private var transcriptScroller: some View {
     ScrollViewReader { scroll in
       ScrollView {
@@ -80,6 +121,7 @@ extension ChatConversation {
             )
           )
       }
+      .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { visibleRegion = $0 }
       .defaultScrollAnchor(targetMessage == nil ? .bottom : .top)
       .task(id: [store.fresh, unreadResolved]) {
         guard !positioned, store.fresh, unreadResolved else { return }
@@ -108,6 +150,7 @@ extension ChatConversation {
 
   var body: some View {
     checkedTranscript
+      .environment(\.chatVisibleRegion, visibleRegion)
       .nessieTheme(palette.conversationTheme)
       .environment(\.nessieStrings, palette.conversationStrings)
   }
@@ -134,20 +177,25 @@ extension ChatConversation {
           if inline {
             transcript
           } else {
-            transcriptScroller
+            transcriptScroller.overlay { browserMiniature }
           }
         case .composer:
+          if surfaceCopy.agentFeed != nil {
+            EmptyView()
+          } else {
           if !inline && channel["viewerIsMember"] != .flag(false) {
             ChatWaitingBanner(
               api: api, channel: channel.id, thread: thread, root: root,
               revision: String(waitingRevision), jump: jump(to:), navigate: navigate)
           }
+          steeringThreadRow
           ChatComposerSlot(
             api: api, channel: channel, thread: thread, root: root, parent: parent, agents: agents,
             mentions: mentions, navigate: navigate, refresh: { attempt in
               if let attempt, hasRespondingAgent || !attempt.agentIds.isEmpty { livenessBaseline = liveness(rows) }
               try await refresh()
-            }, gate: gate)
+            }, gate: gate, steeringPlaceholder: steeringPlaceholder)
+          }
         }
       }
     }
@@ -158,9 +206,11 @@ extension ChatConversation {
     .task(id: [api.owner, thread, root ?? ""]) {
       if !store.fresh { store.requestRefresh() }
     }
-    .task(id: [api.owner, thread, root ?? "", String(api.credentialRevision), scenePhase == .active ? "active" : "inactive"]) {
+    .task(id: [api.owner, thread, root ?? "", String(api.credentialRevision),
+               scenePhase == .active ? "active" : "inactive",
+               surfaceCopy.excerpt?.revision ?? ""]) {
       guard scenePhase == .active else { return }
-      if inline {
+      if inline && surfaceCopy.agentFeed == nil {
         do { try await refresh() } catch  where !Task.isCancelled {
           self.error = error.localizedDescription
         } catch {}
@@ -183,6 +233,13 @@ extension ChatConversation {
         self.error = error.localizedDescription
       } catch {}
     }
+    // Statuses are the person's own words; a failed read leaves the names bare.
+    .task(id: [api.owner, rows.last?.id ?? ""]) {
+      guard let list = try? await api.get("/api/v1/identity/presence") else { return }
+      statuses = Dictionary(list["users"].items.compactMap { user in
+        user["statusEmoji"].text.isEmpty ? nil : (user["userId"].text, user["statusEmoji"].text)
+      }, uniquingKeysWith: { first, _ in first })
+    }
     .task(id: livenessBaseline) {
       guard let baseline = livenessBaseline else { return }
       // Silence is a valid answer: the hint goes away unless an agent said it is working.
@@ -194,8 +251,9 @@ extension ChatConversation {
     }
     .sheet(item: $author) { identity in
       ChatAuthorSheet(
-        api: api, identity: identity, message: { openMention(identity.userID) },
-        openAgent: { openAgentConversation($0) }, openRoom: { navigate("/channels/" + $0) })
+        api: api, identity: identity, channel: channel, thread: thread, agents: agents, mentions: mentions,
+        message: { openMention(identity.userID) }, openAgent: { openAgentConversation($0) },
+        openRoom: { navigate("/channels/" + $0) }, navigate: navigate)
         .environment(\.colorScheme, palette.contentScheme)
         .presentationBackground(palette.surface)
     }
@@ -207,10 +265,21 @@ extension ChatConversation {
       }.presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
         .environment(\.colorScheme, palette.contentScheme)
     }
+    .sheet(item: $reactorsOf) { target in
+      ChatReactorsSheet(entries: reactors(of: target.id)).presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible).environment(\.colorScheme, palette.contentScheme)
+    }
     .sheet(item: $thought) { target in
-      ThoughtLog(api: api, live: live, thread: thread, run: target.id)
+      ThoughtLog(
+        api: api, live: live, thread: thread, run: target.id, identity: thoughtIdentity,
+        jump: { startJump($0) }, open: { navigate($0) })
         .environment(\.colorScheme, palette.contentScheme)
         .presentationBackground(palette.surface)
+    }
+    .sheet(item: $written) { target in documentSheet(target.id) }
+    .onChange(of: live.announced) { session in
+      guard let session, !inline, !activityOnly, !isPresentingSheet else { return }
+      written = NamedSheet(id: session)
     }
     .sheet(item: $edit) { item in
       NavigationStack {
@@ -252,7 +321,8 @@ extension ChatConversation {
     }
     .nessieConfirm(
       L("Delete message?"), isPresented: $confirmTicket,
-      message: L("Deleting this card stops news about this ticket in your chat with this agent; the agent keeps working on it. This cannot be undone."),
+      message: L("Deleting this card stops news about this ticket in your chat with this agent; "
+                 + "the agent keeps working on it. This cannot be undone."),
       confirmTitle: L("Delete message"), cancelTitle: L("Cancel")
     ) {
       guard let item = displayRows.first(where: { $0.id == ticketMessageID }),
@@ -265,6 +335,11 @@ extension ChatConversation {
       presenting: deleting
     ) { item in
       Button(L("Delete message"), role: .destructive) { deleteMessage(item.id) }
+    } message: { item in
+      Text(L(displayRows.first { $0.id == item.id }?["requiresConfirmation"].yes == true
+        ? "Deleting this announcement cancels outstanding acknowledgements and reminders. This cannot be undone."
+        : "This cannot be undone."))
     }
+    .preference(key: ChatAnnouncementRoot.self, value: parent?["requiresConfirmation"].yes == true)
   }
 }

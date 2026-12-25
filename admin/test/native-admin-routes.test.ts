@@ -103,7 +103,7 @@ test('Admin is native only on matching installed shells and the declared team ro
       const idValue = '10101010-1111-4000-8000-010101010101'
       const path = pattern.replace(':key', 'paper-team').replace(':memberId', 'proof-reader')
         .replace(/:(communicationId|accountId)/, 'mailbox%3A' + idValue).replace(/:[^/]+/g, idValue)
-      assert.equal(matchSurface(path)?.surface.root, '/admin')
+      assert.equal(matchSurface(path)?.surface.root, path.startsWith('/settings/') ? '/settings' : '/admin')
       assert.equal(nativeAdminPage(path), id)
       assert.ok(isComposePage(path))
       assert.equal(nativeStackScopeOf(path), 'admin', path)
@@ -356,6 +356,15 @@ test('service integrations own one page and do not take sign-in parameters', () 
   }
   for (const tail of ['jira?token=123', 'github?state=123', 'memory/other', '%2F', '..']) {
     assert.equal(nativeAdminPage(prefix + tail), undefined)
+  }
+})
+
+test('an app detail opens its own tabs and never a catalogue query', () => {
+  assert.equal(nativeAdminPage('/admin/apps/t3-code'), 'app')
+  assert.equal(nativeAdminPage('/admin/apps/t3-code?tab=connect'), 'app')
+  assert.equal(nativeAdminPage('/admin/apps/deep-crm?tab=agents'), 'app')
+  for (const tail of ['?app=t3-code', '?tab=unknown', '?tab=connect&team=other']) {
+    assert.equal(nativeAdminPage('/admin/apps' + tail), undefined)
   }
 })
 

@@ -97,7 +97,8 @@ private struct PayrollFactEditor: View {
       }
       if stale || !message.isEmpty { NessieNotice(payrollCopy(stale ? "changed" : message)) }
       if stale { NessieButton(payrollCopy("retry")) { refresh() } }
-    }.onAppear { if snapshot == nil { snapshot = facts } }
+    }.financeUnsaved(!changes.isEmpty || !source.isEmpty)
+    .onAppear { if snapshot == nil { snapshot = facts } }
   }
 
   @ViewBuilder private func control(_ field: ChatValue) -> some View {

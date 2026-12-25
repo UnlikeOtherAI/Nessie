@@ -1,5 +1,11 @@
 import Foundation
 
+/// One line of a running call, as the person reads it.
+public struct VoiceCallLine: Equatable {
+    public let mine: Bool
+    public let text: String
+}
+
 /// Accumulates the spoken turns of one call.
 ///
 /// The lines exist only on this device — only the client heard the audio — so
@@ -11,6 +17,17 @@ final class VoiceTranscriptCollector {
     private var pendingAssistant = ""
 
     var liveAssistantText: String { pendingAssistant }
+    var liveUserText: String { pendingUser }
+
+    /// The last lines said, the ones still being spoken included.
+    func recent(_ limit: Int) -> [VoiceCallLine] {
+        var said = lines.suffix(limit).map { VoiceCallLine(mine: $0.speaker == "user", text: $0.text) }
+        for (mine, pending) in [(true, pendingUser), (false, pendingAssistant)] {
+            let text = pending.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !text.isEmpty { said.append(VoiceCallLine(mine: mine, text: text)) }
+        }
+        return said
+    }
 
     func appendUser(_ text: String) {
         pendingUser += text
@@ -18,6 +35,23 @@ final class VoiceTranscriptCollector {
 
     func appendAssistant(_ text: String) {
         pendingAssistant += text
+    }
+
+    func replaceUser(_ text: String) {
+        pendingUser = text
+    }
+
+    func replaceAssistant(_ text: String) {
+        pendingAssistant = text
+    }
+
+    /// Closes the person's line alone: Fish commits their turn before the answer exists.
+    func finaliseUser(atMs: Int) {
+        let user = pendingUser.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !user.isEmpty {
+            lines.append(VoiceTranscriptLine(speaker: "user", text: clamp(user), atMs: max(0, atMs)))
+        }
+        pendingUser = ""
     }
 
     /// Closes whatever is buffered into ordered lines.
@@ -29,17 +63,13 @@ final class VoiceTranscriptCollector {
     /// leak nothing useful and read wrong across a time-zone change mid-call.
     func finalise(atMs: Int) {
         let clamped = max(0, atMs)
-        let user = pendingUser.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !user.isEmpty {
-            lines.append(VoiceTranscriptLine(speaker: "user", text: clamp(user), atMs: clamped))
-        }
+        finaliseUser(atMs: clamped)
         let assistant = pendingAssistant.trimmingCharacters(in: .whitespacesAndNewlines)
         if !assistant.isEmpty {
             lines.append(
                 VoiceTranscriptLine(speaker: "assistant", text: clamp(assistant), atMs: clamped)
             )
         }
-        pendingUser = ""
         pendingAssistant = ""
     }
 

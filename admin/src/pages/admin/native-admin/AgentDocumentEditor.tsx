@@ -6,7 +6,7 @@ import type { PageFormValues } from '../../../components/features/knowledge/Page
 import { usePageAutosave } from '../../../components/features/knowledge/usePageAutosave'
 import { usePublishKnowledgePage, type KnowledgePageRecord } from '../../../facades/knowledge/hooks'
 import { draftKey } from '../../../hooks/useDraft'
-import { isKnowledgeHtml } from '../../../lib/knowledge-body'
+import { isKnowledgeHtml } from '@nessie/schemas'
 import type { AdminItem } from '../../../lib/native-admin-presentation'
 import type { AccountFrame } from './AccountSection'
 import { AdminContent } from './AdminContent'

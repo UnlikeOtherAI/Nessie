@@ -73,7 +73,9 @@ internal class PayrollScope(
 
     @Composable
     fun Link(key: String, address: String) {
-        NessieListRow(label(key), accessory = NessieRowAccessory.Chevron, onClick = { if (ready) open(address) })
+        val leave = financeLeave()
+        NessieListRow(label(key), accessory = NessieRowAccessory.Chevron,
+            onClick = { leave { if (ready) open(address) } })
     }
 
     fun save(command: JSONObject, valid: () -> Boolean = { true }, done: (String) -> Unit = {}) =

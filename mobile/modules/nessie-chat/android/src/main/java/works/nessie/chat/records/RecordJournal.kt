@@ -15,15 +15,16 @@ internal fun RecordJournal(
     NessieSection(title = session.records("personJournal.followUps")) {
         val tasks = readPage(listOf(session.route.owner, scope, id, "tasks"), actions.version) {
             session.get(clientsQuery("$CLIENTS_API/tasks", *reference, "assignee" to "all", "state" to "open",
-                "limit" to "3")).rows("items")
+                "limit" to "3"))
         }
-        ClientsRead(session, tasks, actions, session.records("fields.loadFailed")) { rows ->
+        ClientsRead(session, tasks, actions, session.records("fields.loadFailed")) { page ->
+            val rows = page.rows("items")
             rows.forEach {
                 val task = it.obj("task")
-                if (segment(task.id).isNotEmpty()) ClientsLink(task.clientsLabel()) {
-                    session.open("/comms/tasks/" + segment(task.id))
-                }
+                if (segment(task.id).isNotEmpty()) RecordFollowUp(session, task)
             }
+            if (rows.isEmpty()) PageNote(session.records(if (page.obj("meta").optBoolean("hasMore"))
+                "personJournal.moreFollowUps" else "personJournal.noFollowUps"))
         }
         ClientsLink(session.records("personJournal.addFollowUp")) {
             session.open(clientsQuery("/comms/tasks/new", *reference))
@@ -47,6 +48,10 @@ internal fun RecordJournal(
             val rows = page.rows("items")
             if (rows.isEmpty()) PageNote(session.records("personJournal.empty"))
             rows.forEach { row ->
+                val activity = if (row.text("kind") == "note") "note" else row.text("activityKind")
+                PageNote(session.records("personJournal.kinds." + activity.takeIf {
+                    it in setOf("call", "meeting", "email", "message", "custom", "note")
+                }.orEmpty().ifEmpty { "custom" }))
                 NessieListRow(title = row.text("title").ifEmpty { session.records("personJournal.untitled") },
                     subtitle = row.text("body").ifEmpty { null }, subtitleLines = 12,
                     meta = session.copy.date(row.text("occurredAt")).ifEmpty { null })
@@ -78,6 +83,8 @@ private fun JournalRelationships(session: PageSession, actions: PageActions, sco
         session.get(clientsQuery("$path/context", "limit" to "20", "cursor" to cursor))
     }
     ClientsRead(session, read, actions, session.records("fields.loadFailed")) { data ->
+        if (data.rows("items").isEmpty()) PageNote(session.records(if (data.text("nextCursor").isEmpty())
+            "personJournal.noRelationships" else "personJournal.moreRelationships"))
         for (item in data.rows("items")) {
             val key = item.text("objectId")
             val id = item.text("recordId")
@@ -159,69 +166,4 @@ private fun JournalEntry(
         PageButton(session.records(if (kind == "note") "personJournal.saveNote" else "personJournal.saveInteraction"),
             valid && actions.busy == null) { submit() }
     } else RecordOutcome(session, actions, outcome) { submit(it) }
-}
-
-@Composable
-internal fun RecordWatch(
-    session: PageSession, actions: PageActions, scope: ClientsRecordScope, schema: JSONObject, id: String,
-) {
-    var showing by remember(id) { mutableStateOf(false) }
-    PageButton(session.records("watch.title")) { showing = true }
-    NessieSheet(title = session.records("watch.title"), isPresented = showing,
-        onClose = { if (actions.busy == null) showing = false }) {
-        val path = "$CLIENTS_API/crm-profiles/" + scope.identity + "/records/" + segment(id) + "/watch"
-        val read = readPage(session.route.owner to path, actions.version) { session.get(path) }
-        ClientsRead(session, read, actions, session.records("fields.loadFailed")) { result ->
-            val watch = result.obj("watch")
-            var level by remember { mutableStateOf(watch.text("level").ifEmpty { "any" }) }
-            var criteria by remember { mutableStateOf(watch.text("criteria")) }
-            var target by remember { mutableStateOf(watch.text("target").ifEmpty { "me" }) }
-            var agent by remember { mutableStateOf(watch.text("agentId")) }
-            val exists = result.optJSONObject("watch") != null
-            val enabled = watch.optBoolean("enabled")
-            if (exists) PageNote(session.records(if (enabled) "watch.health." + watch.text("health") else "watch.paused"))
-            ClientsPicker(session.records("watch.changes"), level, listOf("any", "structure", "significant", "custom")
-                .map { it to session.records("watch.levels.$it") }) { level = it }
-            PageNote(session.records("watch.levelHelp.$level"))
-            if (level == "custom") ClientsField(session.records("watch.criteria"), criteria) { criteria = it }
-            ClientsPicker(session.records("watch.destination"), target, listOf("me" to session.records("watch.messageMe"),
-                "agent" to session.records("watch.tellAgent"))) { target = it }
-            val agents = readPage(Triple(session.route.owner, path, target), actions.version) {
-                if (target != "agent") emptyList() else {
-                    val allowed = session.get("$path/targets").optJSONArray("agentIds")
-                    val ids = (0 until (allowed?.length() ?: 0)).mapNotNull { allowed?.optString(it) }.toSet()
-                    session.page("/api/v1/agents").rows("data").filter {
-                        it.text("agentKind") == "shared" && it.id in ids
-                    }
-                }
-            }
-            if (target == "agent") ClientsRead(session, agents, actions, session.records("fields.loadFailed")) {
-                ClientsPicker(session.records("watch.agent"), agent, it.map { row -> row.id to row.clientsLabel() }) {
-                    agent = it
-                }
-            }
-            fun save(on: Boolean) {
-                actions.submit("watch", session.records("fields.loadFailed")) {
-                    val request = clientsBody("expectedRevision" to watch.opt("revision"), "enabled" to on,
-                        "objectId" to scope.objectId)
-                    if (on) {
-                        request.put("level", level).put("criteria", criteria.trim()).put("target", target)
-                            .put("agentId", if (target == "agent") agent else JSONObject.NULL)
-                            .put("authorityVersion", schema.text("authorityVersion"))
-                            .put("schemaVersion", schema.text("schemaVersion"))
-                    } else listOf("level", "criteria", "target", "agentId").forEach {
-                        request.put(it, watch.opt(it) ?: JSONObject.NULL)
-                    }
-                    session.clientsWrite(path, "PUT", request)
-                    showing = false
-                    actions.refresh()
-                }
-            }
-            val valid = (level != "custom" || criteria.isNotBlank() && criteria.length <= 2000) &&
-                (target != "agent" || agents.value.orEmpty().any { it.id == agent })
-            PageButton(session.records(if (!exists) "watch.start" else if (enabled) "watch.save" else "watch.resume"),
-                valid && actions.busy == null) { save(true) }
-            if (enabled) PageButton(session.records("watch.pause"), actions.busy == null) { save(false) }
-        }
-    }
 }

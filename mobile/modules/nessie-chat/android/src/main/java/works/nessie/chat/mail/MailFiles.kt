@@ -15,11 +15,12 @@ import java.io.File
 internal fun rememberMailFileSaver(session: PageSession, actions: PageActions): (String, String) -> Unit {
     val resolver = LocalContext.current.contentResolver
     var source by remember(session.route.owner) { mutableStateOf<String?>(null) }
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+    val document = ActivityResultContracts.CreateDocument("application/octet-stream")
+    val launcher = rememberLauncherForActivityResult(document) { uri ->
         val local = source
         source = null
         if (uri != null && local != null && session.active()) {
-            actions.submit("save-file", session.mail("mail.loadConversationError")) {
+            actions.submit("save-file", session.copy("That file couldn’t be downloaded. Try again.")) {
                 withContext(Dispatchers.IO) {
                     val path = requireNotNull(Uri.parse(local).path)
                     require(Uri.parse(local).scheme == "file")
@@ -31,7 +32,7 @@ internal fun rememberMailFileSaver(session: PageSession, actions: PageActions): 
         }
     }
     return { path, name ->
-        if (source == null) actions.submit("download", session.mail("mail.loadConversationError")) {
+        if (source == null) actions.submit("download", session.copy("That file couldn’t be downloaded. Try again.")) {
             source = session.download(path, name)
             try {
                 launcher.launch(name)
@@ -49,7 +50,10 @@ internal fun rememberMailFilePicker(
 ): () -> Unit {
     val resolver = LocalContext.current.contentResolver
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null && session.active()) actions.submit("upload", session.mail("mail.draftUnavailable")) {
+        var label = session.copy("Files")
+        if (uri != null && session.active()) actions.submitRecovering("upload", {
+            session.mail("media.uploadFailed", label)
+        }) {
             val (name, type) = withContext(Dispatchers.IO) {
                 val filename = resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
                     if (it.moveToFirst()) it.getString(0) else null
@@ -57,6 +61,7 @@ internal fun rememberMailFilePicker(
                 filename.orEmpty() to (resolver.getType(uri) ?: "application/octet-stream")
             }
             require(name.isNotBlank())
+            label = name
             onUploaded(session.upload(uri.toString(), name, type).apply {
                 if (text("filename").isEmpty()) put("filename", name)
             })

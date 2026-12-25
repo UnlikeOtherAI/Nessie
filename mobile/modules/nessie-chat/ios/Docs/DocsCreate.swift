@@ -1,0 +1,180 @@
+import NessieUI
+import SwiftUI
+import UniformTypeIdentifiers
+
+/// What can be added to a folder: a document, a spreadsheet, a wireframe, a folder, or files from this device.
+struct DocsCreate: ViewModifier {
+  let api: ChatAPI
+  let owner: DocsOwner
+  let listing: DocsListing?
+  let folder: DocsPage?
+  let queue: DocsUploadQueue
+  let navigate: (String) -> Void
+  /// What the screen adds to the same menu.
+  var extra: [NessieMenuItem] = []
+  let changed: () -> Void
+
+  @State private var naming: Kind?
+  @State private var name = ""
+  @State private var saving = false
+  @State private var picking = false
+  /// The picker is choosing a spreadsheet to build from, not files to keep as they are.
+  @State private var importing = false
+  @State private var toast: NessieToast?
+  @State private var tables = false
+  @State private var imported: DocsSheetImported?
+
+  private enum Kind: String {
+    case document, folder, spreadsheet
+    case wireframe = "package"
+
+    var heading: String {
+      switch self {
+      case .document: return docsText("action.newDocument")
+      case .folder: return docsText("action.newFolder")
+      case .spreadsheet: return docsText("ticket.newSpreadsheet")
+      case .wireframe: return docsText("wireframe.new")
+      }
+    }
+
+    var field: String {
+      switch self {
+      case .document, .wireframe: return docsText("field.title")
+      case .folder: return docsText("field.folderName")
+      case .spreadsheet: return docsText("ticket.spreadsheetTitle")
+      }
+    }
+
+    var hint: String {
+      docsText(self == .spreadsheet ? "ticket.spreadsheetTitlePlaceholder" : "field.titlePlaceholder")
+    }
+  }
+
+  private var target: DocsListing? { listing.flatMap { $0.writable ? $0 : nil } }
+
+  func body(content: Content) -> some View {
+    content
+      .nessieFloating {
+        if target != nil {
+          NessieFAB(.plus, label: docsText("action.newDocument")) { ask(.document) }
+        }
+      }
+      .background {
+        DocsShortcut(
+          title: docsText("action.newFolder"), key: "n", modifiers: [.command, .shift],
+          action: target == nil ? nil : { ask(.folder) })
+      }
+      .toolbar {
+        NessieBarItems {
+          if target != nil || !extra.isEmpty {
+            NessieMoreButton(items: additions + extra)
+          }
+        }
+      }
+      .fileImporter(
+        isPresented: $picking, allowedContentTypes: importing ? Self.sheetTypes : [.item],
+        allowsMultipleSelection: !importing
+      ) { result in
+        if importing { Task { await importSheet(result) } } else { upload(result) }
+      }
+      .nessieSheet(
+        (naming ?? .document).heading, isPresented: asking, size: .medium,
+        confirm: NessieSheetAction(
+          docsText("action.create"),
+          disabled: name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || saving, isLoading: saving
+        ) { Task { await create() } }
+      ) {
+        NessieFormField((naming ?? .document).field, isRequired: true) {
+          NessieTextField((naming ?? .document).hint, text: $name)
+        }
+        .nessiePageMargin()
+      }
+      .nessieToast($toast)
+      .modifier(DocsSheetImportResult(api: api, imported: $imported, open: navigate))
+      .task { tables = await DocsAPI.tablesEnabled(api) }
+  }
+
+  private var additions: [NessieMenuItem] {
+    guard let target else { return [] }
+    var items = [
+      NessieMenuItem(docsText("action.newFolder"), icon: .folderPlus) { ask(.folder) },
+      NessieMenuItem(docsText("ticket.newSpreadsheet"), icon: .fileSpreadsheet) { ask(.spreadsheet) },
+      NessieMenuItem(docsText("action.importSpreadsheet"), icon: .fileSpreadsheet) {
+        importing = true
+        picking = true
+      },
+      NessieMenuItem(docsText("wireframe.new"), icon: .shapes) { ask(.wireframe) },
+      NessieMenuItem(docsText("action.uploadFiles"), icon: .upload) {
+        importing = false
+        picking = true
+      }
+    ]
+    if tables {
+      let project = owner.projectID ?? target.tableProjectID
+      items.insert(NessieMenuItem(docsText("action.newTable"), icon: .database) {
+        navigate(DocsAPI.newTableAddress(projectID: project))
+      }, at: 2)
+    }
+    return items
+  }
+
+  private var asking: Binding<Bool> {
+    Binding(get: { naming != nil }, set: { if !$0 { naming = nil } })
+  }
+
+  private func ask(_ kind: Kind) {
+    name = ""
+    naming = kind
+  }
+
+  private static let sheetTypes = ["xlsx", "csv", "tsv"].compactMap { UTType(filenameExtension: $0) }
+
+  /// Builds a spreadsheet from a file, and says what the file held that it cannot.
+  @MainActor private func importSheet(_ result: Result<[URL], Error>) async {
+    guard let target else { return }
+    do {
+      guard let source = try result.get().first else { return }
+      let file = try DocsPickedFile(copying: source)
+      defer { file.discard() }
+      var path = "/api/v1/knowledge/spaces/" + ClientsLink.segment(target.spaceID) + "/spreadsheets/import"
+      if let folder { path += "?parentPageId=" + ClientsLink.segment(folder.id) }
+      let made = try await api.upload(file.bytes(), name: file.name, mime: file.mime, path: path)
+      changed()
+      imported = DocsSheetImported(made) {
+        owner.address(spaceID: target.spaceID, chain: target.chain(to: folder) + [$0])
+      }
+    } catch {
+      toast = NessieToast((error as? ChatFailure)?.message ?? docsText("error.spreadsheetImport"))
+    }
+  }
+
+  private func upload(_ result: Result<[URL], Error>) {
+    guard let target else { return }
+    do {
+      try queue.add(result.get(), api: api, spaceID: target.spaceID, parentID: folder?.id)
+    } catch {
+      toast = NessieToast((error as? ChatFailure)?.message ?? docsText("upload.failed"))
+    }
+  }
+
+  /// A new document starts empty and opens where it can be written.
+  @MainActor private func create() async {
+    let title = name.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard let target, let naming, !title.isEmpty, !saving else { return }
+    saving = true
+    defer { saving = false }
+    do {
+      let created = try await DocsAPI.createPage(
+        api, spaceID: target.spaceID, parentID: folder?.id, kind: naming.rawValue, title: title,
+        body: naming == .wireframe ? DocsWireframeAPI.starter(title) : nil)
+      self.naming = nil
+      changed()
+      if naming != .folder {
+        navigate(owner.address(spaceID: target.spaceID, chain: target.chain(to: folder) + [created.id]))
+      }
+    } catch {
+      let words = naming == .wireframe ? "wireframe.createError" : "error.actionFailed"
+      toast = NessieToast((error as? ChatFailure)?.message ?? docsText(words))
+    }
+  }
+}

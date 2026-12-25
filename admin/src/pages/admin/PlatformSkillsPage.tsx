@@ -11,7 +11,8 @@ import { PaginationFooter } from '../../components/shared/PaginationFooter'
 import { FormError } from '../../components/shared/FormActions'
 import { Pill } from '../../components/primitives/Pill'
 import { Icon } from '../../components/primitives/icons'
-import { HelpRail, HelpRailLayout, HelpRailSection, useHelpRail } from '../../components/shared/HelpRail'
+import { HelpRail, HelpRailLayout, useHelpRail } from '../../components/shared/HelpRail'
+import { PageHelpPassages } from '../../components/shared/PageHelpPassages'
 import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
 import { FinderFolderColumn } from '../../components/features/knowledge/finder/FinderFolderColumn'
 import { KnowledgePane } from '../../components/features/knowledge/KnowledgePane'
@@ -141,9 +142,7 @@ const PlatformSkillsWorkspace = () => {
     {(!editing || hosted) && !pageId ? <HelpRailLayout
       onOpen={() => help.setOpen(true)} onClose={() => help.setOpen(false)} open={help.open}
       wide={help.wide} rail={<HelpRail id="platform-skills-help" onClose={() => help.setOpen(false)}>
-        <HelpRailSection title={t('help.guidanceTitle')}>{t('help.guidance')}</HelpRailSection>
-        <HelpRailSection title={t('help.authorityTitle')}>{t('help.authority')}</HelpRailSection>
-        <HelpRailSection title={t('help.publishTitle')}>{t('help.publish')}</HelpRailSection>
+        <PageHelpPassages topic="platformSkills" />
       </HelpRail>}>
       {toolbar}
       <div className="grid gap-3 px-[var(--page-gutter)] py-3">

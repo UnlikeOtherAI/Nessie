@@ -59,6 +59,7 @@ internal fun FinancePayslipDocument(
 ) {
     val locale = session.copy.locale
     val adjustment = slip.optBoolean("adjustment")
+    SecretOnScreen()
     NessieSection(title = session.payroll(if (adjustment) "correction" else "payslip")) {
         NessieValueRow(session.payroll("net"), financeAmount(slip, locale, slip.text("net")))
         slip.text("employer").takeIf { it.isNotBlank() }?.let { NessieValueRow(session.payroll("employer"), it) }
@@ -159,6 +160,7 @@ internal fun PayrollConfirmation(
 
 @Composable
 private fun PayrollCode(label: String, value: String, enabled: Boolean, change: (String) -> Unit) {
+    SecretOnScreen(value.isNotEmpty())
     NessieFormField(label, isRequired = true) {
         NessieTextField(value, { raw -> change(raw.filter { it in '0'..'9' }.take(6)) },
             label, isSecure = true, maxLength = 6, enabled = enabled)

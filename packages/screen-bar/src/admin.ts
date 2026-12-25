@@ -2,106 +2,12 @@ import { NATIVE_UUID_RE } from './chat-location'
 import {
   agentParams, automationParams, segmentMatches, paginationField, skillPagination, slugPattern,
 } from './native-admin-path'
+import { NATIVE_ADMIN_PAGES, SETTINGS_TWINS, type NativeAdminPage } from './admin-pages'
 
-/** Only addresses with an installed native presenter and a matching data source.
- * The Admin menu itself uses MenuColumn. Client tools use the Clients registry.
- * Older binaries never claim a page added in a later version of this list. */
-export const NATIVE_ADMIN_PAGES = {
-  agents: '/admin/agents',
-  agent: '/admin/agents/:agentId',
-  workflowDesigner: '/admin/automations/workflows/designer/:workflowTemplateId',
-  newWorkflow: '/admin/automations/workflows/designer',
-  newAgent: '/admin/agents/new',
-  automations: '/admin/automations',
-  trigger: '/admin/automations/triggers/:triggerId',
-  people: '/admin/people',
-  billing: '/admin/billing',
-  organisation: '/admin/organisation',
-  security: '/admin/security',
-  app: '/admin/apps/:slug',
-  accessRules: '/admin/advanced/access-rules',
-  appearance: '/admin/personal/appearance',
-  profile: '/admin/personal/profile',
-  computer: '/admin/computers/:executorId',
-  personalComputers: '/admin/personal/computers',
-  computers: '/admin/computers',
-  team: '/admin/teams/:teamId',
-  debug: '/admin/advanced/debug',
-  personalAccounts: '/admin/personal/accounts',
-  newPhoneNumber: '/admin/phone-numbers/new',
-  phoneApplication: '/admin/phone-numbers/applications/:applicationId',
-  emailAddresses: '/admin/email-addresses',
-  connections: '/admin/connections',
-  newEmail: '/admin/email-addresses/new',
-  emailAccount: '/admin/email-addresses/:accountId',
-  companyAccount: '/admin/connections/:accountId',
-  googleAccount: '/admin/personal/google/:accountId',
-  personalAccount: '/admin/personal/accounts/:accountId',
-  models: '/admin/models',
-  superModels: '/admin/advanced/models',
-  modelProfiles: '/admin/advanced/model-profiles',
-  skillPage: '/admin/advanced/skills/:skillId/pages/:pageId',
-  skill: '/admin/advanced/skills/:skillId',
-  skills: '/admin/advanced/skills',
-  announcements: '/admin/advanced/announcements',
-  push: '/admin/advanced/push',
-  cloudBrowsers: '/admin/advanced/browsers',
-  tools: '/admin/advanced/tools',
-  toolDetail: '/admin/advanced/tools/:toolId',
-  usage: '/admin/usage',
-  pricing: '/admin/advanced/pricing',
-  batch: '/admin/automations/batch-jobs/:taskSetId',
-  newBatch: '/admin/automations/batch-jobs/new',
-  integration: '/admin/apps/integrations/:slug',
-  teamPhoneNumber: '/admin/teams/:teamId/phone-numbers/:numberId',
-  phoneNumber: '/admin/phone-numbers/:numberId',
-  phoneNumbers: '/admin/phone-numbers',
-  google: '/admin/personal/google',
-  apps: '/admin/apps',
-  agentPublish: '/admin/agents/:agentId/publish',
-  agentMailbox: '/admin/agents/:agentId/mailbox',
-  agentTodo: '/admin/agents/:agentId/todos/:todoId',
-  agentTodoTemplate: '/admin/agents/:agentId/todo-templates/:templateId',
-  agentHistory: '/admin/agents/:agentId/communications',
-  agentExchange: '/admin/agents/:agentId/communications/:communicationId',
-  agentStore: '/admin/agent-store',
-  storeListing: '/admin/agent-store/:slug',
-  siteAgents: '/admin/site-agents',
-  newSiteAgent: '/admin/site-agents/new',
-  siteAgent: '/admin/site-agents/:installationId',
-  computerSessions: '/admin/computers/sessions',
-  computerSession: '/admin/computers/:executorId/sessions/:sessionId',
-  overview: '/admin/overview',
-  supervisedConversations: '/admin/people/:userId/conversations',
-  teams: '/admin/teams',
-  enterprise: '/admin/enterprise',
-  billingCycles: '/admin/billing/cycles',
-  billingInvoices: '/admin/billing/invoices',
-  program: '/admin/security/programs/:credentialId',
-  notifications: '/admin/personal/notifications',
-  statuses: '/admin/personal/status',
-  status: '/admin/personal/status/:statusId',
-  personalProgram: '/admin/personal/security/programs/:credentialId',
-  auditEntry: '/admin/security/audit/:entryId',
-  templates: '/admin/advanced/agent-templates',
-  template: '/admin/advanced/agent-templates/:key',
-  newTemplateMember: '/admin/advanced/agent-templates/:key/add-agent',
-  templateMember: '/admin/advanced/agent-templates/:key/agents/:memberId',
-  storeSubmission: '/admin/advanced/agent-store-review/:versionId',
-  storeReview: '/admin/advanced/agent-store-review',
-  toolFeedback: '/admin/advanced/tool-feedback',
-  feedbackReport: '/admin/advanced/tool-feedback/:reportId',
-  opsHealth: '/admin/advanced/health',
-  telemetry: '/admin/advanced/telemetry',
-  safeguarding: '/admin/advanced/safeguarding',
-  safeguardingCase: '/admin/advanced/safeguarding/:caseId',
-  superUsers: '/admin/advanced/super-users',
-} as const
-
-export type NativeAdminPage = keyof typeof NATIVE_ADMIN_PAGES
+export { NATIVE_ADMIN_PAGES, type NativeAdminPage } from './admin-pages'
 
 export function nativeAdminPage(address: string): NativeAdminPage | undefined {
-  if (!address.startsWith('/admin/') || /[#\\\u0000-\u001f]/.test(address)) return
+  if (!/^\/(?:admin|settings)\//.test(address) || /[#\\\u0000-\u001f]/.test(address)) return
   const [path, query] = address.split(/\?(.*)/s, 2)
   if (!path) return
   const page = (Object.keys(NATIVE_ADMIN_PAGES) as NativeAdminPage[]).find(id => {
@@ -114,6 +20,16 @@ export function nativeAdminPage(address: string): NativeAdminPage | undefined {
   })
   if (!page || !query) return page
   const params = new URLSearchParams(query)
+  // The team's Google review comes back to this address from the consent. Installed apps never knew it.
+  if (page === 'settingsGoogle' && params.getAll('reviewChannel').join() === 'team') {
+    params.delete('reviewChannel')
+    if (!params.size) return page
+  }
+  return admitQuery(SETTINGS_TWINS[page] ?? page, path, params) ? page : undefined
+}
+
+/** The page again when it understands every field. Installed apps carry a copy, so a rule may never widen. */
+function admitQuery(page: NativeAdminPage, path: string, params: URLSearchParams): NativeAdminPage | undefined {
   if (page === 'google') {
     if (params.size === 1 && params.get('connected') === 'google') return page
     if (params.size === 2 && params.get('provider') === 'google'

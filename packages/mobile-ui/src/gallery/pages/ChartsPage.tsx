@@ -1,0 +1,70 @@
+import { useState } from 'react'
+import { NessieWorkflowCanvas } from '../../screens/NessieWorkflowCanvas'
+import { RecordsExample } from '../examples/RecordsExample'
+import { FormulaLineExample, SheetExample } from '../examples/SheetExample'
+import { workflowLabels } from '../examples/WorkflowExample'
+import { DiagramSpecimens } from '../examples/DiagramSpecimens'
+import { NessieCalendarGrid } from '../../lists/NessieCalendarGrid'
+import { NessieSeriesChart } from '../../charts/NessieSeriesChart'
+import { NessieSparkline } from '../../charts/NessieSparkline'
+import { NessieGauge } from '../../charts/NessieGauge'
+import { NessieText } from '../../theme/primitives'
+import { Specimen, noop } from '../furniture'
+import {
+  calendarLanes,
+  calendarTicks,
+  trendCategories,
+  trendSeries,
+  trendValues,
+} from '../examples/calendarAndTrendData'
+import { ArrangeGridSpecimen, BarRowsSpecimen, DonutChartSpecimen, ScatterChartSpecimen } from './ChartSpecimens'
+
+export function ChartsPage() {
+  const [event, setEvent] = useState('')
+  return (
+    <>
+      <Specimen name="NessieSheetGrid" note="A spreadsheet of ten thousand rows. Only what is on the screen is drawn.">
+        <SheetExample />
+      </Specimen>
+      <Specimen name="NessieSheetGrid"
+        note="With records: named columns, ticks, totals and a field over the cell being changed.">
+        <RecordsExample />
+      </Specimen>
+      <Specimen name="NessieFormulaLine" note="The cell and what is in it: to edit, refused, and only to read.">
+        <FormulaLineExample />
+      </Specimen>
+      <Specimen name="NessieWorkflowCanvas" note="Read a workflow without moving steps.">
+        <NessieWorkflowCanvas
+          nodes={[{ id: 'run', position: { x: 0, y: 0 }, title: 'Check deliveries', output: false }]}
+          links={[]} labels={workflowLabels} onSelect={noop} onLink={noop}
+        />
+      </Specimen>
+      <DiagramSpecimens />
+      <Specimen name="NessieCalendarGrid" note="Shared hours, selectable overlapping events and availability.">
+        <NessieCalendarGrid ticks={calendarTicks} lanes={calendarLanes(setEvent)} />
+        {event ? <NessieText accessibilityLiveRegion="polite">{event}</NessieText> : null}
+      </Specimen>
+      <Specimen name="NessieSeriesChart" note="Lines, areas or columns on one shared scale. Press to read a place.">
+        <NessieSeriesChart label="Closed tickets" categories={trendCategories} series={trendSeries} />
+      </Specimen>
+      <Specimen name="NessieSparkline" note="The run of one number, without axes.">
+        <NessieSparkline label={`Closed tickets, ${trendValues.join(', ')}`} values={trendValues} />
+      </Specimen>
+      <Specimen name="NessieDonutChart" note="Parts of a whole, each named with its value.">
+        <DonutChartSpecimen />
+      </Specimen>
+      <Specimen name="NessieGauge" note="The share of a target reached.">
+        <NessieGauge label="Tickets closed" ratio={0.68} value="68" caption="Target 100" />
+      </Specimen>
+      <Specimen name="NessieScatterChart" note="Points on two numeric axes.">
+        <ScatterChartSpecimen />
+      </Specimen>
+      <Specimen name="NessieBarRows" note="Horizontal bars with every value written out.">
+        <BarRowsSpecimen />
+      </Specimen>
+      <Specimen name="NessieArrangeGrid" note="Tiles a person moves and resizes, by dragging or from a menu.">
+        <ArrangeGridSpecimen />
+      </Specimen>
+    </>
+  )
+}

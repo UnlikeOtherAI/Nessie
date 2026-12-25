@@ -44,6 +44,10 @@ internal fun OutboxLetter(
         addressing = address != null
     }
 
+    if (!item.isNull("lifecycleStage")) {
+        val stage = item.obj("lifecycleStage")
+        NessiePageMargin { NessiePill(session.inboxStageLabel(stage), stage = clientsStage(stage)) }
+    }
     if (addressable) {
         OutboxAddressLine(label("b.brief.to"), to, { change("to", it) }) {
             if (it) onAddress(OutboxAddress.To) else if (address == OutboxAddress.To) onAddress(null)
@@ -71,10 +75,14 @@ internal fun OutboxLetter(
             }
         }
     } else {
-        OutboxFact(label("b.brief.to"), to)
+        val identity = outboxIdentity(item.obj("recipient"))
+        val original = to == item.obj("recipient").text("address") && identity.isNotEmpty()
+        OutboxFact(label("b.brief.to"), if (original) "$identity\n$to" else to)
         if (edit.text("cc").isNotEmpty()) OutboxFact(label("b.brief.cc"), edit.text("cc"))
         OutboxFact(label("b.brief.from"), fromAddress)
     }
+    val audience = outboxAudience(session, item, from)
+    if (audience.isNotEmpty()) NessiePageMargin { PageNote(audience) }
     if (email && editable) NessieInlineField(label("b.message.subject"), edit.text("subject"), { change("subject", it) })
     else if (email) OutboxFact(label("b.message.subject"), edit.text("subject"))
 
@@ -84,16 +92,45 @@ internal fun OutboxLetter(
             when {
                 email && editable -> EmailBodyEditor(session, label("b.message.body"), body,
                     NessieRichTextStyle.Page, editor) { change("body", it) }
+                email && isCommsEmailHtml(body) -> InboxEmailBody(session, "outbox", body)
                 email -> TranscriptText(session, body)
-                editable -> NessieTextArea(body, { change("body", it) }, label("b.message.body"), maxLines = Int.MAX_VALUE)
+                editable -> NessieTextArea(
+                    body, { change("body", it) }, label("b.message.body"), maxLines = Int.MAX_VALUE)
                 else -> NessieText(body, selectable = true)
             }
-            if (email) OutreachPictures(session, body, if (editable) ({ change("body", it) }) else null)
+            if (!email && editable) OutboxLength(session, item.text("channel"), body)
+            val replace: ((String) -> Unit)? = if (editable) ({ change("body", it) }) else null
+            if (email) OutreachPictures(session, body, replace)
         }
     }
     if (email && item.text("status") in listOf("to_review", "scheduled")) {
         OutboxSignatureSection(session, signature, editable)
     }
+}
+
+/** Who reads replies to the address it goes from, while that is the item's own channel. */
+private fun outboxAudience(session: PageSession, item: JSONObject, from: String): String {
+    val kind = item.text("fromAudience")
+    if (kind.isEmpty() || from != item.text("endpointId")) return ""
+    if (kind == "personal") return clientsAccountsCopy(session, "audience.onlyYou")
+    return clientsAccountsCopy(session, "audience.sharedWithTeam", "team" to accountsTeamName(session))
+}
+
+/** The person, role and business behind an address; the name is left out when it only repeats the business. */
+private fun outboxIdentity(recipient: JSONObject): String {
+    val name = recipient.text("name")
+    val business = recipient.text("business")
+    val person = if (business.isNotEmpty() && name.contains(business, ignoreCase = true)) "" else name
+    val who = listOf(person, recipient.text("role")).filter { it.isNotEmpty() }.joinToString(", ")
+    return listOf(who, business).filter { it.isNotEmpty() }.joinToString(" · ")
+}
+
+@Composable
+private fun OutboxLength(session: PageSession, channel: String, body: String) {
+    val count = body.length
+    val parts = maxOf(1, (count + 159) / 160)
+    PageNote(if (channel == "sms") outreachCount(session, "b.message.smsLength", count, "parts" to parts)
+    else "$count / 3000")
 }
 
 @Composable

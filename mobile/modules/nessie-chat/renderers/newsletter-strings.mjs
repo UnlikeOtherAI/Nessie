@@ -1,4 +1,5 @@
-// Rebuild the native table from the same words as the web pages.
+// Rebuild the native table from the same words as the web pages. A row that the table already has stays: its words
+// come from the web when the web has them, and remain as written when only the apps say them.
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -12,7 +13,9 @@ const groups = ['status', 'outcomes', 'reasons', 'home.filters', 'home.titles', 
   'forms.signups.blocked', 'recipients.filters', 'performance.range', 'builder.fields', 'builder.choices',
   'builder.blocks', 'builder.placeholders', 'builder.style', 'builder.richText', 'builder.pictures.slots',
   'recipients.bounce', 'recipients.scope', 'recipients.failures', 'settings.subscriberAlerts', 'settings.challenge.providers', 'report.paused',
-  'designs.industries', 'designs.brand.places', 'layouts.names', 'templates.names', 'templates.copy', 'skipped', 'setup.steps']
+  'designs.industries', 'designs.categories', 'designs.brand.places', 'layouts.names', 'templates.names', 'templates.copy', 'skipped', 'setup.steps']
+const file = resolve(ios, 'ClientsNewsletter.xcstrings')
+const present = JSON.parse(readFileSync(file, 'utf8')).strings
 const strings = {}
 const unconfirmed = { 'en-US': '{{count}} without confirmed consent', 'en-GB': '{{count}} without confirmed consent',
   cs: 'Bez potvrzeného souhlasu: {{count}}', de: 'Ohne bestätigte Einwilligung: {{count}}',
@@ -29,11 +32,11 @@ for (const lang of ['en-GB', 'en-US', 'cs', 'de', 'es', 'fr', 'it', 'en']) {
       const key = path ? path + '.' + part : part
       if (typeof value !== 'string') { flatten(value, key); continue }
       const base = key.replace(/_(one|few|other|many|zero|two)$/, '')
-      if (literalKeys.has(base) || groups.some(group => key.startsWith(group + '.'))
+      if (present[key] || literalKeys.has(base) || groups.some(group => key.startsWith(group + '.'))
           || ['report.typical', 'report.above', 'report.below', 'table.opened', 'table.clicked'].includes(key)
           || /^(send|duplicate|resend|schedule|resume)\.(confirm|title)$/.test(base)
           || ['forms.signups.empty', 'forms.signups.search', 'forms.signups.filterLabel',
-            'recipients.empty', 'recipients.search', 'recipients.filterLabel', 'layouts.copy.caption', 'layouts.copy.itemHeading'].includes(key)) {
+            'recipients.empty', 'recipients.opens', 'recipients.clicks', 'recipients.search', 'recipients.filterLabel', 'layouts.copy.caption', 'layouts.copy.itemHeading'].includes(key)) {
         add(key, value)
       }
     }
@@ -41,6 +44,8 @@ for (const lang of ['en-GB', 'en-US', 'cs', 'de', 'es', 'fr', 'it', 'en']) {
   flatten(read('commsNewsletter'))
   add('native.save', read('common').save)
   add('native.languageCode', tag)
+  // The web's designer only says that it did not answer; the apps also say why when credits are the reason.
+  add('builder.designer.budgetExceeded', read('inbox').alertRow.billingAttention.credits_exhausted)
   const extra = {
     'en-GB': ['Save changes before leaving?', 'Discard changes', 'Choose a PNG, JPEG, GIF or WebP image of up to 25 MiB.'],
     'en-US': ['Save changes before leaving?', 'Discard changes', 'Choose a PNG, JPEG, GIF, or WebP image of up to 25 MiB.'],
@@ -51,6 +56,17 @@ for (const lang of ['en-GB', 'en-US', 'cs', 'de', 'es', 'fr', 'it', 'en']) {
     it: ['Salvare le modifiche prima di uscire?', 'Ignora modifiche', 'Scegli un’immagine PNG, JPEG, GIF o WebP fino a 25 MiB.'],
   }[tag]
   for (const [i, key] of ['unsaved', 'discard', 'pictureLimit'].entries()) add('native.' + key, extra[i])
+  // The apps' canvas has a + above and below the chosen block, and moves a block into its neighbour without a drag.
+  const place = {
+    'en-GB': ['Add a block above', 'Add a block below', 'Move into {{block}} above', 'Move into {{block}} below'],
+    'en-US': ['Add a block above', 'Add a block below', 'Move into {{block}} above', 'Move into {{block}} below'],
+    cs: ['Přidat blok nad', 'Přidat blok pod', 'Přesunout do bloku výše: {{block}}', 'Přesunout do bloku níže: {{block}}'],
+    de: ['Block darüber hinzufügen', 'Block darunter hinzufügen', 'In den Block darüber verschieben: {{block}}', 'In den Block darunter verschieben: {{block}}'],
+    es: ['Añadir un bloque encima', 'Añadir un bloque debajo', 'Mover al bloque de arriba: {{block}}', 'Mover al bloque de abajo: {{block}}'],
+    fr: ['Ajouter un bloc au-dessus', 'Ajouter un bloc en dessous', 'Déplacer dans le bloc du dessus : {{block}}', 'Déplacer dans le bloc du dessous : {{block}}'],
+    it: ['Aggiungi un blocco sopra', 'Aggiungi un blocco sotto', 'Sposta nel blocco sopra: {{block}}', 'Sposta nel blocco sotto: {{block}}'],
+  }[tag]
+  for (const [i, key] of ['addAbove', 'addBelow', 'moveIntoAbove', 'moveIntoBelow'].entries()) add('native.' + key, place[i])
   const status = {
     'en-GB': ['Check campaign status', 'The campaign status could not be confirmed. Check it before continuing.'],
     'en-US': ['Check campaign status', 'The campaign status could not be confirmed. Check it before continuing.'],
@@ -73,8 +89,8 @@ for (const [key, row] of Object.entries(strings)) {
     row.localizations[lang] ??= strings[base + '_other']?.localizations[lang] ?? strings[base].localizations[lang]
   }
 }
+for (const [key, row] of Object.entries(present)) strings[key] ??= row
 const lines = Object.keys(strings).sort().map(key => '    ' + JSON.stringify(key) + ': ' + JSON.stringify(strings[key]))
-const file = resolve(ios, 'ClientsNewsletter.xcstrings')
 const contents = '{\n  "sourceLanguage": "en",\n  "strings": {\n' + lines.join(',\n') + '\n  },\n  "version": "1.0"\n}\n'
 if (process.argv.includes('--check')) {
   if (readFileSync(file,'utf8').replaceAll('\r\n','\n') !== contents) throw new Error('Stale newsletter strings: ' + file)

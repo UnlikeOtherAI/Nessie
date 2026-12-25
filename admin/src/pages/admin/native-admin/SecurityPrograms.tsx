@@ -18,7 +18,8 @@ import { Authorize, Pair } from './SecurityConsent'
 type List = ReturnType<typeof useProgramList>
 type Company = ReturnType<typeof useOrganizationPrograms>
 
-function useProgramRows(model: List | Company, org: boolean, rows: PairedAgentRow[]) {
+function useProgramRows(model: List | Company, org: boolean, rows: PairedAgentRow[],
+  detailPath: (id: string) => string) {
   const { t, i18n } = useTranslation('settings')
   const navigate = useOpenRoute()
   const { state } = useAdminList()
@@ -37,7 +38,7 @@ function useProgramRows(model: List | Company, org: boolean, rows: PairedAgentRo
       detail: [owner, describeScopes(row.scopes, t), teams].filter(Boolean).join(' · '),
       meta: [t('pairedAgents.lifecycle.' + status), updated, t(row.revokedAt
         ? 'pairedAgents.revoked' : 'pairedAgents.expires') + ' ' + date].join(' · '),
-      run: () => void navigate(org ? '/admin/security/programs/' + row.id : adminProgramPath(row.id)),
+      run: () => void navigate(detailPath(row.id)),
       choices: status === 'active' && !revoke.isPending ? [
         { id: 'revoke', label: t('pairedAgents.revoke'), danger: true, run: () => {
           setActionError(null)
@@ -48,14 +49,19 @@ function useProgramRows(model: List | Company, org: boolean, rows: PairedAgentRo
   return items
 }
 
-export function SecurityPrograms({ frame, model }: { frame: AccountFrame; model: ReturnType<typeof useSecurityPage> }) {
+const companyProgramPath = (id: string) => '/admin/security/programs/' + id
+const ownProgramPath = (id: string) => '/settings/security/programs/' + id
+
+export function SecurityPrograms({ frame, model, organisation }: {
+  frame: AccountFrame; model: ReturnType<typeof useSecurityPage>; organisation: boolean
+}) {
   const { t: common } = useTranslation('common')
   const { pairing, authorizing } = model
   const list = useProgramList({ authorize: authorizing.linked, hasAuthorizationLink: authorizing.hasLink,
     linked: pairing.linked, onAuthorizeOffered: authorizing.onOffered, onLinkedOffered: pairing.onOffered })
   const { t, preference, update, pagination: pages, actionError } = list
   const { footer } = useAdminList()
-  const entries = useProgramRows(list, false, pages.pageRows)
+  const entries = useProgramRows(list, false, pages.pageRows, organisation ? adminProgramPath : ownProgramPath)
   const items = [...frame.items]
   const enabled = preference.data?.enabled
   if (enabled !== undefined) items.push({ id: 'inherit', kind: 'switchRow', checked: enabled,
@@ -81,7 +87,7 @@ export function SecurityPrograms({ frame, model }: { frame: AccountFrame; model:
     value: 'claude mcp add --transport http nessie ' + address, ...copy },
   { id: 'docs', kind: 'button', label: t('pairedAgents.connectApps.guide'), run: () => void openExternalUrl(GUIDE_HREF) })
   const content = { ...frame, items }
-  if (model.administers) return <CompanyPrograms frame={content} list={list} />
+  if (organisation && model.administers) return <CompanyPrograms frame={content} list={list} />
   return <Dialogs frame={content} list={list} />
 }
 
@@ -90,7 +96,7 @@ function CompanyPrograms({ frame, list }: { frame: AccountFrame; list: List }) {
   const { t, actionError, settings, setting, allowed, writeSetting, setAllowed, credentials, rows, pageRows,
     page, pageSize, totalPages, rangeStart, rangeEnd, setRequestedPage, setPageSize } = model
   const { state, footer } = useAdminList()
-  const entries = useProgramRows(model, true, pageRows)
+  const entries = useProgramRows(model, true, pageRows, companyProgramPath)
   const items: AdminItem[] = [...frame.items, { id: 'org', kind: 'row', label: t('pairedAgents.orgListTitle'),
     detail: t('pairedAgents.organizationIntro') }]
   const pending = state(settings, t('pairedAgents.loadFailed'), 'policy-')

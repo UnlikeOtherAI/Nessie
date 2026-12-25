@@ -1,97 +1,6 @@
 import NessieUI
 import SwiftUI
 
-/// `/search` — Native cross-entity full-text and semantic search.
-struct GlobalSearchNativePage: View {
-  let api: ChatAPI
-  let navigate: (String) -> Void
-
-  @State private var query: String
-  @State private var mode: String
-  @State private var phase: NessieLoadPhase<[ChatValue]> = .loaded([])
-  @State private var searched = false
-
-  init(api: ChatAPI, initialQuery: String, initialMode: String, navigate: @escaping (String) -> Void) {
-    self.api = api
-    self.navigate = navigate
-    _query = State(initialValue: initialQuery)
-    _mode = State(initialValue: initialMode == "semantic" ? "semantic" : "fulltext")
-  }
-
-  var body: some View {
-    NessieScreen(surface: .grouped) {
-      NessieSearchField(text: $query, placeholder: projectsText("search.placeholder"))
-        .nessiePageMargin()
-      NessieSegmentedControl(
-        projectsText("search.modeLabel"),
-        selection: $mode,
-        options: [
-          NessieOption("fulltext", projectsText("search.fulltext")),
-          NessieOption("semantic", projectsText("search.semantic"))
-        ]
-      )
-      .nessiePageMargin()
-      if query.trimmingCharacters(in: .whitespacesAndNewlines).count < 2 {
-        NessieEmptyState(projectsText("search.enterQuery"), icon: .search)
-      } else {
-        NessieLoadState(phase, skeleton: .list, retry: { Task { await runSearch() } }, content: { hits in
-          if hits.isEmpty && searched {
-            NessieEmptyState(projectsText("search.noResults"), icon: .search)
-          } else {
-            let grouped = Dictionary(grouping: hits) { $0["kind"].text }
-            let kinds = grouped.keys.sorted()
-            ForEach(kinds, id: \.self) { kind in
-              let kindKey = "search.kinds." + kind
-              let header = projectsText(kindKey) == kindKey ? kind.capitalized : projectsText(kindKey)
-              NessieSection(header) {
-                ForEach(grouped[kind] ?? [], id: \.self) { hit in
-                  let card = hit["card"]
-                  let passage = hit["passage"]["text"].text
-                  let dest = card["destination"].text
-                  NessieListRow(
-                    card["title"].text,
-                    subtitle: projectsDetails(passage, card["context"].text),
-                    leading: .icon(.search, tone: .accent),
-                    accessory: dest.isEmpty ? .none : .chevron
-                  ) {
-                    if !dest.isEmpty { navigate(dest) }
-                  }
-                }
-              }
-            }
-          }
-        })
-      }
-    }
-    .navigationTitle(projectsText("search.title"))
-    .task(id: query + "|" + mode) {
-      try? await Task.sleep(nanoseconds: 250_000_000)
-      await runSearch()
-    }
-  }
-
-  private func runSearch() async {
-    let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard trimmed.count >= 2 else {
-      searched = false
-      phase = .loaded([])
-      return
-    }
-    phase = .loading
-    let wireMode = mode == "semantic" ? "hybrid" : "lexical"
-    let path = "/api/v1/messaging/search?query=" + ClientsLink.segment(trimmed) + "&mode=" + wireMode
-    do {
-      let resp = try await api.get(path)
-      guard !Task.isCancelled, api.isActive else { return }
-      searched = true
-      phase = .loaded(resp["hits"].items)
-    } catch {
-      guard !Task.isCancelled, api.isActive else { return }
-      phase = .failed(projectsText("search.searchFailed"))
-    }
-  }
-}
-
 /// `/news` — Native News feed with unread clearing and notification mute toggle.
 struct NewsNativePage: View {
   let api: ChatAPI
@@ -130,6 +39,7 @@ struct NewsNativePage: View {
                 article["title"].text,
                 eyebrow: DevTime.relative(article["publishedAt"].text)
               )
+              NewsMedia(api: api, article: article)
               if !article["body"].text.isEmpty {
                 Text(article["body"].text).nessieText(.body, .ink)
               }
@@ -147,7 +57,7 @@ struct NewsNativePage: View {
   @MainActor private func reload() async {
     if case .loaded = phase {} else { phase = .loading }
     do {
-      let feed = try await api.get("/api/v1/billing-platform/news")
+      let feed = try await api.get("/api/v1/billing-platform/news", forceNetwork: true)
       guard !Task.isCancelled, api.isActive else { return }
       muted = feed["notificationsMuted"].yes
       phase = .loaded(feed)
@@ -171,6 +81,66 @@ struct NewsNativePage: View {
   }
 }
 
+/// An article's picture, or the preview of its video: a tap on a video opens it outside the app.
+private struct NewsMedia: View {
+  @Environment(\.openURL) private var openURL
+  let api: ChatAPI
+  let article: ChatValue
+  @State private var uploaded: UIImage?
+
+  private var videoID: String { article["youtubeId"].text }
+  private var picture: String {
+    let own = article["imageUrl"].text
+    if !own.isEmpty || videoID.isEmpty { return own }
+    return "https://i.ytimg.com/vi/" + videoID + "/hqdefault.jpg"
+  }
+
+  var body: some View {
+    let title = article["title"].text
+    if !videoID.isEmpty, let video = chatCardWebURL(article["youtubeUrl"].text) {
+      Button { openURL(video) } label: {
+        frame.overlay {
+          Image(systemName: "play.circle.fill").font(.system(size: 48)).foregroundStyle(.white).shadow(radius: 4)
+        }
+      }
+      .buttonStyle(.plain)
+      .accessibilityLabel(projectsText("announcements.playArticle", ["title": title]))
+    } else if !picture.isEmpty {
+      frame.accessibilityLabel(projectsText("announcements.imageAlt", ["title": title]))
+    }
+  }
+
+  private var frame: some View {
+    Color.clear.aspectRatio(16 / 9, contentMode: .fit)
+      .overlay {
+        if picture.hasPrefix("/") {
+          if let uploaded { Image(uiImage: uploaded).resizable().scaledToFill() } else { ProgressView() }
+        } else if let url = chatCardWebURL(picture) {
+          AsyncImage(url: url) { phase in
+            if let image = phase.image { image.resizable().scaledToFill() }
+            else if phase.error != nil { Image(systemName: "photo") }
+            else { ProgressView() }
+          }
+        }
+      }
+      .clipShape(RoundedRectangle(cornerRadius: 8))
+      .task(id: picture + article["updatedAt"].text) { await load() }
+  }
+
+  /// An uploaded picture is read with the person's own sign-in.
+  @MainActor private func load() async {
+    guard picture.hasPrefix("/api/") else { return }
+    do {
+      let bytes = try await api.bytes(picture)
+      guard api.isActive, !Task.isCancelled else { return }
+      uploaded = UIImage(data: bytes)
+    } catch {
+      guard !Task.isCancelled else { return }
+      uploaded = UIImage(systemName: "photo")
+    }
+  }
+}
+
 /// `/feedback` — Native Nessie Support feedback list and submission sheet.
 struct FeedbackNativePage: View {
   let api: ChatAPI
@@ -179,9 +149,13 @@ struct FeedbackNativePage: View {
   @State private var showCompose = false
   @State private var title = ""
   @State private var details = ""
+  @State private var file: FeedbackFile?
+  @Environment(\.openURL) private var openURL
   @State private var sending = false
   @State private var toast: NessieToast?
   @State private var revision = 0
+  @State private var cursor: String?
+  @State private var more: NessiePagingState = .more
 
   var body: some View {
     NessieScreen(surface: .grouped, onRefresh: reload) {
@@ -196,21 +170,25 @@ struct FeedbackNativePage: View {
               let label = projectsText(statusKey) == statusKey ? status.capitalized : projectsText(statusKey)
               NessieListRow(
                 item["title"].text,
-                subtitle: projectsDetails(item["body"].text, DevTime.relative(item["createdAt"].text)),
+                subtitle: projectsDetails(
+                  item["body"].text, DevTime.relative(item["createdAt"].text),
+                  item["attachmentFilename"].text.isEmpty ? "" : "📎 " + item["attachmentFilename"].text),
                 accessory: status.isEmpty ? .none : .pill(label, tone: projectsStatusTone(status))
               )
+              if let issue = URL(string: item["githubIssueUrl"].text), issue.scheme == "https" {
+                NessieLink(issueTitle(item["githubIssueNumber"].count)) { openURL(issue) }
+                  .nessiePageMargin()
+              }
             }
           }
         }
+        if cursor != nil {
+          NessieLoadMore(more) { Task { await loadMore() } }
+        }
       })
     }
-    .overlay(alignment: .bottomTrailing) {
-      NessieFAB(.plus, label: projectsText("feedback.compose.heading")) {
-        title = ""
-        details = ""
-        showCompose = true
-      }
-      .padding(NessieSpace.s16)
+    .nessieFloating {
+      NessieFAB(.plus, label: projectsText("feedback.compose.heading")) { compose(nil) }
     }
     .navigationTitle(projectsText("feedback.title"))
     .nessieSheet(
@@ -233,21 +211,62 @@ struct FeedbackNativePage: View {
         NessieTextArea(projectsText("feedback.compose.detailsPlaceholder"), text: $details)
       }
       .nessiePageMargin()
+      FeedbackAttachmentField(file: $file, disabled: sending)
+        .nessiePageMargin()
     }
     .nessieToast($toast)
     .task(id: revision) { await reload() }
+    .onAppear {
+      if let screenshot = ShakeReport.take(for: api.generation) { compose(screenshot) }
+    }
+  }
+
+  private func compose(_ attached: FeedbackFile?) {
+    title = ""
+    details = ""
+    file = attached
+    showCompose = true
   }
 
   @MainActor private func reload() async {
     if case .loaded = phase {} else { phase = .loading }
     do {
-      let items = try await api.get("/api/v1/billing-platform/feedback").items
+      let page = try await api.page("/api/v1/billing-platform/feedback", forceNetwork: true)
       guard !Task.isCancelled, api.isActive else { return }
-      phase = .loaded(items)
+      cursor = nextCursor(page)
+      more = .more
+      phase = .loaded(page["data"].items)
     } catch {
       guard !Task.isCancelled, api.isActive else { return }
+      if case .loaded = phase, !chatAccessLost(error) { return }
       phase = .failed(projectsText("feedback.list.error"))
     }
+  }
+
+  private func nextCursor(_ page: ChatValue) -> String? {
+    let next = page["meta"]["nextCursor"].text
+    return page["meta"]["hasMore"].yes && !next.isEmpty ? next : nil
+  }
+
+  private func loadMore() async {
+    guard let asked = cursor, more != .loading, case .loaded(let held) = phase else { return }
+    more = .loading
+    do {
+      let page = try await api.page(
+        "/api/v1/billing-platform/feedback?cursor=" + ClientsLink.segment(asked), forceNetwork: true)
+      guard api.isActive, cursor == asked else { return }
+      let known = Set(held.map(\.id))
+      phase = .loaded(held + page["data"].items.filter { !known.contains($0.id) })
+      cursor = nextCursor(page)
+      more = .more
+    } catch {
+      guard api.isActive else { return }
+      more = .failed(projectsText("feedback.list.error"))
+    }
+  }
+
+  private func issueTitle(_ number: Int) -> String {
+    projectsText("feedback.list.viewIssue", ["number": number > 0 ? " #" + String(number) : ""])
   }
 
   private func submit() async {
@@ -257,8 +276,11 @@ struct FeedbackNativePage: View {
     sending = true
     defer { sending = false }
     do {
-      _ = try await api.get(
-        "/api/v1/billing-platform/feedback", "POST", ["title": trimmedTitle, "body": trimmedBody])
+      var body: [String: Any] = ["title": trimmedTitle, "body": trimmedBody]
+      if let file {
+        body["attachmentId"] = try await api.upload(file.data, name: file.name, mime: file.mime)["id"].text
+      }
+      _ = try await api.get("/api/v1/billing-platform/feedback", "POST", body)
       showCompose = false
       toast = NessieToast(projectsText("feedback.status.sent"))
       revision += 1

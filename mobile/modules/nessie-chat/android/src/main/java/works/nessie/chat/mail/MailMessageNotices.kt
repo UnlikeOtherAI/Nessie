@@ -2,10 +2,8 @@ package works.nessie.chat
 
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import kotlinx.coroutines.CancellationException
 import org.json.JSONObject
 import works.nessie.ui.*
 
@@ -19,96 +17,87 @@ internal fun JSONObject.mailDeliveryReport(): JSONObject? =
         listOf("action", "status", "finalRecipient", "diagnostic").any { report.text(it).isNotBlank() }
     }
 
-internal fun mailRsvpStatus(status: String): String = when (status) {
-    "accepted" -> "Accepted"
-    "tentative" -> "Tentative"
-    "declined" -> "Declined"
-    else -> "Needs response"
-}
+private val mailRsvpAnswers = listOf("accept" to "accepted", "tentative" to "tentative", "decline" to "declined")
 
-internal fun mailRsvpBody(messageId: String, uid: String, response: String, folder: String?) =
-    JSONObject().put("messageId", messageId).put("inviteUid", uid).put("response", response).apply {
-        if (!folder.isNullOrBlank()) put("folder", folder)
-    }
+/** The answer an invitation already has, or null while it waits for one. */
+internal fun mailRsvpAnswer(status: String): String? = mailRsvpAnswers.firstOrNull { it.second == status }?.first
 
+/** An invitation in an email, answered in place. */
 @Composable
-internal fun MailInvitation(
-    session: PageSession, endpoint: String, folder: String?, message: JSONObject,
-    canRespond: Boolean, actions: PageActions,
-) {
+internal fun MailInvitation(session: PageSession, source: MailBridgeSource, message: JSONObject) {
     val invite = message.mailInvitation() ?: return
     val uid = invite.text("uid")
-    val copy = session.copy
-    var result by remember(endpoint, folder, message.id, uid) { mutableStateOf<JSONObject?>(null) }
-    var failed by remember(endpoint, folder, message.id, uid) { mutableStateOf(false) }
-    val status = result?.text("status").orEmpty().ifBlank { invite.text("status") }
-    NessieCard {
-        NessieText(invite.text("summary").ifBlank { copy("Calendar invitation") }, role = NessieTextRole.LabelStrong)
-        NessiePill(copy(mailRsvpStatus(status)), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-        PageNote(listOf("startsAt", "endsAt").map { copy.date(invite.text(it)) }
+    val date = session.copy::date
+    val actions = rememberActions()
+    var answer by remember(source.base, message.id, uid) { mutableStateOf(mailRsvpAnswer(invite.text("status"))) }
+    var result by remember(source.base, message.id, uid) { mutableStateOf<JSONObject?>(null) }
+    fun respond(choice: String) = actions.submitRecovering(choice, {
+        session.mailFailure(it, "calendar.rsvpFailed")
+    }) {
+        result = source.post("calendar-rsvp", JSONObject().put("messageId", message.id).put("inviteUid", uid)
+            .put("response", choice))
+        answer = choice
+    }
+    NessieInset {
+        NessieCardHeader(invite.text("summary"), eyebrow = session.mail("calendar.inviteLabel"))
+        MailLine(listOf("startsAt", "endsAt").map { date(invite.text(it)) }
             .filter(String::isNotBlank).joinToString(" – "))
-        listOf("location", "organizer").map { invite.text(it) }.filter(String::isNotBlank).forEach { PageNote(it) }
+        for (key in listOf("location", "organizer")) {
+            val value = invite.text(key)
+            if (value.isNotBlank()) MailLine(session.mail("calendar.$key", value))
+        }
+        NessieButtonRow {
+            for ((choice, _) in mailRsvpAnswers) {
+                val given = answer == choice
+                NessieButton(session.mail("calendar.rsvp.$choice"), { respond(choice) },
+                    Modifier.semantics { selected = given }, size = NessieButtonSize.Compact,
+                    variant = if (given) NessieButtonVariant.Primary else NessieButtonVariant.Secondary,
+                    isLoading = actions.busy == choice, enabled = actions.busy == null)
+            }
+        }
+        actions.error?.let { NessieNotice(it, tone = NessieTone.Danger) }
+        val via = result?.text("dispatchedVia").orEmpty()
+        if (via.isNotEmpty()) MailLine(session.mail("calendar.rsvpSent", via))
         val conflicts = result?.rows("conflicts").orEmpty()
         if (conflicts.isNotEmpty()) {
-            NessieNotice(copy("Calendar conflicts"), tone = NessieTone.Warning, content = {
-                conflicts.forEach { conflict ->
-                    val whenBusy = listOf("start", "end").map { copy.date(conflict.text(it)) }
-                        .filter(String::isNotBlank).joinToString(" – ")
-                    PageNote(listOf(conflict.text("title"), whenBusy).filter(String::isNotBlank).joinToString(" · "))
-                }
-            })
-        }
-        if (failed) NessieErrorState(session.mail("mail.rsvpError"), layout = NessieStateLayout.Inline)
-        if (canRespond && message.id.isNotBlank()) NessieChipStrip {
-            val choices = listOf(
-                Triple("Accept", "accept", "accepted"),
-                Triple("Tentative", "tentative", "tentative"),
-                Triple("Decline", "decline", "declined"),
-            )
-            choices.forEach { (label, response, selectedStatus) ->
-                val respond: (() -> Unit)? = if (actions.busy != null) null else ({
-                    failed = false
-                    actions.submit("calendar-rsvp", session.mail("mail.rsvpError")) {
-                        try {
-                            result = session.post("$endpoint/calendar-rsvp",
-                                mailRsvpBody(message.id, uid, response, folder))
-                        } catch (cancelled: CancellationException) {
-                            throw cancelled
-                        } catch (_: Exception) {
-                            failed = true
-                        }
-                    }
-                })
-                NessieChip(copy(label), isSelected = status == selectedStatus, onClick = respond)
-            }
+            NessieNotice(conflicts.joinToString("\n") { it.text("title") + " (" + date(it.text("start")) + ")" },
+                title = session.mail("calendar.conflictsHeading", conflicts.size.toString()), tone = NessieTone.Warning)
         }
     }
 }
 
+/** A small line about an email: a place, a person, a note. */
 @Composable
-internal fun MailDeliveryFailure(
-    session: PageSession, message: JSONObject, canCompose: Boolean, enabled: Boolean, openDraft: (MailLink) -> Unit,
-) {
+internal fun MailLine(text: String) {
+    NessieText(text, role = NessieTextRole.Caption, color = NessieColorRole.InkMuted, selectable = true)
+}
+
+private fun bareMessageId(value: String) = value.trim('<', '>', ' ')
+
+/**
+ * The email a delivery report is about, to be written once more. Only the original says what it was: the report's
+ * own text is the mail server's and must not go to anyone.
+ */
+internal fun mailResend(report: JSONObject, conversation: List<JSONObject>): MailLink {
+    val name = bareMessageId(report.text("originalMessageId"))
+    val original = conversation.firstOrNull { name.isNotEmpty() && bareMessageId(it.text("messageId")) == name }
+    val recipient = report.text("finalRecipient").ifBlank {
+        original?.optJSONArray("to").mailAddresses().firstOrNull().orEmpty()
+    }
+    return MailLink(recipient, original?.text("subject").orEmpty(), original?.mailPlainText().orEmpty())
+}
+
+/** A mail server's word that an email never arrived, with a way to write to the right address. */
+@Composable
+internal fun MailDeliveryFailure(session: PageSession, message: JSONObject, resend: (JSONObject) -> Unit) {
     val report = message.mailDeliveryReport() ?: return
-    NessieNotice(
-        session.copy("Delivery failed"),
-        tone = NessieTone.Danger,
-        content = {
-            report.text("status").takeIf(String::isNotBlank)?.let { PageNote(it) }
-            report.text("finalRecipient").takeIf(String::isNotBlank)?.let {
-                NessieValueRow(session.copy("Recipient"), it)
-            }
-            report.text("diagnostic").takeIf(String::isNotBlank)?.let { NessieText(it, selectable = true) }
-            if (canCompose && message.id.isNotBlank()) PageButton(session.copy("Edit & Resend"), enabled) {
-                val recipient = report.text("finalRecipient").ifBlank {
-                    recipients(message.optJSONArray("to").mailRecipients()).firstOrNull().orEmpty()
-                }
-                val raw = message.text("body")
-                val body = if (message.text("bodyFormat") == "html") {
-                    android.text.Html.fromHtml(mailBodyMarkup(raw), android.text.Html.FROM_HTML_MODE_LEGACY).toString()
-                } else raw
-                openDraft(MailLink(recipient, message.text("subject"), splitQuotedMail(body).first.trim()))
-            }
-        },
+    val recipient = report.text("finalRecipient")
+    val details = listOf(
+        if (recipient.isBlank()) "" else session.copy("Recipient") + ": " + recipient,
+        report.text("diagnostic"), report.text("status"),
     )
+    NessieNotice(details.filter(String::isNotBlank).joinToString("\n"), title = session.copy("Delivery failed"),
+        tone = NessieTone.Danger) {
+        NessieLink(session.copy("Edit & Resend"), { resend(report) })
+    }
 }

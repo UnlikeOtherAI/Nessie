@@ -56,6 +56,13 @@ internal class PaymentJournal(context: Context, val book: SettlementBook, privat
     val available get() = ready && !busy && entry == null
     val canRetry get() = absentKey.isNotEmpty() && absentKey == entry?.obj("command")?.text("key")
 
+    /** The receipt the latest attempt just recorded, which the web offers to open. */
+    val recorded: String? get() {
+        val item = state?.rows("history")?.lastOrNull() ?: return null
+        if (item.text("status") != "committed" || item.text("operation") != PaymentOperation.Record.action) return null
+        return item.obj("receipt").text("resultId").ifEmpty { null }
+    }
+
     fun committed(draft: String) = state?.rows("history")?.any {
         it.text("status") == "committed" && it.obj("review").text("draft") == draft
     } == true
@@ -149,6 +156,10 @@ internal fun PaymentDesk(book: SettlementBook, current: () -> Boolean, content: 
     if (journal.problem.isNotEmpty()) NessiePageMargin {
         val key = if (journal.problem == "committed") "committed" else "states." + journal.problem
         NessieNotice(if (journal.problem == "storage") session.draftText("states.storage") else session.payment(key))
+        val recorded = if (journal.problem == "committed") journal.recorded else null
+        if (recorded != null) NessieButton(session.payment("open"), {
+            if (current()) session.open(book.books.entities.path("$SETTLEMENT_ROOT/$recorded"))
+        })
         if (!journal.ready) NessieButton(session.payment("checkAgain"), { version++ })
     }
     val attempt = journal.entry

@@ -42,7 +42,7 @@ internal fun RecordJson(
     session: PageSession, label: String, node: JSONObject, value: Any?, change: (Any?) -> Unit,
 ) {
     if (!supportedRecordNode(node)) {
-        NessieListRow(label, subtitle = recordFieldDisplay(value), subtitleLines = Int.MAX_VALUE)
+        NessieListRow(label, subtitle = session.recordReadable(value), subtitleLines = Int.MAX_VALUE)
         return
     }
     val type = node.nodeType()
@@ -62,11 +62,13 @@ internal fun RecordJson(
                     val child = fields.obj(name)
                     var expanded by remember(name) { mutableStateOf(false) }
                     val title = child.text("title").ifEmpty { name }
-                    NessieDisclosure(title, expanded, { expanded = it }) {
+                    val required = name in node.optJSONArray("required").values()
+                    NessieDisclosure(if (required) "$title *" else title, expanded, { expanded = it }) {
+                        if (child.text("description").isNotEmpty()) PageNote(child.text("description"))
                         RecordJson(session, title, child, current.opt(name)) { item ->
                             change(JSONObject(current.toString()).put(name, item ?: JSONObject.NULL))
                         }
-                        if (name !in node.optJSONArray("required").values() && current.has(name))
+                        if (!required && current.has(name))
                             PageButton(session.records("fields.remove")) {
                                 change(JSONObject(current.toString()).apply { remove(name) })
                             }

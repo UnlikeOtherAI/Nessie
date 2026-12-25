@@ -8,6 +8,17 @@ private val consentChoices = mapOf("confirm" to "confirmed", "decline" to "decli
 
 private class StandingChange(val action: String, val title: String, val message: String, val suppression: String? = null)
 
+/** When and how the consent got where it is. */
+private fun consentLine(session: PageSession, consent: JSONObject): String {
+    val state = consent.text("state")
+    val day = session.contactsDay(consent.text("at"))
+    if (day.isEmpty()) return session.contacts("newsletter.record.consent.lines.${state}Undated")
+    val source = consent.text("source")
+    val via = if (source.isEmpty()) "" else session.contacts("newsletter.record.consent.via.$source")
+    return session.contacts("newsletter.record.consent.lines.$state", "via" to via, "when" to day)
+        .replace(" .", ".").replace(" ;", ";")
+}
+
 @Composable
 internal fun RecordMarketing(session: PageSession, parent: PageActions, id: String) {
     val path = "$CLIENTS_API/newsletter/records/" + segment(id)
@@ -32,7 +43,7 @@ internal fun RecordMarketing(session: PageSession, parent: PageActions, id: Stri
     NessieSection(title = label("title")) {
         if (consent != null && consent.text("state") in consentChoices.values) {
             val state = consent.text("state")
-            NessieListRow(label("consent.states.$state"), subtitle = session.copy.date(consent.text("at")).ifBlank { null })
+            NessieListRow(label("consent.states.$state"), subtitle = consentLine(session, consent), subtitleLines = 4)
             for ((action, value) in consentChoices) {
                 if (state == value) continue
                 val title = label("consent.actions.$action")
@@ -52,6 +63,9 @@ internal fun RecordMarketing(session: PageSession, parent: PageActions, id: Stri
             val key = when { kind == "bounced" -> "bounced"; list == null -> "all"; else -> "list" }
             NessieText(session.contacts("newsletter.record.skipped.$key", "email" to row.text("email"),
                 "when" to session.copy.date(row.text("at")), "list" to list?.text("name").orEmpty()))
+            val reason = row.text("reason")
+            if (reason.isNotEmpty()) PageNote(session.contacts("newsletter.record.reason",
+                "reason" to label("reasons.$reason")))
             if (kind in setOf("bounced", "unsubscribed") && row.id.isNotBlank()) {
                 val title = label("undo.$kind")
                 NessieButton(title, onClick = {
@@ -59,14 +73,20 @@ internal fun RecordMarketing(session: PageSession, parent: PageActions, id: Stri
                 }, enabled = ready)
             }
         }
+        if (recent.isNotEmpty()) PageNote(label("recent"))
         for (row in recent) {
             val campaign = row.text("campaignId")
-            if (campaign.isNotBlank()) ClientsLink(row.clientsLabel(), session.copy.date(row.text("sentAt"))) {
+            val did = listOf(label("outcomes." + row.text("outcome")), session.contactsDay(row.text("sentAt")))
+                .filter(String::isNotEmpty).joinToString(" · ")
+            if (campaign.isNotBlank()) ClientsLink(row.clientsLabel(), did) {
                 session.open("/comms/newsletter/campaigns/" + segment(campaign))
             }
         }
+        if (history.isNotEmpty()) PageNote(label("batches"))
         for (batch in history) {
-            if (batch.id.isNotBlank()) ClientsLink(batch.clientsLabel()) {
+            val detail = listOf(label("channels." + batch.text("channel")),
+                label("batchStatus." + batch.text("status")), session.contactsDay(batch.text("sentAt"))).filter(String::isNotEmpty).joinToString(" · ")
+            if (batch.id.isNotBlank()) ClientsLink(batch.clientsLabel(), detail) {
                 session.open("/comms/outreach/batches/" + segment(batch.id))
             }
         }

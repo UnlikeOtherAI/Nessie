@@ -50,12 +50,12 @@
       "Di <strong>Sebelum mereka menulis</strong>, tentukan apakah akan meminta nama dan email, dan apakah pengunjung harus menyetujui ketentuan Anda.",
       "Di <strong>Siapa yang menjawab</strong>, tambahkan orang yang membalas, pilih agen yang menjawab pengunjung, dan, di bawah <strong>Menjawab dari folder ini</strong>, folder Dokumen yang boleh dijawab agen. Instruksi agen untuk obrolan ini juga diatur di sana. Tanpa folder, setiap obrolan diteruskan ke tim Anda.",
       "Di <strong>Jaga keamanannya</strong>, tambahkan situs Anda di bawah <strong>Situs web yang diizinkan</strong> dan atur pada berapa balasan otomatis per hari pengelola obrolan diberi tahu. Agen tetap menjawab.",
-      "Di <strong>Pasang di situs web Anda</strong>, tekan <strong>Salin kode</strong> dan tempelkan baris itu ke situs Anda, tepat sebelum tag penutup body. Di Android, bagikan kode pemasangan kepada pengembang situs Anda."
+      "Di <strong>Pasang di situs web Anda</strong>, tekan <strong>Salin kode</strong> dan tempelkan baris itu ke situs Anda, tepat sebelum tag penutup body."
     ],
     "after": [
       "Halaman menampilkan <strong>Aktif di …</strong> setelah gelembung dimuat di situs Anda. Pesan masuk ke kotak masuk Klien.",
       "Di <strong>Show on</strong>, pilih ponsel, tablet, dan/atau desktop. Ketiganya dipilih secara bawaan; hapus semua centang untuk menyembunyikan chat di mana pun. Pilihan mengikuti lebar browser: ponsel di bawah 768 px, tablet 768–1023 px, desktop mulai 1024 px. Pratinjau desain tetap terlihat.",
-      "Di iPhone, ketuk <strong>Save</strong> setelah mengedit teks. Di aplikasi web, perubahan tersimpan secara otomatis. Untuk mengubah obrolan nanti, buka dari <strong>Saluran</strong>, atau tekan <strong>Pengaturan saluran</strong> di kotak masuk saat hanya menampilkan obrolan itu.",
+      "Untuk mengubah obrolan nanti, buka dari <strong>Saluran</strong>, atau tekan <strong>Pengaturan saluran</strong> di kotak masuk saat hanya menampilkan obrolan itu.",
       "Untuk menghapus gelembung dari situs web Anda, matikan <strong>Tampilkan di situs web Anda</strong> di <strong>Pasang di situs web Anda</strong>. Gelembung hilang dalam beberapa menit, dan percakapannya tetap ada di kotak masuk.",
       "Selama tidak ada agen yang menjawab pengunjung, status halaman menyebut <strong>Belum ada agen yang menjawab pengunjung</strong>, dan tim Anda menjawab setiap obrolan di kotak masuk."
     ],
@@ -132,7 +132,7 @@
       "Jika Nessie menampilkan <strong>Menyelesaikan penyiapan</strong>, tekan <strong>Coba lagi</strong>. Balasan tetap nonaktif sampai Meta mengonfirmasi nomornya.",
       "Masuk Meta berlaku 15 menit. Setelah itu, masuk lagi dengan Meta.",
       "Anda dapat membalas dalam 24 jam sejak pesan terakhir pelanggan, dengan teks hingga 4.096 karakter. Setelah itu, draf Anda tetap di kotak balasan, tetapi <strong>Kirim</strong> nonaktif sampai pelanggan menulis lagi.",
-      "Foto, pesan suara, video, dan file yang dikirim pelanggan disimpan bersama pesannya. Balasan hanya berupa teks.",
+      "Foto, pesan suara, video, dan file yang dikirim pelanggan disimpan bersama pesannya. Pesan suara dan video dapat langsung diputar di sana, dan di aplikasi ponsel Anda dapat mengubah kecepatannya. Balasan hanya berupa teks.",
       "Nessie tidak pernah mengirim balasan dua kali. Jika WhatsApp tidak mengonfirmasi balasan telah sampai, pesan menampilkan <strong>Pengiriman belum dikonfirmasi</strong>.",
       "Agen hanya bekerja pada nomor WhatsApp yang terhubung sebagai <strong>Tim</strong>."
     ]
@@ -178,7 +178,7 @@
     "steps": [
       "Buka halaman saluran dan temukan agen di bawah <strong>Agen</strong>. Pada obrolan situs web, ada di langkah <strong>Siapa yang menjawab</strong>.",
       "Beri ia <strong>Draf untuk persetujuan</strong> atau <strong>Membalas otomatis</strong>, atau <strong>Draf</strong> pada email. Kotak muncul di bawah peran.",
-      "Di iPhone, ketuk <strong>Save</strong> setelah mengedit teks. Di aplikasi web, perubahan tersimpan secara otomatis."
+      "Di aplikasi ponsel, ketuk <strong>Save</strong> setelah mengedit teks. Di aplikasi web, perubahan tersimpan secara otomatis."
     ],
     "after": [
       "Agen menerimanya setiap kali pesan pelanggan masuk di saluran ini, terpisah dari yang ditulis pelanggan. Instruksi itu tidak sampai kepadanya di tempat lain.",

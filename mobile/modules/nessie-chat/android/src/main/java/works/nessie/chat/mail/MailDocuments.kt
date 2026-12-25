@@ -5,8 +5,7 @@ import kotlinx.coroutines.delay
 import org.json.JSONObject
 import works.nessie.ui.*
 
-internal data class MailFileSource(val path: String, val name: String, val folder: String?, val personal: Boolean)
-internal data class ForwardedFile(val name: String, val reference: JSONObject)
+internal data class ForwardedFile(val name: String, val reference: JSONObject, val bytes: Long = -1)
 
 internal fun forwardedFiles(
     account: AndroidMailAccount, thread: String, message: JSONObject?, folder: String?, count: Int,
@@ -14,9 +13,10 @@ internal fun forwardedFiles(
     if (message == null || message.id.isEmpty() || thread.isEmpty()) return emptyList()
     return message.rows("attachments").take(count.coerceAtLeast(0)).mapIndexed { index, file ->
         val reference = JSONObject().put("source", account.source).put("accountId", account.id)
-            .put("threadId", thread).put("messageId", message.id).put("attachmentIndex", index)
+            .put("threadId", message.text("threadId").ifEmpty { thread }).put("messageId", message.id)
+            .put("attachmentIndex", file.optInt("index", index))
         if (!folder.isNullOrEmpty()) reference.put("folder", folder)
-        ForwardedFile(file.text("filename").ifEmpty { file.text("name") }, reference)
+        ForwardedFile(file.text("filename").ifEmpty { file.text("name") }, reference, file.optLong("sizeBytes", -1))
     }
 }
 
@@ -27,129 +27,109 @@ private fun JSONObject.onlyOwner(user: String): Boolean {
         (optJSONArray("memberAgentIds")?.length() ?: 0) == 0
 }
 
+/** Only a stored file or a spreadsheet can travel as an attachment. */
+internal fun JSONObject.travelsAsAttachment() = text("kind") == "file" || text("kind") == "spreadsheet"
+
+/** What an email links to on the web: a document or a file. */
+internal fun JSONObject.linksFromEmail() = text("kind") == "document" || text("kind") == "file"
+
+/**
+ * Picks something from Nessie Documents: for an email as a copy, or as a link where [links] says the mailbox can
+ * share one. With a [selectLabel] there is one use for it, and it is picked at once.
+ */
 @Composable
 internal fun MailDocuments(
-    session: PageSession, close: () -> Unit, file: MailFileSource? = null,
-    selectLabel: String? = null, include: (JSONObject) -> Boolean = { true },
-    onSaved: (String) -> Unit = {}, onPicked: (JSONObject, Boolean) -> Unit = { _, _ -> },
+    session: PageSession, close: () -> Unit, selectLabel: String? = null, links: Boolean = true,
+    attached: Set<String> = emptySet(), include: (JSONObject) -> Boolean = { true },
+    onPicked: (JSONObject, Boolean) -> Unit,
 ) {
     val t = session.copy
-    val actions = rememberActions()
-    val available = actions.busy == null
-    val spaces = readPage(session.route.owner, actions.version) {
-        session.page("/api/v1/knowledge/spaces?includePersonal=true").rows("data")
+    var attempt by remember { mutableIntStateOf(0) }
+    val spaces = readPage("mail-document-spaces", attempt) {
+        everyRow(session, "/api/v1/knowledge/spaces", "includePersonal=true").filter { segment(it.id).isNotEmpty() }
     }
-    val options = spaces.value.orEmpty().filter { segment(it.id).isNotEmpty() }
+    val options = spaces.value.orEmpty()
     var selected by remember { mutableStateOf("") }
     val space = options.firstOrNull { it.id == selected } ?: options.firstOrNull { it.onlyOwner(session.route.user) }
         ?: options.firstOrNull()
     val id = space?.id.orEmpty()
-    var parent by remember(id) { mutableStateOf("") }
-    var title by remember { mutableStateOf(file?.name.orEmpty()) }
-    var query by remember { mutableStateOf("") }
-    var chosen by remember(id, query) { mutableStateOf<JSONObject?>(null) }
-    var confirm by remember(id) { mutableStateOf(false) }
-    val shared = file?.personal == true && space != null && !space.onlyOwner(session.route.user)
-    val pages = readPage(query to id, actions.version) {
-        if (id.isEmpty()) emptyList()
-        else if (query.trim().isEmpty()) session.page("/api/v1/knowledge/spaces/${segment(id)}/page-summaries").rows("data")
-        else {
-            delay(250)
-            session.page("/api/v1/knowledge/search", JSONObject().put("query", query.trim()).put("limit", 40))
-                .rows("data").map { it.optJSONObject("page") ?: it }.filter { it.text("spaceId").isNotEmpty() }
-        }
-    }
-
-    fun save(confirmed: Boolean) {
-        if (file == null || id.isBlank()) return
-        if (shared && !confirmed) { confirm = true; return }
-        val body = JSONObject().put("spaceId", id)
-        if (parent.isNotBlank()) body.put("parentPageId", parent)
-        if (title.isNotBlank()) body.put("title", title.trim().take(300))
-        if (!file.folder.isNullOrEmpty()) body.put("folder", file.folder)
-        if (confirmed) body.put("confirmSharedSpace", true)
-        actions.submit("save", t("Could not complete this action. Try again.")) {
-            val result = try { session.post(file.path + "/save-to-docs", body) }
-            catch (error: PageFailure) {
-                if (error.code != "HTTP_409" || error.detail?.text("code") != "CONFIRM_SHARED_SPACE_REQUIRED") throw error
-                confirm = true
-                return@submit
+    var typed by remember { mutableStateOf("") }
+    val words = typed.trim()
+    var chosen by remember(id, words) { mutableStateOf<JSONObject?>(null) }
+    val pages = readPage(words to id, attempt) {
+        val found = when {
+            words.isNotEmpty() -> {
+                delay(250)
+                session.page("/api/v1/knowledge/search", JSONObject().put("query", words).put("limit", 40))
+                    .rows("data").map { it.optJSONObject("page") ?: it }
             }
-            onSaved(result.text("title").ifEmpty { title })
-            close()
+            id.isEmpty() -> emptyList()
+            else -> DocsApi.pages(session, id).map { it.value }
         }
+        found.filter { segment(it.id).isNotEmpty() && it.text("kind") != "folder" && !it.optBoolean("isFolder") }
+            .map { JSONObject(it.toString()).put("spaceId", it.text("spaceId").ifEmpty { id }) }
+            .filter { it.text("spaceId").isNotEmpty() }
     }
-
-    NessieSheet(selectLabel ?: t(if (file == null) "Attach from Nessie Documents" else "Save to Nessie Documents"), true,
-        { if (available) close() }) {
-        actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
-        if (file != null) {
-            NessieFormField(t("Document title")) {
-                NessieTextField(title, { title = it }, file.name, maxLength = 300, enabled = available)
+    fun pick(document: JSONObject, link: Boolean) {
+        onPicked(document, link)
+        close()
+    }
+    NessieSheet(selectLabel ?: session.mail("compose.attachFromDocuments"), true, close, size = NessieSheetSize.Large) {
+        NessiePageMargin { NessieSearchField(typed, { typed = it }, placeholder = t("Search documents")) }
+        if (selectLabel == null && links) {
+            NessiePageMargin { MailLine(t("Live Document links require recipient access unless shared publicly.")) }
+        }
+        if (words.isEmpty() && options.isNotEmpty()) NessiePageMargin {
+            NessieFormField(session.mail("attachments.selectSpace")) {
+                NessieSelect(session.mail("documentPicker.chooseSpace"), id, { selected = it },
+                    options.map { NessieOption(it.id, it.directoryName) })
             }
-        } else NessieSearchField(query, { query = it }, placeholder = t("Search documents"))
-        if (spaces.failed || pages.failed) {
-            NessieErrorState(t("Could not complete this action. Try again."), onRetry = actions::refresh)
-        } else if (spaces.loading) NessieSpinner(label = t("Loading…"))
-        else if (space == null) NessieEmptyState(t("No document spaces available"))
-        else {
-            if (query.isBlank()) NessieSelect(t("Space"), id, { if (available) selected = it },
-                options.map { NessieOption(it.id, it.text("name")) })
-            val rows = pages.value.orEmpty().filter { segment(it.id).isNotBlank() && include(it) }
-            if (pages.loading) NessieSpinner(label = t("Loading…"))
-            else if (file != null) {
-                NessieSelect(t("Parent folder"), parent, { if (available) parent = it },
-                    listOf(NessieOption("", t("Top level"))) + rows.filter { it.text("kind") != "file" }
-                        .map { NessieOption(it.id, it.text("title").ifBlank { t("Untitled document") }) })
-                if (shared) PageNote(t("This attachment comes from an Only you mailbox. Saving it to a shared space lets its members read it."))
-                PageButton(t("Save"), available) { save(false) }
-            } else if (chosen != null) {
-                val page = requireNotNull(chosen)
-                NessieListRow(page.text("title").ifBlank { t("Untitled document") }, onClick = { chosen = null })
-                if (selectLabel != null) PageButton(selectLabel) { onPicked(page, true); close() }
-                else {
-                    PageButton(t("Attach file copy")) { onPicked(page, false); close() }
-                    PageButton(t("Insert live Document link")) { onPicked(page, true); close() }
-                    PageNote(t("Live Document links require recipient access unless shared publicly."))
+        }
+        val rows = pages.value?.filter {
+            include(it) && (selectLabel != null || it.travelsAsAttachment() || (links && it.linksFromEmail()))
+        }
+        val document = chosen
+        when {
+            spaces.failed || pages.failed -> NessieErrorState(session.mail("documentPicker.loadError"),
+                layout = NessieStateLayout.Inline, onRetry = { attempt++ })
+            document != null -> {
+                val copies = document.travelsAsAttachment() && document.id !in attached
+                NessieListRow(document.text("title").ifBlank { t("Untitled document") },
+                    leading = NessieRowLeading.Icon(document.icon), onClick = { chosen = null })
+                NessiePageMargin {
+                    NessieButtonRow {
+                        if (copies) NessieButton(t("Attach file copy"), { pick(document, false) },
+                            icon = NessieIconName.Paperclip)
+                        if (document.linksFromEmail()) NessieButton(t("Insert live Document link"),
+                            { pick(document, true) }, icon = NessieIconName.Link)
+                        NessieButton(t("Cancel"), { chosen = null }, variant = NessieButtonVariant.Plain)
+                    }
                 }
-                PageButton(t("Cancel")) { chosen = null }
-            } else {
-                if (rows.isEmpty()) NessieEmptyState(t("No documents in this space"))
-                rows.forEach { page ->
-                    NessieListRow(page.text("title").ifBlank { t("Untitled document") },
-                        onClick = { chosen = JSONObject(page.toString()).put("spaceId", page.text("spaceId").ifEmpty { id }) })
+            }
+            rows == null || spaces.value == null -> NessieSpinner(label = t("Loading…"))
+            rows.isEmpty() -> NessieEmptyState(
+                t(if (words.isEmpty()) "No documents in this space" else "No matching documents"),
+                icon = NessieIconName.FileText)
+            else -> NessieSection(style = NessieSectionStyle.Plain) {
+                rows.forEach { row ->
+                    val added = row.id in attached
+                    NessieListRow(row.text("title").ifBlank { t("Untitled document") },
+                        subtitle = if (added) session.mail("compose.documentAlreadyAttached") else null,
+                        leading = NessieRowLeading.Icon(row.icon),
+                        accessory = if (added) NessieRowAccessory.Check else null,
+                        // With one thing that can be done there is nothing to ask.
+                        onClick = when {
+                            selectLabel != null -> ({ pick(row, true) })
+                            row.travelsAsAttachment() && !added && links && row.linksFromEmail() -> ({ chosen = row })
+                            links && row.linksFromEmail() -> ({ pick(row, true) })
+                            added -> null
+                            else -> ({ pick(row, false) })
+                        })
                 }
             }
         }
     }
-    NessieConfirm(confirm, t("Save to shared team space?"), t("Save to shared space"), t("Cancel"),
-        { confirm = false; save(true) }, { confirm = false },
-        message = t("This attachment is from an Only you mailbox. Confirm before copying it into a shared space."),
-        destructive = false)
 }
 
-@Composable
-internal fun MailRecipientField(session: PageSession, label: String, value: String, enabled: Boolean, change: (String) -> Unit) {
-    val t = session.copy
-    val input = value.substringAfterLast(',').substringAfterLast(';').trim()
-    var editing by remember { mutableStateOf(false) }
-    NessiePageMargin {
-        NessieFormField(t(label)) {
-            NessieTextField(value, { editing = true; change(it) }, t("Add recipient"), enabled = enabled)
-        }
-    }
-    if (!editing || !enabled || input.length < 2 || input.length > 200) return
-    val suggestions = readPage(input, 0) {
-        delay(250)
-        val path = clientsQuery("/api/v1/comms/contacts/search", mapOf("teamId" to session.route.team, "q" to input))
-        session.get(path).rows("contacts").filter { it.text("email").contains('@') }
-    }
-    for (contact in suggestions.value.orEmpty().distinctBy { it.text("email").lowercase() }.take(5)) {
-        val email = contact.text("email")
-        NessieListRow(contact.text("label").ifBlank { email }, subtitle = email, onClick = {
-            editing = false
-            val prefix = value.take(value.lastIndexOfAny(charArrayOf(';', ',')) + 1)
-            change((if (prefix.isBlank()) "" else "$prefix ") + email + ", ")
-        })
-    }
-}
+private val JSONObject.icon
+    get() = if (text("kind") == "spreadsheet") NessieIconName.FileSpreadsheet else NessieIconName.FileText

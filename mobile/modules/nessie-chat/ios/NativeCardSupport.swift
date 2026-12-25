@@ -4,13 +4,11 @@ import UIKit
 /// All interactive and display cards share the conversation's themed surface.
 typealias NativeCardPanel<Content: View> = ChatCardShell<Content>
 
-/// "Open conversation": the web presenter of the same message, for what a card does not do natively.
-struct NativeCardHandoff: View {
-  let openInWeb: (() -> Void)?
+/// A part of a message this build cannot draw: said plainly, so the message is not silently short.
+struct NativeCardUnsupported: View {
+  @EnvironmentObject private var palette: ChatPalette
   var body: some View {
-    if let openInWeb {
-      NativeCardButton(title: L("Open conversation"), action: openInWeb)
-    }
+    Text(L("Nessie can’t show part of this message here.")).font(.caption).foregroundStyle(palette.textMuted)
   }
 }
 
@@ -35,14 +33,12 @@ struct NativeCardProblem: View {
   @EnvironmentObject private var palette: ChatPalette
   let message: String
   var retry: (() -> Void)?
-  var openInWeb: (() -> Void)?
   var body: some View {
     VStack(alignment: .leading, spacing: 6) {
       Text(message).font(.caption).foregroundStyle(palette.danger)
         .accessibilityAddTraits(.isStaticText)
       HStack {
         if let retry { NativeCardButton(title: L("Try again"), action: retry) }
-        NativeCardHandoff(openInWeb: openInWeb)
       }
     }
   }

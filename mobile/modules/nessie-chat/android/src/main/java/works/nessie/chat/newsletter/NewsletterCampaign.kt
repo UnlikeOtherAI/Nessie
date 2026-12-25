@@ -1,10 +1,8 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.*
-import kotlinx.coroutines.delay
 import org.json.JSONObject
 import works.nessie.ui.*
-import java.util.Date
 
 @Composable
 internal fun NewsletterCampaign(
@@ -38,6 +36,7 @@ internal fun NewsletterCampaign(
     val listName = (lists?.value ?: detail.value?.rows("lists"))?.firstOrNull { it.id == data.text("listId") }
         ?.clientMarketingLabel() ?: label("resend.theList")
     NessiePageHeader(data.clientMarketingLabel(), subtitle = label("status.$status"))
+    if (status == "sending" || sent) NewsletterSendLine(session, data, listName)
     if (detail.failed || lists?.failed == true) NessieErrorState(label("campaign.notFound"), onRetry = actions::refresh)
     val original = segment(data.obj("resend").text("of"))
     if (original.isNotEmpty() && original != id) PageButton(label("report.isResendOf")) {
@@ -53,7 +52,7 @@ internal fun NewsletterCampaign(
                 if (next != tab) session.open(clientsQuery(route, session.clientsQueryValues() + ("tab" to next)))
             }, listOf("overview", "recipients").map { NessieOption(it, label("report.tabs.$it")) })
         }
-        if (tab == "recipients") NewsletterPeople(session, path, false, actions)
+        if (tab == "recipients") NewsletterPeople(session, path, false, data.optJSONObject("counts"), actions)
         else NewsletterCampaignMetrics(session, data, detail.value, actions)
         if (status in listOf("paused", "sending")) detail.value?.let { authorization ->
             val paused = data.obj("paused")
@@ -68,7 +67,7 @@ internal fun NewsletterCampaign(
             else if (reason.isNotEmpty()) {
                 PageNote(newsletterCopy(session, "report.paused.$reason", "when" to session.copy.date(paused.text("until"))))
                 if (reason == "senderUnavailable") NewsletterSenderLink(session)
-            }
+            } else PageNote(label("report.goingOut"))
         }
         val resend = detail.value?.obj("resendAudience")
         if (status == "sent" && resend != null && resend.optInt("newPeople") + resend.optInt("unopened") > 0) {
@@ -110,6 +109,8 @@ private fun NewsletterCampaignMetrics(
             val progress = label("status.sentSoFar", "sent" to integer.format(totals.sent), "total" to integer.format(recipients))
             PageNote(progress)
             NessieProgressBar((totals.sent + counts.optInt("failed")).toFloat() / maxOf(1, recipients), progress)
+            val failed = counts.optInt("failed")
+            if (failed > 0) PageNote(newsletterCount(session, "report.failedSoFar", failed))
         } else if (fresh) PageNote(label("report.justSent"))
         else {
             for (field in listOf("opened", "clicked")) {
@@ -129,6 +130,11 @@ private fun NewsletterCampaignMetrics(
         NessieValueRow(label("report.delivered"), label("report.deliveredValue",
             "count" to integer.format(totals.delivered), "total" to integer.format(recipients)))
         if (counts.optInt("failed") > 0) NessieValueRow(label("report.failed"), integer.format(counts.optInt("failed")))
+        val skipped = report?.optJSONObject("skipped") ?: JSONObject()
+        val reasons = skipped.keys().asSequence().filter { skipped.optInt(it) > 0 }.sorted().toList()
+        if (sent && reasons.isNotEmpty()) PageNote(label("report.leftOut") + ": " + newsletterCount(
+            session, "report.leftOutValue", reasons.sumOf { skipped.optInt(it) },
+            "reasons" to reasons.joinToString(" · ") { newsletterCount(session, "skipped.$it", skipped.optInt(it)) }))
     }
     val links = report?.rows("links").orEmpty()
     if (links.isNotEmpty()) NessieSection(title = label("report.links")) {
@@ -178,172 +184,27 @@ private fun NewsletterCampaignMetrics(
     }
     val hours = report?.rows("firstDay").orEmpty()
     if (!fresh && hours.isNotEmpty()) NessieSection(title = label("report.firstDay")) {
-        val max = hours.maxOf { maxOf(it.optInt("opens"), it.optInt("clicks"), 1) }
-        for (hour in hours) {
-            val elapsed = android.icu.text.MeasureFormat.getInstance(session.copy.locale,
-                android.icu.text.MeasureFormat.FormatWidth.WIDE).format(
-                    android.icu.util.Measure(hour.optInt("hour"), android.icu.util.MeasureUnit.HOUR))
-            NessieValueRow(label("report.afterSending"), elapsed)
-            for (field in listOf("opens", "clicks")) {
-                val value = hour.optInt(field)
-                val name = label(if (field == "opens") "table.opened" else "table.clicked")
-                NessieValueRow(name, integer.format(value))
-                NessieProgressBar(value.toFloat() / max, "$elapsed $name " + integer.format(value),
-                    tone = if (field == "opens") NessieTone.Info else NessieTone.Success)
-            }
+        // The web's `FirstDayChart`: opens and clicks hour by hour.
+        NessiePageMargin {
+            NessieSeriesChart(
+                label("report.firstDay"),
+                hours.map { newsletterCount(session, "report.hourTick", it.optInt("hour")) },
+                listOf("opens" to NessieTone.Accent, "clicks" to NessieTone.Success).map { (field, tone) ->
+                    NessieChartSeries(label("report.$field"), NessieChartTone.Status(tone),
+                        hours.map { it.optInt(field).toDouble() })
+                },
+                shape = NessieSeriesShape.Area, curve = NessieSeriesCurve.Smooth,
+                placeNames = hours.map { newsletterCount(session, "report.hourAfter", it.optInt("hour")) },
+            )
         }
     }
 }
 
+/** When it went out, or since when it has been going out, to how many and on which list. */
 @Composable
-private fun NewsletterCampaignAction(
-    session: PageSession,
-    path: String,
-    campaign: JSONObject,
-    detail: JSONObject?,
-    listName: String,
-    action: String,
-    actions: PageActions,
-    close: () -> Unit,
-) {
-    val resolving = action in listOf("send", "schedule")
-    val failure = newsletterCopy(session, "errors.notSaved")
-    var audience by remember(action, path) { mutableStateOf<JSONObject?>(null) }
-    var audienceUpdatedAt by remember(action, path) { mutableStateOf("") }
-    var date by remember(action, path) { mutableStateOf(Date(System.currentTimeMillis() + 3_600_000)) }
-    var title by remember(action, path) {
-        mutableStateOf(if (action == "duplicate") newsletterCopy(session, "duplicate.defaultName",
-            "name" to campaign.clientMarketingLabel()).take(120)
-        else newsletterCopy(session, "resend.subjectPrefill", "subject" to campaign.text("subject")).take(200))
-    }
-    var unopened by remember(action, path) { mutableStateOf(false) }
-    var newPeople by remember(action, path) { mutableStateOf(false) }
-    var approving by remember(action, path) { mutableStateOf(false) }
-    val count = audience?.optInt("recipients") ?: 0
-    val verified = audience?.text("state") == "ready" && count > 0
-    if (resolving) {
-        val review = audience
-        if (review == null) PageButton(newsletterCopy(session, "native.checkStatus"), actions.busy == null) {
-            actions.submit("audience", failure) {
-                require(session.get(path).text("status") == "draft")
-                var result = session.post("$path/audience", clientMarketingBody("restart" to true))
-                var attempts = 0
-                while (result.text("state") == "resolving" && attempts++ < 120) {
-                    delay(250)
-                    result = session.post("$path/audience", JSONObject())
-                }
-                require(result.text("state") == "ready")
-                val reviewed = session.get(path)
-                require(reviewed.text("status") == "draft" &&
-                    reviewed.optInt("contentRevision", -1) == campaign.optInt("contentRevision", -2) &&
-                    reviewed.text("subject") == campaign.text("subject") &&
-                    reviewed.text("listId") == campaign.text("listId") &&
-                    reviewed.obj("sender").text("connectionId") == campaign.obj("sender").text("connectionId"))
-                audienceUpdatedAt = reviewed.text("updatedAt")
-                audience = result
-            }
-        } else {
-            val body = if (count == 0) "audience.nobodyOnList" else "send.body"
-            PageNote(newsletterCopy(session, body, "count" to count, "subject" to campaign.text("subject"),
-                "list" to listName))
-        }
-    }
-    if (action == "schedule") NessiePageMargin {
-        LocalDateTimeRow(session.copy, newsletterCopy(session, "schedule.when"), date, { date = it },
-            mode = NessieDateMode.DateTime, min = Date())
-    }
-    if (action == "duplicate" || action == "resend") {
-        ClientMarketingField(newsletterCopy(session, if (action == "duplicate") "new.name" else "resend.subject"),
-            title, { title = it.take(if (action == "duplicate") 120 else 200) })
-    }
-    if (action == "resend") {
-        val available = detail?.obj("resendAudience") ?: JSONObject()
-        for ((key, selected, change) in listOf(
-            Triple("unopened", unopened, { value: Boolean -> unopened = value }),
-            Triple("newPeople", newPeople, { value: Boolean -> newPeople = value }),
-        )) {
-            val eligible = available.optInt(key)
-            if (eligible > 0) NessieSwitchRow(newsletterCopy(session, "resend.$key", "count" to eligible,
-                "list" to listName), selected, change)
-        }
-    }
-    val ready = when (action) {
-        "send" -> verified
-        "schedule" -> verified && date.after(Date())
-        "duplicate" -> title.isNotBlank()
-        "resend" -> title.isNotBlank() && (unopened || newPeople)
-        "resume" -> detail?.text("status") == "required" && detail.optInt("pendingRecipients") > 0 &&
-            !detail.optBoolean("deliveryInProgress")
-        else -> true
-    }
-    val confirm = newsletterCopy(session, when (action) {
-        "delete" -> "actions.delete"
-        "unschedule" -> "setup.unschedule"
-        "resend" -> "resend.keepDraft"
-        else -> "$action.confirm"
-    }, "count" to count)
-    PageButton(confirm, ready && actions.busy == null) { approving = true }
-    PageButton(newsletterCopy(session, "actions.cancel"), actions.busy == null, close)
-    NessieConfirm(
-        isPresented = approving,
-        title = confirm,
-        confirmTitle = confirm,
-        cancelTitle = newsletterCopy(session, "actions.cancel"),
-        onDismiss = { approving = false },
-        onConfirm = {
-            actions.submit(action, failure) {
-                val review = audience
-                audience = null
-                when (action) {
-                    "delete" -> {
-                        session.exchange(path, "DELETE", clientMarketingBody("delete" to true))
-                        session.open(newsletterHome)
-                    }
-                    "send", "schedule" -> {
-                        val fresh = session.get(path)
-                        require(review != null && fresh.text("status") == "draft" &&
-                            fresh.optInt("contentRevision", -1) == campaign.optInt("contentRevision", -2) &&
-                            fresh.text("updatedAt") == audienceUpdatedAt)
-                        val input = clientMarketingBody("language" to newsletterCopy(session, "native.languageCode"))
-                        if (action == "schedule") input.put("at", wireTime(date))
-                        session.post("$path/$action", input)
-                    }
-                    "resume" -> {
-                        val authorization = session.get("$path/send-authorization")
-                        require(authorization.text("status") == "required" &&
-                            !authorization.optBoolean("deliveryInProgress"))
-                        val sender = campaign.obj("sender")
-                        val input = clientMarketingBody("expectedEpochId" to authorization.opt("epochId"),
-                            "contentRevision" to authorization.optInt("contentRevision"),
-                            "senderAddress" to sender.text("address"),
-                            "senderConnectionId" to sender.text("connectionId"))
-                        var result = session.post("$path/resume", input)
-                        var remaining = 120
-                        while (!result.optBoolean("complete") && remaining-- > 0) {
-                            val reviewId = result.text("reviewId")
-                            require(reviewId.isNotEmpty())
-                            delay(250)
-                            result = session.post("$path/resume", input.put("reviewId", reviewId))
-                        }
-                        require(result.optBoolean("complete"))
-                    }
-                    else -> {
-                        val input = when (action) {
-                            "duplicate" -> clientMarketingBody("name" to title.trim())
-                            "resend" -> clientMarketingBody("subject" to title.trim(), "unopened" to unopened,
-                                "newPeople" to newPeople)
-                            else -> JSONObject()
-                        }
-                        val result = session.post("$path/$action", input)
-                        if (action == "duplicate" || action == "resend") {
-                            require(result.id.isNotEmpty())
-                            session.open("$newsletterHome/campaigns/${segment(result.id)}")
-                        }
-                    }
-                }
-                close()
-                actions.refresh()
-            }
-        },
-    )
+private fun NewsletterSendLine(session: PageSession, data: JSONObject, listName: String) {
+    val sent = data.text("status") == "sent"
+    val moment = session.copy.date(data.text("sentAt").ifEmpty { data.text("updatedAt") })
+    PageNote(newsletterCount(session, if (sent) "report.sentLine" else "report.sendingLine",
+        data.obj("counts").optInt("recipients"), "when" to moment, "list" to listName))
 }

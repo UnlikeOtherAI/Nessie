@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 
 struct NewsletterStartSelection {
@@ -15,18 +16,23 @@ struct NewsletterStartSelection {
     case "preset":
       let ids = ["announcement","event","monthlyDigest","plainLetter","productUpdate"]
       let copy = Dictionary(uniqueKeysWithValues: ids.map { id in
-        (id, Dictionary(uniqueKeysWithValues: ["body","button","heading","second"].map { ($0,newsletterText("templates.copy." + id + "." + $0)) }))
+        (id, Dictionary(uniqueKeysWithValues: ["body", "button", "heading", "second"].map {
+          ($0, newsletterText("templates.copy." + id + "." + $0))
+        }))
       })
       return (try ClientsOfflineRenderer.value("presetDocument", [parts[1],copy,newsletterWords()]), [:])
     case "design":
       let choice: [String:Any] = ["fonts":font, "palette":palette, "pictures":pictures]
-      let result = try ClientsOfflineRenderer.value("design", [parts[1],choice,brand.newsletterJSON,newsletterText("native.languageCode")])
+      let result = try ClientsOfflineRenderer.value(
+        "design", [parts[1], choice, newsletterBrandInput(brand), newsletterText("native.languageCode")])
       return (result["document"], ["subject":result["subject"].text, "previewText":result["previewText"].text])
     default: return nil
     }
   }
 }
 
+/// What an email starts from, each drawn as itself: the arrangements with Blank among them, a design somebody chose
+/// in the store, the team's saved templates and the campaigns it has written.
 struct NewsletterStartPicker: View {
   @ObservedObject var store: NewsletterStore
   @Binding var selection: NewsletterStartSelection
@@ -34,59 +40,164 @@ struct NewsletterStartPicker: View {
   let campaigns: [ChatValue]
   let brand: ChatValue
   let remove: (ChatValue) -> Void
+  @Environment(\.dismiss) private var dismiss
   @State private var catalogue: ChatValue = .null
   @State private var designs: [ChatValue] = []
+  @State private var browsing = false
   var body: some View {
-    Picker(newsletterText("new.startFrom"), selection: $selection.source) {
-      Text(newsletterText("new.blank")).tag("")
-      Section(newsletterText("new.tabs.layouts")) {
-        ForEach(catalogue["layouts"].items, id: \.self) { Text(newsletterText("layouts.names." + $0.text)).tag("layout/" + $0.text) }
-        ForEach(catalogue["presets"].items, id: \.self) { Text(newsletterText("templates.names." + $0.text)).tag("preset/" + $0.text) }
+    let chosen = designs.first { "design/" + $0.id == selection.source }
+    let written = campaigns.filter { $0["hasContent"].yes }
+    VStack(alignment: .leading) {
+      Text(newsletterText("new.startFrom"))
+      Text(newsletterText("new.tabs.layouts")).font(.caption).foregroundStyle(.secondary)
+      NewsletterStartRow {
+        tile("", newsletterText("new.blank")) { try blank() }
+        ForEach(catalogue["layouts"].items, id: \.self) { layout in
+          own("layout/" + layout.text, newsletterText("layouts.names." + layout.text))
+        }
+        ForEach(catalogue["presets"].items, id: \.self) { preset in
+          own("preset/" + preset.text, newsletterText("templates.names." + preset.text))
+        }
       }
-      Section(newsletterText("new.tabs.designs")) {
-        ForEach(designs, id: \.id) { Text($0.label).tag("design/" + $0.id) }
-      }
-      Section(newsletterText("new.yourTemplates")) {
-        ForEach(templates, id: \.id) { Text($0.label).tag("t/" + $0.id) }
-      }
-      Section(newsletterText("new.pastCampaign")) {
-        ForEach(campaigns.filter { $0["hasContent"].yes }, id: \.id) { Text($0.label).tag("c/" + $0.id) }
-      }
-    }
-    .onChange(of: selection.source) { _, id in
-      let design = designs.first { "design/" + $0.id == id }
-      selection.palette = design?["palettes"].items.first?.text ?? ""
-      selection.font = 0
-      selection.pictures = brand["industry"].text.isEmpty ? "each" : brand["industry"].text
     }
     .task {
       do {
         catalogue = try ClientsOfflineRenderer.value("catalogue")
         designs = try ClientsOfflineRenderer.value("designList", [newsletterText("native.languageCode")]).items
-      } catch { store.error = error.localizedDescription }
+      } catch { store.error = newsletterRefusal(error, newsletterText("designs.failed")) }
     }
-    if let design = designs.first(where: { "design/" + $0.id == selection.source }) {
-      Text(design["summary"].text)
-      Picker(newsletterText("designs.colours"), selection: $selection.palette) {
-        ForEach(Array(design["palettes"].items.enumerated()), id: \.offset) { index, palette in
-          Text(newsletterText("designs.colourScheme", ["number":String(index + 1)])).tag(palette.text)
+    if let chosen {
+      HStack(alignment: .top) {
+        NewsletterThumbnail(store: store, name: newsletterDesignName(selection, brand)) {
+          (try newsletterDesignDocument(selection, brand), .null)
+        }
+        VStack(alignment: .leading) {
+          Text(chosen["name"].text)
+          Text(chosen["summary"].text).font(.caption).foregroundStyle(.secondary)
+          let words = newsletterSchemeWords(design: chosen.id, palette: selection.palette, brand: brand)
+          if !words.isEmpty {
+            Text(newsletterText("designs.colours") + ": " + words).font(.caption).foregroundStyle(.secondary)
+          }
         }
       }
-      Picker(newsletterText("designs.fonts"), selection: $selection.font) {
-        ForEach(Array(design["fonts"].items.enumerated()), id: \.offset) { index, pair in Text(pair.text).tag(index) }
+    }
+    Button(chosen == nil ? newsletterText("designs.browse", ["count":String(designs.count)])
+      : newsletterText("designs.browseAgain")) { browsing = true }
+      .disabled(designs.isEmpty)
+      .sheet(isPresented: $browsing) {
+        NewsletterDesignStore(store: store, brand: brand, selection: $selection) {
+          dismiss()
+          store.open("/comms/newsletter?tab=settings")
+        }
       }
-      Picker(newsletterText("designs.pictures"), selection: $selection.pictures) {
-        Text(newsletterText("designs.picturesEach")).tag("each")
-        if case .object(let own) = brand["ownPictures"], !own.isEmpty { Text(newsletterText("designs.picturesOwn")).tag("own") }
-        ForEach(catalogue["industries"].items, id: \.self) { Text(newsletterText("designs.industries." + $0.text)).tag($0.text) }
+    if !templates.isEmpty {
+      VStack(alignment: .leading) {
+        Text(newsletterText("new.yourTemplates")).font(.caption).foregroundStyle(.secondary)
+        NewsletterStartRow {
+          ForEach(templates, id: \.id) { template in
+            tile("t/" + template.id, template.label, version: String(template["content"].hashValue)) {
+              (template["content"], .null)
+            }
+          }
+        }
       }
     }
     if let template = templates.first(where: { "t/" + $0.id == selection.source }) {
       Button(newsletterText("template.deleteNamed", ["name":template.label]), role: .destructive) { remove(template) }
     }
+    if !written.isEmpty {
+      VStack(alignment: .leading) {
+        Text(newsletterText("new.pastCampaign")).font(.caption).foregroundStyle(.secondary)
+        NewsletterStartRow {
+          ForEach(written, id: \.id) { campaign in
+            tile("c/" + campaign.id, campaign.label, version: campaign["updatedAt"].text) {
+              let row = try await store.api.get(newsletterAPI + "/campaigns/" + campaign.id)
+              return (row["content"], row["sendContext"])
+            }
+          }
+        }
+      }
+    }
+  }
+
+  /// One of Nessie's own, made when it is drawn.
+  private func own(_ source: String, _ name: String) -> some View {
+    tile(source, name) {
+      guard let draft = try NewsletterStartSelection(source: source).materialize(brand: brand) else {
+        throw ChatFailure(message: newsletterText("native.failed"))
+      }
+      return (draft.content, .null)
+    }
+  }
+
+  /// An email with nothing in it, in the style every new one has.
+  private func blank() throws -> (document: ChatValue, sent: ChatValue) {
+    let first = try ClientsOfflineRenderer.value("catalogue")["layouts"].items.first?.text ?? ""
+    let layout = try ClientsOfflineRenderer.value("layoutDocument", [first, newsletterWords()])
+    return (layout.changing("content", to: .array([])), .null)
+  }
+
+  private func tile(
+    _ source: String, _ name: String, version: String = "",
+    email: @escaping @MainActor () async throws -> (document: ChatValue, sent: ChatValue)
+  ) -> some View {
+    NewsletterStartTile(name: name, isChosen: selection.source == source, select: {
+      if selection.source != source { selection = NewsletterStartSelection(source: source) }
+    }, picture: {
+      NewsletterThumbnail(store: store, name: source + "|" + version, email: email)
+    })
   }
 }
 
+/// A row of starting points, crossed sideways and drawn as it comes into view.
+private struct NewsletterStartRow<Tiles: View>: View {
+  @ViewBuilder let tiles: Tiles
+  var body: some View {
+    ScrollView(.horizontal, showsIndicators: false) {
+      LazyHStack(alignment: .top, spacing: NessieSpace.s12) { tiles }.padding(.vertical, NessieSpace.s4)
+    }
+  }
+}
+
+/// One starting point: its drawing and its name, a radio button to a screen reader.
+private struct NewsletterStartTile<Picture: View>: View {
+  let name: String
+  let isChosen: Bool
+  let select: () -> Void
+  @ViewBuilder let picture: Picture
+  @EnvironmentObject private var palette: ChatPalette
+  var body: some View {
+    Button(action: select) {
+      VStack(spacing: NessieSpace.s8) {
+        picture
+        Text(name).font(.subheadline).lineLimit(2, reservesSpace: true).multilineTextAlignment(.center)
+      }
+      .frame(width: NewsletterThumbnail.size.width)
+      .padding(NessieSpace.s8)
+      .background(isChosen ? palette.contentSelection : .clear, in: RoundedRectangle(cornerRadius: NessieRadius.lg))
+      .overlay {
+        RoundedRectangle(cornerRadius: NessieRadius.lg)
+          .strokeBorder(isChosen ? palette.contentAccent : palette.divider, lineWidth: isChosen ? 2 : 1)
+      }
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel(name)
+    .accessibilityAddTraits(isChosen ? .isSelected : [])
+  }
+}
+
+/// A design in the look chosen for it, and a name that changes whenever that look does.
+@MainActor func newsletterDesignDocument(_ choice: NewsletterStartSelection, _ brand: ChatValue) throws -> ChatValue {
+  guard let draft = try choice.materialize(brand: brand) else {
+    throw ChatFailure(message: newsletterText("native.failed"))
+  }
+  return draft.content
+}
+
+func newsletterDesignName(_ choice: NewsletterStartSelection, _ brand: ChatValue) -> String {
+  [choice.source, choice.palette, String(choice.font), choice.pictures, String(brand.hashValue)].joined(separator: "|")
+}
 
 struct NewsletterExistingStart: View {
   @ObservedObject var store: NewsletterStore
@@ -117,7 +228,7 @@ struct NewsletterExistingStart: View {
                 let row = try await store.api.get(newsletterAPI + "/campaigns/" + campaign.id)
                 apply(row["content"], [:])
               } else { dismiss() }
-            } catch { self.error = error.localizedDescription }
+            } catch { self.error = newsletterRefusal(error, newsletterText("native.failed")) }
           }
         }
       }.disabled(pending)
@@ -128,7 +239,7 @@ struct NewsletterExistingStart: View {
         do {
           templates = try await store.api.get(newsletterAPI + "/templates")["templates"].items
           campaigns = try await store.api.get(newsletterAPI + "/campaigns")["campaigns"].items
-        } catch { self.error = error.localizedDescription }
+        } catch { self.error = newsletterRefusal(error, newsletterText("home.loadFailed")) }
       }
       .confirmationDialog(newsletterText("template.deleteTitle", ["name":deleting?.label ?? ""]),
         isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
@@ -141,7 +252,7 @@ struct NewsletterExistingStart: View {
               try await store.api.get(newsletterAPI + "/templates/" + item.id, "DELETE", ["delete":true])
               templates.removeAll { $0.id == item.id }
               selection = NewsletterStartSelection()
-            } catch { self.error = error.localizedDescription }
+            } catch { self.error = newsletterRefusal(error) }
           }
         }
       } message: { _ in Text(newsletterText("template.deleteBody")) }

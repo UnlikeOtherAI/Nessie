@@ -247,9 +247,10 @@
   "where": {
     "title": "Nerede bulunur",
     "items": [
-      "Bilgisayarda <strong>Dashboard</strong> sayfasını görmek için <strong>Clients</strong> bölümünü açın. iPhone’da sekme çubuğunda veya <strong>More</strong> altında <strong>Clients</strong> seçeneğine dokunun, ardından menüden bir sayfa seçin. Android’de yanıtın gönderildiği doğrulanmadıysa konuşmayı yeniden açın ve yanıtı tekrar göndermeden önce teslim durumunu kontrol edin.",
-      "Android’de Nessie oturumunuzu otomatik olarak yeniler. Yeniden deneme seçeneği görünürse sayfayı tekrar yüklemek için bu seçeneğe dokunun. Toplantının oluşturulduğuna dair onay almazsanız davetleri yeniden göndermeden önce takviminizi kontrol edin. Taslağınızı kapatmadan Android ayarlarından yazı tipi veya görüntü boyutunu değiştirebilirsiniz.",
-      "<strong>Outbox</strong> bölümünün hemen üzerindeki <strong>Calendars</strong> bölümünü açın. Bölüm varsayılan olarak kapalıdır ve bu cihazdaki seçiminizi hatırlar. Android’de seçili takvimin veya hesabın adı tüm takvimleri gösteren düğmenin üzerinde görünür. Paylaşılan takvim katılımcıları gösterir. Tümünü göster, kişi filtrenizi geri yükler.",
+      "Bilgisayarda <strong>Dashboard</strong> sayfasını görmek için <strong>Clients</strong> bölümünü açın. Telefon uygulamalarında sekme çubuğunda veya <strong>More</strong> altında <strong>Clients</strong> öğesine dokunun, ardından menüden bir sayfa seçin.",
+      "Toplantının oluşturulduğuna dair onay almazsanız davetleri yeniden göndermeden önce takviminizi kontrol edin.",
+      "<strong>Outbox</strong> bölümünün hemen üzerindeki <strong>Calendars</strong> bölümünü açın. Bölüm varsayılan olarak kapalıdır ve bu cihazdaki seçiminizi hatırlar. Paylaşılan takvim katılımcıları gösterir.",
+      "Telefon uygulamalarında, ayarlarını açmak için müşteri menüsündeki bir posta kutusunun yanındaki üç noktaya dokunun. Takvimin altındaki liste her rengin ne anlama geldiğini açıklar.",
       "Clients menüsünde <strong>Gelen kutusu</strong> altında <strong>Tümü</strong>, <strong>Benim</strong> ve <strong>Atanmamış</strong> bulunur; ardından <strong>Hesaplar</strong> altında her kanal için bir satır ve <strong>Yaşam döngüsü</strong> altında her aşama için bir satır. Kişisel kanallarınız <strong>Yalnızca siz</strong> olarak işaretlenir ve <strong>Gelen kutusu</strong>’nun yanındaki + simgesi <strong>Kanal ekle</strong>’yi açar.",
       "Menünün üstündeki <strong>Görevler</strong>, ekibinizin yapması gereken takipleri listeler.",
       "Tüm ekip için ayarlar <strong>Yönetici</strong> › <strong>Clients</strong> altındadır: <strong>Kanallar</strong>, <strong>Kayıtlı yanıtlar</strong> ve <strong>Diller ve çeviri</strong>."
@@ -260,7 +261,7 @@
     "text": [
       "Giden Kutusu’nda Yaşam Döngüsü altında “Henüz gönderilmedi” seçeneğini açarak inceleme bekleyen, zamanlanmış veya ajana geri gönderilmiş mesajları görebilirsiniz.",
       "Müşteriler bölümünde Giden Kutusu veya Gelen Kutusu içindeki yaşam döngüsünü açın. Yalnızca mesaj içeren aşamalar görünür. İlk gönderim onaylanınca mesaj soğuk temas olarak Giden Kutusu’nda kalır. Müşteri yanıt verdiğinde görüşmenin tamamı Gelen Kutusu’na taşınır. Burada bir takip mesajı hazırlayıp mevcut aşamada Giden Kutusu’nda inceleyebilirsiniz.",
-      "Önceki sürümleri okumak için taslağın veya gönderilmiş mesajın altındaki değişiklik geçmişini açın. Temsilci mesajı yeniden yazdıysa geçmişte değişikliklerin istendiği son notu da görebilirsiniz. Ekip yöneticileri aşamaları ve talimatları Yönetim › Müşteriler › Müşteri kayıtları › Satış yaşam döngüsü bölümünde düzenler. Jev her ilişkiyi bu talimatlara göre sınıflandırır."
+      "Önceki sürümleri okumak için taslağın veya gönderilmiş mesajın altındaki değişiklik geçmişini açın. Temsilci mesajı yeniden yazdıysa geçmişte değişikliklerin istendiği son notu da görebilirsiniz. Ekip yöneticileri aşamaları ve talimatları Yönetim › Müşteriler › Müşteri kayıtları › Satış yaşam döngüsü bölümünde düzenler. Jev her ilişkiyi bu talimatlara göre sınıflandırır. Bir aşamayı kendiniz düzeltmek için konuşmadan müşterinin ayrıntılarını açın ve Satış yaşam döngüsü altında başka bir aşama seçin."
     ]
   },
   "before": {
@@ -289,8 +290,7 @@
     "after": [
       "Bir teşekkür gibi yanıt gerektirmeyen bir ileti, menüsünden <strong>Yanıt gerekmiyor</strong> olarak işaretlenebilir; böylece konuşma artık bekleyen olarak sayılmaz.",
       "<strong>Outbox</strong>’tan gönderilen ilk mesaj <strong>Outbox</strong> › <strong>Gönderildi</strong> bölümünde bekler; müşteri yanıt verdiğinde konuşma <strong>Gelen kutusu</strong>’nda görünür.",
-      "Konuşmayı yönetiyorsanız ve bir ek yüklenmezse mesaj menüsünden yeniden deneyin.",
-      "Android’de Nessie, her ekip için gelen kutusu sıralamanızı ve Kanallar’da genişlettiğiniz posta kutularını hatırlar."
+      "Konuşmayı yönetiyorsanız ve bir ek yüklenmezse mesaj menüsünden yeniden deneyin."
     ],
     "figure": {
       "alt": "Devral’dan sonra Clients gelen kutusunda bir Facebook konuşması; iletilerin üstünde Otomatik yanıtları sürdür ve altında yanıt kutusu.",
@@ -348,14 +348,14 @@
     "title": "E-posta yazma",
     "text": [
       "<strong>Clients</strong> › <strong>Yeni e-posta</strong> bölümünde <strong>Ekle</strong>, <strong>Outbox</strong> içindeki bir e-posta taslağı, <strong>Yapay zekâ ile taslak yaz</strong> ile açılan bir e-posta ya da bağlı bir posta kutusundan <strong>Gelen Kutusu</strong> içinde yazarken kullanın.",
-      "Android’de posta arama filtrelerini açarak iletileri gönderene, alıcıya, konuya veya tarihe göre bulabilirsiniz. Konunun tamamını boşluklarla birlikte girebilirsiniz.",
+      "Telefon uygulamalarında gönderen, alıcı, konu veya tarihe göre ileti bulmak için Posta’daki arama filtrelerini açın. Konunun tamamını boşluklarla birlikte girebilirsiniz.",
       "Listedeki bir e-postayı okundu veya okunmadı olarak işaretlemek, arşivlemek ya da diğer işlemleri görmek için yana kaydırın.",
-      "Android’de birden çok sayfadaki ileti dizilerini seçip hepsine tek bir işlem uygulayabilirsiniz. Bir posta kutusuna erişiminizi kaybederseniz Posta’dan o kutunun ayarlarını açın. İşlem kısmen başarılı olursa yalnızca seçili kalan ileti dizileri için yeniden deneyin. Posta, taslağı yeniden açmadan önce kaynağı kontrol eder. Kontrol başarısız olursa Yeniden dene’ye dokunun.",
-      "Android’de biçimlendirilmiş bir e-postada metni seçip bir biçimlendirme düğmesine dokunun. PDF’yi, görseli veya Office belgesindeki metni önizlemek için eke dokunun. Geniş ekranlı tabletlerde ileti listenin yanında açılır.",
+      "Telefon uygulamalarında birkaç ileti dizisi seçip hepsi için tek bir işlem seçebilirsiniz. Bir posta kutusuna erişiminizi kaybederseniz Posta’dan o kutunun ayarlarını açın. İşlem kısmen başarılı olursa yalnızca seçili kalan ileti dizileri için yeniden deneyin. Posta, taslağı yeniden açmadan önce kaynağı kontrol eder. Kontrol başarısız olursa Yeniden dene’ye dokunun.",
+      "PDF’yi, görseli veya Office belgesindeki metni önizlemek için eke dokunun. Geniş ekranlı tabletlerde ileti listenin yanında açılır.",
       "E-posta yazışmasında Diğer'i açarak bir kanalda bağlantı paylaşabilir, bir temsilciye soru sorabilir veya projede kayıt oluşturabilirsiniz. Uygun bir eki Finans bölümüne de gönderebilirsiniz. Özel posta kutunuzdan kopyaladığınız içeriği kimlerin görebileceğini kontrol edin."
     ],
     "steps": [
-      "Mesajı yazın. Araç çubuğu kalın, italik, başlık, liste, alıntı ve bağlantı ekler.",
+      "Mesajı yazın. Araç çubuğu kalın, italik, başlık, liste, alıntı ve bağlantı ekler. Telefon uygulamalarında, e-postayı biçimlendirme olmadan, tam yazdığınız gibi göndermek için <strong>Düz metin</strong>’e dokunun.",
       "Bir resim için <strong>Ekle</strong> › <strong>Resim</strong> seçin, ardından <strong>Bu bilgisayar</strong> ya da <strong>Belgeler</strong> seçeneğini belirleyin. Eklenen resmi seçerek <strong>Bağlantı ekle</strong> ya da <strong>Resmi açıklayın</strong> seçeneğini kullanın.",
       "Bir video için <strong>Ekle</strong> › <strong>Video</strong> seçin, ardından <strong>Bağlantı yapıştır</strong> ya da <strong>Belgeler</strong> seçeneğini belirleyin. Nessie bir kare görüntü alamazsa bir resim seçin. Alıcı, videoyu açmak için resimdeki oynat düğmesine basar.",
       "Bir belge için <strong>Ekle</strong> › <strong>Belge</strong> seçin ve <strong>Belgeler</strong> içinden belgeyi seçin. E-posta, alıcının açabileceği bir kart gösterir.",

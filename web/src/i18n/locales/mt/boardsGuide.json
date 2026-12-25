@@ -93,7 +93,6 @@
       "Agħżel <strong>Oħloq biljett</strong>. Il-biljett jidher fl-ewwel kolonna tal-bord."
     ],
     "after": [
-      "Fuq iPhone jew iPad, waħħal ritratt tal-iskrin fid-deskrizzjoni jew agħżel ritratt mil-librerija tar-ritratti.",
       "Jekk tagħlaq id-djalogu qabel ma toħloq il-biljett, l-abbozz tiegħek jinżamm għall-ħin li jmiss."
     ]
   },
@@ -125,7 +124,7 @@
     ],
     "items": [
       "<strong>Kummenti</strong>: ikteb fil-kaxxa fil-qiegħ u agħżel <strong>Ippubblika</strong>. <strong>Ehmeż</strong> iżid fajl, jew bħala dokument jew bħala attachment. Il-kummenti tiegħek stess jistgħu jiġu editjati jew imħassra mill-menu tagħhom.",
-      "<strong>Fajls mehmuża</strong>: <strong>Tella’ fajl</strong>, jew waqqa’ fajls fuq il-lista. Jekk tneħħi fajl, jiġi mmarkat bħala mneħħi, bl-isem tiegħek u raġuni fakultattiva; jibqa’ jista’ jinżel.",
+      "<strong>Fajls mehmuża</strong>: <strong>Tella’ fajl</strong>, jew waqqa’ fajls fuq il-lista. Jekk tneħħi fajl, jiġi mmarkat bħala mneħħi, bl-isem tiegħek u raġuni fakultattiva; jibqa’ jista’ jinżel. Agħżel fajl biex tarah minn qabel; l-awdjo u l-vidjow jindaqqu hemmhekk stess.",
       "<strong>Dokumenti</strong>: torbot dokument jew folder mid-Docs tal-proġett, ittella’ fajl, jew ibda <strong>Nota ġdida</strong> jew <strong>Spreadsheet ġdid</strong> li jappartjenu għall-biljett. Agħżel dokument marbut biex jinfetaħ fid-Documents, fejn fajl jista’ jitniżżel. Kull dokument marbut imbagħad jelenka l-biljett taħt <strong>Biljetti marbutin</strong>.",
       "<strong>Tikketti</strong>: agħżel dawk eżistenti, jew ikteb isem ġdid u oħloqu. <strong>Immaniġġa t-tikketti…</strong> jiftaħ l-issettjar tat-tikketti tal-bord.",
       "<strong>Attività</strong>: it-tielet tab tat-tiket telenka x'inbidel fuqu u min biddlu, l-aktar riċenti l-ewwel, sakemm it-tiket jeżisti. Jekk bidla tsemmi xi ħaġa li m'għadekx tista' tiftaħ, il-lista tieqaf hemm u tgħid hekk."

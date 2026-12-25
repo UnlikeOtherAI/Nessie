@@ -2,6 +2,7 @@ import NessieUI
 import SwiftUI
 
 struct PayrollPeople: View {
+  @Environment(\.financeLeave) private var leave
   let scope: PayrollScope
   @State private var search = ""
   @State private var showing = false
@@ -63,7 +64,9 @@ struct PayrollPeople: View {
     NessieSection(payName(person)) { scope.link("people", peopleRoot) }
     PayrollInbox(scope: scope, person: person.id)
     NessieTabStrip(selection: Binding(get: { tab }, set: {
-      if $0 != tab { scope.open(financePath(path, ["tab": $0])) }
+      let next = $0
+      let move = { if next != tab { scope.open(financePath(path, ["tab": next])) } }
+      if let leave { leave.go(move) } else { move() }
     }), tabs: ["contract", "tax"].map { NessieTab($0, payrollCopy($0)) })
     if tab == "tax" {
       PayrollFacts(scope: scope, person: person)
@@ -102,7 +105,7 @@ private struct PayrollAddPerson: View {
         }.disabled(!rows.contains { $0.id == employer } || !validSetupText(number, limit: 64) || !validSetupText(name))
       }
       scope.link("people", peopleRoot)
-    }
+    }.financeUnsaved(!number.isEmpty || !name.isEmpty || !member.isEmpty)
   }
 }
 
@@ -131,6 +134,7 @@ private struct PayrollIdentity: View {
           .disabled(value == original || !validSetupText(value, required: !member)
                     || (!original.isEmpty && !validSetupText(reason, limit: 250)))
         NessieButton(payrollCopy("cancel")) { editing = false }
+          .financeUnsaved(input != original || !reason.isEmpty)
       } else {
         if member, !original.isEmpty {
           PayrollMember(scope: scope, selection: .constant(original), picking: false)

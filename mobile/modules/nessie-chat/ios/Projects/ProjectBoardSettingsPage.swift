@@ -1,197 +1,65 @@
 import NessieUI
 import SwiftUI
 
-/// `/projects/:projectId/boards/:boardId/settings` — Native board settings (General, Columns, Labels, Types, Watchers).
+/// `/projects/:projectId/boards/:boardId/settings` — the board's name, icon and removal, its columns,
+/// labels, types and watchers, and the teams it is shared with. An archived board shows what it holds.
 struct ProjectBoardSettingsPage: View {
-  let api: ChatAPI
-  let projectID: String
-  let boardID: String
-  let initialTab: String
   let navigate: (String) -> Void
-
+  @StateObject private var store: BoardSettingsStore
   @State private var tab: String
-  @State private var phase: NessieLoadPhase<BoardConfigData> = .loading
-  @State private var boardName = ""
-  @State private var newColumnName = ""
-  @State private var newLabelName = ""
-  @State private var saving = false
-  @State private var toast: NessieToast?
-  @State private var revision = 0
 
-  struct BoardConfigData {
-    let board: ChatValue
-    let labels: [ChatValue]
-    let types: [ChatValue]
-    let watchers: [ChatValue]
-  }
+  private let source: String
+  private let provider: String
 
-  init(api: ChatAPI, projectID: String, boardID: String, initialTab: String, navigate: @escaping (String) -> Void) {
-    self.api = api
-    self.projectID = projectID
-    self.boardID = boardID
-    self.initialTab = initialTab
+  /// `source` opens one connected source and `connect` offers one tool, as the web's address does.
+  init(
+    api: ChatAPI, projectID: String, boardID: String, query: [String: String],
+    navigate: @escaping (String) -> Void
+  ) {
     self.navigate = navigate
-    _tab = State(initialValue: initialTab)
+    source = query["source"] ?? ""
+    provider = query["connect"] ?? ""
+    _store = StateObject(wrappedValue: BoardSettingsStore(api: api, projectID: projectID, boardID: boardID))
+    _tab = State(initialValue: query["tab"] ?? "general")
   }
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: reload) {
-      NessieTabStrip(selection: $tab, tabs: [
-        NessieTab("general", projectsText("boardSettings.general")),
-        NessieTab("columns", projectsText("boardSettings.columns")),
-        NessieTab("labels", projectsText("boardSettings.labels")),
-        NessieTab("types", projectsText("taskTypes.title")),
-        NessieTab("watchers", projectsText("boardSettings.watchers"))
-      ])
-      NessieLoadState(phase, skeleton: .detail, retry: { revision += 1 }, content: { data in
-        switch tab {
-        case "columns": columnsTab(data.board)
-        case "labels": labelsTab(data.labels)
-        case "types": typesTab(data.types)
-        case "watchers": watchersTab(data.watchers)
-        default: generalTab()
+    NessieScreen(surface: .grouped, onRefresh: refresh) {
+      NessieLoadState(store.phase, skeleton: .detail, retry: { Task { await refresh() } }, content: { loaded in
+        if loaded.archived {
+          BoardArchivedSection(store: store, loaded: loaded, navigate: navigate)
+        } else {
+          tabs(guest: loaded.guest)
+          switch loaded.guest && tab == "sharing" ? "general" : tab {
+          case "columns": BoardColumnsTab(store: store, loaded: loaded)
+          case "labels": BoardLabelsTab(store: store, loaded: loaded)
+          case "types": BoardTypesTab(store: store, loaded: loaded)
+          case "watchers": BoardWatchersTab(store: store, loaded: loaded)
+          case "sources":
+            BoardSourcesTab(store: store, loaded: loaded, provider: provider, initialSource: source)
+          case "sharing": BoardSharingTab(store: store)
+          default: BoardGeneralTab(store: store, loaded: loaded, navigate: navigate)
+          }
         }
       })
     }
     .navigationTitle(projectsText("boardSettings.title"))
-    .nessieToast($toast)
-    .task(id: revision) { await reload() }
+    .nessieToast($store.toast)
+    .task(id: store.revision) { await store.load() }
   }
 
-  @ViewBuilder private func generalTab() -> some View {
-    NessieFormField(projectsText("boardSettings.boardName"), isRequired: true) {
-      NessieTextField(projectsText("boardSettings.boardName"), text: $boardName)
-    }
-    .nessiePageMargin()
-    NessieButton(projectsText("common.save"), variant: .primary, fullWidth: true, isLoading: saving) {
-      Task { await saveBoardName() }
-    }
-    .nessiePageMargin()
+  private func tabs(guest: Bool) -> some View {
+    let every = [
+      NessieTab("general", projectsText("boardSettings.general")),
+      NessieTab("columns", projectsText("boardSettings.columns")),
+      NessieTab("watchers", projectsText("boardSettings.watchers")),
+      NessieTab("labels", projectsText("boardSettings.labels")),
+      NessieTab("types", projectsText("taskTypes.title")),
+      NessieTab("sources", projectsText("projectSettings.sectionLabels.sources")),
+      NessieTab("sharing", projectsText("boardSharing.title"))
+    ]
+    return NessieTabStrip(selection: $tab, tabs: guest ? Array(every.dropLast()) : every)
   }
 
-  @ViewBuilder private func columnsTab(_ board: ChatValue) -> some View {
-    NessieSection(projectsText("boardSettings.columns")) {
-      ForEach(board["columns"].items, id: \.id) { col in
-        NessieListRow(
-          projectsColumnName(col),
-          subtitle: col["category"].text,
-          leading: .icon(.columns)
-        )
-      }
-      HStack(spacing: NessieSpace.s8) {
-        NessieTextField(projectsText("boardSettings.newColumnNamePlaceholder"), text: $newColumnName)
-        NessieButton(projectsText("common.add"), size: .compact) { Task { await addColumn() } }
-          .disabled(newColumnName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-      }
-      .padding(.horizontal, NessieSpace.s16)
-      .padding(.vertical, NessieSpace.s8)
-    }
-  }
-
-  @ViewBuilder private func labelsTab(_ labels: [ChatValue]) -> some View {
-    NessieSection(projectsText("boardSettings.labels")) {
-      if labels.isEmpty {
-        NessieEmptyState(projectsText("labelSettings.empty"), icon: .bookmark)
-      } else {
-        ForEach(labels, id: \.id) { label in
-          NessieListRow(label["name"].text, leading: .dot(.accent))
-        }
-      }
-      HStack(spacing: NessieSpace.s8) {
-        NessieTextField(projectsText("labelSettings.labelNamePlaceholder"), text: $newLabelName)
-        NessieButton(projectsText("common.add"), size: .compact) { Task { await addLabel() } }
-          .disabled(newLabelName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-      }
-      .padding(.horizontal, NessieSpace.s16)
-      .padding(.vertical, NessieSpace.s8)
-    }
-  }
-
-  @ViewBuilder private func typesTab(_ types: [ChatValue]) -> some View {
-    NessieSection(projectsText("taskTypes.title")) {
-      ForEach(types, id: \.id) { item in
-        NessieListRow(
-          item["name"].text,
-          subtitle: item["role"].text,
-          leading: .icon(.shapes)
-        )
-      }
-    }
-  }
-
-  @ViewBuilder private func watchersTab(_ watchers: [ChatValue]) -> some View {
-    NessieSection(projectsText("boardSettings.watchers")) {
-      if watchers.isEmpty {
-        NessieEmptyState(projectsText("common.pagination.empty"), icon: .eye)
-      } else {
-        ForEach(watchers, id: \.self) { watcher in
-          NessieListRow(
-            watcher["displayName"].text.isEmpty ? watcher["userId"].text : watcher["displayName"].text,
-            leading: .icon(.person)
-          )
-        }
-      }
-    }
-  }
-
-  @MainActor private func reload() async {
-    if case .loaded = phase {} else { phase = .loading }
-    do {
-      let pSeg = ClientsLink.segment(projectID)
-      let bSeg = ClientsLink.segment(boardID)
-      async let boardsReq = api.get("/api/v1/tasks/projects/" + pSeg + "/boards")
-      async let labelsReq = try? api.get("/api/v1/tasks/projects/" + pSeg + "/boards/" + bSeg + "/labels")
-      async let typesReq = try? api.get("/api/v1/tasks/projects/" + pSeg + "/boards/" + bSeg + "/types")
-      async let watchReq = try? api.get("/api/v1/tasks/projects/" + pSeg + "/boards/" + bSeg + "/watchers")
-      let boards = try await boardsReq.items
-      guard let board = boards.first(where: { $0.id == boardID }) else {
-        phase = .failed(projectsText("boardSettings.loadError"))
-        return
-      }
-      let labels = await labelsReq?.items ?? []
-      let types = await typesReq?.items ?? []
-      let watchers = await watchReq?.items ?? []
-      guard !Task.isCancelled, api.isActive else { return }
-      boardName = board["name"].text
-      phase = .loaded(BoardConfigData(board: board, labels: labels, types: types, watchers: watchers))
-    } catch {
-      guard !Task.isCancelled, api.isActive else { return }
-      phase = .failed(projectsText("boardSettings.loadError"))
-    }
-  }
-
-  private func saveBoardName() async {
-    let trimmed = boardName.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !trimmed.isEmpty, !saving else { return }
-    saving = true
-    defer { saving = false }
-    do {
-      let path = "/api/v1/tasks/projects/" + ClientsLink.segment(projectID) + "/boards/" + ClientsLink.segment(boardID)
-      _ = try await api.get(path, "PATCH", ["name": trimmed])
-      toast = NessieToast(projectsText("boardSettings.saved"))
-      revision += 1
-    } catch {
-      toast = NessieToast(projectsText("boardSettings.saveError"))
-    }
-  }
-
-  private func addColumn() async {
-    let trimmed = newColumnName.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !trimmed.isEmpty else { return }
-    newColumnName = ""
-    let path = "/api/v1/tasks/projects/" + ClientsLink.segment(projectID)
-      + "/boards/" + ClientsLink.segment(boardID) + "/columns"
-    _ = try? await api.get(path, "POST", ["name": trimmed, "category": "todo"])
-    revision += 1
-  }
-
-  private func addLabel() async {
-    let trimmed = newLabelName.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !trimmed.isEmpty else { return }
-    newLabelName = ""
-    let path = "/api/v1/tasks/projects/" + ClientsLink.segment(projectID)
-      + "/boards/" + ClientsLink.segment(boardID) + "/labels"
-    _ = try? await api.get(path, "POST", ["name": trimmed])
-    revision += 1
-  }
+  private func refresh() async { store.revision += 1 }
 }

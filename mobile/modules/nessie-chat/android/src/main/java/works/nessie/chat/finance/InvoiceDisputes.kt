@@ -69,7 +69,7 @@ internal class InvoiceDisputes(val read: IssuedRead, val invoice: JSONObject, va
 
     fun parts(): List<DisputePart> = buildList {
         val inputs = invoice.obj("content").rows("lines").associateBy { it.text("lineId") }
-        for (row in invoice.obj("calculation").rows("lines")) {
+        for ((position, row) in invoice.obj("calculation").rows("lines").withIndex()) {
             val line = inputs[row.text("lineId")] ?: JSONObject()
             val rates = line.draftAt("tax.value").rows("components")
             val net = JSONObject().put("amount", row.text("netAmount"))
@@ -81,7 +81,7 @@ internal class InvoiceDisputes(val read: IssuedRead, val invoice: JSONObject, va
                 if (maximum.signum() <= 0) continue
                 val spec = JSONObject().put("kind", if (id.isEmpty()) "net" else "tax")
                     .put("lineId", row.text("lineId")).put("componentId", id).put("money", money)
-                val name = line.obj("description").text("value").ifEmpty { row.text("lineId") }
+                val name = line.obj("description").text("value").ifEmpty { (position + 1).toString() }
                 val tax = if (rate.isEmpty()) "taxPartWithoutRate" else "taxPart"
                 val label = session.dispute(if (id.isEmpty()) "netPart" else tax,
                     "line" to name, "rate" to rate, "amount" to financeAmount(money, session.copy.locale))

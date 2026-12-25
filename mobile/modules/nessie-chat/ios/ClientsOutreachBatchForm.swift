@@ -30,7 +30,7 @@ struct ReachBatchForm: View {
     new ? rights.creators.first { $0.id == endpoint }?["provider"].text ?? "" : batch["channel"].text
   }
   var choices: [ChatValue] {
-    templates.filter { $0["variants"].items.contains {
+    templates.filter { ($0["archivedAt"].text.isEmpty || $0.id == template) && $0["variants"].items.contains {
       $0["channel"].text == channel && (channel != "whatsapp" || $0["approvalState"].text == "approved")
     } }
   }
@@ -39,7 +39,7 @@ struct ReachBatchForm: View {
       return templates.first { $0.id == template }?["mergeFields"].items
         .filter { $0["source"].text == "custom" }.map { $0["key"].text } ?? []
     }
-    let text = subject + "\n" + words
+    let text = reachNormalizeTokens(subject + "\n" + words)
     let pattern = #"\{\{\s*([a-z][a-z0-9_]{0,39})\s*\}\}"#
     guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
     let matches = regex.matches(in: text, range: NSRange(text.startIndex..., in: text))
@@ -50,19 +50,29 @@ struct ReachBatchForm: View {
     !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !endpoint.isEmpty
       && (!list.isEmpty || (!new && batch["audience"]["kind"].text != "list"))
       && ((!template.isEmpty && choices.contains { $0.id == template }) ||
-        (channel != "whatsapp" && !words.isEmpty && (channel != "email" || !subject.isEmpty)))
+        (channel != "whatsapp" && !words.isEmpty && (channel != "email" || !subject.isEmpty)
+          && reachMessageFits(words, subject: subject, channel: channel)))
       && !language.isEmpty && (!later || date > Date())
+  }
+  private func hint(_ key: String) -> some View {
+    Text(reachText(key)).font(.footnote).foregroundStyle(.secondary)
   }
   var body: some View {
     Form {
       if !ready && error.isEmpty { ProgressView() }
       if ready {
         TextField(reachText("r.new.name"), text: $name)
-        if new {
+        if new { hint("r.new.nameHelp") }
+        if new && rights.creators.isEmpty {
+          Text(reachText("r.new.noChannel"))
+          Button(reachText("r.new.noChannelLink")) { navigate("/comms/accounts") }
+        }
+        if new && !rights.creators.isEmpty {
           Picker(reachText("r.new.channel"), selection: $endpoint) {
             ForEach(rights.creators, id: \.id) { Text($0.label + " · " + $0["address"].text).tag($0.id) }
           }.onChange(of: endpoint) { _ in template = "" }
-        } else { LabeledContent(reachText("r.setup.channel"), value: batch["endpoint"].label) }
+          hint("r.new.channelHelp")
+        } else if !new { LabeledContent(reachText("r.setup.channel"), value: batch["endpoint"].label) }
         Picker(reachText("r.new.list"), selection: $list) {
           let audience = batch["audience"]
           let named = audience["kind"].text == "records"
@@ -70,8 +80,13 @@ struct ReachBatchForm: View {
             ? reachText(named ? "r.setup.namedRecords" : "r.setup.namedAddresses",
               ["count": String(audience[named ? "refs" : "items"].items.count)])
             : reachText("r.new.chooseList")).tag("")
-          ForEach(lists, id: \.id) { Text($0.label).tag($0.id) }
+          ForEach(lists, id: \.id) {
+            Text(reachText("r.new.listOption", ["name": $0.label, "people": String($0["count"].count)])).tag($0.id)
+          }
         }
+        if let chosen = lists.first(where: { $0.id == list }) {
+          Text(reachCount("r.setup.listCount", chosen["count"].count)).font(.footnote).foregroundStyle(.secondary)
+        } else if new { hint("r.new.listHelp") }
         ReachPurpose(value: $purpose)
         Picker(reachText("r.message.template"), selection: $template) {
           Text(reachText(channel == "whatsapp" ? "r.message.chooseTemplate" : "r.message.ownWords")).tag("")
@@ -83,6 +98,7 @@ struct ReachBatchForm: View {
             ReachRichEditor(words: $words, title: reachText("r.message.body"))
             ReachMedia(api: api, words: $words)
           } else { TextField(reachText("r.message.body"), text: $words, axis: .vertical).lineLimit(3...12) }
+          ReachMessageNote(words: words, subject: channel == "email" ? subject : "", channel: channel)
         }
         if !keys.isEmpty {
           Section(reachText("r.setup.fields")) {
@@ -96,6 +112,7 @@ struct ReachBatchForm: View {
         ReachLanguage(title: reachText("r.setup.sourceLanguage"), value: $language)
         if channel != "whatsapp" {
           Toggle(reachText("r.setup.translate"), isOn: $translate)
+          hint("r.setup.translateHelp")
           Button(reachText("r.setup.translateLink")) { navigate("/comms/translation-settings") }
         }
         Toggle(reachText("r.setup.whenLater"), isOn: $later)
@@ -128,28 +145,33 @@ struct ReachBatchForm: View {
       if let scheduled = reachDate(batch["scheduledFor"].text) { date = scheduled; later = true }
       ready = true
       error = ""
-    } catch { self.error = error.localizedDescription }
+    } catch { self.error = reachRefusal(error, reachText("r.batch.loadFailed")) }
   }
   @MainActor private func save() async {
     guard valid && !busy else { return }
     busy = true
     defer { busy = false }
     var input: [String: Any] = ["name": name, "purpose": purpose, "sourceLanguage": language,
-      "translate": channel != "whatsapp" && translate, "fields": fields.filter { keys.contains($0.key) && !$0.value.isEmpty }]
+      "translate": channel != "whatsapp" && translate,
+      "fields": fields.filter { keys.contains($0.key) && !$0.value.isEmpty }]
     if !list.isEmpty { input["audience"] = ["kind": "list", "listId": list] }
     if new { input["endpointId"] = endpoint } else { input["expectedRevision"] = batch["revision"].count }
-    if later { input["scheduledFor"] = ISO8601DateFormatter().string(from: date) }
-    else if !new { input["scheduledFor"] = NSNull() }
-    if !template.isEmpty { input["templateId"] = template }
-    else {
-      input["body"] = words
-      if channel == "email" { input["subject"] = subject }
+    if later {
+      input["scheduledFor"] = ISO8601DateFormatter().string(from: date)
+    } else if !new {
+      input["scheduledFor"] = NSNull()
+    }
+    if !template.isEmpty {
+      input["templateId"] = template
+    } else {
+      input["body"] = reachNormalizeTokens(words)
+      if channel == "email" { input["subject"] = reachNormalizeTokens(subject) }
       if !new { input["templateId"] = NSNull() }
     }
     do {
       let path = reachRoot + "/batches" + (new ? "" : "/" + batch.id)
       saved(try await api.get(path, new ? "POST" : "PATCH", input))
-    } catch { self.error = error.localizedDescription }
+    } catch { self.error = reachRefusal(error, reachText(new ? "r.new.failed" : "r.errors.notSaved")) }
   }
 }
 

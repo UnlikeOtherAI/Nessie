@@ -146,7 +146,7 @@ struct ConversationCard: View {
   }
 
   private func preview(_ record: ChatValue) -> String {
-    [record["activeRun"]["progressLine"].text, record["lastMessagePreview"].text]
+    [record["activeRun"]["progressLine"].text, chatLastMessageLine(record)]
       .first { !$0.isEmpty } ?? L("Nothing said yet")
   }
 
@@ -183,59 +183,26 @@ struct DashboardCard: View {
   var body: some View {
     let id = card.metadata["dashboardPresentation"]["dashboardId"].text
     ChatCardResource(api: card.api, path: "/api/v1/integrations/dashboards/" + id) { dashboard in
-      ChatCardShell {
-        ChatCardDoorway(title: dashboard["title"].text, detail: L("Dashboard"), symbol: "chart.bar.xaxis") {
-          card.navigate(card.threadPath + "/dashboards/" + id)
+      let open = { card.navigate(card.threadPath + "/dashboards/" + id) }
+      VStack(alignment: .leading, spacing: 8) {
+        ChatCardShell {
+          ChatCardDoorway(title: dashboard["title"].text, detail: L("Dashboard"), symbol: "chart.bar.xaxis") {
+            open()
+          }
         }
+        DashboardPreview(
+          api: card.api, dashboardID: id, live: true, failure: dashboardsText("unavailableDashboard"),
+          open: open)
       }
     }
   }
 }
 
-/// A table the agent made or changed, read from the viewer's own access to it.
-struct TableCard: View {
-  @EnvironmentObject private var palette: ChatPalette
-  let card: ChatCardContext
-
-  var body: some View {
-    let pointer = card.metadata["tableRef"]
-    ChatCardResource(
-      api: card.api, path: "/api/v1/tables/" + pointer["tableId"].text, twin: card.twin
-    ) { detail in
-      let table = detail["table"]
-      let view = detail["views"].items.first { $0.id == pointer["viewId"].text && !$0.id.isEmpty }
-      ChatCardShell {
-        ChatCardDoorway(title: table["name"].text, detail: L("Open table"), symbol: "tablecells") {
-          let path = "/knowledge-base/tables/" + pointer["tableId"].text
-          card.navigate(view.map { path + "?view=" + chatCardQuery($0.id) } ?? path)
-        }
-        Text(String(format: L("Rows: %lld"), Int64(table["rowCount"].count))).font(.caption)
-          .foregroundStyle(palette.textMuted)
-        if let view, !view["name"].text.isEmpty {
-          Text(String(format: L("View: %@"), view["name"].text)).font(.caption)
-            .foregroundStyle(palette.textMuted)
-        }
-      }
-    }
-  }
-}
-
-/// A saved workflow an agent proposed. The diagram itself is the web presenter's.
-struct WorkflowPreviewCard: View {
-  let card: ChatCardContext
-
-  var body: some View {
-    ChatCardResource(
-      api: card.api, path: "/api/v1/workflows/" + card.metadata["workflowPreview"]["workflowTemplateId"].text
-    ) { workflow in
-      ChatCardShell {
-        ChatCardHeader(eyebrow: L("Workflow preview"), title: workflow["name"].text)
-        ChatCardDoorway(
-          title: L("Open"), symbol: "point.3.connected.trianglepath.dotted",
-          action: { card.navigate("/admin/automations?tab=workflows") })
-      }
-    }
-  }
+/// `outbox.card.<key>_one|_few|_other`, the web's forms for a count.
+private func outboxCardCount(_ key: String, _ count: Int) -> String {
+  let language = chatLocale().language.languageCode?.identifier ?? "en"
+  let form = count == 1 ? "_one" : language == "cs" && (2...4).contains(count) ? "_few" : "_other"
+  return L("outbox.card." + key + form).replacingOccurrences(of: "{{count}}", with: String(count))
 }
 
 /// The messages an agent prepared for the Outbox, counted for what this viewer may see.
@@ -248,14 +215,13 @@ struct OutboxCard: View {
     ChatCardResource(api: card.api, path: "/api/v1/comms/outbox/requests/" + id, twin: card.twin) { request in
       let counts = request["counts"]
       let needsReview = counts["to_review"].count
-      let lines = [
-        (L("To review: %lld"), needsReview), (L("Scheduled: %lld"), counts["scheduled"].count),
-        (L("With the agent: %lld"), counts["with_agent"].count), (L("Sent: %lld"), counts["sent"].count),
-        (L("Skipped: %lld"), counts["skipped"].count)
-      ].filter { $0.1 > 0 }.map { String(format: $0.0, Int64($0.1)) }
+      let views = [("to_review", "toReview"), ("scheduled", "scheduled"), ("with_agent", "withAgent"), ("sent", "sent"),
+        ("skipped", "skipped")].map { (name: $0.1, count: counts[$0.0].count) }
+      let lines = views.filter { $0.count > 0 }.map { outboxCardCount($0.name, $0.count) }
       ChatCardShell {
-        ChatCardHeader(eyebrow: L("Outbox"), title: request["title"].text)
-        Text(lines.isEmpty ? L("None of these messages are yours to review.") : lines.joined(separator: " · "))
+        ChatCardHeader(eyebrow: L("Outbox"), title: outboxCardCount("title", views.reduce(0) { $0 + $1.count })
+          .replacingOccurrences(of: "{{title}}", with: request["title"].text))
+        Text(lines.isEmpty ? L("outbox.card.nothingYet") : lines.joined(separator: " · "))
           .font(.caption).foregroundStyle(palette.textMuted)
         ChatCardLink(title: needsReview > 0 ? L("Review in the Outbox") : L("Open in the Outbox")) {
           card.navigate("/comms/outbox?request=" + chatCardQuery(id))

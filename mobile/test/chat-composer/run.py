@@ -7,6 +7,7 @@ SOURCES = [
     'ChatWire.swift',
     'ChatSecretScan.swift',
     'ChatDraftStore.swift',
+    'PersonStore.swift',
     'ChatDrafts.swift',
     'ChatMentions.swift',
     'ChatSendReconciliation.swift',
