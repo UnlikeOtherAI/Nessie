@@ -591,8 +591,15 @@ read opts in with its schema. The origin, person, organisation and team
 identify the store. A generation limits live writes to the current document.
 A single timer coalesces updates, with an immediate flush on page hide.
 The browser keeps up to 96 records within 2.5 million characters. Native
-`DevSnapshots` stores up to 128 records and 32 MiB in protected iOS cache
-files or Android private storage excluded from backups. All three discard
+`DevSnapshots` keeps a scoped, epoch-fenced in-memory cache alongside up to 128
+records and 32 MiB in protected iOS cache files or Android private storage
+excluded from backups. Screens paint synchronously from memory (and from
+`ChatReadCache` / `NativeReadCache` for eligible routes), coalesce concurrent
+in-flight reads, prefetch sibling sections in parallel (ticket placement,
+machine environments, single-machine monitor), and flush unchanged-skipped disk
+writes asynchronously. `GET /api/v1/executors/dev/machines/t3-sessions` emits a
+stateless weak `ETag` (`W/"t3l-..."`) after live authorization so unchanged
+polls answer `304 Not Modified` with an empty body. All three discard
 snapshots after 24 hours, except the list of T3 sessions. Missing or unreadable
 storage leaves live reads working.
 

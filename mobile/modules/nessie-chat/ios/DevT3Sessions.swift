@@ -17,11 +17,17 @@ struct DevFeatures<Content: View>: View {
   @State private var features: ChatValue = .null
 
   var body: some View {
-    content(features["otherSessions"].yes)
+    let path = devRoot + "/features"
+    let current = features != .null ? features : (DevSnapshots.shared.cachedSync(api, path) ?? .null)
+    content(current["otherSessions"].yes)
       .task(id: ClientsGrant(api)) {
-        let path = devRoot + "/features"
-        if let saved = await DevSnapshots.shared.read(api, path), !Task.isCancelled { features = saved }
-        if let answer = try? await DevSnapshots.shared.fetch(api, path), !Task.isCancelled { features = answer }
+        if features == .null, let saved = DevSnapshots.shared.cachedSync(api, path) { features = saved }
+        else if features == .null, let saved = await DevSnapshots.shared.read(api, path), !Task.isCancelled {
+          features = saved
+        }
+        if let answer = try? await DevSnapshots.shared.fetch(api, path, forceNetwork: false), !Task.isCancelled {
+          features = answer
+        }
       }
   }
 }

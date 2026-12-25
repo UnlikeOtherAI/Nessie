@@ -29,7 +29,10 @@ internal fun devT3Lists(session: PageSession, machine: String?, actions: PageAct
     val path = cardQuery("$DEV_API/machines/t3-sessions", "executorId" to machine.orEmpty())
     var revision by remember(session.route.owner) { mutableIntStateOf(0) }
     val read = devSnapshotRead(session, path, actions.version + revision) {
-        session.page(path)
+        val etag = DevSnapshots.etagFor(session, path)
+        val cached = DevSnapshots.cachedSync(session, path)
+        if (etag != null && cached != null) session.pageConditional(path, etag) ?: cached
+        else session.pageConditional(path, null) ?: session.page(path)
     }
     // The Work feed already refreshes these rows. Poll faster only until the first snapshot arrives.
     val waiting = read.value?.rows("data").orEmpty().any {
@@ -67,7 +70,7 @@ internal fun DevT3Rows(session: PageSession, read: Read<JSONObject>, actions: Pa
     if (read.failed) NessieErrorState(session.copy("dev.t3.loadError"), onRetry = actions::refresh,
         layout = NessieStateLayout.Inline)
     if (read.loading && read.value == null) NessieSpinner(label = session.copy("Loading…"))
-    val threads = devT3Threads(read.value)
+    val threads = remember(read.value) { devT3Threads(read.value) }
     if (threads.isEmpty()) read.value?.let {
         NessieText(session.dev(devT3Empty(it.rows("data"))), Modifier.padding(horizontal = NessieSpace.s16),
             color = NessieColorRole.InkMuted)
@@ -124,7 +127,9 @@ private fun DevSession(
 ) {
     val actions = rememberActions()
     val read = devRead(session, path, actions) { 10_000L }
-    val detail = read.value
+    var earlierDetail by remember(session.route.owner, path) { mutableStateOf<JSONObject?>(null) }
+    LaunchedEffect(read.value) { if (read.value != null) earlierDetail = null }
+    val detail = earlierDetail ?: read.value
     val current = detail?.obj("session")
     val run = detail?.rows("runs")?.lastOrNull {
         it.text("status") in setOf("preparing", "starting", "running", "waiting")
@@ -208,15 +213,16 @@ private fun DevSession(
         }
     }) {
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
-        DevReadResult(session, read, actions, "log.loadError") { data ->
+        val effectiveRead = if (earlierDetail != null) read.copy(value = earlierDetail) else read
+        DevReadResult(session, effectiveRead, actions, "log.loadError") { data ->
             val item = data.obj("session")
             val label = data.text("machineLabel")
             val environment = data.text("environmentId")
             val cursor = if (data.optBoolean("hasMoreHistory")) data.text("historyCursor") else ""
             val earlier = {
                 actions.submit("history", session.dev("log.loadError")) {
-                    DevSnapshots.earlier(context, session, path, cursor, environment)
-                    actions.refresh()
+                    val updated = DevSnapshots.earlier(context, session, path, cursor, environment)
+                    if (updated != null) earlierDetail = updated else actions.refresh()
                 }
             }
             val messages = data.rows("messages")

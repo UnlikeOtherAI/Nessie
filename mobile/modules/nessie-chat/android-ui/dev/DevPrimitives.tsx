@@ -17,6 +17,62 @@ export type Palette = Record<string, string>
 export type DevAction = (id: string, value?: string) => void
 type IconName = React.ComponentProps<typeof MaterialIcons>['name']
 
+type DevCacheEntry = { generation: string; value: unknown; storedAt: number }
+const DEV_CACHE_MAX = 128
+const DEV_FRESH_MS = 3_000
+const devMemoryCache = new Map<string, DevCacheEntry>()
+const devInFlight = new Map<string, Promise<unknown>>()
+
+const devCacheKey = (api: ChatSession, path: string) =>
+  `${api.origin}\u001f${api.userId}\u001f${api.organizationId}\u001f${api.teamId}\u001f${path}`
+
+const readDevMemory = (api: ChatSession, path: string | null): DevCacheEntry | undefined => {
+  if (!path) return undefined
+  const hit = devMemoryCache.get(devCacheKey(api, path))
+  if (!hit || hit.generation !== api.generation) return undefined
+  return hit
+}
+
+const writeDevMemory = (api: ChatSession, path: string, value: unknown): void => {
+  const key = devCacheKey(api, path)
+  devMemoryCache.delete(key)
+  devMemoryCache.set(key, { generation: api.generation, value, storedAt: Date.now() })
+  while (devMemoryCache.size > DEV_CACHE_MAX) {
+    const oldest = devMemoryCache.keys().next().value
+    if (oldest === undefined) break
+    devMemoryCache.delete(oldest)
+  }
+}
+
+const fetchDevDeduplicated = (api: ChatSession, path: string, forceNetwork: boolean): Promise<unknown> => {
+  const key = devCacheKey(api, path)
+  if (!forceNetwork) {
+    const fresh = readDevMemory(api, path)
+    if (fresh && Date.now() - fresh.storedAt < DEV_FRESH_MS) return Promise.resolve(fresh.value)
+  }
+  const existing = devInFlight.get(key)
+  if (existing) return existing
+  const pending = api.get(path, forceNetwork ? { cacheMode: 'force-network' } : undefined)
+    .then(value => {
+      writeDevMemory(api, path, value)
+      return value
+    })
+    .catch(problem => {
+      if (definitiveChatRefusal(problem)) devMemoryCache.delete(key)
+      throw problem
+    })
+    .finally(() => {
+      if (devInFlight.get(key) === pending) devInFlight.delete(key)
+    })
+  devInFlight.set(key, pending)
+  return pending
+}
+
+/** Kick off a read in parallel before a child section mounts so sibling sections avoid waterfalls. */
+export function prefetchDevRead(api: ChatSession, path: string): void {
+  void fetchDevDeduplicated(api, path, false).catch(() => undefined)
+}
+
 /**
  * One read a screen follows: it keeps what it has while the next answer is on
  * its way, and reads again on its own while the screen is in front. A failed
@@ -28,7 +84,10 @@ export function useDevRead(
   api: ChatSession, path: string | null, every: (value: unknown) => number | null = () => 10_000,
   clearOnAccessLoss = false,
 ) {
-  const [state, setState] = useState<{ path: string; value?: unknown; problem?: unknown }>()
+  const [state, setState] = useState<{ path: string; value?: unknown; problem?: unknown } | undefined>(() => {
+    const hit = readDevMemory(api, path)
+    return path && hit ? { path, value: hit.value } : undefined
+  })
   const [revision, setRevision] = useState(0)
   const foreground = useChatForeground()
   const wait = useRef(every)
@@ -37,10 +96,21 @@ export function useDevRead(
     if (!path || !foreground) return undefined
     let live = true
     let timer: ReturnType<typeof setTimeout> | undefined
+    const cached = readDevMemory(api, path)
+    if (cached) {
+      setState(current => current?.path === path && current.value !== undefined ? current : { path, value: cached.value })
+    } else {
+      void api.get(path, { cacheMode: 'cache-only' }).then(diskValue => {
+        if (!live || diskValue === undefined) return
+        writeDevMemory(api, path, diskValue)
+        setState(current => current?.path === path && current.value !== undefined ? current : { path, value: diskValue })
+      }).catch(() => undefined)
+    }
+    let forceNetwork = revision > 0
     const read = async () => {
       let next: number | null = 10_000
       try {
-        const value = await api.get(path)
+        const value = await fetchDevDeduplicated(api, path, forceNetwork)
         if (!live) return
         setState({ path, value })
         next = wait.current(value)
@@ -49,12 +119,14 @@ export function useDevRead(
         setState(current => current?.path === path && current.value !== undefined
           && !(clearOnAccessLoss && definitiveChatRefusal(problem)) ? current : { path, problem })
       }
+      forceNetwork = true
       if (live && next !== null) timer = setTimeout(() => { void read() }, next)
     }
     void read()
     return () => { live = false; clearTimeout(timer) }
   }, [api, path, foreground, revision, clearOnAccessLoss])
-  const current = state?.path === path ? state : undefined
+  const current = state?.path === path ? state : (path && readDevMemory(api, path)
+    ? { path, value: readDevMemory(api, path)!.value } : undefined)
   return {
     value: current?.value, problem: current?.problem, loaded: current !== undefined,
     reload: () => setRevision(count => count + 1),

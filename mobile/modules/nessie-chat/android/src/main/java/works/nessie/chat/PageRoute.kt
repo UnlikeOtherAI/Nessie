@@ -189,6 +189,14 @@ internal class PageSession(
         return withContext(Dispatchers.Default) { if (wire.isBlank()) JSONObject() else JSONObject(wire) }
     }
 
+    suspend fun pageConditional(path: String, ifNoneMatch: String?): JSONObject? {
+        val options = mutableMapOf("kind" to "json", "path" to path, "method" to "GET", "trackEtag" to "1")
+        if (!ifNoneMatch.isNullOrEmpty()) options["ifNoneMatch"] = ifNoneMatch
+        val wire = perform(options)
+        if (wire == NativeDeltaHttp.NOT_MODIFIED_SENTINEL) return null
+        return withContext(Dispatchers.Default) { if (wire.isBlank()) JSONObject() else JSONObject(wire) }
+    }
+
     suspend fun page(path: String, body: JSONObject? = null) =
         exchange(path, if (body == null) "GET" else "POST", body)
     suspend fun get(path: String) = page(path).getJSONObject("data")

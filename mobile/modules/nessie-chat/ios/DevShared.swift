@@ -24,15 +24,34 @@ func devWord(_ group: String, _ code: String) -> String {
 }
 
 enum DevTime {
+  private static let lock = NSLock()
+  private static var relativeFormatters: [String: RelativeDateTimeFormatter] = [:]
+  private static let isoFormatter: ISO8601DateFormatter = {
+    let format = ISO8601DateFormatter()
+    format.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+    return format
+  }()
+
   static func date(_ raw: String) -> Date? { workDate(raw) }
 
   /// "5 minutes ago", as the lists say when something last changed.
   static func relative(_ raw: String) -> String {
     guard let date = date(raw) else { return "" }
-    let format = RelativeDateTimeFormatter()
-    format.locale = chatLocale()
-    format.unitsStyle = .short
-    return format.localizedString(for: min(date, Date()), relativeTo: Date())
+    let locale = chatLocale()
+    return lock.withLock {
+      let format: RelativeDateTimeFormatter
+      if let cached = relativeFormatters[locale.identifier] {
+        format = cached
+      } else {
+        let created = RelativeDateTimeFormatter()
+        created.locale = locale
+        created.unitsStyle = .short
+        relativeFormatters[locale.identifier] = created
+        format = created
+      }
+      let now = Date()
+      return format.localizedString(for: min(date, now), relativeTo: now)
+    }
   }
 
   static func dateTime(_ raw: String) -> String {
@@ -47,9 +66,7 @@ enum DevTime {
   }
 
   static func stamp(_ date: Date) -> String {
-    let format = ISO8601DateFormatter()
-    format.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-    return format.string(from: date)
+    lock.withLock { isoFormatter.string(from: date) }
   }
 }
 
@@ -215,9 +232,12 @@ struct DevRead<Content: View>: View {
 
   var body: some View {
     let key = ClientsReadKey(grant: ClientsGrant(api), query: ["path": path, "cacheOnly": String(cacheOnly)])
+    let resolved: Result<ChatValue, Error>? = result?.key == key
+      ? result?.value
+      : DevSnapshots.shared.cachedSync(api, path).map(Result.success)
     Group {
-      if let result, result.key == key {
-        switch result.value {
+      if let resolved {
+        switch resolved {
         case .success(let value): content(value)
         case .failure:
           VStack(alignment: .leading, spacing: 8) {
@@ -231,15 +251,20 @@ struct DevRead<Content: View>: View {
     }
     .task(id: DevReadTask(key: key, visible: visible && phase == .active, attempt: attempt, revision: revision)) {
       guard visible, phase == .active else { return }
-      if result?.key != key, let cached = await DevSnapshots.shared.read(api, path),
+      if result?.key != key, let cached = DevSnapshots.shared.cachedSync(api, path) {
+        result = (key, .success(cached))
+      } else if result?.key != key, let cached = await DevSnapshots.shared.read(api, path),
         !Task.isCancelled, api.isActive {
         result = (key, .success(cached))
       }
       guard !cacheOnly else { return }
+      var forceNetwork = revision > 0 || attempt > 0
       while !Task.isCancelled {
         var wait: Duration? = .seconds(10)
         do {
-          let value = try await DevSnapshots.shared.fetch(api, path, request: request)
+          let value = try await DevSnapshots.shared.fetch(
+            api, path, forceNetwork: forceNetwork, request: request
+          )
           try Task.checkCancellation()
           guard api.isActive else { return }
           result = (key, .success(value))
@@ -252,6 +277,7 @@ struct DevRead<Content: View>: View {
             result = (key, .success(value.devDisplay))
           } else { result = (key, .failure(error)) }
         }
+        forceNetwork = true
         guard let wait else { return }
         try? await Task.sleep(for: wait)
       }

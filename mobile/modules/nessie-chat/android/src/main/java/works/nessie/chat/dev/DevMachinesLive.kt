@@ -110,6 +110,12 @@ private fun DevMachineTabs(session: PageSession, machine: String?, view: String)
 internal fun DevMonitor(session: PageSession, machine: String?) {
     val actions = rememberActions()
     val view = session.uri.getQueryParameter("view") ?: "monitor"
+    val context = LocalContext.current
+    LaunchedEffect(session.route.owner, machine, view) {
+        if (machine != null && view != "sessions") {
+            DevSnapshots.prefetch(context, session, this, "/api/v1/executors/${segment(machine)}/monitor")
+        }
+    }
     DevScreen(session, session.dev(if (view == "sessions") "native.machine.sessions" else "machines.view.monitor"), actions) {
         DevMachineTabs(session, machine, view)
         if (view == "sessions" && machine != null) {

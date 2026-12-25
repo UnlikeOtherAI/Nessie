@@ -69,6 +69,14 @@ dbTest('Dev HTTP settings, timed pause, resume and placement retain board and te
     } })
     const listing = await app.inject({ url: '/api/v1/executors/dev/machines/t3-sessions?executorId=' + world.executorId })
     assert.equal(listing.statusCode, 200, listing.body)
+    const listingEtag = String(listing.headers.etag ?? '')
+    assert.match(listingEtag, /^W\/"t3l-[0-9a-f]{64}"$/)
+    const unchanged = await app.inject({
+      url: '/api/v1/executors/dev/machines/t3-sessions?executorId=' + world.executorId,
+      headers: { 'if-none-match': listingEtag },
+    })
+    assert.equal(unchanged.statusCode, 304)
+    assert.equal(unchanged.body, '')
     const listed = listing.json().data[0].snapshot.rows.find((row: { id: string }) => row.id === 'archived-thread')
     for (const [key, value] of Object.entries(organizeState)) assert.deepEqual(listed[key], value)
     const organize = () => app.inject({ url: url + '/t3-sessions/local-thread/organize', method: 'POST',
@@ -79,6 +87,12 @@ dbTest('Dev HTTP settings, timed pause, resume and placement retain board and te
       digest: executorCommandDigest(withoutGroups),
       ciphertext: encryptExecutorCommandJson(deps.encryptionKeyRing, { key: feed.key, snapshot: withoutGroups }),
     } })
+    const updatedListing = await app.inject({
+      url: '/api/v1/executors/dev/machines/t3-sessions?executorId=' + world.executorId,
+      headers: { 'if-none-match': listingEtag },
+    })
+    assert.equal(updatedListing.statusCode, 200)
+    assert.notEqual(String(updatedListing.headers.etag ?? ''), listingEtag)
     assert.deepEqual((await organize()).json().data, { ok: false, code: 'groups_unsupported' })
 
     // Drive the same signed heartbeat that delivers commands to a paired computer.
@@ -326,3 +340,74 @@ async function waitForOrganize(prisma: ReturnType<typeof leaseTestPrisma>, execu
   }
   assert.fail('No organization command was queued')
 }
+
+dbTest('Dev machines read batches DB queries in O(1) across multiple machines', async () => {
+  const prisma = leaseTestPrisma()
+  const world = await seedLeaseWorld(prisma, { scope: 'private' })
+  const extraIds: string[] = []
+  const app = Fastify()
+  const actor = world.adminContext
+  const teamId = actor.tenant.teamId!
+  const deps = { prisma, encryptionKeyRing: 'dev-batch-fixture',
+    requireActorContext: () => actor, requireUserActor: () => actor.actor.actorType === 'user',
+    taskVisibilityFor: () => ({ accessibleProjectIds: [], actorUserId: actor.actor.actorId,
+      includePublicProjects: true, teamId }),
+    personDisplays: { resolve: async () => [{ userId: world.adminId, displayName: 'Fixture owner' }] },
+  } as unknown as RouteDeps
+  try {
+    await prisma.teamMember.create({ data: { teamId, userId: world.adminId, role: 'owner' } })
+    registerDevMachineRoutes(app, deps)
+    const countQueries = async (run: () => Promise<void>) => {
+      let queries = 0
+      const origQuery = prisma.$queryRaw.bind(prisma)
+      const ext = prisma.$extends({
+        query: {
+          $allModels: {
+            async $allOperations({ args, query }) {
+              queries++
+              return query(args)
+            },
+          },
+        },
+      })
+      ;(deps as { prisma: unknown }).prisma = ext
+      const origExtQueryRaw = (ext as unknown as { $queryRaw: typeof origQuery }).$queryRaw.bind(ext)
+      ;(ext as unknown as { $queryRaw: typeof origQuery }).$queryRaw = ((...args: Parameters<typeof origQuery>) => {
+        queries++
+        return origExtQueryRaw(...args)
+      }) as typeof origQuery
+      try { await run() } finally { (deps as { prisma: unknown }).prisma = prisma }
+      return queries
+    }
+    const q1 = await countQueries(async () => {
+      const res = await app.inject({ url: '/api/v1/executors/dev/machines' })
+      assert.equal(res.statusCode, 200, res.body)
+      assert.equal(res.json().data.machines.length, 1)
+    })
+    const now = new Date()
+    for (let i = 0; i < 7; i++) {
+      const created = await prisma.executor.create({ data: {
+        organizationId: world.organizationId,
+        pairingOwnerUserId: world.adminId,
+        pairingTeamId: teamId,
+        label: `Batched machine ${i + 1}`,
+        scopeKind: 'private',
+        status: 'online',
+        lastSeenAt: now,
+      } })
+      extraIds.push(created.id)
+    }
+    const q8 = await countQueries(async () => {
+      const res = await app.inject({ url: '/api/v1/executors/dev/machines' })
+      assert.equal(res.statusCode, 200, res.body)
+      assert.equal(res.json().data.machines.length, 8)
+    })
+    // Adding 7 more machines must NOT multiply DB round-trips linearly (previously +50+ queries).
+    assert.ok(q8 <= q1 + 4, `Expected O(1) batched queries across 8 machines: q1=${q1}, q8=${q8}`)
+  } finally {
+    await app.close()
+    if (extraIds.length) await prisma.executor.deleteMany({ where: { id: { in: extraIds } } })
+    await world.cleanup()
+    await prisma.$disconnect()
+  }
+})

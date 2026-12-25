@@ -61,6 +61,9 @@ struct DevMachinesPage: View {
       }
     }
     .refreshable { revision += 1 }
+    .task(id: ClientsGrant(api)) {
+      DevSnapshots.shared.prefetch(api, "/api/v1/executors/dev/environments")
+    }
     .navigationTitle(devText("machines.title"))
   }
 }

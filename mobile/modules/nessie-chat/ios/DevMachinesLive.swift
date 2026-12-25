@@ -57,6 +57,11 @@ struct DevMonitor: View {
       }
     }
     .navigationTitle(devText(view == "sessions" ? "native.machine.sessions" : "machines.view.monitor"))
+    .task(id: ClientsGrant(api)) {
+      if let machine, view != "sessions" {
+        DevSnapshots.shared.prefetch(api, "/api/v1/executors/" + ClientsLink.segment(machine) + "/monitor")
+      }
+    }
     .refreshable { revision += 1 }
   }
 

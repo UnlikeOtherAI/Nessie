@@ -10,7 +10,7 @@ struct DevT3SessionDetailPage: View {
   let navigate: (String) -> Void
   @Environment(\.scenePhase) private var phase
   @Environment(\.nativeClientsPageVisible) private var visible
-  @State private var detail = ChatValue.null
+  @State private var detail: ChatValue
   @State private var failed = false
   @State private var errorKey: String?
   @State private var busy = false
@@ -20,6 +20,16 @@ struct DevT3SessionDetailPage: View {
   @State private var selection: Choice?
   @State private var sent: [ChatValue] = []
   @State private var historyAnchor = DevHistoryAnchor()
+
+  init(api: ChatAPI, executorID: String, threadID: String, navigate: @escaping (String) -> Void) {
+    self.api = api
+    self.executorID = executorID
+    self.threadID = threadID
+    self.navigate = navigate
+    let initialPath = "/api/v1/executors/" + ClientsLink.segment(executorID)
+      + "/t3-sessions/" + ClientsLink.segment(threadID)
+    _detail = State(initialValue: DevSnapshots.shared.cachedSync(api, initialPath) ?? .null)
+  }
 
   private struct Choice: Hashable {
     let provider: String
@@ -73,10 +83,15 @@ struct DevT3SessionDetailPage: View {
     .navigationTitle(title)
     .task(id: visible && phase == .active ? revision : -1) {
       guard visible, phase == .active else { return }
-      if detail == .null, let saved = await DevSnapshots.shared.read(api, path), !Task.isCancelled { detail = saved }
+      if detail == .null, let saved = DevSnapshots.shared.cachedSync(api, path) {
+        detail = saved
+      } else if detail == .null, let saved = await DevSnapshots.shared.read(api, path), !Task.isCancelled {
+        detail = saved
+      }
+      var forceNetwork = revision > 0
       while api.isActive && !Task.isCancelled {
         do {
-          let data = try await DevSnapshots.shared.fetch(api, path)
+          let data = try await DevSnapshots.shared.fetch(api, path, forceNetwork: forceNetwork)
           try Task.checkCancellation()
           detail = data
           failed = false
@@ -88,6 +103,7 @@ struct DevT3SessionDetailPage: View {
           } else { detail = detail.devDisplay }
           failed = true
         }
+        forceNetwork = true
         try? await Task.sleep(for: .seconds(run == nil ? 8 : 3))
       }
     }

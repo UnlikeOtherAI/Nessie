@@ -52,6 +52,12 @@ class NativeReadCacheTest {
             cold.clearAllDisk()
             cold.flushDiskForTesting()
             assertNull(cold.record(scopeB, "/api/v1/messaging/channels"))
+
+            // Mutation tracking stays scoped per generation for DevSnapshots fresh-window invalidation
+            assertEquals(0L, cache.lastMutationMs("gen-a"))
+            cache.noteMutation("gen-a", 12_345L)
+            assertEquals(12_345L, cache.lastMutationMs("gen-a"))
+            assertEquals(0L, cache.lastMutationMs("gen-b"))
         } finally {
             root.deleteRecursively()
         }

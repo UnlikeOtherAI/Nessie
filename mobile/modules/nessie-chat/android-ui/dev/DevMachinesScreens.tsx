@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { FlatList, Linking, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 
@@ -13,7 +13,7 @@ import {
 } from './devModel'
 import {
   DevCell, DevChoiceRow, DevDoorway, DevIcon, DevLinkRow, DevNote, DevPill, DevScreen, DevSection, DevSegments,
-  devStyles, useDevLoadDemand, useDevRead, type DevAction, type Palette,
+  devStyles, prefetchDevRead, useDevLoadDemand, useDevRead, type DevAction, type Palette,
 } from './DevPrimitives'
 import { devMachinePath } from './devRoutes'
 import { devText, devWord } from './devStrings'
@@ -33,6 +33,9 @@ const osIcon = (os: string) =>
 export function AndroidDevMachines({ api, palette, action }: Props) {
   const t = (key: string, values?: Record<string, string>) => devText(palette, key, values)
   const theme = colors(palette)
+  useEffect(() => {
+    prefetchDevRead(api, '/api/v1/executors/dev/environments')
+  }, [api])
   const read = useDevRead(api, '/api/v1/executors/dev/machines')
   const machines = records(record(read.value).machines)
   useDevLoadDemand(api, machines.map(machine => text(machine.id)))

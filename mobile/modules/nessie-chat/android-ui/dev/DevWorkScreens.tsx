@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Linking, Text, View } from 'react-native'
 
 import type { ChatSession } from '../session'
@@ -10,7 +10,7 @@ import {
 } from './devModel'
 import {
   DevCell, DevChoiceRow, DevDoorway, DevLinkRow, DevNote, DevPill, DevScreen, DevSection, DevSegments, devStyles,
-  noticeTint, useDevRead, type DevAction, type Palette,
+  noticeTint, prefetchDevRead, useDevRead, type DevAction, type Palette,
 } from './DevPrimitives'
 import { devSessionLogPath, devTicketPath } from './devRoutes'
 import { devCount, devText, devWord, hasDevText } from './devStrings'
@@ -109,6 +109,9 @@ function SessionRow({ palette, session, child, open }: {
 export function AndroidDevTicket({ api, palette, action, taskId }: Props & { taskId: string }) {
   const t = (key: string, values?: Record<string, string>) => devText(palette, key, values)
   const theme = colors(palette)
+  useEffect(() => {
+    prefetchDevRead(api, '/api/v1/executors/dev/placement/' + encodeURIComponent(taskId))
+  }, [api, taskId])
   const ticket = useDevRead(api, '/api/v1/executors/dev/work/' + encodeURIComponent(taskId))
   const data = record(ticket.value)
   const sessions = records(data.sessions)

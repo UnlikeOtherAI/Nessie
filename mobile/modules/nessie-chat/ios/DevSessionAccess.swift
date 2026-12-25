@@ -45,8 +45,10 @@ struct DevSessionAccess: View {
 
   private func closable() async -> ChatValue? {
     let path = "/api/v1/executors/" + ClientsLink.segment(machine) + "/access"
-    guard let access = try? await api.get(path), access["executorId"].text == machine,
-      access["canManage"].yes, let list = try? await api.get(collection), list["canClose"].yes,
+    async let accessCall: ChatValue? = try? api.get(path)
+    async let listCall: ChatValue? = try? api.get(collection)
+    guard let access = await accessCall, access["executorId"].text == machine,
+      access["canManage"].yes, let list = await listCall, list["canClose"].yes,
       let row = list["sessions"].items.first(where: { $0["sessionId"].text == session }),
       row["origin"].text != "external", !["closed", "failed"].contains(row["status"].text),
       !row["ownerKey"].text.isEmpty, !Task.isCancelled, api.isActive else { return nil }
