@@ -21,7 +21,7 @@
       "A team mailbox to send from, connected under <strong>Admin</strong> › <strong>Email addresses</strong>. Replies go back to it.",
       "A contact list in your selected team. See <lists>Contacts and the CRM</lists>. Check that you can read the recipients and send from the mailbox before you schedule a campaign.",
       "Your postal address under <strong>Newsletter</strong> › <strong>Settings</strong> › <strong>Sending</strong>. It is printed in the footer of every email.",
-      "You can also manage sender addresses directly from Newsletter settings.",
+      "You can also manage sender addresses in <strong>Newsletter</strong> › <strong>Settings</strong>, under <strong>Sending</strong>.",
       "If no sender is available, connect a mailbox from the draft or signup form."
     ]
   },
@@ -198,14 +198,8 @@
   },
   "contact": {
     "title": "Take messages with a contact form",
-    "steps": [
-      "Go to <strong>Contacts</strong> › <strong>Contact forms</strong> and press <strong>New contact form</strong>.",
-      "Choose the list people join and the <strong>Language</strong>, then press <strong>Create form</strong>.",
-      "On the <strong>Form</strong> tab, set the <strong>Fields</strong> — email, name, phone, message, choices, tick boxes — and under <strong>Tell this mailbox</strong>, choose who gets an email for each message.",
-      "Copy the code from <strong>Add to your site</strong>, or share the link."
-    ],
-    "after": [
-      "Each message is kept on the <strong>Messages</strong> tab, and the person is matched to a record in your CRM or added as a new one. The marketing tick box is never required. Someone who ticks it gets a confirmation email, and campaigns reach them only after they confirm."
+    "text": [
+      "A contact form goes on your website or works as a link. Each message is kept, its sender is added to your CRM and the form’s list, and a team mailbox can be told. Find the forms under <strong>Clients</strong> › <strong>Contacts</strong> › <strong>Contact forms</strong>. <contactForms>Contact forms</contactForms> explains how to build one, add it to your site and read its messages."
     ]
   },
   "words": {
@@ -245,7 +239,21 @@
       "Anyone in the team can write and send to the team's lists, from a mailbox they may send from.",
       "Your own pictures come from one folder in Documents, which you choose under <strong>Settings</strong> › <strong>Pictures</strong>. Nessie's stock pictures need no folder.",
       "Buttons, links, the footer and text on a coloured band or card take a colour that can be read against what is behind them, unless you choose a colour yourself.",
-      "To stop bots on your forms, add Cloudflare Turnstile or hCaptcha under <strong>Settings</strong> › <strong>Spam protection</strong>."
+      "To add a bot check from your own provider to your forms, see <strong>Spam protection</strong> under <strong>Settings</strong>."
+    ]
+  },
+  "settings": {
+    "title": "Set up newsletter settings",
+    "text": [
+      "Open <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Settings</strong>. The settings apply to the selected team. New subscriber alerts are your own choice."
+    ],
+    "items": [
+      "<strong>Sending</strong>: under <strong>Addresses to send from</strong>, see the team mailboxes you can send from, or connect one. Enter your <strong>Postal address</strong>. It is printed in the footer of every email, as the law asks.",
+      "<strong>Pictures</strong>: press <strong>Choose a folder</strong>, pick a folder in Documents and press <strong>Use this folder</strong>. Uploads from the builder go there too.",
+      "<strong>Spam protection</strong>: forms already have built-in protection. To add Cloudflare Turnstile or hCaptcha, choose a <strong>Challenge provider</strong>, enter the <strong>Site key</strong> and <strong>Secret key</strong> from your own account and press <strong>Save protection</strong>. The secret is never shown again. For Turnstile, add every site the form goes on to the widget’s hostnames. Then turn on <strong>Managed challenge</strong> under <strong>Protection</strong> on each signup form that should ask it."
+    ],
+    "after": [
+      "The unsubscribe link in an email opens a page where the reader chooses <strong>This mailing list</strong> or every newsletter from your team, can say why, and presses <strong>Unsubscribe</strong>. It takes effect at once. The page then offers <strong>Subscribe again</strong> in case it was a mistake."
     ]
   }
 }
