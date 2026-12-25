@@ -86,6 +86,10 @@ Long names use the available leading space so Alerts, Focus and Account stay rea
 forwards the existing team-picker action to the shell. Its touch region stays
 inside the navigation bar, below the system status region.
 
+Other iPhone tab roots use the same team switcher, Alerts, Focus and account
+actions. Focus changes the signed-in person's existing setting. Finance
+Overview opens from the Finance list, so Back returns to that list.
+
 For a coordinate regression, use an iPhone build against the
 [fixture server](../../mobile/test/tablet-native/README.md). The test signs in when
 it has to, and opens Channels from the tab bar if the app starts in another section.

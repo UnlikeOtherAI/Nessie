@@ -2,7 +2,8 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import type { FinanceNativeSourceSelection } from '@nessie/schemas/finance-native-source'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { FinanceMoneyError } from '../finance-money/index.js'
-import { withFinanceNativeRead, type FinanceNativeRequirement, type FinanceNativeRuntime,
+import { protectFinanceNativeHumanRead, requireFinanceNativeReadSelection, withFinanceNativeRead,
+  type FinanceNativeRequirement, type FinanceNativeRuntime,
   FinanceNativeAccessError } from '../finance-native-access.js'
 import { FinanceNativeReadError, refuseRead, type FinanceNativeReadPoint,
   type FinanceNativeReadSnapshot, type ReadCursor } from './boundary.js'
@@ -16,16 +17,23 @@ export const activityReadResources = Object.freeze<ReadResource[]>(['finance_iss
 export function admitNativeRead<T>(db: PrismaClient, actor: AuthorizedActionContext, resources: readonly ReadResource[],
   work: (current: AuthorizedActionContext) => Promise<T>, runtime?: FinanceNativeRuntime,
   selection?: FinanceNativeSourceSelection): Promise<T> {
+  const runWork = (current: AuthorizedActionContext) => work(current).catch(error => {
+    if (error instanceof FinanceMoneyError) return refuseRead('invalid_history')
+    if (error instanceof FinanceNativeReadError || error instanceof FinanceNativeAccessError) throw error
+    // Database diagnostics and invalid retained JSON must not leak private source values.
+    return refuseRead('storage_unavailable')
+  })
+  const isHumanDirect = actor.actor.actorType === 'user' && !actor.actionContext.agentId
+    && !actor.actionContext.toolId && !runtime?.sourceDelivery
+  if (isHumanDirect && resources.length > 0) {
+    requireFinanceNativeReadSelection(actor, runtime, selection)
+    return protectFinanceNativeHumanRead(db, actor, resources, runWork)
+  }
   const visit = (index: number, current: AuthorizedActionContext): Promise<T> => {
     const resource = resources[index]
     if (resource) return withFinanceNativeRead(db, current, resource,
       next => visit(index + 1, next), runtime, selection)
-    return work(current).catch(error => {
-      if (error instanceof FinanceMoneyError) return refuseRead('invalid_history')
-      if (error instanceof FinanceNativeReadError || error instanceof FinanceNativeAccessError) throw error
-      // Database diagnostics and invalid retained JSON must not leak private source values.
-      return refuseRead('storage_unavailable')
-    })
+    return runWork(current)
   }
   return visit(0, actor)
 }

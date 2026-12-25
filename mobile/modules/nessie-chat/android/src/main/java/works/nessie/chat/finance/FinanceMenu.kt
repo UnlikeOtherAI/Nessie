@@ -14,12 +14,7 @@ private data class FinanceMenuData(
 private suspend fun PageSession.financeMenu(superAdmin: Boolean) = coroutineScope {
     val books = async { financeHome(includeReports = false) }
     val payroll = async { source("payroll/access") }
-    val client = source(true) { get("$FINANCE_API/clients/capabilities") }
-    val caps = client.data
-    val binding = caps?.optJSONObject("binding")
-    val directory = caps?.text("state") == "ready" && binding?.text("organizationId") == route.organization &&
-        binding.text("teamId") == route.team && caps.rows("roles").any { it.text("state") == "ready" }
-    val crm = async { source(!directory) { get("/api/v1/comms/crm-authorities") } }
+    val clientTask = async { source(true) { get("$FINANCE_API/clients/capabilities") } }
     val home = books.await()
     var settings = when {
         home.settings != null -> "banks"
@@ -27,11 +22,21 @@ private suspend fun PageSession.financeMenu(superAdmin: Boolean) = coroutineScop
         home.ledger != null -> "ledger"
         else -> null
     }
-    val setup = source("payroll/setup", settings == null)
-    if (setup.data != null) settings = "employers"
-    val access = source(settings == null && !superAdmin) {
-        get("$FINANCE_API/access").also { require(it.text("teamId") == route.team) }
+    val setupTask = async { source("payroll/setup", settings == null) }
+    val accessTask = async {
+        source(settings == null && !superAdmin) {
+            get("$FINANCE_API/access").also { require(it.text("teamId") == route.team) }
+        }
     }
+    val client = clientTask.await()
+    val caps = client.data
+    val binding = caps?.optJSONObject("binding")
+    val directory = caps?.text("state") == "ready" && binding?.text("organizationId") == route.organization &&
+        binding.text("teamId") == route.team && caps.rows("roles").any { it.text("state") == "ready" }
+    val crm = async { source(!directory) { get("/api/v1/comms/crm-authorities") } }
+    val setup = setupTask.await()
+    val access = accessTask.await()
+    if (settings == null && setup.data != null) settings = "employers"
     if (settings == null && (superAdmin || access.data?.cardStrings("roles")?.isNotEmpty() == true)) settings = "access"
     val config = crm.await()
     val configure = config.data?.rows("teams")?.any { it.id == route.team && it.optBoolean("canConfigure") } == true

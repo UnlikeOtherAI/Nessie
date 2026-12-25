@@ -27,13 +27,23 @@ struct FinanceBooks {
   var ledger: String { context["ledger"].id }
 
   static func read(_ session: FinanceSession) async throws -> Self {
-    let list = try await HomeSource.read(session, "entities")
+    let requestedEntity = session.route.params["entityId"]
+    let defaultEntity = requestedEntity == nil
+    async let listRead = HomeSource.read(session, "entities")
+    async let draftsRead = HomeSource.read(session, "drafts/capabilities")
+    async let defaultNative = HomeSource.read(session, "native/context", enabled: defaultEntity)
+    let list = try await listRead
     guard !list.failed else { throw URLError(.badServerResponse) }
-    let entities = try FinanceEntities(list.data, requested: session.route.params["entityId"], session: session)
+    let entities = try FinanceEntities(list.data, requested: requestedEntity, session: session)
     guard !entities.invalid else { throw URLError(.badURL) }
-    async let permissions = HomeSource.read(session, entities.path("native/context"))
-    async let drafts = HomeSource.read(session, "drafts/capabilities")
-    let (native, access) = try await (permissions, drafts)
+    let native: HomeSource
+    let access: HomeSource
+    if defaultEntity {
+      (native, access) = try await (defaultNative, draftsRead)
+    } else {
+      async let scopedNative = HomeSource.read(session, entities.path("native/context"))
+      (native, access) = try await (scopedNative, draftsRead)
+    }
     let context = native.data
     if context != .null {
       guard context["contractVersion"] == .number(1), case .array = context["admittedActions"],

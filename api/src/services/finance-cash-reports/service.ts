@@ -58,12 +58,12 @@ async function requireReceivableExportDelivery(db: PrismaClient, admissions: Pre
 export async function readCashHome(db: PrismaClient, scope: Scope) {
   return db.$transaction(async tx => {
     const book = await bookFor(tx, scope)
-    const awaitingEntry = book ? await tx.financeCashReceipt.count({
-      where: { bookId: book.id, voidedAt: null, entries: { none: {} } },
-    }) : 0
-    const unmatchedLines = book ? await tx.financeCashStatementLine.count({
-      where: { bookId: book.id, entries: { none: {} } },
-    }) : 0
+    const [awaitingEntry, unmatchedLines] = book
+      ? await Promise.all([
+          tx.financeCashReceipt.count({ where: { bookId: book.id, voidedAt: null, entries: { none: {} } } }),
+          tx.financeCashStatementLine.count({ where: { bookId: book.id, entries: { none: {} } } }),
+        ])
+      : [0, 0]
     return FinanceCashHomeSchema.parse({
       organizationId: scope.organizationId, teamId: scope.teamId,
       started: Boolean(book), awaitingEntry, unmatchedLines,
@@ -84,19 +84,24 @@ export async function readCashOverview(db: PrismaClient, scope: Scope, now = new
 
 export async function readCashReport(db: PrismaClient, actor: AuthorizedActionContext, scope: Scope,
   period: FinanceReportPeriod, filter: NonNullable<Parameters<typeof cashPeriodSources>[3]>) {
-  const canCreate = await canUseFinanceCashAction(db, actor, 'create')
-  const admissions = await prepareReceivableExport(db, actor)
+  const [canCreate, admissions] = await Promise.all([
+    canUseFinanceCashAction(db, actor, 'create'),
+    prepareReceivableExport(db, actor),
+  ])
   const read = (canReadReceivables: boolean) => db.$transaction(async tx => {
     const book = await bookFor(tx, scope)
-    const balances = book ? (await cashBalances(tx, book.id, period.until)).balances : []
-    const sources = book ? await cashPeriodSources(tx, book.id, period, filter) : emptyPeriod(period)
-    const exports = book ? await tx.financeCashReportExport.findMany({
-      where: { bookId: book.id, actorId: actor.actor.actorId, periodKey: cashReportPeriodKey(period),
-        ...(canReadReceivables ? {} : cashOnlyExports) },
-      orderBy: [{ savedAt: 'desc' }, { id: 'asc' }], take: 10, select: { id: true, savedAt: true },
-    }) : []
-    const sourceAvailable = book || (canReadReceivables ? await nativeLedgerFor(tx, scope) : null)
-    return FinanceCashReportPageSchema.parse({ ...reportHeader(scope, period), ...sources, balances, page: filter.page,
+    const [balancesResult, sources, exports, sourceAvailable] = await Promise.all([
+      book ? cashBalances(tx, book.id, period.until) : Promise.resolve({ balances: [] }),
+      book ? cashPeriodSources(tx, book.id, period, filter) : Promise.resolve(emptyPeriod(period)),
+      book ? tx.financeCashReportExport.findMany({
+        where: { bookId: book.id, actorId: actor.actor.actorId, periodKey: cashReportPeriodKey(period),
+          ...(canReadReceivables ? {} : cashOnlyExports) },
+        orderBy: [{ savedAt: 'desc' }, { id: 'asc' }], take: 10, select: { id: true, savedAt: true },
+      }) : Promise.resolve([]),
+      book ? Promise.resolve(book) : (canReadReceivables ? nativeLedgerFor(tx, scope) : Promise.resolve(null)),
+    ])
+    return FinanceCashReportPageSchema.parse({ ...reportHeader(scope, period), ...sources,
+      balances: balancesResult.balances, page: filter.page,
       canExport: Boolean(sourceAvailable && canCreate), exports: exports.map(exportMetadata) })
   }, { isolationLevel: 'RepeatableRead', timeout: 30000 })
   if (!admissions) return read(false)

@@ -15,21 +15,34 @@ struct SettlementBook {
 
   static func read(_ session: FinanceSession, books: FinanceBooks) async throws -> Self {
     let scope = FinanceTeamRead(session: session)
-    var allowed = Set<String>()
     let path = books.entities.path("native/settlements/capabilities")
-    do {
-      let data = try await session.scoped(path)
-      guard data["ledgerId"].text == books.ledger, case .array(let rows) = data["actions"],
-        rows.count <= actions.count && rows.allSatisfy({ actions.contains($0.text) })
-      else { throw DraftStateError("authority") }
-      allowed = Set(rows.map(\.text))
-    } catch let failure as ChatFailure where failure.status == 404 {
-      allowed = []
-    }
+    let mayRecord = books.allows("issuer") && books.allows("settlement", "create")
+    async let capsRead: Set<String> = {
+      do {
+        let data = try await session.scoped(path)
+        guard data["ledgerId"].text == books.ledger, case .array(let rows) = data["actions"],
+          rows.count <= actions.count && rows.allSatisfy({ actions.contains($0.text) })
+        else { throw DraftStateError("authority") }
+        return Set(rows.map(\.text))
+      } catch let failure as ChatFailure where failure.status == 404 {
+        return []
+      }
+    }()
+    async let issuerRead: Result<ChatValue, Error>? = mayRecord ? {
+      let issuerPath = financePath("/api/v1/finance/native/issuer", ["ledgerId": books.ledger])
+      do { return .success(try await scope.read(books.entities.path(issuerPath), nil)) }
+      catch { return .failure(error) }
+    }() : nil
+    let allowed = try await capsRead
     var issuer = ChatValue.null
     if books.allows("issuer") && allowed.contains("settlement.record") {
-      let path = financePath("/api/v1/finance/native/issuer", ["ledgerId": books.ledger])
-      let data = try await scope.read(books.entities.path(path), nil)
+      let data: ChatValue
+      if let prefetched = await issuerRead {
+        data = try prefetched.get()
+      } else {
+        let issuerPath = financePath("/api/v1/finance/native/issuer", ["ledgerId": books.ledger])
+        data = try await scope.read(books.entities.path(issuerPath), nil)
+      }
       issuer = data["configuration"]["reference"]
       guard data == .null || (scope.selected(issuer) && UUID(uuidString: issuer["issuerId"].text) != nil
         && issuer["configurationVersion"].count >= 1) else { throw DraftStateError("authority") }
