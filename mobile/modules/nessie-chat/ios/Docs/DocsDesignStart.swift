@@ -43,7 +43,9 @@ extension DocsDesignChats {
     let body: String
   }
 
-  static func start(_ api: ChatAPI, _ wish: DocsDesignWish, in place: DocsDesignPlace) async throws -> DocsStartedDesign {
+  static func start(
+    _ api: ChatAPI, _ wish: DocsDesignWish, in place: DocsDesignPlace
+  ) async throws -> DocsStartedDesign {
     let request = [
       "screen": "", "action": "startDesign", "kind": wish.kind.rawValue, "brief": wish.brief, "name": wish.name,
       "title": docsText(wish.kind.name), "home": docsText("wireframe.home"),

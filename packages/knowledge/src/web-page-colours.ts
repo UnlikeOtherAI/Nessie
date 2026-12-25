@@ -83,7 +83,8 @@ const set = (css: string, name: string, value: string): string => {
 export const mendPageColours = (html: string): { html: string; mended: string[] } => {
   const mended: string[] = []
   let root: ColourValues = new Map()
-  const text = html.replace(/([^{}<>]+)\{([^{}]*--(?:bg|ink|soft|accent|on-accent)\s*:[^{}]*)\}/g, (rule, name: string, body: string) => {
+  const palettes = /([^{}<>]+)\{([^{}]*--(?:bg|ink|soft|accent|on-accent)\s*:[^{}]*)\}/g
+  const text = html.replace(palettes, (rule, name: string, body: string) => {
     const where = name.trim()
     let css = body
     // A background that moved is judged again with the words that stand on it.

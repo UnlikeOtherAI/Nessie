@@ -17,7 +17,8 @@ import { hostedFontSlug, NEWSLETTER_STOCK_CAPTIONS, NEWSLETTER_STOCK_SLOTS } fro
  * Three pairs of families a mood, so that the draw (`web-page-draw.ts`) can say
  * which. `light`: the headline family has no bold, so it is set in 400.
  */
-export const WEB_PAGE_TYPE: readonly { mood: string; pairs: readonly { head: string; text: string; light?: true }[] }[] = [
+type WebPageType = { mood: string; pairs: readonly { head: string; text: string; light?: true }[] }
+export const WEB_PAGE_TYPE: readonly WebPageType[] = [
   { mood: 'warm, handmade', pairs: [{ head: 'Fraunces', text: 'Figtree' }, { head: 'Bitter', text: 'Karla' },
     { head: 'Literata', text: 'Nunito Sans' }] },
   { mood: 'bookish', pairs: [{ head: 'Newsreader', text: 'Hanken Grotesk' }, { head: 'EB Garamond', text: 'Mulish' },

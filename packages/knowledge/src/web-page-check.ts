@@ -62,7 +62,8 @@ const baseFaults = (html: string, rules: readonly Rule[]): string[] => {
     return /class="[^"]*\bwrap\b/.test(html) ? [`The head has no ${BASE}</style>, so none of the parts is drawn. Add it, and `
       + 'after it a <style> with :root, .deep and .band, and the two font links.'] : []
   }
-  const again = [...new Set(rules.filter(([, body]) => /(?:^|[;\s])(?:display|padding|margin|max-width|width)[\w-]*\s*:/.test(body))
+  const lays = /(?:^|[;\s])(?:display|padding|margin|max-width|width)[\w-]*\s*:/
+  const again = [...new Set(rules.filter(([, body]) => lays.test(body))
     .flatMap(([name]) => name.split(',').map((one) => one.trim())).filter((name) => PARTS.has(name)))]
   return again.length ? [`The page’s own rules for ${again.join(', ')} undo how the page folds on a phone. Take them out.`] : []
 }

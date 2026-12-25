@@ -176,7 +176,8 @@ const ringOf = (style: Style): DrawnBox['outline'] => {
   for (const words of splitWords(style.get('box-shadow') ?? '', ',')) {
     const pieces = splitWords(words, ' ')
     if (!pieces.includes('inset')) continue
-    const [x, y, blur = 0, spread = 0] = pieces.map(piece => readFixed(piece, style.measure)).filter(item => item !== undefined)
+    const lengths = pieces.map(piece => readFixed(piece, style.measure)).filter(item => item !== undefined)
+    const [x, y, blur = 0, spread = 0] = lengths
     if (x !== 0 || y !== 0 || blur !== 0 || spread <= 0) continue
     const color = pieces.map(piece => readColor(piece, colorOf(style))).find(Boolean) ?? colorOf(style)
     if (!isClear(color)) return { width: spread, color, offset: -spread }

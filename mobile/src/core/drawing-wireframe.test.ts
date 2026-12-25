@@ -157,7 +157,8 @@ test('a page is drawn while it is being written, as far as it can be read', () =
   const first = player.open(body, [])
   const path = `${PAGES}order.yaml`
   const text = page('order', 'Order', 'Home', 'home')
-  const upTo = (words: string) => player.follow(body, [], [{ path, text: text.slice(0, text.indexOf(words)) }], first.path)
+  const upTo = (words: string) =>
+    player.follow(body, [], [{ path, text: text.slice(0, text.indexOf(words)) }], first.path)
   // Its first lines make no page yet: what is on screen stays.
   assert.equal(upTo('template'), null)
   const half = upTo('component: button')

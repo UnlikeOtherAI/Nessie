@@ -33,7 +33,7 @@ export type HtmlTurn = { document?: DrawnDocument; reach?: string; page?: string
 /** Names a file of the space where a style or an element names a picture. The phone reads it by this name. */
 export const FILE = 'nessie-file:'
 
-/** One of Nessie's own pictures (`food/hero-2`), which the Web Designer places. The phone reads it from its own server. */
+/** One of Nessie's own pictures (`food/hero-2`), which the Web Designer places. The app reads it from its server. */
 const HOSTED = 'nessie-stock:'
 const HOSTED_ADDRESS = /^https?:\/\/[^/]+\/newsletter-stock\/([a-z]+\/[a-z]+-\d+)\.jpg$/
 

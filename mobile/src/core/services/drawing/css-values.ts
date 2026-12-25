@@ -74,7 +74,8 @@ const UNITS: Record<string, (measure: Measure) => number> = {
   ch: measure => measure.font * 0.55, lh: measure => measure.font * 1.2, vw: measure => measure.width / 100,
   vh: measure => measure.height / 100, vmin: measure => Math.min(measure.width, measure.height) / 100,
   vmax: measure => Math.max(measure.width, measure.height) / 100,
-  cqi: measure => (measure.container ?? measure.width) / 100, cqw: measure => (measure.container ?? measure.width) / 100,
+  cqi: measure => (measure.container ?? measure.width) / 100,
+  cqw: measure => (measure.container ?? measure.width) / 100,
 }
 for (const unit of ['vw', 'vh', 'vmin', 'vmax']) {
   for (const kind of ['s', 'l', 'd']) UNITS[kind + unit] = UNITS[unit]!

@@ -29,7 +29,9 @@ struct DocsDesignCreate: ViewModifier {
       .nessieSheet(
         docsText(shown.title), isPresented: Binding(get: { kind != nil }, set: { if !$0, !starting { kind = nil } }),
         size: .large,
-        confirm: NessieSheetAction(docsText("design.start"), disabled: isBlank(brief) || starting, isLoading: starting) {
+        confirm: NessieSheetAction(
+          docsText("design.start"), disabled: isBlank(brief) || starting, isLoading: starting
+        ) {
           start(brief)
         }
       ) { form }
