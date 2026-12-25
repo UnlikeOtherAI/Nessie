@@ -90,6 +90,7 @@
     "text": [
       "Ava <dev>Dev → Mudeli eelistused</dev>, et otsustada, millised mudelid ja pingutustasemed tegelevad planeerimise, teostuse, kiirete paranduste ja sõltumatute ülevaatustega sinu ühendatud arvutites.",
       "Ühe mudeliperekonna sidumine koodi kirjutamiseks ja teise kriitiliseks ülevaatuseks aitab leida pimedaid nurki, mida üks mudel ei märka. Uuenda eelistusi alati, kui sinu arvutitesse lisandub uusi mudeleid — või muuda neid otse MCP kaudu.",
+      "Vaikimisi küsib CTO-agent väikese ja kergesti tagasivõetava muudatuse jaoks ühe sõltumatu ülevaataja. Kaks, eri mudeliperekondadest, küsib ta siis, kui muudatus puudutab sisselogimist, õigusi, arveldust, saladusi või salvestatud andmeid või kui risk on ebaselge. Sinu enda ülevaatusreeglid on alati esikohal.",
       "Ülevaatus lõpeb pärast kolme vooru, kui projektis pole määratud teist piiri. Kui alles jääb tõsine probleem, toob agent selle koos soovitusega sinu ette, mitte ei alusta uut vooru."
     ]
   },

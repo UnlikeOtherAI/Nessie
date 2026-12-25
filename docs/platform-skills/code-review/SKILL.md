@@ -1,17 +1,25 @@
 ---
 name: code-review
-description: Run high-signal adversarial code reviews using configured review seats, cross-family model inversion, project bug classes, and active corrections without nitpick spam. Use before marking a PR ready or merging.
+description: Decide how many reviewers a change needs from its risk, then run high-signal adversarial code reviews using configured review seats, cross-family model inversion, project bug classes, and active corrections without nitpick spam. Use when choosing reviewers and before marking a PR ready or merging.
 ---
 
 # High-signal adversarial code review
 
 Review for real bugs, security/tenancy regressions, and unfulfilled intent — never stylistic nitpicks that trick coding agents into piling on defensive boilerplate.
 
-## 1. Choose reviewer model(s) and chunk large diffs
+## 1. Choose how many reviewers, which models, and chunk large diffs
 
-- Enforced ticket-PR reviews (`dev_thread_review`) follow the project's delivery policy and workflow review slots. For recommended review models, follow **Dev → Model Preferences** (`Review` seats, when present in context) alongside Team/Project `development.md` for team review criteria and when to request extra manual or workflow review passes.
-- **Prefer cross-family model inversion:** When comparable frontier models from two families are configured, review with a different model family than the one that wrote the code (never downgrade to a much weaker model solely to invert).
-- **Chunk large diffs:** If a PR spans many files or multiple subsystems, review by subsystem/chunk (or parallel review seats) rather than one shallow pass.
+- **Set rules come first.** The project's delivery policy, a workflow's review slots, `development.md` or a person's instruction decides which reviews run. Never skip or swap an enforced review because the change looks small. The rest of this section covers only what those rules leave open.
+- **Every change gets at least one independent reviewer.** The author checking its own work does not count.
+- **Judge the risk yourself** from what the change does and what breaks if it is wrong, not from its size, its title or the words in the ticket:
+  - **One reviewer:** a small, reversible change with a clear scope.
+  - **Two reviewers:** a change to authentication, permissions, team boundaries, billing or money, secrets, a schema or stored data, or a public contract, or one with destructive or external effects.
+  - **Risk unclear:** two reviewers.
+- **Add a second reviewer after one**, in the same round, when the first is uncertain or reports a Blocker or High defect.
+- **Choose the models** from the `Review` rows in **Dev → Model Preferences** (when present in context), in order. Prefer a family other than the one that wrote the code, and give two reviewers different families. Only pair comparable models: if no comparable second family is available, use a separate session of a strong model and say so.
+- **In a `ticket.work` run the tools set the limit.** `dev_thread_review` runs the reviewer the delivery policy names and the workflow's requested slots. `coding_session_start` holds one review session at a time, so close the first before starting a second. If the risk calls for a second reviewer the run cannot start, finish the reviews it has and say in the handoff that a second is still advised.
+- **Chunk large diffs:** If a PR spans many files or multiple subsystems, review by subsystem/chunk rather than one shallow pass. Chunks split one reviewer's work; they do not make a second reviewer.
+- Say in the handoff how many reviewers ran, on which models, and why.
 
 ## 2. Check high-impact failure classes first
 

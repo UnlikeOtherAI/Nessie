@@ -146,6 +146,7 @@
     "text": [
       "Otvorite <dev>Razvoj → Podešavanja modela</dev> da biste odredili koji modeli i nivoi napora rade planiranje, implementaciju, brze ispravke i nezavisne preglede na vašim povezanim računarima.",
       "Uparivanje jedne porodice modela za pisanje koda sa drugom za kritički pregled otkriva slepe tačke koje jedan model propusti. Ažurirajte podešavanja kad god se novi modeli pojave na vašim računarima — ili ih prilagodite direktno iz MCP-a.",
+      "CTO agent podrazumevano traži jednog nezavisnog recenzenta za malu izmenu koju je lako poništiti. Traži dva, iz različitih porodica modela, kada izmena dotiče prijavu, dozvole, naplatu, tajne ili sačuvane podatke, ili kada rizik nije jasan. Vaša sopstvena pravila pregleda uvek imaju prednost.",
       "Pregled se zaustavlja posle tri kruga, osim ako vaš projekat ne odredi drugo ograničenje. Ako ostane ozbiljan problem, agent vam ga iznosi s preporukom umesto da započne novi krug."
     ]
   },
