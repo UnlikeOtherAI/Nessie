@@ -110,7 +110,7 @@ internal fun DocsFileScreen(session: PageSession, page: DocsPage, pin: DocsPin?,
             null
         },
     ) {
-        if (pageFirst && version != null) {
+        if (pageFirst) {
             actions.error?.let { NessiePageMargin { NessieNotice(it, tone = NessieTone.Warning) } }
             DocsActions(session, acting) { gone -> if (gone) session.emit("back") else changed() }
             // Whoever changes the source has to know who else is in it.
