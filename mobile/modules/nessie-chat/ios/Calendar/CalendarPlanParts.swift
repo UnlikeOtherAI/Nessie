@@ -62,10 +62,11 @@ struct PlanRow: View {
   private var line: String {
     var seen = Set<String>()
     let leg = entry.event?["leg"].text ?? ""
+    // A journey is its shift's: which crew it is stands on the shift.
+    let crew = leg.isEmpty ? entry.event?["crew"]["name"].text ?? "" : ""
     let parts = [
       PlanClock.on(entry, day), leg.isEmpty ? "" : planText("travel." + leg), entry.place,
-      entry.event.map { planNames($0, people, reader: reader) } ?? "",
-      entry.event?["crew"]["name"].text ?? ""
+      entry.event.map { planNames($0, people, reader: reader) } ?? "", crew
     ]
     return parts.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty && seen.insert($0).inserted }
       .joined(separator: " · ")
@@ -79,7 +80,7 @@ struct PlanRow: View {
     NessieListRow(
       entry.title, subtitle: ([line] + marks).joined(separator: "\n"),
       leading: .icon(planIcon(entry.kind), tone: warning != nil || missing > 0 ? .warning : planTone(entry)),
-      accessory: accessory, subtitleLines: 2 + marks.count * 2, action: entry.opens ? { open(entry) } : nil)
+      accessory: accessory, subtitleLines: 3 + marks.count * 2, action: entry.opens ? { open(entry) } : nil)
       .accessibilityValue(planText("kind." + entry.kind))
   }
 }

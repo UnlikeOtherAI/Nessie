@@ -160,12 +160,15 @@ internal fun shiftTone(entry: PlanEntry): NessieTone = when {
     else -> NessieTone.Accent
 }
 
+/** The warnings that count from when the other event ends; the rest say when it starts. */
+private val AFTER_THE_OTHER = setOf("rest", "late_journey")
+
 /** One warning about a plan, as a sentence. The server finds them; the words are the page's. */
 internal fun PageSession.checkSentence(
     check: JSONObject, clock: PlanClock, people: List<JSONObject>, bookables: List<JSONObject>, event: (String) -> JSONObject?,
 ): String {
     val other = check.text("otherEventId").takeIf(String::isNotEmpty)?.let(event)
-    val at = other?.let { calendarWireDate(it.text("start")) }
+    val at = other?.let { calendarWireDate(it.text(if (check.text("kind") in AFTER_THE_OTHER) "end" else "start")) }
     val values = arrayOf<Pair<String, Any?>>(
         "name" to planName(people.firstOrNull { it.text("userId") == check.text("userId") }),
         "other" to if (other == null || at == null) plan("check.somethingElse")

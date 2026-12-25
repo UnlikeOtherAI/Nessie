@@ -95,14 +95,13 @@ struct TicketsToPlan: View {
     if groups.isEmpty {
       if nothingToAnswer { NessieSection(planText("plan.title")) { PlanNote(planText("plan.nothing")) } }
     } else {
-      NessieSectionHeader(planText("plan.title"))
       if store.tried.hasPrefix("plan:"), let problem = store.problem {
         NessieErrorState(problem, layout: .inline)
       }
       ForEach(["late", "due", "later"].filter { groups[$0] != nil }, id: \.self) { group in
         let tickets = groups[group] ?? []
         let shown = group == "later" && !all ? Array(tickets.prefix(Self.laterShown)) : tickets
-        NessieSection(planText("plan." + group)) {
+        NessieSection(planText("plan.title") + " · " + planText("plan." + group)) {
           ForEach(shown, id: \.id) { row($0, late: group == "late") }
           if shown.count < tickets.count {
             NessieListRow(planCount("plan.all", tickets.count)) { all = true }

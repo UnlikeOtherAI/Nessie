@@ -136,12 +136,16 @@ func shiftTone(_ entry: PlanEntry) -> NessieTone {
   return entry.draft ? .neutral : .accent
 }
 
+/// The warnings that count from when the other event ends; the rest say when it starts.
+private let afterTheOther: Set = ["rest", "late_journey"]
+
 /// One warning about a plan, as a sentence. The server finds them; the words are the page's.
 func planCheckSentence(
   _ check: ChatValue, people: [ChatValue], bookables: [ChatValue], events: [ChatValue], reader: String
 ) -> String {
   let other = events.first { !$0.id.isEmpty && $0.id == check["otherEventId"].text }
-  let at = other.flatMap { ClientsCalendarClock.date($0["start"].text) }
+  let kind = check["kind"].text
+  let at = other.flatMap { ClientsCalendarClock.date($0[afterTheOther.contains(kind) ? "end" : "start"].text) }
   var values = [
     "name": planName(check["userId"].text, people, reader: reader),
     "other": planText("check.somethingElse"),
@@ -151,7 +155,6 @@ func planCheckSentence(
   if let other, let at {
     values["other"] = planText("check.other", ["title": other["title"].text, "time": PlanClock.time(at)])
   }
-  let kind = check["kind"].text
   return ["short", "seats"].contains(kind)
     ? planCount("check." + kind, check["count"].count, values) : planText("check." + kind, values)
 }

@@ -44,7 +44,7 @@ export const shifts = async ({ check, kit, prisma, session, world }) => {
   check('1280 px: double bookings, declines, short rest and open places are listed')
 
   // Each is a way to its shift, whose own page names what it clashes with, a day earlier here, and leads there.
-  const tired = page.locator('.cal-checks').getByRole('link', { name: 'Priya Nair: only 7 h of rest since “Seal the floor”' })
+  const tired = page.locator('.cal-checks').getByRole('link', { name: 'Priya Nair: only 7 h of rest since “Seal the floor” at 23:00.' })
   await tired.click()
   await page.waitForURL(new RegExp(`/calendar/events/${events.early.id}`, 'u'))
   await page.locator('.cal-facts').waitFor()

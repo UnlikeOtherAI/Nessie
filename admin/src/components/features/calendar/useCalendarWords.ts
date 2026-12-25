@@ -61,6 +61,9 @@ export const useCalendarWords = () => {
 }
 export type CalendarWords = ReturnType<typeof useCalendarWords>
 
+/** The warnings that count from when the other event ends; the rest say when it starts. */
+const AFTER_THE_OTHER: ReadonlySet<ScheduleCheck['kind']> = new Set(['rest', 'late_journey'])
+
 /** One warning about a plan, as a sentence. */
 export const checkSentence = (
   check: ScheduleCheck, { words, people, eventOf, bookables }: {
@@ -72,9 +75,10 @@ export const checkSentence = (
 ): string => {
   const { t } = words
   const other = check.otherEventId ? eventOf(check.otherEventId) : undefined
+  const at = other && new Date(AFTER_THE_OTHER.has(check.kind) ? other.end : other.start)
   const values = {
     name: words.nameOf(people.find((person) => person.userId === check.userId)),
-    other: other ? t('check.other', { title: other.title, time: words.time.format(new Date(other.start)) }) : t('check.somethingElse'),
+    other: other && at ? t('check.other', { title: other.title, time: words.time.format(at) }) : t('check.somethingElse'),
     thing: bookables.find((bookable) => bookable.id === check.bookableId)?.name ?? t('check.something'),
     time: words.duration(check.minutes ?? 0),
   }

@@ -203,12 +203,11 @@ private fun TicketsToPlan(
         if (nothingToAnswer) NessieSection(title = session.plan("plan.title")) { PageNote(session.plan("plan.nothing")) }
         return
     }
-    NessieSectionHeader(session.plan("plan.title"))
     listOf("late", "due", "later").forEach { group ->
         val tickets = groups[group].orEmpty()
         if (tickets.isEmpty()) return@forEach
         val shown = if (group == "later" && !all) tickets.take(LATER_SHOWN) else tickets
-        NessieSection(title = session.plan("plan.$group")) {
+        NessieSection(title = "${session.plan("plan.title")} · ${session.plan("plan.$group")}") {
             shown.forEach { ticket ->
                 val title = ticket.text("title").ifEmpty { session.plan("untitled") }
                 val address = planTicketAddress(ticket.id, ticket.text("projectId"))

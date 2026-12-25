@@ -68,9 +68,12 @@ internal fun PlanRow(
 ) {
     val event = entry.event
     val missing = event?.let(::openPlaces) ?: 0
+    val leg = event?.text("leg").orEmpty()
+    // A journey is its shift's: which crew it is stands on the shift.
     val lines = listOf(
-        clock.on(entry, day), event?.text("leg").orEmpty().let { if (it.isEmpty()) it else session.plan("travel.$it") }, entry.place, event?.let { session.planNames(it, people) }.orEmpty(),
-        event?.optJSONObject("crew")?.text("name").orEmpty(),
+        clock.on(entry, day), if (leg.isEmpty()) "" else session.plan("travel.$leg"), entry.place,
+        event?.let { session.planNames(it, people) }.orEmpty(),
+        if (leg.isEmpty()) event?.optJSONObject("crew")?.text("name").orEmpty() else "",
     ).filter(String::isNotBlank).distinct()
     val marks = listOfNotNull(
         session.plan("mark.unanswered").takeIf { entry.unanswered },
@@ -78,7 +81,7 @@ internal fun PlanRow(
         if (missing > 0) session.planCount("mark.open", missing) else null, warning,
     )
     NessieListRow(entry.title,
-        subtitle = (listOf(lines.joinToString(" · ")) + marks).joinToString("\n"), subtitleLines = 2 + marks.size * 2,
+        subtitle = (listOf(lines.joinToString(" · ")) + marks).joinToString("\n"), subtitleLines = 3 + marks.size * 2,
         leading = NessieRowLeading.Icon(planIcon(entry.kind), if (warning != null || missing > 0) NessieTone.Warning else planTone(entry)),
         accessory = when {
             entry.draft -> NessieRowAccessory.Pill(session.plan("draft"))
