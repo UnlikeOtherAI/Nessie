@@ -95,7 +95,7 @@ export const WEB_PAGE_BASE_CSS = `
   .split > *, .row > * { container-type: inline-size; }
   .tiles { grid-template-columns: 1fr 1fr; gap: clamp(12px, 1.4vw, 22px); }
   .tiles > * { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
-  .tiles > * > :is(img, svg) { height: 100%; min-height: clamp(150px, 40vw, 300px); }
+  .tiles > * > :is(img, svg) { width: 100%; height: 100%; min-height: clamp(150px, 40vw, 300px); }
   .tiles > :first-child, .tiles > :nth-child(4):last-child { grid-column: span 2; }
   .tiles > :not(:has(> :is(img, svg))) { display: block; }
   :is(.split, .row, .tiles) > :is(.deep, .band), .tiles > :not(:has(> :is(img, svg))), .tiles > * > :is(.deep, .band) { padding: clamp(20px, 2.2vw, 34px); border-radius: var(--r); }
@@ -111,6 +111,7 @@ export const WEB_PAGE_BASE_CSS = `
     .even { grid-template-columns: 1fr 1fr; }
     .row { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
     .row:has(> :nth-child(5)) { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .split .row { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
     .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .tiles > * > :is(img, svg) { height: 0; min-height: max(100%, 210px); }
     .tiles > :first-child { grid-area: span 2 / span 2; }

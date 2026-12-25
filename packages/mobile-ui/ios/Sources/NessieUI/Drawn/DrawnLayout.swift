@@ -28,10 +28,22 @@ struct DrawnLayout {
   /// How narrow a row may make this box: what is in it counts, not the width the box asks for.
   func narrowed(_ place: DrawnPlace) -> CGFloat { content(place, narrow: true) + place.chrome(nil).across }
 
+  /// How narrow a grid may make this box: a least width of its own counts, and what hides its overflow has none.
+  func least(_ place: DrawnPlace) -> CGFloat {
+    guard place.across(place.box.width, nil) == nil else { return wanted(place, narrow: true) }
+    if let own = place.across(place.box.minWidth, nil) { return own }
+    return place.box.clips == true ? 0 : wanted(place, narrow: true)
+  }
+
+  /// A picture that is a part of what is around it, or no wider than that, never makes it wider.
+  private static func yields(_ box: DrawnBox) -> Bool {
+    [box.width, box.maxWidth].contains { $0 != nil && $0?.value(of: nil) == nil }
+  }
+
   private func content(_ place: DrawnPlace, narrow: Bool) -> CGFloat {
     let box = place.box
     if place.isLeaf {
-      guard box.runs != nil else { return natural(place)?.width ?? 0 }
+      guard box.runs != nil else { return narrow && Self.yields(box) ? 0 : natural(place)?.width ?? 0 }
       return narrow && box.single != true ? ruler.longestWord(box) : ruler.words(box, width: nil).size.width
     }
     let widths = place.flow.map { wanted($0, narrow: narrow) + $0.margins(nil).across }
@@ -125,7 +137,7 @@ struct DrawnLayout {
       switch place.box.layout {
       case .row: used = row(place, inner: inner, room: room, least: least)
       case .column: used = column(place, inner: inner, room: room, least: least)
-      case .grid: used = grid(place, inner: inner, room: room)
+      case .grid: used = grid(place, inner: inner, room: room, least: least)
       case .line: used = line(place, inner: inner)
       default: used = block(place, inner: inner, room: room)
       }

@@ -31,11 +31,15 @@ export type HtmlTurn = { document?: DrawnDocument; reach?: string; page?: string
 /** Names a file of the space where a style or an element names a picture. The phone reads it by this name. */
 export const FILE = 'nessie-file:'
 
+/** One of Nessie's own pictures (`food/hero-2`), which the Web Designer places. The phone reads it from its own server. */
+const HOSTED = 'nessie-stock:'
+const HOSTED_ADDRESS = /^https?:\/\/[^/]+\/newsletter-stock\/([a-z]+\/[a-z]+-\d+)\.jpg$/
+
 /** The most files one page may use. */
 const MOST = 64
 
-/** Active markup, and what only makes sense with it. The web viewer leaves out the same. */
-const LEFT_OUT = new Set(['script', 'iframe', 'frame', 'object', 'embed', 'form', 'base'])
+/** Active markup, and what only makes sense with it. A form is drawn, and nothing in it can be filled in or sent. */
+const LEFT_OUT = new Set(['script', 'iframe', 'frame', 'object', 'embed', 'base'])
 
 const IMPORT = /@import\s+(?:url\(\s*)?(?:"([^"]*)"|'([^']*)'|([^\s"');]+))\s*\)?([^;]*);?/gi
 const ADDRESS = /url\(\s*(?:"([^"]*)"|'([^']*)'|([^)"'\s]*))\s*\)/gi
@@ -58,6 +62,8 @@ export class HtmlPage {
   private links = new Map<HtmlElement, string>()
   /** The boxes that links on the page lead to, by name. */
   private places = new Map<string, HtmlElement>()
+  /** The elements themselves, by the same names: a page may show the one its address leads to. */
+  private targets = new Map<string, HtmlElement>()
   private reached = new Set<HtmlElement>()
   private cascade: { css: string; made: Cascade } | null = null
 
@@ -80,10 +86,7 @@ export class HtmlPage {
   }
 
   act(action: string): HtmlTurn | null {
-    if (action.startsWith('at:')) {
-      const place = this.places.get(action.slice(3))
-      return place ? { reach: `at:${place.key}` } : null
-    }
+    if (action.startsWith('at:')) return this.goTo(action.slice(3))
     if (action.startsWith('page:')) return { page: action.slice(5) }
     const fold = this.document?.root.first(element => `fold:${element.key}` === action)?.parent
     if (!fold) return null
@@ -91,6 +94,19 @@ export class HtmlPage {
     else fold.attributes.set('open', '')
     const { document } = this.view()
     return document ? { document } : null
+  }
+
+  /** A page may hold several, and show the one that a link led to. */
+  private goTo(name: string): HtmlTurn | null {
+    const place = this.places.get(name)
+    if (!place) return null
+    const turn = { reach: `at:${place.key}` }
+    if (!this.cascade?.css.includes(':target')) return turn
+    for (const element of this.targets.values()) element.isTarget = false
+    const target = this.targets.get(name)
+    if (target) target.isTarget = true
+    const { document } = this.view()
+    return document ? { ...turn, document } : turn
   }
 
   private view(): HtmlView {
@@ -125,6 +141,8 @@ export class HtmlPage {
 
   private picture(address: string): Picture | null {
     if (isWritten(address)) return writtenPicture(address)
+    const hosted = HOSTED_ADDRESS.exec(address.trim())?.[1]
+    if (hosted) return { key: HOSTED + hosted }
     const file = address.startsWith(FILE) ? this.files.byId(address.slice(FILE.length))
       : this.files.at(address, this.folder)
     if (!file) return null
@@ -163,7 +181,7 @@ export class HtmlPage {
       })
       .replace(ADDRESS, (whole: string, one?: string, two?: string, three?: string) => {
         const address = one ?? two ?? three ?? ''
-        if (isWritten(address)) return whole
+        if (isWritten(address) || HOSTED_ADDRESS.test(address)) return whole
         const file = this.files.at(address, folder)
         return file ? `url("${FILE}${file.id}")` : 'none'
       })
@@ -209,6 +227,7 @@ export class HtmlPage {
   /** Finds what the links lead to. One that leads nowhere loses its address, and with it its looks. */
   private connect(document: HtmlDocument): void {
     this.places = new Map([['', document.body]])
+    this.targets = new Map()
     for (const [link, address] of this.links) {
       const leads = this.leads(link)
       if (leads) link.attributes.set('href', address)
@@ -216,8 +235,10 @@ export class HtmlPage {
       const name = leads?.startsWith('at:') ? leads.slice(3) : ''
       if (!name || this.places.has(name)) continue
       const target = document.root.first(item => item.get('id') === name || (item.tag === 'a' && item.get('name') === name))
-      if (target) this.places.set(name, boxed(target))
-      else if (name.toLowerCase() === 'top') this.places.set(name, document.body)
+      if (target) {
+        this.places.set(name, boxed(target))
+        this.targets.set(name, target)
+      } else if (name.toLowerCase() === 'top') this.places.set(name, document.body)
     }
     this.reached = new Set(this.places.values())
   }
