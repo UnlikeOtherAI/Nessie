@@ -53,7 +53,8 @@ import SwiftUI
         let listed = spaces.rows.contains { $0.id == current }
         items.append(.select(
           prefix + "space", title, listed ? current : "",
-          [("", adminText("knowledgeContent.documentPicker.chooseSpace"))] + spaces.rows.map { ($0.id, $0["name"].text) }
+          [("", adminText("knowledgeContent.documentPicker.chooseSpace"))]
+            + spaces.rows.map { ($0.id, $0["name"].text) }
         ) { [weak self] next in
           guard let self else { return }
           chosenSpace = next

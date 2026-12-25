@@ -32,6 +32,10 @@ import SwiftUI
     }
   }
 
+  /// What this address answered. While another one is being read, the old answer is not its.
+  func value(_ path: String?) -> ChatValue? { path == self.path ? data : nil }
+  func rows(_ path: String?) -> [ChatValue] { value(path)?.items ?? [] }
+
   func reload(_ session: AdminSession, envelope: Bool = false) async {
     await load(session, path, envelope: envelope)
   }
@@ -205,6 +209,7 @@ import SwiftUI
       do {
         try await write()
         failure = nil
+        last = nil
         state = .saved
       } catch {
         failure = error
