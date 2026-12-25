@@ -21,7 +21,7 @@ const seed = async () => {
   const { executorId, organizationId, projectId, adminId } = world
   const teamId = world.adminContext.tenant.teamId!
   const keys = generateKeyPairSync('ed25519')
-  const host = `t3-${executorId}.example.test`
+  const host = `t3-${executorId}.t3coderelay.com`
   const now = new Date()
   await db.executor.update({ where: { id: executorId }, data: { activeConnectionEpoch: 1n, t3ConnectHost: host,
     t3ConnectObservedAt: now, lastSeenAt: now,

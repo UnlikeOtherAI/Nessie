@@ -2512,7 +2512,7 @@ run = "pnpm --filter @nessie/admin test:e2e:workflow-designer"
 
 [recipes.dev-work-e2e]
 description = "Drive Dev's ticket pages in headless Chromium on phone and desktop and keep the pictures"
-hosts = ["any"]
+hosts = ["linux"]
 cpu = 4
 memory = "8GiB"
 timeout = "45m"
