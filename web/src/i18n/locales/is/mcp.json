@@ -606,7 +606,7 @@
       "Opnaðu <strong>Apps</strong> og veldu <strong>Add a custom app</strong>.",
       "Límdu örugga vistfangið í <strong>App address</strong>, gefðu því <strong>Name</strong> ef þú vilt og veldu <strong>Add app</strong>.",
       "Nessie athugar hvernig appið tengist og sýnir þér innskráningarupplýsingarnar áður en aðgangur er búinn til.",
-      "Veldu <strong>Connect for you</strong>, eða <strong>Connect for a project or channel</strong> til að setja það upp fyrir sameiginlegan hóp, og ljúktu innskráningunni."
+      "Veldu <strong>Connect for you</strong>, eða <strong>Tengja fyrir verkefni eða rás</strong> til að setja það upp fyrir sameiginlegan hóp, og ljúktu innskráningunni."
     ],
     "after": [
       "Bættu aðeins við vistföngum frá þjónustuveitanda sem þú treystir: umboðsmenn sem þú gefur appinu aðgang geta sent því upplýsingar. Á sameiginlegri tengingu er ekki hægt að nota nýja getu fyrr en eigandi eða stjórnandi stofnunar hefur yfirfarið hana með <strong>Review new capabilities</strong> á flipanum <strong>Manage</strong> hjá appinu."

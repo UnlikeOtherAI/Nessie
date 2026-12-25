@@ -606,7 +606,7 @@
       "<strong>Apps</strong>を開き、<strong>カスタムアプリを追加</strong>を選びます。",
       "安全なアドレスを<strong>アプリのアドレス</strong>に貼り付けます。必要なら<strong>名前</strong>を付け、<strong>アプリを追加</strong>を選びます。",
       "Nessie はアプリの接続方法を確認し、アカウントを作成する前にサインインの詳細を表示します。",
-      "<strong>Connect for you</strong>を選ぶか、共有の利用者向けに設定する場合は<strong>Connect for a project or channel</strong>を選び、サインインを完了します。"
+      "<strong>Connect for you</strong>を選ぶか、共有の利用者向けに設定する場合は<strong>プロジェクトまたはチャネル向けに接続</strong>を選び、サインインを完了します。"
     ],
     "after": [
       "信頼できるプロバイダーのアドレスだけを追加してください。アプリに渡したエージェントは、アプリに情報を送ることがあります。共有の接続では、組織の所有者または管理者がアプリの<strong>管理</strong>タブにある<strong>新しい機能を確認</strong>で確認するまで、新しい機能は使えません。"

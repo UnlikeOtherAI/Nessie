@@ -606,7 +606,7 @@
       "Obriu <strong>Apps</strong> i trieu <strong>Afegeix una app personalitzada</strong>.",
       "Enganxeu l’adreça segura a <strong>Adreça de l’app</strong>, poseu-li un <strong>Nom</strong> si voleu, i trieu <strong>Afegeix l’app</strong>.",
       "Nessie comprova com es connecta l’app i us mostra les dades d’inici de sessió abans de crear un compte.",
-      "Trieu <strong>Connect for you</strong>, o <strong>Connect for a project or channel</strong> per configurar-la per a un públic compartit, i acabeu l’inici de sessió."
+      "Trieu <strong>Connect for you</strong>, o <strong>Connectar per a un projecte o canal</strong> per configurar-la per a un públic compartit, i acabeu l’inici de sessió."
     ],
     "after": [
       "Afegiu només adreces d’un proveïdor de confiança: els agents als quals doneu l’app poden enviar-li informació. En una connexió compartida, les noves capacitats no es poden usar fins que un propietari o administrador de l’organització les revisi amb <strong>Revisa les noves capacitats</strong> a la pestanya <strong>Gestiona</strong> de l’app."

@@ -414,7 +414,7 @@
     ],
     "steps": [
       "Ava arvuti, vali <strong>Sessions</strong> ja vali <strong>T3 execution permission</strong>.",
-      "Jaotises <strong>Allow T3 to run on this computer</strong> vali saadaolevale taotlusele <strong>Vaata taotlust</strong>.",
+      "Jaotises <strong>Luba T3 käivitada sellel arvutis</strong> vali saadaolevale taotlusele <strong>Vaata taotlust</strong>.",
       "Kinnita taotlus arvutis kaitstud Nessie Computeri dialoogis ja seejärel värskenda lehte.",
       "Sisesta sisselogimiskood ja vali <strong>Kinnita selle meeskonna jaoks</strong>. Luba kehtib kuni 24 tundi. <strong>Tühista luba</strong> lõpetab selle, kuid ei võta tagasi juba tehtud tööd.",
       "Varasemate T3 seansside üleviimiseks valib arvuti omanik <strong>Impordi T3 ajalugu</strong>, seejärel <strong>Taotle luba</strong> allikale, mille arvuti pakub, seejärel <strong>Vaata luba</strong> ja kinnitab sisselogimiskoodiga. Pärast seda saada taotlus <strong>Impordi säilinud T3 ajalugu</strong> ja kinnita see Nessie Computeris."

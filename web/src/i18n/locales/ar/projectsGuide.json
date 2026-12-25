@@ -298,7 +298,7 @@
       },
       {
         "term": "مسار تمت ملاحظته",
-        "meaning": "يجربه شخص غير كاتب التغيير، ويسجل ما حدث. تحت <strong>Possible blocked step</strong> يمكنك أن تذكر أنه قد <strong>Needs a person to click</strong> أو <strong>Needs a device</strong> أو <strong>Needs an external account or key</strong>."
+        "meaning": "يجربه شخص غير كاتب التغيير، ويسجل ما حدث. تحت <strong>Possible blocked step</strong> يمكنك أن تذكر أنه قد <strong>Needs a person to click</strong> أو <strong>Needs a device</strong> أو <strong>يحتاج حساباً خارجياً أو مفتاحاً</strong>."
       }
     ],
     "after": [
@@ -343,7 +343,7 @@
     ],
     "after": [
       "يرى مالكو الفريق ومشرفوه أيضا <strong>سجل الدمج والمختبر</strong> على التذكرة. هناك يختارون <strong>Writer agent</strong> و<strong>Independent tester agent</strong>، ثم <strong>تعيين المختبر</strong>. الوكيل الذي كتب التغيير لا يستطيع اختباره.",
-      "بالنسبة إلى تذكرة لم يُسلَّم عملها عبر مستودع متصل، وفي مشروع له مستودع Forgejo محدد، يمكنهم أيضا إدخال <strong>Merged Forgejo pull request</strong> و<strong>Merged commit</strong> كاملا، ثم اختيار <strong>تسجيل الدمج</strong>. تعرض التذكرة من سجّل الدمج، وتقول <strong>Merge not confirmed with the host</strong>."
+      "بالنسبة إلى تذكرة لم يُسلَّم عملها عبر مستودع متصل، وفي مشروع له مستودع Forgejo محدد، يمكنهم أيضا إدخال <strong>Merged Forgejo pull request</strong> و<strong>Merged commit</strong> كاملا، ثم اختيار <strong>تسجيل الدمج</strong>. تعرض التذكرة من سجّل الدمج، وتقول <strong>لم يؤكد المضيف الدمج</strong>."
     ]
   }
 }

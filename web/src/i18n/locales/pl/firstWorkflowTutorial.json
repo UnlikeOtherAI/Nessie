@@ -51,7 +51,7 @@
       "Przebieg ma status <strong>Ukończona</strong>, a trzy zdania agenta o stronie pojawiają się na twoim kanale. Jeśli przebieg się nie powiódł:"
     ],
     "items": [
-      "Jeśli krok agenta pokazuje <strong>Agent task target is unavailable for this workflow run.</strong>, agenta nie ma na tym kanale. Dodaj go z <strong>Szczegóły</strong> → <strong>Agenci</strong> w kanale, a potem uruchom ponownie.",
+      "Jeśli krok agenta pokazuje <strong>Cel zadania agenta jest niedostępny w tym uruchomieniu przepływu pracy.</strong>, agenta nie ma na tym kanale. Dodaj go z <strong>Szczegóły</strong> → <strong>Agenci</strong> w kanale, a potem uruchom ponownie.",
       "Jeśli krok Pobierania stron się nie powiódł, sprawdź, czy adres w polu <strong>URL</strong> otwiera się bez logowania. Błąd jest przy kroku; zobacz <failed>Napraw nieudany lub zablokowany przebieg</failed>."
     ]
   },

@@ -2,6 +2,14 @@
   "docs": {
     "sidebar": "Doiciméadú",
     "categories": {
+      "tutorials": {
+        "label": "Ceachtanna",
+        "summary": "Treoracha céim ar chéim ar na chéad jabanna a dhéanann foireann nua i Nessie."
+      },
+      "chat": {
+        "label": "Comhrá foirne",
+        "summary": "Comhrá i gcainéil agus i dteachtaireachtaí díreacha, glaonna a chur ar a chéile, agus coinneáil suas le post agus comhráite gan léamh."
+      },
       "agents": {
         "label": "Gníomhairí",
         "summary": "Cruthaigh gníomhairí, labhair leo, agus cuir ag obair iad ar sceidil agus imeachtaí."
@@ -18,13 +26,21 @@
         "label": "Custaiméirí agus díolachán",
         "summary": "Freagair custaiméirí ar gach cainéal, coinnigh an CRM, agus déan teagmháil le liostaí."
       },
+      "finance": {
+        "label": "Airgeadas",
+        "summary": "Coinnigh an leabhar airgid tirim, seol sonraisc, íoc soláthraithe, rith pá agus dún an mhí."
+      },
       "computers": {
         "label": "Ríomhairí",
         "summary": "Tabhair ríomhaire fíor do ghníomhairí, agus rith iad ar mhúnlaí AI atá agat cheana féin."
       },
+      "admin": {
+        "label": "Riarachán",
+        "summary": "Bainistigh daoine, foirne, slándáil, samhlacha AI agus billeáil do d’eagraíochta."
+      },
       "connect": {
         "label": "Suiteáil agus nasc",
-        "summary": "Suiteáil Nessie, úsáid a API, agus nasc ChatGPT, Claude agus uirlisí MCP."
+        "summary": "Suiteáil Nessie, foghlaim do bhealach timpeall air, úsáid a API, agus nasc ChatGPT, Claude agus uirlisí MCP."
       }
     },
     "menu": {
@@ -51,6 +67,11 @@
       "navLabel": "CRM agus cainéil chustaiméirí",
       "title": "CRM agus gach cainéal custaiméara, roinnte le do ghníomhairí",
       "summary": "CRM amháin do dhaoine agus do ghníomhairí, le comhrá ar an suíomh gréasáin, teachtaireachtaí téacs, Facebook, Instagram, boscaí ríomhphoist roinnte, nuachtlitreacha agus na meáin shóisialta."
+    },
+    "teamFinance": {
+      "navLabel": "Airgeadas na foirne",
+      "title": "Coinnigh leabhair na foirne le hAirgeadas Nessie",
+      "summary": "Féach cad atá fós dlite ag custaiméir, faigh an admháil taobh thiar de chaiteachas, agus cuir na leabhair i gcomhréir le ráiteas bainc."
     },
     "employees": {
       "navLabel": "Fostaithe digiteacha",
@@ -287,15 +308,230 @@
       "title": "Tacaíocht custaiméirí a fhreagraíonn as an méid a bhfuil ar eolas agat",
       "summary": "Gach cainéal custaiméara in aon bhosca isteach amháin. Freagraíonn gníomhaire as na doiciméid a roghnaigh tú, i dteanga an chustaiméara, agus tugann sé an comhrá do dhuine nuair nach bhfuil sé cinnte."
     },
-    "teamFinance": {
-      "navLabel": "Airgeadas na foirne",
-      "title": "Coinnigh leabhair na foirne le hAirgeadas Nessie",
-      "summary": "Féach cad atá fós dlite ag custaiméir, faigh an admháil taobh thiar de chaiteachas, agus cuir na leabhair i gcomhréir le ráiteas bainc."
-    },
     "inboxGuide": {
       "navLabel": "Bosca isteach",
       "title": "Ríomhphost agus neamhléite sa Bhosca isteach",
       "summary": "Nasc do bhoscaí poist, eagraigh agus freagair ríomhphost, agus déan obair de theachtaireachtaí."
+    },
+    "financeGuide": {
+      "navLabel": "Airgeadas",
+      "title": "Coinnigh taifid airgid do fhoirne",
+      "summary": "Oscail Airgead, glac leis na téarmaí, roghnaigh cé a fhéadfaidh na leabhair a úsáid agus socraigh do ghnó."
+    },
+    "financeCash": {
+      "navLabel": "Leabhar airgid tirim",
+      "title": "Taifead airgead agus coinnigh admhálacha",
+      "summary": "Cuir cuntais leis, taifead idirbhearta, comhdaigh admhálacha, úsáid teimpléid agus sceidil, agus ceartaigh botúin."
+    },
+    "financeBank": {
+      "navLabel": "Banc agus comhréiteach",
+      "title": "Seiceáil do leabhair i gcoinne an bhainc",
+      "summary": "Nasc banc chun iarmhéideanna a fheiceáil, ráitis a allmhairiú, línte a mheaitseáil agus an tréimhse a dhúnadh."
+    },
+    "financeSuppliers": {
+      "navLabel": "Soláthraithe agus billí",
+      "title": "Rian billí soláthraithe agus cad atá tú ag dul do dhuine",
+      "summary": "Cuir soláthraithe leis, taifead billí, íocaíochtaí agus creidmheasa, agus féach cad atá dlite."
+    },
+    "financeInvoicing": {
+      "navLabel": "Sonraisc agus íocaíochtaí",
+      "title": "Seol sonraisc chliaint agus taifead cad a íocann siad",
+      "summary": "Socraigh sonraí do shonraisceora, eisigh sonraisc uimhrithe agus nótaí creidmheasa, taifead íocaíochtaí agus féach cad atá ag gach cliant."
+    },
+    "financeLedger": {
+      "navLabel": "Leabhar mór agus tuarascálacha",
+      "title": "Coinnigh na leabhair, rith tuarascálacha agus dún an mhí",
+      "summary": "Socraigh an leabhar mór ginearálta, postáil taifid, léigh tuarascálacha airgid tirim agus cuntasaíochta, agus seol do chuntasóir taifid na míosa."
+    },
+    "financePayroll": {
+      "navLabel": "Pá",
+      "title": "Rith an párolla",
+      "summary": "Socraigh fostóirí agus róil phá, rith agus formheas pá, eisigh slipeanna pá agus taifead cé a íocadh."
+    },
+    "financeCompliance": {
+      "navLabel": "Comhlíonadh agus clártha",
+      "title": "Rian spriocdhátaí comhdaithe agus athruithe clárúcháin",
+      "summary": "Coinnigh spriocdhátaí comhdaithe gach gnó le meabhrúcháin, féach ar chlártha náisiúnta agus féach cad a iarrann gach tír."
+    },
+    "financeAgents": {
+      "navLabel": "Gníomhairí agus formheasa",
+      "title": "Úsáid gníomhairí agus cláir nasctha le Airgead",
+      "summary": "Formheas an méid a mholann clár, nasc Xero, cuir an gníomhaire CFO ag obair agus úsáid Airgead ó Claude nó ChatGPT."
+    },
+    "channelsGuide": {
+      "navLabel": "Cainéil agus teachtaireachtaí",
+      "title": "Labhair le do fhoireann i gcainéil agus i dteachtaireachtaí díreacha",
+      "summary": "Cruthaigh cainéil agus cláraigh ionta, seol teachtaireachtaí díreacha, freagair i snáitheanna agus roghnaigh conas a fhreagraíonn gníomhairí."
+    },
+    "callsGuide": {
+      "navLabel": "Glaonna",
+      "title": "Tosaigh glaonna agus freagair iad",
+      "summary": "Glaoigh ar na daoine i gcomhrá, freagair nó diúltaigh glaonna, agus roghnaigh Google Meet, Jitsi nó Microsoft Teams."
+    },
+    "workflowsGuide": {
+      "navLabel": "Sreafaí oibre",
+      "title": "Rith sraith céimeanna seasta le sreabhadh oibre",
+      "summary": "Tarraing, tástáil, suiteáil agus rith sreafaí oibre i Nessie, tosaigh iad go huathoibríoch agus deisigh rith a theip."
+    },
+    "taskSetsGuide": {
+      "navLabel": "Poist baisce",
+      "title": "Oibrigh trí liosta le post baisce",
+      "summary": "Tabhair comhad nó liosta míreanna do mhúnla, lig dó iad a oibriú ceann i ndiaidh a chéile agus coinnigh gach toradh."
+    },
+    "emailAddressesGuide": {
+      "navLabel": "Ríomhphost agus sínithe",
+      "title": "Socraigh seoltaí ríomhphoist agus sínithe na cuideachta",
+      "summary": "Cuir seoltaí ríomhphoist foirne leis, roghnaigh cé a úsáideann iad agus tabhair sínithe cuideachta don ríomhphost amach."
+    },
+    "phoneNumbersGuide": {
+      "navLabel": "Uimhreacha fóin",
+      "title": "Bainistigh uimhreacha fóin, téacsanna agus glaonna",
+      "summary": "Cuir uimhir ghnó leis, roghnaigh cé a fhreagraíonn a théacsanna agus a ghlaonna, agus seiceáil cad a chosnaíonn glaonna."
+    },
+    "contactFormsGuide": {
+      "navLabel": "Foirmeacha teagmhála",
+      "title": "Glac teachtaireachtaí le foirm teagmhála",
+      "summary": "Tóg foirm teagmhála do do shuíomh gréasáin agus léigh na teachtaireachtaí a sheolann daoine tríd."
+    },
+    "deepwaterGuide": {
+      "navLabel": "Taighde le DeepWater",
+      "title": "Taighde ceist le DeepWater",
+      "summary": "Aontaigh cad a dhéanfaidh DeepWater taighde air, lean a dhul chun cinn, ansin léigh an tuarascáil agus seiceáil a fhoinsí i Doiciméid."
+    },
+    "aiModelsGuide": {
+      "navLabel": "Samhlacha AI agus costas",
+      "title": "Roghnaigh samhlacha AI agus féach cad a chosnaíonn siad",
+      "summary": "Cad a rithfidh agus a chosnaíonn gach leibhéal samhla, cá rithfidh samhlacha, cé a fhéadfaidh leibhéal a roghnú, agus do phlean AI nó do ríomhaire féin a úsáid."
+    },
+    "connectionsGuide": {
+      "navLabel": "Naisc agus uirlisí",
+      "title": "Bainistigh naisc, aipeanna agus uirlisí na cuideachta",
+      "summary": "Do riarthóirí: féach cad a nascann an chuideachta, glasáil nó éiligh aipeanna, agus roghnaigh na huirlisí a fhéadfaidh gníomhairí a úsáid."
+    },
+    "personalAssistant": {
+      "navLabel": "Cúntóir Pearsanta",
+      "title": "Oibrigh le do Chúntóir Pearsanta",
+      "summary": "Iarr ar do chúntóir féin rudaí a aimsiú, a scríobh, a sceidealú agus a leanúint, faoi do chearta féin."
+    },
+    "teamsGuide": {
+      "navLabel": "Foirne agus eagraíocht",
+      "title": "Bainistigh d’eagraíocht agus a foirne",
+      "summary": "Cruthaigh agus athainmnigh foirne, socraigh lógó, crios ama agus téama d’eagraíochta, úsáid seoladh do fhoirne féin agus scrios foireann."
+    },
+    "securityGuide": {
+      "navLabel": "Slándáil",
+      "title": "Coinnigh do chuntas agus do fhoireann slán",
+      "summary": "Bainistigh seisiúin, eochracha rochtana agus cláir phéireáilte, seiceáil an log iniúchta agus rialaigh doiciméid a roinntear le nasc."
+    },
+    "deepTestGuide": {
+      "navLabel": "Athbhreithnithe slándála DeepTest",
+      "title": "Rith athbhreithniú slándála ar stóras",
+      "summary": "Fíoraigh do aitheantas, sínigh an comhaontú, lig do DeepTest stóras a athbhreithniú agus léigh an méid a aimsíonn sé."
+    },
+    "desktopAppGuide": {
+      "navLabel": "Aip deisce",
+      "title": "Úsáid Nessie Desktop ar Mac nó ar ríomhaire Windows",
+      "summary": "Suiteáil aip deisce Nessie, féach cad a chuireann sé leis thar an mbrabhsálaí, agus uasdátaigh, imscaoil nó bain í."
+    },
+    "googleWorkspaceGuide": {
+      "navLabel": "Google Workspace",
+      "title": "Nasc Google Workspace",
+      "summary": "Nasc do chuntas Google agus roghnaigh cad is féidir le gníomhairí a dhéanamh i Gmail, Féilire, Meet, Teagmhálacha, Drive, Docs, Sheets agus Slides."
+    },
+    "firstCustomerTutorial": {
+      "navLabel": "Freagair custaiméirí",
+      "title": "Freagair custaiméirí ó bhosca isteach amháin",
+      "summary": "Cuir burbál comhrá ar do shuíomh gréasáin, lig do ghníomhaire freagairt ó do nótaí féin, ansin glac an comhrá agus freagair i mbosca isteach Cliaint."
+    },
+    "firstOutreachTutorial": {
+      "navLabel": "Teachtaireacht a sheoladh chuig liosta teagmhálacha",
+      "title": "Seol teachtaireacht amháin chuig liosta teagmhálacha",
+      "summary": "Cuir teagmhálacha le liosta, scríobh ríomhphost amháin, féach cé a gheobhaidh é, seol é agus seiceáil cad a seoladh."
+    },
+    "firstNewsletterTutorial": {
+      "navLabel": "Seol nuachtlitir",
+      "title": "Seol do chéad nuachtlitir",
+      "summary": "Socraigh seoltóir agus foirm clárúcháin, dear ríomhphost, tástáil é, seol é agus léigh na torthaí."
+    },
+    "firstAgentTutorial": {
+      "navLabel": "Cruthaigh do chéad ghníomhaire",
+      "title": "Cruthaigh do chéad ghníomhaire agus tabhair jab dó",
+      "summary": "Cruthaigh gníomhaire, cuir le cainéal é, iarr rud amháin air agus léigh a fhreagra."
+    },
+    "scheduledAgentTutorial": {
+      "navLabel": "Sceidealaigh gníomhaire",
+      "title": "Abair le gníomhaire rud a dhéanamh de réir sceidil",
+      "summary": "Lig do ghníomhaire achoimre a phostáil gach maidin oibre, tástáil uair amháin é agus faigh a rithí."
+    },
+    "agentApprovalsTutorial": {
+      "navLabel": "Formheas obair gníomhaire",
+      "title": "Cuir ar do ghníomhaire fiafraí sula ngníomhaíonn sé",
+      "summary": "Lig do ghníomhaire ríomhphost a scríobh nach imíonn ach nuair a fhormheasann tú é, agus faigh do chinntí roimhe seo."
+    },
+    "siteAgentsGuide": {
+      "navLabel": "Gníomhairí suímh",
+      "title": "Cuir gníomhaire suímh le do shuíomh gréasáin",
+      "summary": "Socraigh cúntóir comhrá do do shuíomh, suiteáil a script, rialaigh cé a fhéadfaidh é a úsáid agus múin nósanna imeachta dó."
+    },
+    "firstInvoiceTutorial": {
+      "navLabel": "Seol sonraisc",
+      "title": "Seol do chéad sonraisc agus taifead a íocaíocht",
+      "summary": "Socraigh do ghnó, eisigh agus seol sonraisc amháin ríomhphost, agus taifead an t-airgead nuair a thagann sé."
+    },
+    "firstBooksTutorial": {
+      "navLabel": "Coinnigh leabhar airgid tirim",
+      "title": "Coinnigh leabhar airgid tirim agus seiceáil i gcoinne an bhainc é",
+      "summary": "Cuir cuntas leis, taifead dhá idirbheart le hadmháil, ansin allmhairigh, meaitseáil agus dún ráiteas bainc."
+    },
+    "connectAiAppTutorial": {
+      "navLabel": "Úsáid Nessie ó Claude",
+      "title": "Úsáid Nessie ó Claude",
+      "summary": "Nasc Claude le Nessie, roghnaigh cad is féidir leis a dhéanamh, fiafraigh de faoi obair do fhoirne agus lig dó ticéad a chruthú."
+    },
+    "firstProjectTutorial": {
+      "navLabel": "Pleanáil obair ar bhord",
+      "title": "Pleanáil obair ar bhord agus tabhair ticéad do ghníomhaire",
+      "summary": "Cruthaigh tionscadal agus bord, cuir trí ticéad leis, bog ceann amháin agus lig do ghníomhaire oibriú ar cheann eile."
+    },
+    "firstKnowledgeSpaceTutorial": {
+      "navLabel": "Roinn do dhoiciméid",
+      "title": "Cuir do dhoiciméid san áit ar féidir le foireann agus gníomhairí iad a úsáid",
+      "summary": "Cruthaigh spás roinnte, cuir leathanach agus comhad leis, lig comhghleacaí agus gníomhaire isteach agus cuir ceist."
+    },
+    "firstWorkflowTutorial": {
+      "navLabel": "Uathoibrigh le sreabhadh oibre",
+      "title": "Uathoibrigh gnáthamh le sreabhadh oibre",
+      "summary": "Tarraing sreabhadh oibre dhá chéim a léann leathanach gréasáin agus a lig do ghníomhaire achoimre a dhéanamh air, ansin tástáil agus rith é."
+    },
+    "firstTeamTutorial": {
+      "navLabel": "Socraigh do fhoireann",
+      "title": "Socraigh do fhoireann agus cuir cuireadh chuig daoine",
+      "summary": "Tabhair ainm do fhoireann, tabhair pictiúr di, cuir cuireadh chuig beirt chomhghleacaí agus socraigh do phróifíl féin."
+    },
+    "firstChannelTutorial": {
+      "navLabel": "Tosaigh cainéal",
+      "title": "Tosaigh cainéal, labhair agus glaoigh",
+      "summary": "Cruthaigh cainéal, cuir daoine leis, freagair i snáithe, seol teachtaireacht dhíreach agus tosaigh glao."
+    },
+    "modelsAndCostTutorial": {
+      "navLabel": "Samhlacha agus costas",
+      "title": "Roghnaigh leibhéil samhlacha AI agus rialaigh costas",
+      "summary": "Déan comparáid idir leibhéil samhlacha, teorannaigh na daora, socraigh leibhéal gníomhaire agus féach cad a úsáideadh."
+    },
+    "firstComputerTutorial": {
+      "navLabel": "Nasc ríomhaire",
+      "title": "Nasc Nessie Computer agus lig do ghníomhaire é a úsáid",
+      "summary": "Suiteáil Nessie Computer ar Mac nó ar ríomhaire Windows, lig do ghníomhaire amháin é a úsáid, agus féach ar an gcomhad a dhréachtaíonn an gníomhaire ann."
+    },
+    "firstCodingTicketTutorial": {
+      "navLabel": "Cód ticéid le gníomhaire",
+      "title": "Lig do ghníomhaire cód a scríobh do thicéad",
+      "summary": "Scríobh ticéad, lig do ghníomhaire seisiún códála a thosú ar do ríomhaire, lean é, agus athbhreithnigh an iarratas tarraingte."
+    },
+    "ownAiModelTutorial": {
+      "navLabel": "Rith do mhúnla AI féin",
+      "title": "Rith gníomhaire ar mhúnla ar do ríomhaire féin",
+      "summary": "Rith samhail bheag le Ollama ar do ríomhaire féin, roghnaigh í do ghníomhaire amháin, agus seiceáil gur scríobh do ríomhaire an freagra."
     }
   }
 }

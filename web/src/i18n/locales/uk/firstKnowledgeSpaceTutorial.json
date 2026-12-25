@@ -25,7 +25,7 @@
     "title": "2. Додайте документи",
     "steps": [
       "Відкрийте <strong>Зал обслуговування</strong> і оберіть <strong>Новий</strong> → <strong>Документ</strong>. Відкриється редактор.",
-      "Введіть <strong>Opening hours</strong> як заголовок, а в тексті — <em>We open 8 to 17 every day. On Thursdays and Fridays we stay open until 21.</em> Потім оберіть <strong>Опублікувати</strong>. Сторінка з’явиться в папці; чернетку пошук не знайде.",
+      "Введіть <strong>Opening hours</strong> як заголовок, а в тексті — <em>Ми працюємо з 8 до 17 щодня. По четвергах і п’ятницях ми відкриті до 21.</em> Потім оберіть <strong>Опублікувати</strong>. Сторінка з’явиться в папці; чернетку пошук не знайде.",
       "Повернувшись до папки, оберіть <strong>Новий</strong> → <strong>Завантажити…</strong> і виберіть <strong>price-list.txt</strong>. Прогрес покажеться внизу папки, а потім файл з’явиться поруч з вашою сторінкою."
     ]
   },
@@ -43,7 +43,7 @@
     "title": "4. Запитайте свого агента",
     "steps": [
       "Відкрийте <strong>Адміністрування</strong> → <strong>Агенти</strong>, оберіть свого агента, а потім <strong>Відкрити розмову</strong>.",
-      "Надішліть: <em>Using the Front of house documents, what time do we close on a Friday and what does a flat white with oat milk cost?</em> Агент пошукає в просторі й відповість."
+      "Надішліть: <em>Використовуючи документи Front of house, о котрій ми зачиняємося в п’ятницю і скільки коштує флет-вайт з вівсяним молоком?</em> Агент пошукає в просторі й відповість."
     ],
     "after": [
       "Відповідь має бути <strong>21:00</strong> і <strong>3.60</strong>."

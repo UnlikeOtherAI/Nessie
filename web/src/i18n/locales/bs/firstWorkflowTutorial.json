@@ -51,7 +51,7 @@
       "Pokretanje je <strong>Završeno</strong>, a agentova tri reda o stranici se pojavljuju u vašem kanalu. Ako pokretanje nije uspjelo:"
     ],
     "items": [
-      "Ako korak agenta kaže <strong>Agent task target is unavailable for this workflow run.</strong>, agent nije u tom kanalu. Dodajte ga pod <strong>Detalji</strong> → <strong>Agenti</strong> kanala, zatim pokrenite ponovo.",
+      "Ako korak agenta kaže <strong>Cilj zadatka agenta nije dostupan za ovo pokretanje toka rada.</strong>, agent nije u tom kanalu. Dodajte ga pod <strong>Detalji</strong> → <strong>Agenti</strong> kanala, zatim pokrenite ponovo.",
       "Ako korak Web Fetch nije uspio, provjerite da se adresa u <strong>URL</strong> otvara bez prijave. Greška je na koraku; pogledajte <failed>Popravite neuspjelo ili blokirano pokretanje</failed>."
     ]
   },

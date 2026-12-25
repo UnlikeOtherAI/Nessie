@@ -384,7 +384,7 @@
     "steps": [
       "Nyissa meg a buildet.",
       "Egy futó buildnél válassza a <strong>Stop build</strong> lehetőséget, egy várakozónál a <strong>Remove from queue</strong> lehetőséget, egy olyan buildnél pedig, amelyre mások is várnak, a <strong>Leave shared build</strong> lehetőséget.",
-      "Olvassa el a megerősítést. Egy már elindult buildnél jelölje be: <strong>I understand that work may still be in progress.</strong>",
+      "Olvassa el a megerősítést. Egy már elindult buildnél jelölje be: <strong>Megértem, hogy a munka még folyamatban lehet.</strong>",
       "Erősítse meg, vagy válassza a <strong>Keep running</strong> lehetőséget, ha meggondolta magát."
     ],
     "after": [
@@ -414,7 +414,7 @@
     ],
     "steps": [
       "Nyissa meg a számítógépet, válassza a <strong>Sessions</strong> lehetőséget, majd a <strong>T3 execution permission</strong> lehetőséget.",
-      "A <strong>Allow T3 to run on this computer</strong> alatt, egy elérhető kérésnél válassza a <strong>Review request</strong> lehetőséget.",
+      "A <strong>T3 futtatásának engedélyezése ezen a számítógépen</strong> alatt, egy elérhető kérésnél válassza a <strong>Review request</strong> lehetőséget.",
       "Erősítse meg a kérést a számítógépen a védett Nessie Computer párbeszédablakban, majd frissítse az oldalt.",
       "Adja meg a bejelentkezési kódot, és válassza az <strong>Approve for this team</strong> lehetőséget. Az engedély legfeljebb 24 óráig érvényes. A <strong>Revoke permission</strong> megszünteti, de nem vonja vissza a már lefutott munkát.",
       "A korábbi T3 munkamenetek átvételéhez a számítógép tulajdonosa válassza az <strong>Import T3 history</strong>, majd a számítógép által kínált forrásnál a <strong>Request permission</strong> lehetőséget, azután a <strong>Review permission</strong> lehetőséget, és hagyja jóvá a bejelentkezési kóddal. Ezután küldje el az <strong>Import retained T3 history</strong> kérést, és erősítse meg a Nessie Computerben."

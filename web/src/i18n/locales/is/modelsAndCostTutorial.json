@@ -55,7 +55,7 @@
       "Ýttu á <strong>View billing cycles</strong>, og síðan á <strong>Skoða tímabil</strong> við mánuð. <strong>Notkunargjöld</strong> listar það sem notaði inneign."
     ],
     "after": [
-      "Ný stofnun gæti ekki verið með neitt tímabil enn. Þá segir síðan <strong>No billing cycles are available yet.</strong>"
+      "Ný stofnun gæti ekki verið með neitt greiðslutímabil enn. Þá segir síðan <strong>Engin greiðslutímabil eru enn í boði.</strong>"
     ]
   },
   "check": {

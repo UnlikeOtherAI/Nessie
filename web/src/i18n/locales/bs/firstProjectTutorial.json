@@ -56,7 +56,7 @@
       "Tiket ima novi komentar s tri ideje za jela, a njegova kartica je u <strong>Review</strong>. Ako nije:"
     ],
     "items": [
-      "Tiket kaže <strong>No trigger was configured for this assignment.</strong> Pravilo nedostaje ili navodi drugu tablu. Provjerite <strong>Radni projekat</strong> i <strong>Tabla</strong> na okidaču, zatim ponovo izaberite agenta pod <strong>Dodijeljeno</strong>. Pogledajte <trigger>Pokrenite rad iz tiketa</trigger>.",
+      "Tiket kaže <strong>Za ovo dodjeljivanje nije podešen okidač.</strong> Pravilo nedostaje ili navodi drugu tablu. Provjerite <strong>Radni projekat</strong> i <strong>Tabla</strong> na okidaču, zatim ponovo izaberite agenta pod <strong>Dodijeljeno</strong>. Pogledajte <trigger>Pokrenite rad iz tiketa</trigger>.",
       "Agent je radio, ali nije dodao komentar niti pomjerio karticu. Provjerite tri prekidača alata u koraku 3; pogledajte <access>Izaberite šta smije koristiti</access>."
     ]
   },

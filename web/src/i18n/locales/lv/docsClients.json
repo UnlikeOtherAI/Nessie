@@ -154,7 +154,7 @@
     "steps": [
       "Komandas administrators vai organizācijas administrators sadaļā <strong>Šī komanda</strong> izvēlas <strong>Translation level</strong>, tad ieslēdz <strong>AI translation</strong>.",
       "Lai ierakstītu, ko klients runā, atveriet personu vai kontaktu, kas vēl nav CRM, un ejiet uz <strong>Valodas</strong>. Aizpildiet <strong>Runā</strong>. Ja ir divas vai vairākas valodas, izvēlieties <strong>Atbildēt valodā</strong>. Tam vajadzīga atļauja pārvaldīt kontakta kanālus.",
-      "Ieslēdziet <strong>Only people who speak one of these languages may handle this client</strong>, lai ierobežotu, kas var pārņemt sarunu. Pārējiem tiek paziņots, ka klientam nepieciešams operators, kas runā vienā no viņu valodām.",
+      "Ieslēdziet <strong>Apkalpot šo klientu var tikai personas, kas runā vienā no šīm valodām</strong>, lai ierobežotu, kas var pārņemt sarunu. Pārējiem tiek paziņots, ka klientam nepieciešams operators, kas runā vienā no viņu valodām.",
       "Sarunā atveriet valodu pogu galvenē un izvēlieties <strong>Tulkot šo sarunu</strong> vai <strong>Rādīt šo sarunu oriģinālajās valodās</strong>. <strong>Tulkot ziņu</strong> tulko vienu ziņu, un <strong>Rādīt oriģinālu</strong> atgriež oriģinālu.",
       "Uzrakstiet atbildi savā valodā. Atbildes lodziņš parāda, kādā valodā klients to saņems, un Nessie to tulko, kamēr sūtāt, bez pārskatīšanas soļa. Ziņa pēc tam rāda, ko klients saņēma, un jūsu oriģinālu."
     ],

@@ -149,12 +149,12 @@
       "اضغط <strong>استئناف النماذج المحلية</strong> عندما يكون الحاسوب جاهزاً لاستقبال الطلبات مرة أخرى."
     ],
     "items": [
-      "<strong>Disconnect local models</strong> يطلب منك تأكيداً. بعدها يتوقف الوكلاء عن استخدام النماذج المحلية لذلك الحاسوب، ويبقى الحاسوب متصلاً بـNessie بأذوناته الأخرى. ثم يقرأ الصف <strong>Revoked — connect it again before an agent can use it.</strong>",
+      "<strong>Disconnect local models</strong> يطلب منك تأكيداً. بعدها يتوقف الوكلاء عن استخدام النماذج المحلية لذلك الحاسوب، ويبقى الحاسوب متصلاً بـNessie بأذوناته الأخرى. ثم يقرأ الصف <strong>مُلغى — أعد ربطه قبل أن يتمكن وكيل من استخدامه.</strong>",
       "تحت <strong>متقدم</strong>، يحدد <strong>Requests at once</strong> عدد الطلبات التي يجيب عنها الحاسوب في وقت واحد، من 1 إلى 16. تشترك كل نماذجه المحلية في هذا الرقم.",
-      "الضوابط نفسها موجودة في صفحة الحاسوب نفسها: <strong>Admin</strong> › <strong>Computers</strong>، افتح الحاسوب، ثم <strong>Turn them off or on</strong> تحت <strong>AI that runs on this computer</strong>. لدى Claude Code وCodex هناك زرا الإيقاف المؤقت والقطع.",
+      "الضوابط نفسها موجودة في صفحة الحاسوب نفسها: <strong>Admin</strong> › <strong>Computers</strong>، افتح الحاسوب، ثم <strong>Turn them off or on</strong> تحت <strong>الذكاء الاصطناعي الذي يعمل على هذا الحاسوب</strong>. لدى Claude Code وCodex هناك زرا الإيقاف المؤقت والقطع.",
       "في تطبيقات الهاتف والتابلت تجدها تحت <strong>Admin</strong> › <strong>نماذج الذكاء الاصطناعي</strong>.",
       "لخطط ChatGPT زرّا <strong>Pause ChatGPT</strong> و<strong>Disconnect ChatGPT from Nessie</strong> الخاصان بها.",
-      "إذا كان <strong>استئناف النماذج المحلية</strong> رمادياً، وقال الصف <strong>Confirm on this computer that the previous Ollama request has stopped before resuming local models.</strong>، فلم يستطع Nessie معرفة ما إذا انتهى طلب سابق. تأكد من توقفه، مثلاً بإغلاق Ollama وفتحه مرة أخرى، ثم شغّل هذا الأمر على ذلك الحاسوب واستأنف."
+      "إذا كان <strong>استئناف النماذج المحلية</strong> رمادياً، وقال الصف <strong>أكّد على هذا الحاسوب أن طلب Ollama السابق قد توقف قبل استئناف النماذج المحلية.</strong>، فلم يستطع Nessie معرفة ما إذا انتهى طلب سابق. تأكد من توقفه، مثلاً بإغلاق Ollama وفتحه مرة أخرى، ثم شغّل هذا الأمر على ذلك الحاسوب واستأنف."
     ]
   },
   "words": {
@@ -269,7 +269,7 @@
       "في شاشة <strong>لوحة مفاتيح الحاسوب</strong>، اضغط <strong>Start keyboard</strong> واسمح بالأذونات التي يطلبها Android.",
       "لحاسوب لم تقترن به، اضغط <strong>Make visible for 2 minutes</strong>، وأضف الهاتف في إعدادات Bluetooth بالحاسوب، ووافق على نوافذ الاقتران.",
       "عُد إلى Nessie، واختر حاسوبك من القائمة.",
-      "على الحاسوب، اختر تخطيط لوحة المفاتيح US، وأوقف Caps Lock وطرق الإدخال. ثم فعّل <strong>I selected the standard US keyboard layout, turned off Caps Lock and disabled input methods on this computer.</strong>",
+      "على الحاسوب، اختر تخطيط لوحة المفاتيح US، وأوقف Caps Lock وطرق الإدخال. ثم فعّل <strong>اخترت تخطيط لوحة المفاتيح الأمريكي القياسي، وأوقفت Caps Lock وطرق الإدخال على هذا الحاسوب.</strong>",
       "انقر حقل النص على الحاسوب.",
       "اضغط الزر الكبير مطولاً للتحدث، أو اضغطه مرة لتبدأ ومرة أخرى لتنتهي. تحقق من النص في المربع وعدّله، ثم اضغط <strong>الكتابة على الحاسوب</strong>."
     ],

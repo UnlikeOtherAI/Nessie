@@ -27,7 +27,7 @@
     "title": "Adăugați un număr",
     "steps": [
       "Deschideți <strong>Admin</strong> › <strong>Numere de telefon</strong> și apăsați <strong>Add number</strong>.",
-      "Alegeți țara la <strong>Where should the number be from?</strong> Țările care cer o adresă locală sau ale căror reguli nu sunt confirmate apar când porniți <strong>Show all countries</strong>. Dacă o afacerie a cerut deja, o puteți alege la <strong>Legal business</strong>.",
+      "Alegeți țara la <strong>De unde ar trebui să fie numărul?</strong> Țările care cer o adresă locală sau ale căror reguli nu sunt confirmate apar când porniți <strong>Show all countries</strong>. Dacă o afacerie a cerut deja, o puteți alege la <strong>Legal business</strong>.",
       "Dacă țara oferă o alegere, alegeți apeluri, SMS-uri sau ambele, apoi <strong>Number type</strong>: <strong>Mobile</strong>, <strong>Local</strong>, <strong>National</strong> sau <strong>Toll-free</strong>. <strong>Preview numbers</strong> arată până la trei exemple. Ele nu sunt rezervate. Apăsați <strong>Next</strong>.",
       "Completați datele afacerii și încărcați documentele cerute de țară. Fiecare fișier este un PDF, JPEG sau PNG de sub 5 MB. Răspunsurile dumneavoastră se salvează pe parcurs.",
       "Dacă se cere o verificare a identității, finalizați-o. Vedeți secțiunea despre identitate de mai jos.",

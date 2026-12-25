@@ -55,7 +55,7 @@
       "اضغط <strong>View billing cycles</strong>، ثم <strong>عرض الدورة</strong> عند أحد الأشهر. تسرد <strong>رسوم الاستخدام</strong> ما استهلك الأرصدة."
     ],
     "after": [
-      "قد لا تملك منظمة جديدة دورة فوترة بعد. عندها تقول الصفحة <strong>No billing cycles are available yet.</strong>"
+      "قد لا تملك منظمة جديدة دورة فوترة بعد. عندها تقول الصفحة <strong>لا توجد دورات فوترة متاحة بعد.</strong>"
     ]
   },
   "check": {

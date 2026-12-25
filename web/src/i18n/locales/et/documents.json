@@ -346,7 +346,7 @@
         "Jaotises <strong>Document sharing</strong> tähendab <strong>Sama kõigile meeskondadele</strong>, et meeskonnad ei saa valida teisiti kui organisatsioon. Valitud meeskonna lingiga jagatud dokumentide loend on seal samuti, igaühe juures <strong>Lõpeta jagamine</strong>."
       ],
       "items": [
-        "Kirjutatud dokumendil on ka lüliti <strong>Anyone with the link can view</strong>, mis näitab seda igaühele, kellel on aadress, ilma sisselogimata. Veebilehe puhul on lüliti esimesena ja allalaadimise valikud on jaotises <strong>Saada hoopis fail allalaadimiseks</strong>.",
+        "Kirjutatud dokumendil on ka lüliti <strong>Igaüks, kellel on link, saab vaadata</strong>, mis näitab seda igaühele, kellel on aadress, ilma sisselogimata. Veebilehe puhul on lüliti esimesena ja allalaadimise valikud on jaotises <strong>Saada hoopis fail allalaadimiseks</strong>.",
         "Spreadsheet'e, kaustu ja wireframe'e ei saa veel lingiga jagada. Dialoog ütleb seda ja ütleb ka, kui su organisatsioon on lingiga jagamise välja lülitanud.",
         "Lingiga jagatud objekt on tähistatud <strong>Jagatud lingiga</strong> oma kaustas ja jaotises <strong>Get Info</strong>.",
         "Kui link on olemas, kuid ei avane enam, on lüliti tekstiga <strong>Jäta see link alles</strong>. Aadressi kõrvaldamiseks lülita see välja.",

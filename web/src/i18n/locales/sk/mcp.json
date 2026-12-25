@@ -606,7 +606,7 @@
       "Otvorte <strong>Apps</strong> a vyberte <strong>Pridať vlastnú aplikáciu</strong>.",
       "Vložte zabezpečenú adresu do poľa <strong>Adresa aplikácie</strong>, ak chcete, zadajte <strong>Názov</strong> a vyberte <strong>Pridať aplikáciu</strong>.",
       "Nessie overí, ako sa aplikácia pripája, a skôr než vytvorí účet, vám ukáže údaje na prihlásenie.",
-      "Vyberte <strong>Connect for you</strong> alebo <strong>Connect for a project or channel</strong>, ak ju chcete nastaviť pre zdieľané publikum, a dokončite prihlásenie."
+      "Vyberte <strong>Connect for you</strong> alebo <strong>Connect pre projekt alebo kanál</strong>, ak ju chcete nastaviť pre zdieľané publikum, a dokončite prihlásenie."
     ],
     "after": [
       "Pridávajte iba adresy od poskytovateľa, ktorému dôverujete: agenti, ktorým aplikáciu dáte, jej môžu posielať informácie. Pri zdieľanom pripojení sa nové schopnosti nedajú použiť, kým ich organizačný vlastník alebo správca neprejde pomocou <strong>Review new capabilities</strong> na karte <strong>Spravovať</strong> danej aplikácie."

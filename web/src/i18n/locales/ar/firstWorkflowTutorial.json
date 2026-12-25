@@ -18,7 +18,7 @@
       "في حقل الاسم في الأعلى، اكتب <strong>أخبار المورد</strong>.",
       "على يسار اللوحة اختر <strong>Tools</strong>، ثم <strong>Web Fetch</strong>. حدّد الخطوة الجديدة، وفي <strong>إعدادات الخطوة</strong> اكتب عنوان صفحتك، يبدأ بـ https://، في <strong>URL</strong>.",
       "اختر <strong>+</strong> عند مخرج خطوة Web Fetch، ثم <strong>الوكلاء</strong> ووكيلك. تظهر خطوة الوكيل بعدها، متصلة بالفعل.",
-      "حدّد خطوة الوكيل. اختر قناتك تحت <strong>Channel</strong>. في <strong>التعليمات</strong> اكتب <em>Summarise this page in three short lines for the café team:</em> ثم انسخ الرمز المعروض تحت <strong>استخدام مخرجات خطوة سابقة</strong> لخطوة Web Fetch وضعه في نهايتها.",
+      "حدّد خطوة الوكيل. اختر قناتك تحت <strong>Channel</strong>. في <strong>التعليمات</strong> اكتب <em>لخّص هذه الصفحة في ثلاثة أسطر قصيرة لفريق المقهى:</em> ثم انسخ الرمز المعروض تحت <strong>استخدام مخرجات خطوة سابقة</strong> لخطوة Web Fetch وضعه في نهايتها.",
       "اختر <strong>إنشاء سير العمل</strong>. يختفي الزر، ويحفظ سير العمل نفسه من الآن فصاعداً."
     ],
     "after": [
@@ -51,7 +51,7 @@
       "التشغيل <strong>Completed</strong>، وتظهر السطور الثلاثة عن الصفحة التي كتبها الوكيل في قناتك. إذا فشل التشغيل:"
     ],
     "items": [
-      "إذا قالت خطوة الوكيل <strong>Agent task target is unavailable for this workflow run.</strong>، فالوكيل ليس في تلك القناة. أضفه من <strong>Details</strong> → <strong>الوكلاء</strong> في القناة، ثم شغّل مرة أخرى.",
+      "إذا قالت خطوة الوكيل <strong>مهمة الوكيل غير متاحة لهذا التشغيل لسير العمل.</strong>، فالوكيل ليس في تلك القناة. أضفه من <strong>Details</strong> → <strong>الوكلاء</strong> في القناة، ثم شغّل مرة أخرى.",
       "إذا فشلت خطوة Web Fetch، فتحقق أن العنوان في <strong>URL</strong> يفتح دون تسجيل دخول. الخطأ موجود على الخطوة؛ انظر <failed>إصلاح تشغيل فاشل أو محجوب</failed>."
     ]
   },

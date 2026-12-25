@@ -55,7 +55,7 @@
       "按 <strong>View billing cycles</strong>,然后在某个月份上按 <strong>查看周期</strong>。<strong>用量费用</strong> 列出了消耗积分的项目。"
     ],
     "after": [
-      "新组织可能还没有账单周期。届时页面会显示 <strong>No billing cycles are available yet.</strong>"
+      "新组织可能还没有账单周期。届时页面会显示 <strong>目前还没有可用的账单周期。</strong>"
     ]
   },
   "check": {

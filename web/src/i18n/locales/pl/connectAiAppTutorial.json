@@ -54,7 +54,7 @@
     "title": "Sprawdź, czy działa",
     "text": [
       "Zgłoszenie jest na tablicy projektu, a Claude pojawia się w <strong>Programy zalogowane na Twoje konto</strong> ze statusem <strong>Aktywna</strong>.",
-      "Jeśli Nessie pokazuje <strong>This connection request has expired or was already answered.</strong>, ekran zatwierdzenia czekał dłużej niż dziesięć minut albo został już użyty. Zacznij ponownie od Claude. Jeśli Claude mówi, że brakuje uprawnienia, cofnij połączenie, połącz się ponownie i zaznacz to uprawnienie. Zobacz <trouble>co zrobić, gdy coś poszło źle</trouble>."
+      "Jeśli Nessie pokazuje <strong>Ta prośba o połączenie wygasła albo już na nią odpowiedziano.</strong>, ekran zatwierdzenia czekał dłużej niż dziesięć minut albo został już użyty. Zacznij ponownie od Claude. Jeśli Claude mówi, że brakuje uprawnienia, cofnij połączenie, połącz się ponownie i zaznacz to uprawnienie. Zobacz <trouble>co zrobić, gdy coś poszło źle</trouble>."
     ]
   },
   "next": {

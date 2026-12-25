@@ -55,7 +55,7 @@
       "Naciśnij <strong>Zobacz cykle rozliczeń</strong>, a potem <strong>Zobacz cykl</strong> przy miesiącu. <strong>Opłaty za zużycie</strong> wymieniają to, co zużyło kredyty."
     ],
     "after": [
-      "Nowa organizacja może jeszcze nie mieć żadnego cyklu. Strona wtedy pokazuje <strong>No billing cycles are available yet.</strong>"
+      "Nowa organizacja może jeszcze nie mieć żadnego cyklu. Strona wtedy pokazuje <strong>Cykle rozliczeniowe nie są jeszcze dostępne.</strong>"
     ]
   },
   "check": {

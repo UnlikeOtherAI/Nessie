@@ -154,8 +154,8 @@
     "steps": [
       "A csapatadmin vagy a szervezetadmin a <strong>Ez a csapat</strong> alatt kiválasztja a <strong>Translation level</strong> szintet, majd bekapcsolja az <strong>AI translation</strong> funkciót.",
       "Ha rögzíteni szeretné, milyen nyelven beszél egy ügyfél, nyissa meg a személyt, vagy egy még nem a CRM-ben lévő kapcsolatot, és lépjen a <strong>Nyelvek</strong> részre. Töltse ki a <strong>Speaks</strong> mezőt. Két vagy több nyelv esetén válassza a <strong>Reply in</strong> lehetőséget. Ehhez a kapcsolat csatornáinak kezelésére jogosultság kell.",
-      "Kapcsolja be a <strong>Only people who speak one of these languages may handle this client</strong> beállítást, ha csak az ilyen nyelveket beszélő személyek vihetik a beszélgetést. A többiek azt a tájékoztatást kapják, hogy az ügyfélhez olyan kezelő kell, aki az egyik nyelvüket beszéli.",
-      "A beszélgetésben nyissa meg a fejlécben lévő nyelvgombot, és válassza a <strong>Translate this conversation</strong> vagy a <strong>Show this conversation in its original languages</strong> lehetőséget. A <strong>Üzenet fordítása</strong> egyetlen üzenetet fordít, az <strong>Show original</strong> pedig visszaállítja az eredetit.",
+      "Kapcsolja be a <strong>Csak ezek valamelyik nyelvét beszélő személyek kezelhetik ezt az ügyfelet</strong> beállítást, ha csak az ilyen nyelveket beszélő személyek vihetik a beszélgetést. A többiek azt a tájékoztatást kapják, hogy az ügyfélhez olyan kezelő kell, aki az egyik nyelvüket beszéli.",
+      "A beszélgetésben nyissa meg a fejlécben lévő nyelvgombot, és válassza a <strong>Translate this conversation</strong> vagy a <strong>Beszélgetés megjelenítése eredeti nyelveken</strong> lehetőséget. A <strong>Üzenet fordítása</strong> egyetlen üzenetet fordít, az <strong>Show original</strong> pedig visszaállítja az eredetit.",
       "Írja meg a válaszát a saját nyelvén. A válaszmező megmutatja, milyen nyelven kapja meg az ügyfél, és a Nessie a küldéskor lefordítja, külön átnézés nélkül. Az üzenet ezután megmutatja, mit kapott az ügyfél, és az Ön eredeti szövegét."
     ],
     "after": [
@@ -165,7 +165,7 @@
   "savedReplies": {
     "title": "Mentett válaszokkal használja újra a válaszokat",
     "text": [
-      "Az <strong>Admin</strong> › <strong>Clients</strong> › <strong>Saved replies</strong> alatt vannak a csapata által gyakran adott rövid válaszok. Bármely válaszban írjon / jelet, vagy nyomja meg a mentett válaszok gombot, hogy beillessze az egyiket. Csak a közzétett válaszok jelennek meg itt. Amit írt, azt a <strong>Save what you wrote as a reply…</strong> gombbal elmentheti: vázlatként mentődik, és közzététel után jelenik meg a listában."
+      "Az <strong>Admin</strong> › <strong>Clients</strong> › <strong>Saved replies</strong> alatt vannak a csapata által gyakran adott rövid válaszok. Bármely válaszban írjon / jelet, vagy nyomja meg a mentett válaszok gombot, hogy beillessze az egyiket. Csak a közzétett válaszok jelennek meg itt. Amit írt, azt a <strong>Írt szöveg mentése válaszként…</strong> gombbal elmentheti: vázlatként mentődik, és közzététel után jelenik meg a listában."
     ],
     "steps": [
       "A válaszok a csapat egyik Docs-terében vannak. Ha még nincs ilyen tér, nyomja meg a <strong>Create the replies space</strong> gombot, és adjon neki nevet. Ha több is van, a <strong>Replies space</strong> alatt válassza ki a megfelelőt.",

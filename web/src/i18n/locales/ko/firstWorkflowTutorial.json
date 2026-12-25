@@ -18,7 +18,7 @@
       "위쪽의 이름 칸에 <strong>공급업체 소식</strong>을 입력하세요.",
       "캔버스 왼쪽에서 <strong>도구</strong>를, 그다음 <strong>Web Fetch</strong>를 고르세요. 새 단계를 선택하고 <strong>단계 설정</strong>의 <strong>URL</strong>에 https://로 시작하는 페이지 주소를 입력하세요.",
       "Web Fetch 단계의 출력에 있는 <strong>+</strong>를 고른 다음 <strong>에이전트</strong>, 그리고 여러분의 에이전트를 고르세요. 에이전트 단계가 그 뒤에 이미 연결된 상태로 나타납니다.",
-      "에이전트 단계를 선택하세요. <strong>채널</strong> 아래에서 여러분의 채널을 고르세요. <strong>지시</strong>에 <em>Summarise this page in three short lines for the café team:</em>을 쓰고, 그 끝에 <strong>이전 단계 결과 사용</strong> 아래에 표시된 Web Fetch의 토큰을 복사해 붙이세요.",
+      "에이전트 단계를 선택하세요. <strong>채널</strong> 아래에서 여러분의 채널을 고르세요. <strong>지시</strong>에 <em>카페 팀을 위해 이 페이지를 짧은 세 줄로 요약해 주세요:</em>을 쓰고, 그 끝에 <strong>이전 단계 결과 사용</strong> 아래에 표시된 Web Fetch의 토큰을 복사해 붙이세요.",
       "<strong>워크플로 만들기</strong>를 고르세요. 버튼이 사라지고, 이제부터 워크플로가 스스로 저장됩니다."
     ],
     "after": [

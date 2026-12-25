@@ -606,7 +606,7 @@
       "Nyissa meg az <strong>Apps</strong> menüt, és válassza az <strong>Egyedi alkalmazás hozzáadása</strong> lehetőséget.",
       "Illessze be a biztonságos címet az <strong>Alkalmazáscím</strong> mezőbe, ha szeretné, adjon neki <strong>Nevet</strong>, majd válassza az <strong>Alkalmazás hozzáadása</strong> lehetőséget.",
       "A Nessie megvizsgálja, hogyan csatlakozik az alkalmazás, és a fiók létrehozása előtt megmutatja a bejelentkezési adatokat.",
-      "Válassza a <strong>Connect for you</strong> lehetőséget, vagy a <strong>Connect for a project or channel</strong> lehetőséget, ha megosztott közönségnek állítja be, majd fejezze be a bejelentkezést."
+      "Válassza a <strong>Connect for you</strong> lehetőséget, vagy a <strong>Csatlakozás projekthez vagy csatornához</strong> lehetőséget, ha megosztott közönségnek állítja be, majd fejezze be a bejelentkezést."
     ],
     "after": [
       "Csak olyan szolgáltató címét adja meg, akiben megbízik: az ügynökök, amelyeknek az alkalmazást átadja, információt küldhetnek neki. Megosztott kapcsolat esetén az új képességek nem használhatók addig, amíg egy szervezettulajdonos vagy rendszergazda át nem nézi őket az alkalmazás <strong>Kezelés</strong> fülén, az <strong>Új képességek áttekintése</strong> lehetőséggel."

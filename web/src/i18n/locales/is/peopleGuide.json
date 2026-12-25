@@ -421,10 +421,10 @@
         "Slökktu á <strong>Add people automatically</strong> til að setja öll lén í bið í einu. Staðfestu með <strong>Pause adding people</strong>.",
         "Lén sýnir <strong>Waiting for DNS</strong>, <strong>Verified — not on yet</strong>, <strong>On</strong>, <strong>Paused</strong> eða <strong>Released</strong>. Ekki er hægt að nota netfangaveitur fyrir einkanotkun, og hvert undirlén er staðfest sér.",
         "Ef DNS-færsla virkar ekki lengur ýttu á <strong>Issue a new record</strong>.",
-        "Ýttu á <strong>Add people who are already here</strong> til að bæta við fólki sem er þegar komið og passar, en gekk í teymið áður. Keyrslan sýnir hversu margir voru athugaðir, passa, bættir við, höfðu aðgang fyrir eða mistókust. <strong>Stop adding</strong> lýkur henni og <strong>Run again</strong> endurtekur hana.",
+        "Ýttu á <strong>Bæta við fólki sem er þegar komið</strong> til að bæta við fólki sem er þegar komið og passar, en gekk í teymið áður. Keyrslan sýnir hversu margir voru athugaðir, passa, bættir við, höfðu aðgang fyrir eða mistókust. <strong>Stop adding</strong> lýkur henni og <strong>Run again</strong> endurtekur hana.",
         "Ef innskráningarveitan þín tekur ekki lengur við stjórnandanum sem setti upp lén ýtirðu á <strong>Re-authorize</strong> og síðan á heiti teymisins.",
         "<strong>Remove domain</strong> stöðvar regluna. Fólk heldur aðgangi sínum og þú getur bætt léninu við aftur.",
-        "Stjórnandi eins teymis getur kveikt á <strong>Add people from this domain to this team</strong>."
+        "Stjórnandi eins teymis getur kveikt á <strong>Bæta fólki af þessu léni við þetta teymi</strong>."
       ]
     }
   }

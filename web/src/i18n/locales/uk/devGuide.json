@@ -384,7 +384,7 @@
     "steps": [
       "Відкрийте збірку.",
       "Виберіть <strong>Stop build</strong> для збірки, що працює, <strong>Remove from queue</strong> для тієї, що очікує, або <strong>Leave shared build</strong> для спільної, на яку чекають також інші.",
-      "Прочитайте підтвердження. Для збірки, яка вже почалася, позначте <strong>I understand that work may still be in progress.</strong>",
+      "Прочитайте підтвердження. Для збірки, яка вже почалася, позначте <strong>Я розумію, що робота може ще тривати.</strong>",
       "Підтвердьте або виберіть <strong>Keep running</strong>, якщо передумали."
     ],
     "after": [
@@ -414,7 +414,7 @@
     ],
     "steps": [
       "Відкрийте комп’ютер, виберіть <strong>Sessions</strong> і виберіть <strong>T3 execution permission</strong>.",
-      "У розділі <strong>Allow T3 to run on this computer</strong> виберіть <strong>Review request</strong> для доступного запиту.",
+      "У розділі <strong>Дозволити T3 запускатися на цьому комп’ютері</strong> виберіть <strong>Review request</strong> для доступного запиту.",
       "Підтвердіть запит у захищеному діалозі Nessie Computer на комп’ютері, а потім оновіть сторінку.",
       "Введіть код входу і виберіть <strong>Approve for this team</strong>. Дозвіл діє до 24 годин. <strong>Revoke permission</strong> його припиняє і не скасовує вже виконану роботу.",
       "Щоб перенести раніше створені сесії T3, власник комп’ютера вибирає <strong>Import T3 history</strong>, потім <strong>Request permission</strong> для джерела, яке пропонує комп’ютер, потім <strong>Review permission</strong> і схвалює кодом входу. Після цього надішліть запит <strong>Import retained T3 history</strong> і підтвердьте його в Nessie Computer."

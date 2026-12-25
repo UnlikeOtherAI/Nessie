@@ -191,7 +191,7 @@
     ],
     "steps": [
       "Nospiediet <strong>Pievienot lauku</strong>, ievadiet <strong>Nosaukumu</strong> un izvēlieties <strong>Type</strong>, piemēram, <strong>Teksts</strong>, <strong>Skaitlis</strong>, <strong>Datums</strong>, <strong>Jā / nē</strong>, <strong>Izvēle no saraksta</strong> vai <strong>Saite uz ierakstu</strong>.",
-      "Izvēļu sarakstam pievienojiet izvēles ar <strong>Pievienot izvēli</strong>. Ieslēdziet <strong>Can hold more than one value</strong>, ja vienam ierakstam var vajadzēt vairākas.",
+      "Izvēļu sarakstam pievienojiet izvēles ar <strong>Pievienot izvēli</strong>. Ieslēdziet <strong>Var saturēt vairāk nekā vienu vērtību</strong>, ja vienam ierakstam var vajadzēt vairākas.",
       "Pievienojiet <strong>Palīdzības teksts</strong>, lai paskaidrotu lauku tam, kas to aizpildīs, tad nospiediet <strong>Save</strong>."
     ],
     "after": [

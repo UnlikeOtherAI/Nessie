@@ -69,7 +69,7 @@
       "Líon isteach <strong>Ainm</strong>, <strong>Cad é a bhfuil sé le haghaidh</strong> agus <strong>Scríobhtha ar dtús in</strong>, ansin brúigh <strong>Cruthaigh teimpléad</strong>.",
       "Scríobh na focail do gach cainéal. Is féidir téacs a bheith suas le 1,600 carachtar; tá ábhar agus teachtaireacht ag ríomhphost.",
       "Brúigh <strong>Cuir teanga leis</strong>, nó úsáid <strong>Aistrigh…</strong> ar an gcéad teanga, chun na cinn eile a chur leis.",
-      "Le haghaidh WhatsApp, oscail roghchlár na bhfocal agus roghnaigh <strong>Cuir isteach le ceadú</strong>. Seiceálann Meta gach focal WhatsApp sula bhféadfar comhrá a oscailt leis."
+      "Tá <strong>Submit for approval</strong> ina roghchlár ag focal WhatsApp. Ní oibríonn sé le huimhir WhatsApp atá nasctha faoi <channels>Cainéil custaiméirí</channels>."
     ],
     "after": [
       "Is féidir teimpléad a chur i bhfreagra sa Bhosca isteach freisin le <strong>Cuir isteach teimpléad</strong>."
@@ -159,7 +159,7 @@
     "items": [
       "Ní sheolann baiste níos mó ná 500 duine, agus ní fhaigheann duine níos mó ná baiste amháin in aghaidh 24 uair an chloig.",
       "Cuirtear líne díchlárúcháin le téacsanna margaíochta agus nasc díshuibscríobhta le ríomhphoist mhargaíochta duit go huathoibríoch.",
-      "Is féidir leat baisc WhatsApp a shocrú agus a dteimpléid a fháil ceadaithe, ach níl baisc WhatsApp á seachadadh go fóill. Úsáid téacs nó ríomhphost go dtí sin.",
+      "Níl lotaí WhatsApp á seachadadh fós, agus ní féidir le huimhir WhatsApp atá nasctha faoi <channels>Cainéil custaiméirí</channels> teimpléid a fháil ceadaithe. Úsáid téacs nó ríomhphost go ceann tamaill.",
       "Oibríonn an Bosca Amach do chainéil téacs agus ríomhphoist. Ní ullmhaíonn an Cúntóir Pearsanta teachtaireachtaí don Bhosca Amach; ullmhaíonn gníomhaire ar an gcainéal iad."
     ]
   }

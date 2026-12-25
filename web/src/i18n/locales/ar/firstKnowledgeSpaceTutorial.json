@@ -25,7 +25,7 @@
     "title": "2. أضف المستندات",
     "steps": [
       "افتح <strong>صالة الخدمة</strong> واختر <strong>جديد</strong> → <strong>Document</strong>. يفتح محرر.",
-      "اكتب <strong>Opening hours</strong> عنواناً، وفي النص اكتب <em>We open 8 to 17 every day. On Thursdays and Fridays we stay open until 21.</em>. ثم اختر <strong>Publish</strong>. تظهر الصفحة في المجلد؛ لن يجدها البحث إذا كانت مسودة.",
+      "اكتب <strong>Opening hours</strong> عنواناً، وفي النص اكتب <em>نفتح من 8 حتى 17 كل يوم. أيام الخميس والجمعة نبقى مفتوحين حتى 21.</em>. ثم اختر <strong>Publish</strong>. تظهر الصفحة في المجلد؛ لن يجدها البحث إذا كانت مسودة.",
       "ارجع إلى المجلد، واختر <strong>جديد</strong> → <strong>Upload…</strong>، ثم اختر <strong>price-list.txt</strong>. يظهر التقدم في أسفل المجلد، ثم يظهر الملف بجانب صفحتك."
     ]
   },
@@ -43,7 +43,7 @@
     "title": "4. اسأل وكيلك",
     "steps": [
       "افتح <strong>Admin</strong> → <strong>الوكلاء</strong>، واختر وكيلك، ثم <strong>فتح المحادثة</strong>.",
-      "أرسل: <em>Using the Front of house documents, what time do we close on a Friday and what does a flat white with oat milk cost?</em> يبحث الوكيل في المساحة ويرد."
+      "أرسل: <em>باستخدام مستندات الصالة، في أي ساعة نغلق يوم الجمعة وكم يكلّف flat white بحليب الشوفان؟</em> يبحث الوكيل في المساحة ويرد."
     ],
     "after": [
       "يجب أن تكون الإجابة <strong>21:00</strong> و<strong>3.60</strong>."

@@ -149,12 +149,12 @@
       "Naciśnij <strong>Wznów lokalne modele</strong>, gdy komputer znów może przyjmować żądania."
     ],
     "items": [
-      "<strong>Rozłącz lokalne modele</strong> prosi o potwierdzenie. Agenci wtedy przestają używać lokalnych modeli tego komputera, a komputer pozostaje połączony z Nessie z pozostałymi uprawnieniami. Wiersz wtedy pokazuje <strong>Revoked — connect it again before an agent can use it.</strong>",
+      "<strong>Rozłącz lokalne modele</strong> prosi o potwierdzenie. Agenci wtedy przestają używać lokalnych modeli tego komputera, a komputer pozostaje połączony z Nessie z pozostałymi uprawnieniami. Wiersz wtedy pokazuje <strong>Cofnięto — połącz ponownie, zanim agent będzie mógł z niego korzystać.</strong>",
       "W sekcji <strong>Zaawansowane</strong> ustawienie <strong>Requests at once</strong> określa, ile żądań komputer obsługuje jednocześnie, od 1 do 16. Wszystkie jego lokalne modele dzielą tę liczbę.",
-      "Te same elementy sterowania są na stronie samego komputera: <strong>Administracja</strong> › <strong>Komputery</strong>, otwórz komputer, a potem <strong>Turn them off or on</strong> w sekcji <strong>AI that runs on this computer</strong>. Claude Code i Codex mają tam swoje przyciski wstrzymania i rozłączenia.",
+      "Te same elementy sterowania są na stronie samego komputera: <strong>Administracja</strong> › <strong>Komputery</strong>, otwórz komputer, a potem <strong>Turn them off or on</strong> w sekcji <strong>AI działająca na tym komputerze</strong>. Claude Code i Codex mają tam swoje przyciski wstrzymania i rozłączenia.",
       "W aplikacjach na telefon i tablet znajdziesz je w <strong>Administracja</strong> › <strong>Modele AI</strong>.",
       "Plany ChatGPT mają własne przyciski <strong>Wstrzymaj ChatGPT</strong> i <strong>Disconnect ChatGPT from Nessie</strong>.",
-      "Jeśli <strong>Wznów lokalne modele</strong> jest wyszarzone, a wiersz pokazuje <strong>Confirm on this computer that the previous Ollama request has stopped before resuming local models.</strong>, Nessie nie może ustalić, czy poprzednie żądanie się zakończyło. Upewnij się, że przestało działać, na przykład zamykając Ollama i otwierając ją ponownie, a potem na tym komputerze uruchom to polecenie i wznów modele."
+      "Jeśli <strong>Wznów lokalne modele</strong> jest wyszarzone, a wiersz pokazuje <strong>Przed wznowieniem lokalnych modeli potwierdź na tym komputerze, że poprzednie żądanie Ollama się zatrzymało.</strong>, Nessie nie może ustalić, czy poprzednie żądanie się zakończyło. Upewnij się, że przestało działać, na przykład zamykając Ollama i otwierając ją ponownie, a potem na tym komputerze uruchom to polecenie i wznów modele."
     ]
   },
   "words": {
@@ -269,7 +269,7 @@
       "Na ekranie <strong>Klawiatura komputera</strong> naciśnij <strong>Start keyboard</strong> i zezwól na uprawnienia, o które pyta Android.",
       "Dla komputera, z którym nie masz sparowania, naciśnij <strong>Make visible for 2 minutes</strong>, dodaj telefon w ustawieniach Bluetooth komputera i zatwierdź pytania o parowanie.",
       "Wróć do Nessie i wybierz swój komputer z listy.",
-      "Na komputerze wybierz układ klawiatury US i wyłącz Caps Lock oraz metody wprowadzania. Następnie włącz <strong>I selected the standard US keyboard layout, turned off Caps Lock and disabled input methods on this computer.</strong>",
+      "Na komputerze wybierz układ klawiatury US i wyłącz Caps Lock oraz metody wprowadzania. Następnie włącz <strong>Wybrałem standardowy układ klawiatury US, wyłączyłem Caps Lock i metody wprowadzania na tym komputerze.</strong>",
       "Kliknij pole tekstowe na komputerze.",
       "Przytrzymaj duży przycisk, aby mówić, albo stuknij, aby zacząć, i stuknij ponownie, aby skończyć. Sprawdź i popraw tekst w polu, a potem naciśnij <strong>Wpisz na komputerze</strong>."
     ],

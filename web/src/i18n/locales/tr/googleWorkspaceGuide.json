@@ -73,7 +73,7 @@
       "E-postayı taslaklama ve düzenleme, bir Meet bağlantısı oluşturma ve bir dosyayı Nessie'ye kaydetme beklemez."
     ],
     "after": [
-      "Bir ajanın sormadan sizin için takvim değişikliği yapmasına izin vermek için hesabınızı açın ve <strong>Takvim yardımı</strong> → <strong>Bir ajanın takvim işlemlerini yürütmesine izin ver…</strong> seçeneğini kullanın. <strong>Act whenever I ask, without confirming</strong> veya <strong>Decide within a note I write</strong> seçeneğini seçin ve neye karar verebileceğini yazın. Bu, sizin yaptığınız istekleri kapsar; hiçbir zaman zamanlamaları veya otomasyonları ve hiçbir zaman e-posta göndermeyi kapsamaz."
+      "Bir ajanın sormadan sizin için takvim değişikliği yapmasına izin vermek için hesabınızı açın ve <strong>Takvim yardımı</strong> → <strong>Bir ajanın takvim işlemlerini yürütmesine izin ver…</strong> seçeneğini kullanın. <strong>İstediğimde, onaylamadan uygula</strong> veya <strong>Yazdığım bir not içinde karar ver</strong> seçeneğini seçin ve neye karar verebileceğini yazın. Bu, sizin yaptığınız istekleri kapsar; hiçbir zaman zamanlamaları veya otomasyonları ve hiçbir zaman e-posta göndermeyi kapsamaz."
     ]
   },
   "words": {

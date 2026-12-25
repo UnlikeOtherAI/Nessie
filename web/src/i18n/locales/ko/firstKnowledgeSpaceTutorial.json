@@ -25,7 +25,7 @@
     "title": "2. 문서 추가하기",
     "steps": [
       "<strong>홀 운영</strong>을 열고 <strong>새로 만들기</strong> → <strong>Document</strong>를 선택하세요. 편집기가 열립니다.",
-      "제목에 <strong>Opening hours</strong>를 입력하고, 본문에 <em>We open 8 to 17 every day. On Thursdays and Fridays we stay open until 21.</em>을 입력하세요. 그다음 <strong>게시</strong>를 선택하세요. 페이지가 폴더에 나열되며, 초안은 검색으로 찾을 수 없습니다.",
+      "제목에 <strong>Opening hours</strong>를 입력하고, 본문에 <em>우리는 매일 8시부터 17시까지 영업합니다. 목요일과 금요일에는 21시까지 엽니다.</em>을 입력하세요. 그다음 <strong>게시</strong>를 선택하세요. 페이지가 폴더에 나열되며, 초안은 검색으로 찾을 수 없습니다.",
       "폴더로 돌아가서 <strong>새로 만들기</strong> → <strong>업로드…</strong>를 선택하고 <strong>price-list.txt</strong>를 고르세요. 폴더 아래쪽에 진행 상황이 표시되고, 그다음 파일이 여러분의 페이지 옆에 나열됩니다."
     ]
   },
@@ -43,7 +43,7 @@
     "title": "4. 에이전트에게 묻기",
     "steps": [
       "<strong>관리</strong> → <strong>에이전트</strong>를 열고 여러분의 에이전트를 고른 다음 <strong>대화 열기</strong>를 선택하세요.",
-      "다음을 보내세요. <em>Using the Front of house documents, what time do we close on a Friday and what does a flat white with oat milk cost?</em> 에이전트가 공간을 검색하고 답합니다."
+      "다음을 보내세요. <em>홀 운영 문서를 참고해서, 금요일에는 몇 시에 닫고 오트 밀크 플랫 화이트는 얼마인지 알려 주세요.</em> 에이전트가 공간을 검색하고 답합니다."
     ],
     "after": [
       "답은 <strong>21:00</strong>과 <strong>3.60</strong>이어야 합니다."

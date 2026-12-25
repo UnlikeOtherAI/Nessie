@@ -22,7 +22,7 @@
     "title": "2. Atļaut savienojumu Nessie",
     "steps": [
       "Ja Nessie jautā, kur pārskatīt savienojumu, izvēlieties <strong>Continue in browser</strong> un, ja prasa, pierakstieties.",
-      "Ja redzat <strong>Which team do you want to connect?</strong>, izvēlieties komandu, kurā ir jūsu projekts. Atveras logs <strong>Connect a program</strong>.",
+      "Ja redzat <strong>Kuru komandu vēlaties savienot?</strong>, izvēlieties komandu, kurā ir jūsu projekts. Atveras logs <strong>Connect a program</strong>.",
       "Pārbaudiet kontu, komandu un adresi, uz kuru atgriezīsieties, un to, ka atļaujās ir <strong>Read boards</strong> un <strong>Change boards</strong>. Pārējās izvēles atstājiet tādas, kādas tās ir.",
       "Izvēlieties <strong>Allow</strong>. Atgriezīsieties Claude, kuram tagad ir Nessie kā savienotājs."
     ],
@@ -54,7 +54,7 @@
     "title": "Pārbaudiet, vai darbojas",
     "text": [
       "Uzdevums ir projekta dēlī, un Claude sarakstā <strong>Programmas, pieteiktas kā jūs</strong> parādās kā <strong>Aktīvs</strong>.",
-      "Ja Nessie saka <strong>This connection request has expired or was already answered.</strong>, apstiprinājuma ekrāns gaidīja vairāk nekā desmit minūtes vai jau tika izmantots. Sāciet no jauna no Claude. Ja Claude saka, ka trūkst atļaujas, atsaukt savienojumu, savienot vēlreiz un atzīmēt šo atļauju. Skatiet <trouble>ja kaut kas noiet greizi</trouble>."
+      "Ja Nessie saka <strong>Šis savienojuma pieprasījums ir beidzies vai jau ir atbildēts.</strong>, apstiprinājuma ekrāns gaidīja vairāk nekā desmit minūtes vai jau tika izmantots. Sāciet no jauna no Claude. Ja Claude saka, ka trūkst atļaujas, atsaukt savienojumu, savienot vēlreiz un atzīmēt šo atļauju. Skatiet <trouble>ja kaut kas noiet greizi</trouble>."
     ]
   },
   "next": {

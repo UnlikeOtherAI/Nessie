@@ -171,7 +171,7 @@
       },
       {
         "term": "Zespół",
-        "meaning": "Przeglądarka zespołu. Każdy agent tego zespołu może używać stron, do których się zalogujesz. Zanim przejmiesz kontrolę, Nessie pyta <strong>Share your sign-ins with the whole team?</strong> Naciśnij <strong>Share with the team</strong>, aby kontynuować."
+        "meaning": "Przeglądarka zespołu. Każdy agent tego zespołu może używać stron, do których się zalogujesz. Zanim przejmiesz kontrolę, Nessie pyta <strong>Udostępnić logowania całemu zespołowi?</strong> Naciśnij <strong>Share with the team</strong>, aby kontynuować."
       },
       {
         "term": "Prywatna",

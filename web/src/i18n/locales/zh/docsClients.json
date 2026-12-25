@@ -165,7 +165,7 @@
   "savedReplies": {
     "title": "用已保存的回复重复使用答案",
     "text": [
-      "<strong>管理后台</strong> › <strong>客户</strong> › <strong>已保存的回复</strong>保存团队经常使用的简短回复。在任何回复中，输入 / 或按已保存回复按钮即可插入一条。只有已发布的回复会显示在此处。你写过的任何内容都可以通过<strong>Save what you wrote as a reply…</strong>保存；它会以草稿形式保存，发布后即出现在列表中。"
+      "<strong>管理后台</strong> › <strong>客户</strong> › <strong>已保存的回复</strong>保存团队经常使用的简短回复。在任何回复中，输入 / 或按已保存回复按钮即可插入一条。只有已发布的回复会显示在此处。你写过的任何内容都可以通过<strong>将你写的内容保存为回复…</strong>保存；它会以草稿形式保存，发布后即出现在列表中。"
     ],
     "steps": [
       "回复保存在团队的文档空间中。如果还没有，请按<strong>创建回复空间</strong>并为其命名。若有多个，请在<strong>回复空间</strong>下选择。",

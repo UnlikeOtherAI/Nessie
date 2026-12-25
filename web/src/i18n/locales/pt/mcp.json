@@ -606,7 +606,7 @@
       "Abra <strong>Apps</strong> e escolha <strong>Adicionar uma aplicação personalizada</strong>.",
       "Cole o endereço seguro em <strong>Endereço da aplicação</strong>, dê-lhe um <strong>Nome</strong> se quiser, e escolha <strong>Adicionar aplicação</strong>.",
       "A Nessie verifica como a aplicação se liga e mostra-lhe os dados de início de sessão antes de criar uma conta.",
-      "Escolha <strong>Connect for you</strong>, ou <strong>Connect for a project or channel</strong> para a configurar para um público partilhado, e conclua o início de sessão."
+      "Escolha <strong>Connect for you</strong>, ou <strong>Connect para um projeto ou canal</strong> para a configurar para um público partilhado, e conclua o início de sessão."
     ],
     "after": [
       "Adicione apenas endereços de um fornecedor em que confie: os agentes a quem dá acesso à aplicação podem enviar-lhe informação. Numa ligação partilhada, as novas capacidades não podem ser usadas até que um proprietário ou administrador da organização as reveja com <strong>Rever novas capacidades</strong> no separador <strong>Gerir</strong> da aplicação."

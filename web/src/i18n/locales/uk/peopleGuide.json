@@ -421,10 +421,10 @@
         "Вимкніть <strong>Add people automatically</strong>, щоб призупинити всі домени одразу. Підтвердьте кнопкою <strong>Pause adding people</strong>.",
         "Домен показує <strong>Waiting for DNS</strong>, <strong>Verified — not on yet</strong>, <strong>On</strong>, <strong>Paused</strong> або <strong>Released</strong>. Особисті поштові сервіси не можна використовувати, а кожен піддомен перевіряється окремо.",
         "Якщо запис DNS більше не працює, натисніть <strong>Issue a new record</strong>.",
-        "Натисніть <strong>Add people who are already here</strong>, щоб додати людей, які відповідають правилу і приєдналися раніше. Запуск показує, скільки людей перевірено, співпало, додано, уже мали доступ або з помилкою. <strong>Stop adding</strong> завершує його, а <strong>Run again</strong> повторює.",
+        "Натисніть <strong>Додати людей, які вже тут</strong>, щоб додати людей, які відповідають правилу і приєдналися раніше. Запуск показує, скільки людей перевірено, співпало, додано, уже мали доступ або з помилкою. <strong>Stop adding</strong> завершує його, а <strong>Run again</strong> повторює.",
         "Якщо ваш провайдер входу більше не приймає адміністратора, який налаштував домен, натисніть <strong>Re-authorize</strong>, а потім назву команди.",
         "<strong>Remove domain</strong> зупиняє правило. Люди зберігають свій доступ, і домен можна додати знову.",
-        "Адміністратор однієї команди може увімкнути <strong>Add people from this domain to this team</strong>."
+        "Адміністратор однієї команди може увімкнути <strong>Додавати людей із цього домену до цієї команди</strong>."
       ]
     }
   }

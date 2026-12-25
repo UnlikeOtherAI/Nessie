@@ -56,7 +56,7 @@
       "Zgłoszenie ma nowy komentarz z trzema pomysłami na dania, a jego karta jest w kolumnie <strong>Przegląd</strong>. Jeśli nie:"
     ],
     "items": [
-      "Zgłoszenie pokazuje <strong>No trigger was configured for this assignment.</strong> Reguła brakuje albo wskazuje inną tablicę. Sprawdź <strong>Projekt pracy</strong> i <strong>Tablicę</strong> w wyzwalaczu, a potem ponownie wybierz agenta w polu <strong>Osobę przypisaną</strong>. Zobacz <trigger>Uruchamianie pracy ze zgłoszenia</trigger>.",
+      "Zgłoszenie pokazuje <strong>Dla tego przypisania nie skonfigurowano wyzwalacza.</strong> Reguła brakuje albo wskazuje inną tablicę. Sprawdź <strong>Projekt pracy</strong> i <strong>Tablicę</strong> w wyzwalaczu, a potem ponownie wybierz agenta w polu <strong>Osobę przypisaną</strong>. Zobacz <trigger>Uruchamianie pracy ze zgłoszenia</trigger>.",
       "Agent wykonał pracę, ale nie dodał komentarza ani nie przeniósł karty. Sprawdź trzy przełączniki narzędzi z kroku 3; zobacz <access>Wybierz, czego może używać</access>."
     ]
   },

@@ -1,0 +1,80 @@
+{
+  "goal": {
+    "title": "Cad a dhéanfaidh tú",
+    "text": [
+      "Socróidh tú cad a chosnaíonn AI ag Juniper Studio, stiúideo dearaidh ficseanúil. Faoi dheireadh beidh an dá leibhéal samhla is daoire ar oscailt do riarthóirí amháin, rithfidh gníomhaire amháin ar leibhéal a roghnaigh tú, beidh a fhios agat cad a theorannaíonn caiteachas agus cá háit le léamh cad a úsáideadh.",
+      "Níl buiséad i Nessie a stopfaidh obair ag figiúr a shocraíonn tú. Íoctar creidmheasa roimh ré, agus stadann obair a theastaíonn uathu nuair a ídíonn siad."
+    ],
+    "items": [
+      "Is leat an eagraíocht nó tá tú i measc a riarthóirí, agus bainistíonn tú a billeáil. Féach <whoBills>Cé a fheiceann an billeáil</whoBills>.",
+      "Tá billeáil socraithe don eagraíocht. Féach <setUp>Socraigh billeáil</setUp>.",
+      "Gníomhaire amháin le leibhéal a thriail air. Féach <firstAgent>Cruthaigh do chéad ghníomhaire agus tabhair jab dó</firstAgent>."
+    ]
+  },
+  "prices": {
+    "title": "1. Déan comparáid idir costas na leibhéal",
+    "steps": [
+      "Sa cholún clé roghnaigh <strong>Admin</strong>, ansin <strong>Samhlacha AI</strong>. Aimsigh <strong>Levels people choose from</strong>, a liostaíonn na leibhéil ó <strong>Low</strong> go <strong>Ultra</strong>.",
+      "Léigh an líne ar gach sraith a thaispeánann cé mhéad freagra nó jab níos faide a cheannaíonn líon áirithe creidmheasa. Ceannaíonn leibhéal níos airde cuid acu seo níos lú."
+    ],
+    "after": [
+      "Is meastacháin iad na figiúirí bunaithe ar phraghsanna reatha na samhlacha, ní luachan. Ní féidir leibhéal a thaispeánann <strong>Ní thairgtear anseo.</strong> a roghnú, agus is féidir neamhaird a dhéanamh de thíos."
+    ]
+  },
+  "limit": {
+    "title": "2. Coinnigh na leibhéil dhaora ag riarthóirí",
+    "steps": [
+      "Ag deireadh sraith <strong>Max</strong>, faoi <strong>Organisation</strong>, roghnaigh <strong>Riarthóirí amháin</strong>.",
+      "Déan an rud céanna ar sraith <strong>Ultra</strong>. Sábhálann gach athrú de réir mar a roghnaíonn tú é."
+    ],
+    "after": [
+      "Anois ní féidir ach le riarthóirí <strong>Max</strong> nó <strong>Ultra</strong> a roghnú do ghníomhaire. Féadfaidh aon duine a bhí in ann labhairt le gníomhaire roimhe sin labhairt leis fós."
+    ]
+  },
+  "agent": {
+    "title": "3. Roghnaigh leibhéal do ghníomhaire amháin",
+    "steps": [
+      "Roghnaigh <strong>Admin</strong>, ansin <strong>Gníomhairí</strong>, agus brúigh ar do ghníomhaire. Osclaítear é ar an gcluaisín <strong>Faoi</strong>.",
+      "Faoi <strong>Samhail</strong>, roghnaigh <strong>Medium</strong>, a oireann don chuid is mó oibre. Sábhálann an rogha, agus úsáideann an gníomhaire í óna rith ar aghaidh."
+    ]
+  },
+  "ceiling": {
+    "title": "4. Socraigh cad a theorannaíonn caiteachas",
+    "steps": [
+      "Roghnaigh <strong>Admin</strong>, ansin <strong>Usage + Billing</strong>. Osclaítear <strong>Credits and billing</strong>. Léigh <strong>Credit balance</strong>: is é seo an méid is féidir leis an obair a úsáid sula stadann sí.",
+      "Léigh an líne faoi <strong>Buy credits</strong> agus <strong>Automatic top-up</strong>, a deir an bhfuil athlódáil uathoibríoch ar siúl. Fág as, ionas nach gcuireann rud ar bith creidmheasa leis gan tusa."
+    ],
+    "after": [
+      "Má chasann tú ar athlódáil uathoibríoch ar ball, deir gach rogha is féidir leat a roghnú an méid is mó a chuirfidh sí leis i mí."
+    ]
+  },
+  "usage": {
+    "title": "5. Faigh cad a úsáideadh",
+    "steps": [
+      "Ar <strong>Credits and billing</strong>, léigh <strong>Bille go dtí seo</strong> le haghaidh muirearanna na tréimhse seo.",
+      "Brúigh <strong>View billing cycles</strong>, ansin <strong>Féach ar an timthriall</strong> ar mhí. Liostaíonn <strong>Muirir úsáide</strong> cad a d’ídigh creidmheasa."
+    ],
+    "after": [
+      "B’fhéidir nach bhfuil timthriall ar bith ag eagraíocht nua fós. Deir an leathanach ansin <strong>Níl aon timthriall billeála ar fáil fós.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Seiceáil gur oibrigh sé",
+    "text": [
+      "Ar <strong>Samhlacha AI</strong>, taispeánann na sraitheanna <strong>Max</strong> agus <strong>Ultra</strong> <strong>Riarthóirí amháin</strong>, agus taispeánann <strong>Samhail</strong> do ghníomhaire <strong>Medium</strong>."
+    ],
+    "items": [
+      "Ní féidir leat cé a fhéadfaidh leibhéal a roghnú a athrú: ní féidir ach le húinéirí agus riarthóirí na heagraíochta colún an <strong>Organisation</strong> a shocrú. Féach <access>Cé a fhéadfaidh leibhéal a roghnú</access>.",
+      "Ní féidir brú ar <strong>Buy credits</strong> ná <strong>Automatic top-up</strong>, nó ní thaispeántar an leathanach duit: iarr ar an duine a bhainistíonn billeáil. Féach <whoBills>Cé a fheiceann an billeáil</whoBills>."
+    ]
+  },
+  "next": {
+    "title": "An chéad chéim eile",
+    "items": [
+      "Míníonn <budgets>Credit budgets</budgets> cad a thaispeánann buiséad níos sine agus cén fáth nach stopann sé an obair.",
+      "<topUp>Ceannaigh creidmheasa nó socraigh athlódáil uathoibríoch</topUp>.",
+      "Míníonn <levels>Model levels</levels> agus <thinking>Thinking</thinking> cad a athraíonn gach rogha.",
+      "<ownModel>Run an agent on a model on your own computer</ownModel>, nach úsáideann creidmheasa eagraíochta do chuid."
+    ]
+  }
+}

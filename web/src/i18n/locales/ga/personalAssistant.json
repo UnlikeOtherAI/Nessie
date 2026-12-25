@@ -1,0 +1,87 @@
+{
+  "intro": "Tá Cúntóir Pearsanta ag gach duine. Is gníomhaire é a oibríonn duit féin amháin, faoi do chearta, ionas gur féidir leat iarraidh air rudaí a aimsiú, a scríobh, a sceidealú nó a leanúint gan gníomhaire a shocrú ar dtús.",
+  "where": {
+    "title": "Cá bhfaighear é",
+    "items": [
+      "Osclaíonn <strong>Cúntóir Pearsanta</strong> sa roghchlár clé do chomhrá leis.",
+      "Tosaíonn an cnaipe glaonna sa chomhrá sin glao gutha leis.",
+      "Osclaíonn <strong>Admin</strong> → <strong>Gníomhairí</strong> → <strong>Liomsa</strong> a leathanach. Coinníonn Nessie é, mar sin ní féidir a shocrú a athrú ansin. Is féidir leat an tsamhail a úsáideann sé a roghnú i do chomhráite féin."
+    ]
+  },
+  "holds": {
+    "title": "Cad is féidir léi a dhéanamh",
+    "items": [
+      "Tá gach uirlis ionsuite aige i gcónaí, lena n-áirítear uirlisí a cuireadh leis ina dhiaidh sin, mar sin níl aon rud le casadh air. Léann sé agus scríobhann sé doiciméid, oibríonn sé le ticéid agus tionscadail, cuardaíonn sé daoine agus cruthaíonn sé cainéil.",
+      "Is féidir leis obair a sceidealú don am atá le teacht, nasc cruinnithe a chruthú agus glao a thosú.",
+      "Oibríonn sé faoi do chearta. Is féidir leis an méid is féidir leat a léamh a léamh, agus ní níos mó ná sin.",
+      "Ní dhearann sé gníomhairí ná ní scriosann sé iad. Iarr ceann agus tabharfaidh sé chuig an Dearthóir Gníomhairí thú, le nasc <strong>Continue there</strong>.",
+      "Chun ceann de do ríomhairí a úsáid, cuir leis ar chluaisín <strong>Gníomhairí</strong> an ríomhaire sin."
+    ],
+    "after": [
+      "Gníomhaíochtaí a theastaíonn duine uathu, mar ríomhphost a sheoladh, fanann siad fós go gcead tú iad ar chárta. Féach <conversations>obair le gníomhaire</conversations>."
+    ]
+  },
+  "private": {
+    "title": "Do chomhrá príobháideach",
+    "items": [
+      "Ní féidir ach leatsa é a léamh. Sa chomhrá sin is féidir leis an gcúntóir aon rud is féidir leat a léamh a úsáid, agus fanann an méid a scríobhann sé leatsa go dtí go roinneann tú é.",
+      "Gheobhaidh rudaí a thagann arís is arís eile, mar sceideal athrach, comhrá dá gcuid féin faoi <strong>Ar siúl</strong>.",
+      "Mura tusa an duine ar chóir rud a cheadú ach nach féidir leat an comhrá sin a fheiceáil, tagann an cárta anseo freisin.",
+      "Chun a phortráid a athrú, iarr air. Is tusa amháin a fheiceann a phortráid."
+    ]
+  },
+  "later": {
+    "title": "Sceidil, spreagthaí agus faireachán",
+    "items": [
+      "Iarr air rud a dhéanamh ar ball nó arís is arís eile. Fiafraigh cad a sceidealaigh tú, nó iarr air sceideal a athrú nó a stopadh. Féach <schedules>sceideal ó chomhrá</schedules>.",
+      "Bíonn a spreagthaí príobháideach i gcónaí. Oscail comhrá leis seachas a phríomhcomhrá agus roghnaigh <strong>Spreagthaí</strong> chun a fheiceáil cad a phostálann ann.",
+      "Iarr air a insint duit nuair a thagann rud éigin, mar fhreagra ríomhphoist nó Slack atá tú ag fanacht leis. Faireann sé agus labhraíonn sé ach nuair a thagann teachtaireacht oiriúnach. Féach <watches>faigh do scéal nuair a thagann rud</watches>."
+    ]
+  },
+  "channel": {
+    "title": "Cuir do chúntóir le cainéal",
+    "steps": [
+      "Oscail cainéal ar a bhfuil tú i do bhall agus roghnaigh <strong>Details</strong> → <strong>Gníomhairí</strong>.",
+      "Brúigh <strong>Add my assistant</strong>. Is féidir le daoine sa chainéal tasc a thabhairt dó anois.",
+      "Chun é a bhaint amach, brúigh <strong>Remove from channel</strong> in aice leis."
+    ],
+    "after": [
+      "Is féidir le daoine eile fiafraí de faoin gcomhrá roinnte. Fanann do dhoiciméid phríobháideacha príobháideach, agus is féidir leis níos lú a dhéanamh ann ná inti do chomhrá féin leis. Má theastaíonn údarú nua uaidh, bain den chainéal é agus cuir leis arís."
+    ]
+  },
+  "accounts": {
+    "title": "Cuntais nasctha agus sínithe isteach",
+    "text": [
+      "Oscail do roghchlár cuntais → <strong>Do shocruithe</strong> → <strong>Cuntais nasctha</strong> chun do phost, féilire, Slack agus pleananna AI a nascadh. Tá bosca poist a nascann tú ar fáil do do chúntóir mura míchumasaíonn tú é sin faoi <strong>Agents with access</strong>."
+    ],
+    "items": [
+      "<strong>Sínithe isteach brabhsálaí sábháilte.</strong> Fanann suíomhanna ar a síníonn tú isteach i do bhrabhsálaí <strong>Pearsanta</strong> sínithe isteach do do chúntóir agus do do ghníomhairí féin i do chomhráite príobháideacha. Féach <signIns>sínithe isteach agus pasfhocail</signIns>.",
+      "<strong>Iontráil shlán.</strong> Nuair a theastaíonn pasfhocal nó cód ó leathanach, postálann sé cárta. Téann an méid a chlóscríobhann tú isteach sa leathanach; ní fheiceann an cúntóir riamh é agus ní choinnítear sa chomhrá é.",
+      "Fiafraigh de cé na cuntais bhrabhsálaí agus na pleananna AI atá nasctha agat. Is féidir leis a insint cé acu atá ann, ach ní a eochracha go deo."
+    ]
+  },
+  "people": {
+    "title": "Aimsigh duine",
+    "text": [
+      "Iarr ar do chúntóir duine a aimsiú i liosta reatha baill d’fhoirne, mar shampla cé leis a bhaineann ainm sula seolann tú teachtaireacht chuige. Ní fhéachann sé ach ar an bhfoireann a bhfuil tú ag obair inti."
+    ]
+  },
+  "supervised": {
+    "title": "Más ball maoirsithe thú",
+    "items": [
+      "Tá do chúntóir féin ar fáil duit i gcónaí, agus ní féidir le riarthóirí do fhoirne do chomhráite leis a léamh.",
+      "Leanann sé na treoirlínte agus na huaireanta a shocraíonn do riarthóirí.",
+      "Ní féidir leis ríomhphost, glaonna, meáin shóisialta, Clients, nuachtlitreacha, brabhsálaí ná aipeanna nasctha a úsáid, agus ní féidir leis gníomhairí a dhearadh. Is féidir leis fós féilire do chuid féin agus seachtain na foirne a léamh."
+    ],
+    "after": [
+      "Féach <supervision>baill maoirsithe</supervision>. Is féidir le riarthóir foirne líne treorach a iarraidh ar a chúntóir féin do bhall freisin."
+    ]
+  },
+  "good": {
+    "title": "Go maith le fios",
+    "items": [
+      "Baineann cúntóir leatsa san fhoireann a bhfuil tú ag obair inti. Tá a chomhrá féin ag foireann eile leis.",
+      "Chun gníomhaire a dhéanamh a úsáideann daoine eile, féach <agents>gníomhairí</agents>."
+    ]
+  }
+}

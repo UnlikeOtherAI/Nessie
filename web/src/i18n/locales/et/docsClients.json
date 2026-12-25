@@ -165,7 +165,7 @@
   "savedReplies": {
     "title": "Taaskasuta vastuseid salvestatud vastuste abil",
     "text": [
-      "<strong>Admin</strong> › <strong>Kliendid</strong> › <strong>Saved replies</strong> hoiab lühikesi vastuseid, mida su meeskond sageli annab. Mis tahes vastuses kirjuta / või vajuta salvestatud vastuste nuppu, et üks lisada. Seal ilmuvad ainult avaldatud vastused. Kõik, mida oled kirjutanud, saab salvestada nupuga <strong>Save what you wrote as a reply…</strong>; see salvestatakse mustandina ja ilmub loendisse, kui see on avaldatud."
+      "<strong>Admin</strong> › <strong>Kliendid</strong> › <strong>Saved replies</strong> hoiab lühikesi vastuseid, mida su meeskond sageli annab. Mis tahes vastuses kirjuta / või vajuta salvestatud vastuste nuppu, et üks lisada. Seal ilmuvad ainult avaldatud vastused. Kõik, mida oled kirjutanud, saab salvestada nupuga <strong>Salvesta kirjutatu vastusena…</strong>; see salvestatakse mustandina ja ilmub loendisse, kui see on avaldatud."
     ],
     "steps": [
       "Vastused asuvad meeskonna dokumentide ruumis. Kui ruumi veel pole, vajuta <strong>Loo vastuste ruum</strong> ja anna sellele nimi. Kui neid on mitu, vali see jaotises <strong>Vastuste ruum</strong>.",

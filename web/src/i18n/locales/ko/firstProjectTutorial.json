@@ -37,7 +37,7 @@
     "steps": [
       "<strong>관리</strong> → <strong>에이전트</strong> → <strong>내 것</strong>을 열고 여러분의 에이전트를 고른 다음 <strong>고급</strong> → <strong>접근</strong>을 선택하세요. <strong>도구와 앱</strong> 아래 <strong>프로젝트와 티켓</strong>에서 <strong>티켓 읽기</strong>, <strong>티켓에 댓글 달기</strong>, <strong>티켓 이동</strong>을 켜세요. 각 스위치는 누를 때마다 저장됩니다.",
       "<strong>트리거</strong> 탭을 고른 다음 <strong>직접 트리거 추가</strong>를 선택하세요. <strong>트리거 이름</strong>에 <strong>Spring menu tickets</strong>를 입력하고, 트리거 유형으로 <strong>티켓 변경</strong>을 고르세요. 양식에 티켓 설정이 나타납니다.",
-      "<strong>작업 프로젝트</strong> 아래에서 <strong>봄 메뉴</strong>를, <strong>보드</strong> 아래에서 <strong>메뉴 출시</strong>를 고르세요. <strong>워크플로 지침</strong>에 다음을 씁니다. <em>Read the ticket. Add a comment with three spring dish ideas, one line each. Then move the ticket to Review.</em> 그다음 <strong>트리거 만들기</strong>를 선택하세요. 트리거가 <strong>트리거</strong> 탭에 나열됩니다."
+      "<strong>작업 프로젝트</strong> 아래에서 <strong>봄 메뉴</strong>를, <strong>보드</strong> 아래에서 <strong>메뉴 출시</strong>를 고르세요. <strong>워크플로 지침</strong>에 다음을 씁니다. <em>티켓을 읽고, 봄 요리 아이디어 세 가지를 한 줄씩 댓글로 남기세요. 그다음 티켓을 검토 단계로 옮기세요.</em> 그다음 <strong>트리거 만들기</strong>를 선택하세요. 트리거가 <strong>트리거</strong> 탭에 나열됩니다."
     ]
   },
   "handover": {

@@ -414,7 +414,7 @@
     ],
     "steps": [
       "打开该电脑，选择<strong>Sessions</strong>，然后选择<strong>T3 execution permission</strong>。",
-      "在<strong>Allow T3 to run on this computer</strong>下，对可用的请求选择<strong>Review request</strong>。",
+      "在<strong>允许 T3 在此电脑上运行</strong>下，对可用的请求选择<strong>Review request</strong>。",
       "在电脑上受保护的 Nessie Computer 对话框中确认请求，然后刷新页面。",
       "输入登录代码，选择<strong>Approve for this team</strong>。该权限最长持续 24 小时。<strong>Revoke permission</strong>会结束该权限，但不会撤销已运行的工作。",
       "要导入早先的 T3 会话，电脑所有者选择<strong>Import T3 history</strong>，然后为电脑提供的来源选择<strong>Request permission</strong>，再选择<strong>Review permission</strong>，并用登录代码批准。之后，发送<strong>Import retained T3 history</strong>请求，并在 Nessie Computer 中确认。"

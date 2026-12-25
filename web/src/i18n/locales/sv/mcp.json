@@ -606,7 +606,7 @@
       "Öppna <strong>Apps</strong> och välj <strong>Lägg till en egen app</strong>.",
       "Klistra in den säkra adressen i <strong>Appens adress</strong>, ge den ett <strong>Namn</strong> om du vill, och välj <strong>Lägg till app</strong>.",
       "Nessie kontrollerar hur appen ansluter och visar dig inloggningsuppgifterna innan ett konto skapas.",
-      "Välj <strong>Connect for you</strong>, eller <strong>Connect for a project or channel</strong> för att ställa in den för en gemensam grupp, och slutför inloggningen."
+      "Välj <strong>Connect for you</strong>, eller <strong>Anslut för ett projekt eller en kanal</strong> för att ställa in den för en gemensam grupp, och slutför inloggningen."
     ],
     "after": [
       "Lägg bara till adresser från en leverantör du litar på: agenter som du ger appen tillgång till kan skicka information till den. Vid en gemensam koppling kan nya funktioner inte användas förrän en organisationsägare eller administratör granskar dem med <strong>Granska nya funktioner</strong> på appens flik <strong>Hantera</strong>."

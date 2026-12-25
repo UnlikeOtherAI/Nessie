@@ -606,7 +606,7 @@
       "打开 <strong>Apps</strong>,选择 <strong>添加自定义应用</strong>。",
       "把安全地址粘贴到 <strong>应用地址</strong> 中,如果愿意可以在 <strong>名称</strong> 中填写名字,然后选择 <strong>添加应用</strong>。",
       "Nessie 会检查应用的连接方式,并在创建账户前显示登录详情。",
-      "选择 <strong>Connect for you</strong>,或选择 <strong>Connect for a project or channel</strong> 以便为共享受众进行设置,然后完成登录。"
+      "选择 <strong>Connect for you</strong>,或选择 <strong>为项目或频道连接</strong> 以便为共享受众进行设置,然后完成登录。"
     ],
     "after": [
       "只添加你信任的服务提供方的地址:你交给该应用的代理可能会向它发送信息。在共享连接上,新功能在组织所有者或管理员通过应用的 <strong>管理</strong> 标签页中的 <strong>审核新功能</strong> 审核之前,无法使用。"

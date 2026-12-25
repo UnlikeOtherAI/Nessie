@@ -606,7 +606,7 @@
       "Deschideți <strong>Apps</strong> și alegeți <strong>Add a custom app</strong>.",
       "Lipiți adresa securizată în <strong>App address</strong>, dați-i un <strong>Nume</strong> dacă doriți, apoi alegeți <strong>Add app</strong>.",
       "Nessie verifică modul în care se conectează aplicația și vă arată datele de autentificare înainte de a crea un cont.",
-      "Alegeți <strong>Connect for you</strong>, sau <strong>Connect for a project or channel</strong> ca s-o configurați pentru un public comun, și terminați autentificarea."
+      "Alegeți <strong>Connect for you</strong>, sau <strong>Conectare pentru un proiect sau canal</strong> ca s-o configurați pentru un public comun, și terminați autentificarea."
     ],
     "after": [
       "Adăugați doar adrese de la un furnizor de încredere: agenții cărora le dați aplicația îi pot trimite informații. Pe o conexiune comună, noile capacități nu pot fi folosite până când un proprietar sau un administrator al organizației nu le verifică, cu <strong>Review new capabilities</strong> din fila <strong>Manage</strong> a aplicației."

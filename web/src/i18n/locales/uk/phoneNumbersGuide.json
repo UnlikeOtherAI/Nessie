@@ -27,7 +27,7 @@
     "title": "Додайте номер",
     "steps": [
       "Відкрийте <strong>Admin</strong> › <strong>Phone numbers</strong> і натисніть <strong>Add number</strong>.",
-      "Оберіть країну в розділі <strong>Where should the number be from?</strong>. Країни, яким потрібна місцева адреса або чиї правила не підтверджено, з’являються, коли ввімкнути <strong>Show all countries</strong>. Якщо бізнес уже подавав заявку, його можна обрати в розділі <strong>Legal business</strong>.",
+      "Оберіть країну в розділі <strong>Звідки має бути номер?</strong>. Країни, яким потрібна місцева адреса або чиї правила не підтверджено, з’являються, коли ввімкнути <strong>Show all countries</strong>. Якщо бізнес уже подавав заявку, його можна обрати в розділі <strong>Legal business</strong>.",
       "Якщо країна пропонує вибір, оберіть дзвінки, тексти або обидва, а потім <strong>Number type</strong>: <strong>Mobile</strong>, <strong>Local</strong>, <strong>National</strong> або <strong>Toll-free</strong>. <strong>Preview numbers</strong> показує до трьох прикладів. Вони не резервуються. Натисніть <strong>Next</strong>.",
       "Заповніть дані бізнесу і завантажте документи, які вимагає країна. Кожен файл має бути PDF, JPEG або PNG до 5 МБ. Ваші відповіді зберігаються під час роботи.",
       "Якщо потрібна перевірка особи, пройдіть її. Див. розділ про особу нижче.",

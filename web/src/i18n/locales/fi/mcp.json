@@ -606,7 +606,7 @@
       "Avaa <strong>Apps</strong> ja valitse <strong>Lisää oma sovellus</strong>.",
       "Liitä turvallinen osoite kenttään <strong>Sovelluksen osoite</strong>, anna halutessasi <strong>Nimi</strong> ja valitse <strong>Lisää sovellus</strong>.",
       "Nessie tarkistaa, miten sovellus yhdistyy, ja näyttää kirjautumistiedot ennen kuin tili luodaan.",
-      "Valitse <strong>Connect for you</strong> tai <strong>Connect for a project or channel</strong>, jos haluat asettaa sovelluksen yhteiselle yleisölle, ja viimeistele kirjautuminen."
+      "Valitse <strong>Connect for you</strong> tai <strong>Yhdistä projektia tai kanavaa varten</strong>, jos haluat asettaa sovelluksen yhteiselle yleisölle, ja viimeistele kirjautuminen."
     ],
     "after": [
       "Lisää vain osoitteita palveluntarjoajalta, johon luotat: agentit, joille annat sovelluksen, voivat lähettää sille tietoja. Jaetussa yhteydessä uusia ominaisuuksia ei voi käyttää, ennen kuin organisaation omistaja tai ylläpitäjä tarkistaa ne painikkeella <strong>Tarkista uudet ominaisuudet</strong> sovelluksen <strong>Manage</strong>-välilehdeltä."

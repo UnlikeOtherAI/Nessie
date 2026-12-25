@@ -217,7 +217,7 @@
     "steps": [
       "Ava <strong>Not in your CRM yet</strong> ja vajuta kontakti avamiseks <strong>Link</strong>. Seal saad valida ka <strong>Link to a person</strong> või <strong>Create a person</strong>.",
       "Jaotises <strong>Emails and numbers</strong> vajuta <strong>Ühenda…</strong> ja otsi nime, aadressi või numbri järgi kontakti, mis on sama inimene.",
-      "Vali <strong>Jäta see kontakt alles</strong> või <strong>Jäta see kirje alles</strong>. Kui mõlemal on kirje, mida soovid ühendada, märgi <strong>Also merge the records in DeepCRM</strong> ja vajuta <strong>Ühenda</strong>."
+      "Vali <strong>Jäta see kontakt alles</strong> või <strong>Jäta see kirje alles</strong>. Kui mõlemal on kirje, mida soovid ühendada, märgi <strong>Ühenda ka kirjed DeepCRM-is</strong> ja vajuta <strong>Ühenda</strong>."
     ],
     "after": [
       "<strong>Tühista ühendamine</strong> võtab ühendamise tagasi. Kontakti ajalugu näitab, mis ühendati. Neid saab ühendada ainult iga kanali haldaja, kust kontaktid tulid.",

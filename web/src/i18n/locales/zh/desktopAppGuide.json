@@ -75,7 +75,7 @@
     "title": "在 Mac 上",
     "steps": [
       "在 Nessie Desktop 中打开<strong>Computers</strong>，选择<strong>Add a computer</strong>。",
-      "选择<strong>Yes, it is installed</strong>，然后选择<strong>Adding this machine? Open Nessie Computer</strong>。",
+      "选择<strong>Yes, it is installed</strong>，然后选择<strong>添加此电脑？打开 Nessie Computer</strong>。",
       "在 Nessie Computer 中，选择<strong>Add another team</strong>。它会显示一个八位数代码。",
       "按<strong>Copy</strong>，将代码粘贴到 Nessie 中，然后按步骤<strong>Connect</strong>。"
     ],

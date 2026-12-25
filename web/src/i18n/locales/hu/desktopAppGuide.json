@@ -75,7 +75,7 @@
     "title": "Macen",
     "steps": [
       "A Nessie asztali alkalmazásban nyissa meg a <strong>Számítógépek</strong> részt, és válassza az <strong>Add a computer</strong> lehetőséget.",
-      "Válassza a <strong>Yes, it is installed</strong> lehetőséget, majd az <strong>Adding this machine? Open Nessie Computer</strong> lehetőséget.",
+      "Válassza a <strong>Yes, it is installed</strong> lehetőséget, majd a <strong>Gép hozzáadása? Nyissa meg a Nessie Computer alkalmazást</strong> lehetőséget.",
       "A Nessie Computerben válassza az <strong>Add another team</strong> lehetőséget. Megjelenik egy nyolcjegyű kód.",
       "Nyomja meg a <strong>Copy</strong> gombot, illessze be a kódot a Nessie-be, és kövesse a lépéseket a <strong>Connect</strong> gombig."
     ],

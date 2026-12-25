@@ -298,7 +298,7 @@
       },
       {
         "term": "Спостережуваний процес",
-        "meaning": "Хтось інший, а не автор зміни, пробує її і записує, що сталося. У розділі <strong>Possible blocked step</strong> можна вказати, що крок може <strong>Needs a person to click</strong>, <strong>Needs a device</strong> або <strong>Needs an external account or key</strong>."
+        "meaning": "Хтось інший, а не автор зміни, пробує її і записує, що сталося. У розділі <strong>Possible blocked step</strong> можна вказати, що крок може <strong>Needs a person to click</strong>, <strong>Needs a device</strong> або <strong>Потрібен зовнішній обліковий запис або ключ</strong>."
       }
     ],
     "after": [
@@ -343,7 +343,7 @@
     ],
     "after": [
       "Власники й адміністратори команди також бачать на завданні <strong>Merge record and tester</strong>. Там вони обирають <strong>Writer agent</strong> і <strong>Independent tester agent</strong>, а потім натискають <strong>Assign tester</strong>. Агент, який написав зміну, не може її перевіряти.",
-      "Для завдання, роботу якого не доставлено через підключений репозиторій, і в проєкті з встановленим репозиторієм Forgejo, вони також можуть ввести <strong>Merged Forgejo pull request</strong> і повний <strong>Merged commit</strong>, а потім натиснути <strong>Record merge</strong>. Завдання показує, хто це записав, і повідомляє <strong>Merge not confirmed with the host</strong>."
+      "Для завдання, роботу якого не доставлено через підключений репозиторій, і в проєкті з встановленим репозиторієм Forgejo, вони також можуть ввести <strong>Merged Forgejo pull request</strong> і повний <strong>Merged commit</strong>, а потім натиснути <strong>Record merge</strong>. Завдання показує, хто це записав, і повідомляє <strong>Злиття не підтверджено хостом</strong>."
     ]
   }
 }

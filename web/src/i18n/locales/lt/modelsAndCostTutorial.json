@@ -55,7 +55,7 @@
       "Paspauskite <strong>Peržiūrėti atsiskaitymų ciklus</strong>, tada ties mėnesiu – <strong>Peržiūrėti ciklą</strong>. <strong>Naudojimo mokesčiai</strong> išvardija, kas sunaudojo kreditus."
     ],
     "after": [
-      "Nauja organizacija dar gali neturėti ciklo. Tada puslapyje rodoma <strong>No billing cycles are available yet.</strong>"
+      "Nauja organizacija dar gali neturėti ciklo. Tada puslapyje rodoma <strong>Atsiskaitymo ciklų kol kas nėra.</strong>"
     ]
   },
   "check": {

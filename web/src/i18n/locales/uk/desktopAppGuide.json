@@ -75,7 +75,7 @@
     "title": "На Mac",
     "steps": [
       "У Nessie Desktop відкрийте <strong>Computers</strong> і виберіть <strong>Add a computer</strong>.",
-      "Виберіть <strong>Yes, it is installed</strong>, потім <strong>Adding this machine? Open Nessie Computer</strong>.",
+      "Виберіть <strong>Yes, it is installed</strong>, потім <strong>Додаєте цей комп’ютер? Відкрийте Nessie Computer</strong>.",
       "У Nessie Computer виберіть <strong>Add another team</strong>. З’явиться восьмизначний код.",
       "Натисніть <strong>Копіювати</strong>, вставте код у Nessie і виконайте кроки, щоб <strong>Підключити</strong>."
     ],

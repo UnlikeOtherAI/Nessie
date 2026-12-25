@@ -1,0 +1,243 @@
+{
+  "purpose": {
+    "title": "Cad is páirolla ann",
+    "text": [
+      "Coinníonn párolla cé a íocann tú agus ar cad na téarmaí, cuireann sé le chéile gach rith párolla, déantar é a athbhreithniú agus a cheadú, agus eisíonn sé paidreamha. Íocann tú ón mbanc agus comhdaíonn tú do fhillteanna thú féin nó tríd do sholáthraí párolla; ní dhéanann Nessie ceachtar acu."
+    ]
+  },
+  "where": {
+    "title": "Cá bhfaighear é",
+    "items": [
+      "Sa fhoireann, oscail <strong>Airgeadas</strong>. Roghnaigh <strong>Párolla</strong> le haghaidh rithí párolla, <strong>Daoine ar an bpárolla</strong> le haghaidh daoine agus conarthaí, agus <strong>Am agus easpa</strong> le haghaidh uaireanta agus saoire.",
+      "Tá do pháidreamha, do shonraí agus do chuid uaireanta féin i <strong>Airgeadas</strong> › <strong>Mo phá agus mo chaiteachais</strong>.",
+      "Tá fostóirí, rannóga, rialacha ceadaithe agus róil phárolla i <strong>Socruithe airgeadais</strong>, a osclaíonn tú ó roghchlár Airgeadas nó faoi <strong>Admin</strong>."
+    ]
+  },
+  "before": {
+    "title": "Sula dtosaíonn tú",
+    "text": [
+      "Glac le téarmaí Airgeadas agus seiceáil go bhfuil Airgeadas oscailte duit: féach <finance>Airgeadas: tosaigh anseo</finance>. Ní bhfaigheann duine a fheiceann Airgeadas sa roghchlár rochtain ar thuarastail go dtí go mbeidh ról párolla aige."
+    ]
+  },
+  "setup": {
+    "title": "Fostóirí agus rannóga a shocrú",
+    "text": [
+      "Teastaíonn an ról <strong>Socrú párolla</strong> uait. Is gnó amháin a íocann daoine gach fostóir."
+    ],
+    "steps": [
+      "Oscail <strong>Socruithe airgeadais</strong> › <strong>Fostóirí agus rannóga a shocrú</strong> agus roghnaigh <strong>Cuir fostóir leis</strong>.",
+      "Roghnaigh <strong>Tír</strong> (ceann de na 27 tír den AE nó an Ríocht Aontaithe), ansin <strong>Lean ar aghaidh</strong>. Ní féidir tír fostóra a athrú níos déanaí; cuir fostóir eile leis ina ionad.",
+      "Cuir isteach <strong>Ainm dlíthiúil</strong>, <strong>Clárú párolla</strong> agus <strong>Soláthraí párolla</strong>, ansin roghnaigh <strong>Lean ar aghaidh</strong>.",
+      "Socraigh <strong>Timthriall pá</strong> (míosúil nó seachtainiúil), lá an phá, cad a tharlaíonn <strong>Nuair a thiteann lá pá ar an deireadh seachtaine</strong> agus an dáta i <strong>Feidhmíonn ó</strong>, ansin roghnaigh <strong>Save</strong>.",
+      "Oscail an fostóir arís chun rannóga a chur leis: cuir isteach <strong>Ainm</strong> agus <strong>Cód costais</strong> agus roghnaigh <strong>Cuir rannóg leis</strong>. Nuair a bhainfidh tú rannóg a bhfuil daoine inti, fiafraíonn sé cá háit a bhogfaidh tú iad."
+    ],
+    "after": [
+      "Faoi <strong>Socruithe airgeadais</strong> › <strong>Párolla</strong>, cas <strong>Caithfidh duine eile a cheadú</strong> air nó as, socraigh <strong>Difriúil ón uair dheireanach (%)</strong>, agus sábháil <strong>Míreanna rialta</strong> (tuillimh, asbhaintí nó costais fostóra a chuireann tú le rithí párolla de réir ainm). Coinníonn gach rith párolla an riail ceadaithe a thosaigh sé leis."
+    ]
+  },
+  "roles": {
+    "title": "Róil",
+    "text": [
+      "Tá róil phárolla ar leith ó róil an leabhair airgid. Chun ceann a thabhairt, oscail <strong>Socruithe airgeadais</strong> › <strong>Rochtain</strong>, faigh <strong>Róil phárolla</strong>, roghnaigh <strong>Ball foirne</strong>, cuir tic leis na róil agus roghnaigh <strong>Sábháil an ról</strong>. Le haghaidh ceadaitheora, roghnaigh freisin na rannóga a chlúdaíonn siad, nó <strong>Gach rannóg, lena n-áirítear daoine gan rannóg</strong>. Chun ról a bhaint, cealaigh an tic agus sábháil.",
+      "Is féidir le riarthóir foirne a bhfuil tarmligean párolla tugtha dó, nó riarthóir ardáin, róil a shannadh. Má thugann tú ról pá do dhuine, is féidir leis an duine sin a fheiceáil cad a íoctar le daoine eile."
+    ],
+    "terms": [
+      {
+        "term": "Bainisteoir párolla",
+        "meaning": "Ullmhaíonn sé an párolla: daoine, conarthaí agus rithí párolla."
+      },
+      {
+        "term": "Duine ceadaithe párolla",
+        "meaning": "Athbhreithníonn agus ceadaíonn sé rithí párolla do na rannóga a sannadh dó."
+      },
+      {
+        "term": "Socrú párolla",
+        "meaning": "Socraíonn sé fostóirí, rannóga, rialacha ceadaithe agus míreanna rialta."
+      },
+      {
+        "term": "Cuntasóir (léamh amháin)",
+        "meaning": "Léann sé taifid phárolla gan iad a athrú."
+      }
+    ],
+    "after": [
+      "Is féidir le duine amháin roinnt róil a bheith aige. Teastaíonn cead onnmhairithe uaidh féin chun pacáistí oibre a íosluchtú."
+    ]
+  },
+  "singleAdmin": {
+    "title": "Mura tusa an t-aon riarthóir amháin",
+    "text": [
+      "Mura tusa an t-úinéir nó an t-aon riarthóir amháin atá ag an bhfoireann, is féidir leat róil phárolla a thabhairt duit féin."
+    ],
+    "steps": [
+      "Oscail <strong>Socruithe airgeadais</strong> › <strong>Rochtain</strong> agus, faoi <strong>Róil phárolla</strong>, roghnaigh <strong>Tú féin</strong> mar an ball foirne.",
+      "Cuir tic le <strong>Bainisteoir párolla</strong> chun rithí párolla a ullmhú agus le <strong>Socrú párolla</strong> chun fostóirí a chumrú. Chun do rithí féin a cheadú, cuir tic le <strong>Duine ceadaithe párolla</strong> freisin.",
+      "Roghnaigh <strong>Sábháil an ról</strong>.",
+      "Sula dtosaíonn tú ar do chéad rith párolla, oscail <strong>Socruithe airgeadais</strong> › <strong>Párolla</strong> agus cas <strong>Caithfidh duine eile a cheadú</strong> as."
+    ],
+    "after": [
+      "Nuair a bheidh an socrú sin ar siúl, ní féidir leis an duine a d’ullmhaigh rith é a cheadú. Ní athraíonn an socrú rithí atá ann cheana."
+    ]
+  },
+  "people": {
+    "title": "Cuir leis na daoine a íocann tú",
+    "steps": [
+      "I <strong>Airgeadas</strong>, oscail <strong>Daoine ar an bpárolla</strong> agus roghnaigh <strong>Cuir duine leis</strong>.",
+      "Roghnaigh an fostóir, cuir isteach an <strong>Uimhir phá</strong> agus an <strong>Ainm ar phaidreamh</strong>, agus más mian leat, úsáid <strong>Nasc ball foirne (roghnach)</strong> ionas go bhféadfaidh siad logáil isteach agus a dtaifid féin a fheiceáil. Roghnaigh <strong>Cuir duine leis</strong>.",
+      "Ar leathanach an duine, roghnaigh <strong>Athraigh pá nó conradh</strong>. Cuir isteach an dáta a thosaíonn na téarmaí, an teideal poist, an tír, an airgeadra, <strong>Minicíocht phá</strong>, <strong>Pá bunúsach in aghaidh na tréimhse pá</strong> agus cúis, ansin roghnaigh <strong>Sábháil téarmaí an chonartha</strong>."
+    ],
+    "after": [
+      "Chun ainm an phaidreamh a cheartú ar ball, roghnaigh <strong>Cuir ainm an phaidreamh in eagar</strong> agus tabhair cúis. Fanann an t-ainm a eisíodh leis na paidreamha a eisíodh cheana.",
+      "Is féidir le ball nasctha na paidreamha a críochnaíodh agus é nasctha a fheiceáil. Athraíonn <strong>Athraigh ball foirne</strong> an nasc, agus nuair a bhainfear é, tagann deireadh lena rochtain."
+    ]
+  },
+  "payRuns": {
+    "title": "Rith an párolla",
+    "steps": [
+      "I <strong>Párolla</strong>, roghnaigh <strong>Tosaigh rith párolla</strong> agus roghnaigh an fostóir. Seiceáil na dátaí seachtainiúla nó míosúla a mholtar, coigeartaigh an tréimhse agus an <strong>Lá pá</strong> más gá, agus roghnaigh an t-airgeadra. Le haghaidh párolla RA, seiceáil freisin an <strong>Dáta pá le haghaidh cánach RA</strong>, a úsáidtear do PAYE.",
+      "Oscail gach duine agus taifead a bpá. Roghnaigh <strong>Cuir isteach méideanna de láimh</strong> agus luaigh cá as a tháinig na figiúirí, úsáid <strong>Ríomh an pá</strong> nuair is féidir le Nessie ríomh, nó tabhair isteach méideanna ó chomhad. Chun mír rialta a úsáid, roghnaigh <strong>Cuir mír phá rialta leis</strong> agus cuir isteach a méid.",
+      "Oscail <strong>Cad a athraigh</strong> chun an pá a fuarthas a chur i gcomparáid leis an rith críochnaithe roimhe sin don fhostóir céanna agus don airgeadra céanna, agus <strong>Iomláin</strong> le haghaidh fo-iomlán rannóige. Feiceann tú na daoine agus na hiomlán a bhfuil rochtain agat orthu amháin.",
+      "Sula gceadaítear é, cuir gach duine incháilithe san áireamh nó fág amach iad le cúis: <strong>Gan pá dlite don tréimhse seo</strong> nó <strong>Íocfar níos déanaí é</strong>, agus nóta.",
+      "Roghnaigh <strong>Ceadaigh rith párolla</strong> agus deimhnigh gur sheiceáil tú na méideanna.",
+      "Roghnaigh <strong>Críochnaigh agus eisigh paidreamha</strong>. Glasálann sé seo na figiúirí agus eisíonn sé na paidreamha."
+    ],
+    "after": [
+      "Liostálann an cluaisín <strong>Teastaíonn aird</strong> ar leathanach an Phárolla na rithí a fhanann le do cheadú, na rithí ceadaithe atá réidh le críochnú agus na daoine a dteastaíonn sonraí uathu.",
+      "Maidir le pá iarchurtha, oscail an leanúint don tréimhse bhunaidh ó <strong>Teastaíonn aird</strong>. Má tá paidreamh ann cheana a chlúdaíonn dátaí thar a chéile, athbhreithnigh é agus roghnaigh ansin <strong>Cuir isteach an pá fágtha</strong> nó <strong>Deimhnigh go gclúdaíonn na paidreamha an pá go léir</strong>, agus taifead an chúis."
+    ]
+  },
+  "time": {
+    "title": "Uaireanta oibre agus asláithreachtaí a thaifeadadh",
+    "steps": [
+      "Oscail <strong>Airgeadas</strong> › <strong>Am agus easpa</strong> agus roghnaigh an <strong>Tréimhse pá</strong> agus duine.",
+      "Cuir isteach na huaireanta gnácha, aon uaireanta breise nó easpa do gach lá agus roghnaigh <strong>Sábháil an lá</strong>. Socraigh rátaí uaire le <strong>Rátaí uaire agus am</strong> ar chonradh an duine.",
+      "Seiceáil na hiontrálacha agus roghnaigh <strong>Ceadaigh uaireanta don phá</strong>."
+    ],
+    "after": [
+      "Chun d’am féin a thaifeadadh, oscail <strong>Airgeadas</strong> › <strong>Mo phá agus mo chaiteachais</strong> › <strong>Am agus easpa</strong> agus roghnaigh <strong>Deimhnigh mo chuid uaireanta</strong> nuair a bheidh siad iomlán. Taispeánann an cluaisín nuair a bhíonn tréimhse pá agat.",
+      "Glasálann rith párolla a úsáideann tréimhse pá í.",
+      "Chun uaireanta a lódáil ó chomhad, roghnaigh <strong>Tabhair isteach uaireanta</strong>, ansin lean <import>céimeanna an iompórtála thíos</import>. Meaitseáil an uimhir phá, an dáta agus na huaireanta, agus tabhair ainm ar gach colún d’uaireanta breise de réir an ráta aontaithe."
+    ]
+  },
+  "import": {
+    "title": "Iompórtáil daoine, uaireanta nó méideanna pá",
+    "text": [
+      "Greamaigh cealla nó roghnaigh comhad UTF-8 CSV, TSV nó XLSX le duilleog amháin agus ceannteidil colúin. Is féidir le comhad suas le 200 sraith, 32 colún agus 256 KiB a bheith ann. Sábháil foirmlí mar luachanna ar dtús."
+    ],
+    "steps": [
+      "Le haghaidh daoine agus conarthaí, oscail <strong>Daoine ar an bpárolla</strong> agus roghnaigh <strong>Iompórtáil daoine</strong>. Le haghaidh figiúirí ó do sholáthraí párolla, oscail rith párolla dréachta agus roghnaigh <strong>Tabhair isteach méideanna</strong>.",
+      "Roghnaigh an comhad nó greamaigh na cealla, ansin roghnaigh <strong>Meaitseáil colúin</strong> agus socraigh cad a choinníonn gach colún.",
+      "Roghnaigh <strong>Seiceáil</strong>, ceartaigh nó scipeáil na sraitheanna a dtugann Nessie comhartha dóibh, agus roghnaigh <strong>Iompórtáil</strong>. Maidir le sraith a chruthaíonn duine nua, is féidir leat ball de fhoireann reatha a nasc."
+    ],
+    "after": [
+      "Coinníonn <strong>Iompórtálacha roimhe seo</strong> na comhaid bhunaidh. Is féidir leat iompórtáil daoine a chealú fad nach úsáideann aon rud a taifid. Liostálann stair rith a iompórtálacha méide agus uaireanta; roghnaigh <strong>Cealaigh an iompórtáil seo</strong> fad a fhanann na hiontrálacha iompórtáilte gan athrú agus go bhfuil an rith fós ina dhréacht."
+    ]
+  },
+  "corrections": {
+    "title": "Ceartaigh botún",
+    "text": [
+      "Roghnaigh de réir an rud a bhí mícheart: téarmaí an chonartha, nó na figiúirí i rith críochnaithe."
+    ],
+    "steps": [
+      "Le haghaidh téarmaí míchearta, oscail an duine faoi <strong>Daoine ar an bpárolla</strong> agus roghnaigh <strong>Ceartaigh botún</strong>. Roghnaigh an leagan, cuir isteach na sonraí cearta agus tabhair cúis. Liostálann Nessie na rithí párolla glasáilte a d’úsáid na téarmaí sean; le haghaidh rith críochnaithe, roghnaigh <strong>Ullmhaigh ceartú</strong>.",
+      "Le haghaidh figiúirí míchearta, oscail an rith críochnaithe, roghnaigh <strong>Ceartaigh an rith seo</strong>, tabhair cúis agus roghnaigh <strong>Cruthaigh an ceartú</strong>.",
+      "Sa dréacht ceartúcháin, cuir isteach an difríocht amháin, le méid diúltach chun líne a laghdú, ansin ceadaigh agus críochnaigh é mar aon rith eile."
+    ],
+    "after": [
+      "Fanann na paidreamha bunaidh mar a eisíodh iad. Roghnaigh <strong>Athraigh ó dháta</strong> in ionad <strong>Ceartaigh botún</strong> nuair a athraigh na téarmaí agus nach raibh siad mícheart."
+    ]
+  },
+  "payments": {
+    "title": "Taifead cé a íocadh",
+    "text": [
+      "Íoc ón mbanc ar dtús. Ní sheolann Nessie airgead."
+    ],
+    "steps": [
+      "Oscail an rith críochnaithe agus an cluaisín <strong>Íocaíochtaí</strong>. Roghnaigh <strong>Íosluchtaigh liosta íocaíochtaí</strong> más mian leat é do do bhanc.",
+      "Roghnaigh <strong>Marcáil íoctha</strong> agus cas as aon duine nach bhfuil íoctha agat go fóill.",
+      "Cuir isteach an dáta, lipéad don chuntas a d’úsáid tú agus tagairt íocaíochta mura bhfuil tú ann, ansin roghnaigh <strong>Sábháil taifead íocaíochta</strong>. Ná cuir uimhreacha cuntais iomlána sna réimsí seo."
+    ],
+    "after": [
+      "Chun taifead a chealú, roghnaigh <strong>Cealaigh “marcáilte íoctha”</strong> agus tabhair cúis. Fanann an bunaidh i <strong>Stair íocaíochtaí</strong>. Úsáideann dáta na híocaíochta crios ama tuairiscithe leabhar an Airgeadais, is é UTC é go dtí go socraítear é. Ní thaifeadtar an cháin agus an t-árachas atá dlite do na húdaráis anseo."
+    ]
+  },
+  "payslips": {
+    "title": "Do dhuillíní pá a fheiceáil",
+    "steps": [
+      "Oscail <strong>Airgeadas</strong> › <strong>Mo phá agus mo chaiteachais</strong> › <strong>Paidreamha</strong>.",
+      "Faoi <strong>Deimhnigh gur tusa é</strong>, roghnaigh <strong>Seol cód</strong> agus cuir isteach an cód sé-dhigit ón tseirbhís sínithe isteach, agus do chód fíordheimhnithe freisin má iarrtar é.",
+      "Oscail tréimhse pá chun an paidreamh a fheiceáil, nó roghnaigh <strong>Íosluchtaigh paidreamh</strong>."
+    ],
+    "after": [
+      "Tagann an cluaisín chun cinn nuair a bhíonn paidreamha eisithe agat a nasctar le do shíniú isteach. Oscailíonn baill foirne párolla paidreamha daoine eile ó rith críochnaithe; oscailtear a gcuid paidreamh féin anseo."
+    ]
+  },
+  "myDetails": {
+    "title": "Seiceáil do shonraí párolla",
+    "steps": [
+      "Oscail <strong>Airgeadas</strong> › <strong>Mo phá agus mo chaiteachais</strong> › <strong>Mo shonraí</strong> agus deimhnigh do chéannacht.",
+      "Chun athrú a thuairisciú, roghnaigh <strong>Inis don pháirolla gur athraigh rud</strong>, roghnaigh <strong>Ainm ar phaidreamh</strong>, <strong>Cáin nó árachas</strong> nó <strong>Rud eile</strong>, abair cad ba cheart a bheith ann agus cuir dáta leis más eol duit é, ansin roghnaigh <strong>Seol chuig an bpárolla</strong>.",
+      "Lean an toradh faoi <strong>Iarratais athraithe</strong>. Is féidir leat <strong>Tarraing siar</strong> iarratas fad a fhanann sé."
+    ],
+    "after": [
+      "Ní féidir ach le d’fhoireann párolla an t-iarratas a léamh. Maidir le hathruithe cuntais bhainc nó seoltóra, déan teagmháil leis an bpárolla tríd an gcainéal slán a úsáideann tú de ghnáth. Déanann baill foirne párolla athbhreithniú ar iarratais faoi <strong>Daoine ar an bpárolla</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "Cad a ríomhann Nessie do gach tír",
+    "text": [
+      "Is féidir leat figiúirí do sholáthraí párolla a chur isteach i gcónaí. Tá rialacha ríomhanna ag Nessie freisin do na 27 tír den AE agus don Ríocht Aontaithe, ach clúdaíonn gach ceann acu cás caol, coitianta amháin do 2026 (bliain cháin 2026–27 sa RA). Ní chiallaíonn sé go n-oireann do fhostaí dó toisc go bhfuil a thír liostaithe.",
+      "Ní mór mí féilire iomlán a bheith ag teastáil le haghaidh ríomhaithe, nó seachtain iomlán in Éirinn agus sa Ríocht Aontaithe, agus pá bunúsach a bheith ann, is é sin an pá iomlán (brút) don íocaíocht sin. Teastaíonn dáta pá sa mhí oibrithe ó roinnt tíortha freisin. Glacann rialacha na Ríochta Aontaithe le pá gnáth seachtainiúil nó míosúil do dhaoine nach stiúrthóirí iad, agus fágann siad amach pinsin, iasachtaí agus íocaíochtaí neamhrialta. Clúdaíonn rialacha na Gearmáine Bavaria, aicme cánach I agus árachóir sláinte amháin."
+    ],
+    "steps": [
+      "Ar leathanach an duine, oscail <strong>Sonraí cánach agus árachais</strong>, freagair na ceisteanna dá dtír, abair cá tháinig an fhaisnéis agus roghnaigh <strong>Sábháil sonraí</strong>.",
+      "I ndréacht rith, oscail an duine agus roghnaigh <strong>Réamhamharc ar ríomh</strong> faoi <strong>Ríomh an pá</strong>.",
+      "Seiceáil na figiúirí agus roghnaigh <strong>Úsáid na méideanna seo</strong>. Mura féidir le Nessie ríomh, insíonn sé cén fáth nó liostálann sé cad atá ar iarraidh; cuir isteach figiúirí an tsoláthraí de láimh."
+    ],
+    "after": [
+      "Seiceáil na figiúirí ríofa sula gceadaíonn tú iad. Tá roinnt rialacha ann a bhaineann le cuid de 2026 amháin. Ní thairgtear ríomh i rith ceartaithe. Ní sheolann Nessie filleadh ná ní íocann sé údaráis cánach."
+    ]
+  },
+  "papers": {
+    "title": "Tabhair na páipéir oibre do do chuntasóir",
+    "text": [
+      "Is féidir le bainisteoir párolla nó cuntasóir a bhfuil rochtain neamhtheoranta acu ar onnmhairiú párolla <strong>Íosluchtaigh don chuntasóir</strong> nó <strong>Íosluchtaigh ZIP an rith</strong> a úsáid ar rith críochnaithe. Má chuimsíonn an íosluchtú do phá féin, deimhníonn tú do chéannacht ar dtús. Le haghaidh mí iomlán, úsáid <strong>Íosluchtaigh páipéir oibre párolla</strong> ar leathanach deireadh na míosa: féach <ledger>Mórleabhar ginearálta, tuairiscí agus deireadh na míosa</ledger>."
+    ]
+  },
+  "words": {
+    "title": "Cad atá i gciall na bhfocal",
+    "terms": [
+      {
+        "term": "Dréacht",
+        "meaning": "Tá an rith á ullmhú agus is féidir a figiúirí a athrú."
+      },
+      {
+        "term": "Ceadaithe",
+        "meaning": "Tá an rith sínithe ag ceadaitheoir; fanann sé go gcríochnófar é."
+      },
+      {
+        "term": "Críochnaithe",
+        "meaning": "Tá na paidreamha eisithe agus glasáiltear na figiúirí."
+      },
+      {
+        "term": "Teastaíonn sonraí",
+        "meaning": "Tá téarmaí nó méideanna ar iarraidh ón duine."
+      },
+      {
+        "term": "Curtha isteach de láimh",
+        "meaning": "Chuir duine na figiúirí isteach."
+      },
+      {
+        "term": "Ríomhtha ag Nessie",
+        "meaning": "Ríomh Nessie na figiúirí ó rialacha na tíre."
+      }
+    ]
+  },
+  "good": {
+    "title": "Go maith le fios",
+    "items": [
+      "Baineann an párolla leis an bhfoireann roghnaithe. Tá a fostóirí, daoine agus rithí féin ag gach foireann.",
+      "Ní bhogann Nessie airgead, ní sheolann sé filleadh agus ní chomhdaíonn sé rud ar bith le húdarás.",
+      "Is tusa atá freagrach as taifid párolla a choinneáil chomh fada agus a éilíonn an dlí; fiafraigh de do chuntasóir cé chomh fada is atá sé."
+    ]
+  }
+}

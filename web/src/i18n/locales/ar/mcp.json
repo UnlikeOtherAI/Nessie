@@ -606,7 +606,7 @@
       "افتح <strong>Apps</strong> واختر <strong>Add a custom app</strong>.",
       "الصق العنوان الآمن في <strong>App address</strong>، وأعطه <strong>الاسم</strong> إذا أردت، ثم اختر <strong>Add app</strong>.",
       "يفحص Nessie طريقة اتصال التطبيق، ويعرض لك تفاصيل تسجيل الدخول قبل إنشاء أي حساب.",
-      "اختر <strong>Connect for you</strong>، أو <strong>Connect for a project or channel</strong> لإعداده لجمهور مشترك، ثم أكمل تسجيل الدخول."
+      "اختر <strong>Connect for you</strong>، أو <strong>الربط لمشروع أو قناة</strong> لإعداده لجمهور مشترك، ثم أكمل تسجيل الدخول."
     ],
     "after": [
       "أضف فقط عناوين من مزود تثق به: الوكلاء الذين تمنحهم التطبيق يستطيعون إرسال معلومات إليه. في الاتصال المشترك، لا يمكن استخدام القدرات الجديدة قبل أن يراجعها مالك المنظمة أو أحد مشرفيها باستخدام <strong>Review new capabilities</strong> في تبويب <strong>Manage</strong> الخاص بالتطبيق."

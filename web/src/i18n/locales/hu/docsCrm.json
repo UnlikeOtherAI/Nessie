@@ -157,7 +157,7 @@
       "Ezt olyan listához használja, amelyet már táblázatban vezet. A kiválasztott csapathoz be kell állítva lennie az ügyféltörzsnek."
     ],
     "steps": [
-      "Nyissa meg az <strong>Add contacts</strong> részt, válassza az <strong>Import</strong>, majd a <strong>File</strong> lehetőséget. Töltsön fel fejléc-sorral rendelkező CSV, XLSX, XLS vagy ODS fájlt, vagy válassza a <strong>Use a spreadsheet saved in Documents</strong> lehetőséget, keresse meg a táblázatot, és jelölje ki. A mentett táblázat úgy olvasódik be, ahogy mentésekor volt; a későbbi módosítások nem kerülnek bele.",
+      "Nyissa meg az <strong>Add contacts</strong> részt, válassza az <strong>Import</strong>, majd a <strong>File</strong> lehetőséget. Töltsön fel fejléc-sorral rendelkező CSV, XLSX, XLS vagy ODS fájlt, vagy válassza a <strong>Dokumentumokban mentett táblázat használata</strong> lehetőséget, keresse meg a táblázatot, és jelölje ki. A mentett táblázat úgy olvasódik be, ahogy mentésekor volt; a későbbi módosítások nem kerülnek bele.",
       "Ha a Nessie nem tudja megállapítani, mit tartalmaznak az oszlopok, megkéri, hogy <strong>Say what each column holds.</strong> Minden oszlopnál válasszon egy mezőt, a <strong>Leave out</strong> lehetőséget, vagy az <strong>A new detail…</strong> lehetőséget. Egy oszlopnak a nevet kell tartalmaznia. Ha rossz munkalapot vagy fejléc-sort olvasott be, használja a <strong>Change worksheet or header row</strong> lehetőséget.",
       "Nézze át a talált személyeket. Akit nem szeretne, vegye ki a jelölést, keressen a <strong>Find in these people</strong> mezővel, és nyissa meg a <strong>Show them</strong> részt, hogy lássa azokat a sorokat, amelyeket nem lehet hozzáadni, például a hibás e-mail-címet vagy az országhívó nélküli telefonszámot. Az oszlopok melletti <strong>Change</strong> gomb visszavisz az oszlopkiosztáshoz.",
       "Ha szeretné, az <strong>Add to list</strong> alatt válasszon egy listát, majd nyomja meg az <strong>Add … contacts</strong> gombot. A kapcsolatai között már szereplő személyek nem kerülnek be másodszor, de csatlakoznak a listához.",
@@ -191,7 +191,7 @@
     ],
     "steps": [
       "Nyomja meg az <strong>Add field</strong> gombot, adjon neki <strong>Name</strong> nevet, és válasszon <strong>Type</strong> típust, például <strong>Text</strong>, <strong>Number</strong>, <strong>Date</strong>, <strong>Yes / no</strong>, <strong>Choice from a list</strong> vagy <strong>Link to a record</strong>.",
-      "Választható értékek listájához az <strong>Add choice</strong> gombbal adjon hozzá elemeket. Kapcsolja be a <strong>Can hold more than one value</strong> beállítást, ha egy nyilvántartáshoz több érték is kellhet.",
+      "Választható értékek listájához az <strong>Add choice</strong> gombbal adjon hozzá elemeket. Kapcsolja be a <strong>Több értéket is tartalmazhat</strong> beállítást, ha egy nyilvántartáshoz több érték is kellhet.",
       "Adjon hozzá <strong>Help text</strong> magyarázó szöveget annak, aki kitölti a mezőt, majd nyomja meg a <strong>Save</strong> gombot."
     ],
     "after": [
@@ -217,7 +217,7 @@
     "steps": [
       "Nyissa meg a <strong>Not in your CRM yet</strong> részt, és nyomja meg a <strong>Link</strong> gombot a kapcsolat megnyitásához. Itt a <strong>Link to a person</strong> vagy a <strong>Create a person</strong> lehetőséget is választhatja.",
       "Az <strong>Emails and numbers</strong> alatt nyomja meg a <strong>Merge into…</strong> gombot, és név, cím vagy szám szerint keresse meg azt a kapcsolatot, amely ugyanaz a személy.",
-      "Válassza a <strong>Keep this contact</strong> vagy a <strong>Keep this record</strong> lehetőséget. Ha mindkettőnek van olyan nyilvántartása, amelyet össze szeretne vonni, jelölje be a <strong>Also merge the records in DeepCRM</strong> lehetőséget, majd nyomja meg a <strong>Merge</strong> gombot."
+      "Válassza a <strong>Keep this contact</strong> vagy a <strong>Keep this record</strong> lehetőséget. Ha mindkettőnek van olyan nyilvántartása, amelyet össze szeretne vonni, jelölje be a <strong>A nyilvántartások összevonása a DeepCRM-ben is</strong> lehetőséget, majd nyomja meg a <strong>Merge</strong> gombot."
     ],
     "after": [
       "Az <strong>Unmerge</strong> visszavonja az összevonást. A kapcsolat előzményei megmutatják, mi lett összevonva. Csak olyan csatorna kezelője vonhatja össze a kapcsolatokat, amelyen át a kapcsolatok érkeztek.",

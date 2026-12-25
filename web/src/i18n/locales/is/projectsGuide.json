@@ -298,7 +298,7 @@
       },
       {
         "term": "Athugað ferli",
-        "meaning": "Einhver annar en sá sem skrifaði breytinguna prófar hana og skráir hvað gerðist. Undir <strong>Possible blocked step</strong> geturðu sagt að það kunni að þurfa <strong>Needs a person to click</strong>, <strong>Needs a device</strong> eða <strong>Needs an external account or key</strong>."
+        "meaning": "Einhver annar en sá sem skrifaði breytinguna prófar hana og skráir hvað gerðist. Undir <strong>Possible blocked step</strong> geturðu sagt að það kunni að þurfa <strong>Needs a person to click</strong>, <strong>Needs a device</strong> eða <strong>Þarf ytri aðgang eða lykil</strong>."
       }
     ],
     "after": [
@@ -343,7 +343,7 @@
     ],
     "after": [
       "Eigendur og stjórnendur teyma sjá líka <strong>Merge record and tester</strong> á miðanum. Þar velja þeir <strong>Writer agent</strong> og <strong>Independent tester agent</strong>, og síðan <strong>Assign tester</strong>. Umboðsmaður sem skrifaði breytinguna getur ekki prófað hana.",
-      "Fyrir miða sem vinnan var ekki afhent í gegnum tengda geymslu, og í verkefni þar sem Forgejo-geymsla er stillt, geta þeir líka slegið inn <strong>Merged Forgejo pull request</strong> og allan <strong>Merged commit</strong>, og valið síðan <strong>Record merge</strong>. Miðinn sýnir hver skráði hana og segir <strong>Merge not confirmed with the host</strong>."
+      "Fyrir miða sem vinnan var ekki afhent í gegnum tengda geymslu, og í verkefni þar sem Forgejo-geymsla er stillt, geta þeir líka slegið inn <strong>Merged Forgejo pull request</strong> og allan <strong>Merged commit</strong>, og valið síðan <strong>Record merge</strong>. Miðinn sýnir hver skráði hana og segir <strong>Sameining ekki staðfest af hýsingaraðila</strong>."
     ]
   }
 }

@@ -606,7 +606,7 @@
       "Otvorite <strong>Apps</strong> i izaberite <strong>Dodaj prilagođenu aplikaciju</strong>.",
       "Nalijepite sigurnu adresu u <strong>Adresa aplikacije</strong>, po želji upišite <strong>Naziv</strong> i izaberite <strong>Dodaj aplikaciju</strong>.",
       "Nessie provjerava kako se aplikacija povezuje i prikazuje vam podatke za prijavu prije nego što napravi nalog.",
-      "Izaberite <strong>Connect for you</strong>, ili <strong>Connect for a project or channel</strong> da je podesite za zajedničku publiku, i završite prijavu."
+      "Izaberite <strong>Connect for you</strong>, ili <strong>Poveži za projekat ili kanal</strong> da je podesite za zajedničku publiku, i završite prijavu."
     ],
     "after": [
       "Dodajte samo adrese provajdera kojem vjerujete: agenti kojima dajete aplikaciju joj mogu slati podatke. Kod zajedničke veze nove mogućnosti se ne mogu koristiti dok ih vlasnik ili administrator organizacije ne pregleda pomoću <strong>Review new capabilities</strong> na kartici <strong>Manage</strong> te aplikacije."

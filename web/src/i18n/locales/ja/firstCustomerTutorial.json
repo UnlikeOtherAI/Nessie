@@ -40,7 +40,7 @@
     "steps": [
       "<strong>Clients</strong> › <strong>受信トレイ</strong> › <strong>未割り当て</strong>を開き、会話を開きます。会話の上部に、自動返信がオンであることを示す行があります。",
       "<strong>引き継ぐ</strong>を押します。エージェントは、この会話への返信を止めます。",
-      "<strong>返信</strong>の下に <strong>Yes, we are open on Sunday from nine to two.</strong> と入力し、<strong>送信</strong>を押します。訪問者は、ウェブサイトのチャットであなたのメッセージを見られます。"
+      "<strong>返信</strong>の下に <strong>はい、日曜日は9時から14時まで営業しています。</strong> と入力し、<strong>送信</strong>を押します。訪問者は、ウェブサイトのチャットであなたのメッセージを見られます。"
     ],
     "after": [
       "会話をSupportに戻すには、<strong>自動返信を再開</strong>を押します。"

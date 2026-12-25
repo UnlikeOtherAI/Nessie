@@ -157,7 +157,7 @@
       "Скористайтеся цим для списку, який ви вже ведете в електронній таблиці. Для цього в обраній команді мають бути налаштовані записи клієнтів."
     ],
     "steps": [
-      "Відкрийте <strong>Add contacts</strong>, виберіть <strong>Імпорт</strong>, а потім <strong>Файл</strong>. Завантажте файл CSV, XLSX, XLS або ODS з рядком заголовків або виберіть <strong>Use a spreadsheet saved in Documents</strong>, знайдіть його і оберіть. Збережена таблиця читається так, як її було збережено; пізніші зміни не враховуються.",
+      "Відкрийте <strong>Add contacts</strong>, виберіть <strong>Імпорт</strong>, а потім <strong>Файл</strong>. Завантажте файл CSV, XLSX, XLS або ODS з рядком заголовків або виберіть <strong>Використати таблицю, збережену в Документах</strong>, знайдіть її і оберіть. Збережена таблиця читається так, як її було збережено; пізніші зміни не враховуються.",
       "Якщо Nessie не розуміє, що містять стовпці, вона просить вас <strong>Say what each column holds.</strong> Для кожного стовпця виберіть поле, <strong>Leave out</strong> або <strong>A new detail…</strong>. Один стовпець має містити назву. Якщо прочитано не той аркуш або рядок заголовків, скористайтеся <strong>Change worksheet or header row</strong>.",
       "Перегляньте знайдені людей. Приберіть галочку з тих, кого не хочете додавати, шукайте через <strong>Find in these people</strong> і відкрийте <strong>Show them</strong>, щоб побачити рядки, які не можна додати, наприклад з неправильною адресою пошти або номером без коду країни. <strong>Change</strong> поруч із стовпцями повертає до зіставлення.",
       "За бажання виберіть список у <strong>Add to list</strong>, а потім натисніть <strong>Додати … контактів</strong>. Люди, які вже є у ваших контактах, не додаються вдруге, але все одно потрапляють до списку.",
@@ -191,7 +191,7 @@
     ],
     "steps": [
       "Натисніть <strong>Add field</strong>, дайте йому <strong>Name</strong> і виберіть <strong>Тип</strong>, наприклад <strong>Text</strong>, <strong>Number</strong>, <strong>Date</strong>, <strong>Yes / no</strong>, <strong>Choice from a list</strong> або <strong>Link to a record</strong>.",
-      "Для списку варіантів додайте їх через <strong>Add choice</strong>. Увімкніть <strong>Can hold more than one value</strong>, якщо одному запису може знадобитися кілька значень.",
+      "Для списку варіантів додайте їх через <strong>Add choice</strong>. Увімкніть <strong>Може містити більше одного значення</strong>, якщо одному запису може знадобитися кілька значень.",
       "Додайте <strong>Help text</strong>, щоб пояснити поле тому, хто його заповнює, а потім натисніть <strong>Зберегти</strong>."
     ],
     "after": [
@@ -217,7 +217,7 @@
     "steps": [
       "Відкрийте <strong>Ще немає в CRM</strong> і натисніть <strong>Посилання</strong>, щоб відкрити контакт. Там також можна <strong>Link to a person</strong> або <strong>Create a person</strong>.",
       "У розділі <strong>Emails and numbers</strong> натисніть <strong>Merge into…</strong> і шукайте за іменем, адресою або номером контакт, який є тією самою людиною.",
-      "Виберіть <strong>Keep this contact</strong> або <strong>Keep this record</strong>. Позначте <strong>Also merge the records in DeepCRM</strong>, якщо в обох є запис, який ви хочете з’єднати, а потім натисніть <strong>Merge</strong>."
+      "Виберіть <strong>Keep this contact</strong> або <strong>Keep this record</strong>. Позначте <strong>Також об’єднати записи в DeepCRM</strong>, якщо в обох є запис, який ви хочете з’єднати, а потім натисніть <strong>Merge</strong>."
     ],
     "after": [
       "<strong>Unmerge</strong> скасовує об’єднання. В історії контакту видно, що було об’єднано. Об’єднувати їх може лише керівник кожного каналу, через який прийшли контакти.",

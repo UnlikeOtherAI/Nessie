@@ -1,0 +1,79 @@
+{
+  "goal": {
+    "title": "Cad a dhéanfaidh tú",
+    "text": [
+      "Socróidh tú foireann de stiúideo dearthóireachta ceaptha, Juniper Studio. Ag deireadh an tsraithe beidh ainm agus pictiúr ag do fhoireann, tugadh cuireadh do dhá chomhghleacaí, tá ceann acu ina riarthóir, agus taispeánann do phróifíl do ghrianghraf agus an t-ainm a thugann gníomhairí ort."
+    ],
+    "items": [
+      "Cuntas Nessie Cloud a bhfuil úinéireacht na heagraíochta aige, mar an ceann ar chláraigh tú leis díreach. Féach <signUp>Tosaigh le Nessie Cloud</signUp>.",
+      "Seoltaí ríomhphoist dhá chomhghleacaí.",
+      "Pictiúr cearnach don fhoireann agus grianghraf díot féin, mar chomhaid PNG nó JPEG. Ní mór pictiúr na foirne a bheith 1 MB nó níos lú."
+    ]
+  },
+  "name": {
+    "title": "1. Ainmnigh an fhoireann",
+    "text": [
+      "Insíonn d’ainm agus do phictiúr do chomhghleacaí cén fhoireann ar tháinig siad isteach inti. Ní féidir ach le húinéirí agus riarthóirí eagraíochta iad a athrú."
+    ],
+    "steps": [
+      "Sa rian ar thaobh na láimhe clé, roghnaigh <strong>Admin</strong>, ansin <strong>Daoine</strong>. Faoi <strong>Daoine agus eagraíocht</strong>, roghnaigh <strong>Teams</strong> agus brúigh do fhoireann. Osclaíonn an cluaisín <strong>General</strong>.",
+      "In <strong>Ainm na foirne</strong>, clóscríobh <strong>Juniper Studio</strong> agus brúigh Enter. Deir an leathanach <strong>Sábháilte</strong>.",
+      "Faoi <strong>Abhatár na foirne</strong>, brúigh <strong>Uaslódáil íomhá</strong> agus roghnaigh pictiúr do fhoirne. Tagann an pictiúr nua le feiceáil in aice leis an gcnaipe."
+    ],
+    "after": [
+      "Taispeánann an roghnóir foirne Juniper Studio agus a phictiúr anois."
+    ]
+  },
+  "invite": {
+    "title": "2. Tabhair cuireadh do dhá chomhghleacaí",
+    "text": [
+      "Socraigh cad is féidir le baill nua a oscailt sula dtugann tú cuireadh do dhuine ar bith. Is féidir le baill Docs agus Cainéil a úsáid i gcónaí."
+    ],
+    "steps": [
+      "Roghnaigh <strong>Admin</strong>, ansin <strong>Daoine</strong>. Ar an gcluaisín <strong>Baill</strong>, oscail <strong>Réamhshocruithe na n-earrann foirne</strong> agus socraigh <strong>Dev</strong> go <strong>Diúltaigh</strong>, mar ní scríobhann aon duine sa stiúideo bogearraí. Fág na hearnálacha eile mar atá siad.",
+      "Brúigh <strong>Tabhair cuireadh do dhaoine</strong> agus roghnaigh <strong>Tabhair cuireadh trí ríomhphost</strong>. Iontráil <strong>sam@example.com</strong> in <strong>Ríomhphost</strong>, ag úsáid seoladh fíor do chomhghleacaí, ansin clóscríobh <strong>Sam</strong> in <strong>Ainm (roghnach)</strong> agus brúigh <strong>Seol cuireadh</strong>. Deir teachtaireacht <strong>Cuireadh seolta</strong>.",
+      "Tabhair cuireadh do do dhara comhghleacaí ar an mbealach céanna, lena seoladh agus an t-ainm <strong>Priya</strong>.",
+      "Oscail an cluaisín <strong>Cuirí ar feitheamh</strong>. Liostaítear an dá chuireadh go dtí go nglacann do chomhghleacaí leo ar ríomhphost."
+    ]
+  },
+  "admin": {
+    "title": "3. Déan riarthóir de chomhghleacaí amháin",
+    "text": [
+      "Bíonn daoine a thugann tú cuireadh dóibh ina mbaill. Cabhróidh Sam leat an fhoireann a reáchtáil, mar sin déanfar riarthóir de Sam. Déan é seo nuair a bheidh cuireadh Sam glactha aige."
+    ],
+    "steps": [
+      "Ar an gcluaisín <strong>Baill</strong>, brúigh Sam.",
+      "Faoi <strong>Role</strong>, roghnaigh <strong>Admin</strong>. Sábháiltear an t-athrú de réir mar a roghnaíonn tú é."
+    ],
+    "after": [
+      "Taispeánann líne Sam ar <strong>Baill</strong> <strong>Admin</strong> anois. Fanann Priya ina <strong>Ball</strong>."
+    ]
+  },
+  "profile": {
+    "title": "4. Socraigh do phróifíl",
+    "steps": [
+      "Oscail do roghchlár cuntais agus roghnaigh <strong>Do shocruithe</strong>, ansin <strong>Próifíl</strong> mura bhfuil sé oscailte cheana.",
+      "Faoi do ghrianghraf, brúigh <strong>Ionadaigh grianghraf</strong> (léitear <strong>Uaslódáil grianghraf</strong> mura bhfuil aon cheann ann), roghnaigh do chomhad, socraigh é agus brúigh <strong>Sábháil grianghraf</strong>. Tagann do ghrianghraf nua le feiceáil.",
+      "Faoi <strong>An chuma atá ort</strong>, clóscríobh an t-ainm ba chóir do ghníomhairí a úsáid in <strong>Ainm nó foirm seolta</strong>, mar shampla <strong>Alex</strong>, agus brúigh <strong>Save</strong>. Deir an leathanach <strong>Sábháilte.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Seiceáil gur oibrigh sé",
+    "text": [
+      "Taispeánann an roghnóir foirne <strong>Juniper Studio</strong> le do phictiúr. Liostaíonn <strong>Admin</strong> → <strong>Daoine</strong> thú, agus liostaíonn Sam agus Priya nuair a bheidh cuireadh glactha acu."
+    ],
+    "items": [
+      "Níor seoladh cuireadh toisc go n-iarrann Nessie íocaíocht nó go ndeir sé go bhfuil na suíochán go léir in úsáid: féach <seats>Suíocháin agus cuirí</seats>.",
+      "Taispeánann cuireadh <strong>Ag fanacht le riarthóir na heagraíochta é a cheadú.</strong>: ní mór do sholáthraí do sheiniúna é a cheadú ar dtús. Féach <approval>Cuirí ag fanacht le ceadú</approval>."
+    ]
+  },
+  "next": {
+    "title": "An chéad chéim eile",
+    "items": [
+      "<firstChannel>Tosaigh cainéal, labhair, freagair i snáithe agus glaoigh</firstChannel>.",
+      "<roles>Roghnaigh an leibhéal rochtana ceart</roles> mínítear gach ról agus socrú earnála.",
+      "<teams>Foirne agus do eagraíocht</teams> clúdaíonn ainm na heagraíochta, lógó, dathanna agus tuilleadh foirne.",
+      "<yourSettings>Do shocruithe</yourSettings> clúdaíonn fógraí, cuma agus cuntais nasctha."
+    ]
+  }
+}

@@ -229,7 +229,7 @@
       "Στα <documents>Έγγραφα</documents>, ανοίξτε το μενού ενός φακέλου, εγγράφου ή αρχείου και επιλέξτε <strong>Πες σε έναν agent όταν αλλάζει αυτό…</strong>. Μπορείτε επίσης να ανοίξετε τη σελίδα του agent → <strong>Triggers</strong> → <strong>Προσθέστε εσείς ένα trigger</strong> → <strong>Αλλαγή εγγράφου</strong>.",
       "Επιλέξτε το δημόσιο κανάλι του έργου και το <strong>Space</strong>. Περιορίστε το με <strong>Folder</strong>, <strong>Pages</strong> (έως 50) ή <strong>Ετικέτες</strong>.",
       "Στο <strong>Wake the agent on</strong>, επιλέξτε <strong>Έγγραφα</strong>, <strong>Αρχεία</strong> ή και τα δύο.",
-      "Στο <strong>Wake it on</strong>, επιλέξτε <strong>Every save</strong> ή <strong>A publish</strong>. Ενεργοποιήστε το <strong>Also wake on another agent’s saves</strong> αν θέλετε και εκείνες τις αποθηκεύσεις.",
+      "Στο <strong>Wake it on</strong>, επιλέξτε <strong>Every save</strong> ή <strong>A publish</strong>. Ενεργοποιήστε το <strong>Επίσης ενεργοποίηση σε αποθηκεύσεις άλλου agent</strong> αν θέλετε και εκείνες τις αποθηκεύσεις.",
       "Ορίστε το <strong>Quiet window (seconds)</strong>. Είναι 180 εκτός αν το αλλάξετε, από 10 έως 3600. Όλες οι αποθηκεύσεις μέσα σε αυτό το διάστημα ξυπνούν τον agent μία φορά.",
       "Γράψτε τις <strong>Instructions</strong> και δημιουργήστε το trigger."
     ],
@@ -245,13 +245,13 @@
     "steps": [
       "Στον πίνακα, επιλέξτε <strong>Ρύθμιση</strong> → <strong>Ρυθμίσεις πίνακα…</strong> → <strong>Γενικά</strong> → <strong>Ρύθμιση με τον Project Manager</strong>. Για να συμπληρώσετε τη φόρμα μόνοι σας, ανοίξτε τη σελίδα του agent → <strong>Triggers</strong> → <strong>Προσθέστε εσείς ένα trigger</strong> → <strong>Αλλαγή ticket</strong>.",
       "Επιλέξτε τον <strong>Board</strong> και, αν θέλετε, τους <strong>Ticket types</strong>.",
-      "Ενεργοποιήστε το <strong>Start when a ticket is assigned to this agent</strong>, σημειώστε στήλες στο <strong>Start work when a ticket enters</strong>, ή και τα δύο.",
-      "Στο <strong>Work ends when a ticket enters</strong>, επιλέξτε τις στήλες που ολοκληρώνουν την εργασία.",
+      "Ενεργοποιήστε το <strong>Έναρξη όταν ανατίθεται ticket σε αυτόν τον agent</strong>, σημειώστε στήλες στο <strong>Έναρξη εργασίας όταν ένα ticket μπαίνει</strong>, ή και τα δύο.",
+      "Στο <strong>Η εργασία τελειώνει όταν ένα ticket μπαίνει</strong>, επιλέξτε τις στήλες που ολοκληρώνουν την εργασία.",
       "Γράψτε τις <strong>Οδηγίες ροής εργασίας</strong> και δημιουργήστε το trigger."
     ],
     "items": [
       "Μόνο άτομο που μπορεί να επεξεργάζεται τον πίνακα ξεκινά εργασία μετακινώντας ένα ticket. Η μετακίνηση από agent, από διακριτικό API ή από συνδεδεμένο πίνακα δεν την ξεκινά.",
-      "Το <strong>Assign the ticket to the agent when work starts</strong> παίρνει ένα ticket που δεν έχει κανείς.",
+      "Το <strong>Ανάθεση του ticket στον agent όταν ξεκινά η εργασία</strong> παίρνει ένα ticket που δεν έχει κανείς.",
       "Για να ξεκινά μόνο με το χέρι, επιλέξτε <strong>Μόνο όταν επιβεβαιώνω την Εκτέλεση τώρα</strong>. Μετά ανοίξτε το ticket, πατήστε <strong>Εκτέλεση τώρα</strong> δίπλα στον κανόνα και επιβεβαιώστε με <strong>Έναρξη αυτού του ticket</strong>.",
       "Για ιδιωτικό agent επιλέγετε ένα <strong>Έργο εργασίας</strong>, και η εργασία ξεκινά μόνο όταν ένα άτομο αναθέσει τον agent σε ένα ticket.",
       "Μια στήλη που χρησιμοποιεί κανόνας εμφανίζει το σήμα <strong>Ροή εργασίας agent</strong>. Δείτε <boards>τη ρύθμιση ροής εργασίας με τον Project Manager</boards>.",

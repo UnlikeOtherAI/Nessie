@@ -606,7 +606,7 @@
       "Otwórz <strong>Apps</strong> i wybierz <strong>Dodaj własną aplikację</strong>.",
       "Wklej bezpieczny adres w polu <strong>Adres aplikacji</strong>, nadaj <strong>Nazwę</strong>, jeśli chcesz, i wybierz <strong>Dodaj aplikację</strong>.",
       "Nessie sprawdza, jak aplikacja się łączy, i pokazuje dane logowania, zanim utworzy konto.",
-      "Wybierz <strong>Connect for you</strong> albo <strong>Connect for a project or channel</strong>, aby ustawić ją dla wspólnej grupy, i dokończ logowanie."
+      "Wybierz <strong>Connect for you</strong> albo <strong>Połącz dla projektu lub kanału</strong>, aby ustawić ją dla wspólnej grupy, i dokończ logowanie."
     ],
     "after": [
       "Dodawaj tylko adresy od dostawcy, któremu ufasz: agenci, którym dasz aplikację, mogą wysyłać jej informacje. We wspólnym połączeniu nowe możliwości nie mogą być użyte, dopóki właściciel albo administrator organizacji ich nie sprawdzi przyciskiem <strong>Review new capabilities</strong> na karcie <strong>Manage</strong> aplikacji."

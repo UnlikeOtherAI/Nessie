@@ -298,7 +298,7 @@
       },
       {
         "term": "Flux observat",
-        "meaning": "Cineva care nu a scris modificarea o încearcă și notează ce s-a întâmplat. La <strong>Possible blocked step</strong> puteți spune că poate <strong>Needs a person to click</strong>, <strong>Needs a device</strong> sau <strong>Needs an external account or key</strong>."
+        "meaning": "Cineva care nu a scris modificarea o încearcă și notează ce s-a întâmplat. La <strong>Possible blocked step</strong> puteți spune că poate <strong>Needs a person to click</strong>, <strong>Needs a device</strong> sau <strong>Necesită un cont sau o cheie externă</strong>."
       }
     ],
     "after": [
@@ -343,7 +343,7 @@
     ],
     "after": [
       "Proprietarii și administratorii echipei văd și <strong>Merge record and tester</strong> pe tichet. Acolo aleg <strong>Writer agent</strong> și un <strong>Independent tester agent</strong>, apoi <strong>Assign tester</strong>. Un agent care a scris modificarea nu o poate testa.",
-      "Pentru un tichet a cărui lucrare nu a fost livrată printr-un depozit conectat, și într-un proiect cu un depozit Forgejo setat, ei pot introduce și <strong>Merged Forgejo pull request</strong> și <strong>Merged commit</strong> complet, apoi pot alege <strong>Record merge</strong>. Tichetul arată cine l-a înregistrat și spune <strong>Merge not confirmed with the host</strong>."
+      "Pentru un tichet a cărui lucrare nu a fost livrată printr-un depozit conectat, și într-un proiect cu un depozit Forgejo setat, ei pot introduce și <strong>Merged Forgejo pull request</strong> și <strong>Merged commit</strong> complet, apoi pot alege <strong>Record merge</strong>. Tichetul arată cine l-a înregistrat și spune <strong>Îmbinarea nu este confirmată de gazdă</strong>."
     ]
   }
 }

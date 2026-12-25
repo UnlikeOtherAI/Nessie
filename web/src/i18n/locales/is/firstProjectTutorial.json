@@ -37,7 +37,7 @@
     "steps": [
       "Opnaðu <strong>Stjórnun</strong> → <strong>Umboðsmenn</strong> → <strong>Mine</strong>, veldu umboðsmanninn þinn og síðan <strong>Ítarlegt</strong> → <strong>Aðgangur</strong>. Undir <strong>Verkfæri og forrit</strong>, í <strong>Verkefni og verkmiðar</strong>, kveikir þú á <strong>Read Ticket</strong>, <strong>Skrifa athugasemd við verkmiða</strong> og <strong>Færa verkmiða</strong>. Hver rofi vistast um leið og þú ýtir á hann.",
       "Veldu flipann <strong>Kveikjur</strong>, síðan <strong>Bæta við kveikju sjálfur</strong>. Í <strong>Trigger name</strong> skrifarðu <strong>Spring menu tickets</strong> og velur kveikjutegundina <strong>Breyting á verkmiða</strong>. Eyðublaðið sýnir stillingar verkmiðans.",
-      "Veldu <strong>Vormatseðill</strong> undir <strong>Vinnuverkefni</strong> og <strong>Matseðilskynning</strong> undir <strong>Tafla</strong>. Undir <strong>Fyrirmæli vinnuflæðis</strong> skrifarðu: <em>Read the ticket. Add a comment with three spring dish ideas, one line each. Then move the ticket to Review.</em> Veldu <strong>Búa til kveikju</strong>. Kveikjan birtist á flipanum <strong>Kveikjur</strong>."
+      "Veldu <strong>Vormatseðill</strong> undir <strong>Vinnuverkefni</strong> og <strong>Matseðilskynning</strong> undir <strong>Tafla</strong>. Undir <strong>Fyrirmæli vinnuflæðis</strong> skrifarðu: <em>Lestu verkmiðann. Bættu við athugasemd með þremur hugmyndum að vorréttum, einni línu hverri. Færðu síðan verkmiðann í Review.</em> Veldu <strong>Búa til kveikju</strong>. Kveikjan birtist á flipanum <strong>Kveikjur</strong>."
     ]
   },
   "handover": {
@@ -56,7 +56,7 @@
       "Verkmiðinn er með nýja athugasemd með þremur réttahugmyndum, og spjald hans er í <strong>Yfirferð</strong>. Ef það er ekki svo:"
     ],
     "items": [
-      "Verkmiðinn segir <strong>No trigger was configured for this assignment.</strong> Reglan vantar, eða hún nefnir annað borð. Athugaðu <strong>Vinnuverkefni</strong> og <strong>Tafla</strong> á kveikjunni og veldu síðan umboðsmanninn aftur undir <strong>Assignee</strong>. Sjá <trigger>Byrjaðu vinnu út frá verkmiða</trigger>.",
+      "Verkmiðinn segir <strong>Engin kveikja var stillt fyrir þessa úthlutun.</strong> Reglan vantar, eða hún nefnir annað borð. Athugaðu <strong>Vinnuverkefni</strong> og <strong>Tafla</strong> á kveikjunni og veldu síðan umboðsmanninn aftur undir <strong>Assignee</strong>. Sjá <trigger>Byrjaðu vinnu út frá verkmiða</trigger>.",
       "Umboðsmaðurinn keyrði en bætti engri athugasemd við eða færði ekki spjaldið. Athugaðu þrjá verkfærarofana í skrefi 3; sjá <access>Veldu hvað hann má nota</access>."
     ]
   },

@@ -606,7 +606,7 @@
       "<strong>Apps</strong>를 열고 <strong>사용자 지정 앱 추가</strong>를 고르세요.",
       "안전한 주소를 <strong>앱 주소</strong>에 붙여 넣고, 원하면 <strong>이름</strong>을 입력한 다음 <strong>앱 추가</strong>를 고르세요.",
       "Nessie가 앱이 연결되는 방식을 확인하고, 계정을 만들기 전에 로그인 정보를 보여 줍니다.",
-      "<strong>Connect for you</strong>를 고르거나, 공유 대상을 위해 설정하려면 <strong>Connect for a project or channel</strong>을 고른 다음 로그인을 마치세요."
+      "<strong>Connect for you</strong>를 고르거나, 공유 대상을 위해 설정하려면 <strong>프로젝트 또는 채널용 연결</strong>을 고른 다음 로그인을 마치세요."
     ],
     "after": [
       "신뢰하는 제공자의 주소만 추가하세요. 앱에 넘긴 에이전트는 앱에 정보를 보낼 수 있습니다. 공유 연결에서는 조직 소유자나 관리자가 앱의 <strong>Manage</strong> 탭에서 <strong>새 기능 검토</strong>로 확인하기 전까지 새 기능을 쓸 수 없습니다."

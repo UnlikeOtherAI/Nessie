@@ -176,7 +176,7 @@
     ],
     "items": [
       "<strong>Zaloguj się ponownie, aby wznowić synchronizację.</strong>: połącz skrzynkę ponownie.",
-      "<strong>Synchronizacja skrzynki jest wyłączona.</strong> albo <strong>This mailbox does not allow reading.</strong>: sprawdź ustawienia skrzynki.",
+      "<strong>Synchronizacja skrzynki jest wyłączona.</strong> albo <strong>Ta skrzynka nie zezwala na odczyt.</strong>: sprawdź ustawienia skrzynki.",
       "Limit zapytań albo przekroczenie czasu u dostawcy: poczekaj chwilę i odśwież.",
       "Jeśli pisze, że widok folderu się zmienił, odśwież. Jeśli dostawca nie obsługuje filtra wyszukiwania, usuń go.",
       "Odrzucone hasło albo odrzucone bezpieczne połączenie pojawia się podczas łączenia lub testu. Sprawdź hasło albo użyj hasła do aplikacji.",

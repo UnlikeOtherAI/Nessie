@@ -18,7 +18,7 @@
       "Í nafnreitinn efst skrifarðu <strong>Fréttir frá birgja</strong>.",
       "Vinstra megin á striganum velurðu <strong>Tools</strong>, síðan <strong>Web Fetch</strong>. Veldu nýja skrefið og skrifaðu í <strong>Stillingar skrefs</strong> vefslóð síðunnar, byrjandi á https://, í <strong>URL</strong>.",
       "Ýttu á <strong>+</strong> á úttaki Web Fetch skrefsins, síðan <strong>Umboðsmenn</strong> og umboðsmanninn þinn. Umboðsskrefið birtist á eftir, þegar tengt.",
-      "Veldu umboðsskrefið. Veldu rásina þína undir <strong>Rás</strong>. Í <strong>Fyrirmæli</strong> skrifarðu <em>Summarise this page in three short lines for the café team:</em> og afritar síðan táknið sem birtist undir <strong>Nota úttak fyrra skrefs</strong> fyrir Web Fetch aftan við það.",
+      "Veldu umboðsskrefið. Veldu rásina þína undir <strong>Rás</strong>. Í <strong>Fyrirmæli</strong> skrifarðu <em>Dragðu saman þessa síðu í þremur stuttum línum fyrir kaffihúsateymið:</em> og afritar síðan táknið sem birtist undir <strong>Nota úttak fyrra skrefs</strong> fyrir Web Fetch aftan við það.",
       "Veldu <strong>Búa til vinnuflæði</strong>. Hnappurinn hverfur og vinnuflæðið vistast sjálfkrafa upp frá þessu."
     ],
     "after": [
@@ -51,7 +51,7 @@
       "Keyrslan er <strong>Completed</strong>, og þrjár línur umboðsmannsins um síðuna birtast í rásinni þinni. Ef keyrslan mistókst:"
     ],
     "items": [
-      "Ef umboðsskrefið segir <strong>Agent task target is unavailable for this workflow run.</strong>, þá er umboðsmaðurinn ekki í þeirri rás. Bættu honum við úr <strong>Details</strong> → <strong>Umboðsmenn</strong> í rásinni, og keyrðu síðan aftur.",
+      "Ef umboðsskrefið segir <strong>Markmið umboðsskrefsins er ekki tiltækt fyrir þessa keyrslu vinnuflæðisins.</strong>, þá er umboðsmaðurinn ekki í þeirri rás. Bættu honum við úr <strong>Details</strong> → <strong>Umboðsmenn</strong> í rásinni, og keyrðu síðan aftur.",
       "Ef Web Fetch skrefið mistókst, athugaðu að vefslóðin í <strong>URL</strong> opnast án innskráningar. Villan er á skrefinu; sjá <failed>Lagaðu keyrslu sem mistókst eða var lokað</failed>."
     ]
   },

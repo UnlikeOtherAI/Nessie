@@ -55,7 +55,7 @@
       "Apăsați <strong>View billing cycles</strong>, apoi <strong>Vizualizați ciclul</strong> la o lună. <strong>Costuri de utilizare</strong> listează ce a consumat credite."
     ],
     "after": [
-      "O organizație nouă poate să nu aibă încă niciun ciclu. Pagina scrie atunci <strong>No billing cycles are available yet.</strong>"
+      "O organizație nouă poate să nu aibă încă niciun ciclu. Pagina scrie atunci <strong>Nu există încă cicluri de facturare.</strong>"
     ]
   },
   "check": {

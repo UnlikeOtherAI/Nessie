@@ -37,7 +37,7 @@
     "steps": [
       "افتح <strong>Admin</strong> → <strong>الوكلاء</strong> → <strong>Mine</strong>، واختر وكيلك، ثم <strong>متقدم</strong> → <strong>Access</strong>. تحت <strong>Tools and apps</strong>، في <strong>Projects & tickets</strong>، فعّل <strong>Read Ticket</strong> و<strong>التعليق على التذكرة</strong> و<strong>نقل التذكرة</strong>. يُحفظ كل مفتاح فور الضغط عليه.",
       "اختر تبويب <strong>المشغّلات</strong>، ثم <strong>Add a trigger yourself</strong>. في <strong>Trigger name</strong> اكتب <strong>Spring menu tickets</strong>، واختر نوع المشغّل <strong>Ticket change</strong>. يعرض النموذج إعدادات التذكرة.",
-      "اختر <strong>قائمة الربيع</strong> تحت <strong>مشروع العمل</strong> و<strong>إطلاق القائمة</strong> تحت <strong>Board</strong>. في <strong>تعليمات سير العمل</strong>، اكتب: <em>Read the ticket. Add a comment with three spring dish ideas, one line each. Then move the ticket to Review.</em> اختر <strong>Create trigger</strong>. يظهر المشغّل في تبويب <strong>المشغّلات</strong>."
+      "اختر <strong>قائمة الربيع</strong> تحت <strong>مشروع العمل</strong> و<strong>إطلاق القائمة</strong> تحت <strong>Board</strong>. في <strong>تعليمات سير العمل</strong>، اكتب: <em>اقرأ التذكرة. أضف تعليقاً فيه ثلاث أفكار لأطباق الربيع، سطر لكل فكرة. ثم انقل التذكرة إلى المراجعة.</em> اختر <strong>Create trigger</strong>. يظهر المشغّل في تبويب <strong>المشغّلات</strong>."
     ]
   },
   "handover": {
@@ -56,7 +56,7 @@
       "للتذكرة تعليق جديد فيه ثلاث أفكار لأطباق، وبطاقتها في <strong>المراجعة</strong>. إذا لم يكن كذلك:"
     ],
     "items": [
-      "تقول التذكرة <strong>No trigger was configured for this assignment.</strong> القاعدة مفقودة، أو تسمي لوحة أخرى. تحقق من <strong>مشروع العمل</strong> و<strong>Board</strong> في المشغّل، ثم اختر الوكيل مرة أخرى تحت <strong>Assignee</strong>. انظر <trigger>ابدأ العمل من تذكرة</trigger>.",
+      "تقول التذكرة <strong>لم يُعدّ أي مشغّل لهذا التكليف.</strong> القاعدة مفقودة، أو تسمي لوحة أخرى. تحقق من <strong>مشروع العمل</strong> و<strong>Board</strong> في المشغّل، ثم اختر الوكيل مرة أخرى تحت <strong>Assignee</strong>. انظر <trigger>ابدأ العمل من تذكرة</trigger>.",
       "عمل الوكيل لكنه لم يضف تعليقاً أو لم ينقل البطاقة. تحقق من مفاتيح الأدوات الثلاثة في الخطوة 3؛ انظر <access>اختر ما يحق له استخدامه</access>."
     ]
   },
