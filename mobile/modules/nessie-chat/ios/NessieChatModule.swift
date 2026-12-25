@@ -68,7 +68,9 @@ public final class NessieChatModule: Module {
         ChatCreationPresenter.dismissIfRetired()
       }
     }
-    Events("onMore", "onCreation", "onStatusInk", "onDictation", "onDrawing", "onShake")
+    // Light or dark as the device has it; the window has what the theme needs (SystemAppearance.swift).
+    Function("readSystemDark") { () -> Bool? in SystemAppearance.isDark }
+    Events("onMore", "onCreation", "onStatusInk", "onDictation", "onDrawing", "onShake", "onSystemAppearance")
     AsyncFunction("takeScreenshot") { (generation: String) async -> Bool in
       await MainActor.run { ShakeReport.photograph(for: generation) }
     }
@@ -108,6 +110,7 @@ public final class NessieChatModule: Module {
           issued: { session.issued($0) }, renew: { await session.renew($0) })
         NativeChatStatusInk.refresh = { [weak module] in module?.sendEvent("onStatusInk", [:]) }
         ChatDictationBridge.send = { [weak module] command in module?.sendEvent("onDictation", command) }
+        SystemAppearance.changed = { [weak module] in module?.sendEvent("onSystemAppearance", [:]) }
         ShakeReport.send = { [weak module] in module?.sendEvent("onShake", [:]) }
         DrawingReader.send = { [weak module] request in module?.sendEvent("onDrawing", request) }
         MoreSheetPresenter.send = { [weak module] event in

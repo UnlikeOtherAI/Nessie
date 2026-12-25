@@ -19,6 +19,8 @@
     "In dark mode, an empty field no longer looks as if it is filled in.",
     "On an iPad, the project list takes the colours of your theme.",
     "On an iPad, the Finance terms appear once instead of twice, and the Finance menu appears as soon as you accept them.",
-    "On an iPad, a document opened from a folder in Docs has a Back button, and choosing Docs again returns to its first page."
+    "On an iPad, a document opened from a folder in Docs has a Back button, and choosing Docs again returns to its first page.",
+    "Menus, questions and the keyboard are dark when your theme is dark, also on a device set to light.",
+    "On an iPad, the menu of a table's column opens at the column."
   ]
 }
