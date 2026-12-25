@@ -146,6 +146,11 @@ class FamilyWalkCase: XCTestCase {
   func signIn() {
     shown(getIn)
     getIn.tap()
+    allowSheet()
+  }
+
+  /// The system's own question, "wants to use … to sign in", which comes with every sheet.
+  func allowSheet() {
     let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Continue"].firstMatch
     if allow.waitForExistence(timeout: 10) { allow.tap() }
   }

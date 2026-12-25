@@ -57,6 +57,7 @@ final class FamilySignInTests: FamilyWalkCase {
     try server("set?landsOutside=1&switchRefused=1")
     try open(person: nil)
     signIn()
+    allowSheet()
     home("Sarah")
     XCTAssertEqual(try server().signIns, 2)
   }

@@ -100,6 +100,14 @@ function signIn(request, url, body) {
   }
   if (method === 'POST' && path === '/api/auth/session') {
     native(request)
+    // Another of the person's families, opened from the sign-in they have (`teamSession`, `auth-login-recovery.ts`).
+    if (body.teamSession) {
+      const asking = session(request)
+      const home = world.homes.find((row) => row.external.team === body.expectedTeam?.teamId)
+      if (!home?.people[asking.key]) throw new Refusal(403, 'TEAM_NOT_AVAILABLE')
+      if (world.switchRefused) throw new Refusal(403, 'INTERACTION_REQUIRED')
+      return grant(asking.key, home)
+    }
     const code = world.codes.get(body.code)
     world.codes.delete(body.code)
     const proof = createHash('sha256').update(String(body.codeVerifier ?? '')).digest('base64url')
