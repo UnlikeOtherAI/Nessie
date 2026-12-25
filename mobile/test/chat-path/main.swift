@@ -27,6 +27,12 @@ for path in [room + "#review", conversation + "?compose=research",
 precondition(ChatPath.message(replies + "?message=" + message) == message)
 precondition(ChatPath.message(conversation + "?messageId=" + message) == message)
 precondition(ChatPath.tab(room + "?tab=files") == "files")
+// A conversation offers its tickets; its info pages and a reply thread do not.
+precondition(ChatPath.tab(room + "?tab=tickets") == "tickets")
+precondition(ChatPath.canOpenFromChannels(room + "?tab=tickets"))
+precondition(ChatPath.canOpenFromChannels(conversation + "?tab=tickets"))
+precondition(!ChatPath.canOpenFromChannels(room + "/info?tab=tickets"))
+precondition(!ChatPath.canOpenFromChannels(replies + "?tab=tickets"))
 precondition(ChatPath.infoSection(room + "/info?section=webhooks") == "webhooks")
 precondition(ChatPath.research(room + "?research=" + thread) == thread)
 // A push names the call to answer in a room, never in a reply thread, and only by its id.
