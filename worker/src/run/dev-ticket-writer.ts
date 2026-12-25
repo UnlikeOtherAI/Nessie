@@ -76,7 +76,11 @@ async function launchGrants(tx: Db, scope: WriterFence, instanceId: string) {
 
 export async function currentWriter(db: Db, writer: TicketWriter, link: DevThreadLink, readRoutes: WorkspaceReader,
   lock = false) {
-  if (writer.releasedAt || writer.withdrawnAt || writer.id !== link.id || writer.taskId !== link.taskId
+  if (writer.releasedAt || writer.withdrawnAt) {
+    throw new WriterWithdrawn('This session has ended. You can still read it with dev_thread_read. '
+      + 'If the ticket needs more work, start another session with dev_thread_start.')
+  }
+  if (writer.id !== link.id || writer.taskId !== link.taskId
     || writer.agentId !== link.agentId
     || writer.organizationId !== link.organizationId || writer.teamId !== link.teamId
     || writer.projectId !== link.projectId
@@ -90,6 +94,19 @@ export async function currentWriter(db: Db, writer: TicketWriter, link: DevThrea
     AND session_id IS NOT DISTINCT FROM ${writer.sessionId}`
   if (!live || !await currentUnitAuthority(db, writer)) throw new WriterWithdrawn('Stale ticket writer.')
   return currentWorkspace(db, writer, link, readRoutes)
+}
+
+/** T3 Code settles a session when its pull request merges. Nessie then archives it and frees its place, while the
+ * ticket agent still has to check the result. It can read that session under the same assignment and grant. */
+export async function endedWriter(db: Db, writer: TicketWriter, link: DevThreadLink) {
+  if (writer.id !== link.id || writer.sessionId !== link.threadId || writer.agentId !== link.agentId
+    || !sameWriterFence(writer, await ticketWriterFence(db, writer.workId)) || !await currentUnitAuthority(db, writer)
+    || !await allowsExternalTicketLaunch(db, writer.projectId, link.environmentId, writer.machineId,
+      writer.intent.repository)) throw new WriterWithdrawn('Stale ticket writer.')
+  const grants = await launchGrants(db, writer, writer.intent.instanceId)
+  if (![grants.current, grants.revision].includes(writer.intent.grant)) {
+    throw new WriterWithdrawn('Ticket workspace or grant changed.')
+  }
 }
 
 /** A parked assignment retains exclusivity but still loses a withdrawn grant.
