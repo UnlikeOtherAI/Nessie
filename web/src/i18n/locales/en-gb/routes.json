@@ -80,5 +80,7 @@
   "deepwater": "deepwater",
   "ai-models": "ai-models",
   "connections": "connections",
-  "personal-assistant": "personal-assistant"
+  "personal-assistant": "personal-assistant",
+  "teams-and-organisation": "teams-and-organisation",
+  "security": "security"
 }

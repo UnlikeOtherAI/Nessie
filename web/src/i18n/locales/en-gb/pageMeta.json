@@ -412,6 +412,16 @@
       "navLabel": "Personal Assistant",
       "title": "Work with your Personal Assistant",
       "summary": "Ask your own assistant to find, write, schedule and follow up on things, with your permissions."
+    },
+    "teamsGuide": {
+      "navLabel": "Teams and organisation",
+      "title": "Manage your organisation and its teams",
+      "summary": "Create and rename teams, set your organisation’s logo, time zone and theme, use your own team address and delete a team."
+    },
+    "securityGuide": {
+      "navLabel": "Security",
+      "title": "Keep your account and team secure",
+      "summary": "Manage sessions, access keys and paired programs, check the audit log and control sharing documents by link."
     }
   }
 }

@@ -49,10 +49,12 @@ import { PersonalAssistantGuidePage } from './personal-assistant-guide'
 import { PhoneNumbersGuidePage } from './phone-numbers-guide'
 import { ProjectsGuidePage } from './projects-guide'
 import { SalesAgentGuidePage } from './sales-agent-guide'
+import { SecurityGuidePage } from './security-guide'
 import { SoftwareFactoryGuidePage } from './software-factory-guide'
 import { SpreadsheetsPage } from './spreadsheets'
 import { TablesGuidePage } from './tables-guide'
 import { TaskSetsGuidePage } from './task-sets-guide'
+import { TeamsGuidePage } from './teams-guide'
 import { UsingNessiePage } from './using-nessie'
 import { WorkflowsGuidePage } from './workflows-guide'
 import { YourSettingsPage } from './your-settings'
@@ -117,7 +119,9 @@ export const docsGuides: Page[] = [
   docsGuide('/docs/local-models', 'localModelsGuide', LocalModelsGuidePage, 'computers', { docsParent: '/docs/executors' }),
 
   // Administration
+  docsGuide('/docs/teams-and-organisation', 'teamsGuide', TeamsGuidePage, 'admin'),
   docsGuide('/docs/people', 'peopleGuide', PeopleGuidePage, 'admin'),
+  docsGuide('/docs/security', 'securityGuide', SecurityGuidePage, 'admin'),
   docsGuide('/docs/ai-models', 'aiModelsGuide', AiModelsGuidePage, 'admin'),
   docsGuide('/docs/connections', 'connectionsGuide', ConnectionsGuidePage, 'admin'),
   docsGuide('/docs/billing', 'billingGuide', BillingGuidePage, 'admin'),

@@ -47,6 +47,7 @@ import type financePayroll from './locales/en-gb/financePayroll.json'
 import type financeSuppliers from './locales/en-gb/financeSuppliers.json'
 import type personalAssistant from './locales/en-gb/personalAssistant.json'
 import type phoneNumbersGuide from './locales/en-gb/phoneNumbersGuide.json'
+import type securityGuide from './locales/en-gb/securityGuide.json'
 import type taskSetsGuide from './locales/en-gb/taskSetsGuide.json'
 import type teamFinance from './locales/en-gb/teamFinance.json'
 import type dashboardsGuide from './locales/en-gb/dashboardsGuide.json'
@@ -96,6 +97,7 @@ import type softwareFactoryGuide from './locales/en-gb/softwareFactoryGuide.json
 import type spreadsheets from './locales/en-gb/spreadsheets.json'
 import type support from './locales/en-gb/support.json'
 import type tablesGuide from './locales/en-gb/tablesGuide.json'
+import type teamsGuide from './locales/en-gb/teamsGuide.json'
 import type terms from './locales/en-gb/terms.json'
 import type pageMeta from './locales/en-gb/pageMeta.json'
 import type workflowsGuide from './locales/en-gb/workflowsGuide.json'
@@ -139,6 +141,7 @@ export type Catalogs = {
   financeSuppliers: typeof financeSuppliers
   personalAssistant: typeof personalAssistant
   phoneNumbersGuide: typeof phoneNumbersGuide
+  securityGuide: typeof securityGuide
   taskSetsGuide: typeof taskSetsGuide
   teamFinance: typeof teamFinance
   dashboardsGuide: typeof dashboardsGuide
@@ -189,6 +192,7 @@ export type Catalogs = {
   spreadsheets: typeof spreadsheets
   support: typeof support
   tablesGuide: typeof tablesGuide
+  teamsGuide: typeof teamsGuide
   terms: typeof terms
   workflowsGuide: typeof workflowsGuide
   yourSettings: typeof yourSettings
