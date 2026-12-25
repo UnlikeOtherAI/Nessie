@@ -271,8 +271,7 @@ async function threadReadiness(client: DevT3Client, { writer, link }: DeliverySu
   const { thread } = page
   if (thread.projectId !== writer.intent.t3ProjectId || thread.worktreePath !== writer.worktree
     || !thread.worktreePath || thread.branch !== writer.branch || thread.providerInstanceId !== writer.intent.provider
-    || thread.model !== writer.intent.choice.model || thread.runtimeMode !== 'approval-required'
-    || thread.archived || thread.settled) return 'terminal'
+    || thread.model !== writer.intent.choice.model || thread.archived || thread.settled) return 'terminal'
   if (thread.pendingRequestCount || thread.activeRunId || thread.latestRunId !== writer.lastRunId
     || thread.readOnly || thread.snoozed || !['completed', 'idle'].includes(thread.status)) return 'blocked'
   return 'ready'

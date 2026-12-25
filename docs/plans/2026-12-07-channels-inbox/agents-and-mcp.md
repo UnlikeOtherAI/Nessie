@@ -48,7 +48,7 @@ Every open email thread in `Channels › Inbox` publishes its current `{ source,
 
 ### 3.1 Preserving the 6-Tool Discovery Envelope
 
-Per [`docs/plans/2026-11-22-clients-agent-parity.md`](../2026-11-22-clients-agent-parity.md), `tools/list` continues returning only the 6 lightweight catalog/runner tools (`nessie_team_list`, `nessie_tool_section_list`, `nessie_tool_section_get`, `nessie_tool_run_read`, `nessie_tool_run_write`, `nessie_tool_run_delete`) so external agent context windows stay small. Every tool below registers in two catalog sections in `api/src/mcp/tool-sections.ts` (`Mail` and the new `Channels · Inbox` section) and also supports direct `tools/call` invocation.
+Per `docs/plans/2026-11-22-clients-agent-parity.md`, `tools/list` continues returning only the 6 lightweight catalog/runner tools (`nessie_team_list`, `nessie_tool_section_list`, `nessie_tool_section_get`, `nessie_tool_run_read`, `nessie_tool_run_write`, `nessie_tool_run_delete`) so external agent context windows stay small. Every tool below registers in two catalog sections in `api/src/mcp/tool-sections.ts` (`Mail` and the new `Channels · Inbox` section) and also supports direct `tools/call` invocation.
 
 ### 3.2 Full 15-Tool External MCP `Mail` Section (`api/src/mcp/tools/mail.ts`)
 

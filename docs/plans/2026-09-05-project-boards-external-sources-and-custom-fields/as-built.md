@@ -223,10 +223,10 @@ fact. Read this before treating any section above as a description of the code.
   `BoardSourceConnection.authMethod` records which one made a connection, so
   the remedy offered is the one that can actually work. Jira, GitHub and Trello
   are unchanged and still OAuth-only; the design for their key paths is
-  [2026-09-05-api-key-board-source-connectors](../2026-09-05-api-key-board-source-connectors/overview.md).
+  2026-09-05-api-key-board-source-connectors.
 
 - **§5.3 "comments are not imported" is superseded** by
-  [ticket comments, attachments and labels §4.3](../2026-09-21-ticket-comments-attachments-labels/import.md).
+  ticket comments, attachments and labels §4.3.
   The objection was that an upstream comment can have a narrower audience than
   its issue; per provider that is true of exactly one feature. Linear, GitHub
   and Trello comments are visible to everyone who can see the issue and are
@@ -246,7 +246,7 @@ fact. Read this before treating any section above as a description of the code.
   and no per-project list, so Jira describes `labels: []`.
 - **Jira's issue type stays a *Type* custom field** (`issuetype`, a `select`)
   beside Nessie's own board-owned ticket types until provider types are mapped
-  ([epics and ticket types](../2026-09-29-epics-and-ticket-types/agents-and-integrations.md)
+  (epics and ticket types
   §6.6, Phase C); sync never writes a ticket's own type.
 - **Webhook subscriptions grew.** Linear registers `resourceTypes: ['Issue',
   'Comment', 'IssueLabel']`, a GitHub repository hook `['issues',

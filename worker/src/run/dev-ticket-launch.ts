@@ -1,4 +1,4 @@
-import { isWorkflowBranch, nessieT3Title } from '@nessie/schemas'
+import { isWorkflowBranch, t3SessionTitle, ticketKey } from '@nessie/schemas'
 import { DevT3Refusal, isTicketAudienceLineage, t3RunObservation } from '@nessie/mcp-manage'
 import { verifiedTransfer } from './dev-ticket-pull-request.js'
 import { AT_REST_SECRET_PURPOSE, encryptWithKeyRing, toEncryptionKeyRing } from '@nessie/runtime'
@@ -48,9 +48,8 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
     input.message,
     prisma,
     ctx.consumedSources,
-    19_500,
+    19_000,
   )
-  const launchMessage = preparedLaunch.message
   const lineage = await outgoingTicketLineage(
     { prisma, organizationId, teamId, projectId, selfAgentId: ctx.agentId }, ctx.consumedSources, sourceIds,
   )
@@ -132,7 +131,20 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
     branch = unit.branch
   }
   const transfer = await verifiedTransfer(prisma, route, taskId, workId, fence.generation, branch)
+  const stopped = await stoppedCheckout(prisma, { taskId, branch,
+    generation: fence.generation, machineId: route.machineId, t3ProjectId: input.t3ProjectId, id: prior?.id })
+  const launchMessage = preparedLaunch.message + '\n\nNessie made the branch ' + branch + ' for this ticket and publishes '
+    + 'only that one. Commit and push there, and do not create or switch to another branch. If the work builds on '
+    + 'another branch, merge that branch in.' + (stopped ? '\n\nAn earlier session of this ticket was stopped. You work in '
+    + 'its worktree, on its branch. Read git status and the log first: unfinished work may be uncommitted. '
+    + 'If the branch was pushed, fetch it and catch up. Keep what is usable.' : '')
+  if (launchMessage.length > 20_000) throw new Error('Shorten the brief to 19,000 characters.')
+  const task = await prisma.task.findUniqueOrThrow({ where: { id: taskId },
+    select: { number: true, project: { select: { name: true, abbreviation: true } } } })
+  if (!task.project) throw new Error('Ticket authority changed.')
   const intent: LaunchIntent = {
+    threadTitle: t3SessionTitle({ project: task.project.name, task: input.title,
+      ticketKey: ticketKey(task.project.abbreviation, task.number) }),
     family: monitorProvider(plan.checked.driver), sealedStart, transfer, grant,
     policy: digest(route), launchLineage: lineage,
     instanceId: env.instanceId, environmentId,
@@ -177,12 +189,18 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
       if (!await allowsExternalTicketLaunch(prisma, projectId, environmentId, route.machineId, route.repository)) {
         throw new Error('Ticket authority changed.')
       }
-      const sent = await plan.client.launch({ clientRequestId: link.id,
-        ...(input.coordination ? {} : { message: launchMessage }),
-        title: nessieT3Title(input.title, 143) + ' [' + link.id + ']',
-        projectId: input.t3ProjectId, runtimeMode: 'approval-required', modelSelection: plan.checked.modelSelection,
-        workspaceStrategy: { type: 'worktree', baseRef: transfer?.head ?? 'origin/' + route.repository.base,
-          branch, startFromOrigin: !transfer } })
+      const start = (workspaceStrategy: Parameters<typeof plan.client.launch>[0]['workspaceStrategy']) =>
+        plan.client.launch({ clientRequestId: link.id, ...(input.coordination ? {} : { message: launchMessage }),
+          title: writer.intent.threadTitle ?? input.title,
+          projectId: input.t3ProjectId, modelSelection: plan.checked.modelSelection, workspaceStrategy })
+      const fresh = { type: 'worktree', baseRef: transfer?.head ?? 'origin/' + route.repository.base,
+        branch, startFromOrigin: !transfer } as const
+      // T3 refuses a new worktree on a branch that exists, and the stopped session's branch does.
+      const sent = await (stopped ? start({ type: 'existing_worktree', worktreePath: stopped, branch }).catch(error => {
+        // The person removed that worktree in T3 Code.
+        if (error instanceof DevT3Refusal && error.code === 'invalid_request') return start(fresh)
+        throw error
+      }) : start(fresh))
       const configured = { ...sent.modelSelection, options: sent.modelSelection.options ?? [] }
       const ordered = (options: typeof configured.options) =>
         [...options].sort((a, b) => a.id < b.id ? -1 : a.id === b.id ? 0 : 1)
@@ -242,6 +260,18 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
     })
     throw error
   }
+}
+
+/** The worktree a stopped session of this ticket left on the same Computer. One branch has one worktree there. */
+async function stoppedCheckout(db: BuiltinToolRuntimeContext['prisma'], at: { taskId: string; branch: string
+  generation: number; machineId: string; t3ProjectId: string; id?: string }) {
+  const [row] = await db.$queryRaw<{ worktree: string | null }[]>`
+    SELECT worktree FROM dev_ticket_writers WHERE task_id = ${at.taskId}::uuid AND generation = ${at.generation}
+      AND branch = ${at.branch} AND machine_id = ${at.machineId}::uuid AND source = 't3' AND released_at IS NOT NULL
+      AND session_id IS NOT NULL AND worktree IS NOT NULL AND intent->>'t3ProjectId' = ${at.t3ProjectId}
+      AND id IS DISTINCT FROM ${at.id ?? null}::uuid
+    ORDER BY created_at DESC, id LIMIT 1`
+  return row?.worktree ?? undefined
 }
 
 export function launchEvidence(writer: NonNullable<Awaited<ReturnType<typeof readWriter>>>) {

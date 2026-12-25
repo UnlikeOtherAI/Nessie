@@ -13,7 +13,6 @@ Cross-links:
 - [Organization governance](./../organization-governance-spec.md)
 - [Secret management](./../secret-management-spec.md)
 - [Knowledge base requirements](./../knowledge-base-requirements.md)
-- [Functionality map](./../functionality.md)
 
 Each chapter is intended to be self-contained and short enough for targeted review.
 

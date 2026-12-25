@@ -7,8 +7,7 @@ do not create duplicate jobs. Mailbox sync adds a separate one-time Cc review
 when the sent-message copy reveals Cc recipients after the initial send.
 The owning surface is the Clients conversation: proposals sit immediately after
 the source message as one compact "Found in this message" block, one row per
-proposal, including one per distinct Cc email address
-([UI simplification §2](../plans/2026-10-15-clients-ui-simplification.md)).
+proposal, including one per distinct Cc email address.
 A row is its sentence ("Jessica · new person at Harbour Holdings") with **Add**
 and **×** (Cancel); a Cc person without a name has a name box beside Add; a
 contact point whose owner the message does not prove ("whose number?") offers

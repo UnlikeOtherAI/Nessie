@@ -1,9 +1,5 @@
 # Agent ownership, visibility and edit authority
 
-Authoritative standard, moved verbatim out of [`AGENTS.md`](../../AGENTS.md)
-so it is read when the work touches this area rather than loaded into every
-session. `AGENTS.md` carries the one-line invariant and points here; **this
-file is the rule**.
 
 - **An agent belongs to a person, and the org tree is a read-time JOIN — never
   a stored hierarchy.** `Agent.ownerUserId` (stewardship: their "virtual

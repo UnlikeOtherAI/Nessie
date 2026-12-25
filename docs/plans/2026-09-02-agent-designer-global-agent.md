@@ -18,7 +18,7 @@ redesigning an agent is now the Designer's alone: those tools are
 `identityDelegatedOnly`, so the Personal Assistant hands off instead of carrying
 the design catalogue.
 
-**Deferred, deliberately.** No avatar *image* at bootstrap (a billed call), only a stable tile colour, with generation left to the PA's lazy owner-triggered path. ~~Binding a global agent into ordinary shared channels stays with the scopes doc's later phase~~ — **that phase shipped 2026-09-02 too:** a system-managed *shared* agent binds to ordinary channels (and so reaches projects, whose reach is their channels) under the ordinary gates, the refusal narrowed to `isChannelBindableAgent`, and `assertGlobalAgentRunPlacement` now admits the home DM **or** a channel the agent is genuinely bound to; a shared room stays advice-only, because the identity-delegated tools keep asking for the home DM. Mechanics: [../global-agents.md](../global-agents.md) → "Where a global agent can be". v1 global agents still own no triggers. The sidebar
+**Deferred, deliberately.** No avatar *image* at bootstrap (a billed call), only a stable tile colour, with generation left to the PA's lazy owner-triggered path. ~~Binding a global agent into ordinary shared channels stays with the scopes doc's later phase~~ — **that phase shipped 2026-09-02 too:** a system-managed *shared* agent binds to ordinary channels (and so reaches projects, whose reach is their channels) under the ordinary gates, the refusal narrowed to `isChannelBindableAgent`, and `assertGlobalAgentRunPlacement` now admits the home DM **or** a channel the agent is genuinely bound to; a shared room stays advice-only, because the identity-delegated tools keep asking for the home DM. Mechanics: ../global-agents.md → "Where a global agent can be". v1 global agents still own no triggers. The sidebar
 keeps its ephemeral in-process transport rather than becoming thread-backed
 (D9's named end state). There is no `agent_delete` for anyone, and no
 policy-target or explicit-grant mutation from either face.
@@ -32,10 +32,10 @@ origin channel. Verified without one: the whole lint gate, the api/worker/admin
 suites, `tsc --noEmit` for all three, a clean production admin bundle.
 **Date:** 2026-09-02
 **Related:**
-[2026-08-30-agent-scopes-personal-team-global.md](2026-08-30-agent-scopes-personal-team-global.md)
+2026-08-30-agent-scopes-personal-team-global.md
 (global agents = app-provided, per-org bootstrap rows; reachability was
 deliberately left as "a later phase" — this plan is that phase, for one agent),
-[2026-08-31-conversational-agent-setup/overview.md](2026-08-31-conversational-agent-setup/overview.md)
+2026-08-31-conversational-agent-setup/overview.md
 (the chat-first creation grammar and the Design Assistant sidebar; this plan
 **supersedes** its "no general `agent_update`" decision — see D4),
 [2026-08-29-people-and-their-agents.md](2026-08-29-people-and-their-agents.md),
@@ -324,7 +324,7 @@ the catalogue-laden context from fanning out).
 
 **Amended 2026-09-16:** the `connector_*` verbs came back, and an install's scope
 now decides who the agent serves. See
-[Designer grants and the proposal card](2026-09-16-agent-designer-grants-and-proposal-card.md).
+Designer grants and the proposal card.
 
 ### D5 — The capability catalogue is generated, never written
 
@@ -393,7 +393,7 @@ another".
 the tools and apps behind a fold that is also the extension point. It is described
 in `buildGlobalAgentCatalogueBlock` under `writeSurface: 'agent_tools'` rather than
 in the shared persona; see
-[Designer grants and the proposal card](2026-09-16-agent-designer-grants-and-proposal-card.md). Its placement field is "Lives in": the channels the person named, or "nowhere yet — add it to any channel" (2026-09-23).
+Designer grants and the proposal card. Its placement field is "Lives in": the channels the person named, or "nowhere yet — add it to any channel" (2026-09-23).
 
 ### D7 — Not editable, by construction
 
@@ -976,4 +976,4 @@ intent-is-model-judged rule.
 ## Review record and follow-ups
 
 The cross-model review, remaining ownership question, and adjacent defects are
-in [the review appendix](2026-09-02-agent-designer-global-agent-reviews.md).
+in the review appendix.

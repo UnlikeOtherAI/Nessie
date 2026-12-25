@@ -253,7 +253,7 @@ final class ChatTranscriptStore: ObservableObject {
       let page = try await ChatTranscriptPage.read(api, thread: thread, root: root, before: before)
       try Task.checkCancellation()
       guard origin === api, api.isActive, cursor == before else { return }
-      rows = Self.merged(rows, page.messages)
+      rows = Self.merged(page.messages, rows)
       cursor = page.cursor
     } catch {
       if origin === api && !Task.isCancelled && !(error is CancellationError) { olderFailed = true }

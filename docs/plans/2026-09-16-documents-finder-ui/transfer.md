@@ -1,6 +1,6 @@
 # Documents as a Finder — moving and copying between root folders
 
-Part of [the Finder plan](overview.md). The owner overturned the first
+Part of the Finder plan. The owner overturned the first
 draft's refusal of cross-root moves: "If we're moving between spaces, we
 need to ask if it's a copy or move." This file is that design — the prompt,
 the two operations to the row and the byte, the refusals that stay, the
@@ -338,7 +338,7 @@ page copy of files holds a transaction and a request open for minutes.
   select-all in a column of more than 50 shows "Select up to 50 items to
   move them together").
 
-## 7. Cases (added to the suite in [verification-and-waves.md](verification-and-waves.md) §1)
+## 7. Cases (added to the suite in verification-and-waves.md §1)
 
 | Id | Steps | Asserts | Screenshot |
 |---|---|---|---|

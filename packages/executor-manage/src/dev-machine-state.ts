@@ -2,6 +2,7 @@ import { Prisma, type Executor } from '@prisma/client'
 import { DevMachineSettingsSchema, ExecutorDevTelemetrySchema, ExecutorLocalMcpReportSchema,
   ExecutorMonitorSnapshotSchema, ExecutorPlatformFactsSchema, STANDALONE_T3_BRIDGE_VERSION,
   type DevMachine, type DevUse } from '@nessie/schemas'
+import { executorLocalMcpObservationIsFresh } from '@nessie/db'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import { decryptExecutorCommandJson } from './executor-command-codec.js'
 import { defaultDevSettings, evaluateDevAdmission } from './dev-admission.js'
@@ -67,12 +68,14 @@ export const hasAssignedDevBuildRoute = (machines: Executor[], encryption: Encry
   machines.some(machine => devMachineAdmission(machine, readDevHardware(machine, encryption),
     'builds', 0, false, now).available)
 
+/** The Computer reports every heartbeat but asks its local apps again only once per sweep,
+ * so the app's own reading may be a whole sweep old. */
 export function standaloneT3Bridge(machine: Pick<Executor, 'localMcp' | 'localMcpObservedAt'>, now: Date,
   baseRef?: string) {
   const apps = ExecutorLocalMcpReportSchema.safeParse(machine.localMcp).data
   const t3 = apps?.find(report => report.server === 't3-code' && report.available)
   if (!machine.localMcpObservedAt || now.getTime() - +machine.localMcpObservedAt > 30_000
-    || !t3 || !freshDevReading(t3.observedAt, now)) return 't3_bridge_unavailable'
+    || !t3 || !executorLocalMcpObservationIsFresh(Date.parse(t3.observedAt), now)) return 't3_bridge_unavailable'
   if (t3.serverVersion === STANDALONE_T3_BRIDGE_VERSION) return null
   // Bridge 2.0 already enforces scoped launches, with a narrower ref grammar.
   if (t3.serverVersion === '2.0.0' && (!baseRef || baseRef.length <= 200

@@ -1,9 +1,5 @@
 # Live document streaming
 
-Authoritative standard, moved verbatim out of [`AGENTS.md`](../../AGENTS.md)
-so it is read when the work touches this area rather than loaded into every
-session. `AGENTS.md` carries the one-line invariant and points here; **this
-file is the rule**.
 
 - **Live document streaming taps the model's own tool-call arguments, and its
   live path never touches durable storage.** `kb_document_compose` emits the
@@ -56,9 +52,6 @@ file is the rule**.
 
 ## Detail
 
-Moved verbatim out of the former `AGENTS.md` → "Live document streaming — watch a document being written".
-
-
 `kb_document_compose` writes a markdown document as its own `markdown` tool
 argument and saves it as a real **`.md` file node**; the person watches the
 tokens arrive in a centered popup that renders markdown progressively. Core
@@ -66,9 +59,7 @@ invariants (two lanes, synchronous recorder, session identity, partial-JSON
 scanner, byte-match save, interruption saves nothing, edits are deltas): stated above.
 The mechanics beyond those —
 restriction barrier, connector enrichment, lane details, cancellation, SSE
-events and REST surface — are in
-[docs/live-document-streaming.md](../live-document-streaming.md). Spec:
-[docs/done/2026-08-13-live-document-streaming/overview.md](../done/2026-08-13-live-document-streaming/overview.md).
+events and REST surface — are defined by the API and admin streaming modules.
 
 An edited document's authorized REST detail is a complete durable snapshot;
 its advisory `lastSeq: 0` cannot order live splices. The client always adopts

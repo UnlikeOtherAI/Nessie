@@ -188,7 +188,7 @@ The shared prompt directs agents to inspect earlier conversations before
 repeating work or claiming it finished. This is retrieval from durable history,
 not a new memory store. Automatic recall and Remember integration keep their
 existing authorization and destination boundaries. The separate
-[memory proposal](../plans/2026-10-02-memory-gating-and-learning.md) owns future
+[agent-memories.md](agent-memories.md) owns future
 changes to recall, ranking and learning.
 
 See [browser verification](../testing/agent-communications-e2e.md) and

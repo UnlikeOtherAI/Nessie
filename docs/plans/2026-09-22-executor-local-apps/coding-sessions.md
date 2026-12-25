@@ -1,6 +1,6 @@
 # PR 3 — Coding sessions: an agent instructs Claude Code or Codex on the machine
 
-Back to [overview](overview.md).
+Back to overview.
 
 The CTO must *instruct* a coding agent, not code. On a host with no VM backend
 the guest `coding.*` lane cannot run, and fronting `claude mcp serve` hands the

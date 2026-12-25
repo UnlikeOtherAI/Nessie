@@ -8,6 +8,8 @@ import { isRejectedMcpCredential } from './mcp-credential-health.js'
 import { safeDevT3Field } from './dev-t3-fields.js'
 
 const id = z.string().min(1).max(200)
+// T3 nests the ids of the run, turn and tool call in an activity item's id. An approval's id passes 400 characters.
+const itemId = z.string().min(1).max(2048)
 const position = z.number().int().nonnegative().safe()
 const runStatus = z.enum(['preparing', 'queued', 'starting', 'running', 'waiting',
   'completed', 'interrupted', 'failed', 'cancelled', 'rolled_back'])
@@ -58,7 +60,7 @@ const thread = z.object({
   pendingBackgroundTasks: z.array(z.unknown()).transform(tasks => tasks.length > 0).nullish(),
   readOnly: z.literal(true).nullish(), snoozed: z.boolean().optional(),
   branch: id.nullish(), worktreePath: z.string().max(4096).nullish(), parentThreadId: id.nullish(),
-  latestRunId: id.nullish(), activeRunId: id.nullish(), runtimeMode: z.string().optional(),
+  latestRunId: id.nullish(), activeRunId: id.nullish(),
   providerInstanceId: id, model: z.string(), updatedAt: z.string().datetime(), link: z.string().optional(),
 })
 type ThreadActivity = Pick<z.infer<typeof thread>, 'status' | 'activeRunId' | 'pendingRequestCount' | 'blockedOnThreadWait'
@@ -74,7 +76,7 @@ export function t3TurnBusy(value: ThreadActivity) {
 }
 
 const timeline = z.object({
-  itemId: id, messageId: id.nullish(), runId: id.nullish(), sourceThreadId: id, position, visibility: z.enum(['local', 'inherited', 'synthetic']),
+  itemId, messageId: itemId.nullish(), runId: id.nullish(), sourceThreadId: id, position, visibility: z.enum(['local', 'inherited', 'synthetic']),
   type: z.string(), status: z.enum(['idle', 'pending', 'running', 'waiting', 'completed', 'failed',
     'cancelled', 'interrupted']), title: z.string().nullable(), text: z.string().max(20_000).nullable(),
   textTruncated: z.boolean(), updatedAt: z.string().datetime(),
@@ -253,10 +255,17 @@ export class DevT3Client {
 
   async launch(args: { projectId: string; clientRequestId: string; title: string; message?: string
     modelSelection: { instanceId: string; model: string; options: { id: string; value: string | boolean }[] }
-    runtimeMode: 'approval-required'
     workspaceStrategy: { type: 'worktree'; baseRef: string; branch: string; startFromOrigin: boolean }
+      | { type: 'existing_worktree'; worktreePath: string; branch: string }
   }) {
-    const result = await this.request('t3_thread_launch', args, outputs.t3_thread_launch)
+    // Nobody sits beside a ticket session to approve each command. The access its owner gave this
+    // connection in T3 Code is the limit: above it T3 refuses before starting anything.
+    const start = (runtimeMode: 'full-access' | 'approval-required') =>
+      this.request('t3_thread_launch', { ...args, runtimeMode }, outputs.t3_thread_launch)
+    const result = await start('full-access').catch(error => {
+      if (error instanceof DevT3Refusal && error.code === 'runtime_mode_escalation_denied') return start('approval-required')
+      throw error
+    })
     if (result.projectId !== args.projectId) throw new DevT3Error('invalid_response')
     return { ...result, observed: t3RunObservation(result) }
   }
@@ -297,13 +306,13 @@ export class DevT3Client {
 
   async pendingQuestions(threadId: string) {
     const result = await this.request('t3_pending_request', { action: 'list', threadId },
-      z.object({ requestIds: z.array(id).max(100) }))
+      z.object({ requestIds: z.array(itemId).max(100) }))
     return result.requestIds
   }
 
   async readQuestion(threadId: string, requestId: string) {
     const result = await this.request('t3_pending_request', { action: 'read', threadId, requestId },
-      z.object({ requestId: id, questions: z.array(z.object({
+      z.object({ requestId: itemId, questions: z.array(z.object({
         id, header: z.string().max(500), question: z.string().max(4000),
         options: z.array(z.object({ label: z.string(), value: z.string().optional(),
           description: z.string().optional(), preview: z.string().optional() })).max(25),
@@ -362,13 +371,17 @@ export class DevT3Client {
     return this.request(call.name, call.arguments, outputs[call.name], 5000)
   }
 
-  async findLaunch(projectId: string, marker: string) {
-    const page = await this.request('t3_thread_list', { projectId, titleContains: marker, cursor: 0, limit: 2 },
+  /** A launch whose reply was lost. Two sessions can share a title; the issued branch names only one. */
+  async findLaunch(projectId: string, title: string, branch: string) {
+    const page = await this.request('t3_thread_list', { projectId, titleContains: title, cursor: 0, limit: 50 },
       outputs.t3_thread_list)
-    const [match] = page.threads
-    if (page.projectId !== projectId || page.nextCursor !== null || page.threads.length !== 1
-      || !match || match.projectId !== projectId || !match.title.endsWith(marker)) return null
-    return match.threadId
+    if (page.projectId !== projectId || page.nextCursor !== null) return null
+    const matches: string[] = []
+    for (const { threadId, projectId: owner } of page.threads) {
+      if (owner !== projectId) continue
+      if ((await this.read(threadId, { limit: 1 }, 50)).thread.branch === branch) matches.push(threadId)
+    }
+    return matches.length === 1 ? matches[0]! : null
   }
 
   async interrupt(threadId: string, clientRequestId: string, timeout?: number) {

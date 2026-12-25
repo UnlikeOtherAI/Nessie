@@ -19,13 +19,16 @@ const modelSelection = { type: 'object', required: ['choiceId', 'model'], proper
 export const DEV_THREAD_TOOLS = [
   tool('dev_thread_start', 'Start ticket thread',
     'Start an isolated writer for a ticket or work unit.',
-    'Start one isolated ticket writer using a workspace and exact model options from dev_machines. '
+    'Start the one session of a ticket, using a workspace and exact model options from dev_machines. '
+    + 'It does the whole ticket: code, tests, fixes and having the change reviewed. Drive every later step with dev_thread_send. '
     + 'Use an advertised effort or the exact offered option ID. Retry a lost reply with the identical arguments and key. '
-    + 'Never ask the writer to install tools, use personal credentials, open another PR or merge.',
+    + 'Never ask it to install tools, use personal credentials or open another PR. It merges its own PR only when the '
+    + 'ticket instructions let you merge and the review passed.',
     { taskId: { type: 'string', format: 'uuid' }, environmentId: { type: 'string', format: 'uuid' },
       workUnitId: { type: 'string', format: 'uuid', description: 'An admitted work unit of this ticket.' },
       t3ProjectId: { type: 'string', description: 'The T3 project id in that environment.' }, requestKey, message,
-      title: { type: 'string' }, sourceDelegationIds, role: { type: 'string', enum: ['implementer'] }, modelSelection,
+      title: { type: 'string', description: 'What the session does, in a few words. No ticket key, id or project name: T3 Code shows the project name before it.' },
+      sourceDelegationIds, role: { type: 'string', enum: ['implementer'] }, modelSelection,
       workspaceStrategy: { type: 'object', properties: { type: { type: 'string', enum: ['worktree'] } }, required: ['type'] },
       coordination: { type: 'string', enum: ['ui', 'backend'],
         description: 'Use ui only when the agreed ticket needs a mockup. The coordinator assigns specialists before source work.' },
@@ -48,7 +51,9 @@ export const DEV_THREAD_TOOLS = [
     ['machineId', 'operation', 'component', 'version'], false),
   tool('dev_thread_review', 'Review the published ticket head',
     'Request an independent review of a published ticket revision.',
-    'Start an independent T3 review on a separate worktree pinned to the published head. Repeat while pending and after each push. Use the returned review sessionId for delivery decisions.',
+    'Only for a project that sets a delivery reviewer, or a review a workflow asked for. Otherwise use dev_thread_send and '
+    + 'have the ticket session launch the reviewer as its own subagent. Starts an independent T3 review on a separate worktree '
+    + 'pinned to the published head. Repeat while pending and after each push. Use the returned review sessionId for delivery decisions.',
     { sessionId, head: { type: 'string', pattern: '^[0-9a-f]{40}$' },
       workflowRequestId: { type: 'string', format: 'uuid', description: 'Only for a requested workflow review. Reuse its exact request ID.' } },
     ['sessionId', 'head'], false),
@@ -75,7 +80,11 @@ export const DEV_THREAD_TOOLS = [
       answers: { type: 'object', additionalProperties: { type: 'string' } }, sourceDelegationIds,
       requestKey, selection: modelSelection, reason: { type: 'string', maxLength: 300 },
     }, ['sessionId', 'action'], false),
-  tool('dev_thread_send', 'Message ticket thread', 'Send instructions to a linked ticket thread.', null,
+  tool('dev_thread_send', 'Message ticket thread', 'Send instructions to a linked ticket thread.',
+    'Tell the ticket session what to do next: a fix, a test, a review. Read it first. A message interrupts a working '
+    + 'session, so leave one that makes progress alone and do not ask it for reports. For a review, have it launch the '
+    + 'reviewer as its own subagent with the model and effort your instructions name, read-only on the pushed commit, fix '
+    + 'the real findings and have it reviewed again until it passes. Then check with dev_thread_read that it happened.',
     { sessionId, requestKey, message, sourceDelegationIds }, ['sessionId', 'requestKey', 'message'], false),
   tool('dev_thread_read', 'Read ticket thread', 'Read a page of activity from a linked ticket thread.',
     'Read a page of activity from a linked ticket thread. ticketUsage counts the tokens the ticket has used so far, by '

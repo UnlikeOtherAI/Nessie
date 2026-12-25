@@ -117,8 +117,7 @@ work over repeated trials. It excludes network and animation-frame settling
 from those render-work numbers; it is a local synthetic development fixture,
 not a production latency guarantee. The suite also records two-frame append
 wall time and mounted row count. Screenshots and measurements default to
-`e2e/screenshots/chat-virtualization`; selected durable evidence and results live
-in [the implementation review](../reviews/chat-virtualization-20261016/README.md).
+`e2e/screenshots/chat-virtualization`.
 Adapter-specific server permissions remain covered by their existing suites.
 
 ## Text search and copying

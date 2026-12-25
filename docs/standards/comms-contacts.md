@@ -2,8 +2,7 @@
 
 A contact groups one person's channel identities inside one Clients team,
 carries no profile of its own, and is merged with another only on structural
-evidence, exact name equality or a model's judgement that a person accepts
-([design](../plans/2026-09-28-comms/contact-identities/overview.md)).
+evidence, exact name equality or a model's judgement that a person accepts.
 The conversation shows a live CRM/contact name when available. A transport
 address is only a fallback; a later provider profile name replaces that
 fallback in the conversation heading without changing the contact's identity.
@@ -15,11 +14,8 @@ list. A contact linked to a person is seen on that person's page
 fields, every email and number linked to it, the contact's languages,
 conversations and history; the contact's own address forwards there. A
 contact not in the CRM yet keeps its own page, headed by "Not in your CRM
-yet" with Link to a person and Create a person
-([People list](../plans/2026-10-16-clients-people-list.md) §2–3,
-[surfaces](../plans/2026-09-28-comms/contact-identities/surfaces.md) §3). This assignment is separate from contact and CRM merges; other identities
-keep their own targets. The pairing process, review and agent admission are in
-[Clients identity assignment](../plans/2026-10-15-clients-identity-assignment.md).
+yet" with Link to a person and Create a person. This assignment is separate from contact and CRM merges; other identities
+keep their own targets.
 
 A website chat visitor who gives an email is linked by the website chat's
 CRM capture, in the name of the widget's CRM identity, through the same link

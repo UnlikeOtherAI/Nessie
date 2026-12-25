@@ -1,6 +1,6 @@
 # T3 integration qualification
 
-Historical T3 component records follow. The current [Codex MVP](../plans/2026-11-07-t3-coding-sessions/codex-mvp-handover.md)
+Historical T3 component records follow. The current Codex MVP
 and [12 November qualification](codex-mvp-qualification.md) cover real ordinary Codex
 inference and sessions on source/debug candidates. Protected T3 opening remains
 disabled; no signed installation or production journey is established here.
