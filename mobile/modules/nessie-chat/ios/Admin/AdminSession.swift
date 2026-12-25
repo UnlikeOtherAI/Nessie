@@ -178,7 +178,7 @@ struct AdminScreen<Content: View>: View {
     NessieScreen(surface: .grouped, onRefresh: onRefresh) {
       if path.hasPrefix("/admin/billing"),
          let notice = BillingNotice(palette.values["billingHold"], locale: palette.contentLocale) {
-        NessieNotice(notice.body, title: notice.title, tone: .warning) {}
+        NessieNotice(notice.body, title: notice.title, tone: .warning) {}.nessiePageMargin()
       }
       content
     }

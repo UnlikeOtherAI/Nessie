@@ -36,6 +36,7 @@
     "Operational usage, the Agent Store review and refused model profiles show their texts instead of internal names.",
     "Add a trigger yourself, on an agent's page, opens the trigger form straight away.",
     "In Your accounts, a project named under a connected account opens that project's boards in its settings.",
-    "Text you are typing in Admin or Your settings stays when your sign-in renews itself."
+    "Text you are typing in Admin or Your settings stays when your sign-in renews itself.",
+    "A row of tabs scrolls to the tab you are on."
   ]
 }

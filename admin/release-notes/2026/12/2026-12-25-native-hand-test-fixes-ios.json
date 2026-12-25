@@ -35,6 +35,10 @@
     "Admin and Your settings open the next screen at once instead of loading your account again each time.",
     "Operational usage, the Agent Store review and refused model profiles show their texts instead of internal names.",
     "Add a trigger yourself, on an agent's page, opens the trigger form straight away.",
-    "In Your accounts, a project named under a connected account opens that project's boards in its settings."
+    "In Your accounts, a project named under a connected account opens that project's boards in its settings.",
+    "On an iPhone, the bar above Projects, Docs, Search and Finance shows your team's name in full and readable buttons.",
+    "Notices in Computers and the pictures in Appearance keep a margin from the edge of the screen.",
+    "The Google mark in Your settings is readable on a dark theme.",
+    "A row of tabs scrolls to the tab you are on."
   ]
 }

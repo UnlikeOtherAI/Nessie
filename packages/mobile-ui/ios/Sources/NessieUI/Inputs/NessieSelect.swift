@@ -114,6 +114,7 @@ public struct NessieTab<Value: Hashable>: Identifiable {
 /// The sections of a screen, as a strip that scrolls sideways. It sits under the top bar and never wraps.
 public struct NessieTabStrip<Value: Hashable>: View {
   @Environment(\.nessiePalette) private var palette
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Binding private var selection: Value
   private let tabs: [NessieTab<Value>]
 
@@ -123,26 +124,33 @@ public struct NessieTabStrip<Value: Hashable>: View {
   }
 
   public var body: some View {
-    ScrollView(.horizontal, showsIndicators: false) {
-      HStack(spacing: NessieSpace.s20) {
-        ForEach(tabs) { tab in
-          let selected = tab.value == selection
-          Button { selection = tab.value } label: {
-            HStack(spacing: NessieSpace.s6) {
-              Text(tab.title).nessieText(selected ? .labelStrong : .label, selected ? .ink : .inkMuted)
-              if let count = tab.count, count > 0 { NessieBadge(count, tone: selected ? .accent : .neutral) }
+    ScrollViewReader { strip in
+      ScrollView(.horizontal, showsIndicators: false) {
+        HStack(spacing: NessieSpace.s20) {
+          ForEach(tabs) { tab in
+            let selected = tab.value == selection
+            Button { selection = tab.value } label: {
+              HStack(spacing: NessieSpace.s6) {
+                Text(tab.title).nessieText(selected ? .labelStrong : .label, selected ? .ink : .inkMuted)
+                if let count = tab.count, count > 0 { NessieBadge(count, tone: selected ? .accent : .neutral) }
+              }
+              .frame(minHeight: NessieSize.touchTarget)
+              .overlay(alignment: .bottom) {
+                Rectangle().fill(selected ? palette.accent : Color.clear).frame(height: NessieSpace.s2)
+              }
+              .contentShape(Rectangle())
             }
-            .frame(minHeight: NessieSize.touchTarget)
-            .overlay(alignment: .bottom) {
-              Rectangle().fill(selected ? palette.accent : Color.clear).frame(height: NessieSpace.s2)
-            }
-            .contentShape(Rectangle())
+            .buttonStyle(.nessieFade)
+            .accessibilityAddTraits(selected ? .isSelected : [])
           }
-          .buttonStyle(.nessieFade)
-          .accessibilityAddTraits(selected ? .isSelected : [])
         }
+        .padding(.horizontal, NessieSpace.s16)
       }
-      .padding(.horizontal, NessieSpace.s16)
+      // The chosen tab comes into view whole, with the ones beside it.
+      .onAppear { strip.scrollTo(selection, anchor: .center) }
+      .onChange(of: selection) { _, chosen in
+        withAnimation(reduceMotion ? nil : .nessie()) { strip.scrollTo(chosen, anchor: .center) }
+      }
     }
     .overlay(alignment: .bottom) { NessieDivider() }
     .nessieAnimation(NessieMotion.fast, value: selection)
