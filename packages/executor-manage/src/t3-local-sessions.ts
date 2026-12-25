@@ -7,7 +7,7 @@ import { T3LocalOrganizeRequestSchema, T3LocalSnapshotSchema, t3LocalSnapshotCon
   type T3LocalOrganizeRequest, type T3ThreadOrganizeResult, type AuthorizedActionContext,
   type T3SessionList, type T3SessionsReport, type T3SessionsRequest } from '@nessie/schemas'
 import { storedDevSettingsSchema } from './dev-machine-state.js'
-import { machineScope, machineViewer } from './dev-machines.js'
+import { machineScope, machineViewer, machineViewers } from './dev-machines.js'
 import { defaultDevSettings, evaluateDevAdmission } from './dev-admission.js'
 import { decryptExecutorCommandJson, encryptExecutorCommandJson, executorCommandDigest } from './executor-command-codec.js'
 import { lockExecutorConnection, type requireDaemonExecutor } from './executor-daemon-proof.js'
@@ -151,9 +151,9 @@ export const readT3SessionLists = async (db: Client, encryption: EncryptionKeyRi
       { t3SessionsServiceOnly: false },
     ] }) },
     include: { t3SessionFeed: true }, orderBy: [{ label: 'asc' }, { id: 'asc' }], take: 200 })
-  const lists: T3SessionList[] = []
-  for (const machine of machines) {
-    if (!(await machineViewer(db, actor, machine))?.owns) continue
+  const viewers = await machineViewers(db, actor, machines)
+  const owned = machines.filter(machine => viewers.get(machine.id)?.owns)
+  const lists = await Promise.all(owned.map(async machine => {
     let feed = machine.t3SessionFeed
     const available = executorTakesWork(machine, now) && permitsSessions(machine, now)
     const serviceOnly = machine.t3SessionsServiceOnly
@@ -201,10 +201,10 @@ export const readT3SessionLists = async (db: Client, encryption: EncryptionKeyRi
       }
     }
     const sequence = snapshot ? feed?.snapshotSequence : undefined
-    lists.push({ executorId: machine.id, label: machine.label, enabled, available, serviceOnly, snapshot,
+    return { executorId: machine.id, label: machine.label, enabled, available, serviceOnly, snapshot,
       ...(snapshot && feed?.digest ? { snapshotRevision: feed.digest } : {}),
-      ...(sequence === undefined ? {} : { snapshotSequence: sequence.toString() }) })
-  }
+      ...(sequence === undefined ? {} : { snapshotSequence: sequence.toString() }) }
+  }))
   return lists
 }
 

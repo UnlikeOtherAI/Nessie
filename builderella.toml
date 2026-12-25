@@ -265,7 +265,8 @@ run = "node mobile/test/projects-native/run.mjs"
 PROJECTS_NATIVE_PORTABLE_ONLY = "1"
 
 [recipes.mobile-android]
-description = "Compiles every Compose screen of the app against NessieUI"
+description = "Builds every Compose screen of the app into the fixture app, as far as its APK"
+artifacts = ["mobile/test/android-pages/device/build/outputs/apk/debug/*.apk"]
 hosts = ["any"]
 requires = ["android-sdk", "jdk>=17"]
 cpu = 4
@@ -278,20 +279,21 @@ inputs = [
   "packages/family-ui/android",
 ]
 
+# Kotlin accepts code that D8 then refuses to turn into dex, so compiling alone is not enough.
 [[recipes.mobile-android.steps]]
-name = "compile"
-run = "node packages/mobile-ui/android/scripts/verify.mjs -p ../../../mobile/test/android-pages :device:compileDebugKotlin"
+name = "apk"
+run = "node packages/mobile-ui/android/scripts/verify.mjs -p ../../../mobile/test/android-pages :device:assembleDebug"
 
 [[recipes.mobile-android.steps]]
 name = "units"
 kind = "test"
-needs = ["compile"]
+needs = ["apk"]
 run = "node packages/mobile-ui/android/scripts/verify.mjs -p ../../../mobile/test/android-pages :device:testDebugUnitTest"
 
 [[recipes.mobile-android.steps]]
 name = "session"
 kind = "test"
-needs = ["compile"]
+needs = ["apk"]
 run = "node packages/mobile-ui/android/scripts/verify.mjs -p ../../../mobile/test/session-authority/android test"
 
 [recipes.mobile-android-app]

@@ -69,7 +69,10 @@ internal fun devT3Lists(session: PageSession, machine: String?, actions: PageAct
     val path = cardQuery(DEV_T3_LISTS, "executorId" to machine.orEmpty())
     var revision by remember(session.route.owner) { mutableIntStateOf(0) }
     val read = devSnapshotRead(session, path, actions.version + revision) {
-        session.page(path)
+        val etag = DevSnapshots.etagFor(session, path)
+        val cached = DevSnapshots.cachedSync(session, path)
+        if (etag != null && cached != null) session.pageConditional(path, etag) ?: cached
+        else session.pageConditional(path, null) ?: session.page(path)
     }
     // The Work feed already refreshes these rows. Poll faster only until the first snapshot arrives.
     val waiting = read.value?.rows("data").orEmpty().any {
@@ -161,7 +164,7 @@ internal fun DevT3Rows(
     if (read.failed) NessieErrorState(session.dev("work.loadError"), onRetry = actions::refresh,
         layout = NessieStateLayout.Inline)
     if (read.loading && read.value == null) NessieSpinner(label = session.copy("Loading…"))
-    val threads = devT3Threads(read.value)
+    val threads = remember(read.value) { devT3Threads(read.value) }
     if (threads.isEmpty()) read.value?.let {
         NessieText(session.dev(devT3Empty(it.rows("data"))), Modifier.padding(horizontal = NessieSpace.s16),
             color = NessieColorRole.InkMuted)

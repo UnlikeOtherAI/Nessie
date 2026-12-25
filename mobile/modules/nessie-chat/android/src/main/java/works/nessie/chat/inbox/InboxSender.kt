@@ -60,8 +60,8 @@ internal fun InboxSenderRequest(
     val timeline = (messages.map { Triple(it.text("occurredAt"), it, null as InboxAgentThread?) } +
         threads.values.flatMap { read -> read.rows.map { Triple(it.text("createdAt"), it, read) } })
         .sortedWith(compareBy({ it.first }, { it.second.id }))
+    // D8 cannot turn an early return from `key` into dex, so each kind of message is a branch.
     for ((_, message, read) in timeline) key(message.id) {
-        // Branches, not `return@key`: the compiler turns that jump into a class D8 cannot write.
         val source = sources[message.text("conversationId")]
         if (read != null) {
             ReadOnlyMessage(session, message)

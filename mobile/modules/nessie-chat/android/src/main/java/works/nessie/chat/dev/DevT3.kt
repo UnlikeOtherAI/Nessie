@@ -32,7 +32,9 @@ private fun DevSession(
         val live = setOf("preparing", "running", "starting", "queued", "waiting")
         if (value.rows("runs").any { it.text("status") in live }) 3_500L else 8_000L
     }
-    val detail = read.value
+    var earlierDetail by remember(session.route.owner, path) { mutableStateOf<JSONObject?>(null) }
+    LaunchedEffect(read.value) { if (read.value != null) earlierDetail = null }
+    val detail = earlierDetail ?: read.value
     val current = detail?.obj("session")
     val run = detail?.rows("runs")?.lastOrNull {
         it.text("status") in setOf("preparing", "starting", "running", "waiting")
@@ -124,15 +126,16 @@ private fun DevSession(
         }
     }) {
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
-        DevReadResult(session, read, actions, "log.loadError") { data ->
+        val effectiveRead = if (earlierDetail != null) read.copy(value = earlierDetail) else read
+        DevReadResult(session, effectiveRead, actions, "log.loadError") { data ->
             val item = data.obj("session")
             val label = data.text("machineLabel")
             val environment = data.text("environmentId")
             val cursor = if (data.optBoolean("hasMoreHistory")) data.text("historyCursor") else ""
             val earlier = {
                 actions.submit("history", session.dev("log.loadError")) {
-                    DevSnapshots.earlier(context, session, path, cursor, environment)
-                    actions.refresh()
+                    val updated = DevSnapshots.earlier(context, session, path, cursor, environment)
+                    if (updated != null) earlierDetail = updated else actions.refresh()
                 }
             }
             val messages = data.rows("messages")
