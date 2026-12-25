@@ -22,7 +22,7 @@ import SwiftUI
     fetching = true
     defer { if turn == serial { fetching = false } }
     do {
-      let answer = envelope ? try await session.page(path) : try await session.get(path)
+      let answer = try await envelope ? session.page(path) : session.get(path)
       guard turn == serial, !Task.isCancelled else { return }
       data = answer
       failure = nil

@@ -23,10 +23,10 @@ enum AutoJMESRun {
     case .compare(let sign, let left, let right): return compare(sign, try value(left, data), try value(right, data))
     case .and(let left, let right):
       let first = try value(left, data)
-      return truthy(first) ? try value(right, data) : first
+      return try truthy(first) ? value(right, data) : first
     case .or(let left, let right):
       let first = try value(left, data)
-      return truthy(first) ? first : try value(right, data)
+      return try truthy(first) ? first : value(right, data)
     case .not(let inner): return .flag(!truthy(try value(inner, data)))
     case .call(let name, let arguments): return try call(name, arguments, data)
     case .reference: throw AutoJMESRefusal()

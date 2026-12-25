@@ -28,7 +28,7 @@ enum AutoJMESPath {
   static func preview(_ expression: String, _ sample: ChatValue) -> Answer {
     let trimmed = expression.trimmingCharacters(in: .whitespacesAndNewlines)
     if trimmed.isEmpty { return .empty }
-    if let problem = problem(trimmed) { return .refused(problem) }
+    if let problem = Self.problem(trimmed) { return .refused(problem) }
     do {
       var parser = try AutoJMESParser(trimmed)
       return .value(try AutoJMESRun.value(try parser.whole(), sample))
@@ -227,7 +227,7 @@ struct AutoJMESParser {
     switch token {
     case .literal(let value): return .literal(value)
     case .quoted(let name): return .field(name)
-    case .name(let name): return take("(") ? try call(name) : .field(name)
+    case .name(let name): return try take("(") ? call(name) : .field(name)
     case .sign("@"): return .current
     case .sign("!"): return .not(try expression(45))
     case .sign("&"): return .reference(try expression(0))
@@ -286,7 +286,7 @@ struct AutoJMESParser {
   private mutating func expressionAfterCurrent(_ strength: Int) throws -> AutoJMESNode {
     let filtered = next == .sign("[?")
     at += 1
-    var left = filtered ? try filter(.current) : try bracket(.current, first: true)
+    var left = try filtered ? filter(.current) : bracket(.current, first: true)
     while Self.power(next) > strength { left = try tail(left) }
     return left
   }
@@ -294,7 +294,8 @@ struct AutoJMESParser {
   private mutating func filter(_ left: AutoJMESNode) throws -> AutoJMESNode {
     let condition = try expression(0)
     try need("]")
-    return .each(left, .filter(condition), next == .sign("[]") ? .current : try projected(21))
+    let right: AutoJMESNode = try next == .sign("[]") ? .current : projected(21)
+    return .each(left, .filter(condition), right)
   }
 
   private mutating func bracket(_ left: AutoJMESNode, first: Bool) throws -> AutoJMESNode {
