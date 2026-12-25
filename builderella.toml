@@ -192,7 +192,7 @@ inputs = [
   "web/package.json", "cli/package.json", "gateway/package.json", "desktop/package.json", "mobile", "native",
   "executor/package.json", "executor/pnpm-lock.yaml", "executor/LICENSE", "executor/tray-windows/package.json",
   "executor/packages", "executor/scripts/compile.mjs", "executor/tsconfig.base.json", "executor/packaging/session-engine",
-  "executor/patches/t3-session", "executor/src/t3-session/requests", "packages",
+  "executor/patches/t3-session", "executor/src/t3-session/requests", "infrastructure/docker/native-links", "packages",
 ]
 
 [[recipes.mobile-check.steps]]
