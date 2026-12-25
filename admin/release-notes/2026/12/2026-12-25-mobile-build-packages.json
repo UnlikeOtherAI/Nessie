@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Build the error reporting package before the app is bundled",
+  "changes": [
+    "The iOS and Android builds stopped at the JavaScript bundle after #2006, because build:packages did not build @nessie/error-reporting. It does now."
+  ]
+}

@@ -158,6 +158,5 @@ export async function readProjectSetup(ctx: Context, input: Selection, mode: 'pr
     agent: { id: agentId, name: agent.name }, rooms, missingTools, operatorGranted, repositories,
     computerAssigned: computer.assigned,
     t3, testRouteAvailable: computer.testRoute, missing, nextLink: missing[0]?.link ?? `${agentLink}?tab=schedule`, reference,
-    authority: 'Visible for setup only. You are not authorised to launch work from this conversation.',
-    authorisedToLaunch: false }
+    authority: 'Setup facts only. This read neither allows nor refuses a launch: each start is checked when it is called.' }
 }
