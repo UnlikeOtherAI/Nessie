@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "audience": "android",
+  "title": "Shake to report a problem, and more of Dev, in the Android apps",
+  "changes": [
+    "Shake your phone or tablet to open Feedback with a picture of the screen attached. You can remove the picture before you send. Nothing happens while a password or key is on the screen.",
+    "A ticket in Dev shows its live verification, and its dependencies open in the workflow designer.",
+    "A build’s page shows its ticket, revision, recent activity and processor use. You can ask Nessie about it from there.",
+    "When you upload a project picture, you choose which part of the photo to keep.",
+    "Under Admin, AI models, Voice and audio, you can download, turn off or remove the model for local English dictation."
+  ]
+}
