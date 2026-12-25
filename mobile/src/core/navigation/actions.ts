@@ -30,6 +30,10 @@ export type ActionHost = {
   admin(): AdminHostHandle | null
   /** A web address in what a person reads: a page of the app, or the browser. */
   follow(url: string): void
+  /** Opens an external URL in the system browser. */
+  openExternal?(url: string): void
+  /** Opens on-device dictation setup / screen. */
+  openDictation?(): void
   /** The person is writing on this screen, so a push waits. */
   editing(owner: string, busy: boolean): void
   openTeamPicker(): void
@@ -39,8 +43,8 @@ export type ActionHost = {
   showBrowser(screen: string, thread: string): void
   /** A conversation on this device posted a message, so an agent's answer may take the person to a page. */
   sent(value: string): void
-  /** The person chose another picture of themselves on a native screen. */
-  pictureReplaced(): void
+  /** The person chose another picture of themselves or their team on a native screen. */
+  pictureReplaced(whose?: 'person' | 'team'): void
   /** Whether the organisation may use Nessie, and the reminder about it. */
   access(): Pick<AccessGate, 'again' | 'dismiss'> | null
   /** Focus mode, the language or the text size, for this person everywhere. */
@@ -69,6 +73,8 @@ export class ScreenActions {
     switch (id) {
       case 'navigate': return host.navigation.open(value)
       case 'follow': return host.follow(value)
+      case 'open-external': return (host.openExternal ?? host.follow)(value)
+      case 'open-dictation': return host.openDictation?.()
       case 'back': return this.back(key)
       case 'close': return this.close(key)
       case 'confirm': return this.confirm(key)
@@ -83,7 +89,8 @@ export class ScreenActions {
       case 'team-picker': return host.openTeamPicker()
       case 'open-browser': return this.run(host.openBrowser())
       case 'message-sent': return host.sent(value)
-      case 'picture-replaced': return host.pictureReplaced()
+      case 'picture-replaced': return host.pictureReplaced('person')
+      case 'team-picture-replaced': return host.pictureReplaced('team')
       case 'check-access': return host.access()?.again()
       case 'dismiss-billing': return host.access()?.dismiss()
       case 'focus': case 'language': case 'text-size': return host.change(id, value)

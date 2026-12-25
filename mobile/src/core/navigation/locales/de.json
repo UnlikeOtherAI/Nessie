@@ -302,7 +302,13 @@
     "fallback": "Öffnen Sie die Neuigkeiten über Ihr Kontomenü.",
     "open": "Öffnen"
   },
-  "history": {"back": "Zurück", "forward": "Vorwärts", "recent": "Zuletzt besuchte Kanäle", "noRecent": "Keine zuletzt besuchten Kanäle", "help": "Hilfe und Feedback"},
+  "history": {
+    "back": "Zurück",
+    "forward": "Vorwärts",
+    "recent": "Zuletzt besuchte Kanäle",
+    "noRecent": "Keine zuletzt besuchten Kanäle",
+    "help": "Hilfe und Feedback"
+  },
   "sessionNotice": {
     "approval": "{{program}} braucht Ihre Freigabe",
     "question": "{{program}} hat eine Frage an Sie",
@@ -312,5 +318,41 @@
     "body": "{{title}} · {{computer}}",
     "open": "Sitzung öffnen",
     "turnEnded": "{{program}} wartet auf Ihre nächste Nachricht"
+  },
+  "admin": {
+    "title": "Admin",
+    "failedWorkflowRuns": "Fehlgeschlagene Workflow-Ausführungen: {{total}}",
+    "groups": {
+      "agents": "Agenten",
+      "workflows": "Workflows",
+      "computers": "Computer",
+      "billing": "Nutzung + Abrechnung",
+      "security": "Sicherheit",
+      "connections": "Apps und Verbindungen",
+      "finance": "Finanzen",
+      "preferences": "Profil",
+      "appearance": "Erscheinungsbild",
+      "people": "Personen",
+      "models": "KI-Modelle",
+      "clients": "Kunden",
+      "phoneNumbers": "Telefonnummern",
+      "emailAddresses": "E-Mail-Adressen",
+      "advanced": "Erweitert",
+      "enterprise": "Enterprise",
+      "superUsers": "Superuser"
+    }
+  },
+  "yourSettings": {
+    "title": "Deine Einstellungen",
+    "items": {
+      "profile": "Profil",
+      "notifications": "Benachrichtigungen",
+      "appearance": "Darstellung",
+      "status": "Status",
+      "google": "Google",
+      "accounts": "Verbundene Konten",
+      "computers": "Deine Computer",
+      "security": "Sicherheit"
+    }
   }
 }

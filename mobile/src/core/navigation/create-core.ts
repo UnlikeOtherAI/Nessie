@@ -13,6 +13,7 @@ import {
 } from '../../components/native-shell-presentation'
 import { nativeCopyFor, type NativeLocale } from '../../i18n/native'
 import { belongsToPageConsent } from '../../lib/android-consent'
+import { localDictation } from '../../lib/local-dictation'
 import { reportMobileFault } from '../../lib/error-reporting'
 import { installShell } from '../services/installed'
 import { requireSessionModule } from '../session/module'
@@ -126,6 +127,7 @@ const create = (layout: CoreLayout, locale: NativeLocale): RunningCore => {
     },
     remember: () => rememberAndroidLaunch(true),
     openOutside: url => { Linking.openURL(url).catch(report) },
+    openDictation: () => { void localDictation({ action: 'open' }).catch(report) },
     ownConsent: belongsToPageConsent,
     report,
     slots: shell.slots,

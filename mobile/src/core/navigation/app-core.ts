@@ -59,6 +59,7 @@ export type AppCoreConfig = {
   /** Somebody is signed in, so a cold start may draw the last list before the session answers. */
   remember(): void
   openOutside(url: string): void
+  openDictation?(): void
   ownConsent(url: string): boolean
   report(error: unknown): void
   slots?: ShellSlots
@@ -138,6 +139,8 @@ export class AppCore {
       signOut: () => this.signOut(),
       renew: async () => { await this.store.restore(this.signedIn().slot) },
       admin: () => this.admin, follow: url => this.links.follow(url),
+      openExternal: url => this.config.openOutside(url),
+      openDictation: () => { this.config.openDictation?.() },
       editing: (owner, busy) => {
         if (busy) this.editor = owner
         else if (this.editor === owner) this.editor = null
@@ -147,7 +150,7 @@ export class AppCore {
       openBrowser: () => this.openBrowser(),
       showBrowser: (screen, thread) => this.slots.browser?.show(screen, thread),
       sent: value => this.slots.sent?.(value),
-      pictureReplaced: () => this.chrome.pictureReplaced('person'),
+      pictureReplaced: (whose = 'person') => this.chrome.pictureReplaced(whose),
       access: () => this.slots.access,
       change: (setting, value) => {
         if (this.slots.change) this.slots.change(this, setting, value)
