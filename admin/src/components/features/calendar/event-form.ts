@@ -86,6 +86,12 @@ export const newForm = ({ start, end, ...known }: EventStart): EventForm => ({
   notes: '', ...known, ...times(start, end, known.allDay ?? false),
 })
 
+/** When something planned with no day on screen starts: a shift tomorrow morning, anything else at the next full hour. */
+export const nextSpan = (kind: NessieEventKind, now: Date): { start: Date; end: Date } => {
+  const at = (days: number, hour: number) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + days, hour)
+  return kind === 'shift' ? { start: at(1, 8), end: at(1, 16) } : { start: at(0, now.getHours() + 1), end: at(0, now.getHours() + 2) }
+}
+
 const text = (value: number | null | undefined): string => (value === null || value === undefined ? '' : String(value))
 
 const travelForm = (journey: NessieCalendarEvent | undefined, leg: 'there' | 'back'): TravelForm => {

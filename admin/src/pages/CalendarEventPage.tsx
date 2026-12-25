@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
 
 import { calendarPath } from '../components/features/calendar/calendar-address'
-import { CalendarHelpRail } from '../components/features/calendar/CalendarHelpRail'
 import { CalendarProblem } from '../components/features/calendar/CalendarProblem'
 import { EventDialog } from '../components/features/calendar/EventDialog'
 import { EventFacts } from '../components/features/calendar/EventFacts'
@@ -13,6 +12,7 @@ import { OwnStanding } from '../components/features/calendar/OwnStanding'
 import { CheckList } from '../components/features/calendar/PlanBar'
 import { useNow } from '../components/features/calendar/useCalendarPlan'
 import { checkSentence, useCalendarWords } from '../components/features/calendar/useCalendarWords'
+import { TeamCalendarHelpRail } from '../components/features/team-calendar/TeamCalendarHelpRail'
 import { TabBar } from '../components/primitives/TabBar'
 import { ConfirmDialog } from '../components/shared/ConfirmDialog'
 import { HelpRailLayout, useHelpRail } from '../components/shared/HelpRail'
@@ -67,7 +67,7 @@ export const CalendarEventPage = () => {
   ]
   return (
     <HelpRailLayout onClose={() => help.setOpen(false)} onOpen={() => help.setOpen(true)} open={help.open}
-      rail={<CalendarHelpRail onClose={() => help.setOpen(false)} />} wide={help.wide}>
+      rail={<TeamCalendarHelpRail onClose={() => help.setOpen(false)} />} wide={help.wide}>
       <ScreenHeader actions={actions} onBack={() => { void openRoute(calendarPath()) }} title={event?.title ?? t('kind.event')} />
       <PageBody>
         <div className="cal cal-event">

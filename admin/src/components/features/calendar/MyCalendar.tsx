@@ -16,12 +16,14 @@ import { DayColumns } from './DayColumns'
 import { DayList } from './DayList'
 import type { EventStart } from './event-form'
 import { MonthGrid } from './MonthGrid'
+import { OwnCalendarStep } from './OwnCalendarStep'
 import { awaitsAnswer, entriesOn, nextGap, ownEntries, ticketsToPlan, type PlanEntry } from './plan-entries'
 import { CalendarProblem } from './CalendarProblem'
 import { TICKET_MINUTES, ToPlan } from './ToPlan'
 import { useCalendarPlan } from './useCalendarPlan'
 import { useCalendarWords } from './useCalendarWords'
 import { usePlanDrag, type DraggedTicket } from './usePlanDrag'
+import './calendar.css'
 
 /** How far ahead a free hour for a ticket is looked for. */
 const LOOK_AHEAD_DAYS = 28
@@ -111,6 +113,7 @@ export const MyCalendar = ({ onNew }: { onNew: (start: EventStart) => void }) =>
     <DndContext {...drag.context}>
       <div className="cal" data-layout={single ? 'single' : 'split'}>
         <CalendarDates plan={plan} views={PLAN_VIEWS} words={words} />
+        <OwnCalendarStep self={self} />
         {single && view === 'day' ? <DayStrip marked={marked} plan={plan} words={words} /> : null}
         <CalendarProblem query={week}>
           <div className="cal-mine">

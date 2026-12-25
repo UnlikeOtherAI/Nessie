@@ -32,8 +32,13 @@ export const EntryRow = ({ entry, day, people, words, warning, open, onOpen, act
   return (
     <li className="cal-row" {...entryLook(entry, event?.crew?.colour)}>
       <button className="cal-row-press" onClick={(press) => onOpen(entry, press.currentTarget)} type="button">
-        <span className="cal-row-when">
-          {whole ? <span>{entry.kind === 'due' ? t('kind.due') : t('allDay')}</span> : (
+        <span className="cal-row-when" data-dated={day ? undefined : ''}>
+          {!day ? (
+            <>
+              <span>{words.day.format(entry.start)}</span>
+              <span className="cal-row-until">{whole ? t('allDay') : words.between(entry.start, entry.end)}</span>
+            </>
+          ) : whole ? <span>{entry.kind === 'due' ? t('kind.due') : t('allDay')}</span> : (
             <>
               <span>{words.time.format(entry.start)}</span>
               <span className="cal-row-until">{words.time.format(entry.end)}</span>
@@ -46,7 +51,6 @@ export const EntryRow = ({ entry, day, people, words, warning, open, onOpen, act
             {entry.draft ? <span className="cal-tag">{t('draft')}</span> : null}
             <Marks open={open} unanswered={entry.unanswered ? t('mark.unanswered') : undefined} warning={warning} />
           </span>
-          {day && !whole ? null : day ? null : <span className="cal-row-note">{words.when(entry.start, entry.end, entry.allDay)}</span>}
           {about.length > 0 ? <span className="cal-row-note">{about.join(' · ')}</span> : null}
           {warning ? <span className="cal-row-note" data-tone="warning">{warning}</span> : null}
         </span>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { findCommonFreeTime, type NessieCalendar, type NessieCalendarEvent } from '@nessie/schemas'
+import { findCommonFreeTime, type NessieCalendar } from '@nessie/schemas'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useSearchParams } from 'react-router-dom'
@@ -11,22 +11,23 @@ import { useTeamGuestAddresses } from '../../../facades/team-calendar/meetings'
 import { userDisplayLabel } from '../../../lib/user-display-label'
 import { useConsumedIntents } from '../../../navigation/intent'
 import { useNavigationLayout } from '../../../navigation/mobile-shell'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useTabParam } from '../../../navigation/useTabParam'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { TabBar } from '../../primitives/TabBar'
+import { calendarEventPath } from '../calendar/calendar-address'
+import type { EventStart } from '../calendar/event-form'
+import { useNow } from '../calendar/useCalendarPlan'
 import { AvailabilityGrid, type AvailabilityFormats, type TeamPerson } from './AvailabilityGrid'
 import {
   layoutAvailability, layoutCalendars, layoutFreeSlots, nowPosition, personNow, visibleHoursFor, type PersonNow,
 } from './availability'
-import { CalendarsSection } from './CalendarsSection'
-import { NessieEventDialog, type NessieEventDraft } from './NessieEventDialog'
 import {
   CALENDAR_VIEWS, DEFAULT_MEETING_LENGTH, guestAddressesOf, MEETING_LENGTHS, type CalendarView, type MeetingLength,
 } from './calendar-address'
 import {
   addDays, dayKey, dayOfKey, localDate, personColours, startOfDay, startOfWeek, WORK_ROTATION_COLOURS,
 } from './days'
-import { OwnCalendarPanel } from './OwnCalendarPanel'
 import { PeopleFilter } from './PeopleFilter'
 import { ScheduleMeetingDialog } from './ScheduleMeetingDialog'
 import type { TeamCalendarSnapshot } from './team-calendar-site-agent'
@@ -38,25 +39,18 @@ const LEGEND = ['titled', 'busy', 'free', 'off', 'unknown'] as const
 const QUARTER_MS = 15 * 60_000
 const MEETING_INTENT = ['schedule', 'guest'] as const
 
-/** The clock, re-read each minute so "now" and each person's status move by themselves. */
-const useNow = (): Date => {
-  const [now, setNow] = useState(() => new Date())
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), 60_000)
-    return () => window.clearInterval(timer)
-  }, [])
-  return now
-}
-
 /**
- * The Calendar page: who in the team is free, one row per person with time
+ * Team, on the Calendar page: who in the team is free, one row per person with time
  * across, for a day or a week, narrowed to the people the address names, with
  * the stretches everyone is free together and a meeting scheduled from one.
  * It draws the team's week read and nothing else
  * (docs/standards/team-calendar.md), so it shows of each person exactly what
  * they chose to show.
  */
-export const TeamCalendarView = () => {
+export const TeamCalendarView = ({ onNew }: {
+  /** Start an event on one of the calendars kept in Nessie. */
+  onNew: (start: EventStart) => void
+}) => {
   const { t, i18n } = useTranslation('teamCalendar')
   const { me } = useAuthSession()
   const teamId = me?.context.teamId ?? null
@@ -148,12 +142,12 @@ export const TeamCalendarView = () => {
   // Calendars kept in Nessie: the team's and the projects' as rows above the people, the reader's own on their row.
   const calendars = useMemo(() => week.data?.calendars ?? [], [week.data])
   const calendarLanes = useMemo(() => layoutCalendars(calendars, address.days, hours), [address.days, calendars, hours])
-  const changeable = useMemo(() => calendars.filter((calendar) => calendar.canChange), [calendars])
   const ownCalendar = calendars.find((calendar) => calendar.mine)
   const ownEvents = useMemo(() => new Set(ownCalendar?.events.map((event) => event.id) ?? []), [ownCalendar])
   const calendarName = useCallback((calendar: NessieCalendar) =>
     (calendar.kind === 'person' ? t('nessie.kind.person') : calendar.name ?? ''), [t])
-  const [draft, setDraft] = useState<NessieEventDraft | null>(null)
+  const openRoute = useOpenRoute()
+  const openEvent = (eventId: string) => { void openRoute(calendarEventPath(eventId)) }
   // One calendar, when the menu's row for it was pressed: its own lane, and the people its events name.
   const focused = calendars.find((calendar) => calendar.id === address.calendar) ?? null
   const shownLanes = focused ? calendarLanes.filter((lane) => lane.calendar.id === focused.id) : calendarLanes
@@ -174,10 +168,8 @@ export const TeamCalendarView = () => {
     const base = todayShown ? now : address.days[0]!
     const start = todayShown ? new Date(Math.ceil(base.getTime() / (4 * QUARTER_MS)) * 4 * QUARTER_MS)
       : new Date(base.getFullYear(), base.getMonth(), base.getDate(), 9)
-    setDraft({ calendarId: calendar.id, start, end: new Date(start.getTime() + minutes * 60_000) })
+    onNew({ kind: 'event', calendarId: calendar.id, start, end: new Date(start.getTime() + minutes * 60_000) })
   }
-  const openEvent = (calendar: NessieCalendar, event: NessieCalendarEvent) =>
-    setDraft({ calendarId: calendar.id, event, start: new Date(event.start), end: new Date(event.end) })
 
   // The page's own tools for an assistant (WebMCP): what is drawn here, and these two handlers.
   const rootRef = useRef<HTMLDivElement | null>(null)
@@ -204,7 +196,6 @@ export const TeamCalendarView = () => {
   const heading = weekView
     ? t('weekRange', { start: formats.range.format(first), end: formats.range.format(last) })
     : formats.heading.format(first)
-  const self = people.find((person) => person.self)
 
   return (
     <div className="tcal" data-layout={phone ? 'single' : 'split'} ref={rootRef}>
@@ -304,13 +295,10 @@ export const TeamCalendarView = () => {
             colours={colours}
             days={address.days}
             formats={formats.grid}
-            calendars={{ lanes: shownLanes, onAdd: addEvent, onEdit: openEvent }}
+            calendars={{ lanes: shownLanes, onAdd: addEvent, onEdit: (_, event) => openEvent(event.id) }}
             // When everyone is free together is the overview's question, not one calendar's.
             free={focused ? undefined : { blocks: freeBlocks, checked: free.checked.length, total: people.length }}
-            onEditOwn={(eventId) => {
-              const event = ownCalendar?.events.find((candidate) => candidate.id === eventId)
-              if (ownCalendar && event) openEvent(ownCalendar, event)
-            }}
+            onEditOwn={openEvent}
             ownEvents={ownEvents}
             hours={hours}
             now={now}
@@ -328,27 +316,8 @@ export const TeamCalendarView = () => {
               <li data-legend={key} key={key}><span aria-hidden="true" className="tcal-legend-mark" />{t(`legend.${key}`)}</li>
             ))}
           </ul>
-          <OwnCalendarPanel now={now} self={self} />
-          <CalendarsSection
-            calendarName={calendarName}
-            calendars={calendars}
-            hasProviderCalendar={(self?.connections?.length ?? 0) > 0}
-            onAddEvent={addEvent}
-          />
         </>
       )}
-
-      {draft && changeable.length > 0 ? (
-        <NessieEventDialog
-          calendarName={calendarName}
-          calendars={changeable}
-          draft={draft}
-          // A change of what is being edited is a new dialog, with that event's own values.
-          key={draft.event?.id ?? `new:${draft.calendarId}:${draft.start.getTime()}`}
-          onClose={() => setDraft(null)}
-          people={roster}
-        />
-      ) : null}
 
       {scheduling ? (
         <ScheduleMeetingDialog

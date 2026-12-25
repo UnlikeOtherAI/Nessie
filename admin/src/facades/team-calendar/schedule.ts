@@ -2,7 +2,7 @@ import { useInfiniteQuery } from '@tanstack/react-query'
 import type {
   CalendarBookable, CalendarBookablePatch, CalendarBookableWrite, CalendarCopy, CalendarCrew, CalendarCrewPatch,
   CalendarCrewWrite, CalendarLinked, CalendarLinkedQuery, CalendarPlace, CalendarPlacePatch, CalendarPlaceWrite,
-  CalendarPublish, CalendarPublished, CalendarSchedule, NessieCalendarEvent, NessieEventAnswerWrite, NessieEventDetail,
+  CalendarPublish, CalendarPublished, CalendarSchedule, NessieCalendarEvent, NessieCalendarPlanners, NessieEventAnswerWrite, NessieEventDetail,
   NessieEventPatch, NessieEventProgressWrite, NessieEventScope, NessieEventWrite,
 } from '@nessie/schemas'
 
@@ -32,6 +32,18 @@ export const useCalendarSchedule = (teamId: string | null, from: string, to: str
     queryKey: teamCalendarKeys.schedule(teamId, from, to),
     staleTime: 30_000,
   })
+
+/**
+ * What a team plans with, whatever day is on screen: its crews, places and
+ * vehicles, its calendars, and whether the reader plans its shifts.
+ */
+export const usePlanningSetup = (teamId: string | null, enabled = true) => {
+  const from = new Date()
+  from.setHours(0, 0, 0, 0)
+  const to = new Date(from)
+  to.setDate(to.getDate() + 1)
+  return useCalendarSchedule(teamId, from.toISOString(), to.toISOString(), enabled)
+}
 
 export const useCalendarEvent = (teamId: string | null, eventId: string) =>
   useApiQuery<NessieEventDetail>({
@@ -126,6 +138,14 @@ export const useCopySchedule = () =>
     invalidate: changed,
     mutationFn: (api, input: CalendarCopy) =>
       api.post<{ copied: number }>('/api/v1/comms/calendar/schedule/copy', input),
+  })
+
+/** Who may change one of the team's calendars: everybody in the team, or the people named. */
+export const useSetPlanners = () =>
+  useApiMutation({
+    invalidate: changed,
+    mutationFn: (api, input: { calendarId: string; planners: NessieCalendarPlanners }) =>
+      api.patch<{ id: string }>(`/api/v1/comms/calendars/${input.calendarId}`, { planners: input.planners }),
   })
 
 /** Crews, places, and vehicles, rooms and equipment: read with the schedule, each written the same way. */

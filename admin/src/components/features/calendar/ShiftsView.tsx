@@ -33,6 +33,7 @@ import {
 import { useCalendarPlan } from './useCalendarPlan'
 import { checkSentence, useCalendarWords } from './useCalendarWords'
 import { usePlanDrag } from './usePlanDrag'
+import './calendar.css'
 
 /** A week of rows does not fit a phone, so a phone looks at a day of them, a list or a month. */
 const PHONE_VIEWS: readonly PlanView[] = ['day', 'list', 'month']

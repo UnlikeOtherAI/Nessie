@@ -161,7 +161,8 @@ export const CommsSidebarNav = () => {
           calendars: {
             accounts: calendarDirectory.data?.accounts ?? [],
             calendars: calendarDirectory.data?.calendars ?? [],
-            labels: { overview: shell('sidebar.calendarOverview'), title: shell('sidebar.calendars'),
+            labels: { mine: shell('sidebar.calendarMine'), team: shell('sidebar.calendarTeam'),
+              shifts: shell('sidebar.calendarShifts'), title: shell('sidebar.calendars'),
               unnamed: shell('sidebar.calendarOwn') },
             readerId: me?.user.id ?? null,
           },

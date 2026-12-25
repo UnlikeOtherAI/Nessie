@@ -8,6 +8,7 @@ import { FormDialog } from '../../shared/FormDialog'
 import { addDays, dayKey, startOfWeek } from '../team-calendar/days'
 import { planRange, planDays } from './calendar-address'
 import type { CalendarWords } from './useCalendarWords'
+import './calendar.css'
 
 const WEEKS_AHEAD = 8
 

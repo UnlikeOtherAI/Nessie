@@ -60,7 +60,7 @@ export const useAdminShell = () => {
   const isKnowledgeRoute = location.pathname.startsWith('/knowledge-base');
   const isCommsRoute = !matchesAdminRoute(location.pathname)
     && (location.pathname.startsWith('/comms') || location.pathname.startsWith('/mail')
-      || location.pathname === '/calendar');
+      || location.pathname === '/calendar' || location.pathname.startsWith('/calendar/'));
   const isProjectsRoute = location.pathname.startsWith('/projects');
   const isFinanceRoute = location.pathname === '/finance' || location.pathname.startsWith('/finance/');
   const isDevRoute = location.pathname === '/dev' || location.pathname.startsWith('/dev/');

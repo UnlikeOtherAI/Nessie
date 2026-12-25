@@ -16,8 +16,10 @@ import { CustomerLink } from './CustomerField'
 import { StandingMark, standingOf } from './PeopleFaces'
 import { ticketPath } from './plan-entries'
 import type { CalendarWords } from './useCalendarWords'
+import './calendar.css'
 
-const Fact = ({ icon: Icon, label, children }: { icon: LucideIcon; label: string; children: ReactNode }) => (
+/** One line of what something is: its name with a picture, and what it says. */
+export const Fact = ({ icon: Icon, label, children }: { icon: LucideIcon; label: string; children: ReactNode }) => (
   <div className="cal-fact">
     <dt><Icon aria-hidden="true" size={16} strokeWidth={1.8} />{label}</dt>
     <dd>{children}</dd>

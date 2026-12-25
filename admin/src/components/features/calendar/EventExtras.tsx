@@ -70,19 +70,21 @@ export const LinkFields = ({ form, set }: FormPart) => {
 }
 
 /** Vehicles, rooms and equipment to take: one of each at a time is all there is, so a taken one says so when it is chosen. */
-export const BookableField = ({ form, set, bookables }: FormPart & { bookables: readonly CalendarBookable[] }) => {
+export const BookableField = ({ id, label, chosen, onChange, bookables }: {
+  id: string; label: string; chosen: readonly string[]; onChange: (ids: string[]) => void; bookables: readonly CalendarBookable[]
+}) => {
   const { t } = useTranslation('calendarPlan')
-  const chosen = form.bookableIds.flatMap((id) => bookables.filter((bookable) => bookable.id === id))
-  const left = bookables.filter((bookable) => !form.bookableIds.includes(bookable.id))
+  const taken = chosen.flatMap((key) => bookables.filter((bookable) => bookable.id === key))
+  const left = bookables.filter((bookable) => !chosen.includes(bookable.id))
   const kinds = (['vehicle', 'equipment', 'room'] as const).filter((kind) => left.some((bookable) => bookable.kind === kind))
   return (
-    <FormField id="cal-event-bookables" label={t('field.bookables')}>
-      {chosen.length > 0 ? (
+    <FormField id={id} label={label}>
+      {taken.length > 0 ? (
         <span className="cal-chips">
-          {chosen.map((bookable) => (
+          {taken.map((bookable) => (
             <span className="cal-chip" key={bookable.id}>{bookable.name}
               <button aria-label={t('removeOne', { name: bookable.name })} className="cal-chip-remove" type="button"
-                onClick={() => set({ bookableIds: form.bookableIds.filter((id) => id !== bookable.id) })}>
+                onClick={() => onChange(chosen.filter((key) => key !== bookable.id))}>
                 <X aria-hidden="true" size={12} strokeWidth={2.4} />
               </button>
             </span>
@@ -90,7 +92,7 @@ export const BookableField = ({ form, set, bookables }: FormPart & { bookables: 
         </span>
       ) : null}
       {left.length > 0 ? (
-        <Select onChange={(event) => { if (event.target.value) set({ bookableIds: [...form.bookableIds, event.target.value] }) }} value="">
+        <Select onChange={(event) => { if (event.target.value) onChange([...chosen, event.target.value]) }} value="">
           <option value="">{t('bookable.add')}</option>
           {kinds.map((kind) => (
             <optgroup key={kind} label={t(`bookable.kind.${kind}`)}>

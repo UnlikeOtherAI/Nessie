@@ -28,7 +28,7 @@ const Ticket = ({ ticket, late, words, onPlan }: {
     <li className="cal-todo" data-dragging={drag.isDragging ? '' : undefined} data-late={late ? '' : undefined}>
       <span className="cal-todo-grip" ref={drag.setNodeRef} {...drag.listeners}>
         <span className="cal-title">{title}</span>
-        {ticket.dueDate ? <span className="cal-row-note">{t(late ? 'plan.wasDue' : 'plan.due', { day: words.day.format(new Date(ticket.dueDate)) })}</span> : null}
+        {ticket.dueDate ? <span className="cal-row-note">{t(late ? 'plan.wasDue' : 'plan.dueOn', { day: words.day.format(new Date(ticket.dueDate)) })}</span> : null}
       </span>
       {path ? <Link className="cal-todo-open" to={path}>{t('open')}</Link> : null}
       <button aria-label={t('plan.planTicket', { title })} className="admin-button admin-button-compact" onClick={() => onPlan(ticket)}

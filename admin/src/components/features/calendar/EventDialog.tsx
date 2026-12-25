@@ -15,6 +15,7 @@ import { BookableField, LinkFields, PersonSelect, PlaceField, RepeatFields, Trav
 import { fieldsOf, kindsFor, withStart, type EventForm, type EventStart } from './event-form'
 import { checkSentence, useCalendarWords } from './useCalendarWords'
 import { useEventForm } from './useEventForm'
+import './calendar.css'
 
 /** What an event may also have. Each is offered by name and opens when it is wanted, or when the event has it already. */
 const EXTRAS = ['links', 'bookables', 'travel', 'repeat', 'notes'] as const
@@ -70,7 +71,10 @@ export const EventDialog = ({ start, detail, onClose, onSaved }: {
 
   const extras: Record<Extra, ReactNode> = {
     links: <LinkFields {...part} />,
-    bookables: <BookableField {...part} bookables={schedule?.bookables ?? []} />,
+    bookables: (
+      <BookableField bookables={schedule?.bookables ?? []} chosen={form.bookableIds} id="cal-event-bookables" label={t('field.bookables')}
+        onChange={(bookableIds) => set({ bookableIds })} />
+    ),
     travel: <TravelFields {...part} people={named} schedule={schedule} />,
     repeat: <RepeatFields {...part} />,
     notes: (
