@@ -201304,7 +201304,7 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zatím žádné chaty s pomocníky."
+            "value": "{{name}} zatím nemá žádné chaty s pomocníky."
           }
         },
         "de": {
@@ -201564,7 +201564,7 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pomocníci si z chatů zatím nic nezapamatovali."
+            "value": "Pomocníci si z chatů uživatele {{name}} zatím nic nezapamatovali."
           }
         },
         "de": {
@@ -201616,7 +201616,7 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Z chatů s pomocníky"
+            "value": "Z chatů uživatele {{name}} s pomocníky"
           }
         },
         "de": {
@@ -308008,7 +308008,7 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zatím žádné konverzace s agenty."
+            "value": "{{name}} zatím nemá žádné konverzace s agenty."
           }
         },
         "de": {
@@ -308268,7 +308268,7 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Agenti si z těchto konverzací zatím nic nezapamatovali."
+            "value": "Agenti si z konverzací uživatele {{name}} zatím nic nezapamatovali."
           }
         },
         "de": {
@@ -308320,7 +308320,7 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Z konverzací s agenty"
+            "value": "Z konverzací uživatele {{name}} s agenty"
           }
         },
         "de": {
@@ -321736,13 +321736,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Název, adresu a heslo tohoto účtu spravuje {{provider}}, takže se mění u něj. Pokud je potřeba se znovu přihlásit, použijte tlačítko níže."
+            "value": "Název, adresu a heslo tohoto účtu spravuje {{provider}}, takže se mění přímo u {{provider}}. Pokud je potřeba se znovu přihlásit, použijte tlačítko níže."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{provider}} verwaltet Namen, Adresse und Passwort dieses Kontos; geändert werden sie dort. Wenn eine erneute Anmeldung nötig ist, nutzen Sie die Schaltfläche unten."
+            "value": "{{provider}} verwaltet Namen, Adresse und Passwort dieses Kontos; geändert werden sie bei {{provider}}. Wenn eine erneute Anmeldung nötig ist, nutzen Sie die Schaltfläche unten."
           }
         },
         "en-GB": {
@@ -321760,7 +321760,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{provider}} gestiona el nombre, la dirección y la contraseña de esta cuenta, así que se cambian allí. Si hay que volver a iniciar sesión, usa el botón de abajo."
+            "value": "{{provider}} gestiona el nombre, la dirección y la contraseña de esta cuenta, así que se cambian en {{provider}}. Si hay que volver a iniciar sesión, usa el botón de abajo."
           }
         },
         "fr": {
@@ -321772,7 +321772,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{provider}} gestisce nome, indirizzo e password di questo account, quindi si cambiano lì. Se serve accedere di nuovo, usa il pulsante qui sotto."
+            "value": "{{provider}} gestisce nome, indirizzo e password di questo account, quindi si cambiano su {{provider}}. Se serve accedere di nuovo, usa il pulsante qui sotto."
           }
         }
       }

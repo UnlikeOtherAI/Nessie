@@ -177,7 +177,9 @@ private fun AdminHostCapacity(session: AdminSession, facts: AdminHostFacts, pare
     var choosing by remember { mutableStateOf(false) }
     val current = facts.resource?.optInt("capacity") ?: 0
     val title = session.adminText("settingsConnections.localInference.requestsAtOnce")
-    NessieSection(footer = if (facts.personal) null else facts.word("sharedCapacity")) {
+    val footer = if (facts.personal) null
+    else session.adminText("settingsConnections.localInference.host.sharedCapacity")
+    NessieSection(footer = footer) {
         NessieListRow(
             title, accessory = NessieRowAccessory.Value(current.toString()), onClick = { choosing = true })
     }

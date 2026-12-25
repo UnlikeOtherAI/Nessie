@@ -203,7 +203,9 @@ struct AdminInferenceHost: View {
   private var capacity: some View {
     let current = String(host["resource"]["capacity"].count)
     let title = adminText("settingsConnections.localInference.requestsAtOnce")
-    return NessieSection(footer: personal ? nil : word("sharedCapacity")) {
+    return NessieSection(
+      footer: personal ? nil : adminText("settingsConnections.localInference.host.sharedCapacity")
+    ) {
       NessieListRow(title, accessory: .value(current)) { choosingCapacity = true }
     }
     .nessieSelectSheet(
