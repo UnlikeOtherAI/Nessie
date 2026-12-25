@@ -1,5 +1,5 @@
 import { reserveDevStart } from './dev-session-slots.js'
-import { standaloneT3Authority } from './dev-direct-authority.js'
+import { standaloneT3Authority, titledT3Start } from './dev-direct-authority.js'
 import { standaloneT3Bridge } from './dev-machine-state.js'
 import { requestExecutorMonitor } from './executor-monitor.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
@@ -205,7 +205,7 @@ export const pollExecutorCommandInTransaction = async (
           // A checkout comes before a start, which needs a fresh load reading.
           await requestExecutorMonitor(tx, [executorId], now, 180_000)
         }
-        payload = { ...payload, standaloneT3Authority: authority }
+        payload = { ...await titledT3Start(tx, authority.projectId, payload), standaloneT3Authority: authority }
       }
     }
     const refusal = await reserveDevStart(tx, encryptionSecret, command.binding, command.id, payload, now,

@@ -3,7 +3,7 @@
   "audience": "system",
   "title": "One T3 session per ticket, from the first line of code to the merge",
   "changes": [
-    "A T3 session started for a ticket is named after the project and the work, for example \"Website: Fix the sign-in form\", without \"Nessie:\", a ticket key or an id. Sessions an agent starts straight on a computer still begin with \"Nessie:\".",
+    "T3 sessions Nessie starts are named after the project and the work, for example \"Website: Fix the sign-in form\", without \"Nessie:\" or a ticket key. Sessions an agent starts straight on a computer also show an id in brackets until Nessie Computer is updated there.",
     "A ticket has one T3 session. The agent has that session launch its own reviewer, fix what it finds and merge, instead of opening a second session.",
     "The agent is told when its T3 session stops for an approval, and restarts the session or asks the person who can approve. Nessie used to miss these requests.",
     "T3 sessions started for a ticket run without asking before each command, up to the access you gave Nessie in T3 Code.",
