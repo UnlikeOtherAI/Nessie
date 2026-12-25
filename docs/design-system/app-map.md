@@ -451,7 +451,7 @@ Every TSX source under the UI roots is listed below by directory. Hooks and fixt
 
 [native](../../mobile/src/i18n/native.tsx)
 
-### packages: 86 TSX files
+### packages: 87 TSX files
 
 **packages/client-core/src**
 
@@ -495,7 +495,7 @@ Every TSX source under the UI roots is listed below by directory. Hooks and fixt
 
 **packages/mobile-ui/src/lists**
 
-[NessieCalendarGrid](../../packages/mobile-ui/src/lists/NessieCalendarGrid.tsx), [NessieFormulaLine](../../packages/mobile-ui/src/lists/NessieFormulaLine.tsx), [NessieListRow](../../packages/mobile-ui/src/lists/NessieListRow.tsx), [NessiePictureGrid](../../packages/mobile-ui/src/lists/NessiePictureGrid.tsx), [NessieSection](../../packages/mobile-ui/src/lists/NessieSection.tsx), [NessieSheetGrid](../../packages/mobile-ui/src/lists/NessieSheetGrid.tsx), [NessieSwipeRow](../../packages/mobile-ui/src/lists/NessieSwipeRow.tsx), [SheetRecords](../../packages/mobile-ui/src/lists/SheetRecords.tsx)
+[NessieCalendarGrid](../../packages/mobile-ui/src/lists/NessieCalendarGrid.tsx), [NessieDayGrid](../../packages/mobile-ui/src/lists/NessieDayGrid.tsx), [NessieFormulaLine](../../packages/mobile-ui/src/lists/NessieFormulaLine.tsx), [NessieListRow](../../packages/mobile-ui/src/lists/NessieListRow.tsx), [NessiePictureGrid](../../packages/mobile-ui/src/lists/NessiePictureGrid.tsx), [NessieSection](../../packages/mobile-ui/src/lists/NessieSection.tsx), [NessieSheetGrid](../../packages/mobile-ui/src/lists/NessieSheetGrid.tsx), [NessieSwipeRow](../../packages/mobile-ui/src/lists/NessieSwipeRow.tsx), [SheetRecords](../../packages/mobile-ui/src/lists/SheetRecords.tsx)
 
 **packages/mobile-ui/src/marks**
 
@@ -578,4 +578,4 @@ Native source files are indexed separately. This is not a count of native screen
 - [desktop/src-tauri/src/telemetry/tests.rs](../../desktop/src-tauri/src/telemetry/tests.rs)
 - [desktop/src-tauri/src/window_icons.rs](../../desktop/src-tauri/src/window_icons.rs)
 
-[Mobile native source map](mobile-source-map.md) (3051 native source files)
+[Mobile native source map](mobile-source-map.md) (3058 native source files)
