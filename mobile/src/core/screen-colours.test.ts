@@ -30,4 +30,5 @@ test('a screen keeps its content and accent colours in light and dark, whatever 
   const fallback = screenColours({})
   assert.equal(fallback.accent, fallback.ink)
   assert.equal(fallback.onAccent, fallback.surface)
+  assert.equal(screenColours({ link: '#0b5cff' }).danger, '')
 })

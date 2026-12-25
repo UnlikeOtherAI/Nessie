@@ -20,7 +20,8 @@ export function screenColours(palette: Record<string, string>) {
     selection: palette.contentSelection || withOpacity(accent, 0.15),
     warning: palette.warning || muted,
     online: palette.success || '#20a86b',
-    danger: palette.danger || link,
+    // Left out, the design system's own red stays: a problem is never drawn in the colour of a link.
+    danger: palette.danger ?? '',
     scrim: palette.scrim || 'rgba(0, 0, 0, 0.42)',
   }
 }
