@@ -37,14 +37,27 @@ internal data class AdminViewer(val raw: JSONObject) {
     val standing: String get() = context.text("standing")
     val isGuest: Boolean get() = standing == "guest"
     val teamId: String get() = context.text("teamId")
-    val teamName: String get() = context.text("teamName")
+
+    /** UOA's directory entry of the team this session is on; without one, the memberships name it. */
+    private val listed: JSONObject? get() = raw.rows("uoaTeams").let { rows ->
+        rows.firstOrNull { it.optBoolean("active") }
+            ?: rows.firstOrNull { it.text("teamId") == teamId || it.text("avatarTeamId") == teamId }
+    }
+
+    /** `activeTeam` in `admin/src/lib/teams.ts`: the session's own `context` carries ids only. */
+    val teamName: String get() = listed?.text("label").orEmpty().ifEmpty {
+        raw.rows("memberships").flatMap { it.rows("projects") }.flatMap { it.rows("teams") }
+            .firstOrNull { it.text("teamId") == teamId }?.text("teamName").orEmpty()
+    }
     val organizationId: String get() = context.text("organizationId")
-    val organizationName: String get() = context.text("organizationName")
+    val organizationName: String get() = listed?.text("orgName").orEmpty().ifEmpty {
+        raw.rows("memberships").firstOrNull { it.text("organizationId") == organizationId }
+            ?.text("organizationName").orEmpty()
+    }
     val teamInterface: String get() = context.text("teamInterface")
     val providerType: String get() = auth.text("providerType")
     val isUoa: Boolean get() = providerType == "uoa"
-    val authProviderName: String get() = auth.text("providerName")
-    val authProviderUrl: String get() = auth.text("providerUrl")
+    val authProviderId: String get() = auth.text("providerId")
     val allowedSections: List<String> get() {
         val arr = context.optJSONArray("allowedSections") ?: return emptyList()
         return (0 until arr.length()).mapNotNull { arr.optString(it).takeIf(String::isNotEmpty) }
