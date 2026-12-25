@@ -216,6 +216,13 @@ struct ChatAccountMenu: View {
             Label(signOutTitle, systemImage: "rectangle.portrait.and.arrow.right")
               .foregroundStyle(palette.danger)
           }
+          // On the row itself, which an iPad's dialog points at.
+          .confirmationDialog(L("Sign out of this account?"), isPresented: $confirmLogout) {
+            Button(L("Sign out"), role: .destructive) {
+              action("logout", "")
+              close()
+            }
+          }
         }.listRowBackground(palette.surface)
         if let error {
           Text(error).foregroundStyle(palette.danger).listRowBackground(palette.surface)
@@ -234,12 +241,6 @@ struct ChatAccountMenu: View {
       .task {
         action("accounts", "")
         await read()
-      }
-      .confirmationDialog(L("Sign out of this account?"), isPresented: $confirmLogout) {
-        Button(L("Sign out"), role: .destructive) {
-          action("logout", "")
-          close()
-        }
       }
     }
     .environment(\.colorScheme, palette.contentScheme)
