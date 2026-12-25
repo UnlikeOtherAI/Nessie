@@ -40,6 +40,23 @@ export async function checkBuilderella(browser) {
       await page.getByTestId('dev-builderella').click()
       const frame = page.frameLocator('iframe[title="Builderella"]')
       await signIn(frame)
+      await frame.getByText('Cache coverage').waitFor()
+      await frame.getByText('1 uncached').waitFor()
+
+      await section(frame, /^Jobs/)
+      await frame.getByText('No cache').first().waitFor()
+      await frame.getByRole('tab', { name: /^Needs optimization/ }).click()
+      await frame.getByText('Warm cache').first().waitFor()
+      await frame.getByRole('tab', { name: /^Finished/ }).click()
+      await frame.locator('.jobs-table tbody a.job-link').first().click()
+      await frame.getByText('Optimization opportunities').waitFor()
+      await frame.getByText('warm: cargo-target').waitFor()
+      await frame.getByText('Over-reserved').first().waitFor()
+
+      await section(frame, /^Queue/)
+      await frame.getByText('Queue optimization and pruning suggestions').waitFor()
+      await frame.getByText('3 queued builds for atlas / ci').waitFor()
+
       await section(frame, /^Machines/)
       const machine = frame.getByRole('link', { name: 'builder-1', exact: true })
       await machine.waitFor()

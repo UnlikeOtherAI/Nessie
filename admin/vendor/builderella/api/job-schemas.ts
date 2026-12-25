@@ -1,4 +1,5 @@
 import { z } from 'zod/v4';
+import { CacheMount, CacheStatus, OptimizationHint, Warning } from './optimization-schemas';
 
 // Zod schemas mirroring the wire types in `crates/bella-core/src`. Every
 // response is parsed with one of these before anything is rendered, so a
@@ -235,6 +236,7 @@ export const JobSpec = z.object({
   outputs: opt(OutputSpec),
   environment: opt(LeaseSpec),
   env: opt(z.record(z.string(), z.string())),
+  caches: list(CacheMount),
   disconnected_continuation_secs: u64.default(0),
   parallelism: opt(u32),
 });
@@ -355,6 +357,8 @@ export const UsageSummary = z.object({
   memory_peak_bytes: u64,
   processes: u32,
   disk_bytes: u64,
+  warm_caches: list(z.string()),
+  cold_caches: list(z.string()),
 });
 export type UsageSummary = z.infer<typeof UsageSummary>;
 
@@ -411,6 +415,9 @@ export const JobView = z.object({
   outcome: opt(Outcome),
   cleanup: CleanupState,
   cancel_requested: z.boolean(),
+  warnings: list(Warning),
+  cache_status: opt(CacheStatus),
+  optimization_hints: list(OptimizationHint),
   queue_reason: opt(QueueReason),
   envelope: ResourceEnvelope,
   created_at: millis,
