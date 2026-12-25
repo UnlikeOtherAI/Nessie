@@ -83,7 +83,8 @@ why_failed() {
   fi
   echo "== the app's last lines"
   xcrun simctl spawn "$device" log show --last 3m --style compact \
-    --predicate 'process == "NessieFamily" AND messageType >= 16' 2>/dev/null | tail -30 | cut -c1-400 || true
+    --predicate '(process == "NessieFamily" AND messageType >= 16) OR subsystem == "com.apple.AuthenticationServices"' \
+    2>/dev/null | tail -60 | cut -c1-400 || true
 }
 
 ONLY=()

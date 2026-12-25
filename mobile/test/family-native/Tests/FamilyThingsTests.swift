@@ -158,8 +158,8 @@ final class FamilyThingsTests: FamilyWalkCase {
 
     // A note is written in the app's own editor and saves by itself.
     button("Holiday packing").tap()
-    let title = app.textFields.matching(NSPredicate(format: "value == %@", "Holiday packing")).firstMatch
-    shown(title)
+    try eventually("The note's title is on its page.") { (noteTitle.value as? String) == "Holiday packing" }
+    let title = noteTitle
     shown(text("Everyone in the family can read and change this note."))
     picture("61-note")
     title.tap()
@@ -168,7 +168,7 @@ final class FamilyThingsTests: FamilyWalkCase {
     // What it holds is kept as it was: the heading and the bold word are still there.
     let kept = try server().notes.first { $0.title == "Holiday packing list" }?.text ?? ""
     XCTAssertTrue(kept.contains("<strong>"), kept)
-    app.buttons["More for this note"].firstMatch.tap()
+    try openPageMenu()
     shown(button("Move to My notes"), 5)
     picture("62-note-options")
   }
@@ -179,7 +179,7 @@ final class FamilyThingsTests: FamilyWalkCase {
     shown(button("School timetable"))
     // A note with a table is read here and changed where it was made.
     button("School timetable").tap()
-    shown(text("so here you can only read it"))
+    shown(text("that this editor can't keep"))
     picture("63-note-read-only")
 
     try open("/family/notes")
@@ -189,7 +189,8 @@ final class FamilyThingsTests: FamilyWalkCase {
     picture("64-new-note-where")
     topmost("My notes").tap()
     shown(text("Only you can see this note."))
-    write("Books to read", into: app.textFields.firstMatch)
+    try eventually("The new note opens with its title to write.") { noteTitle.exists }
+    write("Books to read", into: noteTitle)
     try eventually("The new note was kept on the person's own shelf.") {
       try server().notes.contains { $0.title == "Books to read" && $0.shelf == "mine" }
     }
@@ -230,11 +231,12 @@ final class FamilyThingsTests: FamilyWalkCase {
     picture("74-safe-who")
   }
 
-  /// A grown-up who is not a parent stays out until a parent lets them in.
+  /// A grown-up who is not a parent stays out until a parent lets them in: the address lands on Home.
   func testSafeClosed() throws {
     try server("reset")
     try open("/family/safe", person: "jo")
-    shown(text("The Safe is for parents and the grown-ups they let in."))
+    home("Jo")
+    XCTAssertFalse(button("Add a login").exists)
     picture("75-safe-closed")
   }
 }

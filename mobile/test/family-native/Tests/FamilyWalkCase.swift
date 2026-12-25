@@ -124,6 +124,9 @@ class FamilyWalkCase: XCTestCase {
     app.launchArguments = ["-AppleLanguages", "(en-GB)", "-AppleLocale", "en_GB"]
     app.launch()
     guard let person else { return }
+    // The app reopens where it was left, which can be a chat of an earlier walk that the example
+    // server no longer has: the chats' own list first.
+    app.open(try address("/family/chat"))
     try eventually("The app opened.", 60) { isSignedIn || getIn.exists }
     if !isSignedIn {
       try server("who?person=" + person)
@@ -131,7 +134,11 @@ class FamilyWalkCase: XCTestCase {
       try eventually("Signed in as " + person + ".", 60) { isSignedIn }
     }
     // A section is asked for by its own address, as a link or a notification asks for it.
-    app.open(try XCTUnwrap(URL(string: "https://family.nessie.works/app" + (path.isEmpty ? "/family" : path))))
+    app.open(try address(path.isEmpty ? "/family" : path))
+  }
+
+  private func address(_ path: String) throws -> URL {
+    try XCTUnwrap(URL(string: "https://family.nessie.works/app" + path))
   }
 
   /// Signing in leaves the app once, for the system's own sign-in sheet. It asks first whether the
@@ -245,6 +252,22 @@ class FamilyWalkCase: XCTestCase {
   func reach(_ element: XCUIElement, swipes: Int = 6) {
     for _ in 0..<swipes where !(element.exists && element.isHittable) { app.swipeUp(velocity: .slow) }
     shown(element, 5)
+  }
+
+  /// The title at the top of a note's page: a field that wraps, which the system may call a text view.
+  var noteTitle: XCUIElement {
+    let title = NSPredicate(format: "label == %@", "Document title")
+    let field = app.textFields.matching(title).firstMatch
+    return field.exists ? field : app.textViews.matching(title).firstMatch
+  }
+
+  /// The bar's own More, at the top of an open page; the phone's last tab has the same name.
+  func openPageMenu() throws {
+    let more = app.buttons.matching(NSPredicate(format: "label == %@", "More"))
+    try eventually("The page has a More in its bar.") {
+      more.allElementsBoundByIndex.contains { $0.frame.midY < 140 }
+    }
+    more.allElementsBoundByIndex.first { $0.frame.midY < 140 }?.tap()
   }
 
   /// A tab of the phone's bar. A page may have a control of the same name, so it is the one at the

@@ -23,7 +23,7 @@ internal fun FamilyPlanAddons(session: PageSession, data: JSONObject?, reload: (
     val offers = data.rows("offers")
     if (offers.isEmpty()) return
     val manages = data.obj("viewer").text("role") == "billing_manager"
-    val team = session.route.teams.firstOrNull { it.id == data.obj("subject").text("team_id") }?.directoryName
+    val team = session.route.teams.firstOrNull { it.id == session.route.team }?.directoryName
 
     fun run(offer: JSONObject, action: JSONObject) {
         if (action.id == "subscribe") {

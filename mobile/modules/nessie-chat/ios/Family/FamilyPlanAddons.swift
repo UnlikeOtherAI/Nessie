@@ -38,7 +38,7 @@ struct FamilyPlanAddons: View {
   private func list(_ data: ChatValue) -> some View {
     let offers = data["offers"].items.filter { $0["subscription"] != .null }
     if !offers.isEmpty {
-      let team = api.teams.first { $0.id == data["subject"]["team_id"].text }
+      let team = api.teams.first { $0.id == api.teamID }
       NessieSection(team.map { familyBillingText("addons.forTeam", ["name": $0.label]) }
         ?? familyBillingText("addons.title")) {
         ForEach(offers, id: \.id) { offer in

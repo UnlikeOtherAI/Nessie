@@ -82,6 +82,15 @@ test('a team directory lists the teams of this app and names the open one', () =
   assert.equal(activeTeam(me, 'family'), null)
 })
 
+test('a team of the identity provider goes by our id on the screens and by its own in a switch', () => {
+  const me = meOf({ extra: {
+    auth: { providerId: 'uoa', providerType: 'uoa', autoRedirectToSso: false },
+    uoaTeams: [{ organizationId: 'uoa-org', teamId: 'uoa-1', avatarTeamId: 'team-1', label: 'Lab', active: true }],
+  } as never })
+  assert.deepEqual(JSON.parse(grantTeams(me, 'work', 'Team')), [{ id: 'team-1', label: 'Lab' }])
+  assert.deepEqual(activeTeam(me, 'work')?.choice, { kind: 'uoa', organizationId: 'uoa-org', teamId: 'uoa-1' })
+})
+
 test('reads stay for the open team and the person’s others, and not for a team they have left', () => {
   const memberships = [{ organizationId: 'org-1', role: 'member', projects: [
     { projectId: 'p1', teams: [{ teamId: 'team-1' }, { teamId: 'team-2' }] },

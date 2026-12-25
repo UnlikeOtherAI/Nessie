@@ -107,6 +107,7 @@ function signIn(request, url, body) {
       throw new Refusal(401, 'EXTERNAL_AUTH_FAILED')
     }
     world.signIns += 1
+    if (body.locale) world.preferences[code.key] = { ...world.preferences[code.key], language: body.locale }
     return grant(code.key, code.home)
   }
   if (method === 'POST' && path === '/api/auth/refresh') {
@@ -118,6 +119,8 @@ function signIn(request, url, body) {
     world.credentials.delete(kept)
     if (!known) throw new Refusal(401, 'REFRESH_INVALID')
     world.renewals += 1
+    // A language chosen in the app travels with a renewal: the identity provider keeps it.
+    if (body.locale) world.preferences[known.key] = { ...world.preferences[known.key], language: body.locale }
     return grant(known.key, known.home)
   }
   if (method === 'POST' && path === '/api/auth/uoa/team') {

@@ -15,6 +15,12 @@ struct FamilyMe {
   var userID: String { account["user"].id }
   var name: String { account["user"]["displayName"].text }
   var families: [ChatValue] { account["uoaTeams"].items.filter { $0["interface"].text == "family" } }
+
+  /// The family's id as the app knows it. The identity provider's own stands in for a family never opened here.
+  static func team(_ family: ChatValue) -> String {
+    let known = family["avatarTeamId"].text
+    return known.isEmpty ? family["teamId"].text : known
+  }
 }
 
 /// `/family/me` — how a person appears to the family and is spoken to: their picture, colour,
@@ -125,11 +131,11 @@ struct FamilyMePage: View {
     NessieSection(familyText("me.account.title")) {
       if mine.families.count > 1 {
         ForEach(mine.families, id: \.["teamId"].text) { family in
-          let here = family["teamId"].text == api.teamID || family["active"].yes
+          let here = FamilyMe.team(family) == api.teamID || family["active"].yes
           NessieListRow(
             family["label"].text, leading: .icon(.home, tone: here ? .accent : .neutral),
             accessory: here ? .check : .none, isSelected: here
-          ) { if !here { app("switch-team", family["teamId"].text) } }
+          ) { if !here { app("switch-team", FamilyMe.team(family)) } }
         }
       }
       if mine.viewer.presentation != .young {

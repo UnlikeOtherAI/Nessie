@@ -95,8 +95,8 @@ final class FamilyParentsTests: FamilyWalkCase {
     try server("reset")
     try open("/family/parents/plan")
     shown(text("£9.00"))
-    shown(text("£12.50"))
-    shown(text("Your plan and top-ups can’t be changed in this app."))
+    shown(text("1,250 credits"))
+    shown(text("You can’t pay in this app."))
     picture("90-plan")
   }
 

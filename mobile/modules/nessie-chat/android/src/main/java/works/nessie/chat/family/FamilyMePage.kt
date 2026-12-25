@@ -207,7 +207,8 @@ private fun FamilyMeAccount(session: PageSession, me: FamilyMe, leave: () -> Uni
     NessieSection(Modifier.testTag("family.me.account"), title = session.fam("me.account.title")) {
         if (me.families.size > 1) {
             me.families.forEach { family ->
-                val team = family.text("teamId")
+                // The identity provider's own id stands in for a family never opened here.
+                val team = family.text("avatarTeamId").ifEmpty { family.text("teamId") }
                 val here = team == session.route.team || family.optBoolean("active")
                 NessieListRow(
                     family.text("label"),
