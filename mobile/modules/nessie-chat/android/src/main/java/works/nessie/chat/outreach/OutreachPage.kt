@@ -1,6 +1,8 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.*
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import org.json.JSONObject
 import works.nessie.ui.*
 
@@ -17,11 +19,12 @@ internal data class OutreachRights(val endpoints: List<JSONObject>, val admin: B
     val canWrite get() = admin || endpoints.any { it.optBoolean("canManage") }
 }
 
-internal suspend fun PageSession.outreachRights(): OutreachRights {
-    val endpoints = get("$clientMarketingApi/endpoints").rows("endpoints")
-    val me = get("/api/auth/me")
+internal suspend fun PageSession.outreachRights(): OutreachRights = coroutineScope {
+    val endpointsJob = async { get("$clientMarketingApi/endpoints").rows("endpoints") }
+    val meJob = async { get("/api/auth/me") }
+    val me = meJob.await()
     val roles = me.obj("user").optJSONArray("roleIds")
-    return OutreachRights(endpoints, me.obj("context").text("teamId") == route.team &&
+    OutreachRights(endpointsJob.await(), me.obj("context").text("teamId") == route.team &&
         roles != null && (0 until roles.length()).any { roles.optString(it) in listOf("owner", "admin") })
 }
 
@@ -46,10 +49,14 @@ internal fun OutreachPage(session: PageSession) {
     var cursor by remember(actions.version) { mutableStateOf("") }
     var earlier by remember(actions.version) { mutableStateOf(emptyList<JSONObject>()) }
     val read = readPage(session.route.address to cursor, actions.version) {
-        val url = if (type == "batches" && id.isEmpty()) clientMarketingQuery(path,
-            "cursor" to cursor, "recordId" to session.uri.getQueryParameter("recordId").orEmpty(),
-            "conversationId" to session.uri.getQueryParameter("conversationId").orEmpty()) else path
-        session.get(url) to session.outreachRights()
+        coroutineScope {
+            val url = if (type == "batches" && id.isEmpty()) clientMarketingQuery(path,
+                "cursor" to cursor, "recordId" to session.uri.getQueryParameter("recordId").orEmpty(),
+                "conversationId" to session.uri.getQueryParameter("conversationId").orEmpty()) else path
+            val dataJob = async { session.get(url) }
+            val rightsJob = async { session.outreachRights() }
+            dataJob.await() to rightsJob.await()
+        }
     }
     ClientMarketingScreen(session, title, outreachCopy(session, "r.batch.notFound"), actions, read) {
         val (data, rights) = read.value ?: return@ClientMarketingScreen

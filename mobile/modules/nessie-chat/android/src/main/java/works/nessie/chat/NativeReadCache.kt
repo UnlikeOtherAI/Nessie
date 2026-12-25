@@ -30,6 +30,7 @@ internal class NativeReadCache(private var diskRoot: File? = null) {
         Thread(r, "nessie-read-cache-disk").apply { isDaemon = true }
     }
     private val entries = LinkedHashMap<Key, Record>(64, 0.75f, true)
+    private val knownDiskMisses = mutableSetOf<Key>()
     private val lastMutationAt = mutableMapOf<String, Long>()
     private val lastSyncAt = mutableMapOf<String, String>()
     private var memoryBytes = 0L
@@ -50,10 +51,20 @@ internal class NativeReadCache(private var diskRoot: File? = null) {
         val key = Key(scope, requestKey)
         val startEpoch = synchronized(lock) {
             entries[key]?.let { return it }
+            if (key in knownDiskMisses) return null
             epoch
         }
-        val loaded = diskExecutor.submit<Record?> { loadFromDisk(scope, requestKey) }.get() ?: return null
-        synchronized(lock) { if (epoch == startEpoch) insertMemory(key, loaded) }
+        val loaded = diskExecutor.submit<Record?> { loadFromDisk(scope, requestKey) }.get()
+        if (loaded == null) {
+            synchronized(lock) { if (epoch == startEpoch) knownDiskMisses.add(key) }
+            return null
+        }
+        synchronized(lock) {
+            if (epoch == startEpoch) {
+                knownDiskMisses.remove(key)
+                insertMemory(key, loaded)
+            }
+        }
         return loaded
     }
 
@@ -103,6 +114,7 @@ internal class NativeReadCache(private var diskRoot: File? = null) {
             if (expectedEpoch != null && epoch != expectedEpoch) return
             val existing = entries[key]
             if (existing != null && existing.storedAtMs > nowMs) return
+            knownDiskMisses.remove(key)
             insertMemory(key, record)
             epoch
         }
@@ -227,7 +239,10 @@ internal class NativeReadCache(private var diskRoot: File? = null) {
         if (scope.isEmpty()) return
         val requestKey = makeRequestKey(path, method, bodyJson) ?: return
         val key = Key(scope, requestKey)
-        synchronized(lock) { entries.remove(key) }
+        synchronized(lock) {
+            entries.remove(key)
+            knownDiskMisses.add(key)
+        }
         diskExecutor.execute { diskFile(scope, requestKey)?.delete() }
     }
 
@@ -243,6 +258,7 @@ internal class NativeReadCache(private var diskRoot: File? = null) {
                 if (hit) memoryBytes = (memoryBytes - rec.json.length.toLong()).coerceAtLeast(0L)
                 hit
             }
+            knownDiskMisses.removeAll { it.scope == scope }
         }
         diskExecutor.execute { removeDiskMatching(scope, prefixes) }
     }
@@ -278,6 +294,7 @@ internal class NativeReadCache(private var diskRoot: File? = null) {
                 if (hit) memoryBytes = (memoryBytes - rec.json.length.toLong()).coerceAtLeast(0L)
                 hit
             }
+            knownDiskMisses.removeAll { it.scope == scope }
             if (generation.isNotEmpty()) lastMutationAt.remove(generation)
             lastSyncAt.keys.removeAll { it.startsWith("$scope|") }
         }
@@ -301,6 +318,7 @@ internal class NativeReadCache(private var diskRoot: File? = null) {
         synchronized(lock) {
             epoch++
             entries.clear()
+            knownDiskMisses.clear()
             memoryBytes = 0L
             lastMutationAt.clear()
             lastSyncAt.clear()

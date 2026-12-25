@@ -115,19 +115,48 @@ struct ChannelsHomeData {
   }
 
   static func read(_ api: ChatAPI) async throws -> Self {
+    async let mailAccounts = try? api.get("/api/v1/comms/mail/accounts")
+    do {
+      let home = try await api.get("/api/v1/messaging/channels/home")
+      return Self.fromHomePayload(home, mailAccounts: await mailAccounts)
+    } catch let failure as ChatFailure where failure.status == 404 || failure.status == 405 {
+      return try await readLegacy(api, mailAccounts: await mailAccounts)
+    }
+  }
+
+  static func readMailSummary(_ api: ChatAPI) async -> ChatValue? {
+    try? await api.get("/api/v1/comms/mail/accounts/summary")
+  }
+
+  private static func fromHomePayload(_ home: ChatValue, mailAccounts: ChatValue?) -> Self {
+    var data = Self()
+    data.me = home["me"]
+    data.channels = home["channels"].items
+    data.projects = home["projects"].items
+    data.users = home["users"].items
+    data.agents = home["agents"].items
+    data.favorites = home["favorites"].items
+    data.assistant = home["assistant"]
+    data.locked = home["locked"].items
+    data.attention = home["attention"]
+    data.mailAccounts = mailAccounts?.items ?? []
+    data.inboxUnread = home["inboxUnread"]
+    data.threadsUnread = data.inboxUnread["threadsUnreadTotal"].count
+    data.presence = Self.presenceByUser(home["presence"])
+    data.products = home["products"].items
+    return data
+  }
+
+  private static func readLegacy(_ api: ChatAPI, mailAccounts: ChatValue?) async throws -> Self {
     async let me = api.get("/api/auth/me")
     async let channels = api.get("/api/v1/messaging/channels")
     async let projects = api.get("/api/v1/tasks/projects")
     async let users = api.get("/api/v1/identity/users")
     async let agents = api.get("/api/v1/agents?scope=all")
-    // Parts the menu can draw without: a failed read leaves its badge or row out.
     async let favorites = try? api.get("/api/v1/messaging/favorites")
     async let assistant = try? api.get("/api/v1/messaging/personal-assistant")
     async let locked = try? api.get("/api/v1/messaging/channels/locked")
     async let attention = try? api.get("/api/v1/messaging/alerts/summary")
-    async let activity = try? api.get("/api/v1/messaging/threads/activity?unread=true")
-    async let mailAccounts = try? api.get("/api/v1/comms/mail/accounts")
-    async let mailSummary = try? api.get("/api/v1/comms/mail/accounts/summary")
     async let inboxUnread = try? api.get("/api/v1/messaging/channels/inbox/unread")
     async let presence = try? api.get("/api/v1/identity/presence")
     async let products = try? api.get("/api/v1/integrations/products")
@@ -141,11 +170,14 @@ struct ChannelsHomeData {
     data.assistant = await assistant ?? .null
     data.locked = await locked?.items ?? []
     data.attention = await attention ?? .null
-    data.mailAccounts = await mailAccounts?.items ?? []
-    data.mailSummary = await mailSummary ?? .null
+    data.mailAccounts = mailAccounts?.items ?? []
     data.inboxUnread = await inboxUnread ?? .null
-    let activityUnread = await activity?["unreadTotal"].count ?? 0
-    data.threadsUnread = data.inboxUnread == .null ? activityUnread : data.inboxUnread["threadsUnreadTotal"].count
+    if data.inboxUnread == .null {
+      let activity = try? await api.get("/api/v1/messaging/threads/activity?unread=true")
+      data.threadsUnread = activity?["unreadTotal"].count ?? 0
+    } else {
+      data.threadsUnread = data.inboxUnread["threadsUnreadTotal"].count
+    }
     data.presence = Self.presenceByUser(await presence)
     data.products = await products?.items ?? []
     return data

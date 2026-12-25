@@ -33,7 +33,20 @@ internal fun ChannelsPage(
     val read = readPage(session.route.owner, actions.version) {
         withTimeoutOrNull(30_000L) { session.directory() } ?: error("Directory timed out")
     }
-    val data = read.value
+    var mailSummary by remember(session.route.owner) { mutableStateOf<JSONObject?>(null) }
+    val hasMailAccounts = remember(read.value) {
+        read.value?.groups?.firstOrNull()?.rows?.any { it.settings.isNotEmpty() } == true
+    }
+    LaunchedEffect(session.route.owner, actions.version, hasMailAccounts) {
+        if (!hasMailAccounts) return@LaunchedEffect
+        val fresh = homeOptional { session.get("/api/v1/comms/mail/accounts/summary") }
+        if (fresh != null) mailSummary = fresh
+    }
+    val data = remember(read.value, mailSummary) {
+        val base = read.value ?: return@remember null
+        val summary = mailSummary ?: return@remember base
+        applyMailSummary(base, summary, t)
+    }
     val pictures = remember(session, LocalGrantRevision.current) { TranscriptPictures(session) }
     val palette = LocalPagePalette.current
     val failure = t("Could not complete this action. Try again.")

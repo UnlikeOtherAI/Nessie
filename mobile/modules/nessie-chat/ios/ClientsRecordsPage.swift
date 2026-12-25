@@ -133,17 +133,29 @@ private struct RecordsScreen: View {
   @MainActor private func load() async {
     if family == "profile-model" { navigate("/comms/customers"); return }
     error = ""
-    loaded = false
+    let matchAuthority: (ChatValue) -> ChatValue? = { list in
+      list["authorities"].items.first {
+        $0["teamId"].text == api.teamID && (!fixed || ($0["provider"].text == address[2] &&
+          (address[3] == api.teamID || (family == "customers" && address[3] == $0["externalTeamId"].text))))
+      }
+    }
+    if !loaded, let cachedAuth = api.cachedGet("/api/v1/comms/crm-authorities"), let cachedRow = matchAuthority(cachedAuth) {
+      let cachedScope = RecordsScope(kind: "", provider: cachedRow["provider"].text, team: api.teamID, object: "")
+      if let cachedCatalog = api.cachedGet(cachedScope.profile + "/catalog"),
+        cachedCatalog["provider"].text == cachedScope.provider && cachedCatalog["teamId"].text == cachedScope.team {
+        authority = cachedRow
+        catalog = cachedCatalog
+        canConfigure = cachedAuth["teams"].items.first { $0.id == api.teamID }?["canConfigure"].yes == true
+        loaded = true
+      }
+    }
     do {
       guard family == "customers" || (fixed ? address[3] : address["team"]).isEmpty ||
         (fixed ? address[3] : address["team"]) == api.teamID else {
         throw ChatFailure(message: recordsText("detail.unavailable"))
       }
       let authorities = try await api.get("/api/v1/comms/crm-authorities")
-      let row = authorities["authorities"].items.first {
-        $0["teamId"].text == api.teamID && (!fixed || ($0["provider"].text == address[2] &&
-          (address[3] == api.teamID || (family == "customers" && address[3] == $0["externalTeamId"].text))))
-      }
+      let row = matchAuthority(authorities)
       let result: ChatValue
       if let row {
         let scope = RecordsScope(kind: "", provider: row["provider"].text, team: api.teamID, object: "")
@@ -159,7 +171,7 @@ private struct RecordsScreen: View {
       catalog = result
       canConfigure = authorities["teams"].items.first { $0.id == api.teamID }?["canConfigure"].yes == true
       loaded = true
-    } catch { if !Task.isCancelled { self.error = recordsError(error) } }
+    } catch { if !Task.isCancelled && !loaded { self.error = recordsError(error) } }
   }
 }
 

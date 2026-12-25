@@ -49,6 +49,7 @@ final class ChatReadCache: @unchecked Sendable {
   private let diskRoot: URL?
   private var entries: [Key: Record] = [:]
   private var order: [Key] = []
+  private var knownDiskMisses: Set<Key> = []
   private var lastMutation: [String: TimeInterval] = [:]
   private var epoch: UInt64 = 1
 
@@ -101,12 +102,22 @@ final class ChatReadCache: @unchecked Sendable {
       return nil
     }
     let key = Key(scope: scope, requestKey: requestKey)
-    let startEpoch = lock.withLock { epoch }
-    if let hit = lock.withLock({ entries[key] }) { return hit }
+    let (startEpoch, hit, missed) = lock.withLock { () -> (UInt64, Record?, Bool) in
+      if let entry = entries[key] { return (epoch, entry, false) }
+      return (epoch, nil, knownDiskMisses.contains(key))
+    }
+    if let hit { return hit }
+    if missed { return nil }
     guard let loaded = diskQueue.sync(execute: { loadFromDisk(scope: scope, requestKey: requestKey) }) else {
+      lock.withLock { if epoch == startEpoch { knownDiskMisses.insert(key) } }
       return nil
     }
-    lock.withLock { if epoch == startEpoch { insertMemory(key: key, record: loaded) } }
+    lock.withLock {
+      if epoch == startEpoch {
+        knownDiskMisses.remove(key)
+        insertMemory(key: key, record: loaded)
+      }
+    }
     return loaded
   }
 
@@ -147,6 +158,7 @@ final class ChatReadCache: @unchecked Sendable {
     let writeEpoch: UInt64? = lock.withLock {
       if let expectedEpoch, epoch != expectedEpoch { return nil }
       if let existing = entries[key], existing.storedAt > now { return nil }
+      knownDiskMisses.remove(key)
       insertMemory(key: key, record: record)
       return epoch
     }
@@ -194,6 +206,7 @@ final class ChatReadCache: @unchecked Sendable {
     lock.withLock {
       entries.removeValue(forKey: key)
       order.removeAll { $0 == key }
+      knownDiskMisses.insert(key)
     }
     diskQueue.async { [weak self] in
       if let file = self?.diskFileURL(scope: scope, requestKey: requestKey) {
@@ -214,6 +227,7 @@ final class ChatReadCache: @unchecked Sendable {
         return !prefixes.contains { key.requestKey.contains($0) }
       }
       order.removeAll { entries[$0] == nil }
+      knownDiskMisses = knownDiskMisses.filter { $0.scope != scope }
     }
     diskQueue.async { [weak self] in
       self?.removeDiskMatching(scope: scope, substrings: prefixes)
@@ -240,6 +254,7 @@ final class ChatReadCache: @unchecked Sendable {
       epoch &+= 1
       entries = entries.filter { $0.key.scope != scope && (generation.isEmpty || $0.value.generation != generation) }
       order.removeAll { key in entries[key] == nil }
+      knownDiskMisses = knownDiskMisses.filter { $0.scope != scope }
       if !generation.isEmpty { lastMutation.removeValue(forKey: generation) }
     }
     diskQueue.sync {
@@ -252,6 +267,7 @@ final class ChatReadCache: @unchecked Sendable {
       epoch &+= 1
       entries.removeAll()
       order.removeAll()
+      knownDiskMisses.removeAll()
       lastMutation.removeAll()
     }
   }
@@ -335,7 +351,7 @@ final class ChatReadCache: @unchecked Sendable {
       try? FileManager.default.removeItem(at: file)
       return nil
     }
-    guard let decoded = try? JSONDecoder().decode(ChatValue.self, from: Data(envelope.json.utf8)) else {
+    guard let decoded = ChatValue.decodeJSON(Data(envelope.json.utf8)) else {
       try? FileManager.default.removeItem(at: file)
       return nil
     }

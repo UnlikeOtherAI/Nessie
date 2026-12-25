@@ -2,6 +2,8 @@ package works.nessie.chat
 
 import androidx.compose.runtime.*
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import org.json.JSONObject
 import works.nessie.ui.*
 import java.util.Date
@@ -38,22 +40,32 @@ internal suspend fun <T> clientsAccountOptional(read: suspend () -> T): T? = try
 private fun ClientsAccountsDirectory(session: PageSession, id: String, actions: PageActions) {
     fun label(key: String) = clientsAccountsCopy(session, key)
     val read = readPage(session.route.address, actions.version) {
-        val directory = session.get(clientsAccountsApi)
-        if (id.isEmpty()) directory to listOf(
-            "newsletter/forms" to clientsAccountOptional {
-                session.get("$clientMarketingApi/newsletter/forms").rows("forms")
-            }.orEmpty(),
-            "contact-forms" to clientsAccountOptional {
-                session.get("$clientMarketingApi/contact-forms").rows("forms")
-            }.orEmpty(),
-        ) else {
-            val personal = clientsAccountOptional {
-                session.page("$clientMarketingApi/sms/numbers?audience=personal").rows("data")
-                    .firstOrNull { segment(it.text("endpointId")) == id }
+        coroutineScope {
+            val directoryJob = async { session.get(clientsAccountsApi) }
+            if (id.isEmpty()) {
+                val newsletterJob = async {
+                    clientsAccountOptional { session.get("$clientMarketingApi/newsletter/forms").rows("forms") }.orEmpty()
+                }
+                val contactFormsJob = async {
+                    clientsAccountOptional { session.get("$clientMarketingApi/contact-forms").rows("forms") }.orEmpty()
+                }
+                directoryJob.await() to listOf(
+                    "newsletter/forms" to newsletterJob.await(),
+                    "contact-forms" to contactFormsJob.await(),
+                )
+            } else {
+                val personalJob = async {
+                    clientsAccountOptional {
+                        session.page("$clientMarketingApi/sms/numbers?audience=personal").rows("data")
+                            .firstOrNull { segment(it.text("endpointId")) == id }
+                    }
+                }
+                val directory = directoryJob.await()
+                val personal = personalJob.await()
+                val endpoint = directory.rows("endpoints").firstOrNull { segment(it.id) == id && it.optBoolean("canRead") }
+                require(personal != null || endpoint != null)
+                clientMarketingBody("endpoint" to endpoint, "personal" to personal) to emptyList()
             }
-            val endpoint = directory.rows("endpoints").firstOrNull { segment(it.id) == id && it.optBoolean("canRead") }
-            require(personal != null || endpoint != null)
-            clientMarketingBody("endpoint" to endpoint, "personal" to personal) to emptyList()
         }
     }
     val title = read.value?.first?.obj("endpoint")?.clientMarketingLabel()?.ifEmpty { null } ?: label("accounts.title")

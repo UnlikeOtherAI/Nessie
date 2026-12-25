@@ -1,6 +1,8 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.*
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import org.json.JSONArray
 import org.json.JSONObject
 import works.nessie.ui.*
@@ -78,27 +80,36 @@ private fun ContactDirectory(session: PageSession, actions: PageActions) {
     val query = session.clientsParam("q")
     var draft by remember(query) { mutableStateOf(query) }
     val read = readPageWithPolicy(session.route.owner to session.route.address, actions.version, clearOnAccessLoss = true) {
-        val authorities = session.get("$CLIENTS_API/crm-authorities")
-        val authority = authorities.rows("authorities").firstOrNull { it.text("teamId") == session.route.team }
-        val lists = session.get("$CLIENTS_API/contact-lists").rows("lists")
-        val endpoints = if (list.isEmpty() && view != "suggestions") {
-            session.get("$CLIENTS_API/endpoints").rows("endpoints").filter { it.text("teamId") == session.route.team }
-        } else emptyList()
-        val stages = if (authority != null && list.isEmpty() && view == "people") {
-            session.get(clientsQuery("$CLIENTS_API/overview/stages", "teamId" to session.route.team)).rows("stages")
-        } else emptyList()
-        val path = if (view == "suggestions") {
-            clientsQuery("$CLIENTS_API/contact-suggestions", "teamId" to session.route.team, "limit" to limit,
-                "status" to if (session.clientsParam("status") == "dismissed") "dismissed" else "open",
-                "page" to (page + 1).toString())
-        } else {
-            clientsQuery("$CLIENTS_API/contacts", "teamId" to (if (list.isEmpty()) session.route.team else ""), "listId" to list,
-                "view" to view, "q" to query, "endpointId" to session.clientsParam("endpoint"),
-                "stage" to session.clientsParam("stage"), "sort" to session.clientsParam("sort"),
-                "limit" to limit, "cursor" to session.clientsParam("cursor"),
-                "direction" to session.clientsParam("direction"))
+        coroutineScope {
+            val path = if (view == "suggestions") {
+                clientsQuery("$CLIENTS_API/contact-suggestions", "teamId" to session.route.team, "limit" to limit,
+                    "status" to if (session.clientsParam("status") == "dismissed") "dismissed" else "open",
+                    "page" to (page + 1).toString())
+            } else {
+                clientsQuery("$CLIENTS_API/contacts", "teamId" to (if (list.isEmpty()) session.route.team else ""), "listId" to list,
+                    "view" to view, "q" to query, "endpointId" to session.clientsParam("endpoint"),
+                    "stage" to session.clientsParam("stage"), "sort" to session.clientsParam("sort"),
+                    "limit" to limit, "cursor" to session.clientsParam("cursor"),
+                    "direction" to session.clientsParam("direction"))
+            }
+            val authoritiesJob = async { session.get("$CLIENTS_API/crm-authorities") }
+            val listsJob = async { session.get("$CLIENTS_API/contact-lists").rows("lists") }
+            val endpointsJob = if (list.isEmpty() && view != "suggestions") {
+                async { session.get("$CLIENTS_API/endpoints").rows("endpoints").filter { it.text("teamId") == session.route.team } }
+            } else null
+            val stagesJob = if (list.isEmpty() && view == "people") {
+                async {
+                    runCatching {
+                        session.get(clientsQuery("$CLIENTS_API/overview/stages", "teamId" to session.route.team)).rows("stages")
+                    }.getOrDefault(emptyList())
+                }
+            } else null
+            val pageJob = async { session.get(path) }
+            val authorities = authoritiesJob.await()
+            val authority = authorities.rows("authorities").firstOrNull { it.text("teamId") == session.route.team }
+            val stages = if (authority != null) stagesJob?.await().orEmpty() else emptyList()
+            ContactDirectoryData(pageJob.await(), listsJob.await(), endpointsJob?.await().orEmpty(), stages, authority)
         }
-        ContactDirectoryData(session.get(path), lists, endpoints, stages, authority)
     }
     // Revalidate the submitted query even while a different search is being typed.
     if (!read.accessLost) RefreshVisiblePage(session, busy = read.loading || actions.busy != null,

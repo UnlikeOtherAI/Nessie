@@ -40,7 +40,12 @@ class NessieChatModule : Module() {
         sendEvent("onDictation", mapOf("id" to id, "command" to command))
     }
     private val renderer = ClientRenderer { sendEvent("onClientRender", it) }
-    private val client by lazy { OkHttpClient.Builder().followRedirects(false).followSslRedirects(false).build() }
+    private val client by lazy {
+        val dispatcher = okhttp3.Dispatcher().apply { maxRequests = 64; maxRequestsPerHost = 16 }
+        OkHttpClient.Builder().dispatcher(dispatcher)
+            .connectionPool(okhttp3.ConnectionPool(10, 5, TimeUnit.MINUTES))
+            .followRedirects(false).followSslRedirects(false).build()
+    }
     private val meetingClient by lazy { client.newBuilder().retryOnConnectionFailure(false).build() }
     private val streaming by lazy { client.newBuilder().dispatcher(okhttp3.Dispatcher()).readTimeout(0, TimeUnit.MILLISECONDS).build() }
     private val context get() = requireNotNull(appContext.reactContext)
@@ -126,15 +131,10 @@ class NessieChatModule : Module() {
             }
         }
         Function("retire") { owner: String ->
-            synchronized(grants) {
-                if (owner.isEmpty()) grants.keys.toList().forEach(::retire) else retire(owner)
-            }
+            synchronized(grants) { if (owner.isEmpty()) grants.keys.toList().forEach(::retire) else retire(owner) }
             if (owner.isEmpty()) {
-                OutboxStore.clear()
-                OutboxOrder.clear()
-                OutboxEdits.clear()
-                PageReadCache.clear()
-                NativeReadCache.shared.clear()
+                OutboxStore.clear(); OutboxOrder.clear(); OutboxEdits.clear()
+                PageReadCache.clear(); NativeReadCache.shared.clear()
                 (appContext.registry.getModule("NessieMailAttachment") as? NessieMailAttachmentModule)?.retireCache()
             }
         }

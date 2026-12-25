@@ -1,6 +1,8 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.*
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import org.json.JSONObject
 import works.nessie.ui.*
 
@@ -36,21 +38,33 @@ internal fun RecordsPage(session: PageSession) {
             PageRedirect(session, "/comms/customers")
         } else {
             val read = readPage(session.route.owner to session.route.address, actions.version) {
-                val authorities = session.get("$CLIENTS_API/crm-authorities")
-                val authority = authorities.rows("authorities").firstOrNull {
-                    it.text("teamId") == session.route.team && (!fixed || (it.text("provider") == parts[2] &&
-                        (parts[3] == session.route.team || (family == "customers" &&
-                            parts[3] == it.text("externalTeamId")))))
-                }
-                val catalog = if (authority == null) JSONObject() else {
-                    val identity = segment(authority.text("provider")) + "/" + segment(session.route.team)
-                    session.get("$CLIENTS_API/crm-profiles/$identity/catalog").also {
-                        require(it.text("provider") == authority.text("provider") &&
-                            it.text("teamId") == session.route.team)
+                coroutineScope {
+                    val authoritiesJob = async { session.get("$CLIENTS_API/crm-authorities") }
+                    val specCatalogJob = if (fixed && segment(parts[2]).isNotEmpty()) {
+                        val identity = segment(parts[2]) + "/" + segment(session.route.team)
+                        async { runCatching { session.get("$CLIENTS_API/crm-profiles/$identity/catalog") }.getOrNull() }
+                    } else null
+                    val authorities = authoritiesJob.await()
+                    val authority = authorities.rows("authorities").firstOrNull {
+                        it.text("teamId") == session.route.team && (!fixed || (it.text("provider") == parts[2] &&
+                            (parts[3] == session.route.team || (family == "customers" &&
+                                parts[3] == it.text("externalTeamId")))))
                     }
+                    val catalog = if (authority == null) JSONObject() else {
+                        val prefetched = specCatalogJob?.await()
+                        val loaded = if (prefetched != null && prefetched.text("provider") == authority.text("provider") &&
+                            prefetched.text("teamId") == session.route.team) prefetched else {
+                            val identity = segment(authority.text("provider")) + "/" + segment(session.route.team)
+                            session.get("$CLIENTS_API/crm-profiles/$identity/catalog")
+                        }
+                        loaded.also {
+                            require(it.text("provider") == authority.text("provider") &&
+                                it.text("teamId") == session.route.team)
+                        }
+                    }
+                    RecordCatalogue(authority, catalog,
+                        authorities.rows("teams").any { it.id == session.route.team && it.optBoolean("canConfigure") })
                 }
-                RecordCatalogue(authority, catalog,
-                    authorities.rows("teams").any { it.id == session.route.team && it.optBoolean("canConfigure") })
             }
             ClientsRead(session, read, actions, session.records("detail.unavailable")) { data ->
                 val provider = data.authority?.text("provider").orEmpty()

@@ -37,9 +37,11 @@ final class ChatAPI: ObservableObject {
   private let credentialLock = NSLock()
   private var token: String
   private let session: URLSession
+  private let ownsSession: Bool
+  private let instanceID = UUID().uuidString
   var authorizationFailed: (() -> Void)?
   init?(_ grant: [String: String], _ origin: String, drafts: ChatDrafts?,
-        configuration config: URLSessionConfiguration = .ephemeral) {
+        configuration config: URLSessionConfiguration? = nil) {
     guard let origin = URL(string: origin), origin.user == nil, origin.password == nil,
       origin.scheme == "https"
         || (origin.scheme == "http"
@@ -70,9 +72,15 @@ final class ChatAPI: ObservableObject {
     self.teamGoogleReviewURL = grant["teamGoogleReviewURL"].flatMap(URL.init(string:))
     self.endpoint = origin
     self.token = token
-    config.httpShouldSetCookies = false
-    config.urlCache = nil
-    self.session = URLSession(configuration: config, delegate: ChatRedirects(), delegateQueue: nil)
+    if let config {
+      config.httpShouldSetCookies = false
+      config.urlCache = nil
+      self.session = URLSession(configuration: config, delegate: ChatRedirects(), delegateQueue: nil)
+      self.ownsSession = true
+    } else {
+      self.session = ChatSessionPool.shared.session(for: origin)
+      self.ownsSession = false
+    }
   }
   func messageLink(channelID: String, message: ChatValue) -> URL? {
     let threadID = message["threadId"].text
@@ -167,7 +175,9 @@ final class ChatAPI: ObservableObject {
     return try await task.value
   }
 
-  deinit { session.invalidateAndCancel() }
+  deinit {
+    if ownsSession { session.invalidateAndCancel() }
+  }
 
   func retire() {
     preparation?.cancel()
@@ -177,9 +187,12 @@ final class ChatAPI: ObservableObject {
     credentialLock.lock()
     token = ""
     credentialLock.unlock()
-    // A request made just before this may still be starting its task, and starting one
-    // in an invalidated session aborts the app. `deinit` invalidates it.
-    session.getAllTasks { tasks in tasks.forEach { $0.cancel() } }
+    if ownsSession {
+      session.getAllTasks { tasks in tasks.forEach { $0.cancel() } }
+    } else {
+      let tag = instanceID
+      session.getAllTasks { tasks in tasks.filter { $0.taskDescription == tag }.forEach { $0.cancel() } }
+    }
   }
   private func request(_ path: String, _ method: String) throws -> URLRequest {
     credentialLock.lock()
@@ -214,7 +227,7 @@ final class ChatAPI: ObservableObject {
         evictReadFailure(path: rawPath, method: request.httpMethod ?? "GET", body: requestBody,
                          status: response.statusCode, renewalAttempted: !notifyRenewal)
       }
-      let body = try? JSONDecoder().decode(ChatValue.self, from: data)
+      let body = ChatValue.decodeJSON(data)
       let detail = body?["error"]["message"].text
       throw ChatFailure(
         message: detail.flatMap { $0.isEmpty ? nil : $0 }
@@ -285,7 +298,9 @@ final class ChatAPI: ObservableObject {
     for request: URLRequest, path: String, allowNotModified: Bool, requestBody: [String: Any]?
   ) async throws -> (Data, HTTPURLResponse) {
     try await withRenewal(request, path: path) { req, notify in
-      let (data, response) = try await session.data(for: req)
+      let (data, response) = ownsSession
+        ? try await session.data(for: req)
+        : try await ChatSessionPool.shared.data(for: req, in: session, tag: instanceID)
       try check(
         response, for: req, data, notifyRenewal: notify,
         allowNotModified: allowNotModified, requestBody: requestBody
@@ -360,6 +375,7 @@ extension ChatAPI {
     request.url = socketURL
     request.timeoutInterval = 10
     let socket = session.webSocketTask(with: request)
+    socket.taskDescription = instanceID
     guard isActive else {
       socket.cancel()
       throw CancellationError()
@@ -462,38 +478,11 @@ extension ChatAPI {
       }
       // Nessie emits one JSON data line per event.
       if line.hasPrefix("data:"),
-        let value = try? JSONDecoder().decode(ChatValue.self, from: Data(line.dropFirst(5).utf8)) {
+        let value = ChatValue.decodeJSON(Data(line.dropFirst(5).utf8)) {
         await receive(name, id, value)
         name = ""
         id = ""
       }
-    }
-  }
-}
-
-extension ChatAPI {
-  /// One subscription per visible home or transcript. A reconnect also refreshes through the
-  /// current entitlement, as a replay cannot recover every change.
-  @MainActor func followChannels(
-    after: String, connected: @escaping @MainActor () -> Void,
-    receive: @escaping @MainActor (String, String, ChatValue) -> Void
-  ) async {
-    var cursor = after
-    var pause: Duration = .milliseconds(1500)
-    while isActive && !Task.isCancelled {
-      let began = Date()
-      do {
-        try await channelEvents(after: cursor, connected: {
-          if self.isActive && !Task.isCancelled { connected() }
-        }, receive: { name, id, envelope in
-          guard self.isActive, !Task.isCancelled else { return }
-          if !id.isEmpty { cursor = id }
-          let event = name.isEmpty ? envelope["type"].text : name
-          receive(event, id, envelope["data"])
-        })
-      } catch where Task.isCancelled { return } catch {}
-      pause = Date().timeIntervalSince(began) > 10 ? .milliseconds(1500) : min(pause * 2, .seconds(15))
-      do { try await Task.sleep(for: pause) } catch { return }
     }
   }
 }

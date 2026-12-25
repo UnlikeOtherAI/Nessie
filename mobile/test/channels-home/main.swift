@@ -247,4 +247,11 @@ precondition(!cache.hasLastActive(endpoint: apiOrigin, now: now))
 precondition(cache.readStartupTheme() == nil && cache.readStartupTabs() == nil)
 precondition(cache.readStartupPalette().isEmpty)
 
+// Fast JSONSerialization-backed ChatValue.decodeJSON matches JSONDecoder across every JSON type.
+let sampleJSON = Data(#"{"str":"hello","flagTrue":true,"flagFalse":false,"zero":0,"num":42.5,"nil":null,"arr":[1,true,"x",null,{"nested":false}]}"#.utf8)
+let decodedSlow = try! JSONDecoder().decode(ChatValue.self, from: sampleJSON)
+let decodedFast = ChatValue.decodeJSON(sampleJSON)
+precondition(decodedFast == decodedSlow, "ChatValue.decodeJSON must match JSONDecoder exactly")
+precondition(decodedFast?["flagTrue"] == .flag(true) && decodedFast?["zero"] == .number(0))
+
 print("channels home checks passed")

@@ -72,6 +72,24 @@ extension ChannelsHomeStore {
     else { return path }
     return "/channels/" + roomID + "/threads/" + latest.id
   }
+
+  // History: the eight channels opened most recently on this device, newest first.
+  func visited(_ path: String) {
+    let parts = ChatPath.parts(path)
+    guard parts.count >= 2, parts[0] == "channels", let data else { return }
+    let room = data.channels.first { $0.id == parts[1] }
+    guard let room, room["type"].text != "dm" else { return }
+    let next = Array(([RecentChannel(id: room.id, title: room["label"].text)] + recents.filter { $0.id != room.id })
+      .prefix(8))
+    setRecents(next)
+    UserDefaults.standard.set(next.map { [$0.id, $0.title] }, forKey: "nessie.channels.recent." + scope)
+  }
+
+  func readRecents() -> [RecentChannel] {
+    (UserDefaults.standard.array(forKey: "nessie.channels.recent." + scope) as? [[String]] ?? []).compactMap {
+      $0.count == 2 ? RecentChannel(id: $0[0], title: $0[1]) : nil
+    }
+  }
 }
 
 struct RecentChannel: Hashable {

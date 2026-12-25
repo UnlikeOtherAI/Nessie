@@ -30,12 +30,18 @@ internal fun InboxLive(session: PageSession, path: String, interval: Long, busy:
         }
         launch {
             var backoff = 1_000L
+            var hasSubscribed = false
             while (isActive && session.active()) {
                 val subscribed = AtomicBoolean()
                 try {
                     session.inboxActivity {
-                        if (it == "subscribed") subscribed.set(true)
-                        pending.trySend(Unit)
+                        if (it == "subscribed") {
+                            subscribed.set(true)
+                            if (hasSubscribed) pending.trySend(Unit)
+                            hasSubscribed = true
+                        } else {
+                            pending.trySend(Unit)
+                        }
                     }
                 } catch (cancelled: CancellationException) { throw cancelled }
                 catch (error: Exception) {

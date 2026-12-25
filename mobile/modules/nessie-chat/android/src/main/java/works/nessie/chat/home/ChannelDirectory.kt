@@ -58,7 +58,51 @@ internal suspend fun <T> homeOptional(read: suspend () -> T): T? = try { read() 
     catch (_: Exception) { null }
 
 internal suspend fun PageSession.directory(): ChannelDirectory = coroutineScope {
-    val t = copy
+    val incomplete = mutableSetOf<String>()
+    suspend fun <T> directoryPart(name: String, empty: T, fetch: suspend () -> T): T = try {
+        fetch()
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (error: Exception) {
+        if (error !is PageFailure || error.code !in setOf("HTTP_403", "HTTP_404")) incomplete.add(name)
+        empty
+    }
+    val accounts = async {
+        directoryPart("mail", emptyList()) { page("/api/v1/comms/mail/accounts").rows("data") }
+    }
+    val home = try {
+        get("/api/v1/messaging/channels/home")
+    } catch (error: PageFailure) {
+        if (error.code == "HTTP_404" || error.code == "HTTP_405") {
+            return@coroutineScope directoryLegacy(accounts.await(), incomplete)
+        }
+        throw error
+    }
+    for (part in home.optJSONArray("incomplete")?.let { arr -> (0 until arr.length()).map { arr.optString(it) } }.orEmpty()) {
+        if (part.isNotBlank()) incomplete.add(part)
+    }
+    buildChannelDirectory(
+        identity = home.obj("me"),
+        roomRows = home.rows("channels"),
+        projectRowsInput = home.rows("projects"),
+        userRows = home.rows("users"),
+        roster = home.rows("agents"),
+        favoriteRows = home.rows("favorites"),
+        personal = home.obj("assistant"),
+        lockedRows = home.rows("locked"),
+        alertsObj = home.obj("attention"),
+        mailboxes = accounts.await(),
+        summaryObj = JSONObject(),
+        inboxObj = home.obj("inboxUnread"),
+        presenceObj = home.obj("presence"),
+        incomplete = incomplete.toSet(),
+    )
+}
+
+private suspend fun PageSession.directoryLegacy(
+    mailboxes: List<JSONObject>,
+    incomplete: MutableSet<String>,
+): ChannelDirectory = coroutineScope {
     val me = async { get("/api/auth/me") }
     val rooms = async { page("/api/v1/messaging/channels").rows("data") }
     val projects = async { page("/api/v1/tasks/projects").rows("data") }
@@ -66,8 +110,6 @@ internal suspend fun PageSession.directory(): ChannelDirectory = coroutineScope 
     val agents = async { page("/api/v1/agents?scope=all").rows("data") }
     fun list(path: String) = async { homeOptional { page("/api/v1/$path").rows("data") }.orEmpty() }
     fun optional(path: String) = async { homeOptional { get("/api/v1/$path") } ?: JSONObject() }
-    // Unavailable auxiliary lists must not masquerade as authoritative removals.
-    val incomplete = mutableSetOf<String>()
     suspend fun <T> directoryPart(name: String, empty: T, fetch: suspend () -> T): T = try {
         fetch()
     } catch (cancelled: CancellationException) {
@@ -82,30 +124,88 @@ internal suspend fun PageSession.directory(): ChannelDirectory = coroutineScope 
     val assistant = optional("messaging/personal-assistant")
     val locked = list("messaging/channels/locked")
     val alerts = optional("messaging/alerts/summary")
-    val accounts = async {
-        directoryPart("mail", emptyList()) { page("/api/v1/comms/mail/accounts").rows("data") }
-    }
-    val summary = optional("comms/mail/accounts/summary")
     val inbox = async {
         directoryPart("inbox", JSONObject()) { get("/api/v1/messaging/channels/inbox/unread") }
     }
     val presence = optional("identity/presence")
-    val identity = me.await()
+    buildChannelDirectory(
+        identity = me.await(),
+        roomRows = rooms.await(),
+        projectRowsInput = projects.await(),
+        userRows = users.await(),
+        roster = agents.await(),
+        favoriteRows = favorites.await(),
+        personal = assistant.await(),
+        lockedRows = locked.await(),
+        alertsObj = alerts.await(),
+        mailboxes = mailboxes,
+        summaryObj = JSONObject(),
+        inboxObj = inbox.await(),
+        presenceObj = presence.await(),
+        incomplete = incomplete.toSet(),
+    )
+}
+
+internal fun applyMailSummary(directory: ChannelDirectory, summary: JSONObject, copy: PageCopy): ChannelDirectory {
+    val accounts = summary.rows("accounts")
+    if (accounts.isEmpty() || directory.groups.isEmpty()) return directory
+    val counts = accounts.associateBy { it.text("source") + ":" + it.text("accountId") }
+    val inboxGroup = directory.groups.first()
+    val updatedRows = inboxGroup.rows.map { row ->
+        when {
+            row.path == "/channels/inbox/all" -> row.copy(unread = counts.values.sumOf { it.optInt("unreadCount") })
+            row.path.startsWith("/channels/inbox/mail/") -> {
+                val tail = row.path.removePrefix("/channels/inbox/mail/")
+                val source = tail.substringBefore('/')
+                val accountId = android.net.Uri.decode(tail.substringAfter('/', ""))
+                val info = counts["$source:$accountId"] ?: return@map row
+                val status = info.text("status")
+                val statusLabel = when (status) {
+                    "needs_reauthorization" -> copy("Needs reauthorization")
+                    "degraded" -> copy("Connection issue")
+                    else -> null
+                }
+                val hint = if (statusLabel != null && statusLabel !in row.hint) {
+                    listOf(row.hint, statusLabel).filter(String::isNotBlank).joinToString(" · ")
+                } else row.hint
+                row.copy(unread = info.optInt("unreadCount"), hint = hint)
+            }
+            else -> row
+        }
+    }
+    return directory.copy(groups = listOf(inboxGroup.copy(rows = updatedRows)) + directory.groups.drop(1))
+}
+
+private fun PageSession.buildChannelDirectory(
+    identity: JSONObject,
+    roomRows: List<JSONObject>,
+    projectRowsInput: List<JSONObject>,
+    userRows: List<JSONObject>,
+    roster: List<JSONObject>,
+    favoriteRows: List<JSONObject>,
+    personal: JSONObject,
+    lockedRows: List<JSONObject>,
+    alertsObj: JSONObject,
+    mailboxes: List<JSONObject>,
+    summaryObj: JSONObject,
+    inboxObj: JSONObject,
+    presenceObj: JSONObject,
+    incomplete: Set<String>,
+): ChannelDirectory {
+    val t = copy
     check(identity.obj("context").text("teamId") == route.team && identity.obj("user").id == route.user)
     val guest = identity.obj("context").text("standing") == "guest"
     val team = route.teams.firstOrNull { it.id == route.team }?.directoryName.orEmpty()
     val prefs = identity.obj("user").obj("preferences").rows("starred")
     val stars = (prefs.map { Star(it.text("type"), it.id) } +
-        favorites.await().map { Star(it.text("targetType"), it.text("targetId")) }).toSet()
-    val live = presence.await().rows("users").associate { it.text("userId") to it.text("state") }
-    val channels = rooms.await().filter {
+        favoriteRows.map { Star(it.text("targetType"), it.text("targetId")) }).toSet()
+    val live = presenceObj.rows("users").associate { it.text("userId") to it.text("state") }
+    val channels = roomRows.filter {
         it.text("systemChannelType") != "client_channel" && it.text("scope") != "clients"
     }.sortedBy { it.text("createdAt") }
-    val members = users.await().associateBy { it.id }
-    val roster = agents.await()
-    val personal = assistant.await()
-    val projectMap = projects.await().associateBy { it.id }.toMutableMap()
-    val visible = (channels + locked.await()).filter { it.text("type") != "dm" }.distinctBy { it.id }
+    val members = userRows.associateBy { it.id }
+    val projectMap = projectRowsInput.associateBy { it.id }.toMutableMap()
+    val visible = (channels + lockedRows).filter { it.text("type") != "dm" }.distinctBy { it.id }
     visible.forEach { room ->
         val id = room.text("projectId")
         if (id.isNotEmpty() && room.text("scope") != "standalone" && id !in projectMap) {
@@ -197,9 +297,8 @@ internal suspend fun PageSession.directory(): ChannelDirectory = coroutineScope 
             portrait = if (star.type == "user") directoryPerson(person, star.id) else directoryAgent(person, route.user))
         if (star in stars) favoritesByKey[star] = row else direct.add(minOf(1, direct.size), row)
     }
-    val mailboxes = accounts.await()
     val groups = listOfNotNull(
-        DirectoryGroup(t("Inbox"), inboxRows(t, inbox.await(), mailboxes, summary.await(), "mail" in incomplete),
+        DirectoryGroup(t("Inbox"), inboxRows(t, inboxObj, mailboxes, summaryObj, "mail" in incomplete),
             when {
                 "mail" in incomplete -> null
                 mailboxes.any { it.optBoolean("canSend") && it.text("status") == "active" } ->
@@ -212,7 +311,7 @@ internal suspend fun PageSession.directory(): ChannelDirectory = coroutineScope 
             t("There are no shared channels yet.")),
         DirectoryGroup(t("Direct messages"), direct, "message"),
     )
-    ChannelDirectory(groups, prefs, stars, alerts.await().optInt("unreadCount"), team, identity.obj("user").directoryName, guest, incomplete.toSet())
+    return ChannelDirectory(groups, prefs, stars, alertsObj.optInt("unreadCount"), team, identity.obj("user").directoryName, guest, incomplete)
 }
 
 private fun inboxRows(copy: PageCopy, inbox: JSONObject, accounts: List<JSONObject>, summary: JSONObject,

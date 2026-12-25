@@ -6,32 +6,84 @@ struct WorkDashboard: View {
   let route: WorkRoute
   let navigate: (String) -> Void
   @State private var revision = 0
+  @State private var snapshot: (ClientsReadKey, ChatValue)?
+  @State private var legacyFallback = false
+  @State private var failed = false
+
+  private var tab: String { ["assigned","unassigned"].contains(route.value("tab")) ? route.value("tab") : "open" }
+  private var range: String { ["7","30"].contains(route.value("range")) ? route.value("range") : "14" }
+  private var dashboardPath: String {
+    WorkRoute("/api/v1/comms/overview/dashboard").updating([
+      "teamId": api.teamID,
+      "tab": tab,
+      "inboxPage": String(route.page("inboxPage")),
+      "suggestionPage": String(route.page("suggestionPage")),
+      "days": range,
+      "tz": TimeZone.current.identifier,
+    ])
+  }
+
   var body: some View {
+    let key = ClientsReadKey(grant: ClientsGrant(api), query: ["path": dashboardPath, "rev": String(revision)])
+    let resolved = snapshot?.0 == key ? snapshot?.1 : api.cachedGet(dashboardPath)
     List {
-      WorkRead(api: api, path: "/api/v1/comms/endpoints", errorKey: "accounts.error") { data in
-        let endpoints = data["endpoints"].items.filter { $0["teamId"].text == api.teamID }
+      if legacyFallback {
+        WorkDashboardLegacy(api: api, route: route, navigate: navigate)
+      } else if let data = resolved {
+        let directory = data["directory"]
+        let endpoints = directory["endpoints"].items.filter { $0["teamId"].text == api.teamID }
         let waiting = endpoints.filter {
           $0["provider"].text == "web" && $0["activatedAt"] == .null && $0["status"].text != "disconnected"
         }
+        let authorityOk = data["authorities"]["ok"].yes
+        let configure = authorityOk && data["authorities"]["data"]["teams"].items.contains {
+          $0.id == api.teamID && $0["canConfigure"].yes
+        }
         if endpoints.count == waiting.count {
-          WorkSetup(api: api, waiting: waiting, mailboxes: data["availableMailboxes"].items.filter { $0["teamId"].text == api.teamID }, navigate: navigate)
-          WorkRead(api: api, path: "/api/v1/comms/crm-authorities", errorKey: "dashboard.lifecycle.error") { authority in
-            if authority["teams"].items.contains(where: { $0.id == api.teamID && $0["canConfigure"].yes }) {
-              Button(workText("sales.edit")) { navigate("/comms/sales-lifecycle") }
+          WorkSetup(
+            api: api, waiting: waiting,
+            mailboxes: directory["availableMailboxes"].items.filter { $0["teamId"].text == api.teamID },
+            navigate: navigate
+          )
+          if configure {
+            Button(workText("sales.edit")) { navigate("/comms/sales-lifecycle") }
+          } else if !authorityOk {
+            WorkRead(api: api, path: "/api/v1/comms/crm-authorities", errorKey: "dashboard.lifecycle.error") { auth in
+              if auth["teams"].items.contains(where: { $0.id == api.teamID && $0["canConfigure"].yes }) {
+                Button(workText("sales.edit")) { navigate("/comms/sales-lifecycle") }
+              }
             }
           }
         } else {
-          WorkRead(api: api, path: "/api/v1/comms/crm-authorities", errorKey: "dashboard.lifecycle.error") { authority in
-            let configure = authority["teams"].items.contains { $0.id == api.teamID && $0["canConfigure"].yes }
-            WorkDashboardCards(api: api, route: route, configure: configure, navigate: navigate)
-            if configure {
-              Button(workText("sales.edit")) { navigate("/comms/sales-lifecycle") }
-            }
+          WorkDashboardCards(
+            api: api, route: route, configure: configure, preloaded: data,
+            refresh: { revision += 1 }, navigate: navigate
+          )
+          if configure {
+            Button(workText("sales.edit")) { navigate("/comms/sales-lifecycle") }
           }
         }
+      } else if failed {
+        VStack(alignment: .leading) {
+          Text(workText("accounts.error"))
+          Button(workText("common.retry")) { revision += 1 }
+        }
+      } else {
+        ProgressView(workText("common.loading"))
       }
     }
-    .id(revision)
+    .task(id: key) {
+      failed = false
+      do {
+        let value = try await api.get(dashboardPath, forceNetwork: revision > 0)
+        try Task.checkCancellation()
+        if api.isActive { snapshot = (key, value); legacyFallback = false }
+      } catch let failure as ChatFailure where failure.status == 404 || failure.status == 405 {
+        if api.isActive { legacyFallback = true }
+      } catch {
+        if !Task.isCancelled && api.isActive && resolved == nil { failed = true }
+      }
+    }
     .refreshable { revision += 1 }
     .navigationTitle(workText("dashboard.title"))
     .toolbar {
@@ -41,10 +93,42 @@ struct WorkDashboard: View {
   }
 }
 
+private struct WorkDashboardLegacy: View {
+  let api: ChatAPI
+  let route: WorkRoute
+  let navigate: (String) -> Void
+  var body: some View {
+    WorkRead(api: api, path: "/api/v1/comms/endpoints", errorKey: "accounts.error") { data in
+      let endpoints = data["endpoints"].items.filter { $0["teamId"].text == api.teamID }
+      let waiting = endpoints.filter {
+        $0["provider"].text == "web" && $0["activatedAt"] == .null && $0["status"].text != "disconnected"
+      }
+      if endpoints.count == waiting.count {
+        WorkSetup(api: api, waiting: waiting, mailboxes: data["availableMailboxes"].items.filter { $0["teamId"].text == api.teamID }, navigate: navigate)
+        WorkRead(api: api, path: "/api/v1/comms/crm-authorities", errorKey: "dashboard.lifecycle.error") { authority in
+          if authority["teams"].items.contains(where: { $0.id == api.teamID && $0["canConfigure"].yes }) {
+            Button(workText("sales.edit")) { navigate("/comms/sales-lifecycle") }
+          }
+        }
+      } else {
+        WorkRead(api: api, path: "/api/v1/comms/crm-authorities", errorKey: "dashboard.lifecycle.error") { authority in
+          let configure = authority["teams"].items.contains { $0.id == api.teamID && $0["canConfigure"].yes }
+          WorkDashboardCards(api: api, route: route, configure: configure, preloaded: nil, refresh: {}, navigate: navigate)
+          if configure {
+            Button(workText("sales.edit")) { navigate("/comms/sales-lifecycle") }
+          }
+        }
+      }
+    }
+  }
+}
+
 private struct WorkDashboardCards: View {
   let api: ChatAPI
   let route: WorkRoute
   let configure: Bool
+  let preloaded: ChatValue?
+  let refresh: () -> Void
   let navigate: (String) -> Void
   private var team: String { api.teamID }
   private var tab: String { ["assigned","unassigned"].contains(route.value("tab")) ? route.value("tab") : "open" }
@@ -53,49 +137,44 @@ private struct WorkDashboardCards: View {
   private func scope(_ path: String, _ fields: [String: String] = [:]) -> String {
     WorkRoute(path).updating(fields.merging(["teamId": team]) { value, _ in value })
   }
+  private func sectionData(_ name: String) -> ChatValue? {
+    guard let section = preloaded?[name], section["ok"].yes else { return nil }
+    return section["data"]
+  }
   var body: some View {
     Section(workText("dashboard.lifecycle.title")) {
-      WorkRead(api: api, path: scope("/api/v1/comms/overview/lifecycle"), errorKey: "dashboard.lifecycle.error") { value in
+      if let value = sectionData("lifecycle") {
         WorkLifecycle(value: value, configure: configure, navigate: navigate)
+      } else {
+        WorkRead(api: api, path: scope("/api/v1/comms/overview/lifecycle"), errorKey: "dashboard.lifecycle.error") { value in
+          WorkLifecycle(value: value, configure: configure, navigate: navigate)
+        }
       }
     }
-    WorkSuggestions(api: api, path: scope("/api/v1/comms/contact-suggestions", ["status":"open","limit":"5","page":String(route.page("suggestionPage"))]),
-      route: route, team: team, navigate: navigate)
+    WorkSuggestions(
+      api: api,
+      path: scope("/api/v1/comms/contact-suggestions", ["status":"open","limit":"5","page":String(route.page("suggestionPage"))]),
+      route: route, team: team, navigate: navigate, preloaded: sectionData("suggestions"), onChanged: refresh
+    )
     Section(workText("dashboard.inbox.title")) {
-      WorkRead(api: api, path: scope("/api/v1/comms/overview/queue", ["tab":tab,"page":String(route.page("inboxPage"))]),
-        errorKey: "dashboard.inbox.error") { value in
-        Picker(workText("dashboard.inbox.tabsLabel"), selection: Binding(get: { tab }, set: { update(["tab":$0, "inboxPage":""]) })) {
-          ForEach(["open","assigned","unassigned"], id: \.self) { name in
-            Text(workText("dashboard.inbox.tabs." + name) + " (\(value["counts"][name].count))").tag(name)
-          }
-        }
-        if value["rows"].items.isEmpty { Text(workText("dashboard.inbox.empty")) }
-        ForEach(value["rows"].items, id: \.id) { row in
-          Button { navigate("/comms/conversations/" + workSegment(row.id)) } label: {
-            VStack(alignment: .leading, spacing: 4) {
-              Text(row["customerLabel"].text.isEmpty ? workText("queue.unknownCustomer") : row["customerLabel"].text).font(.headline)
-              let message = row["latestMessage"]
-              if message == .null { Text(workText("dashboard.inbox.noMessages")) }
-              else {
-                Label(message["preview"].text.isEmpty ? row["provider"].text : message["preview"].text,
-                  systemImage: message["kind"].text == "inbound" ? "arrow.down.left" : "arrow.up.right").lineLimit(2)
-              }
-              if let at = workDate(row["oldestNeedsReplyAt"].text) {
-                Text(workText("dashboard.inbox.waiting", ["date": at.formatted()])).font(.caption)
-              }
-            }
-          }
-        }
-        WorkPager(page: value["page"].count, count: value["pageCount"].count) { update(["inboxPage":String($0)]) }
+      if let value = sectionData("queue") {
+        queueContent(value)
+      } else {
+        WorkRead(api: api, path: scope("/api/v1/comms/overview/queue", ["tab":tab,"page":String(route.page("inboxPage"))]),
+          errorKey: "dashboard.inbox.error") { value in queueContent(value) }
       }
       Button(workText("dashboard.inbox.viewAll")) {
         navigate(WorkRoute("/comms/inbox").updating(["team":team, "view":tab == "open" ? "all" : tab]))
       }
     }
     Section(workText("dashboard.members.title")) {
-      WorkRead(api: api, path: scope("/api/v1/comms/overview/team"), errorKey: "dashboard.members.error") { value in
-        WorkRead(api: api, path: "/api/v1/identity/presence", errorKey: "dashboard.members.error") { presence in
-          WorkMembers(members: value["members"].items, presence: presence["users"].items, route: route, team: team, navigate: navigate)
+      if let teamData = sectionData("team"), let presenceData = sectionData("presence") {
+        WorkMembers(members: teamData["members"].items, presence: presenceData["users"].items, route: route, team: team, navigate: navigate)
+      } else {
+        WorkRead(api: api, path: scope("/api/v1/comms/overview/team"), errorKey: "dashboard.members.error") { value in
+          WorkRead(api: api, path: "/api/v1/identity/presence", errorKey: "dashboard.members.error") { presence in
+            WorkMembers(members: value["members"].items, presence: presence["users"].items, route: route, team: team, navigate: navigate)
+          }
         }
       }
     }
@@ -103,28 +182,62 @@ private struct WorkDashboardCards: View {
       Picker(workText("dashboard.conversations.rangeLabel"), selection: Binding(get: { range }, set: { update(["range": $0]) })) {
         ForEach(["7","14","30"], id: \.self) { Text(workText("dashboard.conversations.range", ["count":$0])).tag($0) }
       }
-      WorkRead(api: api, path: scope("/api/v1/comms/overview/trend", ["days":range, "tz":TimeZone.current.identifier]), errorKey: "dashboard.conversations.error") { data in
-        ForEach(["opened","closed"], id: \.self) { key in
-          let current = data["totals"][key].count
-          let previous = data["previous"][key].count
-          let change = previous > 0 ? (Double(current - previous) / Double(previous)).formatted(.percent.precision(.fractionLength(1)).sign(strategy: .always())) : "—"
-          LabeledContent(workText("dashboard.conversations." + key), value: "\(current)  (\(change))")
+      if let data = sectionData("trend") {
+        trendContent(data)
+      } else {
+        WorkRead(api: api, path: scope("/api/v1/comms/overview/trend", ["days":range, "tz":TimeZone.current.identifier]), errorKey: "dashboard.conversations.error") { data in
+          trendContent(data)
         }
-        let kinds = ["opened", "closed"]
-        let days = data["days"].items
-        let label = workText("dashboard.conversations.chartLabel")
-        NessieTrendChart(label, series: kinds.map { kind in
-          NessieTrendSeries(workText("dashboard.conversations." + kind), tone: kind == "opened" ? .info : .success)
-        }, points: days.map { day in
-          NessieTrendPoint(day["date"].text, values: kinds.map { Double(day[$0].count) })
-        })
-        DisclosureGroup(label) {
-          ForEach(days, id: \.self) { day in
-            Text(day["date"].text).nessieText(.captionStrong)
-            ForEach(kinds, id: \.self) { kind in
-              LabeledContent(workText("dashboard.conversations." + kind), value: day[kind].count.formatted())
-            }
+      }
+    }
+  }
+
+  @ViewBuilder private func queueContent(_ value: ChatValue) -> some View {
+    Picker(workText("dashboard.inbox.tabsLabel"), selection: Binding(get: { tab }, set: { update(["tab":$0, "inboxPage":""]) })) {
+      ForEach(["open","assigned","unassigned"], id: \.self) { name in
+        Text(workText("dashboard.inbox.tabs." + name) + " (\(value["counts"][name].count))").tag(name)
+      }
+    }
+    if value["rows"].items.isEmpty { Text(workText("dashboard.inbox.empty")) }
+    ForEach(value["rows"].items, id: \.id) { row in
+      Button { navigate("/comms/conversations/" + workSegment(row.id)) } label: {
+        VStack(alignment: .leading, spacing: 4) {
+          Text(row["customerLabel"].text.isEmpty ? workText("queue.unknownCustomer") : row["customerLabel"].text).font(.headline)
+          let message = row["latestMessage"]
+          if message == .null { Text(workText("dashboard.inbox.noMessages")) }
+          else {
+            Label(message["preview"].text.isEmpty ? row["provider"].text : message["preview"].text,
+              systemImage: message["kind"].text == "inbound" ? "arrow.down.left" : "arrow.up.right").lineLimit(2)
           }
+          if let at = workDate(row["oldestNeedsReplyAt"].text) {
+            Text(workText("dashboard.inbox.waiting", ["date": at.formatted()])).font(.caption)
+          }
+        }
+      }
+    }
+    WorkPager(page: value["page"].count, count: value["pageCount"].count) { update(["inboxPage":String($0)]) }
+  }
+
+  @ViewBuilder private func trendContent(_ data: ChatValue) -> some View {
+    ForEach(["opened","closed"], id: \.self) { key in
+      let current = data["totals"][key].count
+      let previous = data["previous"][key].count
+      let change = previous > 0 ? (Double(current - previous) / Double(previous)).formatted(.percent.precision(.fractionLength(1)).sign(strategy: .always())) : "—"
+      LabeledContent(workText("dashboard.conversations." + key), value: "\(current)  (\(change))")
+    }
+    let kinds = ["opened", "closed"]
+    let days = data["days"].items
+    let label = workText("dashboard.conversations.chartLabel")
+    NessieTrendChart(label, series: kinds.map { kind in
+      NessieTrendSeries(workText("dashboard.conversations." + kind), tone: kind == "opened" ? .info : .success)
+    }, points: days.map { day in
+      NessieTrendPoint(day["date"].text, values: kinds.map { Double(day[$0].count) })
+    })
+    DisclosureGroup(label) {
+      ForEach(days, id: \.self) { day in
+        Text(day["date"].text).nessieText(.captionStrong)
+        ForEach(kinds, id: \.self) { kind in
+          LabeledContent(workText("dashboard.conversations." + kind), value: day[kind].count.formatted())
         }
       }
     }
