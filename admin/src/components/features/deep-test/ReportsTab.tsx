@@ -9,7 +9,7 @@ import { Dialog } from '../../shared/Dialog'
 import { EmptyState } from '../../shared/EmptyState'
 import { Select } from '../../shared/FormControls'
 import { FormField } from '../../shared/FormField'
-import type { DeepTestReport, ReviewPartKind } from './deep-test-model'
+import type { DeepTestReport, ReviewPartKind } from '../../../lib/deep-test-model'
 import { TrackPill, useDeepTestWords } from './deep-test-words'
 
 type ReportsTabProps = {
@@ -20,6 +20,9 @@ type ReportsTabProps = {
   onRequestReport?: (input: { format: 'html' | 'json' | 'markdown' | 'pdf'; track?: ReviewPartKind }) => Promise<void>
   reports: readonly DeepTestReport[]
 }
+
+/** The names of file formats, the same in every language. */
+const REPORT_FORMATS = { html: 'HTML', json: 'JSON', markdown: 'Markdown', pdf: 'PDF' }
 
 const formatBytes = (sizeBytes: number | null): string => {
   if (sizeBytes == null) return '—'
@@ -126,10 +129,7 @@ export const ReportsTab = ({
               onChange={(e) => setFormat(e.target.value as 'html' | 'json' | 'markdown' | 'pdf')}
               value={format}
             >
-              <option value="html">HTML</option>
-              <option value="json">JSON</option>
-              <option value="markdown">Markdown</option>
-              <option value="pdf">PDF</option>
+              {Object.entries(REPORT_FORMATS).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
             </Select>
           </FormField>
           <Button

@@ -5,7 +5,7 @@ import { Pill, type PillTone } from '../../primitives/Pill'
 import { DataTable } from '../../shared/DataTable'
 import { KeyValueList } from '../../shared/KeyValueList'
 import { Section } from '../../shared/PageBody'
-import type { AccessPerson, AccessPersonState, AgreementDocument, DeepTestAccess } from './deep-test-model'
+import type { AccessPerson, AccessPersonState, AgreementDocument, DeepTestAccess } from '../../../lib/deep-test-model'
 import { useDeepTestWords } from './deep-test-words'
 
 type DeepTestAccessTabProps = {

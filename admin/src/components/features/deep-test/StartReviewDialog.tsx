@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '../../primitives/Button'
 import { Dialog } from '../../shared/Dialog'
 import { FormActions, FormError } from '../../shared/FormActions'
-import type { ReviewLaunchConfig, ReviewPartKind } from './deep-test-model'
+import type { ReviewLaunchConfig, ReviewPartKind } from '../../../lib/deep-test-model'
 import {
   defaultTrackPickerValue,
   toReviewLaunchConfig,

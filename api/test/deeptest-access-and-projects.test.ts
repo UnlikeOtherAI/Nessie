@@ -10,15 +10,17 @@ import {
   type DeepTestServiceDeps,
 } from '../src/services/deeptest-access.js'
 import {
-  controlSecurityProjectReview,
   createSecurityProject,
   getSecurityProjectDetail,
-  listSecurityProjectReports,
   listSecurityProjects,
-  readSecurityProjectReport,
-  requestSecurityProjectReport,
   startSecurityReview,
 } from '../src/services/deeptest-projects.js'
+import {
+  controlSecurityProjectReview,
+  listSecurityProjectReports,
+  readSecurityProjectReport,
+  requestSecurityProjectReport,
+} from '../src/services/deeptest-reports.js'
 import { mapFindingAnnouncement } from '../src/services/deeptest-mapper.js'
 import {
   ensureSecurityFindingTicket,

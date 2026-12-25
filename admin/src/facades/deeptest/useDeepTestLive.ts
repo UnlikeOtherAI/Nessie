@@ -6,7 +6,7 @@ import type {
   Review,
   ReviewPart,
   ReviewPartKind,
-} from '../../components/features/deep-test/deep-test-model'
+} from '../../lib/deep-test-model'
 import { getBaseUrl } from '../../lib/api-client'
 import { deepTestKeys } from './keys'
 

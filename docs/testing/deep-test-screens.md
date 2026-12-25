@@ -40,7 +40,7 @@ decided.
 Routed pages are `admin/src/pages/DevDeepTestPage.tsx` and
 `SecurityProjectPage.tsx`. Components live in
 `admin/src/components/features/deep-test/` and take their data as props
-(`deep-test-model.ts` names the shapes).
+(`admin/src/lib/deep-test-model.ts` names the shapes).
 
 ## The example data
 

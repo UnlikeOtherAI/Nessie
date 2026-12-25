@@ -24,7 +24,7 @@ import {
   type Review,
   type ReviewPartKind,
   type SecurityProject,
-} from './deep-test-model'
+} from '../../../lib/deep-test-model'
 import { ReviewStatePill, SeverityPill, TrackPill, useDeepTestWords } from './deep-test-words'
 import { FindingsTable } from './FindingsTable'
 import { ReportsTab } from './ReportsTab'

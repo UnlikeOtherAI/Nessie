@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { Button } from '../../primitives/Button'
 import { DataTable } from '../../shared/DataTable'
-import { REVIEW_TRACKS, type FindingSummary, type ReviewPartKind } from './deep-test-model'
+import { REVIEW_TRACKS, type FindingSummary, type ReviewPartKind } from '../../../lib/deep-test-model'
 import { SeverityPill, TicketPill, TrackPill, useDeepTestWords } from './deep-test-words'
 
 type FindingsTableProps = {

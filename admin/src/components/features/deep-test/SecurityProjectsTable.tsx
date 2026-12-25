@@ -6,7 +6,7 @@ import { DataTable } from '../../shared/DataTable'
 import { ProjectAvatar } from '../../shared/ProjectAvatar'
 import {
   openFindingCount, reviewProgress, SEVERITIES, type SecurityProject,
-} from './deep-test-model'
+} from '../../../lib/deep-test-model'
 import { ReviewStatePill, useDeepTestWords } from './deep-test-words'
 
 type SecurityProjectsTableProps = {

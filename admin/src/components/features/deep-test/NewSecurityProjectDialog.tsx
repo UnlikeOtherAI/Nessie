@@ -16,7 +16,7 @@ import { ProjectAvatar } from '../../shared/ProjectAvatar'
 import { RecipientBar } from '../../shared/RecipientBar'
 import { StepHeading } from '../../shared/StepHeading'
 import { StepStrip } from '../../shared/StepStrip'
-import type { RepositoryHost, ReviewLaunchConfig, ReviewPartKind } from './deep-test-model'
+import type { RepositoryHost, ReviewLaunchConfig, ReviewPartKind } from '../../../lib/deep-test-model'
 import { useDeepTestWords } from './deep-test-words'
 import { defaultTrackPickerValue, toReviewLaunchConfig, TrackPicker, type TrackPickerValue } from './TrackPicker'
 

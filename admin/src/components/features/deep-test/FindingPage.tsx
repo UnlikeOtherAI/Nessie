@@ -12,7 +12,7 @@ import { ScreenHeader } from '../../shared/ScreenHeader'
 import { CodeExcerptView } from './CodeExcerptView'
 import { useHeaderMark } from './deep-test-header'
 import { DeepTestHelpRail } from './DeepTestHelpRail'
-import type { FindingDetail } from './deep-test-model'
+import type { FindingDetail } from '../../../lib/deep-test-model'
 import { SeverityPill, useDeepTestWords } from './deep-test-words'
 import { FindingTicket } from './FindingsTable'
 

@@ -11,7 +11,7 @@ import { DeepTestWelcome } from '../../src/components/features/deep-test/DeepTes
 import {
   hasDeepTestAccess, type Agreement, type DeepTestAccess, type IdentityCheck, type IdentityRefusal, type Review,
   type SecurityProject,
-} from '../../src/components/features/deep-test/deep-test-model'
+} from '../../src/lib/deep-test-model'
 import { FindingPage } from '../../src/components/features/deep-test/FindingPage'
 import {
   NEW_PROJECT_STEPS, NewSecurityProjectDialog,

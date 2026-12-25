@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Checkbox } from '../../primitives/Checkbox'
 import { Input, Select } from '../../shared/FormControls'
 import { FormField } from '../../shared/FormField'
-import { REVIEW_TRACKS, type ReviewPartKind } from './deep-test-model'
+import { REVIEW_TRACKS, type ReviewPartKind } from '../../../lib/deep-test-model'
 
 export type TrackPickerValue = {
   changedSince: string
@@ -139,7 +139,6 @@ export const TrackPicker = ({
                 disabled={disabled}
                 mono
                 onChange={(e) => onChange({ ...value, decepticonApproveRoe: e.target.value })}
-                placeholder="64-char SHA-256"
                 value={value.decepticonApproveRoe}
               />
             </FormField>
@@ -164,7 +163,6 @@ export const TrackPicker = ({
               disabled={disabled}
               mono
               onChange={(e) => onChange({ ...value, changedSince: e.target.value })}
-              placeholder="main"
               value={value.changedSince}
             />
           </FormField>

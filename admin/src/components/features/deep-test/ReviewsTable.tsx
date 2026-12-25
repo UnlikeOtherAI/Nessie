@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../shared/DataTable'
-import type { Review } from './deep-test-model'
+import type { Review } from '../../../lib/deep-test-model'
 import { ReviewStatePill, TrackPill, useDeepTestWords } from './deep-test-words'
 
 /** Every review of the project's repository, newest first: when, tracks, code revision, and result. */

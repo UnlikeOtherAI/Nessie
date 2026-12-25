@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Pill, type PillTone } from '../../primitives/Pill'
 import type {
   Confidence, IdentityRefusal, RepositoryHost, ReviewPartKind, ReviewState, Severity, TicketProgress,
-} from './deep-test-model'
+} from '../../../lib/deep-test-model'
 
 const SEVERITY_TONE: Record<Severity, PillTone> = {
   critical: 'danger', high: 'warning', low: 'muted', medium: 'info',

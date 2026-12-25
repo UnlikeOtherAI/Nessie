@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 
 import { Button } from '../../primitives/Button'
 import { Card } from '../../shared/Card'
-import { partProgress, reviewProgress, type Review, type ReviewPartKind } from './deep-test-model'
+import { partProgress, reviewProgress, type Review, type ReviewPartKind } from '../../../lib/deep-test-model'
 import { ReviewStatePill, TrackPill, useDeepTestWords } from './deep-test-words'
 
 type ReviewProgressProps = {

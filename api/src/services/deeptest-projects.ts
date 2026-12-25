@@ -465,10 +465,3 @@ export const startSecurityReview = async (
     options,
   )
 }
-
-export {
-  controlSecurityProjectReview,
-  listSecurityProjectReports,
-  readSecurityProjectReport,
-  requestSecurityProjectReport,
-} from './deeptest-reports.js'
