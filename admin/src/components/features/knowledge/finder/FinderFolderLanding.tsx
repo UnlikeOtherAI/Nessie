@@ -5,7 +5,7 @@ import type { UploadTarget } from './useUploadQueue'
 import { FinderScopeReadState } from './FinderScopeReadState'
 
 export const FinderFolderLanding = ({
-  onCreateWireframe, pendingQuery,
+  onCreateWebsite, onCreateWireframe, pendingQuery,
   canWrite, empty, folderName, target, uploads, onCreateFolder, onCreateDocument, onCreateSpreadsheet,
 }: {
   canWrite: boolean
@@ -14,7 +14,7 @@ export const FinderFolderLanding = ({
   target: UploadTarget
   uploads: FinderUploads
   pendingQuery?: { isLoading: boolean; isError: boolean; refetch: () => unknown }
-} & Pick<FinderFolderWelcomeProps, 'onCreateFolder' | 'onCreateDocument' | 'onCreateSpreadsheet' | 'onCreateWireframe'>) => {
+} & Pick<FinderFolderWelcomeProps, 'onCreateFolder' | 'onCreateDocument' | 'onCreateSpreadsheet' | 'onCreateWebsite' | 'onCreateWireframe'>) => {
   const { columnProps } = useColumnFileDrop({
     canWrite, columnTitle: folderName, enqueue: uploads.queue.enqueue,
     onRefused: uploads.notice, target, titleOf: () => undefined,
@@ -25,7 +25,7 @@ export const FinderFolderLanding = ({
       data-testid="finder-folder-landing">
       <FinderFolderWelcome dropActive={columnProps.fileDropActive} dropCount={columnProps.fileDropCount}
         empty={empty} folderName={folderName}
-        onCreateWireframe={onCreateWireframe}
+        onCreateWebsite={onCreateWebsite} onCreateWireframe={onCreateWireframe}
         onCreateFolder={onCreateFolder} onCreateDocument={onCreateDocument} onCreateSpreadsheet={onCreateSpreadsheet}
         onUpload={canWrite ? () => uploads.openPicker(target) : undefined} />
     </div>

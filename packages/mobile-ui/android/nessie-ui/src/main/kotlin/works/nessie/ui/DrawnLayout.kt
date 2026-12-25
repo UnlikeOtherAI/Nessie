@@ -39,10 +39,21 @@ internal class DrawnLayout(private val ruler: DrawnRuler) {
     /** How narrow a row may make this box: what is in it counts, not the width the box asks for. */
     fun narrowed(place: DrawnPlace): Float = content(place, true) + place.chrome(null).across
 
+    /** How narrow a grid may make this box: a least width of its own counts, and what hides its overflow has none. */
+    fun least(place: DrawnPlace): Float {
+        if (place.across(place.box.width, null) != null) return wanted(place, true)
+        place.across(place.box.minWidth, null)?.let { return it }
+        return if (place.box.clips) 0f else wanted(place, true)
+    }
+
+    /** A picture that is a part of what is around it, or no wider than that, never makes it wider. */
+    private fun yields(box: DrawnBox): Boolean =
+        listOfNotNull(box.width, box.maxWidth).any { it.value(null) == null }
+
     private fun content(place: DrawnPlace, narrow: Boolean): Float {
         val box = place.box
         if (place.isLeaf) {
-            if (box.runs == null) return natural(place)?.width ?: 0f
+            if (box.runs == null) return if (narrow && yields(box)) 0f else natural(place)?.width ?: 0f
             return if (narrow && !box.single) ruler.longestWord(box) else ruler.words(box, null).size.width
         }
         if (box.layout == DrawnFlow.Grid) return gridWanted(place, narrow)
@@ -127,7 +138,7 @@ internal class DrawnLayout(private val ruler: DrawnRuler) {
             used = when (place.box.layout) {
                 DrawnFlow.Row -> row(place, inner, room, least)
                 DrawnFlow.Column -> column(place, inner, room, least)
-                DrawnFlow.Grid -> grid(place, inner, room)
+                DrawnFlow.Grid -> grid(place, inner, room, least)
                 DrawnFlow.Line -> line(place, inner)
                 else -> block(place, inner, room)
             }

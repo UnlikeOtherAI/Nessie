@@ -36,6 +36,8 @@ private const val LARGEST_FILE = 8 * 1024 * 1024
 class NessieVectorDocument private constructor(
     val size: Size, val title: String, val isComplete: Boolean, internal val box: Rect,
     internal val items: List<VectorItem>,
+    /** How the page asks to stand in a frame of another shape. */
+    internal val ratio: String?,
 ) {
     companion object {
         /** Null when the bytes are not an SVG drawing with a page to draw on. */
@@ -60,7 +62,8 @@ class NessieVectorDocument private constructor(
                 Size(width, height)
             }
             val named = root.elements.firstOrNull { it.name == "title" }?.words ?: root.attributes["aria-label"]
-            return NessieVectorDocument(size, named.orEmpty().trim(), builder.isComplete, page, items)
+            val ratio = root.attributes["preserveAspectRatio"]
+            return NessieVectorDocument(size, named.orEmpty().trim(), builder.isComplete, page, items, ratio)
         }
     }
 }

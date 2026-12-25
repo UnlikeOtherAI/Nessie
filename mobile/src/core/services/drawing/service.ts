@@ -1,18 +1,29 @@
 import type { ChatModule } from '../../../../modules/nessie-chat/platform'
 import type { HtmlPage, HtmlRequest } from './html-file'
-import type { WireframePlayer } from './wireframe'
+import type { DraftFile, WireframePlayer } from './wireframe'
+
+type StartDesign = {
+  action: 'startDesign'
+  kind: 'website' | 'wireframe'
+  /** What it is for, and what the person calls it. Without either it has the `title` of its kind. */
+  brief: string
+  name: string
+  title: string
+  home: string
+  language: string
+}
 
 /**
  * Pages made elsewhere, read here and drawn by the native screens. Swift and Kotlin send one request at a time over
  * the app's own module and get one reply; nothing in a page is run and nothing it names is fetched.
  */
 type Request = { screen: string } & (
-  | { action: 'openWireframe'; body: string; siblings: string[]; path?: string; close: string }
+  | { action: 'openWireframe'; body: string; siblings: string[]; path?: string; close: string; draft?: DraftFile[] }
   | ({ action: 'openHtml' } & HtmlRequest)
   | { action: 'giveTexts'; texts: Record<string, string | null> }
   | { action: 'act'; name: string }
   | { action: 'answer'; name: string; value: string }
-  | { action: 'startWireframe'; title: string; home: string; about: string; footer: string }
+  | StartDesign
   | { action: 'leave' }
 )
 
@@ -31,13 +42,17 @@ export class DrawingService {
           player = new WireframePlayer(request.close)
           this.players.set(request.screen, player)
         }
-        return player.open(request.body, request.siblings, request.path)
+        const { body, draft, path, siblings } = request
+        return draft ? player.follow(body, siblings, draft, path) : player.open(body, siblings, path)
       }
-      case 'startWireframe': {
-        // A new wireframe is not empty: it opens with two pages that lead to each other, as on the web.
+      case 'startDesign': {
+        // The page a design starts from, and its name: the web's own.
+        const { designName, starterWebsite } = await import('@nessie/schemas/design-starter')
+        const { brief, home, kind, language, name } = request
+        const title = (name.trim() || designName(brief) || request.title).replace(/[\\/]/g, '-')
+        if (kind === 'website') return { title, body: starterWebsite({ language, title }) }
         const { starterWireframe } = await import('@nessie/schemas/wireframe-starter')
-        const { title, home, about, footer } = request
-        return { body: JSON.stringify(starterWireframe({ title, home, about, footer })) }
+        return { title, body: JSON.stringify(starterWireframe({ home, title })) }
       }
       case 'openHtml': {
         const { HtmlPage } = await import('./html-file')

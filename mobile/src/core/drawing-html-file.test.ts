@@ -62,8 +62,8 @@ test('nothing active and nothing from outside the space is drawn or asked for', 
   const { wants, document } = new HtmlPage().open(request(`
     <link rel="stylesheet" href="https://example.com/a.css"><base href="https://example.com/">
     <style>p { background: url(https://example.com/a.png) }</style>
-    <script>document.write('no')</script><iframe src="about us.html">no</iframe><form><input value="no"></form>
-    <p onclick="no()">Yes</p><a href="https://example.com">Away</a>`))
+    <script>document.write('no')</script><iframe src="about us.html">no</iframe>
+    <img src="https://example.com/newsletter-stock/food/hero-2.png"><p onclick="no()">Yes</p><a href="https://example.com">Away</a>`))
   assert.deepEqual(wants, [])
   assert.equal(words(document!.root), 'Yes|Away')
   assert.equal(JSON.stringify(document).includes('example.com'), false)
@@ -107,4 +107,36 @@ test('details open and close, and stay so when the room changes', () => {
   assert.match(words(page.act(summary.action)!.document!.root), /Inside/)
   assert.match(words(page.open(request(source, { width: 800 })).document!.root), /Inside/)
   assert.doesNotMatch(words(page.act(summary.action)!.document!.root), /Inside/)
+})
+
+test('a designed page uses the stock pictures Nessie hosts, by name and from nowhere else', () => {
+  const at = (origin: string) => `${origin}/newsletter-stock/food/hero-2.jpg`
+  const { document } = new HtmlPage().open(request(
+    `<style>section { background: url(${at('https://app.example')}) }</style><section>Bread</section>
+    <img src="${at('https://other.example')}" alt="Bread">`))
+  const keys = all(document!.root).flatMap(box => box.picture ? [box.picture.key] : [])
+  assert.deepEqual([...new Set(keys)], ['nessie-stock:food/hero-2'])
+  assert.equal(JSON.stringify(document).includes('example'), false)
+})
+
+test('a site of several pages in one file shows the one a link leads to', () => {
+  const page = new HtmlPage()
+  const { document } = page.open(request(`<style>
+    body:not(:has(.page:target, .page :target)) .page ~ .page { display: none }
+    body:has(.page:target, .page :target) .page:not(:target, :has(:target)) { display: none }
+    </style><nav><a href="#menu">Menu</a></nav><main class="page" id="home">Welcome</main>
+    <main class="page" id="menu">Prices</main>`))
+  assert.match(words(document!.root), /Welcome/)
+  assert.doesNotMatch(words(document!.root), /Prices/)
+  const turn = page.act('at:menu')
+  assert.ok(turn?.reach)
+  assert.match(words(turn!.document!.root), /Prices/)
+  assert.doesNotMatch(words(turn!.document!.root), /Welcome/)
+})
+
+test('the page says of itself that nothing stands on it yet', () => {
+  const blank = '<!DOCTYPE html><html lang="en"><head><title>Bakery</title><style>body{margin:0}</style></head><body>\n</body></html>'
+  assert.equal(new HtmlPage().open(request(blank)).blank, true)
+  assert.equal(new HtmlPage().open(request(blank.replace('\n', '<p>Bread</p>'))).blank, undefined)
+  assert.equal(new HtmlPage().open(request(blank.replace('\n', '<img src="img/photo.png">'))).blank, undefined)
 })

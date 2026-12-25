@@ -1,11 +1,12 @@
 import { pipeline, Readable } from 'node:stream'
+import { text } from 'node:stream/consumers'
 import type { Attachment } from '@prisma/client'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { byteCounter, fileContentDisposition, recordStorageTransferUsage } from '@nessie/runtime'
 import { DOCUMENT_PUBLIC_LINK_PATHS, SharedDocumentViewSchema } from '@nessie/schemas'
 import {
-  documentPublicAdminOrigin, isPublicDocumentImage, projectSharedMarkdown, resolveDocumentPublicLink,
-  sharedDocumentBrand,
+  documentPublicAdminOrigin, findSharedPageFile, isPublicDocumentImage, pageNamesFile, projectSharedMarkdown,
+  resolveDocumentPublicLink, sharedDocumentBrand,
 } from '@nessie/team-admin/document-public-links'
 import { z } from 'zod'
 import { resolveAgentMailReadiness } from '@nessie/agent-mail'
@@ -26,6 +27,7 @@ const paths = DOCUMENT_PUBLIC_LINK_PATHS
 const gone = (reply: FastifyReply) => reply.code(404).send()
 const attachmentIdSchema = z.string().uuid()
 const viewQuerySchema = z.object({ host: z.string().max(260) })
+const fileQuerySchema = z.object({ address: z.string().min(1).max(1000) })
 
 /** Accept the browser's host field, with an optional port and no URL syntax. */
 const parseSharedDocumentHost = (host: string) => {
@@ -154,6 +156,10 @@ export const registerSharedDocumentRoutes = (
     }
     if (!link.attachment || !link.view.mime) return gone(reply)
     const { viewer } = link.view
+    // The page is drawn by the shared document's own screen, in a sealed frame. This address never shows it.
+    if (viewer === 'html') {
+      return sendFile(link, link.attachment, 'text/plain; charset=utf-8', 'inline', false, request, reply, startedAt)
+    }
     return sendFile(link, link.attachment, link.view.mime, viewer === 'download' ? 'attachment' : 'inline',
       viewer === 'video' || viewer === 'audio', request, reply, startedAt)
   }))
@@ -170,6 +176,19 @@ export const registerSharedDocumentRoutes = (
       })
       if (!attachment || !isPublicDocumentImage(attachment.mime)) return gone(reply)
       return sendFile(link, attachment, attachment.mime, 'inline', false, request, reply, startedAt)
+    }),
+  )
+
+  app.get<PublicParams>(
+    `${paths.api(':token')}/files`, publicRoute, serve(async (link, request, reply, startedAt) => {
+      const query = fileQuerySchema.safeParse(request.query)
+      if (link.download || !query.success || link.view.viewer !== 'html' || !link.attachment) return gone(reply)
+      const { address } = query.data
+      const page = await fileService.openStream(link.attachment.id, link.organization.id)
+      if (!page || !pageNamesFile(await text(page.stream), address)) return gone(reply)
+      const file = await findSharedPageFile(prisma, link.page, address)
+      if (!file) return gone(reply)
+      return sendFile(link, file.attachment, file.mime, 'attachment', false, request, reply, startedAt)
     }),
   )
 

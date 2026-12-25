@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
@@ -20,6 +20,9 @@ import { formatBytes } from '../lib/format-bytes'
 import { writeOrganizationStyle } from '../lib/organization-theme-style'
 import { teamDirectoryImageUrl } from '../lib/team-avatar'
 import { DEFAULT_THEME } from '../providers/theme-resolution'
+
+const SharedWebPage = lazy(() => import('../components/features/knowledge/html/SharedWebPage')
+  .then((module) => ({ default: module.SharedWebPage })))
 
 const renderSharedLink = ({ href, children }: { href?: string; children: ReactNode }) => {
   if (!href || !/^https?:\/\//i.test(href) || !URL.canParse(href)) return children
@@ -115,8 +118,8 @@ const SharedDocument = ({ token }: { token: string }) => {
   const query = useSharedDocumentView(token)
   const view = query.data
   const viewer = view?.viewer
-  const content = useSharedDocumentContent(token, viewer === 'markdown' || viewer === 'pdf' || viewer === 'image'
-    ? viewer : null)
+  const content = useSharedDocumentContent(token, viewer === 'markdown' || viewer === 'html' || viewer === 'pdf'
+    || viewer === 'image' ? viewer : null)
   const [mediaFailure, setMediaFailure] = useState<{ error: unknown } | null>(null)
   const error = query.error ?? host.error ?? content.error ?? mediaFailure?.error
   const missing = sharedDocumentIsMissing(query.error) || sharedDocumentIsMissing(content.error)
@@ -130,7 +133,8 @@ const SharedDocument = ({ token }: { token: string }) => {
       void query.refetch()
     }
   }
-  const waiting = !view || host.isLoading
+  const webPage = viewer === 'html' && typeof content.data === 'string' ? content.data : null
+  const waiting = !view || host.isLoading || (viewer === 'html' && webPage === null)
   const org = !waiting && !error && host.data?.kind ? host.data.organisation : null
   const name = org ? org.name : view?.organizationName
   const logoPath = DOCUMENT_PUBLIC_LINK_PATHS.logo(token)
@@ -145,22 +149,27 @@ const SharedDocument = ({ token }: { token: string }) => {
     root.dataset.appearance = 'ready'
   }, [palette])
   const title = missing ? t('publicLinks.unavailable') : error ? t('publicLinks.temporaryFailure')
-    : view?.downloadAccess === 'email' ? t('downloads.privateFile') : view?.title ?? t('publicLinks.loading')
+    : view?.downloadAccess === 'email' ? t('downloads.privateFile')
+    : viewer === 'html' ? view!.title.replace(/\.html?$/i, '') : view?.title ?? t('publicLinks.loading')
   useEffect(() => { document.title = title }, [title])
   const wide = !error && (viewer === 'pdf' || viewer === 'image' || viewer === 'video')
   const path = sharedDocumentContentPath(token)
+  const from = (size: 28 | 44) => name ? <>
+    {logo ? <IdentityTile fit="contain" imageUrl={logo} label={name}
+      fallback={{ kind: 'initials', text: name.slice(0, 1) }} size={size} /> : null}
+    <span className={size === 44 ? 'text-base font-semibold' : 'text-sm font-semibold'}>{name}</span>
+  </> : null
   return <main className="h-dvh overflow-y-auto bg-[color:var(--main)] text-[color:var(--tx)]">
     <meta name="robots" content="noindex" />
     <meta name="referrer" content="no-referrer" />
     {error ? <SharedDocumentFailure retry={missing ? undefined : retry} />
+      : !waiting && webPage !== null ? <Suspense fallback={<SharedDocumentLoading />}>
+        <SharedWebPage from={from(28)} source={webPage} title={title} token={token} />
+      </Suspense>
       : <div className={`mx-auto w-full px-[var(--page-gutter)] ${wide ? 'max-w-5xl' : 'max-w-2xl'}`}>
         {waiting ? <div className="py-8 sm:py-12"><SharedDocumentLoading /></div>
           : <div className="py-8 sm:py-12">
-            {name ? <header className="mb-6 flex items-center gap-3">
-              {logo ? <IdentityTile fit="contain" imageUrl={logo} label={name}
-                fallback={{ kind: 'initials', text: name.slice(0, 1) }} size={44} /> : null}
-              <span className="text-base font-semibold">{name}</span>
-            </header> : null}
+            {name ? <header className="mb-6 flex items-center gap-3">{from(44)}</header> : null}
             <h1 className="mb-6 break-words border-b border-[color:var(--sep)] pb-4 text-2xl font-semibold sm:text-4xl">
               {title}
             </h1>
@@ -169,8 +178,8 @@ const SharedDocument = ({ token }: { token: string }) => {
               : viewer === 'audio' || viewer === 'video'
                 ? <SharedMedia kind={viewer} path={path} title={view.title}
                     fail={error => setMediaFailure({ error })} />
-                : typeof content.data === 'string' ? <SharedMarkdown token={token} text={content.data} />
-                  : content.data && (viewer === 'pdf' || viewer === 'image')
+                : viewer === 'markdown' && typeof content.data === 'string' ? <SharedMarkdown token={token} text={content.data} />
+                  : content.data instanceof Blob && (viewer === 'pdf' || viewer === 'image')
                     ? <SharedFilePreview blob={content.data} kind={viewer} title={view.title} />
                     : <SharedDocumentLoading />}
           </div>}

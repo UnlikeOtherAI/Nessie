@@ -2,6 +2,8 @@ import { useAuthSession } from '../../providers/auth-session-context'
 import { useRef, useState, type RefObject } from 'react'
 import { Icon } from '../../components/primitives/icons'
 import { Popover } from '../../components/overlays/Popover'
+import { NEW_WEBSITE_PATH } from '../../navigation/knowledge-document-path'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { RailTooltip } from './RailTooltip'
 import { useTransientMenu } from './TransientMenuContext'
 import { useTranslation } from 'react-i18next'
@@ -42,6 +44,7 @@ const CreateMenuPopover = ({
 }: CreateMenuPopoverProps) => {
   const { t } = useTranslation('shell')
   const { me } = useAuthSession()
+  const openRoute = useOpenRoute()
   const allowed = me?.context.allowedSections
   const canCreateProject = allowed?.includes('projects') !== false && me?.context.standing !== 'guest'
   const select = (action: () => void) => {
@@ -99,6 +102,17 @@ const CreateMenuPopover = ({
           <span className="block text-xs text-[color:var(--tx3)]">{t('create.projectDescription')}</span>
         </span>
       </button>}
+      {me?.context.standing !== 'guest' ? (
+        <button className={actionRowClassName} onClick={() => select(() => void openRoute(NEW_WEBSITE_PATH))} type="button">
+          <span className="create-menu-icon create-menu-icon-website" aria-hidden="true">
+            <Icon name="penTool" size="md" />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-sm font-semibold text-[color:var(--tx)]">{t('create.website')}</span>
+            <span className="block text-xs text-[color:var(--tx3)]">{t('create.websiteDescription')}</span>
+          </span>
+        </button>
+      ) : null}
       {allowed?.includes('admin') !== false && <button className={actionRowClassName} onClick={() => select(onCreateAgent)} type="button">
         <span className="create-menu-icon create-menu-icon-agent" aria-hidden="true">
           <Icon name="bot" size="md" />

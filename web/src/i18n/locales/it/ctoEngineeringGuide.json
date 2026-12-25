@@ -90,6 +90,7 @@
     "text": [
       "Apri <dev>Dev → Preferenze modello</dev> per decidere quali modelli e livelli di impegno gestiscono pianificazione, implementazione, correzioni rapide e revisioni indipendenti sui computer collegati.",
       "Abbinare una famiglia di modelli per scrivere codice con una famiglia diversa per la revisione avversariale individua punti ciechi che un singolo modello non vede. Aggiorna le preferenze ogni volta che compaiono nuovi modelli sui tuoi computer — o modificale direttamente da MCP.",
+      "Per impostazione predefinita, un agente CTO chiede un revisore indipendente per una modifica piccola e facile da annullare. Ne chiede due, di famiglie di modelli diverse, quando una modifica riguarda l’accesso, le autorizzazioni, la fatturazione, i segreti o i dati salvati, o quando il rischio non è chiaro. Le tue regole di revisione hanno sempre la precedenza.",
       "Una revisione si ferma dopo tre giri, a meno che il tuo progetto non fissi un altro limite. Se resta un problema grave, l'agente te lo presenta con una raccomandazione invece di iniziare un altro giro."
     ]
   },

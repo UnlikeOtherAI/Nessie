@@ -507,6 +507,7 @@ export * from './personal-sms-scope.js'
 
 export * from './telephone-sms-admission.js'
 
+export { isEmptyWebPage, webPageDraw } from './web-page-draw.js'
 export { WIREFRAME_DESIGNER_BLUEPRINT, WIREFRAME_DESIGNER_SLUG } from './wireframe-designer.js'
 export { ensureWireframeConversation, isWireframeConversation } from './wireframe-conversation.js'
 

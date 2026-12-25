@@ -11,6 +11,8 @@ export class HtmlElement {
   readonly attributes = new Map<string, string>()
   children: HtmlNode[] = []
   parent: HtmlElement | null = null
+  /** The place on the page that its address leads to. */
+  isTarget = false
   private names: { of: string; list: string[] } | null = null
 
   /** `key` names the element for as long as the document lives. */

@@ -30,4 +30,5 @@ export async function readHtmlDraft(apiUrl, pageId, token, readHead) {
   throw new Error('The HTML draft kept changing while it was read')
 }
 
-export const interactiveSwitch = page => page.getByRole('switch', { name: 'Interactive preview' })
+/** Turns the page into the working thing, scripts and all, and back. */
+export const tryButton = page => page.getByTestId('html-try')

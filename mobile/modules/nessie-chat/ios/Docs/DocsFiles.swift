@@ -109,10 +109,18 @@ extension DocsAPI {
     return try Data(contentsOf: url)
   }
 
-  static func uploadFile(_ api: ChatAPI, spaceID: String, parentID: String?, file: DocsPickedFile) async throws {
-    var path = "/api/v1/knowledge/spaces/" + ClientsLink.segment(spaceID) + "/files"
-    if let parentID { path += "?parentPageId=" + ClientsLink.segment(parentID) }
-    _ = try await api.upload(file.bytes(), name: file.name, mime: file.mime, path: path)
+  static func filesPath(spaceID: String, parentID: String?) -> String {
+    let path = "/api/v1/knowledge/spaces/" + ClientsLink.segment(spaceID) + "/files"
+    return parentID.map { path + "?parentPageId=" + ClientsLink.segment($0) } ?? path
+  }
+
+  @discardableResult
+  static func uploadFile(_ api: ChatAPI, spaceID: String, parentID: String?, file: DocsPickedFile) async throws
+    -> DocsPage {
+    let made = try await api.upload(
+      file.bytes(), name: file.name, mime: file.mime, path: filesPath(spaceID: spaceID, parentID: parentID))
+    guard let page = DocsPage(made) else { throw ChatFailure(message: docsText("error.actionFailed")) }
+    return page
   }
 
   /// A new version of a file, refused when somebody else added one since this one was read. An editor names the

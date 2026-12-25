@@ -90,6 +90,7 @@
     "text": [
       "Obre <dev>Dev → Preferències de models</dev> per decidir quins models i nivells d'esforç s'encarreguen de la planificació, la implementació, les correccions ràpides i les revisions independents als ordinadors connectats.",
       "Combinar una família de models per escriure codi amb una altra família per a la revisió crítica detecta punts cecs que un sol model no veu. Actualitza les preferències quan apareguin nous models als ordinadors — o ajusta-les directament des d'MCP.",
+      "Per defecte, un agent CTO demana un revisor independent per a un canvi petit i fàcil de desfer. En demana dos, de famílies de models diferents, quan el canvi afecta l’inici de sessió, els permisos, la facturació, els secrets o les dades desades, o quan el risc no és clar. Les vostres regles de revisió sempre tenen prioritat.",
       "Una revisió s'atura després de tres rondes, tret que el teu projecte fixi un altre límit. Si queda un problema greu, l'agent te'l presenta amb una recomanació en lloc de començar una altra ronda."
     ]
   },

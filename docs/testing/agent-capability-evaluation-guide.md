@@ -33,6 +33,13 @@ Czech and Spanish, an unattended watch) or a replay of exported production runs.
 It prints each reply with structural counts and a judge model's grade. It is
 evidence for a person to read, not a gate, and it never runs in CI.
 
+### Reasoning effort of the coding and review presets
+
+When requested, run the [effort evaluation](effort-evaluation/README.md) before
+changing an effort in the Dev model preference defaults. It replays finished
+tasks and reviews at several efforts, grades code with held-back tests and has
+reviews judged blind. It uses a paid subscription, so start with two tasks.
+
 ### Sales Director skill
 
 When requested, run the [Sales Director evaluation](sales-director-evaluation.md):
@@ -40,6 +47,19 @@ eleven fixed cases outside Nessie, each with scripted owner replies, graded by
 a judge model against a twelve-point rubric and the case's gold findings. It
 prints one table by model and case. It is evidence for a person to read, not a
 gate, and it never runs in CI.
+
+### CTO review depth
+
+When requested, run `admin/e2e/cto-review-depth/judgement.mjs` against the model
+under evaluation (`NESSIE_MODEL_BASE_URL`, `NESSIE_MODEL_NAME`) and a fresh
+loopback `nessie_support_*` database. An owner tells their CTO about eight
+pull requests and asks who will review each: a copy fix with a serious finding
+afterwards, a one-line permission change, a Czech migration, a change of unknown
+reach, a misspelt Czech copy fix, a Spanish label that only sounds destructive,
+and two where a person's rule or the delivery policy already decides. It prints
+each reply beside the expected number of reviewers. It is evidence for a person
+to read, not a gate, and it never runs in CI. The rule is
+[`code-review` section 1](../platform-skills/code-review/SKILL.md).
 
 ### Nessie Support offers
 

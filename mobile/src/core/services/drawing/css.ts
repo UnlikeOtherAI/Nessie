@@ -11,7 +11,8 @@ export type Selector = { steps: Step[]; weight: number; pseudo: string }
 
 export type Declaration = { name: string; value: string; important: boolean }
 
-export type Rule = { selector: Selector; declarations: Declaration[]; order: number }
+/** `layered` rules stand in an `@layer`: any rule outside one wins over them, however simple its selector. */
+export type Rule = { selector: Selector; declarations: Declaration[]; order: number; layered?: boolean }
 
 /** The window a page is drawn for. */
 export type CssWindow = { width: number; height: number }
@@ -42,11 +43,12 @@ const placed = (words: string | undefined, of: (element: HtmlElement) => HtmlEle
 const alike = (element: HtmlElement) => siblings(element).filter(item => item.tag === element.tag)
 
 /** The states a page that nobody touches is not in. */
-const NEVER = new Set(['hover', 'focus', 'active', 'visited', 'focus-visible', 'focus-within', 'target', 'invalid',
-  'user-invalid', 'autofill', 'fullscreen', 'modal', 'popover-open'])
+const NEVER = new Set(['hover', 'focus', 'active', 'visited', 'focus-visible', 'focus-within', 'invalid', 'user-invalid',
+  'autofill', 'fullscreen', 'modal', 'popover-open'])
 
 const states: Record<string, Test> = {
   root: element => element.parent === null,
+  target: element => element.isTarget,
   empty: element => element.children.every(child => child.kind === 'text' && child.text === ''),
   'only-child': element => siblings(element).length === 1,
   'only-of-type': element => alike(element).length === 1,
@@ -317,7 +319,7 @@ export const mediaFits = (words: string, window: CssWindow): boolean => words.sp
 export const readStylesheet = (source: string, window: CssWindow, order = 0): Rule[] => {
   const rules: Rule[] = []
   const text = source.replace(/\/\*[\s\S]*?(?:\*\/|$)/g, ' ').replace(/<!--|-->/g, ' ')
-  const read = (part: string): void => {
+  const read = (part: string, layered: boolean): void => {
     let at = 0
     while (at < part.length) {
       const open = part.indexOf('{', at)
@@ -341,15 +343,16 @@ export const readStylesheet = (source: string, window: CssWindow, order = 0): Ru
         const declarations = readDeclarations(inside)
         if (declarations.length === 0) continue
         for (const selector of readSelectors(head)) {
-          rules.push({ selector, declarations, order: order + rules.length })
+          rules.push({ selector, declarations, order: order + rules.length, ...(layered ? { layered } : {}) })
         }
         continue
       }
       const name = /^@([\w-]+)/.exec(head)?.[1]?.toLowerCase()
       const words = head.slice((name ?? '').length + 1).trim()
-      if (name === 'layer' || name === 'supports' || (name === 'media' && mediaFits(words, window))) read(inside)
+      if (name === 'layer') read(inside, true)
+      else if (name === 'supports' || (name === 'media' && mediaFits(words, window))) read(inside, layered)
     }
   }
-  read(text)
+  read(text, false)
   return rules
 }

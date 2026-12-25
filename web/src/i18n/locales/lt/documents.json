@@ -1,5 +1,5 @@
 {
-  "intro": "Dokumentai — tai vieta, kur jūsų komanda laiko tai, ką užrašo: planus, pastabas, spreadsheets, maketus ir kiekvieną įkeltą failą. Žmonės ir agentai dirba tuose pačiuose dokumentuose, pagal tas pačias prieigos taisykles, ir kiekvienas pakeitimas išsaugomas kaip versija, prie kurios galite grįžti.",
+  "intro": "Dokumentai — tai vieta, kur jūsų komanda laiko tai, ką užrašo: planus, pastabas, spreadsheets, svetaines, maketus ir kiekvieną įkeltą failą. Žmonės ir agentai dirba tuose pačiuose dokumentuose, pagal tas pačias prieigos taisykles, ir kiekvienas pakeitimas išsaugomas kaip versija, prie kurios galite grįžti.",
   "sections": {
     "find": {
       "title": "Kur tai rasti",
@@ -74,11 +74,11 @@
       ]
     },
     "create": {
-      "title": "Sukurkite dokumentą, spreadsheet, lentelę ar maketą",
+      "title": "Sukurkite dokumentą, spreadsheet, lentelę, svetainę ar maketą",
       "steps": [
         "Atidarykite aplanką, kuriame jis turi būti.",
-        "Paspauskite <strong>Naujas</strong> ir pasirinkite <strong>Aplankas</strong>, <strong>Dokumentas</strong>, <strong>Spreadsheet</strong>, <strong>Lentelė</strong>, <strong>Maketas</strong> arba <strong>Įkelti…</strong>.",
-        "Įveskite pavadinimą. Naujas dokumentas atsidaro redaktoriuje; spreadsheet ar maketas atsidaro paruošti naudoti."
+        "Paspauskite <strong>Naujas</strong> ir pasirinkite <strong>Aplankas</strong>, <strong>Dokumentas</strong>, <strong>Spreadsheet</strong>, <strong>Lentelė</strong>, <strong>Svetainė</strong>, <strong>Maketas</strong> arba <strong>Įkelti…</strong>.",
+        "Įveskite pavadinimą. Naujas dokumentas atsidaro redaktoriuje; spreadsheet atsidaro paruoštas naudoti. Svetainei ar maketui vietoj to pasakykite, kam jie skirti."
       ],
       "after": [
         "Dešiniu pelės mygtuku spustelėjus tuščią aplanko dalį, siūlomi tie patys pasirinkimai. Tuščias aplankas taip pat rodo mygtukus tiems, kurie į jį tinka.",
@@ -123,23 +123,47 @@
         "Pasirinkite aplanką, į kurį galite rašyti. Išsaugotas failas perima to aplanko prieigos taisykles, todėl prieš išsaugodami patikrinkite, kas gali jį skaityti."
       ]
     },
-    "htmlMockups": {
-      "title": "HTML maketai",
+    "website": {
+      "title": "Sukurkite svetainės dizainą",
       "text": [
-        "Įkelkite atskirą HTML failą, jei jau turite sukurtą puslapį. Pasirinkite maketą, kad nubraižytumėte kelis puslapius, turinčius bendrų komponentų; jo puslapiai rašomi YAML formatu. Agentas gali redaguoti bet kurį iš jų už jus.",
-        "Dokumentuose HTML maketai ir karkasai rodomi įterptame peržiūros lange. HTML failas turi tris rodinius: <strong>Preview</strong> rodo puslapį, <strong>Code</strong> rodo jo HTML kodą rengyklėje, o <strong>Side by side</strong> rodo abu kartu – puslapis atsinaujina, kai rašote. Pasirinkite <strong>Phone</strong>, kad pamatytumėte puslapį telefono pločio ekrane.",
-        "Norėdami pakeisti tekstą nekeisdami kodo, paspauskite <strong>Edit text</strong> Preview rodinyje ir rašykite tiesiai puslapyje. „JavaScript“ lieka išjungtas, kol neįjungsite <strong>Interactive preview</strong>, kuris paleidžia savarankišką HTML failą, kad galėtumėte išbandyti jo valdiklius.",
-        "Kad agentas pakeistų puslapį, parašykite, ko norite, šalia jo esančiame pokalbių lange. Plačiame ekrane pokalbių langas atidarytas kairėje; <strong>Chat</strong> jį slepia arba rodo. Pokalbis yra privatus jums. Iki paskelbimo pakeitimai išsaugomi tame pačiame juodraštyje.",
+        "Aprašykite norimą svetainę, o <strong>Web Designer</strong>, vienas iš pačios Nessie agentų, sukuria ją jums prieš akis. Ją keičiate taip pat: pasakykite, kas turi būti kitaip, arba parodykite į tai."
+      ],
+      "steps": [
+        "Pasirinkite <strong>Sukurti</strong> → <strong>Svetainė</strong>. Aplanke pasirinkite <strong>Naujas</strong> → <strong>Svetainė</strong>.",
+        "Pasakykite, kam skirta svetainė ir kas joje turi būti, arba pradėkite nuo idėjos. Tada paspauskite <strong>Design it</strong>.",
+        "Stebėkite, kaip puslapis rašomas iš viršaus į apačią. Kitą žinutę galite rašyti jau tada, kai darbas dar vyksta.",
+        "Prašykite pakeitimų pokalbyje šalia puslapio. Keičiama dalis pažymima puslapyje."
+      ],
+      "items": [
+        "<strong>Pasakykite, kokį įspūdį ji turi daryti.</strong> Pakanka „rami ir šviesi“ arba „ryški, tamsiame fone“: Web Designer parinks tinkamus šriftus, spalvas ir išdėstymą. Nuotraukos, kurias jis prideda pats, yra pavyzdžiai. Prieš bendrindami puslapį pakeiskite jas savomis.",
+        "<strong>Parodykite į dalį.</strong> Paspauskite <strong>Point & ask</strong>, spustelėkite antraštę, paveikslėlį ar visą skiltį ir pasakykite, ką joje keisti. Tinka ir rodyklių klavišai bei Enter.",
+        "<strong>Pridėkite savo paveikslėlių.</strong> Įklijuokite arba nutempkite juos į pokalbį ir pasakykite, kur jie turi būti. Jie išsaugomi tame pačiame aplanke kaip ir puslapis. Juos taip pat galite pridėti mygtuku <strong>Add photos</strong>, kai pirmą kartą aprašote svetainę.",
+        "<strong>Atšaukite pakeitimą.</strong> <strong>Undo</strong> ir <strong>Redo</strong> virš puslapio veikia su visais pakeitimais. Kiekvienas pakeitimas taip pat yra versijų istorijoje.",
+        "<strong>Pataisykite tekstą patys.</strong> Paspauskite <strong>Edit text</strong>, spustelėkite bet kurį puslapio tekstą ir rašykite.",
+        "<strong>Naudokitės kaip lankytojas.</strong> <strong>Try it</strong> įjungia puslapio mygtukus, meniu ir formas. Nieko, ką įvedate į formą, nesiunčiama.",
+        "<strong>Pažiūrėkite kituose ekranuose.</strong> Pasirinkite <strong>Tablet</strong> arba <strong>Phone</strong>, kad pamatytumėte puslapį tokio pločio ekrane.",
+        "<strong>Parodykite kam nors.</strong> Bendrinkite failą ir įjunkite <strong>Anyone with the link can view</strong>. Nuoroda atidaro patį puslapį su paveikslėliais ir stiliais. Puslapio formos nieko nesiunčia."
+      ],
+      "after": [
+        "Pokalbis privatus jums. Puslapis bendrinamas su visais, kurie gali atidaryti failą, ir jie taip pat mato, kaip jis keičiasi.",
+        "Telefono ir planšetės programėlėse aplanko meniu pasirinkite <strong>New website</strong>. Ir ten matote, kaip puslapis piešiamas, o <strong>Redaguoti su agentu</strong> atveria pokalbį. <strong>Point & ask</strong>, <strong>Undo</strong> ir <strong>Redo</strong> yra tik naršyklėje ir kompiuterio programoje."
+      ]
+    },
+    "websiteCode": {
+      "title": "Puslapio kodas ir puslapiai, kuriuos jau turite",
+      "text": [
+        "Svetainė čia yra vienas HTML failas. <strong>Code</strong> rodo jo HTML kodą rengyklėje, o <strong>Side by side</strong> rodo kodą ir puslapį kartu – puslapis atsinaujina, kai rašote.",
+        "Įkelkite HTML failą, jei norite dirbti su jau turimu puslapiu. Norėdami jį pakeisti pataisytu, failo meniu pasirinkite <strong>Upload new version…</strong>. Nuoroda ir versijų istorija išlieka.",
         "Kai kiti žmonės turi atidarytą failą, virš jo esančioje juostoje rodomos jų nuotraukos kartu su tuo, kas jį keičia, įskaitant agentą. Jų pakeitimai matomi, kai tik jie išsaugomi.",
-        "Norėdami atnaujinti esamą maketą, failo meniu pasirinkite <strong>Upload new version…</strong> ir nurodykite pakeistą HTML failą. Nuoroda ir versijų istorija išlieka.",
         "Jei du žmonės redaguoja tą pačią ištrauką, automatinis išsaugojimas pristabdomas. Peržiūrėkite abu pakeitimus kodo rodinyje ir bandykite išsaugoti dar kartą."
       ]
     },
     "wireframes": {
       "title": "Maketai",
       "text": [
-        "Norėdami nubraižyti svetainę ar programą, pasirinkite <strong>Naujas</strong> → <strong>Maketas</strong>. Peržiūroje sekite nuorodas arba naudokite <strong>Failai</strong>, kad pereitumėte į puslapį. Pakeitus <strong>Maketo stilius</strong> į <strong>Kortelės</strong> ar <strong>Linijos</strong>, jis pakeičiamas visiems, kurie atidaro maketą.",
-        "Paspauskite <strong>Redaguoti su agentu</strong> ir pasakykite, ką pakeisti. Pokalbis privatus jums. Išsaugoti pakeitimai rodomi visiems, galintiems atidaryti maketą."
+        "Maketas — tai paprastas svetainės ar programos eskizas: kas yra kiekviename puslapyje ir kaip puslapiai susieti, kol niekas dar nepasirinko spalvų. Pasirinkite <strong>Naujas</strong> → <strong>Maketas</strong> ir aprašykite jį taip, kaip aprašytumėte svetainę. Puslapiai atsiranda vienas po kito, kai jie braižomi.",
+        "Peržiūroje sekite nuorodas arba pasirinkite puslapį iš šalia esančio sąrašo. <strong>Point & ask</strong>, <strong>Undo</strong> ir <strong>Redo</strong> veikia taip pat kaip svetainėje. <strong>Cards</strong> ir <strong>Lines</strong> pakeičia, kaip maketas braižomas visiems, kurie jį atidaro, o <strong>Fullscreen</strong> parodo puslapį atskirai.",
+        "Pokalbis privatus jums. Išsaugoti pakeitimai rodomi visiems, galintiems atidaryti maketą."
       ]
     },
     "wireframeImport": {
@@ -248,7 +272,7 @@
         "Palieskite eilutę, kad joje rašytumėte. Virš jos esantys mygtukai formatuoja pažymėtus žodžius arba tai, ką rašysite toliau. Galite publikuoti dokumentus ir pavadinti versijas. Neišsaugoti žodžiai lieka telefone. Dokumentas, kurio turinio programėlė negali redaguoti, atveriamas tik peržiūrėti.",
         "Programėlėse skaičiuokles galima kurti, importuoti ir redaguoti. Žr. <spreadsheets>Spreadsheets</spreadsheets>.",
         "Tekstinius failus galima redaguoti. Garsas ir vaizdo įrašai leidžiami paties failo puslapyje. PDF ir paveikslai atveriami telefono peržiūros programoje. HTML failas turi <strong>Preview</strong> ir <strong>Code</strong>, o tai, ką pakeičiate Code rodinyje, išsaugoma savaime. Programėlė puslapį nupiešia pati ir niekada nevykdo jo scenarijų, todėl naršyklėje jis gali atrodyti kitaip; kad atvertumėte jį ten, paspauskite <strong>Atsisiųsti</strong> ir išsaugokite failą. SVG failai taip pat nupiešiami, o karkasiniai eskizai atsidaro su veikiančiais puslapiais ir nuorodomis. Palieskite SVG failą, kad priartintumėte.",
-        "<strong>Redaguoti su agentu</strong> prie karkasinio eskizo ar HTML failo atveria pokalbį su agentu, galinčiu jį pakeisti. Pokalbis privatus jums. Visi, galintys atverti failą, mato tai, kas išsaugota.",
+        "<strong>Redaguoti su agentu</strong> prie karkasinio eskizo ar HTML failo atveria pokalbį su agentu, galinčiu jį pakeisti. Pokalbis privatus jums. Visi, galintys atverti failą, mato tai, kas išsaugota. Visa kita yra meniu <strong>Daugiau</strong>, skiltyje <strong>Išsami informacija</strong>: versijos, komentarai, bendrinimas, o karkasiniam eskizui – <strong>Cards</strong> arba <strong>Lines</strong>.",
         "Norėdami pridėti pastabą, palieskite ir palaikykite, kad pažymėtumėte žodžius pastraipoje, tada palieskite <strong>Pridėti pastabą</strong>. Palieskite pažymėtą ištrauką, kad perskaitytumėte jos pastabą ir atsakytumėte. Jei pažymėta sritis peržengia eilutės lūžį, pastaba priskiriama prieš jį esantiems žodžiams. Kodo bloke žodžių pastabai pažymėti negalima.",
         "<strong>Versijų istorija</strong> rodo vieną tekstą, o ne du stulpelius. Pašalinti žodžiai pažymėti minuso ženklu ir perbraukti. Pridėti žodžiai pažymėti pliuso ženklu ir pabraukti."
       ]
@@ -398,8 +422,12 @@
       "caption": "Erdvės kūrimas: pavadinimas, kas ją mato ir kurie agentai gali joje dirbti."
     },
     "newMenu": {
-      "alt": "Meniu Naujas: Aplankas, Dokumentas, Spreadsheet, Maketas ir Įkelti.",
-      "caption": "Naujas prideda aplanką, dokumentą, spreadsheet ar maketą arba įkelia failus."
+      "alt": "Meniu Naujas: Aplankas, Dokumentas, Spreadsheet, Svetainė, Maketas ir Įkelti.",
+      "caption": "Naujas prideda aplanką, dokumentą, spreadsheet, svetainę ar maketą arba įkelia failus."
+    },
+    "website": {
+      "alt": "Kavinės svetainė atidaryta šalia pokalbio su Web Designer. Puslapio antraštė pasirinkta, o žinutė „Sutrumpinkite tai ir centruokite“ netrukus bus išsiųsta.",
+      "caption": "Parodykite į puslapio dalį, tada pasakykite, ką joje keisti."
     },
     "archive": {
       "alt": "Archyvo turinys, išvardytas dialoge, su mygtuku Išarchyvuoti.",

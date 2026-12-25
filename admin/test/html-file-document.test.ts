@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict'
 import test, { type TestContext } from 'node:test'
 import { JSDOM } from 'jsdom'
-import {
-  createHtmlAssetCache, prepareHtmlFile, replaceHtmlBody,
-} from '../src/components/features/knowledge/html-file-document'
+import { createHtmlAssetCache } from '../src/components/features/knowledge/html-file-assets'
+import { prepareHtmlFile, replaceHtmlBody } from '../src/components/features/knowledge/html-file-document'
 import type { KnowledgePageRecord } from '../src/facades/knowledge/hooks'
 
 // The live preview prepares the same HTML file again after every edit. These
@@ -92,7 +91,7 @@ test('a page edit is saved with the original scripts, handlers and links put bac
   const restored = prepared.restore(shown.body.innerHTML)
 
   assert.match(restored, /<p>Typed on the page<\/p>/)
-  assert.match(restored, /<img alt="" src="logo\.svg">/)
+  assert.match(restored, /<img src="logo\.svg" alt="">/)
   assert.match(restored, /<button onclick="count\(\)">Count<\/button>/)
   assert.match(restored, /<script>function count\(\) \{\}<\/script>/)
   assert.doesNotMatch(restored, /blob:|data-nessie-original/)
@@ -109,7 +108,7 @@ test('a linked file that could not be read is asked for again by the next previe
   failing = false
   const second = await prepareHtmlFile(source('Original'), report, pages, 'token', cache)
 
-  assert.match(second.html, /<img alt="" src="blob:fixture-/)
+  assert.match(second.html, /<img alt="" [^>]*src="blob:fixture-/)
   assert.ok(requests.filter((url) => url.includes('/logo-1/')).length >= 2)
   assert.equal(requests.filter((url) => url.includes('/css-1/')).length, 1)
   assert.equal(urls.length, 2)

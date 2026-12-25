@@ -146,6 +146,7 @@
     "text": [
       "Åpne <dev>Utvikling → Modellvalg</dev> for å bestemme hvilke modeller og innsatsnivåer som håndterer planlegging, implementering, raske rettelser og uavhengige gjennomganger på de tilkoblede maskinene dine.",
       "Å bruke én modellfamilie til å skrive kode og en annen til kritisk gjennomgang fanger opp blindsoner som én modell alene overser. Oppdater valgene når nye modeller dukker opp på maskinene — eller juster dem direkte fra MCP.",
+      "Som standard ber en CTO-agent om én uavhengig gjennomgang av en liten endring som er lett å angre. Den ber om to, fra ulike modellfamilier, når en endring berører innlogging, tillatelser, fakturering, hemmeligheter eller lagrede data, eller når risikoen er uklar. Dine egne regler for gjennomgang kommer alltid først.",
       "En gjennomgang stopper etter tre runder, med mindre prosjektet ditt har en annen grense. Hvis et alvorlig problem gjenstår, legger agenten det fram for deg med en anbefaling i stedet for å starte en ny runde."
     ]
   },

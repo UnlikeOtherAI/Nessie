@@ -81,6 +81,7 @@ func checkPolicy() {
     ("GET", "/api/v1/executors/00000000-0000-4000-8000-000000000001/coding-sessions"),
     ("GET", "/api/v1/dev/builds"),
     ("GET", "/api/v1/knowledge/pages/00000000-0000-4000-8000-000000000001/public-link"),
+    ("GET", "/api/v1/knowledge/pages/00000000-0000-4000-8000-000000000001/live-draft"),
     ("GET", "/api/auth/refresh"),
     ("GET", "/api/v1/messaging/events/stream"),
     ("GET", "/api/v1/messaging/search?q=hi"),

@@ -37,6 +37,7 @@
     "sharedDocuments": "Shared by link in {{team}}",
     "sharedOn": "Shared on",
     "sharing": "Sharing…",
+    "share": "Share",
     "stop": "Stop sharing",
     "thisTeam": "This team",
     "unavailable": "This link isn’t available.",
@@ -70,7 +71,7 @@
     "askAdminToEnable": "Ask an organization administrator to turn it on.",
     "blockedSpreadsheet": "Spreadsheets can’t be shared by link yet.",
     "blockedFolder": "Folders can’t be shared by link yet.",
-    "blockedPackage": "Packages can’t be shared by link yet.",
+    "blockedPackage": "Wireframes can’t be shared by link yet.",
     "askEditor": "Ask someone who can edit this document to change this.",
     "yourOrganization": "your organization",
     "keepLink": "Keep this link",
@@ -86,7 +87,14 @@
     "notOpeningUnspecified": "Not opening",
     "sharedMetadata": "{{name}} · {{date}}",
     "stopQuestion": "Stop sharing “{{title}}”?",
-    "stopConsequence": "The link stops working for everyone who has it."
+    "stopConsequence": "The link stops working for everyone who has it.",
+    "webPage": {
+      "anyoneDescription": "Anyone with the link can look at this page without signing in, including people outside {{organization}}. They always see the latest version.",
+      "open": "Open",
+      "download": "Send the file to download instead",
+      "note": "Design preview. Forms on this page don’t send anything.",
+      "visitorsSee": "Visitors see a design preview: one line at the top says so, and forms on the page don’t send anything yet."
+    }
   },
   "documentBody": "Document body",
   "agent": "agent",
@@ -154,8 +162,7 @@
   "uploadNewVersion": "Upload new version",
   "openAsSpreadsheet": "Open as spreadsheet",
   "editTextFile": "Edit text file",
-  "htmlPreview": "Preview HTML",
-  "interactiveHtml": "Interactive preview",
+  "htmlPreview": "Full-size preview",
   "htmlLoadError": "This HTML file could not be loaded. Download it to view the complete file.",
   "htmlWorkbench": {
     "view": "View",
@@ -163,23 +170,33 @@
     "sideBySide": "Side by side",
     "width": "Preview width",
     "fullWidth": "Full width",
+    "tablet": "Tablet",
     "phone": "Phone",
-    "interactive": "Interactive",
-    "interactiveHint": "Runs the page’s own scripts so its buttons and menus work. Styles and pictures kept in other files do not load.",
-    "interactiveNote": "Styles and pictures kept in other files are not shown while this is on.",
+    "try": "Try it",
+    "tryHint": "Use the page as a visitor would: its buttons, menus and forms work.",
+    "tryNote": "You are using the page as a visitor. Nothing you type in it is sent.",
+    "linkAway": "This link leads away from the page, so it does not open here.",
+    "formHeld": "Not sent. This is a preview, so its forms don’t send anything.",
     "source": "HTML source",
     "loadingCode": "Loading code…",
     "editText": "Edit text",
-    "editTextHint": "Click any text on the page to change it.",
+    "editTextHint": "Choose any text on the page and type to change it.",
     "editingBy": "{{name}} is editing",
     "agent": {
       "toggle": "Chat",
+      "replied": "Chat, new reply",
       "chat": "Page chat",
       "back": "Back to page",
       "resize": "Resize chat",
       "privacy": "Your chat is private. Saved edits are shared with everyone who can open this file.",
       "placeholder": "Describe what to change",
-      "empty": "Say what to change and the agent edits this page. It saves each change as a new version."
+      "placeholderTarget": "What should change about it?",
+      "placeholderBlank": "Describe the page",
+      "placeholderWorking": "Add more while it works",
+      "empty": "Say what to change. The page changes in front of you, and Undo takes any change back.",
+      "emptyPage": "Say what the page is for and what should be on it. It is written in front of you, and you can change anything afterwards.",
+      "answered": "There is a new reply in the chat.",
+      "open": "Open chat"
     },
     "find": {
       "find": "Find",
@@ -201,6 +218,78 @@
       "go": "Go",
       "completions": "Suggestions",
       "controlCharacter": "Control character"
+    },
+    "live": {
+      "starting": "Starting the page",
+      "writing": "Writing: {{heading}}",
+      "writingPage": "Writing the page…",
+      "thinking": "Thinking…",
+      "finishing": "Finishing…",
+      "follow": "Follow"
+    },
+    "steps": {
+      "undo": "Undo",
+      "redo": "Redo",
+      "named": "{{step}}: {{note}}",
+      "failed": "The page has just changed. Try again."
+    },
+    "pick": {
+      "start": "Point & ask",
+      "title": "Choose a part of the page, then say what to change about it",
+      "hint": "Choose the part of the page you want to change.",
+      "named": "{{kind}}: “{{words}}”",
+      "kinds": {
+        "button": "Button",
+        "field": "Field",
+        "form": "Form",
+        "heading": "Heading",
+        "link": "Link",
+        "list": "List",
+        "menu": "Menu",
+        "picture": "Picture",
+        "section": "Section",
+        "text": "Text"
+      }
+    },
+    "subject": {
+      "add": "Add pictures for the page",
+      "remove": "Remove {{name}}",
+      "widen": "Choose the larger part around it",
+      "saving": "Saving…",
+      "failed": "Not saved. Add it again."
+    },
+    "blank": {
+      "title": "Nothing on this page yet",
+      "hint": "Say in the chat what it is for, and it appears here as it is written.",
+      "ask": "Describe the page",
+      "working": "Thinking about your page",
+      "workingHint": "It appears here as it is written.",
+      "runs": "This page draws itself when it runs",
+      "runsHint": "Its content comes from a script, which is off in this view."
+    },
+    "starters": {
+      "label": "Try one of these",
+      "ideas": {
+        "cafe": "A café",
+        "portfolio": "My work",
+        "event": "An event",
+        "product": "A new product"
+      },
+      "briefs": {
+        "cafe": "A website for a small café: what it is like, the menu with prices, opening hours, how to find it and a form to book a table. Warm and calm, with photos.",
+        "portfolio": "A one-page website that shows my work: a short introduction, six projects with a picture and a line about each and how to reach me. Simple and confident.",
+        "event": "A page for a one-day event: what it is, the date and place, the programme hour by hour, the speakers and a form to sign up. Bold and lively.",
+        "product": "A page that introduces a new product: what it does in one sentence, three reasons to want it, how it works in steps, the price, common questions and a button to order. Clean and modern."
+      },
+      "changes": {
+        "modern": "Make it look more modern",
+        "form": "Add a contact form",
+        "colours": "Suggest a warmer set of colors",
+        "phone": "Make it easier to read on a phone",
+        "questions": "Add a page with common questions",
+        "menu": "Add a menu that leads to every page",
+        "app": "Draw it as a phone app"
+      }
     }
   },
   "processWithTaskSet": "Process with Task Set",
@@ -430,12 +519,9 @@
     "partPosition": "Part {{number}} of {{count}}"
   },
   "wireframe": {
-    "chat": "Wireframe chat",
     "back": "Back to wireframe",
-    "privacy": "Your chat is private. Saved edits are shared with everyone who can open this wireframe.",
     "openingChat": "Opening your chat…",
     "chatError": "Could not open your chat. Try again.",
-    "edit": "Edit with agent",
     "download": "Download .wf.zip",
     "opening": "Opening wireframe…",
     "loadError": "Could not load this wireframe. Try again.",
@@ -449,14 +535,7 @@
     "preview": "Clickable wireframe",
     "fullscreen": "Fullscreen",
     "exitFullscreen": "Exit fullscreen",
-    "new": "New wireframe",
     "home": "Home",
-    "about": "About",
-    "footer": "Shared footer",
-    "title": "Title",
-    "createError": "Could not create the wireframe. Try again.",
-    "cancel": "Cancel",
-    "create": "Create",
     "files": "Files",
     "components": "Components",
     "pages": "Pages",
@@ -497,5 +576,31 @@
     "started": "Download started.",
     "codeFailed": "Check the code or request a new one. The link may have expired.",
     "privateFile": "Private download"
+  },
+  "newDesign": {
+    "website": {
+      "title": "New website",
+      "name": "Website",
+      "example": "A website for my dog grooming salon in Leeds: services with prices, a few photos, opening hours and a form to ask for an appointment."
+    },
+    "wireframe": {
+      "title": "New wireframe",
+      "name": "Wireframe",
+      "example": "An app for booking a table: a list of restaurants, one restaurant with its free times, and a confirmation.",
+      "about": "A gray sketch of what goes on each page and where the links lead. To see a page that looks finished, make a website instead."
+    },
+    "brief": "What is it for?",
+    "briefHelp": "You watch it being made and can change anything afterwards.",
+    "ideas": "Or start from an idea",
+    "name": "Name",
+    "start": "Design it",
+    "starting": "Starting…",
+    "empty": "Start empty",
+    "failed": "It could not be created. Try again.",
+    "made": "{{name}} is ready to design",
+    "notAsked": "Your description could not be sent. Say it in the page’s chat.",
+    "photos": "Add photos",
+    "photosHelp": "Your own photos for the page. Without them, stock photos are used.",
+    "photosMissed": "Some photos could not be saved. Add them in the page’s chat."
   }
 }

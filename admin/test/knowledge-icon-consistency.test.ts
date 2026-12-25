@@ -14,6 +14,8 @@ const sourceFiles = (directory: string): string[] => readdirSync(directory, { wi
 
 test('Knowledge uses the shared Lucide outline system on every surface', () => {
   for (const path of sourceFiles(knowledgeRoot)) {
+    // Draws the icons a wireframe names, which are Font Awesome's. They are part of the drawing, not of the app.
+    if (path.endsWith('/wireframe/wireframe-icons.ts')) continue
     const source = readFileSync(path, 'utf8')
     assert.doesNotMatch(source, /@fortawesome|FontAwesomeIcon|\bfa[A-Z][A-Za-z]+/, path)
   }

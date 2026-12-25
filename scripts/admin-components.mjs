@@ -140,6 +140,7 @@ const EXACT_TEST_OWNER = {
   'html-merge': 'knowledge-projects',
   'html-session': 'knowledge-projects',
   'indexing-copy': 'knowledge-projects',
+  'live-draft-store': 'knowledge-projects',
   'managed-board-moves': 'knowledge-projects',
   'page-creation-recovery-state': 'knowledge-projects',
   'recover-page-creation': 'knowledge-projects',

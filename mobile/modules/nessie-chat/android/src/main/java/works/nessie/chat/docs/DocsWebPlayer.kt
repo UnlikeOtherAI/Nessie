@@ -21,6 +21,9 @@ internal const val WEB_FILE_LIMIT = 8L * 1024 * 1024
 /** Names a file of the space where a page names a picture. */
 private const val WEB_FILE = "nessie-file:"
 
+/** Names one of Nessie's own stock pictures there. */
+private const val WEB_STOCK = "nessie-stock:"
+
 /** What an HTML file is drawn from. A change to any of it draws the page again. */
 internal data class DocsWebRequest(
     val source: String, val width: Float, val height: Float,
@@ -28,6 +31,8 @@ internal data class DocsWebRequest(
     val scale: Float,
     /** Asks again after a failure. */
     val attempt: Int,
+    /** Somebody is writing the page and this is how far they are. */
+    val isDraft: Boolean = false,
 )
 
 private class DocsWebDrawing(
@@ -35,11 +40,12 @@ private class DocsWebDrawing(
     val wants: List<String>,
     val document: NessieDrawnDocument?,
     val complete: Boolean,
+    val blank: Boolean,
 ) {
     companion object {
         fun of(value: JSONObject) = DocsWebDrawing(
             value.strings("wants"), value.optJSONObject("document")?.let { NessieDrawnDocument.read(it) },
-            value.optBoolean("complete", true),
+            value.optBoolean("complete", true), value.optBoolean("blank"),
         )
     }
 }
@@ -55,7 +61,8 @@ private class DocsWebTurn(val document: NessieDrawnDocument?, val reach: String?
 
 /**
  * An HTML file on screen. The app's JavaScript reads the markup; this half fetches what the page uses from its own
- * space, with this person's own access, and nothing from anywhere else.
+ * space, with this person's own access, and Nessie's stock pictures from the installed web app. Nothing else is
+ * fetched, whatever the page names.
  */
 internal class DocsWebPlayer(private val session: PageSession, private val cache: File) {
     var document by mutableStateOf<NessieDrawnDocument?>(null)
@@ -68,6 +75,10 @@ internal class DocsWebPlayer(private val session: PageSession, private val cache
     /** False when the page is longer than what is drawn. */
     var isWhole by mutableStateOf(true)
         private set
+
+    /** Nothing stands on the page yet. */
+    var isBlank by mutableStateOf(false)
+        private set
     var failed by mutableStateOf(false)
         private set
 
@@ -77,31 +88,29 @@ internal class DocsWebPlayer(private val session: PageSession, private val cache
     /** Pictures by the page and the version they are of, or by the address that holds them. */
     private val loaded = mutableMapOf<String, ImageBitmap>()
 
-    /** Counts what was asked, so that a late answer never covers a newer one. */
-    private var turn = 0
-
+    /** One at a time: a page that is being written is drawn as often as it can be. */
     suspend fun draw(wanted: DocsWebRequest, page: DocsPage) {
-        val mine = ++turn
-        findFiles(page)
-        if (mine != turn) return
+        // What is beside the page does not change while it is written.
+        if (!wanted.isDraft || files.isEmpty()) findFiles(page)
         try {
             var view = DrawingReader.ask(opening(wanted, page), DocsWebDrawing::of)
             while (view != null && view.wants.isNotEmpty()) {
                 val texts = words(view.wants)
-                if (mine != turn) return
                 view = DrawingReader.ask(request("giveTexts").put("texts", texts), DocsWebDrawing::of)
             }
-            if (mine != turn) return
+            // A page that is written anew begins with nothing: the one before it stays until there is something to see.
+            if (wanted.isDraft && view?.blank == true && document != null && !isBlank) return
             val next = view?.document
             failed = next == null
             if (next == null) return
             isWhole = view?.complete != false
+            isBlank = view?.blank == true
             show(next)
             loadPictures(next)
             // One new layout for all of them, over whatever has been unfolded meanwhile.
-            if (mine == turn) document?.let(::show)
+            document?.let(::show)
         } catch (_: DrawingFailure) {
-            if (mine == turn) failed = true
+            failed = true
         }
     }
 
@@ -189,12 +198,12 @@ internal class DocsWebPlayer(private val session: PageSession, private val cache
         val read = coroutineScope {
             missing.map { name ->
                 async {
-                    val image = if (name.startsWith(WEB_FILE)) {
-                        bytes(name.removePrefix(WEB_FILE))?.let {
+                    val image = when {
+                        name.startsWith(WEB_FILE) -> bytes(name.removePrefix(WEB_FILE))?.let {
                             withContext(Dispatchers.Default) { DrawingPictures.decoded(it) }
                         }
-                    } else {
-                        withContext(Dispatchers.Default) { DrawingPictures.written(name) }
+                        name.startsWith(WEB_STOCK) -> stockPicture(session, name.removePrefix(WEB_STOCK))
+                        else -> withContext(Dispatchers.Default) { DrawingPictures.written(name) }
                     }
                     key(name) to image
                 }

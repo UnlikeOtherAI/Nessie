@@ -36,8 +36,8 @@ extension DrawnLayout {
     return widths.reduce(0, +) + gap * CGFloat(max(0, tracks.count - 1))
   }
 
-  /// Returns the height of the content.
-  func grid(_ place: DrawnPlace, inner: CGFloat, room: CGFloat?) -> CGFloat {
+  /// Returns the height of the content. Rows share out what a known height, or the least one, leaves over.
+  func grid(_ place: DrawnPlace, inner: CGFloat, room: CGFloat?, least: CGFloat) -> CGFloat {
     let box = place.box
     let across = box.gaps?.last ?? 0
     let down = box.gaps?.first ?? 0
@@ -66,8 +66,9 @@ extension DrawnLayout {
       if tall > have { heights[cell.row + cell.rows - 1] += tall - have }
     }
     let sum = heights.reduce(0, +) + down * CGFloat(max(0, heights.count - 1))
-    if let room, room > sum, !heights.isEmpty, box.rowHeights == nil {
-      heights = heights.map { $0 + (room - sum) / CGFloat(heights.count) }
+    let goal = room ?? least
+    if goal > sum, !heights.isEmpty, box.rowHeights == nil {
+      heights = heights.map { $0 + (goal - sum) / CGFloat(heights.count) }
     }
     var tops: [CGFloat] = []
     var top: CGFloat = 0
@@ -157,7 +158,7 @@ extension DrawnLayout {
   private func contentWidths(_ cells: [DrawnCell], count: Int, gap: CGFloat, narrow: Bool) -> [CGFloat] {
     var widths = [CGFloat](repeating: 0, count: count)
     for cell in cells.sorted(by: { $0.span < $1.span }) {
-      let own = wanted(cell.place, narrow: narrow) + cell.place.margins(nil).across
+      let own = (narrow ? least(cell.place) : wanted(cell.place, narrow: false)) + cell.place.margins(nil).across
       let range = cell.column..<(cell.column + cell.span)
       let have = widths[range].reduce(0, +) + gap * CGFloat(cell.span - 1)
       if own > have { for index in range { widths[index] += (own - have) / CGFloat(cell.span) } }

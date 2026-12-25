@@ -79,3 +79,7 @@ export const NEWSLETTER_HOSTED_FONT_FAMILIES: readonly string[] = [
   'Work Sans',
   'Zilla Slab',
 ]
+
+/** The name a family's stylesheet has in the admin's public folder. */
+export const hostedFontSlug = (family: string): string =>
+  family.toLowerCase().replaceAll(/[^a-z0-9]+/g, '-')

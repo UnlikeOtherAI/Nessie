@@ -24,6 +24,9 @@ const videoMimes = new Set(['video/mp4', 'video/webm', 'video/ogg', 'video/quick
 const audioMimes = new Set(['audio/mpeg', 'audio/mp4', 'audio/aac', 'audio/ogg', 'audio/wav',
   'audio/x-wav', 'audio/webm', 'audio/flac'])
 
+/** A larger page is offered as a file: a browser would have to hold all of it to show it. */
+const MAX_WEB_PAGE_BYTES = 8n * 1024n * 1024n
+
 export const isPublicDocumentImage = (mime: string): boolean => imageMimes.has(mime)
 
 type SharedContent = {
@@ -51,8 +54,10 @@ export const readPublicDocumentContent = async (
     return { view: { title, updatedAt, viewer: 'markdown', mime: null, sizeBytes },
       markdown: version.body ?? '', attachment: null }
   }
-  const mime = attachment.mime.toLowerCase()
-  const viewer = mime === 'application/pdf' ? 'pdf'
+  const webPage = /\.html?$/i.test(title) && !version.sourceContentHash && attachment.sizeBytes <= MAX_WEB_PAGE_BYTES
+  const mime = webPage ? 'text/html' : attachment.mime.toLowerCase()
+  const viewer = webPage ? 'html'
+    : mime === 'application/pdf' ? 'pdf'
     : isPublicDocumentImage(mime) ? 'image'
     : videoMimes.has(mime) ? 'video'
     : audioMimes.has(mime) ? 'audio'
