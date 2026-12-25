@@ -27,7 +27,7 @@
       "items": [
         "<strong>Ask, and it finds the document.</strong> An agent searches the documents it is allowed to read and answers from them.",
         "<strong>Watch it write.</strong> When an agent writes a report, you see the text arrive as it writes. Stop it at any point and nothing is saved.",
-        "<strong>An assistant beside every document.</strong> Press <strong>Assistant</strong> on any open document and ask for a change; the agent edits the page you are looking at.",
+        "<strong>An assistant beside every document.</strong> Press <strong>Page assistant</strong> on any open document and ask for a change; the agent edits the page you are looking at.",
         "<strong>Live spreadsheets.</strong> An agent fills in or tidies a spreadsheet while you watch the cells change, and everyone sees who is in it."
       ]
     },
