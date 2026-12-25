@@ -15,6 +15,6 @@
     "A ticket without a deadline shows a dash instead of today's date, and a deadline shows the right day in every time zone.",
     "While a ticket's comments are loading, it no longer says that there are none.",
     "In Clients, Businesses has its own heading again.",
-    "An empty board column says that it has no cards, not that an assignee has none."
+    "An empty board or board column says that it is empty, not that an assignee has no cards."
   ]
 }
