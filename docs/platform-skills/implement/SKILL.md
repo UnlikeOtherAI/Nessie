@@ -21,6 +21,7 @@ Execute the agreed scope without drift, silent shortcuts, or unverified claims.
 - Never copy throwaway prototype hacks verbatim into production PRs — reimplement cleanly against repo conventions.
 - **When the ticket sets a measurable target**, measure before you start and after each change, with the ticket's own command. Keep going until you reach it or run out of changes worth making. Never move the target, change how it is measured or cut something the ticket protects to get there. Falling short is a valid result: report the number you reached and what you ruled out.
 - Keep diffs focused on the ticket scope; fix root causes instead of adding speculative fallbacks or workaround comments.
+- **Never print the environment** (`env`, `export`, `printenv`, `set`) or a credential file: the output stays in the session's record. Say so in every subagent's brief, testers included. If it happens, name the keys, never the values, and ask the person to rotate them.
 
 ## 3. Verify and prepare the PR
 
