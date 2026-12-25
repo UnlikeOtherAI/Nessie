@@ -66,7 +66,6 @@ private struct AdminAgentPage: View {
   let reload: () -> Void
   @StateObject private var form: AdminAgentForm
   @StateObject private var assistant: AdminAgentAssistant
-  @StateObject private var actions = AdminAgentActions()
   @State private var section: AdminAgentSection
   @State private var managed = false
   @State private var portrait = false
@@ -230,7 +229,6 @@ private struct AdminAgentHeading: View {
         NessieListRow(
           adminText("agents.designer.assistant"), leading: .icon(.sparkles), accessory: .chevron, action: ask)
       }
-      if canEdit { publishing }
       if copies {
         let copying = actions.busy == "copy"
         NessieListRow(
@@ -238,6 +236,7 @@ private struct AdminAgentHeading: View {
           leading: .icon(.copy), action: actions.busy == nil ? copy : nil)
       }
     }
+    if canEdit { publishing }
     if !agent.builtIn {
       AdminAgentRunning(session: session, agentID: agent.id)
     }
@@ -264,22 +263,14 @@ private struct AdminAgentHeading: View {
   /// Publishing starts on the agent. A reason it cannot be published is said on the row.
   private var publishing: some View {
     AdminAgentLoad(session: session, path: AdminAgentPath.agent(agent.id, "/store"), quiet: true) { answer in
-      let refused = answer["data"]["publishable"].yes ? nil : reason(answer["data"]["notPublishableReason"].text)
-      NessieListRow(
-        adminText("agentStore.doorway.publish"), subtitle: refused, leading: .icon(.agentStore),
-        accessory: refused == nil ? .chevron : .none,
-        action: refused == nil ? { session.open(address + "/publish") } : nil)
-    }
-  }
-
-  private func reason(_ reason: String) -> String? {
-    switch reason {
-    case "built_in": return adminText("agentStore.doorway.notPublishableBuiltIn")
-    case "external_product": return adminText("agentStore.doorway.notPublishableExternal")
-    case "helper": return adminText("agentStore.doorway.notPublishableHelper")
-    case "local_model": return adminText("agentStore.doorway.notPublishableLocal")
-    case "not_yours_to_edit": return adminText("agentStore.doorway.notPublishableNotYours")
-    default: return nil
+      let refused = answer["data"]["publishable"].yes
+        ? nil : AdminAgentStoreWords.unpublishable(answer["data"]["notPublishableReason"].text)
+      NessieSection {
+        NessieListRow(
+          adminText("agentStore.doorway.publish"), subtitle: refused, leading: .icon(.agentStore),
+          accessory: refused == nil ? .chevron : .none,
+          action: refused == nil ? { session.open(address + "/publish") } : nil)
+      }
     }
   }
 }

@@ -139,6 +139,8 @@ struct AdminAgentLoad<Content: View>: View {
   /// Seconds between quiet reads, for what changes by itself.
   var poll: Double?
   var failure: String?
+  /// Says what an error means, where its code says more than its words.
+  var explain: ((Error) -> String)?
   /// Draws nothing until there is an answer, for a part the screen can do without.
   var quiet = false
   /// What to say when there is no such thing, or not for this reader.
@@ -188,7 +190,7 @@ struct AdminAgentLoad<Content: View>: View {
       } catch {
         if Task.isCancelled { return }
         let status = (error as? ChatFailure)?.status
-        problem = session.errorMessage(error, fallback: failure)
+        problem = explain?(error) ?? session.errorMessage(error, fallback: failure)
         gone = status == 404
         if let status, [403, 404, 410].contains(status) { answer = nil }
       }
@@ -225,6 +227,8 @@ struct AdminAgentFeed<Content: View>: View {
   let path: String
   var version = 0
   var failure: String?
+  /// Says what an error means, where its code says more than its words.
+  var explain: ((Error) -> String)?
   var slice: (ChatValue) -> AdminAgentSlice = { AdminAgentSlice($0) }
   @ViewBuilder let content: ([ChatValue]) -> Content
   @State private var rows: [ChatValue]?
@@ -260,7 +264,7 @@ struct AdminAgentFeed<Content: View>: View {
     } catch {
       if Task.isCancelled { return }
       rows = nil
-      problem = session.errorMessage(error, fallback: failure)
+      problem = explain?(error) ?? session.errorMessage(error, fallback: failure)
     }
   }
 
@@ -276,7 +280,7 @@ struct AdminAgentFeed<Content: View>: View {
       next = page.next
       paging = .more
     } catch {
-      paging = .failed(session.errorMessage(error, fallback: failure))
+      paging = .failed(explain?(error) ?? session.errorMessage(error, fallback: failure))
     }
   }
 }
