@@ -251,6 +251,11 @@ internal class NativeReadCache(private var diskRoot: File? = null) {
         synchronized(lock) { lastMutationAt[generation] = nowMs }
     }
 
+    fun lastMutationMs(generation: String): Long {
+        if (generation.isEmpty()) return 0L
+        return synchronized(lock) { lastMutationAt[generation] ?: 0L }
+    }
+
     fun retire(generation: String) {
         if (generation.isEmpty()) return
         synchronized(lock) {

@@ -5,7 +5,7 @@
 ## Architecture & runtime invariants
 
 - **Core (`mobile/src/core`, TS/Hermes):** session, per-tab history, sections, theme, language, badges, push, links ([native-stack.md](../navigation/native-stack.md)).
-- **UI:** SwiftUI/Compose (`mobile/modules/nessie-chat`); Admin draws React controller models in Hermes (`mobile/src/admin-host`). External pages open system browser. Pre-core WebView contract: [native-shell.md](../navigation/native-shell.md).
+- **UI:** SwiftUI/Compose (`mobile/modules/nessie-chat`); Admin and Settings pages are native too (`AdminPage`), with no web page or JavaScript Admin host. External pages open system browser. Pre-core WebView contract: [native-shell.md](../navigation/native-shell.md).
 - **Launch:** native icon on `#07152C` → cached Channels menu/theme/tab order (no creds/bodies; iOS `ChannelsHomeCache.swift`) while restoring session; sign-out clears.
 - **Origin (`ADMIN_URL`, `mobile/src/app-variant.ts`):** `dev` → `DEV_ADMIN_ORIGIN` (`mobile/src/lib/variant-identity.ts`, Mac LAN IP, Vite proxies `/api`); `prod` → `https://app.nessie.works` (or family). Overrides: `EXPO_PUBLIC_ADMIN_URL`, `EXPO_PUBLIC_CHAT_API_ORIGIN`.
 - **Tabs:** iPhone 4 + More; Android ≤5 (`NessieTabBar`, More at slot 5); iPad sidebar; unfolded iPhone Duo side rail.

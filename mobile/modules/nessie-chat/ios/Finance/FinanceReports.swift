@@ -40,6 +40,12 @@ struct FinanceReports: View {
   }
 
   private func load() async throws -> ReportAddress {
+    let params = session.route.params
+    let startKey = params["view"] == "accounting" ? "from" : "since"
+    if let start = params[startKey], let until = params["until"],
+      LedgerAddress.day(start), LedgerAddress.day(until) {
+      return ReportAddress(route: session.route, through: until)
+    }
     let through = try await session.scoped("cash/reports/overview")["through"].text
     guard LedgerAddress.day(through) else { throw URLError(.badServerResponse) }
     return ReportAddress(route: session.route, through: through)

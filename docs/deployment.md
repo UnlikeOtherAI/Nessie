@@ -9,7 +9,7 @@ the historical GCP Cloud Run plan (`docs/done/phase2-gcp-deployment-spec.md`).
 The current greenfield Hetzner deployment is the staging baseline for the
 next production environment. The existing `prod` filenames and deployment
 commands below remain the hosted recipe; they do not identify a telemetry
-environment. See [portable resource monitoring](plans/2026-10-14-portable-resource-monitoring.md)
+environment. See portable resource monitoring
 for the audit and proposed monitoring setup that transfers between environments.
 
 The current hosted deployment runs as Docker containers on a single Hetzner host, reusing the

@@ -28,12 +28,15 @@ internal data class PageRoute(val owner: String, val address: String, val team: 
     val messageLinkEntry: String = "", val teams: List<JSONObject> = emptyList(),
     val accounts: List<JSONObject> = emptyList(),
     val adminOrigin: String = origin, val teamGoogleReviewURL: String? = null, val highlightMessageId: String = "",
-    val nativeBrowserClientId: String? = null, val adminScreen: JSONObject? = null,
-    val adminPage: String? = null) {
-    // Finance settings live under /admin but render from the Finance API, without a screen snapshot.
-    val usesAdminScreen get() = adminPage != null &&
-        (address.startsWith("/admin/") || address.startsWith("/settings/"))
-    val waitingForAdmin get() = usesAdminScreen && adminScreen == null
+    val nativeBrowserClientId: String? = null, val intent: String? = null) {
+    // Finance settings live under /admin but render from the Finance API.
+    val isAdminPage: Boolean
+        get() {
+            val clean = address.substringBefore('?').substringBefore('#')
+            if (clean == "/admin/finance" || clean.startsWith("/admin/finance/")) return false
+            return clean == "/admin" || clean.startsWith("/admin/") ||
+                clean == "/settings" || clean.startsWith("/settings/")
+        }
 }
 /** The route a grant describes. What the page was told after an earlier grant stays with it. */
 internal fun pageRoute(data: Map<String, String>, origin: String, revision: Int, previous: PageRoute?): PageRoute {
@@ -43,7 +46,7 @@ internal fun pageRoute(data: Map<String, String>, origin: String, revision: Int,
         data["messageLinkEntry"].orEmpty(),
         runCatching { JSONArray(data["teams"] ?: "[]").rows() }.getOrDefault(emptyList()),
         previous?.accounts.orEmpty(), data["adminOrigin"] ?: origin, data["teamGoogleReviewURL"],
-        data["highlightMessageId"].orEmpty(), data["nativeBrowserClientId"], previous?.adminScreen, data["adminPage"])
+        data["highlightMessageId"].orEmpty(), data["nativeBrowserClientId"], data["intent"])
 }
 /** The app's own session (modules/nessie-session). */
 interface PageSessionAuthority {
@@ -206,7 +209,7 @@ internal class PageSession(
         get() = ReadScopes.of(route)
 
     val allowsDeltaCache: Boolean
-        get() = !route.usesAdminScreen && !NativeDeltaHttp.isExcludedAddress(route.address)
+        get() = !route.isAdminPage && !NativeDeltaHttp.isExcludedAddress(route.address)
 
     fun cachedRecord(path: String, method: String = "GET", bodyJson: String? = null): NativeReadCache.Record? =
         if (allowsDeltaCache) NativeReadCache.shared.record(cacheScope, path, method, bodyJson) else null
@@ -229,6 +232,16 @@ internal class PageSession(
             NativeReadCache.shared.noteMutation(route.generation)
         }
         val wire = perform(options)
+        return withContext(Dispatchers.Default) {
+            (if (wire.isBlank()) JSONObject() else JSONObject(wire)).also { AgentDisplayName.relabel(it, path, copy) }
+        }
+    }
+
+    suspend fun pageConditional(path: String, ifNoneMatch: String?): JSONObject? {
+        val options = mutableMapOf("kind" to "json", "path" to path, "method" to "GET", "trackEtag" to "1")
+        if (!ifNoneMatch.isNullOrEmpty()) options["ifNoneMatch"] = ifNoneMatch
+        val wire = perform(options)
+        if (wire == NativeDeltaHttp.NOT_MODIFIED_SENTINEL) return null
         return withContext(Dispatchers.Default) {
             (if (wire.isBlank()) JSONObject() else JSONObject(wire)).also { AgentDisplayName.relabel(it, path, copy) }
         }

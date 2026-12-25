@@ -4,7 +4,7 @@ import type { SignInTheme } from '../../../admin/src/lib/theme-storage'
 
 /**
  * The seams of the app without a web page
- * (docs/plans/2026-12-24-native-without-webview/overview.md).
+ * (docs/done/2026-12-24-native-without-webview/overview.md).
  *
  * `modules/nessie-session` owns the refresh credential and makes every call
  * that carries it. `src/core` owns which screen is open, which tabs exist and

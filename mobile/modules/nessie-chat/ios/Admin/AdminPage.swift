@@ -1,0 +1,68 @@
+import NessieUI
+import SwiftUI
+
+/// Top-level native Admin & Settings host on iOS. Loads `/api/auth/me` once per route/grant, enforces
+/// super-admin gating, and dispatches to the matching native domain router with zero web controller code.
+struct AdminPage: View {
+  @EnvironmentObject private var palette: ChatPalette
+  @ObservedObject var api: ChatAPI
+  let route: AdminRoute
+  let action: ChatAction
+  @State private var viewer: AdminViewer?
+  @State private var loadError: String?
+  @State private var attempt = 0
+
+  var body: some View {
+    Group {
+      if let loadError {
+        AdminScreen(title: adminText("common.loading"), path: route.path) {
+          NessieErrorState(loadError) { attempt += 1 }
+        }
+      } else if let viewer {
+        let session = AdminSession(api: api, route: route, action: action, viewer: viewer)
+        if route.isSuperAdminOnly && !viewer.superAdmin {
+          let copy = route.restrictedCopy
+          AdminScreen(title: adminText(copy.titleKey), path: route.path) {
+            NessieEmptyState(
+              adminText(copy.messageKey),
+              message: copy.detailKey.map { adminText($0) }
+            )
+          }
+        } else {
+          routed(session)
+        }
+      } else {
+        AdminScreen(title: adminText("common.loading"), path: route.path) {
+          NessieSpinner()
+        }
+      }
+    }
+    .task(id: "\(api.owner):\(api.credentialRevision):\(attempt)") {
+      loadError = nil
+      do {
+        let data = try await api.get("/api/auth/me", "GET", nil, forceNetwork: true)
+        if !Task.isCancelled { viewer = AdminViewer(raw: data) }
+      } catch is CancellationError {
+        return
+      } catch {
+        if !Task.isCancelled {
+          loadError = (error as? ChatFailure)?.message ?? adminText("common.forms.actionFailed")
+        }
+      }
+    }
+    .accessibilityIdentifier("nessie.native.admin")
+  }
+
+  @ViewBuilder private func routed(_ session: AdminSession) -> some View {
+    switch route.domain {
+    case .personal: AdminPersonalRouter(session: session)
+    case .agents: AdminAgentsRouter(session: session)
+    case .store: AdminStoreRouter(session: session)
+    case .apps: AdminAppsRouter(session: session)
+    case .computers: AdminComputersRouter(session: session)
+    case .automations: AdminAutomationsRouter(session: session)
+    case .organisation: AdminOrgRouter(session: session)
+    case .advanced: AdminAdvancedRouter(session: session)
+    }
+  }
+}

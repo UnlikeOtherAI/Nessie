@@ -2,7 +2,6 @@
 // that is what keeps "one model" true rather than aspirational.
 export const hosts: ReadonlyArray<readonly [string, string]> = [
   ['../src/components/features/channels/workspace/useChannelTab.ts', 'tab'],
-  ['../src/pages/admin/native-admin/Announcements.tsx', 'tab'],
   ['../src/components/features/model-tiers/useTierCatalogue.ts', 'tab'],
   ['../src/pages/AppDetailPage.tsx', 'tab'],
   ['../src/pages/AppsPage.tsx', 'tier'],

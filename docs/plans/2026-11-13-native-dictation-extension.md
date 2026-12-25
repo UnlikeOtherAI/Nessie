@@ -337,7 +337,7 @@ recorded shortcut, copy feedback on the row, and an icon-only sidebar below
 760 pixels. German copy now addresses the reader formally throughout. Screens
 for Notes, Dictionary and a graded model catalogue exist but stay hidden until
 the native side offers them; see the
-[handover](2026-11-15-dictation-notes-dictionary-models-handover.md).
+handover.
 
 Windows check of this pass: revision
 `baa0eefd497643b37fa72bdcd730d165486a3b57`, debug executable SHA-256

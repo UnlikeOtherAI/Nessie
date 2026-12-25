@@ -417,3 +417,27 @@ test('the signed-in Clients fixture answers as one person of one team', { timeou
   await t.test('newsletter draft accepts only current-revision content', () => checkNewsletterDraft(http))
   await t.test('first email status recovers only the original payload and key after sender revocation', () => checkFirstEmail(http))
 })
+
+test('a sender lists the emails of a customer beside what their agent wrote', async t => {
+  const origin = await startFixture(t, { CLIENTS_SENDER_FIXTURE: '1' })
+  const headers = { authorization: 'Bearer connected-mail-e2e-token', 'content-type': 'application/json' }
+  const read = async (path, options) => {
+    const response = await fetch(origin + path, { headers, ...options })
+    assert.equal(response.status, 200)
+    return (await response.json()).data
+  }
+  const conversations = '/api/v1/comms/conversations'
+  const row = (await read(conversations + '?groupBy=sender')).conversations.find(entry => entry.senderIdentityId)
+  const sender = await read(`${conversations}/${row.id}/sender?identityId=${row.senderIdentityId}`)
+  assert.equal(sender.identityId, row.senderIdentityId)
+  assert.ok(sender.messages.some(message => message.conversationId === row.id && message.kind === 'inbound'))
+  assert.equal(sender.messages.filter(message => !sender.sources.some(source => source.id === message.conversationId)).length, 1)
+  const messages = await read(`/api/v1/messaging/threads/${sender.activities[0].threadId}/messages`)
+  const approval = messages.map(message => message.metadata.approvalGate).find(Boolean)
+  const card = messages.map(message => message.metadata.agentCard).find(Boolean)
+  const gate = '/api/v1/workflows/approvals/' + approval.approvalId
+  assert.equal((await read(gate)).status, 'pending')
+  await read(gate + '/resolve', { method: 'POST', body: JSON.stringify({ resolution: 'approved' }) })
+  assert.equal((await read(gate)).status, 'approved')
+  assert.equal((await read('/api/v1/agents/agent-cards/' + card.cardId)).status, 'open')
+})

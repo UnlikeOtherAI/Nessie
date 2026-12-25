@@ -37,8 +37,8 @@ TURBO_CONCURRENCY = "1"
 [recipes.lint]
 description = "Repository lint rules and workspace package lint"
 hosts = ["any"]
-cpu = 4
-memory = "8GiB"
+cpu = 2
+memory = "6GiB"
 inputs = [
   ".github",
   ".gitignore",
@@ -125,8 +125,8 @@ run = "node scripts/with-turbo-cache.mjs run lint --only --filter=!@nessie/execu
 [recipes.mobile-ui]
 description = "Lint, typecheck and unit tests of @nessie/mobile-ui in the workspace"
 hosts = ["any"]
-cpu = 4
-memory = "8GiB"
+cpu = 2
+memory = "5GiB"
 timeout = "30m"
 inputs = [
   "package.json",
@@ -184,7 +184,7 @@ run = "pnpm --filter @nessie/mobile-ui test"
 description = "Typecheck, lint and unit tests of the iOS and Android shell"
 hosts = ["any"]
 cpu = 4
-memory = "10GiB"
+memory = "8GiB"
 timeout = "40m"
 inputs = [
   "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "turbo.json", "tsconfig.json", "tsconfig.base.json",
@@ -192,7 +192,7 @@ inputs = [
   "web/package.json", "cli/package.json", "gateway/package.json", "desktop/package.json", "mobile", "native",
   "executor/package.json", "executor/pnpm-lock.yaml", "executor/LICENSE", "executor/tray-windows/package.json",
   "executor/packages", "executor/scripts/compile.mjs", "executor/tsconfig.base.json", "executor/packaging/session-engine",
-  "executor/patches/t3-session", "executor/src/t3-session/requests", "packages",
+  "executor/patches/t3-session", "executor/src/t3-session/requests", "infrastructure/docker/native-links", "packages",
 ]
 
 [[recipes.mobile-check.steps]]
@@ -214,15 +214,10 @@ name = "lint"
 needs = ["packages"]
 run = "pnpm --filter @nessie/mobile lint"
 
-[[recipes.mobile-check.steps]]
-name = "admin-host"
-needs = ["packages"]
-run = "node mobile/scripts/check-admin-bundle.mjs"
-
 # What the two apps really ship: Metro's own bundle, compiled by Hermes. Both app builds do this last, after an hour.
 [[recipes.mobile-check.steps]]
 name = "bundle-ios"
-needs = ["packages", "admin-host"]
+needs = ["packages"]
 run = "pnpm --filter @nessie/mobile check:app-bundle ios"
 
 [[recipes.mobile-check.steps]]
@@ -265,11 +260,12 @@ run = "node mobile/test/projects-native/run.mjs"
 PROJECTS_NATIVE_PORTABLE_ONLY = "1"
 
 [recipes.mobile-android]
-description = "Compiles every Compose screen of the app against NessieUI"
+description = "Builds every Compose screen of the app into the fixture app, as far as its APK"
+artifacts = ["mobile/test/android-pages/device/build/outputs/apk/debug/*.apk"]
 hosts = ["any"]
 requires = ["android-sdk", "jdk>=17"]
 cpu = 4
-memory = "8GiB"
+memory = "6GiB"
 timeout = "40m"
 inputs = [
   "package.json", "admin/package.json", "admin/scripts", "admin/release-notes", "mobile/package.json",
@@ -277,20 +273,21 @@ inputs = [
   "mobile/test/docs-native", "mobile/test/fixtures", "mobile/test/session-authority", "packages/mobile-ui/android",
 ]
 
+# Kotlin accepts code that D8 then refuses to turn into dex, so compiling alone is not enough.
 [[recipes.mobile-android.steps]]
-name = "compile"
-run = "node packages/mobile-ui/android/scripts/verify.mjs -p ../../../mobile/test/android-pages :device:compileDebugKotlin"
+name = "apk"
+run = "node packages/mobile-ui/android/scripts/verify.mjs -p ../../../mobile/test/android-pages :device:assembleDebug"
 
 [[recipes.mobile-android.steps]]
 name = "units"
 kind = "test"
-needs = ["compile"]
+needs = ["apk"]
 run = "node packages/mobile-ui/android/scripts/verify.mjs -p ../../../mobile/test/android-pages :device:testDebugUnitTest"
 
 [[recipes.mobile-android.steps]]
 name = "session"
 kind = "test"
-needs = ["compile"]
+needs = ["apk"]
 run = "node packages/mobile-ui/android/scripts/verify.mjs -p ../../../mobile/test/session-authority/android test"
 
 [recipes.mobile-android-app]
@@ -348,7 +345,7 @@ description = "Compiles every Swift screen of the app against NessieUI and runs 
 hosts = ["macos-aarch64"]
 requires = ["xcode>=16"]
 cpu = 2
-memory = "4GiB"
+memory = "2GiB"
 timeout = "60m"
 inputs = [
   "admin/src/i18n/locales", "mobile/modules", "mobile/src", "mobile/test", "packages",
@@ -414,9 +411,9 @@ run = "node mobile/test/ios-app/build-simulator.mjs"
 [recipes.mobile-ios-js]
 description = "Packs only the JavaScript of the simulator app, to swap into one already built"
 artifacts = [".artifacts/ios-js/main.jsbundle", ".artifacts/ios-js/main.jsbundle.map"]
-hosts = ["linux-x86_64"]
+hosts = ["linux", "macos-x86_64"]
 cpu = 4
-memory = "12GiB"
+memory = "8GiB"
 timeout = "40m"
 inputs = [
   "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "turbo.json", "tsconfig.json", "tsconfig.base.json",
@@ -502,13 +499,13 @@ run = "pnpm --filter @nessie/api prisma:generate"
 [[recipes.admin-build.steps]]
 name = "build"
 needs = ["prisma"]
-run = "pnpm exec turbo run build --filter=@nessie/admin... --concurrency=1"
+run = "pnpm exec turbo run build --filter=@nessie/admin... --concurrency=2"
 
 [recipes.admin-typecheck]
 description = "Typecheck @nessie/admin (incremental app source without e2e fixtures)"
 hosts = ["any"]
 cpu = 4
-memory = "10GiB"
+memory = "8GiB"
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -563,7 +560,7 @@ run = "pnpm exec turbo run build --filter=@nessie/admin^... --concurrency=2"
 [[recipes.admin-typecheck.steps]]
 name = "typecheck"
 needs = ["packages"]
-run = "pnpm exec turbo run typecheck --filter=@nessie/admin... --concurrency=1"
+run = "pnpm exec turbo run typecheck --filter=@nessie/admin... --concurrency=2"
 
 [recipes.admin-unit-test]
 description = "Run @nessie/admin non-UI unit tests"
@@ -653,8 +650,8 @@ run = "pnpm --filter @nessie/admin test"
 [recipes.admin-test-shell-nav]
 description = "Run @nessie/admin shell, navigation, routing & startup unit tests"
 hosts = ["any"]
-cpu = 4
-memory = "8GiB"
+cpu = 2
+memory = "6GiB"
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -725,8 +722,8 @@ run = "node admin/scripts/run-tests.mjs unit --component=shell-nav"
 [recipes.admin-test-conversations-agents]
 description = "Run @nessie/admin conversations, agents, triggers & workflows unit tests"
 hosts = ["any"]
-cpu = 4
-memory = "8GiB"
+cpu = 2
+memory = "6GiB"
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -793,8 +790,8 @@ run = "node admin/scripts/run-tests.mjs unit --component=conversations-agents"
 [recipes.admin-test-finance-clients]
 description = "Run @nessie/admin finance, billing, clients & comms CRM unit tests"
 hosts = ["any"]
-cpu = 4
-memory = "8GiB"
+cpu = 2
+memory = "6GiB"
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -863,8 +860,8 @@ run = "node admin/scripts/run-tests.mjs unit --component=finance-clients"
 [recipes.admin-test-knowledge-projects]
 description = "Run @nessie/admin knowledge, documents, tables, boards & projects unit tests"
 hosts = ["any"]
-cpu = 4
-memory = "8GiB"
+cpu = 2
+memory = "6GiB"
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -931,8 +928,8 @@ run = "node admin/scripts/run-tests.mjs unit --component=knowledge-projects"
 [recipes.admin-test-settings-ops]
 description = "Run @nessie/admin settings, UOA, teams, auth, computers & connections unit tests"
 hosts = ["any"]
-cpu = 4
-memory = "8GiB"
+cpu = 2
+memory = "6GiB"
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -1000,8 +997,8 @@ run = "node admin/scripts/run-tests.mjs unit --component=settings-ops"
 [recipes.admin-test-platform-i18n]
 description = "Run @nessie/admin platform, i18n, primitives & design-system invariant unit tests"
 hosts = ["any"]
-cpu = 4
-memory = "8GiB"
+cpu = 2
+memory = "6GiB"
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -1118,7 +1115,7 @@ run = "pnpm --filter @nessie/api prisma:generate"
 [[recipes.worker-build.steps]]
 name = "build"
 needs = ["prisma"]
-run = "pnpm exec turbo run build --filter=@nessie/worker... --concurrency=1"
+run = "pnpm exec turbo run build --filter=@nessie/worker... --concurrency=2"
 
 [recipes.worker-test]
 description = "Run @nessie/worker unit and database test suites"
@@ -1191,7 +1188,7 @@ run = "pnpm --filter @nessie/worker test"
 [recipes.worker-test-unit-runtime]
 description = "Run @nessie/worker pure unit control, execute loop, inference & orchestration tests"
 hosts = ["any"]
-cpu = 4
+cpu = 2
 memory = "8GiB"
 inputs = [
   "package.json",
@@ -1258,7 +1255,7 @@ run = "node worker/scripts/run-worker-component.mjs unit-runtime"
 [recipes.worker-test-unit-tools]
 description = "Run @nessie/worker pure unit PA tools, builtin handlers & integrations tests"
 hosts = ["any"]
-cpu = 4
+cpu = 2
 memory = "8GiB"
 inputs = [
   "package.json",
@@ -1325,7 +1322,7 @@ run = "node worker/scripts/run-worker-component.mjs unit-tools"
 [recipes.worker-test-db-orchestration]
 description = "Run @nessie/worker DB agents, channels, runs, context, steering & supervision tests"
 hosts = ["any"]
-cpu = 4
+cpu = 2
 memory = "8GiB"
 inputs = [
   "package.json",
@@ -1391,7 +1388,7 @@ run = "node worker/scripts/run-worker-component.mjs db-orchestration"
 [recipes.worker-test-db-comms]
 description = "Run @nessie/worker DB mail, clients, CRM, newsletters, outreach & calls tests"
 hosts = ["any"]
-cpu = 4
+cpu = 2
 memory = "8GiB"
 inputs = [
   "package.json",
@@ -1457,7 +1454,7 @@ run = "node worker/scripts/run-worker-component.mjs db-comms"
 [recipes.worker-test-db-knowledge]
 description = "Run @nessie/worker DB knowledge, docs, sheets, tables, Deepwater & memory tests"
 hosts = ["any"]
-cpu = 4
+cpu = 2
 memory = "8GiB"
 inputs = [
   "package.json",
@@ -1523,7 +1520,7 @@ run = "node worker/scripts/run-worker-component.mjs db-knowledge"
 [recipes.worker-test-db-boards]
 description = "Run @nessie/worker DB projects, boards, tickets, Sentry & DeepSignal tests"
 hosts = ["any"]
-cpu = 4
+cpu = 2
 memory = "8GiB"
 inputs = [
   "package.json",
@@ -1590,7 +1587,7 @@ run = "node worker/scripts/run-worker-component.mjs db-boards"
 [recipes.worker-test-db-workflows]
 description = "Run @nessie/worker DB workflows, triggers, schedules, task sets, goals & todos tests"
 hosts = ["any"]
-cpu = 4
+cpu = 2
 memory = "8GiB"
 inputs = [
   "package.json",
@@ -1657,7 +1654,7 @@ run = "node worker/scripts/run-worker-component.mjs db-workflows"
 [recipes.worker-test-db-sessions]
 description = "Run @nessie/worker DB executors, coding sessions, local inference, browser & Kelpie tests"
 hosts = ["any"]
-cpu = 4
+cpu = 2
 memory = "8GiB"
 inputs = [
   "package.json",
@@ -1780,7 +1777,7 @@ run = "pnpm --filter @nessie/api prisma:generate"
 [[recipes.api-build.steps]]
 name = "build"
 needs = ["prisma"]
-run = "pnpm exec turbo run build --filter=@nessie/api... --concurrency=1"
+run = "pnpm exec turbo run build --filter=@nessie/api... --concurrency=2"
 
 [recipes.api-typecheck]
 description = "Typecheck @nessie/api against workspace declarations"
@@ -1837,7 +1834,7 @@ run = "pnpm --filter @nessie/api prisma:generate"
 [[recipes.api-typecheck.steps]]
 name = "typecheck"
 needs = ["prisma"]
-run = "pnpm exec turbo run typecheck --filter=@nessie/api... --concurrency=1"
+run = "pnpm exec turbo run typecheck --filter=@nessie/api... --concurrency=2"
 
 # ---------------------------------------------------------------------------
 # Per-component @nessie/api test suites (10 disjoint components)
@@ -2718,8 +2715,8 @@ run = "pnpm --filter @nessie/api typecheck"
 [recipes.workflow-v2-gates]
 description = "Workflow navigation and locale coverage"
 hosts = ["any"]
-cpu = 4
-memory = "8GiB"
+cpu = 2
+memory = "4GiB"
 inputs = [
   "interface",
   "package.json",
@@ -2900,13 +2897,75 @@ kind = "test"
 needs = ["deps"]
 run = "node scripts/spreadsheet-db.mjs"
 
+[recipes.dev-work-e2e]
+description = "Drive Dev's ticket pages in headless Chromium on phone and desktop and keep the pictures"
+hosts = ["linux"]
+cpu = 4
+memory = "8GiB"
+timeout = "45m"
+artifacts = ["dev-work-pictures/*.png"]
+inputs = [
+  "package.json",
+  "pnpm-lock.yaml",
+  "pnpm-workspace.yaml",
+  "turbo.json",
+  "tsconfig.json",
+  "tsconfig.base.json",
+  "admin",
+  "api/package.json",
+  "api/patches",
+  "api/prisma",
+  "worker/package.json",
+  "worker/tsconfig.workspace-declarations.json",
+  "web/package.json",
+  "api/tsconfig.json",
+  "worker/tsconfig.json",
+  "web/tsconfig.json",
+  "cli/tsconfig.json",
+  "cli/package.json",
+  "mobile/package.json",
+  "mobile/patches",
+  "native/dictation-mobile/package.json",
+  "native/dictation/contract.ts",
+  "native/dictation/transcription.ts",
+  "desktop/package.json",
+  "gateway/package.json",
+  "executor/package.json",
+  "executor/pnpm-lock.yaml",
+  "executor/LICENSE",
+  "executor/tray-windows/package.json",
+  "executor/packages",
+  "executor/scripts/compile.mjs",
+  "executor/tsconfig.base.json",
+  "executor/packaging/session-engine",
+  "executor/patches/t3-session",
+  "executor/src/t3-session/requests",
+  "packages",
+  "scripts/dev-ports.mjs",
+]
+
+[[recipes.dev-work-e2e.steps]]
+name = "install"
+run = "pnpm install --frozen-lockfile"
+
+[[recipes.dev-work-e2e.steps]]
+name = "browser"
+needs = ["install"]
+run = "pnpm exec playwright-core install chromium --only-shell"
+
+[[recipes.dev-work-e2e.steps]]
+name = "dev-work"
+needs = ["browser"]
+kind = "test"
+run = "pnpm --filter @nessie/admin test:e2e:dev-work && mkdir -p dev-work-pictures && cp $HOME/.nessie/testing/dev-work/ticket-*.png dev-work-pictures/"
+
 [recipes.dev-t3-db]
 description = "Build API and worker, typecheck API, and run Dev T3 environment & ticket-writer DB suites on disposable Postgres"
 timeout = "45m"
 requires = ["docker", "node>=22", "pnpm"]
 hosts = ["any"]
 cpu = 4
-memory = "8GiB"
+memory = "12GiB"
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -2916,6 +2975,8 @@ inputs = [
   "tsconfig.base.json",
   "eslint.config.js",
   "admin/package.json",
+  "admin/scripts/release-notes.mjs",
+  "admin/scripts/release-notes.d.mts",
   "web/package.json",
   "cli/package.json",
   "mobile/package.json",

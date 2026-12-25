@@ -9,7 +9,8 @@ import { FINANCE_CASH_RECEIPT_DETAIL_HEADER, FINANCE_CASH_RECEIPT_DETAIL_VERSION
   FinanceCashStatementInputSchema } from '@nessie/schemas/finance-cash'
 import { sendApiError } from '../lib/api.js'
 import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse } from './finance-native-boundary.js'
-import { canUseFinanceCashAction, readFinanceCash, saveFinanceCash } from '../services/finance-cash/service.js'
+import { checkFinanceCashActions } from '../services/finance-native-access.js'
+import { readFinanceCash, saveFinanceCash } from '../services/finance-cash/service.js'
 import { readBankStatementOriginal, reviewBankStatement } from '../services/finance-cash/statement-read.js'
 import { FinanceCashError } from '../services/finance-cash/values.js'
 import { FinanceSupplierConflict } from '../services/finance-cash/suppliers.js'
@@ -195,12 +196,9 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps,
     try {
       return await protect(receiptReadAccess, async () => {
         const scope = bookScope(actor.tenant, entityRef)
-        const [write, post, revoke, link] = await Promise.all([
-          canUseFinanceCashAction(deps.prisma, actor, 'edit'), canUseFinanceCashAction(deps.prisma, actor, 'create'),
-          canUseFinanceCashAction(deps.prisma, actor, 'revoke'), canUseFinanceCashAction(deps.prisma, actor, 'link'),
-        ])
+        const flags = await checkFinanceCashActions(deps.prisma, actor, ['edit', 'create', 'revoke', 'link'] as const)
         const detail = await readCashReceipt(deps.prisma, scope, params.id, query.page, {
-          write, post, void: revoke, link,
+          write: flags.edit, post: flags.create, void: flags.revoke, link: flags.link,
         })
         if (version === undefined) return legacyReceiptDetail(omitPrintedDetails(detail))
         const current = version === '2' ? { ...omitPrintedDetails(detail), contractVersion: 2 as const }

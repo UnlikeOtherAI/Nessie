@@ -1,13 +1,13 @@
 # The native stack
 
-Chapter of [Navigation](overview.md). No web page/engine (`pnpm lint:no-web-engine`); legacy contract: [native shell](native-shell.md). iOS: 1 `UINavigationController` (`PhoneStackHost`, `mobile/modules/nessie-chat/ios/PhoneStack.swift`; iPad adds sections+list). Android: [Compose pages](../testing/android-compose-pages.md).
+Chapter of [Navigation](overview.md). No web page, web engine or JavaScript screen controllers (`pnpm lint:no-web-engine`); desktop contract: [native shell](native-shell.md). iOS: 1 `UINavigationController` (`PhoneStackHost`, `mobile/modules/nessie-chat/ios/PhoneStack.swift`; iPad adds sections+list). Android: [Compose pages](../testing/android-compose-pages.md).
 
 | Screen | iOS | Android |
 | --- | --- | --- |
 | Channels home | `ChannelsHomeView` | Compose (same reads) |
 | Section list | `MenuColumnView` (core `MenuColumn`) | Compose (same model) |
 | Page / conversation | SwiftUI | Compose |
-| Admin page | SwiftUI (Admin controller model) | Compose (same model) |
+| Admin / Settings page | SwiftUI (`AdminPage` & `Admin/*`) | Compose (`AdminPage` & `admin/*`) |
 
 ## The app core
 
@@ -22,7 +22,7 @@ Chapter of [Navigation](overview.md). No web page/engine (`pnpm lint:no-web-engi
 
 ## The bar
 
-Uniform iOS bar appearance; pushed items set pre-push. iPhone Channels leading item: 44 pt UIKit button sized by SwiftUI team pic/name/chevron; truncates long names so Alerts/More, Focus, Account stay reachable; forwards team picker; touch stays below status region. Regression ([fixture server](../../mobile/test/tablet-native/README.md)):
+Uniform iOS bar appearance; pushed items set pre-push. iPhone Channels leading item: 44 pt UIKit button sized by SwiftUI team pic/name/chevron; truncates long names so Alerts/More, Focus, Account stay reachable; forwards team picker; touch stays below status region. Other iPhone tab roots use the same team switcher, Alerts, Focus and account actions; Focus changes the person's existing setting. Finance Overview opens from the Finance list, so Back returns there. Regression ([fixture server](../../mobile/test/tablet-native/README.md)):
 ```sh
 node mobile/test/tablet-native/create-ios-project.mjs \
   .native-verification/phone-channels-toolbar \
@@ -83,7 +83,7 @@ Registry: `packages/screen-bar/src/clients.ts` (own query change replaces entry;
 
 ### Native Finance addresses
 
-Registry: `packages/screen-bar/src/finance.ts` (sync w/ Swift `FinanceRoute` + Android constants/selector; [native Finance flows](../testing/finance-native.md)). Only `adminPage` routes wait for Admin model. Menu grants no access.
+Registry: `packages/screen-bar/src/finance.ts` (sync w/ Swift `FinanceRoute` + Android constants/selector; [native Finance flows](../testing/finance-native.md)). Other Admin routes open natively in `AdminPage` with no JavaScript controller. Menu grants no access.
 - Root/entities: `/finance` (phone menu), `/finance/live` (Overview; tablet beside-list shows home for both; narrow Android tablet reverts root to menu). Gates cash/sales/payroll/client/settings independently; explicit business resolved in team's active businesses (missing never defaults).
 - Ledger/month-end: `throughSequence` kept across reversals; ledger settings `/admin/finance?section=ledger`; month-end carries month + optional business (payroll inclusion = explicit download choice, not URL).
 - Bank/cash/bills: `/admin/finance` defaults bank connections (`bankReturn` ID checks pending consent server-side). Reconciliation `/finance/live/cash/reconciliation` (Statements ID=statement; line tab ID=bank line). Supplier bills: supplier path ID, bill query ID. Team ownership checked on all 3.

@@ -44,7 +44,7 @@
 
 ## App Store apps sell nothing
 
-- Gate: `isAppStoreApp()` (`admin/src/lib/app-store-app.ts`) reads `window.__nessieNativeShell.platform` (iOS, `mobile/src/admin-host/browser/window.ts`) and `window.__nessieAppStore` (`app-store` Cargo feature, `tauri:build:appstore`). Web, Developer ID Mac, Android keep purchases.
+- Gate: iOS omits purchase controls in its SwiftUI screens (`Admin/Org/OrgBilling.swift`, `Admin/Advanced/AdvancedCloudBrowsers.swift`). Web admin uses `isAppStoreApp()` (`admin/src/lib/app-store-app.ts`): the Mac App Store build's `window.__nessieAppStore` (`app-store` Cargo feature, `tauri:build:appstore`). Web, Developer ID Mac, Android keep purchases.
 - Gate every new purchase control. App Store keeps balance, usage, plan, statements, invoices, cancel, already-owned add-ons; hides Buy credits, auto top-up, Change plan, payment portal, new add-ons, Continue payment. Chat/hold/reminder tell managers payments run on web (members keep Ask for credits; [payment-admission.md](payment-admission.md#recovery-and-privacy)).
 
 ## Billing region

@@ -39,6 +39,7 @@ struct DevTicketPage: View {
         DevTicketWaiting(sessions: data["sessions"].items, navigate: navigate)
         DevTicketSessions(
           api: api, taskID: taskID, sessions: data["sessions"].items, navigate: navigate, moved: { revision += 1 })
+        DevTicketUsage(usage: data["usage"])
         DevTicketBuilds(data: data)
         DevPlacementSection(api: api, taskID: taskID)
         DevTicketEvents(events: data["events"].items, navigate: navigate)
@@ -47,6 +48,9 @@ struct DevTicketPage: View {
       }
     }
     .refreshable { revision += 1 }
+    .task(id: ClientsGrant(api)) {
+      DevSnapshots.shared.prefetch(api, "/api/v1/executors/dev/placement/" + ClientsLink.segment(taskID))
+    }
     .navigationTitle(title.isEmpty ? devText("ticket.title") : title)
     .toolbar {
       if !links.isEmpty {
@@ -240,6 +244,59 @@ private struct DevTicketSessions: View {
     } footer: {
       Text(devText("ticket.sessions.description"))
     }
+  }
+}
+
+/// What the ticket's T3 Code sessions used, by role, model and effort, so a costly model,
+/// a review or a run of retries stands out. A count nobody reported says so.
+private struct DevTicketUsage: View {
+  let usage: ChatValue
+
+  var body: some View {
+    if usage != .null {
+      Section {
+        if usage["rows"].items.isEmpty { Text(devText("ticket.usage.none")) }
+        ForEach(usage["rows"].items, id: \.self) { row in
+          NessieListRow(title(row), subtitle: details(row), titleLines: 3, subtitleLines: 6)
+        }
+        if usage["missingRuns"].count > 0 {
+          DevNote(text: devText("ticket.usage.missing", ["amount": String(usage["missingRuns"].count)]))
+        }
+      } header: {
+        Text(devText("ticket.usage.title"))
+      } footer: {
+        Text(devText("ticket.usage.description"))
+      }
+    }
+  }
+
+  private func title(_ row: ChatValue) -> String {
+    let models = row["models"].items.map(\.text).joined(separator: ", ")
+    let effort = row["effort"].text
+    return [models.isEmpty ? devText("ticket.usage.unknownModel") : models, effort]
+      .filter { !$0.isEmpty }.joined(separator: " · ")
+  }
+
+  private func details(_ row: ChatValue) -> String {
+    let runs = ["failed": row["failedRuns"].count, "restarts": row["restarts"].count]
+    let work = [
+      devWord("sessionRole", row["role"].text),
+      devText("ticket.usage.runs", ["amount": String(row["runs"].count)]),
+    ] + ["failed", "restarts"].compactMap { key in
+      guard let count = runs[key], count > 0 else { return nil }
+      return devText("ticket.usage." + key, ["amount": String(count)])
+    }
+    let tokens = [("input", "inputTokens"), ("cached", "cacheReadTokens"), ("output", "outputTokens")].map { line in
+      devText("ticket.usage.line." + line.0, ["amount": amount(row, row[line.1])])
+    }
+    return work.joined(separator: " · ") + "\n" + tokens.joined(separator: " · ")
+  }
+
+  private func amount(_ row: ChatValue, _ value: ChatValue) -> String {
+    guard value != .null else { return devText("ticket.usage.notReported") }
+    let compact = value.count.formatted(
+      .number.notation(.compactName).precision(.fractionLength(0...1)).locale(chatLocale()))
+    return row["incompleteRuns"].count > 0 ? devText("ticket.usage.atLeast", ["amount": compact]) : compact
   }
 }
 

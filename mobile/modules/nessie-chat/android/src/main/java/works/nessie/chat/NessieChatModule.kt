@@ -70,16 +70,6 @@ class NessieChatModule : Module() {
             ReadScopes.keep(context, origin, user, teams)
         }
         Function("admit") { data: Map<String, String>, origin: String -> admit(data, origin) }
-        Function("adminScreen") { owner: String, wire: String ->
-            val snapshot = runCatching { JSONObject(wire) }.getOrNull() ?: return@Function
-            synchronized(grants) {
-                val current = routes.value[owner] ?: return@synchronized
-                if (current.usesAdminScreen && snapshot.text("path") == current.address &&
-                    snapshot.optInt("revision") > (current.adminScreen?.optInt("revision") ?: 0)) {
-                    routes.value += owner to current.copy(adminScreen = snapshot)
-                }
-            }
-        }
         Function("assistant") { wire: String -> AssistantStore.receive(wire) }
         Function("accounts") { owner: String, wire: String ->
             synchronized(grants) {
@@ -93,6 +83,7 @@ class NessieChatModule : Module() {
                 if (owner.isEmpty()) grants.keys.toList().forEach(::retire) else retire(owner)
             }
             if (owner.isEmpty()) {
+                FinanceAdmissionLease.clear()
                 clearOutbox()
                 PageReadCache.clear()
                 NativeReadCache.shared.clear()
@@ -104,6 +95,7 @@ class NessieChatModule : Module() {
                 grants.filterValues { it.scope.first() == generation }.keys.forEach(::retire)
                 clearOutbox()
             }
+            FinanceAdmissionLease.clear()
             ShakeReport.forget(generation)
         }
         OnActivityEntersForeground {
@@ -113,8 +105,12 @@ class NessieChatModule : Module() {
                 if (ready) sendEvent("onShake", emptyMap<String, Any>())
             }
         }
-        OnActivityEntersBackground { ShakeReport.stop() }
+        OnActivityEntersBackground {
+            FinanceAdmissionLease.clear()
+            ShakeReport.stop()
+        }
         OnDestroy {
+            FinanceAdmissionLease.clear()
             ShakeReport.stop()
             DrawingReader.connect(false)
             DrawingReader.send = null
@@ -142,6 +138,7 @@ class NessieChatModule : Module() {
             else require(existing.scope == scope && existing.origin == url)
             val previous = routes.value[owner]
             val revision = (previous?.revision ?: 0) + if (existing?.token == token) 0 else 1
+            if (existing != null && existing.token != token) FinanceAdmissionLease.clear()
             if (existing != null) existing.token = token
             val route = pageRoute(data, origin, revision, previous)
             OutboxEdits.enter(route)
@@ -236,6 +233,7 @@ class NessieChatModule : Module() {
     /** Every page that holds the refused bearer takes the newer one. Its revision stays, so no read restarts. */
     private suspend fun renew(session: PageSessionAuthority, refused: String): Boolean {
         val newer = session.renew(refused) ?: return false
+        FinanceAdmissionLease.clear()
         synchronized(grants) { grants.values.filter { it.token == refused }.forEach { it.token = newer } }
         return true
     }
@@ -336,8 +334,7 @@ class NessieChatModule : Module() {
                         next = redirected.execute()
                     }
                     next.use { result ->
-                        val allowNotModified = delta.allowsDelta && !delta.isDeltaRetry &&
-                            delta.cachedRecord != null && result.code == 304
+                        val allowNotModified = NativeDeltaHttp.isConditionalNotModified(delta, options, result.code)
                         if (!result.isSuccessful && !allowNotModified) {
                             NativeDeltaHttp.noteFailure(delta, result.code)
                             val detail = runCatching {
@@ -350,6 +347,7 @@ class NessieChatModule : Module() {
                         if (delta.scope.isNotEmpty() && !syncAtHeader.isNullOrEmpty()) {
                             NativeReadCache.shared.recordSyncAt(delta.scope, path, syncAtHeader)
                         }
+                        NativeDeltaHttp.trackConditionalEtag(delta, options, path, result.header("ETag"))
                         val body = result.body
                         val value = when (kind) {
                             "stream" -> {
@@ -367,13 +365,17 @@ class NessieChatModule : Module() {
                             }
                             else -> {
                                 synchronized(grants) { check(grants[owner] === grant) }
-                                NativeDeltaHttp.noteMutationOnComplete(delta)
-                                val resolved = NativeDeltaHttp.resolveJson(delta, result, syncAtHeader)
-                                if (resolved == null && !delta.isDeltaRetry) {
-                                    perform(owner, id, options + ("deltaRetry" to "1"), resolve, reject, receive)
-                                    return@use
+                                if (result.code == 304 && !delta.allowsDelta) {
+                                    NativeDeltaHttp.NOT_MODIFIED_SENTINEL
+                                } else {
+                                    NativeDeltaHttp.noteMutationOnComplete(delta)
+                                    val resolved = NativeDeltaHttp.resolveJson(delta, result, syncAtHeader)
+                                    if (resolved == null && !delta.isDeltaRetry) {
+                                        perform(owner, id, options + ("deltaRetry" to "1"), resolve, reject, receive)
+                                        return@use
+                                    }
+                                    resolved ?: throw IllegalStateException("Delta response could not be resolved")
                                 }
-                                resolved ?: throw IllegalStateException("Delta response could not be resolved")
                             }
                         }
                         synchronized(grants) { check(grants[owner] === grant) }

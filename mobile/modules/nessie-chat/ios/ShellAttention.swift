@@ -120,14 +120,32 @@ struct ShellRootAttention: View {
   }
 }
 
-/// The control in the bar of a tab's root page on a phone. An iPad has it under the list column
-/// (`PadColumnHistory.swift`), as the web's wide layout has one bar for every screen.
-struct ShellAttentionToolbar: ViewModifier {
+struct ShellFocusControl: View {
+  @EnvironmentObject private var palette: ChatPalette
+  let toggle: () -> Void
+
+  var body: some View {
+    Button(action: toggle) {
+      Image(systemName: palette.focused ? "moon.fill" : "moon")
+        .font(.system(size: 19, weight: .medium))
+        .foregroundStyle(palette.railInk)
+        .frame(width: 40, height: 44)
+        .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel(L("Focus mode"))
+    .accessibilityValue(L(palette.focused ? "On" : "Off"))
+  }
+}
+
+/// The controls in the bar of a tab's root page on a phone.
+struct ShellTabToolbar: ViewModifier {
   let path: String
   let open: (String) -> Void
+  let press: (String) -> Void
 
   private static let roots: Set<String> = [
-    "/projects", "/knowledge-base", "/search", "/finance", "/finance/live"
+    "/projects", "/knowledge-base", "/search", "/finance"
   ]
 
   private var draws: Bool {
@@ -137,7 +155,13 @@ struct ShellAttentionToolbar: ViewModifier {
   func body(content: Content) -> some View {
     content.toolbar {
       if draws {
-        ToolbarItem(placement: .topBarTrailing) { ShellRootAttention(open: open) }
+        ToolbarItem(placement: .topBarLeading) {
+          StackTeamControl(availableWidth: 126) { press("team-picker") }
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+          StackTabControls(accountLabel: L("Account"), open: open,
+                           focus: { press("focus") }, account: { press("account") })
+        }
       }
     }
   }

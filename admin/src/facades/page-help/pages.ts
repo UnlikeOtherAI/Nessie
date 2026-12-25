@@ -1,4 +1,4 @@
-import { matchPath } from 'react-router-dom'
+import { matchRoutePath } from '../../lib/route-match'
 import { financePageHelp } from '../finance-help/page-help'
 import { financeHelpPage } from '../finance-help/pages'
 import type { PageHelpTopic } from '../../lib/page-help-topics'
@@ -58,7 +58,7 @@ export type HelpReader = {
 }
 
 const topicAt = (pathname: string, query: URLSearchParams, { managesTeam }: HelpReader): PageHelpTopic | null => {
-  const topic = PAGES.find(([path]) => matchPath(path, pathname))?.[1]
+  const topic = PAGES.find(([path]) => matchRoutePath(path, pathname))?.[1]
   // "New" is no agent and no template yet, and neither page has help.
   if (topic === undefined || (topic === 'agent' && pathname.endsWith(`/${NEW}`))) return null
   if (topic === 'newsletters' && query.get('tab') === 'forms') return 'signupForms'

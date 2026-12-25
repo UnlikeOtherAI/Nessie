@@ -21,7 +21,8 @@ enum StackBarBuilder {
   /// Draw `bar` over a list in the stack, with `extras` beside the account, the nearest first.
   /// `press` names the control: `team` or `account`.
   static func apply(
-    _ bar: StackBar, to screen: UIViewController, extras: [UIBarButtonItem], palette: ChatPalette,
+    _ bar: StackBar, to screen: UIViewController, attention: ((String) -> Void)?,
+    extras: [UIBarButtonItem], palette: ChatPalette,
     press: @escaping (_ id: String) -> Void
   ) {
     let item = screen.navigationItem
@@ -29,11 +30,18 @@ enum StackBarBuilder {
     // The team stands where the title would; elsewhere the system's own Back leads.
     item.title = team ? "" : bar.title
     item.hidesBackButton = team
-    item.leftBarButtonItem = team ? teamItem(label: bar.teamLabel, palette: palette) { press("team") } : nil
+    let phone = UIDevice.current.userInterfaceIdiom == .phone
+    item.leftBarButtonItem = team ? teamItem(label: bar.teamLabel, palette: palette, availableWidth: phone ? 126 : 190) {
+      press("team")
+    } : nil
     // UIKit lists the trailing-most control first.
-    item.rightBarButtonItems = [
-      accountItem(label: bar.accountLabel, palette: palette) { press("account") }
-    ] + extras
+    let controls: UIBarButtonItem = team && phone
+      ? hosted(StackTabControls(accountLabel: bar.accountLabel, open: attention,
+                               focus: { press("focus") }, account: { press("account") }), palette: palette)
+      : accountItem(label: bar.accountLabel, palette: palette) { press("account") }
+    let columnAttention = team && !phone
+      ? attention.map { attentionItem(palette, open: $0) } : nil
+    item.rightBarButtonItems = [controls] + [columnAttention].compactMap { $0 } + extras
   }
 
   /// The bar over a list in a column of its own: the sections, or a section's list.
@@ -74,8 +82,10 @@ enum StackBarBuilder {
     hosted(ShellRootAttention(open: open), palette: palette)
   }
 
-  private static func teamItem(label: String, palette: ChatPalette, open: @escaping () -> Void) -> UIBarButtonItem {
-    let item = hosted(StackTeamControl(open: open), palette: palette)
+  private static func teamItem(
+    label: String, palette: ChatPalette, availableWidth: CGFloat = 190, open: @escaping () -> Void
+  ) -> UIBarButtonItem {
+    let item = hosted(StackTeamControl(availableWidth: availableWidth, open: open), palette: palette)
     item.accessibilityLabel = label
     return item
   }
@@ -88,14 +98,31 @@ enum StackBarBuilder {
 }
 
 /// The team switcher, as the Channels home draws it, from the identity the shell publishes.
-private struct StackTeamControl: View {
+struct StackTeamControl: View {
   @EnvironmentObject private var palette: ChatPalette
+  let availableWidth: CGFloat
   let open: () -> Void
 
   var body: some View {
     ChannelsTeamButton(
       name: palette.values["teamName"] ?? "", photo: palette.values["teamPhoto"] ?? "",
-      availableWidth: 190, open: open)
+      availableWidth: availableWidth, open: open)
+  }
+}
+
+struct StackTabControls: View {
+  let accountLabel: String
+  let open: ((String) -> Void)?
+  let focus: () -> Void
+  let account: () -> Void
+
+  var body: some View {
+    HStack(spacing: 0) {
+      if let open { ShellRootAttention(open: open) }
+      ShellFocusControl(toggle: focus)
+      StackAccountControl(label: accountLabel, open: account)
+    }
+    .fixedSize()
   }
 }
 

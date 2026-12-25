@@ -7,7 +7,7 @@ import type { Prisma } from '@prisma/client'
 import { recoverTicketThread } from './dev-ticket-recovery.js'
 import { provisionDecision } from './dev-ticket-provision.js'
 import { liveDevThreadStates, devThreadAdmission, interruptPausedDevThreads, lockT3PhysicalThread,
-  physicalT3OrganizePolicy } from '@nessie/executor-manage'
+  physicalT3OrganizePolicy, readDevTicketUsage } from '@nessie/executor-manage'
 import { launchTicketThread } from './dev-ticket-launch.js'
 import { currentWriter, readWriter, recordThreadEvidence } from './dev-ticket-writer.js'
 import { publication, publishTicket } from './dev-ticket-pull-request.js'
@@ -122,7 +122,8 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       })
       await revalidate()
       ctx.consumedSources!.addHostOutputScope(launchConversationScope(ctx.channel.id))
-      return log
+      return { ...log, ticketUsage: await readDevTicketUsage(prisma, { organizationId: link.organizationId,
+        teamId: link.teamId, projectId: link.projectId, taskId: link.taskId }) }
     }
     case 'dev_thread_wait': {
       const input = linkArgs.extend({ timeoutMs: z.number().int().min(1).max(30_000).default(10_000) }).parse(args)

@@ -3,6 +3,9 @@
 import UIKit
 
 public protocol AnyDefinition {}
+public extension AnyDefinition {
+  func runOnQueue(_ queue: DispatchQueue) -> AnyDefinition { self }
+}
 struct Definition: AnyDefinition {}
 public struct ModuleDefinition { init() {} }
 public struct ViewDefinition: AnyDefinition { init() {} }
@@ -87,16 +90,22 @@ public func Function<R, A, B, C>(
   _ name: String, _ body: @escaping (A, B, C) throws -> R
 ) -> AnyDefinition { Definition() }
 
-public func AsyncFunction<R>(_ name: String, _ body: @escaping () async throws -> R) -> AnyDefinition { Definition() }
+public struct AsyncFunctionDefinition: AnyDefinition {
+  @discardableResult public func runOnQueue(_ queue: DispatchQueue) -> Self { self }
+}
+
+public func AsyncFunction<R>(_ name: String, _ body: @escaping () async throws -> R) -> AsyncFunctionDefinition {
+  AsyncFunctionDefinition()
+}
 public func AsyncFunction<R, A>(
   _ name: String, _ body: @escaping (A) async throws -> R
-) -> AnyDefinition { Definition() }
+) -> AsyncFunctionDefinition { AsyncFunctionDefinition() }
 public func AsyncFunction<R, A, B>(
   _ name: String, _ body: @escaping (A, B) async throws -> R
-) -> AnyDefinition { Definition() }
+) -> AsyncFunctionDefinition { AsyncFunctionDefinition() }
 public func AsyncFunction<R, A, B, C>(
   _ name: String, _ body: @escaping (A, B, C) async throws -> R
-) -> AnyDefinition { Definition() }
+) -> AsyncFunctionDefinition { AsyncFunctionDefinition() }
 
 public func View<V: UIView>(
   _ type: V.Type, @ViewDefinitionBuilder _ parts: @escaping () -> [AnyDefinition]

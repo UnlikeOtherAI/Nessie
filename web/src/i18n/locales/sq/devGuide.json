@@ -57,6 +57,7 @@
       "Te <strong>Punojnë me të</strong>, çdo rresht është një seancë kodimi: <strong>Seanca kryesore</strong>, <strong>Seanca e rishikimit</strong> ose <strong>Seanca ndihmëse</strong>, me gjendjen, makinën dhe modelin.",
       "Hapni një seancë T3 Code për të lexuar çfarë bëri: udhëzimet tuaja, mesazhet e agjentit dhe çdo mjet që ekzekutoi, me <strong>Shfaq daljen</strong> për rezultatin. Lëvizni lart në një sesion të T3 Code që mesazhet më të vjetra të ngarkohen automatikisht.",
       "Për t’iu përgjigjur seancës ose për t’i ndryshuar drejtimin, shtypni <strong>Hap në T3 Code</strong>.",
+      "<strong>Tokenët e përdorur</strong> tregon çfarë lexoi dhe shkroi çdo model në seancat T3 Code të kësaj bilete dhe sa ekzekutime dështuan ose u rinisën. “Të paktën” do të thotë se një pjesë e përdorimit nuk u raportua. Për shifrat duhet një Nessie Computer i përditësuar në makinën ku punon T3 Code.",
       "<strong>Çfarë ndodhi</strong> në fund rendit ngjarjet e biletës, më të rejat të parat. <strong>Hap biletën</strong> dhe <strong>Hap bisedën e punës</strong> në krye ju çojnë te bileta në tabelën e saj dhe te biseda e agjentit për të."
     ],
     "readOnly": "Faqja e seancës te Dev është një regjistrim. Asgjë që bëni aty nuk arrin te seanca; asaj i përgjigjeni në T3 Code.",

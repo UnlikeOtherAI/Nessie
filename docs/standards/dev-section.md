@@ -67,6 +67,16 @@ Admission codes on tickets: `offline`, `turned_off`, `owner_paused`, `sessions_o
 - `GET /api/v1/executors/dev/work/:taskId` (`DevWorkDetail`): `ticketPath`, gated `threadPath`, waiting notice (`answerableHere: false` for T3 → `openUrl`; native → `watchPath`), `DevSessionsTable` (Main/Review/Helper), placement, `events` (`ticket.events.kind.*`).
 - `GET /api/v1/executors/dev/sessions/:sessionId/log` (`DevSessionLog`, T3-only, read-only, `before`/`after`): discards fork history. Errors: `signed_out` (502), unreachable (502), unresolved launch (409), disconnected env (410). Readable by ticket readers in selected team (post visibility+disclosure). Never calls `t3_thread_list`.
 
+### Tokens used
+
+T3's MCP tools return no usage. The paired Nessie Computer reads the provider's exact per-turn counters from the local T3 app and answers in its signed heartbeat (`t3ThreadUsageRequest` → `t3ThreadUsage`); Nessie never estimates from text.
+- Asked for: `dev_usage_threads` lists the ticket's threads (session links on a heartbeat, a T3 reviewer at `reviewTicket` launch). Changed in last day → read every 5 min; quiet → daily.
+- Accepted: only threads Nessie asked for, from an unpaused private computer still the verified host of that T3 environment.
+- Stored: `dev_run_usage`, 1 row per ticket + finished T3 run (repeat reads/replicas count once). Later read replaces earlier, except partial never replaces complete.
+- Unknown stays unknown: omitted counter = null; `incompleteRuns` → shown as minimum; `missingRuns` = runs T3 already dropped. Threads a session started itself are not linked; T3 reports only what it folds into the parent run.
+- Read by: `usage` on `DevWorkDetail` (after ticket read rules) and `ticketUsage` in `dev_thread_read`, grouped by role/model/effort (no account names, balances, prices).
+- A computer reports nothing until its Nessie Computer release has this field; until then the section says no counts have arrived.
+
 ## Native sessions (`ExecutorSessionWatch`)
 
 Wire: [live-sessions](../executor-protocol/live-sessions.md), [terminal-sessions](../executor-protocol/terminal-sessions.md); retention: [coding-session-transcripts](disclosure-boundaries/coding-session-transcripts.md).
@@ -121,11 +131,12 @@ Returns `DevUseNow` w/ first code + next change (executor row lock at delivery; 
 | `dev_machines` / `dev_t3_readiness` | Capacity + granted envs/projects + pin / dry-run selection check |
 | `dev_pause` / `dev_resume` | Pause / resume |
 
+- Titles: every T3 thread Nessie starts (ticket, review, direct request) is `Nessie: <what it does>` (`nessieT3Title`); the launch marker stays last because lost-reply recovery matches on it.
 - Removing registration revokes grants, retains history/conn ID, blocks send/publish, interrupts+archives+verifies idle pre-release (reserved threads read-only). OS Git token revocation outside stock contract.
 
 ### Standalone T3 Code on a Computer
 
-Owner drives local bridge from CTO chat via `executor_mcp_call` (`server: t3-code`, `t3_thread_start`, `t3_project_checkout`; multi-repo uses `repository: host/owner/repo`). Needs verified enabled repo webhook w/ existing ticket-linked PR (approved base; unavailable pre-first-PR). Branch generated from launch key (retry w/ same key). Cold check fetches fresh signed sample (`standaloneT3` admission + checkout probe + PATH check; missing telemetry stays unknown).
+Owner drives local bridge from CTO chat via `executor_mcp_call` (`server: t3-code`, `t3_thread_start`, `t3_project_checkout`; multi-repo uses `repository: host/owner/repo`). Needs verified enabled repo webhook w/ existing ticket-linked PR (approved base; unavailable pre-first-PR). Branch generated from launch key (retry w/ same key). Only the Computer owner's own request starts one (a chat message they typed or **Run on a computer**); trigger/schedule/webhook runs get `t3_project_access_required`. Cold check fetches fresh signed sample (`standaloneT3` admission + checkout probe + PATH check; missing telemetry stays unknown).
 
 ### Read-only T3 planning
 
@@ -153,7 +164,7 @@ Matcher `packages/screen-bar/src/dev.ts`; SwiftUI `DevRoute`, Compose `DevPage` 
 
 ### Resuming Dev
 
-- Browser `dev-snapshots.ts` (origin/person/org/team, generation-guarded, coalesced+pagehide): ≤96 records / 2.5 M chars. Native `DevSnapshots`: ≤128 records / 32 MiB (protected iOS / Android non-backup).
+- Browser `dev-snapshots.ts` (origin/person/org/team, generation-guarded, coalesced+pagehide): ≤96 records / 2.5 M chars. Native `DevSnapshots`: scoped, epoch-fenced memory cache + ≤128 records / 32 MiB on disk (protected iOS / Android non-backup). Screens paint synchronously from memory (+ `ChatReadCache` / `NativeReadCache` for eligible routes), coalesce in-flight reads, prefetch sibling sections in parallel (ticket placement, machine environments), flush disk asynchronously (unchanged skipped). `GET /api/v1/executors/dev/machines/t3-sessions` emits a stateless weak `ETag` (`W/"t3l-..."`) after live authorization; unchanged polls get an empty `304`.
 - 24 h TTL except T3 session list + opened sessions (kept offline read-only; drop only on same env + older `observedAt` + lower seq; 503 `COMPUTER_NOT_ANSWERING` preserves cache; `resume-t3-lists.ts`, `DevSync.swift`, `DevSnapshots.kt`). Logout wipes all.
 - Cache never submits input, answers requests, or supplies stop proof; viewers + close key live. v2 transcripts resume post-cursor. T3 history joins by thread+item (opens newest, prefetches ≤4 short pages, keeps earlier control, work details own cursor).
 - Pace: lists 10 s, working log 4 s, monitor 5 s (`DevLoadDemand`/`useDevLoadDemand`). Strings: `ios/Dev.xcstrings` via `node interface/dev-strings.mjs` (read by `android/page-copy.gradle`; `lint:navigation-surfaces` + `lint:translations`).

@@ -12,7 +12,7 @@ import { FinanceNativeReadSnapshotSchema, FinanceNativeReadDocumentsSchema, Fina
   parseRead, refuseRead, decodeReadCursor, checkReadCursor, encodeReadCursor, readIdentity, nativeReadCoverage } from './boundary.js'
 import { loadDocuments, loadDocument, stored } from './documents.js'
 import { readEvents, readReceipt } from './activity.js'
-import { readInvoiceBalance, readSourceCapacity } from './balances.js'
+import { readInvoiceBalance, readInvoiceBalances, readSourceCapacities, readSourceCapacity } from './balances.js'
 import { FinanceNativeReadScheduleSchema, readNativeSchedule } from './schedule.js'
 
 export { FinanceNativeReadError, FinanceNativeReadSnapshotSchema, FinanceNativeReadFilterSchema,
@@ -22,15 +22,21 @@ export { FinanceNativeReadError, FinanceNativeReadSnapshotSchema, FinanceNativeR
 export { FinanceNativeReadScheduleSchema, type FinanceNativeReadSchedule } from './schedule.js'
 export const FinanceNativeReadBalanceSchema = z.object({ snapshot: FinanceNativeReadSnapshotSchema,
   invoiceId: FinanceNativeIdSchema }).strict()
+export const FinanceNativeReadBalancesSchema = z.object({ snapshot: FinanceNativeReadSnapshotSchema,
+  invoiceIds: z.array(FinanceNativeIdSchema).min(1).max(100) }).strict()
 export const FinanceNativeReadCapacitySchema = z.object({ snapshot: FinanceNativeReadSnapshotSchema,
   source: FinanceNativeAllocationSourceSchema }).strict()
+export const FinanceNativeReadCapacitiesSchema = z.object({ snapshot: FinanceNativeReadSnapshotSchema,
+  sources: z.array(FinanceNativeAllocationSourceSchema).min(1).max(100) }).strict()
 export type FinanceNativeReadDocuments = z.input<typeof FinanceNativeReadDocumentsSchema>
 export type FinanceNativeReadDocument = z.input<typeof FinanceNativeReadDocumentSchema>
 export type FinanceNativeReadEvents = z.input<typeof FinanceNativeReadEventsSchema>
 export type FinanceNativeReadReceipt = z.input<typeof FinanceNativeReadReceiptSchema>
 export type FinanceNativeReadOperation = z.input<typeof FinanceNativeReadOperationSchema>
 export type FinanceNativeReadBalance = z.input<typeof FinanceNativeReadBalanceSchema>
+export type FinanceNativeReadBalances = z.input<typeof FinanceNativeReadBalancesSchema>
 export type FinanceNativeReadCapacity = z.input<typeof FinanceNativeReadCapacitySchema>
+export type FinanceNativeReadCapacities = z.input<typeof FinanceNativeReadCapacitiesSchema>
 
 /** Machine-only service: no transport, public URL, agent source release or enabled user capability. */
 export function createFinanceNativeReadService(db: PrismaClient) {
@@ -111,12 +117,26 @@ export function createFinanceNativeReadService(db: PrismaClient) {
         withNativeSnapshot(db, current, query.snapshot,
         null, (tx, point) => readInvoiceBalance(tx, point, query.invoiceId)), runtime)
     },
+    getInvoiceBalances(actor: AuthorizedActionContext, input: FinanceNativeReadBalances,
+      runtime?: FinanceNativeRuntime) {
+      const query = parseRead(FinanceNativeReadBalancesSchema, input)
+      return admitNativeRead(db, actor, financialReadResources, current =>
+        withNativeSnapshot(db, current, query.snapshot,
+        null, (tx, point) => readInvoiceBalances(tx, point, query.invoiceIds)), runtime)
+    },
     getSourceCapacity(actor: AuthorizedActionContext, input: FinanceNativeReadCapacity,
       runtime?: FinanceNativeRuntime) {
       const query = parseRead(FinanceNativeReadCapacitySchema, input)
       return admitNativeRead(db, actor, financialReadResources, current =>
         withNativeSnapshot(db, current, query.snapshot,
         null, (tx, point) => readSourceCapacity(tx, point, query.source)), runtime)
+    },
+    getSourceCapacities(actor: AuthorizedActionContext, input: FinanceNativeReadCapacities,
+      runtime?: FinanceNativeRuntime) {
+      const query = parseRead(FinanceNativeReadCapacitiesSchema, input)
+      return admitNativeRead(db, actor, financialReadResources, current =>
+        withNativeSnapshot(db, current, query.snapshot,
+        null, (tx, point) => readSourceCapacities(tx, point, query.sources)), runtime)
     },
     getSchedule(actor: AuthorizedActionContext, input: z.input<typeof FinanceNativeReadScheduleSchema>,
       calendar: FinanceScheduleCalendar, runtime?: FinanceNativeRuntime) {

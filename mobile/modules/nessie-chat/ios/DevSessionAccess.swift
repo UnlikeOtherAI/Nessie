@@ -53,8 +53,10 @@ struct DevSessionAccess: View {
   /// The computer's own record of the session, which only its administrators are given.
   private func read() async -> ChatValue? {
     let path = "/api/v1/executors/" + ClientsLink.segment(machine) + "/access"
-    guard let access = try? await api.get(path), access["executorId"].text == machine,
-      access["canManage"].yes, let list = try? await api.get(collection),
+    async let accessCall: ChatValue? = try? api.get(path)
+    async let listCall: ChatValue? = try? api.get(collection)
+    guard let access = await accessCall, access["executorId"].text == machine,
+      access["canManage"].yes, let list = await listCall,
       let row = list["sessions"].items.first(where: { $0["sessionId"].text == session }),
       !Task.isCancelled, api.isActive else { return nil }
     return row.devReplacing(["canClose": list["canClose"]])

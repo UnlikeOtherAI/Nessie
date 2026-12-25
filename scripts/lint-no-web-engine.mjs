@@ -28,6 +28,7 @@ const WORKSPACE = 'pnpm-workspace.yaml'
 const ENGINE = new RegExp([
   '\\b(?:WKWebView|UIWebView)\\b', '\\bimport\\s+WebKit\\b', '<WebKit/', '[\'"]WebKit[\'"]',
   '\\bandroidx?\\.webkit\\b', '\\breact-native-webview\\b',
+  '@nessie/admin-host', 'pages/admin/native-admin', '\\bmetro-admin\\b',
 ].join('|'), 'g')
 
 /** Libraries that are a web engine. Expo brings the second and third along, so autolinking has to leave them out. */

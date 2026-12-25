@@ -38,7 +38,6 @@ class PagesProbe : ComponentActivity() {
             intent.getStringExtra("ticketGate").orEmpty(), intent.getStringExtra("approval"),
             intent.getBooleanExtra("guest", false), direct, team, organization, cacheDir, intent.data?.path.takeIf { financeScope })
         setContent {
-            val admin = remember { ExampleAdmin() }
             var history by remember { mutableStateOf(listOf(intent.getStringExtra("path") ?: when (intent.data?.host) {
                 "news" -> "/news"
                 "dev" -> if (intent.data?.path == "/history") "/dev/t3/studio/review" else "/dev"
@@ -158,7 +157,6 @@ class PagesProbe : ComponentActivity() {
                             val session = remember(revision) {
                                 PageSession(PageRoute("test", path, team, family?.user ?: "me", organization, revision,
                                     generation = "test", origin = "https://example.invalid",
-                                    adminScreen = if (path.startsWith("/admin/")) admin.screen(path) else null,
                                     teams = listOf(JSONObject().put("id", team)
                                         .put("name", if (family != null) "Carter family" else "Maple Studio"))).also {
                                         ChannelsLaunchCache.enter(this@PagesProbe, it)
@@ -168,9 +166,6 @@ class PagesProbe : ComponentActivity() {
                                     if (id == "navigate") {
                                         history = if (path.substringBefore('?') == target.substringBefore('?'))
                                             history.dropLast(1) + target else history + target
-                                    } else if (id == "admin") {
-                                        admin.respond(target)
-                                        revision++
                                     } else if (id == "renew") revision++
                                     else if (id in setOf("back", "close", "confirm", "open-or-missing")) back()
                                 }

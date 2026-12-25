@@ -2,18 +2,14 @@
 
 > [Navigation](overview.md) §10. Current native iOS/Android screens: [native-stack.md](native-stack.md).
 
-| Consumer | Scope |
-| --- | --- |
-| `desktop/` | Hosted admin window: dictation, Kelpie, palette, links, consent |
-| Pre-core phones | Legacy WebView admin; all messages below (`admin/` must send only compatible messages) |
-| `mobile/src/admin-host` | Admin controllers only: file export, app icon, sign-in/consent, connector auth, call links (`shell-messages.ts` answers these, reports others) |
+This contract serves the desktop app (`desktop/`, hosted admin window: dictation, Kelpie, palette, links, consent). The iOS and Android apps have no web page and no JavaScript Admin host: screens, history, session and Admin/Settings pages are native. The mobile WebView shell bridges and `admin/src/pages/admin/native-admin/` are removed. Below, *the shell* is the desktop app, or historical behaviour of retired pre-native phone installs.
 
 ## 10. Native shell contract
 
 ### Local English dictation
 
-- Desktop & pre-core phones advertise `__nessieLocalDictation` (status/download/enable/transcribe bridge for composer & AI Models).
-- Current phones run recognizer natively; hosted AI Models › Audio reads/downloads/toggles/removes model & opens dictation (`mobile/src/admin-host/dictation-messages.ts`).
+- Desktop advertises `__nessieLocalDictation` (status/download/enable/transcribe bridge for composer & AI Models).
+- Phones call their recognizers directly from SwiftUI/Compose (no web page or JavaScript bridge).
 - Desktop exposes opt-in loopback API; phones expose no listener. See [local-dictation.md](../testing/local-dictation.md).
 
 ### File export
@@ -69,7 +65,7 @@ Legacy iPhone `nativeStack: 1`: [native-stack.md](native-stack.md#older-phones).
   - `window.__nessieChromeThemePublisher` stops injected script; reposts after `REPOST_AFTER_LEGACY_SETTLE_MS` (700 ms vs 600 ms). Unmount posts doc palette once without `chromeSource` (skipped if remounted). Test: `admin/test/native-chrome-theme-bridge.test.ts`.
   - Current apps: `mobile/src/core/theme/service.ts` + `theme-resolution.ts`; sync `node scripts/native-theme-palettes.mjs` (`pnpm lint:native-palettes`).
 - **`nessie:haptic { haptic }`:** `admin/src/lib/haptics.ts` (`light|medium|heavy|selection|success|warning|error`); legacy bridge, else Vibration API (`warning`/`error`); current apps call OS.
-- **`nessie:app-icon { icon }`:** `AppIconPanel.tsx` iff `__nessieNativeShell.appIcon === true` (iOS `mobile/modules/nessie-app-icon`). `shell-messages.ts` replies `nessie:native-app-icon` + `window.__nessieNativeAppIcon` (UI reflects reply). `AppIconLight` via `mobile/plugins/with-light-app-icon.js`; source `assets/logo/generate.py`.
+- **App icon switching (iOS):** Your settings → Appearance switches the alternate icon natively via `mobile/modules/nessie-app-icon`. `AppIconLight` via `mobile/plugins/with-light-app-icon.js`; source `assets/logo/generate.py`.
 - **Hosted auth URL ack:** `nessie:connector-authorization { authorizationUrl, requestId? }` (cred-free HTTPS, awaits `Linking.openURL`). With `requestId`, emits `nessie:native-connector-authorization-result` `{ requestId, outcome: 'opened'|'failed' }` (`opened` ≠ payment done). Cap `connectorAuthorizationAcknowledgement: true` (billing fails visibly on error/timeout/missing cap; connectors omit `requestId`).
 - **App Store:** `platform: 'ios'` → `isAppStoreApp() === true` (hides all purchase controls; Android keeps). See [customer-billing.md](../standards/customer-billing.md#app-store-apps-sell-nothing).
 - **Tabs & Clients compat:** `window.__nessieSelectTab` runs `nativeTabRoot` (`admin/src/navigation/native-tab-roots.ts`), mapping legacy `/settings` tap → `/admin` (route untouched). Missing `comms` in `screenSections` projects to last recognized section (real path/type/depth/title/Back; badge 0 until published).

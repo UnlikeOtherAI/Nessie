@@ -1,0 +1,58 @@
+{
+  "cs": {
+    "orgNative": {
+      "setByOrganisation": "Nastaveno organizací",
+      "setByTeam": "Nastaveno tímto týmem",
+      "lockedByOrganisation": "Uzamčeno organizací",
+      "lockedByTeam": "Uzamčeno tímto týmem"
+    }
+  },
+  "de": {
+    "orgNative": {
+      "setByOrganisation": "Von der Organisation festgelegt",
+      "setByTeam": "Von diesem Team festgelegt",
+      "lockedByOrganisation": "Von der Organisation gesperrt",
+      "lockedByTeam": "Von diesem Team gesperrt"
+    }
+  },
+  "en-GB": {
+    "orgNative": {
+      "setByOrganisation": "Set by organisation",
+      "setByTeam": "Set by this team",
+      "lockedByOrganisation": "Locked by organisation",
+      "lockedByTeam": "Locked by this team"
+    }
+  },
+  "en-US": {
+    "orgNative": {
+      "setByOrganisation": "Set by organization",
+      "setByTeam": "Set by this team",
+      "lockedByOrganisation": "Locked by organization",
+      "lockedByTeam": "Locked by this team"
+    }
+  },
+  "es": {
+    "orgNative": {
+      "setByOrganisation": "Definido por la organización",
+      "setByTeam": "Definido por este equipo",
+      "lockedByOrganisation": "Bloqueado por la organización",
+      "lockedByTeam": "Bloqueado por este equipo"
+    }
+  },
+  "fr": {
+    "orgNative": {
+      "setByOrganisation": "Défini par l’organisation",
+      "setByTeam": "Défini par cette équipe",
+      "lockedByOrganisation": "Verrouillé par l’organisation",
+      "lockedByTeam": "Verrouillé par cette équipe"
+    }
+  },
+  "it": {
+    "orgNative": {
+      "setByOrganisation": "Impostato dall’organizzazione",
+      "setByTeam": "Impostato da questo team",
+      "lockedByOrganisation": "Bloccato dall’organizzazione",
+      "lockedByTeam": "Bloccato da questo team"
+    }
+  }
+}
