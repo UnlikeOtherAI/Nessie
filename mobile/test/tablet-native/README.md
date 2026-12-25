@@ -24,6 +24,7 @@ journey that changes data. `GET /__tablet-state` lists the last requests, the si
 | Projects and agents, for the tabs and the iPad columns | none |
 | A project in the tab bar | `TABLET_NATIVE_PROJECT_SHORTCUTS=1`; `TABLET_NATIVE_PROJECT_IDENTITY=emoji` for an emoji instead of a photo |
 | Clients | `CLIENTS_NATIVE_FIXTURE=1` |
+| A customer whose emails stand beside their agent's messages | `CLIENTS_NATIVE_FIXTURE=1 CLIENTS_SENDER_FIXTURE=1` |
 | Channels on Android | `CLIENTS_NATIVE_FIXTURE=1 ANDROID_CHANNELS_FIXTURE=1` |
 | Dev | `DEV_NATIVE_FIXTURE=1` |
 | Admin and Finance | `ADMIN_NATIVE_FIXTURE=1`; also `ADMIN_NATIVE_TAB=appearance` for the theme picker |
