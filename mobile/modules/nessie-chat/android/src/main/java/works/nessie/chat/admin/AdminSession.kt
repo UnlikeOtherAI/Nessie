@@ -18,6 +18,9 @@ internal fun PageSession.adminText(key: String, vararg args: Pair<String, Any?>)
 
 /** Viewer identity and permissions loaded from `/api/auth/me` for the active team grant. */
 internal data class AdminViewer(val raw: JSONObject) {
+    /** An answer that differs only in when the sign-in was renewed must not start the page again. */
+    fun saysTheSame(other: AdminViewer): Boolean = raw.toString() == other.raw.toString()
+
     private val user get() = raw.obj("user")
     private val context get() = raw.obj("context")
     private val auth get() = raw.obj("auth")
@@ -63,6 +66,13 @@ internal data class AdminViewer(val raw: JSONObject) {
         return (0 until arr.length()).mapNotNull { arr.optString(it).takeIf(String::isNotEmpty) }
     }
     val writesToClients: Boolean get() = allowedSections.isEmpty() || "comms" in allowedSections
+
+    companion object {
+        fun of(me: JSONObject): AdminViewer {
+            me.optJSONObject("auth")?.run { listOf("issuedAt", "expiresAt").forEach(::remove) }
+            return AdminViewer(me)
+        }
+    }
 }
 
 /** Shared session & action helper passed into every native Admin screen on Android. */
