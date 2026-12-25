@@ -119,13 +119,17 @@ private struct FinanceAdmission: View {
             case .time: FinanceTime(session: session)
             }
           }
+        } else if listColumn {
+          // The page beside this column asks for the terms. The menu follows once they are accepted, as on the web.
+          Color.clear.accessibilityHidden(true)
         } else {
           FinanceTerms(api: api, document: status["document"], path: route.path,
-                       decline: { action("navigate", "/channels") }, refresh: { retry += 1 })
+                       decline: { action("navigate", "/channels") })
             .id(status["document"]["contentSha256"].text)
         }
       } else { NessieSpinner(financeCopy("cash.loading")) }
     }
+    .onReceive(NotificationCenter.default.publisher(for: FinanceTerms.accepted)) { _ in retry += 1 }
     .task(id: retry) { await admit() }
   }
 

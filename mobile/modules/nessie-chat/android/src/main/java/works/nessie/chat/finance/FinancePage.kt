@@ -18,6 +18,11 @@ internal suspend fun PageSession.financeRead(path: String, body: JSONObject? = n
     return data
 }
 
+/** How often the terms were accepted here. On a wide screen the menu beside the page waits for it as well. */
+internal object FinanceTermsAcceptance {
+    var count by mutableIntStateOf(0)
+}
+
 internal data class FinanceAdmission(val sessionId: String, val terms: JSONObject, val superAdmin: Boolean)
 
 internal suspend fun PageSession.financeAdmission(): FinanceAdmission {
@@ -51,7 +56,8 @@ private fun AdmittedFinancePage(session: PageSession) {
     }
     key(session.route.owner, session.route.address, LocalGrantRevision.current, visibility) {
         val actions = rememberActions()
-        val read = readPageWithPolicy(session.route.owner, actions.version, true) { session.financeAdmission() }
+        val reading = actions.version + FinanceTermsAcceptance.count
+        val read = readPageWithPolicy(session.route.owner, reading, true) { session.financeAdmission() }
         val admitted = read.value
         when {
             read.failed -> FinanceScreen(session, session.finance("title"), actions) {
@@ -59,6 +65,8 @@ private fun AdmittedFinancePage(session: PageSession) {
                     onRetry = actions::refresh)
             }
             admitted == null || read.loading -> NessieSpinner(label = session.finance("cash.loading"))
+            // The page beside the menu asks for the terms. The menu follows once they are accepted, as on the web.
+            !admitted.terms.getBoolean("accepted") && LocalPagePalette.current["sidebarPercent"] != null -> Unit
             !admitted.terms.getBoolean("accepted") -> FinanceTerms(session, admitted.terms.obj("document"), actions)
             session.uri.path == "/finance/live/month-end" -> FinanceMonthEnd(session)
             (session.uri.path == "/admin/finance" && session.uri.getQueryParameter("section") == "ledger") ||

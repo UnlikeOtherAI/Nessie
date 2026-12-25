@@ -9,6 +9,7 @@
     "In Appearance, billing and model lists, the option you chose has a tick, and the others no longer have an arrow.",
     "A ticket without a deadline shows a dash instead of today's date, and a deadline shows the right day in every time zone.",
     "While a ticket's comments are loading, it no longer says that there are none.",
-    "An empty board or board column says that it is empty, not that an assignee has no cards."
+    "An empty board or board column says that it is empty, not that an assignee has no cards.",
+    "On a tablet, the Finance terms appear once instead of twice, and the Finance menu appears as soon as you accept them."
   ]
 }

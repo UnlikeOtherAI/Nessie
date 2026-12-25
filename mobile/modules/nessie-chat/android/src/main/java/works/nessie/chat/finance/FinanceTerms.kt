@@ -42,7 +42,7 @@ internal fun FinanceTerms(session: PageSession, doc: JSONObject, actions: PageAc
                     .put("scrolledToEnd", true))
                 .put("acknowledgements", JSONObject(acknowledgements.associateWith { true }))
             session.post("$FINANCE_API/terms/accept", payload)
-            actions.refresh()
+            FinanceTermsAcceptance.count++
         }
     }
     FinanceScreen(session, text("screenTitle"), actions) {

@@ -82,6 +82,14 @@ private struct FamilyNotesColumn: View {
   var body: some View { FamilyNotesShelves(screen: screen, current: selection.current) }
 }
 
+/// The list column in the person's theme. Not every menu that stands in it sets the theme itself.
+private struct ListColumnLook<Content: View>: View {
+  @EnvironmentObject private var palette: ChatPalette
+  let content: Content
+
+  var body: some View { content.nessieAppearance(palette) }
+}
+
 /// The Projects or Finance menu, or Nessie Family's chats or notes, in the iPad's list column. Each reads its own rows.
 final class CoreListController: UIHostingController<AnyView> {
   let owner: String
@@ -110,7 +118,7 @@ final class CoreListController: UIHostingController<AnyView> {
     .environment(\.nativeListColumn, true)
     .environment(\.nessieHostDressesBar, true)
     .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
-    rootView = AnyView(LocalizedChatRoot(palette: palette, content: list))
+    rootView = AnyView(LocalizedChatRoot(palette: palette, content: ListColumnLook(content: list)))
   }
 
   @MainActor required dynamic init?(coder aDecoder: NSCoder) { fatalError("init(coder:) is not supported") }
