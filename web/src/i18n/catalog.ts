@@ -57,6 +57,7 @@ import type personalAssistant from './locales/en-gb/personalAssistant.json'
 import type phoneNumbersGuide from './locales/en-gb/phoneNumbersGuide.json'
 import type scheduledAgentTutorial from './locales/en-gb/scheduledAgentTutorial.json'
 import type securityGuide from './locales/en-gb/securityGuide.json'
+import type siteAgentsGuide from './locales/en-gb/siteAgentsGuide.json'
 import type taskSetsGuide from './locales/en-gb/taskSetsGuide.json'
 import type teamFinance from './locales/en-gb/teamFinance.json'
 import type dashboardsGuide from './locales/en-gb/dashboardsGuide.json'
@@ -160,6 +161,7 @@ export type Catalogs = {
   phoneNumbersGuide: typeof phoneNumbersGuide
   scheduledAgentTutorial: typeof scheduledAgentTutorial
   securityGuide: typeof securityGuide
+  siteAgentsGuide: typeof siteAgentsGuide
   taskSetsGuide: typeof taskSetsGuide
   teamFinance: typeof teamFinance
   dashboardsGuide: typeof dashboardsGuide

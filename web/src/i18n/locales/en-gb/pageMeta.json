@@ -467,6 +467,11 @@
       "navLabel": "Approve an agent’s work",
       "title": "Make an agent ask before it acts",
       "summary": "Let an agent write email that leaves only when you approve it, and find your past decisions."
+    },
+    "siteAgentsGuide": {
+      "navLabel": "Site agents",
+      "title": "Add a site agent to your website",
+      "summary": "Set up a chat assistant for your site, install its script, control who can use it and teach it procedures."
     }
   }
 }

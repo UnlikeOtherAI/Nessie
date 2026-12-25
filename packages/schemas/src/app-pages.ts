@@ -154,7 +154,7 @@ export const APP_PAGES: readonly AppPage[] = [
     does: 'Create an agent.' },
   { path: '/admin/agent-store', name: 'Agent Store', menu: 'Admin › Agents › Agent Store', guide: 'agents#agent-store',
     does: 'Add a ready-made agent to the team, hire one for a job or publish your own.' },
-  { path: '/admin/site-agents', name: 'Site agents', menu: 'Admin › Agents › Site agents', guide: 'agents',
+  { path: '/admin/site-agents', name: 'Site agents', menu: 'Admin › Agents › Site agents', guide: 'site-agents',
     does: 'Agents that help visitors on your website or in your own product.', who: ADMINS },
   { path: '/admin/automations', name: 'Automations', menu: 'Admin › Workflows', guide: 'agent-automations',
     does: 'Workflows, schedules, triggers and batch jobs that start agents by themselves.' },

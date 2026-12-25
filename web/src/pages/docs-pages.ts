@@ -59,6 +59,7 @@ import { ProjectsGuidePage } from './projects-guide'
 import { SalesAgentGuidePage } from './sales-agent-guide'
 import { ScheduledAgentTutorialPage } from './scheduled-agent-tutorial'
 import { SecurityGuidePage } from './security-guide'
+import { SiteAgentsGuidePage } from './site-agents-guide'
 import { SoftwareFactoryGuidePage } from './software-factory-guide'
 import { SpreadsheetsPage } from './spreadsheets'
 import { TablesGuidePage } from './tables-guide'
@@ -152,6 +153,7 @@ export const docsGuides: Page[] = [
   docsGuide('/docs/api', 'api', ApiPage, 'connect'),
   docsGuide('/docs/connect', 'connect', ConnectPage, 'connect'),
   docsGuide('/docs/mcp', 'mcp', McpPage, 'connect'),
+  docsGuide('/docs/site-agents', 'siteAgentsGuide', SiteAgentsGuidePage, 'connect'),
   docsGuide('/docs/google-workspace', 'googleWorkspaceGuide', GoogleWorkspaceGuidePage, 'connect'),
   docsGuide('/docs/microsoft-365', 'microsoft365Guide', Microsoft365GuidePage, 'connect'),
 ]
