@@ -334,7 +334,7 @@ artifacts = ["mobile/android/app/build/outputs/apk/emulator/*.apk"]
 hosts = ["any"]
 requires = ["android-sdk", "jdk>=17"]
 cpu = 2
-memory = "11GiB"
+memory = "13GiB"
 timeout = "240m"
 # Nothing under mobile/android: the build makes that folder itself and refuses one that is already there.
 caches = [{ name = "node-modules", path = "node_modules", scope = "project" }]

@@ -51,6 +51,8 @@ android.buildTypes {
         shrinkResources false
     }
 }
+// One Metro worker per core of a large machine takes more memory than the job may use.
+react { extraPackagerArgs = ['--max-workers', '2'] }
 // Lint of a release has its own gate. Here it would only repeat it for every library.
 android.lint { checkReleaseBuilds false }
 `)
