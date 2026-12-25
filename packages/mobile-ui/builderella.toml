@@ -15,8 +15,8 @@ lan_only = true
 description = "SwiftLint, NessieUI unit tests on a simulator, and a picture of every gallery page"
 hosts = ["macos-aarch64"]
 requires = ["xcode>=16"]
-cpu = 4
-memory = "8GiB"
+cpu = 2
+memory = "5GiB"
 timeout = "40m"
 artifacts = ["ios/.artifacts/snapshots/**", "ios/.artifacts/*.log"]
 run = ["/bin/bash", "ios/scripts/verify.sh"]
@@ -29,8 +29,8 @@ LANG = "en_US.UTF-8"
 [recipes.rn]
 description = "Generated sources, catalogue, TypeScript and unit tests of the React Native half"
 hosts = ["any"]
-cpu = 4
-memory = "6GiB"
+cpu = 2
+memory = "4GiB"
 timeout = "25m"
 
 [[recipes.rn.steps]]
@@ -62,8 +62,8 @@ run = "npm test"
 [recipes.android-bundle]
 description = "Bundles the React Native gallery for Android with Metro"
 hosts = ["any"]
-cpu = 4
-memory = "6GiB"
+cpu = 2
+memory = "4GiB"
 timeout = "30m"
 
 [recipes.android-bundle.env]
@@ -87,7 +87,7 @@ description = "Unit tests of NessieUI for Jetpack Compose; compiles it and its g
 hosts = ["any"]
 requires = ["android-sdk", "jdk>=17"]
 cpu = 4
-memory = "8GiB"
+memory = "7GiB"
 timeout = "30m"
 artifacts = ["android/gallery-app/build/outputs/apk/debug/*.apk"]
 run = ["node", "android/scripts/verify.mjs"]
