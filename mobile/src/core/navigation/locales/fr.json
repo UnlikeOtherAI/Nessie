@@ -304,7 +304,13 @@
     "fallback": "Ouvrez les actualités depuis le menu de votre compte.",
     "open": "Ouvrir"
   },
-  "history": {"back": "Retour", "forward": "Suivant", "recent": "Canaux récents", "noRecent": "Aucun canal récent", "help": "Aide et commentaires"},
+  "history": {
+    "back": "Retour",
+    "forward": "Suivant",
+    "recent": "Canaux récents",
+    "noRecent": "Aucun canal récent",
+    "help": "Aide et commentaires"
+  },
   "sessionNotice": {
     "approval": "{{program}} attend votre validation",
     "question": "{{program}} a une question pour vous",

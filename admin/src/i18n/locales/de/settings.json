@@ -175,7 +175,7 @@
     "codingSessions": "Programmiersitzungen",
     "codingSessionsDescription": "Eine Programmiersitzung auf Ihrem Computer wartet auf Ihre Antwort, beendet ihren Zug, schlägt fehl oder wird beendet.",
     "assignedWork": "Zugewiesene Arbeit",
-    "assignedWorkDescription": "Projektarbeit, die dir von einer anderen Person zugewiesen wurde.",
+    "assignedWorkDescription": "Projektarbeit und Schichten, die Ihnen eine andere Person gegeben hat.",
     "publishedKnowledge": "Veröffentlichtes Wissen",
     "publishedKnowledgeDescription": "Neu veröffentlichte Wissensseiten, auf die du Zugriff hast.",
     "toggleSpecific": "Benachrichtigungen für {{label}} umschalten",

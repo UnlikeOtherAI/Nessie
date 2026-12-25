@@ -99,7 +99,7 @@ private fun PageContent(session: PageSession) {
         root == "feedback" -> FeedbackNativePage(session)
         root == "browser-window" -> BrowserWindowPage(session, area.orEmpty())
         root == "finance" || session.uri.path == "/admin/finance" -> FinancePage(session)
-        root == "calendar" -> CalendarPage(session)
+        root == "calendar" -> CalendarSection(session)
         root == "mail" -> MailPage(session)
         root == "threads" -> ThreadsPage(session)
         root == "unread-messages" -> UnreadPage(session)

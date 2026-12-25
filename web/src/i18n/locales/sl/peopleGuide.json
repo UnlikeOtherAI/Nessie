@@ -8,6 +8,14 @@
     "nessieCalendars": {
       "alt": "Stran Koledar z ekipnim koledarjem kot vrstico nad ljudmi, z enim dogodkom, in istim dogodkom v vrstici osebe, ki jo navaja.",
       "caption": "Ekipni koledar je vrstica nad ljudmi. Njegovi dogodki vzamejo čas od ljudi, ki jih navajajo."
+    },
+    "calendarMine": {
+      "alt": "Teden osebe na strani Koledar: sestanki, izmena s potjo in rezerviran čas v urah vsakega dne, koliko je vsak dan prost, ob strani pa seznam nalog za načrtovanje.",
+      "caption": "Vse, kar zaseda vaš čas, z nalogami, ki še potrebujejo čas."
+    },
+    "calendarShifts": {
+      "alt": "Del Izmene na strani Koledar: vrstica za vsako osebo in stolpec za vsak dan v tednu, izmene kažejo čas, kraj in brigado, dve med njimi pa sta osnutka.",
+      "caption": "En teden izmen. Črtkane so osnutki, o katerih nihče ni bil obveščen."
     }
   },
   "sections": {
@@ -147,16 +155,51 @@
         "Če želite komu vrniti dostop, lastnik ali skrbnik vklopi stikalo, odpre osebo na <strong>Vsi v organizaciji</strong> in pritisne <strong>Ponovno aktiviraj v organizaciji</strong>."
       ]
     },
+    "calendarMine": {
+      "title": "Načrtujte svoj dan, teden in mesec",
+      "text": [
+        "<strong>Moje</strong> na <strong>Koledarju</strong> zbere na enem mestu vse, kar zaseda vaš čas: sestanke iz Googla ali Outlooka, izmene, poti, čas, ki ste si ga sami rezervirali, proste dni in naloge na dan, ko zapadejo. Vsak dan pove, koliko vašega delovnega časa je še prostega.",
+        "Kar tukaj dodate, je v vašem lastnem koledarju. Ekipa tedaj vidi, da ste zasedeni, kaj točno delate pa vidi samo toliko, kolikor ste izbrali pod <strong>Nastavitve</strong>."
+      ],
+      "steps": [
+        "Odprite <strong>Clients</strong> in pritisnite <strong>Vaši dnevi</strong> pod <strong>Koledarji</strong>. Izberite <strong>Dan</strong>, <strong>Teden</strong>, <strong>Mesec</strong> ali <strong>Seznam</strong>.",
+        "<strong>Za načrtovanje</strong> prikazuje vaše naloge, za katere ni rezerviranega časa, najprej tiste, ki zamujajo. Povlecite eno na uro ali pritisnite <strong>Načrtuj čas</strong>, pa Nessie ponudi naslednjo prosto uro.",
+        "Pritisnite prazno uro, da kaj dodate: <strong>Rezerviran čas</strong> za delo, ki ga želite opraviti, ali <strong>Dogodek</strong> za termin. Povlecite ga, da ga premaknete, ali povlecite njegov spodnji rob, da bo daljši.",
+        "Pritisnite karkoli, da to odprete. Vidite kraj, osebe, pot in opombe, s povezavami do projekta, naloge in stranke."
+      ],
+      "after": [
+        "Izmena, ki vam jo je kdo dodelil, čaka pod <strong>Izmene za odgovor</strong>. Pritisnite <strong>Lahko</strong> ali <strong>Ne morem</strong>. Na dan izmene jo odprite in pritisnite <strong>Začni</strong> in <strong>Končaj</strong>."
+      ]
+    },
+    "calendarShifts": {
+      "title": "Načrtujte izmene, brigade in poti",
+      "text": [
+        "<strong>Izmene</strong> so za delo, ki mora biti nekje ob določenem času: monterji, vozniki, negovalci, urnik v trgovini. Izmena pove, kdo gre, kam in kdaj, za kateri projekt, nalogo ali stranko, s katerim vozilom in kako pride tja.",
+        "Izmena, shranjena kot osnutek, ne zaseda ničyjega časa in nihče ni obveščen. <strong>Objavi</strong> obvesti ljudi na njej, nato se prikaže v njihovih dnevih."
+      ],
+      "steps": [
+        "Na <strong>Koledarju</strong> pritisnite <strong>Nastavitve</strong> in dodajte svoje <strong>Brigade</strong>, <strong>Kraje</strong> in <strong>Vozila in prostore</strong>. To se splača za tisto, kar uporabljate vsak teden. Za ostalo vpišite kraj in izberite ljudi, ko delate.",
+        "Pritisnite <strong>Izmene</strong> in nato <strong>Nova izmena</strong>. Vpišite naslov in čas, izberite brigado ali ljudi in povejte, kje je.",
+        "Dodajte, kar še potrebuje. <strong>Prevoz</strong> načrtuje pot tja in nazaj. <strong>Vozila, prostori in oprema</strong> zanjo rezervira kombi. <strong>Projekt, naloga ali stranka</strong> jo poveže z delom. <strong>Ponovi</strong> jo vrne vsak teden ali po dnevih dela in dnevih prostega.",
+        "Medtem ko še načrtujete, pritisnite <strong>Shrani kot osnutek</strong>. Ko je teden v redu, pritisnite <strong>Objavi</strong> nad njim, in vsi so enkrat obveščeni.",
+        "Isti teden si oglejte po <strong>Osebi</strong>, <strong>Brigadi</strong>, <strong>Projektu</strong>, <strong>Kraju</strong> ali <strong>Vozilu ali prostoru</strong>. Izmeno premaknete tako, da jo povlečete na drug dan ali v drugo vrstico. <strong>Kopiraj ta teden</strong> načrtuje naslednje tedne na enak način."
+      ],
+      "after": [
+        "Nessie označi, kar je vredno pogleda: nekdo je na dveh izmenah hkrati, je odsoten ali zunaj svojega delovnega časa, pot je prekratka, premalo je počitka, kombi je zasedel dvakrat ali je ljudi premalo. Opozori vas in vas nikoli ne ustavi.",
+        "Tisti, ki je izmeno načrtoval, je obveščen, kadar nekdo na njej ne more. Če izmena še potrebuje ljudi, lahko kdorkoli v ekipi pritisne <strong>Prevzemi to izmeno</strong>.",
+        "Kar je načrtovano za projekt, nalogo ali stranko, je navedeno tudi na njegovi strani, pod <strong>Načrtovano</strong>."
+      ]
+    },
     "calendar": {
       "title": "Preverite, kdo je prost, in načrtujte sestanek",
       "text": [
-        "<strong>Koledar</strong> na eni strani prikazuje čas vaše ekipe: vrstico za vsako osebo, ure dneva pa vodoravno. Obarvan blok je čas, ko je oseba zasedena. Črtkan čas je čas, ko je oseba odsotna ali ne dela. Zelen blok v prvi vrstici, <strong>Prosti za vse</strong>, je čas, ko so vsi na zaslonu na delu in prosti.",
+        "<strong>Ekipa</strong> na <strong>Koledarju</strong> prikazuje čas vaše ekipe na eni strani: vrstico za vsako osebo, ure dneva pa vodoravno. Obarvan blok je čas, ko je oseba zasedena. Črtkan čas je čas, ko je oseba odsotna ali ne dela. Zelen blok v prvi vrstici, <strong>Prosti za vse</strong>, je čas, ko so vsi na zaslonu na delu in prosti.",
         "Vsaka oseba sama izbere, kaj ekipa vidi iz njenega koledarja: <strong>Naslove, kraje in goste</strong>, <strong>Naslove in kraje</strong>, <strong>Samo zaseden</strong> ali <strong>Nič</strong>. Te izbire nihče ne more spremeniti namesto nje, tudi lastnik ali skrbnik ne. Delovni čas in odsotnost se vedno prikazujeta."
       ],
       "steps": [
-        "Odprite <strong>Clients</strong> in pritisnite <strong>Pregled</strong> pod <strong>Koledarji</strong>. Pod <strong>Vaš koledar</strong> pritisnite <strong>Poveži Google Calendar</strong> ali <strong>Poveži Outlook</strong>, da se prikaže tudi vaš čas. Vaš račun je nato naveden pod <strong>Koledarji</strong>: pritisnite ga, da odprete svoj teden.",
+        "Odprite <strong>Clients</strong> in pritisnite <strong>Ekipa</strong> pod <strong>Koledarji</strong>. Da se prikaže tudi vaš čas, pritisnite <strong>Nastavitve</strong> in nato <strong>Poveži Google Calendar</strong> ali <strong>Poveži Outlook</strong>. Vaš račun je nato naveden pod <strong>Koledarji</strong>: pritisnite ga, da odprete svoj teden.",
         "Izberite <strong>Dan</strong> ali <strong>Teden</strong>. Pritisnite <strong>Vsi</strong>, da izberete osebe, ki jih želite prikazati, ali pritisnite ime, da vidite teden te osebe.",
-        "Preverite <strong>Vaš delovni čas</strong>. Privzeto je od ponedeljka do petka, od 9.00 do 17.00: spremenite ure ali odznačite dan, ko ne delate. Dopust dodajte pod <strong>Odsotnost</strong>. Delovni čas velja v vašem časovnem pasu.",
+        "Pod <strong>Nastavitve</strong> preverite <strong>Vaš delovni čas</strong>. Privzeto je od ponedeljka do petka, od 9.00 do 17.00: spremenite ure ali odznačite dan, ko ne delate. Dopust dodajte pod <strong>Odsotnost</strong>. Delovni čas velja v vašem časovnem pasu.",
         "Izberite, kako dolg je sestanek: <strong>30 min</strong>, <strong>1 h</strong> ali <strong>2 h</strong>, nato pritisnite zelen blok pod <strong>Prosti za vse</strong> ali pritisnite <strong>Načrtuj sestanek</strong>.",
         "Sestanku dajte naslov, preverite goste in pritisnite <strong>Ustvari in povabi</strong>. Sestanek se doda vašemu koledarju, vaš koledar pa pošlje povabila."
       ],
@@ -169,13 +212,13 @@
       "title": "Hranite koledar v Nessie",
       "text": [
         "Nekaterih stvari ni na nobenem koledarju Google ali Outlook: praznikov podjetja, dežurnega razporeda, sejne sobe, lansiranja. Hranite jih v koledarju v Nessie. <strong>Koledar ekipe</strong> je za vse v ekipi, <strong>Koledar projekta</strong> pa za ljudi enega projekta.",
-        "Dogodek vzame čas samo od ljudi, ki jih navede. Za praznik podjetja označite <strong>Vsi v ekipi</strong>, za datum, ki je samo opomnik, pa nikogar. Nikomur ni poslano nič."
+        "Dogodek vzame čas samo od ljudi, ki jih navede. Za praznik podjetja označite <strong>Vsi v ekipi</strong>, za datum, ki je samo opomnik, pa nikogar ne navedite. Nikomur ni poslano nič."
       ],
       "steps": [
-        "Na <strong>Koledar</strong> se pomaknite do <strong>Koledarji v Nessie</strong>. Pod <strong>Nov koledar</strong> vpišite ime, izberite <strong>Celotna ekipa</strong> ali projekt in pritisnite <strong>Ustvari koledar</strong>.",
-        "Koledar se prikaže kot vrstica nad ljudmi. Pritisnite plus ob njegovem imenu, da dodate dogodek. Naveden je tudi pod <strong>Koledarji</strong> v meniju: pritisnite ga tam, da si ogledate samo ta koledar.",
-        "Dogodku dajte naslov in čas, označite ljudi, od katerih vzame čas, in pritisnite <strong>Shrani dogodek</strong>. Označite <strong>So odsotni zaradi tega, na primer zaradi dopusta</strong>, da te ljudi prikažete kot odsotne.",
-        "Pritisnite dogodek, da ga spremenite ali odstranite. Ob imenu koledarja <strong>Preimenuj</strong> mu da novo ime, <strong>Odstrani</strong> pa ga odstrani skupaj z dogodki."
+        "Na <strong>Koledarju</strong> pritisnite <strong>Nastavitve</strong> in nato <strong>Koledarji</strong>. Pod <strong>Nov koledar</strong> vpišite ime, izberite <strong>Celotna ekipa</strong> ali projekt in pritisnite <strong>Ustvari koledar</strong>.",
+        "Na zavihku <strong>Ekipa</strong> se koledar prikaže kot vrstica nad ljudmi. Pritisnite plus ob njegovem imenu, da dodate dogodek. Naveden je tudi pod <strong>Koledarji</strong> v meniju: pritisnite ga tam, da si ogledate samo ta koledar.",
+        "Dogodku dajte naslov in čas, označite ljudi, od katerih vzame čas, in pritisnite <strong>Objavi</strong>. Za dopust označite <strong>Te osebe so odsotne</strong>, da se prikažejo kot odsotne. Pritisnite <strong>Ponovi</strong> za nekaj, kar se vrača vsak teden ali mesec.",
+        "Pritisnite dogodek, da ga odprete, nato <strong>Spremeni</strong> ali <strong>Odstrani</strong>. Pod <strong>Nastavitve</strong> <strong>Preimenuj</strong> koledarju da novo ime, <strong>Odstrani</strong> ga odstrani skupaj z njegovimi dogodki, <strong>Kdo jih lahko spreminja</strong> pa ekipni koledar omeji na nekaj ljudi."
       ],
       "after": [
         "Nimate koledarja Google ali Outlook? Pritisnite <strong>Hranite svoj koledar v Nessie</strong>. Vaša ekipa nato vidi, kdaj ste zasedeni, kolikor se sami odločite, vi pa ste všteti v <strong>Prosti za vse</strong>."

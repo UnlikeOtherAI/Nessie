@@ -8,6 +8,14 @@
     "nessieCalendars": {
       "alt": "Stranica Kalendar s kalendarom tima kao retkom iznad ljudi, s jednim događajem, i isti događaj u retku osobe koju navodi.",
       "caption": "Kalendar tima je redak iznad ljudi. Njegovi događaji uzimaju vrijeme od ljudi koje navode."
+    },
+    "calendarMine": {
+      "alt": "Tjedan jedne osobe na stranici Kalendar: sastanci, smjena s putovanjem i rezervirano vrijeme u satima svakog dana, koliko je svaki dan slobodan te popis zadataka uz to koje treba planirati.",
+      "caption": "Sve što zauzima vaše vrijeme, sa zadacima kojima još treba vremena."
+    },
+    "calendarShifts": {
+      "alt": "Dio Smjene na stranici Kalendar: redak za svaku osobu i stupac za svaki dan u tjednu, sa smjenama koje prikazuju vrijeme, mjesto i ekipu, od kojih su dvije nacrt.",
+      "caption": "Jedan tjedan smjena. Isprekidane su nacrti o kojima nitko nije obaviješten."
     }
   },
   "sections": {
@@ -147,16 +155,51 @@
         "Da biste nekome vratili pristup, vlasnik ili administrator uključuje preklopnik, otvara osobu na <strong>Svi u organizaciji</strong> i pritisne <strong>Ponovno aktiviraj u organizaciji</strong>."
       ]
     },
+    "calendarMine": {
+      "title": "Planirajte svoj dan, tjedan i mjesec",
+      "text": [
+        "<strong>Moje</strong> na <strong>Kalendaru</strong> okuplja na jednom mjestu sve što zauzima vaše vrijeme: sastanke iz Googlea ili Outlooka, smjene, putovanja, vrijeme koje ste sami rezervirali, slobodne dane i zadatke na dan kada dospijevaju. Svaki dan pokazuje koliko vašeg radnog vremena još ostaje slobodno.",
+        "Ono što ovdje dodate ide u vaš vlastiti kalendar. Tim tada vidi da ste zauzeti, a što točno radite vidi samo onoliko koliko ste odabrali pod <strong>Postavke</strong>."
+      ],
+      "steps": [
+        "Otvorite <strong>Clients</strong> i pritisnite <strong>Vaši dani</strong> pod <strong>Kalendari</strong>. Odaberite <strong>Dan</strong>, <strong>Tjedan</strong>, <strong>Mjesec</strong> ili <strong>Popis</strong>.",
+        "<strong>Za planiranje</strong> prikazuje vaše zadatke bez vremena rezerviranog za njih, a prvo one koji kasne. Povucite jedan na sat ili pritisnite <strong>Planiraj vrijeme</strong> pa Nessie nudi sljedeći slobodan termin.",
+        "Pritisnite prazan sat da nešto dodate: <strong>Rezervirano vrijeme</strong> za posao koji želite završiti ili <strong>Događaj</strong> za termin. Povucite ga da ga premjestite ili povucite njegov donji rub da bude dulji.",
+        "Pritisnite bilo što da to otvorite. Vidite mjesto, ljude, putovanje i bilješke, s poveznicama na projekt, zadatak i kupca."
+      ],
+      "after": [
+        "Smjena koju vam je netko dao čeka pod <strong>Smjene za odgovor</strong>. Pritisnite <strong>Mogu</strong> ili <strong>Ne mogu</strong>. Na dan smjene otvorite je i pritisnite <strong>Počni</strong> i <strong>Završi</strong>."
+      ]
+    },
+    "calendarShifts": {
+      "title": "Planirajte smjene, ekipe i putovanja",
+      "text": [
+        "<strong>Smjene</strong> služe za posao koji mora biti negdje u zadano vrijeme: monteri, vozači, njegovatelji, raspored u trgovini. Smjena kaže tko ide, gdje i kada, za koji projekt, zadatak ili kupca, kojim vozilom ide i kako dolazi.",
+        "Smjena spremljena kao nacrt ne zauzima ničije vrijeme i nitko je ne dobiva na znanje. <strong>Objavi</strong> obavještava ljude na njoj, a tada se prikazuje u njihovim vlastitim danima."
+      ],
+      "steps": [
+        "Na <strong>Kalendar</strong> pritisnite <strong>Postavke</strong> i dodajte svoje <strong>Ekipe</strong>, <strong>Mjesta</strong> i <strong>Vozila i prostorije</strong>. Isplati se to napraviti za ono što koristite svaki tjedan. Za ostalo upišite mjesto i odaberite ljude dok idete.",
+        "Pritisnite <strong>Smjene</strong> pa <strong>Nova smjena</strong>. Upišite naziv i vrijeme, odaberite ekipu ili ljude i napišite gdje je.",
+        "Dodajte što joj još treba. <strong>Prijevoz</strong> planira put tamo i natrag. <strong>Vozila, prostorije i oprema</strong> rezervira kombi za nju. <strong>Projekt, zadatak ili kupac</strong> je povezuje s poslom. <strong>Ponavljaj</strong> je vraća svaki tjedan ili po radnim i slobodnim danima.",
+        "Dok još planirate, pritisnite <strong>Spremi kao nacrt</strong>. Kada je tjedan u redu, pritisnite <strong>Objavi</strong> iznad njega i svi se obavijeste jednom.",
+        "Isti tjedan vidite po <strong>Osobi</strong>, <strong>Ekipi</strong>, <strong>Projektu</strong>, <strong>Mjestu</strong> ili <strong>Vozilu ili prostoriji</strong>. Povucite smjenu na drugi dan ili u drugi redak da je premjestite. <strong>Kopiraj ovaj tjedan</strong> planira sljedeće tjedne na isti način."
+      ],
+      "after": [
+        "Nessie označava što vrijedi pogledati: netko je na dvije smjene u isto vrijeme, odsutan je ili izvan svog radnog vremena, put je prekratak, premalo je odmora, kombi je rezerviran dvaput ili je ljudi premalo. Upozorava vas i nikada vas ne zaustavlja.",
+        "Onaj tko je planirao smjenu dobiva obavijest kada netko na njoj ne može doći. Ako smjeni još trebaju ljudi, bilo tko u timu može pritisnuti <strong>Preuzmi ovu smjenu</strong>.",
+        "Ono što je isplanirano za projekt, zadatak ili kupca navedeno je i na njegovoj vlastitoj stranici, pod <strong>Planirano</strong>."
+      ]
+    },
     "calendar": {
       "title": "Pogledajte tko je slobodan i zakažite sastanak",
       "text": [
-        "<strong>Kalendar</strong> prikazuje vrijeme vašeg tima na jednoj stranici: redak za svaku osobu, s satima dana u nizu. Obojeni blok je vrijeme u kojem je ta osoba zauzeta. Šrafirano vrijeme je vrijeme u kojem je odsutna ili ne radi. Zeleni blok u prvom retku, <strong>Svi slobodni</strong>, je vrijeme u kojem su svi na zaslonu na poslu i slobodni.",
+        "<strong>Tim</strong> na <strong>Kalendaru</strong> prikazuje vrijeme vašeg tima na jednoj stranici: redak za svaku osobu, s satima dana u nizu. Obojeni blok je vrijeme u kojem je ta osoba zauzeta. Šrafirano vrijeme je vrijeme u kojem je odsutna ili ne radi. Zeleni blok u prvom retku, <strong>Svi slobodni</strong>, je vrijeme u kojem su svi na zaslonu na poslu i slobodni.",
         "Svaka osoba sama bira što tim vidi od njezina kalendara: <strong>Naslovi, mjesta i gosti</strong>, <strong>Naslovi i mjesta</strong>, <strong>Samo zauzeto</strong> ili <strong>Ništa</strong>. Nitko ne može tu odluku promijeniti umjesto nje, pa ni vlasnik ili administrator. Radno vrijeme i odsutnosti uvijek se prikazuju."
       ],
       "steps": [
-        "Otvorite <strong>Clients</strong> i pritisnite <strong>Pregled</strong> pod <strong>Kalendari</strong>. Pod <strong>Vaš kalendar</strong> pritisnite <strong>Poveži Google Calendar</strong> ili <strong>Poveži Outlook</strong> da bi se prikazalo i vaše vrijeme. Zatim se vaš račun prikazuje pod <strong>Kalendari</strong>: pritisnite ga da otvorite svoj tjedan.",
+        "Otvorite <strong>Clients</strong> i pritisnite <strong>Tim</strong> pod <strong>Kalendari</strong>. Da prikažete i svoje vrijeme, pritisnite <strong>Postavke</strong>, zatim <strong>Poveži Google Calendar</strong> ili <strong>Poveži Outlook</strong>. Vaš račun se zatim navodi pod <strong>Kalendari</strong>: pritisnite ga da otvorite svoj tjedan.",
         "Odaberite <strong>Dan</strong> ili <strong>Tjedan</strong>. Pritisnite <strong>Svi</strong> da odaberete osobe za prikaz ili pritisnite ime da vidite tjedan te osobe.",
-        "Provjerite <strong>Vaše radno vrijeme</strong>. Zadano je od ponedjeljka do petka, od 09:00 do 17:00: promijenite vremena ili isključite dan koji ne radite. Godišnji odmor dodajte pod <strong>Odsustva</strong>. Radno vrijeme vrijedi u vašoj vremenskoj zoni.",
+        "Pod <strong>Postavke</strong> provjerite <strong>Vaše radno vrijeme</strong>. Zadano je od ponedjeljka do petka, od 09:00 do 17:00: promijenite vremena ili isključite dan koji ne radite. Godišnji odmor dodajte pod <strong>Odsustva</strong>. Radno vrijeme vrijedi u vašoj vremenskoj zoni.",
         "Odaberite koliko traje sastanak, <strong>30 min</strong>, <strong>1 h</strong> ili <strong>2 h</strong>, zatim pritisnite zeleni blok u <strong>Svi slobodni</strong> ili pritisnite <strong>Zakaži sastanak</strong>.",
         "Dajte sastanku naslov, provjerite goste i pritisnite <strong>Stvori i pozovi</strong>. Sastanak ide u vaš kalendar, a vaš kalendar šalje pozivnice."
       ],
@@ -169,13 +212,13 @@
       "title": "Vodite kalendar u aplikaciji Nessie",
       "text": [
         "Neke stvari nisu ni u čijem Google ili Outlook kalendaru: dani kada cijela tvrtka ne radi, dežurni raspored, sobe za sastanke, lansiranje. Vodite ih u kalendaru u aplikaciji Nessie. <strong>Kalendar tima</strong> namijenjen je svima u timu, a <strong>Kalendar projekta</strong> ljudima jednog projekta.",
-        "Događaj uzima vrijeme samo od ljudi koje navodi. Označite <strong>Svi u timu</strong> za dan kada cijela tvrtka ne radi, ili ne označite nikoga za datum koji je samo podsjetnik. Ništa se ne šalje nikome."
+        "Događaj uzima vrijeme samo od ljudi koje navodi. Označite <strong>Svi u timu</strong> za dan kada cijela tvrtka ne radi, ili ne navedite nikoga za datum koji je samo podsjetnik. Ništa se ne šalje nikome."
       ],
       "steps": [
-        "Na stranici <strong>Kalendar</strong> pomaknite se do <strong>Kalendari u aplikaciji Nessie</strong>. Upišite naziv pod <strong>Novi kalendar</strong>, odaberite <strong>Cijeli tim</strong> ili projekt i pritisnite <strong>Stvori kalendar</strong>.",
-        "Kalendar se pojavljuje kao redak iznad ljudi. Pritisnite plus pored njegova naziva da dodate događaj. Navodi se i pod <strong>Kalendari</strong> u izborniku: pritisnite ga ondje da vidite samo taj kalendar.",
-        "Dajte događaju naslov i vrijeme, označite ljude od kojih uzima vrijeme i pritisnite <strong>Spremi događaj</strong>. Označite <strong>Odsutni su tada, primjerice zbog godišnjeg odmora</strong> da te osobe prikažete kao odsutne.",
-        "Pritisnite događaj da ga promijenite ili uklonite. Pored naziva kalendara, <strong>Preimenuj</strong> mu daje novi naziv, a <strong>Ukloni</strong> ga uklanja zajedno s njegovim događajima."
+        "Na <strong>Kalendar</strong> pritisnite <strong>Postavke</strong>, zatim <strong>Kalendari</strong>. Upišite naziv pod <strong>Novi kalendar</strong>, odaberite <strong>Cijeli tim</strong> ili projekt i pritisnite <strong>Stvori kalendar</strong>.",
+        "Na kartici <strong>Tim</strong> kalendar se pojavljuje kao redak iznad ljudi. Pritisnite plus pored njegova naziva da dodate događaj. Navodi se i pod <strong>Kalendari</strong> u izborniku: pritisnite ga ondje da vidite samo taj kalendar.",
+        "Dajte događaju naslov i vrijeme, označite ljude od kojih uzima vrijeme i pritisnite <strong>Objavi</strong>. Za odmor označite <strong>Ove osobe su odsutne</strong> da ih prikažete kao odsutne. Pritisnite <strong>Ponavljaj</strong> za nešto što se vraća svaki tjedan ili mjesec.",
+        "Pritisnite događaj da ga otvorite, zatim <strong>Promijeni</strong> ili <strong>Ukloni</strong>. Pod <strong>Postavke</strong>, <strong>Preimenuj</strong> mu daje novi naziv, <strong>Ukloni</strong> ga uklanja zajedno s događajima, a <strong>Tko može mijenjati</strong> ograničava kalendar tima na nekoliko ljudi."
       ],
       "after": [
         "Nemate Google ili Outlook kalendar? Pritisnite <strong>Vodi svoj kalendar u aplikaciji Nessie</strong>. Vaš tim tada vidi kada ste zauzeti, u mjeri koju vi odaberete, i računate se u <strong>Svi slobodni</strong>."

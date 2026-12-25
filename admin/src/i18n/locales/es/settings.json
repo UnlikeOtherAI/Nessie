@@ -175,7 +175,7 @@
     "codingSessions": "Sesiones de programación",
     "codingSessionsDescription": "Una sesión de programación en tu ordenador espera tu respuesta, termina su turno, falla o se cierra.",
     "assignedWork": "Trabajo asignado",
-    "assignedWorkDescription": "Trabajo del proyecto que otra persona te ha asignado.",
+    "assignedWorkDescription": "Trabajo de proyectos y turnos que te asigna otra persona.",
     "publishedKnowledge": "Conocimiento publicado",
     "publishedKnowledgeDescription": "Páginas de conocimiento recién publicadas a las que tienes acceso.",
     "toggleSpecific": "Alternar notificaciones de {{label}}",

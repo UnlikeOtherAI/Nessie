@@ -304,7 +304,13 @@
     "fallback": "Novinky otevřete z nabídky účtu.",
     "open": "Otevřít"
   },
-  "history": {"back": "Zpět", "forward": "Vpřed", "recent": "Nedávné kanály", "noRecent": "Žádné nedávné kanály", "help": "Nápověda a zpětná vazba"},
+  "history": {
+    "back": "Zpět",
+    "forward": "Vpřed",
+    "recent": "Nedávné kanály",
+    "noRecent": "Žádné nedávné kanály",
+    "help": "Nápověda a zpětná vazba"
+  },
   "sessionNotice": {
     "approval": "{{program}} čeká na vaše schválení",
     "question": "{{program}} má pro vás otázku",

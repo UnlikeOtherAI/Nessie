@@ -175,7 +175,7 @@
     "codingSessions": "Sessioni di programmazione",
     "codingSessionsDescription": "Una sessione di programmazione sul tuo computer aspetta la tua risposta, finisce il turno, si interrompe con un errore o si chiude.",
     "assignedWork": "Lavoro assegnato",
-    "assignedWorkDescription": "Lavoro di progetto assegnato a te da un’altra persona.",
+    "assignedWorkDescription": "Lavoro di progetto e turni assegnati a te da un’altra persona.",
     "publishedKnowledge": "Conoscenze pubblicate",
     "publishedKnowledgeDescription": "Pagine di conoscenza pubblicate di recente a cui hai accesso.",
     "toggleSpecific": "Attiva o disattiva le notifiche {{label}}",

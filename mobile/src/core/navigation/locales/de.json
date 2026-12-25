@@ -304,7 +304,13 @@
     "fallback": "Öffnen Sie die Neuigkeiten über Ihr Kontomenü.",
     "open": "Öffnen"
   },
-  "history": {"back": "Zurück", "forward": "Vorwärts", "recent": "Zuletzt besuchte Kanäle", "noRecent": "Keine zuletzt besuchten Kanäle", "help": "Hilfe und Feedback"},
+  "history": {
+    "back": "Zurück",
+    "forward": "Vorwärts",
+    "recent": "Zuletzt besuchte Kanäle",
+    "noRecent": "Keine zuletzt besuchten Kanäle",
+    "help": "Hilfe und Feedback"
+  },
   "sessionNotice": {
     "approval": "{{program}} braucht Ihre Freigabe",
     "question": "{{program}} hat eine Frage an Sie",

@@ -149,7 +149,7 @@
   "help": {
     "shows": {
       "title": "Qué muestra",
-      "body": "<strong>Calendario</strong> muestra el tiempo de tu equipo en una sola página: una fila por persona, con las horas del día a lo ancho. Un bloque de color es tiempo en que esa persona está ocupada. El rayado es tiempo en que está ausente o no trabaja. Un bloque verde en la primera fila, <strong>Libre para todos</strong>, es tiempo en que todas las personas en pantalla trabajan y están libres."
+      "body": "<strong>Equipo</strong>, dentro de <strong>Calendario</strong>, muestra el tiempo de tu equipo en una sola página: una fila por persona, con las horas del día de izquierda a derecha. Un bloque de color es tiempo en el que esa persona está ocupada. Las franjas rayadas son tiempo en el que está ausente o no trabaja. Un bloque verde en la primera fila, <strong>Libre para todos</strong>, es tiempo en el que todas las personas de la pantalla trabajan y están libres."
     },
     "sharing": {
       "title": "Quién ve qué",
@@ -157,9 +157,9 @@
     },
     "steps": {
       "title": "Ver quién está libre y programar una reunión",
-      "step1": "Abre <strong>Clientes</strong> y pulsa <strong>Resumen</strong>, en <strong>Calendarios</strong>. En <strong>Tu calendario</strong>, pulsa <strong>Conectar Google Calendar</strong> o <strong>Conectar Outlook</strong> para que también se muestre tu tiempo. Tu cuenta aparece después en <strong>Calendarios</strong>: púlsala para abrir tu propia semana.",
+      "step1": "Abre <strong>Clientes</strong> y pulsa <strong>Equipo</strong>, en <strong>Calendarios</strong>. Para ver también tu propio tiempo, pulsa <strong>Configurar</strong> y después <strong>Conectar Google Calendar</strong> o <strong>Conectar Outlook</strong>. Tu cuenta aparece entonces en <strong>Calendarios</strong>: púlsala para abrir tu propia semana.",
       "step2": "Elige <strong>Día</strong> o <strong>Semana</strong>. Pulsa <strong>Todos</strong> para elegir a quién mostrar, o pulsa un nombre para ver la semana de esa persona.",
-      "step3": "Revisa <strong>Tu horario de trabajo</strong>. Empieza de lunes a viernes, de 9:00 a 17:00: cambia las horas, o desmarca un día en que no trabajes. Añade las vacaciones en <strong>Ausencias</strong>. El horario de trabajo está en tu zona horaria.",
+      "step3": "En <strong>Configurar</strong>, revisa <strong>Tu horario de trabajo</strong>. Empieza de lunes a viernes, de 9:00 a 17:00: cambia las horas o desmarca un día en que no trabajes. Añade las vacaciones en <strong>Ausencias</strong>. El horario de trabajo está en tu zona horaria.",
       "step4": "Elige cuánto dura la reunión, <strong>30 min</strong>, <strong>1 h</strong> o <strong>2 h</strong>, y luego pulsa un bloque verde en <strong>Libre para todos</strong> o pulsa <strong>Programar una reunión</strong>.",
       "step5": "Ponle un título a la reunión, revisa los invitados y pulsa <strong>Crear e invitar</strong>. La reunión se añade a tu propio calendario, y tu calendario envía las invitaciones."
     },
@@ -174,12 +174,35 @@
     "nessie": {
       "title": "Llevar un calendario en Nessie",
       "body1": "Algunas cosas no están en el calendario de Google u Outlook de nadie: cierres de la empresa, turnos de guardia, una sala de reuniones, un lanzamiento. Llévalas en un calendario en Nessie. Un <strong>Calendario del equipo</strong> es para todo el equipo y un <strong>Calendario de proyecto</strong> para las personas de un proyecto.",
-      "body2": "Un evento solo ocupa el tiempo de las personas que nombra. Marca <strong>Todo el equipo</strong> para un cierre de la empresa, o no marques a nadie si la fecha es solo un recordatorio. No se envía nada a nadie.",
-      "step1": "En <strong>Calendario</strong>, baja hasta <strong>Calendarios en Nessie</strong>. Escribe un nombre en <strong>Calendario nuevo</strong>, elige <strong>Todo el equipo</strong> o un proyecto y pulsa <strong>Crear calendario</strong>.",
-      "step2": "El calendario aparece como una fila encima de las personas. Pulsa el más junto a su nombre para añadir un evento. También aparece en el menú, en <strong>Calendarios</strong>: púlsalo ahí para ver solo ese calendario.",
-      "step3": "Pon al evento un título y una hora, marca a las personas a las que ocupa el tiempo y pulsa <strong>Guardar evento</strong>. Marca <strong>Están ausentes durante ese tiempo, por ejemplo un festivo</strong> para mostrar a esas personas como ausentes.",
-      "step4": "Pulsa un evento para cambiarlo o quitarlo. Junto al nombre de un calendario, <strong>Cambiar nombre</strong> le da un nombre nuevo y <strong>Quitar</strong> lo quita con sus eventos.",
+      "body2": "Un evento solo ocupa el tiempo de las personas que nombra. Marca <strong>Todo el equipo</strong> para un festivo de la empresa, o no nombres a nadie si la fecha es solo un recordatorio. No se envía nada a nadie.",
+      "step1": "En <strong>Calendario</strong>, pulsa <strong>Configurar</strong> y después <strong>Calendarios</strong>. Escribe un nombre en <strong>Calendario nuevo</strong>, elige <strong>Todo el equipo</strong> o un proyecto, y pulsa <strong>Crear calendario</strong>.",
+      "step2": "En <strong>Equipo</strong>, el calendario aparece como una fila encima de las personas. Pulsa el más junto a su nombre para añadir un evento. También aparece en <strong>Calendarios</strong>, en el menú: púlsalo ahí para ver solo ese calendario.",
+      "step3": "Pon al evento un título y una hora, añade a las personas a las que ocupa el tiempo y pulsa <strong>Publicar</strong>. Marca <strong>Estas personas están ausentes</strong> para un festivo, para que aparezcan como ausentes. Pulsa <strong>Repetir</strong> para algo que vuelve cada semana o cada mes.",
+      "step4": "Pulsa un evento para abrirlo y después <strong>Cambiar</strong> o <strong>Quitar</strong>. En <strong>Configurar</strong>, <strong>Cambiar nombre</strong> da un nombre nuevo a un calendario, <strong>Quitar</strong> lo borra con sus eventos y <strong>Quién puede cambiarlos</strong> limita un calendario de equipo a unas pocas personas.",
       "after": "¿No tienes calendario de Google ni de Outlook? Pulsa <strong>Llevar tu calendario en Nessie</strong>. Tu equipo verá cuándo estás ocupado, en la medida que elijas, y contarás en <strong>Libre para todos</strong>."
+    },
+    "mine": {
+      "title": "Planifica tu día, tu semana y tu mes",
+      "body1": "<strong>Personal</strong>, dentro de <strong>Calendario</strong>, reúne en un solo sitio todo lo que ocupa tu tiempo: reuniones de Google u Outlook, turnos, desplazamientos, tiempo reservado, días libres y tickets el día en que vencen. Cada día indica cuánto de tu horario de trabajo sigue libre.",
+      "body2": "Lo que añades aquí va a tu propio calendario. Tu equipo te ve ocupado en ese tiempo, y ve de qué se trata solo hasta donde hayas elegido en <strong>Configurar</strong>.",
+      "step1": "Abre <strong>Clientes</strong> y pulsa <strong>Tus días</strong>, en <strong>Calendarios</strong>. Elige <strong>Día</strong>, <strong>Semana</strong>, <strong>Mes</strong> o <strong>Lista</strong>.",
+      "step2": "<strong>Por planificar</strong> reúne tus tickets sin tiempo reservado, primero los atrasados. Arrastra uno a una hora, o pulsa <strong>Planificar tiempo</strong> y Nessie te ofrece el siguiente hueco libre.",
+      "step3": "Pulsa una hora vacía para añadir algo: <strong>Tiempo reservado</strong> para el trabajo que quieres sacar adelante, <strong>Evento</strong> para una cita. Arrástralo para moverlo, o arrastra su borde inferior para alargarlo.",
+      "step4": "Pulsa cualquier cosa para abrirla. Ves su lugar, sus personas, el desplazamiento y las notas, con enlaces a su proyecto, a su ticket y a su cliente.",
+      "after": "Un turno que alguien te ha asignado espera en <strong>Turnos por responder</strong>. Pulsa <strong>Puedo</strong> o <strong>No puedo</strong>. El día del turno, ábrelo y pulsa <strong>Empezar</strong> y <strong>Terminar</strong>."
+    },
+    "shifts": {
+      "title": "Planifica turnos, cuadrillas y desplazamientos",
+      "body1": "<strong>Turnos</strong> sirve para el trabajo que tiene que estar en algún sitio a una hora fijada: instaladores, conductores, cuidadores o un cuadrante de tienda. Un turno indica quién va, dónde y cuándo, para qué proyecto, ticket o cliente, qué vehículo usa y cómo llega.",
+      "body2": "Un turno que guardas como borrador no ocupa el tiempo de nadie y no se avisa a nadie. <strong>Publicar</strong> avisa a las personas del turno, y entonces aparece en sus propios días.",
+      "step1": "En <strong>Calendario</strong>, pulsa <strong>Configurar</strong> y añade tus <strong>Cuadrillas</strong>, <strong>Lugares</strong> y <strong>Vehículos y salas</strong>. Merece la pena hacerlo con lo que usas cada semana. Para lo demás, escribe el lugar y elige a las personas según vayas.",
+      "step2": "Pulsa <strong>Turnos</strong> y después <strong>Turno nuevo</strong>. Ponle un título y una hora, elige la cuadrilla o las personas, y di dónde es.",
+      "step3": "Añade lo que más necesite. <strong>Desplazamiento</strong> planifica la ida y la vuelta. <strong>Vehículos, salas y equipos</strong> reserva una furgoneta para él. <strong>Proyecto, ticket o cliente</strong> lo vincula al trabajo. <strong>Repetir</strong> hace que vuelva cada semana, o con días de trabajo y días libres.",
+      "step4": "Pulsa <strong>Guardar como borrador</strong> mientras sigas planificando. Cuando la semana esté bien, pulsa <strong>Publicar</strong> encima de ella, y se avisa a todos una sola vez.",
+      "step5": "Mira la misma semana por <strong>Persona</strong>, <strong>Cuadrilla</strong>, <strong>Proyecto</strong>, <strong>Lugar</strong> o <strong>Vehículo o sala</strong>. Arrastra un turno a otro día o a otra fila para moverlo. <strong>Copiar esta semana</strong> planifica las semanas siguientes de la misma manera.",
+      "after1": "Nessie marca lo que conviene revisar: alguien en dos turnos a la vez, ausente o fuera de su horario de trabajo, un desplazamiento demasiado corto, poco descanso, una furgoneta reservada dos veces o muy pocas personas. Te avisa, y nunca te impide nada.",
+      "after2": "Quien planificó un turno recibe aviso cuando alguien del turno no puede hacerlo. Si un turno todavía necesita gente, cualquiera del equipo puede pulsar <strong>Cubrir este turno</strong>.",
+      "after3": "Lo planificado para un proyecto, un ticket o un cliente aparece también en su propia página, en <strong>Planificado</strong>."
     }
   },
   "nessie": {

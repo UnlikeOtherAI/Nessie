@@ -304,7 +304,13 @@
     "fallback": "Apri le novità dal menu del tuo account.",
     "open": "Apri"
   },
-  "history": {"back": "Indietro", "forward": "Avanti", "recent": "Canali recenti", "noRecent": "Nessun canale recente", "help": "Aiuto e feedback"},
+  "history": {
+    "back": "Indietro",
+    "forward": "Avanti",
+    "recent": "Canali recenti",
+    "noRecent": "Nessun canale recente",
+    "help": "Aiuto e feedback"
+  },
   "sessionNotice": {
     "approval": "{{program}} ha bisogno della tua approvazione",
     "question": "{{program}} ha una domanda per te",

@@ -8,6 +8,14 @@
     "nessieCalendars": {
       "alt": "La pàgina Calendari amb un calendari d’equip com a fila sobre les persones, amb un esdeveniment, i el mateix esdeveniment a la fila de la persona a qui nomena.",
       "caption": "Un calendari d’equip és una fila sobre les persones. Els seus esdeveniments treuen temps de les persones que nomenen."
+    },
+    "calendarMine": {
+      "alt": "La setmana d’una persona a la pàgina del Calendari: reunions, un torn amb el seu desplaçament i temps reservat a les hores de cada dia, quant de cada dia està lliure, i al costat una llista de tiquets per planificar.",
+      "caption": "Tot el que ocupa el teu temps, amb els tiquets que encara en necessiten."
+    },
+    "calendarShifts": {
+      "alt": "La part de Torns de la pàgina del Calendari: una fila per persona i una columna per a cada dia de la setmana, amb torns que mostren l’hora, el lloc i la colla, dos d’ells esborranys.",
+      "caption": "Una setmana de torns. Els de guions són esborranys dels quals ningú no ha estat informat."
     }
   },
   "sections": {
@@ -147,16 +155,51 @@
         "Per tornar l’accés a algú, un propietari o administrador activa l’interruptor, obre la persona a <strong>Tothom a l’organització</strong> i prem <strong>Reactiva a l’organització</strong>."
       ]
     },
+    "calendarMine": {
+      "title": "Planifica el teu dia, la setmana i el mes",
+      "text": [
+        "<strong>Els meus</strong> al <strong>Calendari</strong> reuneix en un sol lloc tot el que ocupa el teu temps: reunions de Google o Outlook, torns, desplaçaments, temps reservat, dies lliures i tiquets el dia que venzen. Cada dia indica quant del teu temps de feina encara està lliure.",
+        "Tot el que hi afegeixes és al teu propi calendari. Aleshores l’equip et veu com a ocupat, i només veu què és en la mesura que hagis triat a <strong>Configura</strong>."
+      ],
+      "steps": [
+        "Obre <strong>Clients</strong> i prem <strong>Els teus dies</strong> sota <strong>Calendaris</strong>. Tria <strong>Dia</strong>, <strong>Setmana</strong>, <strong>Mes</strong> o <strong>Llista</strong>.",
+        "<strong>Per planificar</strong> conté els teus tiquets sense temps reservat, els endarrerits primer. Arrossega’n un fins a una hora, o prem <strong>Planifica el temps</strong> i Nessie t’ofereix el següent forat lliure.",
+        "Prem una hora buida per afegir alguna cosa: <strong>Temps reservat</strong> per a feina que vols fer, <strong>Esdeveniment</strong> per a una cita. Arrossega’l per moure’l, o arrossega’n la vora inferior per allargar-lo.",
+        "Prem qualsevol cosa per obrir-la. Hi veus el lloc, les persones, el desplaçament i les notes, amb enllaços al seu projecte, tiquet i client."
+      ],
+      "after": [
+        "Un torn que t’ha donat algú espera a <strong>Torns per respondre</strong>. Prem <strong>Hi puc anar</strong> o <strong>No hi puc anar</strong>. El dia, obre’l i prem <strong>Comença</strong> i <strong>Acaba</strong>."
+      ]
+    },
+    "calendarShifts": {
+      "title": "Planifica torns, colles i desplaçaments",
+      "text": [
+        "<strong>Torns</strong> és per a feina que ha d’estar en un lloc a una hora fixa: instal·ladors, conductors, cuidadors, un horari de botiga. Un torn indica qui hi va, on i quan, per a quin projecte, tiquet o client, quin vehicle agafen i com hi arriben.",
+        "Un torn que desis com a esborrany no ocupa el temps de ningú, i ningú no n’és informat. <strong>Publica</strong> avisa les persones que hi són, i aleshores apareix als seus propis dies."
+      ],
+      "steps": [
+        "Al <strong>Calendari</strong>, prem <strong>Configura</strong> i afegeix les teves <strong>Colles</strong>, <strong>Llocs</strong> i <strong>Vehicles i sales</strong>. Val la pena fer-ho per al que fas cada setmana. Per a la resta, escriu el lloc i tria les persones mentre avances.",
+        "Prem <strong>Torns</strong> i després <strong>Nou torn</strong>. Posa-li un títol i una hora, tria la colla o les persones, i indica on és.",
+        "Afegeix el que més necessiti. <strong>Desplaçament</strong> planifica l’anada i la tornada. <strong>Vehicles, sales i equips</strong> reserva una furgoneta per al torn. <strong>Projecte, tiquet o client</strong> l’enllaça amb la feina. <strong>Repeteix</strong> fa que torni cada setmana, o en dies de feina i dies lliures.",
+        "Prem <strong>Desa com a esborrany</strong> mentre encara estàs planificant. Quan la setmana sigui correcta, prem <strong>Publica</strong> a sobre, i tothom n’és informat una sola vegada.",
+        "Mira la mateixa setmana per <strong>Persona</strong>, <strong>Colla</strong>, <strong>Projecte</strong>, <strong>Lloc</strong> o <strong>Vehicle o sala</strong>. Arrossega un torn a un altre dia o a una altra fila per moure’l. <strong>Copia aquesta setmana</strong> planifica les setmanes següents de la mateixa manera."
+      ],
+      "after": [
+        "Nessie marca el que val la pena revisar: algú en dos torns alhora, absent o fora del seu horari laboral, un desplaçament massa curt, poc descans, una furgoneta presa dues vegades o massa poca gent. T’avisa i mai no t’atura.",
+        "Qui va planificar un torn n’és informat quan algú que hi és no pot anar-hi. Si un torn encara necessita gent, qualsevol de l’equip pot prémer <strong>Agafa aquest torn</strong>.",
+        "El que està planificat per a un projecte, un tiquet o un client també apareix a la seva pròpia pàgina, sota <strong>Planificat</strong>."
+      ]
+    },
     "calendar": {
       "title": "Mira qui està lliure i programa una reunió",
       "text": [
-        "<strong>Calendari</strong> mostra el temps de l’equip en una sola pàgina: una fila per persona, amb les hores del dia de costat. Un bloc de color és temps en què aquella persona està ocupada. El temps ratllat és temps en què està fora o no treballa. Un bloc verd a la primera fila, <strong>Lliure per a tothom</strong>, és el temps en què tothom a la pantalla treballa i està lliure.",
+        "<strong>Equip</strong> al <strong>Calendari</strong> mostra el temps de l’equip en una sola pàgina: una fila per persona, amb les hores del dia de costat. Un bloc de color és temps en què aquella persona està ocupada. El temps ratllat és temps en què està fora o no treballa. Un bloc verd a la primera fila, <strong>Lliure per a tothom</strong>, és el temps en què tothom a la pantalla treballa i està lliure.",
         "Cada persona tria què veu l’equip del seu calendari: <strong>Títols, llocs i convidats</strong>, <strong>Títols i llocs</strong>, <strong>Només ocupat</strong> o <strong>Res</strong>. Ningú no pot canviar aquesta opció per a una altra persona, ni tan sols un propietari o administrador. L’horari laboral i les absències sempre es mostren."
       ],
       "steps": [
-        "Obre <strong>Clients</strong> i prem <strong>Visió general</strong> sota <strong>Calendaris</strong>. Sota <strong>El teu calendari</strong>, prem <strong>Connecta Google Calendar</strong> o <strong>Connecta Outlook</strong> perquè el teu propi temps també es mostri. El teu compte apareix després sota <strong>Calendaris</strong>: prem-lo per obrir la teva pròpia setmana.",
+        "Obre <strong>Clients</strong> i prem <strong>Equip</strong> sota <strong>Calendaris</strong>. Per mostrar també el teu propi temps, prem <strong>Configura</strong> i després <strong>Connecta Google Calendar</strong> o <strong>Connecta Outlook</strong>. El teu compte apareix aleshores sota <strong>Calendaris</strong>: prem-lo per obrir la teva pròpia setmana.",
         "Tria <strong>Dia</strong> o <strong>Setmana</strong>. Prem <strong>Tothom</strong> per triar les persones que es mostren, o prem un nom per veure la setmana d’aquella persona.",
-        "Revisa <strong>El teu horari laboral</strong>. Comença de dilluns a divendres, de les 09:00 a les 17:00: canvia les hores, o desmarca un dia que no treballes. Afegeix les vacances a <strong>Absències</strong>. L’horari de feina és a la teva zona horària.",
+        "Sota <strong>Configura</strong>, revisa <strong>El teu horari laboral</strong>. Comença de dilluns a divendres, de les 09:00 a les 17:00: canvia les hores, o desmarca un dia que no treballes. Afegeix festius a <strong>Absències</strong>. L’horari laboral és a la teva zona horària.",
         "Tria la durada de la reunió, <strong>30 min</strong>, <strong>1 h</strong> o <strong>2 h</strong>, i després prem un bloc verd de <strong>Lliure per a tothom</strong> o prem <strong>Programa una reunió</strong>.",
         "Posa un títol a la reunió, revisa els convidats i prem <strong>Crea i convida</strong>. La reunió va al teu propi calendari, i el teu calendari envia les invitacions."
       ],
@@ -172,10 +215,10 @@
         "Un esdeveniment només treu temps de les persones que nomena. Marca <strong>Tothom de l’equip</strong> per a un festiu d’empresa, o no marquis ningú per a una data que només és un recordatori. No s’envia res a ningú."
       ],
       "steps": [
-        "A <strong>Calendari</strong>, desplaça’t fins a <strong>Calendaris guardats a Nessie</strong>. Escriu un nom sota <strong>Calendari nou</strong>, tria <strong>Tot l’equip</strong> o un projecte, i prem <strong>Crea calendari</strong>.",
-        "El calendari apareix com una fila sobre les persones. Prem el signe més al costat del seu nom per afegir un esdeveniment. També apareix sota <strong>Calendaris</strong> al menú: prem-lo allà per veure només aquest calendari.",
-        "Posa un títol i una hora a l’esdeveniment, marca les persones a qui treu temps, i prem <strong>Desa l’esdeveniment</strong>. Marca <strong>Estan fora per a això, com unes vacances</strong> per mostrar aquestes persones com a fora.",
-        "Prem un esdeveniment per canviar-lo o treure’l. Al costat del nom d’un calendari, <strong>Canvia el nom</strong> li dona un nom nou i <strong>Elimina</strong> l’elimina amb els seus esdeveniments."
+        "Al <strong>Calendari</strong>, prem <strong>Configura</strong> i després <strong>Calendaris</strong>. Escriu un nom sota <strong>Calendari nou</strong>, tria <strong>Tot l’equip</strong> o un projecte, i prem <strong>Crea calendari</strong>.",
+        "A <strong>Equip</strong>, el calendari apareix com una fila sobre les persones. Prem el signe més al costat del seu nom per afegir un esdeveniment. També apareix sota <strong>Calendaris</strong> al menú: prem-lo allà per veure només aquest calendari.",
+        "Posa a l’esdeveniment un títol i una hora, afegeix les persones a qui treu temps, i prem <strong>Publica</strong>. Marca <strong>Aquestes persones estan fora</strong> per a unes vacances, perquè apareguin com a fora. Prem <strong>Repeteix</strong> per a alguna cosa que torni cada setmana o cada mes.",
+        "Prem un esdeveniment per obrir-lo, i després <strong>Canvia</strong> o <strong>Elimina</strong>. Sota <strong>Configura</strong>, <strong>Canvia el nom</strong> dona un nom nou a un calendari, <strong>Elimina</strong> l’elimina amb els seus esdeveniments, i <strong>Qui pot canviar-los</strong> limita un calendari d’equip a unes poques persones."
       ],
       "after": [
         "No tens calendari de Google o d’Outlook? Prem <strong>Guarda el teu calendari a Nessie</strong>. Aleshores el teu equip veu quan estàs ocupat, en la mesura que tu triis, i tu hi comptes a <strong>Lliure per a tothom</strong>."

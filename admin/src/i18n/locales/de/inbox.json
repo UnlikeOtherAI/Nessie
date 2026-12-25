@@ -166,13 +166,13 @@
       }
     },
     "calendarShift": {
-      "published": "Neu in deinem Kalender: {{what}}",
-      "changed": "In deinem Kalender geändert: {{what}}",
-      "removed": "Aus deinem Kalender entfernt: {{what}}",
+      "published": "Neu in Ihrem Kalender: {{what}}",
+      "changed": "In Ihrem Kalender geändert: {{what}}",
+      "removed": "Aus Ihrem Kalender genommen: {{what}}",
       "declined": "{{actor}} kann nicht: {{what}}",
-      "taken": "{{actor}} übernimmt einen Platz: {{what}}",
-      "andMore": "{{what}} und {{more}} weitere",
-      "unknown": "In deinem Kalender hat sich etwas geändert"
+      "taken": "{{actor}} hat einen Platz übernommen: {{what}}",
+      "andMore": "{{what}}, und {{more}} weitere",
+      "unknown": "In Ihrem Kalender hat sich etwas geändert"
     }
   }
 }

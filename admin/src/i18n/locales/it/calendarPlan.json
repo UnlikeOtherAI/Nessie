@@ -1,43 +1,55 @@
 {
   "tab": {
-    "label": "Parts of the calendar",
-    "mine": "Mine",
+    "label": "Parti del calendario",
+    "mine": "Il mio",
     "team": "Team",
-    "shifts": "Shifts",
-    "setup": "Set up"
+    "shifts": "Turni",
+    "setup": "Configura"
   },
   "view": {
-    "label": "Time shown",
-    "day": "Day",
-    "week": "Week",
-    "month": "Month",
-    "list": "List"
+    "label": "Periodo mostrato",
+    "day": "Giorno",
+    "week": "Settimana",
+    "month": "Mese",
+    "list": "Elenco"
   },
   "step": {
-    "day": { "back": "Previous day", "on": "Next day" },
-    "week": { "back": "Previous week", "on": "Next week" },
-    "month": { "back": "Previous month", "on": "Next month" },
-    "list": { "back": "Previous four weeks", "on": "Next four weeks" }
+    "day": {
+      "back": "Giorno precedente",
+      "on": "Giorno successivo"
+    },
+    "week": {
+      "back": "Settimana precedente",
+      "on": "Settimana successiva"
+    },
+    "month": {
+      "back": "Mese precedente",
+      "on": "Mese successivo"
+    },
+    "list": {
+      "back": "Quattro settimane prima",
+      "on": "Quattro settimane dopo"
+    }
   },
-  "today": "Today",
-  "you": "You",
-  "someone": "Someone",
-  "everyone": "Everyone",
-  "none": "None",
-  "untitled": "No title",
-  "open": "Open",
-  "cancel": "Cancel",
-  "remove": "Remove",
-  "removeOne": "Remove {{name}}",
-  "moreActions": "More actions",
-  "error": "This couldn't be loaded.",
-  "loading": "Loading…",
+  "today": "Oggi",
+  "you": "Tu",
+  "someone": "Qualcuno",
+  "everyone": "Tutti",
+  "none": "Nessuno",
+  "untitled": "Senza titolo",
+  "open": "Apri",
+  "cancel": "Annulla",
+  "remove": "Rimuovi",
+  "removeOne": "Rimuovi {{name}}",
+  "moreActions": "Altre azioni",
+  "error": "Non è stato possibile caricarlo.",
+  "loading": "Caricamento…",
   "between": "{{start}} – {{end}}",
-  "until": "Until {{time}}",
-  "allDay": "All day",
-  "break": "{{time}} break",
+  "until": "Fino alle {{time}}",
+  "allDay": "Tutto il giorno",
+  "break": "Pausa di {{time}}",
   "when": {
-    "allDay": "{{day}}, all day",
+    "allDay": "{{day}}, tutto il giorno",
     "timed": "{{day}}, {{start}} – {{end}}"
   },
   "duration": {
@@ -46,390 +58,444 @@
     "both": "{{hours}} h {{minutes}} min"
   },
   "kind": {
-    "label": "What it is",
-    "event": "Event",
-    "shift": "Shift",
-    "journey": "Journey",
-    "block": "Time set aside",
-    "busy": "Busy",
-    "due": "Due",
-    "off": "Away"
+    "label": "Tipo",
+    "event": "Evento",
+    "shift": "Turno",
+    "journey": "Tragitto",
+    "block": "Tempo riservato",
+    "busy": "Occupato",
+    "due": "Scadenza",
+    "off": "Assente"
   },
   "calendar": {
-    "mine": "Your calendar",
-    "schedule": "Shifts",
-    "mineHelp": "Your team sees you as busy then. Whether they see what it is follows your sharing choice under Set up.",
-    "notYours": "A calendar you can't open. You see this because you are on it."
+    "mine": "Il tuo calendario",
+    "schedule": "Turni",
+    "mineHelp": "Il tuo team ti vede come occupato in quel momento. Se vede anche di cosa si tratta dipende dalla scelta di condivisione che hai fatto in Configura.",
+    "notYours": "Un calendario che non puoi aprire. Lo vedi perché ci sei dentro."
   },
   "free": {
-    "none": "No free time",
-    "left": "{{time}} free"
+    "none": "Nessun tempo libero",
+    "left": "{{time}} liberi"
   },
-  "newOn": "Add something on {{day}}",
-  "openDay": "Open {{day}}",
-  "dayWith_one": "{{day}}, {{count}} thing planned",
-  "dayWith_other": "{{day}}, {{count}} things planned",
-  "more_one": "{{count}} more",
-  "more_other": "{{count}} more",
-  "draft": "Draft",
-  "draftNote": "A draft. Nobody has been told, and it takes nobody's time until it is published.",
-  "leads": "Leads",
-  "drives": "Drives",
-  "travelTime": "{{time}} of travel",
+  "newOn": "Aggiungi qualcosa il {{day}}",
+  "openDay": "Apri {{day}}",
+  "dayWith_one": "{{day}}, {{count}} impegno in programma",
+  "dayWith_many": "{{day}}, {{count}} impegni in programma",
+  "dayWith_other": "{{day}}, {{count}} impegni in programma",
+  "more_one": "{{count}} in più",
+  "more_many": "{{count}} in più",
+  "more_other": "{{count}} in più",
+  "draft": "Bozza",
+  "draftNote": "Una bozza. Non è stato avvisato nessuno, e non occupa il tempo di nessuno finché non viene pubblicata.",
+  "leads": "Coordina",
+  "drives": "Guida",
+  "travelTime": "{{time}} di spostamento",
   "mark": {
-    "unanswered": "Waiting for your answer",
-    "open_one": "{{count}} more person needed",
-    "open_other": "{{count}} more people needed"
+    "unanswered": "In attesa della tua risposta",
+    "open_one": "Serve ancora {{count}} persona",
+    "open_many": "Servono ancora {{count}} persone",
+    "open_other": "Servono ancora {{count}} persone"
   },
   "standing": {
-    "none": "No answer yet",
-    "accepted": "Can do it",
-    "declined": "Can't do it",
-    "started": "Started",
-    "finished": "Finished",
-    "from": "from {{time}}",
-    "until": "until {{time}}"
+    "none": "Nessuna risposta",
+    "accepted": "Può farlo",
+    "declined": "Non può farlo",
+    "started": "Iniziato",
+    "finished": "Finito",
+    "from": "dalle {{time}}",
+    "until": "fino alle {{time}}"
   },
   "list": {
-    "empty": "Nothing planned in these days.",
-    "free": "Nothing planned."
+    "empty": "Nessun impegno in questi giorni.",
+    "free": "Niente in programma."
   },
   "ownStep": {
-    "attention": "{{account}} needs you before its events show here.",
-    "connect": "Connect Google or Outlook to see your meetings here too.",
-    "hours": "Set your working hours to see how much of each day is free.",
+    "attention": "{{account}} richiede un tuo intervento prima che i suoi eventi compaiano qui.",
+    "connect": "Collega Google o Outlook per vedere qui anche i tuoi appuntamenti.",
+    "hours": "Imposta il tuo orario di lavoro per vedere quanta parte di ogni giornata è libera.",
     "do": {
-      "attention": "Fix it",
-      "connect": "Connect a calendar",
-      "hours": "Set working hours"
+      "attention": "Risolvi",
+      "connect": "Collega un calendario",
+      "hours": "Imposta l’orario di lavoro"
     }
   },
   "plan": {
-    "title": "To plan",
-    "answer": "Shifts to answer",
-    "nothing": "Every ticket due soon has its time, and there is nothing to answer.",
-    "late": "Late",
-    "due": "Due in the next week",
-    "later": "Later",
-    "dueOn": "Due {{day}}",
-    "wasDue": "Was due {{day}}",
-    "plan": "Plan time",
-    "planTicket": "Plan time for {{title}}",
-    "all_one": "Show {{count}}",
-    "all_other": "Show all {{count}}"
+    "title": "Da pianificare",
+    "answer": "Turni a cui rispondere",
+    "nothing": "Ogni ticket in scadenza a breve ha il suo orario: non c’è nulla a cui rispondere.",
+    "late": "In ritardo",
+    "due": "In scadenza nella prossima settimana",
+    "later": "Più avanti",
+    "dueOn": "Scade il {{day}}",
+    "wasDue": "Scadeva il {{day}}",
+    "plan": "Pianifica tempo",
+    "planTicket": "Pianifica tempo per {{title}}",
+    "all_one": "Mostra {{count}}",
+    "all_many": "Mostra tutti i {{count}}",
+    "all_other": "Mostra tutti i {{count}}"
   },
   "answer": {
-    "ask": "Can you do this shift?",
-    "accept": "I can",
-    "decline": "I can't",
-    "cannot": "I can't do it",
-    "canAfterAll": "I can after all",
-    "take": "Take this shift",
-    "needsPeople": "This shift still needs people.",
-    "start": "Start",
-    "finish": "Finish",
-    "undo": "Undo",
-    "whyTitle": "You can't do this shift",
-    "whyHelp": "Whoever plans the shifts is told. You stay on it until they change it.",
-    "why": "Reason, if you want to give one",
+    "ask": "Puoi fare questo turno?",
+    "accept": "Posso",
+    "decline": "Non posso",
+    "cannot": "Non posso farlo",
+    "canAfterAll": "Alla fine posso",
+    "take": "Prendi questo turno",
+    "needsPeople": "Questo turno ha ancora bisogno di persone.",
+    "start": "Inizia",
+    "finish": "Termina",
+    "undo": "Annulla",
+    "whyTitle": "Non puoi fare questo turno",
+    "whyHelp": "Chi pianifica i turni viene avvisato. Resti assegnato finché non lo cambia.",
+    "why": "Motivo, se vuoi indicarlo",
     "is": {
-      "accepted": "You said you can do this shift.",
-      "declined": "You said you can't do this shift.",
-      "started": "You have started.",
-      "finished": "You have finished."
+      "accepted": "Hai detto che puoi fare questo turno.",
+      "declined": "Hai detto che non puoi fare questo turno.",
+      "started": "Hai iniziato.",
+      "finished": "Hai finito."
     }
   },
   "connected": {
-    "owner": "Your connected calendar",
-    "note": "Change it in Google or Outlook, where it is kept.",
-    "offNote": "You are marked as away for this time."
+    "owner": "Il tuo calendario collegato",
+    "note": "Modificalo in Google o Outlook, dove è conservato.",
+    "offNote": "In questo periodo risulti assente."
   },
   "rows": {
-    "label": "One row for each",
+    "label": "Una riga per",
     "by": {
-      "person": "Person",
-      "crew": "Crew",
-      "project": "Project",
-      "place": "Place",
-      "bookable": "Vehicle or room"
+      "person": "Persona",
+      "crew": "Squadra",
+      "project": "Progetto",
+      "place": "Luogo",
+      "bookable": "Mezzo o sala"
     },
     "none": {
-      "person": "Nobody yet",
-      "crew": "No crew",
-      "project": "No project",
-      "place": "No place",
-      "bookable": "Nothing taken"
+      "person": "Nessuno ancora",
+      "crew": "Nessuna squadra",
+      "project": "Nessun progetto",
+      "place": "Nessun luogo",
+      "bookable": "Nessuno lo prende"
     },
-    "open": "Needs people",
-    "allTaken": "Everything is covered",
-    "openCount_one": "{{count}} shift",
-    "openCount_other": "{{count}} shifts",
-    "hours": "{{planned}} of {{hours}}",
-    "add": "Add a shift on {{day}}",
-    "shifts_one": "{{count}} shift",
-    "shifts_other": "{{count}} shifts",
-    "nothing": "Nothing planned"
+    "open": "Servono persone",
+    "allTaken": "Tutto coperto",
+    "openCount_one": "{{count}} turno",
+    "openCount_many": "{{count}} turni",
+    "openCount_other": "{{count}} turni",
+    "hours": "{{planned}} su {{hours}}",
+    "add": "Aggiungi un turno per il {{day}}",
+    "shifts_one": "{{count}} turno",
+    "shifts_many": "{{count}} turni",
+    "shifts_other": "{{count}} turni",
+    "nothing": "Niente in programma"
   },
   "shifts": {
-    "none": "No shifts in these days",
-    "noneHelp": "Say who works where and when. People see their shifts in their own calendar and can answer them.",
-    "noneYet": "Shifts show here as soon as somebody plans them.",
-    "noneOnDay": "No shifts on this day."
+    "none": "Nessun turno in questi giorni",
+    "noneHelp": "Indica chi lavora dove e quando. Le persone vedono i loro turni nel proprio calendario e possono rispondere.",
+    "noneYet": "I turni compaiono qui non appena qualcuno li pianifica.",
+    "noneOnDay": "Nessun turno in questo giorno."
   },
   "publish": {
-    "waiting_one": "{{count}} draft that nobody has been told about.",
-    "waiting_other": "{{count}} drafts that nobody has been told about.",
-    "publish_one": "Publish",
-    "publish_other": "Publish {{count}}",
-    "done_one": "{{count}} shift published",
-    "done_other": "{{count}} shifts published",
-    "told_one": "{{count}} person was told.",
-    "told_other": "{{count}} people were told."
+    "waiting_one": "{{count}} bozza di cui nessuno è stato avvisato.",
+    "waiting_many": "{{count}} bozze di cui nessuno è stato avvisato.",
+    "waiting_other": "{{count}} bozze di cui nessuno è stato avvisato.",
+    "publish_one": "Pubblica",
+    "publish_many": "Pubblica {{count}}",
+    "publish_other": "Pubblica {{count}}",
+    "done_one": "{{count}} turno pubblicato",
+    "done_many": "{{count}} turni pubblicati",
+    "done_other": "{{count}} turni pubblicati",
+    "told_one": "È stata avvisata {{count}} persona.",
+    "told_many": "Sono state avvisate {{count}} persone.",
+    "told_other": "Sono state avvisate {{count}} persone."
   },
   "copy": {
-    "open": "Copy this week",
-    "title": "Copy {{week}}",
-    "about": "The same shifts, people and journeys, at the same times. The copies are drafts until you publish them.",
-    "onto": "Weeks to copy to",
-    "copy_one": "Copy to {{count}} week",
-    "copy_other": "Copy to {{count}} weeks",
-    "done_one": "{{count}} shift copied",
-    "done_other": "{{count}} shifts copied",
-    "asDrafts": "They are drafts. Nobody has been told yet."
+    "open": "Copia questa settimana",
+    "title": "Copia {{week}}",
+    "about": "Gli stessi turni, persone e tragitti, agli stessi orari. Le copie restano bozze finché non le pubblichi.",
+    "onto": "Settimane in cui copiare",
+    "copy_one": "Copia in {{count}} settimana",
+    "copy_many": "Copia in {{count}} settimane",
+    "copy_other": "Copia in {{count}} settimane",
+    "done_one": "{{count}} turno copiato",
+    "done_many": "{{count}} turni copiati",
+    "done_other": "{{count}} turni copiati",
+    "asDrafts": "Sono bozze. Non è stato ancora avvisato nessuno."
   },
   "check": {
-    "label": "Worth a look",
-    "count_one": "{{count}} thing to look at",
-    "count_other": "{{count}} things to look at",
-    "other": "“{{title}}” at {{time}}",
-    "something": "Something it takes",
-    "somethingElse": "something else",
-    "double_booked": "{{name}}: also on {{other}}.",
-    "away": "{{name}}: away at this time.",
-    "busy": "{{name}}: busy in their own calendar.",
-    "outside_hours": "{{name}}: outside working hours.",
-    "short_one": "{{count}} more person needed.",
-    "short_other": "{{count}} more people needed.",
-    "declined": "{{name}}: said they can't.",
-    "no_journey": "{{name}}: no journey planned between {{other}} and this.",
-    "late_journey": "{{name}}: {{time}} too little to get here from {{other}}.",
-    "rest": "{{name}}: only {{time}} of rest since {{other}}.",
-    "bookable_taken": "{{thing}}: also taken by {{other}}.",
-    "seats_one": "{{count}} seat too few.",
-    "seats_other": "{{count}} seats too few."
+    "label": "Da verificare",
+    "count_one": "{{count}} cosa da verificare",
+    "count_many": "{{count}} cose da verificare",
+    "count_other": "{{count}} cose da verificare",
+    "other": "«{{title}}» alle {{time}}",
+    "something": "Qualcosa che occupa tempo",
+    "somethingElse": "qualcos’altro",
+    "double_booked": "{{name}}: è anche in {{other}}.",
+    "away": "{{name}}: assente in questo momento.",
+    "busy": "{{name}}: occupato nel proprio calendario.",
+    "outside_hours": "{{name}}: fuori dall’orario di lavoro.",
+    "short_one": "Serve ancora {{count}} persona.",
+    "short_many": "Servono ancora {{count}} persone.",
+    "short_other": "Servono ancora {{count}} persone.",
+    "declined": "{{name}}: ha detto che non può.",
+    "no_journey": "{{name}}: nessun tragitto previsto tra {{other}} e questo.",
+    "late_journey": "{{name}}: {{time}} sono troppo pochi per arrivare qui da {{other}}.",
+    "rest": "{{name}}: solo {{time}} di riposo dopo {{other}}.",
+    "bookable_taken": "{{thing}}: lo ha preso anche {{other}}.",
+    "seats_one": "{{count}} posto in meno.",
+    "seats_many": "{{count}} posti in meno.",
+    "seats_other": "{{count}} posti in meno."
   },
   "new": {
-    "any": "New",
-    "event": "New event",
-    "shift": "New shift",
-    "journey": "New journey",
-    "block": "Set time aside"
+    "any": "Nuovo",
+    "event": "Nuovo evento",
+    "shift": "Nuovo turno",
+    "journey": "Nuovo tragitto",
+    "block": "Riserva tempo"
   },
   "edit": {
-    "event": "Change event",
-    "shift": "Change shift",
-    "journey": "Change journey",
-    "block": "Change time set aside",
-    "edit": "Change",
-    "duplicate": "Duplicate",
-    "remove": "Remove",
-    "removeAsk": "Remove “{{title}}”?",
-    "removeQuiet": "It goes from the calendar. Nobody is told.",
-    "removeTold": "It goes from the calendar, and the people on it are told."
+    "event": "Modifica evento",
+    "shift": "Modifica turno",
+    "journey": "Modifica tragitto",
+    "block": "Modifica tempo riservato",
+    "edit": "Modifica",
+    "duplicate": "Duplica",
+    "remove": "Rimuovi",
+    "removeAsk": "Rimuovere «{{title}}»?",
+    "removeQuiet": "Esce dal calendario. Non viene avvisato nessuno.",
+    "removeTold": "Esce dal calendario e le persone coinvolte vengono avvisate."
   },
   "example": {
-    "event": "Safety briefing",
-    "shift": "Install the kitchen",
-    "journey": "Drive to the depot",
-    "block": "Prepare the quote"
+    "event": "Briefing sulla sicurezza",
+    "shift": "Installa la cucina",
+    "journey": "Vai al deposito",
+    "block": "Prepara il preventivo"
   },
   "field": {
-    "title": "Title",
-    "when": "When",
-    "start": "Starts",
-    "startTime": "Start time",
-    "end": "Ends",
-    "endTime": "End time",
-    "from": "From",
-    "to": "To",
-    "place": "Place",
-    "distance": "Distance in km",
-    "people": "People",
-    "who": "Who",
-    "addPerson": "Add a person",
-    "everyone": "Everyone in the team",
-    "crew": "Crew",
-    "lead": "Who leads",
-    "driver": "Who drives",
-    "headcount": "People needed",
-    "headcountHelp": "Leave it empty when the people named are enough.",
-    "break": "Break in minutes",
-    "away": "These people are away",
-    "notes": "Notes",
-    "project": "Project",
+    "title": "Titolo",
+    "when": "Quando",
+    "start": "Inizio",
+    "startTime": "Ora di inizio",
+    "end": "Fine",
+    "endTime": "Ora di fine",
+    "from": "Da",
+    "to": "A",
+    "place": "Luogo",
+    "distance": "Distanza in km",
+    "people": "Persone",
+    "who": "Chi",
+    "addPerson": "Aggiungi una persona",
+    "everyone": "Tutto il team",
+    "crew": "Squadra",
+    "lead": "Chi coordina",
+    "driver": "Chi guida",
+    "headcount": "Persone necessarie",
+    "headcountHelp": "Lascia vuoto se bastano le persone indicate.",
+    "break": "Pausa in minuti",
+    "away": "Queste persone sono assenti",
+    "notes": "Note",
+    "project": "Progetto",
     "ticket": "Ticket",
-    "customer": "Customer",
-    "bookables": "Vehicles, rooms and equipment",
-    "calendar": "Calendar",
-    "shift": "Shift"
+    "customer": "Cliente",
+    "bookables": "Mezzi, sale e attrezzature",
+    "calendar": "Calendario",
+    "shift": "Turno"
   },
   "place": {
-    "elsewhere": "Somewhere else",
-    "write": "Address, room or link",
-    "keep": "Keep this place for next time",
-    "address": "Address",
-    "directions": "Directions",
-    "notesHelp": "Gate code, who to ask for, where to park. Everyone on a shift here sees it."
+    "elsewhere": "Altrove",
+    "write": "Indirizzo, sala o link",
+    "keep": "Tieni questo luogo per la prossima volta",
+    "address": "Indirizzo",
+    "directions": "Indicazioni",
+    "notesHelp": "Codice del cancello, a chi chiedere, dove parcheggiare. Tutti i presenti al turno qui lo vedono."
   },
   "ticket": {
-    "none": "No ticket by that name.",
-    "find": "Find a ticket",
-    "done": "Done"
+    "none": "Nessun ticket con questo nome.",
+    "find": "Trova un ticket",
+    "done": "Fatto"
   },
   "customer": {
-    "one": "Customer",
-    "gone": "A customer who is no longer there",
-    "find": "Find a customer",
-    "none": "No customer by that name."
+    "one": "Cliente",
+    "gone": "Un cliente che non c’è più",
+    "find": "Trova un cliente",
+    "none": "Nessun cliente con questo nome."
   },
   "bookable": {
-    "add": "Add a vehicle, room or equipment",
-    "what": "What it is",
-    "details": "Details",
-    "kind": { "vehicle": "Vehicles", "equipment": "Equipment", "room": "Rooms" },
-    "one": { "vehicle": "Vehicle", "equipment": "Equipment", "room": "Room" },
-    "detail": { "vehicle": "Number plate", "equipment": "Serial number", "room": "Where it is" },
-    "seats": { "vehicle": "Seats", "room": "People it holds" },
-    "notesHelp": "Where the keys are, what to check before use."
+    "add": "Aggiungi un mezzo, una sala o un’attrezzatura",
+    "what": "Di che cosa si tratta",
+    "details": "Dettagli",
+    "kind": {
+      "vehicle": "Mezzi",
+      "equipment": "Attrezzature",
+      "room": "Sale"
+    },
+    "one": {
+      "vehicle": "Mezzo",
+      "equipment": "Attrezzatura",
+      "room": "Sala"
+    },
+    "detail": {
+      "vehicle": "Targa",
+      "equipment": "Numero di serie",
+      "room": "Dove si trova"
+    },
+    "seats": {
+      "vehicle": "Posti",
+      "room": "Persone che ci stanno"
+    },
+    "notesHelp": "Dove sono le chiavi, cosa controllare prima dell’uso."
   },
   "travel": {
-    "there": "Way there",
-    "back": "Way back",
-    "minutes": "Minutes",
-    "from": "Setting out from",
-    "to": "Going back to",
-    "nobody": "Not decided",
-    "way": "{{from}} to {{to}}",
+    "there": "Andata",
+    "back": "Ritorno",
+    "minutes": "Minuti",
+    "from": "Si parte da",
+    "to": "Si torna a",
+    "nobody": "Non deciso",
+    "way": "Da {{from}} a {{to}}",
     "km": "{{km}} km",
-    "drives": "{{name}} drives"
+    "drives": "Guida {{name}}"
   },
   "repeat": {
-    "label": "Repeats",
+    "label": "Si ripete",
     "every": {
-      "never": "Never",
-      "day": "Every day",
-      "week": "Every week",
-      "month": "Every month",
-      "rota": "Days on, days off"
+      "never": "Mai",
+      "day": "Ogni giorno",
+      "week": "Ogni settimana",
+      "month": "Ogni mese",
+      "rota": "Giorni di lavoro e di riposo"
     },
     "interval": {
-      "day": "Every how many days",
-      "week": "Every how many weeks",
-      "month": "Every how many months"
+      "day": "Ogni quanti giorni",
+      "week": "Ogni quante settimane",
+      "month": "Ogni quanti mesi"
     },
-    "on": "Days on",
-    "off": "Days off",
-    "until": "Last day",
-    "days": "On these days",
-    "position": "{{position}} of {{count}}, the last on {{day}}",
-    "previous": "Previous one",
-    "next": "Next one"
+    "on": "Giorni di lavoro",
+    "off": "Giorni di riposo",
+    "until": "Ultimo giorno",
+    "days": "In questi giorni",
+    "position": "{{position}} di {{count}}, l’ultimo il {{day}}",
+    "previous": "Precedente",
+    "next": "Successivo"
   },
   "extra": {
-    "label": "Add to it",
-    "links": "Project, ticket or customer",
-    "bookables": "Vehicles, rooms and equipment",
-    "travel": "Travel",
-    "repeat": "Repeat",
-    "notes": "Notes"
+    "label": "Aggiungi",
+    "links": "Progetto, ticket o cliente",
+    "bookables": "Mezzi, sale e attrezzature",
+    "travel": "Spostamenti",
+    "repeat": "Ripeti",
+    "notes": "Note"
   },
   "scope": {
-    "ask": "It repeats. What should change?",
-    "askRemove": "It repeats. What should go?",
-    "one": "Only this one",
-    "following": "This and later ones",
-    "all": "All of them"
+    "ask": "Si ripete. Che cosa vuoi modificare?",
+    "askRemove": "Si ripete. Che cosa vuoi rimuovere?",
+    "one": "Solo questo",
+    "following": "Questo e i successivi",
+    "all": "Tutti"
   },
   "save": {
-    "draft": "Save as draft",
-    "publish": "Publish",
-    "save": "Save",
-    "add": "Add"
+    "draft": "Salva come bozza",
+    "publish": "Pubblica",
+    "save": "Salva",
+    "add": "Aggiungi"
   },
   "saved": {
-    "added": "Added to the calendar"
+    "added": "Aggiunto al calendario"
   },
   "problem": {
-    "title": "Give it a title.",
-    "time": "It has to end after it starts.",
-    "repeat": "Check the repeat: it needs a last day after the first, at most a year on, and at least one day.",
-    "travel": "Check the travel: each way needs its minutes.",
-    "other": "Something in the form can't be saved. Check the numbers.",
-    "failed": "It didn't save. Try again."
+    "title": "Dagli un titolo.",
+    "time": "Deve finire dopo l’inizio.",
+    "repeat": "Controlla la ripetizione: l’ultimo giorno deve essere dopo il primo, al massimo un anno dopo, e ci deve essere almeno un giorno.",
+    "travel": "Controlla lo spostamento: ogni tratta richiede i suoi minuti.",
+    "other": "Qualcosa nel modulo non si può salvare. Controlla i numeri.",
+    "failed": "Non è stato salvato. Riprova."
   },
   "history": {
-    "label": "History",
-    "created": "Added by {{name}}, {{when}}",
-    "changed": "Last changed by {{name}}, {{when}}",
-    "published": "Published {{when}}"
+    "label": "Cronologia",
+    "created": "Aggiunto da {{name}}, {{when}}",
+    "changed": "Ultima modifica di {{name}}, {{when}}",
+    "published": "Pubblicato {{when}}"
   },
   "planned": {
-    "title": "Planned",
-    "when": "Which ones",
-    "ahead": "Ahead",
-    "past": "Past",
+    "title": "Pianificato",
+    "when": "Quali",
+    "ahead": "Prossimi",
+    "past": "Passati",
     "none": {
-      "ahead": "Nothing planned.",
-      "past": "Nothing before today."
+      "ahead": "Niente in programma.",
+      "past": "Niente prima di oggi."
     },
-    "more": "Show more"
+    "more": "Mostra altri"
   },
   "setup": {
-    "label": "What to set up",
-    "own": "Your calendar",
-    "calendars": "Calendars",
-    "crews": "Crews",
-    "places": "Places",
-    "bookables": "Vehicles and rooms"
+    "label": "Che cosa configurare",
+    "own": "Il tuo calendario",
+    "calendars": "Calendari",
+    "crews": "Squadre",
+    "places": "Luoghi",
+    "bookables": "Mezzi e sale"
   },
   "planners": {
-    "title": "Who can change them",
-    "help": "Everyone in the team sees a team calendar. You can keep changing it to a few people, such as whoever plans the shifts.",
-    "who": "Who can change {{name}}",
-    "all": "Everyone",
-    "only": "Only these people"
+    "title": "Chi può modificarli",
+    "help": "Tutto il team vede un calendario di squadra. Puoi limitare le modifiche a poche persone, per esempio a chi pianifica i turni.",
+    "who": "Chi può modificare {{name}}",
+    "all": "Tutti",
+    "only": "Solo queste persone"
   },
   "crew": {
-    "members": "People",
-    "membersHelp": "A shift given to this crew has these people on it. Changing them here changes its shifts ahead too.",
-    "place": "Sets out from",
-    "bookables": "Usually takes",
-    "colour": "Colour",
-    "colourHelp": "Its shifts are drawn in this colour.",
-    "notesHelp": "What the crew is for, or anything a planner should know."
+    "members": "Persone",
+    "membersHelp": "Un turno assegnato a questa squadra ha queste persone. Se le cambi qui, cambiano anche i suoi turni futuri.",
+    "place": "Parte da",
+    "bookables": "Di solito usa",
+    "colour": "Colore",
+    "colourHelp": "I suoi turni sono disegnati con questo colore.",
+    "notesHelp": "A che cosa serve la squadra, o che cosa un pianificatore deve sapere."
   },
   "resource": {
-    "name": "Name",
-    "rename": "Rename",
-    "open": "Open {{name}}",
-    "gone": "It is no longer here",
-    "goneHelp": "Somebody removed it. Shifts it was on keep their time and people.",
-    "removeAsk": "Remove {{name}}?",
-    "one": { "crews": "Crew", "places": "Place", "bookables": "Vehicle or room" },
-    "new": { "crews": "New crew", "places": "New place", "bookables": "New vehicle or room" },
-    "add": { "crews": "Add crew", "places": "Add place", "bookables": "Add it" },
-    "remove": { "crews": "Remove crew", "places": "Remove place", "bookables": "Remove it" },
+    "name": "Nome",
+    "rename": "Rinomina",
+    "open": "Apri {{name}}",
+    "gone": "Non c’è più",
+    "goneHelp": "Qualcuno l’ha rimosso. I turni che lo riguardavano mantengono il loro orario e le loro persone.",
+    "removeAsk": "Rimuovere {{name}}?",
+    "one": {
+      "crews": "Squadra",
+      "places": "Luogo",
+      "bookables": "Mezzo o sala"
+    },
+    "new": {
+      "crews": "Nuova squadra",
+      "places": "Nuovo luogo",
+      "bookables": "Nuovo mezzo o sala"
+    },
+    "add": {
+      "crews": "Aggiungi squadra",
+      "places": "Aggiungi luogo",
+      "bookables": "Aggiungilo"
+    },
+    "remove": {
+      "crews": "Rimuovi squadra",
+      "places": "Rimuovi luogo",
+      "bookables": "Rimuovilo"
+    },
     "removeHelp": {
-      "crews": "Its shifts stay, with the people already on them.",
-      "places": "Its shifts stay, with its name and address written on them.",
-      "bookables": "Its shifts stay, but no longer take it."
+      "crews": "I suoi turni restano, con le persone già assegnate.",
+      "places": "I suoi turni restano, con nome e indirizzo scritti sopra.",
+      "bookables": "I suoi turni restano, ma non lo prendono più."
     },
-    "none": { "crews": "No crews yet", "places": "No places yet", "bookables": "No vehicles or rooms yet" },
+    "none": {
+      "crews": "Nessuna squadra ancora",
+      "places": "Nessun luogo ancora",
+      "bookables": "Nessun mezzo o sala ancora"
+    },
     "noneHelp": {
-      "crews": "A crew is people who work together. Put the crew on a shift and everyone in it is on it.",
-      "places": "Keep the sites, customers' buildings and depots you go back to, with their address and how to get in.",
-      "bookables": "Keep what only one shift can have at a time: vans, tools, meeting rooms. Nessie warns when two want the same one."
+      "crews": "Una squadra è un gruppo di persone che lavorano insieme. Metti la squadra in un turno e ci sono tutti.",
+      "places": "Tieni i cantieri, gli edifici dei clienti e i depositi in cui torni, con indirizzo e come entrare.",
+      "bookables": "Tieni ciò che può avere un solo turno alla volta: furgoni, attrezzi, sale riunioni. Nessie avvisa quando due turni vogliono lo stesso."
     },
-    "example": { "crews": "Installers north", "places": "Harbour Street site", "bookables": "White van" }
+    "example": {
+      "crews": "Installatori nord",
+      "places": "Cantiere via del Porto",
+      "bookables": "Furgone bianco"
+    }
   }
 }

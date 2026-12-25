@@ -8,6 +8,14 @@
     "nessieCalendars": {
       "alt": "De pagina Agenda met een teamagenda als rij boven de personen, met één afspraak, en dezelfde afspraak op de rij van een persoon die erin wordt genoemd.",
       "caption": "Een teamagenda is een rij boven de personen. De afspraken nemen tijd in van de personen die ze noemen."
+    },
+    "calendarMine": {
+      "alt": "De week van een persoon op de pagina Agenda: vergaderingen, een dienst met zijn reis en gereserveerde tijd in de uren van elke dag, hoeveel van elke dag vrij is, en ernaast een lijst met tickets om in te plannen.",
+      "caption": "Alles wat je tijd kost, met de tickets die nog tijd nodig hebben."
+    },
+    "calendarShifts": {
+      "alt": "Het deel Diensten van de pagina Agenda: een rij per persoon en een kolom per dag van de week, met diensten die hun tijd, locatie en ploeg tonen, twee ervan concepten.",
+      "caption": "Één week aan diensten. De gestreepte zijn concepten waar niemand van op de hoogte is gesteld."
     }
   },
   "sections": {
@@ -147,16 +155,51 @@
         "Om iemands toegang terug te geven, zet een eigenaar of beheerder de schakelaar aan, opent de persoon bij <strong>Iedereen in de organisatie</strong> en drukt op <strong>Opnieuw activeren in organisatie</strong>."
       ]
     },
+    "calendarMine": {
+      "title": "Plan je dag, week en maand",
+      "text": [
+        "<strong>Mijn</strong> op <strong>Agenda</strong> zet alles wat je tijd kost op één plek: vergaderingen uit Google of Outlook, diensten, reizen, tijd die je hebt gereserveerd, vrije dagen en tickets op de dag dat ze af moeten zijn. Elke dag laat zien hoeveel van je werktijd nog vrij is.",
+        "Wat je hier toevoegt, staat in je eigen agenda. Je team ziet je dan als bezet, en ziet wat het is alleen voor zover je dat hebt gekozen onder <strong>Instellen</strong>."
+      ],
+      "steps": [
+        "Open <strong>Clients</strong> en druk onder <strong>Agenda’s</strong> op <strong>Jouw dagen</strong>. Kies <strong>Dag</strong>, <strong>Week</strong>, <strong>Maand</strong> of <strong>Lijst</strong>.",
+        "<strong>Te plannen</strong> toont je tickets zonder tijd gereserveerd, de laatste eerst. Sleep er een naar een uur, of druk op <strong>Tijd plannen</strong> en Nessie biedt de eerstvolgende vrije tijd aan.",
+        "Druk op een leeg uur om iets toe te voegen: <strong>Tijd gereserveerd</strong> voor werk dat je af wilt krijgen, <strong>Afspraak</strong> voor een afspraak. Sleep het om het te verplaatsen, of sleep de onderrand om het langer te maken.",
+        "Druk op iets om het te openen. Je ziet de plek, de mensen, de reis en de notities, met links naar het bijbehorende project, ticket en de klant."
+      ],
+      "after": [
+        "Een dienst die iemand aan je heeft gegeven, staat onder <strong>Diensten om te beantwoorden</strong>. Druk op <strong>Ik kan</strong> of <strong>Ik kan niet</strong>. Open hem op de dag zelf en druk op <strong>Begin</strong> en <strong>Klaar</strong>."
+      ]
+    },
+    "calendarShifts": {
+      "title": "Plan diensten, ploegen en reizen",
+      "text": [
+        "<strong>Diensten</strong> is voor werk dat op een vast tijdstip ergens moet zijn: monteurs, chauffeurs, zorgmedewerkers, een winkelrooster. Een dienst geeft aan wie erheen gaat, waar en wanneer, voor welk project, ticket of welke klant, welk voertuig ze nemen en hoe ze er komen.",
+        "Een dienst die je opslaat als concept, kost niemands tijd, en niemand wordt op de hoogte gebracht. <strong>Publiceren</strong> laat de mensen erin weten, en daarna staat hij op hun eigen dagen."
+      ],
+      "steps": [
+        "Ga naar <strong>Agenda</strong>, druk op <strong>Instellen</strong> en voeg je <strong>Ploegen</strong>, <strong>Locaties</strong> en <strong>Voertuigen en ruimtes</strong> toe. Dat is de moeite waard voor wat je elke week gebruikt. Voor de rest typ je de locatie en kies je de mensen onderweg.",
+        "Druk op <strong>Diensten</strong> en daarna op <strong>Nieuwe dienst</strong>. Geef hem een titel en een tijd, kies de ploeg of de mensen, en zeg waar hij is.",
+        "Voeg toe wat er verder nodig is. <strong>Reis</strong> plant de heen- en terugreis. <strong>Voertuigen, ruimtes en apparatuur</strong> houdt een bestelwagen voor de dienst vrij. <strong>Project, ticket of klant</strong> koppelt hem aan het werk. <strong>Herhalen</strong> zorgt dat hij elke week terugkomt, of op werkdagen en vrije dagen.",
+        "Druk op <strong>Opslaan als concept</strong> zolang je nog aan het plannen bent. Als de week klopt, druk je erboven op <strong>Publiceren</strong>, en iedereen wordt één keer op de hoogte gebracht.",
+        "Bekijk dezelfde week per <strong>Persoon</strong>, <strong>Ploeg</strong>, <strong>Project</strong>, <strong>Locatie</strong> of <strong>Voertuig of ruimte</strong>. Sleep een dienst naar een andere dag of een andere rij om hem te verplaatsen. <strong>Deze week kopiëren</strong> plant de volgende weken op dezelfde manier."
+      ],
+      "after": [
+        "Nessie markeert wat de moeite waard is om even naar te kijken: iemand die tegelijk op twee diensten staat, afwezig is of buiten zijn werktijd valt, een reis die te kort is, te weinig rust, een bestelwagen die twee keer is ingepland, of te weinig mensen. Het waarschuwt je en houdt je nooit tegen.",
+        "Wie een dienst heeft gepland, krijgt bericht als iemand erin niet kan. Als een dienst nog mensen nodig heeft, kan iedereen in het team op <strong>Neem deze dienst</strong> drukken.",
+        "Wat gepland staat voor een project, ticket of klant, staat ook op de eigen pagina daarvan, onder <strong>Gepland</strong>."
+      ]
+    },
     "calendar": {
       "title": "Zie wie vrij is en plan een vergadering",
       "text": [
-        "<strong>Agenda</strong> toont de tijd van je team op één pagina: een rij per persoon, met de uren van de dag naast elkaar. Een gekleurd blok is tijd waarin die persoon bezet is. Gearceerde tijd is tijd waarin die persoon weg is of niet werkt. Een groen blok in de eerste rij, <strong>Vrij voor iedereen</strong>, is tijd waarin iedereen op het scherm aan het werk is en vrij is.",
+        "<strong>Team</strong> op <strong>Agenda</strong> toont de tijd van je team op één pagina: een rij per persoon, met de uren van de dag naast elkaar. Een gekleurd blok is tijd waarin die persoon bezet is. Gearceerde tijd is tijd waarin die persoon weg is of niet werkt. Een groen blok in de eerste rij, <strong>Vrij voor iedereen</strong>, is tijd waarin iedereen op het scherm aan het werk is en vrij is.",
         "Elke persoon kiest wat het team van zijn of haar agenda ziet: <strong>Titels, locaties en gasten</strong>, <strong>Titels en locaties</strong>, <strong>Alleen bezet</strong> of <strong>Niets</strong>. Niemand kan die keuze voor iemand anders wijzigen, ook geen eigenaar of beheerder. Werktijden en verlof worden altijd getoond."
       ],
       "steps": [
-        "Open <strong>Clients</strong> en druk onder <strong>Agenda's</strong> op <strong>Overzicht</strong>. Druk onder <strong>Jouw agenda</strong> op <strong>Google Calendar koppelen</strong> of <strong>Outlook koppelen</strong>, zodat ook jouw eigen tijd wordt getoond. Jouw account staat daarna onder <strong>Agenda's</strong>: druk erop om je eigen week te openen.",
+        "Open <strong>Clients</strong> en druk onder <strong>Agenda’s</strong> op <strong>Team</strong>. Om ook je eigen tijd te tonen, druk je op <strong>Instellen</strong> en daarna op <strong>Google Calendar koppelen</strong> of <strong>Outlook koppelen</strong>. Je account staat daarna onder <strong>Agenda’s</strong>: druk erop om je eigen week te openen.",
         "Kies <strong>Dag</strong> of <strong>Week</strong>. Druk op <strong>Iedereen</strong> om de mensen te kiezen die je wilt tonen, of druk op een naam om de week van die persoon te zien.",
-        "Controleer <strong>Jouw werktijden</strong>. Die staan standaard op maandag tot en met vrijdag, 09:00 tot 17:00: wijzig de tijden, of vink een dag uit die je niet werkt. Voeg vakantie toe onder <strong>Verlof</strong>. Je werktijden staan in je tijdzone.",
+        "Controleer onder <strong>Instellen</strong> <strong>Jouw werktijden</strong>. Die staan standaard op maandag tot en met vrijdag, 09:00 tot 17:00: wijzig de tijden, of vink een dag uit die je niet werkt. Voeg vakantiedagen toe onder <strong>Verlof</strong>. Je werktijden staan in je eigen tijdzone.",
         "Kies hoe lang de vergadering duurt: <strong>30 min</strong>, <strong>1 u</strong> of <strong>2 u</strong>. Druk daarna op een groen blok in <strong>Vrij voor iedereen</strong> of druk op <strong>Vergadering plannen</strong>.",
         "Geef de vergadering een titel, controleer de gasten en druk op <strong>Aanmaken en uitnodigen</strong>. De vergadering komt in je eigen agenda, en je agenda verstuurt de uitnodigingen."
       ],
@@ -172,10 +215,10 @@
         "Een afspraak neemt alleen tijd in van de mensen die erin worden genoemd. Vink <strong>Iedereen in het team</strong> aan voor een bedrijfsvrije dag, of vink niemand aan voor een datum die alleen een herinnering is. Er wordt niets naar iemand verstuurd."
       ],
       "steps": [
-        "Ga naar <strong>Agenda</strong> en scrol naar <strong>Agenda’s in Nessie</strong>. Typ een naam onder <strong>Nieuwe agenda</strong>, kies <strong>Het hele team</strong> of een project, en druk op <strong>Agenda aanmaken</strong>.",
-        "De agenda verschijnt als rij boven de personen. Druk op het plusteken naast de naam om een afspraak toe te voegen. Die staat ook onder <strong>Agenda's</strong> in het menu: druk er daar op om alleen die agenda te zien.",
-        "Geef de afspraak een titel en een tijd, vink de personen aan die er tijd voor nemen, en druk op <strong>Afspraak opslaan</strong>. Vink <strong>Ze zijn ervoor weg, zoals bij vakantie</strong> aan om die personen als weg te tonen.",
-        "Druk op een afspraak om die te wijzigen of te verwijderen. Naast de naam van een agenda geeft <strong>Hernoemen</strong> de agenda een nieuwe naam, en <strong>Verwijderen</strong> verwijdert de agenda met haar afspraken."
+        "Ga naar <strong>Agenda</strong>, druk op <strong>Instellen</strong> en daarna op <strong>Agenda’s</strong>. Typ een naam onder <strong>Nieuwe agenda</strong>, kies <strong>Het hele team</strong> of een project, en druk op <strong>Agenda aanmaken</strong>.",
+        "Op <strong>Team</strong> verschijnt de agenda als een rij boven de mensen. Druk op het plusteken naast de naam om een afspraak toe te voegen. Hij staat ook in het menu onder <strong>Agenda’s</strong>: druk daar op om alleen die agenda te zien.",
+        "Geef de afspraak een titel en een tijd, voeg de mensen toe van wie de tijd wordt genomen, en druk op <strong>Publiceren</strong>. Vink <strong>Deze mensen zijn afwezig</strong> aan voor een vrije dag, zodat ze als afwezig worden getoond. Druk op <strong>Herhalen</strong> voor iets dat elke week of elke maand terugkomt.",
+        "Druk op een afspraak om hem te openen, en daarna op <strong>Wijzigen</strong> of <strong>Verwijderen</strong>. Onder <strong>Instellen</strong> geeft <strong>Hernoemen</strong> een agenda een nieuwe naam, <strong>Verwijderen</strong> verwijdert die met de afspraken, en <strong>Wie kan ze wijzigen</strong> houdt een teamagenda beperkt tot een paar mensen."
       ],
       "after": [
         "Geen Google- of Outlook-agenda? Druk op <strong>Houd je agenda in Nessie</strong>. Je team ziet dan wanneer je bezet bent, voor zover jij kiest, en je telt mee in <strong>Vrij voor iedereen</strong>."

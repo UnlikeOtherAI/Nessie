@@ -249,7 +249,7 @@
     "items": [
       "Bilgisayarda <strong>Dashboard</strong> sayfasını görmek için <strong>Clients</strong> bölümünü açın. Telefon uygulamalarında sekme çubuğunda veya <strong>More</strong> altında <strong>Clients</strong> öğesine dokunun, ardından menüden bir sayfa seçin.",
       "Toplantının oluşturulduğuna dair onay almazsanız davetleri yeniden göndermeden önce takviminizi kontrol edin.",
-      "<strong>Outbox</strong> bölümünün hemen üzerindeki <strong>Calendars</strong> bölümünü açın. Bölüm varsayılan olarak kapalıdır ve bu cihazdaki seçiminizi hatırlar. Paylaşılan takvim katılımcıları gösterir.",
+      "<strong>Outbox</strong> bölümünün hemen üzerindeki <strong>Calendars</strong> bölümünü açın: <strong>Günleriniz</strong>, <strong>Ekip</strong> ve <strong>Vardiyalar</strong> için. Bölüm varsayılan olarak kapalıdır ve bu cihazdaki seçiminizi hatırlar. Paylaşılan bir takvim katılımcıları gösterir.",
       "Telefon uygulamalarında, ayarlarını açmak için müşteri menüsündeki bir posta kutusunun yanındaki üç noktaya dokunun. Takvimin altındaki liste her rengin ne anlama geldiğini açıklar.",
       "Clients menüsünde <strong>Gelen kutusu</strong> altında <strong>Tümü</strong>, <strong>Benim</strong> ve <strong>Atanmamış</strong> bulunur; ardından <strong>Hesaplar</strong> altında her kanal için bir satır ve <strong>Yaşam döngüsü</strong> altında her aşama için bir satır. Kişisel kanallarınız <strong>Yalnızca siz</strong> olarak işaretlenir ve <strong>Gelen kutusu</strong>’nun yanındaki + simgesi <strong>Kanal ekle</strong>’yi açar.",
       "Menünün üstündeki <strong>Görevler</strong>, ekibinizin yapması gereken takipleri listeler.",

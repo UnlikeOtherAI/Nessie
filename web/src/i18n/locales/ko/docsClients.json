@@ -249,7 +249,7 @@
     "items": [
       "컴퓨터에서 <strong>Clients</strong>를 열면 <strong>Dashboard</strong>가 표시됩니다. 휴대전화 앱에서는 탭 막대나 <strong>More</strong>에서 <strong>Clients</strong>을 누른 뒤 메뉴에서 페이지를 고르세요.",
       "회의가 생성되었다는 확인을 받지 못했다면 초대를 다시 보내기 전에 캘린더를 확인하세요.",
-      "<strong>Outbox</strong> 바로 위에 있는 <strong>Calendars</strong>를 여세요. 이 섹션은 기본적으로 접혀 있으며 이 기기에서 선택한 상태를 기억합니다. 공유 캘린더에는 참석자가 표시됩니다.",
+      "<strong>Outbox</strong> 바로 위에 있는 <strong>Calendars</strong>를 여세요. <strong>내 일정</strong>, <strong>팀</strong>, <strong>교대 근무</strong>가 들어 있습니다. 이 섹션은 기본적으로 접혀 있으며 이 기기에서 선택한 상태를 기억합니다. 공유 캘린더에는 참석자가 표시됩니다.",
       "휴대전화 앱에서는 고객 메뉴의 메일함 옆에 있는 점 세 개를 탭하면 설정을 열 수 있습니다. 캘린더 아래 목록에서 각 색의 의미를 확인하세요.",
       "Clients 메뉴에는 <strong>받은편지함</strong>이 있으며, 그 아래에 <strong>전체</strong>, <strong>내 것</strong>, <strong>담당자 없음</strong>이 있습니다. 그다음 <strong>계정</strong> 아래에 채널마다 한 행씩, <strong>라이프사이클</strong> 아래에 단계마다 한 행씩 있습니다. 개인 채널에는 <strong>나만</strong> 표시가 붙으며, <strong>받은편지함</strong> 옆의 +는 <strong>채널 추가</strong>를 엽니다.",
       "메뉴 맨 위의 <strong>작업</strong>에는 팀이 처리해야 할 후속 조치가 나열됩니다.",
