@@ -4,6 +4,7 @@ import { PrismaClient } from '@prisma/client'
 
 import { TICKET_WORK_HOST_OUTPUT_REFUSAL } from '../../src/run/execute/ticket-work-setup.js'
 import { runTicketCommentAddTool } from '../../src/run/pa-tools/ticket-comments.js'
+import { runTicketEvalsUpdateTool } from '../../src/run/pa-tools/ticket-evals.js'
 import { executeBuiltinTool } from '../../src/run/tools.js'
 import { runDatabaseTest } from './support.js'
 import {
@@ -53,6 +54,14 @@ runDatabaseTest('a ticket.work run that read its machine\'s output posts it only
   const ticked = await executeBuiltinTool('ticket_evals_update',
     { change: { action: 'add', title: 'The tests pass' }, ticketId: task.id }, context)
   assert.equal(ticked.success, true, ticked.output)
+  const listed = await executeBuiltinTool('ticket_checklist_apply',
+    { steps: [{ title: 'Run the tests' }], ticketId: task.id, title: 'Before merging' }, context)
+  assert.equal(listed.success, true, listed.output)
+  const added = await executeBuiltinTool('ticket_checklist_step_update',
+    { change: { action: 'add', title: 'Read the review' }, ticketId: task.id }, context)
+  assert.equal(added.success, true, added.output)
+  await assert.rejects(runTicketEvalsUpdateTool(context,
+    { change: { action: 'add', title: 'Claude says hi' }, ticketId: other.id }), new Error(TICKET_WORK_HOST_OUTPUT_REFUSAL))
 
   // Every other writing tool refuses before it runs: another channel, the ticket's own fields.
   for (const [tool, args] of [
