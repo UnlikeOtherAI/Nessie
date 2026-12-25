@@ -351,5 +351,135 @@
       "expired": "Esta solicitud o permiso ha caducado. Inicie una nueva solicitud.",
       "revoked": "Permiso revocado. Esta clave ya no puede autorizar nuevas comprobaciones de ejecución."
     }
+  },
+  "operations": {
+    "file": {
+      "list": "Explorar archivos",
+      "read": "Leer archivos",
+      "write": "Editar copias de borrador"
+    },
+    "command": {
+      "run": "Ejecutar programas permitidos"
+    },
+    "browser": {
+      "open": "Abrir un navegador aislado",
+      "observe": "Leer el navegador aislado",
+      "act": "Usar el navegador aislado",
+      "connected": {
+        "open": "Conectar una pestaña aprobada",
+        "observe": "Leer la pestaña conectada",
+        "act": "Usar la pestaña conectada"
+      }
+    },
+    "coding": {
+      "launch": "Iniciar una sesión de programación",
+      "observe": "Consultar el progreso del código"
+    },
+    "workspace": {
+      "review": "Revisar cambios en borrador",
+      "promote": "Aplicar cambios aprobados al equipo"
+    },
+    "sandbox": {
+      "stop": "Detener una sesión de trabajo"
+    },
+    "mcp": {
+      "tools": "Descubrir herramientas de apps locales",
+      "call": "Usar herramientas de apps locales"
+    }
+  },
+  "change": {
+    "pause": {
+      "title": "Pausar equipo",
+      "description": "Detiene el trabajo en curso e impide nuevos trabajos hasta que reanude este equipo."
+    },
+    "resume": {
+      "title": "Reanudar equipo",
+      "description": "Permite nuevos trabajos en este equipo. Las sesiones detenidas no se reiniciarán."
+    },
+    "revoke": {
+      "title": "Desconectar equipo",
+      "description": "Detiene todo el trabajo y revoca esta vinculación. Vuelva a vincular el equipo para usarlo. Su historial permanece en Nessie."
+    },
+    "remove": {
+      "title": "Eliminar equipo",
+      "description": "Detiene todo el trabajo, revoca esta vinculación y lo quita de la lista Equipos. Vuelva a vincularlo para usarlo. Su historial permanece en Nessie."
+    },
+    "drain": {
+      "title": "Dejar de aceptar trabajo",
+      "description": "Detiene las sesiones actuales e impide nuevos trabajos. Este estado no se puede reanudar."
+    },
+    "descriptor": {
+      "approveTitle": "Aprobar cambios del equipo",
+      "disableTitle": "Desactivar permisos del equipo",
+      "approveDescription": "Estos son los permisos que podrán usar los agentes.",
+      "disableDescription": "Los agentes ya no podrán usar estos permisos.",
+      "approve": "Aprobar cambios",
+      "disable": "Desactivar permisos"
+    },
+    "grant": {
+      "addTitle": "Añadir agente",
+      "removeTitle": "Quitar el acceso del agente",
+      "allowed": "{{name}} podrá usar los permisos aprobados de este equipo.",
+      "removed": "{{name}} ya no podrá usar este equipo.",
+      "missing": "No se pudo cargar el agente seleccionado. Cierre este cambio e inténtelo de nuevo.",
+      "permission": "Permiso: {{operation}}."
+    },
+    "access": {
+      "allow": "Permitir acceso",
+      "remove": "Quitar acceso"
+    },
+    "assignment": {
+      "changeTitle": "Cambiar el acceso al equipo",
+      "removeTitle": "Quitar el acceso al equipo",
+      "lose": "{{name}} perderá el acceso a este equipo.",
+      "manage": "{{name}} podrá administrar este equipo y quién puede usarlo.",
+      "use": "{{name}} podrá usar este equipo.",
+      "missing": "No se pudo cargar la persona o el agente seleccionado. Cierre este cambio e inténtelo de nuevo."
+    },
+    "standing": {
+      "title": "Permitir acceso permanente al equipo",
+      "description": "{{name}} trabajará los tickets de «{{trigger}}» en {{machines}}. Cualquiera que pueda editar ese tablero podrá hacer que Claude ejecute comandos allí en su nombre, con su sesión de git y del agente de programación, dentro de los límites e instrucciones que se le mostraron.",
+      "missing": "No se pudo cargar el agente. Cierre este cambio e inténtelo de nuevo.",
+      "allow": "Permitir acceso al equipo"
+    },
+    "unknown": {
+      "title": "Revisar cambio del equipo",
+      "description": "Este cambio no se puede revisar en esta versión de Nessie.",
+      "confirm": "Confirmar"
+    }
+  },
+  "launcher": {
+    "listFiles": {
+      "label": "Listar archivos del espacio de trabajo",
+      "description": "El agente ve los nombres de los archivos de las carpetas que comparte este ordenador."
+    },
+    "readFile": {
+      "label": "Leer un archivo del espacio de trabajo",
+      "description": "El agente lee un archivo de las carpetas que comparte este ordenador."
+    },
+    "writeDraft": {
+      "label": "Escribir en una copia de borrador",
+      "description": "El agente escribe en una copia separada de la carpeta; los archivos originales quedan como están."
+    },
+    "reviewDraft": {
+      "label": "Escribir y revisar una copia de borrador",
+      "description": "El agente escribe en una copia separada y enumera lo que cambió para que lo revises. Nada llega a los archivos originales hasta que lo apliques."
+    },
+    "site": {
+      "label": "Actuar en un sitio aprobado",
+      "description": "El agente abre un sitio que el propietario del ordenador ha permitido, lo lee, y hace clic y escribe en él. Consulta antes el sitio con el propietario: la lista de sitios permitidos se queda en el ordenador."
+    },
+    "command": {
+      "label": "Ejecutar y revisar un comando del espacio de trabajo",
+      "description": "El agente ejecuta uno de los programas que este ordenador permite, en una copia separada de la carpeta, y enumera lo que cambió para que lo revises antes de aplicar nada."
+    },
+    "codex": {
+      "label": "Trabajar en una sesión de Codex gestionada",
+      "description": "El agente inicia una tarea de Codex en una copia separada del ordenador. Su inicio de sesión se queda en el ordenador; Nessie solo ve cómo va la tarea y qué cambió, nunca lo que imprimió."
+    },
+    "localApps": {
+      "label": "Apps locales en este ordenador",
+      "description": "Programas que el propietario de este ordenador habilitó en su configuración local, por ejemplo un navegador local o un agente de programación. El agente ve las herramientas de cada programa."
+    }
   }
 }

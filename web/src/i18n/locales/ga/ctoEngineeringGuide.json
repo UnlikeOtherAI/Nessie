@@ -89,7 +89,8 @@
     "title": "Socraigh réamhshocruithe códaithe agus athbhreithnithe ilsamhla",
     "text": [
       "Oscail <dev>Dev → Sainroghanna samhla</dev> chun cinneadh a dhéanamh cé na samhlacha agus leibhéil iarrachta a láimhseálann pleanáil, cur i bhfeidhm, deisiúcháin thapa agus athbhreithnithe neamhspleácha ar do ríomhairí nasctha.",
-      "Trí theaghlach samhla amháin a phéireáil chun cód a scríobh le teaghlach samhla eile le haghaidh athbhreithniú sáraíochta, aimsítear spotaí dalla nach bhfeiceann samhail amháin. Nuashonraigh sainroghanna nuair a thagann samhlacha nua ar do ríomhairí — nó coigeartaigh iad go díreach ó MCP."
+      "Trí theaghlach samhla amháin a phéireáil chun cód a scríobh le teaghlach samhla eile le haghaidh athbhreithniú sáraíochta, aimsítear spotaí dalla nach bhfeiceann samhail amháin. Nuashonraigh sainroghanna nuair a thagann samhlacha nua ar do ríomhairí — nó coigeartaigh iad go díreach ó MCP.",
+      "Stopann athbhreithniú tar éis trí bhabhta mura socraíonn do thionscadal teorainn eile. Má tá fadhb thromchúiseach fós ann, tugann an gníomhaire chugat í le moladh in ionad babhta eile a thosú."
     ]
   },
   "learning": {
@@ -106,7 +107,8 @@
     ],
     "retroTitle": "Rith athbhreithnithe siarghabhálacha bunaithe ar rianta",
     "retroText": [
-      "Iarr ar do ghníomhaire CTO athbhreithniú siarghabhálach innealtóireachta a rith tar éis sprint, eipic nó seachtain dhian. In ionad buille faoi thuairim ó chuimhne, scrúdaíonn an gníomhaire ritheanna críochnaithe agus teipthe le déanaí i gcainéil phoiblí an tionscadail chun a aibhsiú cé na huirlisí a theip is minice, cé na ritheanna a chuaigh i bhfostú ag ath-iarracht ar an gcéim bhriste chéanna, agus ar laghdaigh rátaí earráide tar éis do riail shábháilte is déanaí."
+      "Iarr ar do ghníomhaire CTO athbhreithniú siarghabhálach innealtóireachta a rith tar éis sprint, eipic nó seachtain dhian. In ionad buille faoi thuairim ó chuimhne, scrúdaíonn an gníomhaire ritheanna críochnaithe agus teipthe le déanaí i gcainéil phoiblí an tionscadail chun a aibhsiú cé na huirlisí a theip is minice, cé na ritheanna a chuaigh i bhfostú ag ath-iarracht ar an gcéim bhriste chéanna, agus ar laghdaigh rátaí earráide tar éis do riail shábháilte is déanaí.",
+      "Más féidir leis an ngníomhaire T3 Code a úsáid ar Nessie Computer ceangailte, léann sé na seisiúin chódaithe sin freisin. Nuair a tharlaíonn an teip chéanna níos mó ná uair amháin, molann sé tástáil bheag in-athdhéanta a theipeann ar an mbealach céanna, ionas go bhfeicfidh tú an n-oibríonn an ceartú i ndáiríre."
     ]
   },
   "overview": {

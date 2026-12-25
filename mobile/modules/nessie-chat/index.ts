@@ -6,8 +6,6 @@ export type NativeChatViewProps = ViewProps & {
   owner: string
   presented?: boolean
   teamPicker?: string
-  navigation?: string
-  panel?: string
   column?: string
   palette: Record<string, string>
   onAction: (event: { nativeEvent: NativeChatAction }) => void

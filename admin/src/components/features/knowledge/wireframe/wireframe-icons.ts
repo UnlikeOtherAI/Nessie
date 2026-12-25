@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
-import type { RenderedWireframe } from './render'
+import type { RenderedWireframe } from './package-render'
 
 /** The packs are large, so each loads with the first wireframe that has an icon from it. */
 const PACKS = {

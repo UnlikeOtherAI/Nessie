@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
-import { Animated, Easing, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Animated, Easing, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { BlurView } from 'expo-blur'
 
-import { withOpacity } from '../lib/ipad-native-chrome'
+import { withOpacity } from '../lib/native-colour'
 import {
   NATIVE_CREATION_ACTION_SIZE,
   NATIVE_CREATION_GLYPH_SIZE,
@@ -12,23 +12,21 @@ import {
   nativeCreationMenuMetrics,
   shouldDismissNativeCreationMenu,
   visibleNativeCreationOptions,
+  type CreationOffers,
+  type NativeCreationAction,
   type NativeCreationLane,
-  type NativeCreationOffers,
   type NativeCreationOption,
 } from '../lib/native-creation-menu'
-import type { NativeCreationAction } from '../lib/native-shell-layout'
 import { useNativeCopy } from '../i18n/native'
 
 type NativeCreationMenuProps = {
   accentColor: string
-  blurTarget: RefObject<View | null>
   dark: boolean
   dismissVersion: number
   lane: NativeCreationLane
-  /** What the admin says this person can make here. */
-  offers: NativeCreationOffers
+  /** What this person may create beside a message and a channel. */
+  offers: CreationOffers
   onAccentColor: string
-  onOpen: () => void
   onSelect: (action: NativeCreationAction) => void
   sheetMutedText: string
   sheetSurface: string
@@ -38,20 +36,18 @@ type NativeCreationMenuProps = {
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
 
 /**
- * The creation control every native shell shows on its channels surface: a
- * compose button that morphs into the sheet's Message row as the sheet grows
- * out of it. One component, laid out inside whichever lane it is given, so an
- * iPhone's floating action and an iPad's list column cannot drift apart.
+ * The creation control over the Channels list of an iPhone: a compose button
+ * that morphs into the sheet's Message row as the sheet grows out of it.
+ * An iPad has a menu in its list column instead (`PadColumns.swift`), and
+ * Android draws its own in Compose.
  */
 export const NativeCreationMenu = ({
   accentColor,
-  blurTarget,
   dark,
   dismissVersion,
   lane,
   offers,
   onAccentColor,
-  onOpen,
   onSelect,
   sheetMutedText,
   sheetSurface,
@@ -64,7 +60,6 @@ export const NativeCreationMenu = ({
   const { width: windowWidth } = useWindowDimensions()
 
   const openMenu = (): void => {
-    onOpen()
     progress.stopAnimation()
     progress.setValue(0)
     setOpen(true)
@@ -131,11 +126,6 @@ export const NativeCreationMenu = ({
       accessibilityLabel: copy.creation.createTicket,
       description: copy.creation.ticketDescription,
       title: copy.creation.ticket,
-    },
-    website: {
-      accessibilityLabel: copy.creation.createWebsite,
-      description: copy.creation.websiteDescription,
-      title: copy.creation.website,
     },
   }
   const sheetAnimation = {
@@ -233,8 +223,6 @@ export const NativeCreationMenu = ({
           >
             <View pointerEvents="none" style={styles.createGlass}>
               <BlurView
-                blurMethod="dimezisBlurViewSdk31Plus"
-                blurTarget={blurTarget}
                 intensity={70}
                 style={StyleSheet.absoluteFill}
                 tint={dark ? 'dark' : 'light'}
@@ -242,16 +230,13 @@ export const NativeCreationMenu = ({
               <View
                 style={[
                   StyleSheet.absoluteFill,
-                  { backgroundColor: withOpacity(sheetSurface, Platform.OS === 'android'
-                    ? (Number(Platform.Version) < 31 ? 1 : 0.92) : 0.52) },
+                  { backgroundColor: withOpacity(sheetSurface, 0.52) },
                 ]}
               />
             </View>
             <Animated.View style={[styles.createOptions, optionsAnimation]}>
               {visibleNativeCreationOptions(offers).map((option) => {
-                const colors = nativeCreationOptionColors(option.action, {
-                  monochrome: Platform.OS === 'android', surface: sheetSurface, text: sheetText,
-                })
+                const colors = nativeCreationOptionColors(option.action, { surface: sheetSurface, text: sheetText })
                 const { accessibilityLabel, description, title } = optionCopy[option.action]
                 return (
                   <Pressable

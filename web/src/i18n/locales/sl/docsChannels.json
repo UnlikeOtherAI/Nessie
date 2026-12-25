@@ -50,12 +50,12 @@
       "V razdelku <strong>Preden napišejo</strong> odločite, ali naj vprašate za ime in e-pošto ter ali morajo obiskovalci privolite v vaše pogoje.",
       "V razdelku <strong>Kdo odgovarja</strong> dodajte osebe, ki odgovarjajo, izberite agenta, ki odgovarja obiskovalcem, in pod <strong>Odgovarja iz teh map</strong> mape v Dokumentih, iz katerih sme odgovarjati. Tam se nastavijo tudi agentova navodila za ta klepet. Brez mape gre vsak klepet vaši ekipi.",
       "V razdelku <strong>Zaščitite</strong> dodajte svoje spletno mesto pod <strong>Dovoljena spletna mesta</strong> in nastavite, pri koliko samodejnih odgovorih na dan so upravitelji klepeta obveščeni. Agent odgovarja naprej.",
-      "V razdelku <strong>Postavite na svoje spletno mesto</strong> pritisnite <strong>Kopiraj kodo</strong> in prilepite vrstico na svoje spletno mesto, tik pred zaključno oznako body. V Androidu delite namestitveno kodo z razvijalcem spletnega mesta."
+      "V razdelku <strong>Postavite na svoje spletno mesto</strong> pritisnite <strong>Kopiraj kodo</strong> in prilepite vrstico na svoje spletno mesto, tik pred zaključno oznako body."
     ],
     "after": [
       "Stran prikaže <strong>V živo na …</strong>, ko se mehurček naloži na vašem spletnem mestu. Sporočila prispejo v nabiralnik Clients.",
       "V razdelku <strong>Show on</strong> izberite telefon, tablico in/ali računalnik. Na začetku so izbrane vse tri možnosti; počistite vse izbire, da skrijete klepet povsod. Odloča širina brskalnika: telefon pod 768 px, tablica 768–1023 px, računalnik od 1024 px. Predogled videza ostane viden.",
-      "V iPhonu po urejanju besedila tapnite <strong>Save</strong>. V spletni aplikaciji se spremembe shranijo samodejno. Da klepet pozneje spremenite, ga odprite iz <strong>Kanali</strong> ali pritisnite <strong>Nastavitve kanala</strong> v nabiralniku, ko prikazuje samo ta klepet.",
+      "Da klepet pozneje spremenite, ga odprite iz <strong>Kanali</strong> ali pritisnite <strong>Nastavitve kanala</strong> v nabiralniku, ko prikazuje samo ta klepet.",
       "Če želite mehurček odstraniti s svojega spletnega mesta, v razdelku <strong>Postavite na svoje spletno mesto</strong> izklopite <strong>Prikaži na svojem spletnem mestu</strong>. Izgine v nekaj minutah, njegovi pogovori pa ostanejo v nabiralniku.",
       "Dokler obiskovalcem ne odgovarja noben agent, stanje strani pravi <strong>Obiskovalcem še ne odgovarja noben agent</strong>, vsak klepet pa v nabiralniku obravnava vaša ekipa."
     ],
@@ -132,7 +132,7 @@
       "Če Nessie prikaže <strong>Dokončevanje nastavitve</strong>, pritisnite <strong>Poskusi znova</strong>. Odgovori ostanejo izklopljeni, dokler Meta ne potrdi številke.",
       "Prijava v Meta velja 15 minut. Po tem se znova prijavite v Meta.",
       "Odgovorite lahko v 24 urah od zadnjega sporočila stranke, z besedilom do 4.096 znakov. Potem vaš osnutek ostane v polju za odgovor, gumb <strong>Pošlji</strong> pa je onemogočen, dokler stranka znova ne napiše.",
-      "Fotografije, glasovna sporočila, videoposnetki in datoteke, ki jih pošiljajo stranke, se shranijo skupaj z njihovim sporočilom. Odgovori so samo besedilni.",
+      "Fotografije, glasovna sporočila, videoposnetki in datoteke, ki jih pošiljajo stranke, se shranijo skupaj z njihovim sporočilom. Glasovna sporočila in videoposnetki se predvajajo kar tam, v aplikacijah za telefon pa lahko spremenite hitrost. Odgovori so samo besedilni.",
       "Nessie nikoli ne pošlje odgovora dvakrat. Če WhatsApp ne potrdi, da je odgovor prispel, sporočilo prikaže <strong>Dostava ni potrjena</strong>.",
       "Agenti delajo samo na številki WhatsApp, povezani kot <strong>Ekipni</strong>."
     ]
@@ -178,7 +178,7 @@
     "steps": [
       "Odprite stran kanala in poiščite agenta pod <strong>Agenti</strong>. Pri klepetu na spletnem mestu je v koraku <strong>Kdo odgovarja</strong>.",
       "Dajte mu <strong>Osnutki za odobritev</strong> ali <strong>Samodejno odgovarja</strong>, pri e-pošti <strong>Osnutek</strong>. Pod vlogo se prikaže polje.",
-      "V iPhonu po urejanju besedila tapnite <strong>Save</strong>. V spletni aplikaciji se spremembe shranijo samodejno."
+      "V aplikacijah za telefon po urejanju besedila tapnite <strong>Save</strong>. V spletni aplikaciji se spremembe shranijo samodejno."
     ],
     "after": [
       "Agent jih dobi vsakič, ko na ta kanal prispe stranki sporočilo, ločeno od tega, kar je napisala stranka. Nikjer drugje jih ne dobi.",

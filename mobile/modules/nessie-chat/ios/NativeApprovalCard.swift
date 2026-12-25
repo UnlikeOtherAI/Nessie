@@ -13,7 +13,6 @@ struct NativeApprovalEnv {
   /// Counts refused presses, so a view that read something before the press reads it again.
   let refusals: Int
   let navigate: (String) -> Void
-  let openInWeb: (() -> Void)?
   let decide: (_ resolution: String, _ note: String?, _ revision: Int?) -> Void
 
   var context: ChatValue { approval["context"] }
@@ -21,18 +20,17 @@ struct NativeApprovalEnv {
 
 /// The in-conversation doorway of a suspended tool gate or a proposed publication
 /// (`metadata.approvalGate`). It resolves the opaque approval id through the same viewer-scoped endpoint as
-/// the web card and answers it with `POST /api/v1/workflows/approvals/:id/resolve`. Each kind shows exactly what the person
-/// authorises before a press is offered: an email's complete frozen draft, a ticket comment and its
-/// screenshots, an outreach batch as the person reads it, a customer record change as the viewer reads it, and
-/// DeepCRM's request with the viewer's standing. A kind whose authority sits elsewhere is read-only here and
-/// says where it is answered.
+/// the web card and answers it with `POST /api/v1/workflows/approvals/:id/resolve`. Each kind shows exactly
+/// what the person authorises before a press is offered: an email's complete frozen draft, a ticket comment
+/// and its screenshots, an outreach batch as the person reads it, a customer record change as the viewer reads
+/// it, and DeepCRM's request with the viewer's standing. A kind whose authority sits elsewhere is read-only
+/// here and says where it is answered.
 struct NativeApprovalCard: View {
   @EnvironmentObject private var palette: ChatPalette
   @Environment(\.chatCardRevisions) private var revisions
   let api: ChatAPI
   let message: ChatValue
   let navigate: (String) -> Void
-  let openInWeb: (() -> Void)?
   @State private var approval: ChatValue = .null
   @State private var problem: String?
   @State private var busy = false
@@ -72,7 +70,7 @@ struct NativeApprovalCard: View {
   private var env: NativeApprovalEnv {
     NativeApprovalEnv(api: api, id: approvalID, gate: gate, messageText: message["content"].text,
       approval: approval, active: active, busy: busy,
-      refusals: refusals, navigate: navigate, openInWeb: openInWeb, decide: resolve)
+      refusals: refusals, navigate: navigate, decide: resolve)
   }
 
   // MARK: Reading and answering
@@ -83,7 +81,7 @@ struct NativeApprovalCard: View {
       return
     }
     do {
-      let read = try await api.get("/api/v1/workflows/approvals/" + approvalID)
+      let read = try await api.get("/api/v1/workflows/approvals/" + approvalID, forceNetwork: true)
       guard NativeApprovalModel.bound(gate: gate, approval: read) else {
         throw ChatFailure(message: L("Approval details are no longer available."))
       }
@@ -96,8 +94,13 @@ struct NativeApprovalCard: View {
     }
   }
 
+  private func deepCrmRefusal(_ error: Error) -> String? {
+    guard kind == .deepCrm, let deep = NativeDeepCrmContext(approval["context"]["deepCrm"]) else { return nil }
+    return nativeDeepCrmRefusal((error as? ChatFailure)?.code ?? "", deep)
+  }
+
   /// One answer, sent once. The server decides whether this person may give it and whether the request still
-  /// stands; a refusal is shown in the server's own words and the request is read again.
+  /// stands; a refusal is said in the reader's language and the request is read again.
   private func resolve(_ resolution: String, _ note: String?, _ revision: Int?) {
     guard active, !busy, resolution == "approved" || resolution == "rejected" else { return }
     var body: [String: Any] = ["resolution": resolution]
@@ -117,10 +120,18 @@ struct NativeApprovalCard: View {
         }
         await load()
       } catch {
-        if let refusal = error as? ChatFailure, ["expired", "approved", "rejected", "cancelled"].contains(refusal.details["status"].text) {
-          settled = refusal.details["status"].text
+        let answered = (error as? ChatFailure)?.details["status"].text ?? ""
+        if ["expired", "approved", "rejected", "cancelled"].contains(answered) {
+          settled = answered
         }
-        problem = L("Could not resolve approval") + ": " + error.localizedDescription
+        let failed = L("Could not resolve approval")
+        if (error as? ChatFailure)?.code == "DOCUMENT_REVIEW_REQUIRED" {
+          problem = L("Check the document and request a fresh review.")
+        } else if let words = deepCrmRefusal(error) {
+          problem = words
+        } else {
+          problem = kind == .outreach ? reachRefusal(error, failed) : failed
+        }
         refusals += 1
         await load(clearProblem: false)
       }
@@ -142,7 +153,7 @@ struct NativeApprovalCard: View {
         decision
       }
       if let problem {
-        NativeCardProblem(message: problem, retry: { Task { await load() } }, openInWeb: openInWeb)
+        NativeCardProblem(message: problem, retry: { Task { await load() } })
       }
     }
     .task(id: approvalID + "/" + revisions.revision(approvalID)) { await load() }

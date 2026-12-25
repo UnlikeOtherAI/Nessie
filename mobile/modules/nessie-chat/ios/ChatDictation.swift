@@ -8,15 +8,6 @@ import Observation
 /// chose it (or turned local dictation off), 16 kHz mono PCM is cut into short segments while they talk, each
 /// recognised by the team's voice model (`POST /api/v1/messaging/voice/transcriptions`). Only the open segment is held in memory;
 /// no audio is stored. The text goes into the composer that asked, never into a send.
-private enum ChatDictationFormat {
-  static let sampleRate = 16_000.0
-  static let minimumSegment = 15 * 16_000
-  static let maximumSegment = 30 * 16_000
-  static let silenceToCut = 8_000
-  static let silentLevel: Int16 = 328
-  static let cap = 3_600 * 16_000
-}
-
 @MainActor @Observable final class ChatDictation {
   enum State: Equatable { case idle, starting, recording, transcribing }
   fileprivate enum Route { case device, team }
@@ -413,8 +404,25 @@ extension ChatDictation {
     silentSamples = quiet ? silentSamples + count : 0
     seconds = totalSamples / Int(ChatDictationFormat.sampleRate)
     let pause = segmentSamples >= ChatDictationFormat.minimumSegment && silentSamples >= ChatDictationFormat.silenceToCut
-    if pause || segmentSamples >= ChatDictationFormat.maximumSegment { cutSegment() }
+    if pause {
+      cutSegment()
+    } else if segmentSamples >= ChatDictationFormat.maximumSegment {
+      splitSegment()
+    }
     if totalSamples >= ChatDictationFormat.cap { Task { await finishTeam() } }
+  }
+
+  /// A full segment without a pause: the part after the quietest moment opens the next one.
+  private func splitSegment() {
+    let full = segment.prefix(ChatDictationFormat.maximumSegment * MemoryLayout<Int16>.size)
+    let bytes = ChatDictationFormat.quietestSplit(Data(full)) * MemoryLayout<Int16>.size
+    let rest = Data(segment.dropFirst(bytes))
+    segment = Data(segment.prefix(bytes))
+    let silent = silentSamples
+    cutSegment()
+    segment = rest
+    segmentSamples = rest.count / MemoryLayout<Int16>.size
+    silentSamples = min(silent, segmentSamples)
   }
 
   private func cutSegment() {

@@ -2,9 +2,6 @@ import type { AgentModelTier, ModelResidency } from '../../../facades/inference-
 
 export type Translate = (key: string, options?: Record<string, unknown>) => string
 
-/** The written guide both AI models screens and Model profiles link to from their help. */
-export const MODELS_GUIDE_HREF = 'https://nessie.works/docs/agents#where-models-run'
-
 /**
  * The words for a tier and a residency, in one place. Every key is in the
  * `modelTiers` namespace, so `t` is that namespace's wherever these are used.

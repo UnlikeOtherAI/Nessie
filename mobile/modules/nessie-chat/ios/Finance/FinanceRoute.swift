@@ -3,7 +3,7 @@ import Foundation
 /// Keep in step with packages/screen-bar/src/finance.ts. Never interpret an unknown query
 /// as an unfiltered list or a malformed record address as a new submission.
 struct FinanceRoute: Equatable {
-  enum Section: String, CaseIterable {
+  enum Section: String {
     case menu
     case monthEnd
     case ledger
@@ -113,8 +113,13 @@ struct FinanceRoute: Equatable {
   }
 
   init?(_ address: String) {
-    guard let query = Self.fields(address) else { return nil }
-    let path = ChatPath.pathname(address)
+    guard var query = Self.fields(address) else { return nil }
+    var path = ChatPath.pathname(address)
+    // The web redirects this retired address to the reporting settings.
+    if path == "/finance/live/cash/preferences", query["section"] == nil {
+      path = "/admin/finance"
+      query["section"] = "reporting"
+    }
     func only(_ keys: String...) -> Bool { query.keys.allSatisfy(keys.contains) }
     self.path = path
     params = query

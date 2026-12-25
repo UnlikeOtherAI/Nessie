@@ -35,7 +35,7 @@ struct FinancePayrollSetup: View {
   private var area: String { session.route.params["section"] ?? "payroll" }
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: { await MainActor.run { if !saving { version += 1 } } }, content: {
+    FinanceScreen(refresh: { if !saving { version += 1 } }, content: {
       FinanceSettingsTabs(session: session, section: area, current: { session.active && !saving })
       if !notice.isEmpty { NessieNotice(financeCopy(notice)).nessiePageMargin() }
       if saving { NessieSpinner(financeCopy("cash.loading")) }

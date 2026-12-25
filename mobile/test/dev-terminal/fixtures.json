@@ -1,0 +1,241 @@
+[
+ {
+  "name": "plain text",
+  "ansi": "Hello, world",
+  "lines": [
+   [
+    {
+     "text": "Hello, world"
+    }
+   ]
+  ]
+ },
+ {
+  "name": "bold red then reset",
+  "ansi": "\u001b[1;31mHello\u001b[0m world",
+  "lines": [
+   [
+    {
+     "text": "Hello",
+     "bold": true,
+     "fg": "red"
+    },
+    {
+     "text": " world"
+    }
+   ]
+  ]
+ },
+ {
+  "name": "underline toggled off",
+  "ansi": "a \u001b[4mb\u001b[24m c",
+  "lines": [
+   [
+    {
+     "text": "a "
+    },
+    {
+     "text": "b",
+     "underline": true
+    },
+    {
+     "text": " c"
+    }
+   ]
+  ]
+ },
+ {
+  "name": "italic",
+  "ansi": "\u001b[3mlean\u001b[23m straight",
+  "lines": [
+   [
+    {
+     "text": "lean",
+     "italic": true
+    },
+    {
+     "text": " straight"
+    }
+   ]
+  ]
+ },
+ {
+  "name": "bright foreground and background",
+  "ansi": "\u001b[92;44mX\u001b[0m",
+  "lines": [
+   [
+    {
+     "text": "X",
+     "fg": "brightGreen",
+     "bg": "blue"
+    }
+   ]
+  ]
+ },
+ {
+  "name": "carriage return overwrites",
+  "ansi": "abc\rXY",
+  "lines": [
+   [
+    {
+     "text": "XYc"
+    }
+   ]
+  ]
+ },
+ {
+  "name": "cursor back overwrites",
+  "ansi": "abcde\u001b[2DZZ",
+  "lines": [
+   [
+    {
+     "text": "abcZZ"
+    }
+   ]
+  ]
+ },
+ {
+  "name": "cursor up rewrites the line above",
+  "ansi": "line1\nline2\n\u001b[1A\u001b[2CZZ",
+  "lines": [
+   [
+    {
+     "text": "line1"
+    }
+   ],
+   [
+    {
+     "text": "liZZ2"
+    }
+   ]
+  ]
+ },
+ {
+  "name": "cursor addressing",
+  "ansi": "ab\u001b7\u001b[1;1HZ\u001b8c",
+  "lines": [
+   [
+    {
+     "text": "Zbc"
+    }
+   ]
+  ]
+ },
+ {
+  "name": "tab advances to the next stop",
+  "ansi": "a\tb",
+  "lines": [
+   [
+    {
+     "text": "a       b"
+    }
+   ]
+  ]
+ },
+ {
+  "name": "erase in line",
+  "ansi": "hello\r\u001b[K",
+  "lines": []
+ },
+ {
+  "name": "erase whole display",
+  "ansi": "a\nb\nc\n\u001b[2J",
+  "lines": []
+ },
+ {
+  "name": "line wrap at the width",
+  "ansi": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxy",
+  "lines": [
+   [
+    {
+     "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    }
+   ],
+   [
+    {
+     "text": "y"
+    }
+   ]
+  ]
+ },
+ {
+  "name": "private mode sequences are skipped",
+  "ansi": "a \u001b[?25l b",
+  "lines": [
+   [
+    {
+     "text": "a  b"
+    }
+   ]
+  ]
+ },
+ {
+  "name": "cursor hide and show change nothing",
+  "ansi": "one\u001b[?25h two",
+  "lines": [
+   [
+    {
+     "text": "one two"
+    }
+   ]
+  ]
+ },
+ {
+  "name": "osc title is not drawn",
+  "ansi": "\u001b]0;my title\u0007visible",
+  "lines": [
+   [
+    {
+     "text": "visible"
+    }
+   ]
+  ]
+ },
+ {
+  "name": "256 colour falls back to default",
+  "ansi": "\u001b[38;5;196mX\u001b[0m",
+  "lines": [
+   [
+    {
+     "text": "X"
+    }
+   ]
+  ]
+ },
+ {
+  "name": "default colour restores",
+  "ansi": "\u001b[31mR\u001b[39mD",
+  "lines": [
+   [
+    {
+     "text": "R",
+     "fg": "red"
+    },
+    {
+     "text": "D"
+    }
+   ]
+  ]
+ },
+ {
+  "name": "mixed styles on one line",
+  "ansi": "\u001b[1;4mstrong\u001b[0m and \u001b[3;36mcalm\u001b[0m",
+  "lines": [
+   [
+    {
+     "text": "strong",
+     "bold": true,
+     "underline": true
+    },
+    {
+     "text": " and "
+    },
+    {
+     "text": "calm",
+     "italic": true,
+     "fg": "cyan"
+    }
+   ]
+  ]
+ }
+]

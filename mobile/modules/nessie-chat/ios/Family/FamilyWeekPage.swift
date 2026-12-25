@@ -13,8 +13,6 @@ struct FamilyWeekPage: View {
   /// `?new=YYYY-MM-DD`: Home's "Add" on Today, a link, a page tool.
   let newEntryDay: String?
   let navigate: (String) -> Void
-  /// Shows the page's own Calendar, where a person connects theirs and chooses what the family sees.
-  let presentWeb: () -> Void
 
   private struct Loaded {
     let start: Date
@@ -57,15 +55,11 @@ struct FamilyWeekPage: View {
   @State private var toast: NessieToast?
   @State private var askedCleared = false
 
-  init(
-    api: ChatAPI, viewer: FamilyViewer, newEntryDay: String?, navigate: @escaping (String) -> Void,
-    presentWeb: @escaping () -> Void
-  ) {
+  init(api: ChatAPI, viewer: FamilyViewer, newEntryDay: String?, navigate: @escaping (String) -> Void) {
     self.api = api
     self.viewer = viewer
     self.newEntryDay = newEntryDay
     self.navigate = navigate
-    self.presentWeb = presentWeb
     let today = FamilyDay.startOfDay(Date())
     let asked = newEntryDay.flatMap { FamilyDay.date(of: $0) }
     _today = State(initialValue: today)
@@ -120,7 +114,7 @@ struct FamilyWeekPage: View {
     }
     .navigationTitle(title)
     .toolbar {
-      ToolbarItemGroup(placement: .topBarTrailing) {
+      NessieBarItems {
         if offset != 0 {
           NessieButton(familyText("calendar.today"), variant: .plain, size: .compact) { move(to: 0) }
         }
@@ -177,7 +171,9 @@ struct FamilyWeekPage: View {
       groups: groups(days), faces: loaded.faces, who: who, child: child, today: today,
       marked: added.map { "entry:" + $0.id }, wide: wide, add: add, open: open)
     if !viewer.supervised {
-      FamilyCalendarSettingsRow(week: loaded.week, offersCalendar: offersCalendar == true, open: presentWeb)
+      FamilyCalendarSettingsRow(api: api, week: loaded.week, offersCalendar: offersCalendar == true) {
+        refresh()
+      }
     }
   }
 

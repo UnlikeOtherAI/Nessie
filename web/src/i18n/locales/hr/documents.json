@@ -265,17 +265,26 @@
     "phone": {
       "title": "Na vašem telefonu",
       "text": [
-        "Dokumenti rade jednako na telefonu. Mape se otvaraju jedna po jedna; <strong>Novo</strong> → <strong>Učitaj…</strong> dodaje fotografije i datoteke s telefona u mapu u kojoj ste, a <strong>Podijeli poveznicu</strong> šalje dokument kroz izbornik za dijeljenje telefona."
+        "Aplikacije za telefon imaju vlastite zaslone Dokumenata. Mape se otvaraju jedna po jedna."
+      ],
+      "items": [
+        "Gumbom + stvarate novi dokument. Izbornik stvara mape, proračunske tablice, tablice i žičane modele, uvozi proračunsku tablicu i prenosi datoteke.",
+        "Dodirnite redak da biste pisali u njemu. Gumbi iznad njega oblikuju riječi koje odaberete ili ono što upisujete sljedeće. Možete objavljivati dokumente i imenovati verzije. Nespremljene riječi ostaju na telefonu. Dokument sa sadržajem koji aplikacija ne može uređivati otvara se samo za pregled.",
+        "Proračunske tablice mogu se u aplikacijama stvarati, uvoziti i uređivati. Pogledajte <spreadsheets>Spreadsheeti</spreadsheets>.",
+        "Tekstne datoteke mogu se uređivati. Zvuk i video reproduciraju se na stranici same datoteke. PDF-ovi i slike otvaraju se u pregledniku telefona. Datoteka HTML ima <strong>Preview</strong> i <strong>Code</strong>, a ono što promijenite u prikazu Code sprema se samo. Aplikacija sama iscrtava stranicu i nikada ne pokreće njezine skripte, pa u pregledniku može izgledati drukčije; pritisnite <strong>Preuzmi</strong> da spremite datoteku i ondje je otvorite. Iscrtavaju se i SVG datoteke, a žičani modeli otvaraju se sa stranicama i poveznicama koje rade. Dodirnite SVG datoteku da je povećate.",
+        "<strong>Uredi s agentom</strong> na žičanom modelu ili HTML datoteci otvara razgovor s agentom koji ih može izmijeniti. Razgovor je privatan za vas. Svi koji mogu otvoriti datoteku vide ono što je spremljeno.",
+        "Da biste dodali bilješku, dodirnite i zadržite kako biste odabrali riječi u odlomku, a zatim dodirnite <strong>Dodaj bilješku</strong>. Dodirnite označeni odlomak da pročitate njegovu bilješku i odgovorite. Ako odabir prelazi preko prijeloma retka, bilješka uzima riječi prije njega. Ne možete odabrati riječi u bloku koda za bilješku.",
+        "<strong>Povijest verzija</strong> prikazuje jedan tekst umjesto dva stupca. Uklonjene riječi imaju znak minus i precrtane su. Dodane riječi imaju znak plus i podcrtane su."
       ]
     },
     "download": {
       "title": "Preuzmite datoteku na svoj uređaj",
       "steps": [
         "Otvorite prenesenu datoteku iz <strong>Dokumenata</strong> ili projektovih <strong>Dokumenata</strong>, zatim pritisnite <strong>Preuzmi</strong>. Možete odabrati i <strong>Preuzmi</strong> iz izbornika retka datoteke.",
-        "U aplikaciji za Android odaberite odredišnu mapu. U aplikaciji za iPhone ili iPad odaberite <strong>Spremi u Datoteke</strong> na listu dijeljenja. U pregledniku datoteka prolazi kroz preuzimanja preglednika."
+        "U aplikacijama za telefon otvara se izbornik za dijeljenje u kojem birate kamo spremiti ili poslati datoteku. U pregledniku datoteka prolazi kroz preuzimanja preglednika."
       ],
       "after": [
-        "Ako aplikacija traži ažuriranje za preuzimanja, instalirajte ažuriranje ili otvorite Nessie u pregledniku. Za datoteke veće od 64 MiB upotrijebite preglednik."
+        "Aplikacije za telefon odjednom preuzimaju do 60 MiB. Za više upotrijebite preglednik."
       ]
     },
     "project": {

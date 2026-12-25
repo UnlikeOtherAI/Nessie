@@ -134,23 +134,48 @@ enum FamilyChats {
 struct FamilyChatsPage: View {
   let api: ChatAPI
   let navigate: (String) -> Void
+  /// The address open beside this list, when it stands in the iPad's list column.
+  var current: String?
+  @Environment(\.nativeListColumn) private var listColumn
+  @Environment(\.horizontalSizeClass) private var sizeClass
+  @Environment(\.nessiePalette) private var palette
+  @Environment(\.colorScheme) private var scheme
+  @Environment(\.displayScale) private var scale
+
+  /// The screen beside the list column has no list of its own to show: it opens the family chat,
+  /// as the web does (`FamilyChatPage.tsx`).
+  private var picksOne: Bool {
+    !listColumn && sizeClass == .regular && UIDevice.current.userInterfaceIdiom == .pad
+  }
 
   private struct Loaded {
     let chats: [FamilyChat]
     let agents: [ChatValue]
     let viewer: String
+    /// Which hired helper is which of the family's own, by agent id.
+    let portraits: [String: String]
   }
 
   @State private var phase: NessieLoadPhase<Loaded> = .loading
   @State private var lines: [String: String] = [:]
+  /// Uploaded pictures, by the person's or helper's id.
+  @State private var photos: [String: UIImage] = [:]
   @State private var revision = 0
+  /// The family chat was opened over the empty screen beside: once, each time the list is shown.
+  @State private var picked = false
 
   var body: some View {
     NessieScreen(surface: .grouped, onRefresh: { await load() }, content: {
       NessieLoadState(phase, skeleton: .list, retry: { revision += 1 }, content: { loaded in
-        if !loaded.chats.isEmpty {
+        if picksOne {
+          NessieEmptyState(familyText("chat.title"), message: familyText("chat.pick"), icon: .message)
+        } else if !loaded.chats.isEmpty {
           NessieSection {
-            ForEach(loaded.chats) { chat in row(chat) }
+            // The column's bar is the host's, so New chat is a row of the list there, as on the web.
+            if listColumn {
+              NessieListRow(familyText("chat.newChat"), leading: .icon(.plus)) { navigate(FamilyRoute.newChat) }
+            }
+            ForEach(loaded.chats) { chat in row(chat, loaded) }
           }
           // A group with a name: without `contain`, the name would replace every row's own.
           .accessibilityElement(children: .contain)
@@ -160,27 +185,76 @@ struct FamilyChatsPage: View {
     })
     .navigationTitle(familyText("chat.title"))
     .toolbar {
-      ToolbarItem(placement: .topBarTrailing) {
+      NessieBarItems {
         NessieIconButton(.plus, label: familyText("chat.newChat"), variant: .plain, size: .compact) {
           navigate(FamilyRoute.newChat)
         }
       }
     }
-    .task(id: revision) { await load() }
+    // Opening a chat reads it, so the list beside it is read again for its counts.
+    .task(id: "\(revision) \(current ?? "")") { await load() }
+    .onAppear { picked = false }
+    // A message, a read or a new room moves the list while it is open, as it does on the web.
+    .modifier(ClientsInboxLive(
+      api: api, key: "family-chats", interval: 60,
+      events: [
+        "directory.updated", "conversation.updated", "message.deleted", "message.disclosure.changed",
+        "message.new", "message.updated", "thread.read"
+      ]
+    ) { revision += 1 })
   }
 
-  private func row(_ chat: FamilyChat) -> some View {
+  private func row(_ chat: FamilyChat, _ loaded: Loaded) -> some View {
     let name = FamilyChats.name(chat)
     let unread = chat.unread
     return NessieListRow(
-      name, subtitle: lines[chat.id], leading: .avatar(NessieAvatar(name: name, icon: icon(chat))),
-      accessory: unread > 0 ? .badge(unread) : .chevron, isEmphasized: unread > 0, titleLines: 1,
-      subtitleLines: 1
+      name, subtitle: lines[chat.id], leading: .avatar(picture(chat, name: name, loaded)),
+      accessory: unread > 0 ? .badge(unread) : .chevron, isEmphasized: unread > 0, isSelected: isOpen(chat),
+      titleLines: 1, subtitleLines: 1
     ) { navigate(FamilyRoute.conversation(chat.id)) }
     .accessibilityValue(unread > 0 ? familyCount("chat.unread", unread) : "")
   }
 
-  /// A person's chat shows their initials; every other kind says what it is.
+  private func isOpen(_ chat: FamilyChat) -> Bool {
+    let address = FamilyRoute.conversation(chat.id)
+    let path = current.map(ChatPath.pathname) ?? ""
+    return path == address || path.hasPrefix(address + "/")
+  }
+
+  /// The family's mark, the helper's or Nessie's portrait, or the other person's photo; a group
+  /// shows two of those in it. Without a picture, a person shows their initials and every other
+  /// kind says what it is.
+  private func picture(_ chat: FamilyChat, name: String, _ loaded: Loaded) -> NessieAvatar {
+    let image: Image?
+    switch chat.kind {
+    case .family: image = FamilyArt.image("family-mark").map { Image(uiImage: $0) }
+    case _ where chat.personalAssistant: image = FamilyArt.helper("nessie")
+    case .helper: image = chat.helpers.first.flatMap { loaded.portraits[$0.id] }.flatMap(FamilyArt.helper)
+    case .person: image = chat.people.first.flatMap { photos[$0.id] }.map { Image(uiImage: $0) }
+    case .group: return groupPicture(chat, name: name, loaded)
+    }
+    return NessieAvatar(
+      name: name, image: image, icon: icon(chat), shape: chat.kind == .person ? .circle : .tile)
+  }
+
+  private func groupPicture(_ chat: FamilyChat, name: String, _ loaded: Loaded) -> NessieAvatar {
+    let faces = FamilyChatFace.of(chat)
+    guard let first = faces.first else { return NessieAvatar(name: name, shape: .tile) }
+    guard faces.count > 1 else { return avatar(first, loaded) }
+    let pair = FamilyChatPair(
+      back: avatar(first, loaded), front: avatar(faces[1], loaded), frontShape: faces[1].shape,
+      ring: palette.surface)
+    return NessieAvatar(
+      name: name, image: pair.image(palette: palette, scheme: scheme, scale: scale), icon: .users, shape: .tile)
+  }
+
+  private func avatar(_ face: FamilyChatFace, _ loaded: Loaded) -> NessieAvatar {
+    let photo = photos[face.id].map { Image(uiImage: $0) }
+    return NessieAvatar(
+      name: face.name, image: photo ?? (face.isPerson ? nil : loaded.portraits[face.id].flatMap(FamilyArt.helper)),
+      shape: face.shape)
+  }
+
   private func icon(_ chat: FamilyChat) -> NessieIconName? {
     switch chat.kind {
     case .family: return .home
@@ -200,19 +274,49 @@ struct FamilyChatsPage: View {
       async let users = try? api.get("/api/v1/identity/users")
       async let agents = try? api.get("/api/v1/agents?scope=all")
       async let assistant = assistantChannel()
+      async let recruits = try? api.get("/api/v1/agents/recruits")
       let channels = try await api.get("/api/v1/messaging/channels").items
       let helpers = await agents?.items ?? []
       let chats = FamilyChats.build(
         channels: channels, users: await users?.items ?? [], agents: helpers, viewer: api.userID,
         assistantChannel: await assistant)
       guard !Task.isCancelled, api.isActive else { return }
-      let loaded = Loaded(chats: chats, agents: helpers, viewer: api.userID)
+      let hired = FamilyHelper.all(agents: helpers, recruits: await recruits?["recruits"].items ?? [])
+      let portraits = Dictionary(
+        hired.compactMap { helper in helper.recruitKey.map { (helper.id, $0) } },
+        uniquingKeysWith: { first, _ in first })
+      let loaded = Loaded(chats: chats, agents: helpers, viewer: api.userID, portraits: portraits)
       phase = .loaded(loaded)
+      // Once: a live reading while it is opening must not open it a second time.
+      if picksOne, !picked, let family = chats.first(where: { $0.kind == .family }) {
+        picked = true
+        navigate(FamilyRoute.conversation(family.id))
+        return
+      }
+      await readPhotos(loaded)
       await readLines(loaded)
     } catch {
       guard !Task.isCancelled, api.isActive else { return }
       if case .loaded = phase { return }
       phase = .failed(familyText("chat.error"))
+    }
+  }
+
+  /// The uploaded pictures the rows draw: the other person's, or a group's first two.
+  @MainActor private func readPhotos(_ loaded: Loaded) async {
+    let faces = loaded.chats.flatMap { chat -> [FamilyChatFace] in
+      switch chat.kind {
+      case .person: return Array(FamilyChatFace.of(chat).prefix(1))
+      case .group: return FamilyChatFace.of(chat)
+      default: return []
+      }
+    }
+    for face in faces {
+      guard let spec = face.picture,
+        let image = await ChatAvatarStore.shared.image(api, paths: spec.paths)
+      else { continue }
+      guard !Task.isCancelled, api.isActive else { return }
+      photos[face.id] = image
     }
   }
 

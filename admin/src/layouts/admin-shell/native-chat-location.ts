@@ -18,7 +18,7 @@ const nativeRoomTab = (tab: string, shell: NativeShellInfo | null): boolean => {
 }
 
 function acceptsQuery(path: string, search: string, shell: NativeShellInfo | null): boolean {
-  if (path.startsWith('/admin/') && path !== '/admin/finance') return isNativeAdminRoute(path + search, shell)
+  if (/^\/(?:admin|settings)\//.test(path) && path !== '/admin/finance') return isNativeAdminRoute(path + search, shell)
   const besideList = nativeStackForm(shell, 'dev') === 'pad' || shell?.formFactor === 'tablet'
   const room = NATIVE_ROOM_RE.test(path)
   const info = NATIVE_INFO_RE.test(path)

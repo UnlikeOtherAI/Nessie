@@ -24,6 +24,7 @@ struct NativeUnreadTriageView: View {
   }
 
   @EnvironmentObject private var palette: ChatPalette
+  @Environment(\.scenePhase) private var scenePhase
   let api: ChatAPI
   let scope: ChatPath.InboxTriageScope
   let navigate: (String) -> Void
@@ -144,7 +145,14 @@ struct NativeUnreadTriageView: View {
         }
       }
     }
-    .task { await load() }
+    // Read again every 30 seconds while on screen, and at once on coming back, as the web does.
+    .task(id: scenePhase == .active) {
+      guard scenePhase == .active else { return }
+      while !Task.isCancelled {
+        await load()
+        do { try await Task.sleep(for: .seconds(30)) } catch { return }
+      }
+    }
     .refreshable { await load() }
   }
 
@@ -312,7 +320,7 @@ struct NativeUnreadTriageView: View {
       error = nil
     } catch is CancellationError {
     } catch {
-      self.error = error.localizedDescription
+      self.error = chatFormRefusal(error, fallback: L("Something went wrong. Try again."))
     }
   }
 
@@ -331,7 +339,7 @@ struct NativeUnreadTriageView: View {
       await load()
     } catch {
       summary = snapshot
-      self.error = error.localizedDescription
+      self.error = chatFormRefusal(error, fallback: mailText("mail.actions.organiseFailed"))
     }
   }
 
@@ -365,7 +373,7 @@ struct NativeUnreadTriageView: View {
       await load()
     } catch {
       summary = snapshot
-      self.error = error.localizedDescription
+      self.error = chatFormRefusal(error, fallback: mailText("mail.actions.organiseFailed"))
     }
   }
 

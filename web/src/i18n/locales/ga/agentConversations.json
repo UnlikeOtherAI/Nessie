@@ -7,13 +7,12 @@
   "where": {
     "title": "Cá bhfaighear é",
     "items": [
-      "Ar iPhone (an réamhamharc, iOS 17 nó níos nuaí), tosaigh ón gcluaisín <strong>Cainéil</strong> agus oscail an comhrá. Taispeántar cártaí formheasa agus ceadanna sa chomhrá, mar sin freagraíonn tú iad ansin. Ní gá an comhrá a oscailt i mbrabhsálaí.",
-      "Ar iPhone, feictear rannáin comhrá, mar <strong>Comhaid</strong>, sa chomhrá féin. Roghnaigh ceann chun é a oscailt. Chun filleadh, tapáil an cnaipe ar ais nó scrios isteach ó imeall clé an scáileáin.",
-      "Ar iPhone, úsáid uirlisí an bhosca teachtaireachta le haghaidh tascanna ar nós comhaid a cheangal, sprioc a shocrú nó taighde doimhin a thosú. Braitheann na huirlisí a thaispeántar ar an ngníomhaire, ar d’fhoireann agus ar do chuid ceadanna.",
+      "Sna haipeanna fóin, tosaigh ón gcluaisín <strong>Cainéil</strong> agus oscail an comhrá. Feictear cártaí ceadaithe agus ceada ansin, mar sin is féidir freagra a thabhairt gan brabhsálaí.",
+      "Ceanglaíonn uirlisí bhosca na teachtaireachta comhaid, socraíonn siad sprioc nó cuireann siad taighde domhain ar bun. Braitheann na cinn a fheictear ar an ngníomhaire, ar d’fhoireann agus ar do cheadanna.",
       "I roghchlár na teachtaireachta, cóipeáil a nasc chun í a oscailt sa bhfoireann cheart agus sa chomhrá ceart, nó marcáil mar neamhléite duit féin í.",
       "Oscail an <strong>Bosca isteach</strong> ag barr <strong>Cainéil</strong> chun neamhléite a fheiceáil de réir tionscadail, <strong>Díreach</strong> agus <strong>Comhroinnte</strong>. Tapáil teachtaireacht chun í a oscailt sa chomhrá. Ní chomhairtear ach cainéil a bhfuil tú iontu. Gach uair a théann tú isteach i gcainéal, tosaíonn an líon ag náid.",
       "Faoi <strong>Cainéil</strong>, taispeánann gach rannán fillte líon iomlán na míreanna neamhléite atá ann.",
-      "Ar an iPhone, oscail <strong>Cainéil</strong> agus tapáil an cnaipe ar snámh <strong>+</strong> os cionn na gcluaisíní ag bun an scáileáin. Roghnaigh <strong>Teachtaireacht</strong>, <strong>Tionscadal</strong>, <strong>Cainéal</strong> nó <strong>Gníomhaire</strong>. Feicfidh tú <strong>Ticéad</strong> má tá tionscadal agat inar féidir leat ticéid a chruthú.",
+      "Sna haipeanna fóin, oscail <strong>Cainéil</strong> agus tapáil an <strong>+</strong> ar foluain os cionn na gcluaisíní thíos. Roghnaigh <strong>Teachtaireacht</strong>, <strong>Tionscadal</strong>, <strong>Cainéal</strong> nó <strong>Gníomhaire</strong>. Feicfidh tú <strong>Ticéad</strong> má tá tionscadal agat inar féidir leat ticéid a chruthú.",
       "San aip mhóibíleach, tapáil <strong>Tuilleadh</strong> ar an mbarra nascleanúna ag bun an scáileáin. Bíonn an cnaipe móide i bhfolach fad a bhíonn an roghchlár ar oscailt.",
       "<strong>Cúntóir Pearsanta</strong> sa roghchlár ar thaobh na láimhe clé is comhrá do do chúntóra féin é. Iarr ar do chúntóir duine a aimsiú ar liosta reatha bhaill na foirne.",
       "Tá a chomhráite ag gach gníomhaire a labhraíonn tú leis faoina ainm sa roghchlár. Tosaíonn <strong>Comhrá nua</strong> ceann eile.",
@@ -45,7 +44,7 @@
       "Má tá cuma fholamh ar chainéal, oscail <strong>Teachtaireachtaí neamhléite</strong> sa chainéal chun comhráite le teachtaireachtaí neamhléite a aimsiú.",
       "Cuir gníomhaire comhroinnte le cainéal ó <strong>Sonraí</strong> an chainéil → <strong>Gníomhairí</strong>. Ní oibríonn gníomhairí príobháideacha ach i gcomhrá príobháideach a n-úinéara.",
       "Luaigh an gníomhaire le <strong>@</strong> chun rud a iarraidh air. I gcainéal le daoine eile, freagraíonn sé sa snáithe freagartha faoi do theachtaireacht, ionas go mbeidh an phríomhchomhrá inléite; i gcomhrá a bhfuil tú féin ann amháin, freagraíonn sé sa phríomhchomhrá.",
-      "Agus é ag obair ó theachtaireacht, bíonn freagairt 👀 ar an teachtaireacht sin. Ar Android, oscail na frithghníomhartha ar theachtaireacht chun emoji a bhrabhsáil nó a chuardach. Chun emoji a chur leis an dréacht, tapáil + agus roghnaigh Emoji. Is féidir leat catagóir agus ton craicinn a roghnú sa dá áit.",
+      "Agus é ag obair ó theachtaireacht, bíonn freagairt 👀 ar an teachtaireacht sin. Oscail frithghníomhartha teachtaireachta chun emoji a bhrabhsáil nó a chuardach. Chun emoji a chur leis an dréacht, tapáil + agus roghnaigh Emoji. Is féidir leat catagóir agus ton craicinn a roghnú sa dá áit.",
       "Gan luaíocht, déanann Jev, samhail chinnidh Nessie, breithiúnas an gá gníomhaire ar theachtaireacht ar bith. Socraíonn <strong>Sonraí</strong> → <strong>Conas a fhreagraíonn gníomhairí</strong> na roghanna don chainéal: cad iad na freagairtí a fhéadann gníomhairí a úsáid, agus cad iad na cinntí a threoraíonn chuig obair leantach.",
       "Nuair a luann gníomhaire thú le <strong>@</strong>, nó nuair a phostálann sé cárta a ainmníonn thú chun freagra a thabhairt, faigheann tú iontráil i do chloigín agus an fógra céanna ar do ghléasanna is a fhaigheann tú nuair a luann duine thú. Casann <strong>Socruithe › Fógraí › Luanna</strong> an fógra ar na gléasanna air nó as. Stopann balbhú an chainéil é freisin; fanann an iontráil i do chloigín."
     ]
@@ -144,9 +143,9 @@
       "Faoin gcárta, insíonn an gníomhaire nuair a chuir sé ceist ar an ticéad, nuair atá an obair sáinnithe go dtí go bhféachann duine uirthi, agus nuair a chríochnaíonn nó a stopann an obair. Fanann a chéimeanna i snáithe oibre an ticéid.",
       "Chun freagra a thabhairt, scríobh teachtaireacht amháin faoin gcárta. Má tá sé dírithe ar obair an ticéid, cuireann an gníomhaire ar aghaidh focal ar fhocal é chuig snáithe oibre an ticéid, áit a léann daoine atá in ann an snáithe sin a oscailt é. Ní iompraítear ceangaltáin: cuir comhaid leis an ticéad.",
       "Teastaíonn cead uait chun clár an ticéid a chur in eagar. Má sheol tú roinnt teachtaireachtaí, féadfaidh an gníomhaire iarraidh ort an freagra a thabhairt arís in aon teachtaireacht amháin nó é a scríobh ar an ticéad. Má tá an obair críochnaithe nó mura bhfuil an gníomhaire in ann do fhreagra a chur ar aghaidh, scríobh ar an ticéad é.",
-      "Chun stop a chur le nuacht ticéid i do chomhrá, scrios a chárta san aip ghréasáin. Leanann an obair féin ar aghaidh.",
+      "Chun nuacht faoi thicéad a stopadh i do chomhrá, scrios a chárta. Leanann an obair féin ar aghaidh.",
       "Má bhogtar ticéad chuig tionscadal nach féidir leat a oscailt, ní thaispeántar a theideal a thuilleadh. Ní phostáiltear ach deireadh na hoibre, mar thicéad a bogadh chuig tionscadal eile.",
-      "Tá cluaisín <strong>Ticéid</strong> ag comhrá tionscadail le hobair an ghníomhaire ar an tionscadal sin. Tá sé san aip ghréasáin; níl sé ag na haipeanna fóin fós.",
+      "Tá cluaisín <strong>Ticéid</strong> ag comhrá tionscadail le hobair an ghníomhaire ar an tionscadal sin.",
       "Tar éis duit nuashonruithe tionscadail a bhogadh, faigheann obair atá ar siúl cárta nua sa chomhrá nua lena chéad nuacht eile."
     ]
   },
@@ -210,7 +209,7 @@
       "Má tusa an duine a chaithfidh ceadú a thabhairt ach nach féidir leat an comhrá sin a fheiceáil, tagann an cárta chuig do chomhrá Chúntóra Pearsanta freisin.",
       "Maidir le ríomhphost ó do Gmail féin, sábhálann <strong>Ceadaigh, agus ná fiafraigh arís</strong> nó <strong>Stop ag fiafraí sula seoltar ríomhphost</strong> (<strong>don lá inniu</strong>, <strong>ar feadh 30 lá</strong> nó <strong>go dtí go múchaim é</strong>) riail. Is féidir leat é a chúlghairm i <strong>Cuntais nasctha</strong>. Ní bhaineann sé riamh le sceideal ná le huathoibriú.",
       "Níl liosta ar leith de cheaduithe ann. Bíonn siad i gcónaí sa chomhrá ónar tháinig siad.",
-      "Freagair cárta formheasa nó cead leis na rialuithe ar an gcárta féin, ar iPhone mar ar an ngréasán. Má iarrann cárta ort síniú isteach le soláthraí, déan sin ón gcárta.",
+      "Freagair cárta ceadaithe nó ceada leis na rialtáin ar an gcárta féin. Má iarrann cárta ort síniú isteach le soláthraí, déan sin ón gcárta.",
       "Is féidir leat an leathanach nó an liosta tascanna a oscailt ón gcárta foilsithe fiú tar éis duit cinneadh a dhéanamh."
     ],
     "figureAlt": "Cárta ó Dhearthóir na nGníomhairí a mholann gníomhaire díolacháin, le Glac leis, Cuir in eagar agus Diúltaigh",
@@ -252,7 +251,7 @@
   "sendFiles": {
     "title": "Seol agus oscail comhaid sa chomhrá",
     "steps": [
-      "Sa bhosca teachtaireachta, roghnaigh <strong>Attach files</strong>, nó tarraing comhaid isteach sa chomhrá. Scríobh cad ba cheart don ghníomhaire a dhéanamh leo, ansin seol an teachtaireacht. Úsáid <strong>Remove</strong> in aice le comhad chun é a bhaint sula seoltar é.",
+      "Sa bhosca teachtaireachta, roghnaigh <strong>Attach files</strong>, nó tarraing comhaid isteach sa chomhrá. Scríobh cad ba cheart don ghníomhaire a dhéanamh leo, ansin seol an teachtaireacht. Úsáid <strong>Remove</strong> in aice le comhad chun é a bhaint sula seoltar é. Sna haipeanna fóin, ceanglaíonn <strong>Taifead teachtaireacht ghutha</strong> sa bhosca teachtaireachta taifeadadh is féidir a sheinm sa chomhrá.",
       "Chun comhad a sheol duine éigin a oscailt, roghnaigh a ainm sa teachtaireacht. Úsáid <strong>Download</strong> chun cóip a choinneáil nó <strong>Save to Docs</strong> chun fillteán ar féidir leat scríobh chuige a roghnú. Dún an réamhamharc chun filleadh ar an teachtaireacht.",
       "Mura raibh Nessie in ann seachadadh a dheimhniú, roghnaigh <strong>Retry sending this message</strong> ar an iarracht bhunaidh. Seiceálann sé seo an seoladh céanna agus coinníonn sé a cheangaltáin le chéile."
     ]
@@ -324,7 +323,7 @@
     "title": "Glaonna gutha le gníomhaire",
     "intro": "Tosaigh comhrá gutha beo le gníomhaire ó cheanntásc an chomhrá. Téann an fhuaim díreach idir do ghléas agus Fish Audio, OpenAI nó Google, agus sruthaítear an tras-scríbhinn téacs isteach sa chomhrá.",
     "steps": [
-      "Oscail comhrá leis an ngníomhaire is mian leat glaoch air agus brúigh an cnaipe glaonna sa cheanntásc. Ar Android, lig don aip an micreafón a úsáid don ghlao.",
+      "Oscail comhrá leis an ngníomhaire is mian leat glaoch air agus brúigh an cnaipe glaonna sa cheanntásc. Sna haipeanna fóin, ceadaigh rochtain ar an micreafón nuair a iarrtar ort.",
       "Maidir leis → Samhail → Tuilleadh roghanna → Guth — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Úsáid Ar ais go dtí an comhrá le linn glaonna chun ceaduithe, cártaí nó freagraí a fheiceáil gan an glao a bhriseadh."
     ],
@@ -332,7 +331,8 @@
       "Seoltar amhfhuaim an mhicreafóin agus an challaire go díreach chuig Fish Audio, OpenAI nó Google agus ní shábhálann Nessie riamh í mar fhuaim.",
       "Seoltar míreanna den tras-scríbhinn i mbaisceanna uimhrithe faoi rialacha rochtana agus coinneála an chomhrá.",
       "Má thiteann an nasc roimh dhearbhú na baisce deiridh, coinníonn Nessie an téacs a fuarthas agus marcálann sé an taifead agus an comhad mar pháirteach.",
-      "Maireann glao fad is atá creidmheasanna ann chun íoc as. Má ritheann siad amach le linn an ghlao, cloisfidh tú trí bhíp ghearra timpeall nóiméad roimh an deireadh, déarfaidh an gníomhaire slán, agus luafaidh taifead an ghlao gur rith na creidmheasanna amach."
+      "Maireann glao fad is atá creidmheasanna ann chun íoc as. Má ritheann siad amach le linn an ghlao, cloisfidh tú trí bhíp ghearra timpeall nóiméad roimh an deireadh, déarfaidh an gníomhaire slán, agus luafaidh taifead an ghlao gur rith na creidmheasanna amach.",
+      "Déanann na haipeanna iPhone, iPad agus Android glaonna leis an nguth céanna is atá ar an ngréasán: Fish Audio, OpenAI nó Google, de réir shocrú an ghníomhaire."
     ]
   }
 }

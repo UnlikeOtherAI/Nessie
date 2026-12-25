@@ -1,6 +1,6 @@
 package works.nessie.chat
 
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import org.json.JSONObject
 import java.util.Date
 import works.nessie.ui.*
@@ -45,12 +45,14 @@ internal fun FamilyWeekFreshness(
 
 /**
  * The reader's own calendar, behind one row: how it stands, and the way to connect one and choose
- * what the family sees of it, which is the page's own Calendar. The row says so when an account
- * needs its owner. Absent where it would offer nothing: no calendar of theirs and none to connect
- * here.
+ * what the family sees of it. The row says so when an account needs its owner. Absent where it
+ * would offer nothing: no calendar of theirs and none to connect here.
  */
 @Composable
-internal fun FamilyCalendarSettingsRow(session: PageSession, week: JSONObject, offersCalendar: Boolean) {
+internal fun FamilyCalendarSettingsRow(
+    session: PageSession, week: JSONObject, offersCalendar: Boolean, changed: () -> Unit,
+) {
+    var settings by remember { mutableStateOf(false) }
     val connections = week.rows("people").firstOrNull { it.optBoolean("self") }?.rows("connections").orEmpty()
     if (connections.isEmpty() && !offersCalendar) return
     val waiting = connections.firstOrNull { it.text("state") != "connected" }
@@ -76,7 +78,8 @@ internal fun FamilyCalendarSettingsRow(session: PageSession, week: JSONObject, o
                 if (needsOwner) NessieIconName.Warning else NessieIconName.Settings,
                 if (needsOwner) NessieTone.Warning else NessieTone.Neutral,
             ),
-            accessory = NessieRowAccessory.Chevron, subtitleLines = 3, onClick = { session.emit("present-web") },
+            accessory = NessieRowAccessory.Chevron, subtitleLines = 3, onClick = { settings = true },
         )
     }
+    FamilyCalendarSettingsSheet(session, settings, connections, changed) { settings = false }
 }

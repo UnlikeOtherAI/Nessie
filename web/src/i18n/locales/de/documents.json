@@ -265,17 +265,26 @@
     "phone": {
       "title": "Auf Ihrem Telefon",
       "text": [
-        "Dokumente funktioniert auf einem Telefon genauso. Ordner öffnen sich jeweils einzeln; <strong>Neu</strong> → <strong>Hochladen…</strong> fügt Fotos und Dateien vom Telefon zum Ordner hinzu, in dem Sie sind, und <strong>Link teilen</strong> sendet ein Dokument über das Teilen-Fenster des Telefons."
+        "Die Telefon-Apps haben eigene Dokumente-Bildschirme. Ordner werden einzeln geöffnet."
+      ],
+      "items": [
+        "Mit der Schaltfläche + legst du ein neues Dokument an. Das Menü erstellt Ordner, Tabellenblätter, Tabellen und Wireframes, importiert ein Tabellenblatt und lädt Dateien hoch.",
+        "Tippe auf eine Zeile, um darin zu schreiben. Die Schaltflächen darüber formatieren die markierten Wörter oder das, was du als Nächstes tippst. Du kannst Dokumente veröffentlichen und Versionen benennen. Noch nicht gespeicherter Text bleibt auf dem Telefon. Ein Dokument mit Inhalten, die die App nicht bearbeiten kann, öffnet sich nur zum Lesen.",
+        "Tabellenblätter lassen sich in den Apps anlegen, importieren und bearbeiten. Siehe <spreadsheets>Spreadsheets</spreadsheets>.",
+        "Textdateien lassen sich bearbeiten. Ton und Video werden auf der Seite der Datei abgespielt. PDFs und Bilder öffnen sich im Betrachter des Telefons. Eine HTML-Datei hat <strong>Vorschau</strong> und <strong>Code</strong>, und was du im Code änderst, wird von selbst gespeichert. Die App stellt die Seite selbst dar und führt nie ihre Skripte aus, daher kann sie in einem Browser anders aussehen; tippe auf <strong>Herunterladen</strong>, um die Datei zu speichern und dort zu öffnen. Auch SVG-Dateien werden dargestellt, und Wireframes öffnen sich mit funktionierenden Seiten und Links. Tippe auf eine SVG-Datei, um hineinzuzoomen.",
+        "<strong>Mit Agent bearbeiten</strong> bei einem Wireframe oder einer HTML-Datei öffnet einen Chat mit einem Agenten, der sie ändern kann. Der Chat ist nur für dich sichtbar. Alle, die die Datei öffnen können, sehen, was gespeichert ist.",
+        "Um eine Notiz hinzuzufügen, halte den Finger auf einem Absatz, um Wörter zu markieren, und tippe dann auf <strong>Notiz hinzufügen</strong>. Tippe auf eine hervorgehobene Stelle, um ihre Notiz zu lesen und zu antworten. Reicht die Markierung über einen Zeilenumbruch hinaus, gilt die Notiz für die Wörter davor. In einem Codeblock kannst du keine Wörter für eine Notiz markieren.",
+        "<strong>Versionsverlauf</strong> zeigt einen Text statt zwei Spalten. Entfernte Wörter haben ein Minuszeichen und sind durchgestrichen. Hinzugefügte Wörter haben ein Pluszeichen und sind unterstrichen."
       ]
     },
     "download": {
       "title": "Datei auf Ihr Gerät herunterladen",
       "steps": [
         "Öffnen Sie unter <strong>Docs</strong> oder unter <strong>Docs</strong> eines Projekts eine hochgeladene Datei und wählen Sie dann <strong>Herunterladen</strong>. Sie können auch im Zeilenmenü der Datei <strong>Herunterladen</strong> wählen.",
-        "Wählen Sie in der Android-App einen Zielordner. Wählen Sie in der iPhone- oder iPad-App im Teilen-Menü <strong>In Dateien sichern</strong>. Im Browser wird die Datei über dessen Downloadfunktion gespeichert."
+        "In den Telefon-Apps öffnet sich das Teilen-Menü, in dem du wählst, wohin die Datei gespeichert oder gesendet wird. Im Browser wird die Datei über dessen Downloadfunktion gespeichert."
       ],
       "after": [
-        "Wenn die App für Downloads ein Update verlangt, installieren Sie es oder öffnen Sie Nessie im Browser. Für Dateien über 64 MiB verwenden Sie den Browser."
+        "Die Telefon-Apps laden höchstens 60 MiB auf einmal herunter. Für mehr verwende einen Browser."
       ]
     },
     "project": {

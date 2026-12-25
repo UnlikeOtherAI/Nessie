@@ -62,7 +62,7 @@
     "grouping": "Devi menüüs loetleb <strong>Needs you</strong> (Vajab sind) sinu vastust ootavad piletid. Seejärel tulevad sinu arvutite kodeerimisseansid; <strong>Working</strong> näitab pooleliolevaid ja vastust ootavaid seansse. Varasema seansi juurde naasmiseks ava <strong>Settled</strong>.",
     "sections": "Kasuta allika järgi teatatud seansside vaatamiseks valikut <strong>All</strong> või vali loendi kitsendamiseks <strong>Codex</strong> või <strong>Claude</strong>. Kui see kuvatakse, kasuta <strong>Load more sessions</strong>. Vanemad vestlused võivad puududa, kui arvuti pole neist veel teatanud.",
     "rollout": "Kui <strong>T3</strong> ütleb, et ajalugu pole saadaval, pole Nessiel sulle kuvamiseks volitatud T3 ajalugu. Teiste teatatud seansside nägemiseks lülitu valikule <strong>All</strong>.",
-    "transcript": "Ava Nessie Computeri seanss <strong>Dev</strong>-is veebis või iPhone’is. Uuendatud arvutid näitavad sõnumeid, tööriistade tegevust ja failimuudatusi nende toimumise ajal. Nessie säilitab teatatud sündmusi 30 päeva. Arvuti ühendanud inimene saab saata jätkupäringu või töökäigu katkestada. Jagatud ligipääsuga kasutajad saavad seanssi jälgida. T3 Code'i seanss on Devis ainult lugemiseks; vasta sellele T3 Code'is."
+    "transcript": "Avage Nessie Computeri seanss jaotises <strong>Dev</strong>. Uuendatud arvutid näitavad sõnumeid, tööriistade tegevust ja failimuudatusi nende toimumise ajal. Nessie säilitab teatatud sündmusi 30 päeva. Arvuti ühendanud inimene saab saata jätkupäringu või töökäigu katkestada. Jagatud ligipääsuga kasutajad saavad seanssi jälgida. T3 Code’i seansile saab Devis vastata, kui ühendus seda lubab."
   },
   "start": {
     "title": "Alusta ise Codexi seanssi",

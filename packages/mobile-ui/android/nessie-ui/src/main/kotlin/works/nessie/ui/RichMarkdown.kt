@@ -34,9 +34,20 @@ internal data class MarkdownSpan(
     val contentStart: Int,
     val contentEnd: Int,
     val media: Boolean = false,
+) {
+    val isEscape: Boolean get() = command == null && !media
+
+    /** A heading, a quote or a list item: it belongs to its line, not to the words that are chosen in it. */
+    val isLine: Boolean get() = command in lineCommands
+}
+
+private val lineCommands = setOf(
+    NessieRichTextCommand.Heading2, NessieRichTextCommand.Heading3, NessieRichTextCommand.BulletList,
+    NessieRichTextCommand.NumberedList, NessieRichTextCommand.Quote,
 )
 
-internal data class MarkdownEdit(val source: String, val selection: TextRange)
+/** `continues` is the marker the next word still takes: a space typed after bold words stands outside them. */
+internal data class MarkdownEdit(val source: String, val selection: TextRange, val continues: String? = null)
 
 /** Source offsets are UTF-16, like Compose selection offsets and the stored Markdown. */
 internal class RichMarkdown(val source: String) {
@@ -44,7 +55,7 @@ internal class RichMarkdown(val source: String) {
     private val rendered = source.toCharArray()
     private val verbatim = BooleanArray(source.length)
     val spans = mutableListOf<MarkdownSpan>()
-    private val visible: List<Int>
+    val visible: List<Int>
     val text: String
 
     init {
@@ -71,9 +82,11 @@ internal class RichMarkdown(val source: String) {
             if (command == NessieRichTextCommand.BulletList) rendered[start] = '•'
             spans += MarkdownSpan(command, start, match.range.last + 1, content.range.first, content.range.last + 1)
         }
-        parse(bold, NessieRichTextCommand.Bold, 2)
+        // The underscores of a web address belong to it.
+        val addresses = address.findAll(source).map { it.range }.toList()
+        parse(bold, NessieRichTextCommand.Bold, 2, addresses)
         parse(italic, NessieRichTextCommand.Italic, 2)
-        parse(underscore, NessieRichTextCommand.Italic, 2)
+        parse(underscore, NessieRichTextCommand.Italic, 2, addresses)
         for (match in escape.findAll(source)) {
             val start = match.range.first
             if (codeOffsets[start] || hidden[start]) continue
@@ -88,12 +101,14 @@ internal class RichMarkdown(val source: String) {
         pattern: Regex,
         command: NessieRichTextCommand,
         group: Int,
+        addresses: List<IntRange> = emptyList(),
         exclusive: Boolean = false,
         media: Boolean = false,
     ) {
         for (match in pattern.findAll(source)) {
             val start = match.range.first
             if (verbatim[start] || hidden[start]) continue
+            if (source[start] == '_' && addresses.any { start in it }) continue
             val end = match.range.last + 1
             val inner = match.groups[group] ?: continue
             val lo = inner.range.first
@@ -113,125 +128,66 @@ internal class RichMarkdown(val source: String) {
     fun sourceRange(selection: TextRange): TextRange {
         val lo = visible.getOrNull(selection.min) ?: visible.lastOrNull()?.plus(1) ?: source.length
         val hi = if (selection.collapsed) lo else visible.getOrNull(selection.max - 1)?.plus(1) ?: lo
-        return TextRange(lo, hi)
+        val escape = if (selection.collapsed) null else spans.firstOrNull { it.isEscape && it.contentStart == lo }
+        return TextRange(escape?.start ?: lo, hi)
     }
 
-    private fun enclosing(command: NessieRichTextCommand, range: TextRange) =
+    fun enclosing(command: NessieRichTextCommand, range: TextRange): MarkdownSpan? =
         spans.firstOrNull { it.command == command && it.contentStart <= range.min && it.contentEnd >= range.max }
 
     fun linkDestination(selection: TextRange): String =
-        enclosing(NessieRichTextCommand.Link, sourceRange(selection))?.let {
-            source.substring(it.contentEnd + 2, it.end - 1).removeSurrounding("<", ">")
-        }.orEmpty()
+        enclosing(NessieRichTextCommand.Link, sourceRange(selection))?.let(::address).orEmpty()
 
-    private fun replace(lo: Int, hi: Int, words: String, selection: TextRange = TextRange(lo + words.length)) =
-        MarkdownEdit(source.replaceRange(lo, hi, words), selection)
+    private fun address(link: MarkdownSpan) =
+        source.substring(link.contentEnd + 2, link.end - 1).removeSurrounding("<", ">")
 
-    fun apply(command: NessieRichTextCommand, selection: TextRange, href: String = ""): MarkdownEdit? {
-        val range = sourceRange(selection)
-        val existing = enclosing(command, range)
-        val selected = source.substring(range.min, range.max)
-        if (command == NessieRichTextCommand.Link) {
-            if (href.isEmpty() && existing == null || href.isNotEmpty() && !isRichTextLink(href)) return null
-            val caption = existing?.let { source.substring(it.contentStart, it.contentEnd) }
-                ?: selected.ifEmpty { href }
-            val target = if (href.any { it == '(' || it == ')' }) "<$href>" else href
-            val markup = if (href.isEmpty()) caption else "[$caption]($target)"
-            return replace(existing?.start ?: range.min, existing?.end ?: range.max, markup)
-        }
-        if (existing != null && (command.marker != null || command == NessieRichTextCommand.CodeBlock)) {
-            val inner = source.substring(existing.contentStart, existing.contentEnd)
-            val contentSelection = TextRange(existing.start, existing.start + inner.length)
-            return replace(existing.start, existing.end, inner, contentSelection)
-        }
-        command.marker?.let { marker ->
-            if (selected.isEmpty()) return null
-            val lo = range.min + marker.length
-            return replace(range.min, range.max, marker + selected + marker, TextRange(lo, lo + selected.length))
-        }
-        val lo = source.lastIndexOf('\n', range.min - 1) + 1
-        val hi = source.indexOf('\n', maxOf(range.min, range.max - 1)).takeIf { it >= 0 } ?: source.length
-        val lines = source.substring(lo, hi).split('\n')
-        if (command == NessieRichTextCommand.CodeBlock) {
-            val content = lines.joinToString("\n")
-            val fence = delimiter(content, 3)
-            return replace(lo, hi, "$fence\n$content\n$fence", TextRange(lo + fence.length + 1 + content.length))
-        }
-        val prefix: (Int) -> String = when (command) {
-            NessieRichTextCommand.Heading2 -> { _ -> "## " }
-            NessieRichTextCommand.Heading3 -> { _ -> "### " }
-            NessieRichTextCommand.Quote -> { _ -> "> " }
-            NessieRichTextCommand.NumberedList -> { i -> "${i + 1}. " }
-            else -> { _ -> "- " }
-        }
-        val remove = lines.all {
-            val current = block.find(it)?.groupValues?.get(1)
-            when (command) {
-                NessieRichTextCommand.BulletList -> current in listOf("-", "*", "+")
-                NessieRichTextCommand.NumberedList -> current?.endsWith(".") == true
-                else -> current == prefix(0).trimEnd()
+    /**
+     * The words as a field or an email without formatting shows them. Escapes and delimiters are gone,
+     * so typed text comes back exactly as it was typed. A link keeps its address behind its words.
+     * A picture and a link to a document have no words to stand for them and stay as they are stored.
+     */
+    fun plainText(): String {
+        val dropped = BooleanArray(source.length) { true }
+        for (offset in visible) dropped[offset] = false
+        val addresses = mutableMapOf<Int, String>()
+        for (span in spans) {
+            if (isWordless(span)) dropped.fill(false, span.start, span.end)
+            else if (span.command == NessieRichTextCommand.Link) {
+                val shown = address(span).removePrefix("mailto:")
+                val words = source.substring(span.contentStart, span.contentEnd)
+                if (words != shown) addresses[span.contentEnd] = " ($shown)"
             }
         }
-        val result = lines.mapIndexed { i, line ->
-            val bare = block.find(line)?.groupValues?.get(2) ?: line
-            if (remove) bare else prefix(i) + bare
-        }.joinToString("\n")
-        return replace(lo, hi, result)
+        return buildString {
+            source.forEachIndexed { offset, char ->
+                addresses[offset]?.let(::append)
+                if (!dropped[offset]) append(char)
+            }
+        }
     }
 
-    fun literalEdit(selection: TextRange, input: String, marker: String?): MarkdownEdit {
-        val range = sourceRange(selection)
-        var lo = range.min
-        var hi = range.max
-        val closing = mutableListOf<MarkdownSpan>()
-        val opening = mutableListOf<MarkdownSpan>()
-        if (!range.collapsed) for (span in spans) {
-            val start = span.contentStart
-            val end = span.contentEnd
-            when {
-                range.min <= start && range.max >= end -> {
-                    lo = minOf(lo, span.start)
-                    hi = maxOf(hi, span.end)
-                }
-                range.min in (start + 1) until end && range.max >= end -> {
-                    hi = maxOf(hi, span.end)
-                    closing += span
-                }
-                range.min <= start && range.max in (start + 1) until end -> {
-                    lo = minOf(lo, span.start)
-                    opening += span
-                }
-            }
+    /** Pictures, videos and links to documents. */
+    private fun isWordless(span: MarkdownSpan) =
+        span.media || span.command == NessieRichTextCommand.Link && address(span).startsWith("/")
+
+    /** This text taken as words without formatting, stored so that it reads exactly as it is. */
+    fun escaped(): String {
+        val result = StringBuilder()
+        var start = 0
+        fun add(end: Int) {
+            val line = result.substring(result.lastIndexOf("\n") + 1)
+            result.append(RichMarkdownEscape.words(source.substring(start, end), line, ""))
         }
-        val left = closing.sortedByDescending { it.start }.joinToString("") { source.substring(it.contentEnd, it.end) }
-        val right = opening.sortedBy { it.start }.joinToString("") { source.substring(it.start, it.contentStart) }
-        val heldCode = spans.firstOrNull {
-            it.command in listOf(NessieRichTextCommand.InlineCode, NessieRichTextCommand.CodeBlock) &&
-                lo >= it.contentStart && hi <= it.contentEnd
+        for (span in spans.filter(::isWordless).sortedBy { it.start }) {
+            if (span.start < start) continue
+            add(span.start)
+            result.append(source, span.start, span.end)
+            start = span.end
         }
-        val needsFence = '`' in input || '\n' in input && heldCode?.command == NessieRichTextCommand.InlineCode
-        if (heldCode != null && needsFence) {
-            val original = source.substring(heldCode.contentStart, heldCode.contentEnd)
-            val from = lo - heldCode.contentStart
-            val result = original.replaceRange(from, hi - heldCode.contentStart, input)
-            val isBlock = heldCode.command == NessieRichTextCommand.CodeBlock || '\n' in result
-            val fence = delimiter(result, if (isBlock) 3 else 1)
-            val padding = if (isBlock) "\n" else if (result.startsWith('`') || result.endsWith('`')) " " else ""
-            val lead = fence + padding
-            return replace(heldCode.start, heldCode.end, lead + result + padding + fence,
-                TextRange(heldCode.start + lead.length + from + input.length))
+        add(source.length)
+        return result.split('\n').joinToString("\n") { line ->
+            RichMarkdownEscape.marker(line)?.let { line.replaceRange(it, it, "\\") } ?: line
         }
-        val words = if (heldCode != null) input else buildString {
-            var previous = source.getOrNull(lo - 1)
-            for (char in input) {
-                if (char in "\\*`[]!#>+-.|~<" || char == '_' && previous?.isLetterOrDigit() != true) append('\\')
-                append(char)
-                previous = char
-            }
-        }
-        val wrap = if (input.isEmpty()) "" else marker.orEmpty()
-        val prefix = left + wrap + words
-        return replace(lo, hi, prefix + wrap + right, TextRange(lo + prefix.length))
     }
 
     private companion object {
@@ -244,13 +200,21 @@ internal class RichMarkdown(val source: String) {
         val link = Regex("""(?<!\\)\[$label\]\($destination\)""")
         val block = Regex("""(?m)^(#{1,6}|>|[-*+]|\d+\.)[ \t]+([^\n]*)""")
         val bold = Regex("""(?<!\\)(\*\*|__)(?=\S)(.+?)(?<=\S)(?<!\\)\1""")
-        val italic = Regex("""(?<![\\*])(\*)(?!\*)(?=\S)(.+?)(?<=\S)(?<!\\)\1(?!\*)""")
+        val italic = Regex("""(?<![\\*])(\*)(?!\*)(?=\S)((?:\\.|[^*\\\n]|\*\*(?=\S).+?(?<=\S)\*\*)+?)(?<=\S)\1(?!\*)""")
+        val address = Regex("""(?:https?://|www\.)[^\s<>*`]+""")
         val underscore = Regex("""(?<![\w\\])(_)(?!_)(?=\S)(.+?)(?<=\S)(?<!\\)\1(?!\w)""")
         val escape = Regex("""\\([!-/:-@\x5B-\x60{-~])""")
-        fun delimiter(content: String, minimum: Int) =
-            "`".repeat(maxOf(minimum, Regex("`+").findAll(content).maxOfOrNull { it.value.length + 1 } ?: minimum))
     }
 }
+
+/** The words of stored Markdown for a field or an email that carries no formatting. */
+fun nessiePlainText(markdown: String): String = RichMarkdown(markdown).plainText()
+
+/**
+ * The other way round: words that carry no formatting, stored so that they read exactly as they are.
+ * Pictures and links to documents stay what they are.
+ */
+fun nessieMarkdown(plainText: String): String = RichMarkdown(plainText).escaped()
 
 private val documentLink = Regex(
     "/documents/(?:[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}/?){2}",

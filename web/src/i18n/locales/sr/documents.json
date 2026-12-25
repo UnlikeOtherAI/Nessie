@@ -265,17 +265,26 @@
     "phone": {
       "title": "Na telefonu",
       "text": [
-        "Dokumenti rade isto na telefonu. Fascikle se otvaraju jedna po jedna; <strong>Novo</strong> → <strong>Otpremi…</strong> dodaje fotografije i fajlove sa telefona u fasciklu u kojoj ste, a <strong>Podeli link</strong> šalje dokument preko menija za deljenje telefona."
+        "Апликације за телефон имају сопствене екране Докумената. Фасцикле се отварају једна по једна."
+      ],
+      "items": [
+        "Дугметом + правите нови документ. Мени прави фасцикле, радне табеле, табеле и жичане моделе, увози радну табелу и отпрема датотеке.",
+        "Додирните ред да бисте писали у њему. Дугмад изнад њега обликује речи које изаберете или оно што следеће куцате. Можете објављивати документе и именовати верзије. Несачуване речи остају на телефону. Документ са садржајем који апликација не може да уређује отвара се само за преглед.",
+        "Радне табеле се у апликацијама могу правити, увозити и уређивати. Погледајте <spreadsheets>Spreadsheeti</spreadsheets>.",
+        "Текстуалне датотеке могу се уређивати. Звук и видео се репродукују на страници саме датотеке. PDF-ови и слике отварају се у прегледачу телефона. Датотека HTML има <strong>Preview</strong> и <strong>Code</strong>, а оно што промените у приказу Code чува се само. Апликација сама исцртава страницу и никада не покреће њене скрипте, па у прегледачу може изгледати другачије; притисните <strong>Преузми</strong> да сачувате датотеку и тамо је отворите. Исцртавају се и SVG датотеке, а жичани модели се отварају са страницама и линковима који раде. Додирните SVG датотеку да је увећате.",
+        "<strong>Уреди с агентом</strong> на жичаном моделу или HTML датотеци отвара ћаскање са агентом који их може изменити. Ћаскање је приватно за вас. Свако ко може да отвори датотеку види оно што је сачувано.",
+        "Да бисте додали белешку, додирните и задржите да бисте изабрали речи у пасусу, а затим додирните <strong>Додај белешку</strong>. Додирните означени одломак да прочитате његову белешку и одговорите. Ако избор прелази преко прелома реда, белешка узима речи пре њега. Не можете изабрати речи у блоку кода за белешку.",
+        "<strong>Историја верзија</strong> приказује један текст уместо две колоне. Уклоњене речи имају знак минус и прецртане су. Додате речи имају знак плус и подвучене су."
       ]
     },
     "download": {
       "title": "Preuzmite datoteku na svoj uređaj",
       "steps": [
         "Otvorite prenesenu datoteku iz <strong>Dokumenata</strong> ili projektovih <strong>Dokumenata</strong>, zatim pritisnite <strong>Preuzmi</strong>. Možete odabrati i <strong>Preuzmi</strong> iz izbornika retka datoteke.",
-        "U aplikaciji za Android izaberite odredišnu mapu. U aplikaciji za iPhone ili iPad izaberite <strong>Spremi u Datoteke</strong> na listu dijeljenja. U pregledniku datoteka prolazi kroz preuzimanja preglednika."
+        "У апликацијама за телефон отвара се мени за дељење у ком бирате где да сачувате или пошаљете датотеку. U pregledniku datoteka prolazi kroz preuzimanja preglednika."
       ],
       "after": [
-        "Ako aplikacija traži ažuriranje za preuzimanja, instalirajte ažuriranje ili otvorite Nessie u pregledniku. Za datoteke veće od 64 MiB koristite preglednik."
+        "Апликације за телефон одједном преузимају до 60 MiB. За више користите прегледач."
       ]
     },
     "project": {

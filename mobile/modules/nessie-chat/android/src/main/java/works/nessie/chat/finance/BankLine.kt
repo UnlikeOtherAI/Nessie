@@ -77,6 +77,7 @@ private fun BankCandidates(scope: BankScope, review: (BankMatch) -> Unit) {
     var page by remember { mutableIntStateOf(1) }
     var search by remember { mutableStateOf("") }
     var query by remember { mutableStateOf("") }
+    FinanceUnsaved(selected.isNotEmpty())
     fun label(item: JSONObject) = listOf(item.text("title"), item.text("reference"),
         financeDay(item.text("date"), scope.locale), financeAmount(item, scope.locale))
         .filter(String::isNotEmpty).joinToString(" · ")
@@ -129,15 +130,24 @@ private fun BankCandidates(scope: BankScope, review: (BankMatch) -> Unit) {
 }
 
 @Composable
-internal fun BankComparison(scope: BankScope, previous: List<JSONObject>, next: List<JSONObject>) {
-    fun text(entries: List<JSONObject>) = if (entries.isEmpty()) scope.session.finance("bankHistory.noMatch")
-        else entries.joinToString("\n") { item ->
-            val name = item.text("description").ifEmpty { item.text("title") }
-            listOf(name, financeDay(item.text("date"), scope.locale),
-                financeAmount(scope.row, scope.locale, item.text("amount"))).joinToString(" · ")
-        }
-    NessieValueRow(scope.session.finance("bankHistory.before"), text(previous))
-    NessieValueRow(scope.session.finance("bankHistory.after"), text(next))
+internal fun BankComparison(
+    scope: BankScope, previous: List<JSONObject>, next: List<JSONObject>,
+    // Set where the web opens each transaction from the comparison.
+    open: ((String) -> Unit)? = null,
+) {
+    val leave = financeLeave()
+    fun title(item: JSONObject) = item.text("description").ifEmpty { item.text("title") }
+    fun detail(item: JSONObject) = financeDay(item.text("date"), scope.locale) + " · " +
+        financeAmount(scope.row, scope.locale, item.text("amount"))
+    for ((key, entries) in listOf("before" to previous, "after" to next)) {
+        val label = scope.session.finance("bankHistory.$key")
+        if (open != null && entries.isNotEmpty()) {
+            NessieListRow(label)
+            for (item in entries) NessieListRow(title(item), subtitle = detail(item),
+                accessory = NessieRowAccessory.Chevron, onClick = { leave { open(item.id) } })
+        } else NessieValueRow(label, if (entries.isEmpty()) scope.session.finance("bankHistory.noMatch")
+            else entries.joinToString("\n") { title(it) + " · " + detail(it) })
+    }
 }
 
 @Composable
@@ -148,8 +158,8 @@ private fun BankHistory(scope: BankScope) {
     var page by remember { mutableIntStateOf(1) }
     @Composable fun events(history: JSONObject) {
         for (event in history.rows("rows")) {
-            NessieListRow(event.text("at"), subtitle = session.finance("bankHistory.actor", "id" to event.text("actorId")))
-            BankComparison(scope, event.rows("previousEntries"), event.rows("entries"))
+            NessieListRow(session.copy.date(event.text("at")))
+            BankComparison(scope, event.rows("previousEntries"), event.rows("entries"), scope::entry)
             FinanceLink(session.cashText("operationLookup"), CASH_ROOT + "operations?key=" + event.text("key"), scope::open)
         }
     }

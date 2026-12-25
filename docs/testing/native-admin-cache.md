@@ -1,5 +1,8 @@
 # Native admin cache verification
 
+The phone results below are from apps that still loaded the admin in a page. The current apps keep no admin release
+([native admin caching](../standards/native-admin-cache.md)); the desktop results still apply.
+
 The complete admin runs from the accepted local release on restart. The new
 Update/Cancel flow, exact-release repair and returning saved content have been
 exercised in Chromium, macOS WKWebView and Windows WebView2.

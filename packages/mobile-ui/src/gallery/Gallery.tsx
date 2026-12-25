@@ -19,6 +19,7 @@ import { ActionsPage, MarksPage } from './pages/ActionsPage'
 import { ContainersPage, StatesPage } from './pages/ContainersPage'
 import { FoundationsPage } from './pages/FoundationsPage'
 import { InputsPage } from './pages/InputsPage'
+import { ChartsPage } from './pages/ChartsPage'
 import { ListsPage } from './pages/ListsPage'
 import { ConversationPage, ScreensPage } from './pages/ScreensPage'
 
@@ -74,6 +75,13 @@ export const nessieGalleryPages: readonly NessieGalleryPage[] = [
     summary: 'Sections and every kind of row',
     kind: 'components',
     render: () => <ListsPage />,
+  },
+  {
+    id: 'charts',
+    title: 'Charts and canvases',
+    summary: 'Charts, calendars, spreadsheets, diagrams',
+    kind: 'components',
+    render: () => <ChartsPage />,
   },
   {
     id: 'containers',

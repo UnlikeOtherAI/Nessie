@@ -1,8 +1,4 @@
-import { NessieWorkflowCanvas } from '../../screens/NessieWorkflowCanvas'
-import { workflowLabels } from '../examples/WorkflowExample'
 import { useState } from 'react'
-import { NessieCalendarGrid } from '../../lists/NessieCalendarGrid'
-import { NessieTrendChart } from '../../lists/NessieTrendChart'
 import { NessieLink } from '../../actions/NessieButton'
 import {
   NessieChoiceRow,
@@ -18,7 +14,11 @@ import { NessieSwipeRow } from '../../lists/NessieSwipeRow'
 import { NessieAvatar, NessiePill } from '../../marks/NessiePill'
 import { NessieText } from '../../theme/primitives'
 import { Specimen, noop } from '../furniture'
-import { calendarLanes, calendarTicks, trendPoints, trendSeries } from '../examples/calendarAndTrendData'
+import { NessiePictureGrid, NessiePictureTile } from '../../lists/NessiePictureGrid'
+
+/** A one-pixel picture, so the gallery needs no file. */
+const samplePicture =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
 
 const days = ['Mon', 'Tue', 'Wed']
 
@@ -29,25 +29,8 @@ export function ListsPage() {
   const [plan, setPlan] = useState('team')
   const [chosen, setChosen] = useState(['Mon', 'Wed'])
   const [expanded, setExpanded] = useState(true)
-  const [event, setEvent] = useState('')
   return (
     <>
-      <Specimen name="NessieWorkflowCanvas" note="Read a workflow without moving steps.">
-        <NessieWorkflowCanvas
-          nodes={[{ id: 'run', position: { x: 0, y: 0 }, title: 'Check deliveries', output: false }]}
-          links={[]} labels={workflowLabels} onSelect={noop} onLink={noop}
-        />
-      </Specimen>
-      <Specimen name="NessieCalendarGrid" note="Shared hours, selectable overlapping events and availability.">
-        <NessieCalendarGrid ticks={calendarTicks} lanes={calendarLanes(setEvent)} />
-        {event ? <NessieText accessibilityLiveRegion="polite">{event}</NessieText> : null}
-      </Specimen>
-      <Specimen name="NessieTrendChart" note="A shared numeric scale with readable values.">
-        <NessieTrendChart label="Closed tickets" series={trendSeries} points={trendPoints} />
-        {trendPoints.map((point) => (
-          <NessieValueRow key={point.label} label={point.label} value={String(point.values[0])} />
-        ))}
-      </Specimen>
       <Specimen name="NessieSection · grouped" note="Rows on a card. For settings, forms and details." bleeds>
         <NessieSection title="Account" footer="A footer explains what the group does, in a sentence.">
           <NessieListRow
@@ -120,6 +103,12 @@ export function ListsPage() {
           />
           <NessieListRow title="Chosen" accessory={{ kind: 'check' }} isSelected onPress={noop} />
           <NessieListRow title="Not tappable" subtitle="No action: the row is information." />
+          <NessieListRow
+            title="With a stage"
+            subtitle="Named under the text, in its own colour."
+            stageTag={{ name: 'Prospect', stage: { face: 'smilePlus', tone: 'info' } }}
+            onPress={noop}
+          />
         </NessieSection>
       </Specimen>
       <Specimen
@@ -169,6 +158,13 @@ export function ListsPage() {
           />
         </NessieSection>
       </Specimen>
+      <Specimen name="NessiePictureGrid · NessiePictureTile" note="Pictures to choose from.">
+        <NessiePictureGrid>
+          <NessiePictureTile name="Harbour" picture={{ state: 'ready', uri: samplePicture }} isSelected onPress={noop} />
+          <NessiePictureTile name="Workshop" picture={{ state: 'loading' }} onPress={noop} />
+          <NessiePictureTile name="Old logo" picture={{ state: 'failed' }} onPress={noop} />
+        </NessiePictureGrid>
+      </Specimen>
       <Specimen name="NessieChoiceRow" note="One of several, or any number of several." bleeds>
         <NessieSection title="One" style="plain">
           <NessieChoiceRow
@@ -182,6 +178,20 @@ export function ListsPage() {
             detail="Everyone in this team."
             isSelected={plan === 'team'}
             onPress={() => setPlan('team')}
+          />
+          <NessieChoiceRow
+            title="Organisation"
+            detail="Every team."
+            lockedReason="Only an owner can share this far."
+            isSelected={false}
+            onPress={() => undefined}
+          />
+          <NessieChoiceRow
+            title="Serif"
+            detail="A sample in its own font."
+            titleFontFamily="serif"
+            isSelected={plan === 'serif'}
+            onPress={() => setPlan('serif')}
           />
         </NessieSection>
         <NessieSection title="Several" style="plain">

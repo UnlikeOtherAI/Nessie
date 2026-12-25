@@ -265,17 +265,26 @@
     "phone": {
       "title": "Pe telefonul dvs.",
       "text": [
-        "Documente funcționează la fel pe telefon. Dosarele se deschid pe rând; <strong>Nou</strong> → <strong>Încărcați…</strong> adaugă fotografii și fișiere de pe telefon în dosarul în care sunteți, iar <strong>Link de partajare</strong> trimite un document prin foaia de partajare a telefonului."
+        "Aplicațiile pentru telefon au propriile ecrane Documente. Dosarele se deschid pe rând."
+      ],
+      "items": [
+        "Folosiți butonul + pentru un document nou. Meniul creează dosare, foi de calcul, tabele și wireframe-uri, importă o foaie de calcul și încarcă fișiere.",
+        "Atingeți un rând ca să scrieți în el. Butoanele de deasupra formatează cuvintele pe care le selectați sau ce tastați în continuare. Puteți publica documente și denumi versiuni. Cuvintele nesalvate rămân pe telefon. Un document cu conținut pe care aplicația nu îl poate edita se deschide doar pentru vizualizare.",
+        "În aplicații, foile de calcul pot fi create, importate și editate. Consultați <spreadsheets>Spreadsheet-uri</spreadsheets>.",
+        "Fișierele text pot fi editate. Sunetul și videoclipurile se redau pe pagina fișierului. PDF-urile și imaginile se deschid în vizualizatorul telefonului. Un fișier HTML are <strong>Preview</strong> și <strong>Code</strong>, iar ce modificați în Code se salvează singur. Aplicația desenează ea însăși pagina și nu îi rulează niciodată scripturile, așa că într-un browser poate arăta altfel; apăsați <strong>Download</strong> ca să salvați fișierul și să îl deschideți acolo. Fișierele SVG sunt și ele desenate, iar wireframe-urile se deschid cu pagini și linkuri funcționale. Atingeți un fișier SVG ca să măriți.",
+        "<strong>Edit cu agent</strong> la un wireframe sau un fișier HTML deschide un chat cu un agent care îl poate modifica. Chatul este privat pentru dvs. Toți cei care pot deschide fișierul văd ce se salvează.",
+        "Ca să adăugați o notă, țineți apăsat pentru a selecta cuvinte dintr-un paragraf, apoi atingeți <strong>Adăugați o notă</strong>. Atingeți un pasaj marcat ca să îi citiți nota și să răspundeți. Dacă selecția trece peste un sfârșit de rând, nota preia cuvintele dinaintea lui. Nu puteți selecta cuvinte dintr-un bloc de cod pentru o notă.",
+        "<strong>Istoricul versiunilor</strong> arată un singur text în loc de două coloane. Cuvintele eliminate au semnul minus și sunt tăiate. Cuvintele adăugate au semnul plus și sunt subliniate."
       ]
     },
     "download": {
       "title": "Descărcați un fișier pe dispozitiv",
       "steps": [
         "Deschideți un fișier încărcat din <strong>Docs</strong> sau <strong>Docs</strong> al unui proiect, apoi apăsați <strong>Download</strong>. De asemenea, puteți alege <strong>Download</strong> din meniul rând al fișierului.",
-        "În aplicația Android, alegeți un dosar de destinație. În aplicația pentru iPhone sau iPad, alegeți <strong>Save to Files</strong> în foaia de distribuire. Într-un browser, fișierul trece prin descărcările browserului dvs."
+        "În aplicațiile pentru telefon se deschide meniul de partajare, unde alegeți unde salvați sau trimiteți fișierul. Într-un browser, fișierul trece prin descărcările browserului dvs."
       ],
       "after": [
-        "Dacă aplicația vă solicită să actualizați pentru descărcări, instalați actualizarea sau deschideți Nessie în browser. Pentru fișierele de peste 64 MiB, utilizați browserul."
+        "Aplicațiile pentru telefon descarcă cel mult 60 MiB odată. Pentru mai mult, folosiți un browser."
       ]
     },
     "project": {

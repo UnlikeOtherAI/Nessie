@@ -8,24 +8,6 @@
     "admin": "Administration",
     "search": "Recherche"
   },
-  "toolbar": {
-    "back": "Retour",
-    "forward": "Avancer",
-    "recentChannels": "Canaux récents",
-    "helpAndFeedback": "Aide et commentaires",
-    "moreActions": "Autres actions",
-    "moreNavigationControls": "Autres commandes de navigation",
-    "cancel": "Annuler"
-  },
-  "account": {
-    "menu": "Menu du compte",
-    "switchTeam": "Changer d’équipe",
-    "team": "Équipe"
-  },
-  "focus": {
-    "turnOn": "Activer le mode concentration",
-    "turnOff": "Désactiver le mode concentration"
-  },
   "creation": {
     "openMenu": "Ouvrir le menu de création",
     "closeMenu": "Fermer le menu de création",
@@ -37,9 +19,6 @@
     "channel": "Canal",
     "channelDescription": "Démarrer une conversation d’équipe",
     "createChannel": "Créer un canal",
-    "website": "Site web",
-    "websiteDescription": "Décrire son but et le voir se créer",
-    "createWebsite": "Créer un site web",
     "agent": "Agent",
     "agentDescription": "Concevoir un agent",
     "createAgent": "Créer un agent",
@@ -53,15 +32,5 @@
     "skip": "Ignorer cette version",
     "remindTomorrow": "Me le rappeler demain",
     "update": "Mettre à jour"
-  },
-  "connection": {
-    "title": "Impossible de joindre {app}",
-    "description": "Vérifiez votre connexion ou réessayez dans une minute.",
-    "retry": "Réessayer",
-    "retrying": "Connexion…"
-  },
-  "recovery": {
-    "title": "Impossible de charger Nessie.",
-    "retry": "Réessayer"
   }
 }

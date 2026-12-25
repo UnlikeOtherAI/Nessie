@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { ScreenHeader, type ScreenHeaderProps } from '../../shared/ScreenHeader'
 import { PageBody } from '../../shared/PageBody'
 import { HelpRail, HelpRailLayout, HelpRailSection, useHelpRail } from '../../shared/HelpRail'
+import { PageHelpPassages } from '../../shared/PageHelpPassages'
 import { Pill, type PillTone } from '../../primitives/Pill'
 import { Icon } from '../../primitives/icons'
 import { Skeleton } from '../../primitives/Skeleton'
@@ -12,9 +13,9 @@ import { QueryState } from '../../shared/QueryState'
 import { smsReviewEnabled } from '../../../lib/sms-review'
 import type { SmsErrorDetail } from '../../../facades/sms/error-message'
 
-export const SmsPage = ({ title, back, actions, children, tabs, help = 'help.numbers' }: {
+export const SmsPage = ({ title, back, actions, children, tabs, help = 'numbers' }: {
   title: string; back?: string; actions?: ScreenHeaderProps['actions']; children: ReactNode
-  tabs?: ReactNode; help?: string
+  tabs?: ReactNode; help?: 'callsOnly' | 'numberApplication' | 'numbers' | 'personalNumber' | 'teamNumber'
 }) => {
   const { t } = useTranslation('sms')
   const navigate = useOpenRoute()
@@ -22,7 +23,7 @@ export const SmsPage = ({ title, back, actions, children, tabs, help = 'help.num
   return <HelpRailLayout open={rail.open} wide={rail.wide}
       onOpen={() => rail.setOpen(true)} onClose={() => rail.setOpen(false)}
     rail={<HelpRail id="sms-help" onClose={() => rail.setOpen(false)}>
-      <HelpRailSection title={t('howItWorks')}>{t(help)}</HelpRailSection>
+      <PageHelpPassages topic={help} />
       {smsReviewEnabled && <HelpRailSection title={t('sampleData')}>{t('sampleExplanation')}</HelpRailSection>}
     </HelpRail>}>
     <ScreenHeader title={title} leading={<Icon name="phone" />}

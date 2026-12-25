@@ -29,10 +29,7 @@ struct DevFleets: View {
             NessieNotice(fleetTitle("unavailable"))
           } else { ProgressView(devText("machines.loading")) }
         } else {
-          if data.items.isEmpty {
-            NessieNotice(devText("builderella.connect"))
-            Text(devText("builderella.setup"))
-          }
+          if data.items.isEmpty { DevFleetIntro(open: open) }
           let rows = Dictionary(grouping: data.items, by: { $0["fleetId"].text })
           ForEach(rows.keys.sorted(), id: \.self) { id in
             let names = (rows[id] ?? []).map { $0["label"].text }.joined(separator: ", ")
@@ -61,6 +58,26 @@ struct DevFleets: View {
         failed = true
       }
       throw error
+    }
+  }
+}
+
+/// Dev before a build computer is connected: what Builderella does and where to connect one.
+private struct DevFleetIntro: View {
+  let open: (String) -> Void
+
+  var body: some View {
+    Text(devText("builderella.headline")).font(.title3.weight(.semibold))
+    Text(devText("builderella.why"))
+    Text(devText("builderella.how"))
+    Text(devText("builderella.connect")).font(.headline)
+    Text(devText("builderella.setup"))
+    NessieButton(devText("machines.title")) { open("/dev/machines") }
+    if let repository = URL(string: "https://github.com/UnlikeOtherAI/builderella") {
+      Link(devText("builderella.repo"), destination: repository)
+    }
+    if let guide = URL(string: "https://nessie.works/docs/dev#builderella") {
+      Link(devText("common.helpRail.guide"), destination: guide)
     }
   }
 }
@@ -104,6 +121,7 @@ private struct DevFleetConnection: View {
       Section {
         if let issue { NessieNotice(fleetTitle(issue), tone: .danger) }
         NessieTextField(fleetTitle("token"), text: $token, isSecure: true)
+          .secretOnScreen(!token.isEmpty)
           .textInputAutocapitalization(.never).autocorrectionDisabled().disabled(busy)
         NessieButton(fleetTitle("connect")) {
           busy = true

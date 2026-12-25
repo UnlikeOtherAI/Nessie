@@ -265,17 +265,26 @@
     "phone": {
       "title": "Na telefonie",
       "text": [
-        "Dokumenty działają na telefonie tak samo. Foldery otwierają się jeden naraz; <strong>Nowy</strong> → <strong>Wgraj…</strong> dodaje zdjęcia i pliki z telefonu do folderu, w którym jesteś, a <strong>Udostępnij link</strong> wysyła dokument przez systemowe okno udostępniania telefonu."
+        "Aplikacje na telefon mają własne ekrany Dokumentów. Foldery otwierają się po jednym."
+      ],
+      "items": [
+        "Przycisk + tworzy nowy dokument. Menu tworzy foldery, arkusze, tabele i makiety szkieletowe, importuje arkusz i przesyła pliki.",
+        "Stuknij wiersz, aby w nim pisać. Przyciski nad nim formatują zaznaczone słowa albo to, co wpiszesz dalej. Możesz publikować dokumenty i nazywać wersje. Niezapisane słowa zostają w telefonie. Dokument z treścią, której aplikacja nie umie edytować, otwiera się tylko do odczytu.",
+        "Arkusze można w aplikacjach tworzyć, importować i edytować. Zobacz <spreadsheets>Spreadsheety</spreadsheets>.",
+        "Pliki tekstowe można edytować. Dźwięk i wideo odtwarzają się na stronie samego pliku. Pliki PDF i obrazy otwierają się w przeglądarce plików telefonu. Plik HTML ma widoki <strong>Preview</strong> i <strong>Code</strong>, a zmiany wprowadzone w Code zapisują się same. Aplikacja sama rysuje stronę i nigdy nie uruchamia jej skryptów, więc w przeglądarce może wyglądać inaczej; aby ją tam otworzyć, naciśnij <strong>Download</strong> i zapisz plik. Pliki SVG też są rysowane, a makiety szkieletowe otwierają się z działającymi stronami i linkami. Stuknij plik SVG, aby go powiększyć.",
+        "<strong>Edit with agent</strong> przy makiecie szkieletowej lub pliku HTML otwiera czat z agentem, który może je zmienić. Czat jest prywatny dla ciebie. Każdy, kto może otworzyć plik, widzi to, co zapisano.",
+        "Aby dodać notatkę, przytrzymaj palec, żeby zaznaczyć słowa w akapicie, a potem stuknij <strong>Dodaj notatkę</strong>. Stuknij oznaczony fragment, aby przeczytać jego notatkę i odpowiedzieć. Jeśli zaznaczenie wychodzi poza podział wiersza, notatka obejmuje słowa przed nim. W bloku kodu nie można zaznaczyć słów na potrzeby notatki.",
+        "<strong>Historia wersji</strong> pokazuje jeden tekst zamiast dwóch kolumn. Usunięte słowa mają znak minus i są przekreślone. Dodane słowa mają znak plus i są podkreślone."
       ]
     },
     "download": {
       "title": "Pobierz plik na urządzenie",
       "steps": [
         "Otwórz przesłany plik z <strong>Docs</strong> lub z <strong>Docs</strong> projektu, następnie naciśnij <strong>Download</strong>. Możesz też wybrać <strong>Download</strong> z menu wiersza pliku.",
-        "W aplikacji Android wybierz folder docelowy. W aplikacji iPhone lub iPad wybierz <strong>Save to Files</strong> w arkuszu udostępniania. W przeglądarce plik trafia do pobierania w przeglądarce."
+        "W aplikacjach na telefon otwiera się menu udostępniania, w którym wybierasz, gdzie zapisać lub wysłać plik. W przeglądarce plik trafia do pobierania w przeglądarce."
       ],
       "after": [
-        "Jeśli aplikacja prosi o aktualizację do pobierania, zainstaluj aktualizację lub otwórz Nessie w przeglądarce. Dla plików większych niż 64 MiB użyj przeglądarki."
+        "Aplikacje na telefon pobierają jednorazowo do 60 MiB. Aby pobrać więcej, użyj przeglądarki."
       ]
     },
     "project": {

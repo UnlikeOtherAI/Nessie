@@ -4,10 +4,8 @@ import {
   nativeChromeSuspended,
   subscribeNativeChromeSuspended,
 } from '../../navigation/full-bleed-layers'
-import { NEW_WEBSITE_PATH } from '../../navigation/knowledge-document-path'
-import { useOpenRoute } from '../../navigation/useOpenRoute'
 
-export type NativeCreationAction = 'project' | 'channel' | 'message' | 'website' | 'agent' | 'ticket'
+export type NativeCreationAction = 'project' | 'channel' | 'message' | 'agent' | 'ticket'
 
 // The wire name stays `__nessieCreateFromPhoneMenu`: installed shells speak
 // it, and the control it drives is no longer phone-only.
@@ -21,15 +19,12 @@ type NativeCreationWindow = Window & {
  * Which optional rows the native sheet may draw, and whether a web dialog
  * covers the page (`suspended`), when the floating control would sit on top of
  * the dialog's fields and act on a list the reader cannot see. A shell that
- * never hears of a row — an installed build against an admin that predates
- * Ticket or Website — does not draw it, which is right: that admin's handler
- * would ignore it.
+ * never hears it — an installed build against an admin that predates Ticket —
+ * draws no Ticket row, which is right: that admin's handler would ignore it.
  */
 export const NATIVE_CREATION_OPTIONS_MESSAGE_TYPE = 'nessie:creation-options'
 
 type NativeCreationBridgeProps = {
-  /** False for a guest, who has no documents of the team to put a website in. */
-  offersWebsite: boolean
   onCreateAgent: () => void
   onCreateChannel: (target?: { projectId?: string }) => void
   onCreateMessage: () => void
@@ -40,7 +35,7 @@ type NativeCreationBridgeProps = {
 
 const postCreationOptions = (
   target: NativeCreationWindow,
-  options: { project: boolean; suspended: boolean; ticket: boolean; website: boolean },
+  options: { project: boolean; suspended: boolean; ticket: boolean },
 ): void => {
   target.ReactNativeWebView?.postMessage(
     JSON.stringify({ ...options, type: NATIVE_CREATION_OPTIONS_MESSAGE_TYPE }),
@@ -53,14 +48,12 @@ const postCreationOptions = (
  * sidebar controls, so create permissions and dialogs remain identical.
  */
 export const NativeCreationBridge = ({
-  offersWebsite,
   onCreateAgent,
   onCreateChannel,
   onCreateMessage,
   onCreateProject,
   onCreateTicket,
 }: NativeCreationBridgeProps) => {
-  const openRoute = useOpenRoute()
   useEffect(() => {
     if (!isReactNativeWebView()) return undefined
     const target = window as NativeCreationWindow
@@ -75,8 +68,6 @@ export const NativeCreationBridge = ({
         onCreateAgent()
       } else if (action === 'ticket') {
         onCreateTicket?.()
-      } else if (action === 'website') {
-        void openRoute(NEW_WEBSITE_PATH)
       }
     }
     target.__nessieCreateChannelForProject = (projectId) => {
@@ -86,7 +77,7 @@ export const NativeCreationBridge = ({
       delete target.__nessieCreateFromPhoneMenu
       delete target.__nessieCreateChannelForProject
     }
-  }, [onCreateAgent, onCreateChannel, onCreateMessage, onCreateProject, onCreateTicket, openRoute])
+  }, [onCreateAgent, onCreateChannel, onCreateMessage, onCreateProject, onCreateTicket])
 
   const offersProject = Boolean(onCreateProject)
   const offersTicket = Boolean(onCreateTicket)
@@ -96,16 +87,12 @@ export const NativeCreationBridge = ({
   useEffect(() => subscribeNativeChromeSuspended(setSuspended), [])
   useEffect(() => {
     if (!isReactNativeWebView()) return
-    postCreationOptions(window as NativeCreationWindow, {
-      project: offersProject, suspended, ticket: offersTicket, website: offersWebsite,
-    })
-  }, [offersProject, offersTicket, offersWebsite, suspended])
+    postCreationOptions(window as NativeCreationWindow, { project: offersProject, suspended, ticket: offersTicket })
+  }, [offersProject, offersTicket, suspended])
   // Leaving the shell (sign-out) takes the row with it.
   useEffect(() => () => {
     if (isReactNativeWebView()) {
-      postCreationOptions(window as NativeCreationWindow, {
-        project: false, suspended: false, ticket: false, website: false,
-      })
+      postCreationOptions(window as NativeCreationWindow, { project: false, suspended: false, ticket: false })
     }
   }, [])
 

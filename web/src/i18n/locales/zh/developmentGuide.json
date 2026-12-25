@@ -62,7 +62,7 @@
     "grouping": "在 Dev 的菜单中，<strong>Needs you</strong>（需要你处理）列出等待你答复的工单。之后是你电脑上的编程会话；<strong>Working</strong> 显示正在运行或等待回应的会话。展开 <strong>Settled</strong> 可返回之前的会话。",
     "sections": "使用 <strong>All</strong> 按 source 查看 reported sessions，或选择 <strong>Codex</strong> 或 <strong>Claude</strong> 来缩小列表。如果它出现，使用 <strong>Load more sessions</strong>。如果计算机尚未报告它们，较旧的 conversations 可能缺失。",
     "rollout": "如果 <strong>T3</strong> 显示历史记录不可用，说明 Nessie 没有可在此显示的已授权 T3 历史。切换到 <strong>All</strong> 查看其他已报告的会话。",
-    "transcript": "在网页端或 iPhone 的 <strong>Dev</strong> 中打开一个 Nessie Computer 会话。更新后的电脑会实时显示消息、工具活动和文件更改。Nessie 会保留已报告的事件 30 天。连接电脑的人可以发送后续指令或中断当前轮次。获得共享权限的人可以阅读会话。T3 Code 会话在 Dev 中只读；请在 T3 Code 中回复。"
+    "transcript": "在<strong>Dev</strong>中打开 Nessie Computer 会话。更新后的电脑会实时显示消息、工具活动和文件更改。Nessie 会保留已报告的事件 30 天。连接电脑的人可以发送后续指令或中断当前轮次。获得共享权限的人可以阅读会话。连接允许时，可以在 Dev 中回复 T3 Code 会话。"
   },
   "start": {
     "title": "自己启动 Codex 会话",

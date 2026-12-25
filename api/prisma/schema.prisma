@@ -11203,6 +11203,13 @@ model SpreadsheetOpBatch {
   sheetIndexes      Int[]               @map("sheet_indexes")
   cellCount         Int                 @map("cell_count")
   summary           Json
+  /// Set only on a person's typed change: `edit`, `undo`, `redo`, or `final`
+  /// for an edit whose inverse was too large to keep.
+  undoKind          String?             @map("undo_kind")
+  /// For `undo` and `redo`: the `seq` of the edit taken back or put back.
+  undoOfSeq         BigInt?             @map("undo_of_seq")
+  /// For `edit`: the engine's own inverse of `diffs`.
+  undoDiffs         Bytes?              @map("undo_diffs")
   createdAt         DateTime            @default(now()) @map("created_at")
 
   page KnowledgePage @relation(fields: [pageId], references: [id], onDelete: Cascade)

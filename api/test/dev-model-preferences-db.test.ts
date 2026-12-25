@@ -214,6 +214,29 @@ dbTest('Dev model preferences HTTP + MCP enforce scoping, race safety, entitleme
     )
     assert.equal(workerCompiled.prompt, initial.compiled.prompt)
 
+    // Preview: unsaved rows compile through the same shared compiler the response carries, so a
+    // person never sees a prompt the agents will not get. Read-only: no revision, no write.
+    const preview = await app.inject({
+      method: 'POST',
+      url: '/api/v1/executors/dev/model-preferences/preview',
+      payload: { rows: initial.rows },
+    })
+    assert.equal(preview.statusCode, 200)
+    assert.equal(preview.json().data.prompt, initial.compiled.prompt)
+    const edited = await app.inject({
+      method: 'POST',
+      url: '/api/v1/executors/dev/model-preferences/preview',
+      payload: { rows: [{ ...initial.rows[0]!, notes: 'Team `pick` | this' }] },
+    })
+    assert.equal(edited.statusCode, 200)
+    assert.match(edited.json().data.prompt, /`Team 'pick' \\\| this`/)
+    const badPreview = await app.inject({
+      method: 'POST',
+      url: '/api/v1/executors/dev/model-preferences/preview',
+      payload: { rows: [{ bogus: true }] },
+    })
+    assert.equal(badPreview.statusCode, 400)
+
     // M5: Missing expectedRevision or duplicate IDs or caller deletedPresetKeys rejected with 400.
     const noRev = await app.inject({
       method: 'PUT',

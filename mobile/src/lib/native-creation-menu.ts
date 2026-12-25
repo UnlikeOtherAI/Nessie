@@ -1,13 +1,14 @@
-import type { NativeCreationAction } from './native-shell-layout'
 import { mixColor } from './chrome-transition'
 import { nativeReadableForeground } from './native-readable-foreground'
+
+export type NativeCreationAction = 'project' | 'channel' | 'agent' | 'ticket' | 'message'
 
 /**
  * Font Awesome 6 solid glyphs — the very ones the web create menu draws
  * (`CreateMenuTrigger`), so every badge reads at one size on every shell. The
  * Material set mixed a chunky folder with a hairline hash and a small robot.
  */
-export type NativeCreationGlyph = 'folder-plus' | 'hashtag' | 'pen-nib' | 'robot' | 'ticket'
+export type NativeCreationGlyph = 'folder-plus' | 'hashtag' | 'robot' | 'ticket'
 
 export type NativeCreationOption = {
   action: Exclude<NativeCreationAction, 'message'>
@@ -31,10 +32,6 @@ export const NATIVE_CREATION_OPTIONS: NativeCreationOption[] = [
     icon: 'hashtag',
   },
   {
-    action: 'website',
-    icon: 'pen-nib',
-  },
-  {
     action: 'agent',
     icon: 'robot',
   },
@@ -44,16 +41,15 @@ export const NATIVE_CREATION_OPTIONS: NativeCreationOption[] = [
   },
 ]
 
-/** What only the admin knows: a ticket needs a project to put it in, a website a place among the team's documents. */
-export type NativeCreationOffers = Record<'project' | 'ticket' | 'website', boolean>
-
 /**
- * The rows this person is offered (`nessie:creation-options`). An admin that
- * never speaks of a ticket or a website predates the row and would ignore it,
- * so it stays hidden.
+ * What this person may create beside a message and a channel, which everybody
+ * may. A ticket needs a project to put it in, an agent the Admin section.
  */
-export const visibleNativeCreationOptions = (offers: NativeCreationOffers): NativeCreationOption[] =>
-  NATIVE_CREATION_OPTIONS.filter(({ action }) => !(action in offers) || offers[action as keyof NativeCreationOffers])
+export type CreationOffers = Readonly<Record<'agent' | 'project' | 'ticket', boolean>>
+
+/** The rows this person is offered. */
+export const visibleNativeCreationOptions = (offers: CreationOffers): NativeCreationOption[] =>
+  NATIVE_CREATION_OPTIONS.filter(({ action }) => action === 'channel' || offers[action])
 
 export type NativeCreationOptionColors = {
   glyph: string
@@ -72,7 +68,6 @@ export const NATIVE_CREATION_OPTION_COLORS: Record<
 > = {
   project: { glyph: '#a96400', wash: '#d98600', washOpacity: 0.19 },
   channel: { glyph: '#258143', wash: '#3ba55c', washOpacity: 0.19 },
-  website: { glyph: '#0b7391', wash: '#0e8fb3', washOpacity: 0.18 },
   agent: { glyph: '#5b3ed6', wash: '#7a5af8', washOpacity: 0.18 },
   ticket: { glyph: '#b8285c', wash: '#e0457b', washOpacity: 0.18 },
 }
@@ -80,11 +75,9 @@ export const NATIVE_CREATION_OPTION_COLORS: Record<
 /** Keep the authored glyph when it is readable over the badge's tinted fill. */
 export const nativeCreationOptionColors = (
   action: NativeCreationOption['action'],
-  palette: { monochrome: boolean; surface: string; text: string },
+  palette: { surface: string; text: string },
 ): NativeCreationOptionColors => {
-  const colors = palette.monochrome
-    ? { glyph: palette.text, wash: palette.text, washOpacity: 0.12 }
-    : NATIVE_CREATION_OPTION_COLORS[action]
+  const colors = NATIVE_CREATION_OPTION_COLORS[action]
   const fill = mixColor(palette.surface, colors.wash, colors.washOpacity)
   return { ...colors, glyph: nativeReadableForeground(fill, colors.glyph, palette.text) }
 }
@@ -97,10 +90,9 @@ export type NativeCreationSheetPalette = {
 
 /**
  * The sheet is glass laid over the navigation list, so it takes the list's own
- * colour and text colours — the admin reads them off the list itself, because
- * on a phone in focus mode the list is the paper surface while the chrome is
- * charcoal. An admin that predates the list palette never sends it; the chrome
- * palette it does send is the closest thing it offers.
+ * colour and text colours: on a phone in focus mode the list is the paper
+ * surface while the chrome is charcoal. Before a theme has set them, the
+ * chrome's own colours stand in.
  */
 export const nativeCreationSheetPalette = (presentation: {
   chromeSurface: string
@@ -127,8 +119,7 @@ export const shouldDismissNativeCreationMenu = ({
 
 /**
  * Where the creation control lives, in window coordinates. `left` and `right`
- * are the lane's insets from the window edges — a phone's lane is the whole
- * screen, an iPad's is its pinned list column — and `bottom` is the lane's
+ * are the lane's insets from the window edges, and `bottom` is the lane's
  * floor, before the control's own breathing room.
  */
 export type NativeCreationLane = {
@@ -166,8 +157,7 @@ export const NATIVE_CREATION_LANE_CLEARANCE =
 /**
  * The control's two resting shapes: a compose circle standing on the lane's
  * floor, and the Message row inside the sheet that grew out of it. Kept pure
- * so the phone lane and the iPad's list-column lane are checkable without a
- * renderer.
+ * so it is checkable without a renderer.
  */
 export const nativeCreationMenuMetrics = (
   lane: NativeCreationLane,

@@ -6,7 +6,7 @@ struct FinancePayrollDetails: View {
 
   var body: some View {
     FinanceRead(session: session, load: load) { data, current, refresh in
-      NessieScreen(surface: .grouped, onRefresh: { await MainActor.run { refresh() } }, content: {
+      FinanceScreen(refresh: { refresh() }, content: {
         if data["available"].yes {
           FinanceVerified(session: session, until: data["verifiedUntil"].text, current: current,
                           refresh: refresh) { valid in
@@ -188,6 +188,7 @@ private struct PayrollCorrection: View {
     }
     .onChange(of: [category, correction, day]) { _, _ in key = UUID().uuidString.lowercased() }
     .nessiePageMargin()
+    .financeUnsaved(!category.isEmpty || !correction.isEmpty || !day.isEmpty)
   }
 }
 

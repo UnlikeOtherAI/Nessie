@@ -1,6 +1,11 @@
 import AuthenticationServices
 import SwiftUI
 
+/// Why completing was refused, in the web's words.
+private let accountsWhatsAppRefusals = [
+  "NUMBER_IN_USE": "duplicate", "SETUP_EXPIRED": "expired", "MEMBER_REQUIRED": "member", "TRY_LATER": "limited",
+  "PIN_REQUIRED": "pinRequired", "PIN_MISMATCH": "pinMismatch", "SETUP_PENDING": "finishing"]
+
 struct AccountsWhatsApp: View {
   let api: ChatAPI
   let audience: String?
@@ -15,11 +20,14 @@ struct AccountsWhatsApp: View {
   @State private var selected = "personal"
   @State private var review: Review?
   @State private var pin = ""
+  @State private var needsPin = false
+  @State private var refused = ""
   @StateObject private var action = AccountsAction()
 
   private func start() {
     let choice = audience ?? selected
-    action.run {
+    refused = ""
+    action.run(refusal: { _ in accountsText("whatsappSetup.unavailable") }) {
       let state = UUID().uuidString.lowercased()
       let schemes = (Bundle.main.object(forInfoDictionaryKey: "CFBundleURLTypes") as? [[String: Any]])?
         .flatMap { $0["CFBundleURLSchemes"] as? [String] ?? [] } ?? []
@@ -56,12 +64,14 @@ struct AccountsWhatsApp: View {
         ["attempt": attempt, "state": state, "receipt": receipt])
       try Task.checkCancellation()
       guard api.isActive, !number["proof"].text.isEmpty, !number["address"].text.isEmpty else { throw failure }
+      needsPin = number["needsRegistration"].yes
       review = Review(number: number, audience: choice)
     }
   }
 
   private func complete(_ review: Review) {
-    action.run {
+    refused = ""
+    action.run(refusal: refusal) {
       var body = ["proof": review.number["proof"].text, "audience": review.audience]
       if !pin.isEmpty { body["pin"] = pin }
       pin = ""
@@ -73,22 +83,53 @@ struct AccountsWhatsApp: View {
     }
   }
 
+  private func refusal(_ error: Error) -> String {
+    let code = (error as? ChatFailure)?.code ?? ""
+    refused = accountsWhatsAppRefusals[code] ?? "unavailable"
+    // The preview did not ask for a PIN, completing does: show the field so the person can finish.
+    if code == "PIN_REQUIRED" { needsPin = true }
+    return accountsText("whatsappSetup." + refused)
+  }
+
+  private func startAgain() {
+    review = nil
+    pin = ""
+    refused = ""
+    action.error = nil
+  }
+
+  private var team: String { api.teams.first { $0.id == api.teamID }?.label ?? "" }
+
+  private func audienceHint(_ choice: String) -> AccountsHint {
+    AccountsHint(text: accountsText("audience." + choice + "Hint", ["team": team]))
+  }
+
+  @ViewBuilder private func confirmation(_ review: Review) -> some View {
+    Text(accountsText("whatsappSetup.number", ["digits": String(review.number["address"].text.suffix(4))]))
+      .fontWeight(.semibold)
+    Text(accountsText("audience." + review.audience))
+    audienceHint(review.audience)
+    if needsPin {
+      SecureField(accountsText("whatsappSetup.pin"), text: $pin).keyboardType(.numberPad)
+        .secretOnScreen(!pin.isEmpty)
+        .onChange(of: pin) { _, value in
+          let digits = String(value.filter { "0123456789".contains($0) }.prefix(6))
+          if digits != value { pin = digits }
+        }
+      AccountsHint(text: accountsText("whatsappSetup.pinHelp"))
+    }
+    let label = !refused.isEmpty ? accountsText("whatsappSetup.retry")
+      : accountsText("audience.connect" + (review.audience == "team" ? "Team" : "Personal"), ["team": team])
+    Button(label) { complete(review) }
+      .disabled(["limited", "expired", "duplicate", "member"].contains(refused) || needsPin && pin.count != 6)
+    if refused == "expired" { Button(accountsText("whatsappSetup.meta"), action: startAgain) }
+    Button(accountsText("audience.back"), action: startAgain)
+  }
+
   var body: some View {
     Group {
       if let review {
-        Text(review.number["address"].text)
-        if review.number["needsRegistration"].yes {
-          SecureField(accountsText("whatsappSetup.pin"), text: $pin).keyboardType(.numberPad)
-          Text(accountsText("whatsappSetup.pinHelp"))
-        }
-        Button(accountsText("accounts.add.connect")) { complete(review) }
-          .disabled(review.number["needsRegistration"].yes
-            && pin.range(of: #"^[0-9]{6}$"#, options: .regularExpression) == nil)
-        Button(accountsText("connect.startAgain")) {
-          self.review = nil
-          pin = ""
-          action.error = nil
-        }
+        confirmation(review)
       } else {
         if audience == nil {
           Picker(accountsText("audience.question"), selection: $selected) {
@@ -96,10 +137,16 @@ struct AccountsWhatsApp: View {
             Text(accountsText("audience.team")).tag("team")
           }
         }
+        audienceHint(audience ?? selected)
         Button(accountsText("whatsappSetup.meta"), action: start)
       }
-      if action.busy { ProgressView() }
-      if let error = action.error { Text(error) }
+      if action.busy { Text(accountsText("whatsappSetup.checking")) }
+      if let error = action.error {
+        Text(error).foregroundStyle(.red)
+        if refused == "pinMismatch", let manager = URL(string: "https://business.facebook.com/wa/manage/home/") {
+          Link(accountsText("whatsappSetup.manager"), destination: manager)
+        }
+      }
     }.disabled(action.busy)
       .onDisappear {
         action.cancel()

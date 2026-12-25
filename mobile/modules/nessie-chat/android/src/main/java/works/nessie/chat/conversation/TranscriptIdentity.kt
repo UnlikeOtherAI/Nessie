@@ -1,8 +1,10 @@
 package works.nessie.chat
 
+import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.*
+import androidx.compose.ui.graphics.painter.Painter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -31,6 +33,11 @@ internal class TranscriptPictures(private val session: PageSession) {
         }
     }
 }
+
+/** The pictures of one page. The person's own is fetched again when they replaced it, at the same path. */
+@Composable
+internal fun rememberPictures(session: PageSession, renewal: Any? = null): TranscriptPictures =
+    remember(session, renewal, LocalPagePalette.current["userPhotoRevision"]) { TranscriptPictures(session) }
 
 internal val LocalTranscriptPictures = staticCompositionLocalOf<TranscriptPictures?> { null }
 
@@ -65,6 +72,11 @@ internal fun rememberPersonPicture(cache: TranscriptPictures?, paths: List<Strin
     }.value
 }
 
+/** A customer's picture, served by this server only; null leaves their initials. */
+@Composable
+internal fun rememberCustomerFace(cache: TranscriptPictures, path: String): Painter? =
+    menuPicture(rememberPersonPicture(cache, listOfNotNull(path.takeIf { it.startsWith("/api/") })))
+
 @Composable
 internal fun TranscriptAvatar(
     session: PageSession, label: String, identity: JSONObject?, isAgent: Boolean, userId: String,
@@ -89,6 +101,9 @@ internal fun TranscriptReplies(
     val participants = message.cardStrings("replyParticipantIds").filter(String::isNotBlank).distinct().take(5)
     NessieReplySummary(session.copy(if (count == 1) "conversation.oneReply" else "%lld replies", count), onClick,
         unread = unread, unreadLabel = if (unread > 0) session.copy("%lld unread", unread) else null,
+        detail = parseTime(message.text("lastReplyAt"))?.let {
+            session.copy("Last reply %@", DateUtils.getRelativeTimeSpanString(it.time).toString())
+        },
         participants = if (participants.isEmpty()) null else {
             @Composable {
                 Row(horizontalArrangement = Arrangement.spacedBy(NessieSpace.s2)) {

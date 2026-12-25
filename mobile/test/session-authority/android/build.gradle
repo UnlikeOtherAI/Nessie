@@ -1,0 +1,22 @@
+// The Android session without the phone: everything but the Keystore, the authority object and the Expo module.
+//   node packages/mobile-ui/android/scripts/verify.mjs -p ../../../mobile/test/session-authority/android test
+plugins { id 'org.jetbrains.kotlin.jvm' version '2.1.20' }
+
+def session = '../../../modules/nessie-session/android/src'
+kotlin.sourceSets.main.kotlin.srcDir "$session/main/java"
+kotlin.sourceSets.main.kotlin.exclude '**/KeystoreCredentialStore.kt', '**/SealedValues.kt',
+    '**/SessionAuthority.kt', '**/NessieSessionModule.kt'
+kotlin.sourceSets.test.kotlin.srcDir "$session/test/java"
+
+dependencies {
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2'
+    // Android has org.json built in.
+    implementation 'org.json:json:20240303'
+    testImplementation 'junit:junit:4.13.2'
+}
+
+test {
+    useJUnit()
+    testLogging { events 'passed', 'failed'; exceptionFormat = 'full' }
+}

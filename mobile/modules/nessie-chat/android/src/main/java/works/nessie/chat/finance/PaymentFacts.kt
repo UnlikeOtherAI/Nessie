@@ -13,7 +13,8 @@ internal fun PaymentFacts(book: SettlementBook, action: PaymentOperation, comman
     NessieNotice(session.payment(action.meaning))
     NessieValueRow(session.payment("fields.amount"), financeAmount(amount, locale))
     NessieValueRow(session.payment("fields.date"), financeDay(date.orEmpty(), locale))
-    PaymentParty(book, "debtor", words, command.optJSONObject("debtor") ?: words.draftAt("debtor.reference"), current)
+    PaymentParty(book, "debtor", words, command.optJSONObject("debtor") ?: words.draftAt("debtor.reference"), current,
+        command.draftAt("reviewed.debtor").text("recordVersion"))
     if (action == PaymentOperation.Record) {
         NessieValueRow(session.payment("fields.payerDescription"), command.obj("payer").text("description"))
         val payer = command.obj("payer").optJSONObject("reference")
@@ -30,11 +31,15 @@ internal fun PaymentFacts(book: SettlementBook, action: PaymentOperation, comman
     }
     if (action == PaymentOperation.Reverse) {
         NessieValueRow(session.payment("fields.reason"), command.text("reason"))
-        NessieValueRow(session.payment("destination"), command.text("allocationId"))
+        if (words.text("invoice").isNotEmpty()) {
+            val parts = listOf(words.text("invoice"), financeAmount(words.obj("allocated"), locale),
+                financeDay(words.text("allocationDate"), locale))
+            NessieValueRow(session.payment("destination"), parts.filter { it.isNotEmpty() }.joinToString(" · "))
+        }
     }
     val id = if (action == PaymentOperation.Allocate) command.text("invoiceId") else words.text("invoiceId")
     if (financeId(id)) {
-        NessieValueRow(session.payment("invoice"), words.text("invoice").ifEmpty { id })
+        if (words.text("invoice").isNotEmpty()) NessieValueRow(session.payment("invoice"), words.text("invoice"))
         if (book.books.allows("invoice")) NessieButton(session.payment("viewInvoice"), {
             if (current()) session.open(book.books.entities.path("/finance/live/invoices/" + id))
         })
@@ -42,9 +47,12 @@ internal fun PaymentFacts(book: SettlementBook, action: PaymentOperation, comman
 }
 
 @Composable
-private fun PaymentParty(book: SettlementBook, name: String, words: JSONObject, reference: JSONObject, current: () -> Boolean) {
+private fun PaymentParty(
+    book: SettlementBook, name: String, words: JSONObject, reference: JSONObject, current: () -> Boolean,
+    version: String = "",
+) {
     val link = runCatching { book.session.clientFilter(reference.toString()) }.getOrNull() ?: return
-    val label = words.obj(name).text("label").ifEmpty { reference.text("nativeRecordId") }
+    val label = financeClientName(book.session, reference, words.obj(name).text("label"), version)
     NessieListRow(book.session.payment("fields.$name"), subtitle = label, accessory = NessieRowAccessory.Chevron, onClick = {
         if (current()) book.session.open(book.books.entities.path(link.financePath))
     })

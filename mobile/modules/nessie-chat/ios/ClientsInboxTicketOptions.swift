@@ -111,7 +111,7 @@ struct ClientsInboxTicketOptions: View {
           let file = try await api.upload(Data(contentsOf: url, options: .mappedIfSafe), name: url.lastPathComponent,
             mime: UTType(filenameExtension: url.pathExtension)?.preferredMIMEType ?? "application/octet-stream")
           if api.isActive { selection.files.append(file) }
-        } catch { if (error as NSError).code != NSUserCancelledError { self.error = error.localizedDescription } }
+        } catch { if (error as NSError).code != NSUserCancelledError { self.error = inboxReason(error) } }
       }
     }
   }
@@ -134,7 +134,7 @@ struct ClientsInboxTicketOptions: View {
       let preferred = UserDefaults.standard.string(forKey: key)
       selection.board = available.first { $0.id == preferred }?.id ?? available.first { $0["isDefault"].yes }?.id ?? available.first?.id ?? ""
       error = ""
-    } catch { if !Task.isCancelled { self.error = error.localizedDescription } }
+    } catch { if !Task.isCancelled { self.error = inboxReason(error) } }
   }
   private var preferenceKey: String { ["clients.ticket.board", api.drafts.scope.endpoint.absoluteString, api.drafts.scope.organization, api.teamID, api.userID, project].joined(separator: "|") }
   @MainActor private func options() async {
@@ -156,7 +156,7 @@ struct ClientsInboxTicketOptions: View {
       selection.ready = true
       UserDefaults.standard.set(selection.board, forKey: preferenceKey)
       error = ""
-    } catch { if !Task.isCancelled { self.error = error.localizedDescription } }
+    } catch { if !Task.isCancelled { self.error = inboxReason(error) } }
   }
   @MainActor private func findEpics() async {
     guard !selection.board.isEmpty else { return }
@@ -166,6 +166,6 @@ struct ClientsInboxTicketOptions: View {
         "query": search.count < 2 ? "" : search, "isEpic": "true", "limit": "25"]))
       try Task.checkCancellation()
       epics = data.items
-    } catch { if !Task.isCancelled { self.error = error.localizedDescription } }
+    } catch { if !Task.isCancelled { self.error = inboxReason(error) } }
   }
 }

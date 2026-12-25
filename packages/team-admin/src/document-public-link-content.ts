@@ -2,7 +2,7 @@ import type { Attachment, Prisma } from '@prisma/client'
 import {
   htmlToMarkdown, isMarkdownAttachment, mapPage, pageInclude, projectReadableKnowledgePage,
 } from '@nessie/knowledge'
-import { DOCUMENT_PUBLIC_LINK_PATHS, type SharedDocumentView } from '@nessie/schemas'
+import { DOCUMENT_PUBLIC_LINK_PATHS, isKnowledgeHtml, type SharedDocumentView } from '@nessie/schemas'
 import MarkdownIt from 'markdown-it'
 
 export const publicLinkPageInclude = {
@@ -69,7 +69,6 @@ export const readPublicDocumentContent = async (
 }
 
 const markdown = new MarkdownIt({ linkify: true })
-const htmlBlock = /^\s*<(?:p|div|h[1-6]|ul|ol|blockquote|pre|table|section)(?:\s|>)/i
 const attachmentSource =
   /^\/api\/(?:attachments\/([^/]+)|(?:knowledge-base|v1\/knowledge)\/attachments\/([^/]+)\/download)$/i
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
@@ -81,7 +80,7 @@ export const projectSharedMarkdown = (
 ): {
   markdown: string; attachmentIds: Set<string>
 } => {
-  const normalized = htmlBlock.test(body) ? htmlToMarkdown(body) : body
+  const normalized = isKnowledgeHtml(body) ? htmlToMarkdown(body) : body
   const attachmentIds = new Set<string>()
   const tokens = markdown.parse(normalized, {})
   for (const tokenBlock of tokens) {

@@ -14,7 +14,7 @@ struct FinancePreparations: View {
   var body: some View {
     let loadBooks = { try await FinanceBooks.read(session) }
     FinanceRead(session: session, load: loadBooks) { books, current, refresh in
-      NessieScreen(surface: .grouped, onRefresh: { await MainActor.run { refresh() } }, content: {
+      FinanceScreen(refresh: { refresh() }, content: {
         if let address {
           if !books.allows(address.kind) {
             NessieNotice(financeSummaryCopy(books.failed ? "state.unavailable" : "state.denied"))

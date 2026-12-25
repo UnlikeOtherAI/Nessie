@@ -10,7 +10,7 @@
       "Öffnen Sie <strong>Dev</strong> in der Hauptseitenleiste unter <strong>Projekte</strong>. Es öffnet sich auf <strong>Arbeit</strong>.",
       "Das Menü von Dev hat drei Seiten, <strong>Arbeit</strong>, <strong>Rechner</strong> und <strong>Fehlgeschlagene CI-Prüfungen</strong>, danach <strong>Wartet auf Sie</strong> und <strong>Tickets in Arbeit</strong> mit einer Zeile pro Ticket. Ihre T3-Code-Sitzungen stehen danach unter <strong>T3-Sitzungen</strong>; drücken Sie darauf, um die Liste zu öffnen oder zu schließen.",
       "Auf dem Smartphone öffnet sich Dev mit seinem Menü. Wählen Sie dort <strong>Arbeit</strong> oder ein Ticket.",
-      "Die Seite eines Rechners öffnen Sie über seine Zeile unter <strong>Rechner</strong>. Sie hat die Tabs <strong>Überwachung</strong>, <strong>Computersitzungen</strong> und <strong>Verfügbarkeit</strong> und oben <strong>Alle Arbeit pausieren</strong>."
+      "Die Seite eines Rechners öffnen Sie über seine Zeile unter <strong>Rechner</strong>. Sie hat die Tabs <strong>Überwachung</strong>, <strong>Computersitzungen</strong> und <strong>Verfügbarkeit</strong> und oben <strong>Alle Arbeit pausieren</strong>. <strong>Überwachung</strong> zeigt die Auslastung von Prozessor und Grafik in den letzten 60 Sekunden als Diagramm; in den Telefon- und Tablet-Apps tippen Sie auf das Diagramm, um einen Zeitpunkt abzulesen."
     ]
   },
   "before": {
@@ -153,17 +153,17 @@
     "agentPicks": "Mehr braucht ein Agent nicht. Er sieht, auf welchen Computern Ihr T3 Code läuft und welche Projekte es enthält, und wählt das Projekt für jedes Ticket selbst; Sie geben ihm weder Projekt noch Adresse an."
   },
   "apps": {
-    "title": "Dev in den Apps für iPhone und iPad",
-    "intro": "Öffnen Sie in den Apps für iPhone und iPad den Tab <strong>Mehr</strong> und wählen Sie <strong>Dev</strong>. Es öffnet sich mit seinem Menü (<strong>Arbeit</strong>, <strong>Rechner</strong> und <strong>Fehlgeschlagene CI-Prüfungen</strong>, danach Tickets, die auf Sie warten, und Tickets in Arbeit). Auf jedem Bildschirm können Sie nach unten ziehen, um ihn neu zu laden.",
+    "title": "Dev in den Telefon-Apps",
+    "intro": "Öffne in den Telefon-Apps <strong>Mehr</strong> und wähle <strong>Dev</strong>. Es öffnet sich mit seinem Menü (<strong>Arbeit</strong>, <strong>Rechner</strong> und <strong>Fehlgeschlagene CI-Prüfungen</strong>, danach Tickets, die auf Sie warten, und Tickets in Arbeit). Auf jedem Bildschirm können Sie nach unten ziehen, um ihn neu zu laden.",
     "items": [
       "<strong>Arbeit</strong>: Wechseln Sie zwischen <strong>In Arbeit</strong> und <strong>Erledigt</strong> und öffnen Sie ein Ticket.",
       "Ein Ticket: Lesen Sie seine Phase, seine Coding-Sitzungen und <strong>Was passiert ist</strong> und wählen Sie unter <strong>Wo es läuft</strong> die Plattform oder den Rechner. Wartet eine Sitzung auf Sie, drücken Sie <strong>In T3 Code antworten</strong>.",
       "Das Protokoll einer Sitzung: Lesen Sie, was eine T3-Code-Sitzung getan hat. Um zu antworten, drücken Sie <strong>In T3 Code öffnen</strong>.",
       "<strong>Rechner</strong>: Lesen Sie die <strong>Kapazität</strong> für Teamrechner, Ihre Computer und mit Ihnen geteilte Computer und sehen Sie die T3-Code-Verbindungen.",
-      "Ein Rechner: Legen Sie unter <strong>Verfügbarkeit</strong> fest, was der Rechner ist, die Zeiten für Coding-Sitzungen und Builds, <strong>Gleichzeitige Sitzungen</strong> und <strong>An das Team verleihen</strong>, oder drücken Sie <strong>Alle Arbeit pausieren</strong> oder <strong>Arbeit fortsetzen</strong>. Jede Auswahl wird sofort gespeichert. Die Zeiten gelten in der Zeitzone, die unter den Tagen steht."
+      "Ein Rechner: Legen Sie unter <strong>Verfügbarkeit</strong> fest, was der Rechner ist, die Zeiten für Coding-Sitzungen und Builds, <strong>Gleichzeitige Sitzungen</strong> und <strong>An das Team verleihen</strong>, oder drücken Sie <strong>Alle Arbeit pausieren</strong> oder <strong>Arbeit fortsetzen</strong>. Jede Auswahl wird sofort gespeichert. Die Zeiten gelten in der Zeitzone, die unter den Tagen steht.",
+      "Eine Coding-Sitzung: Sende eine Nachricht oder stoppe sie, wenn ihre Verbindung es zulässt. Einen Terminal-Bildschirm kannst du lesen, aber nicht darin tippen."
     ],
-    "pages": "Im Web sowie unter iOS und Android zeigt Dev beim Wiederverbinden die auf diesem Gerät gespeicherten Sitzungen und Nachrichten an. Sobald dein Zugriff bestätigt ist, kannst du wieder Nachrichten senden. Öffne unter iOS und Android Builderella, um Build-Protokolle zu lesen, oder DeepTest, um bestehende Tickets zu verfolgen.",
-    "android": "Öffnen Sie unter Android „Mehr“ und wählen Sie „Dev“, um Tickets und Sitzungsprotokolle zu lesen oder die Verfügbarkeit eines Rechners zu ändern. Öffne im Dev-Menü ein Ticket oder eine Programmiersitzung. Tickets, die auf deine Antwort warten, stehen oben."
+    "pages": "Im Web sowie unter iOS und Android zeigt Dev beim Wiederverbinden die auf diesem Gerät gespeicherten Sitzungen und Nachrichten an. Sobald dein Zugriff bestätigt ist, kannst du wieder Nachrichten senden. Öffne unter iOS und Android Builderella, um Build-Protokolle zu lesen, oder DeepTest, um bestehende Tickets zu verfolgen."
   },
   "words": {
     "title": "Was die Wörter bedeuten",

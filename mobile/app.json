@@ -18,7 +18,7 @@
         "NSAppTransportSecurity": {
           "NSAllowsLocalNetworking": true
         },
-        "NSCameraUsageDescription": "Nessie uses the camera so you can photograph a receipt, take a profile photo or scan a computer’s pairing code.",
+        "NSCameraUsageDescription": "Nessie uses the camera so you can photograph a receipt, take a profile photo, send a photo in a reply or scan a computer’s pairing code.",
         "NSMicrophoneUsageDescription": "Nessie uses the microphone for voice dictation and calls with your Personal Assistant.",
         "NSPhotoLibraryUsageDescription": "Nessie needs access to your photos so you can choose a profile photo.",
         "NSLocalNetworkUsageDescription": "Nessie finds the computers you pair it with on your local network, so it can type your dictation on them.",
@@ -106,8 +106,7 @@
           "image": "./assets/icon-light.png"
         }
       ],
-      "./plugins/with-kelpie-ios",
-      "./plugins/with-native-admin-cache"
+      "./plugins/with-kelpie-ios"
     ],
     "extra": {
       "eas": {

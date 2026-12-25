@@ -1,15 +1,9 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { join } from 'node:path'
 
 import {
   DEFAULT_NATIVE_SHELL_PRESENTATION,
-  isNativeShellPresentationMessage,
-  nativeAttentionTotal,
   reduceNativeShellPresentation,
-  shouldAcceptPresentationMessage,
-  shouldPersistStartupTheme,
   startupThemeSnapshot,
 } from './native-shell-presentation'
 
@@ -24,61 +18,21 @@ test('a theme switch replaces the open chat palette', () => {
   assert.deepEqual(dark.chatColors, { surface: '#281d23', selection: '#473344' })
 })
 
-test('native team presentation carries its public picture and clears invalid values', () => {
-  const withTeam = reduceNativeShellPresentation(DEFAULT_NATIVE_SHELL_PRESENTATION, {
-    type: 'nessie:team',
-    name: 'Design', teamContextId: 'design',
-    teamAvatarUrl: 'https://authentication.example/teams/design/avatar',
-  })
-  assert.equal(withTeam.teamName, 'Design')
-  assert.equal(withTeam.teamContextId, 'design')
-  assert.equal(
-    withTeam.teamAvatarUrl,
-    'https://authentication.example/teams/design/avatar',
-  )
-
-  const cleared = reduceNativeShellPresentation(withTeam, {
-    type: 'nessie:team',
-    name: ' ',
-    teamAvatarUrl: '',
-  })
-  assert.equal(cleared.teamName, null)
-  assert.equal(cleared.teamAvatarUrl, null)
-})
-
-test('native team presentation carries and replaces the avatar revision', () => {
-  const uploaded = reduceNativeShellPresentation(DEFAULT_NATIVE_SHELL_PRESENTATION, {
-    type: 'nessie:team', name: 'Design', teamAvatarRevision: 2,
-  })
-  assert.equal(uploaded.teamAvatarRevision, 2)
-  assert.equal(reduceNativeShellPresentation(uploaded, {
-    type: 'nessie:team', name: 'Design', teamAvatarRevision: 3,
-  }).teamAvatarRevision, 3)
-  assert.equal(isNativeShellPresentationMessage({ type: 'nessie:workspace' }), false)
-  assert.equal(isNativeShellPresentationMessage({ type: 'nessie:toolbar-state' }), false)
-})
-
-test('native presentation normalizes per-section badge counts and sums an authoritative total', () => {
-  const message = {
+test('badge counts are whole and never below zero', () => {
+  const next = reduceNativeShellPresentation(DEFAULT_NATIVE_SHELL_PRESENTATION, {
     type: 'nessie:attention',
     badges: { channels: 2.8, comms: 4, projects: -1, knowledge: 3, admin: 1 },
-  }
-  const next = reduceNativeShellPresentation(DEFAULT_NATIVE_SHELL_PRESENTATION, message)
+  })
   assert.deepEqual(next.attentionBadges, { channels: 2, comms: 4, projects: 0, knowledge: 3, admin: 1, search: 0 })
-  assert.equal(nativeAttentionTotal(message), 10)
 })
 
-// The admin does not post `nessie:attention` for every section yet — a
-// missing `badges` object, and any section it omits, both read as 0 rather
-// than being dropped or crashing the reducer.
-test('native presentation defaults every section to 0 when badges is absent or incomplete', () => {
+test('a section the core counts nothing for has no badge', () => {
   const withoutBadges = reduceNativeShellPresentation(DEFAULT_NATIVE_SHELL_PRESENTATION, {
     type: 'nessie:attention',
   })
   assert.deepEqual(withoutBadges.attentionBadges, {
     channels: 0, comms: 0, projects: 0, knowledge: 0, admin: 0, search: 0,
   })
-  assert.equal(nativeAttentionTotal({ type: 'nessie:attention' }), 0)
 
   const partial = reduceNativeShellPresentation(DEFAULT_NATIVE_SHELL_PRESENTATION, {
     type: 'nessie:attention',
@@ -89,38 +43,38 @@ test('native presentation defaults every section to 0 when badges is absent or i
   })
 })
 
-test('native account focus mode is preserved from the web shell', () => {
-  const focused = reduceNativeShellPresentation(DEFAULT_NATIVE_SHELL_PRESENTATION, {
-    type: 'nessie:account',
-    userFocusMode: true,
-    userPresence: 'online',
+// A family's session sends its own two tab numbers beside the work's, and only while it is that family's.
+test('a family tab keeps its own number when the core counts one', () => {
+  const next = reduceNativeShellPresentation(DEFAULT_NATIVE_SHELL_PRESENTATION, {
+    type: 'nessie:attention',
+    badges: { channels: 1, 'family-home': 3, 'family-chat': 5.9 },
   })
-
-  assert.equal(focused.nativeAccount.focusModeEnabled, true)
-  assert.equal(focused.nativeAccount.presence, 'online')
+  assert.deepEqual(next.attentionBadges, {
+    channels: 1, comms: 0, projects: 0, knowledge: 0, admin: 0, search: 0, 'family-home': 3, 'family-chat': 5,
+  })
+  // A reset, as when the person or the team changed, drops them.
+  const reset = reduceNativeShellPresentation(next, { type: 'nessie:attention', badges: {} })
+  assert.equal('family-home' in reset.attentionBadges, false)
+  assert.equal('family-chat' in reset.attentionBadges, false)
 })
 
-test('a theme records whether the page resolved the chrome palette itself', () => {
-  const fromPage = reduceNativeShellPresentation(DEFAULT_NATIVE_SHELL_PRESENTATION, {
-    type: 'theme',
-    chromeSource: 'page',
-    headerSurface: '#0b172a',
-    headerText: '#ffffff',
+test('the shell knows the colours of a theme from its own', () => {
+  assert.equal(DEFAULT_NATIVE_SHELL_PRESENTATION.themed, false)
+  const themed = reduceNativeShellPresentation(DEFAULT_NATIVE_SHELL_PRESENTATION, {
+    type: 'theme', headerSurface: '#0b172a', headerText: '#ffffff',
   })
-  assert.equal(fromPage.pageOwnsChrome, true)
-  assert.equal(fromPage.phoneHeaderSurface, '#0b172a')
-  assert.equal(fromPage.phoneHeaderText, '#ffffff')
-
-  // An admin that predates the source field is a root-token read again.
-  const legacy = reduceNativeShellPresentation(fromPage, { type: 'theme', headerSurface: '#f1e9dc' })
-  assert.equal(legacy.pageOwnsChrome, false)
+  assert.equal(themed.themed, true)
+  assert.equal(themed.phoneHeaderSurface, '#0b172a')
+  assert.equal(themed.phoneHeaderText, '#ffffff')
+  // A count says nothing about colours.
+  assert.equal(reduceNativeShellPresentation(DEFAULT_NATIVE_SHELL_PRESENTATION, {
+    type: 'nessie:attention',
+  }).themed, false)
 })
 
-test('a theme carries the list the creation sheet floats over, and keeps it while unmounted', () => {
-  // The admin reads these off the channels list itself (rgb from getComputedStyle).
+test('a theme carries the list the creation sheet floats over, and one without it keeps the last', () => {
   const withList = reduceNativeShellPresentation(DEFAULT_NATIVE_SHELL_PRESENTATION, {
     type: 'theme',
-    chromeSource: 'page',
     listSurface: 'rgb(35, 38, 70)',
     listText: '#ffffff',
     listTextMuted: '#d5deea',
@@ -131,114 +85,33 @@ test('a theme carries the list the creation sheet floats over, and keeps it whil
   assert.equal(withList.listTextMuted, '#d5deea')
   assert.equal(withList.chromeSurface, '#13223b')
 
-  // A palette posted while no list is mounted says nothing about the list.
+  // A theme that names no list colours says nothing about the list.
   const withoutList = reduceNativeShellPresentation(withList, { type: 'theme', surface: '#111827' })
   assert.equal(withoutList.listSurface, 'rgb(35, 38, 70)')
   assert.equal(withoutList.chromeSurface, '#111827')
 })
 
-test('Ticket and Website are offered only once the admin says the person can make one', () => {
-  const hidden = { project: true, ticket: false, website: false }
-  assert.deepEqual(DEFAULT_NATIVE_SHELL_PRESENTATION.creationOffers, hidden)
-  assert.equal(isNativeShellPresentationMessage({ type: 'nessie:creation-options' }), true)
+test('Ticket is offered only once the person has a project', () => {
+  assert.equal(DEFAULT_NATIVE_SHELL_PRESENTATION.creationOffers.ticket, false)
   const offered = reduceNativeShellPresentation(DEFAULT_NATIVE_SHELL_PRESENTATION, {
     type: 'nessie:creation-options',
     ticket: true,
-    website: true,
   })
-  assert.deepEqual(offered.creationOffers, { project: true, ticket: true, website: true })
-  // Anything but a literal true — sign-out's false, a malformed value — hides them.
-  assert.deepEqual(reduceNativeShellPresentation(offered, {
-    type: 'nessie:creation-options', ticket: false, website: false,
-  }).creationOffers, hidden)
-  assert.deepEqual(reduceNativeShellPresentation(offered, { type: 'nessie:creation-options' }).creationOffers, hidden)
-})
-
-test('an open web dialog stands the creation control down until it closes', () => {
-  assert.equal(DEFAULT_NATIVE_SHELL_PRESENTATION.creationSuspended, false)
-  const covered = reduceNativeShellPresentation(DEFAULT_NATIVE_SHELL_PRESENTATION, {
-    type: 'nessie:creation-options',
-    suspended: true,
-    ticket: true,
-  })
-  assert.equal(covered.creationSuspended, true)
-  assert.equal(covered.creationOffers.ticket, true)
-  // An admin that predates the field never hides the control.
+  assert.equal(offered.creationOffers.ticket, true)
+  // Anything but a literal true — sign-out's false, a malformed value — hides it.
   assert.equal(
-    reduceNativeShellPresentation(covered, { type: 'nessie:creation-options', ticket: true }).creationSuspended,
+    reduceNativeShellPresentation(offered, { type: 'nessie:creation-options', ticket: false }).creationOffers.ticket,
     false,
   )
-})
-
-test('only presentation messages enter the native presentation reducer', () => {
-  assert.equal(isNativeShellPresentationMessage({ type: 'theme' }), true)
-  assert.equal(isNativeShellPresentationMessage({ type: 'nessie:team' }), true)
-  assert.equal(isNativeShellPresentationMessage({ type: 'nessie:route' }), false)
   assert.equal(
-    reduceNativeShellPresentation(DEFAULT_NATIVE_SHELL_PRESENTATION, { type: 'nessie:route' }),
-    DEFAULT_NATIVE_SHELL_PRESENTATION,
+    reduceNativeShellPresentation(offered, { type: 'nessie:creation-options' }).creationOffers.ticket,
+    false,
   )
-})
-
-test('the WebView leaves pull-to-refresh to the admin page', () => {
-  const source = readFileSync(join(process.cwd(), 'src', 'components', 'MobileAdminWebView.tsx'), 'utf8')
-  assert.match(source, /pullToRefreshEnabled=\{false\}/)
-})
-
-test('a retired list column takes down chrome the previous section pinned', () => {
-  const pinned = reduceNativeShellPresentation(DEFAULT_NATIVE_SHELL_PRESENTATION, {
-    type: 'nessie:list-column',
-    left: 0,
-    right: 320,
-    section: 'channels',
-  })
-  assert.equal(pinned.listColumn?.section, 'channels')
-
-  const comms = reduceNativeShellPresentation(pinned, {
-    type: 'nessie:list-column',
-    left: 0,
-    right: 260,
-    section: 'comms',
-  })
-  assert.equal(comms.listColumn?.section, 'comms')
-
-  // A route without a column retires the one that was there. The
-  // rect it carries is inert; refusing the message for its width left the iPad
-  // drawing the channels creation control over every other section.
-  const retired = reduceNativeShellPresentation(pinned, {
-    type: 'nessie:list-column',
-    left: 0,
-    right: 0,
-    section: null,
-  })
-  assert.equal(retired.listColumn, null)
-})
-
-test('a list column that claims a section still has to report a real rect', () => {
-  const pinned = reduceNativeShellPresentation(DEFAULT_NATIVE_SHELL_PRESENTATION, {
-    type: 'nessie:list-column',
-    left: 0,
-    right: 320,
-    section: 'channels',
-  })
-
-  for (const malformed of [
-    { type: 'nessie:list-column', left: 40, right: 40, section: 'projects' },
-    { type: 'nessie:list-column', left: 0, right: Number.NaN, section: 'projects' },
-    { type: 'nessie:list-column', left: 0, right: 320, section: 'feedback' },
-  ]) {
-    assert.deepEqual(
-      reduceNativeShellPresentation(pinned, malformed),
-      pinned,
-      `expected ${JSON.stringify(malformed)} to be refused`,
-    )
-  }
 })
 
 test('atomic theme applies background and focus mode and avoids redundant updates', () => {
   const first = reduceNativeShellPresentation(DEFAULT_NATIVE_SHELL_PRESENTATION, {
     type: 'theme',
-    chromeSource: 'page',
     background: '#562d57',
     focusModeEnabled: true,
     headerSurface: '#3d123e',
@@ -252,7 +125,6 @@ test('atomic theme applies background and focus mode and avoids redundant update
 
   const duplicateTheme = reduceNativeShellPresentation(first, {
     type: 'theme',
-    chromeSource: 'page',
     background: '#562d57',
     focusModeEnabled: true,
     headerSurface: '#3d123e',
@@ -261,79 +133,34 @@ test('atomic theme applies background and focus mode and avoids redundant update
     chatColors: { surface: '#ffffff', text: '#1d1d1d' },
   })
   assert.equal(duplicateTheme, first)
-  assert.equal(reduceNativeShellPresentation(first, { type: 'bg', color: '#562d57' }), first)
 })
 
-test('blocks provisional root theme/bg during cold launch and snapshots pure visual tokens', () => {
-  const cached = reduceNativeShellPresentation(
-    reduceNativeShellPresentation(DEFAULT_NATIVE_SHELL_PRESENTATION, {
-      type: 'nessie:team',
-      name: 'UnlikeOtherAI',
-      teamAvatarUrl: 'https://example.com/team.png',
-    }),
-    {
-      type: 'theme',
-      chromeSource: 'page',
-      background: '#562d57',
-      headerSurface: '#3d123e',
-      headerText: '#fbf0fd',
-      listSurface: '#562d57',
-      listText: '#fbf0fd',
-      listTextMuted: '#e7d6ee',
-      chatColors: { surface: '#ffffff', text: '#1d1d1d' },
-    },
-  )
+test('the colours kept for the next cold start draw the same frame and name nobody', () => {
+  const drawn = reduceNativeShellPresentation({
+    ...DEFAULT_NATIVE_SHELL_PRESENTATION,
+    teamName: 'UnlikeOtherAI',
+    teamAvatarUrl: 'https://example.com/team.png',
+    nativeAccount: { ...DEFAULT_NATIVE_SHELL_PRESENTATION.nativeAccount, name: 'Ada', userId: 'ada' },
+  }, {
+    type: 'theme',
+    background: '#562d57',
+    focusModeEnabled: true,
+    headerSurface: '#3d123e',
+    headerText: '#fbf0fd',
+    listSurface: '#562d57',
+    listText: '#fbf0fd',
+    listTextMuted: '#e7d6ee',
+    scheme: 'light',
+    chatColors: { surface: '#ffffff', text: '#1d1d1d' },
+  })
+  const snapshot = startupThemeSnapshot(drawn)
+  assert.doesNotMatch(JSON.stringify(snapshot), /UnlikeOtherAI|example\.com|Ada|ada/)
 
-  assert.equal(
-    shouldAcceptPresentationMessage(cached, { type: 'theme', headerSurface: '#f4f5f7' }, { currentPath: null }),
-    false,
-  )
-  assert.equal(
-    shouldAcceptPresentationMessage(cached, { type: 'bg', color: '#ffffff' }, { currentPath: null }),
-    false,
-  )
-  assert.equal(
-    shouldAcceptPresentationMessage(
-      cached,
-      { type: 'theme', chromeSource: 'page', headerSurface: '#0b172a' },
-      { currentPath: null },
-    ),
-    true,
-  )
-  assert.equal(
-    shouldAcceptPresentationMessage(cached, { type: 'theme', headerSurface: '#ffffff' }, { currentPath: '/login' }),
-    true,
-  )
-
-  const snapshot = startupThemeSnapshot(cached)
-  assert.equal(snapshot.type, 'theme')
-  assert.equal(snapshot.chromeSource, 'page')
-  assert.equal(snapshot.background, '#562d57')
-  assert.equal(snapshot.headerSurface, '#3d123e')
-  assert.equal(snapshot.listSurface, '#562d57')
-  assert.equal('name' in snapshot, false)
-  assert.equal('userName' in snapshot, false)
-  assert.equal('teamAvatarUrl' in snapshot, false)
-
-  assert.equal(
-    shouldPersistStartupTheme(cached, cached, { type: 'theme', chromeSource: 'page' }, {
-      authGate: true,
-      currentPath: '/login',
-    }),
-    false,
-  )
-  assert.equal(
-    shouldPersistStartupTheme(cached, cached, { type: 'theme', headerSurface: '#f4f5f7' }, {
-      authGate: false,
-      currentPath: '/channels',
-    }),
-    false,
-  )
-  assert.equal(
-    shouldPersistStartupTheme(cached, cached, { type: 'theme', chromeSource: 'page' }, {
-      authGate: false,
-      currentPath: '/channels',
-    }),
-    true,
-  )
+  const next = reduceNativeShellPresentation(DEFAULT_NATIVE_SHELL_PRESENTATION, snapshot)
+  assert.deepEqual(next, {
+    ...drawn,
+    teamName: null,
+    teamAvatarUrl: null,
+    nativeAccount: { ...DEFAULT_NATIVE_SHELL_PRESENTATION.nativeAccount, focusModeEnabled: true },
+  })
 })

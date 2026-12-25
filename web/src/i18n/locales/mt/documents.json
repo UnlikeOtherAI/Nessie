@@ -265,17 +265,26 @@
     "phone": {
       "title": "Fuq it-telefon tiegħek",
       "text": [
-        "Dokumenti jaħdem bl-istess mod fuq it-telefon. Il-folders jinfetħu waħda kull darba; <strong>Ġdid</strong> → <strong>Tella’ fajl…</strong> iżid ritratti u fajls mit-telefon mal-folder li int fih, u <strong>Aqsam il-link</strong> jibgħat dokument permezz tal-menu tal-kondiviżjoni tat-telefon."
+        "L-apps tal-mowbajl għandhom l-iskrins tad-Dokumenti tagħhom. Il-folders jinfetħu wieħed wieħed."
+      ],
+      "items": [
+        "Uża l-buttuna + għal dokument ġdid. Il-menu joħloq folders, spreadsheets, tabelli u wireframes, jimporta spreadsheet u jtella’ fajls.",
+        "Taptap linja biex tikteb fiha. Il-buttuni ta’ fuqha jifformattjaw il-kliem li tagħżel, jew dak li tittajpja wara. Tista’ tippubblika dokumenti u ssemmi verżjonijiet. Il-kliem mhux issejvjat jibqa’ fil-mowbajl. Dokument b’kontenut li l-app ma tistax teditja jinfetaħ għall-wiri biss.",
+        "Fl-apps l-ispreadsheets jistgħu jinħolqu, jiġu importati u editjati. Ara <spreadsheets>Spreadsheets</spreadsheets>.",
+        "Il-fajls tat-test jistgħu jiġu editjati. Il-ħoss u l-vidjow jindaqqu fil-paġna tal-fajl stess. Il-PDFs u r-ritratti jinfetħu fil-viewer tal-mowbajl. Fajl HTML għandu <strong>Preview</strong> u <strong>Code</strong>, u dak li tbiddel f’Code jiġi ssejvjat waħdu. L-app tpinġi l-paġna hi stess u qatt ma tħaddem l-iskripts tagħha, għalhekk f’browser tista’ tidher differenti; agħfas <strong>Niżżel</strong> biex issejvja l-fajl u tiftħu hemmhekk. Il-fajls SVG jiġu mpinġija wkoll, u l-wireframes jinfetħu bil-paġni u l-links tagħhom jaħdmu. Taptap fajl SVG biex tkabbru.",
+        "<strong>Editja bl-aġent</strong> fuq wireframe jew fajl HTML jiftaħ chat ma’ aġent li jista’ jbiddlu. Iċ-chat hija privata għalik. Kull min jista’ jiftaħ il-fajl jara dak li jiġi ssejvjat.",
+        "Biex iżżid nota, żomm subgħajk magħfus biex tagħżel kliem f’paragrafu, imbagħad taptap <strong>Żid nota</strong>. Taptap silta mmarkata biex taqra n-nota tagħha u twieġeb. Jekk l-għażla taqbeż qasma ta’ linja, in-nota tieħu l-kliem ta’ qabilha. Ma tistax tagħżel kliem fi blokka ta’ kodiċi għal nota.",
+        "<strong>Storja tal-verżjonijiet</strong> turi test wieħed minflok żewġ kolonni. Il-kliem imneħħi jkollu sinjal ta’ minus u jkun maqtugħ b’linja. Il-kliem miżjud ikollu sinjal ta’ plus u jkun sottolinjat."
       ]
     },
     "download": {
       "title": "Niżżel fajl fuq it-tagħmir tiegħek",
       "steps": [
         "Iftaħ fajl imtella’ minn <strong>Docs</strong> jew <strong>Docs</strong> ta’ proġett, imbagħad agħfas <strong>Niżżel</strong>. Tista’ wkoll tagħżel <strong>Niżżel</strong> mill-menu tar-ringiela tal-fajl.",
-        "Fl-app Android, agħżel folder tad-destinazzjoni. Fl-app tal-iPhone jew iPad, agħżel <strong>Issejvja fil-Fajls</strong> mill-folja tal-qsim. F’browser, il-fajl jgħaddi mit-tniżżil tal-browser tiegħek."
+        "Fl-apps tal-mowbajl jinfetaħ il-menu tal-qsim, fejn tagħżel fejn issalva jew tibgħat il-fajl. F’browser, il-fajl jgħaddi mit-tniżżil tal-browser tiegħek."
       ],
       "after": [
-        "Jekk l-app titloblek taġġorna għat-tniżżil, installa l-aġġornament jew iftaħ Nessie fil-browser tiegħek. Għal fajls ta’ aktar minn 64 MiB, uża l-browser."
+        "L-apps tal-mowbajl iniżżlu sa 60 MiB f’daqqa. Għal aktar, uża browser."
       ]
     },
     "project": {

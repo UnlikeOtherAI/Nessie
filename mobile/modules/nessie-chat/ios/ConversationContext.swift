@@ -2,17 +2,39 @@ import Foundation
 
 /// An agent-linked call started from a shared conversation, as the header reads it.
 struct ConversationCall: Hashable {
+  struct Invite: Hashable, Identifiable {
+    let id: String
+    let name: String
+    /// `ringing`, `accepted`, `declined`, `missed` or `cancelled`.
+    let state: String
+  }
+
   let id: String
   let status: String
   let meetingURL: String?
-  let startedByMe: Bool
+  let startedBy: String
+  let provider: String
+  let invites: [Invite]
 
-  init?(_ value: ChatValue, me: String) {
+  init?(_ value: ChatValue) {
     guard !value.id.isEmpty, ["ringing", "active"].contains(value["status"].text) else { return nil }
     id = value.id
     status = value["status"].text
     meetingURL = value["meetingUri"].text.isEmpty ? nil : value["meetingUri"].text
-    startedByMe = value["startedById"].text == me
+    startedBy = value["startedByDisplayName"].text
+    provider = value["provider"].text
+    invites = value["invites"].items.map {
+      Invite(id: $0["userId"].text, name: $0["displayName"].text, state: $0["state"].text)
+    }
+  }
+
+  /// A product's own name is the same in every language.
+  var providerName: String {
+    switch provider {
+    case "google_meet": "Google Meet"
+    case "microsoft_teams": "Microsoft Teams"
+    default: "Jitsi"
+    }
   }
 
   /// Only the page's own `https` meeting address is ever opened.
@@ -42,6 +64,8 @@ struct ConversationContext {
 
   var me: ChatValue { directory.me }
   var userID: String { me["user"].id }
+  /// Who may change the team's call provider, as the web decides for its link.
+  var canManageCallSettings: Bool { me["user"]["roleIds"].items.contains { ["owner", "admin"].contains($0.text) } }
   var isAssistant: Bool { directory.assistant["channel"].id == channel.id }
   var isDirect: Bool { channel["type"].text == "dm" }
   /// A standard channel that is not a system one: the only place agents are placed and people added.
@@ -164,7 +188,6 @@ extension ConversationContext {
     items.append(ConversationBarItem(
       command: .search, title: L("Search messages"), symbol: "magnifyingglass", priority: 40))
     items += settingsItems()
-    items.append(ConversationBarItem(command: .web, title: L("Open in web"), symbol: "safari", priority: 0))
     return items
   }
 
@@ -174,19 +197,16 @@ extension ConversationContext {
     }
     guard !isAssistant else { return [] }
     var items: [ConversationBarItem] = []
-    if let call = extras.call, call.url != nil {
+    if extras.call != nil {
+      // As on the web, the call button of a running call raises its controls.
       items.append(ConversationBarItem(command: .call, title: L("Join call"), symbol: "phone.fill", priority: 50))
     } else {
-      let eligible = (extras.memberCount ?? 0) >= 2 && extras.call == nil
+      let eligible = (extras.memberCount ?? 0) >= 2
       let title = extras.callStarting
         ? L("Starting call…")
         : (eligible ? L("Start a call") : L("You can only start a call with humans for now"))
       items.append(ConversationBarItem(
         command: .call, title: title, symbol: "phone", priority: 50, disabled: !eligible || extras.callStarting))
-    }
-    if let call = extras.call, call.startedByMe {
-      items.append(ConversationBarItem(
-        command: .endCall, title: L("End call"), symbol: "phone.down", priority: 49, destructive: true))
     }
     return items
   }
@@ -237,7 +257,6 @@ extension ChatPageIdentity {
       items.append(ConversationBarItem(
         command: .details, title: L("Channel information"), symbol: "gearshape", priority: 60))
     }
-    items.append(ConversationBarItem(command: .web, title: L("Open in web"), symbol: "safari", priority: 0))
     return ChatPageBarState(title: title, items: items)
   }
 }

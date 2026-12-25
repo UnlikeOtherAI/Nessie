@@ -39,21 +39,47 @@ internal fun NewsletterPage(session: PageSession) {
     val title = (replacement ?: read.value)?.takeIf { id.isNotEmpty() }?.clientMarketingLabel()?.ifEmpty { null }
         ?: newsletterCopy(session, "home.title")
     val editing = parts.getOrNull(4) == "content"
-    val exit = remember(session.route.owner, path) { NewsletterExit() }
-    ClientMarketingScreen(session, title, newsletterCopy(session, "campaign.notFound"), actions, read,
-        keepDuringRefreshFailure = editing, onBack = { exit.back(session) }) {
-        val data = read.value ?: return@ClientMarketingScreen
-        when {
-            id.isEmpty() -> NewsletterHome(session, tab, data, actions)
-            editing -> key(path, edition) {
-                NewsletterContent(session, path, id, replacement ?: data, actions, exit, !read.loading && !read.failed) {
-                    replacement = it
-                    edition++
-                }
-            }
-            else -> NewsletterCampaign(session, path, id, data, actions)
+    // As on the web: every 4 seconds while something is going out, every 30 for figures still coming in.
+    val seconds = read.value?.let { newsletterInterval(id, tab, editing, it) } ?: 0
+    LaunchedEffect(path, tab, seconds) {
+        while (seconds > 0) {
+            kotlinx.coroutines.delay(seconds * 1_000L)
+            if (actions.busy == null) actions.refresh()
         }
     }
+    val exit = remember(session.route.owner, path) { NewsletterExit() }
+    // Another address reads its pictures again: a logo or a picture may have been put there in between.
+    val pictures = remember(session.route.owner, session.route.address, LocalGrantRevision.current) {
+        NewsletterPictures()
+    }
+    ClientMarketingScreen(session, title, newsletterCopy(session, "campaign.notFound"), actions, read,
+        keepDuringRefreshFailure = editing, onBack = { exit.back(session) }, bottomBar = exit.bar) {
+        val data = read.value ?: return@ClientMarketingScreen
+        val settled = !read.loading && !read.failed
+        CompositionLocalProvider(LocalNewsletterPictures provides pictures) {
+            when {
+                id.isEmpty() -> NewsletterHome(session, tab, data, actions)
+                editing -> key(path, edition) {
+                    NewsletterContent(session, path, id, replacement ?: data, actions, exit, settled) {
+                        replacement = it
+                        edition++
+                    }
+                }
+                else -> NewsletterCampaign(session, path, id, data, actions)
+            }
+        }
+    }
+}
+
+private fun newsletterInterval(id: String, tab: String, editing: Boolean, data: JSONObject): Int = when {
+    editing -> 0
+    id.isNotEmpty() -> when (data.text("status")) {
+        "sending" -> 4
+        "sent" -> 30
+        else -> 0
+    }
+    tab == "campaigns" -> if (data.rows("campaigns").any { it.text("status") == "sending" }) 4 else 30
+    else -> 0
 }
 
 @Composable
@@ -72,10 +98,13 @@ private fun NewsletterHome(session: PageSession, tab: String, data: JSONObject, 
             if (creating) FormCreate(session, signup = true, actions = actions)
             val forms = data.rows("forms")
             if (forms.isEmpty() && !creating) NessieEmptyState(newsletterCopy(session, "forms.firstTime.body"))
-            for (form in forms) ClientMarketingLink(form.clientMarketingLabel(), listOf(
-                form.text("title"), newsletterCopy(session, if (form.isNull("blocked")) "forms.status.open" else "forms.status.blocked"),
-            ).filter(String::isNotBlank).joinToString(" · ")) {
-                session.open("$newsletterHome/forms/${segment(form.id)}")
+            val lists = readPage("newsletter-form-lists", actions.version) {
+                session.get("$clientMarketingApi/contact-lists").rows("lists")
+            }
+            // Newest first, as the web lists them.
+            val newest = forms.sortedWith(compareByDescending<JSONObject> { it.text("createdAt") }.thenBy { it.id })
+            NessieSection {
+                for (form in newest) key(form.id) { NewsletterSignupFormRow(session, form, lists.value) }
             }
         }
         else -> {
@@ -89,14 +118,22 @@ private fun NewsletterHome(session: PageSession, tab: String, data: JSONObject, 
             val campaigns = data.rows("campaigns")
             if (creating) NewsletterCreate(session, campaigns, actions)
             ClientMarketingField(newsletterCopy(session, "home.search"), query, { query = it })
+            fun matches(row: JSONObject, wanted: String): Boolean {
+                val status = row.text("status")
+                return wanted == "all" || status == wanted || (wanted == "sent" && status == "sending")
+            }
+            val integer = java.text.NumberFormat.getIntegerInstance(session.copy.locale)
             ClientMarketingChoice(newsletterCopy(session, "home.filterLabel"), filter,
-                statuses.map {
-                    it to newsletterCopy(session, "home.filters.$it")
+                statuses.map { wanted ->
+                    wanted to newsletterCopy(session, "home.filters.$wanted") +
+                        " (" + integer.format(campaigns.count { matches(it, wanted) }) + ")"
                 }) { filter = it }
+            val lists = readPage("newsletter-home-lists", actions.version) {
+                session.get("$clientMarketingApi/contact-lists").rows("lists")
+            }
             val needle = query.trim()
             val shown = campaigns.filter {
-                val status = it.text("status")
-                (filter == "all" || status == filter || (filter == "sent" && status == "sending")) &&
+                matches(it, filter) &&
                     (it.clientMarketingLabel().contains(needle, true) || it.text("subject").contains(needle, true))
             }.sortedWith(compareByDescending<JSONObject> {
                 it.text("sentAt").ifEmpty { it.text("scheduledFor") }.ifEmpty { it.text("updatedAt") }
@@ -104,11 +141,7 @@ private fun NewsletterHome(session: PageSession, tab: String, data: JSONObject, 
             if (shown.isEmpty()) NessieEmptyState(newsletterCopy(session,
                 if (campaigns.isEmpty()) "home.firstTime.body" else "home.noMatch"))
             NessieSection {
-                for (row in shown) ClientMarketingLink(row.clientMarketingLabel(),
-                    listOf(newsletterCopy(session, "status." + row.text("status")), row.text("subject"))
-                        .filter(String::isNotBlank).joinToString(" · ")) {
-                    session.open("$newsletterHome/campaigns/${segment(row.id)}")
-                }
+                for (row in shown) key(row.id) { NewsletterCampaignRow(session, row, lists.value) }
             }
         }
     }
@@ -138,7 +171,7 @@ private fun NewsletterCreate(session: PageSession, campaigns: List<JSONObject>, 
         val selected = start
         val name = title.trim()
         val listId = list.ifEmpty { null }
-        actions.submit("create", newsletterCopy(session, "errors.notSaved")) {
+        actions.newsletter(session, "create") {
             val rendered = selected.materialize(session)
             val source = if (rendered.has("document"))
                 clientMarketingBody("kind" to "content", "content" to rendered.getJSONObject("document")) else rendered
@@ -154,7 +187,7 @@ private fun NewsletterCreate(session: PageSession, campaigns: List<JSONObject>, 
                 catch (_: Exception) {
                     // The campaign exists. Open it so retrying the edit cannot create another one.
                     session.open("$newsletterHome/campaigns/${segment(result.id)}/content")
-                    return@submit
+                    return@newsletter
                 }
             }
             session.open("$newsletterHome/campaigns/${segment(result.id)}")
@@ -179,13 +212,22 @@ internal fun NewsletterSavedField(
 @Composable
 private fun NewsletterSettings(session: PageSession, data: JSONObject, actions: PageActions) {
     fun save(field: String, value: Any?) {
-        actions.submit(field, newsletterCopy(session, "errors.notSaved")) {
+        actions.newsletter(session, field) {
             session.exchange("$newsletterApi/settings", "PUT", clientMarketingBody(field to value))
             actions.refresh()
         }
     }
     NewsletterTeamOptions(session, data, actions, ::save)
-    ClientMarketingLink(newsletterCopy(session, "settings.sending.from")) { session.open("/admin/email-addresses") }
+    val senders = readPage("newsletter-sending", actions.version) {
+        session.get("$newsletterApi/senders").rows("senders")
+    }
+    val addresses = senders.value?.let { rows ->
+        if (rows.isEmpty()) newsletterCopy(session, "settings.sending.noAddresses")
+        else rows.joinToString(" · ") { it.text("address") }
+    }
+    ClientMarketingLink(newsletterCopy(session, "settings.sending.from"), addresses) {
+        session.open("/admin/email-addresses")
+    }
     NewsletterSavedField(session, "settings.sending.address", data.text("postalAddress"), 500, actions) {
         save("postalAddress", it)
     }
@@ -195,7 +237,7 @@ private fun NewsletterSettings(session: PageSession, data: JSONObject, actions: 
         onRetry = actions::refresh)
     if (alert != null) {
         fun update(field: String, value: String?) {
-            actions.submit(field, newsletterCopy(session, "errors.notSaved")) {
+            actions.newsletter(session, field) {
                 session.exchange("$newsletterApi/subscriber-alerts", "PATCH", clientMarketingBody(
                     "agentId" to alert.opt("agentId"), "channel" to alert.text("channel"),
                     "cadence" to alert.text("cadence"), "timezone" to java.util.TimeZone.getDefault().id,
@@ -229,6 +271,8 @@ private fun NewsletterSettings(session: PageSession, data: JSONObject, actions: 
                 listOf("immediate", "daily", "weekly").map { it to newsletterCopy(session, prefix + it) }) {
                 update("cadence", it)
             }
+            val window = if (alert.text("channel") == "email") "deliveryWindow" else "notificationWindow"
+            PageNote(newsletterCopy(session, prefix + window, "timezone" to alert.text("timezone")))
         }
     }
     val agents = readPage("newsletter-agents", actions.version) {
@@ -250,7 +294,7 @@ private fun NewsletterSettings(session: PageSession, data: JSONObject, actions: 
         val inherited = newsletterCopy(session, "settings.followUp.sameAsDefault", "name" to fallback)
         for ((id, title) in lists.value.orEmpty().clientMarketingOptions()) key(id) {
             ClientMarketingChoice(title, followUp.obj("byList").text(id), listOf("" to inherited) + choices) { agent ->
-                actions.submit("list-agent", newsletterCopy(session, "errors.notSaved")) {
+                actions.newsletter(session, "list-agent") {
                     session.exchange("$newsletterApi/settings/list-agents/${segment(id)}", "PUT",
                         clientMarketingBody("agentId" to agent.ifEmpty { null }))
                     actions.refresh()

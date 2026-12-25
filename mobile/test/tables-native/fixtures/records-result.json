@@ -1,0 +1,78 @@
+{
+  "mode": "records",
+  "rows": [
+    {
+      "id": "3f1c9d2e-1b4a-4f0e-9c2d-8a7b6c5d4e49",
+      "version": 3,
+      "values": {
+        "name": "U Fleků",
+        "email": "a@b.cz",
+        "spend": "12.50",
+        "done": true,
+        "city": "prague"
+      }
+    },
+    {
+      "id": "r1",
+      "version": 1,
+      "values": {
+        "name": "Grounded",
+        "email": null,
+        "spend": null,
+        "done": false,
+        "city": null
+      }
+    },
+    {
+      "id": "3f1c9d2e-1b4a-4f0e-9c2d-8a7b6c5d4e4a",
+      "version": 2,
+      "values": {
+        "name": "The Falcon",
+        "email": "falcon@example.com",
+        "spend": "1400",
+        "done": false,
+        "city": "york"
+      }
+    }
+  ],
+  "total": 4340,
+  "cursor": "eyJpZCI6InIxIn0",
+  "anchor": "2026-11-24T10:00:00.000Z",
+  "columns": [
+    {
+      "key": "name",
+      "name": "Name",
+      "kind": "text",
+      "source": "column",
+      "columnId": "0f8fad5b-d9cb-469f-a165-70867728950f"
+    },
+    {
+      "key": "email",
+      "name": "Email",
+      "kind": "text",
+      "source": "column",
+      "columnId": "0f8fad5b-d9cb-469f-a165-708677289510"
+    },
+    {
+      "key": "spend",
+      "name": "Spend",
+      "kind": "decimal",
+      "source": "column",
+      "columnId": "0f8fad5b-d9cb-469f-a165-708677289511"
+    },
+    {
+      "key": "done",
+      "name": "Done",
+      "kind": "boolean",
+      "source": "column",
+      "columnId": "0f8fad5b-d9cb-469f-a165-708677289512"
+    },
+    {
+      "key": "city",
+      "name": "City",
+      "kind": "enum",
+      "source": "column",
+      "columnId": "0f8fad5b-d9cb-469f-a165-708677289513"
+    }
+  ]
+}

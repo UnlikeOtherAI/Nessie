@@ -247,9 +247,10 @@
   "where": {
     "title": "Unde îl găsiți",
     "items": [
-      "Pe computer, deschideți <strong>Clients</strong> pentru a vedea <strong>Dashboard</strong>. Pe iPhone, atingeți <strong>Clients</strong> în bara de file sau în <strong>More</strong>, apoi alegeți o pagină din meniu. Dacă nu ai primit confirmarea unui răspuns pe Android, redeschide conversația și verifică livrarea înainte de a-l retrimite.",
-      "Pe Android, Nessie îți reînnoiește automat sesiunea. Dacă apare opțiunea de a încerca din nou, atinge-o pentru a reîncărca pagina. Dacă nu primești confirmarea că întâlnirea a fost creată, verifică-ți calendarul înainte de a retrimite invitațiile. Poți schimba dimensiunea fontului sau a elementelor de pe ecran în setările Android fără să închizi ciorna.",
-      "Deschideți <strong>Calendars</strong>, chiar deasupra secțiunii <strong>Outbox</strong>. Secțiunea este restrânsă implicit și reține alegerea dvs. pe acest dispozitiv. Pe Android, numele calendarului sau al contului selectat apare deasupra butonului pentru afișarea tuturor calendarelor. Calendarul partajat afișează participanții. Afișează tot restabilește filtrul de persoane.",
+      "Pe computer, deschideți <strong>Clients</strong> pentru a vedea <strong>Dashboard</strong>. În aplicațiile pentru telefon, atingeți <strong>Clients</strong> în bara de file sau sub <strong>More</strong>, apoi alegeți o pagină din meniu.",
+      "Dacă nu primești confirmarea că întâlnirea a fost creată, verifică-ți calendarul înainte de a retrimite invitațiile.",
+      "Deschideți <strong>Calendars</strong>, chiar deasupra secțiunii <strong>Outbox</strong>. Secțiunea este restrânsă implicit și reține alegerea dvs. pe acest dispozitiv. Calendarul partajat afișează participanții.",
+      "În aplicațiile pentru telefon, atingeți cele trei puncte de lângă o cutie poștală din meniul clienților pentru a-i deschide setările. Sub calendar, o listă explică ce înseamnă fiecare culoare.",
       "Meniul Clienți are <strong>Căsuța de intrare</strong> cu <strong>Toate</strong>, <strong>Ale mele</strong> și <strong>Neatribuit</strong>, apoi câte un rând pentru fiecare canal sub <strong>Conturi</strong> și câte unul pentru fiecare etapă sub <strong>Ciclu de viață</strong>. Canalele dvs. personale sunt marcate cu <strong>Doar dvs.</strong>, iar semnul + de lângă <strong>Căsuța de intrare</strong> deschide <strong>Adăugați canal</strong>.",
       "<strong>Sarcini</strong>, în partea de sus a meniului, listează urmăririle pe care trebuie să le facă echipa dvs.",
       "Setările pentru întreaga echipă se află sub <strong>Admin</strong> › <strong>Clienți</strong>: <strong>Canale</strong>, <strong>Răspunsuri salvate</strong> și <strong>Limbi și traducere</strong>."
@@ -260,7 +261,7 @@
     "text": [
       "În secțiunea Ciclu de viață a căsuței de ieșire, alege „Încă netrimise” pentru a vedea mesajele care așteaptă verificarea, sunt programate sau au fost returnate agentului.",
       "În Clienți, deschide ciclul de viață din căsuța de ieșire sau de intrare. Apar doar etapele cu mesaje. După confirmarea primei trimiteri, mesajul rămâne în căsuța de ieșire ca un contact rece. Răspunsul clientului mută întreaga conversație în căsuța de intrare. Acolo poți pregăti următorul mesaj pentru verificare în căsuța de ieșire, în etapa curentă.",
-      "Istoricul de sub ciornă sau de sub mesajul trimis arată versiunile anterioare. Dacă agentul a rescris mesajul, aici apare și ultima notă cu modificările solicitate. Administratorii echipei editează etapele și instrucțiunile în Administrare › Clienți › Fișe clienți › Ciclu de vânzare. Jev folosește instrucțiunile pentru a clasifica fiecare relație."
+      "Istoricul de sub ciornă sau de sub mesajul trimis arată versiunile anterioare. Dacă agentul a rescris mesajul, aici apare și ultima notă cu modificările solicitate. Administratorii echipei editează etapele și instrucțiunile în Administrare › Clienți › Fișe clienți › Ciclu de vânzare. Jev folosește instrucțiunile pentru a clasifica fiecare relație. Puteți corecta și dvs. o etapă: deschideți detaliile clientului din conversație și alegeți alta la Ciclu de vânzare."
     ]
   },
   "before": {
@@ -289,8 +290,7 @@
     "after": [
       "Un mesaj care nu cere răspuns, precum un mulțumesc, poate fi marcat cu <strong>Nu este nevoie de răspuns</strong> din meniul său, astfel încât conversația nu mai este numărată ca așteptând.",
       "Un prim mesaj trimis din <strong>Cutia de ieșire</strong> așteaptă în <strong>Cutia de ieșire</strong> › <strong>Trimis</strong>; când clientul răspunde, conversația apare în <strong>Căsuța de intrare</strong>.",
-      "Dacă gestionezi conversația și un atașament nu se încarcă, încearcă din nou din meniul mesajului.",
-      "Pe Android, Nessie reține pentru fiecare echipă ordinea de sortare a mesajelor primite și căsuțele de e-mail extinse în Canale."
+      "Dacă gestionezi conversația și un atașament nu se încarcă, încearcă din nou din meniul mesajului."
     ],
     "figure": {
       "alt": "O conversație de Facebook în căsuța Clienți după Preia, cu Reia răspunsurile automate deasupra mesajelor și caseta de răspuns dedesubt.",
@@ -348,14 +348,14 @@
     "title": "Scrieți un e-mail",
     "text": [
       "Folosiți <strong>Inserare</strong> în <strong>Clienți</strong> › <strong>E-mail nou</strong>, o ciornă de e-mail din <strong>Cutia de ieșire</strong>, un e-mail deschis cu <strong>Redactează cu AI</strong> sau când compuneți în <strong>Mesaje primite</strong> dintr-o căsuță conectată.",
-      "În aplicația de e-mail pe Android, deschide filtrele de căutare pentru a găsi mesaje după expeditor, destinatar, subiect sau dată. Poți introduce tot subiectul, inclusiv spațiile.",
+      "În aplicațiile pentru telefon, deschideți filtrele de căutare din Mail pentru a găsi mesaje după expeditor, destinatar, subiect sau dată. Poți introduce tot subiectul, inclusiv spațiile.",
       "Glisează pe un e-mail din listă pentru a-l marca drept citit sau necitit, a-l arhiva sau a vedea mai multe acțiuni.",
-      "Pe Android, selectează conversații de pe mai multe pagini și alege o acțiune pentru toate. Dacă pierzi accesul la o căsuță poștală, deschide setările acesteia din Poștă. Dacă acțiunea reușește doar parțial, repet-o doar pentru conversațiile care au rămas selectate. Aplicația de e-mail verifică sursa înainte să redeschidă o ciornă. Dacă verificarea eșuează, încearcă din nou.",
-      "Pe Android, selectați textul dintr-un e-mail formatat și atingeți un buton de formatare. Atingeți un atașament pentru a previzualiza un PDF, o imagine sau textul unui document Office. Pe o tabletă cu ecran lat, mesajul se deschide lângă listă.",
+      "În aplicațiile pentru telefon puteți selecta mai multe fire și alege o acțiune pentru toate. Dacă pierzi accesul la o căsuță poștală, deschide setările acesteia din Poștă. Dacă acțiunea reușește doar parțial, repet-o doar pentru conversațiile care au rămas selectate. Aplicația de e-mail verifică sursa înainte să redeschidă o ciornă. Dacă verificarea eșuează, încearcă din nou.",
+      "Atingeți un atașament pentru a previzualiza un PDF, o imagine sau textul unui document Office. Pe o tabletă cu ecran lat, mesajul se deschide lângă listă.",
       "Într-o conversație prin e-mail, deschide Mai multe pentru a distribui un link pe un canal, a întreba un agent sau a crea un tichet de proiect. Poți trimite un atașament compatibil și la Finanțe. Verifică cine poate vedea ce copiezi din căsuța poștală privată."
     ],
     "steps": [
-      "Scrieți mesajul. Bara de instrumente adaugă aldine, cursive, titluri, liste, citate și linkuri.",
+      "Scrieți mesajul. Bara de instrumente adaugă aldine, cursive, titluri, liste, citate și linkuri. În aplicațiile pentru telefon, atingeți <strong>Text simplu</strong> ca să trimiteți e-mailul fără formatare, exact așa cum l-ați scris.",
       "Pentru o imagine, alegeți <strong>Inserare</strong> › <strong>Imagine</strong>, apoi <strong>Acest computer</strong> sau <strong>Documente</strong>. Selectați imaginea inserată ca să folosiți <strong>Adaugă link</strong> sau <strong>Descrieți imaginea</strong>.",
       "Pentru un videoclip, alegeți <strong>Inserare</strong> › <strong>Video</strong>, apoi <strong>Lipiți un link</strong> sau <strong>Documente</strong>. Dacă Nessie nu poate obține un cadru, alegeți o imagine. Destinatarul apasă butonul de redare de pe imagine ca să deschidă videoclipul.",
       "Pentru un document, alegeți <strong>Inserare</strong> › <strong>Document</strong> și selectați-l din <strong>Documente</strong>. E-mailul afișează un card pe care destinatarul îl poate deschide.",

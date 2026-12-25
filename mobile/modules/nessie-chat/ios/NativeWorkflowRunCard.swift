@@ -51,7 +51,7 @@ struct NativeWorkflowRunCard: View {
         try await api.get("/api/v1/workflows/workflow-runs/" + card.runID + "/retry", "POST", [:])
         retried = true
       } catch {
-        problem = NativeOutcomeCard.failure(error, L("Could not retry the run"))
+        problem = L("Could not retry the run")
       }
     }
   }

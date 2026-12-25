@@ -473,7 +473,6 @@ const AuthenticatedAdminShellLayout = ({ adminHost }: NativeAdminHost) => {
                     onCreateMessage={shell.navigateToNewConversation}
                     onCreateProject={me?.context.standing === 'guest' ? undefined : shell.openCreateProject}
                     onCreateTicket={shell.canCreateTicket ? shell.openCreateTicket : undefined}
-                    offersWebsite={me?.context.standing !== 'guest'}
                   />
                 ) : null}
                 {searchAllowed && nativeShell && navigationLayout === 'split' && <NativeSearchOverlay />}

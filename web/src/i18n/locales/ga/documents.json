@@ -265,17 +265,26 @@
     "phone": {
       "title": "Ar do ghuthán",
       "text": [
-        "Oibríonn Doiciméid mar an gcéanna ar ghuthán. Osclaíonn fillteáin ceann amháin ag an am; cuireann <strong>Nua</strong> → <strong>Uaslódáil…</strong> grianghraif agus comhaid ón nguthán leis an bhfillteán ina bhfuil tú, agus seolann <strong>Roinn nasc</strong> doiciméad tríd painéal roinnte an ghutháin."
+        "Tá a scáileáin Doiciméad féin ag na haipeanna fóin. Osclaítear fillteáin ceann ar cheann."
+      ],
+      "items": [
+        "Úsáid an cnaipe + le haghaidh doiciméid nua. Cruthaíonn an roghchlár fillteáin, scarbhileoga, táblaí agus sreangfhrámaí, iompórtálann sé scarbhileog agus uaslódálann sé comhaid.",
+        "Tapáil líne chun scríobh inti. Formáidíonn na cnaipí os a cionn na focail a roghnaíonn tú, nó an chéad rud eile a chlóscríobhann tú. Is féidir doiciméid a fhoilsiú agus leaganacha a ainmniú. Fanann focail nár sábháladh ar an bhfón. Osclaítear doiciméad a bhfuil ábhar ann nach féidir leis an aip a chur in eagar le hamharc amháin.",
+        "Is féidir scarbhileoga a chruthú, a iompórtáil agus a chur in eagar sna haipeanna. Féach <spreadsheets>Spreadsheets</spreadsheets>.",
+        "Is féidir comhaid téacs a chur in eagar. Seinntear fuaim agus físeán ar leathanach an chomhaid féin. Osclaítear comhaid PDF agus pictiúir in amharcóir an fhóin. Tá <strong>Preview</strong> agus <strong>Code</strong> ag comhad HTML, agus sábháiltear uaidh féin a n-athraíonn tú in Code. Tarraingíonn an aip féin an leathanach agus ní ritheann sí a scripteanna riamh, mar sin d’fhéadfadh cuma éagsúil a bheith air i mbrabhsálaí; brúigh <strong>Download</strong> chun an comhad a shábháil agus é a oscailt ansin. Tarraingítear comhaid SVG freisin, agus osclaítear sreangfhrámaí agus a leathanaigh agus a naisc ag obair. Tapáil comhad SVG chun súmáil isteach air.",
+        "Osclaíonn <strong>Edit with agent</strong> ar shreangfhráma nó ar chomhad HTML comhrá le gníomhaire ar féidir leis é a athrú. Is príobháideach duit an comhrá. Feiceann gach duine atá in ann an comhad a oscailt a bhfuil sábháilte.",
+        "Chun nóta a chur leis, coinnigh do mhéar síos chun focail a roghnú in alt, ansin tapáil <strong>Cuir nóta leis</strong>. Tapáil sliocht marcáilte chun a nóta a léamh agus freagra a thabhairt. Má théann an roghnúchán thar bhriseadh líne, glacann an nóta na focail roimhe. Ní féidir focail i mbloc cóid a roghnú le haghaidh nóta.",
+        "Taispeánann <strong>Stair na leaganacha</strong> téacs amháin in ionad dhá cholún. Bíonn comhartha lúide ar fhocail a baineadh agus líne tríothu. Bíonn comhartha móide ar fhocail a cuireadh leis agus líne fúthu."
       ]
     },
     "download": {
       "title": "Íoslódáil comhad chuig do ghléas",
       "steps": [
         "Oscail comhad uaslódáilte ó <strong>Docs</strong> nó <strong>Docs</strong> tionscadail, ansin brúigh <strong>Download</strong>. Is féidir leat <strong>Download</strong> a roghnú ó roghchlár shraith an chomhaid freisin.",
-        "San aip Android, roghnaigh fillteán ceann scríbe. In aip iPhone nó iPad, roghnaigh <strong>Save to Files</strong> sa bhileog chomhroinnte. I mbrabhsálaí, téann an comhad trí íoslódálacha do bhrabhsálaí."
+        "Sna haipeanna fóin osclaítear an roghchlár comhroinnte, áit a roghnaíonn tú cá sábhálfar nó cá seolfar an comhad. I mbrabhsálaí, téann an comhad trí íoslódálacha do bhrabhsálaí."
       ],
       "after": [
-        "Má iarrann an aip ort nuashonrú a dhéanamh le haghaidh íoslódálacha, suiteáil an nuashonrú nó oscail Nessie i do bhrabhsálaí. Maidir le comhaid os cionn 64 MiB, úsáid an brabhsálaí."
+        "Íoslódálann na haipeanna fóin suas le 60 MiB ag an am. Le haghaidh tuilleadh, úsáid brabhsálaí."
       ]
     },
     "project": {

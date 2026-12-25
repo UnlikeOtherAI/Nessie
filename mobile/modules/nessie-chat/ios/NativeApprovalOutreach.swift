@@ -43,7 +43,7 @@ struct NativeOutreachApproval: View {
         }
         phase = .reading(looked: read.looked, total: read.total)
       } catch {
-        if !Task.isCancelled { phase = .failed(error.localizedDescription) }
+        if !Task.isCancelled { phase = .failed(reachRefusal(error, L("The batch could not be reviewed."))) }
         return
       }
       do { try await Task.sleep(nanoseconds: 250_000_000) } catch { return }
@@ -58,7 +58,6 @@ struct NativeOutreachApproval: View {
         if !env.active || reviewed != nil { openBatch(batch) }
       } else {
         Text(L("This request could not be read.")).font(.caption).foregroundStyle(palette.danger)
-        NativeCardHandoff(openInWeb: env.openInWeb)
       }
     }
     .task(id: env.id + "#\(attempt)#\(env.refusals)" + (env.active ? "#live" : "#closed")) {
@@ -82,7 +81,6 @@ struct NativeOutreachApproval: View {
       Text(message).font(.caption).foregroundStyle(palette.danger)
       HStack {
         NativeCardButton(title: L("Try again")) { attempt += 1 }
-        NativeCardHandoff(openInWeb: env.openInWeb)
       }
     case .ready(let review):
       if let preview = review.preview {

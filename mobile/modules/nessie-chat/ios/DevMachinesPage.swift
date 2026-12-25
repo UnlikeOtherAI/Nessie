@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 
 /// The machines the team develops on. Capacity answers "where can work go now": team
@@ -7,6 +8,9 @@ struct DevMachinesPage: View {
   let api: ChatAPI
   let navigate: (String) -> Void
   @State private var revision = 0
+  @State private var online: [String: Bool] = [:]
+  /// Each build machine as the build report has it; empty when the report cannot be read.
+  @State private var workers: [ChatValue] = []
 
   private static let groups = ["team", "own", "shared"]
 
@@ -32,7 +36,8 @@ struct DevMachinesPage: View {
         .listRowInsets(EdgeInsets())
       }
       DevRead(
-        api: api, path: "/api/v1/executors/dev/machines", loadingKey: "machines.loading", errorKey: "machines.loadError",
+        api: api, path: "/api/v1/executors/dev/machines", loadingKey: "machines.loading",
+        errorKey: "machines.loadError",
         revision: revision
       ) { data in
         let machines = data["machines"].items
@@ -45,8 +50,11 @@ struct DevMachinesPage: View {
               Section {
                 if rows.isEmpty { Text(devText("machines.group.team.none")) }
                 ForEach(rows, id: \.self) { machine in
-                  DevLinkRow { navigate(DevRoute.machine(machine.id)) } label: { DevMachineRow(machine: machine) }
-                    .accessibilityIdentifier("nessie.native.dev.machine")
+                  DevLinkRow { navigate(DevRoute.machine(machine.id)) } label: {
+                    DevMachineRow(machine: machine, online: online[machine.id],
+                                  worker: workers.first { $0["executorId"].text == machine.id } ?? .null)
+                  }
+                  .accessibilityIdentifier("nessie.native.dev.machine")
                 }
               } header: {
                 Text(devText("machines.group." + name + ".title"))
@@ -55,13 +63,44 @@ struct DevMachinesPage: View {
               }
             }
           }
+          DevOtherBuildMachines(workers: workers.filter { $0["executorId"].text.isEmpty })
           DevEnvironmentsSection(api: api, machines: machines, navigate: navigate)
-          DevLoadDemand(api: api, machines: machines.map(\.id)).listRowBackground(Color.clear)
+          DevLoadDemand(api: api, machines: machines.map(\.id)) { online[$0] = $1 }
+            .listRowBackground(Color.clear)
+            .task(id: revision) { await readBuilds() }
         }
       }
     }
     .refreshable { revision += 1 }
     .navigationTitle(devText("machines.title"))
+  }
+
+  private func readBuilds() async {
+    while !Task.isCancelled && api.isActive {
+      let report = try? await api.get(devRoot + "/builds")
+      guard !Task.isCancelled else { return }
+      workers = report?["workers"].items ?? []
+      try? await Task.sleep(for: .seconds(10))
+    }
+  }
+}
+
+/// Build machines that run no computer of Dev's.
+private struct DevOtherBuildMachines: View {
+  let workers: [ChatValue]
+
+  var body: some View {
+    if !workers.isEmpty {
+      Section {
+        ForEach(workers, id: \.id) { worker in
+          NessieListRow(worker["label"].text, subtitle: DevBuildWords.worker(worker), subtitleLines: 3)
+        }
+      } header: {
+        Text(devText("build.other"))
+      } footer: {
+        Text(devText("build.unlinked"))
+      }
+    }
   }
 }
 
@@ -70,11 +109,26 @@ struct DevMachinesPage: View {
 private struct DevMachineRow: View {
   @EnvironmentObject private var palette: ChatPalette
   let machine: ChatValue
+  let online: Bool?
+  let worker: ChatValue
+
+  private var presence: String {
+    online.map { devText($0 ? "computersHome.presence.online.label" : "computersHome.presence.offline.label") } ?? ""
+  }
+
+  /// The system's own mark, green while the computer is online.
+  @ViewBuilder private var system: some View {
+    let tint = online == true ? palette.color("success", default: Color(uiColor: .systemGreen)) : palette.textMuted
+    if let mark = systemMark(machine["os"].text) {
+      NessieBrandMark(mark, tint: tint)
+    } else {
+      Image(systemName: "desktopcomputer").foregroundStyle(tint)
+    }
+  }
 
   var body: some View {
     HStack(alignment: .top, spacing: 12) {
-      Image(systemName: DevWords.osSymbol(machine["os"].text))
-        .foregroundStyle(palette.textMuted).frame(width: 24).padding(.top, 2).accessibilityHidden(true)
+      system.frame(width: 24).padding(.top, 2).accessibilityHidden(true)
       VStack(alignment: .leading, spacing: 4) {
         Text(machine["label"].text).font(.headline).fixedSize(horizontal: false, vertical: true)
         if machine["pause"] != .null { DevPill(text: devText("pauseAll.pill"), tone: .warning) }
@@ -82,11 +136,25 @@ private struct DevMachineRow: View {
           + DevWords.availability(machine["now"]["sessions"], open: devText("machines.takingWork")))
           .font(.caption).foregroundStyle(palette.textMuted)
         Text(DevWords.load(machine)).font(.caption).foregroundStyle(palette.textMuted)
+        Text(devDetails(devText("build.provider"), DevBuildWords.worker(worker)))
+          .font(.caption).foregroundStyle(palette.textMuted)
+        Text(devText("title") + " · "
+          + DevWords.availability(machine["now"]["builds"], open: devText("machines.buildsOpen")))
+          .font(.caption).foregroundStyle(palette.textMuted)
+        if !presence.isEmpty { DevPill(text: presence, tone: online == true ? .success : .muted) }
       }
     }
     .padding(.vertical, 2)
     .accessibilityElement(children: .combine)
   }
+}
+
+/// Two unregistered connections may carry one name: number them, so no two banners read alike.
+private func devEnvironmentName(_ app: ChatValue, among all: [ChatValue]) -> String {
+  let label = app["label"].text
+  let same = all.filter { $0["label"].text == label }
+  guard same.count > 1, let index = same.firstIndex(of: app) else { return label }
+  return label + " (#" + String(index + 1) + ")"
 }
 
 /// T3 Code on each developer's machine, as Dev knows it: whether it answers, which
@@ -114,9 +182,11 @@ private struct DevEnvironmentsSection: View {
         let unregistered = data["unregistered"].items
         ForEach(unregistered, id: \.self) { app in
           VStack(alignment: .leading, spacing: 8) {
-            Text(devText("t3.unregistered", ["name": app["label"].text])).fixedSize(horizontal: false, vertical: true)
+            Text(devText("t3.unregistered", ["name": devEnvironmentName(app, among: unregistered)]))
+              .fixedSize(horizontal: false, vertical: true)
             Button(devText("t3.useForDev")) {
-              write("/api/v1/executors/dev/environments", "POST", ["instanceId": app["instanceId"].text, "machineId": NSNull()])
+              write("/api/v1/executors/dev/environments", "POST",
+                    ["instanceId": app["instanceId"].text, "machineId": NSNull()])
             }
             .buttonStyle(.bordered).disabled(pending)
           }
@@ -126,7 +196,7 @@ private struct DevEnvironmentsSection: View {
         if rows.isEmpty && unregistered.isEmpty { Text(devText("t3.none")) }
         ForEach(rows, id: \.self) { row in environment(row, own: own) }
       }
-      Button(devText("t3.connect")) { navigate("/admin/apps?app=t3-code") }
+      Button(devText("t3.connect")) { navigate("/settings/apps/t3-code") }
     } header: {
       Text(devText("t3.title"))
     } footer: {
@@ -152,7 +222,10 @@ private struct DevEnvironmentsSection: View {
       if row["viewerOwns"].yes {
         Picker(devText("t3.columns.runsOn"), selection: Binding(
           get: { row["machineId"].text },
-          set: { write("/api/v1/executors/dev/environments/" + ClientsLink.segment(row.id), "PATCH", ["machineId": $0.isEmpty ? NSNull() : $0]) }
+          set: {
+            write("/api/v1/executors/dev/environments/" + ClientsLink.segment(row.id), "PATCH",
+                  ["machineId": $0.isEmpty ? NSNull() : $0])
+          }
         )) {
           Text(devText("t3.notSet")).tag("")
           ForEach(own, id: \.self) { Text($0["label"].text).tag($0.id) }

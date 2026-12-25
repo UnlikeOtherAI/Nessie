@@ -8,24 +8,6 @@
     "admin": "Verwaltung",
     "search": "Suche"
   },
-  "toolbar": {
-    "back": "Zurück",
-    "forward": "Vorwärts",
-    "recentChannels": "Zuletzt verwendete Kanäle",
-    "helpAndFeedback": "Hilfe und Feedback",
-    "moreActions": "Weitere Aktionen",
-    "moreNavigationControls": "Weitere Navigationsoptionen",
-    "cancel": "Abbrechen"
-  },
-  "account": {
-    "menu": "Kontomenü",
-    "switchTeam": "Team wechseln",
-    "team": "Team"
-  },
-  "focus": {
-    "turnOn": "Fokusmodus einschalten",
-    "turnOff": "Fokusmodus ausschalten"
-  },
   "creation": {
     "openMenu": "Erstellungsmenü öffnen",
     "closeMenu": "Erstellungsmenü schließen",
@@ -37,9 +19,6 @@
     "channel": "Kanal",
     "channelDescription": "Teamgespräch starten",
     "createChannel": "Kanal erstellen",
-    "website": "Website",
-    "websiteDescription": "Zweck beschreiben und beim Entstehen zusehen",
-    "createWebsite": "Website erstellen",
     "agent": "Agent",
     "agentDescription": "Neuen Agenten entwerfen",
     "createAgent": "Agenten erstellen",
@@ -53,15 +32,5 @@
     "skip": "Diese Version überspringen",
     "remindTomorrow": "Morgen erinnern",
     "update": "Aktualisieren"
-  },
-  "connection": {
-    "title": "{app} ist nicht erreichbar",
-    "description": "Prüfe deine Verbindung oder versuche es in einer Minute erneut.",
-    "retry": "Erneut versuchen",
-    "retrying": "Verbindung wird hergestellt…"
-  },
-  "recovery": {
-    "title": "Nessie konnte nicht geladen werden.",
-    "retry": "Erneut versuchen"
   }
 }

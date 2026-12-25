@@ -6,7 +6,8 @@
       "items": [
         "Opnaðu <strong>Skjöl</strong> í stikunni til vinstri, farðu í möppu og opnaðu spreadsheet. Tákn þess er reitur með hnitaneti.",
         "Opnaðu <strong>Skjöl</strong> í verkefnavalmyndinni þegar þú ert í verkefni.",
-        "Stikan neðst í opnu spreadsheet sýnir aðgerðirnar: raða, sía, finna, <strong>Vista útgáfu</strong>, <strong>Saga</strong>, <strong>Flytja út</strong> og <strong>Heilskjár</strong>."
+        "Stikan neðst í opnu spreadsheet sýnir aðgerðirnar: raða, sía, finna, <strong>Vista útgáfu</strong>, <strong>Saga</strong>, <strong>Flytja út</strong> og <strong>Heilskjár</strong>.",
+        "Í forritunum fyrir iPhone, iPad og Android eru <strong>Afturkalla</strong>, <strong>Endurtaka</strong>, <strong>Snið</strong>, <strong>Reitir, línur og dálkar</strong>, <strong>Sía</strong>, <strong>Finna</strong> og <strong>Blöð</strong> á stikunni undir töflunni. <strong>Raða…</strong>, <strong>Flytja út töflureikni</strong>, <strong>Vista útgáfu</strong> og <strong>Upplýsingar og saga</strong> eru í valmyndinni efst til hægri."
       ]
     },
     "create": {
@@ -36,14 +37,16 @@
         "<strong>Raða.</strong> Veldu reitasvið og ýttu á <strong>Raða…</strong>. Raðaðu eftir einum eða fleiri dálkum og hakaðu við <strong>Gögnin eru með hausröð</strong> svo fyrirsagnir haldist efst.",
         "<strong>Sía.</strong> <strong>Sía</strong> bætir síu við hvern dálk. Síaðu eftir gildum sem þú merkir við eða skilyrði eins og <strong>Stærra en</strong> eða <strong>Texti inniheldur</strong>. Stikan fyrir ofan töfluna sýnir virkar síur; <strong>Hreinsa allt</strong> fjarlægir þær.",
         "<strong>Finna og skipta út.</strong> Leitaðu í þessu blaði, öllum blöðum eða reitasviði og veldu hvort hástafir skipti máli, hvort samsvörun nái til heilra reita, hvort leitað sé í formúlum eða hvort reglulegar segðir séu notaðar.",
-        "<strong>Heilskjár.</strong> Lætur töfluna fylla gluggann."
+        "<strong>Heilskjár.</strong> Lætur töfluna fylla gluggann.",
+        "<strong>Í síma eða spjaldtölvu.</strong> Í forritunum ýtirðu á reit til að velja hann og aftur til að breyta honum. Dragðu kringlóttu handföngin til að velja svið eða ýttu á haus til að velja heila línu eða dálk. Þegar þú skrifar formúlu setur snerting á reit vistfang hans inn. Til að breyta breidd dálks velurðu dálkinn og dregur handfangið á haus hans."
       ]
     },
     "together": {
       "title": "Vinna saman í honum",
       "text": [
         "Allir sem hafa töflureikninn opinn sjá breytingar hvers annars um leið og þær verða til og sjá hverjir eru í honum efst. Ef tengingin þín rofnar geturðu haldið áfram að skrifa. Nessie sendir breytingarnar í biðröðinni þegar þú ert aftur á netinu.",
-        "Ef einhver færir eða eyðir línum meðan breyting bíður reynir Nessie að beita henni á réttum stað. Ef það segir að ekki hafi verið hægt að beita breytingunni aftur skaltu athuga línurnar sem urðu fyrir áhrifum áður en þú slærð hana inn aftur."
+        "Ef einhver færir eða eyðir línum meðan breyting bíður reynir Nessie að beita henni á réttum stað. Ef það segir að ekki hafi verið hægt að beita breytingunni aftur skaltu athuga línurnar sem urðu fyrir áhrifum áður en þú slærð hana inn aftur.",
+        "Hafðu Nessie opið í forritunum þar til breytingar í bið hafa verið sendar: ef þú lokar því án nettengingar glatast þær. Nettengingu þarf til að bæta við, eyða eða færa línur, dálka og blöð, endurnefna eða afrita blað, raða, sía, leita og afrita reiti."
       ]
     },
     "versions": {
@@ -66,7 +69,7 @@
       ],
       "after": [
         "Í Excel-vinnubókinni haldast línur sem sía felur áfram faldar. Vinnubókin geymir ekki síureglurnar.",
-        "Í uppsettu símaforriti skaltu fylgja <downloads>sömu vistunarskrefum og fyrir annað Docs-niðurhal</downloads>."
+        "Í forritunum fyrir iPhone, iPad og Android er <strong>Flytja út töflureikni</strong> í valmyndinni efst til hægri í opnum töflureikni."
       ]
     },
     "agents": {
@@ -78,6 +81,7 @@
     "good": {
       "title": "Gott að vita",
       "items": [
+        "Í forritunum tekur <strong>Afturkalla</strong> til baka þínar eigin breytingar sem gerðar voru í forriti. Breytingar sem þú gerðir í vafra afturkallarðu þar eða í gegnum <strong>Saga</strong>.",
         "Sameinaðir reitir úr innfluttri skrá haldast í skránni en birtast ekki sameinaðir. Gagnastaðfesting, athugasemdir í reitum, gröf, myndir og snúningstöflur eru ekki studd enn.",
         "Spreadsheet fylgir aðgangi möppunnar sem það er í, eins og önnur skjöl. Sjá <documents>Hver sér hvað</documents>.",
         "Breyting á spreadsheet vekur ekki umboðsmann sem fylgist með breytingum í möppunni."

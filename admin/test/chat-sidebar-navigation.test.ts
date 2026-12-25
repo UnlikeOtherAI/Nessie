@@ -216,7 +216,6 @@ test('the new-message surface excludes the sender and keeps recipients available
 test('the compose route retains the channel team and hides mobile navigation chrome', () => {
   const router = readSource('../src/router.tsx')
   const shell = readSource('../src/layouts/AdminShellLayout.tsx')
-  const nativeShell = readSource('../../mobile/src/components/NativeShellFrame.tsx')
 
   assert.match(router, /path: '\/channels',\n        element: lazyElement\(ChannelsPage, 'feed'\)/)
   // Route-level code splitting (05-pages-routing.md F1): the compose screen
@@ -224,5 +223,4 @@ test('the compose route retains the channel team and hides mobile navigation chr
   // than a static import, so the element is no longer a bare JSX literal.
   assert.match(router, /path: 'new',\n            element: lazyElement\(ChannelConversationComposePage, 'list'\)/)
   assert.match(shell, /mobileLayout && !nativeShell && !isComposeRoute/)
-  assert.match(nativeShell, /isFullScreenTaskRoute\(currentPath, tablet\)/)
 })

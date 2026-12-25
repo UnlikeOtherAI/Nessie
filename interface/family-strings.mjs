@@ -1,13 +1,14 @@
 // Builds mobile/modules/nessie-chat/ios/Family.xcstrings from the family web section's own
-// wording, so the native family screens say exactly what the web pages say. Android reads the
-// same catalogue (android/page-copy.gradle). Run it after changing a family string the apps
-// show. `--check` fails when the catalogue is behind the web wording.
+// wording, so the native family screens say exactly what the web pages say, plus the few lines only
+// the apps say (family-native-strings.mjs). Android reads the same catalogue (android/page-copy.gradle).
+// Run it after changing a family string the apps show. `--check` fails when the catalogue is behind.
 //
 // Nessie Family is written in British English and Czech (docs/standards/family-shell.md).
 // Every other language the apps ship takes the British wording, as the web section does.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { NATIVE_ONLY } from './family-native-strings.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const WRITTEN = ['en-GB', 'cs']
@@ -38,19 +39,24 @@ for (const [key, values] of [...copies]) {
   }
 }
 
+const unit = value => ({ stringUnit: { state: 'translated', value } })
+const entry = localizations => ({ extractionState: 'manual', localizations })
 const strings = {}
 for (const key of [...copies.keys()].sort()) {
   const values = copies.get(key)
   const missing = WRITTEN.filter(locale => !values[locale]?.trim())
   if (missing.length) throw new Error(`${key} has no ${missing.join(', ')}`)
-  const unit = value => ({ stringUnit: { state: 'translated', value } })
-  strings[key] = {
-    extractionState: 'manual',
-    localizations: Object.fromEntries(LOCALES.map(locale => [locale, unit(values[locale] ?? values['en-GB'])])),
-  }
+  strings[key] = entry(Object.fromEntries(LOCALES.map(locale => [locale, unit(values[locale] ?? values['en-GB'])])))
+}
+for (const [key, values] of Object.entries(NATIVE_ONLY)) {
+  const missing = LOCALES.filter(locale => locale !== 'en-GB' && locale !== 'en-US' && !values[locale]?.trim())
+  if (missing.length) throw new Error(`${key} has no ${missing.join(', ')}`)
+  if (strings[key]) throw new Error(`${key} is both a web string and a native one`)
+  strings[key] = entry(Object.fromEntries(LOCALES.map(locale => [locale, unit(values[locale] ?? values.en)])))
 }
 const out = join(root, 'mobile/modules/nessie-chat/ios/Family.xcstrings')
-const source = JSON.stringify({ sourceLanguage: 'en', strings, version: '1.0' }, null, 2) + '\n'
+const sorted = Object.fromEntries(Object.keys(strings).sort().map(key => [key, strings[key]]))
+const source = JSON.stringify({ sourceLanguage: 'en', strings: sorted, version: '1.0' }, null, 2) + '\n'
 if (process.argv.includes('--check')) {
   let current = ''
   try { current = readFileSync(out, 'utf8').replace(/\r\n/g, '\n') } catch {}

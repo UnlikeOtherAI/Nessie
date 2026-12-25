@@ -1,0 +1,168 @@
+{
+  "headline": {
+    "work": "De bonnes choses peuvent se passer entre deux réunions.",
+    "family": "La maison, un peu mieux organisée."
+  },
+  "signIn": {
+    "getIn": "Entrer",
+    "signIn": "Se connecter",
+    "loadFailed": "Impossible de charger les options de connexion. Vérifiez votre connexion et réessayez.",
+    "retry": "Réessayer de charger les options",
+    "none": "Aucun fournisseur de connexion n’est configuré.",
+    "finishing": "Connexion en cours…",
+    "addTitle": "Ajouter un autre compte",
+    "addLede": "Connectez-vous avec un autre compte. Vous restez connecté en tant que {{email}} et pouvez passer de l’un à l’autre depuis le menu du compte.",
+    "accounts": "Connectés sur cet appareil",
+    "continueAs": "Continuer en tant que {{email}}",
+    "continueFailed": "{{email}} n’est plus connecté sur cet appareil. Reconnectez-vous.",
+    "ended": "Votre session est terminée. Reconnectez-vous pour continuer.",
+    "language": "Langue",
+    "documentation": "Documentation",
+    "local": "Développement local"
+  },
+  "reasons": {
+    "cancelled": "La connexion a été annulée.",
+    "expired": "La connexion a expiré. Réessayez.",
+    "unconfirmed": "La connexion n’a pas pu être confirmée. Réessayez.",
+    "failed": "La connexion n’a pas pu aboutir. Réessayez.",
+    "offline": "Vérifiez votre connexion, puis réessayez.",
+    "limited": "Trop de tentatives. Réessayez dans {{minutes}} min.",
+    "unavailable": "Le service de connexion n’a pas répondu. Réessayez dans un instant.",
+    "accessDenied": "L’accès à cette équipe n’a pas été accordé. Contactez l’administrateur de votre équipe.",
+    "accessUnavailable": "Impossible de vérifier l’accès à l’équipe pour le moment. Réessayez de vous connecter dans un instant.",
+    "accessUnverified": "Vous avez été déconnecté, car UnlikeOtherAI, le service avec lequel vous vous connectez, n’a pas pu confirmer votre accès à cette équipe. Reconnectez-vous pour continuer.",
+    "deactivated": "Votre accès à cette organisation a été désactivé. Demandez à l’un de ses propriétaires ou administrateurs de le réactiver, ou connectez-vous avec un autre compte.",
+    "membershipEnded": "UnlikeOtherAI, le service avec lequel vous vous connectez, ne vous compte plus parmi les membres de cette organisation. S’il s’agit d’une erreur, contactez l’un de ses propriétaires ou administrateurs, ou reconnectez-vous pour ouvrir une autre organisation.",
+    "credentials": "Adresse e-mail ou mot de passe incorrect.",
+    "accountLimit": "Déconnectez-vous d’un compte sur cet appareil pour en ajouter un autre.",
+    "accountConflict": "Cette connexion ne correspond pas au compte Nessie que nous avons pour vous. Contactez l’assistance pour qu’elle corrige le problème.",
+    "roleUnknown": "Nessie ne reconnaît pas votre rôle dans cette organisation. Demandez à un propriétaire ou un administrateur de le modifier.",
+    "providerGone": "La connexion UnlikeOtherAI n’est pas disponible sur cette installation.",
+    "otherTeam": "La session renouvelée n’a pas ouvert l’équipe demandée. Réessayez de changer d’équipe."
+  },
+  "entry": {
+    "needsBrowser": "Ouvrez le lien de connexion de votre organisation dans un navigateur web. Cette application ne peut pas encore terminer cette connexion.",
+    "openBrowser": "Continuer dans le navigateur",
+    "browserFailed": "Impossible d’ouvrir la connexion dans le navigateur. Réessayez.",
+    "brokenLink": "Ce lien de connexion à l’organisation n’est pas valide. Ouvrez un nouveau lien fourni par votre organisation.",
+    "unavailable": "Cette équipe est indisponible ou vos droits d’accès ont changé.",
+    "tryAgain": "Réessayer",
+    "opening": "Ouverture de {{name}}…",
+    "noTeam": {
+      "work": "Vous n’êtes encore dans aucune équipe",
+      "family": "Vous n’êtes encore dans aucune famille"
+    },
+    "noTeamDetail": "Acceptez une invitation, créez-en une ou connectez-vous avec un autre compte.",
+    "otherAccount": "Ajouter un autre compte",
+    "signOut": "Se déconnecter"
+  },
+  "invitations": {
+    "title": "Invitations",
+    "invitedBy": "Invitation de {{name}}",
+    "accept": "Accepter",
+    "decline": "Refuser",
+    "accepting": "Acceptation…",
+    "acceptFailed": "Impossible d’accepter cette invitation. Réessayez.",
+    "declineFailed": "Impossible de refuser cette invitation. Réessayez."
+  },
+  "teams": {
+    "title": "Équipes",
+    "team": "Équipe",
+    "add": "Ajouter une équipe ou une famille",
+    "create": "Créer une équipe",
+    "organisationWide": "Toute l’organisation",
+    "empty": "Aucun résultat",
+    "close": "Fermer",
+    "switchAccountFailed": "{{email}} n’est plus connecté sur cet appareil. Ajoutez-le de nouveau depuis le menu du compte.",
+    "switch": {
+      "unavailable": "Cette équipe est indisponible ou vos droits d’accès ont changé.",
+      "unknown": "Impossible de confirmer si le passage à {{target}} a abouti. Vérifiez votre connexion et actualisez la page avant de réessayer.",
+      "reauthenticate": "Le passage à {{target}} n’a pas pu être terminé. Reconnectez-vous lorsque vous souhaiterez continuer.",
+      "currentTeam": "votre équipe actuelle",
+      "base": "Impossible de passer à {{target}}. Vous êtes toujours dans {{current}}.",
+      "verification": "Cette équipe exige une nouvelle vérification de connexion.",
+      "serviceUnavailable": "Le service de connexion n’a pas répondu. Réessayez dans un instant.",
+      "conflict": "Une autre mise à jour de session s’est terminée en premier. Réessayez.",
+      "signInUoa": "Connectez-vous avec votre fournisseur de connexion pour ouvrir l’équipe.",
+      "unlinked": "Cette équipe n’est pas liée à votre fournisseur de connexion et ne peut pas être ouverte. Une nouvelle connexion n’y changera rien. Un administrateur doit la recréer auprès de ce fournisseur."
+    }
+  },
+  "create": {
+    "title": {
+      "organisation": "Créer une organisation",
+      "team": "Créer une équipe",
+      "family": "Créer une famille"
+    },
+    "what": "Que souhaitez-vous créer ?",
+    "inOrganisation": "Dans {{name}}",
+    "inThisOrganisation": "Dans cette organisation",
+    "newOrganisation": "Nouvelle organisation",
+    "name": "Nom",
+    "nameRequired": "Saisissez un nom.",
+    "familyName": "Nom de la famille",
+    "example": {
+      "organisation": "par ex. Acme SARL",
+      "team": "par ex. Design",
+      "family": "par ex. Les Martin"
+    },
+    "explanation": {
+      "organisation": "Crée l’organisation dans UnlikeOtherAI, dont vous devenez propriétaire, puis ouvre sa première équipe.",
+      "team": "Ajoute une équipe à votre organisation actuelle et l’ouvre.",
+      "family": "Vous devenez le premier parent de la famille, puis vous ajoutez les autres membres."
+    },
+    "submit": {
+      "organisation": "Créer l’organisation",
+      "team": "Créer l’équipe",
+      "family": "Créer la famille"
+    },
+    "failed": "Création impossible. Rien n’a été modifié — réessayez."
+  },
+  "address": {
+    "taken": "Cette adresse est déjà utilisée.",
+    "tooShort": "Utilisez au moins 2 caractères.",
+    "tooLong": "Utilisez 63 caractères au maximum.",
+    "charset": "Utilisez uniquement des lettres, des chiffres et des tirets. L’adresse doit commencer et finir par une lettre ou un chiffre.",
+    "doubleHyphen": "Deux tirets consécutifs ne sont pas autorisés.",
+    "allDigits": "Une adresse ne peut pas comporter uniquement des chiffres.",
+    "reserved": "Cette adresse est réservée.",
+    "checking": "Vérification de la disponibilité…",
+    "available": "Disponible",
+    "label": "Adresse",
+    "explanation": "L’adresse web de cet élément. Vous pourrez la modifier plus tard.",
+    "example": {
+      "organisation": "par ex. acme",
+      "team": "par ex. design"
+    }
+  },
+  "region": {
+    "title": "Région de facturation",
+    "help": "Les prix et frais seront en {{currency}}. Ce choix ne pourra plus être modifié.",
+    "names": {
+      "UK": "Royaume-Uni",
+      "US": "États-Unis",
+      "EUROPE": "Europe"
+    }
+  },
+  "firstRun": {
+    "eyebrow": "Configuration initiale",
+    "title": "Créez le compte propriétaire de cette équipe Nessie.",
+    "detail": "Personne n’a encore de compte ici. Le jeton de l’adresse de configuration du serveur permet de créer le premier.",
+    "email": "E-mail",
+    "displayName": "Nom affiché",
+    "password": "Mot de passe",
+    "token": "Jeton de configuration",
+    "create": "Créer le compte propriétaire",
+    "failed": "Échec de la configuration initiale",
+    "passwordShort": "Utilisez au moins 8 caractères.",
+    "tokenRefused": "Ce jeton n’est pas valide. Copiez-le à nouveau depuis l’adresse de configuration.",
+    "done": "Le premier compte existe déjà. Connectez-vous.",
+    "required": "Obligatoire",
+    "invalidEmail": "Saisissez une adresse e-mail valide."
+  },
+  "code": {
+    "title": "Code de connexion à usage unique",
+    "detail": "Collez le code ou son JSON pour créer une nouvelle session.",
+    "signIn": "Se connecter",
+    "refused": "Le code est invalide, expiré ou indisponible."
+  }
+}

@@ -9,6 +9,8 @@ internal fun PayableForm(
     session: PageSession, draft: PayableDraft, edit: (PayableDraft?) -> Unit, current: () -> Boolean, saved: (String) -> Unit,
 ) {
     val title = session.payable(draft.title)
+    val start = remember(draft.action, draft.bill.id, draft.adjustment.id) { draft }
+    FinanceUnsaved(draft != start)
     NessieSection(title = title) {
         if (draft.bill.id.isNotEmpty()) NessieValueRow(draft.bill.text("reference"),
             financeAmount(draft.bill.obj("due"), session.copy.locale))

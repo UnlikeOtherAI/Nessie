@@ -1,10 +1,10 @@
 import SwiftUI
-import WebKit
 
 /// An email as it will leave: every address, the subject, the body and the files that go with it.
 struct NativeMailDraftView: View {
   @EnvironmentObject private var palette: ChatPalette
   @Environment(\.locale) private var locale
+  let api: ChatAPI
   let draft: NativeMailDraft
   let showsHTML: Bool
 
@@ -18,9 +18,7 @@ struct NativeMailDraftView: View {
       row(L("Subject"), draft.subject)
       Divider()
       messageBody
-      ForEach(Array(draft.attachments.enumerated()), id: \.offset) { _, name in
-        Label(name, systemImage: "paperclip").font(.caption)
-      }
+      if !draft.attachments.isEmpty { ClientsInboxFiles(api: api, files: draft.attachments, provider: "email") }
       if !draft.sources.isEmpty {
         Text(L("This reply also used material the mailbox owner cannot access:") + " "
           + draft.sources.joined(separator: ", ") + ".")
@@ -31,7 +29,9 @@ struct NativeMailDraftView: View {
 
   @ViewBuilder private var messageBody: some View {
     if showsHTML, let html = draft.html {
-      NativeMailHTMLView(html: html)
+      // The native HTML renderer, as in the mail reader: remote images stay blocked
+      // (remoteImages is off) until the person allows them, exactly as the old CSP did.
+      ClientsNativeHTMLView(html: html)
         .frame(height: 280)
         .clipShape(RoundedRectangle(cornerRadius: 6))
     } else {
@@ -68,39 +68,6 @@ struct NativeMailDraftView: View {
     HStack(alignment: .firstTextBaseline) {
       Text(label).font(.caption).foregroundStyle(palette.textMuted).frame(width: 64, alignment: .leading)
       Text(value).textSelection(.enabled)
-    }
-  }
-}
-
-/// A message's own HTML, drawn without scripts and without reaching the network: the only pictures it can show
-/// are the ones it carries inline, and no link inside it can be followed.
-struct NativeMailHTMLView: UIViewRepresentable {
-  let html: String
-
-  static let policy = "<meta http-equiv=\"Content-Security-Policy\" "
-    + "content=\"default-src 'none'; img-src data:; style-src 'unsafe-inline'\">"
-
-  func makeCoordinator() -> Coordinator { Coordinator() }
-
-  func makeUIView(context: Context) -> WKWebView {
-    let configuration = WKWebViewConfiguration()
-    configuration.websiteDataStore = .nonPersistent()
-    configuration.defaultWebpagePreferences.allowsContentJavaScript = false
-    let view = WKWebView(frame: .zero, configuration: configuration)
-    view.navigationDelegate = context.coordinator
-    view.loadHTMLString(Self.policy + html, baseURL: nil)
-    return view
-  }
-
-  func updateUIView(_ view: WKWebView, context: Context) {}
-
-  final class Coordinator: NSObject, WKNavigationDelegate {
-    func webView(
-      _ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
-      decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
-    ) {
-      let first = action.navigationType == .other && action.request.url?.scheme == "about"
-      decisionHandler(first ? .allow : .cancel)
     }
   }
 }

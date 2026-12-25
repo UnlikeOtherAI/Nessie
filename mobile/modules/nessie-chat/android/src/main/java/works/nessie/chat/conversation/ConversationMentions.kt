@@ -1,11 +1,15 @@
 package works.nessie.chat
 
+import androidx.compose.runtime.Composable
 import java.util.UUID
 import org.json.JSONArray
 import org.json.JSONObject
+import works.nessie.ui.*
 
 internal data class MentionTarget(
     val kind: String, val id: String, val label: String, val principal: String = "", val insertion: String = label,
+    /** What tells two people with one name apart: the address, as the web's picker shows it. */
+    val detail: String = "",
 ) {
     val key get() = Triple(kind, id, principal)
     fun pick() = JSONObject().put("type", kind).put("id", id).put("name", insertion)
@@ -17,15 +21,27 @@ internal fun mentionTargets(
     viewer: String, ownAssistant: String,
 ): List<MentionTarget> {
     fun uuid(value: String) = runCatching { UUID.fromString(value).toString().equals(value, true) }.getOrDefault(false)
+    // Two people with one name are told apart by their address, where the web's picker adds it
+    // (`buildUserMentionEntities`). Without one the id stands in, so they still differ.
+    // A member of the room is in the directory too, and is one person.
+    fun person(entry: JSONObject) = entry.optJSONObject("user") ?: entry
+    fun personId(entry: JSONObject) = entry.text("userId").ifBlank { person(entry).id }
+    val named = (directory + members).distinctBy(::personId).map(::person).filter { it.isNull("deactivatedAt") }
+        .map { it.conversationLabel().trim().lowercase() }.filter(String::isNotEmpty).groupingBy { it }.eachCount()
     val targets = buildList {
         for (entry in directory + members) {
-            val user = entry.optJSONObject("user") ?: entry
+            val user = person(entry)
             if (!user.isNull("deactivatedAt")) continue
-            add(MentionTarget("user", entry.text("userId").ifBlank { user.id }, user.conversationLabel().trim()))
+            val shared = (named[user.conversationLabel().trim().lowercase()] ?: 0) > 1
+            add(MentionTarget("user", personId(entry), user.conversationLabel().trim(),
+                detail = if (shared) user.text("email").ifEmpty { user.id } else ""))
         }
         for (agent in agents) {
             if (agent.text("agentKind") != "personal_assistant") {
-                add(MentionTarget("agent", agent.id, agent.conversationLabel().trim()))
+                // A built-in agent is listed under its translated name and written with its own.
+                val label = agent.conversationLabel().trim()
+                val written = agent.text("mentionName").trim().ifEmpty { label }
+                add(MentionTarget("agent", agent.id, label, insertion = written))
             }
         }
         for (item in channel.rows("personalAssistantPresences")) {
@@ -38,6 +54,41 @@ internal fun mentionTargets(
         }
     }
     return targets.filter { it.label.isNotBlank() && it.id.isNotBlank() }.distinctBy { it.key }
+}
+
+/**
+ * One `@` suggestion: its picture, its name and, for an agent, whether it is private or shared. Another
+ * person's assistant keeps its portrait to that person.
+ */
+@Composable
+internal fun ConversationMentionRow(
+    session: PageSession, pictures: TranscriptPictures, target: MentionTarget, record: JSONObject?,
+    guest: Boolean, pick: () -> Unit,
+) {
+    val copy = session.copy
+    val agent = target.kind == "agent"
+    val paths = when {
+        !agent -> personPicturePaths(record, target.id)
+        target.principal.isNotEmpty() && !target.principal.equals(session.route.user, true) -> emptyList()
+        else -> agentPicturePaths(record, session.route.user)
+    }
+    val picture = rememberPersonPicture(pictures, paths)
+    val visibility = record?.text("visibility")?.takeIf { agent && target.principal.isEmpty() && it.isNotEmpty() }
+    NessieListRow(
+        target.label,
+        subtitle = target.detail.ifEmpty { null },
+        meta = when {
+            guest -> copy("guest")
+            target.principal.isNotEmpty() -> "@${target.insertion}"
+            else -> null
+        },
+        leading = NessieRowLeading.Avatar(
+            target.label, image = menuPicture(picture), icon = if (agent) NessieIconName.Bot else null,
+            shape = if (agent) NessieAvatarShape.Tile else NessieAvatarShape.Circle,
+        ),
+        accessory = visibility?.let { NessieRowAccessory.Pill(copy(if (it == "private") "Private" else "Shared")) },
+        onClick = pick,
+    )
 }
 
 internal fun isMentionStart(text: String, i: Int) =

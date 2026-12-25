@@ -11,6 +11,10 @@ class JSONObject() {
         map.putAll(parsed.map)
     }
 
+    constructor(copyFrom: Map<*, *>) : this() {
+        for ((name, value) in copyFrom) map[name as String] = wrapped(value)
+    }
+
     fun has(name: String): Boolean = map.containsKey(name)
     fun isNull(name: String): Boolean = !map.containsKey(name) || map[name] === NULL || map[name] == null
     fun length(): Int = map.size
@@ -100,6 +104,14 @@ class JSONObject() {
             override fun toString(): String = "null"
         }
     }
+}
+
+/** A plain value as Android stores it: no value is NULL, and a map or a list is an object or an array. */
+internal fun wrapped(value: Any?): Any = when (value) {
+    null -> JSONObject.NULL
+    is Map<*, *> -> JSONObject(value)
+    is Collection<*> -> JSONArray(value)
+    else -> value
 }
 
 internal fun appendJsonString(s: String, sb: StringBuilder) {

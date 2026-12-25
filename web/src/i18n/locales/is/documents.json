@@ -265,17 +265,26 @@
     "phone": {
       "title": "Í símanum þínum",
       "text": [
-        "Skjöl virkar eins í síma. Möppur opnast eina í einu; <strong>Nýtt</strong> → <strong>Hlaða upp…</strong> bætir myndum og skrám úr símanum við möppuna sem þú ert í, og <strong>Deila tengli</strong> sendir skjal í gegnum deilingarblað símans."
+        "Símaforritin eru með eigin skjái fyrir Skjöl. Möppur opnast ein í einu."
+      ],
+      "items": [
+        "Notaðu + hnappinn fyrir nýtt skjal. Valmyndin býr til möppur, töflureikna, töflur og víramyndir, flytur inn töflureikni og hleður upp skrám.",
+        "Ýttu á línu til að skrifa í hana. Hnapparnir fyrir ofan hana sníða orðin sem þú velur eða það sem þú skrifar næst. Þú getur birt skjöl og nefnt útgáfur. Óvistuð orð eru áfram í símanum. Skjal með efni sem forritið getur ekki breytt opnast aðeins til skoðunar.",
+        "Í forritunum er hægt að búa til og flytja inn töflureikna og breyta þeim. Sjá <spreadsheets>Spreadsheet</spreadsheets>.",
+        "Hægt er að breyta textaskrám. Hljóð og myndskeið spilast á eigin síðu skrárinnar. PDF-skjöl og myndir opnast í skoðara símans. HTML-skrá hefur <strong>Preview</strong> og <strong>Code</strong>, og það sem þú breytir í Code vistast sjálfkrafa. Forritið teiknar síðuna sjálft og keyrir aldrig skriftur hennar, svo hún getur litið öðruvísi út í vafra; ýttu á <strong>Download</strong> til að vista skrána og opna hana þar. SVG-skrár eru líka teiknaðar og víramyndir opnast með virkum síðum og tenglum. Ýttu á SVG-skrá til að stækka hana.",
+        "<strong>Edit with agent</strong> á víramynd eða HTML-skrá opnar spjall við fulltrúa sem getur breytt henni. Spjallið er einkamál þitt. Allir sem geta opnað skrána sjá það sem er vistað.",
+        "Til að bæta við minnispunkti skaltu halda fingri niðri til að velja orð í efnisgrein og ýta svo á <strong>Bæta við minnispunkti</strong>. Ýttu á merktan kafla til að lesa minnispunktinn og svara. Ef valið nær yfir línuskil tekur minnispunkturinn orðin á undan þeim. Ekki er hægt að velja orð í kóðablokk fyrir minnispunkt.",
+        "<strong>Útgáfusaga</strong> sýnir einn texta í stað tveggja dálka. Fjarlægð orð hafa mínusmerki og eru yfirstrikuð. Viðbætt orð hafa plúsmerki og eru undirstrikuð."
       ]
     },
     "download": {
       "title": "Hladdu skrá niður í tækið þitt",
       "steps": [
         "Opnaðu upphlaðna skrá úr <strong>Docs</strong> eða <strong>Docs</strong> verkefnis og ýttu síðan á <strong>Download</strong>. Þú getur einnig valið <strong>Download</strong> úr línuvalmynd skráarinnar.",
-        "Í Android-forritinu skaltu velja áfangamöppu. Í iPhone- eða iPad-forritinu skaltu velja <strong>Save to Files</strong> í deilingarglugganum. Í vafra fer skráin í niðurhal vafrans."
+        "Í símaforritunum opnast deilingarvalmyndin þar sem þú velur hvar skráin er vistuð eða hvert hún er send. Í vafra fer skráin í niðurhal vafrans."
       ],
       "after": [
-        "Ef forritið biður þig um uppfærslu vegna niðurhala skaltu setja upp uppfærsluna eða opna Nessie í vafranum. Fyrir skrár stærri en 64 MiB skaltu nota vafrann."
+        "Símaforritin sækja allt að 60 MiB í einu. Notaðu vafra fyrir meira."
       ]
     },
     "project": {

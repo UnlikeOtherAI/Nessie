@@ -1,10 +1,14 @@
 import SwiftUI
 
-/// Pan and zoom stay on device. The host owns the graph, validates connections and saves a drag only on release.
+/// A workflow or a diagram on a canvas.
+///
+/// With `nodes` it is an editor: pan and zoom stay on device, the host owns the graph, validates connections and
+/// saves a drag only on release. With a `diagram` it is a picture to read: the canvas places the boxes itself.
 public struct NessieWorkflowCanvas: View {
   private let nodes: [NessieWorkflowNode]
   private let links: [NessieWorkflowLink]
   private let labels: NessieWorkflowLabels
+  private let picture: DiagramCanvas?
   private let panOnly: Bool
   private let onSelect: (String?) -> Void
   private let onLink: (String) -> Void
@@ -28,6 +32,7 @@ public struct NessieWorkflowCanvas: View {
     self.nodes = nodes
     self.links = links
     self.labels = labels
+    self.picture = nil
     self.panOnly = panOnly
     self.onSelect = onSelect
     self.onLink = onLink
@@ -36,7 +41,28 @@ public struct NessieWorkflowCanvas: View {
     self.onCenter = onCenter
   }
 
+  /// `onOpen` gets the id of a tapped node that `opens`; `onExpand` answers a tap anywhere else on a fitted picture.
+  public init(
+    diagram: NessieDiagram, style: NessieDiagramStyle = .fitted, labels: NessieWorkflowLabels,
+    onOpen: ((String) -> Void)? = nil, onExpand: (() -> Void)? = nil
+  ) {
+    nodes = []
+    links = []
+    self.labels = labels
+    picture = DiagramCanvas(diagram: diagram, style: style, labels: labels, onOpen: onOpen, onExpand: onExpand)
+    panOnly = true
+    onSelect = { _ in }
+    onLink = { _ in }
+    onMove = nil
+    onConnect = nil
+    onCenter = nil
+  }
+
   public var body: some View {
+    if let picture { picture } else { editor }
+  }
+
+  private var editor: some View {
     VStack(alignment: .leading, spacing: NessieSpace.s0) {
       GeometryReader { proxy in
         let size = proxy.size
@@ -47,20 +73,7 @@ public struct NessieWorkflowCanvas: View {
             .clipped()
             .highPriorityGesture(drag)
             .simultaneousGesture(magnify(size))
-          HStack(spacing: NessieSpace.s4) {
-            NessieIconButton(.minus, label: labels.zoomOut) {
-              viewport = viewport.scaled(viewport.zoom / 1.25, around: center)
-            }
-            NessieButton("\(Int((viewport.zoom * 100).rounded()))%", variant: .plain) {
-              viewport = viewport.scaled(1, around: center)
-            }.accessibilityLabel(labels.reset)
-            NessieIconButton(.plus, label: labels.zoomIn) {
-              viewport = viewport.scaled(viewport.zoom * 1.25, around: center)
-            }
-            NessieIconButton(.expand, label: labels.fit) { viewport = .fit(nodes, size: size) }
-          }
-          .frame(height: NessieSize.touchTarget)
-          .padding(.horizontal, NessieSpace.s4)
+          WorkflowZoomBar(viewport: $viewport, labels: labels, center: center) { viewport = .fit(nodes, size: size) }
         }
         .onChange(of: size, initial: true) { _, next in viewport = .fit(nodes, size: next) }
         .onChange(of: nodes.isEmpty) { _, _ in viewport = .fit(nodes, size: size) }

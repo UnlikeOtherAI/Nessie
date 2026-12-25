@@ -1,11 +1,12 @@
+import NessieUI
 import SwiftUI
 
-struct MenuColumnSnapshot: Decodable {
+struct MenuColumnSnapshot {
   let revision: Int
   let model: MenuColumn
-  /// The page's publisher of these rows, where one view shows several in turn. Each publisher
-  /// counts its own revisions from one, and each has to hear that its rows are on screen.
-  var owner: String? = nil
+  /// Who publishes these rows, where one view shows several lists in turn. Each publisher
+  /// counts its own revisions from one.
+  var owner: String?
 }
 
 final class MenuColumnState: ObservableObject {
@@ -107,7 +108,7 @@ private struct MenuUnreadBadge: View {
   @EnvironmentObject private var palette: ChatPalette
   let value: String
   var body: some View {
-    Text(value).font(.system(size: 11, weight: .bold)).monospacedDigit()
+    Text(value).font(.caption2.weight(.bold)).monospacedDigit()
       .foregroundStyle(palette.onAccent)
       .padding(.horizontal, 5).frame(minWidth: 18, minHeight: 18)
       .background(palette.accent, in: Capsule())
@@ -120,7 +121,7 @@ private struct MenuAttentionBadge: View {
   let value: String
   var body: some View {
     let danger = palette.color("navDanger", default: palette.danger)
-    Text(value).font(.system(size: 11, weight: .semibold)).monospacedDigit().foregroundStyle(danger)
+    Text(value).font(.caption2.weight(.semibold)).monospacedDigit().foregroundStyle(danger)
       .padding(.horizontal, 7).padding(.vertical, 2)
       .background(palette.color("navDangerSoft", default: danger.opacity(0.14)), in: Capsule())
   }
@@ -234,6 +235,12 @@ private struct MenuEntryContents: View {
               background: tileBG, foreground: tileFG
             )
             .overlay(alignment: .bottomTrailing) { presenceDot }
+          } else if let mark = entry.mark.flatMap(NessieMarkName.init(rawValue:)) {
+            NessieBrandMark(mark).nessieTheme(palette.conversationTheme).frame(width: 24).accessibilityHidden(true)
+              .overlay(alignment: .bottomTrailing) { presenceDot }
+          } else if let stage = menuStage(entry) {
+            NessieStageMark(stage).nessieTheme(palette.conversationTheme).frame(width: 24).accessibilityHidden(true)
+              .overlay(alignment: .bottomTrailing) { presenceDot }
           } else if let icon = entry.icon, let symbol = menuSymbols[icon] {
             Image(systemName: symbol).frame(width: 24).accessibilityHidden(true)
               .overlay(alignment: .bottomTrailing) { presenceDot }
@@ -243,8 +250,9 @@ private struct MenuEntryContents: View {
         case .title:
           VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 8) {
-              CatalogueTitle(
-                value: entry.title, emphasis: entry.selected == true || entry.ancestor == true
+              MenuListTitle(
+                value: entry.title, listsNames: entry.id.hasPrefix("group:") || entry.id.hasPrefix("starred:group:"),
+                emphasis: entry.selected == true || entry.ancestor == true
                   || entry.emphasized == true || entry.unread != nil,
                 bold: heading || entry.unread != nil)
                 .foregroundStyle(titleColor)
@@ -470,7 +478,6 @@ struct MenuColumnView: View {
         .accessibilityLabel(snapshot.model.label)
         .accessibilityIdentifier("nessie.interface.menu." + snapshot.model.id)
         .task(id: (snapshot.owner ?? "") + "#" + String(snapshot.revision)) {
-          command(snapshot.revision, "presented", "")
           if let pendingMove {
             self.pendingMove = nil
             if let moved = snapshot.model.entries.first(where: { $0.id == pendingMove.id }),

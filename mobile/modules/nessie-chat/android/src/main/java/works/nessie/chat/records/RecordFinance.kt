@@ -57,12 +57,14 @@ internal fun RecordFinance(
     var access by remember(session.route.owner, revision, id, visibility) { mutableStateOf<RecordFinanceAccess?>(null) }
     var failed by remember(session.route.owner, revision, id, visibility) { mutableStateOf(false) }
     var summary by remember(session.route.owner, revision, id, visibility) { mutableStateOf<RecordFinanceSummary?>(null) }
+    var tooMany by remember(session.route.owner, revision, id, visibility) { mutableStateOf(false) }
     var expiry by remember(session.route.owner, revision, id, visibility) { mutableLongStateOf(0L) }
     LaunchedEffect(session.route.owner, revision, id, actions.version, visibility) {
         var previous: JSONObject? = null
         while (session.active()) {
             access = null
             summary = null
+            tooMany = false
             failed = false
             val expires = SystemClock.elapsedRealtime() + 30_000
             try {
@@ -80,6 +82,9 @@ internal fun RecordFinance(
                             canRead.containsAll(listOf("finance_forecast", "finance_issuer")))
                     } catch (cancelled: kotlinx.coroutines.CancellationException) {
                         throw cancelled
+                    } catch (_: RecordFinanceTooMany) {
+                        tooMany = true
+                        null
                     } catch (_: Exception) { null }
                 } else null
                 require(data.matches(resolveRecordFinance(session, scope, authority, id, role)))
@@ -96,7 +101,11 @@ internal fun RecordFinance(
             }
         }
     }
-    if (failed) NessieErrorState(text("state.unavailable"), onRetry = actions::refresh)
+    if (failed) {
+        NessieErrorState(text("state.unavailable"), onRetry = actions::refresh)
+        // A record Finance cannot match still leads to the team's Finance, as on the web.
+        ClientsLink(session.finance("financeNativeSummary.allFinance")) { session.open("/finance") }
+    }
     val data = access
     if (data == null) {
         if (!failed) NessieSpinner(label = session.copy("Loading…"))
@@ -129,7 +138,7 @@ internal fun RecordFinance(
     else if (data.context.isNull("ledger")) PageNote(text("state.noLedger"))
     else {
         val balances = summary
-        if (balances == null) PageNote(text("state.unavailable"))
+        if (balances == null) PageNote(text(if (tooMany) "state.tooMany" else "state.unavailable"))
         else RecordFinanceBalances(session, balances)
     }
 }
@@ -213,6 +222,7 @@ internal fun RecordFinanceBalances(session: PageSession, summary: RecordFinanceS
         PageNote(session.copy.text("ClientsRecordFinance", "asOf", "date" to session.copy.date(summary.knownThrough)))
         PageNote(text("scheduleTitle"))
         val schedule = summary.schedule
+        if (!team && schedule == null) PageNote(session.finance("financeNativeSummary.disputesMissing"))
         if (schedule == null) PageNote(text("scheduleUnavailable"))
         else if (schedule.isEmpty()) PageNote(text("scheduleEmpty"))
         else {
@@ -224,8 +234,10 @@ internal fun RecordFinanceBalances(session: PageSession, summary: RecordFinanceS
                     NessieListRow(title = text(label), meta = money(group.currency, amount))
                 }
                 group.buckets.forEach { bucket ->
+                    // A bucket ends where the next one starts, so its last day is the one before, as on the web.
+                    val last = java.util.Date(bucket.end.time - 86_400_000L)
                     NessieListRow(title = session.copy.text("ClientsRecordFinance", "bucket",
-                        "start" to date.format(bucket.start), "end" to date.format(bucket.end)),
+                        "start" to date.format(bucket.start), "end" to date.format(last)),
                         meta = money(group.currency, bucket.amount))
                 }
             }

@@ -168,15 +168,17 @@ fun NessieSheet(
         scrimColor = palette.scrim,
         dragHandle = null,
     ) {
-        NessieSheetScaffold(
-            title,
-            onClose,
-            if (size == NessieSheetSize.Large) Modifier.fillMaxHeight() else Modifier,
-            subtitle = subtitle,
-            scrolls = scrolls,
-            confirm = confirm,
-            content = content,
-        )
+        NessieTextScale {
+            NessieSheetScaffold(
+                title,
+                onClose,
+                if (size == NessieSheetSize.Large) Modifier.fillMaxHeight() else Modifier,
+                subtitle = subtitle,
+                scrolls = scrolls,
+                confirm = confirm,
+                content = content,
+            )
+        }
     }
 }
 
@@ -274,21 +276,24 @@ fun <Value> NessieSelectSheet(
 @Composable
 fun NessieActions(title: String, isPresented: Boolean, onClose: () -> Unit, items: List<NessieMenuItem>) {
     NessieSheet(title, isPresented, onClose, scrolls = false) {
-        NessieSection(style = NessieSectionStyle.Plain) {
-            for (item in items) {
-                NessieListRow(
-                    item.title,
-                    leading = item.icon?.let { NessieRowLeading.Icon(it) },
-                    destructive = item.destructive,
-                    onClick = if (item.enabled) {
-                        {
-                            onClose()
-                            item.onClick()
-                        }
-                    } else {
-                        null
-                    },
-                )
+        // On a phone held sideways a long list is taller than the screen.
+        Column(Modifier.verticalScroll(rememberScrollState())) {
+            NessieSection(style = NessieSectionStyle.Plain) {
+                for (item in items) {
+                    NessieListRow(
+                        item.title,
+                        leading = item.icon?.let { NessieRowLeading.Icon(it) },
+                        destructive = item.destructive,
+                        onClick = if (item.enabled) {
+                            {
+                                onClose()
+                                item.onClick()
+                            }
+                        } else {
+                            null
+                        },
+                    )
+                }
             }
         }
     }
@@ -317,11 +322,19 @@ fun NessieConfirm(
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            NessieButton(confirmTitle, confirm, variant = NessieButtonVariant.Plain, destructive = destructive)
+            NessieTextScale {
+                NessieButton(confirmTitle, confirm, variant = NessieButtonVariant.Plain, destructive = destructive)
+            }
         },
-        dismissButton = { NessieButton(cancelTitle, onDismiss, variant = NessieButtonVariant.Plain) },
-        title = { NessieText(title, role = NessieTextRole.Heading) },
-        text = message?.let { { NessieText(it, role = NessieTextRole.Label, color = NessieColorRole.InkMuted) } },
+        dismissButton = {
+            NessieTextScale { NessieButton(cancelTitle, onDismiss, variant = NessieButtonVariant.Plain) }
+        },
+        title = { NessieTextScale { NessieText(title, role = NessieTextRole.Heading) } },
+        text = message?.let {
+            {
+                NessieTextScale { NessieText(it, role = NessieTextRole.Label, color = NessieColorRole.InkMuted) }
+            }
+        },
         shape = RoundedCornerShape(NessieRadius.xl),
         containerColor = LocalNessiePalette.current.surface,
         tonalElevation = NessieSpace.s0,

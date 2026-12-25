@@ -115,7 +115,8 @@ const EXCLUDED_PATTERNS = [
   /^\/api\/v1\/executors\/[^/]+\/access$/,
   /^\/api\/v1\/executors\/[^/]+\/pairing-pending$/,
   /^\/api\/v1\/executors\/[^/]+\/monitor(?:\/|$)/,
-  /^\/api\/v1\/executors\/dev\/work\/[^/]+\/log(?:\/|$)/,
+  // One ticket's work lists its builds with their stop.proof secrets; its log is live
+  /^\/api\/v1\/executors\/dev\/work\/[^/]+(?:\/|$)/,
   // Ephemeral approval drafts & trigger delivery evidence
   /^\/api\/v1\/comms\/conversations\/[^/]+\/draft-approval$/,
   /^\/api\/v1\/comms\/approvals\/[^/]+\/draft$/,

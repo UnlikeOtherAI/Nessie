@@ -24,10 +24,12 @@ internal fun ConversationInfo(
     } ?: "General"
     var section by remember(route, startSection) { mutableStateOf(startSection) }
     var editing by remember(route) { mutableStateOf(false) }
-    var name by remember(route) { mutableStateOf("") }
-    var topic by remember(route) { mutableStateOf("") }
-    var description by remember(route) { mutableStateOf("") }
     var delete by remember(route) { mutableStateOf(false) }
+    var archive by remember(route) { mutableStateOf(false) }
+    fun setArchived(value: Boolean) = actions.submit("archive", copy("Try again")) {
+        session.post(route.channelApi + if (value) "/archive" else "/unarchive", JSONObject())
+        actions.refresh()
+    }
     var leave by remember(route) { mutableStateOf(false) }
     val patch = { field: String, value: Any ->
         actions.submitRecovering(field, { failure ->
@@ -36,9 +38,9 @@ internal fun ConversationInfo(
                 "adminOnlyPosting" -> "Remove agents, triggers and workflows from this channel before making it read-only."
                 "mandatoryAnnouncements" -> "Mandatory announcements require a public channel."
                 "visibility" -> "Disable mandatory announcements and resolve announcements awaiting confirmation before protecting this channel."
-                else -> "Try again"
-            } else "Try again"
-            copy(message)
+                else -> null
+            } else null
+            message?.let { copy(it) } ?: copy.formRefusal(failure, "details.saveFailed")
         }) {
             session.exchange(route.channelApi, "PATCH", JSONObject().put(field, value))
             actions.refresh()
@@ -61,7 +63,7 @@ internal fun ConversationInfo(
     }
     when (activeSection) {
         "People" -> {
-            ConversationPeople(session, route, canManage, actions)
+            ConversationPeople(session, route, channel, canManage, actions)
             if (channel.text("type") == "dm" && agents.count { it.conversationServes(route.channel) } == 1) {
                 ConversationAssistantPresences(session, route, channel, actions)
             }
@@ -73,15 +75,11 @@ internal fun ConversationInfo(
         "Webhooks" -> if (canManage) ConversationWebhooks(session, route, archived)
         "conversation.decisionPolicy" -> ConversationPolicy(session, channel, agents.filter { it.conversationServes(route.channel) }, canManage, actions, patch)
         else -> {
+            val agentCount = agents.count { it.conversationServes(route.channel) }
+            ConversationKindLine(session, route, channel, agentCount, actions)
             NessieSection {
-                NessieListRow(copy("Name"), subtitle = channel.conversationLabel(), onClick = if (!canManage) null else {
-                    {
-                        name = channel.conversationLabel()
-                        topic = channel.text("topic")
-                        description = channel.text("description")
-                        editing = true
-                    }
-                })
+                NessieListRow(copy("Name"), subtitle = channel.conversationLabel(),
+                    onClick = if (!canManage) null else ({ editing = true }))
                 if (channel.text("topic").isNotEmpty()) NessieListRow(copy("Topic"), subtitle = channel.text("topic"))
                 if (channel.text("description").isNotEmpty()) {
                     NessieListRow(copy("Description"), subtitle = channel.text("description"), subtitleLines = 8)
@@ -94,15 +92,23 @@ internal fun ConversationInfo(
                         }
                     })
                 }
+                if (room) {
+                    val protected = channel.text("visibility") == "protected"
+                    val says = copy(if (protected) "details.protectedDescription" else "details.publicDescription")
+                    val then = copy(if (protected) "details.publicConsequence" else "details.protectedConsequence")
+                    NessieListRow(
+                        copy("conversation.privateChannel"),
+                        subtitle = if (canManage) "$says $then" else says,
+                        subtitleLines = 6,
+                        isSelected = protected,
+                        onClick = if (!canManage) null else ({
+                            patch("visibility", if (protected) "public" else "protected")
+                        }),
+                    )
+                }
                 if (room && canManage) {
-                    NessieListRow(copy("conversation.privateChannel"), isSelected = channel.text("visibility") == "protected", onClick = {
-                        patch("visibility", if (channel.text("visibility") == "protected") "public" else "protected")
-                    })
                     NessieListRow(copy(if (archived) "Unarchive" else "Archive"), onClick = {
-                        actions.submit("archive", copy("Try again")) {
-                            session.post(route.channelApi + if (archived) "/unarchive" else "/archive", JSONObject())
-                            actions.refresh()
-                        }
+                        if (archived) setArchived(false) else archive = true
                     })
                     NessieListRow(copy("Delete channel"), destructive = true, onClick = { delete = true })
                 }
@@ -115,20 +121,14 @@ internal fun ConversationInfo(
     if (room && activeSection == "General") {
         ConversationAnnouncements(session, channel, actions, patch)
     }
-    NessieSheet(copy("conversation.editChannel"), editing && canManage, { editing = false },
-        confirm = NessieSheetAction(copy("Save"), enabled = name.isNotBlank(), isLoading = actions.busy != null) {
-            actions.submit("details", copy("Try again")) {
-                session.exchange(route.channelApi, "PATCH", JSONObject().put("label", name.trim())
-                    .put("topic", topic.trim()).put("description", description.trim()))
-                editing = false
-                actions.refresh()
-            }
-        }) {
-        NessieFormField(copy("Name")) { NessieTextField(name, { name = it }, copy("Name")) }
-        NessieFormField(copy("Topic")) { NessieTextField(topic, { topic = it }, copy("Topic")) }
-        NessieFormField(copy("Description")) { NessieTextField(description, { description = it }, copy("Description")) }
-    }
-    NessieConfirm(delete && canManage, copy("Delete channel"), copy("Delete"), copy("Cancel"), onConfirm = {
+    ConversationRoomSheet(session, route, channel, editing && canManage, actions) { editing = false }
+    NessieConfirm(archive && canManage && !archived, copy("Archive channel?"), copy("Archive"), copy("Cancel"),
+        message = copy("#%@ will be hidden from the channel list. You can unarchive it later.",
+            channel.conversationLabel()),
+        onConfirm = { setArchived(true) }, onDismiss = { archive = false })
+    NessieConfirm(delete && canManage, copy("Delete channel?"), copy("Delete channel"), copy("Cancel"),
+        message = copy("#%@ and its conversations disappear for everyone in it. Nothing here can bring it back.",
+            channel.conversationLabel()), onConfirm = {
         actions.submit("delete", copy("Try again")) {
             session.exchange(route.channelApi, "DELETE")
             session.open("/channels")
@@ -140,53 +140,4 @@ internal fun ConversationInfo(
             session.open("/channels")
         }
     }, onDismiss = { leave = false })
-}
-
-@Composable
-private fun ConversationPeople(session: PageSession, route: ConversationRoute, manage: Boolean, actions: PageActions) {
-    val copy = session.copy
-    val path = "${route.channelApi}/members"
-    val roster = readPage(path, actions.version) { session.page(path).rows("data") }
-    var adding by remember(path) { mutableStateOf(route.addPeople) }
-    var removing by remember(path) { mutableStateOf("") }
-    var query by remember(path) { mutableStateOf("") }
-    val users = readPage(adding, actions.version) {
-        if (!adding || !manage) emptyList() else session.page("/api/v1/identity/users").rows("data")
-    }
-    val memberIds = roster.value.orEmpty().map { it.text("userId").ifEmpty { it.obj("user").id } }
-    ConversationReadStatus(session, roster, actions)
-    if (manage) NessieButton(copy("Add people"), { adding = true })
-    roster.value.orEmpty().forEachIndexed { index, member ->
-        val person = member.optJSONObject("user") ?: member
-        val id = memberIds[index]
-        NessieListRow(person.conversationLabel().ifEmpty { copy("Member") }, subtitle = when (member.text("role")) {
-            "owner" -> copy("room.role.owner")
-            "admin" -> copy("room.role.admin")
-            "viewer" -> copy("room.role.viewer")
-            "member" -> copy("Member")
-            else -> null
-        },
-            meta = if (person.optBoolean("guest")) copy("guest") else null,
-            onClick = if (manage && id.isNotEmpty() && id != session.route.user) ({ removing = id }) else null)
-    }
-    NessieSheet(copy("Add people"), adding && manage, { adding = false }) {
-        NessieSearchField(query, { query = it })
-        ConversationReadStatus(session, users, actions)
-        actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
-        users.value.orEmpty().filter { it.id !in memberIds && it.conversationLabel().contains(query, true) }.forEach { user ->
-            NessieListRow(user.conversationLabel(), meta = if (user.optBoolean("guest")) copy("guest") else null, onClick = {
-                actions.submit(user.id, copy("Try again")) {
-                    session.post(path, JSONObject().put("userId", user.id))
-                    actions.refresh()
-                }
-            })
-        }
-    }
-    val selected = removing
-    NessieConfirm(selected.isNotEmpty(), copy("conversation.removeMember"), copy("Remove"), copy("Cancel"), onConfirm = {
-        actions.submit(selected, copy("Try again")) {
-            session.exchange("$path/${segment(selected)}", "DELETE")
-            actions.refresh()
-        }
-    }, onDismiss = { removing = "" })
 }

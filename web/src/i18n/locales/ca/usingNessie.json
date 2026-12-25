@@ -3,8 +3,7 @@
     "navigation": {
       "title": "Mou-te per Nessie",
       "text": [
-        "Quan obres l’adreça de Nessie del teu equip, comences a <strong>Canals</strong>. Fes servir la navegació de l’esquerra en un ordinador, o les pestanyes de la part inferior en un telèfon, per moure’t entre les àrees. En un navegador del telèfon, comprova <strong>Més</strong> si una pestanya queda fora de vista. Quan tornis a obrir l’aplicació a l’Android, pots triar on vols anar mentre Nessie comprova si has iniciat la sessió. Podeu tocar un canal recent. S’obrirà quan Nessie confirmi que encara hi teniu accés.",
-        "A Android, desplaça’t cap avall pel menú inicial per veure més canals dels grups grans.",
+        "Quan obres l’adreça de Nessie del teu equip, comences a <strong>Canals</strong>. Fes servir la navegació de l’esquerra en un ordinador, o les pestanyes de la part inferior en un telèfon, per moure’t entre les àrees. En un navegador del telèfon, comprova <strong>Més</strong> si una pestanya queda fora de vista.",
         "Torna a <strong>Canals</strong> per <conversations>reprendre una conversa</conversations>, obre <strong>Projectes</strong> per <projects>trobar un projecte</projects> o obre <strong>Documents</strong> per <documents>trobar un fitxer</documents>.",
         "Fes servir <strong>Canals recents</strong> per tornar ràpidament a una conversa que has visitat. En un ordinador, fes servir <strong>Enrere</strong> i <strong>Endavant</strong> a la barra superior per recórrer els llocs on has estat."
       ]
@@ -47,6 +46,18 @@
       "text": [
         "Cerca als <docs>documents de Nessie</docs> els passos per fer una tasca. Per comunicar un problema o suggerir una millora, obre el menú del compte i tria <strong>Envia comentaris</strong>. Al telèfon, troba el menú del compte a la part superior de <strong>Canals</strong>.",
         "També pots preguntar-ho a qualsevol agent amb les teves paraules, per exemple «Com afegeixo un company?». Busca els passos en aquesta documentació i enllaça la pàgina. Digues «Porta-m’hi» i te l’obrirà."
+      ]
+    },
+    "phoneApps": {
+      "title": "Les aplicacions per a telèfon",
+      "items": [
+        "Després d’actualitzar a les noves aplicacions, tothom torna a iniciar la sessió un cop. Suprimir i reinstal·lar una aplicació també tanca la sessió.",
+        "Un telèfon admet fins a sis comptes; afegiu-los i canvieu-los al menú del compte. En tancar la sessió s’eliminen del telèfon les dades desades i les notificacions del compte.",
+        "Les aplicacions guarden una còpia de xats, projectes, tiquets, documents, taules, taulers, llistes de Clients i Família, de manera que les pantalles s’obren a l’instant i després s’actualitzen.",
+        "No guarden còpia de les pàgines d’Administració, Finances, el correu connectat, les alertes, les contrasenyes, les pantalles de seguretat de Família ni els resultats de cerca.",
+        "Dev conserva les sessions que heu obert. Una sessió de T3 Code es pot llegir encara que l’ordinador estigui apagat.",
+        "L’Administració i la vostra configuració tenen les mateixes pàgines que l’aplicació web; el que veieu depèn del vostre rol. Els enllaços a pàgines de Nessie en la resposta d’un agent o en una targeta s’obren a l’aplicació. Els enllaços compartits i els formularis públics s’obren en un navegador.",
+        "Per informar d’un problema, sacseja el telèfon o la tauleta. S’obre la pàgina de comentaris amb una imatge de la pantalla adjunta, que pots treure abans d’enviar. No passa res mentre hi ha una contrasenya o una clau a la pantalla."
       ]
     }
   }

@@ -22,20 +22,15 @@ import { NavigationItemIcon } from '../../../components/shared/NavigationItemIco
 const controlClass = 'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded text-[color:var(--tx3)] '
   + 'hover:bg-[color:var(--main-hover)] disabled:opacity-30'
 
-function SectionAdministrationLink({ teamId }: { teamId: string }) {
-  const { t } = useTranslation('settings')
-  const { policy } = useTeamSectionPolicy(teamId)
-  return policy.isSuccess ? <Link className="admin-button admin-button-secondary justify-self-start" to="/admin/people">
-    {t('team.openPeople')}
-  </Link> : null
-}
-
 export const useSectionsPanel = () => {
   const { t } = useTranslation('settings')
   const label = useNavLabel()
   const { me } = useAuthSession()
   const { items, enabled } = useSectionFeatures()
   const projectsAllowed = enabled('projects')
+  // Somebody without the Admin section may still manage the team's people. The server decides.
+  const asks = !enabled('admin') && me?.context.teamInterface !== 'family'
+  const managesPeople = useTeamSectionPolicy(asks ? me?.context.teamId ?? '' : '').policy.isSuccess && asks
   const preferences = useNavigationSections()
   const { data: projects, isError, isPending, refetch } = useProjects(projectsAllowed)
   const [adding, setAdding] = useState(false)
@@ -61,12 +56,12 @@ export const useSectionsPanel = () => {
     setAdding(false)
   }
   const remove = (id: string) => preferences.save(retained.filter(value => value !== id))
-  return { t, label, me, enabled, projectsAllowed, preferences, isError, isPending, refetch, adding, setAdding,
+  return { t, label, managesPeople, projectsAllowed, preferences, isError, isPending, refetch, adding, setAdding,
     rows, ids, loadingProjects, busy, move, available, add, remove }
 }
 
 export const SectionsPanel = () => {
-  const { t, label, me, enabled, projectsAllowed, preferences, isError, isPending, refetch, adding, setAdding,
+  const { t, label, managesPeople, projectsAllowed, preferences, isError, isPending, refetch, adding, setAdding,
     rows, ids, loadingProjects, busy, move, available, add, remove } = useSectionsPanel()
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -83,8 +78,9 @@ export const SectionsPanel = () => {
           {t('appearance.sections.allProjectsAdded')}</span> : null}
       </div>}
     </div>
-    {!enabled('admin') && me?.context.teamId && me.context.teamInterface !== 'family'
-      && <SectionAdministrationLink teamId={me.context.teamId} />}
+    {managesPeople && <Link className="admin-button admin-button-secondary justify-self-start" to="/admin/people">
+      {t('team.openPeople')}
+    </Link>}
     {projectsAllowed && isError ? <Notice tone="danger">{t('appearance.sections.loadFailed')}{' '}
       <button className="underline" onClick={() => void refetch()} type="button">{t('common.retry')}</button></Notice> : null}
     {isReactNativeWebView() && !readNativeShellInfo()?.navigationTabs ? <Notice tone="info">

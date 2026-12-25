@@ -1,4 +1,4 @@
-import { foldT3ThreadGroupName, type T3ThreadGroup } from '@nessie/schemas'
+import { foldT3ThreadGroupName, type T3ThreadGroup } from '@nessie/schemas/dev-machines'
 import { compareActive, type T3DisplaySession, type T3PartitionedSessions } from './recent-t3-sessions'
 
 export const foldGroupName = foldT3ThreadGroupName

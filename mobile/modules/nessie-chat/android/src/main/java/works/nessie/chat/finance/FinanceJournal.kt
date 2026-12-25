@@ -23,7 +23,7 @@ internal class FinanceJournal(
     private val namespace = if (ledgerField == null) ledger else "setup"
     private fun ledgerId(state: JSONObject?) = if (ledgerField == null) ledger else state?.text(ledgerField).orEmpty()
     private val store = FinanceDeviceStore(context, session.route, sessionId, "operation/$namespace/$action/$target",
-        "finance-operations", expires = false)
+        PersonShelf.FinanceOperations, expires = false)
 
     private fun operation(attempt: JSONObject): String {
         if (sharedActions.isEmpty()) return action

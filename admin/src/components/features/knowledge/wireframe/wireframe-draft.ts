@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { parseYaml } from '@nessie/wireframes'
 import { settleNodeLines, type DocumentPackage } from '@nessie/schemas'
 import type { LiveDraft } from '../../../../facades/knowledge/live-draft'
-import { renderWireframe, type RenderedWireframe } from './render'
+import { renderWireframe, type RenderedWireframe } from './package-render'
 
 /** How many unfinished lines may stand between the writing point and the last thing that can be drawn. */
 const UNFINISHED_LINES = 6

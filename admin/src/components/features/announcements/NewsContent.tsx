@@ -10,13 +10,13 @@ import {
 import { useAuthedObjectUrlFromPath } from '../../../hooks/useAuthedFile'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { Switch } from '../../primitives/Switch'
+import { newsImagePath } from './article-input'
 
 const NewsArticleItem = ({ article }: { article: NewsArticle }) => {
   const { t, i18n } = useTranslation('announcements')
   const { token } = useAuthSession()
   const [playing, setPlaying] = useState(false)
-  const imagePath = article.imageUrl?.startsWith('/api/v1/billing-platform/news/')
-    ? `${article.imageUrl}?v=${encodeURIComponent(article.updatedAt)}` : null
+  const imagePath = newsImagePath(article)
   const uploadedImage = useAuthedObjectUrlFromPath(imagePath, token)
   const poster = uploadedImage ?? (imagePath ? null : article.imageUrl)
     ?? (article.youtubeId ? `https://i.ytimg.com/vi/${article.youtubeId}/hqdefault.jpg` : null)

@@ -265,17 +265,26 @@
     "phone": {
       "title": "Puhelimellasi",
       "text": [
-        "Dokumentit toimii puhelimella samalla tavalla. Kansiot avautuvat yksi kerrallaan; <strong>Uusi</strong> → <strong>Lataa…</strong> lisää kuvia ja tiedostoja puhelimesta kansioon, jossa olet, ja <strong>Jaa linkki</strong> lähettää dokumentin puhelimen jakovalikon kautta."
+        "Puhelinsovelluksissa on omat Dokumentit-näytöt. Kansiot avautuvat yksi kerrallaan."
+      ],
+      "items": [
+        "Uusi dokumentti luodaan +-painikkeella. Valikosta luodaan kansioita, laskentataulukoita, taulukoita ja rautalankamalleja, tuodaan laskentataulukko ja ladataan tiedostoja.",
+        "Napauta riviä kirjoittaaksesi siihen. Sen yläpuolella olevat painikkeet muotoilevat valitsemasi sanat tai sen, mitä kirjoitat seuraavaksi. Voit julkaista dokumentteja ja nimetä versioita. Tallentamattomat sanat säilyvät puhelimessa. Dokumentti, jonka sisältöä sovellus ei voi muokata, avautuu vain katseltavaksi.",
+        "Sovelluksissa voi luoda, tuoda ja muokata laskentataulukoita. Katso <spreadsheets>Spreadsheets</spreadsheets>.",
+        "Tekstitiedostoja voi muokata. Ääni ja video toistetaan tiedoston omalla sivulla. PDF-tiedostot ja kuvat avautuvat puhelimen katseluohjelmaan. HTML-tiedostolla on <strong>Preview</strong> ja <strong>Code</strong>, ja Code-näkymässä tekemäsi muutokset tallentuvat itsestään. Sovellus piirtää sivun itse eikä koskaan suorita sen komentosarjoja, joten selaimessa sivu voi näyttää erilaiselta; avaa se siellä painamalla <strong>Lataa</strong>, jolloin tiedosto tallentuu. Myös SVG-tiedostot piirretään, ja rautalankamallit avautuvat toimivine sivuineen ja linkkeineen. Lähennä SVG-tiedostoa napauttamalla sitä.",
+        "<strong>Muokkaa agentin kanssa</strong> rautalankamallissa tai HTML-tiedostossa avaa keskustelun agentin kanssa, joka voi muuttaa sitä. Keskustelu on sinulle yksityinen. Kaikki, jotka voivat avata tiedoston, näkevät tallennetut muutokset.",
+        "Lisää muistiinpano valitsemalla kappaleesta sanoja koskettamalla pitkään ja napauttamalla sitten <strong>Lisää muistiinpano</strong>. Napauta merkittyä kohtaa lukeaksesi sen muistiinpanon ja vastataksesi. Jos valinta jatkuu rivinvaihdon yli, muistiinpano koskee sitä edeltäviä sanoja. Koodilohkosta ei voi valita sanoja muistiinpanoa varten.",
+        "<strong>Versiohistoria</strong> näyttää yhden tekstin kahden sarakkeen sijaan. Poistetuissa sanoissa on miinusmerkki ja yliviivaus. Lisätyissä sanoissa on plusmerkki ja alleviivaus."
       ]
     },
     "download": {
       "title": "Lataa tiedosto laitteellesi",
       "steps": [
         "Avaa ladattu tiedosto <strong>Docsista</strong> tai projektin <strong>Docsista</strong> ja paina sitten <strong>Lataa</strong>. Voit myös valita tiedoston rivivalikosta <strong>Lataa</strong>.",
-        "Valitse Android-sovelluksessa kohdekansio. Valitse iPhone- tai iPad-sovelluksen jakotaulukosta <strong>Tallenna tiedostoihin</strong>. Selaimessa tiedosto kulkee selaimesi lataukset läpi."
+        "Puhelinsovelluksissa avautuu jakovalikko, jossa valitset, minne tiedosto tallennetaan tai lähetetään. Selaimessa tiedosto kulkee selaimesi lataukset läpi."
       ],
       "after": [
-        "Jos sovellus pyytää sinua päivittämään latauksia, asenna päivitys tai avaa Nessie selaimessasi. Käytä selainta tiedostoille, joiden koko on yli 64 MiB."
+        "Puhelinsovellukset lataavat enintään 60 MiB kerrallaan. Käytä suurempiin selainta."
       ]
     },
     "project": {

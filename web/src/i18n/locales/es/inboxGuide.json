@@ -100,7 +100,7 @@
   "files": {
     "title": "Archivos e imágenes remotas",
     "items": [
-      "Abre un adjunto para previsualizarlo. En iPhone y iPad se abre en Vista rápida, y en Android en el visor del sistema.",
+      "Abre un adjunto para previsualizarlo. En las apps para teléfono, el sonido y el vídeo se reproducen dentro de Nessie. Los demás archivos se abren en Vista rápida en iPhone y iPad; en Android, un archivo que Nessie no puede mostrar se abre en otra app.",
       "Descarga el archivo o elige <strong>Guardar en Documentos</strong> para dejar una copia en una carpeta de <documents>Documentos</documents>.",
       "Las imágenes remotas en correos de otras personas se bloquean para que el remitente no sepa que abriste el mensaje; si confías en él, elige <strong>Cargar imágenes</strong>. Tus propios correos enviados siempre muestran sus imágenes."
     ]
@@ -141,7 +141,7 @@
     "title": "En el móvil y el ordenador",
     "items": [
       "iPhone y iPad: pantallas de correo nativas con gestos de deslizamiento y Vista rápida. El iPad muestra menú, lista y mensaje lado a lado.",
-      "Android: pantallas nativas con deslizar y deshacer, lista y mensaje lado a lado en pantallas anchas, y el visor y guardado de archivos del sistema.",
+      "Android: pantallas nativas con deslizar y deshacer, lista y mensaje lado a lado en pantallas anchas, y la pantalla del sistema para guardar archivos.",
       "Aplicación de escritorio: un menú <strong>Mail</strong> con atajos para nuevo correo, responder, responder a todos, archivar y sincronizar todos los buzones."
     ]
   },

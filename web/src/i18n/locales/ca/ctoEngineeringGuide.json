@@ -89,7 +89,8 @@
     "title": "Configura els models predeterminats per programar i revisar",
     "text": [
       "Obre <dev>Dev → Preferències de models</dev> per decidir quins models i nivells d'esforç s'encarreguen de la planificació, la implementació, les correccions ràpides i les revisions independents als ordinadors connectats.",
-      "Combinar una família de models per escriure codi amb una altra família per a la revisió crítica detecta punts cecs que un sol model no veu. Actualitza les preferències quan apareguin nous models als ordinadors — o ajusta-les directament des d'MCP."
+      "Combinar una família de models per escriure codi amb una altra família per a la revisió crítica detecta punts cecs que un sol model no veu. Actualitza les preferències quan apareguin nous models als ordinadors — o ajusta-les directament des d'MCP.",
+      "Una revisió s'atura després de tres rondes, tret que el teu projecte fixi un altre límit. Si queda un problema greu, l'agent te'l presenta amb una recomanació en lloc de començar una altra ronda."
     ]
   },
   "learning": {
@@ -106,7 +107,8 @@
     ],
     "retroTitle": "Fes retrospectives basades en traces",
     "retroText": [
-      "Demana al teu agent CTO que faci una retrospectiva d'enginyeria després d'un sprint, un èpic o una setmana difícil. En lloc d'endevinar de memòria, l'agent inspecciona les execucions recents completades i fallides als canals públics del projecte per destacar quines eines han fallat més, quines execucions s'han encallat reintentant el mateix pas i si els errors han baixat després de l'última regla desada."
+      "Demana al teu agent CTO que faci una retrospectiva d'enginyeria després d'un sprint, un èpic o una setmana difícil. En lloc d'endevinar de memòria, l'agent inspecciona les execucions recents completades i fallides als canals públics del projecte per destacar quines eines han fallat més, quines execucions s'han encallat reintentant el mateix pas i si els errors han baixat després de l'última regla desada.",
+      "Si l'agent pot fer servir T3 Code en un Nessie Computer connectat, també llegeix aquestes sessions de programació. Quan el mateix error passa més d'una vegada, proposa una prova petita i repetible que falla de la mateixa manera, perquè vegis si la correcció funciona de debò."
     ]
   },
   "overview": {

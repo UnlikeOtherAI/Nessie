@@ -138,6 +138,7 @@ private fun PayrollCorrection(
     var correction by remember { mutableStateOf("") }
     var day by remember { mutableStateOf("") }
     val key = remember(category, correction, day) { UUID.randomUUID().toString() }
+    FinanceUnsaved(category.isNotEmpty() || correction.isNotEmpty() || day.isNotEmpty())
     NessiePageMargin {
         NessieFormField(session.payroll("details.whatChanged"), isRequired = true) {
             NessieSelect(session.finance("cash.choose"), category, { category = it },

@@ -8,7 +8,7 @@ import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { Notice } from '../../primitives/Notice'
 import { CatalogContentCheckDetails } from '../../shared/CatalogContentCheckDetails'
 import { Section } from '../../shared/PageBody'
-import { diffChanged, lineDiff } from '../../shared/line-diff'
+import { diffChanged, lineDiff } from '../../../lib/line-diff'
 import {
   agentTemplateAgentPath,
   agentTemplatePath,

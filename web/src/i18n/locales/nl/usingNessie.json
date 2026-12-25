@@ -3,8 +3,7 @@
     "navigation": {
       "title": "Je weg vinden",
       "text": [
-        "Wanneer je het Nessie-adres van je team opent, begin je in <strong>Kanalen</strong>. Gebruik op een computer de navigatie links of op een telefoon de tabbladen onderaan om tussen gebieden te bewegen. Controleer in een telefoonbrowser <strong>Meer</strong> als een tabblad buiten beeld is. Als je de Android-app opnieuw opent, kun je al kiezen waar je naartoe wilt terwijl Nessie controleert of je bent ingelogd. Tik op een recent gebruikt kanaal. Het wordt geopend zodra Nessie bevestigt dat je nog toegang hebt.",
-        "Scrol op Android omlaag in het startmenu om meer kanalen in grote groepen te zien.",
+        "Wanneer je het Nessie-adres van je team opent, begin je in <strong>Kanalen</strong>. Gebruik op een computer de navigatie links of op een telefoon de tabbladen onderaan om tussen gebieden te bewegen. Controleer in een telefoonbrowser <strong>Meer</strong> als een tabblad buiten beeld is.",
         "Ga terug naar <strong>Kanalen</strong> om een <conversations>gesprek voort te zetten</conversations>, open <strong>Projecten</strong> om een <projects>project te vinden</projects> of open <strong>Docs</strong> om een <documents>bestand te vinden</documents>.",
         "Gebruik <strong>Recente kanalen</strong> om terug te springen naar een gesprek dat je hebt bezocht. Gebruik op een computer <strong>Terug</strong> en <strong>Vooruit</strong> in de bovenbalk om je eerdere stappen opnieuw te volgen."
       ]
@@ -47,6 +46,18 @@
       "text": [
         "Zoek in de <docs>Nessie-documentatie</docs> naar stappen voor een taak. Open je accountmenu en kies <strong>Feedback sturen</strong> om een probleem te melden of verbetering voor te stellen. Vind het accountmenu op een telefoon bovenaan <strong>Kanalen</strong>.",
         "Je kunt het ook elke agent in je eigen woorden vragen, bijvoorbeeld ‘Hoe voeg ik een collega toe?’. Hij zoekt de stappen op in deze documentatie en linkt naar de pagina. Zeg ‘Breng me erheen’ en hij opent de pagina voor je."
+      ]
+    },
+    "phoneApps": {
+      "title": "De telefoonapps",
+      "items": [
+        "Na de update naar de nieuwe telefoonapps meldt iedereen zich één keer opnieuw aan. Een app verwijderen en opnieuw installeren meldt je ook af.",
+        "Eén telefoon kan tot zes accounts bevatten; voeg ze toe en wissel in het accountmenu. Bij afmelden worden de opgeslagen gegevens en meldingen van dat account van de telefoon verwijderd.",
+        "De apps bewaren een kopie van chats, projecten, tickets, documenten, tabellen, dashboards, klantlijsten en Familie, zodat schermen meteen openen en daarna bijwerken.",
+        "Ze bewaren geen kopie van beheerpagina’s, Financiën, gekoppelde mail, waarschuwingen, wachtwoorden, veiligheidsschermen van Familie of zoekresultaten.",
+        "Dev bewaart de sessies die je hebt geopend. Een T3 Code-sessie blijft leesbaar terwijl de computer uit staat.",
+        "Beheer en Je instellingen hebben dezelfde pagina’s als de webapp; wat je ziet, hangt af van je rol. Links naar Nessie-pagina’s in het antwoord van een agent of op een kaart openen in de app. Gedeelde links en openbare formulieren openen in een browser.",
+        "Schud de telefoon of tablet om een probleem te melden. Feedback opent met een afbeelding van het scherm als bijlage, die je vóór het versturen kunt verwijderen. Er gebeurt niets zolang er een wachtwoord of sleutel op het scherm staat."
       ]
     }
   }

@@ -11,7 +11,7 @@ struct FinancePayslips: View {
 
   var body: some View {
     FinanceRead(session: session, load: load) { data, current, refresh in
-      NessieScreen(surface: .grouped, onRefresh: { await MainActor.run { refresh() } }, content: {
+      FinanceScreen(refresh: { refresh() }, content: {
         if data["available"] == .flag(false) {
           NessieEmptyState(payrollCopy("notFound"))
         } else {
@@ -75,6 +75,7 @@ struct FinancePayslipDocument: View {
   var body: some View {
     NessieSection(payrollCopy(slip["adjustment"].yes ? "correction" : "payslip")) {
       NessieValueRow(payrollCopy("net"), value: financeAmount(slip, amount: slip["net"].text))
+        .secretOnScreen()
       if !slip["employer"].text.isEmpty { NessieValueRow(payrollCopy("employer"), value: slip["employer"].text) }
       if !slip["workerName"].text.isEmpty {
         NessieValueRow(payrollCopy("payslipWorkerName"), value: slip["workerName"].text)
@@ -165,6 +166,7 @@ struct PayrollConfirmation: View {
       NessieTextField(label, text: Binding(get: { text.wrappedValue }, set: { value in
         text.wrappedValue = String(value.filter { $0.isASCII && $0.isNumber }.prefix(6))
       }), isSecure: true).keyboardType(.numberPad)
+        .secretOnScreen(!text.wrappedValue.isEmpty)
     }
   }
 

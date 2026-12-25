@@ -3,8 +3,7 @@
     "navigation": {
       "title": "Găsește-ți drumul",
       "text": [
-        "Când deschideți adresa Nessie a echipei dvs., începeți în <strong>Channels</strong>. Utilizați navigarea din stânga pe un computer sau filele din partea de jos a unui telefon, pentru a vă deplasa între zone. Într-un browser de telefon, verificați <strong>More</strong> dacă o filă nu este vizibilă. Când redeschideți aplicația pentru Android, puteți alege unde să mergeți în timp ce Nessie verifică dacă sunteți conectat. Atinge un canal recent. Acesta se deschide după ce Nessie confirmă că încă ai acces.",
-        "Pe Android, derulează în jos în meniul de pornire pentru a vedea mai multe canale din grupurile mari.",
+        "Când deschideți adresa Nessie a echipei dvs., începeți în <strong>Channels</strong>. Utilizați navigarea din stânga pe un computer sau filele din partea de jos a unui telefon, pentru a vă deplasa între zone. Într-un browser de telefon, verificați <strong>More</strong> dacă o filă nu este vizibilă.",
         "Reveniți la <strong>Channels</strong> pentru a <conversations>relua o conversație</conversations>, deschideți <strong>Projects</strong> pentru a <projects>găsi un proiect</projects> sau deschideți <strong>Docs</strong> pentru a <documents>găsi un fișier</documents>.",
         "Utilizați <strong>Canale recente</strong> pentru a reveni la o conversație pe care ați vizitat-o. Pe un computer, utilizați <strong>Back</strong> și <strong>Forward</strong> în bara de sus pentru a reveni unde ați fost."
       ]
@@ -47,6 +46,18 @@
       "text": [
         "Căutați în documentele <docs>Nessie</docs> pașii unei sarcini. Pentru a raporta o problemă sau a sugera o îmbunătățire, deschideți meniul contului și alegeți <strong>Trimiteți feedback</strong>. Pe un telefon, găsiți meniul contului în partea de sus a <strong>Channels</strong>.",
         "Puteți întreba și orice agent cu propriile cuvinte, de exemplu „Cum adaug un coleg?”. El caută pașii în această documentație și pune linkul paginii. Spuneți „Du-mă acolo” și vă deschide pagina."
+      ]
+    },
+    "phoneApps": {
+      "title": "Aplicațiile pentru telefon",
+      "items": [
+        "După actualizarea la noile aplicații pentru telefon, toată lumea se autentifică încă o dată. Ștergerea și reinstalarea unei aplicații vă deconectează.",
+        "Un telefon poate avea până la șase conturi; le adăugați și le schimbați din meniul contului. Deconectarea elimină de pe telefon datele salvate și notificările acelui cont.",
+        "Aplicațiile păstrează o copie a conversațiilor, proiectelor, tichetelor, documentelor, tabelelor, tablourilor de bord, listelor de clienți și a secțiunii Familie, astfel că ecranele se deschid imediat și apoi se actualizează.",
+        "Nu păstrează copii ale paginilor de Administrare, Finanțe, e-mailului conectat, alertelor, parolelor, ecranelor de siguranță din Familie sau rezultatelor căutării.",
+        "Dev păstrează sesiunile pe care le-ați deschis. O sesiune T3 Code poate fi citită și când computerul ei este oprit.",
+        "Administrarea și Setările dvs. au aceleași pagini ca aplicația web; ce vedeți depinde de rolul dvs. Linkurile către pagini Nessie din răspunsul unui agent sau de pe un card se deschid în aplicație. Linkurile partajate și formularele publice se deschid în browser.",
+        "Pentru a raporta o problemă, scuturați telefonul sau tableta. Se deschide pagina de feedback cu o imagine a ecranului atașată, pe care o puteți elimina înainte de trimitere. Nu se întâmplă nimic cât timp pe ecran este o parolă sau o cheie."
       ]
     }
   }

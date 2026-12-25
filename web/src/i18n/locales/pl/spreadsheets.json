@@ -6,7 +6,8 @@
       "items": [
         "Otwórz <strong>Dokumenty</strong> w lewym pasku, przejdź do folderu i otwórz spreadsheet. Spreadsheety mają ikonę siatki.",
         "W projekcie otwórz <strong>Dokumenty</strong> w menu projektu.",
-        "Pasek na dole otwartego spreadsheetu zawiera jego działania: sortowanie, filtrowanie, wyszukiwanie, <strong>Zapisz wersję</strong>, <strong>Historię</strong>, <strong>Eksport</strong> i <strong>Pełny ekran</strong>."
+        "Pasek na dole otwartego spreadsheetu zawiera jego działania: sortowanie, filtrowanie, wyszukiwanie, <strong>Zapisz wersję</strong>, <strong>Historię</strong>, <strong>Eksport</strong> i <strong>Pełny ekran</strong>.",
+        "W aplikacjach na iPhone’a, iPada i Androida pasek pod siatką zawiera <strong>Cofnij</strong>, <strong>Ponów</strong>, <strong>Format</strong>, <strong>Komórki, wiersze i kolumny</strong>, <strong>Filtr</strong>, <strong>Znajdź</strong> i <strong>Arkusze</strong>. <strong>Sortuj…</strong>, <strong>Eksportuj arkusz kalkulacyjny</strong>, <strong>Zapisz wersję</strong> oraz <strong>Szczegóły i historia</strong> są w menu w prawym górnym rogu."
       ]
     },
     "create": {
@@ -36,14 +37,16 @@
         "<strong>Sortowanie.</strong> Zaznacz zakres i naciśnij <strong>Sortuj…</strong>. Sortuj według jednej lub kilku kolumn i zaznacz <strong>Dane mają wiersz nagłówka</strong>, aby nagłówki zostały na górze.",
         "<strong>Filtrowanie.</strong> <strong>Filtr</strong> dodaje filtr do każdej kolumny. Filtruj po zaznaczonych wartościach albo według warunku, na przykład <strong>Większe niż</strong> lub <strong>Tekst zawiera</strong>. Pasek nad siatką wymienia używane filtry; <strong>Wyczyść wszystko</strong> je usuwa.",
         "<strong>Znajdź i zamień.</strong> Szukaj w tym arkuszu, we wszystkich arkuszach albo w zakresie, z opcjami dopasowania wielkości liter, całych komórek, wyszukiwania wewnątrz formuł lub wyrażeń regularnych.",
-        "<strong>Pełny ekran.</strong> Wypełnia okno siatką."
+        "<strong>Pełny ekran.</strong> Wypełnia okno siatką.",
+        "<strong>Na telefonie lub tablecie.</strong> W aplikacjach dotknij komórki, aby ją zaznaczyć, i dotknij jej ponownie, aby ją edytować. Przeciągnij okrągłe uchwyty, aby zaznaczyć zakres, albo dotknij nagłówka, aby zaznaczyć cały wiersz lub kolumnę. Gdy wpisujesz formułę, dotknięcie komórki wstawia jej adres. Aby zmienić szerokość kolumny, zaznacz ją i przeciągnij uchwyt na jej nagłówku."
       ]
     },
     "together": {
       "title": "Praca razem",
       "text": [
         "Wszyscy z otwartym arkuszem widzą zmiany innych w momencie ich wprowadzania i widzą, kto jest w nim na górze. Jeśli połączenie spadnie, możesz nadal pisać. Nessie wysyła Twoje edycje w kolejce, gdy wrócisz do sieci.",
-        "Jeśli ktoś przesunie lub usunie wiersze, gdy edycja czeka, Nessie próbuje zastosować ją w odpowiednim miejscu. Jeśli zgłosi, że edycji nie można ponownie zastosować, sprawdź dotknięte wiersze przed ponownym wprowadzeniem jej."
+        "Jeśli ktoś przesunie lub usunie wiersze, gdy edycja czeka, Nessie próbuje zastosować ją w odpowiednim miejscu. Jeśli zgłosi, że edycji nie można ponownie zastosować, sprawdź dotknięte wiersze przed ponownym wprowadzeniem jej.",
+        "W aplikacjach nie zamykaj Nessie, dopóki oczekujące zmiany nie zostaną wysłane: zamknięcie bez połączenia powoduje ich utratę. Połączenie jest potrzebne do dodawania, usuwania i przenoszenia wierszy, kolumn i arkuszy, zmiany nazwy lub powielania arkusza, sortowania, filtrowania, wyszukiwania i kopiowania komórek."
       ]
     },
     "versions": {
@@ -66,7 +69,7 @@
       ],
       "after": [
         "W skoroszycie Excel wiersze ukryte przez filtr pozostają ukryte. Skoroszyt nie zachowuje reguł filtra.",
-        "W zainstalowanej aplikacji telefonicznej wykonaj <downloads>te same kroki zapisywania jak dla innych pobieranych plików Docs</downloads>."
+        "W aplikacjach na iPhone’a, iPada i Androida <strong>Eksportuj arkusz kalkulacyjny</strong> znajduje się w menu w prawym górnym rogu otwartego arkusza."
       ]
     },
     "agents": {
@@ -78,6 +81,7 @@
     "good": {
       "title": "Warto wiedzieć",
       "items": [
+        "W aplikacjach <strong>Cofnij</strong> wycofuje tylko twoje własne zmiany wprowadzone w aplikacji. Zmiany z przeglądarki cofniesz w niej albo przez <strong>Historię</strong>.",
         "Scalone komórki z zaimportowanego pliku są zachowane w pliku, ale nie są pokazywane jako scalone. Walidacja danych, komentarze komórek, wykresy, obrazy i tabele przestawne nie są jeszcze obsługiwane.",
         "Spreadsheet podlega dostępowi folderu, w którym się znajduje, jak każdy inny dokument. Zobacz <documents>Kto co widzi</documents>.",
         "Zmiana w pliku spreadsheet nie budzi agenta, który obserwuje folder pod kątem zmian."

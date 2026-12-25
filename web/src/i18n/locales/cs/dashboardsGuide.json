@@ -69,7 +69,8 @@
     "after": [
       "Uspořádání se uloží na konci každého tažení nebo změny velikosti: řádek pod nadpisem ukáže <strong>Ukládání…</strong>, pak <strong>Uloženo</strong>. <strong>Hotovo</strong> jen ukončí úpravy, takže není co ukládat ani zahazovat. Pokud dashboard mezitím změnil někdo jiný, řádek říká <strong>Před chvílí upravil někdo jiný</strong> a dashboard se znovu načte s jeho změnou.",
       "Dashboard si drží zvláštní uspořádání pro široké, střední a telefonní šířky obrazovky. Upravujete to, které zrovna vidíte.",
-      "Dashboard otevřený vedle konverzace se uspořádává stejně, s tlačítky <strong>Upravit rozložení</strong> a <strong>Hotovo</strong>."
+      "Dashboard otevřený vedle konverzace se uspořádává stejně, s tlačítky <strong>Upravit rozložení</strong> a <strong>Hotovo</strong>.",
+      "Nástěnku uspořádáte i v aplikacích pro telefon a tablet: v nabídce vpravo nahoře zvolte <strong>Upravit</strong> a pak widget přetáhněte za úchyt nebo použijte volby posunu a velikosti v jeho nabídce. Telefon zobrazuje jeden sloupec, ve kterém měníte pořadí a výšku widgetů; na širší obrazovce můžete změnit i jejich šířku a umístit je vedle sebe."
     ]
   },
   "addWidget": {
@@ -86,7 +87,7 @@
       "Zvolte <strong>Přidat widget</strong>. Widget se objeví na spodku dashboardu; přetáhněte ho tam, kam patří."
     ],
     "after": [
-      "Panel přidá widget v nejprostší podobě a používá zdroje, které už existují. Chcete-li připojit nový zdroj, změnit nebo odstranit widget, nebo přidat srovnání s dřívějším obdobím, křivku trendu na kartě, sloupce místo čáry, nebo štítky stavu v tabulce, požádejte Dashboard Designer."
+      "Panel přidá widget v nejprostší podobě a používá zdroje, které už existují. Chcete-li připojit nový zdroj, změnit nebo odstranit widget, nebo přidat srovnání s dřívějším obdobím, křivku trendu na kartě, sloupce místo čáry, nebo štítky stavu v tabulce, požádejte Dashboard Designer. V aplikacích pro telefon a tablet můžete widget změnit nebo odstranit i sami: při úpravách nástěnky zvolte v nabídce widgetu <strong>Upravit</strong> nebo <strong>Odstranit</strong>."
     ]
   },
   "upToDate": {
@@ -156,7 +157,7 @@
   "versions": {
     "title": "Zjistěte, co se na panelu změnilo",
     "steps": [
-      "Otevřete panel a zvolte <strong>Historie</strong>.",
+      "Otevřete panel a zvolte <strong>Historie</strong>. V aplikacích pro telefon a tablet zvolte <strong>Verze</strong> v nabídce vpravo nahoře.",
       "V části <strong>Verze</strong> zkontrolujte, kdy se panel změnil, co se změnilo a zda změnu provedl agent."
     ],
     "after": [

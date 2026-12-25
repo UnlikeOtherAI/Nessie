@@ -20,10 +20,6 @@ struct ContainersPage: View {
         }
       }
     }
-    Specimen("NessieHTMLPreview", "An authored document in a scrollable viewport.") {
-      NessieHTMLPreview(html: "<h2>Renewal reminder</h2><p>Your plan renews on <strong>Friday</strong>.</p>")
-        .frame(height: 160)
-    }
     Specimen("NessieNotice", "Something the reader needs to know here, with what to do about it.") {
       NessieNotice("Your trial ends in 3 days.", tone: .info)
       NessieNotice("Changes are live for everyone in the team.", title: "Published", tone: .success, onDismiss: {})
@@ -75,10 +71,28 @@ struct ContainersPage: View {
     Specimen("NessieCodeBlock", "Text a machine reads: an identifier, a command, a log.") {
       NessieCodeBlock("curl -fsS https://api.example.com/health\n{\"status\":\"ok\"}")
     }
+    Specimen("NessieVectorImage", "An SVG file: fitted to the column, then opened larger to drag and pinch.") {
+      VectorSpecimens()
+    }
+    Specimen("NessieDrawnPage", "A page somebody else designed, in its own colours: tap it, drag it, pinch it.") {
+      DrawnSpecimens()
+    }
     Specimen("NessieAttachmentPill", "A file: attached, uploading, or removable.") {
       NessieAttachmentPill(name: "Q4-forecast.xlsx", detail: "1.2 MB", icon: .fileSpreadsheet, action: {})
       NessieAttachmentPill(name: "site-photo.jpg", detail: "Uploading…", icon: .fileImage, progress: 0.4)
       NessieAttachmentPill(name: "contract.pdf", detail: "88 KB", icon: .fileText, onRemove: {})
+    }
+    Specimen("NessieMediaPlayer", "A voice note, a call or a video that plays where it stands.") {
+      MediaSpecimen(
+        title: "Voice message", kind: .audio,
+        state: NessieMediaState(phase: .ready, isPlaying: true, position: 12, length: 65))
+      MediaSpecimen(title: "Call with Brightwater", kind: .audio, state: NessieMediaState(phase: .loading))
+      MediaSpecimen(
+        title: "Voice message", kind: .audio, state: NessieMediaState(phase: .failed("Couldn’t play this recording.")))
+      MediaSpecimen(
+        title: "site-visit.mp4", kind: .video,
+        state: NessieMediaState(phase: .ready, position: 48, length: 192, speed: 1.5, isMuted: true))
+      MediaSpecimen(title: "walkthrough.mov", kind: .video, state: NessieMediaState())
     }
   }
 }

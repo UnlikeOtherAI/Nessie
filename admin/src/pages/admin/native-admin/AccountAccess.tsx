@@ -87,6 +87,8 @@ export function AccountAgents({ accountId, proceed, ...frame }: Frame & {
           ? () => write.mutate({ agentId: id, accountId, allowed: !agent.allowed }) : undefined })
       else items.push({ id, kind: 'row', label, detail, run: () => void open('/admin/agents/' + id) })
     }
+    if (listed && data.toolsLabel) items.push({ id: 'need-tool', kind: 'notice',
+      label: t('accountsPresentation.needTool', { tools: data.toolsLabel.toLowerCase() }) })
   }
   if (proceed) items.push({ id: 'continue', kind: 'button', primary: true, disabled: write.isPending, ...proceed })
   return <AdminContent {...frame} items={items} />

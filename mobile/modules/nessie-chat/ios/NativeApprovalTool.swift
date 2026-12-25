@@ -13,13 +13,38 @@ struct NativeToolApproval: View {
   private var gate: ChatValue { env.gate }
   private var context: ChatValue { env.context }
   private var canApprove: Bool {
-    guard env.active, !env.busy else { return false }
+    guard env.active, !env.busy, !setup || !setupQuestion.isEmpty else { return false }
     guard let mail else { return true }
     return draft.map(mail.sendable) ?? false
   }
 
+  private var advertising: String { context["advertisingOperation"].text }
+
+  /// May an operator set a computer up: answered with Yes or No, and only when it names both.
+  private var setup: Bool { gate["toolName"].text == "dev_thread_provision" }
+  private var setupQuestion: String {
+    let machine = context["setupMachine"].text
+    let component = context["setupComponent"].text
+    guard setup, !machine.isEmpty, !component.isEmpty else { return "" }
+    return context["setupOperation"].text == "provision_machine"
+      ? String(format: L("approval.setup.provision"), machine, component)
+      : String(format: L("approval.setup.install"), component, machine)
+  }
+
+  /// Who finds out, or for an advertising operation what the press would authorise.
+  private var audience: String {
+    if setup { return L("approval.setup.audience") }
+    guard !advertising.isEmpty else { return context["audience"].text }
+    return context["advertisingSpend"].yes
+      ? L("This can spend money on the selected ad account. Check the account, daily budget, currency and "
+        + "time zone before approving.")
+      : L("Review the client and exact changes below before approving.")
+  }
+
   private var headline: String {
+    if let label = NativeAdvertisingTerms.operations[advertising] { return L(label) }
     if let result = NativeApprovalModel.publicationMessage(env.approval) { return L(result) }
+    if !setupQuestion.isEmpty { return setupQuestion }
     if !context["headline"].text.isEmpty { return context["headline"].text }
     if !env.approval["reason"].text.isEmpty { return env.approval["reason"].text }
     guard env.active else { return "" }
@@ -65,8 +90,9 @@ struct NativeToolApproval: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
       if !headline.isEmpty && headline != env.messageText { Text(headline).font(.headline) }
-      if !context["audience"].text.isEmpty { Text(context["audience"].text).font(.subheadline.weight(.semibold)) }
-      if !context["boundaryReason"].text.isEmpty {
+      if !audience.isEmpty { Text(audience).font(.subheadline.weight(.semibold)) }
+      if !advertising.isEmpty { NativeAdvertisingTerms(env: env) }
+      if !setup, !context["boundaryReason"].text.isEmpty {
         let reason = context["boundaryReason"].text
         let prompt = L("Your assistant wasn’t sure this fits your note, so it’s asking.")
         Text(mail != nil ? reason : prompt + " " + reason).font(.caption).foregroundStyle(palette.textMuted)
@@ -79,11 +105,15 @@ struct NativeToolApproval: View {
       }
       if env.active {
         HStack {
-          NativeCardButton(title: mail != nil ? L("Send") : L("Approve"), prominent: true, disabled: !canApprove) {
+          let yes = setup ? "Yes" : mail != nil ? "Send" : "Approve"
+          NativeCardButton(title: L(yes), prominent: true, disabled: !canApprove) {
             env.decide("approved", nil, nil)
           }
-          NativeCardButton(title: L("Cancel"), disabled: env.busy) { env.decide("rejected", nil, nil) }
+          NativeCardButton(title: L(setup ? "No" : "Cancel"), disabled: env.busy) { env.decide("rejected", nil, nil) }
           if env.busy { ProgressView() }
+        }
+        if gate["toolName"].text == "gmail_draft_send", mail != nil, draft != nil {
+          NativeGmailStopAsking(env: env, canApprove: canApprove)
         }
       }
     }
@@ -108,7 +138,7 @@ struct NativeToolApproval: View {
   @ViewBuilder private var mailDraft: some View {
     if let mail, env.active {
       if let draft {
-        NativeMailDraftView(draft: draft, showsHTML: mail.rendersHTML)
+        NativeMailDraftView(api: env.api, draft: draft, showsHTML: mail.rendersHTML)
       } else if draftFailed {
         Text(L("The complete email can no longer be read. It cannot be approved."))
           .font(.caption).foregroundStyle(palette.danger)
@@ -156,7 +186,6 @@ struct NativeClientsReplyApproval: View {
           conversationPath: conversationPath)
       } else if failed {
         Text(L("Approval details are no longer available.")).font(.caption).foregroundStyle(palette.danger)
-        NativeCardHandoff(openInWeb: env.openInWeb)
       } else {
         ProgressView()
       }

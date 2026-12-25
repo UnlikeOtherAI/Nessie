@@ -8,7 +8,7 @@ import { useTenantHost } from '../facades/team/tenant-host'
 import { currentTeamPath, sharedBrowserOrigin } from '../lib/team-path'
 import { isNativeShell } from '../lib/tenant-navigation'
 import { archiveSignInDocumentHref, clearPendingTeamArchive, readArchiveReceipt, readPendingTeamArchive,
-  submitTeamArchive } from '../lib/team-archive'
+  requestTeamArchive } from '../lib/team-archive'
 
 export const TeamArchiveReceiptPage = () => {
   const { t } = useTranslation('settings')
@@ -38,11 +38,8 @@ export const TeamArchiveReceiptPage = () => {
           const token = current.readCurrentToken()
           if (!token) throw new Error('ORIGINAL_SESSION_REQUIRED')
           submitting.current = true
-          try { await submitTeamArchive(pending, token) }
-          catch { /* A lost response is reconciled through the UOA receipt. */ }
+          try { receipt = await requestTeamArchive(pending, token) }
           finally { submitting.current = false }
-          receipt = await readArchiveReceipt(pending.ticket)
-          if (!receipt) throw new Error('ARCHIVE_UNCONFIRMED')
         }
         if (disposed) return
         if (receipt?.access_stopped && live.current.readCurrentUserId() === pending.userId

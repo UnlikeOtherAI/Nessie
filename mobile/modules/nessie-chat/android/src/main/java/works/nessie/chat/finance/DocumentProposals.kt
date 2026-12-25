@@ -3,7 +3,6 @@ package works.nessie.chat
 import androidx.compose.runtime.Composable
 import org.json.JSONObject
 import works.nessie.ui.*
-import java.text.DateFormat
 
 @Composable
 internal fun CommercialDoorway(source: CommercialSource, current: () -> Boolean, refresh: () -> Unit) {
@@ -52,7 +51,7 @@ internal fun DocumentProposals(
     }, { id ->
         val address = clientsQuery(requireNotNull(session.uri.encodedPath), mapOf("proposal" to id))
         session.open(books.entities.path(address))
-    }) { row, valid ->
+    }, refusal = { session.preparation("unavailable") }) { row, valid ->
         val review = row.obj("review")
         val result = row.obj("receipt").text("resultId")
         NessieSection(title = title) {
@@ -62,12 +61,7 @@ internal fun DocumentProposals(
             NessieValueRow(session.commercial("fields.issueDate"), financeDay(review.text("issueDate"), session.copy.locale))
             DocumentAmounts(session, review.obj("calculation"))
             if (review.text("reason").isNotEmpty()) NessieValueRow(session.commercial("fields.reason"), review.text("reason"))
-            if (row.text("status") == "pending") {
-                parseTime(row.text("expiresAt"))?.let { end ->
-                    val format = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, session.copy.locale)
-                    NessieValueRow(session.finance("emailTriggerReplies.expires"), format.format(end))
-                }
-            } else if (row.text("status") == "completed" && financeId(result)) {
+            if (row.text("status") == "completed" && financeId(result)) {
                 NessieButton(session.commercial(if (issuing) "preparation.openIssued" else "preparation.resume"), {
                     val address = "/finance/live/${kind}s/" + (if (issuing) "" else "preparations/") + result
                     if (valid()) session.open(books.entities.path(address))

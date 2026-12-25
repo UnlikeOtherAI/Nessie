@@ -1,13 +1,10 @@
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import type { AdminItem, AdminPublisher } from '../../../lib/native-admin-presentation'
-import { openExternalUrl } from '../../../lib/open-external-url'
 import { COMPUTER_SESSIONS_PATH, computerPath } from '../../../navigation/computers'
 import { useComputersScreen } from '../../ComputersPage'
 import { useComputerAudience } from '../../../components/features/executors/home/ComputerAccessControl'
-import { COMPUTER_GUIDE_URL } from '../../../components/features/executors/home/computer-downloads'
 import { useComputerWords } from '../../../components/features/executors/home/computer-presentation'
 import { presenceIsConnected, type ComputerSummary } from '../../../components/features/executors/home/computers-home-model'
 import type { AccountFrame } from './AccountSection'
@@ -20,15 +17,12 @@ export default function Computers({ publish }: AdminPublisher) {
   const { list, catalogue, t, data, navigate, linkedAccessChangeId, promotionId, clearLinkedReview } = model
   const { t: sessions } = useTranslation('executors')
   const { state, footer } = useAdminList()
-  const words = useComputerWords()
-  const [help, setHelp] = useState(false)
-  const title = t(useLocation().pathname.includes('/personal/') ? 'titlePersonal' : 'title')
+  const title = t(useLocation().pathname === '/admin/computers' ? 'title' : 'titlePersonal')
   const items: AdminItem[] = [
     { id: 'intro', kind: 'notice', label: t('description') },
     { id: 'add', kind: 'button', label: t('addComputer'), primary: true, run: () => model.setAdding(true) },
     { id: 'sessions', kind: 'row', label: sessions('sessions.list'), detail: sessions('sessions.subtitle'),
       run: () => void navigate(COMPUTER_SESSIONS_PATH) },
-    { id: 'help', kind: 'row', label: t('help.show'), run: () => setHelp(true) },
   ]
   const { drafts, computers } = data
   if (drafts) items.push({ id: 'drafts', kind: 'row', label: t('drafts.review'),
@@ -43,20 +37,6 @@ export default function Computers({ publish }: AdminPublisher) {
   if (model.adding) return <ComputerPairing frame={frame} model={model} />
   if (model.showDrafts) return <ComputerDrafts frame={frame} executors={catalogue.data ?? []}
     onClose={() => model.setShowDrafts(false)} onPrepared={model.preparedChange} />
-  if (help) {
-    const close = () => setHelp(false)
-    const content: AdminItem[] = [{ id: 'can', kind: 'row', label: t('help.canDo.title'),
-      detail: ['read', 'edit', 'run', 'browse', 'code', 'apps'].map(key => t(`help.canDo.${key}`)).join('\n\n') }]
-    for (const id of ['decides', 'connects']) content.push({ id, kind: 'row',
-      label: t(`help.${id}.title`), detail: t(`help.${id}.body`) })
-    content.push({ id: 'words', kind: 'notice', label: t('help.words.title') })
-    for (const id of ['online', 'ownerPaused', 'offline', 'paused', 'disconnected', 'error'] as const) {
-      content.push({ id, kind: 'row', label: words.presence(id).label, detail: t(`help.words.${id}`) })
-    }
-    content.push({ id: 'guide', kind: 'row', label: t('help.guide'), run: () => void openExternalUrl(COMPUTER_GUIDE_URL) },
-      { id: 'close', kind: 'button', label: t('close'), run: close })
-    return <AdminContent {...frame} sheet={{ title: t('help.title'), items: content, close }} />
-  }
   const status = state(list.query)
   const tail = footer(list)
   if (!status && (data.firstTime || !data.total)) {

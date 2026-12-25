@@ -136,7 +136,7 @@ mapping uploads are covered in [mobile crash reporting](../running-the-apps/mobi
 
 ## Hosted admin across a deploy
 
-Native wrappers use the complete accepted-release cache and explicit Update/Cancel
+The desktop app and older phones use the complete accepted-release cache and explicit Update/Cancel
 flow described in [native admin caching](native-admin-cache.md). The automatic
 freshness recovery below applies to ordinary browser tabs.
 

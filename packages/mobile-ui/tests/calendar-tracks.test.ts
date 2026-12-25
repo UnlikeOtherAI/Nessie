@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { calendarTracks } from '../src/lists/calendarTracks'
-import { trendScale } from '../src/lists/trendScale'
 
 test('calendar tracks separate overlaps and reuse a track at a touching endpoint', () => {
   const block = (label: string, start: number, end: number) => ({ label, span: { start, end } })
@@ -15,11 +14,4 @@ test('calendar tracks separate overlaps and reuse a track at a touching endpoint
   ])
   assert.deepEqual(tracks.map((track) => track.map(({ label }) => label)), [['First', 'Later'], ['Overlap']])
   assert.equal(tracks[0]?.[0]?.span.start, -0.125)
-})
-
-test('trend scale includes zero and supports signed and constant values', () => {
-  const signed = trendScale([-2, 6])
-  assert.deepEqual([signed(6), signed(0), signed(-2)], [0, 0.75, 1])
-  assert.equal(trendScale([0, 0])(0), 1)
-  assert.equal(trendScale([-Number.MAX_VALUE, Number.MAX_VALUE])(0), 0.5)
 })

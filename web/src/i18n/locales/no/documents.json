@@ -265,17 +265,26 @@
     "phone": {
       "title": "På telefonen din",
       "text": [
-        "Dokumenter fungerer på samme måte på en telefon. Mapper åpnes én om gangen; <strong>Ny</strong> → <strong>Last opp…</strong> legger bilder og filer fra telefonen til mappen du er i, og <strong>Del lenke</strong> sender et dokument gjennom telefonens delingsmeny."
+        "Mobilappene har egne skjermer for Dokumenter. Mapper åpnes én om gangen."
+      ],
+      "items": [
+        "Bruk knappen + for et nytt dokument. Menyen oppretter mapper, regneark, tabeller og trådskisser, importerer et regneark og laster opp filer.",
+        "Trykk på en linje for å skrive i den. Knappene over den formaterer ordene du merker, eller det du skriver som det neste. Du kan publisere dokumenter og gi versjoner navn. Ord som ikke er lagret, blir liggende på telefonen. Et dokument med innhold appen ikke kan redigere, åpnes skrivebeskyttet.",
+        "Regneark kan opprettes, importeres og redigeres i appene. Se <spreadsheets>Spreadsheets</spreadsheets>.",
+        "Tekstfiler kan redigeres. Lyd og video spilles av på filens egen side. PDF-er og bilder åpnes i telefonens visningsprogram. En HTML-fil har <strong>Preview</strong> og <strong>Code</strong>, og det du endrer i Code, lagres av seg selv. Appen tegner siden selv og kjører aldri skriptene i den, så den kan se annerledes ut i en nettleser; trykk på <strong>Last ned</strong> for å lagre filen og åpne den der. SVG-filer tegnes også, og trådskisser åpnes med sider og lenker som virker. Trykk på en SVG-fil for å zoome inn.",
+        "<strong>Rediger med agent</strong> på en trådskisse eller en HTML-fil åpner en chat med en agent som kan endre den. Chatten er privat for deg. Alle som kan åpne filen, ser det som er lagret.",
+        "For å legge til et notat trykker og holder du for å merke ord i et avsnitt, og trykker så på <strong>Legg til notat</strong>. Trykk på et merket parti for å lese notatet og svare. Går merkingen over et linjeskift, får notatet ordene foran det. Du kan ikke merke ord i en kodeblokk for et notat.",
+        "<strong>Versjonshistorikk</strong> viser én tekst i stedet for to kolonner. Fjernede ord har et minustegn og er gjennomstreket. Tilføyde ord har et plusstegn og er understreket."
       ]
     },
     "download": {
       "title": "Last ned en fil til enheten din",
       "steps": [
         "Åpne en opplastet fil fra <strong>Dokumenter</strong> eller et prosjekts <strong>Dokumenter</strong>, og trykk deretter på <strong>Last ned</strong>. Du kan også velge <strong>Last ned</strong> fra filens radmeny.",
-        "I Android-appen velger du en målmappe. I iPhone- eller iPad-appen velger du <strong>Lagre i Filer</strong> i delingsarket. I en nettleser går filen gjennom nettleserens nedlastinger."
+        "I mobilappene åpnes delingsmenyen, der du velger hvor filen skal lagres eller sendes. I en nettleser går filen gjennom nettleserens nedlastinger."
       ],
       "after": [
-        "Hvis appen ber deg oppdatere for å laste ned, installerer du oppdateringen eller åpner Nessie i nettleseren. For filer over 64 MiB bruker du nettleseren."
+        "Mobilappene laster ned opptil 60 MiB om gangen. Bruk en nettleser for mer."
       ]
     },
     "project": {

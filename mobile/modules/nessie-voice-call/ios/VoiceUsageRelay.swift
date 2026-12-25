@@ -20,6 +20,7 @@ private struct PendingVoiceUsage: Codable {
 private struct PendingCallRecord: Codable {
     let lines: [VoiceTranscriptLine]
     let durationMs: Int
+    var endedFor: String?
 }
 
 private struct VoiceUsageStore: Codable {
@@ -27,6 +28,32 @@ private struct VoiceUsageStore: Codable {
     var reports: [VoiceUsageEnvelope]
     var pending: PendingVoiceUsage?
     var sequences: [String: Int]
+}
+
+/// What one installation's calls still have to send: their usage, and the words of a call that has ended.
+public enum VoiceCallRecords {
+    private static let lock = NSLock()
+    private static var forgotten: Set<String> = []
+
+    static func file(_ installation: String) -> URL {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("nessie-voice-usage-\(installation).json")
+    }
+
+    /// The person has left this device. A call that ends after them keeps nothing.
+    public static func forget(installation: String) throws {
+        lock.lock()
+        forgotten.insert(installation)
+        lock.unlock()
+        let kept = file(installation)
+        if FileManager.default.fileExists(atPath: kept.path) { try FileManager.default.removeItem(at: kept) }
+    }
+
+    static func isForgotten(_ installation: String) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return forgotten.contains(installation)
+    }
 }
 
 /// Persists each observed usage event and delivers reports under their original
@@ -37,20 +64,23 @@ actor VoiceUsageRelay {
     private var ledgerSessionId: String
     private var model: String
     private let outboxURL: URL
+    private let installationId: String
+    /// Fish calls report no model tokens, and Nessie refuses a report for one.
+    private let reportsUsage: Bool
     private var store: VoiceUsageStore
     private var finished = false
     private var draining = false
     private var persistenceFailed = false
 
     init(api: NessieVoiceApi, installationId: String, voiceSessionId: String,
-         ledgerSessionId: String, model: String) {
+         ledgerSessionId: String, model: String, reportsUsage: Bool = true) {
         self.api = api
+        self.reportsUsage = reportsUsage
         self.voiceSessionId = voiceSessionId
         self.ledgerSessionId = ledgerSessionId
         self.model = model
-        let directory = FileManager.default.urls(for: .applicationSupportDirectory,
-                                                  in: .userDomainMask)[0]
-        outboxURL = directory.appendingPathComponent("nessie-voice-usage-\(installationId).json")
+        self.installationId = installationId
+        outboxURL = VoiceCallRecords.file(installationId)
         if FileManager.default.fileExists(atPath: outboxURL.path) {
             if let data = try? Data(contentsOf: outboxURL),
                let saved = try? JSONDecoder().decode(VoiceUsageStore.self, from: data) {
@@ -112,19 +142,24 @@ actor VoiceUsageRelay {
         await drain()
     }
 
-    func finish(lines: [VoiceTranscriptLine] = [], durationMs: Int = 0) async {
+    /// `unfinished` is a record Nessie holds in part and has not been told is whole.
+    func finish(lines: [VoiceTranscriptLine] = [], durationMs: Int = 0, endedFor: String? = nil,
+                unfinished: Bool = false) async {
         guard !finished && !persistenceFailed else { return }
         finished = true
-        if !lines.isEmpty {
+        if !lines.isEmpty || unfinished {
             if store.records == nil { store.records = [:] }
-            store.records?[voiceSessionId] = PendingCallRecord(lines: lines, durationMs: durationMs)
+            store.records?[voiceSessionId] = PendingCallRecord(lines: lines, durationMs: durationMs,
+                                                               endedFor: endedFor)
         }
         if let last = store.pending {
             append(pending: last)
             store.pending = nil
         }
-        append(voiceSessionId: voiceSessionId, ledgerSessionId: ledgerSessionId,
-               model: model, usage: nil, complete: true)
+        if reportsUsage {
+            append(voiceSessionId: voiceSessionId, ledgerSessionId: ledgerSessionId,
+                   model: model, usage: nil, complete: true)
+        }
         guard persist() else { return }
         await drain()
     }
@@ -153,6 +188,7 @@ actor VoiceUsageRelay {
     }
 
     @discardableResult private func persist() -> Bool {
+        guard !VoiceCallRecords.isForgotten(installationId) else { return false }
         do {
             try FileManager.default.createDirectory(at: outboxURL.deletingLastPathComponent(),
                                                     withIntermediateDirectories: true)
@@ -207,7 +243,8 @@ actor VoiceUsageRelay {
         }
         for (id, record) in store.records ?? [:] where !store.reports.contains(where: { $0.voiceSessionId == id }) {
             do {
-                try await api.submitTranscript(voiceSessionId: id, lines: record.lines, durationMs: record.durationMs)
+                try await api.submitTranscript(voiceSessionId: id, lines: record.lines,
+                                               durationMs: record.durationMs, endedFor: record.endedFor)
             } catch NessieVoiceApiError.http(let status, let code, _) {
                 if code != "VOICE_TRANSCRIPT_ALREADY_RECORDED" &&
                     (!(400..<500).contains(status) || [408, 409, 429].contains(status)) { continue }

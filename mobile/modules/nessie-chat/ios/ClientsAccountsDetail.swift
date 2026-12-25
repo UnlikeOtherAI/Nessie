@@ -1,11 +1,15 @@
+import NessieUI
 import SwiftUI
 
 struct AccountsDetail: View {
   let api: ChatAPI
   let id: String
+  var hired: String?
   let navigate: (String) -> Void
   @State private var version = 0
   @State private var title = ""
+  /// Only the account itself says that it is a website's chat, so the page names its help.
+  @State private var help: String?
   var body: some View {
     List {
       AccountsLoad(load: {
@@ -24,18 +28,24 @@ struct AccountsDetail: View {
           AccountsPersonalSMS(api: api, number: data["number"], navigate: navigate)
             .onAppear { title = data["number"]["address"].text }
         } else {
-          AccountsChannel(api: api, endpoint: data["endpoint"], navigate: navigate,
-            reload: { version += 1 }).onAppear { title = data["endpoint"].label }
+          AccountsChannel(api: api, endpoint: data["endpoint"], hired: hired, navigate: navigate,
+            reload: { version += 1 }).onAppear {
+            title = data["endpoint"].label
+            help = data["endpoint"]["provider"].text == "web" && data["endpoint"]["status"].text != "disconnected"
+              ? "websiteChat" : nil
+          }
         }
       }.id(version)
     }.refreshable { version += 1 }
       .navigationTitle(title.isEmpty ? accountsText("accounts.title") : title)
+      .pageHelp(help, owner: api.owner)
   }
 }
 
 struct AccountsChannel: View {
   let api: ChatAPI
   let endpoint: ChatValue
+  var hired: String?
   let navigate: (String) -> Void
   let reload: () -> Void
   @StateObject private var action = AccountsAction()
@@ -52,26 +62,50 @@ struct AccountsChannel: View {
   private var dedicatedPhone: Bool { provider == "whatsapp" && endpoint["audience"] != .null }
 
   private func update(_ suffix: String, _ payload: [String: Any]) {
-    action.run {
+    let refusal: (Error) -> String = suffix == "/replies"
+      ? { repliesRefusal($0, enabled: payload["enabled"] as? Bool == true) } : { accountsRefusal($0) }
+    action.run(refusal: refusal) {
       try await api.get(path + suffix, "POST", payload)
       try Task.checkCancellation()
       reload()
     }
   }
 
+  private func repliesRefusal(_ error: Error, enabled: Bool) -> String {
+    accountsRefusal(error, [
+      "ENDPOINT_DISCONNECTED": "accounts.replies.disconnected",
+      "CONNECTION_NOT_ACTIVE": "accounts.replies.unavailable", "REPLY_UNAVAILABLE": "accounts.replies.unavailable",
+    ], fallback: enabled ? "accounts.replies.enableError" : "accounts.replies.disableError")
+  }
+
   var body: some View {
     Group {
-      Section {
-        Text(accountsText("providers." + provider))
+      // A website chat says its state in its own status line.
+      if provider != "web" { Section {
+        HStack(spacing: NessieSpace.s8) {
+          NessieBrandMark(commsProviderMark(provider))
+          Text(accountsText("providers." + provider))
+        }
         if !endpoint["address"].text.isEmpty { Text(endpoint["address"].text).textSelection(.enabled) }
-        Text(accountsText("accounts.channelState." + accountsState(endpoint)))
-      }
+        if dedicatedPhone {
+          let team = api.teams.first { $0.id == api.teamID }?.label ?? ""
+          Text(accountsText(endpoint["audience"].text == "personal" ? "audience.onlyYou" : "audience.sharedWithTeam",
+            ["team": team]))
+        }
+        Text(accountsText(dedicatedPhone || meta ? "accounts.channelState." + accountsState(endpoint)
+          : "accounts.status." + endpoint["status"].text))
+      } }
       if provider == "web" {
-        if live { AccountsWidget(api: api, endpoint: endpoint, navigate: navigate, reload: reload) }
-        else { Text(accountsText("web.page.removedBody")) }
+        website
       } else if dedicatedPhone {
         if accountsState(endpoint) == "finishing_setup" { Text(accountsText("accounts.whatsapp.finishing")) }
-        if accountsState(endpoint) == "needs_reconnecting" { Text(accountsText("accounts.whatsapp.needsReconnecting")) }
+        if accountsState(endpoint) == "needs_reconnecting" {
+          Text(accountsText("accounts.whatsapp.needsReconnecting"))
+          if !manage { AccountsHint(text: accountsText("accounts.meta.askAdministrator")) }
+        }
+        if accountsState(endpoint) == "disconnected" {
+          Text(accountsText("accounts.metaHealth.help.disconnected", ["provider": accountsText("providers.whatsapp")]))
+        }
         if manage && (live || endpoint["canDisconnect"].yes)
           && ["needs_reconnecting", "finishing_setup", "disconnected"].contains(accountsState(endpoint)) {
           AccountsWhatsApp(api: api, audience: endpoint["audience"].text, navigate: navigate)
@@ -83,80 +117,84 @@ struct AccountsChannel: View {
         if provider == "email" && live && endpoint["connection"]["status"].text == "needs_reauthorization" {
           Text(accountsText("accounts.sharedMail.needsReconnecting"))
           AccountsLoad(load: { try await api.get("/api/v1/identity/accounts?scope=me") }) { result in
-            if let account = result["accounts"].items.first(where: { $0["kind"].text == "comms" && $0["service"].text == "google"
+            if let account = result["accounts"].items.first(where: { $0["kind"].text == "comms" &&
+              $0["service"].text == "google"
               && $0.label.caseInsensitiveCompare(endpoint["address"].text) == .orderedSame }) {
               Button(accountsText("accounts.meta.reconnect")) { navigate("/settings/google/" + account.id) }
             } else { Text(accountsText("accounts.sharedMail.askOwner")) }
           }
         }
-        incoming
-        if provider == "whatsapp" {
-          // Templates belong to the selected team. Match WhatsAppTemplatesLine's
-          // channel-filtered read and its Templates tab destination.
-          AccountsLoad(load: { (try? await api.get("/api/v1/comms/outreach/templates?channel=whatsapp")) ?? .null }) { result in
-            if result != .null {
-              if result["templates"].items.isEmpty { Text(accountsText("templates.channelLine.none")) }
-              Button(accountsText("templates.channelLine.open")) { navigate("/comms/outreach?tab=templates") }
-            }
-          }
+        AccountsChannelEdit(api: api, endpoint: endpoint, navigate: navigate, reload: reload)
+        if meta && accountsState(endpoint) == "needs_reconnecting" {
+          AccountsWarning(text: accountsText("accounts.meta.needsReconnecting"))
+          AccountsMetaStart(api: api, label: "accounts.meta.reconnect", navigate: navigate,
+            refusal: "accounts.meta.askAdministrator")
         }
+        AccountsIncoming(api: api, endpoint: endpoint, navigate: navigate, reload: reload)
+        if !meta && !endpoint["historyComplete"].yes { AccountsHint(text: accountsText("accounts.historyIncomplete")) }
+        // Templates belong to the selected team. Match WhatsAppTemplatesLine's channel-filtered read.
+        if provider == "whatsapp" { AccountsTemplatesLine(api: api, navigate: navigate) }
         if meta && live && manage {
           Section(accountsText("accounts.replies.title")) {
-            Toggle(accountsText("accounts.replies.switch"), isOn: Binding(
-              get: { endpoint["repliesEnabled"].yes }, set: { update("/replies", ["enabled": $0]) }))
+            ClientsOptimisticToggle(title: accountsText("accounts.replies.switch"),
+              value: endpoint["repliesEnabled"].yes,
+              refused: action.error, change: { update("/replies", ["enabled": $0]) })
               .disabled(endpoint["connection"]["status"].text != "active")
             Text(accountsText("accounts.replies.window"))
             AccountsLoad(load: { try await api.get("/api/v1/comms/meta/status") }) { status in
               if status["humanAgentWindow"].yes { Text(accountsText("accounts.replies.humanWindow")) }
             }
-            if endpoint["connection"]["status"].text != "active" { Text(accountsText("accounts.replies.reconnectFirst")) }
+            if endpoint["connection"]["status"].text != "active" { Text(accountsText(
+              "accounts.replies.reconnectFirst")) }
           }
         }
         if manage { AccountsPeople(api: api, endpoint: endpoint, reload: reload) }
         if provider == "email" && live {
-          Button(accountsText("settings.pairedAgents.mailDoorway.title")) { navigate("/settings/security?tab=programs") }
+          Button(accountsText("settings.pairedAgents.mailDoorway.title")) { navigate(
+            "/settings/security?tab=programs") }
         }
         if !meta && manage && endpoint["status"].text == "read_only" { activation }
       }
       if !endpoint["roomChannelId"].text.isEmpty {
         Button(accountsText("agents.openActivity")) { navigate(accountsHome + "/" + endpoint.id + "/activity") }
       }
-      if endpoint["canManageAgents"].yes {
-        AccountsAgents(api: api, endpoint: endpoint, navigate: navigate, reload: reload)
-        if !dedicatedPhone { AccountsServices(api: api, endpoint: endpoint, reload: reload) }
+      // A website chat shows these as steps of its own page.
+      if endpoint["canManageAgents"].yes && !(provider == "web" && live) {
+        AccountsAgents(api: api, endpoint: endpoint, hired: hired, navigate: navigate, reload: reload)
+        if !dedicatedPhone { services }
       }
       if live && endpoint["canDisconnect"].yes && provider != "web" {
         Button(accountsText("accounts.disconnect.action"), role: .destructive) { disconnect = true }
           .confirmationDialog(accountsText("accounts.disconnect.title", ["label": endpoint.label]),
             isPresented: $disconnect, titleVisibility: .visible) {
-              Button(accountsText("accounts.disconnect.action"), role: .destructive) { update("/disconnect", ["confirm": true]) }
+              Button(accountsText("accounts.disconnect.action"), role: .destructive) { update("/disconnect",
+                ["confirm": true]) }
             } message: { Text(accountsText("accounts.disconnect.body", ["label": endpoint.label])) }
       }
       if let error = action.error { Text(error) }
     }.disabled(action.busy)
   }
 
-  @ViewBuilder private var incoming: some View {
-    let code = endpoint["syncHealthCode"].text
-    if meta && (accountsState(endpoint) == "needs_reconnecting" || !live) {
-      AccountsMetaStart(api: api, label: "accounts.meta.reconnect", navigate: navigate)
-    }
-    if manage || endpoint["canSync"].yes {
-      Section(accountsText(meta ? "accounts.metaHealth.title" : "accounts.syncHealth.title")) {
-        Text(accountsText((meta ? "accounts.metaHealth.status." : "accounts.syncHealth.status.") +
-          (meta && !live ? "disconnected" : code), ["provider": accountsText("providers." + provider)]))
-        if endpoint["canSync"].yes && (!meta || live && ["healthy", "not_synced", "temporarily_unavailable", "monitor_needs_reauthorization"].contains(code)) {
-          Button(accountsText(meta ? "accounts.metaHealth.import" : "accounts.syncHealth.syncNow")) { update("/sync", ["history": false]) }
+  @ViewBuilder private var website: some View {
+    if live {
+      AccountsWidget(api: api, endpoint: endpoint, navigate: navigate, reload: reload, team: {
+        if manage { AccountsPeople(api: api, endpoint: endpoint, reload: reload) }
+        if endpoint["canManageAgents"].yes || !endpoint["roomChannelId"].text.isEmpty {
+          AccountsAgents(api: api, endpoint: endpoint, hired: hired, navigate: navigate, reload: reload)
         }
-        if !meta && !endpoint["historyComplete"].yes { Text(accountsText("accounts.historyIncomplete")) }
-        if provider == "email" && manage && code == "provider_needs_reauthorization" && !endpoint["mailboxConnectionId"].text.isEmpty {
-          Button(accountsText("accounts.syncHealth.openMailboxSettings")) {
-            navigate("/admin/connections/mailbox:" + endpoint["mailboxConnectionId"].text)
-          }
-        }
+      }, services: {
+        if endpoint["canManageAgents"].yes { services }
+      })
+    } else {
+      Section {
+        AccountsHint(text: accountsText("web.page.status.removed"))
+        Text(accountsText("web.page.removedBody"))
+        Button(accountsText("web.page.openInbox")) { navigate("/comms") }
       }
     }
   }
+
+  private var services: some View { AccountsServices(api: api, endpoint: endpoint, navigate: navigate) }
 
   private var activation: some View {
     Section(accountsText("accounts.activateTitle")) {
@@ -170,7 +208,8 @@ struct AccountsChannel: View {
       TextField(accountsText("accounts.handoverReference"), text: $handover)
       Button(accountsText("accounts.activate")) {
         guard let stopped else { return }
-        update("/activate", ["priorSenderStoppedAt": ISO8601DateFormatter().string(from: stopped), "handoverReference": handover])
+        update("/activate", ["priorSenderStoppedAt": ISO8601DateFormatter().string(from: stopped),
+          "handoverReference": handover])
       }.disabled(stopped == nil || handover.trimmingCharacters(in: .whitespacesAndNewlines).count < 8)
     }
   }
@@ -184,13 +223,19 @@ struct AccountsSharePhone: View {
   @State private var confirming = false
   @StateObject private var action = AccountsAction()
   var body: some View {
-    if let team = api.teams.first(where: { $0.id == api.teamID }), provider == "sms" || source["teamId"].text == api.teamID {
+    if let team = api.teams.first(where: { $0.id == api.teamID }), provider == "sms" ||
+      source["teamId"].text == api.teamID {
       let values = ["address": source["address"].text, "number": source["address"].text, "team": team.label]
       Button(accountsText("phoneShare.action", values)) { confirming = true }
         .disabled(action.busy)
-        .confirmationDialog(accountsText("audience.shareTitle", values), isPresented: $confirming, titleVisibility: .visible) {
+        .confirmationDialog(accountsText("audience.shareTitle", values), isPresented: $confirming,
+          titleVisibility: .visible) {
           Button(accountsText("phoneShare.action", values)) {
-            action.run {
+            action.run(refusal: { error in
+              accountsRefusal(error, [
+                "SEND_IN_PROGRESS": "phoneShare.sending", "TEAM_SMS_FUNDING_REQUIRED": "phoneShare.funding",
+              ], fallback: "smsChannel.unavailable")
+            }) {
               var payload: [String: Any] = ["id": source.id, "address": source["address"].text, "teamId": team.id]
               if provider == "sms" { payload["revision"] = source["revision"].count }
               let result = try await api.get("/api/v1/comms/" + provider + "/share", "POST", payload)

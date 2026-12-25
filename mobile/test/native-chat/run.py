@@ -1,4 +1,4 @@
-"""Run the iPhone chat model checks and type-check the decision views against the simulator SDK."""
+"""Run the iPhone chat model checks on a Mac. `ios-module/run.mjs` type-checks the views."""
 from pathlib import Path
 import platform
 import subprocess
@@ -9,12 +9,14 @@ import tempfile
 def main():
     tests = Path(__file__).resolve().parents[1]
     sources = tests.parent / "modules" / "nessie-chat" / "ios"
+    library = tests.parents[1] / "packages/mobile-ui/ios/Sources/NessieUI"
     suites = {
         "installed-release": ["ChatWire", "InstalledRelease"],
         "chat-read-cache": ["ChatWire", "NativeDeltaCodec", "ChatReadCache"],
         "channels-home": [
             "ChatWire", "Catalogue.generated", "ChatPath", "ChatIdentityArt",
-            "ChannelsHome", "ChannelsHomeCache",
+            "ChannelsHome", "ChannelsHomeData", "ChannelsHomeTree", "ChannelsHomeCache", "ConversationRules",
+            "ChatCardCatalogue",
         ],
         "agent-conversations": [
             "ChatWire", "Catalogue.generated", "ChatPath", "ChatCardCatalogue", "ConversationRules", "ConversationMove",
@@ -22,10 +24,12 @@ def main():
         ],
         "chat-conversation-logic": ["ChatWire", "ChatIdentityArt", "ChatConversationLogic"],
         "pad-column-sizing": ["Catalogue.generated", "MenuColumnLanes", "PadColumnSizing"],
-        "chat-markdown": ["ChatMarkdownParser"],
+        "chat-markdown": ["ChatMarkdownParser", "ChatTeamDiagram", "ChatFlowchart"],
+        "chat-triggers": ["ChatWire", "ConversationTriggerFacts"],
         "chat-cards": ["ChatWire", "ChatCardCatalogue"],
+        "calls-native": ["ChatWire", "ChatCardCatalogue", "Calls/CallRingLog"],
         "agent-failure-notice": ["ChatWire", "ChatAgentFailureNotice"],
-        "chat-drafts": ["ChatDraftStore", "ChatSecretScan", "ChatDrafts"],
+        "chat-drafts": ["ChatDraftStore", "PersonStore", "ChatSecretScan", "ChatDrafts"],
         "chat-path": ["ChatPath"],
         "companion-actions": ["ChatWire", "NativeCompanionPlans"],
     }
@@ -37,25 +41,20 @@ def main():
         subprocess.run(["xcrun", "swiftc", "-target", f"{platform.machine()}-apple-ios17.0-macabi", "-sdk", sdk,
                         "-Fsystem", support / "System/Library/Frameworks", "-I", support / "usr/include",
                         "-L", support / "usr/lib", sources / "ChatAvatarImages.swift",
+                        sources / "AvatarVector.swift", library / "Vector/VectorPath.swift",
                         tests / "native-chat/AvatarMemoryCheck.swift", "-o", avatar], check=True)
         subprocess.run([avatar], check=True, timeout=60)
 
+        # One failing suite does not hide the next.
+        failed = []
         for name, files in suites.items():
             binary = Path(temporary) / name
-            subprocess.run(["xcrun", "swiftc", "-swift-version", "5", "-o", binary,
-                            *(sources / (file + ".swift") for file in files),
-                            tests / name / "main.swift"], check=True)
-            subprocess.run([binary], check=True, timeout=60)
-
-    subprocess.run([sys.executable, tests / "chat-composer" / "run.py"], check=True)
-    subprocess.run([sys.executable, tests / "native-approval" / "run.py"], check=True)
-    subprocess.run([sys.executable, tests / "native-delta" / "run.py"], check=True)
-    sdk = subprocess.check_output(["xcrun", "--sdk", "iphonesimulator", "--show-sdk-path"], text=True).strip()
-    views = ["ChatWire", "ChatCardShell", "NativeCardSupport", "NativeCompanionPlans", "NativeCompanionSupport",
-             "NativeResearchActions", "NativeOutcomeCard", "NativeWorkflowRunCard", "NativeConnectCards"]
-    subprocess.run(["xcrun", "swiftc", "-typecheck", "-sdk", sdk, "-target", "arm64-apple-ios17.0-simulator",
-                    *(sources / (file + ".swift") for file in views),
-                    tests / "companion-actions" / "TypecheckStubs.swift"], check=True)
+            built = subprocess.run(["xcrun", "swiftc", "-swift-version", "5", "-o", binary,
+                                    *(sources / (file + ".swift") for file in files), tests / name / "main.swift"])
+            if built.returncode or subprocess.run([binary], timeout=60).returncode:
+                failed.append(name)
+        if failed:
+            sys.exit("failed: " + ", ".join(failed))
 
 
 if __name__ == "__main__":

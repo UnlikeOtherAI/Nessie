@@ -39,7 +39,7 @@ let menuSymbols: [String: String] = [
   "debug": "ladybug", "expand": "arrow.up.left.and.arrow.down.right", "flaskConical": "testtube.2",
   "grip": "line.3.horizontal", "reorder": "line.3.horizontal", "hand": "hand.raised", "health": "waveform.path.ecg",
   "lifecycleStage": "flag", "listTree": "list.bullet.indent", "loader": "arrow.triangle.2.circlepath",
-  "merge": "arrow.triangle.merge", "minus": "minus", "moon": "moon",
+  "merge": "arrow.triangle.merge", "minus": "minus", "moon": "moon", "sun": "sun.max",
   "button": "capsule", "heading": "textformat.size", "image": "photo", "newsletter": "newspaper",
   "spacer": "arrow.up.and.down", "textBlock": "text.alignleft",
   "play": "play", "packageCheck": "shippingbox", "pointer": "cursorarrow", "redo": "arrow.uturn.forward",
@@ -53,7 +53,6 @@ let menuSymbols: [String: String] = [
   "micOff": "mic.slash", "phoneOff": "phone.down", "quote": "quote.opening", "server": "server.rack",
   "shoppingBasket": "basket", "smilePlus": "face.smiling", "sprout": "leaf", "squarePen": "square.and.pencil",
   "target": "target", "terminal": "terminal", "ticket": "ticket", "triangleAlert": "exclamationmark.triangle",
-  "sun": "sun.max", "tablet": "ipad", "undo": "arrow.uturn.backward",
   "flag": "flag", "user": "person", "handshake": "hands.sparkles", "heart": "heart",
   "circle-check": "checkmark.circle", "bolt": "bolt", "seedling": "leaf", "trophy": "trophy",
   "briefcase": "briefcase", "box-archive": "archivebox", "tag": "tag",
@@ -67,7 +66,7 @@ func menuHasLeading(_ entry: MenuEntry) -> Bool {
   if entry.glyph != nil { return true }
   if let avatar = entry.avatar, !avatar.isEmpty { return true }
   if let icon = entry.icon, menuSymbols[icon] != nil { return true }
-  return false
+  return entry.mark != nil || entry.tone != nil
 }
 
 /// Reserve the icon lane for sibling rows in a group that contains at least one leading icon/avatar.

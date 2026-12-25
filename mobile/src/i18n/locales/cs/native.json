@@ -8,24 +8,6 @@
     "admin": "Správa",
     "search": "Hledat"
   },
-  "toolbar": {
-    "back": "Zpět",
-    "forward": "Vpřed",
-    "recentChannels": "Nedávné kanály",
-    "helpAndFeedback": "Nápověda a zpětná vazba",
-    "moreActions": "Další akce",
-    "moreNavigationControls": "Další navigační ovládání",
-    "cancel": "Zrušit"
-  },
-  "account": {
-    "menu": "Nabídka účtu",
-    "switchTeam": "Přepnout tým",
-    "team": "Tým"
-  },
-  "focus": {
-    "turnOn": "Zapnout režim soustředění",
-    "turnOff": "Vypnout režim soustředění"
-  },
   "creation": {
     "openMenu": "Otevřít nabídku vytvoření",
     "closeMenu": "Zavřít nabídku vytvoření",
@@ -37,9 +19,6 @@
     "channel": "Kanál",
     "channelDescription": "Zahájit týmovou konverzaci",
     "createChannel": "Vytvořit kanál",
-    "website": "Web",
-    "websiteDescription": "Popsat, k čemu má být, a sledovat, jak vzniká",
-    "createWebsite": "Vytvořit web",
     "agent": "Agent",
     "agentDescription": "Navrhnout nového agenta",
     "createAgent": "Vytvořit agenta",
@@ -53,15 +32,5 @@
     "skip": "Přeskočit tuto verzi",
     "remindTomorrow": "Připomenout zítra",
     "update": "Aktualizovat"
-  },
-  "connection": {
-    "title": "{app} není dostupná",
-    "description": "Zkontrolujte připojení, nebo to zkuste znovu za minutu.",
-    "retry": "Zkusit znovu",
-    "retrying": "Připojování…"
-  },
-  "recovery": {
-    "title": "Nessie se nepodařilo načíst.",
-    "retry": "Zkusit znovu"
   }
 }

@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.painter.BitmapPainter
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import org.json.JSONObject
+import java.util.Locale
 import works.nessie.ui.*
 
 /** Only the signed-in account directory may supply an external HTTPS photo.
@@ -27,6 +28,13 @@ private fun accountPicture(cache: TranscriptPictures, user: JSONObject?, id: Str
     return menuPicture(picture.ifBlank { user.text("avatarUrl") }, account = true)
 }
 
+/** A language in its own words: somebody who reads only that one has to find it. */
+private fun languageName(locale: Locale): String =
+    locale.getDisplayName(locale).replaceFirstChar { it.titlecase(locale) }
+
+/** As many accounts as one device keeps signed in (`MAX_SIGNED_IN_ACCOUNTS`). */
+private const val SIGNED_IN_LIMIT = 6
+
 private data class AccountData(val user: JSONObject, val statuses: List<JSONObject>, val presence: JSONObject?)
 private suspend fun PageSession.readAccount() = coroutineScope {
     val me = async { get("/api/auth/me").obj("user") }
@@ -40,10 +48,11 @@ internal fun AccountPage(session: PageSession) {
     val t = session.copy
     val actions = rememberActions()
     var logout by remember { mutableStateOf(false) }
+    var languages by remember { mutableStateOf(false) }
     val state = readPage(session.route.owner, actions.version) { session.readAccount() }
     val failure = t("Could not complete this action. Try again.")
     val palette = LocalPagePalette.current
-    if (palette["restoring"] != "true") LaunchedEffect(session.route.owner) { session.emit("accounts") }
+    LaunchedEffect(session.route.owner) { session.emit("accounts") }
     fun write(path: String, method: String, body: JSONObject? = null) = actions.submit(path, failure) {
         session.exchange("/api/v1/identity/$path", method, body)
         actions.refresh()
@@ -52,7 +61,7 @@ internal fun AccountPage(session: PageSession) {
         if (state.failed) NessieErrorState(failure, onRetry = actions::refresh)
         if (state.loading) NessieSpinner(label = t("Loading…"))
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
-        val pictures = remember(session, LocalGrantRevision.current) { TranscriptPictures(session) }
+        val pictures = rememberPictures(session, LocalGrantRevision.current)
         val published = palette["userPhoto"].orEmpty().takeIf { palette["photoUserId"] == session.route.user }
         val account = state.value
         val name = account?.user?.text("displayName").orEmpty().ifEmpty { palette["userName"].orEmpty() }
@@ -60,8 +69,10 @@ internal fun AccountPage(session: PageSession) {
             NessieListRow(name, subtitle = account?.user?.text("email"),
                 leading = NessieRowLeading.Avatar(name, menuPicture(published.orEmpty())
                     ?: accountPicture(pictures, account?.user, session.route.user)))
+            val mayAdd = session.route.accounts.size + 1 < SIGNED_IN_LIMIT
             NessieListRow(t("Add account"), leading = NessieRowLeading.Icon(NessieIconName.PersonAdd),
-                onClick = { session.open("/login?intent=add-account") })
+                subtitle = if (mayAdd) null else t("Sign out of an account on this device to add another."),
+                onClick = if (mayAdd) ({ session.open("/login?intent=add-account") }) else null)
             session.route.accounts.forEach { row ->
                 val user = row.obj("user")
                 val email = user.text("email")
@@ -87,7 +98,8 @@ internal fun AccountPage(session: PageSession) {
                     accessory = NessieRowAccessory.Chevron, onClick = { session.open("/settings/status") })
                 account.statuses.forEach { item ->
                     val selected = item.optBoolean("activeNow")
-                    NessieListRow(item.text("emoji") + " " + item.text("label").ifEmpty { item.text("name") },
+                    val emoji = item.text("emoji").ifEmpty { "💬" }
+                    NessieListRow(emoji + " " + item.text("label").ifEmpty { item.text("name") },
                         accessory = if (selected) NessieRowAccessory.Check else null,
                         onClick = if (actions.busy != null) null else ({
                             if (selected) write("statuses/active", "DELETE")
@@ -96,20 +108,36 @@ internal fun AccountPage(session: PageSession) {
                 }
             }
         }
+        NessieSection(title = t("Text size")) {
+            NessieSegmentedControl(t("Text size"), palette["textSize"] ?: "medium",
+                { session.emit("text-size", it) }, listOf("small", "medium", "large").map { size ->
+                    NessieOption(size, t("textSize.$size"))
+                })
+        }
         NessieSection {
-            NessieListRow(t("Language"), accessory = NessieRowAccessory.Value(t.locale.getDisplayName(t.locale)))
+            NessieListRow(t("Language"), accessory = NessieRowAccessory.Value(languageName(t.locale)),
+                onClick = { languages = true })
             NessieSwitchRow(t("Focus mode"), palette["focus"] == "true", { session.emit("focus") })
             val links = listOf("Alerts" to "/alerts", "Clients" to "/comms", "News" to "/news",
                 "Your settings" to "/settings", "Send feedback" to "/feedback")
+            val unread = mapOf("/news" to (palette["unreadNews"]?.toIntOrNull() ?: 0),
+                "/alerts" to maxOf(palette["unreadAlerts"]?.toIntOrNull() ?: 0, remindersIn(palette)))
             links.forEach { (label, path) ->
-                NessieListRow(t(label), accessory = NessieRowAccessory.Chevron, onClick = { session.open(path) })
+                val count = unread[path] ?: 0
+                val accessory = if (count > 0) NessieRowAccessory.Badge(count) else NessieRowAccessory.Chevron
+                NessieListRow(t(label), accessory = accessory, onClick = { session.open(path) })
             }
             if (account?.user?.optBoolean("superAdmin") == true) NessieListRow(t("Debug"),
                 onClick = { session.open("/admin/advanced/debug") })
-            NessieListRow(t("Open in web"), onClick = { session.emit("present-account-web") })
-            NessieListRow(t("Sign out"), destructive = true, onClick = { logout = true })
+            // Signing out of one of several goes on as the next one, so the row says which account it ends.
+            val email = account?.user?.text("email").orEmpty().takeIf { session.route.accounts.isNotEmpty() }
+            NessieListRow(if (email.isNullOrEmpty()) t("Sign out") else t("Sign out of %@", email),
+                destructive = true, onClick = { logout = true })
         }
     }
+    NessieSelectSheet(t("Language"), languages, { languages = false }, PageCopy.languages.map { tag ->
+        NessieOption(tag, languageName(Locale.forLanguageTag(tag)))
+    }, emptyTitle = t("Language"), value = t.locale.toLanguageTag(), onChange = { session.emit("language", it) })
     NessieConfirm(logout, t("Sign out of this account?"), t("Sign out"), t("Cancel"),
         { logout = false; session.emit("logout") }, { logout = false })
 }

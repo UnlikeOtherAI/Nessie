@@ -75,10 +75,16 @@ private fun CashReversal(session: PageSession, row: JSONObject, current: () -> B
     var date by remember { mutableStateOf("") }
     var memo by remember { mutableStateOf("") }
     var reversing by remember { mutableStateOf(false) }
+    FinanceUnsaved(date.isNotEmpty() || memo.isNotEmpty())
     val transfer = !row.isNull("transferEntryId") || !row.isNull("transferFeeForId")
     val title = session.cashText(if (transfer) "action.reverseTransfer" else "action.reverseEntry")
     NessiePageMargin {
         NessieDisclosure(title, reversing, { reversing = it }) {
+            NessieNotice(session.cashText(if (transfer) "reverseTransferHint" else "reverseHint"),
+                tone = NessieTone.Warning)
+            if (!row.isNull("transferFeeId") || !row.isNull("transferFeeForId")) {
+                NessieNotice(session.cashText("reverseFeeHelp"), tone = NessieTone.Warning)
+            }
             FinanceDayInput(session, session.cashText("date"), date, { date = it })
             NessieFormField(session.cashText("description"), isRequired = true) {
                 NessieTextField(memo, { memo = it }, session.cashText("description"))

@@ -47,6 +47,9 @@ private fun IssuerRead.options(key: String, values: String, model: JSONObject): 
     }
 }
 
+/** The web's accent presets. */
+private val issuerAccents = listOf("#152235", "#0F4C81", "#0D6E52", "#7C2D12", "#4C1D95", "#1F2937")
+
 @Composable
 internal fun IssuerFields(read: IssuerRead, journal: IssuerJournal, keys: List<String>, errors: Set<String> = emptySet(),
     series: Boolean = false) {
@@ -73,7 +76,12 @@ internal fun IssuerFields(read: IssuerRead, journal: IssuerJournal, keys: List<S
                 NessieSwitchRow(label, model.optBoolean(name), { if (enabled) journal.change(read, mapOf(name to it)) },
                     lockedReason = if (enabled) null else session.issuer(if (read.admin) "loading" else "viewOnly"))
             else -> NessieFormField(label) {
-                if (choices == null) NessieTextField(value, change, label, enabled = enabled)
+                if (name == "accentColor") {
+                    NessieColorPicker(label, value.ifEmpty { "#152235" }, change,
+                        swatches = issuerAccents.map { NessieSwatch(it, it) }, enabled = enabled)
+                } else if (name in setOf("paymentInstructions", "defaultTerms", "footerNote"))
+                    NessieTextArea(value, change, label, enabled = enabled)
+                else if (choices == null) NessieTextField(value, change, label, enabled = enabled)
                 else NessieSelect(label, value, change, read.options(name, choices, model), enabled = enabled)
             }
         }

@@ -187,7 +187,8 @@ struct NativeMailDraft: Equatable {
   let subject: String
   let text: String
   let html: String?
-  let attachments: [String]
+  /// Each file by its name, type and address. Whoever approves the email may open them first.
+  let attachments: [ChatValue]
   let repliedCount: Int?
   let repliedAt: String
   let covered: [Covered]
@@ -205,7 +206,7 @@ struct NativeMailDraft: Equatable {
     subject = value["subject"].text
     self.text = text
     if case .string(let markup) = value["html"] { html = markup } else { html = nil }
-    attachments = value["attachments"].items.map { $0["filename"].text }.filter { !$0.isEmpty }
+    attachments = value["attachments"].items
     let reply = value["replyReference"]
     repliedCount = reply == .null ? nil : reply["coveredCount"].count
     repliedAt = reply["occurredAt"].text

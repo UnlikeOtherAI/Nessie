@@ -265,17 +265,26 @@
     "phone": {
       "title": "En tu teléfono",
       "text": [
-        "Documentos funciona igual en un teléfono. Las carpetas se abren de una en una; <strong>Nuevo</strong> → <strong>Subir…</strong> añade fotos y archivos del teléfono a la carpeta en la que estás, y <strong>Compartir enlace</strong> envía un documento a través de la hoja de compartir del teléfono."
+        "Las apps para teléfono tienen sus propias pantallas de Documentos. Las carpetas se abren de una en una."
+      ],
+      "items": [
+        "Usa el botón + para un documento nuevo. El menú crea carpetas, hojas de cálculo, tablas y wireframes, importa una hoja de cálculo y sube archivos.",
+        "Toca una línea para escribir en ella. Los botones de encima dan formato a las palabras que selecciones o a lo que escribas a continuación. Puedes publicar documentos y nombrar versiones. El texto sin guardar permanece en el teléfono. Un documento con contenido que la app no puede editar se abre solo para lectura.",
+        "En las apps se pueden crear, importar y editar hojas de cálculo. Consulta <spreadsheets>Spreadsheets</spreadsheets>.",
+        "Los archivos de texto se pueden editar. El sonido y el vídeo se reproducen en la propia página del archivo. Los PDF y las imágenes se abren en el visor del teléfono. Un archivo HTML tiene <strong>Vista previa</strong> y <strong>Código</strong>, y lo que cambies en Código se guarda solo. La app dibuja la página ella misma y nunca ejecuta sus scripts, así que puede verse distinta en un navegador; pulsa <strong>Descargar</strong> para guardar el archivo y abrirlo allí. Los archivos SVG también se dibujan, y los wireframes se abren con sus páginas y enlaces en funcionamiento. Toca un archivo SVG para ampliarlo.",
+        "<strong>Editar con el agente</strong> en un wireframe o un archivo HTML abre un chat con un agente que puede cambiarlo. El chat es privado para ti. Todas las personas que pueden abrir el archivo ven lo que se guarda.",
+        "Para añadir una nota, mantén pulsado para seleccionar palabras de un párrafo y toca <strong>Añadir nota</strong>. Toca un pasaje marcado para leer su nota y responder. Si la selección pasa de un salto de línea, la nota se queda con las palabras anteriores al salto. No puedes seleccionar palabras de un bloque de código para una nota.",
+        "<strong>Historial de versiones</strong> muestra un solo texto en lugar de dos columnas. Las palabras eliminadas llevan un signo menos y aparecen tachadas. Las palabras añadidas llevan un signo más y aparecen subrayadas."
       ]
     },
     "download": {
       "title": "Descarga un archivo en tu dispositivo",
       "steps": [
         "Abre un archivo subido desde <strong>Documentos</strong> o los <strong>Documentos</strong> de un proyecto y pulsa <strong>Descargar</strong>. También puedes elegir <strong>Descargar</strong> en el menú de fila del archivo.",
-        "En la aplicación de Android, elige una carpeta de destino. En la aplicación de iPhone o iPad, elige <strong>Guardar en Archivos</strong> en la hoja para compartir. En un navegador, el archivo pasa por las descargas del navegador."
+        "En las apps para teléfono se abre el menú de compartir, donde eliges dónde guardar o enviar el archivo. En un navegador, el archivo pasa por las descargas del navegador."
       ],
       "after": [
-        "Si la aplicación te pide actualizarla para descargar, instala la actualización o abre Nessie en el navegador. Para archivos de más de 64 MiB, usa el navegador."
+        "Las apps para teléfono descargan hasta 60 MiB de una vez. Para más, usa un navegador."
       ]
     },
     "project": {

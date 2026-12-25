@@ -4,16 +4,25 @@ import UIKit
 
 struct ReachReadEmail: View {
   @EnvironmentObject private var palette: ChatPalette
+  @Environment(\.dynamicTypeSize) private var textSize
   let api: ChatAPI
   let words: String
   @Environment(\.reachDocumentNavigation) private var navigate
   var body: some View {
-    Text(AttributedString(NessieRichMarkdown(words, ink: UIColor(palette.text)).rendered)).textSelection(.enabled)
+    if CommsEmailBody.isHTML(words) {
+      ClientsInboxEmailBody(identity: "outbox", html: words)
+    } else {
+      markdown
+    }
+  }
+  @ViewBuilder private var markdown: some View {
+    Text(AttributedString(NessieRichMarkdown(words, ink: UIColor(palette.text), size: textSize).rendered))
+      .textSelection(.enabled)
       .environment(\.openURL, OpenURLAction { url in
         if url.scheme == "nessie-document", NessieRichMarkdown.link(url.path) == url {
           navigate(url.path); return .handled
         }
-        return NessieRichMarkdown.link(url.absoluteString) == nil ? .discarded : .systemAction
+        return NessieRichMarkdown.link(url.absoluteString) == nil ? .discarded : ChatMessageLinks.follow(url)
       })
     ReachPictures(api: api, words: .constant(words), editable: false)
   }

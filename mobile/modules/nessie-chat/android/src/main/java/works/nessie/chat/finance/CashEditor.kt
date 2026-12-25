@@ -31,6 +31,8 @@ private fun CashEditorContent(
     var saved by remember { mutableStateOf<String?>(null) }
     var duplicate by remember { mutableStateOf<String?>(null) }
     var uncertain by remember { mutableStateOf<String?>(null) }
+    val start = remember { draft }
+    FinanceUnsaved(saved == null && uncertain == null && draft != start)
     val command = draft.command()
     val enabled = actions.busy == null && uncertain == null && saved == null
     fun update(value: CashEntry) {
@@ -179,6 +181,8 @@ internal fun cashFailure(error: Exception): String {
         "FINANCE_CASH_RECEIPT_UPGRADE_REQUIRED" -> "receiptLines.upgradeRequired"
         "FINANCE_CASH_MATCHED_RECEIPT" -> "matchedReceipt"
         "FINANCE_CASH_RECEIPT_CURRENCY" -> "receiptCurrency"
+        "STORAGE_QUOTA_EXCEEDED", "FINANCE_CASH_STORAGE_QUOTA" -> "storageQuota"
+        "FINANCE_CASH_RECEIPT_CREDITS" -> "receiptCredits"
         "FINANCE_CASH_CLOSED_PERIOD" -> "closedPeriod"
         "FINANCE_CASH_ACCOUNT_ARCHIVED" -> "accountArchived"
         "FINANCE_CASH_ACCOUNT_HAS_SCHEDULES" -> "accountHasSchedules"

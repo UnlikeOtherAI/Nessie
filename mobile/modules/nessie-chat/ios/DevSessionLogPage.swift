@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 
 /// What one T3 Code session did for its ticket, oldest first: the instructions it was
@@ -7,6 +8,7 @@ struct DevSessionLogPage: View {
   @Environment(\.openURL) private var openURL
   let api: ChatAPI
   let sessionID: String
+  let navigate: (String) -> Void
   @State private var revision = 0
   @State private var title = ""
   @State private var openInT3: URL?
@@ -39,6 +41,12 @@ struct DevSessionLogPage: View {
               .font(.subheadline).foregroundStyle(.secondary)
           }
           DevNote(text: devText("log.readOnly"))
+          if session["organize"]["canOrganize"].yes {
+            DevOrganizeMenu(
+              api: api, subject: .session(session), ticketScope: true,
+              navigate: navigate, moved: { revision += 1 },
+              label: { NessieIcon(.more).frame(minWidth: 44, minHeight: 44) })
+          }
         }
         .onAppear { adopt(session) }
         .onChange(of: session) { _, next in adopt(next) }

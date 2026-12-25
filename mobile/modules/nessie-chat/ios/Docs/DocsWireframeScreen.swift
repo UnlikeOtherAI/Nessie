@@ -1,0 +1,251 @@
+import NessieUI
+import SwiftUI
+
+/// A wireframe: one of its pages drawn and ready to be tried, its other pages, and its style.
+struct DocsWireframeScreen: View {
+  let api: ChatAPI
+  let page: DocsPage
+  /// The page of it that the address opens.
+  let file: String?
+  let navigate: (String) -> Void
+  let changed: () -> Void
+
+  @StateObject private var player = DocsWireframePlayer()
+  @StateObject private var presence = DocsPresence()
+  @State private var siblings: [DocsWireframeSibling] = []
+  @State private var writable = false
+  @State private var mayTell = false
+  @State private var request: DocsRequest?
+  @State private var listing = false
+  @State private var styling = false
+  @State private var detailed = false
+  @State private var asking = false
+  @State private var failure: String?
+  @Environment(\.dismiss) private var dismiss
+
+  private var written: String { page.latestVersion?.body ?? "" }
+  private var routes: [String] { siblings.flatMap { $0.routes.keys.sorted() } }
+
+  var body: some View {
+    NessieScreen(width: .full, scrolls: false) {
+      VStack(spacing: NessieSpace.s8) {
+        header
+        if let failure { NessieNotice(failure, tone: .warning).nessiePageMargin() }
+        DocsPresenceSection(peers: presence.peers)
+        content
+      }
+      .padding(.top, NessieSpace.s8)
+    }
+    .navigationTitle(page.title)
+    .toolbar {
+      NessieBarItems { NessieMoreButton(items: menu) }
+    }
+    .modifier(DocsActions(api: api, request: $request) { gone in
+      if gone { dismiss() } else { changed() }
+    })
+    .nessieSheet(docsText("wireframe.pages"), isPresented: $listing) { pages }
+    .nessieSheet(docsText("action.details"), isPresented: $detailed, size: .large) {
+      DocsExtras(api: api, page: page, writable: writable, open: { destination in
+        guard case .address(let address) = destination else { return }
+        detailed = false
+        navigate(address)
+      }, changed: {
+        detailed = false
+        changed()
+      })
+    }
+    .modifier(DocsWireframeAsking(question: $player.question) { key, value in
+      Task { follow(await player.answer(key, value)) }
+    })
+    .nessieToast($player.toast)
+    .task(id: WireframeRequest(body: written, routes: routes)) {
+      await player.read(written, siblings: routes, file: file)
+    }
+    .task(id: page.id) { await findSiblings() }
+    // Not knowing is not permission: the style stays a reader's.
+    .task(id: page.id) { writable = (try? await DocsAPI.canEdit(api, page: page)) ?? false }
+    .task(id: page.spaceID) { mayTell = await DocsAPI.mayTellAgents(api, spaceID: page.spaceID) }
+    // An agent edits wireframes while people look at them.
+    .task(id: page.id) { await presence.run(api: api, pageID: page.id, surface: "wireframe", writerDone: changed) }
+  }
+
+  private var menu: [NessieMenuItem] {
+    var items: [NessieMenuItem] = []
+    if writable {
+      items.append(NessieMenuItem(docsText("wireframe.edit"), icon: .message, disabled: asking) {
+        Task { await askDesigner() }
+      })
+    }
+    items.append(NessieMenuItem(docsText("action.details"), icon: .list) { detailed = true })
+    let tell = { navigate(DocsAPI.tellAgentAddress(page)) }
+    return items + page.rowActions(writable: writable, tell: mayTell ? tell : nil) { request = $0 }
+  }
+
+  /// The designer changes the wireframe; this person says how, about the page they are looking at.
+  @MainActor private func askDesigner() async {
+    guard !asking else { return }
+    asking = true
+    defer { asking = false }
+    do {
+      navigate(try await DocsDesignChats.open(api, page: page, path: player.view?.path))
+    } catch {
+      guard api.isActive else { return }
+      failure = (error as? ChatFailure)?.message ?? docsText("wireframe.chatError")
+    }
+  }
+
+  // MARK: Above the page
+
+  @ViewBuilder private var header: some View {
+    if let view = player.view, view.invalid != true || !view.pages.isEmpty {
+      HStack(spacing: NessieSpace.s8) {
+        if !player.trail.isEmpty {
+          NessieIconButton(.back, label: docsText("wireframe.previous")) { Task { await player.back() } }
+        }
+        NessieButton(view.name ?? docsText("wireframe.pages"), icon: .fileText, fullWidth: true) { listing = true }
+          .accessibilityHint(docsText("wireframe.pages"))
+      }
+      .nessiePageMargin()
+      if writable {
+        NessieSegmentedControl(
+          docsText("wireframe.style"), selection: Binding(get: { view.mode }, set: { style($0) }),
+          options: [
+            NessieOption("card", docsText("wireframe.card")), NessieOption("line", docsText("wireframe.line"))
+          ]
+        )
+        .nessiePageMargin()
+        Text(docsText("wireframe.sharedStyle"))
+          .nessieText(.footnote, .inkSubtle)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .nessiePageMargin()
+      }
+    }
+  }
+
+  private var pages: some View {
+    NessieSection {
+      ForEach(player.view?.pages ?? [], id: \.path) { entry in
+        NessieListRow(
+          entry.name, leading: .icon(.fileText), accessory: entry.path == player.view?.path ? .check : .none
+        ) {
+          listing = false
+          Task { await player.go(to: entry.path) }
+        }
+      }
+    }
+  }
+
+  // MARK: The page
+
+  @ViewBuilder private var content: some View {
+    if written.isEmpty {
+      NessieEmptyState(docsText("state.noContent"), icon: page.icon)
+    } else if player.failed {
+      NessieErrorState(docsText("wireframe.loadError"), retry: { Task { await player.retry() } })
+    } else if let view = player.view {
+      if let document = player.document {
+        // One page is one drawing: the next starts at its own top, at its own size.
+        NessieDrawnPage(
+          document, pictures: DrawingPictures.written(document), label: view.name ?? page.title, style: .explorable,
+          labels: NativeCardDiagram.labels
+        ) { name in Task { follow(await player.act(name)) } }
+        .id(view.path)
+      } else if let source = view.source {
+        ScrollView { DocsBlocksView(blocks: [.code(language: "yaml", text: source)]).nessiePageMargin() }
+      } else {
+        NessieNotice(docsText("wireframe.invalid"), tone: .warning).nessiePageMargin()
+        Spacer(minLength: NessieSpace.s0)
+      }
+    } else {
+      NessieSkeleton(.detail)
+    }
+  }
+
+  /// Opens the page of another package that owns a route. Its list may be older than the package, so it is asked again.
+  private func follow(_ route: String?) {
+    guard let route else { return }
+    Task {
+      for known in siblings where known.routes[route] != nil {
+        guard let now = try? await DocsWireframeAPI.sibling(api, id: known.pageID, beside: page),
+          let file = now.routes[route], !file.isEmpty else { continue }
+        navigate(DocsWireframeAPI.address(known.pageID, file: file))
+        return
+      }
+    }
+  }
+
+  @MainActor private func findSiblings() async {
+    do {
+      siblings = try await DocsWireframeAPI.siblings(api, of: page)
+    } catch {
+      // The wireframe works without them: only links to the packages beside it are plain words.
+      NSLog("Docs: the wireframes beside this one were not read: %@", error.localizedDescription)
+    }
+  }
+
+  private func style(_ mode: String) {
+    guard writable, !styling, mode != player.view?.mode else { return }
+    styling = true
+    failure = nil
+    Task {
+      defer { styling = false }
+      do {
+        try await DocsWireframeAPI.style(api, page: page, mode: mode)
+      } catch {
+        guard api.isActive else { return }
+        failure = docsText("wireframe.actionError")
+      }
+      changed()
+    }
+  }
+}
+
+private struct WireframeRequest: Equatable {
+  let body: String
+  let routes: [String]
+}
+
+/// Asks for the value of a field that was tapped in a drawing.
+private struct DocsWireframeAsking: ViewModifier {
+  @Binding var question: DocsWireframeQuestion?
+  let answer: (String, String) -> Void
+
+  @State private var text = ""
+
+  private var title: String {
+    let label = question?.label ?? ""
+    return label.isEmpty ? docsText("wireframe.field") : label
+  }
+
+  func body(content: Content) -> some View {
+    content
+      .nessieSheet(
+        title, isPresented: Binding(get: { question != nil }, set: { if !$0 { question = nil } }), confirm: confirm
+      ) { field }
+      .onChange(of: question?.key, initial: true) { _, _ in text = question?.value ?? "" }
+  }
+
+  private var confirm: NessieSheetAction? {
+    guard let question, question.kind != "choice" else { return nil }
+    return NessieSheetAction(docsText("action.done")) { answer(question.key, text) }
+  }
+
+  @ViewBuilder private var field: some View {
+    if let question {
+      switch question.kind {
+      case "choice":
+        NessieSection {
+          ForEach(question.options ?? [], id: \.self) { option in
+            NessieListRow(option.title, accessory: option.value == question.value ? .check : .none) {
+              answer(question.key, option.value)
+            }
+          }
+        }
+      case "long":
+        NessieFormField(title) { NessieTextArea("", text: $text) }.nessiePageMargin()
+      default:
+        NessieFormField(title) { NessieTextField("", text: $text) }.nessiePageMargin()
+      }
+    }
+  }
+}

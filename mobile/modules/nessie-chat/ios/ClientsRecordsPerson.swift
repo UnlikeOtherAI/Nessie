@@ -12,6 +12,7 @@ struct RecordsPerson: View {
   @State private var timeline: [ChatValue] = []
   @State private var links: [ChatValue] = []
   @State private var tasks: [ChatValue] = []
+  @State private var moreTasks = false
   @State private var next = ""
   @State private var nextLinks = ""
   @State private var entry = ""
@@ -31,11 +32,14 @@ struct RecordsPerson: View {
           !record["redactedKeys"].items.contains(f["key"]) && record["values"][f["key"].text] != .null &&
             (["phone","email"].contains(f["type"].text) || ["title","lifecycle_stage"].contains(f["key"].text))
         }, id: \.self) { f in
-          LabeledContent(f.label, value: record["values"][f["key"].text].recordsDisplay)
+          LabeledContent(recordsFieldLabel(f), value: recordsReadable(record["values"][f["key"].text], field: f))
         }
         Button(recordsText("personJournal.editDetails")) { select("details") }
         ForEach(tasks, id: \.self) { row in
-          Button(row["task"].label) { navigate("/comms/tasks/" + recordsSegment(row["task"].id)) }
+          RecordsFollowUp(task: row["task"]) { navigate("/comms/tasks/" + recordsSegment(row["task"].id)) }
+        }
+        if !loading && tasks.isEmpty && error.isEmpty {
+          Text(recordsText(moreTasks ? "personJournal.moreFollowUps" : "personJournal.noFollowUps"))
         }
         Button(recordsText("personJournal.addFollowUp")) {
           navigate(recordsURL("/comms/tasks/new", reference.merging(["teamId":scope.team]) { _,v in v }))
@@ -53,6 +57,7 @@ struct RecordsPerson: View {
       else if timeline.isEmpty && error.isEmpty { Text(recordsText("personJournal.empty")) }
       ForEach(overview ? Array(timeline.prefix(1)) : timeline, id: \.self) { row in
         VStack(alignment: .leading) {
+          Text(kindLabel(row)).font(.caption).foregroundStyle(.secondary)
           Text(row["title"].text.isEmpty ? recordsText("personJournal.untitled") : row["title"].text).font(.headline)
           if let at = try? Date(row["occurredAt"].text, strategy: .iso8601) { Text(at.formatted()).font(.caption) }
           if !row["body"].text.isEmpty { Text(row["body"].text) }
@@ -64,6 +69,9 @@ struct RecordsPerson: View {
       }
       if overview {
         Button(recordsText("personJournal.openTimeline")) { select("timeline") }
+        if !loading && links.isEmpty && error.isEmpty {
+          Text(recordsText(nextLinks.isEmpty ? "personJournal.noRelationships" : "personJournal.moreRelationships"))
+        }
         ForEach(links, id: \.self) { row in
           Button(row["relationship"].text + " · " + row.label) { navigate(scope.detail(row["objectId"].text,row["recordId"].text)) }
         }
@@ -87,6 +95,11 @@ struct RecordsPerson: View {
       }
     }
   }
+  private func kindLabel(_ row: ChatValue) -> String {
+    let kind = row["kind"].text == "note" ? "note" : row["activityKind"].text
+    let known = ["call","meeting","email","message","custom","note"].contains(kind)
+    return recordsText("personJournal.kinds." + (known ? kind : "custom"))
+  }
   @MainActor private func load() async {
     loading = true; error = ""
     defer { loading = false }
@@ -95,7 +108,9 @@ struct RecordsPerson: View {
       try Task.checkCancellation()
       timeline = timelinePage["items"].items; next = timelinePage["nextCursor"].text
       if overview {
-        tasks = try await api.get(recordsURL("/api/v1/comms/tasks",reference.merging(["assignee":"all","state":"open","limit":"3"]) { _,v in v }))["items"].items
+        let due = try await api.get(recordsURL("/api/v1/comms/tasks",
+          reference.merging(["assignee":"all","state":"open","limit":"3"]) { _,v in v }))
+        tasks = due["items"].items; moreTasks = due["meta"]["hasMore"].yes
         let context = try await api.get(base + "/context?limit=20")
         links = context["items"].items; nextLinks = context["nextCursor"].text
       }

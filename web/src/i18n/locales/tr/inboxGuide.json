@@ -100,7 +100,7 @@
   "files": {
     "title": "Dosyalar ve uzak resimler",
     "items": [
-      "Önizlemek için eki açın. iPhone ve iPad'de Hızlı Bakış'ta, Android'de sistem görüntüleyicisinde açılır.",
+      "Önizlemek için eki açın. Telefon uygulamalarında ses ve video Nessie içinde oynatılır. Diğer dosyalar iPhone ve iPad’de Hızlı Bakış’ta açılır; Android’de Nessie’nin gösteremediği bir dosya başka bir uygulamada açılır.",
       "Dosyayı indirin veya <documents>Belgeler</documents>'deki bir klasöre kopyasını koymak için <strong>Belgelere kaydet</strong>'i seçin.",
       "Başkalarından gelen e-postalardaki uzak resimler, gönderen iletiyi açtığınızı anlamasın diye engellenir; güveniyorsanız <strong>Resimleri yükle</strong>’yi seçin. Kendi gönderdiğiniz e-postalar resimlerini her zaman gösterir."
     ]
@@ -141,7 +141,7 @@
     "title": "Telefonda ve masaüstünde",
     "items": [
       "iPhone ve iPad: kaydırma işlemli ve Hızlı Bakış'lı yerel posta ekranları. iPad menüyü, listeyi ve iletiyi yan yana gösterir.",
-      "Android: kaydırma ve geri alma içeren yerel ekranlar, geniş ekranlarda yan yana liste ve ileti, sistemin dosya görüntüleme ve kaydetme ekranları.",
+      "Android: kaydırma ve geri alma içeren yerel ekranlar, geniş ekranlarda yan yana liste ve ileti, dosyaları kaydetmek için sistemin kendi ekranı.",
       "Masaüstü uygulaması: yeni e-posta, yanıtla, tümünü yanıtla, arşivle ve tüm kutuları eşitle kısayollarıyla bir <strong>Mail</strong> menüsü."
     ]
   },

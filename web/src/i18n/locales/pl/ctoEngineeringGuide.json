@@ -145,7 +145,8 @@
     "title": "Ustaw domyślne modele do kodowania i przeglądów wielomodelowych",
     "text": [
       "Otwórz <dev>Dev → Preferencje modeli</dev>, aby wybrać modele i poziomy wysiłku obsługujące planowanie, implementację, szybkie poprawki oraz niezależne przeglądy na podłączonych komputerach.",
-      "Połączenie jednej rodziny modeli do pisania kodu z inną rodziną do krytycznego przeglądu wychwytuje błędy, których pojedynczy model nie dostrzega. Aktualizuj ustawienia, gdy pojawią się nowe modele — lub zmieniaj je bezpośrednio przez MCP."
+      "Połączenie jednej rodziny modeli do pisania kodu z inną rodziną do krytycznego przeglądu wychwytuje błędy, których pojedynczy model nie dostrzega. Aktualizuj ustawienia, gdy pojawią się nowe modele — lub zmieniaj je bezpośrednio przez MCP.",
+      "Przegląd kończy się po trzech rundach, chyba że projekt ustala inny limit. Jeśli zostanie poważny problem, agent przedstawi go wraz z rekomendacją, zamiast zaczynać kolejną rundę."
     ]
   },
   "learning": {
@@ -162,7 +163,8 @@
     ],
     "retroTitle": "Prowadź retrospekcje oparte na śladach",
     "retroText": [
-      "Poproś agenta CTO o retrospekcję inżynierską po sprincie, epiku lub trudnym tygodniu. Zamiast zgadywać z pamięci, agent analizuje ostatnie zakończone i nieudane uruchomienia na publicznych kanałach projektu, aby wskazać narzędzia generujące najwięcej błędów, pętle powtórzeń oraz wpływ ostatnio zapisanych zasad."
+      "Poproś agenta CTO o retrospekcję inżynierską po sprincie, epiku lub trudnym tygodniu. Zamiast zgadywać z pamięci, agent analizuje ostatnie zakończone i nieudane uruchomienia na publicznych kanałach projektu, aby wskazać narzędzia generujące najwięcej błędów, pętle powtórzeń oraz wpływ ostatnio zapisanych zasad.",
+      "Jeśli agent może korzystać z T3 Code na połączonym Nessie Computer, czyta także te sesje programowania. Gdy ten sam błąd zdarzy się więcej niż raz, proponuje mały powtarzalny test, który kończy się takim samym błędem, aby było widać, czy poprawka naprawdę działa."
     ]
   },
   "overview": {

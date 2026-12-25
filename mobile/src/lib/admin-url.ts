@@ -16,10 +16,3 @@ export const isAdminDocumentUrl = (value: string, adminUrl: string): boolean => 
     return false
   }
 }
-
-export const isAdminBridgeSender = (value: string, adminUrl: string, android: boolean): boolean => {
-  if (!isAdminDocumentUrl(value, adminUrl)) return false
-  // Android's legacy interface reports the top-level URL even for child frames.
-  // WebMessageListener supplies the caller's bare origin.
-  return !android || value === new URL(value).origin
-}

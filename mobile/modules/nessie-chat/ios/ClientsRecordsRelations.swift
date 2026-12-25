@@ -43,13 +43,35 @@ struct RecordsRelations: View {
     default: return []
     }
   }
+  // The web's relationshipChoices: a section also offers any relationship whose other end is a person.
+  private var sectionTarget: String {
+    section == "people" ? catalog["mapping"]["objects"]["person"].text : ""
+  }
   private var choices: [RecordsRelation] {
-    catalog["relations"].items.filter { r in roles.isEmpty || roles.contains { mapped($0,r.id) } }.flatMap { r in
+    let all = catalog["relations"].items.flatMap { r in
       ["from","to"].compactMap { direction -> RecordsRelation? in
         let current = r[direction == "from" ? "fromObjectId" : "toObjectId"]
-        return current == .null || current.text == scope.object ? RecordsRelation(relation: r, direction: direction) : nil
+        guard current == .null || current.text == scope.object else { return nil }
+        let choice = RecordsRelation(relation: r, direction: direction)
+        let inRole = roles.isEmpty || roles.contains { mapped($0, r.id) }
+        return inRole || (!sectionTarget.isEmpty && choice.target == sectionTarget) ? choice : nil
       }
     }
+    if sectionTarget.isEmpty { return all }
+    return all.filter { $0.target == sectionTarget } + all.filter { $0.target != sectionTarget }
+  }
+  private func preview(_ choice: RecordsRelation) -> String {
+    let selfLink = choice.relation["fromObjectId"] == choice.relation["toObjectId"]
+    let current = selfLink
+      ? recordsText("profiles.currentRecord").replacingOccurrences(of: "{{name}}", with: record.label) : record.label
+    let other = target.label.isEmpty ? recordsText("profiles.linkedRecord") : target.label
+    return recordsText("profiles.linkPreview")
+      .replacingOccurrences(of: "{{from}}", with: choice.direction == "from" ? current : other)
+      .replacingOccurrences(of: "{{label}}", with: choice.relation.label)
+      .replacingOccurrences(of: "{{to}}", with: choice.direction == "from" ? other : current)
+  }
+  private func objectLabel(_ id: String) -> String {
+    catalog["objects"].items.first { $0.id == id }?.label ?? recordsText("profiles.unknownRecordType")
   }
   private var chosen: RecordsRelation? {
     choices.first { $0.id == address["relationship"] } ?? choices.first
@@ -103,11 +125,19 @@ struct RecordsRelations: View {
             Text(c.relation.label + " · " + recordsText(c.direction == "from" ? "profiles.outgoing" : "profiles.incoming")).tag(c.id)
           }
         }
+        if !chosen.target.isEmpty && !catalog["objects"].items.contains(where: { $0.id == chosen.target }) {
+          Text(recordsText("profiles.missingRelationshipType")).font(.footnote)
+        }
         if page == .null && error.isEmpty { ProgressView() }
         else if page["records"].items.isEmpty { Text(recordsText("profiles.noRelatedRecords")) }
         ForEach(page["records"].items, id: \.self) { ref in
           HStack {
-            Button(ref.label) { navigate(scope.detail(ref["objectId"].text,ref["recordId"].text)) }
+            VStack(alignment: .leading) {
+              Button(ref.label) { navigate(scope.detail(ref["objectId"].text,ref["recordId"].text)) }
+              if chosen.target.isEmpty {
+                Text(objectLabel(ref["objectId"].text)).font(.caption).foregroundStyle(.secondary)
+              }
+            }
             Spacer()
             if editable {
               Button(recordsText("profiles.unlink"), role: .destructive) {
@@ -115,6 +145,9 @@ struct RecordsRelations: View {
               }.disabled(result != .null)
             }
           }.buttonStyle(.borderless)
+        }
+        if editable && !page["records"].items.isEmpty {
+          Text(recordsText("profiles.unlinkHelp")).font(.footnote).foregroundStyle(.secondary)
         }
         RecordsPager(paging: paging, next: page["nextCursor"].text, navigate: navigate)
         if editable && result == .null {
@@ -128,6 +161,7 @@ struct RecordsRelations: View {
                 .replacingOccurrences(of:"{{previous}}",with:displaced.label)
                 .replacingOccurrences(of:"{{next}}",with:target.label))
             }
+            Text(preview(chosen))
             Button(recordsText(operation == "replace_parent" ? "profiles.replaceParent" :
               operation == "replace_reference" ? "profiles.replaceTurnover" : "profiles.link")) {
               Task { await change(operation, reference: target) }

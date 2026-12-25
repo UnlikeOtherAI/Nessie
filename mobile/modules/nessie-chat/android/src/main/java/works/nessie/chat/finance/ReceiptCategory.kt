@@ -26,6 +26,7 @@ internal fun ReceiptCategory(session: PageSession, row: JSONObject, current: () 
         val categories = data.rows("categories")
         val editable = data.optBoolean("editable") && data.optBoolean("write")
         var choice by remember { mutableStateOf<String?>(null) }
+        FinanceUnsaved(editable && choice != null && choice != if (applied.optBoolean("archived")) "" else applied.id)
         if (data.optBoolean("split") || editable || applied.id.isNotEmpty() || !suggestion.isNull("category")) {
             NessieSection(title = session.category("title")) {
                 if (applied.id.isNotEmpty()) {

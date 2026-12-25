@@ -265,17 +265,26 @@
     "phone": {
       "title": "V telefonu",
       "text": [
-        "Dokumenty fungují v telefonu stejně. Složky se otevírají jedna po druhé; <strong>Nové</strong> → <strong>Nahrát…</strong> přidá fotky a soubory z telefonu do složky, ve které jste, a <strong>Sdílet odkaz</strong> pošle dokument přes sdílecí list telefonu."
+        "Aplikace pro telefony mají vlastní obrazovky Dokumentů. Složky se otevírají po jedné."
+      ],
+      "items": [
+        "Tlačítkem + vytvoříte nový dokument. Nabídka vytváří složky, tabulkové sešity, tabulky a drátěné modely, importuje sešit a nahrává soubory.",
+        "Klepnutím na řádek do něj můžete psát. Tlačítka nad ním formátují vybraná slova nebo to, co napíšete dál. Dokumenty můžete publikovat a pojmenovávat jejich verze. Neuložená slova zůstávají v telefonu. Dokument s obsahem, který aplikace neumí upravit, se otevře jen pro čtení.",
+        "Tabulkové sešity můžete v aplikacích vytvářet, importovat i upravovat. Více v části <spreadsheets>Spreadsheety</spreadsheets>.",
+        "Textové soubory lze upravovat. Zvuk a video se přehrávají na stránce daného souboru. PDF a obrázky se otevřou v prohlížeči souborů telefonu. Soubor HTML má zobrazení <strong>Náhled</strong> a <strong>Kód</strong> a to, co změníte v kódu, se ukládá samo. Aplikace stránku vykresluje sama a nikdy nespouští její skripty, takže v prohlížeči může vypadat jinak; chcete-li ji tam otevřít, stiskněte <strong>Stáhnout</strong>, čímž soubor uložíte. Vykreslují se i soubory SVG a drátěné modely se otevírají s funkčními stránkami a odkazy. Klepnutím na soubor SVG ho přiblížíte.",
+        "<strong>Upravit s agentem</strong> u drátěného modelu nebo souboru HTML otevře chat s agentem, který ho může změnit. Chat je soukromý. Kdo může soubor otevřít, vidí, co je uložené.",
+        "Chcete-li přidat poznámku, podržením prstu vyberte slova v odstavci a klepněte na <strong>Přidat poznámku</strong>. Klepnutím na označenou pasáž si přečtete její poznámku a můžete odpovědět. Pokud výběr přesahuje zalomení řádku, poznámka se vztahuje ke slovům před ním. Slova v bloku kódu pro poznámku vybrat nelze.",
+        "<strong>Historie verzí</strong> ukazuje jeden text místo dvou sloupců. Odstraněná slova mají znaménko minus a jsou přeškrtnutá. Přidaná slova mají znaménko plus a jsou podtržená."
       ]
     },
     "download": {
       "title": "Stáhněte soubor do zařízení",
       "steps": [
         "Otevřete nahraný soubor z <strong>Dokumentů</strong> nebo z <strong>Dokumentů</strong> projektu a stiskněte <strong>Stáhnout</strong>. <strong>Stáhnout</strong> můžete vybrat také v nabídce řádku souboru.",
-        "V aplikaci pro Android vyberte cílovou složku. V aplikaci pro iPhone nebo iPad zvolte v nabídce sdílení <strong>Uložit do Souborů</strong>. V prohlížeči soubor projde stahováním prohlížeče."
+        "V aplikacích pro telefony se otevře nabídka sdílení, kde vyberete, kam soubor uložit nebo odeslat. V prohlížeči soubor projde stahováním prohlížeče."
       ],
       "after": [
-        "Pokud vás aplikace vyzve k aktualizaci kvůli stahování, aktualizaci nainstalujte nebo otevřete Nessie v prohlížeči. U souborů větších než 64 MiB použijte prohlížeč."
+        "Aplikace pro telefony stáhnou nejvýše 60 MiB najednou. Na víc použijte prohlížeč."
       ]
     },
     "project": {

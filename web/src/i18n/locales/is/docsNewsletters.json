@@ -48,7 +48,7 @@
   "designPreview": {
     "title": "Veldu liti og leturgerðir",
     "text": [
-      "Opin hönnun sýnir leturpör í röð fyrir ofan tölvupóstinn og litasamsetningar sem dálk af punktum hægra megin. Ýttu á eina til að sjá tölvupóstinn breytast. <strong>Myndir</strong> skiptir um atvinnugrein og á breiðum skjá sýna <strong>Tölva</strong> og <strong>Sími</strong> tölvupóstinn í annarri hvorri breiddinni. <strong>Allar hönnunir</strong> fer aftur á listann."
+      "Opin hönnun sýnir leturpör í röð fyrir ofan tölvupóstinn og litasamsetningar sem dálk af punktum hægra megin. Ýttu á eina til að sjá tölvupóstinn breytast. <strong>Myndir</strong> skiptir um atvinnugrein og á breiðum skjá sýna <strong>Tölva</strong> og <strong>Sími</strong> tölvupóstinn í annarri hvorri breiddinni. <strong>Allar hönnunir</strong> fer aftur á listann. Í forritunum fyrir iPhone, iPad og Android velurðu í staðinn úr listunum <strong>Litir</strong> og <strong>Leturgerðir</strong> fyrir ofan tölvupóstinn."
     ],
     "figure": {
       "alt": "Fréttabréfshönnun opin stór, fjögur leturpör fyrir ofan hana, sex litapunktar við hægri jaðarinn og hnappurinn Nota þessa hönnun.",
@@ -94,8 +94,8 @@
     "text": [
       "Smíðaritillinn hefur 31 einingu í sex flokkum. Dragðu eina inn í tölvupóstinn, eða ýttu á hana til að bæta henni við á eftir þeirri sem er valin. Veldu einingu í tölvupóstinum til að breyta orðunum og stillingunum.",
       "Veldu orð í textareit og notaðu tækjastikuna til að sníða þau eða bæta við tengli.",
-      "Í símanum skaltu strjúka til hliðar í forskoðun fyrir tölvu til að sjá alla breidd tölvupóstsins.",
-      "Ef sjálfvirk vistun á Android mistekst eftir að þú ýtir á Til baka geturðu reynt aftur, hent breytingunum eða haldið áfram að breyta.",
+      "Í vafra símans skaltu strjúka til hliðar í forskoðun fyrir tölvu til að sjá alla breidd tölvupóstsins. Í forritunum fyrir iPhone, iPad og Android sýnir <strong>Tölva</strong> alla breiddina, minnkaða svo hún passi.",
+      "Í forritunum fyrir iPhone, iPad og Android breytirðu beint í tölvupóstinum. Ýttu á einingu til að velja hana og skrifaðu í fyrirsagnir, texta og hnappa þar sem þau standa. Plúsinn fyrir ofan eða neðan valda einingu bætir nýrri við á þeim stað. Haltu einingu inni og dragðu hana til að færa hana, eða notaðu stikuna neðst á skjánum: <strong>Afturkalla</strong>, <strong>Endurtaka</strong>, <strong>Færa upp</strong>, <strong>Færa niður</strong> og <strong>Breyta</strong> fyrir stillingar einingarinnar. Valmyndin á stikunni afritar eininguna eða fjarlægir hana og færir hana í spjaldið, dálkana eða borðann við hliðina. <strong>Yfirlit</strong> sýnir allar einingar og stillingar einingar opnast þegar ýtt er á hana.",
       "Ef einhver annar breytti drögunum skaltu sækja nýrri útgáfuna. Staðfestu aðeins ef þú vilt fleygja breytingum sem þú hefur ekki vistað.",
       "Ef teymið þitt hefur ekki enn valið myndamöppu skaltu opna stillingar fréttabréfsins í ritlinum og velja möppu."
     ],
@@ -178,7 +178,7 @@
       "Farðu í <strong>Fréttabréf</strong> › <strong>Skráningareyðublöð</strong> og ýttu á <strong>Nýtt skráningareyðublað</strong>.",
       "Veldu listann sem fólk skráir sig á undir <strong>Fólk skráir sig</strong> — eða láttu eyðublaðið hafa sinn eigin nýja lista — og <strong>Tungumál</strong>. Ýttu á <strong>Búa til eyðublað</strong>.",
       "Á flipanum <strong>Eyðublað</strong> skrifarðu það sem eyðublaðið segir, bætir við reit fyrir fornafn eða eftirnafn ef þú vilt, velur <strong>Útlit</strong> og velur pósthólfið sem staðfestingarpósturinn kemur úr.",
-      "Undir <strong>Bæta á vefsíðuna þína</strong> ýtirðu á <strong>Afrita kóða</strong> og límir hann inn á vefsíðuna þína, eða deilir <strong>Tengli á eyðublaðið</strong> sem Nessie hýsir. Í Android geturðu líka deilt birta tenglinum af þessum skjá."
+      "Undir <strong>Bæta á vefsíðuna þína</strong> ýtirðu á <strong>Afrita kóða</strong> og límir hann inn á vefsíðuna þína, eða deilir <strong>Tengli á eyðublaðið</strong> sem Nessie hýsir."
     ],
     "after": [
       "Sérhver skráning er staðfest með tölvupósti áður en hún telst gild, þannig að enginn er skráður af öðrum sem slær inn netfangið sitt. Flipinn <strong>Skráningar</strong> sýnir hverja þeirra, merkir einnota eða grunsamlegar, og getur sent staðfestinguna aftur.",

@@ -11,7 +11,7 @@ import { signInContinuationState } from '../lib/sign-in-continuation'
 import { teamsFromMe } from '../lib/teams'
 import { SITE_AGENT_SIGN_IN_PROTOCOL } from '../lib/site-agent-sign-in'
 import { issueSessionDebugCode } from '../lib/session-debug-export'
-import { parseSessionDebugImport } from '../lib/session-debug-import'
+import { parseSessionDebugImport } from '../lib/session-debug-code'
 
 /** Top-level, normal SSO and selected-team choice; never credentials entered into a third-party page. */
 export const SiteAgentSignInPage = () => {

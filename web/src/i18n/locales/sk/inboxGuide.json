@@ -100,7 +100,7 @@
   "files": {
     "title": "Súbory a vzdialené obrázky",
     "items": [
-      "Otvorením prílohy zobrazíte náhľad. Na iPhone a iPade sa otvorí v Quick Look, na Androide v systémovom prehliadači.",
+      "Otvorením prílohy zobrazíte náhľad. V aplikáciách pre telefóny sa zvuk a video prehrajú priamo v Nessie. Ostatné súbory sa na iPhone a iPade otvoria v Quick Look; na Androide sa súbor, ktorý Nessie nevie zobraziť, otvorí v inej aplikácii.",
       "Súbor stiahnite, alebo voľbou <strong>Uložiť do Dokumentov</strong> uložte kópiu do priečinka v <documents>Dokumentoch</documents>.",
       "Vzdialené obrázky v správach od ostatných sú blokované, aby odosielateľ nezistil, že ste správu otvorili; ak mu veríte, zvoľte <strong>Načítať obrázky</strong>. Vaše vlastné odoslané e-maily zobrazujú obrázky vždy."
     ]
@@ -141,7 +141,7 @@
     "title": "Na telefóne a počítači",
     "items": [
       "iPhone a iPad: natívne obrazovky pošty s akciami na potiahnutie a Quick Look. iPad ukazuje ponuku, zoznam aj správu vedľa seba.",
-      "Android: natívne obrazovky s potiahnutím a vrátením, na širokých displejoch zoznam a správa vedľa seba a systémové zobrazenie aj ukladanie súborov.",
+      "Android: natívne obrazovky s potiahnutím a vrátením, na širokých displejoch zoznam a správa vedľa seba a systémová obrazovka na ukladanie súborov.",
       "Aplikácia pre počítač: ponuka <strong>Mail</strong> so skratkami pre nový e-mail, odpoveď, odpoveď všetkým, archiváciu a synchronizáciu všetkých schránok."
     ]
   },

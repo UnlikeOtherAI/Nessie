@@ -265,17 +265,26 @@
     "phone": {
       "title": "No seu telemóvel",
       "text": [
-        "Os Documentos funcionam da mesma forma num telemóvel. As pastas abrem-se uma de cada vez; <strong>Novo</strong> → <strong>Carregar…</strong> acrescenta fotos e ficheiros do telemóvel à pasta em que está, e <strong>Partilhar ligação</strong> envia um documento pela folha de partilha do telemóvel."
+        "As apps para telemóvel têm ecrãs de Documentos próprios. As pastas abrem uma de cada vez."
+      ],
+      "items": [
+        "Use o botão + para um novo documento. O menu cria pastas, folhas de cálculo, tabelas e wireframes, importa uma folha de cálculo e carrega ficheiros.",
+        "Toque numa linha para escrever nela. Os botões acima formatam as palavras que selecionar ou o que escrever a seguir. Pode publicar documentos e dar nomes às versões. As palavras por guardar ficam no telemóvel. Um documento com conteúdo que a app não consegue editar abre só para consulta.",
+        "Nas apps é possível criar, importar e editar folhas de cálculo. Consulte <spreadsheets>Spreadsheets</spreadsheets>.",
+        "Os ficheiros de texto podem ser editados. O som e o vídeo são reproduzidos na página do próprio ficheiro. Os PDF e as imagens abrem no visualizador do telemóvel. Um ficheiro HTML tem <strong>Preview</strong> e <strong>Code</strong>, e o que alterar em Code guarda-se sozinho. A app desenha ela própria a página e nunca executa os respetivos scripts, por isso pode ter um aspeto diferente num navegador; carregue em <strong>Baixar</strong> para guardar o ficheiro e abri-lo lá. Os ficheiros SVG também são desenhados, e os wireframes abrem com as páginas e ligações a funcionar. Toque num ficheiro SVG para ampliar.",
+        "<strong>Editar com agente</strong> num wireframe ou num ficheiro HTML abre um chat com um agente que o pode alterar. O chat é privado para si. Todas as pessoas que podem abrir o ficheiro veem o que é guardado.",
+        "Para adicionar uma nota, toque sem soltar para selecionar palavras num parágrafo e depois toque em <strong>Adicionar nota</strong>. Toque num excerto marcado para ler a nota e responder. Se a seleção passar de uma quebra de linha, a nota fica com as palavras anteriores à quebra. Não pode selecionar palavras num bloco de código para uma nota.",
+        "O <strong>Histórico de versões</strong> mostra um só texto em vez de duas colunas. As palavras removidas têm um sinal de menos e aparecem rasuradas. As palavras acrescentadas têm um sinal de mais e aparecem sublinhadas."
       ]
     },
     "download": {
       "title": "Baixe um arquivo para seu dispositivo",
       "steps": [
         "Abra um arquivo carregado em <strong>Documentos</strong> ou nos <strong>Documentos</strong> de um projeto e pressione <strong>Baixar</strong>. Você também pode escolher <strong>Baixar</strong> no menu da linha do arquivo.",
-        "No aplicativo Android, escolha uma pasta de destino. No aplicativo do iPhone ou iPad, escolha <strong>Salvar em Arquivos</strong> na folha de compartilhamento. Em um navegador, o arquivo passa pelos downloads do navegador."
+        "Nas apps para telemóvel abre-se o menu de partilha, onde escolhe onde guardar ou enviar o ficheiro. Em um navegador, o arquivo passa pelos downloads do navegador."
       ],
       "after": [
-        "Se o aplicativo pedir uma atualização para downloads, instale-a ou abra o Nessie no navegador. Para arquivos maiores que 64 MiB, use o navegador."
+        "As apps para telemóvel transferem até 60 MiB de cada vez. Para mais, use um navegador."
       ]
     },
     "project": {

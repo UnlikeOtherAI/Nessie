@@ -265,17 +265,26 @@
     "phone": {
       "title": "Jūsu tālrunī",
       "text": [
-        "Dokumenti darbojas tāpat tālrunī. Mapes atveras pa vienai; <strong>Jauns</strong> → <strong>Augšupielādēt…</strong> pievieno fotoattēlus un failus no tālruņa mapei, kurā atrodaties, un <strong>Kopīgot saiti</strong> sūta dokumentu caur tālruņa kopīgošanas paneli."
+        "Tālruņa lietotnēm ir savi Dokumentu ekrāni. Mapes atveras pa vienai."
+      ],
+      "items": [
+        "Jaunu dokumentu izveidojiet ar pogu +. Izvēlne izveido mapes, izklājlapas, tabulas un karkasa skices, importē izklājlapu un augšupielādē failus.",
+        "Pieskarieties rindai, lai tajā rakstītu. Pogas virs tās formatē atlasītos vārdus vai to, ko rakstīsiet tālāk. Varat publicēt dokumentus un nosaukt versijas. Nesaglabātie vārdi paliek tālrunī. Dokuments ar saturu, ko lietotne nevar rediģēt, atveras tikai skatīšanai.",
+        "Lietotnēs izklājlapas var izveidot, importēt un rediģēt. Skatiet <spreadsheets>Spreadsheets</spreadsheets>.",
+        "Teksta failus var rediģēt. Skaņa un video tiek atskaņoti paša faila lapā. PDF faili un attēli atveras tālruņa skatītājā. HTML failam ir <strong>Preview</strong> un <strong>Code</strong>, un tas, ko maināt skatā Code, saglabājas pats. Lietotne lapu uzzīmē pati un nekad nepalaiž tās skriptus, tāpēc pārlūkā tā var izskatīties citādi; lai to atvērtu tur, nospiediet <strong>Download</strong> un saglabājiet failu. Arī SVG faili tiek uzzīmēti, un karkasa skices atveras ar strādājošām lapām un saitēm. Pieskarieties SVG failam, lai to tuvinātu.",
+        "<strong>Edit with agent</strong> karkasa skicei vai HTML failam atver tērzēšanu ar aģentu, kas to var mainīt. Tērzēšana ir privāta jums. Visi, kas var atvērt failu, redz saglabāto.",
+        "Lai pievienotu piezīmi, pieskarieties un turiet, lai atlasītu vārdus rindkopā, un pēc tam pieskarieties <strong>Pievienot piezīmi</strong>. Pieskarieties iezīmētam fragmentam, lai izlasītu tā piezīmi un atbildētu. Ja atlase iet pāri rindas pārtraukumam, piezīme attiecas uz vārdiem pirms tā. Koda blokā vārdus piezīmei atlasīt nevar.",
+        "<strong>Versiju vēsture</strong> rāda vienu tekstu, nevis divas kolonnas. Noņemtajiem vārdiem ir mīnusa zīme, un tie ir pārsvītroti. Pievienotajiem vārdiem ir plusa zīme, un tie ir pasvītroti."
       ]
     },
     "download": {
       "title": "Lejupielādējiet failu savā ierīcē",
       "steps": [
         "Atveriet augšupielādētu failu no <strong>Docs</strong> vai projekta <strong>Docs</strong> un nospiediet <strong>Download</strong>. Faila rindas izvēlnē varat izvēlēties arī <strong>Download</strong>.",
-        "Android lietotnē izvēlieties mērķa mapi. iPhone vai iPad lietotnē kopīgošanas lapā izvēlieties <strong>Save to Files</strong>. Pārlūkprogrammā fails tiek lejupielādēts, izmantojot pārlūkprogrammas lejupielādes."
+        "Tālruņa lietotnēs atveras kopīgošanas izvēlne, kurā izvēlaties, kur failu saglabāt vai nosūtīt. Pārlūkprogrammā fails tiek lejupielādēts, izmantojot pārlūkprogrammas lejupielādes."
       ],
       "after": [
-        "Ja lietotne lūdz atjaunināties lejupielāžu dēļ, instalējiet atjauninājumu vai atveriet Nessie pārlūkprogrammā. Failiem, kas lielāki par 64 MiB, izmantojiet pārlūkprogrammu."
+        "Tālruņa lietotnes vienā reizē lejupielādē līdz 60 MiB. Vairāk lejupielādējiet pārlūkā."
       ]
     },
     "project": {

@@ -2,7 +2,7 @@ import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useCallback, useRef, useState } from 'react'
 
 import { useTranslation } from 'react-i18next'
-import { parseSessionDebugImport, SessionDebugImportError } from '../../lib/session-debug-import'
+import { parseSessionDebugImport, SessionDebugImportError } from '../../lib/session-debug-code'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useTenantHost } from '../../facades/team/tenant-host'
 import { SessionDebugButton } from './SessionDebugButton'
