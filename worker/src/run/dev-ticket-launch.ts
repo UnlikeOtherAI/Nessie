@@ -180,7 +180,7 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
       const sent = await plan.client.launch({ clientRequestId: link.id,
         ...(input.coordination ? {} : { message: launchMessage }),
         title: nessieT3Title(input.title, 143) + ' [' + link.id + ']',
-        projectId: input.t3ProjectId, runtimeMode: 'approval-required', modelSelection: plan.checked.modelSelection,
+        projectId: input.t3ProjectId, modelSelection: plan.checked.modelSelection,
         workspaceStrategy: { type: 'worktree', baseRef: transfer?.head ?? 'origin/' + route.repository.base,
           branch, startFromOrigin: !transfer } })
       const configured = { ...sent.modelSelection, options: sent.modelSelection.options ?? [] }

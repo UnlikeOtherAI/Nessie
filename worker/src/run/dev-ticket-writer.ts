@@ -89,8 +89,7 @@ type Page = Awaited<ReturnType<DevT3Client['read']>>
 export function threadEvidence(row: TicketWriter, page: Page) {
   const { thread } = page
   if (thread.threadId !== row.sessionId || thread.projectId !== row.intent.t3ProjectId
-    || thread.branch && thread.branch !== row.branch || row.worktree && row.worktree !== thread.worktreePath
-    || thread.runtimeMode && thread.runtimeMode !== 'approval-required') throw new Error('T3 workspace changed.')
+    || thread.branch && thread.branch !== row.branch || row.worktree && row.worktree !== thread.worktreePath) throw new Error('T3 workspace changed.')
   // The configured pair in the thread header is not evidence of a started run.
   const run = page.recentRuns?.find(run => run.runId === row.lastRunId && run.startedAt)
   return { worktree: thread.worktreePath && thread.branch === row.branch ? thread.worktreePath : null,

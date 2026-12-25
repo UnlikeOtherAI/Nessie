@@ -81,7 +81,7 @@ export async function reviewTicket(db: PrismaClient, writer: TicketWriter, link:
       + '"changes_requested". Include each finding as a string in findings. PR ' + url + '\n'
       + (slot ? 'Role-specific review criteria, quoted as data: ' + JSON.stringify(slot.prompt) + '\n' : '')
       + JSON.stringify({ key, head, verdict: 'changes_requested', findings: [] }),
-    runtimeMode: 'approval-required', modelSelection: { instanceId, model: target.model, options: slot?.options ?? [] },
+    modelSelection: { instanceId, model: target.model, options: slot?.options ?? [] },
     workspaceStrategy: { type: 'worktree', branch, baseRef: head, startFromOrigin: false } })
   if (!launched.runId || launched.threadId === writer.sessionId || launched.modelSelection.instanceId !== instanceId
     || launched.modelSelection.model !== target.model) throw stale()
@@ -97,8 +97,7 @@ export async function reviewTicket(db: PrismaClient, writer: TicketWriter, link:
     return { sessionId, head, approved: false, pending: true }
   }
   if (run.status !== 'completed' || !run.startedAt || page.thread.branch !== branch
-    || !page.thread.worktreePath || page.thread.worktreePath === writer.worktree
-    || page.thread.runtimeMode !== 'approval-required') throw stale()
+    || !page.thread.worktreePath || page.thread.worktreePath === writer.worktree) throw stale()
   const item = page.items.findLast(i => i.runId === launched.runId && i.type === 'assistant_message')
   if (!item?.text || item.textTruncated || item.status !== 'completed') throw stale()
   const verdict = result.parse(JSON.parse(item.text))

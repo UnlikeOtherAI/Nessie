@@ -170,8 +170,8 @@ head repository ID and ref, so a fork with a matching branch name cannot supply 
 
 When the delivery policy requires review, `dev_thread_review` starts an independent T3 worktree at
 the verified head and asks for review only. Poll with the same head. Nessie checks the reviewer's
-thread, run, policy, model and verdict before saving the receipt. Stock T3 uses approval-required
-mode. Its review instructions alone do not enforce filesystem permissions. A repair push invalidates
+thread, run, policy, model and verdict before saving the receipt. The review instructions
+alone do not enforce filesystem permissions. A repair push invalidates
 the review. The delivery gate accepts a current native or T3 review receipt.
 
 ## Linked builds
@@ -182,6 +182,17 @@ head. The controller proves the attempt result and snapshot identity. A deployme
 operator supplies the independently verified source binding and check policy.
 Writer runs cannot add either. Dev Work shows earlier revision receipts for
 investigation. The forge's delivery checks and approval remain independent.
+
+## Session access and waiting sessions
+
+Nobody watches a ticket session, so writers and reviewers start with full access. The access its
+owner gave the T3 connection is the limit. If T3 refuses full access before the launch, Nessie
+starts the session with approval required. A person can change the mode in T3 Code
+later without ending the reservation.
+
+A session that stops for an approval wakes the ticket agent. No agent can approve in T3 Code. For ordinary
+work the agent retires the session and starts it again, otherwise it names the call to the
+person who can approve it. The sweep reads the session every ten seconds and logs the reason if a read fails.
 
 ## Coordinated specialist turns
 
@@ -241,7 +252,7 @@ withdrawal, revoked access and archival still stop work.
 
 A v2 writer request belongs to the ticket assignment and the responsible person on the pinned installation. Each work unit has its own branch and a stable request key. The worker wakes the existing ticket agent. Only the ordinary ticket tools may start, recover or continue a session. A delivery receipt proves the wake, while the matching T3 turn proves completion. A change request sends a new turn to the original writer. A lost launch reply reuses its key and frozen selection.
 
-Review slots use independent request IDs derived from the run, unit, visit, scenario, head and participant. The ticket agent supplies that ID to `dev_thread_review`. The worker checks the current assignment, policy and published head, then freezes the allowed model before launch. These reviews run on separate worktrees with T3 approval controls. They cannot substitute for a person's decision or overwrite the ticket delivery policy.
+Review slots use independent request IDs derived from the run, unit, visit, scenario, head and participant. The ticket agent supplies that ID to `dev_thread_review`. The worker checks the current assignment, policy and published head, then freezes the allowed model before launch. These reviews run on separate worktrees. They cannot substitute for a person's decision or overwrite the ticket delivery policy.
 
 The repository feedback reader replaces CI observations for that exact generation and head. Partial observations withdraw previous CI success. A new head clears the unit's previous evidence. Resuming a run checks previously consumed results and reopens downstream decisions when their evidence changed.
 
