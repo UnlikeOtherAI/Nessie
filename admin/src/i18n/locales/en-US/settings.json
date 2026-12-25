@@ -175,7 +175,7 @@
     "codingSessions": "Coding sessions",
     "codingSessionsDescription": "A coding session on your own computer waits for your answer, finishes its turn, fails or closes.",
     "assignedWork": "Assigned work",
-    "assignedWorkDescription": "Project work assigned to you by another person.",
+    "assignedWorkDescription": "Project work and shifts given to you by another person.",
     "publishedKnowledge": "Published knowledge",
     "publishedKnowledgeDescription": "Knowledge pages newly published where you have access.",
     "toggleSpecific": "Toggle {{label}} notifications",

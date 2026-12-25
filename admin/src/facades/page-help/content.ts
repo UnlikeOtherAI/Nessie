@@ -108,13 +108,17 @@ const websiteChat = (t: HelpText): PageHelp => ({
 /** The words of its guide on nessie.works, which `admin/test/team-calendar-help.test.ts` holds to these. */
 const calendar = (t: HelpText): PageHelp => ({
   passages: [
+    { ...passage(t, 'help.mine.title', 'help.mine.body1', 'help.mine.body2'),
+      steps: [1, 2, 3, 4].map(step => t(`help.mine.step${step}`)), after: [t('help.mine.after')] },
+    { ...passage(t, 'help.shifts.title', 'help.shifts.body1', 'help.shifts.body2'),
+      steps: [1, 2, 3, 4, 5].map(step => t(`help.shifts.step${step}`)), after: [1, 2, 3].map(after => t(`help.shifts.after${after}`)) },
     ...titled(t, 'help', 'shows', 'sharing'),
     { title: t('help.steps.title'), steps: [1, 2, 3, 4, 5].map(step => t(`help.steps.step${step}`)) },
     ...titled(t, 'help', 'unknown', 'agents'),
     { ...passage(t, 'help.nessie.title', 'help.nessie.body1', 'help.nessie.body2'),
       steps: [1, 2, 3, 4].map(step => t(`help.nessie.step${step}`)), after: [t('help.nessie.after')] },
   ],
-  guide: `${GUIDES}people#team-calendar`,
+  guide: `${GUIDES}people#plan-your-days`,
 })
 
 const NEWSLETTER_WORDS = ['campaign', 'list', 'leftOut', 'sending', 'paused', 'opened', 'unopened', 'clicked', 'bounced',
