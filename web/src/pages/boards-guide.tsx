@@ -11,8 +11,12 @@ import { GuideFigure, GuideSection } from './guide-section'
 const media = '/media/projects'
 const tags = linkTags({
   agents: '/docs/boards#agents-on-the-board',
+  clients: '/docs/clients#create-a-ticket',
   development: '/docs/development',
+  live: '/docs/projects#live-verification',
+  phone: '/docs/boards#boards-and-projects-on-a-phone',
   projects: '/docs/projects',
+  share: '/docs/boards#share-a-board-with-another-team',
   sources: '/docs/board-sources',
 })
 
@@ -33,6 +37,8 @@ export const BoardsGuidePage = () => {
         <GuideFigure copy={figures.newBoard} picture={{ height: 826, src: `${media}/new-board.webp`, width: 1000 }} />
       </GuideSection>
       <GuideSection copy={copy.boardSettings} id="board-settings" level={3} tags={tags} />
+      <GuideSection copy={copy.shareBoard} id="share-a-board-with-another-team" level={3} tags={tags} />
+      <GuideSection copy={copy.sharedBoard} id="open-a-shared-board" level={3} tags={tags} />
       <GuideSection copy={copy.columns} id="columns" level={3} tags={tags} />
       <GuideSection copy={copy.removeBoard} id="archive-move-or-delete-a-board" level={3} tags={tags} />
       <GuideSection copy={copy.views} id="views-and-filters" tags={tags}>
@@ -40,6 +46,7 @@ export const BoardsGuidePage = () => {
       </GuideSection>
       <GuideSection copy={copy.tickets} id="tickets" tags={tags} />
       <GuideSection copy={copy.createTicket} id="create-a-ticket" level={3} tags={tags} />
+      <GuideSection copy={copy.clientTicket} id="ticket-from-a-clients-conversation" level={3} tags={tags} />
       <GuideSection copy={copy.ticketNumbers} id="ticket-numbers" level={3} tags={tags} />
       <GuideSection copy={copy.assign} id="assign-a-ticket" level={3} tags={tags} />
       <GuideSection copy={copy.moveTicket} id="move-a-ticket" level={3} tags={tags} />
@@ -63,6 +70,7 @@ export const BoardsGuidePage = () => {
         <GuideFigure copy={figures.projectManager} picture={{ height: 776, src: `${media}/board-general.webp`, width: 1600 }} />
       </GuideSection>
       <GuideSection copy={copy.startedWork} id="when-an-agent-starts-work" level={3} tags={tags} />
+      <GuideSection copy={copy.phone} id="boards-and-projects-on-a-phone" tags={tags} />
       <GuideSection copy={copy.words} id="what-the-words-mean" tags={tags} />
       <GuideSection copy={copy.good} id="good-to-know" tags={tags} />
       <FactoryLink />
