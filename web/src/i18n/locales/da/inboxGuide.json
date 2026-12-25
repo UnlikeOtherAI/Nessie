@@ -100,7 +100,7 @@
   "files": {
     "title": "Filer og eksterne billeder",
     "items": [
-      "Åbn en vedhæftet fil for at se den. På iPhone og iPad åbner den i Vis, på Android i systemets fremviser.",
+      "Åbn en vedhæftet fil for at se den. I telefonapps afspilles lyd og video inde i Nessie. Andre filer åbnes i Vis på iPhone og iPad; på Android åbnes en fil, som Nessie ikke kan vise, i en anden app.",
       "Download filen, eller vælg <strong>Gem i Dokumenter</strong> for at lægge en kopi i en mappe i <documents>Dokumenter</documents>.",
       "Fjernbilleder i mails fra andre blokeres, så afsenderen ikke kan se, at du har åbnet beskeden; vælg <strong>Indlæs billeder</strong>, hvis du stoler på afsenderen. Dine egne sendte mails viser altid deres billeder."
     ]
@@ -141,7 +141,7 @@
     "title": "På telefon og computer",
     "items": [
       "iPhone og iPad: indbyggede mailskærme med strygehandlinger og Vis. iPad viser menu, liste og besked side om side.",
-      "Android: indbyggede skærme med strygning og fortryd, liste og besked side om side på brede skærme og systemets filvisning og lagring.",
+      "Android: indbyggede skærme med strygning og fortryd, liste og besked side om side på brede skærme og systemets egen skærm til at gemme filer.",
       "Computerappen: en menu <strong>Mail</strong> med genveje til ny e-mail, svar, svar alle, arkivér og synkronisering af alle postkasser."
     ]
   },

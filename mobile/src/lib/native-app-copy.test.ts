@@ -27,7 +27,6 @@ test('all native catalogues have matching keys and placeholders', () => {
       assert.deepEqual(tokens(values.get(key)!), tokens(value), `${locale}: ${key}`)
     }
     assert.equal(values.get('updates.title')?.includes('{app}'), true, locale)
-    assert.equal(values.get('connection.title')?.includes('{app}'), true, locale)
   }
 })
 
@@ -37,12 +36,10 @@ test('native app titles use each display name in every language without changing
     for (const appName of ['Nessie', 'Nessie Family']) {
       const copy = nativeAppCopy(source, appName)
       assert.equal(copy.updates.title, source.updates.title.replace('{app}', appName), locale)
-      assert.equal(copy.connection.title, source.connection.title.replace('{app}', appName), locale)
       assert.ok(copy.updates.title.includes(appName), locale)
-      assert.ok(copy.connection.title.includes(appName), locale)
       for (const [key, value] of entries(copy)) {
         assert.ok(!value.includes('{app}'), `${locale}: ${key}`)
-        if (key !== 'updates.title' && key !== 'connection.title') {
+        if (key !== 'updates.title') {
           assert.equal(value, new Map(entries(source)).get(key), `${locale}: ${key}`)
         }
       }
@@ -52,6 +49,4 @@ test('native app titles use each display name in every language without changing
   }
   assert.equal(nativeAppCopy(enGB, 'Nessie').updates.title, 'Update Nessie?')
   assert.equal(nativeAppCopy(enGB, 'Nessie Family').updates.title, 'Update Nessie Family?')
-  assert.equal(nativeAppCopy(enGB, 'Nessie').connection.title, 'Can’t reach Nessie')
-  assert.equal(nativeAppCopy(enGB, 'Nessie Family').connection.title, 'Can’t reach Nessie Family')
 })

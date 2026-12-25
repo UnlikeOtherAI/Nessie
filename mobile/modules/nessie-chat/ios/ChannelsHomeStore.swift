@@ -1,34 +1,27 @@
 import Combine
 import Network
+import NessieUI
 import SwiftUI
 
 /// The Channels tab's data, live: one read of everything the menu shows, refreshed
 /// over the home's own event stream and whenever the app comes back.
 @MainActor
 final class ChannelsHomeStore: ObservableObject {
-  @Published private(set) var data: ChannelsHomeData?
+  @Published var data: ChannelsHomeData?
   @Published private(set) var menu: ChannelsHomeMenu?
   @Published private(set) var problem: String?
+  /// Why something the list was asked to change was refused, said once and then gone.
+  @Published var toast: NessieToast?
   @Published private(set) var recents: [RecentChannel] = []
   @Published private(set) var api: ChatAPI?
   @Published private(set) var cachedBar: ChannelsHomeData.Bar?
-  @Published var collapsed: Set<String> = [] {
-    didSet {
-      saveCollapsed()
-      compose()
-    }
-  }
-  @Published var expandedInbox: Set<String> = [] {
-    didSet {
-      saveExpandedInbox()
-      compose()
-    }
-  }
+  @Published var collapsed: Set<String> = [] { didSet { saveCollapsed(); compose() } }
+  @Published var expandedInbox: Set<String> = [] { didSet { saveExpandedInbox(); compose() } }
+  var tree = ChannelsTreeState()
   /// What the menu column draws; each composition is a new revision.
   let column = MenuColumnState()
   private(set) var cachedScope: (endpoint: String, userID: String, organizationID: String, teamID: String)
   var pendingDestination: ChannelsHomeData.Destination?
-  var pendingWebPath: String?
   private var pages: [String: ChatAPI] = [:]
   private var events: Task<Void, Never>?
   private var readiness: Task<Void, Never>?
@@ -54,8 +47,9 @@ final class ChannelsHomeStore: ObservableObject {
     candidateIDs = Set(data?.availabilityCandidates.map(\.id) ?? [])
     collapsed = Set(UserDefaults.standard.stringArray(forKey: "nessie.channels.collapsed." + scope) ?? [])
     expandedInbox = Set(UserDefaults.standard.stringArray(forKey: "nessie.channels.expandedInbox." + scope) ?? [])
-    recents = readRecents()
+    recents = RecentChannel.saved(scope: scope)
     observeCredentials(of: api)
+    restoreTree()
     if data != nil {
       compose()
     } else if let disk = ChannelsHomeCache.shared.load(
@@ -72,7 +66,7 @@ final class ChannelsHomeStore: ObservableObject {
     mailOrder = UserDefaults.standard.stringArray(forKey: "nessie.channels.mailOrder." + cached.scope) ?? []
     collapsed = Set(UserDefaults.standard.stringArray(forKey: "nessie.channels.collapsed." + cached.scope) ?? [])
     expandedInbox = Set(UserDefaults.standard.stringArray(forKey: "nessie.channels.expandedInbox." + cached.scope) ?? [])
-    recents = readRecents()
+    recents = RecentChannel.saved(scope: scope)
     applyCached(cached)
   }
 
@@ -95,6 +89,7 @@ final class ChannelsHomeStore: ObservableObject {
     self.api = api
     cachedScope = (api.endpoint.absoluteString, api.userID, api.drafts.scope.organization, api.teamID)
     observeCredentials(of: api)
+    restoreTree()
   }
 
   var scope: String {
@@ -245,31 +240,23 @@ final class ChannelsHomeStore: ObservableObject {
     guard parts.count == 2, let api, api.isActive else { return }
     let encodedSource = parts[0].addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? parts[0]
     let encodedID = parts[1].addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? parts[1]
-    guard let result = try? await api.get("/api/v1/comms/mail/accounts/" + encodedSource + "/" + encodedID + "/folders"),
-      api.isActive, !Task.isCancelled, data != nil else { return }
+    guard let result = try? await api.get("/api/v1/comms/mail/accounts/" + encodedSource + "/" + encodedID + "/folders") else {
+      return
+    }
+    guard api.isActive, !Task.isCancelled, data != nil else { return }
     data?.mailFolders[accountKey] = result["folders"].items
     if let current = data { api.cachedHome = current }
     compose()
   }
 
   private func refreshExpandedMailFolders() async {
-    let keys = expandedInbox.filter { $0.hasPrefix("inbox:mail:") }.map { String($0.dropFirst("inbox:mail:".count)) }
+    let keys = expandedInbox.filter { $0.hasPrefix("inbox:mail:") }
+      .map { String($0.dropFirst("inbox:mail:".count)) }
     guard !keys.isEmpty else { return }
     await withTaskGroup(of: Void.self) { group in
-      for key in keys { group.addTask { await self.loadMailFolders(accountKey: key) } }
-    }
-  }
-
-  private func startMailSummaryRefresh() {
-    guard let api, api.isActive else { return }
-    mailSummaryTask?.cancel()
-    mailSummaryTask = Task { [weak self] in
-      guard let summary = await ChannelsHomeData.readMailSummary(api),
-        let self, self.api === api, api.isActive, !Task.isCancelled, self.data != nil,
-        self.data?.mailSummary != summary else { return }
-      self.data?.mailSummary = summary
-      if let current = self.data { api.cachedHome = current }
-      self.compose()
+      for key in keys {
+        group.addTask { [weak self] in await self?.loadMailFolders(accountKey: key) }
+      }
     }
   }
 
@@ -281,36 +268,27 @@ final class ChannelsHomeStore: ObservableObject {
 
   func reorderMail(source: String, target: String) {
     guard source.hasPrefix("inbox:mail:"), target.hasPrefix("inbox:mail:"), let current = data else { return }
+    let sourceKey = String(source.dropFirst("inbox:mail:".count))
+    let targetKey = String(target.dropFirst("inbox:mail:".count))
     var keys = current.mailAccounts.map { $0["source"].text + ":" + $0.id }
     if !mailOrder.isEmpty {
       let existing = Set(keys)
       let ordered = mailOrder.filter { existing.contains($0) }
-      keys = ordered + keys.filter { !ordered.contains($0) }
+      let appended = keys.filter { !ordered.contains($0) }
+      keys = ordered + appended
     }
-    guard let from = keys.firstIndex(of: String(source.dropFirst("inbox:mail:".count))),
-          let to = keys.firstIndex(of: String(target.dropFirst("inbox:mail:".count))),
-          from != to else { return }
-    keys.insert(keys.remove(at: from), at: to)
+    guard let fromIndex = keys.firstIndex(of: sourceKey), let toIndex = keys.firstIndex(of: targetKey),
+          fromIndex != toIndex else { return }
+    let moved = keys.remove(at: fromIndex)
+    keys.insert(moved, at: toIndex)
     mailOrder = keys
-    if !scope.isEmpty { UserDefaults.standard.set(keys, forKey: "nessie.channels.mailOrder." + scope) }
+    if !scope.isEmpty {
+      UserDefaults.standard.set(keys, forKey: "nessie.channels.mailOrder." + scope)
+    }
     data?.mailOrder = keys
     if let updated = data { api?.cachedHome = updated }
     UISelectionFeedbackGenerator().selectionChanged()
     compose()
-  }
-
-  /// Star or unstar as the conversation's own bar does: a favourite, with an older preference
-  /// entry for the same item cleared on unstar.
-  func setStar(type: String, id: String, room: String?, on: Bool) async {
-    guard let api, api.isActive, let data else { return }
-    let starred = data.me["user"]["preferences"]["starred"].items
-    let same: (ChatValue) -> Bool = { ($0["type"].text == type && $0.id == id) || (room != nil && $0.id == room) }
-    if !on, starred.contains(where: same) {
-      let kept = starred.filter { !same($0) }.map { ["type": $0["type"].text, "id": $0.id] }
-      _ = try? await api.get("/api/auth/me/preferences", "PATCH", ["starred": kept])
-    }
-    _ = try? await api.page("/api/v1/messaging/favorites/" + type + "/" + id, on ? "PUT" : "DELETE")
-    await reload()
   }
 
   func stop() {
@@ -318,33 +296,22 @@ final class ChannelsHomeStore: ObservableObject {
       NotificationCenter.default.removeObserver(mailMutationObserver)
       self.mailMutationObserver = nil
     }
-    credentialObserver?.cancel()
-    credentialObserver = nil
-    events?.cancel()
-    events = nil
-    readiness?.cancel()
-    readiness = nil
-    peoplePresence?.cancel()
-    peoplePresence = nil
-    availabilityExpiry?.cancel()
-    availabilityExpiry = nil
-    mailSummaryTask?.cancel()
-    mailSummaryTask = nil
-    hasConnectedStream = false
+    credentialObserver?.cancel(); credentialObserver = nil
+    events?.cancel(); events = nil
+    readiness?.cancel(); readiness = nil
+    peoplePresence?.cancel(); peoplePresence = nil
+    availabilityExpiry?.cancel(); availabilityExpiry = nil
+    mailSummaryTask?.cancel(); mailSummaryTask = nil
     availabilityRequest = UUID()
     candidateIDs = []
     pending?.cancel()
     pendingDestination = nil
-    pendingWebPath = nil
     for page in pages.values { page.retire() }
     pages = [:]
     // Nothing from the last sign-in or team stays on screen.
-    data = nil
-    cachedBar = nil
-    menu = nil
-    problem = nil
-    column.snapshot = nil
+    data = nil; tree.branches = [:]; cachedBar = nil; menu = nil; problem = nil; column.snapshot = nil
     lastEventID = ""
+    hasConnectedStream = false
   }
 
   func reload() async {
@@ -355,24 +322,17 @@ final class ChannelsHomeStore: ObservableObject {
       // What is known about the agents' computers and mail state outlives a re-read of the menu.
       let candidates = Set(fresh.availabilityCandidates.map(\.id))
       fresh.availability = data?.availability.filter { candidates.contains($0.key) } ?? [:]
-      fresh.mailFolders = data?.mailFolders ?? [:]
       fresh.mailSummary = data?.mailSummary ?? .null
+      fresh.mailFolders = data?.mailFolders ?? [:]
       fresh.mailOrder = mailOrder
       api.cachedHome = fresh
       data = fresh
       cachedBar = nil
       problem = nil
       compose()
-      if !fresh.mailAccounts.isEmpty { startMailSummaryRefresh() }
-      if let currentMenu = menu {
-        ChannelsHomeCache.shared.save(CachedChannelsHome.from(
-          data: fresh, menu: currentMenu,
-          scope: CachedHomeScope(
-            endpoint: api.endpoint.absoluteString, userID: api.userID,
-            organizationID: api.organizationID, teamID: api.teamID
-          )
-        ))
-      }
+      Task { [weak self] in await self?.refreshTree() }
+      saveForLaunch(fresh, api)
+      startMailSummaryRefresh()
       // An agent that has just appeared is asked about at once, not at the next round.
       if candidates != candidateIDs {
         availabilityRequest = UUID()
@@ -402,7 +362,7 @@ final class ChannelsHomeStore: ObservableObject {
   }
   var defaultDetailPath: String? { data?.defaultDetailPath }
 
-  private func compose() {
+  func compose() {
     guard let data else { return }
     let now = Date()
     // A published answer stops being current at validUntil even if its next network read stalls.
@@ -417,7 +377,9 @@ final class ChannelsHomeStore: ObservableObject {
         self.compose()
       }
     }
-    var next = data.menu(collapsed: collapsed, expandedInbox: expandedInbox, selectedPath: selectedPath, now: now)
+    var next = data.menu(collapsed: collapsed, expandedInbox: expandedInbox, selectedPath: selectedPath, now: now,
+      tree: tree)
+    syncTree(next.branches)
     if focused {
       // Focus mode mutes attention cues, as the web menu does.
       next.column = MenuColumn(id: next.column.id, label: next.column.label, entries: next.column.entries.map {
@@ -431,6 +393,22 @@ final class ChannelsHomeStore: ObservableObject {
     }
     menu = next
     column.snapshot = MenuColumnSnapshot(revision: (column.snapshot?.revision ?? 0) + 1, model: next.column)
+  }
+
+  /// Mail unread summary can hit external IMAP/OAuth providers; fetch asynchronously so the menu renders at once.
+  private func startMailSummaryRefresh() {
+    guard let api, api.isActive, let current = data, !current.mailAccounts.isEmpty else { return }
+    mailSummaryTask?.cancel()
+    mailSummaryTask = Task { [weak self, api] in
+      guard let summary = await ChannelsHomeData.readMailSummary(api),
+            let self, self.api === api, api.isActive, !Task.isCancelled, var current = self.data else { return }
+      guard current.mailSummary != summary else { return }
+      current.mailSummary = summary
+      self.data = current
+      api.cachedHome = current
+      self.compose()
+      self.saveForLaunch(current, api)
+    }
   }
 
   /// Coalesce bursts of events into one forced network read (retaining delta validators).
@@ -448,7 +426,7 @@ final class ChannelsHomeStore: ObservableObject {
     "message.new", "message.updated", "message.reply", "message.reply.meta", "message.deleted",
     "message.disclosure.changed", "thread.read", "conversation.updated", "directory.updated",
     "agent.updated", "agent.spawned", "alert.created", "alert.read",
-    "mail.account.updated", "mail.send.settled", "realtime.gap",
+    "mail.changed", "mail.account.updated", "mail.send.settled", "realtime.gap",
   ]
 
   private func listen() {
@@ -462,8 +440,9 @@ final class ChannelsHomeStore: ObservableObject {
             after: lastEventID,
             connected: { [weak self] in
               guard let self else { return }
+              // Re-read on reconnect after a drop; skip the initial connect that immediately follows start()'s reload.
               if self.hasConnectedStream { self.scheduleReload(after: .milliseconds(100)) }
-              self.hasConnectedStream = true
+              else { self.hasConnectedStream = true }
             },
             receive: { [weak self] name, id, value in
               guard let self else { return }
@@ -487,11 +466,25 @@ final class ChannelsHomeStore: ObservableObject {
   func toggle(_ id: String) {
     if collapsed.contains(id) { collapsed.remove(id) } else { collapsed.insert(id) }
   }
+
   private func saveCollapsed() {
-    if !scope.isEmpty { UserDefaults.standard.set(Array(collapsed), forKey: "nessie.channels.collapsed." + scope) }
+    guard !scope.isEmpty else { return }
+    UserDefaults.standard.set(Array(collapsed), forKey: "nessie.channels.collapsed." + scope)
   }
+
   private func saveExpandedInbox() {
-    if !scope.isEmpty { UserDefaults.standard.set(Array(expandedInbox), forKey: "nessie.channels.expandedInbox." + scope) }
+    guard !scope.isEmpty else { return }
+    UserDefaults.standard.set(Array(expandedInbox), forKey: "nessie.channels.expandedInbox." + scope)
   }
-  func setRecents(_ next: [RecentChannel]) { recents = next }
+
+  // History: the eight channels opened most recently on this device, newest first.
+  func visited(_ path: String) {
+    let parts = ChatPath.parts(path)
+    guard parts.count >= 2, parts[0] == "channels", let data else { return }
+    let room = data.channels.first { $0.id == parts[1] }
+    guard let room, room["type"].text != "dm" else { return }
+    recents = Array(([RecentChannel(id: room.id, title: room["label"].text)] + recents.filter { $0.id != room.id })
+      .prefix(8))
+    RecentChannel.save(recents, scope: scope)
+  }
 }

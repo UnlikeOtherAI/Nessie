@@ -1,6 +1,15 @@
+import NessieUI
 import SwiftUI
 
 func contactsText(_ key: String) -> String { localizedText(key, table: "ClientsContacts") }
+
+/// Where a person reaches the team: one name per network. A CRM person nobody has written as yet has none.
+func contactsChannels(_ row: ChatValue) -> String {
+  var seen = Set<String>()
+  let providers = row["channels"].items.map { $0["provider"].text }.filter { !$0.isEmpty && seen.insert($0).inserted }
+  if providers.isEmpty { return contactsText("contacts.noChannels") }
+  return providers.map { contactsText("providers." + $0) }.joined(separator: ", ")
+}
 
 func contactsID(_ value: String) -> String {
   ClientsLink.segment(value)
@@ -60,7 +69,10 @@ struct ContactsDirectory: View {
   @State private var stages: [ChatValue] = []
   @State private var endpoints: [ChatValue] = []
   @State private var preview: [ChatValue] = []
+  @State private var previewTotal = 0
+  @State private var canAddChannel = false
   @State private var suggestions: [ChatValue] = []
+  @State private var managed: Set<String> = []
   @State private var search = ""
   @State private var error = ""
   @State private var editingList = ""
@@ -90,7 +102,11 @@ struct ContactsDirectory: View {
         Button(contactsText("contacts.title")) { segment("people") }
         Button(contactsText("unlinked.title")) { segment("unlinked") }
         Button(contactsText("suggestions.title")) { segment("suggestions") }
-        ForEach(lists, id: \.id) { row in Button(row.label) { segment("people", list: row.id) } }
+        ForEach(lists, id: \.id) { row in
+          Button(contactsFill("add.countedChoice", ["name": row.label, "count": String(row["count"].count)])) {
+            segment("people", list: row.id)
+          }
+        }
       }
       if list.isEmpty {
         if view != "suggestions" {
@@ -115,15 +131,16 @@ struct ContactsDirectory: View {
       if !preview.isEmpty {
         Section(contactsText("unlinked.title")) {
           ForEach(preview, id: \.id) { row in contactRow(row) }
-          Button(contactsText("suggestions.viewAll")) { update(["view":"unlinked"]) }
+          if previewTotal > preview.count {
+            Button(contactsFill("unlinked.showAll", ["count": String(previewTotal)])) { update(["view":"unlinked"]) }
+          }
         }
+        Text(contactsText("unlinked.inCrm")).font(.headline)
       }
       ForEach(result["rows"].items, id: \.self) { row in
         if view == "suggestions" { suggestion(row) } else { contactRow(row) }
       }
-      if result != .null && result["rows"].items.isEmpty {
-        Text(contactsText(view == "suggestions" ? "suggestions.empty" : !list.isEmpty ? "lists.empty" : view == "unlinked" && location["q"].isEmpty ? "unlinked.empty" : "contacts.noMatch"))
-      }
+      if result != .null && result["rows"].items.isEmpty { emptyState }
       paging
       if !result["rows"].items.isEmpty {
         Picker(contactsText("common.pagination.itemsPerPage"),selection:Binding(get:{ Int(location["limit"]) ?? 25 },set:{ update(["limit":String($0)]) })) {
@@ -197,12 +214,56 @@ struct ContactsDirectory: View {
           }
           segment("people", list: saved.id)
         }
-      }.disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+      }.disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || nameTaken)
+    } message: {
+      if nameTaken {
+        Text(contactsFill("lists.new.taken", ["name": name.trimmingCharacters(in: .whitespacesAndNewlines)]))
+      }
     }
     .confirmationDialog(contactsText("lists.delete.body"), isPresented: $deleteList, titleVisibility: .visible) {
       Button(contactsText("lists.delete.confirm"), role: .destructive) {
         run { try await api.get("/api/v1/comms/contact-lists/" + contactsID(list), "DELETE", ["delete": true]); segment("people") }
       }
+    }
+  }
+  /// The one thing to say, and do, where People has no rows.
+  @ViewBuilder var emptyState: some View {
+    let narrowed = ["q", "endpoint", "stage"].contains { !location[$0].isEmpty }
+    let listName = lists.first { $0.id == list }?.label
+    if view == "suggestions" {
+      Text(contactsText("suggestions.empty"))
+    } else if !list.isEmpty {
+      if let listName {
+        Text(contactsText("lists.empty"))
+        if authority != nil {
+          Button(contactsFill("lists.addTo", ["list": listName])) { importing = true }
+        }
+      } else {
+        Text(contactsText("lists.gone"))
+        Button(contactsText("lists.openAll")) { segment("people") }
+      }
+    } else if narrowed {
+      Text(contactsText(view == "people" && authority != nil ? "contacts.noMatchCrm" : "contacts.noMatch"))
+    } else if view == "unlinked" {
+      Text(contactsText("unlinked.empty"))
+    } else if authority != nil {
+      Text(contactsText("contacts.empty"))
+      Button(contactsText("add.title")) { importing = true }
+    } else {
+      let canConfigure = authorities["teams"].items.first { $0.id == team }?["canConfigure"].yes ?? false
+      Text(contactsText("contacts.emptyNoCrm") + (canConfigure ? "" : " " + contactsText("create.askAdmin")))
+      if canConfigure {
+        Button(contactsText("create.configure")) { navigate("/admin/apps/deep-crm") }
+      } else if canAddChannel {
+        Button(contactsText("contacts.connectChannel")) { navigate("/comms/dashboard") }
+      }
+    }
+  }
+  /// A list name the team already uses, letter case aside.
+  var nameTaken: Bool {
+    let wanted = name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+    return !wanted.isEmpty && lists.contains { row in
+      row.label.trimmingCharacters(in: .whitespaces).lowercased() == wanted && (editingList == "new" || row.id != list)
     }
   }
   @ViewBuilder var filters: some View {
@@ -238,7 +299,8 @@ struct ContactsDirectory: View {
     let target = record != .null || row["recordLink"]["status"].text == "ready" ? personRoute(key) : "/comms/customers/" + contactsID(row.id)
     HStack {
       if row["kind"].text != "missing" {
-        ContactsPhoto(api:api, name:record != .null ? record.label : row.label, path:row["pictureUrl"].text)
+        ClientsFace(api:api, name:record != .null ? record.label : row.label, path:row["pictureUrl"].text,
+          mark: row["channels"].items.first.map { commsProviderMark($0["provider"].text) })
       }
       Button {
         navigate(target)
@@ -246,6 +308,9 @@ struct ContactsDirectory: View {
         VStack(alignment: .leading) {
           Text(record != .null ? record.label : row["kind"].text == "missing" ? contactsText("contacts.unavailable") : row.label)
           let detail = [row["email"].text, row["phone"].text, record["emails"].items.first?.text ?? "", record["phones"].items.first?.text ?? "", record["lifecycle"].text, row["lifecycle"].text].filter { !$0.isEmpty }
+          if row["kind"].text != "missing" {
+            Text(contactsChannels(row)).font(.caption).foregroundStyle(.secondary)
+          }
           if !detail.isEmpty { Text(detail.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary) }
           if let match = suggestions.first(where:{ $0["contact"].id == row.id && $0["kind"].text == "link" }) {
             Text(contactsText("assignment.suggested") + " · " + match["record"].label).font(.caption)
@@ -281,23 +346,16 @@ struct ContactsDirectory: View {
     }
   }
   func suggestion(_ row: ChatValue) -> some View {
-    VStack(alignment: .leading) {
-      Text([row["contact"].label, row["other"].label, row["record"].label].filter { !$0.isEmpty }.joined(separator: " · "))
-      HStack {
-        if location["status"] != "dismissed" {
-          Button(contactsText("suggestions.review")) {
-            navigate(contactsURL("/comms/customers/" + contactsID(row["contact"].id), row["kind"].text == "merge" ? ["review":row.id] : ["link":"1"]))
-          }
-        }
-        let action = location["status"] == "dismissed" ? "reopen" : "dismiss"
-        Button(contactsText(action == "reopen" ? "suggestions.reopen" : "suggestions.notSame")) {
-          run {
-            try await api.get("/api/v1/comms/contact-suggestions/" + contactsID(row.id) + "/" + action, "POST", [action:true])
-            await load()
-          }
-        }.disabled(!row["canAct"].yes)
+    ContactsSuggestionCard(api: api, suggestion: row, managed: managed, review: {
+      navigate(contactsURL("/comms/customers/" + contactsID(row["contact"].id),
+        row["kind"].text == "merge" ? ["review": row.id] : ["link": "1"]))
+    }, answer: { action in
+      run {
+        try await api.get("/api/v1/comms/contact-suggestions/" + contactsID(row.id) + "/" + action, "POST",
+          [action: true])
+        await load()
       }
-    }.buttonStyle(.borderless)
+    })
   }
   var page: Int { max(0, Int(location["page"]) ?? 0) }
   @ViewBuilder var paging: some View {
@@ -322,9 +380,12 @@ struct ContactsDirectory: View {
   @MainActor func run(_ operation: @escaping @MainActor () async throws -> Void) {
     guard !busy else { return }
     busy = true
-    Task { defer { busy = false }; do { try await operation() } catch { self.error = error.localizedDescription } }
+    Task {
+      defer { busy = false }
+      do { try await operation() } catch { self.error = contactsRefusal(error, "contacts.unavailable") }
+    }
   }
-  private func directoryPath() -> String {
+  private var directoryPath: String {
     var query = ["teamId": team, "limit": location["limit"].isEmpty ? "25" : location["limit"]]
     if view == "suggestions" {
       query["status"] = location["status"] == "dismissed" ? "dismissed" : "open"
@@ -332,121 +393,108 @@ struct ContactsDirectory: View {
       return contactsURL("/api/v1/comms/contact-suggestions", query)
     }
     if list.isEmpty {
-      query.merge([
-        "view": view, "q": location["q"], "endpointId": location["endpoint"],
-        "sort": location["sort"] == "name" ? "name" : "", "stage": view == "people" ? location["stage"] : "",
-      ]) { _, v in v }
-    } else {
-      query["teamId"] = nil
-      query["listId"] = list
-    }
+      query.merge(["view": view, "q": location["q"], "endpointId": location["endpoint"],
+        "sort": location["sort"] == "name" ? "name" : "", "stage": view == "people" ? location["stage"] : ""]) { _, v in v }
+    } else { query["teamId"] = nil; query["listId"] = list }
     query["cursor"] = location["cursor"]
     query["direction"] = location["direction"]
     return contactsURL("/api/v1/comms/contacts", query)
   }
-
-  func readDirectory(forceNetwork: Bool = true) async throws -> ChatValue {
-    try await api.get(directoryPath(), forceNetwork: forceNetwork)
+  func readDirectory() async throws -> ChatValue {
+    try await api.get(directoryPath, forceNetwork: view != "suggestions")
   }
-
   var canPoll: Bool {
     scenePhase == .active && api.isActive && !busy && editingList.isEmpty && !createPerson && !importing && !deleteList &&
       (location["team"].isEmpty || location["team"] == api.teamID)
   }
-
   @MainActor func poll() async {
     let version = readVersion
     let wantPreview = !preview.isEmpty || (view == "people" && list.isEmpty && location["stage"].isEmpty && authority != nil)
-    let previewURL = contactsURL("/api/v1/comms/contacts", ["view": "unlinked", "limit": "5", "teamId": team, "q": location["q"], "endpointId": location["endpoint"]])
+    let previewURL = contactsURL("/api/v1/comms/contacts", [
+      "view": "unlinked", "limit": "5", "teamId": team, "q": location["q"], "endpointId": location["endpoint"],
+    ])
     do {
       async let rowsRead = readDirectory()
-      async let listsRead: [ChatValue]? = (try? await api.get("/api/v1/comms/contact-lists", forceNetwork: true))?["lists"].items
-      async let previewRead: ChatValue? = wantPreview ? (try? await api.get(previewURL, forceNetwork: true)) : nil
-      let (rows, freshLists, freshPreview) = try await (rowsRead, listsRead, previewRead)
+      async let listsRead = try? api.get("/api/v1/comms/contact-lists", forceNetwork: true)
+      async let previewRead: ChatValue? = wantPreview ? (try await api.get(previewURL, forceNetwork: true)) : nil
+      let (rows, freshListsValue, freshPreview) = try await (rowsRead, listsRead, previewRead)
       try Task.checkCancellation()
       guard canPoll && version == readVersion else { return }
       if result == .null { error = "" }
       result = rows
-      if let freshLists { lists = freshLists }
-      if let freshPreview { preview = freshPreview["rows"].items }
+      if let freshListsValue { lists = freshListsValue["lists"].items }
+      if let freshPreview {
+        preview = freshPreview["rows"].items; previewTotal = freshPreview["meta"]["total"].count
+      }
     } catch {
       if !Task.isCancelled && canPoll && version == readVersion {
         let status = (error as? ChatFailure)?.status ?? 0
         if status == 403 || status == 404 || status == 410 || result == .null {
           result = .null; preview = []; suggestions = []
         }
-        self.error = error.localizedDescription
+        self.error = contactsRefusal(error, "contacts.refreshFailed")
       }
     }
   }
-
   @MainActor func load() async {
     error = ""
-    let dirPath = directoryPath()
-    let stagesPath = contactsURL("/api/v1/comms/overview/stages", ["teamId": team])
-    let previewPath = contactsURL("/api/v1/comms/contacts", ["view": "unlinked", "limit": "5", "teamId": team, "q": location["q"], "endpointId": location["endpoint"]])
-    if result == .null, let cachedDir = api.cachedGet(dirPath) { result = cachedDir }
+    if result == .null, let cachedDir = api.cachedGet(directoryPath) { result = cachedDir }
     if let cachedLists = api.cachedGet("/api/v1/comms/contact-lists") { lists = cachedLists["lists"].items }
     if let cachedAuth = api.cachedGet("/api/v1/comms/crm-authorities") { authorities = cachedAuth }
-    if endpoints.isEmpty, let cachedEndpoints = api.cachedGet("/api/v1/comms/endpoints") {
-      endpoints = cachedEndpoints["endpoints"].items.filter { $0["teamId"].text == team }
+    if list.isEmpty && view != "suggestions" {
+      if let cachedEndpoints = api.cachedGet("/api/v1/comms/endpoints") {
+        endpoints = cachedEndpoints["endpoints"].items.filter { $0["teamId"].text == team }
+        canAddChannel = !cachedEndpoints["availableMailboxes"].items.isEmpty
+      }
+      if view == "people", let cachedStages = api.cachedGet(contactsURL("/api/v1/comms/overview/stages", ["teamId": team])) {
+        stages = cachedStages["stages"].items
+      }
     }
-    if stages.isEmpty, let cachedStages = api.cachedGet(stagesPath) { stages = cachedStages["stages"].items }
     do {
       readVersion += 1
       let needFilters = list.isEmpty && view != "suggestions"
       let needStages = needFilters && view == "people"
-      let mayNeedPreview = needStages && location["stage"].isEmpty
-      async let dirRead = api.get(dirPath, forceNetwork: true)
+      let needManaged = view == "suggestions"
+      let stagesURL = contactsURL("/api/v1/comms/overview/stages", ["teamId": team])
+      async let dirRead = readDirectory()
       async let authRead = api.get("/api/v1/comms/crm-authorities", forceNetwork: true)
       async let listsRead = api.get("/api/v1/comms/contact-lists", forceNetwork: true)
-      async let endpointsRead: ChatValue? = needFilters ? try await api.get("/api/v1/comms/endpoints", forceNetwork: true) : nil
-      async let stagesRead: ChatValue? = needStages ? try await api.get(stagesPath, forceNetwork: true) : nil
-      async let previewRead: ChatValue? = mayNeedPreview ? try? await api.get(previewPath, forceNetwork: true) : nil
-      let (dirVal, authVal, listsVal, endpointsVal, stagesVal, previewVal) = try await (
-        dirRead, authRead, listsRead, endpointsRead, stagesRead, previewRead
-      )
-      try Task.checkCancellation()
-      result = dirVal
-      authorities = authVal
-      lists = listsVal["lists"].items
-      if let endpointsVal { endpoints = endpointsVal["endpoints"].items.filter { $0["teamId"].text == team } }
-      if let stagesVal { stages = stagesVal["stages"].items }
-      let hasAuthority = authVal["authorities"].items.contains { $0["teamId"].text == team }
-      if mayNeedPreview && hasAuthority, let previewVal { preview = previewVal["rows"].items }
-      let needSuggestions = needFilters && (view == "unlinked" ? result["rows"].items : preview).contains { $0["hasOpenSuggestion"].yes }
-      let activeAuthority = authority
-      let catalogPath = activeAuthority.map { auth in
-        "/api/v1/comms/crm-profiles/" + contactsID(auth["provider"].text) + "/" + contactsID(api.teamID) + "/catalog"
+      async let endpointsRead: ChatValue? = needFilters ? (try await api.get("/api/v1/comms/endpoints", forceNetwork: true)) : nil
+      async let stagesRead: ChatValue? = needStages ? (try await api.get(stagesURL, forceNetwork: true)) : nil
+      async let managedRead: Set<String>? = needManaged ? await contactsManaged(api) : nil
+      let (freshResult, freshAuth, freshLists, freshEndpoints, freshStages, freshManaged) =
+        try await (dirRead, authRead, listsRead, endpointsRead, stagesRead, managedRead)
+      result = freshResult
+      authorities = freshAuth
+      lists = freshLists["lists"].items
+      if let freshManaged { managed = freshManaged }
+      if let freshEndpoints {
+        endpoints = freshEndpoints["endpoints"].items.filter { $0["teamId"].text == team }
+        canAddChannel = !freshEndpoints["availableMailboxes"].items.isEmpty
       }
+      if let freshStages { stages = freshStages["stages"].items }
+      let activeAuthority = freshAuth["authorities"].items.first { $0["teamId"].text == team }
+      let needPreview = needStages && location["stage"].isEmpty && activeAuthority != nil
+      let catalogPath = activeAuthority.map {
+        "/api/v1/comms/crm-profiles/" + contactsID($0["provider"].text) + "/" + contactsID(api.teamID) + "/catalog"
+      }
+      let previewURL = contactsURL("/api/v1/comms/contacts", [
+        "view": "unlinked", "limit": "5", "teamId": team, "q": location["q"], "endpointId": location["endpoint"],
+      ])
       async let catalogRead: ChatValue? = catalogPath != nil ? (try? await api.get(catalogPath!, forceNetwork: true)) : nil
-      async let suggestionsRead: ChatValue? = needSuggestions
-        ? try await api.get(contactsURL("/api/v1/comms/contact-suggestions", ["teamId": team, "status": "open", "limit": "100", "page": "1"]), forceNetwork: true)
-        : nil
-      let (catalogVal, suggestionsVal) = try await (catalogRead, suggestionsRead)
-      try Task.checkCancellation()
-      if let catalogVal { personObject = catalogVal["objects"].items.first { $0["key"].text == "person" }?.id ?? "" }
-      if let suggestionsVal { suggestions = suggestionsVal["rows"].items }
-    } catch { if !Task.isCancelled { self.error = error.localizedDescription } }
-  }
-}
-
-private struct ContactsPhoto: View {
-  let api: ChatAPI
-  let name: String
-  let path: String
-  @State private var photo: UIImage?
-  var body: some View {
-    ZStack {
-      Circle().fill(.quaternary)
-      if let photo { Image(uiImage:photo).resizable().scaledToFill() }
-      else { Text(name.split(whereSeparator:\.isWhitespace).prefix(2).compactMap(\.first).map(String.init).joined()).font(.caption.bold()) }
-    }
-    .frame(width:36,height:36).clipShape(Circle()).accessibilityHidden(true)
-    .task(id:path) {
-      photo = nil
-      guard path.hasPrefix("/api/"), let bytes = try? await api.bytes(path), !Task.isCancelled else { return }
-      photo = ChatAvatarImages.downsample(bytes, maxPixelSize: 360)
-    }
+      async let previewRead: ChatValue? = needPreview ? (try await api.get(previewURL, forceNetwork: true)) : nil
+      let (catalog, freshPreview) = try await (catalogRead, previewRead)
+      if activeAuthority != nil {
+        personObject = catalog?["objects"].items.first { $0["key"].text == "person" }?.id ?? ""
+      }
+      if let freshPreview {
+        preview = freshPreview["rows"].items; previewTotal = freshPreview["meta"]["total"].count
+      }
+      if needFilters && (view == "unlinked" ? result["rows"].items : preview).contains(where: { $0["hasOpenSuggestion"].yes }) {
+        suggestions = try await api.get(contactsURL("/api/v1/comms/contact-suggestions", [
+          "teamId": team, "status": "open", "limit": "100", "page": "1",
+        ]), forceNetwork: true)["rows"].items
+      }
+    } catch { if !Task.isCancelled { self.error = contactsRefusal(error, "contacts.loadFailed") } }
   }
 }

@@ -2,13 +2,15 @@ import SwiftUI
 
 func recordsText(_ key: String) -> String { localizedText(key, table: "ClientsRecords") }
 
-func recordsError(_ error: Error) -> String {
-  if let code = (error as? ChatFailure)?.code, code.hasPrefix("CRM_") {
-    let key = "fields.errors." + code
+/// Why something failed, in the person's language. The server's own sentence is English and is never shown.
+func recordsError(_ error: Error, fallback: String = "fields.failed") -> String {
+  guard let failure = error as? ChatFailure else { return error.localizedDescription }
+  if failure.code.hasPrefix("CRM_") {
+    let key = "fields.errors." + failure.code
     let message = recordsText(key)
     if message != key { return message }
   }
-  return error.localizedDescription
+  return failure.status == nil ? failure.message : recordsText(fallback)
 }
 
 func recordsSegment(_ value: String) -> String {
@@ -113,6 +115,8 @@ private struct RecordsScreen: View {
           Text(recordsText("create.noCrm"))
           if canConfigure {
             Button(recordsText("create.configure")) { navigate("/admin/apps/deep-crm") }
+          } else {
+            Text(recordsText("create.askAdmin")).font(.caption).foregroundStyle(.secondary)
           }
         }.navigationTitle(title)
       } else if family == "records" || family == "customers" || (family == "businesses" && fixed) {

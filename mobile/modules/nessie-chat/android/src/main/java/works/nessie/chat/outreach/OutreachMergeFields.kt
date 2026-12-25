@@ -18,7 +18,9 @@ internal fun OutreachTemplateFields(session: PageSession, path: String, template
     val key = Normalizer.normalize(name, Normalizer.Form.NFD).replace(Regex("\\p{M}"), "").lowercase(Locale.ROOT)
         .replace(Regex("[^a-z0-9]+"), "_").replace(Regex("^[^a-z]+|_+$"), "").take(40)
     fun write(next: List<JSONObject>) {
-        actions.submit("mergeFields", outreachCopy(session, "r.batch.notFound")) {
+        actions.submitRecovering("mergeFields", {
+            templateRefusal(session, it, outreachCopy(session, "t.fields.failed"))
+        }) {
             session.exchange(path, "PATCH", clientMarketingBody("mergeFields" to JSONArray(next)))
             name = ""
             attribute = ""
@@ -27,6 +29,7 @@ internal fun OutreachTemplateFields(session: PageSession, path: String, template
     }
 
     NessieSection(title = label("title")) {
+        PageNote(label("lead"))
         for (builtin in listOf("first_name", "name")) NessieValueRow("{{$builtin}}", label("builtin.$builtin"))
         for (field in fields) {
             val source = field.text("source")
@@ -58,7 +61,7 @@ internal fun OutreachTemplateFields(session: PageSession, path: String, template
                             row.text("key").matches(Regex("[A-Za-z0-9_.-]{1,80}")) }
                 }.map { it.text("key") to it.clientMarketingLabel() }.distinctBy { it.first }
             }
-            if (options.failed) NessieErrorState(outreachCopy(session, "r.batch.notFound"), onRetry = actions::refresh)
+            if (options.failed) NessieErrorState(outreachCopy(session, "t.page.loadFailed"), onRetry = actions::refresh)
             val values = options.value.orEmpty()
             if (options.value?.isEmpty() == true) PageNote(label("noCrmFields"))
             ClientMarketingChoice(label("attribute"), attribute, values) { attribute = it }

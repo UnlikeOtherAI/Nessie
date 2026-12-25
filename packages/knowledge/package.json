@@ -36,7 +36,7 @@
     "test:folder-sync": "node --test --test-concurrency=1 --import tsx test/change-journal.test.ts test/sync-projection.test.ts",
     "test:task-sets": "node --test --test-concurrency=1 --import tsx test/task-set-sources.test.ts test/task-set-workbooks.test.ts test/task-set-artifacts.test.ts test/task-set-annotated-workbook.test.ts test/workbook-preview.test.ts test/workbook-progress.test.ts",
     "test:workbook-file": "node --import tsx test/workbook-file-check.ts",
-    "test:wireframe-packages": "node --test --test-concurrency=1 --import tsx test/wireframe-package.test.ts test/wireframe-package-db.test.ts test/html-source.test.ts"
+    "test:wireframe-packages": "node --test --test-concurrency=1 --import tsx test/wireframe-package.test.ts test/wireframe-guide.test.ts test/page-steps.test.ts test/page-steps-db.test.ts test/wireframe-package-db.test.ts test/html-source.test.ts"
   },
   "dependencies": {
     "@chonkiejs/core": "0.0.12",

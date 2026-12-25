@@ -1,5 +1,4 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { useNativeTabletSidebarApp, usePhoneLayout } from '../../navigation/mobile-shell'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../../components/primitives/icons'
 import { isAdminRole, type UoaPendingTeamInvite } from '@nessie/schemas'
@@ -12,13 +11,9 @@ import { useTeamAvatarRevision } from '../../facades/team/hooks'
 import { useAcceptTeamInvitation, useDeclineTeamInvitation } from '../../facades/team/invitations'
 import { TeamAvatar } from '../../components/shared/TeamAvatar'
 import { startExternalSignIn } from '../../lib/external-auth'
-import { isReactNativeWebView, nativeTeamInterface, readNativeShellInfo } from '../../lib/native-shell'
 import { importedSessionScopeMessage } from '../../lib/imported-session-policy'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useTheme } from '../../providers/ThemeProvider'
-import { useDataUrl } from '../../hooks/useDataUrl'
-import { useTeamAvatarUrl } from '../../hooks/useTeamAvatarUrl'
-import { teamDirectoryImageUrl } from '../../lib/team-avatar'
 import { identityRingRadius } from '../../lib/identity-shape'
 import { TeamMenu } from './TeamMenu'
 import { useTeamSelect } from './useTeamSelect'
@@ -27,24 +22,8 @@ import { useTransientMenu } from './TransientMenuContext'
 const CreateTeamDialog = lazy(() => import('./CreateTeamDialog')
   .then((module) => ({ default: module.CreateTeamDialog })))
 
-type NativeTeamWindow = Window & {
-  ReactNativeWebView?: { postMessage: (data: string) => void }
-  __nessieToggleTeamMenu?: (left?: unknown) => void
-}
-
-/**
- * Shared team switcher. Choosing a row is `useTeamSelect`: a team of the
- * current account switches team, and a team of another account signed in on
- * this device switches to that account first — the list holds every
- * account's teams, because someone with a personal and a work account picks a
- * team, not an account. The desktop rail and mobile web header render
- * triggers; native iPad and iPhone controls open this same menu. "Add a team"
- * opens the in-app creation dialog: founding an organisation used to redirect
- * through UOA's chooser and cost a second interactive login, and now runs
- * against UOA's org API with the same silent switch a rail selection uses.
- */
 type TeamSwitcherProps = {
-  variant?: 'mobile-header' | 'native-bridge' | 'rail'
+  variant?: 'mobile-header' | 'rail'
 }
 
 function MobileTeamName({ name }: { name: string }) {
@@ -77,9 +56,6 @@ function MobileTeamName({ name }: { name: string }) {
 
 export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
   const { t } = useTranslation('shell')
-  const phoneLayout = usePhoneLayout()
-  const tabletSidebar = useNativeTabletSidebarApp()
-  const nativeTablet = variant === 'native-bridge' && (tabletSidebar || !phoneLayout)
   const { me, refreshSession, sessionMode, token } = useAuthSession()
   const { data: organization } = useCurrentOrganization()
   const avatarRevision = useTeamAvatarRevision()
@@ -87,26 +63,11 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
   const declineInvitation = useDeclineTeamInvitation()
   const acceptInvitation = useAcceptTeamInvitation()
   const buttonRef = useRef<HTMLButtonElement>(null)
-  const nativeAnchorRef = useRef<HTMLDivElement>(null)
-  const nativeShell = readNativeShellInfo()
-  const nativePicker = nativeShell?.teamPicker === 1
-    && (variant === 'native-bridge' || (variant === 'mobile-header' && nativeShell.platform === 'android'))
-  const { close, isOpen: open, toggle } = useTransientMenu(nativePicker)
-  const creationMenu = useTransientMenu()
+  const { close, isOpen: open, toggle } = useTransientMenu()
   const invitationInFlight = useRef(false)
   const [busyInviteId, setBusyInviteId] = useState<string | null>(null)
-  const [nativeAnchorLeft, setNativeAnchorLeft] = useState(8)
   const [createOpen, setCreateOpen] = useState(false)
   const refreshedForOpenRef = useRef(false)
-  const webPickerOpened = useRef(false)
-  useEffect(() => {
-    if (variant !== 'mobile-header' || !nativePicker) return
-    if (open) webPickerOpened.current = true
-    else if (webPickerOpened.current) {
-      webPickerOpened.current = false
-      if (!createOpen) buttonRef.current?.focus({ preventScroll: true })
-    }
-  }, [createOpen, nativePicker, open, variant])
   const activeTeamId = me?.context.teamId ?? null
   const {
     busyTeamKey,
@@ -121,14 +82,12 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
   const [menuOpened, setMenuOpened] = useState(false)
   const signedInAccounts = useSignedInAccounts({ enabled: Boolean(me) && menuOpened })
 
-  const scope = nativeTeamInterface()
-  const ownTeams = useMemo(() => teamsFromMe(me, scope), [me, scope])
+  const ownTeams = useMemo(() => teamsFromMe(me), [me])
   const teams = useMemo(
-    () => teamsAcrossAccounts(me, signedInAccounts.data ?? [], scope),
-    [me, scope, signedInAccounts.data],
+    () => teamsAcrossAccounts(me, signedInAccounts.data ?? []),
+    [me, signedInAccounts.data],
   )
-  const invitations = (me?.uoaPendingInvites ?? [])
-    .filter((invite) => !scope || invite.interface === scope)
+  const invitations = me?.uoaPendingInvites ?? []
   // With no team and no invitation, the providers decide whether the trigger
   // exists at all, so that one case still reads them up front.
   const { data: providers = [], isFetching: readingProviders } = useAuthProviders({
@@ -137,13 +96,6 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
   const active = ownTeams.find(
     (team) => team.active || team.teamId === activeTeamId,
   )
-  // Use the same source as the web trigger, including the relay for teams without a directory URL.
-  const resolvedImage = useTeamAvatarUrl({ enabled: variant === 'native-bridge' && Boolean(active),
-    token, imageUrl: active?.avatarImageUrl, directoryImageFirst: true, revision: avatarRevision,
-    themeLogo: brand?.logos?.team })
-  const thumbnail = useDataUrl(resolvedImage?.startsWith('blob:') ? resolvedImage : null)
-  const nativeAvatarUrl = thumbnail ?? resolvedImage
-  const anchorRef = variant === 'native-bridge' ? nativeAnchorRef : buttonRef
   const ssoProviderId =
     providers.find((provider) => provider.enabled && provider.type !== 'local-bootstrap')?.providerId ??
     null
@@ -208,7 +160,6 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
   const handleAddTeam = (providerId: string): void => {
     close()
     if (isUoaSession) {
-      if (nativePicker) creationMenu.open()
       setCreateOpen(true)
       return
     }
@@ -238,42 +189,9 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
     else setMenuOpened(true)
   }, [menuOpened, open, refetchSignedInAccounts, refreshSession])
 
-  useEffect(() => {
-    if (variant !== 'native-bridge' || !isReactNativeWebView()) return undefined
-    const target = window as NativeTeamWindow
-    const toggle = (left?: unknown) => {
-      if (typeof left === 'number' && Number.isFinite(left)) {
-        setNativeAnchorLeft(Math.max(8, left))
-      }
-      toggleMenu()
-    }
-    target.__nessieToggleTeamMenu = toggle
-    return () => {
-      delete target.__nessieToggleTeamMenu
-    }
-  }, [toggleMenu, variant])
-
-  useEffect(() => {
-    if (variant !== 'native-bridge' || !isReactNativeWebView()) return
-    const bridge = (window as NativeTeamWindow).ReactNativeWebView
-    const name = active?.label ?? null
-    const avatarImageUrl = nativeAvatarUrl?.startsWith('data:image/png;base64,')
-      ? nativeAvatarUrl : teamDirectoryImageUrl(active?.avatarImageUrl, avatarRevision)
-    // An upload keeps the avatar's URL, so the revision is what tells the native
-    // chrome to reload the picture instead of keeping its cached copy.
-    bridge?.postMessage(JSON.stringify({
-      name,
-      type: 'nessie:team',
-      teamAvatarUrl: avatarImageUrl,
-      teamAvatarRevision: avatarRevision,
-      teamContextId: activeTeamId,
-    }))
-
-  }, [active?.avatarImageUrl, active?.label, activeTeamId, avatarRevision, nativeAvatarUrl, variant])
-
   // The switcher is the rail's single team identity control, including
   // when there is currently only one team.
-  if (!nativePicker && teams.length === 0 && invitations.length === 0 && !ssoProviderId) {
+  if (teams.length === 0 && invitations.length === 0 && !ssoProviderId) {
     return null
   }
 
@@ -324,9 +242,9 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
             </span>
           </span>
         </button>
-      ) : variant === 'mobile-header' ? (
+      ) : (
         <button
-          aria-haspopup={nativePicker ? 'dialog' : 'menu'}
+          aria-haspopup="menu"
           aria-label={t('teams.switch')}
           className="mobile-web-home-team"
           onClick={toggleMenu}
@@ -346,21 +264,12 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
           <MobileTeamName name={active?.label ?? t('teams.team')} />
           <Icon name="chevronDown" size="lg" />
         </button>
-      ) : (
-        <div
-          aria-hidden
-          className="pointer-events-none fixed top-0 z-[69] h-px w-px"
-          ref={nativeAnchorRef}
-          style={{ left: nativeAnchorLeft }}
-        />
       )}
       <TeamMenu
-        allowFamily={!scope}
+        allowFamily
         loading={signedInAccounts.isFetching || readingProviders}
-        nativePicker={nativePicker}
-        nativeChrome={variant === 'native-bridge'}
         activeTeamId={activeTeamId}
-        anchorRef={anchorRef}
+        anchorRef={buttonRef}
         avatarRevision={avatarRevision}
         busyInviteId={busyInviteId}
         busyTeamKey={busyTeamKey}
@@ -372,17 +281,17 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
         onClose={closeMenu}
         onSelect={(team) => void handleSelect(team)}
         open={open && !openingTeam}
-        ssoProviderId={scope === 'family' ? null : ssoProviderId}
+        ssoProviderId={ssoProviderId}
         token={token}
         teams={teams}
-        placement={nativeTablet ? 'bottom-start' : 'right'}
+        placement="right"
       />
-      {createOpen && (!nativePicker || creationMenu.isOpen) ? (
+      {createOpen ? (
         <Suspense fallback={null}>
           <CreateTeamDialog
-            allowFamily={!scope}
+            allowFamily
             canCreateTeam={canCreateTeam && Boolean(active?.uoaTeam)}
-            onClose={() => { setCreateOpen(false); creationMenu.close() }}
+            onClose={() => setCreateOpen(false)}
             open
             organizationName={active?.orgName ?? null}
           />

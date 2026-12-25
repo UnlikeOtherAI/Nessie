@@ -12,13 +12,13 @@ struct NativeAgentCard: View {
   let id: String
   let message: ChatValue
   let navigate: (String) -> Void
-  let openInWeb: (() -> Void)?
   @State private var card: ChatValue = .null
   @State private var form = NativeCardForm()
   @State private var busy = false
   @State private var problem: String?
   @State private var issues: [String: String] = [:]
   @State private var confirm: ChatValue?
+  @State private var review: NativeExecutorReview?
   private var model: NativeAgentCardModel { NativeAgentCardModel(card: card) }
   private var allowed: Bool { model.canRespond && !busy }
   private var agentName: String { card["agentName"].text.isEmpty ? L("The agent") : card["agentName"].text }
@@ -27,7 +27,7 @@ struct NativeAgentCard: View {
 
   @MainActor private func load() async {
     do {
-      let read = try await api.get("/api/v1/agents/agent-cards/" + id)
+      let read = try await api.get("/api/v1/agents/agent-cards/" + id, forceNetwork: true)
       guard api.isActive, !Task.isCancelled else { return }
       guard NativeAgentCardModel(card: read).matches(id: id, message: message) else {
         card = .null
@@ -70,32 +70,14 @@ struct NativeAgentCard: View {
   }
 
   @MainActor private func finish(_ result: ChatValue, action: ChatValue) async {
-    if let review = reviewPath(result) {
-      // The one-time token goes straight into the Computers page's own fragment handling, and no further.
-      navigate(review)
+    if let prepared = NativeExecutorReview(result) {
+      review = prepared
       await load()
       return
     }
     await load()
     let href = action["href"].text
     if !href.isEmpty, let target = NativeCardLinks.withCard(href, card: id) { navigate(target) }
-  }
-
-  /// A press on a Computers review card answers with a confirmation token minted for this person.
-  /// The Computers page opens the review from the change in its query and the token in its fragment.
-  private func reviewPath(_ result: ChatValue) -> String? {
-    let review = result["executorReview"]
-    guard result["status"].text == "open", review != .null else { return nil }
-    let token = review["confirmationToken"].text
-    let allowedToken = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-._~"))
-    guard let escaped = token.addingPercentEncoding(withAllowedCharacters: allowedToken), !escaped.isEmpty else {
-      return nil
-    }
-    for (name, field) in [("accessChange", "accessChangeId"), ("promotion", "promotionId")]
-    where UUID(uuidString: review[field].text) != nil {
-      return "/admin/computers?" + name + "=" + review[field].text + "#confirmationToken=" + escaped
-    }
-    return nil
   }
 
   @MainActor private func failed(_ error: Error) async {
@@ -122,8 +104,7 @@ struct NativeAgentCard: View {
       return
     default: break
     }
-    problem = error.localizedDescription.isEmpty
-      ? L("Could not complete this action. Check the details and try again.") : error.localizedDescription
+    problem = L("Could not complete this action. Check the details and try again.")
   }
 
   /// "Open computer": the agent's own tabs when this is its private room, otherwise the person's own browser
@@ -239,7 +220,9 @@ struct NativeAgentCard: View {
   var body: some View {
     Group {
       if model.hidden {
-        EmptyView()
+        LoadStandIn()
+      } else if card["supportReport"] != .null {
+        NativeSupportReportCard(api: api, card: card, navigate: navigate, reload: load)
       } else {
         NativeCardPanel {
           if card == .null, problem == nil { ProgressView() }
@@ -250,17 +233,35 @@ struct NativeAgentCard: View {
           if card != .null { cardBody }
           if let problem {
             NativeCardProblem(
-              message: problem, retry: { Task { await load() } }, openInWeb: openInWeb)
+              message: problem, retry: { Task { await load() } })
           }
         }
       }
     }
     .task(id: id + "/" + revisions.revision(id)) { await load() }
+    // A portrait being made announces nothing when it is done, so the card asks until it is.
+    .task(id: card["portrait"]["outcome"].text == "pending" && scenePhase == .active) {
+      guard scenePhase == .active else { return }
+      while card["portrait"]["outcome"].text == "pending" {
+        do { try await Task.sleep(for: .seconds(3)) } catch { return }
+        await load()
+      }
+    }
     .onChange(of: scenePhase) { _, phase in
       // Coming back from the browser or another screen: the card may have been answered or signed in meanwhile.
       if phase == .active, card != .null { Task { await load() } }
     }
     .onDisappear { form.secrets = [:] }
+    .background {
+      if let review {
+        Color.clear
+          .modifier(NativeExecutorReviewSheet(api: api, review: review) {
+            self.review = nil
+            Task { await load() }
+          })
+          .id(review.press)
+      }
+    }
     .confirmationDialog(
       confirm?.label ?? "",
       isPresented: Binding(get: { confirm != nil }, set: { if !$0 { confirm = nil } }),
@@ -291,7 +292,8 @@ struct NativeAgentCard: View {
         NativeCardBlockView(
           api: api, model: model, agent: agentName, field: field, form: $form, issues: issues,
           disabled: !allowed,
-          answerQuickly: { next in if let quick = model.quickAction { press(quick, using: next) } })
+          answerQuickly: { next in if let quick = model.quickAction { press(quick, using: next) } },
+          navigate: navigate)
       }
     }
     receipt

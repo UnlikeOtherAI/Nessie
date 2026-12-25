@@ -4,8 +4,8 @@ One design system for native screens, in three halves:
 
 - `NessieUI`, a Swift package for iOS and iPadOS 17 (SwiftUI).
 - `works.nessie.ui`, a Gradle module for native Android screens (Kotlin, Jetpack Compose).
-- `@nessie/mobile-ui`, a React Native package for Android screens that are still React Native, and
-  for React Native chrome on iOS.
+- `@nessie/mobile-ui`, a React Native package for the few screens both apps share, such as sign-in
+  and the notices over a screen.
 
 All three are generated from the same tokens and icon names, have the same components under the
 same names, and ship a gallery with the same pages. The library imports nothing from Nessie, so
@@ -23,6 +23,15 @@ Open the always-up-to-date interactive screenshot and component catalogue at
 It owns the viewport and drag preview. Apply the final position or destination in the host.
 Tapping an output without dragging requests a destination picker. Omit move and connection
 callbacks for read-only use. See `example-workflow` for the editable diagram and step list.
+
+For a graph without positions, pass a `NessieDiagram` of nodes, links and groups instead. The canvas places the
+nodes in layers in the direction you name.
+
+## Drawings and pages
+
+`NessieVectorImage` draws an SVG file from a `NessieVectorDocument`. `NessieDrawnPage` draws a laid out page from a
+`NessieDrawnDocument`, whose JSON shape is `src/containers/drawnPage.ts`. Neither runs or fetches anything: the host
+reads the file and hands over the pictures. The React Native halves are simpler; their comments say what they leave out.
 
 ## What is in the folder
 

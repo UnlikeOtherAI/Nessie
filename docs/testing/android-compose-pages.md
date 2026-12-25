@@ -1,45 +1,37 @@
-# Android Compose screens in the hybrid app
+# Android Compose screens
 
-A regular Nessie Android build advertises `androidPages: 2`. The app and the hosted admin share
-`isComposePage` and `isComposeSheet` in `packages/screen-bar`. Android owns the view, reads,
-user actions and request cancellation. On a returning launch it can restore the selected session
-and open a native route without a document. Once Admin mounts it owns navigation and renewal.
-No preview flag is needed. Test phones, large phones in landscape and tablets. The v1 matcher remains
-for older installations. Family addresses outside `packages/screen-bar/src/family.ts`,
-unsupported addresses, a different API origin and explicit web presentation keep their
-existing presenter.
+The Android app draws every address in Compose. `isComposePage` and
+`isComposeSheet` in `packages/screen-bar` are the shared lists, and the app core
+decides what is open ([the native stack](../navigation/native-stack.md)). Test
+phones, large phones in landscape and tablets.
+
+Phones installed before the app core advertise `androidPages` (2, or 1 for the
+first inbox and task screens) and still load the admin in a page.
 
 ## Launch
 
-On a returning launch, compare the first frame with the last published theme and tab order.
+On a returning launch, compare the first frame with the last theme and tab order.
 Restart after signing out and after changing teams. Neither case should reuse the previous
 team's launch appearance. The display snapshot cannot authorize a section or an API request.
 
 1. Start with no app state. Check that sign-in opens normally. Visit Channels and close the app.
-2. Cold start the same installation. The Compose shortcuts should be usable before WebView
-   startup. The launch marker records the API origin and time of a Channels visit.
-   The separate, private menu cache contains display labels, icons, unread counts and
-   route references scoped to the last account and team. Both expire after seven days.
-   A cached entry never authorizes a request. Switch teams and check that an old selection
-   cannot open in the new team.
-3. Tap a shortcut during startup. After the splash fades, Kotlin uses the existing HttpOnly
-   refresh cookie for the active account slot. It commits rotation before starting any document.
-   Check the user, organisation and team against the new response. Never open a cached address
-   on a different team. A room selection waits for live directory membership. A push takes
-   priority. A session without a cookie goes through Admin. Sign-out clears the marker and slot.
-   The four-second menu fallback pauses during cookie rotation. Delay both the
-   menu and the refresh and check that the document never overlaps rotation.
-   On a returning launch, use the Channels menu to start a channel, message,
-   project and ticket. Also try Add contacts from Clients. Check that no Admin
-   document starts, and that dismissing a sheet restores the same list and filter.
+2. Cold start the same installation. The menu of the last run shows at once. Its private cache
+   contains display labels, icons, unread counts and route references of the last account and
+   team, and expires after seven days. A cached entry never authorizes a request. Switch teams
+   and check that an old selection cannot open in the new team.
+3. Tap a shortcut during startup. It opens once the session is restored and the live directory
+   confirms the room. Check the user, organisation and team against the new session. A push takes
+   priority. Sign-out clears the launch marker.
+   Use the Channels menu to start a channel, message, project and ticket. Also try Add contacts
+   from Clients. Dismissing a sheet restores the same list and filter.
    Open Account from the Channels overflow, switch availability to Away and
    activate In the studio. Reopen Account to check both settings, then switch
-   availability to Auto and clear the status. The document count must stay fixed.
-4. Delay Admin by 35 seconds. The live route must clear Retry when it arrives. Fail the load
-   and retry manually. Check rotation, dark mode and large text without a stale overlay.
+   availability to Auto and clear the status.
+4. Start without a network. **Can't reach Nessie** and Retry appear, and the app opens by itself
+   when the network is back. Check rotation, dark mode and large text without a stale overlay.
 5. When recording launch performance, distinguish the first frame, an actionable menu, and
    authenticated content. Compare like-for-like cold starts on the same device and build type.
-   The fixture below does not measure the hybrid host.
+   The fixture below does not measure the installed app.
 
 ## Live text and display size changes
 
@@ -47,10 +39,10 @@ In the installed Android app, open the second Mail page on a tablet and choose
 a thread in the reader. Change the system font size while the app is running.
 The text should resize in place, with the same thread, page and Previous action.
 Repeat with an unsent Clients note open. Keep the same editor and text, with no
-extra launch, credential refresh or Admin document attributable to the change.
+extra launch or credential refresh attributable to the change.
 Open a Dev session log. Change Display size separately from Font size. Check
 that the session, role and waiting reason stay visible and the layout resizes
-without restarting the activity or loading Admin. Restore both settings and
+without restarting the activity. Restore both settings and
 check that the same controls remain reachable.
 
 ## Page checks
@@ -76,13 +68,12 @@ check that the same controls remain reachable.
   never includes a message body. Scroll to a second page, then refresh.
 - Channels → Inbox → Threads or Unread messages. Filter by project, direct or shared,
   open a reply, mark one item read and then mark the group read. Back returns through
-  the same route history. Open in web keeps the exact address.
+  the same route history.
 - Clients → Tasks. Change assignee, status and page size. Go forward and back a page.
   Open a record and add a next step. Check date and time, reminder, rescheduling, history,
   cancellation confirmation and completion. A failed write keeps the editable form.
 - Switch team during a read. No retired owner may display a late response, navigate or
   reuse a cursor in the new team. A renewed grant retries reads without replaying writes.
-  A failed grant or a missing first-frame acknowledgement leaves the hosted page available.
   On renewal during a write, the same owner can still receive the write result.
 
 ## Isolated device fixture
@@ -91,7 +82,7 @@ The Gradle project in `mobile/test/android-pages` uses the production Compose so
 same string generator and design system. A synthetic team inside the debug app
 `works.nessie.pagesprobe` answers the page requests, and the app reaches the network only for
 [the family walk](focused-gates/family-native.md#android). The first Alerts request fails once.
-The fixture does not test Expo, WebView, real authentication or server writes. Keep the fixture
+The fixture does not test Expo, the app core, real authentication or server writes. Keep the fixture
 separate from installed Nessie builds. Run the Android fixture through Builderella with
 Gradle 8.14.3, JDK 17 and Android SDK 36.
 
@@ -145,23 +136,28 @@ and send. Discard should leave no message. Repeat and choose Save securely.
 The fixture accepts only the synthetic value in the personal vault request
 and rejects a message containing it. Check the masked result in the transcript.
 
+Open `/comms/conversations/client?sender=alex&endpoint=box` with `--es approval ready`. The agent's
+message and its approval card stand before Alex's email, in order of time. An email without its
+conversation is in the answer too and must not appear.
+
 On `/comms/conversations/client` with `--es fault activityInbox`, wait without tapping.
 The event after five seconds adds Casey's reply. The next periodic read returns 403.
 Check that both the messages and the actions disappear.
 
 ## End-to-end checks
 
-With `ANDROID_RESUME_FIXTURE=1`, sign in once and record `documents` at `/__tablet-state`.
-Force-stop and reopen twice. Each launch should increment `rotation`, with no further
-document request during Channels → room → Back. Open Clients → All, Mail, Calendar
-and Dev → Work on phone and tablet. These should also leave the count unchanged.
-Set `ANDROID_RESUME_FIXTURE=no-dev` to remove Dev from the refreshed policy.
-Confirm a cached tab cannot load Dev.
-Opening a hosted section should add
-one document. During a delayed load check that the tab title and loading indicator
-stay visible. Choose a second tab and check that it wins when the document starts.
-The Android cookie store may initialize WebViewFactory after first paint.
-The server's document count distinguishes that initialization from loading Admin.
+These journeys run on the installed app against the fixture server with
+`CLIENTS_NATIVE_FIXTURE=1 ANDROID_CHANNELS_FIXTURE=1`. [Journeys on the installed
+app](../../mobile/test/tablet-native/README.md) says how to start it, build the app and sign in.
+
+With `ANDROID_RESUME_FIXTURE=1`, sign in once, force-stop and reopen twice. Each launch should increment `rotation` at
+`/__tablet-state`. Open Channels → room → Back, Clients → All, Mail, Calendar and Dev → Work on phone and tablet.
+Set `ANDROID_RESUME_FIXTURE=no-dev` to remove Dev from the refreshed policy and confirm that a cached tab cannot open it.
+Choose a second tab while the first one loads and check that the later choice wins.
+
+With `CLIENTS_SENDER_FIXTURE=1`, open Casey Morgan from Clients → All. The emails and the Studio
+assistant's messages stand in one order by time. Approve the sample pack and answer the question on
+their cards. “This email must not appear.” is in the answer and must stay hidden.
 
 Enable `ANDROID_WORK_FIXTURE=1` and `ANDROID_WAITING_FIXTURE=1` on the same server
 for these checks. Use the synthetic account, never a customer account.
@@ -197,8 +193,8 @@ for these checks. Use the synthetic account, never a customer account.
   Check that the receipt is read automatically and Undo appears without another
   send. Leave and reopen the draft, choose Undo and check that the edited text
   returns and `mailDraft.submissions` stays at one.
-- In hosted Channels, place and end a targeted agent call. Without reloading
-  the workspace, use the Personal Assistant header call action. Deny
+- In Channels, place and end a targeted agent call, then use the Personal
+  Assistant header call action. Deny
   microphone permission once, grant it and call again. Verify native mute,
   captions, background audio and notification hangup. Change team during a
   call and check that the old call ends without showing captions to the new team.
@@ -209,13 +205,11 @@ for these checks. Use the synthetic account, never a customer account.
   cached directory is visible. Check the first frame of the destination, including
   on the first read of the full language catalogue. A visible loading state or
   the destination should replace the menu. Repeat a tap while the
-  refresh is pending. Check for refresh, rotated and native content with no
-  intervening document. Repeat at 12000 to exercise the ten-second timeout.
+  refresh is pending, and repeat at 12000.
 - With `ANDROID_RESUME_FIXTURE=expire-sheet`, reopen the signed-in app. Wait for Channels
   to load its projects, then POST to `/__android-expire` with `x-android-fixture: expire-sheet`.
   Choose New channel. Type a name during renewal. Until projects load, Create should stay busy
   without an error or Retry. The name and parent must survive the 401. Dismiss the sheet.
-  Check the document count stayed constant through both refreshes.
 - In Calendar, find Sofia Rossi by name. Compare the overlapping meetings and
   the busy-only interval. Open an event and go Back without leaving Calendar.
   Select a free interval, invite Sofia and check the invitation count.
@@ -229,19 +223,13 @@ for these checks. Use the synthetic account, never a customer account.
   saving; the edit must be there on return. Edit through a failed refresh and check that a
   repeated word can be formatted independently of its other occurrences.
 Compare `launchEvents` and `transcriptEvents` for the first authenticated directory read and
-room response. Record when the screen becomes usable. With `denied` (refused cookie) and
-`changed` (team mismatch), expect no directory read before the next document.
+room response. Record when the screen becomes usable. With `denied` (refused credential) and
+`changed` (team mismatch), expect no directory read.
 
 Warm a group with 105 rooms, some locked. Restart with `ANDROID_DIRECTORY_DELAY_MS=16000`.
 Check locked rows are absent. Tap the last unlocked room before the directory arrives. Expect
-no new document past 12 seconds and one open after `directory-resumed`. With 35000 ms expect
-native Retry at the directory deadline and successful retry without a hosted document.
+one open after `directory-resumed`. With 35000 ms expect Retry at the directory deadline and a successful retry.
 Repeat with over 512 KiB of shortcuts. Check the last project and the following Direct messages section.
-
-For a session without native refresh, set `ANDROID_DOCUMENT_DELAY_MS=16000` and tap the cached
-room before the first API read. The loading row must stay visible through the delay.
-The live directory should open that room once. Repeat offline and verify that the
-connection recovery page replaces the menu and allows a retry without a stale tap.
 
 Enable `ANDROID_WAITING_FIXTURE=1` with the Channels fixture. Open print-studio and
 check that Go to message lands on the question. Open Answer here, dismiss it and
@@ -253,7 +241,7 @@ Inspect `transcriptEvents` at `/__tablet-state`. The native request should be
 answered while covered. The first receipt should appear only after closing
 More. Repeat by moving the app to the background and then resuming it.
 
-Use [the hybrid test build](../standards/android-compose-pages.md#android-verification)
+Use [the emulator build](../standards/android-compose-pages.md#android-verification)
 for the handoff. Compare the same team and data in SwiftUI. Follow the normal entry point
 and the deep link. Check Back and reopen each item after a change.
 
@@ -453,8 +441,8 @@ with `x-clients-fixture: android-recovery`. The response includes `recovery`.
   colors and outcome labels. Choose Earlier. Preparing paper should
   appear and Earlier should disappear on the terminal page. Expand and collapse Output using TalkBack.
   Check the focus and disclosure action in both states and compare the columns.
-- On a test account with calling enabled, start a native Assistant call before
-  Admin loads. Open a hosted destination and switch teams. Check that audio
+- On a test account with calling enabled, start a native Assistant call. Open
+  another section and switch teams. Check that audio
   and the ongoing notification end when the original session retires.
 
 ### Returning to work on Android
@@ -462,7 +450,7 @@ with `x-clients-fixture: android-recovery`. The response includes `recovery`.
 - Visit nine ordinary rooms and a DM. Reopen Channels and choose **Recent channels**.
   Verify the newest eight rooms in order, no DM or repeats, and no room locked in
   the current directory. Switch teams. Check that no previous team’s entries appear.
-- In Account, check same-name users’ emails and photos before and after a hosted visit.
+- In Account, check same-name users’ emails and photos.
 - Choose Oldest in Inbox and expand a mailbox in Channels. Reopen All and relaunch. Verify both choices per team.
 - From People and Inbox → Customer details, assign an address. Check the Person, Business
   and Location search labels. Search Locations for Quay. Load ten more and choose Quay studio 11.
@@ -484,7 +472,7 @@ with `x-clients-fixture: android-recovery`. The response includes `recovery`.
 - On pending page and to-do template approvals, open the subject before deciding.
   After approval or rejection, verify the subject link still works without decision
   controls. Invalid subject IDs must not create a navigation action. Fail the reply
-  endpoint read and check that Retry and Open in web are both available.
+  endpoint read and check that Retry is available.
 - Start a campaign and signup form from People. Verify the list, clear it, then try a list you lost.
   In Newsletter settings test sender addresses, alert and list agents, and pictures on page two.
 - With no sender available, open mailbox setup from a draft and from a signup form.

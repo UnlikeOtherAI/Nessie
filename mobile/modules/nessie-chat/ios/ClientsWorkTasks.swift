@@ -97,6 +97,11 @@ struct WorkTaskDetail: View {
   private var id: String { route.path.components(separatedBy: "/").last ?? "" }
   @State private var saved: ChatValue?
   @State private var loadedTitle = ""
+  /// A ticket no client has is the board's own ticket.
+  private func notAClientTask(_ error: Error) -> AnyView? {
+    guard (error as? ChatFailure)?.code == "CLIENT_TASK_NOT_FOUND" else { return nil }
+    return AnyView(TicketByID(api: api, taskID: id, navigate: navigate))
+  }
   var body: some View {
     List {
       if id == "new" {
@@ -106,7 +111,7 @@ struct WorkTaskDetail: View {
           WorkTaskForm(api: api, item: nil, reference: reference, route: route, navigate: navigate, didSave: { saved = $0 })
         } else { Text(workText("tasks.createHint")) }
       } else {
-        WorkRead(api: api, path: tasksAPI + "/" + workSegment(id)) { loaded in
+        WorkRead(api: api, path: tasksAPI + "/" + workSegment(id), otherwise: notAClientTask) { loaded in
           let item = saved ?? loaded
           let ref = item["task"]["clientReference"]
           WorkTaskForm(api: api, item: item, reference: Dictionary(uniqueKeysWithValues: referenceFields.map { ($0, ref[$0].text) }),

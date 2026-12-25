@@ -64,12 +64,13 @@ internal fun FamilyListItemSheet(
             .filter { !it.optBoolean("removed") && it.text("mime").startsWith("image/") }
     }.value.orEmpty()
 
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) scope.launch {
+    /** Adds a photo to the item through the one upload door. */
+    fun addPhoto(read: suspend () -> JSONObject) {
+        scope.launch {
             uploading = true
             error = null
             val added = familyTry {
-                val saved = session.uploadPicture(context, uri)
+                val saved = read()
                 session.post("$taskPath/attachments", JSONObject().put("attachmentIds", JSONArray(listOf(saved.id))))
             }
             uploading = false
@@ -79,6 +80,16 @@ internal fun FamilyListItemSheet(
             } else {
                 error = session.fam("lists.sheet.photoFailed")
             }
+        }
+    }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) addPhoto { session.uploadPicture(context, uri) }
+    }
+    // The camera, beside the library: the two ways the web's one file control offers.
+    val camera = rememberCameraShot { outcome ->
+        when {
+            outcome == CameraOutcome.Refused -> error = session.fam("native.camera.denied")
+            outcome is CameraOutcome.Taken -> addPhoto { outcome.photo.use { session.uploadPicture(context, it.uri) } }
         }
     }
 
@@ -170,15 +181,24 @@ internal fun FamilyListItemSheet(
             }
         }
         NessiePageMargin {
-            NessieButton(
-                session.fam(when {
-                    uploading -> "lists.sheet.photoAdding"
-                    photos.isEmpty() -> "lists.sheet.photoAdd"
-                    else -> "lists.sheet.photoAnother"
-                }),
-                onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-                icon = NessieIconName.Camera, fullWidth = true, isLoading = uploading, enabled = !uploading,
-            )
+            NessieButtonRow {
+                NessieButton(
+                    session.fam(when {
+                        uploading -> "lists.sheet.photoAdding"
+                        photos.isEmpty() -> "lists.sheet.photoAdd"
+                        else -> "lists.sheet.photoAnother"
+                    }),
+                    onClick = {
+                        picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    },
+                    icon = NessieIconName.Image, fullWidth = camera == null, isLoading = uploading,
+                    enabled = !uploading,
+                )
+                if (camera != null) NessieButton(
+                    session.fam("native.camera.take"), onClick = camera, icon = NessieIconName.Camera,
+                    isLoading = uploading, enabled = !uploading,
+                )
+            }
         }
         NessiePageMargin {
             NessieButton(
@@ -239,9 +259,7 @@ private suspend fun PageSession.familyListsConversation(): JSONObject {
         return post("/api/v1/messaging/channels/conversations",
             JSONObject().put("agentIds", JSONArray(listOf(hired))).put("userIds", JSONArray()))
     }
-    val assistant = projObj("/api/v1/messaging/personal-assistant").obj("channel")
-    if (assistant.id.isNotEmpty()) return assistant
-    return post("/api/v1/messaging/personal-assistant/bootstrap", JSONObject()).obj("channel")
+    return familyAssistantChat()
 }
 
 /**

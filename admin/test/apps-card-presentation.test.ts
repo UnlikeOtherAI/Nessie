@@ -9,6 +9,7 @@ import {
   appCardStatus,
   appCardTestId,
   appCategoryLabel,
+  appConnectObstacle,
   appDetailHref,
   appIconInitials,
   appKindPill,
@@ -363,4 +364,18 @@ test('a built-in Google product the operator has not enabled says so instead of 
   // Once the operator enables it, the same row connects on its Integrations page again.
   assert.deepEqual(appCardAction({ ...drive, operatorNotEnabled: undefined }),
     { kind: 'open', href: page, label: 'Connect', tone: 'primary' })
+})
+
+test('a person asked to connect an app is sent to its page, told why not, or connects', () => {
+  const asked = (overrides: Partial<AppSummaryRecord> = {}, availableForNewConnections = true) =>
+    appConnectObstacle({ ...app(overrides), availableForNewConnections })
+  assert.equal(asked(), null)
+  // Another personal account beside the ones that are there.
+  assert.equal(asked({ state: 'connected', connectionCount: 1 }), null)
+  const page = '/admin/apps/integrations/google-workspace'
+  assert.deepEqual(asked({ distribution: 'builtin', integrationPath: page }), { href: page, label: 'Connect' })
+  assert.deepEqual(asked({ distribution: 'builtin' }), { href: '/admin/apps/github', label: 'Open' })
+  for (const refused of [asked({ locked: true }), asked({ state: 'unavailable' }), asked({}, false)]) {
+    assert.ok(refused && 'reason' in refused && refused.reason)
+  }
 })

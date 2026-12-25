@@ -12,6 +12,7 @@ import {
 import { conversationPath } from '../../../lib/conversation-path'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { HelpRail, HelpRailSection } from '../../shared/HelpRail'
+import { PageHelpPassages } from '../../shared/PageHelpPassages'
 import { MailAiAppsDoorway } from '../paired-agents/MailAiAppsDoorway'
 
 type MailHelpRailContext = {
@@ -160,9 +161,7 @@ export const ConnectedMailHelpRail = ({
       id="connected-mail-help"
       onClose={onClose}
     >
-      <HelpRailSection title={t('help.overviewTitle')}>
-        <p className="text-sm text-[color:var(--tx2)]">{t('help.overviewBody')}</p>
-      </HelpRailSection>
+      <PageHelpPassages topic="mail" />
       <HelpRailSection title={t('help.shortcutsTitle')}>
         <dl className="grid gap-1.5 text-xs">
           {shortcuts.map(([keyCombo, description]) => (

@@ -6,7 +6,8 @@
       "items": [
         "Öffnen Sie <strong>Docs</strong> in der linken Leiste, gehen Sie in einen Ordner und öffnen Sie ein Spreadsheet. Spreadsheets haben ein Rastersymbol.",
         "In einem Projekt öffnen Sie <strong>Docs</strong> im Projektmenü.",
-        "Die Leiste unten in einem geöffneten Spreadsheet enthält seine Aktionen: sortieren, filtern, suchen, <strong>Version speichern</strong>, <strong>Verlauf</strong>, <strong>Exportieren</strong> und <strong>Vollbild</strong>."
+        "Die Leiste unten in einem geöffneten Spreadsheet enthält seine Aktionen: sortieren, filtern, suchen, <strong>Version speichern</strong>, <strong>Verlauf</strong>, <strong>Exportieren</strong> und <strong>Vollbild</strong>.",
+        "In den Apps für iPhone, iPad und Android enthält die Leiste unter dem Raster <strong>Rückgängig</strong>, <strong>Wiederholen</strong>, <strong>Format</strong>, <strong>Zellen, Zeilen und Spalten</strong>, <strong>Filter</strong>, <strong>Suchen</strong> und <strong>Tabellenblätter</strong>. <strong>Sortieren…</strong>, <strong>Spreadsheet exportieren</strong>, <strong>Version speichern</strong> und <strong>Details und Verlauf</strong> finden Sie im Menü oben rechts."
       ]
     },
     "create": {
@@ -36,14 +37,16 @@
         "<strong>Sortieren.</strong> Wählen Sie einen Bereich und drücken Sie <strong>Sortieren…</strong>. Sortieren Sie nach einer oder mehreren Spalten und setzen Sie den Haken bei <strong>Daten haben eine Kopfzeile</strong>, damit die Überschriften oben bleiben.",
         "<strong>Filtern.</strong> <strong>Filter</strong> fügt jeder Spalte einen Filter hinzu. Filtern Sie nach den Werten, die Sie ankreuzen, oder nach einer Bedingung wie <strong>Größer als</strong> oder <strong>Text enthält</strong>. Die Leiste über dem Raster listet die verwendeten Filter auf; <strong>Alle löschen</strong> entfernt sie.",
         "<strong>Suchen &amp; ersetzen.</strong> Durchsuchen Sie dieses Blatt, alle Blätter oder einen Bereich, mit Optionen für Groß-/Kleinschreibung, ganze Zellen, die Suche in Formeln oder reguläre Ausdrücke.",
-        "<strong>Vollbild.</strong> Füllt das Fenster mit dem Raster."
+        "<strong>Vollbild.</strong> Füllt das Fenster mit dem Raster.",
+        "<strong>Auf Telefon oder Tablet.</strong> In den Apps tippen Sie auf eine Zelle, um sie auszuwählen, und noch einmal, um sie zu bearbeiten. Ziehen Sie an den runden Griffen, um einen Bereich auszuwählen, oder tippen Sie auf eine Überschrift für eine ganze Zeile oder Spalte. Während Sie eine Formel schreiben, fügt ein Tipp auf eine Zelle deren Adresse ein. Um die Breite einer Spalte zu ändern, wählen Sie die Spalte aus und ziehen am Griff in ihrer Überschrift."
       ]
     },
     "together": {
       "title": "Gemeinsam daran arbeiten",
       "text": [
         "Alle Personen, die die Tabelle geöffnet haben, sehen gegenseitig ihre Änderungen, während sie vorgenommen werden, und oben, wer gerade daran arbeitet. Wenn die Verbindung abbricht, können Sie weiterschreiben. Nessie sendet die vorgemerkten Änderungen, sobald Sie wieder online sind.",
-        "Wenn jemand Zeilen verschiebt oder löscht, während eine Änderung noch aussteht, versucht Nessie, sie an der richtigen Stelle anzuwenden. Meldet Nessie, dass eine Änderung nicht erneut angewendet werden konnte, prüfen Sie die betroffenen Zeilen, bevor Sie sie nochmals eingeben."
+        "Wenn jemand Zeilen verschiebt oder löscht, während eine Änderung noch aussteht, versucht Nessie, sie an der richtigen Stelle anzuwenden. Meldet Nessie, dass eine Änderung nicht erneut angewendet werden konnte, prüfen Sie die betroffenen Zeilen, bevor Sie sie nochmals eingeben.",
+        "Lassen Sie Nessie in den Apps geöffnet, bis ausstehende Änderungen gesendet sind: Wenn Sie die App ohne Verbindung schließen, gehen sie verloren. Eine Verbindung brauchen Sie, um Zeilen, Spalten und Blätter hinzuzufügen, zu löschen oder zu verschieben, ein Blatt umzubenennen oder zu duplizieren sowie zum Sortieren, Filtern, Suchen und Kopieren von Zellen."
       ]
     },
     "versions": {
@@ -66,7 +69,7 @@
       ],
       "after": [
         "In der Excel-Arbeitsmappe bleiben durch einen Filter ausgeblendete Zeilen verborgen. Die Filterregeln werden nicht übernommen.",
-        "Folgen Sie in der installierten Smartphone-App den <downloads>gleichen Speicherschritten wie bei anderen Docs-Downloads</downloads>."
+        "In den Apps für iPhone, iPad und Android finden Sie <strong>Spreadsheet exportieren</strong> im Menü oben rechts im geöffneten Spreadsheet."
       ]
     },
     "agents": {
@@ -78,6 +81,7 @@
     "good": {
       "title": "Gut zu wissen",
       "items": [
+        "In den Apps nimmt <strong>Rückgängig</strong> Ihre eigenen Änderungen zurück, die Sie in einer App gemacht haben. Änderungen aus dem Browser machen Sie dort oder über den <strong>Verlauf</strong> rückgängig.",
         "Verbundene Zellen aus einer importierten Datei bleiben in der Datei erhalten, werden aber nicht als verbunden angezeigt. Datenvalidierung, Zellkommentare, Diagramme, Bilder und Pivot-Tabellen werden noch nicht unterstützt.",
         "Ein Spreadsheet folgt den Zugriffsrechten des Ordners, in dem es liegt, wie jedes andere Dokument. Siehe <documents>Wer was sehen kann</documents>.",
         "Eine Änderung an einem Spreadsheet weckt keinen Agenten, der den Ordner auf Änderungen beobachtet."

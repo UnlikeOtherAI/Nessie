@@ -17,7 +17,7 @@ struct IssuerProposals: View {
                         open: { id in
       let path = financePath("/admin/finance", ["section": "issuer", "proposal": id])
       if current() { session.open(read.books.entities.path(path)) }
-    }, review: { row, _ in
+    }, refusal: { _ in issuerCopy("unavailable") }, review: { row, _ in
       let review = row["review"]
       let command = review["command"]
       if row["operation"].text == configure {

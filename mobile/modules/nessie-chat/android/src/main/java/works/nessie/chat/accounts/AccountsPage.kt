@@ -81,31 +81,27 @@ private fun ClientsAccountsDirectory(session: PageSession, id: String, actions: 
                 NessieEmptyState(label("accounts.empty"), message = label("accounts.emptyHelp"))
             }
             if (installed.isNotEmpty()) NessieSection(title = label("accounts.websites.title")) {
-                for ((root, row) in installed) ClientMarketingLink(row.clientMarketingLabel(),
-                    row.obj("installation").optJSONArray("origins")?.optString(0)) {
-                    session.open("/comms/$root/${segment(row.id)}")
+                for ((root, row) in installed) {
+                    val installation = row.obj("installation")
+                    val seen = if (root == "contact-forms") "seenContact" else "seen"
+                    ClientMarketingLink(row.clientMarketingLabel(), listOfNotNull(
+                        installation.optJSONArray("origins")?.optString(0),
+                        clientsAccountsCopy(session, "accounts.websites.$seen",
+                            "when" to accountsAgo(session, installation.text("lastSeenAt"))),
+                    ).joinToString("\n")) { session.open("/comms/$root/${segment(row.id)}") }
                 }
             }
             NessieSection {
                 for (row in endpoints.filter { it.optBoolean("canRead") }) {
-                    ClientMarketingLink(row.clientMarketingLabel(), label("accounts.channelState." + accountsState(row))) {
-                        session.open("$clientsAccountsHome/${segment(row.id)}")
-                    }
+                    AccountsListRow(session, row) { session.open("$clientsAccountsHome/${segment(row.id)}") }
                 }
             }
         } else if (!read.failed) {
-            if (!directory.isNull("personal")) ClientsAccountsPersonalSms(session, id, directory.obj("personal"), actions)
+            if (!directory.isNull("personal")) ClientsAccountsPersonalSms(session, id, directory.obj("personal"),
+                actions)
             else ClientsAccountDetail(session, directory.obj("endpoint"), actions)
         }
     }
-}
-
-private fun accountsState(row: JSONObject): String = when {
-    row.text("status") == "disconnected" -> "disconnected"
-    row.obj("connection").text("status") == "needs_reauthorization" -> "needs_reconnecting"
-    row.text("status") == "read_only" -> if (row.text("provider") == "whatsapp" && !row.isNull("audience"))
-        "finishing_setup" else "read_only"
-    else -> "connected"
 }
 
 @Composable
@@ -125,38 +121,52 @@ private fun ClientsAccountDetail(session: PageSession, endpoint: JSONObject, act
             actions.refresh()
         }
     }
+    val dedicated = provider == "whatsapp" && !endpoint.isNull("audience")
+    // The address does not say what kind of channel this is, and only a website chat has help.
+    NamedPageHelp(if (provider == "web" && live) "websiteChat" else null)
     NessiePageHeader(endpoint.clientMarketingLabel(), subtitle = endpoint.text("address"))
-    PageNote(label("providers.$provider"))
-    PageNote(label("accounts.channelState.$state"))
-    if (provider == "web" && live && manage) ClientsAccountWidget(session, endpoint, actions)
-    if (provider == "web" && !live) PageNote(label("web.page.removedBody"))
-    if (meta && state in listOf("needs_reconnecting", "disconnected")) {
-        ClientsAccountsMetaStart(session, actions, "accounts.meta.reconnect")
+    // A website chat says its state in its own status line.
+    if (provider != "web") {
+        PageNote(label("providers.$provider"))
+        if (dedicated) PageNote(clientsAccountsCopy(session,
+            if (endpoint.text("audience") == "personal") "audience.onlyYou" else "audience.sharedWithTeam",
+            "team" to accountsTeamName(session)))
+        PageNote(label(if (dedicated || meta) "accounts.channelState.$state"
+            else "accounts.status.${endpoint.text("status")}"))
     }
-    if (provider != "web" && (manage || endpoint.optBoolean("canSync"))) {
-        val health = endpoint.text("syncHealthCode")
-        val prefix = if (meta) "accounts.metaHealth." else "accounts.syncHealth."
-        NessieSection(title = label(prefix + "title")) {
-            val report = if (meta && !live) "disconnected" else health
-            if (report.isNotEmpty()) PageNote(clientsAccountsCopy(session, prefix + "status." + report,
-                "provider" to label("providers.$provider")))
-            if (endpoint.optBoolean("canSync") && (!meta || live && health in listOf("healthy", "not_synced",
-                    "temporarily_unavailable", "monitor_needs_reauthorization"))) {
-                PageButton(label(if (meta) prefix + "import" else prefix + "syncNow"), actions.busy == null) {
-                    action("sync", clientMarketingBody("history" to false))
-                }
-            }
-            if (!meta && !endpoint.optBoolean("historyComplete")) PageNote(label("accounts.historyIncomplete"))
+    val website = provider == "web" && live
+    if (website) ClientsAccountWidget(session, endpoint, actions, team = {
+        if (manage) ClientsAccountAccess(session, endpoint, actions)
+        if (endpoint.optBoolean("canManageAgents")) ClientsAccountAgents(session, endpoint, actions)
+    }, services = {
+        if (endpoint.optBoolean("canManageAgents")) ClientsAccountServices(session, endpoint, actions)
+    })
+    if (provider == "web" && !live) {
+        PageNote(label("web.page.status.removed"))
+        PageNote(label("web.page.removedBody"))
+        PageButton(label("web.page.openInbox")) { session.open("/comms") }
+    }
+    if (dedicated) {
+        if (state == "finishing_setup") AccountsWarning(label("accounts.whatsapp.finishing"))
+        if (state == "needs_reconnecting") AccountsWarning(label("accounts.whatsapp.needsReconnecting") +
+            if (manage) "" else " " + label("accounts.meta.askAdministrator"))
+        if (state == "disconnected") PageNote(clientsAccountsCopy(session, "accounts.metaHealth.help.disconnected",
+            "provider" to label("providers.whatsapp")))
+    }
+    if (meta && state == "needs_reconnecting") {
+        AccountsWarning(label("accounts.meta.needsReconnecting"))
+        ClientsAccountsMetaStart(session, actions, "accounts.meta.reconnect", "accounts.meta.askAdministrator")
+    }
+    if (provider != "web" && !dedicated) {
+        AccountsChannelEdit(session, endpoint, actions)
+        if (provider == "email" && live && endpoint.obj("connection").text("status") == "needs_reauthorization") {
+            AccountsSharedMailNotice(session, endpoint, actions)
         }
+        AccountsIncoming(session, endpoint, actions)
+        if (!meta && !endpoint.optBoolean("historyComplete")) PageNote(label("accounts.historyIncomplete"))
+        if (provider == "whatsapp") AccountsTemplatesLine(session, actions)
     }
-    if (meta && live && manage) {
-        if (endpoint.obj("connection").text("status") == "active") {
-            NessieSwitchRow(label("accounts.replies.switch"), endpoint.optBoolean("repliesEnabled"), {
-                action("replies", clientMarketingBody("enabled" to it))
-            })
-        } else PageNote(label("accounts.replies.reconnectFirst"))
-        PageNote(label("accounts.replies.window"))
-    }
+    if (meta && live && manage) AccountsReplies(session, endpoint, actions)
     if (!meta && provider !in listOf("web", "whatsapp") && manage && state == "read_only") {
         var stopped by remember(id) { mutableStateOf(Date()) }
         var handover by remember(id) { mutableStateOf("") }
@@ -181,16 +191,15 @@ private fun ClientsAccountDetail(session: PageSession, endpoint: JSONObject, act
         if (manage && endpoint.text("audience") == "personal" && endpoint.text("status") == "active") {
             ClientsAccountSharePhone(session, endpoint, provider, actions)
         }
-        PageButton(label("templates.channelLine.open")) { session.open("/comms/outreach?tab=templates") }
     }
-    if (manage) ClientsAccountAccess(session, endpoint, actions)
+    if (manage && !website) ClientsAccountAccess(session, endpoint, actions)
     if (provider == "email" && live) PageButton(label("settings.pairedAgents.mailDoorway.title")) {
         session.open(MAIL_PROGRAMS_PATH)
     }
     if (endpoint.text("roomChannelId").isNotEmpty()) {
         PageButton(label("agents.openActivity")) { session.open("$clientsAccountsHome/$id/activity") }
     }
-    if (endpoint.optBoolean("canManageAgents")) {
+    if (endpoint.optBoolean("canManageAgents") && !website) {
         ClientsAccountAgents(session, endpoint, actions)
         if (provider != "whatsapp" || endpoint.isNull("audience")) ClientsAccountServices(session, endpoint, actions)
     }
@@ -198,18 +207,43 @@ private fun ClientsAccountDetail(session: PageSession, endpoint: JSONObject, act
         PageButton(label("accounts.disconnect.action"), actions.busy == null) { disconnect = true }
         NessieConfirm(
             isPresented = disconnect,
-            title = clientsAccountsCopy(session, "accounts.disconnect.title", "label" to endpoint.clientMarketingLabel()),
-            message = clientsAccountsCopy(session, "accounts.disconnect.body", "label" to endpoint.clientMarketingLabel()),
+            title = clientsAccountsCopy(session, "accounts.disconnect.title",
+                "label" to endpoint.clientMarketingLabel()),
+            message = clientsAccountsCopy(session, "accounts.disconnect.body",
+                "label" to endpoint.clientMarketingLabel()),
             confirmTitle = label("accounts.disconnect.action"), cancelTitle = label("common.cancel"),
-            onDismiss = { disconnect = false }, onConfirm = { action("disconnect", clientMarketingBody("confirm" to true)) },
+            onDismiss = { disconnect = false }, onConfirm = { action("disconnect",
+                clientMarketingBody("confirm" to true)) },
         )
     }
 }
 
+/** Whether Nessie answers customers on a Facebook or Instagram channel. */
 @Composable
-internal fun ClientsAccountSavedField(session: PageSession, key: String, value: String, actions: PageActions,
-    multiline: Boolean = false, save: (String) -> Unit) {
-    var text by remember(value) { mutableStateOf(value) }
-    ClientMarketingField(clientsAccountsCopy(session, key), text, { text = it }, multiline)
-    if (text != value) PageButton(clientsAccountsCopy(session, "common.save"), actions.busy == null) { save(text) }
+private fun AccountsReplies(session: PageSession, endpoint: JSONObject, actions: PageActions) {
+    fun label(key: String) = clientsAccountsCopy(session, key)
+    val status = readPage("meta-status", actions.version) {
+        clientsAccountOptional { session.get("/api/v1/comms/meta/status") } ?: JSONObject()
+    }
+    val active = endpoint.obj("connection").text("status") == "active"
+    fun change(enabled: Boolean) {
+        actions.submitRecovering("replies", { error ->
+            label("accounts.replies." + when (error.serverCode) {
+                "ENDPOINT_DISCONNECTED" -> "disconnected"
+                "CONNECTION_NOT_ACTIVE", "REPLY_UNAVAILABLE" -> "unavailable"
+                else -> if (enabled) "enableError" else "disableError"
+            })
+        }) {
+            session.post("$clientsAccountsApi/${segment(endpoint.id)}/replies",
+                clientMarketingBody("enabled" to enabled))
+            actions.refresh()
+        }
+    }
+    NessieSection(title = label("accounts.replies.title")) {
+        ClientsSwitchRow(label("accounts.replies.switch"), endpoint.optBoolean("repliesEnabled"), ::change,
+            actions.error, accepting = actions.busy == null,
+            lockedReason = if (active) null else label("accounts.replies.reconnectFirst"))
+        val human = status.value?.optBoolean("humanAgentWindow") == true
+        PageNote(label("accounts.replies.window") + if (human) " " + label("accounts.replies.humanWindow") else "")
+    }
 }

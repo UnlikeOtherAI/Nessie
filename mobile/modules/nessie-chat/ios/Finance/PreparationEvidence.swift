@@ -94,6 +94,7 @@ struct PreparationEvidence: View {
       if !error.isEmpty { NessieNotice(preparationCopy(error), tone: .warning) }
     }
     .disabled(busy)
+    .financeUnsaved(!text.isEmpty || file != nil)
     .onChange(of: text) { _, _ in signed(nil); file = nil }
     .onChange(of: role) { _, _ in signed(nil); file = nil }
     .onDisappear { signed(nil) }
@@ -105,7 +106,7 @@ struct PreparationEvidence: View {
       NessieSelect(commercialCopy("choose"), selection: Binding(get: { selected }, set: { role = $0 }),
                    options: roles.map { NessieOption($0, preparationCopy("roles." + $0)) })
     }
-    NessieTextField(preparationCopy("statement"), text: $text)
+    NessieTextArea(preparationCopy("statement"), text: $text)
     FinanceJSONExport(name: "responsibility-statement.json", title: preparationCopy("downloadDeclaration"),
                       current: current) {
       try document.declaration(selected, text: words).documentData()
@@ -166,7 +167,7 @@ struct EvidenceProposals: View {
       return preparationCopy(key)
     }, open: { id in
       session.open(books.entities.path(financePath(session.route.path, ["evidenceProposal": id])))
-    }, declaration: payload, review: { row, valid in
+    }, declaration: payload, refusal: { _ in preparationCopy("unavailable") }, review: { row, valid in
       let review = row["review"]
       let evidence = review["evidence"]
       NessieSection(review["documentNumber"].text) {

@@ -53,6 +53,9 @@ extension ChannelsHomeStore {
       let room = data.channels.first(where: { $0.id == parts[1] }),
       room["type"].text == "dm", room["startWithLatestConversation"].yes
     else { return path }
+    // Pressing the DM that is already open beside the menu goes back to its home (iPad).
+    let open = ChatPath.parts(selectedPath ?? "")
+    if open.count >= 2, open[0] == "channels", open[1] == parts[1] { return path }
     return ConversationRules.agent(in: room, roster: data.agents, assistant: data.assistant) == nil ? path : nil
   }
 
@@ -72,29 +75,6 @@ extension ChannelsHomeStore {
     else { return path }
     return "/channels/" + roomID + "/threads/" + latest.id
   }
-
-  // History: the eight channels opened most recently on this device, newest first.
-  func visited(_ path: String) {
-    let parts = ChatPath.parts(path)
-    guard parts.count >= 2, parts[0] == "channels", let data else { return }
-    let room = data.channels.first { $0.id == parts[1] }
-    guard let room, room["type"].text != "dm" else { return }
-    let next = Array(([RecentChannel(id: room.id, title: room["label"].text)] + recents.filter { $0.id != room.id })
-      .prefix(8))
-    setRecents(next)
-    UserDefaults.standard.set(next.map { [$0.id, $0.title] }, forKey: "nessie.channels.recent." + scope)
-  }
-
-  func readRecents() -> [RecentChannel] {
-    (UserDefaults.standard.array(forKey: "nessie.channels.recent." + scope) as? [[String]] ?? []).compactMap {
-      $0.count == 2 ? RecentChannel(id: $0[0], title: $0[1]) : nil
-    }
-  }
-}
-
-struct RecentChannel: Hashable {
-  let id: String
-  let title: String
 }
 
 /// What the Channels home asks of the navigation stack that hosts it. The stack owns
@@ -115,7 +95,6 @@ struct ChannelsHomeView: View {
   @ObservedObject var navigation: ChannelsHomeNavigation
   @State private var account = false
   @State private var pendingAccountAction: (String, String)?
-  @Environment(\.displayScale) private var displayScale
   @State private var width: CGFloat = 0
   @State private var trailingWidth: CGFloat = 0
   @State private var offline = false
@@ -141,10 +120,12 @@ struct ChannelsHomeView: View {
     }
     return bar.userPhoto
   }
+  private var unreadNews: Int { Int(palette.values["unreadNews"] ?? "") ?? 0 }
   private var creationAvailable: Bool { store.api?.isActive == true && store.menu != nil && navigation.isTop && !account }
 
   var body: some View {
     home
+      .nessieToast($store.toast)
       .modifier(InstalledReleasePrompt(user: navigation.isTop && !account ? store.api?.userID : nil))
       .environment(\.chatAPI, store.api)
       .background(NativeChatStatusInkObserver())
@@ -180,9 +161,6 @@ struct ChannelsHomeView: View {
         if let queued = store.pendingDestination {
           store.pendingDestination = nil
           open(queued)
-        } else if let webPath = store.pendingWebPath {
-          store.pendingWebPath = nil
-          action("present-web", webPath)
         }
       }
       .onChange(of: creationAvailable, initial: true) { _, available in
@@ -248,7 +226,6 @@ struct ChannelsHomeView: View {
       }
   }
 
-  // Empty history leaves one direct Alerts button. History and Alerts otherwise share the menu.
   @ToolbarContentBuilder private var homeBar: some ToolbarContent {
     if #available(iOS 26.0, *) {
       ToolbarItem(placement: .topBarLeading) { teamSwitcher }.sharedBackgroundVisibility(.hidden)
@@ -262,32 +239,9 @@ struct ChannelsHomeView: View {
   private var trailingControls: some View {
     HStack(spacing: 8) {
       HStack(spacing: 0) {
-        if store.recents.isEmpty {
-          Button { navigation.open("/alerts") } label: { attentionGlyph("bell") }
-            .accessibilityLabel(L("Alerts")).accessibilityValue(alertCount > 0 ? String(alertCount) : "")
-        } else {
-          Menu {
-            Menu {
-              ForEach(store.recents, id: \.id) { recent in
-                Button(recent.title, systemImage: "number") { navigation.open("/channels/" + recent.id) }
-              }
-            } label: { Label(L("Recent channels"), systemImage: "clock.arrow.circlepath") }
-            Button { navigation.open("/alerts") } label: {
-              Label {
-                Text(L("Alerts"))
-              } icon: {
-                if alertCount > 0 { Image(uiImage: menuAlertBadge).renderingMode(.original) }
-                else { Image(systemName: "bell") }
-              }
-            }.accessibilityValue(alertCount > 0 ? String(alertCount) : "")
-          } label: { attentionGlyph("ellipsis") }
-          .accessibilityLabel(L("More actions")).accessibilityValue(alertCount > 0 ? L("Alerts") + ", " + String(alertCount) : "")
-        }
-        Button { action("focus", "") } label: {
-          barGlyph(palette.focused ? "moon.fill" : "moon")
-        }
-        .accessibilityLabel(L("Focus mode"))
-        .accessibilityValue(L(palette.focused ? "On" : "Off"))
+        ShellAttentionControl(recents: store.recents, alertCount: alertCount) { navigation.open($0) }
+        ShellFocusControl { action("focus", "") }
+        AssistantHomeButton(owner: store.api?.owner)
       }
       .padding(.horizontal, 4)
       accountButton
@@ -297,32 +251,9 @@ struct ChannelsHomeView: View {
     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { trailingWidth = $0 }
   }
 
-  private func barGlyph(_ symbol: String) -> some View {
-    Image(systemName: symbol).font(.system(size: 19, weight: .medium)).foregroundStyle(palette.railInk)
-      .frame(width: 40, height: 44).contentShape(Rectangle())
-  }
-
-  private var alertCount: Int { store.data?.attention["unreadCount"].count ?? 0 }
-
-  private var alertBadge: some View {
-    Text(verbatim: alertCount > 99 ? "99+" : String(alertCount))
-      .font(.caption2.bold()).monospacedDigit()
-      .foregroundStyle(ChatPalette.readableInk(on: palette.danger))
-      .padding(.horizontal, 4).frame(minWidth: 16, minHeight: 16)
-      .background(palette.danger, in: Capsule())
-  }
-
-  // A system menu row displays a title and an image. Draw the same badge as its image.
-  private var menuAlertBadge: UIImage {
-    let renderer = ImageRenderer(content: alertBadge)
-    renderer.scale = displayScale
-    return renderer.uiImage ?? UIImage()
-  }
-
-  private func attentionGlyph(_ symbol: String) -> some View {
-    barGlyph(symbol).overlay(alignment: .topTrailing) {
-      if alertCount > 0 { alertBadge.accessibilityHidden(true) }
-    }
+  private var alertCount: Int {
+    ShellAttentionControl.count(
+      unread: store.data?.attention["unreadCount"].count ?? 0, reminder: palette.values["billingReminder"])
   }
 
   private var teamSwitcher: some View {
@@ -335,17 +266,18 @@ struct ChannelsHomeView: View {
 
   /// The account picture fills its whole round control.
   private var accountButton: some View {
-    Button {
-      if store.api != nil { account = true }
-      else { action("wake-web", "") }
-    } label: {
+    Button { account = store.api != nil } label: {
       ChatAvatar(name: bar.userName, photo: userPhoto, size: 44, background: palette.accent,
-        foreground: palette.onAccent, border: palette.rail, presence: bar.presence, round: true)
+        foreground: palette.onAccent, border: palette.rail, presence: bar.presence,
+        // The unread news stand in the same corner, and come first.
+        status: unreadNews > 0 ? "" : palette.values["statusEmoji"] ?? "", round: true)
         // A toolbar otherwise applies vibrancy separately to the fill and initials.
         .drawingGroup()
+        .overlay(alignment: .topTrailing) { if unreadNews > 0 { ShellAttentionControl.badge(unreadNews, palette: palette) } }
     }
     .buttonStyle(.plain)
     .accessibilityLabel(bar.userName)
+    .accessibilityValue(unreadNews > 0 ? projectsText("announcements.newsTitle") + " " + String(unreadNews) : "")
     .accessibilityIdentifier("nessie.channels.account")
   }
 
@@ -362,20 +294,17 @@ struct ChannelsHomeView: View {
       if kind == "mail-compose" {
         navigation.open("/channels/inbox/mail/compose")
       } else if kind == "mail-connect" {
-        action("present-web", "/settings/accounts")
+        open(.path("/settings/accounts"))
       } else {
         action("create", kind)
       }
     case .refreshMail: Task { await store.refreshMail() }
     case .reorderMail(let source, let target): store.reorderMail(source: source, target: target)
     case .markRead(let scope): Task { await store.markRead(scope) }
-    case .star(let type, let id, let room, let on): Task { await store.setStar(type: type, id: id, room: room, on: on) }
-    case .web(let path):
-      if store.api != nil { action("present-web", path) }
-      else {
-        store.pendingWebPath = path
-        action("wake-web", "")
-      }
+    case .star(let type, let id, let room, let on):
+      Task { await store.setStar(type: type, id: id, room: room, add: on) }
+    case .web(let path): open(.path(path))
+    case .tree(let command): Task { if let target = await store.perform(command) { navigation.open(target) } }
     case nil: break
     }
   }
@@ -384,7 +313,6 @@ struct ChannelsHomeView: View {
   private func open(_ destination: ChannelsHomeData.Destination) {
     guard store.api != nil else {
       store.pendingDestination = destination
-      action("wake-web", "")
       return
     }
     switch destination {

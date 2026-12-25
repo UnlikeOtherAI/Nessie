@@ -423,6 +423,9 @@ export const StatusDetailPage = lazy(() =>
 export const ConnectionsPage = lazy(() =>
   import('./pages/settings/ConnectionsPage').then((m) => ({ default: m.ConnectionsPage })),
 )
+export const ConnectAppPage = lazy(() =>
+  import('./pages/settings/ConnectAppPage').then((m) => ({ default: m.ConnectAppPage })),
+)
 export const PersonalAccountPage = lazy(() =>
   import('./pages/settings/AccountPage').then((m) => ({ default: m.PersonalAccountPage })),
 )

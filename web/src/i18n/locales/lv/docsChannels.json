@@ -50,12 +50,12 @@
       "Sadaļā <strong>Pirms viņi raksta</strong> izlemiet, vai prasīt vārdu un e-pastu un vai apmeklētājiem jāpiekrīt jūsu noteikumiem.",
       "Sadaļā <strong>Kas atbild</strong> pievienojiet cilvēkus, kas atbild, izvēlieties aģentu, kas atbild apmeklētājiem, un zem <strong>Atbild no šīm mapēm</strong> — Dokumentu mapes, no kurām tas drīkst atbildēt. Tur iestata arī aģenta norādījumus šai tērzēšanai. Bez mapes katra tērzēšana nonāk pie jūsu komandas.",
       "Sadaļā <strong>Nodrošiniet</strong> pievienojiet savu vietni zem <strong>Atļautās tīmekļa vietnes</strong> un iestatiet, pie cik automātiskām atbildēm dienā paziņot tērzēšanas pārvaldniekiem. Aģents turpina atbildēt.",
-      "Sadaļā <strong>Ievietojiet savā tīmekļa vietnē</strong> nospiediet <strong>Kopēt kodu</strong> un ielīmējiet rindu savā vietnē, tieši pirms aizverošā body taga. Android ierīcē kopīgojiet instalēšanas kodu ar vietnes izstrādātāju."
+      "Sadaļā <strong>Ievietojiet savā tīmekļa vietnē</strong> nospiediet <strong>Kopēt kodu</strong> un ielīmējiet rindu savā vietnē, tieši pirms aizverošā body taga."
     ],
     "after": [
       "Lapa rāda <strong>Tiešraidē …</strong>, kad burbulis ielādējas jūsu vietnē. Ziņas nonāk Klientu iesūtnē.",
       "Sadaļā <strong>Show on</strong> izvēlieties tālruni, planšetdatoru un/vai datoru. Sākumā ir atlasītas visas trīs iespējas; noņemiet visas atzīmes, lai paslēptu tērzēšanu visur. Izvēli nosaka pārlūka platums: tālrunis zem 768 px, planšetdators 768–1023 px, dators no 1024 px. Noformējuma priekšskatījums paliek redzams.",
-      "Pēc teksta rediģēšanas iPhone tālrunī pieskarieties <strong>Save</strong>. Tīmekļa lietotnē izmaiņas tiek saglabātas automātiski. Lai vēlāk mainītu tērzēšanu, atveriet to sadaļā <strong>Kanāli</strong> vai nospiediet <strong>Kanāla iestatījumi</strong> iesūtnē, kad tur rādās tikai šī tērzēšana.",
+      "Lai vēlāk mainītu tērzēšanu, atveriet to sadaļā <strong>Kanāli</strong> vai nospiediet <strong>Kanāla iestatījumi</strong> iesūtnē, kad tur rādās tikai šī tērzēšana.",
       "Lai noņemtu burbuli no jūsu vietnes, sadaļā <strong>Ievietojiet savā tīmekļa vietnē</strong> izslēdziet <strong>Rādīt jūsu vietnē</strong>. Tas pazūd dažu minūšu laikā, un tā sarunas paliek iesūtnē.",
       "Kamēr neviens aģents neatbild apmeklētājiem, lapas statuss saka <strong>Neviens aģents vēl neatbild apmeklētājiem</strong>, un katrai tērzēšanai iesūtnē atbild jūsu komanda."
     ],
@@ -132,7 +132,7 @@
       "Ja Nessie rāda <strong>Pabeidz iestatīšanu</strong>, nospiediet <strong>Mēģināt vēlreiz</strong>. Atbildes paliek izslēgtas, līdz Meta apstiprina numuru.",
       "Meta pierakstīšanās ir derīga 15 minūtes. Pēc tam pierakstieties Meta vēlreiz.",
       "Varat atbildēt 24 stundu laikā pēc klienta pēdējās ziņas, tekstā līdz 4 096 rakstzīmēm. Pēc tam jūsu melnraksts paliek atbildes laukā, bet <strong>Sūtīt</strong> ir izslēgts, līdz klients atkal raksta.",
-      "Klientu nosūtītās fotogrāfijas, balss ziņas, videoklipi un faili tiek glabāti kopā ar to ziņu. Atbildes ir tikai teksta.",
+      "Klientu nosūtītās fotogrāfijas, balss ziņas, videoklipi un faili tiek glabāti kopā ar to ziņu. Balss ziņas un videoklipus var atskaņot turpat, un tālruņa lietotnēs var mainīt ātrumu. Atbildes ir tikai teksta.",
       "Nessie nekad nenosūta atbildi divreiz. Ja WhatsApp neapstiprina, ka atbilde ir saņemta, ziņai tiek rādīts <strong>Piegāde nav apstiprināta</strong>.",
       "Aģenti darbojas tikai ar WhatsApp numuru, kas savienots kā <strong>Komanda</strong>."
     ]
@@ -178,7 +178,7 @@
     "steps": [
       "Atveriet kanāla lapu un atrodiet aģentu sadaļā <strong>Aģenti</strong>. Vietnes tērzēšanā tas ir solī <strong>Kas atbild</strong>.",
       "Dodiet tam <strong>Melnraksti apstiprināšanai</strong> vai <strong>Atbild automātiski</strong>, bet e-pastā — <strong>Melnraksts</strong>. Lauks parādās zem lomas.",
-      "Pēc teksta rediģēšanas iPhone tālrunī pieskarieties <strong>Save</strong>. Tīmekļa lietotnē izmaiņas tiek saglabātas automātiski."
+      "Tālruņa lietotnēs pēc teksta rediģēšanas pieskarieties <strong>Save</strong>. Tīmekļa lietotnē izmaiņas tiek saglabātas automātiski."
     ],
     "after": [
       "Aģents tos saņem katru reizi, kad šajā kanālā ienāk klienta ziņa, atsevišķi no tā, ko uzrakstīja klients. Citur tie līdz tam nenonāk.",

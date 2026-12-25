@@ -41,9 +41,19 @@ export const siteAgentServiceFor = (deps: SiteAgentRouteDeps, pilot: SiteAgentPi
   ledgerRouted: isLedgerEndpoint(deps.config.model.baseUrl), decisionClient: deps.decisionClient, authorize,
 })
 
-/** Both browser surfaces enter the same authority, inference and publication paths. */
+/**
+ * The iOS and Android apps have no origin to send. A browser puts `Origin` on every POST and marks the
+ * request with `Sec-Fetch-Site`, so a request with neither, that carries the bearer itself, is not a web
+ * page borrowing somebody's session: nothing here is ever authenticated by a cookie.
+ */
+const isNativeAppRequest = ({ headers }: FastifyRequest): boolean => headers.origin === undefined
+  && headers['sec-fetch-site'] === undefined && Boolean(headers.authorization?.startsWith('Bearer '))
+
+/** Every surface enters the same authority, inference and publication paths. */
 export const registerSiteAgentConversationRoutes = (app: FastifyInstance, deps: SiteAgentRouteDeps, input: {
   prefix: string; authorize?: typeof authorizeUoaRequest
+  /** Only Nessie's own prefix. A website's assistant always runs in a browser. */
+  admitsNativeApps?: boolean
   resolve: (request: FastifyRequest, reply: FastifyReply) => Promise<{
     pilot: SiteAgentPilotConfig | null; requestOrigin: string | null; external: boolean
   } | null>
@@ -53,7 +63,9 @@ export const registerSiteAgentConversationRoutes = (app: FastifyInstance, deps: 
     if (!actor || !deps.requireUserActor(actor, reply)) return null
     const surface = await input.resolve(request, reply)
     if (!surface) return null
-    if (!surface.requestOrigin || request.headers.origin !== surface.requestOrigin) {
+    const expectedCaller = request.headers.origin === surface.requestOrigin
+      || (input.admitsNativeApps === true && isNativeAppRequest(request))
+    if (!surface.requestOrigin || !expectedCaller) {
       sendApiError(reply, 403, 'ORIGIN_FORBIDDEN', 'Use the configured Nessie application.')
       return null
     }

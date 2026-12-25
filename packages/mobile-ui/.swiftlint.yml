@@ -40,3 +40,4 @@ excluded:
   - ios/GalleryApp/NessieGalleryApp.xcodeproj
   - ios/Sources/NessieUI/Foundations/Tokens.generated.swift
   - ios/Sources/NessieUI/Foundations/Icons.generated.swift
+  - ios/Sources/NessieUI/Foundations/Marks.generated.swift

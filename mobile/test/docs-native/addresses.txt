@@ -1,0 +1,27 @@
+# One address per line, then a tab and what it points at. Both readers of Docs addresses run these.
+/knowledge-base	home
+/knowledge-base/latest	latest
+/knowledge-base/shared-with-me	shared
+/knowledge-base/agents	agents
+/knowledge-base/agents/a1	browse agent a1
+/knowledge-base/agents/a1/items/f1/p1	page p1 agent a1
+/knowledge-base/spaces/s1	browse space s1
+/knowledge-base/spaces/s1/items/p1	page p1 space s1
+/knowledge-base/spaces/s1?pageId=p1	page p1
+/knowledge-base?spaceId=s1&pageId=p1	page p1
+/knowledge-base?spaceId=s1	browse space s1
+/knowledge-base?pageId=p%201	page p 1
+/knowledge-base/pages/p1	page p1
+/knowledge-base/views/deep-water-research	view deep-water-research
+/knowledge-base/views/deep-water-research?research=r1	view deep-water-research
+/knowledge-base/tables	none
+/documents/s1/p1	page p1
+/documents/s1	none
+/projects/j1/docs	browse project j1
+/projects/j1/docs?spaceId=s1	browse projectSpace j1 s1
+/projects/j1/docs/spaces/s1	browse projectSpace j1 s1
+/projects/j1/docs/spaces/s1/items/f1/p1	page p1 projectSpace j1 s1
+/projects/j1/docs/folder/f1	page f1 project j1
+/projects/j1/docs/p1	page p1 project j1
+/projects/j1/docs/tables	none
+/projects/j1/board	none

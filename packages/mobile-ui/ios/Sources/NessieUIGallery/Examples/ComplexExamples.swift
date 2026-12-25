@@ -102,7 +102,8 @@ struct ChatActionsExample: View {
         leading: NessieBarAction(.plusCircle, label: "Add") { hasAttachment = true }, onSend: noop
       ) {
         if hasAttachment {
-          NessieAttachmentPill(name: "PO-7731.pdf", detail: "64 KB", icon: .fileText) { hasAttachment = false }
+          NessieAttachmentPill(
+            name: "PO-7731.pdf", detail: "64 KB", icon: .fileText, onRemove: { hasAttachment = false })
         }
       }
     }

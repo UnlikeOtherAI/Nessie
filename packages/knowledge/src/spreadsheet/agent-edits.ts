@@ -214,7 +214,7 @@ export type SpreadsheetStyleInput = {
   fontColor?: string
   background?: string
   fontSize?: number
-  hAlign?: 'left' | 'center' | 'right'
+  hAlign?: 'general' | 'left' | 'center' | 'right'
   vAlign?: 'top' | 'center' | 'bottom'
   wrap?: boolean
   numberFormat?: string
@@ -241,7 +241,7 @@ const PATH_EDITS: { [K in keyof SpreadsheetStyleInput]?: (value: never) => Style
   numberFormat: (value: string) => ({ path: 'num_fmt', value }),
 } as never
 
-const styleEditsOf = (style: SpreadsheetStyleInput): StyleEdit[] => {
+export const styleEditsOf = (style: SpreadsheetStyleInput): StyleEdit[] => {
   const edits: StyleEdit[] = []
   for (const [key, build] of Object.entries(PATH_EDITS)) {
     const value = style[key as keyof SpreadsheetStyleInput]
@@ -374,7 +374,7 @@ export const formatSpreadsheetRange = async (
  * cell's current style is read and merged rather than invented — which also
  * means setting a border does not silently reset the font somebody chose.
  */
-const applyObjectStyles = (
+export const applyObjectStyles = (
   model: SpreadsheetEngineModel,
   sheet: number,
   range: SpreadsheetSelection,

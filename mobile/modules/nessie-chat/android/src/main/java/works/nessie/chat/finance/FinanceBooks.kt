@@ -27,14 +27,16 @@ internal data class FinanceBooks(
 }
 
 internal suspend fun PageSession.financeBooks() = coroutineScope {
-    val list = source("entities")
+    val defaultEntity = uri.getQueryParameter("entityId") == null
+    val listTask = async { source("entities") }
+    val draftsTask = async { source("drafts/capabilities") }
+    val defaultNativeTask = async { source("native/context", defaultEntity) }
+    val list = listTask.await()
     require(!list.failed)
     val entities = financeEntities(list.data)
     require(!entities.invalid)
-    val permissions = async { source(entities.path("native/context")) }
-    val drafts = async { source("drafts/capabilities") }
-    val native = permissions.await()
-    val access = drafts.await()
+    val native = if (defaultEntity) defaultNativeTask.await() else source(entities.path("native/context"))
+    val access = draftsTask.await()
     val context = native.data
     if (context != null) require(context.getInt("contractVersion") == 1 && context.optJSONArray("admittedActions") != null &&
         (entities.id == null || context.obj("entity").id == entities.id) &&

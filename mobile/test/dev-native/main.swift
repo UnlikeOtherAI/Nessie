@@ -6,6 +6,8 @@ let examples: [(String, DevSection)] = [
   ("/dev", .work),
   ("/dev/deeptest", .deepTest),
   ("/dev/deeptest/agreement", .deepAgreement),
+  ("/dev/deeptest/example", .deepExample),
+  ("/dev/deeptest/example/findings/f-1", .deepExample),
   ("/dev/builderella?fleet=flt_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", .fleetDashboard),
   ("/dev/work", .work),
   ("/dev/work?view=done", .work),
@@ -89,6 +91,14 @@ let merged = DevSync.refresh(prior, latest, path: route)
 precondition(merged["messages"].items.map(\.id) == ["m1", "m2", "m3"])
 precondition(merged["messages"].items[1]["text"].text == "edited" && merged["historyCursor"].text == "earlier")
 precondition(DevSync.refresh(merged, prior, path: route)["snapshotSequence"].count == 9)
+// Why the computer could not be read survives the merge that keeps the saved conversation.
+let refused = value("""
+  {"environmentId":"one","threadId":"a","messages":[],"bridgeReady":false,
+   "bridgeError":"T3 Code is not running on this computer.","bridgeErrorCode":"t3_offline"}
+  """)
+precondition(DevSync.refresh(prior, refused, path: route)["bridgeErrorCode"].text == "t3_offline")
+precondition(DevSync.bridgeReason("t3_offline") == "native.bridge.offline")
+precondition(DevSync.bridgeReason("") == "native.bridge.failed")
 let changed = latest.devReplacing(["environmentId": .string("other")])
 precondition(DevSync.refresh(prior, changed, path: route) == changed)
 let earlier = DevSync.prepend(value("""
@@ -158,3 +168,8 @@ let target = ChatAlertRoute.destination(alert)
 precondition(target == "/dev/studio/paper%2Fone")
 precondition(target.flatMap { DevRoute(path: $0) }?.value(2) == "paper/one")
 precondition(ChatAlertRoute.destination(value(#"{"kind":"executor_session"}"#)) == "/dev")
+let concern = value(#"{"kind":"supervisor_concern","supervisorConcern":{"memberUserId":"ada","threadId":"talk"}}"#)
+precondition(ChatAlertRoute.destination(concern) == "/admin/people/ada/conversations?conversation=talk")
+let busyChat = value(
+  #"{"kind":"clients_attention","commsEndpointId":"site","clientsAttention":{"reason":"website_chat_busy"}}"#)
+precondition(ChatAlertRoute.destination(busyChat) == "/comms/accounts/site")

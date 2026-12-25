@@ -15,8 +15,9 @@ Pod::Spec.new do |s|
   s.source         = { git: 'https://github.com/unlikeotherai/nessie' }
   s.static_framework = true
   s.frameworks     = 'CallKit', 'AVFoundation'
-
-  s.dependency 'ExpoModulesCore'
+  # Calls with an OpenAI voice. BSD, 11.9 MB for a phone (arm64) before compression. The Android app pins the same
+  # version in nessie-chat/android/libraries.gradle.
+  s.dependency 'WebRTC-SDK', '144.7559.15'
 
   s.pod_target_xcconfig = {
     'DEFINES_MODULE' => 'YES',

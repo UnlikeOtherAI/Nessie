@@ -109,7 +109,6 @@ struct BasicChatSurface {
 
 struct BasicChatCard: View {
   let surface: BasicChatSurface
-  let openInWeb: (() -> Void)?
   @State private var model: SurfaceViewModel?
   @State private var unavailable = false
 
@@ -131,8 +130,8 @@ struct BasicChatCard: View {
     VStack(alignment: .leading, spacing: 0) {
       if let model {
         Surface(viewModel: model, catalog: Self.catalog)
-      } else if unavailable, let openInWeb {
-        Button(L("Open conversation"), action: openInWeb)
+      } else if unavailable {
+        NativeCardUnsupported()
       }
     }.task(id: surface.json) {
       model = nil

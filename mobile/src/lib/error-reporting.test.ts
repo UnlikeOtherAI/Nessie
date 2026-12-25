@@ -107,10 +107,8 @@ test('suppresses expected cancellations, denials, offline errors and 4xx', () =>
     const event: ErrorEvent = { type: undefined, exception: { values: [{ type: 'Error' }] } }
     assert.equal(beforeSend(event, { originalException: error }), null)
   }
-  assert.equal(isExpectedMobileFault(undefined, 451), true)
-  assert.equal(isExpectedMobileFault(undefined, 503), false)
-  const http = beforeSend({ type: undefined, tags: { fault_code: 'webview_http_failed', status_class: '5xx' } })
-  assert.equal(http?.tags?.status_class, '5xx')
+  assert.equal(isExpectedMobileFault({ statusCode: 451 }), true)
+  assert.equal(isExpectedMobileFault({ statusCode: 503 }), false)
 })
 
 test('deduplicates fixed signatures and limits distinct faults per minute', () => {

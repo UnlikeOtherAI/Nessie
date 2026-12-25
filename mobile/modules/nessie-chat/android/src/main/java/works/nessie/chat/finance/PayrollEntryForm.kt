@@ -25,6 +25,9 @@ internal fun PayrollEntryForm(scope: PayrollScope, person: String, entry: JSONOb
         val rows = entry?.rows("lines").orEmpty().map { PayrollLine(it.text("kind"), it.text("label"), it.text("amount")) }
         rows.ifEmpty { listOf(PayrollLine()) }.toMutableStateList()
     }
+    val typed = listOf(source) + lines.flatMap { listOf(it.kind, it.label, it.amount) }
+    val start = remember { typed }
+    FinanceUnsaved(confirmed || typed != start)
     val ready = scope.ready && scope.runVersion == version
     val valid = ready && (review == null || confirmed) && validSetupText(source, 250) && lines.size in 1..128 &&
         scale != null && lines.all { it.kind in kinds && validSetupText(it.label) && financeDecimal(it.amount, scale, true) != null }

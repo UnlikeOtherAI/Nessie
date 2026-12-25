@@ -93,7 +93,6 @@
       "Vælg <strong>Opret opgave</strong>. Ticketet vises i tavlens første kolonne."
     ],
     "after": [
-      "På iPhone eller iPad kan du indsætte et skærmbillede i beskrivelsen eller vælge et foto fra biblioteket.",
       "Lukker du dialogen, før ticketet er oprettet, gemmes dit udkast til næste gang."
     ]
   },
@@ -125,7 +124,7 @@
     ],
     "items": [
       "<strong>Kommentarer</strong>: skriv i feltet nederst, og vælg <strong>Send</strong>. <strong>Vedhæft</strong> tilføjer en fil, enten som et dokument eller som en vedhæftning. Dine egne kommentarer kan redigeres eller slettes fra deres menu.",
-      "<strong>Vedhæftninger</strong>: <strong>Upload fil</strong>, eller slip filer på listen. Fjerner du en fil, markeres den som fjernet med dit navn og en valgfri begrundelse; den kan stadig downloades.",
+      "<strong>Vedhæftninger</strong>: <strong>Upload fil</strong>, eller slip filer på listen. Fjerner du en fil, markeres den som fjernet med dit navn og en valgfri begrundelse; den kan stadig downloades. Vælg en fil for at se den; lyd og video afspilles i visningen.",
       "<strong>Dokumenter</strong>: link et dokument eller en mappe fra projektets Docs, upload en fil, eller start en <strong>Ny note</strong> eller et <strong>Nyt spreadsheet</strong>, der hører til ticketet. Vælg et tilknyttet dokument for at åbne det i Documents, hvor en fil kan downloades. Hvert tilknyttet dokument viser derefter ticketet under <strong>Tilknyttede tickets</strong>.",
       "<strong>Etiketter</strong>: vælg eksisterende, eller skriv et nyt navn og opret det. <strong>Administrér etiketter…</strong> åbner tavlens etiketindstillinger.",
       "<strong>Aktivitet</strong>: sagens tredje fane viser, hvad der er ændret, og hvem der ændrede det, nyeste først, så længe sagen findes. Nævner en ændring noget, du ikke længere kan åbne, stopper listen der og siger det."

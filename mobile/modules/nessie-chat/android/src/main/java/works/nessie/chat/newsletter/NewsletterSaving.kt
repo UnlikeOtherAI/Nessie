@@ -7,6 +7,10 @@ import works.nessie.ui.*
 /** Both the toolbar and Android Back consult the same guard while an editor is mounted. */
 internal class NewsletterExit {
     var intercept: (() -> Unit)? = null
+
+    /** The builder's bar while an email is edited; the screen draws it under the page. */
+    var bar by mutableStateOf<(@Composable () -> Unit)?>(null)
+
     fun back(session: PageSession) {
         val handler = intercept
         if (handler != null) handler() else session.emit("back")

@@ -92,7 +92,7 @@
     "embeddings": "<strong>Embeddings rutes separat</strong>, fordi chatleverandøren kanskje ikke tilbyr dem. DeepSeek har for eksempel ikke noe embedding-endepunkt. Alle udefinerte <code>NESSIE_EMBEDDING_*</code>-felt arver chatleverandøren, så en installasjon som ikke setter noen av dem, bruker chat-endepunktet til embeddings. Sett <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> og tjenestesegmentet på en proxy som ruter etter tjeneste, når chatleverandøren ikke støtter embeddings. Feil her gir ingen tydelig feil til brukeren: Minnegjenfinning og kunnskapsbasesøk faller tilbake til leksikalsk søk og fortsetter, mens <code>kb_search: query embedding failed</code> logges."
   },
   "signIn": {
-    "mobileLaunch": "Når du åpner Nessie på en telefon eller et nettbrett, vises appikonet midtstilt mens appen laster, før det toner rett over i menyen din. På iPhone gjenopprettes økten automatisk når du åpner kanalene. Hvis du må logge inn på nytt, åpner appen innloggingsskjermen. Alle faner bruker samme innlogging. Bruk teamvelgeren øverst for å bytte team i hele appen. Når du endrer tema eller fokusmodus på én enhet, vises endringen også på de andre enhetene der du er logget inn.",
+    "mobileLaunch": "Hvis du må logge inn på nytt, åpner appen innloggingsskjermen. Bruk teamvelgeren øverst for å bytte team i hele appen. Når du endrer tema eller fokusmodus på én enhet, vises endringen også på de andre enhetene der du er logget inn.",
     "heading": "Logge inn",
     "intro": "På en telefon eller et nettbrett bruker du den samme UnlikeOtherAI-kontoen som du bruker med Nessie Cloud i nettleseren.",
     "flow": "Integrasjonen bruker en config-JWT-flyt, ikke standard OIDC: API-et serverer et signert RS256-konfigurasjonsdokument på <code>GET /api/auth/sso/config</code> og tilhørende JWKS på <code>GET /.well-known/jwks.json</code>, begge på API-verten. Oppsettet gjøres én gang: Generer et RSA-2048-nøkkelpar og sett <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> og <code>UOA_CONTACT_EMAIL</code>. Klikk på knappen én gang for å sende en integrasjonsforespørsel. Når den godkjennes, sendes en engangslenke med klienthemmeligheten til kontaktadressen. Sett <code>UOA_CLIENT_SECRET</code> og start API-et på nytt. <code>kid</code> må være unik per domene.",
@@ -124,7 +124,6 @@
   },
   "upgrading": {
     "heading": "Oppgradere",
-    "appUpdate": "Åpne avatarmenyen din → Oppdater i Nessie-appen for å åpne en tilgjengelig oppdatering igjen, også etter at du har valgt Ikke nå. Etter oppdateringen er du fortsatt logget inn på samme konto.",
     "parked": "<strong>Én mislykket migrering stopper alle senere utrullinger.</strong> <code>migrate deploy</code> stopper ved første feil og avviser alle senere migreringer med <code>P3009</code>, slik at installasjonen blir på den gamle versjonen til noen rydder opp manuelt. Prosjektets egen produksjon avviste alle utrullinger i én dag på denne måten. Før du markerer migreringen som tilbakestilt, må du bekrefte at den faktisk ble rullet tilbake: Ingen objekter den oppretter skal finnes, og alt den endrer skal fortsatt ha sin opprinnelige form. En migrering som bare er delvis utført, kan ikke behandles slik."
   },
   "scaling": {

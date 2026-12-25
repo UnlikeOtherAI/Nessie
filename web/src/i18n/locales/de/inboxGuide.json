@@ -100,7 +100,7 @@
   "files": {
     "title": "Dateien und externe Bilder",
     "items": [
-      "Öffnen Sie einen Anhang zur Vorschau. Auf iPhone und iPad öffnet er in Quick Look, unter Android im Systembetrachter.",
+      "Öffnen Sie einen Anhang zur Vorschau. In den Telefon-Apps werden Ton und Video in Nessie abgespielt. Andere Dateien öffnen sich auf iPhone und iPad in Quick Look; unter Android öffnet sich eine Datei, die Nessie nicht anzeigen kann, in einer anderen App.",
       "Laden Sie eine Datei herunter oder legen Sie mit <strong>In Dokumente speichern</strong> eine Kopie in einem Ordner unter <documents>Dokumente</documents> ab.",
       "Externe Bilder in Nachrichten anderer Absender sind blockiert, damit der Absender nicht merkt, dass Sie die Nachricht geöffnet haben; wählen Sie <strong>Bilder laden</strong>, wenn Sie ihm vertrauen. Ihre eigenen gesendeten E-Mails zeigen Bilder immer an."
     ]
@@ -141,7 +141,7 @@
     "title": "Auf Handy und Desktop",
     "items": [
       "iPhone und iPad: native Mail-Ansichten mit Wischgesten und Quick Look. Das iPad zeigt Menü, Liste und Nachricht nebeneinander.",
-      "Android: native Ansichten mit Wischen und Rückgängig, auf breiten Displays Liste und Nachricht nebeneinander sowie die Datei-Anzeige und -Speicherung des Systems.",
+      "Android: native Ansichten mit Wischen und Rückgängig, auf breiten Displays Liste und Nachricht nebeneinander sowie der Speicherdialog des Systems für Dateien.",
       "Desktop-App: ein Menü <strong>Mail</strong> mit Kürzeln für neue E-Mail, Antworten, Allen antworten, Archivieren und Synchronisieren aller Postfächer."
     ]
   },

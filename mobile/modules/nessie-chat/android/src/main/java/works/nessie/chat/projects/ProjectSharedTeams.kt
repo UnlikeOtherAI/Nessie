@@ -57,7 +57,7 @@ internal fun ProjectSharedTeamAvatars(
 internal fun ProjectSharedRow(
     session: PageSession,
     title: String,
-    leading: NessieRowLeading.Icon,
+    leading: NessieRowLeading,
     accessory: NessieRowAccessory,
     teams: List<JSONObject>,
     subtitle: String? = null,
@@ -72,11 +72,20 @@ internal fun ProjectSharedRow(
     NessiePressable(onClick) {
         NessieRowLayout(
             leading = {
-                NessieIcon(
-                    leading.name,
-                    size = NessieIconSize.Lg,
-                    tint = if (leading.tone == NessieTone.Neutral) palette.inkSubtle else palette.toneFill(leading.tone),
-                )
+                when (leading) {
+                    is NessieRowLeading.Icon -> NessieIcon(
+                        leading.name,
+                        size = NessieIconSize.Lg,
+                        tint = if (leading.tone == NessieTone.Neutral) palette.inkSubtle
+                        else palette.toneFill(leading.tone),
+                    )
+                    is NessieRowLeading.Avatar -> NessieAvatar(
+                        leading.name, image = leading.image, icon = leading.icon, shape = leading.shape,
+                    )
+                    is NessieRowLeading.Dot -> NessieDot(tone = leading.tone)
+                    is NessieRowLeading.Mark -> NessieBrandMark(leading.name, size = NessieIconSize.Lg)
+                    is NessieRowLeading.Stage -> NessieStageMark(leading.stage, size = NessieIconSize.Lg)
+                }
             },
             trailing = {
                 Row(
@@ -91,6 +100,7 @@ internal fun ProjectSharedRow(
                             color = NessieColorRole.InkSubtle,
                         )
                         is NessieRowAccessory.Pill -> NessiePill(accessory.text, tone = accessory.tone)
+                        is NessieRowAccessory.Badge -> NessieBadge(accessory.count)
                         else -> Unit
                     }
                 }

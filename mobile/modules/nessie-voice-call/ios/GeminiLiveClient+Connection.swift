@@ -215,11 +215,13 @@ extension GeminiLiveClient {
     }
 
     func rotateCredential() async {
+        var wasReady = false
         let started = messageStateLock.withLock {
             guard !isStopping, !isRotatingCredential, !didNotifyDisconnected else { return false }
             isRotatingCredential = true
             reconnectTask?.cancel()
             reconnectTask = nil
+            wasReady = isReadyForRealtimeInput
             isReadyForRealtimeInput = false
             return true
         }
@@ -250,6 +252,10 @@ extension GeminiLiveClient {
                     return connected
                 }
                 guard connected else { return }
+                if isEndingForCredits {
+                    isEndingForCredits = false
+                    onEvent?(.credentialRenewed)
+                }
                 scheduleCredentialRotation()
                 reloadCatalogIfReady()
                 return
@@ -259,6 +265,10 @@ extension GeminiLiveClient {
                     return
                 }
                 lastError = error
+                if VoiceCreditEnding.refused(error) || isEndingForCredits {
+                    keepCurrentCredential(wasReady: wasReady)
+                    return
+                }
                 if attempt < 2 {
                     try? await Task.sleep(nanoseconds: UInt64(attempt + 1) * 1_000_000_000)
                 }
@@ -278,6 +288,20 @@ extension GeminiLiveClient {
         }
         staleTask?.cancel(with: .goingAway, reason: nil)
         staleSession?.invalidateAndCancel()
+    }
+
+    /// No credits for another credential: the call goes on over the one it has until that runs out.
+    private func keepCurrentCredential(wasReady: Bool) {
+        let expiry: Date? = messageStateLock.withLock {
+            isRotatingCredential = false
+            isReadyForRealtimeInput = wasReady && isSocketOpen
+            // A socket that closed while we were asking was left for the new credential to replace.
+            if !isSocketOpen { _ = scheduleReconnect(immediate: true) }
+            guard !isEndingForCredits else { return nil }
+            isEndingForCredits = true
+            return credentialExpiresAt
+        }
+        if let expiry { onEvent?(.creditsExhausted(expiry)) }
     }
 
     func finishAfterConnectionLoss(_ message: String, fault: VoiceCallFault?) {

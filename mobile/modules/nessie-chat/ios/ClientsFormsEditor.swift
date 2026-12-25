@@ -64,7 +64,7 @@ struct ClientsFormsEditor: View {
           set: { mutate(["notifyConnectionId": $0.isEmpty ? NSNull() as Any : $0]) }
         )) {
           Text(formsText("setup.notify.choose")).tag("")
-          ForEach(senders, id: \.self) { Text($0["address"].text).tag($0["connectionId"].text) }
+          ForEach(senders, id: \.self) { Text(clientsSenderLabel($0)).tag($0["connectionId"].text) }
         }
       }
       Toggle(formsText("setup.channel.title"), isOn: toggle("channel"))
@@ -79,6 +79,7 @@ struct ClientsFormsEditor: View {
       Picker(formsText("look.style"), selection: selection("style")) {
         ForEach(["classic", "horizontal", "unstyled"], id: \.self) { Text(formsText("look.styles." + $0 + ".label")).tag($0) }
       }
+      Text(formsText("look.styles." + form["style"].text + ".help")).font(.footnote).foregroundStyle(.secondary)
     }
     Section(formsText("protection.title")) {
       if let provider {
@@ -111,7 +112,7 @@ struct ClientsFormsEditor: View {
   }
   private func mutate(_ patch: [String: Any]) {
     Task {
-      do { try await save(patch) } catch { problem = error.localizedDescription }
+      do { try await save(patch) } catch { problem = formsRefusal(error) }
     }
   }
   private func save(_ patch: [String: Any]) async throws {
@@ -128,7 +129,7 @@ struct ClientsFormsEditor: View {
       let challenge = try await clientsFormsChallenge(api)
       try Task.checkCancellation()
       provider = challenge != .null
-    } catch { if !Task.isCancelled { protectionProblem = error.localizedDescription } }
+    } catch { if !Task.isCancelled { protectionProblem = formsRefusal(error, formsText("loadFailedOne")) } }
   }
   private func load() async {
     do {
@@ -142,7 +143,7 @@ struct ClientsFormsEditor: View {
       properties = support.2["properties"].items
       loadProblem = nil
       ready = true
-    } catch { if !Task.isCancelled { loadProblem = error.localizedDescription } }
+    } catch { if !Task.isCancelled { loadProblem = formsRefusal(error, formsText("loadFailedOne")) } }
   }
 }
 
@@ -196,7 +197,7 @@ private struct ClientsFormsTextEditor: View {
               guard !busy else { return }
               busy = true
               defer { busy = false }
-              do { try await save(trimmed); dismiss() } catch { problem = error.localizedDescription }
+              do { try await save(trimmed); dismiss() } catch { problem = formsRefusal(error) }
             }
           }.disabled((required && trimmed.isEmpty) || trimmed.utf16.count > limit)
         }

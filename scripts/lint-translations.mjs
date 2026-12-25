@@ -336,6 +336,8 @@ export async function checkNativeCatalogs(catalogRoot, label, { advanced = false
   return errors;
 }
 
+const NAMED_KEY = /^[a-z][\w-]*(?:\.[\w-]+)+$/;
+
 /** Verify a Swift string catalogue whose keys are looked up with the local L helper. */
 export async function checkAppleStringCatalog(file, label, { advanced = false, allowEmpty = false, scanSwift = true } = {}) {
   let catalogue;
@@ -355,7 +357,8 @@ export async function checkAppleStringCatalog(file, label, { advanced = false, a
     .sort();
 
   for (const [key, entry] of Object.entries(strings)) {
-    const source = scanSwift ? key : entry.localizations?.en?.stringUnit?.value ?? key;
+    // A sentence is its own English; a named key (`call.startedBy`) has its English in the entry.
+    const source = scanSwift && !NAMED_KEY.test(key) ? key : entry.localizations?.en?.stringUnit?.value ?? key;
     for (const locale of [sourceLanguage, ...LOCALES]) {
       const address = `${label}/${locale}: ${key}`;
       const localization = entry.localizations?.[locale];
@@ -428,8 +431,8 @@ export async function checkClientsStringCatalogs(clientsRoot, chatCatalog, label
   }
   const ios = dirname(chatCatalog);
   for (const name of await readdir(ios)) {
-    // A section's own catalogue beside its screens: Clients, Dev, Projects.
-    if (/^(?:Clients\w+|Dev\w*|Projects\w*)\.xcstrings$/.test(name)) {
+    // A section's own catalogue beside its screens: Admin, Clients, Dev, Projects.
+    if (/^(?:Admin\w*|Clients\w+|Dev\w*|Projects\w*)\.xcstrings$/.test(name)) {
       errors.push(...await checkAppleStringCatalog(join(ios, name), name, { advanced, scanSwift: false }));
     }
   }

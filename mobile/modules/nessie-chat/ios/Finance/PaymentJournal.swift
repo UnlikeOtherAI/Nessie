@@ -80,6 +80,14 @@ final class PaymentJournal: ObservableObject {
     state["history"].items.contains { $0["status"].text == "committed" && $0["review"]["draft"].text == draft }
   }
 
+  /// The receipt the latest attempt just recorded, which the web offers to open.
+  var recorded: String? {
+    guard let item = state["history"].items.last, item["status"].text == "committed",
+      item["operation"].text == PaymentOperation.record.rawValue else { return nil }
+    let id = item["receipt"]["resultId"].text
+    return id.isEmpty ? nil : id
+  }
+
   func retire() { visible = false }
 
   func restore(_ book: SettlementBook) async {
@@ -187,6 +195,11 @@ private struct PaymentOutcome: View {
         let key = journal.problem == "committed" ? "committed" : "states." + journal.problem
         let text = journal.problem == "storage" ? draftCopy("states.storage") : settlementCopy(key)
         NessieNotice(text).nessiePageMargin()
+        if journal.problem == "committed", let id = journal.recorded {
+          NessieButton(settlementCopy("open")) {
+            if current() { book.session.open(book.books.entities.path(SettlementAddress.root + "/" + id)) }
+          }.nessiePageMargin()
+        }
         if !journal.ready {
           NessieButton(settlementCopy("checkAgain")) { version += 1 }.nessiePageMargin()
         }

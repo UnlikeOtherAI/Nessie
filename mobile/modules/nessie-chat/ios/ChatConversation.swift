@@ -110,6 +110,7 @@ struct ChatTranscriptPage {
 struct ChatConversation: View {
   @EnvironmentObject var palette: ChatPalette
   @Environment(\.scenePhase) var scenePhase
+  @Environment(\.chatSurfaceCopy) var surfaceCopy
   @ObservedObject var api: ChatAPI
   let channel: ChatValue
   let thread: String
@@ -169,17 +170,21 @@ struct ChatConversation: View {
   @State var positioned = false
   @State var atEnd = true
   @State var highlight: String?
+  @State var foldedDays: Set<String> = []
   @State var jumpRequest: JumpRequest?
   @State var jumpSerial = 0
   @State var handledTarget: String?
   @State var cardRevisions = ChatCardRevisions()
   @State var waitingRevision = 0
   @State var livenessBaseline: Liveness?
+  @State var statuses: [String: String] = [:]
   @State var author: ChatIdentity?
   @State var error: String?
   @State var openingMention = false
   @State var emoji: NamedSheet?
+  @State var reactorsOf: NamedSheet?
   @State var thought: NamedSheet?
+  @State var written: NamedSheet?
   @State var edit: NamedSheet?
   @State var edited = ""
   @State var deleting: NamedSheet?
@@ -191,11 +196,20 @@ struct ChatConversation: View {
   @State var editError: String?
   @State var markingUnread: Set<String> = []
   @State var sections = false
+  /// The part of the window the transcript's own scroller occupies.
+  @State var visibleRegion: CGRect = .null
   var isPresentingSheet: Bool {
-    author != nil || emoji != nil || thought != nil || edit != nil || deleting != nil || confirmTicket || sections
+    author != nil || emoji != nil || reactorsOf != nil || thought != nil || written != nil || edit != nil || deleting != nil || confirmTicket || sections
   }
   @ViewBuilder func transcriptRow(_ m: ChatValue) -> some View {
-    if m["role"].text == "system" {
+    if m["role"].text == "system" && !m["restricted"].yes
+      && ChatAccessNotice.events.contains(m["metadata"]["channelAccess"].text) {
+      ChatAccessNotice(
+        api: api, channelID: channel.id, message: m,
+        canGrant: !inline && !activityOnly && channel["viewerIsMember"].yes && channel["archivedAt"] == .null
+          && channel["visibility"].text == "protected",
+        granted: store.requestRefresh)
+    } else if m["role"].text == "system" {
       let event = m["metadata"]["ticketWorkEvent"]
       if let label = workEventLabel(event["kind"].text), !event["summary"].text.isEmpty {
         HStack(alignment: .top) {
@@ -225,25 +239,35 @@ struct ChatConversation: View {
     let readOnly = channel["viewerCanPost"] == .flag(false)
     let actions = readable ? messageActions(m, readOnly: readOnly) : []
     return NessieMessageRow(
-      author: display, time: chatDate(m.transcriptTime).map { ChatTranscript.clock($0) } ?? "",
-      avatar: portrait, tag: tag, note: readable && m["editedAt"] != .null ? L("(edited)") : nil,
+      author: statuses[m["userId"].text].map { display + " " + $0 } ?? display,
+      time: chatDate(m.transcriptTime).map { ChatTranscript.clock($0) } ?? "",
+      avatar: portrait, tag: tag,
+      note: readable ? m.watchNote ?? (m["editedAt"] != .null ? L("(edited)") : nil) : nil,
       isHighlighted: highlight == m.id, onAuthor: open,
       trailing: actions.isEmpty ? nil : AnyView(
         NessieMoreButton(items: actions).accessibilityLabel(L("Message actions")))
     ) {
       if m["restricted"].yes {
-        Label(L("Restricted message"), systemImage: "lock").foregroundStyle(palette.textMuted)
+        // Who cannot reach a reply's sources reads why it is missing, and whom to ask.
+        let withheld = ChatCardContext(api: api, channel: channel, message: m, navigate: navigate)
+        ChatRestrictedMessageCard(card: withheld, mode: .withheld, changed: {})
       } else if m["deletedAt"] != .null {
         Text(L("Message deleted")).foregroundStyle(palette.textMuted)
       } else {
         let plan = ChatCards.plan(m)
-        if ChatCards.needsTextVersion(plan) || (!m["content"].text.isEmpty && !ChatCards.replacesText(plan)) {
-          ChatMessageProse(message: m, plan: plan, api: api, store: store, recheck: store.cardTextRecheck,
-            mentions: scopedMentions, openMention: openMention, openAgentMention: openAgentMention)
+        if ChatCreditRecoveryNotice.isCreditRefusal(m) {
+          // The agent's own words for a credit refusal give way to the notice and what it offers.
+          ChatCreditRecoveryNotice(api: api)
+        } else if ChatCards.needsTextVersion(plan) || (!m["content"].text.isEmpty && !ChatCards.replacesText(plan)) {
+          ChatFoldingText(older: m.id != rows.last?.id) {
+            ChatMessageProse(message: m, plan: plan, api: api, store: store, recheck: store.cardTextRecheck,
+              mentions: scopedMentions, openMention: openMention, openAgentMention: openAgentMention)
+          }
         }
-        ChatCards(channel: channel, api: api, message: m, plan: plan, navigate: navigate,
+        ChatCards(channel: channel, api: api, message: m, plan: plan, navigate: referenceNavigate(m),
           runChanged: store.requestRefresh, activityOnly: activityOnly)
-        if m["attachmentCount"] != .number(0) { MessageFiles(api: api, messageID: m.id) }
+          .environment(\.chatEarlierMessage, earlierMessage)
+        if m["attachmentCount"] != .number(0) { MessageFiles(api: api, messageID: m.id, navigate: navigate) }
         if let origin = m.broadcastRoot, root == nil {
           Button(L("from a thread")) { navigate(roomPath + "/replies/" + origin) }
             .font(.caption2.weight(.semibold)).foregroundStyle(palette.link)
@@ -287,9 +311,15 @@ struct ChatConversation: View {
     let requiresConfirmation = m["requiresConfirmation"].yes
     var actions: [NessieMenuItem] = []
     if root == nil && !requiresConfirmation && !readOnly {
-      actions.append(NessieMenuItem(L("Reply in thread")) { navigate(roomPath + "/replies/" + m.id) })
+      actions.append(NessieMenuItem(L("Reply in thread")) {
+        ChatComposerArrival.expect(m.id)
+        navigate(roomPath + "/replies/" + m.id)
+      })
     }
     if !readOnly { actions.append(NessieMenuItem(L("Add reaction")) { emoji = .init(id: m.id) }) }
+    if !m["reactions"].items.isEmpty {
+      actions.append(NessieMenuItem(L("Who reacted")) { reactorsOf = .init(id: m.id) })
+    }
     if !m["content"].text.isEmpty {
       actions.append(NessieMenuItem(L("Copy text")) { UIPasteboard.general.string = chatMessageText(m) })
     }
@@ -321,23 +351,22 @@ struct ChatConversation: View {
   }
   var liveRuns: [ChatLiveRun] {
     live.runs.filter { run in
-      run.root == (root ?? "") && !rows.contains {
+      run.root == (root ?? "") && (surfaceCopy.agentFeed.map { $0.id == run.agent } ?? true) && !rows.contains {
         !$0.replyStartedAt.isEmpty && $0["metadata"]["postedByRunId"].text == run.id
       }
     }
   }
-  func stop(_ run: ChatLiveRun) {
-    live.markStopping(run.id, true)
+  func stop(_ run: ChatLiveRun) { control(run, "stop", path: "cancel") }
+  func pause(_ run: ChatLiveRun) { control(run, "pause", path: "pause") }
+  /// Both controls are cooperative: the pressed one is said until the run goes, and a refusal gives it back.
+  private func control(_ run: ChatLiveRun, _ control: String, path: String) {
+    live.markControl(run.id, pressed: control)
     work {
       do {
-        try await api.get("/api/v1/agents/runs/" + run.id + "/cancel", "POST", [:])
-      } catch {
-        live.markStopping(run.id, false)
-        throw error
+        try await api.get("/api/v1/agents/runs/" + run.id + "/" + path, "POST", [:])
+      } catch where !Task.isCancelled {
+        live.markControl(run.id, pressed: "", refused: control)
       }
     }
-  }
-  func pause(_ run: ChatLiveRun) {
-    work { try await api.get("/api/v1/agents/runs/" + run.id + "/pause", "POST", [:]) }
   }
 }

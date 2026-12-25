@@ -1,5 +1,6 @@
 import type { Prisma } from '@prisma/client'
-import { channelInTeamWhere, EXPLICIT_START_DELIVERY, memberCanUseTeamSection, projectInTeamWhere } from '@nessie/db'
+import { channelInTeamWhere, conversationDeliveryWhere, EXPLICIT_START_DELIVERY, memberCanUseTeamSection,
+  projectInTeamWhere } from '@nessie/db'
 import { ExecutorMcpCallArgumentsSchema, isPersonAuthoredMessageMetadata, sharedAgentDmKey, STANDALONE_T3_BASE_REF_MAX,
   type AuthorizedActionContext } from '@nessie/schemas'
 import { consumeActorHumanAuthority } from '@nessie/runtime'
@@ -12,6 +13,12 @@ const target = z.object({ projectId: z.string().uuid(), repository: z.string().m
   worktree: z.string().min(1).max(STANDALONE_T3_BASE_REF_MAX).optional() })
 const computerLaunch = z.object({ kind: z.literal('computer_launch'), actorId: z.string(),
   subjectId: z.string(), organizationId: z.string(), teamId: z.string() })
+
+/** A person's typed message records its own delivery, so its run names that receipt's trigger.
+ * A run started by a rule, webhook, schedule or any other trigger never matches. */
+export const standaloneT3PersonRunWhere = {
+  OR: [{ triggerId: null }, { triggerDelivery: { is: conversationDeliveryWhere } }],
+} satisfies Prisma.RunWhereInput
 
 export const standaloneT3HumanOrigin = (run: {
   threadId: string; principalUserId: string | null;
@@ -49,7 +56,7 @@ export async function standaloneT3Authority(tx: Prisma.TransactionClient, execut
     tx.executor.count({ where: { id: executorId, organizationId, pairingOwnerUserId: owner,
       scopeKind: 'private', removedAt: null, AND: [await executorInSelectedTeamWhere(tx, { organizationId, teamId })] } }),
     tx.run.findFirst({ where: { id: runId, agentId, status: 'running', cancelRequestedAt: null,
-      ticketWorkId: null, triggerId: null, delegationInvocationId: null,
+      AND: [standaloneT3PersonRunWhere], ticketWorkId: null, delegationInvocationId: null,
       continuationOfRunId: null, restartOfRunId: null, launchParentRunId: null,
       agent: { organizationId, teamId, deletedAt: null, agentKind: 'shared', parentAgentId: null, systemManaged: false },
       thread: { channel: { organizationId,

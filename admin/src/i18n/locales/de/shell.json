@@ -132,10 +132,12 @@
     "channelDescription": "Gruppengespräch beginnen",
     "project": "Projekt",
     "projectDescription": "Arbeit in einem gemeinsamen Bereich organisieren",
+    "website": "Website",
+    "websiteDescription": "Zweck beschreiben und beim Entstehen zusehen",
     "agent": "Agent",
     "agentDescription": "Privaten oder gemeinsamen Agenten erstellen",
     "new": "Neu erstellen",
-    "tooltipDescription": "Nachricht, Kanal, Projekt oder Agenten erstellen."
+    "tooltipDescription": "Nachricht, Kanal, Projekt, Website oder Agenten erstellen."
   },
   "alerts": {
     "seeAll": "Alle anzeigen",

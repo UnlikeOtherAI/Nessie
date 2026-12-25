@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- WebRTC follows a call from Wi-Fi to the phone network. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <queries>
@@ -16,14 +18,5 @@
     <application>
         <service android:name="works.nessie.chat.AgentCallService"
             android:exported="false" android:foregroundServiceType="microphone" />
-        <provider
-            android:name="works.nessie.chat.NessieMailFileProvider"
-            android:authorities="${applicationId}.nessiechat.fileprovider"
-            android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/nessie_mail_file_paths" />
-        </provider>
     </application>
 </manifest>

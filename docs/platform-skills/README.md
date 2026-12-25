@@ -120,7 +120,7 @@ changes do not require unrelated builds or a live provider write. Changes to
 product behavior need their focused server or UI verification separately.
 
 Wireframe authoring defaults to **Available** after content review and publication.
-Document-capable agents and the private wireframe designer discover its metadata
+Document-capable agents and the private Web Designer discover its metadata
 through the existing skill catalogue; they read the guide on demand. Explicit
 skill exclusions and document permissions still apply. Source updates seed only
 missing drafts and never publish or replace a retained slug.

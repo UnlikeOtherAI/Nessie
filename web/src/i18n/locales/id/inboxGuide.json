@@ -100,7 +100,7 @@
   "files": {
     "title": "File dan gambar jarak jauh",
     "items": [
-      "Buka lampiran untuk melihat pratinjau. Di iPhone dan iPad terbuka di Quick Look, di Android di penampil sistem.",
+      "Buka lampiran untuk melihat pratinjau. Di aplikasi ponsel, suara dan video diputar di dalam Nessie. File lain terbuka di Quick Look di iPhone dan iPad; di Android, file yang tidak dapat ditampilkan Nessie terbuka di aplikasi lain.",
       "Unduh file, atau pilih <strong>Simpan ke Dokumen</strong> untuk menaruh salinan di folder dalam <documents>Dokumen</documents>.",
       "Gambar jarak jauh di email dari orang lain diblokir agar pengirim tidak tahu Anda membuka pesan; pilih <strong>Muat gambar</strong> jika Anda percaya. Email terkirim Anda sendiri selalu menampilkan gambarnya."
     ]
@@ -141,7 +141,7 @@
     "title": "Di ponsel dan desktop",
     "items": [
       "iPhone dan iPad: layar surat asli dengan aksi geser dan Quick Look. iPad menampilkan menu, daftar, dan pesan berdampingan.",
-      "Android: layar asli dengan geser dan urungkan, daftar dan pesan berdampingan di layar lebar, serta penampil dan penyimpanan file milik sistem.",
+      "Android: layar asli dengan geser dan urungkan, daftar dan pesan berdampingan di layar lebar, serta layar milik sistem untuk menyimpan file.",
       "Aplikasi desktop: menu <strong>Mail</strong> dengan pintasan email baru, balas, balas semua, arsipkan, dan sinkronkan semua kotak surat."
     ]
   },

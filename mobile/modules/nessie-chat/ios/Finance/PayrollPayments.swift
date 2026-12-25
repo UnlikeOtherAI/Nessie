@@ -62,10 +62,16 @@ struct PayrollPayments: View {
             PayrollPaidForm(scope: scope, rows: rows, close: close)
           } else { NessieNotice(payrollCopy("changed")) }
           NessieButton(payrollCopy("cancel"), action: close)
-        }
+        }.financeUnsaved(choosing && !selected.isEmpty && selected != preselected(eligible))
       }
       PayrollPaymentHistory(scope: scope, allowUndo: true)
     }
+  }
+
+  /// What "mark paid" ticks by itself, so leaving an untouched selection asks nothing.
+  private func preselected(_ eligible: [ChatValue]) -> Set<String> {
+    let positive = eligible.filter { PayrollAmount.direction($0) == "paymentDue" }
+    return Set((positive.isEmpty ? eligible : positive).map(\.id))
   }
 
   private func close() {
@@ -148,6 +154,7 @@ private struct PayrollPaidForm: View {
       if !reference.isEmpty { command["reference"] = reference.trimmingCharacters(in: .whitespaces) }
       scope.save(command) { _ in close() }
     }.disabled(!ready)
+      .financeUnsaved(!account.isEmpty || !reference.isEmpty || date != nil)
   }
 }
 
@@ -201,7 +208,7 @@ struct PayrollPaymentHistory: View {
     if batchID == row.id {
       if version == data["version"].count {
         NessieNotice(payrollCopy("paymentUndoHelp", ["date": date, "count": count]))
-        payField("paymentUndoReason", $reason)
+        payField("paymentUndoReason", $reason).financeUnsaved(!reason.isEmpty)
         NessieButton(payrollCopy("paymentUndo")) {
           var command = scope.target("undoPayment")
           command["batchId"] = row.id

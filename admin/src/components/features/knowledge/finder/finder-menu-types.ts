@@ -84,6 +84,7 @@ export type UseFinderMenusOptions = {
    * mounted the spreadsheet dialogs, and the registry then offers no
    * spreadsheet row — never an inert one.
    */
+  onCreateWebsite?: (parentPageId: string | null) => void
   onCreateWireframe?: (parentPageId: string | null) => void
   onCreateSpreadsheet?: (parentPageId: string | null) => void
   /** Opens "Import spreadsheet…" for a folder; absent under the same rule. */

@@ -18,9 +18,12 @@ internal fun FinanceProposalFeed(
     include: (JSONObject) -> Boolean = { true },
     declaration: (JSONObject) -> JSONObject? = { null },
     mail: Boolean = false,
+    // The web's sentence for a refusal where this area has its own; without one, the cash words.
+    refusal: ((Int) -> String)? = null,
     review: @Composable (JSONObject, () -> Boolean) -> Unit,
 ) {
     val actions = rememberActions()
+    var asked by remember { mutableStateOf<Pair<String, String>?>(null) }
     fun matches(row: JSONObject) = row.text("organizationId") == session.route.organization &&
         row.text("teamId") == session.route.team && financeId(row.id) && (target == null || row.id == target) &&
         row.text("approverId") == session.route.user && row.text("intentHash").matches(Regex("[a-f0-9]{64}")) &&
@@ -54,16 +57,24 @@ internal fun FinanceProposalFeed(
                     else -> session.finance("channels.child.approvalGate." + states.getValue(status))
                 }
                 NessieNotice(message, title = label(row))
+                if (status == "pending") NessieNotice(
+                    session.finance("emailTriggerReplies.expires") + " " + session.copy.date(row.text("expiresAt")))
             }
             if (mail && status in setOf("dispatching", "delivery_unknown")) {
                 NessiePageMargin { NessieButton(session.delivery("check"), actions::refresh) }
+            }
+            // A decision that did take after all needs no words about why it did not.
+            val failed = asked?.takeIf { it.first == row.id && it.second != status }
+            actions.error?.takeIf { failed != null }?.let {
+                NessiePageMargin { NessieNotice(it, tone = NessieTone.Warning) }
             }
             review(row, allowed)
             if (status == "pending") NessiePageMargin {
                 fun decide(approve: Boolean) {
                     if (!allowed() || actions.busy != null || (approve && !canApprove(row))) return
                     if (parseTime(row.text("expiresAt"))?.after(Date()) != true) { actions.refresh(); return }
-                    actions.submit("decision", session.finance("employee.uncertain")) {
+                    asked = row.id to if (approve) "completed" else "declined"
+                    actions.submitRecovering("decision", { proposalRefusal(session, it, refusal) }) {
                         try {
                             val result = session.financeRead("proposals/$target/decision",
                                 JSONObject().put("intentHash", row.text("intentHash"))
@@ -80,7 +91,6 @@ internal fun FinanceProposalFeed(
                         }
                     }
                 }
-                actions.error?.let { NessieNotice(it, tone = NessieTone.Warning) }
                 val approve = if (mail) session.delivery("send") else session.finance("channels.child.approvalGate.approve")
                 NessieButton(approve, { decide(true) },
                     fullWidth = true, variant = NessieButtonVariant.Primary, enabled = actions.busy == null && canApprove(row))
@@ -92,6 +102,18 @@ internal fun FinanceProposalFeed(
                 onClick = { if (allowed()) open(row.id) })
         }
     }
+}
+
+/**
+ * Why a decision was refused, in the web's words. An answer that never came, or that the server could
+ * not finish, leaves the outcome unknown, and only that says so.
+ */
+private fun proposalRefusal(session: PageSession, error: Exception, words: ((Int) -> String)?): String {
+    val status = (error as? PageFailure)?.code?.removePrefix("HTTP_")?.toIntOrNull()
+    if (status == null || status !in 400..499 || status == 408) return session.finance("employee.uncertain")
+    if (words != null) return words(status)
+    val key = cashFailure(error)
+    return session.finance(if (key == "employee.uncertain") "cash.unavailable" else key)
 }
 
 private val operations = mapOf("setup" to "createBooks", "account" to "addAccount", "post" to "post",

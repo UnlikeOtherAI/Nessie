@@ -221,6 +221,7 @@ private fun FamilyYoungCard(
                         NessieText(words, color = NessieColorRole.InkMuted)
                         if (entry.location.isNotEmpty()) NessieText(entry.location, color = NessieColorRole.InkMuted)
                     }
+                    FamilyColourDots(if (entry.named.isEmpty()) listOf(null) else people.map { it.colour })
                     if (people.isEmpty()) {
                         NessieAvatar(session.fam("calendar.wholeFamily"), icon = NessieIconName.Users)
                     } else {
@@ -243,6 +244,7 @@ private fun FamilySeenBy(session: PageSession, others: List<FamilyFace>, say: (S
                 horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                FamilyColourDots(others.map { it.colour })
                 NessieAvatarStack(others.map { it.name }, limit = 5)
                 NessieText(seen, Modifier.weight(1f), role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted)
             }

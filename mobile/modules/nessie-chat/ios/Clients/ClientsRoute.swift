@@ -1,10 +1,8 @@
 import Foundation
 
-/// One part of Clients that the app draws natively. The raw values are the wire
-/// names the shell advertises to the page (`window.__nessieNativeShell.nativeClients`)
-/// and must match `NativeClientsSection` in
+/// One part of Clients. The names and addresses match `NATIVE_CLIENTS_SECTIONS` in
 /// `admin/src/navigation/native-clients-routes.ts`.
-enum ClientsSection: String, CaseIterable {
+enum ClientsSection: String {
   /// `/comms/dashboard`, `/comms/tasks`, `/comms/tasks/:taskId`
   case dashboard
   /// `/comms/inbox`, `/comms/conversations/:id`, `/comms/conversations/:id/client`
@@ -39,9 +37,6 @@ enum ClientsSection: String, CaseIterable {
   case mail
   /// `/calendar`
   case calendar
-
-  static var nativeSections: [String] { allCases.map(\.rawValue) }
-
 }
 
 /// A Clients address the app draws: which section owns it, and the address taken apart.
@@ -50,7 +45,7 @@ enum ClientsSection: String, CaseIterable {
 /// values, and treats anything it does not understand as absent rather than failing.
 struct ClientsRoute: Equatable {
   let section: ClientsSection
-  /// The full address as the page navigated to it, query included.
+  /// The full address, query included.
   let path: String
   /// Path segments without the leading slash and without the query.
   let parts: [String]

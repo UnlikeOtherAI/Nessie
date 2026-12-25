@@ -31,8 +31,8 @@ struct ClientsFormsPublication: View {
         ClientsFormsProblem(message: problem) { Task { await load() } }
       } else if let publication {
         if previewOnly {
-          ClientsOfflinePreview(html: publication.preview)
-            .frame(minHeight: 490).accessibilityLabel(formsText("preview.frame"))
+          ClientsFormsPreview(html: publication.preview, words: { formsText($0) })
+            .accessibilityLabel(formsText("preview.frame"))
           Text(formsText("preview.note")).font(.footnote)
         } else {
           if form["blocked"] != .null {
@@ -51,6 +51,8 @@ struct ClientsFormsPublication: View {
     if !previewOnly, let publication {
       Section {
         Text(formsText("embed.code.help"))
+        Text(formsText(form["style"].text == "unstyled" ? "embed.code.unstyled" : "embed.code.styled"))
+          .font(.footnote).foregroundStyle(.secondary)
         ScrollView([.horizontal, .vertical]) {
           Text(publication.embedCode).font(.caption.monospaced()).textSelection(.enabled)
         }.frame(height: 160)
@@ -68,6 +70,7 @@ struct ClientsFormsPublication: View {
         }
       }
       Section(formsText("embed.flow.title")) {
+        Text(formsText("embed.flow.help")).font(.footnote).foregroundStyle(.secondary)
         Text(formsText("embed.flow.step1"))
         Text(form["notify"] == .null ? formsText("embed.flow.step2None")
           : formsString("embed.flow.step2", "mailbox", form["notify"]["address"].text))
@@ -105,6 +108,6 @@ struct ClientsFormsPublication: View {
       let data = try await clientsRenderContactForm(publicForm, apiOrigin: api.endpoint, adminOrigin: adminOrigin)
       try Task.checkCancellation()
       publication = data
-    } catch { if !Task.isCancelled { problem = error.localizedDescription } }
+    } catch { if !Task.isCancelled { problem = formsRefusal(error, formsText("loadFailedOne")) } }
   }
 }

@@ -6,7 +6,8 @@
       "items": [
         "Odprite <strong>Dokumenti</strong> v levi vrstici, pojdite v mapo in odprite spreadsheet. Spreadsheeti imajo ikono mreže.",
         "V projektu odprite <strong>Dokumenti</strong> v meniju projekta.",
-        "Vrstica na dnu odprtega spreadsheeta hrani njegova dejanja: razvrsti, filtriraj, poišči, <strong>Shrani različico</strong>, <strong>Zgodovina</strong>, <strong>Izvozi</strong> in <strong>Celozaslonski način</strong>."
+        "Vrstica na dnu odprtega spreadsheeta hrani njegova dejanja: razvrsti, filtriraj, poišči, <strong>Shrani različico</strong>, <strong>Zgodovina</strong>, <strong>Izvozi</strong> in <strong>Celozaslonski način</strong>.",
+        "V aplikacijah za iPhone, iPad in Android so v vrstici pod mrežo <strong>Razveljavi</strong>, <strong>Uveljavi</strong>, <strong>Oblikovanje</strong>, <strong>Celice, vrstice in stolpci</strong>, <strong>Filter</strong>, <strong>Poišči</strong> in <strong>Listi</strong>. <strong>Razvrsti…</strong>, <strong>Izvozi preglednico</strong>, <strong>Shrani različico</strong> ter <strong>Podrobnosti in zgodovina</strong> so v meniju zgoraj desno."
       ]
     },
     "create": {
@@ -36,14 +37,16 @@
         "<strong>Razvrščanje.</strong> Izberite območje in pritisnite <strong>Razvrsti…</strong>. Razvrstite po enem ali več stolpcih in označite <strong>Podatki imajo vrstico z glavo</strong>, da glave ostanejo na vrhu.",
         "<strong>Filter.</strong> <strong>Filter</strong> doda filter vsakemu stolpcu. Filtrirajte po vrednostih, ki jih označite, ali po pogoju, kot je <strong>Večje od</strong> ali <strong>Besedilo vsebuje</strong>. Vrstica nad mrežo našteje uporabljene filtre; <strong>Počisti vse</strong> jih odstrani.",
         "<strong>Poišči in zamenjaj.</strong> Iščite v tem listu, v vseh listih ali v območju, z možnostmi za ujemanje velikosti črk, ujemanje celih celic, iskanje znotraj formul ali uporabo regularnih izrazov.",
-        "<strong>Celozaslonski način.</strong> Mreža zapolni okno."
+        "<strong>Celozaslonski način.</strong> Mreža zapolni okno.",
+        "<strong>V telefonu ali tablici.</strong> V aplikacijah tapnite celico, da jo izberete, in jo tapnite znova, da jo uredite. Povlecite okrogli ročici, da izberete obseg, ali tapnite glavo za celo vrstico ali stolpec. Med pisanjem formule dotik celice vstavi njen naslov. Širino stolpca spremenite tako, da stolpec izberete in povlečete ročico na njegovi glavi."
       ]
     },
     "together": {
       "title": "Delajte skupaj",
       "text": [
         "Vsi, ki imajo preglednico odprto, vidijo spremembe drug drugega sproti in na vrhu vidijo, kdo je v njej. Če povezava pade, lahko še naprej tipkate. Nessie pošlje vaše čakajoče spremembe, ko ste spet povezani.",
-        "Če nekdo med čakanjem spremembe premakne ali izbriše vrstice, jih Nessie poskuša uporabiti na pravem mestu. Če poroča, da spremembe ni bilo mogoče znova uporabiti, pred ponovnim vnosom preverite prizadete vrstice."
+        "Če nekdo med čakanjem spremembe premakne ali izbriše vrstice, jih Nessie poskuša uporabiti na pravem mestu. Če poroča, da spremembe ni bilo mogoče znova uporabiti, pred ponovnim vnosom preverite prizadete vrstice.",
+        "V aplikacijah pustite Nessie odprt, dokler čakajoče spremembe niso poslane: če ga zaprete brez povezave, se izgubijo. Povezavo potrebujete za dodajanje, brisanje ali premikanje vrstic, stolpcev in listov, preimenovanje ali podvajanje lista ter za razvrščanje, filtriranje, iskanje in kopiranje celic."
       ]
     },
     "versions": {
@@ -66,7 +69,7 @@
       ],
       "after": [
         "V delovnem zvezku Excel vrstice, skrite s filtrom, ostanejo skrite. Delovni zvezek ne ohrani pravil filtra.",
-        "V nameščeni telefonski aplikaciji sledite <downloads>istim korakom shranjevanja kot pri drugih prenosih Dokumentov</downloads>."
+        "V aplikacijah za iPhone, iPad in Android je <strong>Izvozi preglednico</strong> v meniju zgoraj desno v odprti preglednici."
       ]
     },
     "agents": {
@@ -78,6 +81,7 @@
     "good": {
       "title": "Dobro je vedeti",
       "items": [
+        "V aplikacijah <strong>Razveljavi</strong> povrne le vaše spremembe, narejene v aplikaciji. Spremembe, ki ste jih naredili v brskalniku, razveljavite tam ali prek možnosti <strong>Zgodovina</strong>.",
         "Združene celice iz uvožene datoteke so ohranjene v datoteki, vendar niso prikazane kot združene. Potrjevanje podatkov, komentarji celic, grafikoni, slike in vrtilne tabele še niso podprti.",
         "Spreadsheet sledi dostopu mape, v kateri je, kot kateri koli drug dokument. Glejte <documents>Kdo lahko kaj vidi</documents>.",
         "Sprememba spreadsheeta ne prebudi agenta, ki spremlja mapo za spremembe."

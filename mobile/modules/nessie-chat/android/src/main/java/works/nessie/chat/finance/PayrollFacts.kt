@@ -60,6 +60,7 @@ private fun FactEditor(scope: PayrollScope, path: String, facts: JSONObject, val
     val actions = rememberActions()
     val changes = remember { mutableStateMapOf<String, Any>() }
     var source by remember { mutableStateOf("") }
+    FinanceUnsaved(changes.isNotEmpty() || source.isNotEmpty())
     val stale = listOf("revision", "policyVersion", "country").any { initial.text(it) != facts.text(it) }
     val editable = scope.book.allows("terms")
     val enabled = editable && !stale && scope.ready && actions.busy == null

@@ -42,6 +42,7 @@ internal fun PayrollTerms(scope: PayrollScope, person: JSONObject) {
 
 @Composable
 private fun TermsEditor(scope: PayrollScope, person: JSONObject, correction: Boolean, runs: Boolean) {
+    val leave = financeLeave()
     val path = PEOPLE_ROOT + "/" + person.id
     val session = scope.session
     val active = person.rows("terms").filterNot { it.optBoolean("superseded") }.sortedByDescending { it.text("effectiveOn") }
@@ -56,7 +57,9 @@ private fun TermsEditor(scope: PayrollScope, person: JSONObject, correction: Boo
     NessieSection(title = scope.label("whatHappened")) {
         if (active.isNotEmpty()) {
             val modes = listOf(NessieOption("dated", scope.label("termsDated")), NessieOption("terms", scope.label("termsFix")))
-            scope.PaySelect("termsChangeType", if (correction) "terms" else "dated", modes) { scope.open("$path?change=$it") }
+            scope.PaySelect("termsChangeType", if (correction) "terms" else "dated", modes) {
+                leave { scope.open("$path?change=$it") }
+            }
         }
         if (correction) {
             val options = active.map {
@@ -88,6 +91,7 @@ private fun TermsEditor(scope: PayrollScope, person: JSONObject, correction: Boo
 private fun TermFields(scope: PayrollScope, person: String, basis: JSONObject, employer: JSONObject?,
     correction: Boolean, date: String, valid: () -> Boolean) {
     val values = remember { mutableStateMapOf<String, String>() }
+    FinanceUnsaved(values.any { it.value != basis.text(it.key) })
     fun value(key: String) = values[key] ?: basis.text(key)
     val locked = correction || employer != null
     val country = if (!correction && employer != null) employer.text("country") else value("country").uppercase()

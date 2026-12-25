@@ -12,7 +12,7 @@ struct CashMovement: View {
     FinanceRead(session: session, load: load) { page, current, refresh in
       let row = page["selectedEntry"]
       let reverse = page["write"].yes && row["canReverse"].yes
-      NessieScreen(surface: .grouped, onRefresh: { await MainActor.run { refresh() } }, content: {
+      FinanceScreen(refresh: { refresh() }, content: {
         CashProposalList(session: session, area: "transactions", entry: id, permitted: reverse,
                          current: current, refresh: refresh)
         facts(row)
@@ -70,7 +70,7 @@ struct CashMovement: View {
         let id = row[field].text
         if UUID(uuidString: id) != nil {
           let title = name == "account" && !row["account"].text.isEmpty ? row["account"].text : cashCopy(name)
-          NessieListRow(title, accessory: .chevron) {
+          FinanceLeaveRow(label: title) {
             let suffix = field == "statementLineId" ? "?tab=matched" : ""
             if current() { session.open("/finance/live/cash/" + area + "/" + id + suffix) }
           }
@@ -78,7 +78,7 @@ struct CashMovement: View {
       }
       let bill = row["payableBill"]
       if UUID(uuidString: bill.id) != nil, UUID(uuidString: bill["supplierId"].text) != nil {
-        NessieListRow(financeCopy("payables.openBill"), accessory: .chevron) {
+        FinanceLeaveRow(label: financeCopy("payables.openBill")) {
           if current() { session.open("/finance/live/cash/suppliers/" + bill["supplierId"].text + "?bill=" + bill.id) }
         }
       }
@@ -88,7 +88,10 @@ struct CashMovement: View {
   private func reversal(_ row: ChatValue, current: @escaping () -> Bool) -> some View {
     let transfer = row["transferEntryId"] != .null || row["transferFeeForId"] != .null
     let title = cashCopy(transfer ? "action.reverseTransfer" : "action.reverseEntry")
+    let fee = row["transferFeeId"] != .null || row["transferFeeForId"] != .null
     return NessieDisclosure(title, isExpanded: $reversing) {
+      NessieNotice(cashCopy(transfer ? "reverseTransferHint" : "reverseHint"), tone: .warning)
+      if fee { NessieNotice(cashCopy("reverseFeeHelp"), tone: .warning) }
       FinanceDayInput(label: cashCopy("date"), value: $date, required: true)
       NessieFormField(cashCopy("description"), isRequired: true) {
         NessieTextField(cashCopy("description"), text: $memo)
@@ -97,7 +100,7 @@ struct CashMovement: View {
       CashSave(session: session, title: title, command: date.isEmpty ? nil : command, current: current) {
         session.open("/finance/live/cash/transactions/" + $0)
       }
-    }.nessiePageMargin()
+    }.nessiePageMargin().financeUnsaved(!date.isEmpty || !memo.isEmpty)
   }
 }
 

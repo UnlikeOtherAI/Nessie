@@ -1,5 +1,5 @@
 {
-  "intro": "Skjöl er þar sem teymið þitt geymir það sem það skrifar niður: áætlanir, minnispunkta, spreadsheet, vírramma og allar skrár sem þú hleður upp. Fólk og umboðsmenn vinna í sömu skjölunum, með sömu aðgangsreglum, og sérhver breyting er geymd sem útgáfa sem þú getur farið aftur til.",
+  "intro": "Skjöl er þar sem teymið þitt geymir það sem það skrifar niður: áætlanir, minnispunkta, spreadsheet, vefsíður, vírramma og allar skrár sem þú hleður upp. Fólk og umboðsmenn vinna í sömu skjölunum, með sömu aðgangsreglum, og sérhver breyting er geymd sem útgáfa sem þú getur farið aftur til.",
   "sections": {
     "find": {
       "title": "Hvar þetta er",
@@ -74,11 +74,11 @@
       ]
     },
     "create": {
-      "title": "Búðu til skjal, spreadsheet, töflu eða vírramma",
+      "title": "Búðu til skjal, spreadsheet, töflu, vefsíðu eða vírramma",
       "steps": [
         "Opnaðu möppuna þar sem það á að vera.",
-        "Ýttu á <strong>Nýtt</strong> og veldu <strong>Mappa</strong>, <strong>Skjal</strong>, <strong>Spreadsheet</strong>, <strong>Tafla</strong>, <strong>Vírramma</strong> eða <strong>Hlaða upp…</strong>.",
-        "Skrifaðu titil. Nýtt skjal opnast í ritlinum; spreadsheet eða vírrammi opnast tilbúinn til notkunar."
+        "Ýttu á <strong>Nýtt</strong> og veldu <strong>Mappa</strong>, <strong>Skjal</strong>, <strong>Spreadsheet</strong>, <strong>Tafla</strong>, <strong>Vefsíða</strong>, <strong>Vírramma</strong> eða <strong>Hlaða upp…</strong>.",
+        "Skrifaðu titil. Nýtt skjal opnast í ritlinum; spreadsheet opnast tilbúið til notkunar. Fyrir vefsíðu eða vírramma segirðu í staðinn til hvers á að nota það."
       ],
       "after": [
         "Hægri-smellur á tóman hluta möppu býður sömu valkosti. Tóm mappa sýnir líka hnappa fyrir þá valkosti sem eiga heima í henni.",
@@ -123,23 +123,47 @@
         "Veldu möppu sem þú getur skrifað í. Vistaða skráin fær aðgangsreglur möppunnar, svo athugaðu hverjir geta lesið hana áður en þú vistar."
       ]
     },
-    "htmlMockups": {
-      "title": "HTML-frumgerðir",
+    "website": {
+      "title": "Hannaðu vefsíðu",
       "text": [
-        "Hladdu upp sjálfstæðri HTML-skrá ef þú ert nú þegar með hannaða síðu. Veldu breytanlega vírgrind til að skissa nokkrar síður sem deila íhlutum; síður hennar eru skrifaðar í YAML. Umboðsmaður getur breytt hvoru sem er fyrir þig.",
-        "Skjöl sýnir HTML-frumgerðir og vírgrindur í forskoðunarramma. HTML-skrá hefur þrjár sýnir: <strong>Preview</strong> sýnir síðuna, <strong>Code</strong> sýnir HTML-kóðann hennar í ritli og <strong>Side by side</strong> sýnir hvort tveggja, þar sem síðan uppfærist þegar þú skrifar. Veldu <strong>Phone</strong> til að sjá síðuna í breidd síma.",
-        "Til að breyta orðalagi án þess að snerta kóðann skaltu ýta á <strong>Edit text</strong> í Preview og skrifa beint á síðuna. JavaScript er óvirkt þar til þú kveikir á <strong>Interactive preview</strong>, sem keyrir sjálfstæða HTML-skrá svo þú getir prófað stýringar hennar.",
-        "Til að láta umboðsmann breyta síðunni skaltu skrifa hvað þú vilt í spjallinu við hliðina á henni. Á breiðum skjá er spjallið opið vinstra megin; <strong>Chat</strong> felur það eða sýnir. Samtalið er einkamál þitt. Breytingar vistast í sama uppkasti þar til það er birt.",
+        "Lýstu vefsíðunni sem þú vilt og <strong>Web Designer</strong>, einn af eigin umboðsmönnum Nessie, býr hana til fyrir augum þínum. Þú breytir henni á sama hátt: segðu hvað á að vera öðruvísi, eða bentu á það."
+      ],
+      "steps": [
+        "Veldu <strong>Create</strong> → <strong>Website</strong>. Í möppu velurðu <strong>New</strong> → <strong>Website</strong>.",
+        "Segðu til hvers vefsíðan er og hvað á að vera á henni, eða byrjaðu á hugmynd. Ýttu svo á <strong>Design it</strong>.",
+        "Fylgstu með síðunni skrifast, ofan frá og niður. Þú getur þegar skrifað næstu skilaboð á meðan hún vinnur.",
+        "Biddu um breytingar í spjallinu við hliðina á síðunni. Hlutinn sem breytist er merktur á síðunni."
+      ],
+      "items": [
+        "<strong>Segðu hvernig hún á að virka.</strong> „Róleg og björt“ eða „áberandi, á dökkum grunni“ dugar: Web Designer velur letur, liti og uppsetningu sem passar. Myndirnar sem hann bætir sjálfur við eru sýnishorn. Settu þínar eigin í staðinn áður en þú deilir síðunni.",
+        "<strong>Bentu á hluta.</strong> Ýttu á <strong>Point & ask</strong>, smelltu á fyrirsögn, mynd eða heilan kafla og segðu hvað á að breyta í því. Örvalyklarnir og Enter virka líka.",
+        "<strong>Bættu við eigin myndum.</strong> Límdu þær inn í spjallið eða slepptu þeim þar og segðu hvert þær eiga að fara. Þær vistast í sömu möppu og síðan. Þú getur líka bætt þeim við með <strong>Add photos</strong> þegar þú lýsir vefsvæðinu í fyrsta sinn.",
+        "<strong>Taktu breytingu til baka.</strong> <strong>Undo</strong> og <strong>Redo</strong> fyrir ofan síðuna virka á heilar breytingar. Sérhver breyting er líka í útgáfusögunni.",
+        "<strong>Lagaðu orðalagið beint.</strong> Ýttu á <strong>Edit text</strong>, smelltu á hvaða texta sem er á síðunni og skrifaðu.",
+        "<strong>Notaðu hana eins og gestur.</strong> <strong>Try it</strong> kveikir á hnöppum, valmyndum og eyðublöðum síðunnar. Ekkert sem þú skrifar í eyðublað er sent.",
+        "<strong>Sjáðu hana á öðrum skjáum.</strong> Veldu <strong>Tablet</strong> eða <strong>Phone</strong> til að sjá síðuna í þeirri breidd.",
+        "<strong>Sýndu hana öðrum.</strong> Deildu skránni og kveiktu á <strong>Anyone with the link can view</strong>. Tengillinn opnar síðuna sjálfa, með myndum og stílum. Eyðublöð á síðunni senda ekkert."
+      ],
+      "after": [
+        "Spjallið er einkamál þitt. Síðunni er deilt með öllum sem geta opnað skrána, og þeir sjá hana breytast líka.",
+        "Í forritunum fyrir síma og spjaldtölvu velurðu <strong>New website</strong> í valmynd möppu. Þar sérðu síðuna líka teiknast og <strong>Edit with agent</strong> opnar spjallið. <strong>Point & ask</strong>, <strong>Undo</strong> og <strong>Redo</strong> eru aðeins í vafranum og í tölvuforritinu."
+      ]
+    },
+    "websiteCode": {
+      "title": "Kóði síðunnar og síður sem þú átt nú þegar",
+      "text": [
+        "Vefsíða er hér ein HTML-skrá. <strong>Code</strong> sýnir HTML-kóðann hennar í ritli og <strong>Side by side</strong> sýnir kóðann og síðuna saman, þar sem síðan uppfærist þegar þú skrifar.",
+        "Hladdu upp HTML-skrá til að vinna með síðu sem þú átt nú þegar. Til að skipta henni út fyrir endurskoðaða útgáfu velurðu <strong>Upload new version…</strong> úr valmynd skrárinnar. Tengill og útgáfusaga haldast óbreytt.",
         "Þegar aðrir hafa skrána opna birtast myndir þeirra í stikunni fyrir ofan hana, ásamt nafni hvers þess sem breytir henni, þar á meðal umboðsmannsins. Breytingar þeirra birtast um leið og þær eru vistaðar.",
-        "Til að uppfæra frumgerð sem þegar er til skaltu velja <strong>Upload new version…</strong> úr valmynd skrárinnar og velja breyttu HTML-skrána. Tengill og útgáfusaga haldast óbreytt.",
         "Ef tveir breyta sama textabúti stöðvast sjálfvirk vistun. Farðu yfir báðar breytingarnar í kóðaskjánum og reyndu að vista aftur."
       ]
     },
     "wireframes": {
       "title": "Vírrammar",
       "text": [
-        "Veldu <strong>New</strong> → <strong>Wireframe</strong> til að skissa vef eða forrit. Fylgdu tenglum í forskoðuninni eða notaðu <strong>Files</strong> til að hoppa á síðu. Ef þú breytir <strong>Wireframe style</strong> í <strong>Cards</strong> eða <strong>Lines</strong> breytist það fyrir alla sem opna vírrammann.",
-        "Ýttu á <strong>Edit with agent</strong> og segðu hvað á að breyta. Samtalið er einkamál þitt. Vistaðar breytingar birtast öllum sem geta opnað vírrammann."
+        "Vírrammi er einföld skissa af vef eða forriti: hvað er á hverri síðu og hvernig síðurnar tengjast, áður en nokkur velur liti. Veldu <strong>New</strong> → <strong>Wireframe</strong> og lýstu honum eins og þú myndir lýsa vefsíðu. Síðurnar birtast hver á eftir annarri um leið og þær eru teiknaðar.",
+        "Fylgdu tenglum í forskoðuninni eða veldu síðu af listanum við hliðina. <strong>Point & ask</strong>, <strong>Undo</strong> og <strong>Redo</strong> virka eins og á vefsíðu. <strong>Cards</strong> og <strong>Lines</strong> breyta því hvernig vírramminn er teiknaður fyrir alla sem opna hann, og <strong>Fullscreen</strong> sýnir eina síðu út af fyrir sig.",
+        "Samtalið er einkamál þitt. Vistaðar breytingar birtast öllum sem geta opnað vírrammann."
       ]
     },
     "wireframeImport": {
@@ -241,17 +265,26 @@
     "phone": {
       "title": "Í símanum þínum",
       "text": [
-        "Skjöl virkar eins í síma. Möppur opnast eina í einu; <strong>Nýtt</strong> → <strong>Hlaða upp…</strong> bætir myndum og skrám úr símanum við möppuna sem þú ert í, og <strong>Deila tengli</strong> sendir skjal í gegnum deilingarblað símans."
+        "Símaforritin eru með eigin skjái fyrir Skjöl. Möppur opnast ein í einu."
+      ],
+      "items": [
+        "Notaðu + hnappinn fyrir nýtt skjal. Valmyndin býr til möppur, töflureikna, töflur og víramyndir, flytur inn töflureikni og hleður upp skrám.",
+        "Ýttu á línu til að skrifa í hana. Hnapparnir fyrir ofan hana sníða orðin sem þú velur eða það sem þú skrifar næst. Þú getur birt skjöl og nefnt útgáfur. Óvistuð orð eru áfram í símanum. Skjal með efni sem forritið getur ekki breytt opnast aðeins til skoðunar.",
+        "Í forritunum er hægt að búa til og flytja inn töflureikna og breyta þeim. Sjá <spreadsheets>Spreadsheet</spreadsheets>.",
+        "Hægt er að breyta textaskrám. Hljóð og myndskeið spilast á eigin síðu skrárinnar. PDF-skjöl og myndir opnast í skoðara símans. HTML-skrá hefur <strong>Preview</strong> og <strong>Code</strong>, og það sem þú breytir í Code vistast sjálfkrafa. Forritið teiknar síðuna sjálft og keyrir aldrig skriftur hennar, svo hún getur litið öðruvísi út í vafra; ýttu á <strong>Download</strong> til að vista skrána og opna hana þar. SVG-skrár eru líka teiknaðar og víramyndir opnast með virkum síðum og tenglum. Ýttu á SVG-skrá til að stækka hana.",
+        "<strong>Edit with agent</strong> á víramynd eða HTML-skrá opnar spjall við fulltrúa sem getur breytt henni. Spjallið er einkamál þitt. Allir sem geta opnað skrána sjá það sem er vistað. Allt annað er í valmyndinni <strong>More</strong> undir <strong>Details</strong>: útgáfur, athugasemdir, deiling og fyrir víramynd <strong>Cards</strong> eða <strong>Lines</strong>.",
+        "Til að bæta við minnispunkti skaltu halda fingri niðri til að velja orð í efnisgrein og ýta svo á <strong>Bæta við minnispunkti</strong>. Ýttu á merktan kafla til að lesa minnispunktinn og svara. Ef valið nær yfir línuskil tekur minnispunkturinn orðin á undan þeim. Ekki er hægt að velja orð í kóðablokk fyrir minnispunkt.",
+        "<strong>Útgáfusaga</strong> sýnir einn texta í stað tveggja dálka. Fjarlægð orð hafa mínusmerki og eru yfirstrikuð. Viðbætt orð hafa plúsmerki og eru undirstrikuð."
       ]
     },
     "download": {
       "title": "Hladdu skrá niður í tækið þitt",
       "steps": [
         "Opnaðu upphlaðna skrá úr <strong>Docs</strong> eða <strong>Docs</strong> verkefnis og ýttu síðan á <strong>Download</strong>. Þú getur einnig valið <strong>Download</strong> úr línuvalmynd skráarinnar.",
-        "Í Android-forritinu skaltu velja áfangamöppu. Í iPhone- eða iPad-forritinu skaltu velja <strong>Save to Files</strong> í deilingarglugganum. Í vafra fer skráin í niðurhal vafrans."
+        "Í símaforritunum opnast deilingarvalmyndin þar sem þú velur hvar skráin er vistuð eða hvert hún er send. Í vafra fer skráin í niðurhal vafrans."
       ],
       "after": [
-        "Ef forritið biður þig um uppfærslu vegna niðurhala skaltu setja upp uppfærsluna eða opna Nessie í vafranum. Fyrir skrár stærri en 64 MiB skaltu nota vafrann."
+        "Símaforritin sækja allt að 60 MiB í einu. Notaðu vafra fyrir meira."
       ]
     },
     "project": {
@@ -389,8 +422,12 @@
       "caption": "Búa til svæði: heiti, hver getur séð það og hvaða umboðsmenn geta unnið í því."
     },
     "newMenu": {
-      "alt": "Nýtt-valmyndin: Mappa, Skjal, Spreadsheet, Vírrammi og Hlaða upp.",
-      "caption": "Nýtt bætir við möppu, skjali, spreadsheet eða vírramma, eða hleður upp skrám."
+      "alt": "Nýtt-valmyndin: Mappa, Skjal, Spreadsheet, Vefsíða, Vírrammi og Hlaða upp.",
+      "caption": "Nýtt bætir við möppu, skjali, spreadsheet, vefsíðu eða vírramma, eða hleður upp skrám."
+    },
+    "website": {
+      "alt": "Vefsíða kaffihúss við hliðina á spjallinu við Web Designer. Fyrirsögn síðunnar er valin og skilaboðin „Hafðu þetta styttra og miðjaðu það“ eru um það bil að fara í sendingu.",
+      "caption": "Bentu á hluta síðunnar og segðu svo hvað á að breyta í honum."
     },
     "archive": {
       "alt": "Innihald safnskrár skráð í glugga, með hnappinum Taka úr safni.",

@@ -11,6 +11,7 @@ struct PayrollTabs: View {
   let keys: [String]
   let selected: String
   var counts = [String: Int]()
+  @Environment(\.financeLeave) private var leave
 
   var body: some View {
     let tabs = keys.map { name in
@@ -18,7 +19,9 @@ struct PayrollTabs: View {
       return NessieTab(name, payrollCopy(name) + (count > 0 ? " (\(count))" : ""))
     }
     NessieTabStrip(selection: Binding(get: { selected }, set: {
-      if $0 != selected { scope.open(path + "?tab=" + $0) }
+      let next = $0
+      let move = { if next != selected { scope.open(path + "?tab=" + next) } }
+      if let leave { leave.go(move) } else { move() }
     }), tabs: tabs)
   }
 }
@@ -163,5 +166,6 @@ private struct PayrollDates: View {
     NessieButton(payrollCopy("startRun"), variant: .primary) {
       if let command { scope.save(command) { scope.open(runsRoot + "/" + $0) } }
     }.disabled(command == nil)
+      .financeUnsaved(!inputs.isEmpty)
   }
 }

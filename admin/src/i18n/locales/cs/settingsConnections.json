@@ -131,7 +131,7 @@
     "disconnectPreservesImported": "Importovaná data zůstanou, dokud je nesmažete.",
     "statusData": "Stav a data",
     "signInAgain": "Znovu se přihlásit ke službě {{provider}}",
-    "providerManaged": "Název, adresu a heslo tohoto účtu spravuje {{provider}}, takže se mění u něj. Pokud je potřeba se znovu přihlásit, použijte tlačítko níže."
+    "providerManaged": "Název, adresu a heslo tohoto účtu spravuje {{provider}}, takže se mění přímo u {{provider}}. Pokud je potřeba se znovu přihlásit, použijte tlačítko níže."
   },
   "table": {
     "label": "Tabulka připojených účtů",

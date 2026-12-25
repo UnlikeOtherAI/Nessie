@@ -26,15 +26,41 @@ import java.util.Locale
 internal data class PageRoute(val owner: String, val address: String, val team: String, val user: String,
     val organization: String, val revision: Int, val generation: String = "", val origin: String = "",
     val messageLinkEntry: String = "", val teams: List<JSONObject> = emptyList(),
-    val sections: JSONObject? = null, val accounts: List<JSONObject> = emptyList(),
+    val accounts: List<JSONObject> = emptyList(),
     val adminOrigin: String = origin, val teamGoogleReviewURL: String? = null, val highlightMessageId: String = "",
-    val nativeBrowserClientId: String? = null, val adminScreen: JSONObject? = null,
-    val adminPage: String? = null) {
-    // Finance settings live under /admin but render from the Finance API, without a screen snapshot.
-    val usesAdminScreen get() = adminPage != null && address.startsWith("/admin/")
-    val waitingForAdmin get() = usesAdminScreen && adminScreen == null
+    val nativeBrowserClientId: String? = null, val intent: String? = null) {
+    // Finance settings live under /admin but render from the Finance API.
+    val isAdminPage: Boolean
+        get() {
+            val clean = address.substringBefore('?').substringBefore('#')
+            if (clean == "/admin/finance" || clean.startsWith("/admin/finance/")) return false
+            return clean == "/admin" || clean.startsWith("/admin/") ||
+                clean == "/settings" || clean.startsWith("/settings/")
+        }
 }
-internal class PageFailure(val code: String, val detail: JSONObject? = null) : IOException(code) {
+/** The route a grant describes. What the page was told after an earlier grant stays with it. */
+internal fun pageRoute(data: Map<String, String>, origin: String, revision: Int, previous: PageRoute?): PageRoute {
+    val path = data.getValue("path")
+    return PageRoute(data.getValue("owner"), path, data.getValue("teamId"), data.getValue("userId"),
+        data.getValue("organizationId"), revision, data.getValue("generation"), origin,
+        data["messageLinkEntry"].orEmpty(),
+        runCatching { JSONArray(data["teams"] ?: "[]").rows() }.getOrDefault(emptyList()),
+        previous?.accounts.orEmpty(), data["adminOrigin"] ?: origin, data["teamGoogleReviewURL"],
+        data["highlightMessageId"].orEmpty(), data["nativeBrowserClientId"], data["intent"])
+}
+/** The app's own session (modules/nessie-session). */
+interface PageSessionAuthority {
+    fun issued(bearer: String): Boolean
+    /** A newer bearer for the same person and team, or null. */
+    suspend fun renew(rejected: String): String?
+}
+object PageSessionSource {
+    @Volatile var authority: PageSessionAuthority? = null
+    internal fun of(bearer: String): PageSessionAuthority? = authority?.takeIf { it.issued(bearer) }
+}
+/** [settled] when the app's own session already answered a refused bearer, so it is not asked again. */
+internal class PageFailure(val code: String, val detail: JSONObject? = null, val settled: Boolean = false) :
+    IOException(code) {
     val details get() = detail?.optJSONObject("details")
 }
 internal data class PageReadMode(val cacheOnly: Boolean = false, val forceNetwork: Boolean = false) :
@@ -42,6 +68,8 @@ internal data class PageReadMode(val cacheOnly: Boolean = false, val forceNetwor
     companion object Key : CoroutineContext.Key<PageReadMode>
 }
 internal data class PageEvent(val name: String, val cursor: String, val data: String)
+
+internal const val UPLOAD_PROGRESS = "upload.progress"
 internal typealias PageRequest = suspend (Map<String, String>, ((PageEvent) -> Unit)?) -> String
 
 internal fun JSONObject.text(name: String) = opt(name) as? String ?: ""
@@ -99,8 +127,9 @@ internal class PageCopy private constructor(val locale: Locale, private val data
         private val token = Regex("""%%|%(?:(\d+)\$)?(?:lld|@)""")
         @Volatile private var last: PageCopy? = null
         @Volatile private var lastLaunch: PageCopy? = null
-        private fun languageTag(language: String?) =
-            language?.takeIf { it in setOf("en-GB", "en-US", "cs", "de", "es", "fr", "it") } ?: "en-GB"
+        /** The languages the apps speak, in the order of the web's list. */
+        val languages = listOf("en-GB", "en-US", "cs", "de", "fr", "it", "es")
+        private fun languageTag(language: String?) = language?.takeIf { it in languages } ?: "en-GB"
 
         // The first composition of a newly mounted owner can reuse already parsed
         // copy immediately. This lookup must never open the assets on the UI thread.
@@ -133,22 +162,39 @@ internal class RenewalWindow {
     }
 }
 
+/** A session for work that outlives the page it started on, until released or the sign-in or team ends. */
+internal class KeptPage(val session: PageSession, val release: () -> Unit)
+
 internal class PageSession(
     val route: PageRoute,
     val copy: PageCopy,
     val active: () -> Boolean,
     private val request: PageRequest,
+    private val keeper: (() -> KeptPage?)? = null,
     private val action: (String, String) -> Unit,
 ) {
+    fun keep(): KeptPage? = keeper?.invoke()
+
     val uri: Uri = Uri.parse(route.address)
     private val renewal = RenewalWindow()
     fun emit(name: String, value: String = "") {
         if (active()) action(name, value)
     }
+    /** This session with a say over where a page asks to go: true keeps the person where they are. */
+    fun intercepting(stays: (String) -> Boolean): PageSession =
+        PageSession(route, copy, active, request, keeper) { name, value ->
+            if (name != "navigate" || !stays(value)) action(name, value)
+        }
     fun open(path: String) {
         if (path.startsWith("/") && !path.startsWith("//") && path.none { it == '\\' || it.isISOControl() }) {
             emit("navigate", path)
         }
+    }
+    /** A web address in what somebody wrote: the app's own pages open here, any other in the browser. */
+    fun follow(url: String): Boolean {
+        if (cardExternalUrl(url) == null) return false
+        emit("follow", url)
+        return true
     }
 
     private suspend fun perform(
@@ -161,7 +207,7 @@ internal class PageSession(
             return result
         } catch (error: PageFailure) {
             if (!active()) throw CancellationException()
-            if (error.code == "HTTP_401" && renewal.acquire(System.nanoTime())) {
+            if (error.code == "HTTP_401" && !error.settled && renewal.acquire(System.nanoTime())) {
                 emit("renew", route.revision.toString())
             }
             throw error
@@ -169,10 +215,10 @@ internal class PageSession(
     }
 
     val cacheScope: String
-        get() = listOf(route.origin, route.user, route.organization, route.team).joinToString("|")
+        get() = ReadScopes.of(route)
 
     val allowsDeltaCache: Boolean
-        get() = !route.usesAdminScreen && !NativeDeltaHttp.isExcludedAddress(route.address)
+        get() = !route.isAdminPage && !NativeDeltaHttp.isExcludedAddress(route.address)
 
     fun cachedRecord(path: String, method: String = "GET", bodyJson: String? = null): NativeReadCache.Record? =
         if (allowsDeltaCache) NativeReadCache.shared.record(cacheScope, path, method, bodyJson) else null
@@ -195,8 +241,24 @@ internal class PageSession(
             NativeReadCache.shared.noteMutation(route.generation)
         }
         val wire = perform(options)
-        return withContext(Dispatchers.Default) { if (wire.isBlank()) JSONObject() else JSONObject(wire) }
+        return withContext(Dispatchers.Default) {
+            (if (wire.isBlank()) JSONObject() else JSONObject(wire)).also { AgentDisplayName.relabel(it, path, copy) }
+        }
     }
+
+    suspend fun pageConditional(path: String, ifNoneMatch: String?): JSONObject? {
+        val options = mutableMapOf("kind" to "json", "path" to path, "method" to "GET", "trackEtag" to "1")
+        if (!ifNoneMatch.isNullOrEmpty()) options["ifNoneMatch"] = ifNoneMatch
+        val wire = perform(options)
+        if (wire == NativeDeltaHttp.NOT_MODIFIED_SENTINEL) return null
+        return withContext(Dispatchers.Default) {
+            (if (wire.isBlank()) JSONObject() else JSONObject(wire)).also { AgentDisplayName.relabel(it, path, copy) }
+        }
+    }
+
+    /** A write the server applies only while the record is still at [revision]. Answers its `data`. */
+    suspend fun fenced(path: String, method: String, body: JSONObject, revision: Int): JSONObject =
+        exchange(path, method, body, ifMatch = "\"$revision\"").getJSONObject("data")
 
     suspend fun page(path: String, body: JSONObject? = null) =
         exchange(path, if (body == null) "GET" else "POST", body)
@@ -205,12 +267,16 @@ internal class PageSession(
     suspend fun upload(
         uri: String, name: String, mimeType: String, path: String = "/api/v1/knowledge/uploads", maxBytes: Long = Long.MAX_VALUE,
         method: String = "POST", fields: Map<String, String> = emptyMap(),
+        size: Long = -1, progress: ((Float) -> Unit)? = null,
     ): JSONObject {
         require(method == "POST" || method == "PUT")
         val options = mutableMapOf("kind" to "upload", "path" to path, "method" to method, "uri" to uri,
             "name" to name, "mimeType" to mimeType, "maxBytes" to maxBytes.toString())
         if (fields.isNotEmpty()) options["fields"] = JSONObject(fields).toString()
-        val wire = perform(options)
+        if (size > 0) options["size"] = size.toString()
+        val wire = if (progress == null) perform(options) else perform(options) { event ->
+            if (event.name == UPLOAD_PROGRESS) progress(event.data.toFloat())
+        }
         return JSONObject(wire).getJSONObject("data")
     }
     suspend fun download(path: String, name: String, maxBytes: Long = Long.MAX_VALUE) =
@@ -243,9 +309,18 @@ internal class PageSession(
         JSONObject(result).opt("value") ?: throw PageFailure("RENDER_FAILED")
     }
 
-    suspend fun inboxActivity(signal: (String) -> Unit) {
-        perform(mapOf("kind" to "inboxActivity", "path" to "/api/v1/messaging/activity", "method" to "GET")) {
-            if (active()) signal(it.name)
+    /** The person's activity, and one [dashboard]'s while it is on screen. */
+    suspend fun inboxActivity(dashboard: String? = null, signal: (String) -> Unit) {
+        val options = mapOf("kind" to "inboxActivity", "path" to "/api/v1/messaging/activity", "method" to "GET")
+        perform(if (dashboard == null) options else options + ("dashboard" to dashboard)) {
+            if (active() && it.name != SESSION_CHANGED) signal(it.name)
+        }
+    }
+
+    /** A cloud browser's frames until the socket ends. A gesture goes out through [BrowserCanvasSockets]. */
+    suspend fun browserCanvas(path: String, event: (String, String) -> Unit) {
+        perform(mapOf("kind" to "browserCanvas", "path" to path, "method" to "GET")) {
+            if (active()) event(it.name, it.data)
         }
     }
 

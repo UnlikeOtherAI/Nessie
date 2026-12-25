@@ -69,7 +69,8 @@
     "after": [
       "La disposició es desa al final de cada arrossegament o canvi de mida: la línia sota el títol diu <strong>Es desa…</strong>, i després <strong>Desat</strong>. <strong>Fet</strong> només surt de l'edició, de manera que no hi ha res per desar ni descartar. Si algú altre ha canviat el quadre mentre l'ordenaves, la línia diu <strong>Actualitzat per una altra persona just ara</strong> i el quadre es recarrega amb el seu canvi.",
       "Un quadre manté una disposició independent per a pantalles amples, mitjanes i de mida de telèfon. Ordenes la que estàs mirant.",
-      "Un quadre obert al costat d'una conversa s'ordena de la mateixa manera, amb <strong>Edita la disposició</strong> i <strong>Fet</strong>."
+      "Un quadre obert al costat d'una conversa s'ordena de la mateixa manera, amb <strong>Edita la disposició</strong> i <strong>Fet</strong>.",
+      "Les aplicacions per a telèfon i tauleta també permeten organitzar un tauler: tria <strong>Edita</strong> al menú de dalt a la dreta i arrossega un giny per la nansa o fes servir les opcions de moviment i mida del seu menú. El telèfon mostra una sola columna, on canvies l’ordre i l’alçada dels ginys; en una pantalla més ampla també pots canviar-ne l’amplada i posar-los de costat."
     ]
   },
   "addWidget": {
@@ -86,7 +87,7 @@
       "Tria <strong>Afegeix un giny</strong>. El giny apareix a la part inferior del quadre; arrossega'l on pertoqui."
     ],
     "after": [
-      "El panell afegeix un giny en la seva forma més senzilla i utilitza fonts que ja existeixen. Per connectar una font nova, per canviar o treure un giny, o per afegir una comparació amb un període anterior, una línia de tendència en una targeta, columnes en lloc d'una línia, o distintius d'estat en una taula, demana-ho al Dissenyador de quadres de comandament."
+      "El panell afegeix un giny en la seva forma més senzilla i utilitza fonts que ja existeixen. Per connectar una font nova, per canviar o treure un giny, o per afegir una comparació amb un període anterior, una línia de tendència en una targeta, columnes en lloc d'una línia, o distintius d'estat en una taula, demana-ho al Dissenyador de quadres de comandament. A les aplicacions per a telèfon i tauleta també pots canviar o treure un giny directament: mentre edites el tauler, tria <strong>Edita</strong> o <strong>Treu</strong> al menú del giny."
     ]
   },
   "upToDate": {
@@ -156,7 +157,7 @@
   "versions": {
     "title": "Comprova què ha canviat en un tauler",
     "steps": [
-      "Obre el tauler i tria <strong>Historial</strong>.",
+      "Obre el tauler i tria <strong>Historial</strong>. A les aplicacions per a telèfon i tauleta, tria <strong>Versions</strong> al menú de dalt a la dreta.",
       "A <strong>Versions</strong>, comprova quan ha canviat el tauler, què ha canviat i si el canvi l’ha fet un agent."
     ],
     "after": [

@@ -3,7 +3,9 @@ package works.nessie.chat
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.runtime.*
@@ -39,6 +41,8 @@ internal fun FamilyListPage(session: PageSession, boardId: String) {
     var confirmClear by remember { mutableStateOf(false) }
     var listError by remember { mutableStateOf<String?>(null) }
     var photoState by remember { mutableStateOf(FamilyPhotoState.Idle) }
+    /** Said instead of the usual line when the camera, not the sending, was the problem. */
+    var cameraProblem by remember { mutableStateOf<String?>(null) }
     val loaded = (state.phase as? NessieLoadPhase.Loaded)?.value
     val shopping = loaded?.list?.kind == FamilyListKind.Shopping
     LaunchedEffect(state, LocalGrantRevision.current) { state.load() }
@@ -46,13 +50,28 @@ internal fun FamilyListPage(session: PageSession, boardId: String) {
         scope.launch { state.load() }
     }
 
-    val photos = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        val list = loaded?.list
-        if (uri != null && list != null) scope.launch {
+    /** Sends a photo of what is running out to whoever keeps the list, and opens the chat it lands in. */
+    fun sendPhoto(list: FamilyList, send: suspend () -> String?) {
+        cameraProblem = null
+        scope.launch {
             photoState = FamilyPhotoState.Sending
-            val channel = session.familyPhotoToList(context, uri, list)
+            val channel = send()
             photoState = if (channel == null) FamilyPhotoState.Failed else FamilyPhotoState.Idle
             if (channel != null) session.open(FamilyPaths.conversation(channel))
+        }
+    }
+    val photos = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        val list = loaded?.list
+        if (uri != null && list != null) sendPhoto(list) { session.familyPhotoToList(context, uri, list) }
+    }
+    // The camera, beside the library: the two ways the web's one file control offers.
+    val camera = rememberCameraShot { outcome ->
+        val list = loaded?.list
+        when {
+            outcome == CameraOutcome.Refused -> cameraProblem = session.fam("native.camera.denied")
+            outcome is CameraOutcome.Taken && list != null -> sendPhoto(list) {
+                outcome.photo.use { session.familyPhotoToList(context, it.uri, list) }
+            }
         }
     }
 
@@ -119,19 +138,34 @@ internal fun FamilyListPage(session: PageSession, boardId: String) {
                     FamilyListKind.ToDo -> "lists.add.placeholderToDo"
                     FamilyListKind.Other -> "lists.add.placeholder"
                 }),
-                busy = state.adding, add = ::add,
+                // The field stays ready while an add is on its way, as on the web: the state sends them in turn.
+                busy = false, add = ::add,
             )
             // Shopping also takes a photo of what is running out.
             if (shopping) NessiePageMargin {
                 val sending = photoState == FamilyPhotoState.Sending
-                NessieButton(
-                    session.fam(if (sending) "lists.photo.sending" else "lists.photo.button"),
-                    onClick = { photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-                    icon = NessieIconName.Camera, variant = NessieButtonVariant.Plain,
-                    size = NessieButtonSize.Compact, isLoading = sending, enabled = !sending,
-                )
+                NessieButtonRow {
+                    NessieButton(
+                        session.fam(if (sending) "lists.photo.sending" else "lists.photo.button"),
+                        onClick = {
+                            photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                        },
+                        icon = NessieIconName.Image, variant = NessieButtonVariant.Plain,
+                        size = NessieButtonSize.Compact, isLoading = sending, enabled = !sending,
+                    )
+                    if (camera != null) NessieButton(
+                        session.fam("native.camera.take"), onClick = camera,
+                        icon = NessieIconName.Camera, variant = NessieButtonVariant.Plain,
+                        size = NessieButtonSize.Compact, enabled = !sending,
+                    )
+                }
             }
-            if (photoState == FamilyPhotoState.Failed) FamilyRefusalLine(session.fam("lists.photo.failed"))
+            val refused = cameraProblem
+            if (refused != null) {
+                FamilyRefusalLine(refused)
+            } else if (photoState == FamilyPhotoState.Failed) {
+                FamilyRefusalLine(session.fam("lists.photo.failed"))
+            }
             state.refusal?.let { FamilyRefusalLine(it) }
             listError?.let { FamilyRefusalLine(it) }
             val row: @Composable (FamilyListItem) -> Unit = { item ->
@@ -225,33 +259,47 @@ internal fun FamilyListPage(session: PageSession, boardId: String) {
  * stays ready for the next item.
  */
 @Composable
-private fun FamilyAddItemField(
+internal fun FamilyAddItemField(
     session: PageSession, text: String, onChange: (String) -> Unit, placeholder: String, busy: Boolean,
     add: () -> Unit,
 ) {
+    // What was said is written after what the field holds, as on the web.
+    val mic = rememberDictationControl(session) { words -> onChange(familyDictated(text, words).take(500)) }
     NessieRowLayout(
         leading = { NessieIcon(NessieIconName.Plus, color = NessieColorRole.InkSubtle) },
         trailing = {
-            NessieIconButton(
-                NessieIconName.ArrowUp, session.fam("lists.add.label"), add,
-                variant = NessieIconButtonVariant.Filled, size = NessieButtonSize.Compact,
-                enabled = !busy && text.isNotBlank(),
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                FamilyMicrophone(mic)
+                NessieIconButton(
+                    NessieIconName.ArrowUp, session.fam("lists.add.label"), add,
+                    variant = NessieIconButtonVariant.Filled, size = NessieButtonSize.Compact,
+                    enabled = !busy && text.isNotBlank(),
+                )
+            }
         },
     ) {
         NessieTextField(text, onChange, placeholder, onSubmit = add)
     }
+    mic?.let { NessiePageMargin { DictationFeedback(it, session.copy) } }
 }
 
 /** One item: the tick is its own target, and the rest of the row opens the item. */
 @Composable
-private fun FamilyListItemRow(
+internal fun FamilyListItemRow(
     session: PageSession, item: FamilyListItem, person: FamilyPerson?, onToggle: () -> Unit, onOpen: () -> Unit,
 ) {
     val title = item.title.ifEmpty { session.fam("lists.untitled") }
     val day = remember(item.task, session.copy) { session.familyDayLine(item.task, Date()) }
     val trailing: (@Composable () -> Unit)? =
-        if (person == null) null else ({ NessieAvatar(person.name, size = NessieAvatarSize.Sm) })
+        if (person == null) null else ({
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(NessieSpace.s4),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                FamilyColourDots(listOf(person.colour))
+                NessieAvatar(person.name, size = NessieAvatarSize.Sm)
+            }
+        })
     NessieRowLayout(
         leading = {
             NessiePressable(
@@ -274,10 +322,22 @@ private fun FamilyListItemRow(
                     title, Modifier.clearAndSetSemantics { },
                     color = if (item.ticked) NessieColorRole.InkSubtle else NessieColorRole.Ink,
                 )
-                if (day != null && !item.ticked) {
-                    NessieText(
-                        day.first, role = NessieTextRole.Footnote,
-                        color = if (day.second) NessieColorRole.DangerText else NessieColorRole.InkMuted,
+                val hasPhoto = item.task.optInt("attachmentCount") > 0
+                if (day != null || hasPhoto) Row(
+                    horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (day != null) {
+                        // A ticked item keeps its day, quietly said, as on the web; only an open one says it is late.
+                        val late = !item.ticked && day.second
+                        NessieText(
+                            day.first, role = NessieTextRole.Footnote,
+                            color = if (late) NessieColorRole.DangerText else NessieColorRole.InkMuted,
+                        )
+                    }
+                    if (hasPhoto) NessieIcon(
+                        NessieIconName.Image, size = NessieIconSize.Sm, color = NessieColorRole.InkMuted,
+                        label = session.fam("lists.item.hasPhoto"),
                     )
                 }
             }

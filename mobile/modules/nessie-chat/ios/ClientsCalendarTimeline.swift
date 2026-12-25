@@ -18,13 +18,14 @@ struct ClientsCalendarTimeline: View {
             range.contains(value) else { return nil }
       return NessieCalendarTick(position(value, in: range), value.formatted(date: .omitted, time: .shortened))
     }
-    let working = ClientsCalendarClock.working(hours, within: range).map { span($0, in: range) }
+    // Shading means outside working hours, so a row without hours has none.
+    let working = hours == .null ? [NessieCalendarSpan(0, 1)]
+      : ClientsCalendarClock.working(hours, within: range).map { span($0, in: range) }
     let eventBlocks = events.compactMap { event -> NessieCalendarBlock? in
       guard let interval = ClientsCalendarClock.range(event), interval.overlaps(range) else { return nil }
       let title = ClientsCalendarDay.title(event)
-      let tone: NessieTone = event["away"].yes ? .warning : event["free"].yes ? .success : .info
       let action: (() -> Void)? = openEvent.map { open in { open(event) } }
-      return block(interval, in: range, title: title, tone: tone, action: action)
+      return block(interval, in: range, title: title, tone: ClientsCalendarLegend.tone(event), action: action)
     }
     let awayBlocks = away.compactMap { event -> NessieCalendarBlock? in
       guard let interval = ClientsCalendarClock.range(event), interval.overlaps(range) else { return nil }

@@ -16,8 +16,15 @@ export type TeamSectionPolicy = {
 export const allowedTeamSections = ({ defaults, overrides }: TeamSectionPolicy) =>
   configurableTeamSections.filter(section => overrides[section] ?? defaults.includes(section))
 
+/** Nessie Family's own tabs (`admin/src/navigation/family-sections.json`), which a person orders the same way. */
+export const FamilyNavigationIdSchema = z.enum([
+  'family-home', 'family-chat', 'family-lists', 'family-calendar', 'family-notes', 'family-helpers', 'family-safe',
+  'family-parents', 'family-me', 'family-help',
+])
+
 export const NavigationEntryIdSchema = z.union([
   NavigationSectionIdSchema,
+  FamilyNavigationIdSchema,
   z.string().regex(/^project:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i),
 ])
 export const NavigationOrderSchema = z.array(NavigationEntryIdSchema).max(80)

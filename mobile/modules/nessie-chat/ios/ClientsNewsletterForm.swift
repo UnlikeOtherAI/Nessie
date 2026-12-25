@@ -12,7 +12,11 @@ struct NewsletterForm: View {
   var body: some View {
     List {
       if form["blocked"] != .null { Text(newsletterText("forms.blocked." + form["blocked"].text)) }
-      else { Text(newsletterText("forms.status.open")) }
+      else {
+        Text(newsletterText("forms.status.open"))
+        Text(newsletterText("forms.standing", ["added": form["counts"]["added"].count.formatted(),
+          "pending": form["counts"]["pending"].count.formatted()]))
+      }
       if form["installation"] != .null {
         Text(newsletterText("forms.installation.live", ["site":form["installation"]["origins"].items.map(\.text).joined(separator: ", "),
                                                         "when":newsletterDate(form["installation"]["lastSeenAt"].text)]))
@@ -24,7 +28,10 @@ struct NewsletterForm: View {
       default:
         setup
         if let rendered {
-          Section(newsletterText("forms.preview.title")) { ClientsOfflinePreview(html: rendered.preview).frame(height: 320) }
+          Section(newsletterText("forms.preview.title")) {
+            ClientsFormsPreview(html: rendered.preview, words: { newsletterText($0) })
+            Text(newsletterText("forms.preview.note")).font(.footnote).foregroundStyle(.secondary)
+          }
         } else if !renderError.isEmpty { Text(renderError) }
       }
       if let admin = store.api.adminOrigin,
@@ -50,7 +57,7 @@ struct NewsletterForm: View {
           ? .object(["siteKey":challenge["siteKey"],"provider":challenge["provider"]]) : .null
         rendered = try ClientsOfflineRenderer.form("signup", .object(publicFields), store.api.endpoint, admin)
         renderError = ""
-      } catch { rendered = nil; renderError = error.localizedDescription }
+      } catch { rendered = nil; renderError = newsletterRefusal(error, newsletterText("native.failed")) }
     }
     .confirmationDialog(newsletterText("forms.delete.title", ["name":form.label]), isPresented: $deleting, titleVisibility: .visible) {
       Button(newsletterText("actions.delete"), role: .destructive) {
@@ -62,15 +69,38 @@ struct NewsletterForm: View {
     } message: { Text(newsletterText("forms.delete.body")) }
   }
   @ViewBuilder private var publication: some View {
+    let blocked = form["blocked"].text
+    if !blocked.isEmpty {
+      Section {
+        Text(newsletterText("forms.embed.blocked", ["reason": newsletterText("forms.blocked." + blocked)]))
+        Button(newsletterText("forms.embed.blockedLink")) { store.open(store.location.setting("tab", "form")) }
+      }
+    }
     if let rendered {
       Section(newsletterText("forms.embed.code.title")) {
+        Text(newsletterText("forms.embed.code.help"))
+        Text(newsletterText("forms.embed.code." + (form["style"].text == "unstyled" ? "unstyled" : "styled")))
+          .font(.footnote).foregroundStyle(.secondary)
         ScrollView(.horizontal) { Text(rendered.embedCode).font(.caption.monospaced()).textSelection(.enabled) }.frame(maxHeight: 160)
         Button(newsletterText("forms.embed.copyCode")) { UIPasteboard.general.string = rendered.embedCode }
       }
-      if let url = URL(string: rendered.pageURL) { ShareLink(item: url) { Text(newsletterText("forms.embed.link.title")) } }
+      if let url = URL(string: rendered.pageURL) {
+        Section(newsletterText("forms.embed.link.title")) {
+          Text(newsletterText("forms.embed.link.help")).font(.footnote).foregroundStyle(.secondary)
+          ShareLink(item: url) { Text(url.absoluteString) }
+        }
+      }
       Section(newsletterText("forms.embed.assistant.title")) {
         DisclosureGroup(newsletterText("forms.embed.assistant.show")) { Text(rendered.assistantBrief).textSelection(.enabled) }
         Button(newsletterText("forms.embed.assistant.copy")) { UIPasteboard.general.string = rendered.assistantBrief }
+      }
+      Section(newsletterText("forms.embed.flow.title")) {
+        let mailbox = form["sender"]["address"].text
+        Text(newsletterText("forms.embed.flow.help")).font(.footnote).foregroundStyle(.secondary)
+        Text(newsletterText("forms.embed.flow.step1"))
+        Text(newsletterText("forms.embed.flow.step2",
+          ["sender": mailbox.isEmpty ? newsletterText("forms.embed.flow.noSender") : mailbox]))
+        Text(newsletterText("forms.embed.flow.step3", ["list": newsletterText("forms.embed.flow.theList")]))
       }
     } else { Text(renderError.isEmpty ? newsletterText("forms.loadFailedOne") : renderError) }
   }
@@ -80,7 +110,8 @@ struct NewsletterForm: View {
       NewsletterChoices(title: "forms.setup.list.title", value: form["listId"].text,
         options: store.rows("lists").map { ($0.id,$0.label) }) { store.change("listId",$0) }
       NewsletterChoices(title: "forms.setup.sender.title", value: form["sender"]["connectionId"].text,
-        options: [("",newsletterText("forms.setup.sender.choose"))] + store.rows("senders").map { ($0["connectionId"].text,$0["address"].text) }) {
+        options: [("",newsletterText("forms.setup.sender.choose"))]
+          + store.rows("senders").map { ($0["connectionId"].text,clientsSenderLabel($0)) }) {
           store.change("senderConnectionId",newsletterNullable($0))
         }
       if store.rows("senders").isEmpty { Button(newsletterText("forms.setup.sender.connect")) { store.open("/admin/email-addresses") } }
@@ -102,6 +133,8 @@ struct NewsletterForm: View {
     }
     NewsletterChoices(title: "forms.setup.look.style", value: form["style"].text,
       options: ["classic","horizontal","unstyled"].map { ($0,newsletterText("forms.setup.look.styles." + $0 + ".label")) }) { store.change("style",$0) }
+    Text(newsletterText("forms.setup.look.styles." + form["style"].text + ".help"))
+      .font(.footnote).foregroundStyle(.secondary)
     NewsletterField(key: "forms.setup.after.url", initial: form["redirectUrl"].text, limit: 2000) {
       store.change("redirectUrl",newsletterNullable($0))
     }

@@ -8,12 +8,34 @@ import works.nessie.ui.NessieRichRun
 internal val newsletterParagraphs = NessieParagraphFormat(
     decode = { html -> newsletterLines(parseEmail(html, links = true, canCompose = true)) },
     encode = ::newsletterHtml,
+    completeLink = ::newsletterLinkAddress,
 )
 
 internal fun newsletterLines(blocks: List<EmailBlock>) = blocks.map { block ->
     val runs = block.runs
     val blank = runs.size == 1 && runs.first().text == "\n"
     NessieParagraph(if (blank) emptyList() else runs, block.alignment)
+}
+
+private val whole = Regex("""^(https?://|mailto:|tel:)\S+$""", RegexOption.IGNORE_CASE)
+private val scheme = Regex("""^[a-z][a-z0-9+.-]*:""", RegexOption.IGNORE_CASE)
+private val mailbox = Regex("""^[^@/]+@[^@/]+\.[^@/]+$""")
+private val host = Regex("""^[^/]+\.[^/]+""")
+
+/**
+ * What a person types is rarely the whole address: "acme.com" is a web address they did not finish
+ * and "hello@acme.com" a mail one. Any other scheme is refused, not completed. The web's rule.
+ */
+internal fun newsletterLinkAddress(typed: String): String? {
+    val value = typed.trim()
+    return when {
+        value.isEmpty() || value.any(Char::isWhitespace) -> null
+        whole.matches(value) -> value
+        scheme.containsMatchIn(value) -> null
+        mailbox.matches(value) -> "mailto:$value"
+        host.containsMatchIn(value) -> "https://$value"
+        else -> null
+    }
 }
 
 private val listPrefix = Regex("""^(?:• |❯ |\d+\. )""")
@@ -28,7 +50,7 @@ private fun NessieRichRun.markup(skip: Int): String {
     if (italic) part = "<em>$part</em>"
     if (underline) part = "<u>$part</u>"
     if (strike) part = "<s>$part</s>"
-    val link = target?.let { mailReadingTarget(it, true) }
+    val link = target?.let(::newsletterLinkAddress)
     if (link != null) part = "<a href=\"${link.escaped()}\">$part</a>"
     return part
 }

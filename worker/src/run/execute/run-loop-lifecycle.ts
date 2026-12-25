@@ -6,6 +6,7 @@ import { ContextDurabilityError } from './context-state-store.js'
 import { DEFAULT_TIME_ZONE, parseAgentId, parseRunId, type RunExecuteJobPayload } from '@nessie/schemas'
 import type { AgenticLoopInput } from '../agentic-loop-types.js'
 import { runContextCompaction } from '../context-compaction.js'
+import { isDesignerRun } from './design-turn.js'
 import { reviewFollowUp, type CompletionReviewOptions } from '../follow-up-review.js'
 import { summarizeToolInput } from '../tool-util.js'
 import { persistCurrentRunBasis, runReplyIsRestricted } from './agent-message.js'
@@ -77,6 +78,10 @@ export const createRunLoopLifecycle = (
         return { needsFollowUp: false, reason: 'The Goal owner settled this work turn.', invocations: [] }
       }
       if (context.run.delegationAwaitingResults) return { needsFollowUp: false, reason: 'Waiting for delegated results.', invocations: [] }
+      // A design is watched while it is written: the person has already seen what was saved.
+      if (isDesignerRun(context) && deps.pageDrafts?.hasSaved() && !context.supervision) {
+        return { needsFollowUp: false, reason: 'The design was saved in front of the person.', invocations: [] }
+      }
       await input.thinkingRecorder.appendStatus('checking_completion')
       const { tools, ...reviewOptions } = options ?? {}
       // A local host still holds the main call's prefix, so the review continues

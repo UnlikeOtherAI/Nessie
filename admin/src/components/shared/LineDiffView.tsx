@@ -1,4 +1,4 @@
-import type { DiffLine } from './line-diff'
+import type { DiffLine } from '../../lib/line-diff'
 
 const LINE_CLASS: Record<DiffLine['kind'], string> = {
   added: 'bg-[color:var(--success-soft)] text-[color:var(--tx)]',

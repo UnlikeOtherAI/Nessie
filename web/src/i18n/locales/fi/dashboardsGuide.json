@@ -69,7 +69,8 @@
     "after": [
       "Asettelu tallentuu jokaisen vedon tai koon muutoksen lopussa: otsikon alla oleva rivi kertoo <strong>Tallennetaan…</strong>, sitten <strong>Tallennettu</strong>. <strong>Valmis</strong> vain poistuu muokkaamisesta, joten tallennettavaa tai hylättävää ei ole. Jos joku muu muutti kojelautaa, kun järjestit sitä, rivi kertoo <strong>Joku muu päivitti juuri nyt</strong> ja kojelauta latautuu uudelleen hänen muutoksensa kanssa.",
       "Kojelauta säilyttää erillisen asettelun leveille, keskikokoisille ja puhelimen leveyden näytöille. Järjestät sen, jota katsot.",
-      "Keskustelun viereen avattu kojelauta järjestetään samalla tavalla, <strong>Muokkaa asettelua</strong> ja <strong>Valmis</strong> -painikkeilla."
+      "Keskustelun viereen avattu kojelauta järjestetään samalla tavalla, <strong>Muokkaa asettelua</strong> ja <strong>Valmis</strong> -painikkeilla.",
+      "Voit järjestää koontinäytön myös puhelin- ja tablettisovelluksissa: valitse oikean yläkulman valikosta <strong>Muokkaa</strong> ja vedä widgetiä sen kahvasta tai käytä sen valikon siirto- ja kokovalintoja. Puhelin näyttää yhden sarakkeen, jossa muutat widgetien järjestystä ja korkeutta; leveämmällä näytöllä voit muuttaa myös niiden leveyttä ja sijoittaa ne vierekkäin."
     ]
   },
   "addWidget": {
@@ -86,7 +87,7 @@
       "Valitse <strong>Lisää widget</strong>. Widget ilmestyy kojelaudan alareunaan; vedä se paikkaansa."
     ],
     "after": [
-      "Paneeli lisää widgetin yksinkertaisimmassa muodossaan ja käyttää jo olemassa olevia lähteitä. Uuden lähteen yhdistämiseen, widgetin muuttamiseen tai poistamiseen tai vertailun lisäämiseen aiempaan jaksoon, kortin trendiviivaan, pylväisiin viivan sijaan tai taulukon tilamerkkeihin, pyydä Dashboard Designeriltä."
+      "Paneeli lisää widgetin yksinkertaisimmassa muodossaan ja käyttää jo olemassa olevia lähteitä. Uuden lähteen yhdistämiseen, widgetin muuttamiseen tai poistamiseen tai vertailun lisäämiseen aiempaan jaksoon, kortin trendiviivaan, pylväisiin viivan sijaan tai taulukon tilamerkkeihin, pyydä Dashboard Designeriltä. Puhelin- ja tablettisovelluksissa voit myös itse muuttaa widgetiä tai poistaa sen: valitse koontinäyttöä muokatessasi widgetin valikosta <strong>Muokkaa</strong> tai <strong>Poista</strong>."
     ]
   },
   "upToDate": {
@@ -156,7 +157,7 @@
   "versions": {
     "title": "Tarkista, mikä muuttui kojelaudalta",
     "steps": [
-      "Avaa hallintapaneeli ja valitse <strong>Historia</strong>.",
+      "Avaa hallintapaneeli ja valitse <strong>Historia</strong>. Puhelin- ja tablettisovelluksissa valitse <strong>Versiot</strong> oikean yläkulman valikosta.",
       "Tarkista <strong>Versiot</strong>-kohdasta, milloin hallintapaneeli muuttui, mikä muuttui ja onko agentti tehnyt muutoksen."
     ],
     "after": [

@@ -48,7 +48,7 @@
   "designPreview": {
     "title": "Choisir ses couleurs et ses polices",
     "text": [
-      "Un modèle ouvert montre ses associations de polices en une rangée au-dessus de l’e-mail et ses palettes de couleurs en une colonne de points à droite. Appuyez sur l’une d’elles pour voir l’e-mail changer. <strong>Images</strong> change le secteur et, sur un grand écran, <strong>Ordinateur</strong> et <strong>Téléphone</strong> montrent l’e-mail dans l’une ou l’autre largeur. <strong>Tous les modèles</strong> revient à la liste."
+      "Un modèle ouvert montre ses associations de polices en une rangée au-dessus de l’e-mail et ses palettes de couleurs en une colonne de points à droite. Appuyez sur l’une d’elles pour voir l’e-mail changer. <strong>Images</strong> change le secteur et, sur un grand écran, <strong>Ordinateur</strong> et <strong>Téléphone</strong> montrent l’e-mail dans l’une ou l’autre largeur. <strong>Tous les modèles</strong> revient à la liste. Dans les applications pour iPhone, iPad et Android, choisissez plutôt dans les listes <strong>Couleurs</strong> et <strong>Polices</strong> au-dessus de l’e-mail."
     ],
     "figure": {
       "alt": "Un modèle de newsletter ouvert en grand, avec quatre associations de polices au-dessus, six points de couleur sur son bord droit et un bouton Utiliser ce modèle.",
@@ -94,8 +94,8 @@
     "text": [
       "L’éditeur compte 31 blocs répartis en six groupes. Faites glisser un bloc dans l’e-mail, ou appuyez dessus pour l’ajouter après le bloc sélectionné. Sélectionnez un bloc dans l’e-mail pour modifier son texte et ses réglages.",
       "Dans un bloc de texte, sélectionnez les mots puis utilisez la barre d’outils pour les mettre en forme ou ajouter un lien.",
-      "Sur téléphone, faites défiler l’aperçu pour ordinateur horizontalement pour voir toute la largeur du message.",
-      "Sur Android, si l’enregistrement automatique échoue après avoir appuyé sur Retour, vous pouvez réessayer, ignorer les modifications ou poursuivre la rédaction.",
+      "Dans le navigateur d’un téléphone, balayez l’aperçu pour ordinateur vers le côté pour voir toute la largeur de l’e-mail. Dans les applications pour iPhone, iPad et Android, <strong>Ordinateur</strong> affiche toute la largeur, réduite pour tenir à l’écran.",
+      "Dans les applications pour iPhone, iPad et Android, vous modifiez directement l’e-mail. Touchez un bloc pour le sélectionner, et écrivez dans les titres, le texte et les boutons là où ils se trouvent. Le signe plus au-dessus ou au-dessous d’un bloc sélectionné en ajoute un à cet endroit. Maintenez le doigt sur un bloc et faites-le glisser pour le déplacer, ou utilisez la barre en bas de l’écran : <strong>Annuler</strong>, <strong>Rétablir</strong>, <strong>Monter</strong>, <strong>Descendre</strong> et <strong>Modifier</strong> pour les réglages du bloc. Le menu de la barre duplique ou supprime le bloc, et le déplace dans la carte, les colonnes ou le bandeau voisin. <strong>Plan</strong> présente la liste de tous les blocs ; touchez-en un pour ouvrir ses réglages.",
       "Si une autre personne a modifié le brouillon, chargez la version la plus récente. Confirmez uniquement si vous souhaitez abandonner vos modifications non enregistrées.",
       "Si votre équipe n’a pas encore choisi de dossier d’images, ouvrez les paramètres de la newsletter depuis l’éditeur pour en choisir un."
     ],
@@ -178,7 +178,7 @@
       "Rendez-vous dans <strong>Newsletter</strong> › <strong>Formulaires d’inscription</strong> et appuyez sur <strong>Nouveau formulaire d’inscription</strong>.",
       "Choisissez la liste que rejoignent les personnes sous <strong>Les personnes rejoignent</strong> — ou laissez le formulaire avoir sa propre nouvelle liste — ainsi que la <strong>Langue</strong>. Appuyez sur <strong>Créer le formulaire</strong>.",
       "Dans l’onglet <strong>Formulaire</strong>, rédigez ce que dit le formulaire, ajoutez un champ prénom ou nom si vous le souhaitez, choisissez un <strong>Aspect</strong>, et sélectionnez la boîte d’où provient l’e-mail de confirmation.",
-      "Dans <strong>Ajouter à votre site</strong>, appuyez sur <strong>Copier le code</strong> et collez-le dans votre site web, ou partagez le <strong>Lien vers le formulaire</strong> que Nessie héberge. Sur Android, vous pouvez aussi partager le lien publié depuis cet écran."
+      "Dans <strong>Ajouter à votre site</strong>, appuyez sur <strong>Copier le code</strong> et collez-le dans votre site web, ou partagez le <strong>Lien vers le formulaire</strong> que Nessie héberge."
     ],
     "after": [
       "Chaque inscription est confirmée par e-mail avant d’être prise en compte, de sorte que personne ne peut être ajouté par quelqu’un qui tape son adresse à sa place. L’onglet <strong>Inscriptions</strong> affiche chacune d’elles, signale les adresses jetables ou suspectes, et peut renvoyer la confirmation.",

@@ -1,8 +1,9 @@
 import { projectInTeamWhere, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 import type { AuthorizedActionContext, DevMachine } from '@nessie/schemas'
-import { liveDevThreadStates, ticketWorkSessionOriginsOf, verifiedDevEnvironmentMachine } from '@nessie/executor-manage'
+import { liveDevThreadStates, ticketWorkSessionOriginsOf, verifiedDevEnvironmentMachines } from '@nessie/executor-manage'
+import { projectTaskVisibilityWhere } from '@nessie/team-admin'
 import type { RouteDeps } from './types.js'
-import { getTask } from '../services/tasks.js'
+import { preloadTaskReadability, taskViewerOf } from '../services/tasks.js'
 import { readExecutorPersonNames } from './executor-person-displays.js'
 
 type Stamp = { kind: 'agent' | 'person'; id: string }
@@ -30,47 +31,96 @@ export const devPauseNames = async (deps: RouteDeps, actor: AuthorizedActionCont
 }
 
 export const hydrateDevMachines = async (deps: RouteDeps, actor: AuthorizedActionContext, machines: DevMachine[]) => {
-  const names = await devPauseNames(deps, actor, machines.filter(machine => machine.pause).map(machine => machine.id))
+  const teamId = selectedTeamIdOf(actor.tenant)
   const ids = machines.flatMap(machine => machine.work.map(row => row.sessionId))
-  const work = ids.length ? await deps.prisma.agentTicketWork.findMany({ where: {
-    organizationId: actor.tenant.organizationId, sessionIds: { hasSome: ids },
-    project: { is: projectInTeamWhere(selectedTeamIdOf(actor.tenant), teamViewerOf(actor)) },
-  }, select: { sessionIds: true, sessionOrigins: true, taskId: true,
-    task: { select: { externalLink: { select: { externalKey: true } } } } } }) : []
   const eligibleMachines = machines.filter(m => m.viewer.owns || m.settings.kind === 'team')
-  const registrations = eligibleMachines.length ? await deps.prisma.devEnvironment.findMany({ where: {
-    organizationId: actor.tenant.organizationId, teamId: selectedTeamIdOf(actor.tenant), instanceId: { not: null },
-    machineId: { in: eligibleMachines.map(m => m.id) } } }) : []
-  const verified = await Promise.all(registrations.map(async env => env.instanceId && env.machineId
-    && await verifiedDevEnvironmentMachine(deps.prisma, env, env.instanceId, env.machineId) ? env : null))
-  const environments = verified.filter(env => env !== null)
+  const [names, work, registrations] = await Promise.all([
+    devPauseNames(deps, actor, machines.filter(machine => machine.pause).map(machine => machine.id)),
+    ids.length ? deps.prisma.agentTicketWork.findMany({ where: {
+      organizationId: actor.tenant.organizationId, sessionIds: { hasSome: ids },
+      project: { is: projectInTeamWhere(teamId, teamViewerOf(actor)) },
+    }, select: { sessionIds: true, sessionOrigins: true, taskId: true,
+      task: { select: { externalLink: { select: { externalKey: true } } } } } }) : [],
+    eligibleMachines.length ? deps.prisma.devEnvironment.findMany({ where: {
+      organizationId: actor.tenant.organizationId, teamId, instanceId: { not: null },
+      machineId: { in: eligibleMachines.map(m => m.id) } } }) : [],
+  ])
+  const verifyItems = registrations.flatMap(env => env.instanceId && env.machineId
+    ? [{ instanceId: env.instanceId, expectedId: env.machineId }] : [])
+  const verifiedMap = await verifiedDevEnvironmentMachines(
+    deps.prisma, { organizationId: actor.tenant.organizationId, teamId }, verifyItems)
+  const environments = registrations.filter(env => env.instanceId && env.machineId
+    && verifiedMap.get(env.instanceId) === env.machineId)
   const links = environments.length ? await deps.prisma.devThreadLink.findMany({ where: {
-    organizationId: actor.tenant.organizationId, teamId: selectedTeamIdOf(actor.tenant),
+    organizationId: actor.tenant.organizationId, teamId,
     environmentId: { in: environments.map(e => e.id) }, state: { in: [...liveDevThreadStates] },
   }, orderBy: { id: 'asc' } }) : []
-  const visibility = work.length || links.length ? await deps.taskVisibilityFor(actor) : undefined
+  const taskIds = new Set<string>()
+  const workBySession = new Map<string, (typeof work)[number]>()
+  for (const w of work) {
+    const origins = ticketWorkSessionOriginsOf(w.sessionOrigins)
+    for (const sid of w.sessionIds) {
+      const execId = origins[sid]?.executorId
+      if (execId && !workBySession.has(`${execId}/${sid}`)) {
+        workBySession.set(`${execId}/${sid}`, w)
+      }
+    }
+  }
+  for (const machine of machines) {
+    for (const row of machine.work) {
+      const ticket = workBySession.get(`${machine.id}/${row.sessionId}`)
+      if (ticket) taskIds.add(ticket.taskId)
+    }
+  }
+  const envMachineById = new Map(environments.map(e => [e.id, e.machineId]))
+  for (const link of links) {
+    if (envMachineById.has(link.environmentId)) taskIds.add(link.taskId)
+  }
+  const readableTasks = new Map<string, { id: string; title: string; key: string }>()
+  if (taskIds.size) {
+    const visibility = await deps.taskVisibilityFor(actor)
+    const candidates = await deps.prisma.task.findMany({
+      where: {
+        id: { in: [...taskIds] },
+        organizationId: actor.tenant.organizationId,
+        ...(visibility ? { AND: [projectTaskVisibilityWhere(visibility)] } : {}),
+      },
+      select: { id: true, title: true, runId: true, externalLink: { select: { externalKey: true } } },
+    })
+    const canRead = await preloadTaskReadability(deps.prisma, taskViewerOf(actor, deps.personDisplays), candidates)
+    for (const task of candidates) {
+      if (await canRead(task)) {
+        readableTasks.set(task.id, {
+          id: task.id,
+          title: (task.title ?? '').slice(0, 300),
+          key: (task.externalLink?.externalKey ?? task.id).slice(0, 40),
+        })
+      }
+    }
+  }
+  const linksByMachine = new Map<string, typeof links>()
+  for (const link of links) {
+    const machineId = envMachineById.get(link.environmentId)
+    if (!machineId) continue
+    const list = linksByMachine.get(machineId) ?? []
+    list.push(link)
+    linksByMachine.set(machineId, list)
+  }
   for (const machine of machines) {
     const stamp = names.get(machine.id)
     if (machine.pause && stamp?.at === machine.pause.pausedAt) machine.pause.by = stamp.by
     for (const row of machine.work) {
-      const ticket = work.find(w => w.sessionIds.includes(row.sessionId)
-        && ticketWorkSessionOriginsOf(w.sessionOrigins)[row.sessionId]?.executorId === machine.id)
+      const ticket = workBySession.get(`${machine.id}/${row.sessionId}`)
       if (!ticket) continue
-      const task = await getTask(deps.prisma, ticket.taskId, actor.tenant.organizationId, visibility,
-        actor.actor.actorId, actor.actionContext.uoaIdentity, deps.personDisplays)
-      if (task) row.ticket = { taskId: task.id, title: (task.title ?? '').slice(0, 300),
-        key: (ticket.task.externalLink?.externalKey ?? task.id).slice(0, 40) }
+      const task = readableTasks.get(ticket.taskId)
+      if (task) row.ticket = { taskId: task.id, title: task.title, key: task.key }
     }
-    for (const link of links) {
+    for (const link of linksByMachine.get(machine.id) ?? []) {
       if (machine.work.length >= 64) break
-      if (!environments.some(e => e.id === link.environmentId && e.machineId === machine.id)) continue
-      const task = await getTask(deps.prisma, link.taskId, actor.tenant.organizationId, visibility,
-        actor.actor.actorId, actor.actionContext.uoaIdentity, deps.personDisplays)
+      const task = readableTasks.get(link.taskId)
       if (!task) continue
-      const external = await deps.prisma.taskExternalLink.findUnique({ where: { taskId: task.id },
-        select: { externalKey: true } })
       machine.work.push({ sessionId: link.id, source: 't3', title: link.title, ticket: {
-        taskId: task.id, title: (task.title ?? '').slice(0, 300), key: (external?.externalKey ?? task.id).slice(0, 40),
+        taskId: task.id, title: task.title, key: task.key,
       } })
     }
   }

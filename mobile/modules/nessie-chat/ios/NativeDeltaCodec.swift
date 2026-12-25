@@ -309,6 +309,7 @@ enum NativeDeltaPolicy {
     for prefix in excludedPrefixes where clean == prefix || clean.hasPrefix(prefix + "/") { return false }
     if isExcludedPattern(clean) { return false }
     if clean.hasSuffix("/stream") || clean.hasSuffix("/events") || clean.hasSuffix("/live")
+      || clean.hasSuffix("/live-draft")
       || clean == "/api/v1/messaging/activity" || clean.hasSuffix("/avatar") || clean.hasSuffix("/download") {
       return false
     }
@@ -344,7 +345,7 @@ enum NativeDeltaPolicy {
         || sub == "pairing-pending" || sub == "monitor" {
         return true
       }
-      if parts.count >= 6 && parts[3] == "dev" && parts[4] == "work" && parts.count >= 7 && parts[6] == "log" {
+      if parts.count >= 6 && parts[3] == "dev" && parts[4] == "work" {
         return true
       }
     }

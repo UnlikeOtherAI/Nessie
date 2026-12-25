@@ -1,0 +1,48 @@
+// Builds the whole iOS app for the simulator with its JavaScript inside, against the loopback fixture of
+// `tablet-native/server.mjs`. `ios-module/run.mjs` only compiles the Swift; this links every module and pod.
+// The installed packages come first: `mobile-ios-app` in builderella.toml runs it.
+//
+//   node mobile/test/ios-app/build-simulator.mjs   writes .artifacts/ios-app/Nessie.app.zip
+import { spawnSync } from 'node:child_process'
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const root = fileURLToPath(new URL('../../../', import.meta.url))
+const mobile = join(root, 'mobile')
+const out = join(root, '.artifacts/ios-app')
+const origin = 'http://127.0.0.1:6517'
+const services = join(mobile, 'GoogleService-Info.plist')
+
+// The Firebase file is private and stays out of Git. One of the right shape lets the app start.
+if (!existsSync(services)) {
+  const values = {
+    API_KEY: 'A' + '0'.repeat(38), BUNDLE_ID: 'com.unlikeotherai.nessie', GCM_SENDER_ID: '100000000000',
+    GOOGLE_APP_ID: '1:100000000000:ios:0000000000000000', PLIST_VERSION: '1', PROJECT_ID: 'local-simulator',
+    STORAGE_BUCKET: 'local-simulator.invalid',
+  }
+  const rows = Object.entries(values).map(([key, value]) => `<key>${key}</key><string>${value}</string>`)
+  writeFileSync(services, `<?xml version="1.0" encoding="UTF-8"?>\n<plist version="1.0"><dict>${rows.join('')}</dict></plist>\n`)
+}
+
+// CocoaPods stops at paths it reads as ASCII, so the locale is set here.
+const env = {
+  ...process.env, CI: '1', LANG: 'en_US.UTF-8', LC_ALL: 'en_US.UTF-8', NODE_ENV: 'production',
+  SENTRY_DISABLE_AUTO_UPLOAD: 'true', EXPO_PUBLIC_ADMIN_URL: origin, EXPO_PUBLIC_CHAT_API_ORIGIN: origin,
+}
+const run = (command, args, cwd) => {
+  const { error, status } = spawnSync(command, args, { cwd, env, stdio: 'inherit' })
+  if (error) throw error
+  if (status !== 0) process.exit(status || 1)
+}
+
+mkdirSync(out, { recursive: true })
+run('pnpm', ['exec', 'expo', 'prebuild', '--clean', '--platform', 'ios', '--no-install'], mobile)
+run('pod', ['install'], join(mobile, 'ios'))
+// Ad-hoc signing stays on: an unsigned app cannot open the Keychain, where the sign-in is stored.
+run('xcodebuild', ['-workspace', 'Nessie.xcworkspace', '-scheme', 'Nessie', '-configuration', 'Release',
+  '-destination', 'generic/platform=iOS Simulator', '-derivedDataPath', join(out, 'derived'), '-jobs', '4', '-quiet',
+  'ARCHS=arm64', 'ONLY_ACTIVE_ARCH=NO', 'CODE_SIGN_IDENTITY=-', 'CODE_SIGN_STYLE=Manual', 'DEVELOPMENT_TEAM=',
+  'PROVISIONING_PROFILE_SPECIFIER=', 'COMPILER_INDEX_STORE_ENABLE=NO', 'build'], join(mobile, 'ios'))
+run('ditto', ['-c', '-k', '--keepParent', join(out, 'derived/Build/Products/Release-iphonesimulator/Nessie.app'),
+  join(out, 'Nessie.app.zip')], root)

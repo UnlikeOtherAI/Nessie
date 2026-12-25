@@ -2,37 +2,31 @@ import UIKit
 
 /// In large-phone landscape the Clients menu sits beside the same detail controller the phone uses in portrait.
 extension PhoneStackHost {
-  var phoneClientsMenu: MenuScreenController? { phoneClientsColumn?.topViewController as? MenuScreenController }
+  private static let clients = "/comms"
+
+  private var phoneClientsMenu: MenuScreenController? { phoneClientsColumn?.topViewController as? MenuScreenController }
 
   func setPhoneClientsSplit(_ enabled: Bool) {
     guard enabled != (phoneClientsColumn != nil) else { return }
-    if enabled, let route {
-      let sidebar = menuScreen(Route(kind: "menu", key: route.key, address: "/comms",
-        generation: route.generation, parent: nil))
-      phoneClientsColumn = UINavigationController(rootViewController: sidebar)
+    if enabled {
+      phoneClientsColumn = UINavigationController(rootViewController: menuScreen(Self.clients))
       attachPhoneClientsColumn()
-      setPhoneClientsMenuEnabled(!overlayOpen)
       applyPalette(force: true)
       refreshPhoneClientsBar()
       if screens.count > 1, let previousMenu = screens.first as? MenuScreenController,
-         samePage(previousMenu.address, "/comms") {
+         samePage(previousMenu.address, Self.clients) {
         show(Array(screens.dropFirst()), animated: false)
       }
     } else {
       detachPhoneClientsColumn()
       phoneClientsColumn = nil
-      if let route, route.kind == "chat", route.parent != nil,
+      if let route, route.parent != nil,
          let top = screens.last as? ChatScreenController, top.ledgerKey == route.key,
          !(screens.first is MenuScreenController) {
         // The phone's Back path uses its menu again. Keep the detail and its SwiftUI state.
-        let root = menuScreen(Route(kind: "menu", key: "", address: "/comms",
-          generation: route.generation, parent: nil))
-        root.layerKey = nil
-        show([root] + screens, animated: false)
+        show([menuScreen(Self.clients)] + screens, animated: false)
       }
     }
-    for case let web as WebScreenController in screens { web.barIsRoot = screens.first !== web }
-    refreshBars()
     if let surface { layout(surface.bounds) }
   }
 
@@ -40,7 +34,7 @@ extension PhoneStackHost {
     guard let column = phoneClientsColumn, column.parent == nil,
           let parent = navigation.parent, let surface else { return }
     parent.addChild(column)
-    surface.insertSubview(column.view, belowSubview: overlay)
+    surface.addSubview(column.view)
     column.didMove(toParent: parent)
   }
 
@@ -62,30 +56,22 @@ extension PhoneStackHost {
       detail = bounds
     }
     if navigation.view.frame != detail { navigation.view.frame = detail }
-    if keeper.parking.frame != detail { keeper.parking.frame = detail }
   }
 
-  func showPhoneClientsMenu(_ menu: Menu) {
-    guard let sidebar = phoneClientsMenu, let route, route.generation == menu.generation,
-          route.key == menu.routeKey, menu.model.id == "clients" else { return }
-    sidebar.update(owner: menu.owner, routeKey: menu.routeKey, revision: menu.revision, model: menu.model)
+  /// The core's rows for the column: it tells the list apart from the history, by the section.
+  func showPhoneClientsMenu() {
+    guard let sidebar = phoneClientsMenu, let menu = core.menus[Self.clients],
+          menu.generation == route?.generation else { return }
+    sidebar.update(menu)
     refreshPhoneClientsBar()
-  }
-
-  func retirePhoneClientsMenu(owner: String) {
-    guard let sidebar = phoneClientsMenu, sidebar.menuOwner == owner else { return }
-    // Keep the rows in place during a dialog or publisher handoff. The retired owner takes no commands.
-    sidebar.menuOwner = nil
   }
 
   func refreshPhoneClientsBar() {
     guard let sidebar = phoneClientsMenu else { return }
-    StackBarBuilder.applyColumn(bars[Self.shellLayer], title: sidebar.state.snapshot?.model.label ?? L("Clients"),
-      team: true, extra: nil, to: sidebar, palette: palette, actions: actions(Self.shellLayer))
-  }
-
-  func setPhoneClientsMenuEnabled(_ enabled: Bool) {
-    phoneClientsColumn?.view.isUserInteractionEnabled = enabled
-    phoneClientsColumn?.view.alpha = enabled ? 1 : 0.55
+    StackBarBuilder.applyColumn(
+      columnBar, title: sidebar.state.snapshot?.model.label ?? L("Clients"), team: true,
+      extra: attention(in: "/comms").map { StackBarBuilder.attentionItem(palette, open: $0) }, to: sidebar,
+      palette: palette
+    ) { [weak self] id in self?.send("stack", "bar", id, nil) }
   }
 }

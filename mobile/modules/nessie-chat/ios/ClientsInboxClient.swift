@@ -70,6 +70,10 @@ struct ClientsInboxClient: View {
           }
         }
       }
+      if let reporter = streams.first(where: { $0["nessieSupport"] != .null }).map({ $0["nessieSupport"] }),
+        reporter.isObject {
+        ClientsSupportFacts(reporter: reporter)
+      }
     }.task(id: ClientsReadKey(grant: grant, query: intent.merging(["epoch": String(epoch)]) { _, epoch in epoch })) {
       if intent.isEmpty { openedIntent = nil }
       await readContact()
@@ -91,7 +95,7 @@ struct ClientsInboxClient: View {
       ForEach(streams, id: \.id) { stream in
         let identity = contact["identities"].items.first { $0.id == stream["identityId"].text }
         VStack(alignment: .leading) {
-          Text(identity?["senderKey"].text ?? stream["customerAddress"].text)
+          Text(identity.map(contactsChannelKey) ?? stream["customerAddress"].text)
           if let identity {
             let assignment = identity["assignment"]
             let label = assignment["status"].text == "ready" ? assignment["label"].text : ""
@@ -121,7 +125,7 @@ struct ClientsInboxClient: View {
               do {
                 try await api.get("/api/v1/comms/contact-suggestions/" + inboxSegment(suggestion.id) + "/dismiss", "POST", ["dismiss": true])
                 await readContact()
-              } catch { self.error = error.localizedDescription }
+              } catch { self.error = inboxReason(error) }
             }
           }
         }
@@ -135,13 +139,13 @@ struct ClientsInboxClient: View {
           }.disabled(busy)
         }
         if stageGrant == grant && stage["streamId"].text == stream.id && !stage["stages"].items.isEmpty {
-          Picker(inboxText("outbox.sales.title"), selection: Binding(
-            get: { stage["stage"].text }, set: { key in Task { await updateStage(key) } })) {
-            if stage["stage"].text.isEmpty { Text("—").tag("") }
-            ForEach(stage["stages"].items, id: \.self) { item in
-              Text(stageLabel(item)).tag(item["key"].text)
-            }
-          }.disabled(busy)
+          ClientsStageMarkPicker(
+            title: inboxText("outbox.sales.title"), value: stage["stage"].text,
+            options: stage["stages"].items.map {
+              ClientsStageOption(value: $0["key"].text, name: inboxStageLabel($0), stage: clientsStage($0))
+            },
+            onPick: { key in Task { await updateStage(key) } }
+          ).disabled(busy)
         }
       }.task(id: ClientsReadKey(grant: grant, query: ["stream": stream.id, "epoch": String(epoch)])) { await readStage() }
     }
@@ -150,13 +154,6 @@ struct ClientsInboxClient: View {
       Button(inboxText("tickets.retry")) { Task { error = ""; await readContact(); await readStage() } }
     }
 
-  }
-
-  private func stageLabel(_ item: ChatValue) -> String {
-    let defaults = ["uncontacted": "Uncontacted", "cold": "Contacted · Cold", "prospect": "Prospect",
-      "client": "Client", "rejected": "Rejected", "cancelled": "Cancelled", "other": "Other"]
-    let key = item["key"].text
-    return defaults[key] == item["label"].text ? inboxText("outbox.sales.marks." + key) : item["label"].text
   }
 
   private func closeMatch(_ path: String?) {
@@ -190,7 +187,7 @@ struct ClientsInboxClient: View {
     catch {
       guard !Task.isCancelled, grant == scope else { return }
       if inboxAccessLost(error) { detail = .null; authority = .null }
-      self.error = error.localizedDescription
+      self.error = inboxReason(error)
     }
   }
   @MainActor private func readStage() async {
@@ -204,7 +201,7 @@ struct ClientsInboxClient: View {
     } catch {
       guard !Task.isCancelled, grant == scope else { return }
       if inboxAccessLost(error) { stage = .null; stageGrant = nil }
-      self.error = error.localizedDescription
+      self.error = inboxReason(error)
     }
   }
   @MainActor private func updateStage(_ key: String) async {
@@ -214,7 +211,7 @@ struct ClientsInboxClient: View {
     do {
       try await api.get(stagePath, "PATCH", ["stage": key, "streamId": stream.id, "expectedGeneration": stage["generation"].count])
       error = ""
-    } catch { self.error = error.localizedDescription }
+    } catch { self.error = inboxReason(error) }
     await readStage()
   }
 }

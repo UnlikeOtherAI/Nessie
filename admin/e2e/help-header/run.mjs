@@ -62,7 +62,7 @@ try {
       localStorage.setItem('nessie.admin.token', 'connected-mail-e2e-token')
       localStorage.setItem('nessie.language', 'en-GB')
       for (const key of ['clients-home', 'newsletter', 'website-chat', 'email-addresses',
-        'sms-help.numbers', 'sms-help.wizard', 'sms-help.team', 'platform-skills', 'site-agent:/comms/inbox']) localStorage.setItem(`nessie.help.${key}`, 'closed')
+        'sms-numbers', 'sms-numberApplication', 'sms-teamNumber', 'platform-skills', 'site-agent:/comms/inbox']) localStorage.setItem(`nessie.help.${key}`, 'closed')
       class QuietWebSocket extends EventTarget { static OPEN = 1; readyState = 1; close() {} send() {} }
       window.WebSocket = QuietWebSocket
     })

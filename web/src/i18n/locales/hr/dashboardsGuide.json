@@ -69,7 +69,8 @@
     "after": [
       "Raspored se sprema na kraju svakog povlačenja ili promjene veličine: redak ispod naslova kaže <strong>Spremanje…</strong>, zatim <strong>Spremljeno</strong>. <strong>Gotovo</strong> samo izlazi iz uređivanja, pa nema što spremati ni odbacivati. Ako je netko drugi promijenio nadzornu ploču dok ste je slagali, redak kaže <strong>Upravo ju je netko drugi ažurirao</strong> i nadzorna ploča se ponovno učitava s njegovom promjenom.",
       "Nadzorna ploča čuva zaseban raspored za široke, srednje i zaslone širine telefona. Slažete onaj koji gledate.",
-      "Nadzorna ploča otvorena uz razgovor slaže se na isti način, s <strong>Uredi raspored</strong> i <strong>Gotovo</strong>."
+      "Nadzorna ploča otvorena uz razgovor slaže se na isti način, s <strong>Uredi raspored</strong> i <strong>Gotovo</strong>.",
+      "Nadzornu ploču možete rasporediti i u aplikacijama za telefon i tablet: u izborniku gore desno odaberite <strong>Uredi</strong>, zatim povucite widget za ručku ili upotrijebite mogućnosti pomicanja i veličine u njegovu izborniku. Telefon prikazuje jedan stupac, u kojem mijenjate redoslijed i visinu widgeta; na širem zaslonu možete im promijeniti i širinu te ih postaviti jedan uz drugi."
     ]
   },
   "addWidget": {
@@ -86,7 +87,7 @@
       "Odaberite <strong>Dodaj widget</strong>. Widget se pojavljuje na dnu nadzorne ploče; povucite ga tamo gdje pripada."
     ],
     "after": [
-      "Panel dodaje widget u njegovom najjednostavnijem obliku i koristi izvore koji već postoje. Da povežete novi izvor, promijenite ili uklonite widget, ili dodate usporedbu s ranijim periodom, crtu trenda na kartici, stupce umjesto linije ili čipove statusa u tablici, zamolite Dashboard Designer."
+      "Panel dodaje widget u njegovom najjednostavnijem obliku i koristi izvore koji već postoje. Da povežete novi izvor, promijenite ili uklonite widget, ili dodate usporedbu s ranijim periodom, crtu trenda na kartici, stupce umjesto linije ili čipove statusa u tablici, zamolite Dashboard Designer. U aplikacijama za telefon i tablet widget možete promijeniti ili ukloniti i sami: dok uređujete nadzornu ploču, u izborniku widgeta odaberite <strong>Uredi</strong> ili <strong>Ukloni</strong>."
     ]
   },
   "upToDate": {
@@ -156,7 +157,7 @@
   "versions": {
     "title": "Provjerite što se promijenilo na nadzornoj ploči",
     "steps": [
-      "Otvorite nadzornu ploču i odaberite <strong>Povijest</strong>.",
+      "Otvorite nadzornu ploču i odaberite <strong>Povijest</strong>. U aplikacijama za telefon i tablet odaberite <strong>Verzije</strong> u izborniku gore desno.",
       "U odjeljku <strong>Verzije</strong> provjerite kada se nadzorna ploča promijenila, što se promijenilo i je li promjenu napravio agent."
     ],
     "after": [

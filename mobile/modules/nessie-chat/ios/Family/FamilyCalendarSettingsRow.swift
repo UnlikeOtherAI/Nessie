@@ -5,10 +5,13 @@ import SwiftUI
 /// choose what the family sees of it. The row says so when an account needs its owner. Absent
 /// where it would offer nothing: no calendar of theirs and none to connect here.
 struct FamilyCalendarSettingsRow: View {
+  let api: ChatAPI
   let week: ChatValue
   /// This installation offers a calendar to connect.
   let offersCalendar: Bool
-  let open: () -> Void
+  /// A calendar was connected or what the family sees changed.
+  let changed: () -> Void
+  @State private var settings = false
 
   private var connections: [ChatValue] {
     week["people"].items.first { $0["self"].yes }?["connections"].items ?? []
@@ -38,7 +41,11 @@ struct FamilyCalendarSettingsRow: View {
         NessieListRow(
           familyText(needsOwner ? "calendar.settings.attention" : "calendar.settings.open"), subtitle: line,
           leading: .icon(needsOwner ? .warning : .settings, tone: needsOwner ? .warning : .neutral),
-          accessory: .chevron, subtitleLines: 3, action: open)
+          accessory: .chevron, subtitleLines: 3
+        ) { settings = true }
+      }
+      .sheet(isPresented: $settings) {
+        FamilyCalendarSettingsSheet(api: api, connections: connections, changed: changed) { settings = false }
       }
     }
   }

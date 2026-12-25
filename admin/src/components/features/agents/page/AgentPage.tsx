@@ -10,7 +10,8 @@ import { TabBar } from '../../../primitives/TabBar'
 import { Skeleton } from '../../../primitives/Skeleton'
 import { PageBody } from '../../../shared/PageBody'
 import { useCanEditAgent } from '../agent-edit-authority'
-import { HelpRail, HelpRailGuideLink, HelpRailLayout, HelpRailSection, useHelpRail } from '../../../shared/HelpRail'
+import { HelpRail, HelpRailLayout, useHelpRail } from '../../../shared/HelpRail'
+import { PageHelpPassages } from '../../../shared/PageHelpPassages'
 import { DesignerAssistantPanelProvider } from '../designer/DesignerAssistantPanelContext'
 import { AgentAboutTab } from './AgentAboutTab'
 import { AgentPageHeader } from './AgentPageHeader'
@@ -172,8 +173,7 @@ const AgentPageReady = (props: AgentPageReadyProps) => {
             />
           </Suspense>,
         } : undefined}>
-        <HelpRailSection title={t('assistant.helpTitle')}>{t('assistant.helpBody')}</HelpRailSection>
-        <HelpRailGuideLink href="https://nessie.works/docs/agents#agent-page" />
+        <PageHelpPassages topic="agent" />
       </HelpRail>}>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <AgentPageHeader

@@ -1,6 +1,6 @@
 import Foundation
 
-struct CashPlanDraft {
+struct CashPlanDraft: Equatable {
   let action: String
   let row: ChatValue
   var entry: CashEntry

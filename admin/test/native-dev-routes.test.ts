@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
-import { canPresentNativeChatLocation } from '../src/layouts/admin-shell/native-chat-location'
 import {
   isAndroidNativePage, nativeDevSections, nativeStackForm, supportsNativeChat, supportsNativeDevStack,
 } from '../src/lib/native-shell'
@@ -52,44 +51,29 @@ test('every Dev address belongs to the screen that draws it', () => {
 })
 
 test('the page and the iOS build use the same screen names and addresses', () => {
-  const body = swift.slice(swift.indexOf('enum DevSection'), swift.indexOf('static var nativeSections'))
+  const body = swift.match(/enum DevSection[^]*?\n}/)?.[0] ?? ''
   // iOS has no screen of its own for the menu: `MenuColumnView` draws the one the page publishes.
   assert.deepEqual([...body.matchAll(/^\s*case (\w+)$/gm)].map(match => match[1]),
     NATIVE_DEV_SECTIONS.filter(section => section !== 'menu'))
   const patterns = [...swift.matchAll(/\(\.(\w+), "(\/[^"]+)"\)/g)]
     .map(match => ({ section: match[1]!, path: match[2]! }))
-  assert.equal(patterns.length, NATIVE_DEV_ROUTES.length - 1)
+  for (const { section, pattern } of NATIVE_DEV_ROUTES) {
+    if (section === 'menu') continue
+    assert.ok(patterns.some(swiftRoute => swiftRoute.section === section
+      && pattern.test(swiftRoute.path.replace(/:\w+/g, id))), `iOS has the address of ${section}`)
+  }
   // Dev's routes are declared in their own module, which `router.tsx` spreads into the route table.
   const router = readFileSync(join(import.meta.dirname, '../src/router-dev-routes.tsx'), 'utf8')
   for (const { section, path } of patterns) {
     // The app's `:name` segments are the router's own, so an address the router drops cannot stay native.
     assert.equal(nativeDevSectionOf(path.replace(/:\w+/g, id), true), section, path)
     const routed = path.replace(/:task\b/, ':taskId').replace(/:session\b/, ':sessionId').replace(/:machine\b/, ':executorId')
+      .replace(/:finding\b/, ':findingId')
     assert.ok(router.includes(`path: '${routed}'`), `${routed} is a route`)
   }
 })
 
 test('the app draws only the tabs it has; the rest of a page stays on the page', () => {
-  const location = (search: string) => ({ pathname: '', search, hash: '' })
-  const presents = (path: string, search = '') =>
-    canPresentNativeChatLocation(path, { ...location(search), pathname: path }, 'PUSH', null)
-  for (const [path, search] of [
-    ['/dev/work', ''], ['/dev/work', '?view=done'], ['/dev/work', '?view=open'], [`/dev/work/${id}`, ''],
-    [`/dev/work/${id}/sessions/${id}`, ''], ['/dev/machines', ''], ['/dev/machines', '?view=capacity'],
-    [`/dev/computers/${id}`, '?view=availability'],
-    [`/dev/computers/${id}`, ''], [`/dev/computers/${id}`, '?view=monitor'], [`/dev/computers/${id}`, '?view=sessions'],
-    ['/dev/machines', '?view=builds'], ['/dev/builds/job_00000000000000000000000000000001', ''],
-    ['/dev/machines', '?view=monitor'], ['/dev/work', '?source=codex'], ['/dev/failing-ci', ''],
-    ['/dev/builderella', '?fleet=flt_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'],
-    ['/dev/deeptest', ''], ['/dev/deeptest/agreement', ''], ['/dev/builderella', ''], ['/dev/model-preferences', ''],
-  ] as const) assert.equal(presents(path, search), true, path + search)
-  for (const [path, search] of [
-    ['/dev/deeptest', '?kyc=return'], ['/dev/deeptest/agreement', '?sign=1'],
-    ['/dev/builderella', '?fleet=flt_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&fleet=x'],
-    ['/dev/builderella', '?fleet=example'], ['/dev/work', '?view=other'], ['/dev/work', '?view=done&x=1'],
-    [`/dev/work/${id}`, '?x=1'], [`/dev/work/${id}/sessions/${id}`, '?before=1'],
-    [`/dev/computers/${id}`, '?view=availability&view=monitor'],
-  ] as const) assert.equal(presents(path, search), false, path + search)
   assert.equal(nativeDevQueryAllowed('machine', ''), true)
   assert.equal(nativeDevQueryAllowed('session', '?source=unknown'), false)
   assert.equal(isNativeDevRoute('/dev/machines?view=builds', new Set(['machines'])), false)
@@ -109,7 +93,8 @@ test('fleet detail and DeepTest only open in shells that support them', () => wi
     assert.equal(isAndroidNativePage(route, previous), false)
     assert.equal(isAndroidNativePage(route, current), true)
   }
-  assert.equal(isAndroidNativePage('/dev/deeptest?access=identity', current), false)
+  assert.equal(isAndroidNativePage('/dev/deeptest?access=identity', current), true)
+  assert.equal(isAndroidNativePage('/dev/deeptest?access=other', current), false)
 }))
 
 test('a screen changing its own tab replaces the entry; a link elsewhere is a push', () => {

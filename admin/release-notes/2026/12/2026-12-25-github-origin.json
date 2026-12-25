@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Contributor instructions point to GitHub again",
+  "changes": [
+    "AGENTS.md, the workflow skill and a new Git host page name GitHub as origin, because build1 is offline. They explain how to move a build1-based branch onto the public repository's separate history without publishing the files that were removed from it."
+  ]
+}

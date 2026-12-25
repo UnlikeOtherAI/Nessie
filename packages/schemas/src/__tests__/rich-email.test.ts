@@ -162,7 +162,7 @@ test('public document views validate viewer and byte size, and paths share the t
     organizationName: null, updatedAt: timestamp,
   }
   assert.deepEqual(SharedDocumentViewSchema.parse(document), document)
-  for (const viewer of ['pdf', 'image', 'video', 'audio', 'download']) {
+  for (const viewer of ['html', 'pdf', 'image', 'video', 'audio', 'download']) {
     assert.ok(SharedDocumentViewSchema.safeParse({
       ...document, kind: 'file', viewer, mime: 'application/octet-stream', sizeBytes: '9223372036854775807',
     }).success)

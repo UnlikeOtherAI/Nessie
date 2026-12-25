@@ -37,27 +37,39 @@ private struct RecordsScalar: View {
   @Binding var value: ChatValue
   @State private var picking = false
   private var type: String { field["type"].text }
+  @State private var raw: String?
   private var text: Binding<String> {
     Binding(get: {
-      if case .number(let n) = value { return NSNumber(value: n).stringValue }
+      // The typed text stays while it still means the value, so "1." is not rewritten to "1".
+      if let raw, parsed(raw) == value { return raw }
+      if case .number(let n) = value { return recordsNumber(n) }
       return value.text
-    }, set: { raw in
-      if raw.isEmpty { value = .null }
-      else if type == "number", let n = Double(raw), n.isFinite { value = .number(n) }
-      else { value = .string(raw) }
+    }, set: { typed in
+      raw = typed
+      value = parsed(typed)
     })
+  }
+  private func parsed(_ typed: String) -> ChatValue {
+    if typed.isEmpty { return .null }
+    if type == "number", let n = Double(typed.replacingOccurrences(of: ",", with: ".")), n.isFinite {
+      return .number(n)
+    }
+    return .string(typed)
   }
   var body: some View {
     switch type {
     case "boolean":
-      Picker(field.label, selection: $value) {
-        Text("—").tag(ChatValue.null)
+      Picker(recordsFieldLabel(field), selection: $value) {
+        Text(recordsText("fields.emptyValue")).tag(ChatValue.null)
         Text(recordsText("yes")).tag(ChatValue.flag(true))
         Text(recordsText("no")).tag(ChatValue.flag(false))
       }
     case "select":
-      Picker(field.label, selection: $value) {
-        Text("—").tag(ChatValue.null)
+      Picker(recordsFieldLabel(field), selection: $value) {
+        if value != .null && !field["options"].items.contains(where: { $0["value"] == value }) {
+          Text(recordsText("fields.unavailableChoice")).tag(value)
+        }
+        Text(recordsText("fields.emptyValue")).tag(ChatValue.null)
         ForEach(field["options"].items, id: \.self) { option in
           Text(option.label).tag(option["value"])
         }
@@ -74,35 +86,71 @@ private struct RecordsScalar: View {
       if value != .null { Button(recordsText("profiles.clear")) { value = .null } }
     case "currency", "personal_name", "location":
       ForEach(members, id: \.self) { member in
-        TextField(recordsText("profiles.members." + member), text: Binding(get: {
-          value[member] == .null ? "" : value[member].recordsDisplay
-        }, set: { s in
-          var object = value.recordsObject
-          if s.isEmpty { object.removeValue(forKey: member) }
-          else if ["lat","lng"].contains(member), let number = Double(s), number.isFinite { object[member] = .number(number) }
-          else { object[member] = .string(s) }
-          value = object.isEmpty ? .null : .object(object)
-        }))
+        if member == "country" || member == "currency" {
+          RecordsCodePicker(member: member, code: memberText(member))
+        } else {
+          TextField(recordsMemberLabel(member), text: memberText(member))
+            .keyboardType(["amount", "lat", "lng"].contains(member) ? .numbersAndPunctuation : .default)
+        }
       }
     case "json" where field["config"]["schema"] == .null:
-      Text(value.recordsDisplay)
+      Text(recordsReadable(value))
     case "hours":
-      RecordsHours(value: $value, label: field.label)
+      if value != .null { Text(recordsHoursText(value)).font(.caption) }
+      RecordsHours(value: $value, label: recordsFieldLabel(field))
     case "json":
       RecordsJSON(node: field["config"]["schema"], label: field.label, value: $value)
     case "date", "datetime":
       RecordsDate(value: $value, dateOnly: type == "date", label: field.label)
     default:
-      TextField(field.label, text: text, axis: type == "textarea" ? .vertical : .horizontal)
+      TextField(recordsPlaceholder(field["key"].text) ?? recordsFieldLabel(field), text: text,
+        axis: type == "textarea" ? .vertical : .horizontal)
         .keyboardType(type == "email" ? .emailAddress : type == "phone" ? .phonePad :
           type == "url" ? .URL : ["number","decimal"].contains(type) ? .numbersAndPunctuation : .default)
     }
+  }
+  private func memberText(_ member: String) -> Binding<String> {
+    Binding(get: {
+      if case .number(let n) = value[member] { return recordsNumber(n) }
+      return value[member].text
+    }, set: { typed in
+      var object = value.recordsObject
+      if typed.isEmpty { object.removeValue(forKey: member) }
+      else if ["lat", "lng"].contains(member), !typed.hasSuffix("."), let number = Double(typed), number.isFinite {
+        object[member] = .number(number)
+      } else { object[member] = .string(typed) }
+      value = object.isEmpty ? .null : .object(object)
+    })
   }
   private var members: [String] {
     if type == "currency" { return ["amount","currency"] }
     if type == "personal_name" { return ["first","last"] + (value["full"] != .null ? ["full"] : []) }
     return ["line1","line2","city","postal","region","country"] +
       (value["lat"] != .null || value["lng"] != .null ? ["lat","lng"] : [])
+  }
+}
+
+/// Countries and currencies chosen by name; the CRM keeps the code.
+private struct RecordsCodePicker: View {
+  let member: String
+  @Binding var code: String
+  private var options: [(code: String, name: String)] {
+    let locale = Locale.current
+    let codes = member == "currency" ? Locale.commonISOCurrencyCodes
+      : Locale.Region.isoRegions.filter { $0.subRegions.isEmpty && $0.identifier.count == 2 }.map(\.identifier)
+    return codes.map { code in
+      let name = member == "currency" ? locale.localizedString(forCurrencyCode: code)
+        : locale.localizedString(forRegionCode: code)
+      return (code, member == "currency" ? code + " · " + (name ?? code) : name ?? code)
+    }.sorted { $0.name.localizedCompare($1.name) == .orderedAscending }
+  }
+  var body: some View {
+    let options = options
+    Picker(recordsMemberLabel(member), selection: $code) {
+      Text(recordsText("fields.emptyValue")).tag("")
+      if !code.isEmpty && !options.contains(where: { $0.code == code }) { Text(code).tag(code) }
+      ForEach(options, id: \.code) { Text($0.name).tag($0.code) }
+    }.pickerStyle(.navigationLink)
   }
 }
 

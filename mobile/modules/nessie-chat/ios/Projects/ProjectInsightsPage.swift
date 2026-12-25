@@ -1,7 +1,7 @@
 import NessieUI
 import SwiftUI
 
-/// `/projects/:projectId/insights` — Velocity and active sprint burndown using `NessieTrendChart`.
+/// `/projects/:projectId/insights` — Velocity and active sprint burndown using `NessieSeriesChart`.
 struct ProjectInsightsPage: View {
   let api: ChatAPI
   let projectID: String
@@ -20,13 +20,14 @@ struct ProjectInsightsPage: View {
           if velocity.isEmpty {
             NessieEmptyState(projectsText("insights.noCompletedSprints"), icon: .barChart)
           } else {
-            let points = velocity.map { point in
-              NessieTrendPoint(point["name"].text, values: [Double(point["points"].count)])
-            }
-            NessieTrendChart(
+            NessieSeriesChart(
               projectsText("insights.velocity"),
-              series: [NessieTrendSeries(projectsText("insights.velocity"), tone: .accent)],
-              points: points
+              categories: velocity.map { $0["name"].text },
+              series: [
+                NessieChartSeries(
+                  projectsText("insights.velocity"), tone: .status(.accent),
+                  values: velocity.map { Double($0["points"].count) })
+              ]
             )
             ForEach(velocity, id: \.self) { point in
               NessieValueRow(point["name"].text, value: String(point["points"].count))
@@ -43,19 +44,19 @@ struct ProjectInsightsPage: View {
           )
           if burndown != .null, !burndown["days"].items.isEmpty {
             let days = burndown["days"].items
-            let points = days.enumerated().map { idx, day in
-              NessieTrendPoint(
-                day["date"].text.isEmpty ? String(idx + 1) : day["date"].text,
-                values: [numberValue(day["remaining"]), numberValue(day["ideal"])]
-              )
-            }
-            NessieTrendChart(
+            NessieSeriesChart(
               projectsText("insights.burndownTitle"),
+              categories: days.enumerated().map { idx, day in
+                day["date"].text.isEmpty ? String(idx + 1) : day["date"].text
+              },
               series: [
-                NessieTrendSeries(projectsText("insights.remaining"), tone: .accent),
-                NessieTrendSeries(projectsText("insights.ideal"), tone: .neutral)
-              ],
-              points: points
+                NessieChartSeries(
+                  projectsText("insights.remaining"), tone: .status(.accent),
+                  values: days.map { numberValue($0["remaining"]) }),
+                NessieChartSeries(
+                  projectsText("insights.ideal"), tone: .status(.neutral),
+                  values: days.map { numberValue($0["ideal"]) })
+              ]
             )
             if let latest = days.last {
               NessieValueRow(projectsText("insights.remaining"), value: formatNumber(latest["remaining"]))

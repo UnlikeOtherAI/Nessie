@@ -33,12 +33,14 @@ extension ChatConversation {
   var scopedMentions: ChatMentions {
     let me = (api.preparedDirectory ?? ChatSeeds.shared.directory(api.generation))?.me ?? .null
     return mentions.scoped(
-      to: channel, viewerID: api.userID, ownAssistant: L("Personal Assistant"),
-      policy: ChatComposerPolicy.forSession(me))
+      to: channel, viewerID: api.userID, policy: ChatComposerPolicy.forSession(me))
   }
   var base: String { "/api/v1/messaging/threads/" + thread }
   var roomPath: String { "/channels/" + channel.id + "/threads/" + thread }
-  var displayRows: [ChatValue] { (parent.map { [$0] } ?? []) + rows }
+  var displayRows: [ChatValue] {
+    if let feed = surfaceCopy.agentFeed { return rows.filter(feed.shows) }
+    return (parent.map { [$0] } ?? []) + (surfaceCopy.excerpt.map { Array(rows.suffix($0.replies)) } ?? rows)
+  }
   /// The send this conversation's composer holds, while the transcript has no row of its own for it.
   var pendingSendID: String? {
     let draft = api.drafts.composer(channel: channel.id, thread: thread, replyRoot: root)
@@ -126,7 +128,11 @@ extension ChatConversation {
       }
     }
     switch name {
+    case "executor.lease.changed":
+      NotificationCenter.default.post(name: .chatExecutorLeasesChanged, object: nil)
     case "realtime.gap":
+      NotificationCenter.default.post(name: .chatExecutorLeasesChanged, object: nil)
+      NotificationCenter.default.post(name: .chatCallChanged, object: nil)
       cardRevisions.bump(nil)
       waitingRevision += 1
       store.requestRefresh()
@@ -145,6 +151,7 @@ extension ChatConversation {
       cardRevisions.bump(data["cardId"].text)
       waitingRevision += 1
     case "approval.needed", "approval.resolved", "call.updated", "call.invite.updated":
+      if name.hasPrefix("call.") { NotificationCenter.default.post(name: .chatCallChanged, object: nil) }
       // These name a call or an approval, not the message that shows it: read again.
       cardRevisions.bump(nil)
       waitingRevision += 1
@@ -183,7 +190,14 @@ extension ChatConversation {
     }
   }
   func name(_ message: ChatValue) -> String {
-    if let webhook = message.webhookSender { return webhook }
+    if let sender = message.webhookSender ?? message.smsSender { return sender }
+    // A family calls its assistant Nessie, whatever name the message or its record carries (`assistant-name.ts`).
+    if mentions.family, message["role"].text == "assistant",
+      let assistant = agents.first(where: { $0.id == message["agentId"].text }),
+      assistant["agentKind"].text == "personal_assistant" { return assistant.label }
+    if let presence = assistantPresence(message) {
+      return presence["principalUserId"].text == api.userID ? L("Personal Assistant") : presence["displayName"].text
+    }
     if !message["author"].label.isEmpty { return message["author"].label }
     if let agent = agents.first(where: { $0.id == message["agentId"].text }) { return agent.label }
     return L(message["role"].text == "assistant" ? "Assistant" : "Member")
@@ -245,8 +259,10 @@ extension ChatConversation {
       let record = agents.first { $0.id == agentID } ?? mentions.identities[agentID] ?? .null
       // Another person's personal assistant keeps its portrait to that person.
       let behalf = m["onBehalfOfUserId"].text
-      return ChatIdentity.agent(
+      var identity = ChatIdentity.agent(
         record, name: name(m), viewerID: api.userID, withoutPortrait: !behalf.isEmpty && behalf != api.userID)
+      identity.assistantPresence = assistantPresence(m) != nil
+      return identity
     case "system":
       return ChatIdentity(name: name(m))
     default:
@@ -265,6 +281,16 @@ extension ChatConversation {
     return ChatIdentity.agent(
       record, name: record.label.isEmpty ? L("Assistant") : record.label, viewerID: api.userID)
   }
+  /// Who wrote something a run read: an agent of the roster, else a person of the team.
+  func thoughtIdentity(_ userID: String, _ agentID: String) -> ChatIdentity {
+    if !agentID.isEmpty {
+      let record = agents.first { $0.id == agentID } ?? mentions.identities[agentID] ?? .null
+      return ChatIdentity.agent(
+        record, name: record.label.isEmpty ? L("Agent") : record.label, viewerID: api.userID)
+    }
+    if let person = mentions.identities[userID] { return ChatIdentity.person(person) }
+    return ChatIdentity(name: L("Someone"), userID: userID)
+  }
   func participants(_ m: ChatValue) -> [ChatIdentity] {
     var seen = Set<String>()
     return m["replyParticipantIds"].items.map(\.text)
@@ -278,6 +304,7 @@ extension ChatConversation {
       }
   }
   func startJump(_ id: String) {
+    foldedDays = []
     jumpSerial += 1
     jumpRequest = JumpRequest(id: id, serial: jumpSerial)
   }
@@ -322,6 +349,18 @@ extension ChatConversation {
       if store.olderFailed {
         error = L("Could not load this message.")
         return
+      }
+    }
+  }
+  /// A reply's link to the earlier message it is about goes to it when it is loaded here,
+  /// and otherwise to that message's reply panel, as the card asks.
+  func referenceNavigate(_ message: ChatValue) -> (String) -> Void {
+    let earlier = message["metadata"]["messageRef"]["messageId"].text
+    return { path in
+      if !earlier.isEmpty, path.hasSuffix("/replies/" + earlier), displayRows.contains(where: { $0.id == earlier }) {
+        startJump(earlier)
+      } else {
+        navigate(path)
       }
     }
   }

@@ -89,7 +89,9 @@
     "title": "Sæt standarder for kodning og gennemgang med flere modeller",
     "text": [
       "Åbn <dev>Dev → Modelpræferencer</dev> for at vælge, hvilke modeller og indsatsniveauer der håndterer planlægning, implementering, hurtige rettelser og uafhængige gennemgange på dine tilsluttede computere.",
-      "At parre én modelfamilie til at skrive kode med en anden familie til kritisk gennemgang fanger blinde vinkler, som én model overser. Opdatér præferencerne, når nye modeller dukker op på dine computere — eller justér dem direkte fra MCP."
+      "At parre én modelfamilie til at skrive kode med en anden familie til kritisk gennemgang fanger blinde vinkler, som én model overser. Opdatér præferencerne, når nye modeller dukker op på dine computere — eller justér dem direkte fra MCP.",
+      "Som standard beder en CTO-agent om én uafhængig gennemgang af en lille ændring, der er let at fortryde. Den beder om to, fra forskellige modelfamilier, når en ændring berører login, tilladelser, fakturering, hemmeligheder eller gemte data, eller når risikoen er uklar. Dine egne regler for gennemgang kommer altid først.",
+      "En gennemgang stopper efter tre runder, medmindre dit projekt har en anden grænse. Hvis der stadig er et alvorligt problem, kommer agenten til dig med en anbefaling i stedet for at starte en ny runde."
     ]
   },
   "learning": {
@@ -106,7 +108,8 @@
     ],
     "retroTitle": "Kør spor-baserede retrospektiver",
     "retroText": [
-      "Bed din CTO-agent om at køre en teknisk retro efter et sprint, et epic eller en hård uge. I stedet for at gætte fra hukommelsen undersøger agenten seneste fuldførte og fejlslagne kørsler i projektets offentlige kanaler for at fremhæve, hvilke værktøjer der fejlede oftest, hvilke kørsler der sad fast i gentagne forsøg, og om fejlraten faldt efter den seneste gemte regel."
+      "Bed din CTO-agent om at køre en teknisk retro efter et sprint, et epic eller en hård uge. I stedet for at gætte fra hukommelsen undersøger agenten seneste fuldførte og fejlslagne kørsler i projektets offentlige kanaler for at fremhæve, hvilke værktøjer der fejlede oftest, hvilke kørsler der sad fast i gentagne forsøg, og om fejlraten faldt efter den seneste gemte regel.",
+      "Hvis agenten kan bruge T3 Code på en tilsluttet Nessie Computer, læser den også de kodesessioner. Når den samme fejl sker mere end én gang, foreslår den en lille test, der kan gentages og fejler på samme måde, så du kan se, om en rettelse virkelig virker."
     ]
   },
   "overview": {

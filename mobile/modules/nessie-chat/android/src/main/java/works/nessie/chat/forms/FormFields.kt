@@ -21,6 +21,11 @@ internal fun FormFields(
     patch: (JSONObject) -> Unit,
 ) {
     fun label(key: String) = formsCopy(session, key)
+    // The sentence beside a consent box is read by the form's visitor, so it starts in the form's language.
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val consent = remember(form.text("language")) {
+        PageCopy.read(context, form.text("language"), false).text("ClientsForms", "consentSentence")
+    }
     val originals = form.rows("fields")
     var fields by remember(form.id, form.optJSONArray("fields")?.toString()) { mutableStateOf(originals) }
     fun replace(index: Int, field: JSONObject) {
@@ -104,7 +109,7 @@ internal fun FormFields(
         if (!signup && fields.size < 20) {
             val kinds = contactFieldKinds + if (fields.none { it.text("kind") == "consent" }) listOf("consent") else emptyList()
             ClientMarketingChoice(label("fields.add"), "", kinds.map { it to label("fields.kinds.$it") }) { kind ->
-                val words = if (kind == "consent") label("consentSentence") else label("fields.kinds.$kind")
+                val words = if (kind == "consent") consent else label("fields.kinds.$kind")
                 fields = fields + clientMarketingBody("tag" to nextTag(fieldTags.getValue(kind)), "kind" to kind,
                     "label" to words, "help" to "", "required" to false, "options" to JSONArray(), "propertyKey" to null)
             }

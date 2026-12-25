@@ -1,11 +1,10 @@
 import Foundation
 
-/// One Dev screen the app draws natively. The raw values are the wire names the shell
-/// advertises to the page (`window.__nessieNativeShell.nativeDev`) and must match
-/// `NATIVE_DEV_SECTIONS` in `admin/src/navigation/native-dev-routes.ts`.
-enum DevSection: String, CaseIterable {
+/// One Dev screen. The names and addresses match `NATIVE_DEV_SECTIONS` in
+/// `admin/src/navigation/native-dev-routes.ts`.
+enum DevSection: String {
   /// `/dev/work`, and `/dev` beside a list column (an iPad), where the root is the Work page.
-  /// On a phone the root is the menu the page publishes, drawn by `MenuColumnView` like every other section's.
+  /// On a phone the root is the menu the app core publishes, drawn by `MenuColumnView` like every other section's.
   case work
   /// `/dev/work/:taskId`
   case ticket
@@ -24,14 +23,14 @@ enum DevSection: String, CaseIterable {
   case fleetDashboard
   case deepTest
   case deepAgreement
-
-  static var nativeSections: [String] { allCases.map(\.rawValue) }
+  /// `/dev/deeptest/example` and `/dev/deeptest/example/findings/:findingId`
+  case deepExample
 }
 
 /// A Dev address the app draws: which screen owns it, and the address taken apart.
 struct DevRoute: Equatable {
   let section: DevSection
-  /// The full address as the page navigated to it, query included.
+  /// The full address, query included.
   let path: String
   /// Path segments without the leading slash and without the query.
   let parts: [String]
@@ -79,6 +78,7 @@ struct DevRoute: Equatable {
     case .fleetDashboard: return devText("builderella.title")
     case .deepTest: return devText("nav.deepTest")
     case .deepAgreement: return devText("deepTest.agreement.title")
+    case .deepExample: return deepText("welcome.example.title")
     }
   }
 
@@ -108,6 +108,8 @@ struct DevRoute: Equatable {
       (.models, "/dev/model-preferences"),
       (.deepTest, "/dev/deeptest"),
       (.deepAgreement, "/dev/deeptest/agreement"),
+      (.deepExample, "/dev/deeptest/example"),
+      (.deepExample, "/dev/deeptest/example/findings/:finding"),
       (.fleetDashboard, "/dev/builderella"),
       (.session, "/dev/:machine/:session")
     ]
@@ -117,7 +119,7 @@ struct DevRoute: Equatable {
   private static func section(of parts: [String]) -> DevSection? {
     if parts.count == 3 {
       if ["t3", "machines"].contains(parts[1]) { return nil }
-      if parts[1] == "deeptest", parts[2] != "agreement" { return nil }
+      if parts[1] == "deeptest", !["agreement", "example"].contains(parts[2]) { return nil }
     }
     return patterns.first { pattern in
       parts.count == pattern.parts.count && zip(pattern.parts, parts).allSatisfy {
@@ -134,6 +136,11 @@ struct DevRoute: Equatable {
       if query.isEmpty { return true }
       guard query.count == 1, let id = query["fleet"], id.count == 36, id.hasPrefix("flt_") else { return false }
       return id.dropFirst(4).allSatisfy { "0123456789abcdef".contains($0) }
+    }
+    // The access banner deep-links to the identity check; the screen reads which part to open.
+    if section == .deepTest {
+      if query.isEmpty { return true }
+      return query.count == 1 && query["access"] == "identity"
     }
     guard query.keys.allSatisfy({ $0 == "view" || $0 == "source" }) else { return false }
     if section == .session {

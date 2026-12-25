@@ -70,7 +70,7 @@ struct PayrollReview: View {
       if scope.correctable {
         NessieNotice(payrollTitle(run))
         NessieNotice(payrollCopy("correctionHelp"))
-        payField("reason", $reason)
+        payField("reason", $reason).financeUnsaved(!reason.isEmpty)
         NessieButton(payrollCopy("createCorrection"), variant: .primary) {
           var command = scope.target("correct")
           command["reason"] = reason.trimmingCharacters(in: .whitespaces)

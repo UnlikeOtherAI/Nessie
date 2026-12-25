@@ -13,7 +13,7 @@ struct FinanceIssuer: View {
   private func load() async throws -> IssuerRead { try await IssuerRead.load(session) }
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: { await MainActor.run { version += 1 } }, content: {
+    FinanceScreen(refresh: { version += 1 }, content: {
       FinanceSettingsTabs(session: session, section: "issuer", current: { session.active })
       FinanceRead(session: session, failureKey: issuerFailure, load: load) { read, current, refresh in
         IssuerEditor(read: read, current: current, refresh: refresh).id(read.target)
@@ -39,7 +39,7 @@ private struct IssuerEditor: View {
   }
 
   var body: some View {
-    Group {
+    VStack(alignment: .leading, spacing: NessieSpace.s16) {
       if !read.books.entities.rows.isEmpty { entities }
       recovery
       if journal.stored {
@@ -58,6 +58,7 @@ private struct IssuerEditor: View {
       NessieFormField(label) {
         NessieSelect(label, selection: Binding(get: { entity.id }, set: { id in
           if current() {
+            FinanceBusiness.choose(id, session)
             session.open(financePath("/admin/finance", ["section": "issuer", "entityId": id, "tab": tab]))
           }
         }), options: read.books.entities.rows.map { NessieOption($0.id, $0["name"].text) })
@@ -114,9 +115,13 @@ private struct IssuerEditor: View {
       NessieButton(issuerCopy("previousAttempts")) { history.toggle() }
       if history {
         ForEach(journal.state["history"].items.reversed(), id: \.self) { row in
-          let title = row["operation"].text == "issuer.configure" ? "savedIssuer" : "savedSeries"
+          let issuer = row["operation"].text == "issuer.configure"
+          let title = issuer ? "savedIssuer" : "savedSeries"
+          let command = row["command"]
+          let saved = issuer ? command.atField("configuration.business.legalName").text : command["prefix"].text
+          let name = saved.isEmpty ? issuerCopy(issuer ? "missing" : "noPrefix") : saved
           let result = row["receipt"] == .null ? "historyRefused" : "historyAccepted"
-          NessieValueRow(issuerCopy(title), value: issuerCopy(result))
+          NessieValueRow(issuerCopy(title) + " · " + name, value: issuerCopy(result))
         }
       }
     }

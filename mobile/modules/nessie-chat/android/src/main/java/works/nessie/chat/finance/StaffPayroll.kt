@@ -2,6 +2,9 @@ package works.nessie.chat
 
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import org.json.JSONObject
 import works.nessie.ui.*
 
@@ -34,14 +37,32 @@ internal class PayrollBook(val session: PageSession, val access: JSONObject, val
     fun allows(command: String) = listOf(access, home).all { command in it.cardStrings("allowedCommands") }
 }
 
-private suspend fun PageSession.payrollBook(people: Boolean): PayrollBook {
-    val denied = PayrollBook(this, JSONObject(), JSONObject(), JSONObject())
+private suspend fun PageSession.payrollBook(people: Boolean): PayrollBook = coroutineScope {
+    val denied = PayrollBook(this@payrollBook, JSONObject(), JSONObject(), JSONObject())
     val permission = if (people) "peopleVisible" else "runsVisible"
     try {
-        val access = financeRead("payroll/access")
-        if (!access.getBoolean(permission)) return denied
-        val home = financeRead("payroll")
-        if (!home.getBoolean(permission)) return denied
+        val accessTask = async { financeRead("payroll/access") }
+        val homeTask = async {
+            try { Result.success(financeRead("payroll")) }
+            catch (cancelled: CancellationException) { throw cancelled }
+            catch (error: Exception) { Result.failure(error) }
+        }
+        val detailTask = async {
+            try { Result.success(payrollDetail()) }
+            catch (cancelled: CancellationException) { throw cancelled }
+            catch (error: Exception) { Result.failure(error) }
+        }
+        val access = accessTask.await()
+        if (!access.getBoolean(permission)) {
+            homeTask.cancel()
+            detailTask.cancel()
+            return@coroutineScope denied
+        }
+        val home = homeTask.await().getOrThrow()
+        if (!home.getBoolean(permission)) {
+            detailTask.cancel()
+            return@coroutineScope denied
+        }
         require(home.text("filing") == "unsupported" && home.text("payment") in listOf("unsupported", "recorded"))
         home.getJSONArray("allowedCommands")
         home.getJSONArray("actions")
@@ -53,10 +74,9 @@ private suspend fun PageSession.payrollBook(people: Boolean): PayrollBook {
             require(person.text("employeeNumber").isNotEmpty() && person.getJSONArray("terms").rows().all { financeId(it.id) })
         }
         require(home.rows("periods").all(::validPayPeriod))
-        return PayrollBook(this, access, home, payrollDetail())
+        PayrollBook(this@payrollBook, access, home, detailTask.await().getOrThrow())
     } catch (failure: PageFailure) {
-        if (failure.code == "HTTP_403") return denied
-        throw failure
+        if (failure.code == "HTTP_403") denied else throw failure
     }
 }
 
@@ -73,7 +93,9 @@ internal class PayrollScope(
 
     @Composable
     fun Link(key: String, address: String) {
-        NessieListRow(label(key), accessory = NessieRowAccessory.Chevron, onClick = { if (ready) open(address) })
+        val leave = financeLeave()
+        NessieListRow(label(key), accessory = NessieRowAccessory.Chevron,
+            onClick = { leave { if (ready) open(address) } })
     }
 
     fun save(command: JSONObject, valid: () -> Boolean = { true }, done: (String) -> Unit = {}) =

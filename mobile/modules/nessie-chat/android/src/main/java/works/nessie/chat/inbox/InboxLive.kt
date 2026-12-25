@@ -9,9 +9,15 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicBoolean
 
-/** Keep one pending invalidation during a slow read or a write. Resume with an authorized HTTP read. */
+/**
+ * Keep one pending invalidation during a slow read or a write. Resume with an authorized HTTP read.
+ * A null [interval] asks only on an event, as the web does there; [events] narrows which ones count.
+ */
 @Composable
-internal fun InboxLive(session: PageSession, path: String, interval: Long, busy: Boolean, refresh: () -> Unit) {
+internal fun InboxLive(
+    session: PageSession, path: String, interval: Long?, busy: Boolean, dashboard: String? = null,
+    events: Set<String>? = null, refresh: () -> Unit,
+) {
     val visible = pageCanAcknowledge()
     val revision = LocalGrantRevision.current
     val working by rememberUpdatedState(busy)
@@ -22,7 +28,7 @@ internal fun InboxLive(session: PageSession, path: String, interval: Long, busy:
         val pending = Channel<Unit>(Channel.CONFLATED)
         if (presented) pending.trySend(Unit)
         presented = true
-        launch {
+        if (interval != null) launch {
             while (isActive) {
                 delay(interval)
                 pending.trySend(Unit)
@@ -34,12 +40,12 @@ internal fun InboxLive(session: PageSession, path: String, interval: Long, busy:
             while (isActive && session.active()) {
                 val subscribed = AtomicBoolean()
                 try {
-                    session.inboxActivity {
+                    session.inboxActivity(dashboard) {
                         if (it == "subscribed") {
                             subscribed.set(true)
-                            if (hasSubscribed) pending.trySend(Unit)
-                            hasSubscribed = true
-                        } else {
+                            // Re-read on reconnect after a drop; skip the initial subscribe right after page mount.
+                            if (hasSubscribed) pending.trySend(Unit) else hasSubscribed = true
+                        } else if (events == null || it in events) {
                             pending.trySend(Unit)
                         }
                     }

@@ -64,12 +64,19 @@ internal fun EmailReviewNotes(session: PageSession, review: EmailReview) {
         response == null -> NessieSpinner(label = session.copy("Loading…"))
         else -> {
             response.rows("documents").forEach {
-                val key = when (it.text("state")) {
-                    "willShare" -> "media.willShare"
-                    "shared" -> "media.alreadyShared"
-                    else -> "media.sendUnavailable"
+                val title = it.text("title")
+                val note = when (it.text("state")) {
+                    "willShare" -> session.mail("media.willShare")
+                    "shared" -> session.mail("media.alreadyShared")
+                    "cannotShare" -> session.mailMediaProblem("EMAIL_DOCUMENT_NOT_SHAREABLE", title)
+                    else -> session.mailMediaProblem("EMAIL_DOCUMENT_UNAVAILABLE", title)
                 }
-                NessieListRow(it.text("title"), subtitle = session.mail(key), subtitleLines = Int.MAX_VALUE)
+                NessieListRow(title, subtitle = note, subtitleLines = Int.MAX_VALUE)
+            }
+            response.rows("refusals").forEach {
+                NessiePageMargin {
+                    NessieNotice(session.mailMediaProblem(it.text("code"), it.text("title")), tone = NessieTone.Danger)
+                }
             }
             if (!review.allowed) NessieErrorState(session.mail("media.sendUnavailable"), layout = NessieStateLayout.Inline)
         }

@@ -8,6 +8,7 @@ struct CashPlanEditor: View {
   let valid: () -> Bool
   let refresh: () -> Void
   @State private var draft: CashPlanDraft
+  @State private var start: CashPlanDraft
   private var action: String { draft.action }
 
   init(session: FinanceSession, address: CashPlanAddress, action: String, row: ChatValue,
@@ -18,7 +19,9 @@ struct CashPlanEditor: View {
     self.valid = valid
     self.refresh = refresh
     let today = DateFormatter.financeDay.string(from: Date())
-    _draft = State(initialValue: CashPlanDraft(action: action, row: row, today: today, account: account))
+    let plan = CashPlanDraft(action: action, row: row, today: today, account: account)
+    _draft = State(initialValue: plan)
+    _start = State(initialValue: plan)
   }
 
   var body: some View {
@@ -42,7 +45,7 @@ struct CashPlanEditor: View {
         }
         let label = action == "use" ? planAction(draft.entry.action) : planAction(action)
         CashSave(session: session, title: label, command: draft.command, current: valid, saved: saved)
-      }
+      }.financeUnsaved(draft != start)
     } else { NessieErrorState(cashCopy("conflict"), retry: refresh) }
   }
 

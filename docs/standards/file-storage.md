@@ -88,6 +88,14 @@ displayed prefix plus the chunk that establishes truncation, then cancels the
 remaining download. Closing the preview or retiring its team aborts the read.
 This preview never adds text to an agent's conversation context.
 
+The iPhone, iPad and Android apps play a stored sound or video in `NessieMediaPlayer`,
+from a private copy read through the app's authorised download, never from an
+address with a token. The type decides whether a file plays; the name decides
+only for an empty type or `application/octet-stream`. One recording plays at a
+time, and it stops in the background, when its screen closes, when the account
+changes and when a call starts. iOS does not open Ogg Opus on every supported
+version, so `OggOpus.swift` moves a voice note's packets into a Core Audio file.
+
 ## Saving a chat file to Docs
 
 The shared attachment viewer offers **Save to Docs** for stored chat files

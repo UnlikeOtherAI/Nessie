@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { createMcpSecretResolver, linkedDevInterrupt } from '@nessie/mcp-manage'
 import { interruptPausedDevThreads, changeDevPause, devMachineSettings, readDevMachines,
   readT3Computers, readT3SessionLists, setT3SessionList } from '@nessie/executor-manage'
@@ -33,7 +34,17 @@ export const registerDevMachineRoutes = (app: FastifyInstance, deps: RouteDeps):
     if (!query) return reply
     reply.header('Cache-Control', 'no-store')
     const lists = await readT3SessionLists(deps.prisma, deps.encryptionKeyRing, actor, query.executorId)
-    return createApiResponse(T3SessionListsSchema.parse(await withT3OrganizeAccess(deps, actor, lists)))
+    const parsed = T3SessionListsSchema.parse(await withT3OrganizeAccess(deps, actor, lists))
+    const body = createApiResponse(parsed)
+    const etag = `W/"t3l-${createHash('sha256').update(JSON.stringify(body)).digest('hex')}"`
+    reply.header('ETag', etag)
+    reply.header('Vary', 'Authorization')
+    const rawIfNoneMatch = request.headers['if-none-match']
+    const ifNoneMatch = Array.isArray(rawIfNoneMatch) ? rawIfNoneMatch.join(',') : (rawIfNoneMatch ?? '')
+    if (ifNoneMatch.split(',').some(tag => tag.trim() === etag)) {
+      return reply.code(304).send()
+    }
+    return body
   })
   app.put('/api/v1/executors/:id/t3-sessions', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)

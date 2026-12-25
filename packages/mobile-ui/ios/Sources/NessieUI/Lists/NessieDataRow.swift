@@ -4,11 +4,14 @@ import SwiftUI
 public struct NessieDataCell: Identifiable {
   public let label: String
   public let value: String
+  /// The value's share of the largest in its column, drawn as a bar under it.
+  public let share: Double?
   public var id: String { label }
 
-  public init(_ label: String, _ value: String) {
+  public init(_ label: String, _ value: String, share: Double? = nil) {
     self.label = label
     self.value = value
+    self.share = share
   }
 }
 
@@ -58,6 +61,7 @@ public struct NessieDataRow: View {
               Spacer(minLength: NessieSpace.s0)
               Text(cell.value).nessieText(.label, .inkMuted).monospacedDigit().multilineTextAlignment(.trailing)
             }
+            if let share = cell.share { NessieCellBar(share: share) }
           }
         }
       }
@@ -74,6 +78,23 @@ public struct NessieDataRow: View {
     } else {
       row.accessibilityElement(children: .combine)
     }
+  }
+}
+
+/// The length of a value beside the others of its column. The words above it say the value.
+private struct NessieCellBar: View {
+  let share: Double
+  @Environment(\.nessiePalette) private var palette
+
+  var body: some View {
+    Capsule().fill(palette.surfaceSunken)
+      .overlay(alignment: .leading) {
+        GeometryReader { geometry in
+          Capsule().fill(palette.accent).frame(width: geometry.size.width * min(max(share, 0), 1))
+        }
+      }
+      .frame(height: NessieSpace.s4)
+      .accessibilityHidden(true)
   }
 }
 

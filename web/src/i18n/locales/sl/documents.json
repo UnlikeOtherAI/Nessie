@@ -1,5 +1,5 @@
 {
-  "intro": "Dokumenti so mesto, kjer vaša ekipa hrani, kar zapiše: načrte, zapiske, spreadsheete, ogrodja in vsako datoteko, ki jo naložite. Osebe in agenti delajo v istih dokumentih, z istimi pravili dostopa, vsaka sprememba pa se hrani kot različica, na katero se lahko vrnete.",
+  "intro": "Dokumenti so mesto, kjer vaša ekipa hrani, kar zapiše: načrte, zapiske, spreadsheete, spletna mesta, ogrodja in vsako datoteko, ki jo naložite. Osebe in agenti delajo v istih dokumentih, z istimi pravili dostopa, vsaka sprememba pa se hrani kot različica, na katero se lahko vrnete.",
   "sections": {
     "find": {
       "title": "Kje ga najdete",
@@ -74,11 +74,11 @@
       ]
     },
     "create": {
-      "title": "Ustvarite dokument, spreadsheet, tabelo ali ogrodje",
+      "title": "Ustvarite dokument, spreadsheet, tabelo, spletno mesto ali ogrodje",
       "steps": [
         "Odprite mapo, v katero naj gre.",
-        "Pritisnite <strong>Novo</strong> in izberite <strong>Mapa</strong>, <strong>Dokument</strong>, <strong>Spreadsheet</strong>, <strong>Tabela</strong>, <strong>Ogrodje</strong> ali <strong>Naloži…</strong>.",
-        "Vnesite naslov. Nov dokument se odpre v urejevalniku; spreadsheet ali ogrodje se odpre, pripravljen za uporabo."
+        "Pritisnite <strong>Novo</strong> in izberite <strong>Mapa</strong>, <strong>Dokument</strong>, <strong>Spreadsheet</strong>, <strong>Tabela</strong>, <strong>Spletno mesto</strong>, <strong>Ogrodje</strong> ali <strong>Naloži…</strong>.",
+        "Vnesite naslov. Nov dokument se odpre v urejevalniku; spreadsheet se odpre, pripravljen za uporabo. Pri spletnem mestu ali ogrodju namesto tega povejte, čemu je namenjeno."
       ],
       "after": [
         "Z desnim klikom na prazen del mape dobite iste možnosti. Prazna mapa prikaže tudi gumbe za tiste, ki spadajo vanjo.",
@@ -123,23 +123,47 @@
         "Izberite mapo, v katero lahko pišete. Shranjena datoteka prevzame pravila dostopa te mape, zato pred shranjevanjem preverite, kdo jo lahko bere."
       ]
     },
-    "htmlMockups": {
-      "title": "Makete HTML",
+    "website": {
+      "title": "Oblikujte spletno mesto",
       "text": [
-        "Naložite samostojno datoteko HTML, če že imate oblikovano stran. Izberite žični model, da skicirate več strani, ki delijo komponente; njegove strani so zapisane v obliki YAML. Agent lahko za vas ureja eno ali drugo.",
-        "Dokumenti prikazujejo makete HTML in ogrodja v vdelanem predogledu. Datoteka HTML ima tri poglede: <strong>Preview</strong> prikaže stran, <strong>Code</strong> prikaže njen HTML v urejevalniku, <strong>Side by side</strong> pa prikaže oboje, pri čemer se stran posodablja, medtem ko tipkate. Izberite <strong>Phone</strong>, da si stran ogledate v širini telefona.",
-        "Če želite besedilo spremeniti brez dotikanja kode, v pogledu Preview pritisnite <strong>Edit text</strong> in pišite kar na strani. JavaScript ostane izklopljen, dokler ne vklopite <strong>Interactive preview</strong>, ki zažene samostojno datoteko HTML, da lahko preizkusite njene kontrolnike.",
-        "Da agent spremeni stran, v klepetu ob njej napišite, kaj želite. Na širokem zaslonu je klepet odprt levo; <strong>Chat</strong> ga skrije ali pokaže. Pogovor je zaseben za vas. Spremembe se do objave shranjujejo v isti osnutek.",
+        "Opišite spletno mesto, ki ga želite, in <strong>Web Designer</strong>, eden od Nessiejinih agentov, ga naredi pred vašimi očmi. Spreminjate ga na enak način: povejte, kaj naj bo drugače, ali pokažite nanj."
+      ],
+      "steps": [
+        "Izberite <strong>Ustvari</strong> → <strong>Spletno mesto</strong>. V mapi izberite <strong>Novo</strong> → <strong>Spletno mesto</strong>.",
+        "Povejte, čemu je spletno mesto namenjeno in kaj naj vsebuje, ali začnite z idejo. Nato pritisnite <strong>Design it</strong>.",
+        "Opazujte, kako se stran piše, od zgoraj navzdol. Med delom lahko že napišete naslednje sporočilo.",
+        "Spremembe zahtevajte v klepetu ob strani. Del, ki se spreminja, je na strani označen."
+      ],
+      "items": [
+        "<strong>Povejte, kakšen vtis naj naredi.</strong> Dovolj je »mirno in svetlo« ali »izrazito, na temnem ozadju«: Web Designer izbere ustrezne pisave, barve in postavitev. Fotografije, ki jih doda sam, so vzorci. Preden stran delite, jih zamenjajte s svojimi.",
+        "<strong>Pokažite na del.</strong> Pritisnite <strong>Point & ask</strong>, kliknite naslov, sliko ali cel razdelek in povejte, kaj naj se pri njem spremeni. Delujejo tudi puščice in Enter.",
+        "<strong>Dodajte svoje slike.</strong> Prilepite jih ali spustite v klepet in povejte, kam sodijo. Shranijo se v isto mapo kot stran. Dodate jih lahko tudi z gumbom <strong>Add photos</strong>, ko spletno mesto prvič opisujete.",
+        "<strong>Razveljavite spremembo.</strong> <strong>Undo</strong> in <strong>Redo</strong> nad stranjo delujeta na celotnih spremembah. Vsaka sprememba je tudi v zgodovini različic.",
+        "<strong>Besedilo popravite sami.</strong> Pritisnite <strong>Edit text</strong>, kliknite katero koli besedilo na strani in tipkajte.",
+        "<strong>Uporabite jo kot obiskovalec.</strong> <strong>Try it</strong> vklopi gumbe, menije in obrazce na strani. Nič, kar vnesete v obrazec, se ne pošlje.",
+        "<strong>Oglejte si jo na drugih zaslonih.</strong> Izberite <strong>Tablet</strong> ali <strong>Phone</strong>, da si stran ogledate v tej širini.",
+        "<strong>Pokažite jo komu.</strong> Delite datoteko in vklopite <strong>Anyone with the link can view</strong>. Povezava odpre samo stran, s slikami in slogi. Obrazci na strani ne pošiljajo ničesar."
+      ],
+      "after": [
+        "Klepet je zaseben za vas. Stran si deli vsak, ki lahko odpre datoteko, in vidi, kako se spreminja.",
+        "V aplikacijah za telefon in tablico v meniju mape izberite <strong>New website</strong>. Tudi tam gledate, kako se stran riše, <strong>Uredi z agentom</strong> pa odpre klepet. <strong>Point & ask</strong>, <strong>Undo</strong> in <strong>Redo</strong> so samo v brskalniku in v namizni aplikaciji."
+      ]
+    },
+    "websiteCode": {
+      "title": "Koda strani in strani, ki jih že imate",
+      "text": [
+        "Spletno mesto je tu ena datoteka HTML. <strong>Code</strong> prikaže njen HTML v urejevalniku, <strong>Side by side</strong> pa prikaže kodo in stran skupaj, pri čemer se stran posodablja, medtem ko tipkate.",
+        "Naložite datoteko HTML, če želite delati na strani, ki jo že imate. Če jo želite zamenjati s popravljeno, v meniju datoteke izberite <strong>Upload new version…</strong>. Povezava in zgodovina različic ostaneta pri datoteki.",
         "Kadar imajo drugi datoteko odprto, se njihove slike prikažejo v vrstici nad njo, skupaj z imenom vsakega, ki jo spreminja, tudi agenta. Njihove spremembe se prikažejo, ko so shranjene.",
-        "Če želite posodobiti obstoječo maketo, v meniju datoteke izberite <strong>Upload new version…</strong> in nato spremenjeno datoteko HTML. Povezava in zgodovina različic se ohranita.",
-        "Če dve osebi urejata isti odlomek, se samodejno shranjevanje začasno ustavi. Preglej obe spremembi v prikazu kode in poskusi znova shraniti."
+        "Če dve osebi urejata isti odlomek, se samodejno shranjevanje začasno ustavi. Preglejte obe spremembi v prikazu kode in poskusite znova shraniti."
       ]
     },
     "wireframes": {
       "title": "Ogrodja",
       "text": [
-        "Izberite <strong>Nova</strong> → <strong>Žični model</strong>, da skicirate spletno mesto ali aplikacijo. Sledite povezavam v predogledu ali uporabite <strong>Datoteke</strong>, da skočite na stran. Če <strong>Slog žičnega modela</strong> spremenite v <strong>Kartice</strong> ali <strong>Črte</strong>, se sprememba prikaže vsem, ki odprejo žični model.",
-        "Pritisnite <strong>Uredi z agentom</strong> in povejte, kaj želite spremeniti. Pogovor je zaseben za vas. Shranjene spremembe se prikažejo vsem, ki lahko odprejo žični model."
+        "Ogrodje je preprosta skica spletnega mesta ali aplikacije: kaj je na kateri strani in kako so strani povezane, preden kdo izbere barve. Izberite <strong>Novo</strong> → <strong>Ogrodje</strong> in ga opišite, kot bi opisali spletno mesto. Strani se pojavljajo ena za drugo, medtem ko nastajajo.",
+        "Sledite povezavam v predogledu ali izberite stran s seznama ob njem. <strong>Point & ask</strong>, <strong>Undo</strong> in <strong>Redo</strong> delujejo tako kot pri spletnem mestu. <strong>Cards</strong> in <strong>Lines</strong> spremenijo, kako je ogrodje narisano za vse, ki ga odprejo, <strong>Fullscreen</strong> pa prikaže samo stran.",
+        "Pogovor je zaseben za vas. Shranjene spremembe se prikažejo vsem, ki lahko odprejo ogrodje."
       ]
     },
     "wireframeImport": {
@@ -241,17 +265,26 @@
     "phone": {
       "title": "Na vašem telefonu",
       "text": [
-        "Dokumenti na telefonu delujejo enako. Mape se odpirajo ena naenkrat; <strong>Novo</strong> → <strong>Naloži…</strong> doda fotografije in datoteke s telefona v mapo, v kateri ste, <strong>Deli povezavo</strong> pa pošlje dokument prek lastnega okna za deljenje telefona."
+        "Aplikacije za telefon imajo svoje zaslone Dokumentov. Mape se odpirajo ena za drugo."
+      ],
+      "items": [
+        "Z gumbom + ustvarite nov dokument. Meni ustvarja mape, preglednice, tabele in žične modele, uvozi preglednico in nalaga datoteke.",
+        "Tapnite vrstico, da vanjo pišete. Gumbi nad njo oblikujejo izbrane besede ali to, kar vnesete v nadaljevanju. Dokumente lahko objavite in poimenujete različice. Neshranjene besede ostanejo v telefonu. Dokument z vsebino, ki je aplikacija ne more urejati, se odpre samo za ogled.",
+        "V aplikacijah je mogoče preglednice ustvarjati, uvažati in urejati. Glejte <spreadsheets>Spreadsheeti</spreadsheets>.",
+        "Besedilne datoteke je mogoče urejati. Zvok in video se predvajata na strani same datoteke. PDF-ji in slike se odprejo v pregledovalniku telefona. Datoteka HTML ima pogleda <strong>Preview</strong> in <strong>Code</strong>, kar spremenite v pogledu Code, pa se shrani samo. Aplikacija stran izriše sama in nikoli ne zažene njenih skriptov, zato je lahko v brskalniku videti drugače; če jo želite odpreti tam, pritisnite <strong>Prenesi</strong> in shranite datoteko. Izrišejo se tudi datoteke SVG, žični modeli pa se odprejo z delujočimi stranmi in povezavami. Tapnite datoteko SVG, da jo povečate.",
+        "<strong>Uredi z agentom</strong> pri žičnem modelu ali datoteki HTML odpre klepet z agentom, ki ga lahko spremeni. Klepet je zaseben za vas. Vsi, ki lahko odprejo datoteko, vidijo shranjeno. Vse drugo je v meniju <strong>Več</strong> pod <strong>Podrobnosti</strong>: različice, komentarji, skupna raba in pri žičnem modelu <strong>Cards</strong> ali <strong>Lines</strong>.",
+        "Če želite dodati opombo, se dotaknite in zadržite, da izberete besede v odstavku, nato tapnite <strong>Dodaj opombo</strong>. Tapnite označen odlomek, da preberete opombo in odgovorite. Če izbor sega prek preloma vrstice, opomba zajame besede pred njim. Besed v bloku kode za opombo ni mogoče izbrati.",
+        "<strong>Zgodovina različic</strong> prikaže eno besedilo namesto dveh stolpcev. Odstranjene besede imajo znak minus in so prečrtane. Dodane besede imajo znak plus in so podčrtane."
       ]
     },
     "download": {
       "title": "Prenesite datoteko v svojo napravo",
       "steps": [
         "Odprite naloženo datoteko v <strong>Dokumentih</strong> ali <strong>Dokumentih</strong> projekta, nato pritisnite <strong>Prenesi</strong>. <strong>Prenesi</strong> lahko izberete tudi v meniju vrstice datoteke.",
-        "V aplikaciji Android izberite ciljno mapo. V aplikaciji iPhone ali iPad na listu za skupno rabo izberite <strong>Shrani v Datoteke</strong>. V brskalniku gre datoteka skozi prenose brskalnika."
+        "V aplikacijah za telefon se odpre meni za deljenje, kjer izberete, kam shraniti ali poslati datoteko. V brskalniku gre datoteka skozi prenose brskalnika."
       ],
       "after": [
-        "Če vas aplikacija za prenose pozove k posodobitvi, jo namestite ali odprite Nessie v brskalniku. Pri datotekah, večjih od 64 MiB, uporabite brskalnik."
+        "Aplikacije za telefon naenkrat prenesejo največ 60 MiB. Za več uporabite brskalnik."
       ]
     },
     "project": {
@@ -389,8 +422,12 @@
       "caption": "Ustvari prostor: ime, kdo ga lahko vidi in kateri agenti lahko delajo v njem."
     },
     "newMenu": {
-      "alt": "Meni Novo: Mapa, Dokument, Spreadsheet, Ogrodje in Naloži.",
-      "caption": "Novo doda mapo, dokument, spreadsheet ali ogrodje ali naloži datoteke."
+      "alt": "Meni Novo: Mapa, Dokument, Spreadsheet, Spletno mesto, Ogrodje in Naloži.",
+      "caption": "Novo doda mapo, dokument, spreadsheet, spletno mesto ali ogrodje ali naloži datoteke."
+    },
+    "website": {
+      "alt": "Spletno mesto kavarne, odprto ob klepetu z agentom Web Designer. Naslov strani je izbran, sporočilo „Skrajšaj to in ga postavi na sredino“ pa bo kmalu poslano.",
+      "caption": "Pokažite na del strani in povejte, kaj naj se pri njem spremeni."
     },
     "archive": {
       "alt": "Vsebina arhiva, navedena v pogovornem oknu, z gumbom Razarhiviraj.",

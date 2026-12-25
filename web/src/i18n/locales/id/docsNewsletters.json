@@ -48,7 +48,7 @@
   "designPreview": {
     "title": "Pilih warna dan font-nya",
     "text": [
-      "Desain yang terbuka menampilkan pasangan font dalam satu baris di atas email dan skema warnanya sebagai kolom titik di sisi kanan. Tekan salah satu untuk melihat email berubah. <strong>Gambar</strong> mengubah bidang usaha, dan di layar lebar <strong>Desktop</strong> serta <strong>Ponsel</strong> menampilkan email pada kedua lebar. <strong>Semua desain</strong> kembali ke daftar."
+      "Desain yang terbuka menampilkan pasangan font dalam satu baris di atas email dan skema warnanya sebagai kolom titik di sisi kanan. Tekan salah satu untuk melihat email berubah. <strong>Gambar</strong> mengubah bidang usaha, dan di layar lebar <strong>Desktop</strong> serta <strong>Ponsel</strong> menampilkan email pada kedua lebar. <strong>Semua desain</strong> kembali ke daftar. Di aplikasi iPhone, iPad, dan Android, pilih dari daftar <strong>Warna</strong> dan <strong>Font</strong> di atas email."
     ],
     "figure": {
       "alt": "Desain buletin dibuka besar, empat pasangan font di atasnya, enam titik warna di tepi kanan, dan tombol Gunakan desain ini.",
@@ -94,8 +94,8 @@
     "text": [
       "Penyusun memiliki 31 blok dalam enam kelompok. Seret satu ke dalam email, atau tekan untuk menambahkannya setelah blok yang dipilih. Pilih blok di dalam email untuk mengubah kata dan pengaturannya.",
       "Pilih kata dalam blok teks, lalu gunakan bilah alat untuk memformatnya atau menambahkan tautan.",
-      "Di ponsel, geser pratinjau desktop ke samping untuk melihat seluruh lebar email.",
-      "Di Android, jika penyimpanan otomatis gagal setelah Anda mengetuk Kembali, Anda bisa mencoba lagi, membuang perubahan, atau melanjutkan penyuntingan.",
+      "Di peramban ponsel, geser pratinjau desktop ke samping untuk melihat seluruh lebar email. Di aplikasi iPhone, iPad, dan Android, <strong>Desktop</strong> menampilkan seluruh lebarnya, diperkecil agar muat.",
+      "Di aplikasi iPhone, iPad, dan Android, Anda mengedit langsung pada emailnya. Ketuk blok untuk memilihnya, lalu ketik judul, teks, dan tombol di tempatnya. Tanda plus di atas atau di bawah blok yang dipilih menambahkan blok di sana. Tahan blok lalu seret untuk memindahkannya, atau gunakan bilah di bagian bawah layar: <strong>Urungkan</strong>, <strong>Ulangi</strong>, <strong>Pindah ke atas</strong>, <strong>Pindah ke bawah</strong>, dan <strong>Edit</strong> untuk pengaturan blok. Menu di bilah itu menggandakan atau menghapus blok, dan memindahkannya ke kartu, kolom, atau pita di sebelahnya. <strong>Kerangka</strong> mencantumkan semua blok, dan mengetuk salah satunya membuka pengaturannya.",
       "Jika orang lain mengedit draf, muat versi yang lebih baru. Konfirmasikan hanya jika Anda ingin membuang perubahan yang belum disimpan.",
       "Jika tim Anda belum memilih folder gambar, buka pengaturan buletin dari editor lalu pilih folder."
     ],
@@ -178,7 +178,7 @@
       "Buka <strong>Buletin</strong> › <strong>Formulir pendaftaran</strong> dan tekan <strong>Formulir pendaftaran baru</strong>.",
       "Pilih daftar tempat orang bergabung di bawah <strong>Orang bergabung</strong> — atau biarkan formulir memiliki daftar baru sendiri — dan <strong>Bahasa</strong>. Tekan <strong>Buat formulir</strong>.",
       "Di tab <strong>Formulir</strong>, tulis apa yang dikatakan formulir, tambahkan kolom nama depan atau nama belakang jika Anda menginginkannya, pilih <strong>Tampilan</strong>, dan pilih kotak surat asal email konfirmasi.",
-      "Di <strong>Tambahkan ke situs Anda</strong>, tekan <strong>Salin kode</strong> dan tempelkan ke situs web Anda, atau bagikan <strong>Tautan ke formulir</strong> yang di-host oleh Nessie. Di Android, Anda juga dapat membagikan tautan yang sudah dipublikasikan dari layar ini."
+      "Di <strong>Tambahkan ke situs Anda</strong>, tekan <strong>Salin kode</strong> dan tempelkan ke situs web Anda, atau bagikan <strong>Tautan ke formulir</strong> yang di-host oleh Nessie."
     ],
     "after": [
       "Setiap pendaftaran dikonfirmasi lewat email sebelum dihitung, sehingga tidak ada yang ditambahkan karena orang lain mengetikkan alamatnya. Tab <strong>Pendaftaran</strong> menampilkan setiap pendaftaran, menandai yang berasal dari email sekali pakai atau mencurigakan, dan dapat mengirim ulang email konfirmasi.",

@@ -3,8 +3,10 @@ import type { ReactNode } from 'react'
 import type { IconName } from './icons.generated'
 import { defaultStrings } from './strings'
 import type { NessieStrings } from './strings'
-import { themes } from './tokens.generated'
-import type { Palette, Theme } from './tokens.generated'
+import { scaleType } from './text-scale'
+import type { TypeRole } from './text-scale'
+import { themes, typeScale } from './tokens.generated'
+import type { Palette, TextStyleName, Theme } from './tokens.generated'
 
 /** Where a view is drawn. Each scope has its own palette, so a dark menu can sit beside a light page. */
 export type NessieScopeName = 'content' | 'navigation' | 'bar'
@@ -48,6 +50,7 @@ type ThemeContextValue = {
   scope: NessieScopeName
   palette: Palette
   strings: NessieStrings
+  type: Readonly<Record<TextStyleName, TypeRole>>
   /** The surface of the screen a view sits on, so a section knows what it has to stand out from. */
   screenSurface: 'plain' | 'grouped'
 }
@@ -57,25 +60,31 @@ const ThemeContext = createContext<ThemeContextValue>({
   scope: 'content',
   palette: themes.light.content,
   strings: defaultStrings,
+  type: typeScale,
   screenSurface: 'plain',
 })
 
-/** Gives everything inside it a theme and the host's words, starting in the work-surface scope. */
+/**
+ * Gives everything inside it a theme and the host's words, starting in the work-surface scope.
+ * `textScale` is on top of the device's size; 1 follows the device alone.
+ */
 export function NessieThemeProvider(props: {
   theme: Theme
   strings?: Partial<NessieStrings>
+  textScale?: number
   children: ReactNode
 }) {
-  const { theme, strings, children } = props
+  const { theme, strings, textScale = 1, children } = props
   const value = useMemo<ThemeContextValue>(
     () => ({
       theme,
       scope: 'content',
       palette: theme.content,
       strings: { ...defaultStrings, ...strings },
+      type: scaleType(typeScale, textScale),
       screenSurface: 'plain',
     }),
-    [theme, strings],
+    [theme, strings, textScale],
   )
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
 }
@@ -106,6 +115,8 @@ export const useNessieTheme = (): Theme => useContext(ThemeContext).theme
 export const useNessiePalette = (): Palette => useContext(ThemeContext).palette
 export const useNessieScope = (): NessieScopeName => useContext(ThemeContext).scope
 export const useNessieStrings = (): NessieStrings => useContext(ThemeContext).strings
+/** Internal: the type roles at the size in force, for the few views that cannot be a `NessieText`. */
+export const useNessieType = (): Readonly<Record<TextStyleName, TypeRole>> => useContext(ThemeContext).type
 export const useNessieScreenSurface = (): 'plain' | 'grouped' => useContext(ThemeContext).screenSurface
 
 /** The built-in theme for a system appearance. */

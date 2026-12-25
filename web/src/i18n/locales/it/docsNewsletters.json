@@ -48,7 +48,7 @@
   "designPreview": {
     "title": "Scegli colori e caratteri",
     "text": [
-      "Un modello aperto mostra le sue coppie di caratteri in una riga sopra l’email e le sue combinazioni di colori come una colonna di punti a destra. Premine una per vedere cambiare l’email. <strong>Immagini</strong> cambia il settore e, su uno schermo ampio, <strong>Desktop</strong> e <strong>Telefono</strong> mostrano l’email nell’una o nell’altra larghezza. <strong>Tutti i modelli</strong> torna all’elenco."
+      "Un modello aperto mostra le sue coppie di caratteri in una riga sopra l’email e le sue combinazioni di colori come una colonna di punti a destra. Premine una per vedere cambiare l’email. <strong>Immagini</strong> cambia il settore e, su uno schermo ampio, <strong>Desktop</strong> e <strong>Telefono</strong> mostrano l’email nell’una o nell’altra larghezza. <strong>Tutti i modelli</strong> torna all’elenco. Nelle app per iPhone, iPad e Android, scegli invece dagli elenchi <strong>Colori</strong> e <strong>Caratteri</strong> sopra l’email."
     ],
     "figure": {
       "alt": "Un modello di newsletter aperto in grande, con quattro coppie di caratteri sopra, sei punti colorati sul bordo destro e un pulsante Usa questo modello.",
@@ -94,8 +94,8 @@
     "text": [
       "L’editor ha 31 blocchi in sei gruppi. Trascinane uno nell’email, oppure premilo per aggiungerlo dopo il blocco selezionato. Seleziona un blocco nell’email per cambiarne il testo e le impostazioni.",
       "In un blocco di testo, seleziona le parole e usa la barra degli strumenti per formattarle o aggiungere un link.",
-      "Sul telefono, scorri lateralmente nell’anteprima desktop per vedere l’intera larghezza dell’email.",
-      "Su Android, se il salvataggio automatico non riesce dopo aver toccato Indietro, puoi riprovare, scartare le modifiche o continuare a modificare la bozza.",
+      "Nel browser di un telefono, scorri lateralmente nell’anteprima desktop per vedere l’intera larghezza dell’email. Nelle app per iPhone, iPad e Android, <strong>Desktop</strong> mostra tutta la larghezza, rimpicciolita per farla stare nello schermo.",
+      "Nelle app per iPhone, iPad e Android modifichi direttamente l’email. Tocca un blocco per selezionarlo e scrivi nei titoli, nel testo e nei pulsanti lì dove si trovano. Il segno più sopra o sotto un blocco selezionato ne aggiunge uno in quel punto. Tieni premuto un blocco e trascinalo per spostarlo, oppure usa la barra in fondo allo schermo: <strong>Annulla</strong>, <strong>Ripeti</strong>, <strong>Sposta su</strong>, <strong>Sposta giù</strong> e <strong>Modifica</strong> per le impostazioni del blocco. Il menu della barra duplica o rimuove il blocco e lo sposta nella scheda, nelle colonne o nella fascia accanto. <strong>Struttura</strong> elenca tutti i blocchi; toccane uno per aprirne le impostazioni.",
       "Se un’altra persona ha modificato la bozza, carica la versione più recente. Conferma solo se vuoi scartare le modifiche non salvate.",
       "Se il tuo team non ha ancora scelto una cartella per le immagini, apri le impostazioni della newsletter dall’editor e scegline una."
     ],
@@ -178,7 +178,7 @@
       "Vai su <strong>Newsletter</strong> › <strong>Moduli di iscrizione</strong> e premi <strong>Nuovo modulo di iscrizione</strong>.",
       "Scegli l’elenco a cui le persone si iscrivono in <strong>Le persone si iscrivono a</strong> — oppure lascia che il modulo abbia un proprio nuovo elenco — e la <strong>Lingua</strong>. Premi <strong>Crea modulo</strong>.",
       "Nella scheda <strong>Modulo</strong>, scrivi ciò che dice il modulo, aggiungi un campo nome o cognome se vuoi, scegli un <strong>Aspetto</strong>, e scegli la casella da cui arriva l’email di conferma.",
-      "In <strong>Aggiungi al tuo sito</strong>, premi <strong>Copia codice</strong> e incollalo nel tuo sito, oppure condividi il <strong>Link al modulo</strong> che Nessie ospita. Su Android puoi anche condividere il link pubblicato da questa schermata."
+      "In <strong>Aggiungi al tuo sito</strong>, premi <strong>Copia codice</strong> e incollalo nel tuo sito, oppure condividi il <strong>Link al modulo</strong> che Nessie ospita."
     ],
     "after": [
       "Ogni iscrizione viene confermata via email prima di contare, così nessuno viene aggiunto perché qualcun altro ha digitato il suo indirizzo. La scheda <strong>Iscrizioni</strong> mostra ciascuna, segnala quelle usa e getta o sospette, e può inviare di nuovo la conferma.",

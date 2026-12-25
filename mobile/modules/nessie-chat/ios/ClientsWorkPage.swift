@@ -6,6 +6,13 @@ func workText(_ key: String, _ values: [String: String] = [:]) -> String {
   }
 }
 
+/// `key_one`, `key_few` or `key_other` for a count, in the language the app speaks.
+func workCount(_ key: String, _ count: Int) -> String {
+  let language = chatLocale().language.languageCode?.identifier
+  let form = count == 1 ? "_one" : language == "cs" && (2...4).contains(count) ? "_few" : "_other"
+  return workText(key + form, ["count": count.formatted(.number.locale(chatLocale()))])
+}
+
 func workSegment(_ value: String) -> String {
   ClientsLink.segment(value)
 }
@@ -59,6 +66,8 @@ struct WorkRead<Content: View>: View {
   let api: ChatAPI
   let path: String
   var errorKey = "tasks.loadFailed"
+  /// What stands in for the content when a refusal means this is something else.
+  var otherwise: (Error) -> AnyView? = { _ in nil }
   @ViewBuilder let content: (ChatValue) -> Content
   @State private var result: (ClientsReadKey, Result<ChatValue, Error>)?
   @State private var retryCount = 0
@@ -70,8 +79,10 @@ struct WorkRead<Content: View>: View {
       if let result, result.0 == key {
         switch result.1 {
         case .success(let value): content(value)
-        case .failure:
-          if let cached {
+        case .failure(let error):
+          if let other = otherwise(error) {
+            other
+          } else if let cached {
             content(cached)
           } else {
             VStack(alignment: .leading) {

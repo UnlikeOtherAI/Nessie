@@ -36,7 +36,10 @@ const isPinned = async (tx: Prisma.TransactionClient, id: string): Promise<boole
 
 type Content = Pick<Prisma.KnowledgePageVersionUncheckedCreateInput,
   'attachmentId' | 'authorId' | 'authorType' | 'body' | 'bodyRef' | 'changeComment'
-  | 'origin' | 'sourceContentHash' | 'trust' | 'draftPinned'>
+  | 'origin' | 'sourceContentHash' | 'trust' | 'draftPinned'> & {
+  /** What is replaced stays whole, for whoever wants it back (`page-steps.ts`). */
+  keepReplaced?: boolean
+}
 
 /**
  * Called under the page's write lock. Most edits advance the same row. A
@@ -47,7 +50,7 @@ export const writeDraft = async (
   tx: Prisma.TransactionClient,
   page: WritableDraftPage,
   latest: (DraftHead & { attachmentId: string | null; body: string | null }) | null,
-  content: Content,
+  { keepReplaced, ...content }: Content,
 ) => {
   const createdAt = await documentSaveTime(tx, page.projectId)
   if (latest) await invalidateKnowledgePublication(tx, page)
@@ -59,7 +62,7 @@ export const writeDraft = async (
     }
     if (page.kind === 'file') await rememberRetiredFileDigest(tx, page.id, draft.id)
     else await rememberRetiredDocumentDigest(tx, page, draft)
-    if (!await isPinned(tx, draft.id) && !await crossesDocumentTriggerBaseline(tx, page, draft.id)) {
+    if (!keepReplaced && !await isPinned(tx, draft.id) && !await crossesDocumentTriggerBaseline(tx, page, draft.id)) {
       const unchangedFile = page.kind === 'file' && draft.attachmentId === content.attachmentId
         && draft.body === null && content.body === null
       if (!unchangedFile) await tx.knowledgePageChunk.deleteMany({ where: { versionId: draft.id } })

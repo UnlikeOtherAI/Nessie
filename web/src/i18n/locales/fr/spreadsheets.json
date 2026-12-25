@@ -6,7 +6,8 @@
       "items": [
         "Ouvrez <strong>Docs</strong> dans la barre de gauche, rendez-vous dans un dossier et ouvrez un spreadsheet. Les spreadsheets portent une icône de grille.",
         "Dans un projet, ouvrez <strong>Docs</strong> dans le menu du projet.",
-        "La barre en bas d’un spreadsheet ouvert regroupe ses actions : trier, filtrer, rechercher, <strong>Enregistrer une version</strong>, <strong>Historique</strong>, <strong>Exporter</strong> et <strong>Plein écran</strong>."
+        "La barre en bas d’un spreadsheet ouvert regroupe ses actions : trier, filtrer, rechercher, <strong>Enregistrer une version</strong>, <strong>Historique</strong>, <strong>Exporter</strong> et <strong>Plein écran</strong>.",
+        "Dans les applications pour iPhone, iPad et Android, la barre sous la grille contient <strong>Annuler</strong>, <strong>Rétablir</strong>, <strong>Format</strong>, <strong>Cellules, lignes et colonnes</strong>, <strong>Filtrer</strong>, <strong>Rechercher</strong> et <strong>Feuilles</strong>. <strong>Trier…</strong>, <strong>Exporter le spreadsheet</strong>, <strong>Enregistrer la version</strong> et <strong>Détails et historique</strong> se trouvent dans le menu en haut à droite."
       ]
     },
     "create": {
@@ -36,14 +37,16 @@
         "<strong>Trier.</strong> Sélectionnez une plage et appuyez sur <strong>Trier…</strong>. Triez selon une ou plusieurs colonnes, et cochez <strong>Les données ont une ligne d’en-tête</strong> pour conserver les intitulés en haut.",
         "<strong>Filtrer.</strong> <strong>Filtrer</strong> ajoute un filtre à chaque colonne. Filtrez par les valeurs que vous cochez, ou selon une condition comme <strong>Supérieur à</strong> ou <strong>Le texte contient</strong>. La bande au-dessus de la grille liste les filtres utilisés ; <strong>Tout effacer</strong> les supprime.",
         "<strong>Rechercher &amp; remplacer.</strong> Recherchez dans cette feuille, dans toutes les feuilles ou dans une plage, avec des options pour respecter la casse, faire correspondre des cellules entières, rechercher dans les formules ou utiliser des expressions régulières.",
-        "<strong>Plein écran.</strong> Remplit la fenêtre avec la grille."
+        "<strong>Plein écran.</strong> Remplit la fenêtre avec la grille.",
+        "<strong>Sur téléphone ou tablette.</strong> Dans les applications, touchez une cellule pour la sélectionner et touchez-la de nouveau pour la modifier. Faites glisser les poignées rondes pour sélectionner une plage, ou touchez un en-tête pour sélectionner toute la ligne ou la colonne. Pendant que vous écrivez une formule, toucher une cellule y insère son adresse. Pour changer la largeur d’une colonne, sélectionnez-la et faites glisser la poignée de son en-tête."
       ]
     },
     "together": {
       "title": "Travailler ensemble",
       "text": [
         "Tout le monde avec la feuille de calcul ouverte voit les modifications des autres au fur et à mesure, et voit qui y est en haut. Si votre connexion tombe, vous pouvez continuer à taper. Nessie envoie vos modifications en attente lorsque vous êtes de nouveau en ligne.",
-        "Si quelqu'un déplace ou supprime des lignes pendant qu'une modification est en attente, Nessie essaie de l'appliquer à la bonne place. Si elle indique qu'une modification n'a pas pu être réappliquée, vérifiez les lignes concernées avant de la saisir à nouveau."
+        "Si quelqu'un déplace ou supprime des lignes pendant qu'une modification est en attente, Nessie essaie de l'appliquer à la bonne place. Si elle indique qu'une modification n'a pas pu être réappliquée, vérifiez les lignes concernées avant de la saisir à nouveau.",
+        "Dans les applications, gardez Nessie ouvert jusqu’à l’envoi des modifications en attente : si vous le fermez hors connexion, elles sont perdues. Il faut une connexion pour ajouter, supprimer ou déplacer des lignes, des colonnes et des feuilles, renommer ou dupliquer une feuille, trier, filtrer, rechercher et copier des cellules."
       ]
     },
     "versions": {
@@ -66,7 +69,7 @@
       ],
       "after": [
         "Dans le classeur Excel, les lignes masquées par un filtre restent masquées. Le classeur ne conserve pas les règles de filtre.",
-        "Dans l'application téléphone installée, suivez les <downloads>mêmes étapes de sauvegarde que pour les autres téléchargements Docs</downloads>."
+        "Dans les applications pour iPhone, iPad et Android, <strong>Exporter le spreadsheet</strong> se trouve dans le menu en haut à droite de la feuille de calcul ouverte."
       ]
     },
     "agents": {
@@ -78,6 +81,7 @@
     "good": {
       "title": "Bon à savoir",
       "items": [
+        "Dans les applications, <strong>Annuler</strong> revient sur vos propres modifications faites dans une application. Celles que vous avez faites dans un navigateur s’annulent là-bas ou depuis l’<strong>Historique</strong>.",
         "Les cellules fusionnées d’un fichier importé sont conservées dans le fichier, mais ne sont pas affichées comme fusionnées. La validation des données, les commentaires de cellules, les graphiques, les images et les tableaux croisés dynamiques ne sont pas encore pris en charge.",
         "Un spreadsheet suit les accès du dossier dans lequel il se trouve, comme tout autre document. Voir <documents>Qui peut voir quoi</documents>.",
         "Une modification d’un spreadsheet ne réveille pas un agent qui surveille les changements du dossier."

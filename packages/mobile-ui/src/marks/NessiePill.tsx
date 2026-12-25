@@ -1,20 +1,37 @@
 import type { ReactNode } from 'react'
 import { Image, ScrollView, View } from 'react-native'
+import { NessieBrandMark } from './NessieBrandMark'
+import type { NessieMarkName } from './NessieBrandMark'
 import type { ImageSourcePropType } from 'react-native'
 import type { IconName } from '../theme/icons.generated'
 import { NessieIcon, NessiePressable, NessieText } from '../theme/primitives'
 import { toneFill, toneSoft, toneText, useNessiePalette, useNessieStrings } from '../theme/theme'
 import type { NessieTone } from '../theme/theme'
-import { radius, size, space } from '../theme/tokens.generated'
+import { opacity, personTones, radius, size, space } from '../theme/tokens.generated'
+import type { PersonTone } from '../theme/tokens.generated'
 import { avatarInitials, avatarTone } from './avatar'
+import { NessieStageMark } from './NessieStageMark'
+import type { NessieStage } from './NessieStageMark'
 
 export { avatarInitials, avatarTone }
 
+/** A stage's own `#rrggbb` as the tint behind its name. */
+const stageSoft = (color: string | undefined) =>
+  color?.length === 7 ? color + Math.round(opacity.tint * 255).toString(16).padStart(2, '0') : undefined
+
 /** A status in a word. The tone carries the meaning; a screen never picks the colour itself. */
-export function NessiePill(props: { text: string; tone?: NessieTone; icon?: IconName; outlined?: boolean }) {
-  const { tone = 'neutral', outlined = false } = props
+export function NessiePill(props: {
+  text: string
+  tone?: NessieTone
+  icon?: IconName
+  outlined?: boolean
+  /** A stage's mark and its own colour. */
+  stage?: NessieStage
+}) {
+  const { outlined = false, stage } = props
+  const tone = stage?.tone ?? props.tone ?? 'neutral'
   const palette = useNessiePalette()
-  const tint = toneText(palette, tone)
+  const tint = stage?.color ?? toneText(palette, tone)
   return (
     <View
       style={{
@@ -27,10 +44,11 @@ export function NessiePill(props: { text: string; tone?: NessieTone; icon?: Icon
         borderRadius: radius.full,
         borderWidth: outlined ? size.borderWidth : 0,
         borderColor: palette.border,
-        backgroundColor: outlined ? 'transparent' : toneSoft(palette, tone),
+        backgroundColor: outlined ? 'transparent' : stageSoft(stage?.color) ?? toneSoft(palette, tone),
       }}
     >
       {props.icon ? <NessieIcon name={props.icon} size="sm" tint={tint} /> : null}
+      {stage ? <NessieStageMark stage={stage} size="sm" /> : null}
       <NessieText variant="captionStrong" tint={tint}>
         {props.text}
       </NessieText>
@@ -70,7 +88,7 @@ export function NessieBadge(props: { count: number; tone?: NessieTone; limit?: n
 }
 
 /** A small filled circle: unread, presence, a live state. Give it a label when it is the only sign. */
-export function NessieDot(props: { tone?: NessieTone; label?: string }) {
+export function NessieDot(props: { tone?: NessieTone; person?: PersonTone; label?: string }) {
   const palette = useNessiePalette()
   return (
     <View
@@ -81,7 +99,7 @@ export function NessieDot(props: { tone?: NessieTone; label?: string }) {
         width: size.dot,
         height: size.dot,
         borderRadius: radius.full,
-        backgroundColor: toneFill(palette, props.tone ?? 'accent'),
+        backgroundColor: props.person ? personTones[props.person] : toneFill(palette, props.tone ?? 'accent'),
       }}
     />
   )
@@ -193,6 +211,8 @@ export function NessieAvatar(props: {
   size?: NessieAvatarSize
   shape?: NessieAvatarShape
   presence?: NessiePresence
+  /** The network or service somebody was reached through, on the corner where presence would be. */
+  mark?: NessieMarkName
 }) {
   const palette = useNessiePalette()
   const side = avatarPoints[props.size ?? 'md']
@@ -245,6 +265,19 @@ export function NessieAvatar(props: {
             backgroundColor: toneFill(palette, presenceTone[props.presence]),
           }}
         />
+      ) : props.mark ? (
+        <View
+          style={{
+            position: 'absolute',
+            right: -space.s4,
+            bottom: -space.s4,
+            padding: space.s2,
+            borderRadius: radius.full,
+            backgroundColor: palette.surface,
+          }}
+        >
+          <NessieBrandMark name={props.mark} size="sm" />
+        </View>
       ) : null}
     </View>
   )

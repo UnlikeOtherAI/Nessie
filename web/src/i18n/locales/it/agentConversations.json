@@ -7,13 +7,12 @@
   "where": {
     "title": "Dove trovarlo",
     "items": [
-      "Su iPhone (l’anteprima, iOS 17 o successivo), parti dalla scheda <strong>Canali</strong> e apri la conversazione. Le schede di approvazione e di autorizzazione compaiono nella conversazione, quindi rispondi lì. Non serve aprire la conversazione in un browser.",
-      "Su iPhone le sezioni di una conversazione, come <strong>File</strong>, sono visibili nella conversazione stessa. Scegline una per aprirla. Per tornare indietro, tocca il pulsante Indietro o scorri dal bordo sinistro dello schermo.",
-      "Su iPhone usa gli strumenti della casella dei messaggi per attività come allegare file, impostare un obiettivo o avviare una ricerca approfondita. Gli strumenti mostrati dipendono dall’agente, dal tuo team e dalle tue autorizzazioni.",
+      "Nelle app per telefono, parti dalla scheda <strong>Canali</strong> e apri la conversazione. Le schede di approvazione e di autorizzazione compaiono lì, quindi puoi rispondere senza browser.",
+      "Gli strumenti del campo messaggio allegano file, impostano un obiettivo o avviano una ricerca approfondita. Quali compaiono dipende dall’agente, dal tuo team e dalle tue autorizzazioni.",
       "Dal menu del messaggio, copia il link per aprirlo nella conversazione del team corretto oppure segnalo come non letto per te.",
       "Apri <strong>Posta in arrivo</strong> in cima a <strong>Canali</strong> per vedere i non letti per progetto, <strong>Diretti</strong> e <strong>Condivisi</strong>. Tocca un messaggio per aprirlo nella conversazione. Contano solo i canali di cui fai parte. Ogni volta che entri in un canale, il suo conteggio riparte da zero.",
       "In <strong>Canali</strong>, ogni sezione compressa mostra il numero totale di elementi non letti al suo interno.",
-      "Su iPhone, apri <strong>Canali</strong> e tocca il pulsante mobile <strong>+</strong> sopra le schede in basso. Scegli <strong>Messaggio</strong>, <strong>Progetto</strong>, <strong>Canale</strong> o <strong>Agente</strong>. L’opzione <strong>Attività</strong> compare se hai un progetto in cui puoi creare attività.",
+      "Nelle app per telefono, apri <strong>Canali</strong> e tocca il pulsante mobile <strong>+</strong> sopra le schede in basso. Scegli <strong>Messaggio</strong>, <strong>Progetto</strong>, <strong>Canale</strong> o <strong>Agente</strong>. L’opzione <strong>Attività</strong> compare se hai un progetto in cui puoi creare attività.",
       "Nell’app mobile, tocca <strong>Altro</strong> nella barra di navigazione in basso. Il pulsante più resta nascosto finché il menu è aperto.",
       "<strong>Assistente personale</strong> nel menu a sinistra è la conversazione con il tuo assistente. Chiedi al tuo assistente di cercare una persona nell’elenco aggiornato dei membri del team.",
       "Ogni agente con cui parli ha le sue conversazioni sotto il suo nome nel menu. <strong>Nuova conversazione</strong> ne avvia un’altra.",
@@ -45,7 +44,7 @@
       "Se un canale sembra vuoto, apri <strong>Messaggi non letti</strong> dal canale per trovare le conversazioni con messaggi non letti.",
       "Aggiungi un agente condiviso a un canale da <strong>Dettagli</strong> → <strong>Agenti</strong> del canale. Gli agenti privati lavorano solo nella conversazione privata del loro proprietario.",
       "Menziona l’agente con <strong>@</strong> per chiedergli qualcosa. In un canale con altre persone risponde nella discussione sotto il tuo messaggio, così la chat principale resta leggibile; in una conversazione con te soltanto, risponde nella chat principale.",
-      "Mentre lavora a partire da un messaggio, quel messaggio riporta una reazione 👀. Su Android, apri le reazioni di un messaggio per sfogliare o cercare le emoji. Per aggiungere un’emoji alla bozza, tocca + e scegli Emoji. In entrambi i casi puoi scegliere la categoria e la tonalità della pelle.",
+      "Mentre lavora a partire da un messaggio, quel messaggio riporta una reazione 👀. Apri le reazioni di un messaggio per sfogliare o cercare le emoji. Per aggiungere un’emoji alla bozza, tocca + e scegli Emoji. In entrambi i casi puoi scegliere la categoria e la tonalità della pelle.",
       "Senza menzione, Jev, il modello decisionale di Nessie, valuta se un messaggio richiede un agente. <strong>Dettagli</strong> → <strong>Risposte degli agenti</strong> imposta queste scelte per il canale: quali reazioni gli agenti possono usare e quali decisioni portano a un lavoro di follow-up.",
       "Quando un agente ti menziona con <strong>@</strong>, o pubblica una scheda che indica te per la risposta, ricevi una voce nella tua campanella e la stessa notifica sui tuoi dispositivi di quando ti menziona una persona. <strong>Impostazioni › Notifiche › Menzioni</strong> attiva o disattiva la notifica sui dispositivi. Anche silenziare il canale la ferma; la voce nella campanella resta."
     ]
@@ -144,9 +143,9 @@
       "Sotto la scheda, l’agente avvisa quando ha fatto una domanda sul ticket, quando il lavoro è bloccato finché una persona non lo guarda e quando il lavoro finisce o si ferma. I suoi passaggi restano nel thread di lavoro del ticket.",
       "Per rispondere, scrivi un solo messaggio sotto la scheda. Se è destinato al lavoro sul ticket, l’agente lo inoltra parola per parola nel thread di lavoro del ticket, dove lo leggono le persone che possono aprire quel thread. Gli allegati non vengono inoltrati: aggiungi i file sul ticket.",
       "Ti serve il permesso di modificare la bacheca del ticket. Se hai inviato più messaggi, l’agente può chiederti di ripetere la risposta in un solo messaggio o di scriverla sul ticket. Se il lavoro è terminato o l’agente non può inoltrare la tua risposta, scrivila sul ticket.",
-      "Per non ricevere più le novità di un ticket nella tua conversazione, elimina la sua scheda nell’app web. Il lavoro in sé continua.",
+      "Per non ricevere più notizie di un ticket nella tua conversazione, elimina la sua scheda. Il lavoro in sé continua.",
       "Se un ticket passa a un progetto che non puoi aprire, il suo titolo non viene più mostrato. Viene pubblicata solo la fine del lavoro, come un ticket spostato in un altro progetto.",
-      "Una conversazione di progetto ha la scheda <strong>Ticket</strong> con il lavoro dell’agente su quel progetto. È nell’app web; le app per telefono non la hanno ancora.",
+      "Una conversazione di progetto ha la scheda <strong>Ticket</strong> con il lavoro dell’agente su quel progetto.",
       "Dopo che hai spostato gli aggiornamenti di un progetto, il lavoro già in corso riceve una nuova scheda nella nuova conversazione con la sua prossima novità."
     ]
   },
@@ -210,7 +209,7 @@
       "Se sei tu la persona che deve approvare ma non puoi vedere quella conversazione, la scheda arriva anche nella tua conversazione con l’Assistente personale.",
       "Per le email dal tuo Gmail, <strong>Approva e non chiedere più</strong> o <strong>Non chiedere prima di inviare email</strong> (<strong>per oggi</strong>, <strong>per 30 giorni</strong> o <strong>finché non lo disattivo</strong>) salva una regola. Puoi revocarla in <strong>Account collegati</strong>. Non si applica mai a una pianificazione o a un’automazione.",
       "Non esiste un elenco separato delle approvazioni. Sono sempre nella conversazione da cui provengono.",
-      "Rispondi a una scheda di approvazione o di autorizzazione con i controlli della scheda stessa, su iPhone come sul web. Se una scheda ti chiede di accedere a un provider, fallo dalla scheda.",
+      "Rispondi a una scheda di approvazione o autorizzazione con i comandi presenti sulla scheda. Se una scheda ti chiede di accedere a un provider, fallo dalla scheda.",
       "Puoi aprire la pagina o l’elenco delle attività dalla scheda di pubblicazione anche dopo aver deciso."
     ],
     "figureAlt": "Una scheda dell’Agent Designer che propone un agente commerciale, con Accetta, Modifica e Rifiuta",
@@ -252,7 +251,7 @@
   "sendFiles": {
     "title": "Invia e apri file in chat",
     "steps": [
-      "Nella casella del messaggio, scegli <strong>Allega file</strong>, o trascina i file nella conversazione. Scrivi cosa l'agente dovrebbe fare con loro, quindi invia il messaggio. Usa <strong>Rimuovi</strong> accanto a un file per rimuoverlo prima di inviare.",
+      "Nella casella del messaggio, scegli <strong>Allega file</strong>, o trascina i file nella conversazione. Scrivi cosa l'agente dovrebbe fare con loro, quindi invia il messaggio. Usa <strong>Rimuovi</strong> accanto a un file per rimuoverlo prima di inviare. Nelle app per telefono, <strong>Registra messaggio vocale</strong> nella casella del messaggio allega una registrazione che gli altri possono ascoltare nella conversazione.",
       "Per aprire un file inviato da qualcuno, seleziona il suo nome nel messaggio. Usa <strong>Scarica</strong> per conservare una copia o <strong>Salva in Documenti</strong> per scegliere una cartella in cui puoi scrivere. Chiudi l'anteprima per tornare al messaggio.",
       "Se Nessie non è riuscita a confermare la consegna, scegli <strong>Riprova a inviare questo messaggio</strong> sull'originale tentativo. Questo verifica lo stesso invio e mantiene gli allegati insieme."
     ]
@@ -324,7 +323,7 @@
     "title": "Chiamate vocali con un agente",
     "intro": "Avvia una chiamata vocale dal vivo con un agente dall’intestazione della conversazione. L’audio viaggia direttamente tra il tuo dispositivo e Fish Audio, OpenAI o Google, mentre la trascrizione testuale confluisce nella chat.",
     "steps": [
-      "Apri una conversazione con l’agente da chiamare e premi il pulsante di chiamata nell’intestazione. Su Android, consenti all’app di usare il microfono per la chiamata.",
+      "Apri una conversazione con l’agente da chiamare e premi il pulsante di chiamata nell’intestazione. Nelle app per telefono, consenti l’accesso al microfono quando richiesto.",
       "Informazioni → Modello → Altre opzioni → Voce — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Usa Torna alla chat durante la chiamata per controllare approvazioni, schede o risposte senza chiudere l’audio."
     ],
@@ -332,7 +331,8 @@
       "L’audio grezzo di microfono e altoparlante va direttamente a Fish Audio, OpenAI o Google e non viene mai salvato né inoltrato come audio da Nessie.",
       "I frammenti della trascrizione arrivano in batch numerati secondo i permessi di download e le regole di conservazione della chat.",
       "Se la connessione cade prima della conferma dell’ultimo batch, Nessie conserva il testo ricevuto e contrassegna record e file come parziali.",
-      "Una chiamata dura finché ci sono crediti per pagarla. Se si esauriscono durante la chiamata, senti tre brevi segnali acustici circa un minuto prima della fine, l’agente ti saluta e il resoconto della chiamata indica che i crediti si sono esauriti."
+      "Una chiamata dura finché ci sono crediti per pagarla. Se si esauriscono durante la chiamata, senti tre brevi segnali acustici circa un minuto prima della fine, l’agente ti saluta e il resoconto della chiamata indica che i crediti si sono esauriti.",
+      "Le app per iPhone, iPad e Android chiamano con la stessa voce del web: Fish Audio, OpenAI o Google, secondo l’impostazione dell’agente."
     ]
   }
 }

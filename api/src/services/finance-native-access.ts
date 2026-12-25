@@ -9,7 +9,7 @@ import { createFinanceNativeSourceDelivery, financeNativeSourceBinding, hasConsu
 import type { FinanceNativeSourceSelection } from '@nessie/schemas/finance-native-source'
 import { PAYROLL_PEOPLE_ACTIONS, PAYROLL_RUN_ACTIONS } from '@nessie/schemas/finance-payroll-records'
 import { FINANCE_CASH_POLICY_ACTIONS } from '@nessie/schemas/finance-cash'
-import { checkPolicy } from './policy.js'
+import { checkPolicy, checkPolicyBatch } from './policy.js'
 import { lockFinanceNativeCommitAuthority } from './finance-native-commit-fence.js'
 import { financePolicyActor, requireFinanceHumanAccess, type FinanceAuthorityReject } from './finance-authority.js'
 import { isPairedFinanceHuman, pairedFinanceScopes } from './finance-paired-access.js'
@@ -227,12 +227,97 @@ export const requireFinanceNativeReadSelection = (actor: AuthorizedActionContext
     return fail('disclosure_unrepresentable')
 }
 
+const validateHumanRequirements = (
+  source: AuthorizedActionContext,
+  requirements: readonly FinanceNativeRequirement[],
+  options: FinanceNativeAdmissionOptions = {},
+): { paired: boolean; needWriteScope: boolean; hasFreshAction: boolean } => {
+  scope(source)
+  if (source.actor.actorType !== 'user' || source.actionContext.agentId || source.actionContext.toolId) {
+    fail('delegation_denied')
+  }
+  const paired = isPairedFinanceHuman(source)
+  if (source.actionContext.agentCredentialId && !paired) fail('disclosure_unrepresentable')
+  let needWriteScope = false
+  let hasFreshAction = false
+  for (const requirement of requirements) {
+    if (requirement.resourceType.startsWith('finance_payroll_') && source.actionContext.agentCredentialId) {
+      fail('person_required')
+    }
+    if (!Object.hasOwn(actions, requirement.resourceType)
+      || !(actions[requirement.resourceType] as readonly string[]).includes(requirement.action)) {
+      fail('policy_denied')
+    }
+    if (requirement.action !== 'view') hasFreshAction = true
+    const inspectNamespace = options.inspectIssuerNamespace && requirement.resourceType === 'finance_issuer'
+      && requirement.action === 'admin'
+    const inspectDelivery = options.inspectDocumentDelivery && requirement.action === 'create'
+      && (requirement.resourceType === 'finance_invoice' || requirement.resourceType === 'finance_credit')
+    const draftVoid = options.pairedDraftVoid && requirement.resourceType === 'finance_cash'
+      && requirement.action === 'revoke'
+    const associationRemap = options.pairedAssociationRemap && requirement.resourceType === 'finance_invoice'
+      && requirement.action === 'assign'
+    if (paired && requirement.action !== 'view' && !inspectNamespace && !inspectDelivery && !draftVoid
+      && !associationRemap && !(options.pairedPreparation && requirement.resourceType === 'finance_cash'
+        && pairedCashPreparation.includes(requirement.action))) {
+      fail('person_required')
+    }
+    if (paired && requirement.action !== 'view' && !inspectNamespace && !inspectDelivery) {
+      needWriteScope = true
+    }
+  }
+  return { paired, needWriteScope, hasFreshAction }
+}
+
+const consumeHumanBatch = async (
+  db: PrismaClient,
+  original: AuthorizedActionContext,
+  requirements: readonly FinanceNativeRequirement[],
+  paired: boolean,
+  needWriteScope: boolean,
+): Promise<AuthorizedActionContext> => {
+  const current = await consumeActorHumanAuthority(db, original)
+  if (current.status === 'expired' || current.status === 'unavailable') return fail('authority_unavailable')
+  if (current.status !== 'allowed') return fail('authority_denied')
+  const sponsor = await requireFinanceHumanAccess(db, original, reject)
+  if (paired) {
+    const scopes = await pairedFinanceScopes(db, original)
+    const needReadScope = requirements.some(r => r.action === 'view')
+    if ((needReadScope && !scopes?.includes('finance_read')) || (needWriteScope && !scopes?.includes('finance_write'))) {
+      return fail('agent_scope_missing')
+    }
+  }
+  const decisions = await checkPolicyBatch(db, financePolicyActor(sponsor), [...requirements])
+  for (const decision of decisions) {
+    if (!decision?.allowed) return fail(decision?.requiresApproval ? 'approval_required' : 'policy_denied')
+  }
+  requireFinanceNativeSourceDelivery(original)
+  return { ...original, actor: { ...original.actor, roles: sponsor.actor.roles },
+    actionContext: { ...original.actionContext, uoaTeamRoles: sponsor.actionContext.uoaTeamRoles } }
+}
+
 /** Several independent admissions around one transport action, rechecked on success and failure delivery.
- * The HTTP boundary and the MCP adapter share it, so neither can release what the other would refuse.
+ * Batches human authority and policy evaluation into a single pass before and after the action.
  */
 export const protectFinanceNativeAction = async <T>(db: PrismaClient, actor: AuthorizedActionContext,
   requirements: readonly FinanceNativeRequirement[], action: () => Promise<T>,
   options?: FinanceNativeAdmissionOptions): Promise<T> => {
+  if (requirements.length === 0) return action()
+  const isHuman = actor.actor.actorType === 'user' && !actor.actionContext.agentId && !actor.actionContext.toolId
+  if (isHuman) {
+    const { paired, needWriteScope, hasFreshAction } = validateHumanRequirements(actor, requirements, options)
+    const prepared = await prepareSavedActorHumanAuthority(actor, actor, { fresh: hasFreshAction })
+    if (prepared.decision.status === 'unavailable') return fail('authority_unavailable')
+    if (!prepared.actorContext) return fail('authority_denied')
+    const original = prepared.actorContext
+    const verify = () => consumeHumanBatch(db, original, requirements, paired, needWriteScope)
+    await verify()
+    let result: T
+    try { result = await action() }
+    catch (error) { await verify(); throw error }
+    await verify()
+    return result
+  }
   const accesses: PreparedFinanceNativeAccess[] = []
   for (const requirement of requirements)
     accesses.push(await prepareFinanceNativeAccess(db, actor, requirement, undefined, options))
@@ -243,6 +328,58 @@ export const protectFinanceNativeAction = async <T>(db: PrismaClient, actor: Aut
   catch (error) { await recheck(); throw error }
   await recheck()
   return result
+}
+
+/** Batched human read admission for multiple finance resources (one authority + policy pass before and after). */
+export const protectFinanceNativeHumanRead = async <T>(
+  db: PrismaClient,
+  source: AuthorizedActionContext,
+  resources: readonly FinanceNativeRequirement['resourceType'][],
+  work: (actor: AuthorizedActionContext) => Promise<T>,
+): Promise<T> => {
+  const requirements = resources.map(resourceType => ({ resourceType, action: 'view' as const }))
+  const { paired, needWriteScope } = validateHumanRequirements(source, requirements)
+  const prepared = await prepareSavedActorHumanAuthority(source, source, { fresh: false })
+  if (prepared.decision.status === 'unavailable') return fail('authority_unavailable')
+  if (!prepared.actorContext) return fail('authority_denied')
+  const original = prepared.actorContext
+  const verify = () => consumeHumanBatch(db, original, requirements, paired, needWriteScope)
+  const current = await verify()
+  let result: T
+  try { result = await work(current) }
+  catch (error) { await verify(); throw error }
+  await verify()
+  return result
+}
+
+/** Batch capability checks for cash-book UI booleans without multiplying authority round trips. */
+export const checkFinanceCashActions = async <A extends Exclude<typeof FINANCE_CASH_POLICY_ACTIONS[number], 'view'>>(
+  db: PrismaClient,
+  source: AuthorizedActionContext,
+  requested: readonly A[],
+): Promise<Record<A, boolean>> => {
+  const out = Object.fromEntries(requested.map(a => [a, false])) as Record<A, boolean>
+  if (requested.length === 0) return out
+  const paired = isPairedFinanceHuman(source)
+  if (source.actionContext.agentCredentialId && !paired) return fail('disclosure_unrepresentable')
+  const eligible = requested.filter(action => !paired || pairedCashPreparation.includes(action))
+  if (eligible.length === 0) return out
+  const prepared = await prepareSavedActorHumanAuthority(source, source, { fresh: true })
+  if (prepared.decision.status === 'unavailable') return fail('authority_unavailable')
+  if (!prepared.actorContext) return fail('authority_denied')
+  const original = prepared.actorContext
+  const current = await consumeActorHumanAuthority(db, original)
+  if (current.status === 'expired' || current.status === 'unavailable') return fail('authority_unavailable')
+  if (current.status !== 'allowed') return fail('authority_denied')
+  const sponsor = await requireFinanceHumanAccess(db, original, reject)
+  if (paired && !(await pairedFinanceScopes(db, original))?.includes('finance_write')) return out
+  const decisions = await checkPolicyBatch(
+    db,
+    financePolicyActor(sponsor),
+    eligible.map(action => ({ resourceType: 'finance_cash', action })),
+  )
+  eligible.forEach((action, index) => { out[action] = Boolean(decisions[index]?.allowed) })
+  return out
 }
 
 /** Human protected reads recheck success AND failure delivery; held receipts never renew themselves. */

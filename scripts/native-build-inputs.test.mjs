@@ -17,16 +17,20 @@ const serverRuntimeModules = ['consumed-source-sink', 'finance-native-agent',
 const serverRuntimeFiles = new Set(serverRuntimeModules.map(name => `packages/runtime/src/${name}.ts`));
 const financeModules = [...SERVER_ADMIN_SCHEMA_MODULES].filter(name => name.startsWith('finance-'));
 const literal = "['\"\\x60]";
-const moduleUse = names => `${literal}[^'"\\x60\\n]*/(?:${names.join('|')})(?:\\.[cm]?[jt]s)?${literal}`;
+// A folder's `index` is imported by the folder's own name as well.
+const moduleUse = names => `${literal}[^'"\\x60\\n]*/(?:${names.join('|').replaceAll('/index', '(?:/index)?')})`
+  + `(?:\\.[cm]?[jt]s)?${literal}`;
 const financeContractUse = new RegExp(moduleUse(financeModules));
 const serverRuntimeUse = new RegExp(moduleUse(serverRuntimeModules));
 
 function exportedNames(file) {
   const source = readFileSync(new URL(file, root), 'utf8');
   const declarations = [...source.matchAll(/^export (?:const|type|function|interface|enum|class) (\w+)/gm)];
-  const reexports = [...source.matchAll(/^export (?:type )?\{([^}]+)\} from/gm)];
+  const reexports = [...source.matchAll(/^export (?:type )?\{([^}]+)\}(?: from|;?$)/gm)];
   const stars = [...source.matchAll(/^export \* from ['"]\.\/([\w-]+)\.js['"]/gm)];
-  for (const [, name] of stars) {
+  const folder = file.slice('packages/schemas/src/'.length, file.lastIndexOf('/') + 1);
+  for (const [, module] of stars) {
+    const name = folder + module;
     assert.ok(SERVER_ADMIN_SCHEMA_MODULES.has(name) && schemaSources.includes(schemaFile(name)),
       `${file}: audit the wildcard re-export from ${name} before excluding it`);
   }
@@ -157,6 +161,10 @@ test('native contract detection catches real exports and aliases without matchin
   assert.match('export * from "./finance-native-legal.js"', financeContractUse);
   assert.match('import("@nessie/schemas/finance-reporting")', financeContractUse);
   assert.match('import(`@nessie/schemas/finance-cash`)', financeContractUse);
+  for (const path of ['finance-invoicing-jurisdictions', 'finance-invoicing-jurisdictions/index.js']) {
+    assert.match(`import { x } from '@nessie/schemas/${path}'`, financeContractUse);
+  }
+  assert.doesNotMatch("import { x } from '@nessie/schemas/finance-invoicing-jurisdictions-other'", financeContractUse);
   assert.doesNotMatch('const conversableSiteAgentFilter = () => ({ isNot: { conversationEnabled: false } })',
     browserContractUse);
 });

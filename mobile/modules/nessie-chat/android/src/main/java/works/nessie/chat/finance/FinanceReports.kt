@@ -30,7 +30,15 @@ internal fun FinanceReports(session: PageSession) {
     val actions = rememberActions()
     FinanceScreen(session, session.finance("menu.reports"), actions) {
         FinanceRead(session, actions, {
-            ReportAddress(session, LocalDate.parse(session.financeRead("cash/reports/overview").getString("through")))
+            val accounting = session.uri.getQueryParameter("view") == "accounting"
+            val startKey = if (accounting) "from" else "since"
+            val rawStart = session.uri.getQueryParameter(startKey)
+            val rawUntil = session.uri.getQueryParameter("until")
+            val parsedUntil = if (rawStart != null && rawUntil != null) {
+                runCatching { LocalDate.parse(rawStart); LocalDate.parse(rawUntil) }.getOrNull()
+            } else null
+            val through = parsedUntil ?: LocalDate.parse(session.financeRead("cash/reports/overview").getString("through"))
+            ReportAddress(session, through)
         }) { report, valid ->
             val open: (String) -> Unit = { if (valid()) session.open(it) }
             NessieTabStrip(if (report.accounting) "accounting" else "cash",
@@ -111,11 +119,7 @@ private fun CashReport(report: ReportAddress) {
     var saved by remember { mutableStateOf(false) }
     FinanceRead(session, actions, { report.cash() }) { data, current ->
         val open: (String) -> Unit = { if (current()) session.open(it) }
-        val balances = data.rows("balances")
-        NessieSection(title = session.reportText("cashBalances")) {
-            if (balances.isEmpty()) NessieNotice(session.reportText("noAccounts"))
-            for (row in balances) NessieValueRow(row.text("currency"), financeAmount(row, session.copy.locale))
-        }
+        FinanceCashBalances(session, JSONObject().put("balances", data.opt("balances")).put("through", report.until))
         NessiePageMargin { NessieNotice(session.reportText("cashFlowHelp")) }
         for (row in data.rows("totals")) {
             val currency = row.text("currency")
@@ -148,7 +152,7 @@ private fun CashReport(report: ReportAddress) {
                 }
             }
             for (item in data.rows("exports")) for (format in listOf("csv", "json")) {
-                val label = session.finance("cashReports.download$format", "date" to item.text("savedAt"))
+                val label = session.finance("cashReports.download$format", "date" to session.copy.date(item.text("savedAt")))
                 FinanceDownload(session, label, "cash-report-" + report.since + "--" + report.until + "." + format,
                     "cash/reports/exports/" + item.id + "/" + format, current)
             }

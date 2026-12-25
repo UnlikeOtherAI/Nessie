@@ -3,10 +3,12 @@ package works.nessie.ui.galleryapp
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Matrix
+import android.graphics.Paint
+import android.graphics.Rect
+import android.graphics.RectF
 import android.util.Log
-import android.view.View
 import android.view.ViewGroup
-import android.webkit.WebView
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.ScrollView
@@ -23,6 +25,24 @@ import works.nessie.ui.gallery.NessieGalleryPageContent
 import works.nessie.ui.gallery.nessieGalleryPageIds
 import works.nessie.ui.gallery.nessieGalleryPageIsComponentPage
 
+/** Paints in memory, where pictures that live on the graphics chip (an email's thumbnail) have to be copied first. */
+private class SnapshotCanvas(target: Bitmap) : Canvas(target) {
+    private fun Bitmap.readable(): Bitmap =
+        if (config == Bitmap.Config.HARDWARE) copy(Bitmap.Config.ARGB_8888, false) else this
+
+    override fun drawBitmap(bitmap: Bitmap, left: Float, top: Float, paint: Paint?) =
+        super.drawBitmap(bitmap.readable(), left, top, paint)
+
+    override fun drawBitmap(bitmap: Bitmap, src: Rect?, dst: Rect, paint: Paint?) =
+        super.drawBitmap(bitmap.readable(), src, dst, paint)
+
+    override fun drawBitmap(bitmap: Bitmap, src: Rect?, dst: RectF, paint: Paint?) =
+        super.drawBitmap(bitmap.readable(), src, dst, paint)
+
+    override fun drawBitmap(bitmap: Bitmap, matrix: Matrix, paint: Paint?) =
+        super.drawBitmap(bitmap.readable(), matrix, paint)
+}
+
 internal enum class SnapshotFormFactor(val folder: String, val widthDp: Int, val heightDp: Int) {
     Phone("phone", 390, 844),
     Tablet("tablet", 820, 1180),
@@ -31,32 +51,7 @@ internal enum class SnapshotFormFactor(val folder: String, val widthDp: Int, val
 private const val SNAPSHOT_DENSITY = 2f
 private const val MAX_HEIGHT_PX = 14_000
 private const val SETTLE_NORMAL_MS = 350L
-private const val WEBVIEW_POLL_STEP_MS = 100L
-private const val WEBVIEW_MAX_WAIT_MS = 2_500L
 private val tallExampleHeightsDp = mapOf("example-overlay-states" to 1280)
-
-private fun findWebViews(root: View): List<WebView> {
-    val found = mutableListOf<WebView>()
-    if (root is WebView) found.add(root)
-    if (root is ViewGroup) {
-        for (i in 0 until root.childCount) found.addAll(findWebViews(root.getChildAt(i)))
-    }
-    return found
-}
-
-private suspend fun waitForWebViews(root: View) {
-    val start = System.currentTimeMillis()
-    while (System.currentTimeMillis() - start < WEBVIEW_MAX_WAIT_MS) {
-        val views = findWebViews(root)
-        if (views.isEmpty()) return
-        views.forEach { it.setLayerType(View.LAYER_TYPE_SOFTWARE, null) }
-        if (views.all { it.progress >= 100 && it.contentHeight > 0 }) {
-            delay(250L)
-            return
-        }
-        delay(WEBVIEW_POLL_STEP_MS)
-    }
-}
 
 /**
  * Renders every gallery page in light and dark themes across phone and tablet viewports and writes
@@ -126,7 +121,6 @@ internal suspend fun exportGallerySnapshots(
                 container.removeAllViews()
                 container.addView(composeView)
                 delay(SETTLE_NORMAL_MS)
-                waitForWebViews(composeView)
                 composeView.requestLayout()
                 delay(150L)
 
@@ -134,7 +128,7 @@ internal suspend fun exportGallerySnapshots(
                 val measuredH = composeView.height.coerceIn(1, MAX_HEIGHT_PX)
                 val bitmap = Bitmap.createBitmap(measuredW, measuredH, Bitmap.Config.ARGB_8888)
                 try {
-                    composeView.draw(Canvas(bitmap))
+                    composeView.draw(SnapshotCanvas(bitmap))
                     val rel = "${formFactor.folder}/$pageId-$themeName.png"
                     val outFile = File(factorDir, "$pageId-$themeName.png")
                     FileOutputStream(outFile).use { stream ->

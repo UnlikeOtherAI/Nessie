@@ -1,0 +1,7 @@
+{
+  "name": "nessie-session",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.ts",
+  "license": "UNLICENSED"
+}

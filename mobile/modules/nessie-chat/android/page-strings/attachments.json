@@ -1,23 +1,37 @@
 {
   "en-GB": {
-    "Text preview": "Text preview"
+    "Text preview": "Text preview",
+    "Preview shortened. Download the file to read it in full.": "Preview shortened. Download the file to read it in full.",
+    "Slide %1$lld of %2$lld": "Slide %1$lld of %2$lld"
   },
   "en-US": {
-    "Text preview": "Text preview"
+    "Text preview": "Text preview",
+    "Preview shortened. Download the file to read it in full.": "Preview shortened. Download the file to read it in full.",
+    "Slide %1$lld of %2$lld": "Slide %1$lld of %2$lld"
   },
   "cs": {
-    "Text preview": "Náhled textu"
+    "Text preview": "Náhled textu",
+    "Preview shortened. Download the file to read it in full.": "Náhled je zkrácený. Stáhněte soubor a přečtěte si jej celý.",
+    "Slide %1$lld of %2$lld": "Snímek %1$lld z %2$lld"
   },
   "de": {
-    "Text preview": "Textvorschau"
+    "Text preview": "Textvorschau",
+    "Preview shortened. Download the file to read it in full.": "Vorschau gekürzt. Laden Sie die Datei herunter, um sie vollständig zu lesen.",
+    "Slide %1$lld of %2$lld": "Folie %1$lld von %2$lld"
   },
   "es": {
-    "Text preview": "Vista previa del texto"
+    "Text preview": "Vista previa del texto",
+    "Preview shortened. Download the file to read it in full.": "Vista previa abreviada. Descarga el archivo para leerlo completo.",
+    "Slide %1$lld of %2$lld": "Diapositiva %1$lld de %2$lld"
   },
   "fr": {
-    "Text preview": "Aperçu du texte"
+    "Text preview": "Aperçu du texte",
+    "Preview shortened. Download the file to read it in full.": "Aperçu raccourci. Téléchargez le fichier pour le lire en entier.",
+    "Slide %1$lld of %2$lld": "Diapositive %1$lld sur %2$lld"
   },
   "it": {
-    "Text preview": "Anteprima del testo"
+    "Text preview": "Anteprima del testo",
+    "Preview shortened. Download the file to read it in full.": "Anteprima abbreviata. Scarica il file per leggerlo per intero.",
+    "Slide %1$lld of %2$lld": "Diapositiva %1$lld di %2$lld"
   }
 }

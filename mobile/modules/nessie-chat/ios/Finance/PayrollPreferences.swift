@@ -26,6 +26,12 @@ struct PayrollPreferences: View {
     })
   }
 
+  private var typed: Bool {
+    let saved = original["regularItems"].items.map { ["name": $0["name"].text, "kind": $0["kind"].text] }
+    return difference != String(original["differencePercent"].count) || from != scope.today
+      || items.map(\.fields) != saved
+  }
+
   private var valid: Bool {
     guard let percent = Int(difference), (0...100).contains(percent), LedgerAddress.day(from) else { return false }
     return items.count <= 100 && items.allSatisfy { validSetupText($0.name) }
@@ -67,6 +73,7 @@ struct PayrollPreferences: View {
         }
       }
     }.disabled(!scope.editable)
+      .financeUnsaved(scope.editable && typed)
     NessieSection(setupCopy("retention")) {
       ForEach(countries, id: \.self) { country in
         let name = chatLocale().localizedString(forRegionCode: country) ?? country

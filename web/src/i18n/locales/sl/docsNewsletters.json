@@ -48,7 +48,7 @@
   "designPreview": {
     "title": "Izberite barve in pisave",
     "text": [
-      "Odprta zasnova prikazuje pare pisav v vrsti nad e-pošto, barvne sheme pa kot stolpec pik na desni. Pritisnite eno, da vidite, kako se e-pošta spremeni. <strong>Slike</strong> spremenijo panogo, na širokem zaslonu pa <strong>Namizje</strong> in <strong>Telefon</strong> prikažeta e-pošto v eni od širin. <strong>Vse zasnove</strong> vrnejo na seznam."
+      "Odprta zasnova prikazuje pare pisav v vrsti nad e-pošto, barvne sheme pa kot stolpec pik na desni. Pritisnite eno, da vidite, kako se e-pošta spremeni. <strong>Slike</strong> spremenijo panogo, na širokem zaslonu pa <strong>Namizje</strong> in <strong>Telefon</strong> prikažeta e-pošto v eni od širin. <strong>Vse zasnove</strong> vrnejo na seznam. V aplikacijah za iPhone, iPad in Android namesto tega izbirajte s seznamov <strong>Barve</strong> in <strong>Pisave</strong> nad e-pošto."
     ],
     "figure": {
       "alt": "Zasnova e-novice, odprta na celo širino, s štirimi pari pisav nad njo, šestimi barvnimi pikami na desni in gumbom Uporabi to zasnovo.",
@@ -94,8 +94,8 @@
     "text": [
       "Urejevalnik ima 31 blokov v šestih skupinah. Povlecite enega v e-pošto ali ga pritisnite, da ga dodate za izbranim blokom. V e-pošti izberite blok, če želite spremeniti njegove besede in nastavitve.",
       "V besedilnem bloku označite besede in jih z orodno vrstico oblikujte ali dodajte povezavo.",
-      "Na telefonu podrsajte vstran v predogledu za računalnik, da vidite celotno širino e-pošte.",
-      "Če v Androidu po dotiku gumba Nazaj samodejno shranjevanje ne uspe, lahko poskusite znova, zavržete spremembe ali nadaljujete urejanje.",
+      "V brskalniku telefona podrsajte vstran v predogledu za računalnik, da vidite celotno širino e-pošte. V aplikacijah za iPhone, iPad in Android <strong>Namizje</strong> prikaže celotno širino, pomanjšano, da se prilega zaslonu.",
+      "V aplikacijah za iPhone, iPad in Android urejate neposredno v e-pošti. Tapnite blok, da ga izberete, in pišite v naslove, besedilo in gumbe kar tam, kjer so. Plus nad izbranim blokom ali pod njim tja doda novega. Blok premaknete tako, da ga pridržite in povlečete, ali pa uporabite vrstico na dnu zaslona: <strong>Razveljavi</strong>, <strong>Uveljavi</strong>, <strong>Premakni gor</strong>, <strong>Premakni dol</strong> in <strong>Uredi</strong> za nastavitve bloka. Meni v vrstici blok podvoji ali odstrani ter ga premakne v kartico, stolpce ali pas ob njem. <strong>Zgradba</strong> našteje vse bloke, dotik bloka pa odpre njegove nastavitve.",
       "Če je osnutek uredil nekdo drug, naložite novejšo različico. Potrdite le, če želite zavreči neshranjene spremembe.",
       "Če ekipa še ni izbrala mape s slikami, v urejevalniku odprite nastavitve e-novic in izberite mapo."
     ],
@@ -178,7 +178,7 @@
       "Pojdite na <strong>E-novica</strong> › <strong>Obrazci za prijavo</strong> in pritisnite <strong>Nov obrazec za prijavo</strong>.",
       "Izberite seznam, v katerega se ljudje prijavijo, pod <strong>Ljudje se pridružijo</strong> – ali pa naj obrazec dobi svoj novi seznam – ter <strong>Jezik</strong>. Pritisnite <strong>Ustvari obrazec</strong>.",
       "Na zavihku <strong>Obrazec</strong> napišite, kaj obrazec pravi, dodajte polje za ime ali priimek, če ga želite, izberite <strong>Videz</strong> in izberite poštni predal, s katerega prihaja potrditveno sporočilo.",
-      "Pod <strong>Dodajte na svoje spletno mesto</strong> pritisnite <strong>Kopiraj kodo</strong> in jo prilepite na svoje spletno mesto ali delite <strong>Povezavo do obrazca</strong>, ki jo gosti Nessie. V Androidu lahko tudi na tem zaslonu delite objavljeno povezavo."
+      "Pod <strong>Dodajte na svoje spletno mesto</strong> pritisnite <strong>Kopiraj kodo</strong> in jo prilepite na svoje spletno mesto ali delite <strong>Povezavo do obrazca</strong>, ki jo gosti Nessie."
     ],
     "after": [
       "Vsaka prijava se pred štetjem potrdi po e-pošti, zato nihče ne more biti dodan, ker je nekdo drug vnesel njegov naslov. Zavihek <strong>Prijave</strong> prikazuje vsako prijavo, označi začasne ali sumljive in lahko ponovno pošlje potrditev.",

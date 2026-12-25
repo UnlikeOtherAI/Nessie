@@ -134,6 +134,7 @@ const EXACT_TEST_OWNER = {
   // knowledge
   'archive': 'knowledge',
   'canonical-share-audience-postgres': 'knowledge',
+  'design-studio-routes-db': 'knowledge',
   'entity-search-route-db': 'knowledge',
   'entity-search-mail-route-db': 'knowledge',
   'entity-search-people-route-db': 'knowledge',
@@ -145,6 +146,7 @@ const EXACT_TEST_OWNER = {
   'private-reference-access': 'knowledge',
   'reference-list-postgres': 'knowledge',
   'search-query-embedding': 'knowledge',
+  'shared-web-page-db': 'knowledge',
   'uploads-authorization': 'knowledge',
   'web-search-routes': 'knowledge',
   'zip-preview': 'knowledge',

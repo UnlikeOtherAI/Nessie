@@ -9,8 +9,9 @@ import { useSiteAgentChatApi, useSiteAgentPilot, type SiteAgentChatApi } from '.
 import { financeAssistantGuideText, financeGuideCall, readFinanceAssistantGuide,
   type FinanceAssistantGuide } from '../facades/finance-help/assistant-reply'
 import { siteAgentPageEvidence, siteAgentPageRoots, siteAgentRoundObservation } from '../lib/site-agent-page'
-import { appendSiteAgentProgress, appendSiteAgentReply, retireSiteAgentConversation,
-  splitSiteAgentScreenshotResult } from '../lib/site-agent-turn'
+import { appendSiteAgentProgress, appendSiteAgentReply, retireSiteAgentConversation }
+  from '../lib/site-agent-conversation'
+import { splitSiteAgentScreenshotResult } from '../lib/site-agent-turn'
 import { siteAgentHostCards } from '../lib/site-agent-host-cards'
 import { siteAgentFailure, type SiteAgentFailure } from '../lib/site-agent-failure'
 import { useViewport } from '../hooks/useViewport'

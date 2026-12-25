@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "android",
+  "title": "Fix Android devSnapshotRead empty Read type inference",
+  "changes": [
+    "Added explicit Read<JSONObject>() type argument to devSnapshotRead's empty fallback in DevSnapshots.kt so Kotlin compiles :nessie-chat:compileDebugKotlin cleanly."
+  ]
+}

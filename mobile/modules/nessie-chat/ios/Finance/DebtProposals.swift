@@ -20,7 +20,9 @@ struct DebtProposals: View {
     let title = financeCopy("channels.child.approvalGate.needsApproval")
     FinanceProposalFeed(session: session, path: path, title: title, target: target,
                         current: current, refresh: refresh, accepts: accepts, canApprove: canApprove,
-                        label: label, open: open) { row, _ in
+                        label: label, open: open, refusal: { status in
+                          status == 409 ? disputeCopy("changed") : documentCopy("states.unavailable")
+                        }, review: { row, _ in
       let review = row["review"]
       NessieSection(value["number"].text) {
         NessieValueRow(documentCopy("documentDate"), value: financeDate(value["issueDate"].text))
@@ -34,7 +36,7 @@ struct DebtProposals: View {
           customer(review["target"], version: revision + 1)
         } else { dispute(review) }
       }
-    }
+    })
   }
 
   private func open(_ id: String) {
@@ -107,9 +109,8 @@ struct DebtProposals: View {
 
   @ViewBuilder private func customer(_ row: ChatValue, version: Int) -> some View {
     let label = financeCopy("commsOutbox.history.version", ["version": String(version)])
-    NessieValueRow(label, value: row["nativeRecordId"].text)
     DraftCustomer(session: session, link: CustomerLink(reference: row.documentFields.mapValues(\.text))) { client, _ in
-      NessieNotice(client.name)
+      NessieValueRow(label, value: client.name.isEmpty ? financeCopy("live.unnamedClient") : client.name)
     }
   }
 

@@ -65,9 +65,12 @@ private struct ClientsInboxQueue: View {
   let navigate: (String) -> Void
   @AppStorage("clients.inbox.order") private var sort = "waiting"
   @State private var rows: [ChatValue] = []
+  /// Who is there, by user; nil until it has been read.
+  @State private var presence: [String: String]?
   @State private var endpoints: [ChatValue]?
   @State private var cursor = ""
   @State private var search = ""
+  @State private var syncing = false
   @State private var composing = false
   @State private var request = UUID()
   @State private var endpointRequest = UUID()
@@ -108,14 +111,16 @@ private struct ClientsInboxQueue: View {
       if let account {
         Button(inboxText("queue.channelSettings")) { navigate("/comms/accounts/" + inboxSegment(account.id)) }
         if account["canSync"].yes {
-          Button(inboxText("sync.action")) {
+          Button(inboxText(syncing ? "sync.running" : "sync.action")) {
             Task {
+              syncing = true
+              defer { syncing = false }
               do {
                 try await api.get("/api/v1/comms/endpoints/" + inboxSegment(account.id) + "/sync", "POST", ["history": false])
                 await load()
-              } catch { self.error = error.localizedDescription }
+              } catch { self.error = inboxReason(error, fallback: "sync.error") }
             }
-          }
+          }.disabled(syncing)
         }
       }
       if current && !error.isEmpty {
@@ -130,6 +135,9 @@ private struct ClientsInboxQueue: View {
       if current && loaded && rows.isEmpty {
         Text(inboxText(currentEndpoints?.isEmpty == true ? "queue.noChannels" : query.isEmpty ? "queue.nothingWaiting" : "queue.empty"))
         if currentEndpoints?.isEmpty == true { Button(inboxText("queue.noChannelsAction")) { navigate("/comms/accounts") } }
+        if let stage = query["lifecycle"], !stage.isEmpty {
+          ClientsInboxReplacementStage(api: api, stage: stage) { filter("lifecycle", $0) }
+        }
       }
       ForEach(current ? rows : [], id: \.id) { row in
         Button {
@@ -137,24 +145,7 @@ private struct ClientsInboxQueue: View {
           target["sender"] = row["senderIdentityId"].text
           navigate(inboxPath("/comms/conversations/" + inboxSegment(row.id), target))
         } label: {
-          VStack(alignment: .leading, spacing: 4) {
-            HStack {
-              Text(row["customerLabel"].text).fontWeight(row["unreadCount"].count > 0 ? .bold : .medium)
-              Spacer()
-              if let date = inboxDate(row["latestMessageAt"].text) { Text(date, style: .relative).font(.caption) }
-              Image(systemName: "chevron.right").font(.caption)
-            }
-            Text(row["conversationCount"].count > 1 ? inboxFormat("sender.conversations", ["count": String(row["conversationCount"].count)]) : row["topic"].text).lineLimit(1)
-            let latest = row["latestMessage"]
-            ClientsInboxReceipt(delivery: row["latestDelivery"], provider: row["provider"].text, sent: latest["occurredAt"].text)
-            if !latest["attachment"].text.isEmpty { Label(inboxText("attachments." + latest["attachment"].text), systemImage: "paperclip") }
-            else if !latest["preview"].text.isEmpty { Text(latest["preview"].text).font(.subheadline).foregroundStyle(.secondary).lineLimit(2) }
-            if row["unreadCount"].count > 0 {
-              Text(inboxFormat("queue.unread", ["count": String(row["unreadCount"].count)])).font(.caption).bold()
-            }
-            Text([inboxText("states." + row["state"].text), row["assignedUserLabel"].text,
-                  row["lifecycle"]["label"].text].filter { !$0.isEmpty }.joined(separator: " · ")).font(.caption)
-          }
+          ClientsInboxQueueRow(api: api, row: row, presence: presence)
         }.buttonStyle(.plain)
       }
       if current && !cursor.isEmpty { Button(inboxText("queue.more")) { Task { await load(more: true) } }.disabled(loading) }
@@ -195,11 +186,12 @@ private struct ClientsInboxQueue: View {
     ForEach(["endpoint", "team", "assignee", "contact", "stage", "lifecycle", "search"], id: \.self) { key in
       if let value = query[key], !value.isEmpty {
         let first = current ? rows.first : nil
+        let stage = first.flatMap { inboxStageLabel($0["lifecycle"]).nonempty } ?? inboxText("chips.stageUnknown")
         let labels = ["endpoint": account?.label ?? inboxText("chips.accountUnknown"),
           "assignee": first?["assignedUserLabel"].text.nonempty ?? inboxText("chips.assigneeUnknown"),
           "contact": first?["customerLabel"].text.nonempty ?? inboxText("chips.contactUnknown"),
-          "stage": first?["lifecycle"]["label"].text.nonempty ?? inboxText("chips.stageUnknown"),
-          "lifecycle": first?["lifecycle"]["label"].text.nonempty ?? inboxText("chips.stageUnknown"),
+          "stage": stage,
+          "lifecycle": stage,
           "search": value, "team": api.teams.first { $0.id == value }?.label ?? inboxText("chips.teamUnknown")]
         let label = labels[key] ?? value
         Button { filter(key, nil) } label: { Label(label, systemImage: "xmark.circle") }
@@ -242,7 +234,7 @@ private struct ClientsInboxQueue: View {
     } catch {
       guard !Task.isCancelled, read == endpointRequest, grant == revision else { return }
       if inboxAccessLost(error) { endpoints = nil; endpointGrant = nil }
-      endpointError = error.localizedDescription
+      endpointError = inboxReason(error)
       endpointErrorGrant = revision
     }
   }
@@ -296,7 +288,21 @@ private struct ClientsInboxQueue: View {
       if !current || inboxAccessLost(error) { rows = []; cursor = ""; loaded = false }
       rowsKey = filter
       rowsGrant = revision
-      self.error = error.localizedDescription
+      self.error = inboxReason(error)
+    }
+    await loadPresence()
+  }
+
+  /// A queue without it names its holders only.
+  @MainActor private func loadPresence() async {
+    let revision = grant
+    do {
+      let people = try await api.get("/api/v1/identity/presence", forceNetwork: true)["users"].items
+      guard !Task.isCancelled, grant == revision else { return }
+      presence = Dictionary(
+        people.map { ($0["userId"].text, $0["state"].text) }, uniquingKeysWith: { first, _ in first })
+    } catch {
+      if !Task.isCancelled { NSLog("[NessieInbox] Presence was not read: %@", error.localizedDescription) }
     }
   }
 }

@@ -1,98 +1,104 @@
 package works.nessie.chat
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
-import kotlinx.coroutines.delay
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.Role
+import java.io.ByteArrayOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
+import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import works.nessie.ui.*
 
-@Composable
-internal fun GlobalSearchNativePage(session: PageSession) {
-    var query by remember { mutableStateOf(session.uri.getQueryParameter("query").orEmpty()) }
-    val initialMode = if (session.uri.getQueryParameter("mode") == "semantic") "semantic" else "fulltext"
-    var mode by remember { mutableStateOf(initialMode) }
-    var hits by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
-    var loading by remember { mutableStateOf(false) }
-    var failed by remember { mutableStateOf(false) }
-    var searched by remember { mutableStateOf(false) }
+private const val FEEDBACK_PICTURE_LIMIT = 8 * 1024 * 1024
+private const val PICTURE_WIDTH = 1280
 
-    LaunchedEffect(query, mode) {
-        val trimmed = query.trim()
-        if (trimmed.length < 2) {
-            hits = emptyList()
-            loading = false
-            failed = false
-            searched = false
-            return@LaunchedEffect
-        }
-        delay(250)
-        loading = true
-        failed = false
-        val wireMode = if (mode == "semantic") "hybrid" else "lexical"
-        runCatching {
-            session.projObj("/api/v1/messaging/search?query=${segment(trimmed)}&mode=$wireMode").rows("hits")
-        }.onSuccess {
-            hits = it
-            searched = true
-        }.onFailure {
-            failed = true
-        }
-        loading = false
-    }
-
-    NessieScreen(
-        surface = NessieScreenSurface.Grouped,
-        topBar = {
-            NessieTopBar(
-                session.proj("search.title"),
-                leading = NessieBarLeading.Back { session.emit("back") },
-            )
-        },
-    ) {
-        NessiePageMargin {
-            NessieSearchField(query, { query = it }, placeholder = session.proj("search.placeholder"))
-        }
-        NessiePageMargin {
-            NessieSegmentedControl(
-                session.proj("search.modeLabel"),
-                mode,
-                { mode = it },
-                listOf(
-                    NessieOption("fulltext", session.proj("search.fulltext")),
-                    NessieOption("semantic", session.proj("search.semantic")),
-                ),
-            )
-        }
-        when {
-            query.trim().length < 2 -> NessieEmptyState(session.proj("search.enterQuery"), icon = NessieIconName.Search)
-            loading -> NessieSkeleton(variant = NessieSkeletonVariant.List)
-            failed -> NessieErrorState(session.proj("search.searchFailed"))
-            hits.isEmpty() && searched -> NessieEmptyState(
-                session.proj("search.noResults"),
-                icon = NessieIconName.Search,
-            )
-            else -> {
-                val grouped = hits.groupBy { it.text("kind") }
-                grouped.keys.sorted().forEach { kind ->
-                    val key = "search.kinds.$kind"
-                    val translated = session.proj(key)
-                    val header = if (translated == key) kind.replaceFirstChar { it.uppercase() } else translated
-                    NessieSection(title = header) {
-                        grouped[kind].orEmpty().forEach { hit ->
-                            val card = hit.obj("card")
-                            val passage = hit.obj("passage").text("text")
-                            val dest = card.text("destination")
-                            NessieListRow(
-                                card.text("title"),
-                                subtitle = projDetails(passage, card.text("context")).ifEmpty { null },
-                                leading = NessieRowLeading.Icon(NessieIconName.Search, NessieTone.Accent),
-                                accessory = if (dest.isEmpty()) null else NessieRowAccessory.Chevron,
-                                onClick = if (dest.isEmpty()) null else ({ session.open(dest) }),
-                            )
-                        }
-                    }
-                }
+/** A public picture, read without any sign-in and no larger than the screen needs. */
+private suspend fun publicPicture(address: String): Bitmap = withContext(Dispatchers.IO) {
+    val connection = URL(address).openConnection() as HttpURLConnection
+    try {
+        connection.connectTimeout = 15_000
+        connection.readTimeout = 15_000
+        val bytes = ByteArrayOutputStream()
+        connection.inputStream.use { input ->
+            val buffer = ByteArray(16 * 1024)
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                check(bytes.size() + count <= FEEDBACK_PICTURE_LIMIT)
+                bytes.write(buffer, 0, count)
             }
         }
+        val data = bytes.toByteArray()
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(data, 0, data.size, bounds)
+        var sample = 1
+        while (bounds.outWidth / sample > PICTURE_WIDTH) sample *= 2
+        val options = BitmapFactory.Options().apply { inSampleSize = sample }
+        checkNotNull(BitmapFactory.decodeByteArray(data, 0, data.size, options))
+    } finally {
+        connection.disconnect()
+    }
+}
+
+/** An article's picture, or the preview of its video: a tap on a video opens it outside the app. */
+@Composable
+private fun NewsMedia(session: PageSession, article: JSONObject) {
+    val videoId = article.text("youtubeId")
+    val picture = article.text("imageUrl")
+        .ifEmpty { if (videoId.isEmpty()) "" else "https://i.ytimg.com/vi/$videoId/hqdefault.jpg" }
+    val watch = if (videoId.isEmpty()) null else cardExternalUrl(article.text("youtubeUrl"))
+    if (picture.isEmpty() && watch == null) return
+    val cache = LocalContext.current.cacheDir
+    val browser = LocalUriHandler.current
+    val version = article.text("updatedAt")
+    var bitmap by remember(picture, version) { mutableStateOf<Bitmap?>(null) }
+    var failed by remember(picture, version) { mutableStateOf(false) }
+    LaunchedEffect(picture, version) {
+        val external = cardExternalUrl(picture)
+        try {
+            bitmap = when {
+                // An uploaded picture is read with the person's own sign-in.
+                picture.startsWith("/api/") -> session.attachmentImage(picture, cache)
+                external != null -> publicPicture(external)
+                else -> null
+            }
+            failed = bitmap == null
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            failed = true
+        }
+    }
+    val label = session.proj(if (watch != null) "announcements.playArticle" else "announcements.imageAlt",
+        "title" to article.text("title"))
+    val press = if (watch == null) Modifier else Modifier.clickable(onClickLabel = label, role = Role.Button) {
+        runCatching { browser.openUri(watch) }
+    }
+    Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).then(press), contentAlignment = Alignment.Center) {
+        val shown = bitmap
+        if (shown != null) {
+            Image(shown.asImageBitmap(), label, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        } else if (!failed) {
+            NessieSpinner()
+        } else if (watch == null) {
+            NessieIcon(NessieIconName.Image)
+        }
+        if (watch != null) NessieIcon(NessieIconName.Play, size = NessieIconSize.Lg)
     }
 }
 
@@ -121,7 +127,7 @@ internal fun NewsNativePage(session: PageSession) {
     NessieScreen(
         surface = NessieScreenSurface.Grouped,
         topBar = {
-            NessieTopBar(
+            PageTopBar(
                 session.proj("announcements.newsTitle"),
                 leading = NessieBarLeading.Back { session.emit("back") },
             )
@@ -165,6 +171,7 @@ internal fun NewsNativePage(session: PageSession) {
                                     title = article.text("title"),
                                     eyebrow = session.copy.date(article.text("publishedAt")).ifEmpty { null },
                                 )
+                                NewsMedia(session, article)
                                 val body = article.text("body")
                                 if (body.isNotEmpty()) NessieText(body, role = NessieTextRole.Body)
                             }
@@ -182,26 +189,58 @@ internal fun FeedbackNativePage(session: PageSession) {
     var showCompose by remember { mutableStateOf(false) }
     var title by remember { mutableStateOf("") }
     var details by remember { mutableStateOf("") }
+    var file by remember { mutableStateOf<FeedbackFile?>(null) }
+    val links = LocalUriHandler.current
     var toast by remember { mutableStateOf<NessieToast?>(null) }
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val presented = LocalPagePresented.current
+
+    fun compose(attached: FeedbackFile?) {
+        title = ""
+        details = ""
+        file = attached
+        showCompose = true
+    }
+    LaunchedEffect(presented) {
+        if (presented) ShakeReport.take(session.route.generation)?.let(::compose)
+    }
 
     val read = readPage(session.route.owner, actions.version) {
-        session.projRows("/api/v1/billing-platform/feedback")
+        session.page("/api/v1/billing-platform/feedback")
+    }
+    var older by remember(read.value) { mutableStateOf(emptyList<JSONObject>()) }
+    var cursor by remember(read.value) { mutableStateOf(nextCursor(read.value)) }
+    var more by remember(read.value) { mutableStateOf<NessiePagingState>(NessiePagingState.More) }
+
+    fun loadMore() {
+        val asked = cursor ?: return
+        if (more == NessiePagingState.Loading) return
+        more = NessiePagingState.Loading
+        scope.launch {
+            try {
+                val page = session.page(conversationQuery("/api/v1/billing-platform/feedback", "cursor" to asked))
+                older = older + page.rows("data")
+                cursor = nextCursor(page)
+                more = NessiePagingState.More
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                more = NessiePagingState.Failed(session.proj("feedback.list.error"))
+            }
+        }
     }
 
     NessieScreen(
         surface = NessieScreenSurface.Grouped,
         topBar = {
-            NessieTopBar(
+            PageTopBar(
                 session.proj("feedback.title"),
                 leading = NessieBarLeading.Back { session.emit("back") },
             )
         },
         floating = {
-            NessieFAB(NessieIconName.Plus, session.proj("feedback.compose.heading"), onClick = {
-                title = ""
-                details = ""
-                showCompose = true
-            })
+            NessieFAB(NessieIconName.Plus, session.proj("feedback.compose.heading"), onClick = { compose(null) })
         },
         onRefresh = { actions.refresh() },
         toast = toast,
@@ -214,7 +253,7 @@ internal fun FeedbackNativePage(session: PageSession) {
                 onRetry = actions::refresh,
             )
             else -> {
-                val items = read.value.orEmpty()
+                val items = (read.value?.rows("data").orEmpty() + older).distinctBy { it.id }
                 NessieSection(title = session.proj("feedback.list.heading")) {
                     if (items.isEmpty()) {
                         NessieEmptyState(session.proj("feedback.list.empty"), icon = NessieIconName.Message)
@@ -233,6 +272,7 @@ internal fun FeedbackNativePage(session: PageSession) {
                                 subtitle = projDetails(
                                     item.text("body"),
                                     session.copy.date(item.text("createdAt")),
+                                    item.text("attachmentFilename").let { if (it.isEmpty()) "" else "📎 $it" },
                                 ).ifEmpty { null },
                                 accessory = if (status.isEmpty()) {
                                     null
@@ -240,9 +280,21 @@ internal fun FeedbackNativePage(session: PageSession) {
                                     NessieRowAccessory.Pill(label, projStatusTone(status))
                                 },
                             )
+                            val issue = item.text("githubIssueUrl")
+                            if (issue.startsWith("https://")) {
+                                val number = item.optInt("githubIssueNumber")
+                                NessieLink(
+                                    session.proj(
+                                        "feedback.list.viewIssue",
+                                        "number" to if (number > 0) " #$number" else "",
+                                    ),
+                                    { links.openUri(issue) },
+                                )
+                            }
                         }
                     }
                 }
+                if (cursor != null) NessieLoadMore(more, onClick = ::loadMore)
             }
         }
     }
@@ -260,11 +312,9 @@ internal fun FeedbackNativePage(session: PageSession) {
             val t = title.trim()
             val b = details.trim()
             actions.submit("send-feedback", session.proj("common.forms.actionFailed")) {
-                session.exchange(
-                    "/api/v1/billing-platform/feedback",
-                    "POST",
-                    JSONObject().put("title", t).put("body", b),
-                )
+                val body = JSONObject().put("title", t).put("body", b)
+                file?.let { body.put("attachmentId", it.upload(context, session).getString("id")) }
+                session.exchange("/api/v1/billing-platform/feedback", "POST", body)
                 showCompose = false
                 toast = NessieToast(session.proj("feedback.status.sent"))
                 actions.refresh()
@@ -284,5 +334,13 @@ internal fun FeedbackNativePage(session: PageSession) {
                 NessieTextArea(details, { details = it }, session.proj("feedback.compose.detailsPlaceholder"))
             }
         }
+        NessiePageMargin {
+            FeedbackAttachmentField(session, file, actions.busy != null) { file = it }
+        }
     }
+}
+
+private fun nextCursor(page: JSONObject?): String? {
+    val meta = page?.obj("meta") ?: return null
+    return meta.text("nextCursor").takeIf { meta.optBoolean("hasMore") && it.isNotEmpty() }
 }

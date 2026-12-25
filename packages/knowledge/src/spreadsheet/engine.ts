@@ -33,6 +33,10 @@ interface RawUserModel {
   pauseEvaluation(): void
   resumeEvaluation(): void
   evaluate(): void
+  undo(): void
+  redo(): void
+  /** A theme colour as hex; a hex colour passes through; no colour is `''`. */
+  resolveColor(color?: unknown): string
   saveToXlsx(file: string): void
   setSelectedCell(row: number, column: number): void
   setSelectedSheet(sheet: number): void
@@ -76,7 +80,8 @@ export type SpreadsheetWorkbook = {
   readonly native: RawUserModel
 }
 
-const wrap = (native: RawUserModel): SpreadsheetWorkbook => ({
+/** A model over a raw handle: the engine's own, or one that watches it (`recording.ts`). */
+export const wrapWorkbook = (native: RawUserModel): SpreadsheetWorkbook => ({
   model: wrapNodeModel(native as never),
   native,
 })
@@ -84,10 +89,10 @@ const wrap = (native: RawUserModel): SpreadsheetWorkbook => ({
 export const engineVersion = (): string => SPREADSHEET_ENGINE_VERSION
 
 export const createEmptyWorkbook = (name = 'Sheet1'): SpreadsheetWorkbook =>
-  wrap(new (nodeBinding().UserModel)(name, 'en', 'UTC', 'en'))
+  wrapWorkbook(new (nodeBinding().UserModel)(name, 'en', 'UTC', 'en'))
 
 export const loadWorkbook = (bytes: Uint8Array): SpreadsheetWorkbook =>
-  wrap(nodeBinding().UserModel.fromBytes(bytes, 'en'))
+  wrapWorkbook(nodeBinding().UserModel.fromBytes(bytes, 'en'))
 
 /**
  * Apply a foreign diff payload. Evaluation is paused around every apply and
@@ -224,7 +229,7 @@ export const importXlsxBytes = (bytes: Buffer): SpreadsheetWorkbook => {
       )
     }
     native.evaluate()
-    return wrap(native)
+    return wrapWorkbook(native)
   })
 }
 

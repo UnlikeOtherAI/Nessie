@@ -26,6 +26,8 @@ Back and identity remain in the leading lane; they are not page actions.
 
 ## Confirmed native order discrepancy
 
+The phone apps have since taken their bar from the app core, and the file and test named here are gone.
+
 Before correction, `mobile/src/lib/native-screen-bar.ts:24–42` sorted candidates by primary,
 noncollapsibility and descending priority for retention, then returned that
 sorted order for both inline actions and More. This changes the publisher's

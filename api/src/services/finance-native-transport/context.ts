@@ -64,31 +64,35 @@ export const readFinanceNativeTransportContext = async (
       if (error instanceof FinanceEntityError) throw new FinanceNativeAccessError('scope_not_found')
       throw error
     }
-    const ledger = admitted.length ? await tx.financeNativeLedger.findFirst({
-      where: {
-        organizationId: actor.tenant.organizationId,
-        teamId: actor.tenant.teamId!,
-        entityKey: resolved.entityKey,
-      },
-      select: { id: true },
-    }) : null
-    const entity = resolved.entityId ? await tx.financeEntity.findFirst({
-      where: {
-        id: resolved.entityId,
-        organizationId: actor.tenant.organizationId,
-        teamId: actor.tenant.teamId!,
-        archivedAt: null,
-      },
-      select: { id: true, slug: true, bookKey: true, name: true, legalName: true, countryCode: true, currency: true },
-    }) : null
+    const [ledger, entity] = await Promise.all([
+      admitted.length ? tx.financeNativeLedger.findFirst({
+        where: {
+          organizationId: actor.tenant.organizationId,
+          teamId: actor.tenant.teamId!,
+          entityKey: resolved.entityKey,
+        },
+        select: { id: true },
+      }) : Promise.resolve(null),
+      resolved.entityId ? tx.financeEntity.findFirst({
+        where: {
+          id: resolved.entityId,
+          organizationId: actor.tenant.organizationId,
+          teamId: actor.tenant.teamId!,
+          archivedAt: null,
+        },
+        select: { id: true, slug: true, bookKey: true, name: true, legalName: true, countryCode: true, currency: true },
+      }) : Promise.resolve(null),
+    ])
     return { admitted, ledger, entity }
   }, { isolationLevel: 'ReadCommitted', timeout: 15000 })
   const current = await db.$transaction(async tx => {
     // This fresh phase sees revocations committed while the source was being read.
     const actor = await requireFinanceHumanAccess(tx, prepared, reject)
-    const current = await admittedActions(tx, actor, admitted)
-    await requireFinanceHumanAccess(tx, actor, reject)
-    return paired && !(await pairedFinanceScopes(tx, actor))?.includes('finance_read') ? [] : current
+    const [admittedNow, pairedScopes] = await Promise.all([
+      admittedActions(tx, actor, admitted),
+      paired ? pairedFinanceScopes(tx, actor) : Promise.resolve(null),
+    ])
+    return paired && !pairedScopes?.includes('finance_read') ? [] : admittedNow
   }, { isolationLevel: 'ReadCommitted', timeout: 15000 })
   return FinanceNativeTransportContextSchema.parse({
     contractVersion: 1,

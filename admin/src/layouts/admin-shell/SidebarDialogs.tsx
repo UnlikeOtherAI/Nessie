@@ -1,5 +1,3 @@
-import { readNativeShellInfo } from '../../lib/native-shell';
-import { NativePhoneChat } from './NativePhoneChat';
 import { Suspense, useEffect } from 'react';
 import { lazyDoorway, preloadWhenIdle } from '../../hooks/lazy-doorway';
 import type { ChannelRecord } from '../../lib/api-client';
@@ -44,44 +42,31 @@ export const SidebarDialogs = ({
     preloadWhenIdle(CreateTicketDialog);
   }, []);
 
-  const native = readNativeShellInfo()?.menuColumns === 1;
-  const nativeChannel = native && createChannelTarget !== null;
-  const channelComposePath = createChannelTarget?.projectId
-    ? `/compose/channel?projectId=${encodeURIComponent(createChannelTarget.projectId)}`
-    : '/compose/channel';
   return (
     <>
-      {nativeChannel ? <NativePhoneChat path={channelComposePath} close={onCloseCreateChannel} />
-        : createChannelTarget !== null ? (
-          <Suspense fallback={null}>
-            <CreateChannelDialog
-              onClose={onCloseCreateChannel}
-              onCreated={onCreatedChannel}
-              open
-              projectName={createChannelTarget.projectName}
-              projectId={createChannelTarget.projectId}
-              scope={createChannelTarget.scope}
-              teamId={createChannelTarget.teamId}
-            />
-          </Suspense>
-        ) : null}
-      {native && createProjectOpen ? <NativePhoneChat path="/compose/project" close={onCloseCreateProject} />
-        : createProjectOpen ? (
-          <Suspense fallback={null}>
-            <CreateProjectDialog onClose={onCloseCreateProject} open />
-          </Suspense>
-        ) : null}
-      {native && createTicketOpen ? (
-        <NativePhoneChat path="/compose/ticket" close={onCloseCreateTicket} />
-      ) : (
-        <>
-          {createTicketOpen ? (
-            <Suspense fallback={null}>
-              <CreateTicketDialog onClose={onCloseCreateTicket} open />
-            </Suspense>
-          ) : null}
-        </>
-      )}
+      {createChannelTarget !== null ? (
+        <Suspense fallback={null}>
+          <CreateChannelDialog
+            onClose={onCloseCreateChannel}
+            onCreated={onCreatedChannel}
+            open
+            projectName={createChannelTarget.projectName}
+            projectId={createChannelTarget.projectId}
+            scope={createChannelTarget.scope}
+            teamId={createChannelTarget.teamId}
+          />
+        </Suspense>
+      ) : null}
+      {createProjectOpen ? (
+        <Suspense fallback={null}>
+          <CreateProjectDialog onClose={onCloseCreateProject} open />
+        </Suspense>
+      ) : null}
+      {createTicketOpen ? (
+        <Suspense fallback={null}>
+          <CreateTicketDialog onClose={onCloseCreateTicket} open />
+        </Suspense>
+      ) : null}
     </>
   );
 };

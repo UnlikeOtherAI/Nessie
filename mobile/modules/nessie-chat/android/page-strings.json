@@ -1,9 +1,9 @@
 {
-  "en-GB": { "The organisation": "The organisation", "hour": "Hour", "minute": "Minute" },
-  "en-US": { "The organisation": "The organization", "hour": "Hour", "minute": "Minute" },
-  "cs": { "The organisation": "Organizace", "hour": "Hodina", "minute": "Minuta" },
-  "de": { "The organisation": "Die Organisation", "hour": "Stunde", "minute": "Minute" },
-  "es": { "The organisation": "La organización", "hour": "Hora", "minute": "Minuto" },
-  "fr": { "The organisation": "L’organisation", "hour": "Heure", "minute": "Minute" },
-  "it": { "The organisation": "L’organizzazione", "hour": "Ora", "minute": "Minuto" }
+  "en-GB": { "hour": "Hour", "minute": "Minute" },
+  "en-US": { "hour": "Hour", "minute": "Minute" },
+  "cs": { "hour": "Hodina", "minute": "Minuta" },
+  "de": { "hour": "Stunde", "minute": "Minute" },
+  "es": { "hour": "Hora", "minute": "Minuto" },
+  "fr": { "hour": "Heure", "minute": "Minute" },
+  "it": { "hour": "Ora", "minute": "Minuto" }
 }
