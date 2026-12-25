@@ -20,7 +20,6 @@
     "renameNamed": "Přejmenovat pomocníka {{name}}",
     "remove": "Odebrat",
     "removeNamed": "Odebrat pomocníka {{name}}",
-    "yours": "Váš vlastní pomocník",
     "chatFailed": "Chat s pomocníkem {{name}} se nepodařilo otevřít. Zkuste to znovu."
   },
   "nessie": {
@@ -103,7 +102,6 @@
     "cancel": "Teď ne",
     "cardHeading": "Co smí pomocník {{name}} dělat",
     "allowed": "Povoleno",
-    "notAllowed": "Nepovoleno",
     "askParent": "Nepovoleno. Povolit to může rodič.",
     "failed": "Změnu se nepodařilo uložit. Zkuste to znovu.",
     "error": "Co smí tento pomocník dělat, se nepodařilo načíst.",

@@ -8,7 +8,9 @@
 export type FamHourSpan = { key: string; start: number; end: number }
 
 /** `lane` of `lanes` side by side. */
-export type FamHourPlace<Span extends FamHourSpan> = { span: Span; start: number; end: number; lane: number; lanes: number }
+export type FamHourPlace<Span extends FamHourSpan> = {
+  span: Span; start: number; end: number; lane: number; lanes: number
+}
 
 export const DAY_MINUTES = 24 * 60
 /** Anything shorter is drawn this long, so its words fit on one line. */

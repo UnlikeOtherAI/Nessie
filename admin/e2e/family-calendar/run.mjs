@@ -13,9 +13,10 @@
 // under each person's choice (titles for Oscar, times only for Gran), as the
 // API's own database test proves it does with recorded provider answers.
 //
-// A parent at 1280 and 390 px: the seven days from today, the busy blocks, the
-// clash said in a sentence, what the week covers, whose week, moving a week
-// and back, the strip taking the reader to a day, Home's "Add" opening the
+// A parent at 1280 px (seven days beside each other) and 390 px (one day, with
+// the seven to choose from above it): the busy blocks, the clash said in a
+// sentence, what the week covers, whose week, moving a week and back, an empty
+// place on a day opening the form on that day, Home's "Add" opening the
 // form on today, the form refusing to guess who an entry is for, the new entry
 // marked with Undo, the sharing choice saving, and the Allow calendar request.
 // Then Ben's own week and what his form tells him, Lily's one day reached from
@@ -264,6 +265,16 @@ try {
     assert.equal(await read(), wanted)
   }
   const journeyEntry = (title) => prisma.nessieCalendarEvent.findFirst({ where: { teamId: family.teamId, title } })
+  const dayOf = (day) => at(day, 12).slice(0, 10)
+  /** Brings one of the seven days forward on a phone; a wider screen shows them all. */
+  const showDay = async (page, day) => {
+    const strip = page.locator('.fam-day')
+    if (await strip.count() === 0) return
+    await strip.nth(day).click()
+    await page.locator(`.fam-hours-day[data-day="${dayOf(day)}"]`).waitFor()
+  }
+  /** The blocks of somebody who shares only when they are busy. */
+  const busyBlocks = (page, word = en.busy) => page.locator('.fam-block', { has: page.locator(`b:text-is("${word}")`) })
   /** Opens the form from the page's own Add and returns it. */
   const openForm = async (page) => {
     await page.getByRole('button', { name: en.entry.open, exact: true }).first().click()
@@ -289,17 +300,19 @@ try {
     const { page } = session
     await goto(page, '/family/calendar')
     await page.getByRole('heading', { level: 1, name: en.title }).waitFor()
-    await page.getByTestId('fcal-agenda').waitFor()
-    assert.equal(await page.getByTestId('fcal-strip-day').count(), 7)
-    assert.equal(await page.locator('.fcal-day[data-when="today"]').count(), 1, 'today always has its place')
-    assert.equal(await page.locator('.fcal-day[data-when="tomorrow"]').count(), 1, 'and so does tomorrow')
+    await page.getByTestId('fcal-hours').waitFor()
+    const phone = width === 390
+    assert.equal(await page.locator('.fam-hours-day').count(), phone ? 1 : 7)
+    assert.equal(await page.locator('.fam-hours-day[data-today]').count(), 1, 'the page opens on today')
+    assert.equal(await page.locator('.fam-day').count(), phone ? 7 : 0, 'a phone chooses a day from a strip')
+    await showDay(page, 1)
     await page.getByText('Football practice').waitFor()
-    assert.ok(await page.locator('.fcal-entry[data-busy]').count() >= 2, 'Gran shows as busy blocks')
-    assert.equal(await page.locator('.fcal-entry[data-busy] .fcal-entry-title').first().textContent(), en.busy)
+    assert.equal(await busyBlocks(page).count(), phone ? 1 : 2, 'Gran shows as busy blocks')
     assert.equal(await page.getByText('Bridge club').count(), 0)
-    const clash = await page.getByTestId('fcal-clash-line').filter({ hasText: 'Work call' }).textContent()
+    await showDay(page, 2)
+    const clash = await page.locator('.fam-notice[data-tone="alert"]').filter({ hasText: 'Work call' }).textContent()
     assert.ok(clash.includes('Oscar') && clash.includes('Swimming lift'), `the clash names him and both things: ${clash}`)
-    assert.ok(await page.locator('.fcal-entry[data-clash]').count() >= 2)
+    assert.equal(await page.locator('.fam-block[data-clash]').count(), 2)
     const fresh = await page.getByTestId('fcal-fresh').textContent()
     for (const name of ['Oscar', 'Gran']) assert.ok(fresh.includes(en.freshness.theirs.replace('{{name}}', name)), fresh)
     assert.ok(fresh.includes(en.freshness.yours) && !fresh.includes('Ella'), `what the week covers, and not what it does not: ${fresh}`)
@@ -307,24 +320,26 @@ try {
     await shot(page, `${width}-week`)
     check(`${width} px: seven days from today, each person by their choice, the clash in a sentence, what the week covers`)
 
-    // The strip takes the reader to a day of the list.
-    const clashDay = await page.locator('.fcal-day', { hasText: 'Work call' }).getAttribute('id')
-    await page.getByTestId('fcal-strip-day').nth(2).click()
-    await page.waitForFunction((id) => {
-      const box = document.getElementById(id)?.getBoundingClientRect()
-      return Boolean(box && box.top >= 0 && box.top < window.innerHeight)
-    }, clashDay)
-    check(`${width} px: a day in the strip brings that day into view`)
+    // An empty place on a day opens the form on that day.
+    const empty = page.locator(`.fam-hours-day[data-day="${dayOf(2)}"] .fam-hours-add`)
+    await empty.click({ position: { x: 12, y: 12 } })
+    await page.getByRole('dialog', { name: en.entry.newTitle }).waitFor()
+    assert.equal(await page.getByTestId('fcal-entry-day').inputValue(), dayOf(2))
+    await page.getByRole('button', { name: en.entry.cancel }).click()
+    await page.getByRole('dialog').waitFor({ state: 'detached' })
+    check(`${width} px: a press on an empty place opens the form on that day`)
 
+    await showDay(page, 1)
     await page.getByTestId('fcal-whose-person').filter({ hasText: 'Oscar' }).click()
     await page.getByRole('heading', { level: 1, name: en.whose.heading.replace('{{name}}', 'Oscar') }).waitFor()
-    assert.equal(await page.locator('.fcal-entry[data-busy]').count(), 0, "Gran's time is not Oscar's week")
+    assert.equal(await busyBlocks(page).count(), 0, "Gran's time is not Oscar's week")
     assert.ok(await page.getByText('Football practice').isVisible())
-    assert.ok(await page.getByText(`${ENTRY}Dinner`).isVisible(), 'what is for everyone is his too')
+    await showDay(page, 0)
+    await page.getByText(`${ENTRY}Dinner`).waitFor()
     await shot(page, `${width}-oscars-week`)
     await page.getByTestId('fcal-whose-everyone').click()
     await page.getByRole('heading', { level: 1, name: en.title }).waitFor()
-    check(`${width} px: a face shows one person's week, Everyone brings the family back`)
+    check(`${width} px: a name shows one person's week, Everyone brings the family back`)
 
     const range = await page.getByTestId('fcal-range').textContent()
     await page.getByRole('button', { name: en.later }).click()
@@ -356,7 +371,7 @@ try {
       await shot(page, `${width}-add-form`, false)
       await page.getByTestId('fcal-entry-save').click()
       await page.getByTestId('fcal-added').waitFor()
-      await page.locator('.fcal-entry[data-marked]', { hasText: `${ENTRY}Swimming` }).waitFor()
+      await page.locator('.fam-block[data-marked]', { hasText: `${ENTRY}Swimming` }).waitFor()
       const written = await journeyEntry(`${ENTRY}Swimming`)
       assert.deepEqual(written.attendeeUserIds, [people.ella.id])
       assert.equal(written.everyone, false)
@@ -397,8 +412,9 @@ try {
   const ben = await open({ width: 390, token: people.ben.token })
   await goto(ben.page, '/family/calendar')
   await ben.page.getByRole('heading', { level: 1, name: en.myWeek }).waitFor()
+  await ben.page.getByText(`${ENTRY}Dinner`).waitFor()
+  await showDay(ben.page, 1)
   await ben.page.getByText(`${ENTRY}Scouts`).waitFor()
-  assert.ok(await ben.page.getByText(`${ENTRY}Dinner`).isVisible(), 'what is for everyone is in his week')
   assert.equal(await ben.page.getByText('Football practice').count(), 0, "Oscar's afternoon is not Ben's")
   assert.equal(await ben.page.getByTestId('fcal-whose-everyone').count(), 0, 'nobody else to choose')
   await shot(ben.page, '390-child-week')
@@ -437,9 +453,9 @@ try {
   const czech = await open({ width: 390, language: 'cs' })
   await goto(czech.page, '/family/calendar')
   await czech.page.getByRole('heading', { level: 1, name: cs.title }).waitFor()
-  await czech.page.locator('.fcal-entry[data-busy]').first().waitFor()
-  assert.equal(await czech.page.locator('.fcal-entry[data-busy] .fcal-entry-title').first().textContent(), cs.busy)
-  assert.equal(await czech.page.locator('.fcal-day[data-when="today"] .fcal-day-when').textContent(), cs.today)
+  await showDay(czech.page, 1)
+  await busyBlocks(czech.page, cs.busy).first().waitFor()
+  await czech.page.getByTestId('fcal-back-today').filter({ hasText: cs.today }).waitFor()
   await shot(czech.page, '390-czech')
   await close(czech)
   check('390 px: a Czech reader gets the Czech page')

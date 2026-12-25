@@ -12,7 +12,6 @@
   "weekStrip": "Zobrazených sedm dní",
   "today": "Dnes",
   "tomorrow": "Zítra",
-  "dayHeading": "{{when}}, {{date}}",
   "nothingOn": "Nic v plánu",
   "addTo": "Přidat: {{day}}",
   "added": "Přidáno: {{day}}.",
@@ -30,9 +29,6 @@
   "clashBusy": "{{name}} má v tu dobu obsazeno: {{title}}, {{start}}–{{end}}.",
   "clashBusyYou": "V tu dobu máte obsazeno: {{title}}, {{start}}–{{end}}.",
   "clashBusyYouChild": "V tu dobu máš obsazeno: {{title}}, {{start}}–{{end}}.",
-  "quiet": {
-    "label": "Nic v plánu"
-  },
   "whose": {
     "label": "Čí týden",
     "everyone": "Všichni",

@@ -19,7 +19,6 @@
     "renameNamed": "Rename {{name}}",
     "remove": "Remove",
     "removeNamed": "Remove {{name}}",
-    "yours": "Your own helper",
     "chatFailed": "The chat with {{name}} could not be opened. Try again."
   },
   "nessie": {
@@ -102,7 +101,6 @@
     "cancel": "Not now",
     "cardHeading": "What {{name}} may do",
     "allowed": "Allowed",
-    "notAllowed": "Not allowed",
     "askParent": "Not allowed. A parent can allow this.",
     "failed": "That could not be changed. Try again.",
     "error": "What this helper may do could not be loaded.",

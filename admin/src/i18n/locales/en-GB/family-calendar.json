@@ -12,7 +12,6 @@
   "weekStrip": "The seven days shown",
   "today": "Today",
   "tomorrow": "Tomorrow",
-  "dayHeading": "{{when}}, {{date}}",
   "nothingOn": "Nothing on",
   "addTo": "Add to {{day}}",
   "added": "Added to {{day}}.",
@@ -30,9 +29,6 @@
   "clashBusy": "{{name}} is busy during {{title}}, {{start}} to {{end}}.",
   "clashBusyYou": "You are busy during {{title}}, {{start}} to {{end}}.",
   "clashBusyYouChild": "You are busy during {{title}}, {{start}} to {{end}}.",
-  "quiet": {
-    "label": "Nothing on"
-  },
   "whose": {
     "label": "Whose week",
     "everyone": "Everyone",

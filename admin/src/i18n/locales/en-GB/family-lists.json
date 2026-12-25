@@ -33,7 +33,6 @@
   },
   "itemsLoading": "Getting the list…",
   "itemsError": "This list didn't load.",
-  "tryAgain": "Try again",
   "openLabel": "Still on {{list}}",
   "tickedLabel": "Ticked off",
   "empty": {

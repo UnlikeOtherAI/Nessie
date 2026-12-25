@@ -89,9 +89,9 @@ try {
     assert.deepEqual(outside, [], 'everything stays inside the viewport')
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'no sideways scroll')
   }
-  const home = async (page) => {
+  const home = async (page, first = 'fhome-ask') => {
     await goto(page, '/family')
-    await page.getByTestId('fhome-ask').waitFor()
+    await page.getByTestId(first).waitFor()
   }
 
   // ── An empty family, as its parent ──
@@ -149,10 +149,10 @@ try {
     assert.equal(await shopping.getByText(hidden, { exact: true }).count(), 0, 'Home shows the first five')
     const todo = page.getByTestId('fhome-todo')
     await todo.getByText('Sign Tom\'s trip form').waitFor()
-    assert.deepEqual(await todo.locator('.flist-item-title').allTextContents(), ['Sign Tom\'s trip form', 'Empty the dishwasher'])
+    assert.deepEqual(await todo.locator('.fam-tick-title').allTextContents(), ['Sign Tom\'s trip form', 'Empty the dishwasher'])
     const children = page.getByTestId('fhome-children')
     await children.getByText(en.children.onlyParents).waitFor()
-    const line = children.locator('.fhome-child small').first()
+    const line = children.locator('.fam-row-line').first()
     await line.waitFor()
     // His chat with his own Nessie is not in the parents' read: an assistant's home is in the
     // organisation's system team, outside the family's (reported; the read is the Supervision standard's).
@@ -243,13 +243,13 @@ try {
   // ── A child: their helpers first, the rules line once, nothing of other people's ──
   for (const width of [1280, 390]) {
     const { context, errors, page } = await open(width, tom.token)
-    await home(page)
+    await home(page, 'fhome-child-helpers')
     const mine = page.getByTestId('fhome-child-helpers')
     await mine.getByTestId('fhome-child-helper-digit').waitFor()
     await mine.getByTestId('fhome-child-helper-nessie').waitFor()
     assert.equal(await page.getByTestId('fhome-children').count(), 0)
     assert.equal(await page.getByTestId('fhome-helpers').count(), 0)
-    await page.getByTestId('fhome-todo').getByText('Pack football kit').waitFor()
+    await page.getByTestId('fhome-jobs').getByText('Pack football kit').waitFor()
     if (width === 1280) {
       await page.getByTestId('fhome-rules').getByText(en.rules.line).waitFor()
       await shot(page, `${width}-child-rules`)
@@ -305,10 +305,10 @@ try {
 
     // A person's chosen colour on Lists: Tom chose violet.
     await goto(page, `/family/lists/${seeded.lists.toDo.id}`)
-    const ring = page.locator('.flist-item', { hasText: 'Pack football kit' }).locator('.flist-item-person')
+    const ring = page.locator('.fam-tick-row', { hasText: 'Pack football kit' }).locator('.fam-disc')
     await ring.waitFor()
     assert.equal(await ring.getAttribute('data-person-colour'), 'violet')
-    assert.equal(await ring.evaluate((element) => getComputedStyle(element).outlineColor),
+    assert.equal(await ring.evaluate((element) => getComputedStyle(element).backgroundColor),
       await page.evaluate(() => { const probe = document.createElement('i'); probe.style.color = 'var(--person-violet)'
         document.body.append(probe); const colour = getComputedStyle(probe).color; probe.remove(); return colour }))
     await shot(page, '1280-lists-violet')

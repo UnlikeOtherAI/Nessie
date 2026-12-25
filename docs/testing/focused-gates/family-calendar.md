@@ -78,7 +78,10 @@ pnpm exec turbo run test:family-shell --filter=@nessie/admin
   with one counted as known, an event on the rows of the people it names with
   its title only to its calendar's readers, a holiday away on every row,
   nothing across teams, and their paired-agent tools.
-- `@nessie/admin` (unit): the family week layout (Monday start, the choices,
+- `@nessie/family-ui test`: which hours a day shows and how overlapping entries
+  stand side by side, from the cases the Swift and Kotlin halves also answer
+  (`packages/family-ui/tests/hours.json`).
+- `@nessie/admin` (unit): the family week layout (seven days from today, the choices,
   clashes for one person only, all-day spans, items as events in their
   person's colour or the family's, an item without a time at local midnight,
   each quiet line, colours in order) and English and Czech saying the same
@@ -111,8 +114,9 @@ account for the owner, then checks the real API's answer first: Ella hidden,
 Tom unavailable (the provider cannot be reached locally), Gran busy by
 default, the owner's Allow calendar step. In the browser it then supplies only
 the provider events the server would have returned under each choice and
-checks, at 1280 and 390 px: the week or the day under its strip, busy blocks,
-the clash, today, the quiet lines, week navigation, the choice saving through
+checks, at 1280 px (seven days beside each other) and 390 px (one day under
+its strip): each day against the clock, busy blocks, the clash in a sentence,
+a press on an empty place opening the form on that day, the quiet lines, week navigation, the choice saving through
 the cascade, an item added for Ella through the task writer, the Allow
 calendar request body, Czech, and the work doorway in Settings › Connected
 accounts › Email. It removes what it seeded and leaves the team a family.

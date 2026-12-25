@@ -55,6 +55,7 @@ by another app as it is.
 | SwiftUI gallery and examples | `packages/mobile-ui/ios/Sources/NessieUIGallery/` |
 | Compose gallery and examples | `packages/mobile-ui/android/nessie-ui-gallery/` |
 | React Native gallery and examples | `packages/mobile-ui/src/gallery/` |
+| Nessie Family's own components (SwiftUI, Compose, web) | [`packages/family-ui`](../../packages/family-ui/README.md), checked by `pnpm lint:family-ui` |
 | How to run the galleries and take the pictures | [`packages/mobile-ui/README.md`](../../packages/mobile-ui/README.md) |
 
 Families: foundations, actions, marks, inputs, lists, containers, states, screens, conversation.

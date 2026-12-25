@@ -16,6 +16,11 @@ yet). The walk steers the server with `POST /__reset`, `POST /__who?person=`,
 with `GET /__state`; the top of `server.mjs` lists them. The server prints each
 request with its status, so a change that did not reach it shows there.
 
+The screens are drawn with the family design system. `pnpm lint:family-ui`
+checks that its generated colours and sizes are current and that every
+component is there on the web, in SwiftUI and in Compose; `pnpm --filter
+@nessie/family-ui test` checks its contrast and the hour grid.
+
 ## iPhone and iPad
 
 On a Mac with Xcode, XcodeGen and Node:

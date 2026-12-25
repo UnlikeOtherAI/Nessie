@@ -137,9 +137,9 @@ try {
     }
     throw new Error(`Timed out waiting until ${what}`)
   }
-  const shelf = (page, which) => page.locator('.fnote-shelf', { has: page.locator('.fnote-shelf-title', { hasText: which }) })
-  const cardTitles = async (page, which) => shelf(page, which).locator('.fnote-card-title').allTextContents()
-  const navLabels = (page) => page.locator('.family-rail [data-family-section]').evaluateAll((nodes) => nodes.map((node) => node.dataset.familySection))
+  const shelf = (page, which) => page.locator('.fnote-shelves .fam-section', { has: page.getByRole('heading', { name: which }) })
+  const cardTitles = async (page, which) => shelf(page, which).locator('.fam-row-title').allTextContents()
+  const navLabels = (page) => page.locator('.fam-sidebar [data-family-section]').evaluateAll((nodes) => nodes.map((node) => node.dataset.familySection))
   const summaries = async (spaceId, token) => request(`/api/v1/knowledge/spaces/${spaceId}/page-summaries`, token)
   const familySpace = await request(`/api/v1/knowledge/projects/${main.projectId}/documents`, family.token, { body: {}, method: 'POST' })
   const mySpace = await request('/api/v1/knowledge/my-docs', family.token, { body: {}, method: 'POST' })
@@ -308,7 +308,7 @@ try {
     const { context, errors, page } = await open(390, { token: tom.token })
     await goto(page, '/family/safe')
     await page.waitForURL(`${ADMIN_URL}/family`)
-    await page.locator('.family-tabbar [data-family-section="more"]').click()
+    await page.locator('.fam-tabs [data-family-section="more"]').click()
     const sheet = page.locator('[data-family-more]')
     await sheet.waitFor()
     assert.equal(await sheet.locator('[data-family-section="family-safe"]').count(), 0, 'no Safe in Tom\'s More')
@@ -330,9 +330,9 @@ try {
   {
     const { context, errors, page } = await open(390)
     await goto(page, '/family/notes')
-    await shelf(page, 'Family notes').locator('.fnote-card', { hasText: FAMILY_NOTE }).waitFor()
+    await shelf(page, 'Family notes').locator('.fam-row', { hasText: FAMILY_NOTE }).waitFor()
     await shot(page, '390-en-notes')
-    await shelf(page, 'Family notes').locator('.fnote-card', { hasText: FAMILY_NOTE }).click()
+    await shelf(page, 'Family notes').locator('.fam-row', { hasText: FAMILY_NOTE }).click()
     await page.waitForURL(/\/family\/notes\/[0-9a-f-]{36}$/)
     await page.locator('.fnote-editor .kb-document-title').waitFor()
     // The phone stack keeps the screen beneath mounted, inert and hidden; count what a person can see.

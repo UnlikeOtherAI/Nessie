@@ -159,7 +159,7 @@ try {
     await page.locator('.fme-colour').getByRole('radio', { name: choice.name, exact: true }).click()
     await until(() => stored(COLOUR), choice.colour)
     // The ring follows the saved setting once its read refreshes.
-    await until(() => page.locator('.fme-identity-picture').getAttribute('data-person-colour'), choice.colour)
+    await until(() => page.locator('.fme-identity .fam-disc').getAttribute('data-person-colour'), choice.colour)
     check(`${width} px: ${choice.name} is saved as the person's colour and rings their picture`)
 
     // What helpers call you.
@@ -193,9 +193,10 @@ try {
     await page.getByTestId('fcal-whose-everyone').waitFor()
     const row = (name) => page.getByTestId('fcal-whose-person').filter({ hasText: name }).first()
     // The reader's own name is "You" (family-calendar people.you).
-    assert.equal(await row(calendar.people.you).getAttribute('data-person-colour'), choice.colour)
-    assert.ok(['blue', 'pink', 'green', 'sun'].includes(await row('Tom').getAttribute('data-person-colour')))
-    assert.notEqual(await row('Tom').getAttribute('data-person-colour'), choice.colour)
+    const colourOf = (name) => row(name).locator('[data-person-colour]').getAttribute('data-person-colour')
+    assert.equal(await colourOf(calendar.people.you), choice.colour)
+    assert.ok(['blue', 'pink', 'green', 'sun'].includes(await colourOf('Tom')))
+    assert.notEqual(await colourOf('Tom'), choice.colour)
     await shot(page, `${width}-calendar`)
     check(`${width} px: the Calendar draws the person in ${choice.name}, and Tom in a turn colour`)
 
