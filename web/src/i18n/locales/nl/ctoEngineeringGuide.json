@@ -146,6 +146,7 @@
     "text": [
       "Open <dev>Dev → Modelvoorkeuren</dev> om te bepalen welke modellen en inspanningsniveaus planning, implementatie, snelle fixes en onafhankelijke reviews uitvoeren op je gekoppelde computers.",
       "Door één modelfamilie te laten coderen en een andere familie de kritische review te laten doen, vang je blinde vlekken op die één model mist. Werk voorkeuren bij zodra er nieuwe modellen beschikbaar komen — of pas ze direct aan via MCP.",
+      "Standaard vraagt een CTO-agent om één onafhankelijke reviewer voor een kleine wijziging die makkelijk terug te draaien is. Hij vraagt er twee, uit verschillende modelfamilies, als een wijziging inloggen, rechten, facturering, geheimen of opgeslagen gegevens raakt, of als het risico onduidelijk is. Je eigen reviewregels gaan altijd voor.",
       "Een review stopt na drie rondes, tenzij je project een andere limiet instelt. Blijft er een ernstig probleem over, dan legt de agent het met een aanbeveling aan je voor in plaats van een nieuwe ronde te starten."
     ]
   },

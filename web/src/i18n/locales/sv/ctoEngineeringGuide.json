@@ -146,6 +146,7 @@
     "text": [
       "Öppna <dev>Dev → Modellpreferenser</dev> för att bestämma vilka modeller och ansträngningsnivåer som hanterar planering, implementation, snabba fixar och oberoende granskningar på dina anslutna datorer.",
       "Att para ihop en modellfamilj för kodskrivning med en annan för kritisk granskning fångar blinda fläckar som en enda modell missar. Uppdatera preferenserna när nya modeller dyker upp på dina datorer — eller justera dem direkt via MCP.",
+      "Som standard ber en CTO-agent om en oberoende granskare för en liten ändring som är lätt att ångra. Den ber om två, från olika modellfamiljer, när en ändring rör inloggning, behörigheter, fakturering, hemligheter eller lagrade data, eller när risken är oklar. Dina egna granskningsregler går alltid först.",
       "En granskning avslutas efter tre omgångar, om inte ditt projekt anger en annan gräns. Om ett allvarligt problem finns kvar tar agenten upp det med dig och ger en rekommendation i stället för att starta en ny omgång."
     ]
   },
