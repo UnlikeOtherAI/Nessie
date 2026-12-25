@@ -152,17 +152,24 @@ export async function reconcilePull(writer: TicketWriter, route: TicketWorkspace
 }
 
 export async function publishTicket(db: PrismaClient, writer: TicketWriter, link: DevThreadLink, input: Publication,
-  routes: WorkspaceReader, revalidate: () => Promise<void>, host = publisher) {
+  routes: WorkspaceReader, revalidate: () => Promise<void>, host = publisher, working = false) {
   const route = await currentWriter(db, writer, link, routes)
+  // A stock session opens its pull request itself and runs reviews and tests until the merge, so it is seldom idle.
+  // Linking what it opened is safe meanwhile. Nessie opens one only for a finished turn.
+  if (working && route.isolation !== 'stock') throw new Error('Wait for the writer to finish.')
   return publishVerifiedBranch(db, writer, input, route, revalidate, host,
-    tx => currentWriter(tx, writer, link, routes, true))
+    tx => currentWriter(tx, writer, link, routes, true), !working).catch(error => {
+    if (!working || !(error instanceof PublicationMissing)) throw error
+    throw new Error('The session is still working and has no pull request yet. Have it open one from its branch, '
+      + 'or publish again when its turn has finished.')
+  })
 }
 
 /** Publication is idempotent per admitted writer. Recheck the assignment
  * under the existing ticket lock before both the claim and the commit. */
 export async function publishVerifiedBranch(db: PrismaClient, writer: TicketWriter, input: Publication,
   admitted: TicketWorkspace, revalidate: () => Promise<void>, host: typeof publisher,
-  lock: (tx: Prisma.TransactionClient) => Promise<unknown>) {
+  lock: (tx: Prisma.TransactionClient) => Promise<unknown>, open = true) {
   const route = await withPublisher(admitted)
   const check = async (tx: Prisma.TransactionClient) => {
     await lock(tx)
@@ -177,6 +184,7 @@ export async function publishVerifiedBranch(db: PrismaClient, writer: TicketWrit
     return work
   }
   const result = await reconcilePull(writer, route, input, await host(route), async () => {
+    if (!open) return false
     await revalidate()
     return db.$transaction(async tx => {
       await check(tx)

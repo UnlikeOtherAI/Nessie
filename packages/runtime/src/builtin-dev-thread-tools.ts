@@ -60,8 +60,8 @@ export const DEV_THREAD_TOOLS = [
   tool('dev_thread_publish', 'Publish ticket pull request',
     'Open or recover the ticket’s pull request for the pushed revision.',
     'After the writer pushes its assigned branch, verify the full head SHA with the host and open or recover this ticket’s one PR. '
-    + 'If the session opened the pull request itself, this links it to the ticket. Then Nessie follows its state, conflicts and '
-    + 'comments, and tells the session. Retry with the same head after a lost reply.',
+    + 'If the session opened the pull request itself, this links it to the ticket, also while the session works. Then Nessie '
+    + 'follows its state, conflicts and comments, and tells the session. Retry with the same head after a lost reply.',
     { sessionId, head: { type: 'string', pattern: '^[0-9a-f]{40}$' }, pullRequestUrl: { type: 'string' } },
     ['sessionId', 'head'], false),
   tool('dev_thread_coordinate', 'Coordinate ticket specialists',
