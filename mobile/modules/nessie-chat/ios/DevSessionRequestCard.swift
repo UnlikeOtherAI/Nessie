@@ -187,6 +187,7 @@ struct DevSessionRequestCard: View {
           custom[question.id] = $0
           if !question["multiSelect"].yes && !$0.isEmpty { selections[question.id] = [] }
         }), isSecure: question["secret"].yes)
+        .secretOnScreen(question["secret"].yes && custom[question.id]?.isEmpty == false)
       if question["secret"].yes { Text(devText("request.question.secretHelp")).nessieText(.footnote, .inkMuted) }
     }
   }
@@ -217,6 +218,7 @@ struct DevSessionRequestCard: View {
     let name = request["secretName"].text
     if context.canInteract && answerable && !answering {
       NessieTextField(name.isEmpty ? request["title"].text : name, text: $secret, isSecure: true)
+        .secretOnScreen(!secret.isEmpty)
         .disabled(!context.online)
       Text(place).nessieText(.footnote, .inkMuted)
     } else {

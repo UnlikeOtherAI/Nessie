@@ -2,11 +2,17 @@ import NessieUI
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// One file chosen for a piece of feedback, read while it may still be read.
+/// One file for a piece of feedback: chosen, and read while it may still be read, or the screen itself.
 struct FeedbackFile: Equatable {
   let name: String
   let mime: String
   let data: Data
+
+  init(name: String, mime: String, data: Data) {
+    self.name = name
+    self.mime = mime
+    self.data = data
+  }
 
   init?(_ url: URL) {
     let scoped = url.startAccessingSecurityScopedResource()

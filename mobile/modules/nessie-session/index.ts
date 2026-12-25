@@ -21,6 +21,7 @@ export const nessieSession: NessieSessionModule | null = native && {
   restore: (slot) => native.restore(slot === undefined ? 'last' : slotWord(slot)),
   exchange: (exchange, addAccount) => native.exchange(exchange, addAccount),
   bootstrap: (input) => native.bootstrap(input),
+  signInWithPassword: (input, addAccount) => native.signInWithPassword(input, addAccount),
   redeemCode: code => native.redeemCode(code),
   switchTeam: (choice) => native.switchTeam(choice),
   accounts: () => native.accounts(),

@@ -22,6 +22,15 @@ extension SessionAuthority {
     }.value
   }
 
+  /// The password of an installation that keeps its own accounts. No other server accepts one.
+  func signInWithPassword(_ input: PasswordInput, addAccount: Bool) async -> SessionOutcome {
+    await enqueue {
+      await self.signIn(
+        path: "/api/auth/session", fields: ["email": input.email, "password": input.password],
+        addAccount: addAccount)
+    }.value
+  }
+
   /// Signs in with a one-off code made on another device.
   func redeemCode(_ code: String) async -> SessionOutcome {
     await enqueue {

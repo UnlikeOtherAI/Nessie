@@ -193,6 +193,18 @@ internal fun FeedbackNativePage(session: PageSession) {
     val links = LocalUriHandler.current
     var toast by remember { mutableStateOf<NessieToast?>(null) }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val presented = LocalPagePresented.current
+
+    fun compose(attached: FeedbackFile?) {
+        title = ""
+        details = ""
+        file = attached
+        showCompose = true
+    }
+    LaunchedEffect(presented) {
+        if (presented) ShakeReport.take(session.route.generation)?.let(::compose)
+    }
 
     val read = readPage(session.route.owner, actions.version) {
         session.page("/api/v1/billing-platform/feedback")
@@ -228,12 +240,7 @@ internal fun FeedbackNativePage(session: PageSession) {
             )
         },
         floating = {
-            NessieFAB(NessieIconName.Plus, session.proj("feedback.compose.heading"), onClick = {
-                title = ""
-                details = ""
-                file = null
-                showCompose = true
-            })
+            NessieFAB(NessieIconName.Plus, session.proj("feedback.compose.heading"), onClick = { compose(null) })
         },
         onRefresh = { actions.refresh() },
         toast = toast,
@@ -306,9 +313,7 @@ internal fun FeedbackNativePage(session: PageSession) {
             val b = details.trim()
             actions.submit("send-feedback", session.proj("common.forms.actionFailed")) {
                 val body = JSONObject().put("title", t).put("body", b)
-                file?.let {
-                    body.put("attachmentId", session.upload(it.uri.toString(), it.name, it.mime).getString("id"))
-                }
+                file?.let { body.put("attachmentId", it.upload(context, session).getString("id")) }
                 session.exchange("/api/v1/billing-platform/feedback", "POST", body)
                 showCompose = false
                 toast = NessieToast(session.proj("feedback.status.sent"))

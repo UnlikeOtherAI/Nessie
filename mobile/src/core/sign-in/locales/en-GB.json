@@ -17,7 +17,8 @@
     "continueFailed": "{{email}} is no longer signed in on this device. Sign in again.",
     "ended": "Your session has ended. Sign in again to carry on.",
     "language": "Language",
-    "documentation": "Documentation"
+    "documentation": "Documentation",
+    "local": "Local development"
   },
   "reasons": {
     "cancelled": "Sign-in was cancelled.",
@@ -32,6 +33,7 @@
     "accessUnverified": "You were signed out because UnlikeOtherAI, the service you sign in with, couldn’t confirm your access to this team. Sign in again to carry on.",
     "deactivated": "Your access to this organisation has been turned off. Ask one of its owners or admins to turn it back on, or sign in with a different account.",
     "membershipEnded": "UnlikeOtherAI, the service you sign in with, no longer has you as a member of this organisation. If that’s a mistake, ask one of its owners or admins, or sign in again to open another organisation.",
+    "credentials": "Invalid email or password.",
     "accountLimit": "Sign out of an account on this device to add another.",
     "accountConflict": "This sign-in doesn’t match the Nessie account we have for you. Contact support so they can fix it.",
     "roleUnknown": "Nessie doesn’t recognise your role in this organisation. Ask one of its owners or admins to change it.",

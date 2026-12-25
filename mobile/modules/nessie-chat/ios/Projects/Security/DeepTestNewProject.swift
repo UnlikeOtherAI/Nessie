@@ -116,6 +116,7 @@ struct DeepTestNewProject: View {
     let label = deepText("new.repository." + key)
     return NessieFormField(label, isRequired: true, help: help) {
       NessieTextField(label, text: text, isSecure: secure)
+        .secretOnScreen(secure && !text.wrappedValue.isEmpty)
         .textInputAutocapitalization(.never)
         .autocorrectionDisabled()
     }

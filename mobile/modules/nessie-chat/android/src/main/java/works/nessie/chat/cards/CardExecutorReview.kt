@@ -239,6 +239,7 @@ internal fun CardExecutorReview(card: ConversationCard, review: ExecutorReview, 
                 read.problem?.let { NessieNotice(it, tone = NessieTone.Danger) }
             }
             if (usesPassword) NessieFormField(t("Confirm with current password")) {
+                SecretOnScreen(password.isNotEmpty())
                 NessieTextField(password, { password = it }, t("Confirm with current password"), isSecure = true)
             }
             if (usesCode) {

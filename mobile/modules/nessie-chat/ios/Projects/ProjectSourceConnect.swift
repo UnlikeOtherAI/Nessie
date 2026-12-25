@@ -87,6 +87,7 @@ struct ProjectSourceConnect: View {
     let placeholder = field["placeholder"].text.isEmpty ? label : field["placeholder"].text
     let kind = field["kind"].text
     NessieTextField(placeholder, text: text, isSecure: kind == "secret")
+      .secretOnScreen(kind == "secret" && !text.wrappedValue.isEmpty)
       .keyboardType(kind == "email" ? .emailAddress : kind == "url" ? .URL : .default)
       .textInputAutocapitalization(.never)
       .autocorrectionDisabled()

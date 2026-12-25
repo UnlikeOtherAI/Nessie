@@ -111,6 +111,7 @@ struct AccountsWhatsApp: View {
     audienceHint(review.audience)
     if needsPin {
       SecureField(accountsText("whatsappSetup.pin"), text: $pin).keyboardType(.numberPad)
+        .secretOnScreen(!pin.isEmpty)
         .onChange(of: pin) { _, value in
           let digits = String(value.filter { "0123456789".contains($0) }.prefix(6))
           if digits != value { pin = digits }

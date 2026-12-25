@@ -17,7 +17,7 @@ struct FamilyMePicture: View {
   @State private var saved: UIImage?
   @State private var photo: PhotosPickerItem?
   @State private var picking = false
-  @State private var cropping: FamilyPhotoCrop?
+  @State private var cropping: PhotoToCrop?
   @State private var saving = false
   @State private var failed = false
 
@@ -69,8 +69,9 @@ struct FamilyMePicture: View {
       Task { await open(selected) }
     }
     .sheet(item: $cropping) { chosenPhoto in
-      FamilyMeCropSheet(
-        photo: chosenPhoto.photo, name: user["displayName"].text, saving: saving, failed: failed,
+      PhotoCropSheet(
+        photo: chosenPhoto.photo, name: user["displayName"].text, words: .familyPicture, saving: saving,
+        problem: failed ? familyHomeText("me.picture.saveFailed") : nil,
         onClose: { cropping = nil },
         use: { png in
           Task {
@@ -110,7 +111,7 @@ struct FamilyMePicture: View {
       failed = true
       return
     }
-    cropping = FamilyPhotoCrop(photo: image)
+    cropping = PhotoToCrop(photo: image)
   }
 
   /// Whether the picture was saved.
@@ -142,5 +143,14 @@ struct FamilyMePicture: View {
       failed = true
       return false
     }
+  }
+}
+
+extension PhotoCropWords {
+  fileprivate static var familyPicture: PhotoCropWords {
+    PhotoCropWords(
+      title: familyHomeText("me.picture.cropTitle"), description: familyHomeText("me.picture.cropDescription"),
+      use: familyHomeText("me.picture.usePhoto"), zoom: familyHomeText("me.crop.zoom"),
+      horizontal: familyHomeText("me.crop.horizontal"), vertical: familyHomeText("me.crop.vertical"))
   }
 }

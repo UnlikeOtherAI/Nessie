@@ -82,7 +82,7 @@ struct ConversationChrome<Content: View>: View {
   }
 
   private var selection: String {
-    requested != "conversations" && ChatPath.validTabs.contains(requested)
+    requested != "conversations" && ChatPath.validRoomTabs.contains(requested)
       && tabs.contains { $0.id == requested } ? requested : "messages"
   }
 

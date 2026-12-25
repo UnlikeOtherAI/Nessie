@@ -128,6 +128,7 @@ internal fun ProjectSourceConnect(settings: BoardSettings, provider: String, con
                             },
                         ) {
                             val kind = field.text("kind")
+                            if (kind == "secret") SecretOnScreen(!values[key].isNullOrEmpty())
                             NessieTextField(
                                 values[key].orEmpty(), { values = values + (key to it) },
                                 field.text("placeholder").ifEmpty { label },

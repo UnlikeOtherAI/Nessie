@@ -8,6 +8,7 @@ import type { Entrance } from '../entrance'
 import type { SignInOptions } from '../flow'
 import type { SignInIntent } from '../intent'
 import type { SignInProblem } from '../problems'
+import { PasswordForm } from './PasswordForm'
 
 type Props = {
   copy: SignInCopy
@@ -32,6 +33,7 @@ export function ProviderButtons({ copy, entrance, intent, notice = null, onFirst
     return () => { current = false }
   }, [flow, attempt])
 
+  const password = answer !== null && 'providers' in answer ? answer.passwordProvider : null
   const said = problem ? problemText(copy, problem) : notice
   return (
     <>
@@ -39,7 +41,7 @@ export function ProviderButtons({ copy, entrance, intent, notice = null, onFirst
       {answer === null ? <NessieSpinner /> : 'problem' in answer
         ? <NessieErrorState message={answer.problem.reason === 'offline' ? copy.signIn.loadFailed
           : problemText(copy, answer.problem)} onRetry={retry} />
-        : answer.providers.length === 0 ? (
+        : answer.providers.length === 0 ? password === null && (
           <NessieEmptyState icon="lock" title={answer.firstRun ? copy.firstRun.title : copy.signIn.none}
             message={answer.firstRun ? copy.firstRun.detail : undefined}>
             {answer.firstRun && onFirstRun
@@ -57,6 +59,10 @@ export function ProviderButtons({ copy, entrance, intent, notice = null, onFirst
             </View>
           </NessiePageMargin>
         )}
+      {password !== null && (
+        <PasswordForm copy={copy} disabled={busy !== null} isLoading={busy === password}
+          onSubmit={input => { void flow.password(password, input, intent()) }} />
+      )}
     </>
   )
 }

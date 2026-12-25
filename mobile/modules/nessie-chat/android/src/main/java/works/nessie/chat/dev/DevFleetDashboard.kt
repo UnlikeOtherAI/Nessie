@@ -99,6 +99,7 @@ private fun FleetConnection(session: PageSession, host: JSONObject, actions: Pag
     val current = account
     if (current == null) {
         if (refused) NessieNotice(session.fleet("denied"))
+        SecretOnScreen(token.isNotEmpty())
         NessieTextField(token, { token = it }, session.fleet("token"), isSecure = true, maxLength = 1024)
         NessieButton(session.fleet("connect"), enabled = token.isNotBlank() && actions.busy == null, onClick = {
             val exchange = DevFleetExchange(host, token.trim())

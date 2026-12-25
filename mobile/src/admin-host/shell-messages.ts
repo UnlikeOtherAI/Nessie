@@ -7,7 +7,9 @@ import { openConnectorAuthorizationUrl } from '../lib/connector-authorization'
 import { createNativeFileExporter, isFileExportMessage } from '../lib/native-file-export'
 import { createNativeExportFile } from '../lib/native-file-storage'
 import { getAppIcon, setAppIcon } from '../../modules/nessie-app-icon'
+import { localDictation } from '../lib/local-dictation'
 import { announce, hostWindow } from './browser/window'
+import { answerDictation } from './dictation-messages'
 
 type Dependencies = {
   /** The system browser finished an account consent and named this callback address. */
@@ -65,6 +67,9 @@ export const createShellMessages = ({ consentReturned, reload, fault }: Dependen
         return
       case 'nessie:app-icon':
         void changeIcon(message.icon)
+        return
+      case 'nessie:dictation':
+        void answerDictation(message, localDictation).then(answer => announce('nessie:dictation-result', answer))
         return
       case 'nessie:full-refresh':
         reload()

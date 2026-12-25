@@ -17,7 +17,8 @@
     "continueFailed": "{{email}} ya no tiene la sesión iniciada en este dispositivo. Vuelve a iniciar sesión.",
     "ended": "Tu sesión ha terminado. Inicia sesión de nuevo para continuar.",
     "language": "Idioma",
-    "documentation": "Documentación"
+    "documentation": "Documentación",
+    "local": "Desarrollo local"
   },
   "reasons": {
     "cancelled": "Se canceló el inicio de sesión.",
@@ -32,6 +33,7 @@
     "accessUnverified": "Se cerró tu sesión porque UnlikeOtherAI, el servicio con el que inicias sesión, no pudo confirmar tu acceso a este equipo. Vuelve a iniciar sesión para continuar.",
     "deactivated": "Se desactivó tu acceso a esta organización. Pide a uno de sus propietarios o administradores que lo vuelva a activar, o inicia sesión con otra cuenta.",
     "membershipEnded": "UnlikeOtherAI, el servicio con el que inicias sesión, ya no te tiene como miembro de esta organización. Si es un error, habla con uno de sus propietarios o administradores, o vuelve a iniciar sesión para abrir otra organización.",
+    "credentials": "El correo o la contraseña no son correctos.",
     "accountLimit": "Cierra la sesión de una cuenta en este dispositivo para añadir otra.",
     "accountConflict": "Este inicio de sesión no coincide con la cuenta de Nessie que tenemos para ti. Contacta con soporte para que lo solucionen.",
     "roleUnknown": "Nessie no reconoce tu rol en esta organización. Pide a un propietario o administrador que lo cambie.",

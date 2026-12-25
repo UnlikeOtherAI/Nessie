@@ -64,10 +64,14 @@ public final class NessieChatModule: Module {
     Function("retireScope") { (generation: String) in
       DispatchQueue.main.async {
         ChatSessions.shared.retireScope(generation)
+        MainActor.assumeIsolated { ShakeReport.forget(generation) }
         ChatCreationPresenter.dismissIfRetired()
       }
     }
-    Events("onMore", "onCreation", "onStatusInk", "onDictation", "onDrawing")
+    Events("onMore", "onCreation", "onStatusInk", "onDictation", "onDrawing", "onShake")
+    AsyncFunction("takeScreenshot") { (generation: String) -> Bool in
+      MainActor.assumeIsolated { ShakeReport.photograph(for: generation) }
+    }.runOnQueue(.main)
     // The message box's dictation asks the app's own dictation engine through these (ChatDictationBridge.swift).
     Function("dictationConnected") { (connected: Bool) in
       DispatchQueue.main.async { MainActor.assumeIsolated { ChatDictationBridge.connect(connected) } }
@@ -104,6 +108,7 @@ public final class NessieChatModule: Module {
           issued: { session.issued($0) }, renew: { await session.renew($0) })
         NativeChatStatusInk.refresh = { [weak module] in module?.sendEvent("onStatusInk", [:]) }
         ChatDictationBridge.send = { [weak module] command in module?.sendEvent("onDictation", command) }
+        ShakeReport.send = { [weak module] in module?.sendEvent("onShake", [:]) }
         DrawingReader.send = { [weak module] request in module?.sendEvent("onDrawing", request) }
         MoreSheetPresenter.send = { [weak module] event in
           module?.sendEvent("onMore", event)

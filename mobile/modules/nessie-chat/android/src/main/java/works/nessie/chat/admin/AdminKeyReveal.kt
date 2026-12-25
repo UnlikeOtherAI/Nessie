@@ -38,6 +38,7 @@ private fun KeyActions(session: PageSession, item: JSONObject) {
     var problem by remember { mutableStateOf("") }
     val idle = action == null
     val password = method == "password"
+    SecretOnScreen(shown != null || method.isNotEmpty())
     fun clearVerification() {
         proof = ""
         factor = ""
@@ -174,6 +175,7 @@ internal fun AdminWebhookSecret(session: PageSession, item: JSONObject, busy: Mu
         var failed by remember { mutableStateOf(false) }
         var copied by remember { mutableStateOf(false) }
         var value by remember { mutableStateOf<String?>(null) }
+        SecretOnScreen(value != null)
         NessiePageMargin {
             NessieFormField(item.text("label")) {
                 val secret = value

@@ -11,6 +11,7 @@ import {
 } from '../../lib/push-notifications'
 import { installDrawings } from '../services/drawing/service'
 import type { AppCore } from './app-core'
+import { shakeReporter } from './shake-report'
 
 const dismissCards = (): void => {
   dismissNativeNotificationCards().catch((error: unknown) => reportMobileFault('push_clear_failed', error))
@@ -57,6 +58,22 @@ export const useShellEvents = (core: AppCore): void => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', core.back)
     return () => subscription.remove()
   }, [core])
+}
+
+/** Shaking the device opens Feedback with a picture of the screen, while `ready` says a page is in front. */
+export const useShakeReport = (core: AppCore, ready: boolean): void => {
+  useEffect(() => {
+    const module = chatModule
+    if (!ready || !module) return undefined
+    const report = shakeReporter({
+      session: () => core.store.session()?.generation ?? null,
+      photograph: generation => module.takeScreenshot(generation),
+      open: core.navigation.link,
+      failed: error => reportMobileFault('screenshot_failed', error),
+    })
+    const subscription = module.addListener('onShake', () => { void report() })
+    return () => subscription.remove()
+  }, [core, ready])
 }
 
 /** What the installed native modules need of JavaScript, whoever is signed in. */

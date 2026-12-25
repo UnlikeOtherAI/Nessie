@@ -121,6 +121,7 @@ private struct DevFleetConnection: View {
       Section {
         if let issue { NessieNotice(fleetTitle(issue), tone: .danger) }
         NessieTextField(fleetTitle("token"), text: $token, isSecure: true)
+          .secretOnScreen(!token.isEmpty)
           .textInputAutocapitalization(.never).autocorrectionDisabled().disabled(busy)
         NessieButton(fleetTitle("connect")) {
           busy = true

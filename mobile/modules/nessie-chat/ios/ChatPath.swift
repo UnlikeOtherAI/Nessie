@@ -42,6 +42,8 @@ enum ChatPath {
   static let validTabs: Set<String> = [
     "conversations", "messages", "files", "to-dos", "triggers", "automations", "agents",
   ]
+  /// A conversation also offers its tickets, which its info pages do not.
+  static let validRoomTabs = validTabs.union(["tickets"])
   static let validInfoSections: Set<String> = [
     "general", "agents", "notifications", "responses", "automations", "webhooks",
   ]
@@ -80,7 +82,7 @@ enum ChatPath {
   }
 
   static func tab(_ path: String) -> String? {
-    query(path, "tab").flatMap { validTabs.contains($0) ? $0 : nil }
+    query(path, "tab").flatMap { validRoomTabs.contains($0) ? $0 : nil }
   }
 
   /// The call a push tap asks a room to answer (`?incomingCall=`), when it is a UUID.
@@ -380,7 +382,7 @@ enum ChatPath {
       guard let value else { return false }
       if name == "message" || name == "messageId" { return isUUID(value) }
       if name == "research" { return isResearchValue(value) }
-      if name == "tab" && !isReply { return validTabs.contains(value) }
+      if name == "tab" && !isReply { return validRoomTabs.contains(value) }
       // A push names the call to answer here; a reply thread has none.
       if name == "incomingCall" || name == "repositorySetup" { return !isReply && isUUID(value) }
       return false

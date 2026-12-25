@@ -121,6 +121,8 @@ internal class BootstrapInput(
     val bootstrapToken: String, val displayName: String, val email: String, val password: String,
 )
 
+internal class PasswordInput(val email: String, val password: String)
+
 internal sealed interface TeamChoice {
     class Local(val organizationId: String, val projectId: String, val teamId: String) : TeamChoice
     class Uoa(val target: TeamTarget) : TeamChoice

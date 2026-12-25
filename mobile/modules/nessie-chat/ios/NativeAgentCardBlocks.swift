@@ -126,6 +126,7 @@ struct NativeCardBlockView: View {
       }
       if open {
         SecureField(label, text: Binding(get: { form.secrets[key] ?? "" }, set: { form.secrets[key] = $0 }))
+          .secretOnScreen(form.secrets[key]?.isEmpty == false)
           .textFieldStyle(.roundedBorder).disabled(disabled)
           .autocorrectionDisabled().textInputAutocapitalization(.never)
         Text(secretHelp).font(.caption).foregroundStyle(palette.textMuted)

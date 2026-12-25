@@ -84,6 +84,11 @@ struct BootstrapFields: Record {
   @Field var password = ""
 }
 
+struct PasswordFields: Record {
+  @Field var email = ""
+  @Field var password = ""
+}
+
 struct TeamChoiceInput: Record {
   @Field var kind = ""
   @Field var organizationId = ""
@@ -131,6 +136,11 @@ public final class NessieSessionModule: Module {
       return try await authority.bootstrap(BootstrapInput(
         bootstrapToken: input.bootstrapToken, displayName: input.displayName,
         email: input.email, password: input.password)).json()
+    }
+    AsyncFunction("signInWithPassword") { (input: PasswordFields, addAccount: Bool) async throws -> String in
+      try Self.requireOrigin()
+      return try await authority.signInWithPassword(
+        PasswordInput(email: input.email, password: input.password), addAccount: addAccount).json()
     }
     AsyncFunction("redeemCode") { (code: String) async throws -> String in
       try Self.requireOrigin()

@@ -11,6 +11,8 @@ struct ProjectPictureSetting: View {
 
   @State private var emoji = ""
   @State private var photo: PhotosPickerItem?
+  @State private var cropping: PhotoToCrop?
+  @State private var problem: String?
 
   private var typed: String { emoji.trimmingCharacters(in: .whitespacesAndNewlines) }
   private var hasPhoto: Bool { !project["avatarAttachmentId"].text.isEmpty }
@@ -48,7 +50,14 @@ struct ProjectPictureSetting: View {
       }
       .onChange(of: photo) { _, selected in
         guard let selected else { return }
-        Task { await upload(selected) }
+        photo = nil
+        Task { await open(selected) }
+      }
+      .sheet(item: $cropping) { chosen in
+        PhotoCropSheet(
+          photo: chosen.photo, name: project["name"].text, words: .projectPicture, saving: writer.busy,
+          problem: problem, onClose: { cropping = nil },
+          use: { png in Task { await upload(png) } })
       }
     }
   }
@@ -59,29 +68,40 @@ struct ProjectPictureSetting: View {
     }
   }
 
-  /// The web crops the photo square in a cropper; with none here the middle of it is kept.
-  private static func square(_ image: UIImage) -> Data {
-    let side = min(image.size.width, image.size.height, 512)
-    let scale = side / min(image.size.width, image.size.height)
-    let drawn = CGSize(width: image.size.width * scale, height: image.size.height * scale)
-    let format = UIGraphicsImageRendererFormat()
-    format.scale = 1
-    return UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format).pngData { _ in
-      image.draw(in: CGRect(
-        x: (side - drawn.width) / 2, y: (side - drawn.height) / 2, width: drawn.width, height: drawn.height))
+  /// The photo to frame before it is saved, as the web's cropper asks.
+  private func open(_ selected: PhotosPickerItem) async {
+    problem = nil
+    do {
+      if let bytes = try await selected.loadTransferable(type: Data.self), let image = AdminCrop.photo(bytes) {
+        cropping = PhotoToCrop(photo: image)
+        return
+      }
+      ProjectWriter.log.notice("A chosen project photo is not a picture.")
+    } catch {
+      ProjectWriter.log.notice("A project photo was not read: \(error.localizedDescription, privacy: .public)")
     }
+    writer.toast = NessieToast(projectsText("editDialog.uploadFailed"))
   }
 
-  private func upload(_ selected: PhotosPickerItem) async {
-    defer { photo = nil }
-    await writer.change(projectsText("editDialog.uploadFailed")) {
-      guard let bytes = try await selected.loadTransferable(type: Data.self), let image = UIImage(data: bytes)
-      else { throw ChatFailure(message: projectsText("editDialog.uploadFailed")) }
-      let png = Self.square(image)
+  private func upload(_ png: Data?) async {
+    let failure = projectsText("editDialog.uploadFailed")
+    problem = nil
+    let saved = await writer.change(failure) {
+      guard let png else { throw ChatFailure(message: failure) }
       let uploaded = try await writer.api.upload(png, name: "project-avatar.png", mime: "image/png")
       _ = try await writer.api.get(
         writer.path, "PATCH", ["avatarAttachmentId": uploaded.id, "avatarEmoji": NSNull()])
     }
+    if saved { cropping = nil } else { problem = failure }
+  }
+}
+
+extension PhotoCropWords {
+  fileprivate static var projectPicture: PhotoCropWords {
+    PhotoCropWords(
+      title: projectsText("editDialog.cropperTitle"), description: projectsText("editDialog.cropperDescription"),
+      use: projectsText("editDialog.usePhoto"), zoom: projectsText("crop.zoom"),
+      horizontal: projectsText("crop.horizontal"), vertical: projectsText("crop.vertical"))
   }
 }
 

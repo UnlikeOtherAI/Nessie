@@ -866,7 +866,7 @@ import SwiftUI
       } else {
         if !revealedURL.isEmpty {
           Section(L("Webhook URL")) {
-            Text(revealedURL).font(.caption.monospaced()).textSelection(.enabled)
+            Text(revealedURL).font(.caption.monospaced()).textSelection(.enabled).secretOnScreen()
               .listRowBackground(palette.controlSurface)
             Button(L(copiedURL ? "Copied" : "Copy URL")) {
               SecretPasteboard.copy(revealedURL)

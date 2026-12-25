@@ -35,7 +35,8 @@ import { reportCoreFault, runningCore, stackChrome } from './create-core'
 import { IosSheet, StackView } from './IosScreens'
 import { HoldScreen } from './HoldScreen'
 import { stackOf } from './reducer'
-import { useNativeModules, useShellEvents } from './use-shell-events'
+import { reportsAt } from './shake-report'
+import { useNativeModules, useShakeReport, useShellEvents } from './use-shell-events'
 
 const IS_ANDROID = Platform.OS === 'android'
 /** The width from which Compose pages leave room for a list (`androidPageColumns`). */
@@ -178,6 +179,7 @@ export function CoreShell() {
     : display.keyboardOpen || besideList || landscapeRail || fullScreen ? 0
       : getIphoneTabBarHostHeight(display.insets.bottom)
   const covered = moreOpen || pickerOpen || entering
+  useShakeReport(core, signedIn && !front && !launching && !covered && !state.sheet && reportsAt(currentPath))
   const { key: adminKey, address: adminAddress, intent: adminIntent } = core.adminEntry() ?? NO_SCREEN
   const adminEntry = useMemo(() => adminKey
     ? { key: adminKey, address: adminAddress, ...(adminIntent ? { intent: adminIntent } : {}) } : null,

@@ -78,6 +78,7 @@ struct FamilySafePage: View {
     // The app switcher takes its picture while the app is not active: nothing of the Safe is in it.
     .opacity(scenePhase == .active ? 1 : 0)
     .privacySensitive()
+    .secretOnScreen()
     .navigationTitle(familyHouseText("safe.title"))
     .nessieToast($toast)
     .task(id: [tab.rawValue, String(revision)]) { await store.load(shown, force: revision > 0) }

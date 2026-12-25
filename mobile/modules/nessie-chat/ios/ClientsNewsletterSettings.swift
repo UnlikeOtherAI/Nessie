@@ -177,6 +177,7 @@ private struct NewsletterChallenge: View {
       if !provider.isEmpty {
         TextField(newsletterText("settings.challenge.siteKey"), text: $siteKey).autocorrectionDisabled().textInputAutocapitalization(.never)
         SecureField(newsletterText("settings.challenge.secret"), text: $secret)
+          .secretOnScreen(!secret.isEmpty)
         if challenge["secretSet"].yes { Text(newsletterText("settings.challenge.secretHeld")).font(.caption) }
       }
       Button(newsletterText("settings.challenge.save")) {

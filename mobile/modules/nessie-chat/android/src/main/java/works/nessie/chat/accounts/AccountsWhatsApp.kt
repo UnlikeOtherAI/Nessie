@@ -98,6 +98,7 @@ internal fun ClientsAccountsWhatsApp(session: PageSession, actions: PageActions,
         PageNote(clientsAccountsCopy(session, "whatsappSetup.number", "digits" to number.text("address").takeLast(4)))
         PageNote(label("audience.$choice") + " · " + hint(choice))
         if (needsPin) NessiePageMargin {
+            SecretOnScreen(pin.isNotEmpty())
             NessieFormField(label("whatsappSetup.pin"), help = label("whatsappSetup.pinHelp")) {
                 NessieTextField(pin, { pin = it.filter { char -> char in '0'..'9' }.take(6) },
                     label("whatsappSetup.pin"), isSecure = true, enabled = actions.busy == null,

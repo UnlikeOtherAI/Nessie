@@ -1,5 +1,6 @@
 package works.nessie.chat
 
+import android.graphics.Bitmap
 import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -7,10 +8,17 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import works.nessie.ui.*
+
+private fun PageSession.projectCropWords() = PhotoCropWords(
+    proj("editDialog.cropperTitle"), proj("editDialog.cropperDescription"), proj("editDialog.usePhoto"),
+    proj("crop.zoom"), proj("crop.horizontal"), proj("crop.vertical"),
+)
 
 /** The project's picture: an emoji or a photo, never both. */
 @Composable
@@ -19,15 +27,42 @@ internal fun ProjectPictureSetting(writer: ProjectWriter, project: JSONObject, c
     val context = LocalContext.current
     val held = project.text("avatarEmoji")
     var emoji by remember(held) { mutableStateOf(held) }
+    var cropping by remember { mutableStateOf<Bitmap?>(null) }
+    val scope = rememberCoroutineScope()
     val photos = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) writer.change("picture", session.proj("editDialog.uploadFailed")) {
-            val mime = context.contentResolver.getType(uri) ?: "image/jpeg"
-            val uploaded = session.upload(uri.toString(), "project-avatar", mime)
-            session.exchange(
-                writer.path, "PATCH",
-                JSONObject().put("avatarAttachmentId", uploaded.id).put("avatarEmoji", JSONObject.NULL),
-            )
+        // The photo to frame before it is saved, as the web's cropper asks.
+        if (uri != null) scope.launch {
+            writer.actions.clearError()
+            try {
+                cropping = withContext(Dispatchers.IO) {
+                    decodeAdminPhoto(checkNotNull(context.contentResolver.openInputStream(uri)).use { it.readBytes() })
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                Log.i("NessieProjects", "A project photo was not read", error)
+                writer.toast = NessieToast(session.proj("editDialog.uploadFailed"))
+            }
         }
+    }
+    cropping?.let { photo ->
+        PhotoCropSheet(
+            photo, project.text("name"), session.projectCropWords(), saving = writer.actions.busy == "picture",
+            problem = writer.actions.error, onClose = { cropping = null },
+            use = { crop ->
+                writer.change("picture", session.proj("editDialog.uploadFailed")) {
+                    val picture = withContext(Dispatchers.Default) { crop.applied(photo) }
+                    val uploaded = picture.asPngUpload(context) { uri ->
+                        session.upload(uri, "project-avatar.png", "image/png")
+                    }
+                    session.exchange(
+                        writer.path, "PATCH",
+                        JSONObject().put("avatarAttachmentId", uploaded.id).put("avatarEmoji", JSONObject.NULL),
+                    )
+                    cropping = null
+                }
+            },
+        )
     }
     val save: (JSONObject) -> Unit = { body ->
         writer.change(

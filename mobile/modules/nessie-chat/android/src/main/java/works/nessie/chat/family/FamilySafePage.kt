@@ -54,6 +54,7 @@ private fun FamilySafeWindow() {
 @Composable
 internal fun FamilySafePage(session: PageSession) {
     FamilySafeWindow()
+    SecretOnScreen()
     val actions = rememberActions()
     var tab by remember(session.route.owner) {
         val asked = session.uri.getQueryParameter("tab")

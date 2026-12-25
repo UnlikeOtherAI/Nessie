@@ -403,6 +403,7 @@ extension MailboxConnectForm {
   private var passwordField: some View {
     NessieFormField(word("password"), isRequired: true) {
       NessieTextField(word("password"), text: $password, isSecure: true).textContentType(.password)
+        .secretOnScreen(!password.isEmpty)
     }
   }
 

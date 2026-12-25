@@ -17,7 +17,8 @@
     "continueFailed": "{{email}} už na tomto zařízení není přihlášen. Přihlaste se znovu.",
     "ended": "Vaše přihlášení skončilo. Pokračujte novým přihlášením.",
     "language": "Jazyk",
-    "documentation": "Dokumentace"
+    "documentation": "Dokumentace",
+    "local": "Místní vývoj"
   },
   "reasons": {
     "cancelled": "Přihlášení bylo zrušeno.",
@@ -32,6 +33,7 @@
     "accessUnverified": "Byli jste odhlášeni, protože UnlikeOtherAI, služba, přes kterou se přihlašujete, nemohla ověřit váš přístup k tomuto týmu. Pokračujte opětovným přihlášením.",
     "deactivated": "Váš přístup do této organizace byl vypnut. Požádejte některého z jejích vlastníků nebo správců, aby ho znovu zapnul, nebo se přihlaste jiným účtem.",
     "membershipEnded": "UnlikeOtherAI, služba, přes kterou se přihlašujete, vás už nevede jako člena této organizace. Pokud jde o omyl, obraťte se na některého z jejích vlastníků nebo správců, nebo se přihlaste znovu a otevřete jinou organizaci.",
+    "credentials": "Neplatný e-mail nebo heslo.",
     "accountLimit": "Chcete-li přidat další účet, odhlaste se z některého účtu na tomto zařízení.",
     "accountConflict": "Toto přihlášení neodpovídá účtu Nessie, který pro vás máme. Obraťte se na podporu, aby to opravila.",
     "roleUnknown": "Nessie nezná vaši roli v této organizaci. Požádejte vlastníka nebo správce, aby ji změnil.",

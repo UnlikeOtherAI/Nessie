@@ -188,12 +188,7 @@ struct FeedbackNativePage: View {
       })
     }
     .nessieFloating {
-      NessieFAB(.plus, label: projectsText("feedback.compose.heading")) {
-        title = ""
-        details = ""
-        file = nil
-        showCompose = true
-      }
+      NessieFAB(.plus, label: projectsText("feedback.compose.heading")) { compose(nil) }
     }
     .navigationTitle(projectsText("feedback.title"))
     .nessieSheet(
@@ -221,6 +216,16 @@ struct FeedbackNativePage: View {
     }
     .nessieToast($toast)
     .task(id: revision) { await reload() }
+    .onAppear {
+      if let screenshot = ShakeReport.take(for: api.generation) { compose(screenshot) }
+    }
+  }
+
+  private func compose(_ attached: FeedbackFile?) {
+    title = ""
+    details = ""
+    file = attached
+    showCompose = true
   }
 
   @MainActor private func reload() async {

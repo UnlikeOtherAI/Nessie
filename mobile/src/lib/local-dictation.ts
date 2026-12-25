@@ -171,6 +171,23 @@ export const startKeyboardSession = async () => {
   }
 }
 
+/** Deletes the model from the device. What was dictated, and whether dictation is on, stay for the next download. */
+const remove = async () => {
+  if (recognition.busy || keyboardSessionActive) throw new Error('busy')
+  if (status.phase !== 'ready') throw new Error('not_ready')
+  // First, so nothing starts on a model that is going.
+  status = { ...status, phase: 'checking' }
+  try {
+    await engine.release()
+    await dictationCore('ready', 'false')
+    directory.delete()
+  } catch (error) {
+    fail()
+    throw error
+  }
+  status = { ...status, phase: 'missing', enabled: false, downloadedBytes: 0, error: null }
+}
+
 /** Lives as long as the module does, outside every popup and component. */
 export const localDictation = async (request: DictationRequest): Promise<unknown> => {
   if (request.action === 'open') { DeviceEventEmitter.emit('nessie:open-dictation'); return {} }
@@ -187,6 +204,8 @@ export const localDictation = async (request: DictationRequest): Promise<unknown
       retries = 0
       startDownload()
     }
+  } else if (request.action === 'remove') {
+    await remove()
   } else if (request.action === 'enable') {
     if (status.phase !== 'ready' || typeof request.enabled !== 'boolean') throw new Error('not_ready')
     await dictationCore('enable', String(request.enabled))
