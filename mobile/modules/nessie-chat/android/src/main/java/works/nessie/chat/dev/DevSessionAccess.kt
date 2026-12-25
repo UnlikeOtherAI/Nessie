@@ -1,6 +1,7 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.*
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import org.json.JSONObject
@@ -17,7 +18,11 @@ internal fun DevSessionAccess(
     val list = readPageWithPolicy(base, closeActions.version, clearOnAccessLoss = true) {
         coroutineScope {
             val accessJob = async { session.get(accessPath) }
-            val collectionJob = async { runCatching { session.get(collection) }.getOrNull() }
+            val collectionJob = async {
+                try { session.get(collection) }
+                catch (cancelled: CancellationException) { throw cancelled }
+                catch (_: Exception) { null }
+            }
             val access = accessJob.await()
             if (access.text("executorId") == machine && access.optBoolean("canManage")) {
                 collectionJob.await() ?: session.get(collection)

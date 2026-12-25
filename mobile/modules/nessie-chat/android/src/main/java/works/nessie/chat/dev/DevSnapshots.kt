@@ -168,16 +168,16 @@ internal object DevSnapshots {
                 val digest = MessageDigest.getInstance("SHA-256").digest(bytes)
                     .joinToString("") { "%02x".format(it) }
                 val unchanged = synchronized(memoryLock) {
-                    if (epoch != expectedEpoch) return@execute
+                    if (epoch != expectedEpoch) return@runCatching
                     savedDigests[key] == digest
                 }
                 if (unchanged) return@runCatching
                 synchronized(diskLock) {
-                    if (synchronized(memoryLock) { epoch != expectedEpoch }) return@execute
+                    if (synchronized(memoryLock) { epoch != expectedEpoch }) return@runCatching
                     val previousDigestKnown = synchronized(memoryLock) { savedDigests.containsKey(key) }
                     if (!previousDigestKnown && target.exists() && bytes.contentEquals(target.readBytes())) {
                         synchronized(memoryLock) { if (epoch == expectedEpoch) savedDigests[key] = digest }
-                        return@execute
+                        return@runCatching
                     }
                     val dir = requireNotNull(target.parentFile)
                     dir.mkdirs()
