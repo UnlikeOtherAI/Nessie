@@ -265,9 +265,10 @@ description = "Builds every Compose screen of the app into the fixture app, as f
 artifacts = ["mobile/test/android-pages/device/build/outputs/apk/debug/*.apk"]
 hosts = ["any"]
 requires = ["android-sdk", "jdk>=17"]
-cpu = 4
+cpu = 2
 memory = "6GiB"
-timeout = "40m"
+# The compile alone takes over half an hour on a machine that is shared with other builds.
+timeout = "100m"
 inputs = [
   "package.json", "admin/package.json", "admin/scripts", "admin/release-notes", "mobile/package.json",
   "mobile/scripts", "mobile/modules/nessie-chat", "mobile/modules/nessie-session", "mobile/test/android-pages",
