@@ -100,7 +100,7 @@ test('the gate leaves a run that holds no machine, and a standing run\'s own too
   const nothingRead = context(false)
   assert.equal(ticketWorkStandingRefusal({ args: {}, context: nothingRead, toolName: 'http_fetch' }), null)
   const standing = context(true)
-  for (const toolName of ['ticket_comment_add', 'check_back_in', 'ticket_read', 'tool_catalog']) {
+  for (const toolName of ['ticket_comment_add', 'check_back_in', 'ticket_read', 'tool_catalog', 'context_view']) {
     assert.equal(ticketWorkStandingRefusal({ args: { ticketId: TASK }, context: standing, toolName }), null, toolName)
   }
   assert.equal(ticketWorkStandingRefusal({

@@ -91,7 +91,7 @@
       "Avaa <dev>Dev → Malliasetukset</dev> päättääksesi, mitkä mallit ja vaikeustasot hoitavat suunnittelun, toteutuksen, nopeat korjaukset ja riippumattomat katselmukset yhdistetyillä koneillasi.",
       "Yhden malliperheen käyttäminen koodin kirjoittamiseen ja toisen kriittiseen katselmukseen paljastaa sokeita pisteitä, joita yksi malli ei huomaa. Päivitä asetuksia aina kun koneillesi tulee uusia malleja — tai säädä niitä suoraan MCP:stä.",
       "Oletuksena CTO-agentti pyytää yhden riippumattoman katselmoijan pieneen muutokseen, joka on helppo perua. Se pyytää kaksi eri malliperheistä, kun muutos koskee kirjautumista, käyttöoikeuksia, laskutusta, salaisuuksia tai tallennettuja tietoja tai kun riski on epäselvä. Omat katselmussääntösi menevät aina edelle.",
-      "Katselmus päättyy kolmen kierroksen jälkeen, ellei projektisi määrää muuta rajaa. Jos vakava ongelma jää jäljelle, agentti tuo sen sinulle suosituksen kanssa eikä aloita uutta kierrosta."
+      "Katselmus toistetaan, kunnes yhtään vakavaa ongelmaa ei ole jäljellä ja kaikki sovitut tarkistukset menevät läpi, ellei projektisi aseta rajaa. Jos sama ongelma palaa yhä uudelleen, agentti kokeilee toista lähestymistapaa. Se tulee sinun luoksesi vain, kun päätös on sinun."
     ]
   },
   "learning": {

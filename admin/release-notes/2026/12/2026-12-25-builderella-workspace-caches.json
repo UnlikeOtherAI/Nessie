@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Enable persistent Builderella workspace caches and right-size recipe resources",
+  "changes": [
+    "Configured exclusive-slot node_modules, .turbo, and Gradle workspace caches across Nessie Builderella recipes to eliminate repeated cold installs on Windows and Linux workers.",
+    "Rebalanced api-typecheck (2 CPU, 11 GiB), mobile-android (2 CPU), and low-memory API test components (4 GiB) based on measured fleet utilization."
+  ]
+}
