@@ -23,6 +23,7 @@ import { CtoEngineeringGuidePage } from './cto-engineering-guide'
 import { DashboardsGuidePage } from './dashboards-guide'
 import { DeepTestGuidePage } from './deeptest-guide'
 import { DeepwaterGuidePage } from './deepwater-guide'
+import { DesktopAppGuidePage } from './desktop-app-guide'
 import { DevelopmentGuidePage } from './development-guide'
 import { DevGuidePage } from './dev-guide'
 import { DocumentsPage } from './documents'
@@ -39,6 +40,7 @@ import { FinanceLedgerGuidePage } from './finance-ledger-guide'
 import { FinancePayrollGuidePage } from './finance-payroll-guide'
 import { FinanceSuppliersGuidePage } from './finance-suppliers-guide'
 import { FolderSyncPage } from './folder-sync'
+import { GoogleWorkspaceGuidePage } from './google-workspace-guide'
 import { InboxGuidePage } from './inbox-guide'
 import { InstallationPage } from './installation'
 import { LocalModelsGuidePage } from './local-models-guide'
@@ -116,6 +118,7 @@ export const docsGuides: Page[] = [
   docsGuide('/docs/finance-agents', 'financeAgents', FinanceAgentsGuidePage, 'finance'),
 
   // Computers
+  docsGuide('/docs/desktop-app', 'desktopAppGuide', DesktopAppGuidePage, 'computers'),
   docsGuide('/docs/executors', 'executors', ExecutorsPage, 'computers'),
   docsGuide('/docs/executor-setup', 'executorSetup', ExecutorSetupPage, 'computers', { docsParent: '/docs/executors' }),
   docsGuide('/docs/local-models', 'localModelsGuide', LocalModelsGuidePage, 'computers', { docsParent: '/docs/executors' }),
@@ -135,5 +138,6 @@ export const docsGuides: Page[] = [
   docsGuide('/docs/api', 'api', ApiPage, 'connect'),
   docsGuide('/docs/connect', 'connect', ConnectPage, 'connect'),
   docsGuide('/docs/mcp', 'mcp', McpPage, 'connect'),
+  docsGuide('/docs/google-workspace', 'googleWorkspaceGuide', GoogleWorkspaceGuidePage, 'connect'),
   docsGuide('/docs/microsoft-365', 'microsoft365Guide', Microsoft365GuidePage, 'connect'),
 ]

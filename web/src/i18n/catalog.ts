@@ -36,6 +36,7 @@ import type crm from './locales/en-gb/crm.json'
 import type ctoEngineeringGuide from './locales/en-gb/ctoEngineeringGuide.json'
 import type deepTestGuide from './locales/en-gb/deepTestGuide.json'
 import type deepwaterGuide from './locales/en-gb/deepwaterGuide.json'
+import type desktopAppGuide from './locales/en-gb/desktopAppGuide.json'
 import type emailAddressesGuide from './locales/en-gb/emailAddressesGuide.json'
 import type financeAgents from './locales/en-gb/financeAgents.json'
 import type financeBank from './locales/en-gb/financeBank.json'
@@ -46,6 +47,7 @@ import type financeInvoicing from './locales/en-gb/financeInvoicing.json'
 import type financeLedger from './locales/en-gb/financeLedger.json'
 import type financePayroll from './locales/en-gb/financePayroll.json'
 import type financeSuppliers from './locales/en-gb/financeSuppliers.json'
+import type googleWorkspaceGuide from './locales/en-gb/googleWorkspaceGuide.json'
 import type personalAssistant from './locales/en-gb/personalAssistant.json'
 import type phoneNumbersGuide from './locales/en-gb/phoneNumbersGuide.json'
 import type securityGuide from './locales/en-gb/securityGuide.json'
@@ -131,6 +133,7 @@ export type Catalogs = {
   ctoEngineeringGuide: typeof ctoEngineeringGuide
   deepTestGuide: typeof deepTestGuide
   deepwaterGuide: typeof deepwaterGuide
+  desktopAppGuide: typeof desktopAppGuide
   emailAddressesGuide: typeof emailAddressesGuide
   financeAgents: typeof financeAgents
   financeBank: typeof financeBank
@@ -141,6 +144,7 @@ export type Catalogs = {
   financeLedger: typeof financeLedger
   financePayroll: typeof financePayroll
   financeSuppliers: typeof financeSuppliers
+  googleWorkspaceGuide: typeof googleWorkspaceGuide
   personalAssistant: typeof personalAssistant
   phoneNumbersGuide: typeof phoneNumbersGuide
   securityGuide: typeof securityGuide

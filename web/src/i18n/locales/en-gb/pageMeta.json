@@ -427,6 +427,16 @@
       "navLabel": "DeepTest security reviews",
       "title": "Run a security review of a repository",
       "summary": "Verify your identity, sign the agreement, have DeepTest review a repository and read what it finds."
+    },
+    "desktopAppGuide": {
+      "navLabel": "Desktop app",
+      "title": "Use Nessie Desktop on a Mac or Windows PC",
+      "summary": "Install the Nessie desktop app, see what it adds over the browser, and update, deploy or remove it."
+    },
+    "googleWorkspaceGuide": {
+      "navLabel": "Google Workspace",
+      "title": "Connect Google Workspace",
+      "summary": "Connect your Google account and choose what agents may do in Gmail, Calendar, Meet, Contacts, Drive, Docs, Sheets and Slides."
     }
   }
 }

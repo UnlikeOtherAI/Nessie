@@ -83,5 +83,7 @@
   "personal-assistant": "personal-assistant",
   "teams-and-organisation": "teams-and-organisation",
   "security": "security",
-  "deeptest": "deeptest"
+  "deeptest": "deeptest",
+  "desktop-app": "desktop-app",
+  "google-workspace": "google-workspace"
 }
