@@ -126,14 +126,16 @@ export class ThemeWatch {
         unknown = serverChoice
         void read().catch(report)
       }
-      const missing = (needsCatalogue(serverChoice) && !settings)
-        || (choice === 'organization' && organization === undefined)
+      const family = app === 'family' ? familyLook(me) : null
+      // A family's look covers whatever theme its team has, and follows the device at once.
+      const missing = !family && ((needsCatalogue(serverChoice) && !settings)
+        || (choice === 'organization' && organization === undefined))
       if (missing && (keeps || !failed)) return
       const look: Look = {
         applied, organization: organization ?? null, dark: systemDark, single: !layout.besideList,
         custom: custom.find(({ id }) => `custom:${id}` === applied) ?? null,
         focus: me.user.preferences?.focusModeEnabled === true,
-        family: app === 'family' ? familyLook(me) : null,
+        family,
       }
       this.look = look
       const next = JSON.stringify([revision, applied, look.dark, look.single, look.focus, look.family])

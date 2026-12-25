@@ -57,6 +57,13 @@ on('GET /api/v1/identity/users/:user/avatar', (ctx) => {
   return bytes(picture, 'image/png')
 })
 
+// What the shared app asks about any team: this one has no theme of its own.
+on('GET /api/v1/identity/themes', () => ({
+  themes: [], organizationDefault: null, teamDefault: null, effectiveDefault: 'nessie',
+  canManageOrganization: false, canManageTeam: false,
+}))
+on('GET /api/v1/identity/organizations/current', ({ home }) => ({ id: home.org, name: home.name, theme: null }))
+
 on('GET /api/v1/identity/users', ({ home }) => Object.values(home.people).map((row) => ({
   id: row.id, email: row.email, displayName: row.displayName, role: row.role, deactivatedAt: null,
   channelIds: home.rooms.filter((room) => room.members.has(row.key)).map((room) => room.id), activeStatus: null,
