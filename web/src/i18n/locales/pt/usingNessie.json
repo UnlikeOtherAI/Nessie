@@ -56,7 +56,8 @@
         "As apps mantêm uma cópia de conversas, projetos, tickets, documentos, tabelas, painéis, listas de Clientes e Família, para que os ecrãs abram de imediato e depois se atualizem.",
         "Não mantêm cópias das páginas de Administração, das Finanças, do correio ligado, dos alertas, das palavras-passe, dos ecrãs de segurança da Família nem dos resultados de pesquisa.",
         "O Dev guarda as sessões que abriu. Uma sessão T3 Code continua legível com o respetivo computador desligado.",
-        "A Administração e As suas definições têm as mesmas páginas da app web; o que vê depende da sua função. As ligações para páginas do Nessie na resposta de um agente ou num cartão abrem na app. Ligações partilhadas e formulários públicos abrem num navegador."
+        "A Administração e As suas definições têm as mesmas páginas da app web; o que vê depende da sua função. As ligações para páginas do Nessie na resposta de um agente ou num cartão abrem na app. Ligações partilhadas e formulários públicos abrem num navegador.",
+        "Para comunicar um problema, agite o telemóvel ou o tablet. Os comentários abrem com uma imagem do ecrã anexada, que pode remover antes de enviar. Nada acontece enquanto houver uma palavra-passe ou uma chave no ecrã."
       ]
     }
   }

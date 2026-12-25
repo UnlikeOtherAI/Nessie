@@ -1064,7 +1064,7 @@
         "remove": "Odebrat stažený model",
         "removeTitle": "Odebrat tento model?",
         "removeDescription": "Jeho soubory budou z tohoto zařízení smazány. Později jej můžete stáhnout znovu.",
-        "removeFailed": "Model se nepodařilo změnit. Zkuste to znovu.",
+        "removeFailed": "Model se nepodařilo odebrat. Zkuste to znovu.",
         "settingsIntro": "Model pro diktování si vyberete v sekci AI modely.",
         "useConfigured": "Použít nastavený model",
         "openSettings": "Nastavení diktování",

@@ -1062,7 +1062,7 @@
         "remove": "Heruntergeladenes Modell entfernen",
         "removeTitle": "Dieses Modell entfernen?",
         "removeDescription": "Seine Dateien werden von diesem Gerät gelöscht. Sie können es später erneut herunterladen.",
-        "removeFailed": "Das Modell konnte nicht geändert werden. Versuchen Sie es erneut.",
+        "removeFailed": "Das Modell konnte nicht entfernt werden. Versuchen Sie es erneut.",
         "settingsIntro": "Wähle unter KI-Modelle ein Modell zum Diktieren.",
         "useConfigured": "Konfiguriertes Modell verwenden",
         "openSettings": "Diktiereinstellungen",

@@ -56,7 +56,8 @@
         "Le app conservano una copia di chat, progetti, ticket, documenti, tabelle, dashboard, elenchi Clienti e Famiglia, così le schermate si aprono subito e poi si aggiornano.",
         "Non conservano copie delle pagine di Amministrazione, di Finanze, della posta collegata, degli avvisi, delle password, delle schermate di sicurezza di Famiglia né dei risultati di ricerca.",
         "Dev conserva le sessioni che hai aperto. Una sessione T3 Code resta leggibile anche con il computer spento.",
-        "Amministrazione e Le tue impostazioni hanno le stesse pagine dell’app web; ciò che vedi dipende dal tuo ruolo. I link a pagine di Nessie nella risposta di un agente o su una scheda si aprono nell’app. I link condivisi e i moduli pubblici si aprono in un browser."
+        "Amministrazione e Le tue impostazioni hanno le stesse pagine dell’app web; ciò che vedi dipende dal tuo ruolo. I link a pagine di Nessie nella risposta di un agente o su una scheda si aprono nell’app. I link condivisi e i moduli pubblici si aprono in un browser.",
+        "Per segnalare un problema, scuoti il telefono o il tablet. Si apre il feedback con un’immagine dello schermo allegata, che puoi rimuovere prima dell’invio. Non succede nulla mentre sullo schermo c’è una password o una chiave."
       ]
     }
   }

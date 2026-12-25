@@ -212,7 +212,8 @@
       "A l’aplicació nativa de Nessie, obre <strong>Admin</strong> › <strong>Models d’IA</strong> › <strong>Veu i àudio</strong>. Si el <strong>Dictat local en anglès</strong> està disponible al dispositiu, descarrega’n el model i permet l’accés al micròfon quan gravis per primera vegada. Fes servir el micròfon en una conversa per dictar i revisa el text abans d’enviar-lo.",
       "A les versions de Mac i Windows amb <strong>Nessie Dictation</strong> al menú de l’avatar, tria’l per obrir la finestra de dictat. Al Mac també pots buscar <strong>Nessie</strong> › <strong>Eines</strong> i triar <strong>Dictat</strong>. Fes servir una aplicació nativa per configurar el dictat local des del navegador.",
       "El reconeixement s’executa al teu dispositiu. Una baixada continua mentre l’aplicació està oberta i es reprèn quan la tornes a obrir. L’aplicació comprova els fitxers abans de posar el model a disposició.",
-      "Amb el dictat local desactivat, el model de l’equip envia l’enregistrament al servei de veu del vostre equip. Revisa el text abans d’enviar-lo."
+      "Amb el dictat local desactivat, el model de l’equip envia l’enregistrament al servei de veu del vostre equip. Revisa el text abans d’enviar-lo.",
+      "En un telèfon o una tauleta, pots eliminar el model baixat a la mateixa pàgina per alliberar espai i tornar-lo a baixar més endavant."
     ]
   },
   "article": {

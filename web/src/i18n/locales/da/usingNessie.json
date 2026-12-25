@@ -56,7 +56,8 @@
         "Apps gemmer en kopi af chats, projekter, tickets, dokumenter, tabeller, dashboards, kundelister og Familie, så skærme åbner med det samme og derefter opdateres.",
         "De gemmer ingen kopi af administrationssider, Økonomi, tilknyttet mail, advarsler, adgangskoder, Familiens sikkerhedsskærme eller søgeresultater.",
         "Dev gemmer de sessioner, du har åbnet. En T3 Code-session kan stadig læses, mens computeren er slukket.",
-        "Administration og Dine indstillinger har de samme sider som webappen; hvad du ser, afhænger af din rolle. Links til Nessie-sider i en agents svar eller på et kort åbnes i appen. Delte links og offentlige formularer åbnes i en browser."
+        "Administration og Dine indstillinger har de samme sider som webappen; hvad du ser, afhænger af din rolle. Links til Nessie-sider i en agents svar eller på et kort åbnes i appen. Delte links og offentlige formularer åbnes i en browser.",
+        "Ryst telefonen eller tabletten for at melde et problem. Feedback åbner med et billede af skærmen vedhæftet, som du kan fjerne, før du sender. Der sker ikke noget, mens en adgangskode eller nøgle er på skærmen."
       ]
     }
   }

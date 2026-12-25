@@ -56,7 +56,8 @@
         "Aplikácie uchovávajú kópiu četov, projektov, tiketov, dokumentov, tabuliek, násteniek, zoznamov v Klientoch a Rodiny, takže sa obrazovky otvoria hneď a potom sa aktualizujú.",
         "Neuchovávajú kópie stránok Správy, Financií, pripojenej pošty, upozornení, hesiel, bezpečnostných obrazoviek Rodiny ani výsledkov vyhľadávania.",
         "Dev uchováva relácie, ktoré ste otvorili. Relácia T3 Code zostane čitateľná, aj keď je jej počítač vypnutý.",
-        "Správa a Vaše nastavenia majú rovnaké stránky ako webová aplikácia; čo vidíte, závisí od vašej roly. Odkazy na stránky Nessie v odpovedi agenta alebo na karte sa otvoria v aplikácii. Zdieľané odkazy a verejné formuláre sa otvárajú v prehliadači."
+        "Správa a Vaše nastavenia majú rovnaké stránky ako webová aplikácia; čo vidíte, závisí od vašej roly. Odkazy na stránky Nessie v odpovedi agenta alebo na karte sa otvoria v aplikácii. Zdieľané odkazy a verejné formuláre sa otvárajú v prehliadači.",
+        "Ak chcete nahlásiť problém, zatraste telefónom alebo tabletom. Otvorí sa spätná väzba s priloženým obrázkom obrazovky, ktorý môžete pred odoslaním odstrániť. Kým je na obrazovke heslo alebo kľúč, nestane sa nič."
       ]
     }
   }

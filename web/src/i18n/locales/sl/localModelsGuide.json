@@ -212,7 +212,8 @@
       "V izvorni aplikaciji Nessie odprite <strong>Skrbništvo</strong> › <strong>Modeli umetne inteligence</strong> › <strong>Glas in zvok</strong>. Če je v vaši napravi na voljo <strong>Lokalno narekovanje v angleščini</strong>, prenesite njegov model in ob prvem snemanju dovolite dostop do mikrofona. Za narekovanje uporabite mikrofon v pogovoru in pred pošiljanjem preglejte besedilo.",
       "V različicah Mac in Windows z možnostjo <strong>Nessie Dictation</strong> v meniju avatarja jo izberite, da odprete okno za narekovanje. V Macu lahko pod <strong>Nessie</strong> › <strong>Orodja</strong> poiščete tudi <strong>Narekovanje</strong>. Za nastavitev lokalnega narekovanja iz brskalnika uporabite izvorno aplikacijo.",
       "Prepoznavanje poteka v vaši napravi. Prenos se nadaljuje, dokler je aplikacija odprta, in se nadaljuje, ko jo znova odprete. Aplikacija preveri datoteke, preden model omogoči.",
-      "Ko je lokalno narekovanje izklopljeno, model ekipe pošlje posnetek govorni storitvi vaše ekipe. Pred pošiljanjem preverite besedilo."
+      "Ko je lokalno narekovanje izklopljeno, model ekipe pošlje posnetek govorni storitvi vaše ekipe. Pred pošiljanjem preverite besedilo.",
+      "V telefonu ali tablici lahko na isti strani odstranite preneseni model, da sprostite prostor, in ga pozneje znova prenesete."
     ]
   },
   "article": {

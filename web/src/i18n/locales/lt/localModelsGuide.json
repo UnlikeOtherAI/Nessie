@@ -212,7 +212,8 @@
       "Nessie programoje atidarykite <strong>Administravimas</strong> › <strong>AI modeliai</strong> › <strong>Balsas ir garsas</strong>. Jei jūsų įrenginyje galima <strong>Vietinis anglų kalbos diktavimas</strong>, atsisiųskite jo modelį ir pirmą kartą įrašydami leiskite naudoti mikrofoną. Pokalbyje naudokite mikrofoną diktuoti ir prieš siųsdami peržiūrėkite tekstą.",
       "Mac ir Windows versijose, kurių avataro meniu yra <strong>Nessie Dictation</strong>, pasirinkite ją, kad atidarytumėte diktavimo langą. Mac taip pat galite rasti <strong>Nessie</strong> › <strong>Įrankiai</strong> skiltyje <strong>Diktavimas</strong>. Vietiniam diktavimui iš naršyklės nustatyti naudokite vietinę programą.",
       "Atpažinimas vykdomas jūsų įrenginyje. Atsisiuntimas tęsiamas, kol programa atidaryta, ir atnaujinamas, kai ją atidarote iš naujo. Prieš pateikdama modelį programa patikrina failus.",
-      "Kai vietinis diktavimas išjungtas, komandos modelis siunčia įrašą į jūsų komandos kalbos paslaugą. Prieš siųsdami patikrinkite tekstą."
+      "Kai vietinis diktavimas išjungtas, komandos modelis siunčia įrašą į jūsų komandos kalbos paslaugą. Prieš siųsdami patikrinkite tekstą.",
+      "Telefone arba planšetėje tame pačiame puslapyje galite pašalinti atsisiųstą modelį, kad atlaisvintumėte vietos, ir vėliau atsisiųsti jį iš naujo."
     ]
   },
   "article": {

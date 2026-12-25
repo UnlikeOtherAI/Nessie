@@ -56,7 +56,8 @@
         "Die Apps behalten eine Kopie von Chats, Projekten, Tickets, Dokumenten, Tabellen, Dashboards, Kundenlisten und Familie, sodass Bildschirme sofort öffnen und sich dann aktualisieren.",
         "Keine Kopie behalten sie von Verwaltungsseiten, Finanzen, verbundener Mail, Benachrichtigungen, Passwörtern, den Sicherheitsbildschirmen der Familie und Suchergebnissen.",
         "Dev behält die Sitzungen, die du geöffnet hast. Eine T3-Code-Sitzung bleibt lesbar, während ihr Computer ausgeschaltet ist.",
-        "Verwaltung und Deine Einstellungen haben dieselben Seiten wie die Web-App; was du siehst, hängt von deiner Rolle ab. Links zu Nessie-Seiten in der Antwort eines Agenten oder auf einer Karte öffnen sich in der App. Geteilte Links und öffentliche Formulare öffnen sich im Browser."
+        "Verwaltung und Deine Einstellungen haben dieselben Seiten wie die Web-App; was du siehst, hängt von deiner Rolle ab. Links zu Nessie-Seiten in der Antwort eines Agenten oder auf einer Karte öffnen sich in der App. Geteilte Links und öffentliche Formulare öffnen sich im Browser.",
+        "Um ein Problem zu melden, schüttle das Telefon oder Tablet. Das Feedback öffnet sich mit einem Bild des Bildschirms, das du vor dem Senden entfernen kannst. Solange ein Passwort oder Schlüssel zu sehen ist, passiert nichts."
       ]
     }
   }

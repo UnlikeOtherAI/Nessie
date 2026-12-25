@@ -212,7 +212,8 @@
       "W natywnej aplikacji Nessie otwórz <strong>Admin</strong> › <strong>AI models</strong> › <strong>Voice and audio</strong>. Jeśli <strong>Local English dictation</strong> jest dostępna na Twoim urządzeniu, pobierz jej model i zezwól na dostęp do mikrofonu podczas pierwszej nagrania. Użyj mikrofonu w rozmowie, aby dyktować i przejrzeć tekst przed wysłaniem.",
       "Na kompilacjach dla Maca i Windows z <strong>Nessie Dictation</strong> w menu awataru, wybierz ją, aby otworzyć okno dyktowania. Na Macu możesz też sprawdzić <strong>Nessie</strong> › <strong>Tools</strong> w poszukiwaniu <strong>Dictation</strong>. Użyj natywnej aplikacji, aby skonfigurować lokalne dyktowanie z przeglądarki.",
       "Rozpoznawanie działa na Twoim urządzeniu. Pobranie trwa, gdy aplikacja jest otwarta, i wznowi się po jej ponownym otwarciu. Aplikacja sprawdza pliki przed udostępnieniem modelu.",
-      "Gdy dyktowanie lokalne jest wyłączone, model zespołu wysyła nagranie do usługi mowy Twojego zespołu. Przed wysłaniem sprawdź tekst."
+      "Gdy dyktowanie lokalne jest wyłączone, model zespołu wysyła nagranie do usługi mowy Twojego zespołu. Przed wysłaniem sprawdź tekst.",
+      "Na telefonie lub tablecie możesz na tej samej stronie usunąć pobrany model, aby zwolnić miejsce, i później pobrać go ponownie."
     ]
   },
   "article": {

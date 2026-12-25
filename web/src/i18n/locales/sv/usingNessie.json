@@ -56,7 +56,8 @@
         "Apparna sparar en kopia av chattar, projekt, ärenden, dokument, tabeller, instrumentpaneler, kundlistor och Familj, så att skärmar öppnas direkt och sedan uppdateras.",
         "De sparar ingen kopia av administrationssidor, Ekonomi, ansluten e-post, varningar, lösenord, Familjens säkerhetsskärmar eller sökresultat.",
         "Dev sparar de sessioner du har öppnat. En T3 Code-session går att läsa även när datorn är avstängd.",
-        "Administration och Dina inställningar har samma sidor som webbappen; vad du ser beror på din roll. Länkar till Nessie-sidor i en agents svar eller på ett kort öppnas i appen. Delade länkar och offentliga formulär öppnas i en webbläsare."
+        "Administration och Dina inställningar har samma sidor som webbappen; vad du ser beror på din roll. Länkar till Nessie-sidor i en agents svar eller på ett kort öppnas i appen. Delade länkar och offentliga formulär öppnas i en webbläsare.",
+        "Skaka telefonen eller surfplattan för att rapportera ett problem. Feedback öppnas med en bild av skärmen bifogad, som du kan ta bort innan du skickar. Inget händer medan ett lösenord eller en nyckel syns på skärmen."
       ]
     }
   }

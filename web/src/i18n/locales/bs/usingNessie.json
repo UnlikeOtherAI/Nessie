@@ -56,7 +56,8 @@
         "Aplikacije čuvaju kopiju razgovora, projekata, tiketa, dokumenata, tabela, kontrolnih ploča, listi klijenata i Porodice, pa se ekrani otvaraju odmah, a zatim se osvježavaju.",
         "Ne čuvaju kopije administratorskih stranica, Finansija, povezane pošte, upozorenja, lozinki, sigurnosnih ekrana Porodice ni rezultata pretrage.",
         "Dev čuva sesije koje ste otvorili. T3 Code sesija može se čitati i kada je njen računar isključen.",
-        "Administracija i Vaše postavke imaju iste stranice kao web-aplikacija; šta vidite zavisi od vaše uloge. Linkovi na stranice u Nessie iz odgovora agenta ili s kartice otvaraju se u aplikaciji. Dijeljeni linkovi i javni obrasci otvaraju se u pregledniku."
+        "Administracija i Vaše postavke imaju iste stranice kao web-aplikacija; šta vidite zavisi od vaše uloge. Linkovi na stranice u Nessie iz odgovora agenta ili s kartice otvaraju se u aplikaciji. Dijeljeni linkovi i javni obrasci otvaraju se u pregledniku.",
+        "Da prijavite problem, protresite telefon ili tablet. Otvaraju se povratne informacije s priloženom slikom ekrana, koju možete ukloniti prije slanja. Ništa se ne dešava dok je na ekranu lozinka ili ključ."
       ]
     }
   }

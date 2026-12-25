@@ -212,7 +212,8 @@
       "Nell'app nativa Nessie, apri <strong>Admin</strong> › <strong>AI models</strong> › <strong>Voice and audio</strong>. Se <strong>Local English dictation</strong> è disponibile sul tuo dispositivo, scarica il suo modello e consenti l'accesso al microfono quando registri per la prima volta. Usa il microfono in una conversazione per dettare e rivedere il testo prima di inviarlo.",
       "Su Mac e Windows con <strong>Nessie Dictation</strong> nel menu dell'avatar, sceglilo per aprire la finestra di dettatura. Su Mac puoi anche guardare sotto <strong>Nessie</strong> › <strong>Tools</strong> per <strong>Dictation</strong>. Usa un'app nativa per impostare la dettatura locale dal browser.",
       "Il riconoscimento viene eseguito sul tuo dispositivo. Il download continua mentre l'app è aperta e riprende quando la riapri. L'app verifica i file prima di rendere il modello disponibile.",
-      "Con la dettatura locale disattivata, il modello del team invia la registrazione al servizio vocale del tuo team. Controlla il testo prima di inviarlo."
+      "Con la dettatura locale disattivata, il modello del team invia la registrazione al servizio vocale del tuo team. Controlla il testo prima di inviarlo.",
+      "Su un telefono o un tablet puoi rimuovere il modello scaricato nella stessa pagina per liberare spazio e scaricarlo di nuovo in seguito."
     ]
   },
   "article": {

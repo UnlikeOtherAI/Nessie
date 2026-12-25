@@ -56,7 +56,8 @@
         "Az alkalmazások megőrzik a csevegések, projektek, jegyek, dokumentumok, táblázatok, irányítópultok, ügyféllisták és a Család másolatát, így a képernyők azonnal megnyílnak, majd frissülnek.",
         "Nem őriznek másolatot az adminisztrációs oldalakról, a Pénzügyekről, a csatlakoztatott levelezésről, a riasztásokról, jelszavakról, a Család biztonsági képernyőiről vagy a keresési találatokról.",
         "A Dev megőrzi a megnyitott munkameneteket. Egy T3 Code-munkamenet kikapcsolt számítógép mellett is olvasható marad.",
-        "Az Adminisztráció és az Ön beállításai ugyanazokat az oldalakat tartalmazzák, mint a webalkalmazás; hogy mit lát, a szerepkörétől függ. Az ügynök válaszában vagy egy kártyán lévő, Nessie-oldalakra mutató hivatkozások az alkalmazásban nyílnak meg. A megosztott hivatkozások és nyilvános űrlapok böngészőben nyílnak meg."
+        "Az Adminisztráció és az Ön beállításai ugyanazokat az oldalakat tartalmazzák, mint a webalkalmazás; hogy mit lát, a szerepkörétől függ. Az ügynök válaszában vagy egy kártyán lévő, Nessie-oldalakra mutató hivatkozások az alkalmazásban nyílnak meg. A megosztott hivatkozások és nyilvános űrlapok böngészőben nyílnak meg.",
+        "Probléma jelentéséhez rázd meg a telefont vagy a táblagépet. Megnyílik a visszajelzés a képernyő csatolt képével, amelyet küldés előtt eltávolíthatsz. Nem történik semmi, amíg jelszó vagy kulcs van a képernyőn."
       ]
     }
   }

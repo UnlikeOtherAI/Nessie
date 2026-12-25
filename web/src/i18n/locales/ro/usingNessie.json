@@ -56,7 +56,8 @@
         "Aplicațiile păstrează o copie a conversațiilor, proiectelor, tichetelor, documentelor, tabelelor, tablourilor de bord, listelor de clienți și a secțiunii Familie, astfel că ecranele se deschid imediat și apoi se actualizează.",
         "Nu păstrează copii ale paginilor de Administrare, Finanțe, e-mailului conectat, alertelor, parolelor, ecranelor de siguranță din Familie sau rezultatelor căutării.",
         "Dev păstrează sesiunile pe care le-ați deschis. O sesiune T3 Code poate fi citită și când computerul ei este oprit.",
-        "Administrarea și Setările dvs. au aceleași pagini ca aplicația web; ce vedeți depinde de rolul dvs. Linkurile către pagini Nessie din răspunsul unui agent sau de pe un card se deschid în aplicație. Linkurile partajate și formularele publice se deschid în browser."
+        "Administrarea și Setările dvs. au aceleași pagini ca aplicația web; ce vedeți depinde de rolul dvs. Linkurile către pagini Nessie din răspunsul unui agent sau de pe un card se deschid în aplicație. Linkurile partajate și formularele publice se deschid în browser.",
+        "Pentru a raporta o problemă, scuturați telefonul sau tableta. Se deschide pagina de feedback cu o imagine a ecranului atașată, pe care o puteți elimina înainte de trimitere. Nu se întâmplă nimic cât timp pe ecran este o parolă sau o cheie."
       ]
     }
   }

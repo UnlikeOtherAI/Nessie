@@ -212,7 +212,8 @@
       "În aplicația nativă Nessie, deschideți <strong>Admin</strong> › <strong>AI model</strong> › <strong>Voice și audio</strong>. Dacă <strong>Dictarea locală în limba engleză</strong> este disponibilă pe dispozitivul dvs., descărcați modelul acestuia și permiteți accesul la microfon atunci când înregistrați prima dată. Utilizați microfonul într-o conversație pentru a dicta și revizui textul înainte de a trimite.",
       "Pe versiunile Mac și Windows cu <strong>Nessie Dictation</strong> în meniul avatar, alegeți-l pentru a deschide fereastra de dictare. Pe Mac puteți căuta și în <strong>Nessie</strong> › <strong>Tools</strong> pentru <strong>Dictation</strong>. Utilizați o aplicație nativă pentru a configura dictarea locală din browser.",
       "Recunoașterea rulează pe dispozitivul dvs. Descărcarea continuă în timp ce aplicația este deschisă și reia când o redeschideți. Aplicația verifică fișierele înainte de a pune la dispoziție modelul.",
-      "Cu dictarea locală dezactivată, modelul echipei trimite înregistrarea serviciului vocal al echipei. Verifică textul înainte de trimitere."
+      "Cu dictarea locală dezactivată, modelul echipei trimite înregistrarea serviciului vocal al echipei. Verifică textul înainte de trimitere.",
+      "Pe un telefon sau o tabletă, puteți elimina modelul descărcat din aceeași pagină pentru a elibera spațiu și îl puteți descărca din nou mai târziu."
     ]
   },
   "article": {

@@ -56,7 +56,8 @@
         "Les aplicacions guarden una còpia de xats, projectes, tiquets, documents, taules, taulers, llistes de Clients i Família, de manera que les pantalles s’obren a l’instant i després s’actualitzen.",
         "No guarden còpia de les pàgines d’Administració, Finances, el correu connectat, les alertes, les contrasenyes, les pantalles de seguretat de Família ni els resultats de cerca.",
         "Dev conserva les sessions que heu obert. Una sessió de T3 Code es pot llegir encara que l’ordinador estigui apagat.",
-        "L’Administració i la vostra configuració tenen les mateixes pàgines que l’aplicació web; el que veieu depèn del vostre rol. Els enllaços a pàgines de Nessie en la resposta d’un agent o en una targeta s’obren a l’aplicació. Els enllaços compartits i els formularis públics s’obren en un navegador."
+        "L’Administració i la vostra configuració tenen les mateixes pàgines que l’aplicació web; el que veieu depèn del vostre rol. Els enllaços a pàgines de Nessie en la resposta d’un agent o en una targeta s’obren a l’aplicació. Els enllaços compartits i els formularis públics s’obren en un navegador.",
+        "Per informar d’un problema, sacseja el telèfon o la tauleta. S’obre la pàgina de comentaris amb una imatge de la pantalla adjunta, que pots treure abans d’enviar. No passa res mentre hi ha una contrasenya o una clau a la pantalla."
       ]
     }
   }

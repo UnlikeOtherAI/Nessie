@@ -56,7 +56,8 @@
         "The apps keep a copy of chats, projects, tickets, documents, tables, dashboards, Clients lists and Family, so screens open at once and then update.",
         "They don’t keep a copy of Admin pages, Finance, connected mail, alerts, passwords, Family safety screens or search results.",
         "Dev keeps the sessions you have opened. A T3 Code session stays readable while its computer is off.",
-        "Admin and Your settings have the same pages as in the web app; what you see depends on your role. Links to Nessie pages in an agent's reply or on a card open in the app. Shared links and public forms open in a browser."
+        "Admin and Your settings have the same pages as in the web app; what you see depends on your role. Links to Nessie pages in an agent's reply or on a card open in the app. Shared links and public forms open in a browser.",
+        "To report a problem, shake the phone or tablet. Feedback opens with a picture of the screen attached, which you can remove before sending. Nothing happens while a password or key is on the screen."
       ]
     }
   }

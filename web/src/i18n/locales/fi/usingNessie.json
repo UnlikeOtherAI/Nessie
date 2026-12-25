@@ -56,7 +56,8 @@
         "Sovellukset säilyttävät kopion keskusteluista, projekteista, tiketeistä, dokumenteista, taulukoista, koontinäytöistä, asiakasluetteloista ja Perheestä, joten näytöt avautuvat heti ja päivittyvät sitten.",
         "Ne eivät säilytä kopioita ylläpitosivuista, Taloudesta, yhdistetystä sähköpostista, hälytyksistä, salasanoista, Perheen turvallisuusnäytöistä eivätkä hakutuloksista.",
         "Dev säilyttää avaamasi istunnot. T3 Code -istuntoa voi lukea, vaikka sen tietokone on sammutettu.",
-        "Ylläpidossa ja Omissa asetuksissa on samat sivut kuin verkkosovelluksessa; näkymäsi riippuu roolistasi. Agentin vastauksessa tai kortissa olevat linkit Nessien sivuille avautuvat sovelluksessa. Jaetut linkit ja julkiset lomakkeet avautuvat selaimessa."
+        "Ylläpidossa ja Omissa asetuksissa on samat sivut kuin verkkosovelluksessa; näkymäsi riippuu roolistasi. Agentin vastauksessa tai kortissa olevat linkit Nessien sivuille avautuvat sovelluksessa. Jaetut linkit ja julkiset lomakkeet avautuvat selaimessa.",
+        "Ilmoita ongelmasta ravistamalla puhelinta tai tablettia. Palaute avautuu, ja siihen on liitetty kuva näytöstä. Voit poistaa kuvan ennen lähettämistä. Mitään ei tapahdu, kun näytöllä on salasana tai avain."
       ]
     }
   }

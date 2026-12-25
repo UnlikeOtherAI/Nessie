@@ -56,7 +56,8 @@
         "Aplikacje przechowują kopię czatów, projektów, zgłoszeń, dokumentów, tabel, pulpitów, list w sekcji Klienci i Rodziny, więc ekrany otwierają się od razu, a potem się aktualizują.",
         "Nie przechowują kopii stron Administracji, Finansów, podłączonej poczty, alertów, haseł, ekranów bezpieczeństwa Rodziny ani wyników wyszukiwania.",
         "Dev przechowuje otwarte przez Ciebie sesje. Sesję T3 Code można czytać, gdy jej komputer jest wyłączony.",
-        "Administracja i Twoje ustawienia mają te same strony co aplikacja internetowa; to, co widzisz, zależy od Twojej roli. Linki do stron Nessie w odpowiedzi agenta lub na karcie otwierają się w aplikacji. Udostępnione linki i publiczne formularze otwierają się w przeglądarce."
+        "Administracja i Twoje ustawienia mają te same strony co aplikacja internetowa; to, co widzisz, zależy od Twojej roli. Linki do stron Nessie w odpowiedzi agenta lub na karcie otwierają się w aplikacji. Udostępnione linki i publiczne formularze otwierają się w przeglądarce.",
+        "Aby zgłosić problem, potrząśnij telefonem lub tabletem. Otworzy się feedback z dołączonym obrazem ekranu, który możesz usunąć przed wysłaniem. Nic się nie dzieje, gdy na ekranie jest hasło lub klucz."
       ]
     }
   }

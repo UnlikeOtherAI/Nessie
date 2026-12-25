@@ -56,7 +56,8 @@
         "Las apps guardan una copia de chats, proyectos, tickets, documentos, tablas, paneles, listas de Clientes y Familia, así que las pantallas se abren al instante y luego se actualizan.",
         "No guardan copia de las páginas de Administración, Finanzas, el correo conectado, las alertas, las contraseñas, las pantallas de seguridad de Familia ni los resultados de búsqueda.",
         "Dev conserva las sesiones que has abierto. Una sesión de T3 Code se puede seguir leyendo aunque su ordenador esté apagado.",
-        "Administración y Tus ajustes tienen las mismas páginas que la app web; lo que ves depende de tu rol. Los enlaces a páginas de Nessie en la respuesta de un agente o en una tarjeta se abren en la app. Los enlaces compartidos y los formularios públicos se abren en un navegador."
+        "Administración y Tus ajustes tienen las mismas páginas que la app web; lo que ves depende de tu rol. Los enlaces a páginas de Nessie en la respuesta de un agente o en una tarjeta se abren en la app. Los enlaces compartidos y los formularios públicos se abren en un navegador.",
+        "Para informar de un problema, agita el teléfono o la tableta. Se abren los comentarios con una imagen de la pantalla adjunta, que puedes quitar antes de enviar. No ocurre nada mientras haya una contraseña o una clave en pantalla."
       ]
     }
   }

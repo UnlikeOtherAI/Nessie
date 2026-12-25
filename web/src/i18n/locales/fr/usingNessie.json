@@ -56,7 +56,8 @@
         "Les applications gardent une copie des discussions, projets, tickets, documents, tableaux, tableaux de bord, listes Clients et de Famille : les écrans s’ouvrent aussitôt puis se mettent à jour.",
         "Elles ne gardent aucune copie des pages d’administration, des Finances, du courrier connecté, des alertes, des mots de passe, des écrans de sécurité de Famille ni des résultats de recherche.",
         "Dev conserve les sessions que vous avez ouvertes. Une session T3 Code reste lisible quand son ordinateur est éteint.",
-        "Administration et Vos réglages ont les mêmes pages que l’application web ; ce que vous voyez dépend de votre rôle. Les liens vers des pages Nessie dans la réponse d’un agent ou sur une carte s’ouvrent dans l’application. Les liens partagés et les formulaires publics s’ouvrent dans un navigateur."
+        "Administration et Vos réglages ont les mêmes pages que l’application web ; ce que vous voyez dépend de votre rôle. Les liens vers des pages Nessie dans la réponse d’un agent ou sur une carte s’ouvrent dans l’application. Les liens partagés et les formulaires publics s’ouvrent dans un navigateur.",
+        "Pour signaler un problème, secouez le téléphone ou la tablette. La page de commentaires s’ouvre avec une image de l’écran en pièce jointe, que vous pouvez retirer avant l’envoi. Rien ne se passe tant qu’un mot de passe ou une clé est à l’écran."
       ]
     }
   }
