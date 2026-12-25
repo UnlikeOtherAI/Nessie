@@ -166,6 +166,8 @@ internal fun AdminAgentProblem(actions: AdminAgentActions, only: String? = null)
     }
 }
 
+private const val GONE = "agentGone"
+
 /** Reads one address and draws its whole answer. Keeps what it had while it reads again. */
 @Composable
 internal fun AdminAgentLoad(
@@ -177,6 +179,8 @@ internal fun AdminAgentLoad(
     failure: String? = null,
     /** Draws nothing until there is an answer, for a part the screen can do without. */
     quiet: Boolean = false,
+    /** What to say when there is no such thing, or not for this reader. */
+    missing: String? = null,
     content: @Composable (JSONObject) -> Unit,
 ) {
     var attempt by remember(path) { mutableIntStateOf(0) }
@@ -189,9 +193,17 @@ internal fun AdminAgentLoad(
             }
         }
     }
-    val read = readPage(path, version + attempt) { session.envelope(path) }
+    val read = readPage(path, version + attempt) {
+        try {
+            session.envelope(path)
+        } catch (error: PageFailure) {
+            if (missing == null || error.agentStatus != 404) throw error
+            JSONObject().put(GONE, true)
+        }
+    }
     val value = read.value
     when {
+        value != null && missing != null && value.optBoolean(GONE) -> NessieEmptyState(missing)
         value != null -> content(value)
         quiet -> Unit
         read.failed -> NessieErrorState(

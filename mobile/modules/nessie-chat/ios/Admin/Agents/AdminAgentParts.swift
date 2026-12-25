@@ -56,6 +56,8 @@ enum AdminAgentWords {
 
 /// Addresses of the agent API. Text a person typed is escaped fully, `+` and `&` included.
 enum AdminAgentPath {
+  static func mailbox(_ id: String) -> String { "/api/v1/comms/agents/" + part(id) + "/mailbox" }
+
   private static let plain = CharacterSet(
     charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_.~")
 
@@ -139,18 +141,31 @@ struct AdminAgentLoad<Content: View>: View {
   var failure: String?
   /// Draws nothing until there is an answer, for a part the screen can do without.
   var quiet = false
+  /// What to say when there is no such thing, or not for this reader.
+  var missing: String?
   @ViewBuilder let content: (ChatValue) -> Content
   @State private var answer: ChatValue?
   @State private var answered = ""
   @State private var problem: String?
+  @State private var gone = false
   @State private var attempt = 0
 
   var body: some View {
     Group {
       if let answer, answered == path {
-        content(answer)
+        if quiet {
+          // What it draws may be nothing, and the read needs something to stand on.
+          ZStack(alignment: .topLeading) {
+            LoadStandIn()
+            VStack(alignment: .leading, spacing: NessieSpace.s16) { content(answer) }
+          }
+        } else {
+          content(answer)
+        }
       } else if quiet {
         LoadStandIn()
+      } else if gone, let missing {
+        NessieEmptyState(missing)
       } else if let problem {
         NessieErrorState(problem, layout: .inline) { attempt += 1 }
       } else {
@@ -169,10 +184,13 @@ struct AdminAgentLoad<Content: View>: View {
         answer = next
         answered = path
         problem = nil
+        gone = false
       } catch {
         if Task.isCancelled { return }
+        let status = (error as? ChatFailure)?.status
         problem = session.errorMessage(error, fallback: failure)
-        if let status = (error as? ChatFailure)?.status, [403, 404, 410].contains(status) { answer = nil }
+        gone = status == 404
+        if let status, [403, 404, 410].contains(status) { answer = nil }
       }
       guard let poll else { return }
       try? await Task.sleep(for: .seconds(poll))
