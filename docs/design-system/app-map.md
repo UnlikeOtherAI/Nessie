@@ -369,7 +369,7 @@ Public web additionally mounts `/` and `*` in `web/src/routes.tsx`.
 
 Every TSX source under the UI roots is listed below by directory. Hooks and fixture files can also use TSX; this is a completeness index, not a screen count. Native Swift/Rust surfaces are separate renderer implementations; see the catalog boundary section.
 
-[Admin source map](admin-source-map.md) (2506 TSX files)
+[Admin source map](admin-source-map.md) (2527 TSX files)
 
 ### web/src: 140 TSX files
 
@@ -421,7 +421,7 @@ Every TSX source under the UI roots is listed below by directory. Hooks and fixt
 
 [SignedInTeams](../../web/src/signed-in-teams/SignedInTeams.tsx), [use-landing-teams](../../web/src/signed-in-teams/use-landing-teams.tsx)
 
-### mobile/src: 38 TSX files
+### mobile/src: 39 TSX files
 
 **mobile/src/admin-host**
 
@@ -429,7 +429,7 @@ Every TSX source under the UI roots is listed below by directory. Hooks and fixt
 
 **mobile/src/components**
 
-[AndroidDock](../../mobile/src/components/AndroidDock.tsx), [AndroidPages](../../mobile/src/components/AndroidPages.tsx), [ComputerPairing](../../mobile/src/components/ComputerPairing.tsx), [DictationSurface](../../mobile/src/components/DictationSurface.tsx), [DuoNativeTabRail](../../mobile/src/components/DuoNativeTabRail.tsx), [IphoneNativeTabBar](../../mobile/src/components/IphoneNativeTabBar.tsx), [KeyboardSessionControl](../../mobile/src/components/KeyboardSessionControl.tsx), [NativeChannelsHome](../../mobile/src/components/NativeChannelsHome.tsx), [NativeCreationMenu](../../mobile/src/components/NativeCreationMenu.tsx), [NativeDictation](../../mobile/src/components/NativeDictation.tsx), [NativeLaunchSplash](../../mobile/src/components/NativeLaunchSplash.tsx), [NativeScreens](../../mobile/src/components/NativeScreens.tsx), [NativeShellFrame](../../mobile/src/components/NativeShellFrame.tsx), [NativeTeamPicker](../../mobile/src/components/NativeTeamPicker.tsx), [PhoneKeyboard](../../mobile/src/components/PhoneKeyboard.tsx), [PhoneKeyboardBluetooth](../../mobile/src/components/PhoneKeyboardBluetooth.tsx), [PhoneKeyboardLan](../../mobile/src/components/PhoneKeyboardLan.tsx)
+[AndroidDock](../../mobile/src/components/AndroidDock.tsx), [AndroidPages](../../mobile/src/components/AndroidPages.tsx), [ComputerPairing](../../mobile/src/components/ComputerPairing.tsx), [DictationSurface](../../mobile/src/components/DictationSurface.tsx), [DuoNativeTabRail](../../mobile/src/components/DuoNativeTabRail.tsx), [FamilyShellChrome](../../mobile/src/components/FamilyShellChrome.tsx), [IphoneNativeTabBar](../../mobile/src/components/IphoneNativeTabBar.tsx), [KeyboardSessionControl](../../mobile/src/components/KeyboardSessionControl.tsx), [NativeChannelsHome](../../mobile/src/components/NativeChannelsHome.tsx), [NativeCreationMenu](../../mobile/src/components/NativeCreationMenu.tsx), [NativeDictation](../../mobile/src/components/NativeDictation.tsx), [NativeLaunchSplash](../../mobile/src/components/NativeLaunchSplash.tsx), [NativeScreens](../../mobile/src/components/NativeScreens.tsx), [NativeShellFrame](../../mobile/src/components/NativeShellFrame.tsx), [NativeTeamPicker](../../mobile/src/components/NativeTeamPicker.tsx), [PhoneKeyboard](../../mobile/src/components/PhoneKeyboard.tsx), [PhoneKeyboardBluetooth](../../mobile/src/components/PhoneKeyboardBluetooth.tsx), [PhoneKeyboardLan](../../mobile/src/components/PhoneKeyboardLan.tsx)
 
 **mobile/src/core/navigation**
 
@@ -451,11 +451,19 @@ Every TSX source under the UI roots is listed below by directory. Hooks and fixt
 
 [native](../../mobile/src/i18n/native.tsx)
 
-### packages: 86 TSX files
+### packages: 92 TSX files
 
 **packages/client-core/src**
 
 [ApiClientProvider](../../packages/client-core/src/ApiClientProvider.tsx), [QueryProvider](../../packages/client-core/src/QueryProvider.tsx)
+
+**packages/family-ui/gallery**
+
+[specimens](../../packages/family-ui/gallery/specimens.tsx)
+
+**packages/family-ui/src**
+
+[calendar](../../packages/family-ui/src/calendar.tsx), [parts](../../packages/family-ui/src/parts.tsx), [shell](../../packages/family-ui/src/shell.tsx), [things](../../packages/family-ui/src/things.tsx)
 
 **packages/mobile-ui/expo-gallery**
 
@@ -475,7 +483,7 @@ Every TSX source under the UI roots is listed below by directory. Hooks and fixt
 
 **packages/mobile-ui/src/conversation**
 
-[NessieMessage](../../packages/mobile-ui/src/conversation/NessieMessage.tsx)
+[NessieBubble](../../packages/mobile-ui/src/conversation/NessieBubble.tsx), [NessieMessage](../../packages/mobile-ui/src/conversation/NessieMessage.tsx)
 
 **packages/mobile-ui/src/gallery**
 
@@ -578,4 +586,4 @@ Native source files are indexed separately. This is not a count of native screen
 - [desktop/src-tauri/src/telemetry/tests.rs](../../desktop/src-tauri/src/telemetry/tests.rs)
 - [desktop/src-tauri/src/window_icons.rs](../../desktop/src-tauri/src/window_icons.rs)
 
-[Mobile native source map](mobile-source-map.md) (2317 native source files)
+[Mobile native source map](mobile-source-map.md) (2289 native source files)
