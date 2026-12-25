@@ -31,9 +31,8 @@ test('Create ends with Agent, opening New agent', () => {
   assert.match(createMenu, /t\('create\.agentDescription'\)/)
   // Agent is the last row of the menu.
   assert.ok(createMenu.indexOf("t('create.project')") < createMenu.indexOf("t('create.agent')"))
-  // Desktop and the native phone sheet reach the same flow, and so does every
-  // other create-an-agent doorway the shell hands out.
-  assert.equal(shell.split('onCreateAgent={shell.navigateToNewAgent}').length - 1, 2)
+  // Desktop and every other create-an-agent doorway the shell hands out reach the same flow.
+  assert.equal(shell.split('onCreateAgent={shell.navigateToNewAgent}').length - 1, 1)
   assert.match(shell, /onCreateAgent: shell\.navigateToNewAgent,/)
   assert.match(shellHook, /navigate\('\/admin\/agents\/new', \{\n\s+state: \{ returnTo:/)
 })

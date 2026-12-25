@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Align admin shell tests, FamilyHome strings, and UI maps after native mobile conversion",
+  "changes": [
+    "Updated seven admin shell unit tests to match the removed mobile WebView bridges from PR #2006.",
+    "Regenerated FamilyHome.xcstrings after the Czech family-shell placeholder updates.",
+    "Regenerated the design-system UI source inventory maps against current main."
+  ]
+}
