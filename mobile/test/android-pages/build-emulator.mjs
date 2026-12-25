@@ -51,10 +51,14 @@ android.buildTypes {
         shrinkResources false
     }
 }
+// Lint of a release has its own gate. Here it would only repeat it for every library.
+android.lint { checkReleaseBuilds false }
 `)
+// The generated 2 GB heap spends its time collecting garbage while the app is packed.
+appendFileSync('gradle.properties', '\norg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g\n')
 // Keep the release graph out of a failed page compile. Gradle otherwise waits for
 // the browser and native dependencies to finish even after Kotlin reports errors.
 const gradle = (win ? 'gradlew.bat' : 'sh ./gradlew') +
   ` --no-daemon --max-workers=2 --console=plain -PreactNativeArchitectures=${abi}`
-run(gradle + ' :nessie-chat:testDebugUnitTest')
+if (!process.argv.includes('--app-only')) run(gradle + ' :nessie-chat:testDebugUnitTest')
 if (!process.argv.includes('--unit-tests-only')) run(gradle + ' :app:assembleEmulator')
