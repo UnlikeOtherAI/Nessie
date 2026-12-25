@@ -298,10 +298,10 @@ export const registerTeamMembersRoutes = (
       try {
         if (isGuestActor(actorContext)) {
           const onlySubjects = await guestRosterSubjects(deps.prisma, {
-            teamId: team.id,
+            teamId: team.teamId,
             subject: actorContext.actionContext.uoaIdentity?.subject,
           })
-          if (!onlySubjects?.has(uoaSub)) {
+          if (!onlySubjects?.includes(uoaSub)) {
             return sendAvatarNotFound(reply, NOT_IN_TEAM_MESSAGE)
           }
         }

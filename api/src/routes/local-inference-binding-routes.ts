@@ -169,7 +169,7 @@ export const registerLocalInferenceBindingRoutes = (
         if (activeAttempts.length > 0) {
           await tx.localInferenceAttempt.updateMany({
             where: { id: { in: activeAttempts.map((a) => a.id) }, state: { in: ['queued', 'leased', 'accepted'] } },
-            data: { finishedAt: new Date(), state: 'cancelled' },
+            data: { failureReason: 'host_revoked', state: 'cancelled', terminalAt: new Date() },
           })
           for (const attempt of activeAttempts) {
             await notifyLocalInferenceAttempt(tx, {

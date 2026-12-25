@@ -20,7 +20,7 @@ import {
 
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { resolveAdminOrigin } from '../../lib/public-admin-origin.js'
-import { isAllowedOrigin } from '../../lib/server-origin-policy.js'
+import { isOriginAllowed } from '../../lib/server-origin-policy.js'
 import { routeParams, scalarQuery } from '../../lib/request-input.js'
 import { listTeamMembers, withUoaRosterSubjectAssertion } from '../../services/uoa-org-roster.js'
 import { sendNativeConsentReturn } from '../comms/native-consent-return.js'
@@ -81,7 +81,12 @@ const isAllowedKycReturnUrl = (deps: RouteDeps, rawUrl: string): boolean => {
   }
   const adminOrigin = resolveAdminOrigin(deps.config)
   if (adminOrigin && parsed.origin === adminOrigin) return true
-  return isAllowedOrigin(parsed.origin, deps.allowedCorsOrigins, deps.teamHostBaseDomain)
+  return isOriginAllowed({
+    allowedOrigins: deps.allowedCorsOrigins,
+    mode: deps.config.mode,
+    origin: parsed.origin,
+    teamHostBaseDomain: deps.teamHostBaseDomain,
+  })
 }
 
 const serviceDeps = (deps: RouteDeps): DeepTestServiceDeps => ({
@@ -102,7 +107,9 @@ const serviceDeps = (deps: RouteDeps): DeepTestServiceDeps => ({
     const rosterDeps = await withUoaRosterSubjectAssertion(
       team,
       {
-        assuranceCredentialId: ctx.uoaIdentity.assuranceCredentialId ?? null,
+        ...(ctx.uoaIdentity.assuranceCredentialId
+          ? { assuranceCredentialId: ctx.uoaIdentity.assuranceCredentialId }
+          : {}),
         organizationId: ctx.externalOrgId,
         subject: ctx.uoaIdentity.subject,
         teamId: ctx.externalTeamId,
@@ -117,8 +124,8 @@ const serviceDeps = (deps: RouteDeps): DeepTestServiceDeps => ({
       for (const item of page.items) {
         if (!isUoaGuestRole(item.teamRole)) allowed.add(item.uoaSub)
       }
-      if (!page.hasMore || !page.nextCursor) break
-      cursor = page.nextCursor
+      if (!page.meta.hasMore || !page.meta.nextCursor) break
+      cursor = page.meta.nextCursor
     }
     return allowed
   },
