@@ -41,10 +41,6 @@ internal fun AdminSession.appsError(error: Throwable, fallback: String? = null):
 /** The server's code for a refusal, or nothing when it gave none. */
 internal val Throwable.appsCode: String get() = (this as? PageFailure)?.detail?.text("code").orEmpty()
 
-/** The plural form of a key, chosen as English chooses it. */
-internal fun AdminSession.adminPlural(key: String, count: Int, vararg values: Pair<String, Any?>): String =
-    adminText(key + if (count == 1) "_one" else "_other", *values, "count" to count)
-
 internal fun appsJoin(vararg parts: String?): String = parts.filterNot { it.isNullOrEmpty() }.joinToString(" · ")
 
 internal data class AppsConnectionState(val label: String, val sentence: String, val tone: NessieTone)

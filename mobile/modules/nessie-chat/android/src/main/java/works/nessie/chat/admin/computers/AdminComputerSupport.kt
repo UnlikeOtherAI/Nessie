@@ -25,11 +25,6 @@ internal fun AdminSession.computerForm(count: Int): String = when {
 
 internal fun adminComputerPath(id: String, tail: String = "") = "/api/v1/executors/${segment(id)}$tail"
 
-internal fun JSONObject.strings(name: String): List<String> {
-    val array = optJSONArray(name) ?: return emptyList()
-    return (0 until array.length()).map { array.optString(it) }
-}
-
 internal suspend fun AdminSession.computerRows(path: String): List<JSONObject> = envelope(path).rows("data")
 
 /** A read a screen can do without: nothing when the server refuses it, and never a swallowed cancellation. */
@@ -37,7 +32,7 @@ internal suspend fun <T> adminComputerOptional(load: suspend () -> T): T? = try 
     load()
 } catch (cancelled: CancellationException) {
     throw cancelled
-} catch (error: Exception) {
+} catch (_: Exception) {
     null
 }
 
