@@ -1,4 +1,9 @@
-import { AGENT_REMINDER_PENDING_PER_THREAD, CHECK_BACK_IN_MINUTES, TICKET_WORK_CHECK_BACK_MAX_MINUTES } from '@nessie/schemas'
+import {
+  AGENT_REMINDER_NOTE_MAX_CHARS,
+  AGENT_REMINDER_PENDING_PER_THREAD,
+  CHECK_BACK_IN_MINUTES,
+  TICKET_WORK_CHECK_BACK_MAX_MINUTES,
+} from '@nessie/schemas'
 
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 
@@ -134,9 +139,10 @@ export const CHECK_BACK_IN_TOOL_DEFINITION: BuiltinToolDefinition = {
       },
       note: {
         type: 'string',
+        maxLength: AGENT_REMINDER_NOTE_MAX_CHARS,
         description:
-          'What you are waiting for, in a few words ("waiting for CI"). It is shown on the ticket and '
-          + 'handed back to you when the reminder fires.',
+          `What you are waiting for, in a few words ("waiting for CI"), at most ${AGENT_REMINDER_NOTE_MAX_CHARS} characters. `
+          + 'It is shown on the ticket and handed back to you when the reminder fires; put anything longer in a ticket comment.',
       },
     },
     required: ['minutes', 'note'],
