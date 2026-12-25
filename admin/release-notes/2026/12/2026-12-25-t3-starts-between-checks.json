@@ -14,6 +14,7 @@
     "A ticket has one T3 session from the first line of code to the merge. The agent has that session launch its own reviewer, instead of opening a second session.",
     "A stopped ticket session can be started again on the same computer. It continues in the same worktree and takes over the pull request. T3 used to refuse because the branch already existed.",
     "Changing the instructions of a board trigger no longer stops the T3 sessions it started.",
+    "An agent can still read and message a ticket session that switched to another branch, and tell it to go back. Nessie used to answer \"T3 workspace changed\" and lose the session. A new session is now told which branch it has to use.",
     "An agent that asks for the published version of a page that was never published is told to read the draft."
   ]
 }

@@ -39,8 +39,10 @@ export async function readWriter(db: Db, id: string) {
 /** What the trigger lets a session do. Better instructions reach a running session as messages, and a new
  * sign-in of the same person changes no permission, so neither one stops it. */
 const triggerAuthority = ({ config, ...trigger }: { config: Prisma.JsonValue } & Record<string, unknown>) => {
-  const { instructions: _instructions, authorizerOrigin, ...settings } = config as Record<string, unknown>
-  const { uoaIdentity: _identity, ...origin } = (authorizerOrigin ?? {}) as Record<string, unknown>
+  const { authorizerOrigin, ...settings } = config as Record<string, unknown>
+  const origin = { ...authorizerOrigin as Record<string, unknown> | undefined }
+  delete settings.instructions
+  delete origin.uoaIdentity
   return { ...trigger, settings, origin }
 }
 
@@ -64,7 +66,8 @@ async function launchGrants(tx: Db, scope: WriterFence, instanceId: string) {
   if (!grant || !work?.trigger || !allowed.includes(agentId)) throw new WriterWithdrawn('Ticket launch authority was revoked.')
   const { launchRevision, ...trigger } = work.trigger
   const tool = [grant.id, grant.updatedAt.toISOString()]
-  return { current: digest([...tool, triggerAuthority(trigger)]), revision: digest([...tool, trigger.id, launchRevision]) }
+  return { current: digest([...tool, triggerAuthority(trigger)]),
+    revision: digest([...tool, trigger.id, launchRevision]) }
 }
 
 export async function currentWriter(db: Db, writer: TicketWriter, link: DevThreadLink, readRoutes: WorkspaceReader,
@@ -105,13 +108,19 @@ export async function currentWorkspace(db: Db, writer: TicketWriter, link: DevTh
 }
 
 type Page = Awaited<ReturnType<DevT3Client['read']>>
+/** A coding agent can switch branches in its own worktree. The session stays readable, so the ticket agent can
+ * send it back. Only the reserved branch is ever reviewed or published. */
+export const strayBranch = (row: TicketWriter, { branch }: { branch?: string | null }) =>
+  branch && branch !== row.branch ? 'The session switched to the branch ' + branch + '. Nessie publishes only '
+    + row.branch + '. Tell the session with dev_thread_send to bring its commits there, push it and stay on it.' : null
+
 export function threadEvidence(row: TicketWriter, page: Page) {
   const { thread } = page
   if (thread.threadId !== row.sessionId || thread.projectId !== row.intent.t3ProjectId
-    || thread.branch && thread.branch !== row.branch || row.worktree && row.worktree !== thread.worktreePath) throw new Error('T3 workspace changed.')
+    || row.worktree && row.worktree !== thread.worktreePath) throw new Error('T3 workspace changed.')
   // The configured pair in the thread header is not evidence of a started run.
   const run = page.recentRuns?.find(run => run.runId === row.lastRunId && run.startedAt)
-  return { worktree: thread.worktreePath && thread.branch === row.branch ? thread.worktreePath : null,
+  return { worktree: row.worktree ?? (thread.branch === row.branch && thread.worktreePath || null),
     observed: run ? { runId: run.runId, provider: run.providerInstanceId, ...t3RunObservation(run) } : null }
 }
 

@@ -209,6 +209,10 @@ A session that was stopped is replaced, never doubled. The replacement continues
 worktree and branch on the same Computer, is told that unfinished work may be there, and takes over its pull
 request. If the person removed that worktree, T3 gets a fresh one from the base branch.
 
+The first message names the branch Nessie made for the ticket, because only that branch is reviewed and published.
+If a session switches to another one, reading it returns a `notice` with both names and `dev_thread_send` still
+works, so the ticket agent can send it back. Review and publishing are refused until then.
+
 Editing the trigger's instructions, or the same person signing in again, leaves running sessions alone. A change
 to what the trigger may do (its agent, channel, project, board, pickup or end rules, limits or model
 subscription), a revoked tool grant or a disabled trigger stops them.

@@ -48,7 +48,7 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
     input.message,
     prisma,
     ctx.consumedSources,
-    19_500,
+    19_000,
   )
   const lineage = await outgoingTicketLineage(
     { prisma, organizationId, teamId, projectId, selfAgentId: ctx.agentId }, ctx.consumedSources, sourceIds,
@@ -133,9 +133,12 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
   const transfer = await verifiedTransfer(prisma, route, taskId, workId, fence.generation, branch)
   const stopped = await stoppedCheckout(prisma, { taskId, branch,
     generation: fence.generation, machineId: route.machineId, t3ProjectId: input.t3ProjectId, id: prior?.id })
-  const launchMessage = preparedLaunch.message + (stopped ? '\n\nAn earlier session of this ticket was stopped. You work in '
+  const launchMessage = preparedLaunch.message + '\n\nNessie made the branch ' + branch + ' for this ticket and publishes '
+    + 'only that one. Commit and push there, and do not create or switch to another branch. If the work builds on '
+    + 'another branch, merge that branch in.' + (stopped ? '\n\nAn earlier session of this ticket was stopped. You work in '
     + 'its worktree, on its branch. Read git status and the log first: unfinished work may be uncommitted. '
     + 'If the branch was pushed, fetch it and catch up. Keep what is usable.' : '')
+  if (launchMessage.length > 20_000) throw new Error('Shorten the brief to 19,000 characters.')
   const task = await prisma.task.findUniqueOrThrow({ where: { id: taskId },
     select: { number: true, project: { select: { name: true, abbreviation: true } } } })
   if (!task.project) throw new Error('Ticket authority changed.')
