@@ -77,6 +77,9 @@ internal class DocsPresence(
     private var lane: CoroutineScope? = null
     private var moving: Job? = null
 
+    /** Whether the lane was open before. */
+    private var hasOpened = false
+
     suspend fun run(scope: CoroutineScope, editing: Boolean) {
         lane = scope
         mode = if (editing) "editing" else "viewing"
@@ -140,7 +143,12 @@ internal class DocsPresence(
 
     private fun receive(scope: CoroutineScope, name: String, data: JSONObject) {
         when (name) {
-            STREAM_CONNECTED -> connected()
+            STREAM_CONNECTED -> {
+                // What was saved while the lane was closed was not said on it, so it can be read now as well.
+                if (hasOpened) writerDone()
+                hasOpened = true
+                connected()
+            }
             "collab.presence" -> {
                 val who = data.obj("participant")
                 val key = who.text("type") + ":" + who.text("id")
