@@ -39,7 +39,7 @@ over systems people depend on:
   and SMS — "These are not simulations. An agent with an email address receives real
   emails." ([research/agent-identity-and-channels.md](research/agent-identity-and-channels.md)).
 - The Personal Assistant "delegates as its owning user for 'act as the user' tools
-  (`send_message`, channel management, etc.)" ([the-agents.md](the-agents.md) §2) — an
+  (`send_message`, channel management, etc.)" (the-agents.md §2) — an
   agent that can speak *as a human being* to other people.
 - Tasks, approvals, and reviews route through agent-authored text: an approval request's
   `reason` is "human-readable description of why approval is needed", written by the
@@ -322,7 +322,7 @@ organisation. The affected parties an agent's actions reach are wider.
    A search of that document finds no disclosure requirement — nothing says the human on
    the other end learns they are talking to an agent.
 2. **People the PA speaks *as*.** The Personal Assistant sends messages "as its owning
-   user" ([the-agents.md](the-agents.md) §2). Inside the org that is delegation the
+   user" (the-agents.md §2). Inside the org that is delegation the
    platform mediates. If that capability ever crosses to an external channel, the
    recipient is not merely undisclosed-to — they are actively deceived about *which
    human* they are dealing with.
@@ -371,7 +371,7 @@ identity, or by the human personally after a structural confirmation (the execut
 prepare/confirm pattern, [executor-protocol.md](executor-protocol/overview.md) §7). Lands in:
 [research/agent-identity-and-channels.md](research/agent-identity-and-channels.md) when
 it graduates to a spec — the disclosure invariant should be in its first normative
-version — and the PA tool contract in [the-agents.md](the-agents.md).
+version — and the PA tool contract in the-agents.md.
 
 **O2 — Gate external contact and external writes.** The Phase 2 gated categories
 ([approval-gating-spec.md](approval-gating-spec.md) §5) are inward-facing
@@ -467,7 +467,7 @@ prerequisite), and item 1 needs a small schema addition (§2.1 cost correction).
    (§3.3 O1) — **NOT DONE, and not yet urgent in code — which is exactly why to settle
    it now.**
    [research/agent-identity-and-channels.md](research/agent-identity-and-channels.md)
-   (as it becomes a spec), [the-agents.md](the-agents.md) PA contract. No email/VOIP/
+   (as it becomes a spec), the-agents.md PA contract. No email/VOIP/
    WhatsApp adapter ships today, so there is no live inbox or number to retrofit
    disclosure onto. Decide the invariant while it costs a paragraph.
 6. **Completion by receipt for mutating tasks** (§2.2) — **NOT DONE.**

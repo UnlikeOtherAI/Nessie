@@ -145,5 +145,4 @@ isolated database, `NESSIE_TRIAGE_BROWSER_DB=1 node --import tsx admin/e2e/suppo
 also exercises withdrawal and grant removal in two browser contexts.
 
 `test:clients-tickets` and `test:clients-translation` on `@nessie/api`, through
-Turbo with `DATABASE_URL` exported. Design history:
-[the plan](../done/2026-11-17-clients-conversation-to-ticket.md).
+Turbo with `DATABASE_URL` exported.

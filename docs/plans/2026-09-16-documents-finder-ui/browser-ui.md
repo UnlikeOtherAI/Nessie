@@ -1,6 +1,6 @@
 # Documents as a Finder — the browser
 
-Part of [the Finder plan](overview.md). The screen itself: routes, layout,
+Part of the Finder plan. The screen itself: routes, layout,
 the root column, folder and virtual columns, the row and its states, list
 view, the toolbar with sort and view, keyboard and selection, moving by drag,
 the phone, and theming. Menus and dialogs are in
@@ -552,7 +552,7 @@ body.
   Finder goes quiet with everything else.
 - The page-header e2e (`test:e2e:page-header`) already screenshots every
   theme's header; the Finder suite adds a per-theme screenshot of column 0
-  with one selected row ([verification-and-waves.md](verification-and-waves.md) §1, F-THEME).
+  with one selected row (verification-and-waves.md §1, F-THEME).
 
 Radii: the pill is `--radius-sm` (6px) at 44px — proportional enough not to
 read as a capsule; nothing uses `rounded-xl`.

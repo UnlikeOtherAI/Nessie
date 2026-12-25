@@ -1,10 +1,7 @@
 # Collaboration presence
 
 Who is in a document or spreadsheet right now, and where — people and agents
-on equal terms. One layer that every surface plugs into; the design and its
-decisions are in
-[the plan](../plans/2026-11-03-collaboration-presence/overview.md), the wire in
-[its contract](../plans/2026-11-03-collaboration-presence/contract.md).
+on equal terms. One layer that every surface plugs into; the design and its.
 
 Not `/api/v1/identity/presence`: that is a person's online / away state
 (`api/src/services/presence.ts`). This layer is *collaboration* presence

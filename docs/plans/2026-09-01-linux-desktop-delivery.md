@@ -6,7 +6,7 @@ end records every revision.
 **Owner:** Desktop
 **Target:** Ubuntu 26.04 x86_64. `.deb` is the supported install; AppImage is
 a portable evaluator artifact for the shell only.
-**Related:** [2026-09-01-windows-desktop-parity.md](2026-09-01-windows-desktop-parity.md)
+**Related:** 2026-09-01-windows-desktop-parity.md
 (adopts the shared contracts below), [2026-06-07-native-apps-and-push.md](2026-06-07-native-apps-and-push.md)
 §"Linux desktop discovery scope", [docs/running-the-apps/overview.md](../running-the-apps/overview.md),
 [docs/executor-protocol/overview.md](../executor-protocol/overview.md).

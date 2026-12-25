@@ -1,6 +1,5 @@
 # Provider reads for a program outside Nessie
 
-The provider half of [the mailbox MCP plan](../../plans/2026-11-23-mailbox-mcp.md).
 `listConnectedMailThreads` and `readConnectedMailConversation`
 (`packages/team-admin/src/connected-mail.ts`) take an optional, server-only
 `ConnectedMailDeps.externalMailRead: { signal: AbortSignal }`. Only the MCP

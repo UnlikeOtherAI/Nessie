@@ -94,8 +94,8 @@
   },
   "checkHelp": {
     "blocked": "Otevřete dokumenty, upravte pokyny a zopakujte kontrolu.",
-    "uncertain": "Úplná kontrola neprošla. Projděte pokyny a zopakujte kontrolu.",
-    "unavailable": "Kontrolu nelze dokončit. Zkuste znovu Zkontrolovat obsah.",
+    "uncertain": "Úplná kontrola neprošla. Projděte pokyny a zopakujte kontrolu. Pokud jsou v pořádku tak, jak jsou, schvalte tuto verzi v Podrobnostech dovednosti a zveřejněte ji.",
+    "unavailable": "Kontrolu nelze dokončit. Zkuste znovu Zkontrolovat obsah. Pokud zůstane nedostupná, přečtěte si pokyny, schvalte tuto verzi v Podrobnostech dovednosti a zveřejněte ji.",
     "oversized": "Rozdělte obsah do menších samostatných dovedností nebo zkraťte pokyny a zopakujte kontrolu."
   },
   "unsupportedSkills": "Toto připojení externího agenta zatím nepodporuje dovednosti. Pokyny nastavte v připojené aplikaci.",
@@ -107,7 +107,7 @@
     "public_unverified": "Veřejné, neověřené"
   },
   "endorseSkill": "Schválit tuto verzi pro Nessie",
-  "endorsementHelp": "Schválení platí pro aktuální pokyny a údaje. Po úpravě je nutné novou verzi znovu schválit.",
+  "endorsementHelp": "Schválení platí pro aktuální pokyny a údaje. Schválenou verzi lze zveřejnit i při nejistém výsledku nebo nedostupné kontrole, nikdy však, když kontrola najde problém. Po úpravě je nutné novou verzi znovu schválit.",
   "licenseNotices": "Licence a oznámení",
   "distribution": "Distribuovaná verze",
   "canUse": "{{name}} ji smí používat",

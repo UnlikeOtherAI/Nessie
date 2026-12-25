@@ -3,17 +3,17 @@
 **Status:** phases 1–2 **implemented** (2026-08-29). Phase 3 blocked on an
 entitlement decision; phase 4 not scheduled — see "What is missing".
 **Date:** 2026-08-29
-**Supersedes:** [docs/done/2026-08-29-org-chain-of-command-superseded.md](../done/2026-08-29-org-chain-of-command-superseded.md)
+**Supersedes:** docs/done/2026-08-29-org-chain-of-command-superseded.md
 (the rejected "chain of command" plan and its invented manager edge)
 **Reviewed:** two rounds of cross-model review (Codex Sol + reviewer B), plus a
 five-way code-grounding sweep and adversarial synthesis. Round 2 on this plan:
 Sol "sound direction, four blockers"; reviewer B "fundamentally sound, approve after
 S1/S3/realtime". All findings verified against code before applying; where the
 two disagreed (the composite FK) the adjudication is recorded in-line.
-**Related:** [2026-08-15-uoa-org-tenancy.md](2026-08-15-uoa-org-tenancy.md)
-(the authority split), [2026-08-29-approvals-in-chat.md](2026-08-29-approvals-in-chat.md)
+**Related:** 2026-08-15-uoa-org-tenancy.md
+(the authority split), 2026-08-29-approvals-in-chat.md
 (itself superseded in approach; the disclosure system is the real substrate),
-[2026-07-20-chief-of-staff.md](2026-07-20-chief-of-staff.md) (hard rule 3: no
+2026-07-20-chief-of-staff.md (hard rule 3: no
 manager-visible individual analytics)
 
 ## The idea

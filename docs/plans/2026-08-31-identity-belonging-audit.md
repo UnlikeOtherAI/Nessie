@@ -4,8 +4,8 @@
 > tree at `0f8d9c41` (main): this document's author, a reviewer B run, and a Codex
 > Sol run, each auditing the same brief; every external claim was re-verified
 > against the code before being folded in (§6). Builds on
-> [2026-08-14-uoa-sso-gap-analysis.md](2026-08-14-uoa-sso-gap-analysis.md) and
-> [2026-08-15-uoa-org-tenancy.md](2026-08-15-uoa-org-tenancy.md) — settled
+> 2026-08-14-uoa-sso-gap-analysis.md and
+> 2026-08-15-uoa-org-tenancy.md — settled
 > findings from those documents are referenced, not repeated. Unlike those
 > documents, this audit also reads the **UOA side** (the
 > `UnlikeOtherAuthenticator` checkout at commit `705e0b8`, 2026-08-20), because
@@ -298,7 +298,7 @@ gates on `deactivatedAt: null` (agent ownership, comms-sync owner gate, PA
 `resolveActingMember`) treats a UOA-deactivated person as active until their
 session dies; and a locally-deactivated row can contradict UOA with no repair
 surface. The tenancy doc lists this as an open follow-up
-([2026-08-15-uoa-org-tenancy.md](2026-08-15-uoa-org-tenancy.md) → "Deactivation
+(2026-08-15-uoa-org-tenancy.md → "Deactivation
 across organisations"); it is the "second local copy of membership" class.
 
 Two verified corollaries from the Sol pass sharpen the impact:

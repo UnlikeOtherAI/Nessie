@@ -1,6 +1,6 @@
 # Grants and the picker — one by one, and as groups
 
-Requirement 2. Decisions D4, D5 (storage side) of the [overview](overview.md).
+Requirement 2. Decisions D4, D5 (storage side) of the overview.
 The rule this chapter keeps: `Agent.toolPolicy` and a row's install scope are
 the only things that decide what an agent may call (`isMcpRegistryRowExposed`),
 and for an explicit row the fingerprinted `ToolGrant` is the grant. Nothing

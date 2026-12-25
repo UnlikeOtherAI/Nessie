@@ -9,8 +9,8 @@ import { PlatformSkillError } from './platform-skill-release.js'
 import { platformPageRecord, platformSkillRecord,
   platformSkillDetailRecord } from './platform-skill-read.js'
 import { resolvePlatformSkillCategory } from './platform-skill-categories.js'
-import { draftPlatformSkillSnapshot } from './platform-skill-review.js'
-import { catalogContentDigest, requireCleanCatalogContentReview } from '@nessie/runtime'
+import { draftPlatformSkillSnapshot, requirePlatformSkillReview } from './platform-skill-review.js'
+import { catalogContentDigest } from '@nessie/runtime'
 
 type Tx = Prisma.TransactionClient
 type SkillInput = ReturnType<typeof CreatePlatformSkillSchema.parse>
@@ -183,14 +183,15 @@ export const publishPlatformSkill = async (prisma: PrismaClient, actorId: string
     }
     validatePlatformSkillReferences(pages.map((page) => ({ path: page.path, body: page.versions[0]!.body })))
     const { snapshot } = await draftPlatformSkillSnapshot(tx, skillId)
-    const review = await requireCleanCatalogContentReview(tx, { subjectId: skillId, snapshot })
+    const endorsed = skill.endorsedDigest === catalogContentDigest(snapshot)
+    const review = await requirePlatformSkillReview(tx, endorsed, { subjectId: skillId, snapshot })
     const documents = Object.fromEntries(pages.map((page) => [page.path,
       { pageId: page.id, versionId: page.versions[0]!.id }]))
     const release = await tx.platformSkillRelease.create({ data: {
       skillId, name: skill.name, description: skill.description,
       category: String(snapshot.metadata.category), documents,
       origin: skill.origin, source: skill.source ?? Prisma.DbNull, reviewId: review.id,
-      endorsed: skill.endorsedDigest === catalogContentDigest(snapshot),
+      endorsed,
     } })
     for (const page of pages) await tx.platformSkillPage.update({ where: { id: page.id }, data: {
       publishedVersionId: page.versions[0]!.id, status: 'published', revision: { increment: 1 },
@@ -198,7 +199,7 @@ export const publishPlatformSkill = async (prisma: PrismaClient, actorId: string
     await tx.platformSkill.update({ where: { id: skillId }, data: {
       publishedReleaseId: release.id, revision: { increment: 1 },
     } })
-    await audit(tx, actorId, skillId, 'skill.published')
+    await audit(tx, actorId, skillId, review.state === 'clean' ? 'skill.published' : 'skill.published_on_approval')
     return { releaseId: release.id }
   })
 

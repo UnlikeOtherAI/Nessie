@@ -105,7 +105,7 @@ remain reachable on sign-in, bootstrap, error, and authenticated screens.
 Normal Linux windows clip the transparent native surface to softly rounded
 corners; maximized and full-screen windows remain flush. The design
 behind that split is
-[docs/plans/2026-09-01-linux-desktop-delivery.md](../plans/2026-09-01-linux-desktop-delivery.md)
+[linux-desktop.md](linux-desktop.md)
 → "Shared shell contract", which the Windows plan adopts by reference.
 
 ## Connected Chrome tab foundation

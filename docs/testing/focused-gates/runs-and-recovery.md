@@ -32,7 +32,7 @@ Durable composer sends, transactional agent wakes and same-key retry follow
 [message recovery](../message-recovery.md); run `test:context-integration`
 through Turbo with `DATABASE_URL` exported.
 
-Workflow admission, durable approval delivery and maintenance shutdown use `test:workflow-delivery`; narrow consumer gates are `test:workflow-completion-recovery` and `test:workflow-authoring-recovery`, with an exclusive migrated `DATABASE_URL`; see [the recovery delivery contract](../../plans/2026-10-15-remediation-recovery-delivery.md).
+Workflow admission, durable approval delivery and maintenance shutdown use `test:workflow-delivery`; narrow consumer gates are `test:workflow-completion-recovery` and `test:workflow-authoring-recovery`, with an exclusive migrated `DATABASE_URL`.
 
 Working-run steering records use the focused `test:thought-steering` Turbo gate
 with exported `DATABASE_URL` and the CI test encryption ring; see

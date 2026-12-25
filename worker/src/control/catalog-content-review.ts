@@ -65,6 +65,8 @@ export const executeCatalogContentReview = async (
       throw error
     }
     const exhausted = row.attempts + 1 >= MAX_CHECK_ATTEMPTS
+    console.warn('[catalog-content-review] check could not finish', {
+      reviewId: row.id, attempt: row.attempts + 1, exhausted, error: String(error).slice(0, 500) })
     await write({ state: exhausted ? 'unavailable' : 'pending', leaseToken: null, leaseUntil: null,
       completedAt: exhausted ? new Date() : null, result: { reason: 'service_unavailable' } })
     if (!exhausted) throw new QueueRetryAfterError('The content check will retry', 5000 * 2 ** row.attempts,

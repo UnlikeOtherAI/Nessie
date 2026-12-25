@@ -473,7 +473,7 @@ Ship the shared platform primitives that the agent system depends on.
   - secret grants
   - runtime resolve path
 
-Agent-specific implementation from Phase 3 onward is owned by [plans/2026-04-09-agent-implementation-plan.md](./plans/2026-04-09-agent-implementation-plan.md), including:
+Agent-specific implementation from Phase 3 onward is owned by plans/2026-04-09-agent-implementation-plan.md, including:
 
 - agentic loop enhancements
 - triggers and scheduler behavior
@@ -692,7 +692,7 @@ Add privileged and interactive execution in a controlled way.
   - command allow/deny
   - no-interactive mode
 
-Detailed sequencing for agent-facing runners, execution environments, workflow-launched coding environments, generated-plugin runtime, and remote-worker UX is owned by [plans/2026-04-09-agent-implementation-plan.md](./plans/2026-04-09-agent-implementation-plan.md). This phase keeps only the platform/runtime milestone.
+Detailed sequencing for agent-facing runners, execution environments, workflow-launched coding environments, generated-plugin runtime, and remote-worker UX is owned by plans/2026-04-09-agent-implementation-plan.md. This phase keeps only the platform/runtime milestone.
 
 ### What makes it workable
 
@@ -729,7 +729,7 @@ Make the system safe for serious company use.
 - better runner isolation and scale tuning
 - self-hosted operational docs and upgrade paths
 
-Agent-specific release workflows, black-box invocation behavior, marketplace execution controls, and higher-risk operational workflow sequencing are owned by [plans/2026-04-09-agent-implementation-plan.md](./plans/2026-04-09-agent-implementation-plan.md). This phase keeps only the enterprise platform hardening milestone.
+Agent-specific release workflows, black-box invocation behavior, marketplace execution controls, and higher-risk operational workflow sequencing are owned by plans/2026-04-09-agent-implementation-plan.md. This phase keeps only the enterprise platform hardening milestone.
 
 ### What makes it workable
 

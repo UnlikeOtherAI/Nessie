@@ -1,6 +1,6 @@
 # PR 2 — The conversation lease: a person's own follow-ups keep the executor
 
-Back to [overview](overview.md).
+Back to overview.
 
 Today executor tools exist only in the one run a person launched; every
 follow-up, continuation or restart has none, so each executor session is one

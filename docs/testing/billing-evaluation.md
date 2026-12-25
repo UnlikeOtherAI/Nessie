@@ -3,7 +3,7 @@
 This evaluation covers the requested automatic-seat contract and the independent
 AI credit gate. A provider pass, a database pass and a browser pass prove different
 things. Record each separately; none substitutes for the others. Baseline findings
-and actual prices are in [the billing audit](../plans/2026-11-04-automatic-seat-billing.md).
+and actual prices are in the billing audit.
 
 ## Repeatable commands
 

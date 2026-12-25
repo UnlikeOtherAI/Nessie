@@ -5,10 +5,6 @@ receiving/sending controls, team-only receiving, Jev screening and admission,
 searchable mail and seven-day Spam and Quarantine retention is [emails.md](../emails.md). Its delivery section
 records the current verification and rollout status.
 
-Authoritative standard, moved verbatim out of [`AGENTS.md`](../../AGENTS.md)
-so it is read when the work touches this area rather than loaded into every
-session. `AGENTS.md` carries the one-line invariant and points here; **this
-file is the rule**.
 
 - **An agent's mailbox is its own store, and everything about it is
   structural.** Hosted agent email (`{mailboxId}@agent.nessie.works`, Amazon SES
@@ -87,9 +83,6 @@ file is the rule**.
 
 ## Detail
 
-Moved verbatim out of the former `AGENTS.md` → "Agent email — an agent's own mailbox".
-
-
 Every persistent agent has its own address
 (`{mailboxId}@agent.nessie.works`), allocated on the first entitled read with
 receiving off. People can include it in a thread; replies
@@ -106,8 +99,7 @@ above (the plan's single `email:{mailboxId}` read scope is superseded by the
 per-conversation scope stated there); plan and build detail (the
 `forceApproval` send gate, the rendered-draft approval route, attachment
 linking):
-[docs/plans/2026-09-02-agent-email.md](../plans/2026-09-02-agent-email.md);
-operator guide: [docs/agent-email.md](../agent-email.md). Model A of that plan
+this standard and [deployment configuration](../deployment/configuration.md#agent-email-amazon-ses). Model A of that plan
 — an agent operating an *existing* mailbox over Gmail or SMTP/IMAP, with no
 interface — is deliberately not built.
 
