@@ -89,7 +89,8 @@
     "title": "Définissez les modèles par défaut de codage et de revue multi-modèles",
     "text": [
       "Ouvrez <dev>Dev → Préférences de modèle</dev> pour décider quels modèles et niveaux d’effort assurent la planification, l’implémentation, les corrections rapides et les revues indépendantes sur vos ordinateurs connectés.",
-      "Associer une famille de modèles pour écrire le code à une autre famille pour la revue critique permet de repérer des angles morts qu’un seul modèle manque. Mettez à jour vos préférences dès que de nouveaux modèles apparaissent sur vos ordinateurs — ou ajustez-les directement depuis MCP."
+      "Associer une famille de modèles pour écrire le code à une autre famille pour la revue critique permet de repérer des angles morts qu’un seul modèle manque. Mettez à jour vos préférences dès que de nouveaux modèles apparaissent sur vos ordinateurs — ou ajustez-les directement depuis MCP.",
+      "Une revue s’arrête après trois tours, sauf si votre projet fixe une autre limite. S’il reste un problème grave, l’agent vous le soumet avec une recommandation au lieu de lancer un nouveau tour."
     ]
   },
   "learning": {
@@ -106,7 +107,8 @@
     ],
     "retroTitle": "Lancez des rétrospectives fondées sur les traces",
     "retroText": [
-      "Demandez à votre agent CTO d’exécuter une rétro d’ingénierie après un sprint, un epic ou une semaine difficile. Au lieu de deviner de mémoire, l’agent inspecte les exécutions récentes réussies et échouées dans les canaux publics du projet pour repérer quels outils ont échoué le plus souvent, quelles exécutions ont bouclé sur la même étape défectueuse et si les taux d’erreur ont baissé après votre dernière règle enregistrée."
+      "Demandez à votre agent CTO d’exécuter une rétro d’ingénierie après un sprint, un epic ou une semaine difficile. Au lieu de deviner de mémoire, l’agent inspecte les exécutions récentes réussies et échouées dans les canaux publics du projet pour repérer quels outils ont échoué le plus souvent, quelles exécutions ont bouclé sur la même étape défectueuse et si les taux d’erreur ont baissé après votre dernière règle enregistrée.",
+      "Si l’agent peut utiliser T3 Code sur un Nessie Computer connecté, il lit aussi ces sessions de code. Quand le même échec se produit plus d’une fois, il propose un petit test reproductible qui échoue de la même façon, pour que vous puissiez voir si une correction fonctionne vraiment."
     ]
   },
   "overview": {

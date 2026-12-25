@@ -89,7 +89,8 @@
     "title": "Standards für Coding und Multi-Modell-Reviews festlegen",
     "text": [
       "Öffnen Sie <dev>Dev → Modellpräferenzen</dev>, um festzulegen, welche Modelle und Aufwandsstufen auf Ihren verbundenen Computern für Planung, Umsetzung, schnelle Fixes und unabhängige Reviews zuständig sind.",
-      "Wenn eine Modellfamilie Code schreibt und eine andere Familie kritisch prüft, fallen blinde Flecken auf, die ein einzelnes Modell übersieht. Aktualisieren Sie die Präferenzen, sobald neue Modelle verfügbar sind — oder ändern Sie sie direkt per MCP."
+      "Wenn eine Modellfamilie Code schreibt und eine andere Familie kritisch prüft, fallen blinde Flecken auf, die ein einzelnes Modell übersieht. Aktualisieren Sie die Präferenzen, sobald neue Modelle verfügbar sind — oder ändern Sie sie direkt per MCP.",
+      "Ein Review endet nach drei Runden, sofern Ihr Projekt keine andere Grenze festlegt. Bleibt ein schwerwiegendes Problem, legt der Agent es Ihnen mit einer Empfehlung vor, statt eine weitere Runde zu starten."
     ]
   },
   "learning": {
@@ -106,7 +107,8 @@
     ],
     "retroTitle": "Trace-gestützte Retrospektiven durchführen",
     "retroText": [
-      "Bitten Sie Ihren CTO-Agenten nach einem Sprint, einem Epic oder einer schwierigen Woche um eine Engineering-Retro. Statt aus dem Gedächtnis zu raten, wertet der Agent aktuelle abgeschlossene und fehlgeschlagene Läufe in den öffentlichen Projektkanälen aus und zeigt, welche Werkzeuge am häufigsten fehlschlugen, welche Läufe in Wiederholungsschleifen stecken blieben und ob die Fehlerrate nach der neuesten Regel gesunken ist."
+      "Bitten Sie Ihren CTO-Agenten nach einem Sprint, einem Epic oder einer schwierigen Woche um eine Engineering-Retro. Statt aus dem Gedächtnis zu raten, wertet der Agent aktuelle abgeschlossene und fehlgeschlagene Läufe in den öffentlichen Projektkanälen aus und zeigt, welche Werkzeuge am häufigsten fehlschlugen, welche Läufe in Wiederholungsschleifen stecken blieben und ob die Fehlerrate nach der neuesten Regel gesunken ist.",
+      "Wenn der Agent T3 Code auf einem verbundenen Nessie Computer nutzen kann, liest er auch diese Coding-Sitzungen. Tritt derselbe Fehler mehr als einmal auf, schlägt er einen kleinen wiederholbaren Test vor, der auf dieselbe Weise fehlschlägt. So sehen Sie, ob eine Korrektur wirklich hilft."
     ]
   },
   "overview": {
