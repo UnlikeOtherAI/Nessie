@@ -135,7 +135,7 @@ final class DrawnLayoutTests: XCTestCase {
     let yielding = [
       "{\"layout\":\"block\",\"children\":[{\"picture\":{\"key\":\"wide\"},\"maxWidth\":{\"part\":1}}]}",
       "{\"layout\":\"block\",\"clips\":true,\"children\":[{\"width\":300,\"height\":10}]}",
-      "{\"layout\":\"block\",\"minWidth\":0,\"children\":[{\"width\":300,\"height\":10}]}",
+      "{\"layout\":\"block\",\"minWidth\":0,\"children\":[{\"width\":300,\"height\":10}]}"
     ]
     for box in yielding {
       let frames = try frames("""
