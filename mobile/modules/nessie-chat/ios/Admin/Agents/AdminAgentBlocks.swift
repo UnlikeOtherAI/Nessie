@@ -113,12 +113,18 @@ struct AdminAgentLine: View {
 /// Formatted text an agent or a person wrote, with its links opened inside the app.
 struct AdminAgentMarkdown: View {
   let words: String
+
+  var body: some View { AdminAgentRichText(words: words).nessiePageMargin() }
+}
+
+/// The same inside something that has a margin already, such as a message.
+struct AdminAgentRichText: View {
+  let words: String
   @Environment(\.dynamicTypeSize) private var textSize
 
   var body: some View {
     NessieRichText(attributed: AttributedString(NessieRichMarkdown(words, size: textSize).rendered))
       .frame(maxWidth: .infinity, alignment: .leading)
-      .nessiePageMargin()
   }
 }
 
