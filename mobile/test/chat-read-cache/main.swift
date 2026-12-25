@@ -201,6 +201,12 @@ func checkChatReadCacheAndDiskPersistence() {
   precondition(cache.record(scope: scopeA, path: "/api/auth/refresh") == nil)
   precondition(cache.record(scope: scopeA, path: "/api/v1/messaging/events/stream") == nil)
 
+  // Mutation timestamp tracking stays per-generation for DevSnapshots fresh-window invalidation
+  precondition(cache.lastMutationTime(generation: "gen-dev") == nil)
+  cache.noteMutation(generation: "gen-dev", now: 420.5)
+  precondition(cache.lastMutationTime(generation: "gen-dev") == 420.5)
+  precondition(cache.lastMutationTime(generation: "gen-other") == nil)
+
   print("Chat read cache, golden vectors, policy, and disk persistence checks passed")
 }
 

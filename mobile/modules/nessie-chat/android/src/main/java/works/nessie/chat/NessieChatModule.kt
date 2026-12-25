@@ -336,8 +336,7 @@ class NessieChatModule : Module() {
                         next = redirected.execute()
                     }
                     next.use { result ->
-                        val allowNotModified = delta.allowsDelta && !delta.isDeltaRetry &&
-                            delta.cachedRecord != null && result.code == 304
+                        val allowNotModified = NativeDeltaHttp.isConditionalNotModified(delta, options, result.code)
                         if (!result.isSuccessful && !allowNotModified) {
                             NativeDeltaHttp.noteFailure(delta, result.code)
                             val detail = runCatching {
@@ -350,6 +349,7 @@ class NessieChatModule : Module() {
                         if (delta.scope.isNotEmpty() && !syncAtHeader.isNullOrEmpty()) {
                             NativeReadCache.shared.recordSyncAt(delta.scope, path, syncAtHeader)
                         }
+                        NativeDeltaHttp.trackConditionalEtag(delta, options, path, result.header("ETag"))
                         val body = result.body
                         val value = when (kind) {
                             "stream" -> {
@@ -367,13 +367,17 @@ class NessieChatModule : Module() {
                             }
                             else -> {
                                 synchronized(grants) { check(grants[owner] === grant) }
-                                NativeDeltaHttp.noteMutationOnComplete(delta)
-                                val resolved = NativeDeltaHttp.resolveJson(delta, result, syncAtHeader)
-                                if (resolved == null && !delta.isDeltaRetry) {
-                                    perform(owner, id, options + ("deltaRetry" to "1"), resolve, reject, receive)
-                                    return@use
+                                if (result.code == 304 && !delta.allowsDelta) {
+                                    NativeDeltaHttp.NOT_MODIFIED_SENTINEL
+                                } else {
+                                    NativeDeltaHttp.noteMutationOnComplete(delta)
+                                    val resolved = NativeDeltaHttp.resolveJson(delta, result, syncAtHeader)
+                                    if (resolved == null && !delta.isDeltaRetry) {
+                                        perform(owner, id, options + ("deltaRetry" to "1"), resolve, reject, receive)
+                                        return@use
+                                    }
+                                    resolved ?: throw IllegalStateException("Delta response could not be resolved")
                                 }
-                                resolved ?: throw IllegalStateException("Delta response could not be resolved")
                             }
                         }
                         synchronized(grants) { check(grants[owner] === grant) }

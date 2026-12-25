@@ -1,6 +1,88 @@
 import CryptoKit
 import Foundation
 
+/// Thread-safe synchronous in-memory snapshot cache paired with `DevSnapshots`'s disk store.
+/// Scoped by `(origin, userId, organizationId, teamId, path)` and fenced by a monotonic epoch.
+private final class DevMemoryStore: @unchecked Sendable {
+  struct Entry {
+    let value: ChatValue
+    let storedAt: TimeInterval
+    let generation: String
+    let etag: String?
+  }
+
+  private static let maxEntries = 160
+  private let lock = NSLock()
+  private var entries: [String: Entry] = [:]
+  private var order: [String] = []
+  private var savedDigests: [String: String] = [:]
+  private var lastMutation: [String: TimeInterval] = [:]
+  private var epoch: UInt64 = 1
+
+  func currentEpoch() -> UInt64 { lock.withLock { epoch } }
+
+  func get(_ key: String) -> Entry? { lock.withLock { entries[key] } }
+
+  func fresh(_ key: String, generation: String, window: TimeInterval, now: TimeInterval) -> ChatValue? {
+    let externalMutation = ChatReadCache.shared.lastMutationTime(generation: generation)
+    return lock.withLock {
+      guard let entry = entries[key], !generation.isEmpty, entry.generation == generation else { return nil }
+      if let mutated = lastMutation[generation], mutated >= entry.storedAt { return nil }
+      if let externalMutation, externalMutation >= entry.storedAt { return nil }
+      let age = now - entry.storedAt
+      return age >= 0 && age < window ? entry.value : nil
+    }
+  }
+
+  func put(_ key: String, entry: Entry, expectedEpoch: UInt64?) -> Bool {
+    lock.withLock {
+      if let expectedEpoch, epoch != expectedEpoch { return false }
+      entries[key] = entry
+      order.removeAll { $0 == key }
+      order.append(key)
+      while order.count > Self.maxEntries {
+        let evicted = order.removeFirst()
+        entries.removeValue(forKey: evicted)
+        savedDigests.removeValue(forKey: evicted)
+      }
+      return true
+    }
+  }
+
+  func savedDigest(_ key: String) -> String? { lock.withLock { savedDigests[key] } }
+
+  func setSavedDigest(_ key: String, digest: String, expectedEpoch: UInt64) {
+    lock.withLock {
+      guard epoch == expectedEpoch else { return }
+      savedDigests[key] = digest
+    }
+  }
+
+  func noteMutation(_ generation: String, now: TimeInterval) {
+    guard !generation.isEmpty else { return }
+    lock.withLock { lastMutation[generation] = now }
+  }
+
+  func remove(_ key: String) {
+    lock.withLock {
+      epoch &+= 1
+      entries.removeValue(forKey: key)
+      order.removeAll { $0 == key }
+      savedDigests.removeValue(forKey: key)
+    }
+  }
+
+  func clear() {
+    lock.withLock {
+      epoch &+= 1
+      entries.removeAll()
+      order.removeAll()
+      savedDigests.removeAll()
+      lastMutation.removeAll()
+    }
+  }
+}
+
 /// One private, discardable record per read. A grant is required even to look up a snapshot.
 /// A computer's T3 sessions stay readable while it is off, however long that is, as in T3 Code itself;
 /// every other read is dropped after a day. The size and count limits cover both.
@@ -12,12 +94,28 @@ actor DevSnapshots {
   private let manager = FileManager.default
   private let day: TimeInterval = 86_400
   private let maxBytes = 32 * 1024 * 1024
+  private static let freshWindow: TimeInterval = 3.0
+  private static let featuresFreshWindow: TimeInterval = 60.0
+  private static let pruneInterval = 16
+  private let memory = DevMemoryStore()
+
   private struct Record {
     let url: URL
     let modified: Date
     let bytes: Int
   }
+
   private var tickets: [String: UUID] = [:]
+  private var inFlight: [String: Task<ChatValue, Error>] = [:]
+  private var writesSincePrune = 0
+
+  private nonisolated static func key(_ api: ChatAPI, _ path: String) -> String {
+    [api.endpoint.absoluteString, api.userID, api.organizationID, api.teamID, path].joined(separator: "\u{1f}")
+  }
+
+  private nonisolated static func freshWindowFor(_ path: String) -> TimeInterval {
+    path == "/api/v1/executors/dev/features" ? featuresFreshWindow : freshWindow
+  }
 
   private func file(_ api: ChatAPI, _ path: String) -> URL {
     let identity = [api.endpoint.absoluteString, api.userID, api.organizationID, api.teamID, path]
@@ -31,13 +129,41 @@ actor DevSnapshots {
     url.pathExtension != Self.kept && !(0..<day).contains(-modified.timeIntervalSinceNow)
   }
 
+  /// Synchronously returns an in-memory snapshot (or `ChatReadCache` hit) so views paint with zero spinner flash.
+  nonisolated func cachedSync(_ api: ChatAPI, _ path: String) -> ChatValue? {
+    guard api.isActive, api.allowsDeltaCache else { return nil }
+    if let hit = memory.get(Self.key(api, path)) { return hit.value }
+    if ChatReadCache.isCacheable(path: path), let cached = api.cachedGet(path) { return cached }
+    return nil
+  }
+
+  nonisolated func noteMutation(_ api: ChatAPI) {
+    memory.noteMutation(api.generation, now: Date().timeIntervalSinceReferenceDate)
+  }
+
+  nonisolated func prefetch(_ api: ChatAPI, _ path: String) {
+    guard api.isActive else { return }
+    let cacheKey = Self.key(api, path)
+    let now = Date().timeIntervalSinceReferenceDate
+    if memory.fresh(cacheKey, generation: api.generation, window: Self.freshWindowFor(path), now: now) != nil {
+      return
+    }
+    Task(priority: .utility) { _ = try? await self.fetch(api, path, forceNetwork: false) }
+  }
+
   func clear() {
+    memory.clear()
     tickets.removeAll()
+    for (_, task) in inFlight { task.cancel() }
+    inFlight.removeAll()
     try? manager.removeItem(at: directory)
   }
 
   func read(_ api: ChatAPI, _ path: String) -> ChatValue? {
     guard api.isActive, api.allowsDeltaCache, !Task.isCancelled else { return nil }
+    let cacheKey = Self.key(api, path)
+    if let hit = memory.get(cacheKey) { return hit.value }
+    let startEpoch = memory.currentEpoch()
     let url = file(api, path)
     guard let info = try? url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey]),
       let modified = info.contentModificationDate,
@@ -47,60 +173,157 @@ actor DevSnapshots {
       try? manager.removeItem(at: url)
       return nil
     }
+    _ = memory.put(
+      cacheKey,
+      entry: .init(value: value, storedAt: 0, generation: "", etag: nil),
+      expectedEpoch: startEpoch
+    )
     return value
   }
 
-  private func save(_ value: ChatValue, to url: URL) {
-    do {
-      let bytes = try JSONSerialization.data(withJSONObject: value.devDisplay.devJSON, options: [.sortedKeys])
-      guard bytes.count <= maxBytes else { return }
-      if (try? Data(contentsOf: url)) == bytes { return }
-      try manager.createDirectory(at: directory, withIntermediateDirectories: true)
-      try bytes.write(to: url, options: [.atomic, .completeFileProtection])
-      let keys: Set<URLResourceKey> = [.contentModificationDateKey, .fileSizeKey]
-      let files = try manager.contentsOfDirectory(at: directory, includingPropertiesForKeys: Array(keys))
-      let records = files.compactMap { entry -> Record? in
-        guard let info = try? entry.resourceValues(forKeys: keys), let date = info.contentModificationDate,
-          let size = info.fileSize else { return nil }
-        return Record(url: entry, modified: date, bytes: size)
-      }.sorted { $0.modified > $1.modified }
-      var total = 0
-      for (index, record) in records.enumerated() {
-        total += record.bytes
-        if total > maxBytes || index >= 128 || expired(record.url, record.modified) {
-          try? manager.removeItem(at: record.url)
+  private func scheduleSave(_ value: ChatValue, to url: URL, key: String, expectedEpoch: UInt64) {
+    let shouldPrune: Bool
+    writesSincePrune += 1
+    if writesSincePrune >= Self.pruneInterval || writesSincePrune == 1 {
+      writesSincePrune = 0
+      shouldPrune = true
+    } else {
+      shouldPrune = false
+    }
+    let directory = self.directory
+    let maxBytes = self.maxBytes
+    let day = self.day
+    let memory = self.memory
+    Task.detached(priority: .utility) {
+      guard memory.currentEpoch() == expectedEpoch else { return }
+      do {
+        let bytes = try JSONSerialization.data(withJSONObject: value.devDisplay.devJSON, options: [.sortedKeys])
+        guard bytes.count <= maxBytes, memory.currentEpoch() == expectedEpoch else { return }
+        let digest = SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
+        if memory.savedDigest(key) == digest { return }
+        let fm = FileManager.default
+        if memory.savedDigest(key) == nil, (try? Data(contentsOf: url)) == bytes {
+          memory.setSavedDigest(key, digest: digest, expectedEpoch: expectedEpoch)
+          return
         }
-      }
-    } catch { /* A full disk or locked device cannot prevent a live read. */ }
+        try fm.createDirectory(at: directory, withIntermediateDirectories: true)
+        guard memory.currentEpoch() == expectedEpoch else { return }
+        try bytes.write(to: url, options: [.atomic, .completeFileProtection])
+        memory.setSavedDigest(key, digest: digest, expectedEpoch: expectedEpoch)
+        guard shouldPrune else { return }
+        let keys: Set<URLResourceKey> = [.contentModificationDateKey, .fileSizeKey]
+        let files = try fm.contentsOfDirectory(at: directory, includingPropertiesForKeys: Array(keys))
+        let records = files.compactMap { entry -> Record? in
+          guard let info = try? entry.resourceValues(forKeys: keys), let date = info.contentModificationDate,
+            let size = info.fileSize else { return nil }
+          return Record(url: entry, modified: date, bytes: size)
+        }.sorted { $0.modified > $1.modified }
+        var total = 0
+        for (index, record) in records.enumerated() {
+          total += record.bytes
+          let isExpired = record.url.pathExtension != DevSnapshots.kept
+            && !(0..<day).contains(-record.modified.timeIntervalSinceNow)
+          if total > maxBytes || index >= 128 || isExpired {
+            try? fm.removeItem(at: record.url)
+          }
+        }
+      } catch { /* A full disk or locked device cannot prevent a live read. */ }
+    }
   }
 
-  func fetch(_ api: ChatAPI, _ path: String, request: (() async throws -> ChatValue)? = nil) async throws -> ChatValue {
+  private func fetchConditionalT3List(
+    _ api: ChatAPI, _ path: String, etag: String?, cachedValue: ChatValue?
+  ) async throws -> (value: ChatValue, etag: String?, notModified: Bool) {
+    var req = try api.buildRequest(path, "GET")
+    if let etag, !etag.isEmpty, cachedValue != nil {
+      req.setValue(etag, forHTTPHeaderField: "If-None-Match")
+    }
+    let (data, http) = try await api.executeDeltaPayload(
+      for: req, path: path, allowNotModified: etag != nil && cachedValue != nil, requestBody: nil
+    )
+    let nextEtag = http.value(forHTTPHeaderField: "ETag") ?? etag
+    if http.statusCode == 304, let cachedValue {
+      return (cachedValue, nextEtag, true)
+    }
+    let decoded = try JSONDecoder().decode(ChatValue.self, from: data)["data"]
+    return (decoded, nextEtag, false)
+  }
+
+  func fetch(
+    _ api: ChatAPI, _ path: String, forceNetwork: Bool = true, request: (() async throws -> ChatValue)? = nil
+  ) async throws -> ChatValue {
     guard api.isActive, !Task.isCancelled else { throw CancellationError() }
+    let cacheKey = Self.key(api, path)
+    let now = Date().timeIntervalSinceReferenceDate
+    if !forceNetwork, api.allowsDeltaCache,
+      let fresh = memory.fresh(cacheKey, generation: api.generation, window: Self.freshWindowFor(path), now: now) {
+      return fresh
+    }
+    if request == nil, let existing = inFlight[cacheKey] {
+      return try await existing.value
+    }
     let url = file(api, path)
     let ticket = UUID()
+    let startEpoch = memory.currentEpoch()
     tickets[url.path] = ticket
-    defer { if tickets[url.path] == ticket { tickets[url.path] = nil } }
-    do {
+    let isT3List = request == nil && path.contains("/machines/t3-sessions")
+    let priorEntry = memory.get(cacheKey)
+    let task = Task<ChatValue, Error> {
       let value: ChatValue
-      if let request { value = try await request() } else if path.hasSuffix("/transcript") {
-        let cursor = read(api, path)?["cursor"].count ?? 0
+      var responseEtag: String?
+      var notModified = false
+      if let request {
+        value = try await request()
+      } else if path.hasSuffix("/transcript") {
+        let cursor = (priorEntry?.value ?? self.read(api, path))?["cursor"].count ?? 0
         value = try await api.get(path + "?after=" + String(cursor), forceNetwork: true)
-      } else { value = try await api.get(path, forceNetwork: true) }
+      } else if isT3List {
+        let result = try await self.fetchConditionalT3List(
+          api, path, etag: priorEntry?.etag, cachedValue: priorEntry?.value
+        )
+        value = result.value
+        responseEtag = result.etag
+        notModified = result.notModified
+      } else {
+        value = try await api.get(path, forceNetwork: forceNetwork)
+      }
       try Task.checkCancellation()
       guard api.isActive else { throw CancellationError() }
-      let merged = DevSync.refresh(read(api, path), value, path: path)
-      if api.allowsDeltaCache, tickets[url.path] == ticket { save(merged, to: url) }
+      let prior = priorEntry?.value ?? self.read(api, path)
+      let merged = notModified ? value : DevSync.refresh(prior, value, path: path)
+      let finishedAt = Date().timeIntervalSinceReferenceDate
+      if api.allowsDeltaCache {
+        let stored = self.memory.put(
+          cacheKey,
+          entry: .init(value: merged, storedAt: finishedAt, generation: api.generation, etag: responseEtag),
+          expectedEpoch: startEpoch
+        )
+        if stored, !notModified, self.tickets[url.path] == ticket {
+          self.scheduleSave(merged, to: url, key: cacheKey, expectedEpoch: startEpoch)
+        }
+      }
       return merged
+    }
+    if request == nil { inFlight[cacheKey] = task }
+    defer {
+      if tickets[url.path] == ticket { tickets[url.path] = nil }
+      if request == nil, inFlight[cacheKey] == task { inFlight[cacheKey] = nil }
+    }
+    do {
+      return try await task.value
     } catch {
       if api.isActive, let failure = error as? ChatFailure,
         let status = failure.status, [401, 403, 404, 410].contains(status) {
         if status == 401 { clear() } else {
           if let separator = path.range(of: "/view?conversation=") {
-            let sibling = file(api, String(path[..<separator.lowerBound]) + "/transcript")
+            let siblingPath = String(path[..<separator.lowerBound]) + "/transcript"
+            let sibling = file(api, siblingPath)
             try? manager.removeItem(at: sibling)
+            memory.remove(Self.key(api, siblingPath))
             tickets[sibling.path] = nil
           }
           try? manager.removeItem(at: url)
+          memory.remove(cacheKey)
           tickets[url.path] = nil
         }
       }
@@ -118,7 +341,16 @@ actor DevSnapshots {
     guard api.isActive else { throw CancellationError() }
     if cursor.isEmpty && response["item"].id != id { throw URLError(.badServerResponse) }
     if api.allowsDeltaCache, let stored = read(api, path), stored["environmentId"] == environment {
-      save(DevExpanded.apply(response, row: row, cursor: cursor, to: stored), to: file(api, path))
+      let updated = DevExpanded.apply(response, row: row, cursor: cursor, to: stored)
+      let cacheKey = Self.key(api, path)
+      let currentEpoch = memory.currentEpoch()
+      _ = memory.put(
+        cacheKey,
+        entry: .init(value: updated, storedAt: Date().timeIntervalSinceReferenceDate,
+                     generation: api.generation, etag: nil),
+        expectedEpoch: currentEpoch
+      )
+      scheduleSave(updated, to: file(api, path), key: cacheKey, expectedEpoch: currentEpoch)
     }
     return response
   }
@@ -132,7 +364,15 @@ actor DevSnapshots {
       let merged = current.devReplacing([
         "entries": DevSync.join(page["entries"].items, current["entries"].items), "olderCursor": page["olderCursor"]
       ])
-      save(merged, to: file(api, path))
+      let cacheKey = Self.key(api, path)
+      let currentEpoch = memory.currentEpoch()
+      _ = memory.put(
+        cacheKey,
+        entry: .init(value: merged, storedAt: Date().timeIntervalSinceReferenceDate,
+                     generation: api.generation, etag: nil),
+        expectedEpoch: currentEpoch
+      )
+      scheduleSave(merged, to: file(api, path), key: cacheKey, expectedEpoch: currentEpoch)
     }
     return page
   }
@@ -146,7 +386,18 @@ actor DevSnapshots {
       throw CancellationError()
     }
     let merged = DevSync.prepend(page, to: current)
-    if api.allowsDeltaCache { save(DevSync.prepend(page, to: saved ?? current), to: file(api, path)) }
+    if api.allowsDeltaCache {
+      let persisted = DevSync.prepend(page, to: saved ?? current)
+      let cacheKey = Self.key(api, path)
+      let currentEpoch = memory.currentEpoch()
+      _ = memory.put(
+        cacheKey,
+        entry: .init(value: persisted, storedAt: Date().timeIntervalSinceReferenceDate,
+                     generation: api.generation, etag: nil),
+        expectedEpoch: currentEpoch
+      )
+      scheduleSave(persisted, to: file(api, path), key: cacheKey, expectedEpoch: currentEpoch)
+    }
     return merged
   }
 }

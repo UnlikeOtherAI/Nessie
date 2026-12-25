@@ -1,6 +1,9 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.*
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import org.json.JSONObject
 import works.nessie.ui.*
 
@@ -13,9 +16,21 @@ internal fun DevSessionAccess(
     val accessPath = "/api/v1/executors/${segment(machine)}/access"
     val closeActions = rememberActions()
     val list = readPageWithPolicy(base, closeActions.version, clearOnAccessLoss = true) {
-        val access = session.get(accessPath)
-        if (access.text("executorId") == machine && access.optBoolean("canManage")) session.get(collection)
-        else JSONObject()
+        coroutineScope {
+            val accessJob = async { session.get(accessPath) }
+            val collectionJob = async {
+                try { session.get(collection) }
+                catch (cancelled: CancellationException) { throw cancelled }
+                catch (_: Exception) { null }
+            }
+            val access = accessJob.await()
+            if (access.text("executorId") == machine && access.optBoolean("canManage")) {
+                collectionJob.await() ?: session.get(collection)
+            } else {
+                collectionJob.cancel()
+                JSONObject()
+            }
+        }
     }
     RefreshVisiblePage(session, list.loading, 20_000L, closeActions::refresh)
     val record = list.value?.takeIf { !list.failed }?.rows("sessions")?.find { it.text("sessionId") == id }
