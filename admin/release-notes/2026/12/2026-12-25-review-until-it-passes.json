@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "The CTO repairs and reviews until the work passes",
+  "changes": [
+    "Review and repair no longer stop after three rounds in the CTO's skills. The agent repeats them until every Eval passes and no serious problem is left, unless your project sets a limit. If the same problem keeps coming back, it changes its approach.",
+    "The agent reads a coding session's activity and leaves it alone while it makes progress, instead of stopping it for a report.",
+    "Teams get this once a platform administrator publishes the updated Code review and T3 Code skills."
+  ]
+}

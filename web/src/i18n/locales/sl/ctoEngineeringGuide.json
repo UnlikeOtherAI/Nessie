@@ -147,7 +147,7 @@
       "Odprite <dev>Razvoj → Nastavitve modelov</dev>, da določite, kateri modeli in ravni truda obravnavajo načrtovanje, izvedbo, hitre popravke in neodvisne preglede na vaših povezanih računalnikih.",
       "Kombiniranje ene družine modelov za pisanje kode z drugo družino modelov za kritični pregled odkrije slepe točke, ki jih en sam model spregleda. Nastavitve posodobite, ko se na računalnikih pojavijo novi modeli — ali jih prilagodite neposredno prek MCP.",
       "CTO agent privzeto zahteva enega neodvisnega pregledovalca za majhno spremembo, ki jo je enostavno razveljaviti. Dva, iz različnih družin modelov, zahteva, kadar sprememba zadeva prijavo, dovoljenja, obračunavanje, skrivnosti ali shranjene podatke ali kadar tveganje ni jasno. Vaša lastna pravila pregleda imajo vedno prednost.",
-      "Pregled se ustavi po treh krogih, razen če vaš projekt določa drugo omejitev. Če ostane resna težava, vam jo agent predstavi s priporočilom, namesto da bi začel nov krog."
+      "Pregled se ponavlja, dokler ne ostane nobena resna težava in ne uspejo vsa dogovorjena preverjanja, razen če vaš projekt določi omejitev. Če se ista težava vedno znova vrača, agent poskusi drugačen pristop. Na vas se obrne le, kadar je odločitev vaša."
     ]
   },
   "learning": {
