@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 
 /// One ticket's development: where it stands, the coding sessions working it, where it
@@ -19,9 +20,11 @@ struct DevTicketPage: View {
       ) { data in
         DevTicketStanding(data: data)
         DevTicketWaiting(sessions: data["sessions"].items, navigate: navigate)
-        DevTicketSessions(taskID: taskID, sessions: data["sessions"].items, navigate: navigate)
+        DevTicketSessions(
+          api: api, taskID: taskID, sessions: data["sessions"].items, navigate: navigate, moved: { revision += 1 })
+        DevTicketBuilds(data: data)
         DevPlacementSection(api: api, taskID: taskID)
-        DevTicketEvents(events: data["events"].items)
+        DevTicketEvents(events: data["events"].items, navigate: navigate)
           .onAppear { adopt(data) }
           .onChange(of: data) { _, next in adopt(next) }
       }
@@ -46,7 +49,7 @@ struct DevTicketPage: View {
     title = DevWords.ticketKey(data) ?? ""
     links = [
       DevTicketLink(label: devText("ticket.openTicket"), path: data["ticketPath"].text),
-      DevTicketLink(label: devText("ticket.openConversation"), path: data["threadPath"].text),
+      DevTicketLink(label: devText("ticket.openConversation"), path: data["threadPath"].text)
     ].filter { !$0.path.isEmpty }
   }
 }
@@ -142,9 +145,32 @@ private struct DevTicketWaiting: View {
 }
 
 private struct DevTicketSessions: View {
+  @Environment(\.openURL) private var openURL
+  let api: ChatAPI
   let taskID: String
   let sessions: [ChatValue]
   let navigate: (String) -> Void
+  let moved: () -> Void
+
+  /// Opening the thread in T3 Code and moving it on its shelves, under the row they are about.
+  @ViewBuilder private func actions(_ session: ChatValue) -> some View {
+    let link = URL(string: session["openUrl"].text).flatMap { $0.scheme == "https" ? $0 : nil }
+    let organizes = session["source"].text == "t3" && session["organize"]["canOrganize"].yes
+      && session["machine"] != .null
+    if link != nil || organizes {
+      HStack {
+        if let link {
+          NessieButton(devText("ticket.openInT3"), variant: .plain, size: .compact) { openURL(link) }
+        }
+        Spacer()
+        if organizes {
+          DevOrganizeMenu(
+            api: api, subject: .session(session), ticketScope: true, navigate: navigate, moved: moved,
+            label: { NessieIcon(.more).frame(minWidth: 44, minHeight: 44) })
+        }
+      }
+    }
+  }
 
   /// A helper started by another session sits under it.
   private var ordered: [(session: ChatValue, child: Bool)] {
@@ -167,6 +193,7 @@ private struct DevTicketSessions: View {
       ForEach(ordered, id: \.session) { row in
         let target = path(row.session)
         DevSessionRow(session: row.session, child: row.child, open: target.isEmpty ? nil : { navigate(target) })
+        actions(row.session)
       }
     } header: {
       Text(devText("ticket.sessions.title"))
@@ -179,6 +206,7 @@ private struct DevTicketSessions: View {
 private struct DevTicketEvents: View {
   @EnvironmentObject private var palette: ChatPalette
   let events: [ChatValue]
+  let navigate: (String) -> Void
 
   var body: some View {
     Section(devText("ticket.events.title")) {
@@ -187,6 +215,11 @@ private struct DevTicketEvents: View {
         VStack(alignment: .leading, spacing: 2) {
           Text(DevTime.dateTime(event["at"].text)).font(.caption).foregroundStyle(palette.textMuted)
           Text(line(event)).fixedSize(horizontal: false, vertical: true)
+          if !event["repositoryTriggerId"].text.isEmpty {
+            Button(devText("triggers.facts.recentDeliveries")) {
+              navigate("/admin/automations/triggers/" + ClientsLink.segment(event["repositoryTriggerId"].text))
+            }.buttonStyle(.borderless).font(.caption)
+          }
         }
         .accessibilityElement(children: .combine)
       }
@@ -195,10 +228,51 @@ private struct DevTicketEvents: View {
 
   /// An event kind the app has words for, then its own detail; any other kind shows only its detail.
   private func line(_ event: ChatValue) -> String {
+    if event["kind"].text.hasPrefix("repository_feedback") {
+      let status = event["repositoryFeedbackStatus"].text.isEmpty
+        ? (event["kind"].text == "repository_feedback_sent" ? "sent"
+          : event["kind"].text == "repository_feedback_unverified" ? "unverified" : "observed")
+        : event["repositoryFeedbackStatus"].text
+      let word = devText("triggers.repository.feedback." + status)
+      return [event["detail"].text, word].filter { !$0.isEmpty }.joined(separator: " · ")
+    }
     let key = "ticket.events.kind." + event["kind"].text
     let kind = devText(key)
     return [kind == key ? nil : kind, event["detail"].text.isEmpty ? nil : event["detail"].text]
       .compactMap { $0 }.joined(separator: ": ")
+  }
+}
+
+/// The builds the ticket's revision ran: coverage of the current head and each job with its phase.
+private struct DevTicketBuilds: View {
+  @EnvironmentObject private var palette: ChatPalette
+  let data: ChatValue
+
+  var body: some View {
+    let builds = data["builds"]
+    if !builds["jobs"].items.isEmpty || builds["coverage"] != .null { section(builds) }
+  }
+
+  private func section(_ builds: ChatValue) -> some View {
+    Section(devText("machines.columns.builds")) {
+      let coverage = builds["coverage"]
+      if coverage != .null {
+        VStack(alignment: .leading, spacing: 2) {
+          Text(devWord("build.revision", coverage["status"].text)).font(.caption)
+          let head = coverage["head"].text
+          Text(devText("build.revision.current") + " · "
+            + (head.isEmpty ? devText("sessionState.unknown") : String(head.prefix(12))))
+          .font(.caption.monospaced()).foregroundStyle(palette.textMuted)
+        }
+      }
+      ForEach(builds["jobs"].items, id: \.id) { job in
+        NessieListRow(
+          job["name"].text.isEmpty ? devText("machines.columns.builds") : job["name"].text,
+          subtitle: job["project"].text,
+          meta: devDetails(devWord("build.phase", job["phase"].text), job["sign"].text.isEmpty
+            ? "" : devWord("build.sign", job["sign"].text)))
+      }
+    }
   }
 }
 
@@ -217,8 +291,8 @@ struct DevPlacementSection: View {
 
   var body: some View {
     DevRead(
-      api: api, path: path, loadingKey: "placement.loading", errorKey: "placement.loadError", every: { _ in nil }
-    ) { read in
+      api: api, path: path, loadingKey: "placement.loading", errorKey: "placement.loadError",
+      every: { _ in nil }, content: { read in
       let view = saved ?? read
       let placement = view["placement"]
       let options = view["options"].items
@@ -252,7 +326,7 @@ struct DevPlacementSection: View {
       } footer: {
         Text(devText("placement.description"))
       }
-    }
+    })
   }
 
   private func save(platform: String, machine: String) {
@@ -261,7 +335,7 @@ struct DevPlacementSection: View {
     failed = false
     let body: [String: Any] = [
       "platform": platform.isEmpty ? NSNull() : platform,
-      "pinnedMachineId": machine.isEmpty ? NSNull() : machine,
+      "pinnedMachineId": machine.isEmpty ? NSNull() : machine
     ]
     Task { @MainActor in
       defer { pending = false }
@@ -289,7 +363,7 @@ private struct DevPlacementRow: View {
       Text([
         devWord("machineKind", option["kind"].text),
         option["os"].text.isEmpty ? nil : devWord("platform", option["os"].text),
-        DevWords.inUse(option["sessions"]),
+        DevWords.inUse(option["sessions"])
       ].compactMap { $0 }.joined(separator: " · "))
         .font(.caption).foregroundStyle(palette.textMuted)
       HStack(spacing: 8) {

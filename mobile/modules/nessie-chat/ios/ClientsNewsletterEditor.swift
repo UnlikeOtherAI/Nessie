@@ -1,6 +1,5 @@
+import NessieUI
 import SwiftUI
-import UniformTypeIdentifiers
-import ImageIO
 
 @MainActor
 struct NewsletterEditor: View {
@@ -10,10 +9,10 @@ struct NewsletterEditor: View {
   @State private var saved: ChatValue = .null
   @State private var revision = 0
   @State private var catalogue: ChatValue = .null
-  @State private var history: [ChatValue] = []
-  @State private var future: [ChatValue] = []
-  @State private var preview = ""
-  @State private var showPreview = false
+  @State private var history = NewsletterHistory()
+  @State private var selection: String?
+  @State private var sheet: NewsletterSheet?
+  @State private var width: NessieEmailWidth?
   @State private var template = ""
   @State private var confirmingReload = false
   @State private var subject = ""
@@ -23,9 +22,8 @@ struct NewsletterEditor: View {
   @State private var debounce: Task<Void,Never>?
   @State private var writer: Task<Void,Error>?
   @State private var saveProblem: String?
+  @State private var conflict = false
   @State private var editorGrant: ClientsGrant?
-  @State private var pickingFile = false
-  @State private var choosingStart = false
   @State private var leaving = false
   private var dirty: Bool { document != saved || subject != savedSubject || previewText != savedPreviewText }
   private var locked: Bool { store.item["status"].text != "draft" || store.location.query("preview") == "1" }
@@ -36,39 +34,37 @@ struct NewsletterEditor: View {
       } else {
         List {
           Section {
-            Button(newsletterText("actions.preview")) { store.perform { if await render() { showPreview = true } } }
-            HStack {
-              Button(newsletterText("builder.undo")) {
-                guard let old = history.popLast() else { return }
-                future.append(document); document = old
-              }.disabled(history.isEmpty)
-              Spacer()
-              Button(newsletterText("builder.redo")) {
-                guard let next = future.popLast() else { return }
-                history.append(document); document = next
-              }.disabled(future.isEmpty)
-            }.buttonStyle(.borderless)
-          }
-          if document != .null {
-            if document["content"].items.isEmpty {
-              Button(newsletterText("new.startFrom")) { choosingStart = true }
+            Text(newsletterText("builder.save." + saveState)).font(.caption).foregroundStyle(.secondary)
+              .accessibilityAddTraits(.updatesFrequently)
+            if conflict {
+              Text(newsletterText("builder.conflict")).foregroundStyle(.orange)
+              Button(newsletterText("builder.reload")) { reload() }
+            } else if let saveProblem {
+              Text(saveProblem).foregroundStyle(.red)
+              Button(newsletterText("builder.retry")) { write(done: false) }
             }
-            NewsletterDesigner(store: store, document: Binding(get: { document }, set: change), subject: $subject, previewText: $previewText)
+            Button(newsletterText("actions.preview")) { sheet = .preview }
+          }
+          if document != .null && !conflict {
+            if document["content"].items.isEmpty {
+              Button(newsletterText("new.startFrom")) { sheet = .start }
+            }
+            if sizeClass == .regular { NewsletterWidthPicker(width: canvasWidth) { width = $0 } }
+            NewsletterCanvas(store: store, document: document, width: canvasWidth, editor: builder.editor)
+              .listRowInsets(EdgeInsets())
+            NewsletterOutline(blocks: document["content"].items, selection: selection, open: builder.open)
+            NewsletterDesigner(store: store, document: Binding(get: { document }, set: { change($0) }),
+              subject: $subject, previewText: $previewText)
             TextField(newsletterText("setup.subjectLine"), text: $subject)
             TextField(newsletterText("setup.previewText"), text: $previewText)
             NewsletterStyle(style: document["root"]["props"], catalogue: catalogue) {
-              change(document.changing("root", to: document["root"].changing("props", to: $0)))
+              change(document.changing("root", to: document["root"].changing("props", to: $0)), source: "root")
             }
-            NewsletterBlocks(blocks: document["content"].items, catalogue: catalogue, level: .root,
-              pictures: store.records["pictures"]?.items ?? [], changed: { change(document.changing("content", to: .array($0))) })
-            if store.records["settings"]?["picturesFolder"] != .null {
-              Button(newsletterText("builder.pictures.upload")) { pickingFile = true }
-            } else {
+            if store.records["settings"]?["picturesFolder"] == .null {
               Button(newsletterText("settings.pictures.choose")) { store.open("/comms/newsletter?tab=settings") }
             }
           }
-          Button(newsletterText("native.save")) { write(done: false) }.disabled(!dirty)
-          if let saveProblem { Text(saveProblem).foregroundStyle(.red) }
+          Button(newsletterText("native.save")) { write(done: false) }.disabled(!dirty || conflict)
           Button(newsletterText("builder.done")) { write(done: true) }
           DisclosureGroup(newsletterText("builder.saveTemplate")) {
             TextField(newsletterText("template.name"), text: $template)
@@ -82,10 +78,11 @@ struct NewsletterEditor: View {
           }
           Button(newsletterText("builder.reload")) { confirmingReload = true }.disabled(writer != nil)
         }
+        .nessieBottomBar {
+          NewsletterBuilderBar(builder: builder, history: history, undo: undo, redo: redo).disabled(conflict)
+        }
+        .nessieAppearance(palette)
       }
-    }
-    .task(id: authorized && locked) {
-      if authorized && locked { _ = await render() }
     }
     .onChange(of: authorized, initial: true) { _, ready in
       guard ready else { debounce?.cancel(); return }
@@ -95,41 +92,15 @@ struct NewsletterEditor: View {
       if saveProblem == nil { scheduleSave() }
     }
     .onChange(of: locked) { _, _ in scheduleSave() }
-    .onChange(of: document) { _, _ in scheduleSave() }
-    .onChange(of: subject) { _, _ in scheduleSave() }
-    .onChange(of: previewText) { _, _ in scheduleSave() }
-    .fileImporter(isPresented: $pickingFile, allowedContentTypes: [.png,.jpeg,.gif,.webP]) { result in
-      store.perform {
-        let url = try result.get()
-        let access = url.startAccessingSecurityScopedResource()
-        defer { if access { url.stopAccessingSecurityScopedResource() } }
-        let info = try url.resourceValues(forKeys: [.fileSizeKey,.isRegularFileKey,.contentTypeKey])
-        guard info.isRegularFile == true, let size = info.fileSize, size > 0, size <= 25 * 1024 * 1024,
-              let type = info.contentType, [.png,.jpeg,.gif,.webP].contains(type),
-              let source = CGImageSourceCreateWithURL(url as CFURL, [kCGImageSourceShouldCache:false] as CFDictionary),
-              let actual = CGImageSourceGetType(source), (actual as String) == type.identifier,
-              let mime = type.preferredMIMEType, let folder = store.records["settings"]?["picturesFolder"],
-              UUID(uuidString: folder["pageId"].text) != nil, UUID(uuidString: folder["spaceId"].text) != nil else {
-          throw ChatFailure(message: newsletterText("native.pictureLimit"))
-        }
-        let path = "/api/v1/knowledge/spaces/" + folder["spaceId"].text + "/files?parentPageId=" + folder["pageId"].text
-        _ = try await store.api.upload(Data(contentsOf: url, options: .mappedIfSafe), name: url.lastPathComponent, mime: mime, path: path)
-        await store.refresh()
-      }
+    .onChange(of: document) { _, next in
+      // Undone, or taken away by the designer: nothing is left to edit.
+      if let id = selection, NewsletterTree.find(id, in: next["content"].items) == nil { selection = nil }
+      edited()
     }
-    .sheet(isPresented: $showPreview) {
-      NavigationStack {
-        emailPreview.navigationTitle(newsletterText("preview.title"))
-          .toolbar { Button(newsletterText("builder.done")) { showPreview = false } }
-      }.opacity(authorized ? 1 : 0).disabled(!authorized).accessibilityHidden(!authorized)
-    }
-    .sheet(isPresented: $choosingStart) {
-      NewsletterExistingStart(store: store) { content, meta in
-        change(content)
-        if subject.isEmpty { subject = meta["subject"] ?? "" }
-        if previewText.isEmpty { previewText = meta["previewText"] ?? "" }
-        choosingStart = false
-      }.opacity(authorized ? 1 : 0).disabled(!authorized).accessibilityHidden(!authorized)
+    .onChange(of: subject) { _, _ in edited() }
+    .onChange(of: previewText) { _, _ in edited() }
+    .sheet(item: $sheet) { shown in
+      sheetContent(shown).opacity(authorized ? 1 : 0).disabled(!authorized).accessibilityHidden(!authorized)
     }
     .navigationBarBackButtonHidden(authorized && dirty && !locked)
     .toolbar {
@@ -138,44 +109,63 @@ struct NewsletterEditor: View {
       }
     }
     .confirmationDialog(newsletterText("native.unsaved"), isPresented: $leaving, titleVisibility: .visible) {
-      Button(newsletterText("native.save")) { write(done: true) }
+      if !conflict { Button(newsletterText("native.save")) { write(done: true) } }
       Button(newsletterText("native.discard"), role: .destructive) {
         debounce?.cancel()
         store.openItem(store.item.id)
       }.disabled(writer != nil)
     }
     .confirmationDialog(newsletterText("builder.reload"), isPresented: $confirmingReload, titleVisibility: .visible) {
-      Button(newsletterText("builder.reload"), role: .destructive) {
-        debounce?.cancel()
-        store.perform {
-          if let writer { _ = try? await writer.value }
-          await store.refresh()
-          if store.error == nil { load() }
-        }
-      }
+      Button(newsletterText("builder.reload"), role: .destructive) { reload() }
     }
   }
   @Environment(\.horizontalSizeClass) private var sizeClass
-  @State private var phonePreview: Bool?
-  private var emailPreview: some View {
-    let phone = phonePreview ?? (sizeClass != .regular)
-    let width: CGFloat = phone ? 360 : 640
-    return VStack(alignment: .leading) {
-      Picker(newsletterText("preview.widthLabel"), selection: Binding(get: { phone }, set: { phonePreview = $0 })) {
-        Text(newsletterText("preview.width.phone")).tag(true)
-        Text(newsletterText("preview.width.desktop")).tag(false)
-      }.pickerStyle(.segmented)
-      LabeledContent(newsletterText("preview.from"), value: store.item["fromName"].text + " " + store.item["sender"]["address"].text)
-      Text(previewSubject).font(.headline)
-      if !previewIntroduction.isEmpty { Text(previewIntroduction).font(.subheadline) }
-      GeometryReader { geometry in
-        ScrollView(.horizontal) {
-          ClientsOfflinePreview(html: preview).frame(width:width,height:geometry.size.height)
-            .frame(minWidth:geometry.size.width)
-        }
-      }
-    }.padding(.horizontal)
+  @EnvironmentObject private var palette: ChatPalette
+  /// A phone edits at a phone's width: that is what its owner's readers see too.
+  private var canvasWidth: NessieEmailWidth { sizeClass == .regular ? width ?? .wide : .phone }
+  private var builder: NewsletterBuilder {
+    NewsletterBuilder(content: document["content"].items, selection: $selection, sheet: $sheet) { next, source in
+      change(document.changing("content", to: .array(next)), source: source)
+    }
   }
+  private var emailPreview: some View {
+    let draft = store.item["status"].text == "draft"
+    return NewsletterPreview(
+      store: store, document: draft && document != .null ? document : store.item["content"],
+      subject: draft ? subject : store.item["subject"].text,
+      introduction: draft ? previewText : store.item["previewText"].text, sent: store.item["sendContext"])
+  }
+  @ViewBuilder private func sheetContent(_ shown: NewsletterSheet) -> some View {
+    switch shown {
+    case .preview:
+      NavigationStack {
+        emailPreview.navigationTitle(newsletterText("preview.title"))
+          .toolbar { Button(newsletterText("builder.done")) { sheet = nil } }
+      }
+    case .start:
+      NewsletterExistingStart(store: store) { content, meta in
+        change(content)
+        if subject.isEmpty { subject = meta["subject"] ?? "" }
+        if previewText.isEmpty { previewText = meta["previewText"] ?? "" }
+        sheet = nil
+      }
+    case .settings:
+      NewsletterBlockSettings(builder: builder, catalogue: catalogue, assets: pictureChoices,
+        accent: document["root"]["props"]["accentColor"].text)
+    case .add(let place):
+      NewsletterBlockPicker(kinds: kinds(at: place)) { add($0, at: place) }
+    }
+  }
+  private func kinds(at place: NewsletterPlace) -> [String] {
+    guard case .object(let types) = catalogue["settings"] else { return [] }
+    return NewsletterTree.kinds(Array(types.keys), at: place.slot, in: document["content"].items)
+  }
+  private func add(_ type: String, at place: NewsletterPlace) {
+    do { builder.add(try ClientsOfflineRenderer.value("newNewsletterBlock", [type, newsletterWords()]), at: place) }
+    catch { store.error = newsletterRefusal(error, newsletterText("native.failed")) }
+  }
+  private func undo() { if let before = history.undo(from: document) { document = before } }
+  private func redo() { if let after = history.redo(from: document) { document = after } }
 
   private func load() {
     document = store.item["content"]
@@ -185,20 +175,49 @@ struct NewsletterEditor: View {
     savedSubject = subject
     savedPreviewText = previewText
     saveProblem = nil
+    conflict = false
     revision = store.item["contentRevision"].count
-    history = []
-    future = []
+    history = NewsletterHistory()
+    selection = nil
     do { catalogue = try ClientsOfflineRenderer.value("catalogue") }
-    catch { store.error = error.localizedDescription }
+    catch { store.error = newsletterRefusal(error, newsletterText("native.failed")) }
   }
-  private func change(_ next: ChatValue) {
+  private func change(_ next: ChatValue, source: String? = nil) {
     guard document != next else { return }
-    history = Array(history.suffix(19)) + [document]
-    future = []
+    history.record(document, source: source)
     document = next
+  }
+  private var pictureChoices: NewsletterPictureChoices {
+    NewsletterPictureChoices(
+      api: store.api, folder: store.records["settings"]?["picturesFolder"] ?? .null,
+      pictures: store.records["pictures"]?.items ?? [], loaded: store.records["pictures"] != nil,
+      refresh: { await store.refresh() })
+  }
+  private var saveState: String {
+    if conflict { return "conflict" }
+    if saveProblem != nil { return "failed" }
+    return dirty || writer != nil ? "pending" : "saved"
+  }
+  private func reload() {
+    debounce?.cancel()
+    store.perform {
+      if let writer { _ = try? await writer.value }
+      await store.refresh()
+      if store.error == nil { load() }
+    }
+  }
+  /// A failed write is tried again on the next change, as on the web; a conflict is not.
+  private func edited() {
+    if !conflict { saveProblem = nil }
+    scheduleSave()
   }
   private func write(done: Bool) {
     debounce?.cancel()
+    // Somebody else's email stands: leaving writes nothing over it.
+    if conflict {
+      if done { store.openItem(store.item.id) }
+      return
+    }
     store.perform {
       try await flush()
       if done { store.openItem(store.item.id) } else { store.notice = newsletterText("settings.saved") }
@@ -206,7 +225,7 @@ struct NewsletterEditor: View {
   }
   private func scheduleSave() {
     debounce?.cancel()
-    guard authorized, store.ready, !locked, dirty, saveProblem == nil else { return }
+    guard authorized, store.ready, !locked, !conflict, dirty, saveProblem == nil else { return }
     debounce = Task { @MainActor in
       do { try await Task.sleep(for:.milliseconds(800)) } catch { return }
       try? await flush()
@@ -246,248 +265,14 @@ struct NewsletterEditor: View {
         }
         saveProblem = nil
       } catch {
-        if ClientsGrant(store.api) == grant && !(error is CancellationError) { saveProblem = error.localizedDescription }
+        if ClientsGrant(store.api) == grant && !(error is CancellationError) {
+          if (error as? ChatFailure)?.code == "NEWSLETTER_CONTENT_CONFLICT" { conflict = true }
+          saveProblem = newsletterRefusal(error, newsletterText("builder.saveFailed"))
+        }
         throw error
       }
     }
     writer = task
     try await task.value
   }
-  private var previewSubject: String { store.item["status"].text == "draft" ? subject : store.item["subject"].text }
-  private var previewIntroduction: String { store.item["status"].text == "draft" ? previewText : store.item["previewText"].text }
-
-  private func render() async -> Bool {
-    let item = store.item
-    let content = item["status"].text == "draft" && document != .null ? document : item["content"]
-    let grant = ClientsGrant(store.api)
-    let sent = item["sendContext"]
-    let settings = store.records["settings"] ?? .null
-    let team = store.api.teams.first { $0.id == store.api.teamID }
-    var context: [String: Any] = ["language":sent == .null ? newsletterText("native.languageCode") : sent["language"].text,
-      "subject":previewSubject, "previewText":previewIntroduction,
-      "logoUrl":NSNull(), "teamName":sent == .null ? team?.label ?? "" : sent["teamName"].text,
-      "postalAddress":sent == .null ? settings["postalAddress"].text : sent["postalAddress"].text]
-    do {
-      let images = try await NewsletterPictures.preview(document: content, api: store.api,
-        pages: store.records["pictures"]?.items ?? [], sent: sent)
-      try Task.checkCancellation()
-      for (key, value) in images { context[key] = value }
-      let html = try ClientsOfflineRenderer.call("email", [content.newsletterJSON,context]).toString() ?? ""
-      let rendered = try await NewsletterPreviewAssets.embed(in:html, style:content["root"]["props"], origin:store.api.adminOrigin)
-      guard !Task.isCancelled, store.ready, ClientsGrant(store.api) == grant else { return false }
-      preview = rendered
-      return true
-    } catch { if !Task.isCancelled { store.error = error.localizedDescription }; return false }
-  }
-}
-
-enum NewsletterBlockLevel { case root, section, column, card }
-struct NewsletterBlocks: View {
-  let blocks: [ChatValue]
-  let catalogue: ChatValue
-  let level: NewsletterBlockLevel
-  let pictures: [ChatValue]
-  let changed: ([ChatValue]) -> Void
-  @State private var error = ""
-  private var kinds: [String] {
-    guard case .object(let types) = catalogue["settings"] else { return [] }
-    return types.keys.filter { type in
-      level == .root || (level == .section && type == "Columns")
-        || (level != .card && type == "Card") || !["Card","Columns","Section"].contains(type)
-    }.sorted()
-  }
-  private func title(_ type: String) -> String {
-    newsletterText("builder.blocks." + (type == "Picture" ? "image" : type.lowercased()) + ".name")
-  }
-  var body: some View {
-    ForEach(Array(blocks.enumerated()), id: \.element.newsletterBlockID) { index, block in
-      let type = block["type"].text
-      let props = block["props"]
-      DisclosureGroup(title(type)) {
-        NewsletterProperties(props: props, fields: catalogue["settings"][type].items, catalogue: catalogue, pictures: pictures) {
-          var next = blocks; next[index] = block.changing("props", to: $0); changed(next)
-        }
-        ForEach(childSlots(block), id: \.self) { slot in
-          if type == "Columns" { Text(newsletterText("builder.fields.item", ["index":String((childSlots(block).firstIndex(of: slot) ?? 0) + 1)])) }
-          AnyView(NewsletterBlocks(blocks: props[slot].items, catalogue: catalogue, level: type == "Columns" ? .column : type == "Card" ? .card : .section,
-            pictures: pictures) { children in
-              var next = blocks
-              next[index] = block.changing("props", to: props.changing(slot, to: .array(children)))
-              changed(next)
-            })
-        }
-        Menu(newsletterText("actions.more")) {
-          ForEach([-1,1], id: \.self) { step in
-            Button(newsletterText(step < 0 ? "builder.moveUp" : "builder.moveDown")) {
-              var next = blocks; next.swapAt(index,index + step); changed(next)
-            }.disabled(!blocks.indices.contains(index + step))
-          }
-          Button(newsletterText("builder.actions.duplicate")) {
-            var next = blocks; next.insert(copy(block), at: index + 1); changed(next)
-          }
-          Button(newsletterText("builder.actions.remove"), role: .destructive) {
-            var next = blocks; next.remove(at: index); changed(next)
-          }
-        }
-      }
-    }
-    Menu(newsletterText("builder.addBlock")) {
-      ForEach(kinds, id: \.self) { type in
-        Button(title(type)) {
-          do {
-            let fresh = try ClientsOfflineRenderer.value("newNewsletterBlock", [type,newsletterWords()])
-            changed(blocks + [fresh])
-          } catch { self.error = error.localizedDescription }
-        }
-      }
-    }
-    if !error.isEmpty { Text(error).foregroundStyle(.red) }
-  }
-  private func childSlots(_ block: ChatValue) -> [String] {
-    switch block["type"].text {
-    case "Section","Card": return ["blocks"]
-    case "Columns":
-      let layout = block["props"]["layout"].text
-      return layout == "quarters" ? ["left","middle","middleRight","right"] : layout == "thirds" ? ["left","middle","right"] : ["left","right"]
-    default: return []
-    }
-  }
-  private func copy(_ block: ChatValue) -> ChatValue {
-    var props = block["props"].changing("id", to: .string(block["type"].text + "-" + UUID().uuidString))
-    for key in ["blocks","left","middle","middleRight","right"] {
-      if case .array(let children) = props[key] { props = props.changing(key, to: .array(children.map(copy))) }
-    }
-    return block.changing("props", to: props)
-  }
-}
-
-func newsletterWords() -> [String:String] {
-  var words: [String:String] = [:]
-  for key in ["answer","button","caption","heading","label","month","name","question","role","text"] {
-    words[key] = newsletterText("builder.placeholders." + key)
-  }
-  words["itemHeading"] = newsletterText("layouts.copy.itemHeading")
-  words["itemCaption"] = newsletterText("layouts.copy.caption")
-  return words
-}
-
-private extension ChatValue {
-  var newsletterBlockID: String { self["props"]["id"].text }
-}
-
-private struct NewsletterProperties: View {
-  let props: ChatValue
-  let fields: [ChatValue]
-  let catalogue: ChatValue
-  let pictures: [ChatValue]
-  let changed: (ChatValue) -> Void
-  var body: some View {
-    ForEach(fields, id: \.self) { field in
-      let key = field["key"].text
-      let title = "builder.fields." + field["label"].text
-      let current = props[key]
-      switch field["kind"].text {
-      case "choice":
-        let list = field["list"].text
-        let options = catalogue["choices"][list].items
-        let selected = current == .null ? field["fallback"] : current
-        Picker(newsletterText(title), selection: Binding(get: { selected }, set: { next in
-          if next == .null, case .object(var fields) = props {
-            fields.removeValue(forKey:key)
-            changed(.object(fields))
-            return
-          }
-          var new = props.changing(key, to: next)
-          if key == "layout", case .array = props["left"] {
-            let shown = next.text == "quarters" ? ["left","middle","middleRight","right"] : next.text == "thirds" ? ["left","middle","right"] : ["left","right"]
-            var keeper = "left"
-            for side in ["middle","middleRight"] {
-              if shown.contains(side) { keeper = side }
-              else { new = new.changing(keeper,to:.array(new[keeper].items + new[side].items)).changing(side,to:.array([])) }
-            }
-          }
-          changed(new)
-        })) {
-          if field["optional"].yes && field["fallback"] == .null {
-            Text(newsletterText("builder.choices.automatic")).tag(ChatValue.null)
-          }
-          ForEach(options, id: \.self) { value in
-            Text(value.text.isEmpty ? value.count.formatted() : list == "network" ? value.text.capitalized
-              : newsletterText("builder.choices." + list + "." + value.text)).tag(value)
-          }
-        }
-      case "yesno":
-        Toggle(newsletterText(title), isOn: Binding(get: { current.yes }, set: { changed(props.changing(key,to:.flag($0))) }))
-      case "colour":
-        NewsletterColor(title: title, value: current.text) { changed(props.changing(key,to:.string($0))) }
-        if field["automatic"].yes && current != .null {
-          Button(newsletterText("builder.choices.automatic")) {
-            if case .object(var fields) = props { fields.removeValue(forKey:key); changed(.object(fields)) }
-          }
-        }
-      case "number":
-        Stepper(value: Binding(get: { current.count }, set: { changed(props.changing(key,to:.number(Double($0)))) }),
-                in: field["min"].count...max(field["min"].count,field["max"].count)) {
-          LabeledContent(newsletterText(title), value: current.count.formatted())
-        }
-      case "list":
-        let values = current.items
-        DisclosureGroup(newsletterText(title)) {
-          ForEach(values.indices, id: \.self) { index in
-            AnyView(NewsletterProperties(props: values[index], fields: field["item"].items, catalogue: catalogue, pictures: pictures) { value in
-              var next = values; next[index] = value; changed(props.changing(key,to:.array(next)))
-            })
-            Button(newsletterText("builder.actions.remove"), role: .destructive) {
-              var next = values; next.remove(at: index); changed(props.changing(key,to:.array(next)))
-            }
-          }
-          Button(newsletterText("builder.fields.item", ["index":String(values.count + 1)])) {
-            var fresh: [String:ChatValue] = [:]
-            for child in field["item"].items {
-              let kind = child["kind"].text
-              if kind == "picture" { fresh["pictureId"] = .null }
-              else {
-                let fallback = catalogue["choices"][child["list"].text].items.first ?? .null
-                fresh[child["key"].text] = kind == "choice" ? fallback : kind == "yesno" ? .flag(false) : .string("")
-              }
-            }
-            changed(props.changing(key,to:.array(values + [.object(fresh)])))
-          }.disabled(values.count >= field["max"].count)
-        }
-      case "pair":
-        AnyView(NewsletterProperties(props: current == .null ? .object([:]) : current, fields: field["item"].items,
-          catalogue: catalogue, pictures: pictures) { changed(props.changing(key,to:$0)) })
-      case "picture":
-        Menu(newsletterText("builder.settings.choosePicture")) {
-          ForEach(pictures, id: \.id) { picture in Button(picture.label) { setPicture(picture.id, stock: false) } }
-          ForEach(catalogue["industries"].items, id: \.self) { industry in
-            Menu(newsletterText("designs.industries." + industry.text)) {
-              ForEach(catalogue["slots"].items, id: \.self) { slot in
-                Button(newsletterSlotName(slot.text)) { setPicture(industry.text + "/" + slot.text, stock: true) }
-              }
-            }
-          }
-          Button(newsletterText("builder.actions.remove")) { setPicture("", stock: false) }
-        }
-      case "richtext":
-        NewsletterRichText(html: Binding(get: { current.text }, set: { changed(props.changing(key,to:.string($0))) }))
-      default:
-        TextField(newsletterText(title), text: Binding(get: { current.text }, set: {
-          let limit = field["max"].count
-          changed(props.changing(key,to:.string(limit > 0 ? String($0.prefix(limit)) : $0)))
-        }), axis: .vertical)
-      }
-    }
-  }
-  private func setPicture(_ id: String, stock: Bool) {
-    guard case .object(var data) = props else { return }
-    data["pictureId"] = id.isEmpty || stock ? .null : .string(id)
-    data["stockId"] = stock ? .string(id) : nil
-    changed(.object(data))
-  }
-}
-
-func newsletterSlotName(_ slot: String) -> String {
-  let parts = slot.split(separator: "-")
-  return newsletterText("designs.brand.places." + (parts.first.map(String.init) ?? slot), ["number":parts.last.map(String.init) ?? ""])
 }

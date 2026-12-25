@@ -3,8 +3,7 @@
     "navigation": {
       "title": "Muévete por Nessie",
       "text": [
-        "Cuando abres la dirección de Nessie de tu equipo, empiezas en <strong>Canales</strong>. Usa la navegación de la izquierda en un ordenador o las pestañas de la parte inferior en un teléfono para moverte entre las áreas. En el navegador del teléfono, comprueba <strong>Más</strong> si una pestaña no aparece. Cuando vuelvas a abrir la aplicación en Android, puedes elegir adónde ir mientras Nessie comprueba si has iniciado sesión. Toca un canal reciente. Se abrirá cuando Nessie confirme que sigues teniendo acceso.",
-        "En Android, desplázate hacia abajo por el menú inicial para ver más canales de los grupos grandes.",
+        "Cuando abres la dirección de Nessie de tu equipo, empiezas en <strong>Canales</strong>. Usa la navegación de la izquierda en un ordenador o las pestañas de la parte inferior en un teléfono para moverte entre las áreas. En el navegador del teléfono, comprueba <strong>Más</strong> si una pestaña no aparece.",
         "Vuelve a <strong>Canales</strong> para <conversations>retomar una conversación</conversations>, abre <strong>Proyectos</strong> para <projects>encontrar un proyecto</projects> o abre <strong>Documentos</strong> para <documents>encontrar un archivo</documents>.",
         "Usa <strong>Canales recientes</strong> para volver a una conversación que hayas visitado. En un ordenador, usa <strong>Atrás</strong> y <strong>Adelante</strong> en la barra superior para recorrer los lugares por los que has pasado."
       ]
@@ -47,6 +46,17 @@
       "text": [
         "Busca en <docs>la documentación de Nessie</docs> los pasos para realizar una tarea. Para informar de un problema o sugerir una mejora, abre el menú de tu cuenta y elige <strong>Enviar comentarios</strong>. En un teléfono, encontrarás el menú de la cuenta en la parte superior de <strong>Canales</strong>.",
         "También puedes preguntar a cualquier agente con tus palabras, por ejemplo «¿Cómo añado a un compañero?». Busca los pasos en esta documentación y enlaza la página. Dile «Llévame allí» y te la abrirá."
+      ]
+    },
+    "phoneApps": {
+      "title": "Las apps para teléfono",
+      "items": [
+        "Tras actualizar a las nuevas apps para teléfono, todos inician sesión una vez más. Eliminar y reinstalar una app también cierra la sesión.",
+        "Un teléfono admite hasta seis cuentas; las añades y cambias en el menú de cuenta. Al cerrar sesión se quitan del teléfono los datos guardados y las notificaciones de esa cuenta.",
+        "Las apps guardan una copia de chats, proyectos, tickets, documentos, tablas, paneles, listas de Clientes y Familia, así que las pantallas se abren al instante y luego se actualizan.",
+        "No guardan copia de las páginas de Administración, Finanzas, el correo conectado, las alertas, las contraseñas, las pantallas de seguridad de Familia ni los resultados de búsqueda.",
+        "Dev conserva las sesiones que has abierto. Una sesión de T3 Code se puede seguir leyendo aunque su ordenador esté apagado.",
+        "Administración y Tus ajustes tienen las mismas páginas que la app web; lo que ves depende de tu rol. Los enlaces a páginas de Nessie en la respuesta de un agente o en una tarjeta se abren en la app. Los enlaces compartidos y los formularios públicos se abren en un navegador."
       ]
     }
   }

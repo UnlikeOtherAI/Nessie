@@ -20,6 +20,7 @@ struct FinanceCompliance: View {
   @StateObject private var actions = ComplianceActions()
   @State private var year = "2026"
   @State private var showing = false
+  @Environment(\.financeLeave) private var leave
   private var tab: String { session.route.params["tab"] ?? "deadlines" }
   private var tabs: [String] { ["deadlines", "registers", "catalogue"] }
 
@@ -27,7 +28,7 @@ struct FinanceCompliance: View {
     let load = { try await ComplianceRead.read(session) }
     FinanceRead(session: session, failureKey: complianceFailure, load: load) { read, current, refresh in
       let scope = ComplianceScope(read: read, actions: actions, current: current, refresh: refresh)
-      NessieScreen(surface: .grouped, onRefresh: { await MainActor.run { if !actions.busy { refresh() } } }, content: {
+      FinanceScreen(refresh: { if !actions.busy { refresh() } }, content: {
         if tab != "catalogue" { controls(scope) }
         if actions.busy { NessieSpinner(financeCopy("cash.loading")) }
         if !actions.notice.isEmpty { NessieNotice(actions.notice).nessiePageMargin() }
@@ -50,7 +51,8 @@ struct FinanceCompliance: View {
 
   private func open(_ tab: String, _ entity: String, _ current: () -> Bool) {
     guard current(), !actions.busy else { return }
-    session.open(financePath("/finance/live/compliance", ["tab": tab, "entityId": entity]))
+    let move = { session.open(financePath("/finance/live/compliance", ["tab": tab, "entityId": entity])) }
+    if let leave { leave.go(move) } else { move() }
   }
 
   private func controls(_ scope: ComplianceScope) -> some View {
@@ -66,7 +68,7 @@ struct FinanceCompliance: View {
         NessieFormField(complianceCopy("fields.entityFilter")) {
           NessieSelect(all, selection: choice, options: [NessieOption("", all)] + options)
         }
-        NessieListRow(financeCopy("entities.actions.manage"), accessory: .chevron) {
+        FinanceLeaveRow(label: financeCopy("entities.actions.manage")) {
           if scope.current() {
             session.open(financePath("/admin/finance", ["section": "entities", "entityId": entity]))
           }

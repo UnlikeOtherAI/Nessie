@@ -138,7 +138,7 @@
         "No hay fórmulas ni vínculos entre filas de tablas distintas. La única búsqueda entre tablas es el filtro <strong>está en una columna de otra tabla</strong>.",
         "«Esta semana», «el mes pasado» y «en los últimos 30 días» se calculan en UTC.",
         "Un spreadsheet importado desde Docs se lee en su última versión guardada.",
-        "En los teléfonos, una tabla funciona como lista: busca, abre una fila para editar sus campos, o elige <strong>Mostrar como tabla</strong> para ver la cuadrícula completa.",
+        "En las apps, un iPad o una tableta Android muestra una tabla como una cuadrícula que puedes editar, en la que puedes pegar y ajustar el ancho de las columnas. En un teléfono, una tabla es una lista de fichas: abre una para editar sus campos o elige <strong>Mostrar como tabla</strong> en el menú de la tabla para ver la cuadrícula.",
         "Si quien administra tu Nessie desactiva Tablas, desaparece la sección Tablas y también las herramientas de tablas de los agentes y de los programas de IA conectados."
       ]
     }

@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "audience": "android",
+  "title": "See diagrams, wireframes, SVG and HTML files in the Android app",
+  "changes": [
+    "Team diagrams, workflow previews and Mermaid flowcharts are drawn in conversations. Tap one to enlarge it, or show it as a list.",
+    "Open a wireframe in Documents, go through its pages and links, and fill in its fields.",
+    "SVG files are drawn, with zoom, and you can still see their code.",
+    "HTML files have Preview and Code. What you change in Code saves by itself. Scripts never run, so a page may look different in a browser."
+  ]
+}

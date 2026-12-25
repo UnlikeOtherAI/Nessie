@@ -212,7 +212,7 @@
       "V natívnej aplikácii Nessie otvorte <strong>Správa</strong> › <strong>Modely AI</strong> › <strong>Hlas a zvuk</strong>. Ak je vo vašom zariadení dostupné <strong>Miestne diktovanie v angličtine</strong>, stiahnite jeho model a pri prvom nahrávaní povoľte prístup k mikrofónu. Pomocou mikrofónu v konverzácii diktujte a pred odoslaním text skontrolujte.",
       "V zostavách pre Mac a Windows s položkou <strong>Nessie Dictation</strong> v ponuke avatara ju vyberte a otvorte okno diktovania. Na Macu môžete v časti <strong>Nessie</strong> › <strong>Nástroje</strong> vyhľadať aj položku <strong>Diktovanie</strong>. Na nastavenie miestneho diktovania z prehliadača použite natívnu aplikáciu.",
       "Rozpoznávanie prebieha v zariadení. Sťahovanie pokračuje, kým je aplikácia otvorená, a po opätovnom otvorení sa obnoví. Aplikácia pred sprístupnením modelu skontroluje súbory.",
-      "Keď je lokálne diktovanie v Androide vypnuté, tímový model odošle nahrávku službe tímu na rozpoznávanie reči. Pred odoslaním text skontrolujte."
+      "Keď je miestne diktovanie vypnuté, tímový model odošle nahrávku do hlasovej služby vášho tímu. Pred odoslaním text skontrolujte."
     ]
   },
   "article": {

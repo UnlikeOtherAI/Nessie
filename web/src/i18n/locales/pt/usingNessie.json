@@ -3,8 +3,7 @@
     "navigation": {
       "title": "Encontre seu caminho",
       "text": [
-        "Quando você abre o endereço do Nessie da sua equipe, começa em <strong>Canais</strong>. Use a navegação à esquerda no computador ou as abas na parte inferior do telefone para alternar entre as áreas. No navegador do telefone, confira <strong>Mais</strong> se uma aba estiver fora de vista. Quando voltar a abrir a aplicação Android, pode escolher para onde ir enquanto a Nessie verifica se tem sessão iniciada. Toque num canal recente. O canal abre assim que a Nessie confirmar que ainda tem acesso.",
-        "No Android, desloque o menu inicial para baixo para ver mais canais em grupos grandes.",
+        "Quando você abre o endereço do Nessie da sua equipe, começa em <strong>Canais</strong>. Use a navegação à esquerda no computador ou as abas na parte inferior do telefone para alternar entre as áreas. No navegador do telefone, confira <strong>Mais</strong> se uma aba estiver fora de vista.",
         "Volte a <strong>Canais</strong> para <conversations>retomar uma conversa</conversations>, abra <strong>Projetos</strong> para <projects>encontrar um projeto</projects> ou abra <strong>Documentos</strong> para <documents>encontrar um arquivo</documents>.",
         "Use <strong>Canais recentes</strong> para voltar rapidamente a uma conversa que você visitou. No computador, use <strong>Voltar</strong> e <strong>Avançar</strong> na barra superior para refazer o caminho percorrido."
       ]
@@ -47,6 +46,17 @@
       "text": [
         "Pesquise os <docs>documentos do Nessie</docs> para ver as etapas de uma tarefa. Para relatar um problema ou sugerir uma melhoria, abra o menu da sua conta e escolha <strong>Enviar comentários</strong>. No telefone, encontre o menu da conta no topo de <strong>Canais</strong>.",
         "Você também pode perguntar a qualquer agente com suas palavras, por exemplo “Como adiciono um colega?”. Ele procura as etapas nesta documentação e coloca o link da página. Diga “Me leve até lá” e ele abre a página para você."
+      ]
+    },
+    "phoneApps": {
+      "title": "As apps para telemóvel",
+      "items": [
+        "Depois da atualização para as novas apps, todos iniciam sessão mais uma vez. Eliminar e reinstalar uma app também termina a sessão.",
+        "Um telemóvel aceita até seis contas; adicione-as e mude entre elas no menu da conta. Ao terminar sessão, os dados guardados e as notificações dessa conta são removidos do telemóvel.",
+        "As apps mantêm uma cópia de conversas, projetos, tickets, documentos, tabelas, painéis, listas de Clientes e Família, para que os ecrãs abram de imediato e depois se atualizem.",
+        "Não mantêm cópias das páginas de Administração, das Finanças, do correio ligado, dos alertas, das palavras-passe, dos ecrãs de segurança da Família nem dos resultados de pesquisa.",
+        "O Dev guarda as sessões que abriu. Uma sessão T3 Code continua legível com o respetivo computador desligado.",
+        "A Administração e As suas definições têm as mesmas páginas da app web; o que vê depende da sua função. As ligações para páginas do Nessie na resposta de um agente ou num cartão abrem na app. Ligações partilhadas e formulários públicos abrem num navegador."
       ]
     }
   }

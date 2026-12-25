@@ -11,17 +11,24 @@ extension ConversationContext {
   var isOrganizationAdmin: Bool {
     me["user"]["roleIds"].items.contains { ["owner", "admin"].contains($0.text) }
   }
+
+  /// Exchanges between agents are read in the agents' administration, so they follow that section's access.
+  var readsExchanges: Bool {
+    let context = me["context"]
+    let allowed = context["allowedSections"]
+    return context["teamInterface"].text != "family"
+      && (allowed == .null || allowed.items.contains { $0.text == "admin" })
+  }
 }
 
-/// The transcript stays mounted under native panels. Only a hosted destination is handed to the
-/// presenter, and only after checking both the published choices and the current thread record.
+/// The transcript stays mounted under native panels. Which sections there are is decided here, from the
+/// channel, the current thread record and what this person may do.
 struct ConversationChrome<Content: View>: View {
   @EnvironmentObject private var palette: ChatPalette
   @ObservedObject var api: ChatAPI
   @ObservedObject var controller: ConversationController
   let context: ConversationContext
   let path: String
-  let homeOwned: Bool
   let action: ChatAction
   @ViewBuilder let content: () -> Content
   @State private var requested = "messages"
@@ -44,7 +51,7 @@ struct ConversationChrome<Content: View>: View {
     return !dashboard && context.isOrganizationAdmin && holds
   }
 
-  private var nativeTabs: [ConversationTab] {
+  private var tabs: [ConversationTab] {
     var items: [ConversationTab] = []
     if context.directAgent != nil && isThread {
       items.append(ConversationTab(id: "conversations", label: L("Conversations")))
@@ -58,7 +65,7 @@ struct ConversationChrome<Content: View>: View {
       if !dashboard && agent["todosEnabled"].yes {
         items.append(ConversationTab(id: "to-dos", label: L("To-dos")))
       }
-      if direct != nil || managedTriggers {
+      if direct != nil || managedTriggers || dashboard {
         items.append(ConversationTab(id: "triggers", label: L("Triggers")))
       }
     }
@@ -74,38 +81,9 @@ struct ConversationChrome<Content: View>: View {
     return items
   }
 
-  private var tabs: [ConversationTab] {
-    if homeOwned { return nativeTabs }
-    guard let choices = api.sections?.conversationChoices(at: path) else {
-      // Preserve the legacy native sections while the publisher loads. Only a current
-      // published model can add the reader's Triggers tab or hand Tickets to the page.
-      return nativeTabs.filter { $0.id != "tickets" && ($0.id != "triggers" || managedTriggers) }
-    }
-    let allowed = Set(nativeTabs.map(\.id))
-    return choices.compactMap { choice in
-      guard allowed.contains(choice.id) else { return nil }
-      return ConversationTab(id: choice.id, label: choice.label)
-    }
-  }
-
   private var selection: String {
     requested != "conversations" && ChatPath.validTabs.contains(requested)
       && tabs.contains { $0.id == requested } ? requested : "messages"
-  }
-
-  private func hosted(_ section: String) {
-    guard controller.visible, controller.active, controller.current(api, path),
-      let current = controller.identity().conversationContext, let direct = current.direct(controller.extras),
-      let target = direct.present(section, from: path, homeOwned: homeOwned, panel: api.sections) else { return }
-    if section == "triggers" {
-      guard let agent = current.directAgent,
-        ConversationTriggerAccess(agent: agent, admin: current.isOrganizationAdmin, own: true,
-          dashboard: !current.channel["dashboardId"].text.isEmpty, session: current.me).emailSetup else { return }
-    }
-    switch target {
-    case .web(let address): action("present-web", address)
-    case .channelSection(let id): action("channel-section", id)
-    }
   }
 
   private func select(_ id: String) {
@@ -115,23 +93,41 @@ struct ConversationChrome<Content: View>: View {
       return
     }
     UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-    if id == "tickets" {
-      hosted(id)
-    } else {
-      requested = id
-    }
+    requested = id
+  }
+
+  private func emailPlace(_ agent: ChatValue) -> ConversationEmailSetupModel.Place {
+    let agentConversation = context.channel["type"].text == "dm" && !context.channel["isGroupDm"].yes
+    return ConversationEmailSetupModel.Place(
+      agentID: agent.id, channelID: context.channel.id, threadID: context.thread,
+      ownConversation: agentConversation,
+      hereOffered: agentConversation && context.thread != context.channel["defaultThreadId"].text)
   }
 
   @ViewBuilder private var panel: some View {
     switch selection {
+    case "tickets":
+      if let direct, direct.offersTickets {
+        ConversationTicketsPanel(
+          api: api, agentID: direct.agent, projectID: direct.source["projectId"].text, channelID: direct.channel,
+          threadID: direct.thread, revision: controller.revision, navigate: navigate)
+          .id([api.owner, api.generation, direct.agent, direct.source["projectId"].text])
+      }
     case "files":
-      ChannelDetails(api: api, channel: context.channel, section: "files", navigate: navigate)
+      ChannelDetails(
+        api: api, channel: context.channel, section: "files", navigate: navigate,
+        agent: context.channel["isGroupDm"].yes ? nil : context.directAgent)
     case "to-dos":
       if let agent = context.agent {
         AgentTodosPanel(api: api, agent: agent, privateHome: context.isPrivateHome, navigate: navigate)
       }
     case "triggers":
-      if !controller.recordResolved, isThread, context.directAgent != nil,
+      if dashboard, let agent = context.agent {
+        DashboardTriggersPanel(
+          api: api, dashboard: context.channel["dashboardId"].text, agent: agent, revision: controller.revision,
+          navigate: navigate)
+          .id([api.owner, api.generation, context.channel["dashboardId"].text])
+      } else if !controller.recordResolved, isThread, context.directAgent != nil,
         context.thread != context.channel["defaultThreadId"].text {
         // Managers can enter before the record arrives. Wait for it to decide whether
         // this thread has a second, independent sources read before announcing an empty panel.
@@ -141,7 +137,7 @@ struct ConversationChrome<Content: View>: View {
         AgentTriggersPanel(
           api: api, agent: agent, thread: context.thread, rights: rights, revision: controller.revision,
           offersMove: direct?.offersMove == true, moving: controller.extras.moving,
-          move: controller.moveUpdates, emailSetup: { hosted("triggers") }, navigate: navigate)
+          move: controller.moveUpdates, emailPlace: emailPlace(agent), navigate: navigate)
           .id(rights)
           .id([api.owner, api.generation, agent.id, context.thread])
       }
@@ -156,6 +152,11 @@ struct ConversationChrome<Content: View>: View {
   }
 
   @ViewBuilder private var notices: some View {
+    if let agent = context.directAgent, context.channel["type"].text == "dm", !context.channel["isGroupDm"].yes {
+      ChatAgentAvailabilityView(
+        api: api, agent: agent, privateRoom: true, ownsRoom: context.channel["dmUserId"].text == api.userID,
+        navigate: navigate)
+    }
     if let press = controller.move {
       switch press.status {
       case .pending:

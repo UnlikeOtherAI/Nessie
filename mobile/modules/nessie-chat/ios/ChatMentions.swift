@@ -14,6 +14,10 @@ struct ChatMentions {
   /// Who the composer's `@` list offers: the team's active people, then its agents, then the assistants that
   /// answer for someone in the room.
   let candidates: [Candidate]
+  /// What a conversation calls the viewer's own assistant: Nessie in a family, else "Personal Assistant".
+  let assistantName: String
+  /// Whether the team is a family, which calls its assistant Nessie whatever its record is named.
+  let family: Bool
 
   struct Candidate: Hashable, Identifiable {
     let id: String
@@ -26,6 +30,8 @@ struct ChatMentions {
     /// The words written after the `@` when they are not the label: the viewer's own assistant is listed as
     /// "Personal Assistant" and written with its owner's name, as on the web.
     var insertion: String?
+    /// What tells two people with one name apart: the address, as the web's picker shows it.
+    var detail: String?
     var inserted: String { insertion ?? label }
   }
 
@@ -34,7 +40,7 @@ struct ChatMentions {
   /// Assistant never appears as an ordinary agent: the same name would address nobody in a room.
   init(
     people: [ChatValue] = [], agents: [ChatValue] = [], presences: [ChatValue] = [], viewerID: String = "",
-    ownAssistant: String = "Personal Assistant", policy: ChatComposerPolicy = .work
+    ownAssistant: String = "Personal Assistant", policy: ChatComposerPolicy = .work, family: Bool = false
   ) {
     var targets: [String: Set<Target>] = [:]
     var identities: [String: ChatValue] = [:]
@@ -42,10 +48,23 @@ struct ChatMentions {
     let ordinary = agents.filter { $0["agentKind"].text != "personal_assistant" && policy.offers(agent: $0) }
     peopleSource = people
     agentsSource = agents
+    // Two people with one name are told apart by their address, where the web's picker adds it
+    // (`buildUserMentionEntities`). Without one the id stands in, so they still differ.
+    var named: [String: Int] = [:]
+    for person in active {
+      let name = person["displayName"].text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+      if !name.isEmpty { named[name, default: 0] += 1 }
+    }
     var listed = (active.map { ($0, false) } + ordinary.map { ($0, true) }).compactMap { entry, isAgent -> Candidate? in
       let label = entry[isAgent ? "name" : "displayName"].text.trimmingCharacters(in: .whitespacesAndNewlines)
       guard !label.isEmpty, UUID(uuidString: entry.id) != nil else { return nil }
-      return Candidate(id: entry.id, label: label, isAgent: isAgent)
+      // A built-in agent is listed under its translated name and written with its own.
+      let written = isAgent ? entry["mentionName"].text.trimmingCharacters(in: .whitespacesAndNewlines) : ""
+      let address = entry["email"].text.trimmingCharacters(in: .whitespacesAndNewlines)
+      return Candidate(
+        id: entry.id, label: label, isAgent: isAgent,
+        insertion: written.isEmpty || written == label ? nil : written,
+        detail: (named[label.lowercased()] ?? 0) > 1 ? (address.isEmpty ? entry.id : address) : nil)
     }
     var presenceTargets: [(String, Target)] = []
     for presence in presences {
@@ -66,6 +85,8 @@ struct ChatMentions {
       if !shown.isEmpty { presenceTargets.append((shown.lowercased(), Target(id: agent, kind: "agent"))) }
     }
     candidates = listed
+    assistantName = ownAssistant
+    self.family = family
     for (kind, entries) in [("user", active), ("agent", ordinary)] {
       for entry in entries {
         let label = entry[kind == "user" ? "displayName" : "name"].text
@@ -73,6 +94,8 @@ struct ChatMentions {
         guard !label.isEmpty, UUID(uuidString: entry.id) != nil else { continue }
         identities[entry.id] = entry
         targets[label, default: []].insert(Target(id: entry.id, kind: kind))
+        let written = entry["mentionName"].text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        if kind == "agent", !written.isEmpty { targets[written, default: []].insert(Target(id: entry.id, kind: kind)) }
       }
     }
     for (name, target) in presenceTargets {
@@ -193,12 +216,13 @@ struct ChatMentions {
 
   /// The same directory for one room: its assistants are added, and the policy of the surface that shows it
   /// decides which agents `@` offers.
+  /// `ownAssistant` is left out where the directory already says what the team calls the assistant.
   func scoped(
-    to channel: ChatValue, viewerID: String, ownAssistant: String, policy: ChatComposerPolicy
+    to channel: ChatValue, viewerID: String, ownAssistant: String? = nil, policy: ChatComposerPolicy
   ) -> ChatMentions {
     ChatMentions(
       people: peopleSource, agents: agentsSource, presences: channel["personalAssistantPresences"].items,
-      viewerID: viewerID, ownAssistant: ownAssistant, policy: policy)
+      viewerID: viewerID, ownAssistant: ownAssistant ?? assistantName, policy: policy, family: family)
   }
 
   struct AddressedAgents: Equatable {

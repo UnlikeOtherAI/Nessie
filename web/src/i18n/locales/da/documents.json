@@ -241,17 +241,26 @@
     "phone": {
       "title": "På din telefon",
       "text": [
-        "Dokumenter virker det samme på en telefon. Mapper åbner én ad gangen; <strong>Ny</strong> → <strong>Upload…</strong> tilføjer fotos og filer fra telefonen til den mappe, du er i, og <strong>Del link</strong> sender et dokument gennem telefonens delingsvisning."
+        "Telefonapps har deres egne skærme til Dokumenter. Mapper åbnes én ad gangen."
+      ],
+      "items": [
+        "Brug knappen + til et nyt dokument. Menuen opretter mapper, regneark, tabeller og wireframes, importerer et regneark og uploader filer.",
+        "Tryk på en linje for at skrive i den. Knapperne over den formaterer de ord, du markerer, eller det, du skriver som det næste. Du kan udgive dokumenter og navngive versioner. Ord, der ikke er gemt, bliver på telefonen. Et dokument med indhold, appen ikke kan redigere, åbnes skrivebeskyttet.",
+        "Regneark kan oprettes, importeres og redigeres i apps. Se <spreadsheets>Spreadsheets</spreadsheets>.",
+        "Tekstfiler kan redigeres. Lyd og video afspilles på filens egen side. PDF-filer og billeder åbnes i telefonens fremviser. En HTML-fil har <strong>Preview</strong> og <strong>Code</strong>, og det, du ændrer i Code, gemmes af sig selv. Appen tegner selv siden og kører aldrig dens scripts, så den kan se anderledes ud i en browser; tryk på <strong>Download</strong> for at gemme filen og åbne den dér. SVG-filer tegnes også, og wireframes åbner med sider og links, der virker. Tryk på en SVG-fil for at zoome ind.",
+        "<strong>Rediger med agent</strong> på en wireframe eller en HTML-fil åbner en chat med en agent, der kan ændre den. Chatten er privat for dig. Alle, der kan åbne filen, ser det, der er gemt.",
+        "For at tilføje en note skal du trykke og holde for at markere ord i et afsnit og derefter trykke på <strong>Tilføj note</strong>. Tryk på en markeret passage for at læse noten og svare. Går markeringen hen over et linjeskift, får noten ordene før det. Du kan ikke markere ord i en kodeblok til en note.",
+        "<strong>Versionshistorik</strong> viser én tekst i stedet for to kolonner. Fjernede ord har et minustegn og er streget over. Tilføjede ord har et plustegn og er understreget."
       ]
     },
     "download": {
       "title": "Download en fil til din enhed",
       "steps": [
         "Åbn en uploadet fil fra <strong>Docs</strong> eller et projekts <strong>Docs</strong>, og tryk derefter på <strong>Download</strong>. Du kan også vælge <strong>Download</strong> fra filens rækkemenu.",
-        "I Android-appen skal du vælge en destinationsmappe. I iPhone- eller iPad-appen skal du vælge <strong>Gem i Filer</strong> i delingsarket. I en browser går filen gennem browserens downloads."
+        "I telefonapps åbnes delingsmenuen, hvor du vælger, hvor filen skal gemmes eller sendes hen. I en browser går filen gennem browserens downloads."
       ],
       "after": [
-        "Hvis appen beder dig opdatere for at downloade, skal du installere opdateringen eller åbne Nessie i browseren. For filer over 64 MiB skal du bruge browseren."
+        "Telefonapps henter op til 60 MiB ad gangen. Brug en browser til mere."
       ]
     },
     "project": {

@@ -241,17 +241,26 @@
     "phone": {
       "title": "On your phone",
       "text": [
-        "Documents works the same on a phone. Folders open one at a time; <strong>New</strong> → <strong>Upload…</strong> adds photos and files from the phone to the folder you are in, and <strong>Share link</strong> sends a document through the phone’s share sheet."
+        "The phone apps have their own Documents screens. Folders open one at a time."
+      ],
+      "items": [
+        "Use the + button for a new document. The menu creates folders, spreadsheets, tables and wireframes, imports a spreadsheet and uploads files.",
+        "Tap a line to write in it. The buttons above it format the words you select, or what you type next. You can publish documents and name versions. Words that haven’t saved stay on the phone. A document with content the app can’t edit opens as view only.",
+        "Spreadsheets can be created, imported and edited in the apps. See <spreadsheets>Spreadsheets</spreadsheets>.",
+        "Text files can be edited. Sound and video play on the file’s own page. PDFs and pictures open in the phone’s viewer. An HTML file has <strong>Preview</strong> and <strong>Code</strong>, and what you change in Code saves by itself. The app draws the page itself and never runs its scripts, so it may look different in a browser; press <strong>Download</strong> to save the file and open it there. SVG files are drawn too, and wireframes open with their pages and links working. Tap an SVG file to zoom in.",
+        "<strong>Edit with agent</strong> on a wireframe or an HTML file opens a chat with an agent that can change it. The chat is private to you. Everyone who can open the file sees what is saved.",
+        "To add a note, touch and hold to select words in a paragraph, then tap <strong>Add note</strong>. Tap a marked passage to read its note and reply. If the selection runs over a line break, the note takes the words before it. You can’t select words in a code block for a note.",
+        "<strong>Version history</strong> shows one text instead of two columns. Removed words have a minus sign and are struck through. Added words have a plus sign and are underlined."
       ]
     },
     "download": {
       "title": "Download a file to your device",
       "steps": [
         "Open an uploaded file from <strong>Docs</strong> or a project’s <strong>Docs</strong>, then press <strong>Download</strong>. You can also choose <strong>Download</strong> from the file’s row menu.",
-        "In the Android app, choose a destination folder. In the iPhone or iPad app, choose <strong>Save to Files</strong> in the share sheet. In a browser, the file goes through your browser’s downloads."
+        "In the phone apps, the share sheet opens, where you choose where to save or send the file. In a browser, the file goes through your browser’s downloads."
       ],
       "after": [
-        "If the app asks you to update for downloads, install the update or open Nessie in your browser. For files over 64 MiB, use the browser."
+        "The phone apps download up to 60 MiB at a time. For more, use a browser."
       ]
     },
     "project": {

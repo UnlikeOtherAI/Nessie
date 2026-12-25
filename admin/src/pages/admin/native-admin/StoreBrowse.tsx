@@ -1,9 +1,12 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AgentListingSummary, AgentStoreCategory } from '@nessie/schemas'
+import { agentDisplayName, agentDisplayRole } from '../../../facades/agents/agent-display-name'
+import { useAgentList } from '../../../facades/agents/queries'
 import { useAgentStoreListings, useAgentStoreShelfPages } from '../../../facades/agent-store/hooks'
 import type { AdminItem, AdminPublisher, AdminScreen } from '../../../lib/native-admin-presentation'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
+import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useTabParam } from '../../../navigation/useTabParam'
 import {
   AGENT_STORE_AUDIENCE_ORDER, agentListingHref, agentStoreEmptyKind, agentStoreMatchTotal,
@@ -18,6 +21,9 @@ type BrowseProps = AdminPublisher & { screen: AdminScreen; slug: string | null }
 
 export function StoreBrowse({ screen, publish, slug }: BrowseProps) {
   const { t } = useTranslation('agentStore')
+  const { t: agents } = useTranslation('agents')
+  const { me } = useAuthSession()
+  const builtIn = useAgentList('built-in').items
   const open = useOpenRoute()
   const [audience, select, , update] = useTabParam('audience', AGENT_STORE_AUDIENCE_ORDER, 'all')
   const [category, setCategory] = useState<AgentStoreCategory | null>(null)
@@ -112,6 +118,15 @@ export function StoreBrowse({ screen, publish, slug }: BrowseProps) {
       }
       items.push(...provided.items)
     }
+  }
+  // The agents that come with Nessie, under the store as on the web: each row opens the agent's own page.
+  if (!searching && !listing.isPending && builtIn.length) {
+    items.push({ id: 'built-in', kind: 'row', label: t('store.builtInTitle'), detail: t('store.builtInDescription') })
+    for (const agent of builtIn) items.push({ id: 'built-in-' + agent.id, kind: 'row', avatar: true,
+      label: agentDisplayName(agent, agents), detail: agentDisplayRole(agent, agents),
+      portrait: agent.avatarAttachmentId && (agent.agentKind !== 'personal_assistant' || agent.ownerUserId === me?.user.id)
+        ? '/api/attachments/' + encodeURIComponent(agent.avatarAttachmentId) : undefined,
+      run: () => void open('/admin/agents/' + agent.id) })
   }
   if (slug) return <StoreInstall key={slug} slug={slug} screen={{ ...screen, items }} publish={publish} />
   return <AdminContent {...screen} items={items} publish={publish} />

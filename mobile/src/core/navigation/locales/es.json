@@ -1,0 +1,315 @@
+{
+  "tabs": {
+    "channels": "Canales",
+    "comms": "Clientes",
+    "projects": "Proyectos",
+    "finance": "Finanzas",
+    "dev": "Dev",
+    "knowledge": "Docs",
+    "admin": "Admin",
+    "search": "Buscar"
+  },
+  "family": {
+    "home": "Inicio",
+    "chat": "Chat",
+    "lists": "Listas",
+    "calendar": "Calendario",
+    "notes": "Notas",
+    "helpers": "Ayudantes",
+    "safe": "Caja fuerte",
+    "parents": "Padres",
+    "me": "Yo",
+    "help": "Ayuda"
+  },
+  "clients": {
+    "title": "Clientes",
+    "finance": "Finanzas",
+    "dashboard": "Panel",
+    "tasks": "Tareas",
+    "calendars": "Calendarios",
+    "calendarOverview": "Resumen",
+    "calendarOwn": "Tu calendario",
+    "outbox": "Bandeja de salida",
+    "unsent": "Aún sin enviar",
+    "lifecycle": "Ciclo de vida",
+    "inbox": "Bandeja de entrada",
+    "addChannel": "Añadir canal",
+    "viewAll": "Todas",
+    "viewMine": "Mías",
+    "viewUnassigned": "Sin asignar",
+    "teams": "Equipos",
+    "accounts": "Cuentas",
+    "onlyYou": "Solo tú",
+    "attentionCount": "Conversaciones nuevas que necesitan atención: {{count}}",
+    "mailboxReconnect": "Sesión cerrada",
+    "mailboxOff": "Desactivado",
+    "mailboxNoAccess": "Sin permiso de lectura",
+    "newsletter": "Boletín",
+    "campaigns": "Campañas",
+    "performance": "Rendimiento",
+    "signupForms": "Formularios de suscripción",
+    "settings": "Configuración",
+    "outreach": "Outreach",
+    "batches": "Envíos",
+    "templates": "Plantillas",
+    "contacts": "Contactos",
+    "contactsMenu": "Añadir a Contactos",
+    "addContacts": "Añadir contactos",
+    "newList": "Lista nueva",
+    "people": "Personas",
+    "expandPeople": "Mostrar etapas del ciclo de vida",
+    "collapsePeople": "Ocultar etapas del ciclo de vida",
+    "reorderMailbox": "Mover {{label}}",
+    "reorderPosition": "{{label}}, posición {{position}} de {{total}}.",
+    "moveUp": "Subir",
+    "moveDown": "Bajar",
+    "unlinked": "Aún no están en tu CRM",
+    "contactForms": "Formularios de contacto",
+    "lists": "Listas",
+    "listMenu": "Más para {{name}}",
+    "deleteList": "Eliminar lista",
+    "mergeSuggestions": "Sugerencias de fusión",
+    "businesses": "Empresas",
+    "businessesAll": "Todas",
+    "locations": "Ubicaciones",
+    "mailboxes": "Buzones",
+    "mailboxesAll": "Todos",
+    "expand": "Desplegar {{name}}",
+    "collapse": "Plegar {{name}}",
+    "outboxViews": {
+      "to_review": "Por revisar",
+      "scheduled": "Programados",
+      "with_agent": "Con el agente",
+      "sent": "Enviados",
+      "skipped": "No se enviarán"
+    },
+    "stages": {
+      "uncontacted": "Sin contactar",
+      "cold": "Contactado · Frío",
+      "prospect": "Prospecto",
+      "client": "Cliente",
+      "rejected": "Rechazado",
+      "cancelled": "Cancelado",
+      "other": "Otro"
+    },
+    "counts": {
+      "openCount": {
+        "one": "{{count}} conversación abierta",
+        "few": "{{count}} conversaciones abiertas",
+        "other": "{{count}} conversaciones abiertas"
+      },
+      "unlinkedCount": {
+        "one": "{{count}} contacto aún no está en tu CRM",
+        "few": "{{count}} contactos aún no están en tu CRM",
+        "other": "{{count}} contactos aún no están en tu CRM"
+      },
+      "stageCount": {
+        "one": "{{count}} cliente en esta etapa",
+        "few": "{{count}} clientes en esta etapa",
+        "other": "{{count}} clientes en esta etapa"
+      },
+      "listCount": {
+        "one": "{{count}} contacto en esta lista",
+        "few": "{{count}} contactos en esta lista",
+        "other": "{{count}} contactos en esta lista"
+      },
+      "suggestionCount": {
+        "one": "{{count}} sugerencia de fusión abierta",
+        "few": "{{count}} sugerencias de fusión abiertas",
+        "other": "{{count}} sugerencias de fusión abiertas"
+      },
+      "outboxCount": {
+        "one": "{{count}} mensaje",
+        "few": "{{count}} mensajes",
+        "other": "{{count}} mensajes"
+      }
+    }
+  },
+  "dev": {
+    "title": "Dev",
+    "work": "Trabajo",
+    "machines": "Máquinas",
+    "builderella": "Builderella",
+    "ci": "Comprobaciones CI fallidas",
+    "deepTest": "DeepTest",
+    "modelPreferences": "Preferencias de modelos",
+    "needsYou": "Te espera",
+    "tickets": "Tickets en curso",
+    "stages": {
+      "waiting": "Espera a empezar",
+      "working": "En curso",
+      "needs_you": "Te espera",
+      "review": "En revisión",
+      "merge_checks": "Comprobaciones antes de fusionar",
+      "paused": "En pausa",
+      "blocked": "Bloqueado",
+      "done": "Terminado"
+    },
+    "reasons": {
+      "offline": "Su máquina está desconectada",
+      "turned_off": "Su máquina está apagada",
+      "owner_paused": "Su máquina está en pausa desde el ordenador",
+      "work_paused": "Todo el trabajo en su máquina está en pausa",
+      "sessions_off": "En su máquina las sesiones de programación están desactivadas",
+      "outside_hours": "Fuera del horario de su máquina",
+      "slots_full": "Su máquina no tiene ningún hueco libre",
+      "not_lent": "Su máquina no está prestada al equipo",
+      "platform_mismatch": "Ninguna máquina con la plataforma adecuada",
+      "no_access": "El agente no puede usar ninguna máquina",
+      "no_machine": "Ninguna máquina puede aceptarlo",
+      "hold": "La fusión está en espera",
+      "session_failed": "Una sesión ha fallado",
+      "cancelled": "Cancelado",
+      "pending_request": "Espera la respuesta de alguien",
+      "work_failed": "El trabajo ha fallado",
+      "checks_failed": "Comprobaciones fallidas",
+      "awaiting_delivery": "Fusionada; falta marcarlo como hecho",
+      "waiting_machine": "Espera una máquina",
+      "queued": "En cola",
+      "pinned_elsewhere": "Se ha elegido otra máquina para él"
+    },
+    "t3Sessions": "Sesiones T3",
+    "untitled": "Sesión sin título",
+    "t3": {
+      "working": "En curso",
+      "settled": "Terminadas",
+      "snoozed": "Pospuestos",
+      "off": "Las sesiones de T3 están desactivadas. Actívalas en un equipo para verlas aquí.",
+      "waiting": "Esperando a T3 Code. Actualiza y abre T3 Code y Nessie Computer. Permite T3 en Programas y Aplicaciones locales.",
+      "paused": "Revisa la conexión del equipo, las pausas y el horario de las sesiones.",
+      "serviceOnly": "Para mostrar las sesiones en Windows, usa una conexión desde la bandeja de Nessie Computer.",
+      "empty": "No hay sesiones de T3 activas.",
+      "pinned": "Fijada",
+      "until": "Hasta {{when}}",
+      "needsYou": {
+        "one": "{{count}} requiere tu atención",
+        "few": "{{count}} requieren tu atención",
+        "other": "{{count}} requieren tu atención"
+      },
+      "status": {
+        "approval": "Aprobación",
+        "input": "Entrada",
+        "action": "Requiere tu atención",
+        "request": "Solicitud",
+        "preparing": "Preparando",
+        "working": "Trabajando",
+        "waiting": "En espera",
+        "failed": "Falló",
+        "limited": "Limitada",
+        "done": "Hecho",
+        "woke": "Reactivada"
+      },
+      "organize": {
+        "pin": "Fijar",
+        "unpin": "Desfijar",
+        "wake": "Reactivar ahora",
+        "settle": "Dar por terminada",
+        "unsettle": "Volver a las activas",
+        "restore": "Restaurar",
+        "archive": "Archivar",
+        "snooze": "Posponer",
+        "changeTime": "Cambiar hora",
+        "snoozeIn3Hours": "En 3 horas",
+        "snoozeTomorrow": "Mañana a las {{time}}",
+        "snoozeMonday": "El próximo lunes a las {{time}}",
+        "group": "Grupo",
+        "noGroup": "Sin grupo",
+        "blockedTicket": "{{ticket}} sigue usando esta sesión",
+        "blockedWorking": "Sigue trabajando",
+        "blockedVersion": "Actualiza T3 Code en {{computer}}"
+      },
+      "errors": {
+        "title": "«{{title}}» no ha cambiado",
+        "groupsUnsupported": "La versión de T3 Code en {{computer}} no admite grupos. Actualiza T3 Code allí y vuelve a intentarlo.",
+        "groupsDisabled": "Los grupos de hilos están desactivados en {{computer}}. Actívalos en T3 Code, en Ajustes → Labs.",
+        "organizeUnsupported": "La versión de Nessie Computer o T3 Code en {{computer}} es demasiado antigua. Actualiza ambos y vuelve a intentarlo.",
+        "accessTooLow": "El acceso concedido a Nessie es insuficiente para esta sesión.",
+        "busy": "{{computer}} está guardando otro cambio de sesión. Vuelve a intentarlo en unos instantes.",
+        "offline": "{{computer}} está desconectado. Vuelve a intentarlo cuando se conecte.",
+        "denied": "Ya no puedes cambiar esta sesión.",
+        "gone": "Esta sesión ya no está en {{computer}}.",
+        "other": "T3 Code en {{computer}} ha rechazado el cambio.",
+        "ticketHold": "Es la sesión principal de {{ticket}}, que sigue en curso o en revisión. Termina primero el ticket.",
+        "approval": "La sesión está pendiente de aprobación.",
+        "alreadyArchived": "Restaura primero la sesión archivada.",
+        "groupChanged": "El grupo ha cambiado. Revisa la sesión y vuelve a intentarlo.",
+        "notSent": "El cambio no se envió al ordenador.",
+        "openTicket": "Abrir ticket"
+      },
+      "unknownTitle": "Sin respuesta de {{computer}}",
+      "unknownBody": "Puede que el cambio se haya aplicado. La lista muestra el último estado conocido."
+    },
+    "sources": {
+      "codex": "Codex",
+      "claude": "Claude",
+      "terminal": "Terminal"
+    }
+  },
+  "list": {
+    "failed": "No se pudo cargar esta lista.",
+    "retry": "Reintentar",
+    "settings": "Tus ajustes"
+  },
+  "missing": {
+    "title": "Esto no se puede abrir aquí",
+    "message": "El enlace lleva a una pantalla que esta aplicación no tiene. Vuelve atrás para continuar."
+  },
+  "bar": {
+    "account": "Abrir cuenta",
+    "search": "Buscar",
+    "team": "Equipo"
+  },
+  "session": {
+    "reauthorise": "Hay que renovar tu inicio de sesión",
+    "refused": "Esta cuenta no se puede usar aquí",
+    "teamRefused": "Este equipo no está disponible o tu acceso ha cambiado.",
+    "teamConflict": "Otra actualización de sesión terminó primero. Inténtalo de nuevo.",
+    "unavailable": "No se puede conectar con {{app}}",
+    "unavailableDetail": "Comprueba tu conexión. La aplicación sigue intentándolo.",
+    "retry": "Reintentar"
+  },
+  "settings": {
+    "failed": "No se pudo guardar esta elección. Inténtalo de nuevo.",
+    "languageFailed": "UnlikeOtherAI no pudo guardar tu preferencia de idioma."
+  },
+  "browser": {
+    "openFailed": "No se pudo abrir el navegador. Inténtalo de nuevo.",
+    "signOutFailed": "No se pudo cerrar sesión. Reinténtalo desde el menú de tu cuenta. Acceso al navegador detenido."
+  },
+  "sections": {
+    "denied": "No tienes acceso a esta sección en este equipo. Contacta con un administrador del equipo."
+  },
+  "announcement": {
+    "title": "Anuncio",
+    "open": "Abrir"
+  },
+  "controls": {
+    "retry": "Reintentar",
+    "loadMore": "Cargar más",
+    "loading": "Cargando",
+    "cancel": "Cancelar",
+    "done": "Listo",
+    "close": "Cerrar",
+    "back": "Atrás",
+    "clear": "Borrar",
+    "search": "Buscar",
+    "more": "Más acciones",
+    "send": "Enviar mensaje"
+  },
+  "news": {
+    "title": "Novedades de Nessie",
+    "fallback": "Abre las novedades desde el menú de tu cuenta.",
+    "open": "Abrir"
+  },
+  "history": {"back": "Atrás", "forward": "Adelante", "recent": "Canales recientes", "noRecent": "No hay canales recientes", "help": "Ayuda y comentarios"},
+  "sessionNotice": {
+    "approval": "{{program}} necesita tu aprobación",
+    "question": "{{program}} tiene una pregunta para ti",
+    "secret": "{{program}} necesita un secreto tuyo",
+    "finished": "{{program}} ha terminado",
+    "failed": "{{program}} se detuvo con un error",
+    "body": "{{title}} · {{computer}}",
+    "open": "Abrir sesión",
+    "turnEnded": "{{program}} espera tu siguiente mensaje"
+  }
+}

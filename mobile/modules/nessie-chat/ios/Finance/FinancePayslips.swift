@@ -11,7 +11,7 @@ struct FinancePayslips: View {
 
   var body: some View {
     FinanceRead(session: session, load: load) { data, current, refresh in
-      NessieScreen(surface: .grouped, onRefresh: { await MainActor.run { refresh() } }, content: {
+      FinanceScreen(refresh: { refresh() }, content: {
         if data["available"] == .flag(false) {
           NessieEmptyState(payrollCopy("notFound"))
         } else {

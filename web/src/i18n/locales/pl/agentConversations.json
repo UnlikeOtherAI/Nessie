@@ -7,13 +7,12 @@
   "where": {
     "title": "Gdzie to znaleźć",
     "items": [
-      "Na iPhonie (wersja przedpremierowa, iOS 17 lub nowszy) zacznij od karty <strong>Kanały</strong> i otwórz rozmowę. Karty zatwierdzeń i uprawnień pojawiają się w rozmowie, więc odpowiadasz na nie tam. Nie musisz otwierać rozmowy w przeglądarce.",
-      "Na iPhonie sekcje rozmowy, takie jak <strong>Pliki</strong>, są widoczne w samej rozmowie. Wybierz jedną, aby ją otworzyć. Aby wrócić, stuknij przycisk wstecz lub przesuń palcem od lewej krawędzi ekranu.",
-      "Na iPhonie używaj narzędzi pola wiadomości do takich zadań jak dołączanie plików, ustawianie celu czy rozpoczynanie pogłębionego researchu. To, które narzędzia się pojawią, zależy od agenta, Twojego zespołu i Twoich uprawnień.",
+      "W aplikacjach na telefon zacznij od karty <strong>Kanały</strong> i otwórz rozmowę. Karty zatwierdzeń i uprawnień pojawiają się właśnie tam, więc odpowiesz bez przeglądarki.",
+      "Narzędzia przy polu wiadomości załączają pliki, ustawiają cel lub uruchamiają pogłębione badanie. To, które się pojawią, zależy od agenta, zespołu i Twoich uprawnień.",
       "W menu wiadomości skopiuj link, aby otworzyć ją w rozmowie odpowiedniego zespołu, lub oznacz ją u siebie jako nieprzeczytaną.",
       "Otwórz <strong>Skrzynkę odbiorczą</strong> na górze <strong>Kanałów</strong>, aby zobaczyć nieprzeczytane według projektów oraz <strong>Bezpośrednie</strong> i <strong>Wspólne</strong>. Dotknij wiadomości, aby otworzyć ją w rozmowie. Liczą się tylko kanały, do których należysz. Po każdym dołączeniu do kanału licznik zaczyna od zera.",
       "W widoku <strong>Kanały</strong> każda zwinięta sekcja wyświetla łączną liczbę znajdujących się w niej nieprzeczytanych pozycji.",
-      "Na iPhonie otwórz <strong>Kanały</strong> i stuknij pływający przycisk <strong>+</strong> nad dolnymi kartami. Wybierz <strong>Wiadomość</strong>, <strong>Projekt</strong>, <strong>Kanał</strong> lub <strong>Agent</strong>. Opcja <strong>Zadanie</strong> pojawia się, jeśli masz projekt, w którym możesz tworzyć zadania.",
+      "W aplikacjach na telefon otwórz <strong>Kanały</strong> i dotknij pływającego <strong>+</strong> nad dolnymi kartami. Wybierz <strong>Wiadomość</strong>, <strong>Projekt</strong>, <strong>Kanał</strong> lub <strong>Agent</strong>. Opcja <strong>Zadanie</strong> pojawia się, jeśli masz projekt, w którym możesz tworzyć zadania.",
       "W aplikacji mobilnej stuknij <strong>Więcej</strong> na dolnym pasku nawigacji. Przycisk plusa pozostaje ukryty, dopóki menu jest otwarte.",
       "<strong>Osobisty asystent</strong> w lewym menu to rozmowa z twoim asystentem. Poproś asystenta, aby wyszukał kogoś na aktualnej liście członków zespołu.",
       "Każdy agent, z którym rozmawiasz, ma swoje rozmowy pod nazwą w menu. <strong>Nowa rozmowa</strong> rozpoczyna kolejną.",
@@ -45,7 +44,7 @@
       "Jeśli kanał wygląda na pusty, otwórz w nim <strong>Nieprzeczytane wiadomości</strong>, aby znaleźć rozmowy z nieprzeczytanymi wiadomościami.",
       "Dodaj wspólnego agenta do kanału z sekcji <strong>Szczegóły</strong> → <strong>Agenci</strong> tego kanału. Prywatni agenci działają tylko w prywatnej rozmowie swojego właściciela.",
       "Wspomnij agenta przez <strong>@</strong>, aby go o coś zapytać. Na kanale z innymi osobami odpowiada w wątku pod twoją wiadomością, dzięki czemu główny czat pozostaje czytelny; w rozmowie tylko z tobą odpowiada w głównym czacie.",
-      "Gdy pracuje nad wiadomością, przy tej wiadomości pojawia się reakcja 👀. Na Androidzie otwórz reakcje na wiadomość, aby przeglądać lub wyszukiwać emoji. Aby dodać emoji do szkicu, dotknij + i wybierz Emoji. W obu miejscach możesz wybrać kategorię i odcień skóry.",
+      "Gdy pracuje nad wiadomością, przy tej wiadomości pojawia się reakcja 👀. Otwórz reakcje na wiadomość, aby przeglądać lub wyszukiwać emoji. Aby dodać emoji do szkicu, dotknij + i wybierz Emoji. W obu miejscach możesz wybrać kategorię i odcień skóry.",
       "Bez wzmianki Jev, model decyzyjny Nessie, ocenia, czy wiadomość w ogóle wymaga agenta. <strong>Szczegóły</strong> → <strong>Jak agenci odpowiadają</strong> ustawiają wybory dla kanału: jakich reakcji agenci mogą używać i które decyzje prowadzą do dalszej pracy.",
       "Gdy agent wspomni cię przez <strong>@</strong> albo opublikuje kartę, która wskazuje ciebie jako osobę mającą odpowiedzieć, dostajesz wpis w dzwonku i takie samo powiadomienie na swoich urządzeniach jak wtedy, gdy wspomni cię człowiek. <strong>Ustawienia › Powiadomienia › Wzmianki</strong> włącza lub wyłącza powiadomienie na urządzeniach. Wyciszenie kanału też je zatrzymuje; wpis w dzwonku zostaje."
     ]
@@ -144,9 +143,9 @@
       "Pod kartą agent informuje, gdy zadał pytanie w zgłoszeniu, gdy praca utknęła, dopóki nie spojrzy na nią człowiek, oraz gdy praca się kończy lub zatrzymuje. Jej kroki zostają w wątku pracy zgłoszenia.",
       "Aby odpowiedzieć, napisz jedną wiadomość pod kartą. Jeśli jest przeznaczona dla pracy nad zgłoszeniem, agent przekaże ją słowo w słowo do wątku pracy zgłoszenia, gdzie czytają ją osoby, które mogą ten wątek otworzyć. Załączniki nie są przenoszone: dodaj pliki w zgłoszeniu.",
       "Potrzebujesz uprawnień do edycji tablicy zgłoszenia. Jeśli wyślesz kilka wiadomości, agent może poprosić o powtórzenie odpowiedzi w jednej wiadomości albo o wpisanie jej w zgłoszeniu. Jeśli praca się zakończyła albo agent nie może przekazać odpowiedzi, napisz ją w zgłoszeniu.",
-      "Aby wiadomości o zgłoszeniu przestały trafiać do Twojej rozmowy, usuń jego kartę w aplikacji internetowej. Sama praca toczy się dalej.",
+      "Aby przestać dostawać wieści o zgłoszeniu w swojej rozmowie, usuń jego kartę. Sama praca toczy się dalej.",
       "Jeśli zgłoszenie trafi do projektu, którego nie możesz otworzyć, jego tytuł przestaje być widoczny. Publikowany jest tylko koniec pracy, jako zgłoszenie przeniesione do innego projektu.",
-      "Rozmowa projektu ma kartę <strong>Zgłoszenia</strong> z pracą agenta w tym projekcie. Jest w aplikacji internetowej; aplikacje na telefon jeszcze jej nie mają.",
+      "Rozmowa projektu ma kartę <strong>Zgłoszenia</strong> z pracą agenta w tym projekcie.",
       "Po przeniesieniu aktualizacji projektu trwająca już praca dostaje nową kartę w nowej rozmowie wraz z następną wiadomością."
     ]
   },
@@ -210,7 +209,7 @@
       "Jeśli to ty musisz zatwierdzić, ale nie widzisz tej rozmowy, karta trafia też do twojej rozmowy z Osobistym asystentem.",
       "W przypadku e-maili z twojego Gmaila <strong>Zatwierdź i nie pytaj ponownie</strong> albo <strong>Przestań pytać przed wysłaniem e-maila</strong> (<strong>na dziś</strong>, <strong>na 30 dni</strong> lub <strong>dopóki nie wyłączę</strong>) zapisuje regułę. Możesz ją cofnąć w <strong>Połączonych kontach</strong>. Nigdy nie dotyczy harmonogramu ani automatyzacji.",
       "Nie ma osobnej listy zatwierdzeń. Zawsze znajdują się w rozmowie, z której pochodzą.",
-      "Na kartę zatwierdzenia lub uprawnienia odpowiadasz elementami sterującymi na samej karcie, na iPhonie tak samo jak w sieci. Jeśli karta prosi o zalogowanie się u dostawcy, zrób to z poziomu karty.",
+      "Na kartę zatwierdzenia lub uprawnienia odpowiadasz przyciskami na samej karcie. Jeśli karta prosi o zalogowanie się u dostawcy, zrób to z poziomu karty.",
       "Stronę lub listę zadań możesz otworzyć z karty publikacji także po podjęciu decyzji."
     ],
     "figureAlt": "Karta od Projektanta agentów proponująca agenta sprzedaży, z przyciskami Przyjmij, Edytuj i Odrzuć",
@@ -252,7 +251,7 @@
   "sendFiles": {
     "title": "Wysyłaj i otwieraj pliki na czacie",
     "steps": [
-      "W polu wiadomości wybierz <strong>Dołącz pliki</strong> albo przeciągnij pliki do rozmowy. Napisz, co agent ma z nimi zrobić, a następnie wyślij wiadomość. Użyj opcji <strong>Usuń</strong> obok pliku, aby wyjąć go przed wysłaniem.",
+      "W polu wiadomości wybierz <strong>Dołącz pliki</strong> albo przeciągnij pliki do rozmowy. Napisz, co agent ma z nimi zrobić, a następnie wyślij wiadomość. Użyj opcji <strong>Usuń</strong> obok pliku, aby wyjąć go przed wysłaniem. W aplikacjach na telefon <strong>Nagraj wiadomość głosową</strong> w polu wiadomości dołącza nagranie, które inni mogą odtworzyć w rozmowie.",
       "Aby otworzyć otrzymany plik, wybierz jego nazwę w wiadomości. Użyj opcji <strong>Pobierz</strong>, aby zachować kopię, albo <strong>Zapisz w Dokumentach</strong>, aby wybrać folder, do którego możesz zapisywać. Zamknij podgląd, aby wrócić do wiadomości.",
       "Jeśli Nessie nie mogła potwierdzić dostarczenia, wybierz w pierwotnej próbie opcję <strong>Ponów wysyłanie tej wiadomości</strong>. Spowoduje to sprawdzenie tego samego wysłania i zachowanie jego załączników razem."
     ]
@@ -324,7 +323,7 @@
     "title": "Rozmowy głosowe z agentem",
     "intro": "Rozpocznij rozmowę głosową na żywo z agentem bezpośrednio z nagłówka konwersacji. Dźwięk trafia bezpośrednio między Twoim urządzeniem a Fish Audio, OpenAI lub Google, a transkrypcja tekstowa jest zapisywana w rozmowie.",
     "steps": [
-      "Otwórz rozmowę z agentem, do którego chcesz zadzwonić, i naciśnij przycisk połączenia w nagłówku. Na Androidzie zezwól aplikacji na dostęp do mikrofonu podczas połączenia.",
+      "Otwórz rozmowę z agentem, do którego chcesz zadzwonić, i naciśnij przycisk połączenia w nagłówku. W aplikacjach na telefon zezwól na dostęp do mikrofonu, gdy pojawi się prośba.",
       "Informacje → Model → Więcej opcji → Głos — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Podczas rozmowy kliknij Powrót do czatu, aby sprawdzić prośby o zgodę, karty lub odpowiedzi bez przerywania połączenia."
     ],
@@ -332,7 +331,8 @@
       "Surowy dźwięk z mikrofonu i głośnika trafia bezpośrednio do Fish Audio, OpenAI lub Google i nigdy nie jest zapisywany ani przesyłany jako dźwięk przez Nessie.",
       "Fragmenty transkrypcji są przesyłane w numerowanych partiach zgodnie z uprawnieniami do pobierania i okresem przechowywania rozmowy.",
       "Jeśli połączenie zostanie przerwane przed potwierdzeniem ostatniej partii, Nessie zachowuje otrzymany tekst i oznacza zapis oraz plik jako częściowe.",
-      "Rozmowa trwa tak długo, jak długo są kredyty na jej opłacenie. Jeśli skończą się w trakcie rozmowy, mniej więcej minutę przed końcem usłyszysz trzy krótkie sygnały, agent się pożegna, a zapis rozmowy poda, że skończyły się kredyty."
+      "Rozmowa trwa tak długo, jak długo są kredyty na jej opłacenie. Jeśli skończą się w trakcie rozmowy, mniej więcej minutę przed końcem usłyszysz trzy krótkie sygnały, agent się pożegna, a zapis rozmowy poda, że skończyły się kredyty.",
+      "Aplikacje na iPhone’a, iPada i Androida dzwonią tym samym głosem co wersja internetowa: Fish Audio, OpenAI lub Google, zależnie od ustawienia agenta."
     ]
   }
 }

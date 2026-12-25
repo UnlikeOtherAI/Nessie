@@ -63,6 +63,17 @@ internal class PaymentOrder(
         return command.put("invoiceId", invoice.id).put("effectiveDate", date).put("disputedAmount", disputed ?: JSONObject.NULL)
     }
 
+    /** An approver reads which invoice a reversal reopens by its number. */
+    private suspend fun reversedInvoice(): String {
+        val id = allocation.text("invoiceId")
+        require(financeId(id))
+        val point = data.draftAt("coverage.point")
+        val path = clientsQuery("$FINANCE_API/native/invoices/$id/balance", *financeSnapshot(point).toTypedArray())
+        val document = book.session.get(path).obj("document").obj("value")
+        if (document.id != id || document.text("number").isEmpty()) throw DraftStateError("source")
+        return document.text("number")
+    }
+
     suspend fun review(input: JSONObject): PaymentIntent {
         require(book.allows(action.action) && LocalDate.parse(input.text("date")).toString() == input.text("date"))
         if (action == PaymentOperation.Record) return PaymentIntent(action, receipt(input), input)
@@ -73,6 +84,11 @@ internal class PaymentOrder(
         val words = input.draftSet("source", label).draftSet("debtor.reference", record.obj("economicDebtor"))
             .draftSet("invoice", invoice.text("number")).draftSet("invoiceId", allocation.text("invoiceId"))
             .draftSet("allocated", allocation.optJSONObject("money"))
+        if (action == PaymentOperation.Reverse) {
+            val named = words.draftSet("invoice", reversedInvoice())
+                .draftSet("allocationDate", allocation.text("effectiveDate"))
+            return PaymentIntent(action, command, named)
+        }
         return PaymentIntent(action, command, words)
     }
 }

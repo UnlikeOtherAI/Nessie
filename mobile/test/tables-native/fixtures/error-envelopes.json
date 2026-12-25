@@ -1,0 +1,62 @@
+[
+  {
+    "status": 404,
+    "error": {
+      "code": "not_available",
+      "message": "not available",
+      "field": "/source",
+      "details": null
+    }
+  },
+  {
+    "status": 422,
+    "error": {
+      "code": "unknown_field",
+      "message": "No column named Town.",
+      "field": "/where/items/0/field",
+      "details": {
+        "alternatives": [
+          "city",
+          "name"
+        ],
+        "refusals": [
+          {
+            "code": "unknown_field",
+            "path": "/where/items/0/field",
+            "message": "No column named Town.",
+            "alternatives": [
+              "city",
+              "name"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "status": 409,
+    "error": {
+      "code": "database_being_created",
+      "message": "creating",
+      "field": null,
+      "details": null
+    }
+  },
+  {
+    "status": 400,
+    "error": {
+      "code": "invalid_document",
+      "message": "bad",
+      "field": "/body",
+      "details": {
+        "refusals": [
+          {
+            "code": "invalid_document",
+            "path": "/take",
+            "message": "too many"
+          }
+        ]
+      }
+    }
+  }
+]

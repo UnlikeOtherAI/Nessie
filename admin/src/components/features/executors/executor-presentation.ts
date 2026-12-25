@@ -1,7 +1,5 @@
 import i18n from '../../../i18n/i18n'
-import type {
-  ExecutorCodingAgentName, ExecutorRecordResponse, ImplementedExecutorOperationKey,
-} from '@nessie/schemas'
+import type { ExecutorCodingAgentName, ExecutorRecordResponse } from '@nessie/schemas'
 
 // One reading of an executor's scope, shared by the list row, the detail
 // header and anything else that names it. Its status is read the same way
@@ -24,31 +22,9 @@ export const executorProfilesLabel = (executor: ExecutorRecordResponse): string 
     connected_browser: i18n.t('list.profileBrowser', { ns: 'executors' }),
   })[profile]).join(', ') || i18n.t('list.waitingCapabilities', { ns: 'executors' })
 
-// Match the server tool registry: iMessage has no server-owned feature yet.
-type ServerExecutorOperationKey = Exclude<ImplementedExecutorOperationKey, 'imessage.send'>
-
-export const EXECUTOR_OPERATION_LABELS: Record<ServerExecutorOperationKey, string> = {
-  'file.list': 'Browse files',
-  'file.read': 'Read files',
-  'file.write': 'Edit draft copies',
-  'command.run': 'Run permitted programs',
-  'browser.open': 'Open an isolated browser',
-  'browser.observe': 'Read the isolated browser',
-  'browser.act': 'Use the isolated browser',
-  'browser.connected.open': 'Connect an approved browser tab',
-  'browser.connected.observe': 'Read the connected tab',
-  'browser.connected.act': 'Use the connected tab',
-  'coding.launch': 'Start a coding session',
-  'coding.observe': 'Check coding progress',
-  'workspace.review': 'Review draft changes',
-  'workspace.promote': 'Apply approved changes to the computer',
-  'sandbox.stop': 'Stop a work session',
-  'mcp.tools': 'Discover local app tools',
-  'mcp.call': 'Use local app tools',
-}
-
+/** A computer operation as a person names it, in their language; a key this build does not know is shown as is. */
 export const executorOperationLabel = (key: string): string =>
-  EXECUTOR_OPERATION_LABELS[key as ServerExecutorOperationKey] ?? key
+  i18n.t(`operations.${key}`, { ns: 'executors', defaultValue: key })
 
 /** The coding agents the built-in bridge runs, as a person names them. */
 export const EXECUTOR_CODING_AGENT_LABELS: Record<ExecutorCodingAgentName, string> = {

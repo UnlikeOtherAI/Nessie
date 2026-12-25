@@ -301,8 +301,8 @@ control. Apple requires its own in-app purchase for anything bought inside an
 app (App Store guideline 3.1.1), and UOA sells Nessie's credits, plans and
 add-ons, so those apps leave buying to the web. `isAppStoreApp()`
 (`admin/src/lib/app-store-app.ts`) is the one check. It reads two structural
-facts the shells publish before the admin loads: the iOS app's
-`window.__nessieNativeShell.platform` inside the React Native WebView, and the
+facts the apps publish before the admin code runs: the iOS app's
+`window.__nessieNativeShell.platform` (`mobile/src/admin-host/browser/window.ts`), and the
 Mac App Store build's `window.__nessieAppStore`, which only the `app-store`
 Cargo feature in `tauri:build:appstore` sets. The web, the Developer ID Mac
 app and Android keep every purchase.

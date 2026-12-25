@@ -3,8 +3,7 @@
     "navigation": {
       "title": "Gjeni rrugën tuaj",
       "text": [
-        "Kur hapni adresën e ekipit tuaj Nessie, nisni te <strong>Kanalet</strong>. Përdorni navigimin në të majtë në kompjuter ose skedat në fund në telefon për të lëvizur mes zonave. Në shfletuesin e telefonit, kontrolloni <strong>Më shumë</strong> nëse një skedë është jashtë pamjes. Kur rihapni aplikacionin në Android, mund të zgjidhni ku të shkoni ndërsa Nessie kontrollon nëse keni hyrë në llogari. Prekni një kanal të përdorur së fundi. Ai hapet sapo Nessie të konfirmojë se ende keni qasje.",
-        "Në Android, lëvizni poshtë në menynë fillestare për të parë më shumë kanale në grupet e mëdha.",
+        "Kur hapni adresën e ekipit tuaj Nessie, nisni te <strong>Kanalet</strong>. Përdorni navigimin në të majtë në kompjuter ose skedat në fund në telefon për të lëvizur mes zonave. Në shfletuesin e telefonit, kontrolloni <strong>Më shumë</strong> nëse një skedë është jashtë pamjes.",
         "Kthehuni te <strong>Kanalet</strong> për të <conversations>vazhduar një bisedë</conversations>, hapni <strong>Projektet</strong> për të <projects>gjetur një projekt</projects> ose hapni <strong>Dokumentet</strong> për të <documents>gjetur një skedar</documents>.",
         "Përdorni <strong>Kanalet e fundit</strong> për t’u kthyer te një bisedë që vizituat. Në kompjuter, përdorni <strong>Prapa</strong> dhe <strong>Përpara</strong> në shiritin e sipërm për të rikujtuar ku keni qenë."
       ]
@@ -47,6 +46,17 @@
       "text": [
         "Kërkoni në <docs>dokumentet e Nessie</docs> për hapat e një detyre. Për të raportuar një problem ose sugjeruar një përmirësim, hapni menynë e llogarisë dhe zgjidhni <strong>Dërgo përshtypje</strong>. Në telefon, gjeni menynë e llogarisë në krye të <strong>Kanalet</strong>.",
         "Mund të pyetni edhe çdo agjent me fjalët tuaja, për shembull “Si të shtoj një koleg?”. Ai i gjen hapat në këtë dokumentacion dhe jep lidhjen e faqes. Thoni “Më ço atje” dhe ai jua hap faqen."
+      ]
+    },
+    "phoneApps": {
+      "title": "Aplikacionet për telefon",
+      "items": [
+        "Pas përditësimit te aplikacionet e reja për telefon, të gjithë hyjnë edhe një herë. Edhe fshirja dhe riinstalimi i një aplikacioni ju nxjerr nga llogaria.",
+        "Një telefon mban deri në gjashtë llogari; i shtoni dhe i ndërroni te menyja e llogarisë. Dalja heq nga telefoni të dhënat e ruajtura dhe njoftimet e asaj llogarie.",
+        "Aplikacionet mbajnë një kopje të bisedave, projekteve, tiketave, dokumenteve, tabelave, paneleve, listave të klientëve dhe Familjes, kështu që ekranet hapen menjëherë e pastaj përditësohen.",
+        "Nuk mbajnë kopje të faqeve të Administrimit, të Financave, të postës së lidhur, sinjalizimeve, fjalëkalimeve, ekraneve të sigurisë së Familjes apo rezultateve të kërkimit.",
+        "Dev mban sesionet që keni hapur. Një sesion T3 Code mbetet i lexueshëm edhe kur kompjuteri i tij është i fikur.",
+        "Administrimi dhe Cilësimet tuaja kanë të njëjtat faqe si aplikacioni në ueb; çfarë shihni varet nga roli juaj. Lidhjet drejt faqeve të Nessie në përgjigjen e një agjenti ose në një kartë hapen në aplikacion. Lidhjet e ndara dhe formularët publikë hapen në shfletues."
       ]
     }
   }

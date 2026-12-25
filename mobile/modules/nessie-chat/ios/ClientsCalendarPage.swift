@@ -9,6 +9,9 @@ struct ClientsCalendarPage: View {
   @State private var week: ChatValue = .null
   @State private var accounts: [ChatValue] = []
   @State private var ownHours: ChatValue = .null
+  @State private var startedHours = false
+  @State private var hoursSetForYou = false
+  @State private var choosingPeople = false
   @State private var loaded = ""
   @State private var loadID = UUID()
   @State private var problem: String?
@@ -48,13 +51,16 @@ struct ClientsCalendarPage: View {
             openEvent: open, addEvent: { add($0, on: day) }, meeting: { schedule($0) })
         }
         ownAccountSection
-        ClientsCalendarAvailability(api: api) { revision += 1 }
+        ClientsCalendarAvailability(api: api, setForYou: hoursSetForYou) { revision += 1 }
         ClientsCalendarManagement(api: api, calendars: calendars, hasProvider: !accounts.isEmpty,
           add: { add($0, on: address.day) }, focus: { update(["calendar": $0.id, "account": nil, "people": nil, "view": "week"]) },
           changed: { revision += 1 })
       }
     }
     .navigationTitle(calendarText("title"))
+    .modifier(ClientsCalendarPeople(isPresented: $choosingPeople, roster: roster, chosen: address.people) {
+      update(["people": $0])
+    })
     .refreshable { await load() }
     .modifier(ClientsInboxLive(
       api: api, key: "calendar:\(route)", interval: 120,
@@ -114,20 +120,7 @@ struct ClientsCalendarPage: View {
           ForEach([30, 60, 120], id: \.self) { Text(calendarText("freeTime.minutes." + String($0))).tag($0) }
         }
         if !roster.isEmpty {
-          Menu {
-            Button(calendarText("people.showEveryone")) { update(["people": nil]) }
-            ForEach(roster, id: \.self) { person in
-              let id = person["userId"].text
-              let selected = address.people.isEmpty || address.people.contains(id)
-              Button {
-                var ids = Set(address.people.isEmpty ? roster.map { $0["userId"].text } : address.people)
-                if selected { ids.remove(id) } else { ids.insert(id) }
-                update(["people": ids.count == roster.count || ids.isEmpty ? nil : ids.sorted().joined(separator: ",")])
-              } label: {
-                if selected { Label(calendarPerson(person), systemImage: "checkmark") } else { Text(calendarPerson(person)) }
-              }
-            }
-          } label: {
+          Button { choosingPeople = true } label: {
             HStack {
               Text(calendarText("people.label"))
               Spacer()
@@ -166,8 +159,12 @@ struct ClientsCalendarPage: View {
     draft = .init(calendar: calendar, start: start, end: start.addingTimeInterval(Double(address.minutes * 60)))
   }
   private func open(_ event: ChatValue, _ calendar: ChatValue?) {
-    if let calendar, calendar["canChange"].yes, let range = ClientsCalendarClock.range(event) {
-      draft = .init(calendar: calendar, event: event, start: range.lowerBound, end: range.upperBound)
+    // The person's own calendar has no lane: its events stand on their row, which holds less than the calendar does.
+    let own = calendars.first { $0["mine"].yes }
+    let kept = calendar == nil ? own?["events"].items.first { !event.id.isEmpty && $0.id == event.id } : event
+    if let kept, let calendar = calendar ?? own, calendar["canChange"].yes,
+      let range = ClientsCalendarClock.range(kept) {
+      draft = .init(calendar: calendar, event: kept, start: range.lowerBound, end: range.upperBound)
     } else { detail = event }
   }
   private func schedule(_ slot: Date?, guests: String = "") {
@@ -193,7 +190,7 @@ struct ClientsCalendarPage: View {
       async let directory = api.get("/api/v1/comms/calendars", forceNetwork: true)
       async let read = api.get(request, forceNetwork: true)
       async let settings = api.get(
-        "/api/v1/workflows/settings/scoped?scope=user&keys=person.workingHours", forceNetwork: true
+        ClientsCalendarHours.path([ClientsCalendarHours.key, ClientsCalendarHours.zoneKey]), forceNetwork: true
       )
       let (result, list) = try await (read, directory)
       let hours = try? await settings
@@ -201,19 +198,34 @@ struct ClientsCalendarPage: View {
       guard loadID == id, api.isActive else { return }
       week = result
       accounts = list["accounts"].items
-      ownHours = hours?["settings"].items.first?["value"] ?? .null
+      ownHours = hours.map(ClientsCalendarHours.own) ?? .null
       loaded = request
       if address["schedule"] != "1" { consumed = false }
       else if !consumed {
         consumed = true
         schedule(slots.first?.lowerBound, guests: address["guest"] ?? "")
       }
+      if let hours { await startHours(hours) }
     } catch {
       if loadID == id && !Task.isCancelled && api.isActive {
         let status = (error as? ChatFailure)?.status ?? 0
         if status == 403 || status == 404 || status == 410 { week = .null; accounts = [] }
-        problem = error.localizedDescription
+        problem = calendarReason(error, loading: true)
       }
     }
+  }
+  /// A person who never set any hours gets the usual week on their first visit, and is told so.
+  /// A refusal is not repeated until the page opens again.
+  @MainActor private func startHours(_ settings: ChatValue) async {
+    guard !startedHours, ClientsCalendarHours.setting(ClientsCalendarHours.key, in: settings) == .null else { return }
+    startedHours = true
+    let week = ClientsCalendarHours.week(ClientsCalendarHours.usualDays)
+    guard (try? await ClientsCalendarHours.save(ClientsCalendarHours.key, week, api: api)) != nil else {
+      if Task.isCancelled { startedHours = false }
+      return
+    }
+    guard api.isActive else { return }
+    hoursSetForYou = true
+    revision += 1
   }
 }

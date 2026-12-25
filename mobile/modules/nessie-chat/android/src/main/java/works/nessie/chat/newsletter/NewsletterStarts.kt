@@ -58,44 +58,58 @@ internal fun NewsletterStartPicker(
         val designs = (session.render("designList", label("native.languageCode")) as JSONArray).rows()
         Triple(catalogue, designs, session.get("$newsletterApi/settings").obj("brand"))
     }
-    if (read.failed) NessieErrorState(label("campaign.notFound"), onRetry = actions::refresh)
+    if (read.failed) NessieErrorState(label("designs.failed"), onRetry = actions::refresh)
     val catalogue = read.value?.first ?: JSONObject()
     val designs = read.value?.second.orEmpty()
     val brand = read.value?.third ?: JSONObject()
-    val choices = listOf("" to label("new.blank")) +
-        catalogue.newsletterItems("layouts").map { "layout/$it" to label("layouts.names.$it") } +
-        catalogue.newsletterItems("presets").map { "preset/$it" to label("templates.names.$it") } +
-        designs.map { "design/${it.id}" to it.clientMarketingLabel() } +
-        templates.map { "t/${it.id}" to it.clientMarketingLabel() } +
-        campaigns.filter { it.optBoolean("hasContent") }.map { "c/${it.id}" to it.clientMarketingLabel() }
-    ClientMarketingChoice(label("new.startFrom"), start.source, choices) { source ->
-        val design = designs.find { "design/${it.id}" == source }
-        change(NewsletterStart(source, design?.optJSONArray("palettes")?.optString(0).orEmpty(),
-            pictures = brand.text("industry").ifEmpty { "each" }, brand = brand))
+    fun choose(source: String) {
+        if (source != start.source) change(NewsletterStart(source, brand = brand))
     }
-    designs.find { "design/${it.id}" == start.source }?.let { design ->
-        PageNote(design.text("summary"))
-        ClientMarketingChoice(label("designs.colours"), start.palette,
-            design.newsletterItems("palettes").mapIndexed { index, value ->
-                value.toString() to newsletterCopy(session, "designs.colourScheme", "number" to index + 1)
-            }) { change(start.copy(palette = it)) }
-        ClientMarketingChoice(label("designs.fonts"), start.font.toString(),
-            design.newsletterItems("fonts").mapIndexed { index, value -> index.toString() to value.toString() }) {
-            change(start.copy(font = it.toInt()))
+    var browsing by remember { mutableStateOf(false) }
+    if (browsing) {
+        NewsletterDesignStore(session, actions, designs, catalogue, brand, start, { browsing = false }) {
+            browsing = false
+            change(it)
         }
-        ClientMarketingChoice(label("designs.pictures"), start.pictures, buildList {
-            add("each" to label("designs.picturesEach"))
-            if (brand.obj("ownPictures").length() > 0) add("own" to label("designs.picturesOwn"))
-            for (item in catalogue.newsletterItems("industries")) add(item.toString() to label("designs.industries.$item"))
-        }) { change(start.copy(pictures = it)) }
+        return
     }
+    NessiePageMargin { NessieText(label("new.startFrom"), role = NessieTextRole.LabelStrong) }
+    val layouts = catalogue.newsletterItems("layouts").map { it.toString() }
+    NewsletterStartRow(session, label("new.tabs.layouts"), buildList {
+        layouts.firstOrNull()?.let { add(newsletterBlankTile(session, it)) }
+        for (id in layouts) add(newsletterOwnTile(session, "layout/$id", label("layouts.names.$id")))
+        for (id in catalogue.newsletterItems("presets")) {
+            add(newsletterOwnTile(session, "preset/$id", label("templates.names.$id")))
+        }
+    }, start.source, ::choose)
+    val chosen = designs.find { "design/${it.id}" == start.source }
+    if (chosen != null) {
+        val words = readPage("design-colours" to start.source + start.palette, actions.version) {
+            newsletterSchemeWords(session, chosen.id, start.palette, brand)
+        }.value.orEmpty()
+        NewsletterDesignRow(session, start, chosen, words)
+    }
+    if (designs.isNotEmpty()) PageButton(
+        if (chosen == null) newsletterCount(session, "designs.browse", designs.size) else label("designs.browseAgain"),
+    ) { browsing = true }
+    val saved = remember(templates) {
+        templates.map { template ->
+            val content = template.obj("content")
+            val version = content.toString().hashCode().toString()
+            NewsletterTile("t/${template.id}", template.clientMarketingLabel(), version) {
+                NewsletterEmail(content)
+            }
+        }
+    }
+    NewsletterStartRow(session, label("new.yourTemplates"), saved, start.source, ::choose)
     templates.find { "t/${it.id}" == start.source }?.let { template ->
         var confirm by remember(template.id) { mutableStateOf(false) }
         PageButton(label("actions.delete"), actions.busy == null) { confirm = true }
-        NessieConfirm(confirm, newsletterCopy(session, "template.deleteTitle", "name" to template.clientMarketingLabel()),
+        val name = template.clientMarketingLabel()
+        NessieConfirm(confirm, newsletterCopy(session, "template.deleteTitle", "name" to name),
             label("actions.delete"), label("actions.cancel"), onConfirm = {
                 confirm = false
-                actions.submit("delete-template", label("errors.notSaved")) {
+                actions.newsletter(session, "delete-template") {
                     session.exchange("$newsletterApi/templates/${segment(template.id)}", "DELETE",
                         clientMarketingBody("delete" to true))
                     change(NewsletterStart())
@@ -103,6 +117,13 @@ internal fun NewsletterStartPicker(
                 }
             }, onDismiss = { confirm = false }, message = label("template.deleteBody"))
     }
+    val written = campaigns.filter { it.optBoolean("hasContent") }.map { campaign ->
+        NewsletterTile("c/${campaign.id}", campaign.clientMarketingLabel(), campaign.text("updatedAt")) {
+            val row = session.get("$newsletterApi/campaigns/${segment(campaign.id)}")
+            NewsletterEmail(row.getJSONObject("content"), row.optJSONObject("sendContext"))
+        }
+    }
+    NewsletterStartRow(session, label("new.pastCampaign"), written, start.source, ::choose)
 }
 
 @Composable
@@ -123,11 +144,12 @@ internal fun NewsletterReplaceContent(
     NewsletterStartPicker(session, actions, templates, campaigns, selection) { selection = it }
     PageButton(label("startEmail.open"), selection.source.isNotEmpty() && actions.busy == null) {
         val start = selection
-        actions.submit("replace", label("errors.notSaved")) {
+        actions.newsletter(session, "replace") {
             val rendered = start.materialize(session)
             val document = when (rendered.text("kind")) {
                 "template" -> templates.first { it.id == rendered.text("templateId") }.getJSONObject("content")
-                "campaign" -> session.get("$newsletterApi/campaigns/${segment(rendered.text("campaignId"))}").getJSONObject("content")
+                "campaign" -> session.get("$newsletterApi/campaigns/${segment(rendered.text("campaignId"))}")
+                    .getJSONObject("content")
                 else -> rendered.getJSONObject("document")
             }
             apply(rendered.put("document", document))

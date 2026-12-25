@@ -38,10 +38,15 @@ struct ReachLetter: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: NessieSpace.s0) {
+      if item["lifecycleStage"] != .null {
+        NessiePill(inboxStageLabel(item["lifecycleStage"]), stage: clientsStage(item["lifecycleStage"])).nessiePageMargin()
+      }
       if addressable { addresses } else { facts }
+      if !audience.isEmpty { note(audience) }
       if email { subject }
       VStack(alignment: .leading, spacing: NessieSpace.s24) {
         words
+        if !email && editable { length }
         ForEach(media["documents"].items, id: \.self) { document in
           NessieAttachmentPill(
             name: document.label, detail: reachText("share." + document["state"].text), icon: .document)
@@ -94,8 +99,42 @@ struct ReachLetter: View {
     }
   }
 
+  /// Who reads replies to the address it goes from, while that is the item's own channel.
+  private var audience: String {
+    let kind = item["fromAudience"].text
+    guard !kind.isEmpty, from == item["endpointId"].text else { return "" }
+    if kind == "personal" { return accountsText("audience.onlyYou") }
+    let team = api.teams.first { $0.id == api.teamID }?.label ?? ""
+    return accountsText("audience.sharedWithTeam", ["team": team])
+  }
+
+  /// The person, role and business behind an address; the name is left out when it only repeats the business.
+  private var identity: String {
+    let recipient = item["recipient"]
+    let name = recipient["name"].text, business = recipient["business"].text
+    let person = !business.isEmpty && name.localizedCaseInsensitiveContains(business) ? "" : name
+    let who = [person, recipient["role"].text].filter { !$0.isEmpty }.joined(separator: ", ")
+    return [who, business].filter { !$0.isEmpty }.joined(separator: " · ")
+  }
+
+  private func note(_ words: String) -> some View {
+    Text(words).nessieText(.caption, .inkMuted).nessiePageMargin()
+  }
+
+  private var length: some View {
+    let count = (draft["body"]?.text ?? "").utf16.count
+    let parts = max(1, Int((Double(count) / 160).rounded(.up)))
+    return Text(item["channel"].text == "sms"
+      ? reachCount("b.message.smsLength", count).replacingOccurrences(of: "{{parts}}", with: String(parts))
+      : "\(count) / 3000")
+      .nessieText(.caption, .inkMuted)
+      .frame(maxWidth: .infinity, alignment: .trailing)
+  }
+
   @ViewBuilder private var facts: some View {
-    fact("b.brief.to", draft["to"]?.text ?? item["recipient"]["address"].text)
+    let address = draft["to"]?.text ?? item["recipient"]["address"].text
+    let original = address == item["recipient"]["address"].text && !identity.isEmpty
+    fact("b.brief.to", original ? identity + "\n" + address : address)
     if showsCopy { fact("b.brief.cc", draft["cc"]?.text ?? "") }
     fact("b.brief.from", fromAddress)
   }

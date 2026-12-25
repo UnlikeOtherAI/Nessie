@@ -171,7 +171,7 @@ export const startKeyboardSession = async () => {
   }
 }
 
-/** Module lifetime, outside the WebView and every popup/component. */
+/** Lives as long as the module does, outside every popup and component. */
 export const localDictation = async (request: DictationRequest): Promise<unknown> => {
   if (request.action === 'open') { DeviceEventEmitter.emit('nessie:open-dictation'); return {} }
   initialization ??= initialize()
@@ -223,17 +223,6 @@ export const localDictation = async (request: DictationRequest): Promise<unknown
     return dictationCore(request.action, String(request.enabled ?? ''))
   } else throw new Error('request')
   return { ...status }
-}
-
-export const handleDictationMessage = async (value: unknown, runScript: (script: string) => void) => {
-  if (!value || typeof value !== 'object') return
-  const message = value as Record<string, unknown>
-  if (message.type !== 'nessie:dictation' || typeof message.id !== 'string' || message.id.length > 64) return
-  if (!['status', 'download', 'enable', 'beginTranscription', 'cancelTranscription', 'transcribe', 'transcribeSegment', 'settings', 'history', 'clearHistory', 'retainHistory', 'open'].includes(String(message.action))) return
-  let result: unknown
-  try { result = { id: message.id, value: await localDictation(message as unknown as DictationRequest) } }
-  catch { result = { id: message.id, error: 'runtime' } }
-  runScript(`window.dispatchEvent(new CustomEvent('nessie:dictation-result', { detail: ${JSON.stringify(result)} }));`)
 }
 
 // A relaunch mid-download continues without waiting for the settings screen to ask.

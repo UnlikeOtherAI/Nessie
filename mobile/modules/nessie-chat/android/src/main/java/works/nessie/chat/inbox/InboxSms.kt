@@ -40,22 +40,31 @@ internal fun InboxFunding(session: PageSession, unconfirmed: Boolean) {
     val retry = session.inbox("tickets.retry")
     val failure = session.inbox("billing.credits.fundingRequestNotDelivered")
     PageNote(session.inbox(if (unconfirmed) "billing.recovery.smsBillingNotSent" else "billing.recovery.smsCreditsNotSent"))
-    val support = if (unconfirmed) true else {
+    // Whether this person pays for the organisation, from the server (`BillingRecoveryNotice` on the web).
+    val manager = if (unconfirmed) null else {
         val access = readPage(billing, actions.version) { session.get("$billing/capability").getBoolean("canManageBilling") }
         if (access.failed) NessieErrorState(retry, onRetry = actions::refresh, layout = NessieStateLayout.Inline)
         access.value ?: return
     }
-    if (support) {
-        NessieLink(session.inbox("billing.recovery.contactSupport"), {
+    when {
+        // Billing could not be confirmed: a person is sent to support, whoever they are.
+        unconfirmed -> NessieLink(session.inbox("billing.recovery.contactSupport"), {
             actions.submit("support", "support@nessie.works") { handler.openUri("mailto:support@nessie.works") }
         })
-    } else {
-        var delivered by remember { mutableStateOf(false) }
-        PageNote(session.inbox(if (delivered) "billing.credits.fundingRequestDelivered" else "billing.recovery.smsMemberNext"))
-        if (!delivered) PageButton(session.inbox("billing.credits.askForCredits"), actions.busy == null) {
-            actions.submit("funding", failure) {
-                check(session.post("$billing/credits/funding-request", JSONObject()).getBoolean("delivered"))
-                delivered = true
+        // Android sells credits, as the web does: a billing manager adds them, then sends the message again.
+        manager == true -> {
+            PageNote(session.inbox("billing.recovery.smsManagerNext"))
+            PageButton(session.inbox("billing.recovery.addCredits")) { session.open("/admin/billing") }
+        }
+        else -> {
+            var delivered by remember { mutableStateOf(false) }
+            PageNote(session.inbox(if (delivered) "billing.credits.fundingRequestDelivered"
+                else "billing.recovery.smsMemberNext"))
+            if (!delivered) PageButton(session.inbox("billing.credits.askForCredits"), actions.busy == null) {
+                actions.submit("funding", failure) {
+                    check(session.post("$billing/credits/funding-request", JSONObject()).getBoolean("delivered"))
+                    delivered = true
+                }
             }
         }
     }

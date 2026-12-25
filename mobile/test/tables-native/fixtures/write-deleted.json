@@ -1,0 +1,20 @@
+{
+  "outcomes": [
+    {
+      "id": "r1",
+      "status": "accepted",
+      "version": 5,
+      "error": null
+    },
+    {
+      "id": "3f1c9d2e-1b4a-4f0e-9c2d-8a7b6c5d4e4a",
+      "status": "accepted",
+      "version": 3,
+      "error": null
+    }
+  ],
+  "accepted": 2,
+  "refused": 0,
+  "rowCount": 4338,
+  "seq": 92
+}

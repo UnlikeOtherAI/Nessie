@@ -46,9 +46,12 @@ private struct ChatComputerChoice: Identifiable {
   @EnvironmentObject private var palette: ChatPalette
   let api: ChatAPI
   let context: ChatComposerContext
-  let done: (Bool) -> Void
+  /// Set by a trigger's link: the agent and what it may do are then fixed.
+  let repositoryAgent: String?
+  /// The message the run was started with, or nothing when the sheet was cancelled.
+  let done: (String?) -> Void
   @State private var agentID: String
-  @State private var operationID = "file.list"
+  @State private var operationID: String
   @State private var instruction: String
   @State private var choices: [ChatComputerChoice] = []
   @State private var handle = ""
@@ -58,11 +61,16 @@ private struct ChatComputerChoice: Identifiable {
   @State private var problem: String?
   private let operations = ChatComputerOperation.all()
 
-  init(api: ChatAPI, context: ChatComposerContext, instruction: String, done: @escaping (Bool) -> Void) {
+  init(
+    api: ChatAPI, context: ChatComposerContext, instruction: String, repositoryAgent: String? = nil,
+    done: @escaping (String?) -> Void
+  ) {
     self.api = api
     self.context = context
     self.done = done
-    _agentID = State(initialValue: context.boundAgents.first?.id ?? "")
+    self.repositoryAgent = repositoryAgent
+    _agentID = State(initialValue: repositoryAgent ?? context.boundAgents.first?.id ?? "")
+    _operationID = State(initialValue: repositoryAgent == nil ? "file.list" : "mcp")
     _instruction = State(initialValue: instruction)
   }
 
@@ -132,11 +140,11 @@ private struct ChatComputerChoice: Identifiable {
     problem = nil
     defer { launching = false }
     do {
-      try await api.get(
+      let started = try await api.get(
         "/api/v1/executors/threads/" + context.thread + "/executor-runs", "POST",
         ["agentId": agentID, "candidateHandle": handle,
          "content": instruction.trimmingCharacters(in: .whitespacesAndNewlines), "operationKeys": operation.keys])
-      done(true)
+      done(started["messageId"].text)
     } catch where !Task.isCancelled {
       problem = (error as? ChatFailure)?.message ?? L("The run could not be started. Try again.")
     } catch {}
@@ -145,17 +153,21 @@ private struct ChatComputerChoice: Identifiable {
   var body: some View {
     NavigationStack {
       Form {
+        if repositoryAgent != nil {
+          Text(L("repository.connect")).font(.footnote).listRowBackground(palette.controlSurface)
+        }
+        ChatExecutorLeases(api: api, thread: context.thread, agents: context.agents, everything: true)
         Section {
           Text(L("Choose an agent from this conversation and what it may do on a computer. You see only what kind of computer it is; its name and who else can use it stay private."))
             .font(.footnote).foregroundStyle(palette.textMuted)
           Picker(L("Agent"), selection: $agentID) {
             ForEach(context.boundAgents, id: \.id) { Text($0.label).tag($0.id) }
-          }
+          }.disabled(repositoryAgent != nil)
         }.listRowBackground(palette.controlSurface)
         Section {
           Picker(L("What it may do"), selection: $operationID) {
             ForEach(operations) { Text($0.title).tag($0.id) }
-          }
+          }.disabled(repositoryAgent != nil)
         } footer: {
           Text(operation?.detail ?? "")
         }.listRowBackground(palette.controlSurface)
@@ -189,7 +201,7 @@ private struct ChatComputerChoice: Identifiable {
       .scrollContentBackground(.hidden).background(palette.surface).foregroundStyle(palette.text)
       .navigationTitle(L("Run on a computer")).navigationBarTitleDisplayMode(.inline)
       .toolbar {
-        ToolbarItem(placement: .cancellationAction) { Button(L("Cancel")) { done(false) }.disabled(launching) }
+        ToolbarItem(placement: .cancellationAction) { Button(L("Cancel")) { done(nil) }.disabled(launching) }
         ToolbarItem(placement: .confirmationAction) {
           if launching {
             ProgressView().tint(palette.link)

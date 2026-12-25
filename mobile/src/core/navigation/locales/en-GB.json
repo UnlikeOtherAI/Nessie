@@ -1,0 +1,315 @@
+{
+  "tabs": {
+    "channels": "Channels",
+    "comms": "Clients",
+    "projects": "Projects",
+    "finance": "Finance",
+    "dev": "Dev",
+    "knowledge": "Docs",
+    "admin": "Admin",
+    "search": "Search"
+  },
+  "family": {
+    "home": "Home",
+    "chat": "Chat",
+    "lists": "Lists",
+    "calendar": "Calendar",
+    "notes": "Notes",
+    "helpers": "Helpers",
+    "safe": "Safe",
+    "parents": "Parents",
+    "me": "Me",
+    "help": "Help"
+  },
+  "clients": {
+    "title": "Clients",
+    "finance": "Finance",
+    "dashboard": "Dashboard",
+    "tasks": "Tasks",
+    "calendars": "Calendars",
+    "calendarOverview": "Overview",
+    "calendarOwn": "Your calendar",
+    "outbox": "Outbox",
+    "unsent": "Not sent yet",
+    "lifecycle": "Lifecycle",
+    "inbox": "Inbox",
+    "addChannel": "Add channel",
+    "viewAll": "All",
+    "viewMine": "Mine",
+    "viewUnassigned": "Unassigned",
+    "teams": "Teams",
+    "accounts": "Accounts",
+    "onlyYou": "Only you",
+    "attentionCount": "New conversations needing attention: {{count}}",
+    "mailboxReconnect": "Signed out",
+    "mailboxOff": "Switched off",
+    "mailboxNoAccess": "No permission to read",
+    "newsletter": "Newsletter",
+    "campaigns": "Campaigns",
+    "performance": "Performance",
+    "signupForms": "Signup forms",
+    "settings": "Settings",
+    "outreach": "Outreach",
+    "batches": "Batches",
+    "templates": "Templates",
+    "contacts": "Contacts",
+    "contactsMenu": "Add to Contacts",
+    "addContacts": "Add contacts",
+    "newList": "New list",
+    "people": "People",
+    "expandPeople": "Show lifecycle stages",
+    "collapsePeople": "Hide lifecycle stages",
+    "reorderMailbox": "Move {{label}}",
+    "reorderPosition": "{{label}}, position {{position}} of {{total}}.",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "unlinked": "Not in your CRM yet",
+    "contactForms": "Contact forms",
+    "lists": "Lists",
+    "listMenu": "More for {{name}}",
+    "deleteList": "Delete list",
+    "mergeSuggestions": "Merge suggestions",
+    "businesses": "Businesses",
+    "businessesAll": "All",
+    "locations": "Locations",
+    "mailboxes": "Mailboxes",
+    "mailboxesAll": "All",
+    "expand": "Expand {{name}}",
+    "collapse": "Collapse {{name}}",
+    "outboxViews": {
+      "to_review": "To review",
+      "scheduled": "Scheduled",
+      "with_agent": "With the agent",
+      "sent": "Sent",
+      "skipped": "Won’t send"
+    },
+    "stages": {
+      "uncontacted": "Uncontacted",
+      "cold": "Contacted · Cold",
+      "prospect": "Prospect",
+      "client": "Client",
+      "rejected": "Rejected",
+      "cancelled": "Cancelled",
+      "other": "Other"
+    },
+    "counts": {
+      "openCount": {
+        "one": "{{count}} open conversation",
+        "few": "{{count}} open conversations",
+        "other": "{{count}} open conversations"
+      },
+      "unlinkedCount": {
+        "one": "{{count}} contact not in your CRM yet",
+        "few": "{{count}} contacts not in your CRM yet",
+        "other": "{{count}} contacts not in your CRM yet"
+      },
+      "stageCount": {
+        "one": "{{count}} customer in this stage",
+        "few": "{{count}} customers in this stage",
+        "other": "{{count}} customers in this stage"
+      },
+      "listCount": {
+        "one": "{{count}} contact in this list",
+        "few": "{{count}} contacts in this list",
+        "other": "{{count}} contacts in this list"
+      },
+      "suggestionCount": {
+        "one": "{{count}} open merge suggestion",
+        "few": "{{count}} open merge suggestions",
+        "other": "{{count}} open merge suggestions"
+      },
+      "outboxCount": {
+        "one": "{{count}} message",
+        "few": "{{count}} messages",
+        "other": "{{count}} messages"
+      }
+    }
+  },
+  "dev": {
+    "title": "Dev",
+    "work": "Work",
+    "machines": "Machines",
+    "builderella": "Builderella",
+    "ci": "Failing CI",
+    "deepTest": "DeepTest",
+    "modelPreferences": "Model preferences",
+    "needsYou": "Needs you",
+    "tickets": "Tickets in progress",
+    "stages": {
+      "waiting": "Waiting to start",
+      "working": "In progress",
+      "needs_you": "Needs you",
+      "review": "In review",
+      "merge_checks": "Checks before merge",
+      "paused": "Paused",
+      "blocked": "Blocked",
+      "done": "Done"
+    },
+    "reasons": {
+      "offline": "Its machine is offline",
+      "turned_off": "Its machine is turned off",
+      "owner_paused": "Its machine is paused on the computer",
+      "work_paused": "All work on its machine is paused",
+      "sessions_off": "Coding sessions are off on its machine",
+      "outside_hours": "Outside its machine's hours",
+      "slots_full": "No free slot on its machine",
+      "not_lent": "Its machine is not lent to the team",
+      "platform_mismatch": "No machine with the right platform",
+      "no_access": "The agent cannot use a machine",
+      "no_machine": "No machine can take it",
+      "hold": "Merge is on hold",
+      "session_failed": "A session failed",
+      "cancelled": "Cancelled",
+      "pending_request": "Waiting for someone’s answer",
+      "work_failed": "The work failed",
+      "checks_failed": "Pull request checks fail",
+      "awaiting_delivery": "Merged; waiting to be marked done",
+      "waiting_machine": "Waiting for a machine",
+      "queued": "Queued",
+      "pinned_elsewhere": "Another machine is chosen for it"
+    },
+    "t3Sessions": "T3 Sessions",
+    "untitled": "Untitled session",
+    "t3": {
+      "working": "Working",
+      "settled": "Settled",
+      "snoozed": "Snoozed",
+      "off": "T3 sessions are off. Turn them on for a computer to see them here.",
+      "waiting": "Waiting for T3 Code. Keep T3 Code and Nessie Computer up to date and running. Allow T3 under Programs and Local apps.",
+      "paused": "Check the computer’s connection, pause settings and session hours.",
+      "serviceOnly": "Use a connection from the Nessie Computer tray to show sessions on Windows.",
+      "empty": "No active T3 sessions.",
+      "pinned": "Pinned",
+      "until": "Until {{when}}",
+      "needsYou": {
+        "one": "{{count}} needs you",
+        "few": "{{count}} need you",
+        "other": "{{count}} need you"
+      },
+      "status": {
+        "approval": "Approval",
+        "input": "Input",
+        "action": "Needs you",
+        "request": "Request",
+        "preparing": "Setting up",
+        "working": "Working",
+        "waiting": "Waiting",
+        "failed": "Failed",
+        "limited": "Limited",
+        "done": "Done",
+        "woke": "Woke"
+      },
+      "organize": {
+        "pin": "Pin",
+        "unpin": "Unpin",
+        "wake": "Wake now",
+        "settle": "Settle",
+        "unsettle": "Move back to active",
+        "restore": "Restore",
+        "archive": "Archive",
+        "snooze": "Snooze",
+        "changeTime": "Change time",
+        "snoozeIn3Hours": "In 3 hours",
+        "snoozeTomorrow": "Tomorrow, {{time}}",
+        "snoozeMonday": "Next Monday, {{time}}",
+        "group": "Group",
+        "noGroup": "No group",
+        "blockedTicket": "{{ticket}} still uses it",
+        "blockedWorking": "Still working",
+        "blockedVersion": "Update T3 Code on {{computer}}"
+      },
+      "errors": {
+        "title": "“{{title}}” was not changed",
+        "groupsUnsupported": "The T3 Code version on {{computer}} has no groups. Update T3 Code there, then try again.",
+        "groupsDisabled": "Thread Groups are turned off on {{computer}}. In T3 Code, go to Settings → Labs and turn on Thread Groups.",
+        "organizeUnsupported": "Nessie Computer or T3 Code on {{computer}} is too old for this. Update both, then try again.",
+        "accessTooLow": "The access granted to Nessie is too low for this session.",
+        "busy": "{{computer}} is saving another session change. Try again shortly.",
+        "offline": "{{computer}} is offline. Try again when it is back online.",
+        "denied": "You can no longer change this session.",
+        "gone": "This session is no longer on {{computer}}.",
+        "other": "T3 Code on {{computer}} refused the change.",
+        "ticketHold": "It is the main session for {{ticket}}, which is still in progress or in review. Finish the ticket first.",
+        "approval": "The session is waiting for approval.",
+        "alreadyArchived": "Restore the archived session first.",
+        "groupChanged": "The group changed. Review the session and try again.",
+        "notSent": "The change was not sent to the computer.",
+        "openTicket": "Open ticket"
+      },
+      "unknownTitle": "No answer from {{computer}}",
+      "unknownBody": "The change may still have gone through. The list shows the latest state we have."
+    },
+    "sources": {
+      "codex": "Codex",
+      "claude": "Claude",
+      "terminal": "Terminal"
+    }
+  },
+  "list": {
+    "failed": "This list couldn’t be loaded.",
+    "retry": "Try again",
+    "settings": "Your settings"
+  },
+  "missing": {
+    "title": "Can’t open this here",
+    "message": "The link leads to a screen this app doesn’t have. Go back to carry on."
+  },
+  "bar": {
+    "account": "Open account",
+    "search": "Search",
+    "team": "Team"
+  },
+  "session": {
+    "reauthorise": "Your sign-in needs renewing",
+    "refused": "This account can’t be used here",
+    "teamRefused": "This team is unavailable or your access has changed.",
+    "teamConflict": "Another session update finished first. Try again.",
+    "unavailable": "Can’t reach {{app}}",
+    "unavailableDetail": "Check your connection. The app keeps trying.",
+    "retry": "Try again"
+  },
+  "settings": {
+    "failed": "Couldn't save this choice. Try again.",
+    "languageFailed": "UnlikeOtherAI could not save your language preference."
+  },
+  "browser": {
+    "openFailed": "Could not open the browser. Try again.",
+    "signOutFailed": "Sign-out failed. Retry from your account menu. Browser access has stopped."
+  },
+  "sections": {
+    "denied": "You do not have access to this section in this team. Ask a team administrator."
+  },
+  "announcement": {
+    "title": "Announcement",
+    "open": "Open"
+  },
+  "controls": {
+    "retry": "Try again",
+    "loadMore": "Load more",
+    "loading": "Loading",
+    "cancel": "Cancel",
+    "done": "Done",
+    "close": "Close",
+    "back": "Back",
+    "clear": "Clear",
+    "search": "Search",
+    "more": "More actions",
+    "send": "Send message"
+  },
+  "news": {
+    "title": "New in News",
+    "fallback": "Open News from your account menu.",
+    "open": "Open"
+  },
+  "history": {"back": "Back", "forward": "Forward", "recent": "Recent channels", "noRecent": "No recent channels", "help": "Help and feedback"},
+  "sessionNotice": {
+    "approval": "{{program}} needs your approval",
+    "question": "{{program}} has a question for you",
+    "secret": "{{program}} needs a secret from you",
+    "finished": "{{program}} finished",
+    "failed": "{{program}} stopped with an error",
+    "body": "{{title}} · {{computer}}",
+    "open": "Open session",
+    "turnEnded": "{{program}} is waiting for your next message"
+  }
+}

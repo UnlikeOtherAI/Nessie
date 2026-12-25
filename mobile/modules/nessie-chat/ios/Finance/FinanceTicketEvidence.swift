@@ -53,6 +53,24 @@ struct FinanceTicketEvidence: View {
   }
 }
 
+/// The ticket a piece of evidence comes from. A ticket with no project opens on its own page.
+struct FinanceTicketDoorway: View {
+  let session: FinanceSession
+  let task: ChatValue
+  let current: () -> Bool
+
+  var body: some View {
+    let project = task["projectId"].text
+    if UUID(uuidString: task.id) != nil, project.isEmpty || UUID(uuidString: project) != nil {
+      FinanceLeaveRow(label: financeCopy("evidence.openSource")) {
+        if current() {
+          session.open(project.isEmpty ? "/dev/work/" + task.id : "/projects/" + project + "/board?task=" + task.id)
+        }
+      }
+    }
+  }
+}
+
 struct FinanceEvidencePicker: View {
   let session: FinanceSession
   let allowed: () -> Bool
@@ -61,6 +79,8 @@ struct FinanceEvidencePicker: View {
   @State private var query = ""
   @State private var ticket = ""
   @State private var attachment = ""
+  @State private var fileSearch = ""
+  @State private var filePage = 1
   @State private var busy = false
   @State private var failed = false
 
@@ -79,7 +99,13 @@ struct FinanceEvidencePicker: View {
             NessieNotice(evidence("noTickets"))
           } else {
             NessieSelect(cashCopy("choose"), selection: Binding(get: { ticket }, set: {
-              if valid() && allowed() { ticket = $0; attachment = ""; failed = false }
+              if valid() && allowed() {
+                ticket = $0
+                attachment = ""
+                fileSearch = ""
+                filePage = 1
+                failed = false
+              }
             }), options: rows.map { row in
               let title = row["title"].text
               return NessieOption(row.id, title.isEmpty ? row["purpose"].text : title)
@@ -107,15 +133,12 @@ struct FinanceEvidencePicker: View {
   private func files(_ id: String, valid: @escaping () -> Bool) -> some View {
     let load = { try await FinanceEvidenceFiles.read(session, ticket: id) }
     return FinanceRead(session: session, load: load) { data, live, _ in
+      FinanceTicketDoorway(session: session, task: data.task, current: { live() && valid() && allowed() })
       if data.rows.isEmpty {
         NessieNotice(evidence("noTicketFiles"))
       } else {
         let file = data.rows.first { $0.id == attachment }
-        NessieFormField(cashCopy("original"), isRequired: true) {
-          NessieSelect(cashCopy("choose"), selection: $attachment, options: data.rows.map {
-            NessieOption($0.id, $0["filename"].text)
-          }).disabled(busy)
-        }
+        fileChoice(data.rows)
         if review {
           if let file {
             DraftFileReview(session: session, ticket: id, file: file, current: {
@@ -124,6 +147,30 @@ struct FinanceEvidencePicker: View {
           }
         } else { linkButton(id, file: file, current: { live() && valid() && allowed() }) }
       }
+    }
+  }
+
+  @ViewBuilder private func fileChoice(_ rows: [ChatValue]) -> some View {
+    let text = fileSearch.trimmingCharacters(in: .whitespacesAndNewlines)
+    let found = text.isEmpty ? rows : rows.filter { $0["filename"].text.localizedCaseInsensitiveContains(text) }
+    NessieTextField(evidence("search"), text: Binding(get: { fileSearch }, set: {
+      fileSearch = $0
+      filePage = 1
+      attachment = ""
+    })).disabled(busy)
+    if found.isEmpty {
+      NessieNotice(evidence("empty"))
+    } else {
+      NessieFormField(cashCopy("original"), isRequired: true) {
+        NessieSelect(cashCopy("choose"), selection: $attachment,
+                     options: found.dropFirst((filePage - 1) * 25).prefix(25).map {
+          NessieOption($0.id, $0["filename"].text)
+        }).disabled(busy)
+      }
+    }
+    if found.count > 25 {
+      NessiePager(page: filePage, hasNext: filePage * 25 < found.count,
+                  onPrevious: { filePage -= 1; attachment = "" }, onNext: { filePage += 1; attachment = "" })
     }
   }
 

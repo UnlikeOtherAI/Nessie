@@ -9,26 +9,16 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import works.nessie.ui.*
-import java.util.Date
 
-private data class TicketChoices(val projects: List<JSONObject>, val owners: List<NessieOption<String>>)
-private data class BoardChoices(val types: List<JSONObject>, val labels: List<JSONObject>)
 private data class TicketImage(val uri: Uri, val name: String, val mime: String, val id: String? = null)
 
-private suspend fun PageSession.ticketChoices() = coroutineScope {
-    val projects = async { page("/api/v1/tasks/projects").rows("data") }
-    val people = async { homeOptional { page("/api/v1/tasks/assignees").rows("data") }.orEmpty() }
-    val agents = async { homeOptional { page("/api/v1/agents").rows("data") }.orEmpty() }
-    TicketChoices(projects.await(), listOf(NessieOption("", copy("Unassigned"))) +
-        people.await().map { NessieOption("user:" + it.id, it.directoryName) } +
-        agents.await().map { NessieOption("agent:" + it.id, it.directoryName, icon = NessieIconName.Bot) })
-}
+/** What belongs to one project, and what belongs to one of its boards, in a ticket's choices. */
+private val PROJECT_CHOICES = listOf("fieldValues")
+private val BOARD_CHOICES = listOf("labelIds", "typeId", "parentTaskId", "parent", "iterationId", "columnId")
 
 private suspend fun ticketImage(context: Context, uri: Uri): TicketImage = withContext(Dispatchers.IO) {
     val provider = context.contentResolver
@@ -40,54 +30,91 @@ private suspend fun ticketImage(context: Context, uri: Uri): TicketImage = withC
     TicketImage(uri, name.replace(Regex("[\\[\\]\\r\\n]"), "_"), mime)
 }
 
+/** The choices that still mean something at this destination, stamped with it. */
+private fun carried(choices: JSONObject, project: String, board: String): JSONObject {
+    val next = JSONObject(choices.toString())
+    val sameProject = next.text("projectId") == project
+    if (!sameProject) PROJECT_CHOICES.forEach(next::remove)
+    if (!sameProject || next.text("boardId") != board) BOARD_CHOICES.forEach(next::remove)
+    if (next.text("priority").isEmpty()) next.put("priority", "medium")
+    return next.put("projectId", project).put("boardId", board)
+}
+
+/**
+ * `Create ticket` away from any board: the project and board it goes to, then the same fields a board's
+ * new ticket has. Its draft is kept, except for one begun from a message's own words.
+ */
 @Composable
-internal fun NewTicket(session: PageSession, initialText: String = "", onClose: () -> Unit = { session.emit("close") }) {
+internal fun NewTicket(
+    session: PageSession, initialText: String = "", onClose: () -> Unit = { session.emit("close") },
+) {
     val context = LocalContext.current
-    val prefs = remember { context.getSharedPreferences("ticket-destinations", Context.MODE_PRIVATE) }
+    val prefs = remember { PersonStore.preferences(context, PersonPreferences.TicketDestinations) }
     val key = session.route.preferenceKey("last")
     val t = session.copy
     val actions = rememberActions()
     val busy = actions.busy != null
     val failure = t("Could not complete this action. Check the details and try again.")
-    val choices = readPage(key, actions.version) { session.ticketChoices() }
+    val kept = rememberClientDraftStore(session, "ticket-new:global").takeIf { initialText.isBlank() }
+    var restored by remember { mutableStateOf(kept == null) }
     var title by rememberSaveable { mutableStateOf(initialText.lineSequence().first().take(120)) }
     var summary by rememberSaveable { mutableStateOf("") }
     var detail by rememberSaveable { mutableStateOf(initialText) }
+    var choices by remember { mutableStateOf(JSONObject()) }
     var project by rememberSaveable { mutableStateOf(prefs.getString("$key/project", null).orEmpty()) }
     var board by rememberSaveable { mutableStateOf(prefs.getString("$key/board", null).orEmpty()) }
-    var type by rememberSaveable { mutableStateOf("") }
-    var priority by rememberSaveable { mutableStateOf("medium") }
-    var owner by rememberSaveable { mutableStateOf("") }
-    var deadline by rememberSaveable { mutableStateOf(false) }
-    var due by rememberSaveable { mutableLongStateOf(System.currentTimeMillis() + 86_400_000L) }
-    var labels by rememberSaveable { mutableStateOf(listOf<String>()) }
     var images by remember { mutableStateOf(emptyList<TicketImage>()) }
+    LaunchedEffect(kept) {
+        if (kept == null || restored) return@LaunchedEffect
+        val draft = kept.readTicket()
+        if (draft.length() > 0) {
+            title = draft.text("title")
+            summary = draft.text("purpose")
+            detail = draft.text("detail")
+            choices = draft.obj("choices")
+        }
+        restored = true
+    }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isNotEmpty()) actions.submit("images", t("Could not read the selected file.")) {
             val selected = uris.distinct().filter { uri -> images.none { it.uri == uri } }.take(10 - images.size)
             images = images + selected.map { ticketImage(context, it) }
         }
     }
-    val availableProjects = choices.value?.projects.orEmpty()
-    val pid = availableProjects.firstOrNull { it.id == project }?.id ?: availableProjects.firstOrNull()?.id.orEmpty()
-    val prefix = "/api/v1/tasks/projects/" + segment(pid) + "/boards"
+    // Only active projects the person may write to are offered, as on the web (`writableTicketProjects`).
+    val projects = readPage(key, actions.version) {
+        session.page("/api/v1/tasks/projects").rows("data")
+            .filter { it.opt("viewerCanWrite") != false && it.text("archivedAt").isEmpty() }
+    }
+    val writable = projects.value.orEmpty()
+    val pid = writable.firstOrNull { it.id == project }?.id ?: writable.firstOrNull()?.id.orEmpty()
     val boards = readPage(pid, actions.version) {
-        if (pid.isEmpty()) emptyList() else session.page(prefix).rows("data").filter { it.isNull("managedSourceId") }
+        if (pid.isEmpty()) emptyList()
+        else session.page("/api/v1/tasks/projects/${segment(pid)}/boards").rows("data")
+            .filter { it.isNull("managedSourceId") }
     }
-    val availableBoards = boards.value.orEmpty()
-    val bid = availableBoards.firstOrNull { it.id == board }?.id ?: availableBoards.firstOrNull()?.id.orEmpty()
-    val fields = readPage(pid to bid, actions.version) {
-        if (bid.isEmpty()) BoardChoices(emptyList(), emptyList()) else coroutineScope {
-            val types = async { session.get(prefix + "/" + segment(bid) + "/types").rows("types") }
-            val tags = async { session.get(prefix + "/" + segment(bid) + "/labels").rows("labels") }
-            BoardChoices(types.await(), tags.await())
-        }
+    val live = boards.value.orEmpty()
+    // The chosen board while it is live, else the project's default board (`resolveTicketBoardId`).
+    val bid = (live.firstOrNull { it.id == board } ?: live.firstOrNull { it.optBoolean("isDefault") }
+        ?: live.firstOrNull())?.id.orEmpty()
+    val store = remember(pid, bid, restored) {
+        if (!restored || pid.isEmpty() || bid.isEmpty() || boards.loading) null
+        else TicketStore(session, actions, pid, bid, null, true).also { it.draft = carried(choices, pid, bid) }
     }
-    val currentType = type.takeIf { id -> fields.value?.types?.any { it.id == id } == true }.orEmpty()
-    val currentLabels = fields.value?.labels.orEmpty().filter { it.id in labels }.map { it.id }
-    val allowed = !busy && title.isNotBlank() && pid.isNotBlank() && bid.isNotBlank() && !fields.loading &&
-        !fields.failed && !choices.failed && !boards.failed
-    fun clearSelection() { type = ""; labels = emptyList() }
+    LaunchedEffect(store) { store?.load() }
+    val drafted = store?.draft?.toString()
+    LaunchedEffect(drafted) { if (store != null && drafted != null) choices = JSONObject(drafted) }
+    val chosen = choices.toString()
+    LaunchedEffect(title, summary, detail, chosen) {
+        if (restored) kept?.keepTicket(title, detail, choices, purpose = summary)
+    }
+    val allowed = !busy && title.isNotBlank() && store?.loaded == true
+
+    fun choose(projectId: String, boardId: String) {
+        project = projectId
+        board = boardId
+        prefs.edit().putString("$key/project", projectId).putString("$key/board", boardId).apply()
+    }
     fun close() {
         if (busy) return
         val uploaded = images.mapNotNull { it.id }
@@ -97,16 +124,9 @@ internal fun NewTicket(session: PageSession, initialText: String = "", onClose: 
         }
     }
     fun create() {
+        val ticket = store ?: return
         if (!allowed) return
-        val body = JSONObject().put("title", title.trim()).put("projectId", pid).put("boardId", bid)
-            .put("priority", priority)
-        if (summary.isNotBlank()) body.put("purpose", summary.trim())
-        if (currentType.isNotBlank()) body.put("typeId", currentType)
-        if (currentLabels.isNotEmpty()) body.put("labelIds", JSONArray(currentLabels))
-        if (owner.isNotBlank()) body.put(if (owner.startsWith("agent:")) "assigneeAgentId" else "assigneeUserId",
-            owner.substringAfter(':'))
-        if (deadline) body.put("dueDate", wireTime(Date(due)))
-        actions.submit("ticket", failure) {
+        actions.submitRecovering("ticket", { session.ticketFailure(it, failure) }) {
             for (index in images.indices) {
                 val image = images[index]
                 if (image.id != null) continue
@@ -117,64 +137,115 @@ internal fun NewTicket(session: PageSession, initialText: String = "", onClose: 
             val description = (listOf(detail.trim()) + images.map {
                 "![" + it.name + "](/api/attachments/" + segment(requireNotNull(it.id)) + ")"
             }).filter(String::isNotBlank).joinToString("\n\n")
-            if (description.isNotEmpty()) body.put("detail", description)
-            if (images.isNotEmpty()) body.put("attachmentIds", JSONArray(images.map { it.id }))
-            val result = session.post("/api/v1/tasks", body)
+            ticket.setDraft("purpose", summary.trim())
+            ticket.setDraft("attachmentIds", JSONArray(images.map { it.id }))
+            val made = ticket.saveText(title, description, null)
+            restored = false
+            kept?.keepTicket("", "", JSONObject())
             images = emptyList()
-            prefs.edit().putString("$key/project", pid).putString("$key/board", bid).apply()
+            choose(pid, bid)
             if (initialText.isNotBlank()) onClose()
-            session.open("/projects/" + segment(pid) + "/board" + if (result.id.isBlank()) "" else "?task=" + segment(result.id))
+            val task = made?.let { "?task=" + segment(it) }.orEmpty()
+            session.open("/projects/" + segment(pid) + "/board" + task)
         }
     }
-    NessieSheet(t("New ticket"), true, ::close, size = NessieSheetSize.Large,
-        confirm = NessieSheetAction(t("Create"), enabled = allowed, isLoading = busy, onClick = ::create)) {
-        if (choices.failed || boards.failed || fields.failed) NessieErrorState(failure, onRetry = actions::refresh)
-        if (choices.loading || boards.loading || fields.loading) NessieSpinner(label = t("Loading…"))
-        actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
-        NessieFormField(t("Title"), isRequired = true) {
-            NessieTextField(title, { title = it }, t("Title"), enabled = !busy)
-        }
-        NessieTextArea(summary, { summary = it }, t("Summary"), minLines = 2, enabled = !busy)
-        NessieSectionHeader(t("Destination"))
-        NessieFormField(t("Project"), isRequired = true) {
-            NessieSelect(t("Project"), pid, { project = it; board = ""; clearSelection() },
-                availableProjects.map { NessieOption(it.id, it.directoryName) }, enabled = !busy)
-        }
-        NessieFormField(t("Board"), isRequired = true) {
-            NessieSelect(t("None"), bid, { board = it; clearSelection() },
-                availableBoards.map { NessieOption(it.id, it.directoryName) }, enabled = !busy && availableBoards.isNotEmpty())
-        }
-        if (!fields.value?.types.isNullOrEmpty()) NessieFormField(t("Type")) {
-            NessieSelect(t("Type"), currentType, { type = it }, listOf(NessieOption("", t("None"))) +
-                fields.value?.types.orEmpty().map { NessieOption(it.id, it.directoryName) }, enabled = !busy)
-        }
-        NessieFormField(t("Priority")) {
-            NessieSelect(t("Priority"), priority, { priority = it },
-                listOf("Low", "Medium", "High", "Urgent").map { NessieOption(it.lowercase(), t(it)) }, enabled = !busy)
-        }
-        NessieFormField(t("Assignee")) {
-            NessieSelect(t("Unassigned"), owner, { owner = it }, choices.value?.owners.orEmpty(), enabled = !busy)
-        }
-        NessieSwitchRow(t("Deadline"), deadline, { if (!busy) deadline = it })
-        if (deadline) LocalDateTimeRow(t, t("Due date"), Date(due), { if (!busy) due = it.time })
-        if (!fields.value?.labels.isNullOrEmpty()) NessieSection(title = t("Labels")) {
-            fields.value?.labels.orEmpty().forEach { tag ->
-                NessieChoiceRow(tag.directoryName, tag.id in currentLabels, {
-                    if (!busy) labels = if (tag.id in labels) labels - tag.id else labels + tag.id
-                })
+
+    NessieSheet(
+        t("New ticket"), true, ::close, size = NessieSheetSize.Large,
+        confirm = NessieSheetAction(t("Create"), enabled = allowed, isLoading = busy, onClick = ::create),
+    ) {
+        actions.error?.let { NessiePageMargin { NessieNotice(it, tone = NessieTone.Danger) } }
+        when {
+            projects.failed && projects.value == null -> NessieErrorState(failure, onRetry = actions::refresh)
+            projects.value == null -> NessieSpinner(label = t("Loading…"))
+            writable.isEmpty() -> NessiePageMargin {
+                NessieNotice(session.proj("taskDialog.noWritableDestination"), tone = NessieTone.Warning)
+            }
+            else -> {
+                val projectLabel = session.proj("taskDialog.project")
+                NessiePageMargin {
+                    NessieFormField(
+                        projectLabel, isRequired = true,
+                        error = session.proj("taskDialog.boardsLoadError").takeIf { boards.failed },
+                    ) {
+                        NessieSelect(
+                            projectLabel, pid, { choose(it, "") },
+                            writable.map { NessieOption(it.id, it.text("name")) }, enabled = !busy,
+                        )
+                    }
+                }
+                if (live.size > 1) {
+                    val boardLabel = session.proj("taskDialog.board")
+                    NessiePageMargin {
+                        NessieFormField(boardLabel, isRequired = true) {
+                            NessieSelect(
+                                boardLabel, bid, { choose(pid, it) },
+                                live.map {
+                                    val name = listOf(it.text("iconEmoji"), session.projBoardName(it))
+                                    NessieOption(it.id, name.filter(String::isNotEmpty).joinToString(" "))
+                                },
+                                enabled = !busy,
+                            )
+                        }
+                    }
+                }
+                NessiePageMargin {
+                    NessieFormField(session.ticket("taskDialog.title"), isRequired = true) {
+                        val placeholder = session.ticket("taskDialog.titlePlaceholder")
+                        NessieTextField(title, { title = it }, placeholder, enabled = !busy)
+                    }
+                }
+                NessiePageMargin {
+                    NessieFormField(session.proj("taskDialog.excerpt")) {
+                        val placeholder = session.proj("taskDialog.excerptPlaceholder")
+                        NessieTextArea(summary, { summary = it }, placeholder, minLines = 2, enabled = !busy)
+                    }
+                }
+                if (store != null) NewTicketChoices(store)
+                else if (boards.loading) NessieSpinner(label = t("Loading…"))
+                NessiePageMargin { NessieTextArea(detail, { detail = it }, t("Description"), enabled = !busy) }
+                images.forEach { image ->
+                    NessieListRow(
+                        image.name, subtitle = t("Remove"), destructive = true,
+                        onClick = if (busy) null else ({
+                            actions.submit("remove", failure) {
+                                image.id?.let { session.exchange("/api/attachments/" + segment(it), "DELETE") }
+                                images = images - image
+                            }
+                        }),
+                    )
+                }
+                NessiePageMargin {
+                    NessieButton(
+                        t("Add image"), { picker.launch(arrayOf("image/*")) },
+                        icon = NessieIconName.Image, enabled = !busy && images.size < 10,
+                    )
+                }
             }
         }
-        NessieTextArea(detail, { detail = it }, t("Description"), enabled = !busy)
-        images.forEach { image ->
-            NessieListRow(image.name, subtitle = t("Remove"), destructive = true,
-                onClick = if (busy) null else ({
-                    actions.submit("remove", failure) {
-                        image.id?.let { session.exchange("/api/attachments/" + segment(it), "DELETE") }
-                        images = images - image
-                    }
-                }))
-        }
-        NessieButton(t("Add image"), { picker.launch(arrayOf("image/*")) },
-            icon = NessieIconName.Image, enabled = !busy && images.size < 10)
     }
+}
+
+/** How urgent it is, then everything the board's own new ticket offers, the project's fields included. */
+@Composable
+private fun NewTicketChoices(store: TicketStore) {
+    val session = store.session
+    if (!store.loaded) {
+        NessieSpinner(label = session.copy("Loading…"))
+        return
+    }
+    val label = session.proj("taskDialog.priority.label")
+    val fail = session.ticket("taskDialog.unknownError")
+    NessiePageMargin {
+        NessieFormField(label) {
+            NessieSegmentedControl(
+                label, store.held.text("priority").ifEmpty { "medium" },
+                { store.change(fail) { store.setPriority(it) } },
+                listOf("low", "medium", "high", "urgent").map { NessieOption(it, session.projPriorityLabel(it)) },
+            )
+        }
+    }
+    TicketChoiceFields(store)
+    TicketLabelField(store)
+    TicketCustomFields(store)
 }

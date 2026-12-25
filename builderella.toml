@@ -40,6 +40,9 @@ hosts = ["any"]
 cpu = 4
 memory = "8GiB"
 inputs = [
+  ".github",
+  ".gitignore",
+  ".markdown-doc-structure-baseline.json",
   "package.json",
   "pnpm-lock.yaml",
   "pnpm-workspace.yaml",
@@ -64,14 +67,29 @@ inputs = [
   "docs",
   "assets",
   "infrastructure",
+  "interface",
   "skills",
   "e2e",
   "archive",
   "macos",
 ]
 
+# A job's copy of the source has no Git history. The gates only need the list of files, which a new
+# repository gives them. `pnpm lint:release-notes` and `pnpm lint:migrations` compare with main: run
+# those two in the checkout. The executor stays out because a checkout lists it as a submodule, not by file.
+# Each command is a step of its own because Windows workers have no `&&`.
+[[recipes.lint.steps]]
+name = "repository"
+run = "git init -q"
+
+[[recipes.lint.steps]]
+name = "files"
+needs = ["repository"]
+run = "git add -A -- . ':(exclude)executor'"
+
 [[recipes.lint.steps]]
 name = "install"
+needs = ["files"]
 run = "pnpm install --frozen-lockfile"
 
 [[recipes.lint.steps]]
@@ -80,9 +98,21 @@ needs = ["install"]
 run = "pnpm --filter @nessie/api prisma:generate"
 
 [[recipes.lint.steps]]
+name = "screenshots"
+needs = ["prisma"]
+run = "node scripts/lint-no-screenshots.mjs"
+
+[[recipes.lint.steps]]
+name = "gates"
+needs = ["prisma"]
+run = "node scripts/lint-repo-gates.mjs --continue"
+
+# The executor's packages are linted in their own repository, which has the eslint they ask for. `--only`
+# keeps Turbo from adding them back as dependencies of the packages that import them.
+[[recipes.lint.steps]]
 name = "lint"
 needs = ["prisma"]
-run = "pnpm lint"
+run = "node scripts/with-turbo-cache.mjs run lint --only --filter=!@nessie/executor --filter=!@nessie/executor-console --filter=!@nessie/executor-protocol --filter=!@nessie/executor-support --filter=!@nessie/local-inference-host --continue"
 
 # ---------------------------------------------------------------------------
 # Mobile design system (packages/mobile-ui)
@@ -114,7 +144,6 @@ inputs = [
   "cli/package.json",
   "mobile/package.json",
   "mobile/patches",
-  "mobile/src/lib/native-stack-symbols.ts",
   "native/dictation-mobile/package.json",
   "desktop/package.json",
   "gateway/package.json",
@@ -148,8 +177,270 @@ needs = ["typecheck"]
 run = "pnpm --filter @nessie/mobile-ui test"
 
 # ---------------------------------------------------------------------------
+# Mobile app: TypeScript, lint, unit tests, and the Kotlin screens
+# ---------------------------------------------------------------------------
+
+[recipes.mobile-check]
+description = "Typecheck, lint and unit tests of the iOS and Android shell"
+hosts = ["any"]
+cpu = 4
+memory = "10GiB"
+timeout = "40m"
+inputs = [
+  "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "turbo.json", "tsconfig.json", "tsconfig.base.json",
+  "eslint.config.js", "scripts", "assets", "admin", "api/package.json", "api/patches", "worker/package.json",
+  "web/package.json", "cli/package.json", "gateway/package.json", "desktop/package.json", "mobile", "native",
+  "executor/package.json", "executor/pnpm-lock.yaml", "executor/LICENSE", "executor/tray-windows/package.json",
+  "executor/packages", "executor/scripts/compile.mjs", "executor/tsconfig.base.json", "executor/packaging/session-engine",
+  "executor/patches/t3-session", "executor/src/t3-session/requests", "packages",
+]
+
+[[recipes.mobile-check.steps]]
+name = "install"
+run = "pnpm install --frozen-lockfile --ignore-scripts --filter nessie --filter @nessie/mobile... --filter @nessie/admin..."
+
+[[recipes.mobile-check.steps]]
+name = "packages"
+needs = ["install"]
+run = "pnpm exec turbo run build --filter=@nessie/schemas --filter=@nessie/wireframes --filter=@nessie/client-core --filter=@nessie/error-reporting --filter=@unlikeotherai/billing-statement-protocol --concurrency=2"
+
+[[recipes.mobile-check.steps]]
+name = "typecheck"
+needs = ["packages"]
+run = "pnpm --filter @nessie/mobile typecheck"
+
+[[recipes.mobile-check.steps]]
+name = "lint"
+needs = ["packages"]
+run = "pnpm --filter @nessie/mobile lint"
+
+[[recipes.mobile-check.steps]]
+name = "admin-host"
+needs = ["packages"]
+run = "node mobile/scripts/check-admin-bundle.mjs"
+
+# What the two apps really ship: Metro's own bundle, compiled by Hermes. Both app builds do this last, after an hour.
+[[recipes.mobile-check.steps]]
+name = "bundle-ios"
+needs = ["packages", "admin-host"]
+run = "pnpm --filter @nessie/mobile check:app-bundle ios"
+
+[[recipes.mobile-check.steps]]
+name = "bundle-android"
+needs = ["bundle-ios"]
+run = "pnpm --filter @nessie/mobile check:app-bundle android"
+
+[[recipes.mobile-check.steps]]
+name = "test"
+kind = "test"
+needs = ["packages"]
+run = "pnpm --filter @nessie/mobile test"
+
+[[recipes.mobile-check.steps]]
+name = "fixtures"
+kind = "test"
+needs = ["packages"]
+run = "pnpm --dir mobile exec tsx test/tables-native/fixtures.check.mjs"
+
+[[recipes.mobile-check.steps]]
+name = "fixture-sign-in"
+kind = "test"
+needs = ["packages"]
+run = "pnpm --dir mobile exec tsx test/tablet-native/sign-in.check.mjs"
+
+[[recipes.mobile-check.steps]]
+name = "fixture-server"
+kind = "test"
+needs = ["packages"]
+run = "node --test mobile/test/clients-native/fixture.test.mjs mobile/test/tablet-native/sign-in.test.mjs"
+
+[[recipes.mobile-check.steps]]
+name = "parity"
+kind = "test"
+needs = ["install"]
+run = "node mobile/test/projects-native/run.mjs"
+
+# The Swift half needs Xcode 16, so `mobile-ios` runs it. A Mac in the pool may be older than that.
+[recipes.mobile-check.env]
+PROJECTS_NATIVE_PORTABLE_ONLY = "1"
+
+[recipes.mobile-android]
+description = "Compiles every Compose screen of the app against NessieUI"
+hosts = ["any"]
+requires = ["android-sdk", "jdk>=17"]
+cpu = 4
+memory = "8GiB"
+timeout = "40m"
+inputs = [
+  "package.json", "admin/package.json", "admin/scripts", "admin/release-notes", "mobile/package.json",
+  "mobile/scripts", "mobile/modules/nessie-chat", "mobile/modules/nessie-session", "mobile/test/android-pages",
+  "mobile/test/docs-native", "mobile/test/fixtures", "mobile/test/session-authority", "packages/mobile-ui/android",
+]
+
+[[recipes.mobile-android.steps]]
+name = "compile"
+run = "node packages/mobile-ui/android/scripts/verify.mjs -p ../../../mobile/test/android-pages :device:compileDebugKotlin"
+
+[[recipes.mobile-android.steps]]
+name = "units"
+kind = "test"
+needs = ["compile"]
+run = "node packages/mobile-ui/android/scripts/verify.mjs -p ../../../mobile/test/android-pages :device:testDebugUnitTest"
+
+[[recipes.mobile-android.steps]]
+name = "session"
+kind = "test"
+needs = ["compile"]
+run = "node packages/mobile-ui/android/scripts/verify.mjs -p ../../../mobile/test/session-authority/android test"
+
+[recipes.mobile-android-app]
+description = "Compiles the whole Android app, native modules included"
+hosts = ["any"]
+requires = ["android-sdk", "jdk>=17"]
+cpu = 4
+memory = "12GiB"
+timeout = "60m"
+inputs = [
+  "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "turbo.json", "tsconfig.json", "tsconfig.base.json",
+  "eslint.config.js", "scripts", "assets", "admin", "api/package.json", "api/patches", "worker/package.json",
+  "web/package.json", "cli/package.json", "gateway/package.json", "desktop/package.json", "mobile", "native",
+  "executor/package.json", "executor/pnpm-lock.yaml", "executor/LICENSE", "executor/tray-windows/package.json",
+  "executor/packages", "executor/scripts/compile.mjs", "executor/tsconfig.base.json", "executor/packaging/session-engine",
+  "executor/patches/t3-session", "executor/src/t3-session/requests", "packages",
+  "vendor/kelpie/core",
+]
+
+[[recipes.mobile-android-app.steps]]
+name = "install"
+run = "pnpm install --frozen-lockfile --filter nessie --filter @nessie/mobile..."
+
+[[recipes.mobile-android-app.steps]]
+name = "packages"
+needs = ["install"]
+run = "pnpm --filter @nessie/mobile run build:packages"
+
+[[recipes.mobile-android-app.steps]]
+name = "compile"
+needs = ["packages"]
+run = "node mobile/scripts/compile-android-app.mjs"
+
+[recipes.mobile-android-emulator-app]
+description = "Builds the whole Android app for an arm64 emulator, against the journeys' fixture server"
+artifacts = ["mobile/android/app/build/outputs/apk/emulator/*.apk"]
+hosts = ["any"]
+requires = ["android-sdk", "jdk>=17"]
+cpu = 4
+memory = "20GiB"
+timeout = "120m"
+inputs = [
+  "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "turbo.json", "tsconfig.json", "tsconfig.base.json",
+  "eslint.config.js", "scripts", "assets", "admin", "api/package.json", "api/patches", "worker/package.json",
+  "web/package.json", "cli/package.json", "gateway/package.json", "desktop/package.json", "mobile", "native",
+  "executor/package.json", "executor/pnpm-lock.yaml", "executor/LICENSE", "executor/tray-windows/package.json",
+  "executor/packages", "executor/scripts/compile.mjs", "executor/tsconfig.base.json", "executor/packaging/session-engine",
+  "executor/patches/t3-session", "executor/src/t3-session/requests", "packages",
+  "vendor/kelpie",
+]
+run = ["node", "mobile/test/android-pages/build-emulator.mjs", "--abi=arm64-v8a"]
+
+[recipes.mobile-ios]
+description = "Compiles every Swift screen of the app against NessieUI and runs the Swift checks"
+hosts = ["macos-aarch64"]
+requires = ["xcode>=16"]
+cpu = 2
+memory = "4GiB"
+timeout = "60m"
+inputs = [
+  "admin/src/i18n/locales", "mobile/modules", "mobile/src", "mobile/test", "packages",
+]
+
+[[recipes.mobile-ios.steps]]
+name = "typecheck"
+run = "node mobile/test/ios-module/run.mjs"
+
+[[recipes.mobile-ios.steps]]
+name = "session"
+kind = "test"
+run = "python3 mobile/test/session-authority/run.py"
+
+[[recipes.mobile-ios.steps]]
+name = "renewal"
+kind = "test"
+needs = ["session"]
+run = "python3 mobile/test/chat-api-renewal/run.py"
+
+[[recipes.mobile-ios.steps]]
+name = "logic"
+kind = "test"
+needs = ["renewal"]
+run = "node mobile/test/ios-logic.mjs"
+
+# ---------------------------------------------------------------------------
 # Admin build, typecheck, and unit tests
 # ---------------------------------------------------------------------------
+
+[recipes.mobile-ios-app]
+description = "Builds the whole iOS app for the simulator, pods and JavaScript included"
+artifacts = [".artifacts/ios-app/Nessie.app.zip"]
+hosts = ["macos-aarch64"]
+requires = ["xcode>=16"]
+cpu = 4
+memory = "12GiB"
+timeout = "90m"
+inputs = [
+  "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "turbo.json", "tsconfig.json", "tsconfig.base.json",
+  "eslint.config.js", "scripts", "assets", "admin", "api/package.json", "api/patches", "worker/package.json",
+  "web/package.json", "cli/package.json", "gateway/package.json", "desktop/package.json", "mobile", "native",
+  "executor/package.json", "executor/pnpm-lock.yaml", "executor/LICENSE", "executor/tray-windows/package.json",
+  "executor/packages", "executor/scripts/compile.mjs", "executor/tsconfig.base.json", "executor/packaging/session-engine",
+  "executor/patches/t3-session", "executor/src/t3-session/requests", "packages",
+  "vendor/kelpie",
+]
+
+[[recipes.mobile-ios-app.steps]]
+name = "install"
+run = "pnpm install --frozen-lockfile --filter nessie --filter @nessie/mobile... --filter @nessie/admin..."
+
+[[recipes.mobile-ios-app.steps]]
+name = "packages"
+needs = ["install"]
+run = "pnpm --filter @nessie/mobile run build:packages"
+
+[[recipes.mobile-ios-app.steps]]
+name = "build"
+needs = ["packages"]
+run = "node mobile/test/ios-app/build-simulator.mjs"
+
+[recipes.mobile-ios-js]
+description = "Packs only the JavaScript of the simulator app, to swap into one already built"
+artifacts = [".artifacts/ios-js/main.jsbundle", ".artifacts/ios-js/main.jsbundle.map"]
+hosts = ["linux-x86_64"]
+cpu = 4
+memory = "12GiB"
+timeout = "40m"
+inputs = [
+  "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "turbo.json", "tsconfig.json", "tsconfig.base.json",
+  "eslint.config.js", "scripts", "assets", "admin", "api/package.json", "api/patches", "worker/package.json",
+  "web/package.json", "cli/package.json", "gateway/package.json", "desktop/package.json", "mobile", "native",
+  "executor/package.json", "executor/pnpm-lock.yaml", "executor/LICENSE", "executor/tray-windows/package.json",
+  "executor/packages", "executor/scripts/compile.mjs", "executor/tsconfig.base.json", "executor/packaging/session-engine",
+  "executor/patches/t3-session", "executor/src/t3-session/requests", "packages",
+  "vendor/kelpie",
+]
+
+[[recipes.mobile-ios-js.steps]]
+name = "install"
+run = "pnpm install --frozen-lockfile --filter nessie --filter @nessie/mobile... --filter @nessie/admin..."
+
+[[recipes.mobile-ios-js.steps]]
+name = "packages"
+needs = ["install"]
+run = "pnpm --filter @nessie/mobile run build:packages"
+
+[[recipes.mobile-ios-js.steps]]
+name = "bundle"
+needs = ["packages"]
+run = "node mobile/test/ios-app/bundle.mjs"
 
 [recipes.admin-build]
 description = "Build @nessie/admin and its workspace dependencies"
@@ -217,7 +508,7 @@ run = "pnpm exec turbo run build --filter=@nessie/admin... --concurrency=1"
 description = "Typecheck @nessie/admin (incremental app source without e2e fixtures)"
 hosts = ["any"]
 cpu = 4
-memory = "8GiB"
+memory = "10GiB"
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -265,8 +556,13 @@ needs = ["install"]
 run = "pnpm --filter @nessie/api prisma:generate"
 
 [[recipes.admin-typecheck.steps]]
-name = "typecheck"
+name = "packages"
 needs = ["prisma"]
+run = "pnpm exec turbo run build --filter=@nessie/admin^... --concurrency=2"
+
+[[recipes.admin-typecheck.steps]]
+name = "typecheck"
+needs = ["packages"]
 run = "pnpm exec turbo run typecheck --filter=@nessie/admin... --concurrency=1"
 
 [recipes.admin-unit-test]
@@ -287,15 +583,21 @@ inputs = [
   "api/prisma",
   "api/src",
   "worker/package.json",
+  "worker/src",
   "worker/tsconfig.workspace-declarations.json",
   "web/package.json",
+  "web/src",
   "cli/package.json",
   "mobile/package.json",
   "mobile/patches",
+  "mobile/src",
+  "mobile/modules/nessie-chat",
   "native/dictation-mobile/package.json",
   "native/dictation/contract.ts",
   "native/dictation/transcription.ts",
   "desktop/package.json",
+  "desktop/scripts",
+  "desktop/src-tauri/src",
   "gateway/package.json",
   "executor/package.json",
   "executor/pnpm-lock.yaml",
@@ -309,10 +611,23 @@ inputs = [
   "executor/src/t3-session/requests",
   "packages",
   "scripts",
+  "docs",
+  "infrastructure/docker",
 ]
+
+# Three of these tests list Admin's files with `git ls-files`, and a job's copy has no repository.
+[[recipes.admin-unit-test.steps]]
+name = "repository"
+run = "git init -q"
+
+[[recipes.admin-unit-test.steps]]
+name = "files"
+needs = ["repository"]
+run = "git add -A -- admin"
 
 [[recipes.admin-unit-test.steps]]
 name = "install"
+needs = ["files"]
 run = "pnpm install --frozen-lockfile"
 
 [[recipes.admin-unit-test.steps]]
@@ -706,7 +1021,6 @@ inputs = [
   "cli/package.json",
   "mobile/package.json",
   "mobile/patches",
-  "mobile/src/lib/identity-shape.ts",
   "native/dictation-mobile/package.json",
   "native/dictation/contract.ts",
   "native/dictation/transcription.ts",
@@ -1481,6 +1795,8 @@ inputs = [
   "tsconfig.json",
   "tsconfig.base.json",
   "admin/package.json",
+  "admin/scripts/release-notes.d.mts",
+  "admin/scripts/release-notes.mjs",
   "web/package.json",
   "cli/package.json",
   "mobile/package.json",
@@ -2509,6 +2825,80 @@ name = "workflow-designer"
 needs = ["browser"]
 kind = "test"
 run = "pnpm --filter @nessie/admin test:e2e:workflow-designer"
+
+[recipes.spreadsheet-db]
+description = "Run every spreadsheet suite, the ones that write included, on disposable Postgres"
+timeout = "45m"
+requires = ["docker", "node>=22", "pnpm"]
+hosts = ["any"]
+cpu = 4
+memory = "8GiB"
+inputs = [
+  "package.json",
+  "pnpm-lock.yaml",
+  "pnpm-workspace.yaml",
+  "turbo.json",
+  "tsconfig.json",
+  "tsconfig.base.json",
+  "eslint.config.js",
+  "admin/package.json",
+  "infrastructure/docker/admin-nginx.conf",
+  "web/package.json",
+  "cli/package.json",
+  "mobile/package.json",
+  "mobile/patches",
+  "native/dictation-mobile/package.json",
+  "desktop/package.json",
+  "gateway/package.json",
+  "executor/package.json",
+  "executor/pnpm-lock.yaml",
+  "executor/LICENSE",
+  "executor/tray-windows/package.json",
+  "executor/packages",
+  "executor/scripts/compile.mjs",
+  "executor/tsconfig.base.json",
+  "executor/packaging/session-engine",
+  "executor/patches/t3-session",
+  "executor/src",
+  "packages",
+  "docs/platform-skills",
+  "docs/plans/2026-11-17-supported-apps",
+  "scripts/spreadsheet-db.mjs",
+  "scripts/agent-permissions/suite-database.mjs",
+  "api/package.json",
+  "api/patches",
+  "api/prisma",
+  "api/src",
+  "api/test",
+  "api/tsconfig.json",
+  "api/tsconfig.build.json",
+  "api/scripts",
+  "worker",
+]
+
+[recipes.spreadsheet-db.env]
+NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION = "ci-test"
+NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-material\"}"
+
+[[recipes.spreadsheet-db.steps]]
+name = "install"
+run = "pnpm install --frozen-lockfile"
+
+[[recipes.spreadsheet-db.steps]]
+name = "prisma"
+needs = ["install"]
+run = "pnpm --filter @nessie/api prisma:generate"
+
+[[recipes.spreadsheet-db.steps]]
+name = "deps"
+needs = ["prisma"]
+run = "pnpm exec turbo run build --filter=@nessie/api^... --concurrency=2"
+
+[[recipes.spreadsheet-db.steps]]
+name = "test"
+kind = "test"
+needs = ["deps"]
+run = "node scripts/spreadsheet-db.mjs"
 
 [recipes.dev-t3-db]
 description = "Build API and worker, typecheck API, and run Dev T3 environment & ticket-writer DB suites on disposable Postgres"

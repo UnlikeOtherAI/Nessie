@@ -68,6 +68,7 @@ internal fun PayrollParticipation(scope: PayrollScope, person: JSONObject, revie
     var version by remember { mutableStateOf<Int?>(null) }
     var reason by remember { mutableStateOf("") }
     var category by remember { mutableStateOf("") }
+    FinanceUnsaved(version != null && (reason.isNotEmpty() || category.isNotEmpty()))
     if (version == null) {
         NessieButton(title, { version = scope.runVersion; reason = ""; category = "" }, enabled = scope.ready)
         return

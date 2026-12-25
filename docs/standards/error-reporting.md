@@ -1,20 +1,20 @@
 # Error reporting
 
 Nessie uses the standard Sentry SDKs for errors and Firebase Crashlytics for
-mobile crashes. The hosted page keeps the same reporter in browsers and native
-WebViews. Diagnostics are machine-only: operators investigate them in Sentry
+mobile crashes. The admin keeps the same reporter in browsers and the desktop
+app. Diagnostics are machine-only: operators investigate them in Sentry
 and Firebase, while people continue to use the existing error and recovery screens.
 
 ## Coverage
 
 | Component | Reporter | Events |
 | --- | --- | --- |
-| Hosted admin and native WebView content | Sentry Browser | Uncaught exceptions, rejected promises, React errors, handled query/mutation failures, console errors, HTTP 400–599, and missing pages |
+| Admin in browsers, the desktop app and phones older than the native core | Sentry Browser | Uncaught exceptions, rejected promises, React errors, handled query/mutation failures, console errors, HTTP 400–599, and missing pages |
 | API | Sentry Node | Unhandled exceptions, Pino errors/fatal logs, console errors, and every HTTP error response, including handled 404s |
 | Worker | Sentry Node | Unhandled exceptions and console errors |
 | Local administration CLI | Sentry Node | Unhandled exceptions, command failures and console errors; no product analytics |
 | Nessie Computer CLI and daemon | Sentry Node | Unhandled exceptions, command failures and console errors; no product analytics |
-| iOS and Android shell | Sentry React Native and Firebase Crashlytics | Native/RN crashes and handled WebView loading, HTTP and process-termination failures |
+| iOS and Android apps | Sentry React Native and Firebase Crashlytics | Native/RN crashes, faults the app core reports and faults of Admin controllers in the app |
 | Desktop shell and Windows Computer tray/service | Sentry Rust | Rust panics; the service also reports terminal startup failures |
 | macOS Computer menu bar app | Sentry Apple | Native crashes and uncaught NSExceptions |
 

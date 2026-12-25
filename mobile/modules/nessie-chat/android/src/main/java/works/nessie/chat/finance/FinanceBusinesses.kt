@@ -73,6 +73,7 @@ internal fun FinanceBusinesses(session: PageSession) {
 private fun BusinessRow(
     session: PageSession, row: JSONObject, primary: Boolean, enabled: Boolean, current: () -> Boolean, update: (String, String) -> Unit,
 ) {
+    val leave = financeLeave()
     val title = row.text("name") + if (primary) " · " + session.business("defaultBadge") else ""
     val kind = session.business("kinds." + row.text("entityKind"))
     NessieSection(title = title) {
@@ -80,10 +81,10 @@ private fun BusinessRow(
         if (row.text("legalForm").isNotEmpty()) NessieValueRow(session.business("fields.legalForm"), row.text("legalForm"))
         if (row.text("vatNumber").isNotEmpty()) NessieNotice(session.business("vatLabel", "number" to row.text("vatNumber")))
         NessieListRow(session.business("actions.invoiceSettings"), accessory = NessieRowAccessory.Chevron, onClick = {
-            if (enabled && current()) session.open("/admin/finance?section=issuer&entityId=" + row.id)
+            leave { if (enabled && current()) session.open("/admin/finance?section=issuer&entityId=" + row.id) }
         })
         NessieListRow(session.compliance("actions.entityCalendar"), accessory = NessieRowAccessory.Chevron, onClick = {
-            if (enabled && current()) session.open("/finance/live/compliance?entityId=" + row.id)
+            leave { if (enabled && current()) session.open("/finance/live/compliance?entityId=" + row.id) }
         })
         if (!primary) NessieButton(session.business("actions.setDefault"), { update("isDefault", "defaultUpdated") }, enabled = enabled)
         NessieButton(session.business("actions.archive"), { update("archived", "archived") }, enabled = enabled)
@@ -109,6 +110,8 @@ private fun BusinessForm(session: PageSession, first: Boolean, enabled: Boolean,
     var registered by remember { mutableStateOf(false) }
     var primary by remember { mutableStateOf<Boolean?>(null) }
     var problem by remember { mutableStateOf("") }
+    FinanceUnsaved(values.values.any { it.isNotEmpty() } || kind != "company" || country != "GB" || registered ||
+        primary != null)
     val currency = values["currency"] ?: invoiceCountries.first { it.code == country }.currency
     val countries = remember(session.copy.locale) { businessCountries(session.copy.locale) }
     fun submit() {

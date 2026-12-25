@@ -6,7 +6,8 @@
       "items": [
         "Otevřete <strong>Dokumenty</strong> v levém panelu, přejděte do složky a otevřete spreadsheet. Spreadsheety mají ikonu mřížky.",
         "V projektu otevřete <strong>Dokumenty</strong> v nabídce projektu.",
-        "Lišta dole v otevřeném spreadsheetu obsahuje jeho akce: řazení, filtr, hledání, <strong>Uložit verzi</strong>, <strong>Historie</strong>, <strong>Export</strong> a <strong>Celá obrazovka</strong>."
+        "Lišta dole v otevřeném spreadsheetu obsahuje jeho akce: řazení, filtr, hledání, <strong>Uložit verzi</strong>, <strong>Historie</strong>, <strong>Export</strong> a <strong>Celá obrazovka</strong>.",
+        "V aplikacích pro iPhone, iPad a Android jsou na liště pod mřížkou <strong>Zpět</strong>, <strong>Znovu</strong>, <strong>Formát</strong>, <strong>Buňky, řádky a sloupce</strong>, <strong>Filtr</strong>, <strong>Najít</strong> a <strong>Listy</strong>. <strong>Seřadit…</strong>, <strong>Exportovat spreadsheet</strong>, <strong>Uložit verzi</strong> a <strong>Podrobnosti a historie</strong> najdete v nabídce vpravo nahoře."
       ]
     },
     "create": {
@@ -36,14 +37,16 @@
         "<strong>Řazení.</strong> Vyberte oblast a stiskněte <strong>Řadit…</strong>. Řaďte podle jednoho nebo více sloupců a zaškrtněte <strong>Data mají řádek záhlaví</strong>, aby nadpisy zůstaly nahoře.",
         "<strong>Filtr.</strong> <strong>Filtr</strong> přidá filtr ke každému sloupci. Filtrujte podle hodnot, které zaškrtnete, nebo podle podmínky, například <strong>Větší než</strong> nebo <strong>Text obsahuje</strong>. Pruh nad mřížkou vypisuje použité filtry; <strong>Zrušit vše</strong> je odstraní.",
         "<strong>Najít &amp; nahradit.</strong> Hledejte v tomto listu, ve všech listech nebo v oblasti, s volbami pro shodu velikosti písmen, celých buněk, hledání uvnitř vzorců nebo použití regulárních výrazů.",
-        "<strong>Celá obrazovka.</strong> Vyplní okno mřížkou."
+        "<strong>Celá obrazovka.</strong> Vyplní okno mřížkou.",
+        "<strong>Na telefonu nebo tabletu.</strong> V aplikacích buňku klepnutím vyberete a dalším klepnutím ji začnete upravovat. Tažením za kulaté úchyty vyberete oblast, klepnutím na záhlaví celý řádek nebo sloupec. Když píšete vzorec, klepnutí na buňku do něj vloží její adresu. Šířku sloupce změníte tak, že sloupec vyberete a potáhnete za úchyt na jeho záhlaví."
       ]
     },
     "together": {
       "title": "Práce na tom společně",
       "text": [
         "Všichni, kdo mají tabulku otevřenou, vidí navzájem své změny průběžně a nahoře vidí, kdo v ní je. Pokud připojení vypadne, můžete dál psát. Nessie odešle změny ve frontě, až budete znovu online.",
-        "Pokud někdo během čekání na úpravu přesune nebo smaže řádky, Nessie se ji pokusí použít na správném místě. Pokud oznámí, že úpravu nelze použít znovu, před opakováním zkontrolujte dotčené řádky."
+        "Pokud někdo během čekání na úpravu přesune nebo smaže řádky, Nessie se ji pokusí použít na správném místě. Pokud oznámí, že úpravu nelze použít znovu, před opakováním zkontrolujte dotčené řádky.",
+        "V aplikacích Nessie nezavírejte, dokud se čekající úpravy neodešlou: když ji zavřete bez připojení, přijdete o ně. Připojení je potřeba k přidávání, mazání a přesouvání řádků, sloupců a listů, k přejmenování nebo duplikování listu, k řazení, filtrování, hledání a kopírování buněk."
       ]
     },
     "versions": {
@@ -66,7 +69,7 @@
       ],
       "after": [
         "V excelovém sešitu zůstanou řádky skryté filtrem skryté. Sešit si pravidla filtru neponechá.",
-        "V nainstalované telefonní aplikaci postupujte podle <downloads>stejných kroků uložení jako u ostatních stažení z Dokumentů</downloads>."
+        "V aplikacích pro iPhone, iPad a Android najdete <strong>Exportovat spreadsheet</strong> v nabídce vpravo nahoře v otevřené tabulce."
       ]
     },
     "agents": {
@@ -78,6 +81,7 @@
     "good": {
       "title": "Dobré vědět",
       "items": [
+        "V aplikacích vrací <strong>Zpět</strong> vaše vlastní změny provedené v některé z aplikací. Změny z prohlížeče vrátíte tam nebo přes <strong>Historie</strong>.",
         "Sloučené buňky z importovaného souboru zůstávají v souboru, ale nezobrazují se jako sloučené. Ověřování dat, komentáře buněk, grafy, obrázky a kontingenční tabulky zatím nejsou podporovány.",
         "Spreadsheet se řídí přístupem složky, ve které je, stejně jako kterýkoli jiný dokument. Viz <documents>Kdo co vidí</documents>.",
         "Změna spreadsheetu neprobudí agenta, který složku hlídá kvůli změnám."

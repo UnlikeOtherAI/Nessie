@@ -179,7 +179,7 @@ struct ReachOutboxRow: View {
       ? row["message"]["subject"].text.trimmingCharacters(in: .whitespacesAndNewlines)
       : ""
   }
-  private var bodyPreview: String { reachOutboxPlainPreview(row["message"]["body"].text) }
+  private var bodyPreview: String { reachOutboxPlainPreview(CommsEmailBody.plain(row["message"]["body"].text)) }
   private var scheduledTime: String? { reachOutboxScheduledTime(row) }
   private var rewriting: Bool { reachOutboxIsRewriting(row) }
   private var seen: Bool { row["seen"].yes }

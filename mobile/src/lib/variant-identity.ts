@@ -1,6 +1,6 @@
 // The app identity selected at build time (mobile/variants). Only identity
 // travels here: the entry address, the app's own URL scheme and the colours
-// painted before the hosted admin publishes its own theme. Behaviour never
+// painted before a theme is known. Behaviour never
 // branches on the variant.
 export type VariantChrome = {
   paper: string
@@ -19,9 +19,12 @@ export type VariantIdentity = {
   chrome: VariantChrome | null
 }
 
+/** The product's own domain. Its servers and every organisation's subdomain are on it, and nothing else is. */
+export const PRODUCT_DOMAIN = 'nessie.works'
+
 export const NESSIE_IDENTITY: VariantIdentity = {
   id: 'nessie',
-  adminUrl: 'https://app.nessie.works',
+  adminUrl: `https://app.${PRODUCT_DOMAIN}`,
   scheme: 'nessie',
   devAdminPath: '',
   chrome: null,
@@ -75,21 +78,12 @@ export const resolveAdminUrl = (
 }
 
 /**
- * An address inside the hosted admin. The admin reports router paths, which
- * omit the entry address's own folder (`/app` for the family app), so a path
- * is placed under that folder rather than at the origin's root.
+ * The web address of a screen, for a link that leaves the app. The app's own
+ * addresses omit the folder the web app lives in (`/app` for the family app),
+ * so a path goes under that folder rather than at the origin's root.
  */
 export const adminDocumentUrl = (adminUrl: string, path: string): URL => {
   const base = new URL(adminUrl)
   const folder = base.pathname.replace(/\/+$/, '')
   return new URL(`${folder}${path.startsWith('/') ? path : `/${path}`}`, base.origin)
 }
-
-/**
- * Whether the hosted admin owns its entry address's whole origin. The iOS
- * cached admin release assumes it does: its version pointer, manifests and
- * worker live at the origin's root (docs/standards/native-admin-cache.md).
- * The family address serves the admin from `/app` beside the family website,
- * so the family app loads its address directly, as Android does.
- */
-export const adminOwnsOrigin = (adminUrl: string): boolean => new URL(adminUrl).pathname.replace(/\/+$/, '') === ''

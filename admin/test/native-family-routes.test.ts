@@ -30,9 +30,9 @@ const android: NativeShellInfo = {
 
 test('a family address names its native section', () => {
   assert.equal(nativeFamilySectionOf('/family/lists'), 'lists')
-  assert.equal(nativeFamilySectionOf('/family'), null)
+  assert.equal(nativeFamilySectionOf('/family'), 'home')
   assert.equal(nativeFamilySectionOf('/family/lists/board-1'), 'list')
-  assert.equal(nativeFamilySectionOf('/family/safe'), null)
+  assert.equal(nativeFamilySectionOf('/family/safe'), 'safe')
 })
 
 test('only a section the build advertised is handed over', () => {
@@ -42,9 +42,9 @@ test('only a section the build advertised is handed over', () => {
   assert.equal(isNativeFamilyRoute('/family/lists', sections), true)
   assert.equal(isNativeFamilyRoute('/family/calendar?new=2026-12-24', sections), true)
   assert.equal(isNativeFamilyRoute('/family/calendar?new=soon', sections), false)
-  assert.equal(isNativeFamilyRoute('/family', sections), false)
-  assert.equal(isNativeFamilyRoute('/family/safe', sections), false)
-  assert.equal(isNativeFamilyRoute('/family/chat/11111111-1111-4111-8111-111111111111', sections), false)
+  assert.equal(isNativeFamilyRoute('/family', sections), true)
+  assert.equal(isNativeFamilyRoute('/family/safe', new Set(['lists'])), false)
+  assert.equal(isNativeFamilyRoute('/family/chat/11111111-1111-4111-8111-111111111111', sections), true)
   assert.equal(isNativeFamilyRoute('/family/lists#x', sections), false)
 })
 
@@ -52,7 +52,8 @@ test('a native screen changing its own query replaces the entry it stands on', (
   assert.equal(replacesNativeFamilyLocation('/family/calendar?new=2026-12-24', '/family/calendar'), true)
   assert.equal(replacesNativeFamilyLocation('/family/calendar', '/family/lists'), false)
   assert.equal(replacesNativeFamilyLocation('/family/calendar', '/family/calendar?week=2'), false)
-  assert.equal(replacesNativeFamilyLocation('/family/safe', '/family/safe?tab=documents'), false)
+  assert.equal(replacesNativeFamilyLocation('/family/safe', '/family/safe?tab=documents'), true)
+  assert.equal(replacesNativeFamilyLocation('/family/safe', '/family/safe?page=2'), false)
 })
 
 test('the Nessie Family app on an iPhone and an iPad draws its sections in the system stack', () => withOrigin(() => {
@@ -68,8 +69,8 @@ test('the Nessie Family app on Android draws its sections as pages, on a phone a
   assert.equal(supportsAndroidPages({ ...android, formFactor: 'tablet' }), true)
   assert.equal(isAndroidNativePage('/family/lists', android), true)
   assert.equal(isAndroidNativePage('/family/lists/board-1', android), true)
-  assert.equal(isAndroidNativePage('/family/safe', android), false)
-  assert.equal(isAndroidNativePage('/family', android), false)
+  assert.equal(isAndroidNativePage('/family/safe', android), true)
+  assert.equal(isAndroidNativePage('/family/unknown', android), false)
   assert.equal(isAndroidNativePage('/family/lists', { ...android, nativeFamily: ['calendar'] }), false)
   assert.equal(supportsAndroidPages({ ...android, nativeFamily: [] }), false)
 }))

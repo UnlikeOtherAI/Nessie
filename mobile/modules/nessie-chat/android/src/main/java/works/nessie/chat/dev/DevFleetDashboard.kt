@@ -24,10 +24,7 @@ internal fun DevFleets(session: PageSession, selected: String?) {
             val groups = data.rows("data").groupBy { it.text("fleetId") }
             val live = !read.failed && !read.loading
             if (selected == null) {
-                if (groups.isEmpty()) {
-                    NessieNotice(session.dev("builderella.connect"))
-                    NessieListRow(session.dev("builderella.setup"))
-                }
+                if (groups.isEmpty()) FleetIntro(session)
                 groups.forEach { (id, rows) ->
                     NessieListRow(rows.joinToString(", ") { it.text("label") }, subtitle = id,
                         accessory = NessieRowAccessory.Chevron,
@@ -49,6 +46,21 @@ internal fun DevFleets(session: PageSession, selected: String?) {
                 }
             }
         }
+    }
+}
+
+/** Dev before a build computer is connected: what Builderella does and where to connect one. */
+@Composable
+private fun FleetIntro(session: PageSession) {
+    NessieCard {
+        NessieCardHeader(session.dev("builderella.headline"))
+        NessieText(session.dev("builderella.why"))
+        NessieText(session.dev("builderella.how"))
+        NessieSectionHeader(session.dev("builderella.connect"))
+        NessieText(session.dev("builderella.setup"))
+        CardLink(session, session.dev("machines.title"), "/dev/machines")
+        CardLink(session, session.dev("builderella.repo"), "https://github.com/UnlikeOtherAI/builderella")
+        CardLink(session, session.dev("common.helpRail.guide"), "https://nessie.works/docs/dev#builderella")
     }
 }
 

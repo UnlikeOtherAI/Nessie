@@ -21,6 +21,7 @@ struct CashReceiptForm: View {
   @State private var busy = false
   @State private var loaded = false
   @State private var autoSuggest = false
+  @State private var start: FinanceReceiptDraft?
   private var creating: Bool { row == .null }
 
   var body: some View {
@@ -46,19 +47,23 @@ struct CashReceiptForm: View {
       }
     }
     .disabled(busy)
-    .onAppear(perform: start)
+    .financeUnsaved(creating ? draft.source != nil || supplier != nil
+      : start.map { draft != $0 || (supplier?.id ?? "") != row["supplierId"].text } ?? false)
+    .onAppear(perform: begin)
     .onChange(of: files.selection) { _, _ in receive() }
   }
 
-  private func start() {
+  private func begin() {
     guard !loaded else { return }
     loaded = true
     if creating {
       draft.values["currency"] = currency
       receive()
     } else {
-      draft = FinanceReceiptDraft(row: .object(["facts": row]), key: nil)
-      draft.values["receiptNumber"] = row["receiptNumber"].text
+      var saved = FinanceReceiptDraft(row: .object(["facts": row]), key: nil)
+      saved.values["receiptNumber"] = row["receiptNumber"].text
+      draft = saved
+      start = saved
       if row["supplierId"] != .null {
         supplier = .object(["id": row["supplierId"], "title": row["supplier"]])
       }
@@ -129,7 +134,9 @@ struct ReceiptDecision: View {
         NessieFormField(cashCopy("reason"), isRequired: true) { NessieTextField(cashCopy("reason"), text: $reason) }
       }
       CashSave(session: session, title: receiptAction(action), command: command, current: current) { _ in refresh() }
-    }.onAppear {
+    }.financeUnsaved(account != nil || !reason.isEmpty
+      || !date.isEmpty && (action != "postReceipt" || date != access.row["date"].text))
+    .onAppear {
       if action == "postReceipt" { date = access.row["date"].text }
     }
   }
@@ -192,6 +199,7 @@ struct ReceiptProposals: View {
   @ViewBuilder private func review(_ row: ChatValue, valid: @escaping () -> Bool) -> some View {
     if posting(row) {
       let data = row["review"]
+      NessieNotice(financeCopy("cash.postReceiptHelp", ["amount": financeAmount(data["money"])])).nessiePageMargin()
       NessieSection(data["label"].text) {
         NessieValueRow(cashCopy("amount"), value: financeAmount(data["money"]))
         NessieValueRow(cashCopy("account"), value: data["accountName"].text)

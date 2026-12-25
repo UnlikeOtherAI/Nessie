@@ -3,8 +3,7 @@
     "navigation": {
       "title": "Tájékozódás a Nessie-ben",
       "text": [
-        "Amikor megnyitod a csapatod Nessie-címét, a <strong>Csatornák</strong> részen indulsz. Számítógépen a bal oldali navigációval, telefonon az alsó fülekkel válthatsz a területek között. Telefonos böngészőben nézd meg a <strong>Továbbiak</strong> részt, ha egy fül nem látható. Az Android-alkalmazás újbóli megnyitásakor már kiválaszthatja, hová lépjen, miközben a Nessie ellenőrzi a bejelentkezést. Koppintson egy nemrég használt csatornára. Amint a Nessie megerősíti, hogy továbbra is van hozzáférése, a csatorna megnyílik.",
-        "Androidon görgess le a kezdőmenüben, hogy a nagy csoportok további csatornáit is lásd.",
+        "Amikor megnyitod a csapatod Nessie-címét, a <strong>Csatornák</strong> részen indulsz. Számítógépen a bal oldali navigációval, telefonon az alsó fülekkel válthatsz a területek között. Telefonos böngészőben nézd meg a <strong>Továbbiak</strong> részt, ha egy fül nem látható.",
         "Térj vissza a <strong>Csatornák</strong> részhez egy <conversations>beszélgetés folytatásához</conversations>, nyisd meg a <strong>Projektek</strong> részt egy <projects>projekt megkereséséhez</projects>, vagy a <strong>Dokumentumok</strong> részt egy <documents>fájl megkereséséhez</documents>.",
         "A <strong>Legutóbbi csatornák</strong> segítségével visszaugorhatsz egy korábban meglátogatott beszélgetéshez. Számítógépen a felső sáv <strong>Vissza</strong> és <strong>Előre</strong> gombjával követheted újra, merre jártál."
       ]
@@ -47,6 +46,17 @@
       "text": [
         "A feladat lépéseinek megkereséséhez keress a <docs>Nessie-dokumentációban</docs>. Probléma jelentéséhez vagy fejlesztési javaslathoz nyisd meg a fiókmenüt, és válaszd a <strong>Visszajelzés küldése</strong> lehetőséget. Telefonon a fiókmenüt a <strong>Csatornák</strong> tetején találod.",
         "Bármelyik ügynököt megkérdezheted a saját szavaiddal is, például: „Hogyan adjak hozzá egy kollégát?” Megkeresi a lépéseket ebben a dokumentációban, és belinkeli az oldalt. Mondd azt, hogy „Vigyél oda”, és megnyitja neked az oldalt."
+      ]
+    },
+    "phoneApps": {
+      "title": "A telefonos alkalmazások",
+      "items": [
+        "Az új telefonos alkalmazásokra frissítés után mindenki egyszer újra bejelentkezik. Az alkalmazás törlése és újratelepítése is kijelentkezteti.",
+        "Egy telefonon legfeljebb hat fiók lehet; a fiókmenüben adhat hozzá és válthat. Kijelentkezéskor a fiók mentett adatai és értesítései törlődnek a telefonról.",
+        "Az alkalmazások megőrzik a csevegések, projektek, jegyek, dokumentumok, táblázatok, irányítópultok, ügyféllisták és a Család másolatát, így a képernyők azonnal megnyílnak, majd frissülnek.",
+        "Nem őriznek másolatot az adminisztrációs oldalakról, a Pénzügyekről, a csatlakoztatott levelezésről, a riasztásokról, jelszavakról, a Család biztonsági képernyőiről vagy a keresési találatokról.",
+        "A Dev megőrzi a megnyitott munkameneteket. Egy T3 Code-munkamenet kikapcsolt számítógép mellett is olvasható marad.",
+        "Az Adminisztráció és az Ön beállításai ugyanazokat az oldalakat tartalmazzák, mint a webalkalmazás; hogy mit lát, a szerepkörétől függ. Az ügynök válaszában vagy egy kártyán lévő, Nessie-oldalakra mutató hivatkozások az alkalmazásban nyílnak meg. A megosztott hivatkozások és nyilvános űrlapok böngészőben nyílnak meg."
       ]
     }
   }

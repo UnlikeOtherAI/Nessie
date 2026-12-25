@@ -3,8 +3,7 @@
     "navigation": {
       "title": "Trouver votre chemin",
       "text": [
-        "Quand vous ouvrez l’adresse Nessie de votre équipe, vous commencez dans <strong>Canaux</strong>. Utilisez la navigation à gauche sur un ordinateur, ou les onglets en bas sur un téléphone, pour passer d’une zone à l’autre. Dans un navigateur de téléphone, vérifiez <strong>Plus</strong> si un onglet est hors de vue. Quand vous rouvrez l’application Android, vous pouvez choisir où aller pendant que Nessie vérifie votre connexion. Touchez un canal récent. Il s’ouvre dès que Nessie confirme que vous y avez toujours accès.",
-        "Sur Android, faites défiler le menu d’accueil vers le bas pour voir plus de canaux dans les grands groupes.",
+        "Quand vous ouvrez l’adresse Nessie de votre équipe, vous commencez dans <strong>Canaux</strong>. Utilisez la navigation à gauche sur un ordinateur, ou les onglets en bas sur un téléphone, pour passer d’une zone à l’autre. Dans un navigateur de téléphone, vérifiez <strong>Plus</strong> si un onglet est hors de vue.",
         "Revenez à <strong>Canaux</strong> pour <conversations>reprendre une conversation</conversations>, ouvrez <strong>Projets</strong> pour <projects>trouver un projet</projects>, ou ouvrez <strong>Docs</strong> pour <documents>trouver un fichier</documents>.",
         "Utilisez <strong>Canaux récents</strong> pour revenir à une conversation que vous avez visitée. Sur un ordinateur, utilisez <strong>Retour</strong> et <strong>Avant</strong> dans la barre supérieure pour retracer votre parcours."
       ]
@@ -47,6 +46,17 @@
       "text": [
         "Recherchez les <docs>Nessie Docs</docs> pour des étapes sur une tâche. Pour signaler un problème ou suggérer une amélioration, ouvrez votre menu de compte et choisissez <strong>Envoyer des commentaires</strong>. Sur un téléphone, trouvez le menu de compte en haut de <strong>Canaux</strong>.",
         "Vous pouvez aussi demander à n’importe quel agent, avec vos mots, par exemple « Comment ajouter un collègue ? ». Il cherche les étapes dans cette documentation et donne le lien de la page. Dites « Emmène-moi là-bas » et il ouvre la page pour vous."
+      ]
+    },
+    "phoneApps": {
+      "title": "Les applications mobiles",
+      "items": [
+        "Après la mise à jour vers les nouvelles applications mobiles, chacun se reconnecte une fois. Supprimer puis réinstaller une application vous déconnecte aussi.",
+        "Un téléphone accueille jusqu’à six comptes ; ajoutez-les et changez-en dans le menu du compte. La déconnexion retire du téléphone les données enregistrées et les notifications de ce compte.",
+        "Les applications gardent une copie des discussions, projets, tickets, documents, tableaux, tableaux de bord, listes Clients et de Famille : les écrans s’ouvrent aussitôt puis se mettent à jour.",
+        "Elles ne gardent aucune copie des pages d’administration, des Finances, du courrier connecté, des alertes, des mots de passe, des écrans de sécurité de Famille ni des résultats de recherche.",
+        "Dev conserve les sessions que vous avez ouvertes. Une session T3 Code reste lisible quand son ordinateur est éteint.",
+        "Administration et Vos réglages ont les mêmes pages que l’application web ; ce que vous voyez dépend de votre rôle. Les liens vers des pages Nessie dans la réponse d’un agent ou sur une carte s’ouvrent dans l’application. Les liens partagés et les formulaires publics s’ouvrent dans un navigateur."
       ]
     }
   }

@@ -80,7 +80,8 @@ export function androidRecovery(ids, mailbox) {
     if (path === agents + '/' + agent + '/conversation-suggestions' && query.get('channelId') === dm) {
       return json({ questions })
     }
-    if (path === agents + '/' + agent + '/conversation-summaries') {
+    if ((path === agents + '/' + agent + '/conversation-summaries'
+        || path === agents + '/' + agent + '/conversations') && method === 'GET') {
       return json(attempt && query.get('bound') !== 'only' && attempt.message.includes(query.get('q') || '')
         ? [summary()] : [])
     }

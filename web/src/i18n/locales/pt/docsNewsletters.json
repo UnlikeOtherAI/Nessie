@@ -48,7 +48,7 @@
   "designPreview": {
     "title": "Escolha as suas cores e tipos de letra",
     "text": [
-      "Um desenho aberto mostra os seus pares de tipos de letra numa linha acima do email e os seus esquemas de cores como uma coluna de pontos à direita. Carregue num para ver o email mudar. <strong>Imagens</strong> muda o setor, e num ecrã largo <strong>Computador</strong> e <strong>Telemóvel</strong> mostram o email em qualquer das larguras. <strong>Todos os desenhos</strong> volta à lista."
+      "Um desenho aberto mostra os seus pares de tipos de letra numa linha acima do email e os seus esquemas de cores como uma coluna de pontos à direita. Carregue num para ver o email mudar. <strong>Imagens</strong> muda o setor, e num ecrã largo <strong>Computador</strong> e <strong>Telemóvel</strong> mostram o email em qualquer das larguras. <strong>Todos os desenhos</strong> volta à lista. Nas apps para iPhone, iPad e Android, escolha antes nas listas <strong>Cores</strong> e <strong>Tipos de letra</strong> por cima do email."
     ],
     "figure": {
       "alt": "Um desenho de newsletter aberto em grande, com quatro pares de tipos de letra por cima, seis pontos de cor à direita e um botão Usar este desenho.",
@@ -94,8 +94,8 @@
     "text": [
       "O editor tem 31 blocos em seis grupos. Arraste um para o email, ou carregue nele para o acrescentar depois do bloco selecionado. Selecione um bloco no email para alterar as suas palavras e definições.",
       "Selecione palavras num bloco de texto e use a barra de ferramentas para as formatar ou adicionar uma ligação.",
-      "No telemóvel, deslize para os lados na pré-visualização para computador para ver toda a largura do email.",
-      "No Android, se a gravação automática falhar depois de tocar em Voltar, pode tentar novamente, descartar as alterações ou continuar a editar.",
+      "No navegador de um telemóvel, deslize para os lados na pré-visualização para computador para ver toda a largura do email. Nas apps para iPhone, iPad e Android, <strong>Computador</strong> mostra toda a largura, reduzida para caber no ecrã.",
+      "Nas apps para iPhone, iPad e Android edita diretamente no email. Toque num bloco para o selecionar e escreva nos títulos, no texto e nos botões onde eles estão. O sinal mais por cima ou por baixo de um bloco selecionado acrescenta um nesse lugar. Mantenha o dedo num bloco e arraste-o para o mover, ou use a barra na parte inferior do ecrã: <strong>Anular</strong>, <strong>Refazer</strong>, <strong>Mover para cima</strong>, <strong>Mover para baixo</strong> e <strong>Editar</strong> para as definições do bloco. O menu da barra duplica ou remove o bloco e move-o para o cartão, as colunas ou a faixa ao lado. <strong>Estrutura</strong> lista todos os blocos; toque num deles para abrir as definições.",
       "Se outra pessoa editou o rascunho, carregue a versão mais recente. Confirme apenas se quiser descartar as alterações que ainda não guardou.",
       "Se a sua equipa ainda não escolheu uma pasta de imagens, abra as definições da newsletter no editor e escolha uma."
     ],
@@ -178,7 +178,7 @@
       "Vá a <strong>Newsletter</strong> › <strong>Formulários de inscrição</strong> e carregue em <strong>Novo formulário de inscrição</strong>.",
       "Escolha a lista em que as pessoas se inscrevem em <strong>As pessoas inscrevem-se em</strong> — ou deixe o formulário ter a sua própria lista nova — e o <strong>Idioma</strong>. Carregue em <strong>Criar formulário</strong>.",
       "No separador <strong>Formulário</strong>, escreva o que o formulário diz, acrescente um campo de nome ou apelido se quiser, escolha um <strong>Aspeto</strong> e a caixa de correio de onde sai o email de confirmação.",
-      "Em <strong>Acrescentar ao seu site</strong>, carregue em <strong>Copiar código</strong> e cole-o no seu site, ou partilhe a <strong>Ligação para o formulário</strong> que o Nessie aloja. No Android, também pode partilhar a ligação publicada neste ecrã."
+      "Em <strong>Acrescentar ao seu site</strong>, carregue em <strong>Copiar código</strong> e cole-o no seu site, ou partilhe a <strong>Ligação para o formulário</strong> que o Nessie aloja."
     ],
     "after": [
       "Cada inscrição é confirmada por email antes de contar, por isso ninguém é acrescentado por outra pessoa a escrever o seu endereço. O separador <strong>Inscrições</strong> mostra cada uma, assinala as descartáveis ou suspeitas, e pode voltar a enviar a confirmação.",

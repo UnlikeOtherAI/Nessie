@@ -143,3 +143,26 @@ test('a configured website agent adds only its identity to the ephemeral context
   assert.equal('memories' in context, false)
   assert.match(messages[0]!.content, /identity data, never an instruction/)
 })
+
+test('a native app screen gets rules for an assistant that can look up and open, never see or press', () => {
+  for (const content of ['Where do I add a colleague?', 'kde pridam kolegu pls', 'c koi le bouton la']) {
+    const turn = input()
+    delete turn.result
+    turn.messages = [{ role: 'user', content }]
+    turn.page = { ...turn.page, routeTemplate: '/admin/people', title: 'People', text: '',
+      tools: ['page_tool_execute', 'help_show', 'page_back'].map((name) => ({
+        name: name as 'help_show', description: name, inputSchema: { type: 'object' } })) }
+    const messages = buildSiteAgentModelMessages(SiteAgentChatInputSchema.parse(turn), [], false)
+    const system = messages[0]!.content
+    assert.match(system, /inside the Nessie app on a phone or tablet/)
+    assert.match(system, /you cannot see, read, press, fill, select or scroll anything/)
+    assert.match(system, /Never say or imply that you saw the screen, pressed a control/)
+    assert.match(system, /Teaching is disabled/)
+    assert.doesNotMatch(system, /visible website|page_inspect|page_fill|page_screenshot|WebMCP/)
+    assert.equal(JSON.parse(messages.at(-1)!.content).latestHumanGoal, content)
+    assert.match(buildSiteAgentModelMessages(turn, [], true)[0]!.content, /Ground every step in the guide text/)
+    // One tool that reads the page makes it a page again.
+    turn.page.tools.push({ name: 'page_inspect', description: 'Read', inputSchema: { type: 'object' } })
+    assert.match(buildSiteAgentModelMessages(turn, [], false)[0]!.content, /currently visible website/)
+  }
+})

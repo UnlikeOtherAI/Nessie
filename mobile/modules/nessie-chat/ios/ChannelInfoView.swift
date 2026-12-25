@@ -197,7 +197,7 @@ import SwiftUI
     loadingChannel = true
     defer { loadingChannel = false }
     do {
-      let detail = try await api.get("/api/v1/messaging/channels/" + channelID)
+      let detail = try await api.get("/api/v1/messaging/channels/" + channelID, forceNetwork: true)
       let fresh = detail["channel"].id.isEmpty ? detail : detail["channel"]
       if !fresh.id.isEmpty {
         channel = fresh
@@ -205,19 +205,23 @@ import SwiftUI
       }
       loadError = nil
     } catch where !Task.isCancelled {
-      if activeChannel.id.isEmpty { loadError = error.localizedDescription }
+      if activeChannel.id.isEmpty { loadError = chatFormError(error, "Something went wrong. Try again.") }
     } catch {}
     if !threadID.isEmpty && threadID != activeChannel["defaultThreadId"].text {
-      conversationRecord = try? await api.get("/api/v1/agents/threads/" + threadID + "/conversation")
+      conversationRecord = try? await api.get(
+        "/api/v1/agents/threads/" + threadID + "/conversation",
+        forceNetwork: true)
     }
-    if let members = try? await api.get("/api/v1/messaging/channels/" + channelID + "/members") {
+    if let members = try? await api.get("/api/v1/messaging/channels/" + channelID + "/members", forceNetwork: true) {
       memberCount = members.items.count
     }
     if !activeThreadID.isEmpty, activeChannel["systemChannelType"].text.isEmpty {
       await loadReminders(append: false)
     }
     if showsBrowserDoorway, !activeThreadID.isEmpty,
-      let sessions = try? await api.get("/api/v1/executors/threads/" + activeThreadID + "/browser-sessions?active=1")
+      let sessions = try? await api.get(
+        "/api/v1/executors/threads/" + activeThreadID + "/browser-sessions?active=1",
+        forceNetwork: true)
     {
       browserLive = !sessions["sessions"].items.isEmpty
     }
@@ -227,7 +231,7 @@ import SwiftUI
     var path = "/api/v1/messaging/threads/" + activeThreadID + "/reminders"
     if append, let cursor = remindersCursor { path += "?cursor=" + cursor }
     do {
-      let page = try await api.get(path)
+      let page = try await api.get(path, forceNetwork: true)
       reminders = (append ? reminders : []) + page["reminders"].items
       remindersCursor = page["nextCursor"].text.isEmpty ? nil : page["nextCursor"].text
       remindersError = nil
@@ -274,7 +278,8 @@ import SwiftUI
         applyUpdatedChannel(fresh)
         formNotice = L("Saved")
       } catch {
-        formError = error.localizedDescription
+        let taken = (error as? ChatFailure)?.code == "CHANNEL_SLUG_CONFLICT"
+        formError = taken ? L("details.nameTaken") : chatFormError(error, "details.saveFailed")
       }
     }
   }
@@ -289,7 +294,7 @@ import SwiftUI
         let fresh = try await api.get("/api/v1/messaging/channels/" + channelID, "PATCH", ["visibility": next])
         applyUpdatedChannel(fresh)
       } catch {
-        formError = error.localizedDescription
+        formError = chatFormError(error, "details.saveFailed")
       }
     }
   }
@@ -304,7 +309,7 @@ import SwiftUI
         let fresh = try await api.get("/api/v1/messaging/channels/" + channelID, "PATCH", [key: next])
         applyUpdatedChannel(fresh)
       } catch {
-        formError = error.localizedDescription
+        formError = chatFormError(error, "details.saveFailed")
       }
     }
   }
@@ -321,7 +326,7 @@ import SwiftUI
         if !fresh.id.isEmpty { applyUpdatedChannel(fresh) }
         NotificationCenter.default.post(name: Notification.Name("NessieChannelsShouldReload"), object: nil)
       } catch {
-        formError = error.localizedDescription
+        formError = chatFormError(error, "details.saveFailed")
       }
     }
   }
@@ -337,7 +342,7 @@ import SwiftUI
         NotificationCenter.default.post(name: Notification.Name("NessieChannelsShouldReload"), object: nil)
         navigate("/channels")
       } catch {
-        formError = error.localizedDescription
+        formError = chatFormError(error, "details.saveFailed")
       }
     }
   }
@@ -350,12 +355,12 @@ import SwiftUI
       defer { muteBusy = false }
       do {
         _ = try await api.get("/api/v1/messaging/channels/" + channelID + "/notifications", "PATCH", ["muted": next])
-        if let detail = try? await api.get("/api/v1/messaging/channels/" + channelID) {
+        if let detail = try? await api.get("/api/v1/messaging/channels/" + channelID, forceNetwork: true) {
           let fresh = detail["channel"].id.isEmpty ? detail : detail["channel"]
           if !fresh.id.isEmpty { applyUpdatedChannel(fresh) }
         }
       } catch {
-        muteError = error.localizedDescription
+        muteError = chatFormError(error, "Something went wrong. Try again.")
       }
     }
   }
@@ -365,11 +370,11 @@ import SwiftUI
   @MainActor private func loadWebhooks() async {
     guard isRoom, canManage else { return }
     do {
-      webhooks = try await api.get("/api/v1/messaging/channels/" + channelID + "/webhooks").items
+      webhooks = try await api.get("/api/v1/messaging/channels/" + channelID + "/webhooks", forceNetwork: true).items
       webhooksLoaded = true
       webhookProblem = nil
     } catch where !Task.isCancelled {
-      webhookProblem = error.localizedDescription
+      webhookProblem = chatFormError(error, "Something went wrong. Try again.")
       webhooksLoaded = true
     } catch {}
   }
@@ -394,7 +399,7 @@ import SwiftUI
         showRevealedWebhookURL(created["url"].text)
         await loadWebhooks()
       } catch {
-        webhookProblem = error.localizedDescription
+        webhookProblem = chatFormError(error, "Something went wrong. Try again.")
       }
     }
   }
@@ -415,7 +420,7 @@ import SwiftUI
         renameWebhookText = ""
         await loadWebhooks()
       } catch {
-        webhookProblem = error.localizedDescription
+        webhookProblem = chatFormError(error, "Something went wrong. Try again.")
       }
     }
   }
@@ -432,7 +437,7 @@ import SwiftUI
         showRevealedWebhookURL(rotated["url"].text)
         await loadWebhooks()
       } catch {
-        webhookProblem = error.localizedDescription
+        webhookProblem = chatFormError(error, "Something went wrong. Try again.")
       }
     }
   }
@@ -447,7 +452,7 @@ import SwiftUI
         try await api.get("/api/v1/messaging/channels/" + channelID + "/webhooks/" + target.id, "DELETE")
         await loadWebhooks()
       } catch {
-        webhookProblem = error.localizedDescription
+        webhookProblem = chatFormError(error, "Something went wrong. Try again.")
       }
     }
   }
@@ -672,11 +677,14 @@ import SwiftUI
                 let filtered = ChatChannelSlug.editing(next)
                 if filtered != next { draftLabel = filtered }
               }
+            Text(L("details.nameRules")).font(.caption).foregroundStyle(palette.textMuted)
           }.listRowBackground(palette.surface)
 
           VStack(alignment: .leading, spacing: 4) {
             Text(L("Topic")).font(.caption).foregroundStyle(palette.textMuted)
-            TextField(L("Topic"), text: $draftTopic)
+            TextField(
+              L("Topic"), text: $draftTopic,
+              prompt: Text(L("details.channelAbout")).foregroundColor(palette.textMuted))
               .disabled(!canManage)
               .onChange(of: draftTopic) { _, next in
                 if next.count > 500 { draftTopic = String(next.prefix(500)) }
@@ -685,7 +693,9 @@ import SwiftUI
 
           VStack(alignment: .leading, spacing: 4) {
             Text(L("Description")).font(.caption).foregroundStyle(palette.textMuted)
-            TextField(L("Description"), text: $draftDescription, axis: .vertical)
+            TextField(
+              L("Description"), text: $draftDescription,
+              prompt: Text(L("details.longDescription")).foregroundColor(palette.textMuted), axis: .vertical)
               .lineLimit(3...6)
               .disabled(!canManage)
               .onChange(of: draftDescription) { _, next in
@@ -859,12 +869,12 @@ import SwiftUI
             Text(revealedURL).font(.caption.monospaced()).textSelection(.enabled)
               .listRowBackground(palette.controlSurface)
             Button(L(copiedURL ? "Copied" : "Copy URL")) {
-              UIPasteboard.general.string = revealedURL
+              SecretPasteboard.copy(revealedURL)
               copiedURL = true
             }.listRowBackground(palette.surface)
             if !revealedCommand.isEmpty {
               Button(L(copiedCurl ? "Copied" : "Copy test command")) {
-                UIPasteboard.general.string = revealedCommand
+                SecretPasteboard.copy(revealedCommand)
                 copiedCurl = true
               }.listRowBackground(palette.surface)
             }

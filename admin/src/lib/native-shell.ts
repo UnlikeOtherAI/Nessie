@@ -71,6 +71,8 @@ export type NativeShellInfo = {
   /** Bounded byte export to the operating system save/share sheet. */
   fileExport?: boolean
   linkShare?: boolean
+  /** This shell paints an `AdminDrawing` and crops a chosen photo itself, so no canvas is needed. */
+  drawsPictures?: boolean
   /** This installed app's own sign-in return; absent on shells older than Nessie Family's sign-in. */
   authCallbackUrl?: string
   /** Which installed app this is (`nessie` or `family`, its build variant); absent on older shells. */
@@ -224,7 +226,7 @@ export function isAndroidNativePage(address: string, info = readNativeShellInfo(
   if ((address === '/projects' || address.startsWith('/projects/'))
     && info?.androidPages === 2 && !info.nativeProjects?.length) return false
   const finance = nativeFinanceSection(address, info?.formFactor === 'tablet')
-  if (address.startsWith('/admin/') && !finance) {
+  if (/^\/(?:admin|settings)\//.test(address) && !finance) {
     return info?.platform === 'android' && isNativeAdminRoute(address, info)
   }
   if (finance && !info?.nativeFinance?.includes(finance)) return false

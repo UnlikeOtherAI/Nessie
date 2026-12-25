@@ -1,8 +1,7 @@
 import Foundation
 
-/// One Projects screen the app draws natively. Raw values match `NATIVE_PROJECTS_SECTIONS`
-/// in `packages/screen-bar/src/projects.ts` and `window.__nessieNativeShell.nativeProjects`.
-enum ProjectsSection: String, CaseIterable {
+/// One Projects screen. Raw values match `NATIVE_PROJECTS_SECTIONS` in `packages/screen-bar/src/projects.ts`.
+enum ProjectsSection: String {
   case menu
   case directory
   case sharedBoard
@@ -22,8 +21,6 @@ enum ProjectsSection: String, CaseIterable {
   case search
   case news
   case feedback
-
-  static var nativeSections: [String] { allCases.map(\.rawValue) }
 }
 
 /// A Projects address the app draws natively: which screen owns it, and its parsed parts.
@@ -115,6 +112,11 @@ struct ProjectsRoute: Equatable {
     if parts == ["news"] { return .news }
     if parts == ["feedback"] { return .feedback }
     if parts.first == "knowledge-base" { return knowledgeSection(of: parts) }
+    // A dashboard opened from a conversation is the same page as inside its project.
+    if parts.count == 6, parts[0] == "channels", parts[2] == "threads", parts[4] == "dashboards" {
+      return .dashboard
+    }
+    if parts.first == "documents" { return parts.count == 3 ? .knowledge : nil }
     guard parts.first == "projects" else { return nil }
     if parts.count == 1 { return .menu }
     return projectSection(of: parts)
@@ -126,7 +128,7 @@ struct ProjectsRoute: Equatable {
     case "latest", "shared-with-me": return parts.count == 2 ? .knowledge : nil
     case "agents": return parts.count <= 3 || (parts.count >= 5 && parts[3] == "items") ? .knowledge : nil
     case "spaces": return parts.count == 3 || (parts.count >= 5 && parts[3] == "items") ? .knowledge : nil
-    case "views": return parts.count == 3 ? .knowledge : nil
+    case "views", "pages": return parts.count == 3 ? .knowledge : nil
     case "tables": return parts.count <= 3 || (parts.count == 5 && parts[3] == "rows") ? .knowledge : nil
     default: return nil
     }
@@ -154,7 +156,8 @@ struct ProjectsRoute: Equatable {
     case "settings": return parts.count == 3 ? .settings : nil
     case "dashboards":
       if parts.count == 3 { return .dashboards }
-      return parts.count == 4 ? .dashboard : nil
+      if parts.count == 4 { return .dashboard }
+      return isDesigner(parts) ? .dashboard : nil
     case "boards":
       return parts.count == 5 && parts[4] == "settings" ? .boardSettings : nil
     case "docs":
@@ -162,6 +165,12 @@ struct ProjectsRoute: Equatable {
     default:
       return nil
     }
+  }
+
+  /// `/dashboards/:id/designer`, and one reply or tool of its conversation.
+  private static func isDesigner(_ parts: [String]) -> Bool {
+    guard parts.count >= 5, parts[4] == "designer" else { return false }
+    return parts.count == 5 || (parts.count == 7 && (parts[5] == "replies" || parts[5] == "tools"))
   }
 
   private static func docsSection(of parts: [String]) -> ProjectsSection? {
@@ -185,13 +194,19 @@ struct ProjectsRoute: Equatable {
     .board: ["board", "task", "view", "assignee", "type", "archived"],
     .backlog: ["board", "task"],
     .insights: ["board"],
-    .docs: ["spaceId", "pageId", "view", "sort", "folder"],
-    .tables: ["view", "sort", "page"],
+    .docs: [
+      "spaceId", "pageId", "view", "sort", "folder", "versionId", "draftRevision", "wfPackage", "wfFile"
+    ],
+    .tables: ["view", "sort", "page", "into", "document", "upload", "sheet", "headings", "import", "create"],
     .dashboards: [],
     .dashboard: [],
     .settings: ["section", "create", "source", "connect"],
     .boardSettings: ["tab", "source", "connect"],
-    .knowledge: ["spaceId", "pageId", "view", "sort", "folder"],
+    .knowledge: [
+      "spaceId", "pageId", "view", "sort", "folder", "research",
+      "into", "document", "upload", "sheet", "headings", "import", "create", "versionId", "draftRevision",
+      "wfPackage", "wfFile"
+    ],
     .search: ["query", "mode"],
     .news: ["tab"],
     .feedback: []
@@ -209,7 +224,7 @@ struct ProjectsRoute: Equatable {
       !["general", "columns", "watchers", "labels", "types", "sources", "sharing"].contains(tab) {
       return false
     }
-    if section == .board, let view = query["view"], !["board", "list", "compact"].contains(view) {
+    if section == .board, let view = query["view"], !(TicketBoardAddress.views + ["board", "compact"]).contains(view) {
       return false
     }
     return true

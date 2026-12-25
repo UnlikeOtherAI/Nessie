@@ -3,8 +3,7 @@
     "navigation": {
       "title": "Find your way around",
       "text": [
-        "When you open your team’s Nessie address, you start in <strong>Channels</strong>. Use the navigation on the left on a computer, or the tabs at the bottom on a phone, to move between areas. In a phone browser, check <strong>More</strong> if a tab is out of view. When you reopen the Android app, you can choose where to go while Nessie checks that you’re signed in. You can tap a recent channel. It opens once Nessie confirms you still have access.",
-        "On Android, scroll down the opening menu to see more channels in large groups.",
+        "When you open your team’s Nessie address, you start in <strong>Channels</strong>. Use the navigation on the left on a computer, or the tabs at the bottom on a phone, to move between areas. In a phone browser, check <strong>More</strong> if a tab is out of view.",
         "Return to <strong>Channels</strong> to <conversations>pick up a conversation</conversations>, open <strong>Projects</strong> to <projects>find a project</projects>, or open <strong>Docs</strong> to <documents>find a file</documents>.",
         "Use <strong>Recent channels</strong> to jump back to a conversation you visited. On a computer, use <strong>Back</strong> and <strong>Forward</strong> in the top bar to retrace where you’ve been."
       ]
@@ -47,6 +46,17 @@
       "text": [
         "Search the <docs>Nessie docs</docs> for steps on a task. To report a problem or suggest an improvement, open your account menu and choose <strong>Send feedback</strong>. On a phone, find the account menu at the top of <strong>Channels</strong>.",
         "You can also ask any agent in your own words, such as “How do I add a colleague?” It looks up the steps in these docs and links the page. Say “Take me there” and it opens the page for you."
+      ]
+    },
+    "phoneApps": {
+      "title": "The phone apps",
+      "items": [
+        "After the update to the new phone apps, everyone signs in once again. Deleting and reinstalling an app also signs you out.",
+        "One phone holds up to six accounts; add and switch them in the account menu. Signing out removes that account’s saved data and notifications from the phone.",
+        "The apps keep a copy of chats, projects, tickets, documents, tables, dashboards, Clients lists and Family, so screens open at once and then update.",
+        "They don’t keep a copy of Admin pages, Finance, connected mail, alerts, passwords, Family safety screens or search results.",
+        "Dev keeps the sessions you have opened. A T3 Code session stays readable while its computer is off.",
+        "Admin and Your settings have the same pages as in the web app; what you see depends on your role. Links to Nessie pages in an agent's reply or on a card open in the app. Shared links and public forms open in a browser."
       ]
     }
   }

@@ -247,9 +247,9 @@
   "where": {
     "title": "Onde o encontrar",
     "items": [
-      "No computador, abra <strong>Clients</strong> para ver o <strong>Dashboard</strong>. No iPhone, toque em <strong>Clients</strong> na barra de separadores ou em <strong>More</strong> e escolha uma página no menu. Se não recebeu confirmação da resposta no Android, volte a abrir a conversa e verifique a entrega antes de a enviar novamente.",
-      "No Android, o Nessie renova a sua sessão automaticamente. Se aparecer a opção de tentar novamente, toque nela para recarregar a página. Se não receber confirmação de que a reunião foi criada, consulte o calendário antes de voltar a enviar os convites. Pode alterar o tamanho do tipo de letra ou dos elementos no ecrã nas definições do Android sem fechar o rascunho.",
-      "Abra <strong>Calendars</strong> logo acima de <strong>Outbox</strong>. A secção está fechada por predefinição e guarda a sua escolha neste dispositivo. No Android, o nome do calendário ou da conta selecionada aparece acima do botão para mostrar todos os calendários. O calendário partilhado mostra os participantes. Mostrar tudo repõe o filtro de pessoas.",
+      "No computador, abra <strong>Clients</strong> para ver o <strong>Dashboard</strong>. Nas apps para telemóvel, toque em <strong>Clients</strong> na barra de separadores ou em <strong>More</strong> e escolha uma página no menu.",
+      "Se não receber confirmação de que a reunião foi criada, consulte o calendário antes de voltar a enviar os convites.",
+      "Abra <strong>Calendars</strong> logo acima de <strong>Outbox</strong>. A secção está fechada por predefinição e guarda a sua escolha neste dispositivo. O calendário partilhado mostra os participantes.",
       "O menu de Clientes tem a <strong>Caixa de entrada</strong> com <strong>Todas</strong>, <strong>Minhas</strong> e <strong>Não atribuídas</strong>, depois uma linha por canal em <strong>Contas</strong> e uma por fase em <strong>Ciclo de vida</strong>. Os seus canais pessoais estão marcados com <strong>Só você</strong>, e o + ao lado de <strong>Caixa de entrada</strong> abre <strong>Adicionar canal</strong>.",
       "<strong>Tarefas</strong>, no topo do menu, lista os seguimentos que a sua equipa tem de fazer.",
       "As definições de toda a equipa estão em <strong>Admin</strong> › <strong>Clientes</strong>: <strong>Canais</strong>, <strong>Respostas guardadas</strong> e <strong>Idiomas e tradução</strong>."
@@ -260,7 +260,7 @@
     "text": [
       "No Ciclo de vida da Caixa de saída, escolha «Ainda não enviadas» para ver as mensagens que aguardam revisão, foram agendadas ou devolvidas ao agente.",
       "Em Clientes, abra o ciclo de vida na caixa de saída ou de entrada. Só aparecem etapas com mensagens. Após a confirmação do primeiro envio, a mensagem fica na caixa de saída como contacto frio. A resposta do cliente move toda a conversa para a caixa de entrada. Aí pode preparar outra mensagem para rever na caixa de saída, na etapa atual.",
-      "O histórico sob o rascunho ou a mensagem enviada mostra as versões anteriores. Se o agente reescreveu a mensagem, o histórico também mostra a última nota com as alterações solicitadas. Os administradores da equipa editam as etapas e as instruções em Administração › Clientes › Fichas de clientes › Ciclo de vendas. Jev segue essas instruções para classificar cada relação."
+      "O histórico sob o rascunho ou a mensagem enviada mostra as versões anteriores. Se o agente reescreveu a mensagem, o histórico também mostra a última nota com as alterações solicitadas. Os administradores da equipa editam as etapas e as instruções em Administração › Clientes › Fichas de clientes › Ciclo de vendas. Jev segue essas instruções para classificar cada relação. Para corrigir uma etapa por si, abra os dados do cliente a partir da conversa e escolha outra em Ciclo de vendas."
     ]
   },
   "before": {
@@ -289,8 +289,7 @@
     "after": [
       "Uma mensagem que não precisa de resposta, como um agradecimento, pode ser marcada como <strong>Não é necessária resposta</strong> no seu menu, para que a conversa deixe de contar como pendente.",
       "Uma primeira mensagem enviada a partir da <strong>Caixa de saída</strong> fica em <strong>Caixa de saída</strong> › <strong>Enviadas</strong>; quando o cliente responde, a conversa aparece na <strong>Caixa de entrada</strong>.",
-      "Se gere a conversa e um anexo não carregar, tente novamente no menu da mensagem.",
-      "No Android, a Nessie memoriza para cada equipa a ordenação da caixa de entrada e as caixas de correio que expandiu em Canais."
+      "Se gere a conversa e um anexo não carregar, tente novamente no menu da mensagem."
     ],
     "figure": {
       "alt": "Uma conversa do Facebook na caixa de entrada de Clientes depois de Assumir, com Retomar respostas automáticas acima das mensagens e a caixa de resposta por baixo.",
@@ -348,14 +347,14 @@
     "title": "Escrever um email",
     "text": [
       "<strong>Inserir</strong> está disponível em <strong>Clientes</strong> › <strong>Novo email</strong>, num rascunho de email na <strong>Caixa de saída</strong>, num email aberto com <strong>Redigir com IA</strong>, ou ao compor no <strong>Caixa de entrada</strong> a partir de uma caixa ligada.",
-      "No correio do Android, abra os filtros de pesquisa para encontrar mensagens por remetente, destinatário, assunto ou data. Pode escrever o assunto completo, incluindo os espaços.",
+      "Nas apps para telemóvel, abra os filtros de pesquisa no Correio para encontrar mensagens por remetente, destinatário, assunto ou data. Pode escrever o assunto completo, incluindo os espaços.",
       "Deslize o dedo sobre um e-mail na lista para o marcar como lido ou não lido, arquivá-lo ou ver mais ações.",
-      "No Android, selecione conversas em várias páginas e escolha uma ação para todas. Se perder o acesso a uma caixa de correio, abra as definições dessa caixa no Correio. Se a ação for concluída apenas em parte, tente novamente apenas nas conversas que continuam selecionadas. O correio verifica a origem antes de reabrir um rascunho. Se a verificação falhar, toque em Tentar novamente.",
-      "No Android, selecione o texto num e-mail formatado e toque num botão de formatação. Toque num anexo para pré-visualizar um PDF, uma imagem ou o texto de um documento do Office. Num tablet com ecrã largo, a mensagem abre-se ao lado da lista.",
+      "Nas apps para telemóvel, pode selecionar várias conversas e escolher uma ação para todas. Se perder o acesso a uma caixa de correio, abra as definições dessa caixa no Correio. Se a ação for concluída apenas em parte, tente novamente apenas nas conversas que continuam selecionadas. O correio verifica a origem antes de reabrir um rascunho. Se a verificação falhar, toque em Tentar novamente.",
+      "Toque num anexo para pré-visualizar um PDF, uma imagem ou o texto de um documento do Office. Num tablet com ecrã largo, a mensagem abre-se ao lado da lista.",
       "Numa conversa de e-mail, abra Mais para partilhar uma ligação num canal, perguntar a um agente ou criar um pedido num projeto. Também pode enviar um anexo compatível para Finanças. Verifique quem poderá ver o que copiar da sua caixa de correio privada."
     ],
     "steps": [
-      "Escreva a mensagem. A barra de ferramentas acrescenta negrito, itálico, títulos, listas, citações e ligações.",
+      "Escreva a mensagem. A barra de ferramentas acrescenta negrito, itálico, títulos, listas, citações e ligações. Nas apps para telemóvel, toque em <strong>Texto simples</strong> para enviar o email sem formatação, exatamente como o escreveu.",
       "Para uma imagem, escolha <strong>Inserir</strong> › <strong>Imagem</strong>, depois <strong>Este computador</strong> ou <strong>Documentos</strong>. Selecione a imagem inserida para usar <strong>Adicionar ligação</strong> ou <strong>Descrever a imagem</strong>.",
       "Para um vídeo, escolha <strong>Inserir</strong> › <strong>Vídeo</strong>, depois <strong>Colar uma ligação</strong> ou <strong>Documentos</strong>. Se o Nessie não conseguir obter uma imagem fixa, escolha uma imagem. O destinatário carrega no botão de reprodução da imagem para abrir o vídeo.",
       "Para um documento, escolha <strong>Inserir</strong> › <strong>Documento</strong> e selecione-o em <strong>Documentos</strong>. O email mostra um cartão que o destinatário pode abrir.",

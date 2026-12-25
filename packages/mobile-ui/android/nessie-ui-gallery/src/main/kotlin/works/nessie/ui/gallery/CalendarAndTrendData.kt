@@ -17,5 +17,9 @@ internal fun calendarLanes(select: (String) -> Unit) = listOf(
 )
 
 internal val trendValues = listOf("Mon" to 4, "Tue" to 7, "Wed" to 6)
-internal val trendPoints = trendValues.map { (day, value) -> NessieTrendPoint(day, listOf(value.toDouble())) }
-internal val trendSeries = listOf(NessieTrendSeries("Closed tickets", NessieTone.Success))
+internal val trendCategories = trendValues.map { it.first }
+internal val trendSeries = listOf(
+    NessieChartSeries(
+        "Closed tickets", NessieChartTone.Status(NessieTone.Success), trendValues.map { it.second.toDouble() },
+    ),
+)

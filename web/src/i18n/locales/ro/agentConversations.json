@@ -7,13 +7,12 @@
   "where": {
     "title": "Unde îl găsiți",
     "items": [
-      "Pe iPhone (previzualizarea, iOS 17 sau mai nou), începeți din fila <strong>Canale</strong> și deschideți conversația. Cardurile de aprobare și de permisiuni apar în conversație, deci răspundeți la ele acolo. Nu e nevoie să deschideți conversația într-un browser.",
-      "Pe iPhone, secțiunile unei conversații, precum <strong>Fișiere</strong>, sunt vizibile chiar în conversație. Alegeți una pentru a o deschide. Pentru a reveni, atingeți butonul înapoi sau glisați dinspre marginea stângă a ecranului.",
-      "Pe iPhone, folosiți instrumentele casetei de mesaj pentru sarcini precum atașarea fișierelor, stabilirea unui obiectiv sau pornirea unei cercetări aprofundate. Instrumentele afișate depind de agent, de echipa dvs. și de permisiunile dvs.",
+      "În aplicațiile pentru telefon, porniți din fila <strong>Canale</strong> și deschideți conversația. Cardurile de aprobare și permisiune apar acolo, deci puteți răspunde fără browser.",
+      "Instrumentele casetei de mesaj atașează fișiere, stabilesc un obiectiv sau pornesc o cercetare aprofundată. Cele care apar depind de agent, de echipă și de permisiunile dvs.",
       "Din meniul mesajului, copiază linkul pentru a-l deschide în echipa și conversația potrivite sau marchează-l ca necitit pentru tine.",
       "Deschideți <strong>Mesaje primite</strong> în partea de sus a <strong>Canalelor</strong> pentru a vedea necititele pe proiecte, <strong>Directe</strong> și <strong>Partajate</strong>. Atingeți un mesaj pentru a-l deschide în conversație. Se numără doar canalele din care faceți parte. La fiecare intrare într-un canal, contorul pornește de la zero.",
       "În <strong>Canale</strong>, fiecare secțiune restrânsă afișează numărul total de elemente necitite din ea.",
-      "Pe iPhone, deschideți <strong>Canale</strong> și atingeți butonul plutitor <strong>+</strong> deasupra filelor de jos. Alegeți <strong>Mesaj</strong>, <strong>Proiect</strong>, <strong>Canal</strong> sau <strong>Agent</strong>. Opțiunea <strong>Tichet</strong> apare dacă aveți un proiect în care puteți crea tichete.",
+      "În aplicațiile pentru telefon, deschideți <strong>Canale</strong> și atingeți butonul flotant <strong>+</strong> de deasupra filelor de jos. Alegeți <strong>Mesaj</strong>, <strong>Proiect</strong>, <strong>Canal</strong> sau <strong>Agent</strong>. Opțiunea <strong>Tichet</strong> apare dacă aveți un proiect în care puteți crea tichete.",
       "În aplicația mobilă, atingeți <strong>Mai multe</strong> în bara de navigare de jos. Butonul plus este ascuns cât timp meniul este deschis.",
       "<strong>Asistentul personal</strong> din meniul din stânga este conversația cu asistentul dvs. personal. Cereți-i asistentului să caute o persoană în lista actuală a membrilor echipei.",
       "Fiecare agent cu care vorbiți are conversațiile sale sub numele lui din meniu. <strong>Conversație nouă</strong> începe una nouă.",
@@ -45,7 +44,7 @@
       "Dacă un canal pare gol, deschide <strong>Mesaje necitite</strong> din canal pentru a găsi conversațiile cu mesaje necitite.",
       "Adăugați un agent partajat într-un canal din <strong>Detalii</strong> → <strong>Agenți</strong> al canalului. Agenții privați lucrează doar în conversația privată a proprietarului lor.",
       "Menționați agentul cu <strong>@</strong> ca să-i cereți ceva. Într-un canal cu alte persoane, răspunde în firul de răspunsuri de sub mesajul dvs., ca discuția principală să rămână lizibilă; într-o conversație doar cu dvs., răspunde în discuția principală.",
-      "Cât timp lucrează pornind de la un mesaj, acel mesaj primește o reacție 👀. Pe Android, deschide reacțiile la un mesaj pentru a răsfoi sau căuta emoji. Pentru a adăuga un emoji în ciornă, atingeți + și alegeți Emoji. În ambele locuri puteți alege categoria și nuanța pielii.",
+      "Cât timp lucrează pornind de la un mesaj, acel mesaj primește o reacție 👀. Deschideți reacțiile unui mesaj pentru a răsfoi sau căuta emoji. Pentru a adăuga un emoji în ciornă, atingeți + și alegeți Emoji. În ambele locuri puteți alege categoria și nuanța pielii.",
       "Fără o mențiune, Jev, modelul de decizie al Nessie, judecă dacă un mesaj are nevoie de un agent. <strong>Detalii</strong> → <strong>Cum răspund agenții</strong> stabilește aceste alegeri pentru canal: ce reacții pot folosi agenții și ce decizii duc la lucru ulterior.",
       "Când un agent vă menționează cu <strong>@</strong> sau publică un card care vă numește pe dvs. să răspundeți, primiți o intrare în clopoțelul dvs. și aceeași notificare pe dispozitivele dvs. ca atunci când vă menționează o persoană. <strong>Setări › Notificări › Mențiuni</strong> activează sau dezactivează notificarea pe dispozitive. O oprește și dezactivarea sunetului pentru canal; intrarea din clopoțel rămâne."
     ]
@@ -144,9 +143,9 @@
       "Sub card, agentul anunță când a pus o întrebare pe tichet, când lucrul s-a blocat până se uită un om la el și când lucrul se termină sau se oprește. Pașii lui rămân în firul de lucru al tichetului.",
       "Ca să răspunzi, scrie un singur mesaj sub card. Dacă este pentru lucrul la tichet, agentul îl transmite cuvânt cu cuvânt în firul de lucru al tichetului, unde îl citesc persoanele care pot deschide acel fir. Atașamentele nu sunt transferate: adaugă fișierele pe tichet.",
       "Ai nevoie de permisiunea de a edita tabla tichetului. Dacă ai trimis mai multe mesaje, agentul îți poate cere să repeți răspunsul într-un singur mesaj sau să-l scrii pe tichet. Dacă lucrul s-a încheiat sau agentul nu poate transmite răspunsul, scrie-l pe tichet.",
-      "Ca să nu mai primești în conversație noutățile unui tichet, șterge cardul lui în aplicația web. Lucrul în sine continuă.",
+      "Ca să nu mai primiți noutăți despre un tichet în conversație, ștergeți cardul lui. Lucrul în sine continuă.",
       "Dacă un tichet trece într-un proiect pe care nu îl poți deschide, titlul lui nu mai este afișat. Se publică doar sfârșitul lucrului, ca un tichet mutat în alt proiect.",
-      "O conversație de proiect are fila <strong>Tichete</strong> cu lucrul agentului la acel proiect. Este în aplicația web; aplicațiile pentru telefon nu o au încă.",
+      "O conversație de proiect are fila <strong>Tichete</strong> cu lucrul agentului la acel proiect.",
       "După ce muți actualizările unui proiect, lucrul în desfășurare primește un card nou în conversația nouă, odată cu următoarea noutate."
     ]
   },
@@ -210,7 +209,7 @@
       "Dacă dvs. sunteți persoana care trebuie să aprobe, dar nu puteți vedea acea conversație, cardul ajunge și în conversația dvs. cu Personal Assistant.",
       "Pentru e-mailurile din Gmail-ul dvs., <strong>Aprobă și nu mai întreba</strong> sau <strong>Nu mai cere aprobare înainte de a trimite e-mailuri</strong> (<strong>pentru azi</strong>, <strong>pentru 30 de zile</strong> sau <strong>până o opresc</strong>) salvează o regulă. O puteți retrage din <strong>Conturi conectate</strong>. Nu se aplică niciodată unui program sau unei automatizări.",
       "Nu există o listă separată de aprobări. Acestea se află mereu în conversația din care provin.",
-      "Răspundeți la un card de aprobare sau de permisiune cu comenzile de pe card, pe iPhone ca și pe web. Dacă un card vă cere să vă conectați la un furnizor, faceți asta din card.",
+      "Răspundeți la un card de aprobare sau permisiune cu controalele de pe card. Dacă un card vă cere să vă conectați la un furnizor, faceți asta din card.",
       "Poți deschide pagina sau lista de sarcini din cardul de publicare chiar și după ce ai luat o decizie."
     ],
     "figureAlt": "Un card din Agent Designer care propune un agent de vânzări, cu Acceptă, Editează și Refuză",
@@ -252,7 +251,7 @@
   "sendFiles": {
     "title": "Trimiteți și deschideți fișiere în chat",
     "steps": [
-      "În caseta de mesaj, alegeți <strong>Atașați fișiere</strong> sau trageți fișierele în conversație. Scrieți ce ar trebui să facă agentul cu ele, apoi trimiteți mesajul. Folosiți <strong>Eliminați</strong> lângă un fișier pentru a-l scoate înainte de trimitere.",
+      "În caseta de mesaj, alegeți <strong>Atașați fișiere</strong> sau trageți fișierele în conversație. Scrieți ce ar trebui să facă agentul cu ele, apoi trimiteți mesajul. Folosiți <strong>Eliminați</strong> lângă un fișier pentru a-l scoate înainte de trimitere. În aplicațiile pentru telefon, <strong>Înregistrați un mesaj vocal</strong> din caseta de mesaj atașează o înregistrare pe care ceilalți o pot reda în conversație.",
       "Pentru a deschide un fișier trimis de cineva, selectați-i numele din mesaj. Folosiți <strong>Descărcați</strong> pentru a păstra o copie sau <strong>Salvați în Documente</strong> pentru a alege un dosar în care puteți scrie. Închideți previzualizarea pentru a reveni la mesaj.",
       "Dacă Nessie nu a putut confirma livrarea, alegeți <strong>Încercați din nou trimiterea acestui mesaj</strong> la încercarea originală. Astfel verificați aceeași trimitere și păstrați atașamentele împreună."
     ]
@@ -324,7 +323,7 @@
     "title": "Apeluri vocale cu un agent",
     "intro": "Începeți o conversație vocală live cu un agent direct din antetul conversației. Sunetul circulă direct între dispozitivul dvs. și Fish Audio, OpenAI sau Google, iar transcrierea text intră în conversație.",
     "steps": [
-      "Deschideți o conversație cu agentul dorit și apăsați butonul de apel din antet. Pe Android, permite aplicației să folosească microfonul pentru apel.",
+      "Deschideți o conversație cu agentul dorit și apăsați butonul de apel din antet. În aplicațiile pentru telefon, permiteți accesul la microfon când vi se cere.",
       "Despre → Model → Mai multe opțiuni → Voce — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Folosiți Înapoi la chat în timpul apelului pentru a vedea aprobările, cardurile sau răspunsurile fără a întrerupe sunetul."
     ],
@@ -332,7 +331,8 @@
       "Sunetul brut de la microfon și difuzor ajunge direct la Fish Audio, OpenAI sau Google și nu este stocat sau retransmis ca audio de către Nessie.",
       "Fragmentele de transcriere sunt trimise în loturi numerotate conform permisiunilor și politicii de păstrare a conversației.",
       "Dacă legătura cade înainte de confirmarea ultimului lot, Nessie păstrează textul primit și marchează înregistrarea și fișierul ca parțiale.",
-      "Un apel durează cât timp există credite pentru a-l plăti. Dacă se termină în timpul apelului, veți auzi trei bipuri scurte cu aproximativ un minut înainte de final, agentul își va lua la revedere, iar înregistrarea apelului va arăta că s-au terminat creditele."
+      "Un apel durează cât timp există credite pentru a-l plăti. Dacă se termină în timpul apelului, veți auzi trei bipuri scurte cu aproximativ un minut înainte de final, agentul își va lua la revedere, iar înregistrarea apelului va arăta că s-au terminat creditele.",
+      "Aplicațiile pentru iPhone, iPad și Android apelează cu aceeași voce ca pe web: Fish Audio, OpenAI sau Google, în funcție de setarea agentului."
     ]
   }
 }

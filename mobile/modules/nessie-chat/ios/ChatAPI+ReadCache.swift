@@ -18,9 +18,15 @@ extension ChatAPI {
     }
   }
 
+  /// The path and query of a request, as the cache spells them.
+  static func apiPath(of url: URL) -> String? {
+    guard let parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
+    return parts.percentEncodedPath + (parts.percentEncodedQuery.map { "?" + $0 } ?? "")
+  }
+
   /// Persistent team- and principal-scoped key used to isolate disk cache entries across launches.
   var cacheScope: String {
-    [endpoint.absoluteString, userID, organizationID, teamID].joined(separator: "|")
+    ChatReadCache.scope(origin: endpoint.absoluteString, user: userID, organization: organizationID, team: teamID)
   }
 
   /// Admin (`/admin*`) and Finance (`/finance*`) routes never use native delta caching or disk persistence.
@@ -33,7 +39,7 @@ extension ChatAPI {
   /// Synchronously reads the last cached `data` payload (memory or disk) for this scope and API path
   /// so screens paint immediately on revisit or cold launch and delta-refresh in the background.
   func cachedGet(_ path: String) -> ChatValue? {
-    cachedPage(path)?["data"]
+    cachedPage(path).map { AgentDisplayName.relabelled($0, path: path) }?["data"]
   }
 
   func cachedPage(_ path: String, method: String = "GET", body: [String: Any]? = nil) -> ChatValue? {
@@ -193,7 +199,8 @@ extension ChatAPI {
     _ path: String, _ method: String = "GET", _ body: [String: Any]? = nil,
     forceNetwork: Bool = false, headers: [String: String] = [:]
   ) async throws -> ChatValue {
-    try await pageWithSync(path, method, body, forceNetwork: forceNetwork, headers: headers).value
+    AgentDisplayName.relabelled(
+      try await pageWithSync(path, method, body, forceNetwork: forceNetwork, headers: headers).value, path: path)
   }
 
   @discardableResult
@@ -243,7 +250,7 @@ extension ChatAPI {
       to: &req, path: path, method: method, body: body, cached: cached, includeValidators: includeValidators
     )
     let (data, http) = try await executeDeltaPayload(
-      for: req, path: path, allowNotModified: includeValidators && cached != nil, requestBody: body
+      for: req, allowNotModified: includeValidators && cached != nil, requestBody: body
     )
     let syncAt = http.value(forHTTPHeaderField: "X-Nessie-Sync-At")
     let resolved = resolveDeltaResponse(

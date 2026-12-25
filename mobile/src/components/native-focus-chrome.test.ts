@@ -7,8 +7,9 @@ import {
   reduceNativeShellPresentation,
   type NativeShellPresentation,
 } from './native-shell-presentation'
+import type { ThemeMessage } from '../lib/native-shell-message'
 
-const themed = (): NativeShellPresentation =>
+const themed = (over: Partial<ThemeMessage> = {}): NativeShellPresentation =>
   reduceNativeShellPresentation(DEFAULT_NATIVE_SHELL_PRESENTATION, {
     type: 'theme',
     accent: '#b45309',
@@ -20,6 +21,7 @@ const themed = (): NativeShellPresentation =>
     surface: '#fffdf8',
     text: '#2b2018',
     textMuted: '#74665b',
+    ...over,
   })
 
 const withFocus = (
@@ -30,8 +32,8 @@ const withFocus = (
   nativeAccount: { ...presentation.nativeAccount, focusModeEnabled },
 })
 
-test('focus mode gives the native chrome the monochrome navigation palette', () => {
-  const focused = applyNativeFocusChrome(withFocus(themed(), true))
+test('until a theme arrives, focus mode draws the monochrome navigation palette', () => {
+  const focused = applyNativeFocusChrome(withFocus(DEFAULT_NATIVE_SHELL_PRESENTATION, true))
 
   assert.equal(focused.phoneHeaderSurface, '#242424')
   assert.equal(focused.phoneHeaderText, '#f1f1f1')
@@ -41,69 +43,37 @@ test('focus mode gives the native chrome the monochrome navigation palette', () 
   assert.equal(focused.inactive, '#aeaeaf')
 })
 
-// The beige Sandstone header was the visible symptom: a themed rail sitting
-// over a page that had gone black and white.
-test('no themed colour survives into the focused native chrome', () => {
-  const focused = applyNativeFocusChrome(withFocus(themed(), true))
-
-  assert.notEqual(focused.phoneHeaderSurface, '#f1e9dc')
-  assert.notEqual(focused.accent, '#b45309')
+test('without focus mode the colours stay as they are', () => {
+  for (const presentation of [DEFAULT_NATIVE_SHELL_PRESENTATION, withFocus(themed(), false)]) {
+    assert.equal(applyNativeFocusChrome(presentation), presentation)
+  }
 })
 
-test('leaving focus mode restores every themed native colour', () => {
-  const themedPresentation = withFocus(themed(), false)
+// The frame matches the work surface, and the status bar takes its contrast from it.
+test('focus mode leaves the background of the theme alone', () => {
+  const paper = withFocus(themed({ background: '#ffffff' }), true)
 
-  assert.deepEqual(applyNativeFocusChrome(themedPresentation), themedPresentation)
+  assert.equal(applyNativeFocusChrome(paper).background, '#ffffff')
 })
 
-// The page still owns its own background, so the frame behind the WebView and
-// the status-bar contrast that derives from it keep following the work surface.
-test('focus mode leaves the page-supplied background alone', () => {
-  const page = reduceNativeShellPresentation(withFocus(themed(), true), {
-    type: 'bg',
-    color: '#ffffff',
-  })
+test('the focus colours of a theme are drawn as they are over a dark backdrop', () => {
+  const focused = withFocus(themed({
+    accent: '#c0c0c4', headerSurface: '#1f1f1f', headerText: '#fafafa', surface: '#2c2c2c',
+  }), true)
 
-  assert.equal(applyNativeFocusChrome(page).background, '#ffffff')
-})
-
-test('a page-published focus palette is shown as sent over a dark backdrop', () => {
-  const pageFocused = withFocus(
-    reduceNativeShellPresentation(DEFAULT_NATIVE_SHELL_PRESENTATION, {
-      type: 'theme',
-      chromeSource: 'page',
-      accent: '#c0c0c4',
-      headerSurface: '#1f1f1f',
-      headerText: '#fafafa',
-      surface: '#2c2c2c',
-    }),
-    true,
-  )
-
-  assert.equal(pageFocused.pageOwnsChrome, true)
-  assert.deepEqual(applyNativeFocusChrome(pageFocused), pageFocused)
+  assert.deepEqual(applyNativeFocusChrome(focused), focused)
 })
 
 test('light focus backdrops get dark controls with a white action glyph', () => {
-  for (const pageOwnsChrome of [false, true]) {
-    const page = reduceNativeShellPresentation(
-      { ...withFocus(themed(), true), pageOwnsChrome },
-      { type: 'bg', color: '#ffffff' },
-    )
-    const focused = applyNativeFocusChrome(page)
+  const plain = { ...DEFAULT_NATIVE_SHELL_PRESENTATION, background: '#ffffff' }
+  for (const presentation of [plain, themed({ background: '#ffffff' })]) {
+    const focused = applyNativeFocusChrome(withFocus(presentation, true))
 
     assert.equal(focused.accent, '#242424')
     assert.equal(focused.strongAccent, '#353535')
     assert.equal(focused.phoneOnAccent, '#ffffff')
-    assert.equal(focused.phoneHeaderSurface, pageOwnsChrome ? page.phoneHeaderSurface : '#242424')
+    assert.equal(focused.phoneHeaderSurface, presentation.themed ? '#f1e9dc' : '#242424')
   }
-})
-
-test('a palette without a page source still gets the fallback focus chrome', () => {
-  const legacy = withFocus(themed(), true)
-
-  assert.equal(legacy.pageOwnsChrome, false)
-  assert.equal(applyNativeFocusChrome(legacy).phoneHeaderSurface, NATIVE_FOCUS_CHROME.phoneHeaderSurface)
 })
 
 test('the focus chrome palette never carries a background of its own', () => {

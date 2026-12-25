@@ -247,9 +247,9 @@
   "where": {
     "title": "Dónde encontrarlo",
     "items": [
-      "En el ordenador, abre <strong>Clientes</strong> para ver el <strong>Panel</strong>. En el iPhone, toca <strong>Clientes</strong> en la barra de pestañas o en <strong>Más</strong> y elige una página del menú. Si no recibes confirmación de una respuesta en Android, vuelve a abrir la conversación y comprueba la entrega antes de enviarla de nuevo.",
-      "En Android, Nessie renueva tu sesión automáticamente. Si aparece la opción de volver a intentarlo, tócala para recargar la página. Si no se confirma la creación de una reunión, revisa tu calendario antes de volver a enviar las invitaciones. Puedes cambiar el tamaño de la letra o de los elementos de la pantalla en los ajustes de Android sin cerrar el borrador.",
-      "Abre <strong>Calendarios</strong>, justo encima de <strong>Bandeja de salida</strong>. La sección está contraída de forma predeterminada y recuerda tu elección en este dispositivo. En Android, el nombre del calendario o de la cuenta que has elegido aparece encima del botón para mostrar todos los calendarios. El calendario compartido muestra a los asistentes. Mostrar todo restablece el filtro de personas.",
+      "En el ordenador, abre <strong>Clientes</strong> para ver el <strong>Panel</strong>. En las apps para teléfono, toca <strong>Clientes</strong> en la barra de pestañas o en <strong>Más</strong> y elige una página del menú.",
+      "Si no se confirma la creación de una reunión, revisa tu calendario antes de volver a enviar las invitaciones.",
+      "Abre <strong>Calendarios</strong>, justo encima de <strong>Bandeja de salida</strong>. La sección está contraída de forma predeterminada y recuerda tu elección en este dispositivo. El calendario compartido muestra a los asistentes.",
       "El menú de Clientes tiene <strong>Bandeja de entrada</strong> con <strong>Todas</strong>, <strong>Mías</strong> y <strong>Sin asignar</strong>, luego una fila por canal bajo <strong>Cuentas</strong> y una por fase bajo <strong>Ciclo de vida</strong>. Tus canales personales aparecen marcados con <strong>Solo tú</strong>, y el + junto a <strong>Bandeja de entrada</strong> abre <strong>Añadir canal</strong>.",
       "<strong>Tareas</strong>, en la parte superior del menú, enumera los seguimientos que tiene que hacer tu equipo.",
       "Los ajustes de todo el equipo están en <strong>Admin</strong> › <strong>Clientes</strong>: <strong>Canales</strong>, <strong>Respuestas guardadas</strong> e <strong>Idiomas y traducción</strong>."
@@ -260,7 +260,7 @@
     "text": [
       "En Ciclo de vida de la Bandeja de salida, elige «Aún sin enviar» para ver los mensajes pendientes de revisión, programados o devueltos al agente.",
       "En Clientes, abre el ciclo de vida en la bandeja de salida o de entrada. Solo aparecen etapas con mensajes. Tras confirmarse el primer envío, el mensaje queda en la bandeja de salida como contacto frío. Cuando el cliente responde, toda la conversación pasa a la bandeja de entrada. Desde allí puedes preparar un seguimiento para revisarlo en la bandeja de salida en la etapa actual.",
-      "Abre el historial bajo el borrador o el mensaje enviado para leer versiones anteriores. Si el agente ha reescrito el mensaje, aquí también encontrarás la última nota con los cambios solicitados. Los administradores del equipo editan las etapas y sus instrucciones en Administración › Clientes › Fichas de clientes › Ciclo de ventas. Jev usa esas instrucciones para clasificar cada relación."
+      "Abre el historial bajo el borrador o el mensaje enviado para leer versiones anteriores. Si el agente ha reescrito el mensaje, aquí también encontrarás la última nota con los cambios solicitados. Los administradores del equipo editan las etapas y sus instrucciones en Administración › Clientes › Fichas de clientes › Ciclo de ventas. Jev usa esas instrucciones para clasificar cada relación. Para corregir una etapa por tu cuenta, abre los datos del cliente desde la conversación y elige otra en Ciclo de ventas."
     ]
   },
   "before": {
@@ -289,8 +289,7 @@
     "after": [
       "Un mensaje que no necesita respuesta, como un agradecimiento, puede marcarse como <strong>No requiere respuesta</strong> desde su menú, de modo que la conversación deje de contar como pendiente.",
       "Un primer mensaje enviado desde la <strong>Bandeja de salida</strong> espera en <strong>Bandeja de salida</strong> › <strong>Enviados</strong>; cuando el cliente responde, la conversación aparece en la <strong>Bandeja de entrada</strong>.",
-      "Si gestionas la conversación y un archivo adjunto no se carga, vuelve a intentarlo desde el menú del mensaje.",
-      "En Android, Nessie recuerda para cada equipo el orden de la bandeja de entrada y los buzones que has desplegado en Canales."
+      "Si gestionas la conversación y un archivo adjunto no se carga, vuelve a intentarlo desde el menú del mensaje."
     ],
     "figure": {
       "alt": "Una conversación de Facebook en la bandeja de Clientes tras Tomar el control, con Reanudar respuestas automáticas encima de los mensajes y el cuadro de respuesta debajo.",
@@ -348,14 +347,14 @@
     "title": "Escribir un correo",
     "text": [
       "<strong>Insertar</strong> está disponible en <strong>Clientes</strong> › <strong>Nuevo correo</strong>, en un borrador de correo de la <strong>Bandeja de salida</strong>, en un correo abierto con <strong>Redactar con IA</strong> o al redactar en <strong>Bandeja de entrada</strong> desde un buzón conectado.",
-      "En el correo de Android, abre los filtros de búsqueda para encontrar mensajes por remitente, destinatario, asunto o fecha. Puedes escribir el asunto completo con espacios.",
+      "En las apps para teléfono, abre los filtros de búsqueda en Correo para encontrar mensajes por remitente, destinatario, asunto o fecha. Puedes escribir el asunto completo con espacios.",
       "Desliza un correo en la lista para marcarlo como leído o no leído, archivarlo o ver más acciones.",
-      "En Android, selecciona conversaciones en varias páginas y elige una acción para todas. Si pierdes el acceso a un buzón, abre su configuración desde Correo. Si la acción se completa solo en parte, vuelve a intentarlo con los hilos que siguen seleccionados. Correo comprueba el origen antes de volver a abrir un borrador. Si falla la comprobación, pulsa Reintentar.",
-      "En Android, selecciona texto en un correo con formato y toca un botón de formato. Toca un archivo adjunto para ver una vista previa de un PDF, una imagen o el texto de un documento de Office. En una tableta de pantalla ancha, el mensaje se abre junto a la lista.",
+      "En las apps para teléfono puedes seleccionar varios hilos y elegir una acción para todos. Si pierdes el acceso a un buzón, abre su configuración desde Correo. Si la acción se completa solo en parte, vuelve a intentarlo con los hilos que siguen seleccionados. Correo comprueba el origen antes de volver a abrir un borrador. Si falla la comprobación, pulsa Reintentar.",
+      "Toca un archivo adjunto para ver una vista previa de un PDF, una imagen o el texto de un documento de Office. En una tableta de pantalla ancha, el mensaje se abre junto a la lista.",
       "En un hilo de correo, abre Más para compartir un enlace en un canal, preguntar a un agente o crear un ticket de proyecto. Si hay un archivo adjunto compatible, puedes enviarlo a Finanzas. Comprueba quién podrá ver lo que copies de tu buzón privado."
     ],
     "steps": [
-      "Escribe el mensaje. La barra de herramientas añade negrita, cursiva, títulos, listas, citas y enlaces.",
+      "Escribe el mensaje. La barra de herramientas añade negrita, cursiva, títulos, listas, citas y enlaces. En las apps para teléfono, toca <strong>Sin formato</strong> para enviar el correo sin formato, exactamente como lo has escrito.",
       "Para una imagen, elige <strong>Insertar</strong> › <strong>Imagen</strong> y luego <strong>Este ordenador</strong> o <strong>Documentos</strong>. Selecciona la imagen insertada para usar <strong>Añadir enlace</strong> o <strong>Describir la imagen</strong>.",
       "Para un vídeo, elige <strong>Insertar</strong> › <strong>Vídeo</strong> y luego <strong>Pegar un enlace</strong> o <strong>Documentos</strong>. Si Nessie no puede obtener una imagen fija, elige una imagen. El destinatario pulsa el botón de reproducción de la imagen para abrir el vídeo.",
       "Para un documento, elige <strong>Insertar</strong> › <strong>Documento</strong> y selecciónalo en <strong>Documentos</strong>. El correo muestra una tarjeta que la persona destinataria puede abrir.",

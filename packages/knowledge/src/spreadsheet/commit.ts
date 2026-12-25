@@ -4,10 +4,16 @@ import {
   type SpreadsheetAppliedBatch,
   type SpreadsheetBatchSummary,
 } from '@nessie/schemas'
-import type { SpreadsheetEngineModel } from '@nessie/spreadsheet'
+import { remapFilters, type SpreadsheetEngineModel, type SpreadsheetStructuralEdit } from '@nessie/spreadsheet'
 import type { LedgerAttribution } from '@nessie/runtime'
 
-import { batchRejected, spreadsheetNotFound, structuralConflict, tooLarge } from './errors.js'
+import {
+  SpreadsheetServiceError,
+  batchRejected,
+  spreadsheetNotFound,
+  structuralConflict,
+  tooLarge,
+} from './errors.js'
 import { applyDiffs, isEmptyDiffPayload, type SpreadsheetWorkbook } from './engine.js'
 import {
   assertEngineMatches,
@@ -16,6 +22,7 @@ import {
   lockSpreadsheetPage,
   modelAtHead,
   sheetNamesOf,
+  type SpreadsheetHeadRow,
 } from './head.js'
 import { remapFiltersForBatch } from './filter-model.js'
 import { captureSpreadsheetInferenceOrigin, spreadsheetInferenceScope } from './inference-origin.js'
@@ -57,6 +64,33 @@ export type SpreadsheetBatchSource =
        */
       mutate: (model: SpreadsheetEngineModel) => SpreadsheetBatchSummary | void
     }
+  /**
+   * A typed change from a person whose client has no engine (`person-edits.ts`).
+   * Built at head like a server batch, but against a grid the person saw
+   * earlier: `prepare` runs under the lock, moves the change across whatever
+   * landed since or refuses it, and hands back what to run.
+   */
+  | {
+      kind: 'person'
+      prepare: (
+        tx: Prisma.TransactionClient,
+        head: SpreadsheetHeadRow,
+      ) => Promise<(workbook: SpreadsheetWorkbook) => SpreadsheetPersonBatch>
+    }
+
+export type SpreadsheetPersonBatch = {
+  diffs: Uint8Array
+  summary: SpreadsheetBatchSummary
+  /** Whole sheets added, removed or moved, which no intent can express. */
+  sheetEdits: SpreadsheetStructuralEdit[]
+  /** What the journal keeps so this person can take the change back. */
+  undo: {
+    /** `final` is an edit whose inverse was too large to keep. */
+    kind: 'edit' | 'undo' | 'redo' | 'final'
+    ofSeq: number | null
+    diffs: Uint8Array | null
+  }
+}
 
 export type CommitBatchInput = {
   organizationId: string
@@ -197,8 +231,10 @@ export const commitSpreadsheetBatch = async (
       }
     }
 
+    const run = input.source.kind === 'person' ? await input.source.prepare(tx, head) : null
     const workbook = await modelAtHead(deps, tx as never, head)
     let diffs: Uint8Array
+    let person: SpreadsheetPersonBatch | null = null
     // A server batch derives its own summary from what it actually did; the
     // caller's is advisory and only ever used for the conflict check, which a
     // server batch does not take (it is built at head).
@@ -207,6 +243,10 @@ export const commitSpreadsheetBatch = async (
       if (input.source.kind === 'client') {
         applyDiffs(workbook, input.source.diffs)
         diffs = input.source.diffs
+      } else if (input.source.kind === 'person') {
+        person = run!(workbook)
+        effective = person.summary
+        diffs = person.diffs
       } else {
         // Drain anything a previous caller left behind so this batch carries
         // only its own work.
@@ -232,6 +272,7 @@ export const commitSpreadsheetBatch = async (
       // The model may hold a partial mutation, and this transaction is about
       // to roll back — the cache must not keep a state no journal describes.
       deps.cache.evict(input.pageId)
+      if (error instanceof SpreadsheetServiceError) throw error
       throw batchRejected(input.pageId, error instanceof Error ? error.message : String(error))
     }
 
@@ -254,7 +295,17 @@ export const commitSpreadsheetBatch = async (
         structuralKind: effective.structuralKind,
         sheetIndexes: effective.sheetIndexes,
         cellCount: effective.cellCount,
-        summary: effective as unknown as Prisma.InputJsonValue,
+        summary: {
+          ...effective,
+          ...(person && person.sheetEdits.length > 0 ? { sheetEdits: person.sheetEdits } : {}),
+        } as unknown as Prisma.InputJsonValue,
+        ...(person
+          ? {
+              undoKind: person.undo.kind,
+              undoOfSeq: person.undo.ofSeq === null ? null : BigInt(person.undo.ofSeq),
+              undoDiffs: person.undo.diffs === null ? null : Buffer.from(person.undo.diffs),
+            }
+          : {}),
       },
     })
 
@@ -267,6 +318,8 @@ export const commitSpreadsheetBatch = async (
     const origin = captureSpreadsheetInferenceOrigin({
       attribution: input.attribution, actor: input.actor, page: await spreadsheetInferenceScope(tx, page), seq,
     })
+    let filters = remapFiltersForBatch(head.filters, effective)
+    for (const edit of person?.sheetEdits ?? []) filters = remapFilters(filters, edit)
     await tx.spreadsheetHead.update({
       where: { pageId: input.pageId },
       data: {
@@ -274,7 +327,7 @@ export const commitSpreadsheetBatch = async (
         // A write without admission clears the old writer's authority too.
         inferenceOrigin: origin ? origin as Prisma.InputJsonValue : Prisma.DbNull,
         sheetNames,
-        filters: remapFiltersForBatch(head.filters, effective) as Prisma.InputJsonValue,
+        filters: filters as unknown as Prisma.InputJsonValue,
         batchesSinceSnapshot: { increment: 1 },
         lastOpAt: new Date(),
         ...(snapshotBytes

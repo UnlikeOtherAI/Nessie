@@ -48,7 +48,7 @@
   "designPreview": {
     "title": "Valitse sen värit ja fontit",
     "text": [
-      "Avoimessa mallissa fonttiparit näkyvät rivinä sähköpostin yläpuolella ja väriyhdistelmät pystyrivinä pisteinä oikealla. Paina yhtä, niin sähköposti muuttuu. <strong>Kuvat</strong> vaihtaa alaa, ja leveällä näytöllä <strong>Työpöytä</strong> ja <strong>Puhelin</strong> näyttävät sähköpostin kummassakin leveydessä. <strong>Kaikki mallit</strong> palaa listaan."
+      "Avoimessa mallissa fonttiparit näkyvät rivinä sähköpostin yläpuolella ja väriyhdistelmät pystyrivinä pisteinä oikealla. Paina yhtä, niin sähköposti muuttuu. <strong>Kuvat</strong> vaihtaa alaa, ja leveällä näytöllä <strong>Työpöytä</strong> ja <strong>Puhelin</strong> näyttävät sähköpostin kummassakin leveydessä. <strong>Kaikki mallit</strong> palaa listaan. iPhone-, iPad- ja Android-sovelluksissa valitset ne sähköpostin yläpuolella olevista luetteloista <strong>Värit</strong> ja <strong>Fontit</strong>."
     ],
     "figure": {
       "alt": "Uutiskirjemalli avattuna suurena, neljä fonttiparia sen yläpuolella, kuusi väripistettä oikeassa reunassa ja Käytä tätä mallia -painike.",
@@ -94,8 +94,8 @@
     "text": [
       "Editorissa on 31 lohkoa kuudessa ryhmässä. Vedä yksi sähköpostiin tai paina sitä lisätäksesi sen valitun lohkon jälkeen. Valitse lohko sähköpostissa muuttaaksesi sen sanoja ja asetuksia.",
       "Valitse tekstilohkosta sanat ja muotoile niitä tai lisää linkki työkalurivillä.",
-      "Näet sähköpostin koko leveydeltä pyyhkäisemällä työpöytäesikatselua sivusuunnassa puhelimella.",
-      "Jos automaattinen tallennus epäonnistuu Androidissa napautettuasi Takaisin, voit yrittää uudelleen, hylätä muutokset tai jatkaa muokkaamista.",
+      "Puhelimen selaimessa näet sähköpostin koko leveydeltä pyyhkäisemällä työpöytäesikatselua sivusuunnassa. iPhone-, iPad- ja Android-sovelluksissa <strong>Työpöytä</strong> näyttää koko leveyden näytölle sopivaksi pienennettynä.",
+      "iPhone-, iPad- ja Android-sovelluksissa muokkaat suoraan sähköpostia. Valitse lohko napauttamalla ja kirjoita otsikoihin, tekstiin ja painikkeisiin niiden omilla paikoilla. Valitun lohkon ylä- tai alapuolella oleva plusmerkki lisää siihen uuden lohkon. Siirrä lohkoa pitämällä sitä painettuna ja vetämällä tai käytä näytön alareunan palkkia: <strong>Kumoa</strong>, <strong>Tee uudelleen</strong>, <strong>Siirrä ylös</strong>, <strong>Siirrä alas</strong> ja lohkon asetuksiin <strong>Muokkaa</strong>. Palkin valikosta voit monistaa tai poistaa lohkon tai siirtää sen viereiseen korttiin, sarakkeisiin tai vyöhykkeeseen. <strong>Jäsennys</strong> luettelee kaikki lohkot, ja lohkon napauttaminen avaa sen asetukset.",
       "Jos joku muu muokkasi luonnosta, lataa uudempi versio. Vahvista vain, jos haluat hylätä tallentamattomat muutoksesi.",
       "Jos tiimisi ei ole vielä valinnut kuvakansiota, avaa uutiskirjeen asetukset editorista ja valitse kansio."
     ],
@@ -178,7 +178,7 @@
       "Mene kohtaan <strong>Uutiskirje</strong> › <strong>Ilmoittautumislomakkeet</strong> ja paina <strong>Uusi ilmoittautumislomake</strong>.",
       "Valitse lista, johon ihmiset liittyvät kohdassa <strong>Ihmiset liittyvät</strong> — tai anna lomakkeen luoda oma uusi lista — ja <strong>Kieli</strong>. Paina <strong>Luo lomake</strong>.",
       "Välilehdellä <strong>Lomake</strong> kirjoita, mitä lomake sanoo, lisää etu- tai sukunimikenttä, jos haluat sellaisen, valitse <strong>Ulkoasu</strong> ja valitse postilaatikko, josta vahvistusviesti lähtee.",
-      "Kohdassa <strong>Lisää sivustollesi</strong> paina <strong>Kopioi koodi</strong> ja liitä se verkkosivullesi tai jaa Nessien isännöimä <strong>Linkki lomakkeeseen</strong>. Androidissa voit myös jakaa julkaistun linkin tästä näkymästä."
+      "Kohdassa <strong>Lisää sivustollesi</strong> paina <strong>Kopioi koodi</strong> ja liitä se verkkosivullesi tai jaa Nessien isännöimä <strong>Linkki lomakkeeseen</strong>."
     ],
     "after": [
       "Jokainen ilmoittautuminen vahvistetaan sähköpostilla ennen kuin se lasketaan, joten kukaan ei lisää toista henkilöä kirjoittamalla tämän osoitteen. Välilehti <strong>Ilmoittautumiset</strong> näyttää jokaisen, merkitsee tilapäiset tai epäilyttävät ja voi lähettää vahvistuksen uudelleen.",

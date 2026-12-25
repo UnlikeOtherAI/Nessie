@@ -241,17 +241,26 @@
     "phone": {
       "title": "Sur votre téléphone",
       "text": [
-        "Documents fonctionne de la même manière sur un téléphone. Les dossiers s’ouvrent un à la fois ; <strong>Nouveau</strong> → <strong>Téléverser…</strong> ajoute des photos et des fichiers du téléphone au dossier où vous vous trouvez, et <strong>Partager le lien</strong> envoie un document par la feuille de partage du téléphone."
+        "Les applications mobiles ont leurs propres écrans Documents. Les dossiers s’ouvrent un par un."
+      ],
+      "items": [
+        "Le bouton + crée un nouveau document. Le menu crée des dossiers, des feuilles de calcul, des tableaux et des maquettes filaires, importe une feuille de calcul et envoie des fichiers.",
+        "Touchez une ligne pour y écrire. Les boutons au-dessus mettent en forme les mots sélectionnés, ou ce que vous saisissez ensuite. Vous pouvez publier des documents et nommer des versions. Le texte non enregistré reste sur le téléphone. Un document dont l’application ne peut pas modifier le contenu s’ouvre en lecture seule.",
+        "Les applications permettent de créer, d’importer et de modifier des feuilles de calcul. Consultez <spreadsheets>Spreadsheets</spreadsheets>.",
+        "Les fichiers texte sont modifiables. Le son et la vidéo sont lus sur la page du fichier. Les PDF et les images s’ouvrent dans la visionneuse du téléphone. Un fichier HTML propose <strong>Aperçu</strong> et <strong>Code</strong>, et ce que vous modifiez dans Code s’enregistre tout seul. L’application dessine elle-même la page et n’exécute jamais ses scripts : son apparence peut donc différer dans un navigateur ; appuyez sur <strong>Télécharger</strong> pour enregistrer le fichier et l’y ouvrir. Les fichiers SVG sont eux aussi dessinés, et les maquettes filaires s’ouvrent avec des pages et des liens qui fonctionnent. Touchez un fichier SVG pour zoomer.",
+        "<strong>Modifier avec l’agent</strong> sur une maquette filaire ou un fichier HTML ouvre une discussion avec un agent capable de la modifier. La discussion est privée. Toutes les personnes qui peuvent ouvrir le fichier voient ce qui est enregistré.",
+        "Pour ajouter une note, maintenez le doigt appuyé pour sélectionner des mots dans un paragraphe, puis touchez <strong>Ajouter une note</strong>. Touchez un passage marqué pour lire sa note et y répondre. Si la sélection dépasse un saut de ligne, la note porte sur les mots qui le précèdent. Vous ne pouvez pas sélectionner de mots dans un bloc de code pour une note.",
+        "<strong>Historique des versions</strong> affiche un seul texte au lieu de deux colonnes. Les mots supprimés portent un signe moins et sont barrés. Les mots ajoutés portent un signe plus et sont soulignés."
       ]
     },
     "download": {
       "title": "Télécharger un fichier sur votre appareil",
       "steps": [
         "Ouvrez un fichier téléchargé depuis <strong>Docs</strong> ou les <strong>Docs</strong> d’un projet, puis appuyez sur <strong>Télécharger</strong>. Vous pouvez aussi choisir <strong>Télécharger</strong> depuis le menu de la ligne du fichier.",
-        "Dans l’application Android, choisissez un dossier de destination. Dans l’application iPhone ou iPad, choisissez <strong>Enregistrer dans Fichiers</strong> dans la feuille de partage. Dans un navigateur, le fichier passe par les téléchargements de votre navigateur."
+        "Dans les applications mobiles, le menu de partage s’ouvre : choisissez où enregistrer ou envoyer le fichier. Dans un navigateur, le fichier passe par les téléchargements de votre navigateur."
       ],
       "after": [
-        "Si l’application vous demande de mettre à jour pour les téléchargements, installez la mise à jour ou ouvrez Nessie dans votre navigateur. Pour les fichiers de plus de 64 MiB, utilisez le navigateur."
+        "Les applications mobiles téléchargent jusqu’à 60 Mio à la fois. Au-delà, utilisez un navigateur."
       ]
     },
     "project": {

@@ -5,9 +5,12 @@ import org.json.JSONObject
 import works.nessie.ui.*
 import java.util.Locale
 
-internal fun outreachLanguages() = listOf("en", "cs", "de", "es", "fr", "it").map {
+/** The languages a wording can be written in, each under its own name. */
+internal fun outreachLanguages() = listOf("ar", "bn", "cs", "da", "de", "el", "en", "en-GB", "en-US", "es",
+    "fi", "fr", "he", "hi", "hu", "id", "it", "ja", "ko", "ms", "nl", "no", "pl", "pt", "pt-BR", "ro", "ru",
+    "sk", "sv", "th", "tr", "uk", "ur", "vi", "zh", "zh-CN", "zh-TW").map {
     val locale = Locale.forLanguageTag(it)
-    it to locale.getDisplayLanguage(locale)
+    it to locale.getDisplayName(locale)
 }
 
 @Composable
@@ -16,13 +19,17 @@ internal fun OutreachTemplateCreate(session: PageSession, root: String, actions:
     var name by remember { mutableStateOf("") }
     var purpose by remember { mutableStateOf("marketing") }
     var language by remember { mutableStateOf(session.copy.locale.language) }
+    PageNote(label("t.new.lead"))
     ClientMarketingField(label("t.new.name"), name, { name = it.take(120) })
+    PageNote(label("t.new.nameHelp"))
     ClientMarketingChoice(label("r.purpose.label"), purpose, listOf("marketing", "service").map {
         it to label("r.purpose.$it")
     }) { purpose = it }
+    PageNote(label("t.new.purposeHelp.$purpose"))
     ClientMarketingChoice(label("t.new.language"), language, outreachLanguages()) { language = it }
+    PageNote(label("t.new.languageHelp"))
     PageButton(label("t.new.create"), name.isNotBlank() && actions.busy == null) {
-        actions.submit("create", label("r.batch.notFound")) {
+        actions.submitRecovering("create", { templateRefusal(session, it, label("t.new.failed")) }) {
             val result = session.post(root, clientMarketingBody("name" to name.trim(), "purpose" to purpose,
                 "defaultLanguage" to language)).obj("template")
             require(result.id.isNotEmpty())
@@ -47,10 +54,14 @@ internal fun OutreachTemplate(
     var panel by remember(path) { mutableStateOf<OutreachVariantAction?>(null) }
     NessiePageHeader(current, subtitle = label("t.page.purposeLine." + template.text("purpose")))
     PageNote(outreachCopy(session, "t.page.writtenIn", "language" to template.text("defaultLanguage")))
-    if (rights.canWrite) {
+    // An archived template is read only until it is restored.
+    val archived = template.text("archivedAt").isNotEmpty()
+    val writable = rights.canWrite && !archived
+    if (archived) PageNote(label("t.archive.archivedNotice"))
+    if (writable) {
         ClientMarketingField(label("t.page.rename"), name, { name = it.take(120) })
         if (name != current) PageButton(label("t.variant.save"), name.isNotBlank() && actions.busy == null) {
-            actions.submit("rename", label("r.batch.notFound")) {
+            actions.submitRecovering("rename", { templateRefusal(session, it, label("t.page.renameFailed")) }) {
                 session.exchange(path, "PATCH", clientMarketingBody("name" to name.trim()))
                 actions.refresh()
             }
@@ -59,6 +70,9 @@ internal fun OutreachTemplate(
     for (channel in listOf("email", "sms", "whatsapp")) {
         NessieSection(title = outreachCopy(session, "t.grid.label", "channel" to label("r.channels.$channel"))) {
             val variants = template.rows("variants").filter { it.text("channel") == channel }
+            val waiting = variants.count { it.text("approvalState") == "submitted" }
+            PageNote(if (channel == "whatsapp" && waiting > 0) outreachCount(session, "t.grid.waiting", waiting)
+                else label("t.grid.lead.$channel"))
             if (variants.isEmpty()) PageNote(label("t.list.noWording"))
             for (row in variants) key(row.id) {
                 val language = row.text("language")
@@ -71,10 +85,11 @@ internal fun OutreachTemplate(
                     label("t.approval.$approval")) { open = !open }
                 if (open) {
                     if (row.text("subject").isNotEmpty()) PageNote(row.text("subject"))
-                    PageNote(row.text("body"))
+                    OutreachWords(session, channel, row.text("body"))
+                    if (!latest) PageNote(label("t.grid.stillSending"))
                     if (row.text("rejectionReason").isNotEmpty()) PageNote(outreachCopy(session, "t.grid.rejected",
                         "reason" to row.text("rejectionReason")))
-                    if (latest && rights.canWrite) {
+                    if (latest && writable) {
                         PageButton(label("t.grid.edit")) { panel = OutreachVariantAction("edit", channel, row) }
                         if (language == template.text("defaultLanguage")) {
                             PageButton(label("t.grid.translate")) {
@@ -87,17 +102,45 @@ internal fun OutreachTemplate(
                     }
                 }
             }
-            if (rights.canWrite) PageButton(label("t.grid.addLanguage")) {
+            if (writable) PageButton(label("t.grid.addLanguage")) {
                 panel = OutreachVariantAction("edit", channel)
             }
         }
     }
-    OutreachTemplateFields(session, path, template, rights.canWrite, actions)
-    panel?.takeIf { rights.canWrite }?.let { selected ->
+    OutreachTemplateFields(session, path, template, writable, actions)
+    if (rights.canWrite) OutreachTemplateArchive(session, path, current, archived, actions)
+    panel?.takeIf { writable }?.let { selected ->
         key(selected.kind, selected.channel, selected.row.id) {
             OutreachVariantEditor(session, path, template, rights, actions, selected) { panel = null }
         }
     }
+}
+
+@Composable
+private fun OutreachTemplateArchive(
+    session: PageSession, path: String, name: String, archived: Boolean, actions: PageActions,
+) {
+    fun label(key: String) = outreachCopy(session, key)
+    var asking by remember(path) { mutableStateOf(false) }
+    fun set(value: Boolean) {
+        val failed = label(if (value) "t.archive.failed" else "t.archive.restoreFailed")
+        actions.submitRecovering("archive", { templateRefusal(session, it, failed) }) {
+            session.exchange(path, "PATCH", clientMarketingBody("archived" to value))
+            actions.refresh()
+        }
+    }
+    PageButton(label(if (archived) "t.actions.restore" else "t.actions.archive"), actions.busy == null) {
+        if (archived) set(false) else asking = true
+    }
+    NessieConfirm(
+        isPresented = asking,
+        title = outreachCopy(session, "t.archive.title", "name" to name),
+        message = label("t.archive.body"),
+        confirmTitle = label("t.actions.archive"),
+        cancelTitle = label("r.actions.cancel"),
+        onDismiss = { asking = false },
+        onConfirm = { set(true) },
+    )
 }
 
 @Composable
@@ -112,22 +155,53 @@ private fun OutreachVariantEditor(
 ) {
     fun label(key: String) = outreachCopy(session, key)
     val (kind, channel, row) = selected
-    var language by remember { mutableStateOf(if (kind == "translate") ""
-        else row.text("language").ifEmpty { template.text("defaultLanguage") }) }
+    // A wording keeps its language. A new one and a translation go into one this channel does not have yet.
+    val written = template.rows("variants").filter { it.text("channel") == channel }
+        .map { it.text("language").lowercase() }.toSet()
+    val free = outreachLanguages().filter { it.first.lowercase() !in written }
+    val adding = kind == "edit" && row.id.isEmpty()
+    var language by remember { mutableStateOf(when {
+        kind == "translate" -> ""
+        !adding -> row.text("language")
+        else -> template.text("defaultLanguage").let { preferred ->
+            if (free.any { it.first == preferred }) preferred else free.firstOrNull()?.first.orEmpty()
+        }
+    }) }
     var subject by remember { mutableStateOf(row.text("subject")) }
     var body by remember { mutableStateOf(row.text("body")) }
     val channels = rights.writers.filter { it.text("provider") == "whatsapp" }
     var endpoint by remember { mutableStateOf(channels.firstOrNull()?.id.orEmpty()) }
     var category by remember { mutableStateOf(if (template.text("purpose") == "marketing") "marketing" else "utility") }
+    val from = Locale.forLanguageTag(row.text("language")).getDisplayName(session.copy.locale)
     if (kind == "submit") {
+        PageNote(label("t.submit.lead"))
+        OutreachWords(session, channel, row.text("body"))
+        if (channels.isEmpty()) PageNote(label("t.submit.noChannel"))
         ClientMarketingChoice(label("t.submit.channel"), endpoint, channels.clientMarketingOptions()) { endpoint = it }
-        ClientMarketingChoice(label("t.submit.category"), category, listOf("marketing", "utility", "authentication").map {
-            it to label("t.submit.categories.$it")
-        }) { category = it }
+        val categories = listOf("marketing", "utility", "authentication")
+        ClientMarketingChoice(label("t.submit.category"), category,
+            categories.map { it to label("t.submit.categories.$it") }) { category = it }
         PageNote(label("t.submit.categoryHelp.$category"))
+        PageNote(label("t.submit.channelHelp"))
     } else {
-        ClientMarketingChoice(label(if (kind == "translate") "t.translate.into" else "t.variant.language"), language,
-            outreachLanguages().filter { kind != "translate" || it.first != template.text("defaultLanguage") }) {
+        if (kind == "translate") {
+            PageNote(outreachCopy(session, "t.translate.lead", "channel" to label("r.channels.$channel"),
+                "language" to from))
+            OutreachWords(session, channel, row.text("body"))
+        } else {
+            PageNote(outreachCopy(session, "t.variant.lead", "channel" to label("r.channels.$channel")))
+            if (channel == "whatsapp" && row.id.isNotEmpty() && row.text("approvalState") != "draft") {
+                PageNote(label("t.variant.newRevision"))
+            }
+            if (row.text("approvalState") == "rejected" && row.text("rejectionReason").isNotEmpty()) {
+                PageNote(outreachCopy(session, "t.variant.rejectedBecause", "reason" to row.text("rejectionReason")))
+            }
+        }
+        if (kind == "edit" && !adding) {
+            PageNote(label("t.variant.language") + ": " +
+                Locale.forLanguageTag(language).getDisplayName(session.copy.locale))
+        } else ClientMarketingChoice(
+            label(if (kind == "translate") "t.translate.into" else "t.variant.language"), language, free) {
             language = it
         }
         if (kind == "edit") {
@@ -136,19 +210,31 @@ private fun OutreachVariantEditor(
             if (channel == "email") OutreachEmailMedia(session, actions) { markup ->
                 body = listOf(body.trimEnd(), markup).filter(String::isNotEmpty).joinToString("\n\n")
             }
+            OutreachMessageNote(session, body, if (channel == "email") subject else "", channel)
+            if (channel == "sms") PageNote(session.smsEstimate(body))
+            val keys = listOf("first_name", "name") + template.rows("mergeFields").map { it.text("key") }
+            PageNote(outreachCopy(session, "t.variant.fieldsHelp", "fields" to keys.joinToString { "{{$it}}" }))
         }
     }
     val valid = when (kind) {
         "submit" -> endpoint.isNotEmpty()
         "translate" -> language.isNotEmpty()
-        else -> language.isNotEmpty() && body.isNotBlank() && (channel != "email" || subject.isNotBlank())
+        else -> language.isNotEmpty() && (!adding || language.lowercase() !in written) && body.isNotBlank() &&
+            (channel != "email" || subject.isNotBlank()) &&
+            outreachMessageFits(body, if (channel == "email") subject else "", channel)
     }
     PageButton(label(when (kind) {
         "submit" -> "t.submit.send"
         "translate" -> "t.translate.go"
         else -> "t.variant.save"
     }), valid && actions.busy == null) {
-        actions.submit(kind, label("r.batch.notFound")) {
+        actions.submitRecovering(kind, { error ->
+            templateRefusal(session, error, label(when (kind) {
+                "submit" -> "t.submit.failed"
+                "translate" -> "t.translate.failed"
+                else -> "t.variant.failed"
+            }))
+        }) {
             val variants = "$path/variants"
             when (kind) {
                 "submit" -> session.post("$variants/${segment(row.id)}/submit",
@@ -156,8 +242,9 @@ private fun OutreachVariantEditor(
                 "translate" -> session.post("$variants/translate",
                     clientMarketingBody("channel" to channel, "language" to language))
                 else -> {
-                    val input = clientMarketingBody("channel" to channel, "language" to language, "body" to body)
-                    if (channel == "email") input.put("subject", subject)
+                    val input = clientMarketingBody("channel" to channel, "language" to language,
+                        "body" to normalizeOutreachTokens(body))
+                    if (channel == "email") input.put("subject", normalizeOutreachTokens(subject))
                     session.exchange(variants, "PUT", input)
                 }
             }

@@ -20,6 +20,10 @@ const PRODUCT_ASSETS = [
   /^desktop\/src-tauri\/icons\//,
   /^macos\/[^/]+\/Assets\.xcassets\//,
   /^mobile\/assets\//,
+  // Nessie Family's portraits, shipped inside both apps.
+  /^mobile\/modules\/nessie-chat\/(ios\/FamilyArt|android\/src\/main\/assets\/family)\/family-[a-z0-9-]+\.webp$/,
+  // The portrait style samples of admin/public/portrait-styles, shipped inside both apps.
+  /^mobile\/modules\/nessie-chat\/(ios\/PortraitStyles|android\/src\/main\/assets\/portrait-styles)\/portrait-[a-z]+\.webp$/,
   /^web\/public\/[^/]+$/,
   // Screenshots and demo videos the website publishes on its docs and articles.
   /^web\/public\/media\//,

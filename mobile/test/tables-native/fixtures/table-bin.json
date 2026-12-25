@@ -1,0 +1,81 @@
+{
+  "deletedTables": [
+    {
+      "id": "3f1c9d2e-1b4a-4f0e-9c2d-8a7b6c5d4e42",
+      "key": "old_venues",
+      "name": "Old venues",
+      "description": "One venue we might sell to",
+      "projectId": null,
+      "rowCount": 3,
+      "columnCount": 5,
+      "schemaVersion": 1,
+      "createdAt": "2026-11-17T09:00:00Z",
+      "createdBy": "user:a",
+      "updatedAt": "2026-11-17T09:30:00Z",
+      "updatedBy": "user:a",
+      "deletedAt": "2026-11-20T09:00:00Z",
+      "deletedBy": "user:a",
+      "project": null,
+      "updatedByDisplay": {
+        "actor": "user:a",
+        "kind": "user",
+        "id": "a",
+        "name": "Asha"
+      },
+      "deletedByDisplay": {
+        "actor": "user:a",
+        "kind": "user",
+        "id": "a",
+        "name": "Asha"
+      }
+    }
+  ],
+  "tables": [
+    {
+      "table": {
+        "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "key": "venues",
+        "name": "Venues",
+        "description": "One venue we might sell to",
+        "projectId": null,
+        "rowCount": 3,
+        "columnCount": 5,
+        "schemaVersion": 1,
+        "createdAt": "2026-11-17T09:00:00Z",
+        "createdBy": "user:a",
+        "updatedAt": "2026-11-17T09:30:00Z",
+        "updatedBy": "user:a",
+        "deletedAt": null,
+        "deletedBy": null,
+        "project": null,
+        "updatedByDisplay": {
+          "actor": "user:a",
+          "kind": "user",
+          "id": "a",
+          "name": "Asha"
+        },
+        "deletedByDisplay": null
+      },
+      "removedColumns": [
+        {
+          "id": "0f8fad5b-d9cb-469f-a165-708677289514",
+          "key": "notes",
+          "name": "Notes",
+          "description": "",
+          "required": false,
+          "unique": false,
+          "position": 6,
+          "createdAt": "2026-11-17T09:30:00Z",
+          "createdBy": "system",
+          "removedAt": "2026-11-18T09:00:00Z",
+          "removedBy": "user:a",
+          "kind": "text",
+          "options": {
+            "format": "multiline"
+          }
+        }
+      ],
+      "deletedRowCount": 2
+    }
+  ]
+}

@@ -247,9 +247,9 @@
   "where": {
     "title": "Kur tai rasti",
     "items": [
-      "Kompiuteryje atverkite <strong>Clients</strong> ir pamatysite <strong>Dashboard</strong>. „iPhone“ skirtukų juostoje arba meniu <strong>More</strong> palieskite <strong>Clients</strong>, tada iš meniu pasirinkite puslapį. Jei „Android“ negavote atsakymo išsiuntimo patvirtinimo, vėl atverkite pokalbį ir prieš siųsdami dar kartą patikrinkite pristatymą.",
-      "„Android“ įrenginyje „Nessie“ automatiškai atnaujina prisijungimo seansą. Jei matote parinktį bandyti dar kartą, palieskite ją, kad puslapis būtų įkeltas iš naujo. Jei negavote patvirtinimo, kad susitikimas sukurtas, prieš dar kartą siųsdami kvietimus patikrinkite kalendorių. „Android“ nustatymuose galite keisti šrifto arba rodinio dydį neužverdami juodraščio.",
-      "Atverkite <strong>Calendars</strong> tiesiai virš <strong>Outbox</strong>. Pagal numatytuosius nustatymus skiltis sutraukta ir šiame įrenginyje įsimena jūsų pasirinkimą. „Android“ įrenginyje pasirinkto kalendoriaus ar paskyros pavadinimas rodomas virš visų kalendorių rodymo mygtuko. Bendrinamas kalendorius rodo dalyvius. Rodyti viską atkuria žmonių filtrą.",
+      "Kompiuteryje atverkite <strong>Clients</strong> ir pamatysite <strong>Dashboard</strong>. Telefono programėlėse bakstelėkite <strong>Clients</strong> skirtukų juostoje arba skiltyje <strong>More</strong> ir meniu pasirinkite puslapį.",
+      "Jei negavote patvirtinimo, kad susitikimas sukurtas, prieš dar kartą siųsdami kvietimus patikrinkite kalendorių.",
+      "Atverkite <strong>Calendars</strong> tiesiai virš <strong>Outbox</strong>. Pagal numatytuosius nustatymus skiltis sutraukta ir šiame įrenginyje įsimena jūsų pasirinkimą. Bendrinamas kalendorius rodo dalyvius.",
       "Klientų meniu yra <strong>Gautieji</strong> su <strong>Visi</strong>, <strong>Mano</strong> ir <strong>Nepriskirti</strong>, tada po vieną eilutę kiekvienam kanalui skiltyje <strong>Paskyros</strong> ir po vieną kiekvienam etapui skiltyje <strong>Gyvavimo ciklas</strong>. Jūsų asmeniniai kanalai pažymėti <strong>Tik jums</strong>, o šalia <strong>Gautieji</strong> esantis + atveria <strong>Pridėti kanalą</strong>.",
       "<strong>Užduotys</strong> meniu viršuje išvardija tolesnius veiksmus, kuriuos jūsų komanda turi atlikti.",
       "Visos komandos nustatymai yra <strong>Administravimas</strong> › <strong>Klientai</strong>: <strong>Kanalai</strong>, <strong>Išsaugoti atsakymai</strong> ir <strong>Kalbos ir vertimas</strong>."
@@ -260,7 +260,7 @@
     "text": [
       "Siunčiamųjų aplanko gyvavimo ciklo skiltyje pasirinkite „Dar neišsiųsta“, kad pamatytumėte peržiūros laukiančius, suplanuotus ar agentui grąžintus pranešimus.",
       "Klientų skiltyje atverkite siunčiamų arba gautų laiškų gyvavimo ciklą. Matomi tik tie etapai, kuriuose yra žinučių. Patvirtinus pirmą siuntimą, žinutė lieka siunčiamų laiškų aplanke kaip šaltasis kontaktas. Klientui atsakius visas pokalbis perkeliamas į gautus laiškus. Ten galite parengti kitą žinutę ir peržiūrėti ją siunčiamų laiškų aplanke tame pačiame etape.",
-      "Ankstesnes versijas rasite pakeitimų istorijoje po juodraščiu ar išsiųsta žinute. Jei agentas perrašė žinutę, čia taip pat matysite naujausią pastabą apie prašytus pakeitimus. Komandos administratoriai keičia etapus ir nurodymus skiltyje Administravimas › Klientai › Klientų kortelės › Pardavimo ciklas. Pagal šiuos nurodymus Jev priskiria santykiui etapą."
+      "Ankstesnes versijas rasite pakeitimų istorijoje po juodraščiu ar išsiųsta žinute. Jei agentas perrašė žinutę, čia taip pat matysite naujausią pastabą apie prašytus pakeitimus. Komandos administratoriai keičia etapus ir nurodymus skiltyje Administravimas › Klientai › Klientų kortelės › Pardavimo ciklas. Pagal šiuos nurodymus Jev priskiria santykiui etapą. Jei norite etapą pataisyti patys, iš pokalbio atverkite kliento informaciją ir dalyje „Pardavimo ciklas“ pasirinkite kitą."
     ]
   },
   "before": {
@@ -289,8 +289,7 @@
     "after": [
       "Žinutę, kuriai atsakyti nereikia, pavyzdžiui padėką, galima pažymėti <strong>Atsakymas nereikalingas</strong> iš jos meniu, todėl pokalbis nebeskaičiuojamas kaip laukiantis.",
       "Pirma žinutė, išsiųsta iš skilties <strong>Siuntimo dėžutė</strong>, laukia skiltyje <strong>Siuntimo dėžutė</strong> › <strong>Išsiųsta</strong>; kai klientas atsako, pokalbis atsiranda skiltyje <strong>Gautieji</strong>.",
-      "Jei valdote pokalbį ir nepavyko įkelti priedo, bandykite dar kartą iš žinutės meniu.",
-      "„Android“ sistemoje „Nessie“ kiekvienai komandai įsimena gautųjų laiškų rikiavimo tvarką ir skiltyje „Kanalai“ išskleistas pašto dėžutes."
+      "Jei valdote pokalbį ir nepavyko įkelti priedo, bandykite dar kartą iš žinutės meniu."
     ],
     "figure": {
       "alt": "Facebook pokalbis Klientų gautuosiuose po Perėmimo, virš žinučių — Tęsti automatinius atsakymus, o po jomis — atsakymo langelis.",
@@ -348,14 +347,14 @@
     "title": "Parašyti el. laišką",
     "text": [
       "Naudokite <strong>Įterpti</strong> skiltyse <strong>Klientai</strong> › <strong>Naujas laiškas</strong>, laiško juodraštyje <strong>Siuntimo dėžutė</strong>, laiške, atidarytame su <strong>Rašyti su DI</strong>, arba rašydami <strong>Gautuosiuose</strong> iš prijungtos pašto dėžutės.",
-      "„Android“ pašte atverkite paieškos filtrus, kad rastumėte laiškus pagal siuntėją, gavėją, temą arba datą. Galite įvesti visą temą su tarpais.",
+      "Telefono programėlėse atverkite Pašto paieškos filtrus, kad rastumėte laiškus pagal siuntėją, gavėją, temą ar datą. Galite įvesti visą temą su tarpais.",
       "Perbraukite laišką sąraše, kad pažymėtumėte jį kaip skaitytą ar neskaitytą, perkeltumėte į archyvą arba peržiūrėtumėte kitus veiksmus.",
-      "„Android“ įrenginyje galite pasirinkti gijas keliuose puslapiuose ir visoms pritaikyti vieną veiksmą. Jei netekote prieigos prie pašto dėžutės, atverkite jos nuostatas pašte. Jei veiksmas pavyko tik iš dalies, pakartokite jį tik tiems pokalbiams, kurie liko pažymėti. Prieš vėl atveriant juodraštį paštas patikrina šaltinį. Jei nepavyksta, bandykite dar kartą.",
-      "„Android“ įrenginyje pažymėkite tekstą formatuotame el. laiške ir palieskite formatavimo mygtuką. Palietę priedą galite peržiūrėti PDF failą, vaizdą arba „Office“ dokumento tekstą. Plačiaekraniame planšetiniame kompiuteryje laiškas atidaromas šalia sąrašo.",
+      "Telefono programėlėse galite pažymėti kelias gijas ir visoms pasirinkti vieną veiksmą. Jei netekote prieigos prie pašto dėžutės, atverkite jos nuostatas pašte. Jei veiksmas pavyko tik iš dalies, pakartokite jį tik tiems pokalbiams, kurie liko pažymėti. Prieš vėl atveriant juodraštį paštas patikrina šaltinį. Jei nepavyksta, bandykite dar kartą.",
+      "Palietę priedą galite peržiūrėti PDF failą, vaizdą arba „Office“ dokumento tekstą. Plačiaekraniame planšetiniame kompiuteryje laiškas atidaromas šalia sąrašo.",
       "El. laiškų gijoje atverkite „Daugiau“, jei norite bendrinti nuorodą kanale, paklausti agento arba sukurti projekto bilietą. Tinkamą priedą galite siųsti ir į Finansus. Patikrinkite, kas matys iš privačios pašto dėžutės nukopijuotą turinį."
     ],
     "steps": [
-      "Parašykite žinutę. Įrankių juosta prideda paryškinimą, kursyvą, antraštes, sąrašus, citatas ir nuorodas.",
+      "Parašykite žinutę. Įrankių juosta prideda paryškinimą, kursyvą, antraštes, sąrašus, citatas ir nuorodas. Telefono programėlėse bakstelėkite <strong>Paprastas tekstas</strong>, kad laiškas būtų išsiųstas be formatavimo, tiksliai toks, kokį parašėte.",
       "Paveikslėliui pasirinkite <strong>Įterpti</strong> › <strong>Paveikslėlis</strong>, tada <strong>Šis kompiuteris</strong> arba <strong>Dokumentai</strong>. Pažymėję įterptą paveikslėlį, galite naudoti <strong>Pridėti nuorodą</strong> arba <strong>Aprašyti paveikslėlį</strong>.",
       "Vaizdo įrašui pasirinkite <strong>Įterpti</strong> › <strong>Vaizdo įrašas</strong>, tada <strong>Įklijuoti nuorodą</strong> arba <strong>Dokumentai</strong>. Jei Nessie nepavyksta gauti kadro, pasirinkite paveikslėlį. Gavėjas, paspaudęs paveikslėlio atkūrimo mygtuką, atvers vaizdo įrašą.",
       "Dokumentui pasirinkite <strong>Įterpti</strong> › <strong>Dokumentas</strong> ir pasirinkite jį iš <strong>Dokumentai</strong>. Laiške rodoma kortelė, kurią gavėjas gali atidaryti.",

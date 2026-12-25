@@ -241,17 +241,26 @@
     "phone": {
       "title": "Sinu telefonis",
       "text": [
-        "Dokumendid töötavad telefonis samamoodi. Kaustad avanevad korraga ühe kaupa; <strong>Uus</strong> → <strong>Laadi üles…</strong> lisab fotod ja failid telefonist kausta, kus oled, ning <strong>Jaga linki</strong> saadab dokumendi läbi telefoni jagamispaneeli."
+        "Telefonirakendustel on oma Dokumentide kuvad. Kaustad avanevad ükshaaval."
+      ],
+      "items": [
+        "Uue dokumendi loomiseks kasutage nuppu +. Menüü loob kaustu, arvutustabeleid, tabeleid ja traatmudeleid, impordib arvutustabeli ja laadib üles faile.",
+        "Puudutage rida, et sellesse kirjutada. Selle kohal olevad nupud vormindavad valitud sõnu või seda, mida järgmisena trükite. Saate dokumente avaldada ja versioonidele nimesid anda. Salvestamata sõnad jäävad telefoni. Dokument, mille sisu rakendus muuta ei oska, avaneb ainult vaatamiseks.",
+        "Rakendustes saab arvutustabeleid luua, importida ja muuta. Vt <spreadsheets>Spreadsheets</spreadsheets>.",
+        "Tekstifaile saab muuta. Heli ja video mängivad faili enda lehel. PDF-id ja pildid avanevad telefoni vaaturis. HTML-failil on <strong>Preview</strong> ja <strong>Code</strong> ning see, mida muudate vaates Code, salvestub ise. Rakendus joonistab lehe ise ega käivita kunagi selle skripte, nii et brauseris võib see teistsugune välja näha; lehe seal avamiseks vajutage <strong>Download</strong>, et fail salvestada. Ka SVG-failid joonistatakse välja ning traatmudelid avanevad töötavate lehtede ja linkidega. Suurendamiseks puudutage SVG-faili.",
+        "<strong>Edit with agent</strong> traatmudeli või HTML-faili juures avab vestluse agendiga, kes saab seda muuta. Vestlus on ainult teile nähtav. Kõik, kes saavad faili avada, näevad salvestatut.",
+        "Märkuse lisamiseks puudutage ja hoidke, et valida lõigus sõnu, ning puudutage siis <strong>Lisa märkus</strong>. Puudutage märgitud lõiku, et lugeda selle märkust ja vastata. Kui valik ulatub üle reavahetuse, seotakse märkus reavahetusele eelnevate sõnadega. Koodiplokis ei saa märkuse jaoks sõnu valida.",
+        "<strong>Versiooniajalugu</strong> näitab kahe veeru asemel ühte teksti. Eemaldatud sõnadel on miinusmärk ja need on läbi kriipsutatud. Lisatud sõnadel on plussmärk ja need on alla joonitud."
       ]
     },
     "download": {
       "title": "Laadi fail seadmesse alla",
       "steps": [
         "Ava üleslaaditud fail <strong>Docs</strong>-ist või projekti <strong>Docs</strong>-ist ja vajuta <strong>Download</strong>. Faili real olevast menüüst saad valida ka <strong>Download</strong>.",
-        "Androidi rakenduses vali sihtkaust. iPhone'i või iPadi rakenduses vali jagamislehel <strong>Save to Files</strong>. Brauseris liigub fail brauseri allalaadimistesse."
+        "Telefonirakendustes avaneb jagamismenüü, kus valite, kuhu fail salvestada või saata. Brauseris liigub fail brauseri allalaadimistesse."
       ],
       "after": [
-        "Kui rakendus palub allalaadimiseks uuendada, paigalda uuendus või ava Nessie brauseris. Üle 64 MiB failide puhul kasuta brauserit."
+        "Telefonirakendused laadivad korraga alla kuni 60 MiB. Suurema jaoks kasutage brauserit."
       ]
     },
     "project": {

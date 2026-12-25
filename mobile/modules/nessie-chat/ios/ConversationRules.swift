@@ -43,6 +43,14 @@ enum ConversationRules {
     }
   }
 
+  /// The room a conversation lives in, in the words the reader already uses for it.
+  static func roomLabel(_ channel: ChatValue) -> String? {
+    if channel["systemChannelType"].text == "personal_assistant" { return L("Personal Assistant") }
+    let label = channel["label"].text
+    if channel["type"].text == "dm" { return label.isEmpty ? L("Direct message") : label }
+    return label.isEmpty ? nil : "#" + label
+  }
+
   static func title(_ record: ChatValue) -> String {
     let kind = record["source"]["kind"].text
     if record["titleFrom"].text == "sourceLabel", !kind.isEmpty {
@@ -98,32 +106,6 @@ struct DirectConversation: Equatable {
 
   var offersMove: Bool { !source["kind"].text.isEmpty }
   var offersTickets: Bool { source["kind"].text == "project" && source["projectId"].isUUID }
-
-  enum Presentation: Equatable {
-    case web(String)
-    case channelSection(String)
-  }
-
-  func present(_ section: String, from path: String, homeOwned: Bool, panel: ChannelPanel?) -> Presentation? {
-    guard homeOwned || panel?.conversationChoices(at: path)?.contains(where: { $0.id == section }) == true,
-      let target = webPath(section, from: path) else { return nil }
-    return homeOwned || section == "triggers" ? .web(target) : .channelSection(section)
-  }
-
-  func webPath(_ section: String, from path: String) -> String? {
-    let clean = "/channels/" + channel + "/threads/" + thread
-    guard ChatPath.pathname(path) == clean, ChatPath.canOpenFromChannels(path),
-      section == "triggers" || (section == "tickets" && offersTickets) else { return nil }
-    return clean + "?tab=" + section
-  }
-}
-
-extension ChannelPanel {
-  func conversationChoices(at path: String) -> [ChannelControl]? {
-    guard layout == .picker, id == ChatPath.pathname(path) else { return nil }
-    var seen = Set<String>()
-    return controls.filter { $0.role == .choice && $0.disabled != true && seen.insert($0.id).inserted }
-  }
 }
 
 struct ConversationTriggerAccess: Hashable {

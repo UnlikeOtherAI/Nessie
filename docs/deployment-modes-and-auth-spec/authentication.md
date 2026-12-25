@@ -490,7 +490,9 @@ For SSO providers, the flow is:
    owns the rules.
 
 The always-mounted callback owner handles web `/login`, Tauri deep links, and
-the iOS/Android WebView bridge through the same single-claim completion path.
+the bridge of phone apps installed before the app core through the same
+single-claim completion path. The current iOS and Android apps sign in natively
+([sign-in in the apps](../running-the-apps/mobile.md)).
 `ExternalAuthRouterBridge` hands the hub the location only when it is `/login`
 with a callback query, after it has registered the router navigator; native
 callbacks arrive through `hub.handleNativeUrl` and never touch a web route. A

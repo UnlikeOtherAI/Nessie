@@ -77,6 +77,28 @@ A cell's save never makes the person wait for the server
 Tests: `admin/test/tables-grid-overlay.test.ts` (the overlay's rules),
 `admin/test/tables-grid-cells.test.ts`.
 
+### In the iPad, iPhone and Android apps
+
+An open table is a grid on a tablet, wherever the table's own area is at least
+`NessieSize.readableWidth` wide. Narrower than that, and on every phone, it is
+the list of records, and the page's menu has **Show as table**.
+
+- The grid is the design system's `NessieSheetGrid`, the one spreadsheets use,
+  given records: named headers, ticks, a square editor and a refusal per cell.
+  `TableGridModel` holds the cells, the editor and paste, and `TableRowWrites`
+  the queue, with the overlay's rules in `TableCellOverlay`; Swift and Kotlin
+  files share these names.
+- Column widths are the view's `layout.widths`, or the person's own on this
+  device for All rows. A resize in a saved view changes it for everyone who opens it.
+- A column is moved with **Move left** and **Move right** in its header's menu
+  and renamed in **Edit column**. The web drags the header and renames in place.
+- A pasted block that runs past the last row adds rows. The web leaves those
+  lines out.
+- Leaving the grid or the page with a cell open saves it. A value the column
+  cannot hold is given up.
+
+Tests: `mobile/test/tables-native/grid.swift` and `TableGridLogicTest.kt`.
+
 ## One database per team, made on first use
 
 - **A team's tables live in that team's own database.** The database and its
@@ -536,7 +558,8 @@ carries `data-theme="daylight"`, as the Documents workbook does, so a pill, a
 link or an editor on it reads on white, and the colours only a sheet draws are
 the `--sheet-*` tokens on `.table-sheet` in `admin/src/styles.css`. Menus,
 popovers and dialogs open in a portal and keep the selected theme. The phone's
-row list and row page follow the theme like any other page.
+row list and row page follow the theme like any other page. In the apps the
+grid follows the theme too, as a spreadsheet's does there.
 
 ## Verification
 

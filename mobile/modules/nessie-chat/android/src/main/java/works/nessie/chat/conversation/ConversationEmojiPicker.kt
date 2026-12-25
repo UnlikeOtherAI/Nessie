@@ -1,5 +1,6 @@
 package works.nessie.chat
 
+import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -73,7 +74,10 @@ internal fun ConversationEmojiPicker(
     var typed by remember { mutableStateOf("") }
     var search by remember { mutableStateOf("") }
     var category by remember { mutableStateOf("") }
-    var tone by remember { mutableIntStateOf(0) }
+    // The hand the reader last chose, kept on this device as the web keeps it in the browser.
+    val context = LocalContext.current
+    val kept = remember { context.getSharedPreferences("nessie.emoji", Context.MODE_PRIVATE) }
+    var tone by remember { mutableIntStateOf(kept.getInt("skinTone", 0)) }
     val query = search.trim()
     val matches = remember(catalogue, category, query) {
         catalogue.orEmpty().mapNotNull { group ->
@@ -119,7 +123,7 @@ internal fun ConversationEmojiPicker(
                         }
                         Column(Modifier.weight(1f)) {
                             NessieFormField(toneLabel) {
-                                NessieSelect(toneLabel, tone, { tone = it },
+                                NessieSelect(toneLabel, tone, { tone = it; kept.edit().putInt("skinTone", it).apply() },
                                     skinTones.mapIndexed { index, hand -> NessieOption(index, hand) })
                             }
                         }

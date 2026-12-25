@@ -7,13 +7,12 @@
   "where": {
     "title": "Kur to atrast",
     "items": [
-      "iPhone tālrunī (priekšskatījums, iOS 17 vai jaunāks) sāciet cilnē <strong>Kanāli</strong> un atveriet sarunu. Apstiprinājuma un atļauju kartītes tiek rādītas sarunā, tāpēc atbildat uz tām tur. Sarunu nav jāatver pārlūkprogrammā.",
-      "iPhone tālrunī sarunas sadaļas, piemēram, <strong>Faili</strong>, ir redzamas pašā sarunā. Izvēlieties vienu, lai to atvērtu. Lai atgrieztos, pieskarieties atpakaļ pogai vai velciet no ekrāna kreisās malas.",
-      "iPhone tālrunī izmantojiet ziņojuma lodziņa rīkus tādiem darbiem kā failu pievienošana, mērķa iestatīšana vai padziļinātas izpētes sākšana. Kādi rīki tiek rādīti, atkarīgs no aģenta, jūsu komandas un jūsu atļaujām.",
+      "Tālruņa lietotnēs sāciet cilnē <strong>Kanāli</strong> un atveriet sarunu. Apstiprinājumu un atļauju kartītes parādās tur, tāpēc varat atbildēt bez pārlūka.",
+      "Ziņojuma lauka rīki pievieno failus, nosaka mērķi vai sāk padziļinātu izpēti. Tas, kuri parādās, atkarīgs no aģenta, jūsu komandas un atļaujām.",
       "Ziņojuma izvēlnē kopējiet saiti, lai atvērtu ziņojumu attiecīgās komandas sarunā, vai atzīmējiet to sev kā nelasītu.",
       "Atveriet <strong>Iesūtni</strong> sadaļas <strong>Kanāli</strong> augšā, lai redzētu nelasīto pa projektiem, <strong>Tiešajiem</strong> un <strong>Koplietotajiem</strong>. Pieskarieties ziņai, lai atvērtu to sarunā. Skaitās tikai kanāli, kuros esat. Katru reizi pievienojoties kanālam, skaitītājs sākas no nulles.",
       "Sadaļā <strong>Kanāli</strong> pie katras sakļautās kategorijas ir redzams kopējais nelasīto vienumu skaits tajā.",
-      "iPhone tālrunī atveriet <strong>Kanāli</strong> un pieskarieties peldošajai pogai <strong>+</strong> virs apakšējām cilnēm. Izvēlieties <strong>Ziņojums</strong>, <strong>Projekts</strong>, <strong>Kanāls</strong> vai <strong>Aģents</strong>. Opcija <strong>Uzdevums</strong> parādās, ja jums ir projekts, kurā varat veidot uzdevumus.",
+      "Tālruņa lietotnēs atveriet <strong>Kanāli</strong> un pieskarieties peldošajam <strong>+</strong> virs apakšējām cilnēm. Izvēlieties <strong>Ziņojums</strong>, <strong>Projekts</strong>, <strong>Kanāls</strong> vai <strong>Aģents</strong>. Opcija <strong>Uzdevums</strong> parādās, ja jums ir projekts, kurā varat veidot uzdevumus.",
       "Mobilās lietotnes apakšējā navigācijas joslā pieskarieties <strong>Vairāk</strong>. Kamēr izvēlne ir atvērta, plusa poga ir paslēpta.",
       "<strong>Personīgais asistents</strong> kreisajā izvēlnē ir jūsu pašu asistenta saruna. Palūdziet asistentam atrast cilvēku pašreizējā komandas dalībnieku sarakstā.",
       "Katram aģentam, ar kuru runājat, sarunas atrodas zem tā nosaukuma izvēlnē. <strong>Jauna saruna</strong> sāk citu.",
@@ -45,7 +44,7 @@
       "Ja kanāls izskatās tukšs, atveriet tajā <strong>Nelasītie ziņojumi</strong>, lai atrastu sarunas ar nelasītiem ziņojumiem.",
       "Koplietotu aģentu kanālam pievienojiet no kanāla <strong>Informācija</strong> → <strong>Aģenti</strong>. Privātie aģenti darbojas tikai to īpašnieka privātajā sarunā.",
       "Pieminiet aģentu ar <strong>@</strong>, lai tam kaut ko jautātu. Kanālā ar citiem cilvēkiem tas atbild jūsu ziņas atbilžu pavedienā, lai galvenā saruna paliktu lasāma; sarunā tikai ar jums tas atbild galvenajā sarunā.",
-      "Kamēr tas strādā pēc ziņas, šai ziņai ir 👀 reakcija. Android ierīcē atveriet ziņojuma reakcijas, lai pārlūkotu vai meklētu emocijzīmes. Lai melnrakstam pievienotu emocijzīmi, pieskarieties + un izvēlieties Emoji. Abās vietās varat izvēlēties kategoriju un ādas toni.",
+      "Kamēr tas strādā pēc ziņas, šai ziņai ir 👀 reakcija. Atveriet ziņojuma reakcijas, lai pārlūkotu vai meklētu emocijzīmes. Lai melnrakstam pievienotu emocijzīmi, pieskarieties + un izvēlieties Emoji. Abās vietās varat izvēlēties kategoriju un ādas toni.",
       "Bez pieminēšanas Jev, Nessie lēmumu modelis, izvērtē, vai ziņai vispār vajadzīgs aģents. <strong>Informācija</strong> → <strong>Kā aģenti reaģē</strong> nosaka šīs izvēles kanālam: kuras reakcijas aģenti drīkst izmantot un kuri lēmumi noved pie turpmākā darba.",
       "Kad aģents jūs piemin ar <strong>@</strong> vai publicē kartīti, kurā norādīts, ka jāatbild jums, jūs saņemat ierakstu savā zvaniņā un tādu pašu paziņojumu savās ierīcēs kā tad, kad jūs piemin cilvēks. <strong>Iestatījumi › Paziņojumi › Pieminējumi</strong> ieslēdz vai izslēdz paziņojumu ierīcēs. To aptur arī kanāla apklusināšana; ieraksts zvaniņā paliek."
     ]
@@ -144,9 +143,9 @@
       "Zem kartītes aģents paziņo, kad uzdevumā ir uzdevis jautājumu, kad darbs ir iestrēdzis, līdz cilvēks to apskata, un kad darbs beidzas vai apstājas. Tā soļi paliek uzdevuma darba pavedienā.",
       "Lai atbildētu, uzrakstiet vienu ziņu zem kartītes. Ja tā ir domāta darbam pie uzdevuma, aģents to pārsūta burtiski uz uzdevuma darba pavedienu, kur to lasa cilvēki, kas var atvērt šo pavedienu. Pielikumi netiek pārnesti: pievienojiet failus uzdevumam.",
       "Jums ir vajadzīga atļauja rediģēt uzdevuma dēli. Ja nosūtījāt vairākas ziņas, aģents var palūgt atkārtot atbildi vienā ziņā vai uzrakstīt to pie uzdevuma. Ja darbs ir beidzies vai aģents nevar pārsūtīt jūsu atbildi, uzrakstiet to pie uzdevuma.",
-      "Lai uzdevuma jaunumi vairs nenāktu jūsu sarunā, izdzēsiet tā kartīti tīmekļa lietotnē. Pats darbs turpinās.",
+      "Lai sarunā vairs nesaņemtu biļetes jaunumus, izdzēsiet tās kartīti. Pats darbs turpinās.",
       "Ja uzdevums pāriet uz projektu, ko nevarat atvērt, tā nosaukums vairs netiek rādīts. Tiek publicētas tikai darba beigas, kā uzdevums, kas pārvietots uz citu projektu.",
-      "Projekta sarunai ir cilne <strong>Uzdevumi</strong> ar aģenta darbu šajā projektā. Tā ir tīmekļa lietotnē; tālruņa lietotnēm tās vēl nav.",
+      "Projekta sarunai ir cilne <strong>Uzdevumi</strong> ar aģenta darbu šajā projektā.",
       "Pēc projekta jaunumu pārvietošanas jau notiekošais darbs ar savu nākamo jaunumu saņem jaunu kartīti jaunajā sarunā."
     ]
   },
@@ -210,7 +209,7 @@
       "Ja jums jāapstiprina, bet jūs nevarat redzēt šo sarunu, kartīte nonāk arī jūsu Personīgā asistenta sarunā.",
       "E-pastam no jūsu pašu Gmail <strong>Apstiprināt un vairs nejautāt</strong> vai <strong>Pārstāt jautāt pirms e-pasta sūtīšanas</strong> (<strong>šodienai</strong>, <strong>30 dienām</strong> vai <strong>līdz izslēgšu</strong>) saglabā noteikumu. To var atsaukt sadaļā <strong>Savienotie konti</strong>. Tas nekad neattiecas uz grafiku vai automatizāciju.",
       "Atsevišķa apstiprinājumu saraksta nav. Tie vienmēr atrodas sarunā, no kuras tie radušies.",
-      "Uz apstiprinājuma vai atļaujas kartīti atbildiet ar pašas kartītes vadīklām — iPhone tālrunī tāpat kā tīmeklī. Ja kartīte prasa pieteikties pie pakalpojumu sniedzēja, dariet to no kartītes.",
+      "Uz apstiprinājuma vai atļaujas kartīti atbildiet ar vadīklām uz pašas kartītes. Ja kartīte prasa pieteikties pie pakalpojumu sniedzēja, dariet to no kartītes.",
       "Lapu vai uzdevumu sarakstu var atvērt no publicēšanas kartītes arī pēc lēmuma pieņemšanas."
     ],
     "figureAlt": "Kartīte no Aģentu dizainera, kas piedāvā tirdzniecības aģentu, ar pogām Pieņemt, Rediģēt un Noraidīt",
@@ -252,7 +251,7 @@
   "sendFiles": {
     "title": "Sūtiet un atveriet failus tērzēšanā",
     "steps": [
-      "Ziņas laukā izvēlieties <strong>Attach files</strong> vai ievelciet failus sarunā. Uzrakstiet, kas aģentam ar tiem jādara, un nosūtiet ziņu. Lai pirms nosūtīšanas failu noņemtu, blakus tam izmantojiet <strong>Remove</strong>.",
+      "Ziņas laukā izvēlieties <strong>Attach files</strong> vai ievelciet failus sarunā. Uzrakstiet, kas aģentam ar tiem jādara, un nosūtiet ziņu. Lai pirms nosūtīšanas failu noņemtu, blakus tam izmantojiet <strong>Remove</strong>. Tālruņa lietotnēs ziņas lauka iespēja <strong>Ierakstīt balss ziņu</strong> pievieno ierakstu, ko citi var atskaņot sarunā.",
       "Lai atvērtu kāda nosūtītu failu, ziņā atlasiet tā nosaukumu. Izmantojiet <strong>Download</strong>, lai saglabātu kopiju, vai <strong>Save to Docs</strong>, lai izvēlētos mapi, kurā varat rakstīt. Aizveriet priekšskatījumu, lai atgrieztos pie ziņas.",
       "Ja Nessie nevarēja apstiprināt piegādi, sākotnējā mēģinājumā izvēlieties <strong>Retry sending this message</strong>. Tas pārbauda to pašu nosūtīšanu un saglabā tās pielikumus kopā."
     ]
@@ -324,7 +323,7 @@
     "title": "Balss zvani ar aģentu",
     "intro": "Sāciet tiešraides balss sarunu ar aģentu no sarunas galvenes. Skaņa tiek pārraidīta tieši starp jūsu ierīci un Fish Audio, OpenAI vai Google, bet teksta transkripcija tiek saglabāta sarunā.",
     "steps": [
-      "Atveriet sarunu ar vēlamo aģentu un galvenē nospiediet zvana pogu. Android ierīcē atļaujiet lietotnei zvana laikā izmantot mikrofonu.",
+      "Atveriet sarunu ar vēlamo aģentu un galvenē nospiediet zvana pogu. Tālruņa lietotnēs atļaujiet piekļuvi mikrofonam, kad tas tiek prasīts.",
       "Par aģentu → Modelis → Papildu opcijas → Balss — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Zvana laikā izmantojiet Atpakaļ uz čatu, lai pārskatītu apstiprinājumus, kartītes un atbildes, nepārtraucot skaņu."
     ],
@@ -332,7 +331,8 @@
       "Neapstrādāts mikrofona un skaļruņa audio tiek sūtīts tieši Fish Audio, OpenAI vai Google, un Nessie to nekad neglabā un nepārsūta kā audio.",
       "Transkripcijas fragmenti tiek saglabāti numurētās partijās saskaņā ar sarunas piekļuves un glabāšanas noteikumiem.",
       "Ja savienojums pārtrūkst pirms pēdējās partijas apstiprināšanas, Nessie saglabā saņemto tekstu un atzīmē ierakstu un failu kā daļēju.",
-      "Zvans ilgst tik ilgi, kamēr ir kredīti tā apmaksai. Ja tie zvana laikā beidzas, apmēram minūti pirms beigām jūs dzirdēsiet trīs īsus pīkstienus, aģents atvadīsies, un zvana ierakstā būs norādīts, ka kredīti ir beigušies."
+      "Zvans ilgst tik ilgi, kamēr ir kredīti tā apmaksai. Ja tie zvana laikā beidzas, apmēram minūti pirms beigām jūs dzirdēsiet trīs īsus pīkstienus, aģents atvadīsies, un zvana ierakstā būs norādīts, ka kredīti ir beigušies.",
+      "iPhone, iPad un Android lietotnes zvana ar to pašu balsi kā tīmeklī: Fish Audio, OpenAI vai Google atkarībā no aģenta iestatījuma."
     ]
   }
 }

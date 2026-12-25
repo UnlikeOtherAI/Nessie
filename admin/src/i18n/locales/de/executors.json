@@ -350,5 +350,135 @@
       "expired": "Diese Anfrage oder Berechtigung ist abgelaufen. Stellen Sie eine neue Anfrage.",
       "revoked": "Berechtigung widerrufen. Dieser Schlüssel kann keine neuen Ausführungsprüfungen mehr autorisieren."
     }
+  },
+  "operations": {
+    "file": {
+      "list": "Dateien durchsuchen",
+      "read": "Dateien lesen",
+      "write": "Entwurfskopien bearbeiten"
+    },
+    "command": {
+      "run": "Zugelassene Programme ausführen"
+    },
+    "browser": {
+      "open": "Isolierten Browser öffnen",
+      "observe": "Isolierten Browser lesen",
+      "act": "Isolierten Browser bedienen",
+      "connected": {
+        "open": "Genehmigten Browser-Tab verbinden",
+        "observe": "Verbundenen Tab lesen",
+        "act": "Verbundenen Tab bedienen"
+      }
+    },
+    "coding": {
+      "launch": "Coding-Sitzung starten",
+      "observe": "Coding-Fortschritt prüfen"
+    },
+    "workspace": {
+      "review": "Entwurfsänderungen prüfen",
+      "promote": "Genehmigte Änderungen auf dem Computer anwenden"
+    },
+    "sandbox": {
+      "stop": "Arbeitssitzung beenden"
+    },
+    "mcp": {
+      "tools": "Werkzeuge lokaler Apps ermitteln",
+      "call": "Werkzeuge lokaler Apps verwenden"
+    }
+  },
+  "change": {
+    "pause": {
+      "title": "Computer pausieren",
+      "description": "Beendet die laufende Arbeit und verhindert neue, bis Sie diesen Computer fortsetzen."
+    },
+    "resume": {
+      "title": "Computer fortsetzen",
+      "description": "Erlaubt neue Arbeit auf diesem Computer. Beendete Sitzungen starten nicht neu."
+    },
+    "revoke": {
+      "title": "Computer trennen",
+      "description": "Beendet alle Arbeit und widerruft diese Kopplung. Koppeln Sie den Computer erneut, um ihn zu nutzen. Sein Verlauf bleibt in Nessie."
+    },
+    "remove": {
+      "title": "Computer löschen",
+      "description": "Beendet alle Arbeit, widerruft diese Kopplung und entfernt den Computer aus der Liste „Computer“. Koppeln Sie ihn erneut, um ihn zu nutzen. Sein Verlauf bleibt in Nessie."
+    },
+    "drain": {
+      "title": "Keine Arbeit mehr annehmen",
+      "description": "Beendet laufende Sitzungen und verhindert neue Arbeit. Dieser Zustand kann nicht fortgesetzt werden."
+    },
+    "descriptor": {
+      "approveTitle": "Computeränderungen genehmigen",
+      "disableTitle": "Computerberechtigungen deaktivieren",
+      "approveDescription": "Diese Berechtigungen dürfen Agenten verwenden.",
+      "disableDescription": "Agenten können diese Berechtigungen nicht mehr verwenden.",
+      "approve": "Änderungen genehmigen",
+      "disable": "Berechtigungen deaktivieren"
+    },
+    "grant": {
+      "addTitle": "Agent hinzufügen",
+      "removeTitle": "Agentenzugriff entfernen",
+      "allowed": "{{name}} kann die genehmigten Berechtigungen dieses Computers nutzen.",
+      "removed": "{{name}} darf diesen Computer nicht mehr nutzen.",
+      "missing": "Der ausgewählte Agent konnte nicht geladen werden. Schließen Sie diese Änderung und versuchen Sie es erneut.",
+      "permission": "Berechtigung: {{operation}}."
+    },
+    "access": {
+      "allow": "Zugriff erlauben",
+      "remove": "Zugriff entfernen"
+    },
+    "assignment": {
+      "changeTitle": "Computerzugriff ändern",
+      "removeTitle": "Computerzugriff entfernen",
+      "lose": "{{name}} verliert den Zugriff auf diesen Computer.",
+      "manage": "{{name}} kann diesen Computer verwalten und festlegen, wer ihn nutzen darf.",
+      "use": "{{name}} kann diesen Computer nutzen.",
+      "missing": "Die ausgewählte Person oder der Agent konnte nicht geladen werden. Schließen Sie diese Änderung und versuchen Sie es erneut."
+    },
+    "standing": {
+      "title": "Dauerhaften Computerzugriff erlauben",
+      "description": "{{name}} bearbeitet Tickets aus „{{trigger}}“ auf {{machines}}. Wer dieses Board bearbeiten darf, kann Claude dann dort Befehle in Ihrem Namen ausführen lassen, mit Ihrer Git- und Coding-Agent-Anmeldung, innerhalb der angezeigten Grenzen und Anweisungen.",
+      "missing": "Der Agent konnte nicht geladen werden. Schließen Sie diese Änderung und versuchen Sie es erneut.",
+      "allow": "Computerzugriff erlauben"
+    },
+    "unknown": {
+      "title": "Computeränderung prüfen",
+      "description": "Diese Änderung kann in dieser Nessie-Version nicht geprüft werden.",
+      "confirm": "Bestätigen"
+    }
+  },
+  "launcher": {
+    "listFiles": {
+      "label": "Dateien des Arbeitsbereichs auflisten",
+      "description": "Der Agent sieht die Namen der Dateien in den Ordnern, die dieser Computer freigibt."
+    },
+    "readFile": {
+      "label": "Eine Datei des Arbeitsbereichs lesen",
+      "description": "Der Agent liest eine Datei aus den Ordnern, die dieser Computer freigibt."
+    },
+    "writeDraft": {
+      "label": "In eine Entwurfskopie schreiben",
+      "description": "Der Agent schreibt in eine separate Kopie des Ordners; die Originaldateien bleiben unverändert."
+    },
+    "reviewDraft": {
+      "label": "In eine Entwurfskopie schreiben und prüfen",
+      "description": "Der Agent schreibt in eine separate Kopie und listet auf, was er geändert hat, damit Sie es prüfen können. Erst wenn Sie es übernehmen, erreicht etwas die Originaldateien."
+    },
+    "site": {
+      "label": "In einer freigegebenen Website handeln",
+      "description": "Der Agent öffnet eine Website, die der Besitzer des Computers freigegeben hat, liest sie, klickt und tippt darin. Klären Sie die Website vorher mit dem Besitzer: Die Liste der freigegebenen Websites bleibt auf dem Computer."
+    },
+    "command": {
+      "label": "Einen Arbeitsbereich-Befehl ausführen und prüfen",
+      "description": "Der Agent führt eines der Programme aus, die dieser Computer erlaubt, in einer separaten Kopie des Ordners und listet auf, was sich geändert hat, damit Sie es prüfen können, bevor etwas übernommen wird."
+    },
+    "codex": {
+      "label": "In einer verwalteten Codex-Sitzung arbeiten",
+      "description": "Der Agent startet eine Codex-Aufgabe in einer separaten Kopie auf dem Computer. Die Anmeldung bleibt auf dem Computer; Nessie sieht nur, wie die Aufgabe läuft und was sie geändert hat, nie, was sie ausgegeben hat."
+    },
+    "localApps": {
+      "label": "Lokale Apps auf diesem Computer",
+      "description": "Programme, die der Besitzer dieses Computers in dessen lokaler Konfiguration aktiviert hat – zum Beispiel ein lokaler Browser oder ein Coding-Agent. Der Agent sieht die eigenen Werkzeuge jedes Programms."
+    }
   }
 }

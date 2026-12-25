@@ -37,7 +37,10 @@ struct RecordsJSON: View {
         ForEach(node["properties"].recordsObject.keys.sorted(),id: \.self) { key in
           let child = node["properties"][key]
           let name = child["title"].text.isEmpty ? key : child["title"].text
-          DisclosureGroup(name) {
+          DisclosureGroup(node["required"].items.contains(.string(key)) ? "\(name) *" : name) {
+            if !child["description"].text.isEmpty {
+              Text(child["description"].text).font(.caption).foregroundStyle(.secondary)
+            }
             RecordsJSON(node: child, label: name, value: Binding(get: { value[key] }, set: { v in
               var fields = value.recordsObject
               fields[key] = v

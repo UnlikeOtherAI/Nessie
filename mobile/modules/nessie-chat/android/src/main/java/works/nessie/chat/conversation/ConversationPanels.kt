@@ -14,10 +14,15 @@ internal fun ConversationPanel(
     val actions = if (tab == "agents") roomActions else rememberActions()
     actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
     when (tab) {
-        "files" -> ConversationMedia(session, route, false)
+        "files" -> ConversationMedia(session, route, false,
+            agent?.takeIf { channel.text("type") == "dm" && !channel.optBoolean("isGroupDm") })
         "agents" -> ConversationAgents(session, route, channel, agents, actions)
         "automations" -> ConversationAutomations(session, route, actions)
-        "triggers" -> if (agent != null && access != null) ConversationTriggers(session, route, agent, actions, move, access)
+        "triggers" -> if (agent != null) {
+            val dashboard = channel.text("dashboardId")
+            if (dashboard.isNotEmpty()) ConversationDashboardTriggers(session, dashboard, agent, actions)
+            else if (access != null) ConversationTriggers(session, route, agent, actions, move, access, channel)
+        }
         "to-dos" -> agent?.let { ConversationTodos(session, it, actions) }
     }
 }
@@ -28,55 +33,21 @@ internal fun JSONObject.conversationServes(channel: String): Boolean {
     return (0 until values.length()).any { values.optString(it) == channel }
 }
 
+/** The header's sign that follow-ups are pending, and the sheet that lists them (`ConversationSurfaceHeader`). */
 @Composable
-internal fun ConversationAuthor(
-    session: PageSession, route: ConversationRoute, author: JSONObject, agent: JSONObject?,
-    name: String, close: () -> Unit,
-) {
-    val t = session.copy
-    val actions = rememberActions()
-    val availability = readPage(agent?.id.orEmpty(), actions.version) {
-        if (agent == null) JSONObject() else session.get("/api/v1/agents/${segment(agent.id)}/availability")
+internal fun rememberReminderDoorway(session: PageSession, route: ConversationRoute, eligible: Boolean): NessieBarAction? {
+    var open by remember(route.thread) { mutableStateOf(false) }
+    var version by remember(route.thread) { mutableIntStateOf(0) }
+    if (!eligible) return null
+    val path = "${route.threadApi}/reminders"
+    val pending = readPage(path to "header", version) {
+        val page = session.get(path)
+        page.rows("reminders").isNotEmpty() || page.text("nextCursor").isNotEmpty()
     }
-    NessieSheet(name, true, close) {
-        actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
-        if (agent != null) {
-            val note = agent.text("description")
-            if (note.isNotEmpty()) NessieText(note)
-            NessieText(t(when (agent.text("status")) {
-                "error" -> "Failed"
-                "executing" -> "Running"
-                "thinking" -> "Thinking…"
-                "waiting_approval", "waiting_input" -> "Waiting for an answer"
-                "offline" -> "Offline"
-                else -> "Idle"
-            }))
-            availability.value?.let { agentAvailabilityLabel(t, it) }?.let { NessieText(it) }
-            NessieListRow(t("Conversations"), onClick = {
-                actions.submit(agent.id, t("Try again")) {
-                    val room = session.post("/api/v1/messaging/channels/conversations",
-                        JSONObject().put("agentIds", JSONArray(listOf(agent.id))).put("userIds", JSONArray()))
-                    if (room.id.isEmpty()) throw PageFailure("CONVERSATION_UNAVAILABLE")
-                    close()
-                    session.open("/channels/${segment(room.id)}")
-                }
-            })
-        } else if (author.id.isNotEmpty() && author.id != session.route.user) {
-            NessieListRow(t("Message"), onClick = {
-                actions.submit(author.id, t("Try again")) {
-                    val room = session.post("/api/v1/messaging/dm/${segment(author.id)}", JSONObject())
-                    if (room.id.isEmpty()) throw PageFailure("CONVERSATION_UNAVAILABLE")
-                    close()
-                    session.open("/channels/${segment(room.id)}")
-                }
-            })
-        }
-        if (route.thread.isNotEmpty() && agent != null) {
-            var reminders by remember { mutableStateOf(false) }
-            NessieListRow(t("conversation.reminders"), isSelected = reminders, onClick = { reminders = !reminders })
-            if (reminders) ConversationReminders(session, route)
-        }
-    }
+    RefreshWhileShown { version++ }
+    val title = session.copy("Follow-up reminders")
+    if (open) NessieSheet(title, true, { open = false; version++ }) { ConversationReminders(session, route) }
+    return if (pending.value != true) null else NessieBarAction(NessieIconName.Notifications, title) { open = true }
 }
 
 @Composable
@@ -84,19 +55,28 @@ internal fun ConversationReminders(session: PageSession, route: ConversationRout
     val actions = rememberActions()
     val t = session.copy
     val path = "${route.threadApi}/reminders"
-    val read = readPage(path, actions.version) { session.page(path).rows("data") }
+    val read = readPage(path, actions.version) { session.get(path) }
     var deleting by remember(path) { mutableStateOf("") }
+    var older by remember(path, actions.version) { mutableStateOf(emptyList<JSONObject>()) }
+    var cursor by remember(path, actions.version, read.value) { mutableStateOf(read.value?.text("nextCursor").orEmpty()) }
     ConversationReadStatus(session, read, actions)
     actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
-    if (read.value?.isEmpty() == true) NessieEmptyState(t("conversation.noReminders"))
-    read.value.orEmpty().forEach { reminder ->
-        NessieListRow(reminder.text("message").ifEmpty { reminder.conversationLabel() },
-            subtitle = t.date(reminder.text("dueAt").ifEmpty { reminder.text("runAt") }),
+    val reminders = (read.value?.rows("reminders").orEmpty() + older).distinctBy { it.id }
+    if (read.value != null && reminders.isEmpty()) NessieEmptyState(t("conversation.noReminders"))
+    reminders.forEach { reminder ->
+        NessieListRow(reminder.text("note"), subtitle = t("Due %@", t.date(reminder.text("dueAt"))),
             onClick = { deleting = reminder.id })
     }
+    if (cursor.isNotEmpty()) NessieLoadMore(
+        if (actions.busy == "more") NessiePagingState.Loading else NessiePagingState.More,
+        { actions.submit("more", t("Reminders could not be loaded.")) {
+            val page = session.get(conversationQuery(path, "cursor" to cursor))
+            older = older + page.rows("reminders")
+            cursor = page.text("nextCursor")
+        } })
     val id = deleting
     NessieConfirm(id.isNotEmpty(), t("conversation.cancelReminder"), t("conversation.cancelReminder"), t("conversation.keep"), onConfirm = {
-        actions.submit(id, t("Try again")) {
+        actions.submit(id, t("This reminder could not be cancelled.")) {
             session.exchange("$path/${segment(id)}", "DELETE")
             actions.refresh()
         }

@@ -1,5 +1,4 @@
 import {
-  UiLanguageSchema,
   newsletterDesignSlots,
   type NewsletterDesign,
   type NewsletterDesignCategory,
@@ -7,7 +6,7 @@ import {
   type NewsletterStockIndustry,
   type NewsletterStockSlot,
   type UiLanguage,
-} from '@nessie/schemas'
+} from '@nessie/schemas/newsletter-design'
 
 /**
  * A design as a list shows it, without its blocks: what it is called and is
@@ -26,10 +25,8 @@ export type NewsletterDesignListing = {
 
 export const newsletterDesignListing = (design: NewsletterDesign): NewsletterDesignListing => ({
   category: design.category,
-  copy: Object.fromEntries(UiLanguageSchema.options.map((language) => {
-    const words = design.copy[language]
-    return [language, { name: words.name, summary: words.summary }]
-  })) as NewsletterDesignListing['copy'],
+  copy: Object.fromEntries(Object.entries(design.copy).map(([language, words]) =>
+    [language, { name: words.name, summary: words.summary }])) as NewsletterDesignListing['copy'],
   fonts: design.fonts.map((pair) => ({ ...pair })),
   id: design.id,
   industries: [...design.industries],

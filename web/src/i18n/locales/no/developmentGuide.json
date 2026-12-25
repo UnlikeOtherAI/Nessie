@@ -62,7 +62,7 @@
     "grouping": "I Devs meny lister <strong>Venter på deg</strong> sakene som venter på svaret ditt. Deretter følger kodeøktene på datamaskinene dine; <strong>Working</strong> viser økter som kjører eller venter på svar. Utvid <strong>Settled</strong> for å gå tilbake til en tidligere økt.",
     "sections": "Bruk <strong>Alle</strong> for å se rapporterte økter etter kilde, eller velg <strong>Codex</strong> eller <strong>Claude</strong> for å begrense listen. Bruk <strong>Last inn flere økter</strong> hvis det vises. Eldre samtaler kan mangle hvis datamaskinen ennå ikke har rapportert dem.",
     "rollout": "Hvis <strong>T3</strong> sier at historikken ikke er tilgjengelig, har Nessie ingen autorisert T3-historikk å vise deg der. Bytt til <strong>Alle</strong> for å se andre rapporterte økter.",
-    "transcript": "Åpne en Nessie Computer-økt i <strong>Dev</strong> på nettet eller iPhone. Oppdaterte datamaskiner viser meldinger, verktøyaktivitet og filendringer mens de skjer. Nessie lagrer rapporterte hendelser i 30 dager. Den som koblet til datamaskinen, kan sende en oppfølging eller avbryte gjeldende runde. Personer med delt tilgang kan lese. En T3 Code-økt er skrivebeskyttet i Dev; svar på den i T3 Code."
+    "transcript": "Åpne en Nessie Computer-økt i <strong>Dev</strong>. Oppdaterte datamaskiner viser meldinger, verktøyaktivitet og filendringer mens de skjer. Nessie lagrer rapporterte hendelser i 30 dager. Den som koblet til datamaskinen, kan sende en oppfølging eller avbryte gjeldende runde. Personer med delt tilgang kan lese. Du kan svare på en T3 Code-økt i Dev når tilkoblingen tillater det."
   },
   "start": {
     "title": "Start en Codex-økt selv",

@@ -1,50 +1,76 @@
 package works.nessie.chat
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import org.json.JSONObject
 import works.nessie.ui.*
 
-private data class BoardSettingsData(
+/** One board as its settings screen holds it: the reads every tab shares and the one way a change is sent. */
+internal class BoardSettings(
+    val session: PageSession,
+    val actions: PageActions,
+    val projectId: String,
+    val boardId: String,
+    private val report: (String) -> Unit,
+) {
+    val projectPath = "/api/v1/tasks/projects/${segment(projectId)}"
+    val boardPath = "$projectPath/boards/${segment(boardId)}"
+    val busy get() = actions.busy != null
+
+    /**
+     * Sends one change, says how it went and reads the board again. [refusal] words a machine code the
+     * server answered with; [failure] is what is said otherwise.
+     */
+    fun change(failure: String, refusal: (PageFailure) -> String? = { null }, work: suspend () -> Unit) {
+        actions.submitRecovering("board", { error ->
+            val words = (error as? PageFailure)?.let(refusal) ?: session.proj(failure)
+            report(words)
+            words
+        }) {
+            work()
+            report(session.proj("boardSettings.saved"))
+            actions.refresh()
+        }
+    }
+}
+
+internal data class BoardSettingsBoard(
     val board: JSONObject,
-    val labels: List<JSONObject>,
-    val types: List<JSONObject>,
-    val watchers: List<JSONObject>,
-)
+    /** The project's boards that are not archived. */
+    val boards: List<JSONObject>,
+    val canModify: Boolean,
+    /** A guest sees no sharing tab, by the server's standing for the session. */
+    val guest: Boolean,
+) {
+    val archived get() = board.text("archivedAt").isNotEmpty()
+    val managed get() = board.text("managedSourceId").isNotEmpty()
+}
 
 @Composable
 internal fun ProjectBoardSettingsPage(session: PageSession, projectId: String, boardId: String) {
     val actions = rememberActions()
-    val pSeg = segment(projectId)
-    val bSeg = segment(boardId)
-    val initialTab = session.uri.getQueryParameter("tab").orEmpty().ifEmpty { "general" }
-    var tab by remember(boardId) { mutableStateOf(initialTab) }
-    var boardName by remember(boardId) { mutableStateOf("") }
-    var newColumnName by remember { mutableStateOf("") }
-    var newLabelName by remember { mutableStateOf("") }
+    var tab by remember(boardId) {
+        mutableStateOf(session.uri.getQueryParameter("tab").orEmpty().ifEmpty { "general" })
+    }
     var toast by remember { mutableStateOf<NessieToast?>(null) }
+    val settings = remember(projectId, boardId) {
+        BoardSettings(session, actions, projectId, boardId) { toast = NessieToast(it) }
+    }
 
     val read = readPage(projectId to boardId, actions.version) {
-        val boards = session.projRows("/api/v1/tasks/projects/$pSeg/boards")
-        val board = boards.firstOrNull { it.id == boardId } ?: JSONObject()
-        val labels = runCatching { session.projRows("/api/v1/tasks/projects/$pSeg/boards/$bSeg/labels") }
-            .getOrDefault(emptyList())
-        val types = runCatching { session.projRows("/api/v1/tasks/projects/$pSeg/boards/$bSeg/types") }
-            .getOrDefault(emptyList())
-        val watchers = runCatching { session.projRows("/api/v1/tasks/projects/$pSeg/boards/$bSeg/watchers") }
-            .getOrDefault(emptyList())
-        boardName = board.text("name")
-        BoardSettingsData(board, labels, types, watchers)
+        val entry = session.projObj(settings.projectPath)
+        val project = entry.optJSONObject("project") ?: entry
+        val boards = session.projRows("${settings.projectPath}/boards")
+        val board = boards.firstOrNull { it.id == boardId }
+            ?: session.projRows("${settings.projectPath}/boards?archived=true").firstOrNull { it.id == boardId }
+        val canModify = project.optBoolean("viewerCanWrite") || entry.text("access") == "full"
+        val guest = session.projObj("/api/auth/me").obj("context").text("standing") == "guest"
+        BoardSettingsBoard(board ?: JSONObject(), boards, canModify, guest)
     }
 
     NessieScreen(
         surface = NessieScreenSurface.Grouped,
         topBar = {
-            NessieTopBar(
+            PageTopBar(
                 session.proj("boardSettings.title"),
                 leading = NessieBarLeading.Back { session.emit("back") },
             )
@@ -53,161 +79,34 @@ internal fun ProjectBoardSettingsPage(session: PageSession, projectId: String, b
         toast = toast,
         onDismissToast = { toast = null },
     ) {
-        NessieTabStrip(
-            value = tab,
-            onChange = { tab = it },
-            tabs = listOf(
-                NessieTab("general", session.proj("boardSettings.general")),
-                NessieTab("columns", session.proj("boardSettings.columns")),
-                NessieTab("labels", session.proj("boardSettings.labels")),
-                NessieTab("types", session.proj("taskTypes.title")),
-                NessieTab("watchers", session.proj("boardSettings.watchers")),
-            ),
-        )
+        val loaded = read.value
         when {
-            read.loading && read.value == null -> NessieSkeleton(variant = NessieSkeletonVariant.Detail)
-            read.failed && read.value == null -> NessieErrorState(
-                session.proj("boardSettings.loadError"),
-                onRetry = actions::refresh,
-            )
+            loaded == null && read.loading -> NessieSkeleton(variant = NessieSkeletonVariant.Detail)
+            loaded == null -> NessieErrorState(session.proj("boardSettings.loadError"), onRetry = actions::refresh)
+            loaded.board.id.isEmpty() -> NessieEmptyState(session.proj("boardSettings.missing"))
+            loaded.archived -> BoardArchivedSection(settings, loaded)
             else -> {
-                val data = read.value ?: return@NessieScreen
-                when (tab) {
-                    "columns" -> {
-                        NessieSection(title = session.proj("boardSettings.columns")) {
-                            data.board.rows("columns").forEach { col ->
-                                NessieListRow(
-                                    session.projColumnName(col),
-                                    subtitle = col.text("stage").ifEmpty { null },
-                                    leading = NessieRowLeading.Icon(NessieIconName.Columns, NessieTone.Accent),
-                                )
-                            }
-                        }
-                        NessiePageMargin {
-                            Row(
-                                Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                NessieTextField(
-                                    newColumnName,
-                                    { newColumnName = it },
-                                    session.proj("boardSettings.newColumnNamePlaceholder"),
-                                    modifier = Modifier.weight(1f),
-                                )
-                                NessieButton(
-                                    session.proj("common.add"),
-                                    onClick = {
-                                        val trimmed = newColumnName.trim()
-                                        if (trimmed.isEmpty()) return@NessieButton
-                                        actions.submit("add-col", session.proj("boardSettings.addColumnError")) {
-                                            session.exchange(
-                                                "/api/v1/tasks/projects/$pSeg/boards/$bSeg/columns",
-                                                "POST",
-                                                JSONObject().put("name", trimmed),
-                                            )
-                                            newColumnName = ""
-                                            toast = NessieToast(session.proj("boardSettings.saved"))
-                                            actions.refresh()
-                                        }
-                                    },
-                                    size = NessieButtonSize.Compact,
-                                )
-                            }
-                        }
-                    }
-                    "labels" -> {
-                        NessieSection(title = session.proj("boardSettings.labels")) {
-                            if (data.labels.isEmpty()) {
-                                NessieEmptyState(session.proj("labelSettings.empty"), icon = NessieIconName.Bookmark)
-                            } else {
-                                data.labels.forEach { label ->
-                                    NessieListRow(
-                                        label.text("name"),
-                                        leading = NessieRowLeading.Icon(NessieIconName.Bookmark, NessieTone.Accent),
-                                    )
-                                }
-                            }
-                        }
-                        NessiePageMargin {
-                            Row(
-                                Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                NessieTextField(
-                                    newLabelName,
-                                    { newLabelName = it },
-                                    session.proj("labelSettings.labelNamePlaceholder"),
-                                    modifier = Modifier.weight(1f),
-                                )
-                                NessieButton(
-                                    session.proj("common.add"),
-                                    onClick = {
-                                        val trimmed = newLabelName.trim()
-                                        if (trimmed.isEmpty()) return@NessieButton
-                                        actions.submit("add-label", session.proj("labelSettings.addError")) {
-                                            session.exchange(
-                                                "/api/v1/tasks/projects/$pSeg/boards/$bSeg/labels",
-                                                "POST",
-                                                JSONObject().put("name", trimmed),
-                                            )
-                                            newLabelName = ""
-                                            toast = NessieToast(session.proj("boardSettings.saved"))
-                                            actions.refresh()
-                                        }
-                                    },
-                                    size = NessieButtonSize.Compact,
-                                )
-                            }
-                        }
-                    }
-                    "types" -> NessieSection(title = session.proj("taskTypes.title")) {
-                        data.types.forEach { type ->
-                            NessieListRow(
-                                type.text("name"),
-                                leading = NessieRowLeading.Icon(NessieIconName.Shapes, NessieTone.Info),
-                            )
-                        }
-                    }
-                    "watchers" -> NessieSection(title = session.proj("boardSettings.watchers")) {
-                        if (data.watchers.isEmpty()) {
-                            NessieEmptyState(session.proj("boardSettings.noWatchers"), icon = NessieIconName.Eye)
-                        } else {
-                            data.watchers.forEach { watcher ->
-                                val title = watcher.text("displayName").ifEmpty { watcher.text("email") }
-                                NessieListRow(title, leading = NessieRowLeading.Avatar(title))
-                            }
-                        }
-                    }
-                    else -> {
-                        NessiePageMargin {
-                            NessieFormField(session.proj("boardSettings.boardName"), isRequired = true) {
-                                NessieTextField(boardName, { boardName = it }, session.proj("boardSettings.boardName"))
-                            }
-                        }
-                        NessiePageMargin {
-                            NessieButton(
-                                session.proj("common.save"),
-                                onClick = {
-                                    val trimmed = boardName.trim()
-                                    if (trimmed.isEmpty()) return@NessieButton
-                                    actions.submit("save-board", session.proj("boardSettings.saveError")) {
-                                        session.exchange(
-                                            "/api/v1/tasks/projects/$pSeg/boards/$bSeg",
-                                            "PATCH",
-                                            JSONObject().put("name", trimmed),
-                                        )
-                                        toast = NessieToast(session.proj("boardSettings.saved"))
-                                        actions.refresh()
-                                    }
-                                },
-                                variant = NessieButtonVariant.Primary,
-                                fullWidth = true,
-                                isLoading = actions.busy == "save-board",
-                            )
-                        }
-                    }
+                NessieTabStrip(
+                    value = tab,
+                    onChange = { tab = it },
+                    tabs = listOfNotNull(
+                        NessieTab("general", session.proj("boardSettings.general")),
+                        NessieTab("columns", session.proj("boardSettings.columns")),
+                        NessieTab("watchers", session.proj("boardSettings.watchers")),
+                        NessieTab("labels", session.proj("boardSettings.labels")),
+                        NessieTab("types", session.proj("taskTypes.title")),
+                        NessieTab("sources", session.proj("projectSettings.sectionLabels.sources")),
+                        NessieTab("sharing", session.proj("boardSharing.title")).takeUnless { loaded.guest },
+                    ),
+                )
+                when (if (loaded.guest && tab == "sharing") "general" else tab) {
+                    "columns" -> BoardColumnsTab(settings, loaded)
+                    "labels" -> BoardLabelsTab(settings, loaded)
+                    "types" -> BoardTypesTab(settings, loaded)
+                    "watchers" -> BoardWatchersTab(settings, loaded)
+                    "sources" -> BoardSourcesTab(settings, loaded)
+                    "sharing" -> BoardSharingTab(settings)
+                    else -> BoardGeneralTab(settings, loaded)
                 }
             }
         }

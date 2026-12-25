@@ -2,6 +2,7 @@ package works.nessie.chat
 
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.os.SystemClock
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -9,6 +10,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.Composable
@@ -18,6 +20,10 @@ import androidx.compose.runtime.key
 import java.util.Date
 import org.json.JSONObject
 import works.nessie.ui.*
+
+/** A person's own settings have one screen and two addresses, in Admin and in Your settings. */
+internal fun PageSession.showsPersonalSettings(vararg names: String) =
+    names.any { uri.path == "/admin/personal/$it" || uri.path == "/settings/$it" }
 
 /** The route owns the translated screen data and the set of currently available actions. */
 @Composable
@@ -38,9 +44,31 @@ internal fun NativeAdminPage(session: PageSession) {
             }
         }
     }
+    // What the controller last published, read again after each answer: a pull waits for a newer screen.
+    val revision = rememberUpdatedState(snapshot?.optInt("revision") ?: 0)
     NessieScreen(topBar = {
-        NessieTopBar(title, leading = NessieBarLeading.Back { session.emit("back") })
-    }, onRefresh = if (catalog) ({ actions.refresh() }) else null) {
+        PageTopBar(title, leading = NessieBarLeading.Back { session.emit("back") })
+    }, onRefresh = {
+        // The web's pull to refresh reads the page again (`PhoneNavigationLayer`): what the page draws itself,
+        // then what its controller reads, which answers with a newer screen.
+        if (catalog) actions.refresh()
+        if (snapshot != null) {
+            val before = revision.value
+            session.emit("refresh")
+            // A controller that does not answer must not leave the person holding the list.
+            val deadline = SystemClock.elapsedRealtime() + 15_000
+            while (session.active() && revision.value <= before && SystemClock.elapsedRealtime() < deadline) {
+                delay(40)
+            }
+        }
+    }) {
+        // Why access is held, said on Credits and billing, the one place a manager may still open while it is
+        // (`BillingAccessNotice` on the web). What it says comes with the colours.
+        if (session.uri.path?.startsWith("/admin/billing") == true) {
+            val sent = LocalPagePalette.current["billingHold"]
+            val held = remember(session.copy, sent) { BillingNotice.read(session, sent) }
+            if (held != null) NessieNotice(held.body, title = held.title, tone = NessieTone.Warning)
+        }
         if (snapshot == null || screen == null) {
             NessieSpinner()
         } else {
@@ -111,6 +139,10 @@ private class AdminCommands(
         if (command > 0) session.emit("admin", "$revision:$command:$receipt")
     }
 
+    fun colour(command: Int, value: String) {
+        if (command > 0) session.emit("admin", "$revision:$command:$value")
+    }
+
     operator fun invoke(command: Int, clock: Date? = null) {
         if (command <= 0) return
         val source = items.find { it.has("form") && it.optInt("run") == command }
@@ -148,15 +180,19 @@ private fun AdminControl(item: JSONObject, drafts: MutableMap<String, String>, s
     when (item.text("kind")) {
         "row" -> Row(verticalAlignment = Alignment.CenterVertically) {
             val portrait = item.text("portrait")
-            val picture = if (portrait.startsWith("/api/")) {
+            val drawing = item.optJSONObject("drawing")
+            val mark = NessieMarkName.entries.find { it.name.equals(item.text("mark"), ignoreCase = true) }
+            val picture = if (drawing != null) rememberAdminDrawing(drawing) else if (portrait.startsWith("/api/")) {
                 val pictures = remember(send.session) { TranscriptPictures(send.session) }
                 menuPicture(rememberPersonPicture(pictures, listOf(portrait)))
-            } else if (send.session.uri.path in listOf("/admin/personal/appearance", "/admin/organisation")
-                && portrait.length < 200_000 &&
+            } else if ((send.session.showsPersonalSettings("appearance") ||
+                    send.session.uri.path == "/admin/organisation") && portrait.length < 200_000 &&
                 portrait.startsWith("data:image/png;base64,")) menuPicture(portrait) else null
             NessieListRow(
-                label, Modifier.weight(1f), subtitle = detail, meta = item.text("meta").ifEmpty { null },
-                leading = if (item.optBoolean("avatar")) NessieRowLeading.Avatar(label, image = picture) else null,
+                label, Modifier.weight(1f), subtitle = detail.takeUnless { item.has("diff") },
+                meta = item.text("meta").ifEmpty { null },
+                leading = if (mark != null) NessieRowLeading.Mark(mark)
+                else if (item.optBoolean("avatar")) NessieRowLeading.Avatar(label, image = picture) else null,
                 destructive = danger, accessory = if (run > 0) NessieRowAccessory.Chevron else null,
                 titleLines = Int.MAX_VALUE, subtitleLines = Int.MAX_VALUE,
                 onClick = if (run > 0) ({ send(run) }) else null,
@@ -167,8 +203,15 @@ private fun AdminControl(item: JSONObject, drafts: MutableMap<String, String>, s
                 }
             }))
         }
-        "imagePreview" -> if ((send.session.uri.path?.startsWith("/admin/agents/") == true || send.session.uri.path in listOf(
-                "/admin/personal/profile", "/admin/personal/appearance", "/admin/organisation", "/admin/finance"))
+        "imagePreview" -> if (item.has("drawing")) {
+            rememberAdminDrawing(item.obj("drawing"))?.let { picture ->
+                NessiePageMargin {
+                    NessieAvatar(label, image = picture, size = NessieAvatarSize.Xxl, shape = NessieAvatarShape.Tile)
+                }
+            }
+        } else if ((send.session.uri.path?.startsWith("/admin/agents/") == true ||
+                send.session.showsPersonalSettings("profile", "appearance") ||
+                send.session.uri.path in listOf("/admin/organisation", "/admin/finance"))
             && item.text("value").length < 200_000) {
             NessiePageMargin {
                 NessieAvatar(label, image = menuPicture("data:image/png;base64," + item.text("value")),
@@ -210,6 +253,10 @@ private fun AdminControl(item: JSONObject, drafts: MutableMap<String, String>, s
             label, item.optBoolean("checked"), { if (it != item.optBoolean("checked")) send(run) },
             detail = detail, lockedReason = if (run == 0) detail.orEmpty() else null,
         )
+        "colour" -> NessiePageMargin {
+            NessieColorPicker(label, item.text("value"), { send.colour(run, it) },
+                enabled = !item.optBoolean("disabled"))
+        }
         "clock" -> NessiePageMargin {
             val value = item.text("value").toLongOrNull() ?: return@NessiePageMargin
             NessieDateField(label, Date(value), { send(run, it) },
@@ -280,16 +327,12 @@ private fun AdminControl(item: JSONObject, drafts: MutableMap<String, String>, s
                 }
             }
             NessieFormField(label) {
-                NessieCodeBlock(value)
+                if (item.has("diff")) AdminTextDiff(send.session, item.rows("diff")) else NessieCodeBlock(value)
                 NessieButton(item.text(if (copied.value) "copied" else "copy"), {
-                    context.getSystemService(ClipboardManager::class.java)?.let {
-                        val clip = ClipData.newPlainText(label, value)
-                        if (item.optBoolean("sensitive")) {
-                            clip.description.extras = android.os.PersistableBundle().apply {
-                                putBoolean("android.content.extra.IS_SENSITIVE", true)
-                            }
-                        }
-                        it.setPrimaryClip(clip)
+                    if (item.optBoolean("sensitive")) {
+                        copied.value = SecretClipboard.copy(context, value, SecretClipboard.CARRY_SECONDS)
+                    } else context.getSystemService(ClipboardManager::class.java)?.let {
+                        it.setPrimaryClip(ClipData.newPlainText(label, value))
                         copied.value = true
                     }
                 }, variant = NessieButtonVariant.Secondary)
@@ -330,5 +373,9 @@ private fun AdminControl(item: JSONObject, drafts: MutableMap<String, String>, s
             item.optInt("page"), item.has("next"), { send(item.optInt("previous")) },
             { send(item.optInt("next")) }, pageCount = item.optInt("pageCount"),
         )
+    }
+    // A row whose text changed opens to the comparison under it.
+    if (item.text("kind") == "row" && item.has("diff")) {
+        NessiePageMargin { AdminTextDiff(send.session, item.rows("diff")) }
     }
 }

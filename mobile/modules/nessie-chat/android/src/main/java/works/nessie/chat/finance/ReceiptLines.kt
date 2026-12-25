@@ -39,6 +39,8 @@ internal fun ReceiptLineEditor(session: PageSession, access: CashReceiptAccess, 
     val rows = remember {
         mutableStateListOf<ReceiptItem>().apply { addAll(access.row.obj("lines").rows("rows").map { ReceiptItem(it) }) }
     }
+    val start = remember { rows.toList() }
+    FinanceUnsaved(rows.toList() != start)
     for ((index, item) in rows.withIndex()) {
         NessieSection(title = session.line("title")) {
             LineField(session.cashText("description"), item.name) { rows[index] = item.copy(name = it) }

@@ -247,9 +247,9 @@
   "where": {
     "title": "Gdje ga pronaći",
     "items": [
-      "Na računaru otvorite <strong>Clients</strong> da biste vidjeli <strong>Dashboard</strong>. Na iPhoneu dodirnite <strong>Clients</strong> na traci s karticama ili pod <strong>More</strong>, pa izaberite stranicu iz menija. Ako odgovor na Androidu nije potvrđen, ponovo otvorite razgovor i provjerite isporuku prije ponovnog slanja.",
-      "Na Androidu Nessie automatski obnavlja vašu sesiju. Ako se pojavi opcija za ponovni pokušaj, dodirnite je da ponovo učitate stranicu. Ako nema potvrde da je sastanak zakazan, provjerite kalendar prije nego što ponovo pošaljete pozivnice. Veličinu fonta ili prikaza možete promijeniti u postavkama Androida bez zatvaranja nacrta.",
-      "Otvorite <strong>Calendars</strong> odmah iznad <strong>Outbox</strong>. Odjeljak je u početku skupljen i pamti vaš izbor na ovom uređaju. Na Androidu se naziv odabranog kalendara ili računa prikazuje iznad dugmeta za prikaz svih kalendara. Zajednički kalendar prikazuje učesnike. Prikaži sve vraća filter osoba.",
+      "Na računaru otvorite <strong>Clients</strong> da biste vidjeli <strong>Dashboard</strong>. U aplikacijama za telefon dodirnite <strong>Clients</strong> na traci kartica ili pod <strong>More</strong>, a zatim u meniju odaberite stranicu.",
+      "Ako nema potvrde da je sastanak zakazan, provjerite kalendar prije nego što ponovo pošaljete pozivnice.",
+      "Otvorite <strong>Calendars</strong> odmah iznad <strong>Outbox</strong>. Odjeljak je u početku skupljen i pamti vaš izbor na ovom uređaju. Zajednički kalendar prikazuje učesnike.",
       "Meni Klijenti ima <strong>Sanduče</strong> sa <strong>Sve</strong>, <strong>Moje</strong> i <strong>Nedodijeljeno</strong>, zatim jedan red po kanalu pod <strong>Nalozi</strong> i jedan po fazi u sekciji <strong>Životni ciklus</strong>. Vaši lični kanali označeni su sa <strong>Samo vi</strong>, a znak + pored <strong>Sanduče</strong> otvara <strong>Dodaj kanal</strong>.",
       "<strong>Zadaci</strong>, pri vrhu menija, navodi praćenja koja vaš tim treba da obavi.",
       "Postavke za cijeli tim nalaze se pod <strong>Admin</strong> › <strong>Klijenti</strong>: <strong>Kanali</strong>, <strong>Sačuvani odgovori</strong> i <strong>Jezici i prevođenje</strong>."
@@ -260,7 +260,7 @@
     "text": [
       "U životnom ciklusu izlazne pošte odaberite „Još nije poslano“ da vidite poruke koje čekaju pregled, zakazane su ili su vraćene agentu.",
       "U dijelu Klijenti otvorite životni ciklus u odlaznim ili dolaznim porukama. Prikazuju se samo faze s porukama. Nakon potvrde prvog slanja poruka ostaje među odlaznim kao hladan kontakt. Odgovor klijenta premješta cijeli razgovor među dolazne poruke. Tamo možete pripremiti narednu poruku za pregled među odlaznim u trenutnoj fazi.",
-      "Historija ispod nacrta ili poslane poruke sadrži ranije verzije. Ako je agent preradio poruku, ovdje ćete vidjeti i posljednju napomenu o traženim izmjenama. Administratori tima uređuju faze i upute u Administracija › Klijenti › Evidencija klijenata › Prodajni ciklus. Jev koristi te upute za razvrstavanje odnosa s klijentima."
+      "Historija ispod nacrta ili poslane poruke sadrži ranije verzije. Ako je agent preradio poruku, ovdje ćete vidjeti i posljednju napomenu o traženim izmjenama. Administratori tima uređuju faze i upute u Administracija › Klijenti › Evidencija klijenata › Prodajni ciklus. Jev koristi te upute za razvrstavanje odnosa s klijentima. Da sami ispravite fazu, otvorite podatke o klijentu iz razgovora i izaberite drugu fazu pod Prodajni ciklus."
     ]
   },
   "before": {
@@ -289,8 +289,7 @@
     "after": [
       "Poruka koja ne traži odgovor, na primjer zahvala, može se označiti sa <strong>Nije potreban odgovor</strong> iz svog menija, pa razgovor prestaje da se broji kao čekanje.",
       "Prva poruka poslana iz odjeljka <strong>Izlazno sanduče</strong> čeka u odjeljku <strong>Izlazno sanduče</strong> › <strong>Poslano</strong>; kada klijent odgovori, razgovor se pojavljuje u odjeljku <strong>Sanduče</strong>.",
-      "Ako upravljate razgovorom, iz menija poruke možete ponovo pokušati učitati prilog.",
-      "Na Androidu Nessie za svaki tim pamti kako sortirate primljene poruke i koje ste poštanske sandučiće proširili u Kanalima."
+      "Ako upravljate razgovorom, iz menija poruke možete ponovo pokušati učitati prilog."
     ],
     "figure": {
       "alt": "Razgovor na Facebooku u sandučetu Klijenata nakon Preuzmi, s Nastavi automatske odgovore iznad poruka i poljem za odgovor ispod.",
@@ -348,14 +347,14 @@
     "title": "Napišite e-mail",
     "text": [
       "Koristite <strong>Umetni</strong> u <strong>Klijenti</strong> › <strong>Novi e-mail</strong>, nacrt e-maila u <strong>Izlaznom sandučetu</strong>, e-mail otvoren sa <strong>Napiši nacrt uz AI</strong>, ili pri sastavljanju u <strong>Primljenoj pošti</strong> iz povezanog sandučeta.",
-      "U pošti na Androidu otvorite filtere pretrage da pronađete poruke po pošiljaocu, primaocu, predmetu ili datumu. Možete unijeti cijeli predmet s razmacima.",
+      "U aplikacijama za telefon otvorite filtere pretrage u Pošti i pronađite poruke po pošiljaocu, primaocu, predmetu ili datumu. Možete unijeti cijeli predmet s razmacima.",
       "Prevucite poruku na listi da je označite kao pročitanu ili nepročitanu, arhivirate je ili vidite dodatne radnje.",
-      "Na Androidu možete odabrati razgovore na više stranica i primijeniti istu radnju na sve. Ako nemate pristup sandučiću, otvorite njegove postavke u Pošti. Ako radnja uspije samo djelimično, ponovite je samo za razgovore koji su ostali odabrani. Pošta provjerava izvor prije ponovnog otvaranja nacrta. Ako provjera ne uspije, pokušajte ponovo.",
-      "Na Androidu označite tekst u formatiranoj e-poruci pa dodirnite dugme za formatiranje. Dodirnite prilog da pregledate PDF, sliku ili tekst dokumenta iz paketa Office. Na tabletu sa širokim ekranom poruka se otvara pored liste.",
+      "U aplikacijama za telefon možete označiti više niti i odabrati jednu radnju za sve. Ako nemate pristup sandučiću, otvorite njegove postavke u Pošti. Ako radnja uspije samo djelimično, ponovite je samo za razgovore koji su ostali odabrani. Pošta provjerava izvor prije ponovnog otvaranja nacrta. Ako provjera ne uspije, pokušajte ponovo.",
+      "Dodirnite prilog da pregledate PDF, sliku ili tekst dokumenta iz paketa Office. Na tabletu sa širokim ekranom poruka se otvara pored liste.",
       "U prepisci e-poštom otvorite „Više“ da podijelite link u kanalu, pitate agenta ili otvorite tiket u projektu. Odgovarajući prilog možete poslati u Finansije. Provjerite ko će vidjeti sadržaj koji kopirate iz privatnog sandučića."
     ],
     "steps": [
-      "Napišite poruku. Traka s alatima dodaje podebljano, kurziv, naslove, liste, citate i linkove.",
+      "Napišite poruku. Traka s alatima dodaje podebljano, kurziv, naslove, liste, citate i linkove. U aplikacijama za telefon dodirnite <strong>Običan tekst</strong> da pošaljete e-poruku bez formatiranja, tačno onako kako ste je napisali.",
       "Za sliku izaberite <strong>Umetni</strong> › <strong>Slika</strong>, zatim <strong>Ovaj računar</strong> ili <strong>Dokumenti</strong>. Izaberite umetnutu sliku da biste koristili <strong>Dodaj link</strong> ili <strong>Opiši sliku</strong>.",
       "Za video izaberite <strong>Umetni</strong> › <strong>Video</strong>, zatim <strong>Zalijepi link</strong> ili <strong>Dokumenti</strong>. Ako Nessie ne može dobiti kadar, izaberite sliku. Primalac pritišće dugme za reprodukciju na slici da bi otvorio video.",
       "Za dokument izaberite <strong>Umetni</strong> › <strong>Dokument</strong> i izaberite ga iz <strong>Dokumenata</strong>. E-mail prikazuje karticu koju primalac može otvoriti.",

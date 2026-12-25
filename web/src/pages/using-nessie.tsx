@@ -7,6 +7,7 @@ const sections: GuideSection[] = [
   { id: 'search-your-team', key: 'search' },
   { id: 'catch-up-on-alerts', key: 'alerts' },
   { id: 'switch-teams', key: 'teams' },
+  { id: 'phone-apps', key: 'phoneApps' },
   { id: 'find-help', key: 'help' },
 ]
 

@@ -156,7 +156,7 @@ A family team's `data-shell='family'` tokens and shared parts follow [the family
   own. Where a list's rows scroll, the thumb appears on arrival or pointer,
   touch, keyboard and scroll activity, then hides after 1.5 seconds idle, even
   while hovered. The shared menu preserves its gutter and scroll memory across
-  Windows, web and mobile WebViews; fading the thumb never changes the row geometry.
+  Windows and the web; fading the thumb never changes the row geometry.
   Where a list's rows carry a mark, a row with nothing under it draws its mark in the chevron's
   column, centred where a sibling's chevron stands, never after an empty
   one. A row with a mark keeps its chevron at the row's end; a row without one
@@ -973,8 +973,8 @@ URL choices resolve to the page's Help or general Assistant.
 The rail explains what the thing is for, who decides what, how it connects and
 what the status words mean. It never repeats the page: a sentence the page
 already says is not written again in the rail. Its words are the person's,
-never the mechanism's (`skills/ui-design/SKILL.md` § 3). AI models is the
-first page drawn this way (`ModelsHelpRail`); Computers follows.
+never the mechanism's (`skills/ui-design/SKILL.md` § 3). Write them in
+`admin/src/facades/page-help/`, which the rails and the [native apps](help-and-navigation.md) share.
 
 ## Catalogue surfaces
 

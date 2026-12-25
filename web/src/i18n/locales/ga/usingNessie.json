@@ -3,8 +3,7 @@
     "navigation": {
       "title": "Faigh do bhealach thart",
       "text": [
-        "Nuair a osclaíonn tú seoladh Nessie d’fhoirne, tosaíonn tú in <strong>Channels</strong>. Úsáid an nascleanúint ar chlé ar ríomhaire, nó na cluaisíní ag an mbun ar ghuthán, chun bogadh idir réimsí. I mbrabhsálaí gutháin, seiceáil <strong>More</strong> má tá cluaisín as amharc. Nuair a osclaíonn tú an aip Android arís, is féidir leat a roghnú cá háit le dul agus Nessie ag seiceáil an bhfuil tú sínithe isteach. Tapáil cainéal a d’úsáid tú le déanaí. Osclóidh sé a luaithe a dheimhníonn Nessie go bhfuil rochtain agat fós.",
-        "Ar Android, scrollaigh síos sa roghchlár tosaigh chun tuilleadh cainéal a fheiceáil i ngrúpaí móra.",
+        "Nuair a osclaíonn tú seoladh Nessie d’fhoirne, tosaíonn tú in <strong>Channels</strong>. Úsáid an nascleanúint ar chlé ar ríomhaire, nó na cluaisíní ag an mbun ar ghuthán, chun bogadh idir réimsí. I mbrabhsálaí gutháin, seiceáil <strong>More</strong> má tá cluaisín as amharc.",
         "Fill ar <strong>Channels</strong> chun <conversations>comhrá a leanúint</conversations>, oscail <strong>Projects</strong> chun <projects>tionscadal a aimsiú</projects>, nó oscail <strong>Docs</strong> chun <documents>comhad a aimsiú</documents>.",
         "Úsáid <strong>Recent channels</strong> chun filleadh go tapa ar chomhrá ar thug tú cuairt air. Ar ríomhaire, úsáid <strong>Back</strong> agus <strong>Forward</strong> sa bharra barr chun do bhealach roimhe seo a athrianú."
       ]
@@ -47,6 +46,17 @@
       "text": [
         "Cuardaigh <docs>doiciméid Nessie</docs> le haghaidh céimeanna ar thasc. Chun fadhb a thuairisciú nó feabhsúchán a mholadh, oscail roghchlár do chuntais agus roghnaigh <strong>Send feedback</strong>. Ar ghuthán, aimsigh roghchlár an chuntais ag barr <strong>Channels</strong>.",
         "Is féidir leat ceist a chur ar aon ghníomhaire i d’fhocail féin freisin, mar shampla “Conas a chuirim comhghleacaí leis an bhfoireann?”. Aimsíonn sé na céimeanna sna doiciméid seo agus tugann sé nasc chuig an leathanach. Abair “Tabhair ann mé” agus osclóidh sé an leathanach duit."
+      ]
+    },
+    "phoneApps": {
+      "title": "Na haipeanna fóin",
+      "items": [
+        "Tar éis an nuashonraithe go dtí na haipeanna fóin nua, síníonn gach duine isteach uair amháin eile. Síníonn scriosadh agus athshuiteáil aipe amach thú freisin.",
+        "Coinníonn fón amháin suas le sé chuntas; cuir leo agus athraigh iad i roghchlár an chuntais. Nuair a shíníonn tú amach baintear sonraí sábháilte agus fógraí an chuntais sin den fhón.",
+        "Coinníonn na haipeanna cóip de chomhráite, tionscadail, ticéid, doiciméid, táblaí, deaiseanna, liostaí cliant agus Teaghlach, ionas go n-osclaíonn scáileáin láithreach agus go nuashonraítear ansin iad.",
+        "Ní choinníonn siad cóip de leathanaigh riaracháin, Airgeadas, ríomhphost ceangailte, foláirimh, pasfhocail, scáileáin sábháilteachta Teaghlaigh ná torthaí cuardaigh.",
+        "Coinníonn Dev na seisiúin a d’oscail tú. Fanann seisiún T3 Code inléite agus a ríomhaire múchta.",
+        "Tá na leathanaigh chéanna sa Riarachán agus i do Shocruithe is atá san aip ghréasáin; braitheann a bhfeiceann tú ar do ról. Osclaítear naisc chuig leathanaigh Nessie i bhfreagra gníomhaire nó ar chárta san aip. Osclaítear naisc chomhroinnte agus foirmeacha poiblí i mbrabhsálaí."
       ]
     }
   }

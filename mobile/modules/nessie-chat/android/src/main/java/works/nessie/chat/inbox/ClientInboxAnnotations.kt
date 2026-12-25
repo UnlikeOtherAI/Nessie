@@ -19,9 +19,30 @@ internal fun readInboxAnnotations(
     return InboxAnnotationsData(records.value, services.value, suggestions.value)
 }
 
+/** The outreach batch and the Outbox item behind this conversation; silent when there is none or it may not be read. */
+@Composable
+internal fun InboxConversationDoorways(session: PageSession, conversation: String, actions: PageActions) {
+    val batches = clientsQuery("/api/v1/comms/outreach/batches", mapOf("conversationId" to conversation))
+    val outreach = readPageWithPolicy(batches, actions.version, clearOnAccessLoss = true) { session.get(batches) }
+    outreach.value?.rows("rows")?.firstOrNull()?.let { batch ->
+        NessieLink(session.inbox("doorways.sentIn") + " " + batch.text("name"), onClick = {
+            session.open("/comms/outreach/batches/" + segment(batch.id))
+        })
+    }
+    val items = clientsQuery("/api/v1/comms/outbox/items", mapOf("conversationId" to conversation))
+    val outbox = readPageWithPolicy(items, actions.version, clearOnAccessLoss = true) { session.get(items) }
+    val sent = outbox.value?.rows("items")?.firstOrNull() ?: return
+    val request = sent.text("requestTitle")
+    if (request.isEmpty() || sent.obj("sent").text("conversationId") != conversation) return
+    NessieLink(session.inbox("doorway.sentFrom", "request" to request), onClick = {
+        session.open("/comms/outbox/" + segment(sent.id) + "?view=sent")
+    })
+}
+
 @Composable
 internal fun InboxReaderAnnotations(
-    session: PageSession, messageId: String, actions: PageActions, annotations: InboxAnnotationsData,
+    session: PageSession, base: String, messageId: String, actions: PageActions,
+    annotations: InboxAnnotationsData, contact: JSONObject? = null,
 ) {
     annotations.records?.let { data ->
         val flags = data.optJSONArray("flaggedMessageIds")
@@ -29,30 +50,7 @@ internal fun InboxReaderAnnotations(
             PageNote(session.inbox("records.flagged"))
         }
         data.rows("records").filter { it.text("inboundMessageId") == messageId }.forEach { record ->
-            val value = record.obj("value")
-            val proposal = record.obj("proposal")
-            val state = record.text("status")
-            val phase = if (state == "applied") "done" else "proposed"
-            val client = proposal.text("clientLabel").ifEmpty { session.inbox("records.thisClient") }
-            val body = when (value.text("kind")) {
-                "stage" -> session.inbox("records.stage.$phase", "client" to client, "stage" to value.text("stage"))
-                "follow_up" -> session.inbox("records.followUp.$phase", "client" to client, "title" to value.text("title"),
-                    "assignee" to proposal.text("assigneeName"), "date" to value.text("dueDate"))
-                "outcome" -> session.inbox("records.outcome",
-                    "outcome" to session.inbox("records.outcomes." + value.text("outcome")))
-                "notify" -> session.inbox("records.notify",
-                    "reason" to session.inbox("records.notifyReasons." + value.text("reason")))
-                "return_at" -> session.inbox(if (state == "woke") "records.returned" else "records.returnAt",
-                    "time" to session.copy.date(value.text("at")))
-                else -> session.inbox("records.note")
-            }
-            PageNote(body)
-            PageNote(session.inbox("records.status.$state"))
-            val approval = record.text("approvalId")
-            if (state == "awaiting_approval" && record.optBoolean("canDecide") && approval.isNotEmpty() &&
-                (value.text("kind") != "follow_up" || proposal.text("assigneeName").isNotEmpty())) {
-                InboxApprovalButtons(session, approval, "records.approve", actions)
-            }
+            InboxRecordLine(session, record, actions)
         }
     }
     annotations.services?.rows("requests")?.filter { it.text("inboundMessageId") == messageId }?.forEach { request ->
@@ -67,23 +65,7 @@ internal fun InboxReaderAnnotations(
     annotations.suggestions?.rows("suggestions")?.filter {
         it.text("messageId") == messageId && it.text("status") != "cancelled"
     }?.forEach { item ->
-        val name = item.text("displayName")
-        val status = item.text("status")
-        PageNote(when (status) {
-            "created" -> session.inbox("crmSuggestions.added", "name" to name)
-            "unknown" -> session.inbox("crmSuggestions.notConfirmed", "name" to name)
-            else -> name
-        })
-        if (status == "unknown") {
-            val target = when (item.text("kind")) {
-                "business" -> "/comms/businesses"
-                "location" -> "/comms/locations"
-                else -> clientsQuery("/comms/customers", mapOf("view" to "people", "q" to name))
-            }
-            PageButton(session.inbox(if (target.contains("/customers")) "crmSuggestions.findPerson" else "crmSuggestions.openRecords")) {
-                session.open(target)
-            }
-        }
+        InboxSuggestionRow(session, base, item, contact, actions)
     }
 }
 
@@ -106,14 +88,14 @@ internal fun InboxDraftApproval(session: PageSession, base: String, actions: Pag
 }
 
 @Composable
-private fun InboxApprovalButtons(
+internal fun InboxApprovalButtons(
     session: PageSession, id: String, acceptKey: String, actions: PageActions,
-    canApprove: Boolean = true, done: () -> Unit = {},
+    canApprove: Boolean = true, failure: String = "tickets.retry", done: () -> Unit = {},
 ) {
     if (segment(id).isEmpty()) return
     for ((key, resolution) in listOf(acceptKey to "approved", "records.cancel" to "rejected")) {
         PageButton(session.inbox(key), actions.busy == null && (resolution == "rejected" || canApprove)) {
-            actions.submit("approval", session.inbox("tickets.retry")) {
+            actions.submit("approval", session.inbox(failure)) {
                 session.post("/api/v1/workflows/approvals/${segment(id)}/resolve", JSONObject().put("resolution", resolution))
                 done()
                 actions.refresh()

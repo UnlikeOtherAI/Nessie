@@ -30,6 +30,8 @@ private struct DevRepositories: View {
   @State private var query = ""
   @State private var matches: [String] = []
   @State private var failed = false
+  /// The last search answered, and whether GitHub had more matches than it sent.
+  @State private var searched: (query: String, incomplete: Bool)?
   @State private var options: DevCIOptions?
   private var key: String { "dev.ci." + scope }
   private let root = devRoot + "/github-ci"
@@ -37,7 +39,8 @@ private struct DevRepositories: View {
   var body: some View {
     Section {
       NessieTextField(devText("ciPage.searchPlaceholder"), text: $query)
-      if failed { NessieNotice(devText("ciPage.searchError"), tone: .danger) }
+      Text(devText("ciPage.repositoryHint"))
+      search
       if let selected = options {
         ForEach(Array(Set(selected.repositories + matches)).sorted(), id: \.self) { name in
           let chosen = selected.repositories.contains(name)
@@ -64,16 +67,37 @@ private struct DevRepositories: View {
     .onChange(of: options) { _, value in
       if let value { UserDefaults.standard.set(try? JSONEncoder().encode(value), forKey: key) }
     }
-    .task(id: query) {
-      matches = []
-      failed = false
-      guard query.count >= 2 else { return }
-      do {
-        try await Task.sleep(for: .milliseconds(350))
-        let result = try await api.get(root + "/repositories", "POST", ["query": query])
-        if !Task.isCancelled { matches = result["repositories"].items.map(\.text) }
-      } catch { if !Task.isCancelled { failed = true } }
+    .task(id: query) { await find() }
+  }
+
+  private var term: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+  @ViewBuilder private var search: some View {
+    if term.count >= 2 {
+      if failed {
+        NessieNotice(devText("ciPage.searchError"), tone: .danger)
+      } else if let searched, searched.query == term {
+        if matches.isEmpty { NessieNotice(devText("ciPage.noRepositories")) }
+        if searched.incomplete { NessieNotice(devText("ciPage.searchIncomplete")) }
+      } else {
+        ProgressView(devText("ciPage.searching"))
+      }
     }
+  }
+
+  private func find() async {
+    let asked = term
+    matches = []
+    failed = false
+    searched = nil
+    guard asked.count >= 2 else { return }
+    do {
+      try await Task.sleep(for: .milliseconds(300))
+      let result = try await api.get(root + "/repositories", "POST", ["query": asked])
+      guard !Task.isCancelled else { return }
+      matches = result["repositories"].items.map(\.text)
+      searched = (asked, result["incomplete"].yes)
+    } catch { if !Task.isCancelled { failed = true } }
   }
 
   private func report(_ selected: DevCIOptions) -> some View {
@@ -85,13 +109,20 @@ private struct DevRepositories: View {
       try await api.get(address, "POST", ["repositories": selected.repositories,
         "sort": selected.sort, "perRepository": selected.perRepository])
     }, content: { data in
-      if data["incomplete"].yes {
-        NessieNotice(devText("ciPage.incomplete"))
-      } else if data["pullRequests"].items.isEmpty { NessieNotice(devText("ciPage.clear")) }
+      if data["incomplete"].yes { NessieNotice(devText("ciPage.incomplete")) }
+      if data["pullRequests"].items.isEmpty {
+        NessieNotice(devText(data["incomplete"].yes ? "ciPage.unconfirmed" : "ciPage.clear"))
+      }
       ForEach(data["pullRequests"].items, id: \.self) { pull in
         if let url = URL(string: pull["url"].text), url.scheme == "https", url.host == "github.com" {
-          Link(destination: url) { NessieListRow(pull["title"].text, subtitle: pull["repository"].text) }
+          Link(destination: url) {
+            NessieListRow(pull["title"].text, subtitle: pull["repository"].text + " #" + String(pull["number"].count),
+                          meta: devText("ciPage.updated", ["time": DevTime.relative(pull["updatedAt"].text)]))
+          }
         }
+      }
+      if !data["checkedAt"].text.isEmpty {
+        Text(devText("dashboard.ciChecked", ["time": DevTime.relative(data["checkedAt"].text)]))
       }
     })
   }
@@ -101,133 +132,4 @@ private struct DevCIOptions: Codable, Equatable {
   var repositories: [String] = []
   var sort = "newest"
   var perRepository = 3
-}
-
-struct DevModels: View {
-  let api: ChatAPI
-  @State private var revision = 0
-  @State private var draft: ChatValue?
-  @State private var saving = false
-  @State private var reset = false
-  @State private var failed = false
-  private let path = devRoot + "/model-preferences"
-
-  var body: some View {
-    List {
-      DevRead(api: api, path: path, loadingKey: "work.loading", errorKey: "modelPreferences.loadError",
-              revision: revision, every: { _ in nil }, content: { data in
-        let current = draft ?? data
-        let rows = current["rows"].items
-        let editable = data["canEdit"].yes && !saving
-        if failed { NessieNotice(devText("modelPreferences.loadError"), tone: .danger) }
-        ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
-          Section {
-            if editable {
-              DevModelFields(row: row, models: data["availableModels"].items) { replacement in
-                var next = rows
-                next[index] = replacement
-                change(current, next)
-              }
-              Menu(devText("modelPreferences.actions.rowMenu")) {
-                if index > 0 {
-                  Button(devText("modelPreferences.reorder.up", ["index": String(index + 1)])) {
-                    var next = rows
-                    next.swapAt(index, index - 1)
-                    change(current, next)
-                  }
-                }
-                Button(devText("modelPreferences.actions.delete"), role: .destructive) {
-                  change(current, rows.filter { $0.id != row.id })
-                }
-              }
-            } else {
-              NessieListRow(row["modelSlug"].text, subtitle: devDetails(devWorkType(row), row["notes"].text),
-                            meta: row["effort"].text)
-            }
-          }
-        }
-        if editable {
-          NessieButton(devText("modelPreferences.actions.addRow")) {
-            change(current, rows + [.object([
-              "id": .string(UUID().uuidString), "modelSlug": .string(""), "workTypeCustom": .string(""),
-              "presetKey": .null, "presetVersion": .null, "editedFromDefault": .flag(false), "workTypeKey": .null,
-              "effort": .null, "maxEffort": .null, "notes": .string("")
-            ])])
-          }
-          if draft != nil {
-            NessieButton(devText("common.save")) { save(current) }
-            NessieButton(devText("common.cancel")) { draft = nil; failed = false }
-          }
-          NessieButton(devText("modelPreferences.actions.resetDefaults")) { reset = true }
-            .confirmationDialog(devText("modelPreferences.actions.resetDefaults"), isPresented: $reset) {
-              Button(devText("modelPreferences.actions.resetDefaults"), role: .destructive) {
-                save(current, reset: true)
-              }
-            }
-        }
-        if draft == nil { Section(devText("modelPreferences.preview.title")) { Text(data["compiled"]["prompt"].text) } }
-      })
-    }.navigationTitle(devText("modelPreferences.title")).refreshable { revision += 1 }
-  }
-
-  private func change(_ data: ChatValue, _ rows: [ChatValue]) { draft = data.devReplacing(["rows": .array(rows)]) }
-
-  private func save(_ value: ChatValue, reset: Bool = false) {
-    guard !saving else { return }
-    var body: [String: Any] = ["expectedRevision": value["revision"].count]
-    if reset { body["resetToDefaults"] = ["removeCustomRows": false] } else { body["rows"] = value["rows"].devJSON }
-    saving = true
-    Task {
-      defer { saving = false }
-      do {
-        try await api.get(path, "PUT", body)
-        draft = nil
-        failed = false
-        revision += 1
-      } catch { failed = true }
-    }
-  }
-}
-
-private func devWorkType(_ row: ChatValue) -> String {
-  row["workTypeKey"] == .null ? row["workTypeCustom"].text
-      : devWord("modelPreferences.workTypes", row["workTypeKey"].text)
-}
-
-private struct DevModelFields: View {
-  let row: ChatValue
-  let models: [ChatValue]
-  let change: (ChatValue) -> Void
-
-  private func field(_ name: String) -> Binding<String> {
-    Binding(get: { name == "workTypeCustom" ? devWorkType(row) : row[name].text }, set: { value in
-      var fields: [String: ChatValue] = [name: .string(value)]
-      if name == "workTypeCustom" { fields["workTypeKey"] = .null }
-      if name == "modelSlug" { fields["effort"] = .null; fields["maxEffort"] = .null }
-      if value.isEmpty && ["effort", "maxEffort"].contains(name) { fields[name] = .null }
-      if row["presetKey"] != .null { fields["editedFromDefault"] = .flag(true) }
-      change(row.devReplacing(fields))
-    })
-  }
-
-  var body: some View {
-    let slug = row["modelSlug"].text
-    let efforts = models.first { $0["slug"].text == slug }?["efforts"].items ?? []
-    Picker(devText("modelPreferences.columns.model"), selection: field("modelSlug")) {
-      ForEach(Array(Set(models.map { $0["slug"].text } + [slug])).sorted(), id: \.self) {
-        Text($0.isEmpty ? devText("newSession.chooseModel") : $0).tag($0)
-      }
-    }
-    NessieTextField(devText("modelPreferences.columns.workType"), text: field("workTypeCustom"))
-    NessieTextField(devText("modelPreferences.columns.notes"), text: field("notes"))
-    if !efforts.isEmpty {
-      ForEach(["effort", "maxEffort"], id: \.self) { key in
-        Picker(devText(key == "effort" ? "modelPreferences.columns.effort" : "modelPreferences.effort.upTo"),
-               selection: field(key)) {
-          Text(devText("modelPreferences.effort.modelDefault")).tag("")
-          ForEach(efforts, id: \.self) { Text($0.text).tag($0.text) }
-        }
-      }
-    }
-  }
 }

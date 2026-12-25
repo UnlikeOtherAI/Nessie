@@ -70,12 +70,12 @@ private fun ClientEmailTracking(session: PageSession, actions: PageActions) {
     fun text(key: String) = session.clientSettings("commsOutbox.tracking.$key")
     ClientsRead(session, read, actions, session.records("fields.loadFailed")) { settings ->
         val canManage = settings.optBoolean("canManage")
-        NessieSwitchRow(text("label"), settings.optBoolean("enabled"), { enabled ->
+        ClientsSwitchRow(text("label"), settings.optBoolean("enabled"), { enabled ->
             if (canManage) actions.submit("tracking", session.records("fields.loadFailed")) {
                 session.clientsWrite(path, "PATCH", clientsBody("enabled" to enabled))
                 actions.refresh()
             }
-        }, isBusy = actions.busy != null, lockedReason = if (canManage) null else text("adminOnly"))
+        }, actions.error, isBusy = actions.busy != null, lockedReason = if (canManage) null else text("adminOnly"))
         PageNote(text("policy"))
     }
 }
@@ -168,7 +168,7 @@ private fun ClientTranslationSettings(session: PageSession, actions: PageActions
                 if (model.isEmpty() || team.loading || team.failed) return
                 writeTeam(clientsBody("expectedRevision" to data.optInt("revision"), "enabled" to enabled, "modelTier" to model))
             }
-            NessieSwitchRow(text("aiTranslation"), data.optBoolean("enabled"), { save(it, tier) },
+            ClientsSwitchRow(text("aiTranslation"), data.optBoolean("enabled"), { save(it, tier) }, actions.error,
                 isBusy = actions.busy != null, lockedReason = if (tier.isEmpty()) text("chooseLevelFirst") else null)
             val offers = data.rows("availableTiers")
             if (offers.isEmpty()) PageNote(text("noLevels"))

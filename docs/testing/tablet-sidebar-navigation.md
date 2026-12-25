@@ -1,15 +1,14 @@
 # Tablet sidebar navigation verification
 
-This page covers tablets that show the page's own rail and list column: Android
-tablets, and an iPad build without its own columns. An iPad preview build that
-advertises `nativeStack` draws the sections, the list and the bar itself; see
-[the native stack](../navigation/native-stack.md#ipad).
+This page covers tablets that show the page's own rail and list column: apps
+installed before the app core. The current apps draw the sections, the list and
+the bar themselves; see [the native stack](../navigation/native-stack.md#ipad).
+The native checks at the end cover those.
 
 Tablet sidebar navigation: `pnpm --filter @nessie/admin test:e2e:tablet-sidebar`
 checks the production router with a tablet/phone native bridge, section changes,
 portrait/landscape/narrow windows and keyboard-height resizing. Native shell
-metadata is covered by `@nessie/mobile#test`; compile the mobile TypeScript
-and run native device checks when the wrapper changes.
+metadata of those older builds is a fixture in `admin/test/support/installed-shell.ts`.
 
 The admin unit suite (`@nessie/admin#test` through Turbo) also pins native shell
 bar publication and creation controls to phone/legacy wrappers, excluding
@@ -39,29 +38,23 @@ the account footer's extra gap. Check portrait and landscape, tap the plus and
 confirm the Create menu fits on screen. Browser and older wrapper account
 footers retain their spacing; phone tab layouts do not use this rail.
 
-For native runtime verification, `mobile/test/tablet-native/server.mjs` serves
-the same HTTP fixtures to the actual WebView on LAN port 6517. Set
-`TABLET_NATIVE_ADMIN_DIST` to a production-format admin bundle, or use the
-worktree Vite server at `TABLET_NATIVE_VITE_URL` (default port 6515). This
-fixture uses a synthetic account and must never be published. Its diagnostic
-endpoint reports only fixture page state and request paths.
+The installed app is checked against `mobile/test/tablet-native/server.mjs`, which
+answers the app's own sign-in and holds one synthetic person. Never publish it.
+[Journeys on the installed app](../../mobile/test/tablet-native/README.md) says how
+to start it, build the app and run the XCTest journeys. Older builds that load the
+page need a full development server instead.
 
-Build the mobile JavaScript bundle with `EXPO_PUBLIC_ADMIN_URL` pointing at
-the fixture; reset Metro cache when changing this value and verify the built
-URL before installation. A compatible existing native simulator container can
-run that bundle when no native module inputs changed; record its provenance
-separately from the JavaScript revision. This is a test candidate, never a
-redistributable signed release.
+A compatible existing simulator container can run a new JavaScript bundle when no
+native input changed; record its provenance separately from the JavaScript
+revision. This is a test candidate, never a redistributable signed release.
 
-`node mobile/test/tablet-native/create-ios-project.mjs <output>` generates a
-standalone XCTest UI runner for the installed `com.unlikeotherai.nessie` app.
-Run `testTabletUserMenu` on an existing iPad simulator and `testPhoneTabs` on
-an existing iPhone simulator. It checks the single top-right native menu,
-Sign out, dismissal and retained phone tabs. Run `testTabletLandscapeMenu`
-separately; it requires the app frame to become landscape, so a simulator
-that ignores rotation cannot produce a false pass or mislabeled screenshot. Use
-`testCaptureBase` only to record matching base screenshots. Keep all of these
-UI checks local; none belong in CI.
+Run `testTabletUserMenu` and `testTabletSignOut` on an existing iPad simulator and
+`testPhoneTabs` on an existing iPhone simulator. They check the single account
+control over the list column, its sheet with Sign out, the way back to the sign-in
+screen and the phone's tabs. Run `testTabletLandscapeMenu` separately; it requires
+the app frame to become landscape, so a simulator that ignores rotation cannot
+produce a false pass or a mislabeled screenshot. Keep all of these UI checks
+local; none belong in CI.
 
 On iPhone Duo with iOS 27.1 or later, the main UIKit scene uses hinge updates
 to admit landscape while the inner display is in use. On an existing Duo in

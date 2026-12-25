@@ -5,7 +5,8 @@
 Use the public `createGesture` API from `@ionic/core` 9.0.5 for the shared
 phone stack's edge Back. Keep Nessie's surface registry, retained screens,
 route controller, Back resolver and Web Animations motion driver as the single
-navigation framework. Both the iOS and Android WebViews run this code; Android
+navigation framework. At the time both phone apps ran this code in a page; they
+now draw every screen natively ([the native stack](native-stack.md)). Android
 hardware Back continues through the same resolver and paired screen motion.
 
 This adopts a maintained gesture engine, not Ionic's complete router or visual

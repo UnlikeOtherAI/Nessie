@@ -3,8 +3,7 @@
     "navigation": {
       "title": "Snađite se u aplikaciji",
       "text": [
-        "Kada otvorite adresu Nessie svog tima, počinjete u odeljku <strong>Kanali</strong>. Na računaru se za kretanje između područja koristite navigacijom levo, a na telefonu karticama pri dnu. U pregledaču telefona proverite <strong>Više</strong> ako kartica nije vidljiva. Kada ponovo otvorite aplikaciju za Android, možete izabrati kuda želite da idete dok Nessie proverava da li ste prijavljeni. Додирните недавно коришћени канал. Отвориће се кад Nessie потврди да и даље имате приступ.",
-        "На Android-у померите почетни мени надоле да бисте видели још канала у великим групама.",
+        "Kada otvorite adresu Nessie svog tima, počinjete u odeljku <strong>Kanali</strong>. Na računaru se za kretanje između područja koristite navigacijom levo, a na telefonu karticama pri dnu. U pregledaču telefona proverite <strong>Više</strong> ako kartica nije vidljiva.",
         "Vratite se u <strong>Kanale</strong> da biste <conversations>nastavili razgovor</conversations>, otvorite <strong>Projekte</strong> da biste <projects>pronašli projekat</projects> ili otvorite <strong>Dokumente</strong> da biste <documents>pronašli datoteku</documents>.",
         "Koristite <strong>Nedavne kanale</strong> za povratak u razgovor koji ste posetili. Na računaru koristite <strong>Nazad</strong> i <strong>Napred</strong> u gornjoj traci da biste pratili kojim ste se putem kretali."
       ]
@@ -47,6 +46,17 @@
       "text": [
         "U <docs>Nessie dokumentima</docs> potražite uputstva za zadatak. Da biste prijavili problem ili predložili poboljšanje, otvorite meni naloga i izaberite <strong>Pošalji povratne informacije</strong>. Na telefonu meni naloga pronađite pri vrhu odeljka <strong>Kanali</strong>.",
         "Možete i da pitate bilo kog agenta svojim rečima, na primer „Kako da dodam kolegu?“. On pronalazi korake u ovoj dokumentaciji i daje link do stranice. Recite „Odvedi me tamo“ i otvoriće vam stranicu."
+      ]
+    },
+    "phoneApps": {
+      "title": "Апликације за телефон",
+      "items": [
+        "После ажурирања на нове апликације за телефон сви се још једном пријављују. Брисање и поновна инсталација апликације такође вас одјављује.",
+        "Један телефон прима до шест налога; додајете их и мењате у менију налога. Одјавом се са телефона уклањају сачувани подаци и обавештења тог налога.",
+        "Апликације чувају копију разговора, пројеката, тикета, докумената, табела, контролних табли, листа клијената и Породице, па се екрани отварају одмах, а затим се освежавају.",
+        "Не чувају копије администраторских страница, Финансија, повезане поште, упозорења, лозинки, безбедносних екрана Породице ни резултата претраге.",
+        "Dev чува сесије које сте отворили. T3 Code сесија може да се чита и када је њен рачунар искључен.",
+        "Администрација и Ваша подешавања имају исте странице као веб-апликација; шта видите зависи од ваше улоге. Линкови ка страницама у апликацији Nessie из одговора агента или са картице отварају се у апликацији. Дељени линкови и јавни обрасци отварају се у прегледачу."
       ]
     }
   }

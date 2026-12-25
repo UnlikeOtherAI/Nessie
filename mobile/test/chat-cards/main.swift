@@ -76,7 +76,7 @@ precondition(plan(message(metadata: [:])).components.isEmpty)
 let started = obj(["schemaVersion": .number(1), "workId": str(otherID), "taskId": str(messageID)])
 let acknowledgement = ["ticketWorkStarted": started]
 let graphlessStarted = plan(message(metadata: acknowledgement))
-precondition(graphlessStarted.components == ["TicketWorkStarted"] && !graphlessStarted.hasWebHandoff)
+precondition(graphlessStarted.components == ["TicketWorkStarted"])
 precondition(plan(message(metadata: acknowledgement, wire: surface(["TicketWorkStarted"]))) == graphlessStarted)
 precondition(plan(message(role: "user", metadata: acknowledgement)).components.isEmpty)
 precondition(plan(message(metadata: ["ticketWorkStarted": obj([

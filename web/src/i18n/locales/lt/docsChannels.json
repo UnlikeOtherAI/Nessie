@@ -50,12 +50,12 @@
       "Skiltyje <strong>Prieš jiems rašant</strong> nuspręskite, ar prašyti vardo ir el. pašto, ir ar lankytojai turi sutikti su jūsų sąlygomis.",
       "Skiltyje <strong>Kas atsako</strong> pridėkite žmones, kurie atsako, pasirinkite agentą, kuris atsako lankytojams, ir skiltyje <strong>Atsako iš šių aplankų</strong> — Dokumentų aplankus, iš kurių jis gali atsakyti. Ten nustatomos ir agento instrukcijos šiam pokalbiui. Be aplanko visi pokalbiai eina jūsų komandai.",
       "Skiltyje <strong>Saugokite</strong> pridėkite savo svetainę skiltyje <strong>Leidžiamos svetainės</strong> ir nustatykite, ties keliais automatiniais atsakymais per dieną pranešti pokalbių valdytojams. Agentas atsakinėja toliau.",
-      "Skiltyje <strong>Įdėkite į savo svetainę</strong> paspauskite <strong>Kopijuoti kodą</strong> ir įklijuokite eilutę į savo svetainę, prieš uždarantį body žymą. „Android“ įrenginyje pasidalykite diegimo kodu su svetainės kūrėju."
+      "Skiltyje <strong>Įdėkite į savo svetainę</strong> paspauskite <strong>Kopijuoti kodą</strong> ir įklijuokite eilutę į savo svetainę, prieš uždarantį body žymą."
     ],
     "after": [
       "Puslapis rodo <strong>Veikia …</strong>, kai burbulas įkeliamas jūsų svetainėje. Žinutės atkeliauja į Klientų gautuosius.",
       "Skiltyje <strong>Show on</strong> pasirinkite telefoną, planšetę ir (arba) kompiuterį. Iš pradžių pažymėti visi trys; panaikinkite visas žymas, kad paslėptumėte pokalbį visur. Lemiamas naršyklės plotis: telefonas iki 768 px, planšetė 768–1023 px, kompiuteris nuo 1024 px. Išvaizdos peržiūra lieka matoma.",
-      "„iPhone“ įrenginyje pakeitę tekstą palieskite <strong>Save</strong>. Žiniatinklio programoje pakeitimai išsaugomi automatiškai. Pokalbį vėliau galima pakeisti atidarius jį skiltyje <strong>Kanalai</strong> arba gautuosiuose, kai ten rodomas tik šis pokalbis, paspaudus <strong>Kanalo nustatymai</strong>.",
+      "Pokalbį vėliau galima pakeisti atidarius jį skiltyje <strong>Kanalai</strong> arba gautuosiuose, kai ten rodomas tik šis pokalbis, paspaudus <strong>Kanalo nustatymai</strong>.",
       "Norėdami pašalinti burbulą iš savo svetainės, skiltyje <strong>Įdėkite į savo svetainę</strong> išjunkite <strong>Rodyti jūsų svetainėje</strong>. Jis išnyks per kelias minutes, o pokalbiai liks gautuosiuose.",
       "Kol jokiam agentui nepavesta atsakyti lankytojams, puslapio būsena rodo <strong>Joks agentas dar neatsako lankytojams</strong>, o kiekvieną pokalbį gautuosiuose atsako jūsų komanda."
     ],
@@ -132,7 +132,7 @@
       "Jei Nessie rodo <strong>Baigiama sąranka</strong>, spauskite <strong>Bandyti dar kartą</strong>. Atsakymai išjungti, kol Meta nepatvirtins numerio.",
       "Meta prisijungimas galioja 15 minučių. Po to prisijunkite prie Meta iš naujo.",
       "Galite atsakyti per 24 valandas nuo paskutinės kliento žinutės, tekstu iki 4 096 simbolių. Po to jūsų juodraštis lieka atsakymo lauke, bet <strong>Siųsti</strong> išjungtas, kol klientas nerašys dar kartą.",
-      "Klientų siunčiamos nuotraukos, balso žinutės, vaizdo įrašai ir failai saugomi kartu su jų žinute. Atsakymai – tik tekstiniai.",
+      "Klientų siunčiamos nuotraukos, balso žinutės, vaizdo įrašai ir failai saugomi kartu su jų žinute. Balso žinutės ir vaizdo įrašai leidžiami ten pat, o telefono programėlėse galite keisti greitį. Atsakymai – tik tekstiniai.",
       "Nessie niekada nesiunčia atsakymo du kartus. Jei WhatsApp nepatvirtina, kad atsakymas gautas, žinutėje rodoma <strong>Pristatymas nepatvirtintas</strong>.",
       "Agentai veikia tik su WhatsApp numeriu, prijungtu kaip <strong>Komanda</strong>."
     ]
@@ -178,7 +178,7 @@
     "steps": [
       "Atidarykite kanalo puslapį ir raskite agentą skiltyje <strong>Agentai</strong>. Svetainės pokalbyje jis yra žingsnyje <strong>Kas atsako</strong>.",
       "Suteikite jam <strong>Juodraščiai patvirtinimui</strong> arba <strong>Atsako automatiškai</strong>, o el. pašte — <strong>Juodraštis</strong>. Laukelis atsiranda po vaidmeniu.",
-      "„iPhone“ įrenginyje pakeitę tekstą palieskite <strong>Save</strong>. Žiniatinklio programoje pakeitimai išsaugomi automatiškai."
+      "Telefono programėlėse pakeitę tekstą bakstelėkite <strong>Save</strong>. Žiniatinklio programoje pakeitimai išsaugomi automatiškai."
     ],
     "after": [
       "Agentas jas gauna kaskart, kai į šį kanalą ateina kliento žinutė, atskirai nuo to, ką parašė klientas. Niekur kitur jos iki jo nepasiekia.",

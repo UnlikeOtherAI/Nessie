@@ -8,6 +8,7 @@ import { formErrorMessage, toFormErrors } from '../../../facades/forms/form-erro
 import type { UserStatusRecord } from '../../../lib/api-client'
 import type { AdminItem, AdminPublisher, AdminSheet } from '../../../lib/native-admin-presentation'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
+import { usePersonalSettingsPath } from '../../../navigation/usePersonalSettingsPath'
 import { AdminContent, useAdminList } from './AdminContent'
 import { useStatusPlans } from './useStatusPlans'
 
@@ -27,6 +28,7 @@ function StatusEditor({ status, publish }: AdminPublisher & { status: UserStatus
   const { t } = useTranslation('settings')
   const { t: common } = useTranslation('common')
   const open = useOpenRoute()
+  const settingsPath = usePersonalSettingsPath()
   const active = useActivateStatus()
   const clear = useClearActiveStatus()
   const update = useUpdateStatus()
@@ -92,7 +94,7 @@ function StatusEditor({ status, publish }: AdminPublisher & { status: UserStatus
       { id: 'confirm', kind: 'button', danger: true, primary: true, disabled: remove.isPending,
         label: t(remove.isPending ? 'statuses.deleting' : 'statuses.deleteStatus'),
         run: () => remove.mutate(status.id, {
-          onSuccess: () => void open('/admin/personal/status', { replace: true }),
+          onSuccess: () => void open(settingsPath('/settings/status'), { replace: true }),
         }) },
     ] }
     if (remove.error) sheet.items.unshift({ id: 'error', kind: 'notice', tone: 'danger',

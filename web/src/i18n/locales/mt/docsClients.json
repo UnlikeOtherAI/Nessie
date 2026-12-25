@@ -247,9 +247,9 @@
   "where": {
     "title": "Fejn issibha",
     "items": [
-      "Fuq kompjuter, iftaħ <strong>Clients</strong> biex tara <strong>Dashboard</strong>. Fuq iPhone, agħfas <strong>Clients</strong> fil-barra tat-tabs jew taħt <strong>More</strong>, imbagħad agħżel paġna mill-menu. Jekk tweġiba fuq Android għadha mhix ikkonfermata, erġa’ iftaħ il-konverżazzjoni u ċċekkja l-kunsinna qabel terġa’ tibgħatha.",
-      "Fuq Android, Nessie iġedded is-sessjoni tiegħek awtomatikament. Jekk tara l-għażla li terġa’ tipprova, agħfas fuqha biex terġa’ ttella’ l-paġna. Jekk ma tirċevix konferma li nħolqot il-laqgħa, iċċekkja l-kalendarju tiegħek qabel terġa’ tibgħat l-istediniet. Tista’ tibdel id-daqs tat-tipa jew tal-elementi fuq l-iskrin fis-settings ta’ Android mingħajr ma tagħlaq l-abbozz.",
-      "Iftaħ <strong>Calendars</strong> eżatt fuq <strong>Outbox</strong>. It-taqsima tibda magħluqa u tiftakar l-għażla tiegħek fuq dan l-apparat. Fuq Android, l-isem tal-kalendarju jew tal-kont magħżul jidher fuq il-buttuna li turi l-kalendarji kollha. Il-kalendarju kondiviż juri l-parteċipanti. Uri kollox jerġa’ japplika l-filtru tan-nies.",
+      "Fuq kompjuter, iftaħ <strong>Clients</strong> biex tara <strong>Dashboard</strong>. Fl-apps tal-mowbajl, agħfas <strong>Clients</strong> fil-bar tat-tabs jew taħt <strong>More</strong>, imbagħad agħżel paġna mill-menu.",
+      "Jekk ma tirċevix konferma li nħolqot il-laqgħa, iċċekkja l-kalendarju tiegħek qabel terġa’ tibgħat l-istediniet.",
+      "Iftaħ <strong>Calendars</strong> eżatt fuq <strong>Outbox</strong>. It-taqsima tibda magħluqa u tiftakar l-għażla tiegħek fuq dan l-apparat. Il-kalendarju kondiviż juri l-parteċipanti.",
       "Il-menu tal-Clients għandu <strong>Inbox</strong> b’<strong>Kollha</strong>, <strong>Tiegħi</strong> u <strong>Mhux assenjat</strong>, imbagħad ringiela għal kull kanal taħt <strong>Kontijiet</strong> u waħda għal kull stadju taħt <strong>Ċiklu tal-ħajja</strong>. Il-kanali personali tiegħek huma mmarkati <strong>Tiegħi biss</strong>, u l-+ ħdejn <strong>Inbox</strong> jiftaħ <strong>Żid kanal</strong>.",
       "<strong>Kompiti</strong>, fuq nett tal-menu, jelenka l-follow-ups li t-tim tiegħek għandu jagħmel.",
       "L-issettjar għat-tim kollu jinsab taħt <strong>Amministrazzjoni</strong> › <strong>Clients</strong>: <strong>Kanali</strong>, <strong>Tweġibiet imsejvin</strong> u <strong>Lingwi u traduzzjoni</strong>."
@@ -260,7 +260,7 @@
     "text": [
       "Fiċ-Ċiklu tal-ħajja tal-Kaxxa tal-Ħruġ, agħżel “Għadhom ma ntbagħtux” biex tara l-messaġġi li qed jistennew reviżjoni, huma skedati jew intbagħtu lura lill-aġent.",
       "Taħt Klijenti, iftaħ iċ-ċiklu tal-ħajja fil-kaxxa tal-ħruġ jew tad-dħul. Jidhru biss l-istadji li fihom messaġġi. Wara l-ewwel konferma li l-messaġġ intbagħat, jibqa’ fil-kaxxa tal-ħruġ bħala kuntatt kiesaħ. Meta jwieġeb il-klijent, il-konverżazzjoni kollha tmur fil-kaxxa tad-dħul. Hemm tista’ tħejji messaġġ ieħor biex tirrevedih fil-kaxxa tal-ħruġ fl-istadju attwali.",
-      "Il-verżjonijiet preċedenti jinsabu fl-istorja tar-reviżjonijiet taħt l-abbozz jew il-messaġġ mibgħut. Jekk l-aġent reġa’ kiteb il-messaġġ, hawn tara wkoll l-aħħar nota bil-bidliet mitluba. L-amministraturi tat-tim ibiddlu l-istadji u l-istruzzjonijiet taħt Amministrazzjoni › Klijenti › Rekords tal-klijenti › Ċiklu tal-bejgħ. Jev juża dawn l-istruzzjonijiet biex jikklassifika r-relazzjonijiet."
+      "Il-verżjonijiet preċedenti jinsabu fl-istorja tar-reviżjonijiet taħt l-abbozz jew il-messaġġ mibgħut. Jekk l-aġent reġa’ kiteb il-messaġġ, hawn tara wkoll l-aħħar nota bil-bidliet mitluba. L-amministraturi tat-tim ibiddlu l-istadji u l-istruzzjonijiet taħt Amministrazzjoni › Klijenti › Rekords tal-klijenti › Ċiklu tal-bejgħ. Jev juża dawn l-istruzzjonijiet biex jikklassifika r-relazzjonijiet. Biex tikkoreġi stadju int stess, iftaħ id-dettalji tal-klijent mill-konversazzjoni u agħżel ieħor taħt Ċiklu tal-bejgħ."
     ]
   },
   "before": {
@@ -289,8 +289,7 @@
     "after": [
       "Messaġġ li ma jeħtieġx tweġiba, bħal ringrazzjament, jista’ jiġi mmarkat <strong>Ma teħtieġx tweġiba</strong> mill-menu tiegħu, sabiex il-konversazzjoni ma tibqax tgħodd bħala li qed tistenna.",
       "L-ewwel messaġġ mibgħut mill-<strong>Outbox</strong> jistenna taħt <strong>Outbox</strong> › <strong>Mibgħut</strong>; hekk kif il-klijent iwieġeb, il-konverżazzjoni tidher fl-<strong>Inbox</strong>.",
-      "Jekk tmexxi l-konverżazzjoni u l-anness ma jitgħabbiex, erġa’ pprova mill-menu tal-messaġġ.",
-      "Fuq Android, Nessie jiftakar għal kull tim kif issortjajt il-messaġġi li rċevejt u liema kaxxi tal-posta espandejt f’Kanali."
+      "Jekk tmexxi l-konverżazzjoni u l-anness ma jitgħabbiex, erġa’ pprova mill-menu tal-messaġġ."
     ],
     "figure": {
       "alt": "Konversazzjoni fuq Facebook fl-inbox tal-Clients wara Ħu l-kontroll, b’Erġa’ tibda t-tweġibiet awtomatiċi fuq il-messaġġi u l-kaxxa tat-tweġiba taħtha.",
@@ -348,14 +347,14 @@
     "title": "Ikteb email",
     "text": [
       "Uża <strong>Daħħal</strong> f’<strong>Clients</strong> › <strong>Email ġdida</strong>, abbozz ta’ email fl-<strong>Outbox</strong>, email miftuħa b’<strong>Abbozza bl-IA</strong>, jew meta tikteb fil-<strong>Kaxxa tad-dħul</strong> minn kont imqabbad.",
-      "Fil-posta fuq Android, iftaħ il-filtri tat-tiftix biex issib messaġġi skont il-mittent, ir-riċevitur, is-suġġett jew id-data. Tista’ ddaħħal is-suġġett kollu bl-ispazji.",
+      "Fl-apps tal-mowbajl, iftaħ il-filtri tat-tiftix fil-Posta biex issib messaġġi skont min bagħat, min irċieva, is-suġġett jew id-data. Tista’ ddaħħal is-suġġett kollu bl-ispazji.",
       "Għaddi subgħajk fuq email fil-lista biex timmarkaha bħala moqrija jew mhux moqrija, tpoġġiha fl-arkivju jew tara aktar azzjonijiet.",
-      "Fuq Android, agħżel konversazzjonijiet minn diversi paġni u applika azzjoni waħda għalihom kollha. Jekk titlef l-aċċess għal kaxxa tal-posta, iftaħ is-settings tagħha mill-Posta. Jekk l-azzjoni tirnexxi biss parzjalment, erġa’ pprova biss għall-konverżazzjonijiet li jkunu għadhom magħżula. Il-posta tivverifika s-sors qabel terġa’ tiftaħ abbozz. Jekk il-verifika tfalli, erġa’ pprova.",
-      "Fuq Android, agħżel test f’email ifformattjata u miss buttuna tal-ifformattjar. Miss fajl mehmuż biex tara PDF, stampa jew it-test ta’ dokument tal-Office. Fuq tablet bi skrin wiesa’, il-messaġġ jinfetaħ ħdejn il-lista.",
+      "Fl-apps tal-mowbajl tista’ tagħżel diversi konversazzjonijiet u azzjoni waħda għalihom kollha. Jekk titlef l-aċċess għal kaxxa tal-posta, iftaħ is-settings tagħha mill-Posta. Jekk l-azzjoni tirnexxi biss parzjalment, erġa’ pprova biss għall-konverżazzjonijiet li jkunu għadhom magħżula. Il-posta tivverifika s-sors qabel terġa’ tiftaħ abbozz. Jekk il-verifika tfalli, erġa’ pprova.",
+      "Miss fajl mehmuż biex tara PDF, stampa jew it-test ta’ dokument tal-Office. Fuq tablet bi skrin wiesa’, il-messaġġ jinfetaħ ħdejn il-lista.",
       "F’konversazzjoni bl-email, iftaħ Aktar biex taqsam link f’kanal, tistaqsi lil aġent jew toħloq biljett ta’ proġett. Tista’ wkoll tibgħat fajl mehmuż adattat lill-Finanzi. Iċċekkja min jista’ jara dak li tikkopja mill-kaxxa tal-posta privata tiegħek."
     ],
     "steps": [
-      "Ikteb il-messaġġ. Il-barra tal-għodod iżżid tipa grassa, korsiv, intestaturi, listi, kwotazzjonijiet u links.",
+      "Ikteb il-messaġġ. Il-barra tal-għodod iżżid tipa grassa, korsiv, intestaturi, listi, kwotazzjonijiet u links. Fl-apps tal-mowbajl, tektek fuq <strong>Test sempliċi</strong> biex tibgħat l-email mingħajr formattjar, eżatt kif ktibtha.",
       "Għal stampa, agħżel <strong>Daħħal</strong> › <strong>Stampa</strong>, imbagħad <strong>Dan il-kompjuter</strong> jew <strong>Dokumenti</strong>. Agħżel l-istampa mdaħħla biex tuża <strong>Żid link</strong> jew <strong>Iddeskrivi l-istampa</strong>.",
       "Għal video, agħżel <strong>Daħħal</strong> › <strong>Video</strong>, imbagħad <strong>Ippejstja link</strong> jew <strong>Dokumenti</strong>. Jekk Nessie ma tistax tieħu stampa fissa, agħżel stampa. Min jirċievi l-email jagħfas il-buttuna tal-play fuq l-istampa biex jiftaħ il-video.",
       "Għal dokument, agħżel <strong>Daħħal</strong> › <strong>Dokument</strong> u agħżlu minn <strong>Dokumenti</strong>. L-email turi kartuna li min jirċievi jista’ jiftaħ.",

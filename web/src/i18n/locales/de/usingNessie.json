@@ -3,8 +3,7 @@
     "navigation": {
       "title": "So finden Sie sich zurecht",
       "text": [
-        "Wenn Sie die Nessie-Adresse Ihres Teams öffnen, starten Sie unter <strong>Kanäle</strong>. Am Computer wechseln Sie über die Navigation links zwischen den Bereichen, auf dem Handy über die Tabs unten. In einem mobilen Browser sehen Sie unter <strong>Mehr</strong> nach, wenn ein Tab nicht sichtbar ist. Wenn Sie die Android-App erneut öffnen, können Sie bereits ein Ziel auswählen, während Nessie Ihre Anmeldung prüft. Tippen Sie auf einen zuletzt verwendeten Kanal. Er öffnet sich, sobald Nessie bestätigt hat, dass Sie noch Zugriff haben.",
-        "Scrollen Sie unter Android im Startmenü nach unten, um weitere Kanäle in großen Gruppen zu sehen.",
+        "Wenn Sie die Nessie-Adresse Ihres Teams öffnen, starten Sie unter <strong>Kanäle</strong>. Am Computer wechseln Sie über die Navigation links zwischen den Bereichen, auf dem Handy über die Tabs unten. In einem mobilen Browser sehen Sie unter <strong>Mehr</strong> nach, wenn ein Tab nicht sichtbar ist.",
         "Gehen Sie zurück zu <strong>Kanäle</strong>, um <conversations>eine Unterhaltung fortzusetzen</conversations>, öffnen Sie <strong>Projekte</strong>, um <projects>ein Projekt zu finden</projects>, oder <strong>Docs</strong>, um <documents>eine Datei zu finden</documents>.",
         "Mit <strong>Zuletzt verwendete Kanäle</strong> springen Sie zurück zu einer Unterhaltung, die Sie bereits geöffnet hatten. Am Computer können Sie mit <strong>Zurück</strong> und <strong>Vorwärts</strong> in der oberen Leiste Ihre Schritte zurückverfolgen."
       ]
@@ -47,6 +46,17 @@
       "text": [
         "Suchen Sie in der <docs>Nessie-Dokumentation</docs> nach einer Anleitung. Um ein Problem zu melden oder eine Verbesserung vorzuschlagen, öffnen Sie das Kontomenü und wählen Sie <strong>Feedback senden</strong>. Auf dem Handy finden Sie das Kontomenü oben in <strong>Kanäle</strong>.",
         "Sie können auch jeden Agenten in eigenen Worten fragen, etwa „Wie füge ich eine Kollegin hinzu?“. Er sucht die Schritte in dieser Dokumentation und verlinkt die Seite. Sagen Sie „Bring mich hin“, und er öffnet die Seite für Sie."
+      ]
+    },
+    "phoneApps": {
+      "title": "Die Telefon-Apps",
+      "items": [
+        "Nach dem Update auf die neuen Telefon-Apps melden sich alle einmal neu an. Auch das Löschen und Neuinstallieren einer App meldet dich ab.",
+        "Ein Telefon fasst bis zu sechs Konten; du fügst sie im Kontomenü hinzu und wechselst sie dort. Beim Abmelden werden die gespeicherten Daten und Benachrichtigungen dieses Kontos vom Telefon entfernt.",
+        "Die Apps behalten eine Kopie von Chats, Projekten, Tickets, Dokumenten, Tabellen, Dashboards, Kundenlisten und Familie, sodass Bildschirme sofort öffnen und sich dann aktualisieren.",
+        "Keine Kopie behalten sie von Verwaltungsseiten, Finanzen, verbundener Mail, Benachrichtigungen, Passwörtern, den Sicherheitsbildschirmen der Familie und Suchergebnissen.",
+        "Dev behält die Sitzungen, die du geöffnet hast. Eine T3-Code-Sitzung bleibt lesbar, während ihr Computer ausgeschaltet ist.",
+        "Verwaltung und Deine Einstellungen haben dieselben Seiten wie die Web-App; was du siehst, hängt von deiner Rolle ab. Links zu Nessie-Seiten in der Antwort eines Agenten oder auf einer Karte öffnen sich in der App. Geteilte Links und öffentliche Formulare öffnen sich im Browser."
       ]
     }
   }

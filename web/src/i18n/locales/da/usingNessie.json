@@ -3,8 +3,7 @@
     "navigation": {
       "title": "Find rundt",
       "text": [
-        "Når du åbner dit teams Nessie-adresse, starter du i <strong>Kanaler</strong>. Brug navigationen til venstre på en computer eller fanerne nederst på en telefon til at skifte mellem områder. I en telefonbrowser skal du kontrollere <strong>Mere</strong>, hvis en fane ikke er synlig. Når du åbner Android-appen igen, kan du vælge, hvor du vil hen, mens Nessie tjekker, om du er logget ind. Tryk på en kanal, du har brugt for nylig. Den åbner, når Nessie har bekræftet, at du stadig har adgang.",
-        "På Android kan du rulle ned i startmenuen for at se flere kanaler i store grupper.",
+        "Når du åbner dit teams Nessie-adresse, starter du i <strong>Kanaler</strong>. Brug navigationen til venstre på en computer eller fanerne nederst på en telefon til at skifte mellem områder. I en telefonbrowser skal du kontrollere <strong>Mere</strong>, hvis en fane ikke er synlig.",
         "Gå tilbage til <strong>Kanaler</strong> for at <conversations>fortsætte en samtale</conversations>, åbn <strong>Projekter</strong> for at <projects>finde et projekt</projects>, eller åbn <strong>Docs</strong> for at <documents>finde en fil</documents>.",
         "Brug <strong>Seneste kanaler</strong> for at springe tilbage til en samtale, du har besøgt. På en computer skal du bruge <strong>Tilbage</strong> og <strong>Frem</strong> i den øverste bjælke for at gå tilbage gennem de steder, du har været."
       ]
@@ -47,6 +46,17 @@
       "text": [
         "Søg i <docs>Nessie-dokumentationen</docs> efter trin til en opgave. Hvis du vil rapportere et problem eller foreslå en forbedring, skal du åbne din kontomenu og vælge <strong>Send feedback</strong>. På en telefon finder du kontomenuen øverst i <strong>Kanaler</strong>.",
         "Du kan også spørge en hvilken som helst agent med dine egne ord, for eksempel “Hvordan tilføjer jeg en kollega?”. Den finder trinnene i denne dokumentation og linker til siden. Sig “Før mig derhen”, så åbner den siden for dig."
+      ]
+    },
+    "phoneApps": {
+      "title": "Telefonapps",
+      "items": [
+        "Efter opdateringen til de nye telefonapps logger alle ind én gang til. Du logges også ud, hvis du sletter og geninstallerer en app.",
+        "Én telefon kan rumme op til seks konti; tilføj og skift dem i kontomenuen. Når du logger ud, fjernes kontoens gemte data og notifikationer fra telefonen.",
+        "Apps gemmer en kopi af chats, projekter, tickets, dokumenter, tabeller, dashboards, kundelister og Familie, så skærme åbner med det samme og derefter opdateres.",
+        "De gemmer ingen kopi af administrationssider, Økonomi, tilknyttet mail, advarsler, adgangskoder, Familiens sikkerhedsskærme eller søgeresultater.",
+        "Dev gemmer de sessioner, du har åbnet. En T3 Code-session kan stadig læses, mens computeren er slukket.",
+        "Administration og Dine indstillinger har de samme sider som webappen; hvad du ser, afhænger af din rolle. Links til Nessie-sider i en agents svar eller på et kort åbnes i appen. Delte links og offentlige formularer åbnes i en browser."
       ]
     }
   }

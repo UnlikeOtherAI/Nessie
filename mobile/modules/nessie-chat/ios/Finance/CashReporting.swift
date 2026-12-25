@@ -17,7 +17,7 @@ struct CashReporting: View {
 
   var body: some View {
     FinanceRead(session: session, load: load) { data, current, refresh in
-      NessieScreen(surface: .grouped, onRefresh: { await MainActor.run { refresh() } }, content: {
+      FinanceScreen(refresh: { refresh() }, content: {
         FinanceSettingsTabs(session: session, section: "reporting", current: current)
         if !saved.isEmpty { NessieNotice(rateCopy(saved), tone: .success).nessiePageMargin() }
         if let editing, data["canEdit"].yes {
@@ -137,7 +137,11 @@ private struct ReportingYear: View {
         NessieValueRow(rateCopy("yearStartMonth"), value: months[month - 1])
         NessieValueRow(rateCopy("yearStartDay"), value: String(day))
       }
-    }.nessiePageMargin().onAppear {
+    }.nessiePageMargin()
+    .financeUnsaved(!zone.isEmpty && (zone != data["settings"]["timezone"].text
+      || currency != data["settings"]["currency"].text || month != data["settings"]["yearStartMonth"].count
+      || day != data["settings"]["yearStartDay"].count))
+    .onAppear {
       currency = data["settings"]["currency"].text
       zone = data["settings"]["timezone"].text
       month = data["settings"]["yearStartMonth"].count
@@ -187,6 +191,7 @@ private struct RateEditor: View {
   let refresh: () -> Void
   @State private var rate = ""
   @State private var source = ""
+  @State private var start: RateSelection?
 
   var body: some View {
     NessieSection(rateCopy(record == .null ? "add" : "correct")) {
@@ -205,9 +210,12 @@ private struct RateEditor: View {
       CashSave(session: session, title: rateCopy("rateSubmit"), path: preferences,
                command: pair.command(rate, source: source, previous: record), current: current) { _ in refresh() }
       NessieButton(financeCopy("cancel"), action: cancel)
-    }.onAppear {
+    }.financeUnsaved(start.map { pair != $0 || rate != record["rate"].text || source != record["source"].text }
+      ?? false)
+    .onAppear {
       rate = record["rate"].text
       source = record["source"].text
+      start = pair
     }
   }
 }

@@ -2,10 +2,11 @@ import { useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
 import { FINANCE_HELP_NAMESPACES } from '../../../../facades/finance-help/content'
-import { financeHelpModel, type FinanceHelpText } from '../../../../facades/finance-help/model'
+import type { FinanceHelpText } from '../../../../facades/finance-help/model'
+import { financePageHelp } from '../../../../facades/finance-help/page-help'
 import { financeHelpPage } from '../../../../facades/finance-help/pages'
-import { GuideLink } from '../../../shared/GuideLink'
-import { HelpRailSection, HelpRailTerms } from '../../../shared/HelpRail'
+import type { HelpText } from '../../../../facades/page-help/model'
+import { HelpPassages } from '../../../shared/PageHelpPassages'
 import { FinanceHelpLayout } from '../FinanceHelpLayout'
 import { useFinancePageGuide } from './useFinancePageGuide'
 
@@ -20,15 +21,7 @@ export const FinanceLiveHelp = ({ children }: { children: ReactNode }) => {
   const page = financeHelpPage(pathname, search)
   const guideRoot = useRef<HTMLDivElement>(null)
   useFinancePageGuide(guideRoot, page, text)
-  const model = financeHelpModel(page, text)
-  const help = <>
-    <HelpRailSection title={model.title}>{model.summary}</HelpRailSection>
-    {model.groups.map(group => <HelpRailSection key={group.id} title={group.title}>
-      <HelpRailTerms terms={group.facts.map(fact => ({ term: fact.label, meaning: fact.value }))} />
-    </HelpRailSection>)}
-    <GuideLink href="https://nessie.works/docs/clients#team-finance" />
-  </>
-  return <FinanceHelpLayout screenId={'live-' + page} help={help}>
+  return <FinanceHelpLayout screenId={'live-' + page} help={<HelpPassages help={financePageHelp(page, t as unknown as HelpText)} />}>
     {children}
     <div ref={guideRoot} data-nessie-finance-help />
   </FinanceHelpLayout>

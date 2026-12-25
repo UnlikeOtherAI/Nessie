@@ -1,10 +1,8 @@
 import ImageIO
 import UIKit
-import WebKit
 
-/// UOA serves generated artwork as SVG. Decode it as an image in WebKit, with no page navigation
-/// or script execution inside the SVG. Photos use ImageIO thumbnail downsampling so full-res
-/// images never sit in memory.
+/// UOA serves generated artwork as SVG, which `AvatarVector` draws. Photos use ImageIO thumbnail
+/// downsampling so full-res images never sit in memory.
 @MainActor
 enum ChatAvatarImages {
   private static let cache: NSCache<NSString, UIImage> = {
@@ -21,8 +19,6 @@ enum ChatAvatarImages {
     config.timeoutIntervalForRequest = 15
     return URLSession(configuration: config)
   }()
-  private static var vectorRenderer: WKWebView?
-  private static var vectorTeardownTask: Task<Void, Never>?
   private static let memoryObserver: NSObjectProtocol = NotificationCenter.default.addObserver(
     forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main
   ) { _ in
@@ -31,33 +27,6 @@ enum ChatAvatarImages {
 
   static func clearCache() {
     cache.removeAllObjects()
-    teardownVectorRenderer()
-  }
-
-  private static func teardownVectorRenderer() {
-    vectorTeardownTask?.cancel()
-    vectorTeardownTask = nil
-    vectorRenderer?.stopLoading()
-    vectorRenderer = nil
-  }
-
-  private static func acquireVectorRenderer() -> WKWebView {
-    vectorTeardownTask?.cancel()
-    if let existing = vectorRenderer { return existing }
-    let config = WKWebViewConfiguration()
-    config.websiteDataStore = .nonPersistent()
-    let webView = WKWebView(frame: .zero, configuration: config)
-    vectorRenderer = webView
-    return webView
-  }
-
-  private static func scheduleVectorTeardown() {
-    vectorTeardownTask?.cancel()
-    vectorTeardownTask = Task {
-      try? await Task.sleep(nanoseconds: 10_000_000_000)
-      guard !Task.isCancelled else { return }
-      teardownVectorRenderer()
-    }
   }
 
   nonisolated static func downsample(_ data: Data, maxPixelSize: Int) -> UIImage? {
@@ -114,35 +83,15 @@ enum ChatAvatarImages {
       else { return nil }
       data = bytes
       type = response.mimeType ?? ""
-      guard let image = await decode(data, type) else { return nil }
+      guard let image = decode(data, type) else { return nil }
       if versioned { cache.setObject(image, forKey: source as NSString, cost: pixelCost(image)) }
       return image
     }
-    return await decode(data, type)
+    return decode(data, type)
   }
 
-  static func decode(_ data: Data, _ type: String) async -> UIImage? {
-    if type != "image/svg+xml" {
-      return downsample(data, maxPixelSize: 144)
-    }
-    let renderer = acquireVectorRenderer()
-    defer { if vectorRenderer === renderer { scheduleVectorTeardown() } }
-    let draw = """
-      const img = new Image();
-      img.src = 'data:image/svg+xml;base64,' + encoded;
-      await img.decode();
-      const scale = 144 / Math.max(img.naturalWidth, img.naturalHeight);
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
-      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
-      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-      const out = canvas.toDataURL('image/png').split(',')[1];
-      canvas.width = 0; canvas.height = 0;
-      return out;
-      """
-    guard !Task.isCancelled, let png = try? await renderer.callAsyncJavaScript(draw,
-      arguments: ["encoded": data.base64EncodedString()], in: nil, contentWorld: .defaultClient) as? String,
-      let decoded = Data(base64Encoded: png) else { return nil }
-    return downsample(decoded, maxPixelSize: 144)
+  nonisolated static func decode(_ data: Data, _ type: String) -> UIImage? {
+    guard type == "image/svg+xml" else { return downsample(data, maxPixelSize: 144) }
+    return AvatarVector.image(data, side: 144).map { UIImage(cgImage: $0) }
   }
 }

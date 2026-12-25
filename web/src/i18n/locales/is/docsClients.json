@@ -247,9 +247,9 @@
   "where": {
     "title": "Hvar þetta er",
     "items": [
-      "Opnaðu <strong>Clients</strong> í tölvunni til að sjá <strong>Dashboard</strong>. Á iPhone skaltu ýta á <strong>Clients</strong> á flipastikunni eða undir <strong>More</strong> og velja síðan síðu úr valmyndinni. Ef svar á Android hefur ekki verið staðfest skaltu opna samtalið aftur og athuga hvort svarið hafi borist áður en þú sendir það aftur.",
-      "Í Android endurnýjar Nessie innskráninguna sjálfkrafa. Ef þú sérð valkost til að reyna aftur skaltu ýta á hann til að endurhlaða síðuna. Ef þú færð ekki staðfestingu á að fundurinn hafi verið bókaður skaltu skoða dagatalið áður en þú sendir fundarboðin aftur. Þú getur breytt leturstærð eða skjástærð í stillingum Android án þess að loka drögunum.",
-      "Opnaðu <strong>Calendars</strong> beint fyrir ofan <strong>Outbox</strong>. Hlutinn er sjálfgefinn samanbrotinn og man valið þitt í þessu tæki. Á Android birtist heiti valins dagatals eða reiknings fyrir ofan hnappinn sem sýnir öll dagatöl. Sameiginlegt dagatal sýnir þátttakendur. Sýna allt endurheimtir síuna fyrir fólk.",
+      "Opnaðu <strong>Clients</strong> í tölvunni til að sjá <strong>Dashboard</strong>. Í símaforritunum skaltu ýta á <strong>Clients</strong> á flipastikunni eða undir <strong>More</strong> og velja síðan síðu í valmyndinni.",
+      "Ef þú færð ekki staðfestingu á að fundurinn hafi verið bókaður skaltu skoða dagatalið áður en þú sendir fundarboðin aftur.",
+      "Opnaðu <strong>Calendars</strong> beint fyrir ofan <strong>Outbox</strong>. Hlutinn er sjálfgefinn samanbrotinn og man valið þitt í þessu tæki. Sameiginlegt dagatal sýnir þátttakendur.",
       "Valmynd Viðskiptavina hefur <strong>Pósthólf</strong> með <strong>Allt</strong>, <strong>Mín</strong> og <strong>Úthlutað ekki</strong>, síðan eina línu fyrir hverja rás undir <strong>Reikningar</strong> og eina fyrir hvert stig undir <strong>Lífsferill</strong>. Persónulegu rásirnar þínar eru merktar <strong>Aðeins þú</strong> og hnappurinn + við hliðina á <strong>Pósthólf</strong> opnar <strong>Bæta við rás</strong>.",
       "<strong>Verkefni</strong>, efst í valmyndinni, listar eftirfylgni sem teymið þitt þarf að sinna.",
       "Stillingar fyrir allt teymið eru undir <strong>Stjórnun</strong> › <strong>Viðskiptavinir</strong>: <strong>Rásir</strong>, <strong>Vistuð svör</strong> og <strong>Tungumál og þýðing</strong>."
@@ -260,7 +260,7 @@
     "text": [
       "Veldu „Ekki sent enn“ undir Lífsferli í Úthólfi til að sjá skilaboð sem bíða yfirferðar, hafa verið tímasett eða hafa verið send aftur til fulltrúans.",
       "Opnaðu lífsferilinn í úthólfi eða innhólfi undir Viðskiptavinir. Aðeins stig með skilaboðum sjást. Eftir fyrstu staðfestu sendinguna eru skilaboðin áfram í úthólfinu sem köld tenging. Svar viðskiptavinar flytur allt samtalið í innhólfið. Þar geturðu undirbúið framhaldsskilaboð til yfirferðar í úthólfinu á núverandi stigi.",
-      "Eldri útgáfur eru í breytingasögunni undir drögum eða sendum skilaboðum. Ef fulltrúinn endurskrifaði skilaboðin sérðu hér einnig síðustu athugasemdina um þær breytingar sem óskað var eftir. Stjórnendur teymisins breyta stigum og leiðbeiningum undir Stjórnun › Viðskiptavinir › Viðskiptavinaskrár › Söluferill. Jev notar leiðbeiningarnar til að flokka tengslin."
+      "Eldri útgáfur eru í breytingasögunni undir drögum eða sendum skilaboðum. Ef fulltrúinn endurskrifaði skilaboðin sérðu hér einnig síðustu athugasemdina um þær breytingar sem óskað var eftir. Stjórnendur teymisins breyta stigum og leiðbeiningum undir Stjórnun › Viðskiptavinir › Viðskiptavinaskrár › Söluferill. Jev notar leiðbeiningarnar til að flokka tengslin. Þú getur líka leiðrétt stigið: opnaðu upplýsingar viðskiptavinarins úr samtalinu og veldu annað undir Söluferill."
     ]
   },
   "before": {
@@ -289,8 +289,7 @@
     "after": [
       "Skilaboð sem þurfa ekkert svar, eins og þakkir, er hægt að merkja <strong>Ekkert svar þarf</strong> úr valmynd þess, þannig að samtalið hættir að teljast til biðlistans.",
       "Fyrstu skilaboð sem send eru úr hlutanum <strong>Útsendingarhólf</strong> bíða undir <strong>Útsendingarhólf</strong> › <strong>Sent</strong>; um leið og viðskiptavinurinn svarar birtist samtalið í hlutanum <strong>Pósthólf</strong>.",
-      "Ef þú hefur umsjón með samtalinu og viðhengi hleðst ekki skaltu reyna aftur í valmynd skilaboðanna.",
-      "Í Android man Nessie fyrir hvert teymi hvernig þú raðar innhólfinu og hvaða pósthólf þú stækkaðir í Rásum."
+      "Ef þú hefur umsjón með samtalinu og viðhengi hleðst ekki skaltu reyna aftur í valmynd skilaboðanna."
     ],
     "figure": {
       "alt": "Facebook-samtal í pósthólfi Viðskiptavina eftir Taka yfir, með Halda áfram sjálfvirkum svörum fyrir ofan skilaboðin og svarreitnum undir.",
@@ -348,14 +347,14 @@
     "title": "Skrifa tölvupóst",
     "text": [
       "Notaðu <strong>Setja inn</strong> í <strong>Viðskiptavinir</strong> › <strong>Nýr póstur</strong>, í drögum að pósti í <strong>Útsendingarhólfi</strong>, í pósti sem opnast með <strong>Semja með gervigreind</strong>, eða þegar þú skrifar í <strong>Innhólfi</strong> úr tengdu pósthólfi.",
-      "Opnaðu leitarsíur í pósti á Android til að finna skeyti eftir sendanda, viðtakanda, efni eða dagsetningu. Þú getur slegið inn alla efnislínuna með bilum.",
+      "Í símaforritunum skaltu opna leitarsíurnar í Pósti til að finna skilaboð eftir sendanda, viðtakanda, efni eða dagsetningu. Þú getur slegið inn alla efnislínuna með bilum.",
       "Strjúktu yfir tölvupóst á listanum til að merkja hann sem lesinn eða ólesinn, setja hann í geymslu eða sjá fleiri aðgerðir.",
-      "Í Android geturðu valið þræði á mörgum síðum og framkvæmt sömu aðgerð á þeim öllum. Ef þú missir aðgang að pósthólfi skaltu opna stillingar þess í Pósti. Ef aðgerðin tekst aðeins að hluta skaltu reyna aftur með þræðina sem eru enn valdir. Póstur athugar upprunann áður en drög eru opnuð aftur. Reyndu aftur ef það tekst ekki.",
-      "Í Android skaltu velja texta í sniðnum tölvupósti og ýta á sniðhnapp. Ýttu á viðhengi til að forskoða PDF-skjal, mynd eða texta úr Office-skjali. Á spjaldtölvu með breiðum skjá opnast skeytið við hlið listans.",
+      "Í símaforritunum geturðu valið marga þræði og eina aðgerð fyrir þá alla. Ef þú missir aðgang að pósthólfi skaltu opna stillingar þess í Pósti. Ef aðgerðin tekst aðeins að hluta skaltu reyna aftur með þræðina sem eru enn valdir. Póstur athugar upprunann áður en drög eru opnuð aftur. Reyndu aftur ef það tekst ekki.",
+      "Ýttu á viðhengi til að forskoða PDF-skjal, mynd eða texta úr Office-skjali. Á spjaldtölvu með breiðum skjá opnast skeytið við hlið listans.",
       "Opnaðu Meira í tölvupóstþræði til að deila tengli á rás, spyrja fulltrúa eða stofna verkbeiðni í verkefni. Þú getur líka sent viðeigandi viðhengi til fjármáladeildar. Athugaðu hver getur séð það sem þú afritar úr einkapósthólfinu þínu."
     ],
     "steps": [
-      "Skrifaðu skilaboðin. Tækjastikan bætir við feitletrun, skáletrun, fyrirsögnum, listum, tilvitnunum og tenglum.",
+      "Skrifaðu skilaboðin. Tækjastikan bætir við feitletrun, skáletrun, fyrirsögnum, listum, tilvitnunum og tenglum. Í símaforritunum ýtirðu á <strong>Ósniðið</strong> til að senda tölvupóstinn án sniðs, nákvæmlega eins og þú skrifaðir hann.",
       "Fyrir mynd, veldu <strong>Setja inn</strong> › <strong>Mynd</strong>, og síðan <strong>Þessi tölva</strong> eða <strong>Skjöl</strong>. Veldu innsettu myndina til að nota <strong>Bæta við tengli</strong> eða <strong>Lýsa myndinni</strong>.",
       "Fyrir myndskeið, veldu <strong>Setja inn</strong> › <strong>Myndband</strong>, og síðan <strong>Líma inn tengil</strong> eða <strong>Skjöl</strong>. Ef Nessie nær ekki kyrrmynd, veldu mynd. Viðtakandinn ýtir á spilunarhnappinn á myndinni til að opna myndbandið.",
       "Fyrir skjal, veldu <strong>Setja inn</strong> › <strong>Skjal</strong> og veldu það úr <strong>Skjöl</strong>. Pósturinn sýnir spjald sem viðtakandinn getur opnað.",

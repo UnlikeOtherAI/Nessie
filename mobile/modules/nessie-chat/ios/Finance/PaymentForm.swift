@@ -45,7 +45,7 @@ private final class PaymentBuffer: ObservableObject {
     } catch { if !Task.isCancelled { storage = "storage" } }
   }
 
-  func change(_ value: ChatValue, slot: String) {
+  func change(_ value: ChatValue, slot: FinanceSlot) {
     guard storage.isEmpty else { return }
     input = value
     saving = true

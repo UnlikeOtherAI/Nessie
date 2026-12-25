@@ -1,3 +1,4 @@
+import './src/lib/segmenter'
 import './src/instrument'
 import * as Sentry from '@sentry/react-native'
 import { registerRootComponent } from 'expo'

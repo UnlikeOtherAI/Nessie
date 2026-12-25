@@ -100,7 +100,7 @@
   "files": {
     "title": "File e immagini remote",
     "items": [
-      "Apri un allegato per l’anteprima. Su iPhone e iPad si apre in Visualizzazione rapida, su Android nel visualizzatore di sistema.",
+      "Apri un allegato per l’anteprima. Nelle app per telefono, audio e video si riproducono dentro Nessie. Gli altri file si aprono in Visualizzazione rapida su iPhone e iPad; su Android, un file che Nessie non può mostrare si apre in un’altra app.",
       "Scarica il file o scegli <strong>Salva nei Documenti</strong> per metterne una copia in una cartella di <documents>Documenti</documents>.",
       "Le immagini remote nelle email altrui sono bloccate, così il mittente non sa che hai aperto il messaggio; scegli <strong>Carica immagini</strong> se ti fidi. Le tue email inviate mostrano sempre le immagini."
     ]
@@ -141,7 +141,7 @@
     "title": "Su telefono e computer",
     "items": [
       "iPhone e iPad: schermate di posta native con azioni a scorrimento e Visualizzazione rapida. L’iPad mostra menu, elenco e messaggio affiancati.",
-      "Android: schermate native con scorrimento e annullamento, elenco e messaggio affiancati sugli schermi larghi, visualizzatore e salvataggio file di sistema.",
+      "Android: schermate native con scorrimento e annullamento, elenco e messaggio affiancati sugli schermi larghi, e la schermata di sistema per salvare i file.",
       "App desktop: un menu <strong>Mail</strong> con scorciatoie per nuova email, rispondi, rispondi a tutti, archivia e sincronizza tutte le caselle."
     ]
   },

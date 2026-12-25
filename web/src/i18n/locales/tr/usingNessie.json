@@ -3,8 +3,7 @@
     "navigation": {
       "title": "Bulun sizin way around",
       "text": [
-        "Ne zaman siz open sizin ekip’s Nessie address, siz başlat içinde <strong>kanallar</strong>. Kullanın navigation üzerinde left üzerinde bir computer, veya tabs at bottom üzerinde bir telefon, içiçinde move between areas. In bir telefon browser, check <strong>More</strong> if bir tab olur out of view. Android uygulamasını yeniden açtığınızda Nessie oturumunuzu kontrol ederken nereye gideceğinizi seçebilirsiniz. Son kullandığınız kanallardan birine dokunun. Nessie hâlâ erişiminiz olduğunu doğruladığında kanal açılır.",
-        "Android’de büyük gruplardaki diğer kanalları görmek için başlangıç menüsünü aşağı kaydırın.",
+        "Ne zaman siz open sizin ekip’s Nessie address, siz başlat içinde <strong>kanallar</strong>. Kullanın navigation üzerinde left üzerinde bir computer, veya tabs at bottom üzerinde bir telefon, içiçinde move between areas. In bir telefon browser, check <strong>More</strong> if bir tab olur out of view.",
         "Şuraya dönün: <strong>kanallar</strong> içiçinde <conversations>pick up bir konuşma</conversations>, open <strong>projeler</strong> içiçinde <projects>find bir proje</projects>, veya open <strong>Docs</strong> içiçinde <documents>find bir dosya</documents>.",
         "Kullanın <strong>Recent kanallar</strong> içiçinde jump back içiçinde bir konuşma siz visited. On bir computer, use <strong>Back</strong> ve <strong>Forward</strong> içinde top bar içiçinde retrace where siz’ve olur."
       ]
@@ -47,6 +46,17 @@
       "text": [
         "Bir işin adımları için <docs>Nessie belgelerinde</docs> arama yapın. Bir sorunu bildirmek veya iyileştirme önermek için hesap menünüzü açın ve <strong>Geri bildirim gönder</strong> seçeneğini seçin. Telefonda hesap menüsü <strong>Kanallar</strong> bölümünün üstündedir.",
         "Herhangi bir ajana kendi sözcüklerinizle de sorabilirsiniz, örneğin “Bir iş arkadaşımı nasıl eklerim?”. Ajan adımları bu belgelerde bulur ve sayfanın bağlantısını verir. “Beni oraya götür” derseniz sayfayı sizin için açar."
+      ]
+    },
+    "phoneApps": {
+      "title": "Telefon uygulamaları",
+      "items": [
+        "Yeni telefon uygulamalarına güncellemeden sonra herkes bir kez daha oturum açar. Bir uygulamayı silip yeniden yüklemek de oturumunuzu kapatır.",
+        "Bir telefonda en fazla altı hesap bulunur; hesap menüsünden ekleyip değiştirirsiniz. Çıkış yapınca o hesabın kayıtlı verileri ve bildirimleri telefondan kaldırılır.",
+        "Uygulamalar sohbetlerin, projelerin, taleplerin, belgelerin, tabloların, panoların, müşteri listelerinin ve Aile’nin bir kopyasını tutar; ekranlar hemen açılır, sonra güncellenir.",
+        "Yönetim sayfalarının, Finans’ın, bağlı postanın, uyarıların, parolaların, Aile güvenlik ekranlarının ve arama sonuçlarının kopyasını tutmazlar.",
+        "Dev açtığınız oturumları saklar. Bir T3 Code oturumu, bilgisayarı kapalıyken de okunabilir.",
+        "Yönetim ve Ayarlarınız web uygulamasıyla aynı sayfalara sahiptir; ne gördüğünüz rolünüze bağlıdır. Bir ajanın yanıtındaki ya da bir karttaki Nessie sayfası bağlantıları uygulamada açılır. Paylaşılan bağlantılar ve herkese açık formlar tarayıcıda açılır."
       ]
     }
   }

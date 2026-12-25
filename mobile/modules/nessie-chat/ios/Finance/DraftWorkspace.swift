@@ -51,7 +51,7 @@ struct DraftWorkspace {
   let session: FinanceSession
   let books: FinanceBooks
   let id: String
-  private var slot: String {
+  private var slot: FinanceSlot {
     FinanceDeviceStore.slot(api: session.api, sessionID: session.sessionID,
                             key: (books.entities.id ?? "default") + ":" + id)
   }

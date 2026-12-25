@@ -1003,7 +1003,6 @@
         "admin/src/family/**/surfaces.ts",
         "admin/src/lib/interface/catalogue.generated.ts",
         "mobile/modules/nessie-chat/catalogue.generated.ts",
-        "mobile/modules/nessie-chat/android-ui/strings.generated.ts",
         "mobile/modules/nessie-chat/ios/NativeChat.xcstrings",
         "mobile/modules/nessie-chat/ios/Catalogue.generated.swift",
         "!**/node_modules/**", "!**/dist/**", "!**/.artifacts/**", "!**/.turbo/**"
@@ -1028,6 +1027,7 @@
     "//#lint:translations-gate": {
       "inputs": [
         "scripts/lint-translations.mjs",
+        "scripts/lint-native-words.mjs",
         "scripts/lint-translation-scopes.mjs",
         "scripts/lint-dictation-translations.mjs",
         "scripts/lint-translations.test.mjs",
@@ -1037,6 +1037,9 @@
         "mobile/src/i18n/locales/**",
         "mobile/src/components/phone-keyboard-strings.json",
         "mobile/modules/nessie-chat/ios/**",
+        "mobile/modules/nessie-chat/android/page-strings.json",
+        "mobile/modules/nessie-chat/android/page-strings/**",
+        "mobile/modules/nessie-chat/android/src/main/java/**",
         "mobile/modules/nessie-dictation/**",
         "native/dictation/ui/**",
         "desktop/src-tauri/locales/**",
@@ -1159,7 +1162,15 @@
         "docs/design-system/mobile-ui/index.html",
         "docs/design-system/mobile-ui/screenshots/**",
         "packages/screen-bar/src/icons.ts",
-        "mobile/src/lib/native-stack-symbols.ts",
+        "!**/node_modules/**", "!**/dist/**", "!**/.artifacts/**", "!**/.turbo/**"
+      ],
+      "outputs": []
+    },
+    "//#lint:native-palettes": {
+      "inputs": [
+        "scripts/native-theme-palettes.mjs",
+        "admin/src/styles.css",
+        "mobile/src/core/theme/palettes.generated.json",
         "!**/node_modules/**", "!**/dist/**", "!**/.artifacts/**", "!**/.turbo/**"
       ],
       "outputs": []
@@ -1172,6 +1183,35 @@
         "packages/config/src/config-loader.ts",
         "packages/runtime/src/storage/index.ts",
         "!**/node_modules/**", "!**/dist/**", "!**/.artifacts/**", "!**/.turbo/**"
+      ],
+      "outputs": []
+    },
+    "//#lint:swift-loaders": {
+      "inputs": [
+        "scripts/lint-swift-loaders.mjs",
+        "scripts/lint-swift-loaders.test.mjs",
+        "mobile/modules/**", "packages/mobile-ui/ios/**",
+        "!**/node_modules/**", "!**/dist/**", "!**/build/**", "!**/.artifacts/**", "!**/.turbo/**"
+      ],
+      "outputs": []
+    },
+    "//#lint:person-stores": {
+      "inputs": [
+        "scripts/lint-person-stores.mjs",
+        "scripts/lint-person-stores.test.mjs",
+        "mobile/src/**", "mobile/modules/**", "mobile/plugins/**",
+        "packages/mobile-ui/ios/Sources/**", "packages/mobile-ui/android/**", "packages/mobile-ui/src/**",
+        "!**/node_modules/**", "!**/dist/**", "!**/build/**", "!**/.artifacts/**", "!**/.turbo/**"
+      ],
+      "outputs": []
+    },
+    "//#lint:no-web-engine": {
+      "inputs": [
+        "scripts/lint-no-web-engine.mjs",
+        "scripts/lint-no-web-engine.test.mjs",
+        "mobile/**", "packages/mobile-ui/**", "pnpm-workspace.yaml",
+        "!mobile/ios/**", "!mobile/android/**",
+        "!**/node_modules/**", "!**/dist/**", "!**/build/**", "!**/.artifacts/**", "!**/.turbo/**"
       ],
       "outputs": []
     },

@@ -247,9 +247,9 @@
   "where": {
     "title": "Sådan finder du det",
     "items": [
-      "Åbn <strong>Clients</strong> på computeren for at se <strong>Dashboard</strong>. På iPhone skal du trykke på <strong>Clients</strong> i fanelinjen eller under <strong>More</strong> og derefter vælge en side i menuen. Hvis et svar på Android ikke er bekræftet, skal du åbne samtalen igen og tjekke leveringen, før du sender det igen.",
-      "På Android fornyer Nessie automatisk dit login. Hvis du får mulighed for at prøve igen, skal du trykke på den for at genindlæse siden. Hvis du ikke får bekræftet, at mødet er oprettet, så tjek kalenderen, før du sender invitationerne igen. Du kan ændre skriftstørrelsen eller visningsstørrelsen i Androids indstillinger uden at lukke kladden.",
-      "Åbn <strong>Calendars</strong> lige over <strong>Outbox</strong>. Afsnittet er som udgangspunkt foldet sammen og husker dit valg på denne enhed. På Android står navnet på den valgte kalender eller konto over knappen til at vise alle kalendere. Den delte kalender viser deltagerne. Vis alle gendanner personfilteret.",
+      "Åbn <strong>Clients</strong> på computeren for at se <strong>Dashboard</strong>. I telefonapps skal du trykke på <strong>Clients</strong> på fanelinjen eller under <strong>More</strong> og derefter vælge en side i menuen.",
+      "Hvis du ikke får bekræftet, at mødet er oprettet, så tjek kalenderen, før du sender invitationerne igen.",
+      "Åbn <strong>Calendars</strong> lige over <strong>Outbox</strong>. Afsnittet er som udgangspunkt foldet sammen og husker dit valg på denne enhed. Den delte kalender viser deltagerne.",
       "Clients-menuen har <strong>Indbakke</strong> med <strong>Alle</strong>, <strong>Mine</strong> og <strong>Ikke tildelt</strong>, derefter én række pr. kanal under <strong>Konti</strong> og én pr. trin under <strong>Livscyklus</strong>. Dine personlige kanaler er markeret med <strong>Kun dig</strong>, og + ved siden af <strong>Indbakke</strong> åbner <strong>Tilføj kanal</strong>.",
       "<strong>Opgaver</strong>, øverst i menuen, lister de opfølgninger, dit team skal lave.",
       "Indstillinger for hele teamet findes under <strong>Admin</strong> › <strong>Clients</strong>: <strong>Kanaler</strong>, <strong>Gemte svar</strong> og <strong>Sprog & oversættelse</strong>."
@@ -260,7 +260,7 @@
     "text": [
       "Vælg „Ikke sendt endnu“ under Livscyklus i Udbakke for at se beskeder, der afventer gennemgang, er planlagt eller er sendt tilbage til agenten.",
       "Åbn livscyklussen i udbakken eller indbakken under Kunder. Kun faser med beskeder vises. Efter første bekræftede afsendelse bliver beskeden i udbakken som en kold kontakt. Når kunden svarer, flyttes hele samtalen til indbakken. Her kan du forberede en opfølgning til gennemgang i udbakken i den aktuelle fase.",
-      "Åbn versionshistorikken under en kladde eller sendt besked for at læse tidligere versioner. Hvis agenten har omskrevet beskeden, kan du også se den seneste bemærkning om de ønskede ændringer her. Teamadministratorer redigerer faser og anvisninger under Administration › Kunder › Kundekartotek › Salgscyklus. Jev bruger anvisningerne til at klassificere relationerne."
+      "Åbn versionshistorikken under en kladde eller sendt besked for at læse tidligere versioner. Hvis agenten har omskrevet beskeden, kan du også se den seneste bemærkning om de ønskede ændringer her. Teamadministratorer redigerer faser og anvisninger under Administration › Kunder › Kundekartotek › Salgscyklus. Jev bruger anvisningerne til at klassificere relationerne. Vil du selv rette en fase, skal du åbne kundens oplysninger fra samtalen og vælge en anden under Salgscyklus."
     ]
   },
   "before": {
@@ -289,8 +289,7 @@
     "after": [
       "En besked, der ikke kræver et svar, fx et tak, kan markeres <strong>Intet svar nødvendigt</strong> fra dens menu, så samtalen holder op med at tælle som ventende.",
       "En første besked sendt fra <strong>Udbakke</strong> venter under <strong>Udbakke</strong> › <strong>Sendt</strong>; når kunden svarer, vises samtalen i <strong>Indbakke</strong>.",
-      "Hvis du administrerer samtalen, kan du prøve at hente en manglende vedhæftet fil igen fra beskedens menu.",
-      "På Android husker Nessie for hvert team, hvordan du sorterer indbakken, og hvilke postkasser du har foldet ud i Kanaler."
+      "Hvis du administrerer samtalen, kan du prøve at hente en manglende vedhæftet fil igen fra beskedens menu."
     ],
     "figure": {
       "alt": "En Facebook-samtale i Clients-indbakken efter Overtag, med Genoptag automatiske svar over beskederne og svarfeltet under.",
@@ -348,14 +347,14 @@
     "title": "Skriv en e-mail",
     "text": [
       "Brug <strong>Indsæt</strong> i <strong>Clients</strong> › <strong>Ny e-mail</strong>, et e-mailudkast i <strong>Udbakke</strong>, en e-mail åbnet med <strong>Udkast med AI</strong>, eller når du skriver i <strong>Indbakke</strong> fra en tilsluttet postkasse.",
-      "Åbn søgefiltrene i Mail på Android for at finde beskeder efter afsender, modtager, emne eller dato. Du kan skrive hele emnet med mellemrum.",
+      "I telefonapps kan du åbne søgefiltrene i Mail og finde beskeder efter afsender, modtager, emne eller dato. Du kan skrive hele emnet med mellemrum.",
       "Stryg på en mail i listen for at markere den som læst eller ulæst, arkivere den eller se flere handlinger.",
-      "På Android kan du vælge tråde på flere sider og udføre én handling på dem alle. Hvis du ikke kan åbne en postkasse, kan du åbne dens indstillinger fra Mail. Hvis handlingen kun lykkes delvist, skal du prøve igen for de tråde, der stadig er valgt. Mail kontrollerer kilden, før en kladde åbnes igen. Prøv igen, hvis kontrollen mislykkes.",
-      "På Android kan du markere tekst i en formateret mail og trykke på en formateringsknap. Tryk på en vedhæftet fil for at se en PDF, et billede eller teksten i et Office-dokument. På en tablet med bred skærm åbner beskeden ved siden af listen.",
+      "I telefonapps kan du markere flere tråde og vælge én handling for dem alle. Hvis du ikke kan åbne en postkasse, kan du åbne dens indstillinger fra Mail. Hvis handlingen kun lykkes delvist, skal du prøve igen for de tråde, der stadig er valgt. Mail kontrollerer kilden, før en kladde åbnes igen. Prøv igen, hvis kontrollen mislykkes.",
+      "Tryk på en vedhæftet fil for at se en PDF, et billede eller teksten i et Office-dokument. På en tablet med bred skærm åbner beskeden ved siden af listen.",
       "Åbn Mere i en mailtråd for at dele et link i en kanal, spørge en agent eller oprette en sag i et projekt. Du kan sende en egnet vedhæftet fil til Økonomi. Tjek, hvem der kan se det, du kopierer fra din private postkasse."
     ],
     "steps": [
-      "Skriv beskeden. Værktøjslinjen tilføjer fed, kursiv, overskrifter, lister, citater og links.",
+      "Skriv beskeden. Værktøjslinjen tilføjer fed, kursiv, overskrifter, lister, citater og links. I telefonapps kan du trykke på <strong>Ren tekst</strong> for at sende mailen uden formatering, præcis som du skrev den.",
       "Vælg til et billede <strong>Indsæt</strong> › <strong>Billede</strong> og derefter <strong>Denne computer</strong> eller <strong>Dokumenter</strong>. Markér det indsatte billede for at bruge <strong>Tilføj link</strong> eller <strong>Beskriv billedet</strong>.",
       "Vælg til en video <strong>Indsæt</strong> › <strong>Video</strong> og derefter <strong>Indsæt et link</strong> eller <strong>Dokumenter</strong>. Hvis Nessie ikke kan hente et stillbillede, vælger du et billede. Modtageren trykker på afspilningsknappen på billedet for at åbne videoen.",
       "Vælg til et dokument <strong>Indsæt</strong> › <strong>Dokument</strong> og vælg det under <strong>Dokumenter</strong>. E-mailen viser et kort, som modtageren kan åbne.",

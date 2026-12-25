@@ -5,6 +5,7 @@ struct NewsletterPeople: View {
   let form: Bool
   @State private var rows: [ChatValue] = []
   @State private var cursor = ""
+  @State private var total: Int?
   @State private var search = ""
   @State private var error = ""
   @State private var busy = false
@@ -24,20 +25,22 @@ struct NewsletterPeople: View {
     Section {
       NewsletterChoices(title: prefix + "filterLabel", value: filter,
         options: (form ? ["all","pending","confirmed","added","blocked"] : ["all","opened","unopened","clicked","bounced","unsubscribed"])
-          .map { ($0,newsletterText(prefix + "filters." + $0)) }) { store.open(store.location.setting("show",$0)) }
+          .map { ($0, filterTitle($0)) }) { store.open(store.location.setting("show",$0)) }
       TextField(newsletterText(prefix + "search"), text: $search)
         .onSubmit { store.open(store.location.setting("q",String(search.prefix(200)))) }
+      if current && error.isEmpty { Text(countLine).font(.caption) }
       if current && !error.isEmpty {
         Text(error).foregroundStyle(.red)
         Button(newsletterText("actions.retry")) { generation += 1 }
-      } else if current && rows.isEmpty && !busy { Text(newsletterText(prefix + "empty")) }
+      } else if current && rows.isEmpty && !busy { Text(emptyText) }
       ForEach(current ? rows : [], id: \.id) { row in
         DisclosureGroup(row.label.isEmpty ? row["email"].text : row.label) {
           Text(row["email"].text)
           Text(newsletterText(form ? "forms.signups.states." + row["state"].text : "outcomes." + row["outcome"].text))
           if form {
-            Text(newsletterDate(row["createdAt"].text))
-            if row["blockedCode"] != .null { Text(newsletterText("forms.signups.blocked." + row["blockedCode"].text)) }
+            Text(newsletterSignupDetail(row))
+            LabeledContent(newsletterText("forms.signups.signedUp"), value: newsletterDate(row["createdAt"].text))
+            LabeledContent(newsletterText("forms.signups.from"), value: newsletterSignupSource(row))
             ForEach(row["flags"].items, id: \.self) { Text(newsletterText("forms.signups.flags." + $0.text)) }
             if row["state"].text == "pending" {
               Button(newsletterText("forms.signups.resend")) {
@@ -88,6 +91,26 @@ struct NewsletterPeople: View {
       }
     } message: { row in Text(newsletterText(row["state"].text == "added" ? "forms.remove.bodyAdded" : "forms.remove.body")) }
   }
+  /** The strip's numbers are the whole form's or send's, so they do not change with the page on screen. */
+  private func filterTitle(_ value: String) -> String {
+    let title = newsletterText(prefix + "filters." + value)
+    let counts = store.item["counts"]
+    let number: Int? = !form ? newsletterRecipientCount(counts, value)
+      : value == "all" || counts == .null ? nil : counts[value].count
+    return number.map { title + " (" + $0.formatted() + ")" } ?? title
+  }
+  private var countLine: String {
+    if let total, rows.count < total {
+      return newsletterText(prefix + "showing", ["shown": rows.count.formatted(), "total": total.formatted()])
+    }
+    return newsletterText(prefix + "count", ["count": (total ?? rows.count).formatted()])
+  }
+  private var emptyText: String {
+    let counts = store.item["counts"]
+    let nobody = form && counts != .null
+      && ["added", "blocked", "confirmed", "pending"].allSatisfy { counts[$0].count == 0 }
+    return newsletterText(prefix + (nobody ? "nobodyYet" : "empty"))
+  }
   private func recordPath(_ record: ChatValue) -> String? {
     let parts = ["provider","teamKey","recordId"].map { record[$0].text }
     guard parts.allSatisfy({ !$0.isEmpty && $0 != "." && $0 != ".." }), ["deepcrm","hubspot"].contains(parts[0]) else { return nil }
@@ -120,13 +143,14 @@ struct NewsletterPeople: View {
       guard !Task.isCancelled, request == read, key == scope, store.ready else { return }
       rows = (more ? rows : []) + page["rows"].items
       cursor = page["meta"]["nextCursor"].text
+      total = page["meta"]["total"] == .null ? nil : page["meta"]["total"].count
       loadedFor = scope
       error = ""
     } catch {
       guard !Task.isCancelled, request == read, key == scope, store.ready else { return }
       if !current || inboxAccessLost(error) { rows = []; cursor = "" }
       loadedFor = scope
-      self.error = error.localizedDescription
+      self.error = newsletterRefusal(error, newsletterText("report.loadFailed"))
     }
   }
 }

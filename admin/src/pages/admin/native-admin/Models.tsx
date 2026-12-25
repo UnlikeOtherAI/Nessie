@@ -1,8 +1,6 @@
-import { MODEL_RESIDENCIES, MODEL_RESIDENCY_SURCHARGE_PERCENT } from '@nessie/schemas'
-import { useState } from 'react'
+import { MODEL_RESIDENCIES } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import type { AdminItem, AdminPublisher, AdminSheet } from '../../../lib/native-admin-presentation'
-import { openExternalUrl } from '../../../lib/open-external-url'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useAdministratorContact } from '../../../components/shared/AdministratorContact'
 import {
@@ -12,7 +10,7 @@ import {
 import { useModelsTab } from '../../../components/features/inference-models/home/ModelsTabs'
 import { useModelsPolicy } from '../../../components/features/inference-models/home/useModelsPolicy'
 import { usePolicyChanges } from '../../../components/features/inference-models/home/usePolicyChanges'
-import { MODELS_GUIDE_HREF, residencyName, residencyPriceTag } from '../../../components/features/model-tiers/tier-copy'
+import { residencyName, residencyPriceTag } from '../../../components/features/model-tiers/tier-copy'
 import { AdminContent } from './AdminContent'
 import { DeviceAudio } from './DeviceAudio'
 import { useLevelRows } from './ModelAccess'
@@ -34,7 +32,6 @@ function ModelPolicy({ title, tabs, publish }: AdminPublisher & { title: string;
   const { t: common } = useTranslation('common')
   const { t: tiers } = useTranslation('modelTiers')
   const open = useOpenRoute()
-  const [help, explain] = useState(false)
   const policy = useModelsPolicy()
   const { data, message, saving } = policy
   const { canManage, contacts, team, residency, levels, ownComputers, superUser } = data
@@ -45,8 +42,7 @@ function ModelPolicy({ title, tabs, publish }: AdminPublisher & { title: string;
   const contact = useAdministratorContact({ names: contacts })
   const items: AdminItem[] = [tabs,
     { id: 'intro', kind: 'notice', label: !team ? t('intro.organisation')
-      : t(residency === null ? 'intro.reader' : 'intro.manager', { team: team.name }) },
-    { id: 'help', kind: 'button', label: common('helpRail.show'), run: () => explain(true) }]
+      : t(residency === null ? 'intro.reader' : 'intro.manager', { team: team.name }) }]
   if (!residency) items.push({ id: 'contact', kind: 'notice', label: pages('adminPages.modelsRefusal') + ' ' + contact })
   const read = residency ?? levels
   if (read?.state === 'loading') items.push({ id: 'loading', kind: 'loading', label: t('rows.loading') })
@@ -130,17 +126,6 @@ function ModelPolicy({ title, tabs, publish }: AdminPublisher & { title: string;
       { id: 'confirm', kind: 'button', primary: true, label: pending.copy.confirmLabel,
         run: () => { close(); pending.run() } },
       { id: 'cancel', kind: 'button', label: t('residency.confirm.cancel'), run: close },
-    ] }
-  } else if (help) {
-    const close = () => explain(false)
-    const topics = ['whoDecides', 'residency', 'require', 'surcharge', 'differences', 'levels', 'access',
-      'thinking', 'ownComputers', 'level', 'runsOn', 'ownModel'] as const
-    sheet = { title, close, items: [
-      ...topics.map(id => ({ id, kind: 'row' as const, label: t(`help.home.${id}`),
-        detail: t(`help.home.${id}${['level', 'runsOn', 'ownModel'].includes(id) ? 'Meaning' : 'Text'}`,
-          { percent: MODEL_RESIDENCY_SURCHARGE_PERCENT.us }) })),
-      { id: 'guide', kind: 'button', label: common('helpRail.guide'), run: () => void openExternalUrl(MODELS_GUIDE_HREF) },
-      { id: 'close', kind: 'button', label: common('close'), run: close },
     ] }
   }
   return <AdminContent title={title} items={items} publish={publish} sheet={sheet} />

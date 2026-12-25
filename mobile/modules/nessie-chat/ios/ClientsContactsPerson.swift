@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 
 struct ContactsPerson: View {
@@ -22,7 +23,8 @@ struct ContactsPerson: View {
       if person != .null {
         if person["recordLink"]["status"].text == "restricted" { Text(contactsText("contact.restricted")) }
         else if person["recordLink"]["status"].text == "unavailable" {
-          Text(contactsText("contact.unavailable").replacingOccurrences(of:"{{provider}}", with:person["recordLink"]["key"]["provider"].text))
+          Text(contactsFill("contact.unavailable",
+            ["provider": contactsCrmName(person["recordLink"]["key"]["provider"].text)]))
           Button(contactsText("contact.retry")) { Task { await load() } }
         } else if authority != .null {
           Section(contactsText("unlinked.title")) {
@@ -32,26 +34,24 @@ struct ContactsPerson: View {
         }
         Section(contactsText("contact.identities")) {
           ForEach(person["identities"].items, id: \.id) { item in
-            VStack(alignment: .leading) {
-              Text(item["senderKey"].text)
-              Text(([item["senderLabel"].text, item["assignment"].label] + item["endpoints"].items.map(\.label)).filter { !$0.isEmpty }.joined(separator: " · ")).font(.caption)
+            ContactsIdentityRow(identity: item, team: person["teamId"].text, open: navigate) {
               if person["canAct"].yes {
-                HStack {
-                  if authority != .null { Button(contactsText("assignment.assign")) { identity = item; action = "assign" } }
-                  if person["identities"].items.count > 1 {
-                    Button(contactsText("contact.moveOut")) { identity = item; confirm = "split" }
+                if authority != .null {
+                  Button(contactsText(item["assignment"] == .null ? "assignment.assign" : "assignment.change")) {
+                    identity = item; action = "assign"
                   }
-                }.buttonStyle(.borderless)
+                }
+                if person["identities"].items.count > 1 {
+                  Button(contactsText("contact.moveOut")) { identity = item; confirm = "split" }
+                }
               }
             }
           }
           Button(contactsText("contact.mergeInto")) { action = "merge" }.disabled(!person["canAct"].yes)
         }
-        ForEach(person["suggestions"].items, id: \.id) { row in
-          Button([contactsText("suggestions.review"), row["other"].label, row["record"].label].filter { !$0.isEmpty }.joined(separator: " · ")) {
-            action = row["kind"].text == "merge" ? "review:" + row.id : "link"
-          }.disabled(!row["canAct"].yes)
-        }
+        ContactsSuggestions(api: api, contact: person, review: { row in
+          action = row["kind"].text == "merge" ? "review:" + row.id : "link"
+        }, refresh: { Task { await load() } })
         ContactsMergeRecovery(api:api,contact:person) { Task { await load() } }
         Button(contactsText("comms.translation.clientCommunication")) { action = "language" }
         Picker(contactsText("contact.sections.label"), selection: Binding(get: { history }, set: { navigate(location.updating(["section":$0 ? "history" : "conversations", "review":"","link":"","create":""])) })) {
@@ -96,9 +96,11 @@ struct ContactsPerson: View {
           do {
             try await api.get(base + "/identities/" + contactsID(identity.id) + "/split", "POST", ["split":true])
             await load()
-          } catch { problem = error.localizedDescription }
+          } catch { problem = contactsText("contact.moveFailed") }
         }
       }
+    } message: {
+      Text(contactsFill("contact.moveBody", ["key": contactsChannelKey(identity)]))
     }
   }
   func finish(_ route: String?) {
@@ -119,7 +121,7 @@ struct ContactsPerson: View {
       }
       person = contact
       authority = try await api.get("/api/v1/comms/crm-authorities")["authorities"].items.first { $0["teamId"] == contact["teamId"] } ?? .null
-    } catch { if !Task.isCancelled { person = .null; problem = error.localizedDescription } }
+    } catch { if !Task.isCancelled { person = .null; problem = contactsText("contact.loadFailed") } }
   }
 }
 
@@ -130,10 +132,10 @@ struct ContactsHistory: View {
     ForEach(contact["merges"].items.filter { $0["survivorId"].text == contact.id }, id: \.id) { row in
       VStack(alignment: .leading) {
         Text(contactsText("contact.history.merged").replacingOccurrences(of: "{{name}}", with: row["mergedLabel"].text))
-        Text(row["actor"].label + " · " + row["mergedAt"].text).font(.caption)
+        Text(row["actor"].label + " · " + contactsWhen(row["mergedAt"].text)).font(.caption)
         if row["unmergedAt"] != .null {
           Text(contactsText("contact.history.unmerged").replacingOccurrences(of: "{{name}}", with: row["mergedLabel"].text))
-          Text(row["unmergedAt"].text).font(.caption)
+          Text(contactsWhen(row["unmergedAt"].text)).font(.caption)
         }
       }
     }
@@ -171,8 +173,17 @@ struct ContactsConversations: View {
           navigate(contactsURL("/comms/conversations/" + contactsID(row.id), ["view":"all","state":"all","contact":id,"sender":row["senderIdentityId"].text]))
         } label: {
           VStack(alignment: .leading) {
-            Text(row["customerLabel"].text.isEmpty ? contactsText("contact.title") : row["customerLabel"].text)
-            Text(row["topic"].text).font(.caption)
+            HStack {
+              Text(row["customerLabel"].text.isEmpty ? contactsText("contact.title") : row["customerLabel"].text)
+              Spacer()
+              Text(contactsAgo(row["latestMessageAt"].text)).font(.caption).foregroundStyle(.secondary)
+            }
+            Text(conversationContext(row)).font(.caption).foregroundStyle(.secondary)
+            if row["lifecycle"] != .null {
+              NessiePill(inboxStageLabel(row["lifecycle"]), stage: clientsStage(row["lifecycle"]))
+            }
+            Text(row["latestMessage"]["preview"].text.isEmpty ? row["topic"].text : row["latestMessage"]["preview"].text)
+              .font(.caption).lineLimit(2)
           }
         }
       }
@@ -181,6 +192,15 @@ struct ContactsConversations: View {
       } else if rows.isEmpty { Text(contactsText("contact.noConversations")) }
       if !cursor.isEmpty && !loading { Button(contactsText("contact.moreConversations")) { Task { await load() } } }
     }.task(id: id) { rows = []; cursor = ""; bounced = []; bounceCursor = ""; await load(); await loadBounces() }
+  }
+  /// The channel, where the conversation stands, and who holds it.
+  private func conversationContext(_ row: ChatValue) -> String {
+    let state = row["state"].text
+    let known = ["needs_reply", "waiting_on_customer", "needs_routing", "snoozed", "resolved", "closed_inactivity"]
+    let standing = state == "open" ? inboxText("filters.open")
+      : known.contains(state) ? inboxText("states." + state) : ""
+    return [contactsProviderName(row["provider"].text), standing, row["assignedUserLabel"].text]
+      .filter { !$0.isEmpty }.joined(separator: " · ")
   }
   @MainActor func loadBounces() async {
     loading = true
@@ -199,9 +219,13 @@ struct ContactsConversations: View {
       try Task.checkCancellation()
       rows += page["conversations"].items
       cursor = page["nextCursor"].text
-    } catch { if !Task.isCancelled { self.error = error.localizedDescription } }
+    } catch { if !Task.isCancelled { self.error = contactsRefusal(error, "contacts.loadFailed") } }
   }
 }
+
+/// The web's CLIENT_LANGUAGE_CHOICES, regional variants included.
+private let contactsLanguageChoices = ("ar bn cs da de el en en-GB en-US es fi fr he hi hu id it ja ko ms nl no pl pt "
+  + "pt-BR ro ru sk sv th tr uk ur vi zh zh-CN zh-TW").split(separator: " ").map(String.init)
 
 struct ContactsLanguages: View {
   let api: ChatAPI
@@ -216,7 +240,7 @@ struct ContactsLanguages: View {
     NavigationStack {
       Form {
         Menu(contactsText("comms.translation.clientLanguages")) {
-          ForEach(Locale.isoLanguageCodes.sorted { name($0) < name($1) }, id: \.self) { code in
+          ForEach(contactsLanguageChoices.sorted { name($0) < name($1) }, id: \.self) { code in
             Button(name(code)) { if !languages.contains(code) { languages.append(code) } }
           }
         }.disabled(languages.count >= 16)
@@ -243,7 +267,7 @@ struct ContactsLanguages: View {
                 "languages":languages,"preferredLanguage":preferred.isEmpty ? NSNull() as Any : preferred,
                 "handling":shared ? "shared_language_required" : "translation_allowed","revision":contact["languagePolicy"]["revision"].count])
               close()
-            } catch { self.error = error.localizedDescription }
+            } catch { self.error = contactsRefusal(error, "contacts.unavailable") }
           }
         }
       }.disabled(!contact["canAct"].yes || saving)
@@ -255,5 +279,5 @@ struct ContactsLanguages: View {
       shared = policy["handling"].text == "shared_language_required"
     }
   }
-  func name(_ code: String) -> String { Locale.current.localizedString(forIdentifier: code) ?? code }
+  func name(_ code: String) -> String { chatLocale().localizedString(forIdentifier: code) ?? code }
 }

@@ -247,9 +247,9 @@
   "where": {
     "title": "Kje ga najdete",
     "items": [
-      "V računalniku odprite <strong>Clients</strong>, da se prikaže <strong>Dashboard</strong>. V iPhonu tapnite <strong>Clients</strong> v vrstici z zavihki ali v meniju <strong>More</strong>, nato v meniju izberite stran. Če odgovor v Androidu ni potrjen, znova odprite pogovor in pred ponovnim pošiljanjem preverite dostavo.",
-      "V Androidu Nessie samodejno obnovi vašo sejo. Če se prikaže možnost za ponovni poskus, se je dotaknite, da znova naložite stran. Če ne prejmete potrditve, da je sestanek ustvarjen, pred ponovnim pošiljanjem vabil preverite koledar. V nastavitvah Androida lahko spremenite velikost pisave ali prikaza, ne da bi zaprli osnutek.",
-      "Odprite <strong>Calendars</strong> tik nad <strong>Outbox</strong>. Razdelek je privzeto strnjen in si na tej napravi zapomni vašo izbiro. V Androidu je ime izbranega koledarja ali računa prikazano nad gumbom za prikaz vseh koledarjev. Koledar v skupni rabi prikaže udeležence. Prikaži vse obnovi filter oseb.",
+      "V računalniku odprite <strong>Clients</strong>, da se prikaže <strong>Dashboard</strong>. V aplikacijah za telefon tapnite <strong>Clients</strong> v vrstici zavihkov ali pod <strong>More</strong>, nato v meniju izberite stran.",
+      "Če ne prejmete potrditve, da je sestanek ustvarjen, pred ponovnim pošiljanjem vabil preverite koledar.",
+      "Odprite <strong>Calendars</strong> tik nad <strong>Outbox</strong>. Razdelek je privzeto strnjen in si na tej napravi zapomni vašo izbiro. Koledar v skupni rabi prikaže udeležence.",
       "Meni Clients ima <strong>Nabiralnik</strong> z <strong>Vsi</strong>, <strong>Moji</strong> in <strong>Nedodeljeni</strong>, nato po eno vrstico za vsak kanal pod <strong>Računi</strong> in po eno za vsako stopnjo pod <strong>Življenjski cikel</strong>. Osebni kanali so označeni z <strong>Samo vi</strong>, gumb + ob <strong>Nabiralniku</strong> pa odpre <strong>Dodaj kanal</strong>.",
       "<strong>Naloge</strong> na vrhu menija našteva naknadna opravila, ki jih mora ekipa opraviti.",
       "Nastavitve za celotno ekipo so pod <strong>Admin</strong> › <strong>Clients</strong>: <strong>Kanali</strong>, <strong>Shranjeni odgovori</strong> in <strong>Jeziki in prevajanje</strong>."
@@ -260,7 +260,7 @@
     "text": [
       "V razdelku Življenjski cikel v odhodni pošti izberite »Še ni poslano«, da prikažete sporočila, ki čakajo na pregled, so načrtovana ali vrnjena agentu.",
       "V razdelku Stranke odprite življenjski cikel v odhodnih ali prejetih sporočilih. Prikazane so le faze s sporočili. Po prvi potrjeni oddaji sporočilo ostane med odhodnimi kot hladen stik. Odgovor stranke premakne celoten pogovor med prejeta sporočila. Tam lahko pripravite naslednje sporočilo za pregled med odhodnimi v trenutni fazi.",
-      "Prejšnje različice najdete v zgodovini pod osnutkom ali poslanim sporočilom. Če je agent sporočilo predelal, je tu prikazana tudi zadnja opomba z zahtevanimi spremembami. Skrbniki ekipe urejajo faze in navodila v Skrbništvo › Stranke › Kartoteka strank › Prodajni cikel. Jev po teh navodilih razvršča odnose s strankami."
+      "Prejšnje različice najdete v zgodovini pod osnutkom ali poslanim sporočilom. Če je agent sporočilo predelal, je tu prikazana tudi zadnja opomba z zahtevanimi spremembami. Skrbniki ekipe urejajo faze in navodila v Skrbništvo › Stranke › Kartoteka strank › Prodajni cikel. Jev po teh navodilih razvršča odnose s strankami. Če želite fazo popraviti sami, iz pogovora odprite podatke o stranki in pod Prodajni cikel izberite drugo."
     ]
   },
   "before": {
@@ -289,8 +289,7 @@
     "after": [
       "Sporočilo, ki ne potrebuje odgovora, na primer zahvalo, lahko v svojem meniju označite z <strong>Odgovor ni potreben</strong>, zato pogovor preneha šteti kot čakajoč.",
       "Prvo sporočilo, poslano iz razdelka <strong>Odhodni nabiralnik</strong>, čaka v razdelku <strong>Odhodni nabiralnik</strong> › <strong>Poslano</strong>; ko stranka odgovori, se pogovor prikaže v razdelku <strong>Nabiralnik</strong>.",
-      "Če upravljate pogovor in se priloga ne naloži, poskusite znova v meniju sporočila.",
-      "V sistemu Android si Nessie za vsako ekipo zapomni vrstni red prejetih sporočil in nabiralnike, ki ste jih razširili v razdelku Kanali."
+      "Če upravljate pogovor in se priloga ne naloži, poskusite znova v meniju sporočila."
     ],
     "figure": {
       "alt": "Pogovor na Facebooku v nabiralniku Clients po Prevzemi, z Nadaljuj samodejne odgovore nad sporočili in poljem za odgovor spodaj.",
@@ -348,14 +347,14 @@
     "title": "Napišite e-pošto",
     "text": [
       "Uporabite <strong>Vstavi</strong> v <strong>Clients</strong> › <strong>Novo e-sporočilo</strong>, pri osnutku e-sporočila v <strong>Odhodni nabiralnik</strong>, pri e-sporočilu, odprtem z <strong>Osnutek z UI</strong>, ali pri sestavljanju v <strong>Prejeto</strong> iz povezanega poštnega predala.",
-      "V pošti v sistemu Android odprite iskalne filtre za iskanje sporočil po pošiljatelju, prejemniku, zadevi ali datumu. Vnesete lahko celotno zadevo s presledki.",
+      "V aplikacijah za telefon odprite iskalne filtre v Pošti in poiščite sporočila po pošiljatelju, prejemniku, zadevi ali datumu. Vnesete lahko celotno zadevo s presledki.",
       "Podrsajte po e-poštnem sporočilu na seznamu, da ga označite kot prebrano ali neprebrano, ga arhivirate ali si ogledate več dejanj.",
-      "V Androidu lahko izberete niti na več straneh in za vse izvedete isto dejanje. Če izgubite dostop do nabiralnika, odprite njegove nastavitve v Pošti. Če dejanje uspe le delno, ga ponovite samo za pogovore, ki so ostali izbrani. Pošta pred ponovnim odpiranjem osnutka preveri vir. Če preverjanje ne uspe, poskusite znova.",
-      "V Androidu izberite besedilo v oblikovanem e-poštnem sporočilu in tapnite gumb za oblikovanje. Tapnite prilogo za predogled datoteke PDF, slike ali besedila Officeovega dokumenta. Na tablici s širokim zaslonom se sporočilo odpre poleg seznama.",
+      "V aplikacijah za telefon lahko izberete več niti in eno dejanje za vse. Če izgubite dostop do nabiralnika, odprite njegove nastavitve v Pošti. Če dejanje uspe le delno, ga ponovite samo za pogovore, ki so ostali izbrani. Pošta pred ponovnim odpiranjem osnutka preveri vir. Če preverjanje ne uspe, poskusite znova.",
+      "Tapnite prilogo za predogled datoteke PDF, slike ali besedila Officeovega dokumenta. Na tablici s širokim zaslonom se sporočilo odpre poleg seznama.",
       "V e-poštnem pogovoru odprite Več, da delite povezavo v kanalu, vprašate agenta ali ustvarite zahtevek v projektu. Ustrezno prilogo lahko pošljete tudi v Finance. Preverite, kdo bo videl vsebino, ki jo kopirate iz zasebnega nabiralnika."
     ],
     "steps": [
-      "Napišite sporočilo. Orodna vrstica doda krepko, ležeče, naslove, sezname, citate in povezave.",
+      "Napišite sporočilo. Orodna vrstica doda krepko, ležeče, naslove, sezname, citate in povezave. V aplikacijah za telefon tapnite <strong>Navadno besedilo</strong>, da e-pošto pošljete brez oblikovanja, natanko tako, kot ste jo napisali.",
       "Za sliko izberite <strong>Vstavi</strong> › <strong>Slika</strong>, nato <strong>Ta računalnik</strong> ali <strong>Dokumenti</strong>. Če izberete vstavljeno sliko, lahko uporabite <strong>Dodaj povezavo</strong> ali <strong>Opiši sliko</strong>.",
       "Za video izberite <strong>Vstavi</strong> › <strong>Video</strong>, nato <strong>Prilepi povezavo</strong> ali <strong>Dokumenti</strong>. Če Nessie ne more pridobiti posnetka, izberite sliko. Prejemnik pritisne gumb za predvajanje na sliki, da odpre video.",
       "Za dokument izberite <strong>Vstavi</strong> › <strong>Dokument</strong> in ga izberite v <strong>Dokumenti</strong>. E-sporočilo prikaže kartico, ki jo prejemnik lahko odpre.",

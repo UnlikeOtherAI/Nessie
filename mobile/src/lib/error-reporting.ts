@@ -12,16 +12,7 @@ import {
 const faults = {
   js_unhandled: ['shell', 'runtime'],
   render_crash: ['shell', 'render'],
-  bridge_malformed: ['bridge', 'decode'],
-  bridge_handler_failed: ['bridge', 'dispatch'],
-  webview_renderer_crash: ['webview', 'renderer'],
-  webview_renderer_exhausted: ['webview', 'renderer'],
-  webview_boot_exhausted: ['webview', 'boot'],
-  webview_http_failed: ['webview', 'load'],
   auth_session_failed: ['sso', 'session'],
-  auth_queue_evicted: ['sso', 'queue'],
-  auth_callback_failed: ['sso', 'callback'],
-  auth_ack_failed: ['sso', 'ack'],
   push_channel_failed: ['push', 'channel'],
   push_category_failed: ['push', 'category'],
   push_permission_failed: ['push', 'permission'],
@@ -29,9 +20,6 @@ const faults = {
   push_initial_read_failed: ['push', 'read'],
   push_clear_failed: ['push', 'clear'],
   push_navigation_failed: ['push', 'navigation'],
-  voice_connection_failed: ['voice', 'connection'],
-  voice_audio_failed: ['voice', 'audio'],
-  voice_controller_failed: ['voice', 'controller'],
 } as const
 
 type FaultCode = keyof typeof faults
@@ -48,9 +36,8 @@ const expectedCodes = new Set([
   'ERR_WEB_BROWSER_REDIRECT', 'ERR_BIOMETRIC_CANCELLED',
 ])
 
-export const isExpectedMobileFault = (error: unknown, status?: number): boolean => {
-  if ((status !== undefined && status >= 400 && status < 500)
-    || isExpectedNoiseError(error, { statusCode: status })) return true
+export const isExpectedMobileFault = (error: unknown): boolean => {
+  if (isExpectedNoiseError(error)) return true
   if (expectedCodes.has(safeErrorCode(error) ?? '')) return true
   try {
     const details = error as (Error & { status?: unknown; statusCode?: unknown }) | undefined
@@ -108,9 +95,6 @@ export const createMobileBeforeSend = (build: MobileBuild, now = Date.now) => {
       lineno: safeCoordinate(frame.lineno),
       colno: safeCoordinate(frame.colno),
     })) ?? []
-    const status = faultCode === 'webview_http_failed' && event.tags?.status_class === '5xx'
-      ? '5xx'
-      : undefined
     const fingerprint = [faultCode, type, ...frames.slice(-3).map(
       (frame) => [frame.filename, frame.lineno, frame.colno].join(':'),
     )]
@@ -142,7 +126,6 @@ export const createMobileBeforeSend = (build: MobileBuild, now = Date.now) => {
         phase,
         platform: build.platform,
         build: build.build,
-        ...(status ? { status_class: status } : {}),
       },
       fingerprint,
       exception: {
@@ -157,14 +140,14 @@ export const createMobileBeforeSend = (build: MobileBuild, now = Date.now) => {
   }
 }
 
-type FaultSink = (code: FaultCode, error: unknown, status?: number) => void
+type FaultSink = (code: FaultCode, error: unknown) => void
 let sink: FaultSink | undefined
 
 export const setMobileFaultSink = (capture: FaultSink): void => { sink = capture }
 
-export const reportMobileFault = (code: FaultCode, error?: unknown, status?: number): void => {
+export const reportMobileFault = (code: FaultCode, error?: unknown): void => {
   try {
-    if (sink && !isExpectedMobileFault(error, status)) sink(code, error, status)
+    if (sink && !isExpectedMobileFault(error)) sink(code, error)
   } catch {
     // Reporting must never interrupt recovery or replace the original fault.
   }

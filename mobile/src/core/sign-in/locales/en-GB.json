@@ -1,0 +1,166 @@
+{
+  "headline": {
+    "work": "Good things can happen between meetings.",
+    "family": "Home, a little more organised."
+  },
+  "signIn": {
+    "getIn": "Get in",
+    "signIn": "Sign in",
+    "loadFailed": "Couldn’t load sign-in options. Check your connection and try again.",
+    "retry": "Retry loading sign-in options",
+    "none": "No sign-in providers are configured.",
+    "finishing": "Signing in…",
+    "addTitle": "Add another account",
+    "addLede": "Sign in with another account. You stay signed in as {{email}}, and can switch between them from the account menu.",
+    "accounts": "Signed in on this device",
+    "continueAs": "Continue as {{email}}",
+    "continueFailed": "{{email}} is no longer signed in on this device. Sign in again.",
+    "ended": "Your session has ended. Sign in again to carry on.",
+    "language": "Language",
+    "documentation": "Documentation"
+  },
+  "reasons": {
+    "cancelled": "Sign-in was cancelled.",
+    "expired": "Sign-in expired, please try again.",
+    "unconfirmed": "Sign-in couldn’t be confirmed. Try again.",
+    "failed": "Sign-in couldn’t be completed. Try again.",
+    "offline": "Check your connection, then try again.",
+    "limited": "Too many attempts. Try again in {{minutes}} min.",
+    "unavailable": "The sign-in service didn’t answer. Try again in a moment.",
+    "accessDenied": "Access to this team was not granted. Contact your team administrator.",
+    "accessUnavailable": "We cannot check team access right now. Try signing in again shortly.",
+    "accessUnverified": "You were signed out because UnlikeOtherAI, the service you sign in with, couldn’t confirm your access to this team. Sign in again to carry on.",
+    "deactivated": "Your access to this organisation has been turned off. Ask one of its owners or admins to turn it back on, or sign in with a different account.",
+    "membershipEnded": "UnlikeOtherAI, the service you sign in with, no longer has you as a member of this organisation. If that’s a mistake, ask one of its owners or admins, or sign in again to open another organisation.",
+    "accountLimit": "Sign out of an account on this device to add another.",
+    "accountConflict": "This sign-in doesn’t match the Nessie account we have for you. Contact support so they can fix it.",
+    "roleUnknown": "Nessie doesn’t recognise your role in this organisation. Ask one of its owners or admins to change it.",
+    "providerGone": "UnlikeOtherAI sign-in is unavailable on this install.",
+    "otherTeam": "The renewed session did not open the requested team. Try switching again."
+  },
+  "entry": {
+    "needsBrowser": "Open your organisation’s sign-in link in a web browser. This app cannot complete that sign-in yet.",
+    "openBrowser": "Continue in browser",
+    "browserFailed": "We couldn’t open the browser sign-in. Try again.",
+    "brokenLink": "This organisation sign-in link is invalid. Open a new link from your organisation.",
+    "unavailable": "This team is unavailable or your access has changed.",
+    "tryAgain": "Try again",
+    "opening": "Opening {{name}}…",
+    "noTeam": {
+      "work": "You’re not in a team yet",
+      "family": "You’re not in a family yet"
+    },
+    "noTeamDetail": "Accept an invitation, create a new one or sign in with another account.",
+    "otherAccount": "Add another account",
+    "signOut": "Sign out"
+  },
+  "invitations": {
+    "title": "Invitations",
+    "invitedBy": "Invited by {{name}}",
+    "accept": "Accept",
+    "decline": "Decline",
+    "accepting": "Accepting…",
+    "acceptFailed": "Could not accept this invitation. Try again.",
+    "declineFailed": "Could not decline this invitation. Try again."
+  },
+  "teams": {
+    "title": "Teams",
+    "team": "Team",
+    "add": "Add a team or a family",
+    "create": "Create a team",
+    "organisationWide": "Organisation-wide",
+    "empty": "No results",
+    "close": "Close",
+    "switchAccountFailed": "{{email}} is no longer signed in on this device. Add it again from the account menu.",
+    "switch": {
+      "unavailable": "This team is unavailable or your access has changed.",
+      "unknown": "Couldn’t confirm whether the switch to {{target}} completed. Check your connection and refresh before trying again.",
+      "reauthenticate": "Couldn’t finish switching to {{target}}. Sign in again when you’re ready to continue.",
+      "currentTeam": "your current team",
+      "base": "Couldn’t switch to {{target}}. You’re still in {{current}}.",
+      "verification": "This team requires another sign-in verification.",
+      "serviceUnavailable": "The sign-in service didn’t answer. Try again in a moment.",
+      "conflict": "Another session update finished first. Try again.",
+      "signInUoa": "Sign in with your sign-in provider to open it.",
+      "unlinked": "It is not linked to your sign-in provider, so it cannot be opened — signing in again will not help. An administrator has to recreate it there."
+    }
+  },
+  "create": {
+    "title": {
+      "organisation": "Create an organisation",
+      "team": "Create a team",
+      "family": "Create a family"
+    },
+    "what": "What to create",
+    "inOrganisation": "In {{name}}",
+    "inThisOrganisation": "In this organisation",
+    "newOrganisation": "New organisation",
+    "name": "Name",
+    "nameRequired": "Enter a name.",
+    "familyName": "Family name",
+    "example": {
+      "organisation": "e.g. Acme Ltd",
+      "team": "e.g. Design",
+      "family": "e.g. The Carters"
+    },
+    "explanation": {
+      "organisation": "Creates the organisation in UnlikeOtherAI with you as its owner, and opens its first team.",
+      "team": "Adds a team to your current organisation and opens it.",
+      "family": "You become the family’s first parent, and you add everyone else next."
+    },
+    "submit": {
+      "organisation": "Create organisation",
+      "team": "Create team",
+      "family": "Create family"
+    },
+    "failed": "Could not create it. Nothing was changed — try again."
+  },
+  "address": {
+    "taken": "That address is already in use.",
+    "tooShort": "Use at least 2 characters.",
+    "tooLong": "Use at most 63 characters.",
+    "charset": "Use only letters, numbers and hyphens, starting and ending with a letter or number.",
+    "doubleHyphen": "Two hyphens in a row are not allowed.",
+    "allDigits": "An address cannot be only numbers.",
+    "reserved": "That address is reserved.",
+    "checking": "Checking availability…",
+    "available": "Available",
+    "label": "Address",
+    "explanation": "The web address for this. You can change it later.",
+    "example": {
+      "organisation": "e.g. acme",
+      "team": "e.g. design"
+    }
+  },
+  "region": {
+    "title": "Billing region",
+    "help": "Prices and charges will be in {{currency}}. This can’t be changed later.",
+    "names": {
+      "UK": "United Kingdom",
+      "US": "United States",
+      "EUROPE": "Europe"
+    }
+  },
+  "firstRun": {
+    "eyebrow": "First-time setup",
+    "title": "Create the owner account for this Nessie team.",
+    "detail": "Nobody has an account here yet. The token from the server’s setup address creates the first one.",
+    "email": "Email",
+    "displayName": "Display name",
+    "password": "Password",
+    "token": "Bootstrap token",
+    "create": "Create owner account",
+    "failed": "Bootstrap failed",
+    "passwordShort": "Use at least 8 characters.",
+    "tokenRefused": "This token isn’t valid. Copy it again from the setup address.",
+    "done": "The first account already exists. Sign in instead.",
+    "required": "Required",
+    "invalidEmail": "Enter a valid email address."
+  },
+  "code": {
+    "title": "One-off login code",
+    "detail": "Paste a code or its JSON to create a new session.",
+    "signIn": "Sign in",
+    "refused": "The code is invalid, expired, or unavailable."
+  }
+}

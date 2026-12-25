@@ -247,9 +247,9 @@
   "where": {
     "title": "Mistä sen löytää",
     "items": [
-      "Avaa tietokoneella <strong>Clients</strong>, niin näet näkymän <strong>Dashboard</strong>. Napauta iPhonessa välilehtipalkin tai <strong>More</strong>-valikon kohtaa <strong>Clients</strong> ja valitse sitten valikosta sivu. Jos vastauksen lähetyksestä ei tullut vahvistusta Androidissa, avaa keskustelu uudelleen ja tarkista toimitus ennen kuin lähetät vastauksen uudelleen.",
-      "Androidissa Nessie uusii istuntosi automaattisesti. Jos näet vaihtoehdon yrittää uudelleen, napauta sitä ladataksesi sivun uudelleen. Jos et saa vahvistusta kokouksen luomisesta, tarkista kalenterisi ennen kuin lähetät kutsut uudelleen. Voit muuttaa fontti- tai näyttökokoa Androidin asetuksissa sulkematta luonnosta.",
-      "Avaa <strong>Calendars</strong> heti <strong>Outbox</strong>-osion yläpuolelta. Osio on oletuksena supistettu ja muistaa valintasi tällä laitteella. Androidissa valitun kalenterin tai tilin nimi näkyy kaikkien kalenterien näyttöpainikkeen yläpuolella. Jaettu kalenteri näyttää osallistujat. Näytä kaikki palauttaa henkilösuodattimen.",
+      "Avaa tietokoneella <strong>Clients</strong>, niin näet näkymän <strong>Dashboard</strong>. Napauta puhelinsovelluksissa kohtaa <strong>Clients</strong> välilehtipalkissa tai kohdassa <strong>More</strong> ja valitse sitten sivu valikosta.",
+      "Jos et saa vahvistusta kokouksen luomisesta, tarkista kalenterisi ennen kuin lähetät kutsut uudelleen.",
+      "Avaa <strong>Calendars</strong> heti <strong>Outbox</strong>-osion yläpuolelta. Osio on oletuksena supistettu ja muistaa valintasi tällä laitteella. Jaettu kalenteri näyttää osallistujat.",
       "Clients-valikossa on <strong>Postilaatikko</strong>, jossa ovat <strong>Kaikki</strong>, <strong>Minun</strong> ja <strong>Kohdistamattomat</strong>, sitten yksi rivi kullekin kanavalle kohdassa <strong>Tilit</strong> ja yksi kullekin vaiheelle kohdassa <strong>Elinkaari</strong>. Henkilökohtaiset kanavasi on merkitty <strong>Vain sinä</strong>, ja <strong>Postilaatikko</strong>-kohdan vieressä oleva + avaa kohdan <strong>Lisää kanava</strong>.",
       "<strong>Tehtävät</strong>, valikon yläreunassa, listaa tiimisi seurantatehtävät.",
       "Koko tiimin asetukset ovat kohdassa <strong>Ylläpito</strong> › <strong>Clients</strong>: <strong>Kanavat</strong>, <strong>Tallennetut vastaukset</strong> ja <strong>Kielet ja käännös</strong>."
@@ -260,7 +260,7 @@
     "text": [
       "Valitse Lähtevät-kansion Elinkaari-osiosta ”Ei vielä lähetetty”, niin näet tarkistusta odottavat, ajastetut tai agentille palautetut viestit.",
       "Avaa Asiakkaat ja valitse lähtevien tai saapuneiden viestien elinkaari. Näet vain vaiheet, joissa on viestejä. Ensimmäisen vahvistetun lähetyksen jälkeen viesti jää lähteviin kylmänä kontaktina. Asiakkaan vastaus siirtää koko keskustelun saapuneisiin. Siellä voit valmistella jatkoviestin tarkistettavaksi lähtevissä nykyisessä vaiheessa.",
-      "Aiemmat versiot löytyvät luonnoksen tai lähetetyn viestin alta versiohistoriasta. Jos agentti muokkasi viestiä, näet historiassa myös viimeisimmän muutospyynnön. Tiimin ylläpitäjät muokkaavat vaiheita ja ohjeita kohdassa Hallinta › Asiakkaat › Asiakastiedot › Myynnin elinkaari. Jev luokittelee asiakassuhteet ohjeiden perusteella."
+      "Aiemmat versiot löytyvät luonnoksen tai lähetetyn viestin alta versiohistoriasta. Jos agentti muokkasi viestiä, näet historiassa myös viimeisimmän muutospyynnön. Tiimin ylläpitäjät muokkaavat vaiheita ja ohjeita kohdassa Hallinta › Asiakkaat › Asiakastiedot › Myynnin elinkaari. Jev luokittelee asiakassuhteet ohjeiden perusteella. Jos haluat korjata vaiheen itse, avaa keskustelusta asiakkaan tiedot ja valitse toinen vaihe kohdasta Myynnin elinkaari."
     ]
   },
   "before": {
@@ -289,8 +289,7 @@
     "after": [
       "Viesti, joka ei vaadi vastausta, kuten kiitos, voidaan merkitä valikosta kohdalla <strong>Vastausta ei tarvita</strong>, jolloin keskustelu lakkaa laskemasta odottavaksi.",
       "Kohdasta <strong>Lähtevät</strong> lähetetty ensimmäinen viesti odottaa kohdassa <strong>Lähtevät</strong> › <strong>Lähetetty</strong>; kun asiakas vastaa, keskustelu näkyy kohdassa <strong>Postilaatikko</strong>.",
-      "Jos hallinnoit keskustelua eikä liite lataudu, yritä uudelleen viestin valikosta.",
-      "Androidissa Nessie muistaa tiimikohtaisesti saapuneiden viestien lajittelujärjestyksen ja Kanavat-osiossa laajentamasi postilaatikot."
+      "Jos hallinnoit keskustelua eikä liite lataudu, yritä uudelleen viestin valikosta."
     ],
     "figure": {
       "alt": "Facebook-keskustelu Clients-postilaatikossa Ota haltuun -toiminnon jälkeen, Jatka automaattisia vastauksia viestien yläpuolella ja vastauskenttä alla.",
@@ -348,14 +347,14 @@
     "title": "Kirjoita sähköposti",
     "text": [
       "<strong>Lisää</strong> on käytettävissä kohdassa <strong>Clients</strong> › <strong>Uusi sähköposti</strong>, sähköpostiluonnoksessa kohdassa <strong>Lähtevät</strong>, sähköpostissa, joka on avattu painikkeella <strong>Luonnostele tekoälyllä</strong>, tai kun kirjoitat <strong>Saapuneet-osiossa</strong> yhdistetystä postilaatikosta.",
-      "Avaa Androidin sähköpostin hakusuodattimet, kun haluat etsiä viestejä lähettäjän, vastaanottajan, aiheen tai päivämäärän perusteella. Voit kirjoittaa koko aiheen välilyönteineen.",
+      "Avaa puhelinsovelluksissa Sähköpostin hakusuodattimet ja etsi viestejä lähettäjän, vastaanottajan, aiheen tai päivämäärän mukaan. Voit kirjoittaa koko aiheen välilyönteineen.",
       "Pyyhkäise sähköpostiviestiä luettelossa, niin voit merkitä sen luetuksi tai lukemattomaksi, arkistoida sen tai nähdä lisää toimintoja.",
-      "Androidissa voit valita viestiketjuja useilta sivuilta ja tehdä niille saman toiminnon. Jos et pääse postilaatikkoon, avaa sen asetukset Sähköpostissa. Jos toiminto onnistuu vain osittain, yritä uudelleen niiden viestiketjujen osalta, jotka jäivät valituiksi. Sähköposti tarkistaa lähteen ennen luonnoksen avaamista uudelleen. Jos tarkistus epäonnistuu, yritä uudelleen.",
-      "Valitse Androidissa tekstiä muotoillusta sähköpostista ja napauta muotoilupainiketta. Napauta liitettä, niin näet PDF-tiedoston, kuvan tai Office-asiakirjan tekstin esikatselun. Leveänäyttöisellä tabletilla viesti avautuu luettelon viereen.",
+      "Puhelinsovelluksissa voit valita useita ketjuja ja niille kaikille yhden toiminnon. Jos et pääse postilaatikkoon, avaa sen asetukset Sähköpostissa. Jos toiminto onnistuu vain osittain, yritä uudelleen niiden viestiketjujen osalta, jotka jäivät valituiksi. Sähköposti tarkistaa lähteen ennen luonnoksen avaamista uudelleen. Jos tarkistus epäonnistuu, yritä uudelleen.",
+      "Napauta liitettä, niin näet PDF-tiedoston, kuvan tai Office-asiakirjan tekstin esikatselun. Leveänäyttöisellä tabletilla viesti avautuu luettelon viereen.",
       "Avaa sähköpostiketjussa Lisää, kun haluat jakaa linkin kanavalla, kysyä agentilta tai luoda projektiin tiketin. Voit lähettää sopivan liitteen myös taloushallintoon. Tarkista, kuka näkee yksityisestä postilaatikostasi kopioimasi sisällön."
     ],
     "steps": [
-      "Kirjoita viesti. Työkalurivi lisää lihavoinnin, kursiivin, otsikot, luettelot, lainaukset ja linkit.",
+      "Kirjoita viesti. Työkalurivi lisää lihavoinnin, kursiivin, otsikot, luettelot, lainaukset ja linkit. Puhelinsovelluksissa voit lähettää sähköpostin ilman muotoiluja, täsmälleen niin kuin kirjoitit sen, napauttamalla <strong>Pelkkä teksti</strong>.",
       "Kuvaa varten valitse <strong>Lisää</strong> › <strong>Kuva</strong> ja sitten <strong>Tämä tietokone</strong> tai <strong>Dokumentit</strong>. Valitse lisätty kuva, niin voit käyttää toimintoa <strong>Lisää linkki</strong> tai <strong>Kuvaile kuva</strong>.",
       "Videota varten valitse <strong>Lisää</strong> › <strong>Video</strong> ja sitten <strong>Liitä linkki</strong> tai <strong>Dokumentit</strong>. Jos Nessie ei saa videosta kuvakaappausta, valitse kuva. Vastaanottaja avaa videon painamalla kuvan toistopainiketta.",
       "Dokumenttia varten valitse <strong>Lisää</strong> › <strong>Dokumentti</strong> ja valitse se kohdasta <strong>Dokumentit</strong>. Sähköpostissa näkyy kortti, jonka vastaanottaja voi avata.",

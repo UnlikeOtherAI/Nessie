@@ -7,6 +7,8 @@ struct ConversationPresentations: ViewModifier {
   @ObservedObject var controller: ConversationController
   let api: ChatAPI
   let identity: ChatPageIdentity
+  /// The call this visit to the address already opened a ring for, so Back never rings twice.
+  @State private var namedCall: String?
 
   private var promptShown: Binding<Bool> {
     Binding(
@@ -19,7 +21,7 @@ struct ConversationPresentations: ViewModifier {
     case .rename: return L("Rename this conversation")
     case .leave: return L("Leave channel?")
     case .archive: return L("Archive channel?")
-    case .callStarted: return L("Call started")
+    case .callRefused(let refusal): return refusal.title
     case .failure: return L("Something went wrong")
     }
   }
@@ -30,7 +32,7 @@ struct ConversationPresentations: ViewModifier {
     case .leave:
       return L("You will stop receiving messages from this channel. A private channel needs an invitation to join again.")
     case .archive: return L("This channel will be hidden from the channel list. You can unarchive it later.")
-    case .callStarted: return L("Your call is ready.")
+    case .callRefused(let refusal): return refusal.message
     case .failure(let text): return text
     }
   }
@@ -47,9 +49,13 @@ struct ConversationPresentations: ViewModifier {
     case .archive:
       Button(L("Archive")) { controller.confirmArchive() }
       Button(L("Cancel"), role: .cancel) {}
-    case .callStarted(let url):
-      Button(L("Join call")) { controller.openCall(url) }
-      Button(L("Cancel"), role: .cancel) {}
+    case .callRefused(let refusal):
+      if let running = refusal.running {
+        Button(L("Join existing call")) { controller.openCall(running) }
+      } else if let connection = refusal.connection {
+        Button(connection.title) { controller.navigate(connection.path) }
+      }
+      Button(L("Close"), role: .cancel) {}
     case .failure:
       Button(L("Dismiss"), role: .cancel) {}
     }
@@ -60,6 +66,10 @@ struct ConversationPresentations: ViewModifier {
       switch sheet {
       case .people:
         ConversationPeopleSheet(api: api, context: context) { Task { await controller.load() } }
+      case .call:
+        ConversationCallerSheet(
+          controller: controller, channel: context.channel.label,
+          openSetting: context.canManageCallSettings ? { controller.navigate("/admin/teams") } : nil)
       case .reminders:
         ConversationRemindersSheet(api: api, thread: context.thread) { controller.setHasReminders($0) }
       case .agent:
@@ -73,8 +83,21 @@ struct ConversationPresentations: ViewModifier {
     }
   }
 
+  /// A push tap named a call to answer in this room (`?incomingCall=`). The ring opens once per visit
+  /// to the address, and only if the call still rings for this person.
+  @MainActor private func answerNamedCall() {
+    let parts = identity.parts
+    guard parts.count >= 2, let callID = ChatPath.incomingCall(identity.path), namedCall != callID else { return }
+    namedCall = callID
+    CallRingCenter.shared.present(callID: callID, channelID: parts[1])
+  }
+
   func body(content: Content) -> some View {
     content
+      .task(id: identity.path) { answerNamedCall() }
+      .onReceive(NotificationCenter.default.publisher(for: .chatCallChanged)) { _ in
+        Task { await controller.refreshCall() }
+      }
       .alert(
         controller.prompt.map(title) ?? "", isPresented: promptShown, presenting: controller.prompt
       ) { prompt in

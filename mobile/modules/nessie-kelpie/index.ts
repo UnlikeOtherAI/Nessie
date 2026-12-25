@@ -1,6 +1,7 @@
+import type { EarlierPage } from '../../src/core/navigation/earlier-page'
 import { requireOptionalNativeModule, type EventSubscription } from 'expo-modules-core'
 
-type NativeKelpie = {
+type NativeKelpie = EarlierPage & {
   prepare: () => Promise<{ protocolVersion: 1; nonce: string; localBrowser?: true } | null>
   receive: (message: string) => Promise<void>
   retire: () => Promise<void>

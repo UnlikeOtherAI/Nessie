@@ -1,6 +1,8 @@
 import NessieUI
 import SwiftUI
 
+/// Dev's New session on one computer. Only the pairing owner is answered; the
+/// start is followed until the session exists, and every refusal is said here.
 struct DevStart: View {
   let api: ChatAPI
   let machine: String
@@ -12,106 +14,190 @@ struct DevStart: View {
   @State private var prompt = ""
   @State private var model = ""
   @State private var effort = ""
+  /// The computer's name, which the message to the assistant says.
+  @State private var computer = ""
   @State private var attempt: [String: String]?
   @State private var status: ChatValue = .null
-  @State private var busy = false
-  @State private var error: String?
+  @State private var sending = false
+  @State private var sendError: String?
+  @State private var reads = 0
 
   private var base: String { "/api/v1/executors/" + ClientsLink.segment(machine) + "/coding-sessions" }
+  private var state: String { status["state"].text }
+  private var busy: Bool { sending || state == "starting" }
+  private var editable: Bool {
+    attempt == nil || state == "unavailable" || sendError != nil
+      || state == "refused" && status["code"].text != "outcome_unknown"
+  }
 
   var body: some View {
     Section {
-      NessieButton(devText("newSession.action")) { expanded.toggle() }
-      if expanded {
-        DevRead(api: api, path: base + "/start-options", loadingKey: "machines.loading",
-                errorKey: "machines.loadError", every: { _ in .seconds(20) }, content: { data in
-          let reason = data["unavailable"].text
-          if !reason.isEmpty { NessieNotice(devWord("newSession.unavailable", reason)) } else { form(data) }
-        })
-        if let error { NessieNotice(error, tone: .danger) }
-        let state = status["state"].text
-        if state == "waiting_approval" || state == "starting" {
-          NessieNotice(devText(state == "starting" ? "newSession.starting" : "newSession.waitingApproval"))
-          NessieButton(devText("newSession.openConversation")) {
-            navigate("/channels/" + ClientsLink.segment(status["channelId"].text))
-          }
-        }
-      }
+      DevRead(api: api, path: base + "/start-options", loadingKey: "machines.loading",
+              errorKey: "machines.loadError", revision: reads, every: { _ in .seconds(20) },
+              request: options, content: { data in
+        if data != .null { doorway(data) }
+      })
     }
-    .task(id: status.id) {
-      while api.isActive && !Task.isCancelled && ["waiting_approval", "starting"].contains(status["state"].text) {
-        try? await Task.sleep(for: .seconds(2))
-        guard !Task.isCancelled else { return }
-        if let next = try? await api.get(base + "/starts/" + ClientsLink.segment(status.id)), !Task.isCancelled {
-          receive(next)
-        }
-      }
+  }
+
+  /// Anyone but the owner is told the computer does not exist: no doorway, no error.
+  private func options() async throws -> ChatValue {
+    do { return try await api.get(base + "/start-options") } catch let failure as ChatFailure
+      where failure.status == 404 { return .null }
+  }
+
+  @ViewBuilder private func doorway(_ data: ChatValue) -> some View {
+    let unavailable = data["unavailable"].text
+    if !unavailable.isEmpty && !expanded {
+      NessieNotice(devWord("newSession.unavailable", unavailable))
+    } else {
+      NessieButton(devText("newSession.action")) { expanded.toggle() }
+        .task(id: status.id) { await follow() }
+        .task { await name() }
+      if expanded { form(data) }
     }
   }
 
   @ViewBuilder private func form(_ data: ChatValue) -> some View {
     let roots = data["rootNames"].items.map(\.text)
     let root = roots.contains(folder) ? folder : roots.first ?? ""
-    let models = data["modelCatalog"]["providers"][agent]["models"].items.filter { $0["selectable"].yes }
-    let efforts = models.first { $0.id == model }?["efforts"].items.map { $0["level"].text } ?? []
-    let locked = busy || ["starting", "waiting_approval"].contains(status["state"].text)
+    let choices = DevStartChoices(catalog: data["modelCatalog"], agent: agent, model: model, effort: effort)
+    Text(devText("newSession.description", ["computer": computer]))
     Group {
+      if choices.hasCatalog { pickers(choices) }
       Picker(devText("newSession.folder"), selection: Binding(get: { root }, set: { folder = $0 })) {
         ForEach(roots, id: \.self) { Text($0).tag($0) }
       }
+      Text(devText("newSession.path"))
       NessieTextField(devText("newSession.pathPlaceholder"), text: $subpath)
-      Picker(devText("newSession.codingAgent"), selection: $agent) {
-        Text("Codex").tag("codex")
-        Text("Claude").tag("claude")
-      }.onChange(of: agent) { _, _ in model = ""; effort = "" }
-      if !models.isEmpty {
-        Picker(devText("newSession.model"), selection: $model) {
-          Text(devText("newSession.providerDefault")).tag("")
-          ForEach(models, id: \.id) { Text($0.label).tag($0.id) }
-        }.onChange(of: model) { _, _ in effort = "" }
-      }
-      if !efforts.isEmpty {
-        Picker(devText("newSession.effort"), selection: $effort) {
-          Text(devText("newSession.providerDefault")).tag("")
-          ForEach(efforts, id: \.self) { Text($0).tag($0) }
-        }
-      }
-      NessieTextField(devText("newSession.promptPlaceholder"), text: $prompt)
-      NessieButton(devText("newSession.start")) { start(root) }
-        .disabled(root.isEmpty || prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
-                    prompt.count > 32_000)
-    }.disabled(locked || data["restored"].yes)
+      Text(devText("newSession.pathHint", ["folder": root]))
+      Text(devText("newSession.prompt"))
+      NessieTextArea(devText("newSession.promptPlaceholder"), text: $prompt, minLines: 4)
+    }.disabled(!editable)
+    if busy { NessieNotice(devText("newSession.starting", ["computer": computer])) }
+    outcome(root)
+    if sendError == "newSession.sendFailed", let attempt {
+      NessieButton(devText("newSession.retry")) { send(attempt) }.disabled(busy)
+    } else if editable {
+      NessieButton(devText("newSession.start")) { start(root, choices) }
+        .disabled(busy || root.isEmpty || computer.isEmpty || choices.invalid || data["restored"].yes
+          || trimmed(prompt).isEmpty || prompt.count > 32_000)
+    }
   }
 
-  private func start(_ root: String) {
-    var body = ["agent": agent, "root": root, "prompt": prompt, "message": devText("newSession.message", [
-      "agent": agent, "computer": machine, "folder": root, "prompt": prompt
-    ])]
-    if !subpath.isEmpty { body["path"] = subpath }
+  @ViewBuilder private func pickers(_ choices: DevStartChoices) -> some View {
+    if choices.providers.count > 1 {
+      Picker(devText("newSession.codingAgent"), selection: Binding(
+        get: { choices.provider }, set: { agent = $0; model = ""; effort = "" })) {
+        ForEach(choices.providers, id: \.self) { Text(DevStartChoices.name($0)).tag($0) }
+      }
+    }
+    Picker(devText("newSession.model"), selection: Binding(get: { model }, set: { model = $0; effort = "" })) {
+      if !model.isEmpty && choices.selected == nil { Text(model).tag(model) }
+      Text(devText("newSession.providerDefault")).tag("")
+      ForEach(choices.models.filter { $0.id != "default" && ($0["selectable"].yes || $0.id != model) },
+              id: \.id) { row in
+        Text(row["selectable"].yes ? row["displayName"].text
+          : devText("newSession.modelRestricted", ["model": row["displayName"].text]))
+          .tag(row.id).selectionDisabled(!row["selectable"].yes)
+      }
+    }.disabled(choices.listed != "listed")
+    if let about = choices.selected?["description"].text, !about.isEmpty { Text(about) }
+    if choices.invalid { NessieNotice(devText(choices.invalidKey), tone: .warning) }
+    if !choices.efforts.isEmpty || !effort.isEmpty {
+      Picker(devText("newSession.effort"), selection: $effort) {
+        Text(devText("newSession.providerDefault")).tag("")
+        if !effort.isEmpty && !choices.efforts.contains(effort) {
+          Text(devWord("newSession.efforts", effort)).tag(effort).selectionDisabled()
+        }
+        ForEach(choices.efforts, id: \.self) { Text(devWord("newSession.efforts", $0)).tag($0) }
+      }
+    }
+  }
+
+  @ViewBuilder private func outcome(_ root: String) -> some View {
+    if state == "waiting_approval" {
+      NessieNotice(devText("newSession.waitingApproval"), tone: .warning)
+    }
+    if let words = DevStartRefusal.words(status, attempt: attempt, root: root) {
+      NessieNotice(words, tone: .danger)
+    }
+    if let sendError { NessieNotice(devText(sendError), tone: .danger) }
+    if state == "unavailable" && status["reason"].text == "assistant_no_access" {
+      NessieButton(devText("newSession.openAgents")) {
+        navigate("/admin/computers/" + ClientsLink.segment(machine) + "?tab=agents")
+      }
+    }
+    if !status["channelId"].text.isEmpty {
+      NessieButton(devText("newSession.openConversation")) {
+        navigate("/channels/" + ClientsLink.segment(status["channelId"].text))
+      }
+    }
+  }
+
+  private func trimmed(_ value: String) -> String { value.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+  private func start(_ root: String, _ choices: DevStartChoices) {
+    let path = trimmed(subpath)
+    let task = trimmed(prompt)
+    var body = ["id": UUID().uuidString.lowercased(), "root": root, "prompt": task,
+                "message": devText("newSession.message", [
+                  "agent": choices.providerName, "computer": computer,
+                  "folder": path.isEmpty ? root : root + "/" + path, "prompt": task
+                ])]
+    if !path.isEmpty { body["path"] = path }
+    if choices.hasCatalog { body["agent"] = choices.provider }
     if !model.isEmpty { body["model"] = model }
     if !effort.isEmpty { body["effort"] = effort }
-    let same = attempt?.filter { $0.key != "id" } == body
-    body["id"] = same ? attempt?["id"] : UUID().uuidString.lowercased()
+    send(body)
+  }
+
+  /// A retry repeats the same id, which the server answers with the start it already made.
+  private func send(_ body: [String: String]) {
     attempt = body
-    busy = true
-    error = nil
+    status = .null
+    sending = true
+    sendError = nil
     Task {
-      defer { busy = false }
+      defer { sending = false }
       do {
         receive(try await api.get(base + "/starts", "POST", body))
-      } catch { self.error = devText("newSession.sendFailed") }
+      } catch {
+        let code = (error as? ChatFailure)?.status ?? 0
+        let refused = (400..<500).contains(code) && code != 408 && code != 429
+        sendError = refused ? "newSession.sendRefused" : "newSession.sendFailed"
+        // What the computer offers may have moved: read it again.
+        reads += 1
+      }
     }
+  }
+
+  private func follow() async {
+    while api.isActive && !Task.isCancelled && ["waiting_approval", "starting"].contains(state) {
+      try? await Task.sleep(for: .milliseconds(1_500))
+      guard !Task.isCancelled else { return }
+      if let next = try? await api.get(base + "/starts/" + ClientsLink.segment(status.id)), !Task.isCancelled {
+        receive(next)
+      }
+    }
+  }
+
+  private func name() async {
+    guard let all = try? await api.get("/api/v1/executors") else { return }
+    computer = all.items.first { $0.id == machine }?["label"].text ?? ""
   }
 
   private func receive(_ next: ChatValue) {
     guard api.isActive else { return }
     status = next
-    switch next["state"].text {
-    case "started":
+    if DevStartRefusal.modelRefused(next) { reads += 1 }
+    if next["state"].text == "started" {
+      expanded = false
+      attempt = nil
+      status = .null
+      subpath = ""
+      prompt = ""
       navigate("/dev/" + ClientsLink.segment(machine) + "/" + ClientsLink.segment(next["sessionId"].text))
-    case "refused": error = devText("newSession.refused.other"); attempt = nil
-    case "unavailable": error = devWord("newSession.unavailable", next["reason"].text); attempt = nil
-    default: break
     }
   }
 }

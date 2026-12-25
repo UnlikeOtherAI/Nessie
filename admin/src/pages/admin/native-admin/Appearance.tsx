@@ -4,6 +4,7 @@ import { useNavigationStyleSetting } from '../../../facades/auth/hooks'
 import { requestNativeAppIcon, useNativeAppIcon } from '../../../facades/native-app-icon'
 import type { AdminItem, AdminPublisher } from '../../../lib/native-admin-presentation'
 import { readNativeShellInfo } from '../../../lib/native-shell'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useTabParam } from '../../../navigation/useTabParam'
 import { useFontScale } from '../../../providers/FontScaleProvider'
 import { APPEARANCE_TABS } from '../../settings/AppearancePage'
@@ -54,11 +55,14 @@ function Styles(frame: AccountFrame) {
 }
 
 function Sections(frame: AccountFrame) {
-  const { t, label, projectsAllowed, preferences, isError, refetch, adding, setAdding, rows,
+  const { t, label, managesPeople, projectsAllowed, preferences, isError, refetch, adding, setAdding, rows,
     loadingProjects, busy, move, available, add, remove } = useSectionsPanel()
   const { t: common } = useTranslation('common')
   const [search, filter] = useState('')
+  const open = useOpenRoute()
   const items: AdminItem[] = [...frame.items, { id: 'intro', kind: 'notice', label: t('appearance.sections.description') }]
+  if (managesPeople) items.push({ id: 'people', kind: 'button', label: t('team.openPeople'),
+    run: () => void open('/admin/people') })
   if (!readNativeShellInfo()?.navigationTabs) {
     items.push({ id: 'update', kind: 'notice', label: t('appearance.sections.nativeUpdate') })
   }

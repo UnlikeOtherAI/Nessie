@@ -1,7 +1,7 @@
 import { LineDiffView } from '../../../shared/LineDiffView'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { diffChanged, lineDiff } from '../../../shared/line-diff'
+import { diffChanged, lineDiff } from '../../../../lib/line-diff'
 
 /**
  * What the preparation changed: the original beside the text that will be

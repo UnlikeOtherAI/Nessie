@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { opensInSettings } from './settings.mjs'
 
 export async function checkSecurity({ base, page, tap, command, form, visible, notice, send, fixtures }) {
   const path = '/admin/security'
@@ -133,4 +134,11 @@ export async function checkSecurity({ base, page, tap, command, form, visible, n
   await visible('new-key')
   const tabs = await page.evaluate(() => window.probe.screen.items.find(row => row.id === 'tabs').choices.map(row => row.id))
   assert.ok(!tabs.includes('sso'))
+  // Your settings shows a person's own access only, whoever they are.
+  fixtures.supervision.admin = true
+  fixtures.access.operator = true
+  await opensInSettings({ page, base }, 'security?tab=programs')
+  const own = await page.evaluate(() => window.probe.screen.items)
+  assert.deepEqual(own.find(row => row.id === 'tabs').choices.map(row => row.id), ['keys', 'programs', 'devices'])
+  assert.ok(!own.some(row => row.id === 'org'))
 }

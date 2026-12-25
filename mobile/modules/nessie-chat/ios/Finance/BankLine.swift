@@ -105,7 +105,7 @@ private struct BankCandidates: View {
       NessieListRow(bankCopy("viewTransactionList"), accessory: .chevron) {
         scope.open(CashPlanAddress.root + "transactions")
       }
-    }
+    }.financeUnsaved(!selected.isEmpty)
   }
 
   private func remove(_ entry: ChatValue) { selected.removeAll { $0.id == entry.id } }
@@ -130,19 +130,36 @@ struct BankComparison: View {
   let previous: [ChatValue]
   let next: [ChatValue]
   let currency: String
+  /// Set where the web opens each transaction from the comparison.
+  var open: ((String) -> Void)?
 
   var body: some View {
-    NessieValueRow(financeCopy("bankHistory.before"), value: list(previous))
-    NessieValueRow(financeCopy("bankHistory.after"), value: list(next))
+    side("before", previous)
+    side("after", next)
+  }
+
+  @ViewBuilder private func side(_ key: String, _ entries: [ChatValue]) -> some View {
+    let label = financeCopy("bankHistory." + key)
+    if let open, !entries.isEmpty {
+      NessieListRow(label)
+      ForEach(entries, id: \.id) { row in
+        FinanceLeaveRow(label: title(row), subtitle: detail(row)) { open(row.id) }
+      }
+    } else { NessieValueRow(label, value: list(entries)) }
+  }
+
+  private func title(_ row: ChatValue) -> String {
+    row["description"] == .null ? row["title"].text : row["description"].text
+  }
+
+  private func detail(_ row: ChatValue) -> String {
+    let money = ChatValue.object(["currency": .string(currency), "amount": row["amount"]])
+    return financeDate(row["date"].text) + " · " + financeAmount(money)
   }
 
   private func list(_ entries: [ChatValue]) -> String {
     guard !entries.isEmpty else { return financeCopy("bankHistory.noMatch") }
-    return entries.map { row in
-      let money = ChatValue.object(["currency": .string(currency), "amount": row["amount"]])
-      let title = row["description"] == .null ? row["title"].text : row["description"].text
-      return [title, financeDate(row["date"].text), financeAmount(money)].joined(separator: " · ")
-    }.joined(separator: "\n")
+    return entries.map { title($0) + " · " + detail($0) }.joined(separator: "\n")
   }
 }
 
@@ -165,10 +182,9 @@ private struct BankHistory: View {
 
   private func rows(_ history: ChatValue) -> some View {
     ForEach(history["rows"].items, id: \.self) { event in
-      let actor = financeCopy("bankHistory.actor", ["id": event["actorId"].text])
-      NessieListRow(event["at"].text, subtitle: actor)
+      NessieListRow(financeInstant(event["at"].text))
       BankComparison(previous: event["previousEntries"].items, next: event["entries"].items,
-                     currency: scope.row["currency"].text)
+                     currency: scope.row["currency"].text, open: { scope.entry($0) })
       NessieListRow(cashCopy("operationLookup"), accessory: .chevron) {
         scope.open(CashPlanAddress.root + "operations?key=" + event["key"].text)
       }

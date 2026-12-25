@@ -36,9 +36,10 @@ final class AgentCallCoordinator: NSObject {
     private(set) var isMuted = false
     private(set) var lastError: String?
     private(set) var lastFault: VoiceCallFault?
+    private(set) var lastRefusal: String?
     private(set) var displayName = "Personal Assistant"
 
-    /// Fired on every state transition, so the JS side can mirror it.
+    /// Fired on every state transition, so the controller can mirror it.
     var onChange: (() -> Void)?
 
     var hasCall: Bool { state != .idle }
@@ -78,6 +79,7 @@ final class AgentCallCoordinator: NSObject {
         isMuted = false
         lastError = nil
         lastFault = nil
+        lastRefusal = nil
         publish(.requesting)
 
         let handle = CXHandle(type: .generic, value: displayName)
@@ -87,7 +89,8 @@ final class AgentCallCoordinator: NSObject {
         do {
             try await request(CXTransaction(action: action))
         } catch {
-            clearCallState(error: Self.describe(error), fault: .unexpected(error, during: .controller))
+            clearCallState(error: Self.describe(error), fault: .unexpected(error, during: .controller),
+                           refusal: Self.refusal(error))
             throw error
         }
     }
@@ -118,6 +121,17 @@ final class AgentCallCoordinator: NSObject {
         }
     }
 
+    private static func refusal(_ error: Error) -> String? {
+        let nsError = error as NSError
+        guard nsError.domain == CXErrorDomainRequestTransaction,
+              let code = CXErrorCodeRequestTransactionError.Code(rawValue: nsError.code) else { return nil }
+        switch code {
+        case .unentitled, .unknownCallProvider: return VoiceRefusalCode.deviceCannotCall
+        case .callUUIDAlreadyExists, .maximumCallGroupsReached: return VoiceRefusalCode.callInProgress
+        default: return nil
+        }
+    }
+
     func endCall() async throws {
         guard let activeCallID else { throw CoordinatorError.noActiveCall }
         let previous = state
@@ -130,6 +144,12 @@ final class AgentCallCoordinator: NSObject {
             publish(previous)
             throw error
         }
+    }
+
+    /// The call's sign-in or team is over. iOS may refuse a hang-up; this call ends all the same.
+    func retire() async {
+        guard state != .ending else { return }
+        do { try await endCall() } catch { endCurrentCall(reason: .remoteEnded) }
     }
 
     func setMuted(_ muted: Bool) async throws {
@@ -156,7 +176,7 @@ final class AgentCallCoordinator: NSObject {
         let cxReason: CXCallEndedReason
         switch reason {
         case .remoteEnded: cxReason = .remoteEnded
-        case .limitReached: cxReason = .remoteEnded
+        case .refused: cxReason = .failed
         case .failed: cxReason = .failed
         }
         provider.reportCall(with: callID, endedAt: Date(), reason: cxReason)
@@ -165,15 +185,16 @@ final class AgentCallCoordinator: NSObject {
         Task { [weak self] in
             guard let self else { return }
             await self.session.disconnectCall()
-            self.clearCallState(error: reason.message, fault: reason.fault)
+            self.clearCallState(error: reason.message, fault: reason.fault, refusal: reason.refusal)
         }
     }
 
-    private func clearCallState(error: String? = nil, fault: VoiceCallFault? = nil) {
+    private func clearCallState(error: String? = nil, fault: VoiceCallFault? = nil, refusal: String? = nil) {
         activeCallID = nil
         isMuted = false
         lastError = error
         lastFault = fault
+        lastRefusal = refusal
         publish(.idle)
     }
 
@@ -230,7 +251,7 @@ extension AgentCallCoordinator: CXProviderDelegate {
                 provider.reportCall(with: action.callUUID, endedAt: Date(), reason: .failed)
                 await self.session.disconnectCall()
                 let message = (error as? VoiceCallError)?.errorDescription ?? "The call could not connect."
-                self.clearCallState(error: message, fault: fault)
+                self.clearCallState(error: message, fault: fault, refusal: VoiceRefusalCode.of(error))
             }
         }
     }

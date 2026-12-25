@@ -69,7 +69,8 @@
     "after": [
       "Razporeditev se shrani ob koncu vsakega vleka ali spreminjanja velikosti: vrstica pod naslovom pravi <strong>Shranjujem…</strong>, nato <strong>Shranjeno</strong>. <strong>Končano</strong> samo zapusti urejanje, zato ni ničesar za shraniti ali zavreči. Če je nekdo drug med vašim razporejanjem spremenil nadzorno ploščo, vrstica pravi <strong>Pravkar posodobil nekdo drug</strong> in nadzorna plošča se naloži znova z njegovo spremembo.",
       "Nadzorna plošča ohrani ločeno razporeditev za široke, srednje in telefonske zaslone. Razporedite tisto, ki si jo ogledujete.",
-      "Nadzorna plošča, odprta ob pogovoru, se razporedi enako, z <strong>Uredi postavitev</strong> in <strong>Končano</strong>."
+      "Nadzorna plošča, odprta ob pogovoru, se razporedi enako, z <strong>Uredi postavitev</strong> in <strong>Končano</strong>.",
+      "Nadzorno ploščo lahko razporedite tudi v aplikacijah za telefon in tablico: v meniju zgoraj desno izberite <strong>Uredi</strong>, nato pripomoček povlecite za ročico ali uporabite možnosti za premik in velikost v njegovem meniju. Telefon prikaže en stolpec, v katerem spreminjate vrstni red in višino pripomočkov; na širšem zaslonu lahko spremenite tudi njihovo širino in jih postavite drugega ob drugega."
     ]
   },
   "addWidget": {
@@ -86,7 +87,7 @@
       "Izberite <strong>Dodaj pripomoček</strong>. Pripomoček se pojavi na dnu nadzorne plošče; povlecite ga, kamor sodi."
     ],
     "after": [
-      "Panel doda pripomoček v njegovi najpreprostejši obliki in uporabi vire, ki že obstajajo. Če želite povezati nov vir, spremeniti ali odstraniti pripomoček ali dodati primerjavo s prejšnjim obdobjem, črto trenda na kartici, stolpce namesto črte ali značke stanja v tabeli, vprašajte Oblikovalca nadzornih plošč."
+      "Panel doda pripomoček v njegovi najpreprostejši obliki in uporabi vire, ki že obstajajo. Če želite povezati nov vir, spremeniti ali odstraniti pripomoček ali dodati primerjavo s prejšnjim obdobjem, črto trenda na kartici, stolpce namesto črte ali značke stanja v tabeli, vprašajte Oblikovalca nadzornih plošč. V aplikacijah za telefon in tablico lahko pripomoček spremenite ali odstranite tudi sami: med urejanjem nadzorne plošče v meniju pripomočka izberite <strong>Uredi</strong> ali <strong>Odstrani</strong>."
     ]
   },
   "upToDate": {
@@ -156,7 +157,7 @@
   "versions": {
     "title": "Preverite, kaj se je spremenilo na nadzorni plošči",
     "steps": [
-      "Odprite nadzorno ploščo in izberite <strong>Zgodovina</strong>.",
+      "Odprite nadzorno ploščo in izberite <strong>Zgodovina</strong>. V aplikacijah za telefon in tablico izberite <strong>Različice</strong> v meniju zgoraj desno.",
       "V razdelku <strong>Različice</strong> preverite, kdaj se je nadzorna plošča spremenila, kaj se je spremenilo in ali je spremembo izvedel agent."
     ],
     "after": [

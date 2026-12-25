@@ -1,5 +1,6 @@
 package works.nessie.ui
 
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -17,21 +18,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.KeyboardCapitalization
 
 /** One reaction under a message: the emoji, how many people chose it, and whether the reader did. */
 data class NessieReaction(val emoji: String, val count: Int, val isMine: Boolean = false)
@@ -230,14 +227,13 @@ fun NessieReplySummary(
     }
 }
 
-private const val COMPOSER_LINES = 6
-
 /**
  * Where a conversation is written: a growing text field with at most one action before it and the
  * send button after it. Attachments, notices and suggestions go in `accessory`, above the field.
  * Put it in a `NessieBottomBar`. `trailing` stands in for Send while there is nothing to send;
  * `canSend` overrides the rule that there has to be text, for a message that is only a file.
- * While `isBusy`, the draft stays visible and read-only.
+ * While `isBusy`, the draft stays visible and read-only. A composer given `onReceiveContent` takes files
+ * pasted, dropped or sent by the keyboard into its field.
  */
 @Composable
 fun NessieComposer(
@@ -250,6 +246,7 @@ fun NessieComposer(
     canSend: Boolean? = null,
     leading: NessieBarAction? = null,
     trailing: NessieBarAction? = null,
+    onReceiveContent: ((List<Uri>) -> Unit)? = null,
     accessory: (@Composable () -> Unit)? = null,
 ) {
     val palette = LocalNessiePalette.current
@@ -267,30 +264,13 @@ fun NessieComposer(
             if (leading != null) {
                 NessieIconButton(leading.icon, leading.label, leading.onClick, enabled = leading.enabled && !isBusy)
             }
-            BasicTextField(
-                value = value,
-                onValueChange = onValueChange,
+            ComposerField(
+                value, onValueChange, placeholder,
                 readOnly = isBusy,
+                hasLeading = leading != null,
                 modifier = Modifier.weight(1f),
-                textStyle = NessieTextRole.Body.style.copy(color = palette.ink),
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                maxLines = COMPOSER_LINES,
-                cursorBrush = SolidColor(palette.link),
-            ) { field ->
-                Box(
-                    Modifier
-                        .heightIn(min = NessieSize.touchTarget)
-                        .padding(
-                            start = if (leading != null) NessieSpace.s0 else NessieSpace.s12,
-                            top = NessieSpace.s12,
-                            bottom = NessieSpace.s12,
-                        ),
-                    contentAlignment = Alignment.CenterStart,
-                ) {
-                    if (value.isEmpty()) NessieText(placeholder, color = NessieColorRole.InkSubtle, maxLines = 1)
-                    field()
-                }
-            }
+                onReceiveContent = onReceiveContent,
+            )
             if (isBusy) {
                 val label = LocalNessieStrings.current.send
                 Box(

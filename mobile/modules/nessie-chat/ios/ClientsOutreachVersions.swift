@@ -53,12 +53,12 @@ struct ReachVersions: View {
       rows += page["versions"].items
       before = page["nextBefore"].count
       paging = before > 0 ? .more : .finished
-    } catch { paging = .failed(error.localizedDescription) }
+    } catch { paging = .failed(reachOutboxRefusal(error, reachText("b.problem.load"))) }
   }
 
   @MainActor private func show() async {
     guard let number = opened, words[number] == nil else { return }
     do { words[number] = try await api.get(path + "/versions/\(number)"); error = "" }
-    catch { if !Task.isCancelled { self.error = error.localizedDescription } }
+    catch { if !Task.isCancelled { self.error = reachOutboxRefusal(error, reachText("b.problem.load")) } }
   }
 }

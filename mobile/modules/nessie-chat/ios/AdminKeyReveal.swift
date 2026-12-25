@@ -1,6 +1,5 @@
 import NessieUI
 import SwiftUI
-import UIKit
 
 /// The shown value lives in this view only. The screen snapshot contains the opaque
 /// reference and translated labels. No read happens until a person taps Show or Copy.
@@ -22,13 +21,11 @@ struct AdminKeyReveal: View {
 
   private enum Intent { case show, copy }
   private enum Job { case reveal, send, verify }
-  private let root = "/api/v1/workflows/secrets/"
-
   private func word(_ key: String) -> String { item.words?[key] ?? "" }
 
   private var active: Bool {
     !Task.isCancelled && scenePhase == .active && api.isActive && api.isAdminPage
-      && api.path.split(separator: "?").first == "/admin/security"
+      && ["/admin/security", "/settings/security"].contains(api.path.split(separator: "?").first ?? "")
       && item.id.range(of: "^sec_[a-f0-9]{32}$", options: .regularExpression) != nil
       && api.adminScreen?.screen.sheet?.items.contains { $0.id == item.id && $0.kind == .keyReveal } == true
   }
@@ -95,14 +92,10 @@ struct AdminKeyReveal: View {
         NessieButton(word("resend"), variant: .secondary) { job = .send }.disabled(job != nil)
       }
       let ready = password ? !proof.isEmpty
-        : !challenge.isEmpty && validCode(proof) && (!secondFactor || validCode(factor))
+        : !challenge.isEmpty && SecretReveal.isCode(proof) && (!secondFactor || SecretReveal.isCode(factor))
       NessieButton(word("confirm")) { job = .verify }.disabled(!ready || job != nil)
     }
     NessieButton(word("cancel"), variant: .secondary) { reset() }
-  }
-
-  private func validCode(_ text: String) -> Bool {
-    text.utf8.count == 6 && text.utf8.allSatisfy { (48...57).contains($0) }
   }
 
   private func start(_ intent: Intent) {
@@ -133,10 +126,10 @@ struct AdminKeyReveal: View {
         proof = ""
         factor = ""
         challenge = ""
-        let data = try await api.get(root + "reveal-verification/challenge", "POST", [:])
+        let sent = try await SecretReveal.sendCode(api)
         guard active else { return }
-        challenge = data["challengeId"].text
-        secondFactor = data["twoFactorRequired"].yes
+        challenge = sent.id
+        secondFactor = sent.secondFactor
         if challenge.isEmpty { problem = "verificationFailed" }
         job = nil
       case .verify:
@@ -146,19 +139,16 @@ struct AdminKeyReveal: View {
       }
     } catch {
       guard active else { return }
-      let failure = error as? ChatFailure
       job = nil
-      switch failure?.code {
-      case "SECRET_REVEAL_VERIFICATION_REQUIRED" where action == .reveal:
+      switch SecretReveal.refusal(error) {
+      case .verificationRequired(let next) where action == .reveal:
         shown = nil
-        let next = failure?.details["method"].text
-        method = next == "password" || next == "sso_code" ? next : "unavailable"
-        if method == "sso_code" { job = .send }
-      case "SECRET_REVEAL_VERIFICATION_FAILED": problem = method == "password" ? "wrongPassword" : "wrongCode"
-      case "SECRET_REVEAL_VERIFICATION_UNAVAILABLE": problem = "unavailable"
-      case "SECRET_REVEAL_RATE_LIMITED": problem = "rateLimited"
-      case "SECRET_REVEAL_DENIED", "SECRET_REVEAL_PERSON_ONLY", "SUPERVISED_MEMBER",
-        "SECRET_NOT_FOUND", "SECRET_NOT_ACTIVE":
+        method = next
+        if next == "sso_code" { job = .send }
+      case .wrongProof: problem = method == "password" ? "wrongPassword" : "wrongCode"
+      case .verificationUnavailable: problem = "unavailable"
+      case .rateLimited: problem = "rateLimited"
+      case .denied:
         shown = nil
         problem = "denied"
       default: problem = action == .reveal ? "failed" : "verificationFailed"
@@ -167,12 +157,10 @@ struct AdminKeyReveal: View {
   }
 
   @MainActor private func verify() async throws {
-    var verification = ["challengeId": challenge, "code": proof]
-    if secondFactor { verification["twoFactorCode"] = factor }
-    let body: [String: Any] = method == "password" ? ["currentPassword": proof] : ["verification": verification]
+    let (given, code) = (proof, secondFactor ? factor : nil)
     proof = ""
     factor = ""
-    try await api.get(root + "reveal-verification", "POST", body)
+    try await SecretReveal.verify(api, method: method, proof: given, challenge: challenge, factor: code)
     guard active else { return }
     method = nil
     challenge = ""
@@ -181,18 +169,15 @@ struct AdminKeyReveal: View {
   }
 
   @MainActor private func reveal() async throws {
-    let data = try await api.get(root + item.id + "/reveal", "POST", [:])
+    let read = try await SecretReveal.read(api, reference: item.id)
     guard active else { return }
     defer { job = nil }
-    let seconds = data["hideAfterSeconds"].count
-    guard case .string(let value) = data["value"], seconds > 0 else { problem = "failed"; return }
+    guard let (value, seconds) = read else { problem = "failed"; return }
     if intent == .show {
       hideAfter = min(seconds, 30)
       shown = value
     } else if intent == .copy {
-      UIPasteboard.general.setItems([["public.utf8-plain-text": value]], options: [
-        .localOnly: true, .expirationDate: Date().addingTimeInterval(1_800)
-      ])
+      SecretPasteboard.copy(value)
       copied = true
     }
     intent = nil
@@ -225,9 +210,7 @@ struct AdminWebhookSecret: View {
         NessieCodeBlock(value)
         NessieButton(word(copied ? "copied" : "copy"), variant: .secondary) {
           guard active else { return }
-          UIPasteboard.general.setItems([["public.utf8-plain-text": value]], options: [
-            .localOnly: true, .expirationDate: Date().addingTimeInterval(1_800)
-          ])
+          SecretPasteboard.copy(value)
           copied = true
         }
       } else {

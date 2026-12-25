@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "audience": "android",
+  "title": "Arrange dashboards, watch a computer and set inbox stages in the Android app",
+  "changes": [
+    "Arrange a dashboard: choose Edit, then drag widgets, or move and resize them from their menu. On a wide screen you can place them side by side.",
+    "Tap a chart to read a value. Charts follow light and dark appearance.",
+    "A computer’s Monitor tab charts its processor and graphics use over the last 60 seconds.",
+    "Each customer’s sales stage shows in the inbox with its own mark and colour. Open the customer’s details to choose another stage.",
+    "Coding sessions show which provider they use, and so does the list you pick a model from."
+  ]
+}

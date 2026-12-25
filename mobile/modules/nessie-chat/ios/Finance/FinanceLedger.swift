@@ -47,6 +47,7 @@ struct LedgerScope {
 }
 
 struct FinanceLedger: View {
+  @Environment(\.financeLeave) private var leave
   let session: FinanceSession
   private var path: String { session.route.path }
   private var area: String { String(path.split(separator: "/").last ?? "") }
@@ -55,7 +56,7 @@ struct FinanceLedger: View {
   var body: some View {
     FinanceRead(session: session, load: workspace) { data, current, refresh in
       let scope = LedgerScope(session: session, data: data, current: current, refresh: refresh)
-      NessieScreen(surface: .grouped, onRefresh: { await MainActor.run { refresh() } }, content: {
+      FinanceScreen(refresh: { refresh() }, content: {
         if scope.settings { FinanceSettingsTabs(session: session, section: "ledger", current: current) }
         if path == LedgerAddress.root { LedgerProposals(scope: scope) }
         if scope.book == .null {
@@ -96,7 +97,10 @@ struct FinanceLedger: View {
     } else {
       NessieTabStrip(selection: Binding(
         get: { tabs.contains(area) ? area : "accounts" },
-        set: { scope.open($0 == "accounts" ? "" : "/" + $0) }
+        set: { next in
+          let move = { scope.open(next == "accounts" ? "" : "/" + next) }
+          if let leave { leave.go(move) } else { move() }
+        }
       ), tabs: tabs.map { NessieTab($0, ledgerCopy($0)) })
       switch area {
       case "history": LedgerHistory(scope: scope)
@@ -163,10 +167,13 @@ struct FinanceSettingsTabs: View {
   let session: FinanceSession
   let section: String
   let current: () -> Bool
+  @Environment(\.financeLeave) private var leave
   private let tabs = ["entities", "banks", "reporting", "labels", "issuer", "ledger", "access", "employers", "payroll"]
   var body: some View {
     NessieTabStrip(selection: Binding(get: { section }, set: {
-      if current() { session.open(session.settingsAddress($0)) }
+      let next = $0
+      let move = { if current() { session.open(session.settingsAddress(next)) } }
+      if let leave { leave.go(move) } else { move() }
     }), tabs: tabs.map { NessieTab($0, financeCopy("bankSettings.tabs." + $0)) })
   }
 }

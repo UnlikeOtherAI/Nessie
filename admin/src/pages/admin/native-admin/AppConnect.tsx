@@ -22,6 +22,8 @@ type Review = ReturnType<typeof useAppConnectReview>
 type Setup = { frame: AccountFrame; review: Review; app: AppDetailRecord }
 type Props = Omit<Setup, 'review'> & {
   initialScope: AppConnectScopeChoice; reconnectConnection: AppConnectionSummaryRecord | null; onClose: () => void
+  /** The connection is the person's own and nobody else's, so the audience is not asked. */
+  personalOnly?: boolean
 }
 
 export function appGuide(slug: string | null | undefined, label: string): AdminItem[] {
@@ -47,10 +49,10 @@ function addresses(app: AppDetailRecord, form: string, values: FormValues) {
   return Object.fromEntries((app.connectionFields ?? []).map(field => [field.key, values[form + '-' + field.key] ?? '']))
 }
 
-export function AppConnect({ frame, app, onClose, initialScope, reconnectConnection }: Props) {
+export function AppConnect({ frame, app, onClose, initialScope, reconnectConnection, personalOnly }: Props) {
   const { t } = useTranslation('common')
   const { t: dev } = useTranslation('dev')
-  const review = useAppConnectReview({ open: true, app, initialScope, reconnectConnection, onClose })
+  const review = useAppConnectReview({ open: true, app, initialScope, reconnectConnection, personalOnly, onClose })
   const { phase, publisher, connect, handleClose, signInFields, fieldValues, audience, t3, host, computers } = review
   const [details, reveal] = useState(false)
   const name = app.displayName

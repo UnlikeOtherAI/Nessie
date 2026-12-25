@@ -212,7 +212,7 @@
       "I den indbyggede Nessie-app skal du åbne <strong>Admin</strong> › <strong>AI-modeller</strong> › <strong>Stemme og lyd</strong>. Hvis <strong>Lokal engelsk diktering</strong> er tilgængelig på din enhed, skal du downloade modellen og give adgang til mikrofonen, første gang du optager. Brug mikrofonen i en samtale til at diktere, og gennemgå teksten, før du sender.",
       "På Mac- og Windows-versioner med <strong>Nessie Dictation</strong> i avatarmenuen skal du vælge den for at åbne dikteringsvinduet. På Mac kan du også se under <strong>Nessie</strong> › <strong>Værktøjer</strong> efter <strong>Diktering</strong>. Brug en indbygget app til at opsætte lokal diktering fra browseren.",
       "Genkendelse kører på din enhed. En download fortsætter, mens appen er åben, og genoptages, når du åbner den igen. Appen kontrollerer filerne, før modellen gøres tilgængelig.",
-      "Når lokal diktering er slået fra på Android, sender teamets model optagelsen til teamets talegenkendelsestjeneste. Gennemgå teksten, før du sender den."
+      "Når lokal diktering er slået fra, sender teamets model din optagelse til teamets taletjeneste. Gennemgå teksten, før du sender den."
     ]
   },
   "article": {

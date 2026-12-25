@@ -13,8 +13,14 @@ struct ChatLocalization {
       .flatMap(Bundle.init(url:)) ?? resources
   }
 
-  var languageName: String {
-    locale.localizedString(forIdentifier: language) ?? language
+  /// The languages the apps speak, in the order of the web's list.
+  static let languages = ["en-GB", "en-US", "cs", "de", "fr", "it", "es"]
+
+  /// A language in its own words: somebody who reads only that one has to find it.
+  static func name(of language: String) -> String {
+    let locale = Locale(identifier: language)
+    let name = locale.localizedString(forIdentifier: language) ?? language
+    return name.prefix(1).uppercased(with: locale) + name.dropFirst()
   }
 
   func text(_ key: String) -> String {

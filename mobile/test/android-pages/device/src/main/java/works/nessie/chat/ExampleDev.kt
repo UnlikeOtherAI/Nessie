@@ -4,10 +4,6 @@ import kotlinx.coroutines.delay
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** The standalone probe excludes the hosted Expo voice module. */
-@Suppress("UNUSED_PARAMETER")
-internal fun finishHostedCall(call: AgentCall, fault: String?) = Unit
-
 internal class ExampleDev {
     private val thread = """{"id":"review","title":"Review the print proof","projectTitle":"Print studio",
         "updatedAt":"2026-12-18T09:30:00Z","canOrganize":true,"section":"active","status":"ready"}"""

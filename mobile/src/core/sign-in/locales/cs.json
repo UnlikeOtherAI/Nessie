@@ -1,0 +1,166 @@
+{
+  "headline": {
+    "work": "I mezi poradami se dá něco dobrého stihnout.",
+    "family": "Domov, o něco lépe zorganizovaný."
+  },
+  "signIn": {
+    "getIn": "Vstoupit",
+    "signIn": "Přihlásit se",
+    "loadFailed": "Možnosti přihlášení se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu.",
+    "retry": "Znovu načíst možnosti přihlášení",
+    "none": "Nejsou nakonfigurováni žádní poskytovatelé přihlášení.",
+    "finishing": "Přihlašování…",
+    "addTitle": "Přidat další účet",
+    "addLede": "Přihlaste se dalším účtem. Zůstanete přihlášeni jako {{email}} a mezi účty můžete přepínat v nabídce účtu.",
+    "accounts": "Přihlášené na tomto zařízení",
+    "continueAs": "Pokračovat jako {{email}}",
+    "continueFailed": "{{email}} už na tomto zařízení není přihlášen. Přihlaste se znovu.",
+    "ended": "Vaše přihlášení skončilo. Pokračujte novým přihlášením.",
+    "language": "Jazyk",
+    "documentation": "Dokumentace"
+  },
+  "reasons": {
+    "cancelled": "Přihlášení bylo zrušeno.",
+    "expired": "Platnost přihlášení vypršela. Zkuste to znovu.",
+    "unconfirmed": "Přihlášení se nepodařilo ověřit. Zkuste to znovu.",
+    "failed": "Přihlášení se nepodařilo dokončit. Zkuste to znovu.",
+    "offline": "Zkontrolujte připojení a zkuste to znovu.",
+    "limited": "Příliš mnoho pokusů. Zkuste to znovu za {{minutes}} min.",
+    "unavailable": "Přihlašovací služba neodpověděla. Zkuste to za chvíli znovu.",
+    "accessDenied": "Přístup k týmu nebyl povolen. Obraťte se na správce týmu.",
+    "accessUnavailable": "Přístup k týmu teď nemůžeme ověřit. Zkuste se přihlásit za chvíli.",
+    "accessUnverified": "Byli jste odhlášeni, protože UnlikeOtherAI, služba, přes kterou se přihlašujete, nemohla ověřit váš přístup k tomuto týmu. Pokračujte opětovným přihlášením.",
+    "deactivated": "Váš přístup do této organizace byl vypnut. Požádejte některého z jejích vlastníků nebo správců, aby ho znovu zapnul, nebo se přihlaste jiným účtem.",
+    "membershipEnded": "UnlikeOtherAI, služba, přes kterou se přihlašujete, vás už nevede jako člena této organizace. Pokud jde o omyl, obraťte se na některého z jejích vlastníků nebo správců, nebo se přihlaste znovu a otevřete jinou organizaci.",
+    "accountLimit": "Chcete-li přidat další účet, odhlaste se z některého účtu na tomto zařízení.",
+    "accountConflict": "Toto přihlášení neodpovídá účtu Nessie, který pro vás máme. Obraťte se na podporu, aby to opravila.",
+    "roleUnknown": "Nessie nezná vaši roli v této organizaci. Požádejte vlastníka nebo správce, aby ji změnil.",
+    "providerGone": "Přihlášení přes UnlikeOtherAI není v této instalaci dostupné.",
+    "otherTeam": "Obnovená relace neotevřela požadovaný tým. Zkuste přepnutí znovu."
+  },
+  "entry": {
+    "needsBrowser": "Odkaz pro přihlášení do organizace otevřete ve webovém prohlížeči. Tato aplikace zatím toto přihlášení nedokončí.",
+    "openBrowser": "Pokračovat v prohlížeči",
+    "browserFailed": "Přihlášení v prohlížeči se nepodařilo otevřít. Zkuste to znovu.",
+    "brokenLink": "Odkaz pro přihlášení do organizace není platný. Otevřete nový odkaz od své organizace.",
+    "unavailable": "Tým není dostupný nebo se změnil váš přístup.",
+    "tryAgain": "Zkusit znovu",
+    "opening": "Otevírá se {{name}}…",
+    "noTeam": {
+      "work": "Zatím nejste v žádném týmu",
+      "family": "Zatím nejste v žádné rodině"
+    },
+    "noTeamDetail": "Přijměte pozvánku, založte nový, nebo se přihlaste jiným účtem.",
+    "otherAccount": "Přidat další účet",
+    "signOut": "Odhlásit se"
+  },
+  "invitations": {
+    "title": "Pozvánky",
+    "invitedBy": "Pozval(a) vás {{name}}",
+    "accept": "Přijmout",
+    "decline": "Odmítnout",
+    "accepting": "Přijímání…",
+    "acceptFailed": "Pozvánku se nepodařilo přijmout. Zkuste to znovu.",
+    "declineFailed": "Pozvánku se nepodařilo odmítnout. Zkuste to znovu."
+  },
+  "teams": {
+    "title": "Týmy",
+    "team": "Tým",
+    "add": "Přidat tým nebo rodinu",
+    "create": "Vytvořit tým",
+    "organisationWide": "Celá organizace",
+    "empty": "Žádné výsledky",
+    "close": "Zavřít",
+    "switchAccountFailed": "{{email}} už na tomto zařízení není přihlášen. Přidejte ho znovu v nabídce účtu.",
+    "switch": {
+      "unavailable": "Tým není dostupný nebo se změnil váš přístup.",
+      "unknown": "Nepodařilo se ověřit, zda se přepnutí na {{target}} dokončilo. Zkontrolujte připojení a před dalším pokusem stránku obnovte.",
+      "reauthenticate": "Přepnutí na {{target}} se nepodařilo dokončit. Až budete chtít pokračovat, přihlaste se znovu.",
+      "currentTeam": "váš současný tým",
+      "base": "Nepodařilo se přepnout na {{target}}. Stále máte otevřený tým {{current}}.",
+      "verification": "Tento tým vyžaduje další ověření při přihlášení.",
+      "serviceUnavailable": "Přihlašovací služba neodpověděla. Zkuste to za chvíli znovu.",
+      "conflict": "Jiná aktualizace relace se dokončila dříve. Zkuste to znovu.",
+      "signInUoa": "Chcete-li tým otevřít, přihlaste se u svého poskytovatele přihlášení.",
+      "unlinked": "Tým není propojen s vaším poskytovatelem přihlášení, takže ho nelze otevřít. Opětovné přihlášení nepomůže. Správce ho musí znovu vytvořit tam."
+    }
+  },
+  "create": {
+    "title": {
+      "organisation": "Vytvořit organizaci",
+      "team": "Vytvořit tým",
+      "family": "Vytvořit rodinu"
+    },
+    "what": "Co chcete vytvořit",
+    "inOrganisation": "V organizaci {{name}}",
+    "inThisOrganisation": "V této organizaci",
+    "newOrganisation": "Nová organizace",
+    "name": "Název",
+    "nameRequired": "Zadejte název.",
+    "familyName": "Jméno rodiny",
+    "example": {
+      "organisation": "např. Acme s.r.o.",
+      "team": "např. Design",
+      "family": "např. Novákovi"
+    },
+    "explanation": {
+      "organisation": "Vytvoří organizaci v UnlikeOtherAI, jejímž vlastníkem budete vy, a otevře její první tým.",
+      "team": "Přidá tým do vaší současné organizace a otevře ho.",
+      "family": "Stanete se prvním rodičem v rodině a ostatní přidáte hned potom."
+    },
+    "submit": {
+      "organisation": "Vytvořit organizaci",
+      "team": "Vytvořit tým",
+      "family": "Vytvořit rodinu"
+    },
+    "failed": "Vytvoření se nezdařilo. Nic se nezměnilo — zkuste to znovu."
+  },
+  "address": {
+    "taken": "Tato adresa se již používá.",
+    "tooShort": "Zadejte alespoň 2 znaky.",
+    "tooLong": "Zadejte nejvýše 63 znaků.",
+    "charset": "Použijte jen písmena, číslice a spojovníky. Adresa musí začínat a končit písmenem nebo číslicí.",
+    "doubleHyphen": "Dva spojovníky za sebou nejsou povoleny.",
+    "allDigits": "Adresa nemůže obsahovat jen číslice.",
+    "reserved": "Tato adresa je vyhrazená.",
+    "checking": "Ověřování dostupnosti…",
+    "available": "Dostupná",
+    "label": "Adresa",
+    "explanation": "Webová adresa této položky. Později ji můžete změnit.",
+    "example": {
+      "organisation": "např. acme",
+      "team": "např. design"
+    }
+  },
+  "region": {
+    "title": "Fakturační region",
+    "help": "Ceny a poplatky budou v měně {{currency}}. Později to nelze změnit.",
+    "names": {
+      "UK": "Spojené království",
+      "US": "Spojené státy",
+      "EUROPE": "Evropa"
+    }
+  },
+  "firstRun": {
+    "eyebrow": "Úvodní nastavení",
+    "title": "Vytvořte účet vlastníka tohoto týmu v Nessie.",
+    "detail": "Zatím tu nikdo nemá účet. První založíte tokenem z adresy pro nastavení serveru.",
+    "email": "E-mail",
+    "displayName": "Zobrazované jméno",
+    "password": "Heslo",
+    "token": "Token úvodního nastavení",
+    "create": "Vytvořit účet vlastníka",
+    "failed": "Úvodní nastavení se nezdařilo",
+    "passwordShort": "Použijte aspoň 8 znaků.",
+    "tokenRefused": "Tento token neplatí. Zkopírujte ho znovu z adresy pro nastavení.",
+    "done": "První účet už existuje. Přihlaste se.",
+    "required": "Povinné",
+    "invalidEmail": "Zadejte platnou e-mailovou adresu."
+  },
+  "code": {
+    "title": "Jednorázový přihlašovací kód",
+    "detail": "Vložte kód nebo jeho JSON pro vytvoření nové relace.",
+    "signIn": "Přihlásit se",
+    "refused": "Kód je neplatný, vypršel nebo není dostupný."
+  }
+}

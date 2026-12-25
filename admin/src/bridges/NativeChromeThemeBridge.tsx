@@ -27,8 +27,8 @@ type NativeChromeWindow = Window & {
 
 /**
  * Installed shells that predate `__nessieChromeThemePublisher` still post their
- * own `theme`/`bg` from the document root, re-reading for 600ms after a change
- * (mobile/src/lib/webview-inject.ts). The native side keeps whichever arrived
+ * own `theme`/`bg` from the document root, re-reading for 600ms after a change.
+ * The native side keeps whichever arrived
  * last, so every change is posted again once that window has closed.
  */
 export const REPOST_AFTER_LEGACY_SETTLE_MS = 700

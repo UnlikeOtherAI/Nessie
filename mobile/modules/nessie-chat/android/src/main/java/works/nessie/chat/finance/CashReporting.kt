@@ -117,7 +117,7 @@ private fun Rates(
     }
     fun jump(next: Int) {
         val params = session.uri.queryParameterNames.associateWith { session.uri.getQueryParameter(it).orEmpty() }
-        if (current()) session.open(clientsQuery("/admin/finance", params + ("ratePage" to next.toString())))
+        if (current()) session.open(clientsQuery("/admin/finance", params + ("section" to "reporting") + ("ratePage" to next.toString())))
     }
     NessiePageMargin {
         NessiePager(page, page * 25 < data.getInt("total"), { jump(page - 1) }, { jump(page + 1) })
@@ -132,6 +132,9 @@ private fun ReportingYear(session: PageSession, data: JSONObject, current: () ->
     var month by remember { mutableIntStateOf(settings.getInt("yearStartMonth")) }
     var day by remember { mutableIntStateOf(settings.getInt("yearStartDay")) }
     var expanded by remember { mutableStateOf(false) }
+    FinanceUnsaved(data.optBoolean("canEdit") && (currency != settings.text("currency") ||
+        zone != settings.text("timezone") || month != settings.getInt("yearStartMonth") ||
+        day != settings.getInt("yearStartDay")))
     fun monthName(m: Int) = Month.of(m).getDisplayName(TextStyle.FULL_STANDALONE, session.copy.locale)
     val empty = session.reportText("originalCurrencies")
     NessiePageMargin {
@@ -191,6 +194,8 @@ private fun RateEditor(
     var pair by remember { mutableStateOf(if (adding) initial else RateSelection(record)) }
     var rate by remember { mutableStateOf(record.text("rate")) }
     var source by remember { mutableStateOf(record.text("source")) }
+    val start = remember { pair }
+    FinanceUnsaved(pair != start || rate != record.text("rate") || source != record.text("source"))
     NessieSection(title = session.rate(if (adding) "add" else "correct")) {
         if (adding) RatePair(session, pair) { pair = it }
         else {
