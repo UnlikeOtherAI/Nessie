@@ -7,7 +7,7 @@ person's details live). A first-time person cannot tell why there are two
 lists or which one holds "the customer". This plan makes them one: **People**.
 It follows the model the contact-identities design settled — the CRM owns the
 person, Nessie owns the channel identities and the link between them
-([overview](2026-09-28-comms/contact-identities/overview.md)) — and changes no
+(overview) — and changes no
 store: it is one read that projects both, inside the selected team, with the
 existing access predicates.
 

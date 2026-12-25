@@ -55,7 +55,7 @@ the catalog for each of its seven locales. Run `pnpm lint:translations` after
 changing a label.
 
 The original component checks below record the scope of section 10 of
-[native wave three](../plans/2026-11-07-clients-finance/native-wave3.md).
+native wave three.
 The later [receivables walkthrough](finance-receivables-ui-verification.md)
 and [Finance MCP checks](finance-external-mcp.md) cover the connected flows.
 

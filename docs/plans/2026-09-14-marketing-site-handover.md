@@ -39,7 +39,7 @@ Update the pinned database package through the normal dependency/CI workflow.
 The dataset uses MaxMind GeoLite2 data (CC BY-SA 4.0); attribution appears on
 Privacy. No runtime updater, extra service, API key or external IP disclosure.
 
-Product backing for the claims: [agent email](../agent-email.md) and
+Product backing for the claims: agent email and
 [agent communication](../agent-communication-spec.md). Claims still to confirm
 with the owner before launch: hiring an agent "in minutes", "24/7" work.
 

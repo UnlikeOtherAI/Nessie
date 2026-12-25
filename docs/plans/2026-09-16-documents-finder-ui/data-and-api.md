@@ -1,6 +1,6 @@
 # Documents as a Finder — data and API
 
-Part of [the Finder plan](overview.md). Two schema changes, nine new or
+Part of the Finder plan. Two schema changes, nine new or
 changed endpoints, and the derivations behind Get Info and indexing status.
 Every shape is the contract the admin codes against; the zod lives in
 `packages/schemas/src/knowledge-finder.ts` (new, shared by API and admin so a

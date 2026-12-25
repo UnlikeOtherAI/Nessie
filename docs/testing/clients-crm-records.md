@@ -2,10 +2,10 @@
 
 The [CRM records contract](../standards/clients-crm-records.md) names the UI
 doorways, provider authority, supported controls and human write gates.
-The [completed implementation brief](../done/2026-09-29-clients-businesses-fields.md)
+The completed implementation brief
 records the reviewed scope.
-The [rich-profile brief](../done/2026-09-30-rich-client-profiles.md) and its
-[completed review](../done/2026-09-30-rich-client-profiles-implementation-review.md)
+The rich-profile brief and its
+completed review
 cover native structures, relationships, typed fields and recoverable setup.
 
 ## Repeatable verification
@@ -161,4 +161,4 @@ The browser data is a fixture, and the API tests use controlled provider
 responses. These results do not prove live-provider writes or production
 promotion. HubSpot has no atomic record compare-and-swap. The older internal
 User profile mirrors remain a separate
-[UOA refactor and migration](../plans/2026-08-14-uoa-sso-gap-analysis.md).
+UOA refactor and migration.

@@ -20,7 +20,7 @@ execution or public share.
 
 ## Ownership and doorways
 
-Section 02 of [native wave three](../plans/2026-11-07-clients-finance/native-wave3.md)
+Section 02 of native wave three
 owns `api/src/services/finance-native-credit/`, the dedicated credit evaluations
 and this guide. The owning human surface is the native credit document reader;
 the in-context doorway is Credit on the original invoice. The document/action,

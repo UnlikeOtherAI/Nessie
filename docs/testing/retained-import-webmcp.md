@@ -41,7 +41,7 @@ The eight tool names, original Zod inputs, finite classification, grants and ret
 descriptions come from the shared public table. The browser converts those
 schemas with `zod-to-json-schema` and validates every call with the same canonical
 Zod schema. It defines no alternative request schema, route or consent token.
-The shared UI transport uses the actual [T05 API/services](../plans/2026-11-07-t3-coding-sessions/retained-import-authority.md#canonical-actions-and-tool-boundaries).
+The shared UI transport uses the actual T05 API/services.
 
 | Shared method | Transport method/input | Actual result and recovery |
 | --- | --- | --- |

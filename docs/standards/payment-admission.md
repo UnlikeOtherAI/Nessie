@@ -3,8 +3,7 @@
 Required policy confirmed on 15 November 2026 and revised by the owner on
 16 November 2026: the free trial is one week, every period is a UOA billing
 setting, and only paid consumables stop immediately. This specification is not a
-claim that the gates are deployed; [delivery evidence](../plans/2026-11-15-billing-recovery.md)
-tracks implementation and verification.
+claim that the gates are deployed.
 
 ## Default and authority
 

@@ -1,6 +1,6 @@
 # Identity and forwarding — who a call acts for, and what comes back
 
-Requirements 4 and 5. Decisions D6, D10, D11, D12 of the [overview](overview.md).
+Requirements 4 and 5. Decisions D6, D10, D11, D12 of the overview.
 
 ## The person a call acts for
 

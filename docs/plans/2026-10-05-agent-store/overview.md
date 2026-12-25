@@ -7,7 +7,7 @@ wave lands, the code wins and the deviation is written into
 [delivery](05-delivery.md).
 
 **Related:**
-[agent packages](../2026-09-17-agent-package-portability/overview.md) (the
+agent packages (the
 content model and the scan this plan builds; its file form, signatures and
 Designer drop stay there),
 [memory gating and learning](../2026-10-02-memory-gating-and-learning.md) (the

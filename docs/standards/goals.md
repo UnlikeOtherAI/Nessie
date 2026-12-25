@@ -51,8 +51,6 @@ run already bound to its Goal resumes through the normal owner admission.
 Ordinary natural-language requests may still become goals through the model's
 existing tool path; a text heuristic never creates this marker.
 
-The accepted contract and runtime acceptance cases are in
-[the implementation plan](../plans/2026-10-07-goals-context-and-learning.md).
 Structural tests, rendered flows and real-model evaluations have separate proof
 requirements; source implementation alone does not prove provider economics.
 

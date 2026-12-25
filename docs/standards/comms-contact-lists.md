@@ -110,8 +110,7 @@ of filling the table, never a second import.
   else: no Mailchimp without the server's app, no Paste text without a model.
 
 What each service's API offers, and what is still to be checked against a live
-account, is recorded in
-[the source research](../plans/2026-10-13-add-contacts-source-apis.md).
+account.
 
 ## MCP
 

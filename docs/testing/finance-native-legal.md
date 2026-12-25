@@ -311,7 +311,7 @@ blocks and their unapplied SQL candidates. The parent owns all shared wiring:
    or browser job is added to CI.
 
 The candidates include 20261108-native-preparation-finalization.sql and
-[20261108-native-legal-lifecycle.sql](../plans/2026-11-07-clients-finance/migration-candidates/20261108-native-legal-lifecycle.sql)
+20261108-native-legal-lifecycle.sql
 is unapplied and unaccepted. The parent must install only verified bytes into a
 new canonical migration after combined candidate execution and baseline/post-candidate
 drift comparison. The new Prisma models intentionally lack the parent-owned

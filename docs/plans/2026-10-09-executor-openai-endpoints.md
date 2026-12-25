@@ -210,7 +210,7 @@ under the same connection epoch, so an API deploy no longer fences a running
 local agent. The contract is in
 [local-ollama-agents.md](../standards/local-ollama-agents.md) under "Execution
 and storage"; the measured effect belongs to the stage timing in
-[the overhead plan](2026-10-11-local-inference-overhead-and-capability-workers.md).
+the overhead plan.
 Installed executors and Desktop must be updated with the API: the HTTP poll,
 control, frame and result routes are gone.
 

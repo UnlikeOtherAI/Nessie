@@ -7,7 +7,7 @@ branch, exclusive file lists — no two agents touch one file. Test files
 follow their source (an agent owns the tests of the files it owns). Waves 2A,
 2B and 2C start after 0 and 1 have landed on the integration branch; wave 3
 after 2. DeepCRM's wave 1 is in the DeepCRM repository and is listed in
-[deepcrm-changes.md](deepcrm-changes.md).
+deepcrm-changes.md.
 
 ### Wave 0 — shared contracts (one agent)
 
@@ -58,7 +58,7 @@ migration test), `mcpCatalogEntryId = DEEPCRM_CATALOG_ID`,
 
 ### Wave 1 — DeepCRM (one agent, DeepCRM repository)
 
-[deepcrm-changes.md](deepcrm-changes.md) → "File list".
+deepcrm-changes.md → "File list".
 
 ### Wave 2A — API (one agent)
 

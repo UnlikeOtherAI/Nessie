@@ -4,7 +4,7 @@
 
 Three independent passes over the same six production findings:
 
-- **Fable** (design judgement, placement + entry points) — [2026-08-11-unsurfaced-capabilities.md](./2026-08-11-unsurfaced-capabilities.md)
+- **Fable** (design judgement, placement + entry points) — 2026-08-11-unsurfaced-capabilities.md
 - **Reviewer B** (code verification, value-per-effort) — transcript in the session scratchpad
 - **Claude** (production audit that found them; adjudication below)
 

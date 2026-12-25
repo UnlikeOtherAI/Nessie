@@ -16,5 +16,5 @@ phone viewports using `CRM_STORAGE_REVISION=before|after` and
 `CRM_STORAGE_SHOTS_DIR`. The harness's assertions apply to the final revision;
 the base capture records the former provider choice for review.
 
-The [archived sync tests](../done/2026-11-04-hubspot-sync-testing.md) describe the
+The archived sync tests describe the
 retired sync service, not an available product workflow.

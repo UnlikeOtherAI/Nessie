@@ -4,7 +4,7 @@
 **Scope:** The worker's agentic run pipeline — everything that consumes LLM
 context-window tokens on a `run.execute` job.
 **Status:** Historical audit. The deferred builtin and MCP implementations
-described below were superseded by the [unified tool catalog](2026-09-28-unified-tool-catalog.md);
+described below were superseded by the unified tool catalog;
 the measurements and line references are retained as the baseline, not current behavior.
 
 > Companion to the MCP connector work in
@@ -340,7 +340,7 @@ the `len/4` estimator governs only the local context-fit trim.
 ### Run-scoped schema discovery (superseded)
 
 The following paragraphs describe the removed implementation. Current behavior
-is specified in [the unified catalog plan](2026-09-28-unified-tool-catalog.md).
+is specified in the unified catalog plan.
 
 `tool_spec` resolves full builtin schemas and the current authorized executor and
 loaded MCP descriptors. A terminal schema lookup must not report an approved
