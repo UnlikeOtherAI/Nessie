@@ -144,7 +144,8 @@ No app was built or run for this table, so it says which screen claims an addres
 | --- | --- |
 | `/channels/:id?rootMessageId=` (channel inbox tool) | opens the conversation, as the web does; fixed here |
 | `/threads?threadId=` (outcome job access block) | opens Threads, as the web does; fixed here |
-| `/projects/:id?taskId=` (ticket made from an email) | opens the ticket; fixed here. The web ignores `taskId` |
+| `/projects/:id?taskId=` (ticket made from an email) | becomes `/projects/:id?task=`: the overview opens the ticket's sheet over it, and closing the sheet leaves the overview. The web opens `?task=` on any project tab but ignores `taskId`, so this link shows it the overview only |
+| `/projects/:id/settings?section=sources&source=` (board-source alert) | reads the source's board, then opens that board's Sources tab in its place, as the web does. Without `source` it opens the project's Boards section |
 | `/finance/live/payables` (platform skill text) | missing on web and native: the path does not exist |
 
 ## What is still missing

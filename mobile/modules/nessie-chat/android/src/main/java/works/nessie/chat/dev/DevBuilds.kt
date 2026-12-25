@@ -21,7 +21,8 @@ internal fun DevBuilds(session: PageSession, id: String?) {
             DevBuildStatus(session, data)
             if (id == null) DevBuildFleet(session, data)
             else data.rows("jobs").find { it.id == id }?.let { job ->
-                DevBuildDetail(session, job, path, actions, read.failed) { result = it }
+                val worker = data.rows("workers").find { it.id == job.text("machineId") }?.text("label").orEmpty()
+                DevBuildDetail(session, job, worker, path, actions, read.failed) { result = it }
             }
         }
     }
@@ -96,47 +97,6 @@ private fun DevBuildRows(session: PageSession, jobs: List<JSONObject>) {
     }
 }
 
-@Composable
-private fun DevBuildDetail(
-    session: PageSession, job: JSONObject, path: String, actions: PageActions, stale: Boolean,
-    said: (String) -> Unit,
-) {
-    var confirming by remember(job.id) { mutableStateOf(false) }
-    NessieCard {
-        NessieListRow(
-            devBuildName(session, job), subtitle = devBuildFacts(session, job), subtitleLines = Int.MAX_VALUE,
-            meta = session.devWord("build.sign", job.text("sign")))
-        job.rows("reasons").forEach {
-            NessieNotice(session.devWord("build.reason", it.text("kind")), tone = NessieTone.Warning)
-        }
-        job.rows("steps").forEach {
-            NessieListRow(it.text("name"), meta = session.devWord("build.stepState", it.text("status")))
-        }
-        if (!job.isNull("stop") && !stale) {
-            val shared = job.optBoolean("subscription")
-            if (confirming) {
-                NessieNotice(session.dev(when {
-                    shared -> "build.shared"
-                    job.text("phase") == "queued" -> "build.queueLoss"
-                    else -> "build.loss"
-                }))
-                NessieButton(session.dev("build.keep"), onClick = { confirming = false })
-            }
-            NessieButton(
-                session.dev(if (shared) "build.detach" else "build.stop"), enabled = actions.busy == null,
-                destructive = true, onClick = {
-                    if (!confirming) confirming = true
-                    else actions.submit("stop", session.dev("build.result.unconfirmed")) {
-                        confirming = false
-                        val proof = JSONObject(job.obj("stop").toString()).put("confirmed", true)
-                        said(session.post("$path/stop", proof).text("result"))
-                        actions.refresh()
-                    }
-                })
-        }
-    }
-}
-
 private fun devBuildFlag(job: JSONObject) =
     job.text("sign") in setOf("blocked", "silent", "over", "idle") || job.text("phase") == "quarantined"
 
@@ -144,7 +104,7 @@ private fun devBuildFlag(job: JSONObject) =
 private val devBuildOrder = compareByDescending<JSONObject> { devBuildFlag(it) }
     .thenBy { it.optLong("startedAt", it.optLong("createdAt")) }
 
-private fun devBuildName(session: PageSession, job: JSONObject) =
+internal fun devBuildName(session: PageSession, job: JSONObject) =
     job.text("name").ifEmpty { session.dev("build.command") }
 
 internal fun devMetric(session: PageSession, value: Double) = if (value.isNaN()) "—"
@@ -163,8 +123,23 @@ internal fun devDuration(session: PageSession, milliseconds: Long): String {
     }
 }
 
+/** How long a build has run, or how long it has waited for a computer. */
+internal fun devBuildElapsed(session: PageSession, job: JSONObject): String {
+    val start = if (job.isNull("machineId")) "createdAt" else "startedAt"
+    if (job.isNull(start)) return session.dev("sessionState.unknown")
+    val end = if (job.isNull("exitedAt")) job.optLong("observedAt") else job.optLong("exitedAt")
+    return devDuration(session, end - job.optLong(start))
+}
+
+/** The processors and memory a build holds. */
+internal fun devBuildAllocation(session: PageSession, job: JSONObject): String {
+    val held = job.obj("reserved")
+    return devMetric(session, held.optDouble("cpu")) + " " + session.dev("monitor.cpu") + " · " +
+        session.dev("build.memoryAmount", "value" to devGib(session, held.optDouble("memory")))
+}
+
 /** Project, revision, the step or why it waits, quiet time, use, duration and what it holds. */
-private fun devBuildFacts(session: PageSession, job: JSONObject): String {
+internal fun devBuildFacts(session: PageSession, job: JSONObject): String {
     val revision = job.optJSONObject("revision")
     val current = job.optInt("currentStep")
     val reason = job.rows("reasons").firstOrNull()
@@ -173,10 +148,6 @@ private fun devBuildFacts(session: PageSession, job: JSONObject): String {
         reason != null -> session.devWord("build.reason", reason.text("kind"))
         else -> session.devWord("build.phase", job.text("phase"))
     }
-    val start = if (job.isNull("machineId")) "createdAt" else "startedAt"
-    val elapsed = if (job.isNull(start)) session.dev("sessionState.unknown") else devDuration(
-        session, (if (job.isNull("exitedAt")) job.optLong("observedAt") else job.optLong("exitedAt")) -
-            job.optLong(start))
     val activity = devDetails(
         if (job.isNull("quietSeconds")) "" else session.dev("build.sign.quiet") + " · " +
             devDuration(session, job.optLong("quietSeconds") * 1_000),
@@ -184,14 +155,11 @@ private fun devBuildFacts(session: PageSession, job: JSONObject): String {
         if (job.text("sign") != "silent" || job.isNull("reportedAt")) "" else session.dev("build.reported") + " · " +
             devDuration(session, job.optLong("observedAt") - job.optLong("reportedAt")),
     )
-    val held = job.obj("reserved")
-    val allocation = devMetric(session, held.optDouble("cpu")) + " " + session.dev("monitor.cpu") + " · " +
-        session.dev("build.memoryAmount", "value" to devGib(session, held.optDouble("memory")))
     return listOf(
         job.text("project"),
         if (revision == null) "" else devDetails(
             session.devWord("build.revision", revision.text("role")), revision.text("head").take(12)),
-        step, activity, "$elapsed · $allocation",
+        step, activity, "${devBuildElapsed(session, job)} · ${devBuildAllocation(session, job)}",
     ).filter(String::isNotEmpty).joinToString("\n")
 }
 

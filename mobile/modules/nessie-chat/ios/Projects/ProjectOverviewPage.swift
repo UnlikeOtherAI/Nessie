@@ -3,14 +3,21 @@ import OSLog
 import SwiftUI
 
 /// `/projects/:projectId` — Native project overview: stats, boards, dashboards, and quick navigation.
+/// `?task=` opens that ticket's sheet over it, and closing the sheet leaves the overview.
 struct ProjectOverviewPage: View {
   let api: ChatAPI
   let projectID: String
+  /// The ticket the address asks for, or nothing.
+  let requestedTask: String
   let navigate: (String) -> Void
 
   @StateObject private var writer: ProjectWriter
   @State private var phase: NessieLoadPhase<OverviewData> = .loading
   @State private var tables = false
+  @State private var activeTaskID: String?
+  /// The epic a new ticket is being made in, while its sheet is open or about to open.
+  @State private var creatingInEpic: String?
+  @State private var showCreate = false
 
   struct OverviewData {
     let project: ChatValue
@@ -24,9 +31,10 @@ struct ProjectOverviewPage: View {
 
   enum Part { case boards, dashboards, tasks, readiness }
 
-  init(api: ChatAPI, projectID: String, navigate: @escaping (String) -> Void) {
+  init(api: ChatAPI, projectID: String, requestedTask: String, navigate: @escaping (String) -> Void) {
     self.api = api
     self.projectID = projectID
+    self.requestedTask = requestedTask
     self.navigate = navigate
     _writer = StateObject(wrappedValue: ProjectWriter(api: api, projectID: projectID))
   }
@@ -152,9 +160,66 @@ struct ProjectOverviewPage: View {
       })
     }
     .navigationTitle(title)
+    .sheet(item: Binding(
+      get: { activeTaskID.map(IdentifiableID.init) },
+      set: { show($0?.id) }
+    ), onDismiss: {
+      writer.revision += 1
+      // A ticket made inside an epic opens its own sheet once the epic's has gone.
+      if creatingInEpic != nil { showCreate = true }
+    }) { item in
+      // The server says who may change the ticket.
+      ProjectTicketSheet(
+        api: api, projectID: projectID, board: nil, taskID: item.id, canWrite: true,
+        onOpenTicket: openTicket, onOpenRoute: navigate,
+        onCreateInEpic: { epic in
+          creatingInEpic = epic
+          show(nil)
+        }
+      ) { show(nil) }
+    }
+    .sheet(isPresented: $showCreate, onDismiss: { creatingInEpic = nil }) {
+      ProjectTicketSheet(
+        api: api, projectID: projectID, board: board(of: creatingInEpic), taskID: nil, canWrite: true,
+        inEpic: creatingInEpic ?? ""
+      ) {
+        showCreate = false
+        writer.revision += 1
+      }
+    }
     .nessieToast($writer.toast)
+    .onChange(of: requestedTask, initial: true) { _, task in
+      if !task.isEmpty { activeTaskID = task }
+    }
     .task { tables = await DocsAPI.tablesEnabled(api) }
     .task(id: writer.revision) { await reload() }
+  }
+
+  /// Opens a ticket over the overview, or closes it. The address follows, so a link to the same ticket opens it again.
+  private func show(_ task: String?) {
+    guard task != activeTaskID else { return }
+    activeTaskID = task
+    let overview = ProjectsRoute.project(projectID)
+    navigate(task.map { overview + "?task=" + ClientsLink.segment($0) } ?? overview)
+  }
+
+  /// Another ticket of this project takes the sheet's place; one of another project opens on its own board.
+  private func openTicket(_ id: String, in project: String) {
+    if project.isEmpty || project == projectID {
+      show(id)
+    } else {
+      show(nil)
+      navigate(ProjectsRoute.project(project, tab: "board") + "?task=" + ClientsLink.segment(id))
+    }
+  }
+
+  /// The board a new ticket of this epic belongs on: the epic's own, else the project's default board.
+  private func board(of epic: String?) -> ChatValue? {
+    guard case .loaded(let data) = phase else { return nil }
+    let task = data.tasks.first { $0.id == epic }
+    let placed = [task?["boardPlacement"]["boardId"].text, task?["boardId"].text]
+      .compactMap { $0 }.first { !$0.isEmpty }
+    return data.boards.first { $0.id == placed } ?? data.boards.first { $0["isDefault"].yes } ?? data.boards.first
   }
 
   private func count(_ value: Int, _ data: OverviewData, _ part: Part) -> String {

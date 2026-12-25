@@ -1,6 +1,8 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import org.json.JSONObject
 import works.nessie.ui.*
 
@@ -9,8 +11,24 @@ internal fun DevTicket(session: PageSession, id: String) {
     val actions = rememberActions()
     val read = devRead(session, "$DEV_API/work/${segment(id)}", actions) { 10_000L }
     val key = read.value?.text("key").orEmpty()
-    DevScreen(session, key.takeIf { it.isNotBlank() && it != id } ?: session.dev("ticket.title"), actions) {
+    // Only its live verification is read and shown here: the ticket is worked on from its board.
+    val checks = rememberActions()
+    val store = remember(session, id) {
+        TicketStore(session, checks, projectId = "", openedBoardId = null, taskId = id, canWrite = false)
+            .also { it.onOpenRoute = session::open }
+    }
+    // A ticket that moves on may have been merged or deployed, so its checks are read again.
+    val stage = read.value?.text("stage")
+    LaunchedEffect(store, checks.version, stage) { if (stage != null) store.readVerification() }
+    DevScreen(
+        session, key.takeIf { it.isNotBlank() && it != id } ?: session.dev("ticket.title"), actions,
+        onRefresh = {
+            checks.refresh()
+            actions.refresh()
+        },
+    ) {
         DevReadResult(session, read, actions, "ticket.loadError") { ticket ->
+            TicketLiveVerification(store)
             NessieCard {
                 NessieCardHeader(ticket.text("title"), status = session.devWord("workStage", ticket.text("stage")))
                 CardText(devDetails(ticket.obj("project").text("name"), ticket.obj("board").text("name")))
@@ -23,6 +41,8 @@ internal fun DevTicket(session: PageSession, id: String) {
                 ), pr.text("url"))
                 CardLink(session, session.dev("ticket.openTicket"), ticket.text("ticketPath"))
                 CardLink(session, session.dev("ticket.openConversation"), ticket.text("threadPath"))
+                CardLink(session, session.dev("workflows.v2.ticket"),
+                    "/admin/automations/workflows/designer?schema=2&view=ticket&ticket=${segment(id)}")
             }
             val sessions = ticket.rows("sessions")
             sessions.filter { !it.isNull("waiting") }.forEach { item ->

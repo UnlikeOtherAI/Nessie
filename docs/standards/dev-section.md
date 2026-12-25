@@ -565,10 +565,14 @@ model like every other section's. A tablet opens Work beside it. Switching a mac
 | Computer session and new session | DevComputerSession, DevStart | DevComputerSession, DevStart |
 | Capacity and availability | DevMachinesPage, DevMachinePage | DevMachines, DevMachine |
 | Live load and machine sessions | DevMonitor | DevMonitor |
-| Builds and build detail | DevBuilds | DevBuilds |
+| Builds and build detail | DevBuilds, DevBuildDetail | DevBuilds, DevBuildDetail |
 | Failing CI and model preferences | DevCI, DevModels | DevCI, DevModels |
 | Builderella fleets, dashboard, jobs and logs | DevFleets, DevFleetPanel | DevFleets, FleetPanel |
 | DeepTest access, agreement and ticket progress | DevDeepTest | DevDeepTest |
+
+Both apps send `x-nessie-build-evidence: 1` when they read builds, a build or a
+ticket's work, as the web does. Without it the API leaves out revisions,
+coverage and set-up needs (`applyBuildHeaders`, `buildReadHeaders`).
 
 Both mobile apps open a selected fleet at `/dev/builderella?fleet=flt_…`.
 They refresh the saved fleet directory before accepting a token and check the

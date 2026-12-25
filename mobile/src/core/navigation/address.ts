@@ -92,6 +92,14 @@ const documentAddress: Redirect = address => {
     : `/knowledge-base/spaces/${encodeURIComponent(space ?? '')}`, query)
 }
 
+/** A project's sources moved to its boards. A link that names one is answered by the screen, which reads its board. */
+const projectSources: Redirect = address => {
+  const path = pathnameOf(address)
+  const query = new URLSearchParams(queryOf(address))
+  return /^\/projects\/[^/]+\/settings$/.test(path) && query.get('section') === 'sources' && !query.get('source')
+    ? `${path}?section=boards` : null
+}
+
 /** The addresses the web router only forwards (`admin/src/router.tsx`). */
 const REDIRECTS: readonly Redirect[] = [
   address => pathnameOf(address) === '/' ? '/channels' : null,
@@ -100,6 +108,7 @@ const REDIRECTS: readonly Redirect[] = [
   forwardedAdminAddress,
   serverFields,
   documentAddress,
+  projectSources,
   (address, layout) => layout.besideList ? FIRST_PAGES[pathnameOf(address)] ?? null : null,
 ]
 
