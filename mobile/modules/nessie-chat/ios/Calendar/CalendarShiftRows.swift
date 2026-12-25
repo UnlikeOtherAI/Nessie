@@ -105,11 +105,26 @@ extension CalendarPlan {
         $0["eventId"].text.isEmpty && !kept.contains($0.id) && !$0["free"].yes
       }.compactMap(ClientsCalendarClock.range)
     }
-    return events.filter { isWork($0) && !$0["allDay"].yes }.flatMap { event -> [ChatValue] in
+    // A shift before its journeys, so a journey caught in the same clash only says it again.
+    let work = events.filter { isWork($0) && !$0["allDay"].yes }
+    var said: Set<String> = []
+    return (work.filter { $0["shiftId"].text.isEmpty } + work.filter { !$0["shiftId"].text.isEmpty }).flatMap {
+      event -> [ChatValue] in
       guard let span = ClientsCalendarClock.range(event) else { return [] }
+      let shift = event["shiftId"].text.isEmpty ? event.id : event["shiftId"].text
       return (event["everyone"].yes ? everyone : people(on: event)).filter { user in
         answer(event, user)["answer"].text != "declined" && (busy[user] ?? []).contains { $0.overlaps(span) }
-      }.map { .object(["kind": .string("busy"), "eventId": .string(event.id), "userId": .string($0)]) }
+      }.map { user in
+        var check: [String: ChatValue] = [
+          "kind": .string("busy"), "eventId": .string(event.id), "userId": .string(user)
+        ]
+        if !said.insert(user + "|" + shift).inserted { check["repeats"] = .flag(true) }
+        return .object(check)
+      }
     }
   }
+
+  /// The checks a list names: one said again, from a clash's other side or by a shift's own journey, only marks
+  /// its event.
+  static func listed(_ checks: [ChatValue]) -> [ChatValue] { checks.filter { !$0["repeats"].yes } }
 }

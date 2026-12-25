@@ -46,20 +46,25 @@ struct PlanAround {
 
   /// A crew brings its people, who leads them, and what they take. The crew before it takes its own away.
   func with(crew id: String, _ form: PlanForm) -> PlanForm {
+    func list(_ row: ChatValue?, _ key: String) -> [String] { row?[key].items.map(\.text) ?? [] }
+    func people(_ row: ChatValue?) -> [String] {
+      list(row, "members") + [row?["leadUserId"].text ?? ""].filter { !$0.isEmpty }
+    }
+    let before = crews.first { $0.id == form.crew }
+    let kept = form.attendees.filter { !people(before).contains($0) }
+    let taken = form.bookables.filter { !list(before, "bookableIds").contains($0) }
     var next = form
     guard let crew = crews.first(where: { $0.id == id }) else {
       next.crew = ""
+      next.attendees = kept
+      next.bookables = taken
+      if !kept.contains(form.lead) { next.lead = "" }
       return next
     }
-    func list(_ row: ChatValue?, _ key: String) -> [String] { row?[key].items.map(\.text) ?? [] }
-    let before = crews.first { $0.id == form.crew }
-    let lead = crew["leadUserId"].text
-    let kept = form.attendees.filter { !list(before, "members").contains($0) }
-    let taken = form.bookables.filter { !list(before, "bookableIds").contains($0) }
     next.crew = id
     next.everyone = false
-    next.lead = lead
-    next.attendees = Self.once(list(crew, "members") + (lead.isEmpty ? [] : [lead]) + kept)
+    next.lead = crew["leadUserId"].text
+    next.attendees = Self.once(people(crew) + kept)
     next.bookables = Self.once(taken + list(crew, "bookableIds"))
     return next
   }

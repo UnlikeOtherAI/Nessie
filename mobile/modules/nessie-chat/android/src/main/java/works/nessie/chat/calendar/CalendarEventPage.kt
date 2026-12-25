@@ -60,7 +60,7 @@ internal fun CalendarEventPage(session: PageSession, id: String) {
             }
         }
         OwnStanding(session, detail, now, actions)
-        val checks = detail.rows("checks")
+        val checks = listedChecks(detail.rows("checks"))
         if (checks.isNotEmpty()) NessieSection(title = session.plan("check.label")) {
             PlanChecks(session, clock, checks, detail.rows("journeys"), detail.rows("people"), detail.rows("bookables"), opens = false)
         }

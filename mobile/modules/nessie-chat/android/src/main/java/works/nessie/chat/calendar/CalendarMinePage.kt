@@ -203,7 +203,7 @@ private fun TicketsToPlan(
             shown.forEach { ticket ->
                 val title = ticket.text("title").ifEmpty { session.plan("untitled") }
                 val address = planTicketAddress(ticket.id, ticket.text("projectId"))
-                NessieListRow(title, subtitle = calendarWireDate(ticket.text("dueDate"))?.let {
+                NessieListRow(title, subtitle = dueDay(ticket.text("dueDate"))?.let {
                     session.plan(if (group == "late") "plan.wasDue" else "plan.dueOn", "day" to clock.day(it))
                 }, leading = NessieRowLeading.Icon(NessieIconName.Ticket, if (group == "late") NessieTone.Warning else NessieTone.Neutral),
                     accessory = address?.let { NessieRowAccessory.Chevron }, onClick = address?.let { { session.open(it) } })

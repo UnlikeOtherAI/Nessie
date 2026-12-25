@@ -23,6 +23,10 @@ export const shifts = async ({ check, kit, prisma, session, world }) => {
   assert.ok(await cell('Nina Shaw', 2).getByText('Install the kitchen').isVisible(), 'the repeat reaches Wednesday')
   assert.equal(await cell('Tom Barker', 3).locator('.cal-shift[data-draft]').count(), 1, 'a draft is drawn as one')
   await kit.fits(page, 'the board')
+  // Each row is a grid of its own, and still every day is one straight column down the board.
+  const lefts = await page.locator('.cal-board-row:not(.cal-board-head)').evaluateAll((rows) => rows.map((each) =>
+    [...each.querySelectorAll('.cal-board-cell')].map((item) => Math.round(item.getBoundingClientRect().left)).join()))
+  assert.equal(new Set(lefts).size, 1, 'the days line up from row to row')
   await kit.shot(page, '1280-shifts-people')
   check('1280 px: the week of shifts has a row for each person and one for what still needs people')
 
@@ -51,9 +55,9 @@ export const shifts = async ({ check, kit, prisma, session, world }) => {
   await by(en.rows.by.place)
   await row('Harbour Street 14').waitFor()
   await by(en.rows.by.bookable)
-  assert.ok(await cell('White van', 0).getByText('Install the kitchen').isVisible())
+  await cell('White van', 0).getByText('Install the kitchen').waitFor()
   await kit.shot(page, '1280-shifts-vehicles')
-  assert.equal(new URL(page.url()).searchParams.get('by'), 'bookable')
+  await page.waitForURL((url) => url.searchParams.get('by') === 'bookable')
   await by(en.rows.by.person)
   check('1280 px: the same week by crew, project, place and vehicle, kept in the address')
 
@@ -85,10 +89,13 @@ export const shifts = async ({ check, kit, prisma, session, world }) => {
   await dialog.waitFor({ state: 'detached' })
   const paint = await until('the new shift', () => prisma.nessieCalendarEvent.findFirst({ where: { teamId: session.teamId, title: 'Paint the hall' } }))
   assert.deepEqual([paint.kind, paint.draft, paint.startsAt.toISOString()], ['shift', true, at(DAY.fri, '08:00')])
+  assert.deepEqual([paint.attendeeUserIds, paint.leadUserId, paint.bookableIds], [[people.jack.id], null, []],
+    'without a crew only the person of the row is left')
   check('1280 px: a shift added from a cell knows its person and day, and says what it clashes with before it is saved')
 
   // Moved by hand: from one person and day to another. It leaves the first and joins the second.
   const card = cell('Priya Nair', 2).locator('.cal-shift', { hasText: 'Take the delivery' })
+  await card.scrollIntoViewIfNeeded()
   const target = await centre(cell('Jack Reid', 2))
   const source = await centre(card)
   await drag(page, source, { x: target.box.x + target.box.width / 2, y: target.box.y + target.box.height / 2 })

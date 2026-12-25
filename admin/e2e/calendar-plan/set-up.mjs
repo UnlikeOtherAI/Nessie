@@ -58,9 +58,9 @@ export const setUp = async ({ check, kit, prisma, session, world }) => {
   await kit.goto(page, `/calendar/crews/${world.crews.south.id}`)
   await page.locator('.cal-planned').getByText('Remove the old kitchen').first().waitFor()
   await kit.shot(page, '1280-crew')
-  await page.getByLabel(en.field.who).fill('Jack')
+  await page.getByLabel(en.field.who, { exact: true }).fill('Jack')
   await page.locator('button', { hasText: 'Jack Reid' }).first().waitFor()
-  await page.getByLabel(en.field.who).press('Enter')
+  await page.getByLabel(en.field.who, { exact: true }).press('Enter')
   await until('Jack on the crew', () => prisma.nessieCalendarCrew.findUnique({ where: { id: world.crews.south.id } }),
     (crew) => crew.memberUserIds.includes(world.people.jack.id))
   await until('Jack on its shifts', () => prisma.nessieCalendarEvent.findUnique({ where: { id: world.events.strip.id } }),

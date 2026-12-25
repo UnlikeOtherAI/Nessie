@@ -108,7 +108,7 @@ struct TicketsToPlan: View {
 
   @ViewBuilder private func row(_ ticket: ChatValue, late: Bool) -> some View {
     let address = CalendarPlan.address(ticket: ticket.id, project: ticket["projectId"].text)
-    let due = ClientsCalendarClock.date(ticket["dueDate"].text)
+    let due = CalendarPlan.dueDay(ticket["dueDate"].text)
     NessieListRow(
       ticket["title"].text.isEmpty ? planText("untitled") : ticket["title"].text,
       subtitle: due.map { planText(late ? "plan.wasDue" : "plan.dueOn", ["day": PlanClock.day($0)]) },

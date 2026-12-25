@@ -214,12 +214,14 @@ export const readTeamCalendarWeek = async (
   const linked = linkSharedMeetings(read.map((entry) => entry.shown))
   const result = read.map((entry, index) => ({ ...entry.row, events: linked[index] ?? [] }))
 
+  // A due day is kept as its midnight in UTC, which west of it is on the evening before the first day read.
+  const firstDue = new Date(Date.parse(range.timeMin) - 12 * 60 * 60_000)
   const tasks = await deps.prisma.task.findMany({
     where: {
       AND: [
         projectTaskVisibilityWhere(deps.taskVisibility),
         { organizationId, archivedAt: null, status: { not: 'cancelled' },
-          dueDate: { gte: new Date(range.timeMin), lt: new Date(range.timeMax) } },
+          dueDate: { gte: firstDue, lt: new Date(range.timeMax) } },
       ],
     },
     orderBy: [{ dueDate: 'asc' }, { createdAt: 'asc' }],

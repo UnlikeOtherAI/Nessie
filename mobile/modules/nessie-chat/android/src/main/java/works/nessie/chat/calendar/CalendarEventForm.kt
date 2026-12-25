@@ -185,15 +185,18 @@ internal class PlanAround(val schedule: JSONObject) {
         return form.copy(calendar = calendar, kind = if (form.kind in kinds) form.kind else "event")
     }
 
-    /** A crew brings its people, who leads them, and what they take. */
+    private fun peopleOf(crew: JSONObject?): List<String> =
+        crew?.let { it.cardStrings("members") + listOf(it.text("leadUserId")).filter(String::isNotEmpty) }.orEmpty()
+
+    /** A crew brings its people, who leads them, and what they take. The crew before it takes its own away. */
     fun withCrew(form: PlanForm, id: String): PlanForm {
-        val crew = crews.firstOrNull { it.id == id } ?: return form.copy(crew = "")
         val before = crews.firstOrNull { it.id == form.crew }
-        val lead = crew.text("leadUserId")
-        val kept = form.attendees - before?.cardStrings("members").orEmpty().toSet()
+        val kept = form.attendees - peopleOf(before).toSet()
         val taken = form.bookables - before?.cardStrings("bookableIds").orEmpty().toSet()
-        return form.copy(crew = id, everyone = false, lead = lead,
-            attendees = (crew.cardStrings("members") + listOf(lead).filter(String::isNotEmpty) + kept).distinct(),
+        val crew = crews.firstOrNull { it.id == id } ?: return form.copy(crew = "", attendees = kept, bookables = taken,
+            lead = form.lead.takeIf { it in kept }.orEmpty())
+        return form.copy(crew = id, everyone = false, lead = crew.text("leadUserId"),
+            attendees = (peopleOf(crew) + kept).distinct(),
             bookables = (taken + crew.cardStrings("bookableIds")).distinct())
     }
 

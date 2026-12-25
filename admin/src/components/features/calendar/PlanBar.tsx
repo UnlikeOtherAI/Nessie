@@ -25,7 +25,12 @@ export const CheckList = ({ checks, sentence, eventOf, words }: {
             <AlertTriangle aria-hidden="true" size={13} strokeWidth={2} />
             <span>
               <span className="cal-check-what">{sentence(check)}</span>
-              {event ? <span className="cal-row-note">{event.title}, {words.when(new Date(event.start), new Date(event.end), event.allDay)}</span> : null}
+              {event ? (
+                <span className="cal-row-note">
+                  {[event.title, event.leg ? words.t(`travel.${event.leg}`) : undefined,
+                    words.when(new Date(event.start), new Date(event.end), event.allDay)].filter(Boolean).join(', ')}
+                </span>
+              ) : null}
             </span>
           </Link>
         </li>
@@ -49,7 +54,9 @@ export const PlanBar = ({ drafts, checks, sentence, eventOf, words }: {
   const { pushToast } = useToasts()
   const publish = usePublishSchedule()
   const [open, setOpen] = useState(false)
-  if (drafts.length === 0 && checks.length === 0) return null
+  // A clash is one thing to put right, though both of its shifts are marked on the board.
+  const listed = checks.filter((check) => !check.repeats)
+  if (drafts.length === 0 && listed.length === 0) return null
   const send = () => publish.mutate({ eventIds: drafts.map((event) => event.id) }, {
     onSuccess: ({ published, told }) => pushToast({
       title: t('publish.done', { count: published }), body: t('publish.told', { count: told }),
@@ -57,22 +64,24 @@ export const PlanBar = ({ drafts, checks, sentence, eventOf, words }: {
   })
   return (
     <div className="cal-planbar">
-      {drafts.length > 0 ? (
-        <div className="cal-planbar-drafts">
-          <p>{t('publish.waiting', { count: drafts.length })}</p>
-          <button className="admin-button admin-button-primary" disabled={publish.isPending} onClick={send} type="button">
-            {t('publish.publish', { count: drafts.length })}
-          </button>
-        </div>
-      ) : null}
-      {checks.length > 0 ? (
-        <>
+      <div className="cal-planbar-line">
+        {listed.length > 0 ? (
           <button aria-expanded={open} className="cal-planbar-checks" onClick={() => setOpen(!open)} type="button">
-            <AlertTriangle aria-hidden="true" size={14} strokeWidth={2} />{t('check.count', { count: checks.length })}
+            <AlertTriangle aria-hidden="true" size={14} strokeWidth={2} />{t('check.count', { count: listed.length })}
             <ChevronDown aria-hidden="true" data-open={open ? '' : undefined} size={14} strokeWidth={2} />
           </button>
-          {open ? <CheckList checks={checks} eventOf={eventOf} sentence={sentence} words={words} /> : null}
-        </>
+        ) : null}
+        {drafts.length > 0 ? (
+          <div className="cal-planbar-drafts">
+            <p>{t('publish.waiting', { count: drafts.length })}</p>
+            <button className="admin-button admin-button-primary" disabled={publish.isPending} onClick={send} type="button">
+              {t('publish.publish', { count: drafts.length })}
+            </button>
+          </div>
+        ) : null}
+      </div>
+      {open && listed.length > 0 ? (
+        <CheckList checks={listed} eventOf={eventOf} sentence={sentence} words={words} />
       ) : null}
     </div>
   )

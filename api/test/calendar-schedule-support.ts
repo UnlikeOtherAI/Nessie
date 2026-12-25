@@ -69,6 +69,7 @@ export const calendarTeam = async (t: TestContext) => {
   const deps = {
     prisma,
     encryptionKeyRing: 'calendar-schedule-test-key',
+    realtimeHub: { publishWs: async () => undefined },
     requireActorContext: () => actor,
     requireUserActor: () => true,
     taskVisibilityFor: async (context: AuthorizedActionContext) => projectTaskVisibilityFor(prisma, {

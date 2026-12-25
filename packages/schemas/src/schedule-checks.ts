@@ -46,6 +46,12 @@ export const ScheduleCheckSchema = z.object({
   count: z.number().int().optional(),
   /** Minutes short, for a journey; minutes of rest there are, for a rest. */
   minutes: z.number().int().optional(),
+  /**
+   * Another check in the same answer already says this: a clash from its other
+   * side, or the same thing about a shift's own journey. A list leaves it out;
+   * the event it is about is still marked.
+   */
+  repeats: z.literal(true).optional(),
 }).strict()
 export type ScheduleCheck = z.infer<typeof ScheduleCheckSchema>
 
@@ -194,7 +200,7 @@ export const scheduleChecks = (input: {
     const seated = vehicles.length > 0 && vehicles.every((vehicle) => vehicle.seats !== null)
     if (event.kind === 'journey' && seated) {
       const seats = vehicles.reduce((total, vehicle) => total + (vehicle.seats ?? 0), 0)
-      const travelling = peopleOnEvent(event, everyone).length
+      const travelling = peopleOnEvent(event, everyone).filter((userId) => !hasDeclined(event, userId)).length
       if (travelling > seats) found.push({ kind: 'seats', eventId: event.id, count: travelling - seats })
     }
   }
@@ -224,6 +230,28 @@ export const scheduleChecks = (input: {
     if (on) found.push(...personChecks(person, on, input.travel ?? []))
   }
   return found
+}
+
+/**
+ * The same checks, with every one that only says another again marked so. Two
+ * shifts that clash are one thing to put right, however many of their journeys
+ * are caught in it; the shifts themselves are named before their journeys.
+ */
+export const markRepeatedChecks = (
+  checks: readonly ScheduleCheck[], events: readonly Pick<NessieCalendarEvent, 'id' | 'shiftId'>[],
+): ScheduleCheck[] => {
+  const shiftOf = new Map(events.flatMap((event) => (event.shiftId ? [[event.id, event.shiftId] as const] : [])))
+  const first = new Map<string, { index: number; journeys: number }>()
+  const keys = checks.map((check, index) => {
+    const about = [check.eventId, ...(check.otherEventId ? [check.otherEventId] : [])]
+    const key = [check.kind, check.userId ?? '', check.bookableId ?? '',
+      ...about.map((id) => shiftOf.get(id) ?? id).sort()].join('|')
+    const journeys = about.filter((id) => shiftOf.has(id)).length
+    const known = first.get(key)
+    if (!known || journeys < known.journeys) first.set(key, { index, journeys })
+    return key
+  })
+  return checks.map((check, index) => (first.get(keys[index]!)!.index === index ? check : { ...check, repeats: true }))
 }
 
 export type PlannedTime = {

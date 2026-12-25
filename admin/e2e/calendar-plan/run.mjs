@@ -25,7 +25,7 @@ import { browserKit } from './browser.mjs'
 import { doorways } from './doorways.mjs'
 import { ownWeek } from './own-week.mjs'
 import { phone } from './phone.mjs'
-import { cleanup, MONDAY, seed } from './seed.mjs'
+import { cleanup, hire, MONDAY, seed } from './seed.mjs'
 import { setUp } from './set-up.mjs'
 import { shifts } from './shifts.mjs'
 
@@ -52,10 +52,11 @@ try {
   session = await prepareLocalSession(api)
   setTeamInterface(session.teamId, 'work')
   const kit = browserKit(browser, evidence, problems)
+  const people = await hire(prisma, session)
   for (const [name, part] of Object.entries(parts)) {
     if (only && !only.includes(name)) continue
     // Each part starts from the same week, so one can be run and read alone.
-    const world = await seed(prisma, session)
+    const world = await seed(prisma, session, people)
     console.log(`calendar-plan: ${name}, the week of ${MONDAY}`)
     try {
       await part({ check, kit, prisma, session, world })

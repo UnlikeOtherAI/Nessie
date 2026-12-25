@@ -169,6 +169,10 @@ over facts, used by the page, the API and paired programs alike:
 **A check warns and never refuses a save**, because the planner knows what the
 calendar does not. `busy` uses only what the person already shows the reader.
 
+One clash is one thing to put right. Both of its shifts carry the check, and so
+do their journeys, so each card can be marked; `markRepeatedChecks` sets
+`repeats` on all but one, and a list or a count leaves those out.
+
 ## The bell
 
 `calendar_shift` (`nessie-calendar-alerts.ts`,

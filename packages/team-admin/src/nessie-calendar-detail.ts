@@ -1,5 +1,5 @@
 import {
-  openPlaces, parseCalendarRecordKey, scheduleChecks,
+  markRepeatedChecks, openPlaces, parseCalendarRecordKey, scheduleChecks,
   type AuthorizedActionContext, type CalendarLinked, type CalendarLinkedQuery, type NessieEventDetail,
 } from '@nessie/schemas'
 import type { Prisma } from '@prisma/client'
@@ -94,6 +94,7 @@ export const readNessieEventDetail = async (
     ...family.flatMap((entry) => (entry.leadUserId ? [entry.leadUserId] : [])),
   ])
   const placeIds = new Set([row, ...family].flatMap((entry) => [entry.placeId, entry.fromPlaceId]))
+  const nearby = await presentNessieEvents(db, viewer, around, projects)
   const wantsAnswer = row.kind === 'shift' || (row.kind === 'journey' && !row.shiftId)
   return {
     event: event!,
@@ -112,9 +113,8 @@ export const readNessieEventDetail = async (
     journeys: rest.filter((entry) => entry.shiftId === row.id),
     shift,
     series,
-    checks: scheduleChecks({
-      events: await presentNessieEvents(db, viewer, around, projects), people, bookables: resources.bookables, travel,
-    }).filter((check) => check.eventId === row.id),
+    checks: markRepeatedChecks(scheduleChecks({ events: nearby, people, bookables: resources.bookables, travel })
+      .filter((check) => check.eventId === row.id), nearby),
     createdByUserId: row.createdByUserId,
     createdAt: row.createdAt.toISOString(),
     updatedByUserId: row.updatedByUserId,
@@ -141,7 +141,11 @@ const linkWhere = async (
   if (query.place) return { OR: [{ placeId: query.place }, { fromPlaceId: query.place }] }
   if (query.crew) return { crewId: query.crew }
   if (query.bookable) return { bookableIds: { has: query.bookable } }
-  return { OR: [{ everyone: true }, { attendeeUserIds: { has: query.person! } }] }
+  // What somebody put on their own calendar is theirs too; only they are answered it, being the only reader of it.
+  return { OR: [
+    { everyone: true }, { attendeeUserIds: { has: query.person! } },
+    { calendar: { ownerKind: 'person', ownerUserId: query.person! } },
+  ] }
 }
 
 /**

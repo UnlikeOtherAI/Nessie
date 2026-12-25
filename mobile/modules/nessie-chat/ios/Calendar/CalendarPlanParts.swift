@@ -110,7 +110,8 @@ struct PlanRow: View {
 
   var body: some View {
     let marks = [
-      entry.unanswered ? planText("mark.unanswered") : nil, missing > 0 ? planCount("mark.open", missing) : nil, warning
+      entry.unanswered ? planText("mark.unanswered") : nil, entry.declined ? planText("standing.declined") : nil,
+      missing > 0 ? planCount("mark.open", missing) : nil, warning
     ].compactMap { $0 }
     NessieListRow(
       entry.title, subtitle: ([line] + marks).joined(separator: "\n"),

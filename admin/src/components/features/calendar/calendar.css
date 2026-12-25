@@ -5,7 +5,7 @@
 .cal-page { container: cal-page / inline-size; display: grid; gap: 16px; min-width: 0; }
 .cal-page > [role='tabpanel'] { min-width: 0; }
 .cal {
-  --cal-who: 200px;
+  --cal-who: 160px;
   --cal-line: 34px;
   display: grid;
   gap: 14px;
@@ -153,6 +153,7 @@
 .cal-todo[data-ask] { grid-template-columns: minmax(0, 1fr); border-left: 3px solid var(--accent); }
 .cal-todo-grip { display: grid; gap: 1px; min-width: 0; color: var(--tx); text-decoration: none; }
 .cal-todo:not([data-ask]) .cal-todo-grip { cursor: grab; }
+.cal-todo .cal-title { overflow-wrap: anywhere; white-space: normal; }
 .cal-todo-open { font-size: 12px; }
 .cal-todo-actions { display: flex; gap: 8px; }
 
@@ -225,9 +226,16 @@ button.cal-day-open, button.cal-day-head { cursor: pointer; }
 .cal-slot { position: absolute; inset: 0; width: 100%; border: 0; background: none; cursor: cell; }
 .cal-slot:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .cal-block { position: absolute; z-index: var(--layer-stack); display: flex; min-width: 0; overflow: hidden; }
+/* The title takes the lines it needs, around its picture and its marks; then the time
+   and the place where they still fit whole. What does not fit wraps into a second
+   column, out of sight. */
 .cal-block-press {
-  display: block;
+  display: flex;
   flex: 1;
+  flex-flow: column wrap;
+  align-content: flex-start;
+  justify-content: flex-start;
+  column-gap: 12px;
   min-width: 0;
   padding: 3px 6px;
   border: 0;
@@ -239,10 +247,33 @@ button.cal-day-open, button.cal-day-head { cursor: pointer; }
   cursor: pointer;
 }
 .cal-block-press[data-movable] { cursor: grab; }
-.cal-block-line { display: flex; align-items: center; gap: 5px; min-width: 0; font-weight: 600; }
-.cal-block-note { display: block; overflow: hidden; font-size: 11px; color: var(--tx2); text-overflow: ellipsis; white-space: nowrap; }
+.cal-block-line {
+  display: block;
+  width: 100%;
+  max-height: calc(var(--cal-fit) * 15px);
+  overflow: hidden;
+  font-weight: 600;
+  line-height: 15px;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.cal-block-line :is(.cal-kind, .cal-mark) { float: left; height: 12px; margin: 1.5px 4px 0 0; }
+.cal-block-line .cal-mark { float: right; margin-inline: 4px 0; }
+.cal-block .cal-title { overflow: visible; white-space: normal; }
+.cal-block-note {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 15px;
+  color: var(--tx2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .cal-block[data-short] { align-items: center; }
 .cal-block[data-short] .cal-block-press { padding-block: 0; }
+.cal-block[data-short] .cal-block-line { text-overflow: ellipsis; white-space: nowrap; }
+.cal-block[data-short] .cal-title { overflow: visible; white-space: inherit; }
 .cal-block[data-short] .cal-block-note { display: none; }
 .cal-block-stretch { position: absolute; right: 0; bottom: 0; left: 0; height: 7px; cursor: ns-resize; touch-action: none; }
 .cal-landing {
@@ -339,8 +370,8 @@ button.cal-day-open, button.cal-day-head { cursor: pointer; }
 
 /* ── People ──────────────────────────────────────────────────────────── */
 .cal-faces { display: inline-flex; align-items: center; }
-.cal-face { position: relative; display: inline-flex; flex: none; border-radius: 50%; }
-.cal-faces .cal-face + .cal-face { margin-left: -5px; box-shadow: 0 0 0 2px var(--panel); }
+.cal-face { position: relative; display: inline-flex; flex: none; }
+.cal-faces .cal-face + .cal-face { margin-left: 5px; }
 .cal-faces-more, .cal-everyone { margin-left: 4px; font-size: 12px; color: var(--tx2); }
 .cal-standing {
   display: inline-grid;
@@ -359,8 +390,9 @@ button.cal-day-open, button.cal-day-head { cursor: pointer; }
 .cal-board { overflow: auto; max-height: max(420px, calc(100dvh - 250px)); border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
 .cal-board-row {
   display: grid;
-  grid-template-columns: var(--cal-who) repeat(var(--cal-days), minmax(118px, 1fr));
-  min-width: max-content;
+  /* Every row is a grid of its own, so nothing in one may widen its days: they line up down the board. */
+  grid-template-columns: var(--cal-who) repeat(var(--cal-days), minmax(0, 1fr));
+  min-width: calc(var(--cal-who) + var(--cal-days) * 108px);
   border-top: 1px solid var(--line);
 }
 .cal-board-row > * { min-width: 0; }
@@ -426,16 +458,18 @@ button.cal-who-name:hover { text-decoration: underline; }
   cursor: pointer;
 }
 .cal-shift[data-movable] { cursor: grab; }
-.cal-shift-top { display: flex; align-items: center; gap: 5px; }
+.cal-shift-top { display: flex; flex-wrap: wrap; align-items: center; gap: 0 5px; }
 .cal-shift-title { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 13px; font-weight: 600; }
-.cal-shift-note { display: flex; align-items: center; gap: 4px; min-width: 0; overflow: hidden; font-size: 12px; color: var(--tx2); text-overflow: ellipsis; white-space: nowrap; }
+.cal-shift .cal-title { overflow-wrap: anywhere; white-space: normal; }
+.cal-shift-note { min-width: 0; overflow: hidden; font-size: 12px; color: var(--tx2); text-overflow: ellipsis; white-space: nowrap; }
+.cal-shift-note svg { display: inline; margin-right: 4px; vertical-align: -1px; }
 
 /* ── Shifts: a day ───────────────────────────────────────────────────── */
 .cal-daytime { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
 .cal-daytime-row {
   display: grid;
-  grid-template-columns: var(--cal-who) minmax(calc(var(--cal-hours) * 46px), 1fr);
-  min-width: max-content;
+  grid-template-columns: var(--cal-who) minmax(0, 1fr);
+  min-width: calc(var(--cal-who) + var(--cal-hours) * 46px);
   border-top: 1px solid var(--line);
 }
 .cal-daytime-head { border-top: 0; }
@@ -481,7 +515,8 @@ button.cal-who-name:hover { text-decoration: underline; }
 
 /* ── What a plan still needs ─────────────────────────────────────────── */
 .cal-planbar { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
-.cal-planbar-drafts { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; font-size: 13px; color: var(--tx); }
+.cal-planbar-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.cal-planbar-drafts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 13px; color: var(--tx); }
 .cal-planbar-checks {
   display: inline-flex;
   align-items: center;
@@ -550,7 +585,7 @@ a.cal-check:hover { background: var(--warning-soft); }
 .cal-planners > :last-child { justify-self: stretch; }
 
 /* ── The dialog that adds and changes ────────────────────────────────── */
-.cal-form { display: grid; gap: 16px; }
+.cal-form { display: grid; gap: 16px; padding-bottom: 12px; }
 .cal-form p { margin: 0; }
 .cal-form-when, .cal-form-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 14px; }
 .cal-form-moment { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 8px; }
@@ -605,6 +640,7 @@ a.cal-check:hover { background: var(--warning-soft); }
 @media (pointer: coarse) {
   .cal-weekday, .cal-pick { min-height: 44px; }
   .cal-planbar-checks, .cal-plan-all { min-height: 44px; }
+  .cal-todo-open { display: grid; place-items: center; min-width: 44px; min-height: 44px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .cal-planbar-checks svg { transition: transform 120ms ease; }

@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react'
 import {
-  scheduleChecks, type CalendarSchedule, type NessieCalendarEvent, type NessieEventDetail, type NessieEventKind,
-  type NessieEventScope, type ScheduleCheck,
+  markRepeatedChecks, scheduleChecks, type CalendarSchedule, type NessieCalendarEvent, type NessieEventDetail,
+  type NessieEventKind, type NessieEventScope, type ScheduleCheck,
 } from '@nessie/schemas'
 
 import { useTeamCalendarWeek } from '../../../facades/team-calendar/hooks'
 import {
-  useCalendarResource, useCalendarSchedule, useChangeCalendarEvent, useCreateCalendarEvent,
+  useCalendarResource, useCalendarSchedule, useChangeCalendarEvent, useCreateCalendarEvent, usePlanningSetup,
 } from '../../../facades/team-calendar/schedule'
 import { addDays, startOfDay } from '../team-calendar/days'
 import {
@@ -59,8 +59,10 @@ export const useEventForm = ({ teamId, start, detail }: {
   const range = useMemo(() => ({
     from: addDays(new Date(first), -1).toISOString(), to: addDays(new Date(first), 3).toISOString(),
   }), [first])
-  const schedule = useCalendarSchedule(teamId, range.from, range.to)
-  const data = schedule.data
+  const around = useCalendarSchedule(teamId, range.from, range.to).data
+  // Who, which crews and which vehicles there are does not depend on the day, so none of it waits for that day.
+  const setup = usePlanningSetup(teamId).data
+  const data = around ?? setup
   const own = data?.calendars.find((calendar) => calendar.mine)
   const changeable = useMemo(() => data?.calendars.filter((calendar) => calendar.canChange) ?? [], [data])
   const personal = form.calendarId === 'mine' || (own !== undefined && own.id === form.calendarId)
@@ -69,17 +71,19 @@ export const useEventForm = ({ teamId, start, detail }: {
 
   const id = detail?.event.id ?? CANDIDATE
   const checks = useMemo((): ScheduleCheck[] => {
-    const candidate = data && !personal ? candidateOf(form, id, data) : null
-    if (!data || !candidate || !(form.kind === 'shift' || form.kind === 'journey')) return []
+    const candidate = around && !personal ? candidateOf(form, id, around) : null
+    if (!around || !candidate || !(form.kind === 'shift' || form.kind === 'journey')) return []
     // The shift's own journeys move with it, so they are not something it clashes with.
-    const others = scheduledEvents(data).filter((event) => event.id !== id && event.shiftId !== id)
+    const others = scheduledEvents(around).filter((event) => event.id !== id && event.shiftId !== id)
     const events = [...others, candidate]
-    const plan = { ...data, mine: [], calendars: [{ ...data.calendars[0]!, events }] }
-    const found = scheduleChecks({ events, people: data.people, bookables: data.bookables, travel: data.travel })
-    const busy = data.calendars.length > 0 ? checksWithBusy({ ...plan, checks: [] }, week.data?.people) : []
+    const plan = { ...around, mine: [], calendars: [{ ...around.calendars[0]!, events }] }
+    const found = scheduleChecks({ events, people: around.people, bookables: around.bookables, travel: around.travel })
+    const busy = around.calendars.length > 0 ? checksWithBusy({ ...plan, checks: [] }, week.data?.people) : []
     // Who is still missing is on the form already, and a journey is offered under Travel.
-    return [...found, ...busy].filter((check) => check.eventId === id && check.kind !== 'short' && check.kind !== 'no_journey')
-  }, [data, form, id, personal, week.data])
+    const about = [...found, ...busy].filter((check) =>
+      check.eventId === id && check.kind !== 'short' && check.kind !== 'no_journey')
+    return markRepeatedChecks(about, events).filter((check) => !check.repeats)
+  }, [around, form, id, personal, week.data])
 
   const set = (next: Partial<EventForm>) => { setProblem(null); setForm((current) => ({ ...current, ...next })) }
   /**
@@ -97,16 +101,21 @@ export const useEventForm = ({ teamId, start, detail }: {
     const mine = calendarId === 'mine' || calendarId === own?.id
     set({ calendarId, ...(kindsFor(mine).includes(form.kind) ? {} : { kind: 'event' }) })
   }
-  /** A crew brings its people, who leads them, and what they take. */
+  /** A crew brings its people, who leads them, and what they take. The crew before it takes its own away. */
   const setCrew = (crewId: string) => {
     const crew = data?.crews.find((entry) => entry.id === crewId)
     const previous = data?.crews.find((entry) => entry.id === form.crewId)
-    if (!crew) { set({ crewId: '' }); return }
-    const kept = form.attendees.filter((userId) => !previous?.members.includes(userId))
+    const peopleOf = (entry: typeof crew) => [...entry?.members ?? [], ...(entry?.leadUserId ? [entry.leadUserId] : [])]
+    const kept = form.attendees.filter((userId) => !peopleOf(previous).includes(userId))
     const taken = form.bookableIds.filter((key) => !previous?.bookableIds.includes(key))
+    if (!crew) {
+      const leadUserId = kept.includes(form.leadUserId) ? form.leadUserId : ''
+      set({ crewId: '', attendees: kept, bookableIds: taken, leadUserId })
+      return
+    }
     set({
       crewId, everyone: false, leadUserId: crew.leadUserId ?? '',
-      attendees: [...new Set([...crew.members, ...(crew.leadUserId ? [crew.leadUserId] : []), ...kept])],
+      attendees: [...new Set([...peopleOf(crew), ...kept])],
       bookableIds: [...new Set([...taken, ...crew.bookableIds])],
     })
   }

@@ -42,7 +42,9 @@ export const browserKit = (browser, evidence, problems) => {
     page.setDefaultNavigationTimeout(180_000)
     page.on('pageerror', (error) => problems.push(`${page.url()}: ${error}`))
     page.on('response', (response) => {
-      if (response.status() >= 500 && response.url().includes('/api/')) problems.push(`${response.status()} ${response.url()}`)
+      // A local install has no billing service, and says so.
+      if (response.status() < 500 || response.url().includes('/api/v1/billing-platform/')) return
+      if (response.url().includes('/api/')) problems.push(`${response.status()} ${response.url()}`)
     })
     const close = async () => {
       await context.unrouteAll({ behavior: 'ignoreErrors' })

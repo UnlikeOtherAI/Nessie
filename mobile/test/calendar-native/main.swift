@@ -97,6 +97,11 @@ do {
   expectEqual(CalendarPlan.busyChecks([event], everyone: ["a", "b"], week: week).map { $0["userId"].text }, ["a"])
   let free = [json("{'userId':'a','events':[{\(dentist),'free':true}]}")]
   expect(CalendarPlan.busyChecks([event], everyone: ["a"], week: free).isEmpty, "time marked free is no clash")
+  // The way there caught in the same clash marks the journey, and a list says it once.
+  let way = shift("j1", 8, 10, "'a'", ",'shiftId':'e1','leg':'there'")
+  let both = CalendarPlan.busyChecks([way, event], everyone: ["a", "b"], week: week)
+  expectEqual(both.map { $0["eventId"].text }, ["e1", "j1"])
+  expectEqual(CalendarPlan.listed(both).map { $0["eventId"].text }, ["e1"])
 }
 
 func form(_ kind: String = "shift") -> PlanForm {
@@ -123,6 +128,10 @@ do {
   let second = around.with(crew: "y", first)
   expectEqual(second.attendees, ["c", "z"])
   expect(second.bookables.isEmpty, "the first crew's van goes with it")
+  let none = around.with(crew: "", first)
+  expectEqual(none.attendees, ["z"], "without a crew only the people named one by one are left")
+  expectEqual(none.lead, "")
+  expect(none.bookables.isEmpty, "and none of what the crew took")
 }
 
 // What is still missing.

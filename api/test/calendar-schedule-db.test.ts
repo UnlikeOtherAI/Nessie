@@ -195,10 +195,12 @@ dbTest('a crew brings its people and vehicles, and its shifts follow it', async 
   const van = (await team.call<CalendarBookable>('POST', '/api/v1/comms/calendar/bookables', { kind: 'vehicle', name: 'Van 1', seats: 1 })).data
   const crew = (await team.call<CalendarCrew>('POST', '/api/v1/comms/calendar/crews',
     { name: 'North', members: [users.petr, users.jana], leadUserId: users.petr, bookableIds: [van.id] })).data
-  const made = await team.plan({ crewId: crew.id })
+  const made = await team.plan({ crewId: crew.id, travel: { there: { minutes: 20, fromLocation: 'Depot' }, back: null } })
   assert.deepEqual([[...made.attendees].sort(), made.leadUserId, made.bookables?.map((item) => item.name)],
     [[users.petr, users.jana].sort(), users.petr, ['Van 1']])
-  assert.ok((await team.schedule()).checks.some((check) => check.kind === 'seats' && check.eventId === made.id),
+  const plan = await team.schedule()
+  const way = team.eventsIn(plan).find((event) => event.shiftId === made.id)!
+  assert.deepEqual(plan.checks.filter((check) => check.kind === 'seats'), [{ kind: 'seats', eventId: way.id, count: 1 }],
     'two people do not fit a van with one seat')
 
   await team.readBells('petr')
@@ -216,14 +218,23 @@ dbTest('people answer, start and take open places for themselves', async (t) => 
   const team = await calendarTeam(t)
   const { users } = team
   team.as('jana')
-  const made = await team.plan({ attendees: [users.petr], headcount: 2 })
+  const made = await team.plan({
+    attendees: [users.petr], headcount: 2, travel: { there: { minutes: 30, fromLocation: 'Depot' }, back: null },
+  })
   team.as('petr')
   const forPetr = await team.detail(made.id)
   assert.deepEqual([forPetr.canAnswer, forPetr.canTake], [true, false])
   await team.call('POST', `${EVENTS}/${made.id}/answer`, { answer: 'declined', note: 'At the dentist' })
   assert.deepEqual((await team.bells('jana')).map((bell) => [bell.reason, bell.note]), [['declined', 'At the dentist']])
   team.as('jana')
-  assert.ok((await team.schedule()).checks.some((check) => check.kind === 'declined' && check.eventId === made.id))
+  const plan = await team.schedule()
+  assert.ok(plan.checks.some((check) => check.kind === 'declined' && check.eventId === made.id))
+  const way = team.eventsIn(plan).find((event) => event.shiftId === made.id)!
+  assert.deepEqual(way.answers, [{ userId: users.petr, answer: 'declined' }], 'the way there is answered with its shift')
+  const rowOf = async (userId: string) =>
+    (await team.call<TeamCalendarWeek>('GET', `/api/v1/comms/calendar/team-week?${WEEK}`)).data.people
+      .find((person) => person.userId === userId)!
+  assert.deepEqual((await rowOf(users.petr)).events.map((event) => event.free), [true, true], 'and takes none of his time')
 
   team.as('eva')
   const forEva = await team.detail(made.id)
@@ -270,6 +281,13 @@ dbTest('a shift leads to what it is for, as far as each reader may open it, and 
   assert.deepEqual((await linked(`project=${project}`)).events.map((event) => event.id), [made.id])
   assert.deepEqual((await linked(`person=${users.petr}`)).events.map((event) => event.id), [made.id])
   assert.deepEqual((await linked(`person=${users.petr}&when=past`)).events, [])
+
+  // Time somebody set aside on their own calendar is planned for them too, and answered to nobody else.
+  team.as('petr')
+  const own = await team.plan({ kind: 'block', title: 'Read the drawings', attendees: [], start: at('20:00'), end: at('21:00') }, 'mine')
+  assert.deepEqual((await linked(`person=${users.petr}`)).events.map((event) => event.id), [made.id, own.id])
+  team.as('jana')
+  assert.deepEqual((await linked(`person=${users.petr}`)).events.map((event) => event.id), [made.id])
   assert.equal((await team.call('GET', `/api/v1/comms/calendar/linked?task=${task.id}&project=${project}`)).status, 400)
 
   // Petr is on the shift and cannot open the project: he sees the shift, and no name of the project or the ticket.
@@ -277,7 +295,7 @@ dbTest('a shift leads to what it is for, as far as each reader may open it, and 
   const forPetr = await team.detail(made.id)
   assert.equal(forPetr.event.title, 'Roof install')
   assert.ok(!JSON.stringify(forPetr).includes('Hillside') && !JSON.stringify(forPetr).includes('inverter'))
-  assert.deepEqual((await linked(`project=${project}`)).events, [])
+  assert.equal((await team.call('GET', `/api/v1/comms/calendar/linked?project=${project}`)).status, 404)
 
   // A project's own calendar: Petr is named on its event, so he reads that event and not the calendar.
   team.as('jana')

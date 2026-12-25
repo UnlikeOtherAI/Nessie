@@ -111,8 +111,9 @@ test('a person’s days hold every source once: calendars in Nessie, connected o
     }],
     roster: [], calendars: [], mine: [event({ kind: 'shift' })],
     items: [
-      { id: 't1', title: 'Order pumps', due: at(24, 12).toISOString(), done: false, assigneeUserId: ME, projectId: 'p1' },
-      { id: 't2', title: 'Somebody else’s', due: at(24, 12).toISOString(), done: false, assigneeUserId: 'other', projectId: 'p1' },
+      // A due day is stored as its midnight in UTC, and is that day wherever the reader is.
+      { id: 't1', title: 'Order pumps', due: '2026-11-24T00:00:00.000Z', done: false, assigneeUserId: ME, projectId: 'p1' },
+      { id: 't2', title: 'Somebody else’s', due: '2026-11-24T00:00:00.000Z', done: false, assigneeUserId: 'other', projectId: 'p1' },
     ],
   } as unknown as TeamCalendarWeek
   const entries = ownEntries(week, words, at(22, 12))
@@ -128,6 +129,10 @@ test('a person’s days hold every source once: calendars in Nessie, connected o
   assert.deepEqual([tuesday.whole.map(({ id }) => id), tuesday.timed.map(({ id }) => id)], [['due:t1'], ['connected:g1']])
   // The birthday is on the day it is on, wherever the reader is.
   assert.deepEqual(entriesOn(entries, at(25, 0)).whole.map(({ id }) => id), ['connected:g2'])
+  // Work the reader said they cannot do stays in view and takes none of their time.
+  const declined = event({ kind: 'shift', answers: [{ userId: ME, answer: 'declined' }] })
+  const [no] = ownEntries({ ...week, mine: [declined] }, words, at(22, 12))
+  assert.deepEqual([no!.declined, no!.free, no!.unanswered], [true, true, undefined])
 })
 
 test('a shift asks for an answer until it is given, over, or not published yet', () => {
@@ -156,14 +161,15 @@ test('free time leaves out what is planned, and not a due date, a draft or what 
 })
 
 test('a ticket waits for time until some is set aside for it from now on', () => {
+  // A due date is a day, kept as its midnight in UTC wherever the reader is.
   const ticket = (id: string, dueDate: string | null) => ({ id, title: id, dueDate, projectId: 'p1' })
   const now = at(23, 12)
   const planned = (id: string, end: Date) => entry(`for-${id}`, at(20, 9), end, {
     event: event({ task: { id, title: id, number: 1, projectId: 'p1', done: false } }),
   })
   const groups = ticketsToPlan([
-    ticket('later', null), ticket('due', at(25, 0).toISOString()), ticket('late', at(20, 0).toISOString()),
-    ticket('has-time', at(25, 0).toISOString()), ticket('had-time', at(24, 0).toISOString()),
+    ticket('later', null), ticket('due', '2026-11-25T00:00:00.000Z'), ticket('late', '2026-11-20T00:00:00.000Z'),
+    ticket('has-time', '2026-11-25T00:00:00.000Z'), ticket('had-time', '2026-11-24T00:00:00.000Z'),
   ], [planned('has-time', at(24, 10)), planned('had-time', at(20, 10))], { now, until: at(30, 0) })
   assert.deepEqual([groups.late, groups.due, groups.later].map((group) => group.map(({ id }) => id)),
     [['late'], ['had-time', 'due'], ['later']])

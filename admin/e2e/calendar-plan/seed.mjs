@@ -10,7 +10,7 @@ import { API_URL } from '../navigation/lib/config.mjs'
 export const SUFFIX = 'calendar-plan-journey.test'
 export const ZONE = 'Europe/Prague'
 const PROJECTS = ['Harbour Street kitchen', 'Mill Lane refit', 'Hillside School labs']
-const SETTINGS = ['person.workingHours', 'person.timeOff', 'calendar.teamVisibility']
+const SETTINGS = ['clock.timeZone', 'person.workingHours', 'person.timeOff', 'calendar.teamVisibility']
 
 /** The offset of the browser's zone at noon of a day, in hours. No planned hour here falls in a clock change. */
 const offsetOn = (day) => Number(new Intl.DateTimeFormat('en-GB', { timeZone: ZONE, hour: '2-digit', hourCycle: 'h23' })
@@ -37,9 +37,9 @@ const must = async (...request) => {
   return answer.data
 }
 
-export const cleanup = async (prisma, session) => {
+/** Everything a part planned, linked or set, back to an empty calendar. The people stay. */
+const clear = async (prisma, session) => {
   const { organizationId, teamId } = session.me.context
-  const people = await prisma.user.findMany({ where: { email: { endsWith: `@${SUFFIX}` } }, select: { id: true } })
   await prisma.nessieCalendar.deleteMany({ where: { teamId } })
   await prisma.nessieCalendarCrew.deleteMany({ where: { teamId } })
   await prisma.nessieCalendarPlace.deleteMany({ where: { teamId } })
@@ -48,18 +48,22 @@ export const cleanup = async (prisma, session) => {
   await prisma.project.deleteMany({ where: { organizationId, teamId, name: { in: PROJECTS } } })
   await prisma.scopedSetting.deleteMany({ where: { organizationId, key: { in: SETTINGS } } })
   await prisma.userAlert.deleteMany({ where: { organizationId, kind: 'calendar_shift' } })
-  if (people.length > 0) await prisma.user.deleteMany({ where: { id: { in: people.map((user) => user.id) } } })
 }
 
-export const seed = async (prisma, session) => {
-  const { organizationId, teamId } = session.me.context
-  const planner = session.me.user.id
-  await cleanup(prisma, session)
+export const cleanup = async (prisma, session) => {
+  await clear(prisma, session)
+  const people = await prisma.user.findMany({ where: { email: { endsWith: `@${SUFFIX}` } }, select: { id: true } })
+  if (people.length === 0) return
+  const ids = people.map((user) => user.id)
+  // Signing in gave each of them conversations with the agents, which go before their owner does.
+  await prisma.channel.deleteMany({ where: { type: 'dm', members: { some: { userId: { in: ids } } } } })
+  await prisma.user.deleteMany({ where: { id: { in: ids } } })
+}
 
-  const week = (start, end) => ({ timeZone: ZONE, days: Object.fromEntries(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
-    .map((day) => [day, day === 'sat' || day === 'sun' ? null : { start, end }])) })
-  const setting = (userId, key, value) => prisma.scopedSetting.create({ data: {
-    organizationId, scope: 'user', userId, key, value, updatedByUserId: userId } })
+/** The installers, each signed in. Once for a whole run: signing in is limited, as it is for anybody. */
+export const hire = async (prisma, session) => {
+  const { organizationId, projectId, teamId } = session.me.context
+  await cleanup(prisma, session)
   const person = async (displayName) => {
     const password = randomBytes(24).toString('hex')
     const salt = randomBytes(16).toString('hex')
@@ -68,16 +72,34 @@ export const seed = async (prisma, session) => {
       passwordHash: `scrypt$${salt}$${scryptSync(password, salt, 64).toString('hex')}` } })
     await prisma.organizationMember.create({ data: { organizationId, userId: user.id, role: 'member' } })
     await prisma.teamMember.create({ data: { teamId, userId: user.id } })
-    await setting(user.id, 'person.workingHours', week('07:00', '16:30'))
+    await prisma.projectMember.create({ data: { projectId, userId: user.id } })
     const signedIn = await must(null, 'POST', '/api/auth/session', { email: user.email, password })
-    const token = (await must(signedIn.token, 'POST', '/api/auth/switch-context', { organizationId, teamId })).token
+    const scope = { organizationId, projectId, teamId }
+    const { token } = await must(signedIn.token, 'POST', '/api/auth/switch-context', scope)
     return { id: user.id, name: displayName, token }
   }
   const people = {}
   for (const name of ['Tom Barker', 'Nina Shaw', 'Omar Haddad', 'Lena Fischer', 'Jack Reid', 'Priya Nair']) {
     people[name.split(' ')[0].toLowerCase()] = await person(name)
   }
-  await setting(planner, 'person.workingHours', week('08:00', '17:00'))
+  return people
+}
+
+/** The team's week, planned from nothing. */
+export const seed = async (prisma, session, people) => {
+  const { organizationId, teamId } = session.me.context
+  const planner = session.me.user.id
+  await clear(prisma, session)
+
+  const setting = (userId, key, value) => prisma.scopedSetting.create({ data: {
+    organizationId, scope: 'user', userId, key, value, updatedByUserId: userId } })
+  const works = async (userId, start, end) => {
+    await setting(userId, 'clock.timeZone', { timeZone: ZONE })
+    await setting(userId, 'person.workingHours', { days: Object.fromEntries(Object.keys(DAY)
+      .map((day) => [day, day === 'sat' || day === 'sun' ? null : { start, end }])) })
+  }
+  for (const { id } of Object.values(people)) await works(id, '07:00', '16:30')
+  await works(planner, '08:00', '17:00')
   const { tom, nina, omar, lena, jack, priya } = people
 
   const project = async (name, tickets) => {

@@ -50,7 +50,8 @@ export const EntryRow = ({ entry, day, people, words, warning, open, onOpen, act
           <span className="cal-row-title">
             <KindIcon kind={entry.kind} size={14} /><span className="cal-title">{entry.title}</span>
             {entry.draft ? <span className="cal-tag">{t('draft')}</span> : null}
-            <Marks open={open} unanswered={entry.unanswered ? t('mark.unanswered') : undefined} warning={warning} />
+            <Marks declined={entry.declined ? t('standing.declined') : undefined} open={open}
+              unanswered={entry.unanswered ? t('mark.unanswered') : undefined} warning={warning} />
           </span>
           {about.length > 0 ? <span className="cal-row-note">{about.join(' · ')}</span> : null}
           {warning ? <span className="cal-row-note" data-tone="warning">{warning}</span> : null}

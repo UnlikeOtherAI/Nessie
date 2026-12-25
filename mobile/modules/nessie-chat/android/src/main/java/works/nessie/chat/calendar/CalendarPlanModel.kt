@@ -13,6 +13,8 @@ internal data class PlanEntry(
     val id: String, val kind: String, val title: String, val start: Date, val end: Date, val allDay: Boolean,
     val place: String = "", val free: Boolean = false, val away: Boolean = false, val draft: Boolean = false,
     val done: Boolean = false, val unanswered: Boolean = false,
+    /** The reader said they cannot: shown, and takes none of their time. */
+    val declined: Boolean = false,
     /** The event itself, for one kept in Nessie. */
     val event: JSONObject? = null,
     /** The event of the reader's own connected calendar. */
@@ -75,7 +77,10 @@ internal fun ownPlan(week: JSONObject, untitled: String, busy: String, away: Str
     val user = self.text("userId")
     val kept = (week.rows("mine") + week.rows("calendars").filter { it.optBoolean("mine") }.flatMap { it.rows("events") })
         .associateBy { it.id }
-    val nessie = kept.values.mapNotNull { planEntry(it, user, now) }
+    val nessie = kept.values.mapNotNull { event ->
+        val no = answerOf(event, user)?.text("answer") == "declined"
+        planEntry(event, user, now)?.copy(declined = no, free = no)
+    }
     val connected = self.rows("events").filter { it.id !in kept && it.text("eventId") !in kept }.mapNotNull { event ->
         val span = calendarEventInterval(event) ?: return@mapNotNull null
         val title = event.text("title").ifBlank {
@@ -85,7 +90,7 @@ internal fun ownPlan(week: JSONObject, untitled: String, busy: String, away: Str
             event.text("location"), free = event.optBoolean("free"), away = event.optBoolean("away"), connected = event)
     }
     val due = week.rows("items").filter { it.text("assigneeUserId") == user }.mapNotNull { item ->
-        val day = startOfPlanDay(calendarWireDate(item.text("due")) ?: return@mapNotNull null)
+        val day = dueDay(item.text("due")) ?: return@mapNotNull null
         PlanEntry("due:${item.id}", "due", item.text("title"), day, day.plusPlanDays(1), true,
             done = item.optBoolean("done"), address = planTicketAddress(item.id, item.text("projectId")))
     }
@@ -147,13 +152,16 @@ internal fun nextGap(entries: List<PlanEntry>, hours: JSONObject?, from: Date, d
 
 private val closedTickets = setOf("done", "failed", "cancelled")
 
+/** The day a ticket is due, at its local midnight: it is kept as that day's midnight in UTC. */
+internal fun dueDay(due: String): Date? = calendarWireDate(due.take(10))
+
 /** The reader's open tickets with no time set aside from now on: late, then due within the week, then the rest. */
 internal fun ticketsToPlan(tickets: List<JSONObject>, planned: List<JSONObject>, now: Date): Map<String, List<JSONObject>> {
     val set = planned.filter { !it.optBoolean("draft") && calendarWireDate(it.text("end"))?.after(now) == true }
         .mapNotNull { it.optJSONObject("task")?.id }.toSet()
     val today = startOfPlanDay(now)
     val until = today.plusPlanDays(7)
-    fun due(ticket: JSONObject) = calendarWireDate(ticket.text("dueDate"))
+    fun due(ticket: JSONObject) = dueDay(ticket.text("dueDate"))
     return tickets.filter { it.isNull("archivedAt") && it.text("status") !in closedTickets && it.id !in set }
         .sortedBy { due(it)?.time ?: Long.MAX_VALUE }
         .groupBy { ticket ->
@@ -251,11 +259,20 @@ internal fun busyChecks(events: List<JSONObject>, everyone: List<String>, week: 
             it.text("eventId").isEmpty() && it.id !in kept && !it.optBoolean("free")
         }.mapNotNull(::calendarEventInterval)
     }
-    return events.filter { isShiftWork(it) && !it.optBoolean("allDay") }.flatMap { event ->
+    val said = mutableSetOf<String>()
+    // A shift before its journeys, so a journey caught in the same clash only says it again.
+    return events.filter { isShiftWork(it) && !it.optBoolean("allDay") }.sortedBy { it.text("shiftId").isNotEmpty() }.flatMap { event ->
         val span = calendarEventInterval(event) ?: return@flatMap emptyList()
+        val shift = event.text("shiftId").ifEmpty { event.id }
         (if (event.optBoolean("everyone")) everyone else peopleOn(event))
             .filter { user -> answerOf(event, user)?.text("answer") != "declined" }
             .filter { user -> busy[user].orEmpty().any { it.intersect(span) != null } }
-            .map { JSONObject().put("kind", "busy").put("eventId", event.id).put("userId", it) }
+            .map { user ->
+                JSONObject().put("kind", "busy").put("eventId", event.id).put("userId", user)
+                    .apply { if (!said.add("$user|$shift")) put("repeats", true) }
+            }
     }
 }
+
+/** The checks a list names: one said again, from a clash's other side or by a shift's own journey, only marks its event. */
+internal fun listedChecks(checks: List<JSONObject>): List<JSONObject> = checks.filterNot { it.optBoolean("repeats") }

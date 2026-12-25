@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import { addDays, dayKey } from '../team-calendar/days'
 import { EntryButton, entryLabel } from './EntryButton'
-import { EntryLine, entryLook, Marks } from './EntryChip'
+import { entryLook, KindIcon, Marks } from './EntryChip'
 import { entriesOn, freeMinutesOn, type PlanEntry } from './plan-entries'
 import { atMinute, firstMinuteOf, placeEntries, type PlacedEntry } from './plan-layout'
 import type { CalendarWords } from './useCalendarWords'
@@ -13,8 +13,9 @@ import { HOUR_PX, type PlanDrag, type PlanDragged, type PlanDropzone } from './u
 
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour)
 const px = (minutes: number): number => (minutes / 60) * HOUR_PX
-/** Below this many minutes a block has room for one line. */
-const SHORT_MINUTES = 40
+/** What a block's border and padding take, and what a line of it does (calendar.css, `.cal-block`). */
+const BLOCK_EDGE_PX = 8
+const BLOCK_LINE_PX = 15
 
 type Shared = {
   entries: readonly PlanEntry[]
@@ -38,21 +39,25 @@ const Block = ({ placed, words, warning, onOpen }: {
   const stretch = useDraggable({
     id: `stretch:${entry.id}`, data: { type: 'stretch', entry } satisfies PlanDragged, disabled: !entry.canChange,
   })
+  const height = px(placed.height) - 2
+  const fit = Math.max(1, Math.floor((height - BLOCK_EDGE_PX) / BLOCK_LINE_PX))
   const style = {
-    top: px(placed.top), height: px(placed.height) - 2,
+    top: px(placed.top), height, '--cal-fit': fit,
     left: `${(placed.column / placed.columns) * 100}%`, width: `calc(${100 / placed.columns}% - 3px)`,
-  } satisfies CSSProperties
+  } as CSSProperties
   return (
     <div className="cal-block" data-dragging={move.isDragging || stretch.isDragging ? '' : undefined}
-      data-short={placed.height < SHORT_MINUTES ? '' : undefined} style={style} {...entryLook(entry)}>
+      data-short={fit === 1 ? '' : undefined} style={style} {...entryLook(entry)}>
       <button
         {...(entry.canChange ? move.listeners : {})}
         aria-label={entryLabel(entry, words)} className="cal-block-press" data-movable={entry.canChange ? '' : undefined}
         onClick={(event) => onOpen(entry, event.currentTarget)} ref={move.setNodeRef} type="button"
       >
         <span className="cal-block-line">
-          <EntryLine entry={entry}
-            marks={<Marks unanswered={entry.unanswered ? words.t('mark.unanswered') : undefined} warning={warning} />} />
+          <KindIcon kind={entry.kind} />
+          <Marks declined={entry.declined ? words.t('standing.declined') : undefined} 
+            unanswered={entry.unanswered ? words.t('mark.unanswered') : undefined} warning={warning} />
+          <span className="cal-title">{entry.title}</span>
         </span>
         <span className="cal-block-note">{words.between(entry.start, entry.end)}</span>
         {entry.where ? <span className="cal-block-note">{entry.where}</span> : null}

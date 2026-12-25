@@ -171,7 +171,7 @@ export const EventDialog = ({ start, detail, onClose, onSaved }: {
                 </Select>
               </FormField>
             ) : null}
-            {form.everyone ? null : (
+            {form.everyone || !schedule ? null : (
               <RecipientBar
                 agents={[]} label={t('field.who')} placeholder={t('field.addPerson')} token={token}
                 onChange={(next) => set({ attendees: next.filter((entry) => entry.kind === 'user').map((entry) => entry.id) })}

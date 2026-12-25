@@ -2,7 +2,7 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import type { NessieCalendar, NessieCalendarEvent, TeamCalendarPerson } from '@nessie/schemas'
 
 import { isOnlineEvent, type ConnectedCalendarEvent } from './calendar-connections.js'
-import { presentNessieEvents, whereItIs } from './nessie-calendar-present.js'
+import { presentNessieEvents, saidNo, whereItIs } from './nessie-calendar-present.js'
 import {
   listNessieCalendars, readNessieCalendarOwners, readTeamNessieEvents, type TeamNessieEvent,
 } from './nessie-calendars.js'
@@ -25,6 +25,7 @@ import type { ShownEvent } from './team-calendar-events.js'
  *   connected still has their shifts, and nobody is told the rest is free. An `away` event
  *   (a holiday) is time away, drawn on every named person's row whatever that
  *   person shows of their calendar, as their time off is.
+ *   Somebody who said they cannot keeps the event on their row, as free time.
  * - **The calendars themselves**, as far as the reader may read them, with
  *   their events in the range.
  * - **The reader's own**: every event that takes their time, whole.
@@ -107,7 +108,9 @@ export const readNessieWeek = async (
       const added = on.filter((event) => !event.away).map((event, index): ShownEvent => {
         const titled = event.calendar.ownerKind === 'team' || names(event, input.viewerId)
           || (event.calendar.projectId !== null && projects.has(event.calendar.projectId))
-        const base = { id: `n${index}`, ...times(event), allDay: false }
+        const base = {
+          id: `n${index}`, ...times(event), allDay: false, ...(saidNo(event, userId) ? { free: true as const } : {}),
+        }
         const location = whereItIs(event)
         return titled
           ? {
@@ -124,7 +127,8 @@ export const readNessieWeek = async (
           : { event: base }
         // A row that cannot be read shows the plans the reader may read on their own calendar, and stays
         // unknown beside them. Time that is only busy is not told there: it would say what the row does not.
-      }).filter(({ event }) => row.calendar === 'connected' || event.title !== undefined)
+        // Nor is time that is only free: there is nothing in it to tell.
+      }).filter(({ event }) => event.title !== undefined || (row.calendar === 'connected' && !event.free))
       return { ...entry, row, shown: [...entry.shown, ...added] }
     }),
   }

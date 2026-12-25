@@ -27,7 +27,7 @@ import { namesOn, type PlanSnapshot } from './plan-site-agent'
 import { usePlanSiteAgent } from './usePlanSiteAgent'
 import './calendar.css'
 
-/** How far ahead a free hour for a ticket is looked for. */
+/** How far ahead a free hour for a ticket is looked for, whichever days are on screen. */
 const LOOK_AHEAD_DAYS = 28
 
 /**
@@ -48,6 +48,8 @@ export const MyCalendar = ({ onNew }: { onNew: (start: EventStart) => void }) =>
   const week = useTeamCalendarWeek(teamId, plan.from, plan.to, onlyMe)
   const ahead = useLinkedEvents(teamId, userId ? { person: userId } : null)
   const tickets = useOwnOpenTickets()
+  const lookUntil = addDays(plan.today, LOOK_AHEAD_DAYS)
+  const soon = useTeamCalendarWeek((tickets.data?.length ?? 0) > 0 ? teamId : null, plan.today, lookUntil, onlyMe)
   const change = useChangeCalendarEvent()
   const create = useCreateCalendarEvent()
 
@@ -58,8 +60,8 @@ export const MyCalendar = ({ onNew }: { onNew: (start: EventStart) => void }) =>
     next.delete(id)
     return next
   })
-  const read = useMemo(() => (week.data ? ownEntries(week.data,
-    { untitled: t('untitled'), busy: t('kind.busy'), away: t('kind.off') }, now) : []), [now, t, week.data])
+  const named = useMemo(() => ({ untitled: t('untitled'), busy: t('kind.busy'), away: t('kind.off') }), [t])
+  const read = useMemo(() => (week.data ? ownEntries(week.data, named, now) : []), [named, now, week.data])
   const entries = useMemo(() => (moved.size === 0 ? read
     : read.map((entry) => ({ ...entry, ...moved.get(entry.id) }))), [moved, read])
   const self = week.data?.people.find((person) => person.self)
@@ -99,9 +101,12 @@ export const MyCalendar = ({ onNew }: { onNew: (start: EventStart) => void }) =>
   const planTicket = (ticket: { id: string; title: string | null; projectId: string | null }) => {
     const from = plan.day > now ? plan.day : now
     const first = startOfDay(from)
-    const ahead = Array.from({ length: LOOK_AHEAD_DAYS }, (_, index) => addDays(first, index))
     const nextMorning = (hour: number) => new Date(first.getFullYear(), first.getMonth(), first.getDate() + 1, hour)
-    const gap = nextGap(entries, hours, ahead, from, TICKET_MINUTES) ?? { start: nextMorning(9), end: nextMorning(10) }
+    // Only days that have been read can be called free: the weeks ahead, or what is on screen when that is further on.
+    const near = soon.data && from < lookUntil ? soon.data : null
+    const searched = near ? Array.from({ length: LOOK_AHEAD_DAYS }, (_, index) => addDays(plan.today, index)) : days
+    const gap = nextGap(near ? ownEntries(near, named, now) : entries, hours,
+      searched.filter((day) => day >= first), from, TICKET_MINUTES) ?? { start: nextMorning(9), end: nextMorning(10) }
     const title = ticket.title ?? t('untitled')
     onNew({ kind: 'block', calendarId: 'mine', title, task: { id: ticket.id, title }, projectId: ticket.projectId ?? '', ...gap })
   }

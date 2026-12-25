@@ -96,7 +96,8 @@ export const calendarScheduleTools = (): McpToolDefinition[] => [
       + 'events, shifts and journeys, drafts included where they may plan; `people` with working hours and time off; '
       + '`crews`, `places` and `bookables` (vehicles, equipment, rooms); `travel`, how long journeys between places '
       + 'last took; and `checks`, what does not work: somebody in two places, away, outside their hours or short of '
-      + 'rest, a vehicle taken twice, too few people or seats, no time for the journey. People’s own connected '
+      + 'rest, a vehicle taken twice, too few people or seats, no time for the journey; one with `repeats` only says '
+      + 'another again, from the other shift or a journey. People’s own connected '
       + `calendars are in nessie_calendar_get, not here. At most ${TEAM_CALENDAR_MAX_RANGE_DAYS} days.`,
     run: (context, input) => withSchedule(context, 'calendar_read', async (schedule) => {
       const query = CalendarScheduleQuerySchema.safeParse(input)

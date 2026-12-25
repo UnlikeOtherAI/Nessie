@@ -58,7 +58,7 @@ export const LinkFields = ({ form, set }: FormPart) => {
             ...(ticket?.projectId ? { projectId: ticket.projectId } : {}),
             ...(ticket?.title && !form.title.trim() ? { title: ticket.title } : {}),
           })}
-          search={{}} triggerClassName="cal-picker">
+          search={{}}>
           {form.task?.title ?? t('ticket.find')}
         </TicketSearchPicker>
       </FormField>

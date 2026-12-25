@@ -4,7 +4,9 @@ import { test } from 'node:test'
 import { CalendarRepeatSchema, repeatDates, type CalendarRepeat } from '../calendar-repeat.js'
 import { calendarRecordKey, CalendarScheduleQuerySchema, parseCalendarRecordKey } from '../calendar-schedule.js'
 import type { NessieCalendarEvent } from '../nessie-calendar.js'
-import { openPlaces, plannedTime, scheduleChecks, type ScheduleCheckPerson } from '../schedule-checks.js'
+import {
+  markRepeatedChecks, openPlaces, plannedTime, scheduleChecks, type ScheduleCheckPerson,
+} from '../schedule-checks.js'
 
 /** Repeats and the checks of a plan, from facts alone (docs/standards/nessie-calendars.md). */
 
@@ -65,6 +67,22 @@ test('one person on two things at once is said on each of the shifts, and a meet
   assert.deepEqual(kinds({ events: [shift, meeting], people }), [['double_booked', 'shift', JANA]])
   // One after another is not at once.
   assert.deepEqual(kinds({ events: [shift, event('next', at(23, 16), at(23, 18))], people }), [])
+})
+
+test('a clash is one thing to put right, however many shifts and journeys carry it', () => {
+  const shift = event('shift', at(23, 8), at(23, 16))
+  const there = event('there', at(23, 7), at(23, 8), { kind: 'journey', shiftId: 'shift', leg: 'there' })
+  const other = event('other', at(23, 6), at(23, 12))
+  const events = [there, shift, other]
+  const found = markRepeatedChecks(scheduleChecks({ events, people }), events)
+  assert.ok(found.length > 2, 'each of them is still marked')
+  assert.deepEqual(new Set(found.map((check) => check.eventId)), new Set(['there', 'shift', 'other']))
+  const listed = found.filter((check) => !check.repeats)
+  assert.deepEqual(listed.map((check) => [check.kind, new Set([check.eventId, check.otherEventId])]),
+    [['double_booked', new Set(['shift', 'other'])]], 'and the list names the shift, not its journey')
+  // Two people in one clash are two things to put right.
+  const both = [shift, other].map((entry) => ({ ...entry, attendees: [JANA, PETR] }))
+  assert.equal(markRepeatedChecks(scheduleChecks({ events: both, people }), both).filter((check) => !check.repeats).length, 2)
 })
 
 test('away, busy elsewhere and outside working hours are told apart', () => {

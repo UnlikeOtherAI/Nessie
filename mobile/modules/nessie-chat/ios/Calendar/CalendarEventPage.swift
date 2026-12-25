@@ -69,7 +69,7 @@ struct CalendarEventPage: View {
       .nessiePageMargin()
     }
     OwnStanding(detail: detail, reader: api.userID, store: store)
-    let checks = detail["checks"].items
+    let checks = CalendarPlan.listed(detail["checks"].items)
     if !checks.isEmpty {
       NessieSection(planText("check.label")) {
         PlanChecks(

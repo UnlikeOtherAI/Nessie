@@ -1,6 +1,6 @@
 import type { UoaAssuranceResolver } from '@nessie/runtime'
 import {
-  scheduleChecks, zonedClockOf, zonedDaysBetween,
+  markRepeatedChecks, scheduleChecks, zonedClockOf, zonedDaysBetween,
   type AuthorizedActionContext, type CalendarCopy, type CalendarPublish, type CalendarSchedule,
   type CalendarSchedulePerson, type CalendarTravelTime, type NessieCalendarEvent,
 } from '@nessie/schemas'
@@ -127,8 +127,8 @@ export const readCalendarSchedule = async (
     mine: named.filter(inRange),
     ...resources,
     travel,
-    checks: scheduleChecks({ events, people, bookables: resources.bookables, travel })
-      .filter((check) => shown.has(check.eventId)),
+    checks: markRepeatedChecks(scheduleChecks({ events, people, bookables: resources.bookables, travel })
+      .filter((check) => shown.has(check.eventId)), events),
   }
 }
 

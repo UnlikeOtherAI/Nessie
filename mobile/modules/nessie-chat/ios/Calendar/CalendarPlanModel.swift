@@ -14,6 +14,8 @@ struct PlanEntry: Identifiable {
   var draft = false
   var done = false
   var unanswered = false
+  /// The reader said they cannot: shown, and takes none of their time.
+  var declined = false
   /// The event itself, for one kept in Nessie.
   var event: ChatValue?
   /// The event of the reader's own connected calendar.
@@ -89,7 +91,14 @@ enum CalendarPlan {
     guard let person = week["people"].items.first(where: { $0["self"].yes }) else { return [] }
     let user = person["userId"].text
     var kept = Set<String>()
-    let nessie = ownEvents(week).filter { kept.insert($0.id).inserted }.compactMap { entry($0, user: user, now: now) }
+    let nessie = ownEvents(week).filter { kept.insert($0.id).inserted }.compactMap { event -> PlanEntry? in
+      var own = entry(event, user: user, now: now)
+      if answer(event, user)["answer"].text == "declined" {
+        own?.declined = true
+        own?.free = true
+      }
+      return own
+    }
     let connected = person["events"].items.compactMap { event -> PlanEntry? in
       guard !kept.contains(event.id), !kept.contains(event["eventId"].text),
         let range = ClientsCalendarClock.range(event) else { return nil }
@@ -103,8 +112,7 @@ enum CalendarPlan {
     }
     let due = week["items"].items.compactMap { item -> PlanEntry? in
       guard item["assigneeUserId"].text == user,
-        let at = ClientsCalendarClock.date(item["due"].text) else { return nil }
-      let day = ClientsCalendarClock.local.startOfDay(for: at)
+        let day = dueDay(item["due"].text) else { return nil }
       return PlanEntry(
         id: "due:" + item.id, kind: "due", title: item["title"].text, start: day,
         end: ClientsCalendarClock.add(1, to: day), allDay: true, done: item["done"].yes,
@@ -185,6 +193,9 @@ enum CalendarPlan {
 
   private static let closedTickets: Set = ["done", "failed", "cancelled"]
 
+  /// The day a ticket is due, at its local midnight: it is kept as that day's midnight in UTC.
+  static func dueDay(_ due: String) -> Date? { ClientsCalendarClock.date(String(due.prefix(10))) }
+
   /// The reader's open tickets with no time set aside from now on: late, then due within the week, then the rest.
   static func ticketsToPlan(_ tickets: [ChatValue], planned: [ChatValue], now: Date) -> [String: [ChatValue]] {
     let kept = Set(planned.filter {
@@ -192,7 +203,7 @@ enum CalendarPlan {
     }.map { $0["task"].id })
     let today = ClientsCalendarClock.local.startOfDay(for: now)
     let until = ClientsCalendarClock.add(7, to: today)
-    func due(_ ticket: ChatValue) -> Date { ClientsCalendarClock.date(ticket["dueDate"].text) ?? .distantFuture }
+    func due(_ ticket: ChatValue) -> Date { dueDay(ticket["dueDate"].text) ?? .distantFuture }
     let open = tickets.filter {
       $0["archivedAt"] == .null && !closedTickets.contains($0["status"].text) && !kept.contains($0.id)
     }

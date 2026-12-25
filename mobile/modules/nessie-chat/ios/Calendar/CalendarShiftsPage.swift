@@ -71,10 +71,11 @@ struct CalendarShiftsPage: View {
     }
     if canPlan {
       PublishDrafts(drafts: CalendarPlan.drafts(schedule, events), store: store)
-      if !checks.isEmpty {
-        LookFirst(count: checks.count) {
+      let listed = CalendarPlan.listed(checks)
+      if !listed.isEmpty {
+        LookFirst(count: listed.count) {
           PlanChecks(
-            checks: checks, events: events, people: people, bookables: schedule["bookables"].items,
+            checks: listed, events: events, people: people, bookables: schedule["bookables"].items,
             reader: api.userID, navigate: navigate)
         }
       }

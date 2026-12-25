@@ -81,6 +81,7 @@ const itemOf = ({ entry, people, warning, open }: PlanItem) => ({
   ...(open ? { stillNeeds: open } : {}),
   ...(entry.draft ? { draft: true } : {}), ...(entry.done ? { done: true } : {}), ...(entry.away ? { away: true } : {}),
   ...(entry.free ? { free: true } : {}), ...(entry.unanswered ? { waitsForYourAnswer: true } : {}),
+  ...(entry.declined ? { youSaidNo: true } : {}),
   ...(warning ? { warning } : {}),
 })
 

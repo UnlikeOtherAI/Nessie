@@ -106,6 +106,7 @@ internal fun PlanRow(
     ).filter(String::isNotBlank).distinct()
     val marks = listOfNotNull(
         session.plan("mark.unanswered").takeIf { entry.unanswered },
+        session.plan("standing.declined").takeIf { entry.declined },
         if (missing > 0) session.planCount("mark.open", missing) else null, warning,
     )
     NessieListRow(entry.title,

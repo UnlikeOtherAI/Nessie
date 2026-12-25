@@ -22,13 +22,15 @@ export type PlanEntry = {
   end: Date
   allDay: boolean
   where?: string
-  /** Marked free where it comes from: shown, and takes no time. */
+  /** Marked free where it comes from, or work the reader said they cannot do: shown, and takes no time. */
   free?: boolean
   away?: boolean
   draft?: boolean
   done?: boolean
   /** The reader has not said whether they can. */
   unanswered?: boolean
+  /** The reader said they cannot. */
+  declined?: boolean
   /** The event itself, for one kept in Nessie. */
   event?: NessieCalendarEvent
   /** The event of the reader's own connected calendar. */
@@ -91,8 +93,10 @@ export const ownEntries = (week: TeamCalendarWeek, words: PlanWords, now: Date):
   }
   const connected = self.events.filter((event) => !kept.has(event.id) && !(event.eventId && kept.has(event.eventId)))
   return [
-    ...[...kept.values()].map((event) =>
-      entryOfEvent(event, { userId: self.userId, canChange: canMove(event, changeable), now })),
+    ...[...kept.values()].map((event): PlanEntry => ({
+      ...entryOfEvent(event, { userId: self.userId, canChange: canMove(event, changeable), now }),
+      ...(answerOf(event, self.userId)?.answer === 'declined' ? { declined: true, free: true } : {}),
+    })),
     ...connected.map((event): PlanEntry => ({
       id: `connected:${event.id}`, kind: 'busy',
       title: event.title ?? (event.away ? words.away : event.title === undefined ? words.busy : words.untitled),
@@ -103,7 +107,7 @@ export const ownEntries = (week: TeamCalendarWeek, words: PlanWords, now: Date):
       ...(event.away ? { away: true } : {}),
     })),
     ...week.items.filter((item) => item.assigneeUserId === self.userId).map((item): PlanEntry => {
-      const due = startOfDay(new Date(item.due))
+      const due = localDate(item.due)
       const to = ticketPath(item)
       return {
         id: `due:${item.id}`, kind: 'due', title: item.title, start: due, end: addDays(due, 1), allDay: true,
@@ -198,7 +202,7 @@ export const ticketsToPlan = <T extends TicketToPlan>(
   const byDue = [...tickets].filter((ticket) => !planned.has(ticket.id)).sort((left, right) =>
     (left.dueDate ? Date.parse(left.dueDate) : Infinity) - (right.dueDate ? Date.parse(right.dueDate) : Infinity))
   for (const ticket of byDue) {
-    const due = ticket.dueDate ? new Date(ticket.dueDate) : null
+    const due = ticket.dueDate ? localDate(ticket.dueDate) : null
     groups[!due || due >= until ? 'later' : due < today ? 'late' : 'due'].push(ticket)
   }
   return groups

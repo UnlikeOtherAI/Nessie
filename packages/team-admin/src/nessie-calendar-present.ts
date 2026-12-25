@@ -26,6 +26,8 @@ export const NESSIE_EVENT_FIELDS = {
   place: PLACE_FIELDS, fromPlace: PLACE_FIELDS,
   crew: { select: { id: true, name: true, colour: true } },
   answers: { select: { userId: true, answer: true, note: true, startedAt: true, finishedAt: true } },
+  // A shift is answered for its journeys too.
+  shift: { select: { answers: { select: { userId: true, answer: true } } } },
 } as const satisfies Prisma.NessieCalendarEventSelect
 export type NessieEventRow = Prisma.NessieCalendarEventGetPayload<{ select: typeof NESSIE_EVENT_FIELDS }>
 
@@ -39,6 +41,21 @@ const distinct = (values: readonly (string | null)[]): string[] =>
 
 const withPlace = (place: NessieEventPlace | null) =>
   place ? { id: place.id, name: place.name, address: place.address } : undefined
+
+type Answering = Pick<NessieEventRow, 'shift' | 'answers' | 'everyone' | 'attendeeUserIds'>
+type Answer = Partial<NessieEventRow['answers'][number]> & { userId: string }
+/**
+ * What the people on it answered. A shift's journey is answered with the
+ * shift. An answer of somebody no longer named is nobody's.
+ */
+const answersTo = (row: Answering): Answer[] => {
+  const given: readonly Answer[] = row.shift?.answers ?? row.answers
+  return given.filter((answer) => row.everyone || row.attendeeUserIds.includes(answer.userId))
+}
+
+/** Whether somebody on it said they cannot, so that it takes none of their time. */
+export const saidNo = (row: Answering, userId: string): boolean =>
+  answersTo(row).some((answer) => answer.userId === userId && answer.answer === 'declined')
 
 /** The rows as this reader sees them, in the order given. */
 export const presentNessieEvents = async (
@@ -80,8 +97,7 @@ export const presentNessieEvents = async (
     const client = row.clientKey ? parseCalendarRecordKey(row.clientKey) : null
     const booked = row.bookableIds.flatMap((id) => bookableOf.get(id) ?? [])
     const repeat = row.seriesId ? repeatOf(row.repeat) : null
-    // An answer of somebody no longer named is nobody's: the rows go when the name does.
-    const answers = row.answers.filter((answer) => row.everyone || row.attendeeUserIds.includes(answer.userId))
+    const answers = answersTo(row)
     return {
       id: row.id,
       calendarId: row.calendarId,
@@ -115,7 +131,7 @@ export const presentNessieEvents = async (
       ...(repeat && row.seriesId ? { seriesId: row.seriesId, repeat } : {}),
       ...(answers.length > 0 ? { answers: answers.map((answer) => ({
         userId: answer.userId,
-        answer: answer.answer,
+        answer: answer.answer ?? null,
         ...(answer.note ? { note: answer.note } : {}),
         ...(answer.startedAt ? { startedAt: answer.startedAt.toISOString() } : {}),
         ...(answer.finishedAt ? { finishedAt: answer.finishedAt.toISOString() } : {}),

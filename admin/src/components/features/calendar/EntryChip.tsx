@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import {
-  AlertTriangle, Briefcase, Car, CalendarClock, CircleHelp, Flag, Palmtree, SquareCheckBig, UserPlus,
+  AlertTriangle, Briefcase, Car, CalendarClock, CircleHelp, Flag, Palmtree, SquareCheckBig, UserPlus, X,
 } from 'lucide-react'
 
 import type { PersonColour } from '../team-calendar/days'
@@ -22,15 +22,19 @@ export type ChipMarks = {
   warning?: string | undefined
   /** The reader is asked whether they can. */
   unanswered?: string | undefined
+  /** The reader said they cannot. */
+  declined?: string | undefined
   /** People it still needs. */
   open?: string | undefined
 }
-export const Marks = ({ warning, unanswered, open }: ChipMarks) => (
+export const Marks = ({ warning, unanswered, declined, open }: ChipMarks) => (
   <>
     {open ? <span className="cal-mark" data-mark="open" title={open}>
       <UserPlus aria-hidden="true" size={12} strokeWidth={2.2} /><span className="cal-sr">{open}</span></span> : null}
     {unanswered ? <span className="cal-mark" data-mark="ask" title={unanswered}>
       <CircleHelp aria-hidden="true" size={12} strokeWidth={2.2} /><span className="cal-sr">{unanswered}</span></span> : null}
+    {declined ? <span className="cal-mark" title={declined}>
+      <X aria-hidden="true" size={12} strokeWidth={2.4} /><span className="cal-sr">{declined}</span></span> : null}
     {warning ? <span className="cal-mark" data-mark="warning" title={warning}>
       <AlertTriangle aria-hidden="true" size={12} strokeWidth={2.2} /><span className="cal-sr">{warning}</span></span> : null}
   </>

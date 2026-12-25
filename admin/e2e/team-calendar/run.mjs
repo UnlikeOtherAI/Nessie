@@ -53,7 +53,7 @@ const sidebar = catalog('en-GB', 'shell').sidebar
 const sharing = catalog('en-GB', 'settingsConnections').calendarSharing
 const SUFFIX = 'team-calendar-journey.test'
 const ZONE = 'Europe/Prague'
-const KEYS = ['calendar.teamVisibility', 'person.workingHours', 'person.timeOff']
+const KEYS = ['calendar.teamVisibility', 'person.workingHours', 'person.timeOff', 'clock.timeZone']
 
 const checks = []
 const check = (name) => { checks.push(name); console.log(`  ✓ ${name}`) }
@@ -76,9 +76,9 @@ const at = (hours, minutes = 0) => {
     workingDay.getFullYear(), workingDay.getMonth(), workingDay.getDate(), hours - offset, minutes,
   )).toISOString()
 }
-const weekHours = (timeZone) => {
+const weekHours = () => {
   const day = { start: '09:00', end: '17:00' }
-  return { timeZone, days: { mon: day, tue: day, wed: day, thu: day, fri: day, sat: null, sun: null } }
+  return { days: { mon: day, tue: day, wed: day, thu: day, fri: day, sat: null, sun: null } }
 }
 
 /** Seed the six people, their connections, choices, hours and time off. */
@@ -118,9 +118,11 @@ const seed = async (prisma, session) => {
   // Petr never chose: only busy, the default.
   await own(people.Lucie.id, KEYS[0], 'everything')
   await own(people.Tomas.id, KEYS[0], 'nothing')
-  await own(people.Jana.id, KEYS[1], weekHours(ZONE))
-  await own(people.Petr.id, KEYS[1], weekHours(ZONE))
-  await own(people.Lucie.id, KEYS[1], weekHours('Europe/London'))
+  // A person's hours are kept in their own time zone, which is a setting of its own.
+  for (const [name, timeZone] of [['Jana', ZONE], ['Petr', ZONE], ['Lucie', 'Europe/London']]) {
+    await own(people[name].id, KEYS[1], weekHours())
+    await own(people[name].id, KEYS[3], { timeZone })
+  }
   // Lucie is away from one o'clock; Tomas is away all day and hides his calendar.
   await own(people.Lucie.id, KEYS[2], { entries: [{ id: 'off-lucie-1', start: at(13), end: at(23) }] })
   await own(people.Tomas.id, KEYS[2], { entries: [{ id: 'off-tomas-1', start: at(0), end: at(23) }] })

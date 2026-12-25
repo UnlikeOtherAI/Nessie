@@ -74,6 +74,11 @@ class CalendarPlanTest {
         assertEquals(listOf("a"), busyChecks(listOf(event), listOf("a", "b"), week).map { it.text("userId") })
         val free = listOf(json("{'userId':'a','events':[$dentist,'free':true}]}"))
         assertTrue(busyChecks(listOf(event), listOf("a"), free).isEmpty())
+        // The way there caught in the same clash marks the journey, and a list says it once.
+        val way = shift("j1", 8, 10, "'a'", ",'shiftId':'e1','leg':'there'")
+        val both = busyChecks(listOf(way, event), listOf("a", "b"), week)
+        assertEquals(listOf("e1", "j1"), both.map { it.text("eventId") })
+        assertEquals(listOf("e1"), listedChecks(both).map { it.text("eventId") })
     }
 
     private fun form(kind: String = "shift") =
@@ -91,6 +96,10 @@ class CalendarPlanTest {
         val second = around.withCrew(first, "y")
         assertEquals(listOf("c", "z"), second.attendees)
         assertTrue(second.bookables.isEmpty())
+        val none = around.withCrew(first, "")
+        assertEquals("without a crew only the people named one by one are left", listOf("z"), none.attendees)
+        assertEquals("", none.lead)
+        assertTrue(none.bookables.isEmpty())
     }
 
     @Test

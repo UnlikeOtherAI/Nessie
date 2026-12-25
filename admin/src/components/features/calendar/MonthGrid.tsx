@@ -29,7 +29,12 @@ const Cell = ({ day, month, chosen, entries, todayKey, words, warnings, drag, si
   const key = dayKey(day)
   const drop = useDroppable({ id: `cell:${key}`, data: { type: 'day', day } satisfies PlanDropzone })
   const { whole, timed } = entriesOn(entries, day)
-  const all = [...whole, ...timed]
+  const every = [...whole, ...timed]
+  // A month names the work: a shift's own journeys are folded into it, with whatever there is to look at about them.
+  const on = new Set(every.map((entry) => entry.id))
+  const all = every.filter((entry) => !(entry.event?.shiftId && on.has(entry.event.shiftId)))
+  const warningOf = (entry: PlanEntry) => [entry, ...every.filter((other) => other.event?.shiftId === entry.id)]
+    .flatMap(({ id }) => warnings.get(id) ?? [])[0]
   const shown = all.length > LINES ? all.slice(0, LINES - 1) : all
   return (
     <div className="cal-cell" data-landing={drag.landing?.day === key ? '' : undefined}
@@ -46,7 +51,7 @@ const Cell = ({ day, month, chosen, entries, todayKey, words, warnings, drag, si
         ) : null}
       </button>
       {single ? null : shown.map((entry) => (
-        <EntryButton day={day} entry={entry} key={entry.id} onOpen={onOpen} warning={warnings.get(entry.id)}
+        <EntryButton day={day} entry={entry} key={entry.id} onOpen={onOpen} warning={warningOf(entry)}
           words={words} />
       ))}
       {!single && shown.length < all.length ? (

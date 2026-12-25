@@ -33,7 +33,8 @@ export const EntryButton = ({ entry, day, words, warning, onOpen }: {
     >
       <EntryLine
         entry={entry}
-        marks={<Marks unanswered={entry.unanswered ? words.t('mark.unanswered') : undefined} warning={warning} />}
+        marks={<Marks declined={entry.declined ? words.t('standing.declined') : undefined} 
+          unanswered={entry.unanswered ? words.t('mark.unanswered') : undefined} warning={warning} />}
         time={entry.allDay || !starts ? undefined : words.time.format(entry.start)}
       />
     </button>

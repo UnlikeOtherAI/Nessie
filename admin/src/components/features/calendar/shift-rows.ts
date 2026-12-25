@@ -1,5 +1,5 @@
 import {
-  busyIntervalsOf, openPlaces, peopleOnEvent, plannedTime, scheduleChecks,
+  busyIntervalsOf, markRepeatedChecks, openPlaces, peopleOnEvent, plannedTime, scheduleChecks,
   type CalendarSchedule, type NessieCalendarEvent, type NessieEventPatch, type ScheduleCheck, type TeamCalendarPerson,
 } from '@nessie/schemas'
 
@@ -151,7 +151,7 @@ export const checksWithBusy = (
     events: scheduledEvents(schedule),
     people: schedule.people.map((person) => ({ ...person, busy: busy.get(person.userId) ?? [] })),
   }).filter((check) => check.kind === 'busy')
-  return [...schedule.checks, ...found]
+  return markRepeatedChecks([...schedule.checks, ...found], scheduledEvents(schedule))
 }
 
 export const checksOf = (checks: readonly ScheduleCheck[]): ReadonlyMap<string, ScheduleCheck[]> => {

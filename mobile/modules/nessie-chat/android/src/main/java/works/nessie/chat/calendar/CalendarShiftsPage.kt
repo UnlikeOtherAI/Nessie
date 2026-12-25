@@ -196,10 +196,11 @@ private fun PlanBar(
                 enabled = actions.busy == null)
         }
     }
-    if (checks.isNotEmpty()) {
+    val listed = listedChecks(checks)
+    if (listed.isNotEmpty()) {
         var open by remember { mutableStateOf(false) }
-        NessieDisclosure(session.planCount("check.count", checks.size), open, { open = it }) {
-            PlanChecks(session, clock, checks, events, people, bookables)
+        NessieDisclosure(session.planCount("check.count", listed.size), open, { open = it }) {
+            PlanChecks(session, clock, listed, events, people, bookables)
         }
     }
 }
@@ -213,9 +214,13 @@ internal fun PlanChecks(
     checks.forEach { check ->
         val event = events.firstOrNull { it.id == check.text("eventId") }
         val span = event?.let(::calendarEventInterval)
+        // A journey of a shift by which way it goes: both are named after the shift.
+        val way = event?.text("leg").orEmpty()
         NessieListRow(session.checkSentence(check, clock, people, bookables) { id -> events.firstOrNull { it.id == id } }, titleLines = 4,
-            subtitle = if (event == null || span == null) null
-                else "${event.text("title")}, ${clock.whole(span.start, span.end, event.optBoolean("allDay"))}",
+            subtitle = if (event == null || span == null) null else listOf(
+                event.text("title"), if (way.isEmpty()) "" else session.plan(if (way == "back") "travel.back" else "travel.there"),
+                clock.whole(span.start, span.end, event.optBoolean("allDay")),
+            ).filter(String::isNotEmpty).joinToString(", "),
             leading = NessieRowLeading.Icon(NessieIconName.Warning, NessieTone.Warning),
             accessory = if (opens) NessieRowAccessory.Chevron else null,
             onClick = if (opens) ({ session.open(calendarEventAddress(check.text("eventId"))) }) else null)
