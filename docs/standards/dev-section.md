@@ -125,13 +125,13 @@ Returns `DevUseNow` w/ first code + next change (executor row lock at delivery; 
 | Tool | Purpose |
 |---|---|
 | `dev_thread_start`, `dev_thread_recover` | Launch (commits receipt pre-dispatch as `clientRequestId`) / recover by ticket+env+key |
-| `dev_thread_review`, `dev_thread_publish`, `dev_thread_provision` | Separate PR-head review / reconcile branch+PR / owner setup approval |
+| `dev_thread_review`, `dev_thread_publish`, `dev_thread_provision` | Separate PR-head review for a delivery policy or workflow / reconcile branch and PR / owner setup approval. In ordinary ticket work, the session starts its own reviewer ([one session per ticket](ticket-writers.md#one-session-per-ticket)). |
 | `dev_thread_coordinate` | Coordinate specialists; answer/escalate eligible questions |
 | `dev_thread_send`, `dev_thread_interrupt`, `dev_thread_read`, `dev_thread_wait` | Message / interrupt / read log / wait ≤30 s |
 | `dev_machines` / `dev_t3_readiness` | Capacity + granted envs/projects + pin / dry-run selection check |
 | `dev_pause` / `dev_resume` | Pause / resume |
 
-- Titles: every T3 thread Nessie starts (ticket, review, direct request) is `Nessie: <what it does>` (`nessieT3Title`); the launch marker stays last because lost-reply recovery matches on it.
+- Ticket and review sessions use `<project>: <task>` (`t3SessionTitle`), without a ticket key or ID. Lost-reply recovery uses the saved title and issued branch.
 - Removing registration revokes grants, retains history/conn ID, blocks send/publish, interrupts+archives+verifies idle pre-release (reserved threads read-only). OS Git token revocation outside stock contract.
 
 ### Standalone T3 Code on a Computer
