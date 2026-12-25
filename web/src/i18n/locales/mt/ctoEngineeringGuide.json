@@ -145,7 +145,8 @@
     "title": "Issettja l-mudelli awtomatiċi għall-coding u reviżjoni b’diversi mudelli",
     "text": [
       "Iftaħ <dev>Żvilupp → Preferenzi tal-mudelli</dev> biex tiddeċiedi liema mudelli u livelli ta’ sforz jieħdu ħsieb l-ippjanar, l-implimentazzjoni, tiswijiet veloċi u reviżjonijiet indipendenti fuq il-kompjuters konnessi tiegħek.",
-      "Meta tgħaqqad familja waħda ta’ mudelli biex tikteb il-kodiċi ma’ familja oħra għal reviżjoni avversarja, taqbad nuqqasijiet li mudell wieħed jaqbeż. Aġġorna l-preferenzi kull meta mudelli ġodda jidhru fuq il-kompjuters tiegħek — jew aġġustahom direttament mill-MCP."
+      "Meta tgħaqqad familja waħda ta’ mudelli biex tikteb il-kodiċi ma’ familja oħra għal reviżjoni avversarja, taqbad nuqqasijiet li mudell wieħed jaqbeż. Aġġorna l-preferenzi kull meta mudelli ġodda jidhru fuq il-kompjuters tiegħek — jew aġġustahom direttament mill-MCP.",
+      "Reviżjoni tieqaf wara tliet rawnds sakemm il-proġett tiegħek ma jistabbilixxix limitu ieħor. Jekk tibqa’ problema serja, l-aġent iġibha quddiemek b’rakkomandazzjoni minflok jibda rawnd ieħor."
     ]
   },
   "learning": {
@@ -162,7 +163,8 @@
     ],
     "retroTitle": "Mexxi retrospektivi bbażati fuq traċċi",
     "retroText": [
-      "Staqsi lill-aġent CTO biex imexxi retro tal-inġinerija wara sprint, epic jew ġimgħa diffiċli. Minflok jaqta’ mill-memorja, l-aġent jeżamina l-aħħar runs kompluti u falluti fil-kanali pubbliċi tal-proġett biex juri liema għodod fallew l-aktar, liema runs waħlu jirrepetu l-istess pass miksur, u jekk ir-rati tal-iżbalji niżlux wara l-aħħar regola salvata."
+      "Staqsi lill-aġent CTO biex imexxi retro tal-inġinerija wara sprint, epic jew ġimgħa diffiċli. Minflok jaqta’ mill-memorja, l-aġent jeżamina l-aħħar runs kompluti u falluti fil-kanali pubbliċi tal-proġett biex juri liema għodod fallew l-aktar, liema runs waħlu jirrepetu l-istess pass miksur, u jekk ir-rati tal-iżbalji niżlux wara l-aħħar regola salvata.",
+      "Jekk l-aġent jista’ juża T3 Code fuq Nessie Computer konness, jaqra wkoll dawk is-sessjonijiet tal-ikkowdjar. Meta l-istess falliment iseħħ aktar minn darba, jissuġġerixxi test żgħir li jista’ jiġi ripetut u li jfalli bl-istess mod, biex tara jekk it-tiswija taħdimx tassew."
     ]
   },
   "overview": {

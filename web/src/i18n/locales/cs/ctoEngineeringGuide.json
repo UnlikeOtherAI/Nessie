@@ -89,7 +89,8 @@
     "title": "Nastavte výchozí modely pro kódování a revize",
     "text": [
       "Otevřete <dev>Vývoj → Předvolby modelů</dev> a určete, které modely a úrovně úsilí řeší plánování, implementaci, rychlé opravy a nezávislé revize na připojených počítačích.",
-      "Spojení jedné rodiny modelů pro psaní kódu s jinou rodinou pro kritickou revizi odhalí slepá místa, která jeden model přehlédne. Předvolby aktualizujte, kdykoli se na počítačích objeví nové modely — nebo je upravte přímo přes MCP."
+      "Spojení jedné rodiny modelů pro psaní kódu s jinou rodinou pro kritickou revizi odhalí slepá místa, která jeden model přehlédne. Předvolby aktualizujte, kdykoli se na počítačích objeví nové modely — nebo je upravte přímo přes MCP.",
+      "Revize končí po třech kolech, pokud váš projekt nestanoví jiný limit. Když zůstane vážný problém, agent vám ho předloží s doporučením a další kolo nezačne."
     ]
   },
   "learning": {
@@ -106,7 +107,8 @@
     ],
     "retroTitle": "Spouštějte retrospektivy podložené stopami běhů",
     "retroText": [
-      "Požádejte CTO agenta o inženýrské retro po sprintu, epiku nebo náročném týdnu. Místo hádání z paměti agent projde nedávné dokončené i neúspěšné běhy ve veřejných kanálech projektu, aby ukázal, které nástroje selhávaly nejčastěji, které běhy uvízly při opakování stejného kroku a zda po posledním uloženém pravidle klesla chybovost."
+      "Požádejte CTO agenta o inženýrské retro po sprintu, epiku nebo náročném týdnu. Místo hádání z paměti agent projde nedávné dokončené i neúspěšné běhy ve veřejných kanálech projektu, aby ukázal, které nástroje selhávaly nejčastěji, které běhy uvízly při opakování stejného kroku a zda po posledním uloženém pravidle klesla chybovost.",
+      "Pokud agent může používat T3 Code na připojeném Nessie Computeru, přečte si i tyto programovací relace. Když se stejná chyba stane víckrát, navrhne malý opakovatelný test, který selže stejným způsobem, abyste viděli, jestli oprava opravdu funguje."
     ]
   },
   "overview": {

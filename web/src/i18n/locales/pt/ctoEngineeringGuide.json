@@ -145,7 +145,8 @@
     "title": "Defina modelos predefinidos para codificação e revisão multimodelo",
     "text": [
       "Abra <dev>Dev → Preferências de modelos</dev> para decidir que modelos e níveis de esforço tratam do planeamento, implementação, correções rápidas e revisões independentes nos computadores ligados.",
-      "Emparelhar uma família de modelos para escrever código com outra família para revisão crítica deteta pontos cegos que um único modelo deixa passar. Atualize as preferências sempre que surgirem novos modelos — ou ajuste-as diretamente a partir do MCP."
+      "Emparelhar uma família de modelos para escrever código com outra família para revisão crítica deteta pontos cegos que um único modelo deixa passar. Atualize as preferências sempre que surgirem novos modelos — ou ajuste-as diretamente a partir do MCP.",
+      "Uma revisão termina após três rondas, a menos que o seu projeto defina outro limite. Se restar um problema grave, o agente apresenta-lho com uma recomendação em vez de iniciar outra ronda."
     ]
   },
   "learning": {
@@ -162,7 +163,8 @@
     ],
     "retroTitle": "Execute retrospetivas baseadas em rastros",
     "retroText": [
-      "Peça ao agente CTO para fazer uma retrospetiva de engenharia após um sprint, epic ou semana difícil. Em vez de adivinhar de memória, o agente inspeciona as execuções recentes concluídas e falhadas nos canais públicos do projeto para destacar as ferramentas que mais falharam, ciclos de repetição bloqueados e se a taxa de erro desceu após a última regra guardada."
+      "Peça ao agente CTO para fazer uma retrospetiva de engenharia após um sprint, epic ou semana difícil. Em vez de adivinhar de memória, o agente inspeciona as execuções recentes concluídas e falhadas nos canais públicos do projeto para destacar as ferramentas que mais falharam, ciclos de repetição bloqueados e se a taxa de erro desceu após a última regra guardada.",
+      "Se o agente puder usar o T3 Code num Nessie Computer ligado, também lê essas sessões de programação. Quando a mesma falha acontece mais do que uma vez, sugere um pequeno teste repetível que falha da mesma forma, para que veja se uma correção funciona mesmo."
     ]
   },
   "overview": {

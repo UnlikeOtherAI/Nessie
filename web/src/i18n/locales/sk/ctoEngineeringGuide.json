@@ -145,7 +145,8 @@
     "title": "Nastavte predvolené modely na kódovanie a revízie s viacerými modelmi",
     "text": [
       "Otvorte <dev>Vývoj → Predvoľby modelov</dev>, aby ste určili, ktoré modely a úrovne úsilia zvládnu plánovanie, implementáciu, rýchle opravy a nezávislé revízie naprieč vašimi pripojenými počítačmi.",
-      "Spojenie jednej rodiny modelov na písanie kódu s inou rodinou modelov na kontrarevíziu odhalí slepé miesta, ktoré jeden model prehliadne. Predvoľby aktualizujte vždy, keď sa na vašich počítačoch objavia nové modely — alebo ich upravte priamo cez MCP."
+      "Spojenie jednej rodiny modelov na písanie kódu s inou rodinou modelov na kontrarevíziu odhalí slepé miesta, ktoré jeden model prehliadne. Predvoľby aktualizujte vždy, keď sa na vašich počítačoch objavia nové modely — alebo ich upravte priamo cez MCP.",
+      "Revízia sa končí po troch kolách, pokiaľ váš projekt neurčí iný limit. Ak zostane vážny problém, agent vám ho predloží s odporúčaním a ďalšie kolo nezačne."
     ]
   },
   "learning": {
@@ -162,7 +163,8 @@
     ],
     "retroTitle": "Spúšťajte retrospektívy podložené záznamami behov",
     "retroText": [
-      "Požiadajte svojho CTO agenta, aby po šprinte, epiku alebo náročnom týždni spustil vývojársku retrospektívu. Namiesto hádania z pamäte agent preskúma nedávne dokončené a neúspešné behy vo verejných kanáloch projektu, aby zvýraznil, ktoré nástroje zlyhávali najčastejšie, ktoré behy uviazli pri opakovaní toho istého nefunkčného kroku a či chybovosť po vašom najnovšom uloženom pravidle klesla."
+      "Požiadajte svojho CTO agenta, aby po šprinte, epiku alebo náročnom týždni spustil vývojársku retrospektívu. Namiesto hádania z pamäte agent preskúma nedávne dokončené a neúspešné behy vo verejných kanáloch projektu, aby zvýraznil, ktoré nástroje zlyhávali najčastejšie, ktoré behy uviazli pri opakovaní toho istého nefunkčného kroku a či chybovosť po vašom najnovšom uloženom pravidle klesla.",
+      "Ak agent môže používať T3 Code na pripojenom Nessie Computeri, prečíta si aj tieto programátorské relácie. Keď sa rovnaká chyba stane viackrát, navrhne malý opakovateľný test, ktorý zlyhá rovnakým spôsobom, aby ste videli, či oprava naozaj funguje."
     ]
   },
   "overview": {

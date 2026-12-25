@@ -18,7 +18,7 @@ Keep a short **Promises** block (3–6 lines) where each promise states:
 
 Writing "check daily" in a doc runs nothing. To run recurring checks, ask a human to create a **Schedule trigger** in **Admin → Automations → Schedules and triggers** (or use `schedule_task` on an interactive turn if explicitly granted):
 - **Breach check:** Inspect connected monitoring/crash tickets, failed verifications, and `retro_run_traces` against the project's oracles. Open or update a ticket only on an actual breach — stay silent when every promise holds.
-- **Improvement & pruning pass:** Pick at most 1–2 concrete brownfield improvements with a measurable before/after delta, and run `retro` to retire stale rules (`correction_retire`) or graduate repeated rules into repo lints.
+- **Improvement & pruning pass:** Pick at most 1–2 concrete brownfield improvements. Set each a target against the measured starting value, as `to-tickets` describes, and run `retro` to retire stale rules (`correction_retire`) or graduate repeated rules into repo lints.
 
 ## 3. Never blur brownfield into greenfield
 

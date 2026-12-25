@@ -145,7 +145,8 @@
     "title": "Setează modelele implicite pentru programare și recenzii cu mai multe modele",
     "text": [
       "Deschide <dev>Dev → Preferințe modele</dev> pentru a alege ce modele și niveluri de efort se ocupă de planificare, implementare, remedieri rapide și recenzii independente pe calculatoarele conectate.",
-      "Asocierea unei familii de modele pentru scrierea codului cu alta pentru recenzia critică prinde puncte oarbe pe care un singur model le ratează. Actualizează preferințele ori de câte ori apar modele noi — sau ajustează-le direct din MCP."
+      "Asocierea unei familii de modele pentru scrierea codului cu alta pentru recenzia critică prinde puncte oarbe pe care un singur model le ratează. Actualizează preferințele ori de câte ori apar modele noi — sau ajustează-le direct din MCP.",
+      "O recenzie se oprește după trei runde, dacă proiectul tău nu stabilește altă limită. Dacă rămâne o problemă gravă, agentul ți-o prezintă cu o recomandare în loc să înceapă altă rundă."
     ]
   },
   "learning": {
@@ -162,7 +163,8 @@
     ],
     "retroTitle": "Rulează retrospective bazate pe trasee",
     "retroText": [
-      "Cere agentului CTO să ruleze o retrospectivă de inginerie după un sprint, un epic sau o săptămână dificilă. În loc să ghicească din memorie, agentul analizează rulările recente finalizate și eșuate din canalele publice ale proiectului pentru a evidenția instrumentele cu cele mai multe erori, buclele de reîncercare și dacă rata erorilor a scăzut după ultima regulă salvată."
+      "Cere agentului CTO să ruleze o retrospectivă de inginerie după un sprint, un epic sau o săptămână dificilă. În loc să ghicească din memorie, agentul analizează rulările recente finalizate și eșuate din canalele publice ale proiectului pentru a evidenția instrumentele cu cele mai multe erori, buclele de reîncercare și dacă rata erorilor a scăzut după ultima regulă salvată.",
+      "Dacă agentul poate folosi T3 Code pe un Nessie Computer conectat, citește și acele sesiuni de programare. Când aceeași eroare apare de mai multe ori, propune un test mic și repetabil care eșuează în același fel, ca să vezi dacă o corecție chiar funcționează."
     ]
   },
   "overview": {
