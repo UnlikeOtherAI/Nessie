@@ -1,18 +1,19 @@
 # The native Nessie Family apps
 
-Nessie Family on iPhone, iPad and Android is native throughout: sign-in, the
-tab bar or side column, and every screen. The only step on the web is the
-provider's sign-in page, in the system's sign-in sheet on iOS and a browser tab
-on Android. Both apps are walked over one example family, the Carters, served
-by `mobile/test/family-native/server.mjs`: it signs in the way the real routes
-do (a page that hands back a code at `nessie-family://auth/callback`, a renewal
-credential that works once) and answers the family's routes from
-`households.mjs`. Nothing here needs a Nessie server or a real sign-in.
+Nessie Family on iPhone, iPad and Android draws every family screen natively,
+on the app core the work app uses. The only step on the web is the provider's
+sign-in page, in the system's sign-in sheet on iOS and a browser tab on
+Android. Both apps are walked as they are installed, over one example family,
+the Carters, served by `mobile/test/family-native/server.mjs`: it signs in the
+way the real routes do (a page that hands back a code at
+`nessie-family://auth/callback`, a renewal credential that works once) and
+answers the family's routes from `households.mjs`. Nothing here needs a Nessie
+server or a real account.
 
 The people are `parent` (Sarah), `jo` (the other grown-up), `tom` (a child of
 10 to 12), `mia` (a child of 6 to 7) and `alex` (signed in, with no family
 yet). The walk steers the server with `POST /__reset`, `POST /__who?person=`,
-`POST /__credential?person=` and `POST /__set?...`, and reads what it holds
+`POST /__keep?person=` and `POST /__set?...`, and reads what it holds
 with `GET /__state`; the top of `server.mjs` lists them. The server prints each
 request with its status, so a change that did not reach it shows there.
 
@@ -26,12 +27,14 @@ component is there on the web, in SwiftUI and in Compose; `pnpm --filter
 On a Mac with Xcode, XcodeGen and Node:
 
 ```sh
-mobile/test/family-native/run.sh
+mobile/test/family-native/run.sh <NessieFamily.app.zip>
 ```
 
-It builds the whole app into a probe (`FamilyRootController`, the root the
-family variant mounts), makes an iPhone and an iPad simulator for the run and
-walks 37 journeys on each, one device after the other (`Tests/`):
+The argument is the simulator app, which
+`NESSIE_APP_VARIANT=family node mobile/test/ios-app/build-simulator.mjs` leaves
+at `.artifacts/ios-app/NessieFamily.app.zip`. The run installs it on an iPhone
+and an iPad simulator of its own and walks 37 journeys on each, one device
+after the other (`Tests/`):
 
 - `FamilySignInTests`: signing in on the sign-in sheet and out again, a stored
   sign-in, a spent one, a sign-in that arrives in a team that is no family, a
@@ -56,42 +59,36 @@ into memory pressure.
 
 ## Android
 
-Build `mobile/test/android-pages` ([the device fixture](../android-compose-pages.md#isolated-device-fixture)).
-Its `FamilyProbe` activity is the whole app as it ships (`FamilyApp`), with
-the stored sign-in kept for one launch only. Install it on an emulator, and on
-the computer the emulator runs on:
+Run `mobile/test/android-pages/build-emulator.mjs` with
+`NESSIE_APP_VARIANT=family` in a clean capture with both submodules. It builds
+`works.nessie.family` with a test signing key and the example server as its
+sign-in. Never distribute that build. On the computer the emulator runs on:
 
 ```sh
 FAMILY_PORT=6533 node mobile/test/family-native/server.mjs
 adb reverse tcp:6533 tcp:6533
-adb shell am start -n works.nessie.pagesprobe/works.nessie.chat.FamilyProbe \
-  --es familyOrigin http://127.0.0.1:6533
+adb install mobile/android/app/build/outputs/apk/emulator/app-emulator.apk
 ```
 
-That opens the welcome screen; Sign in opens the example sign-in page in a
-browser tab and comes back signed in as whoever `POST /__who` named. To start
-signed in, ask the server for a stored sign-in and pass it as
-`--es familyCredential <value>` (`POST /__credential?person=tom` returns it;
-keep it out of logs). `--es path /family/lists` opens an address first. From
-Git Bash set `MSYS_NO_PATHCONV=1`: without it the address is rewritten into a
-Windows path.
+Open the app and sign in: the example page signs in whoever `POST /__who` named
+and hands back to the app. A new emulator's browser shows its own first-run
+page once.
 
-The probe leaves out the Expo module that mounts the app (`NessieFamilyModule`).
-To build the app itself, run `mobile/test/android-pages/build-emulator.mjs`
-with `NESSIE_APP_VARIANT=family` in a clean capture with both submodules: it
-builds `works.nessie.family` with a test signing key and the same example
-server as its sign-in. Install `app-emulator.apk`, reverse port 6533 and open
-the app: the welcome screen, Sign in, Home. Never distribute that build.
+One screen alone opens faster in the page probe
+([the device fixture](../android-compose-pages.md#isolated-device-fixture)),
+as whoever `familyToken` names (`parent`, `jo`, `tom` or `mia`):
 
-The probe and the app both answer the `nessie-family://` address the sign-in
-page returns to. With both installed, Android asks which one to open: choose
-Nessie Family, or remove the probe first. A new emulator's browser also shows
-its own first-run page once. `adb shell dumpsys activity top` lists the views
-of the app's screen: it holds a Compose view and no `WebView`.
+```sh
+adb shell am start -n works.nessie.pagesprobe/works.nessie.chat.PagesProbe \
+  --es path /family/calendar --es familyOrigin http://127.0.0.1:6533 --es familyToken parent
+```
+
+From Git Bash set `MSYS_NO_PATHCONV=1`: without it the address is rewritten
+into a Windows path.
 
 Walk by hand on a phone and a tablet, as a parent, a child and a young child:
 
-- Signed out: the welcome screen, Sign in, back in the app on Home.
+- Signed out: Get in, the example page, back in the app on Home.
 - Home: today's cards, Ask Nessie (the question opens the person's own chat
   and the answer follows), adding to the shopping list.
 - Chat: the family chat, a helper's chat (the answer arrives by itself), a
@@ -102,6 +99,4 @@ Walk by hand on a phone and a tablet, as a parent, a child and a young child:
   through More, and Back from there returns to More.
 - `tom`: "My week", helpers up front, no Parents or Safe. `mia`: three tabs,
   "My day" with Now, Next, Tomorrow and Ask a grown-up.
-- `--es path /family/parents` as `tom` or `jo`, and `/family/safe` as `tom`,
-  open Home: an address is no way round what the menu leaves out.
-- Sign out returns to the welcome screen; the dark appearance.
+- Sign out returns to the sign-in screen; the dark appearance.

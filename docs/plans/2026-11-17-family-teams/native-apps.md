@@ -409,21 +409,19 @@ strings belong to N8 and are outside this product-name change.
 
 ## Native throughout (December 2026)
 
-Branch `t3/family-fully-native`. The family variant no longer mounts the web
-view. `mobile/FamilyApp.tsx` mounts one native root (`NessieFamily`), and that
-root draws sign-in, the tab bar or side column and every family screen. The
-only step on the web is the provider's sign-in page: the system sign-in sheet
-on iOS, a browser tab on Android.
+The family variant draws every family screen itself, on the app core the work
+app uses (`mobile/src/core/`). The only step on the web is the provider's
+sign-in page: the system sign-in sheet on iOS, a browser tab on Android.
 
-- **iOS**: `ios/Family/App/` holds the root (`FamilyRootController`), the
-  session and its stored sign-in (`FamilySession`, `FamilyCredentialStore`),
-  the sign-in exchange (`FamilyAuthClient`) and the shell
-  (`FamilyShellController`: a stack of screens for each section, a tab bar on
-  an iPhone, a side column on an iPad). `ios/Family/` holds the screens.
-- **Android**: `android/.../chat/family/app/` holds the same parts in Compose
-  (`FamilyApp`, `FamilyShell`, `FamilyAuthClient`, `FamilyCredentialStore`),
-  and `android/.../chat/family/` the screens. A phone gets the tab bar, a
-  tablet from 700 dp the side column.
+- **App core**: signing in, sessions, switching families, push, links and the
+  stacks of screens are the work app's. The core tells the family screens who
+  is looking and everybody's colour (`mobile/src/core/services/family-look.ts`).
+- **The way round**: the family has its own tab bar and side column
+  (`FamilyChrome.swift`, `FamilyChrome.kt`), and the core decides what stands
+  in them ([native shell](../../navigation/native-shell.md)).
+- **Design**: the screens are built from `packages/family-ui`, the family's
+  design library for the web, SwiftUI and Compose
+  ([catalogue](../../design-system/family-ui/index.html)).
 - **Screens**: every address in `admin/src/family/shell/routes.tsx` has a
   native screen on both, built from the mobile design system only. The words
   are the web's: `interface/family-strings.mjs` writes them from the web's
@@ -439,6 +437,4 @@ on iOS, a browser tab on Android.
 - **Checks**: [the native family gate](../../testing/focused-gates/family-native.md)
   walks both apps over an example family.
 
-Left out on purpose: a note that holds pictures, tables or checklists only
-reads, a note's attachments are not listed, Plan only reads, Setup offers no
-"another email", and Help opens the website in the phone's browser.
+Left out on purpose: Help opens the website in the phone's browser.
