@@ -377,7 +377,7 @@
       "The iPhone and Android apps have their own screens for projects and boards."
     ],
     "items": [
-      "Choosing a project in <strong>Projects</strong> opens its board on a phone, and its <strong>Overview</strong> on a tablet. The tabs at the top move between the project's sections, including <strong>Overview</strong>, <strong>Board</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> and <strong>Settings</strong>.",
+      "Choosing a project in <strong>Projects</strong> opens its board on a phone, and its <strong>Overview</strong> on a tablet. The tabs at the top move between the project's sections, including <strong>Overview</strong>, <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> and <strong>Settings</strong>.",
       "When a project has more than one board, their names sit above the tickets. In the card and line views, choose <strong>All</strong> or a column name below them to narrow the list to that column.",
       "The plus button adds a ticket. At the top of the board you can filter it, open <strong>Board settings…</strong>, and open a menu for syncing connected sources, archiving finished tickets, the project's members and <strong>New board…</strong>. Which entries appear depends on the board and your access.",
       "A ticket opens as a sheet. After editing its title or description, choose <strong>Save</strong>.",
