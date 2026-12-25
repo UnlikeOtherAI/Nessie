@@ -239,7 +239,7 @@ actor DevSnapshots {
       req.setValue(etag, forHTTPHeaderField: "If-None-Match")
     }
     let (data, http) = try await api.executeDeltaPayload(
-      for: req, path: path, allowNotModified: etag != nil && cachedValue != nil, requestBody: nil
+      for: req, allowNotModified: etag != nil && cachedValue != nil, requestBody: nil
     )
     let nextEtag = http.value(forHTTPHeaderField: "ETag") ?? etag
     if http.statusCode == 304, let cachedValue {
