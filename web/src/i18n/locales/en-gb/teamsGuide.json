@@ -1,0 +1,192 @@
+{
+  "intro": "Your organisation holds your teams, and each team holds its own work. Organisation owners and admins use this page to create teams, give them names and addresses, set how the organisation looks, and archive a team that is no longer needed.",
+  "how": {
+    "title": "How the organisation, teams and projects fit together",
+    "text": [
+      "Your organisation has one or more teams. Each team has its own projects, conversations, agents, documents and connections. A project lives inside one team.",
+      "Teams are separate. What one team creates is not shown in another, even to an organisation owner or admin. To work in another team, switch to it. The organisation shares its people, its owners and admins, its settings and its billing."
+    ],
+    "items": [
+      "An <strong>Owner</strong> or <strong>Admin</strong> of the organisation manages the organisation and its teams. Both have the same management permissions. Only the owner can hand over ownership.",
+      "An owner or admin of one team manages that team's people: its members, guests and supervised members. See <people>People and sign-in</people>.",
+      "A <strong>billing manager</strong> can see the organisation's shared credit balance and make payments. See <billing>Billing</billing>."
+    ]
+  },
+  "where": {
+    "title": "Where to find it",
+    "items": [
+      "Open <strong>Admin</strong> → <strong>People</strong>, then <strong>Overview</strong>, <strong>Teams</strong> or <strong>Organisation</strong> under <strong>People and organisation</strong>.",
+      "To create a team, open the current team's name or picture to open <strong>Teams</strong>, then choose <strong>Add a team or a family</strong>."
+    ],
+    "after": [
+      "<strong>Overview</strong> and <strong>Organisation</strong> are for organisation owners and admins. Other people can see the list of teams but cannot change them."
+    ]
+  },
+  "overview": {
+    "title": "Check what needs a decision",
+    "text": [
+      "<strong>Overview</strong> lists only what is waiting for a decision. Press a row to open the page where you decide it."
+    ],
+    "items": [
+      "Invitations nobody has accepted, including those awaiting approval in your sign-in provider.",
+      "Schedules that have stopped running.",
+      "Tickets waiting for a computer that is offline.",
+      "Company or team accounts that need attention.",
+      "Automatic team access rules that need re-authorising.",
+      "DeepCRM no longer keeping a team's agent tools up to date.",
+      "Agents still using a model that has been turned off.",
+      "Credits that have run out, or an automatic top-up that needs attention."
+    ],
+    "after": [
+      "When nothing is waiting, the page says <strong>Nothing needs a decision</strong>. If it cannot check something, it tells you, so an empty list is not mistaken for all clear."
+    ]
+  },
+  "create": {
+    "title": "Create a team",
+    "text": [
+      "Organisation owners and admins can add a team to the organisation they are in. This needs a Nessie that signs people in with UnlikeOtherAI."
+    ],
+    "steps": [
+      "Open the current team's name or picture, then choose <strong>Add a team or a family</strong>.",
+      "Choose the tab <strong>In</strong> your organisation's name.",
+      "Enter a <strong>Name</strong>. Check the <strong>Address</strong>, or type your own.",
+      "Press <strong>Create team</strong>."
+    ],
+    "after": [
+      "Nessie opens the new team. To create a separate organisation instead, see <install>Get started with Nessie Cloud</install>."
+    ]
+  },
+  "address": {
+    "title": "Rename a team and change its address",
+    "text": [
+      "Open <strong>Teams</strong> in Admin and press the team. The <strong>General</strong> tab holds its name, address, picture and call provider."
+    ],
+    "steps": [
+      "Switch to the team you want to change. With UnlikeOtherAI, a team can only be renamed from inside it.",
+      "Type the new <strong>Team name</strong>, then press Enter or move to another field. The name saves.",
+      "To change the address, type a new <strong>Team address</strong>. Read the line that shows the old and new addresses, then press <strong>Change address</strong>."
+    ],
+    "items": [
+      "The old address stops working as soon as you change it.",
+      "An address has 2 to 63 characters: letters, numbers and hyphens. It starts and ends with a letter or number, has no two hyphens in a row and is not only numbers. Some words are reserved.",
+      "The name belongs to your UnlikeOtherAI team, so renaming it here renames it in other UnlikeOtherAI products."
+    ]
+  },
+  "picture": {
+    "title": "Set a team picture",
+    "steps": [
+      "Switch to the team, open it from <strong>Teams</strong> in Admin and find <strong>Team avatar</strong> on the <strong>General</strong> tab.",
+      "Press <strong>Upload image</strong> and choose a PNG, JPEG or WebP image of up to 1 MB. Square images work best.",
+      "To go back to a generated picture, press <strong>Remove</strong>."
+    ],
+    "after": [
+      "Only organisation owners and admins can change it. UnlikeOtherAI holds the picture, so it also appears for this team in other UnlikeOtherAI products. It is separate from the organisation logo."
+    ]
+  },
+  "calls": {
+    "title": "Choose where a team's calls open",
+    "text": [
+      "Under <strong>Calls</strong> on the team's <strong>General</strong> tab, choose <strong>Google Meet</strong>, <strong>Jitsi</strong> or <strong>Microsoft Teams</strong>. A provider that is not set up for your Nessie cannot be chosen. See <calls>Calls</calls>."
+    ]
+  },
+  "overrides": {
+    "title": "Check what a team overrides",
+    "text": [
+      "The <strong>Overrides</strong> tab shows the settings in force for one team, where each comes from and whether it is locked. Press a row to open the page where that setting is changed."
+    ],
+    "steps": [
+      "Switch to the team. Another team's tab asks you to switch to it first.",
+      "Open the team from <strong>Teams</strong> and choose <strong>Overrides</strong>."
+    ],
+    "items": [
+      "<strong>Models</strong>: <strong>Where models run</strong> and <strong>Local computers</strong>.",
+      "<strong>Agents</strong>: <strong>Agent portrait style</strong> and <strong>Time zone</strong>.",
+      "<strong>Connections</strong>: <strong>Connected mailboxes</strong>, <strong>Browser access</strong> and <strong>Homepage</strong>.",
+      "<strong>Documents</strong>: <strong>Document sharing</strong>.",
+      "<strong>Secrets</strong>: <strong>Available keys</strong>."
+    ],
+    "after": [
+      "A greyed row says who can open that setting."
+    ]
+  },
+  "profile": {
+    "title": "Set the organisation's name, logo and time zone",
+    "steps": [
+      "Open <strong>Organisation</strong> in Admin. You are on the <strong>Profile</strong> tab.",
+      "Change <strong>Organisation name</strong>, then press Enter or move to another field.",
+      "Under <strong>Logo</strong>, press <strong>Upload logo</strong> or <strong>Replace logo</strong>, position the picture and press <strong>Save logo</strong>. A PNG or JPG square works best.",
+      "Under <strong>Time zone</strong>, choose a default for the organisation, and if you like one for the team you are in."
+    ],
+    "after": [
+      "The logo is shown in the sidebar and on the sign-in screen. With UnlikeOtherAI, renaming the organisation here renames it everywhere that account is used.",
+      "The default time zone applies to people who have not set their own and to agent work nobody started, such as a schedule. It does not change anyone's own time zone."
+    ]
+  },
+  "theme": {
+    "title": "Give your organisation its own colours",
+    "text": [
+      "An organisation theme is offered to everyone in the organisation, and is the default for anyone who has not chosen a theme. People can still choose any other theme in <yourSettings>Your settings</yourSettings>."
+    ],
+    "steps": [
+      "Open <strong>Organisation</strong> in Admin and choose the <strong>Appearance</strong> tab.",
+      "Under <strong>Appearance</strong>, choose <strong>Light</strong> or <strong>Dark</strong>.",
+      "Choose the <strong>Accent</strong> colour, then the <strong>Background</strong>. Turn off <strong>Derive from the accent</strong> if you want to choose the <strong>Sidebar</strong> colour yourself.",
+      "Read <strong>Checks</strong> beside the fields."
+    ],
+    "after": [
+      "The app shows your colours while you are on this page, and your own theme comes back when you leave. To keep the organisation theme, choose it under Appearance in <yourSettings>Your settings</yourSettings>.",
+      "Changes save as you make them. A combination that fails a blocking check, such as an accent that does not stand out against the background, is not saved until you fix it. <strong>Checks</strong> also warns about things that are allowed but hard to read.",
+      "To go back to the standard themes, press <strong>Remove theme</strong>. Everyone who has not chosen a theme goes back to Sandstone."
+    ]
+  },
+  "ownAddress": {
+    "title": "Use your own team address",
+    "text": [
+      "You can point a domain you own at one team. Opening it takes people to the team's usual address, which keeps working."
+    ],
+    "steps": [
+      "Switch to the team. Open <strong>Admin</strong> → <strong>Enterprise</strong>, or <strong>Organisation</strong> → <strong>Profile</strong> → <strong>Custom domain for this team</strong>.",
+      "Enter the domain without a protocol, port or path, and press <strong>Save domain</strong>.",
+      "At your domain provider, add the CNAME and TXT records Nessie shows. Use DNS-only mode. For a root domain, use a flattened CNAME or ALIAS.",
+      "Press <strong>Test DNS</strong>. When both records are right, the page says <strong>Both DNS records are correct.</strong> and shows the connected address."
+    ],
+    "after": [
+      "DNS changes can take time to reach every resolver. If a test fails, the page says which record to fix. To stop using your domain, press <strong>Disconnect domain</strong>.",
+      "Only organisation owners and admins on a Nessie with UnlikeOtherAI sign-in see this page. If it says custom domains are not configured, your Nessie does not offer them."
+    ]
+  },
+  "delete": {
+    "title": "Delete a team",
+    "text": [
+      "Deleting a team archives it and stops its billing. Everyone loses access, including connected computers and programs signed in as people. It also archives the team in UnlikeOtherAI and every product connected to it.",
+      "Nothing is erased. The team is marked for permanent deletion, and that deletion is on hold."
+    ],
+    "steps": [
+      "Switch to the team you want to delete.",
+      "Open <strong>Admin</strong> → <strong>Advanced</strong> and choose <strong>Danger</strong>.",
+      "Press <strong>Delete team</strong>, then <strong>Yes, continue</strong>.",
+      "Read the second question and press <strong>Yes, delete team</strong>. To stop at either question, press <strong>Keep team</strong>."
+    ],
+    "after": [
+      "Only an organisation owner or admin signed in with UnlikeOtherAI can do this. The team's own admins can open <strong>Danger</strong> but cannot delete the team."
+    ]
+  },
+  "archived": {
+    "title": "After a team is archived",
+    "text": [
+      "Nessie shows <strong>Archiving</strong> followed by the team's name while it stops billing. This can take a few minutes. It then confirms that the team is archived, that everyone has been signed out and that billing has stopped. Press <strong>Continue to sign in</strong>.",
+      "If you see <strong>Archive not confirmed</strong>, billing and access may still be active. Check your connection and press <strong>Try again</strong>. <strong>Leave without confirming</strong> takes you to sign-in without that confirmation.",
+      "Other teams and organisation-wide subscriptions are not affected. Payments already made, balances and legal records are kept."
+    ]
+  },
+  "words": {
+    "title": "What the words mean",
+    "terms": [
+      { "term": "Organisation", "meaning": "Your company or group. It holds the teams, the people and the billing." },
+      { "term": "Team", "meaning": "A separate space for work, with its own projects, conversations and agents." },
+      { "term": "Project", "meaning": "A piece of work inside one team." },
+      { "term": "Organisation-wide", "meaning": "A team that everyone in the organisation is in, including people who join later." },
+      { "term": "Set by organisation, Locked by organisation", "meaning": "On <strong>Overrides</strong>: where a value comes from, and whether the team can change it." }
+    ]
+  }
+}
