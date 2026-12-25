@@ -75,7 +75,7 @@
     "installation": {
       "navLabel": "Filloni",
       "title": "Filloni me Nessie",
-      "summary": "Hyni në Nessie Cloud, gjeni ekipin tuaj ose vendosni platformën Nessie në infrastrukturën e organizatës suaj si klient ndërmarrjeje."
+      "summary": "Hyni në Nessie Cloud, gjeni ekipin tuaj ose instaloni Nessie në serverin tuaj."
     },
     "api": {
       "navLabel": "API",

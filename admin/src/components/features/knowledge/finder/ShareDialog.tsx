@@ -4,7 +4,7 @@ import { useRef, useState } from 'react'
 import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
 import { useTranslation } from 'react-i18next'
 import type { KnowledgePageShareAccess, KnowledgePageShareRecord } from '@nessie/schemas'
-import { DocumentPublicLinkSection, publicLinkOpens } from '../DocumentPublicLinkSection'
+import { DocumentPublicLinkSection, publicLinkOpens, sharedAsWebPage } from '../DocumentPublicLinkSection'
 import { useDocumentPublicLink } from '../../../../facades/knowledge/public-links'
 import { toFormErrors } from '../../../../facades/forms/form-errors'
 import { useUsers } from '../../../../facades/users/hooks'
@@ -193,9 +193,23 @@ export const ShareDialog = ({
     )
   }
 
+  const webPage = sharedAsWebPage(subjectKind, title)
+  const byLink = open ? <DocumentPublicLinkSection first={webPage} key={pageId} kind={subjectKind} pageId={pageId}
+    read={publicLink} /> : null
+  const copyInternalLink = spaceId ? (
+    <button className={`admin-button admin-button-secondary ${webPage ? 'admin-button-compact justify-self-start' : ''}`}
+      onClick={() => void copyInternal()} type="button">
+      {documentsT('publicLinks.copyInternalLink')}
+    </button>
+  ) : null
+  const internalCopied = internalCopy ? <p className="text-sm" role="status">
+    {documentsT(internalCopy === 'copied' ? 'shareLinkCopied' : 'shareLinkFailed')}
+  </p> : null
+
   return (
     <Dialog largeClose onClose={onClose} open={open} title={documentsT('publicLinks.shareTitle', { title })}>
       <div className="grid gap-4">
+        {webPage ? byLink : null}
         <p className="text-sm text-[color:var(--tx2)]" data-testid="share-intro">
           {shareIntroSentence(subjectKind)}
         </p>
@@ -258,6 +272,7 @@ export const ShareDialog = ({
           ) : publicLinkOpens(publicLink.data) ? (
             <p className="text-sm text-[color:var(--tx3)]">{documentsT('publicLinks.alsoPublic')}</p>
           ) : null}
+          {webPage ? <>{copyInternalLink}{internalCopied}</> : null}
         </div>
 
         {/* The honest limit, said at both levels: a shared page opens from
@@ -265,18 +280,11 @@ export const ShareDialog = ({
         <p className="text-xs text-[color:var(--tx3)]" data-testid="share-search-note">
           {sharedSearchSentence()}
         </p>
-        {open ? <DocumentPublicLinkSection key={pageId} kind={subjectKind} pageId={pageId} read={publicLink} /> : null}
+        {webPage ? null : <>{byLink}{internalCopied}</>}
       </div>
 
-      {internalCopy ? <p className="mt-3 text-sm" role="status">
-        {documentsT(internalCopy === 'copied' ? 'shareLinkCopied' : 'shareLinkFailed')}
-      </p> : null}
       <div className="flex flex-wrap justify-end gap-2 pt-5">
-        {spaceId ? (
-          <button className="admin-button admin-button-secondary" onClick={() => void copyInternal()} type="button">
-            {documentsT('publicLinks.copyInternalLink')}
-          </button>
-        ) : null}
+        {webPage ? null : copyInternalLink}
         <button className="admin-button admin-button-primary" onClick={onClose} type="button">
           {t('done')}
         </button>

@@ -211,7 +211,9 @@
     "text": [
       "Open in de native Nessie-app <strong>Admin</strong> › <strong>AI-modellen</strong> › <strong>Spraak en audio</strong>. Is <strong>Lokale Engelse dicteerfunctie</strong> beschikbaar op je apparaat, download dan het model en geef toegang tot de microfoon wanneer je voor het eerst opneemt. Gebruik de microfoon in een gesprek om te dicteren en controleer de tekst voordat je hem verstuurt.",
       "Kies op Mac- en Windows-builds met <strong>Nessie Dictation</strong> in het avatarmenu die optie om het dicteervenster te openen. Op Mac kun je ook onder <strong>Nessie</strong> › <strong>Tools</strong> naar <strong>Dicteren</strong> gaan. Gebruik een native app om lokaal dicteren vanuit de browser in te stellen.",
-      "Herkenning draait op je apparaat. Een download gaat door zolang de app open is en wordt hervat wanneer je haar opnieuw opent. De app controleert de bestanden voordat het model beschikbaar wordt."
+      "Herkenning draait op je apparaat. Een download gaat door zolang de app open is en wordt hervat wanneer je haar opnieuw opent. De app controleert de bestanden voordat het model beschikbaar wordt.",
+      "Als lokaal dicteren uit staat, stuurt het teammodel je opname naar de spraakdienst van je team. Controleer de tekst voordat je die verstuurt.",
+      "Op een telefoon of tablet kun je het gedownloade model op dezelfde pagina verwijderen om ruimte vrij te maken en het later opnieuw downloaden."
     ]
   },
   "article": {

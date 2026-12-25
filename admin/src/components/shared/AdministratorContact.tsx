@@ -21,16 +21,20 @@ const anyOf = (names: readonly string[], language: string): string =>
  * page that keeps the organisation's settings beside everyone else's view of
  * them, so being told is the same everywhere.
  */
-export const AdministratorContact = ({ names, what, headline, ask }: AdministratorContactProps) => {
+export const useAdministratorContact = ({ names, ask }: Pick<AdministratorContactProps, 'names' | 'ask'>) => {
   const { i18n, t } = useTranslation('settings')
   const contactNames = names.length > 0 ? anyOf(names, i18n.language) : null
+  return ask ? ask(contactNames) : contactNames
+    ? t('adminContact.askNamed', { names: contactNames })
+    : t('adminContact.askAnyone')
+}
+
+export const AdministratorContact = ({ names, what, headline, ask }: AdministratorContactProps) => {
+  const contact = useAdministratorContact({ names, ask })
   return (
     <Notice data-testid="administrator-contact" size="sm" tone="info">
       {headline ? <strong className="block">{headline}</strong> : null}
-      {what}{' '}
-      {ask ? ask(contactNames) : contactNames
-        ? t('adminContact.askNamed', { names: contactNames })
-        : t('adminContact.askAnyone')}
+      {what} {contact}
     </Notice>
   )
 }

@@ -106,7 +106,7 @@ export function RunTotals({ run }: { run: PayrollDetail }) {
     group.entries.push(entry)
     departments.set(entry.departmentId, group)
   }
-  const table = (title: string, entries: PayrollDetail['entries']) => <DataTable label={title}
+  const table = (title: string, entries: PayrollDetail['entries']) => <DataTable stackBelowSm viewportClassName="finance-table" label={title}
     rows={payrollTotals(run, entries)} rowKey={row => row.key} expandable={false}
     columns={[{ key: 'kind', header: t('kind'), render: row => [t(row.kind === 'earning' ? 'gross' : row.kind), row.name].filter(Boolean).join(' · ') },
       { key: 'amount', header: t('amount'), align: 'right', render: row => <Money amount={row.amount} currency={run.currency} /> }]}
@@ -143,7 +143,8 @@ export function RunDifferences({ run }: { run: PayrollDetail }) {
   const people = new Map(run.entries.map(e => [e.employeeId, e]))
   return <>
     <p>{t('differenceRule', { percent: run.differencePercent })}</p>
-    <DataTable label={t('changes')} expandable={false} rows={run.differences} rowKey={row => row.employeeId}
+    <DataTable stackBelowSm viewportClassName="finance-table" label={t('changes')} expandable={false} rows={run.differences} rowKey={row => row.employeeId}
+      rowActionLabel={row => people.get(row.employeeId)?.employeeNumber ?? t('changes')}
       onRowClick={row => { void open(runPath(run.id) + '/people/' + row.employeeId) }} columns={[
         { key: 'person', header: t('payNumber'), render: row => people.get(row.employeeId)?.employeeNumber },
         { key: 'prior', header: t('previousPay'), render: row => <>{date(row.previousEndOn)} · <Money amount={row.previousNet} currency={run.currency} /></> },

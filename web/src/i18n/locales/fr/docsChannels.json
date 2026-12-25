@@ -55,7 +55,7 @@
     "after": [
       "La page affiche <strong>En ligne sur …</strong> une fois que la bulle se charge sur votre site. Les messages arrivent dans la boîte de réception Clients.",
       "Sous <strong>Afficher sur</strong>, choisissez Mobile, Tablette et/ou Ordinateur. Les trois options sont cochées au départ ; décochez-les toutes pour masquer le chat partout. Le choix suit la largeur du navigateur : mobile sous 768 px, tablette de 768 à 1023 px, ordinateur à partir de 1024 px. L’aperçu du design reste visible.",
-      "Sur iPhone, touchez <strong>Enregistrer</strong> après avoir modifié le texte. Dans l’application web, les modifications sont enregistrées automatiquement. Pour modifier le chat plus tard, ouvrez-le depuis <strong>Canaux</strong>, ou appuyez sur <strong>Paramètres du canal</strong> dans la boîte de réception lorsqu'elle n'affiche que ce chat.",
+      "Pour modifier le chat plus tard, ouvrez-le depuis <strong>Canaux</strong>, ou appuyez sur <strong>Paramètres du canal</strong> dans la boîte de réception lorsqu'elle n'affiche que ce chat.",
       "Pour retirer la bulle de votre site, désactivez <strong>Afficher sur votre site</strong> dans <strong>Installez-le sur votre site web</strong>. Elle disparaît en quelques minutes, et ses conversations restent dans la boîte de réception.",
       "Tant qu’aucun agent ne répond aux visiteurs, l’état de la page indique <strong>Aucun agent ne répond encore aux visiteurs</strong>, et votre équipe répond à chaque chat dans la boîte de réception."
     ],
@@ -132,7 +132,7 @@
       "Si Nessie affiche <strong>Configuration en cours</strong>, appuyez sur <strong>Réessayer</strong>. Les réponses restent désactivées tant que Meta n’a pas confirmé le numéro.",
       "La connexion à Meta dure 15 minutes. Passé ce délai, reconnectez-vous à Meta.",
       "Vous pouvez répondre dans les 24 heures suivant le dernier message du client, par un texte de 4 096 caractères au maximum. Au-delà, votre brouillon reste dans la zone de réponse, mais <strong>Envoyer</strong> reste désactivé jusqu’à ce que le client écrive à nouveau.",
-      "Les photos, messages vocaux, vidéos et fichiers envoyés par les clients sont conservés avec leur message. Les réponses sont uniquement du texte.",
+      "Les photos, messages vocaux, vidéos et fichiers envoyés par les clients sont conservés avec leur message. Les messages vocaux et les vidéos y sont lus sur place, et les applications mobiles permettent de changer la vitesse. Les réponses sont uniquement du texte.",
       "Nessie n’envoie jamais une réponse deux fois. Si WhatsApp ne confirme pas l’arrivée d’une réponse, le message affiche <strong>Livraison non confirmée</strong>.",
       "Les agents n’agissent que sur un numéro WhatsApp connecté en tant qu’<strong>Équipe</strong>."
     ]
@@ -178,7 +178,7 @@
     "steps": [
       "Ouvrez la page du canal et trouvez l’agent sous <strong>Agents</strong>. Sur un chat de site web, il se trouve à l’étape <strong>Qui répond</strong>.",
       "Donnez-lui <strong>Brouillons à approuver</strong> ou <strong>Répond automatiquement</strong>, ou <strong>Brouillon</strong> pour l’e-mail. La zone apparaît sous le rôle.",
-      "Sur iPhone, touchez <strong>Enregistrer</strong> après avoir modifié le texte. Dans l’application web, les modifications sont enregistrées automatiquement."
+      "Dans les applications mobiles, touchez <strong>Enregistrer</strong> après avoir modifié le texte. Dans l’application web, les modifications sont enregistrées automatiquement."
     ],
     "after": [
       "L’agent les reçoit chaque fois qu’un message de client arrive sur ce canal, séparées de ce que le client a écrit. Elles ne lui parviennent nulle part ailleurs.",

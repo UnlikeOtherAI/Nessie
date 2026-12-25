@@ -1,4 +1,4 @@
-import type { DevMachine, DevMachinesResponse, DevPlacementView } from '@nessie/schemas'
+import type { DevFeatures, DevMachine, DevMachinesResponse, DevPlacementView } from '@nessie/schemas'
 
 import {
   devDoneWork, devEmptyWork, devEnvironments, devOpenWork, devPlacementViews, devSessionLogs, devWorkDetails,
@@ -15,6 +15,8 @@ export const createDevWorkAnswers = (options: {
   empty: () => boolean
   machines: () => DevMachine[]
   noT3: boolean
+  /** The `other_coding_sessions` flag; off, as it is unless UOA turns it on. */
+  otherSessions?: boolean
 }) => {
   const placements: Record<string, DevPlacementView> = structuredClone(devPlacementViews)
   const missing = (url: string) => new Response(JSON.stringify({
@@ -28,6 +30,9 @@ export const createDevWorkAnswers = (options: {
     const method = init?.method ?? 'GET'
     const body = typeof init?.body === 'string' ? JSON.parse(init.body) as Record<string, unknown> : {}
     const machineOf = (id: string) => options.machines().find(machine => machine.id === id)
+    if (pathname === '/api/v1/executors/dev/features') {
+      return { data: { otherSessions: options.otherSessions ?? false } satisfies DevFeatures }
+    }
     if (pathname === '/api/v1/executors/dev/work') {
       return { data: options.empty() ? devEmptyWork : searchParams.get('view') === 'done' ? devDoneWork : devOpenWork }
     }

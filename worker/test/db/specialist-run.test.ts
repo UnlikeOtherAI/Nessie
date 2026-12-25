@@ -1,7 +1,9 @@
 import { createUoaHumanAdmission } from '@nessie/runtime'
 import assert from 'node:assert/strict'
 import type { MockScenario } from '@nessie/mock-llm'
-import { PushDispatchJobPayloadSchema, RunCompletionFollowupJobPayloadSchema, RunExecuteJobPayloadSchema } from '@nessie/schemas'
+import { parseTeamId, PERSON_MESSAGE_AUTHORSHIP, PushDispatchJobPayloadSchema, RunCompletionFollowupJobPayloadSchema,
+  RunExecuteJobPayloadSchema } from '@nessie/schemas'
+import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { assertGlobalQueuesQuiet, runDatabaseTest } from './support.js'
 
 // Import worker code only after the deterministic provider URL is installed.
@@ -17,6 +19,8 @@ runDatabaseTest('CTO → saved specialist → temporary worker → coordinator r
   process.env['NESSIE_MODEL_BASE_URL'] = `${server.url}/v1`
   const { cleanupScope, seedRun, seedScope, startMockPipeline } = await import('../../test-harness/pipeline.js')
   const { executeRunJob } = await import('../../src/run/execute.js')
+  const { createConsumedSourceSink } = await import('../../src/run/execute/disclosure-basis.js')
+  const { assertOutboxSourcesShareable } = await import('../../src/run/pa-tools/clients-outbox-tool.js')
   const { sweepAgentDelegations } = await import('../../src/run/delegation/reconcile.js')
   const { ensurePrivateAgentHome } = await import('@nessie/team-admin')
   let pipeline = await startMockPipeline({ workers: 0 })
@@ -31,6 +35,9 @@ runDatabaseTest('CTO → saved specialist → temporary worker → coordinator r
       ownerUserId: scope.userId, teamId: scope.teamId,
     }))
     const seeded = await seedRun(prisma, scope, 'Plan this task using your specialist team.')
+    await prisma.message.update({ where: { id: seeded.messageId }, data: {
+      metadata: { authorship: PERSON_MESSAGE_AUTHORSHIP },
+    } })
     await prisma.run.update({ where: { id: seeded.runId }, data: { triggerMessageId: seeded.messageId } })
     const specialist = await prisma.agent.create({ data: {
       name: 'Librarian', role: 'researcher', organizationId: scope.organizationId,
@@ -50,6 +57,23 @@ runDatabaseTest('CTO → saved specialist → temporary worker → coordinator r
       })
       const payload = RunExecuteJobPayloadSchema.parse(job.payload)
       assert.equal(payload.actorContext.actionContext.effectiveUserId, scope.userId)
+      if (runId !== seeded.runId && !payload.interactive) {
+        const run = await prisma.run.findUniqueOrThrow({ where: { id: runId } })
+        if (run.status === 'pending') {
+          const consumedSources = createConsumedSourceSink()
+          consumedSources.add({ scopeType: 'user', scopeId: scope.userId })
+          const context = { prisma, actorContext: payload.actorContext, agentId: run.agentId, agentKind: 'shared',
+            channel: { organizationId: scope.organizationId, owningTeamId: scope.teamId, teamId: scope.teamId },
+            consumedSources, run: { id: runId, threadId: run.threadId, interactive: false }, runContext: { run },
+            humanAuthorityAdmission: pipeline.deps.humanAuthorityAdmission } as unknown as BuiltinToolRuntimeContext
+          const check = () => assertOutboxSourcesShareable(context, 'clients_message_prepare')
+          assert.equal(await check(), scope.userId, 'the original requester can review the delegated draft')
+          assert.equal(consumedSources.requester(), null, 'draft preparation never opens an interactive turn')
+          await prisma.message.update({ where: { id: seeded.messageId }, data: { deletedAt: new Date() } })
+          await assert.rejects(check(), /nothing was prepared/)
+          await prisma.message.update({ where: { id: seeded.messageId }, data: { deletedAt: null } })
+        }
+      }
       await executeRunJob(pipeline.deps, payload, { attempt: 1, maxAttempts: 3 })
       assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: runId } })).status, 'completed')
     }
@@ -138,5 +162,84 @@ runDatabaseTest('CTO → saved specialist → temporary worker → coordinator r
     await cleanupScope(prisma, pipeline.pool, scope, allRuns.map((run) => run.id))
     await pipeline.stop()
     await server.close()
+  }
+})
+
+runDatabaseTest('a new owner turn reopens a failed setup that discovered an unbound child', async () => {
+  const { cleanupScope, seedRun, seedScope, startMockPipeline } = await import('../../test-harness/pipeline.js')
+  const { createOutcomeJob, getOutcomeJobRecord } = await import('@nessie/team-admin')
+  const { createConsumedSourceSink } = await import('../../src/run/execute/disclosure-basis.js')
+  const { runOutcomeJobOpenTool } = await import('../../src/run/outcome-jobs/open.js')
+  const { runOutcomeJobDiscoverTool } = await import('../../src/run/outcome-jobs/tools.js')
+  const pipeline = await startMockPipeline({ workers: 0 })
+  const { prisma } = pipeline
+  const scope = await seedScope(prisma, 'reopen-setup')
+  const { organizationId, userId, teamId, agentId } = scope
+  try {
+    await prisma.agent.update({ where: { id: agentId }, data: { visibility: 'team' } })
+    const child = await prisma.agent.create({ data: {
+      organizationId, ownerUserId: userId, teamId, name: 'Prior helper', visibility: 'team', parentAgentId: agentId,
+    } })
+    const root = await seedRun(prisma, scope, 'Prepare the next batch for review.')
+    await assert.rejects(createOutcomeJob(prisma, root.payload.actorContext, {
+      leadAgentId: child.id, rootRunId: root.runId, originThreadId: root.threadId,
+      title: 'Temporary helper', outcome: 'Must not become a permanent lead',
+    }), { code: 'OUTCOME_JOB_LEAD_INVALID' })
+    const job = await createOutcomeJob(prisma, root.payload.actorContext, {
+      leadAgentId: agentId, rootRunId: root.runId, originThreadId: root.threadId,
+      title: 'Drafts', outcome: 'Messages ready for review',
+    })
+    await prisma.run.update({ where: { id: root.runId }, data: {
+      status: 'failed', finishedAt: new Date(), basisScopes: { create: [
+        { organizationId, scopeType: 'user', scopeId: userId },
+        { organizationId, scopeType: 'agent', scopeId: child.id },
+      ] },
+    } })
+    const again = await seedRun(prisma, scope, 'Can you finish that setup?', 'owner', { threadId: root.threadId })
+    const actorContext = again.payload.actorContext
+    const consumedSources = createConsumedSourceSink()
+    const context = { prisma, actorContext, agentId, consumedSources, channel: {
+      id: scope.channelId, organizationId, owningTeamId: teamId, projectId: scope.projectId,
+    }, run: { id: again.runId, threadId: again.threadId, messageId: again.messageId, interactive: true },
+    } as unknown as BuiltinToolRuntimeContext
+    assert.equal((await getOutcomeJobRecord(prisma, actorContext, job.id)).requesterUserId, userId)
+    const reopened = await runOutcomeJobOpenTool(context, {})
+    assert.equal(JSON.parse(reopened.outputPreview).jobId, job.id)
+    assert(consumedSources.list().some(s => s.scopeType === 'agent' && s.scopeId === child.id))
+    const current = await prisma.run.findUniqueOrThrow({ where: { id: again.runId } })
+    assert.equal(current.outcomeJobId, job.id)
+    assert(current.triggerDeliveryId)
+    const delivery = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: current.triggerDeliveryId } })
+    assert.equal((delivery.payload as { actorId: string }).actorId, userId)
+    const discovery = await runOutcomeJobDiscoverTool(context, { jobId: job.id })
+    assert(!discovery.outputPreview.includes(child.id), 'a new setup lists only eligible agents')
+    const privateRoom = await prisma.channel.create({ data: {
+      organizationId, teamId, projectId: scope.projectId, visibility: 'private', slug: 'closed', label: 'Closed',
+    } })
+    await prisma.agentBinding.create({ data: { agentId: child.id, channelId: privateRoom.id } })
+    await prisma.guestSetup.create({ data: { userId, teamId } })
+    const { buildVisibleAgentWhere } = await import('@nessie/db')
+    const adminView = buildVisibleAgentWhere({ organizationId, teamId, userId }, true)
+    const visibleChild = () => prisma.agent.count({ where: { id: child.id, AND: [adminView] } })
+    assert.equal(await visibleChild(), 0, 'guest cannot see a private room through an admin role')
+    await prisma.guestSetup.delete({ where: { teamId_userId: { teamId, userId } } })
+    assert.equal(await visibleChild(), 1, 'current owner can still read the historical child')
+
+    const otherProject = await prisma.project.create({ data: { organizationId, name: 'Other team' } })
+    const other = await prisma.team.create({ data: { projectId: otherProject.id, name: 'Other team',
+      members: { create: { userId, role: 'owner' } } } })
+    const { prepareLocalFixtureActor } = await import('../../test-harness/local-human-authority.js')
+    const otherActor = await prepareLocalFixtureActor(prisma, {
+      ...actorContext, tenant: { ...actorContext.tenant, teamId: parseTeamId(other.id) },
+      actionContext: { ...actorContext.actionContext, teamId: parseTeamId(other.id) },
+    })
+    await assert.rejects(runOutcomeJobOpenTool({ ...context, actorContext: otherActor }, { jobId: job.id }),
+      { statusCode: 404 })
+    await prisma.organizationMember.update({ where: { organizationId_userId: { organizationId, userId } },
+      data: { role: 'member' } })
+    await assert.rejects(runOutcomeJobOpenTool(context, { jobId: job.id }), /no longer readable/)
+  } finally {
+    await cleanupScope(prisma, pipeline.pool, scope, [])
+    await pipeline.stop()
   }
 })

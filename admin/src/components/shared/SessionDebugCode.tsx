@@ -4,9 +4,7 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { issueSessionDebugCode } from '../../lib/session-debug-export'
 import { SessionDebugDialog } from './SessionDebugDialog'
 
-export const SessionDebugCode = ({ open, onClose }: {
-  open: boolean; onClose: () => void
-}) => {
+export const useSessionDebugCode = () => {
   const { t } = useTranslation('common')
   const { me } = useAuthSession()
   const scope = `${me?.session.sessionId}:${me?.user.id}:${me?.context.organizationId}:${me?.context.teamId}`
@@ -29,7 +27,7 @@ export const SessionDebugCode = ({ open, onClose }: {
     void navigator.clipboard?.writeText(value).then(() => setCopied(true), () => setCopied(false))
   }
   const issue = async () => {
-    if (pending) return
+    if (!canIssue || pending) return
     const issuingScope = scope
     setPending(true)
     setError(null)
@@ -41,6 +39,13 @@ export const SessionDebugCode = ({ open, onClose }: {
       if (scopeRef.current === issuingScope) setError(t('sessionDebug.importFailed'))
     } finally { if (scopeRef.current === issuingScope) setPending(false) }
   }
+  return { t, canIssue, pending, issue, error, value, copy, copied }
+}
+
+export const SessionDebugCode = ({ open, onClose }: {
+  open: boolean; onClose: () => void
+}) => {
+  const { t, canIssue, pending, issue, error, value, copy, copied } = useSessionDebugCode()
   return <SessionDebugDialog open={open} title={t('sessionDebug.title')}
     description={t(canIssue ? 'sessionDebug.description' : 'sessionDebug.uoaRequired')} actionDisabled={!canIssue} textareaLabel={t('sessionDebug.jsonLabel')}
     secondaryAction={value ? { label: t(copied ? 'sessionDebug.copied' : 'sessionDebug.copy'),

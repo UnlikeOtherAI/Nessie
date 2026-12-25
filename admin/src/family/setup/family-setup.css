@@ -16,7 +16,7 @@
 .fsetup-lede {
   margin: 0;
   color: var(--family-muted);
-  font-size: 16px;
+  font-size: calc(16px * var(--family-scale));
   line-height: 1.5;
   text-wrap: pretty;
 }
@@ -24,7 +24,7 @@
 .fsetup-note {
   margin: 0;
   color: var(--family-muted);
-  font-size: 14px;
+  font-size: calc(14px * var(--family-scale));
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
@@ -32,7 +32,7 @@
 .fsetup-error {
   margin: 0;
   color: var(--danger-text);
-  font-size: 14px;
+  font-size: calc(14px * var(--family-scale));
   font-weight: 700;
   line-height: 1.45;
 }
@@ -61,7 +61,7 @@
   gap: 10px;
   margin: 0;
   padding: 0 0 0 20px;
-  font-size: 16px;
+  font-size: calc(16px * var(--family-scale));
   line-height: 1.45;
 }
 
@@ -92,7 +92,7 @@
   border-radius: 50%;
   background: var(--family-card);
   color: var(--family-ink);
-  font-size: 17px;
+  font-size: calc(17px * var(--family-scale));
   font-weight: 800;
 }
 
@@ -100,11 +100,11 @@
 
 .fsetup-row-text { display: grid; flex: 1 1 auto; gap: 2px; min-width: 0; }
 
-.fsetup-row-name { font-size: 16px; font-weight: 800; }
+.fsetup-row-name { font-size: calc(16px * var(--family-scale)); font-weight: 800; }
 
 .fsetup-row-action { flex: none; }
 
-.fsetup-row-action .family-button { min-height: 40px; padding: 0 16px; font-size: 14.5px; }
+.fsetup-row-action .family-button { min-height: 40px; padding: 0 16px; font-size: calc(14.5px * var(--family-scale)); }
 
 .fsetup-connected {
   display: inline-block;
@@ -112,7 +112,7 @@
   border-radius: var(--family-radius-pill);
   background: var(--family-loch);
   color: var(--family-blue-deep);
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--family-scale));
   font-weight: 800;
 }
 
@@ -140,7 +140,7 @@
   background: none;
   color: var(--family-blue);
   font: inherit;
-  font-size: 15px;
+  font-size: calc(15px * var(--family-scale));
   font-weight: 800;
   cursor: pointer;
 }

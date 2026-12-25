@@ -14,6 +14,16 @@ import {
   isInternalEventTrigger,
 } from './internal-event-presentation'
 
+export function issueSourceIds(trigger: AgentTriggerRecord) {
+  const entry = internalEventOfTrigger(trigger)
+  // Source names are loaded by the event's own form and detail surface, not
+  // copied into durable trigger config where a repository rename would drift.
+  const projectId = entry?.name === 'board.issue_arrived' && typeof trigger.config['projectId'] === 'string'
+    ? trigger.config['projectId'] : undefined
+  const sourceId = projectId && typeof trigger.config['sourceId'] === 'string' ? trigger.config['sourceId'] : undefined
+  return { projectId, sourceId }
+}
+
 /**
  * What an internal event's trigger listens to, named, on its own page — the
  * scope as a person knows it. One reader per scope kind: an organisation-wide
@@ -25,11 +35,7 @@ import {
 const useInternalEventScopeFacts = (trigger: AgentTriggerRecord): KeyValueItem[] => {
   const { t } = useTranslation('triggers')
   const entry = internalEventOfTrigger(trigger)
-  // Source names are loaded by the event's own form and detail surface, not
-  // copied into durable trigger config where a repository rename would drift.
-  const projectId = entry?.name === 'board.issue_arrived' && typeof trigger.config['projectId'] === 'string'
-    ? trigger.config['projectId'] : undefined
-  const sourceId = projectId && typeof trigger.config['sourceId'] === 'string' ? trigger.config['sourceId'] : undefined
+  const { projectId, sourceId } = issueSourceIds(trigger)
   if (sourceId && projectId) return [{ label: t('facts.listensTo'),
     value: createElement(BoardIssueSourceFact, { projectId, sourceId }) }]
   if (!entry || entry.scope) return []

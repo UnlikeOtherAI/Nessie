@@ -4,7 +4,7 @@ import {
   resolveBoardSourceAdapter,
 } from '@nessie/board-sources'
 import { canUserReadRunDerivedRecord } from '@nessie/runtime'
-import { BoardSourceProviderSchema, type UoaSessionIdentity } from '@nessie/schemas'
+import { BoardSourceProviderSchema, type AuthorizedActionContext, type UoaSessionIdentity } from '@nessie/schemas'
 
 import { boardTaskPoolWhere } from './board-placement.js'
 import { listBoardSources } from './board-source-structure.js'
@@ -18,6 +18,7 @@ const CONNECTION_LIMIT = 20
 const RUN_GROUP_LIMIT = 100
 
 export type DesignerWorkSystemsViewer = ProjectViewer & {
+  sourceActor?: AuthorizedActionContext
   uoaIdentity: UoaSessionIdentity | undefined
 }
 
@@ -90,6 +91,7 @@ const countReadableBoardTickets = async (
       runAccess.set(group.runId, canUserReadRunDerivedRecord(prisma, {
         organizationId: viewer.organizationId,
         runId: group.runId,
+        sourceActor: viewer.sourceActor,
         uoaIdentity: viewer.uoaIdentity,
         userId: viewer.userId,
       }))

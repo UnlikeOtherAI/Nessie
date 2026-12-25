@@ -423,7 +423,7 @@ dbTest('ensureMyDocsSpace and createPage persist the owning team on My Documents
   const suffix = randomUUID()
   const organization = await prisma.organization.create({ data: { name: `my-docs-team-${suffix}` } })
   const user = await prisma.user.create({
-    data: { email: `my-docs-${suffix}@example.test`, name: 'My Docs Owner' },
+    data: { email: `my-docs-${suffix}@example.test`, displayName: 'My Docs Owner' },
   })
   const project = await prisma.project.create({
     data: { name: `my-docs-project-${suffix}`, organizationId: organization.id },

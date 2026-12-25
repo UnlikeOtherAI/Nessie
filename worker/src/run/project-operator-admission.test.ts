@@ -194,12 +194,15 @@ test('the arm opens on a live person\'s own turn in a bound project room, and na
   }
 })
 
+const workflowWrites = ['workflow_approval_request', 'workflow_binding_set', 'workflow_cancel', 'workflow_clone',
+  'workflow_create', 'workflow_install', 'workflow_pause', 'workflow_plan_update', 'workflow_publish', 'workflow_resume',
+  'workflow_retry', 'workflow_rollback', 'workflow_run', 'workflow_trigger_create', 'workflow_update']
+
 test('the operator verbs are the plan\'s set, and the capability is a grant, never a tool', () => {
   assert.deepEqual([...PROJECT_OPERATOR_TOOL_IDS].sort(), [
     'agent_trigger_create', 'agent_trigger_delete', 'agent_trigger_list', 'agent_trigger_update', 'channel_create', 'kb_space_create',
     'project_create', 'project_list', 'project_setup_read', 'project_structure_read', 'team_create', 'ticket_board_column_create',
-    'ticket_board_column_update', 'ticket_board_create', 'ticket_label_create', 'workflow_create',
-    'workflow_install', 'workflow_run', 'workflow_trigger_create', 'workflow_update',
+    'ticket_board_column_update', 'ticket_board_create', 'ticket_label_create', ...workflowWrites,
   ])
   // Project membership is never in it.
   for (const id of ['agent_bind_channel', 'agent_unbind_channel', 'channel_join', 'pa_join_channel']) {
@@ -263,7 +266,7 @@ test('standing work and account discovery run only on a live person\'s turn, on 
     // An agent adds to its own team only when the person it is talking to asks.
     'agent_specialist_hire']
   const live = ['agent_trigger_create', 'agent_conversation_move',
-    'workflow_create', 'workflow_update', 'workflow_install', 'workflow_trigger_create', 'workflow_run',
+    ...workflowWrites,
     'ticket_board_column_create', 'ticket_board_column_update', 'kb_space_create', 'account_connections_list',
     'kelpie_browsers', 'kelpie_browser', 'kelpie_collect', 'kelpie_job',
       'email_account_actions_set', 'email_account_clients_access', 'email_account_sync_settings',
@@ -278,8 +281,13 @@ test('standing work and account discovery run only on a live person\'s turn, on 
   assert.deepEqual(
     BUILTIN_TOOL_DEFINITIONS.filter((tool) => tool.requiresLiveRequester).map((tool) => tool.id).sort(),
     [...live, ...sharedOnly, ...retained, 'agent_design_discover', 'project_setup_read', 'app_connect_request',
-      'nessie_help', 'nessie_open_page', 'nessie_report_offer'].sort(),
+      'nessie_help', 'nessie_open_page', 'nessie_report_offer',
+      'create_goal', 'outcome_job_open', 'outcome_job_save_team', 'outcome_job_start', 'outcome_job_stop'].sort(),
   )
+  for (const verb of ['create_goal', 'outcome_job_open', 'outcome_job_save_team', 'outcome_job_start', 'outcome_job_stop']) {
+    assert.equal(allowed(verb, { liveRequester: false }, { [verb]: true }), false, verb)
+    assert.equal(allowed(verb, { liveRequester: true }, { [verb]: true }), true, verb)
+  }
   assert.equal(allowed('project_setup_read', { liveRequester: true }, null, 'personal_assistant'), false)
   const manager = { identityToolIds: new Set(['project_setup_read']) }
   assert.equal(allowed('project_setup_read', { ...manager, liveRequester: true }), true)
@@ -343,7 +351,7 @@ test('a shared agent without the arm is offered no workflow write, and keeps the
   const offered = resolveAgentTools(allEnabled, BUILTIN_TOOL_DEFINITIONS, null, null, 'shared', {
     liveRequester: true,
   }).allowedIds
-  for (const toolId of ['workflow_create', 'workflow_update', 'workflow_install', 'workflow_trigger_create', 'workflow_run']) {
+  for (const toolId of workflowWrites) {
     assert.equal(offered.has(toolId), false, toolId)
   }
   for (const toolId of ['workflow_list', 'workflow_preview', 'workflow_run_status']) {
@@ -360,11 +368,11 @@ test('the Personal Assistant keeps the workflow verbs on its own arm, on its own
   const offered = resolveAgentTools(allEnabled, BUILTIN_TOOL_DEFINITIONS, null, null, 'personal_assistant', {
     liveRequester: true,
   }).allowedIds
-  for (const toolId of ['workflow_create', 'workflow_install', 'workflow_trigger_create', 'workflow_run']) {
+  for (const toolId of workflowWrites) {
     assert.equal(offered.has(toolId), true, toolId)
   }
   const scheduled = resolveAgentTools(allEnabled, BUILTIN_TOOL_DEFINITIONS, null, null, 'personal_assistant').allowedIds
-  for (const toolId of ['workflow_create', 'workflow_install', 'workflow_trigger_create', 'workflow_run']) {
+  for (const toolId of workflowWrites) {
     assert.equal(scheduled.has(toolId), false, `${toolId} on a schedule`)
   }
 })

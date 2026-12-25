@@ -34,6 +34,7 @@ export const applyReplyBookkeeping = async (
   const rows = await client.$queryRaw<ReplyRootMetadataRow[]>`
     UPDATE "messages"
     SET "reply_count" = "reply_count" + 1,
+        "updated_at" = clock_timestamp(),
         "last_reply_at" = GREATEST(
           COALESCE("last_reply_at", '-infinity'::timestamp),
           ${args.replyCreatedAt}::timestamp

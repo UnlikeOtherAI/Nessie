@@ -1,7 +1,7 @@
-const { withSettingsGradle } = require('expo/config-plugins')
+const { AndroidConfig, withAndroidManifest, withGradleProperties, withSettingsGradle } = require('expo/config-plugins')
 
 // The Android host is generated. Include only the library, never its gallery or its app.
-module.exports = config => withSettingsGradle(config, mod => {
+const withNessieUI = config => withSettingsGradle(config, mod => {
   const settings = mod.modResults
   if (settings.language !== 'groovy') throw new Error('Expected Android settings.gradle')
   if (!settings.contents.includes("include ':nessie-ui'")) {
@@ -12,3 +12,37 @@ project(':nessie-ui').projectDir = new File(rootDir, '../../packages/mobile-ui/a
   }
   return mod
 })
+
+// Every screen is Kotlin in one module. Expo's 2 GiB is not enough to compile it, and Kotlin's own process
+// takes that limit over unless it is given one.
+const memory = {
+  'org.gradle.jvmargs': '-Xmx3072m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8',
+  'kotlin.daemon.jvmargs': '-Xmx4096m -XX:MaxMetaspaceSize=1024m',
+}
+function setMemory(properties) {
+  const others = properties.filter(item => item.type !== 'property' || !(item.key in memory))
+  return [...others, ...Object.entries(memory).map(([key, value]) => ({ type: 'property', key, value }))]
+}
+const withMemory = config => withGradleProperties(config, mod => {
+  mod.modResults = setMemory(mod.modResults)
+  return mod
+})
+
+// Keep the React Native route owner alive while Android updates the view
+// configuration. Compose reads both settings when it measures the new layout.
+function handleDisplayChanges(manifest) {
+  const activity = AndroidConfig.Manifest.getMainActivityOrThrow(manifest)
+  const key = 'android:configChanges'
+  const changes = new Set((activity.$[key] || '').split('|').filter(Boolean))
+  changes.add('fontScale')
+  changes.add('density')
+  activity.$[key] = [...changes].join('|')
+  return manifest
+}
+
+module.exports = config => withAndroidManifest(withMemory(withNessieUI(config)), mod => {
+  mod.modResults = handleDisplayChanges(mod.modResults)
+  return mod
+})
+module.exports.handleDisplayChanges = handleDisplayChanges
+module.exports.setMemory = setMemory

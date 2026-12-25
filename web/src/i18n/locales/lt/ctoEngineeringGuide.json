@@ -9,7 +9,7 @@
   "where": {
     "title": "Kur yra kiekviena dalis",
     "items": [
-      "<strong>Agentas → Įgūdžiai</strong>: bet kuriam agentui įjunkite arba išjunkite 13 integruotų inžinerijos įgūdžių.",
+      "<strong>Agentas → Įgūdžiai</strong>: bet kuriam agentui įjunkite arba išjunkite 14 integruotų inžinerijos įgūdžių.",
       "<strong>Dokumentai</strong> ir <strong>Projektas → Dokumentai</strong>: paskelbkite visos komandos ir konkretaus projekto <code>development.md</code> inžinerijos vadovus.",
       "<strong>Dev → Modelių nuostatos</strong>: pasirinkite numatytuosius komandos kodavimo ir peržiūros modelius bei pastangų lygius.",
       "<strong>Projektas → Apžvalga</strong>: stebėkite, kam reikia jūsų veiksmų, aktyvų kodavimo darbą, klientų ir strigčių apkrovą, pasikartojančias agento klaidas ir trūkstamus atsekamumo įrankius.",
@@ -34,7 +34,7 @@
   "skills": {
     "title": "Pasirinkite inžinerijos įgūdžius savo agentui",
     "text": [
-      "Nessie turi 13 integruotų inžinerijos įgūdžių. Atverkite agentą, eikite į <strong>Įgūdžiai</strong> ir pasirinkite, kaip kiekvienas įgūdis įkeliamas: <strong>Pasiekiamas</strong> (agentas įkelia, kai užduotis to reikalauja), <strong>Visada</strong> (įkeliamas kiekviename vykdyme) arba <strong>Neįtrauktas</strong> (išjungtas).",
+      "Nessie turi 14 integruotų inžinerijos įgūdžių. Atverkite agentą, eikite į <strong>Įgūdžiai</strong> ir pasirinkite, kaip kiekvienas įgūdis įkeliamas: <strong>Pasiekiamas</strong> (agentas įkelia, kai užduotis to reikalauja), <strong>Visada</strong> (įkeliamas kiekviename vykdyme) arba <strong>Neįtrauktas</strong> (išjungtas).",
       "Skirtam CTO arba pagrindiniam inžinerijos agentui nustatykite <strong>Kodo peržiūra</strong> (<code>code-review</code>) ir <strong>Inžinerijos retrospektyva</strong> (<code>retro</code>) į <strong>Visada</strong>, jei norite, kad jie veiktų pagal numatytuosius nustatymus, o kitus palikite <strong>Pasiekiamus</strong>, kad pokalbiai liktų sutelkti."
     ],
     "headers": {
@@ -44,6 +44,7 @@
     },
     "rows": [
       ["<strong>CTO įvedimas</strong><br/><code>cto-onboarding</code>", "Sąranka", "Ištirtų projekto saugyklas, lentas ir dokumentus, užduotų tik trūkstamus klausimus ir parengtų arba atnaujintų komandos bei projekto <code>development.md</code> vadovus."],
+      ["<strong>Apklauskite mane</strong><br/><code>grill-me</code>", "Planavimas", "Apklausinėja jus apie visą naują projektą klausimų kortelėse, o paskui surašo projekto aprašą, sprendimų žurnalą ir architektūrą jo Docs."],
       ["<strong>Klausimai pagal dokumentus</strong><br/><code>grill-with-docs</code>", "Planavimas", "Išsamiai apklaustų jus, kad prieš koduojant pašalintų dizaino neaiškumus, remiantis esamais dokumentais ir kodo baze."],
       ["<strong>Į specifikaciją</strong><br/><code>to-spec</code>", "Planavimas", "Suderintą diskusiją paverstų glausta, testuojama produkto specifikacija su aiškiomis ribomis ir pavyzdžiais."],
       ["<strong>Į užduotis</strong><br/><code>to-tickets</code>", "Planavimas", "Patvirtintą specifikaciją suskaidytų į mažas, savarankiškai patikrinamas vertikaliojo pjūvio užduotis projekto lentoje."],
@@ -88,7 +89,9 @@
     "title": "Nustatykite numatytuosius kodavimo ir kelių modelių peržiūros modelius",
     "text": [
       "Atverkite <dev>Dev → Modelių nuostatos</dev>, kad pasirinktumėte, kurie modeliai ir pastangų lygiai atlieka planavimą, įgyvendinimą, greitus pataisymus ir nepriklausomas peržiūras jūsų prijungtuose kompiuteriuose.",
-      "Suporuodami vieną modelių šeimą kodo rašymui su kita šeima kritinei peržiūrai, pastebėsite akląsias zonas, kurių vienas modelis nemato. Atnaujinkite nuostatas kaskart, kai jūsų kompiuteriuose atsiranda naujų modelių — arba koreguokite jas tiesiai per MCP."
+      "Suporuodami vieną modelių šeimą kodo rašymui su kita šeima kritinei peržiūrai, pastebėsite akląsias zonas, kurių vienas modelis nemato. Atnaujinkite nuostatas kaskart, kai jūsų kompiuteriuose atsiranda naujų modelių — arba koreguokite jas tiesiai per MCP.",
+      "Pagal numatytuosius nustatymus CTO agentas mažam, lengvai atšaukiamam pakeitimui prašo vieno nepriklausomo peržiūrėtojo. Dviejų, iš skirtingų modelių šeimų, jis prašo, kai pakeitimas liečia prisijungimą, leidimus, atsiskaitymą, slaptus duomenis ar saugomus duomenis arba kai rizika neaiški. Jūsų pačių peržiūros taisyklės visada svarbesnės.",
+      "Peržiūra sustoja po trijų ratų, nebent jūsų projektas nustato kitą ribą. Jei lieka rimta problema, agentas pateikia ją jums su rekomendacija, o ne pradeda naują ratą."
     ]
   },
   "learning": {
@@ -105,7 +108,8 @@
     ],
     "retroTitle": "Atlikite vykdymų pėdsakais grįstas retrospektyvas",
     "retroText": [
-      "Paprašykite CTO agento atlikti inžinerijos retrospektyvą po sprinto, epiko ar sunkios savaitės. Užuot spėliojęs iš atminties, agentas patikrina naujausius užbaigtus ir nepavykusius vykdymus viešuose projekto kanaluose, kad parodytų, kurie įrankiai dažniausiai klydo, kurie vykdymo procesai įstrigo kartodami tą patį sugedusį žingsnį ir ar klaidų dažnis sumažėjo po paskutinės išsaugotos taisyklės."
+      "Paprašykite CTO agento atlikti inžinerijos retrospektyvą po sprinto, epiko ar sunkios savaitės. Užuot spėliojęs iš atminties, agentas patikrina naujausius užbaigtus ir nepavykusius vykdymus viešuose projekto kanaluose, kad parodytų, kurie įrankiai dažniausiai klydo, kurie vykdymo procesai įstrigo kartodami tą patį sugedusį žingsnį ir ar klaidų dažnis sumažėjo po paskutinės išsaugotos taisyklės.",
+      "Jei agentas gali naudoti „T3 Code“ prijungtame „Nessie Computer“, jis perskaito ir tuos programavimo seansus. Kai ta pati klaida pasikartoja, jis pasiūlo nedidelį pakartojamą testą, kuris nepavyksta taip pat, kad matytumėte, ar pataisymas tikrai veikia."
     ]
   },
   "overview": {
@@ -114,7 +118,7 @@
       "Programinės įrangos projektuose skiltyje <strong>Projektas → Apžvalga</strong> rodoma rami, be triukšmo veiklos santrauka. Kai viskas žalia, ekranas nėra apkraunamas nereikalingomis kortelėmis. Jos pasirodo tik tada, kai kažkam reikia jūsų dėmesio ar sprendimo:"
     ],
     "items": [
-      "<strong>Reikia jūsų veiksmų</strong>: pristabdytos arba sugedusios automatizacijos, užduotys, laukiančios neprisijungusio kompiuterio, ir patvirtinimai, laukiantys jūsų sprendimo.",
+      "<strong>Reikia jūsų veiksmų</strong>: pristabdytos ar sugedusios automatizacijos, užduotys, laukiančios neprisijungusio kompiuterio, užduotys, kurios nejuda, ir patvirtinimai, laukiantys jūsų parašo.",
       "<strong>Tiesioginis inžinerijos pulsas</strong>: aktyvios kodavimo sesijos su naudojamu modeliu, peržiūros laukiančios užduotys ir nepavykusios tiesioginio tikrinimo patikros.",
       "<strong>Klientų ir gamybos spaudimas</strong>: atviros Sentry strigčių užduotys ir iš Klientų susietos klientų praneštos problemos.",
       "<strong>Pasikartojančios agento klaidos</strong>: atsinaujinusios inžinerijos taisyklės su vieno paspaudimo veiksmais <strong>Pažymėti kaip laikomąsi</strong> ir <strong>Atšaukti</strong> tiesiai kortelėje.",

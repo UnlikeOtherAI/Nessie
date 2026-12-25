@@ -10,6 +10,7 @@ export * from './executor-daemon-socket.js'
 export * from './executor-session-changes.js'
 export * from './executor-session-alerts.js'
 export * from './executor-session-shares.js'
+export { listExecutorHostSessions } from './executor-session-list.js'
 export * from './executor-session-catalog.js'
 export * from './executor-coding-model-catalog.js'
 export { readExecutorT3Catalog, readExecutorT3CatalogForTool } from './t3-session/catalog.js'
@@ -177,9 +178,9 @@ export {
 export { prepareExecutorAssignmentActor, executorHumanAssignmentWhere } from './executor-private-assignment-authority.js'
 export { executorHumanOrganizationRole } from './executor-human-authority.js'
 export { executorInSelectedTeamWhere } from './executor-team-scope.js'
-export { verifiedDevEnvironmentMachine } from './dev-environment-machine.js'
+export { verifiedDevEnvironmentMachine, verifiedDevEnvironmentMachines } from './dev-environment-machine.js'
 export { hasAssignedDevBuildRoute } from './dev-machine-state.js'
-export { standaloneT3HumanOrigin } from './dev-direct-authority.js'
+export { standaloneT3HumanOrigin, standaloneT3PersonRunWhere } from './dev-direct-authority.js'
 export {
   buildExecutorCatalogueFact,
   listExecutorCatalogueFacts,
@@ -414,6 +415,7 @@ export { agentBuildTicketProjectWhere, buildRepository, buildWakeKey,
   readPublishedBuildHead } from './build-revisions.js'
 export { sampleBuilds } from './build-samples.js'
 export * from './dev-pause.js'
+export { readDevTicketUsage, trackDevUsageThread } from './dev-ticket-usage.js'
 export * from './dev-agent-capacity.js'
 export * from './dev-agent-session.js'
 export { ticketWorkSessionOriginsOf } from './ticket-work-session-origins.js'

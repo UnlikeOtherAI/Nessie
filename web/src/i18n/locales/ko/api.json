@@ -6,7 +6,7 @@
   },
   "baseUrl": {
     "heading": "기본 URL",
-    "origin": "Nessie Cloud는 API를 https://api.nessie.works에서 제공합니다. 플랫폼을 직접 호스팅하는 것은 기업 고객을 위한 것이며, 그 기본 URL은 배포가 API를 제공하는 출처입니다. 운영자가 이를 <code>NESSIE_API_PUBLIC_URL</code>로 설정하며, API가 절대 URL을 직접 만들어야 할 때도 같은 값을 사용합니다. 우리가 운영하는 인스턴스에서는 <code>https://api.nessie.works</code>입니다. <code>pnpm dev</code>로 시작한 개발 인스턴스는 <code>http://localhost:5454</code>에서 응답합니다.",
+    "origin": "Nessie Cloud는 <code>https://api.nessie.works</code>를 사용합니다. 직접 호스팅하는 경우에는 <code>NESSIE_API_PUBLIC_URL</code>에 설정한 API 주소를 사용하세요. <code>pnpm dev</code>의 기본값은 <code>http://localhost:5454</code>입니다.",
     "cors": "관리자 웹 앱은 API와 다른 출처이므로, 브라우저 클라이언트에는 CORS 허용 목록(<code>NESSIE_CORS_ORIGINS</code>)이 적용됩니다. 스크립트나 서버의 요청에는 확인할 출처가 없으므로 영향을 받지 않습니다."
   },
   "auth": {
@@ -16,7 +16,7 @@
     "getting": {
       "heading": "토큰 받기",
       "session": "<code>POST /api/auth/session</code>은 세션을 만듭니다. 액세스 토큰과 호출자의 신원을 응답으로 돌려주며, 갱신 토큰은 별도의 HTTP 전용 쿠키로 설정합니다.",
-      "modes": "호스팅 및 엔터프라이즈 배포에서는 구성된 ID 공급자를 사용하세요. 로컬 모드는 외부 ID 연결이 없는 조직의 로컬 계정에 대해서만 이메일과 비밀번호를 허용합니다."
+      "modes": "클라우드 및 자체 호스팅 배포에서는 구성된 ID 공급자를 사용하세요. 로컬 모드는 외부 ID 연결이 없는 조직의 로컬 계정에 대해서만 이메일과 비밀번호를 허용합니다."
     },
     "sso": {
       "heading": "신원 공급자로 로그인하기",
@@ -43,7 +43,7 @@
   "firstRequest": {
     "title": "API 연결 확인",
     "text": [
-      "토큰을 보내기 전에 공개 상태 엔드포인트를 호출해 API 호스트를 확인하세요. 엔터프라이즈 호스팅에서는 배포의 API 호스트로 바꾸세요."
+      "토큰을 보내기 전에 공개 상태 엔드포인트를 호출해 API 호스트를 확인하세요. 직접 호스팅하는 경우에는 배포의 API 호스트로 바꾸세요."
     ],
     "after": [
       "로그인한 후 세션 bearer 토큰과 함께 <code>GET /api/auth/me</code>를 호출하고 팀 데이터를 읽거나 쓰기 전에 반환된 ID와 팀을 확인하세요. bearer 토큰과 갱신 쿠키는 클라이언트의 비공개 저장소에 보관하세요. MCP를 사용하는 AI 앱이라면 <mcp>MCP 및 연결된 도구</mcp>를 따르세요."

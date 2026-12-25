@@ -1,8 +1,7 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useRef, useState } from 'react'
 import type { AppDetailRecord } from '@nessie/schemas'
 
-import { useAddCustomApp } from '../../../facades/apps/connect-hooks'
-import { toFormErrors, type FormErrors } from '../../../facades/forms/form-errors'
+import { useAddAppForm } from './useAddAppForm'
 import { Dialog } from '../../shared/Dialog'
 import { FormField } from '../../shared/FormField'
 import { Input } from '../../shared/FormControls'
@@ -15,47 +14,15 @@ type CustomAppDialogProps = {
   open: boolean
 }
 
-const EMPTY_ERRORS: FormErrors = { fieldErrors: {}, formError: undefined }
-
 /** Discovers a remote app's requirements before its connection is confirmed. */
 export const CustomAppDialog = ({ onAdded, onClose, open }: CustomAppDialogProps) => {
-  const addCustomApp = useAddCustomApp()
   const [address, setAddress] = useState('')
   const [name, setName] = useState('')
-  const [errors, setErrors] = useState<FormErrors>(EMPTY_ERRORS)
-
-  const close = () => {
-    if (addCustomApp.isPending) return
-    setAddress('')
-    setErrors(EMPTY_ERRORS)
+  const { addCustomApp, close, submit, errors } = useAddAppForm(onAdded, () => {
     setName('')
+    setAddress('')
     onClose()
-  }
-
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    const url = address.trim()
-    if (!url) {
-      setErrors({ fieldErrors: { url: appText('custom.enterAddress') }, formError: undefined })
-      return
-    }
-
-    setErrors(EMPTY_ERRORS)
-    try {
-      const result = await addCustomApp.mutateAsync({
-        name: name.trim() || undefined,
-        url,
-      })
-      close()
-      onAdded(result.app)
-    } catch (caught) {
-      const mapped = toFormErrors(caught)
-      setErrors({
-        fieldErrors: mapped.fieldErrors,
-        formError: mapped.formError ?? appText('custom.addError'),
-      })
-    }
-  }
+  })
 
   /**
    * Opens on the first field rather than on the shell's close cross, which
@@ -75,7 +42,7 @@ export const CustomAppDialog = ({ onAdded, onClose, open }: CustomAppDialogProps
       open={open}
       title={appText('custom.addApp')}
     >
-      <form className="grid gap-4" noValidate onSubmit={submit}>
+      <form className="grid gap-4" noValidate onSubmit={event => { event.preventDefault(); void submit(address, name) }}>
         <FormField error={errors.fieldErrors.url} label={appText('custom.address')}>
           <Input
             autoComplete="url"

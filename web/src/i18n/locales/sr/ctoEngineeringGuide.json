@@ -9,7 +9,7 @@
   "where": {
     "title": "Gde se nalazi svaki deo",
     "items": [
-      "<strong>Agent → Veštine</strong>: uključite ili isključite 13 ugrađenih inženjerskih veština za bilo kog agenta.",
+      "<strong>Agent → Veštine</strong>: uključite ili isključite 14 ugrađenih inženjerskih veština za bilo kog agenta.",
       "<strong>Dokumenti</strong> i <strong>Projekat → Dokumenti</strong>: objavite timske i projektne priručnike <code>development.md</code>.",
       "<strong>Razvoj → Podešavanja modela</strong>: izaberite podrazumevane modele za kodiranje i preglede i nivoe napora za vaš tim.",
       "<strong>Projekat → Pregled</strong>: pratite šta zahteva vašu akciju, aktivni rad na kodu, pritisak korisnika i padova, ponovljene greške agenata i alate koji nedostaju za praćenje kvaliteta.",
@@ -34,7 +34,7 @@
   "skills": {
     "title": "Izaberite inženjerske veštine za svog agenta",
     "text": [
-      "Nessie uključuje 13 ugrađenih inženjerskih veština. Otvorite agenta, idite na <strong>Veštine</strong> i izaberite kako se svaka veština učitava: <strong>Dostupna</strong> (agent je učitava kada zadatak to zahteva), <strong>Uvek</strong> (učitava se pri svakom pokretanju) ili <strong>Isključena</strong> (isključena).",
+      "Nessie uključuje 14 ugrađenih inženjerskih veština. Otvorite agenta, idite na <strong>Veštine</strong> i izaberite kako se svaka veština učitava: <strong>Dostupna</strong> (agent je učitava kada zadatak to zahteva), <strong>Uvek</strong> (učitava se pri svakom pokretanju) ili <strong>Isključena</strong> (isključena).",
       "Za posvećenog CTO ili glavnog inženjerskog agenta postavite <strong>Pregled koda</strong> (<code>code-review</code>) i <strong>Inženjerska retrospektiva</strong> (<code>retro</code>) na <strong>Uvek</strong> ako želite da budu aktivne podrazumevano, a ostale ostavite na <strong>Dostupna</strong> da bi razgovori ostali fokusirani."
     ],
     "headers": {
@@ -47,6 +47,11 @@
         "<strong>CTO onboarding</strong><br/><code>cto-onboarding</code>",
         "Podešavanje",
         "Istraži repozitorijume, table i dokumente projekta, postavi samo pitanja koja nedostaju i napravi ili ažurira timski i projektni priručnik <code>development.md</code>."
+      ],
+      [
+        "<strong>Ispitajte me</strong><br/><code>grill-me</code>",
+        "Planiranje",
+        "Ispituje vas o potpuno novom projektu kroz kartice sa pitanjima, a zatim u njegovim dokumentima zapisuje sažetak projekta, dnevnik odluka i arhitekturu."
       ],
       [
         "<strong>Grill with docs</strong><br/><code>grill-with-docs</code>",
@@ -140,7 +145,9 @@
     "title": "Postavite podrazumevane modele za kodiranje i preglede sa više modela",
     "text": [
       "Otvorite <dev>Razvoj → Podešavanja modela</dev> da biste odredili koji modeli i nivoi napora rade planiranje, implementaciju, brze ispravke i nezavisne preglede na vašim povezanim računarima.",
-      "Uparivanje jedne porodice modela za pisanje koda sa drugom za kritički pregled otkriva slepe tačke koje jedan model propusti. Ažurirajte podešavanja kad god se novi modeli pojave na vašim računarima — ili ih prilagodite direktno iz MCP-a."
+      "Uparivanje jedne porodice modela za pisanje koda sa drugom za kritički pregled otkriva slepe tačke koje jedan model propusti. Ažurirajte podešavanja kad god se novi modeli pojave na vašim računarima — ili ih prilagodite direktno iz MCP-a.",
+      "CTO agent podrazumevano traži jednog nezavisnog recenzenta za malu izmenu koju je lako poništiti. Traži dva, iz različitih porodica modela, kada izmena dotiče prijavu, dozvole, naplatu, tajne ili sačuvane podatke, ili kada rizik nije jasan. Vaša sopstvena pravila pregleda uvek imaju prednost.",
+      "Pregled se zaustavlja posle tri kruga, osim ako vaš projekat ne odredi drugo ograničenje. Ako ostane ozbiljan problem, agent vam ga iznosi s preporukom umesto da započne novi krug."
     ]
   },
   "learning": {
@@ -157,7 +164,8 @@
     ],
     "retroTitle": "Pokrećite retrospektive zasnovane na tragovima",
     "retroText": [
-      "Zamolite CTO agenta da pokrene inženjersku retrospektivu posle sprinta, epika ili teške nedelje. Umesto da nagađa iz sećanja, agent pregleda nedavna završena i neuspešna pokretanja u javnim kanalima projekta da istakne koji su alati najčešće otkazivali, koja su pokretanja zapela u ponavljanju istog koraka i da li je stopa grešaka pala posle vašeg najnovijeg pravila."
+      "Zamolite CTO agenta da pokrene inženjersku retrospektivu posle sprinta, epika ili teške nedelje. Umesto da nagađa iz sećanja, agent pregleda nedavna završena i neuspešna pokretanja u javnim kanalima projekta da istakne koji su alati najčešće otkazivali, koja su pokretanja zapela u ponavljanju istog koraka i da li je stopa grešaka pala posle vašeg najnovijeg pravila.",
+      "Ako agent može da koristi T3 Code na povezanom Nessie Computeru, čita i te sesije programiranja. Kada se ista greška dogodi više puta, predlaže mali ponovljivi test koji pada na isti način, da vidite da li popravka zaista radi."
     ]
   },
   "overview": {
@@ -166,7 +174,7 @@
       "Softverski projekti prikazuju miran operativni rezime bez buke direktno na <strong>Projekat → Pregled</strong>. Kada je sve u redu, ništa suvišno ne zatrpava ekran. Kartice se pojavljuju samo kada nešto zahteva vašu pažnju ili odluku:"
     ],
     "items": [
-      "<strong>Zahteva vašu akciju</strong>: pauzirane ili neispravne automatizacije, zadaci koji čekaju offline računar i odobrenja na čekanju.",
+      "<strong>Zahteva vašu akciju</strong>: pauzirane ili pokvarene automatizacije, zadaci koji čekaju računar koji nije na mreži, zadaci koji su stali i odobrenja na čekanju koja traže vaš potpis.",
       "<strong>Inženjerski puls uživo</strong>: aktivne sesije kodiranja sa modelom koji se koristi, zadaci koji čekaju pregled i neuspešne provere uživo.",
       "<strong>Pritisak korisnika i produkcije</strong>: otvoreni zadaci padova iz Sentry i problemi koje su prijavili korisnici povezani iz Clients.",
       "<strong>Ponovljene greške agenata</strong>: ponovljena pravila sa akcijama jednim klikom <strong>Označi kao održano</strong> i <strong>Povuci</strong> direktno na kartici.",

@@ -27,9 +27,7 @@ const JobLink = ({ href, children }: { href: string | undefined; children: React
 }
 
 /** One viewer-scoped job detail body, reused in the originating chat and Sub-agents. */
-export const OutcomeJobDetails = ({
-  id, showGraph = true, projectedReceipt = false
-}: { id: string; showGraph?: boolean; projectedReceipt?: boolean }) => {
+export function useOutcomeDetails(id: string, showGraph: boolean) {
   const { t } = useTranslation('specialistTeams')
   const query = useOutcomeJob(id)
   const graph = useOutcomeJobGraph(showGraph ? id : null)
@@ -48,6 +46,15 @@ export const OutcomeJobDetails = ({
     : null
   const waitingAccess = job?.accessBlocks.filter((block) =>
     block.status === 'waiting' || block.status === 'ready' || block.status === 'resuming') ?? []
+  return { t, query, graph, finish, save, stop, resume, actionError, setActionError, job, safeGoal, graphHref,
+    originHref, waitingAccess }
+}
+
+export const OutcomeJobDetails = ({
+  id, showGraph = true, projectedReceipt = false
+}: { id: string; showGraph?: boolean; projectedReceipt?: boolean }) => {
+  const { t, query, graph, finish, save, stop, resume, actionError, setActionError, job, safeGoal, graphHref,
+    originHref, waitingAccess } = useOutcomeDetails(id, showGraph)
   return <><QueryState query={query} loadingLabel={t('outcome.loading')} errorLabel={t('outcome.unavailable')}>
       {() => job ? <div className="grid gap-3 text-sm">
         <div className="flex flex-wrap items-start justify-between gap-2">

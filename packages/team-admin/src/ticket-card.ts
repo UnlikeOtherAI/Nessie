@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { buildEntityPath, TaskTypeSummarySchema, type EntityCard } from '@nessie/schemas'
+import { buildEntityPath, TaskTypeSummarySchema, ticketKey, type EntityCard } from '@nessie/schemas'
 
 import { providerName } from './board-source-assignee-writeback.js'
 import { uuidList } from './ticket-search-match.js'
@@ -26,6 +26,8 @@ export type TicketCardRow = {
   updated_at: Date
   project_id: string
   project_name: string
+  project_abbreviation: string
+  number: number | null
   board_name: string | null
   board_is_default: boolean | null
   type_id: string | null
@@ -43,7 +45,7 @@ export type TicketCardRow = {
 export const ticketCardRows = (prisma: Pick<PrismaClient, '$queryRaw'>, where: Prisma.Sql): Promise<TicketCardRow[]> =>
   prisma.$queryRaw<TicketCardRow[]>(Prisma.sql`
     SELECT t.id, t.title, t.purpose, t.detail, t.status::text AS status, t.updated_at, t.project_id,
-           p.name AS project_name, b.name AS board_name, b.is_default AS board_is_default,
+           p.name AS project_name, p.abbreviation AS project_abbreviation, t.number, b.name AS board_name, b.is_default AS board_is_default,
            tt.id AS type_id, tt.name AS type_name, tt.system_name_key::text AS type_system_name_key,
            tt.role::text AS type_role, tt.color AS type_color, tt.icon AS type_icon, tel.external_key,
            bs.provider::text AS provider, t.field_values
@@ -73,10 +75,11 @@ export const ticketCardOf = (row: TicketCardRow): EntityCard<'ticket'> => {
   const board = row.board_name && row.board_is_default === false ? ` · ${row.board_name}` : ''
   // A mirrored ticket says where it comes from, as its card on the board does.
   const source = row.external_key && row.provider ? ` · ${providerName(row.provider)} ${row.external_key}` : ''
+  const key = ticketKey(row.project_abbreviation, row.number)
   return {
     ref: { kind: 'ticket', id: row.id },
     title: (row.title ?? '').slice(0, TITLE_MAX),
-    context: `${row.project_name}${board}${source}`.slice(0, TITLE_MAX),
+    context: `${key ? `${key} · ` : ''}${row.project_name}${board}${source}`.slice(0, TITLE_MAX),
     state: row.status,
     updatedAt: row.updated_at.toISOString(),
     destination: buildEntityPath('ticket', { id: row.id, projectId: row.project_id }),

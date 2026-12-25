@@ -48,7 +48,7 @@ type AgentAvailableToolsProps = {
   editable?: boolean
 }
 
-const useAgentAccessCatalog = (agent: AgentRecord, admin: boolean) => {
+export const useAgentAccessCatalog = (agent: AgentRecord, admin: boolean) => {
   const catalog = useDesignerToolCatalog(admin, admin)
   const { t: recruits } = useTranslation('recruits')
   const advertising = agent.recruitKey === 'advertising-agent'
@@ -65,7 +65,7 @@ const useAgentAccessCatalog = (agent: AgentRecord, admin: boolean) => {
   }, [advertising, catalog, recruits])
 }
 
-const AgentToolsEditor = ({ agent }: { agent: AgentRecord }) => {
+export function useAgentToolsEditor(agent: AgentRecord) {
   const { t } = useTranslation('agents')
   const isOrganizationAdmin = useIsOrganizationAdmin()
   // Owners and admins see the protected rows too: they are the ones who grant
@@ -155,6 +155,13 @@ const AgentToolsEditor = ({ agent }: { agent: AgentRecord }) => {
   )
   const proposedCount = Object.keys(proposed).length
 
+  return { t, isOrganizationAdmin, proposedCount, setProposed, applyProposed, access, pickerGroups,
+    press, toolCatalog, deepCrm, proposed }
+}
+
+const AgentToolsEditor = ({ agent }: { agent: AgentRecord }) => {
+  const { t, isOrganizationAdmin, proposedCount, setProposed, applyProposed, access, pickerGroups,
+    press, toolCatalog, deepCrm, proposed } = useAgentToolsEditor(agent)
   return (
     <div className="grid gap-4">
       {!isOrganizationAdmin ? (

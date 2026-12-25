@@ -56,7 +56,6 @@
   "start": {
     "title": "Délután alatt elindulhat",
     "steps": [
-      "Nyissa meg a <strong>Clients</strong>-et, és nyomja meg a <strong>Próbálja ki a Clients-et ingyen egy hónapig</strong> gombot.",
       "Az <strong>Admin</strong> › <strong>Clients</strong> › <strong>Csatornák</strong> alatt adjon hozzá egy <channels>weboldali csevegést vagy a Facebook-oldalát</channels>.",
       "Helyezzen egy ügynököt a csatornára, és válassza a <strong>Jóváhagyásra váró piszkozatok</strong> lehetőséget, hogy minden választ lássa, mielőtt elmegy.",
       "<crm>Importálja a kapcsolatait</crm> egy spreadsheetből, és tegye a törzsvásárlóit egy listába.",

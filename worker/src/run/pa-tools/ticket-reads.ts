@@ -1,4 +1,4 @@
-import { getProjectTask, listProjectTasks } from '@nessie/team-admin'
+import { getProjectTask, listProjectTasks, readStalledTickets, ticketStallSentence } from '@nessie/team-admin'
 import { z } from 'zod'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { supportTicketEvidence } from '../execute/support-triage-scope.js'
@@ -7,6 +7,7 @@ import {
   canTicketMemberReadRunDerived, IdSchema, TicketStatusSchema, projectFor,
   projectTicketFor, recordProjectRead, result, ticketProjectIdFor,
 } from './ticket-context.js'
+import { ticketDependencyLines } from './ticket-dependencies.js'
 import { ticketLineFor, ticketLinesFor } from './ticket-display.js'
 import { linkedDocumentLines } from './ticket-document-link.js'
 import { ticketEpicLines, ticketTypeLine } from './ticket-hierarchy-lines.js'
@@ -18,6 +19,7 @@ import { resolveTicketMember } from './ticket-member.js'
 const ListInput = z.object({
   projectId: IdSchema.optional(),
   status: TicketStatusSchema.optional(),
+  needsAttention: z.boolean().optional(),
   present: z.boolean().optional(),
 })
 
@@ -32,9 +34,23 @@ export const runTicketListTool = async (
   const privateWork = await privateTicketAuthorityFor(context)
   const ownTicket = privateWork
     ? await getProjectTask(context.prisma, privateWork.taskId, member.organizationId) : null
-  const tickets = privateWork
+  // Which tickets In progress are not moving, as the platform reads it: the same check Overview shows.
+  const stalls = args.needsAttention
+    ? new Map((await readStalledTickets(context.prisma, {
+        organizationId: member.organizationId, projectId: args.projectId,
+        ...(privateWork ? { taskIds: [privateWork.taskId] } : {}),
+      })).map((stall) => [stall.taskId, stall]))
+    : null
+  const listed = privateWork
     ? (ownTicket && (!args.status || ownTicket.status === args.status) ? [ownTicket] : [])
-    : await listProjectTasks(context.prisma, member.organizationId, { projectId: args.projectId, status: args.status })
+    : await listProjectTasks(context.prisma, member.organizationId, {
+        projectId: args.projectId, status: args.status, ...(stalls ? { ids: [...stalls.keys()] } : {}),
+      })
+  // Longest standing first, the order the check returns.
+  const order = stalls ? [...stalls.keys()] : []
+  const tickets = stalls
+    ? listed.filter((ticket) => stalls.has(ticket.id)).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
+    : listed
   const readableTickets = await Promise.all(tickets.map(async (ticket) => ({
     readable: await canTicketMemberReadRunDerived(context, member, ticket.runId ?? null),
     ticket,
@@ -43,9 +59,13 @@ export const runTicketListTool = async (
   const visibleTickets = readableTickets
     .filter(({ readable }) => readable)
     .map(({ ticket }) => ticket)
+  const lines = await ticketLinesFor(context, member, visibleTickets)
   const output = visibleTickets.length
-    ? `Tickets (${visibleTickets.length})\n${(await ticketLinesFor(context, member, visibleTickets)).join('\n')}`
-    : 'No tickets in this project.'
+    ? `Tickets (${visibleTickets.length})\n${lines.map((line, index) => {
+        const stall = stalls?.get(visibleTickets[index]!.id)
+        return stall ? `${line} — not moving: ${ticketStallSentence(stall)}` : line
+      }).join('\n')}`
+    : stalls ? 'Every ticket In progress in this project is moving.' : 'No tickets in this project.'
   // Presenting is a second, visible act: the model reads the same list either
   // way, and a card appears only because it asked for one.
   const presented = args.present && visibleTickets.length
@@ -77,6 +97,7 @@ export const runTicketReadTool = async (
       // A type is its board's, like a label: ticket_board_read lists that board's.
       ticketTypeLine(ticket),
       ...(await ticketEpicLines(context, member, ticket)),
+      ...(await ticketDependencyLines(context, member, ticket)),
       link
         ? `Origin: mirrored from ${link.provider} (${link.externalKey}), `
           + `${link.writeMode === 'read_write' ? 'changes here reach it' : 'read-only here'}`

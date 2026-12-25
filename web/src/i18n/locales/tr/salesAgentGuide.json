@@ -165,8 +165,9 @@
       "İsterseniz sözcükleri düzenleyin, sonra gönderin, zamanlayın ya da o kanalı yanıtlayan kişiye bırakın."
     ],
     "after": [
+      "Nessie kayıtlarına göre alıcılardan biri ekibin tüm bültenlerinden çıkmışsa veya adresi kalıcı olarak geçersizse gönderim durur.",
       "Sözler yanlış mı? Bir notla <strong>Ajana geri gönder…</strong>. Ajan bunu <strong>Read The Outbox</strong> ile okur ve <strong>Yeniden yazıldı</strong> işaretli bir yeniden yazım döndürür.",
-      "Evidence wrong, such as wrong row veya wrong company? A rewrite changes subject, metin ve reason. To replace evidence, press <strong>Skip</strong> ve ask ajan for bir replacement içinde bir yeni istek. Ask it içiçinde ad eski mesaj içinde its reason. The eski istek already holds that address, ve eski draft stays under <strong>Skipped</strong>.",
+      "Evidence wrong, such as wrong row veya wrong company? A rewrite changes subject, metin ve reason. To replace evidence, press <strong>Gönderme</strong> ve ask ajan for bir replacement içinde bir yeni istek. Ask it içiçinde ad eski mesaj içinde its reason. The eski istek already holds that address, ve eski draft stays under <strong>Gönderilmeyecek</strong>.",
       "Ne zaman customer replies, open their konuşma içinde <strong>Clients</strong> içiçinde <followUp>prepare sizin follow-up içinde Outbox</followUp>."
     ],
     "figure": {

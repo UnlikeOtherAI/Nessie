@@ -9,7 +9,7 @@
   "where": {
     "title": "Di mana setiap bagian berada",
     "items": [
-      "<strong>Agen → Keterampilan</strong>: aktifkan atau nonaktifkan 13 keterampilan rekayasa bawaan untuk agen mana pun.",
+      "<strong>Agen → Keterampilan</strong>: aktifkan atau nonaktifkan 14 keterampilan rekayasa bawaan untuk agen mana pun.",
       "<strong>Dokumen</strong> dan <strong>Proyek → Dokumen</strong>: terbitkan buku panduan rekayasa <code>development.md</code> tingkat tim dan khusus proyek.",
       "<strong>Dev → Preferensi model</strong>: pilih model pengkodean dan tinjauan default beserta tingkat upaya untuk tim Anda.",
       "<strong>Proyek → Ringkasan</strong>: pantau hal yang memerlukan tindakan Anda, pekerjaan pengkodean aktif, tekanan pelanggan dan crash, kesalahan agen yang berulang, serta alat pelacakan yang belum terhubung.",
@@ -34,7 +34,7 @@
   "skills": {
     "title": "Pilih keterampilan rekayasa untuk agen Anda",
     "text": [
-      "Nessie menyertakan 13 keterampilan rekayasa bawaan. Buka sebuah agen, masuk ke <strong>Keterampilan</strong>, dan pilih cara setiap keterampilan dimuat: <strong>Tersedia</strong> (agen memuatnya kapan pun tugas membutuhkannya), <strong>Selalu</strong> (dimuat di setiap proses), atau <strong>Dikecualikan</strong> (dimatikan).",
+      "Nessie menyertakan 14 keterampilan rekayasa bawaan. Buka sebuah agen, masuk ke <strong>Keterampilan</strong>, dan pilih cara setiap keterampilan dimuat: <strong>Tersedia</strong> (agen memuatnya kapan pun tugas membutuhkannya), <strong>Selalu</strong> (dimuat di setiap proses), atau <strong>Dikecualikan</strong> (dimatikan).",
       "Untuk agen CTO atau rekayasa utama khusus, atur <strong>Tinjauan kode</strong> (<code>code-review</code>) dan <strong>Retrospektif rekayasa</strong> (<code>retro</code>) ke <strong>Selalu</strong> jika Anda ingin keduanya aktif secara default, dan biarkan sisanya <strong>Tersedia</strong> agar percakapan tetap terfokus."
     ],
     "headers": {
@@ -44,6 +44,7 @@
     },
     "rows": [
       ["<strong>Pengenalan CTO</strong><br/><code>cto-onboarding</code>", "Penyiapan", "Menjelajahi repositori, papan, dan dokumen proyek, hanya menanyakan hal yang belum jelas, lalu menyusun atau memperbarui buku panduan <code>development.md</code> tim dan proyek Anda."],
+      ["<strong>Hujani saya dengan pertanyaan</strong><br/><code>grill-me</code>", "Perencanaan", "Mewawancarai Anda tentang proyek baru secara menyeluruh lewat kartu pertanyaan, lalu menuliskan ringkasan proyek, catatan keputusan, dan arsitektur di Dokumennya."],
       ["<strong>Tanya mendalam dengan dokumen</strong><br/><code>grill-with-docs</code>", "Perencanaan", "Mewawancarai Anda secara menyeluruh untuk menyelesaikan ambiguitas desain sebelum pengkodean, berdasarkan dokumen dan basis kode yang ada."],
       ["<strong>Ke spesifikasi</strong><br/><code>to-spec</code>", "Perencanaan", "Mengubah diskusi yang sudah selaras menjadi spesifikasi produk yang ringkas dan dapat diuji dengan batasan serta contoh yang jelas."],
       ["<strong>Ke tiket</strong><br/><code>to-tickets</code>", "Perencanaan", "Memecah spesifikasi yang disetujui menjadi tiket irisan vertikal kecil yang dapat diverifikasi secara mandiri di papan proyek."],
@@ -88,7 +89,9 @@
     "title": "Atur default pengkodean dan tinjauan multi-model",
     "text": [
       "Buka <dev>Dev → Preferensi model</dev> untuk menentukan model dan tingkat upaya mana yang menangani perencanaan, implementasi, perbaikan cepat, dan tinjauan independen di seluruh komputer yang terhubung.",
-      "Memasangkan satu keluarga model untuk menulis kode dengan keluarga model lain untuk tinjauan adversarial membantu menangkap titik buta yang terlewat oleh satu model saja. Perbarui preferensi kapan pun model baru muncul di komputer Anda — atau sesuaikan langsung melalui MCP."
+      "Memasangkan satu keluarga model untuk menulis kode dengan keluarga model lain untuk tinjauan adversarial membantu menangkap titik buta yang terlewat oleh satu model saja. Perbarui preferensi kapan pun model baru muncul di komputer Anda — atau sesuaikan langsung melalui MCP.",
+      "Secara default, agen CTO meminta satu peninjau independen untuk perubahan kecil yang mudah dibatalkan. Agen meminta dua, dari keluarga model yang berbeda, saat perubahan menyentuh proses masuk, izin, penagihan, rahasia, atau data tersimpan, atau saat risikonya tidak jelas. Aturan tinjauan Anda sendiri selalu didahulukan.",
+      "Tinjauan berhenti setelah tiga putaran, kecuali proyek Anda menetapkan batas lain. Jika masih ada masalah serius, agen membawanya kepada Anda beserta rekomendasi, bukan memulai putaran baru."
     ]
   },
   "learning": {
@@ -105,7 +108,8 @@
     ],
     "retroTitle": "Jalankan retrospektif berbasis jejak",
     "retroText": [
-      "Minta agen CTO Anda menjalankan retrospektif rekayasa setelah sprint, epic, atau minggu yang berat. Alih-alih menebak dari ingatan, agen memeriksa proses selesai dan gagal terbaru di saluran publik proyek untuk menyoroti alat mana yang paling sering gagal, proses mana yang terjebak mencoba ulang langkah rusak yang sama, dan apakah tingkat kesalahan menurun setelah aturan tersimpan terbaru Anda."
+      "Minta agen CTO Anda menjalankan retrospektif rekayasa setelah sprint, epic, atau minggu yang berat. Alih-alih menebak dari ingatan, agen memeriksa proses selesai dan gagal terbaru di saluran publik proyek untuk menyoroti alat mana yang paling sering gagal, proses mana yang terjebak mencoba ulang langkah rusak yang sama, dan apakah tingkat kesalahan menurun setelah aturan tersimpan terbaru Anda.",
+      "Jika agen dapat memakai T3 Code di Nessie Computer yang terhubung, agen juga membaca sesi pengodean itu. Saat kegagalan yang sama terjadi lebih dari sekali, agen menyarankan tes kecil yang bisa diulang dan gagal dengan cara yang sama, sehingga Anda bisa melihat apakah perbaikan benar-benar berhasil."
     ]
   },
   "overview": {
@@ -114,7 +118,7 @@
       "Proyek perangkat lunak menampilkan ringkasan operasional yang tenang dan bebas kebisingan langsung di <strong>Proyek → Ringkasan</strong>. Saat semuanya hijau, tidak ada tambahan yang memenuhi layar. Kartu hanya muncul saat sesuatu memerlukan perhatian atau keputusan Anda:"
     ],
     "items": [
-      "<strong>Memerlukan tindakan Anda</strong>: otomatisasi yang dijeda atau rusak, tiket yang menunggu komputer offline, dan persetujuan tertunda yang menunggu keputusan Anda.",
+      "<strong>Memerlukan tindakan Anda</strong>: otomatisasi yang dijeda atau rusak, tiket yang menunggu komputer offline, tiket yang berhenti bergerak, dan persetujuan tertunda yang menunggu keputusan Anda.",
       "<strong>Denyut rekayasa langsung</strong>: sesi pengkodean aktif dengan model yang digunakan, tiket yang menunggu tinjauan, dan pemeriksaan verifikasi langsung yang gagal.",
       "<strong>Tekanan pelanggan dan produksi</strong>: tiket crash Sentry yang terbuka dan masalah yang dilaporkan pelanggan yang ditautkan dari Klien.",
       "<strong>Kesalahan agen berulang</strong>: aturan rekayasa yang mengalami regresi dengan tindakan sekali klik <strong>Tandai dipatuhi</strong> dan <strong>Pensiunkan</strong> langsung di kartu.",

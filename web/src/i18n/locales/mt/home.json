@@ -200,7 +200,7 @@
       },
       "host": {
         "title": "Mexxih fejn għandha tgħix id-dejta tiegħek.",
-        "text": "Il-klijenti enterprise jistgħu jmexxu l-pjattaforma Nessie fuq l-infrastruttura tal-organizzazzjoni tagħhom, stabbilita u appoġġjata mit-tim tagħna. Installa Nessie Computer biex tqabbad il-magna tiegħek."
+        "text": "Agħżel Nessie Cloud jew ħaddem il-pjattaforma sħiħa fuq is-servers tiegħek stess."
       }
     },
     "panel": {
@@ -258,14 +258,14 @@
           "files": "Fajls · il-bucket tal-ħażna tiegħek",
           "models": "Mudelli · il-kontijiet tal-AI tiegħek"
         },
-        "free": "Stabbilit u appoġġjat mit-tim ta’ Nessie"
+        "free": "Il-funzjonijiet kollha, utenti u aġenti bla limitu"
       }
     }
   },
   "pricing": {
     "kicker": "Prezzijiet",
-    "title": "Prezzijiet sempliċi li jikbru mat-tim tiegħek.",
-    "text": "Ħallas għal kull persuna u għall-ħażna li tuża. L-impjegati tal-AI ma jieħdu l-ebda siġġu — jistgħu jużaw il-kontijiet tal-AI tiegħek jew krediti ta’ Nessie.",
+    "title": "Agħżel fejn tħaddem Nessie.",
+    "text": "Nessie Cloud inħaddmuh aħna għalik. Meta tospita int stess, int tieħu ħsieb is-servers, l-aġġornamenti u l-backups tiegħek.",
     "plan": {
       "name": "Nessie Cloud",
       "price": {
@@ -284,11 +284,6 @@
         "Approvazzjonijiet, traċċa tal-awditu u reġistru tal-ispiża"
       ],
       "cta": "Itlob stedina"
-    },
-    "selfHost": {
-      "title": "Hosting għall-klijenti enterprise",
-      "text": "Il-klijenti enterprise jistgħu jmexxu l-pjattaforma Nessie fuq l-infrastruttura tagħhom stess, u aħna nistabbilixxuha u nappoġġjawha magħhom. Ikteb lil <email/> biex tirranġa. Biex tqabbad il-magna tiegħek, installa Nessie Computer.",
-      "cta": "Ikkuntattjana dwar hosting enterprise"
     },
     "byo": {
       "title": "Ġib il-kontijiet tal-AI tiegħek",
@@ -310,7 +305,7 @@
       },
       {
         "value": "L-għażla tiegħek",
-        "label": "ta’ infrastruttura għall-hosting enterprise"
+        "label": "tal-fornitur tal-hosting"
       }
     ]
   },
@@ -370,7 +365,7 @@
       "data": {
         "label": "dejta",
         "value": "Magħmul fl-UE",
-        "detail": "Hosting enterprise fuq l-infrastruttura tiegħek"
+        "detail": "Ospita Nessie fuq l-infrastruttura tiegħek"
       }
     }
   },

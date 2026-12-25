@@ -20,7 +20,9 @@
     "items": [
       "Sandučić tima s kojeg šaljete, povezan pod <strong>Administracija</strong> › <strong>Adrese e-pošte</strong>. Odgovori se vraćaju na njega.",
       "Popis kontakata u odabranom timu. Pogledajte <lists>Kontakti i CRM</lists>. Prije zakazivanja kampanje provjerite možete li čitati primatelje i slati iz sandučića.",
-      "Vaša poštanska adresa pod <strong>Newsletter</strong> › <strong>Postavke</strong> › <strong>Slanje</strong>. Ispisuje se u podnožju svake e-poruke."
+      "Vaša poštanska adresa pod <strong>Newsletter</strong> › <strong>Postavke</strong> › <strong>Slanje</strong>. Ispisuje se u podnožju svake e-poruke.",
+      "Adresama pošiljatelja možete upravljati i izravno iz postavki biltena.",
+      "Ako nema dostupnog pošiljatelja, povežite poštanski sandučić iz skice ili obrasca za prijavu."
     ]
   },
   "designs": {
@@ -46,7 +48,7 @@
   "designPreview": {
     "title": "Odaberite boje i fontove",
     "text": [
-      "Otvoreni dizajn prikazuje parove fontova u retku iznad e-poruke, a sheme boja kao stupac točkica s desne strane. Pritisnite jednu da vidite promjenu e-poruke. <strong>Slike</strong> mijenjaju djelatnost, a na širokom zaslonu <strong>Računalo</strong> i <strong>Telefon</strong> prikazuju e-poruku u jednoj ili drugoj širini. <strong>Svi dizajni</strong> vraća na popis."
+      "Otvoreni dizajn prikazuje parove fontova u retku iznad e-poruke, a sheme boja kao stupac točkica s desne strane. Pritisnite jednu da vidite promjenu e-poruke. <strong>Slike</strong> mijenjaju djelatnost, a na širokom zaslonu <strong>Računalo</strong> i <strong>Telefon</strong> prikazuju e-poruku u jednoj ili drugoj širini. <strong>Svi dizajni</strong> vraća na popis. U aplikacijama za iPhone, iPad i Android umjesto toga birajte s popisa <strong>Boje</strong> i <strong>Fontovi</strong> iznad e-poruke."
     ],
     "figure": {
       "alt": "Newsletter dizajn otvoren na veliko, četiri parova fontova iznad njega, šest točkica boja na desnom rubu i gumb Koristi ovaj dizajn.",
@@ -90,7 +92,12 @@
   "blocks": {
     "title": "Blokovi",
     "text": [
-      "Uređivač ima 31 blok u šest skupina. Povucite jedan u e-poruku ili ga pritisnite da se doda nakon odabranog bloka. Odaberite blok u e-poruci da promijenite njegove riječi i postavke."
+      "Uređivač ima 31 blok u šest skupina. Povucite jedan u e-poruku ili ga pritisnite da se doda nakon odabranog bloka. Odaberite blok u e-poruci da promijenite njegove riječi i postavke.",
+      "U tekstnom bloku označite riječi pa ih oblikujte ili dodajte poveznicu putem alatne trake.",
+      "U pregledniku na telefonu povucite pretpregled za računalo ustranu da biste vidjeli cijelu širinu e-poruke. U aplikacijama za iPhone, iPad i Android <strong>Računalo</strong> prikazuje cijelu širinu, smanjenu da stane na zaslon.",
+      "U aplikacijama za iPhone, iPad i Android uređujete izravno na e-poruci. Dodirnite blok da ga odaberete i pišite u naslove, tekst i gumbe ondje gdje se nalaze. Plus iznad ili ispod odabranog bloka dodaje novi blok na to mjesto. Zadržite blok i povucite ga da ga premjestite ili upotrijebite traku na dnu zaslona: <strong>Poništi</strong>, <strong>Ponovi</strong>, <strong>Pomakni gore</strong>, <strong>Pomakni dolje</strong> i <strong>Uredi</strong> za postavke bloka. Izbornik na traci duplicira ili uklanja blok te ga premješta u karticu, stupce ili traku pokraj njega. <strong>Struktura</strong> navodi sve blokove, a dodirom na blok otvaraju se njegove postavke.",
+      "Ako je netko drugi uredio skicu, učitajte noviju verziju. Potvrdite samo ako želite odbaciti nespremljene promjene.",
+      "Ako vaš tim još nije odabrao mapu za slike, otvorite postavke biltena iz uređivača i odaberite mapu."
     ],
     "terms": [
       {
@@ -150,7 +157,9 @@
     "title": "Pogledajte kako je kampanja prošla",
     "text": [
       "Otvorite poslanu kampanju. <strong>Pregled</strong> prikazuje koliko ih je otvorilo, kliknulo, odjavilo se i vratilo se, svaki u odnosu na vaš prosjek, prvih 24 sata, koje su poveznice kliknute i zašto su ljudi otišli. <strong>Primatelji</strong> popisuju svaku osobu i što je učinila, a <strong>Prikaži</strong> to sužava na, primjerice, sve koji nisu otvorili.",
-      "<strong>Ponovno pošalji…</strong> šalje kampanju ponovno osobama koje su se od tada pridružile popisu ili onima koji je nisu otvorili. <strong>Newsletter</strong> › <strong>Učinak</strong> uspoređuje sve vaše kampanje za razdoblje koje odaberete."
+      "<strong>Ponovno pošalji…</strong> šalje kampanju ponovno osobama koje su se od tada pridružile popisu ili onima koji je nisu otvorili. <strong>Newsletter</strong> › <strong>Učinak</strong> uspoređuje sve vaše kampanje za razdoblje koje odaberete.",
+      "Proširite redak primatelja da biste provjerili pojedinosti o isporuci ili otvorili zapis kontakta.",
+      "Otvorite zakazanu kampanju da biste provjerili primatelje i poslali sebi probnu poruku. Iz izvornog izvješća otvorite ponovno slanje da biste vidjeli tko nastavlja komunikaciju."
     ],
     "figure": {
       "alt": "Izvještaj poslane kampanje, s pločicama za otvorene, kliknute, odjavljene i vraćene poruke te grafikonom prvih 24 sata.",
@@ -172,7 +181,8 @@
       "Pod <strong>Dodaj na svoju web-stranicu</strong> pritisnite <strong>Kopiraj kôd</strong> i zalijepite ga na svoju web-stranicu ili podijelite <strong>Poveznica na obrazac</strong> koju Nessie čuva na svom poslužitelju."
     ],
     "after": [
-      "Svaka prijava potvrđuje se e-poštom prije nego što se računa, pa nitko ne može biti dodan tako da netko drugi upiše njegovu adresu. Kartica <strong>Prijave</strong> prikazuje svaku, označava jednokratne ili sumnjive prijave i može ponovno poslati potvrdu."
+      "Svaka prijava potvrđuje se e-poštom prije nego što se računa, pa nitko ne može biti dodan tako da netko drugi upiše njegovu adresu. Kartica <strong>Prijave</strong> prikazuje svaku, označava jednokratne ili sumnjive prijave i može ponovno poslati potvrdu.",
+      "Proširite blokiranu prijavu da biste vidjeli razlog blokiranja."
     ]
   },
   "subscriberAlerts": {

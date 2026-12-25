@@ -138,7 +138,7 @@
         "Kaavoja ei ole, eikä rivien välillä ole linkkejä eri tietotaulujen välillä. Ainoa hakutoiminto tietotaulujen välillä on suodatin <strong>on toisen tietotaulun sarakkeessa</strong>.",
         "”Tällä viikolla”, ”viime kuussa” ja ”viimeisen 30 päivän aikana” lasketaan UTC-ajassa.",
         "Docsista tuotua spreadsheetiä luetaan viimeksi tallennetussa versiossa.",
-        "Tietotaulu toimii puhelimella luettelona: hae, avaa rivi muokataksesi sen kenttiä, tai valitse <strong>Näytä taulukkona</strong> koko ruudukkoa varten.",
+        "Sovelluksissa iPad tai Android-tabletti näyttää taulukon ruudukkona, jota voit muokata, johon voit liittää ja jossa voit säätää sarakeleveyksiä. Puhelimessa taulukko on korttiluettelo: avaa kortti muokataksesi sen kenttiä tai valitse taulukon valikosta <strong>Näytä taulukkona</strong> nähdäksesi ruudukon.",
         "Jos Nessien ylläpitäjä kytkee Tietotaulut pois, Tietotaulut-osio katoaa, samoin agenttien ja yhdistettyjen tekoälyohjelmien tietotaulutyökalut."
       ]
     }

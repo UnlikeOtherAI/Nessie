@@ -3,15 +3,19 @@ import {
   OutboxItemRevisionSchema,
   OutboxItemScheduleSchema,
   OutboxItemSchema,
+  OutboxItemSeenResultSchema,
   OutboxItemSendBackSchema,
   OutboxItemSendSchema,
   OutboxItemUpdateSchema,
   OutboxListQuerySchema,
   OutboxRequestSchema,
+  OutboxSendAllInputSchema,
+  OutboxSendAllResultSchema,
   OutboxSummarySchema,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 import {
+  markOutboxItemSeen,
   outboxRequestView,
   outboxSummary,
   restoreOutboxItem,
@@ -30,7 +34,8 @@ import { registerOutboxHistory } from './outbox-history.js'
 
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { resolveCommsConversationScope } from '../../services/comms/conversation-query.js'
-import { readOutboxItem, readOutboxItems, scheduleOutboxItemSend, sendOutboxItemNow } from '../../services/comms/outbox.js'
+import { readOutboxItem, readOutboxItems, scheduleOutboxItemSend, sendAllOutboxItems, sendOutboxItemNow } from '../../services/comms/outbox.js'
+import { publishOutboxChange, publishOutboxSeen } from '../../services/comms/outbox-realtime.js'
 import { emailMediaPersonForRequest } from '../../services/email-media.js'
 import { sendOutboxItemBack } from '../../services/comms/outbox-send-back.js'
 import { listOutboxEmailSenders } from '@nessie/team-admin'
@@ -141,7 +146,37 @@ export const registerCommsOutboxRoutes = (app: FastifyInstance, deps: RouteDeps,
     if (!actor || !params || !body || !scope) return reply
     try {
       await deps.prisma.$transaction((tx) => updateOutboxItemMessage(tx, scope, params.id, body))
-      return createApiResponse(OutboxItemSchema.parse(await readOutboxItem(deps, actor, scope, params.id)))
+      const updated = OutboxItemSchema.parse(await readOutboxItem(deps, actor, scope, params.id))
+      await publishOutboxChange(deps.realtimeHub, scope, { itemId: params.id, action: 'changed' })
+      return createApiResponse(updated)
+    } catch (error) { return fail(reply, error) }
+  })
+
+  app.post(`${ROOT}/items/:id/seen`, async (request, reply) => {
+    const actor = mutatorFor(request, reply, { emptyBody: true })
+    const params = actor && parseInput(IdParams, request.params, reply, 'params')
+    const scope = actor && params && await scopeFor(actor, reply)
+    if (!actor || !params || !scope) return reply
+    try {
+      const result = OutboxItemSeenResultSchema.parse(await markOutboxItemSeen(deps.prisma, scope, params.id))
+      await publishOutboxSeen(deps.realtimeHub, scope, params.id)
+      return createApiResponse(result)
+    } catch (error) { return fail(reply, error) }
+  })
+
+  app.post(`${ROOT}/send-all`, async (request, reply) => {
+    const actor = mutatorFor(request, reply)
+    const body = actor && parseInput(OutboxSendAllInputSchema, request.body, reply)
+    const scope = actor && body && await scopeFor(actor, reply)
+    if (!actor || !body || !scope) return reply
+    try {
+      const result = OutboxSendAllResultSchema.parse(
+        await sendAllOutboxItems(outboxDeps, actor, scope, body, emailMediaPersonForRequest(actor)),
+      )
+      if (result.queued > 0) {
+        await publishOutboxChange(deps.realtimeHub, scope, { action: 'send_all' })
+      }
+      return createApiResponse(result)
     } catch (error) { return fail(reply, error) }
   })
 
@@ -152,8 +187,10 @@ export const registerCommsOutboxRoutes = (app: FastifyInstance, deps: RouteDeps,
     const scope = actor && body && await scopeFor(actor, reply)
     if (!actor || !params || !body || !scope) return reply
     try {
-      return createApiResponse(OutboxItemSchema.parse(await sendOutboxItemNow(outboxDeps, actor, scope, params.id,
-        body, emailMediaPersonForRequest(actor))))
+      const sent = OutboxItemSchema.parse(await sendOutboxItemNow(outboxDeps, actor, scope, params.id,
+        body, emailMediaPersonForRequest(actor)))
+      await publishOutboxChange(deps.realtimeHub, scope, { itemId: params.id, action: 'sent' })
+      return createApiResponse(sent)
     } catch (error) { return fail(reply, error) }
   })
 
@@ -164,8 +201,10 @@ export const registerCommsOutboxRoutes = (app: FastifyInstance, deps: RouteDeps,
     const scope = actor && body && await scopeFor(actor, reply)
     if (!actor || !params || !body || !scope) return reply
     try {
-      return createApiResponse(OutboxItemSchema.parse(await scheduleOutboxItemSend(outboxDeps, actor, scope,
-        params.id, body, undefined, emailMediaPersonForRequest(actor))))
+      const scheduled = OutboxItemSchema.parse(await scheduleOutboxItemSend(outboxDeps, actor, scope,
+        params.id, body, undefined, emailMediaPersonForRequest(actor)))
+      await publishOutboxChange(deps.realtimeHub, scope, { itemId: params.id, action: 'scheduled' })
+      return createApiResponse(scheduled)
     } catch (error) { return fail(reply, error) }
   })
 
@@ -176,8 +215,10 @@ export const registerCommsOutboxRoutes = (app: FastifyInstance, deps: RouteDeps,
     const scope = actor && body && await scopeFor(actor, reply)
     if (!actor || !params || !body || !scope) return reply
     try {
-      return createApiResponse(OutboxItemSchema.parse(await sendOutboxItemBack(outboxDeps, actor, scope, params.id,
-        body)))
+      const sentBack = OutboxItemSchema.parse(await sendOutboxItemBack(outboxDeps, actor, scope, params.id,
+        body))
+      await publishOutboxChange(deps.realtimeHub, scope, { itemId: params.id, action: 'with_agent' })
+      return createApiResponse(sentBack)
     } catch (error) { return fail(reply, error) }
   })
 
@@ -195,7 +236,12 @@ export const registerCommsOutboxRoutes = (app: FastifyInstance, deps: RouteDeps,
       if (!actor || !params || !body || !scope) return reply
       try {
         await deps.prisma.$transaction((tx) => answer(tx, scope, params.id, body.expectedRevision))
-        return createApiResponse(OutboxItemSchema.parse(await readOutboxItem(deps, actor, scope, params.id)))
+        const updated = OutboxItemSchema.parse(await readOutboxItem(deps, actor, scope, params.id))
+        await publishOutboxChange(deps.realtimeHub, scope, {
+          itemId: params.id,
+          action: action === 'skip' ? 'skipped' : 'changed',
+        })
+        return createApiResponse(updated)
       } catch (error) { return fail(reply, error) }
     })
   }

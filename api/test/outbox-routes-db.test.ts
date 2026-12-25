@@ -81,8 +81,8 @@ const world = async (t: test.TestContext) => {
       now: new Date(), organizationId: seed.organizationId, request: { title: 'Pubs within ten miles' },
       requestedByUserId: seed.manager.id, runId: null, teamId: seed.teamA, threadId }))
   const get = (url: string) => app.inject({ method: 'GET', url })
-  const send = (method: 'PATCH' | 'POST', url: string, payload: object) => app.inject({ method, url,
-    headers: { origin: ORIGIN }, payload })
+  const send = (method: 'PATCH' | 'POST', url: string, payload?: object, origin = ORIGIN) =>
+    app.inject({ method, url, headers: { origin }, ...(payload === undefined ? {} : { payload }) })
   const item = async (id: string): Promise<OutboxItem> =>
     OutboxItemSchema.parse((await get(`${ROOT}/items/${id}`)).json().data)
   return { agent, deps, as: (userId: string) => { current = actorFor(seed.organizationId, userId) }, get, item, prepare,
@@ -274,4 +274,92 @@ databaseTest('history pages share the parent read boundary and resolve authors w
   w.as(w.seed.outsider.id)
   assert.equal((await w.get(versions)).statusCode, 404)
   assert.equal((await w.get(versions + '/2')).statusCode, 404)
+})
+
+databaseTest('opening successive drafts accepts empty seen requests only from a permitted origin', async (t) => {
+  const w = await world(t)
+  const { created } = await w.prepare(['first@example.test', 'next@example.test'])
+  const first = `${ROOT}/items/${created[0]!.id}`
+  assert.equal((await w.send('POST', first + '/seen', {}, 'https://unrelated.example')).statusCode, 403)
+  assert.equal((await w.send('POST', first + '/seen', [])).statusCode, 400)
+  assert.equal((await w.send('PATCH', first, {})).statusCode, 400)
+  assert.equal((await w.send('POST', first + '/send', {})).statusCode, 400)
+  assert.equal((await w.send('POST', first + '/schedule', {})).statusCode, 400)
+  assert.equal((await w.item(created[0]!.id)).seen, false)
+
+  for (const { id } of created) {
+    const before = await w.item(id)
+    assert.equal(before.seen, false)
+    const path = `${ROOT}/items/${id}/seen`
+    // macOS and Windows webviews, then the JSON and bodyless forms from an allowed HTTPS origin.
+    for (const [origin, payload] of [
+      ['tauri://localhost', {}], ['http://tauri.localhost', {}], [ORIGIN, {}], [ORIGIN, undefined],
+    ] as const) {
+      const response = await w.send('POST', path, payload, origin)
+      assert.equal(response.statusCode, 200, response.body)
+      assert.deepEqual(response.json().data, { id, seen: true, contentVersion: before.contentVersion })
+    }
+    assert.deepEqual(await w.item(id), { ...before, seen: true })
+  }
+  const list = OutboxItemListSchema.parse((await w.get(`${ROOT}/items?view=to_review`)).json().data)
+  assert.equal(list.items.length, 2)
+  assert.ok(list.items.every(item => item.seen))
+})
+
+databaseTest('marking an Outbox item seen is per-user and resets on a newer agent revision', async (t) => {
+  const w = await world(t)
+  const id = (await w.prepare(['seen@example.test'])).created[0]!.id
+  assert.equal((await w.item(id)).seen, false)
+  const res = await w.send('POST', `${ROOT}/items/${id}/seen`, {})
+  assert.equal(res.statusCode, 200)
+  assert.equal(res.json().data.seen, true)
+  assert.equal((await w.item(id)).seen, true)
+  // Another team member has not seen it yet
+  w.as(w.seed.responder.id)
+  assert.equal((await w.item(id)).seen, false)
+  // Back to manager: a user edit preserves seen for the editor
+  w.as(w.seed.manager.id)
+  assert.equal((await w.send('PATCH', `${ROOT}/items/${id}`, {
+    expectedRevision: 0, message: { subject: 'Edited', body: 'Edited body' },
+  })).statusCode, 200)
+  assert.equal((await w.item(id)).seen, true)
+  // Simulating an agent rewrite bumps contentVersion past seenContentVersion -> seen resets to false
+  await w.prisma.outboxItem.update({
+    where: { id },
+    data: { subject: 'Rewritten by agent', body: 'Fresh agent draft', rewrittenAt: new Date() },
+  })
+  assert.equal((await w.item(id)).seen, false)
+  // Outsider cannot mark another team's item seen
+  w.as(w.seed.outsider.id)
+  assert.equal((await w.send('POST', `${ROOT}/items/${id}/seen`, {})).statusCode, 404)
+})
+
+databaseTest('send-all schedules eligible items with paced spacing and never sends items with_agent', async (t) => {
+  const w = await world(t)
+  const prepared = await w.prepare(['one@example.test', 'two@example.test', 'rewriting@example.test'])
+  const third = prepared.created[2]
+  assert.ok(third)
+  // Put third item in with_agent so it must never be queued by send-all
+  await w.prisma.outboxItem.update({ where: { id: third.id }, data: { status: 'with_agent' } })
+  // Send all follows the displayed queue order. The item ID breaks ties for drafts with the same timestamp.
+  const { items } = OutboxItemListSchema.parse((await w.get(`${ROOT}/items?view=to_review`)).json().data)
+  const [first, second] = items
+  assert.ok(first && second)
+  const res = await w.send('POST', `${ROOT}/send-all`, { view: 'to_review' })
+  assert.equal(res.statusCode, 200)
+  const body = res.json().data
+  assert.equal(body.queued, 2)
+  assert.equal(body.skipped, 0)
+  assert.equal(body.pacing, 'mailbox')
+  assert.ok(body.estimatedSeconds > 0)
+  const [one, two, rewriting] = await Promise.all([w.item(first.id), w.item(second.id), w.item(third.id)])
+  assert.equal(one.status, 'scheduled')
+  assert.equal(two.status, 'scheduled')
+  assert.equal(rewriting.status, 'with_agent')
+  assert.ok(one.scheduled?.at && two.scheduled?.at)
+  assert.ok(Date.parse(two.scheduled.at) > Date.parse(one.scheduled.at), 'second item should be paced after first')
+  assert.ok(
+    w.published.some((event) => (event as { event?: string })?.event === 'comms.outbox.updated'),
+    'send-all should publish comms.outbox.updated realtime event',
+  )
 })

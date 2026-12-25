@@ -3,13 +3,14 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useCopy } from '../i18n/catalog'
 import { LocalLink } from '../i18n/paths'
 import { Rich } from '../i18n/rich'
-import { emailTag } from '../i18n/link-tags'
-import { pricing as pricingLinks, contactEmail, contactUrl } from './content'
+import { SelfHostingTerms } from './self-hosting'
+import { pricing as pricingLinks, contactUrl, repositoryUrl, selfHostHref } from './content'
 import { Button } from './ui'
 
 export function Pricing() {
   const pricing = useCopy('home').pricing
-  const { plan, selfHost, byo } = pricing
+  const { plan, byo } = pricing
+  const selfHost = useCopy('common').hosting
   return (
     <section className="n-section n-pricing" id="pricing">
       <div className="n-container">
@@ -44,10 +45,13 @@ export function Pricing() {
               <FontAwesomeIcon icon={faServer} />
             </span>
             <h3>{selfHost.title}</h3>
-            <p><Rich tags={emailTag(contactEmail)} text={selfHost.text} /></p>
-            <LocalLink className="n-text-link" to={pricingLinks.selfHostHref}>
-              {selfHost.cta} <FontAwesomeIcon icon={faArrowRight} />
-            </LocalLink>
+            <SelfHostingTerms />
+            <div className="n-actions">
+              <Button href={selfHostHref}>{selfHost.install}</Button>
+              <LocalLink className="n-text-link" to={repositoryUrl}>
+                GitHub <FontAwesomeIcon icon={faArrowRight} />
+              </LocalLink>
+            </div>
           </aside>
           <article className="n-byo">
             <span className="n-byo-icon">

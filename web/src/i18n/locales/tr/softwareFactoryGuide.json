@@ -265,7 +265,7 @@
       "Kimin birleştirebileceği, deponuzun kuralları ve CTO’ya verdiğiniz teslim talimatlarıyla belirlenir. Nessie, dal korumasını aşmaz.",
       "Staging kontrolü, staging’in bildirdiği sürümü onaylanmakta olan sürümle karşılaştırır. Çalışma alanınızın teslim politikasında bir staging adresi gerekir; staging siteniz yoksa adımı kaldırın.",
       "Bir yayımdan sonra canlı kontrol başarısız olursa görev, gerekçesiyle birlikte <strong>Devam ediyor</strong>’a döner. Yeni bir yayımdan sonra <strong>Check again</strong>’i seçin.",
-      "İş akışları barındırılan Nessie üzerinde çalışır. Makinelerinize yalnızca Nessie Computer uygulamasını kurarsınız. Nessie platformunun kendisini kendi altyapınızda çalıştırmak ayrı bir kurumsal düzenlemedir."
+      "İş akışları Nessie Cloud’da ya da kendi sunucunuzda barındırdığınız platformda çalışır. Bir makineyi bağlamak için üzerine Nessie Computer’ı kurun."
     ]
   }
 }

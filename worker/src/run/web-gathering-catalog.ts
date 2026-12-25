@@ -44,6 +44,11 @@ export const webGatheringGuide = (operations: readonly CatalogOperation[]): Cata
     'A partial preview is not the full result. Use context_view action="evidence" with the ID from '
       + '[Retained evidence: id]; follow nextOffset through its JSON envelope. Response-byte truncation '
       + 'means unfetched content is unavailable.')
+    if (operations.some(operation => operation.descriptor.toolName === 'kelpie_browsers')) {
+      lines.push('For JavaScript, interaction, or a page the person wants to see, use kelpie_browsers action=open '
+        + 'without a deviceId before paid cloud browsing. For independent public pages you can combine ready '
+        + 'desktops using separate research tabs. Keep sign-ins and transactions on their original browser.')
+    }
     // Only a run that can offer a connection is told to; a confined run just reports the error.
     if (names.has('web_fetch') && operations.some((operation) =>
       operation.descriptor.toolName === 'app_connect_request')) lines.push(PRIVATE_SOURCE_GUIDE)

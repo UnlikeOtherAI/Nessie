@@ -7,5 +7,6 @@ export const memberRulesKeys = {
   guidance: (teamId: string, userId: string) => ['member-rules', teamId, 'member', userId, 'guidance'] as const,
   supervisedGuidance: (teamId: string) => ['member-rules', teamId, 'supervised-guidance'] as const,
   hours: (teamId: string, userId: string) => ['member-rules', teamId, 'member', userId, 'hours'] as const,
+  ownHours: (teamId: string) => ['member-rules', teamId, 'own-hours'] as const,
   allowedAgents: (teamId: string, userId: string) => ['member-rules', teamId, 'member', userId, 'allowed-agents'] as const,
 }

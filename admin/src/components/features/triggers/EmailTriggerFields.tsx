@@ -9,11 +9,12 @@ import { emailAccountChoice, emailAccountSettingsUrl, emailLabelAddress, getDefa
 import { EmailInboxAnswerLine } from './EmailInboxAnswerLine'
 import { EmailReplyDurationSelect } from './EmailReplyDurationSelect'
 
-/** The email arm of the existing event builder, using registered choices and canonical routes. */
-export const EmailTriggerFields = ({ agentId, agentName, personalAssistant, locked, form, setForm }: {
+type EmailFieldsProps = {
   agentId: string; agentName: string; personalAssistant: boolean; locked: boolean; form: TriggerFormState
   setForm: Dispatch<SetStateAction<TriggerFormState>>
-}) => {
+}
+
+export function useEmailFields({ agentId, personalAssistant, locked, form, setForm }: Omit<EmailFieldsProps, 'agentName'>) {
   const { t } = useTranslation('triggers')
   const { t: replyText } = useTranslation('emailTriggerReplies')
   const options = useEmailTriggerSetupOptions(agentId)
@@ -28,6 +29,23 @@ export const EmailTriggerFields = ({ agentId, agentName, personalAssistant, lock
     && row.account.kind === state.senderAccount.kind)
   const from = choice ? emailLabelAddress(choice.label) : null
   const automatic = personalAssistant && state.replyBehavior === 'automatic'
+  const actions = [
+    { value: 'review' as const, label: t('emailReceived.review'), disabled: locked },
+    { value: 'draft' as const, label: t('emailReceived.draft'), disabled: locked || !choice
+      || (!personalAssistant && !choice.clientsEndpointId) },
+    ...(personalAssistant ? [{ value: 'automatic' as const, label: t('emailReceived.automatic'),
+      disabled: locked || !choice?.automaticReplyEligible }] : []),
+  ]
+  return { t, replyText, options, state, choice, accounts, clientsRole, change, replies, correspondent,
+    from, automatic, actions }
+}
+
+/** The email arm of the existing event builder, using registered choices and canonical routes. */
+export const EmailTriggerFields = ({
+  agentId, agentName, personalAssistant, locked, form, setForm }: EmailFieldsProps) => {
+  const { t, replyText, options, state, choice, accounts, clientsRole, change, replies, correspondent,
+    from, automatic, actions } =
+    useEmailFields({ agentId, personalAssistant, locked, form, setForm })
   return <div className="grid gap-4" data-testid="email-trigger-fields">
     <p className="text-sm text-[color:var(--tx2)]">{t('emailReceived.intro', { name: agentName })}</p>
     <div className="grid gap-1.5">
@@ -48,13 +66,7 @@ export const EmailTriggerFields = ({ agentId, agentName, personalAssistant, lock
     <div className="grid gap-1.5">
       <span className={fieldLabelClass}>{t('emailReceived.action')}</span>
       <TabBar ariaLabel={t('emailReceived.action')} menuLayer="modal" role="radiogroup"
-        value={state.replyBehavior} onChange={replyBehavior => change({ replyBehavior })} items={[
-          { value: 'review', label: t('emailReceived.review'), disabled: locked },
-          { value: 'draft', label: t('emailReceived.draft'), disabled: locked || !choice
-            || (!personalAssistant && !choice.clientsEndpointId) },
-          ...(personalAssistant ? [{ value: 'automatic' as const, label: t('emailReceived.automatic'),
-            disabled: locked || !choice?.automaticReplyEligible }] : []),
-        ]} />
+        value={state.replyBehavior} onChange={replyBehavior => change({ replyBehavior })} items={actions} />
     </div>
     {replies ? <div className="grid gap-1.5">
       <label className={fieldLabelClass} htmlFor="email-trigger-sender">{t('emailReceived.correspondent')}</label>

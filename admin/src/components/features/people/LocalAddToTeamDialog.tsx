@@ -22,15 +22,7 @@ const CANDIDATE_LIMIT = 100
  * owner's). Removing somebody from a team or changing a team role has no local
  * route, so this is the one team change a local roster offers.
  */
-export const LocalAddToTeamDialog = ({
-  onClose,
-  open,
-  team,
-}: {
-  onClose: () => void
-  open: boolean
-  team: { id: string; name: string }
-}) => {
+export function useLocalTeamAddition(team: { id: string; name: string }, open: boolean, onClose: () => void) {
   const { t } = useTranslation('settings')
   const people = useLocalRoster('organization', 'ACTIVE', open, undefined, {
     limit: CANDIDATE_LIMIT,
@@ -67,6 +59,21 @@ export const LocalAddToTeamDialog = ({
     }
   }
 
+  return { t, people, addMember, userId, setUserId, error, candidates, chosen, add }
+}
+
+export const LocalAddToTeamDialog = ({
+  onClose,
+  open,
+  team,
+}: {
+  onClose: () => void
+  open: boolean
+  team: { id: string; name: string }
+}) => {
+  const { t, people, addMember, userId, setUserId, error, candidates, chosen, add } = useLocalTeamAddition(
+    team, open, onClose,
+  )
   return (
     <Dialog
       description={t('people.addToTeamDescription', { value: team.name })}

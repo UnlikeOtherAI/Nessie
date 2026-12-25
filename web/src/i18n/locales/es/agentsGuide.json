@@ -24,7 +24,7 @@
       "<strong>Gestor de proyectos</strong> — organiza los tableros de proyecto y decide qué agentes trabajan los tickets y cómo.",
       "<strong>Diseñador de paneles</strong> — crea paneles a partir de tus datos.",
       "<strong>CFO</strong> — reconstruye y mantiene los libros de una empresa a partir de sus registros reales, como borradores o por completo.",
-      "<strong>Diseñador de wireframes</strong> — edita wireframes interactivos.",
+      "<strong>Web Designer</strong> — diseña sitios web y wireframes interactivos.",
       "<strong>Agente de publicación de aplicaciones</strong> — Asume un proceso existente de publicación de aplicaciones o ayuda a crear uno. Abra su conversación en la lista de agentes integrados. Al empezar, elija correcciones autónomas o su aprobación final. Conecte las cuentas y los equipos necesarios. El agente revisa las notas de versión, capturas, descripciones y compatibilidad de la API y respeta el calendario y los permisos acordados. Puede ser necesario volver a iniciar sesión si caduca el acceso."
     ],
     "hire": "La <strong>Tienda de agentes</strong> también tiene un estante <strong>De Nessie</strong> con agentes que tu equipo puede contratar, como el <strong>Director de ventas</strong>. Un agente contratado no es integrado: se une a tu equipo como un agente compartido normal que puedes cambiar. Consulta <hire>Contratar un agente que ofrece Nessie</hire>."
@@ -386,6 +386,7 @@
     "figureCaption": "Subagentes: el diagrama muestra quién pasa trabajo a quién."
   },
   "delete": {
+    "mobile": "En iOS y Android, abre el menú junto al nombre del agente para encontrar la opción de eliminarlo.",
     "title": "Eliminar un agente",
     "text": "Abre <strong>Admin</strong> → <strong>Agentes</strong> en el equipo del agente. Puedes eliminar tus propios agentes; los propietarios y administradores de la organización también pueden eliminar agentes compartidos. Usa el botón de eliminar de la fila, o abre el agente → <strong>Avanzado</strong> → <strong>Eliminar este agente</strong>. La confirmación ofrece <strong>Descargar ZIP</strong> para que primero puedas guardar sus documentos. El ZIP incluye los archivos subidos, el texto de los documentos, los spreadsheets y las carpetas, hasta 500 elementos y 60 MiB de contenido de archivos. Si la descarga falla, el agente y sus documentos permanecen en su sitio. Elige <strong>Eliminar agente</strong> para borrar el agente y sus carpetas de documentos, eliminar sus disparadores y cancelar las ejecuciones en curso. Los mensajes y referencias anteriores permanecen en <strong>Agente retirado</strong>."
   },

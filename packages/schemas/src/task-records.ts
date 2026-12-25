@@ -15,6 +15,7 @@ import { TaskExternalLinkRecordSchema } from './board-sources.js'
 import { TaskStatusSchema } from './lifecycle.js'
 import { TaskLabelSummarySchema } from './task-labels.js'
 import { TaskTypeSummarySchema } from './task-types.js'
+import { TaskDependencyTicketSchema } from './task-dependencies.js'
 import { TaskEvalProgressSchema } from './task-evals.js'
 import { TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
@@ -32,6 +33,13 @@ export const TaskRecordSchema = z.object({
   id: TaskIdSchema,
   organizationId: OrganizationIdSchema,
   projectId: ProjectIdSchema.nullable(),
+  /**
+   * Its number in its project and the key people say, `ERP-42`; null without a
+   * project. Null defaults keep a record from an older replica or a persisted
+   * board snapshot parsing.
+   */
+  number: z.number().int().positive().nullable().default(null),
+  key: z.string().nullable().default(null),
   /** The board this task lives on; null ⇒ the project's default board. */
   boardId: z.string().uuid().nullable(),
   iterationId: z.string().uuid().nullable(),
@@ -102,6 +110,11 @@ export type TaskRecord = z.infer<typeof TaskRecordSchema>
 export const BoardTaskRecordSchema = TaskRecordSchema.extend({
   columnId: z.string().uuid().nullable(),
   position: z.number().int().nullable(),
+  /**
+   * How many unfinished tickets this one waits for, counting only those the
+   * viewer may read. Defaults to 0 for older replicas and board snapshots.
+   */
+  openDependencyCount: z.number().int().nonnegative().default(0),
 })
 export type BoardTaskRecord = z.infer<typeof BoardTaskRecordSchema>
 
@@ -181,6 +194,9 @@ export const TaskDetailRecordSchema = TaskRecordSchema.extend({
   parent: EpicSummarySchema.nullable().default(null),
   /** For an epic: how far along its tickets are, as the viewer may read them. */
   progress: EpicProgressSchema.nullable().default(null),
+  /** What this ticket waits for and what waits for it, as the viewer may read them. */
+  dependencies: TaskDependencyTicketSchema.array().default([]),
+  blocking: TaskDependencyTicketSchema.array().default([]),
   /** Support shows only conversations this reader can open and counts the rest. */
   supportSources: z.object({
     sources: z.array(z.object({ conversationId: z.string().uuid(), channel: z.string(),

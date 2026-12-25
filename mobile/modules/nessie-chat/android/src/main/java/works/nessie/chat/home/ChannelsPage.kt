@@ -1,6 +1,5 @@
 package works.nessie.chat
 
-import android.content.Context
 import android.net.Uri
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -9,9 +8,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
 import org.json.JSONObject
 import works.nessie.ui.*
@@ -29,17 +30,39 @@ internal fun ChannelsPage(
     val t = session.copy
     val context = LocalContext.current
     val actions = rememberActions()
-    val read = readPage(session.route.owner, actions.version) { session.directory() }
+    val read = readPage(session.route.owner, actions.version) {
+        withTimeoutOrNull(30_000L) { session.directory() } ?: error("Directory timed out")
+    }
     val data = read.value
+    val pictures = rememberPictures(session, LocalGrantRevision.current)
     val palette = LocalPagePalette.current
     val failure = t("Could not complete this action. Try again.")
     val focus = palette["focus"] == "true"
-    val settings = remember { context.getSharedPreferences("channels-layout", Context.MODE_PRIVATE) }
+    val settings = remember { PersonStore.preferences(context, PersonPreferences.Menu) }
+    val recent = rememberRecentChannels(settings, session.route.preferenceKey("recent"), data?.allRows.orEmpty())
+    var showRecent by remember(session.route.owner) { mutableStateOf(false) }
     val orderKey = session.route.preferenceKey("mail")
     val collapseKey = session.route.preferenceKey("collapsed")
-    var collapsed by remember { mutableStateOf(settings.getStringSet(collapseKey, emptySet()).orEmpty().toSet()) }
-    var order by remember { mutableStateOf(settings.getString(orderKey, "").orEmpty().split('|')) }
-    var expanded by remember { mutableStateOf(emptySet<String>()) }
+    val expansionKey = session.route.preferenceKey("expandedInbox")
+    var collapsed by remember(collapseKey) { mutableStateOf(settings.getStringSet(collapseKey, emptySet()).orEmpty().toSet()) }
+    var order by remember(orderKey) { mutableStateOf(settings.getString(orderKey, "").orEmpty().split('|')) }
+    var expanded by remember(expansionKey) {
+        mutableStateOf(settings.getStringSet(expansionKey, emptySet()).orEmpty().toSet())
+    }
+    fun toggleInbox(path: String) {
+        expanded = if (path in expanded) expanded - path else expanded + path
+        settings.edit().putStringSet(expansionKey, expanded).apply()
+    }
+    val treeKey = session.route.preferenceKey("agentsExpanded")
+    var opened by remember(treeKey) {
+        mutableStateOf(runCatching { JSONObject(settings.getString(treeKey, "").orEmpty()) }.getOrDefault(JSONObject()))
+    }
+    val branches = remember(session.route.owner) { mutableMapOf<String, TreeBranch>() }
+    fun toggleTree(agent: String, open: Boolean) {
+        opened = JSONObject(opened.toString()).put(agent, open)
+        if (!open) branches.remove(agent)
+        settings.edit().putString(treeKey, opened.toString()).apply()
+    }
     var filter by remember { mutableStateOf("") }
     var showSearch by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf<DirectoryRow?>(null) }
@@ -63,14 +86,6 @@ internal fun ChannelsPage(
     // A fast network can return the live directory before Expo has switched
     // the navigation handler from the launch menu to this owner.
     val presented = LocalPagePresented.current
-    // On native restoration the cached rows keep accepting selections until a live row
-    // or an actionable retry has painted. Selection still requires the live directory.
-    if (palette["waitForDirectory"] == "true" && (data != null || read.failed)) {
-        LaunchedEffect(session.route.owner) {
-            withFrameNanos { }
-            session.emit("ready")
-        }
-    }
     LaunchedEffect(data, presented, ChannelsLaunchCache.queued, actions.busy, read.loading, read.failed) {
         if (session.uri.path == "/channels" && data != null && presented && actions.busy == null &&
             !read.loading && !read.failed) {
@@ -115,25 +130,40 @@ internal fun ChannelsPage(
         }
     }
     val mail = groups.flatMap { it.rows }.filter { it.settings.isNotEmpty() }.map { it.path }
+    // The core publishes the selected team's picture; before it has, the team's directory record has it.
+    val teamPhoto = palette["teamPhoto"].orEmpty().takeIf { palette["teamContextId"] == session.route.team }
+        ?.ifEmpty { null } ?: data?.teamPhoto.orEmpty()
     NessieScope(NessieScopeKind.Navigation) {
         NessieScreen(scrolls = false, spacing = NessieSpace.s0, onRefresh = { actions.refresh() }, topBar = {
-            NessieTopBar(data?.teamName?.ifEmpty { null } ?: palette["teamName"]?.ifBlank { null } ?: t("Channels"),
-                subtitle = data?.userName, leading = NessieBarLeading.Menu { session.emit("team-picker") },
+            Box(Modifier.fillMaxWidth()) {
+                val teamName = data?.teamName?.ifEmpty { null } ?: palette["teamName"]?.ifBlank { null }
+                    ?: t("Channels")
+                val offers = data?.canCreate
+                PageTopBar(teamName, subtitle = data?.userName,
+                leading = NessieBarLeading.Menu { session.emit("team-picker") },
                 actions = listOf(
                     NessieBarAction(NessieIconName.Search, t("Search")) { showSearch = !showSearch; filter = "" },
-                    NessieBarAction(NessieIconName.Notifications, t("Alerts"), if (focus) 0 else data?.alerts ?: 0) {
-                        session.open("/alerts")
-                    }),
+                    alertsAction(t, shellAlertCount(palette, data?.alerts ?: 0), session::open)),
+                // Unread news is what brings Account out of the overflow, as the outermost button.
+                primary = (palette["unreadNews"]?.toIntOrNull() ?: 0).takeIf { it > 0 }?.let { news ->
+                    NessieBarAction(NessieIconName.Person, t("Account"), news) { session.emit("account") }
+                },
                 overflow = listOf(listOfNotNull(
                     resize?.let { NessieMenuItem(t("Resize sidebar")) { resizing = !resizing } },
+                    if (recent.isEmpty()) null else recentChannelsItem(t) { showRecent = true },
                     NessieMenuItem(t("Account"), NessieIconName.Person) { session.emit("account") },
                     NessieMenuItem(t("Switch team"), NessieIconName.Team) { session.emit("team-picker") },
-                    NessieMenuItem(t("Focus mode"), isSelected = focus) { session.emit("focus") },
-                    NessieMenuItem(t("Open in web")) { session.emit("present-web") }),
-                    listOfNotNull("New message" to "message", "New channel" to "channel",
-                        if (data?.guest == false) "New project" to "project" else null, "New ticket" to "ticket").map { (title, id) ->
+                    NessieMenuItem(t("Focus mode"), isSelected = focus) { session.emit("focus") }),
+                    // The web's create menu, in its order, with its rules: a ticket needs a project, an agent
+                    // the Admin section (`CreateMenuTrigger`).
+                    listOfNotNull("New message" to "message",
+                        if (offers?.ticket == true) "New ticket" to "ticket" else null,
+                        "New channel" to "channel", if (offers?.project == true) "New project" to "project" else null,
+                        if (offers?.agent == true) "New agent" to "agent" else null).map { (title, id) ->
                         NessieMenuItem(t(title)) { create(id) }
                     }))
+                BarTeamPicture(teamName, teamPhoto)
+            }
         }) {
             if (resizing && resize != null) {
                 NessieStepper(t("Resize sidebar"), width, resize, min = minimum, max = 40)
@@ -155,14 +185,16 @@ internal fun ChannelsPage(
             }
             actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
             LazyColumn(Modifier.fillMaxSize()) {
-                for ((index, group) in groups.withIndex()) {
-                    val key = "group-$index-" + (group.create ?: "starred")
+                for (group in groups) {
+                    // Keyed by the section, not its place: Starred coming or going must not reopen a folded section.
+                    val key = "group-" + group.id
                     val isOpen = key !in collapsed || filter.isNotBlank()
                     val displayed = if (filter.isBlank()) group.rows else group.rows
                         .flatMap { listOf(it) + it.children }.filter { it.title.contains(filter.trim(), true) }
                     if (filter.isNotBlank() && displayed.isEmpty()) continue
                     item(key) {
-                        NessieSectionHeader(group.title, count = group.rows.sumOf { it.unread }.takeIf { !focus && it > 0 },
+                        NessieSectionHeader(group.title,
+                            count = group.rows.sumOf { it.unread + it.attention }.takeIf { !focus && it > 0 },
                             isExpanded = isOpen, onToggle = { closeOrOpen(key) }, trailing = {
                                 if (group.rows.any { it.unread > 0 && it.roomId.isNotEmpty() || it.star?.type == "project" && it.unread > 0 }) {
                                     NessieIconButton(NessieIconName.MarkRead, t("Mark all read"), {
@@ -190,16 +222,35 @@ internal fun ChannelsPage(
                         val project = row.star?.type == "project"
                         val expandable = filter.isBlank() && (row.children.isNotEmpty() || row.settings.isNotEmpty())
                         val isExpanded = if (project) row.path !in collapsed else row.path in expanded
-                        DirectoryEntry(row, t, focus, if (expandable) isExpanded else null,
-                            { if (project) closeOrOpen(row.path) else expanded = if (isExpanded) expanded - row.path else expanded + row.path },
-                            { open(row) }, { menu = row })
+                        val host = row.tree.takeIf { filter.isBlank() }
+                        val treeOpen = host != null && if (opened.has(host.agent)) opened.optBoolean(host.agent)
+                            else session.uri.pathSegments.getOrNull(1) == host.channel
+                        DirectoryEntry(row, pictures, t, focus,
+                            if (host != null) treeOpen else if (expandable) isExpanded else null,
+                            {
+                                if (host != null) toggleTree(host.agent, !treeOpen)
+                                else if (project) closeOrOpen(row.path) else toggleInbox(row.path)
+                            },
+                            { open(row) }, { menu = row },
+                            host?.let { t.text("ChannelsTree",
+                                if (treeOpen) "agentTree.collapse" else "agentTree.expand", "name" to it.name) })
+                        if (host != null && treeOpen) {
+                            val branch = branches[host.agent]?.takeIf { it.host == host }
+                                ?: TreeBranch(host).also { branches[host.agent] = it }
+                            ChannelTree(session, branch, actions.version, focus)
+                        }
                         if (expandable && isExpanded) Column(Modifier.padding(start = NessieSpace.s16)) {
                             if (row.settings.isNotEmpty()) MailFolders(session, row, actions.version, focus)
-                            for (child in row.children) DirectoryEntry(child, t, focus, null, {}, { open(child) }, { menu = child })
+                            for (child in row.children) DirectoryEntry(child, pictures, t, focus, null, {}, { open(child) }, { menu = child })
                         }
                     }
                 }
             }
+        }
+    }
+    if (showRecent && recent.isNotEmpty()) {
+        RecentChannelsSheet(t, recent.map { it.roomId to it.title }, { showRecent = false }) { id ->
+            recent.find { it.roomId == id }?.let(::open)
         }
     }
     val row = menu ?: return
@@ -213,9 +264,15 @@ internal fun ChannelsPage(
         row.star?.let { star ->
             val starred = star in data.favorites
             add(NessieMenuItem(t(if (starred) "Remove from Starred" else "Add to Starred"), NessieIconName.Star) {
-                actions.submit("star", failure) { session.setFavorite(data, row, star, !starred); actions.refresh() }
+                actions.submitRecovering("star", { t(it.refusalKey("Could not complete this action. Try again.")) }) {
+                    session.setFavorite(data, row, star, !starred)
+                    actions.refresh()
+                }
             })
-            if (star.type == "project") add(NessieMenuItem(t("New channel")) { create("channel:" + star.id) })
+            if (star.type == "project") {
+                add(NessieMenuItem(t("New channel")) { create("channel:" + star.id) })
+                add(NessieMenuItem(t("Project settings")) { session.open("/projects/${segment(star.id)}/settings") })
+            }
         }
         if (row.settings.isNotEmpty()) {
             if (row.canSend) add(NessieMenuItem(t("New email")) { session.open(row.path + "/compose") })
@@ -233,21 +290,56 @@ internal fun ChannelsPage(
     NessieActions(row.title, true, { menu = null }, options)
 }
 
+/**
+ * The team's picture on the bar's menu button, which opens the team picker, as the iOS bar shows it. The library's
+ * bar offers a menu button there and no picture for a team (`NessieBarLeading` is closed), so the picture is drawn
+ * over the button's glyph, in the bar's own scope and measurements; the button underneath still takes the tap.
+ */
 @Composable
-private fun DirectoryEntry(row: DirectoryRow, copy: PageCopy, focus: Boolean, expanded: Boolean?,
-                           toggle: () -> Unit, open: () -> Unit, menu: () -> Unit) {
+private fun BoxScope.BarTeamPicture(name: String, photo: String) {
+    NessieScope(NessieScopeKind.Bar) {
+        Box(
+            Modifier.align(Alignment.BottomStart).padding(start = NessieSpace.s4, bottom = NessieSize.borderWidth)
+                .size(NessieSize.touchTarget, NessieSize.barHeight).clearAndSetSemantics { },
+            contentAlignment = Alignment.Center,
+        ) {
+            NessieAvatar(name, image = menuPicture(photo, account = true), icon = NessieIconName.Team)
+        }
+    }
+}
+
+@Composable
+private fun DirectoryEntry(row: DirectoryRow, pictures: TranscriptPictures, copy: PageCopy, focus: Boolean, expanded: Boolean?,
+                           toggle: () -> Unit, open: () -> Unit, menu: () -> Unit, disclosure: String? = null) {
     val canAct = row.star != null || row.settings.isNotEmpty() || row.readScope != null && row.unread > 0
-    val presence = NessiePresence.entries.find { it.name.equals(row.presence, true) }
-    val avatar = row.icon == NessieIconName.Person || row.icon == NessieIconName.Bot
+    // An open project says what waits on its rooms, as on the web; one with no rooms keeps its own count.
+    val waiting = if (row.star?.type == "project" && expanded == true) 0 else row.unread + row.attention
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         if (expanded != null) NessieIconButton(
             if (expanded) NessieIconName.ChevronDown else NessieIconName.ChevronRight,
-            copy(if (expanded) "Collapse %@" else "Expand %@", row.title), toggle)
-        NessieListRow(row.title, Modifier.weight(1f), subtitle = row.hint.ifEmpty { null },
-            leading = if (avatar) NessieRowLeading.Avatar(row.title, icon = row.icon, presence = presence)
-                else NessieRowLeading.Icon(row.icon),
-            isEmphasized = row.unread > 0 && !focus, onClick = open,
-            accessory = row.unread.takeIf { it > 0 && !focus }?.let { NessieRowAccessory.Badge(it) })
+            disclosure ?: copy(if (expanded) "Collapse %@" else "Expand %@", row.title), toggle)
+        val badge = waiting.takeIf { it > 0 && !focus } ?: 0
+        // A shortened list keeps one line and is still named in full to assistive technology.
+        val entry: @Composable (Modifier, String?) -> Unit = { at, shown ->
+            NessieListRow(shown ?: row.title, at, subtitle = row.hint.ifEmpty { null },
+                leading = directoryLeading(row, pictures), isEmphasized = badge > 0, onClick = open,
+                accessory = NessieRowAccessory.Badge(badge).takeIf { badge > 0 },
+                titleLines = if (shown == null) 2 else 1,
+                accessibilityLabel = listOfNotNull(row.title, row.hint.ifEmpty { null })
+                    .joinToString(", ").takeIf { shown != null })
+        }
+        // Only a group conversation is titled by a list of names; a project's name may hold a comma too.
+        val listsNames = row.icon == NessieIconName.Team && row.roomId.isNotEmpty()
+        if (!listsNames || listedNameCandidates(row.title).size == 1) {
+            entry(Modifier.weight(1f), null)
+        } else {
+            // A list of names is shortened until it fits, as on the web (`GroupDmSidebarLabel`).
+            BoxWithConstraints(Modifier.weight(1f)) {
+                val picture = row.portrait != null || row.icon == NessieIconName.Person
+                    || row.icon == NessieIconName.Bot
+                entry(Modifier.fillMaxWidth(), fittedTitle(row.title, maxWidth, picture, badge, badge > 0))
+            }
+        }
         if (canAct) NessieIconButton(NessieIconName.More, copy("More") + " · " + row.title, menu)
     }
 }
@@ -268,11 +360,18 @@ private fun MailFolders(session: PageSession, row: DirectoryRow, version: Int, f
     }
 }
 
+/** Star or unstar as the web's `toggleStar` does (`useAdminShell.ts`). A refusal is thrown, never hidden. */
 private suspend fun PageSession.setFavorite(data: ChannelDirectory, row: DirectoryRow, target: Star, on: Boolean) {
+    // A project's star is a preference and nothing else.
+    if (target.type == "project") {
+        ProjectStars.set(this, target.id, on, data.me)
+        return
+    }
+    // A person, an agent or a room is a favourite; an older preference entry for it goes on unstar.
     if (!on) {
-        val kept = data.preferences.filterNot { (it.text("type") == target.type && it.id == target.id) ||
+        val kept = ProjectStars.starred(data.me).filterNot { (it.text("type") == target.type && it.id == target.id) ||
             (row.roomId.isNotEmpty() && it.id == row.roomId) }
-        if (kept.size < data.preferences.size) exchange("/api/auth/me/preferences", "PATCH",
+        if (kept.size < ProjectStars.starred(data.me).size) exchange("/api/auth/me/preferences", "PATCH",
             JSONObject().put("starred", JSONArray(kept)))
     }
     exchange("/api/v1/messaging/favorites/" + segment(target.type) + "/" + segment(target.id), if (on) "PUT" else "DELETE")

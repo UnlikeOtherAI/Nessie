@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Faster tab switching and screen caching",
+  "changes": [
+    "Switching tabs right after launch or while data loads in the background now switches the screen immediately instead of staying on the previous tab.",
+    "The What's new release notes sheet now loads off the main thread and waits for tab navigation to settle instead of interrupting launches or tab switches.",
+    "Returning to recently visited tabs and screens on iOS, Android and web now shows cached content immediately and refreshes in the background instead of rebuilding from a loading spinner."
+  ]
+}

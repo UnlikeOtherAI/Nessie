@@ -85,7 +85,7 @@ const Fixture = () => {
       <a className="underline" href={`?family=${name}`} key={name} aria-current={family === name ? 'page' : undefined}>{name}</a>
     ))}</nav>
     {family === 'directory' && <ComponentDirectory />}
-    {family === 'calendar' && <Section name="calendar" sources={['../family/calendar/CalendarDay', '../family/calendar/WeekGrid', '../family/calendar/DayView']}>
+    {family === 'calendar' && <Section name="calendar" sources={['../family/calendar/WeekStrip', '../family/calendar/Agenda', '../family/calendar/CalendarEntry']}>
       <CalendarExample />
     </Section>}
     {family === 'diff' && <Section name="diff" sources={['shared/LineDiffView']}>

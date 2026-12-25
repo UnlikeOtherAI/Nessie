@@ -51,7 +51,7 @@
   "teamFinance": {
     "title": "Meeskonna rahanduse haldamine",
     "text": [
-      "Valige oma meeskond ja avage peamenüüs <strong>Rahandus</strong>. Igal meeskonnal on oma kirjed. Teie juurdepääs selles meeskonnas määrab, mida saate näha ja muuta.",
+      "Valige oma meeskond ja avage peamenüüs <strong>Rahandus</strong>. Igal meeskonnal on oma kirjed. Teie juurdepääs selles meeskonnas määrab, mida saate näha ja muuta. Avage telefonis jaotis Rahandus vahekaardiribalt või jaotisest Kliendid. Ettevõtte vahetamiseks valige Ülevaade.",
       "Avage finantssätetes jaotis Juurdepääs. Volitatud tiimiadministraator saab anda liikmele kassaraamatu lugemisõiguse või raamatupidaja rolli.",
       "Otsimiseks või tulemuste piiramiseks avage loendi pealkirja kõrval filtrid. Ikoonil olev arv näitab aktiivsete filtrite arvu.",
       "Kalendri avamiseks puudutage kuupäevavälja või klõpsake sellel. Valige päev või kuuvälja puhul kuu.",
@@ -84,6 +84,7 @@
     "title": "Kontode ülevaatamine ja tehingute parandamine",
     "steps": [
       "Avage <strong>Rahandus</strong> › <strong>Kontod</strong> ja valige <strong>Lisa konto</strong>. Sisestage konto nimi, valuuta, algkuupäev ja algsaldo. Uute kannete jaoks kasutage aktiivset kontot.",
+      "Telefonis ava filtrid, et muuta ajavahemikku või tühjendada otsing. Ettevõtte vahetamiseks ava rahanduse ülevaates ettevõtete loend.",
       "Avage konto, et vaadata selle tehinguid. Määrake <strong>Kuni</strong>, et näha saldot selle kandekuupäeva seisuga. Konto nime muutmiseks, arhiveerimiseks või uuesti aktiveerimiseks valige <strong>Halda kontot</strong>. Enne arhiveerimist lõpetage selle alles jäänud ajastused. Konto säilitab oma ajaloo ja saldo.",
       "Kontolt või jaotisest <strong>Tehingud</strong> avage kanne, mida soovite parandada. Eemaldage esmalt kõik pangaväljavõtte seosed, kontrollides ülekande puhul mõlemat kontot. Valige <strong>Storneeri tehing</strong> või <strong>Storneeri ülekanne</strong> ning sisestage kuupäev ja põhjus. Ülekande storno kompenseerib mõlemad kanded. Kui tehing pärineb kviitungist, parandage see kviitungi avamisega.",
       "Vaata ühendatud programmide taotlused üle jaotises <strong>Kassaraamatu kinnitused</strong>.",
@@ -102,7 +103,7 @@
     "title": "Kulukviitungi lisamine ja kandmine",
     "steps": [
       "Filtreeri kviitungeid oleku järgi. Tehingute loendi värskendamiseks rakenda kuupäevavahemik.",
-      "Avage rahanduse jaotises oma palk ja kulud, lisage kviitung, märkige maksja ning saatke see raamatupidamisse. Siin näete kviitungi olekut. Raamatupidaja saab kontrollimist ootava kviitungi kinnitada või põhjendusega tagastada. Väljastatud palgalehe allalaadimiseks avage palgalehed ja kinnitage oma isik. Kviitungite vaates näete, mitu töötajate kviitungit ootab kontrollimist. Pärast kviitungi kinnitamist saate selle kassaraamatus avada. Pärast tagastatud kviitungi uuesti saatmist saate sina ja raamatupidaja kviitungi üksikasjades avada <strong>Varasemad esitamised</strong>, et vaadata varasemaid andmeid ja tagastamise põhjust. Algne fail jääb manusesse.",
+      "Avage rahanduse jaotises oma palk ja kulud, lisage kviitung, märkige maksja ning saatke see raamatupidamisse. Siin näete kviitungi olekut. Raamatupidaja saab kontrollimist ootava kviitungi kinnitada või põhjendusega tagastada. Väljastatud palgalehe allalaadimiseks avage palgalehed ja kinnitage oma isik. Kviitungite vaates näete, mitu töötajate kviitungit ootab kontrollimist. Pärast kviitungi kinnitamist saate selle kassaraamatus avada. Pärast tagastatud kviitungi uuesti saatmist saate sina ja raamatupidaja kviitungi üksikasjades avada <strong>Varasemad esitamised</strong>, et vaadata varasemaid andmeid ja tagastamise põhjust. Algne fail jääb manusesse. Kui te pole iOS-is või Androidis kindel, kas kviitung saadeti, kontrollige enne uuesti saatmist selle olekut.",
       "Avage <strong>Rahandus</strong> › <strong>Kviitungid</strong>. Vajadusel lisage tarnija, seejärel valige <strong>Lisa kviitung</strong> ja lisage originaal XML-, PDF-, JPEG- või PNG-failina, kuni 10 MiB. Sisestage kviitungil näidatud summa ja valuuta. Soovitust saab küsida ka kviitungi lisamisel. Kviitungist saab ka telefoniga pilti teha. Enne salvestamist kontrollige eelvaates, kas kuupäev ja kogusumma on loetavad. Laske lugeda kaupmehe nime, kuupäeva, valuutat, kogusummat ja märgitud käibemaksu. Kontrollige enne salvestamist andmeid ja sisestage puuduvad väärtused käsitsi.",
       "Avage salvestatud kviitung ja valige <strong>Kanna kulu</strong>. Valige kviitungi valuutas aktiivne konto ja sisestage tegelik makse kuupäev. Originaali saate kviitungilt alla laadida.",
       "Kantud kviitungi parandamiseks eemaldage esmalt selle tehingu pangaväljavõtte seos. Avage kviitung, valige <strong>Tühista kviitung</strong> ja märkige põhjus ning parandamise kuupäev. Algne kviitung ja parandus jäävad jaotisse <strong>Kviitungite ajalugu</strong>.",
@@ -214,7 +215,7 @@
       "Ava Finantsides väljastatud kreeditarve. Seo saadaolev summa arvega või registreeri juba tehtud tagasimakse."
     ],
     "after": [
-      "Jaotises <strong>Admin › Finance settings › Business entities</strong> valige mis tahes ettevõtte juures <strong>Invoice settings</strong> (või vahetage ettevõtet jaotises <strong>Issuer and numbering</strong>). Igal meeskonna äriüksusel on oma aadressid, kohustuslikud andmed, 2026. aasta reeglid kõigi 27 EL-i riigi ja Ühendkuningriigi jaoks, PNG- või JPEG-logo, mall, aktsentvärv, pangaandmed, numbriseeriad, mustandid ja väljastatud arved. Enne salvestamist saate kujundust kontrollida jaotises <strong>Appearance &amp; logo</strong> nupuga <strong>Download sample PDF</strong>.",
+      "Jaotises <strong>Admin › Finance settings › Business entities</strong> valige mis tahes ettevõtte juures <strong>Invoice settings</strong> (või vahetage ettevõtet jaotises <strong>Issuer and numbering</strong>). Igal meeskonna äriüksusel on oma aadressid, kohustuslikud andmed, 2026. aasta reeglid kõigi 27 EL-i riigi ja Ühendkuningriigi jaoks, PNG- või JPEG-logo, mall, aktsentvärv, pangaandmed, numbriseeriad, mustandid ja väljastatud arved. Enne salvestamist saate kujundust kontrollida jaotises <strong>Appearance &amp; logo</strong> nupuga <strong>Download sample PDF</strong>. Ühendatud programm saab samuti lugeda, salvestada ja kustutada mustandeid kõigis neis ettevõtetes, kui ta ettevõtte ära märgib.",
       "Fikseeritud PDF-i saatmiseks nummerdatud koostamisest valige dokumendi väljastamiskuupäeval (UTC) <strong>Saada PDF e-kirjaga</strong>. Valige meeskonnaga jagatud Mail-postkast ja kontrollige salvestatud adressaati, PDF-i ja sõnumit. Valige <strong>Vaata e-kirja üle</strong> ja seejärel <strong>Saada e-kiri</strong>. Kui tulemus on ebaselge, valige <strong>Kontrolli saatmise olekut</strong>. Postiserveri vastuvõtt salvestab edastustõendi. Väljastamise kinnitamiseks naaske koostamise juurde."
     ]
   },
@@ -246,9 +247,10 @@
   "where": {
     "title": "Kust seda leida",
     "items": [
-      "Arvutis valige <strong>Clients</strong>, et avada <strong>Dashboard</strong>. iPhone’is puudutage vahekaardiribal või menüüs <strong>More</strong> valikut <strong>Clients</strong> ja valige menüüst leht. Kui Androidis puudub vastuse kinnitus, ava vestlus uuesti ja kontrolli enne uuesti saatmist kohaletoimetamist.",
-      "Androidis uuendab Nessie su seanssi automaatselt. Kui ilmub võimalus uuesti proovida, puuduta seda lehe uuesti laadimiseks. Kui koosoleku loomise kohta ei tule kinnitust, kontrolli enne kutsete uuesti saatmist oma kalendrit.",
-      "Ava <strong>Calendars</strong> otse jaotise <strong>Outbox</strong> kohal. Jaotis on vaikimisi suletud ja jätab sinu valiku selles seadmes meelde. Androidis kuvatakse valitud kalendri või konto nimi kõigi kalendrite kuvamise nupu kohal.",
+      "Arvutis valige <strong>Clients</strong>, et avada <strong>Dashboard</strong>. Puudutage telefonirakendustes <strong>Clients</strong> vaheriba peal või jaotises <strong>More</strong> ja valige siis menüüst leht.",
+      "Kui koosoleku loomise kohta ei tule kinnitust, kontrolli enne kutsete uuesti saatmist oma kalendrit.",
+      "Ava <strong>Calendars</strong> otse jaotise <strong>Outbox</strong> kohal. Jaotis on vaikimisi suletud ja jätab sinu valiku selles seadmes meelde. Jagatud kalendris näete osalejaid.",
+      "Puudutage telefonirakendustes klientide menüüs postkasti kõrval kolme punkti, et avada selle seaded. Kalendri all olev loend selgitab, mida iga värv tähendab.",
       "Klientide menüüs on <strong>Postkast</strong> koos valikutega <strong>Kõik</strong>, <strong>Minu</strong> ja <strong>Määramata</strong>, seejärel iga kanali kohta üks rida jaotises <strong>Kontod</strong> ning iga etapi kohta üks rida jaotises <strong>Elutsükkel</strong>. Sinu isiklikud kanalid on märgitud sõnadega <strong>Ainult sina</strong> ja nupp + <strong>Postkasti</strong> kõrval avab <strong>Lisa kanal</strong>.",
       "<strong>Ülesanded</strong> menüü ülaosas loetleb järelkontaktid, mida sinu meeskond peab tegema.",
       "Kogu meeskonna seaded asuvad jaotises <strong>Admin</strong> › <strong>Kliendid</strong>: <strong>Kanalid</strong>, <strong>Salvestatud vastused</strong> ja <strong>Keeled ja tõlge</strong>."
@@ -259,13 +261,12 @@
     "text": [
       "Vali Väljundkausta elutsükli jaotises „Veel saatmata“, et näha ülevaatust ootavaid, ajastatud või agendile tagastatud sõnumeid.",
       "Ava klientide vaates väljund- või sisendkausta elutsükkel. Näed ainult etappe, kus on sõnumeid. Pärast esimest kinnitatud saatmist jääb sõnum väljundkausta külma kontaktina. Kliendi vastus viib kogu vestluse sisendkausta. Seal saad koostada jätkusõnumi ja selle samas etapis väljundkaustas üle vaadata.",
-      "Varasemaid versioone näed mustandi või saadetud sõnumi all versiooniajaloos. Kui agent kirjutas sõnumi ümber, näed siin ka viimast märkust soovitud muudatuste kohta. Tiimi administraatorid muudavad etappe ja juhiseid jaotises Haldus › Kliendid › Kliendikaardid › Müügitsükkel. Jev liigitab kliendisuhteid nende juhiste alusel."
+      "Varasemaid versioone näed mustandi või saadetud sõnumi all versiooniajaloos. Kui agent kirjutas sõnumi ümber, näed siin ka viimast märkust soovitud muudatuste kohta. Tiimi administraatorid muudavad etappe ja juhiseid jaotises Haldus › Kliendid › Kliendikaardid › Müügitsükkel. Jev liigitab kliendisuhteid nende juhiste alusel. Etapi ise parandamiseks ava vestlusest kliendi andmed ja vali jaotises Müügitsükkel teine etapp."
     ]
   },
   "before": {
     "title": "Enne alustamist",
     "items": [
-      "Esimesel Klientide avamisel pakutakse <strong>Proovi Kliente tasuta kuu aega</strong>. Midagi ei arvestata enne, kui valid paketi.",
       "Vestlused saabuvad, kui kanal on ühendatud. Igaüks meeskonnas saab ühendada kanali, nii enda kui ka meeskonna jaoks; vaata <channels>Kliendikanaleid</channels>."
     ]
   },
@@ -288,7 +289,8 @@
     ],
     "after": [
       "Sõnumi puhul, mis ei vaja vastust, näiteks tänukiri, võid selle menüüst märkida <strong>Vastus pole vajalik</strong>, nii et vestlus lõpetab ootamise loendamise.",
-      "Esimene sõnum, mis saadeti jaotisest <strong>Väljuv kast</strong>, ootab jaotises <strong>Väljuv kast</strong> › <strong>Saadetud</strong>; kui klient vastab, ilmub vestlus jaotisesse <strong>Postkast</strong>."
+      "Esimene sõnum, mis saadeti jaotisest <strong>Väljuv kast</strong>, ootab jaotises <strong>Väljuv kast</strong> › <strong>Saadetud</strong>; kui klient vastab, ilmub vestlus jaotisesse <strong>Postkast</strong>.",
+      "Kui haldad vestlust ja manus ei laadi, proovi sõnumi menüüst uuesti."
     ],
     "figure": {
       "alt": "Facebooki vestlus Klientide postkastis pärast nupu Võta üle vajutamist, sõnumite kohal Jätka automaatseid vastuseid ja all vastuste kast.",
@@ -346,14 +348,14 @@
     "title": "Kirjuta e-kiri",
     "text": [
       "<strong>Lisa</strong> on saadaval kohas <strong>Kliendid</strong> › <strong>Uus e-kiri</strong>, <strong>Väljuvas kastis</strong> oleval e-kirja mustandil, <strong>Koosta tehisintellektiga</strong> avatud e-kirjas või siis, kui kirjutad <strong>Postkastis</strong> ühendatud postkastist.",
-      "Androidi postivaates ava otsingufiltrid, et leida kirju saatja, saaja, teema või kuupäeva järgi. Võid sisestada terve teema koos tühikutega.",
+      "Avage telefonirakendustes E-posti otsingufiltrid, et leida kirju saatja, saaja, teema või kuupäeva järgi. Võid sisestada terve teema koos tühikutega.",
       "Libista loendis kirjale sõrmega, et märkida see loetuks või lugemata kirjaks, arhiivida see või vaadata muid toiminguid.",
-      "Androidis saad valida kirjalõime mitmelt lehelt ja teha kõigiga sama toimingu. Kui sul pole postkastile juurdepääsu, ava selle seaded meilirakenduses. Kui toiming õnnestub vaid osaliselt, korda seda ainult valituks jäänud vestlustes.",
-      "Androidis vali vormindatud meilis tekst ja puuduta vormindusnuppu. PDF-faili, pildi või Office’i dokumendi teksti eelvaate nägemiseks puuduta manust. Laia ekraaniga tahvelarvutis avaneb kiri loendi kõrval.",
+      "Telefonirakendustes saate valida mitu lõime ja neile kõigile ühe toimingu. Kui sul pole postkastile juurdepääsu, ava selle seaded meilirakenduses. Kui toiming õnnestub vaid osaliselt, korda seda ainult valituks jäänud vestlustes. Enne mustandi taasavamist kontrollib e-post allikat. Kui kontroll nurjub, proovige uuesti.",
+      "PDF-faili, pildi või Office’i dokumendi teksti eelvaate nägemiseks puuduta manust. Laia ekraaniga tahvelarvutis avaneb kiri loendi kõrval.",
       "Ava meililõimes „Rohkem“, et jagada kanalil linki, küsida agendilt või luua projekti pilet. Sobiva manuse saad saata ka finantsosakonda. Kontrolli, kes näeb sinu privaatsest postkastist kopeeritud sisu."
     ],
     "steps": [
-      "Kirjuta sõnum. Tööriistariba lisab paksu ja kaldkirja, pealkirjad, loendid, tsitaadid ja lingid.",
+      "Kirjuta sõnum. Tööriistariba lisab paksu ja kaldkirja, pealkirjad, loendid, tsitaadid ja lingid. Telefonirakendustes puuduta valikut <strong>Lihttekst</strong>, et saata kiri vorminguta, täpselt nii, nagu selle kirjutasid.",
       "Pildi jaoks vali <strong>Lisa</strong> › <strong>Pilt</strong> ja seejärel <strong>See arvuti</strong> või <strong>Dokumendid</strong>. Lisatud pildi valimisel saad kasutada <strong>Lisa link</strong> või <strong>Kirjelda pilti</strong>.",
       "Video jaoks vali <strong>Lisa</strong> › <strong>Video</strong> ja seejärel <strong>Kleebi link</strong> või <strong>Dokumendid</strong>. Kui Nessie ei saa videost kaadrit, vali pilt. Adressaat avab video, vajutades pildil esitusnuppu.",
       "Dokumendi jaoks vali <strong>Lisa</strong> › <strong>Dokument</strong> ja vali see jaotisest <strong>Dokumendid</strong>. E-kirjas näidatakse kaarti, mille adressaat saab avada.",
@@ -364,7 +366,12 @@
       "Organisatsiooni omanik või administraator seadistab allkirja jaotises <strong>Admin</strong> › <strong>E-posti aadressid</strong> › <strong>Meiliallkirjad</strong>. Alusta kujundusest või kasuta <strong>Muuda kujundust</strong>, seejärel vali paigutus, logo, rõhuvärv, eraldusjoon, lingitud bänner ja väiksema kirjaga tekst. Allkirja andmete juures vali pilt, et kasutada <strong>Lisa link</strong> või <strong>Kirjelda pilti</strong>. Lülita sisse <strong>Kasuta kõigil e-posti aadressidel</strong>, et sellest saaks ettevõtte vaikeallkiri. Iga aadress saab oma valiku teha jaotises <strong>Kasuta ettevõtte allkirja</strong>.",
       "Võimaluse korral kasuta alla 100 KB suuruseid allkirjapilte. Üleslaadimise piir on 500 KB pildi kohta.",
       "Täida oma allkirja andmed jaotises <strong>Sinu seaded</strong> › <strong>Profiil</strong>.",
-      "Organisatsiooni administraatorid saavad lisada allkirju kõigile ja tiimi administraatorid oma tiimile. Vali selle tiimi allkiri oma profiilis või meili kirjutades."
+      "Organisatsiooni administraatorid saavad lisada allkirju kõigile ja tiimi administraatorid oma tiimile. Vali selle tiimi allkiri oma profiilis või meili kirjutades.",
+      "Kui kohaletoimetamine pole kinnitatud, vaata enne uue kirja kirjutamist oma meiliteenuse saadetud kirjade kausta.",
+      "Kui mustandit ei saa turvaliselt muuta või muudatus ei leidnud kinnitust, kontrolli seda Gmailis enne uue kirja alustamist.",
+      "Vali agendi pakutud meilis „Muuda“. Enne saatmist kontrolli saajaid ja allkirja.",
+      "Lingi või telefoninumbri avamiseks puuduta seda kirjas või tsiteeritud tekstis.",
+      "Arve saatmiseks finantsosakonda vali soovitud manuse kõrval olev toiming ja kontrolli faili nime."
     ]
   },
   "translate": {

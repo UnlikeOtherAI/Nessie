@@ -115,7 +115,9 @@ export function matchesWorkflowTrigger(filter: WorkflowTriggerV2, event: Workflo
     || value === (event as Record<string, unknown>)[key])
 }
 
-export function resolveWorkflowBinding<T extends { selector: WorkflowBindingV2 }>(bindings: T[], facts: WorkflowBindingV2) {
+export function resolveWorkflowBinding<T extends { selector: WorkflowBindingV2 }>(
+  bindings: T[], facts: WorkflowBindingV2,
+) {
   const matches = bindings.filter(({ selector }) => Object.entries(selector).every(([k, v]) =>
     k === 'trigger' ? !!facts.trigger && matchesWorkflowTrigger(selector.trigger!, facts.trigger)
       : Array.isArray(v) ? v.every(label => facts.labels?.includes(label)) : v === facts[k as keyof WorkflowBindingV2]))
@@ -126,7 +128,9 @@ export function resolveWorkflowBinding<T extends { selector: WorkflowBindingV2 }
 }
 
 export type WorkflowEvaluator = (expression: string) => Promise<boolean>
-export async function evaluateWorkflowGate(node: WorkflowNodeV2, test: WorkflowEvaluator): Promise<WorkflowNodeResult | null> {
+export async function evaluateWorkflowGate(
+  node: WorkflowNodeV2, test: WorkflowEvaluator,
+): Promise<WorkflowNodeResult | null> {
   if (node.when && !await test(node.when)) return { state: 'skipped' }
   if (node.waitUntil && !await test(node.waitUntil)) return { state: 'waiting' }
   if (node.assert && !await test(node.assert)) return { state: 'failed', outcome: 'assertion_failed' }
@@ -156,7 +160,8 @@ export async function resolveWorkflowModels(plan: ScenarioModelPlan, input: {
     const available = [primary, ...fallbacks].filter(p => input.quota(p.model) !== 'exhausted')
     const choice = available.find(p => rails.mode === 'warn' ||
       ((!rails.requireDistinctModels || !selected.has(p.model)) && rails.crossFamilyAgainstStepIds.every(id =>
-        input.family(p.model) && input.upstream[id]?.every(other => input.family(other) !== input.family(p.model))))) ?? available[0]
+        input.family(p.model) && input.upstream[id]?.every(other => input.family(other) !== input.family(p.model)))))
+      ?? available[0]
     if (!choice) throw new Error('QUOTA_EXHAUSTED')
     selected.add(choice.model)
     const effort = choice.effort === 'inherit' ? input.effort(choice.model) : choice.effort

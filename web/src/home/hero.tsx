@@ -1,7 +1,7 @@
-import { faCheck, faDownload } from '@fortawesome/free-solid-svg-icons'
+import { faCheck, faServer } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react'
-import { contactUrl, downloadUrl } from './content'
+import { contactUrl, selfHostHref } from './content'
 import {
   ComplianceScene,
   CtoScene,
@@ -177,6 +177,7 @@ function HeroTour({ apiOrigin }: { apiOrigin: string }) {
   }
   const copy = useRef<HTMLDivElement>(null)
   const words = useCopy('hero')
+  const hosting = useCopy('common').hosting
   const callouts = useMemo(() => {
     const entries = story.map(({ id }) => [
       id,
@@ -232,12 +233,12 @@ function HeroTour({ apiOrigin }: { apiOrigin: string }) {
             </div>
           )}
           <div className="n-tour-block n-tour-intro" data-scene="cto">
-            <p className="n-kicker">{words.badge}</p>
+            <p className="n-kicker">Nessie Cloud · {words.badge}</p>
             <HeroHeadline apiOrigin={apiOrigin} />
             <p className="n-hero-text">{words.text}</p>
             <div className="n-actions">
               <Button href={contactUrl}>{words.requestInvitation}</Button>
-              <Button ghost href={downloadUrl} icon={faDownload}>{words.download}</Button>
+              <Button ghost href={selfHostHref} icon={faServer}>{hosting.title}</Button>
             </div>
             {stacked && <div className="n-tour-inline"><CtoScene playing /></div>}
           </div>

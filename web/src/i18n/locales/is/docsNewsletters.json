@@ -20,7 +20,9 @@
     "items": [
       "Sameiginlegt pósthólf teymisins til að senda úr, tengt undir <strong>Stjórnun</strong> › <strong>Netföng</strong>. Svör fara aftur þangað.",
       "Tengiliðalisti í völdu teyminu þínu. Sjá <lists>tengiliði og CRM</lists>. Athugaðu að þú getir lesið viðtakendur og sent úr pósthólfinu áður en þú tímasetur herferð.",
-      "Póstfangið þitt undir <strong>Fréttabréf</strong> › <strong>Stillingar</strong> › <strong>Sending</strong>. Það er prentað í fótinn á hverjum tölvupósti."
+      "Póstfangið þitt undir <strong>Fréttabréf</strong> › <strong>Stillingar</strong> › <strong>Sending</strong>. Það er prentað í fótinn á hverjum tölvupósti.",
+      "Þú getur líka stjórnað netföngum sendenda beint í stillingum fréttabréfsins.",
+      "Ef enginn sendandi er tiltækur geturðu tengt pósthólf úr drögunum eða skráningareyðublaðinu."
     ]
   },
   "designs": {
@@ -46,7 +48,7 @@
   "designPreview": {
     "title": "Veldu liti og leturgerðir",
     "text": [
-      "Opin hönnun sýnir leturpör í röð fyrir ofan tölvupóstinn og litasamsetningar sem dálk af punktum hægra megin. Ýttu á eina til að sjá tölvupóstinn breytast. <strong>Myndir</strong> skiptir um atvinnugrein og á breiðum skjá sýna <strong>Tölva</strong> og <strong>Sími</strong> tölvupóstinn í annarri hvorri breiddinni. <strong>Allar hönnunir</strong> fer aftur á listann."
+      "Opin hönnun sýnir leturpör í röð fyrir ofan tölvupóstinn og litasamsetningar sem dálk af punktum hægra megin. Ýttu á eina til að sjá tölvupóstinn breytast. <strong>Myndir</strong> skiptir um atvinnugrein og á breiðum skjá sýna <strong>Tölva</strong> og <strong>Sími</strong> tölvupóstinn í annarri hvorri breiddinni. <strong>Allar hönnunir</strong> fer aftur á listann. Í forritunum fyrir iPhone, iPad og Android velurðu í staðinn úr listunum <strong>Litir</strong> og <strong>Leturgerðir</strong> fyrir ofan tölvupóstinn."
     ],
     "figure": {
       "alt": "Fréttabréfshönnun opin stór, fjögur leturpör fyrir ofan hana, sex litapunktar við hægri jaðarinn og hnappurinn Nota þessa hönnun.",
@@ -90,7 +92,12 @@
   "blocks": {
     "title": "Einingarnar",
     "text": [
-      "Smíðaritillinn hefur 31 einingu í sex flokkum. Dragðu eina inn í tölvupóstinn, eða ýttu á hana til að bæta henni við á eftir þeirri sem er valin. Veldu einingu í tölvupóstinum til að breyta orðunum og stillingunum."
+      "Smíðaritillinn hefur 31 einingu í sex flokkum. Dragðu eina inn í tölvupóstinn, eða ýttu á hana til að bæta henni við á eftir þeirri sem er valin. Veldu einingu í tölvupóstinum til að breyta orðunum og stillingunum.",
+      "Veldu orð í textareit og notaðu tækjastikuna til að sníða þau eða bæta við tengli.",
+      "Í vafra símans skaltu strjúka til hliðar í forskoðun fyrir tölvu til að sjá alla breidd tölvupóstsins. Í forritunum fyrir iPhone, iPad og Android sýnir <strong>Tölva</strong> alla breiddina, minnkaða svo hún passi.",
+      "Í forritunum fyrir iPhone, iPad og Android breytirðu beint í tölvupóstinum. Ýttu á einingu til að velja hana og skrifaðu í fyrirsagnir, texta og hnappa þar sem þau standa. Plúsinn fyrir ofan eða neðan valda einingu bætir nýrri við á þeim stað. Haltu einingu inni og dragðu hana til að færa hana, eða notaðu stikuna neðst á skjánum: <strong>Afturkalla</strong>, <strong>Endurtaka</strong>, <strong>Færa upp</strong>, <strong>Færa niður</strong> og <strong>Breyta</strong> fyrir stillingar einingarinnar. Valmyndin á stikunni afritar eininguna eða fjarlægir hana og færir hana í spjaldið, dálkana eða borðann við hliðina. <strong>Yfirlit</strong> sýnir allar einingar og stillingar einingar opnast þegar ýtt er á hana.",
+      "Ef einhver annar breytti drögunum skaltu sækja nýrri útgáfuna. Staðfestu aðeins ef þú vilt fleygja breytingum sem þú hefur ekki vistað.",
+      "Ef teymið þitt hefur ekki enn valið myndamöppu skaltu opna stillingar fréttabréfsins í ritlinum og velja möppu."
     ],
     "terms": [
       {
@@ -150,7 +157,9 @@
     "title": "Sjáðu hvernig herferð gekk",
     "text": [
       "Opnaðu senda herferð. <strong>Yfirlit</strong> sýnir hversu margir opnuðu, smelltu, afskráðu sig og fengu hafnað, hvert þeirra borið saman við meðaltalið þitt, fyrstu 24 klukkustundirnar, hvaða tenglar voru smelltir og hvers vegna fólk hætti. <strong>Móttakendur</strong> listar hverja manneskju og hvað hún gerði, og <strong>Sýna</strong> þrengir það til dæmis að öllum sem opnuðu ekki.",
-      "<strong>Senda aftur…</strong> sendir herferðina aftur til fólks sem bættist á listann síðan, eða til fólks sem opnaði hana ekki. <strong>Fréttabréf</strong> › <strong>Árangur</strong> ber saman allar herferðir þínar á tímabili sem þú velur."
+      "<strong>Senda aftur…</strong> sendir herferðina aftur til fólks sem bættist á listann síðan, eða til fólks sem opnaði hana ekki. <strong>Fréttabréf</strong> › <strong>Árangur</strong> ber saman allar herferðir þínar á tímabili sem þú velur.",
+      "Opnaðu línu viðtakanda til að skoða upplýsingar um afhendingu eða opna tengiliðaspjaldið.",
+      "Opnaðu tímasetta herferð til að athuga viðtakendur og senda þér prufupóst. Opnaðu endursendingu í upphaflegu skýrslunni til að sjá hver sér um eftirfylgnina."
     ],
     "figure": {
       "alt": "Skýrsla senda herferðar, með reitum fyrir opnað, smellt, afskráð og hafnað, og línuriti af fyrstu 24 klukkustundunum.",
@@ -172,7 +181,8 @@
       "Undir <strong>Bæta á vefsíðuna þína</strong> ýtirðu á <strong>Afrita kóða</strong> og límir hann inn á vefsíðuna þína, eða deilir <strong>Tengli á eyðublaðið</strong> sem Nessie hýsir."
     ],
     "after": [
-      "Sérhver skráning er staðfest með tölvupósti áður en hún telst gild, þannig að enginn er skráður af öðrum sem slær inn netfangið sitt. Flipinn <strong>Skráningar</strong> sýnir hverja þeirra, merkir einnota eða grunsamlegar, og getur sent staðfestinguna aftur."
+      "Sérhver skráning er staðfest með tölvupósti áður en hún telst gild, þannig að enginn er skráður af öðrum sem slær inn netfangið sitt. Flipinn <strong>Skráningar</strong> sýnir hverja þeirra, merkir einnota eða grunsamlegar, og getur sent staðfestinguna aftur.",
+      "Opnaðu skráningu sem var stöðvuð til að sjá ástæðuna."
     ]
   },
   "subscriberAlerts": {

@@ -45,6 +45,7 @@ export type OutboxPreparedMessage = z.infer<typeof OutboxPreparedMessageSchema>
 export const ClientsMessagePrepareInputSchema = z.object({
   /** The SMS or email channel the messages would leave from; needed when the agent is on several. */
   planningToken: text(128).optional(),
+  firstContactOnly: z.boolean().optional(),
   idempotencyKey: text(128).optional(),
   endpointId: z.string().uuid().optional(),
   privateFrom: z.string().trim().email().max(OUTBOX_LIMITS.addressCharacters).optional(),
@@ -57,6 +58,8 @@ export const ClientsMessagePrepareInputSchema = z.object({
   { message: 'Give either request (to start one) or requestId (to add to one), not both', path: ['request'] })
   .refine(input => !input.messages.some(m => m.replacesItemId) || Boolean(input.requestId),
     'Replace within the original requestId')
+  .refine(input => !input.firstContactOnly || !input.messages.some(m => m.inReplyToMessageId || m.replacesItemId),
+    'Use firstContactOnly for new emails, without replies or replacements')
   .refine(input => !(input.requestId && input.planningToken), 'Use planningToken only when starting a request')
 export type ClientsMessagePrepareInput = z.infer<typeof ClientsMessagePrepareInputSchema>
 

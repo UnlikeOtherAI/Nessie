@@ -56,6 +56,8 @@ export const usePageAutosave = ({ labelsEditable, page, summaryOf }: {
   const [values, setValues] = useState(() => pageFormValuesOf(page))
   const [titleError, setTitleError] = useState<string | undefined>()
   const [conflict, setConflict] = useState(false)
+  const [replacement, setReplacement] = useState(0)
+  const [reloading, setReloading] = useState(false)
   const current = useRef(values)
   const revision = useRef(page.revision)
   // Something changed since the last sealing save, so leaving has a version to mint.
@@ -85,11 +87,17 @@ export const usePageAutosave = ({ labelsEditable, page, summaryOf }: {
     revision.current = saved.revision
     patch.then?.(saved)
   }, [autosavePage, labelsEditable, page.id, page.kind, summaryOf])
-  const { flush, retry, save, saveAfterRest, state } = useAutosave<PageAutosavePatch>(send, (_patch, error) => {
-    if (!isKnowledgeConflict(error, 'KNOWLEDGE_PAGE_REVISION_CONFLICT')) return
-    setConflict(true)
-    void queryClient.invalidateQueries({ queryKey: knowledgeKeys.page(page.id) })
-  })
+  const { clearPending, flush, retry, save, saveAfterRest, state } =
+    useAutosave<PageAutosavePatch>(send, (_patch, error) => {
+      if (!isKnowledgeConflict(error, 'KNOWLEDGE_PAGE_REVISION_CONFLICT')) return
+      // Typing during the rejected request can leave a second write waiting for
+      // its timer. It must never inherit the replacement document's revision.
+      clearPending()
+      unsealed.current = false
+      setReloading(true)
+      setConflict(true)
+      void queryClient.invalidateQueries({ queryKey: knowledgeKeys.page(page.id) })
+    })
 
   // A refused save reloads what the server holds: the reloaded page replaces the edits it beat.
   useEffect(() => {
@@ -97,6 +105,9 @@ export const usePageAutosave = ({ labelsEditable, page, summaryOf }: {
     revision.current = page.revision
     current.current = pageFormValuesOf(page)
     setValues(current.current)
+    setTitleError(undefined)
+    setReplacement(value => value + 1)
+    setReloading(false)
   }, [conflict, page])
 
   const change = useCallback((patch: Partial<PageFormValues>) => {
@@ -126,5 +137,6 @@ export const usePageAutosave = ({ labelsEditable, page, summaryOf }: {
     if (unsealed.current) sealOnLeave.current()
   }, [])
 
-  return { body, change, conflict, flush, presence, retry, seal, setBody, state, titleError, values }
+  return { body, change, conflict, flush, presence, reloading, replacement, retry, seal, setBody,
+    state, titleError, values }
 }

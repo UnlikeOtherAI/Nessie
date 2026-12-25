@@ -47,7 +47,7 @@ test('every supervision key names the team it was read in', () => {
   for (const key of [
     supervisionKeys.member('team', 'user'), supervisionKeys.conversations('team', 'user'),
     supervisionKeys.messages('team', 'user', 'thread'), supervisionKeys.memories('team', 'user'),
-    supervisionKeys.channel('team', 'channel'),
+    supervisionKeys.files('team', 'user', 'thread', 'message'), supervisionKeys.channel('team', 'channel'),
   ]) {
     assert.equal(key[0], supervisionKeys.all[0])
     assert.equal(key[1], 'team')

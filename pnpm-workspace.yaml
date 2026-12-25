@@ -22,7 +22,7 @@ nodeLinker: hoisted
 
 # pnpm 10 patch application changes process cwd while hoisted copies run on workers.
 # Serialize dependency builds so patches cannot overlap those relative-path copies.
-# See docs/standards/build-and-release.md#private-git-dependencies.
+# See docs/standards/build-and-release.md#public-git-dependencies.
 childConcurrency: 1
 
 # The executor also uses Zod 3. Give the Claude SDK its required Zod 4
@@ -35,8 +35,6 @@ packageExtensions:
 patchedDependencies:
   wireframes@1.0.0: packages/wireframes/patches/wireframes@1.0.0.patch
   geoip-country@5.0.202611280456: api/patches/geoip-country@5.0.202611280456.patch
-  react-native-screens@4.23.0: mobile/patches/react-native-screens@4.23.0.patch
-  react-native-webview@13.16.0: mobile/patches/react-native-webview@13.16.0.patch
   exceljs@4.4.0: packages/knowledge/patches/exceljs@4.4.0.patch
   react-native-bottom-tabs@1.3.0: mobile/patches/react-native-bottom-tabs@1.3.0.patch
   query-string@7.1.3: mobile/patches/query-string@7.1.3.patch

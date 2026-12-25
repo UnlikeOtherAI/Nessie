@@ -20,7 +20,9 @@
     "items": [
       "Sanduče tima s kojeg se šalje, povezano pod <strong>Admin</strong> › <strong>Adrese e-pošte</strong>. Odgovori se vraćaju na njega.",
       "Spisak kontakata u odabranom timu. Pogledajte <lists>Kontakti i CRM</lists>. Provjerite da možete čitati primaoce i slati iz sandučića prije zakazivanja kampanje.",
-      "Vaša poštanska adresa pod <strong>Newsletter</strong> › <strong>Postavke</strong> › <strong>Slanje</strong>. Štampa se u podnožju svakog e-maila."
+      "Vaša poštanska adresa pod <strong>Newsletter</strong> › <strong>Postavke</strong> › <strong>Slanje</strong>. Štampa se u podnožju svakog e-maila.",
+      "Adresama pošiljaoca možete upravljati i direktno iz postavki biltena.",
+      "Ako nema dostupnog pošiljaoca, povežite poštanski sandučić iz nacrta ili obrasca za prijavu."
     ]
   },
   "designs": {
@@ -46,7 +48,7 @@
   "designPreview": {
     "title": "Izaberite boje i fontove",
     "text": [
-      "Otvoreni dizajn prikazuje parove fontova u redu iznad e-maila, a sheme boja kao kolonu tačkica s desne strane. Pritisnite jednu da vidite promjenu e-maila. <strong>Slike</strong> mijenja granu, a na širokom ekranu <strong>Desktop</strong> i <strong>Telefon</strong> prikazuju e-mail u jednoj od dvije širine. <strong>Svi dizajni</strong> vraća na spisak."
+      "Otvoreni dizajn prikazuje parove fontova u redu iznad e-maila, a sheme boja kao kolonu tačkica s desne strane. Pritisnite jednu da vidite promjenu e-maila. <strong>Slike</strong> mijenja granu, a na širokom ekranu <strong>Desktop</strong> i <strong>Telefon</strong> prikazuju e-mail u jednoj od dvije širine. <strong>Svi dizajni</strong> vraća na spisak. U aplikacijama za iPhone, iPad i Android umjesto toga birajte s lista <strong>Boje</strong> i <strong>Fontovi</strong> iznad e-poruke."
     ],
     "figure": {
       "alt": "Newsletter dizajn otvoren na velikom prikazu, sa četiri parova fontova iznad njega, šest tačkica boja na desnoj ivici i dugmetom Koristi ovaj dizajn.",
@@ -90,7 +92,12 @@
   "blocks": {
     "title": "Blokovi",
     "text": [
-      "Alat za sastavljanje ima 31 blok u šest grupa. Prevucite jedan u e-mail ili pritisnite da ga dodate nakon izabranog bloka. Izaberite blok u e-mailu da promijenite njegove riječi i postavke."
+      "Alat za sastavljanje ima 31 blok u šest grupa. Prevucite jedan u e-mail ili pritisnite da ga dodate nakon izabranog bloka. Izaberite blok u e-mailu da promijenite njegove riječi i postavke.",
+      "U tekstualnom bloku označite riječi i na alatnoj traci odaberite formatiranje ili dodajte link.",
+      "U pregledniku na telefonu prevucite u stranu u pregledu za računar da vidite cijelu širinu e-poruke. U aplikacijama za iPhone, iPad i Android <strong>Desktop</strong> prikazuje cijelu širinu, umanjenu da stane na ekran.",
+      "U aplikacijama za iPhone, iPad i Android uređujete direktno na e-poruci. Dodirnite blok da ga izaberete i pišite u naslovima, tekstu i dugmadima tamo gdje se nalaze. Plus iznad ili ispod izabranog bloka dodaje novi blok na to mjesto. Zadržite blok i prevucite ga da ga pomjerite ili koristite traku pri dnu ekrana: <strong>Poništi</strong>, <strong>Ponovi</strong>, <strong>Pomjeri gore</strong>, <strong>Pomjeri dolje</strong> i <strong>Uredi</strong> za postavke bloka. Meni na traci duplira ili uklanja blok i premješta ga u karticu, kolone ili traku pored njega. <strong>Struktura</strong> navodi sve blokove, a dodir na blok otvara njegove postavke.",
+      "Ako je neko drugi uredio nacrt, učitajte noviju verziju. Potvrdite samo ako želite odbaciti nesačuvane izmjene.",
+      "Ako vaš tim još nije odabrao mapu za slike, otvorite postavke biltena iz uređivača i odaberite mapu."
     ],
     "terms": [
       {
@@ -150,7 +157,9 @@
     "title": "Pogledajte kako je kampanja prošla",
     "text": [
       "Otvorite poslatu kampanju. <strong>Pregled</strong> prikazuje koliko ih je otvorilo, kliknulo, odjavilo se i odbijeno, svako u poređenju s vašim prosjekom, prvih 24 sata, koji linkovi su kliknuti i zašto su ljudi otišli. <strong>Primaoci</strong> navodi svaku osobu i šta je uradila, a <strong>Prikaži</strong> sužava prikaz na, recimo, sve koji nisu otvorili.",
-      "<strong>Pošalji ponovo…</strong> šalje kampanju ponovo osobama koje su se od tada pridružile spisku, ili osobama koje je nisu otvorile. <strong>Newsletter</strong> › <strong>Učinak</strong> upoređuje sve vaše kampanje u periodu koji izaberete."
+      "<strong>Pošalji ponovo…</strong> šalje kampanju ponovo osobama koje su se od tada pridružile spisku, ili osobama koje je nisu otvorile. <strong>Newsletter</strong> › <strong>Učinak</strong> upoređuje sve vaše kampanje u periodu koji izaberete.",
+      "Proširite red primaoca da provjerite detalje dostave ili otvorite zapis kontakta.",
+      "Otvorite zakazanu kampanju da provjerite primaoce i pošaljete sebi probnu poruku. Iz izvornog izvještaja otvorite ponovno slanje da vidite ko nastavlja komunikaciju."
     ],
     "figure": {
       "alt": "Izvještaj poslate kampanje, s pločicama za otvoreno, kliknuto, odjavljeno i odbijeno, i grafikonom prvih 24 sata.",
@@ -172,7 +181,8 @@
       "Na <strong>Dodaj na svoju web stranicu</strong>, pritisnite <strong>Kopiraj kod</strong> i nalijepite ga u svoju web stranicu, ili podijelite <strong>Link do formulara</strong> koji Nessie hostuje."
     ],
     "after": [
-      "Svaka prijava se potvrđuje e-poštom prije nego što se računa, pa nikog ne dodaje neko drugi koji upiše njegovu adresu. Kartica <strong>Prijave</strong> prikazuje svaku, označava jednokratne ili sumnjive, i može ponovo poslati potvrdu."
+      "Svaka prijava se potvrđuje e-poštom prije nego što se računa, pa nikog ne dodaje neko drugi koji upiše njegovu adresu. Kartica <strong>Prijave</strong> prikazuje svaku, označava jednokratne ili sumnjive, i može ponovo poslati potvrdu.",
+      "Proširite blokiranu prijavu da vidite razlog blokiranja."
     ]
   },
   "subscriberAlerts": {

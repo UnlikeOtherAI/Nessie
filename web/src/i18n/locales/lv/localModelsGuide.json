@@ -211,7 +211,9 @@
     "text": [
       "Dabiskajā Nessie lietotnē atveriet <strong>Admin</strong> › <strong>AI models</strong> › <strong>Voice and audio</strong>. Ja jūsu ierīcē pieejama <strong>Local English dictation</strong>, lejupielādējiet tās modeli un pirmajā ierakstā atļaujiet piekļuvi mikrofonam. Sarunā izmantojiet mikrofonu diktēšanai un pirms nosūtīšanas pārskatiet tekstu.",
       "Mac un Windows būvējumos ar <strong>Nessie Dictation</strong> avatāra izvēlnē izvēlieties to, lai atvērtu diktēšanas logu. Mac datorā varat meklēt arī sadaļā <strong>Nessie</strong> › <strong>Tools</strong> vienumu <strong>Dictation</strong>. Vietējās diktēšanas iestatīšanai no pārlūkprogrammas izmantojiet vietējo lietotni.",
-      "Atpazīšana notiek jūsu ierīcē. Lejupielāde turpinās, kamēr lietotne ir atvērta, un atsākas, kad to atverat no jauna. Pirms modeļa pieejamības lietotne pārbauda failus."
+      "Atpazīšana notiek jūsu ierīcē. Lejupielāde turpinās, kamēr lietotne ir atvērta, un atsākas, kad to atverat no jauna. Pirms modeļa pieejamības lietotne pārbauda failus.",
+      "Kad vietējā diktēšana ir izslēgta, komandas modelis nosūta jūsu ierakstu komandas runas pakalpojumam. Pirms nosūtīšanas pārbaudiet tekstu.",
+      "Tālrunī vai planšetdatorā tajā pašā lapā varat noņemt lejupielādēto modeli, lai atbrīvotu vietu, un vēlāk to lejupielādēt vēlreiz."
     ]
   },
   "article": {

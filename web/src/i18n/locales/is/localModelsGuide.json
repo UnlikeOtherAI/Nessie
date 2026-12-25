@@ -211,7 +211,9 @@
     "text": [
       "Í innfædda Nessie-forritinu skaltu opna <strong>Admin</strong> › <strong>AI models</strong> › <strong>Voice and audio</strong>. Ef <strong>Local English dictation</strong> er tiltækt í tækinu þínu skaltu hlaða niður líkaninu og leyfa hljóðnemaaðgang þegar þú tekur upp í fyrsta sinn. Notaðu hljóðnemann í samtali til að lesa inn og farðu yfir textann áður en þú sendir.",
       "Á Mac- og Windows-smíðum með <strong>Nessie Dictation</strong> í avatarvalmyndinni skaltu velja það til að opna uppskriftargluggann. Á Mac geturðu einnig leitað undir <strong>Nessie</strong> › <strong>Tools</strong> að <strong>Dictation</strong>. Notaðu innfædda forritið til að setja upp staðbundna uppskrift úr vafranum.",
-      "Greining keyrir á tækinu þínu. Niðurhal heldur áfram meðan forritið er opið og heldur áfram þegar þú opnar það aftur. Forritið athugar skrárnar áður en líkanið er gert tiltækt."
+      "Greining keyrir á tækinu þínu. Niðurhal heldur áfram meðan forritið er opið og heldur áfram þegar þú opnar það aftur. Forritið athugar skrárnar áður en líkanið er gert tiltækt.",
+      "Þegar staðbundinn upplestur er slökktur sendir líkan teymisins upptökuna til talþjónustu teymisins. Farðu yfir textann áður en þú sendir hann.",
+      "Í síma eða spjaldtölvu geturðu fjarlægt niðurhalaða líkanið á sömu síðu til að losa um pláss og hlaðið því niður aftur síðar."
     ]
   },
   "article": {

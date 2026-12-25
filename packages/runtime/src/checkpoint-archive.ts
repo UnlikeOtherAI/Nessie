@@ -13,10 +13,16 @@ export const MAX_CRASH_STATE_BYTES = 64_000_000
 export const checkpointPurpose = (runId: string, workerKey?: string): string =>
   'run.checkpoint.' + createHash('sha256').update(JSON.stringify([runId, workerKey ?? null])).digest('hex')
 
+export class CheckpointSerializationError extends Error {
+  constructor() { super('Checkpoint cannot be serialized') }
+}
+
 export const encodeCheckpointState = async (
   state: object, purpose: string, ring: EncryptionKeyRingInput,
 ): Promise<Buffer<ArrayBuffer>> => {
-  const bytes = Buffer.from(JSON.stringify(state), 'utf8')
+  let bytes: Buffer
+  try { bytes = Buffer.from(JSON.stringify(state), 'utf8') }
+  catch { throw new CheckpointSerializationError() }
   if (bytes.byteLength > MAX_CRASH_STATE_BYTES) {
     throw new Error(`Crash state exceeds the ${MAX_CRASH_STATE_BYTES} byte durable-state budget`)
   }

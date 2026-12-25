@@ -86,6 +86,9 @@
     "codeRejected": "Der Code konnte nicht verifiziert werden. Prüfen Sie ihn oder fordern Sie einen neuen an."
   },
   "avatar": {
+    "horizontal": "Horizontale Position",
+    "vertical": "Vertikale Position",
+    "choosePhoto": "Wähle ein PNG-, JPG- oder WebP-Foto mit höchstens 5 MB.",
     "saveFailed": "Foto konnte nicht gespeichert werden",
     "removeFailed": "Foto konnte nicht entfernt werden",
     "cropperDescription": "Zum Neupositionieren ziehen, zum Zoomen scrollen oder den Regler verwenden. Das abgerundete Quadrat wird zu deinem Foto.",
@@ -674,6 +677,8 @@
     "accessLoadFailed": "Ihr Organisationszugriff konnte nicht geladen werden. Versuchen Sie es gleich erneut.",
     "accessCheckFailed": "Es konnte nicht überprüft werden, ob Sie Organisationsadministrator sind. Versuchen Sie es gleich erneut.",
     "adminOnlyPage": "Nur Organisationsadministratoren können diese Seite sehen.",
+    "applyColour": "Farbe anwenden",
+    "removeLogoConfirmation": "Das Logo der Organisation wird für alle entfernt.",
     "removeLogo": "Entfernen",
     "logoPermission": "Nur Inhaber und Administratoren der Organisation können das Logo ändern.",
     "timeZone": {
@@ -847,6 +852,7 @@
     }
   },
   "pairedAgents": {
+    "reviewCode": "Berechtigungen prüfen",
     "t3Launch": {
       "title": "Programmiersitzungen starten",
       "description": "Wähle die T3-Umgebung für dieses Programm und den Nessie-Agenten, dessen Berechtigungen es zum Starten von Sitzungen in diesem Team nutzen darf.",
@@ -870,6 +876,7 @@
     "openApp": "Nessie öffnen",
     "useBrowser": "Im Browser fortfahren",
     "chooseTeam": "Welches Team möchten Sie verbinden?",
+    "chooseTeamHint": "Wählen Sie ein Team zum Starten. Auf dem nächsten Bildschirm können Sie nur dieses Team oder alle Ihre Teams erlauben.",
     "returnFailed": "Nessie hat Ihre Entscheidung gespeichert, konnte {{host}} aber nicht öffnen.",
     "returnSent": "Ihre Entscheidung wurde gespeichert. Kehren Sie zum Programm zurück, um den Vorgang abzuschließen.",
     "openCallback": "{{host}} öffnen",
@@ -1069,7 +1076,11 @@
     "allTeams": "Alle meine Teams",
     "allTeamsWarning": "Dieses Programm kann die erteilten Berechtigungen in allen Teams nutzen, auf die Sie Zugriff haben, auch in Teams, denen Sie später beitreten. Es gelten die Regeln des jeweiligen Teams. Den Zugriff auf Postfächer genehmigst du separat.",
     "singleTeam": "Nur {{team}}",
+    "otherTeamsExcluded_one": "Ihr anderes Team wird nicht einbezogen, es sei denn, Sie aktivieren „Alle meine Teams“.",
+    "otherTeamsExcluded_other": "Ihre anderen {{count}} Teams werden nicht einbezogen, es sei denn, Sie aktivieren „Alle meine Teams“.",
     "manageTeams": "Um ein Team hinzuzufügen, wechseln Sie dorthin und öffnen Sie dieses Programm erneut. Alle Teams können Sie in dem Team freigeben, in dem Sie das Programm verbunden haben.",
+    "manageTeamsOtherHome": "Um alle Teams zu erlauben, wechseln Sie zu {{home}} und öffnen Sie dieses Programm dort. Unten können Sie außerdem {{team}} hinzufügen.",
+    "manageTeamsConnectedHome": "Um alle Teams zu erlauben, wechseln Sie zu {{home}} und öffnen Sie dieses Programm dort.",
     "enableAllTeams": "Alle Teams freigeben",
     "addTeam": "{{team}} hinzufügen",
     "teamsTitle": "Teams",
@@ -1160,7 +1171,7 @@
       "production": "Produktion",
       "sandbox": "Sandbox"
     },
-    "sendTest": "Test an dieses iPhone senden",
+    "sendTest": "Test an das zuletzt aktive iPhone senden",
     "removeApnsBody": "Push-Benachrichtigungen über Apple werden bis zum Upload eines neuen Schlüssels angehalten.",
     "removeApnsTitle": "APNs-Anmeldedaten entfernen?",
     "feedback": {
@@ -1746,7 +1757,12 @@
       "overnight": "Geht über Mitternacht in den nächsten Tag.",
       "timeZone": "Zeitzone",
       "loadFailed": "Zeiten konnten nicht geladen werden. Versuchen Sie es erneut.",
-      "saveFailed": "Speichern fehlgeschlagen. Versuchen Sie es erneut."
+      "saveFailed": "Speichern fehlgeschlagen. Versuchen Sie es erneut.",
+      "back": {
+        "today": "Die Agenten antworten Ihnen wieder ab {{time}} Uhr.",
+        "tomorrow": "Die Agenten antworten Ihnen morgen ab {{time}} Uhr wieder.",
+        "later": "Die Agenten antworten Ihnen wieder am {{day}} ab {{time}} Uhr."
+      }
     },
     "allowed": {
       "title": "Agenten, die sie nutzen dürfen",

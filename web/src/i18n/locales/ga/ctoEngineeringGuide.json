@@ -9,7 +9,7 @@
   "where": {
     "title": "Cá bhfuil gach cuid",
     "items": [
-      "<strong>Gníomhaire → Scileanna</strong>: cuir na 13 scil innealtóireachta ionsuite ar siúl nó as d’aon ghníomhaire.",
+      "<strong>Gníomhaire → Scileanna</strong>: cuir na 14 scil innealtóireachta ionsuite ar siúl nó as d’aon ghníomhaire.",
       "<strong>Doiciméid</strong> agus <strong>Tionscadal → Doiciméid</strong>: foilsigh do lámhleabhair innealtóireachta <code>development.md</code> don fhoireann ar fad agus do thionscadail ar leith.",
       "<strong>Dev → Sainroghanna samhla</strong>: roghnaigh samhlacha réamhshocraithe códaithe agus athbhreithnithe agus leibhéil iarrachta do d’fhoireann.",
       "<strong>Tionscadal → Forbhreathnú</strong>: coinnigh súil ar an méid a éilíonn gníomh uait, obair chódaithe ghníomhach, brú custaiméirí agus tuairteála, botúin athfhillteacha gníomhairí, agus uirlisí inrianaitheachta atá ar iarraidh.",
@@ -34,7 +34,7 @@
   "skills": {
     "title": "Roghnaigh scileanna innealtóireachta do do ghníomhaire",
     "text": [
-      "Tá 13 scil innealtóireachta ionsuite i Nessie. Oscail gníomhaire, téigh go <strong>Scileanna</strong>, agus roghnaigh conas a lódálann gach scil: <strong>Ar fáil</strong> (lódálann an gníomhaire í nuair a éilíonn tasc í), <strong>I gcónaí</strong> (lódáilte ar gach rith), nó <strong>Eisiata</strong> (múchta).",
+      "Tá 14 scil innealtóireachta ionsuite i Nessie. Oscail gníomhaire, téigh go <strong>Scileanna</strong>, agus roghnaigh conas a lódálann gach scil: <strong>Ar fáil</strong> (lódálann an gníomhaire í nuair a éilíonn tasc í), <strong>I gcónaí</strong> (lódáilte ar gach rith), nó <strong>Eisiata</strong> (múchta).",
       "Do ghníomhaire tiomnaithe CTO nó príomhinnealtóireachta, socraigh <strong>Athbhreithniú cód</strong> (<code>code-review</code>) agus <strong>Athbhreithniú siarghabhálach innealtóireachta</strong> (<code>retro</code>) go <strong>I gcónaí</strong> más mian leat go mbeidh siad gníomhach de réir réamhshocraithe, agus coinnigh an chuid eile <strong>Ar fáil</strong> chun comhráite a choinneáil dírithe."
     ],
     "headers": {
@@ -44,6 +44,7 @@
     },
     "rows": [
       ["<strong>Cuireadh ar bord CTO</strong><br/><code>cto-onboarding</code>", "Socrú", "Stórtha, cláir agus doiciméid tionscadail a iniúchadh, gan ach na ceisteanna atá ar iarraidh a chur, agus lámhleabhair <code>development.md</code> d’fhoirne agus do thionscadail a dhréachtú nó a nuashonrú."],
+      ["<strong>Cuir ceisteanna orm</strong><br/><code>grill-me</code>", "Pleanáil", "Cuireann sé agallamh ort faoi thionscadal nua ar fad trí chártaí ceisteanna, agus ansin scríobhann sé brief tionscadail, logbhuach cinntí agus ailtireacht ina Docs."],
       ["<strong>Ceistiú le doiciméid</strong><br/><code>grill-with-docs</code>", "Pleanáil", "Agallamh críochnúil a chur ort chun débhríocht dearaidh a réiteach roimh chódú, bunaithe ar do dhoiciméid agus ar do bhunachar cód reatha."],
       ["<strong>Go sonraíocht</strong><br/><code>to-spec</code>", "Pleanáil", "Plé ailínithe a iompú ina shonraíocht táirge ghonta intástáilte le teorainneacha agus samplaí soiléire."],
       ["<strong>Go ticéid</strong><br/><code>to-tickets</code>", "Pleanáil", "Sonraíocht cheadaithe a bhriseadh síos i dticéid bheaga inghearacha is féidir a fhíorú go neamhspleách ar chlár tionscadail."],
@@ -88,7 +89,9 @@
     "title": "Socraigh réamhshocruithe códaithe agus athbhreithnithe ilsamhla",
     "text": [
       "Oscail <dev>Dev → Sainroghanna samhla</dev> chun cinneadh a dhéanamh cé na samhlacha agus leibhéil iarrachta a láimhseálann pleanáil, cur i bhfeidhm, deisiúcháin thapa agus athbhreithnithe neamhspleácha ar do ríomhairí nasctha.",
-      "Trí theaghlach samhla amháin a phéireáil chun cód a scríobh le teaghlach samhla eile le haghaidh athbhreithniú sáraíochta, aimsítear spotaí dalla nach bhfeiceann samhail amháin. Nuashonraigh sainroghanna nuair a thagann samhlacha nua ar do ríomhairí — nó coigeartaigh iad go díreach ó MCP."
+      "Trí theaghlach samhla amháin a phéireáil chun cód a scríobh le teaghlach samhla eile le haghaidh athbhreithniú sáraíochta, aimsítear spotaí dalla nach bhfeiceann samhail amháin. Nuashonraigh sainroghanna nuair a thagann samhlacha nua ar do ríomhairí — nó coigeartaigh iad go díreach ó MCP.",
+      "De réir réamhshocraithe, iarrann gníomhaire CTO athbhreithneoir neamhspleách amháin ar athrú beag atá éasca a chealú. Iarrann sé beirt, ó theaghlaigh samhlacha éagsúla, nuair a bhaineann athrú le síniú isteach, ceadanna, billeáil, rúin nó sonraí stóráilte, nó nuair nach bhfuil an riosca soiléir. Bíonn tús áite i gcónaí ag do rialacha athbhreithnithe féin.",
+      "Stopann athbhreithniú tar éis trí bhabhta mura socraíonn do thionscadal teorainn eile. Má tá fadhb thromchúiseach fós ann, tugann an gníomhaire chugat í le moladh in ionad babhta eile a thosú."
     ]
   },
   "learning": {
@@ -105,7 +108,8 @@
     ],
     "retroTitle": "Rith athbhreithnithe siarghabhálacha bunaithe ar rianta",
     "retroText": [
-      "Iarr ar do ghníomhaire CTO athbhreithniú siarghabhálach innealtóireachta a rith tar éis sprint, eipic nó seachtain dhian. In ionad buille faoi thuairim ó chuimhne, scrúdaíonn an gníomhaire ritheanna críochnaithe agus teipthe le déanaí i gcainéil phoiblí an tionscadail chun a aibhsiú cé na huirlisí a theip is minice, cé na ritheanna a chuaigh i bhfostú ag ath-iarracht ar an gcéim bhriste chéanna, agus ar laghdaigh rátaí earráide tar éis do riail shábháilte is déanaí."
+      "Iarr ar do ghníomhaire CTO athbhreithniú siarghabhálach innealtóireachta a rith tar éis sprint, eipic nó seachtain dhian. In ionad buille faoi thuairim ó chuimhne, scrúdaíonn an gníomhaire ritheanna críochnaithe agus teipthe le déanaí i gcainéil phoiblí an tionscadail chun a aibhsiú cé na huirlisí a theip is minice, cé na ritheanna a chuaigh i bhfostú ag ath-iarracht ar an gcéim bhriste chéanna, agus ar laghdaigh rátaí earráide tar éis do riail shábháilte is déanaí.",
+      "Más féidir leis an ngníomhaire T3 Code a úsáid ar Nessie Computer ceangailte, léann sé na seisiúin chódaithe sin freisin. Nuair a tharlaíonn an teip chéanna níos mó ná uair amháin, molann sé tástáil bheag in-athdhéanta a theipeann ar an mbealach céanna, ionas go bhfeicfidh tú an n-oibríonn an ceartú i ndáiríre."
     ]
   },
   "overview": {
@@ -114,7 +118,7 @@
       "Taispeánann tionscadail bhogearraí achoimre oibriúcháin chiúin gan torann díreach ar <strong>Tionscadal → Forbhreathnú</strong>. Nuair a bhíonn gach rud glas, ní chuireann aon rud breise tranglam ar an scáileán. Ní bhíonn cártaí le feiceáil ach nuair a éilíonn rud éigin d’aird nó cinneadh:"
     ],
     "items": [
-      "<strong>Éilíonn gníomh uait</strong>: uathoibrithe ar sos nó briste, ticéid ag fanacht ar ríomhaire as líne, agus ceaduithe ar feitheamh do shínithe.",
+      "<strong>Éilíonn gníomh uait</strong>: uathoibrithe ar sos nó briste, ticéid ag fanacht ar ríomhaire as líne, ticéid nár bhog, agus ceaduithe ar feitheamh do shíniú.",
       "<strong>Cuisle bheo innealtóireachta</strong>: seisiúin chódaithe ghníomhacha leis an tsamhail atá in úsáid, ticéid ag fanacht ar athbhreithniú, agus seiceálacha fíoraithe beo a theip.",
       "<strong>Brú custaiméirí agus táirgeachta</strong>: ticéid oscailte tuairteála Sentry agus fadhbanna tuairiscithe ag custaiméirí nasctha ó Clients.",
       "<strong>Botúin athfhillteacha gníomhairí</strong>: rialacha innealtóireachta aischéimnithe le gníomhartha aon-chliceáil <strong>Marcáil coinnithe</strong> agus <strong>Scoir</strong> díreach ar an gcárta.",

@@ -93,8 +93,14 @@
       "Agħżel <strong>Oħloq biljett</strong>. Il-biljett jidher fl-ewwel kolonna tal-bord."
     ],
     "after": [
-      "Fuq iPhone jew iPad, waħħal ritratt tal-iskrin fid-deskrizzjoni jew agħżel ritratt mil-librerija tar-ritratti.",
       "Jekk tagħlaq id-djalogu qabel ma toħloq il-biljett, l-abbozz tiegħek jinżamm għall-ħin li jmiss."
+    ]
+  },
+  "ticketNumbers": {
+    "title": "Numri tal-biljetti",
+    "text": [
+      "Kull biljett għandu numru fil-proġett tiegħu, muri wara l-abbrevjazzjoni tal-proġett: <strong>ERP-42</strong> huwa l-biljett 42 fil-proġett ERP. Kwalunkwe tfittxija ta’ biljetti ssibu biċ-ċavetta sħiħa, bin-numru biss jew b’parti mit-titlu.",
+      "Nessie jagħżel l-abbrevjazzjoni. Biex tibdilha, iftaħ <strong>Settings</strong> tal-proġett → <strong>Ġenerali</strong> → <strong>Abbrevjazzjoni</strong>. Fiha minn 2 sa 10 ittri jew ċifri, u żewġ proġetti f’tim ma jistax ikollhom l-istess waħda. Iċ-ċwievet li tara jinbidlu; in-numri tal-biljetti u l-links jibqgħu l-istess."
     ]
   },
   "assign": {
@@ -118,7 +124,7 @@
     ],
     "items": [
       "<strong>Kummenti</strong>: ikteb fil-kaxxa fil-qiegħ u agħżel <strong>Ippubblika</strong>. <strong>Ehmeż</strong> iżid fajl, jew bħala dokument jew bħala attachment. Il-kummenti tiegħek stess jistgħu jiġu editjati jew imħassra mill-menu tagħhom.",
-      "<strong>Fajls mehmuża</strong>: <strong>Tella’ fajl</strong>, jew waqqa’ fajls fuq il-lista. Jekk tneħħi fajl, jiġi mmarkat bħala mneħħi, bl-isem tiegħek u raġuni fakultattiva; jibqa’ jista’ jinżel.",
+      "<strong>Fajls mehmuża</strong>: <strong>Tella’ fajl</strong>, jew waqqa’ fajls fuq il-lista. Jekk tneħħi fajl, jiġi mmarkat bħala mneħħi, bl-isem tiegħek u raġuni fakultattiva; jibqa’ jista’ jinżel. Agħżel fajl biex tarah minn qabel; l-awdjo u l-vidjow jindaqqu hemmhekk stess.",
       "<strong>Dokumenti</strong>: torbot dokument jew folder mid-Docs tal-proġett, ittella’ fajl, jew ibda <strong>Nota ġdida</strong> jew <strong>Spreadsheet ġdid</strong> li jappartjenu għall-biljett. Agħżel dokument marbut biex jinfetaħ fid-Documents, fejn fajl jista’ jitniżżel. Kull dokument marbut imbagħad jelenka l-biljett taħt <strong>Biljetti marbutin</strong>.",
       "<strong>Tikketti</strong>: agħżel dawk eżistenti, jew ikteb isem ġdid u oħloqu. <strong>Immaniġġa t-tikketti…</strong> jiftaħ l-issettjar tat-tikketti tal-bord.",
       "<strong>Attività</strong>: it-tielet tab tat-tiket telenka x'inbidel fuqu u min biddlu, l-aktar riċenti l-ewwel, sakemm it-tiket jeżisti. Jekk bidla tsemmi xi ħaġa li m'għadekx tista' tiftaħ, il-lista tieqaf hemm u tgħid hekk."
@@ -177,6 +183,20 @@
       "Biex tpoġġi biljett f’epic, agħżel l-<strong>Epic</strong> fil-biljett, jew iġbed il-kartuna tiegħu fuq il-kartuna tal-epic.",
       "Epic juri <strong>Biljetti f’dan l-epic</strong> u kemm minnhom huma lesti. <strong>Żid biljett</strong> joħloq wieħed ġdid ġewwa; <strong>Żid wieħed eżistenti…</strong> iġib biljett li diġà jinsab fuq il-bord.",
       "Epic ma jistax ikun ġewwa epic ieħor."
+    ]
+  },
+  "dependencies": {
+    "title": "Dipendenzi",
+    "text": [
+      "Dipendenza tgħid li biljett qed jistenna biljett ieħor. Biljett jista’ jiddependi fuq diversi oħrajn u diversi jistgħu jiddependu fuqu, anke bejn proġetti tat-tim tiegħek."
+    ],
+    "steps": [
+      "Iftaħ il-biljett u sib <strong>Jiddependi fuq</strong>.",
+      "Agħżel <strong>Żid dipendenza</strong>, fittex bit-titlu jew bin-numru u agħżel biljett. Irrepeti għal kull wieħed.",
+      "Biex tneħħi waħda, agħżel <strong>Neħħi</strong> ħdejha (salib fuq it-telefon)."
+    ],
+    "after": [
+      "<strong>Qed jistennew dan il-biljett</strong> jelenka l-biljetti li jiddependu fuq dan, u kartuna fuq il-bord turi kemm biljetti mhux lesti qed tistenna. Nessie jirrifjuta dipendenza li tagħmel ċirku u jgħid għaliex. Dipendenza tinforma lin-nies u lill-aġenti; ma żżomm lil ħadd milli jċaqlaq biljett."
     ]
   },
   "labels": {

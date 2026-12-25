@@ -211,7 +211,9 @@
     "text": [
       "Öffnen Sie in der nativen Nessie-App <strong>Admin</strong> › <strong>KI-Modelle</strong> › <strong>Sprache und Audio</strong>. Wenn auf Ihrem Gerät <strong>Lokale englische Diktierfunktion</strong> verfügbar ist, laden Sie das Modell herunter und erlauben Sie beim ersten Aufnehmen den Mikrofonzugriff. Diktieren Sie mit dem Mikrofon in einer Unterhaltung und prüfen Sie den Text, bevor Sie ihn senden.",
       "Wählen Sie bei Mac- und Windows-Versionen mit <strong>Nessie Diktierfunktion</strong> im Avatar-Menü den Eintrag aus, um das Diktierfenster zu öffnen. Auf dem Mac finden Sie unter <strong>Nessie</strong> › <strong>Werkzeuge</strong> auch den Eintrag <strong>Diktierfunktion</strong>. Richten Sie die lokale Diktierfunktion über eine native App ein, nicht im Browser.",
-      "Die Erkennung läuft auf Ihrem Gerät. Der Download wird fortgesetzt, solange die App geöffnet ist, und beim erneuten Öffnen fortgesetzt. Bevor das Modell verfügbar wird, prüft die App die Dateien."
+      "Die Erkennung läuft auf Ihrem Gerät. Der Download wird fortgesetzt, solange die App geöffnet ist, und beim erneuten Öffnen fortgesetzt. Bevor das Modell verfügbar wird, prüft die App die Dateien.",
+      "Ist das lokale Diktieren ausgeschaltet, sendet das Teammodell deine Aufnahme an den Sprachdienst deines Teams. Prüfe den Text vor dem Senden.",
+      "Auf einem Telefon oder Tablet können Sie das heruntergeladene Modell auf derselben Seite entfernen, um Speicherplatz freizugeben, und es später erneut herunterladen."
     ]
   },
   "article": {

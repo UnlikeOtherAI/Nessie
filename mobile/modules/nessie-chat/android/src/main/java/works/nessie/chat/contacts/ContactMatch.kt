@@ -2,7 +2,6 @@ package works.nessie.chat
 
 import androidx.compose.runtime.*
 import org.json.JSONObject
-import java.util.UUID
 import works.nessie.ui.*
 
 @Composable
@@ -14,156 +13,82 @@ internal fun ContactMatch(
     action: String,
     authority: JSONObject?,
     suggestion: JSONObject?,
+    recovery: AssignmentRecovery,
+    other: String = "",
     close: () -> Unit,
 ) {
+    if (action == "assign") {
+        val current = contact.rows("identities").firstOrNull { it.id == identity?.id }
+        if (current == null || authority == null || !contact.optBoolean("canAct") ||
+            contact.text("teamId") != session.route.team || authority.text("teamId") != session.route.team) {
+            PageNote(session.contacts("contacts.unavailable"))
+        } else key(current.id, contact.optInt("revision"), authority.text("provider")) {
+            ContactAssignment(session, actions, contact, current, authority, recovery, close)
+        }
+        return
+    }
     var search by remember { mutableStateOf("") }
     var query by remember { mutableStateOf("") }
-    var kind by remember { mutableStateOf("person") }
-    var peer by remember(suggestion?.id) { mutableStateOf(suggestion?.obj("other")?.id.orEmpty()) }
+    var peer by remember(suggestion?.id, other) { mutableStateOf(suggestion?.let {
+        val one = it.obj("contact")
+        if (one.id == contact.id) it.obj("other").id else one.id
+    } ?: other) }
     val merging = action == "merge"
-    val assigning = action == "assign" && identity != null
-    val read = readPage(listOf(session.route.owner, action, kind, query), actions.version) {
-        if (merging) session.get(clientsQuery("$CLIENTS_API/contacts/search", "teamId" to session.route.team,
-            "q" to query)).rows("contacts").filter { it.id != contact.id }
-        else if (kind == "person") session.get(clientsQuery("$CLIENTS_API/customers", "teamId" to session.route.team,
-            "query" to query)).rows("records")
-        else {
-            val provider = session.get("$CLIENTS_API/crm-authorities").rows("authorities")
-                .first { it.text("teamId") == session.route.team }.text("provider")
-            val catalog = session.get("$CLIENTS_API/crm-profiles/" + segment(provider) + "/" +
-                segment(session.route.team) + "/catalog")
-            val objectId = catalog.obj("mapping").obj("objects").text(kind)
-            require(kind != "location" || objectId.isNotEmpty())
-            session.get(clientsQuery("$CLIENTS_API/crm-records/" + if (kind == "business") "businesses" else "objects",
-                "teamId" to session.route.team, "query" to query, "objectId" to objectId,
-                "limit" to "10")).rows("records")
-        }
-    }
-    fun assign(row: JSONObject?) {
-        val item = identity ?: return
-        val recordKey = row?.optJSONObject("key") ?: row
-        val target = recordKey?.let {
-            clientsBody("kind" to kind, "provider" to it.text("provider"), "objectId" to it.text("objectId"),
-                "recordId" to it.text("recordId").ifEmpty { it.id })
-        }
-        val current = item.optJSONObject("assignment")
-        val expected = current?.let {
-            clientsBody("kind" to it.text("kind"), "provider" to it.text("provider"),
-                "objectId" to it.text("objectId"), "recordId" to it.text("recordId"))
-        }
-        actions.submit("assign", session.contacts("contacts.unavailable")) {
-            val result = session.clientsWrite(contactApi(contact.id) + "/identities/" + segment(item.id) + "/assignment",
-                "PUT", clientsBody("requestId" to UUID.randomUUID().toString(),
-                    "expectedRevision" to contact.optInt("revision"), "expectedTarget" to expected, "target" to target))
-            close()
-            val resultId = result.text("contactId")
-            if (resultId.isNotEmpty() && resultId != contact.id) session.open(contactPath(resultId))
-            else actions.refresh()
-        }
-    }
-    if (assigning) {
-        ClientsPicker(session.contacts("assignment.assign"), kind, listOf("person", "business", "location").map {
-            it to session.copy.text("ClientsRecords", "profiles.roles.$it")
-        }) { kind = it }
-        if (identity?.optJSONObject("assignment") != null) {
-            PageButton(session.contacts("assignment.unlink"), actions.busy == null) { assign(null) }
-        }
-    }
     if (peer.isNotEmpty()) {
-        val details = readPage(Triple(session.route.owner, contact.id, peer), actions.version) {
-            val other = session.get(contactApi(peer)).obj("contact")
-            require(other.text("teamId") == session.route.team && other.id != contact.id)
-            other
+        ContactMergeReview(session, actions, contact.id, peer, suggestion, close)
+        return
+    }
+    val read = readPage(listOf(session.route.owner, action, query), actions.version) {
+        if (merging && query.isEmpty()) emptyList()
+        else if (merging) session.get(clientsQuery("$CLIENTS_API/contacts/search", "teamId" to session.route.team,
+            "q" to query)).rows("contacts").filter { it.id != contact.id }
+        else session.get(clientsQuery("$CLIENTS_API/customers", "teamId" to session.route.team,
+            "query" to query)).rows("records")
+    }
+    fun link(recordKey: JSONObject, target: String, suggestionId: String = "") {
+        actions.submit("link", session.contacts("assignment.saveFailed")) {
+            val body = clientsBody("key" to recordKey)
+            if (suggestionId.isNotEmpty()) body.put("suggestionId", suggestionId)
+            session.clientsWrite(contactApi(contact.id) + "/record-link", "PUT", body)
+            close()
+            session.open(target)
         }
-        ClientsRead(session, details, actions, session.contacts("contacts.unavailable")) { other ->
-            ContactMerge(session, actions, contact, other, suggestion?.id.orEmpty(), close)
+    }
+    // The address named a suggestion that somebody has answered since.
+    val review = session.clientsParam("review")
+    if (merging && review.isNotEmpty() && review != "choose") {
+        NessieNotice(session.contacts("merge.gone"))
+        return
+    }
+    if (merging) PageNote(session.contacts("merge.pick.description"))
+    ClientsField(session.contacts(if (merging) "merge.pick.search" else "contacts.search"), search) { search = it }
+    PageButton(session.contacts("contacts.search")) { query = search.trim() }
+    actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
+    if (merging && query.isEmpty()) {
+        PageNote(session.contacts("merge.pick.hint"))
+        return
+    }
+    if (!merging && query.isEmpty()) contact.rows("suggestions")
+        .filter { it.text("kind") == "link" && it.optJSONObject("record") != null }.forEach { row ->
+            val record = row.obj("record")
+            val target = session.contactRecordPath(record.obj("key"), authority)
+            PageButton(session.contacts("assignment.suggested") + " · " + record.clientsLabel(),
+                actions.busy == null && target != null && contact.optBoolean("canAct")) {
+                if (target != null) link(record.obj("key"), target, row.id)
+            }
         }
-    } else {
-        ClientsField(session.contacts("contacts.search"), search) { search = it }
-        PageButton(session.contacts("contacts.search")) { query = search.trim() }
-        ClientsRead(session, read, actions, session.contacts("contacts.unavailable")) { rows ->
-            if (rows.isEmpty()) PageNote(session.contacts("contacts.noMatch"))
-            rows.forEach { row ->
+    ClientsRead(session, read, actions, session.contacts(
+        if (merging) "merge.pick.failed" else "assignment.searchFailed")) { rows ->
+        if (rows.isEmpty()) PageNote(session.contacts(if (merging) "merge.pick.empty" else "contacts.noMatch"))
+        rows.forEach { row ->
+            if (merging) ContactSide(session, row) { if (actions.busy == null) peer = row.id }
+            else {
                 val recordKey = row.obj("key")
                 val target = session.contactRecordPath(recordKey, authority)
-                PageButton(row.clientsLabel(), actions.busy == null && (merging || (assigning && kind != "person") || target != null)) {
-                    when {
-                        merging -> peer = row.id
-                        assigning -> assign(row)
-                        target != null -> actions.submit("link", session.contacts("contacts.unavailable")) {
-                            session.clientsWrite(contactApi(contact.id) + "/record-link", "PUT",
-                                clientsBody("key" to recordKey))
-                            close()
-                            session.open(target)
-                        }
-                    }
+                PageButton(row.clientsLabel(), actions.busy == null && target != null) {
+                    if (target != null) link(recordKey, target)
                 }
             }
         }
     }
-}
-
-@Composable
-private fun ContactMerge(
-    session: PageSession,
-    actions: PageActions,
-    first: JSONObject,
-    second: JSONObject,
-    suggestion: String,
-    close: () -> Unit,
-) {
-    val left = first.obj("recordLink").obj("key")
-    val right = second.obj("recordLink").obj("key")
-    val conflict = left.text("recordId").isNotEmpty() && right.text("recordId").isNotEmpty() &&
-        left.text("provider") == right.text("provider") && left.text("teamId") == right.text("teamId") &&
-        left.text("recordId") != right.text("recordId")
-    fun firstSeen(contact: JSONObject) = contact.rows("identities").map { it.text("firstSeenAt") }
-        .filter { it.isNotEmpty() }.minOrNull() ?: contact.text("lastSeenAt")
-    val initial = when {
-        left.text("recordId").isEmpty() != right.text("recordId").isEmpty() ->
-            if (left.text("recordId").isNotEmpty()) first.id else second.id
-        firstSeen(first) <= firstSeen(second) -> first.id
-        else -> second.id
-    }
-    var keep by remember(first.id, second.id) { mutableStateOf(initial) }
-    var record by remember(keep) { mutableStateOf("survivor") }
-    val deep = left.text("provider") == "deepcrm"
-    var mergeRecords by remember(first.id, second.id) { mutableStateOf(deep) }
-    var confirm by remember { mutableStateOf(false) }
-    val survivor = if (keep == first.id) first else second
-    val merged = if (keep == first.id) second else first
-    val label = session.copy.text("ClientsWork", "merge.submit")
-    PageNote(session.copy.text("ClientsWork", "merge.description"))
-    ClientsPicker(session.copy.text("ClientsWork", "merge.keepContact"), keep,
-        listOf(first.id to first.clientsLabel(), second.id to second.clientsLabel())) { keep = it }
-    if (conflict) {
-        ClientsPicker(session.copy.text("ClientsWork", "merge.keepRecord"), record,
-            listOf("survivor" to survivor.obj("recordLink").obj("record").clientsLabel(),
-                "merged" to merged.obj("recordLink").obj("record").clientsLabel())) { record = it }
-        NessieSwitchRow(session.copy.text("ClientsWork", if (deep) "merge.deepCrm" else "merge.hubSpot"),
-            mergeRecords, { mergeRecords = it })
-    }
-    val canWrite = survivor.optBoolean("canAct") && merged.optBoolean("canAct")
-    PageButton(label, canWrite && actions.busy == null) { confirm = true }
-    NessieConfirm(confirm, label, label, session.copy("Cancel"), onConfirm = {
-        actions.submit("merge", session.copy.text("ClientsWork", "merge.failed")) {
-            val body = clientsBody("mergedContactId" to merged.id, "survivorRevision" to survivor.optInt("revision"),
-                "mergedRevision" to merged.optInt("revision"))
-            if (suggestion.isNotEmpty()) body.put("suggestionId", suggestion)
-            if (conflict) body.put("crm", clientsBody("keepRecordOf" to record, "mergeRecords" to mergeRecords))
-            val id = try {
-                session.post(contactApi(survivor.id) + "/merge", body).text("survivorId").ifEmpty { survivor.id }
-            } catch (failure: PageFailure) {
-                if (failure.code !in listOf("CRM_APPROVAL_REQUIRED", "CONTACT_MERGED") ||
-                    failure.details?.text("survivorId") != survivor.id) throw failure
-                survivor.id
-            }
-            close()
-            if (id != first.id) session.open(contactPath(id))
-            else {
-                session.clientsUpdate("review" to "", "link" to "")
-                actions.refresh()
-            }
-        }
-    }, onDismiss = { confirm = false })
 }

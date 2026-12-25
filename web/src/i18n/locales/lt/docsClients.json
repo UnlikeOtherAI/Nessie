@@ -51,7 +51,7 @@
   "teamFinance": {
     "title": "Darbas su komandos finansais",
     "text": [
-      "Pasirinkite komandą ir pagrindinėje navigacijoje atidarykite <strong>Finansai</strong>. Kiekviena komanda turi savo įrašus. Jūsų prieigos teisės toje komandoje lemia, ką galite matyti ir keisti.",
+      "Pasirinkite komandą ir pagrindinėje navigacijoje atidarykite <strong>Finansai</strong>. Kiekviena komanda turi savo įrašus. Jūsų prieigos teisės toje komandoje lemia, ką galite matyti ir keisti. Telefone atidarykite skiltį Finansai iš kortelių juostos arba skilties Klientai. Norėdami pakeisti įmonę, pasirinkite Apžvalga.",
       "Finansų nustatymuose atverkite prieigos skiltį. Įgaliotas komandos administratorius gali suteikti nariui teisę skaityti kasos knygą arba priskirti buhalterio vaidmenį.",
       "Norėdami ieškoti arba susiaurinti rezultatus, šalia sąrašo pavadinimo atverkite filtrus. Skaičius ant piktogramos rodo aktyvių filtrų skaičių.",
       "Bakstelėkite arba spustelėkite datos lauką, kad atidarytumėte kalendorių. Datos lauke pasirinkite dieną, o mėnesio lauke pasirinkite mėnesį.",
@@ -84,6 +84,7 @@
     "title": "Peržiūrėti sąskaitas ir taisyti operacijas",
     "steps": [
       "Atidarykite <strong>Finansai</strong> › <strong>Sąskaitos</strong> ir pasirinkite <strong>Pridėti sąskaitą</strong>. Įveskite jos pavadinimą, valiutą, atidarymo datą ir pradinį likutį. Naujiems įrašams naudokite aktyvią sąskaitą.",
+      "Telefone atverkite filtrus, kad pakeistumėte laikotarpį arba išvalytumėte paiešką. Norėdami pasirinkti kitą įmonę, finansų apžvalgoje atverkite įmonių sąrašą.",
       "Atidarykite sąskaitą, kad peržiūrėtumėte jos operacijas. Nustatykite <strong>Iki</strong>, kad matytumėte likutį pagal pasirinktą įrašo datą. Pasirinkite <strong>Tvarkyti sąskaitą</strong>, kad ją pervadintumėte, archyvuotumėte arba vėl aktyvuotumėte. Prieš archyvuodami, baikite likusius planus. Sąskaita išlaiko savo istoriją ir likutį.",
       "Iš sąskaitos arba iš <strong>Operacijos</strong> atidarykite įrašą, kurį norite taisyti. Pirma pašalinkite banko išrašo atitikimą, o jei tai pervedimas, patikrinkite abi sąskaitas. Pasirinkite <strong>Storninti operaciją</strong> arba <strong>Storninti pervedimą</strong> ir įveskite datą bei priežastį. Pervedimo storno kompensuoja abu įrašus. Jei operacija atsirado iš kvito, atidarykite kvitą ir jį ištaisykite.",
       "Prijungtų programų prašymus peržiūrėkite skiltyje <strong>Kasos knygos patvirtinimai</strong>.",
@@ -102,7 +103,7 @@
     "title": "Įkelti ir įregistruoti išlaidų kvitą",
     "steps": [
       "Filtruokite kvitus pagal būseną. Operacijų sąrašą atnaujinkite pritaikę datų intervalą.",
-      "Finansų skiltyje atverkite savo atlyginimą ir išlaidas, pridėkite kvitą, nurodykite, kas mokėjo, ir nusiųskite buhalterijai. Čia matysite jo būseną. Buhalteris gali priimti tikrintiną kvitą arba grąžinti jį nurodęs priežastį. Norėdami atsisiųsti išduotą algalapį, atverkite algalapius ir patvirtinkite savo tapatybę. Kvitų skiltyje matysite, kiek darbuotojų kvitų dar reikia patikrinti. Priimtą kvitą galite atverti kasos knygoje. Pakartotinai pateikę grąžintą kvitą, jūs ir buhalteris kvito kortelėje galite atverti <strong>Ankstesni pateikimai</strong> ir peržiūrėti ankstesnius duomenis bei grąžinimo priežastį. Pradinis failas lieka pridėtas.",
+      "Finansų skiltyje atverkite savo atlyginimą ir išlaidas, pridėkite kvitą, nurodykite, kas mokėjo, ir nusiųskite buhalterijai. Čia matysite jo būseną. Buhalteris gali priimti tikrintiną kvitą arba grąžinti jį nurodęs priežastį. Norėdami atsisiųsti išduotą algalapį, atverkite algalapius ir patvirtinkite savo tapatybę. Kvitų skiltyje matysite, kiek darbuotojų kvitų dar reikia patikrinti. Priimtą kvitą galite atverti kasos knygoje. Pakartotinai pateikę grąžintą kvitą, jūs ir buhalteris kvito kortelėje galite atverti <strong>Ankstesni pateikimai</strong> ir peržiūrėti ankstesnius duomenis bei grąžinimo priežastį. Pradinis failas lieka pridėtas. Jei „iOS“ ar „Android“ programėlėje nesate tikri, ar kvitas išsiųstas, prieš siųsdami dar kartą patikrinkite jo būseną.",
       "Atidarykite <strong>Finansai</strong> › <strong>Kvitai</strong>. Prireikus pridėkite tiekėją, tada pasirinkite <strong>Pridėti kvitą</strong> ir prikabinkite originalų XML, PDF, JPEG arba PNG failą, iki 10 MiB. Įveskite kvite nurodytą sumą ir valiutą. Pasiūlymo galite paprašyti ir pridėdami kvitą. Kvitą taip pat galite nufotografuoti telefonu. Prieš išsaugodami peržiūroje patikrinkite, ar aiškiai matyti data ir bendra suma. Galite nuskaityti pardavėją, datą, valiutą, bendrą sumą ir nurodytą PVM. Prieš išsaugodami patikrinkite duomenis ir trūkstamus įveskite patys.",
       "Atidarykite išsaugotą kvitą ir pasirinkite <strong>Įregistruoti išlaidas</strong>. Pasirinkite aktyvią sąskaitą kvito valiuta ir įveskite faktinę mokėjimo datą. Originalą galite atsisiųsti iš kvito.",
       "Norėdami ištaisyti įregistruotą kvitą, pirma pašalinkite banko išrašo atitikimą iš jo operacijos. Atidarykite kvitą, pasirinkite <strong>Anuliuoti kvitą</strong> ir nurodykite priežastį bei korekcijos datą. Originalas ir korekcija lieka skiltyje <strong>Kvitų istorija</strong>.",
@@ -214,7 +215,7 @@
       "Skiltyje „Finansai“ atidarykite išrašytą kreditinę sąskaitą. Priskirkite turimą kreditą sąskaitai arba užregistruokite jau grąžintą sumą."
     ],
     "after": [
-      "Skiltyje <strong>Admin › Finance settings › Business entities</strong> pasirinkite bet kurios įmonės <strong>Invoice settings</strong> (arba perjunkite įmones skiltyje <strong>Issuer and numbering</strong>). Kiekvienas komandos verslo subjektas saugo savo adresus, privalomus rekvizitus, 2026 m. taisykles visoms 27 ES šalims ir Jungtinei Karalystei, PNG arba JPEG logotipą, šabloną, akcento spalvą, banko duomenis, numeravimo serijas, juodraščius ir išrašytas sąskaitas. Prieš išsaugodami patikrinkite maketą paspaudę <strong>Download sample PDF</strong> skiltyje <strong>Appearance &amp; logo</strong>.",
+      "Skiltyje <strong>Admin › Finance settings › Business entities</strong> pasirinkite bet kurios įmonės <strong>Invoice settings</strong> (arba perjunkite įmones skiltyje <strong>Issuer and numbering</strong>). Kiekvienas komandos verslo subjektas saugo savo adresus, privalomus rekvizitus, 2026 m. taisykles visoms 27 ES šalims ir Jungtinei Karalystei, PNG arba JPEG logotipą, šabloną, akcento spalvą, banko duomenis, numeravimo serijas, juodraščius ir išrašytas sąskaitas. Prieš išsaugodami patikrinkite maketą paspaudę <strong>Download sample PDF</strong> skiltyje <strong>Appearance &amp; logo</strong>. Prijungta programa taip pat gali skaityti, išsaugoti ir ištrinti juodraščius bet kurioje iš šių įmonių, kai nurodo įmonę.",
       "Norėdami išsiųsti fiksuotą PDF failą el. paštu iš sunumeruoto paruošimo, dokumento išrašymo dieną (UTC) pasirinkite <strong>Siųsti PDF el. paštu</strong>. Pasirinkite komandai bendrą „Mail“ pašto dėžutę ir patikrinkite išsaugotą gavėją, PDF failą bei pranešimą. Pasirinkite <strong>Peržiūrėti el. laišką</strong>, tada – <strong>Siųsti el. laišką</strong>. Jei rezultatas neaiškus, pasirinkite <strong>Tikrinti siuntimo būseną</strong>. Pašto serverio priėmimas fiksuoja perdavimo įrodymą. Grįžkite į paruošimą ir patvirtinkite išrašymą."
     ]
   },
@@ -246,9 +247,10 @@
   "where": {
     "title": "Kur tai rasti",
     "items": [
-      "Kompiuteryje atverkite <strong>Clients</strong> ir pamatysite <strong>Dashboard</strong>. „iPhone“ skirtukų juostoje arba meniu <strong>More</strong> palieskite <strong>Clients</strong>, tada iš meniu pasirinkite puslapį. Jei „Android“ negavote atsakymo išsiuntimo patvirtinimo, vėl atverkite pokalbį ir prieš siųsdami dar kartą patikrinkite pristatymą.",
-      "„Android“ įrenginyje „Nessie“ automatiškai atnaujina prisijungimo seansą. Jei matote parinktį bandyti dar kartą, palieskite ją, kad puslapis būtų įkeltas iš naujo. Jei negavote patvirtinimo, kad susitikimas sukurtas, prieš dar kartą siųsdami kvietimus patikrinkite kalendorių.",
-      "Atverkite <strong>Calendars</strong> tiesiai virš <strong>Outbox</strong>. Pagal numatytuosius nustatymus skiltis sutraukta ir šiame įrenginyje įsimena jūsų pasirinkimą. „Android“ įrenginyje pasirinkto kalendoriaus ar paskyros pavadinimas rodomas virš visų kalendorių rodymo mygtuko.",
+      "Kompiuteryje atverkite <strong>Clients</strong> ir pamatysite <strong>Dashboard</strong>. Telefono programėlėse bakstelėkite <strong>Clients</strong> skirtukų juostoje arba skiltyje <strong>More</strong> ir meniu pasirinkite puslapį.",
+      "Jei negavote patvirtinimo, kad susitikimas sukurtas, prieš dar kartą siųsdami kvietimus patikrinkite kalendorių.",
+      "Atverkite <strong>Calendars</strong> tiesiai virš <strong>Outbox</strong>. Pagal numatytuosius nustatymus skiltis sutraukta ir šiame įrenginyje įsimena jūsų pasirinkimą. Bendrinamas kalendorius rodo dalyvius.",
+      "Telefono programose klientų meniu palieskite tris taškus šalia pašto dėžutės, kad atidarytumėte jos nustatymus. Po kalendoriumi esantis sąrašas paaiškina, ką reiškia kiekviena spalva.",
       "Klientų meniu yra <strong>Gautieji</strong> su <strong>Visi</strong>, <strong>Mano</strong> ir <strong>Nepriskirti</strong>, tada po vieną eilutę kiekvienam kanalui skiltyje <strong>Paskyros</strong> ir po vieną kiekvienam etapui skiltyje <strong>Gyvavimo ciklas</strong>. Jūsų asmeniniai kanalai pažymėti <strong>Tik jums</strong>, o šalia <strong>Gautieji</strong> esantis + atveria <strong>Pridėti kanalą</strong>.",
       "<strong>Užduotys</strong> meniu viršuje išvardija tolesnius veiksmus, kuriuos jūsų komanda turi atlikti.",
       "Visos komandos nustatymai yra <strong>Administravimas</strong> › <strong>Klientai</strong>: <strong>Kanalai</strong>, <strong>Išsaugoti atsakymai</strong> ir <strong>Kalbos ir vertimas</strong>."
@@ -259,13 +261,12 @@
     "text": [
       "Siunčiamųjų aplanko gyvavimo ciklo skiltyje pasirinkite „Dar neišsiųsta“, kad pamatytumėte peržiūros laukiančius, suplanuotus ar agentui grąžintus pranešimus.",
       "Klientų skiltyje atverkite siunčiamų arba gautų laiškų gyvavimo ciklą. Matomi tik tie etapai, kuriuose yra žinučių. Patvirtinus pirmą siuntimą, žinutė lieka siunčiamų laiškų aplanke kaip šaltasis kontaktas. Klientui atsakius visas pokalbis perkeliamas į gautus laiškus. Ten galite parengti kitą žinutę ir peržiūrėti ją siunčiamų laiškų aplanke tame pačiame etape.",
-      "Ankstesnes versijas rasite pakeitimų istorijoje po juodraščiu ar išsiųsta žinute. Jei agentas perrašė žinutę, čia taip pat matysite naujausią pastabą apie prašytus pakeitimus. Komandos administratoriai keičia etapus ir nurodymus skiltyje Administravimas › Klientai › Klientų kortelės › Pardavimo ciklas. Pagal šiuos nurodymus Jev priskiria santykiui etapą."
+      "Ankstesnes versijas rasite pakeitimų istorijoje po juodraščiu ar išsiųsta žinute. Jei agentas perrašė žinutę, čia taip pat matysite naujausią pastabą apie prašytus pakeitimus. Komandos administratoriai keičia etapus ir nurodymus skiltyje Administravimas › Klientai › Klientų kortelės › Pardavimo ciklas. Pagal šiuos nurodymus Jev priskiria santykiui etapą. Jei norite etapą pataisyti patys, iš pokalbio atverkite kliento informaciją ir dalyje „Pardavimo ciklas“ pasirinkite kitą."
     ]
   },
   "before": {
     "title": "Prieš pradedant",
     "items": [
-      "Pirmą kartą atvėrus Klientus, siūloma <strong>Išbandyti Klientus nemokamai mėnesį</strong>. Nieko nemokate, kol nepasirenkate plano.",
       "Pokalbiai atkeliauja, kai prijungtas kanalas. Tai gali padaryti bet kas iš komandos, sau ar komandai; žr. <channels>Klientų kanalai</channels>."
     ]
   },
@@ -288,7 +289,8 @@
     ],
     "after": [
       "Žinutę, kuriai atsakyti nereikia, pavyzdžiui padėką, galima pažymėti <strong>Atsakymas nereikalingas</strong> iš jos meniu, todėl pokalbis nebeskaičiuojamas kaip laukiantis.",
-      "Pirma žinutė, išsiųsta iš skilties <strong>Siuntimo dėžutė</strong>, laukia skiltyje <strong>Siuntimo dėžutė</strong> › <strong>Išsiųsta</strong>; kai klientas atsako, pokalbis atsiranda skiltyje <strong>Gautieji</strong>."
+      "Pirma žinutė, išsiųsta iš skilties <strong>Siuntimo dėžutė</strong>, laukia skiltyje <strong>Siuntimo dėžutė</strong> › <strong>Išsiųsta</strong>; kai klientas atsako, pokalbis atsiranda skiltyje <strong>Gautieji</strong>.",
+      "Jei valdote pokalbį ir nepavyko įkelti priedo, bandykite dar kartą iš žinutės meniu."
     ],
     "figure": {
       "alt": "Facebook pokalbis Klientų gautuosiuose po Perėmimo, virš žinučių — Tęsti automatinius atsakymus, o po jomis — atsakymo langelis.",
@@ -346,14 +348,14 @@
     "title": "Parašyti el. laišką",
     "text": [
       "Naudokite <strong>Įterpti</strong> skiltyse <strong>Klientai</strong> › <strong>Naujas laiškas</strong>, laiško juodraštyje <strong>Siuntimo dėžutė</strong>, laiške, atidarytame su <strong>Rašyti su DI</strong>, arba rašydami <strong>Gautuosiuose</strong> iš prijungtos pašto dėžutės.",
-      "„Android“ pašte atverkite paieškos filtrus, kad rastumėte laiškus pagal siuntėją, gavėją, temą arba datą. Galite įvesti visą temą su tarpais.",
+      "Telefono programėlėse atverkite Pašto paieškos filtrus, kad rastumėte laiškus pagal siuntėją, gavėją, temą ar datą. Galite įvesti visą temą su tarpais.",
       "Perbraukite laišką sąraše, kad pažymėtumėte jį kaip skaitytą ar neskaitytą, perkeltumėte į archyvą arba peržiūrėtumėte kitus veiksmus.",
-      "„Android“ įrenginyje galite pasirinkti gijas keliuose puslapiuose ir visoms pritaikyti vieną veiksmą. Jei netekote prieigos prie pašto dėžutės, atverkite jos nuostatas pašte. Jei veiksmas pavyko tik iš dalies, pakartokite jį tik tiems pokalbiams, kurie liko pažymėti.",
-      "„Android“ įrenginyje pažymėkite tekstą formatuotame el. laiške ir palieskite formatavimo mygtuką. Palietę priedą galite peržiūrėti PDF failą, vaizdą arba „Office“ dokumento tekstą. Plačiaekraniame planšetiniame kompiuteryje laiškas atidaromas šalia sąrašo.",
+      "Telefono programėlėse galite pažymėti kelias gijas ir visoms pasirinkti vieną veiksmą. Jei netekote prieigos prie pašto dėžutės, atverkite jos nuostatas pašte. Jei veiksmas pavyko tik iš dalies, pakartokite jį tik tiems pokalbiams, kurie liko pažymėti. Prieš vėl atveriant juodraštį paštas patikrina šaltinį. Jei nepavyksta, bandykite dar kartą.",
+      "Palietę priedą galite peržiūrėti PDF failą, vaizdą arba „Office“ dokumento tekstą. Plačiaekraniame planšetiniame kompiuteryje laiškas atidaromas šalia sąrašo.",
       "El. laiškų gijoje atverkite „Daugiau“, jei norite bendrinti nuorodą kanale, paklausti agento arba sukurti projekto bilietą. Tinkamą priedą galite siųsti ir į Finansus. Patikrinkite, kas matys iš privačios pašto dėžutės nukopijuotą turinį."
     ],
     "steps": [
-      "Parašykite žinutę. Įrankių juosta prideda paryškinimą, kursyvą, antraštes, sąrašus, citatas ir nuorodas.",
+      "Parašykite žinutę. Įrankių juosta prideda paryškinimą, kursyvą, antraštes, sąrašus, citatas ir nuorodas. Telefono programėlėse bakstelėkite <strong>Paprastas tekstas</strong>, kad laiškas būtų išsiųstas be formatavimo, tiksliai toks, kokį parašėte.",
       "Paveikslėliui pasirinkite <strong>Įterpti</strong> › <strong>Paveikslėlis</strong>, tada <strong>Šis kompiuteris</strong> arba <strong>Dokumentai</strong>. Pažymėję įterptą paveikslėlį, galite naudoti <strong>Pridėti nuorodą</strong> arba <strong>Aprašyti paveikslėlį</strong>.",
       "Vaizdo įrašui pasirinkite <strong>Įterpti</strong> › <strong>Vaizdo įrašas</strong>, tada <strong>Įklijuoti nuorodą</strong> arba <strong>Dokumentai</strong>. Jei Nessie nepavyksta gauti kadro, pasirinkite paveikslėlį. Gavėjas, paspaudęs paveikslėlio atkūrimo mygtuką, atvers vaizdo įrašą.",
       "Dokumentui pasirinkite <strong>Įterpti</strong> › <strong>Dokumentas</strong> ir pasirinkite jį iš <strong>Dokumentai</strong>. Laiške rodoma kortelė, kurią gavėjas gali atidaryti.",
@@ -364,7 +366,12 @@
       "Organizacijos savininkas ar administratorius nustato poraštę skiltyje <strong>Administravimas</strong> › <strong>El. pašto adresai</strong> › <strong>El. pašto parašai</strong>. Pradėkite nuo dizaino arba naudokite <strong>Keisti dizainą</strong>, tada pasirinkite išdėstymą, logotipą, akcento spalvą, skyriklį, susietą banerį ir smulkų tekstą. Parašo duomenyse pasirinkite paveikslėlį, kad galėtumėte naudoti <strong>Pridėti nuorodą</strong> arba <strong>Aprašyti paveikslėlį</strong>. Įjunkite <strong>Naudoti visuose el. pašto adresuose</strong>, kad tai taptų įmonės numatytuoju parašu. Kiekvienas adresas gali pasirinkti savo variantą skiltyje <strong>Naudoti įmonės parašą</strong>.",
       "Jei įmanoma, paraše naudokite mažesnius nei 100 KB vaizdus. Vieno vaizdo įkėlimo riba yra 500 KB.",
       "Savo parašo duomenis įrašykite skiltyje <strong>Jūsų nustatymai</strong> › <strong>Profilis</strong>.",
-      "Organizacijos administratoriai gali pridėti parašus visiems, o komandos administratoriai – savo komandai. Šiai komandai skirtą parašą pasirinkite savo profilyje arba rašydami laišką."
+      "Organizacijos administratoriai gali pridėti parašus visiems, o komandos administratoriai – savo komandai. Šiai komandai skirtą parašą pasirinkite savo profilyje arba rašydami laišką.",
+      "Jei pristatymas nepatvirtintas, prieš rašydami kitą laišką patikrinkite išsiųstus laiškus savo pašto tarnyboje.",
+      "Jei juodraščio negalima saugiai redaguoti arba pakeitimas nepatvirtintas, prieš rašydami naują laišką patikrinkite juodraštį sistemoje „Gmail“.",
+      "Agento pasiūlytame laiške pasirinkite „Redaguoti“. Prieš siųsdami patikrinkite gavėjus ir parašą.",
+      "Laiške ar cituojamame tekste palieskite nuorodą arba telefono numerį, kad atidarytumėte.",
+      "Norėdami išsiųsti sąskaitą finansų skyriui, pasirinkite veiksmą šalia reikiamo priedo ir patikrinkite failo pavadinimą."
     ]
   },
   "translate": {

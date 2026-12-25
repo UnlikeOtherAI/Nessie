@@ -93,8 +93,14 @@
       "Izaberite <strong>Napravi zadatak</strong>. Zadatak se pojavljuje u prvoj koloni table."
     ],
     "after": [
-      "Na iPhone-u ili iPad-u nalepite snimak ekrana u opis ili izaberite fotografiju iz biblioteke.",
       "Ako zatvorite prozor pre nego što napravite zadatak, vaš nacrt se čuva za sledeći put."
+    ]
+  },
+  "ticketNumbers": {
+    "title": "Brojevi zadataka",
+    "text": [
+      "Svaki zadatak ima broj u svom projektu, prikazan iza skraćenice projekta: <strong>ERP-42</strong> je zadatak 42 u projektu ERP. Svaka pretraga zadataka ga nalazi po celom ključu, samo po broju ili po delu naslova.",
+      "Skraćenicu bira Nessie. Da biste je promenili, otvorite <strong>Postavke</strong> projekta → <strong>Općenito</strong> → <strong>Skraćenica</strong>. Ima od 2 do 10 slova ili cifara i dva projekta u timu ne mogu imati istu. Menjaju se prikazani ključevi; brojevi zadataka i linkovi ostaju isti."
     ]
   },
   "assign": {
@@ -118,7 +124,7 @@
     ],
     "items": [
       "<strong>Komentari</strong>: pišite u polje na dnu i izaberite <strong>Objavi</strong>. <strong>Priloži</strong> dodaje fajl, kao dokument ili kao prilog. Svoje komentare možete izmeniti ili obrisati iz njihovog menija.",
-      "<strong>Prilozi</strong>: <strong>Otpremi fajl</strong>, ili prevucite fajlove na spisak. Uklanjanje fajla ga označava kao uklonjenog, sa vašim imenom i opcionim razlogom; i dalje se može preuzeti.",
+      "<strong>Prilozi</strong>: <strong>Otpremi fajl</strong>, ili prevucite fajlove na spisak. Uklanjanje fajla ga označava kao uklonjenog, sa vašim imenom i opcionim razlogom; i dalje se može preuzeti. Izaberite fajl da ga pregledate; zvuk i video se puštaju u pregledu.",
       "<strong>Dokumenti</strong>: povežite dokument ili fasciklu iz Dokumenata projekta, otpremite fajl, ili pokrenite <strong>Nova beleška</strong> ili <strong>Novi spreadsheet</strong> koji pripada zadatku. Izaberite povezani dokument da se otvori u Dokumentima, gde se fajl može preuzeti. Svaki povezani dokument zatim navodi zadatak pod <strong>Povezani zadaci</strong>.",
       "<strong>Oznake</strong>: izaberite postojeće ili ukucajte novo ime i napravite ga. <strong>Upravljaj oznakama…</strong> otvara podešavanja oznaka table.",
       "<strong>Активност</strong>: трећа картица захтева приказује шта се променило и ко је то променио, од најновијег, док захтев постоји. Ако промена именује нешто што више не можете да отворите, списак ту стаје и то каже."
@@ -177,6 +183,20 @@
       "Da stavite zadatak u epik, izaberite <strong>Epik</strong> u zadatku, ili prevucite njegovu karticu na karticu epika.",
       "Epik prikazuje <strong>Zadaci u ovom epiku</strong> i koliko ih je završeno. <strong>Dodaj zadatak</strong> pravi novi unutar njega; <strong>Dodaj postojeći…</strong> dovodi zadatak koji je već na tabli.",
       "Epik ne može biti unutar drugog epika."
+    ]
+  },
+  "dependencies": {
+    "title": "Zavisnosti",
+    "text": [
+      "Zavisnost govori da jedan zadatak čeka drugi. Zadatak može zavisiti od više drugih i više njih može zavisiti od njega, i između projekata vašeg tima."
+    ],
+    "steps": [
+      "Otvorite zadatak i pronađite <strong>Zavisi od</strong>.",
+      "Izaberite <strong>Dodaj zavisnost</strong>, tražite po naslovu ili broju i izaberite zadatak. Ponovite za svaki.",
+      "Da biste uklonili zavisnost, izaberite <strong>Ukloni</strong> pored nje (krstić na telefonu)."
+    ],
+    "after": [
+      "<strong>Čekaju ovaj zadatak</strong> navodi zadatke koji zavise od ovog, a kartica na tabli pokazuje koliko nezavršenih zadataka čeka. Nessie odbija zavisnost koja bi napravila krug i kaže zašto. Zavisnost obaveštava ljude i agente; nikoga ne sprečava da premesti zadatak."
     ]
   },
   "labels": {

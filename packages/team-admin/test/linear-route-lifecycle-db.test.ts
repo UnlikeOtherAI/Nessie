@@ -7,7 +7,7 @@ import { managedFixture } from './linear-route-lifecycle-fixture.js'
 import { reconcileLinearBoardColumns } from '../src/linear-board-columns.js'
 import { reconcileLinearTaskPlacements, rehomeLinearTask } from '../src/linear-task-route.js'
 import { lockTicketColumn, lockTicketForWork, ticketInWorkFlow } from '../src/ticket-work-lock.js'
-import { resolveProjectTaskDetailPlacement } from '../src/board-placement.js'
+import { readTaskBoardLocations, resolveProjectTaskDetailPlacement } from '../src/board-placement.js'
 import { refreshLinearSourceSchema } from '../src/linear-source-schema.js'
 import { LinearSourceContentionError } from '../src/linear-source-retry.js'
 import { putBoardSourceMappings } from '../src/board-source-structure.js'
@@ -141,6 +141,7 @@ dbTest('materializing the same default home preserves work; terminal detail keep
   const column = await s.prisma.boardColumn.findFirstOrThrow({ where: { boardId: s.board.id,
     stateBindings: { array_contains: [{ sourceId: s.source.id, externalStateId: 'canceled' }] } } })
   assert.equal((await resolveProjectTaskDetailPlacement(s.prisma, canceled))?.columnId, column.id)
+  assert.equal((await readTaskBoardLocations(s.prisma, [canceled])).get(canceled.id)?.column, column.name)
   assert.equal(await s.prisma.$transaction(tx => lockTicketColumn(tx, s.task.id)), null,
     'an exact terminal display column cannot restore work authority')
   assert.equal(await ticketInWorkFlow(s.prisma, { taskId: s.task.id, boardId: s.board.id,

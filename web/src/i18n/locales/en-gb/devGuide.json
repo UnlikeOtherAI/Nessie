@@ -8,9 +8,9 @@
     "items": [
       "In Dev, open Work and choose Workflows. Start from a template or a blank canvas. Tap a step to edit it. Save the draft, then publish a revision. Open a ticket’s dependencies to edit its plan.",
       "Open <strong>Dev</strong> in the main sidebar, below <strong>Projects</strong>. It opens on <strong>Work</strong>.",
-      "Dev's menu has three pages, <strong>Work</strong>, <strong>Machines</strong> and <strong>Failing CI</strong>, then <strong>Needs you</strong> and <strong>Tickets in progress</strong> with one row per ticket. Coding sessions on your computers are listed after them.",
+      "Dev's menu has three pages, <strong>Work</strong>, <strong>Machines</strong> and <strong>Failing CI</strong>, then <strong>Needs you</strong> and <strong>Tickets in progress</strong> with one row per ticket. Your T3 Code sessions are under <strong>T3 Sessions</strong> after them; press it to open or close the list.",
       "On a phone, Dev opens on its menu. Choose <strong>Work</strong> or a ticket from there.",
-      "A machine's own page opens from its row on <strong>Machines</strong>. It has the <strong>Monitor</strong>, <strong>Computer sessions</strong> and <strong>Availability</strong> tabs, and <strong>Pause all work</strong> at the top."
+      "A machine's own page opens from its row on <strong>Machines</strong>. It has the <strong>Monitor</strong>, <strong>Computer sessions</strong> and <strong>Availability</strong> tabs, and <strong>Pause all work</strong> at the top. <strong>Monitor</strong> charts processor and graphics use over the last 60 seconds; in the phone and tablet apps, touch the chart to read a moment."
     ]
   },
   "before": {
@@ -29,10 +29,10 @@
       "<strong>Each developer installs it and signs in themselves.</strong> Nessie does not install T3 Code, contains none of it and does not replace it.",
       "<strong>Nessie Computer discovers it automatically.</strong> When Nessie Computer runs on the same machine as T3 Code, Dev automatically loads your T3 sessions in T3 mobile’s exact layout (project badges, status colours, pull-request counts, model icons and Active, Working, Snoozed and Settled shelves) and exposes a local t3-code MCP server.",
       "<strong>Agents with access to your computer can interact with T3 via MCP automatically.</strong> Any agent allowed on that computer (such as your CTO agent) can discover t3-code via tool_catalog, load the compact t3-mcp skill, and list, read, start or message threads without extra OAuth or per-tool grants.",
-      "In Dev, open your local T3 Code session to read earlier messages, send instructions or stop a run. You don’t need to sign in again.",
+      "In Dev, open your local T3 Code session to read earlier messages, send instructions or stop a run. You don’t need to sign in again. Scroll up in a T3 Code session to load older messages automatically.",
       "<strong>A thread Nessie starts for a ticket is an ordinary T3 Code thread.</strong> It appears in T3 Code’s own apps beside the developer’s other threads. The ticket shows the working branch and the model reported for the last run. After a disconnect, resume the same session. A new push clears the previous review. The Computer owner approves each setup request separately. In Dev, ticket threads are read-only."
     ],
-    "native": "Coding sessions that Nessie Computer runs itself still work as before: they appear in the same lists, and their owner answers them on their own page in Dev."
+    "native": "Dev lists T3 Code sessions. Coding sessions that Nessie Computer runs itself still work as before: open one from its ticket or from the conversation that started it."
   },
   "work": {
     "title": "See which tickets are being developed",
@@ -43,7 +43,7 @@
       "Look at <strong>Needs you</strong> in the menu, or the <strong>Needs you</strong> stage in the list. Those tickets wait for an answer only you can give.",
       "Open a row to see that ticket's development."
     ],
-    "allSessions": "Below the ticket list, <strong>Work</strong> shows every coding session across your computers—including auto-discovered T3 Code, Codex and Claude Code sessions—in one chronological list with the latest updated on top, showing the computer, project badge, status colour, PR count and model icon for each row. In the Dev menu, multiple sources are separated into their own sections underneath Work.",
+    "allSessions": "Below the ticket list, <strong>T3 Sessions</strong> lists your T3 Code sessions from every computer that shows them, with the computer, project badge, status colour, PR count and model icon for each row. While a computer is offline, its last list stays here.",
     "figure": {
       "alt": "Dev's Work page: a list of tickets with their stage, the agent and sessions working on them, and their pull request. Two tickets at the top are marked Needs you.",
       "caption": "Work lists the tickets being developed. Tickets that need you come first."
@@ -55,8 +55,9 @@
       "Open the ticket from <strong>Work</strong> or from the Dev menu.",
       "If a session is waiting for you, a notice at the top says so. For a T3 Code session, press <strong>Answer in T3 Code</strong> and answer it there. For a Nessie Computer session, press <strong>Answer it</strong> to answer on its page in Dev.",
       "Under <strong>Working on it</strong>, each row is one coding session: a <strong>Main session</strong>, a <strong>Review session</strong> or a <strong>Helper session</strong>, with its state, machine and model.",
-      "Open a T3 Code session to read what it did: your instructions, the agent's messages and each tool it ran, with <strong>Show output</strong> for the result. Press <strong>Show earlier</strong> for older steps.",
+      "Open a T3 Code session to read what it did: your instructions, the agent's messages and each tool it ran, with <strong>Show output</strong> for the result. Scroll up in a T3 Code session to load older messages automatically.",
       "To answer the session or change its course, press <strong>Open in T3 Code</strong>.",
+      "<strong>Tokens used</strong> shows what each model read and wrote in this ticket's T3 Code sessions, and how many runs failed or restarted. “At least” means part of the usage was not reported. The counts need an up-to-date Nessie Computer on the machine that runs T3 Code.",
       "<strong>What happened</strong> at the bottom lists the ticket's events, newest first. <strong>Open ticket</strong> and <strong>Open work conversation</strong> at the top take you to the ticket on its board and to the agent's conversation about it."
     ],
     "readOnly": "The session page in Dev is a record. Nothing you do there reaches the session; you answer it in T3 Code.",
@@ -109,7 +110,7 @@
     "steps": [
       "Under <strong>What this machine is</strong>, choose <strong>A personal computer</strong> (its owner's work comes first) or <strong>A team machine</strong> (kept for the team's work; tickets go here first).",
       "Under <strong>Coding sessions</strong>, <strong>Agents may work on tickets here</strong> turns ticket work on or off.",
-      "Under <strong>When</strong>, choose <strong>Any time</strong>, <strong>Only during these hours</strong> or <strong>Not during these hours</strong>, then tick the days and set each day's times and the <strong>Time zone</strong>. To use a work computer at night and at weekends, choose <strong>Not during these hours</strong> and enter your working hours.",
+      "Under <strong>When</strong>, choose <strong>Any time</strong>, <strong>Only during these hours</strong> or <strong>Not during these hours</strong>, then tick the days and set each day's times and the <strong>Time zone</strong>. To use a work computer at night and at weekends, choose <strong>Not during these hours</strong> and enter your working hours. On Android, find your time zone by city.",
       "Under <strong>How many at once</strong>, set <strong>Sessions at once</strong>: the most coding sessions that may run on the machine together, helpers included.",
       "On a personal computer, switch on <strong>Lend to the team</strong> to let team tickets run on it during the hours above.",
       "Under <strong>Builds</strong>, <strong>Builds may run on this machine</strong> and its own hours decide whether the team's builds and tests may run there."
@@ -153,17 +154,17 @@
     "agentPicks": "That is all an agent needs. It sees which computers your T3 Code runs on and the projects in it, and picks the project for each ticket itself; you do not enter a project or an address for it."
   },
   "apps": {
-    "title": "Dev in the iPhone and iPad apps",
-    "intro": "In the iPhone and iPad apps, open the <strong>More</strong> tab and choose <strong>Dev</strong>. It opens on its menu (<strong>Work</strong>, <strong>Machines</strong> and <strong>Failing CI</strong>, then tickets that need you and tickets in progress), and you can pull down on any screen to read it again.",
+    "title": "Dev in the phone apps",
+    "intro": "In the phone apps, open <strong>More</strong> and choose <strong>Dev</strong>. It opens on its menu (<strong>Work</strong>, <strong>Machines</strong> and <strong>Failing CI</strong>, then tickets that need you and tickets in progress), and you can pull down on any screen to read it again.",
     "items": [
       "<strong>Work</strong>: switch between <strong>In progress</strong> and <strong>Done</strong>, and open a ticket.",
       "A ticket: read its stage, its coding sessions and <strong>What happened</strong>, and choose the platform or machine under <strong>Where it runs</strong>. When a session waits for you, press <strong>Answer in T3 Code</strong>.",
       "A session's log: read what a T3 Code session did. To answer it, press <strong>Open in T3 Code</strong>.",
       "<strong>Machines</strong>: read <strong>Capacity</strong> for team machines, your computers and computers shared with you, and see the T3 Code connections.",
-      "A machine: on <strong>Availability</strong>, set what the machine is, the hours for coding sessions and builds, <strong>Sessions at once</strong> and <strong>Lend to the team</strong>, or press <strong>Pause all work</strong> or <strong>Resume work</strong>. Each choice saves when you make it. Hours use the time zone shown under the days."
+      "A machine: on <strong>Availability</strong>, set what the machine is, the hours for coding sessions and builds, <strong>Sessions at once</strong> and <strong>Lend to the team</strong>, or press <strong>Pause all work</strong> or <strong>Resume work</strong>. Each choice saves when you make it. Hours use the time zone shown under the days.",
+      "A coding session: send a message or stop it when its connection allows. A terminal screen can be read but not typed into."
     ],
-    "pages": "A machine's <strong>Monitor</strong> and <strong>Sessions</strong> tabs, <strong>Live load</strong> on <strong>Machines</strong>, <strong>Failing CI</strong> and a session that Nessie Computer runs itself open inside the app as the same pages the browser shows. Back returns you to where you were. A phone held sideways shows all of Dev as pages. The tickets, the machines and who may change them are the same as in the browser.",
-    "android": "On Android, open More and choose Dev to check tickets, read session logs or change a machine’s availability. Open a ticket or coding session from the Dev menu. Tickets waiting for your input appear first."
+    "pages": "On the web, iOS and Android, Dev shows sessions and messages saved on this device while it reconnects. Once Nessie confirms your access, you can send messages again. On iOS and Android, open Builderella to check build logs or DeepTest to follow existing tickets."
   },
   "words": {
     "title": "What the words mean",
@@ -272,7 +273,7 @@
   },
   "organize": {
     "title": "Organize T3 Code sessions",
-    "text": "In Dev → Work → All coding sessions, open ⋯ to pin, snooze, settle or archive a session. Use Group to collect sessions from several computers. Open Archived and choose Restore to bring a session back. The menu is also on the session, its ticket and its log. The main session stays open while its ticket is in progress or in review.",
+    "text": "In Dev → Work → T3 Sessions, open ⋯ to pin, snooze, settle or archive a session. Use Group to collect sessions from several computers. Open Archived and choose Restore to bring a session back. The menu is also on the session, its ticket and its log. The main session stays open while its ticket is in progress or in review.",
     "availability": "The ticket and log menus offer Settle, Move back to active, Group, Archive and Restore. To use groups, turn on Thread Groups in T3 Code under Settings → Labs."
   },
   "deepTest": {

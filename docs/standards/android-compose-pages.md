@@ -1,19 +1,29 @@
 # Android Compose pages
 
+Font and display size changes belong to the current activity. Keep the route
+and live draft while the system updates the view configuration. Retiring a
+restored session ends its calls.
+Use the original send action to check an uncertain mailbox delivery. A
+delivery-unknown response without an action ID still requires checking Sent
+before starting another message.
+
 When a read returns 401, keep it in the loading state while the existing renewal
 request runs. Sensitive readers immediately withdraw the previous snapshot.
 A new grant revision restarts the read. If no revision arrives within 12 seconds
 and the same route is still active, offer retry. A 403 or 404 clears the snapshot
 immediately. This handling never resubmits a write.
 
-Inline Calendar and Mail editors defer direct-launch notifications until dismissal. Calendar
-refreshes on return to the foreground. Contacts refreshes every 15 seconds while visible and
+Inline Calendar and Mail editors defer direct-launch notifications until dismissal.
+On return to the foreground, refresh Calendar and recheck Mail’s account directory and
+visible list and thread, even if the change stream is still connected. Contacts refreshes every 15 seconds while visible and
 idle. During credential renewal, keep the Calendar editor mounted and block saves until the
 current account can read the event again. Drop the editor if that read confirms access loss.
-Outbox polls while visible and retains edits and the pending save identity per item and viewer in the active team
-session. Retire those entries on loss of access, a team change or session retirement.
+Outbox polls while visible. Edits save themselves; an unsaved edit and the pending save identity stay per item and
+viewer in the active team session. Retire those entries on loss of access, a team change or session retirement.
 
-Mail keeps its thread list beside the reader from 540 dp of available content width. Removing
+Mail opens a thread selected from the inbox within the same owner on phones and tablets.
+Direct thread links still open their own route. From 540 dp of available content width,
+the reader sits beside the thread list. Removing
 a thread closes the reader and refreshes the list. Personal mailbox excerpts, project tickets,
 Finance files and questions to team agents require confirmation before sharing.
 Swipe actions and selection use the same mailbox and folder grouping. A live refresh
@@ -58,10 +68,10 @@ The shell owns the route registry, including legacy addresses and sheet presenta
 
 The conversation calls `ConversationCards(session: PageSession, message: JSONObject,
 channelId: String, threadId: String, onRefresh: () -> Unit)` with the full message wire
-object. All navigation uses `session.open(path)` or `session.emit("back")`. Use
-`session.emit("present-web")` only for an explicit Open in web action. Personal assistant email setup uses the
-validated Triggers address, as on iOS. Only offer it for the current non-guest
-participant with the Admin and Clients sections enabled. The active picker must
+object. All navigation uses `session.open(path)` or `session.emit("back")`. A page
+that cannot draw its address sends `session.emit("open-or-missing")`, and the core says "Can't open this here" in its
+place. Personal assistant email setup uses the validated Triggers address, as on iOS. Only offer it for the current
+non-guest participant with the Admin and Clients sections enabled. The active picker must
 publish the Triggers choice for that room and thread. Page actions
 carry the owner and are ignored after retirement.
 
@@ -91,63 +101,70 @@ carry the owner and are ignored after retirement.
   The production module and the standalone device fixture compile the same screen files.
   Keep Expo imports in the host modules.
 
-## Launch and the hosted shell
+## Launch
 
-The v2 capability in the shell selects Compose routes. Older installations keep
-the v1 matcher. The bridge owns navigation history and validates each route
-against the current document, team generation and owner. A route grant alone
-does not hide the hosted page. A matching Compose frame must acknowledge it.
-Opening a sheet keeps the matching parent mounted underneath it.
+The app core decides which pages are open and which stay mounted
+([the native stack](../navigation/native-stack.md#the-app-core)). Compose draws
+them and keeps no history of its own.
 
-On a returning Android launch, show the local Channels menu first. If the cached surface
-takes more than four seconds to draw, begin native session restoration once. Keep the
-hosted document unmounted during that attempt. Loading its
-small copy catalogue and reading the private launch cache require no network.
-The cache contains labels and route references, never credentials or message
-bodies. A tap is an intent to navigate. Resolve it against the current account,
-team and live directory when the matching owner is visible. Either the tap or
-the directory response can arrive first. Keep a mailbox choice on a failed
-account read and offer Retry or Cancel. Only replace the private menu with a
-complete directory. Resolve a selected tab by key against the live tab order.
-After the splash fades, Kotlin can renew the last signed-in account using
-the HttpOnly cookie for its slot. Use only the installed API origin and the
-saved Admin origin. Commit any rotated cookie before allowing a document to
-start. An ordinary refresh omits the slot from its body. Reject any explicit
-change of slot, user, organisation or team. Only a server-issued session can
-open the live directory and native destinations. Keep the bearer in memory.
+On a returning launch, show the Channels menu of the last run first
+(`home/ChannelsLaunchCache.kt`). It needs no network. The cache holds labels and
+route references for a week, never credentials or message bodies. It goes at the
+first frame of the live screen. A tap is an intent to navigate: resolve it
+against the current account, team and live directory. Either the tap or the
+directory can arrive first. Keep a mailbox choice on a failed account read and
+offer Retry or Cancel. Only replace the private menu with a complete directory.
 
-On this path, resolve Channels, Clients and Dev dock actions in the native shell.
-Check the actual address against the section and the renewed section policy.
-Map Channels creation actions to the same destinations that Clients opens by
-address. A creation sheet owns a child grant. Only the child takes input while
-the parent stays mounted. Closing the matching child restores that parent.
-Navigating elsewhere retires both grants. The menu watchdog stays paused during
-cookie rotation, including while committing the response to the cookie store.
-On a 401, refresh once for both current owners. Validate the account slot,
-identity and section access again, keep the owner IDs and generation stable,
-and advance the credential revision. Never replay a write automatically.
-While a creation sheet is open, keep incoming pushes pending until dismissal.
-On tablets, keep the section menu beside its detail and preserve the chosen
-sidebar width. Opening a conversation's email trigger settings requires the
-new owner's published section model as well as a painted destination.
+Meanwhile the core restores the session natively
+(`mobile/modules/nessie-session`). Only a session the server issued can open the
+live directory. The bearer stays in memory. On a 401 the session is renewed once
+for every open page. Owner ids and the generation stay the same and the
+credential revision moves on. Never replay a write automatically.
 
-First-time sign-in, account recovery, switching teams and hosted destinations
-start Admin. If Compose cannot mount the menu or the refresh fails, let Admin
-handle recovery. Bind a pending action to the same user, organisation and
-team, and replay it only after the matching destination has painted. Never
-reuse an earlier selection after Back or a tab change.
-
-Start the Android page watchdog on the first grant. Keep the web route live
-until Compose reports ready. Renewing credentials must not restart the timer.
-Request notification permission after handoff and respect a previous refusal.
-While a native sheet or inline editor is active, keep the latest notification
-in the shell. Do not inject it, replay it or advertise it on document startup.
-Apply this rule to both returning launches and hosted sessions. A revalidation
-that hides a sensitive reader must not release a retained edit.
+A creation sheet has a grant of its own. Only the sheet takes input while its
+parent stays mounted, and closing it returns to that parent. While a sheet or an
+inline editor is open, the core keeps the latest notification and opens it
+afterwards. A revalidation that hides a sensitive reader must not release a
+retained edit. The app asks for the notification permission after the first
+screen is drawn and respects an earlier refusal.
 
 Use the private draft store to record uncertain writes before sending. Scope
 each receipt to the origin, account, organisation, team and destination. Restore
 the frozen payload or look up the server action before creating a new request.
+Use the existing microphone and segment queue for dictation in chat and Mail.
+A ready, enabled local recognizer needs no network. With local dictation turned
+off, check the selected team’s voice capability. If local setup is incomplete,
+explain where audio goes and require the person to choose the team service.
+Request microphone permission from the owning composer before starting capture.
+Wait for the same page to resume and its window to regain focus. Do not treat the
+permission activity as an interruption of an active recording. Offer the app’s
+settings after denial. Stop and report an interruption on recorder failure,
+a change of input device or system silencing. Quiet speech is a valid recording.
+Bind each segment to its recording and page owner. Only insert a complete
+transcript into the originating draft. Never send the draft automatically.
+
+Only edit an existing Gmail draft when the live provider marks it editable and
+every attachment has a stable fingerprint. Otherwise point to Gmail. Keep an
+unconfirmed draft update distinct from an unconfirmed delivery. Before a Gmail
+replacement, checkpoint its action ID. Reconcile failures before editing again.
+A discarded action ends the draft and offers a new email. If Gmail content
+is missing (404 or 502 PROVIDER_FAILED), first verify the scoped action. A
+provider error alone never establishes discard or permits editing.
+
+Display email and campaign bodies in the page's native text flow. Treat markup
+as inert input. Only an explicit per-message decision enables remote images.
+Preview links stay inactive. Use the dialler for phone numbers in mail.
+
+Keep the eight most recent ordinary room IDs per signed-in team. Resolve their
+names and access through the live directory. Customer details and Finance need
+new authorised reads after the page resumes, even on the same credential.
+Assigning an address reuses the team record editor. Keep the creation receipt
+separate from the assignment request so retrying cannot create a second record.
+For an agent's mail proposal, accept the current `/channels/inbox/mail/` and
+older `/mail/` links. Match the exact path and resolved edit action to the requested
+card, account, folder and thread before applying any fields. Load the signature
+choice from the team catalogue. Keep the message override separate from the
+team choice and mailbox default.
 For Mail, check the action ID, provider and connection before accepting its
 status. A confirmed undo releases the receipt and rotates the request keys.
 For Dev steering, use the admitted link and the original client action ID
@@ -198,24 +215,55 @@ in a project they can use and talk to agents there. Their menu omits project
 creation and shared rooms. Computer, browser and research actions require the
 corresponding work tools. Badge other guests from the team's people directory.
 
-On a tablet, keep the hosted section menu active beside the native detail. Remove
-the hosted detail when Compose confirms the current history entry has painted.
-Sheets still suspend the menu until all covering layers have closed.
+On a tablet the section menu stays beside the detail and keeps the chosen width.
+Sheets suspend it until all covering layers have closed.
 
 ## Android verification
 
 The small APK under `mobile/test/android-pages/device` runs production Compose
-screens against local responses. It cannot verify the Expo or WebView handoff.
+screens against local responses. It cannot verify the Expo host or the app core.
+The Builderella recipe `mobile-android` builds it as far as the APK, because Kotlin
+accepts code that D8 refuses to turn into dex. An early return from `key` is one case.
 Use `mobile/test/android-pages/build-emulator.mjs` in a clean Builderella capture
-with the pinned Kelpie checkout to test that handoff. This build uses a bundled
-JS runtime, a test signing key and a loopback Admin origin. Never distribute it.
+with the pinned Kelpie checkout for those. This build uses a bundled JS runtime,
+a test signing key and a loopback origin. Never distribute it.
 
-For a local test account, run `mobile/test/tablet-native/server.mjs` with
-`TABLET_NATIVE_ADMIN_DIST` set to the checked Admin bundle, `CLIENTS_NATIVE_FIXTURE=1`
-and `ANDROID_CHANNELS_FIXTURE=1`. Reverse emulator port 6517 to the same host port.
-Set `ANDROID_DOCUMENT_DELAY_MS` on a clean emulator install to delay document navigation.
-In this mode the site declines service worker registration so the next launch still
-fetches the delayed document. Omit the variable to exercise the normal cache.
+`mobile/test/tablet-native/server.mjs` answers a local test account with
+`CLIENTS_NATIVE_FIXTURE=1` and `ANDROID_CHANNELS_FIXTURE=1`. Reverse emulator port
+6517 to the same host port. The app signs in on its own screen with a one-off
+code; [Journeys on the installed app](../../mobile/test/tablet-native/README.md)
+has the steps.
 Set `ANDROID_TICKET_GATE=denied` to verify read-only rooms and replies even when
 the agent conversation endpoint returns 404. These switches only affect the
 loopback fixture. Verify launch and authenticated navigation separately.
+
+Newsletter Text blocks use the shared native rich text editor. The Android
+paragraph adapter reads the same safe runs as the mail reader and exports a
+restricted set of paragraph, list, link and inline tags. It never imports
+clipboard markup. Outreach and Mail continue to use the Markdown format.
+
+Keep a pending create-and-assign receipt above the customer visibility gate.
+Reauthorize the conversation, address and CRM authority before offering the
+original assignment again. Never reconstruct its preconditions from a later
+contact revision. Mail Finance actions must identify the selected message
+and attachment and never switch files when the reader refreshes.
+
+## Directory pictures
+
+On the avatar request worker, draw SVG portraits into a 160 px bitmap with
+AndroidSVG. Leave external file resolution disabled. Uploaded photos keep
+their original format. Keep portrait bytes scoped to
+the live grant and out of the launch cache. The directory can open while
+artwork loads. Use the same assistant privacy rule as the transcript.
+
+## Newsletter drafts
+
+Keep a single writer on the campaign editor. Wait 800 ms after input before
+saving. Retain the returned body revision even if the metadata write fails.
+Send only changed metadata fields and preserve edits made during a write.
+On a failed save, wait for an explicit retry. Both Back controls must offer
+to save or discard unsaved changes, and a queued notification waits for the
+writer. Never release an old write into a new owner or grant. Done drains edits
+made during a save before returning. A confirmed reload replaces the body,
+metadata, undo history and base revision together after a successful read.
+Keep local edits if the read fails or the person keeps typing.

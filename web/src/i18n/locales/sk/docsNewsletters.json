@@ -20,7 +20,9 @@
     "items": [
       "Poštová schránka tímu, z ktorej sa odosiela, pripojená pod <strong>Admin</strong> › <strong>E-mailové adresy</strong>. Odpovede sa vracajú do nej.",
       "Zoznam kontaktov vo vybranom tíme. Pozrite si <lists>Kontakty a CRM</lists>. Pred naplánovaním kampane skontrolujte, či môžete čítať príjemcov a odosielať zo schránky.",
-      "Vašu poštovú adresu pod <strong>Newsletter</strong> › <strong>Nastavenia</strong> › <strong>Odosielanie</strong>. Vytlačí sa v pätičke každého e-mailu."
+      "Vašu poštovú adresu pod <strong>Newsletter</strong> › <strong>Nastavenia</strong> › <strong>Odosielanie</strong>. Vytlačí sa v pätičke každého e-mailu.",
+      "Adresy odosielateľov môžete spravovať aj priamo v nastaveniach newslettera.",
+      "Ak nie je k dispozícii žiadny odosielateľ, pripojte schránku priamo z konceptu alebo prihlasovacieho formulára."
     ]
   },
   "designs": {
@@ -46,7 +48,7 @@
   "designPreview": {
     "title": "Vyberte si farby a písma",
     "text": [
-      "Otvorený dizajn ukazuje svoje páry písiem v rade nad e-mailom a farebné schémy ako stĺpec bodiek vpravo. Stlačte jednu, aby ste videli, ako sa e-mail mení. <strong>Obrázky</strong> menia odvetvie a na širokej obrazovke <strong>Počítač</strong> a <strong>Telefón</strong> zobrazia e-mail v ktorejkoľvek šírke. <strong>Všetky dizajny</strong> vráti do zoznamu."
+      "Otvorený dizajn ukazuje svoje páry písiem v rade nad e-mailom a farebné schémy ako stĺpec bodiek vpravo. Stlačte jednu, aby ste videli, ako sa e-mail mení. <strong>Obrázky</strong> menia odvetvie a na širokej obrazovke <strong>Počítač</strong> a <strong>Telefón</strong> zobrazia e-mail v ktorejkoľvek šírke. <strong>Všetky dizajny</strong> vráti do zoznamu. V aplikáciách pre iPhone, iPad a Android namiesto toho vyberajte zo zoznamov <strong>Farby</strong> a <strong>Písma</strong> nad e-mailom."
     ],
     "figure": {
       "alt": "Dizajn newslettra otvorený vo veľkom, so štyrmi pármi písiem nad ním, šiestimi farebnými bodkami vpravo a tlačidlom Použiť tento dizajn.",
@@ -90,7 +92,12 @@
   "blocks": {
     "title": "Bloky",
     "text": [
-      "Editor má 31 blokov v šiestich skupinách. Pretiahnite jeden do e-mailu, alebo ho stlačte a pridá sa za vybraný blok. Vyberte blok v e-maile, ak chcete zmeniť jeho slová a nastavenia."
+      "Editor má 31 blokov v šiestich skupinách. Pretiahnite jeden do e-mailu, alebo ho stlačte a pridá sa za vybraný blok. Vyberte blok v e-maile, ak chcete zmeniť jeho slová a nastavenia.",
+      "V textovom bloku označte slová a na paneli nástrojov vyberte formátovanie alebo vložte odkaz.",
+      "V prehliadači telefónu potiahnite náhľad pre počítač do strany a uvidíte e-mail v celej šírke. V aplikáciách pre iPhone, iPad a Android zobrazuje <strong>Počítač</strong> celú šírku zmenšenú tak, aby sa zmestila.",
+      "V aplikáciách pre iPhone, iPad a Android upravujete priamo e-mail. Ťuknutím blok vyberiete a do nadpisov, textu a tlačidiel píšete rovno na mieste. Plus nad vybraným blokom alebo pod ním tam pridá ďalší. Blok presuniete tak, že ho podržíte a potiahnete, alebo použite lištu v dolnej časti obrazovky: <strong>Späť</strong>, <strong>Znova</strong>, <strong>Posunúť nahor</strong>, <strong>Posunúť nadol</strong> a <strong>Upraviť</strong> na nastavenia bloku. Ponuka na lište blok zduplikuje alebo odstráni a presunie ho do karty, stĺpcov alebo pásu vedľa neho. <strong>Osnova</strong> vypíše všetky bloky a ťuknutie na blok otvorí jeho nastavenia.",
+      "Ak koncept upravil niekto iný, načítajte novšiu verziu. Potvrďte iba vtedy, ak chcete zahodiť neuložené zmeny.",
+      "Ak váš tím ešte nevybral priečinok s obrázkami, otvorte v editore nastavenia newslettera a vyberte priečinok."
     ],
     "terms": [
       {
@@ -150,7 +157,9 @@
     "title": "Pozrite si, ako kampaň dopadla",
     "text": [
       "Otvorte odoslanú kampaň. <strong>Prehľad</strong> ukazuje, koľko ľudí otvorilo, kliklo, odhlásilo sa a vrátilo sa, každé porovnané s vaším priemerom, prvých 24 hodín, na ktoré odkazy sa klikalo a prečo ľudia odišli. <strong>Príjemcovia</strong> vypisuje každú osobu a čo urobila, a <strong>Zobraziť</strong> ju zúži napríklad na všetkých, ktorí neotvorili.",
-      "<strong>Odoslať znova…</strong> pošle kampaň znova ľuďom, ktorí sa do zoznamu pridali odvtedy, alebo ľuďom, ktorí ju neotvorili. <strong>Newsletter</strong> › <strong>Výkon</strong> porovnáva všetky vaše kampane za obdobie, ktoré zvolíte."
+      "<strong>Odoslať znova…</strong> pošle kampaň znova ľuďom, ktorí sa do zoznamu pridali odvtedy, alebo ľuďom, ktorí ju neotvorili. <strong>Newsletter</strong> › <strong>Výkon</strong> porovnáva všetky vaše kampane za obdobie, ktoré zvolíte.",
+      "Rozbaľte príjemcu a pozrite si podrobnosti o doručení alebo otvorte jeho kartu kontaktu.",
+      "Otvorte naplánovanú kampaň, skontrolujte príjemcov a pošlite si skúšobný e-mail. Z pôvodného prehľadu otvorte opakované odoslanie a zistite, kto má na starosti ďalší kontakt."
     ],
     "figure": {
       "alt": "Správa odoslanej kampane s dlaždicami pre otvorené, kliknuté, odhlásené a vrátené e-maily a graf prvých 24 hodín.",
@@ -172,7 +181,8 @@
       "V časti <strong>Pridať na vašu stránku</strong> stlačte <strong>Kopírovať kód</strong> a vložte ho na svoju webovú stránku, alebo zdieľajte <strong>Odkaz na formulár</strong>, ktorý hostí Nessie."
     ],
     "after": [
-      "Každé prihlásenie sa pred započítaním potvrdí e-mailom, takže nikoho nepridá niekto, kto zadá jeho adresu. Karta <strong>Prihlásenia</strong> ukazuje každé z nich, označuje jednorazové alebo podozrivé a môže potvrdzovací e-mail poslať znova."
+      "Každé prihlásenie sa pred započítaním potvrdí e-mailom, takže nikoho nepridá niekto, kto zadá jeho adresu. Karta <strong>Prihlásenia</strong> ukazuje každé z nich, označuje jednorazové alebo podozrivé a môže potvrdzovací e-mail poslať znova.",
+      "Rozbaľte zablokované prihlásenie na odber a zistite dôvod zablokovania."
     ]
   },
   "subscriberAlerts": {

@@ -138,3 +138,11 @@ needs its own capability and result verification. Reusable workflows and
 explicit ongoing activation retain their existing owners and trigger contracts.
 
 Verification is described in [cooperation testing](../testing/outcome-cooperation.md).
+
+### Scheduled work and requester turns
+
+Only a live requester can create a goal or start, reopen or stop an outcome
+job. Scheduled runs do not advertise these tools, even with an owner on the
+trigger. A scheduled task must describe work it can perform directly with its
+authorized inputs. An approved goal follows its own bound continuation path.
+An agent must compare saved work with the request before reporting completion.

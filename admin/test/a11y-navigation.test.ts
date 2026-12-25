@@ -69,41 +69,22 @@ test('forced-colors gives the four colour-only signals a non-colour fallback', (
   assert.match(block, /\.admin-card,[\s\S]*?\{[^}]*border-color:\s*CanvasText/)
 })
 
-// The plan (docs/done/2026-09-01-navigation-motion-system.md §4.14) counts
-// nine overlay panels and two stylesheet rules using a bare `vh` unit; all
-// eleven move to `dvh` so the dynamic viewport (not the layout viewport,
-// which a soft keyboard does not shrink) drives their sizing.
-test('no bare vh unit remains in the nine overlay panels', () => {
-  const overlayFiles = [
-    '../src/components/shared/Dialog.tsx',
-    '../src/components/shared/AttachmentViewer.tsx',
-    '../src/components/shared/ImagePdfPreview.tsx',
-    '../src/components/features/channels/ThoughtProcessDialog.tsx',
-    '../src/components/features/billing/UoaBillingCancellationDialog.tsx',
-    '../src/components/features/triggers/TriggerEditorDialog.tsx',
-  ]
-  let bareVhCount = 0
-  for (const file of overlayFiles) {
+// Check the actual size values on each surface. A reference to the
+// dynamic viewport in a comment cannot stand in for a missing rule.
+test('each scrolling overlay uses dynamic viewport units for its height', () => {
+  const overlays = [
+    ['../src/components/shared/Dialog.tsx', 1],
+    ['../src/components/shared/AttachmentViewer.tsx', 1],
+    ['../src/components/shared/ImagePdfPreview.tsx', 3],
+    ['../src/components/features/channels/ThoughtProcessDialog.tsx', 1],
+    ['../src/components/features/billing/UoaBillingCancellationDialog.tsx', 1],
+    ['../src/components/features/triggers/TriggerEditorDialog.tsx', 1],
+  ] as const
+  for (const [file, minimum] of overlays) {
     const text = source(file)
-    // A bare `vh` not immediately preceded by `d` (i.e. not `dvh`) and not
-    // part of an unrelated word.
-    const matches = text.match(/(?<!d)\bvh\b/g) ?? []
-    assert.equal(matches.length, 0, `${file} still has a bare vh unit`)
+    assert.doesNotMatch(text, /\dvh\b/, 'bare viewport height in ' + file)
+    assert.ok((text.match(/\ddvh\b/g) ?? []).length >= minimum, 'missing dynamic viewport height in ' + file)
   }
-  // Dialog.tsx and the attachment viewer with its image/PDF body account for more than one of
-  // the plan's nine — assert the total lands on at least nine dvh conversions
-  // across the group (Dialog xl, AttachmentViewer x3, ThoughtProcessDialog,
-  // UoaBillingCancellationDialog, TriggerEditorDialog). The DeepWater launcher
-  // dialog that was the ninth panel is gone; its successor, the research
-  // brief, wears the shared Dialog's xl geometry. The members popup that was
-  // another is gone too: a conversation's people are its Details' People
-  // section and a project's its Settings'.
-  for (const file of overlayFiles) {
-    // `dvh` always follows a digit here (`88dvh`, `calc(100dvh-2rem)`), so
-    // there is no word boundary before the `d` — only match its tail.
-    bareVhCount += (source(file).match(/dvh\b/g) ?? []).length
-  }
-  assert.ok(bareVhCount >= 9, `expected at least nine dvh conversions, found ${bareVhCount}`)
 })
 
 test('Dialog sizes share the safe dynamic-viewport ceiling', () => {

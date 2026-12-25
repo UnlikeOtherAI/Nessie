@@ -26,6 +26,10 @@ export function createClientJourneys() {
   for (let i = 1; i <= 26; i++) {
     base.add('location', 'quay-' + i, { name: 'Quay studio ' + String(i).padStart(2, '0') })
   }
+  let assignment = { provider: 'hubspot', kind: 'location', objectId: base.objects.location,
+    recordId: 'quay-26', status: 'ready', label: 'Quay studio 26' }
+  let assignmentRevision
+  const receipts = new Map()
   let markedRead = false
   let previews = 0
   let staleWrites = 0
@@ -54,7 +58,8 @@ export function createClientJourneys() {
         return { ...data, records: data.records.map(bind) }
       })
     }
-    if (pathname === '/api/v1/comms/crm-records/objects' && params.get('role') === 'location') {
+    if (pathname === '/api/v1/comms/crm-records/objects' && (params.get('role') === 'location'
+      || params.get('objectId') === base.objects.location)) {
       if (params.get('teamId') !== base.ids.team) return error(403, 'CRM_SCOPE_NOT_FOUND')
       const limit = Number(params.get('limit') ?? 25)
       const cursor = params.get('cursor')
@@ -74,12 +79,30 @@ export function createClientJourneys() {
       return json({ identities: [{ id: base.ids.identity, contactId: base.ids.contact, provider: 'email',
         senderKey: 'casey@acme.example', senderLabel: 'Casey Morgan' }] })
     }
-    if (pathname === '/api/v1/comms/contacts/' + base.ids.contact && method === 'GET') return shared(data => ({
-      ...data, contact: { ...data.contact, identities: data.contact.identities.map(identity => ({
-        ...identity, assignment: { provider: 'hubspot', kind: 'location', objectId: base.objects.location,
-          recordId: 'quay-26', status: 'ready', label: 'Quay studio 26' },
-      })) },
-    }))
+    const person = '/api/v1/comms/contacts/' + base.ids.contact
+    if (pathname === person && method === 'GET') return shared(data => {
+      assignmentRevision ??= data.contact.revision
+      return { ...data, contact: { ...data.contact, revision: assignmentRevision,
+        identities: data.contact.identities.map(identity => ({ ...identity, assignment })) } }
+    })
+    if (pathname === person + '/identities/' + base.ids.identity + '/assignment' && method === 'PUT') {
+      const input = request.postDataJSON()
+      const receipt = receipts.get(input.requestId)
+      if (receipt) return receipt === JSON.stringify(input) ? json({ contactId: base.ids.contact }) : error(409, 'MISMATCH')
+      if (!input.requestId || input.expectedRevision !== assignmentRevision ||
+        ['provider', 'kind', 'objectId', 'recordId'].some(key => input.expectedTarget?.[key] !== assignment?.[key])) {
+        return error(409, 'STALE_CONTACT')
+      }
+      const target = input.target
+      const row = target && base.records.get(target.objectId)?.get(target.recordId)
+      if (target && (!row || target.provider !== 'hubspot' || base.objects[target.kind] !== target.objectId)) {
+        return error(400, 'WRONG_CRM')
+      }
+      assignment = target ? { ...target, status: 'ready', label: row.displayName } : null
+      assignmentRevision++
+      receipts.set(input.requestId, JSON.stringify(input))
+      return json({ contactId: base.ids.contact })
+    }
     if (pathname === mail + '/folders' && method === 'GET') return json({
       folders: [
         { id: 'INBOX', name: 'Inbox', role: 'inbox', unreadCount: 0, selectable: true },

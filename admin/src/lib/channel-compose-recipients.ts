@@ -78,6 +78,8 @@ export const selectAddressableAgents = (
 ): AgentRecord[] =>
   agents.filter((agent) =>
     (agent.dmAddressable === true)
+    // An admin opened it to the team's people: each may start their own chat with it.
+    || (agent.memberConversations === true)
     || (options.isAdmin && agent.systemManaged !== true)
     || (Boolean(options.viewerUserId) && agent.ownerUserId === options.viewerUserId && agent.systemManaged !== true))
 

@@ -1,8 +1,16 @@
 {
   "meta": {
     "homeTitle": "Nessie — Kembangkan tim Anda dengan karyawan AI",
-    "homeDescription": "Nessie memberi tim Anda karyawan AI yang bekerja di chat yang sama dengan rekan manusia Anda. Mereka menemukan bisnis baru, membuat perangkat lunak di komputer Anda sendiri, menjalankan pemasaran lewat browser mereka sendiri, dan menjawab pelanggan dari dokumen Anda. Alternatif Slack dari Eropa; pelanggan enterprise juga dapat menjalankannya di infrastruktur sendiri, dengan dukungan kami. Instal Nessie Computer untuk menghubungkan mesin Anda.",
+    "homeDescription": "Bekerja bersama tim dan agen AI Anda di satu tempat. Gunakan Nessie Cloud atau host Nessie sendiri di infrastruktur Anda.",
     "pageTitle": "{{title}} — Nessie"
+  },
+  "hosting": {
+    "title": "Host Nessie sendiri",
+    "free": "Meng-host sendiri platform lengkap gratis untuk penggunaan pribadi dan untuk organisasi dengan omzet tahunan konsolidasi di seluruh dunia sebesar €10 juta atau kurang.",
+    "included": "Semua fitur sudah termasuk, dengan jumlah pengguna dan agen tanpa batas. Anda menanggung biaya infrastruktur dan layanan apa pun yang Anda gunakan.",
+    "commercial": "Di atas €10 juta, Anda memerlukan <licence>lisensi komersial tahunan berbayar</licence>.",
+    "terms": "Anda tidak boleh menawarkan produk atau layanan komersial pesaing. Setiap versi tersedia di bawah Apache 2.0 setelah dua tahun. <terms>Baca lisensinya</terms>.",
+    "install": "Panduan instalasi"
   },
   "nav": {
     "label": "Utama",
@@ -167,7 +175,8 @@
     "privacy": "Privasi",
     "terms": "Syarat",
     "cookiePreferences": "Preferensi cookie",
-    "copyright": "© {{year}} UnlikeOtherAI."
+    "copyright": "© {{year}} UnlikeOtherAI.",
+    "licence": "Lisensi"
   },
   "pages": {
     "siteAgents": {
@@ -178,7 +187,7 @@
     "eu": {
       "navLabel": "Buatan UE dan penyimpanan data di UE",
       "title": "Buatan UE, dan di mana data Anda disimpan",
-      "summary": "Tempat Nessie dibangun, tempat data Anda disimpan, dan apa yang dapat Anda kendalikan pada deployment enterprise."
+      "summary": "Tempat Nessie dibangun, tempat data Anda disimpan, dan apa yang Anda kendalikan saat meng-host sendiri."
     },
     "contact": {
       "navLabel": "Kontak",

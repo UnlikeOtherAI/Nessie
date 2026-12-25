@@ -15,13 +15,34 @@ const flat = (object, prefix = '') => Object.entries(object).flatMap(([key, valu
 // Whole groups of the admin's `dev` namespace the native screens draw.
 const GROUPS = ['work', 'ticket', 'workStage', 'stageReason', 'admission', 'sessionState', 'sessionWaiting',
   'sessionRole', 'sessionSource', 'sessionAnswerIn', 'pull', 'platform', 'machineKind', 'machines',
-  'availability', 'pauseAll', 'placement', 'log', 't3', 'doorway']
+  'availability', 'pauseAll', 'placement', 'log', 't3', 'doorway', 't3Session', 't3Organize', 'newSession',
+  'ciPage', 'build', 'builderella', 'modelPreferences', 'monitor', 'dashboard', 'chat', 'request', 'nav', 'detail', 'watch',
+  'notice', 'row', 'sections', 'stage', 'subscriptions']
 const SINGLE = ['title', 'monitor.retry', 'monitor.notFound']
 // Keys from another namespace, stored under `<namespace>.<key>`.
-const FOREIGN = [['executors', 'catalog.monitor'], ['executors', 'sessions.list'], ['executors', 'catalog.computerView'],
-  ['common', 'setupDoorway.action'], ['shell', 'navigation.admin'], ['shell', 'adminNav.adminNavigation.groups.computers']]
+const FOREIGN = [
+  ['triggers', 'facts.recentDeliveries'],
+  ...['observed', 'partial', 'unverified', 'waiting', 'sent', 'superseded', 'unmatched']
+    .map(key => ['triggers', 'repository.feedback.' + key]),
+  ...['all', 'codex', 'claude', 't3', 'terminal'].map(name => ['executors', 'catalog.sources.' + name])]
+for (const key of ['description', 'email', 'add', 'remove', 'error', 'loading', 'loadError', 'private', 'doorway']) {
+  FOREIGN.push(['executors', 'sharing.' + key])
+}
+FOREIGN.push(['workflows', 'v2.ticket'], ['executors', 'catalog.source'], ['executors', 'localT3.untitled'],
+  ...['waiting', 'paused', 'empty', 'serviceOnly'].map(key => ['executors', 'localT3.' + key]),
+  ['executors', 'catalog.more'],
+  ...['more', 'show'].map(key => ['executors', 'localT3.' + key]),
+  ['executors', 'retainedImport.discover'], ['executors', 'sessions.shared'], ['executors', 'sessions.yours'],
+  ...['closed', 'failed', 'interrupted', 'starting', 'unknown', 'waiting_for_input', 'working']
+    .map(key => ['statusSentences', 'session.' + key + '.label']),
+  ['common', 'autosave.failed'], ['common', 'autosave.retry'], ['common', 'helpRail.guide'], ['common', 'save'], ['common', 'cancel'], ['executors', 'catalog.monitor'], ['executors', 'sessions.list'], ['executors', 'catalog.computerView'],
+  ['computersHome', 'presence.online.label'], ['computersHome', 'presence.offline.label'],
+  ['common', 'setupDoorway.action'], ['shell', 'navigation.admin'], ['shell', 'adminNav.adminNavigation.groups.computers'])
 // Words only the native screens need.
 const NATIVE = {
+  ...JSON.parse(readFileSync(join(root, 'interface/dev-dashboard-strings.json'), 'utf8')),
+  // Why a computer's T3 Code could not be read, by the code the server sends beside its English sentence.
+  ...JSON.parse(readFileSync(join(root, 'interface/dev-bridge-strings.json'), 'utf8')),
   // A computer's own sessions, as one of three tabs on a phone: the web's "Computer sessions" does not fit.
   'native.machine.sessions': {
     'en-GB': 'Sessions', 'en-US': 'Sessions', cs: 'Relace', de: 'Sitzungen', es: 'Sesiones', fr: 'Sessions',
@@ -30,6 +51,11 @@ const NATIVE = {
   'native.otherSessions.title': {
     'en-GB': 'Sessions without a ticket', 'en-US': 'Sessions without a ticket', cs: 'Relace bez tiketu',
     de: 'Sitzungen ohne Ticket', es: 'Sesiones sin ticket', fr: 'Sessions sans ticket', it: 'Sessioni senza ticket',
+  },
+  'lease.machineSection': {
+    'en-GB': 'Local app access', 'en-US': 'Local app access', cs: 'Přístup k místním aplikacím',
+    de: 'Zugriff auf lokale Apps', es: 'Acceso a apps locales', fr: 'Accès aux applications locales',
+    it: 'Accesso alle app locali',
   },
   'native.otherSessions.description': {
     'en-GB': 'Your own coding sessions that were started without a ticket.',
@@ -49,8 +75,19 @@ const put = (key, locale, value) => {
 }
 for (const locale of LOCALES) {
   const dev = Object.fromEntries(flat(read(locale, 'dev')))
+  for (const [key, value] of flat(read(locale, 'deepTest'))) {
+    if (/^(?:reviewState|ticket|severity|home\.tabs|projects|access\.agreement|access\.you|access\.people\.state|agreement)\./.test(key)
+      || key === 'access.people.title') {
+      put('deepTest.' + key, locale, value)
+    }
+  }
   for (const [key, value] of Object.entries(dev)) {
     if (GROUPS.some(group => key.startsWith(group + '.')) || SINGLE.includes(key)) put(key, locale, value)
+  }
+  // The machine's live leases, as the executors catalogue words them.
+  const executors = Object.fromEntries(flat(read(locale, 'executors')))
+  for (const key of ['localApps', 'until', 'agent', 'end', 'endFailed', 'endOnComputer']) {
+    if (executors['lease.' + key]) put('lease.' + key, locale, executors['lease.' + key])
   }
   for (const [ns, key] of FOREIGN) {
     const value = Object.fromEntries(flat(read(locale, ns)))[key]

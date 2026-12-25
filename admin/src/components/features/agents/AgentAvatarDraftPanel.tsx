@@ -16,18 +16,11 @@ type AgentAvatarDraftPanelProps = {
 }
 
 /** Upload before creation so the ordinary create route can publish the image atomically. */
-export const AgentAvatarDraftPanel = ({
-  avatarAttachmentId,
-  inGroup,
-  name,
-  onAvatarAttachmentChange,
-  role,
-}: AgentAvatarDraftPanelProps) => {
+export function useDraftAvatar(onAvatarAttachmentChange: AgentAvatarDraftPanelProps['onAvatarAttachmentChange']) {
   const { t } = useTranslation('agents')
   const { token } = useAuthSession()
   const [error, setError] = useState<string | null>(null)
   const [uploading, setUploading] = useState(false)
-  const draftAgent = { avatarAttachmentId, id: 'new-agent', name, role }
 
   const handleSave = async (blob: Blob) => {
     setError(null)
@@ -46,6 +39,18 @@ export const AgentAvatarDraftPanel = ({
     }
   }
 
+  return { t, token, error, uploading, handleSave }
+}
+
+export const AgentAvatarDraftPanel = ({
+  avatarAttachmentId,
+  inGroup,
+  name,
+  onAvatarAttachmentChange,
+  role,
+}: AgentAvatarDraftPanelProps) => {
+  const { t, token, error, uploading, handleSave } = useDraftAvatar(onAvatarAttachmentChange)
+  const draftAgent = { avatarAttachmentId, id: 'new-agent', name, role }
   return (
     <AvatarUploadPanel
       busy={uploading}

@@ -82,7 +82,6 @@ export const runTeamSearchTool = async (
       select: {
         id: true,
         label: true,
-        type: true,
         visibility: true,
         ...channelReferenceProjectSelect,
         team: { select: { name: true } },

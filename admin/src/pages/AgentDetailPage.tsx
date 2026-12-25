@@ -76,7 +76,7 @@ export const AgentDetailPage = () => {
  * the flow. If opening fails, retry the conversation with the saved agent;
  * never create it twice or substitute its settings page for the requested chat.
  */
-export const NewAgentPage = () => {
+export function useNewAgentPage() {
   const { t: pageT } = useTranslation('agentPage')
   const { token } = useAuthSession()
   const location = useLocation()
@@ -103,6 +103,12 @@ export const NewAgentPage = () => {
     }
     void navigate(returnTo ?? AGENTS_PATH, { replace: true })
   }
+  return { pageT, token, createdAgent, conversation, conversationFailed, openCreatedConversation, onBack }
+}
+
+export const NewAgentPage = () => {
+  const { pageT, token, createdAgent, conversation, conversationFailed, openCreatedConversation, onBack } =
+    useNewAgentPage()
   if (createdAgent) return (
     <div className="flex h-full min-h-0 flex-col" data-testid="created-agent-conversation">
       <ScreenHeader

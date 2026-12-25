@@ -41,7 +41,6 @@
   "start": {
     "title": "Comença pel xat web",
     "steps": [
-      "Obre <strong>Clients</strong> i prem <strong>Prova Clients gratis durant un mes</strong>.",
       "Posa les teves respostes en una carpeta a <strong>Documents</strong>.",
       "Afegeix un <channels>xat web</channels>, tria l’agent i aquesta carpeta, i enganxa una línia de codi al teu web.",
       "Comença amb <strong>Esborranys per aprovar</strong> i llegeix el que escriu l’agent. Passa a <strong>Respon automàticament</strong> quan hi confiïs."

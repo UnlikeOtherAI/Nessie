@@ -128,15 +128,18 @@ internal class ExampleClients(private val server: android.content.SharedPreferen
         "/api/v1/comms/contacts/search" -> """{"contacts":[{"email":"alex@example.invalid","label":"Alex Morgan"}]}"""
         CLIENT_ENDPOINTS -> """{"endpoints":[{"id":"box","canReply":true,"label":"Print desk","provider":"email"},
             {"id":"mobile","canReply":true,"label":"Studio SMS","provider":"sms"}]}"""
-        "/api/v1/comms/email-signature", "/api/v1/comms/email-signature/catalog" -> "{}"
         "/api/v1/comms/sms/conversations" -> {
             require(body?.text("endpointId") == "mobile" && !body.has("attachmentIds") && !body.has("subject"))
             throw PageFailure("HTTP_402", JSONObject().put("code", "BILLING_SMS_INSUFFICIENT_CREDITS"))
         }
         "/api/v1/billing-platform/billing/capability" -> """{"canManageBilling":false}"""
         "/api/v1/billing-platform/billing/credits/funding-request" -> """{"delivered":true}"""
-        "$CLIENT_CONVERSATIONS/client/sender" -> JSONObject().put("messages", messages)
+        // The reply agent's thread stands among the emails. An email without its conversation stays hidden.
+        "$CLIENT_CONVERSATIONS/client/sender" -> JSONObject().put("messages", JSONArray(messages.toString())
+                .put(JSONObject("""{"id":"orphan","conversationId":"gone","kind":"inbound",
+                    "body":"This email must not appear.","occurredAt":"2026-12-18T12:05:00Z"}""")))
             .put("sources", JSONArray().put(conversation)).put("emailCount", 1)
+            .put("activities", JSONArray("""[{"threadId":"proof","channelId":"room"}]"""))
             .put("replyTargets", JSONArray("""[{"agent":{"name":"Robin"},"endpointId":"box"}]""")).toString()
         "$CLIENT_CONVERSATIONS/client/sender/request" -> {
             val request = requireNotNull(body)

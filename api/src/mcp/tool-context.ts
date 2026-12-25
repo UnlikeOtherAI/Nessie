@@ -181,6 +181,8 @@ export type McpToolContext = {
 
 /** The parts of a task record these tools read. */
 export type TaskWithOrigin = {
+  /** Its key, `ERP-42`; null in no project. */
+  key?: string | null
   runId?: string | null
   commentCount?: number
   externalLink: { externalUrl: string; provider: string; writeMode: string } | null

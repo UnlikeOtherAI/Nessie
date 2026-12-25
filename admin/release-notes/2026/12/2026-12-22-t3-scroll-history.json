@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Scroll back through T3 Code sessions",
+  "changes": [
+    "In Dev, scroll up in a T3 Code session to load older messages automatically on the web, iPhone, iPad and Android. If a page fails to load, use the button above the messages to try again."
+  ]
+}

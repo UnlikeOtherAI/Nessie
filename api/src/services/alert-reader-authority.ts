@@ -18,6 +18,8 @@ export type AlertReaderInput = {
 export type AlertReader = {
   /** `visibleUserAlertWhere`'s current UOA admission; absent for an unbound local organisation. */
   currentAuthority?: UserAlertReaderAuthority
+  /** Request-bound UOA check, needed only if the read can include a financial notice. */
+  loadBillingAuthority?: () => Promise<Pick<UserAlertReaderAuthority, 'billingManager' | 'billingScopeKey'>>
   /** The teams whose announcements the reader may see now: the selected team, or none. */
   currentTeamIds: string[]
   /** Every team the reader's current UOA entitlement names, for announcement backfill. */

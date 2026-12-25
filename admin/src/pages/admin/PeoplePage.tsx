@@ -29,7 +29,7 @@ const LocalPeopleRoster = lazyDoorway(() => import('./LocalPeopleRoster').then((
  * unbound install's is its own rows (`LocalPeopleRoster`). Both read the
  * people model (`GET /api/v1/identity/people`).
  */
-export const PeoplePage = () => {
+export function usePeoplePage() {
   const { t } = useTranslation('operations')
   const { t: settingsT } = useTranslation('settings')
   const { me } = useAuthSession()
@@ -37,20 +37,8 @@ export const PeoplePage = () => {
   const organization = useCurrentOrganization()
   const administration = useOrganizationAdministration()
   const teams = useTeams()
-  const host: SettingsTabHostProps = { eyebrow: t('adminPages.organisation'), title: t('adminPages.people') }
-
-  if (!me) return null
-
-  const teamId = me.context.teamId ?? null
+  const teamId = me?.context.teamId ?? null
   const settled = organization.isFetched && (teamId === null || teams.isFetched)
-  if (!settled || organization.isError || (teamId !== null && teams.isError)) {
-    return (
-      <SettingsPanel eyebrow={t('adminPages.organisation')} host={host} pending={!settled} title={t('adminPages.people')}>
-        {settled ? <Notice tone="danger">{settingsT('organization.teamsLoadFailed')}</Notice> : null}
-      </SettingsPanel>
-    )
-  }
-
   // `nameManagedExternally` is the organisation's binding to the provider
   // (`externalOrgId`), which is what decides whose roster this is.
   const bound = organization.data?.nameManagedExternally === true
@@ -61,6 +49,23 @@ export const PeoplePage = () => {
   // An organisation-wide team's members are everyone in the organisation, and
   // its owners and admins are the organisation's: it has no roster of its own.
   const team = record && !record.organizationWide ? { id: record.id, name: record.name } : undefined
+
+  return { t, settingsT, me, organization, teams, teamId, settled, bound, organisation, record, team }
+}
+
+export const PeoplePage = () => {
+  const { t, settingsT, me, organization, teams, teamId, settled, bound, organisation, record, team } = usePeoplePage()
+  const host: SettingsTabHostProps = { eyebrow: t('adminPages.organisation'), title: t('adminPages.people') }
+
+  if (!me) return null
+
+  if (!settled || organization.isError || (teamId !== null && teams.isError)) {
+    return (
+      <SettingsPanel eyebrow={t('adminPages.organisation')} host={host} pending={!settled} title={t('adminPages.people')}>
+        {settled ? <Notice tone="danger">{settingsT('organization.teamsLoadFailed')}</Notice> : null}
+      </SettingsPanel>
+    )
+  }
 
   if (!team && !organisation) {
     return (

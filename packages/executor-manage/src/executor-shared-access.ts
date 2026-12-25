@@ -47,6 +47,67 @@ export const resolveExecutorSharedAccess = async (
   }
 }
 
+export const resolveExecutorSharedAccessBatch = async (
+  prisma: Client, executorIds: readonly string[], userId: string, projectId?: string | null,
+  actorContext?: AuthorizedActionContext,
+): Promise<Map<string, { use: boolean; admin: boolean }>> => {
+  const result = new Map<string, { use: boolean; admin: boolean }>()
+  if (!executorIds.length) return result
+  const rows = await prisma.executorTeamAccess.findMany({
+    where: { executorId: { in: [...executorIds] } },
+    include: {
+      team: { select: { id: true, externalOrgId: true, externalTeamId: true,
+        guestSetups: { where: { userId }, select: { userId: true }, take: 1 } } },
+      executor: { select: { projectAccess: { select: {
+        projectId: true, project: { select: { members: { where: { userId }, select: { userId: true } } } },
+      } } } },
+    },
+  })
+  if (!rows.length) return result
+  const isUoaRow = (row: (typeof rows)[number]) =>
+    Boolean(actorContext?.actionContext.uoaIdentity
+      || row.team.externalOrgId !== null || row.team.externalTeamId !== null)
+  const needsUoa = rows.some(row => isUoaRow(row) && actorContext?.tenant.teamId === row.team.id)
+  const localTeamIds = [...new Set(rows.filter(row => !isUoaRow(row)).map(row => row.team.id))]
+  const humanId = actorContext?.actor.actorType === 'user'
+    ? actorContext.actor.actorId : actorContext?.actionContext.effectiveUserId
+  const [uoaDecision, localMembers] = await Promise.all([
+    needsUoa && actorContext && humanId === userId ? consumeActorHumanAuthority(prisma, actorContext) : null,
+    localTeamIds.length ? prisma.teamMember.findMany({
+      where: { teamId: { in: localTeamIds }, userId },
+      select: { teamId: true, role: true },
+    }) : [],
+  ])
+  const localRoleByTeam = new Map(localMembers.map(member => [member.teamId, member.role]))
+  for (const sharing of rows) {
+    let membership: { role: string | null } | null = null
+    if (actorContext?.actionContext.uoaIdentity || sharing.team.externalOrgId !== null
+      || sharing.team.externalTeamId !== null) {
+      if (!actorContext || humanId !== userId || actorContext.tenant.teamId !== sharing.team.id
+        || uoaDecision?.status !== 'allowed' || uoaDecision.entitlements.kind !== 'uoa'
+        || !uoaDecision.entitlements.teamIds.includes(sharing.team.id)) {
+        result.set(sharing.executorId, { use: false, admin: false })
+        continue
+      }
+      const role = sharing.team.externalTeamId
+        ? uoaDecision.entitlements.teamRoles[sharing.team.externalTeamId] : undefined
+      membership = { role: role === 'owner' || role === 'admin' ? role : 'member' }
+    } else {
+      const role = localRoleByTeam.get(sharing.team.id)
+      membership = role !== undefined ? { role } : null
+    }
+    const projects = sharing.executor.projectAccess
+    const everyone = sharing.everyone && sharing.team.guestSetups.length === 0
+    const admin = Boolean(membership && isAdminRole(membership.role) && (sharing.everyone || projects.length > 0))
+    result.set(sharing.executorId, {
+      admin,
+      use: admin || Boolean(everyone && membership) || projects.some((entry) =>
+        entry.project.members.length > 0 && (projectId === undefined || entry.projectId === projectId)),
+    })
+  }
+  return result
+}
+
 /** A read filter, not a session-team filter: every explicit entitlement remains visible. */
 export const executorSharingVisibility = (
   userId: string, canonical?: { teamId: string; canManageTeam: boolean },

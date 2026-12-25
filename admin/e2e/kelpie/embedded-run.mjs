@@ -7,7 +7,7 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
 const screenshots = resolve(process.env.KELPIE_EVIDENCE_DIR || '../.artifacts/embedded-kelpie')
 await mkdir(screenshots, { recursive: true })
-const server = await startAdmin({ reuseExisting: false })
+const server = await startAdmin({ reuseExisting: false, env: { NESSIE_KELPIE_E2E_FIXTURE: '1' } })
 const browser = await launchBrowser()
 try {
   for (const width of [1280, 390]) {
@@ -72,12 +72,13 @@ try {
           if (message.action !== 'prepareLocal' && message.action !== 'openLocal') return
           window.dispatchEvent(new CustomEvent('nessie:kelpie-host-request', { detail: {
             protocolVersion: 1, nonce: message.nonce, requestId: message.requestId,
-            session: message.profile.session, action: 'connection', installationId: 'bbbbbbbb-0000-4000-8000-000000000088',
+            session: message.profile.session, action: 'connection', installationId: 'BBBBBBBB-0000-4000-8000-000000000088',
           } }))
         } }
       }
     })
     const page = await context.newPage()
+    page.setDefaultNavigationTimeout(120_000)
     const errors = []
     page.on('pageerror', error => errors.push(String(error)))
     const load = async (query = '') => {
@@ -237,6 +238,11 @@ try {
     assert.equal((await actions()).filter(value => value === 'openLocal').length, 1)
     await load('?local-browser=1&desktop-standby=1')
     await page.waitForFunction(() => window.__kelpieMessages.some(value => value.action === 'authorize'))
+    await page.getByTestId('actual-composer').getByRole('button', { name: 'Send message', exact: true }).click()
+    const sent = JSON.parse(await page.getByTestId('sent-context').textContent())
+    assert.equal(sent.nativeBrowserInstallationId, 'bbbbbbbb-0000-4000-8000-000000000088')
+    assert.match(sent.nativeBrowserClientId, /^[a-f0-9-]{36}$/)
+    assert.equal(sent.kelpieDeviceId, undefined)
     assert.equal((await actions()).includes('openLocal'), false)
     await open.click()
     await page.waitForFunction(() => window.__kelpieMessages.some(value => value.action === 'openLocal'))

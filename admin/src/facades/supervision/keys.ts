@@ -9,6 +9,8 @@ export const supervisionKeys = {
   conversations: (teamId: string, userId: string) => ['supervision', teamId, 'member', userId, 'conversations'] as const,
   messages: (teamId: string, userId: string, threadId: string) =>
     ['supervision', teamId, 'member', userId, 'conversations', threadId] as const,
+  files: (teamId: string, userId: string, threadId: string, messageId: string) =>
+    ['supervision', teamId, 'member', userId, 'conversations', threadId, 'files', messageId] as const,
   memories: (teamId: string, userId: string) => ['supervision', teamId, 'member', userId, 'memories'] as const,
   channel: (teamId: string, channelId: string) => ['supervision', teamId, 'channel', channelId] as const,
 }

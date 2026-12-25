@@ -33,10 +33,45 @@
       "Nýja verkefnið hefur eitt borð, <strong>Aðalborð</strong>, með dálkunum Á að gera, Í vinnslu, Yfirferð og Lokið, og verkmiðagerðunum Villa, Eiginleiki og Yfirflokkur. Endurnefndu eða breyttu hverju sem er; sjá <boards>Borð og verkmiðar</boards>."
     ]
   },
+  "kickoff": {
+    "title": "Skipuleggðu nýtt verkefni með Yfirheyrðu mig",
+    "text": [
+      "Verkefni er auðveldara að byggja þegar einhver spyr erfiðu spurninganna fyrst. CTO-umboðsmaðurinn þinn, eða annar umboðsmaður sem stýrir verkefnum, getur tekið viðtal við þig og skrifað svörin niður sem skjöl."
+    ],
+    "steps": [
+      "Opnaðu nýja verkefnið. <strong>Yfirlitið</strong> sýnir spjaldið <strong>Skipuleggja þetta verkefni</strong>.",
+      "Veldu <strong>Yfirheyrðu mig</strong>. Samtal opnast á rás verkefnisins og umboðsmaðurinn spyr hversu langt þú vilt ganga: vöru og arkitektúr, eða aðeins vöru.",
+      "Svaraðu spjöldunum. Hvert spjald hefur nokkrar spurningar með tillögum að svörum og því hvað hvert svar þýddi. Veldu eitt, skrifaðu þitt eigið eða segðu að þú vitir það ekki ennþá.",
+      "Lestu skjölin sem umboðsmaðurinn skrifar í <strong>Skjöl</strong> verkefnisins: <code>project-brief.md</code>, <code>decisions.md</code> og, ef þið ræddu arkitektúrinn, <code>architecture.md</code>. Þau eru drög þar til einhver birtir þau."
+    ],
+    "after": [
+      "Umboðsmaðurinn les fyrst það sem verkefnið hefur nú þegar og spyr ekki um það aftur. Spurningarnar geta náð yfir hver verkefnið er ætlað (bara þig, fyrirtækið þitt eða önnur fyrirtæki), vettvangana (vefur, innfædd forrit, Flutter eða React Native), hversu margir noti það, tungumál, gögn og friðhelgi, innskráningu, peninga og dagsetningar.",
+      "Spjaldið hverfur þegar verkefnið er komið með lýsingu. <strong>Ekki þörf</strong> fjarlægir það fyrir alla, og þú getur fengið það aftur undir <strong>Stillingar</strong> → <strong>Almennt</strong>. Þú getur líka beðið umboðsmanninn hvenær sem er á einni af rásum verkefnisins: „Yfirheyrðu mig um þetta verkefni.“",
+      "Spjaldið birtist aðeins þegar umboðsmaður sem stýrir verkefnum getur unnið á einni af opinberum rásum verkefnisins. Verkefni eldra en 30 daga sem þegar hefur verkmiða sýnir það ekki."
+    ]
+  },
   "overview": {
     "title": "Yfirlitið",
     "text": [
       "<strong>Overview</strong> er forsíða verkefnisins. Flísar hennar opna <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> og <strong>Settings</strong>."
+    ]
+  },
+  "stalled": {
+    "title": "Verkmiðar sem hættu að hreyfast",
+    "text": [
+      "Nessie athugar hvern verkmiða sem er Í vinnslu. Þeir sem hreyfast ekki eru skráðir á <strong>Yfirlitinu</strong> undir <strong>Krefst aðgerða þinna</strong>, með ástæðunni og hversu lengi þeir hafa verið þannig:"
+    ],
+    "items": [
+      "<strong>Bíður eftir svari frá manneskju</strong>: umboðsmaður hefur spurt spurningar eða þarfnast samþykkis.",
+      "<strong>Bíður eftir öðrum verkmiða</strong>: verkmiði sem hann byggir á er ekki kláraður.",
+      "<strong>Sameinað, en enn Í vinnslu</strong>: kóðinn er sameinaður, en verkmiðinn var ekki lokaður.",
+      "<strong>Umboðsmaðurinn er ekki byrjaður</strong> eða <strong>Umboðsmaðurinn hætti að vinna að því</strong>: verkmiðinn tilheyrir umboðsmanni, en engin vinna er í gangi.",
+      "<strong>Ekkert þokast áfram</strong>: umboðsmaður vinnur að verkmiðanum, en ekkert hefur gerst í að minnsta kosti klukkustund og ekkert er á dagskrá.",
+      "<strong>Engin virkni</strong>: enginn hefur snert verkmiðann í þrjá daga."
+    ],
+    "after": [
+      "Þegar eigin verkmiði umboðsmanns verður kyrr, vekur Nessie þann umboðsmann til að líta á hann. Umboðsmaðurinn heldur þá áfram, spyr einhvern, eða segir hvenær hann lítur aftur á hann.",
+      "Umboðsmaður sem stýrir verkefninu er látinn vita hversu margir verkmiðar hafa stöðvast þegar þú talar við hann á rásum verkefnisins. Spurðu hann „Hvaða verkmiðar eru fastir?“ og hann les þá og leysir það sem hann getur."
     ]
   },
   "people": {
@@ -64,6 +99,12 @@
     ],
     "after": [
       "Breyttu því í <strong>Stillingar</strong> → <strong>Almennt</strong> → <strong>Sýnileiki</strong>. Síðan segir hvað breytingin þýðir um leið og þú gerir hana."
+    ]
+  },
+  "sharedTeams": {
+    "title": "Verkefni sem deilt er með öðru teymi",
+    "text": [
+      "Þegar borði í verkefni er deilt með öðru teymi birtist lítil mynd þess teymis við nafn verkefnisins í listum og efst í verkefninu. Borð sem þú fékkst sýnir mynd teymisins sem það kom frá."
     ]
   },
   "agents": {
@@ -142,6 +183,10 @@
     "create": {
       "alt": "Glugginn Búa til verkefni með reit fyrir Heiti, valinu Sýnileiki stilltu á Opið og hnappinum Búa til verkefni.",
       "caption": "Að búa til verkefni."
+    },
+    "kickoff": {
+      "alt": "Yfirlitið á nýju verkefni með spjaldinu Skipuleggja þetta verkefni og hnöppunum Yfirheyrðu mig og Ekki þörf",
+      "caption": "Nýtt verkefni býður upp á viðtalið á Yfirlitinu sínu."
     },
     "people": {
       "alt": "Stillingar Fólks verkefnisins: þrír meðlimir með netföngum sínum og fjarlægingarhnappi, og fyrir neðan þá Bæta við þetta verkefni með hnappinum Bæta við.",

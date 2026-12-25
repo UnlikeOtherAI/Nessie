@@ -7,8 +7,9 @@ import { EmptyState } from '../../shared/EmptyState'
 import { ListToolbar } from '../../shared/ListToolbar'
 import { Section } from '../../shared/PageBody'
 import { ModelPriceDetails, ModelPriceSummary } from './ModelPriceDetails'
-import { modelTierName, residencyName, type Translate } from './tier-copy'
-import { modelId, type CatalogueModel, type ModelTest } from './tier-plan-catalogue'
+import { modelTierName, residencyName } from './tier-copy'
+import { testSentence } from './model-test-sentence'
+import { modelId, type CatalogueModel } from './tier-plan-catalogue'
 
 export type TierPlanCatalogueProps = {
   /** Why the model list could not be read, when it could not. */
@@ -23,23 +24,6 @@ export type TierPlanCatalogueProps = {
   query: string
   /** How many models the search found, across every page. */
   total: number
-}
-
-/** A test's answer as one sentence named by its model; the provider's own words stay verbatim. */
-const testSentence = (
-  model: CatalogueModel,
-  test: Extract<ModelTest, { kind: 'result' }>,
-  t: Translate,
-): string => {
-  const seconds = (Math.round(test.latencyMs / 100) / 10).toFixed(1)
-  if (test.ok) {
-    return test.message
-      ? t('models.testWorks', { model: model.displayName, reply: test.message, seconds })
-      : t('models.testWorksNoReply', { model: model.displayName, seconds })
-  }
-  return test.message
-    ? t('models.testFailed', { message: test.message, model: model.displayName, provider: model.providerDisplayName })
-    : t('models.testFailedNoReason', { model: model.displayName, provider: model.providerDisplayName })
 }
 
 /**

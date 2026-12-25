@@ -1,0 +1,61 @@
+# The native iOS Outbox pages in an app of their own, against a loopback server (run.sh).
+# Generate the project with `xcodegen generate` in this folder; the project itself is not committed.
+name: OutboxProbe
+options:
+  bundleIdPrefix: works.nessie
+  deploymentTarget:
+    iOS: "17.0"
+packages:
+  NessieUI:
+    path: ../../../packages/mobile-ui
+targets:
+  OutboxProbe:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - .artifacts/Glue.swift
+      - path: ../../modules/nessie-chat/ios
+        excludes:
+          # The Expo module and the A2UI renderer need packages this app does without.
+          - NessieChatModule.swift
+          - BasicChatSurface.swift
+          - "*.podspec"
+          - "*.txt"
+    dependencies:
+      - package: NessieUI
+        product: NessieUI
+    info:
+      path: .artifacts/Info.plist
+      properties:
+        CFBundleDisplayName: Outbox probe
+        UILaunchScreen: {}
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: works.nessie.outboxprobe
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGNING_ALLOWED: NO
+  OutboxProbeTests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: OutboxProbe
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: works.nessie.outboxprobe.tests
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGNING_ALLOWED: NO
+schemes:
+  OutboxProbe:
+    build:
+      targets:
+        OutboxProbe: all
+        OutboxProbeTests: [test]
+    test:
+      targets: [OutboxProbeTests]

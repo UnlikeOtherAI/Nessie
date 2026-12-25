@@ -4,8 +4,8 @@
    names start with `fpar-`. */
 
 .fpar-stack { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 1040px; }
-.fpar-muted { margin: 0; color: var(--family-muted); font-size: 14px; }
-.fpar-note { margin: 0; color: var(--family-muted); font-size: 14px; line-height: 1.45; }
+.fpar-muted { margin: 0; color: var(--family-muted); font-size: calc(14px * var(--family-scale)); }
+.fpar-note { margin: 0; color: var(--family-muted); font-size: calc(14px * var(--family-scale)); line-height: 1.45; }
 
 .fpar-picture {
   display: inline-flex;
@@ -36,12 +36,12 @@
 .fpar-child:focus-visible, .fpar-link:focus-visible { outline: 3px solid var(--family-blue); outline-offset: 2px; }
 .fpar-child[disabled] { cursor: default; opacity: 0.7; }
 .fpar-child-text { display: flex; min-width: 0; flex: 1 1 auto; flex-direction: column; gap: 2px; }
-.fpar-child-text b { font-size: 18px; font-weight: 800; }
-.fpar-child-text small { color: var(--family-muted); font-size: 14px; }
+.fpar-child-text b { font-size: calc(18px * var(--family-scale)); font-weight: 800; }
+.fpar-child-text small { color: var(--family-muted); font-size: calc(14px * var(--family-scale)); }
 .fpar-child-chat {
   overflow: hidden;
   color: var(--family-muted);
-  font-size: 14px;
+  font-size: calc(14px * var(--family-scale));
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -55,7 +55,7 @@
   border-radius: var(--family-radius-pill);
   background: var(--family-soft);
   color: var(--family-ink);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--family-scale));
   font-weight: 800;
   white-space: nowrap;
 }
@@ -79,8 +79,8 @@
 .fpar-link:hover { background: var(--family-soft); }
 .fpar-link svg { flex: none; color: var(--family-muted); }
 .fpar-link-text { display: flex; min-width: 0; flex: 1 1 auto; flex-direction: column; gap: 2px; }
-.fpar-link-text b { font-size: 17px; font-weight: 800; }
-.fpar-link-text small { color: var(--family-muted); font-size: 14px; }
+.fpar-link-text b { font-size: calc(17px * var(--family-scale)); font-weight: 800; }
+.fpar-link-text small { color: var(--family-muted); font-size: calc(14px * var(--family-scale)); }
 
 /* ── A child ── */
 .fpar-child-head { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
@@ -125,18 +125,18 @@
 }
 .fpar-row:last-child { border-bottom: 0; padding-bottom: 0; }
 .fpar-row-text { display: flex; min-width: 0; flex: 1 1 120px; flex-direction: column; gap: 1px; }
-.fpar-row-text b { overflow: hidden; font-size: 16px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.fpar-row-text b { overflow: hidden; font-size: calc(16px * var(--family-scale)); font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
 .fpar-row-text small {
   overflow: hidden;
   color: var(--family-muted);
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--family-scale));
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .fpar-row-action { flex: none; }
 
 /* ── The invitation forms ── */
-.fpar-legend { margin: 0 0 6px; padding: 0; color: var(--family-ink); font-size: 15px; font-weight: 800; }
+.fpar-legend { margin: 0 0 6px; padding: 0; color: var(--family-ink); font-size: calc(15px * var(--family-scale)); font-weight: 800; }
 .fpar-choices { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; border: 0; }
 .fpar-choice {
   display: flex;
@@ -151,14 +151,14 @@
 .fpar-choice input { margin-top: 3px; accent-color: var(--family-blue); }
 .fpar-choice span { display: flex; flex-direction: column; gap: 2px; }
 .fpar-choice b { font-weight: 800; }
-.fpar-choice small { color: var(--family-muted); font-size: 13.5px; line-height: 1.4; }
+.fpar-choice small { color: var(--family-muted); font-size: calc(13.5px * var(--family-scale)); line-height: 1.4; }
 .fpar-seat {
   margin: 0;
   padding: 10px 12px;
   border-radius: var(--family-radius-item);
   background: var(--family-soft);
   color: var(--family-ink);
-  font-size: 14px;
+  font-size: calc(14px * var(--family-scale));
   line-height: 1.45;
 }
 
@@ -168,4 +168,4 @@
 /* ── A phone ── */
 .family-frame[data-navigation='single'] .fpar-children { grid-template-columns: 1fr; }
 .family-frame[data-navigation='single'] .fpar-reader { padding: 8px; }
-.family-frame[data-navigation='single'] .fpar-row-action { min-height: 44px; }
+.family-frame[data-navigation='single'] .fpar-row-action { min-height: var(--family-press); }

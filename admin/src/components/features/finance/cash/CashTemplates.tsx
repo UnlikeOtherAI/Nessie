@@ -44,6 +44,7 @@ export function CashTemplates({ recordId }: { recordId?: string }) {
       onBack={() => { void open(recordId ? cashPagePath('templates') : cashPagePath('transactions')) }}
       actions={options.map((option, index) => ({
         id: option.id, label: option.label, priority: 100 - index, primary: index === 0,
+        icon: !recordId && index === 0 ? 'plus' : undefined,
         onSelect: () => {
           if (allowed()) void open(cashEditorPath(recordId ? cashRecordPath('templates', recordId) : cashPagePath('templates'),
             option.id, location.search))

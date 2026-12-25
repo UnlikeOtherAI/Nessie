@@ -41,7 +41,6 @@
   "start": {
     "title": "Empieza con el chat de la web",
     "steps": [
-      "Abre <strong>Clientes</strong> y pulsa <strong>Prueba Clientes gratis durante un mes</strong>.",
       "Guarda tus respuestas en una carpeta de <strong>Documentos</strong>.",
       "Añade un <channels>chat de la web</channels>, elige el agente y esa carpeta, y pega una línea de código en tu sitio.",
       "Empieza con <strong>Borradores para aprobar</strong> y lee lo que escribe el agente. Pasa a <strong>Responde automáticamente</strong> cuando confíes en él."

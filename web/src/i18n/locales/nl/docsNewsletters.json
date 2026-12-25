@@ -20,7 +20,9 @@
     "items": [
       "Een teampostbus om vanuit te versturen, gekoppeld onder <strong>Admin</strong> › <strong>E-mailadressen</strong>. Antwoorden gaan daarnaartoe terug.",
       "Een contactlijst in je geselecteerde team. Zie <lists>Contacten en de CRM</lists>. Controleer of je de ontvangers kunt lezen en vanuit de mailbox kunt verzenden voordat je een campagne plant.",
-      "Je postadres onder <strong>Nieuwsbrief</strong> › <strong>Instellingen</strong> › <strong>Verzenden</strong>. Het wordt afgedrukt in de voettekst van elke e-mail."
+      "Je postadres onder <strong>Nieuwsbrief</strong> › <strong>Instellingen</strong> › <strong>Verzenden</strong>. Het wordt afgedrukt in de voettekst van elke e-mail.",
+      "Je kunt afzenderadressen ook rechtstreeks beheren vanuit de instellingen van de nieuwsbrief.",
+      "Als er geen afzender beschikbaar is, koppel je een postvak vanuit het concept of het aanmeldformulier."
     ]
   },
   "designs": {
@@ -46,7 +48,7 @@
   "designPreview": {
     "title": "Kies de kleuren en lettertypen",
     "text": [
-      "Een geopend ontwerp toont de lettertypecombinaties in een rij boven de e-mail en de kleurenschema’s als een kolom stippen rechts. Druk op er een om de e-mail te zien veranderen. <strong>Afbeeldingen</strong> wijzigt de branche, en op een breed scherm tonen <strong>Desktop</strong> en <strong>Telefoon</strong> de e-mail in elke breedte. <strong>Alle ontwerpen</strong> gaat terug naar de lijst."
+      "Een geopend ontwerp toont de lettertypecombinaties in een rij boven de e-mail en de kleurenschema’s als een kolom stippen rechts. Druk op er een om de e-mail te zien veranderen. <strong>Afbeeldingen</strong> wijzigt de branche, en op een breed scherm tonen <strong>Desktop</strong> en <strong>Telefoon</strong> de e-mail in elke breedte. <strong>Alle ontwerpen</strong> gaat terug naar de lijst. Kies in de apps voor iPhone, iPad en Android in plaats daarvan uit de lijsten <strong>Kleuren</strong> en <strong>Lettertypen</strong> boven de e-mail."
     ],
     "figure": {
       "alt": "Een nieuwsbriefontwerp groot geopend, met vier lettertypecombinaties erboven, zes kleurstippen aan de rechterrand en een knop Dit ontwerp gebruiken.",
@@ -90,7 +92,12 @@
   "blocks": {
     "title": "De blokken",
     "text": [
-      "De bouwer heeft 31 blokken in zes groepen. Sleep er een de e-mail in, of druk erop om hem toe te voegen na het geselecteerde blok. Selecteer een blok in de e-mail om zijn tekst en instellingen te wijzigen."
+      "De bouwer heeft 31 blokken in zes groepen. Sleep er een de e-mail in, of druk erop om hem toe te voegen na het geselecteerde blok. Selecteer een blok in de e-mail om zijn tekst en instellingen te wijzigen.",
+      "Selecteer woorden in een tekstblok en gebruik de werkbalk om ze op te maken of een link toe te voegen.",
+      "Veeg in de browser van een telefoon zijwaarts in de desktopweergave om de volledige breedte van de e-mail te zien. In de apps voor iPhone, iPad en Android toont <strong>Desktop</strong> de hele breedte, verkleind zodat die past.",
+      "In de apps voor iPhone, iPad en Android bewerk je de e-mail zelf. Tik op een blok om het te selecteren en typ in koppen, tekst en knoppen op de plek waar ze staan. De plus boven of onder een geselecteerd blok voegt daar een blok toe. Houd een blok vast en sleep het om het te verplaatsen, of gebruik de balk onderaan het scherm: <strong>Ongedaan maken</strong>, <strong>Opnieuw</strong>, <strong>Omhoog</strong>, <strong>Omlaag</strong> en <strong>Bewerken</strong> voor de instellingen van het blok. Met het menu van de balk dupliceer of verwijder je het blok, of verplaats je het naar de kaart, kolommen of band ernaast. <strong>Overzicht</strong> toont alle blokken; tik op een blok om de instellingen te openen.",
+      "Als iemand anders het concept heeft bewerkt, laad dan de nieuwere versie. Bevestig dit alleen als je je niet-opgeslagen wijzigingen wilt verwerpen.",
+      "Heeft je team nog geen afbeeldingenmap gekozen? Open dan vanuit de editor de instellingen van de nieuwsbrief en kies een map."
     ],
     "terms": [
       {
@@ -150,7 +157,9 @@
     "title": "Zie hoe een campagne het deed",
     "text": [
       "Open een verzonden campagne. <strong>Overzicht</strong> toont hoeveel mensen hebben geopend, geklikt, zich hebben afgemeld en zijn teruggekaatst, elk afgezet tegen je gemiddelde, de eerste 24 uur, op welke links is geklikt en waarom mensen zijn vertrokken. <strong>Ontvangers</strong> toont elke persoon en wat hij heeft gedaan, en <strong>Tonen</strong> beperkt de lijst tot bijvoorbeeld iedereen die niet heeft geopend.",
-      "<strong>Opnieuw versturen…</strong> stuurt de campagne opnieuw naar mensen die sindsdien op de lijst zijn gekomen, of naar mensen die haar niet hebben geopend. <strong>Nieuwsbrief</strong> › <strong>Resultaten</strong> vergelijkt al je campagnes over een periode die je kiest."
+      "<strong>Opnieuw versturen…</strong> stuurt de campagne opnieuw naar mensen die sindsdien op de lijst zijn gekomen, of naar mensen die haar niet hebben geopend. <strong>Nieuwsbrief</strong> › <strong>Resultaten</strong> vergelijkt al je campagnes over een periode die je kiest.",
+      "Klap een ontvanger uit om de bezorggegevens te bekijken of de contactkaart te openen.",
+      "Open een geplande campagne om de ontvangers te controleren en jezelf een testmail te sturen. Open vanuit het oorspronkelijke rapport een herverzending om te zien wie de opvolging doet."
     ],
     "figure": {
       "alt": "Het rapport van een verzonden campagne, met tegels voor geopend, geklikt, afgemeld en teruggekaatst, en een grafiek van de eerste 24 uur.",
@@ -172,7 +181,8 @@
       "Druk bij <strong>Aan je site toevoegen</strong> op <strong>Code kopiëren</strong> en plak die in je website, of deel de <strong>Link naar het formulier</strong> die Nessie host."
     ],
     "after": [
-      "Elke aanmelding wordt per e-mail bevestigd voordat ze telt, dus niemand wordt toegevoegd doordat iemand anders zijn adres intypt. Het tabblad <strong>Aanmeldingen</strong> toont elke aanmelding, markeert wegwerpadressen of verdachte aanmeldingen, en kan de bevestiging opnieuw sturen."
+      "Elke aanmelding wordt per e-mail bevestigd voordat ze telt, dus niemand wordt toegevoegd doordat iemand anders zijn adres intypt. Het tabblad <strong>Aanmeldingen</strong> toont elke aanmelding, markeert wegwerpadressen of verdachte aanmeldingen, en kan de bevestiging opnieuw sturen.",
+      "Klap een geblokkeerde aanmelding uit om de reden te zien."
     ]
   },
   "subscriberAlerts": {

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { ACTION_LABEL, ACTION_NOTICE, MESSAGE_ACTIONS } from '../components/features/mailbox/agent-mail-actions'
 import { MailConversation } from '../components/features/mailbox/MailConversation'
 import { MailboxThreadList, MailboxWorkspace } from '../components/features/mailbox/MailboxWorkspace'
 import { Notice } from '../components/primitives/Notice'
@@ -10,27 +11,13 @@ import { QueryState } from '../components/shared/QueryState'
 import { AgentAvatar } from '../components/shared/AgentAvatar'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
-import type { EmailMessageRecord } from '@nessie/schemas'
 import {
   useAgentMailbox, useMailboxConversation, useMailboxConversations, useMailboxFolderAction, useMailboxSearch,
-  type MailboxMessageAction,
 } from '../facades/agent-mailbox/hooks'
 import { formErrorMessage } from '../facades/forms/form-errors'
 import { useAgents } from '../facades/agents/queries'
 import { useNavigationLayout } from '../navigation/mobile-shell'
 import { useTabParam } from '../navigation/useTabParam'
-
-/** What a manager may do with a received message, by where it sits. */
-const MESSAGE_ACTIONS: Record<EmailMessageRecord['folder'], readonly MailboxMessageAction[]> = {
-  inbox: ['spam', 'block'], quarantine: ['release', 'spam', 'block'], spam: ['restore', 'block'],
-  sent: [], screening: [],
-}
-const ACTION_NOTICE: Record<MailboxMessageAction, string> = {
-  spam: 'mailbox.markedSpam', block: 'mailbox.blocked', restore: 'mailbox.restored', release: 'mailbox.released',
-}
-const ACTION_LABEL: Record<MailboxMessageAction, string> = {
-  spam: 'mailbox.markSpam', block: 'mailbox.block', restore: 'mailbox.restore', release: 'mailbox.release',
-}
 
 /**
  * Email's home; Access and agent details are its contextual doorways. People

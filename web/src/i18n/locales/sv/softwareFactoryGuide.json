@@ -265,7 +265,7 @@
       "Vem som får slå ihop bestäms av ditt förråds regler och de leveransinstruktioner du ger CTO:n. Nessie går inte runt grenskyddet.",
       "Kontrollen i stagingmiljön jämför versionen som staging rapporterar med den som godkänns. Den behöver en stagingadress i arbetsytans leveranspolicy; ta bort steget om du inte har någon stagingmiljö.",
       "Om en livekontroll misslyckas efter en release går ärendet tillbaka till <strong>Pågår</strong> med skälet. Efter en ny release väljer du <strong>Kontrollera igen</strong>.",
-      "Arbetsflöden körs i den webbaserade Nessie-tjänsten. Du installerar bara appen Nessie Computer på dina maskiner. Att köra själva Nessie-plattformen på din egen infrastruktur är ett separat företagsavtal."
+      "Arbetsflöden körs i Nessie Cloud eller på din egendriftade plattform. Installera Nessie Computer på en maskin för att ansluta den."
     ]
   }
 }

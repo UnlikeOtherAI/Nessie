@@ -8,8 +8,10 @@ export const loadCommsSenderScope = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, anchorId: string, identityId: string, endpointId?: string,
   membership: 'queue' | 'history' = 'queue',
 ) => {
-  const anchor = await loadCommsConversationAccess(prisma, actor, anchorId)
-  const scope = await resolveCommsConversationScope(prisma, actor)
+  const [anchor, scope] = await Promise.all([
+    loadCommsConversationAccess(prisma, actor, anchorId),
+    resolveCommsConversationScope(prisma, actor),
+  ])
   if (!anchor || !scope || !anchor.conversation.streams.some(({ stream }) =>
     stream.identityId === identityId && stream.endpoint.provider === 'email')) return null
   const identity = await prisma.commsContactIdentity.findFirst({ where: {

@@ -8,7 +8,7 @@
     "heading": "Aadress",
     "intro": "Claude’i ja teiste kohandatud klientide jaoks kasuta üldist MCP-aadressi.",
     "summary": "OAuthiga kaug-MCP-d toetava AI-rakenduse puhul kopeeri see aadress. Nessie avab sisselogimis- ja heakskiiduekraani, mis näitab rakendust ning kohta, kuhu naased.",
-    "apiAddress": "Võid kasutada ka <code>{{apiEndpoint}}</code>. Ettevõtte juurutuse puhul kopeeri serveri aadress jaotisest <strong>Your settings › Security › Nessie MCP</strong>."
+    "apiAddress": "Võid kasutada ka <code>{{apiEndpoint}}</code>. Kui majutad ise, kopeeri serveri aadress jaotisest <strong>Your settings › Security › Nessie MCP</strong>."
   },
   "chatgpt": {
     "scope": "Logi sisse oma tavapärase Nessie kontoga, vali meeskond ja vaata üle ChatGPT-le antavad õigused. Selles meeskonnas saad paluda tal leida projekti, uuendada piletit, kuvada dokumentide loendi ja lugeda dokumente, luua või muuta dokumendi mustandit, muuta arvutustabelit, otsida kliendikirjet, lugeda klientidelt saabunud sõnumeid või koostada uudiskirja mustandi. Samuti saad väljundkaustas ette valmistada järelkirja või otsida kanalit või meeskonna olemasolevat telefoninumbrit.",

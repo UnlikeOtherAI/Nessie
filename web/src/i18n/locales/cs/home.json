@@ -200,7 +200,7 @@
       },
       "host": {
         "title": "Provozujte to, kde mají být vaše data.",
-        "text": "Firemní zákazníci mohou provozovat platformu Nessie na infrastruktuře své organizace, kterou pro ně zprovozní a podporuje náš tým. Chcete-li připojit vlastní počítač, nainstalujte si Nessie Computer."
+        "text": "Zvolte Nessie Cloud, nebo provozujte celou platformu na vlastních serverech."
       }
     },
     "panel": {
@@ -258,14 +258,14 @@
           "files": "Soubory · vaše úložiště",
           "models": "Modely · vaše vlastní účty AI"
         },
-        "free": "Zprovozní a podporuje tým Nessie"
+        "free": "Všechny funkce, neomezený počet uživatelů i agentů"
       }
     }
   },
   "pricing": {
     "kicker": "Ceník",
-    "title": "Jednoduchá cena, která roste s vaším týmem.",
-    "text": "Platíte za osobu a za využité úložiště. AI zaměstnanci místo nezabírají – mohou používat vaše vlastní účty AI nebo kredity Nessie.",
+    "title": "Zvolte, kde má Nessie běžet.",
+    "text": "Nessie Cloud provozujeme za vás. Při vlastním hostování se o servery, aktualizace a zálohy staráte sami.",
     "plan": {
       "name": "Nessie Cloud",
       "price": {
@@ -284,11 +284,6 @@
         "Schvalování, auditní stopa a přehled nákladů"
       ],
       "cta": "Požádat o pozvánku"
-    },
-    "selfHost": {
-      "title": "Firemní hosting",
-      "text": "Firemní zákazníci mohou provozovat platformu Nessie na vlastní infrastruktuře; zprovozníme ji a podporujeme společně s nimi. Napište na <email/> a domluvíme se. Chcete-li připojit svůj počítač, nainstalujte si Nessie Computer.",
-      "cta": "Napište nám o firemním hostingu"
     },
     "byo": {
       "title": "Přineste si vlastní účty AI",
@@ -310,7 +305,7 @@
       },
       {
         "value": "Vaše volba",
-        "label": "infrastruktury pro firemní hosting"
+        "label": "poskytovatele hostingu"
       }
     ]
   },
@@ -370,7 +365,7 @@
       "data": {
         "label": "data",
         "value": "Vyrobeno v EU",
-        "detail": "Firemní hosting na vlastní infrastruktuře"
+        "detail": "Hostujte Nessie na vlastní infrastruktuře"
       }
     }
   },

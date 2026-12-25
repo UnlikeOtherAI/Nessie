@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Outbox category bar, filter sheet, quick actions and paced Send all",
+  "changes": [
+    "Clients › Outbox now shows a top category bar with live counts, moves secondary filters into a top-right filter sheet, and presents each message in a clean edge-to-edge row with scheduled-only timestamps, a right-hand indicator stack (rewriting, seen, open tracking, revision) and swipe-left Skip and Send actions on Web, iOS and Android.",
+    "Selecting To review or Scheduled reveals a double paperplane Send all action that sends eligible messages in provider-aware paced batches to protect mailbox reputation while updating counts in real time.",
+    "Returning from a message no longer reloads the Outbox list; only changed items update or animate out in place."
+  ]
+}

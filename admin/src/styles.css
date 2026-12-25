@@ -639,6 +639,34 @@ a.announcement-strip-link:hover { text-decoration: underline; }
     --scrim-strong 300ms var(--easing-standard);
 }
 
+/* Classic's phone surfaces follow the device appearance. Plum is reserved
+   for dark chrome and actions, with a shared neutral list and page. */
+:root[data-theme="nebula"]:has(.admin-frame[data-navigation="single"]) {
+  --rail: #ffffff;
+  --main: var(--rail);
+  --sb: var(--main);
+  --panel: var(--main);
+  --sb-active: #f1e3f4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="nebula"]:has(.admin-frame[data-navigation="single"]) {
+    color-scheme: dark;
+    --rail: #3d1645; --main: #1c1d21; --main-hover: #242529;
+    --sb-active: #f1e3f4; --panel: #35363a; --panel-soft: rgba(255, 255, 255, 0.06);
+    --tx: #f5f5f6; --tx2: #c4c4c7; --tx3: #a6a6aa; --muted: var(--tx3);
+    --line: rgba(255, 255, 255, 0.12); --sep: #303136; --border-strong: #505157;
+    --lnk: #9cd5f4; --accent: #ddb7ee; --accent-hover: #e9ccf5;
+    --accent-strong: var(--rail); --accent-soft: rgba(221, 183, 238, 0.16);
+    --on-accent: #2e1132; --surface-inverse: #faf8fc; --surface-inverse-2: #eee9f2;
+    --danger: #ef4444; --danger-text: #fca5a5; --warning: #f59e0b; --warning-text: #fde68a;
+    --success: #22c55e; --executing: var(--success); --success-text: #86efac; --thinking: #c4b5fd;
+    --info: #38bdf8; --info-text: #7dd3fc;
+    --overlay-weak: rgba(255, 255, 255, 0.06); --overlay: rgba(255, 255, 255, 0.1);
+    --overlay-strong: rgba(255, 255, 255, 0.2);
+  }
+}
+
 /* Classic uses the observed plum/lavender reference, offset by about two RGB steps. */
 :root[data-theme="nebula"] {
   --navigation-color-scheme: dark;
@@ -720,7 +748,10 @@ a.announcement-strip-link:hover { text-decoration: underline; }
   .knowledge-sidebar-tree-panel,
   .phone-contextual-root,
   .admin-nav-surface
-):not(:where(.focus-mode, .focus-mode *, .overlays-focus-mode, .overlays-focus-mode *)) {
+):not(:where(
+  .focus-mode, .focus-mode *, .overlays-focus-mode, .overlays-focus-mode *,
+  [data-theme="nebula"]:has(.admin-frame[data-navigation="single"]) *
+)) {
   color-scheme: var(--navigation-color-scheme);
   --rail: var(--navigation-rail);
   --sb: var(--navigation-sb);
@@ -1534,7 +1565,7 @@ html:has([data-phone-navigation-layout="single"]) body {
 
 /* Native-shell bottom clearance (home indicator / Android floating dock).
    The installed shells inject the values as custom properties on :root
-   (`--nessie-native-bottom-overlay`; mobile/src/lib/webview-inject.ts), but
+   (`--nessie-native-bottom-overlay`), but
    only the app knows which wrapper holds each surface — the wide shell puts
    its aside inside ResizableSidebar, a detached thread inside
    ResizableThreadPanel — so the selectors are owned here, never injected.
@@ -1571,8 +1602,7 @@ html:has([data-phone-navigation-layout="single"]) body {
 
 /* The pinned list column takes one clearance more than the surfaces above:
    the iPad shell floats its native creation control over this column's own
-   floor (`--nessie-native-list-column-clearance`;
-   mobile/src/lib/native-shell.ts), and a last row under a button that never
+   floor (`--nessie-native-list-column-clearance`), and a last row under a button that never
    moves is a row nobody can reach. The property is published only while that
    control is showing, so every other column and every other shell is
    unchanged. */
@@ -1584,14 +1614,14 @@ html:has([data-phone-navigation-layout="single"]) body {
   );
 }
 
-/* The Android shell's floating dock (mobile/src/lib/android-tablet-dock.ts) is
+/* The floating dock of an installed Android shell is
    a pill over a WebView that runs to the bottom of the window, so nothing above
    it may stop early: `main` keeps its full height and the full-height columns
    inside it — the chat's tool rail among them — reach the screen's own floor.
    Only what the pill actually covers is held clear, and only there.
 
    `--nessie-native-bottom-overlay` is the dock's height, published by the shell
-   (mobile/src/lib/native-shell.ts) and zero on a route that draws no dock. The
+   and zero on a route that draws no dock. The
    clearance below is how much of it lands inside the page: the soft keyboard
    shortens the page's viewport (`dvh`) without moving the dock, which stays at
    the window's floor (`lvh`), so the overlap closes itself as the keyboard
@@ -2777,6 +2807,7 @@ html[data-desktop-platform='linux'] #root {
   margin-left: auto;
 }
 
+.sidebar-menu-header-count + .sidebar-menu-header-unread,
 .sidebar-menu-header-unread + .sidebar-menu-chevron {
   margin-left: 0;
 }
@@ -3593,6 +3624,11 @@ html[data-desktop-platform='linux'] #root {
 .create-menu-icon-project {
   background: color-mix(in srgb, #d98600 19%, transparent);
   color: #a96400;
+}
+
+.create-menu-icon-website {
+  background: color-mix(in srgb, #0e8fb3 18%, transparent);
+  color: #0b7391;
 }
 
 .create-menu-icon-agent {
@@ -7162,6 +7198,12 @@ select.admin-input:disabled {
   --family-radius-item: 18px;
   --family-radius-pill: 999px;
   --family-font: ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* The grown-ups' sizes. A child's and a young child's presentation raise
+     both (docs/plans/2026-12-22-family-redesign/people.md): every family type
+     size is multiplied by the scale, and nothing to press is smaller than
+     the press size. */
+  --family-scale: 1;
+  --family-press: 44px;
 
   --rail: var(--family-card);
   --sb: var(--family-card);
@@ -7169,6 +7211,11 @@ select.admin-input:disabled {
   --panel: var(--family-card);
   --line: var(--family-line);
   --sep: var(--family-line);
+  --bd: var(--family-line);
+  --border-strong: var(--family-rule);
+  --main-hover: var(--family-soft);
+  --panel-soft: var(--family-soft);
+  --lnk: var(--family-blue-deep);
   --tx: var(--family-ink);
   --tx2: var(--family-muted);
   --tx3: var(--family-muted);
@@ -7176,6 +7223,57 @@ select.admin-input:disabled {
   --accent-soft: var(--family-loch);
   --on-accent: var(--family-on-colour);
   --scrim: rgba(11, 23, 42, 0.32);
+}
+
+/* The presentation the family shell wrote for the person looking
+   (`data-family-view`, family/shell/FamilyShellFrame.tsx). */
+:root[data-shell='family'][data-family-view='child'] { --family-scale: 1.125; --family-press: 56px; }
+:root[data-shell='family'][data-family-view='young'] { --family-scale: 1.25; --family-press: 72px; }
+
+/* A child's family is a little brighter than a grown-up's: sunnier paper,
+   rounder cards that stand on a soft edge, and the logo's colours on what can
+   be pressed (docs/plans/2026-12-22-family-redesign/people.md → A child's look). */
+:root[data-shell='family'][data-family-view='child'],
+:root[data-shell='family'][data-family-view='young'] {
+  --family-paper: #fff0c9;
+  --family-line: #f3d28a;
+  --family-soft: #f4f6fb;
+  --family-radius-card: 28px;
+  --family-radius-item: 20px;
+}
+
+/* A grown-up's family follows the device into the dark. The same names,
+   darker paper: no family component changes colour by itself. A child's and a
+   young child's pages stay light and warm whatever the device is set to. */
+@media (prefers-color-scheme: dark) {
+  :root[data-shell='family']:not([data-family-view='child']):not([data-family-view='young']) {
+    color-scheme: dark;
+    --family-paper: #12161f;
+    --family-card: #1b2130;
+    --family-ink: #f3efe7;
+    --family-muted: #9aa3b5;
+    --family-line: #2a3142;
+    --family-rule: #343c50;
+    --family-soft: #232a3a;
+    --family-loch: #17304f;
+    --family-blue: #5b9dff;
+    --family-blue-deep: #2f6fd0;
+    --family-green: #2fd3aa;
+    --family-sun: #fcc503;
+    --family-pink: #ff6aa9;
+    --family-on-colour: #0b172a;
+    --family-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+    --scrim: rgba(0, 0, 0, 0.55);
+    /* What the reused work components (notices, pills, hovers) read on dark paper. */
+    --lnk: var(--family-blue);
+    --info-text: #7dd3fc;
+    --success-text: #86efac;
+    --warning-text: #fde68a;
+    --danger-text: #fca5a5;
+    --overlay-weak: rgba(255, 255, 255, 0.06);
+    --overlay: rgba(255, 255, 255, 0.1);
+    --overlay-strong: rgba(255, 255, 255, 0.2);
+  }
 }
 
 /* The search field stays in reach while browsing either Apps shelf. */

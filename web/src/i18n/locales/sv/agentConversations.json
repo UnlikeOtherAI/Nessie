@@ -7,13 +7,12 @@
   "where": {
     "title": "Så hittar du det",
     "items": [
-      "På iPhone (förhandsversionen, iOS 17 eller senare) börjar du på fliken <strong>Kanaler</strong> och öppnar konversationen. Godkännande- och behörighetskort visas i konversationen, så du svarar på dem där. Du behöver inte öppna konversationen i en webbläsare.",
-      "På iPhone syns konversationens avsnitt, till exempel <strong>Filer</strong>, i själva konversationen. Välj ett för att öppna det. Gå tillbaka med bakåtknappen eller svep in från skärmens vänstra kant.",
-      "På iPhone använder du verktygen i meddelanderutan för uppgifter som att bifoga filer, sätta ett mål eller starta djupgående research. Vilka verktyg som visas beror på agenten, ditt team och dina behörigheter.",
+      "I mobilapparna börjar du på fliken <strong>Kanaler</strong> och öppnar konversationen. Godkännande- och behörighetskort visas där, så du kan svara utan webbläsare.",
+      "Verktygen vid meddelandefältet bifogar filer, sätter ett mål eller startar en djupgående undersökning. Vilka som visas beror på agenten, teamet och dina behörigheter.",
       "Kopiera länken i meddelandets meny för att öppna det i rätt team och konversation, eller markera det som oläst för dig själv.",
       "Öppna <strong>Inkorg</strong> högst upp i <strong>Kanaler</strong> för att se olästa per projekt, <strong>Direkta</strong> och <strong>Delade</strong>. Tryck på ett meddelande för att öppna det i konversationen. Bara kanaler du är med i räknas. Varje gång du går med i en kanal börjar räknaren på noll.",
       "Under <strong>Kanaler</strong> visar varje hopfällt avsnitt det totala antalet olästa objekt i avsnittet.",
-      "Öppna <strong>Kanaler</strong> på iPhone och tryck på den flytande <strong>+</strong>-knappen ovanför flikarna längst ned. Välj <strong>Meddelande</strong>, <strong>Projekt</strong>, <strong>Kanal</strong> eller <strong>Agent</strong>. <strong>Ärende</strong> visas om du har ett projekt där du kan skapa ärenden.",
+      "I mobilapparna öppnar du <strong>Kanaler</strong> och trycker på det flytande <strong>+</strong> ovanför de nedre flikarna. Välj <strong>Meddelande</strong>, <strong>Projekt</strong>, <strong>Kanal</strong> eller <strong>Agent</strong>. <strong>Ärende</strong> visas om du har ett projekt där du kan skapa ärenden.",
       "Tryck på <strong>Mer</strong> i det nedre navigeringsfältet i mobilappen. Plusknappen är dold medan menyn är öppen.",
       "<strong>Din personliga assistent</strong> i den vänstra menyn är din egen assistents konversation. Be din assistent hitta någon i teamets aktuella medlemslista.",
       "Varje agent du pratar med har sina konversationer under sitt namn i menyn. <strong>Ny konversation</strong> startar en till.",
@@ -21,7 +20,8 @@
       "På agentens sida, <strong>Öppna konversation</strong>.",
       "I en kanal skriver du <strong>@</strong> och agentens namn.",
       "Om du vill ringa en agent öppnar du samtalet med agenten i det valda teamet och använder samtalsknappen. Du behöver rätt att skriva i samtalet för att kunna spara utskriften där.",
-      "Dina favoriter visar de personer, agenter och rum som du har åtkomst till i det valda teamet."
+      "Dina favoriter visar de personer, agenter och rum som du har åtkomst till i det valda teamet.",
+      "Öppna menyn bredvid projektnamnet i kanallistan och välj projektinställningar."
     ]
   },
   "start": {
@@ -44,7 +44,7 @@
       "Om en kanal ser tom ut öppnar du <strong>Olästa meddelanden</strong> i kanalen för att hitta konversationer med olästa meddelanden.",
       "Lägg till en delad agent i en kanal via kanalens <strong>Detaljer</strong> → <strong>Agenter</strong>. Privata agenter arbetar bara i deras ägares privata konversation.",
       "Nämn agenten med <strong>@</strong> för att fråga den något. I en kanal med andra personer svarar den i svarstråden under ditt meddelande, så att huvudchatten förblir lättläst; i en konversation med bara dig svarar den i huvudchatten.",
-      "Medan den arbetar utifrån ett meddelande har det meddelandet en 👀-reaktion.",
+      "Medan den arbetar utifrån ett meddelande har det meddelandet en 👀-reaktion. Öppna reaktionerna på ett meddelande för att bläddra bland eller söka efter emojier. Tryck på + och välj Emoji för att lägga till en emoji i utkastet. Du kan välja kategori och hudton på båda ställena.",
       "Utan en nämning avgör Jev, Nessies beslutsmodell, om ett meddelande över huvud taget behöver en agent. <strong>Detaljer</strong> → <strong>Hur agenter svarar</strong> anger de valen för kanalen: vilka reaktioner agenter får använda och vilka beslut som leder till uppföljningsarbete.",
       "När en agent nämner dig med <strong>@</strong>, eller publicerar ett kort som pekar ut dig att svara, får du en post i din klocka och samma avisering på dina enheter som när en person nämner dig. <strong>Inställningar › Aviseringar › Omnämnanden</strong> slår på eller av aviseringen på enheterna. Den stoppas också om du tystar kanalen; posten i din klocka finns kvar."
     ]
@@ -143,9 +143,9 @@
       "Under kortet säger agenten till när den har ställt en fråga på ärendet, när arbetet har fastnat tills en människa tittar på det, och när arbetet blir klart eller stoppas. Stegen stannar i ärendets arbetstråd.",
       "Svara med ett meddelande under kortet. Är det menat för arbetet med ärendet skickar agenten det ord för ord vidare till ärendets arbetstråd, där de som kan öppna tråden läser det. Bilagor följer inte med: lägg filer på ärendet.",
       "Du behöver behörighet att redigera ärendets tavla. Har du skickat flera meddelanden kan agenten be dig upprepa svaret i ett enda meddelande eller skriva det på ärendet. Har arbetet tagit slut eller kan agenten inte skicka ditt svar vidare, skriv det på ärendet.",
-      "Ta bort kortet i webbappen för att stoppa nyheterna om ett ärende i din konversation. Själva arbetet fortsätter.",
+      "Ta bort en ärendes kort för att sluta få nyheter om det i din konversation. Själva arbetet fortsätter.",
       "Flyttas ett ärende till ett projekt du inte kan öppna visas inte rubriken längre. Bara slutet på arbetet postas, som ett ärende som har flyttats till ett annat projekt.",
-      "En projektkonversation har fliken <strong>Ärenden</strong> med agentens arbete i projektet. Den finns i webbappen; telefonapparna har den inte ännu.",
+      "En projektkonversation har fliken <strong>Ärenden</strong> med agentens arbete i projektet.",
       "När du har flyttat ett projekts uppdateringar får pågående arbete ett nytt kort i den nya konversationen med sin nästa nyhet."
     ]
   },
@@ -176,7 +176,7 @@
     "title": "Ändra riktning medan den arbetar",
     "steps": [
       "Skriv i konversationen medan agenten fortfarande arbetar. Meddelanderutan säger att <strong>den läser detta vid nästa steg</strong>.",
-      "Skicka. Agenten tar upp ditt meddelande före nästa steg och anpassar sig, utan att börja om.",
+      "Skicka. Agenten tar upp ditt meddelande före nästa steg och anpassar sig, utan att börja om. Svaret står kvar och dina nya meddelanden visas under det. Om du svarar på ett äldre meddelande i en tråd tar agenten också hänsyn till det meddelandet.",
       "Vill du säga något bara till agenten skriver du i dess tankeprocess i stället. Meddelandet <strong>sparas i dess tankeprocess</strong> i stället för att läggas ut i konversationen, och du kan se var agenten läste det."
     ],
     "notes": [
@@ -209,7 +209,8 @@
       "Om du är den person som ska godkänna men inte kan se den konversationen kommer kortet också till din konversation med din personliga assistent.",
       "För e-post från ditt egna Gmail sparar <strong>Godkänn och fråga inte igen</strong> eller <strong>Sluta fråga innan e-post skickas</strong> (<strong>för idag</strong>, <strong>i 30 dagar</strong> eller <strong>tills jag stänger av det</strong>) en regel. Du kan ta tillbaka den under <strong>Anslutna konton</strong>. Den gäller aldrig ett schema eller en automatisering.",
       "Det finns ingen separat lista över godkännanden. De finns alltid i den konversation de kom från.",
-      "Svara på ett godkännande- eller behörighetskort med kontrollerna på själva kortet, på iPhone som på webben. Om ett kort ber dig logga in hos en leverantör gör du det från kortet."
+      "Svara på ett godkännande- eller behörighetskort med knapparna på själva kortet. Om ett kort ber dig logga in hos en leverantör gör du det från kortet.",
+      "Du kan öppna sidan eller uppgiftslistan från publiceringskortet även efter att du har fattat ditt beslut."
     ],
     "figureAlt": "Ett kort från Agent Designer som föreslår en säljagent, med Acceptera, Redigera och Neka",
     "figureCaption": "Ett kort är frågan och svaret på samma ställe."
@@ -250,7 +251,7 @@
   "sendFiles": {
     "title": "Skicka och öppna filer i chatten",
     "steps": [
-      "I meddelanderutan väljer du <strong>Bifoga filer</strong> eller drar filer till konversationen. Skriv vad agenten ska göra med dem och skicka meddelandet. Använd <strong>Ta bort</strong> bredvid en fil för att ta bort den innan du skickar.",
+      "I meddelanderutan väljer du <strong>Bifoga filer</strong> eller drar filer till konversationen. Skriv vad agenten ska göra med dem och skicka meddelandet. Använd <strong>Ta bort</strong> bredvid en fil för att ta bort den innan du skickar. I mobilapparna bifogar <strong>Spela in röstmeddelande</strong> i meddelanderutan en inspelning som andra kan spela upp i konversationen.",
       "Om du vill öppna en fil som någon har skickat väljer du dess namn i meddelandet. Använd <strong>Ladda ner</strong> för att spara en kopia eller <strong>Spara i Dokument</strong> för att välja en mapp som du kan skriva till. Stäng förhandsvisningen för att återgå till meddelandet.",
       "Om Nessie inte kunde bekräfta leveransen väljer du <strong>Försök skicka meddelandet igen</strong> på det ursprungliga försöket. Det kontrollerar samma sändning och håller bilagorna samlade."
     ]
@@ -309,6 +310,7 @@
     "title": "Bra att veta",
     "items": [
       "Din konversation med din personliga assistent, eller med en inbyggd agent, är privat för dig, och där arbetar agenten med dina behörigheter.",
+      "När en agent ber en specialist om hjälp kommer Nessie ihåg vem som gav det ursprungliga uppdraget. Dina nuvarande behörigheter i det här teamet avgör vilka uppdrag och svar du kan läsa.",
       "Agenter svarar i den längd en kollega skulle göra. Be om mer detaljer så ger de det.",
       "Om en konversation inte kan startas stannar ditt meddelande kvar i rutan och skälet visas ovanför den, så ingenting du skrivit går förlorat.",
       "När du har en konversation med en agent visar dess startsida <strong>Börja med senaste konversationen</strong> i nedre hörnet. När det är på öppnar det att välja agenten i menyn din senaste konversation i stället för startsidan. Välj agenten igen inifrån konversationen för att komma tillbaka till startsidan, där du kan stänga av det.",
@@ -321,7 +323,7 @@
     "title": "Röstsamtal med en agent",
     "intro": "Starta ett röstsamtal i realtid med en agent direkt från samtalets sidhuvud. Ljudet går direkt mellan din enhet och Fish Audio, OpenAI eller Google medan texttranskriptionen strömmas in i konversationen.",
     "steps": [
-      "Öppna en konversation med agenten du vill ringa och tryck på samtalsknappen i sidhuvudet.",
+      "Öppna en konversation med agenten du vill ringa och tryck på samtalsknappen i sidhuvudet. I mobilapparna tillåter du åtkomst till mikrofonen när du tillfrågas.",
       "Om → Modell → Fler alternativ → Röst — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Använd Tillbaka till chatten under samtalet för att se godkännanden, kort eller svar utan att avsluta ljudet."
     ],
@@ -329,7 +331,8 @@
       "Råmikrofon- och högtalarljud skickas direkt till Fish Audio, OpenAI eller Google och sparas eller vidarebefordras aldrig som ljud av Nessie.",
       "Transkriptionsdelar sparas i numrerade batchar och följer konversationens nedladdningsrättigheter och lagringstid.",
       "Om anslutningen bryts innan sista batchen bekräftas behåller Nessie mottagen text och markerar posten och filen som partiella.",
-      "Ett samtal pågår så länge det finns krediter att betala det med. Om de tar slut under samtalet hör du tre korta pip ungefär en minut före slutet, agenten säger hej då och samtalsposten anger att krediterna tog slut."
+      "Ett samtal pågår så länge det finns krediter att betala det med. Om de tar slut under samtalet hör du tre korta pip ungefär en minut före slutet, agenten säger hej då och samtalsposten anger att krediterna tog slut.",
+      "Apparna för iPhone, iPad och Android ringer med samma röst som på webben: Fish Audio, OpenAI eller Google, beroende på agentens inställning."
     ]
   }
 }

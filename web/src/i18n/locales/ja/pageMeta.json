@@ -70,7 +70,7 @@
     "installation": {
       "navLabel": "始める",
       "title": "Nessieを始める",
-      "summary": "Nessie Cloudにサインインしてチームを見つけるか、エンタープライズのお客様として組織のインフラストラクチャにNessieプラットフォームをデプロイします。"
+      "summary": "Nessie Cloudにサインインしてチームを見つけるか、ご自身のサーバーにNessieをインストールします。"
     },
     "api": {
       "navLabel": "API",

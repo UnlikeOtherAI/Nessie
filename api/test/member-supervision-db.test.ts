@@ -263,8 +263,10 @@ databaseTest('supervision: marking, reading and every refusal', async (t) => {
       Parameters<typeof buildMeResponse>[3]
     const me = MeResponseSchema.parse(await buildMeResponse(prisma, user, claims, config))
     assert.equal(me.context.supervised, true)
+    assert.equal(me.context.ageBand, '8-9', 'their own age band, for an interface drawn for their age')
     const inTeamTwo = MeResponseSchema.parse(await buildMeResponse(prisma, user, { ...claims, team: fixture.teamTwoId }, config))
     assert.equal(inTeamTwo.context.supervised, false)
+    assert.equal(inTeamTwo.context.ageBand, null)
   })
 
   await t.test('after the mark is removed, nothing is readable', async () => {

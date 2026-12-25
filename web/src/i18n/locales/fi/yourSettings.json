@@ -4,13 +4,15 @@
     "news": {
       "title": "Nessien uutiset ja julkaisutiedot",
       "text": [
-        "Avaa tilivalikko ja valitse <strong>Uutiset</strong>. Lukemattomat uutiset näkyvät ensin. Muuten avautuu <strong>Julkaisutiedot</strong>. Avaa versio nähdäksesi muutokset. Valitse <strong>Lataa lisää</strong>, kun haluat nähdä vanhemmat versiot."
+        "Avaa tilivalikko ja valitse <strong>Uutiset</strong>. Lukemattomat uutiset näkyvät ensin. Muuten avautuu <strong>Julkaisutiedot</strong>. Avaa versio nähdäksesi muutokset. Valitse <strong>Lataa lisää</strong>, kun haluat nähdä vanhemmat versiot.",
+        "iPhonessa, iPadissa ja Androidissa laitteesi muutokset näytetään kerran sovelluksen päivityksen jälkeen. Voit poistaa automaattisen näytön käytöstä kytkimellä. Avaa <strong>Uutiset</strong> → <strong>Julkaisutiedot</strong>, kun haluat lukea tiedot tai ottaa automaattisen näytön uudelleen käyttöön."
       ]
     },
     "where": {
       "title": "Mistä löydät sen",
       "text": [
-        "Avaa tilivalikko → <strong>Asetuksesi</strong>."
+        "Avaa tilivalikko → <strong>Asetuksesi</strong>.",
+        "Valitse iOS- ja Android-laitteella ensin tiimisi ja avaa sitten <strong>Ylläpito</strong>. Jos vaihtoehtoa ei näy, etsi se kohdasta <strong>Lisää</strong>. Tiimikohtaiset käyttöoikeutesi määräävät, mitä asetuksia voit muuttaa."
       ],
       "items": [
         "<strong>Profiili</strong> — miltä näytät.",
@@ -24,6 +26,7 @@
       "title": "Muuta Nessien ulkonäköä",
       "items": [
         "Avaa <strong>Asetuksesi</strong> → <strong>Ulkoasu</strong> → <strong>Värit</strong> valitaksesi <strong>Teeman</strong> tilillesi.",
+        "<strong>Classic</strong>-teema noudattaa puhelimen ulkoasuasetusta: tummassa tilassa tausta on hiilenharmaa ja vaaleassa valkoinen.",
         "Valitse <strong>Tyylit</strong>-kohdasta <strong>tekstin koko</strong> tai <strong>navigointityyli</strong>. <strong>Klassinen</strong> näyttää agentin keskustelut chatin vieressä. <strong>Puu</strong> luettelee ne agentin alla vasemmassa valikossa ja avaa asiakirjat puuna.",
         "Jos sovellus tukee sitä, muuta <strong>Sovelluskuvake</strong> kohdassa <strong>Tyylit</strong>.",
         "Vaihda Nessien kieli avaamalla tilivalikko ja valitsemalla <strong>Kieli</strong>."

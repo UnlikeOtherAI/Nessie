@@ -55,7 +55,7 @@
     "after": [
       "La pagina mostra <strong>In linea su …</strong> una volta che la bolla si carica sul tuo sito. I messaggi arrivano nella casella di Clienti.",
       "In <strong>Mostra su</strong>, seleziona Cellulare, Tablet e/o Computer. All’inizio sono selezionati tutti e tre; deselezionali tutti per nascondere la chat ovunque. Conta la larghezza del browser: cellulare sotto 768 px, tablet da 768 a 1023 px, computer da 1024 px. L’anteprima del design resta visibile.",
-      "Su iPhone, tocca <strong>Salva</strong> dopo aver modificato il testo. Nell’app web le modifiche vengono salvate automaticamente. Per cambiare la chat in seguito, aprila da <strong>Canali</strong> oppure premi <strong>Impostazioni canale</strong> nella posta in arrivo quando mostra solo quella chat.",
+      "Per cambiare la chat in seguito, aprila da <strong>Canali</strong> oppure premi <strong>Impostazioni canale</strong> nella posta in arrivo quando mostra solo quella chat.",
       "Per rimuovere la bolla dal tuo sito, disattiva <strong>Mostra sul tuo sito</strong> in <strong>Mettila sul tuo sito</strong>. Scompare entro pochi minuti e le sue conversazioni restano nella casella.",
       "Finché nessun agente risponde ai visitatori, lo stato della pagina dice <strong>Nessun agente risponde ancora ai visitatori</strong>, e il tuo team risponde a ogni chat nella Inbox."
     ],
@@ -132,7 +132,7 @@
       "Se Nessie dice <strong>Configurazione in corso</strong>, premi <strong>Riprova</strong>. Le risposte restano disattivate finché Meta non conferma il numero.",
       "L’accesso a Meta dura 15 minuti. Dopo, accedi di nuovo con Meta.",
       "Puoi rispondere entro 24 ore dall’ultimo messaggio del cliente, con un testo di massimo 4.096 caratteri. Dopo, la bozza resta nella casella di risposta, ma <strong>Invia</strong> è disattivato finché il cliente non scrive di nuovo.",
-      "Foto, messaggi vocali, video e file inviati dai clienti vengono conservati insieme al loro messaggio. Le risposte sono solo testo.",
+      "Foto, messaggi vocali, video e file inviati dai clienti vengono conservati insieme al loro messaggio. I messaggi vocali e i video si riproducono lì, e nelle app per telefono puoi cambiare la velocità. Le risposte sono solo testo.",
       "Nessie non invia mai due volte la stessa risposta. Se WhatsApp non conferma che la risposta è arrivata, il messaggio mostra <strong>Consegna non confermata</strong>.",
       "Gli agenti lavorano solo su un numero WhatsApp collegato come <strong>Team</strong>."
     ]
@@ -178,7 +178,7 @@
     "steps": [
       "Apri la pagina del canale e trova l’agente in <strong>Agenti</strong>. In una chat del sito web è nel passaggio <strong>Chi risponde</strong>.",
       "Dagli <strong>Bozze da approvare</strong> o <strong>Risponde automaticamente</strong>, oppure <strong>Bozza</strong> per l’email. La casella compare sotto il ruolo.",
-      "Su iPhone, tocca <strong>Salva</strong> dopo aver modificato il testo. Nell’app web le modifiche vengono salvate automaticamente."
+      "Nelle app per telefono, tocca <strong>Salva</strong> dopo aver modificato il testo. Nell’app web le modifiche vengono salvate automaticamente."
     ],
     "after": [
       "L’agente le riceve ogni volta che arriva un messaggio di un cliente su questo canale, separate da ciò che ha scritto il cliente. Non gli arrivano altrove.",

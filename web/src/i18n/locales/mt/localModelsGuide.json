@@ -211,7 +211,9 @@
     "text": [
       "Fl-app nattiva ta’ Nessie, iftaħ <strong>Amministrazzjoni</strong> › <strong>Mudelli AI</strong> › <strong>Vuċi u awdjo</strong>. Jekk <strong>Dettatura lokali bl-Ingliż</strong> tkun disponibbli fuq it-tagħmir tiegħek, niżżel il-mudell tagħha u ħalli l-aċċess għall-mikrofonu meta tirrekordja għall-ewwel darba. Uża l-mikrofonu f’konverżazzjoni biex tiddetta u tirrevedi t-test qabel tibgħatu.",
       "Fuq builds Mac u Windows b’<strong>Nessie Dictation</strong> fil-menu tal-avatar, agħżelha biex tiftaħ it-tieqa tad-dettatura. Fuq Mac tista’ wkoll tfittex taħt <strong>Nessie</strong> › <strong>Għodod</strong> għal <strong>Dettatura</strong>. Uża app nattiva biex twaqqaf dettatura lokali mill-browser.",
-      "Ir-rikonoxximent jimxi fuq it-tagħmir tiegħek. Tniżżil ikompli waqt li l-app tkun miftuħa u jerġa’ jibda meta terġa’ tiftaħha. L-app tiċċekkja l-fajls qabel tagħmel il-mudell disponibbli."
+      "Ir-rikonoxximent jimxi fuq it-tagħmir tiegħek. Tniżżil ikompli waqt li l-app tkun miftuħa u jerġa’ jibda meta terġa’ tiftaħha. L-app tiċċekkja l-fajls qabel tagħmel il-mudell disponibbli.",
+      "Meta d-dettatura lokali tkun mitfija, il-mudell tat-tim jibgħat ir-reġistrazzjoni lis-servizz tal-vuċi tat-tim tiegħek. Iċċekkja t-test qabel tibagħtu.",
+      "Fuq mowbajl jew tablet, tista’ tneħħi l-mudell imniżżel fl-istess paġna biex teħles l-ispazju, u terġa’ tniżżlu aktar tard."
     ]
   },
   "article": {

@@ -3,6 +3,8 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { resolveDisclosureViewer, viewerSatisfiesBasis } from '@nessie/runtime'
+import { listAgentsForUser } from '../src/agent-list.js'
 import { loadOutcomeJobGraph } from '../src/outcome-job-graph.js'
 import { getOutcomeJobRecord } from '../src/outcome-job-presenter.js'
 import { saveOutcomeJobTeam } from '../src/outcome-job-save-team.js'
@@ -74,6 +76,47 @@ const seed = async (prisma: PrismaClient) => {
   })
   return { organization, alice, bob, origin, source, thread, lead, specialist, context, job }
 }
+
+databaseTest('an owner can read a job and reply that used the same shared agents as discovery', async () => {
+  await withJob(async (prisma, f) => {
+    const organizationId = f.organization.id, userId = f.alice.id, teamId = f.origin.teamId
+    const membership = { organizationId_userId: { organizationId, userId } }
+    await prisma.organizationMember.update({ where: membership, data: { role: 'owner' } })
+    const unbound = await prisma.agent.create({ data: {
+      organizationId, ownerUserId: f.bob.id, teamId, name: 'Research', visibility: 'team', parentAgentId: f.lead.id,
+    } })
+    const discovered = await listAgentsForUser(prisma, userId, organizationId, teamId, true, false, f.context)
+    const basis = discovered.map(agent => ({ scopeType: 'agent', scopeId: agent.id }))
+    assert(basis.some(scope => scope.scopeId === unbound.id))
+    const eligible = await listAgentsForUser(prisma, userId, organizationId, teamId, true, false, f.context,
+      { topLevelOnly: true })
+    assert(eligible.some(agent => agent.id === f.lead.id))
+    assert(!eligible.some(agent => agent.id === unbound.id))
+    const run = await prisma.run.create({ data: { agentId: f.lead.id, threadId: f.thread.id,
+      basisScopes: { create: basis.map(scope => ({ ...scope, organizationId })) } } })
+    await prisma.outcomeJob.update({ where: { id: f.job.id }, data: { rootRunId: run.id } })
+    const read = () => getOutcomeJobRecord(prisma, f.context, f.job.id)
+    const replyVisible = async () => viewerSatisfiesBasis(basis, await resolveDisclosureViewer(
+      prisma, organizationId, userId, { teamId, sourceActor: f.context, requiredScopes: basis }))
+    assert.equal(await replyVisible(), true)
+    assert.equal((await read()).requesterUserId, userId)
+    await prisma.agent.update({ where: { id: unbound.id }, data: { visibility: 'private' } })
+    assert.equal(await replyVisible(), false, 'ownership does not open another person’s private agent')
+    await assert.rejects(read(), { statusCode: 404 })
+    await prisma.agent.update({ where: { id: unbound.id }, data: { visibility: 'team' } })
+    await prisma.organizationMember.update({ where: membership, data: { role: 'admin' } })
+    assert.equal((await read()).id, f.job.id)
+    await prisma.organizationMember.update({ where: membership, data: { role: 'member' } })
+    assert.equal(await replyVisible(), false)
+    await assert.rejects(read(), { statusCode: 404 })
+    const asUoa = async (organizationRole: string, teamIds: string[]) => viewerSatisfiesBasis(basis,
+      await resolveDisclosureViewer(prisma, organizationId, userId, { teamId, requiredScopes: basis,
+        liveEntitlements: { kind: 'uoa', userId, organizationId, organizationRole, teamIds, teamRoles: {} } }))
+    assert.equal(await asUoa('owner', [teamId]), true, 'current UOA role wins over the local role')
+    assert.equal(await asUoa('member', [teamId]), false)
+    assert.equal(await asUoa('owner', []), false, 'ownership cannot replace team membership')
+  })
+})
 
 databaseTest('revoked source and run provenance hide artifacts while the origin job remains visible', async () => {
   await withJob(async (prisma, f) => {

@@ -72,5 +72,53 @@ struct ChatAPIRenewalCheck {
         Data(repeating: 120, count: size), name: "sample.bin", mime: "application/octet-stream")
       precondition(response["proof"].text == "uploaded")
     }
+    // Leaving a page retires it while its reads are still starting.
+    for _ in 0..<300 {
+      guard let page = ChatAPI(grant, origin, drafts: nil) else { preconditionFailure("The loopback grant must be valid") }
+      let reads = (0..<4).map { _ in Task.detached { try await page.get("/api/v1/leaving") } }
+      await Task.yield()
+      page.retire()
+      for read in reads { _ = await read.result }
+      do {
+        _ = try await page.get("/api/v1/comms/mail/accounts")
+        preconditionFailure("A retired page must not read")
+      } catch is CancellationError {}
+    }
+    try await checkNativeSession(grant, origin)
+  }
+
+  /// The app's own session answers a refusal itself: the page is never asked and never waited for.
+  static func checkNativeSession(_ grant: [String: String], _ origin: String) async throws {
+    ChatSessionSource.current = ChatSessionSource(
+      issued: { $0.hasPrefix("native-") }, renew: { $0 == "native-expired" ? "native-fresh" : nil })
+    defer { ChatSessionSource.current = nil }
+    func page(_ token: String) -> ChatAPI {
+      guard let api = ChatAPI(grant.merging(["token": token]) { _, next in next }, origin, drafts: nil)
+      else { preconditionFailure("The loopback grant must be valid") }
+      api.authorizationFailed = { preconditionFailure("A bearer of the native session must not ask the page") }
+      return api
+    }
+
+    let reader = page("native-expired")
+    let read = try await reader.get("/api/v1/native/read")
+    precondition(read["proof"].text == "native-read" && reader.credentialRevision == 1)
+
+    let write = try await page("native-expired").get("/api/v1/native/write", "POST", ["body": "once"])
+    precondition(write["proof"].text == "native-write", "A write refused for its bearer is sent again")
+
+    var lines: [String] = []
+    let streamer = page("native-expired")
+    let stream = try await streamer.postEventStream("/api/v1/native/stream", ["body": "s"])
+    for try await line in stream.lines { lines.append(line) }
+    precondition(streamer.isActive && lines.joined().contains("native-stream"), "A stream refused for its bearer is opened again")
+
+    let started = Date()
+    do {
+      _ = try await page("native-ended").get("/api/v1/native/read")
+      preconditionFailure("An ended session must fail its reads")
+    } catch let failure as ChatFailure {
+      precondition(failure.status == 401)
+    }
+    precondition(Date().timeIntervalSince(started) < 4, "An ended session must not wait for the page")
   }
 }

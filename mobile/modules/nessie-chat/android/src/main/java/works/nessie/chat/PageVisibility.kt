@@ -21,6 +21,28 @@ internal fun PageRedirect(session: PageSession, address: String) {
     }
 }
 
+/** Drop confidential reads when covered. Each resume gets a distinct key
+ * even if Compose skipped the frame between pause and resume. */
+@Composable
+internal fun visibleReadKey(): Any? {
+    if (!LocalPagePresented.current) return null
+    val view = LocalView.current
+    var key by remember(view) { mutableStateOf<Any?>(null) }
+    DisposableEffect(view) {
+        val lifecycle = view.findViewTreeLifecycleOwner()?.lifecycle
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> key = Any()
+                Lifecycle.Event.ON_PAUSE, Lifecycle.Event.ON_DESTROY -> key = null
+                else -> Unit
+            }
+        }
+        lifecycle?.addObserver(observer)
+        onDispose { lifecycle?.removeObserver(observer) }
+    }
+    return key
+}
+
 /** Revalidate on return without treating a picker or dialog as a new launch.
  * A slow write or read holds at most one pending refresh. */
 @Composable

@@ -274,7 +274,7 @@ export const ChannelHeader = ({
       titleAside={titleAgent ? <AgentAvailability
         agentId={titleAgent.id} canRepair={false} compact
         localBindingId={titleAgent.localInferenceBindingId} provider={titleAgent.provider} repairInCompact
-        systemManaged={titleAgent.systemManaged && activeChannel?.type === 'dm' && !activeChannel.isGroupDm}
+        builtin={activeChannel?.type === 'dm' && !activeChannel.isGroupDm ? titleAgent : undefined}
       /> : undefined}
     />
   )

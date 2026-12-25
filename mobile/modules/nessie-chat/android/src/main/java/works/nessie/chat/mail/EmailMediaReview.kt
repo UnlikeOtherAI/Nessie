@@ -21,12 +21,15 @@ internal class EmailReview(private val session: PageSession, private val body: S
     var result by mutableStateOf<JSONObject?>(null)
     var failed by mutableStateOf(false)
     var version by mutableIntStateOf(0)
-    val allowed get() = !needsEmailReview(body) || !failed && result?.admissible() == true
+    val needed = needsEmailReview(body)
+    /** The answer for exactly this text is in. */
+    val settled get() = !needed || failed || result != null
+    val allowed get() = !needed || !failed && result?.admissible() == true
 
     suspend fun load() {
         failed = false
         result = null
-        if (!needsEmailReview(body)) return
+        if (!needed) return
         try {
             delay(250)
             result = session.checkMedia(body)
@@ -35,7 +38,7 @@ internal class EmailReview(private val session: PageSession, private val body: S
     }
 
     suspend fun validate(actual: String) {
-        if (!needsEmailReview(actual) && !needsEmailReview(body)) return
+        if (!needsEmailReview(actual) && !needed) return
         val reviewed = result
         val next = session.checkMedia(actual)
         if (actual == body) result = next
@@ -44,27 +47,42 @@ internal class EmailReview(private val session: PageSession, private val body: S
 }
 
 @Composable
-internal fun EmailMediaReview(session: PageSession, text: String): EmailReview {
+internal fun rememberEmailReview(session: PageSession, text: String): EmailReview {
     val review = remember(session.route.owner, text) { EmailReview(session, text) }
     LaunchedEffect(review, review.version, LocalGrantRevision.current) { review.load() }
-    if (needsEmailReview(text)) {
-        val response = review.result
-        when {
-            review.failed -> NessieErrorState(session.mail("media.checkFailed"), layout = NessieStateLayout.Inline,
-                onRetry = { review.version++ })
-            response == null -> NessieSpinner(label = session.copy("Loading…"))
-            else -> {
-                response.rows("documents").forEach {
-                    val key = when (it.text("state")) {
-                        "willShare" -> "media.willShare"
-                        "shared" -> "media.alreadyShared"
-                        else -> "media.sendUnavailable"
-                    }
-                    NessieListRow(it.text("title"), subtitle = session.mail(key), subtitleLines = Int.MAX_VALUE)
-                }
-                if (!review.allowed) NessieErrorState(session.mail("media.sendUnavailable"), layout = NessieStateLayout.Inline)
-            }
-        }
-    }
     return review
 }
+
+/** The documents the email links to, and what keeps it from being sent. */
+@Composable
+internal fun EmailReviewNotes(session: PageSession, review: EmailReview) {
+    if (!review.needed) return
+    val response = review.result
+    when {
+        review.failed -> NessieErrorState(session.mail("media.checkFailed"), layout = NessieStateLayout.Inline,
+            onRetry = { review.version++ })
+        response == null -> NessieSpinner(label = session.copy("Loading…"))
+        else -> {
+            response.rows("documents").forEach {
+                val title = it.text("title")
+                val note = when (it.text("state")) {
+                    "willShare" -> session.mail("media.willShare")
+                    "shared" -> session.mail("media.alreadyShared")
+                    "cannotShare" -> session.mailMediaProblem("EMAIL_DOCUMENT_NOT_SHAREABLE", title)
+                    else -> session.mailMediaProblem("EMAIL_DOCUMENT_UNAVAILABLE", title)
+                }
+                NessieListRow(title, subtitle = note, subtitleLines = Int.MAX_VALUE)
+            }
+            response.rows("refusals").forEach {
+                NessiePageMargin {
+                    NessieNotice(session.mailMediaProblem(it.text("code"), it.text("title")), tone = NessieTone.Danger)
+                }
+            }
+            if (!review.allowed) NessieErrorState(session.mail("media.sendUnavailable"), layout = NessieStateLayout.Inline)
+        }
+    }
+}
+
+@Composable
+internal fun EmailMediaReview(session: PageSession, text: String): EmailReview =
+    rememberEmailReview(session, text).also { EmailReviewNotes(session, it) }

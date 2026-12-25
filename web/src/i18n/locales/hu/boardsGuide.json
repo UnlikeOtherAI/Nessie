@@ -93,8 +93,14 @@
       "Válassza a <strong>Feladat létrehozása</strong> lehetőséget. A jegy a tábla első oszlopában jelenik meg."
     ],
     "after": [
-      "iPhone-on vagy iPaden illesszen be egy képernyőképet a leírásba, vagy válasszon egy fotót a fotókönyvtárból.",
       "Ha a jegy létrehozása előtt bezárja a párbeszédablakot, a piszkozata megmarad a következő alkalomra."
+    ]
+  },
+  "ticketNumbers": {
+    "title": "Jegyszámok",
+    "text": [
+      "Minden jegynek van egy száma a projektjében, amely a projekt rövidítése után áll: az <strong>ERP-42</strong> az ERP projekt 42. jegye. Bármelyik jegykeresés megtalálja a teljes kulcs, csak a szám vagy a cím egy része alapján.",
+      "A rövidítést a Nessie választja. Módosításához nyissa meg a projekt <strong>Beállítások</strong> → <strong>Általános</strong> → <strong>Rövidítés</strong> részét. 2–10 betűből vagy számjegyből áll, és egy csapat két projektjének nem lehet azonos. A látható kulcsok megváltoznak; a jegyszámok és a hivatkozások változatlanok."
     ]
   },
   "assign": {
@@ -118,7 +124,7 @@
     ],
     "items": [
       "<strong>Hozzászólások</strong>: írjon az alul lévő mezőbe, majd válassza a <strong>Közzététel</strong> lehetőséget. A <strong>Melléklet</strong> gombbal fájlt csatolhat, dokumentumként vagy mellékletként. Saját hozzászólásait a menüjéből szerkesztheti vagy törölheti.",
-      "<strong>Mellékletek</strong>: a <strong>Fájl feltöltése</strong>, vagy húzzon fájlokat a listára. Egy fájl eltávolítása megjelöli azt eltávolítottként, az Ön nevével és egy opcionális indokkal; továbbra is letölthető.",
+      "<strong>Mellékletek</strong>: a <strong>Fájl feltöltése</strong>, vagy húzzon fájlokat a listára. Egy fájl eltávolítása megjelöli azt eltávolítottként, az Ön nevével és egy opcionális indokkal; továbbra is letölthető. Válasszon ki egy fájlt az előnézetéhez; a hang és a videó az előnézetben játszható le.",
       "<strong>Dokumentumok</strong>: a projekt Dokumentumai közül csatolhat dokumentumot vagy mappát, feltölthet fájlt, vagy új <strong>Új jegyzetet</strong> vagy <strong>Új spreadsheetet</strong> indíthat, amely a jegyhez tartozik. Válasszon csatolt dokumentumot, hogy megnyissa a Dokumentumokban, ahol a fájl letölthető. Minden kapcsolt dokumentum ezután a <strong>Kapcsolt jegyek</strong> alatt listázza a jegyet.",
       "<strong>Címkék</strong>: válasszon meglévőket, vagy írjon be egy új nevet, és hozzon létre egyet. A <strong>Címkék kezelése…</strong> megnyitja a tábla címkebeállításait.",
       "<strong>Tevékenység</strong>: a jegy harmadik lapja felsorolja, mi változott rajta és ki változtatta, legújabbal kezdve, amíg a jegy létezik. Ha egy módosítás olyasmit nevez meg, amit már nem nyithat meg, a lista ott véget ér, és ezt kimondja."
@@ -177,6 +183,20 @@
       "Ha egy jegyet epicbe szeretne tenni, válassza a jegyen az <strong>Epic</strong> lehetőséget, vagy húzza a kártyáját az epic kártyájára.",
       "Egy epic megmutatja a <strong>Jegyek ebben az epicben</strong> részt és azt, hány van kész. A <strong>Jegy hozzáadása</strong> új jegyet hoz létre benne; a <strong>Meglévő hozzáadása…</strong> a táblán már meglévő jegyet vesz be.",
       "Egy epic nem lehet másik epicen belül."
+    ]
+  },
+  "dependencies": {
+    "title": "Függőségek",
+    "text": [
+      "A függőség azt jelzi, hogy egy jegy egy másikra vár. Egy jegy több másiktól függhet, és több jegy függhet tőle, a csapat projektjei között is."
+    ],
+    "steps": [
+      "Nyissa meg a jegyet, és keresse meg a <strong>Függ ettől</strong> részt.",
+      "Válassza a <strong>Függőség hozzáadása</strong> lehetőséget, keressen cím vagy szám alapján, és válasszon egy jegyet. Ismételje meg mindegyiknél.",
+      "Eltávolításhoz válassza mellette az <strong>Eltávolítás</strong> lehetőséget (telefonon egy kereszt)."
+    ],
+    "after": [
+      "Az <strong>Erre a jegyre várnak</strong> az ettől függő jegyeket sorolja fel, a táblán lévő kártya pedig megmutatja, hány befejezetlen jegyre vár. A Nessie elutasítja azt a függőséget, amely kört alkotna, és megmondja, miért. A függőség az embereket és az ügynököket tájékoztatja; senkit nem akadályoz meg egy jegy áthelyezésében."
     ]
   },
   "labels": {

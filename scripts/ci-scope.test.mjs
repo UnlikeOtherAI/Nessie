@@ -31,6 +31,11 @@ import { resolveActionsHost, resolveForgejoMainBase } from './ci-baseline.mjs';
 import { filterNativeInputs, nativeLockfileChanged } from './native-build-inputs.mjs';
 import { packageScopeForFiles } from './ci-package-scope.mjs';
 
+test('the source licence is an input to the public website image only', () => {
+  assert.equal(isImageInput('web', 'LICENSE'), true);
+  for (const image of ['app', 'admin']) assert.equal(isImageInput(image, 'LICENSE'), false);
+});
+
 test('Dictation app artwork selects desktop verification without server images', () => {
   for (const file of ['assets/dictation/icon.png', 'assets/dictation/icon.ico', 'assets/dictation/icon.icns']) {
     assert.equal(isWindowsNative(file), true, file);
@@ -244,7 +249,7 @@ test('API and worker changes keep their dependent test paths', () => {
   assert.deepEqual(affectedWorkerComponentsForFiles(['api/prisma/schema.prisma']), WORKER_DB_COMPONENT_IDS);
 });
 
-test('worker and admin component scoping isolates unit, local db, and single-domain edits', () => {
+test('worker and admin component scoping isolates unit and local db edits and includes admin consumers', () => {
   const workerUnit = scopesForFiles(['worker/src/evaluation/tool-groups/scoring.ts']);
   assert.equal(workerUnit.test_worker, true);
   assert.equal(workerUnit.test_worker_unit, true);
@@ -259,7 +264,7 @@ test('worker and admin component scoping isolates unit, local db, and single-dom
   const adminSingle = scopesForFiles(['admin/src/facades/finance-cash/api.ts']);
   assert.equal(adminSingle.test_admin_unit, true);
   assert.equal(adminSingle.test_other, false);
-  assert.deepEqual(affectedAdminComponentsForFiles(['admin/src/facades/finance-cash/api.ts']), ['finance-clients']);
+  assert.deepEqual(affectedAdminComponentsForFiles(['admin/src/facades/finance-cash/api.ts']), ['shell-nav', 'finance-clients']);
   assert.deepEqual(affectedAdminComponentsForFiles(['admin/src/facades/finance-cash/api.ts'], true), ADMIN_COMPONENT_IDS);
   assert.deepEqual(affectedWorkerComponentsForFiles(['worker/src/evaluation/tool-groups/scoring.ts'], true), WORKER_COMPONENT_IDS);
   assert.deepEqual(WORKER_UNIT_COMPONENT_IDS, ['unit-runtime', 'unit-tools']);
@@ -679,3 +684,11 @@ test('upgrade scope triggers on migrations, upgrade smoke, compose, and runtime 
     assert.equal(scopesForFiles([upgradeInput]).upgrade, true, upgradeInput);
   }
 });
+
+test('the API image includes the exact release notes its private reader serves', () => {
+  for (const path of ['admin/release-notes/2026/12/2026-12-22-update.json', 'admin/scripts/release-notes.mjs']) {
+    assert.equal(isImageInput('app', path), true)
+    assert.equal(isImageInput('admin', path), true)
+    assert.equal(isImageInput('web', path), false)
+  }
+})

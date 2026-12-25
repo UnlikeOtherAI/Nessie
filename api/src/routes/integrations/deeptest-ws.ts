@@ -27,6 +27,15 @@ const serviceDeps = (deps: RouteDeps): DeepTestServiceDeps => ({
   deepTestClient: deps.deepTestClient ?? null,
 })
 
+/** How often an open stream asks again whether this person may still read the project. */
+const ACCESS_RECHECK_MS = 30_000
+
+/** Codes a server may send. 1005, 1006 and 1015 only ever describe a close, and `close()` throws on them. */
+const relayableCloseCode = (code: number): number =>
+  (code >= 1000 && code <= 1014 && ![1004, 1005, 1006].includes(code)) || (code >= 3000 && code <= 4999)
+    ? code
+    : 1011
+
 /**
  * Live WebSocket relay: streams separate per-track updates, live finding announcements,
  * and DB report readiness from DeepTest2 into Nessie Admin under full UOA KYC + project membership checks.
@@ -49,6 +58,7 @@ export const registerDeepTestWsRoute = (app: FastifyInstance, deps: RouteDeps): 
     }
 
     let upstream: WebSocket | null = null
+    let accessTimer: NodeJS.Timeout | null = null
     let closed = false
 
     const safeSend = (payload: unknown) => {
@@ -59,6 +69,7 @@ export const registerDeepTestWsRoute = (app: FastifyInstance, deps: RouteDeps): 
 
     const cleanup = () => {
       closed = true
+      if (accessTimer) clearInterval(accessTimer)
       if (upstream && upstream.readyState <= 1) {
         try {
           upstream.close()
@@ -71,11 +82,29 @@ export const registerDeepTestWsRoute = (app: FastifyInstance, deps: RouteDeps): 
     socket.on('close', cleanup)
     socket.on('error', cleanup)
 
+    const sDeps = serviceDeps(deps)
+    // The upgrade is authenticated once, but the stream can outlive a sign-out, a
+    // revoked session or a removed project member, so each check starts from the session.
+    const admit = async () => {
+      const current = await deps.authenticateRequest(request, null)
+      if (!current || current.actorContext.actor.actorType !== 'user') {
+        throw new DeepTestServiceError(401, 'DEEPTEST_SIGN_IN_REQUIRED', 'Authentication required')
+      }
+      const ctx = await resolveDeepTestContext(sDeps, current.actorContext, request.id)
+      return { ctx, project: await requireAuthorizedSecurityProject(sDeps, ctx, projectId) }
+    }
+    const refuse = (error: unknown) => {
+      if (!closed && socket.readyState <= 1) {
+        const status = error instanceof DeepTestServiceError ? error.statusCode : null
+        const code = status === 401 ? 4001 : status === 403 ? 4403 : status === 404 ? 4404 : 1011
+        socket.close(code, code === 1011 ? 'Live stream unavailable' : 'Access to this project ended')
+      }
+      cleanup()
+    }
+
     void (async () => {
       try {
-        const sDeps = serviceDeps(deps)
-        const ctx = await resolveDeepTestContext(sDeps, actorContext, request.id)
-        const project = await requireAuthorizedSecurityProject(sDeps, ctx, projectId)
+        const { ctx, project } = await admit()
         const latest = project.securityProjectReviews[0]
         if (!latest) {
           socket.close(4404, 'No active review for this project')
@@ -107,6 +136,7 @@ export const registerDeepTestWsRoute = (app: FastifyInstance, deps: RouteDeps): 
 
         const ws = new WebSocket(url, { headers })
         upstream = ws
+        accessTimer = setInterval(() => void admit().catch(refuse), ACCESS_RECHECK_MS)
 
         ws.on('message', (raw) => {
           if (closed) return
@@ -166,7 +196,7 @@ export const registerDeepTestWsRoute = (app: FastifyInstance, deps: RouteDeps): 
 
         ws.on('close', (code) => {
           if (!closed && socket.readyState <= 1) {
-            socket.close(code >= 1000 && code < 5000 ? code : 1011, 'Upstream closed')
+            socket.close(relayableCloseCode(code), 'Upstream closed')
           }
           cleanup()
         })
@@ -189,16 +219,7 @@ export const registerDeepTestWsRoute = (app: FastifyInstance, deps: RouteDeps): 
           }
         })
       } catch (error) {
-        if (!closed && socket.readyState <= 1) {
-          const code =
-            error instanceof DeepTestServiceError && error.statusCode === 404
-              ? 4404
-              : error instanceof DeepTestServiceError && error.statusCode === 403
-                ? 4403
-                : 1011
-          socket.close(code, error instanceof Error ? error.message.slice(0, 120) : 'Live stream error')
-        }
-        cleanup()
+        refuse(error)
       }
     })()
   })

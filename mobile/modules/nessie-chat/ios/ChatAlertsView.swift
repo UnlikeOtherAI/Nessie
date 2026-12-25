@@ -5,7 +5,7 @@ import SwiftUI
 @MainActor struct ChatAlertsView: View {
   @EnvironmentObject private var palette: ChatPalette
   @ObservedObject var api: ChatAPI
-  let navigate: (String) -> Void
+  let action: ChatAction
 
   @State private var alerts: [ChatValue] = []
   @State private var unreadOnly = false
@@ -18,8 +18,10 @@ import SwiftUI
   @State private var acceptingInviteID: String?
   @State private var inviteErrors: [String: String] = [:]
   @State private var problem: String?
+  /// Later pages are loaded; a live read of the first keeps them.
+  @State private var paged = false
 
-  @MainActor private func load(append: Bool = false) async {
+  @MainActor private func load(append: Bool = false, live: Bool = false) async {
     if append && (loadingMore || nextCursor == nil) { return }
     if append { loadingMore = true }
     defer { if append { loadingMore = false } }
@@ -29,8 +31,8 @@ import SwiftUI
     if append, let cursor = nextCursor { path += "&cursor=" + cursor }
     let requestPath = path
     do {
-      async let alertsTask = api.page(requestPath)
-      async let summaryTask = try? api.get("/api/v1/messaging/alerts/summary")
+      async let alertsTask = api.page(requestPath, forceNetwork: true)
+      async let summaryTask = try? api.get("/api/v1/messaging/alerts/summary", forceNetwork: true)
       let page = try await alertsTask
       if let summary = await summaryTask, summary != .null {
         unreadCount = summary["unreadCount"].count
@@ -38,13 +40,18 @@ import SwiftUI
       try Task.checkCancellation()
       guard filterUnread == unreadOnly else { return }
       var seen = Set<String>()
-      alerts = ((append ? alerts : []) + page["data"].items).filter { seen.insert($0.id).inserted }
-      let meta = page["meta"]
-      hasMore = meta["hasMore"].yes
-      nextCursor = hasMore && !meta["nextCursor"].text.isEmpty ? meta["nextCursor"].text : nil
+      let keeps = live && paged
+      let ordered = keeps ? page["data"].items + alerts : (append ? alerts : []) + page["data"].items
+      alerts = ordered.filter { seen.insert($0.id).inserted }
+      if !keeps {
+        let meta = page["meta"]
+        hasMore = meta["hasMore"].yes
+        nextCursor = hasMore && !meta["nextCursor"].text.isEmpty ? meta["nextCursor"].text : nil
+        paged = append
+      }
       loaded = true
       problem = nil
-    } catch where !Task.isCancelled && filterUnread == unreadOnly {
+    } catch where !Task.isCancelled && filterUnread == unreadOnly && !live {
       problem = L("Alerts could not be loaded.")
       loaded = true
     } catch {}
@@ -74,13 +81,18 @@ import SwiftUI
     Task {
       defer { acceptingInviteID = nil }
       do {
-        _ = try await api.get(
+        let joined = try await api.get(
           "/api/v1/identity/team/invitations/" + inviteID + "/accept", "POST",
           [
             "organizationId": invite["organizationId"].text,
             "teamId": invite["teamId"].text,
           ])
         NotificationCenter.default.post(name: Notification.Name("NessieChannelsShouldReload"), object: nil)
+        // The address an accepted invitation has everywhere: the app opens the team.
+        action(
+          "navigate",
+          "/login?uoa_invite_org=" + ClientsLink.segment(joined["organizationId"].text)
+            + "&uoa_invite_team=" + ClientsLink.segment(joined["teamId"].text))
         await load()
       } catch {
         inviteErrors[alertID] = L("Could not accept this invitation. Try again.")
@@ -96,120 +108,143 @@ import SwiftUI
       }
       unreadCount = max(0, unreadCount - 1)
     }
-    if let destination = alertLink(alert) {
-      navigate(destination)
+    if let destination = ChatAlertRoute.destination(alert) {
+      action("navigate", destination)
     }
   }
 
-  private func alertLink(_ alert: ChatValue) -> String? {
-    let kind = alert["kind"].text
-    switch kind {
-    case "supervisor_concern":
-      let concern = alert["supervisorConcern"]
-      let uid = concern["memberUserId"].text
-      let tid = concern["threadId"].text
-      return !uid.isEmpty && !tid.isEmpty ? "/admin/people/" + uid + "/conversations/" + tid : "/admin/people"
-    case "safeguarding_case":
-      let cid = alert["safeguardingCase"]["caseId"].text
-      return cid.isEmpty ? "/admin/advanced/safeguarding" : "/admin/advanced/safeguarding/" + cid
-    case "local_inference_health":
-      let hid = alert["localInferenceHostId"].text
-      return hid.isEmpty ? "/settings/accounts?tab=ai" : "/settings/accounts?tab=ai#local-inference-host-" + hid
-    case "connection_health":
-      return "/settings/accounts?tab=mail"
-    case "executor_folder_sync":
-      let eid = alert["executorId"].text
-      return eid.isEmpty ? "/admin/computers" : "/admin/computers/" + eid + "?tab=sync"
-    case "executor_session":
-      let eid = alert["executorId"].text
-      let sid = alert["executorSession"]["sessionId"].text
-      return !eid.isEmpty && !sid.isEmpty ? "/dev/computers/" + eid + "/tasks/" + sid : "/dev"
-    case "trigger_machine_access":
-      let tid = alert["triggerId"].text
-      return tid.isEmpty ? nil : "/admin/automations/triggers/" + tid + "#machine-access"
-    case "trigger_health":
-      let tid = alert["triggerId"].text
-      return tid.isEmpty ? nil : "/admin/automations/triggers/" + tid
-    case "automatic_membership_health":
-      let rid = alert["automaticMembershipRuleId"].text
-      return rid.isEmpty ? "/admin/people?tab=automatic" : "/admin/people?tab=automatic&automaticMembershipRule=" + rid
-    case "board_source_health":
-      let pid = alert["projectId"].text
-      let bid = alert["boardSourceId"].text
-      return !pid.isEmpty && !bid.isEmpty ? "/projects/" + pid + "/settings?section=sources&source=" + bid : nil
-    case "clients_attention":
-      let reason = alert["clientsAttention"]["reason"].text
-      let endpointID = alert["commsEndpointId"].text
-      let convoID = alert["commsConversationId"].text
-      if ["channel_needs_reconnecting", "service_paused"].contains(reason), !endpointID.isEmpty {
-        return "/comms/accounts/" + endpointID
+  private var reminder: BillingNotice? {
+    BillingNotice(palette.values["billingReminder"], locale: palette.contentLocale)
+  }
+
+  var body: some View {
+    let reminder = self.reminder
+    // The reminder says these already, and with what to do about them.
+    let shown = alerts.filter {
+      $0["kind"].text != "billing_attention" || reminder?.covers.contains($0["billingAttention"].text) != true
+    }
+    VStack(spacing: 0) {
+      HStack(spacing: 8) {
+        Button {
+          unreadOnly.toggle()
+        } label: {
+          let label = unreadOnly
+            ? L("Show all")
+            : (unreadCount > 0 ? String(format: L("Unread only (%lld)"), Int64(unreadCount)) : L("Unread only"))
+          Text(label)
+            .font(.subheadline.weight(unreadOnly ? .semibold : .regular))
+            .padding(.horizontal, 12).padding(.vertical, 6)
+            .background(unreadOnly ? palette.selection : palette.surface, in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(unreadOnly ? palette.text : palette.textMuted)
+
+        Spacer(minLength: 8)
+
+        Button(L("Mark all read")) { markAllRead() }
+          .font(.subheadline.weight(.medium))
+          .foregroundStyle(palette.link)
+          .disabled(unreadCount == 0 || markingAll)
       }
-      if !convoID.isEmpty, reason != "channel_needs_reconnecting", reason != "service_paused" {
-        return "/comms/conversations/" + convoID
+      .padding(.horizontal, 16).padding(.vertical, 8)
+      .background(palette.controlSurface)
+      Divider().overlay(palette.divider)
+
+      List {
+        if let reminder {
+          BillingReminder(notice: reminder, action: action)
+            .listRowBackground(palette.surface).listRowSeparator(.hidden)
+        }
+        if let problem {
+          Button(problem + " · " + L("Try again")) { Task { await load() } }
+            .foregroundStyle(palette.danger)
+            .listRowBackground(palette.surface)
+        } else if !loaded {
+          ProgressView().tint(palette.link).frame(maxWidth: .infinity)
+            .listRowBackground(palette.surface)
+        } else if shown.isEmpty, reminder == nil {
+          Text(L(unreadOnly ? "No unread alerts" : "No alerts yet"))
+            .foregroundStyle(palette.textMuted)
+            .listRowBackground(palette.surface)
+        }
+
+        ForEach(shown, id: \.id) { alert in
+          let unread = alert["readAt"] == .null
+          let invite = alert["kind"].text == "team_invitation" ? alert["metadata"] : .null
+          VStack(alignment: .leading, spacing: 6) {
+            Button { openAlert(alert) } label: {
+              HStack(alignment: .top, spacing: 10) {
+                Circle()
+                  .fill(unread ? palette.contentAccent : Color.clear)
+                  .frame(width: 8, height: 8)
+                  .padding(.top, 6)
+                VStack(alignment: .leading, spacing: 4) {
+                  Text(Self.describe(alert))
+                    .font(.subheadline.weight(unread ? .semibold : .regular))
+                    .foregroundStyle(unread ? palette.text : palette.textMuted)
+                    .multilineTextAlignment(.leading)
+                  Text(palette.relative(alert["createdAt"].text))
+                    .font(.caption)
+                    .foregroundStyle(palette.textMuted)
+                }
+                Spacer(minLength: 8)
+              }
+              .frame(minHeight: 44)
+              .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+
+            if invite != .null && !invite["inviteId"].text.isEmpty {
+              let inviteID = invite["inviteId"].text
+              HStack {
+                Spacer().frame(width: 18)
+                Button(acceptingInviteID == inviteID ? L("Accepting…") : L("Accept")) {
+                  acceptInvitation(invite, alertID: alert.id)
+                }
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(palette.contentOnAccent)
+                .padding(.horizontal, 12).padding(.vertical, 6)
+                .background(palette.contentAccent, in: Capsule())
+                .buttonStyle(.plain)
+                .disabled(acceptingInviteID != nil)
+              }
+            }
+            if let err = inviteErrors[alert.id] {
+              Text(err).font(.caption).foregroundStyle(palette.danger).padding(.leading, 18)
+            }
+          }
+          .listRowBackground(palette.surface)
+        }
+
+        if hasMore && nextCursor != nil {
+          Button(L("Load more")) { Task { await load(append: true) } }
+            .disabled(loadingMore)
+            .listRowBackground(palette.surface)
+        }
       }
-      return "/comms"
-    case "deep_crm_tools_changed":
-      return "/admin/apps/deep-crm?tab=agents"
-    case "deep_crm_sync_health":
-      return "/admin/apps/deep-crm"
-    case "sms_application_decision":
-      let appID = alert["smsApplicationDecision"]["applicationId"].text
-      return appID.isEmpty ? "/admin/phone-numbers?tab=applications" : "/admin/phone-numbers/applications/" + appID
-    case "budget_alert":
-      return "/admin/usage"
-    case "billing_attention", "billing_funding_request":
-      return "/admin/billing"
-    case "workflow_run_failed":
-      let runID = alert["workflowRunId"].text
-      return runID.isEmpty ? "/admin/automations?tab=workflows" : "/admin/automations?tab=workflows&failedRuns=1&run=" + runID
-    case "task_set_health":
-      let setID = alert["taskSetId"].text
-      return setID.isEmpty ? "/admin/automations" : "/admin/automations/batch-jobs/" + setID
-    case "task_due":
-      let tid = alert["taskId"].text
-      if tid.isEmpty {
-        let entityID = alert["financeCompliance"]["entityId"].text
-        return entityID.isEmpty ? "/comms/tasks" : "/finance/live/compliance?entityId=" + entityID
-      }
-      return "/comms/tasks/" + tid
-    case "task_assigned", "board_ticket_changed":
-      let pid = alert["projectId"].text
-      guard !pid.isEmpty else { return nil }
-      let tid = alert["taskId"].text
-      return tid.isEmpty ? "/projects/" + pid + "/board" : "/projects/" + pid + "/board?task=" + tid
-    case "knowledge_published":
-      let pid = alert["projectId"].text
-      let pageID = alert["knowledgePageId"].text
-      return !pid.isEmpty && !pageID.isEmpty ? "/projects/" + pid + "/docs?pageId=" + pageID : nil
-    case "knowledge_shared":
-      return "/knowledge-base/shared-with-me"
-    case "approval_requested":
-      let cid = alert["channelId"].text
-      return cid.isEmpty ? nil : "/channels/" + cid
-    case "call_missed":
-      let cid = alert["channelId"].text
-      guard !cid.isEmpty else { return nil }
-      let mid = alert["messageId"].text
-      return mid.isEmpty ? "/channels/" + cid : "/channels/" + cid + "?message=" + mid
-    default:
-      let cid = alert["channelId"].text
-      guard !cid.isEmpty else { return nil }
-      let tid = alert["threadId"].text
-      let mid = alert["messageId"].text
-      let rid = alert["rootMessageId"].text
-      if !tid.isEmpty, !mid.isEmpty {
-        let base = "/channels/" + cid + "/threads/" + tid
-        let route = (!rid.isEmpty && rid != mid) ? (base + "/replies/" + rid) : base
-        return route + "?message=" + mid
-      }
-      if !tid.isEmpty, !rid.isEmpty {
-        return "/channels/" + cid + "/threads/" + tid + "/replies/" + rid
-      }
-      return mid.isEmpty ? "/channels/" + cid : "/channels/" + cid + "?message=" + mid
+      .listStyle(.plain)
+      .listRowSeparatorTint(palette.divider)
+      .scrollContentBackground(.hidden)
+      .background(palette.surface)
+    }
+    .background { palette.surface.ignoresSafeArea(edges: .bottom) }
+    .task(id: [api.owner, String(unreadOnly)]) { await load() }
+    .refreshable { await load() }
+    .followsPersonEvents(api, PersonEventNames.alerts) { await load(live: true) }
+  }
+}
+
+extension ChatAlertsView {
+  private static func provider(_ code: String) -> String {
+    switch code {
+    case "whatsapp": "WhatsApp"
+    case "email": L("Email")
+    default: code.capitalized
     }
   }
 
-  private func describe(_ alert: ChatValue) -> String {
+  /// The sentence an alert is shown as, here and on the family's Home.
+  static func describe(_ alert: ChatValue) -> String {
     let kind = alert["kind"].text
     let actor = alert["actorDisplayName"].text.isEmpty ? L("Someone") : alert["actorDisplayName"].text
     switch kind {
@@ -222,7 +257,8 @@ import SwiftUI
       return L("A safeguarding case is waiting for review")
     case "sms_application_decision":
       let status = alert["smsApplicationDecision"]["status"].text
-      let country = alert["smsApplicationDecision"]["country"].text
+      let code = alert["smsApplicationDecision"]["country"].text
+      let country = chatLocale().localizedString(forRegionCode: code) ?? code
       switch status {
       case "approved": return String(format: L("Your %@ SMS number application was approved — choose a number"), country)
       case "rejected": return String(format: L("Your %@ SMS number application was rejected — see why"), country)
@@ -273,7 +309,24 @@ import SwiftUI
         ? String(format: L("You’re invited to %@"), target)
         : String(format: L("%@ invited you to %@"), invitedBy, target)
     case "trigger_health":
-      return L("A scheduled task stopped running")
+      let failure: String? = switch alert["scheduledTriggerFailure"].text {
+      case "agent_run_failed": L("The scheduled agent run failed.")
+      case "workflow_run_failed": L("The scheduled workflow run failed.")
+      case "delivery_failed": L("The schedule could not start after its final delivery attempt.")
+      default: nil
+      }
+      guard let failure else { return L("A scheduled task stopped running") }
+      return failure + " " + L("Fix the error, then select Resume.")
+    case "deep_crm_tools_changed":
+      let team = alert["deepCrmTeamName"].text
+      return team.isEmpty
+        ? L("DeepCRM added or changed tools that need a grant")
+        : String(format: L("DeepCRM added or changed tools for %@ that need a grant"), team)
+    case "deep_crm_sync_health":
+      let team = alert["deepCrmTeamName"].text
+      return team.isEmpty
+        ? L("DeepCRM sync needs you to sign in again")
+        : String(format: L("DeepCRM sync for %@ needs you to sign in again"), team)
     case "trigger_machine_access":
       let trigger = alert["triggerName"].text.isEmpty ? L("A ticket trigger") : alert["triggerName"].text
       return String(format: L("%@ needs machine access: set it up from its Machine access section, or with the Agent Designer"), trigger)
@@ -292,9 +345,15 @@ import SwiftUI
       let customer = s["customerLabel"].text
       switch s["reason"].text {
       case "channel_needs_reconnecting":
-        return String(format: L("%@ on %@ needs reconnecting"), channel, s["provider"].text.capitalized)
+        return String(format: L("%@ on %@ needs reconnecting"), channel, provider(s["provider"].text))
       case "service_paused":
         return String(format: L("A service on %@ stopped: whoever saved it no longer manages the channel. A manager saves it again to resume it"), channel)
+      case "website_chat_busy":
+        return String(
+          format: L("%@: today’s automatic replies reached your alert number. The agent keeps answering"), channel)
+      case "nessie_support_report":
+        return String(
+          format: L("%@ reported a problem to Nessie Support"), customer.isEmpty ? L("a customer") : customer)
       case "agent_needs_help":
         return customer.isEmpty
           ? String(format: L("%@ needs help with a customer"), agent)
@@ -403,111 +462,5 @@ import SwiftUI
       }
       return ch.isEmpty ? String(format: L("%@ mentioned you"), actor) : String(format: L("%@ mentioned you in %@"), actor, ch)
     }
-  }
-
-  var body: some View {
-    VStack(spacing: 0) {
-      HStack(spacing: 8) {
-        Button {
-          unreadOnly.toggle()
-        } label: {
-          let label = unreadOnly
-            ? L("Show all")
-            : (unreadCount > 0 ? String(format: L("Unread only (%lld)"), Int64(unreadCount)) : L("Unread only"))
-          Text(label)
-            .font(.subheadline.weight(unreadOnly ? .semibold : .regular))
-            .padding(.horizontal, 12).padding(.vertical, 6)
-            .background(unreadOnly ? palette.selection : palette.surface, in: Capsule())
-        }
-        .buttonStyle(.plain)
-        .foregroundStyle(unreadOnly ? palette.text : palette.textMuted)
-
-        Spacer(minLength: 8)
-
-        Button(L("Mark all read")) { markAllRead() }
-          .font(.subheadline.weight(.medium))
-          .foregroundStyle(palette.link)
-          .disabled(unreadCount == 0 || markingAll)
-      }
-      .padding(.horizontal, 16).padding(.vertical, 8)
-      .background(palette.controlSurface)
-      Divider().overlay(palette.divider)
-
-      List {
-        if let problem {
-          Button(problem + " · " + L("Try again")) { Task { await load() } }
-            .foregroundStyle(palette.danger)
-            .listRowBackground(palette.surface)
-        } else if !loaded {
-          ProgressView().tint(palette.link).frame(maxWidth: .infinity)
-            .listRowBackground(palette.surface)
-        } else if alerts.isEmpty {
-          Text(L(unreadOnly ? "No unread alerts" : "No alerts yet"))
-            .foregroundStyle(palette.textMuted)
-            .listRowBackground(palette.surface)
-        }
-
-        ForEach(alerts, id: \.id) { alert in
-          let unread = alert["readAt"] == .null
-          let invite = alert["kind"].text == "team_invitation" ? alert["metadata"] : .null
-          VStack(alignment: .leading, spacing: 6) {
-            Button { openAlert(alert) } label: {
-              HStack(alignment: .top, spacing: 10) {
-                Circle()
-                  .fill(unread ? palette.contentAccent : Color.clear)
-                  .frame(width: 8, height: 8)
-                  .padding(.top, 6)
-                VStack(alignment: .leading, spacing: 4) {
-                  Text(describe(alert))
-                    .font(.subheadline.weight(unread ? .semibold : .regular))
-                    .foregroundStyle(unread ? palette.text : palette.textMuted)
-                    .multilineTextAlignment(.leading)
-                  Text(palette.relative(alert["createdAt"].text))
-                    .font(.caption)
-                    .foregroundStyle(palette.textMuted)
-                }
-                Spacer(minLength: 8)
-              }
-              .frame(minHeight: 44)
-              .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-
-            if invite != .null && !invite["inviteId"].text.isEmpty {
-              let inviteID = invite["inviteId"].text
-              HStack {
-                Spacer().frame(width: 18)
-                Button(acceptingInviteID == inviteID ? L("Accepting…") : L("Accept")) {
-                  acceptInvitation(invite, alertID: alert.id)
-                }
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(palette.contentOnAccent)
-                .padding(.horizontal, 12).padding(.vertical, 6)
-                .background(palette.contentAccent, in: Capsule())
-                .buttonStyle(.plain)
-                .disabled(acceptingInviteID != nil)
-              }
-            }
-            if let err = inviteErrors[alert.id] {
-              Text(err).font(.caption).foregroundStyle(palette.danger).padding(.leading, 18)
-            }
-          }
-          .listRowBackground(palette.surface)
-        }
-
-        if hasMore && nextCursor != nil {
-          Button(L("Load more")) { Task { await load(append: true) } }
-            .disabled(loadingMore)
-            .listRowBackground(palette.surface)
-        }
-      }
-      .listStyle(.plain)
-      .listRowSeparatorTint(palette.divider)
-      .scrollContentBackground(.hidden)
-      .background(palette.surface)
-    }
-    .background { palette.surface.ignoresSafeArea(edges: .bottom) }
-    .task(id: [api.owner, String(unreadOnly)]) { await load() }
-    .refreshable { await load() }
   }
 }

@@ -143,7 +143,7 @@
   "computers": {
     "title": "4. Computer und Modelle auswählen",
     "text": [
-      "Die Arbeit läuft auf Rechnern, die Sie kontrollieren. Installieren Sie <strong>Nessie Computer</strong>, eine kleine App für Mac, Windows und Linux, auf jedem davon und verbinden Sie ihn mit Ihrem Team. Er verbindet sich nach außen mit Nessie, Sie müssen also nichts in Ihrem Netzwerk öffnen. Dies ist die App für den eigenen Rechner einer Person oder eines Teams. Die gesamte Nessie-Plattform auf der eigenen Infrastruktur zu betreiben ist ein eigener Dienst für Unternehmenskunden."
+      "Die Arbeit läuft auf Rechnern, die Sie kontrollieren. Installieren Sie <strong>Nessie Computer</strong>, eine kleine App für Mac, Windows und Linux, auf jedem davon und verbinden Sie ihn mit Ihrem Team. Er verbindet sich nach außen mit Nessie, Sie müssen also nichts in Ihrem Netzwerk öffnen. Die Plattform selbst kann in Nessie Cloud oder auf Ihren eigenen Servern laufen."
     ],
     "legend": [
       "<strong>Sie entscheiden.</strong> Sie legen fest, zu welchen Zeiten ein Rechner arbeitet, wie viele Sitzungen er gleichzeitig ausführt, welche Ordner und Programme er verwenden darf und welche Agenten ihn nutzen dürfen. <strong>Alle Arbeit pausieren</strong> stoppt einen Rechner sofort.",

@@ -18,7 +18,15 @@ struct ClientsFinanceInventory {
   let records: [String: ChatValue]
 }
 
-extension ClientsFinanceRead {
+protocol FinanceSummarySource {
+  func read(_ path: String, _ body: [String: Any]?) async throws -> ChatValue
+  func selected(_ value: ChatValue) -> Bool
+  func check() throws
+}
+
+extension ClientsFinanceRead: FinanceSummarySource {}
+
+extension FinanceSummarySource {
   func snapshot(_ point: ChatValue) -> [String: String] {
     Dictionary(uniqueKeysWithValues: ["ledgerId", "throughSequence", "knownThrough", "effectiveThrough"]
       .map { ($0, point[$0].text) })
@@ -34,11 +42,13 @@ extension ClientsFinanceRead {
       && ["principal", "associations", "payments", "credits", "refunds"].allSatisfy { coverage[$0].text == "complete" }
   }
 
-  func inventory(_ kind: String, client: ClientsFinanceClient, ledgerId: String, basis: String,
+  func inventory(_ kind: String, client: (any FinanceClientIdentity)?, ledgerId: String, basis: String,
     at fixedPoint: ChatValue? = nil) async throws -> ClientsFinanceInventory {
     let settlement = kind == "settlement"
-    let filter: [String: Any] = ["basis": basis, "client": client.reference]
-    let reference = ChatValue.object(client.reference.mapValues(ChatValue.string))
+    let filter: Any
+    if let client { filter = ["basis": basis, "client": client.reference] as [String: Any] } else { filter = NSNull() }
+    let reference = client.map { ChatValue.object($0.reference.mapValues(ChatValue.string)) }
+    let expected = reference.map { ChatValue.object(["basis": .string(basis), "client": $0]) } ?? .null
     var records = [String: ChatValue]()
     var cursor: String?
     var cursors = Set<String>()
@@ -56,7 +66,7 @@ extension ClientsFinanceRead {
         (try? Date.ISO8601FormatStyle(includingFractionalSeconds: true).parse(received["knownThrough"].text)) != nil,
         received["knownThrough"] == received["effectiveThrough"], point == nil || received == point,
         coverage["point"] == received, source.count == 64, identity == nil || source == identity,
-        response["filter"] == .object(["basis": .string(basis), "client": reference])
+        case .object(let fields) = response, fields["filter"] == expected
       else { throw ClientsFinanceProblem.changed }
       point = received
       identity = source
@@ -71,7 +81,7 @@ extension ClientsFinanceRead {
         let value = settlement ? row["value"] : row
         guard UUID(uuidString: value.id) != nil, records[value.id] == nil,
           settlement || value["kind"].text == kind, validLedger(value["authority"]["ledger"], ledgerId),
-          (basis == "economic_debtor" ? value["economicDebtor"] : value["association"]["client"]) == reference
+          reference == nil || (basis == "economic_debtor" ? value["economicDebtor"] : value["association"]["client"]) == reference
         else { throw ClientsFinanceProblem.changed }
         records[value.id] = value
       }
@@ -90,10 +100,9 @@ extension ClientsFinanceRead {
   }
 
   // At most 1,000 records of 18 integer digits and 3 fractional digits fit exactly in Decimal.
-  static let scales = ["USD": 2, "EUR": 2, "GBP": 2, "CZK": 2, "JPY": 0, "KWD": 3]
   func amount(_ money: ChatValue, _ currency: String) throws -> Decimal {
     let value = money["amount"].text
-    guard let scale = Self.scales[currency], money["currency"].text == currency,
+    guard let scale = financeScales[currency], money["currency"].text == currency,
       value.range(of: #"\A(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,3})?\z"#, options: .regularExpression) != nil,
       (value.split(separator: ".").dropFirst().first?.count ?? 0) <= scale,
       let result = Decimal(string: value, locale: Locale(identifier: "en_US_POSIX"))
@@ -101,13 +110,125 @@ extension ClientsFinanceRead {
     return result
   }
 
-  func summary(_ client: ClientsFinanceClient, ledgerId: String, canSchedule: Bool) async throws -> ClientsFinanceSummary {
-    let invoices = try await inventory("invoice", client: client, ledgerId: ledgerId, basis: "reviewed_association")
-    let point = invoices.point
+  private func loadInvoiceBalances(
+    _ invoices: [String: ChatValue], point: ChatValue
+  ) async throws -> [String: ChatValue] {
+    let ids = Array(invoices.keys)
+    guard !ids.isEmpty else { return [:] }
+    let snap = snapshot(point)
+    var results = [String: ChatValue]()
+    var batchSupported = true
+    var offset = 0
+    while offset < ids.count && batchSupported {
+      let chunk = Array(ids[offset..<min(offset + 100, ids.count)])
+      do {
+        let response = try await self.read(
+          "/api/v1/finance/native/invoices/balances/query",
+          ["snapshot": snap, "invoiceIds": chunk]
+        )
+        guard case .array(let items) = response["items"], items.count == chunk.count else {
+          throw ClientsFinanceProblem.changed
+        }
+        for (id, item) in zip(chunk, items) { results[id] = item }
+        offset += chunk.count
+      } catch let failure as ChatFailure where [404, 405, 501].contains(failure.status ?? 0) {
+        batchSupported = false
+        results.removeAll()
+      }
+    }
+    if batchSupported { return results }
+    // Bounded-parallel fallback for servers/fixtures without batch balance endpoint.
+    return try await withThrowingTaskGroup(of: (String, ChatValue).self) { group in
+      var out = [String: ChatValue]()
+      var index = 0
+      let limit = min(6, ids.count)
+      while index < limit {
+        let id = ids[index]
+        index += 1
+        group.addTask {
+          let path = ClientsFinanceRead.query("/api/v1/finance/native/invoices/" + id + "/balance", snap)
+          return (id, try await self.read(path, nil))
+        }
+      }
+      while let (id, item) = try await group.next() {
+        out[id] = item
+        if index < ids.count {
+          let nextId = ids[index]
+          index += 1
+          group.addTask {
+            let path = ClientsFinanceRead.query("/api/v1/finance/native/invoices/" + nextId + "/balance", snap)
+            return (nextId, try await self.read(path, nil))
+          }
+        }
+      }
+      return out
+    }
+  }
+
+  private func loadSourceCapacities(
+    _ items: [(kind: String, id: String)], point: ChatValue
+  ) async throws -> [String: ChatValue] {
+    guard !items.isEmpty else { return [:] }
+    let snap = snapshot(point)
+    var results = [String: ChatValue]()
+    var batchSupported = true
+    var offset = 0
+    while offset < items.count && batchSupported {
+      let chunk = Array(items[offset..<min(offset + 100, items.count)])
+      let sources: [[String: String]] = chunk.map { ["kind": $0.kind, $0.kind + "Id": $0.id] }
+      do {
+        let response = try await self.read(
+          "/api/v1/finance/native/allocations/batch-query",
+          ["snapshot": snap, "sources": sources]
+        )
+        guard case .array(let rows) = response["items"], rows.count == chunk.count else {
+          throw ClientsFinanceProblem.changed
+        }
+        for (entry, row) in zip(chunk, rows) { results[entry.kind + ":" + entry.id] = row }
+        offset += chunk.count
+      } catch let failure as ChatFailure where [404, 405, 501].contains(failure.status ?? 0) {
+        batchSupported = false
+        results.removeAll()
+      }
+    }
+    if batchSupported { return results }
+    return try await withThrowingTaskGroup(of: (String, ChatValue).self) { group in
+      var out = [String: ChatValue]()
+      var index = 0
+      let limit = min(6, items.count)
+      while index < limit {
+        let entry = items[index]
+        index += 1
+        group.addTask {
+          let source = ["kind": entry.kind, entry.kind + "Id": entry.id]
+          let res = try await self.read("/api/v1/finance/native/allocations/query",
+                                        ["source": source, "snapshot": snap])
+          return (entry.kind + ":" + entry.id, res)
+        }
+      }
+      while let (key, row) = try await group.next() {
+        out[key] = row
+        if index < items.count {
+          let entry = items[index]
+          index += 1
+          group.addTask {
+            let source = ["kind": entry.kind, entry.kind + "Id": entry.id]
+            let res = try await self.read("/api/v1/finance/native/allocations/query",
+                                          ["source": source, "snapshot": snap])
+            return (entry.kind + ":" + entry.id, res)
+          }
+        }
+      }
+      return out
+    }
+  }
+
+  private func aggregateInvoiceBalances(
+    _ invoices: [String: ChatValue], reads: [String: ChatValue], point: ChatValue
+  ) throws -> [String: ClientsFinanceBalance] {
     var totals = [String: ClientsFinanceBalance]()
-    for (id, invoice) in invoices.records {
-      let path = Self.query("/api/v1/finance/native/invoices/" + id + "/balance", snapshot(point))
-      let read = try await self.read(path)
+    for (id, invoice) in invoices {
+      guard let read = reads[id] else { throw ClientsFinanceProblem.changed }
       let balance = read["balance"]
       let currency = invoice["calculation"]["currency"].text
       guard completeCoverage(read["coverage"], point), read["document"]["value"] == invoice,
@@ -125,16 +246,46 @@ extension ClientsFinanceRead {
       totals[currency, default: .init()].payments += payments
       totals[currency, default: .init()].credits += credits
     }
+    return totals
+  }
+
+  func summary(
+    _ client: (any FinanceClientIdentity)?, ledgerId: String, canSchedule: Bool
+  ) async throws -> ClientsFinanceSummary {
+    let invoices = try await inventory("invoice", client: client, ledgerId: ledgerId, basis: "reviewed_association")
+    let point = invoices.point
+    async let balancesTask = loadInvoiceBalances(invoices.records, point: point)
+    async let scheduleTask: Result<ChatValue, Error>? = canSchedule ? {
+      do { return .success(try await fetchSchedule(client, point: point)) }
+      catch { return .failure(error) }
+    }() : nil
+    async let netSourcesTask: Result<[String: Decimal]?, Error>? = {
+      guard let client else { return nil }
+      do { return .success(try await netDeductions(client, invoices: invoices)) }
+      catch { return .failure(error) }
+    }()
+
+    let totals = try aggregateInvoiceBalances(invoices.records, reads: try await balancesTask, point: point)
     let net: [String: Decimal]?
-    do { net = try await netPosition(client, invoices: invoices, totals: totals) }
-    catch ClientsFinanceProblem.unavailable {
-      // These extra inventories establish debtor net position independently of reviewed invoice balances.
-      try check()
-      net = nil
-    }
+    if let netResult = await netSourcesTask {
+      do {
+        if let deductions = try netResult.get() {
+          var combined = totals.mapValues(\.outstanding)
+          for (currency, available) in deductions { combined[currency, default: 0] -= available }
+          net = combined
+        } else { net = nil }
+      } catch ClientsFinanceProblem.unavailable {
+        // These extra inventories establish debtor net position independently of reviewed invoice balances.
+        try check()
+        net = nil
+      }
+    } else { net = nil }
     var schedule: [ClientsFinanceScheduleGroup]?
-    if canSchedule {
-      do { schedule = try await self.schedule(client, invoices: invoices, totals: totals) }
+    if canSchedule, let schedResult = await scheduleTask {
+      do {
+        let prefetched = try schedResult.get()
+        schedule = try await self.schedule(client, invoices: invoices, totals: totals, prefetched: prefetched)
+      }
       catch ClientsFinanceProblem.unavailable {}
       catch is ChatFailure {}
     }
@@ -142,39 +293,49 @@ extension ClientsFinanceRead {
     return .init(point: point, balances: totals, net: net, schedule: schedule)
   }
 
-  func netPosition(_ client: ClientsFinanceClient, invoices: ClientsFinanceInventory,
-    totals: [String: ClientsFinanceBalance]) async throws -> [String: Decimal]? {
+  private func netDeductions(
+    _ client: any FinanceClientIdentity, invoices: ClientsFinanceInventory
+  ) async throws -> [String: Decimal]? {
     let ref = ChatValue.object(client.reference.mapValues(ChatValue.string))
     guard invoices.records.values.allSatisfy({ $0["economicDebtor"] == ref }) else { return nil }
     let point = invoices.point
     let ledger = point["ledgerId"].text
-    let economic = try await inventory("invoice", client: client, ledgerId: ledger, basis: "economic_debtor", at: point)
+    async let economicTask = inventory("invoice", client: client, ledgerId: ledger, basis: "economic_debtor", at: point)
+    async let creditTask = inventory("credit", client: client, ledgerId: ledger, basis: "economic_debtor", at: point)
+    async let settlementTask = inventory(
+      "settlement", client: client, ledgerId: ledger, basis: "economic_debtor", at: point
+    )
+    let (economic, credits, settlements) = try await (economicTask, creditTask, settlementTask)
     guard economic.records == invoices.records else { return nil }
-    var result = totals.mapValues(\.outstanding)
-    for kind in ["credit", "settlement"] {
-      let sources = try await inventory(kind, client: client, ledgerId: ledger, basis: "economic_debtor", at: point)
-      for (id, value) in sources.records {
-        let source = ["kind": kind, kind + "Id": id]
-        let response = try await read("/api/v1/finance/native/allocations/query", ["source": source, "snapshot": snapshot(point)])
-        let capacity = response["capacity"]
-        let compatibility = response["compatibility"]
-        let currency = kind == "credit" ? value["calculation"]["currency"].text : value["money"]["currency"].text
-        let original = kind == "credit" ? value["calculation"]["grossAmount"] : value["money"]["amount"]
-        guard completeCoverage(response["coverage"], point), capacity["throughSequence"] == point["throughSequence"],
-          capacity["source"] == .object(source.mapValues(ChatValue.string)), response["record"]["value"] == value,
-          compatibility["basis"].text == "immutable_economic_anchors", compatibility["authority"] == value["authority"],
-          compatibility["economicDebtor"] == ref, compatibility["currency"].text == currency,
-          capacity["original"]["amount"] == original
-        else { throw ClientsFinanceProblem.changed }
-        let available = try amount(capacity["available"], currency)
-        let allocated = try amount(capacity["activeAllocated"], currency)
-        let refunds = try amount(capacity["recordedRefunds"], currency)
-        guard try amount(capacity["original"], currency) == available + allocated + refunds else {
-          throw ClientsFinanceProblem.unavailable
-        }
-        result[currency, default: 0] -= available
+    var items: [(kind: String, id: String, value: ChatValue)] = []
+    for (id, value) in credits.records { items.append(("credit", id, value)) }
+    for (id, value) in settlements.records { items.append(("settlement", id, value)) }
+    let capacities = try await loadSourceCapacities(items.map { ($0.kind, $0.id) }, point: point)
+    var deductions = [String: Decimal]()
+    for entry in items {
+      let kind = entry.kind
+      let id = entry.id
+      let value = entry.value
+      guard let response = capacities[kind + ":" + id] else { throw ClientsFinanceProblem.changed }
+      let source = ["kind": kind, kind + "Id": id]
+      let capacity = response["capacity"]
+      let compatibility = response["compatibility"]
+      let currency = kind == "credit" ? value["calculation"]["currency"].text : value["money"]["currency"].text
+      let original = kind == "credit" ? value["calculation"]["grossAmount"] : value["money"]["amount"]
+      guard completeCoverage(response["coverage"], point), capacity["throughSequence"] == point["throughSequence"],
+        capacity["source"] == .object(source.mapValues(ChatValue.string)), response["record"]["value"] == value,
+        compatibility["basis"].text == "immutable_economic_anchors", compatibility["authority"] == value["authority"],
+        compatibility["economicDebtor"] == ref, compatibility["currency"].text == currency,
+        capacity["original"]["amount"] == original
+      else { throw ClientsFinanceProblem.changed }
+      let available = try amount(capacity["available"], currency)
+      let allocated = try amount(capacity["activeAllocated"], currency)
+      let refunds = try amount(capacity["recordedRefunds"], currency)
+      guard try amount(capacity["original"], currency) == available + allocated + refunds else {
+        throw ClientsFinanceProblem.unavailable
       }
+      deductions[currency, default: 0] += available
     }
-    return result
+    return deductions
   }
 }

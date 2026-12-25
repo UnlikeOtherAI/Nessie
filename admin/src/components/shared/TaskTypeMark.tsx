@@ -25,7 +25,8 @@ type TaskTypeMarkProps = {
  * while the glyph is drawn in `--tx`, so the mark reads on every theme. The
  * colour is never the only signal — a Bug and a Feature differ in shape —
  * and the name is the mark's accessible name and its tooltip. An untyped
- * ticket draws nothing, so callers render this only for a type.
+ * ticket draws nothing, so callers render this only for a type — except in a
+ * list whose every row starts with a mark, which uses `TaskTypeMarkOrPlain`.
  */
 export const TaskTypeMark = ({ className, type, withName = false }: TaskTypeMarkProps) => {
   const { t } = useTranslation('projects')
@@ -49,6 +50,23 @@ export const TaskTypeMark = ({ className, type, withName = false }: TaskTypeMark
     <span className={['admin-type-mark-named', className ?? ''].filter(Boolean).join(' ')}>
       {mark}
       <span className="admin-type-mark-name">{name}</span>
+    </span>
+  )
+}
+
+/** The mark at the head of a ticket's row; an untyped ticket wears a plain grey ticket. */
+export const TaskTypeMarkOrPlain = ({ type }: { type: TaskTypeMarkProps['type'] | null | undefined }) => {
+  const { t } = useTranslation('projects')
+  if (type) return <TaskTypeMark type={type} />
+  return (
+    <span
+      aria-label={t('taskDialog.typeNone')}
+      className="admin-type-mark"
+      data-type-icon="none"
+      role="img"
+      title={t('taskDialog.typeNone')}
+    >
+      <Icon name="squareCheck" size="sm" />
     </span>
   )
 }

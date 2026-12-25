@@ -20,7 +20,9 @@
     "items": [
       "Wspólną skrzynkę zespołu, z której wysyłasz, podłączoną w <strong>Administracja</strong> › <strong>Adresy e-mail</strong>. Odpowiedzi wracają do niej.",
       "Lista kontaktów w wybranym zespole. Zobacz <lists>Kontakty i CRM</lists>. Sprawdź, że możesz odczytać odbiorców i wysyłać z skrzynki pocztowej przed zaplanowaniem kampanii.",
-      "Twój adres pocztowy w <strong>Newsletter</strong> › <strong>Ustawienia</strong> › <strong>Wysyłanie</strong>. Jest drukowany w stopce każdego e-maila."
+      "Twój adres pocztowy w <strong>Newsletter</strong> › <strong>Ustawienia</strong> › <strong>Wysyłanie</strong>. Jest drukowany w stopce każdego e-maila.",
+      "Adresami nadawców możesz też zarządzać bezpośrednio w ustawieniach newslettera.",
+      "Jeśli nie ma dostępnego nadawcy, połącz skrzynkę pocztową w wersji roboczej lub w formularzu zapisu."
     ]
   },
   "designs": {
@@ -46,7 +48,7 @@
   "designPreview": {
     "title": "Wybierz jego kolory i czcionki",
     "text": [
-      "Otwarty projekt pokazuje pary czcionek w rzędzie nad e-mailem, a schematy kolorów jako kolumnę kropek po prawej. Naciśnij jeden, aby zobaczyć zmianę e-maila. <strong>Obrazy</strong> zmieniają branżę, a na szerokim ekranie <strong>Komputer</strong> i <strong>Telefon</strong> pokazują e-mail w jednej z dwóch szerokości. <strong>Wszystkie projekty</strong> wraca do listy."
+      "Otwarty projekt pokazuje pary czcionek w rzędzie nad e-mailem, a schematy kolorów jako kolumnę kropek po prawej. Naciśnij jeden, aby zobaczyć zmianę e-maila. <strong>Obrazy</strong> zmieniają branżę, a na szerokim ekranie <strong>Komputer</strong> i <strong>Telefon</strong> pokazują e-mail w jednej z dwóch szerokości. <strong>Wszystkie projekty</strong> wraca do listy. W aplikacjach na iPhone’a, iPada i Androida wybieraj zamiast tego z list <strong>Kolory</strong> i <strong>Czcionki</strong> nad e-mailem."
     ],
     "figure": {
       "alt": "Newsletter otwarty w dużym widoku, z czterema parami czcionek nad nim, sześcioma kropkami kolorów po prawej i przyciskiem Użyj tego projektu.",
@@ -90,7 +92,12 @@
   "blocks": {
     "title": "Bloki",
     "text": [
-      "Kreator ma 31 bloków w sześciu grupach. Przeciągnij jeden do e-maila albo naciśnij go, aby dodać po wybranym bloku. Zaznacz blok w e-mailu, aby zmienić jego słowa i ustawienia."
+      "Kreator ma 31 bloków w sześciu grupach. Przeciągnij jeden do e-maila albo naciśnij go, aby dodać po wybranym bloku. Zaznacz blok w e-mailu, aby zmienić jego słowa i ustawienia.",
+      "Zaznacz słowa w bloku tekstu i użyj paska narzędzi, aby je sformatować lub dodać link.",
+      "W przeglądarce telefonu przesuń podgląd wersji komputerowej w bok, aby zobaczyć całą szerokość e-maila. W aplikacjach na iPhone’a, iPada i Androida <strong>Komputer</strong> pokazuje całą szerokość, pomniejszoną tak, by mieściła się na ekranie.",
+      "W aplikacjach na iPhone’a, iPada i Androida edytujesz bezpośrednio e-mail. Dotknij bloku, aby go zaznaczyć, i pisz w nagłówkach, tekście i przyciskach tam, gdzie się znajdują. Plus nad zaznaczonym blokiem lub pod nim dodaje w tym miejscu nowy blok. Aby przenieść blok, przytrzymaj go i przeciągnij albo użyj paska u dołu ekranu: <strong>Cofnij</strong>, <strong>Ponów</strong>, <strong>Przesuń w górę</strong>, <strong>Przesuń w dół</strong> i <strong>Edytuj</strong> do ustawień bloku. Menu na pasku powiela lub usuwa blok i przenosi go do sąsiedniej karty, kolumn lub pasa. <strong>Konspekt</strong> wymienia wszystkie bloki, a dotknięcie bloku otwiera jego ustawienia.",
+      "Jeśli ktoś inny edytował wersję roboczą, wczytaj nowszą wersję. Potwierdź tylko wtedy, gdy chcesz odrzucić niezapisane zmiany.",
+      "Jeśli zespół nie wybrał jeszcze folderu z obrazami, otwórz w edytorze ustawienia newslettera i wybierz folder."
     ],
     "terms": [
       {
@@ -150,7 +157,9 @@
     "title": "Zobacz, jak poszła kampania",
     "text": [
       "Otwórz wysłaną kampanię. <strong>Przegląd</strong> pokazuje, ile osób otworzyło, kliknęło, wypisało się i ile wiadomości się odbiło, każdą wartość w porównaniu z twoją średnią, pierwsze 24 godziny, które linki kliknięto i powody, dla których ludzie odeszli. <strong>Odbiorcy</strong> wymienia każdą osobę i to, co zrobiła, a <strong>Pokaż</strong> zawęża listę, na przykład do wszystkich, którzy nie otworzyli.",
-      "<strong>Wyślij ponownie…</strong> wysyła kampanię ponownie do osób, które dołączyły do listy od tego czasu, albo do tych, którzy jej nie otworzyli. <strong>Newsletter</strong> › <strong>Skuteczność</strong> porównuje wszystkie twoje kampanie w wybranym okresie."
+      "<strong>Wyślij ponownie…</strong> wysyła kampanię ponownie do osób, które dołączyły do listy od tego czasu, albo do tych, którzy jej nie otworzyli. <strong>Newsletter</strong> › <strong>Skuteczność</strong> porównuje wszystkie twoje kampanie w wybranym okresie.",
+      "Rozwiń wiersz odbiorcy, aby sprawdzić szczegóły dostarczenia lub otworzyć kartę kontaktu.",
+      "Otwórz zaplanowaną kampanię, aby sprawdzić odbiorców i wysłać sobie wiadomość testową. W pierwotnym raporcie otwórz ponowną wysyłkę, aby zobaczyć, kto odpowiada za dalszy kontakt."
     ],
     "figure": {
       "alt": "Raport wysłanej kampanii z kafelkami otwarć, kliknięć, wypisań i odbić oraz wykresem pierwszych 24 godzin.",
@@ -172,7 +181,8 @@
       "W sekcji <strong>Dodaj do swojej strony</strong> naciśnij <strong>Kopiuj kod</strong> i wklej go na swoją stronę, albo udostępnij <strong>Link do formularza</strong>, który hostuje Nessie."
     ],
     "after": [
-      "Każdy zapis jest potwierdzany e-mailem, zanim się liczy, więc nikt nie zostanie dodany, bo ktoś inny wpisał jego adres. Karta <strong>Zapisy</strong> pokazuje każdy z nich, oznacza jednorazowe lub podejrzane i może ponownie wysłać potwierdzenie."
+      "Każdy zapis jest potwierdzany e-mailem, zanim się liczy, więc nikt nie zostanie dodany, bo ktoś inny wpisał jego adres. Karta <strong>Zapisy</strong> pokazuje każdy z nich, oznacza jednorazowe lub podejrzane i może ponownie wysłać potwierdzenie.",
+      "Rozwiń zablokowane zgłoszenie, aby poznać przyczynę blokady."
     ]
   },
   "subscriberAlerts": {

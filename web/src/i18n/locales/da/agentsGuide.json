@@ -24,7 +24,7 @@
       "<strong>Projektleder</strong> — organiserer projekttavler og afgør, hvilke agenter der arbejder på tickets, og hvordan.",
       "<strong>Dashboarddesigner</strong> — bygger dashboards ud fra dine data.",
       "<strong>CFO</strong> — genopbygger og fører en virksomheds regnskab ud fra de faktiske bilag, som kladder eller fuldt ud.",
-      "<strong>Wireframedesigner</strong> — redigerer klikbare wireframes.",
+      "<strong>Web Designer</strong> — designer websites og klikbare wireframes.",
       "<strong>App Release Agent</strong> — Overtager en eksisterende proces for appudgivelser eller hjælper med at oprette en. Åbn samtalen fra listen over indbyggede agenter. Vælg ved første brug selvstændige rettelser eller din endelige godkendelse. Tilslut de nødvendige konti og computere. Agenten kontrollerer udgivelsesnoter, skærmbilleder, beskrivelser og API-kompatibilitet og følger den aftalte tidsplan og udgivelsestilladelser. Udløbet adgang kan kræve nyt login."
     ],
     "hire": "<strong>Agent Store</strong> har også en hylde <strong>Leveret af Nessie</strong> med agenter, dit team kan ansætte, for eksempel <strong>Salgsdirektøren</strong>. En ansat agent er ikke indbygget: Den kommer ind i dit team som en almindelig delt agent, som du kan ændre. Se <hire>Ansæt en agent, som Nessie leverer</hire>."
@@ -386,6 +386,7 @@
     "figureCaption": "Underagenter: diagrammet viser, hvem der giver arbejde til hvem."
   },
   "delete": {
+    "mobile": "I iOS og Android finder du muligheden for at slette agenten i menuen ud for agentens navn.",
     "title": "Slet en agent",
     "text": "Åbn <strong>Admin</strong> → <strong>Agenter</strong> i agentens team. Du kan slette dine egne agenter; organisationsejere og administratorer kan også slette delte agenter. Brug rækkens slet-knap, eller åbn agenten → <strong>Avanceret</strong> → <strong>Slet denne agent</strong>. Bekræftelsen tilbyder <strong>Download ZIP</strong>, så du kan gemme dens dokumenter først. ZIP-filen indeholder uploadede filer, dokumenttekst, spreadsheets og mapper, op til 500 elementer og 60 MiB filindhold. En mislykket download lader agenten og dens dokumenter stå. Vælg <strong>Slet agent</strong> for at fjerne agenten og dens dokumentmapper, slette dens triggere og annullere de aktuelle kørsler. Tidligere beskeder og referencer forbliver under <strong>Pensioneret agent</strong>."
   },

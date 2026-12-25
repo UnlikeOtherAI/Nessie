@@ -8,9 +8,9 @@
     "items": [
       "Avaa Dev-osiossa Työ ja valitse Työnkulut. Aloita mallista tai tyhjältä pohjalta. Muokkaa vaihetta napauttamalla sitä. Tallenna luonnos ja julkaise versio. Muokkaa tiketin suunnitelmaa sen riippuvuuksissa.",
       "Avaa <strong>Dev</strong> pääsivupalkista kohdan <strong>Projektit</strong> alta. Se avautuu sivulle <strong>Työ</strong>.",
-      "Devin valikossa on kolme sivua, <strong>Työ</strong>, <strong>Koneet</strong> ja <strong>Epäonnistuva CI</strong>, sitten <strong>Tarvitsee sinua</strong> ja <strong>Keskeneräiset tiketit</strong>, joissa on yksi rivi tikettiä kohti. Tietokoneidesi koodausistunnot on lueteltu niiden jälkeen.",
+      "Devin valikossa on kolme sivua, <strong>Työ</strong>, <strong>Koneet</strong> ja <strong>Epäonnistuva CI</strong>, sitten <strong>Tarvitsee sinua</strong> ja <strong>Keskeneräiset tiketit</strong>, joissa on yksi rivi tikettiä kohti. T3 Code -istuntosi ovat niiden jälkeen kohdassa <strong>T3 Sessions</strong>; avaa tai sulje luettelo painamalla sitä.",
       "Puhelimella Dev avautuu valikkoonsa. Valitse sieltä <strong>Työ</strong> tai tiketti.",
-      "Koneen oma sivu avautuu sen riviltä sivulla <strong>Koneet</strong>. Siinä on välilehdet <strong>Seuranta</strong>, <strong>Tietokoneistunnot</strong> ja <strong>Saatavuus</strong> sekä ylhäällä <strong>Keskeytä kaikki työ</strong>."
+      "Koneen oma sivu avautuu sen riviltä sivulla <strong>Koneet</strong>. Siinä on välilehdet <strong>Seuranta</strong>, <strong>Tietokoneistunnot</strong> ja <strong>Saatavuus</strong> sekä ylhäällä <strong>Keskeytä kaikki työ</strong>. <strong>Seuranta</strong> näyttää kaaviona suorittimen ja grafiikan käytön viimeisten 60 sekunnin ajalta; puhelin- ja tablettisovelluksissa voit lukea yksittäisen hetken koskettamalla kaaviota."
     ]
   },
   "before": {
@@ -29,10 +29,10 @@
       "<strong>Jokainen kehittäjä asentaa sen ja kirjautuu itse.</strong> Nessie ei asenna T3 Codea, ei sisällä mitään siitä eikä korvaa sitä.",
       "<strong>Nessie yhdistää siihen ulkopuolelta, sovelluksen tavoin</strong>, ja vain kun kehittäjä niin valitsee. Kehittäjä hyväksyy yhteyden T3 Codessa ja voi perua sen siellä.",
       "<strong>Nessien tikettiä varten aloittama säie on tavallinen T3 Code -säie.</strong> Se näkyy T3 Coden omissa sovelluksissa kehittäjän muiden säikeiden rinnalla.",
-      "Avaa paikallinen T3 Code -istunto Dev-osiossa. Voit lukea aiempia viestejä, lähettää ohjeita tai pysäyttää suorituksen kirjautumatta uudelleen.",
+      "Avaa paikallinen T3 Code -istunto Dev-osiossa. Voit lukea aiempia viestejä, lähettää ohjeita tai pysäyttää suorituksen kirjautumatta uudelleen. Kun vierität T3 Code -istuntoa ylöspäin, vanhemmat viestit latautuvat automaattisesti.",
       "<strong>Nessie lukee vain ne säikeet, jotka se on aloittanut tikettejä varten.</strong> Kehittäjän muita T3 Code -säikeitä ei koskaan luetella eikä lueta Nessiessä. Tehtävässä näkyvät työhaara ja viimeisimmässä ajossa käytetty malli. Jos yhteys katkeaa, jatka samaa istuntoa. Jokainen lähetetty muutos vaatii uuden tarkistuksen. Tietokoneen omistaja hyväksyy kunkin asetuspyynnön erikseen. Dev-näkymässä tikettien viestiketjuja voi vain lukea."
     ],
-    "native": "Nessie Computerin itse ajamat koodausistunnot toimivat kuten ennenkin: ne näkyvät samoissa luetteloissa, ja niiden omistaja vastaa niihin istunnon omalla sivulla Devissä."
+    "native": "Dev listaa T3 Code -istunnot. Nessie Computerin itse ajamat koodausistunnot toimivat kuten ennenkin: avaa ne tiketistään tai keskustelusta, joka sai ne alkamaan."
   },
   "work": {
     "title": "Katso, mitä tikettejä kehitetään",
@@ -43,7 +43,7 @@
       "Katso valikosta <strong>Tarvitsee sinua</strong> tai luettelosta vaihe <strong>Tarvitsee sinua</strong>. Ne tiketit odottavat vastausta, jonka vain sinä voit antaa.",
       "Avaa rivi, niin näet kyseisen tiketin kehityksen."
     ],
-    "allSessions": "Luettelon alla <strong>Kaikki koodausistunnot</strong> näyttää kaikki koodausistunnot tietokoneilla, joihin pääset, myös ilman tikettiä aloitetut.",
+    "allSessions": "Luettelon alla <strong>T3 Sessions</strong> näyttää T3 Code -istuntosi kaikilta tietokoneilta, jotka niitä näyttävät, ja jokaisella rivillä tietokoneen, projektimerkin, tilaväreen, PR-määrän ja mallikuvakkeen. Kun tietokone on offline-tilassa, sen viimeisin luettelo pysyy täällä.",
     "figure": {
       "alt": "Devin Työ-sivu: luettelo tiketeistä, niiden vaiheesta, niitä työstävästä agentista ja istunnoista sekä pull requestista. Kaksi ylintä tikettiä on merkitty Tarvitsee sinua.",
       "caption": "Työ luettelee kehitettävät tiketit. Sinua tarvitsevat tulevat ensin."
@@ -55,8 +55,9 @@
       "Avaa tiketti sivulta <strong>Työ</strong> tai Dev-valikosta.",
       "Jos istunto odottaa sinua, ylhäällä oleva ilmoitus kertoo sen. T3 Code -istunnossa paina <strong>Vastaa T3 Codessa</strong> ja vastaa siellä. Nessie Computer -istunnossa paina <strong>Vastaa siihen</strong>, niin vastaat sen sivulla Devissä.",
       "Kohdassa <strong>Työstää sitä</strong> jokainen rivi on yksi koodausistunto: <strong>Pääistunto</strong>, <strong>Tarkistusistunto</strong> tai <strong>Apuistunto</strong>, ja sen tila, kone ja malli.",
-      "Avaa T3 Code -istunto ja lue, mitä se teki: ohjeesi, agentin viestit ja jokainen sen ajama työkalu. <strong>Näytä tuloste</strong> näyttää tuloksen. Vanhemmat vaiheet saat painikkeella <strong>Näytä aiemmat</strong>.",
+      "Avaa T3 Code -istunto ja lue, mitä se teki: ohjeesi, agentin viestit ja jokainen sen ajama työkalu. <strong>Näytä tuloste</strong> näyttää tuloksen. Kun vierität T3 Code -istuntoa ylöspäin, vanhemmat viestit latautuvat automaattisesti.",
       "Kun haluat vastata istunnolle tai muuttaa sen suuntaa, paina <strong>Avaa T3 Codessa</strong>.",
+      "<strong>Käytetyt tokenit</strong> näyttää, mitä kukin malli luki ja kirjoitti tämän tiketin T3 Code -istunnoissa ja kuinka moni ajo epäonnistui tai käynnistyi uudelleen. ”Vähintään” tarkoittaa, että osaa käytöstä ei raportoitu. Luvut vaativat ajantasaisen Nessie Computerin koneelle, jolla T3 Code toimii.",
       "Alhaalla <strong>Mitä tapahtui</strong> luettelee tiketin tapahtumat uusimmasta alkaen. Ylhäällä <strong>Avaa tiketti</strong> ja <strong>Avaa työkeskustelu</strong> vievät tiketille sen taululla ja agentin keskusteluun siitä."
     ],
     "readOnly": "Devin istuntosivu on loki. Mikään, mitä teet siellä, ei mene istunnolle; siihen vastataan T3 Codessa.",
@@ -109,7 +110,7 @@
     "steps": [
       "Kohdassa <strong>Mikä tämä kone on</strong> valitse <strong>Henkilökohtainen tietokone</strong> (omistajan työ tulee ensin) tai <strong>Tiimin kone</strong> (varattu tiimin työlle; tiketit menevät ensin tänne).",
       "Kohdassa <strong>Koodausistunnot</strong> kytkin <strong>Agentit saavat työstää tikettejä täällä</strong> ottaa tikettityön käyttöön tai pois.",
-      "Kohdassa <strong>Milloin</strong> valitse <strong>Milloin tahansa</strong>, <strong>Vain näinä aikoina</strong> tai <strong>Ei näinä aikoina</strong>, rastita päivät ja aseta kunkin päivän kellonajat sekä <strong>Aikavyöhyke</strong>. Jos haluat käyttää työkonetta öisin ja viikonloppuisin, valitse <strong>Ei näinä aikoina</strong> ja syötä työaikasi.",
+      "Kohdassa <strong>Milloin</strong> valitse <strong>Milloin tahansa</strong>, <strong>Vain näinä aikoina</strong> tai <strong>Ei näinä aikoina</strong>, rastita päivät ja aseta kunkin päivän kellonajat sekä <strong>Aikavyöhyke</strong>. Jos haluat käyttää työkonetta öisin ja viikonloppuisin, valitse <strong>Ei näinä aikoina</strong> ja syötä työaikasi. Androidissa voit etsiä aikavyöhykkeen kaupungin nimellä.",
       "Kohdassa <strong>Montako kerralla</strong> aseta <strong>Istuntoja kerralla</strong>: suurin määrä koodausistuntoja, jotka saavat pyöriä koneella yhtä aikaa, apuistunnot mukaan lukien.",
       "Henkilökohtaisella tietokoneella kytke <strong>Lainaa tiimille</strong>, jos tiimin tiketit saavat pyöriä sillä yllä olevina aikoina.",
       "Kohdassa <strong>Koonnit</strong> kytkin <strong>Koonteja saa ajaa tällä koneella</strong> ja sen omat ajat päättävät, saavatko tiimin koonnit ja testit pyöriä siellä."
@@ -153,17 +154,17 @@
     "agentPicks": "Agentti ei tarvitse muuta. Se näkee, millä tietokoneilla T3 Codesi pyörii ja mitä projekteja siinä on, ja valitsee itse projektin kullekin tiketille; sinun ei tarvitse antaa sille projektia eikä osoitetta."
   },
   "apps": {
-    "title": "Dev iPhone- ja iPad-sovelluksissa",
-    "intro": "Avaa iPhone- ja iPad-sovelluksissa <strong>Lisää</strong>-välilehti ja valitse <strong>Dev</strong>. Se avautuu valikkoonsa (<strong>Työ</strong>, <strong>Koneet</strong> ja <strong>Epäonnistuva CI</strong>, sitten tiketit, jotka tarvitsevat sinua, ja keskeneräiset tiketit), ja voit vetää alas millä tahansa näytöllä lukeaksesi sen uudelleen.",
+    "title": "Dev puhelinsovelluksissa",
+    "intro": "Avaa puhelinsovelluksissa <strong>Lisää</strong> ja valitse <strong>Dev</strong>. Se avautuu valikkoonsa (<strong>Työ</strong>, <strong>Koneet</strong> ja <strong>Epäonnistuva CI</strong>, sitten tiketit, jotka tarvitsevat sinua, ja keskeneräiset tiketit), ja voit vetää alas millä tahansa näytöllä lukeaksesi sen uudelleen.",
     "items": [
       "<strong>Työ</strong>: vaihda välillä <strong>Käynnissä</strong> ja <strong>Valmis</strong> ja avaa tiketti.",
       "Tiketti: lue sen vaihe, sen koodausistunnot ja <strong>Mitä tapahtui</strong> ja valitse alusta tai kone kohdassa <strong>Missä se pyörii</strong>. Kun istunto odottaa sinua, paina <strong>Vastaa T3 Codessa</strong>.",
       "Istunnon loki: lue, mitä T3 Code -istunto teki. Vastaa siihen painamalla <strong>Avaa T3 Codessa</strong>.",
       "<strong>Koneet</strong>: lue <strong>Kapasiteetti</strong> tiimin koneille, omille tietokoneillesi ja sinulle jaetuille tietokoneille ja katso T3 Code -yhteydet.",
-      "Kone: kohdassa <strong>Saatavuus</strong> aseta, mikä kone on, koodausistuntojen ja koonteja varten olevat tunnit, <strong>Istuntoja kerralla</strong> ja <strong>Lainaa tiimille</strong>, tai paina <strong>Keskeytä kaikki työ</strong> tai <strong>Jatka työtä</strong>. Jokainen valinta tallentuu heti, kun teet sen. Tunnit käyttävät päivien alla näkyvää aikavyöhykettä."
+      "Kone: kohdassa <strong>Saatavuus</strong> aseta, mikä kone on, koodausistuntojen ja koonteja varten olevat tunnit, <strong>Istuntoja kerralla</strong> ja <strong>Lainaa tiimille</strong>, tai paina <strong>Keskeytä kaikki työ</strong> tai <strong>Jatka työtä</strong>. Jokainen valinta tallentuu heti, kun teet sen. Tunnit käyttävät päivien alla näkyvää aikavyöhykettä.",
+      "Koodausistunto: lähetä viesti tai pysäytä istunto, kun yhteys sen sallii. Päätenäyttöä voi lukea, mutta siihen ei voi kirjoittaa."
     ],
-    "pages": "Koneen <strong>Seuranta</strong>- ja <strong>Istunnot</strong>-välilehdet, <strong>Reaaliaikainen kuormitus</strong> kohdassa <strong>Koneet</strong>, <strong>Epäonnistuva CI</strong> ja istunto, jota Nessie Computer ajaa itse, avautuvat sovelluksessa samoina sivuina, jotka selain näyttää. Takaisin vie sinut sinne, missä olit. Vaaka-asennossa pidetty puhelin näyttää koko Devin sivuina. Tiketit, koneet ja se, kuka niitä saa muuttaa, ovat samat kuin selaimessa.",
-    "android": "Avaa Androidissa Lisää ja valitse Dev. Voit tarkastella tikettejä, lukea istuntolokeja tai muuttaa koneen käytettävyyttä. Avaa tehtävä tai ohjelmointi-istunto Dev-valikosta. Vastaustasi odottavat tehtävät näkyvät ensin."
+    "pages": "Verkossa sekä iOS- ja Android-sovelluksissa Dev näyttää tälle laitteelle tallennetut istunnot ja viestit, kun yhteyttä muodostetaan uudelleen. Voit lähettää viestejä taas, kun käyttöoikeutesi on vahvistettu. Avaa iOS- tai Android-laitteella Builderella, jos haluat tarkastella koontilokeja, tai DeepTest, jos haluat seurata aiempia tikettejä."
   },
   "words": {
     "title": "Mitä sanat tarkoittavat",
@@ -272,7 +273,7 @@
   },
   "organize": {
     "title": "T3 Code -istuntojen järjestäminen",
-    "text": "Avaa Dev → Work → Kaikki koodausistunnot ja valitse ⋯, kun haluat kiinnittää, siirtää myöhemmäksi, päättää tai arkistoida istunnon. Ryhmä voi sisältää istuntoja usealta tietokoneelta. Palauta istunto arkistosta. Valikko on myös istunnossa, tehtävässä ja lokissa. Pääistunto pysyy auki, kun tehtävä on kesken tai tarkastettavana.",
+    "text": "Avaa Dev → Work → T3 Sessions ja valitse ⋯, kun haluat kiinnittää, siirtää myöhemmäksi, päättää tai arkistoida istunnon. Ryhmä voi sisältää istuntoja usealta tietokoneelta. Palauta istunto arkistosta. Valikko on myös istunnossa, tehtävässä ja lokissa. Pääistunto pysyy auki, kun tehtävä on kesken tai tarkastettavana.",
     "availability": "Tehtävän ja lokin valikossa voit päättää, avata uudelleen, ryhmitellä, arkistoida tai palauttaa istunnon. Ota Thread Groups käyttöön T3 Codessa kohdassa Asetukset → Labs."
   },
   "deepTest": {

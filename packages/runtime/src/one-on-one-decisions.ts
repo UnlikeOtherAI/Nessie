@@ -30,9 +30,9 @@ export type OneOnOneEarlierMessage = {
 
 /**
  * How an answer that goes back to an earlier message points at it: named in
- * words, linked from the main chat, or posted under it as a thread.
+ * words or linked from the main chat. Only a person can start a reply thread.
  */
-export type OneOnOneReference = 'mention' | 'link' | 'thread'
+export type OneOnOneReference = 'mention' | 'link'
 
 export type OneOnOneJudgement =
   | { shape: 'acknowledge'; emoji: string }
@@ -116,8 +116,6 @@ const questionsFor = (earlier: readonly OneOnOneEarlierMessage[]): Record<string
           mention: 'Answer here in the main chat and mention the earlier message in words.',
           link: 'Answer here in the main chat with a visible link to the earlier message, '
             + 'so the person can jump back to it.',
-          thread: 'Answer under the earlier message as a thread, because the answer belongs '
-            + 'with that discussion rather than here.',
         }),
       }
     : {}),
@@ -127,7 +125,7 @@ const confident = (answers: Record<string, DecisionAnswer>, id: string): string 
   confidentChoice(answers, id, ONE_ON_ONE_MINIMUM_PROBABILITY)
 
 const isReference = (value: string | undefined): value is OneOnOneReference =>
-  value === 'mention' || value === 'link' || value === 'thread'
+  value === 'mention' || value === 'link'
 
 export const judgeOneOnOneTurn = async (
   client: DecisionModelClient,

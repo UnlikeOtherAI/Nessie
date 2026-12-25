@@ -15,11 +15,7 @@ import { SwitchRow } from '../../shared/SwitchRow'
  * missing, the switch waits for it — the status reads itself again until the
  * computer agrees — and then makes the grant, so the person is asked here once.
  */
-export const PersonalAutomationPermission = ({ agentId, agentName, triggerId }: {
-  agentId: string | null
-  agentName?: string
-  triggerId: string
-}) => {
+export function usePersonalPermission(agentId: string | null, triggerId: string) {
   const { t } = useTranslation('triggers')
   const permission = usePersonalAutomationAuthorization(triggerId, true)
   const setPermission = useSetPersonalAutomationAuthorization(triggerId)
@@ -63,6 +59,17 @@ export const PersonalAutomationPermission = ({ agentId, agentName, triggerId }: 
     else void change(on)
   }
   const inference = availability.data?.inference?.provider === 'executor/chatgpt' ? availability.data.inference : null
+  return { t, isPending, checked, waiting, state, canTurnOn, onChange, inference, status, error }
+}
+
+export const PersonalAutomationPermission = ({ agentId, agentName, triggerId }: {
+  agentId: string | null
+  agentName?: string
+  triggerId: string
+}) => {
+  const permission = usePersonalPermission(agentId, triggerId)
+  if (!permission) return null
+  const { t, isPending, checked, waiting, state, canTurnOn, onChange, inference, status, error } = permission
   return (
     <section className="grid gap-2" data-testid="personal-automation-permission" aria-busy={isPending}>
       <SwitchRow checked={checked} description={t('personal.description')}

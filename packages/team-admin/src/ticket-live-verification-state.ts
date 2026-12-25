@@ -21,7 +21,8 @@ export async function hasConnectedDelivery(db: Prisma.TransactionClient, taskId:
 export async function readLiveDeliveryWork(db: Prisma.TransactionClient, taskId: string, projectId: string) {
   const work = await db.agentTicketWork.findFirst({ where: { taskId, projectId },
     orderBy: [{ startedAt: 'desc' }, { id: 'desc' }],
-    select: { id: true, agentId: true, threadId: true, status: true, endedReason: true, lastPrState: true, deliveryReceipt: true },
+    select: { id: true, agentId: true, threadId: true, status: true,
+      endedReason: true, lastPrState: true, deliveryReceipt: true },
   })
   const receipt = work?.lastPrState === 'MERGED' && (work.status === 'active' || work.status === 'done' && work.endedReason === 'merged')
     ? mergeReceipt.safeParse(work.deliveryReceipt).data : undefined
@@ -56,7 +57,8 @@ export const readTicketVerification = async (db: Prisma.TransactionClient, taskI
     && proof.targetRevision === project.liveVerificationTargetRevision
   const delivery = current ? await readLiveDeliveryWork(db, ticket.id, ticket.projectId) : undefined
   const applicable = current && proof.workId === delivery?.work?.id && (proof.mergeAttestationId
-    ? !delivery?.sha && proof.mergeAttestationId === authority?.merge?.id && proof.mergedSha === authority?.merge?.mergedSha
+    ? !delivery?.sha && proof.mergeAttestationId === authority?.merge?.id
+      && proof.mergedSha === authority?.merge?.mergedSha
       && !await hasConnectedDelivery(db, ticket.id, ticket.projectId)
     : proof.mergedSha === delivery?.sha)
   return {
@@ -88,6 +90,8 @@ export const isLiveCompletionDenied = async (db: Prisma.TransactionClient, taskI
   return deployed !== ticket.proof.mergedSha
 }
 
-export const isLiveVerificationCheckStatus = (ticket: NonNullable<Awaited<ReturnType<typeof readTicketVerification>>>) =>
+export const isLiveVerificationCheckStatus = (
+  ticket: NonNullable<Awaited<ReturnType<typeof readTicketVerification>>>
+) =>
   ticket.status === 'review' || ticket.status === 'in_progress'
     && !!(ticket.proof?.state === 'failed' || ticket.proof?.retest)

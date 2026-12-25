@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { citationNumbers, isDeepWaterReport, reportReferences, researchWebUrl } from '../src/lib/research-report'
-import { isKnowledgeHtml } from '../src/lib/knowledge-body'
+import { isKnowledgeHtml } from '@nessie/schemas'
 
 test('DeepWater citation numbers preserve noncontiguous source identities', () => {
   assert.deepEqual(citationNumbers('Claim [12][13] and [#18, 12; 20].'), [12, 13, 18, 20])
@@ -24,6 +24,12 @@ test('report provenance is structural and ordinary Markdown is not parsed as HTM
   assert.equal(isDeepWaterReport({ deepWaterReport: { runId: 'run', reportFileId: 'file' } }), true)
   assert.equal(isKnowledgeHtml('# Heading\n\n**Bold**\n\n- Item'), false)
   assert.equal(isKnowledgeHtml('<p>Rich <strong>text</strong></p>'), true)
+})
+
+test('a document that starts with the editor\'s image or divider is still rich text', () => {
+  assert.equal(isKnowledgeHtml('<hr><p>After the line</p>'), true)
+  assert.equal(isKnowledgeHtml('<img src="data:image/png;base64,AA==" class="max-w-full h-auto">'), true)
+  assert.equal(isKnowledgeHtml('<imgur> is a site'), false)
 })
 
 test('report and summary provenance require nonempty durable references', () => {

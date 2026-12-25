@@ -8,7 +8,6 @@ import kotlinx.coroutines.sync.withLock
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
-import java.security.MessageDigest
 
 internal fun voiceUsage(source: JSONObject): JSONObject {
     val usage = JSONObject()
@@ -38,14 +37,18 @@ internal fun voiceUsage(source: JSONObject): JSONObject {
 /** Only usage counters and the pending transcript are persisted. The credential
  * stays in memory. Each installation can drain only its own records. IO thread only. */
 internal class VoiceLedger(context: Context, private val api: VoiceApi) {
-    private val installKey = MessageDigest.getInstance("SHA-256").digest(api.installation.toByteArray())
-        .joinToString("") { "%02x".format(it) }
-    private val file = AtomicFile(File(context.noBackupFilesDir, "voice-$installKey.json"))
+    private val people = PersonStore.files(context)
+    private val file = PersonFiles.digest(api.installation).let { key ->
+        // Without a name on it the file goes with whoever leaves the device next.
+        val unnamed = File(context.noBackupFilesDir, "voice-$key.json")
+        AtomicFile(if (api.user.isEmpty()) unnamed else people.item("$key.json", PersonShelf.Calls, api.user, unnamed))
+    }
     private val drainLock = Mutex()
     private val entries = try { JSONObject(file.readFully().decodeToString()) }
         catch (_: java.io.FileNotFoundException) { JSONObject() }
 
     private fun persist() {
+        if (api.user.isNotEmpty()) people.open(file.baseFile, api.user)
         val stream = file.startWrite()
         try {
             stream.write(entries.toString().toByteArray())
@@ -62,7 +65,9 @@ internal class VoiceLedger(context: Context, private val api: VoiceApi) {
             if (!call.optBoolean("closed")) finish(id, JSONArray(), 0)
         }
         entries.put(session.getString("voiceSessionId"), JSONObject().put("queue", JSONArray())
-            .put("model", session.getString("model")).put("ledger", session.getString("ledgerSessionId")))
+            .put("model", session.getString("model")).put("ledger", session.getString("ledgerSessionId"))
+            // Fish calls report no model tokens, and an OpenAI call reports its seconds on the call's own socket.
+            .put("reportsUsage", session.text("transport") !in setOf(FISH_TRANSPORT, OPENAI_TRANSPORT)))
         persist()
     }
 
@@ -81,12 +86,19 @@ internal class VoiceLedger(context: Context, private val api: VoiceApi) {
             .put("complete", usage == null))
     }
 
-    @Synchronized fun finish(id: String, transcript: JSONArray, duration: Long) {
+    /** [unfinished] is a record Nessie holds in part and has not been told is whole. */
+    @Synchronized fun finish(
+        id: String, transcript: JSONArray, duration: Long, endedFor: String? = null, unfinished: Boolean = false,
+    ) {
         val call = entries.getJSONObject(id)
         if (call.optBoolean("closed")) return
-        append(call, null)
+        if (call.optBoolean("reportsUsage", true)) append(call, null)
         call.put("closed", true)
-        if (transcript.length() > 0) call.put("record", JSONObject().put("lines", transcript).put("durationMs", duration))
+        if (transcript.length() > 0 || unfinished) {
+            // `put` drops a null value, so an ordinary ending sends no reason.
+            call.put("record", JSONObject().put("lines", transcript).put("durationMs", duration)
+                .put("endedFor", endedFor))
+        }
         persist()
     }
 

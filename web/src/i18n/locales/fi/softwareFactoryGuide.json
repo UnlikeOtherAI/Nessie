@@ -265,7 +265,7 @@
       "Kuka saa yhdistää, määräytyy koodivarastosi sääntöjen ja CTO:lle antamiesi toimitusohjeiden mukaan. Nessie ei kiertä haaran suojausta.",
       "Esijulkaisuympäristön tarkistus vertaa esijulkaisuympäristön ilmoittamaa versiota hyväksyttävään versioon. Se tarvitsee esijulkaisuosoitteen työtilan toimituskäytännössä; poista vaihe, jos sinulla ei ole esijulkaisusivustoa.",
       "Jos live-tarkistus epäonnistuu julkaisun jälkeen, tiketti palaa kohtaan <strong>Työn alla</strong> syyn kanssa. Uuden julkaisun jälkeen valitse <strong>Tarkista uudelleen</strong>.",
-      "Työnkulut toimivat isännöidyssä Nessiessä. Asennat koneillesi vain Nessie Computer -sovelluksen. Nessie-alustan ajaminen omalla infrastruktuurillasi on erillinen yritysjärjestely."
+      "Työnkulut toimivat Nessie Cloudissa tai itse ylläpitämälläsi alustalla. Yhdistä kone asentamalla siihen Nessie Computer."
     ]
   }
 }

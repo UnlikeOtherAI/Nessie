@@ -142,3 +142,9 @@ test('a break says what kind of change it found, how far the trail holds, and wh
     'No entry before it could be confirmed.',
   )
 })
+
+test('invalid calendar dates in audit links do not shift or break a filter', () => {
+  const filters = readAuditFilters(new URLSearchParams('from=2026-02-29&to=2026-13-02'), 'all')
+  assert.equal(auditQueryParams(filters).from, undefined)
+  assert.equal(auditQueryParams(filters).to, undefined)
+})

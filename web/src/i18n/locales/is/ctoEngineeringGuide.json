@@ -9,7 +9,7 @@
   "where": {
     "title": "Hvar hver hluti býr",
     "items": [
-      "<strong>Umboðsmaður → Færni</strong>: kveiktu eða slökktu á 13 innbyggðum verkfræðifærnum fyrir hvaða umboðsmann sem er.",
+      "<strong>Umboðsmaður → Færni</strong>: kveiktu eða slökktu á 14 innbyggðum verkfræðifærnum fyrir hvaða umboðsmann sem er.",
       "<strong>Skjöl</strong> og <strong>Verkefni → Skjöl</strong>: birtu teymisvíðar og verkefnabundnar <code>development.md</code> verkfræðihandbækur.",
       "<strong>Dev → Líkanastillingar</strong>: veldu sjálfgefin forritunar- og yfirferðarlíkön og áreynslustig fyrir teymið þitt.",
       "<strong>Verkefni → Yfirlit</strong>: fylgstu með því sem krefst aðgerða þinna, virkri forritunarvinnu, álagi frá viðskiptavinum og hrunum, endurteknum mistökum umboðsmanna og vöntun á rakningartólum.",
@@ -34,7 +34,7 @@
   "skills": {
     "title": "Veldu verkfræðifærni fyrir umboðsmanninn þinn",
     "text": [
-      "Nessie inniheldur 13 innbyggðar verkfræðifærnir. Opnaðu umboðsmann, farðu í <strong>Færni</strong> og veldu hvernig hver færni hleðst: <strong>Í boði</strong> (umboðsmaðurinn hleður henni þegar verkefni krefst þess), <strong>Alltaf</strong> (hlaðið í hverri keyrslu) eða <strong>Útilokað</strong> (slökkt).",
+      "Nessie inniheldur 14 innbyggðar verkfræðifærnir. Opnaðu umboðsmann, farðu í <strong>Færni</strong> og veldu hvernig hver færni hleðst: <strong>Í boði</strong> (umboðsmaðurinn hleður henni þegar verkefni krefst þess), <strong>Alltaf</strong> (hlaðið í hverri keyrslu) eða <strong>Útilokað</strong> (slökkt).",
       "Fyrir sérstakan CTO- eða yfirverkfræðiumboðsmann skaltu stilla <strong>Kóðayfirferð</strong> (<code>code-review</code>) og <strong>Verkfræðiendurlit</strong> (<code>retro</code>) á <strong>Alltaf</strong> ef þú vilt að þær séu virkar sjálfgefið, og hafa hinar <strong>Í boði</strong> svo samtöl haldist einbeitt."
     ],
     "headers": {
@@ -44,6 +44,7 @@
     },
     "rows": [
       ["<strong>Innleiðing CTO</strong><br/><code>cto-onboarding</code>", "Uppsetning", "Kanni geymslur, borð og skjöl verkefnis, spyrji aðeins þeirra spurninga sem vantar og semji eða uppfæri <code>development.md</code> handbækur teymis og verkefnis."],
+      ["<strong>Yfirheyrðu mig</strong><br/><code>grill-me</code>", "Skipulagning", "Taka viðtal við þig um nýtt verkefni á spurningaspjöldum og skrifa síðan verkefnalýsingu, ákvörðunarskrá og arkitektúr í Skjölum þess."],
       ["<strong>Yfirheyrsla með skjölum</strong><br/><code>grill-with-docs</code>", "Skipulagning", "Taki ítarlegt viðtal við þig til að leysa óskýrleika í hönnun fyrir forritun, byggt á núverandi skjölum og kóðagrunni."],
       ["<strong>Í lýsingu</strong><br/><code>to-spec</code>", "Skipulagning", "Breyti samræmdri umræðu í hnitmiðaða, prófanlega vörulýsingu með skýrum mörkum og dæmum."],
       ["<strong>Í verkmiða</strong><br/><code>to-tickets</code>", "Skipulagning", "Skipti samþykktri lýsingu í litla, sjálfstætt sannprófanlega verkmiða á verkefnisborði."],
@@ -88,7 +89,9 @@
     "title": "Stilltu sjálfgefin forritunar- og fjöllíkana yfirferðarlíkön",
     "text": [
       "Opnaðu <dev>Dev → Líkanastillingar</dev> til að ákveða hvaða líkön og áreynslustig sjá um skipulagningu, útfærslu, snöggar lagfæringar og óháðar yfirferðir á tengdum tölvum þínum.",
-      "Að para eina líkanafjölskyldu til að skrifa kóða við aðra fjölskyldu til gagnrýnnar yfirferðar grípur blinda bletti sem eitt líkan missir af. Uppfærðu stillingarnar þegar ný líkön birtast á tölvunum þínum — eða stilltu þær beint úr MCP."
+      "Að para eina líkanafjölskyldu til að skrifa kóða við aðra fjölskyldu til gagnrýnnar yfirferðar grípur blinda bletti sem eitt líkan missir af. Uppfærðu stillingarnar þegar ný líkön birtast á tölvunum þínum — eða stilltu þær beint úr MCP.",
+      "Sjálfgefið biður CTO-umboðsmaður um einn óháðan yfirferðaraðila fyrir litla breytingu sem auðvelt er að afturkalla. Hann biður um tvo, úr ólíkum líkanafjölskyldum, þegar breyting snertir innskráningu, heimildir, reikningagerð, leyndarmál eða vistuð gögn, eða þegar áhættan er óljós. Þínar eigin yfirferðarreglur ganga alltaf fyrir.",
+      "Yfirferð stöðvast eftir þrjár umferðir nema verkefnið þitt setji önnur mörk. Ef alvarlegt vandamál er eftir ber umboðsmaðurinn það undir þig með tillögu í stað þess að hefja aðra umferð."
     ]
   },
   "learning": {
@@ -105,7 +108,8 @@
     ],
     "retroTitle": "Keyrðu endurlit byggð á keyrsluferlum",
     "retroText": [
-      "Biddu CTO-umboðsmanninn þinn að keyra verkfræðiendurlit eftir sprett, stórt verkefni eða erfiða viku. Í stað þess að giska úr minni skoðar umboðsmaðurinn nýlegar loknar og misheppnaðar keyrslur í opinberum rásum verkefnisins til að varpa ljósi á hvaða tól klikkuðu oftast, hvaða keyrslur festust í að endurtaka sama bilaða skrefið og hvort villutíðni lækkaði eftir nýjustu vistuðu regluna þína."
+      "Biddu CTO-umboðsmanninn þinn að keyra verkfræðiendurlit eftir sprett, stórt verkefni eða erfiða viku. Í stað þess að giska úr minni skoðar umboðsmaðurinn nýlegar loknar og misheppnaðar keyrslur í opinberum rásum verkefnisins til að varpa ljósi á hvaða tól klikkuðu oftast, hvaða keyrslur festust í að endurtaka sama bilaða skrefið og hvort villutíðni lækkaði eftir nýjustu vistuðu regluna þína.",
+      "Ef umboðsmaðurinn getur notað T3 Code á tengdri Nessie Computer les hann þær forritunarlotur líka. Þegar sama bilun verður oftar en einu sinni leggur hann til lítið endurtakanlegt próf sem bregst á sama hátt, svo þú sjáir hvort lagfæring virkar í raun."
     ]
   },
   "overview": {
@@ -114,7 +118,7 @@
       "Hugbúnaðarverkefni sýna rólega, hávaðalausa rekstraryfirlitssýn beint á <strong>Verkefni → Yfirlit</strong>. Þegar allt er grænt fyllir ekkert aukalega skjáinn. Kort birtast aðeins þegar eitthvað krefst athygli þinnar eða ákvörðunar:"
     ],
     "items": [
-      "<strong>Krefst aðgerða þinna</strong>: sjálfvirkni í bið eða biluð, verkmiðar sem bíða eftir ótengdri tölvu og óafgreiddar samþykktir sem bíða eftir þér.",
+      "<strong>Krefst aðgerða þinna</strong>: gerðar hlé eða bilaðar sjálfvirkni, verkmiðar sem bíða eftir ótengdri tölvu, verkmiðar sem hafa stöðvast og samþykktir sem bíða eftir undirskrift þinni.",
       "<strong>Lifandi verkfræðipúls</strong>: virkar forritunarlotur með líkaninu í notkun, verkmiðar sem bíða yfirferðar og misheppnaðar lifandi sannprófunarathuganir.",
       "<strong>Álag frá viðskiptavinum og framleiðslu</strong>: opnir Sentry-hrunverkmiðar og mál frá viðskiptavinum tengd úr Viðskiptavinum.",
       "<strong>Endurtekin mistök umboðsmanna</strong>: verkfræðireglur með bakslag með eins-smells aðgerðum <strong>Merkja virka</strong> og <strong>Leggja niður</strong> beint á kortinu.",

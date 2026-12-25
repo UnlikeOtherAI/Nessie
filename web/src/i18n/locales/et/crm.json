@@ -56,7 +56,6 @@
   "start": {
     "title": "Alusta ühe pärastlõunaga",
     "steps": [
-      "Ava <strong>Kliendid</strong> ja vajuta <strong>Proovi Kliente tasuta kuu aega</strong>.",
       "Jaotises <strong>Admin</strong> › <strong>Kliendid</strong> › <strong>Kanalid</strong> lisa <channels>veebivestlus või oma Facebooki leht</channels>.",
       "Pane agent kanalile ja vali <strong>Mustandid kinnitamiseks</strong>, et näeksid iga vastust enne, kui see läheb.",
       "<crm>Impordi oma kontaktid</crm> spreadsheetist ja pane püsiklient loendisse.",

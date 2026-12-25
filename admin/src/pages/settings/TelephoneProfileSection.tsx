@@ -1,5 +1,5 @@
 import { Skeleton } from '../../components/primitives/Skeleton'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import { useTranslation } from 'react-i18next'
@@ -13,6 +13,7 @@ import { Notice } from '../../components/primitives/Notice'
 import { Pill } from '../../components/primitives/Pill'
 import { Switch } from '../../components/primitives/Switch'
 import { parseHashParam, useConsumedHashIntent } from '../../navigation/intent'
+import { useTelephoneCalls } from '../../facades/voice/telephone-calls'
 import { TelephoneProfileCalls } from './TelephoneProfileCalls'
 
 const Profile = z.object({ phone: z.object({ number: z.string().nullable(), pendingNumber: z.string().nullable(),
@@ -24,7 +25,7 @@ const parseTelephoneChallenge = parseHashParam('telephoneChallenge')
 class CodeSendAfterSaveError extends Error {}
 
 /** UOA is the only profile store; verification digits stay in this form and are never placed in Clients. */
-export const TelephoneProfileSection = () => {
+export const useTelephoneProfile = () => {
   const { t } = useTranslation('settings')
   const { me } = useAuthSession()
   const api = useApiClient()
@@ -42,9 +43,12 @@ export const TelephoneProfileSection = () => {
     setCode('')
     setCodeError(undefined)
   }, [linkedChallenge])
-  const key = ['telephone-profile', me?.context.organizationId, me?.context.teamId]
+  const key = ['telephone-profile', me?.user.id, me?.context.organizationId, me?.context.teamId]
   const query = useQuery({ enabled: me?.auth.providerType === 'uoa', queryKey: key,
     queryFn: async () => Read.parse(await api.get(path)), retry: false })
+  // Team call access is checked independently. Start both reads together, retaining
+  // the profile's existing loading and refusal states before showing any calls.
+  const calls = useTelephoneCalls(me?.auth.providerType === 'uoa' && !query.isError)
   const refresh = () => cache.invalidateQueries({ queryKey: key })
   const save = useMutation({ mutationFn: async (value: string) => {
     Profile.parse(await api.post(path, { number: value }))
@@ -60,8 +64,13 @@ export const TelephoneProfileSection = () => {
   const send = useMutation({ mutationFn: (value: string) =>
     api.post(path + '/start', { number: value }).then((result) => Challenge.parse(result)),
   onSuccess: (challenge) => { setCode(''); setCodeError(undefined); setChallengeId(challenge.challengeId) }, onSettled: refresh })
-  const verify = useMutation({ mutationFn: () => api.post(path + '/verify', { challengeId, code })
-    .then((result) => Profile.parse(result)),
+  // A verification entry is single-use. Keep it out of both the mutation cache and screen data.
+  const entry = useRef('')
+  const verify = useMutation({ retry: false, mutationFn: async () => {
+    const digits = entry.current
+    entry.current = ''
+    return Profile.parse(await api.post(path + '/verify', { challengeId, code: digits }))
+  },
   onSuccess: () => { setChallengeId(null); setCode(''); setCodeError(undefined) }, onSettled: refresh })
   const visibility = useMutation({ mutationFn: (shown: boolean) => api.post(path + '/visibility', {
     visibility: shown ? 'team' : 'private',
@@ -80,6 +89,30 @@ export const TelephoneProfileSection = () => {
   else if (latest === send) errorKey = 'telephone.sendFailed'
   else if (latest === verify) errorKey = 'telephone.codeRejected'
   else if (latest === visibility) errorKey = 'telephone.visibilityFailed'
+  const saveNumber = (input: string) => {
+    if (busy) return
+    const value = input.trim()
+    if (!value) { setNumberError(t('telephone.numberRequired')); return }
+    if (!/^\+[1-9][0-9]{6,14}$/.test(value)) { setNumberError(t('telephone.numberInvalid')); return }
+    setNumberError(undefined)
+    save.mutate(value)
+  }
+  const verifyCode = (value: string) => {
+    if (busy || !challengeId) return
+    if (!/^[0-9]{6}$/.test(value)) { setCodeError(t('telephone.codeInvalid')); return }
+    setCodeError(undefined)
+    entry.current = value
+    verify.mutate()
+  }
+  return { t, me, query, phone, calls, busy, latest, errorKey, visibility, remove, send, save, saveNumber,
+    needsVerification, challengeId, verifyCode, number, setNumber, numberError, setNumberError,
+    code, setCode, codeError, setCodeError }
+}
+
+export const TelephoneProfileSection = () => {
+  const { t, me, query, phone, calls, busy, latest, errorKey, visibility, remove, send, saveNumber,
+    needsVerification, challengeId, verifyCode, number, setNumber, numberError, setNumberError,
+    code, setCode, codeError, setCodeError } = useTelephoneProfile()
   if (me?.auth.providerType !== 'uoa') return null
   if (query.isPending) return <SettingsGroup title={t('telephone.title')}>
     <SettingsRow title={t('telephone.number')}><Skeleton label={t('common.loading')} variant="list" count={1} /></SettingsRow>
@@ -103,10 +136,7 @@ export const TelephoneProfileSection = () => {
       ? t('telephone.change') : t('telephone.add')} layout="stacked">
       <form className="flex flex-wrap items-end gap-2" noValidate onSubmit={(event) => {
         event.preventDefault()
-        if (!number.trim()) { setNumberError(t('telephone.numberRequired')); return }
-        if (!/^\+[1-9][0-9]{6,14}$/.test(number)) { setNumberError(t('telephone.numberInvalid')); return }
-        setNumberError(undefined)
-        save.mutate(number)
+        saveNumber(number)
       }}>
         <FormField error={numberError} label={t('telephone.number')} required>
           <Input
@@ -142,9 +172,7 @@ export const TelephoneProfileSection = () => {
     {challengeId ? <SettingsRow title={t('telephone.code')}
       layout="stacked"><form className="flex flex-wrap items-end gap-2" noValidate onSubmit={(event) => {
         event.preventDefault()
-        if (!/^[0-9]{6}$/.test(code)) { setCodeError(t('telephone.codeInvalid')); return }
-        setCodeError(undefined)
-        verify.mutate()
+        verifyCode(code)
       }}><FormField error={codeError} label={t('telephone.code')} required><Input
         autoComplete="one-time-code"
         inputMode="numeric"
@@ -160,5 +188,5 @@ export const TelephoneProfileSection = () => {
     {latest.isError ? <SettingsRow title={t('telephone.verification')}>
       <Notice role="alert" tone="danger">{t(errorKey)}</Notice>
     </SettingsRow> : null}
-  </SettingsGroup><TelephoneProfileCalls /></>
+  </SettingsGroup><TelephoneProfileCalls calls={calls} /></>
 }

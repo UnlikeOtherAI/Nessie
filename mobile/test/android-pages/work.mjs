@@ -35,6 +35,9 @@ function proofFiles() {
   ]
 }
 
+export const studioChat = { id: 'd9000000-0000-4000-8000-000000000001', label: 'Studio chat',
+  provider: 'web', canRead: true, canManage: true, status: 'connected' }
+
 export function androidWork(form) {
   form.counts = { total: 1, unread: 1 }
   const attachments = proofFiles()
@@ -42,6 +45,14 @@ export function androidWork(form) {
   const done = { taskId: randomUUID(), title: 'Approve the colour proof', project, stage: 'done' }
   const open = { taskId: randomUUID(), title: 'Check the print layout', project, key: 'ST-1', stage: 'working' }
   const waiting = { taskId: randomUUID(), title: 'Review the paper stock', project, key: 'ST-2', stage: 'needs_you' }
+  const machine = { id: randomUUID(), label: 'Studio computer', viewer: { owns: true, canManage: true },
+    settings: { kind: 'personal', maxSessions: 2, sessions: { enabled: true, hours: { mode: 'within',
+      hours: { timeZone: 'Europe/London', days: { mon: { start: '09:00', end: '17:00' } } } } },
+    builds: { enabled: false } } }
+  const widget = { id: studioChat.id, label: studioChat.label, key: 'studio-chat',
+    scriptUrl: 'https://studio.invalid/widget.js', revision: 1 }
+  const signup = { ...form, id: randomUUID(), name: 'Studio news', title: 'Subscribe to Studio news',
+    buttonLabel: 'Subscribe', description: 'Monthly print tips' }
   const formPath = '/api/v1/comms/contact-forms/' + form.id
   const message = { id: randomUUID(), email: 'sofia@studio.invalid', values: {}, readAt: null,
     createdAt: new Date().toISOString() }
@@ -51,7 +62,12 @@ export function androidWork(form) {
   const calendars = [
     { id: randomUUID(), kind: 'team', name: 'Studio holidays', projectId: null, mine: false, canChange: false, events: [] },
     { id: randomUUID(), kind: 'person', name: null, projectId: null, mine: true, canChange: true, events: [] },
+    { id: randomUUID(), kind: 'team', name: 'Studio reviews', projectId: null, mine: false, canChange: false, events: [] },
   ]
+  const reviewId = randomUUID()
+  const personalId = randomUUID()
+  const log = { id: randomUUID(), source: 't3', title: 'Check paper samples', role: 'reviewer', state: 'waiting',
+    waiting: { kind: 'approval' }, machine: { label: machine.label }, model: 'Studio model' }
   const accounts = [{ id: randomUUID(), provider: 'google', account: 'alex@studio.invalid', state: 'connected' }]
   const meetings = []
   const statusId = randomUUID()
@@ -92,10 +108,31 @@ export function androidWork(form) {
     const dev = '/api/v1/executors/dev/work'
     if (pathname === dev) return reply({ items: searchParams.get('view') === 'done' ? [done] : [open, waiting] })
     for (const item of [open, waiting, done]) {
-      if (pathname === dev + '/' + item.taskId) return reply({ ...item, sessions: [] })
+      if (pathname === dev + '/' + item.taskId) return reply({ ...item, sessions: item === waiting ? [log] : [] })
     }
+    if (pathname === '/api/v1/executors/dev/sessions/' + log.id + '/log') {
+      if (searchParams.get('before') === 'first') return reply({
+        session: log, olderCursor: null, entries: [{ id: 'initial', at: log.startedAt, kind: 'status', text: 'Preparing paper' }],
+      })
+      return reply({
+        olderCursor: 'first',
+        session: log, entries: [{ id: log.id, at: new Date().toISOString(), kind: 'tool',
+          tool: { name: 'Paper check', status: 'succeeded', output: 'Sheet   Copies\nProof        2\nCover       10' } },
+          { id: 'trim', at: new Date().toISOString(), kind: 'tool', tool: { name: 'Check trim', status: 'failed' } }],
+      })
+    }
+    if (pathname === '/api/v1/executors/dev/features') return reply({ otherSessions: false })
     if (pathname === '/api/v1/executors/dev/machines/t3-sessions') return reply([])
-    if (pathname === '/api/v1/executors/dev/machines') return reply({ machines: [] })
+    if (pathname === '/api/v1/executors/dev/machines') return reply({ machines: [machine] })
+    if (pathname === '/api/v1/executors/' + machine.id + '/dev-settings' && request.method() === 'PUT') {
+      const update = request.postDataJSON()
+      if (!update.sessions?.hours?.hours?.timeZone) return reply(null, 400)
+      machine.settings.sessions = update.sessions
+      return reply(machine.settings)
+    }
+    if (pathname === '/api/v1/comms/newsletter/forms' && request.method() === 'GET') return reply({ forms: [signup] })
+    if (pathname === '/api/v1/comms/newsletter/forms/' + signup.id) return reply(signup)
+    if (pathname === '/api/v1/comms/website-chat/' + widget.id) return reply(widget)
     if (pathname === '/api/v1/comms/calendars') return reply({ accounts, calendars })
     if (pathname === '/api/v1/identity/team/members' && searchParams.get('status') === 'ACTIVE') {
       return reply({ items: [{ userId: ids.colleague, displayName: colleague, email: guest }] })
@@ -113,6 +150,10 @@ export function androidWork(form) {
       const from = searchParams.get('from')
       const to = searchParams.get('to')
       const at = h => new Date(Date.parse(from) + h * 3600000).toISOString()
+      const review = {
+        id: reviewId, title: 'Print review', start: at(11), end: at(12), allDay: false,
+        everyone: false, attendees: [ids.colleague],
+      }
       const roster = [{ userId: ids.user, self: true, displayName: me, colour: null },
         { userId: ids.colleague, self: false, displayName: colleague, colour: null }]
       const workingHours = { timeZone: 'UTC', days: Object.fromEntries(
@@ -120,12 +161,21 @@ export function androidWork(form) {
       const people = roster.filter(person => !searchParams.has('people') ||
         searchParams.get('people').split(',').includes(person.userId)).map(person => ({
         ...person, sharing: person.self ? 'everything' : 'busy', calendar: 'connected', workingHours, timeOff: [],
+        ...(person.self ? { connections: accounts } : {}),
         events: person.self ? [{ id: 'proof', title: 'Review colour proof', online: true, allDay: false,
           start: at(9), end: at(11), guests: [guest], guestReplies: ['accepted'] },
         { id: 'design', title: 'Cover design', start: at(10), end: at(11.5), allDay: false }, ...meetings]
-          : [{ id: 'busy', start: at(8), end: at(10), allDay: false }],
+          : [{ id: 'busy', start: at(8), end: at(10), allDay: false },
+            { id: 'n0', title: review.title, start: review.start, end: review.end, allDay: false,
+              people: review.attendees }],
       }))
-      return reply({ from, to, roster, people, calendars, items: [] })
+      const personal = { id: personalId, title: 'Check ink samples', start: at(13), end: at(14), allDay: false,
+        everyone: false, attendees: [ids.user] }
+      const weekCalendars = calendars.map(calendar => {
+        if (calendar.kind === 'person') return { ...calendar, events: [personal] }
+        return calendar.name === 'Studio reviews' ? { ...calendar, events: [review] } : calendar
+      })
+      return reply({ from, to, roster, people, calendars: weekCalendars, items: [] })
     }
     if (pathname === formPath) return reply(form)
     if (pathname === formPath + '/submissions') return reply({ submissions: [message] })

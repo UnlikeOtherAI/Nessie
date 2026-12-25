@@ -138,7 +138,7 @@
         "Il n’y a ni formules ni liens entre les lignes de tableaux différents. La seule recherche entre tableaux est le filtre <strong>figure dans une colonne d’une autre table</strong>.",
         "« Cette semaine », « le mois dernier » et « au cours des 30 derniers jours » sont calculés en UTC.",
         "Un spreadsheet importé depuis Docs est lu dans sa dernière version enregistrée.",
-        "Sur téléphone, un tableau fonctionne comme une liste : rechercher, ouvrir une ligne pour modifier ses champs, ou choisir <strong>Afficher en tableau</strong> pour la grille complète.",
+        "Dans les applications, un iPad ou une tablette Android affiche un tableau sous forme de grille que vous pouvez modifier, dans laquelle vous pouvez coller et régler la largeur des colonnes. Sur un téléphone, un tableau est une liste de fiches : ouvrez-en une pour modifier ses champs, ou choisissez <strong>Afficher en tableau</strong> dans le menu du tableau pour voir la grille.",
         "Si la personne qui gère votre Nessie désactive les Tableaux, la section Tableaux disparaît, ainsi que les outils de tableaux des agents et des programmes d'IA connectés."
       ]
     }

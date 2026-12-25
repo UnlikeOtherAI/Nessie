@@ -1,5 +1,3 @@
-import { useEffect, useState } from 'react'
-import { ClientsIntroDialog } from '../../src/components/features/comms/setup/ClientsIntroDialog'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import { initializeLocalization } from '../../src/i18n/i18n'
@@ -11,14 +9,6 @@ import '../../src/styles.css'
 const Fixture = () => {
   const params = new URLSearchParams(window.location.search)
   const help = useHelpRail('header-actions', params.has('helpOpen'))
-  const [intro, setIntro] = useState(false)
-  const introduce = params.has('intro')
-  useEffect(() => {
-    if (!introduce) return
-    // The real gate opens after the setup reads land, over the already-mounted rail.
-    const timer = setTimeout(() => setIntro(true), 100)
-    return () => clearTimeout(timer)
-  }, [introduce])
   return <main className="flex h-dvh min-h-0 flex-1 flex-col">
     <HelpRailLayout open={help.open} wide={help.wide} onOpen={() => help.setOpen(true)}
       onClose={() => help.setOpen(false)} rail={<HelpRail id="header-actions-help" onClose={() => help.setOpen(false)}>
@@ -31,7 +21,6 @@ const Fixture = () => {
       ]} />
       <p className="p-5">The same title actions adapt to the space available.</p>
     </HelpRailLayout>
-    <ClientsIntroDialog open={intro} onBack={() => setIntro(false)} onStart={() => setIntro(false)} />
   </main>
 }
 void initializeLocalization().then(() => createRoot(document.getElementById('root')!).render(

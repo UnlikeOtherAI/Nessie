@@ -168,6 +168,7 @@ test('registered alerts GET preserves row/paging/action references, including mi
     assert.equal(first?.userId, userId)
   }
   const prisma = { ...fake(), userAlert: {
+    groupBy: async ({ where }: { where: Scoped }) => { scope(where); return [{ kind: raw.kind }] },
     count: async ({ where }: { where: Parameters<typeof scope>[0] }) => { scope(where); return 1 },
     findMany: async ({ where }: { where: Parameters<typeof scope>[0] }) => { scope(where); return [raw] },
   } } as unknown as PrismaClient

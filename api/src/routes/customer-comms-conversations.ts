@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify'
-import { enqueueQueueJob } from '@nessie/db'
+import { enqueueQueueJob, selectedTeamIdOf } from '@nessie/db'
 import {
   COMMS_ENDPOINT_SYNC_TOPIC,
   CommsAssigneeListResponseSchema,
@@ -14,7 +14,7 @@ import {
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { PRIVATE_OUTBOX_PREFIX } from '@nessie/team-admin'
+import { PRIVATE_OUTBOX_PREFIX, teamScope } from '@nessie/team-admin'
 import {
   eligibleCommsResponders,
   loadCommsConversationAccess,
@@ -181,6 +181,15 @@ export const registerCustomerCommsConversationRoutes = (
     return sendApiError(reply, error.status, error.code, error.message)
   }
 
+  // Content-free team invalidation: never broadcast restricted conversationIds to whole team.
+  const announceComms = (actor: NonNullable<ReturnType<typeof actorFor>>) => {
+    const teamId = selectedTeamIdOf(actor.tenant)
+    if (!teamId) return
+    void deps.realtimeHub.publishWs([teamScope(actor.tenant.organizationId, teamId)], {
+      event: 'comms.updated', data: {},
+    }).catch(() => {})
+  }
+
   app.post('/api/v1/comms/conversations/:id/notes', async (request, reply) => {
     const actor = actorFor(request, reply)
     if (!actor) return reply
@@ -190,6 +199,7 @@ export const registerCustomerCommsConversationRoutes = (
     if (!params || !input) return reply
     try {
       const note = await addCommsConversationNote(prisma, actor, params.id, input.body, input.idempotencyKey)
+      announceComms(actor)
       return createApiResponse(note)
     } catch (error) { return sendChangeError(reply, error) }
   })
@@ -202,7 +212,9 @@ export const registerCustomerCommsConversationRoutes = (
     const input = parseInput(CommsClaimInputSchema, request.body, reply)
     if (!params || !input) return reply
     try {
-      return createApiResponse(await claimCommsConversation(prisma, actor, params.id, input.expectedRevision))
+      const claimed = await claimCommsConversation(prisma, actor, params.id, input.expectedRevision)
+      announceComms(actor)
+      return createApiResponse(claimed)
     } catch (error) { return sendChangeError(reply, error) }
   })
 
@@ -214,8 +226,9 @@ export const registerCustomerCommsConversationRoutes = (
     const input = parseInput(CommsConversationPatchInputSchema, request.body, reply)
     if (!params || !input) return reply
     try {
-      return createApiResponse(await updateCommsConversation(prisma, actor, params.id, input,
-        deps.uoaIdentityDirectory))
+      const updated = await updateCommsConversation(prisma, actor, params.id, input, deps.uoaIdentityDirectory)
+      announceComms(actor)
+      return createApiResponse(updated)
     } catch (error) { return sendChangeError(reply, error) }
   })
 }

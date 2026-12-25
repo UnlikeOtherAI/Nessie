@@ -1,6 +1,9 @@
 package works.nessie.ui
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.BringIntoViewSpec
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,8 +21,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 
 /** `Readable`: text and forms keep a readable measure, centred on a wide screen. `Full`: lists, tables and media. */
@@ -31,9 +40,11 @@ enum class NessieScreenWidth { Readable, Full }
  * Pass `scrolls = false` for a screen whose content scrolls itself: a `NessieList`, a transcript.
  *
  * `topBar` is a `NessieTopBar`, `bottomBar` a `NessieBottomBar` or a `NessieTabBar`, and `floating`
- * a `NessieFAB`. The bars keep clear of the system bars; a host that has already made room for them
+ * a `NessieFAB` or a `NessieRichTextBar`: the page shows through around it and can always be scrolled
+ * clear of it. The bars keep clear of the system bars; a host that has already made room for them
  * consumes those insets before it shows the screen.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun NessieScreen(
     modifier: Modifier = Modifier,
@@ -55,36 +66,62 @@ fun NessieScreen(
     val measure = if (readable) Modifier.widthIn(max = NessieSize.readableWidth) else Modifier
     // With no bottom bar the content itself keeps clear of the system navigation.
     val systemEdge = if (bottomBar == null) Modifier.windowInsetsPadding(WindowInsets.navigationBars) else Modifier
+    var floatingHeight by remember { mutableIntStateOf(0) }
+    val covered = if (floating == null) 0 else floatingHeight
+    val pageScroll = LocalBringIntoViewSpec.current
+    val end = maxOf(NessieSpace.s16, with(LocalDensity.current) { covered.toDp() })
+    val screenScroll = remember(pageScroll, covered) { ScreenScroll(pageScroll, covered) }
     CompositionLocalProvider(LocalNessieScreenSurface provides surface) {
         Column(modifier.fillMaxSize().background(background).imePadding()) {
             topBar?.invoke()
             Box(Modifier.weight(1f).fillMaxWidth().then(systemEdge)) {
                 if (scrolls) {
                     RefreshBox(onRefresh, Modifier.fillMaxSize()) {
-                        Column(
-                            Modifier
-                                .fillMaxSize()
-                                .verticalScroll(rememberScrollState())
-                                .padding(vertical = NessieSpace.s16),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
+                        CompositionLocalProvider(LocalBringIntoViewSpec provides screenScroll) {
                             Column(
-                                measure.fillMaxWidth(),
-                                verticalArrangement = Arrangement.spacedBy(spacing),
-                                content = content,
-                            )
+                                Modifier
+                                    .fillMaxSize()
+                                    .verticalScroll(rememberScrollState())
+                                    .padding(top = NessieSpace.s16, bottom = end),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                CompositionLocalProvider(LocalBringIntoViewSpec provides pageScroll) {
+                                    Column(
+                                        measure.fillMaxWidth(),
+                                        verticalArrangement = Arrangement.spacedBy(spacing),
+                                        content = content,
+                                    )
+                                }
+                            }
                         }
                     }
                 } else {
                     Column(measure.fillMaxSize().align(Alignment.TopCenter), content = content)
                 }
                 if (floating != null) {
-                    Box(Modifier.align(Alignment.BottomEnd).padding(NessieSpace.s16)) { floating() }
+                    Box(
+                        Modifier
+                            .align(Alignment.BottomEnd)
+                            .onSizeChanged { floatingHeight = it.height }
+                            .padding(NessieSpace.s16),
+                    ) { floating() }
                 }
                 NessieToastHost(toast, onDismissToast, Modifier.align(Alignment.BottomCenter))
             }
             bottomBar?.invoke()
         }
+    }
+}
+
+/**
+ * How far the page moves to show what has the focus. The lower edge is hidden by what floats over it,
+ * and a text taller than the page stays where it is: its editor asks for the line with the caret.
+ */
+private class ScreenScroll(private val page: BringIntoViewSpec, private val covered: Int) : BringIntoViewSpec {
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
+        val visible = containerSize - covered
+        val fillsPage = size > visible && offset < visible && offset + size > 0f
+        return if (fillsPage) 0f else page.calculateScrollDistance(offset, size, visible)
     }
 }
 

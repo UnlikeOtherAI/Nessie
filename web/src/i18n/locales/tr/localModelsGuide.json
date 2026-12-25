@@ -211,7 +211,9 @@
     "text": [
       "In native Nessie app, open <strong>yönetici</strong> › <strong>AI models</strong> › <strong>Voice ve audio</strong>. Eğer <strong>Local English dictation</strong> olur kullanılabilir üzerinde sizin device, download its model ve allow microphone erişim when siz first record. Kullanın microphone içinde bir konuşma içiçinde dictate ve review metin before sending.",
       "On Mac ve Windows builds ile <strong>Nessie Dictation</strong> içinde avatar menu, choose it içiçinde open dictation window. On Mac siz ebilir also look under <strong>Nessie</strong> › <strong>Tools</strong> for <strong>Dictation</strong>. Kullanın bir native app içiçinde set up local dictation şuradan browser.",
-      "Recognition runs üzerinde sizin device. A download continues while app olur open ve resumes when siz reopen it. The app checks dosyalar before making model kullanılabilir."
+      "Recognition runs üzerinde sizin device. A download continues while app olur open ve resumes when siz reopen it. The app checks dosyalar before making model kullanılabilir.",
+      "Yerel dikte kapalıyken ekip modeli kaydınızı ekibinizin konuşma hizmetine gönderir. Göndermeden önce metni gözden geçirin.",
+      "Telefonda veya tablette, yer açmak için indirilen modeli aynı sayfadan kaldırabilir ve daha sonra yeniden indirebilirsiniz."
     ]
   },
   "article": {

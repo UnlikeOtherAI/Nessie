@@ -132,10 +132,12 @@
     "channelDescription": "Gruppengespräch beginnen",
     "project": "Projekt",
     "projectDescription": "Arbeit in einem gemeinsamen Bereich organisieren",
+    "website": "Website",
+    "websiteDescription": "Zweck beschreiben und beim Entstehen zusehen",
     "agent": "Agent",
     "agentDescription": "Privaten oder gemeinsamen Agenten erstellen",
     "new": "Neu erstellen",
-    "tooltipDescription": "Nachricht, Kanal, Projekt oder Agenten erstellen."
+    "tooltipDescription": "Nachricht, Kanal, Projekt, Website oder Agenten erstellen."
   },
   "alerts": {
     "seeAll": "Alle anzeigen",
@@ -323,7 +325,8 @@
     "archiveTitle": "{{name}} archivieren?",
     "archiveBody": "Sie können weiterhin alles in diesem Projekt ansehen. Niemand kann es bearbeiten oder Dokumente, Boards oder Dashboards hinzufügen. Dashboards behalten ihre aktuellen Daten, bis das Projekt wiederhergestellt wird.",
     "archiveError": "Das Projekt konnte nicht aktualisiert werden. Versuchen Sie es erneut.",
-    "archiveNotice": "Dieses Projekt ist archiviert. Sein Inhalt ist schreibgeschützt."
+    "archiveNotice": "Dieses Projekt ist archiviert. Sein Inhalt ist schreibgeschützt.",
+    "sharedWithOtherTeams": "Mit einem anderen Team geteilt"
   },
   "projectSections": {
     "overview": "Übersicht",

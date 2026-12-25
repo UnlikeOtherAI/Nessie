@@ -40,14 +40,15 @@ const THEME_SWATCHES: Record<Exclude<BuiltInTheme, 'organization'>, readonly [st
   sandstone: ['#f1e9dc', '#b45309', '#2b2018'], sunset: ['#160d0a', '#c2410c', '#f2e7df'],
   system: ['#eef2f7', '#7c3aed', '#111827'],
 }
-export const ColoursPanel = ({ onUpload }: { onUpload?: () => void }) => {
+export const useColourChoices = () => {
   const { t } = useTranslation('settings')
   const { organizationTheme, setTheme, theme, themes, followsDefault } = useTheme()
   const { data: organization } = useCurrentOrganization()
   const { data: settings } = useThemeSettings()
   const operations = useThemeOperations()
   const [requestedScope, setScope] = useState<'team' | 'organization'>('team')
-  const scope = requestedScope === 'organization' && settings?.canManageOrganization ? 'organization' : 'team'
+  const scope = (requestedScope === 'organization' || !settings?.canManageTeam) && settings?.canManageOrganization
+    ? 'organization' : 'team'
   const [deleting, setDeleting] = useState<UploadedTheme | null>(null)
   const [error, setError] = useState('')
   const hasOrganizationTheme = themes.some((option) => option.id === 'organization')
@@ -78,6 +79,16 @@ export const ColoursPanel = ({ onUpload }: { onUpload?: () => void }) => {
   ]
   const chosen = followsDefault ? 'team-default' : selectedTheme
 
+  const defaults = themes.filter(option => scope !== 'organization' || option.custom?.scope !== 'team')
+  const removable = themes.filter(option => option.custom && (option.custom.scope === 'team'
+    ? settings?.canManageTeam : settings?.canManageOrganization))
+  return { t, choices, chosen, setTheme, canManage, settings, setScope, scope, updateDefault, defaults, label,
+    removable, defaultTheme, hasOrganizationTheme, operations, deleting, setDeleting, error }
+}
+
+export const ColoursPanel = ({ onUpload }: { onUpload?: () => void }) => {
+  const { t, choices, chosen, setTheme, canManage, settings, setScope, scope, updateDefault, defaults, label,
+    removable, defaultTheme, hasOrganizationTheme, operations, deleting, setDeleting, error } = useColourChoices()
   return <div className="grid gap-4">
     <SettingsGroup title={t('appearance.theme.group')}>
       <SettingsRow
@@ -105,7 +116,8 @@ export const ColoursPanel = ({ onUpload }: { onUpload?: () => void }) => {
         {settings.canManageOrganization && settings.canManageTeam ? (
           <SettingsRow title={t('appearance.custom.defaultFor')}>
             <Select aria-label={t('appearance.custom.defaultFor')} className="min-w-40"
-              onChange={(event) => setScope(event.target.value as typeof scope)} size="compact" value={scope}>
+              onChange={(event) => setScope(event.target.value === 'team' ? 'team' : 'organization')}
+              size="compact" value={scope}>
               <option value="team">{t('appearance.custom.thisTeam')}</option>
               <option value="organization">{t('appearance.custom.organization')}</option>
             </Select>
@@ -117,20 +129,18 @@ export const ColoursPanel = ({ onUpload }: { onUpload?: () => void }) => {
             onChange={(event) => { void updateDefault(event.target.value) }} size="compact"
             value={(scope === 'team' ? settings.teamDefault : settings.organizationDefault) ?? ''}>
             <option value="">{t(scope === 'team' ? 'appearance.custom.inherit' : 'appearance.custom.builtInDefault')}</option>
-            {themes.filter((option) => scope !== 'organization' || option.custom?.scope !== 'team')
+            {defaults
               .map((option) => <option key={option.id} value={option.id}>{label(option.id, option.custom)}</option>)}
           </Select>
         </SettingsRow>
-        {themes.filter((option) => option.custom).map((option) => {
-          const mayDelete = option.custom && (option.custom.scope === 'team'
-            ? settings.canManageTeam : settings.canManageOrganization)
-          return mayDelete ? <SettingsRow key={option.id} title={label(option.id, option.custom)}
+        {removable.map((option) => {
+          return <SettingsRow key={option.id} title={label(option.id, option.custom)}
             description={option.custom?.scope === 'organization' ? t('appearance.custom.organization') : undefined}>
             {defaultTheme === option.id ? <Pill tone="muted">{t('appearance.default')}</Pill> : null}
             <button type="button" className="settings-row-icon-action"
               aria-label={t('appearance.custom.deleteLabel', { name: option.custom!.manifest.name })}
               onClick={() => setDeleting(option.custom!)}><Icon name="trash" /></button>
-          </SettingsRow> : null
+          </SettingsRow>
         })}
       </> : null}
     </SettingsGroup>

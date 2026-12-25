@@ -8,9 +8,9 @@
     "items": [
       "A Dev területen nyissa meg a Munka nézetet, majd válassza a Munkafolyamatokat. Kezdjen sablonnal vagy üres vászonnal. A szerkesztéshez koppintson egy lépésre. Mentse a piszkozatot, majd tegye közzé a verziót. A jegy tervét a függőségeinél módosíthatja.",
       "Nyissa meg a <strong>Dev</strong> részt a fő oldalsávban, a <strong>Projektek</strong> alatt. A <strong>Munka</strong> oldalon nyílik meg.",
-      "A Dev menüjében három oldal van, a <strong>Munka</strong>, a <strong>Gépek</strong> és a <strong>Hibás CI</strong>, utánuk az <strong>Önre vár</strong> és a <strong>Folyamatban lévő jegyek</strong>, jegyenként egy sorral. Ezek után a számítógépein futó kódolási munkamenetek következnek.",
+      "A Dev menüjében három oldal van, a <strong>Munka</strong>, a <strong>Gépek</strong> és a <strong>Hibás CI</strong>, utánuk az <strong>Önre vár</strong> és a <strong>Folyamatban lévő jegyek</strong>, jegyenként egy sorral. Ezek alatt találhatók a T3 Code-munkamenetei a <strong>T3 Sessions</strong> alatt; a lista megnyitásához vagy bezárásához kattints rá.",
       "Telefonon a Dev a menüjével nyílik meg. Ott válassza a <strong>Munka</strong> oldalt vagy egy jegyet.",
-      "Egy gép saját oldala a <strong>Gépek</strong> oldalon lévő sorából nyílik meg. A <strong>Megfigyelés</strong>, a <strong>Számítógép munkamenetei</strong> és az <strong>Elérhetőség</strong> lap található rajta, felül pedig a <strong>Minden munka szüneteltetése</strong>."
+      "Egy gép saját oldala a <strong>Gépek</strong> oldalon lévő sorából nyílik meg. A <strong>Megfigyelés</strong>, a <strong>Számítógép munkamenetei</strong> és az <strong>Elérhetőség</strong> lap található rajta, felül pedig a <strong>Minden munka szüneteltetése</strong>. A <strong>Megfigyelés</strong> diagramon mutatja a processzor és a grafikus kártya terhelését az elmúlt 60 másodpercben; a telefonos és táblagépes alkalmazásokban érintse meg a diagramot egy adott pillanat leolvasásához."
     ]
   },
   "before": {
@@ -29,10 +29,10 @@
       "<strong>Minden fejlesztő maga telepíti és maga jelentkezik be.</strong> A Nessie nem telepíti a T3 Code-ot, nem tartalmazza egyetlen részét sem, és nem is helyettesíti.",
       "<strong>A Nessie kívülről, alkalmazásként csatlakozik hozzá</strong>, és csak akkor, ha a fejlesztő úgy dönt. A fejlesztő a T3 Code-ban hagyja jóvá a kapcsolatot, és ott vissza is vonhatja.",
       "<strong>A Nessie által egy jegyhez indított szál közönséges T3 Code-szál.</strong> Megjelenik a T3 Code saját alkalmazásaiban a fejlesztő többi szála mellett.",
-      "A Dev részben nyisd meg a helyi T3 Code-munkamenetet. Újabb bejelentkezés nélkül olvashatsz korábbi üzeneteket, küldhetsz utasításokat vagy állíthatod le a futást.",
+      "A Dev részben nyisd meg a helyi T3 Code-munkamenetet. Újabb bejelentkezés nélkül olvashatsz korábbi üzeneteket, küldhetsz utasításokat vagy állíthatod le a futást. A T3 Code-munkamenetben felfelé görgetve automatikusan betöltődnek a régebbi üzenetek.",
       "<strong>A Nessie csak azokat a szálakat olvassa, amelyeket jegyekhez indított.</strong> A fejlesztő többi T3 Code-szálát a Nessie soha nem listázza és nem olvassa. A jegyen látható a munkaág és az utolsó futtatás során használt modell. Ha megszakad a kapcsolat, ugyanazt a munkamenetet folytassa. Minden új feltöltés érvényteleníti az előző ellenőrzést. A számítógép tulajdonosa minden beállítási kérelmet külön hagy jóvá. A Dev nézetben a jegyekhez tartozó beszélgetések csak olvashatók."
     ],
-    "native": "A Nessie Computer által futtatott kódolási munkamenetek a megszokott módon működnek: ugyanazokban a listákban jelennek meg, és a tulajdonosuk a saját oldalukon, a Devben válaszol rájuk."
+    "native": "A Dev a T3 Code-munkameneteket listázza. A Nessie Computer által futtatott kódolási munkamenetek a megszokott módon működnek: nyisd meg őket a hozzájuk tartozó jegyből vagy abból a beszélgetésből, amely elindította őket."
   },
   "work": {
     "title": "Nézze meg, mely jegyeket fejlesztik",
@@ -43,7 +43,7 @@
       "Nézze meg a menüben az <strong>Önre vár</strong> részt, vagy a listában az <strong>Önre vár</strong> szakaszt. Ezek a jegyek olyan válaszra várnak, amelyet csak Ön adhat meg.",
       "Nyisson meg egy sort, hogy lássa az adott jegy fejlesztését."
     ],
-    "allSessions": "A lista alatt a <strong>Minden kódolási munkamenet</strong> az összes olyan kódolási munkamenetet mutatja az Ön által elérhető számítógépeken, a jegy nélkül indítottakat is.",
+    "allSessions": "A tételista alatt a <strong>T3 Sessions</strong> listázza az összes T3 Code-munkamenetét minden olyan számítógépről, amely megjeleníti azokat; soronként a számítógéppel, a projekt jelvényével, az állapot színével, a PR-ek számával és a modell ikonjával. Ha egy számítógép offline, az utolsó listája itt marad.",
     "figure": {
       "alt": "A Dev Munka oldala: jegylista a szakasszal, a rajtuk dolgozó ügynökkel és munkamenetekkel, valamint a pull requesttel. A felül lévő két jegy Önre vár jelölést kapott.",
       "caption": "A Munka a fejlesztés alatt álló jegyeket sorolja fel. Az Önre váró jegyek vannak elöl."
@@ -55,8 +55,9 @@
       "Nyissa meg a jegyet a <strong>Munka</strong> oldalról vagy a Dev menüjéből.",
       "Ha egy munkamenet Önre vár, felül értesítés jelzi. T3 Code-munkamenetnél nyomja meg a <strong>Válasz a T3 Code-ban</strong> gombot, és ott válaszoljon. Nessie Computer-munkamenetnél a <strong>Megválaszolás</strong> gombbal a Devben, a munkamenet oldalán válaszolhat.",
       "A <strong>Dolgoznak rajta</strong> alatt minden sor egy kódolási munkamenet: <strong>Fő munkamenet</strong>, <strong>Ellenőrző munkamenet</strong> vagy <strong>Segéd-munkamenet</strong>, az állapotával, gépével és modelljével.",
-      "Nyisson meg egy T3 Code-munkamenetet, hogy lássa, mit végzett: az utasításait, az ügynök üzeneteit és minden futtatott eszközt, az eredményhez a <strong>Kimenet megjelenítése</strong> gombbal. A régebbi lépésekhez nyomja meg a <strong>Korábbiak megjelenítése</strong> gombot.",
+      "Nyisson meg egy T3 Code-munkamenetet, hogy lássa, mit végzett: az utasításait, az ügynök üzeneteit és minden futtatott eszközt, az eredményhez a <strong>Kimenet megjelenítése</strong> gombbal. A T3 Code-munkamenetben felfelé görgetve automatikusan betöltődnek a régebbi üzenetek.",
       "Ha válaszolni szeretne a munkamenetnek vagy irányt váltana, nyomja meg a <strong>Megnyitás a T3 Code-ban</strong> gombot.",
+      "A <strong>Felhasznált tokenek</strong> megmutatja, mit olvasott és írt minden egyes modell a jegy T3 Code-munkameneteiben, és hány futás hiúsult meg vagy indult újra. A „legalább” azt jelenti, hogy a használat egy részét nem jelentették. A számokhoz naprakész Nessie Computer kell azon a gépen, amelyen a T3 Code fut.",
       "Alul a <strong>Mi történt</strong> a jegy eseményeit sorolja fel, a legújabbal kezdve. Felül a <strong>Jegy megnyitása</strong> és a <strong>Munkabeszélgetés megnyitása</strong> a jegyhez viszi a tábláján, illetve az ügynök róla szóló beszélgetéséhez."
     ],
     "readOnly": "A munkamenet oldala a Devben feljegyzés. Amit ott tesz, nem jut el a munkamenethez; a T3 Code-ban válaszol rá.",
@@ -109,7 +110,7 @@
     "steps": [
       "A <strong>Milyen gép ez</strong> alatt válassza a <strong>Személyes számítógép</strong> (a tulajdonos munkája az első) vagy a <strong>Csapatgép</strong> (a csapat munkájára fenntartva; a jegyek először ide kerülnek) lehetőséget.",
       "A <strong>Kódolási munkamenetek</strong> alatt az <strong>Az ügynökök itt dolgozhatnak jegyeken</strong> kapcsoló be- vagy kikapcsolja a jegyeken végzett munkát.",
-      "A <strong>Mikor</strong> alatt válassza a <strong>Bármikor</strong>, a <strong>Csak ezekben az órákban</strong> vagy az <strong>Ezeken az órákon kívül</strong> lehetőséget, majd jelölje be a napokat, adja meg napi időpontjaikat és az <strong>Időzónát</strong>. Ha egy munkahelyi gépet éjjel és hétvégén szeretne használni, válassza az <strong>Ezeken az órákon kívül</strong> lehetőséget, és adja meg a munkaidejét.",
+      "A <strong>Mikor</strong> alatt válassza a <strong>Bármikor</strong>, a <strong>Csak ezekben az órákban</strong> vagy az <strong>Ezeken az órákon kívül</strong> lehetőséget, majd jelölje be a napokat, adja meg napi időpontjaikat és az <strong>Időzónát</strong>. Ha egy munkahelyi gépet éjjel és hétvégén szeretne használni, válassza az <strong>Ezeken az órákon kívül</strong> lehetőséget, és adja meg a munkaidejét. Androidon város alapján kereshet időzónát.",
       "A <strong>Hány egyszerre</strong> alatt állítsa be az <strong>Egyidejű munkamenetek</strong> értékét: a gépen együtt futó kódolási munkamenetek legnagyobb számát, a segédeket is beleértve.",
       "Személyes számítógépen kapcsolja be a <strong>Kölcsönadás a csapatnak</strong> kapcsolót, hogy a fenti órákban csapatjegyek futhassanak rajta.",
       "A <strong>Buildek</strong> alatt a <strong>Buildek futhatnak ezen a gépen</strong> kapcsoló és a saját órái döntik el, futhatnak-e ott a csapat buildjei és tesztjei."
@@ -153,17 +154,17 @@
     "agentPicks": "Az ügynöknek ennyi elég. Látja, mely számítógépeken fut az Ön T3 Code-ja és milyen projektek vannak benne, és maga választja ki minden jegyhez a projektet; projektet vagy címet nem kell megadnia neki."
   },
   "apps": {
-    "title": "Dev az iPhone és iPad alkalmazásban",
-    "intro": "Az iPhone és iPad alkalmazásban nyissa meg a <strong>Továbbiak</strong> lapot, és válassza a <strong>Dev</strong> elemet. A menüjével indul (<strong>Munka</strong>, <strong>Gépek</strong> és <strong>Hibás CI</strong>, majd az Önre váró és a folyamatban lévő jegyek), és bármelyik képernyőn lehúzással újra beolvashatja.",
+    "title": "Dev a telefonos alkalmazásokban",
+    "intro": "A telefonos alkalmazásokban nyissa meg a(z) <strong>Továbbiak</strong> lapot, és válassza a(z) <strong>Dev</strong> elemet. A menüjével indul (<strong>Munka</strong>, <strong>Gépek</strong> és <strong>Hibás CI</strong>, majd az Önre váró és a folyamatban lévő jegyek), és bármelyik képernyőn lehúzással újra beolvashatja.",
     "items": [
       "<strong>Munka</strong>: váltson a <strong>Folyamatban</strong> és a <strong>Kész</strong> között, és nyisson meg egy jegyet.",
       "Egy jegy: olvassa el a szakaszát, a kódolási munkameneteit és a <strong>Mi történt</strong> részt, a <strong>Hol fut</strong> alatt pedig válassza ki a platformot vagy a gépet. Ha egy munkamenet Önre vár, nyomja meg a <strong>Válasz a T3 Code-ban</strong> gombot.",
       "Egy munkamenet naplója: olvassa el, mit csinált egy T3 Code-munkamenet. A válaszadáshoz nyomja meg a <strong>Megnyitás a T3 Code-ban</strong> gombot.",
       "<strong>Gépek</strong>: olvassa el a csapat gépeinek, a saját számítógépeinek és a megosztott számítógépeknek a <strong>Kapacitás</strong> adatát, és nézze meg a T3 Code-kapcsolatokat.",
-      "Egy gép: az <strong>Elérhetőség</strong> alatt állítsa be, mi a gép, a kódolási munkamenetek és buildek óráit, az <strong>Egyidejű munkamenetek</strong> számát és a <strong>Kölcsönadás a csapatnak</strong> beállítást, vagy nyomja meg a <strong>Minden munka szüneteltetése</strong> vagy a <strong>Munka folytatása</strong> gombot. Minden választás azonnal mentődik. Az órák a napok alatt látható időzónában értendők."
+      "Egy gép: az <strong>Elérhetőség</strong> alatt állítsa be, mi a gép, a kódolási munkamenetek és buildek óráit, az <strong>Egyidejű munkamenetek</strong> számát és a <strong>Kölcsönadás a csapatnak</strong> beállítást, vagy nyomja meg a <strong>Minden munka szüneteltetése</strong> vagy a <strong>Munka folytatása</strong> gombot. Minden választás azonnal mentődik. Az órák a napok alatt látható időzónában értendők.",
+      "Kódolási munkamenet: küldjön üzenetet, vagy állítsa le, ha a kapcsolat engedi. A terminálképernyő olvasható, de írni nem lehet bele."
     ],
-    "pages": "Egy gép <strong>Megfigyelés</strong> és <strong>Munkamenetek</strong> lapja, az <strong>Élő terhelés</strong> a <strong>Gépek</strong> oldalon, a <strong>Hibás CI</strong> és a Nessie Computer által futtatott munkamenet az alkalmazáson belül ugyanazokként az oldalakként nyílik meg, mint a böngészőben. A Vissza oda visz, ahol korábban járt. Oldalra fordított telefonon a teljes Dev oldalakként látszik. A jegyek, a gépek és az, hogy ki módosíthatja őket, megegyezik a böngészőben láthatókkal.",
-    "android": "Androidon nyissa meg a Továbbiak menüt, majd válassza a Dev lehetőséget. Itt ellenőrizheti a jegyeket, elolvashatja a munkamenetek naplóit, és módosíthatja egy gép elérhetőségét. A Dev menüből megnyithatsz egy feladatot vagy programozási munkamenetet. A válaszodra váró feladatok jelennek meg először."
+    "pages": "A weben, iOS-en és Androidon a Dev az újracsatlakozás közben megjeleníti az eszközön mentett munkameneteket és üzeneteket. A hozzáférés ellenőrzése után újra küldhetsz üzeneteket. iOS-en és Androidon a Builderella alkalmazásban nézheti meg a buildnaplókat, a DeepTestben pedig a meglévő jegyeket követheti."
   },
   "words": {
     "title": "Mit jelentenek a szavak",
@@ -272,7 +273,7 @@
   },
   "organize": {
     "title": "A T3 Code-munkamenetek rendezése",
-    "text": "A Dev → Work → Összes kódolási munkamenet alatt nyisd meg a ⋯ menüt a munkamenet rögzítéséhez, elhalasztásához, lezárásához vagy archiválásához. Egy csoportban több számítógép munkamenetei is lehetnek. Az archivált munkamenet visszaállítható. A menü a munkamenetnél, a feladatnál és a naplóban is elérhető. A fő munkamenet nyitva marad, amíg a feladat folyamatban vagy felülvizsgálat alatt van.",
+    "text": "A Dev → Work → T3 Sessions alatt nyisd meg a ⋯ menüt a munkamenet rögzítéséhez, elhalasztásához, lezárásához vagy archiválásához. Egy csoportban több számítógép munkamenetei is lehetnek. Az archivált munkamenet visszaállítható. A menü a munkamenetnél, a feladatnál és a naplóban is elérhető. A fő munkamenet nyitva marad, amíg a feladat folyamatban vagy felülvizsgálat alatt van.",
     "availability": "A jegy és a napló menüjében lezárhatod, újranyithatod, csoportosíthatod, archiválhatod vagy visszaállíthatod a munkamenetet. A Thread Groups beállítást a T3 Code Beállítások → Labs menüjében kapcsold be."
   },
   "deepTest": {

@@ -1,8 +1,16 @@
 {
   "meta": {
     "homeTitle": "Nessie — Haz crecer tu equipo con empleados de IA",
-    "homeDescription": "Nessie da a tu equipo empleados de IA que trabajan en el mismo chat que tu gente. Encuentran nuevos clientes, desarrollan software en tus propios ordenadores, llevan tu marketing con navegadores propios y atienden a tus clientes a partir de tus documentos. Una alternativa europea a Slack; los clientes empresariales también pueden ejecutarla en su propia infraestructura, con nuestro apoyo. Instala Nessie Computer para conectar tu propio ordenador.",
+    "homeDescription": "Trabaja con tu equipo y con agentes de IA en un solo lugar. Usa Nessie Cloud o autoaloja Nessie en tu propia infraestructura.",
     "pageTitle": "{{title}} — Nessie"
+  },
+  "hosting": {
+    "title": "Autoaloja Nessie",
+    "free": "Puedes autoalojar gratis la plataforma completa para uso personal y para organizaciones con un volumen de negocios anual consolidado a nivel mundial de 10 millones de euros o menos.",
+    "included": "Se incluyen todas las funciones, con usuarios y agentes ilimitados. Tú asumes el coste de tu infraestructura y de los servicios que uses.",
+    "commercial": "Por encima de 10 millones de euros, necesitas una <licence>licencia comercial anual de pago</licence>.",
+    "terms": "No puedes ofrecer un producto o servicio comercial competidor. Cada versión pasa a estar disponible bajo Apache 2.0 al cabo de dos años. <terms>Lee la licencia</terms>.",
+    "install": "Guía de instalación"
   },
   "nav": {
     "label": "Principal",
@@ -167,7 +175,8 @@
     "privacy": "Privacidad",
     "terms": "Condiciones",
     "cookiePreferences": "Preferencias de cookies",
-    "copyright": "© {{year}} UnlikeOtherAI."
+    "copyright": "© {{year}} UnlikeOtherAI.",
+    "licence": "Licencia"
   },
   "pages": {
     "siteAgents": {
@@ -178,7 +187,7 @@
     "eu": {
       "navLabel": "Hecho en la UE y residencia de los datos",
       "title": "Hecho en la UE, y dónde están tus datos",
-      "summary": "Dónde se construye Nessie, dónde están tus datos y qué controla un despliegue empresarial."
+      "summary": "Dónde se construye Nessie, dónde están tus datos y qué controlas cuando lo autoalojas."
     },
     "contact": {
       "navLabel": "Contacto",

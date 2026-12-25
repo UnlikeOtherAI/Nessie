@@ -13,6 +13,7 @@ import { PaginationFooter } from '../../components/shared/PaginationFooter'
 import { QueryState } from '../../components/shared/QueryState'
 import { ProjectLockMarker } from '../../components/shared/RoomVisibilityGlyph'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
+import { SharedTeamAvatars } from '../../components/shared/SharedTeamAvatars'
 import { UserAvatar } from '../../components/shared/UserAvatar'
 import { useProjectDirectory } from '../../facades/projects/hooks'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
@@ -58,7 +59,12 @@ export const ProjectDirectoryPage = () => {
             expandable={false}
             rowActionLabel={board => projectBoardName(board, t)}
             columns={[
-              { key: 'board', header: t('taskDialog.board'), render: board => projectBoardName(board, t) },
+              { key: 'board', header: t('taskDialog.board'), render: board => (
+                <span className="flex items-center gap-2">
+                  {projectBoardName(board, t)}
+                  <SharedTeamAvatars direction="from" teams={board.sourceTeam ? [board.sourceTeam] : undefined} />
+                </span>
+              ) },
               { key: 'access', header: t('boardSharing.access'),
                 render: board => <BoardAccessPill access={board.access} /> },
             ]}
@@ -112,6 +118,7 @@ const ProjectDirectoryRow = ({ entry }: { entry: ProjectDirectoryDisplayEntry })
           {/* Derived from `visibility`, never a `locked` field on the wire. */}
           <ProjectLockMarker visibility={entry.visibility} />
           <span className="break-words text-sm font-semibold text-[color:var(--tx)]">{entry.name}</span>
+          {'project' in entry ? <SharedTeamAvatars teams={entry.project.sharedTeams} /> : null}
         </span>
         {'access' in entry ? <span className="text-xs text-[color:var(--tx3)]">
           {entry.access === 'full'

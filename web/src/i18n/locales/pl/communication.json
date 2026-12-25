@@ -47,7 +47,7 @@
     "title": "Twoje rozmowy zostają w zespole",
     "items": [
       "<strong>Zespoły są oddzielone.</strong> Nic z kanałów, dokumentów ani agentów jednego zespołu nie pojawia się w innym, także dla właściciela organizacji.",
-      "<strong>Stworzone i hostowane w Europie.</strong> Nessie tworzy europejska firma i hostuje ją u europejskich dostawców. Klienci korporacyjni mogą uruchomić ją na własnej infrastrukturze, którą nasz zespół skonfiguruje i wesprze.",
+      "<strong>Stworzone i hostowane w Europie.</strong> Nessie tworzy europejska firma i hostuje ją u europejskich dostawców. Możesz też hostować Nessie na własnej infrastrukturze.",
       "<strong>Twoje logowanie, twoi ludzie.</strong> Twoja organizacja, zespoły i ludzie pochodzą od twojego dostawcy tożsamości, nigdy z drugiej kopii."
     ],
     "link": "Przeczytaj, <eu>gdzie są twoje dane</eu>."

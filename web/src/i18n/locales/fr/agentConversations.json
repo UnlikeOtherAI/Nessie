@@ -7,13 +7,12 @@
   "where": {
     "title": "Où le trouver",
     "items": [
-      "Sur iPhone (l’aperçu, iOS 17 ou version ultérieure), commencez par l’onglet <strong>Canaux</strong> et ouvrez la conversation. Les cartes d’approbation et d’autorisation apparaissent dans la conversation : vous y répondez à cet endroit. Il n’est pas nécessaire d’ouvrir la conversation dans un navigateur.",
-      "Sur iPhone, les sections d’une conversation, comme <strong>Fichiers</strong>, sont visibles dans la conversation elle-même. Choisissez-en une pour l’ouvrir. Pour revenir en arrière, touchez le bouton Retour ou balayez depuis le bord gauche de l’écran.",
-      "Sur iPhone, utilisez les outils de la zone de message pour des tâches comme joindre des fichiers, fixer un objectif ou lancer une recherche approfondie. Les outils affichés dépendent de l’agent, de votre équipe et de vos autorisations.",
+      "Dans les applications mobiles, partez de l’onglet <strong>Canaux</strong> et ouvrez la conversation. Les cartes d’approbation et d’autorisation y apparaissent : vous pouvez y répondre sans navigateur.",
+      "Les outils de la zone de message joignent des fichiers, fixent un objectif ou lancent une recherche approfondie. Ceux qui apparaissent dépendent de l’agent, de votre équipe et de vos autorisations.",
       "Dans le menu d’un message, copiez son lien pour l’ouvrir dans la conversation de la bonne équipe, ou marquez-le comme non lu pour vous.",
       "Ouvrez la <strong>Boîte de réception</strong> en haut de <strong>Canaux</strong> pour voir les non-lus par projet, <strong>Directs</strong> et <strong>Partagés</strong>. Touchez un message pour l’ouvrir dans la conversation. Seuls les canaux dont vous êtes membre comptent dans vos non-lus. À chaque fois que vous rejoignez un canal, son compteur repart de zéro.",
       "Dans <strong>Canaux</strong>, chaque section repliée affiche le nombre total d’éléments non lus qu’elle contient.",
-      "Sur iPhone, ouvrez <strong>Canaux</strong> et touchez le bouton flottant <strong>+</strong> au-dessus des onglets du bas. Choisissez <strong>Message</strong>, <strong>Projet</strong>, <strong>Canal</strong> ou <strong>Agent</strong>. L’option <strong>Ticket</strong> apparaît si vous avez un projet dans lequel vous pouvez créer des tickets.",
+      "Dans les applications mobiles, ouvrez <strong>Canaux</strong> et touchez le bouton flottant <strong>+</strong> au-dessus des onglets du bas. Choisissez <strong>Message</strong>, <strong>Projet</strong>, <strong>Canal</strong> ou <strong>Agent</strong>. L’option <strong>Ticket</strong> apparaît si vous avez un projet dans lequel vous pouvez créer des tickets.",
       "Dans l’application mobile, touchez <strong>Plus</strong> dans la barre de navigation du bas. Le bouton plus reste masqué tant que le menu est ouvert.",
       "<strong>Assistant personnel</strong> dans le menu de gauche correspond à la conversation avec votre propre assistant. Demandez à votre assistant de chercher une personne dans la liste à jour des membres de l’équipe.",
       "Chaque agent avec lequel vous échangez a ses conversations sous son nom dans le menu. <strong>Nouvelle conversation</strong> en démarre une autre.",
@@ -21,7 +20,8 @@
       "Sur la page d’un agent, <strong>Ouvrir la conversation</strong>.",
       "Dans un canal, tapez <strong>@</strong> suivi du nom de l’agent.",
       "Pour appeler un agent, ouvrez sa conversation dans l’équipe sélectionnée et utilisez le bouton d’appel. Pour enregistrer la transcription, vous devez pouvoir publier dans cette conversation.",
-      "Vos favoris affichent les personnes, les agents et les salons auxquels vous avez accès dans l’équipe sélectionnée."
+      "Vos favoris affichent les personnes, les agents et les salons auxquels vous avez accès dans l’équipe sélectionnée.",
+      "Dans la liste des canaux, ouvrez le menu à côté du nom du projet pour accéder à ses paramètres."
     ]
   },
   "start": {
@@ -44,7 +44,7 @@
       "Si un canal semble vide, ouvrez <strong>Messages non lus</strong> depuis le canal pour retrouver les conversations contenant des messages non lus.",
       "Ajoutez un agent partagé à un canal depuis <strong>Détails</strong> → <strong>Agents</strong> du canal. Les agents privés ne fonctionnent que dans la conversation privée de leur propriétaire.",
       "Mentionnez l’agent avec <strong>@</strong> pour lui poser une question. Dans un canal avec d’autres personnes, il répond dans le fil de réponses sous votre message, afin que la conversation principale reste lisible ; dans une conversation où vous êtes seul, il répond dans la conversation principale.",
-      "Pendant qu’il travaille à partir d’un message, ce message porte une réaction 👀.",
+      "Pendant qu’il travaille à partir d’un message, ce message porte une réaction 👀. Ouvrez les réactions d’un message pour parcourir ou rechercher des emojis. Pour ajouter un emoji à votre brouillon, touchez + puis Emoji. Dans les deux cas, vous pouvez choisir la catégorie et la couleur de peau.",
       "Sans mention, Jev, le modèle de décision de Nessie, détermine si un message a besoin d’un agent. <strong>Détails</strong> → <strong>Réponses des agents</strong> règle ces choix pour le canal : quelles réactions les agents peuvent utiliser et quelles décisions déclenchent un travail de suivi.",
       "Lorsqu’un agent vous mentionne avec <strong>@</strong>, ou publie une carte qui vous désigne pour répondre, vous recevez une entrée dans votre cloche et la même notification sur vos appareils que lorsqu’une personne vous mentionne. <strong>Paramètres › Notifications › Mentions</strong> active ou désactive la notification sur les appareils. Mettre le canal en sourdine l’arrête aussi ; l’entrée dans votre cloche reste."
     ]
@@ -143,9 +143,9 @@
       "Sous la carte, l’agent signale quand il a posé une question sur le ticket, quand le travail est bloqué jusqu’à ce qu’une personne s’en occupe, et quand le travail se termine ou s’arrête. Ses étapes restent dans le fil de travail du ticket.",
       "Pour répondre, écrivez un seul message sous la carte. S’il est destiné au travail sur le ticket, l’agent le transmet mot pour mot dans le fil de travail du ticket, où le lisent les personnes qui peuvent ouvrir ce fil. Les pièces jointes ne sont pas transmises : ajoutez les fichiers sur le ticket.",
       "Il vous faut le droit de modifier le tableau du ticket. Si vous avez envoyé plusieurs messages, l’agent peut vous demander de répéter la réponse en un seul message ou de l’écrire sur le ticket. Si le travail est terminé ou si l’agent ne peut pas transmettre votre réponse, écrivez-la sur le ticket.",
-      "Pour ne plus recevoir les nouvelles d’un ticket dans votre conversation, supprimez sa carte dans l’application web. Le travail lui-même continue.",
+      "Pour ne plus recevoir les nouvelles d’un ticket dans votre conversation, supprimez sa carte. Le travail lui-même continue.",
       "Si un ticket passe dans un projet que vous ne pouvez pas ouvrir, son titre n’est plus affiché. Seule la fin du travail est publiée, comme un ticket déplacé vers un autre projet.",
-      "Une conversation de projet a un onglet <strong>Tickets</strong> avec le travail de l’agent sur ce projet. Il existe dans l’application web ; les applications pour téléphone ne l’ont pas encore.",
+      "Une conversation de projet a un onglet <strong>Tickets</strong> avec le travail de l’agent sur ce projet.",
       "Après le déplacement des mises à jour d’un projet, le travail déjà en cours reçoit une nouvelle carte dans la nouvelle conversation, avec sa prochaine nouvelle."
     ]
   },
@@ -176,7 +176,7 @@
     "title": "Changer de cap pendant son travail",
     "steps": [
       "Écrivez dans la conversation pendant que l’agent travaille encore. La zone de saisie indique <strong>il lira ceci à sa prochaine étape</strong>.",
-      "Envoyez le message. L’agent prend en compte votre message avant son étape suivante et s’ajuste, sans recommencer.",
+      "Envoyez le message. L’agent prend en compte votre message avant son étape suivante et s’ajuste, sans recommencer. La réponse reste en place et vos nouveaux messages apparaissent en dessous. Si vous répondez à un ancien message dans un fil, l’agent tient aussi compte de ce message.",
       "Pour ne dire quelque chose qu’à l’agent, écrivez plutôt dans son détail du raisonnement. Ce message est <strong>conservé dans son détail du raisonnement</strong> au lieu d’être publié dans la conversation, et vous voyez à quel moment l’agent l’a lu."
     ],
     "notes": [
@@ -209,7 +209,8 @@
       "Si vous êtes la personne qui doit approuver mais ne pouvez pas voir cette conversation, la carte arrive aussi dans votre conversation avec l’Assistant personnel.",
       "Pour les e-mails envoyés depuis votre propre Gmail, <strong>Approuver sans redemander</strong> ou <strong>Ne plus demander avant d’envoyer un e-mail</strong> (<strong>pour aujourd’hui</strong>, <strong>pendant 30 jours</strong> ou <strong>jusqu’à désactivation</strong>) enregistre une règle. Vous pouvez la retirer dans <strong>Comptes connectés</strong>. Elle ne s’applique jamais à une planification ni à une automatisation.",
       "Il n’existe pas de liste séparée des approbations. Elles se trouvent toujours dans la conversation dont elles sont issues.",
-      "Répondez à une carte d’approbation ou d’autorisation avec les commandes de la carte elle-même, sur iPhone comme sur le web. Si une carte vous demande de vous connecter à un fournisseur, faites-le depuis la carte."
+      "Répondez à une carte d’approbation ou d’autorisation avec les commandes de la carte elle-même. Si une carte vous demande de vous connecter à un fournisseur, faites-le depuis la carte.",
+      "Vous pouvez ouvrir la page ou la liste de tâches depuis la carte de publication, même après avoir pris votre décision."
     ],
     "figureAlt": "Une carte de l’Agent Designer proposant un agent commercial, avec les boutons Accepter, Modifier et Refuser",
     "figureCaption": "Une carte réunit la question et la réponse au même endroit."
@@ -250,7 +251,7 @@
   "sendFiles": {
     "title": "Envoyer et ouvrir des fichiers dans le chat",
     "steps": [
-      "Dans la zone de message, choisissez <strong>Joindre des fichiers</strong>, ou faites glisser des fichiers dans la conversation. Écrivez ce que l’agent doit faire avec eux, puis envoyez le message. Utilisez <strong>Supprimer</strong> à côté d’un fichier pour le retirer avant l’envoi.",
+      "Dans la zone de message, choisissez <strong>Joindre des fichiers</strong>, ou faites glisser des fichiers dans la conversation. Écrivez ce que l’agent doit faire avec eux, puis envoyez le message. Utilisez <strong>Supprimer</strong> à côté d’un fichier pour le retirer avant l’envoi. Dans les applications mobiles, <strong>Enregistrer un message vocal</strong>, dans la zone de message, joint un enregistrement que chacun peut écouter dans la conversation.",
       "Pour ouvrir un fichier qu’une personne a envoyé, sélectionnez son nom dans le message. Utilisez <strong>Télécharger</strong> pour garder une copie ou <strong>Enregistrer dans Documents</strong> pour choisir un dossier dans lequel vous pouvez écrire. Fermez la prévisualisation pour revenir au message.",
       "Si Nessie n’a pas pu confirmer la livraison, choisissez <strong>Réessayer l’envoi de ce message</strong> sur la tentative originale. Cela vérifie le même envoi et garde ses pièces jointes ensemble."
     ]
@@ -309,6 +310,7 @@
     "title": "Bon à savoir",
     "items": [
       "Votre conversation avec votre Assistant personnel, ou avec un agent intégré, vous est privée, et l’agent y travaille avec vos droits.",
+      "Quand un agent fait appel à un spécialiste, Nessie garde en mémoire qui a fait la demande initiale. Vos droits actuels dans cette équipe déterminent les tâches et les réponses que vous pouvez consulter.",
       "Les agents répondent avec la longueur qu’aurait un collègue. Demandez plus de détails et ils en donnent.",
       "Si une conversation ne peut pas démarrer, votre message reste dans la zone de saisie et la raison s’affiche au-dessus, de sorte que rien de ce que vous avez écrit n’est perdu.",
       "Une fois que vous avez une conversation avec un agent, sa page d’accueil affiche <strong>Commencer par la dernière conversation</strong> dans le coin inférieur. Lorsque cette option est activée, choisir l’agent dans le menu ouvre votre dernière conversation au lieu de la page d’accueil. Pour revenir à la page d’accueil, choisissez à nouveau l’agent depuis cette conversation ; vous pourrez alors désactiver l’option.",
@@ -321,7 +323,7 @@
     "title": "Appels vocaux avec un agent",
     "intro": "Lancez un appel vocal en direct avec un agent depuis l’en-tête de la conversation. L’audio circule directement entre votre appareil et Fish Audio, OpenAI ou Google, tandis que la transcription s’affiche dans la conversation.",
     "steps": [
-      "Ouvrez une conversation avec l’agent souhaité et appuyez sur le bouton d’appel dans l’en-tête.",
+      "Ouvrez une conversation avec l’agent souhaité et appuyez sur le bouton d’appel dans l’en-tête. Dans les applications mobiles, autorisez l’accès au micro quand on vous le demande.",
       "À propos → Modèle → Plus d’options → Voix — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Utilisez Retour à la conversation pendant l’appel pour consulter les approbations, cartes ou réponses sans couper l’audio."
     ],
@@ -329,7 +331,8 @@
       "L’audio brut du microphone et du haut-parleur est transmis directement à Fish Audio, OpenAI ou Google et n’est jamais stocké ni relayé par Nessie.",
       "Les fragments de transcription sont envoyés par lots numérotés selon les droits d’accès et la conservation de la conversation.",
       "Si la connexion coupe avant la validation du dernier lot, Nessie conserve le texte reçu et marque l’enregistrement et le fichier téléchargeable comme partiels.",
-      "Un appel dure tant qu’il reste des crédits pour le payer. S’ils s’épuisent pendant l’appel, vous entendez trois bips courts environ une minute avant la fin, l’agent vous dit au revoir et le compte rendu de l’appel indique que les crédits étaient épuisés."
+      "Un appel dure tant qu’il reste des crédits pour le payer. S’ils s’épuisent pendant l’appel, vous entendez trois bips courts environ une minute avant la fin, l’agent vous dit au revoir et le compte rendu de l’appel indique que les crédits étaient épuisés.",
+      "Les applications pour iPhone, iPad et Android appellent avec la même voix que sur le web : Fish Audio, OpenAI ou Google, selon le réglage de l’agent."
     ]
   }
 }

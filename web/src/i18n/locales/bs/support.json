@@ -41,7 +41,6 @@
   "start": {
     "title": "Počnite s chatom na web stranici",
     "steps": [
-      "Otvorite <strong>Klijente</strong> i pritisnite <strong>Isprobajte Klijente besplatno mjesec dana</strong>.",
       "Stavite svoje odgovore u jednu fasciklu u odjeljku <strong>Dokumenti</strong>.",
       "Dodajte <channels>chat za web stranicu</channels>, izaberite agenta i tu fasciklu i nalijepite jedan red koda u svoju stranicu.",
       "Počnite s <strong>Nacrti za odobrenje</strong> i čitajte šta agent piše. Prebacite na <strong>Odgovara automatski</strong> kad mu vjerujete."

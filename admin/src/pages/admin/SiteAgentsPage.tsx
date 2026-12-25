@@ -1,3 +1,4 @@
+import { validateSiteAgent, type SiteAgentFieldErrors } from '../../components/features/site-agents/validation'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
@@ -30,20 +31,6 @@ import { AgentsHomeTabs } from '../../components/features/agents/AgentsHomeTabs'
 const home = '/admin/site-agents'
 const detailPath = (id: string) => `${home}/${encodeURIComponent(id)}`
 const errorText = (error: unknown, fallback: string) => error instanceof Error ? error.message : fallback
-type SiteAgentFieldErrors = Partial<Record<'name' | 'frontendOrigin', string>>
-const validateSiteAgent = (input: SiteAgentInput, required: string, invalid: string): SiteAgentFieldErrors => {
-  const errors: SiteAgentFieldErrors = {}
-  if (!input.name.trim()) errors.name = required
-  if (!input.frontendOrigin.trim()) errors.frontendOrigin = required
-  else {
-    try {
-      const origin = new URL(input.frontendOrigin)
-      if (origin.protocol !== 'http:' && origin.protocol !== 'https:') errors.frontendOrigin = invalid
-    } catch { errors.frontendOrigin = invalid }
-  }
-  return errors
-}
-
 const useAccess = () => {
   const isAdmin = useIsOrganizationAdmin()
   const teamId = useAuthSession().me?.context.teamId
@@ -228,7 +215,8 @@ export const SiteAgentDetailPage = () => {
       {!access.allowed ? <AccessMessage isAdmin={access.isAdmin} /> :
         <QueryState query={query} loadingLabel={t('loading')} errorLabel={t('loadError')}>
           {() => query.data
-            ? <SiteAgentEditor key={query.data.id} onDeleted={() => void navigate(home, { replace: true })} row={query.data} />
+            ? <SiteAgentEditor key={query.data.id}
+              onDeleted={() => void navigate(home, { replace: true })} row={query.data} />
             : null}
         </QueryState>}
     </PageBody>

@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
-import test from 'node:test'
+import test, { after, before } from 'node:test'
 
 import { JSDOM } from 'jsdom'
 
+import i18n, { initializeLocalization } from '../src/i18n/i18n'
 import { openOverlayIn } from './support/overlay-host'
 
 /**
@@ -33,6 +34,15 @@ const { DeviceLinkDialog } = await import(
 )
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
+
+let previousLanguage: string
+before(async () => {
+  await initializeLocalization()
+  previousLanguage = i18n.language
+  await i18n.changeLanguage('en-GB')
+  await i18n.loadNamespaces('settingsConnections')
+})
+after(async () => { await i18n.changeLanguage(previousLanguage) })
 
 const provider = {
   authStrategy: 'oauth_device' as const,
@@ -79,7 +89,9 @@ const settle = async (): Promise<void> => {
   })
 }
 
-const mount = async ({ pollStatuses = [] }: { pollStatuses?: unknown[] } = {}) => {
+const mount = async ({ pollStatuses = [], startGate }: {
+  pollStatuses?: unknown[]; startGate?: Promise<void>
+} = {}) => {
   const restoreDom = installDom()
   const previousFetch = globalThis.fetch
   const calls: string[] = []
@@ -89,6 +101,7 @@ const mount = async ({ pollStatuses = [] }: { pollStatuses?: unknown[] } = {}) =
     const path = typeof input === 'string' ? input : (input as Request).url
     calls.push(`${init?.method ?? 'GET'} ${path}`)
     if (path === '/api/v1/inference/model-subscriptions/device/start') {
+      if (startGate) await startGate
       return jsonResponse({
         expiresAt: '2026-09-05T12:15:00.000Z',
         // The dialog floors this at 2s, whatever the provider asks for.
@@ -145,6 +158,7 @@ const mount = async ({ pollStatuses = [] }: { pollStatuses?: unknown[] } = {}) =
       await settle()
     },
     countOf: (call: string) => calls.filter((entry) => entry === call).length,
+    close: async () => { await act(async () => root.render(null)) },
     dispose: async () => {
       await act(async () => root.unmount())
       container.remove()
@@ -235,4 +249,21 @@ test('polling carries the flow to the confirmation step, which links without can
   }
   // A confirmed link is not an abandoned one.
   assert.equal(view.countOf('POST /api/v1/inference/model-subscriptions/device/cancel'), 0)
+})
+
+test('closing during sign-in startup releases the late flow without polling it', async () => {
+  let release!: () => void
+  const startGate = new Promise<void>(resolve => { release = resolve })
+  const view = await mount({ startGate })
+  try {
+    assert.equal(view.countOf('POST /api/v1/inference/model-subscriptions/device/start'), 1)
+    await view.close()
+    release()
+    await settle()
+    assert.equal(view.countOf('POST /api/v1/inference/model-subscriptions/device/cancel'), 1)
+    assert.equal(view.countOf('POST /api/v1/inference/model-subscriptions/device/poll'), 0)
+  } finally {
+    release()
+    await view.dispose()
+  }
 })

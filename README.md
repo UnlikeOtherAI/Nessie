@@ -14,13 +14,42 @@
 </p>
 
 <p align="center">
-  <a href="https://nessie.works/login">Open Nessie</a> &middot;
+  <a href="https://nessie.works/login">Nessie Cloud</a> &middot;
   <a href="https://nessie.works">Website</a> &middot;
-  <a href="docs/deployment.md">Self-host</a> &middot;
-  <a href="https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/releases">Downloads</a>
+  <a href="docs/self-hosting.md">Self-host</a> &middot;
+  <a href="https://nessie.works/download">Downloads</a>
 </p>
 
 ---
+
+## Choose where to run Nessie
+
+Use [Nessie Cloud](https://nessie.works/#pricing) for managed hosting, or
+[self-host the complete platform](docs/self-hosting.md) with every feature,
+unlimited users and unlimited agents. You cover your infrastructure and any
+services you connect.
+
+**Self-hosting is free for personal use and for organisations with consolidated
+worldwide annual turnover up to and including €10 million.** Above that
+threshold, organisations need a [paid annual commercial licence](mailto:hello@nessie.works?subject=Nessie%20commercial%20licence).
+
+### Start on one machine
+
+Use Linux or macOS with Git, Bash, curl, Node.js 24, pnpm 10.22.0 and
+a running Docker engine with Compose v2. The [setup guide](docs/self-hosting.md)
+covers ports, storage and optional services. No GitHub credentials are needed.
+
+```sh
+git clone --recurse-submodules https://github.com/UnlikeOtherAI/Nessie.git Nessie
+cd Nessie
+bash scripts/self-host.sh
+```
+
+Once Nessie is ready, follow the private setup link in
+`~/.nessie/self-host/api.log` to create the first owner. Open
+[localhost:5455](http://localhost:5455) on the same machine. Keep this
+local installation off the public internet. See the [setup guide](docs/self-hosting.md)
+for configuration, restart and server deployment requirements.
 
 ## Meet Nessie
 
@@ -43,7 +72,7 @@ Then create **your own specialists**: a development coordinator, sales researche
 
 For bigger jobs, agents can delegate to specialists and temporary helpers, collect their results, and carry the work forward. You can see who is working on what and step in when needed.
 
-[Explore agent teams →](docs/standards/specialist-teams.md)
+[Explore agent teams →](https://nessie.works/docs/agents#specialists)
 
 ## Turn conversations into progress
 
@@ -57,7 +86,7 @@ Connect a **Mac, Windows PC, or Linux machine anywhere with internet access** an
 
 Work with **Codex, Claude Code, and other development tools** through interactive sessions. Assign work, follow progress, send a correction, and review the result — using the tools and accounts on your connected machine.
 
-[Connect a computer →](docs/running-the-apps/executor-cli.md) · [Interactive sessions →](docs/executor-protocol/host-coding-sessions.md)
+[Connect a computer →](https://nessie.works/docs/executor-setup) · [Interactive sessions →](https://nessie.works/docs/development)
 
 ## Keep your clients in the conversation
 
@@ -65,7 +94,7 @@ Work with **Codex, Claude Code, and other development tools** through interactiv
 
 Connect **DeepCRM or HubSpot** to keep customer context close to the conversation. Spend less time reconstructing who a customer is and more time helping them.
 
-The Clients inbox, shared-mail controls, and CRM connection are available today. More messaging channels and automated customer replies are on the way. [See what's available →](docs/plans/2026-09-28-comms/implementation.md)
+The Clients inbox, shared-mail controls, and CRM connection are available today. More messaging channels and automated customer replies are on the way. [See what's available →](https://nessie.works/docs/clients)
 
 ## Make your knowledge useful
 
@@ -79,8 +108,6 @@ Connect apps and **MCP tools** to extend what agents can do. Enable **DeepWater*
 
 Choose which conversations, documents, tools, and computers your agents can reach. Review approvals in context, inspect their activity, stop a running task, and manage usage and budgets.
 
-Use **hosted Nessie** or **self-host on your own infrastructure**. Start with one assistant and a useful piece of work; grow from there.
-
 ## Start with something you want done
 
 1. **[Open Nessie](https://nessie.works/login)** and meet your Personal Assistant.
@@ -90,6 +117,11 @@ Use **hosted Nessie** or **self-host on your own infrastructure**. Start with on
 
 ---
 
-[Self-hosting](docs/deployment.md) · [Desktop and mobile](docs/running-the-apps/overview.md) · [Mobile UI screenshot catalogue](docs/design-system/mobile-ui/index.html) ([guide](docs/design-system/mobile-ui/README.md)) · [Development guide](AGENTS.md) · [Architecture](docs/architecture.md)
+[Self-hosting](docs/self-hosting.md) · [Desktop and mobile](https://nessie.works/download) · [Documentation](https://nessie.works/docs) · [API](https://nessie.works/docs/api)
 
-Nessie is source-available under **[FSL-1.1-ALv2](LICENSE)**. See the [licensing guide](docs/licensing.md) for details.
+## Licence
+
+Nessie is source-available under the [Nessie Source License 1.0 (NSL-1.0-ALv2)](LICENSE).
+Offering a competing commercial product or service is prohibited, including
+for paid licensees. Each version automatically becomes available under
+Apache 2.0 two years after first publication. See the [licensing guide](docs/licensing.md).

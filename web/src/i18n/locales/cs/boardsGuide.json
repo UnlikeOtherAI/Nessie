@@ -93,8 +93,14 @@
       "Zvolte <strong>Vytvořit úkol</strong>. Úkol se objeví v prvním sloupci nástěnky."
     ],
     "after": [
-      "Na iPhonu nebo iPadu vložte snímek obrazovky do popisu nebo vyberte fotku z knihovny.",
       "Pokud dialog zavřete dřív, než úkol vytvoříte, váš koncept se uchová pro příště."
+    ]
+  },
+  "ticketNumbers": {
+    "title": "Čísla úkolů",
+    "text": [
+      "Každý úkol má ve svém projektu číslo, které stojí za zkratkou projektu: <strong>ERP-42</strong> je úkol 42 v projektu ERP. Každé hledání úkolů ho najde podle celého klíče, samotného čísla i části názvu.",
+      "Zkratku vybere Nessie. Změníte ji v <strong>Nastavení</strong> projektu → <strong>Obecné</strong> → <strong>Zkratka</strong>. Má 2 až 10 písmen nebo číslic a žádné dva projekty v týmu nemají stejnou. Změní se zobrazené klíče; čísla úkolů a odkazy zůstanou stejné."
     ]
   },
   "assign": {
@@ -118,7 +124,7 @@
     ],
     "items": [
       "<strong>Komentáře</strong>: pište do pole dole a zvolte <strong>Odeslat</strong>. <strong>Připojit</strong> přidá soubor, buď jako dokument, nebo jako přílohu. Své vlastní komentáře můžete upravit nebo smazat v jejich nabídce.",
-      "<strong>Přílohy</strong>: <strong>Nahrát soubor</strong>, nebo přetáhněte soubory do seznamu. Odebrání souboru ho označí jako odstraněný s vaším jménem a volitelným důvodem; lze ho stále stáhnout.",
+      "<strong>Přílohy</strong>: <strong>Nahrát soubor</strong>, nebo přetáhněte soubory do seznamu. Odebrání souboru ho označí jako odstraněný s vaším jménem a volitelným důvodem; lze ho stále stáhnout. Výběrem souboru zobrazíte náhled; zvuk a video se v něm přehrají.",
       "<strong>Dokumenty</strong>: propojte dokument nebo složku z Dokumentů projektu, nahrajte soubor, nebo založte <strong>Novou poznámku</strong> či <strong>Nový spreadsheet</strong>, který patří k úkolu. Kliknutím na propojený dokument ho otevřete v Dokumentech, kde lze soubor stáhnout. Každý propojený dokument pak tento úkol uvádí pod <strong>Propojené úkoly</strong>.",
       "<strong>Štítky</strong>: vyberte existující, nebo napište nový název a vytvořte ho. <strong>Spravovat štítky…</strong> otevře nastavení štítků nástěnky.",
       "<strong>Aktivita</strong>: třetí karta úkolu uvádí od nejnovější, co se na něm změnilo a kdo to změnil, dokud úkol existuje. Pokud změna zmiňuje něco, co už nemůžete otevřít, seznam se tam zastaví a řekne to."
@@ -177,6 +183,20 @@
       "Chcete-li úkol zařadit do epicu, zvolte <strong>Epic</strong> v úkolu, nebo přetáhněte jeho kartu na kartu epicu.",
       "Epic zobrazuje <strong>Úkoly v tomto epicu</strong> a kolik z nich je hotovo. <strong>Přidat úkol</strong> v něm vytvoří nový; <strong>Přidat existující…</strong> přidá úkol, který už je na nástěnce.",
       "Epic nemůže být uvnitř jiného epicu."
+    ]
+  },
+  "dependencies": {
+    "title": "Závislosti",
+    "text": [
+      "Závislost říká, že úkol čeká na jiný úkol. Úkol může záviset na několika dalších a několik jich může záviset na něm, i napříč projekty vašeho týmu."
+    ],
+    "steps": [
+      "Otevřete úkol a najděte <strong>Závisí na</strong>.",
+      "Zvolte <strong>Přidat závislost</strong>, hledejte podle názvu nebo čísla a vyberte úkol. Zopakujte pro každý další.",
+      "Chcete-li závislost zrušit, zvolte vedle ní <strong>Odebrat</strong> (na telefonu křížek)."
+    ],
+    "after": [
+      "<strong>Čekají na tento úkol</strong> vypisuje úkoly, které na tomto závisí, a karta na nástěnce ukazuje, na kolik nedokončených úkolů čeká. Závislost, která by vytvořila kruh, Nessie odmítne a řekne proč. Závislost informuje lidi a agenty; nikomu nebrání úkol přesunout."
     ]
   },
   "labels": {

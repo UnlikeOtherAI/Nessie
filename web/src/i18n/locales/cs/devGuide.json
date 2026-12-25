@@ -8,9 +8,9 @@
     "items": [
       "V sekci Vývoj otevřete Práci a vyberte Pracovní postupy. Začněte šablonou nebo prázdným plátnem. Klepnutím upravte krok. Uložte koncept a publikujte verzi. Plán tiketu upravíte v jeho závislostech.",
       "V hlavním postranním panelu otevřete <strong>Vývoj</strong> pod položkou <strong>Projekty</strong>. Otevře se na stránce <strong>Práce</strong>.",
-      "Nabídka sekce Vývoj má tři stránky, <strong>Práce</strong>, <strong>Stroje</strong> a <strong>Neúspěšné kontroly CI</strong>, a potom <strong>Čeká na vás</strong> a <strong>Tikety v práci</strong> s jedním řádkem na tiket. Za nimi jsou programovací relace na vašich počítačích.",
+      "Nabídka sekce Vývoj má tři stránky, <strong>Práce</strong>, <strong>Stroje</strong> a <strong>Neúspěšné kontroly CI</strong>, a potom <strong>Čeká na vás</strong> a <strong>Tikety v práci</strong> s jedním řádkem na tiket. Vaše relace T3 Code najdete za nimi pod položkou <strong>Relace T3</strong>; stisknutím ji seznam otevřete nebo zavřete.",
       "Na telefonu se Vývoj otevře na své nabídce. Vyberte v ní <strong>Práce</strong> nebo tiket.",
-      "Stránka stroje se otevře z jeho řádku na stránce <strong>Stroje</strong>. Má karty <strong>Sledování</strong>, <strong>Relace počítačů</strong> a <strong>Dostupnost</strong> a nahoře tlačítko <strong>Pozastavit všechnu práci</strong>."
+      "Stránka stroje se otevře z jeho řádku na stránce <strong>Stroje</strong>. Má karty <strong>Sledování</strong>, <strong>Relace počítačů</strong> a <strong>Dostupnost</strong> a nahoře tlačítko <strong>Pozastavit všechnu práci</strong>. <strong>Sledování</strong> ukazuje v grafu vytížení procesoru a grafiky za posledních 60 sekund; v aplikacích pro telefon a tablet se grafu dotkněte a přečtete si hodnotu v daném okamžiku."
     ]
   },
   "before": {
@@ -29,10 +29,10 @@
       "<strong>Každý vývojář si ho sám nainstaluje a přihlásí se.</strong> Nessie T3 Code neinstaluje, žádnou jeho část neobsahuje a nenahrazuje ho.",
       "<strong>Nessie se k němu připojuje zvenčí jako aplikace</strong>, a to jen když se tak vývojář rozhodne. Vývojář připojení schvaluje v T3 Code a může ho tam zrušit.",
       "<strong>Vlákno, které Nessie spustí pro tiket, je obyčejné vlákno T3 Code.</strong> Objeví se ve vlastních aplikacích T3 Code vedle ostatních vláken vývojáře.",
-      "V části Dev otevřete místní relaci T3 Code. Můžete si přečíst starší zprávy, poslat pokyny nebo zastavit běh bez dalšího přihlášení.",
+      "V části Dev otevřete místní relaci T3 Code. Můžete si přečíst starší zprávy, poslat pokyny nebo zastavit běh bez dalšího přihlášení. Když v relaci T3 Code posouváte konverzaci nahoru, starší zprávy se načítají automaticky.",
       "<strong>Nessie čte jen vlákna, která sama spustila pro tikety.</strong> Ostatní vlákna vývojáře v T3 Code se v Nessie nikdy nevypisují ani nečtou. Na kartě úkolu uvidíte pracovní větev a model použitý při posledním spuštění. Po výpadku spojení pokračujte ve stejné relaci. Po každém odeslání změn je potřeba nová kontrola. Vlastník počítače schvaluje každý požadavek na nastavení zvlášť. V sekci Dev lze vlákna úkolů pouze číst."
     ],
-    "native": "Programovací relace, které spouští sama aplikace Nessie Computer, fungují jako dřív: jsou ve stejných seznamech a jejich vlastník na ně odpovídá na jejich stránce v sekci Vývoj."
+    "native": "Sekce Vývoj vypisuje relace T3 Code. Programovací relace, které spouští sama aplikace Nessie Computer, fungují jako dřív: otevřete je z jejich tiketu nebo z konverzace, ve které začaly."
   },
   "work": {
     "title": "Zjistěte, které tikety se vyvíjejí",
@@ -43,7 +43,7 @@
       "Podívejte se na <strong>Čeká na vás</strong> v nabídce nebo na fázi <strong>Čeká na vás</strong> v seznamu. Tyto tikety čekají na odpověď, kterou můžete dát jen vy.",
       "Otevřete řádek a uvidíte vývoj daného tiketu."
     ],
-    "allSessions": "Pod seznamem ukazuje část <strong>Všechny programovací relace</strong> každou programovací relaci na počítačích, na které dosáhnete, včetně těch spuštěných bez tiketu.",
+    "allSessions": "Pod seznamem ukazuje část <strong>Relace T3</strong> vaše relace T3 Code ze všech počítačů, které je zobrazují, s počítačem, odznakem projektu, barvou stavu, počtem PR a ikonou modelu u každého řádku. Když je počítač offline, zůstává tady jeho poslední seznam.",
     "figure": {
       "alt": "Stránka Práce v sekci Vývoj: seznam tiketů s jejich fází, agentem a relacemi, které na nich pracují, a pull requestem. Dva tikety nahoře jsou označené Čeká na vás.",
       "caption": "Práce vypisuje vyvíjené tikety. Ty, které čekají na vás, jsou první."
@@ -55,8 +55,9 @@
       "Otevřete tiket ze stránky <strong>Práce</strong> nebo z nabídky sekce Vývoj.",
       "Pokud na vás některá relace čeká, říká to upozornění nahoře. U relace T3 Code stiskněte <strong>Odpovědět v T3 Code</strong> a odpovězte tam. U relace Nessie Computer stiskněte <strong>Odpovědět</strong> a odpovězte na její stránce v sekci Vývoj.",
       "V části <strong>Kdo na něm pracuje</strong> je každý řádek jedna programovací relace: <strong>Hlavní relace</strong>, <strong>Kontrolní relace</strong> nebo <strong>Pomocná relace</strong>, se svým stavem, strojem a modelem.",
-      "Otevřete relaci T3 Code a přečtěte si, co udělala: vaše pokyny, zprávy agenta a každý spuštěný nástroj, výsledek ukáže <strong>Zobrazit výstup</strong>. Starší kroky zobrazíte tlačítkem <strong>Zobrazit starší záznamy</strong>.",
+      "Otevřete relaci T3 Code a přečtěte si, co udělala: vaše pokyny, zprávy agenta a každý spuštěný nástroj, výsledek ukáže <strong>Zobrazit výstup</strong>. Když v relaci T3 Code posouváte konverzaci nahoru, starší zprávy se načítají automaticky.",
       "Chcete-li relaci odpovědět nebo změnit její směr, stiskněte <strong>Otevřít v T3 Code</strong>.",
+      "<strong>Spotřebované tokeny</strong> ukazují, kolik toho každý model přečetl a napsal v relacích T3 Code pro tento tiket a kolik běhů selhalo nebo se restartovalo. „Nejméně“ znamená, že část spotřeby nebyla nahlášena. Údaje vyžadují aktuální Nessie Computer na stroji, kde běží T3 Code.",
       "Část <strong>Co se stalo</strong> dole vypisuje události tiketu od nejnovější. Tlačítka <strong>Otevřít tiket</strong> a <strong>Otevřít pracovní konverzaci</strong> nahoře vás přenesou na tiket na jeho nástěnce a do konverzace agenta o něm."
     ],
     "readOnly": "Stránka relace v sekci Vývoj je záznam. Nic, co tam uděláte, se k relaci nedostane; odpovídáte jí v T3 Code.",
@@ -109,7 +110,7 @@
     "steps": [
       "V části <strong>Co tento stroj je</strong> zvolte <strong>Osobní počítač</strong> (práce vlastníka má přednost), nebo <strong>Týmový stroj</strong> (vyhrazený pro práci týmu; tikety jdou nejdřív sem).",
       "V části <strong>Programovací relace</strong> zapíná a vypíná práci na tiketech volba <strong>Agenti tady smějí pracovat na tiketech</strong>.",
-      "V části <strong>Kdy</strong> zvolte <strong>Kdykoli</strong>, <strong>Jen v těchto hodinách</strong> nebo <strong>Mimo tyto hodiny</strong>, pak zaškrtněte dny a nastavte časy každého dne a <strong>Časové pásmo</strong>. Chcete-li pracovní počítač využívat v noci a o víkendech, zvolte <strong>Mimo tyto hodiny</strong> a zadejte svou pracovní dobu.",
+      "V části <strong>Kdy</strong> zvolte <strong>Kdykoli</strong>, <strong>Jen v těchto hodinách</strong> nebo <strong>Mimo tyto hodiny</strong>, pak zaškrtněte dny a nastavte časy každého dne a <strong>Časové pásmo</strong>. Chcete-li pracovní počítač využívat v noci a o víkendech, zvolte <strong>Mimo tyto hodiny</strong> a zadejte svou pracovní dobu. Na Androidu vyhledejte časové pásmo podle města.",
       "V části <strong>Kolik najednou</strong> nastavte <strong>Relace najednou</strong>: nejvyšší počet programovacích relací, které smějí na stroji běžet současně, včetně pomocných.",
       "U osobního počítače zapněte <strong>Půjčit týmu</strong>, aby na něm během výše uvedených hodin mohly běžet týmové tikety.",
       "V části <strong>Buildy</strong> rozhoduje volba <strong>Na tomto stroji smějí běžet buildy</strong> spolu s vlastními hodinami o tom, zda tam smějí běžet buildy a testy týmu."
@@ -153,17 +154,17 @@
     "agentPicks": "Víc agent nepotřebuje. Vidí, na kterých počítačích váš T3 Code běží a jaké v něm jsou projekty, a projekt pro každý tiket si vybírá sám; projekt ani adresu mu nezadáváte."
   },
   "apps": {
-    "title": "Vývoj v aplikacích pro iPhone a iPad",
-    "intro": "V aplikacích pro iPhone a iPad otevřete kartu <strong>Více</strong> a zvolte <strong>Vývoj</strong>. Otevře se na své nabídce (<strong>Práce</strong>, <strong>Stroje</strong> a <strong>Neúspěšné kontroly CI</strong>, potom tikety, které čekají na vás, a tikety v práci) a stažením dolů na kterékoli obrazovce ji načtete znovu.",
+    "title": "Dev v aplikacích pro telefony",
+    "intro": "V aplikacích pro telefony otevřete <strong>Více</strong> a zvolte <strong>Vývoj</strong>. Otevře se na své nabídce (<strong>Práce</strong>, <strong>Stroje</strong> a <strong>Neúspěšné kontroly CI</strong>, potom tikety, které čekají na vás, a tikety v práci) a stažením dolů na kterékoli obrazovce ji načtete znovu.",
     "items": [
       "<strong>Práce</strong>: přepínejte mezi <strong>Probíhající</strong> a <strong>Dokončené</strong> a otevřete tiket.",
       "Tiket: přečtěte si jeho fázi, jeho programovací relace a <strong>Co se stalo</strong> a pod <strong>Kde poběží</strong> zvolte platformu nebo stroj. Když relace čeká na vás, stiskněte <strong>Odpovědět v T3 Code</strong>.",
       "Záznam relace: přečtěte si, co udělala relace T3 Code. Chcete-li odpovědět, stiskněte <strong>Otevřít v T3 Code</strong>.",
       "<strong>Stroje</strong>: přečtěte si <strong>Kapacita</strong> týmových strojů, vašich počítačů a počítačů sdílených s vámi a prohlédněte si připojení T3 Code.",
-      "Stroj: v <strong>Dostupnost</strong> nastavte, čím stroj je, hodiny pro programovací relace a buildy, <strong>Relace najednou</strong> a <strong>Půjčit týmu</strong>, nebo stiskněte <strong>Pozastavit všechnu práci</strong> či <strong>Obnovit práci</strong>. Každá volba se uloží, jakmile ji provedete. Hodiny používají časové pásmo zobrazené pod dny."
+      "Stroj: v <strong>Dostupnost</strong> nastavte, čím stroj je, hodiny pro programovací relace a buildy, <strong>Relace najednou</strong> a <strong>Půjčit týmu</strong>, nebo stiskněte <strong>Pozastavit všechnu práci</strong> či <strong>Obnovit práci</strong>. Každá volba se uloží, jakmile ji provedete. Hodiny používají časové pásmo zobrazené pod dny.",
+      "Relace programování: pošlete zprávu nebo ji zastavte, pokud to její připojení umožňuje. Obrazovku terminálu lze číst, ale nelze do ní psát."
     ],
-    "pages": "Karty <strong>Sledování</strong> a <strong>Relace</strong> stroje, <strong>Živá zátěž</strong> na stránce <strong>Stroje</strong>, <strong>Neúspěšné kontroly CI</strong> a relace, kterou Nessie Computer spouští sám, se v aplikaci otevřou jako stejné stránky, jaké ukazuje prohlížeč. Zpět vás vrátí tam, kde jste byli. Telefon držený na šířku zobrazí celý Vývoj jako stránky. Tikety, stroje i to, kdo je smí měnit, jsou stejné jako v prohlížeči.",
-    "android": "Na Androidu otevřete Další a vyberte Dev. Můžete prohlížet tikety, číst záznamy relací a měnit dostupnost počítače. Z nabídky Dev otevřete úkol nebo programovací relaci. Jako první uvidíte úkoly, které čekají na vaši odpověď."
+    "pages": "Na webu, iOS i Androidu uvidíte při obnovování připojení v části Vývoj relace a zprávy uložené na tomto zařízení. Po ověření přístupu můžete opět posílat zprávy. V iOS a Androidu otevřete Builderellu pro zobrazení protokolů sestavení nebo DeepTest pro sledování stávajících tiketů."
   },
   "words": {
     "title": "Co slova znamenají",
@@ -272,7 +273,7 @@
   },
   "organize": {
     "title": "Uspořádání relací T3 Code",
-    "text": "V části Dev → Práce → Všechny relace programování otevřete nabídku ⋯. Relaci můžete připnout, odložit, uzavřít nebo archivovat. Skupiny spojují relace z více počítačů. Relaci můžete obnovit z archivu. Nabídku najdete i v relaci, úkolu a jeho protokolu. Hlavní relace zůstává otevřená, dokud je úkol rozpracovaný nebo v kontrole.",
+    "text": "V části Dev → Práce → Relace T3 otevřete nabídku ⋯. Relaci můžete připnout, odložit, uzavřít nebo archivovat. Skupiny spojují relace z více počítačů. Relaci můžete obnovit z archivu. Nabídku najdete i v relaci, úkolu a jeho protokolu. Hlavní relace zůstává otevřená, dokud je úkol rozpracovaný nebo v kontrole.",
     "availability": "V nabídce úkolu a protokolu můžete relaci uzavřít, znovu otevřít, seskupit, archivovat nebo obnovit. Skupiny vláken zapnete v T3 Code v Nastavení → Labs."
   },
   "deepTest": {

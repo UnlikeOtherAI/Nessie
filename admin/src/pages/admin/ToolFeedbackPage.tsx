@@ -1,18 +1,11 @@
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useTranslation } from 'react-i18next'
-import { useLocation, useParams, useSearchParams } from 'react-router-dom'
-import { SystemToolFeedbackQuerySchema } from '@nessie/schemas'
+import { useParams } from 'react-router-dom'
+import { TOOL_FEEDBACK_PATH as PATH, useFeedbackReports } from '../../components/features/tool-feedback/useFeedbackReports'
 import { ToolFeedbackDetailView, ToolFeedbackView, feedbackWordKeys,
-  type FeedbackFilters, type FeedbackWords } from '../../components/features/tool-feedback/ToolFeedbackView'
+  type FeedbackWords } from '../../components/features/tool-feedback/ToolFeedbackView'
 import { useIsSuperAdmin } from '../../components/shared/SuperAdminGate'
-import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
-
-import { useToolFeedbackList, useToolFeedbackDetail } from '../../facades/system-tool-feedback/hooks'
-import { usePageSizePreference } from '../../facades/pagination/usePageSizePreference'
-import { validPageSize } from '../../facades/pagination/page-size-preference'
-
-const PATH = '/admin/advanced/tool-feedback'
 
 /** Installation operations: generic procedure reports, accessible only to actual superusers. */
 export const ToolFeedbackPage = () => {
@@ -21,33 +14,8 @@ export const ToolFeedbackPage = () => {
   const permitted = useIsSuperAdmin()
   const navigate = useOpenRoute()
   const navigation = usePhoneNavigation()
-  const location = useLocation()
   const { reportId } = useParams<{ reportId: string }>()
-  const [params, setParams] = useSearchParams()
-  const parsed = SystemToolFeedbackQuerySchema.safeParse(Object.fromEntries(params))
-  const [preferredLimit, saveLimit] = usePageSizePreference('system-tool-feedback')
-  const query = { ...(parsed.success ? parsed.data : SystemToolFeedbackQuerySchema.parse({})),
-    limit: validPageSize(params.get('limit')) ?? preferredLimit }
-  const filters: FeedbackFilters = { query: query.query ?? '', tool: query.tool ?? '', status: query.status,
-    sort: query.sort, page: query.page, limit: query.limit }
-  const search = useDebouncedValue(query.query, 300)
-  const tool = useDebouncedValue(query.tool, 300)
-  const settled = search === query.query && tool === query.tool
-  const requestQuery = { ...query, query: search, tool }
-  const list = useToolFeedbackList(requestQuery, !reportId && settled)
-  const detail = useToolFeedbackDetail(reportId ?? query.similarTo)
-  const change = (next: Partial<FeedbackFilters>) => {
-    if (next.limit !== undefined) saveLimit(next.limit)
-    setParams((current) => {
-      const updated = new URLSearchParams(current)
-      for (const [key, value] of Object.entries(next)) {
-        if (value === '') updated.delete(key)
-        else updated.set(key, String(value))
-      }
-      if (next.query !== undefined && !query.similarTo) updated.set('sort', next.query ? 'similarity' : 'newest')
-      return updated
-    }, { replace: true, state: location.state })
-  }
+  const { filters, change, list, detail, query, location } = useFeedbackReports(reportId)
   if (reportId) return <ToolFeedbackDetailView words={words} report={permitted ? detail.data : undefined}
     permitted={permitted} loading={detail.isPending} error={detail.isError}
     onBack={() => {

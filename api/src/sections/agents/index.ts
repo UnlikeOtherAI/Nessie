@@ -3,6 +3,7 @@ import { registerAgentCommunicationRoutes } from '../../routes/agent-communicati
 import { registerAgentConversationSuggestionRoutes } from '../../routes/agent-conversation-suggestions.js'
 import { registerAgentConversationMoveRoutes } from '../../routes/agent-conversation-move.js'
 import { registerAgentConversationRoutes } from '../../routes/agent-conversations.js'
+import { registerAgentMemberConversationRoutes } from '../../routes/agent-member-conversations.js'
 import { registerAgentMemoryRoutes } from '../../routes/agent-memories.js'
 import { registerAgentModelFundingRoutes } from '../../routes/agent-model-funding.js'
 import { registerAgentPortraitRoutes } from '../../routes/agent-portrait-routes.js'
@@ -47,6 +48,7 @@ export function registerSection(app: FastifyInstance, context: Context): void {
   registerAgentStorePublishRoutes(app, deps, agentStore)
   registerAgentStoreReviewRoutes(app, deps, agentStore)
   registerRecruitRoutes(app, deps)
+  registerAgentMemberConversationRoutes(app, deps)
   registerAgentTemplateRoutes(app, deps, agentStore)
   registerAgentPortraitRoutes(app, deps)
   registerOutcomeJobRoutes(app, deps)

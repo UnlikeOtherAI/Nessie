@@ -33,10 +33,45 @@
       "Uuel projektil on üks tahvel, <strong>Põhitahvel</strong>, veergudega Teha, Töös, Ülevaatus ja Valmis ning pileti tüüpidega Bug, Feature ja Epic. Nimeta neid ümber või muuda mõnda neist; vaata <boards>Tahvlid ja piletid</boards>."
     ]
   },
+  "kickoff": {
+    "title": "Planeeri uus projekt funktsiooniga Küsitle mind",
+    "text": [
+      "Projekti on lihtsam ehitada, kui keegi küsib kõigepealt rasked küsimused. Sinu CTO-agent või mõni muu projekte juhtiv agent võib sinuga intervjuu teha ja vastused dokumentidena üles kirjutada."
+    ],
+    "steps": [
+      "Ava uus projekt. <strong>Ülevaade</strong> näitab kaarti <strong>Planeeri see projekt</strong>.",
+      "Vali <strong>Küsitle mind</strong>. Projekti kanalis avaneb vestlus ja agent küsib, kui kaugele soovid minna: toode ja arhitektuur või ainult toode.",
+      "Vasta kaartidele. Igal kaardil on mõni küsimus koos soovitatud vastustega ja selgitusega, mida iga vastus tähendaks. Vali üks, kirjuta oma või ütle, et veel ei tea.",
+      "Loe agendi kirjutatud dokumente projekti <strong>Dokumendid</strong>-osas: <code>project-brief.md</code>, <code>decisions.md</code> ja kui rääkisite arhitektuurist, siis <code>architecture.md</code>. Need on mustandid, kuni keegi need avaldab."
+    ],
+    "after": [
+      "Agent loeb kõigepealt läbi, mis projektis juba on, ega küsi seda uuesti. Küsimused võivad puudutada seda, kellele projekt on (ainult sinu, sinu ettevõtte või teiste ettevõtete jaoks), platvorme (veeb, natiivrakendused, Flutter või React Native), kui mitu inimest seda kasutab, keeli, andmeid ja privaatsust, sisselogimist, raha ja tähtaegu.",
+      "Kaart kaob, kui projektil on kokkuvõte. <strong>Pole vajalik</strong> eemaldab selle kõigilt, ja saad selle tagasi tuua jaotisest <strong>Seaded</strong> → <strong>Üldine</strong>. Võid agendilt paluda ka igal ajal ühes projekti kanalis: „Küsitle mind selle projekti kohta.“",
+      "Kaart on nähtav ainult siis, kui projekte juhtiv agent saab töötada ühes projekti avalikus kanalis. 30 päeva vanust projekti, millel on juba pileteid, see ei näita."
+    ]
+  },
   "overview": {
     "title": "Ülevaade",
     "text": [
       "<strong>Overview</strong> on projekti avaleht. Selle paanid avavad <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> ja <strong>Settings</strong>."
+    ]
+  },
+  "stalled": {
+    "title": "Piletid, mis seisma jäid",
+    "text": [
+      "Nessie kontrollib iga Töös olevat piletit. Need, mis ei liigu, on loetletud <strong>Ülevaates</strong> jaotises <strong>Vajab sinu tegevust</strong>, koos põhjuse ja ajaga, kui kaua see on kestnud:"
+    ],
+    "items": [
+      "<strong>Ootab inimese vastust</strong>: agent on esitanud küsimuse või vajab kinnitust.",
+      "<strong>Ootab teist piletit</strong>: pilet, millest see sõltub, pole valmis.",
+      "<strong>Ühendatud, kuid veel Töös</strong>: kood on ühendatud, aga piletit ei suletud.",
+      "<strong>Agent pole alustanud</strong> või <strong>Agent lõpetas selle töötamise</strong>: pilet kuulub agendile, kuid ükski töö ei käi.",
+      "<strong>Miski ei liiguta seda</strong>: agent töötab piletiga, kuid vähemalt tund aega pole midagi juhtunud ja midagi pole planeeritud.",
+      "<strong>Tegevust pole</strong>: keegi pole piletit kolme päeva jooksul puudutanud."
+    ],
+    "after": [
+      "Kui agendi enda pilet vaikib, äratab Nessie agendi, et seda vaadata. Agent jätkab siis, küsib kellegi käest või ütleb, millal ta uuesti vaatab.",
+      "Projekti juhtiv agent saab teada, mitu piletit on seiskunud, kui räägid sellega projekti kanalites. Küsi temalt „Millised piletid on kinni jäänud?“ ja ta loeb need läbi ning lahendab, mida suudab."
     ]
   },
   "people": {
@@ -64,6 +99,12 @@
     ],
     "after": [
       "Muuda seda jaotises <strong>Seaded</strong> → <strong>Üldine</strong> → <strong>Nähtavus</strong>. Leht ütleb, mida muudatus tähendab, kohe kui selle teed."
+    ]
+  },
+  "sharedTeams": {
+    "title": "Teise meeskonnaga jagatud projektid",
+    "text": [
+      "Kui projekti tahvel on jagatud teise meeskonnaga, ilmub selle meeskonna väike pilt projekti nime kõrvale loendites ja projekti ülaossa. Saadud tahvel näitab selle meeskonna pilti, kellelt see pärineb."
     ]
   },
   "agents": {
@@ -142,6 +183,10 @@
     "create": {
       "alt": "Dialoog Loo projekt nimevälja, nähtavuse valikuga Avalik ja nupuga Loo projekt.",
       "caption": "Projekti loomine."
+    },
+    "kickoff": {
+      "alt": "Uue projekti ülevaade kaardiga Planeeri see projekt ning nuppudega Küsitle mind ja Pole vajalik",
+      "caption": "Uus projekt pakub intervjuud oma ülevaates."
     },
     "people": {
       "alt": "Projekti inimeste seaded: kolm liiget oma e-posti aadresside ja eemaldusnupuga, ning allpool Lisa sellesse projekti koos nupuga Lisa.",

@@ -13,12 +13,32 @@ import java.util.UUID
 internal data class AgentAudioState(
     val live: Boolean = false, val held: Boolean = false, val muted: Boolean = false,
     val ending: Boolean = false, val caption: String = "",
-)
+    val startedAt: Long? = null, val speaking: Boolean = false,
+    val lines: List<CallLine> = emptyList(),
+) {
+    fun finishTurn() = copy(speaking = false, caption = "")
+}
+
+internal data class AgentCallTarget(val agent: String, val name: String, val thread: String)
+
+/** Why a call stopped, as the string key to show, for the sign-in it belonged to. */
+internal data class AgentCallFailure(val generation: String, val message: String, val target: AgentCallTarget?)
+
+private fun callFailure(error: Exception, wasLive: Boolean) = when {
+    error.outOfVoiceCredits() && wasLive -> VOICE_CREDITS_ENDED_TEXT
+    voiceRefusalText(error) != null -> requireNotNull(voiceRefusalText(error))
+    error is VoiceAudioFailure -> "No audio was captured. Check microphone permission and try again."
+    wasLive -> "The connection was lost and the call ended."
+    else -> "The call could not be started. Please try again."
+}
 
 internal class AgentCall(
     val generation: String, val name: String, val words: PageCopy, val api: VoiceApi,
 ) {
     val id = UUID.randomUUID().toString()
+    /** The agent and thread a failed call can be started again in. */
+    var target: AgentCallTarget? = null
+    @Volatile var endedForCredits = false
     val state = MutableStateFlow(AgentAudioState())
     val end = CompletableDeferred<Unit>()
     fun update(block: (AgentAudioState) -> AgentAudioState) = state.update(block)
@@ -31,10 +51,10 @@ internal class AgentCall(
 
 internal object AgentCalls {
     val current = MutableStateFlow<AgentCall?>(null)
-    val failure = MutableStateFlow<String?>(null)
+    val failure = MutableStateFlow<AgentCallFailure?>(null)
 
-    fun start(context: Context, call: AgentCall) {
-        if (!current.compareAndSet(null, call)) return
+    fun start(context: Context, call: AgentCall): Boolean {
+        if (!current.compareAndSet(null, call)) return false
         failure.value = null
         // Only a random call identifier crosses the Android IPC boundary.
         val intent = Intent(context, AgentCallService::class.java).putExtra("call", call.id)
@@ -45,11 +65,12 @@ internal object AgentCalls {
             current.compareAndSet(call, null)
             throw error
         }
+        return true
     }
 
     fun retire(generation: String? = null) {
         current.value?.takeIf { generation == null || it.generation == generation }?.stop()
-        failure.compareAndSet(generation ?: failure.value, null)
+        if (generation == null || failure.value?.generation == generation) failure.value = null
     }
 }
 
@@ -93,8 +114,17 @@ class AgentCallService : Service() {
                 try {
                     startForeground(3742, notification(call))
                     withContext(Dispatchers.IO) { if (!call.end.isCompleted) AgentLiveSession(applicationContext, call).run() }
+                    if (call.endedForCredits) {
+                        AgentCalls.failure.value =
+                            AgentCallFailure(call.generation, VOICE_CREDITS_ENDED_TEXT, call.target)
+                    }
                 } catch (cancelled: CancellationException) { throw cancelled }
-                catch (_: Exception) { if (!call.end.isCompleted) AgentCalls.failure.value = call.generation }
+                catch (error: Exception) {
+                    if (!call.end.isCompleted) {
+                        AgentCalls.failure.value = AgentCallFailure(
+                            call.generation, callFailure(error, call.state.value.startedAt != null), call.target)
+                    }
+                }
                 finally {
                     AgentCalls.current.compareAndSet(call, null)
                     running = null

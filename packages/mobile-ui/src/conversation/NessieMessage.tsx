@@ -7,8 +7,8 @@ import { NessieListRow } from '../lists/NessieListRow'
 import { NessieAvatarStack, NessieBadge, NessiePill } from '../marks/NessiePill'
 import type { NessieBarAction } from '../screens/NessieBars'
 import { NessiePressable, NessieText } from '../theme/primitives'
-import { useNessiePalette, useNessieStrings } from '../theme/theme'
-import { opacity, radius, size, space, typeScale } from '../theme/tokens.generated'
+import { useNessiePalette, useNessieStrings, useNessieType } from '../theme/theme'
+import { opacity, radius, size, space } from '../theme/tokens.generated'
 import { conversationRowProps } from './conversationRow'
 import type { NessieConversationRowProps } from './conversationRow'
 
@@ -243,7 +243,8 @@ export function NessieComposer(props: {
   const strings = useNessieStrings()
   const { leading, trailing, isBusy = false } = props
   const sendable = props.canSend ?? props.value.trim().length > 0
-  const maxHeight = typeScale.body.lineHeight * 6 + space.s16
+  const type = useNessieType()
+  const maxHeight = type.body.lineHeight * 6 + space.s16
   return (
     <View style={{ gap: space.s6 }}>
       {props.accessory}
@@ -276,7 +277,7 @@ export function NessieComposer(props: {
           cursorColor={palette.link}
           accessibilityLabel={props.placeholder}
           style={[
-            typeScale.body,
+            type.body,
             {
               flex: 1,
               minHeight: size.touchTarget,

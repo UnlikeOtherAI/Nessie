@@ -1,8 +1,7 @@
 {
   "name": "nessie-voice-call",
   "version": "0.1.0",
-  "description": "CallKit-backed Gemini Live calls with the Nessie Personal Assistant.",
-  "main": "index.ts",
+  "description": "CallKit-backed voice calls with an agent, used by the native screens.",
   "private": true,
   "license": "UNLICENSED",
   "author": "Nessie",

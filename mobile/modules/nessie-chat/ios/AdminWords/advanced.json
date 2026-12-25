@@ -1,0 +1,275 @@
+{
+  "cs": {
+    "agentSetup": {
+      "capability": {
+        "estimate": {
+          "replyCount_few": "{{formatted}} odpovědi",
+          "taskCount_few": "{{formatted}} delší úlohy"
+        }
+      }
+    },
+    "aiModels": {
+      "levels": {
+        "access": {
+          "stop": {
+            "agents_few": "Na úrovni {{level}} jsou {{count}} agenti. Od svého příštího běhu poběží na úrovni {{fallback}}."
+          }
+        }
+      },
+      "models": {
+        "count_few": "{{count}} modely",
+        "matching_few": "{{count}} odpovídající"
+      },
+      "residency": {
+        "confirm": {
+          "release": {
+            "teams_few": "{{count}} týmy se vrátí do míst, která si zvolily dřív."
+          },
+          "require": {
+            "levels_few": "{{count}} týmy zpřísnily úrovně a vrátí se k nastavení úrovní organizace.",
+            "teams_few": "{{count}} týmy běží jinde a přesunou se do místa {{residency}}."
+          }
+        }
+      }
+    },
+    "settings": {
+      "pairedAgents": {
+        "otherTeamsExcluded_few": "Vaše další {{count}} týmy nebudou zahrnuty, pokud nezapnete Všechny moje týmy."
+      }
+    }
+  },
+  "de": {
+    "agentSetup": {
+      "capability": {
+        "estimate": {
+          "replyCount_few": "{{formatted}} Antworten",
+          "taskCount_few": "{{formatted}} längere Aufgaben"
+        }
+      }
+    },
+    "aiModels": {
+      "levels": {
+        "access": {
+          "stop": {
+            "agents_few": "{{count}} Agenten sind auf {{level}}. Sie laufen ab ihrem nächsten Lauf auf {{fallback}}."
+          }
+        }
+      },
+      "models": {
+        "count_few": "{{count}} Modelle",
+        "matching_few": "{{count}} passend"
+      },
+      "residency": {
+        "confirm": {
+          "release": {
+            "teams_few": "{{count}} Teams kehren an den Ort zurück, den sie zuvor gewählt haben."
+          },
+          "require": {
+            "levels_few": "{{count}} Teams haben Stufen strenger gemacht und kehren zu den Stufeneinstellungen der Organisation zurück.",
+            "teams_few": "{{count}} Teams laufen woanders und wechseln zu {{residency}}."
+          }
+        }
+      }
+    },
+    "settings": {
+      "pairedAgents": {
+        "otherTeamsExcluded_few": "Ihre anderen {{count}} Teams werden nicht einbezogen, es sei denn, Sie aktivieren „Alle meine Teams“."
+      }
+    }
+  },
+  "en-GB": {
+    "agentSetup": {
+      "capability": {
+        "estimate": {
+          "replyCount_few": "{{formatted}} replies",
+          "taskCount_few": "{{formatted}} longer tasks"
+        }
+      }
+    },
+    "aiModels": {
+      "levels": {
+        "access": {
+          "stop": {
+            "agents_few": "{{count}} agents are on {{level}}. They will run on {{fallback}} from their next run."
+          }
+        }
+      },
+      "models": {
+        "count_few": "{{count}} models",
+        "matching_few": "{{count}} matching"
+      },
+      "residency": {
+        "confirm": {
+          "release": {
+            "teams_few": "{{count}} teams go back to the place they chose before."
+          },
+          "require": {
+            "levels_few": "{{count}} teams have made levels stricter and will go back to the organisation’s level settings.",
+            "teams_few": "{{count}} teams run somewhere else and will move to {{residency}}."
+          }
+        }
+      }
+    },
+    "settings": {
+      "pairedAgents": {
+        "otherTeamsExcluded_few": "Your other {{count}} teams aren’t included unless you turn on All my teams."
+      }
+    }
+  },
+  "en-US": {
+    "agentSetup": {
+      "capability": {
+        "estimate": {
+          "replyCount_few": "{{formatted}} replies",
+          "taskCount_few": "{{formatted}} longer tasks"
+        }
+      }
+    },
+    "aiModels": {
+      "levels": {
+        "access": {
+          "stop": {
+            "agents_few": "{{count}} agents are on {{level}}. They will run on {{fallback}} from their next run."
+          }
+        }
+      },
+      "models": {
+        "count_few": "{{count}} models",
+        "matching_few": "{{count}} matching"
+      },
+      "residency": {
+        "confirm": {
+          "release": {
+            "teams_few": "{{count}} teams go back to the place they chose before."
+          },
+          "require": {
+            "levels_few": "{{count}} teams have made levels stricter and will go back to the organization’s level settings.",
+            "teams_few": "{{count}} teams run somewhere else and will move to {{residency}}."
+          }
+        }
+      }
+    },
+    "settings": {
+      "pairedAgents": {
+        "otherTeamsExcluded_few": "Your other {{count}} teams aren’t included unless you turn on All my teams."
+      }
+    }
+  },
+  "es": {
+    "agentSetup": {
+      "capability": {
+        "estimate": {
+          "replyCount_few": "{{formatted}} respuestas",
+          "taskCount_few": "{{formatted}} tareas más largas"
+        }
+      }
+    },
+    "aiModels": {
+      "levels": {
+        "access": {
+          "stop": {
+            "agents_few": "{{count}} agentes están en {{level}}. Funcionarán con {{fallback}} desde su próxima ejecución."
+          }
+        }
+      },
+      "models": {
+        "count_few": "{{count}} modelos",
+        "matching_few": "{{count}} coincidentes"
+      },
+      "residency": {
+        "confirm": {
+          "release": {
+            "teams_few": "{{count}} equipos vuelven al lugar que eligieron antes."
+          },
+          "require": {
+            "levels_few": "{{count}} equipos han hecho los niveles más estrictos y volverán a la configuración de niveles de la organización.",
+            "teams_few": "{{count}} equipos funcionan en otro lugar y pasarán a {{residency}}."
+          }
+        }
+      }
+    },
+    "settings": {
+      "pairedAgents": {
+        "otherTeamsExcluded_few": "Tus otros {{count}} equipos no se incluirán a menos que actives Todos mis equipos."
+      }
+    }
+  },
+  "fr": {
+    "agentSetup": {
+      "capability": {
+        "estimate": {
+          "replyCount_few": "{{formatted}} réponses",
+          "taskCount_few": "{{formatted}} tâches plus longues"
+        }
+      }
+    },
+    "aiModels": {
+      "levels": {
+        "access": {
+          "stop": {
+            "agents_few": "{{count}} agents sont sur {{level}}. Ils fonctionneront sur {{fallback}} dès leur prochaine exécution."
+          }
+        }
+      },
+      "models": {
+        "count_few": "{{count}} modèles",
+        "matching_few": "{{count}} correspondants"
+      },
+      "residency": {
+        "confirm": {
+          "release": {
+            "teams_few": "{{count}} équipes reviennent au lieu qu’elles avaient choisi."
+          },
+          "require": {
+            "levels_few": "{{count}} équipes ont rendu des niveaux plus stricts et reviendront aux réglages de niveaux de l’organisation.",
+            "teams_few": "{{count}} équipes fonctionnent ailleurs et passeront à {{residency}}."
+          }
+        }
+      }
+    },
+    "settings": {
+      "pairedAgents": {
+        "otherTeamsExcluded_few": "Vos {{count}} autres équipes ne sont pas incluses tant que vous n’activez pas Toutes mes équipes."
+      }
+    }
+  },
+  "it": {
+    "agentSetup": {
+      "capability": {
+        "estimate": {
+          "replyCount_few": "{{formatted}} risposte",
+          "taskCount_few": "{{formatted}} attività più lunghe"
+        }
+      }
+    },
+    "aiModels": {
+      "levels": {
+        "access": {
+          "stop": {
+            "agents_few": "{{count}} agenti sono su {{level}}. Dalla prossima esecuzione funzioneranno con {{fallback}}."
+          }
+        }
+      },
+      "models": {
+        "count_few": "{{count}} modelli",
+        "matching_few": "{{count}} corrispondenti"
+      },
+      "residency": {
+        "confirm": {
+          "release": {
+            "teams_few": "{{count}} team tornano al luogo che avevano scelto prima."
+          },
+          "require": {
+            "levels_few": "{{count}} team hanno reso i livelli più restrittivi e torneranno alle impostazioni dei livelli dell’organizzazione.",
+            "teams_few": "{{count}} team funzionano altrove e passeranno a {{residency}}."
+          }
+        }
+      }
+    },
+    "settings": {
+      "pairedAgents": {
+        "otherTeamsExcluded_few": "I tuoi altri {{count}} team non sono inclusi a meno che tu non attivi Tutti i miei team."
+      }
+    }
+  }
+}

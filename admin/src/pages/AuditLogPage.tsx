@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLocation, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 
 
 import { AuditEventList } from '../components/features/audit/AuditEventList'
@@ -26,15 +26,14 @@ import { useAuthSession } from '../providers/AuthSessionProvider'
  * entry, a copy of what the filters match (Export), and Verify integrity,
  * which answers in a sentence.
  */
-export const AuditLogPage = ({ host }: { host?: SettingsTabHostProps }) => {
+export function useAuditPage() {
   const { t } = useTranslation('operations')
   // Still the page's own flag: every read below stays disabled for a
   // non-owner, exactly as before OrganizationAdminGate wrapped the render.
   const isOrganizationAdmin = useIsOrganizationAdmin()
   const { token } = useAuthSession()
-  const location = useLocation()
-  const [searchParams, setSearchParams] = useSearchParams()
-  const [outcome, setOutcome] = useTabParam('outcome', AUDIT_OUTCOME_FILTERS, 'all', {
+  const [searchParams] = useSearchParams()
+  const [outcome, setOutcome, , updateSearch] = useTabParam('outcome', AUDIT_OUTCOME_FILTERS, 'all', {
     clears: AUDIT_PAGE_PARAMS,
   })
   const filters = readAuditFilters(searchParams, outcome)
@@ -42,14 +41,20 @@ export const AuditLogPage = ({ host }: { host?: SettingsTabHostProps }) => {
   const rows = useAuditLog(params, isOrganizationAdmin)
 
   const [verifyRequested, setVerifyRequested] = useState(false)
-  const verification = useAuditVerification(verifyRequested)
+  const verification = useAuditVerification(isOrganizationAdmin && verifyRequested)
   const [exporting, setExporting] = useState(false)
   const [exportError, setExportError] = useState<string | null>(null)
 
   // Every filter is a replace that carries the entry's state, like a tab: a
   // narrower trail is what this screen shows, not somewhere new to go Back from.
+  // A second tap can arrive while the outcome change is still committing. Use
+  // the same pending parameters for all filters, including the date pickers.
   const rewrite = (update: (current: URLSearchParams) => URLSearchParams) =>
-    setSearchParams(update, { replace: true, state: location.state })
+    updateSearch(current => {
+      const next = update(current)
+      for (const key of new Set(current.keys())) current.delete(key)
+      for (const [key, value] of next) current.append(key, value)
+    })
 
   const verify = () => {
     if (verifyRequested) void verification.refetch()
@@ -68,6 +73,13 @@ export const AuditLogPage = ({ host }: { host?: SettingsTabHostProps }) => {
     }
   }
 
+  return { verifyRequested, t, isOrganizationAdmin, filters, rows, verification, exporting, exportError,
+    verify, exportTrail, rewrite, outcome, setOutcome }
+}
+
+export const AuditLogPage = ({ host }: { host?: SettingsTabHostProps }) => {
+  const { t, isOrganizationAdmin, filters, rows, verification, exporting, exportError, verify, exportTrail, rewrite,
+    outcome, setOutcome } = useAuditPage()
   return (
     <section className="settings-page flex h-full min-h-0 flex-col">
       {/* The header is always rendered: a refusal is a state of this screen,

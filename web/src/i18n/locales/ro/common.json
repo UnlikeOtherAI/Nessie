@@ -1,8 +1,16 @@
 {
   "meta": {
     "homeTitle": "Nessie — Dezvoltați-vă echipa cu angajați AI",
-    "homeDescription": "Nessie oferă echipei dvs. angajați AI care lucrează în același chat cu oamenii dvs. Găsesc clienți noi, construiesc software pe propriile computere, vă conduc marketingul prin browsere proprii și răspund clienților pe baza documentelor dvs. O alternativă europeană la Slack; clienții business o pot rula și pe propria infrastructură, cu sprijinul nostru. Instalați Nessie Computer pentru a vă conecta propriul computer.",
+    "homeDescription": "Lucrați cu echipa dvs. și cu agenți AI într-un singur loc. Folosiți Nessie Cloud sau găzduiți Nessie pe propria infrastructură.",
     "pageTitle": "{{title}} — Nessie"
+  },
+  "hosting": {
+    "title": "Găzduiți Nessie pe cont propriu",
+    "free": "Platforma completă poate fi găzduită gratuit pe cont propriu pentru uz personal și de organizațiile cu o cifră de afaceri anuală consolidată la nivel mondial de cel mult 10 milioane de euro.",
+    "included": "Toate funcțiile sunt incluse, cu utilizatori și agenți nelimitați. Dvs. suportați costurile infrastructurii și ale serviciilor pe care le folosiți.",
+    "commercial": "Peste 10 milioane de euro, aveți nevoie de o <licence>licență comercială anuală plătită</licence>.",
+    "terms": "Nu puteți oferi un produs sau serviciu comercial concurent. Fiecare versiune devine disponibilă sub Apache 2.0 după doi ani. <terms>Citiți licența</terms>.",
+    "install": "Ghid de instalare"
   },
   "nav": {
     "label": "Principal",
@@ -167,7 +175,8 @@
     "privacy": "Confidențialitate",
     "terms": "Termeni",
     "cookiePreferences": "Preferințele pentru cookie-uri",
-    "copyright": "© {{year}} UnlikeOtherAI."
+    "copyright": "© {{year}} UnlikeOtherAI.",
+    "licence": "Licență"
   },
   "pages": {
     "siteAgents": {
@@ -178,7 +187,7 @@
     "eu": {
       "navLabel": "Realizat în UE și rezidența datelor",
       "title": "Realizat în UE și locul unde se află datele dvs.",
-      "summary": "Unde este construit Nessie, unde se află datele dvs. și ce controlează o implementare enterprise."
+      "summary": "Unde este construit Nessie, unde se află datele dvs. și ce controlați când găzduiți pe cont propriu."
     },
     "contact": {
       "navLabel": "Contact",

@@ -14,12 +14,16 @@ import {
 } from '@nessie/schemas/team-interface'
 
 import { getBaseUrl } from './api-base-url'
-import { isAndroidPage, isComposePage } from '@nessie/screen-bar'
+import {
+  isAndroidPage, isComposePage, isNativeFamilyAddress, nativeAdminPage, nativeFinanceSection,
+} from '@nessie/screen-bar'
 import { readDesktopPlatform } from './desktop'
 import { invokeDesktop } from './desktop-invoke'
 
 export type NativeShellInfo = {
+  nativeReleaseNotes?: 1
   androidPages?: 1 | 2
+  nativeAdmin?: string[]
   teamPicker?: 1
   channelsHome?: 1
   channelPanels?: 1
@@ -40,6 +44,18 @@ export type NativeShellInfo = {
    * (`NativeDevSection`, navigation/native-dev-routes.ts).
    */
   nativeDev?: string[]
+  /**
+   * The Projects screens this build draws natively, by wire name
+   * (`NativeProjectsSection`, navigation/native-projects-routes.ts).
+   */
+  nativeProjects?: string[]
+  nativeFinance?: string[]
+  /**
+   * The Nessie Family screens this build draws natively, by wire name
+   * (`NativeFamilySection`, navigation/native-family-routes.ts). Only the
+   * Nessie Family app advertises them.
+   */
+  nativeFamily?: string[]
   projectShortcuts?: boolean
   navigationTabs?: boolean
   navigation?: 'sidebar' | 'tabs'
@@ -55,6 +71,8 @@ export type NativeShellInfo = {
   /** Bounded byte export to the operating system save/share sheet. */
   fileExport?: boolean
   linkShare?: boolean
+  /** This shell paints an `AdminDrawing` and crops a chosen photo itself, so no canvas is needed. */
+  drawsPictures?: boolean
   /** This installed app's own sign-in return; absent on shells older than Nessie Family's sign-in. */
   authCallbackUrl?: string
   /** Which installed app this is (`nessie` or `family`, its build variant); absent on older shells. */
@@ -166,14 +184,65 @@ export const supportsNativeChat = (info = readNativeShellInfo()): boolean =>
 export const supportsConversationSections = (info = readNativeShellInfo()): boolean =>
   info?.channelPanels === 1 && info.conversationSections === 1
 
+/** The Nessie Family app, with the family screens its build draws. It draws none of the work app's. */
+const advertisesFamily = (info: NativeShellInfo | null): boolean =>
+  info?.app === 'family' && Array.isArray(info.nativeFamily)
+  && info.nativeFamily.some(section => typeof section === 'string')
+
 /** Standalone Compose screens use the scoped route grant, without an iOS navigation stack. */
 export function supportsAndroidPages(info = readNativeShellInfo()): boolean {
-  return info?.app === 'nessie' && info.platform === 'android' && matchesNativeApi(info)
+  const family = advertisesFamily(info) && info?.androidPages === 2
+  return (info?.app === 'nessie' || family) && info?.platform === 'android' && matchesNativeApi(info)
     && ((info.androidPages === 1 && info.formFactor === 'phone')
       || (info.androidPages === 2 && ['phone', 'tablet', 'large-phone-landscape'].includes(info.formFactor ?? '')))
 }
 
+/**
+ * The family screens an installed Nessie Family app draws natively: pushed in
+ * the system stack on iOS, drawn as Compose pages on Android. None in the work
+ * app, in a browser, or in a build that is not admitted to the page's API.
+ */
+export const nativeFamilySections = (info = readNativeShellInfo()): ReadonlySet<string> => {
+  if (!info || !advertisesFamily(info)) return new Set()
+  const drawn = info.platform === 'android' ? supportsAndroidPages(info)
+    : info.platform === 'ios' && nativeStackForm(info) !== null
+  if (!drawn) return new Set()
+  return new Set((info.nativeFamily ?? []).filter((section): section is string => typeof section === 'string'))
+}
+
+export function isNativeAdminRoute(address: string, info = readNativeShellInfo()): boolean {
+  const page = nativeAdminPage(address)
+  if (!page || info?.app !== 'nessie' || !Array.isArray(info.nativeAdmin) || !info.nativeAdmin.includes(page)) return false
+  return info.platform === 'android' ? info.androidPages === 2 && supportsAndroidPages(info)
+    : info.platform === 'ios' && nativeStackForm(info, 'admin') !== null
+}
+
 export function isAndroidNativePage(address: string, info = readNativeShellInfo()): boolean {
+  // A family address is the Nessie Family app's alone, and that app draws nothing else.
+  if (info?.app === 'family' || /^\/family(?:[/?]|$)/.test(address)) {
+    const section = isNativeFamilyAddress(address)
+    return section !== null && info?.platform === 'android' && nativeFamilySections(info).has(section)
+  }
+  if ((address === '/projects' || address.startsWith('/projects/'))
+    && info?.androidPages === 2 && !info.nativeProjects?.length) return false
+  const finance = nativeFinanceSection(address, info?.formFactor === 'tablet')
+  if (/^\/(?:admin|settings)\//.test(address) && !finance) {
+    return info?.platform === 'android' && isNativeAdminRoute(address, info)
+  }
+  if (finance && !info?.nativeFinance?.includes(finance)) return false
+  if (info?.androidPages === 2 && !info.nativeDev?.includes('fleetDashboard')
+    && /^\/dev\/builderella\/?\?/.test(address)) return false
+  if (info?.androidPages === 2 && !info.nativeDev?.includes('deepTest')
+    && /^\/dev\/deeptest(?:[/?]|$)/.test(address)) return false
+  if (address.startsWith('/dev') && info?.androidPages === 2 && !info.nativeDev?.includes('session')) {
+    const [path, search] = address.split('?')
+    const view = new URLSearchParams(search).get('view')
+    if (path === '/dev' && info.formFactor !== 'tablet') return false
+    if (path === '/dev/machines' && view && view !== 'capacity') return false
+    if (path?.startsWith('/dev/computers/') && view !== 'availability') return false
+    if (!/^\/dev(?:\/(?:work|t3|machines|computers)(?:\/|$)|$)/.test(path ?? '')) return false
+    if (new URLSearchParams(search).has('source')) return false
+  }
   return supportsAndroidPages(info) && (info?.androidPages === 2
     ? isComposePage(address, info.formFactor === 'tablet') : isAndroidPage(address))
 }
@@ -190,13 +259,32 @@ export const nativeStackForm = (
   if (!info) return null
   const clients = (scope === true || scope === 'clients') && supportsNativeClientsStack(info)
   const dev = scope === 'dev' && supportsNativeDevStack(info)
-  if (info.formFactor === 'large-phone-landscape') return clients ? 'phone-split' : null
-  if (!(info.nativeStack === 1 && supportsNativeChat(info)) && !clients && !dev) return null
+  const projects = scope === 'projects' && supportsNativeProjectsStack(info)
+  const finance = scope === 'finance' && supportsNativeFinanceStack(info)
+  if (info.formFactor === 'large-phone-landscape') {
+    const admin = scope === 'admin' && supportsAdminPhoneStack(info)
+    return clients ? 'phone-split' : finance || admin ? 'phone' : null
+  }
+  if (!(info.nativeStack === 1 && supportsNativeChat(info)) && !clients && !dev && !projects && !finance) return null
   return info.formFactor === 'phone' ? 'phone' : info.formFactor === 'ipad' ? 'pad' : null
 }
 
-/** The section a regular build hands over without the chat preview: Clients, or Dev. */
-export type NativeStackScope = 'clients' | 'dev'
+/** The section a regular build hands over without the chat preview. */
+export type NativeStackScope = 'clients' | 'dev' | 'projects' | 'finance' | 'admin'
+
+/** Keep the scoped stack mounted before the phone switches orientation, just as for Finance. */
+export const supportsAdminPhoneStack = (info = readNativeShellInfo()): boolean =>
+  (info?.formFactor === 'large-phone-landscape' || (info?.formFactor === 'phone' && info.nativeStack === 1))
+  && supportsNativeClientsStack(info) && supportsNativeChat(info)
+  && Array.isArray(info.nativeAdmin) && info.nativeAdmin.length > 0
+
+export const supportsNativeFinanceStack = (info = readNativeShellInfo()): boolean =>
+  supportsNativeClientsStack(info) && Array.isArray(info?.nativeFinance) && info.nativeFinance.length > 0
+
+export const isNativeFinanceRoute = (address: string, info = readNativeShellInfo()): boolean => {
+  const section = nativeFinanceSection(address, info?.formFactor === 'ipad')
+  return section !== null && supportsNativeFinanceStack(info) && info?.nativeFinance?.includes(section) === true
+}
 
 export const supportsNativeStack = (info = readNativeShellInfo()): boolean => nativeStackForm(info) !== null
 
@@ -216,6 +304,20 @@ export const supportsNativeDevStack = (info = readNativeShellInfo()): boolean =>
   supportsNativeClientsStack(info) && info?.formFactor !== 'large-phone-landscape'
   && Array.isArray(info?.nativeDev) && info.nativeDev.some(section => typeof section === 'string')
 
+/** A build that hands Clients over can hand Projects over the same way, on phone and iPad. */
+export const supportsNativeProjectsStack = (info = readNativeShellInfo()): boolean =>
+  supportsNativeClientsStack(info) && info?.formFactor !== 'large-phone-landscape'
+  && Array.isArray(info?.nativeProjects) && info.nativeProjects.some(section => typeof section === 'string')
+
+/** The Projects screens an installed build draws natively; none where it cannot hand Projects over. */
+export const nativeProjectsSections = (info = readNativeShellInfo()): ReadonlySet<string> => {
+  if (!info || !Array.isArray(info.nativeProjects)) return new Set()
+  const previewPages = info.app === 'nessie' && info.platform === 'android' && info.formFactor === 'phone'
+    && supportsNativeChat(info)
+  if (!previewPages && !nativeStackForm(info, 'projects')) return new Set()
+  return new Set(info.nativeProjects.filter((section): section is string => typeof section === 'string'))
+}
+
 /** The Dev screens an installed build draws as native screens; none where it cannot hand Dev over. */
 export const nativeDevSections = (info = readNativeShellInfo()): ReadonlySet<string> => {
   if (!info || !Array.isArray(info.nativeDev)) return new Set()
@@ -223,7 +325,10 @@ export const nativeDevSections = (info = readNativeShellInfo()): ReadonlySet<str
   const previewPages = info.app === 'nessie' && info.platform === 'android' && info.formFactor === 'phone'
     && supportsNativeChat(info)
   if (!previewPages && !nativeStackForm(info, 'dev')) return new Set()
-  return new Set(info.nativeDev.filter((section): section is string => typeof section === 'string'))
+  // iOS draws Dev's menu from the page's own list, like every other section's. Builds that also
+  // advertise a separate Dev menu screen keep it unused.
+  return new Set(info.nativeDev.filter((section): section is string => typeof section === 'string'
+    && !(section === 'menu' && info.platform === 'ios')))
 }
 
 /**

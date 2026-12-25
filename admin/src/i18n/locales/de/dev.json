@@ -516,7 +516,9 @@
     "needsYou": "Wartet auf Sie",
     "tickets": "Tickets in Arbeit",
     "ticket": "{{title}}, {{status}}",
-    "deepTest": "DeepTest"
+    "deepTest": "DeepTest",
+    "t3Sessions": "T3-Sitzungen",
+    "t3Off": "T3-Sitzungen sind ausgeschaltet. Schalten Sie sie für einen Computer ein, um sie hier zu sehen."
   },
   "work": {
     "title": "Arbeit",
@@ -541,6 +543,7 @@
       "open": "Gerade wird kein Ticket entwickelt. Weisen Sie ein Ticket einem Agenten zu oder verschieben Sie es in eine Spalte, aus der ein Agent Tickets übernimmt — dann erscheint es hier.",
       "done": "Die Entwicklung ist bei noch keinem Ticket abgeschlossen."
     },
+    "t3Sessions": "Ihre Sitzungen in T3 Code auf jedem Computer, der sie anzeigt. Die letzte Liste bleibt hier, solange ein Computer offline ist.",
     "allSessions": {
       "title": "Alle Programmiersitzungen",
       "description": "Jede Programmiersitzung auf den Computern, die Sie erreichen, auch ohne Ticket gestartete."
@@ -660,6 +663,26 @@
     "sessions": {
       "title": "Wer daran arbeitet",
       "description": "Jede Zeile ist eine Programmiersitzung: ein Agent, der auf einem Rechner Code schreibt oder prüft. Öffnen Sie eine, um nachzulesen, was sie getan hat."
+    },
+    "usage": {
+      "title": "Verbrauchte Tokens",
+      "description": "Was jedes Modell in den T3-Code-Sitzungen dieses Tickets gelesen und geschrieben hat. Eingaben aus dem Cache kosten meist deutlich weniger.",
+      "none": "Noch keine Werte. Sie kommen von einem aktuellen Nessie Computer auf dem Rechner, auf dem T3 Code läuft.",
+      "input": "Eingabe",
+      "cached": "Aus dem Cache",
+      "output": "Ausgabe",
+      "notReported": "Nicht gemeldet",
+      "unknownModel": "Unbekanntes Modell",
+      "atLeast": "mindestens {{amount}}",
+      "runs": "Läufe: {{amount}}",
+      "failed": "Fehlgeschlagen: {{amount}}",
+      "restarts": "Neustarts: {{amount}}",
+      "missing": "Nicht gezählte frühere Läufe: {{amount}}. T3 Code führte sie nicht mehr auf, als Nessie zum ersten Mal danach fragte.",
+      "line": {
+        "input": "Eingabe: {{amount}}",
+        "cached": "Aus dem Cache: {{amount}}",
+        "output": "Ausgabe: {{amount}}"
+      }
     },
     "events": {
       "title": "Was passiert ist",

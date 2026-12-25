@@ -93,8 +93,14 @@
       "Elige <strong>Crear tarea</strong>. El ticket aparece en la primera columna del tablero."
     ],
     "after": [
-      "En el iPhone o iPad, pega una captura de pantalla en la descripción o elige una foto de la fototeca.",
       "Si cierras el diálogo antes de crear el ticket, tu borrador se guarda para la próxima vez."
+    ]
+  },
+  "ticketNumbers": {
+    "title": "Números de ticket",
+    "text": [
+      "Cada ticket tiene un número en su proyecto, que aparece tras la abreviatura del proyecto: <strong>ERP-42</strong> es el ticket 42 del proyecto ERP. Cualquier búsqueda de tickets lo encuentra por la clave completa, solo por el número o por parte del título.",
+      "Nessie elige la abreviatura. Para cambiarla, abre la <strong>Configuración</strong> del proyecto → <strong>General</strong> → <strong>Abreviatura</strong>. Tiene de 2 a 10 letras o dígitos y no se repite entre los proyectos de un equipo. Cambian las claves que ves; los números de ticket y los enlaces siguen igual."
     ]
   },
   "assign": {
@@ -118,7 +124,7 @@
     ],
     "items": [
       "<strong>Comentarios</strong>: escribe en el cuadro de la parte inferior y elige <strong>Publicar</strong>. <strong>Adjuntar</strong> añade un archivo, como documento o como adjunto. Tus propios comentarios se pueden editar o eliminar desde su menú.",
-      "<strong>Adjuntos</strong>: <strong>Subir archivo</strong>, o arrastra archivos a la lista. Quitar un archivo lo marca como eliminado, con tu nombre y un motivo opcional; sigue siendo descargable.",
+      "<strong>Adjuntos</strong>: <strong>Subir archivo</strong>, o arrastra archivos a la lista. Quitar un archivo lo marca como eliminado, con tu nombre y un motivo opcional; sigue siendo descargable. Selecciona un archivo para previsualizarlo; el sonido y el vídeo se reproducen en la vista previa.",
       "<strong>Documentos</strong>: enlaza un documento o una carpeta de los Documentos del proyecto, sube un archivo, o inicia una <strong>Nueva nota</strong> o un <strong>Nuevo spreadsheet</strong> que pertenezca al ticket. Elige un documento vinculado para abrirlo en Documentos, donde se puede descargar un archivo. Cada documento vinculado muestra entonces el ticket en <strong>Tickets vinculados</strong>.",
       "<strong>Etiquetas</strong>: elige las existentes, o escribe un nombre nuevo y créalo. <strong>Gestionar etiquetas…</strong> abre los ajustes de etiquetas del tablero.",
       "<strong>Actividad</strong>: la tercera pestaña de la tarea lista qué cambió y quién lo cambió, de lo más reciente a lo más antiguo, mientras la tarea exista. Si un cambio nombra algo que ya no puede abrir, la lista se detiene ahí y lo dice."
@@ -177,6 +183,20 @@
       "Para poner un ticket en una épica, elige la <strong>Épica</strong> en el ticket, o arrastra su tarjeta sobre la tarjeta de la épica.",
       "Una épica muestra <strong>Tickets de esta épica</strong> y cuántos están hechos. <strong>Añadir ticket</strong> crea uno nuevo dentro; <strong>Añadir existente…</strong> trae un ticket que ya está en el tablero.",
       "Una épica no puede estar dentro de otra épica."
+    ]
+  },
+  "dependencies": {
+    "title": "Dependencias",
+    "text": [
+      "Una dependencia indica que un ticket espera a otro. Un ticket puede depender de varios y varios pueden depender de él, también entre proyectos de tu equipo."
+    ],
+    "steps": [
+      "Abre el ticket y busca <strong>Depende de</strong>.",
+      "Elige <strong>Añadir dependencia</strong>, busca por título o número y escoge un ticket. Repítelo con cada uno.",
+      "Para quitar una, elige <strong>Quitar</strong> a su lado (una cruz en el teléfono)."
+    ],
+    "after": [
+      "<strong>Esperan a esta tarea</strong> muestra los tickets que dependen de este, y la tarjeta del tablero indica a cuántos tickets sin terminar espera. Nessie rechaza una dependencia que formaría un círculo y explica por qué. Una dependencia informa a personas y agentes; no impide a nadie mover un ticket."
     ]
   },
   "labels": {

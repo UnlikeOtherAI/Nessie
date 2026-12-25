@@ -7,9 +7,12 @@ import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
 import { usePhoneLayout } from '../../navigation/mobile-shell'
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
+import { helperCopy } from '../helpers/helper-copy'
 import { familyChatName, type FamilyChat } from './chat-list'
 import { FAMILY_CHAT_ROOT } from '../../navigation/family-paths'
 import { FamilyChatManage, type ManageDialog } from './FamilyChatManage'
+import { FamilyChatStarters } from './FamilyChatStarters'
+import { starterKeyOf } from './chat-starters'
 import type { FamilyChats } from './useFamilyChats'
 import { useFamilyChatWords } from './useFamilyChatWords'
 
@@ -45,15 +48,20 @@ const whoIsIn = (chat: FamilyChat, me: string | null, separator: string): string
  */
 export const FamilyConversation = ({ chat, family }: { chat: FamilyChat; family: FamilyChats }) => {
   const { t } = useTranslation('family-chat')
+  const { t: helpersT } = useTranslation('family-helpers')
   const words = useFamilyChatWords()
   const phoneLayout = usePhoneLayout()
   const navigation = usePhoneNavigation()
   const [dialog, setDialog] = useState<ManageDialog | null>(null)
   const name = familyChatName(chat, words)
   const myName = family.me?.user.displayName ?? null
+  // Whose three things to ask an empty chat offers, if anybody's.
+  const starter = starterKeyOf(chat)
+  // A family helper is named by its job in the family's words ("Maths tutor"), not by its instructions' summary.
   const subtitle = chat.kind === 'family' ? t('everyone')
     : chat.kind === 'group' ? whoIsIn(chat, myName, words.listSeparator)
-      : chat.personalAssistant ? t('nessieRole') : chat.helpers[0]?.role
+      : chat.personalAssistant ? t('nessieRole')
+        : starter && starter !== 'nessie' ? helperCopy(starter, helpersT).job : chat.helpers[0]?.role
   // Only a group chat is managed here: the family chat holds everyone and is
   // never left, and a one-to-one chat has nobody to add.
   const managed = chat.kind === 'group' && chat.channel.type === 'standard' && chat.channel.viewerCanManage
@@ -69,8 +77,13 @@ export const FamilyConversation = ({ chat, family }: { chat: FamilyChat; family:
       label: t('manage.menu'),
       priority: 1,
     }] : [], [managed, t])
+  const starters = starter !== null
   const scope = useMemo(() => ({
     channel: chat.channel,
+    // An empty chat with a helper offers three things to ask.
+    ...(starters ? {
+      emptyState: (send: (text: string) => void) => <FamilyChatStarters chat={chat} name={name} send={send} />,
+    } : {}),
     header: () => (
       <ScreenHeader actions={manage} role={phoneLayout ? 'screen' : 'panel'} title={name}
         subtitleContent={subtitle ? <span className="family-chat-subtitle">{subtitle}</span> : undefined} />
@@ -81,7 +94,7 @@ export const FamilyConversation = ({ chat, family }: { chat: FamilyChat; family:
     // conversation with one agent would carry is not read.
     activityOnly: true,
     threadId: chat.channel.defaultThreadId,
-  }), [chat.channel, chat.kind, manage, name, phoneLayout, subtitle, t])
+  }), [chat, manage, name, phoneLayout, starters, subtitle, t])
   return (
     <ConversationRouteBase.Provider value={FAMILY_CHAT_ROOT}>
       <ComposerPolicyContext.Provider value={FAMILY_COMPOSER}>

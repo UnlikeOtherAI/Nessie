@@ -265,7 +265,7 @@
       "Hvem der må merge, afgøres af dit repositorys regler og de leveranceinstruktioner, du giver CTO'en. Nessie går ikke uden om branch protection.",
       "Stagingkontrollen sammenligner den version, staging melder, med den, der godkendes. Den kræver en staging-adresse i arbejdsrummets leveranceregler; fjern trinnet, hvis du ikke har en staging-side.",
       "Hvis en livekontrol fejler efter en udrulning, går ticketet tilbage til <strong>I gang</strong> med årsagen. Efter en ny udrulning vælger du <strong>Tjek igen</strong>.",
-      "Arbejdsgange kører på den hostede Nessie. Du installerer kun appen Nessie Computer på dine maskiner. At køre selve Nessie-platformen på din egen infrastruktur er en separat aftale for virksomheder."
+      "Arbejdsgange kører på Nessie Cloud eller på din selvhostede platform. For at forbinde en maskine skal du installere Nessie Computer på den."
     ]
   }
 }

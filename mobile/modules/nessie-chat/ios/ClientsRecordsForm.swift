@@ -16,37 +16,21 @@ extension ChatValue {
     case .array(let a): return a.map(\.recordsJSON)
     }
   }
-  var recordsDisplay: String {
-    switch self {
-    case .null: return ""
-    case .string(let s): return s
-    case .flag(let b): return recordsText(b ? "yes" : "no")
-    case .number(let n): return n.formatted()
-    case .array(let a): return a.map(\.recordsDisplay).joined(separator: ", ")
-    case .object(let o):
-      if !label.isEmpty { return label }
-      return o.keys.sorted().compactMap { o[$0]?.recordsDisplay }.joined(separator: ", ")
-    }
-  }
+  var recordsDisplay: String { recordsInline(self) }
 }
 
 // An interrupted create keeps the exact submitted body and key for reconciliation.
 // The file is local to this person, CRM authority and calling form.
 struct RecordsAttempt {
   let url: URL
+  private let user: String
   init(api: ChatAPI, schema: ChatValue, context: String) throws {
     let scope = [api.endpoint.absoluteString, api.userID, api.drafts.scope.organization, api.teamID,
       schema["provider"].text, schema["authorityId"].text, schema["authorityBinding"].text,
       schema["objectId"].text, context]
     let hash = SHA256.hash(data: try JSONEncoder().encode(scope)).map { String(format: "%02x", $0) }.joined()
-    let root = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
-      appropriateFor: nil, create: true).appendingPathComponent("CRMFormRecovery", isDirectory: true)
-    try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-    var directory = root
-    var flags = URLResourceValues()
-    flags.isExcludedFromBackup = true
-    try directory.setResourceValues(flags)
-    url = root.appendingPathComponent(hash)
+    user = api.userID
+    url = PersonStore.item(hash, on: .records, user: user)
   }
   func read() throws -> [String: Any]? {
     guard FileManager.default.fileExists(atPath: url.path) else { return nil }
@@ -55,6 +39,7 @@ struct RecordsAttempt {
     return body
   }
   func save(_ body: [String: Any]) throws {
+    try PersonStore.open(url.deletingLastPathComponent(), user: user)
     try JSONSerialization.data(withJSONObject: body).write(to: url, options: [.atomic,.completeFileProtection])
   }
   func clear() throws { try FileManager.default.removeItem(at: url) }
@@ -79,13 +64,58 @@ struct RecordsForm: View {
   @State private var held: [String: Any]?
   @State private var store: RecordsAttempt?
   @State private var draftStore: RecordsAttempt?
+  @State private var fieldErrors: [String: String] = [:]
+  @State private var showsMore = false
+  @State private var reconnect = false
+  @Environment(\.recordsNavigation) private var navigation
   private var creating: Bool { record == .null }
   private var fields: [ChatValue] {
     let system = ["last_activity_at","created_at","updated_at","createdate","lastmodifieddate","hs_object_id"]
     return schema["fields"].items.filter {
       !system.contains($0["key"].text) && $0["type"].text != "unsupported" &&
         (!$0["readOnly"].yes || (!creating && value($0) != .null))
-    }.sorted { $0["key"].text == schema["nameField"].text && $1["key"].text != schema["nameField"].text }
+    }
+  }
+  private var layout: RecordsLayout {
+    RecordsLayout(schema: schema, shown: fields) { field in
+      record["values"][field["key"].text] != .null || initial[field["key"].text] != nil
+    }
+  }
+  @ViewBuilder private func section(_ field: ChatValue) -> some View {
+    let key = field["key"].text
+    let locked = field["readOnly"].yes || (!creating && field["immutableOnUpdate"].yes)
+    let label = recordsFieldLabel(field)
+    let help = restricted(field) ? "" : recordsFieldHelp(field, locked: locked)
+    Section {
+      if restricted(field) { Text(recordsText("fields.restricted")) }
+      else if locked {
+        let shown = recordsReadable(value(field), field: field)
+        Text(shown.isEmpty ? recordsText("fields.emptyValue") : shown)
+      } else {
+        RecordsField(api: api, scope: scope, catalog: catalog, field: field,
+          value: Binding(get: { value(field) }, set: { edits[key] = $0; fieldErrors[key] = nil }))
+      }
+      if let problem = fieldErrors[key] { Text(problem).font(.caption).foregroundStyle(.red) }
+    } header: {
+      Text(label + (recordsRequired(field) ? " *" : ""))
+    } footer: {
+      if !help.isEmpty { Text(help) }
+    }
+  }
+  @ViewBuilder private var form: some View {
+    let layout = layout
+    ForEach(layout.primary, id: \.self) { section($0) }
+    if !layout.more.isEmpty {
+      Button { showsMore.toggle() } label: {
+        Label(recordsText("profiles.moreFields"), systemImage: showsMore ? "chevron.down" : "chevron.right")
+      }
+      if showsMore {
+        ForEach(layout.more) { group in
+          if !group.label.isEmpty { Text(group.label).font(.headline) }
+          ForEach(group.fields, id: \.self) { section($0) }
+        }
+      }
+    }
   }
   private func value(_ field: ChatValue) -> ChatValue {
     let key = field["key"].text
@@ -103,19 +133,10 @@ struct RecordsForm: View {
         if schema == .null && error.isEmpty { ProgressView() }
         if !error.isEmpty { Text(error).foregroundStyle(.red) }
         if held != nil && result == .null { Text(recordsText("create.recovery")) }
-        ForEach(fields, id: \.self) { field in
-          let key = field["key"].text
-          let required = (field["required"].yes || field["profileRequired"].yes) && !field["hasDefault"].yes
-          Section {
-            if restricted(field) { Text(recordsText("fields.restricted")) }
-            else if field["readOnly"].yes || (!creating && field["immutableOnUpdate"].yes) {
-              Text(value(field).recordsDisplay)
-            } else {
-              RecordsField(api: api, scope: scope, catalog: catalog, field: field,
-                value: Binding(get: { value(field) }, set: { edits[key] = $0 }))
-            }
-          } header: { Text(field.label + (required ? " *" : "")) }
-        }.disabled(busy || held != nil || result != .null)
+        if reconnect, let navigation {
+          Button(recordsText("fields.reconnect")) { dismiss(); navigation.navigate("/admin/apps/deep-crm") }
+        }
+        form.disabled(busy || held != nil || result != .null)
         if result != .null {
           RecordsOutcome(result: result, confirm: { await save(continuation: true) },
             cancel: { result = .null })
@@ -123,6 +144,9 @@ struct RecordsForm: View {
           Button(recordsText(held != nil ? "contact.retry" : creating ? "profiles.createRecord" : "fields.save")) {
             Task { await save() }
           }.disabled(edits.isEmpty && held == nil)
+          if creating && (held != nil || !edits.isEmpty) {
+            Button(recordsText("create.discardDraft"), role: .destructive) { discard() }
+          }
         } else if !error.isEmpty {
           Button(recordsText("contact.retry")) { Task { await load() } }
         }
@@ -141,6 +165,27 @@ struct RecordsForm: View {
       do { try draftStore.save(["values":next.mapValues(\.recordsJSON)]) }
       catch { self.error = recordsText("create.keepOpen") }
     }.task { await load() }
+  }
+  private func discard() {
+    do {
+      if let draftStore, try draftStore.read() != nil { try draftStore.clear() }
+      // An interrupted create that keeps failing is let go here; nothing else would ever end it.
+      if held != nil { try store?.clear() }
+      held = nil
+      edits = initial
+      fieldErrors = [:]
+      error = ""
+    } catch { self.error = recordsText("create.keepOpen") }
+  }
+  private func problems() -> [String: String] {
+    var found: [String: String] = [:]
+    for field in fields {
+      let key = field["key"].text
+      guard !field["readOnly"].yes, !restricted(field), creating || edits[key] != nil,
+        !recordsValid(field, value(field), required: recordsRequired(field)) else { continue }
+      found[key] = recordsText(value(field) == .null ? "fields.requiredValue" : "fields.invalidValue")
+    }
+    return found
   }
   @MainActor private func load() async {
     do {
@@ -163,13 +208,14 @@ struct RecordsForm: View {
         } else { edits = initial }
       }
       schema = s
-    } catch { self.error = recordsError(error) }
+    } catch { self.error = recordsError(error, fallback: "fields.loadFailed") }
   }
   @MainActor private func save(continuation: Bool = false) async {
     guard !busy else { return }
     busy = true
     defer { busy = false }
     error = ""
+    reconnect = false
     let base = RecordsScope(kind: schema["kind"].text, provider: scope.provider, team: scope.team,
       object: schema["objectId"].text).base
     do {
@@ -180,13 +226,13 @@ struct RecordsForm: View {
       } else {
         var body: [String: Any] = ["authorityVersion":schema["authorityVersion"].text,
           "schemaVersion":schema["schemaVersion"].text, "values":edits.mapValues(\.recordsJSON)]
-        let invalid = fields.first { field in
-          let key = field["key"].text
-          guard !field["readOnly"].yes, !restricted(field), creating || edits[key] != nil else { return false }
-          let required = (field["required"].yes || field["profileRequired"].yes) && !field["hasDefault"].yes
-          return !recordsValid(field, value(field), required: required)
+        if held == nil {
+          fieldErrors = problems()
+          if !fieldErrors.isEmpty {
+            if layout.primary.allSatisfy({ fieldErrors[$0["key"].text] == nil }) { showsMore = true }
+            throw ChatFailure(message: recordsText("profiles.invalidValues"))
+          }
         }
-        if held == nil, let invalid { throw ChatFailure(message: invalid.label + " · " + recordsText("fields.invalidValue")) }
         if creating {
           if let held { body = held }
           else {
@@ -222,6 +268,7 @@ struct RecordsForm: View {
         catch { self.error = recordsError(error); return }
       }
       self.error = recordsError(error)
+      reconnect = (error as? ChatFailure)?.code == "CRM_UNAUTHORIZED"
     }
   }
 }

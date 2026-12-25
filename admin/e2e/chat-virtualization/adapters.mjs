@@ -58,6 +58,7 @@ const api = { get: async (path) => {
   return []
 }, post: async () => ({}), patch: async () => ({}), delete: async () => ({}) }
 const session = { token: null, me: { user: { id: 'viewer', displayName: 'Ondrej', roleIds: ['member'] },
+  auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
   context: { organizationId: null, teamId: null } }, sessionMode: 'local', sessionState: 'signed_in',
   admission: {}, refreshAccessToken: async () => null }
 

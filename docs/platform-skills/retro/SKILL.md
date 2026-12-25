@@ -10,6 +10,7 @@ Run on a fresh context after rework, failed checks, human corrections, or a fini
 ## 1. Gather real evidence first
 
 - Call `retro_run_traces` (when explicitly granted) to inspect this agent's own recent eligible terminal runs: failing tool hotspots (exact `runId` and `toolCallId`), repeated consecutive failure retries, step counts, and before/after inflection deltas around the newest correction or an explicit `sinceIso`.
+- Read the coding threads too when a paired computer offers them. `retro_run_traces` covers your own Nessie runs, not what happened inside T3 Code. On an interactive turn, call `executor_mcp_call` with server `t3-code`: `t3_list_sessions` for the period (follow `nextCursor`, note any computer missing from `coverage`), then `t3_thread_show` for the threads that ran long, stopped early, failed or needed repeated human corrections. For a linked ticket thread use `dev_thread_read`. If neither is granted, say which threads you could not read.
 - Call `correction_list` to read active and regressed project/team corrections alongside Team + Project `development.md`.
 - Inspect human PR review comments, ticket bounces, and CI/verification failures for the period.
 
@@ -17,6 +18,7 @@ Run on a fresh context after rework, failed checks, human corrections, or a fini
 
 - For every active correction that genuinely applied to recent work, record whether it held or recurred via `correction_verify` (when explicitly granted, in a clean public project/team channel — never from a private/restricted channel or a `ticket.work` run with machine output). If a correction recurred, escalate the remedy to a **ratcheted lint rule, test, or workflow fix** rather than repeating prose.
 - **Prune stale rules before adding new ones:** Check for obsolete, contradictory, or lint-graduated rules in `correction_list` and `development.md`. Retire graduated/stale corrections via `correction_retire` (when explicitly granted) and propose removing dead rules from `development.md`.
+- **Turn a repeated failure into an eval before fixing it.** When the same failure appears in two or more separate runs, follow [references/failure-evals.md](references/failure-evals.md). A failure seen once stays a note.
 
 ## 3. Synthesize briefly and get human confirmation
 

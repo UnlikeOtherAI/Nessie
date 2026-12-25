@@ -59,12 +59,24 @@ object NessieSize {
     val avatarXl: Dp = 64.dp
     val avatarXxl: Dp = 96.dp
     val badge: Dp = 18.dp
+    val pictureTile: Dp = 112.dp
     val dot: Dp = 8.dp
     val borderWidth: Dp = 1.dp
     val focusRing: Dp = 3.dp
     val fab: Dp = 56.dp
     val skeletonRow: Dp = 56.dp
     val readableWidth: Dp = 560.dp
+    val workflowWidth: Dp = 208.dp
+    val workflowHeader: Dp = 56.dp
+    val workflowPort: Dp = 26.dp
+    val workflowHeight: Dp = 360.dp
+    val workflowPadding: Dp = 48.dp
+    val gridRow: Dp = 32.dp
+    val mediaHeight: Dp = 320.dp
+    val sheetText: Dp = 13.dp
+    val sheetColumnHeader: Dp = 36.dp
+    val sheetRowHeader: Dp = 40.dp
+    val sheetHandle: Dp = 14.dp
 }
 
 /** Opacities for states that dim what is already drawn. */
@@ -72,6 +84,7 @@ object NessieOpacity {
     const val disabled: Float = 0.5f
     const val pressed: Float = 0.72f
     const val skeleton: Float = 0.6f
+    const val tint: Float = 0.14f
 }
 
 /** Durations in milliseconds and the one curve every transition uses. */
@@ -103,6 +116,50 @@ enum class NessieTextRole(val size: Int, val lineHeight: Int, val weight: FontWe
     CaptionStrong(12, 16, FontWeight.W600, false),
     Micro(11, 14, FontWeight.W600, false),
     Mono(13, 18, FontWeight.W400, true)
+}
+
+/** The colours of a chart's series, in categorical order, and of the slice that stands for the rest. */
+internal object NessieSeriesColors {
+    val light: List<Color> = listOf(
+        Color(0xFF2A78D6),
+        Color(0xFFEB6834),
+        Color(0xFF1BAF7A),
+        Color(0xFFEDA100),
+        Color(0xFFE87BA4),
+        Color(0xFF008300),
+        Color(0xFF6250D6),
+        Color(0xFFE34948),
+        Color(0xFF00838F),
+        Color(0xFF8D5524),
+        Color(0xFF9B2C8A),
+        Color(0xFF6B7C00),
+    )
+    val lightOther: Color = Color(0xFF8A8D93)
+    val dark: List<Color> = listOf(
+        Color(0xFF3987E5),
+        Color(0xFFD95926),
+        Color(0xFF199E70),
+        Color(0xFFC98500),
+        Color(0xFFD55181),
+        Color(0xFF3F9B3F),
+        Color(0xFF9085E9),
+        Color(0xFFE66767),
+        Color(0xFF26A6B5),
+        Color(0xFFB9835A),
+        Color(0xFFC463B4),
+        Color(0xFF93A52A),
+    )
+    val darkOther: Color = Color(0xFF7D828A)
+}
+
+/** The colour a person is known by, on every device and in both themes. */
+enum class NessiePersonTone(val color: Color) {
+    Orange(Color(0xFFFF8A3D)),
+    Blue(Color(0xFF0266FA)),
+    Green(Color(0xFF06BC90)),
+    Violet(Color(0xFF7C5CFF)),
+    Pink(Color(0xFFFF2E8B)),
+    Sun(Color(0xFFFCC503))
 }
 
 /** One colour a palette holds. */

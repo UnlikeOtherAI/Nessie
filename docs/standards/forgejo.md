@@ -1,5 +1,9 @@
 # Forgejo: pull requests, checks and deploys
 
+> **Offline since 25 December 2026.** build1 is unreachable and Nessie is back on
+> GitHub. Follow [Git host](git-host.md) for remotes and pull requests. The rest of
+> this page records how build1 worked.
+
 Pull requests open, get reviewed and merge on Forgejo at
 <https://build1.unlikeotherai.com>. Build-1 is the sole Git host for
 `UnlikeOtherAI/Nessie`.
@@ -161,7 +165,9 @@ Forgejo selects **Delete branch after merge** by default, and the merge queue re
 
 Build-1 runs six Linux jobs at once, one in each slot, across up to two active
 PR queue lanes (`queue/main` and `queue/lane-2`) plus post-merge
-`publish-images.yml` runs on `main`. When the queue is idle, every slot after
+`publish-images.yml` runs on `main`. The current `main` commit's image jobs start
+first: a release waits for them, and the next merge replaces the run, so behind
+a long candidate they would never start. When the queue is idle, every slot after
 the first two also takes the nightly run on `main`, which runs every check with
 nothing replayed from a cache. Nothing else is run: a job queued for any other
 branch waits until Forgejo cancels it as abandoned, after a day. A job that is
@@ -299,9 +305,8 @@ CPUs and 16 GiB of RAM, and is rebuilt by its slot when it stops answering.
    docker save -o job-image.tar.tmp nessie-ci-job:24.04 && mv job-image.tar.tmp job-image.tar
    ```
 
-3. Set `DEEP_AGENT_READ_TOKEN` and `REMEMBER_READ_TOKEN` in the Nessie
-   repository's Forgejo Actions secrets. Each needs Contents read access on
-   its own private dependency.
+3. Allow outbound HTTPS to the npm registry and GitHub’s public archives
+   for the [pinned Git dependencies](build-and-release.md#public-git-dependencies).
 
 4. Install the unit files under `/etc/systemd/system`, then start the cache
    server and the slots:
@@ -471,8 +476,7 @@ workflow runs stay outside the CI runners' queue.
 1. On build-1, update `/srv/build/nessie` to the verified `main` commit and run
    `/srv/build/build-images.sh`. It pushes
    `build1.unlikeotherai.com/unlikeotherai/nessie-{app,admin,web}:<sha>`. The
-   private Git dependencies read through a GitHub token staged in
-   `/run/nessie-build`, which a reboot clears.
+   pinned Git dependencies are public and download over HTTPS.
 2. Sync a clean checkout of the same commit to `/srv/nessie` on the production
    host, with the excludes in `.github/workflows/deploy.yml`.
 3. On the host, sign Docker in to `build1.unlikeotherai.com` with the read-only

@@ -16,8 +16,8 @@ test('a docked keyboard overlaps the window by the distance to its top edge', ()
 })
 
 test('the first floating-keyboard frame keeps the whole iPad page visible', () => {
-  // Device repro: the WebView ended at this floating keyboard's top, exposing
-  // ~950pt of native blue background. A later show sometimes reported y=1192.
+  // Seen on a device: everything below this floating keyboard's top was cut off,
+  // about 950pt. A later show sometimes reported y=1192.
   assert.equal(keyboardOverlapHeight(ipad, floating), 0)
   assert.equal(keyboardOverlapHeight(ipad, { ...floating, screenY: ipad.height }), 0)
 })

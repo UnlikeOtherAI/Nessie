@@ -17,7 +17,7 @@ export function Departments({ employer, save, canEdit }: {
   const [replacement, setReplacement] = useState('')
   const current = employer.departments.find(d => d.id === remove)
   return <Section title={label('departments')}>
-    <DataTable label={label('departments')} expandable={false} rows={employer.departments} rowKey={row => row.id} columns={[
+    <DataTable stackBelowSm viewportClassName="finance-table" label={label('departments')} expandable={false} rows={employer.departments} rowKey={row => row.id} columns={[
       { key: 'name', header: label('name'), render: d => d.name },
       { key: 'code', header: label('costCode'), render: d => d.costCode },
       { key: 'people', header: label('people'), render: d => d.people },

@@ -86,7 +86,8 @@ what the native tab bar and compose button clear and what pull-to-refresh reads.
   its own, `/settings`, under the same `admin` section id (the section ids are
   a wire contract with the native shells), and a `contextualList` root too
   (its first page is Profile); its personal pages, including Google (`/settings/google`), are depth 1 and
-  `parent: 'origin'`, with `/settings/status/:id`, `/settings/accounts/:accountId`
+  `parent: 'origin'`, as is `/settings/apps/:appId`, one app the person was asked
+  to connect (the phone apps open it where the web shows `AppConnectById`), with `/settings/status/:id`, `/settings/accounts/:accountId`
   (an account of any kind, addressed `<kind>:<id>`),
   `/settings/google/:accountId` (Google as its cold-link parent) and
   `/settings/security/programs/:id` at 2. Channels Inbox is `/channels/inbox` at 1
@@ -254,8 +255,8 @@ threshold re-reconciles the active Inbox route between 3-column split and single
 stacked detail without losing selection.
 
 For an explicitly identified native iPad, the tablet lane uses the available
-width (at least 600px), never the current height. The iOS wrapper shortens its
-WebView when a keyboard opens or moves; that must not switch navigation trees,
+width (at least 600px), never the current height. An older iOS app shortens its
+page when a keyboard opens or moves; that must not switch navigation trees,
 recreate the composer and dismiss the keyboard. `useTabletShell` and
 `useNavigationLayout` share this predicate. Narrow Split View still selects
 `single`; other native devices keep the two-dimensional tablet gate and the
@@ -399,6 +400,11 @@ there. Its old `columnBase` registration outranked every Knowledge stage
 inside the agent's documents (now Documents, opened from the page's Advanced tab), so
 Back left the agent instead of unwinding the open document. Wider layouts keep
 the page's own Back button beside the title.
+
+The installed Admin presenter keeps in-page actions for Back to space and Back to Advanced.
+Android asks the shared resolver to handle system Back while the page is still visible.
+UIKit reports a completed pop after removing the controller. For that event the Admin
+bridge calls `performRouteBack` so the visible parent receives its commands again.
 
 **Editor-owned conversations use `WorkspaceDrawer`.** The first adopter is
 `/projects/:projectId/dashboards/:dashboardId/designer`, reached from the

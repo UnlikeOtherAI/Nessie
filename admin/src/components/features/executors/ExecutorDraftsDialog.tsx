@@ -17,7 +17,7 @@ export type PreparedExecutorPromotion = {
   promotionId: string
 }
 
-type ExecutorDraftsListProps = {
+export type ExecutorDraftsListProps = {
   /** One computer's drafts only (its Activity tab); every one of yours when absent. */
   executorId?: string
   /** Names the executor each draft came from, where it is one this viewer can see. */
@@ -31,7 +31,7 @@ type ExecutorDraftsListProps = {
  * isolated copy — each the doorway to a separately confirmed write on the
  * computer. Preparing one never writes anything by itself.
  */
-export const ExecutorDraftsList = ({ executorId, executors, onPrepared }: ExecutorDraftsListProps) => {
+export const useComputerDrafts = ({ executorId, executors, onPrepared }: ExecutorDraftsListProps) => {
   const { t, i18n } = useTranslation('executors')
   const reviewsQuery = useMyExecutorWorkspaceReviews()
   const prepare = usePrepareExecutorWorkspacePromotion()
@@ -48,6 +48,12 @@ export const ExecutorDraftsList = ({ executorId, executors, onPrepared }: Execut
     }
   }
 
+  return { t, i18n, reviewsQuery, prepare, error, reviews, executorNames, preparePromotion }
+}
+
+export const ExecutorDraftsList = (props: ExecutorDraftsListProps) => {
+  const { executorId } = props
+  const { t, i18n, reviewsQuery, prepare, error, reviews, executorNames, preparePromotion } = useComputerDrafts(props)
   return (
     <div className="grid gap-3">
       <FormError>{error}</FormError>

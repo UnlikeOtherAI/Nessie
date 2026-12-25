@@ -13,7 +13,6 @@ struct NativeInteractiveChatCard: View {
   let message: ChatValue
   let component: String
   let navigate: (String) -> Void
-  let openInWeb: (() -> Void)?
   let runChanged: () -> Void
 
   private var agentCardID: String? {
@@ -26,37 +25,37 @@ struct NativeInteractiveChatCard: View {
     switch component {
     case "AgentCard":
       if let id = agentCardID {
-        NativeAgentCard(api: api, id: id, message: message, navigate: navigate, openInWeb: openInWeb)
+        NativeAgentCard(api: api, id: id, message: message, navigate: navigate)
       } else {
         VStack(alignment: .leading, spacing: 8) {
           if !message["content"].text.isEmpty { ChatMarkdown(text: message["content"].text) }
-          NativeCardHandoff(openInWeb: openInWeb)
+          NativeCardUnsupported()
         }
       }
     case "Approval":
-      NativeApprovalCard(api: api, message: message, navigate: navigate, openInWeb: openInWeb)
+      NativeApprovalCard(api: api, message: message, navigate: navigate)
     case "AppSetup":
-      NativeAppSetupCard(api: api, message: message, navigate: navigate, openInWeb: openInWeb)
+      NativeAppSetupCard(api: api, message: message, navigate: navigate)
     case "ContinueRun":
-      NativeRunActionCard(api: api, message: message, kind: .continueRun, openInWeb: openInWeb, changed: runChanged)
+      NativeRunActionCard(api: api, message: message, kind: .continueRun, changed: runChanged)
     case "RestartRun":
-      NativeRunActionCard(api: api, message: message, kind: .restartRun, openInWeb: openInWeb, changed: runChanged)
+      NativeRunActionCard(api: api, message: message, kind: .restartRun, changed: runChanged)
     case "Permissions":
-      NativeScopeRequestCard(message: message, navigate: navigate)
+      NativeScopeRequestCard(api: api, message: message, navigate: navigate)
     case "Research":
-      NativeResearchActions(api: api, message: message, notice: false, navigate: navigate, openInWeb: openInWeb)
+      NativeResearchActions(api: api, message: message, notice: false, navigate: navigate)
     case "ResearchNotice":
-      NativeResearchActions(api: api, message: message, notice: true, navigate: navigate, openInWeb: openInWeb)
+      NativeResearchActions(api: api, message: message, notice: true, navigate: navigate)
     case "WorkflowRun":
       NativeWorkflowRunCard(api: api, message: message, navigate: navigate)
     case "Outcome":
-      NativeOutcomeCard(api: api, message: message, navigate: navigate, openInWeb: openInWeb)
+      NativeOutcomeCard(api: api, message: message, navigate: navigate)
     case "ConnectComms":
       NativeConnectCommsCard(api: api, message: message, navigate: navigate)
     case "ConnectEmail":
       NativeConnectEmailCard(api: api, message: message, navigate: navigate)
     default:
-      NativeCardHandoff(openInWeb: openInWeb)
+      NativeCardUnsupported()
     }
   }
 }

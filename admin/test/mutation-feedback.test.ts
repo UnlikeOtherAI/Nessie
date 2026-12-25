@@ -65,6 +65,22 @@ const REASON = 'Swallowed before the app-wide MutationCache.onError default (aud
   + 'toFormErrors/formErrorMessage here, then delete this line.'
 
 const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
+  'components/features/projects/ProjectKickoffCard.tsx':
+    'The card shows interview.failed and dismiss.isError as a FormError above its two buttons.',
+  'components/features/sms/useNumberCalls.ts':
+    'NumberCalls on the web and in Admin reads start.error and transfer.error next to the affected call.',
+  'components/features/sms/useNumberDestination.ts':
+    'NumberDestination and native NumberRouting show smsAction.error and voiceAction.error by destination.',
+  'components/features/sms/useNumberOwner.ts':
+    'NumberOwner and native NumberRouting show action.error under the owner choice.',
+  'components/features/sms/usePrepaidForm.ts':
+    'TeamNumberPrepaid and native NumberPrepaid read action.error for credit recovery or a billing error.',
+  'components/features/task-sets/useBatchJob.ts':
+    'TaskSetDetailPage and native Batch show action.error. Both editors await the update and show autosave failures.',
+  'components/features/usage/usePriceForm.ts':
+    'PricingDialog and native Pricing keep the editor open and show save.error below the rates.',
+  'pages/admin/EnterprisePage.tsx':
+    'useDomainSettings combines save, test and remove errors. DomainSettings renders that feedback in an alert.',
   'pages/project/SharedBoardPage.tsx':
     'The ticket dialog renders save.isError as a FormError and stays open with the draft for a retry.',
   'pages/project/settings/BoardSharingSection.tsx':
@@ -117,8 +133,9 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
   'components/features/agent-portraits/AgentPortraitsSettings.tsx':
     'Hands both style writes to PortraitStylePanel, whose useAutosave catches a rejected save and shows '
     + '"could not save" under the picker; a refused redraw start renders startRedraw.isError in PortraitRedrawOffer.',
-  'components/features/agent-portraits/PlatformPortraitRedrawSection.tsx':
-    'The one-off redraw renders start.isError as an inline alert under its counts.',
+  'facades/executors/useT3OrganizeSiteAgent.ts':
+    'The page tool returns the typed refusal from mutateT3Session to its caller. The facade maps transport failures '
+    + 'to not_sent or unknown, and the tool reports page_retired if the target went away.',
   'components/features/comms/newsletter/SetupRows.tsx':
     'Each row hands its write to SavedSelect or SavedTextField (SavedFields.tsx), which catches the rejection and '
     + 'says the refusal under the control that made it.',
@@ -176,15 +193,41 @@ const showsMutationNotices = (source: string): boolean => {
   const displayed = [...source.matchAll(guardPattern)]
     .filter((guard) => {
       const notice = source.slice(guard.index + guard[0].length)
-      return /^\s*(?:<Notice\b|<p\b[^<>]*\brole=["']alert["'])/.test(notice)
+      return /^\s*(?:\(\s*)?(?:<(?:Notice|FormError)\b|<p\b[^<>]*\brole=["']alert["'])/.test(notice)
     })
     .flatMap((guard) => [...guard[1]!.matchAll(/(\w+)\.isError/g)].map((part) => part[1]))
+  // Native lists publish a notice instead of rendering JSX. Count only a
+  // labelled danger notice inserted directly under the mutation's own guard.
+  const nativeGuard = /\bif \((?:\w+ && )?(\w+\.isError(?: \|\| \w+\.isError)*)\)\s*/g
+  for (const guard of source.matchAll(nativeGuard)) {
+    const after = source.slice(guard.index + guard[0].length)
+    const insert = /^(?:\w+|\(sheet\?\.items \?\? items\))\.(?:push|unshift)\(\{([^{}]+)\}\)/.exec(after)
+    const row = insert?.[1]
+    if (row && /\bkind: 'notice'/.test(row) && /\btone: 'danger'/.test(row) && /\blabel:/.test(row)) {
+      for (const part of guard[1]!.matchAll(/(\w+)\.isError/g)) displayed.push(part[1])
+    }
+  }
   return calls.length > 0 && calls.length === [...source.matchAll(/\.mutate(?:Async)?\(/g)].length
     && calls.every((call) => displayed.includes(call[1]))
 }
 
+test('a native notice reports the failed write on the list or its open sheet', () => {
+  const row = "{ id: 'failed', kind: 'notice', tone: 'danger', label: message }"
+  const send = 'save.mutate(value); '
+  const report = 'if (save.isError) items.push(' + row + ')'
+  assert.ok(showsMutationNotices(send + report))
+  assert.ok(showsMutationNotices(send + 'if (save.isError) (sheet?.items ?? items).unshift(' + row + ')'))
+  assert.ok(!showsMutationNotices(send + report.replace('save.isError', 'query.isError')))
+  assert.ok(!showsMutationNotices(send + report.replace('danger', 'success')))
+  assert.ok(!showsMutationNotices(send + report.replace('if (', 'if (!')))
+  assert.ok(!showsMutationNotices(send + 'remove.mutate(id); ' + report))
+})
+
 test('an inline notice must belong to the mutation that can fail', () => {
   assert.ok(showsMutationNotices('save.mutate(value); {save.isError && <Notice />}'))
+  assert.ok(showsMutationNotices('save.mutate(value); {save.isError ? <FormError /> : null}'))
+  assert.ok(showsMutationNotices('save.mutate(value); {save.isError ? (\n<p role="alert"/> ) : null}'))
+  assert.ok(!showsMutationNotices('save.mutate(value); {settings.isError ? <FormError /> : null}'))
   assert.ok(showsMutationNotices('add.mutate(value); bind.mutate(id); '
     + '{add.isError || bind.isError ? <p role="alert"/> : null}'))
   assert.ok(!showsMutationNotices('save.mutate(value); {save.isError && <p role="note"/>}'))

@@ -8,6 +8,7 @@ import { CrmRecordError } from '../../services/comms/crm-records/provider.js'
 import { sendCustomerProviderError } from './customer-read.js'
 import { requireMailMutationRequest } from '../connected-mail-route-context.js'
 import { taskEventOriginFor } from '../../lib/task-event-origin.js'
+import { publishCommsTeamHint } from '../../realtime/publish-invalidation.js'
 import type { RouteDeps } from '../types.js'
 
 const Params = z.object({ taskId: z.string().uuid() })
@@ -46,7 +47,11 @@ export const registerClientTaskRoutes = (app: FastifyInstance, deps: RouteDeps) 
     const body = parseInput(ClientTaskCreateSchema, request.body, reply)
     if (!actor || !body || !deps.requireUserActor(actor, reply)
       || !requireMailMutationRequest(request, reply, deps)) return reply
-    return answer(reply, () => service.create(actor, body, randomUUID(), taskEventOriginFor(request)))
+    return answer(reply, async () => {
+      const res = await service.create(actor, body, randomUUID(), taskEventOriginFor(request))
+      publishCommsTeamHint(deps.realtimeHub, actor)
+      return res
+    })
   })
   app.post('/api/v1/comms/tasks/:taskId', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
@@ -55,6 +60,10 @@ export const registerClientTaskRoutes = (app: FastifyInstance, deps: RouteDeps) 
       || !requireMailMutationRequest(request, reply, deps)) return reply
     const params = parseInput(Params, request.params, reply, 'params')
     if (!params) return reply
-    return answer(reply, () => service.change(actor, params.taskId, body, taskEventOriginFor(request)))
+    return answer(reply, async () => {
+      const res = await service.change(actor, params.taskId, body, taskEventOriginFor(request))
+      publishCommsTeamHint(deps.realtimeHub, actor)
+      return res
+    })
   })
 }

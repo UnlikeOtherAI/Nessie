@@ -12,13 +12,13 @@ import { goalRevisionReceipt, retainGoalRevisionArchives } from './context-goal-
 import { loadRunContextPolicy } from './context-policy-read.js'
 import {
   admitContextBlock, applyManagedContextEdit, assembleContextManifest, createContextManifest,
-  hashContextContent, hashJsonValue, inspectManagedContext,
+  hashContextContent, hashJsonValue,
   type ContextBlock, type ContextManifest, type ContextSource, type ManagedContextEdit, type ManagedContextSourceText,
 } from '@deep/agent'
 import type { ProviderMessage } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { z } from 'zod'
-import { EditSchema, pageLimit } from './context-view-tool.js'
+import { EditSchema, EvidenceDirectoryPage, EvidencePage, inspectContextPage } from './context-view-tool.js'
 import { createContextWorkLog, isWorkStateBlock } from './context-work-log.js'
 import { estimateMessagesTokens, groupMessages } from '../context-management.js'
 import { isExpandableSpan } from './context-evidence-retirement.js'
@@ -405,28 +405,13 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     await authorize(view)
     if (args.action === 'plan') return workLog.plan(args)
     if (args.action === 'work_log') return workLog.workLog(args)
-    if (args.action === 'inspect') {
-      const page = z.object({ offset: z.number().int().nonnegative().default(0),
-        sourceOffset: z.number().int().nonnegative().default(0),
-        limit: pageLimit(16) }).parse(args)
-      const inventory = inspectManagedContext(view.manifest)
-      const spans = view.spanSources ?? []
-      return { success: true, output: JSON.stringify({ ...inventory,
-        blocks: inventory.blocks.slice(page.offset, page.offset + page.limit),
-        totalBlocks: inventory.blocks.length,
-        nextOffset: page.offset + page.limit < inventory.blocks.length ? page.offset + page.limit : null,
-        spanSources: spans.slice(page.sourceOffset, page.sourceOffset + page.limit).map(span => ({
-          source: span.source, evidenceRef: span.evidenceRef, length: span.length,
-          assignmentId: span.assignmentId, parentEvidenceId: span.parentEvidenceId,
-        })), totalSpanSources: spans.length,
-        nextSourceOffset: page.sourceOffset + page.limit < spans.length ? page.sourceOffset + page.limit : null,
-      }) }
+    if (args.action === 'inspect') return inspectContextPage(view, args)
+    if ((args.action === 'evidence' || args.action === 'evidence_directory')
+      && args.assignmentId && args.parentEvidenceId) {
+      return { success: false, output: 'Choose one evidence route, assignmentId or parentEvidenceId.' }
     }
     if (args.action === 'evidence_directory') {
-      const page = z.object({ assignmentId: z.string().uuid().optional(),
-        parentEvidenceId: z.string().uuid().optional(),
-        cursor: z.string().uuid().optional(), limit: pageLimit(16) }).parse(args)
-      if (page.assignmentId && page.parentEvidenceId) throw new ContextDurabilityError('Evidence route is ambiguous')
+      const page = EvidenceDirectoryPage.parse(args)
       const authorize = (receipts: ContextSourceReceipt[]) => authorizeContextSources(deps, payload, context, receipts)
       if (page.assignmentId) return { success: true, output: JSON.stringify(await listReturnedWorkerEvidence({
         deps, payload, context, assignmentId: page.assignmentId, cursor: page.cursor, limit: page.limit,
@@ -439,17 +424,19 @@ export const createRunContextController = async (deps: ExecutionDependencies,
         where: location, cursor: page.cursor, limit: page.limit, authorize, authorizeInvestigations })) }
     }
     if (args.action === 'evidence' && typeof args.evidenceId === 'string') {
-      const range = z.object({ offset: z.number().int().nonnegative().default(0),
-        limit: pageLimit(4000) }).parse({ offset: args.offset, limit: args.limit })
+      const { offset, limit, ...route } = EvidencePage.parse(args)
       let receipts: ContextSourceReceipt[] = []
-      const route = z.object({ assignmentId: z.string().uuid().optional(),
-        parentEvidenceId: z.string().uuid().optional() }).parse(args)
       const evidence = await resolveEvidence(args.evidenceId, route, async admitted => {
           await authorizeContextSources(deps, payload, context, admitted)
           receipts = admitted
         })
       const content = JSON.stringify(evidence)
-      if (range.offset > content.length) throw new ContextDurabilityError('Evidence range starts beyond its content')
+      // Only an authorized, integrity-checked read can disclose a length. A bad
+      // cursor neither advances the working view nor proves the tail was read.
+      if (offset > content.length) return { success: false, output: JSON.stringify({
+        code: 'evidence_range_past_end', totalLength: content.length,
+        retry: 'Use the last valid nextOffset for this evidence or restart at offset 0.',
+      }) }
       const sourceId = `evidence:${args.evidenceId}`
       if (!view.spanSources?.some(span => span.source.id === sourceId)) {
         const source = { id: sourceId, hash: hashContextContent(content), version: hashContextContent(content) }
@@ -458,9 +445,9 @@ export const createRunContextController = async (deps: ExecutionDependencies,
             evidenceRef: args.evidenceId, length: content.length, format: 'json', ...route }],
           manifest: createContextManifest({ ...view.manifest, revision: view.manifest.revision + 1 }) })
       }
-      const end = Math.min(content.length, range.offset + range.limit)
+      const end = Math.min(content.length, offset + limit)
       return { success: true, output: JSON.stringify({ evidenceId: args.evidenceId, sourceId,
-        start: range.offset, end, totalLength: content.length, text: content.slice(range.offset, end),
+        start: offset, end, totalLength: content.length, text: content.slice(offset, end),
         nextOffset: end < content.length ? end : null }) }
     }
     if (args.action !== 'edit' || strategy !== 'agent_managed') return { output: 'This context action is unavailable.', success: false }

@@ -9,7 +9,7 @@
   "where": {
     "title": "Waar elk onderdeel staat",
     "items": [
-      "<strong>Agent → Vaardigheden</strong>: zet de 13 ingebouwde engineering-vaardigheden aan of uit voor elke agent.",
+      "<strong>Agent → Vaardigheden</strong>: zet de 14 ingebouwde engineering-vaardigheden aan of uit voor elke agent.",
       "<strong>Documenten</strong> en <strong>Project → Documenten</strong>: publiceer je team- en projectspecifieke <code>development.md</code>-draaiboeken.",
       "<strong>Dev → Modelvoorkeuren</strong>: kies standaardmodellen en inspanningsniveaus voor coding en review voor je team.",
       "<strong>Project → Overzicht</strong>: bekijk wat jouw actie vraagt, actief codingwerk, klant- en crashdruk, herhaalde agentfouten en ontbrekende traceerbaarheidstools.",
@@ -34,7 +34,7 @@
   "skills": {
     "title": "Kies engineering-vaardigheden voor je agent",
     "text": [
-      "Nessie bevat 13 ingebouwde engineering-vaardigheden. Open een agent, ga naar <strong>Vaardigheden</strong> en kies hoe elke vaardigheid laadt: <strong>Beschikbaar</strong> (de agent laadt haar wanneer een taak erom vraagt), <strong>Altijd</strong> (bij elke run geladen) of <strong>Uitgesloten</strong> (uitgeschakeld).",
+      "Nessie bevat 14 ingebouwde engineering-vaardigheden. Open een agent, ga naar <strong>Vaardigheden</strong> en kies hoe elke vaardigheid laadt: <strong>Beschikbaar</strong> (de agent laadt haar wanneer een taak erom vraagt), <strong>Altijd</strong> (bij elke run geladen) of <strong>Uitgesloten</strong> (uitgeschakeld).",
       "Zet voor een vaste CTO- of lead-engineering-agent <strong>Code review</strong> (<code>code-review</code>) en <strong>Engineering retro</strong> (<code>retro</code>) op <strong>Altijd</strong> als ze standaard actief moeten zijn, en houd de rest op <strong>Beschikbaar</strong> zodat gesprekken gefocust blijven."
     ],
     "headers": {
@@ -47,6 +47,11 @@
         "<strong>CTO-onboarding</strong><br/><code>cto-onboarding</code>",
         "Configuratie",
         "De repositories, borden en documenten van een project verkent, alleen de ontbrekende vragen stelt en je team- en projectdraaiboeken <code>development.md</code> opstelt of bijwerkt."
+      ],
+      [
+        "<strong>Ondervraag me</strong><br/><code>grill-me</code>",
+        "Planning",
+        "Ondervraagt je over een geheel nieuw project met vragenkaarten en schrijft daarna een projectbriefing, een beslissingslogboek en een architectuur in de Docs."
       ],
       [
         "<strong>Doorvragen met documenten</strong><br/><code>grill-with-docs</code>",
@@ -140,7 +145,9 @@
     "title": "Stel standaardmodellen in voor coding en multi-model reviews",
     "text": [
       "Open <dev>Dev → Modelvoorkeuren</dev> om te bepalen welke modellen en inspanningsniveaus planning, implementatie, snelle fixes en onafhankelijke reviews uitvoeren op je gekoppelde computers.",
-      "Door één modelfamilie te laten coderen en een andere familie de kritische review te laten doen, vang je blinde vlekken op die één model mist. Werk voorkeuren bij zodra er nieuwe modellen beschikbaar komen — of pas ze direct aan via MCP."
+      "Door één modelfamilie te laten coderen en een andere familie de kritische review te laten doen, vang je blinde vlekken op die één model mist. Werk voorkeuren bij zodra er nieuwe modellen beschikbaar komen — of pas ze direct aan via MCP.",
+      "Standaard vraagt een CTO-agent om één onafhankelijke reviewer voor een kleine wijziging die makkelijk terug te draaien is. Hij vraagt er twee, uit verschillende modelfamilies, als een wijziging inloggen, rechten, facturering, geheimen of opgeslagen gegevens raakt, of als het risico onduidelijk is. Je eigen reviewregels gaan altijd voor.",
+      "Een review stopt na drie rondes, tenzij je project een andere limiet instelt. Blijft er een ernstig probleem over, dan legt de agent het met een aanbeveling aan je voor in plaats van een nieuwe ronde te starten."
     ]
   },
   "learning": {
@@ -157,7 +164,8 @@
     ],
     "retroTitle": "Draai trace-gebaseerde retrospectives",
     "retroText": [
-      "Vraag je CTO-agent om een engineering-retro na een sprint, epic of drukke week. In plaats van te gokken onderzoekt de agent recente geslaagde en mislukte runs in de openbare projectkanalen om te laten zien welke tools het vaakst faalden, welke runs vastliepen op dezelfde stap en of het foutpercentage daalde na je laatste opgeslagen regel."
+      "Vraag je CTO-agent om een engineering-retro na een sprint, epic of drukke week. In plaats van te gokken onderzoekt de agent recente geslaagde en mislukte runs in de openbare projectkanalen om te laten zien welke tools het vaakst faalden, welke runs vastliepen op dezelfde stap en of het foutpercentage daalde na je laatste opgeslagen regel.",
+      "Als de agent T3 Code op een verbonden Nessie Computer kan gebruiken, leest die ook die codeersessies. Als dezelfde fout vaker dan één keer voorkomt, stelt de agent een kleine herhaalbare test voor die op dezelfde manier faalt, zodat je ziet of een oplossing echt werkt."
     ]
   },
   "overview": {
@@ -166,7 +174,7 @@
       "Softwareprojecten tonen een rustig, ruisvrij operationeel overzicht direct in <strong>Project → Overzicht</strong>. Als alles groen is, staat er niets overbodigs. Kaarten verschijnen alleen wanneer iets om aandacht of een beslissing vraagt:"
     ],
     "items": [
-      "<strong>Actie vereist</strong>: gepauzeerde of kapotte automatiseringen, tickets die wachten op een offline computer en openstaande goedkeuringen.",
+      "<strong>Actie vereist</strong>: gepauzeerde of kapotte automatiseringen, tickets die wachten op een offline computer, tickets die niet meer bewegen en openstaande goedkeuringen die je akkoord nodig hebben.",
       "<strong>Live engineeringpuls</strong>: actieve codingsessies met het gebruikte model, tickets die wachten op review en mislukte live-verificaties.",
       "<strong>Klant- en productiedruk</strong>: open Sentry-crashtickets en door klanten gemelde problemen uit Clients.",
       "<strong>Herhaalde agentfouten</strong>: teruggevallen engineeringregels met directe acties <strong>Markeer als nageleefd</strong> en <strong>Intrekken</strong> op de kaart.",

@@ -16,8 +16,12 @@ export type ChannelWorkspaceScope = {
   wireframeContext?: import('@nessie/schemas').WireframeAuthoringContext
   /** An owning activity surface intentionally has no generic agent conversation record. */
   activityOnly?: boolean
-  /** Owning read-only surfaces must not invite a person to send a first message. */
-  emptyState?: ReactNode
+  /**
+   * Owning read-only surfaces must not invite a person to send a first
+   * message. A surface that does invite one passes a function and is handed
+   * the way to send it (a family helper's "things to ask").
+   */
+  emptyState?: ReactNode | ((send: (text: string) => void) => ReactNode)
   /**
    * The conversation's messages and composer, attachments included, without
    * the room's tabs: a surface that draws its own header and places around it

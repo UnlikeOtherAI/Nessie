@@ -797,25 +797,6 @@
     "within": "Reply within {{count}} minutes"
   },
   "setup": {
-    "intro": {
-      "title": "Clients",
-      "lead": "Every customer conversation in one place, answered by your team or your agents.",
-      "inbox": {
-        "title": "One inbox",
-        "body": "Email, Facebook, Instagram, SMS and WhatsApp messages arrive together, each with the whole history of the person writing."
-      },
-      "agents": {
-        "title": "Agents that answer",
-        "body": "Agents use your team’s documents and saved replies to help when asked or prepare replies. Email always waits for a person to press Send; other channels can reply automatically when you allow it."
-      },
-      "records": {
-        "title": "Who you are talking to",
-        "body": "Contacts, businesses and pipeline stages, stored in DeepCRM and linked to your team automatically."
-      },
-      "trial": "Try Clients free for a month",
-      "back": "Go back",
-      "trialNote": "The first month is free. Nothing is charged until you choose a plan."
-    },
     "guide": {
       "lead": "Connect a channel and decide who answers.",
       "channel": {

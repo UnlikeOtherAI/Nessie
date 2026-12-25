@@ -51,6 +51,30 @@
   :is(.finance-records, .finance-table) table[data-stack='sm'] > tbody > tr > td {
     display: block; min-width: 0; height: auto; padding: 0; border-bottom: 0;
   }
+  /* Keep the single row action alongside its title, with labelled details below. */
+  .finance-table table[data-stack='sm'] > tbody > tr {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .375rem .5rem;
+    align-items: center;
+    overflow-wrap: anywhere;
+  }
+  .finance-table table[data-stack='sm'] > tbody > tr > td { grid-column: 1 / -1; }
+  .finance-table table[data-stack='sm'] > tbody > tr:has(> td > .admin-table-row-open) > td:first-child {
+    grid-column: 1;
+    font-weight: var(--font-weight-medium);
+  }
+  .finance-table table[data-stack='sm'] > tbody > tr > td:has(> .admin-table-row-open) {
+    grid-area: 1 / 2;
+  }
+  .finance-table table[data-stack='sm'] > tbody > tr > td:has(> bdi):not(:first-child) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: .25rem 1rem;
+    text-align: start;
+  }
+  .finance-table table[data-stack='sm'] > tbody > tr > td:has(> bdi:empty):not(:first-child) { display: none; }
   .finance-table table[data-stack='sm'] > tbody > tr > td.text-right:not(:has(.admin-table-row-open)) { text-align: start; }
   :is(.finance-records, .finance-table) table[data-stack='sm'] > tbody > tr > td > [class~='sm:hidden'] { display: block; }
 }

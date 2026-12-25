@@ -3,7 +3,7 @@
     "navigation": {
       "title": "Orientuokitės Nessie aplinkoje",
       "text": [
-        "Atidarę savo komandos Nessie adresą pradedate skiltyje <strong>Kanalai</strong>. Kompiuteryje naudokite navigaciją kairėje, o telefone – skirtukus apačioje, kad pereitumėte tarp sričių. Telefono naršyklėje, jei skirtukas nematomas, patikrinkite <strong>Daugiau</strong>. Kai vėl atidarote „Android“ programėlę, galite pasirinkti, kur eiti, kol „Nessie“ tikrina, ar esate prisijungę. Palieskite neseniai naudotą kanalą. Jis atsivers, kai „Nessie“ patvirtins, kad vis dar turite prieigą.",
+        "Atidarę savo komandos Nessie adresą pradedate skiltyje <strong>Kanalai</strong>. Kompiuteryje naudokite navigaciją kairėje, o telefone – skirtukus apačioje, kad pereitumėte tarp sričių. Telefono naršyklėje, jei skirtukas nematomas, patikrinkite <strong>Daugiau</strong>.",
         "Grįžkite į <strong>Kanalai</strong>, kad <conversations>tęstumėte pokalbį</conversations>, atidarykite <strong>Projektai</strong>, kad <projects>rastumėte projektą</projects>, arba atidarykite <strong>Docs</strong>, kad <documents>rastumėte failą</documents>.",
         "Naudokite <strong>Naujausi kanalai</strong>, kad grįžtumėte į aplankytą pokalbį. Kompiuteryje viršutinėje juostoje naudokite <strong>Atgal</strong> ir <strong>Pirmyn</strong>, kad grįžtumėte per aplankytas vietas."
       ]
@@ -46,6 +46,18 @@
       "text": [
         "Ieškokite <docs>Nessie dokumentacijoje</docs> užduoties veiksmų. Norėdami pranešti apie problemą arba pasiūlyti patobulinimą, atidarykite paskyros meniu ir pasirinkite <strong>Siųsti atsiliepimą</strong>. Telefone paskyros meniu rasite <strong>Kanalai</strong> viršuje.",
         "Taip pat galite savais žodžiais paklausti bet kurio agento, pavyzdžiui, „Kaip pridėti kolegą?“. Jis suranda veiksmus šioje dokumentacijoje ir pateikia puslapio nuorodą. Pasakykite „Nuvesk mane ten“, ir jis atidarys puslapį už jus."
+      ]
+    },
+    "phoneApps": {
+      "title": "Telefono programėlės",
+      "items": [
+        "Atnaujinus į naujas telefono programėles visi dar kartą prisijungia. Ištrynus ir vėl įdiegus programėlę taip pat būsite atjungti.",
+        "Viename telefone telpa iki šešių paskyrų; pridėkite ir keiskite jas paskyros meniu. Atsijungus iš telefono pašalinami tos paskyros įrašyti duomenys ir pranešimai.",
+        "Programėlės saugo pokalbių, projektų, užduočių, dokumentų, lentelių, skydelių, klientų sąrašų ir Šeimos kopiją, todėl ekranai atsiveria iškart ir tada atsinaujina.",
+        "Jos nesaugo administravimo puslapių, Finansų, prijungto pašto, įspėjimų, slaptažodžių, Šeimos saugumo ekranų ar paieškos rezultatų kopijų.",
+        "Dev išsaugo jūsų atvertas sesijas. „T3 Code“ sesiją galima skaityti ir tada, kai jos kompiuteris išjungtas.",
+        "Administravime ir Jūsų nustatymuose yra tie patys puslapiai kaip žiniatinklio programoje; ką matote, priklauso nuo jūsų vaidmens. Nuorodos į „Nessie“ puslapius agento atsakyme ar kortelėje atsiveria programėlėje. Bendrinamos nuorodos ir viešos formos atsiveria naršyklėje.",
+        "Norėdami pranešti apie problemą, papurtykite telefoną arba planšetę. Atsidaro atsiliepimas su pridėtu ekrano vaizdu, kurį prieš siųsdami galite pašalinti. Kol ekrane rodomas slaptažodis arba raktas, nieko nevyksta."
       ]
     }
   }

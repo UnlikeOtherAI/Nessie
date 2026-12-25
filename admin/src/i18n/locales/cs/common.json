@@ -576,6 +576,7 @@
       "repository_feedback_unverified": "nemohl ověřit pull request",
       "checklist_updated": "aktualizace kontrolního seznamu",
       "evals_updated": "aktualizace ověření",
+      "dependencies_changed": "aktualizace závislostí",
       "schedule": {
         "fromTo": "změna termínu z {{from}} na {{to}}",
         "to": "nastavení termínu na {{to}}",

@@ -6,7 +6,7 @@
   },
   "baseUrl": {
     "heading": "Základní URL",
-    "origin": "Nessie Cloud servíruje API na adrese https://api.nessie.works. Vlastní hostování platformy je určeno pro firemní zákazníky; její základní URL je původ, na kterém jejich nasazení API servíruje — provozovatel ho nastaví jako <code>NESSIE_API_PUBLIC_URL</code> a stejnou hodnotu API používá, když potřebuje vytvořit vlastní absolutní URL. Na instanci, kterou provozujeme my, je to <code>https://api.nessie.works</code>; vývojová instance spuštěná příkazem <code>pnpm dev</code> odpovídá na <code>http://localhost:5454</code>.",
+    "origin": "Nessie Cloud používá <code>https://api.nessie.works</code>. Při vlastním hostování použijte adresu API nastavenou v <code>NESSIE_API_PUBLIC_URL</code>. Výchozí adresa pro <code>pnpm dev</code> je <code>http://localhost:5454</code>.",
     "cors": "Webová aplikace pro administraci má jiný původ než API, proto na prohlížečové klienty platí seznam povolených CORS (<code>NESSIE_CORS_ORIGINS</code>). Požadavky ze skriptu nebo serveru nemají původ, který by se kontroloval, a na ně to nemá vliv."
   },
   "auth": {
@@ -16,7 +16,7 @@
     "getting": {
       "heading": "Získání tokenu",
       "session": "<code>POST /api/auth/session</code> vytvoří relaci. Odpoví přístupovým tokenem a identitou volajícího a obnovovací token nastaví jako samostatnou cookie typu HTTP-only.",
-      "modes": "Na hostovaných a podnikových nasazeních použijte nastaveného poskytovatele identity. Místní režim přijímá e-mail a heslo pouze pro místní účet v organizaci bez externí vazby identity."
+      "modes": "V cloudových i vlastních nasazeních použijte nastaveného poskytovatele identity. Místní režim přijímá e-mail a heslo pouze pro místní účet v organizaci bez externí vazby identity."
     },
     "sso": {
       "heading": "Přihlášení přes poskytovatele identity",
@@ -43,7 +43,7 @@
   "firstRequest": {
     "title": "Zkontrolujte připojení k API",
     "text": [
-      "Před odesláním tokenu zkuste veřejný health endpoint a ověřte hostitele API. U podnikového hostingu nahraďte hostitele API adresou svého nasazení."
+      "Před odesláním tokenu zkuste veřejný health endpoint a ověřte hostitele API. Při vlastním hostování nahraďte hostitele API adresou svého nasazení."
     ],
     "after": [
       "Po přihlášení zavolejte <code>GET /api/auth/me</code> s nosným tokenem relace a před čtením či zápisem týmových dat zkontrolujte vrácenou identitu a tým. Nosný token i obnovovací cookie uchovávejte v soukromém úložišti klienta. U AI aplikace používající MCP postupujte podle <mcp>MCP a připojené nástroje</mcp>."

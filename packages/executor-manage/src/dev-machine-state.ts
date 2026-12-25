@@ -151,3 +151,88 @@ export const devRunningCount = async (tx: Prisma.TransactionClient, id: string,
   const unidentified = observed?.activeT3ThreadIds == null ? observed?.activeT3Sessions ?? 0 : 0
   return row!.native + row!.pending + row!.t3 + unidentified
 }
+
+/** Batched running count for a list of machines (exact semantics of `devRunningCount`). */
+export const devRunningCounts = async (
+  tx: Prisma.TransactionClient,
+  entries: ReadonlyArray<{ id: string; observed?: ReturnType<typeof devHostTelemetry> }>,
+): Promise<Map<string, number>> => {
+  const result = new Map<string, number>()
+  if (!entries.length) return result
+  const ids = entries.map(entry => entry.id)
+  const idSql = Prisma.join(ids.map(id => Prisma.sql`${id}::uuid`))
+  const [linkedRows, slotRows, hostRows] = await Promise.all([
+    tx.$queryRaw<Array<{ executorId: string; threadId: string | null }>>`
+      SELECT e.machine_id::text AS "executorId", l.thread_id AS "threadId"
+      FROM dev_thread_links l
+      JOIN dev_environments e ON e.id = l.environment_id
+      JOIN executors machine ON machine.id = e.machine_id AND machine.organization_id = e.organization_id
+      JOIN mcp_server_instances instance ON instance.id = e.instance_id AND instance.organization_id = e.organization_id
+      JOIN teams team ON team.id = e.team_id AND NOT team.system_managed
+      JOIN projects team_anchor ON team_anchor.id = team.project_id AND team_anchor.organization_id = e.organization_id
+      LEFT JOIN executor_team_access sharing ON sharing.executor_id = machine.id
+      LEFT JOIN projects placement ON placement.id = machine.project_id
+      WHERE e.machine_id IN (${idSql})
+        AND e.team_id = l.team_id AND e.organization_id = l.organization_id
+        AND (machine.pairing_team_id IN (team.id::text, team.external_team_id)
+          OR (machine.pairing_team_id IS NULL AND (sharing.team_id = team.id
+            OR (sharing.executor_id IS NULL AND (placement.team_id = team.id
+              OR (placement.team_id IS NULL AND placement.id = team.project_id))))))
+        AND machine.scope_kind = 'private' AND machine.pairing_owner_user_id = instance.installed_by
+        AND instance.scope_type = 'user' AND instance.scope_id = instance.installed_by
+        AND instance.lifecycle_state = 'active' AND machine.t3_connect_host IS NOT NULL
+        AND machine.t3_connect_observed_at > CURRENT_TIMESTAMP - INTERVAL '60 seconds'
+        AND instance.transport_config->>'url' = CONCAT('https://', machine.t3_connect_host, '/mcp')
+        AND l.state IN (${Prisma.join(liveDevThreadStates)})`,
+    tx.$queryRaw<Array<{ executorId: string; sessionId: string | null }>>`
+      SELECT executor_id::text AS "executorId", session_id AS "sessionId"
+      FROM dev_session_slots
+      WHERE executor_id IN (${idSql})`,
+    tx.$queryRaw<Array<{ executorId: string; sessionId: string }>>`
+      SELECT executor_id::text AS "executorId", session_id::text AS "sessionId"
+      FROM executor_host_sessions
+      WHERE executor_id IN (${idSql}) AND status IN ('working', 'starting')`,
+  ])
+  const hostByMachine = new Map<string, Set<string>>()
+  for (const row of hostRows) {
+    let set = hostByMachine.get(row.executorId)
+    if (!set) { set = new Set(); hostByMachine.set(row.executorId, set) }
+    set.add(row.sessionId)
+  }
+  const pendingByMachine = new Map<string, number>()
+  const t3ByMachine = new Map<string, Set<string>>()
+  const addT3 = (executorId: string, threadId: string) => {
+    let set = t3ByMachine.get(executorId)
+    if (!set) { set = new Set(); t3ByMachine.set(executorId, set) }
+    set.add(threadId)
+  }
+  for (const row of linkedRows) {
+    if (row.threadId === null) {
+      pendingByMachine.set(row.executorId, (pendingByMachine.get(row.executorId) ?? 0) + 1)
+    } else {
+      addT3(row.executorId, row.threadId)
+    }
+  }
+  const extraNativeByMachine = new Map<string, number>()
+  for (const row of slotRows) {
+    const sid = row.sessionId
+    if (sid === 't3-pending' || sid === 't3-accepted') {
+      pendingByMachine.set(row.executorId, (pendingByMachine.get(row.executorId) ?? 0) + 1)
+    } else if (sid?.startsWith('t3:')) {
+      addT3(row.executorId, sid.slice(3))
+    } else if (sid !== 't3-retry') {
+      if (!sid || !hostByMachine.get(row.executorId)?.has(sid)) {
+        extraNativeByMachine.set(row.executorId, (extraNativeByMachine.get(row.executorId) ?? 0) + 1)
+      }
+    }
+  }
+  for (const { id, observed } of entries) {
+    const known = new Set(t3ByMachine.get(id))
+    for (const activeId of observed?.activeT3ThreadIds ?? []) known.add(activeId)
+    const native = (hostByMachine.get(id)?.size ?? 0) + (extraNativeByMachine.get(id) ?? 0)
+    const pending = pendingByMachine.get(id) ?? 0
+    const unidentified = observed?.activeT3ThreadIds == null ? observed?.activeT3Sessions ?? 0 : 0
+    result.set(id, native + pending + known.size + unidentified)
+  }
+  return result
+}

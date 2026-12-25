@@ -55,7 +55,7 @@
     "after": [
       "Stranica prikazuje <strong>Uživo na …</strong> kada se balončić učita na vašem sajtu. Poruke stižu u inbox Klijenata.",
       "У одељку <strong>Show on</strong> изаберите мобилни телефон, таблет и/или рачунар. На почетку су изабране све три опције; поништите све изборе да бисте свуда сакрили ћаскање. Одлучује ширина прегледача: телефон испод 768 px, таблет 768–1023 px, рачунар од 1024 px. Преглед изгледа остаје видљив.",
-      "Na iPhone uređaju nakon izmene teksta dodirnite <strong>Save</strong>. U veb-aplikaciji izmene se čuvaju automatski. Da biste kasnije promenili razgovor, otvorite ga iz <strong>Kanala</strong> ili pritisnite <strong>Podešavanja kanala</strong> u prijemnom sandučetu kada prikazuje samo taj razgovor.",
+      "Da biste kasnije promenili razgovor, otvorite ga iz <strong>Kanala</strong> ili pritisnite <strong>Podešavanja kanala</strong> u prijemnom sandučetu kada prikazuje samo taj razgovor.",
       "Da biste uklonili balončić sa svog sajta, isključite <strong>Prikaži na sajtu</strong> pod <strong>Postavite ga na svoj sajt</strong>. Nestaje za nekoliko minuta, a razgovori ostaju u inboxu.",
       "Dok posetiocima ne odgovara nijedan agent, status stranice kaže <strong>Posetiocima još ne odgovara nijedan agent</strong>, a svaki razgovor u inboxu obrađuje vaš tim."
     ],
@@ -132,7 +132,7 @@
       "Ako Nessie kaže <strong>Završavanje podešavanja</strong>, pritisnite <strong>Pokušaj ponovo</strong>. Odgovori ostaju isključeni dok Meta ne potvrdi broj.",
       "Prijava preko Meta traje 15 minuta. Posle toga, prijavite se ponovo preko Meta.",
       "Možete da odgovorite u roku od 24 sata od poslednje poruke kupca, tekstom od najviše 4.096 znakova. Posle toga, vaš nacrt ostaje u polju za odgovor, ali <strong>Pošalji</strong> je isključeno dok kupac ponovo ne napiše.",
-      "Fotografije, glasovne poruke, video-snimci i fajlovi koje kupci šalju čuvaju se uz njihovu poruku. Odgovori su samo tekstualni.",
+      "Fotografije, glasovne poruke, video-snimci i fajlovi koje kupci šalju čuvaju se uz njihovu poruku. Glasovne poruke i video-snimci puštaju se na istom mestu, a u aplikacijama za telefon možete da promenite brzinu. Odgovori su samo tekstualni.",
       "Nessie nikada ne šalje odgovor dvaput. Ako WhatsApp ne potvrdi da je odgovor stigao, poruka prikazuje <strong>Isporuka nije potvrđena</strong>.",
       "Agenti rade samo na WhatsApp broju povezanom kao <strong>Timski</strong>."
     ]
@@ -178,7 +178,7 @@
     "steps": [
       "Otvorite stranicu kanala i pronađite agenta pod <strong>Agenti</strong>. Kod razgovora na sajtu nalazi se u koraku <strong>Ko odgovara</strong>.",
       "Dajte mu <strong>Nacrti na odobrenje</strong> ili <strong>Odgovara automatski</strong>, a kod imejla <strong>Nacrt</strong>. Ispod uloge pojavljuje se polje.",
-      "Na iPhone uređaju nakon izmene teksta dodirnite <strong>Save</strong>. U veb-aplikaciji izmene se čuvaju automatski."
+      "У апликацијама за телефон после уређивања текста додирните <strong>Save</strong>. U veb-aplikaciji izmene se čuvaju automatski."
     ],
     "after": [
       "Agent ih dobija svaki put kada na ovaj kanal stigne poruka kupca, odvojeno od onoga što je kupac napisao. Nigde drugde ih ne dobija.",

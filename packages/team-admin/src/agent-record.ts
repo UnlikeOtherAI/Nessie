@@ -32,6 +32,7 @@ import {
   redactExplicitToolPolicyProvenance,
 } from '@nessie/runtime'
 
+import { opensMemberConversations } from './agent-member-conversations.js'
 import { getGlobalAgentBlueprint } from './global-agent-blueprints.js'
 
 const PERSONAL_ASSISTANT_AGENT_KIND = 'personal_assistant' as const
@@ -433,6 +434,8 @@ export const mapAgentRecord = (agent: {
   recruitKey?: string | null
   systemSlug?: string | null
   visibility: 'private' | 'team'
+  /** Present on a full agent row; a narrower select that omits it leaves the record without it. */
+  memberConversations?: boolean
   homeChannelId?: string
   surfacePolicy: 'dm_only' | 'shared'
   delegationMode: 'act_as_requesting_user' | 'none'
@@ -483,6 +486,7 @@ export const mapAgentRecord = (agent: {
     systemSlug: agent.systemSlug ?? null,
     // Present only when true, so an ordinary agent's payload is unchanged.
     ...(isDmAddressableAgent(agent) ? { dmAddressable: true } : {}),
+    ...(opensMemberConversations(agent) ? { memberConversations: true } : {}),
     visibility: agent.visibility,
     ...(agent.homeChannelId ? { homeChannelId: parseChannelId(agent.homeChannelId) } : {}),
     surfacePolicy: agent.surfacePolicy,

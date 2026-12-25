@@ -131,6 +131,7 @@ struct NativeRecordEntry: Equatable {
   let assignee: String?
   let failureReason: String?
   let canDecide: Bool
+  let recordPath: String?
 
   init?(_ record: ChatValue) {
     let value = record["value"]
@@ -151,6 +152,9 @@ struct NativeRecordEntry: Equatable {
     assignee = proposal["assigneeName"].text.isEmpty ? nil : proposal["assigneeName"].text
     failureReason = record["failureReason"].text.isEmpty ? nil : record["failureReason"].text
     canDecide = record["canDecide"].yes
+    let target = proposal["clientRecord"]
+    recordPath = target == .null ? nil : "/comms/records/" + ["provider", "teamId", "objectId", "recordId"]
+      .map { inboxSegment(target[$0].text) }.joined(separator: "/")
   }
 
   /// The entry of this approval in `GET /api/v1/comms/conversations/:id/records`.

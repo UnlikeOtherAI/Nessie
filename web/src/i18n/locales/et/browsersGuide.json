@@ -2,7 +2,7 @@
   "intro": "Kui agent kasutab brauserit — et broneerida, tellida, postitada või midagi veebilehel otsida — näed iga sammu vestlusest, võid hoida brauseri eraldi aknas, kui teed midagi muud, ja võtta juhtimise igal hetkel üle. Agent ootab, kuni sul on kontroll, ja jätkab, kui annad selle tagasi.",
   "desktop": {
     "title": "Kelpie kasutamine arvutis",
-    "text": "Jäta Nessie oma Macis või Windowsi arvutis avatuks ja sisse logituks, et agent saaks seal Kelpie't kasutada. Päringu võid saata teisest seadmest, sealhulgas telefonist. Macis saad Kelpie avada ka menüüst Window → Open Browser. Töölauarakenduse kontomenüüs on brauseri avamise käsk dikteerimise kõrval. Macis leiad mõlemad ka menüüst Nessie → Tööriistad."
+    "text": "Nessie kasutab esmalt selle rakenduse brauserit, seejärel arvutit, kus oled Nessiesse sisse logitud, ja alles siis tasulist pilvebrauserit. Arvutis võib avaneda aken ka siis, kui saadad päringu veebist. Jäta Nessie oma Macis või Windowsi arvutis avatuks ja sisse logituks, et agent saaks seal Kelpie't kasutada. Päringu võid saata teisest seadmest, sealhulgas telefonist. Macis saad Kelpie avada ka menüüst Window → Open Browser. Töölauarakenduse kontomenüüs on brauseri avamise käsk dikteerimise kõrval. Macis leiad mõlemad ka menüüst Nessie → Tööriistad."
   },
   "computer": {
     "steps": [
@@ -21,7 +21,7 @@
     ]
   },
   "before": {
-    "title": "Enne alustamist",
+    "title": "Enne pilvebrauseri kasutamist",
     "steps": [
       "Kogu Nessie instantsi superkasutaja seadistab ühise Browserbase’i konto jaotises <strong>Superkasutajad → Pilvebrauserid</strong>. API-võtit pole vaja. Ettemakstud saldot näete jaotises <strong>Arveldamine</strong>. Brauseriaega arvestatakse iga alustatud minuti eest brauseri seadetes näidatud hinnaga. Fikseeritud kuutasu maksab Nessie.",
       "Kui brauser teatab, et arveldamine vajab tähelepanu, valige <strong>Ava arveldamine</strong> või võtke ühendust oma organisatsiooni administraatoriga.",

@@ -80,6 +80,9 @@ type FixtureSpec = {
 // CI-only browser fixtures must be explicit preview inputs so they stay out of
 // ordinary production bundles.
 const E2E_FIXTURES: readonly FixtureSpec[] = [
+  { env: 'NESSIE_T3_LOCAL_E2E_FIXTURE', optimizeDeps: ['e2e/t3-session-surface/local-session.html'], sourceAlias: true },
+  { env: 'NESSIE_RELEASE_AUDIENCES_FIXTURE', optimizeDeps: ['e2e/release-audiences/index.html'], sourceAlias: true },
+  { env: 'NESSIE_KELPIE_E2E_FIXTURE', optimizeDeps: ['e2e/kelpie/index.html'], sourceAlias: true },
   { env: 'NESSIE_CHAT_SURFACE_E2E_FIXTURE', optimizeDeps: ['index.html'], sourceAlias: true },
   { env: 'NESSIE_MEMBER_MANAGEMENT_E2E_FIXTURE', inputs: { memberManagement: 'e2e/member-management/index.html' }, optimizeDeps: ['e2e/member-management/index.html'], sourceAlias: true },
   {
@@ -115,7 +118,7 @@ const E2E_FIXTURES: readonly FixtureSpec[] = [
   { env: 'NESSIE_POPOVER_DISMISS_E2E_FIXTURE', optimizeDeps: ['e2e/overlay-layer/outside-press.html'], sourceAlias: true },
   { env: 'NESSIE_TOOL_SCREENSHOTS_E2E_FIXTURE', inputs: { toolScreenshots: 'e2e/tool-screenshots/index.html' } },
   { env: 'NESSIE_RESEARCH_BRIEF_E2E_FIXTURE', inputs: { researchBrief: 'e2e/research-brief/index.html' }, optimizeDeps: ['e2e/research-brief/index.html'] },
-  { env: 'NESSIE_THOUGHT_STEERING_E2E_FIXTURE', optimizeDeps: ['e2e/thought-steering/index.html'] },
+  { env: 'NESSIE_THOUGHT_STEERING_E2E_FIXTURE', optimizeDeps: ['e2e/thought-steering/index.html'], sourceAlias: true },
   { env: 'NESSIE_MODEL_TIERS_E2E_FIXTURE', inputs: { modelTiers: 'e2e/model-tiers/index.html' } },
   { env: 'NESSIE_MODELS_HOME_E2E_FIXTURE', inputs: { modelsHome: 'e2e/models-home/index.html' } },
   { env: 'NESSIE_AGENT_SETUP_E2E_FIXTURE', inputs: { agentSetup: 'e2e/agent-setup/index.html' }, optimizeDeps: ['e2e/agent-setup/index.html'], sourceAlias: true },
@@ -128,6 +131,7 @@ const E2E_FIXTURES: readonly FixtureSpec[] = [
   { env: 'NESSIE_TOOL_FEEDBACK_E2E_FIXTURE', inputs: { toolFeedback: 'e2e/tool-feedback/index.html', toolFeedbackRouted: 'e2e/tool-feedback/routed.html' } },
   { env: 'NESSIE_WORKFLOW_DESIGNER_E2E_FIXTURE', sourceAlias: true, optimizeDeps: ['e2e/workflow-designer/index.html'], inputs: { workflowDesigner: 'e2e/workflow-designer/index.html' } },
   { env: 'NESSIE_CRM_PERSON_E2E_FIXTURE', sourceAlias: true },
+  { env: 'NESSIE_FINANCE_LISTS_E2E_FIXTURE', sourceAlias: true, optimizeDeps: ['e2e/finance-journey/list-workspaces.html'] },
   { env: 'NESSIE_AGENT_EMAIL_E2E_FIXTURE', inputs: { agentEmail: 'e2e/agent-email/index.html' }, optimizeDeps: ['e2e/agent-email/index.html'], sourceAlias: true },
   { env: 'NESSIE_OUTBOX_E2E_FIXTURE', optimizeDeps: ['e2e/outbox/index.html'], sourceAlias: true },
   { env: 'NESSIE_EMAIL_MEDIA_E2E_FIXTURE', optimizeDeps: ['e2e/email-media/index.html'], sourceAlias: true },
@@ -218,6 +222,7 @@ export default defineConfig(({ command, mode }) => {
     resolve: {
       ...(useSourceAliases ? { alias: [
         ...schemasSourceAliases(),
+        { find: '@nessie/spreadsheet/csv-parser', replacement: resolve(__dirname, '../packages/spreadsheet/src/csv-parser.ts') },
         { find: '@nessie/error-reporting/browser', replacement: resolve(__dirname, '../packages/error-reporting/src/browser.ts') },
         { find: '@nessie/client-core', replacement: resolve(__dirname, '../packages/client-core/src/index.ts') },
         { find: '@nessie/executor-protocol', replacement: resolve(__dirname, '../executor/packages/protocol/src') },
@@ -228,6 +233,8 @@ export default defineConfig(({ command, mode }) => {
       dedupe: ['react', 'react-dom'],
     },
     server: {
+      // Retain Vite's default denials. Dated source entries include private notes.
+      fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/release-notes/**'] },
       host: '0.0.0.0',
       port: adminPort,
       strictPort: true,

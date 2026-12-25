@@ -75,7 +75,7 @@
     "installation": {
       "navLabel": "Prvi koraci",
       "title": "Prvi koraci s Nessie",
-      "summary": "Prijavite se u Nessie Cloud, pronađite svoj tim ili uvedite platformu Nessie u infrastrukturu svoje organizacije kao poslovni korisnik."
+      "summary": "Prijavite se u Nessie Cloud, pronađite svoj tim ili instalirajte Nessie na vlastiti poslužitelj."
     },
     "api": {
       "navLabel": "API",

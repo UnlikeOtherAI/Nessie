@@ -1,5 +1,5 @@
 {
-  "intro": "Installera Nessie Computer på den maskin som ska utföra arbetet, under kontot som äger mapparna och programmen du vill använda. Den ansluter till ditt Nessie-team. Att vara värd för själva Nessie-plattformen är en separat företagskonfiguration.",
+  "intro": "Installera Nessie Computer på den maskin som ska utföra arbetet, under kontot som äger mapparna och programmen du vill använda. Den ansluter till ditt Nessie-team. Att drifta själva Nessie-plattformen är en separat installation.",
   "downloads": "Hämtningar",
   "guide": "Installera Nessie Computer",
   "macos": {

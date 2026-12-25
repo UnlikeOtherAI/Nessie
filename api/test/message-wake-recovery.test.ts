@@ -345,3 +345,35 @@ dbTest('a send without its authorizer rolls back the message, attachments and ag
     payload: { path: ['actorContext', 'tenant', 'organizationId'], equals: world.seed.organizationId },
   } }), 0)
 })
+
+dbTest('a DM send is waiting for its active run at commit, once, before the decide job runs', async t => {
+  const f = await withMessages(t)
+  const { channelId, threadId, senderId, otherUserId } = f.seed
+  await f.prisma.channel.update({ where: { id: channelId }, data: {
+    type: 'dm', members: { deleteMany: { userId: otherUserId } },
+  } })
+  const older = await f.prisma.message.create({ data: {
+    role: 'user', threadId, userId: senderId, content: 'starší dotaz',
+  } })
+  const run = await f.prisma.run.create({ data: {
+    agentId: f.agentId, threadId, status: 'running', steeringRequesterUserId: senderId,
+  } })
+  const waiting = () => f.prisma.runThreadPendingMessage.findMany({ where: { threadId }, orderBy: { seq: 'asc' } })
+  const key = randomUUID()
+  assert.equal((await f.send(key)).statusCode, 201)
+  assert.equal((await f.send(key)).statusCode, 200)
+  assert.equal((await f.send(randomUUID())).statusCode, 201)
+  assert.equal((await f.send(randomUUID(), { rootMessageId: older.id })).statusCode, 201)
+  const rows = await waiting()
+  assert.equal(rows.length, 2)
+  assert.equal(rows[0]!.messageId, (await f.messages(key))[0]!.id)
+  for (const row of rows) {
+    assert.equal((await f.wakes(row.messageId)).length, 1)
+    assert.ok(row.triggerDeliveryId)
+    assert.equal(row.replyPlacement, 'channel')
+  }
+  await f.prisma.run.update({ where: { id: run.id }, data: { replyRootMessageId: older.id } })
+  assert.equal((await f.send(randomUUID(), { rootMessageId: older.id })).statusCode, 201)
+  assert.deepEqual((await waiting()).map(row => row.replyPlacement), ['channel', 'channel', 'thread'])
+  assert.equal(await f.prisma.run.count({ where: { threadId } }), 1)
+})

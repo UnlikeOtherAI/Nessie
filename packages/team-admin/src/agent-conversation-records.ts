@@ -323,7 +323,7 @@ export const buildConversationRecords = async (
       userId: input.userId,
     }),
     loadLastRunOutcomes(prisma, scopes),
-    loadConversationSourceViews(prisma, { threadIds, viewer: projectViewer }),
+    loadConversationSourceViews(prisma, { rows: scoped.map(({ row }) => row), viewer: projectViewer }),
   ])
 
   const records: AgentConversationRecord[] = []

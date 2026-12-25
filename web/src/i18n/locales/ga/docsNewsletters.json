@@ -20,7 +20,9 @@
     "items": [
       "Bosca poist foirne chun seoladh uaidh, nasctha faoi <strong>Admin</strong> › <strong>Seoltaí ríomhphoist</strong>. Téann freagraí ar ais chuige.",
       "Liosta teagmhálaithe i d’fhoireann roghnaithe. Féach <lists>Teagmhálaithe agus an CRM</lists>. Seiceáil gur féidir leat na faighteoirí a léamh agus seoladh ón mbosca poist sula sceidealaíonn tú feachtas.",
-      "Do sheoladh poist faoi <strong>Nuachlitir</strong> › <strong>Socruithe</strong> › <strong>Seoladh</strong>. Priontáiltear é i bhun gach ríomhphoist."
+      "Do sheoladh poist faoi <strong>Nuachlitir</strong> › <strong>Socruithe</strong> › <strong>Seoladh</strong>. Priontáiltear é i bhun gach ríomhphoist.",
+      "Is féidir leat seoltaí seoltóirí a bhainistiú go díreach ó shocruithe na nuachtlitreach freisin.",
+      "Mura bhfuil seoltóir ar fáil, ceangail bosca poist ón dréacht nó ón bhfoirm chlárúcháin."
     ]
   },
   "designs": {
@@ -46,7 +48,7 @@
   "designPreview": {
     "title": "Roghnaigh a dhathanna agus a chuid cló",
     "text": [
-      "Taispeánann dearadh oscailte péirí cló i sraith os cionn an ríomhphoist, agus scéimeanna datha mar cholún poncanna ar thaobh na láimhe deise. Brúigh ceann chun an ríomhphost a fheiceáil ag athrú. Athraíonn <strong>Pictiúir</strong> an cheird, agus ar scáileán leathan taispeánann <strong>Deasc</strong> agus <strong>Fón</strong> an ríomhphost sa dá leithead. Téann <strong>Gach dearadh</strong> ar ais chuig an liosta."
+      "Taispeánann dearadh oscailte péirí cló i sraith os cionn an ríomhphoist, agus scéimeanna datha mar cholún poncanna ar thaobh na láimhe deise. Brúigh ceann chun an ríomhphost a fheiceáil ag athrú. Athraíonn <strong>Pictiúir</strong> an cheird, agus ar scáileán leathan taispeánann <strong>Deasc</strong> agus <strong>Fón</strong> an ríomhphost sa dá leithead. Téann <strong>Gach dearadh</strong> ar ais chuig an liosta. Sna haipeanna iPhone, iPad agus Android, roghnaigh as na liostaí <strong>Dathanna</strong> agus <strong>Clónna</strong> os cionn an ríomhphoist ina áit sin."
     ],
     "figure": {
       "alt": "Nuachlitir dearaithe oscailte mór, le ceithre phéire cló os a cionn, sé phonc dathanna ar a imeall deas, agus cnaipe Úsáid an dearadh seo.",
@@ -90,7 +92,12 @@
   "blocks": {
     "title": "Na bloic",
     "text": [
-      "Tá 31 bloc sa dearthóir i sé ghrúpa. Tarraing ceann isteach sa ríomhphost, nó brúigh é chun é a chur leis tar éis an bhloic atá roghnaithe agat. Roghnaigh bloc sa ríomhphost chun a fhocail agus a shocruithe a athrú."
+      "Tá 31 bloc sa dearthóir i sé ghrúpa. Tarraing ceann isteach sa ríomhphost, nó brúigh é chun é a chur leis tar éis an bhloic atá roghnaithe agat. Roghnaigh bloc sa ríomhphost chun a fhocail agus a shocruithe a athrú.",
+      "Roghnaigh focail i mbloc téacs agus úsáid an barra uirlisí chun iad a fhormáidiú nó nasc a chur leo.",
+      "I mbrabhsálaí ar ghuthán, svaidhpeáil ar leataobh sa réamhamharc deisce chun leithead iomlán an ríomhphoist a fheiceáil. Sna haipeanna iPhone, iPad agus Android, taispeánann <strong>Deasc</strong> an leithead iomlán, laghdaithe chun go n-oirfidh sé don scáileán.",
+      "Sna haipeanna iPhone, iPad agus Android, cuireann tú an ríomhphost féin in eagar. Tapáil bloc chun é a roghnú, agus scríobh sna ceannteidil, sa téacs agus sna cnaipí san áit a bhfuil siad. Cuireann an móide os cionn nó faoi bhun bloc roghnaithe ceann nua leis ansin. Coinnigh do mhéar ar bhloc agus tarraing é chun é a bhogadh, nó úsáid an barra ag bun an scáileáin: <strong>Cealaigh</strong>, <strong>Athdhéan</strong>, <strong>Bog suas</strong>, <strong>Bog síos</strong> agus <strong>Cuir in eagar</strong> do shocruithe an bhloic. Le roghchlár an bharra is féidir an bloc a dhúbláil nó a bhaint, nó é a bhogadh isteach sa chárta, sna colúin nó sa bhanda taobh leis. Liostaíonn <strong>Imlíne</strong> gach bloc, agus osclaítear socruithe bloic nuair a thapálann tú é.",
+      "Má chuir duine eile an dréacht in eagar, lódáil an leagan níos nuaí. Ná deimhnigh é ach amháin más mian leat na hathruithe nár shábháil tú a chaitheamh i leataobh.",
+      "Mura bhfuil fillteán pictiúr roghnaithe ag d’fhoireann fós, oscail socruithe na nuachtlitreach ón eagarthóir agus roghnaigh ceann."
     ],
     "terms": [
       {
@@ -150,7 +157,9 @@
     "title": "Féach ar an mbealach a d’éirigh le feachtas",
     "text": [
       "Oscail feachtas seolta. Taispeánann <strong>Forbhreathnú</strong> cé mhéad a d’oscail, a chliceáil, a d’éirigh as agus a seachadadh ar ais, gach ceann acu i gcomparáid le do mheán, na chéad 24 uair an chloig, na naisc a cliceáladh agus cén fáth ar imigh daoine. Liostálann <strong>Faighteoirí</strong> gach duine agus cad a rinne siad, agus cúngaíonn <strong>Taispeáin</strong> é go, mar shampla, gach duine nár oscail é.",
-      "Seolann <strong>Seol arís…</strong> an feachtas arís chuig daoine a chuaigh isteach sa liosta ó shin, nó chuig daoine nár oscail é. Déanann <strong>Nuachlitir</strong> › <strong>Feidhmíocht</strong> comparáid idir do chuid feachtas go léir thar thréimhse a roghnaíonn tú."
+      "Seolann <strong>Seol arís…</strong> an feachtas arís chuig daoine a chuaigh isteach sa liosta ó shin, nó chuig daoine nár oscail é. Déanann <strong>Nuachlitir</strong> › <strong>Feidhmíocht</strong> comparáid idir do chuid feachtas go léir thar thréimhse a roghnaíonn tú.",
+      "Leathnaigh ró an fhaighteora chun sonraí an tseachadta a sheiceáil nó taifead an teagmhálaí a oscailt.",
+      "Oscail feachtas sceidealaithe chun na faighteoirí a sheiceáil agus ríomhphost tástála a sheoladh chugat féin. Oscail athsheoladh ón mbuntuairisc chun a fheiceáil cé a dhéanfaidh an obair leantach."
     ],
     "figure": {
       "alt": "Tuarascáil feachtais sheolta, le tíleanna do na daoine a d’oscail, a chliceáil, a d’éirigh as agus a seachadadh ar ais, agus cairt de na chéad 24 uair an chloig.",
@@ -172,7 +181,8 @@
       "Ar <strong>Cuir le do shuíomh</strong>, brúigh <strong>Cóipeáil cód</strong> agus greamaigh isteach i do shuíomh gréasáin é, nó roinn an <strong>Nasc chuig an bhfoirm</strong> a óstálann Nessie."
     ],
     "after": [
-      "Deimhnítear gach clárúchán ar ríomhphost sula gcuntar é, ionas nach gcuirfeadh duine eile isteach aon duine trína sheoladh a chlóscríobh. Taispeánann cluaisín <strong>Clárúcháin</strong> gach ceann acu, cuireann sé bratach ar cheann a bhfuil cuma shealadach nó amhrasach air, agus is féidir leis an deimhniú a sheoladh arís."
+      "Deimhnítear gach clárúchán ar ríomhphost sula gcuntar é, ionas nach gcuirfeadh duine eile isteach aon duine trína sheoladh a chlóscríobh. Taispeánann cluaisín <strong>Clárúcháin</strong> gach ceann acu, cuireann sé bratach ar cheann a bhfuil cuma shealadach nó amhrasach air, agus is féidir leis an deimhniú a sheoladh arís.",
+      "Leathnaigh clárúchán a cuireadh faoi bhac chun an chúis a fheiceáil."
     ]
   },
   "subscriberAlerts": {

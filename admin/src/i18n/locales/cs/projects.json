@@ -759,11 +759,16 @@
     "changeRefusal": {
       "teamNameManaged": "Název týmu spravuje váš poskytovatel přihlášení.",
       "membershipManaged": "Členství v projektu spravuje váš poskytovatel přihlášení.",
-      "generic": "Změny projektu se nepodařilo uložit. Zkuste to znovu."
+      "generic": "Změny projektu se nepodařilo uložit. Zkuste to znovu.",
+      "abbreviationTaken": "Tuto zkratku už v tomto týmu používá jiný projekt.",
+      "abbreviationInvalid": "Použijte 2 až 10 písmen nebo číslic, A až Z a 0 až 9, a začněte písmenem."
     },
     "nameRequired": "Projekt potřebuje název. Do té doby si ponechá ten původní.",
     "inviteGuest": "Pozvat hosta",
-    "inviteGuestHelp": "Někoho mimo tým, kdo bude pracovat jen v tomto projektu."
+    "inviteGuestHelp": "Někoho mimo tým, kdo bude pracovat jen v tomto projektu.",
+    "abbreviation": "Zkratka",
+    "abbreviationHelp": "Začíná jí klíč každého úkolu v tomto projektu, například {{example}}. Její změna změní zobrazené klíče; odkazy fungují dál.",
+    "abbreviationRule": "Použijte 2 až 10 písmen nebo číslic, A až Z a 0 až 9, a začněte písmenem."
   },
   "sourceSettings": {
     "signInError": "Přihlášení se nepodařilo zahájit",
@@ -1197,7 +1202,7 @@
     "progressNamed_other": "Hotovo {{done}} z {{count}} úkolů"
   },
   "ticketPicker": {
-    "search": "Hledat úkoly…",
+    "search": "Hledat podle názvu nebo čísla…",
     "loading": "Načítání úkolů…",
     "error": "Úkoly se nepodařilo načíst.",
     "closedEpic": "Tento epic je uzavřený, takže nepřijímá nové úkoly.",
@@ -1362,8 +1367,21 @@
         "title": "Vývojová příručka (development.md)",
         "description": "Publikujte development.md v Dokumentech projektu s repozitáři, testy, závazky a pravidly review.",
         "action": "Otevřít dokumenty"
+      },
+      "project_brief": {
+        "title": "Rozhovor o projektu"
       }
     }
+  },
+  "kickoff": {
+    "title": "Naplánujte tento projekt",
+    "description": "{{agent}} se vás ptá, pro koho je projekt určen, na jaké platformy má být, jak velký musí být, jaké jazyky mluví a kolik smí stát, po několika otázkách najednou. Kteroukoli můžete přeskočit. Odpovědi se stanou zadáním projektu, záznamem rozhodnutí a, pokud chcete, architekturou v Dokumentech tohoto projektu.",
+    "startedDescription": "Začali jste rozhovor s agentem {{agent}}. Vraťte se k němu a odpovězte na zbývající otázky.",
+    "start": "Vyzpovídej mě",
+    "continue": "Pokračovat",
+    "failed": "Rozhovor se nepodařilo otevřít.",
+    "conversationTitle": "Rozhovor o projektu",
+    "message": "Vyzpovídej mě o tomto projektu. Pokládej mi otázky na kartách, pár najednou, a pak odpovědi sepiš jako dokumenty v tomto projektu."
   },
   "operationalSignals": {
     "open": "Otevřít",
@@ -1372,12 +1390,24 @@
       "kinds": {
         "trigger_health": "Automatizace se zastavila nebo vyžaduje znovuověření",
         "waiting_machine": "Čeká na offline počítač",
-        "approval": "Čeká na vaše schválení"
+        "approval": "Čeká na vaše schválení",
+        "stuck_ticket": "Nehýbe se"
+      },
+      "stalls": {
+        "waiting_person": "Čeká na odpověď člověka",
+        "waiting_machine": "Čeká na počítač",
+        "blocked": "Čeká na jiný tiket",
+        "merged": "Sloučeno, ale stále Probíhá",
+        "stopped": "Agent na něm přestal pracovat",
+        "not_started": "Agent ještě nezačal",
+        "idle": "Nic se s ním neposouvá",
+        "quiet": "Žádná aktivita"
       },
       "actions": {
         "trigger_health": "Opravit",
         "waiting_machine": "Otevřít",
-        "approval": "Zkontrolovat"
+        "approval": "Zkontrolovat",
+        "stuck_ticket": "Otevřít"
       }
     },
     "pulse": {
@@ -1411,5 +1441,39 @@
       "retire": "Vyřadit",
       "actionError": "Pravidlo se nepodařilo aktualizovat. Obnovte stránku a zkuste to znovu."
     }
+  },
+  "taskDependencies": {
+    "title": "Závisí na",
+    "add": "Přidat závislost",
+    "blocking": "Čekají na tento úkol",
+    "empty": "Tento úkol nezávisí na žádném jiném.",
+    "noMatches": "Neodpovídá žádný úkol.",
+    "alreadyWaits": "Už čeká na tento úkol",
+    "remove": "Odebrat",
+    "removeNamed": "Odebrat závislost na {{title}}",
+    "loading": "Načítání závislostí…",
+    "loadError": "Závislosti se nepodařilo načíst.",
+    "saveError": "Závislost se nepodařilo uložit. Zkuste to znovu.",
+    "waitingFor": "Čeká na {{count}} nedokončených úkolů",
+    "waitingFor_one": "Čeká na {{count}} nedokončený úkol",
+    "waitingFor_few": "Čeká na {{count}} nedokončené úkoly",
+    "waitingFor_many": "Čeká na {{count}} nedokončeného úkolu",
+    "waitingFor_other": "Čeká na {{count}} nedokončených úkolů",
+    "refusal": {
+      "notFound": "Tento úkol nelze přidat: možná už neexistuje, nebo ho nemůžete otevřít.",
+      "self": "Úkol nemůže záviset sám na sobě.",
+      "cycle": "Tento úkol už na ten váš čeká, takže by vznikl kruh.",
+      "cyclePath": "Tento úkol už na ten váš čeká, takže by vznikl kruh: {{path}}.",
+      "limit": "Úkol může záviset nejvýše na {{limit}} úkolech."
+    }
+  },
+  "sharedTeams": {
+    "with": "Sdíleno: {{teams}}",
+    "from": "Sdílí: {{teams}}",
+    "others": "{{count}} dalších týmů",
+    "others_one": "jiný tým",
+    "others_few": "{{count}} další týmy",
+    "others_many": "{{count}} dalšího týmu",
+    "others_other": "{{count}} dalších týmů"
   }
 }

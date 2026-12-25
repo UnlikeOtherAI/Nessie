@@ -123,7 +123,7 @@ export const CONVERSATION_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: AGENT_CONVERSATION_MOVE_TOOL_ID,
     category: 'conversation',
-    summary: 'Move where schedules and other updates report, in your direct chat with this person.',
+    summary: 'Choose where schedules and updates appear in this direct chat.',
     label: 'Move Conversation Updates',
     requiresLiveRequester: true,
     description:

@@ -13,6 +13,10 @@ SEND = MAILBOX + "/send"
 QUEUE = "/api/v1/comms/overview/queue"
 DOWNLOAD = "/api/attachments/file"
 UPLOAD = "/api/v1/knowledge/uploads"
+# Read and written by pages whose bearer comes from the app's own session.
+NATIVE = "/api/v1/native"
+# Read by pages that retire at once: how many arrive, and whether they wait for the answer, varies.
+LEAVING = "/api/v1/leaving"
 EXPECTED = [
     ("GET", THREADS, "Bearer expired-read", None, None),
     ("GET", THREADS, "Bearer renewed-read", None, None),
@@ -24,14 +28,30 @@ EXPECTED = [
     ("GET", DOWNLOAD, "Bearer renewed-download", None, None),
     ("POST", UPLOAD, "Bearer renewed-download", "loopback", 256),
     ("POST", UPLOAD, "Bearer renewed-download", "loopback", 1024 * 1024),
+    ("GET", NATIVE + "/read", "Bearer native-expired", None, None),
+    ("GET", NATIVE + "/read", "Bearer native-fresh", None, None),
+    ("POST", NATIVE + "/write", "Bearer native-expired", "loopback", {"body": "once"}),
+    ("POST", NATIVE + "/write", "Bearer native-fresh", "loopback", {"body": "once"}),
+    ("POST", NATIVE + "/stream", "Bearer native-expired", "loopback", {"body": "s"}),
+    ("POST", NATIVE + "/stream", "Bearer native-fresh", "loopback", {"body": "s"}),
+    ("GET", NATIVE + "/read", "Bearer native-ended", None, None),
 ]
 SOURCES = [
-    "ChatAPI", "ChatWire", "Catalogue.generated", "ChatDrafts", "ChatDraftStore", "ChatSecretScan",
+    "ChatAPI", "ChatAPI+ReadCache", "ChatAPI+Streams", "ChatReadCache", "NativeDeltaCodec",
+    "ChatWire", "Catalogue.generated", "ChatDrafts", "ChatDraftStore", "PersonStore", "ChatSecretScan",
+    "ChatUploadProgress", "Clients/ClientsRoute", "ChatPath", "AgentDisplayName",
 ]
 
 
 class Fixture(BaseHTTPRequestHandler):
     def respond(self):
+        if self.path == LEAVING:
+            try:
+                self.send_response(204)
+                self.end_headers()
+            except OSError:
+                pass
+            return
         bearer = self.headers.get("Authorization")
         origin = self.headers.get("Origin")
         body = self.rfile.read(int(self.headers.get("Content-Length", "0")))
@@ -63,6 +83,9 @@ class Fixture(BaseHTTPRequestHandler):
             ("GET", "/api/v1/comms/mail/accounts", "Bearer renewed-write"): "renewed-write",
             # A replay would succeed here, so both Swift and the request trace reject one.
             ("POST", SEND, "Bearer renewed-write"): "unexpected-write",
+            ("GET", NATIVE + "/read", "Bearer native-fresh"): "native-read",
+            ("POST", NATIVE + "/write", "Bearer native-fresh"): "native-write",
+            ("POST", NATIVE + "/stream", "Bearer native-fresh"): "native-stream",
         }.get((self.command, self.path, bearer))
         if proof:
             self.send_response(200)
@@ -97,13 +120,13 @@ def main():
             worker = Thread(target=server.serve_forever)
             worker.start()
             try:
-                subprocess.run([binary, server.origin], check=True, timeout=15)
+                subprocess.run([binary, server.origin], check=True, timeout=60)
             finally:
                 server.shutdown()
                 worker.join()
             if server.requests != EXPECTED:
                 raise AssertionError(f"Unexpected loopback requests: {server.requests!r}")
-    print("ChatAPI passed renewal, download, small and large multipart upload, and POST replay checks.")
+    print("ChatAPI passed renewal, download, small and large multipart upload, POST replay, native session and retirement checks.")
 
 
 if __name__ == "__main__":

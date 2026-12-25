@@ -75,7 +75,7 @@
     "installation": {
       "navLabel": "Počnite",
       "title": "Počnite s Nessiejem",
-      "summary": "Prijavite se u Nessie Cloud, pronađite svoj tim ili postavite Nessie platformu na vlastitu infrastrukturu kao korisnik Enterprisea."
+      "summary": "Prijavite se u Nessie Cloud, pronađite svoj tim ili instalirajte Nessie na vlastiti server."
     },
     "api": {
       "navLabel": "API",

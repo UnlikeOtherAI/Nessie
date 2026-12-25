@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "ios",
+  "title": "Nessie Family's chats, lists and calendar are native on iPhone and iPad",
+  "changes": [
+    "Chats, Lists, a list and the Calendar are drawn by the app itself, for a grown-up, a child and a young child.",
+    "On an iPad the calendar lays the days out in columns.",
+    "A young child's My day reads a card aloud when pressed. It follows the mute switch."
+  ]
+}

@@ -13,6 +13,8 @@ internal data class DirectoryRow(
     val path: String,
     val icon: NessieIconName,
     val unread: Int = 0,
+    /** Work waiting in a project that is not a message: assigned work and knowledge. Reading does not clear it. */
+    val attention: Int = 0,
     val star: Star? = null,
     val roomId: String = "",
     val hint: String = "",
@@ -23,18 +25,34 @@ internal data class DirectoryRow(
     val settings: String = "",
     val canSend: Boolean = false,
     val locked: Boolean = false,
+    val latest: DirectEntry? = null,
+    val portrait: DirectoryPortrait? = null,
+    val tree: TreeHost? = null,
 )
 internal data class DirectoryGroup(
     val title: String, val rows: List<DirectoryRow>, val create: String? = null, val empty: String? = null,
-)
+    /** The same in every language, so a folded section stays folded (`useCookieBackedSidebarSections`). */
+    val id: String = title,
+) {
+    val entries get() = rows.asSequence().flatMap { sequenceOf(it) + it.children.asSequence() }
+}
+/** What this person may make from the Channels menu, as the web's create menu decides (`CreateMenuTrigger`). */
+internal data class CreationAccess(val agent: Boolean, val project: Boolean, val ticket: Boolean)
+
 internal data class ChannelDirectory(
     val groups: List<DirectoryGroup>,
-    val preferences: List<JSONObject>,
+    /** The signed-in person's record, which holds the projects they starred. */
+    val me: JSONObject,
     val favorites: Set<Star>,
     val alerts: Int,
     val teamName: String,
+    /** The selected team's own picture, where its directory record has one. */
+    val teamPhoto: String,
     val userName: String,
     val guest: Boolean,
+    val canCreate: CreationAccess,
+    /** The work waiting in each project that is not a message: assigned work and knowledge. */
+    val attention: Map<String, Int>,
     val incomplete: Set<String> = emptySet(),
 ) {
     fun awaits(path: String): Boolean = when {
@@ -43,7 +61,7 @@ internal data class ChannelDirectory(
         else -> "favorites" in incomplete
     }
 
-    val allRows: List<DirectoryRow> get() = groups.flatMap { group -> group.rows.flatMap { listOf(it) + it.children } }
+    val allRows: List<DirectoryRow> get() = groups.flatMap { it.entries }
 }
 
 internal val JSONObject.directoryName: String get() = listOf("displayName", "label", "name", "title", "address", "email")
@@ -86,20 +104,39 @@ internal suspend fun PageSession.directory(): ChannelDirectory = coroutineScope 
         directoryPart("inbox", JSONObject()) { get("/api/v1/messaging/channels/inbox/unread") }
     }
     val presence = optional("identity/presence")
+    // The integrated products, whose chat assistants are pinned in Direct messages.
+    val products = list("integrations/products")
     val identity = me.await()
     check(identity.obj("context").text("teamId") == route.team && identity.obj("user").id == route.user)
-    val guest = identity.obj("context").text("standing") == "guest"
+    val context = identity.obj("context")
+    val guest = context.text("standing") == "guest"
+    // No list of allowed sections means every section is allowed.
+    val allowed = context.optJSONArray("allowedSections")?.cardStrings()?.toSet()
+    fun may(section: String) = allowed == null || section in allowed
     val team = route.teams.firstOrNull { it.id == route.team }?.directoryName.orEmpty()
+    // The selected team's directory record, as the iOS home finds it (`ChannelsHomeData.activeTeam`).
+    val listed = identity.rows("uoaTeams")
+    val teamRecord = listed.firstOrNull { it.optBoolean("active") }
+        ?: listed.firstOrNull { it.text("teamId") == route.team || it.id == route.team }
+        ?: identity.rows("memberships").flatMap { it.rows("projects") }.flatMap { it.rows("teams") }
+            .firstOrNull { it.text("teamId") == route.team }
     val prefs = identity.obj("user").obj("preferences").rows("starred")
+    val prefersTree = identity.obj("user").obj("preferences").text("navigationStyle") == "tree"
     val stars = (prefs.map { Star(it.text("type"), it.id) } +
         favorites.await().map { Star(it.text("targetType"), it.text("targetId")) }).toSet()
-    val live = presence.await().rows("users").associate { it.text("userId") to it.text("state") }
+    val presences = presence.await().rows("users")
+    val live = presences.associate { it.text("userId") to it.text("state") }
+    val statuses = presences.associate { it.text("userId") to it.text("statusEmoji") }
     val channels = rooms.await().filter {
         it.text("systemChannelType") != "client_channel" && it.text("scope") != "clients"
     }.sortedBy { it.text("createdAt") }
     val members = users.await().associateBy { it.id }
     val roster = agents.await()
-    val projectMap = projects.await().associateBy { it.id }.toMutableMap()
+    val reach = agentReach(roster)
+    val personal = assistant.await()
+    val held = projects.await()
+    val waiting = projAttention(alerts.await())
+    val projectMap = held.associateBy { it.id }.toMutableMap()
     val visible = (channels + locked.await()).filter { it.text("type") != "dm" }.distinctBy { it.id }
     visible.forEach { room ->
         val id = room.text("projectId")
@@ -113,25 +150,46 @@ internal suspend fun PageSession.directory(): ChannelDirectory = coroutineScope 
         val person = item.text("dmUserId")
         val dm = item.text("type") == "dm"
         val isAssistant = item.text("systemChannelType") == "personal_assistant"
-        val agent = if (dm && person.isEmpty() && !item.optBoolean("isGroupDm")) roster.find { a ->
+        val direct = directAgent(item, roster, personal)
+        val agent = direct ?: if (dm && person.isEmpty() && !item.optBoolean("isGroupDm")) roster.find { a ->
             a.id == item.text("agentId") || a.rows("channels").any { it.id == id || it.text("channelId") == id }
         } else null
         val inaccessible = id !in regular
         val label = members[person]?.directoryName ?: agent?.directoryName ?: item.directoryName
+        // A conversation with nobody named on it is an agent's: a product's assistant or Nessie Support too.
+        val agentsRoom = dm && person.isEmpty() && !item.optBoolean("isGroupDm")
         val star = when {
             Star("channel", id) in stars -> Star("channel", id)
             person.isNotEmpty() -> Star("user", person)
             agent != null -> Star("agent", agent.id)
             else -> Star("channel", id)
         }
-        return DirectoryRow(label, "/channels/" + segment(id), when {
+        val title = listOfNotNull(label, statuses[person]?.takeIf(String::isNotEmpty)).joinToString(" ")
+        return DirectoryRow(title, "/channels/" + segment(id), when {
             inaccessible -> NessieIconName.Lock
-            agent != null || isAssistant -> NessieIconName.Bot
+            // A protected room wears the lock, the web's one marker for it (`RoomVisibilityGlyph`). It still opens.
+            !dm && item.text("visibility") == "protected" -> NessieIconName.Lock
+            agent != null || isAssistant || agentsRoom -> NessieIconName.Bot
             item.optBoolean("isGroupDm") -> NessieIconName.Team
             dm -> NessieIconName.Person
             else -> NessieIconName.Channel
-        }, item.optInt("unreadCount"), if (inaccessible) null else star, id,
-            presence = live[person].orEmpty(), locked = inaccessible)
+        }, item.optInt("unreadCount"), star = if (inaccessible) null else star, roomId = id,
+            presence = live[person].orEmpty().ifEmpty { agent?.let { reach[it.id] }.orEmpty() },
+            hint = if (person == route.user) t("you") else "", locked = inaccessible,
+            portrait = when {
+                !dm || inaccessible -> null
+                agent != null -> directoryAgent(agent, route.user)
+                person.isNotEmpty() -> directoryPerson(members[person], person)
+                // No agent row stands behind it: the tile and glyph the web's `AgentAvatar` falls back to.
+                agentsRoom -> DirectoryPortrait(emptyList(), "⚡")
+                else -> null
+            },
+            latest = if (direct != null && item.optBoolean("startWithLatestConversation") && !inaccessible)
+                DirectEntry(direct.id, item.text("defaultThreadId")) else null,
+            // A product assistant's page draws no list of its conversations, so it keeps the tree.
+            tree = agent?.takeIf { dm && !inaccessible &&
+                (prefersTree || item.text("systemChannelType") == "external_agent") }
+                ?.let { TreeHost(it.id, id, label) })
     }
     val favoritesByKey = linkedMapOf<Star, DirectoryRow>()
     val shared = mutableListOf<DirectoryRow>()
@@ -141,11 +199,15 @@ internal suspend fun PageSession.directory(): ChannelDirectory = coroutineScope 
         val key = Star("project", project.id)
         val all = grouped[project.id].orEmpty().map(::channel)
         val selected = all.filter { it.star in stars }
-        fun group(children: List<DirectoryRow>) = DirectoryRow(project.directoryName,
-            "/projects/" + segment(project.id), NessieIconName.Folder, children.sumOf { it.unread }, key,
-            children = children)
-        if (key in stars) favoritesByKey[key] = group(all) else {
-            if (selected.isNotEmpty()) favoritesByKey[requireNotNull(selected.first().star)] = group(selected)
+        // What waits in a project is its unread messages and the attention counts (`rows.tsx`, projectUnread). A
+        // project listed in Starred counts its messages only.
+        fun group(children: List<DirectoryRow>, waitingToo: Boolean = true) = DirectoryRow(project.directoryName,
+            "/projects/" + segment(project.id), NessieIconName.Folder, children.sumOf { it.unread }, star = key,
+            attention = if (waitingToo) waiting[project.id] ?: 0 else 0,
+            children = children, portrait = directoryProject(project),
+            hint = if (project.rows("sharedTeams").isEmpty()) "" else t("project.sharedWithOtherTeams"))
+        if (key in stars) favoritesByKey[key] = group(all, waitingToo = false) else {
+            if (selected.isNotEmpty()) favoritesByKey[requireNotNull(selected.first().star)] = group(selected, false)
             if (selected.size < all.size || all.isEmpty()) projectRows += group(all - selected.toSet())
         }
     }
@@ -154,32 +216,56 @@ internal suspend fun PageSession.directory(): ChannelDirectory = coroutineScope 
     }
     val direct = mutableListOf<DirectoryRow>()
     val dms = channels.filter { it.text("type") == "dm" }
-    val personal = assistant.await()
     if (dms.none { it.text("systemChannelType") == "personal_assistant" }) {
         val id = personal.obj("agent").id
         val row = DirectoryRow(personal.obj("agent").directoryName.ifEmpty { t("Assistant") },
-            "assistant", NessieIconName.Bot, star = id.takeIf(String::isNotEmpty)?.let { Star("agent", it) })
+            "assistant", NessieIconName.Bot, portrait = directoryAgent(personal.obj("agent"), route.user),
+            star = id.takeIf(String::isNotEmpty)?.let { Star("agent", it) })
         if (row.star in stars) favoritesByKey[requireNotNull(row.star)] = row else direct += row
     }
-    for (dm in dms.sortedBy { when {
-        it.text("systemChannelType") == "personal_assistant" -> 0
-        it.text("dmUserId") == route.user -> 1
-        it.text("dmUserId").isEmpty() -> 2
-        else -> 3
-    } }) {
+    // Direct messages lists conversations, not a directory (`sidebar-dm-lists.ts`), in the web's order: the
+    // assistant, the viewer, the products' assistants, the agents, the groups, then the other people.
+    val assistants = productAssistants(products.await(), channels)
+    val pinned = assistants.map { it.room.id }.toSet()
+    val shown = uri.pathSegments
+    val onScreen = if (shown.firstOrNull() == "channels") shown.getOrNull(1).orEmpty() else ""
+    val now = System.currentTimeMillis()
+    val own = mutableListOf<DirectoryRow>()
+    val ofAgents = mutableListOf<DirectoryRow>()
+    val ofGroups = mutableListOf<DirectoryRow>()
+    val ofPeople = mutableListOf<DirectoryRow>()
+    for (dm in dms) {
         val row = channel(dm)
-        val last = parseTime(dm.text("lastMessageAt"))?.time ?: 0
+        val assistant = dm.text("systemChannelType") == "personal_assistant"
         if (row.star in stars) favoritesByKey[requireNotNull(row.star)] = row
-        else if (row.unread > 0 || dm.text("dmUserId").isEmpty() || dm.text("dmUserId") == route.user ||
-            System.currentTimeMillis() - last < 14L * 86_400_000) direct += row
+        else if (assistant || dm.id !in pinned && dm.listedInDirectMessages(row.unread, route.user, onScreen, now)) {
+            when {
+                assistant -> own.add(0, row)
+                dm.text("dmUserId") == route.user -> own += row
+                dm.text("dmUserId").isNotEmpty() -> ofPeople += row
+                dm.optBoolean("isGroupDm") -> ofGroups += row
+                else -> ofAgents += row
+            }
+        }
     }
+    direct += own
+    // A product's assistant keeps its own name and glyph, and has no readiness dot.
+    for (assistant in assistants) {
+        val plain = channel(assistant.room)
+        val row = plain.copy(title = assistant.label, presence = "", tree = plain.tree?.copy(name = assistant.label),
+            portrait = DirectoryPortrait(emptyList(), assistant.glyph))
+        val star = row.star
+        if (star != null && star in stars) favoritesByKey[star] = row else direct += row
+    }
+    direct += ofAgents + ofGroups + ofPeople
     for (star in stars + Star("user", route.user)) {
         if (star in favoritesByKey || star.type !in setOf("user", "agent")) continue
         if (star.type == "user" && dms.any { it.text("dmUserId") == star.id }) continue
         val person = (if (star.type == "user") members[star.id] else roster.find { it.id == star.id }) ?: continue
         val row = DirectoryRow(person.directoryName, star.type + ":" + star.id,
             if (star.type == "user") NessieIconName.Person else NessieIconName.Bot, star = star,
-            presence = live[star.id].orEmpty())
+            presence = live[star.id].orEmpty(),
+            portrait = if (star.type == "user") directoryPerson(person, star.id) else directoryAgent(person, route.user))
         if (star in stars) favoritesByKey[star] = row else direct.add(minOf(1, direct.size), row)
     }
     val mailboxes = accounts.await()
@@ -190,14 +276,22 @@ internal suspend fun PageSession.directory(): ChannelDirectory = coroutineScope 
                 mailboxes.any { it.optBoolean("canSend") && it.text("status") == "active" } ->
                     "/channels/inbox/mail/compose"
                 else -> "/settings/accounts"
-            }),
-        if (favoritesByKey.isEmpty()) null else DirectoryGroup(t("Starred"), stars.mapNotNull(favoritesByKey::get)),
-        DirectoryGroup(t("Projects"), projectRows, if (guest) null else "project", t("There are no projects in this team yet.")),
+            }, id = "inbox"),
+        if (favoritesByKey.isEmpty()) null else
+            DirectoryGroup(t("Starred"), stars.mapNotNull(favoritesByKey::get), id = "starred"),
+        DirectoryGroup(t("Projects"), projectRows, if (guest) null else "project",
+            t("There are no projects in this team yet."), id = "projects"),
         if (guest) null else DirectoryGroup(t("Shared channels"), shared, "channel",
-            t("There are no shared channels yet.")),
-        DirectoryGroup(t("Direct messages"), direct, "message"),
+            t("There are no shared channels yet."), id = "channels"),
+        DirectoryGroup(t("Direct messages"), direct, "message", id = "dms"),
     )
-    ChannelDirectory(groups, prefs, stars, alerts.await().optInt("unreadCount"), team, identity.obj("user").directoryName, guest, incomplete.toSet())
+    val projectsAllowed = may("projects")
+    ChannelDirectory(groups, identity, stars, alerts.await().optInt("unreadCount"), team,
+        teamRecord?.text("avatarImageUrl").orEmpty(), identity.obj("user").directoryName, guest,
+        CreationAccess(agent = may("admin"), project = projectsAllowed && !guest,
+            // A ticket needs a project to put it in.
+            ticket = projectsAllowed && held.isNotEmpty()),
+        waiting, incomplete.toSet())
 }
 
 private fun inboxRows(copy: PageCopy, inbox: JSONObject, accounts: List<JSONObject>, summary: JSONObject,
@@ -250,6 +344,20 @@ private fun inboxRows(copy: PageCopy, inbox: JSONObject, accounts: List<JSONObje
 
 internal suspend fun PageSession.openDirectoryItem(row: DirectoryRow) {
     val path = row.path
+    // Selecting the same agent from its open thread returns to its list.
+    if (row.latest != null && uri.path?.startsWith("$path/threads/") != true) {
+        // Use one activity-ordered page across ongoing work and ordinary chats.
+        // An unavailable summary list still leaves the agent's home reachable.
+        val latest = homeOptional {
+            val endpoint = "/api/v1/agents/${segment(row.latest.agent)}/conversation-summaries"
+            val summaries = page(conversationQuery(endpoint, "channelId" to row.roomId, "limit" to "15"))
+            summaries.rows("data").firstOrNull { item ->
+                row.latest.accepts(row.roomId, item.obj("channel").id, item.text("agentId"),
+                    item.id, item.opt("isGeneral") as? Boolean)
+            }?.id
+        }
+        return open(if (latest == null) path else "$path/threads/${segment(latest)}")
+    }
     if (path.startsWith("/")) return open(path)
     val id = segment(path.substringAfter(':'))
     val result = when (path.substringBefore(':')) {

@@ -47,8 +47,9 @@
   "record": {
     "title": "Trabaja en el registro de una persona",
     "text": [
-      "Abre a alguien desde <strong>Personas</strong>. <strong>Resumen</strong> muestra quién es, sus seguimientos, la nota más reciente y sus relaciones. <strong>Cronología</strong> es el historial: pulsa <strong>Añadir nota</strong>, o <strong>Registrar interacción</strong> para una llamada, reunión o correo. <strong>Conversaciones</strong> enumera cada conversación con esa persona en todos los canales, y <strong>Detalles</strong> contiene sus campos. En el iPhone, pulse <strong>Editar</strong>, modifique los campos y pulse <strong>Guardar</strong>.",
-      "Pulsa <strong>Añadir seguimiento</strong> para algo que hacer más adelante. Aparece en <strong>Clientes</strong> › <strong>Tareas</strong>."
+      "Abre a alguien desde <strong>Personas</strong>. <strong>Resumen</strong> muestra quién es, sus seguimientos, la nota más reciente y sus relaciones. <strong>Cronología</strong> es el historial: pulsa <strong>Añadir nota</strong>, o <strong>Registrar interacción</strong> para una llamada, reunión o correo. <strong>Conversaciones</strong> enumera cada conversación con esa persona en todos los canales, y <strong>Detalles</strong> contiene sus campos.",
+      "Pulsa <strong>Añadir seguimiento</strong> para algo que hacer más adelante. Aparece en <strong>Clientes</strong> › <strong>Tareas</strong>.",
+      "Al asignar una dirección a un registro, puedes ver más resultados o crear un registro sin salir de la búsqueda."
     ],
     "figure": {
       "alt": "El registro de una persona en el CRM, con sus datos, su fase del ciclo de vida, sus seguimientos y su nota más reciente.",

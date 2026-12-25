@@ -1,9 +1,10 @@
 import type { PrismaClient } from '@prisma/client'
 import { NO_SELECTED_TEAM_ID, selectedTeamIdOf } from '@nessie/db'
-import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
+import type { AuthorizedActionContext, TaskDependencies, UoaSessionIdentity } from '@nessie/schemas'
 import {
   archiveProjectDoneTasks,
   assignProjectTask,
+  countOpenDependencies,
   createProjectTask,
   createBoardSourceWriteBack,
   createProjectTaskAssignmentAttention,
@@ -18,7 +19,9 @@ import {
   projectTicketActors,
   searchProjectTasks,
   moveProjectTaskToColumn,
+  projectTaskVisibilityFor,
   projectTaskVisibilityWhere,
+  readTaskDependencies,
   resolveProjectTaskDetailPlacement,
   setProjectTaskIteration,
   transitionProjectTask,
@@ -26,6 +29,7 @@ import {
   withBoardEpics,
   canModifyProject, linearReadableProjectIds,
   type CreateProjectTaskInput,
+  type DependencyReader,
   type ProjectTaskUpdateFields,
   type ProjectTaskRecord,
   type ProjectTaskVisibility,
@@ -95,7 +99,7 @@ export const taskReadableBy = (
   }
 }
 
-const preloadTaskReadability = async (
+export const preloadTaskReadability = async (
   prisma: PrismaClient,
   viewer: TaskViewer,
   tickets: readonly { runId: string | null }[],
@@ -111,6 +115,21 @@ const preloadTaskReadability = async (
   })
   return taskReadableBy(prisma, viewer, allowed, new Set(runIds))
 }
+
+/** Who asks for the tickets at the other end of a dependency: each is admitted on its own. */
+const dependencyReaderOf = (
+  prisma: PrismaClient, viewer: TaskViewer, visibility: ProjectTaskVisibility,
+): DependencyReader => ({
+  visible: { organizationId: viewer.organizationId, AND: [projectTaskVisibilityWhere(visibility)] },
+  isReadable: taskReadableBy(prisma, viewer),
+})
+
+/** What a readable ticket waits for and what waits for it, as this viewer may read each. */
+export const readTaskDependenciesFor = async (
+  prisma: PrismaClient, taskId: string, viewer: TaskViewer, visibility: TaskVisibility | undefined,
+): Promise<TaskDependencies> => visibility
+  ? readTaskDependencies(prisma, taskId, dependencyReaderOf(prisma, viewer, visibility))
+  : { dependencies: [], blocking: [] }
 
 /** Opening a public project adds a read path without adding a ticket write grant. */
 const applyPublicReadAccess = (task: ProjectTaskRecord, visibility?: TaskVisibility): void => {
@@ -209,10 +228,18 @@ export const listBoardTasksForUser = async (
   const projected = new Map(groups.flatMap(group => group.tasks).map(task => [task.id, task]))
   const cards = visible.flatMap(task => projected.has(task.id) ? [projected.get(task.id)!] : [])
   const epics = groups.flatMap(group => group.epics)
-  return { tasks: await projectTicketActors(prisma, cards, {
-    organizationId: viewer.organizationId, teamId: viewer.teamId, viewerUserId: viewer.userId,
-    personNames: organizationPersonNames(prisma, viewer, viewer.personDisplays),
-  }), truncated, epics }
+  const [shown, openDependencies] = await Promise.all([
+    projectTicketActors(prisma, cards, {
+      organizationId: viewer.organizationId, teamId: viewer.teamId, viewerUserId: viewer.userId,
+      personNames: organizationPersonNames(prisma, viewer, viewer.personDisplays),
+    }),
+    countOpenDependencies(prisma, cards.map(card => card.id), dependencyReaderOf(
+      prisma, viewer, await projectTaskVisibilityFor(prisma, projectViewer))),
+  ])
+  return {
+    tasks: shown.map(card => ({ ...card, openDependencyCount: openDependencies.get(card.id) ?? 0 })),
+    truncated, epics,
+  }
 }
 
 export const getTask = async (
@@ -271,19 +298,22 @@ export const getTaskDetail = async (
 ) => {
   const task = await getTask(prisma, taskId, organizationId, visibility, userId, uoaIdentity, personDisplays)
   if (!task) return null
-  const [project, placement] = await Promise.all([
+  const viewer: TaskViewer = {
+    organizationId, teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, uoaIdentity, userId,
+    sourceActor: visibility?.sourceActor,
+  }
+  const [project, placement, dependencies] = await Promise.all([
     task.projectId
       ? prisma.project.findUnique({ where: { id: task.projectId }, select: { archivedAt: true } })
       : Promise.resolve(null),
-    describeTaskPlacement(prisma, task, {
-      organizationId, teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, uoaIdentity, userId,
-      sourceActor: visibility?.sourceActor,
-    }),
+    describeTaskPlacement(prisma, task, viewer),
+    readTaskDependenciesFor(prisma, task.id, viewer, visibility),
   ])
   return {
     ...task,
     viewerCanEdit: task.viewerCanEdit && !project?.archivedAt,
     ...placement,
+    ...dependencies,
   }
 }
 

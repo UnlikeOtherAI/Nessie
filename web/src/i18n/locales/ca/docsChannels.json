@@ -55,7 +55,7 @@
     "after": [
       "La pàgina mostra <strong>En línia a …</strong> quan la bombolla es carrega a la teva web. Els missatges arriben a la safata de Clients.",
       "A <strong>Show on</strong>, selecciona mòbil, tauleta i/o ordinador. Inicialment estan seleccionades les tres opcions; desmarca-les totes per amagar el xat a tot arreu. Es fa servir l’amplada del navegador: mòbil per sota de 768 px, tauleta de 768 a 1023 px i ordinador a partir de 1024 px. La previsualització del disseny continua visible.",
-      "A l’iPhone, toca <strong>Save</strong> després d’editar el text. A l’aplicació web, els canvis es desen automàticament. Per canviar el xat més endavant, cal obrir-lo des de <strong>Canals</strong>, o prémer <strong>Configuració del canal</strong> a la safata d'entrada quan només mostra aquest xat.",
+      "Per canviar el xat més endavant, cal obrir-lo des de <strong>Canals</strong>, o prémer <strong>Configuració del canal</strong> a la safata d'entrada quan només mostra aquest xat.",
       "Per treure la bombolla de la teva web, cal desactivar <strong>Mostra-ho a la teva web</strong> a <strong>Posa-ho a la teva web</strong>. Desapareix en pocs minuts i les converses es queden a la safata d'entrada.",
       "Mentre cap agent no respon els visitants, l'estat de la pàgina diu <strong>Cap agent respon encara els visitants</strong>, i el teu equip respon cada xat a la safata d'entrada."
     ],
@@ -132,7 +132,7 @@
       "Si Nessie diu <strong>Acabant la configuració</strong>, prem <strong>Torna-ho a provar</strong>. Les respostes continuen desactivades fins que Meta confirmi el número.",
       "L'inici de sessió amb Meta dura 15 minuts. Després, torna a iniciar sessió amb Meta.",
       "Pots respondre dins de les 24 hores posteriors a l'últim missatge del client, amb un text de fins a 4.096 caràcters. Després, el teu esborrany es queda a la caixa de resposta, però <strong>Envia</strong> està desactivat fins que el client torni a escriure.",
-      "Les fotos, els missatges de veu, els vídeos i els fitxers que envien els clients es guarden amb el seu missatge. Les respostes són només de text.",
+      "Les fotos, els missatges de veu, els vídeos i els fitxers que envien els clients es guarden amb el seu missatge. Els missatges de veu i els vídeos s’hi reprodueixen, i a les aplicacions per a telèfon pots canviar-ne la velocitat. Les respostes són només de text.",
       "Nessie mai no envia una resposta dues vegades. Si WhatsApp no confirma que la resposta ha arribat, el missatge mostra <strong>Lliurament no confirmat</strong>.",
       "Els agents només treballen amb un número de WhatsApp connectat com a <strong>Equip</strong>."
     ]
@@ -178,7 +178,7 @@
     "steps": [
       "Obre la pàgina del canal i troba l'agent a <strong>Agents</strong>. En un xat web, és al pas <strong>Qui respon</strong>.",
       "Dona-li <strong>Esborranys per aprovar</strong> o <strong>Respon automàticament</strong>, o <strong>Esborrany</strong> al correu. La caixa apareix sota el rol.",
-      "A l’iPhone, toca <strong>Save</strong> després d’editar el text. A l’aplicació web, els canvis es desen automàticament."
+      "A les aplicacions per a telèfon, toqueu <strong>Save</strong> després d’editar el text. A l’aplicació web, els canvis es desen automàticament."
     ],
     "after": [
       "L'agent les rep cada vegada que arriba un missatge d'un client en aquest canal, separades del que ha escrit el client. No li arriben enlloc més.",

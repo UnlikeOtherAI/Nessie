@@ -15,6 +15,8 @@ const project = (path = '') => ({ path: `/projects/${P}${path}` })
 
 export const cases = {
   overview: { query: project() },
+  'plan-project': { query: { ...project(), kickoff: 'new' } },
+  'overview-signals': { query: { ...project(), kickoff: 'started', quality: 'active' }, height: 1400 },
   board: { query: project('/board'), width: 1680, height: 900 },
   list: { query: project('/board?view=list') },
   ticket: { height: 900, query: project(`/board?task=${T}`) },

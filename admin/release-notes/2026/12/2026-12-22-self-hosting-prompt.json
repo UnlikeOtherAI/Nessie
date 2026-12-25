@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Set up a Nessie server with Claude or Codex",
+  "changes": [
+    "Copy a prompt from the installation guide to set up Nessie, UnlikeOtherAuthenticator and your organisation’s subdomains.",
+    "Start the self-hosted API and worker with DeepSignal disconnected while you configure sign-in.",
+    "Read the full Nessie Source License on its own page, linked from the guide and website footer."
+  ],
+  "pullRequest": 285
+}

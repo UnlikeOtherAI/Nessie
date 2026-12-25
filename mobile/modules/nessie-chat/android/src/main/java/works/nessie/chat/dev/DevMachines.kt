@@ -1,6 +1,7 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -14,8 +15,15 @@ import java.util.TimeZone
 @Composable
 internal fun DevMachines(session: PageSession) {
     val actions = rememberActions()
+    val context = LocalContext.current
+    LaunchedEffect(session.route.owner) {
+        DevSnapshots.prefetch(context, session, this, "$DEV_API/environments")
+    }
     val read = devRead(session, "$DEV_API/machines", actions) { 10_000L }
     val machines = read.value?.rows("machines").orEmpty()
+    var online by remember { mutableStateOf(emptyMap<String, Boolean>()) }
+    val builds = devRead(session, "$DEV_API/builds", actions) { 10_000L }
+    val workers = if (builds.failed) emptyList() else builds.value?.rows("workers").orEmpty()
     DevScreen(session, session.dev("machines.title"), actions) {
         DevChoice(session.dev("machines.views"), "capacity", listOf(
             "capacity" to session.dev("machines.view.capacity"), "monitor" to session.dev("machines.view.monitor"),
@@ -39,13 +47,23 @@ internal fun DevMachines(session: PageSession) {
                     rows.forEach { machine ->
                         NessieListRow(machine.text("label"), subtitle = devInUse(session, machine.obj("sessions")),
                             subtitleLines = Int.MAX_VALUE, meta = if (machine.isNull("pause")) null else session.dev("pauseAll.pill"),
+                            leading = systemMark(machine.text("os"))?.let(NessieRowLeading::Mark),
                             accessory = NessieRowAccessory.Chevron,
                             onClick = { session.open(devMachinePath(machine.id)) })
                         CardText(devAvailability(session, machine.obj("now").obj("sessions"), "machines.takingWork"))
                         CardText(devMachineLoad(session, machine))
+                        CardText(devDetails(session.dev("build.provider"), devBuildWorker(session,
+                            workers.firstOrNull { it.text("executorId") == machine.id } ?: JSONObject())))
+                        CardText(devDetails(session.dev("title"),
+                            devAvailability(session, machine.obj("now").obj("builds"), "machines.buildsOpen")))
+                        online[machine.id]?.let {
+                            NessiePill(session.dev("computersHome.presence.${if (it) "online" else "offline"}.label"),
+                                tone = if (it) NessieTone.Success else NessieTone.Neutral)
+                        }
                     }
                 }
             }
+            DevOtherBuildMachines(session, workers.filter { it.text("executorId").isEmpty() })
             DevEnvironments(session, machines)
         }
     }
@@ -55,9 +73,11 @@ internal fun DevMachines(session: PageSession) {
             supervisorScope {
                 ids.forEach { id ->
                     launch {
-                        try { session.get("/api/v1/executors/${segment(id)}/monitor") }
-                        catch (cancelled: CancellationException) { throw cancelled }
-                        catch (_: Exception) { /* The capacity reading has its own availability state. */ }
+                        try {
+                            val monitor = session.get("/api/v1/executors/${segment(id)}/monitor")
+                            online = online + (id to monitor.optBoolean("online"))
+                        } catch (cancelled: CancellationException) { throw cancelled }
+                        catch (_: Exception) { online = online - id }
                     }
                 }
             }
@@ -67,17 +87,18 @@ internal fun DevMachines(session: PageSession) {
 }
 
 @Composable
-private fun DevComputerDoorway(session: PageSession) {
+internal fun DevComputerDoorway(session: PageSession) {
     NessieCard {
         NessieCardHeader(session.dev("doorway.title"))
         NessieText(session.dev("doorway.body"))
         CardLink(session, session.dev("common.setupDoorway.action", "place" to devDetails(
             session.dev("shell.navigation.admin"), session.dev("shell.adminNav.adminNavigation.groups.computers"),
         )), "/admin/computers")
+        CardLink(session, session.dev("doorway.guide"), "https://nessie.works/docs/executors")
     }
 }
 
-private fun devMachineLoad(session: PageSession, machine: JSONObject): String {
+internal fun devMachineLoad(session: PageSession, machine: JSONObject): String {
     val load = machine.obj("load")
     val cpu = load.optDouble("cpu")
     val used = load.optDouble("memoryUsedBytes")
@@ -87,6 +108,24 @@ private fun devMachineLoad(session: PageSession, machine: JSONObject): String {
         if (used.isFinite() && total > 0.0) session.dev("machines.memory", "percent" to (100 * used / total).toInt())
         else "",
     ).ifBlank { session.dev("machines.noReading") }
+}
+
+/** Build machines that run no computer of Dev's. */
+@Composable
+private fun DevOtherBuildMachines(session: PageSession, workers: List<JSONObject>) {
+    if (workers.isEmpty()) return
+    NessieCard {
+        NessieCardHeader(session.dev("build.other"))
+        CardText(session.dev("build.unlinked"))
+        workers.forEach { NessieListRow(it.text("label"), subtitle = devBuildWorker(session, it), subtitleLines = 3) }
+    }
+}
+
+/** Two unregistered connections may carry one name: number them, so no two banners read alike. */
+private fun devEnvironmentName(app: JSONObject, all: List<JSONObject>): String {
+    val label = app.text("label")
+    val same = all.filter { it.text("label") == label }
+    return if (same.size > 1) "$label (#${same.indexOf(app) + 1})" else label
 }
 
 @Composable
@@ -110,7 +149,7 @@ private fun DevEnvironments(session: PageSession, machines: List<JSONObject>) {
             val environments = data.rows("environments")
             if (apps.isEmpty() && environments.isEmpty()) NessieText(session.dev("t3.none"))
             apps.forEach { app ->
-                NessieText(session.dev("t3.unregistered", "name" to app.text("label")))
+                NessieText(session.dev("t3.unregistered", "name" to devEnvironmentName(app, apps)))
                 NessieButton(session.dev("t3.useForDev"), enabled = actions.busy == null && !read.loading,
                     onClick = { write(path, "POST", cardJson("instanceId" to app.text("instanceId"), "machineId" to null)) })
             }
@@ -135,7 +174,7 @@ private fun DevEnvironments(session: PageSession, machines: List<JSONObject>) {
                 }
             } }
         }
-        CardLink(session, session.dev("t3.connect"), "/admin/apps?app=t3-code")
+        CardLink(session, session.dev("t3.connect"), "/settings/apps/t3-code")
     }
 }
 
@@ -156,6 +195,7 @@ internal fun DevMachine(session: PageSession, id: String) {
                 ), true) { if (it != "availability") session.open("/dev/computers/${segment(id)}?view=$it") }
                 DevPause(session, machine, "$base/dev-pause", actions)
                 DevMachineSettings(session, machine, "$base/dev-settings", actions)
+                DevMachineLeases(session, id, actions)
             }
         }
     }
@@ -288,7 +328,7 @@ private fun DevUseSettings(
                 if (it == "any") write(payload(true))
             }
             if (mode != "any") {
-                NessieTextField(zone, { zone = it }, session.dev("availability.zone"), enabled = enabled)
+                DevAvailabilityZone(session, zone, enabled) { zone = it }
                 val names = java.text.DateFormatSymbols(session.copy.locale).weekdays
                 devDays.forEachIndexed { index, day ->
                     val label = names[(index + 1) % 7 + 1]
@@ -311,3 +351,22 @@ private fun DevUseSettings(
         }
     }
 }
+
+@Composable
+private fun DevAvailabilityZone(session: PageSession, zone: String, enabled: Boolean, choose: (String) -> Unit) {
+    val title = session.dev("availability.zone")
+    var choosing by remember { mutableStateOf(false) }
+    val open: (() -> Unit)? = if (enabled) {
+        { choosing = true }
+    } else null
+    NessieListRow(title, subtitle = zone.replace('_', ' '), accessory = NessieRowAccessory.Chevron, onClick = open)
+    if (choosing && enabled) {
+        val options = remember(zone) { devAvailabilityZoneOptions(zone) }
+        NessieSelectSheet(title, true, { choosing = false }, options, title, zone, choose)
+    }
+}
+
+internal fun devAvailabilityZoneOptions(current: String): List<NessieOption<String>> =
+    TimeZone.getAvailableIDs().filter { '/' in it || it == "UTC" || it == current }.sorted().map {
+        NessieOption(it, it.replace('_', ' '))
+    }

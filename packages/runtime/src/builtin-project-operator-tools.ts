@@ -104,7 +104,7 @@ export const PROJECT_OPERATOR_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     id: 'project_setup_read', category: 'projects', label: 'Check project setup',
     personalAssistantOnly: true, identityDelegatedOnly: true, projectOperator: true, requiresLiveRequester: true,
     personalConnectorDiscovery: true, safe: true,
-    summary: 'Check the project board, Computer, T3 workspace and test route without starting work.',
+    summary: 'Check the board, Computer, T3 workspace and test route before starting work.',
     description: 'Read setup for the live requester. Use your own agentId as project operator. In a private chat, '
       + 'give the person only the reference ID and version to resume in the project room. Never copy chat text. '
       + 'Pass resume there instead of boardId and columnIds. For a fresh T3 project check supply environmentId '

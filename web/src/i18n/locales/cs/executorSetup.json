@@ -1,5 +1,5 @@
 {
-  "intro": "Nainstalujte Nessie Computer na počítač, který bude práci provádět, pod účtem vlastníka složek a programů, které chcete používat. Připojí se k vašemu týmu Nessie. Samotné hostování platformy Nessie je samostatné podnikové nastavení.",
+  "intro": "Nainstalujte Nessie Computer na počítač, který bude práci provádět, pod účtem vlastníka složek a programů, které chcete používat. Připojí se k vašemu týmu Nessie. Hostování platformy Nessie je samostatná instalace.",
   "downloads": "Ke stažení",
   "guide": "Instalace Nessie Computer",
   "macos": {

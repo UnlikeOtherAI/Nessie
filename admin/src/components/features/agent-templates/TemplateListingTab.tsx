@@ -14,6 +14,7 @@ import { Checkbox } from '../../primitives/Checkbox'
 import { Input, Select, Textarea } from '../../shared/FormControls'
 import { FormField } from '../../shared/FormField'
 import { Section } from '../../shared/PageBody'
+import { templateListing } from './template-offer'
 import { TemplateProblems } from './TemplateDialogs'
 
 /**
@@ -42,17 +43,7 @@ export const TemplateListingTab = ({ detail }: { detail: AgentTemplateDetail }) 
     event.preventDefault()
     setAttempted(true)
     if (!complete) return
-    const next: AgentPackage = {
-      ...draft, interface: teamInterface, minimumAge: age, offeredTo, summary: summary.trim(),
-    }
-    delete next.purpose
-    delete next.setupSteps
-    if (store) {
-      const chosen = AGENT_PACKAGE_SETUP_STEPS.filter((step) => setupSteps.includes(step))
-      if (chosen.length > 0) next.setupSteps = chosen
-    } else {
-      next.purpose = purpose.trim()
-    }
+    const next = templateListing(draft, { teamInterface, age, offeredTo, summary, purpose, setupSteps })
     const parsed = AgentPackageSchema.safeParse(next)
     if (parsed.success) save.mutate({ package: parsed.data, revision: detail.revision })
   }

@@ -1,8 +1,16 @@
 {
   "meta": {
     "homeTitle": "Nessie — Verstärken Sie Ihr Team mit KI-Mitarbeitenden",
-    "homeDescription": "Nessie gibt Ihrem Team KI-Mitarbeitende, die im selben Chat arbeiten wie Ihre Leute. Sie finden neue Aufträge, entwickeln Software auf Ihren eigenen Computern, führen Ihr Marketing über eigene Browser durch und beantworten Kundenanfragen aus Ihren Dokumenten. Eine europäische Slack-Alternative; Unternehmenskunden können sie auch auf eigener Infrastruktur betreiben, mit unserer Unterstützung. Installieren Sie Nessie Computer, um Ihren eigenen Rechner anzubinden.",
+    "homeDescription": "Arbeiten Sie mit Ihrem Team und KI-Agents an einem Ort. Nutzen Sie Nessie Cloud oder hosten Sie Nessie selbst auf Ihrer eigenen Infrastruktur.",
     "pageTitle": "{{title}} — Nessie"
+  },
+  "hosting": {
+    "title": "Nessie selbst hosten",
+    "free": "Das Self-Hosting der vollständigen Plattform ist kostenlos für die private Nutzung und für Organisationen mit einem konsolidierten weltweiten Jahresumsatz von höchstens 10 Millionen Euro.",
+    "included": "Alle Funktionen sind enthalten, mit unbegrenzt vielen Benutzern und Agents. Die Kosten für Ihre Infrastruktur und die genutzten Dienste tragen Sie selbst.",
+    "commercial": "Bei mehr als 10 Millionen Euro Umsatz benötigen Sie eine <licence>kostenpflichtige kommerzielle Jahreslizenz</licence>.",
+    "terms": "Sie dürfen keine konkurrierenden kommerziellen Produkte oder Dienste anbieten. Jede Version wird nach zwei Jahren unter Apache 2.0 verfügbar. <terms>Lizenz lesen</terms>.",
+    "install": "Installationsanleitung"
   },
   "nav": {
     "label": "Hauptmenü",
@@ -167,7 +175,8 @@
     "privacy": "Datenschutz",
     "terms": "Nutzungsbedingungen",
     "cookiePreferences": "Cookie-Einstellungen",
-    "copyright": "© {{year}} UnlikeOtherAI."
+    "copyright": "© {{year}} UnlikeOtherAI.",
+    "licence": "Lizenz"
   },
   "pages": {
     "siteAgents": {
@@ -178,7 +187,7 @@
     "eu": {
       "navLabel": "In der EU entwickelt und Datenhaltung",
       "title": "In der EU entwickelt und dort, wo Ihre Daten liegen",
-      "summary": "Wo Nessie entwickelt wird, wo Ihre Daten liegen und was eine Enterprise-Bereitstellung steuert."
+      "summary": "Wo Nessie entwickelt wird, wo Ihre Daten liegen und was Sie beim Self-Hosting selbst steuern."
     },
     "contact": {
       "navLabel": "Kontakt",

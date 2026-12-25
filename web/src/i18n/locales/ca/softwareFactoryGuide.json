@@ -265,7 +265,7 @@
       "Les normes del teu repositori i les instruccions de lliurament que dones al CTO decideixen qui pot fusionar. Nessie no se salta la protecció de branques.",
       "La verificació de preproducció compara la versió que informa la preproducció amb la que s’aprova. Necessita una adreça de preproducció a la política de lliurament de l’espai de treball; treu el pas si no tens un lloc de preproducció.",
       "Si una verificació en viu falla després d’una publicació, el tiquet torna a <strong>En curs</strong> amb el motiu. Després d’una nova publicació, tria <strong>Torna a comprovar</strong>.",
-      "Els fluxos de treball s’executen al Nessie allotjat. Només instal·les l’aplicació Nessie Computer a les teves màquines. Executar la plataforma Nessie a la teva pròpia infraestructura és un acord empresarial a part."
+      "Els fluxos de treball s’executen a Nessie Cloud o a la plataforma que allotges tu. Per connectar una màquina, instal·la-hi Nessie Computer."
     ]
   }
 }

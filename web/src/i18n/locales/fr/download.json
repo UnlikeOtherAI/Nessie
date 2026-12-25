@@ -71,8 +71,8 @@
         "text": "Gardez les documents de votre équipe dans un dossier de votre ordinateur."
       },
       "hosting": {
-        "title": "Hébergement d’entreprise",
-        "text": "Les clients entreprises peuvent faire tourner toute la plateforme Nessie sur leurs propres serveurs, avec notre accompagnement."
+        "title": "Auto-héberger Nessie",
+        "text": "Faites tourner la plateforme complète sur votre propre serveur. Consultez la licence et les étapes d’installation."
       }
     }
   },

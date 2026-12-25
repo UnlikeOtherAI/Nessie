@@ -52,12 +52,24 @@ export const size = {
   avatarXl: 64,
   avatarXxl: 96,
   badge: 18,
+  pictureTile: 112,
   dot: 8,
   borderWidth: 1,
   focusRing: 3,
   fab: 56,
   skeletonRow: 56,
   readableWidth: 560,
+  workflowWidth: 208,
+  workflowHeader: 56,
+  workflowPort: 26,
+  workflowHeight: 360,
+  workflowPadding: 48,
+  gridRow: 32,
+  mediaHeight: 320,
+  sheetText: 13,
+  sheetColumnHeader: 36,
+  sheetRowHeader: 40,
+  sheetHandle: 14,
 } as const
 
 /** Opacities for states that dim what is already drawn. */
@@ -65,6 +77,7 @@ export const opacity = {
   disabled: 0.5,
   pressed: 0.72,
   skeleton: 0.6,
+  tint: 0.14,
 } as const
 
 /** Durations in milliseconds and the one curve every transition uses. */
@@ -97,6 +110,56 @@ export const typeScale = {
   micro: { fontSize: 11, lineHeight: 14, fontWeight: '600' },
   mono: { fontSize: 13, lineHeight: 18, fontWeight: '400', fontFamily: ios ? 'Menlo' : 'monospace' },
 } as const
+
+/** The colours of a chart's series, in categorical order, and of the slice that stands for the rest. */
+export const seriesColors = {
+  light: {
+    colors: [
+      '#2a78d6',
+      '#eb6834',
+      '#1baf7a',
+      '#eda100',
+      '#e87ba4',
+      '#008300',
+      '#6250d6',
+      '#e34948',
+      '#00838f',
+      '#8d5524',
+      '#9b2c8a',
+      '#6b7c00',
+    ],
+    other: '#8a8d93',
+  },
+  dark: {
+    colors: [
+      '#3987e5',
+      '#d95926',
+      '#199e70',
+      '#c98500',
+      '#d55181',
+      '#3f9b3f',
+      '#9085e9',
+      '#e66767',
+      '#26a6b5',
+      '#b9835a',
+      '#c463b4',
+      '#93a52a',
+    ],
+    other: '#7d828a',
+  },
+} as const
+
+/** The colour a person is known by, on every device and in both themes. */
+export const personTones = {
+  orange: '#ff8a3d',
+  blue: '#0266fa',
+  green: '#06bc90',
+  violet: '#7c5cff',
+  pink: '#ff2e8b',
+  sun: '#fcc503',
+} as const
+
+export type PersonTone = keyof typeof personTones
 
 /** Every colour a palette holds. */
 export const colorRoles = ['surface', 'surfaceRaised', 'surfaceSunken', 'surfacePressed', 'ink', 'inkMuted', 'inkSubtle', 'border', 'borderStrong', 'divider', 'accent', 'accentSoft', 'onAccent', 'link', 'success', 'successSoft', 'successText', 'warning', 'warningSoft', 'warningText', 'danger', 'dangerSoft', 'dangerText', 'info', 'infoSoft', 'infoText', 'scrim'] as const

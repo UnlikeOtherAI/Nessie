@@ -1,0 +1,32 @@
+.n-install-prompt textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 16px 18px;
+  margin: 0 0 14px;
+  resize: vertical;
+  border: 1px solid var(--n-line);
+  border-radius: var(--n-radius);
+  background: var(--n-foam);
+  color: var(--n-ink);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.5;
+  unicode-bidi: plaintext;
+}
+
+.n-install-prompt textarea:focus-visible {
+  outline: 2px solid var(--n-sea);
+  outline-offset: 2px;
+}
+
+.n-install-prompt .n-actions {
+  align-items: center;
+  justify-content: flex-start;
+  margin-top: 0;
+}
+
+.n-install-prompt [role="status"] {
+  color: var(--n-muted);
+  font-size: 15px;
+}

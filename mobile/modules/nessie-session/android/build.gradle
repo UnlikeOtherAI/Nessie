@@ -1,0 +1,24 @@
+plugins {
+    id 'com.android.library'
+    id 'expo-module-gradle-plugin'
+}
+
+group = 'works.nessie'
+version = '0.1.0'
+
+android {
+    namespace 'works.nessie.session'
+    testOptions.unitTests.all {
+        testLogging { exceptionFormat = 'full' }
+    }
+    defaultConfig { versionCode 1; versionName '0.1.0' }
+}
+
+dependencies {
+    // Native screens ask for a newer bearer through an interface the chat module owns.
+    implementation project(':nessie-chat')
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    testImplementation 'junit:junit:4.13.2'
+    // Android's own org.json has no code outside a device.
+    testImplementation 'org.json:json:20240303'
+}

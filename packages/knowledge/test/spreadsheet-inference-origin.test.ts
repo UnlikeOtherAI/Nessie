@@ -148,7 +148,7 @@ dbTest('a saved workbook version keeps the admitted head writer through worker-s
         createdBy: seed.userId,
       })
       assert.equal(staged.page.parentPageId, folder.id)
-      assert.equal(staged.page.teamId, null, 'project visibility does not require a direct team field')
+      assert.equal(staged.page.teamId, team.id, 'an import inherits the team that owns its project')
       importedIds.add(staged.page.id)
       const stagedHead = await seed.prisma.spreadsheetHead.findUniqueOrThrow({
         where: { pageId: staged.page.id },

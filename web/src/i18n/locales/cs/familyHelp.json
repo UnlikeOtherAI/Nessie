@@ -18,9 +18,9 @@
         "<strong>Přidejte svou rodinu.</strong> Pozvěte druhého rodiče, další dospělé a děti."
       ],
       "after": [
-        "Na iPhonu nebo iPadu otevřete <strong>Nessie Family</strong> a přihlaste se. Pokud v aplikaci UnlikeOtherAI Authenticator ještě nemáte rodinu, zadejte její název a klikněte na <strong>Vytvořit rodinu</strong>.",
+        "Otevřete aplikaci <strong>Nessie Family</strong> a přihlaste se. Pokud v aplikaci UnlikeOtherAI Authenticator ještě nemáte rodinu, zadejte její název a klikněte na <strong>Vytvořit rodinu</strong>.",
         "Každý krok může počkat: klikněte na <strong>Udělám to později</strong>. Co odložíte, na vás počká v části <strong>Já</strong>, pod <strong>Nastavením rodiny</strong>. Pozvaní projdou jen svou část: dospělý si připojí vlastní e-mail a kalendář, dítě jen uvidí přivítání.",
-        "Až se budete chtít vrátit, otevřete na iPhonu nebo iPadu aplikaci <strong>Nessie Family</strong>, pokud ji máte nainstalovanou, nebo klikněte nahoře na tomto webu na <strong>Přihlásit se</strong>. Pracovní týmy najdete v běžné aplikaci <strong>Nessie</strong>."
+        "Až se budete chtít vrátit, otevřete aplikaci <strong>Nessie Family</strong>, pokud ji máte nainstalovanou, nebo klikněte nahoře na tomto webu na <strong>Přihlásit se</strong>. Pracovní týmy najdete v běžné aplikaci <strong>Nessie</strong>."
       ]
     },
     "who": {
@@ -93,7 +93,10 @@
     "calendar": {
       "title": "Kalendář",
       "text": [
-        "<strong>Kalendář</strong> ukazuje týden celé rodiny. Co rodina z vašeho kalendáře uvidí, je na vás, a nikdo jiný to za vás nezmění:"
+        "<strong>Kalendář</strong> ukazuje příštích sedm dní jako jeden seznam. <strong>Dnes</strong> a <strong>Zítra</strong> jsou vidět vždy. Pozdější den se objeví, když se v něm něco děje, a dny bez plánu sdílejí jeden řádek; kliknutím na některý z nich do něj něco přidáte. V řadě dní nahoře má každý, kdo ten den něco má, svou tečku. Šipky posouvají o týden a data mezi nimi otevřou měsíc, kdybyste potřebovali skočit dál.",
+        "Kliknutím na obličej uvidíte týden jednoho člověka. <strong>Všichni</strong> vrátí celou rodinu. Když se jednomu člověku dvě věci překrývají, den to řekne celou větou. Řádek <strong>Naposledy zkontrolováno</strong> říká, kdy se týden načetl a které kalendáře zahrnuje, aby klidný týden nevypadal jako úplný týden všech.",
+        "Něco přidáte přes <strong>Přidat</strong> nebo plusem u dne. Napište, co to je, vyberte den, doplňte čas, pokud nějaký má, a zvolte, pro koho to je: pro jednoho či více lidí, nebo <strong>Všichni</strong>. Nový záznam je v seznamu zvýrazněný a <strong>Vrátit zpět</strong> ho zase odebere.",
+        "Pokud jste si připojili vlastní kalendář, v <strong>Nastavení kalendáře</strong> zvolíte, co z něj rodina uvidí. Nikdo jiný to za vás nezmění:"
       ],
       "items": [
         "<strong>Všechno</strong> — co máte v plánu, kdy a kde. Co jste označili jako soukromé, uvidí jen jako obsazený čas.",
@@ -101,7 +104,7 @@
         "<strong>Nic</strong> — z vašeho kalendáře nic. Svůj týden dál vidíte vy."
       ],
       "after": [
-        "Přes <strong>Přidat</strong> zapíšete něco do rodinného kalendáře. Uloží se na seznam Úkoly i s datem."
+        "Dítě od 8 do 12 let vidí <strong>Můj týden</strong>: co je jeho a co je pro všechny. Do svého týdne může přidávat a formulář mu řekne, kdo záznam uvidí. Mladší dítě si z karty <strong>Dnes</strong> na přehledu otevře <strong>Můj den</strong>: velké karty s tím, co ho dnes ještě čeká, které se po stisknutí přečtou nahlas, a pod nimi <strong>Zeptat se dospělého</strong>."
       ]
     },
     "notes": {

@@ -1,6 +1,8 @@
+import NessieUI
 import SwiftUI
 
 struct ClientsCalendarDay: View {
+  @Environment(\.nessiePalette) private var palette
   let day: Date
   let now: Date
   let people: [ChatValue]
@@ -96,7 +98,7 @@ struct ClientsCalendarDay: View {
         openEvent(event, calendar)
       } label: {
         HStack {
-          Capsule().fill(event["away"].yes ? Color.orange : event["free"].yes ? .green : .accentColor).frame(width: 4)
+          Capsule().fill(ClientsCalendarLegend.tone(event).fill(palette)).frame(width: NessieSpace.s4)
           VStack(alignment: .leading) {
             Text(Self.title(event)).foregroundStyle(.primary)
             if let interval = ClientsCalendarClock.range(event) {

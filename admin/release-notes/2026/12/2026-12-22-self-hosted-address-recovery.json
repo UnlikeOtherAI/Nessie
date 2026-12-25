@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry when Nessie can’t check your organisation’s address",
+  "changes": [
+    "Nessie retries a temporary lookup failure and offers a Try again button if the site is still unavailable.",
+    "The server installation prompt now includes model settings for the API and worker."
+  ],
+  "pullRequest": 286
+}

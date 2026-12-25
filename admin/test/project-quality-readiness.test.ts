@@ -4,6 +4,8 @@ import type { ProjectQualityCheckItem } from '@nessie/schemas'
 import { visibleMissingQualityChecks } from '../src/components/features/projects/project-dashboard-data'
 
 const checks: ProjectQualityCheckItem[] = [
+  // It has a card of its own on Overview, so it is never one of these rows.
+  { id: 'project_brief', status: 'missing', detectedSources: [], actionHref: '/projects/p1/docs' },
   { id: 'bug_tracking', status: 'connected', detectedSources: ['Linear'], actionHref: '/projects/p1/settings?section=boards' },
   { id: 'crash_reporting', status: 'missing', detectedSources: [], actionHref: '/admin/apps' },
   { id: 'server_monitoring', status: 'dismissed', detectedSources: [], actionHref: '/admin/apps' },

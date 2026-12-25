@@ -8,9 +8,9 @@
     "items": [
       "V razdelku Dev odprite Delo in izberite Poteki dela. Začnite s predlogo ali praznim platnom. Tapnite korak, da ga uredite. Shranite osnutek in objavite različico. Načrt zahtevka uredite med njegovimi odvisnostmi.",
       "Odprite <strong>Dev</strong> v glavni stranski vrstici, pod <strong>Projekti</strong>. Odpre se na strani <strong>Delo</strong>.",
-      "Meni razdelka Dev ima tri strani, <strong>Delo</strong>, <strong>Naprave</strong> in <strong>Neuspešni CI</strong>, nato <strong>Potrebujejo vas</strong> in <strong>Naloge v teku</strong> z eno vrstico na nalogo. Za njimi so navedene programerske seje na vaših računalnikih.",
+      "Meni razdelka Dev ima tri strani, <strong>Delo</strong>, <strong>Naprave</strong> in <strong>Neuspešni CI</strong>, nato <strong>Potrebujejo vas</strong> in <strong>Naloge v teku</strong> z eno vrstico na nalogo. Vaše seje T3 Code so za njimi pod <strong>T3 Sessions</strong>; pritisnite za odprtje ali zaprtje seznama.",
       "Na telefonu se Dev odpre v svojem meniju. Tam izberite <strong>Delo</strong> ali nalogo.",
-      "Stran posamezne naprave odprete iz njene vrstice na strani <strong>Naprave</strong>. Ima zavihke <strong>Nadzor</strong>, <strong>Seje računalnika</strong> in <strong>Razpoložljivost</strong>, na vrhu pa <strong>Začasno ustavi vse delo</strong>."
+      "Stran posamezne naprave odprete iz njene vrstice na strani <strong>Naprave</strong>. Ima zavihke <strong>Nadzor</strong>, <strong>Seje računalnika</strong> in <strong>Razpoložljivost</strong>, na vrhu pa <strong>Začasno ustavi vse delo</strong>. <strong>Nadzor</strong> na grafikonu prikazuje obremenitev procesorja in grafike v zadnjih 60 sekundah; v aplikacijah za telefon in tablico se dotaknite grafikona, da odčitate izbrani trenutek."
     ]
   },
   "before": {
@@ -29,10 +29,10 @@
       "<strong>Vsak razvijalec ga namesti in se vanj prijavi sam.</strong> Nessie ne namesti T3 Code, ne vsebuje nobenega njegovega dela in ga ne nadomešča.",
       "<strong>Nessie se nanj poveže od zunaj, kot aplikacija</strong>, in samo, ko se razvijalec tako odloči. Razvijalec povezavo odobri v T3 Code in jo lahko tam prekliče.",
       "<strong>Nit, ki jo Nessie zažene za nalogo, je običajna nit v T3 Code.</strong> Pojavi se v aplikacijah samega T3 Code ob drugih razvijalčevih nitih.",
-      "V razdelku Dev odprite lokalno sejo T3 Code, da preberete prejšnja sporočila, pošljete navodila ali ustavite izvajanje. Ponovna prijava ni potrebna.",
+      "V razdelku Dev odprite lokalno sejo T3 Code, da preberete prejšnja sporočila, pošljete navodila ali ustavite izvajanje. Ponovna prijava ni potrebna. Ko se v seji T3 Code pomaknete navzgor, se starejša sporočila samodejno naložijo.",
       "<strong>Nessie bere samo niti, ki jih je zagnal za naloge.</strong> Drugih razvijalčevih niti v T3 Code v Nessie nikoli ne navede in jih ne bere. V zahtevku vidite delovno vejo in model zadnjega zagona. Po prekinitvi povezave nadaljujte isto sejo. Po vsakem pošiljanju sprememb je potreben nov pregled. Lastnik računalnika odobri vsako zahtevo za nastavitev posebej. V razdelku Dev lahko pogovore o zahtevkih samo berete."
     ],
-    "native": "Programerske seje, ki jih Nessie Computer poganja sam, delujejo kot prej: prikažejo se na istih seznamih, njihov lastnik pa nanje odgovarja na njihovi strani v razdelku Dev."
+    "native": "Dev prikazuje seje T3 Code. Programerske seje, ki jih Nessie Computer poganja sam, delujejo kot prej: odprite jih iz njihove naloge ali iz pogovora, ki jih je začel."
   },
   "work": {
     "title": "Poglejte, katere naloge se razvijajo",
@@ -43,7 +43,7 @@
       "Poglejte <strong>Potrebujejo vas</strong> v meniju ali fazo <strong>Potrebujejo vas</strong> na seznamu. Te naloge čakajo na odgovor, ki ga lahko daste samo vi.",
       "Odprite vrstico, da vidite razvoj te naloge."
     ],
-    "allSessions": "Pod seznamom <strong>Vse programerske seje</strong> prikaže vse programerske seje na računalnikih, do katerih imate dostop, tudi tiste, začete brez naloge.",
+    "allSessions": "Pod seznamom nalog <strong>T3 Sessions</strong> prikaže vaše seje T3 Code z vseh računalnikov, ki jih prikazujejo, z računalnikom, oznako projekta, barvo statusa, številom PR-jev in ikono modela pri vsaki vrstici. Medtem ko je računalnik offline, ostane tukaj njegov zadnji seznam.",
     "figure": {
       "alt": "Stran Delo v razdelku Dev: seznam nalog z njihovo fazo, agentom in sejami, ki delajo na njih, ter njihovim pull requestom. Dve nalogi na vrhu sta označeni s Potrebujejo vas.",
       "caption": "Stran Delo našteje naloge v razvoju. Naloge, ki potrebujejo vas, so prve."
@@ -55,8 +55,9 @@
       "Odprite nalogo s strani <strong>Delo</strong> ali iz menija razdelka Dev.",
       "Če seja čaka na vas, to pove obvestilo na vrhu. Pri seji T3 Code pritisnite <strong>Odgovori v T3 Code</strong> in odgovorite tam. Pri seji Nessie Computer pritisnite <strong>Odgovori</strong>, da odgovorite na njeni strani v razdelku Dev.",
       "Pod <strong>Delajo na njej</strong> je vsaka vrstica ena programerska seja: <strong>Glavna seja</strong>, <strong>Pregledna seja</strong> ali <strong>Pomožna seja</strong>, s stanjem, napravo in modelom.",
-      "Odprite sejo T3 Code in preberite, kaj je naredila: vaša navodila, sporočila agenta in vsako orodje, ki ga je zagnal, z <strong>Pokaži izpis</strong> za rezultat. Za starejše korake pritisnite <strong>Pokaži prejšnje</strong>.",
+      "Odprite sejo T3 Code in preberite, kaj je naredila: vaša navodila, sporočila agenta in vsako orodje, ki ga je zagnal, z <strong>Pokaži izpis</strong> za rezultat. Ko se v seji T3 Code pomaknete navzgor, se starejša sporočila samodejno naložijo.",
       "Da seji odgovorite ali spremenite njeno smer, pritisnite <strong>Odpri v T3 Code</strong>.",
+      "<strong>Porabljeni žetoni</strong> pokaže, kaj je vsak model prebral in napisal v sejah T3 Code za to nalogo ter koliko zagonov je spodletelo ali se je znova zagnalo. »Najmanj« pomeni, da del porabe ni bil sporočen. Za številke potrebujete posodobljen Nessie Computer na napravi, na kateri teče T3 Code.",
       "<strong>Kaj se je zgodilo</strong> na dnu našteje dogodke naloge, najprej najnovejše. <strong>Odpri nalogo</strong> in <strong>Odpri delovni pogovor</strong> na vrhu vas pripeljeta do naloge na njeni tabli in do agentovega pogovora o njej."
     ],
     "readOnly": "Stran seje v razdelku Dev je zapis. Nič, kar tam naredite, ne doseže seje; nanjo odgovorite v T3 Code.",
@@ -109,7 +110,7 @@
     "steps": [
       "Pod <strong>Kaj je ta naprava</strong> izberite <strong>Osebni računalnik</strong> (lastnikovo delo ima prednost) ali <strong>Naprava ekipe</strong> (namenjena delu ekipe; naloge gredo najprej sem).",
       "Pod <strong>Programerske seje</strong> možnost <strong>Agenti smejo tukaj delati naloge</strong> vklopi ali izklopi delo na nalogah.",
-      "Pod <strong>Kdaj</strong> izberite <strong>Kadar koli</strong>, <strong>Samo v teh urah</strong> ali <strong>Zunaj teh ur</strong>, nato označite dneve ter nastavite čase za vsak dan in <strong>Časovni pas</strong>. Če želite službeni računalnik uporabljati ponoči in ob koncih tedna, izberite <strong>Zunaj teh ur</strong> in vnesite svoj delovni čas.",
+      "Pod <strong>Kdaj</strong> izberite <strong>Kadar koli</strong>, <strong>Samo v teh urah</strong> ali <strong>Zunaj teh ur</strong>, nato označite dneve ter nastavite čase za vsak dan in <strong>Časovni pas</strong>. Če želite službeni računalnik uporabljati ponoči in ob koncih tedna, izberite <strong>Zunaj teh ur</strong> in vnesite svoj delovni čas. V Androidu poiščite časovni pas po mestu.",
       "Pod <strong>Koliko hkrati</strong> nastavite <strong>Seje hkrati</strong>: največje število programerskih sej, ki smejo na napravi teči skupaj, vključno s pomožnimi.",
       "Na osebnem računalniku vklopite <strong>Posodi ekipi</strong>, da se naloge ekipe lahko izvajajo na njem v zgornjih urah.",
       "Pod <strong>Gradnje</strong> možnost <strong>Gradnje smejo teči na tej napravi</strong> in njene lastne ure določajo, ali smejo tam teči gradnje in testi ekipe."
@@ -153,17 +154,17 @@
     "agentPicks": "Več agent ne potrebuje. Vidi, na katerih računalnikih teče vaš T3 Code in katere projekte vsebuje, ter sam izbere projekt za vsako nalogo; projekta ali naslova mu ni treba vnašati."
   },
   "apps": {
-    "title": "Dev v aplikacijah za iPhone in iPad",
-    "intro": "V aplikacijah za iPhone in iPad odprite zavihek <strong>Več</strong> in izberite <strong>Dev</strong>. Odpre se na svojem meniju (<strong>Delo</strong>, <strong>Naprave</strong> in <strong>Neuspešni CI</strong>, nato naloge, ki vas potrebujejo, in naloge v teku), na kateri koli strani pa lahko povlečete navzdol in jo znova preberete.",
+    "title": "Dev v aplikacijah za telefon",
+    "intro": "V aplikacijah za telefon odprite <strong>Več</strong> in izberite <strong>Dev</strong>. Odpre se na svojem meniju (<strong>Delo</strong>, <strong>Naprave</strong> in <strong>Neuspešni CI</strong>, nato naloge, ki vas potrebujejo, in naloge v teku), na kateri koli strani pa lahko povlečete navzdol in jo znova preberete.",
     "items": [
       "<strong>Delo</strong>: preklapljajte med <strong>V teku</strong> in <strong>Končano</strong> ter odprite nalogo.",
       "Naloga: preberite njeno stopnjo, njene programerske seje in <strong>Kaj se je zgodilo</strong>, pod <strong>Kje se izvaja</strong> pa izberite platformo ali napravo. Ko seja čaka na vas, pritisnite <strong>Odgovori v T3 Code</strong>.",
       "Dnevnik seje: preberite, kaj je naredila seja T3 Code. Če želite nanjo odgovoriti, pritisnite <strong>Odpri v T3 Code</strong>.",
       "<strong>Naprave</strong>: preberite <strong>Zmogljivost</strong> za naprave ekipe, svoje računalnike in računalnike, deljene z vami, ter si oglejte povezave T3 Code.",
-      "Naprava: pod <strong>Razpoložljivost</strong> nastavite, kaj naprava je, ure za programerske seje in gradnje, <strong>Seje hkrati</strong> in <strong>Posodi ekipi</strong>, ali pritisnite <strong>Začasno ustavi vse delo</strong> ali <strong>Nadaljuj delo</strong>. Vsaka izbira se shrani, ko jo naredite. Ure uporabljajo časovni pas, prikazan pod dnevi."
+      "Naprava: pod <strong>Razpoložljivost</strong> nastavite, kaj naprava je, ure za programerske seje in gradnje, <strong>Seje hkrati</strong> in <strong>Posodi ekipi</strong>, ali pritisnite <strong>Začasno ustavi vse delo</strong> ali <strong>Nadaljuj delo</strong>. Vsaka izbira se shrani, ko jo naredite. Ure uporabljajo časovni pas, prikazan pod dnevi.",
+      "Programerska seja: pošljite sporočilo ali jo ustavite, kadar povezava to dovoli. Zaslon terminala je mogoče brati, vanj pa ne pisati."
     ],
-    "pages": "Zavihka <strong>Nadzor</strong> in <strong>Seje</strong> naprave, <strong>Obremenitev v živo</strong> pod <strong>Naprave</strong>, <strong>Neuspešni CI</strong> in seja, ki jo Nessie Computer izvaja sam, se v aplikaciji odprejo kot enake strani, kot jih prikazuje brskalnik. Nazaj vas vrne tja, kjer ste bili. Telefon, držan vodoravno, prikaže ves Dev kot strani. Naloge, naprave in to, kdo jih sme spreminjati, so enaki kot v brskalniku.",
-    "android": "V Androidu odprite Več in izberite Dev, da pregledate zahtevke, preberete dnevnike sej ali spremenite razpoložljivost računalnika. V meniju Dev odprite opravilo ali programsko sejo. Najprej so prikazana opravila, ki čakajo na vaš odgovor."
+    "pages": "V spletu ter v sistemih iOS in Android Dev med vnovičnim povezovanjem prikaže seje in sporočila, shranjena v tej napravi. Ko Nessie potrdi vaš dostop, lahko spet pošiljate sporočila. V sistemih iOS in Android odprite Builderella za ogled dnevnikov gradnje ali DeepTest za spremljanje obstoječih zahtevkov."
   },
   "words": {
     "title": "Kaj pomenijo besede",
@@ -272,7 +273,7 @@
   },
   "organize": {
     "title": "Urejanje sej T3 Code",
-    "text": "V Dev → Work → Vse seje programiranja odprite ⋯, da sejo pripnete, odložite, zaključite ali arhivirate. Skupine lahko združujejo seje iz več računalnikov. Arhivirano sejo lahko obnovite. Meni je tudi v seji, zahtevku in dnevniku. Glavna seja ostane odprta, dokler je zahtevek v delu ali v pregledu.",
+    "text": "V Dev → Work → T3 Sessions odprite ⋯, da sejo pripnete, odložite, zaključite ali arhivirate. Skupine lahko združujejo seje iz več računalnikov. Arhivirano sejo lahko obnovite. Meni je tudi v seji, njeni nalogi in dnevniku. Glavna seja ostane odprta, dokler je naloga v delu ali pregledu.",
     "availability": "V meniju opravila in dnevnika lahko sejo zaključite, znova odprete, združite v skupino, arhivirate ali obnovite. V T3 Code v Nastavitve → Labs vklopite Thread Groups."
   },
   "deepTest": {

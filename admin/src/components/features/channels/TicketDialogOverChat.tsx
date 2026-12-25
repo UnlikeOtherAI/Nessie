@@ -66,6 +66,7 @@ export const TicketDialogOverChat = ({
         open={task !== null}
         projectId={task?.projectId ?? undefined}
         task={task}
+        detailQuery={taskQuery}
         taskColumnId={task?.boardPlacement?.columnId}
       />
     </Suspense>

@@ -8,9 +8,9 @@
     "items": [
       "Te Dev, hapni Punën dhe zgjidhni Rrjedhat e punës. Nisni me një shabllon ose kanavacë bosh. Prekni një hap për ta ndryshuar. Ruani draftin dhe publikoni një version. Ndryshoni planin e kërkesës te varësitë e saj.",
       "Hapni <strong>Dev</strong> në shiritin kryesor anësor, poshtë <strong>Projektet</strong>. Hapet te <strong>Puna</strong>.",
-      "Menuja e Dev ka tri faqe, <strong>Puna</strong>, <strong>Makinat</strong> dhe <strong>CI që dështon</strong>, pastaj <strong>Kanë nevojë për ju</strong> dhe <strong>Biletat në proces</strong> me një rresht për çdo biletë. Pas tyre renditen seancat e kodimit në kompjuterët tuaj.",
+      "Menuja e Dev ka tri faqe, <strong>Puna</strong>, <strong>Makinat</strong> dhe <strong>CI që dështon</strong>, pastaj <strong>Kanë nevojë për ju</strong> dhe <strong>Biletat në proces</strong> me një rresht për çdo biletë. Më poshtë janë seancat tuaja T3 Code te <strong>T3 Sessions</strong>; shtypeni për të hapur ose mbyllur listën.",
       "Në telefon, Dev hapet te menuja e vet. Zgjidhni aty <strong>Puna</strong> ose një biletë.",
-      "Faqja e një makine hapet nga rreshti i saj te <strong>Makinat</strong>. Ka skedat <strong>Monitorimi</strong>, <strong>Seancat e kompjuterit</strong> dhe <strong>Disponueshmëria</strong>, si dhe <strong>Pauzo gjithë punën</strong> në krye."
+      "Faqja e një makine hapet nga rreshti i saj te <strong>Makinat</strong>. Ka skedat <strong>Monitorimi</strong>, <strong>Seancat e kompjuterit</strong> dhe <strong>Disponueshmëria</strong>, si dhe <strong>Pauzo gjithë punën</strong> në krye. <strong>Monitorimi</strong> tregon në grafik përdorimin e procesorit dhe të kartës grafike gjatë 60 sekondave të fundit; në aplikacionet për telefon e tablet, prekni grafikun për të lexuar një çast të caktuar."
     ]
   },
   "before": {
@@ -29,10 +29,10 @@
       "<strong>Çdo zhvillues e instalon dhe hyn vetë.</strong> Nessie nuk e instalon T3 Code, nuk përmban asgjë prej tij dhe nuk e zëvendëson.",
       "<strong>Nessie lidhet me të nga jashtë, si aplikacion</strong>, dhe vetëm kur zhvilluesi e zgjedh. Zhvilluesi e miraton lidhjen në T3 Code dhe mund ta revokojë aty.",
       "<strong>Një fije që Nessie nis për një biletë është një fije e zakonshme e T3 Code.</strong> Shfaqet në aplikacionet e vetë T3 Code përkrah fijeve të tjera të zhvilluesit.",
-      "Te Dev, hapni sesionin tuaj lokal të T3 Code për të lexuar mesazhet e mëparshme, për të dërguar udhëzime ose për të ndaluar ekzekutimin. Nuk ka nevojë të hyni përsëri.",
+      "Te Dev, hapni sesionin tuaj lokal të T3 Code për të lexuar mesazhet e mëparshme, për të dërguar udhëzime ose për të ndaluar ekzekutimin. Nuk ka nevojë të hyni përsëri. Lëvizni lart në një sesion të T3 Code që mesazhet më të vjetra të ngarkohen automatikisht.",
       "<strong>Nessie lexon vetëm fijet që ka nisur për bileta.</strong> Fijet e tjera të zhvilluesit në T3 Code nuk renditen dhe nuk lexohen kurrë në Nessie. Kërkesa tregon degën e punës dhe modelin e përdorur në ekzekutimin e fundit. Nëse lidhja ndërpritet, vazhdoni të njëjtin sesion. Çdo dërgim ndryshimesh kërkon një shqyrtim të ri. Pronari i kompjuterit miraton veçmas çdo kërkesë për konfigurim. Në Dev, bisedat e kërkesave mund të lexohen vetëm."
     ],
-    "native": "Seancat e kodimit që Nessie Computer i ekzekuton vetë funksionojnë si më parë: shfaqen në të njëjtat lista dhe pronari i tyre u përgjigjet në faqen e tyre te Dev."
+    "native": "Dev shfaq seancat T3 Code. Seancat e kodimit që Nessie Computer i ekzekuton vetë funksionojnë si më parë: hapni një prej tyre nga bileta e tyre ose nga biseda që e nisi."
   },
   "work": {
     "title": "Shihni cilat bileta po zhvillohen",
@@ -43,7 +43,7 @@
       "Shikoni <strong>Kanë nevojë për ju</strong> në menu, ose fazën <strong>Kanë nevojë për ju</strong> në listë. Këto bileta presin një përgjigje që vetëm ju mund ta jepni.",
       "Hapni një rresht për të parë zhvillimin e asaj bilete."
     ],
-    "allSessions": "Poshtë listës, <strong>Të gjitha seancat e kodimit</strong> tregon çdo seancë kodimi në kompjuterët ku keni qasje, përfshirë ato të nisura pa biletë.",
+    "allSessions": "Poshtë listës së biletave, <strong>T3 Sessions</strong> liston seancat tuaja T3 Code nga çdo kompjuter që i shfaq, me kompjuterin, etiketën e projektit, ngjyrën e statusit, numrin e PR-ve dhe ikonën e modelit në çdo rresht. Ndërsa një kompjuter është jashtë linje, lista e fundit e tij mbetet këtu.",
     "figure": {
       "alt": "Faqja Puna e Dev: listë biletash me fazën e tyre, agjentin dhe seancat që punojnë me to, dhe pull request-in. Dy bileta në krye janë shënuar me Kanë nevojë për ju.",
       "caption": "Puna rendit biletat në zhvillim. Biletat që kanë nevojë për ju vijnë të parat."
@@ -55,8 +55,9 @@
       "Hapni biletën nga <strong>Puna</strong> ose nga menuja e Dev.",
       "Nëse një seancë po ju pret, një njoftim në krye e thotë këtë. Për një seancë T3 Code, shtypni <strong>Përgjigju në T3 Code</strong> dhe përgjigjuni aty. Për një seancë Nessie Computer, shtypni <strong>Përgjigju</strong> për t’iu përgjigjur në faqen e saj te Dev.",
       "Te <strong>Punojnë me të</strong>, çdo rresht është një seancë kodimi: <strong>Seanca kryesore</strong>, <strong>Seanca e rishikimit</strong> ose <strong>Seanca ndihmëse</strong>, me gjendjen, makinën dhe modelin.",
-      "Hapni një seancë T3 Code për të lexuar çfarë bëri: udhëzimet tuaja, mesazhet e agjentit dhe çdo mjet që ekzekutoi, me <strong>Shfaq daljen</strong> për rezultatin. Shtypni <strong>Shfaq më të hershmet</strong> për hapat më të vjetër.",
+      "Hapni një seancë T3 Code për të lexuar çfarë bëri: udhëzimet tuaja, mesazhet e agjentit dhe çdo mjet që ekzekutoi, me <strong>Shfaq daljen</strong> për rezultatin. Lëvizni lart në një sesion të T3 Code që mesazhet më të vjetra të ngarkohen automatikisht.",
       "Për t’iu përgjigjur seancës ose për t’i ndryshuar drejtimin, shtypni <strong>Hap në T3 Code</strong>.",
+      "<strong>Tokenët e përdorur</strong> tregon çfarë lexoi dhe shkroi çdo model në seancat T3 Code të kësaj bilete dhe sa ekzekutime dështuan ose u rinisën. “Të paktën” do të thotë se një pjesë e përdorimit nuk u raportua. Për shifrat duhet një Nessie Computer i përditësuar në makinën ku punon T3 Code.",
       "<strong>Çfarë ndodhi</strong> në fund rendit ngjarjet e biletës, më të rejat të parat. <strong>Hap biletën</strong> dhe <strong>Hap bisedën e punës</strong> në krye ju çojnë te bileta në tabelën e saj dhe te biseda e agjentit për të."
     ],
     "readOnly": "Faqja e seancës te Dev është një regjistrim. Asgjë që bëni aty nuk arrin te seanca; asaj i përgjigjeni në T3 Code.",
@@ -109,7 +110,7 @@
     "steps": [
       "Te <strong>Çfarë është kjo makinë</strong>, zgjidhni <strong>Kompjuter personal</strong> (puna e pronarit vjen e para) ose <strong>Makinë ekipi</strong> (mbahet për punën e ekipit; biletat shkojnë së pari këtu).",
       "Te <strong>Seancat e kodimit</strong>, <strong>Agjentët mund të punojnë bileta këtu</strong> e ndez ose e fik punën me bileta.",
-      "Te <strong>Kur</strong>, zgjidhni <strong>Në çdo kohë</strong>, <strong>Vetëm në këto orë</strong> ose <strong>Jashtë këtyre orëve</strong>, pastaj shënoni ditët dhe vendosni oraret e çdo dite dhe <strong>Zonën kohore</strong>. Për ta përdorur një kompjuter pune natën dhe në fundjavë, zgjidhni <strong>Jashtë këtyre orëve</strong> dhe shkruani orarin tuaj të punës.",
+      "Te <strong>Kur</strong>, zgjidhni <strong>Në çdo kohë</strong>, <strong>Vetëm në këto orë</strong> ose <strong>Jashtë këtyre orëve</strong>, pastaj shënoni ditët dhe vendosni oraret e çdo dite dhe <strong>Zonën kohore</strong>. Për ta përdorur një kompjuter pune natën dhe në fundjavë, zgjidhni <strong>Jashtë këtyre orëve</strong> dhe shkruani orarin tuaj të punës. Në Android, kërkoni zonën kohore sipas qytetit.",
       "Te <strong>Sa njëherësh</strong>, vendosni <strong>Seanca njëherësh</strong>: numrin më të madh të seancave të kodimit që mund të ekzekutohen bashkë në makinë, përfshirë ndihmëset.",
       "Në një kompjuter personal, ndizni <strong>Huazo ekipit</strong> që biletat e ekipit të ekzekutohen në të gjatë orëve të mësipërme.",
       "Te <strong>Build-et</strong>, <strong>Build-et mund të ekzekutohen në këtë makinë</strong> dhe orët e veta vendosin nëse build-et dhe testet e ekipit mund të ekzekutohen aty."
@@ -153,17 +154,17 @@
     "agentPicks": "Kaq i duhet një agjenti. Ai sheh në cilët kompjuterë ekzekutohet T3 Code juaj dhe projektet në të, dhe e zgjedh vetë projektin për çdo biletë; nuk i jepni projekt apo adresë."
   },
   "apps": {
-    "title": "Dev në aplikacionet për iPhone dhe iPad",
-    "intro": "Në aplikacionet për iPhone dhe iPad, hapni skedën <strong>Më shumë</strong> dhe zgjidhni <strong>Dev</strong>. Hapet te menuja e vet (<strong>Puna</strong>, <strong>Makinat</strong> dhe <strong>CI që dështon</strong>, pastaj biletat që kanë nevojë për ju dhe biletat në proces), dhe mund ta tërhiqni poshtë në çdo ekran për ta lexuar sërish.",
+    "title": "Dev në aplikacionet për telefon",
+    "intro": "Në aplikacionet për telefon, hapni <strong>Më shumë</strong> dhe zgjidhni <strong>Dev</strong>. Hapet te menuja e vet (<strong>Puna</strong>, <strong>Makinat</strong> dhe <strong>CI që dështon</strong>, pastaj biletat që kanë nevojë për ju dhe biletat në proces), dhe mund ta tërhiqni poshtë në çdo ekran për ta lexuar sërish.",
     "items": [
       "<strong>Puna</strong>: kaloni mes <strong>Në proces</strong> dhe <strong>Të përfunduara</strong> dhe hapni një biletë.",
       "Një biletë: lexoni fazën e saj, seancat e saj të kodimit dhe <strong>Çfarë ndodhi</strong>, dhe zgjidhni platformën ose makinën te <strong>Ku ekzekutohet</strong>. Kur një seancë po ju pret, shtypni <strong>Përgjigju në T3 Code</strong>.",
       "Regjistri i një seance: lexoni çfarë ka bërë një seancë T3 Code. Për t’i përgjigjur, shtypni <strong>Hap në T3 Code</strong>.",
       "<strong>Makinat</strong>: lexoni <strong>Kapaciteti</strong> për makinat e ekipit, kompjuterët tuaj dhe kompjuterët e ndarë me ju, dhe shihni lidhjet e T3 Code.",
-      "Një makinë: te <strong>Disponueshmëria</strong>, caktoni çfarë është makina, orët për seancat e kodimit dhe build-et, <strong>Seanca njëherësh</strong> dhe <strong>Huazo ekipit</strong>, ose shtypni <strong>Pauzo gjithë punën</strong> ose <strong>Vazhdo punën</strong>. Çdo zgjedhje ruhet kur e bëni. Orët përdorin zonën kohore që shfaqet nën ditët."
+      "Një makinë: te <strong>Disponueshmëria</strong>, caktoni çfarë është makina, orët për seancat e kodimit dhe build-et, <strong>Seanca njëherësh</strong> dhe <strong>Huazo ekipit</strong>, ose shtypni <strong>Pauzo gjithë punën</strong> ose <strong>Vazhdo punën</strong>. Çdo zgjedhje ruhet kur e bëni. Orët përdorin zonën kohore që shfaqet nën ditët.",
+      "Një sesion programimi: dërgoni një mesazh ose ndalojeni kur lidhja e lejon. Ekrani i terminalit mund të lexohet, por nuk mund të shkruani në të."
     ],
-    "pages": "Skedat <strong>Monitorimi</strong> dhe <strong>Seancat</strong> të një makine, <strong>Ngarkesa drejtpërdrejt</strong> te <strong>Makinat</strong>, <strong>CI që dështon</strong> dhe një seancë që Nessie Computer e ekzekuton vetë hapen brenda aplikacionit si të njëjtat faqe që shfaq shfletuesi. Mbrapa ju kthen aty ku ishit. Një telefon i mbajtur anash e shfaq gjithë Dev si faqe. Biletat, makinat dhe ata që mund t’i ndryshojnë janë të njëjtë si në shfletues.",
-    "android": "Në Android, hapni Më shumë dhe zgjidhni Dev për të parë kërkesat, për të lexuar regjistrat e sesioneve ose për të ndryshuar disponueshmërinë e një kompjuteri. Hapni një kërkesë ose një seancë programimi nga menyja Dev. Kërkesat që presin përgjigjen tuaj shfaqen të parat."
+    "pages": "Në ueb, iOS dhe Android, Dev shfaq seancat dhe mesazhet e ruajtura në këtë pajisje gjatë rilidhjes. Mund të dërgosh përsëri mesazhe pasi Nessie të konfirmojë qasjen tënde. Në iOS dhe Android, hapni Builderella për të parë regjistrat e kompilimit ose DeepTest për të ndjekur kërkesat ekzistuese."
   },
   "words": {
     "title": "Çfarë do të thonë fjalët",
@@ -272,7 +273,7 @@
   },
   "organize": {
     "title": "Organizimi i seancave të T3 Code",
-    "text": "Te Dev → Work → Të gjitha seancat e kodimit, hapni ⋯ për të fiksuar, shtyrë, mbyllur ose arkivuar një seancë. Grupet mund të mbledhin seanca nga disa kompjuterë. Riktheni një seancë nga arkivi. Menyja është edhe te seanca, detyra dhe regjistri. Seanca kryesore mbetet e hapur kur detyra është në punë ose në shqyrtim.",
+    "text": "Te Dev → Work → T3 Sessions, hapni ⋯ për të fiksuar, shtyrë, mbyllur ose arkivuar një seancë. Grupet mund të mbledhin seanca nga disa kompjuterë. Riktheni një seancë nga arkivi. Menyja është edhe te seanca, detyra dhe regjistri. Seanca kryesore mbetet e hapur kur detyra është në punë ose në shqyrtim.",
     "availability": "Nga menyja e detyrës dhe e regjistrit mund ta mbyllni, rihapni, gruponi, arkivoni ose riktheni seancën. Aktivizoni Thread Groups në T3 Code te Cilësimet → Labs."
   },
   "deepTest": {

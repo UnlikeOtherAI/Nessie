@@ -191,9 +191,9 @@ original admitted catalog is bound. This source tranche has not passed its
 rendered navigation journey.
 
 The rail entry formerly labelled Dev is Computers (the stable root remains
-`/dev`). Its large Computers heading folds the whole menu. COMPUTERS and
-SESSIONS fold independently; live sessions have no additional status headings,
-and IDLE and FINISHED remain folded shelves. There is no truncation footer.
+`/dev`). Its pages are plain rows; NEEDS YOU, TICKETS IN PROGRESS and T3
+SESSIONS fold independently, and T3 SESSIONS starts folded
+([the menu](../standards/dev-section.md#the-menu)).
 Computer rows open `/dev/computers/:executorId`, owned by the Computers
 section, rather than the Admin configuration page. On split layouts, the dashboard menu opens `/dev` itself; dashboard, Failing CI
 and computer monitors are peer destinations and request no page Back beside the
@@ -250,7 +250,7 @@ client updates on open activity streams use the reader’s current section polic
 
 With the default policy, every signed-in work team member can open Finance (`/finance`) and Dev (`/dev`)
 from the main navigation or a direct link. On phones, the section order
-determines which destinations appear under More. Older native shells also offer
+determines which destinations appear under More. Older phone apps also offer
 Finance from Clients. The Finance demo is available to work team members. Live
 Finance reads require current team membership and the relevant grants. Its
 sidebar shows Clients when the selected team's reader has access to customer
@@ -324,11 +324,9 @@ given a different section list and frame:
 - **Native tabs.** `NativeNavigationTabsBridge` publishes the same items, so a
   family's message is `{ type: 'nessie:navigation-tabs', tabs: [{ id:
   'family-home', path: '/family', title: 'Home' }, …] }`, in order and in the
-  reader's language, ending with Me. The mobile shell's `parseNavigationTabs`
-  accepts only its built-in work ids and requires `channels`, so current native
-  apps refuse the family list and keep their work tabs until that parser
-  learns the family ids and icons. Their More button opens the family's More
-  sheet through `__nessieToggleTabMenu`.
+  reader's language, ending with Me. Only phones installed before the app core
+  read it. The current apps build the family's tabs and its More list from
+  `family-sections.ts` themselves (`mobile/src/core/navigation/family-tabs.ts`).
 
 The headless journey is `pnpm --filter @nessie/admin test:e2e:family-shell`;
 the focused checks are in [the family shell gates](../testing/focused-gates/family-shell.md).

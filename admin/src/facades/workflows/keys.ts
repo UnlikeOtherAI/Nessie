@@ -3,6 +3,7 @@
 // are documented in src/lib/query-keys.ts and enforced by
 // test/query-key-invariants.test.ts.
 
+const scope = (generation?: string) => generation ? [generation] : []
 const workflowRunsRoot = ['workflow-runs'] as const
 
 export const workflowKeys = {
@@ -12,17 +13,18 @@ export const workflowKeys = {
   installationRuns: (installationId?: string) =>
     ['workflow-installations', installationId, 'runs'] as const,
   installations: ['workflow-installations'] as const,
-  installationsForChannel: (channelId?: string) =>
-    ['workflow-installations', channelId ?? null] as const,
+  installationsForChannel: (channelId?: string, generation?: string) =>
+    ['workflow-installations', channelId ?? null, ...scope(generation)] as const,
   installationTriggers: (installationId?: string) =>
     ['workflow-installations', installationId, 'triggers'] as const,
-  run: (workflowRunId?: string) => [...workflowRunsRoot, workflowRunId] as const,
+  run: (workflowRunId?: string, generation?: string) =>
+    [...workflowRunsRoot, workflowRunId, ...scope(generation)] as const,
   runs: workflowRunsRoot,
-  template: (workflowTemplateId?: string) =>
-    ['workflow-templates', workflowTemplateId] as const,
+  template: (workflowTemplateId?: string, generation?: string) =>
+    ['workflow-templates', workflowTemplateId, ...scope(generation)] as const,
   templates: ['workflow-templates'] as const,
   // Kept outside ['workflow-templates'] so autosaving a template does not
   // invalidate and refetch step samples; only recording a test run invalidates them.
-  templateStepSamples: (workflowTemplateId?: string) =>
-    ['workflow-step-samples', workflowTemplateId] as const,
+  templateStepSamples: (workflowTemplateId?: string, generation?: string) =>
+    ['workflow-step-samples', workflowTemplateId, ...scope(generation)] as const,
 }

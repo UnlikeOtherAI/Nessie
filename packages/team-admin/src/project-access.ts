@@ -37,6 +37,7 @@ export type ProjectWithCounts = {
   name: string
   avatarEmoji: string | null
   avatarAttachmentId: string | null
+  abbreviation?: string
   description?: string | null
   visibility: string
   organizationId: string
@@ -57,6 +58,7 @@ export const mapProjectRecord = (
   name: project.name,
   avatarEmoji: project.avatarEmoji,
   avatarAttachmentId: project.avatarAttachmentId,
+  abbreviation: project.abbreviation,
   description: project.description ?? null,
   organizationId: parseOrganizationId(project.organizationId),
   teamId: project.team ? parseTeamId(project.team.id) : undefined,

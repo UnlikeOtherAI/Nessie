@@ -333,6 +333,7 @@ const newContext = (
   calls: string[],
   overrides: Partial<NewFileTypeContext> = {},
 ): NewFileTypeContext => ({
+  openWebsiteCreate: (parentPageId) => void calls.push(`website:${parentPageId}`),
   openWireframeCreate: (parentPageId) => void calls.push(`wireframe:${parentPageId}`),
   openCreate: (parentPageId) => void calls.push(`create:${parentPageId}`),
   openSpreadsheetCreate: (parentPageId) => void calls.push(`sheet:${parentPageId}`),
@@ -347,11 +348,11 @@ const newContext = (
 test('New offers exactly the kinds this build can actually make', () => {
   assert.deepEqual(
     NEW_FILE_TYPES.map((type) => type.id),
-    ['document', 'spreadsheet', 'table', 'wireframe', 'spreadsheet-import', 'upload'],
+    ['document', 'spreadsheet', 'table', 'website', 'wireframe', 'spreadsheet-import', 'upload'],
   )
   assert.deepEqual(
     NEW_FILE_TYPES.map((type) => type.label),
-    ['Document', 'Spreadsheet', 'Table', 'Wireframe', 'Spreadsheet from a file…', 'Upload…'],
+    ['Document', 'Spreadsheet', 'Table', 'Website', 'Wireframe', 'Spreadsheet from a file…', 'Upload…'],
   )
   assert.ok(NEW_FILE_TYPES.every((type) => Boolean(type.icon)))
 })
@@ -361,13 +362,15 @@ test('a New kind invokes the doorway it names and nothing else', () => {
   for (const type of NEW_FILE_TYPES) type.invoke(newContext(calls))
   assert.deepEqual(calls, [
     // A table lives in Docs › Tables, not in the folder: its doorway takes none.
-    'create:folder-1', 'sheet:folder-1', 'table', 'wireframe:folder-1', 'import:folder-1', 'upload:folder-1',
+    'create:folder-1', 'sheet:folder-1', 'table', 'website:folder-1', 'wireframe:folder-1', 'import:folder-1',
+    'upload:folder-1',
   ])
 })
 
 test('a kind whose doorway is not mounted is absent, never a greyed promise', () => {
   const calls: string[] = []
   const rows = newFileTypeItems(newContext(calls, {
+    openWebsiteCreate: undefined,
     openWireframeCreate: undefined,
     openSpreadsheetCreate: undefined,
     openSpreadsheetImport: undefined,
@@ -392,8 +395,8 @@ test('the folder background reads the same registry as the toolbar', () => {
   assert.deepEqual(
     withRegistry.flatMap((item) => (item.kind === 'item' ? [item.label] : [])),
     [
-      'New folder', 'New document', 'New spreadsheet', 'New table', 'New wireframe', 'From an .xlsx, .csv or .tsv',
-      'Upload…', 'Get Info', 'Share',
+      'New folder', 'New document', 'New spreadsheet', 'New table', 'New website', 'New wireframe',
+      'From an .xlsx, .csv or .tsv', 'Upload…', 'Get Info', 'Share',
     ],
   )
   const sheet = withRegistry.find((item) => item.kind === 'item' && item.id === 'new-spreadsheet')

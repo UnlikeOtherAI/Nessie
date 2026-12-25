@@ -7,6 +7,8 @@ struct ChatPageIdentity {
   let path: String
   let directory: ChatDirectory?
   var highlightMessageID: String? = nil
+  /// The page shows the replies of a post that asks for confirmation.
+  var announcement = false
 
   var parts: [String] { ChatPath.parts(path) }
   /// The message a link asks the conversation to open at.
@@ -16,6 +18,7 @@ struct ChatPageIdentity {
     return id
   }
   var isConversationsTool: Bool { parts.count == 4 && parts[2] == "tools" && parts[3] == "conversations" }
+  var isBrowserTool: Bool { parts.count == 4 && parts[2] == "tools" && parts[3] == "browser" }
   var isInfoRoute: Bool {
     (parts.count >= 3 && parts[2] == "info")
       || (parts.count >= 5 && parts[2] == "threads" && parts[4] == "info")
@@ -43,6 +46,7 @@ struct ChatPageIdentity {
         case .direct: return L("Direct")
         case .shared: return L("Shared")
         }
+      case .mailAccounts: return mailText("mail.mail")
       case .mailInbox(let account, let folder, _):
         if let folder, !folder.isEmpty, folder.uppercased() != "INBOX" { return folder }
         return account == nil ? L("All Inboxes") : L("Mail")
@@ -51,14 +55,18 @@ struct ChatPageIdentity {
       }
     }
     if let clients = ClientsRoute(path: path) { return clients.defaultTitle }
+    if let finance = FinanceRoute(path) { return finance.title }
     if let dev = DevRoute(path: path) { return dev.defaultTitle }
+    if let projects = ProjectsRoute(path: path) { return projects.defaultTitle }
+    if let family = FamilyRoute(path: path) { return family.defaultTitle }
     if parts == ["threads"] { return L("Threads") }
-    if parts == ["unread-messages"] { return L("Unread messages") }
+    if parts == ["unread-messages"] || ChatPath.channelUnread(path) != nil { return L("Unread messages") }
     if parts == ["alerts"] { return L("Alerts") }
     if isAddPeopleRoute { return L("Add people") }
     if isInfoRoute { return L("Details") }
     if isConversationsTool { return L("Conversations") }
-    if root != nil { return L("Thread") }
+    if isBrowserTool { return L("Browser") }
+    if root != nil { return L(announcement ? "Announcement" : "Thread") }
     if parts.count == 3 {
       return L(
         parts[2] == "files"
@@ -127,13 +135,13 @@ struct NativeChatPage: View {
   private var channels: [ChatValue] { directory?.channels ?? [] }
   private var agents: [ChatValue] { directory?.agents ?? [] }
   @State private var account = false
-  @State private var confirmWebHandoff = false
   @State private var accountExit: (id: String, value: String)?
   @State private var presentedResearchID: String?
   @State private var pendingSheetNavigation: String?
   @State private var problem: String?
   @State private var loadedOwner: String?
   @State private var favorites: [ChatValue]
+  @State private var announcement = false
   @State private var composeTarget: ChatPath.MailComposeRouteTarget?
   @StateObject private var conversation: ConversationController
   init(
@@ -153,7 +161,8 @@ struct NativeChatPage: View {
     _loadedOwner = State(initialValue: api.preparedDirectory != nil || api.preparationProblem != nil ? api.owner : nil)
   }
   private var identity: ChatPageIdentity {
-    ChatPageIdentity(path: path, directory: directory, highlightMessageID: api.highlightMessageID)
+    ChatPageIdentity(
+      path: path, directory: directory, highlightMessageID: api.highlightMessageID, announcement: announcement)
   }
   private var parts: [String] { identity.parts }
   private var channel: ChatValue? { identity.channel }
@@ -161,16 +170,6 @@ struct NativeChatPage: View {
   private var thread: String { identity.thread }
   private var root: String? { identity.root }
   private func go(_ path: String) { action("navigate", path) }
-  private func openInWeb() {
-    if let channel, parts.count != 3, !identity.isInfoRoute {
-      let draftThread = roomAgent != nil && parts.count == 2 ? nil : thread
-      if api.drafts.hasDraft(channel: channel.id, thread: draftThread, replyRoot: root) {
-        confirmWebHandoff = true
-        return
-      }
-    }
-    action("present-web", "")
-  }
   @MainActor private func load(revalidate: Bool = false) async {
     do {
       // A page drawn from what was already known has its conversation loading its own messages.
@@ -213,7 +212,6 @@ struct NativeChatPage: View {
     conversation.identity = { identity }
     conversation.refreshDirectory = { directoryRevision += 1 }
     conversation.navigate = go
-    conversation.openWeb = openInWeb
     conversation.toggleStar = toggleStar
     conversation.channelChanged = updateChannel
   }
@@ -254,25 +252,17 @@ struct NativeChatPage: View {
         NativeThreadsInboxView(api: api, navigate: go, bar: bar)
       case .unread(let scope):
         NativeUnreadTriageView(api: api, scope: scope, navigate: go, bar: bar)
+      case .mailAccounts:
+        NativeMailAccountsView(api: api, navigate: go)
       case .mailInbox(let account, let folder, let filter):
         NativeMailInboxView(
-          api: api,
-          account: account,
-          folder: folder,
+          api: api, account: account, folder: folder,
           filter: filter.flatMap(MailFilterTab.init(rawValue:)) ?? .all,
-          usesExternalNavigation: false,
-          bar: bar,
-          navigate: go,
-          openCompose: { composeTarget = $0 }
+          usesExternalNavigation: false, bar: bar, navigate: go, openCompose: { composeTarget = $0 }
         )
       case .mailThread(let account, let threadID, let folder):
         NativeMailThreadView(
-          api: api,
-          accountRef: account,
-          threadID: threadID,
-          folder: folder,
-          bar: bar,
-          navigate: go,
+          api: api, accountRef: account, threadID: threadID, folder: folder, bar: bar, navigate: go,
           openCompose: { composeTarget = $0 }
         )
       case .mailCompose(let target):
@@ -293,11 +283,12 @@ struct NativeChatPage: View {
         Button(L("Try again")) { Task { await load(revalidate: directoryRevision > 0) } }
       }
     } else if parts == ["alerts"] {
-      ChatAlertsView(api: api, navigate: go)
-    } else if let directory, parts == ["threads"] || parts == ["unread-messages"] {
+      ChatAlertsView(api: api, action: action)
+    } else if let directory, parts == ["threads"] || parts == ["unread-messages"]
+      || ChatPath.channelUnread(path) != nil {
       ChatInbox(
         api: api, channels: channels, agents: agents, mentions: directory.mentions,
-        unreadMessages: parts == ["unread-messages"], channelID: ChatPath.channelFilter(path), navigate: go)
+        unreadMessages: parts != ["threads"], channelID: ChatPath.channelFilter(path), navigate: go)
     } else if identity.isInfoRoute, let directory {
       ChannelInfoView(
         api: api,
@@ -309,6 +300,8 @@ struct NativeChatPage: View {
         startAddingPeople: identity.isAddPeopleRoute,
         navigate: go,
         onChannelUpdated: updateChannel)
+    } else if identity.isBrowserTool, let directory, let channel {
+      ChannelBrowserTool.of(api: api, channel: channel, directory: directory, path: path, navigate: go)
     } else if identity.isConversationsTool, let directory, let channel {
       RoomConversationsToolView(
         api: api,
@@ -317,9 +310,12 @@ struct NativeChatPage: View {
         agents: agents,
         mentions: directory.mentions,
         navigate: go,
-        onChannelUpdated: updateChannel)
+        onChannelUpdated: updateChannel,
+        readsExchanges: ConversationContext(channel: channel, directory: directory, thread: "").readsExchanges)
     } else if let channel, parts.count == 3 {
-      ChannelDetails(api: api, channel: channel, section: parts[2], navigate: go)
+      ChannelDetails(
+        api: api, channel: channel, section: parts[2], navigate: go,
+        agent: channel["isGroupDm"].yes ? nil : directory?.agent(for: channel))
     } else if let context = identity.transcriptContext, context.directAgent != nil,
       !context.thread.isEmpty, context.thread != context.channel["defaultThreadId"].text,
       context.direct(conversation.extras) == nil {
@@ -331,13 +327,14 @@ struct NativeChatPage: View {
     } else if let directory, let context = identity.conversationContext, hasConversation {
       // The section strip and the panels it opens stand around the conversation itself.
       ConversationChrome(
-        api: api, controller: conversation, context: context, path: path, homeOwned: homeOwned, action: action
+        api: api, controller: conversation, context: context, path: path, action: action
       ) {
         if let agent = roomAgent, parts.count == 2, identity.targetMessage == nil {
           AgentChatHome(
             api: api, channel: context.channel, agent: agent, agents: agents,
             mentions: directory.mentions, navigate: go, onChannelUpdated: updateChannel,
-            split: true, directoryChanged: { conversation.changed(directory: true) })
+            split: true, readsExchanges: context.readsExchanges,
+            directoryChanged: { conversation.changed(directory: true) })
             .id(agent.id)
         } else {
           transcript(context.channel, directory)
@@ -347,6 +344,8 @@ struct NativeChatPage: View {
       transcript(channel, directory)
     } else if directory == nil {
       ProgressView()
+    } else if parts.count > 1, parts[0] == "channels" {
+      ChannelAccessDoor(api: api, channel: parts[1])
     } else {
       Text(L("Conversation unavailable"))
     }
@@ -358,6 +357,13 @@ struct NativeChatPage: View {
       } else {
         VStack(spacing: 0) {
           ChatActiveVoiceCallBanner()
+          if hasConversation, let channel, !identity.isInfoRoute, !identity.isBrowserTool,
+            !identity.isConversationsTool, parts.count != 3 {
+            ChatSupervisionNotice(
+              api: api, channelID: channel.id, family: me["context"]["teamInterface"].text == "family")
+            if identity.root == nil { ChatAnnouncementNote(channel: channel) }
+            if let call = conversation.extras.call { ChatCallBanner(call: call) }
+          }
           content
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
@@ -367,6 +373,7 @@ struct NativeChatPage: View {
           .background { palette.surface.ignoresSafeArea(edges: .bottom) }
           .modifier(ConversationBarToolbar(
             enabled: bar == nil && ChatPath.inboxRoute(path) == nil, state: barState, perform: { conversation.perform($0) }))
+          .onPreferenceChange(ChatAnnouncementRoot.self) { announcement = $0 }
           .modifier(ConversationPresentations(controller: conversation, api: api, identity: identity))
           .environment(\.colorScheme, palette.contentScheme)
           .accessibilityIdentifier("nessie.native.chat")
@@ -382,11 +389,13 @@ struct NativeChatPage: View {
             conversation.active = scenePhase == .active
           }
           .onDisappear {
+            if api.nativeBrowserClientID != nil { action("browser-thread", "") }
             if bar == nil { conversation.visible = false }
           }
           .onChange(of: scenePhase) { _, phase in conversation.active = phase == .active }
           .task(id: [api.owner, path, channel?.id ?? "", thread, roomAgent?.id ?? ""]) {
             guard ChatPath.inboxRoute(path) == nil else { return }
+            if api.nativeBrowserClientID != nil { action("browser-thread", thread) }
             wireConversation()
             await conversation.load()
           }
@@ -394,7 +403,10 @@ struct NativeChatPage: View {
             get: { composeTarget.map { MailComposeSheetToken(target: $0) } },
             set: { if $0 == nil { composeTarget = nil } }
           )) { token in
-            NativeMailComposeSheet(api: api, target: token.target)
+            NativeMailComposeSheet(api: api, target: token.target, navigate: { path in
+              composeTarget = nil
+              go(path)
+            })
               .environmentObject(palette)
           }
           .onChange(of: barState, initial: true) { _, state in
@@ -406,14 +418,10 @@ struct NativeChatPage: View {
     }
     .background(NativeChatStatusInkObserver())
     .environment(\.chatAPI, api)
+    .environment(\.openDeviceBrowser, { action("open-browser", "") })
+    .environment(\.chatMessageSent, { action("message-sent", $0) })
     .nessieTheme(palette.conversationTheme)
     .environment(\.nessieStrings, palette.conversationStrings)
-    .alert(L("Open in web"), isPresented: $confirmWebHandoff) {
-      Button(L("Open in web")) { action("present-web", "") }
-      Button(L("Cancel"), role: .cancel) {}
-    } message: {
-      Text(L("Your draft stays in the app."))
-    }
     .sheet(
       isPresented: $account,
       onDismiss: {
@@ -430,7 +438,7 @@ struct NativeChatPage: View {
         api: api,
         action: { id, value in
           // Finish UIKit's sheet dismissal before replacing its presenting screen.
-          if id == "navigate" || id == "present-account-web" {
+          if id == "navigate" {
             accountExit = (id, value)
           } else {
             action(id, value)
@@ -441,6 +449,8 @@ struct NativeChatPage: View {
         .background(NativeChatStatusInkObserver())
     }
     .tint(palette.link)
+    .environment(\.researchSignOut, { action("logout", "") })
+    .modifier(ChatRepositorySetup(api: api, path: path, directory: directory, channel: channel, navigate: go))
     .onChange(of: identity.researchRunID, initial: true) { _, next in
       if let next { presentedResearchID = next }
     }

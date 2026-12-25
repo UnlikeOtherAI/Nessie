@@ -4,8 +4,8 @@ import { Platform, Pressable, Text, View } from 'react-native'
 import type { PressableProps, StyleProp, TextProps, TextStyle, ViewStyle } from 'react-native'
 import { icons } from './icons.generated'
 import type { IconName } from './icons.generated'
-import { useNessiePalette } from './theme'
-import { elevation, opacity, radius, size, typeScale } from './tokens.generated'
+import { useNessiePalette, useNessieType } from './theme'
+import { elevation, opacity, radius, size } from './tokens.generated'
 import type { ColorRole, TextStyleName } from './tokens.generated'
 
 export type NessieTextProps = Omit<TextProps, 'style'> & {
@@ -23,10 +23,11 @@ export type NessieTextProps = Omit<TextProps, 'style'> & {
 export function NessieText(props: NessieTextProps) {
   const { variant = 'body', color = 'ink', tint, align, style, ...rest } = props
   const palette = useNessiePalette()
+  const type = useNessieType()
   return (
     <Text
       {...rest}
-      style={[typeScale[variant], { color: tint ?? palette[color] }, align ? { textAlign: align } : null, style]}
+      style={[type[variant], { color: tint ?? palette[color] }, align ? { textAlign: align } : null, style]}
     />
   )
 }

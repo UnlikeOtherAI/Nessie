@@ -1,3 +1,4 @@
+import { readNativeShellInfo } from './native-shell'
 import { isNativeShell } from './tenant-navigation'
 import { refreshNativeServiceWorker, registerServiceWorker } from './web-push'
 
@@ -165,6 +166,9 @@ const readCurrentReleaseVersion = async (): Promise<void> => {
   } catch { /* Releases installed before numbering have no numeric version. */ }
 }
 export const checkNativeAdminUpdate = (manual = false, reloadIfCurrent = manual, apiFailure = false): Promise<void> => {
+  // The native app owns release prompts. Keep repair of its pinned fallback
+  // document, but never offer or activate a new web bundle in these builds.
+  if (readNativeShellInfo()?.nativeReleaseNotes === 1) return Promise.resolve()
   if (!registration || !currentVersion || snapshot.updating) return Promise.resolve()
   if (checking?.epoch === epoch) {
     if ((!manual || checking.manual) && (!apiFailure || checking.apiFailure)) return checking.promise
@@ -259,7 +263,7 @@ const seed = async (): Promise<void> => {
   } finally { seedRunning = false }
 }
 export const requestNativeAdminRefresh = (): boolean => {
-  if (!hasNativeAdminCache()) return false
+  if (!hasNativeAdminCache() || readNativeShellInfo()?.nativeReleaseNotes === 1) return false
   if (snapshot.updating) window.location.reload()
   else void checkNativeAdminUpdate(true)
   return true
@@ -281,7 +285,7 @@ export const installNativeAdminCache = (): void => {
     window.setTimeout(() => { void seed() }, 1_500)
     void navigator.storage?.persist?.().catch(() => false)
   }).catch(() => { window.setTimeout(() => { void seed() }, 5_000) })
-  void checkNativeAdminUpdate()
+  window.setTimeout(() => { void checkNativeAdminUpdate() }, 2_500)
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     readyTarget = undefined; readiness = undefined
     void command({ action: 'status', version }).catch(() => undefined)

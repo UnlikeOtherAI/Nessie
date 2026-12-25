@@ -8,7 +8,7 @@
 //
 // See docs/standards/horizontal-scaling/overview.md invariant 4.
 
-import type { InvocationRecord, ProviderMessage, ProviderToolCall } from '@nessie/runtime'
+import { WORKER_DRAIN_NACK_REASON, type InvocationRecord, type ProviderMessage, type ProviderToolCall } from '@nessie/runtime'
 import type { CompactionGovernor } from './context-window.js'
 import type { ConversationWatermark } from './execute/conversation-watermark.js'
 import type { ExecuteToolFn, ExecutedToolResult, PrepareToolFn } from './tool-batch.js'
@@ -31,7 +31,7 @@ export type { OutputFinalizationReason } from './output-finalization.js'
  * records `error.message` in `queue_jobs.error_message` — so an operator
  * reading a re-queued job sees why it moved rather than a stack trace.
  */
-export const WORKER_DRAIN_NACK_REASON = 'worker_drain'
+export { WORKER_DRAIN_NACK_REASON }
 
 export class RunDrainedError extends Error {
   readonly runId: string | null

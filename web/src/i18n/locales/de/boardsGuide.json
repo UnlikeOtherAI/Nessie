@@ -93,8 +93,14 @@
       "Wählen Sie <strong>Aufgabe erstellen</strong>. Das Ticket erscheint in der ersten Spalte des Boards."
     ],
     "after": [
-      "Fügen Sie auf dem iPhone oder iPad einen Screenshot in die Beschreibung ein oder wählen Sie ein Foto aus der Mediathek aus.",
       "Schließen Sie den Dialog, bevor Sie das Ticket erstellt haben, wird Ihr Entwurf für das nächste Mal aufbewahrt."
+    ]
+  },
+  "ticketNumbers": {
+    "title": "Ticketnummern",
+    "text": [
+      "Jedes Ticket hat in seinem Projekt eine Nummer, die hinter dem Kürzel des Projekts steht: <strong>ERP-42</strong> ist Ticket 42 im Projekt ERP. Jede Ticketsuche findet es über den ganzen Schlüssel, nur die Nummer oder einen Teil des Titels.",
+      "Nessie wählt das Kürzel. Ändern können Sie es in den <strong>Einstellungen</strong> des Projekts → <strong>Allgemein</strong> → <strong>Kürzel</strong>. Es hat 2 bis 10 Buchstaben oder Ziffern, und keine zwei Projekte eines Teams haben dasselbe. Die angezeigten Schlüssel ändern sich; Ticketnummern und Links bleiben gleich."
     ]
   },
   "assign": {
@@ -118,7 +124,7 @@
     ],
     "items": [
       "<strong>Kommentare</strong>: Schreiben Sie in das Feld unten und wählen Sie <strong>Veröffentlichen</strong>. <strong>Anhängen</strong> fügt eine Datei hinzu, entweder als Dokument oder als Anhang. Ihre eigenen Kommentare lassen sich über ihr Menü bearbeiten oder löschen.",
-      "<strong>Anhänge</strong>: <strong>Datei hochladen</strong>, oder ziehen Sie Dateien auf die Liste. Das Entfernen einer Datei markiert sie als entfernt, mit Ihrem Namen und einem optionalen Grund; sie kann weiterhin heruntergeladen werden.",
+      "<strong>Anhänge</strong>: <strong>Datei hochladen</strong>, oder ziehen Sie Dateien auf die Liste. Das Entfernen einer Datei markiert sie als entfernt, mit Ihrem Namen und einem optionalen Grund; sie kann weiterhin heruntergeladen werden. Wählen Sie eine Datei aus, um sie anzusehen; Ton und Video werden in der Vorschau abgespielt.",
       "<strong>Dokumente</strong>: Verknüpfen Sie ein Dokument oder einen Ordner aus den Dokumenten des Projekts, laden Sie eine Datei hoch oder starten Sie eine <strong>Neue Notiz</strong> oder ein <strong>Neues Spreadsheet</strong>, das zum Ticket gehört. Wählen Sie ein verknüpftes Dokument, um es in Dokumente zu öffnen, wo sich eine Datei herunterladen lässt. Jedes verknüpfte Dokument listet das Ticket dann unter <strong>Verknüpfte Tickets</strong> auf.",
       "<strong>Labels</strong>: Wählen Sie vorhandene aus oder tippen Sie einen neuen Namen und legen Sie ihn an. <strong>Labels verwalten…</strong> öffnet die Label-Einstellungen des Boards.",
       "<strong>Aktivität</strong>: Der dritte Tab des Tickets listet auf, was sich daran geändert hat und wer es geändert hat, die neueste Änderung zuerst, solange das Ticket besteht. Nennt eine Änderung etwas, das Sie nicht mehr öffnen können, endet die Liste dort und sagt das."
@@ -177,6 +183,20 @@
       "Um ein Ticket in ein Epic aufzunehmen, wählen Sie im Ticket das <strong>Epic</strong> oder ziehen seine Karte auf die Karte des Epics.",
       "Ein Epic zeigt <strong>Tickets in diesem Epic</strong> und wie viele davon erledigt sind. <strong>Ticket hinzufügen</strong> legt ein neues darin an; <strong>Vorhandenes hinzufügen…</strong> holt ein Ticket, das bereits auf dem Board liegt.",
       "Ein Epic kann nicht in einem anderen Epic liegen."
+    ]
+  },
+  "dependencies": {
+    "title": "Abhängigkeiten",
+    "text": [
+      "Eine Abhängigkeit sagt, dass ein Ticket auf ein anderes wartet. Ein Ticket kann von mehreren anderen abhängen und mehrere können von ihm abhängen, auch über Projekte Ihres Teams hinweg."
+    ],
+    "steps": [
+      "Öffnen Sie das Ticket und suchen Sie <strong>Hängt ab von</strong>.",
+      "Wählen Sie <strong>Abhängigkeit hinzufügen</strong>, suchen Sie nach Titel oder Nummer und wählen Sie ein Ticket. Wiederholen Sie das für jedes weitere.",
+      "Um eine Abhängigkeit aufzuheben, wählen Sie daneben <strong>Entfernen</strong> (auf dem Telefon ein Kreuz)."
+    ],
+    "after": [
+      "<strong>Warten auf dieses Ticket</strong> listet die Tickets auf, die von diesem abhängen, und eine Karte auf dem Board zeigt, auf wie viele offene Tickets sie wartet. Eine Abhängigkeit, die einen Kreis ergäbe, lehnt Nessie ab und nennt den Grund. Eine Abhängigkeit informiert Menschen und Agenten; sie hindert niemanden daran, ein Ticket zu verschieben."
     ]
   },
   "labels": {

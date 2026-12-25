@@ -1,3 +1,4 @@
+import { resumeT3Lists } from '../src/lib/resume-t3-lists'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { T3LocalSessionRow, T3SessionList } from '@nessie/schemas'
@@ -6,6 +7,7 @@ import {
   formatT3WorkingDuration,
   partitionT3Sessions,
   recentT3Sessions,
+  t3EmptyReason,
 } from '../src/lib/recent-t3-sessions'
 
 const row = (
@@ -79,4 +81,48 @@ test('partitionT3Sessions preserves T3 mobile sections, sorting, project badges 
   assert.equal(formatT3RelativeTime('2026-12-15T00:09:00.000Z', now), '1m')
   assert.equal(formatT3RelativeTime('2026-12-14T21:10:00.000Z', now), '3h')
   assert.equal(formatT3WorkingDuration('2026-12-15T00:04:00.000Z', now), '6m')
+})
+
+test('the last known sessions stay until the computer reports again, without retaining write access', () => {
+  const at = (value: T3SessionList, observedAt: string, snapshotSequence: string): T3SessionList => ({
+    ...value, snapshotSequence, snapshot: { ...value.snapshot!, observedAt },
+  })
+  const feed = at(list('Maxis', 'env', [row('current', '2026-12-13T17:02:00.000Z', true, {
+    section: 'working', status: 'working', workingStartedAt: '2026-12-13T17:01:00.000Z',
+  })]), '2026-12-13T17:02:00.000Z', '18446744073709551619')
+  const late = at(list('Maxis', 'env', []), '2026-12-13T17:00:00.000Z', '18446744073709551618')
+  for (const reply of [late, { ...late, snapshot: null }]) {
+    const saved = resumeT3Lists([feed], [reply])[0]
+    assert.equal(saved?.snapshot?.rows[0]?.id, 'current')
+    assert.equal(saved?.snapshot?.rows[0]?.status, 'working')
+    assert.equal(saved?.snapshot?.rows[0]?.canOrganize, false)
+    assert.equal(saved?.snapshotSequence, feed.snapshotSequence)
+  }
+  // A computer that stopped answering keeps its rows, but nobody can say they are still working.
+  const offline = resumeT3Lists([feed], [{ ...feed, available: false, snapshot: null }])[0]!
+  assert.equal(offline.available, false)
+  const kept = partitionT3Sessions([offline])
+  assert.deepEqual([kept.active.map(result => result.id), kept.working], [['current'], []])
+  assert.equal(kept.active[0]?.status, 'ready')
+  assert.equal(kept.active[0]?.canOrganize, false)
+  // A new list, a restarted feed, another environment, or a list switched off replaces the saved one.
+  for (const current of [
+    at(late, '2026-12-13T17:03:00.000Z', '18446744073709551620'),
+    at(late, '2026-12-13T17:03:00.000Z', '1'),
+    list('Maxis', 'other', []),
+    { ...late, enabled: false, snapshot: null },
+    { ...late, serviceOnly: true, snapshot: null },
+  ]) assert.deepEqual(resumeT3Lists([feed], [current]), [current])
+  assert.deepEqual(resumeT3Lists([feed], []), [])
+})
+
+test('an empty T3 list says why nothing is shown', () => {
+  const ready = list('Maxis', 'env', [])
+  const quiet = { ...ready, snapshot: null }
+  assert.equal(t3EmptyReason([]), 'off')
+  assert.equal(t3EmptyReason([{ ...quiet, enabled: false }]), 'off')
+  assert.equal(t3EmptyReason([{ ...quiet, serviceOnly: true }]), 'serviceOnly')
+  assert.equal(t3EmptyReason([ready, quiet]), 'waiting')
+  assert.equal(t3EmptyReason([ready, { ...quiet, available: false }]), 'empty')
+  assert.equal(t3EmptyReason([{ ...quiet, available: false }]), 'paused')
 })

@@ -93,7 +93,7 @@ const AgentIdentity = ({ caption, row }: { caption: string | null; row: AgentAcc
  * — one switch here covers every explicit tool, and choosing single tools or
  * groups happens on the agent's Access tab.
  */
-const agentHref = (agentId: string, perTool: boolean): string =>
+export const agentHref = (agentId: string, perTool: boolean): string =>
   perTool ? agentDeepCrmToolsPath(agentId) : `/admin/agents/${agentId}`
 
 const ObservedAgentRow = ({ perTool, row }: { perTool: boolean; row: AgentAccessRow }) => (
@@ -119,7 +119,7 @@ type ManagedAgentRowProps = {
   toolRegistryEntryIds: readonly string[]
 }
 
-const ManagedAgentRow = ({ appName, perTool, row, toolRegistryEntryIds }: ManagedAgentRowProps) => {
+export function useAppAgentSwitch(row: AgentAccessRow, toolRegistryEntryIds: readonly string[]) {
   const setAccess = useSetAppAgentAccess()
   const [pending, setPending] = useState<PendingAgentAccess | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -147,6 +147,11 @@ const ManagedAgentRow = ({ appName, perTool, row, toolRegistryEntryIds }: Manage
     )
   }
 
+  return { setAccess, view, checked, toggle, error }
+}
+
+const ManagedAgentRow = ({ appName, perTool, row, toolRegistryEntryIds }: ManagedAgentRowProps) => {
+  const { setAccess, view, checked, toggle, error } = useAppAgentSwitch(row, toolRegistryEntryIds)
   return (
     <li className={`${rowShell} flex-wrap`}>
       <Link
@@ -208,7 +213,7 @@ const ControlNotice = ({ control }: { control: AppAccessControl }) => {
   )
 }
 
-export const AppAgentAccessList = ({ app }: AppAgentAccessListProps) => {
+export const useAppAgentList = ({ app }: AppAgentAccessListProps) => {
   const source = useAppAgentAccessSource()
   const perTool = appIsManagedDeepCrm(app)
   const connectionIds = useMemo(
@@ -245,6 +250,11 @@ export const AppAgentAccessList = ({ app }: AppAgentAccessListProps) => {
     [control],
   )
 
+  return { source, perTool, control, list, empty, toolRegistryEntryIds }
+}
+
+export const AppAgentAccessList = ({ app }: AppAgentAccessListProps) => {
+  const { source, perTool, control, list, empty, toolRegistryEntryIds } = useAppAgentList({ app })
   return (
     <div className="grid gap-3" data-testid="app-agent-access">
       <ControlNotice control={control} />

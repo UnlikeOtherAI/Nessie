@@ -17,19 +17,9 @@ import { Input, Textarea } from '../../shared/FormControls'
 import { SaveStatus } from '../../shared/SaveStatus'
 import { SwitchRow } from '../../shared/SwitchRow'
 
-const EMPTY_ARTICLE: ArticleInput = {
-  title: '', body: '', imageUrl: null, youtubeUrl: null, published: false,
-}
+import { EMPTY_ARTICLE, inputOf } from './article-input'
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024
-
-const inputOf = (article: NewsArticle): ArticleInput => ({
-  title: article.title,
-  body: article.body,
-  imageUrl: article.imageUrl,
-  youtubeUrl: article.youtubeUrl,
-  published: article.publishedAt !== null,
-})
 
 /**
  * One news article. An article that exists saves as it changes

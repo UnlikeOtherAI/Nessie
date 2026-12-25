@@ -46,6 +46,7 @@ type WindowWhere = { AND?: unknown[]; OR?: Array<{ id?: string; rootMessageId?: 
  */
 export const fakeWindowPrisma = (turns: readonly WindowTurn[]) => {
   const counted: WindowWhere[] = []
+  const rootReads: WindowWhere[] = []
   const read: Array<{ take: number; where: WindowWhere }> = []
   const matching = (where: WindowWhere) => turns.filter((turn) => !where.OR || where.OR.some((arm) =>
     arm.id === turn.id || (arm.rootMessageId !== undefined && arm.rootMessageId === turn.rootMessageId)))
@@ -57,13 +58,17 @@ export const fakeWindowPrisma = (turns: readonly WindowTurn[]) => {
         counted.push(where)
         return matching(where).length
       },
-      findMany: async ({ take, where }: { take: number; where: WindowWhere }) => {
+      findMany: async ({ take, where }: { take?: number; where: WindowWhere }) => {
+        if (take === undefined) {
+          rootReads.push(where)
+          return matching(where)
+        }
         read.push({ take, where })
         return matching(where).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()).slice(0, take)
       },
     },
   } as unknown as PrismaClient
-  return { counted, prisma, read }
+  return { counted, prisma, read, rootReads }
 }
 
 /** `count` turns of the main chat, one second apart from `from`, ids `<prefix>-<n>`. */

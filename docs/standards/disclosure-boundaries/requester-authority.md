@@ -13,7 +13,21 @@ audience is and a model's reading of the request do not enter it.
   the person whose own turn is open on the run (`openRunRequestedReads`: an
   interactive human turn, read as that person, not a delegation), acting as
   themself and for no platform purpose. A schedule, a trigger, a channel-policy
-  replay, ticket work and a delegated child have nobody asking.
+  replay, ticket work and a delegated child have no live requester.
+- **Delegated Outbox drafts.** Only prepare and revise can also use
+  `delegatedDraftRequester`. The assignment must link the specialist or
+  returning coordinator to the same person's original chat run. Check the
+  captured identity, team, room, message authorship and manual trigger
+  delivery before rechecking current access to every source and the Outbox.
+  Inside a job bind the acting run to its own active specialist invocation.
+  A typed acceptance, button press and later owner turn all require the same
+  approved setup. A lead or returned child cannot lend that approval.
+  Verify the exact response and approved revision, its active specialist assignment,
+  the explicit Outbox destination and the requested draft operation. Mixed turns,
+  replays and unrelated cards cannot use that proof.
+  A deleted message or a revoked grant closes this path. The original
+  requester can review the draft. The assignment confers no interactive turn,
+  private sender grant or approval to send.
 - **What needs releasing.** `teamAudienceBeyondTeamReadable`: every scope the
   team, its organisation and what every member may read (a public project, an
   ordinary public channel, a team-readable agent) do not imply. The team's own

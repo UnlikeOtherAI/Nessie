@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "title": "Faster dashboard browsing and agent lists",
+  "changes": [
+    "Project dashboards load previews as you approach them. Opening a dashboard pauses the previews behind it and Back refreshes the ones in view.",
+    "Opening another panel no longer reloads unrelated lists that stayed connected. Reconnecting still checks for missed changes.",
+    "The alert count stays current while the bell is closed. Recent alerts load when you approach or open the menu.",
+    "The agent directory skips availability checks for built-ins that cannot run a personal model.",
+    "Large document folders open with less work, and a refused DeepTest access check no longer starts a second sign-in refresh."
+  ]
+}

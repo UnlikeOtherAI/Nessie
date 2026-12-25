@@ -11,6 +11,7 @@ import type { LearnedMemoryService } from '../learned-memory.js'
 import type { InvestigationCitation } from './conversation-types.js'
 import type { BasisScope, ConsumedSourceSink } from './disclosure-basis.js'
 import type { DocumentStreamRecorder } from './document-stream.js'
+import type { PageDraftRecorder } from './page-draft.js'
 import type { OneOnOneReplyPlan } from './one-on-one-plan.js'
 import type { AgentPresenceRegistry } from '../pa-tools/collaboration-presence-registry.js'
 import type {
@@ -70,6 +71,8 @@ export type ExecutionDependencies = {
   /** Deployment key ring used solely to encrypt executor payloads at rest. */
   /** Per-run live document stream, created alongside the thinking recorder. */
   documentStream?: DocumentStreamRecorder
+  /** Per-run drafts of the pages its design calls are writing. */
+  pageDrafts?: PageDraftRecorder
   executorCommandEncryptionSecret?: EncryptionKeyRingInput
   ledgerIdentity?: LedgerIdentityService | null
   /**
@@ -443,6 +446,8 @@ export type RunContext = {
    * (`loadConversation`'s `exchangeRootMessageId`).
    */
   replyRootMessageId?: string
+  /** First visible text in this execution, shared by live and saved replies. */
+  replyStartedAt?: string
   /**
    * The words of the message the run was asked in, as its transcript holds
    * them (`trigger-words.ts`): set by run setup from the turn it read, sealed

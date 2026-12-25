@@ -26,7 +26,7 @@ type AutomaticTopUpProps = {
 export const UoaBillingAutoTopUpDialog = (props: AutomaticTopUpProps) => props.open
   ? <AutomaticTopUpSession {...props} /> : null
 
-const AutomaticTopUpSession = ({ credits: current, onClose, open }: AutomaticTopUpProps) => {
+export function useAutoTopUp({ credits: current, onClose }: Omit<AutomaticTopUpProps, 'open'>) {
   const [credits] = useState(() => structuredClone(current))
   const { t, i18n } = useTranslation('billing')
   const automatic = credits.automatic_top_up
@@ -45,6 +45,20 @@ const AutomaticTopUpSession = ({ credits: current, onClose, open }: AutomaticTop
   const pending = setup.isPending || select.isPending || disable.isPending || recover.isPending
   const blocked = pending || stale || !credits.capabilities.can_manage_automatic_top_up
 
+  const apply = () => {
+    if (!selected || blocked || !action?.enabled) return
+    const selection = { optionId: selected.setup_action.request.body.option_id,
+      billing_context: action.request.body.billing_context }
+    if (action === selected.setup_action) setup.mutate(selection, { onSuccess: onClose })
+    else select.mutate(selection, { onSuccess: onClose })
+  }
+  return { t, i18n, automatic, disable, recover, on, setSelectedId, selected, action, error, stale,
+    pending, blocked, apply }
+}
+
+const AutomaticTopUpSession = ({ credits: current, onClose, open }: AutomaticTopUpProps) => {
+  const { t, i18n, automatic, disable, recover, on, setSelectedId, selected, action, error, stale,
+    pending, blocked, apply } = useAutoTopUp({ credits: current, onClose })
   return (
     <Dialog description={automatic.description} dismissDisabled={pending}
       onClose={onClose} open={open} title={t('autoTopUp.title')}>
@@ -67,13 +81,7 @@ const AutomaticTopUpSession = ({ credits: current, onClose, open }: AutomaticTop
               <p className="text-sm text-[color:var(--tx2)]">{action.disabled_reason}</p>
             )}
             <button className="admin-button admin-button-primary w-full" disabled={!action.enabled || blocked}
-              onClick={() => {
-                if (!selected) return
-                const selection = { optionId: selected.setup_action.request.body.option_id,
-                  billing_context: action.request.body.billing_context }
-                if (action === selected.setup_action) setup.mutate(selection, { onSuccess: onClose })
-                else select.mutate(selection, { onSuccess: onClose })
-              }} type="button">{action.label}</button>
+              onClick={apply} type="button">{action.label}</button>
           </>
         )}
       </div>

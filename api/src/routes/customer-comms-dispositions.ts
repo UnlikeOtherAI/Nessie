@@ -5,6 +5,7 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { CommsConversationChangeError } from '../services/comms/conversation-changes.js'
 import { setCommsMessageNoReplyNeeded } from '../services/comms/message-disposition.js'
 import { requireMailMutationRequest } from './connected-mail-route-context.js'
+import { publishCommsTeamHint } from '../realtime/publish-invalidation.js'
 import type { RouteDeps } from './types.js'
 
 const IdParamsSchema = z.object({ id: z.string().uuid() }).strict()
@@ -26,9 +27,11 @@ export const registerCustomerCommsDispositionRoutes = (
     const input = parseInput(InputSchema, request.body, reply)
     if (!params || !input) return reply
     try {
-      return createApiResponse(await setCommsMessageNoReplyNeeded(
+      const updated = await setCommsMessageNoReplyNeeded(
         deps.prisma, actor, params.id, input.expectedRevision, !reverse,
-      ))
+      )
+      publishCommsTeamHint(deps.realtimeHub, actor)
+      return createApiResponse(updated)
     } catch (error) {
       if (!(error instanceof CommsConversationChangeError)) throw error
       return sendApiError(reply, error.status, error.code, error.message)

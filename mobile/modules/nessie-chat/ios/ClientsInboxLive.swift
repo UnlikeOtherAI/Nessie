@@ -4,7 +4,14 @@ import SwiftUI
 @MainActor struct ClientsInboxLive: ViewModifier {
   @ObservedObject var api: ChatAPI
   let key: String
-  let interval: Int
+  /// Nil where the web asks again only on an event.
+  let interval: Int?
+  var events: Set<String> = [
+    "comms.updated", "comms.contacts.updated", "comms.outbox.updated",
+    "message.new", "message.updated", "message.deleted", "message.disclosure.changed",
+    "task.updated", "task.activity", "board.updated", "directory.updated",
+    "table.changed", "dashboard.updated", "alert.created", "alert.read", "thread.read",
+  ]
   let refresh: @MainActor () async -> Void
   @Environment(\.scenePhase) private var phase
   @State private var activity: AsyncStream<Void>.Continuation?
@@ -26,10 +33,13 @@ import SwiftUI
       activity = signal
       await withTaskGroup(of: Void.self) { jobs in
         jobs.addTask {
+          signal.yield(())
+          // With no timer the stream stays open for the socket's events.
+          guard let interval else { return }
           defer { signal.finish() }
           while !Task.isCancelled, api.isActive {
-            signal.yield(())
             do { try await Task.sleep(for: .seconds(interval)) } catch { break }
+            signal.yield(())
           }
         }
         for await _ in events {
@@ -45,8 +55,11 @@ import SwiftUI
   private func listen() async {
     var delay = 1
     let org = api.drafts.scope.organization
-    let scopes = [["kind": "organization", "organizationId": org],
-      ["kind": "user", "organizationId": org, "userId": api.userID]]
+    let scopes: [[String: String]] = [
+      ["kind": "organization", "organizationId": org],
+      ["kind": "team", "organizationId": org, "teamId": api.teamID],
+      ["kind": "user", "organizationId": org, "userId": api.userID],
+    ]
     let subscription: [String: Any] = ["type": "set_subscriptions", "scopes": scopes]
     guard let frame = try? JSONSerialization.data(withJSONObject: subscription) else { return }
     while !Task.isCancelled, api.isActive {
@@ -56,7 +69,9 @@ import SwiftUI
           try Task.checkCancellation()
           socket.resume()
           defer { socket.cancel(with: .goingAway, reason: nil) }
-          try await socket.send(.string(String(decoding: frame, as: UTF8.self)))
+          if let payload = String(bytes: frame, encoding: .utf8) {
+            try await socket.send(.string(payload))
+          }
           let ping = Task {
             do {
               while !Task.isCancelled {
@@ -77,8 +92,10 @@ import SwiftUI
             guard let item = try? JSONDecoder().decode(ChatValue.self, from: data) else { continue }
             if item["type"].text == "subscribed" {
               delay = 1
+              api.noteMutation()
               activity?.yield(())
-            } else if item["type"].text == "event" && ["comms.updated", "comms.contacts.updated", "message.created", "message.updated"].contains(item["event"].text) {
+            } else if item["type"].text == "event" && events.contains(item["event"].text) {
+              api.noteMutation()
               activity?.yield(())
             }
           }

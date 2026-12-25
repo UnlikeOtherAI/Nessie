@@ -50,7 +50,10 @@ export function LiveEvalDeclaration({ onChange }: {
       </FormField>
     </> : null}
     {method === 'observed_flow' ? <FormField label={t('verification.evalPossibleBlock')}>
-      <Select value={reason} onChange={event => { setReason(event.target.value); publish(method, path, expectedText, event.target.value) }}>
+      <Select value={reason} onChange={event => {
+        setReason(event.target.value)
+        publish(method, path, expectedText, event.target.value)
+      }}>
         <option value="">{t('verification.none')}</option>
         <option value="human_click">{t('verification.reasons.human_click')}</option>
         <option value="hardware">{t('verification.reasons.hardware')}</option>

@@ -143,7 +143,11 @@ export const agentInTeamWhere = (selectedTeamId: string, viewer: TeamViewer): Pr
         OR: [{ teamId, team: { is: { guestSetups: { some: { userId: viewer } } } } },
           { teams: { some: { id: teamId, guestSetups: { some: { userId: viewer } } } } }],
       } } } } },
-      { bindings: { some: { channel: { is: channelInTeamWhere(teamId, viewer) } } } },
+      // Even an organisation administrator who is a guest here needs an accessible room.
+      { bindings: { some: { channel: { is: {
+        ...channelInTeamWhere(teamId, viewer),
+        OR: [{ visibility: 'public' }, { members: { some: { userId: viewer } } }],
+      } } } } },
     ] }],
   }
 }

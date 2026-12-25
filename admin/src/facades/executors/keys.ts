@@ -30,6 +30,8 @@ export const executorKeys = {
   sessionStart: (executorId: string, id?: string) => ['executors', executorId, 'session-start', id ?? 'none'] as const,
   /** Dev's cross-machine list of the coding work this reader may watch. */
   devTasks: () => ['executors', 'dev-tasks'] as const,
+  /** Which kinds of session Dev lists on this install. */
+  devFeatures: (context: string) => ['executors', 'dev-features', context] as const,
   catalogs: ['executors', 'session-catalog'] as const,
   t3Catalog: (context: string, executorId: string, environmentId: string, view: string, threadId?: string) =>
     ['executors', 'session-catalog', context, 't3', executorId, environmentId, view, threadId ?? 'all'] as const,

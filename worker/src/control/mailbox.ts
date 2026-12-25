@@ -18,7 +18,10 @@ import {
   parseRunId,
 } from '@nessie/schemas'
 import type { WsScope } from '@nessie/schemas'
-import { loadWorkflowExecutionActorContext } from '@nessie/team-admin'
+import { ZodError } from 'zod'
+import { TaskSetBlocked } from '../task-sets/state.js'
+import { captureWorkerFault } from '../instrument.js'
+import { TaskSetError, loadWorkflowExecutionActorContext } from '@nessie/team-admin'
 import { ensureDefaultThread } from './channels.js'
 import { buildMailboxActorContext } from './mailbox-actor-context.js'
 import { createWorkerHumanAuthority, HumanAuthorityDeferredError } from '../run/human-authority.js'
@@ -158,23 +161,29 @@ export const dispatchNextMailboxMessage = async (
   })
   try {
     await createWorkerHumanAuthority({ prisma, humanAuthorityAdmission }, baseActorContext)()
-  if (message.taskSetId) {
-    try {
-      if (await authorizeTaskSetMailbox(prisma, { ...message, taskSetId: message.taskSetId }, baseActorContext) === 'paused') {
+    if (message.taskSetId) {
+      let state
+      try {
+        state = await authorizeTaskSetMailbox(prisma, { ...message, taskSetId: message.taskSetId }, baseActorContext)
+      } catch (error) {
+        if (error instanceof Error && 'code' in error && error.code === 'TASK_SET_AUTHORIZATION') {
+          throw new HumanAuthorityDeferredError('denied')
+        }
+        if (error instanceof TaskSetBlocked || error instanceof TaskSetError || error instanceof ZodError) {
+          await deadLetterMailboxMessage(prisma, message)
+          return true
+        }
+        // Leave the claim available for recovery on transient infrastructure failures.
+        captureWorkerFault(error, 'mailbox', 'mailbox_dispatch_failed')
+        throw error
+      }
+      if (state === 'paused') {
         await prisma.agentMailboxMessage.updateMany({ where: { id: message.id, status: 'processing' }, data: {
           status: 'queued', claimedAt: null, attempts: { decrement: 1 }, visibleAt: new Date(Date.now() + 30_000),
         } })
         return true
       }
-    } catch (error) {
-      if (error instanceof Error && 'code' in error && error.code === 'TASK_SET_AUTHORIZATION') {
-        throw new HumanAuthorityDeferredError('denied')
-      }
-      await deadLetterMailboxMessage(prisma, message)
-      return true
     }
-  }
-
   } catch (error) {
     if (!(error instanceof HumanAuthorityDeferredError)) throw error
     if (error.authorityStatus === 'denied' && await settleUnsupportedWorkflowMail(prisma, message)) return true

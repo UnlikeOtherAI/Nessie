@@ -51,7 +51,7 @@
   "teamFinance": {
     "title": "Lavorare con le finanze del team",
     "text": [
-      "Seleziona il tuo team e apri <strong>Finanze</strong> nella navigazione principale. Ogni team ha i propri registri. I tuoi permessi nel team determinano cosa puoi vedere e modificare.",
+      "Seleziona il tuo team e apri <strong>Finanze</strong> nella navigazione principale. Ogni team ha i propri registri. I tuoi permessi nel team determinano cosa puoi vedere e modificare. Sul telefono, apri Finanze dalla barra delle schede o da Clienti. Per cambiare azienda, seleziona Panoramica.",
       "Apri Accesso nelle impostazioni di Finanze. Un amministratore autorizzato del team può assegnare a un membro il ruolo di lettore del libro di cassa o di contabile.",
       "Apri i filtri accanto al titolo dell’elenco per cercare o restringere i risultati. Il numero sull’icona indica quanti filtri sono attivi.",
       "Tocca o fai clic sul campo della data per aprire il calendario. Scegli un giorno per una data precisa o un mese se il campo richiede il mese.",
@@ -84,6 +84,7 @@
     "title": "Verifica conti e correggi i movimenti",
     "steps": [
       "Apri <strong>Finanze</strong> › <strong>Conti</strong> e scegli <strong>Aggiungi conto</strong>. Inserisci nome, valuta, data di apertura e saldo iniziale. Usa un conto attivo per le nuove registrazioni.",
+      "Sul telefono, apri Filtri per cambiare l’intervallo di date o cancellare la ricerca. Per cambiare azienda, apri Entità aziendali nella panoramica delle finanze.",
       "Apri un conto per verificarne i movimenti. Imposta <strong>Al</strong> per vedere il saldo alla data di registrazione indicata. Scegli <strong>Gestisci conto</strong> per rinominarlo, archiviarlo o riattivarlo. Termina le pianificazioni residue prima di archiviarlo. Il conto conserva la cronologia e il saldo.",
       "Dal conto o da <strong>Transazioni</strong>, apri il movimento da correggere. Rimuovi prima eventuali abbinamenti con l'estratto conto, controllando entrambi i conti in caso di trasferimento. Scegli <strong>Storna movimento</strong> o <strong>Storna trasferimento</strong> e inserisci data e motivo. Lo storno di un trasferimento compensa entrambe le registrazioni. Se il movimento deriva da un giustificativo, aprilo per correggerlo.",
       "Esamina le richieste dei programmi connessi in <strong>Approvazioni del libro cassa</strong>.",
@@ -102,7 +103,7 @@
     "title": "Archivia e registra un giustificativo di spesa",
     "steps": [
       "Filtra le ricevute per stato. In Transazioni, applica un intervallo di date per aggiornare l’elenco.",
-      "In Finanze › Le mie buste paga e spese aggiungi una ricevuta, indica chi ha pagato e inviala alla contabilità. Qui puoi seguirne lo stato. In Ricevute da verificare il contabile può accettarla o restituirla indicando il motivo. Per scaricare una busta paga emessa, apri Buste paga e conferma la tua identità. La sezione Ricevute indica quante ricevute dei dipendenti sono da verificare. Dopo averne accettata una, puoi aprirla nel registro di cassa. Dopo il reinvio di una ricevuta restituita, tu e il contabile potete aprire <strong>Invii precedenti</strong> nel dettaglio della ricevuta per vedere i dati precedenti e il motivo della restituzione. Il file originale rimane allegato.",
+      "In Finanze › Le mie buste paga e spese aggiungi una ricevuta, indica chi ha pagato e inviala alla contabilità. Qui puoi seguirne lo stato. In Ricevute da verificare il contabile può accettarla o restituirla indicando il motivo. Per scaricare una busta paga emessa, apri Buste paga e conferma la tua identità. La sezione Ricevute indica quante ricevute dei dipendenti sono da verificare. Dopo averne accettata una, puoi aprirla nel registro di cassa. Dopo il reinvio di una ricevuta restituita, tu e il contabile potete aprire <strong>Invii precedenti</strong> nel dettaglio della ricevuta per vedere i dati precedenti e il motivo della restituzione. Il file originale rimane allegato. Su iOS e Android, se non sai se la ricevuta è stata inviata, controllane lo stato prima di inviarla di nuovo.",
       "Apri <strong>Finanze</strong> › <strong>Ricevute</strong>. Se necessario aggiungi il fornitore, quindi scegli <strong>Aggiungi giustificativo</strong> e allega l'originale in XML, PDF, JPEG o PNG, fino a 10 MiB. Inserisci importo e valuta indicati sul giustificativo. Puoi chiedere un suggerimento anche quando aggiungi la ricevuta. Puoi anche fotografare la ricevuta con il telefono. Prima di salvarla, verifica nell’anteprima che la data e il totale siano leggibili. Scegli Leggi i dati della ricevuta per compilare esercente, data, valuta, totale e IVA indicata. Prima di salvare, verifica i valori e completa i dati mancanti.",
       "Apri il giustificativo salvato e scegli <strong>Registra spesa</strong>. Seleziona un conto attivo nella valuta del giustificativo e inserisci la data effettiva del pagamento. Puoi scaricare l'originale dal giustificativo.",
       "Per correggere un giustificativo già registrato, rimuovi prima dal relativo movimento eventuali abbinamenti con l'estratto conto. Apri il giustificativo, scegli <strong>Annulla ricevuta</strong> e indica motivo e data della correzione. L'originale e la correzione restano in <strong>Cronologia della ricevuta</strong>.",
@@ -214,7 +215,7 @@
       "In Finanza, apri la nota di credito emessa. Assegna l’importo disponibile a una fattura o registra un rimborso già effettuato."
     ],
     "after": [
-      "In <strong>Admin › Impostazioni finanziarie › Entità aziendali</strong>, scegli <strong>Impostazioni fatturazione</strong> per qualsiasi azienda (oppure cambia azienda in <strong>Emittente e numerazione</strong>). Ogni entità aziendale del team mantiene propri indirizzi, diciture obbligatorie, regole 2026 per tutti i 27 paesi UE e il Regno Unito, logo PNG o JPEG, modello, colore accento, coordinate bancarie, serie di numerazione, bozze e fatture emesse. Scegli <strong>Scarica PDF di esempio</strong> in <strong>Aspetto e logo</strong> per verificare il layout prima di salvare.",
+      "In <strong>Admin › Impostazioni finanziarie › Entità aziendali</strong>, scegli <strong>Impostazioni fatturazione</strong> per qualsiasi azienda (oppure cambia azienda in <strong>Emittente e numerazione</strong>). Ogni entità aziendale del team mantiene propri indirizzi, diciture obbligatorie, regole 2026 per tutti i 27 paesi UE e il Regno Unito, logo PNG o JPEG, modello, colore accento, coordinate bancarie, serie di numerazione, bozze e fatture emesse. Scegli <strong>Scarica PDF di esempio</strong> in <strong>Aspetto e logo</strong> per verificare il layout prima di salvare. Anche un programma collegato può leggere, salvare ed eliminare bozze in una qualsiasi di queste aziende, se indica l’azienda.",
       "Per inviare via email il PDF bloccato dalla preparazione numerata, scegli <strong>Invia il PDF per email</strong> nella data di emissione del documento (UTC). Seleziona una casella Mail condivisa con il team e verifica il destinatario salvato, il PDF e il messaggio. Scegli <strong>Rivedi l’email</strong>, quindi <strong>Invia email</strong>. Se l'esito non è chiaro, scegli <strong>Controlla lo stato dell’invio</strong>. L'accettazione da parte del server di posta registra la prova di trasmissione. Torna alla preparazione per confermare l'emissione."
     ]
   },
@@ -246,9 +247,10 @@
   "where": {
     "title": "Dove trovarlo",
     "items": [
-      "Sul computer, apri <strong>Clienti</strong> per vedere la <strong>Panoramica</strong>. Su iPhone, tocca <strong>Clienti</strong> nella barra dei pannelli o sotto <strong>Altro</strong>, poi scegli una pagina dal menu. Se su Android manca la conferma di una risposta, riapri la conversazione e verifica la consegna prima di inviarla di nuovo.",
-      "Su Android, Nessie rinnova automaticamente la sessione. Se compare l’opzione per riprovare, toccala per ricaricare la pagina. Se non ricevi conferma della creazione della riunione, controlla il calendario prima di inviare di nuovo gli inviti.",
-      "Apri <strong>Calendari</strong>, subito sopra <strong>Posta in uscita</strong>. La sezione è chiusa per impostazione predefinita e ricorda la tua scelta su questo dispositivo. Su Android, il nome del calendario o dell’account selezionato appare sopra il pulsante per mostrare tutti i calendari.",
+      "Sul computer, apri <strong>Clienti</strong> per vedere la <strong>Panoramica</strong>. Nelle app per telefono, tocca <strong>Clienti</strong> nella barra delle schede o in <strong>Altro</strong>, poi scegli una pagina dal menu.",
+      "Se non ricevi conferma della creazione della riunione, controlla il calendario prima di inviare di nuovo gli inviti.",
+      "Apri <strong>Calendari</strong>, subito sopra <strong>Posta in uscita</strong>. La sezione è chiusa per impostazione predefinita e ricorda la tua scelta su questo dispositivo. Il calendario condiviso mostra i partecipanti.",
+      "Nelle app per telefono, tocca i tre puntini accanto a una casella di posta nel menu dei clienti per aprirne le impostazioni. Sotto il calendario, un elenco spiega che cosa significa ogni colore.",
       "Il menu Clienti ha <strong>Posta in arrivo</strong> con <strong>Tutte</strong>, <strong>Mie</strong> e <strong>Non assegnate</strong>, poi una riga per canale sotto <strong>Account</strong> e una per fase sotto <strong>Ciclo di vita</strong>. I tuoi canali personali sono contrassegnati con <strong>Solo tu</strong>, e il + accanto a <strong>Posta in arrivo</strong> apre <strong>Aggiungi canale</strong>.",
       "<strong>Attività</strong>, in cima al menu, elenca i seguiti che il tuo team deve fare.",
       "Le impostazioni per l’intero team si trovano in <strong>Admin</strong> › <strong>Clienti</strong>: <strong>Canali</strong>, <strong>Risposte salvate</strong> e <strong>Lingue e traduzione</strong>."
@@ -259,13 +261,12 @@
     "text": [
       "In Ciclo di vita della Posta in uscita, scegli «Non ancora inviati» per vedere i messaggi in attesa di revisione, programmati o restituiti all’agente.",
       "In Clienti, apri il ciclo di vita nella posta in uscita o in arrivo. Compaiono solo le fasi con messaggi. Dopo la conferma del primo invio, il messaggio resta in uscita come contatto freddo. Alla risposta del cliente, l’intera conversazione passa nella posta in arrivo. Da lì puoi preparare un altro messaggio da rivedere in uscita nella fase corrente.",
-      "La cronologia sotto la bozza o il messaggio inviato mostra le versioni precedenti. Se l’agente ha riscritto il messaggio, qui trovi anche l’ultima nota con le modifiche richieste. Gli amministratori del team modificano le fasi e le istruzioni in Amministrazione › Clienti › Schede clienti › Ciclo di vendita. Jev usa queste istruzioni per classificare ogni rapporto."
+      "La cronologia sotto la bozza o il messaggio inviato mostra le versioni precedenti. Se l’agente ha riscritto il messaggio, qui trovi anche l’ultima nota con le modifiche richieste. Gli amministratori del team modificano le fasi e le istruzioni in Amministrazione › Clienti › Schede clienti › Ciclo di vendita. Jev usa queste istruzioni per classificare ogni rapporto. Puoi anche correggere una fase: apri i dettagli del cliente dalla conversazione e scegline un’altra in Ciclo di vendita."
     ]
   },
   "before": {
     "title": "Prima di iniziare",
     "items": [
-      "La prima volta che apri Clienti, propone <strong>Prova Clienti gratis per un mese</strong>. Non viene addebitato nulla finché non scegli un piano.",
       "Le conversazioni arrivano una volta collegato un canale. Chiunque nel team può collegarne uno, per sé o per il team; vedi <channels>Canali con i clienti</channels>."
     ]
   },
@@ -288,7 +289,8 @@
     ],
     "after": [
       "Un messaggio che non richiede risposta, come un ringraziamento, può essere contrassegnato come <strong>Nessuna risposta necessaria</strong> dal suo menu, così la conversazione smette di contare come in attesa.",
-      "Un primo messaggio inviato dalla <strong>Outbox</strong> resta in <strong>Outbox</strong> › <strong>Inviati</strong>; quando il cliente risponde, la conversazione compare nella <strong>Inbox</strong>."
+      "Un primo messaggio inviato dalla <strong>Outbox</strong> resta in <strong>Outbox</strong> › <strong>Inviati</strong>; quando il cliente risponde, la conversazione compare nella <strong>Inbox</strong>.",
+      "Se gestisci la conversazione e un allegato non si carica, riprova dal menu del messaggio."
     ],
     "figure": {
       "alt": "Una conversazione Facebook nella casella Clienti dopo Prendi in carico, con Riprendi risposte automatiche sopra i messaggi e la casella di risposta sotto.",
@@ -346,14 +348,14 @@
     "title": "Scrivere un’email",
     "text": [
       "<strong>Inserisci</strong> è disponibile in <strong>Clienti</strong> › <strong>Nuova email</strong>, in una bozza nella <strong>Posta in uscita</strong>, in un’email aperta con <strong>Scrivi una bozza con l’IA</strong>, oppure quando scrivi in <strong>Posta in arrivo</strong> da una casella collegata.",
-      "Nella posta su Android, apri i filtri di ricerca per trovare i messaggi per mittente, destinatario, oggetto o data. Puoi inserire l’intero oggetto, spazi inclusi.",
+      "Nelle app per telefono, apri i filtri di ricerca in Posta per trovare messaggi per mittente, destinatario, oggetto o data. Puoi inserire l’intero oggetto, spazi inclusi.",
       "Scorri con il dito su un’email nell’elenco per contrassegnarla come letta o non letta, archiviarla o vedere altre azioni.",
-      "Su Android, seleziona conversazioni su più pagine e scegli un’azione per tutte. Se perdi l’accesso a una casella, apri le sue impostazioni da Posta. Se l’azione riesce solo in parte, riprova solo per le conversazioni che restano selezionate.",
-      "Su Android, seleziona il testo in un’email formattata e tocca un pulsante di formattazione. Tocca un allegato per visualizzare l’anteprima di un PDF, di un’immagine o del testo di un documento di Office. Sui tablet con schermo largo, il messaggio si apre accanto all’elenco.",
+      "Nelle app per telefono puoi selezionare più conversazioni e scegliere un’azione per tutte. Se perdi l’accesso a una casella, apri le sue impostazioni da Posta. Se l’azione riesce solo in parte, riprova solo per le conversazioni che restano selezionate. Prima di riaprire una bozza, Posta verifica la fonte. Se la verifica non riesce, tocca Riprova.",
+      "Tocca un allegato per visualizzare l’anteprima di un PDF, di un’immagine o del testo di un documento di Office. Sui tablet con schermo largo, il messaggio si apre accanto all’elenco.",
       "In una conversazione email, apri Altro per condividere un link in un canale, fare una domanda a un agente o creare un ticket di progetto. Puoi anche inviare un allegato compatibile a Finanze. Controlla chi potrà vedere ciò che copi dalla tua casella privata."
     ],
     "steps": [
-      "Scrivi il messaggio. La barra degli strumenti aggiunge grassetto, corsivo, titoli, elenchi, citazioni e link.",
+      "Scrivi il messaggio. La barra degli strumenti aggiunge grassetto, corsivo, titoli, elenchi, citazioni e link. Nelle app per telefono, tocca <strong>Testo semplice</strong> per inviare l’email senza formattazione, esattamente come l’hai scritta.",
       "Per un’immagine, scegli <strong>Inserisci</strong> › <strong>Immagine</strong>, poi <strong>Questo computer</strong> o <strong>Documenti</strong>. Seleziona l’immagine inserita per usare <strong>Aggiungi link</strong> o <strong>Descrivi l’immagine</strong>.",
       "Per un video, scegli <strong>Inserisci</strong> › <strong>Video</strong>, poi <strong>Incolla un link</strong> o <strong>Documenti</strong>. Se Nessie non riesce a ottenere un fermo immagine, scegli un’immagine. Il destinatario preme il pulsante di riproduzione sull’immagine per aprire il video.",
       "Per un documento, scegli <strong>Inserisci</strong> › <strong>Documento</strong> e selezionalo da <strong>Documenti</strong>. L’email mostra una scheda che il destinatario può aprire.",
@@ -364,7 +366,12 @@
       "Un proprietario o amministratore dell’organizzazione configura il piè di pagina in <strong>Admin</strong> › <strong>Indirizzi email</strong> › <strong>Firme email</strong>. Parti da un modello o usa <strong>Cambia modello</strong>, poi scegli impaginazione, logo, colore di accento, separatore, banner con link e note in piccolo. Seleziona un’immagine nei dati della firma per usare <strong>Aggiungi link</strong> o <strong>Descrivi l’immagine</strong>. Attiva <strong>Usa per tutti gli indirizzi e-mail</strong> per renderla la firma predefinita dell’azienda. Ogni indirizzo può fare una scelta propria in <strong>Usa la firma aziendale</strong>.",
       "Se possibile, usa immagini di meno di 100 KB per la firma. Il limite di caricamento è di 500 KB per immagine.",
       "Compila i tuoi dati nella firma in <strong>Le tue impostazioni</strong> › <strong>Profilo</strong>.",
-      "Gli amministratori dell’organizzazione possono aggiungere firme per tutti e quelli del team per il proprio team. Scegli la firma per il team nel tuo profilo o mentre scrivi un’email."
+      "Gli amministratori dell’organizzazione possono aggiungere firme per tutti e quelli del team per il proprio team. Scegli la firma per il team nel tuo profilo o mentre scrivi un’email.",
+      "Se la consegna non è confermata, controlla la posta inviata presso il tuo provider prima di scrivere un’altra email.",
+      "Se non puoi modificare la bozza in sicurezza o l’aggiornamento non è confermato, controllala in Gmail prima di iniziare una nuova email.",
+      "Scegli Modifica nell’email proposta dall’agente. Controlla i destinatari e la firma prima di inviarla.",
+      "Tocca un link o un numero di telefono nell’email o nel testo citato per aprirlo.",
+      "Per inviare una fattura all’ufficio finanziario, scegli l’azione accanto all’allegato desiderato e controlla il nome del file."
     ]
   },
   "translate": {

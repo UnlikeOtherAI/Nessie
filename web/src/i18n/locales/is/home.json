@@ -196,7 +196,7 @@
       },
       "host": {
         "title": "Keyrðu hann þar sem gögnin þín eiga að vera.",
-        "text": "Fyrirtækjaviðskiptavinir geta rekið Nessie-vettvanginn á innviðum síns fyrirtækis, uppsettan og studdan af teyminu okkar. Settu upp Nessie Computer til að tengja þína eigin vél."
+        "text": "Veldu Nessie Cloud eða keyrðu allan vettvanginn á eigin þjónum."
       }
     },
     "panel": {
@@ -245,14 +245,14 @@
           "files": "Skrár · þitt geymsluhólf",
           "models": "Líkön · þínir eigin gervigreindaraðgangar"
         },
-        "free": "Sett upp og studd af Nessie-teyminu"
+        "free": "Allir eiginleikar, ótakmarkaðir notendur og umboðsmenn"
       }
     }
   },
   "pricing": {
     "kicker": "Verð",
-    "title": "Einfalt verð sem vex með teyminu þínu.",
-    "text": "Þú borgar fyrir hvern notanda og fyrir geymsluna sem þú notar. Gervigreindarstarfsfólk tekur ekki sæti — það getur notað þína eigin gervigreindaraðganga eða Nessie-einingar.",
+    "title": "Veldu hvar Nessie keyrir.",
+    "text": "Við rekum Nessie Cloud fyrir þig. Þegar þú hýsir á eigin vegum sérð þú um þjónana, uppfærslur og öryggisafrit.",
     "plan": {
       "name": "Nessie Cloud",
       "price": { "amount": "3 €", "unit": "á notanda á mánuði" },
@@ -266,11 +266,6 @@
       ],
       "cta": "Biðja um boð"
     },
-    "selfHost": {
-      "title": "Hýsing fyrir fyrirtæki",
-      "text": "Fyrirtækjaviðskiptavinir geta rekið Nessie-vettvanginn á eigin innviðum, og við setjum hann upp og styðjum hann með þeim. Skrifaðu á <email/> til að ganga frá því. Settu upp Nessie Computer til að tengja þína eigin vél.",
-      "cta": "Hafðu samband um hýsingu fyrir fyrirtæki"
-    },
     "byo": {
       "title": "Notaðu þína eigin gervigreindaraðganga",
       "text": "Notaðu eigin gervigreindaráskrift fyrir studd líkön, eða borgaðu með Nessie-einingum. Verkfæri á borð við vefrannsóknir geta samt notað einingar þótt þú sért með eigin gervigreindaráskrift.",
@@ -283,7 +278,7 @@
     "stats": [
       { "value": "Tölvupóstur", "label": "raunverulegt netfang fyrir hvern fulltrúa, ekki vélmennatenging" },
       { "value": "24/7", "label": "fulltrúar vinna áfram á meðan fólkið þitt hvílist" },
-      { "value": "Þitt val", "label": "val um innviði fyrir hýsingu fyrirtækja" }
+      { "value": "Þitt val", "label": "hýsingaraðila" }
     ]
   },
   "love": {
@@ -311,7 +306,7 @@
       "api": { "label": "api", "value": "HTTP API", "detail": "Bearer-tóken, sama API og forritin nota" },
       "mcp": { "label": "mcp", "value": "MCP-tengi", "detail": "Paraðu Claude Code eða Codex til að vinna sem þú" },
       "executors": { "label": "tölvur", "value": "Nessie Computer", "detail": "macOS-, Linux- og Windows-tölvur" },
-      "data": { "label": "gögn", "value": "Gert í ESB", "detail": "Hýsing fyrir fyrirtæki á þínum innviðum" }
+      "data": { "label": "gögn", "value": "Gert í ESB", "detail": "Hýstu Nessie á þínum innviðum" }
     }
   },
   "finalCta": {

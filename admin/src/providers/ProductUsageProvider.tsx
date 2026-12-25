@@ -7,7 +7,7 @@ import { matchSurface } from '../navigation/surfaces'
 import { useAuthSession } from './AuthSessionProvider'
 import { isFamilySurfaceSection } from '../navigation/family-sections'
 
-const ProductUsageContext = createContext<ProductUsage | null>(null)
+export const ProductUsageContext = createContext<ProductUsage | null>(null)
 export const useProductUsage = () => useContext(ProductUsageContext)
 
 /** Owns optional counts for the current signed-in context; identity never enters the counter. */

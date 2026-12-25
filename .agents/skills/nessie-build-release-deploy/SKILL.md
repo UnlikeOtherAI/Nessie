@@ -3,7 +3,7 @@ name: nessie-build-release-deploy
 description: >-
   Nessie production deployment (Hetzner, exact-SHA promotion, credential-authority
   cutover), Docker/admin bundle budgets, desktop/macOS/Windows/Android/iOS builds
-  and signing, Executor package distribution & managed runtime custody, private Git
+  and signing, Executor package distribution & managed runtime custody, public Git
   dependencies, Sentry error reporting, local state, and dev ports. Use before
   touching builds, Dockerfiles, deployment, signing, mobile/desktop releases,
   migrations, or local state paths.
@@ -29,16 +29,16 @@ description: >-
 - **Backend image & desktop ordering:** Backend image installs `libarchive-tools` for Documents archive browsing/extraction ([knowledge-base requirements](../../../docs/knowledge-base-requirements.md)). Linux desktop workflow generates Prisma, builds `@nessie/executor` with workspace deps, and prepares packaged runtime before Tauri builds — keep aligned with Windows desktop workflow. Both executor and T3 source CI legs run `prepare:engine` after prerequisite builds (including cache hits). Run Windows executor service tests serially per [build and release](../../../docs/standards/build-and-release.md).
 - **Builderella captures:** Keep `builderella.toml` in Builderella captures so component submissions can verify their recipes.
 - **Native CI scope filter:** Native CI and auto-releases share the resolved dependency and build-input filter (including audited browser-only schema exports); unrelated lockfile records, test commands, docs, artwork generators, and other platforms' packaging do not rebuild native apps.
-- **Package manager & private Git deps:** Use **pnpm**; dependency patch/build steps stay serialized via `childConcurrency: 1`. Private Git dependency credentials and isolated preparation follow [private Git dependencies](../../../docs/standards/build-and-release.md#private-git-dependencies) (never widen, commit, or log credentials); lifecycle-disabled local installs use [scoped pinned-source preparation](../../../docs/testing/private-git-preparation.md).
+- **Package manager and Git dependencies** — Use **pnpm** with `childConcurrency: 1` to serialize patch and build steps. Fetch [pinned packages over public HTTPS](../../../docs/standards/build-and-release.md#public-git-dependencies). For lifecycle-disabled installs use [scoped pinned-source preparation](../../../docs/testing/private-git-preparation.md).
 
 ## Native apps, mobile & executor packages
 
 - **Build requests:** Install a release on the named device only when requested; unrelated server/agent edits skip native builds.
-- **Native admin caching:** Native wrappers retain accepted admin releases with explicit Update/Cancel; shared cache controller, packaged iOS HTTPS document transport, and probe follow [native admin caching](../../../docs/standards/native-admin-cache.md).
+- **Native admin caching:** The desktop app and phones from before the app core retain accepted admin releases with explicit Update/Cancel; the shared cache controller follows [native admin caching](../../../docs/standards/native-admin-cache.md).
 - **Desktop (`desktop/`):** Tauri shell for hosted admin. Developer ID releases bundle the local executor; sandboxed Mac App Store / TestFlight builds omit it.
 - **iOS & Mac TestFlight:** Use the UnlikeOtherAI Apple team and [Apple publishing guide](../../../docs/publishing-apple-testflight.md). Mac distribution profiles must authorize the shared iCloud container ([Apple bundle preparation](../../../docs/standards/build-and-release.md)). Direct iOS installs use the [identity-checked installer](../../../docs/testing/ios-device-updates.md) — never silently replace a legacy Nessie sign-in with a separate container.
 - **Android:** Local Gradle signing only (including CI); never use Expo Cloud. Keep the signing key outside Git per [mobile builds](../../../docs/running-the-apps/mobile.md#android) and [Android signing](../../../docs/standards/build-and-release.md#android-signing) (tagged release preflight bounds Turbo typecheck concurrency on cold runners). On `dictator`: SDK `$HOME/Library/Android/sdk`, Java `/Applications/Android Studio.app/Contents/jbr/Contents/Home` — export `JAVA_HOME` per [toolchain discovery](../../../docs/running-the-apps/mobile.md#existing-android-toolchain-on-dictator).
-- **Mobile connection recovery:** Local headless journey follows [mobile connection recovery](../../../docs/running-the-apps/mobile.md#connection-recovery).
+- **No web engine in the phone apps:** `pnpm lint:no-web-engine` fails when one returns; Kelpie is the exception. Offline start: [mobile connection recovery](../../../docs/running-the-apps/mobile.md#connection-recovery).
 - **Executor packages & custody:**
   - CLI packages, Homebrew casks, and WinGet manifests follow [package distribution](../../../docs/releasing-executor-packages.md) (build candidates separately from publication; installed SIWC verification uses the mock-provider Linux candidate in [build candidates without publishing](../../../docs/releasing-executor-packages.md#build-candidates-without-publishing), never a runtime auth override).
   - Download page, `downloads.nessie.works` bucket/manifest, and Publish Downloads workflow follow [public downloads](../../../docs/releasing.md#public-downloads).

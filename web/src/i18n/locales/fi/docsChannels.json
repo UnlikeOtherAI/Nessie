@@ -55,7 +55,7 @@
     "after": [
       "Sivu näyttää <strong>Käynnissä …</strong>, kun kupla latautuu sivustollesi. Viestit saapuvat Clients-postilaatikkoon.",
       "Valitse kohdassa <strong>Show on</strong> puhelin, tabletti ja/tai tietokone. Kaikki kolme ovat aluksi valittuina; poista kaikki valinnat piilottaaksesi chatin kaikkialla. Valinta perustuu selaimen leveyteen: puhelin alle 768 px, tabletti 768–1023 px, tietokone vähintään 1024 px. Ulkoasun esikatselu pysyy näkyvissä.",
-      "Napauta iPhonessa tekstin muokkauksen jälkeen <strong>Save</strong>. Verkkosovellus tallentaa muutokset automaattisesti. Voit muuttaa chattia myöhemmin avaamalla sen kohdasta <strong>Kanavat</strong> tai painamalla saapuneet-näkymässä <strong>Kanavan asetukset</strong> -painiketta, kun se näyttää vain tämän chatin.",
+      "Voit muuttaa chattia myöhemmin avaamalla sen kohdasta <strong>Kanavat</strong> tai painamalla saapuneet-näkymässä <strong>Kanavan asetukset</strong> -painiketta, kun se näyttää vain tämän chatin.",
       "Kuplan poistamiseksi verkkosivultasi poista kohdassa <strong>Laita verkkosivullesi</strong> käytöstä <strong>Näytä verkkosivullasi</strong>. Kupla katoaa muutamassa minuutissa, ja sen keskustelut jäävät postilaatikkoon.",
       "Niin kauan kuin mikään agentti ei vastaa kävijöille, sivun tila sanoo <strong>Mikään agentti ei vielä vastaa kävijöille</strong>, ja tiimisi vastaa jokaiseen chattiin postilaatikossa."
     ],
@@ -132,7 +132,7 @@
       "Jos Nessie sanoo <strong>Viimeistellään asetuksia</strong>, paina <strong>Yritä uudelleen</strong>. Vastaukset pysyvät pois käytöstä, kunnes Meta vahvistaa numeron.",
       "Metan kirjautuminen on voimassa 15 minuuttia. Sen jälkeen kirjaudu Metaan uudelleen.",
       "Voit vastata 24 tunnin sisällä asiakkaan viimeisimmästä viestistä, tekstinä enintään 4 096 merkin pituisena. Sen jälkeen luonnoksesi pysyy vastauskentässä, mutta <strong>Lähetä</strong> on pois käytöstä, kunnes asiakas kirjoittaa uudelleen.",
-      "Asiakkaiden lähettämät valokuvat, ääniviestit, videot ja tiedostot säilyvät viestin yhteydessä. Vastaukset ovat vain tekstiä.",
+      "Asiakkaiden lähettämät valokuvat, ääniviestit, videot ja tiedostot säilyvät viestin yhteydessä. Ääniviestit ja videot toistetaan siinä, ja puhelinsovelluksissa voit vaihtaa nopeutta. Vastaukset ovat vain tekstiä.",
       "Nessie ei koskaan lähetä vastausta kahdesti. Jos WhatsApp ei vahvista, että vastaus saapui, viesti näyttää tilan <strong>Toimitusta ei vahvistettu</strong>.",
       "Agentit toimivat vain WhatsApp-numerolla, joka on yhdistetty tyypillä <strong>Tiimi</strong>."
     ]
@@ -178,7 +178,7 @@
     "steps": [
       "Avaa kanavan sivu ja etsi agentti kohdasta <strong>Agentit</strong>. Verkkosivuchatissa se on vaiheessa <strong>Kuka vastaa</strong>.",
       "Anna sille <strong>Luonnokset hyväksyttäväksi</strong> tai <strong>Vastaa automaattisesti</strong>, tai sähköpostissa <strong>Luonnos</strong>. Kenttä ilmestyy roolin alle.",
-      "Napauta iPhonessa tekstin muokkauksen jälkeen <strong>Save</strong>. Verkkosovellus tallentaa muutokset automaattisesti."
+      "Napauta puhelinsovelluksissa <strong>Save</strong>, kun olet muokannut tekstiä. Verkkosovellus tallentaa muutokset automaattisesti."
     ],
     "after": [
       "Agentti saa ne aina, kun asiakkaan viesti saapuu tälle kanavalle, erillään siitä, mitä asiakas kirjoitti. Muualla ne eivät tavoita sitä.",

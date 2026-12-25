@@ -9,7 +9,7 @@
   "where": {
     "title": "Her parça nerede bulunur",
     "items": [
-      "<strong>Ajan → Beceriler</strong>: herhangi bir ajan için yerleşik 13 mühendislik becerisini açın veya kapatın.",
+      "<strong>Ajan → Beceriler</strong>: herhangi bir ajan için yerleşik 14 mühendislik becerisini açın veya kapatın.",
       "<strong>Belgeler</strong> ve <strong>Proje → Belgeler</strong>: ekip genelinde ve projeye özel <code>development.md</code> mühendislik rehberlerinizi yayınlayın.",
       "<strong>Geliştirme → Model tercihleri</strong>: ekibiniz için varsayılan kodlama ve inceleme modellerini ve çaba düzeylerini seçin.",
       "<strong>Proje → Genel Bakış</strong>: işleminizi bekleyenleri, aktif kodlama çalışmalarını, müşteri ve çökme baskısını, tekrarlanan ajan hatalarını ve eksik izlenebilirlik araçlarını izleyin.",
@@ -34,7 +34,7 @@
   "skills": {
     "title": "Ajanınız için mühendislik becerilerini seçin",
     "text": [
-      "Nessie 13 yerleşik mühendislik becerisi içerir. Bir ajan açın, <strong>Beceriler</strong> bölümüne gidin ve her becerinin nasıl yükleneceğini seçin: <strong>Kullanılabilir</strong> (görev gerektirdiğinde yükler), <strong>Her zaman</strong> (her çalıştırmada yüklenir) veya <strong>Hariç</strong> (kapalı).",
+      "Nessie 14 yerleşik mühendislik becerisi içerir. Bir ajan açın, <strong>Beceriler</strong> bölümüne gidin ve her becerinin nasıl yükleneceğini seçin: <strong>Kullanılabilir</strong> (görev gerektirdiğinde yükler), <strong>Her zaman</strong> (her çalıştırmada yüklenir) veya <strong>Hariç</strong> (kapalı).",
       "Özel bir CTO veya baş mühendislik ajanı için, varsayılan olarak aktif olmasını istiyorsanız <strong>Kod incelemesi</strong> (<code>code-review</code>) ve <strong>Mühendislik retrosu</strong> (<code>retro</code>) becerilerini <strong>Her zaman</strong> olarak ayarlayın, sohbetlerin odaklı kalması için geri kalanları <strong>Kullanılabilir</strong> bırakın."
     ],
     "headers": {
@@ -47,6 +47,11 @@
         "<strong>CTO onboarding</strong><br/><code>cto-onboarding</code>",
         "Kurulum",
         "Bir projenin depolarını, panolarını ve belgelerini keşfeder, yalnızca eksik soruları sorar ve ekip ile proje <code>development.md</code> rehberlerini hazırlar veya günceller."
+      ],
+      [
+        "<strong>Beni sorgula</strong><br/><code>grill-me</code>",
+        "Planlama",
+        "Soru kartlarıyla tamamen yeni bir proje hakkında sizinle görüşür, ardından Belgeler bölümünde bir proje özeti, bir karar günlüğü ve bir mimari yazar."
       ],
       [
         "<strong>Grill with docs</strong><br/><code>grill-with-docs</code>",
@@ -140,7 +145,9 @@
     "title": "Kodlama ve çok modelli inceleme varsayılanlarını ayarlayın",
     "text": [
       "Bağlı bilgisayarlarınızda planlama, uygulama, hızlı düzeltmeler ve bağımsız incelemeleri hangi modellerin ve çaba düzeylerinin yürüteceğini belirlemek için <dev>Geliştirme → Model tercihleri</dev> bölümünü açın.",
-      "Kod yazmak için bir model ailesini eleştirel inceleme için farklı bir model ailesiyle eşleştirmek, tek bir modelin gözden kaçırdığı kör noktaları yakalar. Bilgisayarlarınızda yeni modeller göründüğünde tercihleri güncelleyin — veya doğrudan MCP üzerinden ayarlayın."
+      "Kod yazmak için bir model ailesini eleştirel inceleme için farklı bir model ailesiyle eşleştirmek, tek bir modelin gözden kaçırdığı kör noktaları yakalar. Bilgisayarlarınızda yeni modeller göründüğünde tercihleri güncelleyin — veya doğrudan MCP üzerinden ayarlayın.",
+      "Varsayılan olarak bir CTO ajanı, geri alması kolay küçük bir değişiklik için tek bir bağımsız inceleyici ister. Değişiklik oturum açma, izinler, faturalandırma, gizli bilgiler veya saklanan verilerle ilgiliyse ya da risk belirsizse farklı model ailelerinden iki inceleyici ister. Kendi inceleme kurallarınız her zaman önce gelir.",
+      "Projeniz başka bir sınır belirlemedikçe inceleme üç turdan sonra durur. Ciddi bir sorun kalırsa ajan yeni bir tur başlatmak yerine sorunu bir öneriyle birlikte size getirir."
     ]
   },
   "learning": {
@@ -157,7 +164,8 @@
     ],
     "retroTitle": "İz destekli retrospektifler çalıştırın",
     "retroText": [
-      "Bir sprint, epik veya zorlu bir haftadan sonra CTO ajanınızdan bir mühendislik retrosu çalıştırmasını isteyin. Ajan hafızadan tahmin etmek yerine projenin herkese açık kanallarındaki son tamamlanan ve başarısız çalıştırmaları inceleyerek en sık başarısız olan araçları, aynı bozuk adımı tekrarlayıp takılan çalıştırmaları ve son kayıtlı kuralınızdan sonra hata oranlarının düşüp düşmediğini vurgular."
+      "Bir sprint, epik veya zorlu bir haftadan sonra CTO ajanınızdan bir mühendislik retrosu çalıştırmasını isteyin. Ajan hafızadan tahmin etmek yerine projenin herkese açık kanallarındaki son tamamlanan ve başarısız çalıştırmaları inceleyerek en sık başarısız olan araçları, aynı bozuk adımı tekrarlayıp takılan çalıştırmaları ve son kayıtlı kuralınızdan sonra hata oranlarının düşüp düşmediğini vurgular.",
+      "Ajan, bağlı bir Nessie Computer üzerinde T3 Code kullanabiliyorsa o kodlama oturumlarını da okur. Aynı hata birden fazla kez yaşandığında, aynı şekilde başarısız olan küçük ve tekrarlanabilir bir test önerir; böylece düzeltmenin gerçekten işe yarayıp yaramadığını görürsünüz."
     ]
   },
   "overview": {
@@ -166,7 +174,7 @@
       "Yazılım projeleri, doğrudan <strong>Proje → Genel Bakış</strong> üzerinde sakin ve gürültüsüz bir operasyonel özet gösterir. Her şey yolundayken ekranı hiçbir şey doldurmaz. Kartlar yalnızca bir şey dikkatinizi veya kararınızı gerektirdiğinde görünür:"
     ],
     "items": [
-      "<strong>İşleminizi bekliyor</strong>: duraklatılmış veya bozulmuş otomasyonlar, çevrimdışı bir bilgisayarı bekleyen görevler ve onayınızı bekleyen istekler.",
+      "<strong>İşleminizi bekliyor</strong>: duraklatılmış ya da bozulmuş otomasyonlar, çevrimdışı bir bilgisayarı bekleyen görevler, ilerlemeyen görevler ve imzanızı bekleyen onaylar.",
       "<strong>Canlı mühendislik nabzı</strong>: kullanılan modelle birlikte aktif kodlama oturumları, inceleme bekleyen görevler ve başarısız canlı doğrulama kontrolleri.",
       "<strong>Müşteri ve üretim baskısı</strong>: açık Sentry çökme görevleri ve Clients üzerinden bağlanan müşteri kaynaklı sorunlar.",
       "<strong>Tekrarlanan ajan hataları</strong>: kart üzerinde tek tıklamayla <strong>Korundu olarak işaretle</strong> ve <strong>Kaldır</strong> eylemleri bulunan tekrarlamış kurallar.",

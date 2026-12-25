@@ -143,7 +143,7 @@
   "computers": {
     "title": "4. Elige los ordenadores y los modelos",
     "text": [
-      "El trabajo se ejecuta en máquinas que tú controlas. Instala <strong>Nessie Computer</strong>, una pequeña aplicación para Mac, Windows y Linux, en cada una y conéctala a tu equipo. Se conecta hacia fuera, hacia Nessie, así que no tienes que abrir nada en tu red. Es la aplicación para el ordenador de una persona o de un equipo. Alojar toda la plataforma Nessie en tu propia infraestructura es un servicio aparte para clientes empresariales."
+      "El trabajo se ejecuta en máquinas que tú controlas. Instala <strong>Nessie Computer</strong>, una pequeña aplicación para Mac, Windows y Linux, en cada una y conéctala a tu equipo. Se conecta hacia fuera, hacia Nessie, así que no tienes que abrir nada en tu red. La plataforma en sí puede ejecutarse en Nessie Cloud o en tus propios servidores."
     ],
     "legend": [
       "<strong>Tú decides.</strong> Fijas las horas en que trabaja una máquina, cuántas sesiones ejecuta a la vez, qué carpetas y programas puede usar y qué agentes pueden usarla. <strong>Pausar todo el trabajo</strong> detiene una máquina de inmediato.",

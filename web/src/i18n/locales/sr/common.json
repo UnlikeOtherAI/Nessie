@@ -1,8 +1,16 @@
 {
   "meta": {
     "homeTitle": "Nessie — Povećajte svoj tim uz AI zaposlene",
-    "homeDescription": "Nessie vašem timu pruža AI zaposlene koji rade u istom četu kao vaši ljudi. Nalaze nove kupce i ugovore, prave softver na vašim računarima, vode marketing preko sopstvenih pregledača i odgovaraju kupcima iz vaših dokumenata. Evropska alternativa za Slack; poslovni korisnici platformu mogu da pokreću i na sopstvenoj infrastrukturi, uz našu podršku. Instalirajte Nessie Computer da biste povezali svoj računar.",
+    "homeDescription": "Radite sa svojim timom i AI agentima na jednom mestu. Koristite Nessie Cloud ili hostujte Nessie na sopstvenoj infrastrukturi.",
     "pageTitle": "{{title}} — Nessie"
+  },
+  "hosting": {
+    "title": "Hostujte Nessie sami",
+    "free": "Celu platformu možete besplatno sami hostovati za ličnu upotrebu i u organizacijama čiji konsolidovani godišnji promet na svetskom nivou iznosi 10 miliona € ili manje.",
+    "included": "Sve funkcije su uključene, bez ograničenja broja korisnika i agenata. Vi snosite troškove svoje infrastrukture i usluga koje koristite.",
+    "commercial": "Iznad 10 miliona € potrebna vam je <licence>plaćena godišnja komercijalna licenca</licence>.",
+    "terms": "Ne smete nuditi konkurentski komercijalni proizvod ili uslugu. Svaka verzija posle dve godine postaje dostupna pod licencom Apache 2.0. <terms>Pročitajte licencu</terms>.",
+    "install": "Uputstvo za instalaciju"
   },
   "nav": {
     "label": "Glavni meni",
@@ -167,7 +175,8 @@
     "privacy": "Privatnost",
     "terms": "Uslovi",
     "cookiePreferences": "Podešavanja kolačića",
-    "copyright": "© {{year}} UnlikeOtherAI."
+    "copyright": "© {{year}} UnlikeOtherAI.",
+    "licence": "Licenca"
   },
   "pages": {
     "siteAgents": {
@@ -178,7 +187,7 @@
     "eu": {
       "navLabel": "Napravljeno u EU i lokacija podataka",
       "title": "Napravljeno u EU, i gde se nalaze vaši podaci",
-      "summary": "Gde se Nessie pravi, gde se nalaze vaši podaci i šta kontroliše instalacija za preduzeća."
+      "summary": "Gde se Nessie pravi, gde se nalaze vaši podaci i šta kontrolišete kada sami hostujete platformu."
     },
     "contact": {
       "navLabel": "Kontakt",

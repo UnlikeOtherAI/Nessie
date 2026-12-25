@@ -265,7 +265,7 @@
       "Wer zusammenführen darf, legen die Regeln Ihres Repositorys und die Auslieferungsanweisungen fest, die Sie dem CTO geben. Nessie umgeht die Branch-Schutzregeln nicht.",
       "Die Staging-Prüfung vergleicht die Version, die Staging meldet, mit der Version, die freigegeben wird. Sie braucht eine Staging-Adresse in der Auslieferungsrichtlinie des Arbeitsbereichs; entfernen Sie den Schritt, wenn Sie keine Staging-Seite haben.",
       "Schlägt eine Live-Prüfung nach einer Veröffentlichung fehl, geht das Ticket mit dem Grund zurück zu <strong>In Bearbeitung</strong>. Nach einer neuen Veröffentlichung wählen Sie <strong>Erneut prüfen</strong>.",
-      "Workflows laufen auf dem gehosteten Nessie. Auf Ihren Rechnern installieren Sie nur die App Nessie Computer. Die Nessie-Plattform selbst auf eigener Infrastruktur zu betreiben ist eine eigene Vereinbarung für Unternehmen."
+      "Workflows laufen in Nessie Cloud oder auf Ihrer selbst gehosteten Plattform. Um einen Rechner anzubinden, installieren Sie Nessie Computer darauf."
     ]
   }
 }

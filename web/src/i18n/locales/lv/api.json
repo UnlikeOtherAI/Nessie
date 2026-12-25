@@ -6,7 +6,7 @@
   },
   "baseUrl": {
     "heading": "Bāzes URL",
-    "origin": "Nessie mākonis API nodrošina adresē https://api.nessie.works. Platformas pašmitināšana ir paredzēta uzņēmumu klientiem; tās bāzes URL ir izcelsme, kurā viņu izvietojums apkalpo API — operators to iestata kā <code>NESSIE_API_PUBLIC_URL</code>, un tā pati vērtība tiek izmantota, kad API vajag izveidot pats savu absolūto URL. Mūsu darbināmajā instancē tā ir <code>https://api.nessie.works</code>; izstrādes instance, kas palaista ar <code>pnpm dev</code>, atbild adresē <code>http://localhost:5454</code>.",
+    "origin": "Nessie Cloud izmanto <code>https://api.nessie.works</code>. Ja mitināt pats, izmantojiet API adresi, kas iestatīta mainīgajā <code>NESSIE_API_PUBLIC_URL</code>. Komandas <code>pnpm dev</code> noklusējuma adrese ir <code>http://localhost:5454</code>.",
     "cors": "Administratora tīmekļa lietotne ir cits izcelsmes avots nekā API, tāpēc pārlūkprogrammu klienti ir pakļauti CORS atļauto avotu sarakstam (<code>NESSIE_CORS_ORIGINS</code>). Pieprasījumiem no skripta vai servera nav izcelsmes, ko pārbaudīt, un tie nav ietekmēti."
   },
   "auth": {
@@ -16,7 +16,7 @@
     "getting": {
       "heading": "Pilnvaras iegūšana",
       "session": "<code>POST /api/auth/session</code> izveido sesiju. Tas atbild ar piekļuves pilnvaru un izsaucēja identitāti un iestata atjaunošanas pilnvaru kā atsevišķu HTTP-only sīkdatni.",
-      "modes": "Izmantojiet konfigurēto identitātes nodrošinātāju mitinātās un uzņēmumu izvietošanas reizēs. Vietējā režīmā e-pastu un paroli var izmantot tikai vietējam kontam organizācijā bez ārējas identitātes piesaistes."
+      "modes": "Mākoņa un pašmitinātās izvietošanas reizēs izmantojiet konfigurēto identitātes nodrošinātāju. Vietējā režīmā e-pastu un paroli var izmantot tikai vietējam kontam organizācijā bez ārējas identitātes piesaistes."
     },
     "sso": {
       "heading": "Pieteikšanās caur identitātes sniedzēju",
@@ -43,7 +43,7 @@
   "firstRequest": {
     "title": "Pārbaudiet API savienojumu",
     "text": [
-      "Pirms pilnvaras nosūtīšanas izmēģiniet publisko veselības pārbaudes galapunktu, lai pārbaudītu API resursdatoru. Uzņēmuma mitināšanai aizstājiet to ar savas izvietošanas API resursdatoru."
+      "Pirms pilnvaras nosūtīšanas izmēģiniet publisko veselības pārbaudes galapunktu, lai pārbaudītu API resursdatoru. Ja mitināt pats, aizstājiet to ar savas izvietošanas API resursdatoru."
     ],
     "after": [
       "Pēc pieteikšanās izsauciet <code>GET /api/auth/me</code> ar sesijas bearer pilnvaru un pirms komandas datu lasīšanas vai rakstīšanas pārbaudiet atgriezto identitāti un komandu. Glabājiet bearer pilnvaru un atjaunošanas sīkdatni klienta privātajā krātuvē. AI lietotnei, kas izmanto MCP, skatiet <mcp>MCP un pievienotos rīkus</mcp>."

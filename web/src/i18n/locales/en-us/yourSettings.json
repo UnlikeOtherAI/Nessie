@@ -4,13 +4,15 @@
     "news": {
       "title": "Nessie news and release notes",
       "text": [
-        "Open your account menu and choose <strong>News</strong>. If you have unread news, it opens first. Otherwise, <strong>Release notes</strong> opens. Expand a version to see what changed. Choose <strong>Load more</strong> to see older versions."
+        "Open your account menu and choose <strong>News</strong>. If you have unread news, it opens first. Otherwise, <strong>Release notes</strong> opens. Expand a version to see what changed. Choose <strong>Load more</strong> to see older versions.",
+        "On iPhone, iPad, and Android, changes for your device appear once after an app update. Turn on “Don’t show these updates again” to stop automatic pop-ups. Open <strong>News</strong> → <strong>Release notes</strong> to read the notes or turn the switch off."
       ]
     },
     "where": {
       "title": "Where to find it",
       "text": [
-        "Open your account menu → <strong>Your settings</strong>."
+        "Open your account menu → <strong>Your settings</strong>.",
+        "On iOS and Android, choose your team before opening <strong>Admin</strong>. If you can’t see it, look under <strong>More</strong>. Your permissions in that team determine which settings you can change."
       ],
       "items": [
         "<strong>Profile</strong> — how you appear.",
@@ -24,6 +26,7 @@
       "title": "Change how Nessie looks",
       "items": [
         "Open <strong>Your settings</strong> → <strong>Appearance</strong> → <strong>Colours</strong> to choose a <strong>Theme</strong> for your account.",
+        "The <strong>Classic</strong> theme follows your phone’s appearance, with a charcoal background in dark mode and a white background in light mode.",
         "Under <strong>Styles</strong>, choose your <strong>Text size</strong> or <strong>Navigation style</strong>. <strong>Classic</strong> lists an agent’s conversations beside the chat. <strong>Tree</strong> lists them under the agent in the left menu and opens documents as a tree.",
         "Where the app supports it, change the <strong>App icon</strong> under <strong>Styles</strong>.",
         "To change the language of Nessie, open your account menu and choose <strong>Language</strong>."

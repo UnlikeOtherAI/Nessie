@@ -3,7 +3,9 @@ import test from 'node:test'
 
 import { ChannelRecordSchema } from '@nessie/schemas'
 
-import { ApiClientError, createApiClient } from '../src/api-client.js'
+import { z } from 'zod'
+
+import { ApiClientError, createApiClient, directResponse } from '../src/api-client.js'
 
 const withMockFetch = async (
   mock: typeof fetch,
@@ -178,6 +180,33 @@ const channelRecord = {
   viewerIsMember: true,
   visibility: 'public' as const,
 }
+
+test('a direct endpoint validates the whole response and keeps the normal renewal path', async () => {
+  const calls = z.object({ calls: z.array(z.string()) })
+  const direct = directResponse(calls)
+  const replies = [
+    Response.json({}, { status: 401 }),
+    Response.json({ calls: ['first'] }),
+    Response.json({ calls: ['second'] }),
+    Response.json({ calls: [false] }),
+    Response.json({ data: { calls: [] } }),
+    Response.json({ calls: [] }),
+  ]
+  let renewals = 0
+  await withMockFetch(async () => replies.shift()!, async () => {
+    const client = createApiClient({
+      baseUrl: '', token: null, onUnauthorized: async () => { renewals += 1; return 'renewed' },
+    })
+    const invalid = (error: unknown) => error instanceof ApiClientError && error.code === 'INVALID_RESPONSE'
+    assert.deepEqual(await client.get('/calls', direct), { calls: ['first'] })
+    assert.equal(renewals, 1)
+    assert.deepEqual(await client.post('/calls', {}, undefined, direct), { calls: ['second'] })
+    await assert.rejects(client.get('/calls', direct), invalid)
+    await assert.rejects(client.get('/calls', direct), invalid)
+    await assert.rejects(client.get('/ordinary', calls), invalid)
+    assert.equal(replies.length, 0)
+  })
+})
 
 test('rejects a malformed successful response envelope', async () => {
   await withMockFetch(

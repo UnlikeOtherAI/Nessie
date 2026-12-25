@@ -20,7 +20,9 @@
     "items": [
       "Një kuti postare e ekipit për të dërguar, e lidhur te <strong>Admin</strong> › <strong>Adresat e emailit</strong>. Përgjigjet kthehen te ajo.",
       "Një listë kontaktesh në ekipin tuaj të zgjedhur. Shihni <lists>Kontaktet dhe CRM-në</lists>. Kontrolloni që mund t’i lexoni marrësit dhe të dërgoni nga kutia postare para se të planifikoni një fushatë.",
-      "Adresa juaj postare te <strong>Buletini</strong> › <strong>Cilësimet</strong> › <strong>Dërgimi</strong>. Shtypet në fundin e çdo emaili."
+      "Adresa juaj postare te <strong>Buletini</strong> › <strong>Cilësimet</strong> › <strong>Dërgimi</strong>. Shtypet në fundin e çdo emaili.",
+      "Adresat e dërguesve mund t’i menaxhoni edhe drejtpërdrejt nga cilësimet e buletinit.",
+      "Nëse nuk ka dërgues të disponueshëm, lidhni një kuti postare nga drafti ose formulari i regjistrimit."
     ]
   },
   "designs": {
@@ -46,7 +48,7 @@
   "designPreview": {
     "title": "Zgjidhni ngjyrat dhe fontet",
     "text": [
-      "Një dizajn i hapur shfaq çiftet e fontit në një rresht mbi email dhe skemat e ngjyrave si një kolonë pikash në të djathtë. Shtypni një nga to për ta parë emailin të ndryshojë. <strong>Fotot</strong> ndryshon degën, dhe në ekran të gjerë <strong>Desktop</strong> dhe <strong>Telefon</strong> e shfaqin emailin në secilën gjerësi. <strong>Të gjitha dizajnet</strong> kthen te lista."
+      "Një dizajn i hapur shfaq çiftet e fontit në një rresht mbi email dhe skemat e ngjyrave si një kolonë pikash në të djathtë. Shtypni një nga to për ta parë emailin të ndryshojë. <strong>Fotot</strong> ndryshon degën, dhe në ekran të gjerë <strong>Desktop</strong> dhe <strong>Telefon</strong> e shfaqin emailin në secilën gjerësi. <strong>Të gjitha dizajnet</strong> kthen te lista. Në aplikacionet për iPhone, iPad dhe Android, zgjidhni nga listat <strong>Ngjyrat</strong> dhe <strong>Shkronjat</strong> mbi email."
     ],
     "figure": {
       "alt": "Një dizajn buletini i hapur në madhësi të madhe, me katër çifte fontesh mbi email, gjashtë pika ngjyrash në skajin e djathtë dhe një buton Përdor këtë dizajn.",
@@ -90,7 +92,12 @@
   "blocks": {
     "title": "Blloqet",
     "text": [
-      "Ndërtuesi ka 31 blloqe në gjashtë grupe. Tërhiqni një bllok në email, ose shtypeni për ta shtuar pas blokut të zgjedhur. Zgjidhni një bllok në email për të ndryshuar fjalët dhe cilësimet e tij."
+      "Ndërtuesi ka 31 blloqe në gjashtë grupe. Tërhiqni një bllok në email, ose shtypeni për ta shtuar pas blokut të zgjedhur. Zgjidhni një bllok në email për të ndryshuar fjalët dhe cilësimet e tij.",
+      "Në një bllok teksti, përzgjidhni fjalët dhe përdorni shiritin e veglave për t’i formatuar ose për të shtuar një lidhje.",
+      "Në shfletuesin e telefonit, rrëshqitni anash te pamja paraprake për kompjuter për të parë të gjithë gjerësinë e emailit. Në aplikacionet për iPhone, iPad dhe Android, <strong>Desktop</strong> tregon gjithë gjerësinë, të zvogëluar që të nxërë.",
+      "Në aplikacionet për iPhone, iPad dhe Android redaktoni drejtpërdrejt mbi email. Prekni një bllok për ta zgjedhur dhe shkruani te titujt, teksti dhe butonat aty ku ndodhen. Plusi mbi ose nën bllokun e zgjedhur shton një të ri në atë vend. Mbajeni shtypur një bllok dhe tërhiqeni për ta zhvendosur, ose përdorni shiritin në fund të ekranit: <strong>Zhbëj</strong>, <strong>Ribëj</strong>, <strong>Lëviz lart</strong>, <strong>Lëviz poshtë</strong> dhe <strong>Redakto</strong> për cilësimet e bllokut. Menyja e shiritit e dyfishon ose e heq bllokun, dhe e zhvendos te karta, kolonat ose brezi ngjitur. <strong>Struktura</strong> i rendit të gjitha blloqet, dhe kur prekni njërin hapen cilësimet e tij.",
+      "Nëse dikush tjetër ka ndryshuar draftin, ngarko versionin më të ri. Konfirmo vetëm nëse dëshiron të heqësh dorë nga ndryshimet e paruajtura.",
+      "Nëse ekipi juaj nuk ka zgjedhur ende një dosje për fotografitë, hapni cilësimet e buletinit nga redaktori dhe zgjidhni një dosje."
     ],
     "terms": [
       {
@@ -150,7 +157,9 @@
     "title": "Shihni si shkoi një fushatë",
     "text": [
       "Hapni një fushatë të dërguar. <strong>Përmbledhja</strong> shfaq sa hapën, klikuan, çregjistruan dhe u kthyen (bounce), secila krahasuar me mesatoren tuaj, 24 orët e para, cilat lidhje u klikuan dhe pse u larguan njerëzit. <strong>Marrësit</strong> liston çdo person dhe çfarë bëri, dhe <strong>Shfaq</strong> e ngushton, për shembull, te gjithë ata që nuk e hapën.",
-      "<strong>Ridërgo…</strong> e dërgon sërish fushatën te personat që u bashkuan me listën që atëherë, ose te ata që nuk e hapën. <strong>Buletini</strong> › <strong>Performanca</strong> krahason të gjitha fushatat tuaja gjatë një periudhe që zgjidhni."
+      "<strong>Ridërgo…</strong> e dërgon sërish fushatën te personat që u bashkuan me listën që atëherë, ose te ata që nuk e hapën. <strong>Buletini</strong> › <strong>Performanca</strong> krahason të gjitha fushatat tuaja gjatë një periudhe që zgjidhni.",
+      "Zgjeroni rreshtin e marrësit për të parë hollësitë e dorëzimit ose për të hapur kartelën e kontaktit.",
+      "Hapni një fushatë të planifikuar për të kontrolluar marrësit dhe për t’i dërguar vetes një email prove. Nga raporti fillestar, hapni një ridërgim për të parë se kush do të vazhdojë komunikimin."
     ],
     "figure": {
       "alt": "Raporti i një fushate të dërguar, me pllaka për hapjet, klikimet, çregjistrimet dhe bounce-et, dhe një grafik i 24 orëve të para.",
@@ -172,7 +181,8 @@
       "Te <strong>Shto në faqen tënde</strong>, shtypni <strong>Kopjo kodin</strong> dhe ngjiteni në faqen tuaj të internetit, ose ndani <strong>Lidhjen e formularit</strong> që pret Nessie."
     ],
     "after": [
-      "Çdo regjistrim konfirmohet me email para se të numërohet, kështu që askush nuk shtohet nga dikush tjetër që shkruan adresën e tij. Skeda <strong>Regjistrimet</strong> shfaq çdo regjistrim, shënon ato të përkohshme ose të dyshimta, dhe mund ta dërgojë sërish konfirmimin."
+      "Çdo regjistrim konfirmohet me email para se të numërohet, kështu që askush nuk shtohet nga dikush tjetër që shkruan adresën e tij. Skeda <strong>Regjistrimet</strong> shfaq çdo regjistrim, shënon ato të përkohshme ose të dyshimta, dhe mund ta dërgojë sërish konfirmimin.",
+      "Zgjeroni një regjistrim të bllokuar për të parë arsyen."
     ]
   },
   "subscriberAlerts": {

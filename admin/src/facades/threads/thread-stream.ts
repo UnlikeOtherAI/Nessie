@@ -15,7 +15,7 @@ import {
   classifySseResponse, reportStreamFrameFault, runStreamConnectionLoop, type StreamAttemptOutcome,
 } from './stream-retry'
 import {
-  appendThinkingEntry, compareChunkIds, reconcileThreadThinking,
+  appendThinkingEntry, compareChunkIds, reconcileThreadThinking, startPendingRun,
     type PendingStreamMessage, type ThinkingEntry, type ThinkingEntryKind,
   type ThreadThinking,
 } from './thinking'
@@ -36,6 +36,7 @@ type StreamEventData = {
   // fetch and the live stream can overlap without duplicating a chunk.
   chunkId?: string
   content?: string
+  replyStartedAt?: string
   createdAt?: string
   // The finished reply on `stream.done`; the chat message a run read on
   // `stream.thinking.message` (null for a thought steer).
@@ -194,25 +195,14 @@ export const useThreadStream = (threadId?: string): StreamState => {
           if (frame.event.runId === data.runId) bootstrapFrames?.delete(id)
         }
         liveRunStartedAt.set(data.runId, Date.now())
-        setPendingMessages((current) =>
-          current.some((message) => message.runId === data.runId)
-            ? current.map((message) => message.runId === data.runId ? { ...message, cardPreviews: undefined } : message)
-            : [
-                ...current,
-                {
-                  agentId: data.agentId ?? '',
-                  content: '',
-                  // Absent/null anchors the reply at the top level of the
-                  // channel; an id anchors it in that message's thread.
-                  rootMessageId: data.rootMessageId ?? null,
-                  runId: data.runId,
-                  ...(data.steeringRequesterUserId !== undefined
-                    ? { steeringRequesterUserId: data.steeringRequesterUserId }
-                    : {}),
-                  thinking: [],
-                },
-              ],
-        )
+        setPendingMessages((current) => startPendingRun(current, {
+          agentId: data.agentId ?? '',
+          content: '',
+          rootMessageId: data.rootMessageId ?? null,
+          runId: data.runId,
+          steeringRequesterUserId: data.steeringRequesterUserId,
+          thinking: [],
+        }))
         return
       }
 
@@ -246,11 +236,13 @@ export const useThreadStream = (threadId?: string): StreamState => {
       }
 
       if (frame.event === 'stream.delta') {
+        const replyStartedAt = data.replyStartedAt ?? new Date().toISOString()
         setPendingMessages((current) =>
           current.map((message) =>
             message.runId === data.runId
               ? {
                   ...message,
+                  replyStartedAt: message.replyStartedAt ?? replyStartedAt,
                   content: `${message.content}${data.content ?? ''}`,
                 }
               : message,
@@ -266,9 +258,8 @@ export const useThreadStream = (threadId?: string): StreamState => {
         // body into the cache would pin a blank message for an entitled reader
         // and never recover, so refetch through the gated list endpoint — which
         // returns the real content, or the withheld placeholder, per viewer.
-        if (data.messageId && data.restricted) {
-          void queryClient.invalidateQueries({ queryKey: threadKeys.messages(threadId) })
-        } else if (data.messageId && data.content !== undefined) {
+        // The unconditional refresh below covers both cases.
+        if (data.messageId && !data.restricted && data.content !== undefined) {
           const historyKey = data.rootMessageId
             ? threadKeys.repliesOf(threadId, data.rootMessageId)
             : threadKeys.messages(threadId)

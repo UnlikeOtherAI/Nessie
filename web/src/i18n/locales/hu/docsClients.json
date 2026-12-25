@@ -51,7 +51,7 @@
   "teamFinance": {
     "title": "Csapatpénzügyek kezelése",
     "text": [
-      "Válassza ki a csapatot, majd nyissa meg a főnavigáció <strong>Pénzügyek</strong> menüpontját. Minden csapatnak saját nyilvántartásai vannak. A csapaton belüli hozzáférése határozza meg, mit láthat és módosíthat.",
+      "Válassza ki a csapatot, majd nyissa meg a főnavigáció <strong>Pénzügyek</strong> menüpontját. Minden csapatnak saját nyilvántartásai vannak. A csapaton belüli hozzáférése határozza meg, mit láthat és módosíthat. Telefonon a lapsávról vagy az Ügyfelek közül nyissa meg a Pénzügyek részt. Cégváltáshoz válassza az Áttekintés lehetőséget.",
       "A pénzügyi beállításoknál nyissa meg a Hozzáférés lapot. A felhatalmazott csapatadminisztrátor a pénztárkönyvhöz olvasói vagy könyvelői szerepkört rendelhet egy csapattaghoz.",
       "A kereséshez vagy a találatok szűkítéséhez nyissa meg a lista címe melletti szűrőket. Az ikonon látható szám az aktív szűrők számát jelzi.",
       "A naptár megnyitásához koppintson vagy kattintson a dátummezőre. Dátumhoz válasszon napot, a hónapmezőben pedig hónapot.",
@@ -84,6 +84,7 @@
     "title": "Számlák áttekintése és tranzakciók javítása",
     "steps": [
       "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Számlák</strong> menüpontot, majd válassza a <strong>Számla hozzáadása</strong> lehetőséget. Adja meg a nevét, pénznemét, nyitónapját és nyitóegyenlegét. Új tételekhez aktív számlát használjon.",
+      "Telefonon nyissa meg a szűrőket az időszak módosításához vagy a keresés törléséhez. A pénzügyi áttekintésben a vállalkozások listáján válthat másik vállalkozásra.",
       "Nyisson meg egy számlát a tranzakcióinak áttekintéséhez. Az <strong>Eddig</strong> mezőben beállíthatja, hogy az egyenleg az adott könyvelési dátumig látszódjon. A <strong>Számla kezelése</strong> lehetőséggel átnevezheti, archiválhatja vagy visszaaktiválhatja a számlát. Archiválás előtt fejezze be a hátralévő ütemezéseket. A számla megtartja az előzményeit és az egyenlegét.",
       "A számláról vagy a <strong>Tranzakciók</strong> menüpontból nyissa meg a javítandó tételt. Először távolítsa el a banki kivonat párosítását, és átutalás esetén ellenőrizze mindkét számlát. Válassza a <strong>Tranzakció stornózása</strong> vagy az <strong>Átutalás stornózása</strong> lehetőséget, majd adja meg a dátumot és az okot. Az átutalás stornózása mindkét tételt ellensúlyozó könyvelési tétel. Ha a tranzakció bizonylatból származik, a javításhoz nyissa meg a bizonylatot.",
       "A csatlakoztatott programok kérelmeit a <strong>Pénztárkönyvi jóváhagyások</strong> részen ellenőrizze.",
@@ -102,7 +103,7 @@
     "title": "Kiadási bizonylat rögzítése és könyvelése",
     "steps": [
       "Szűrje a bizonylatokat állapot szerint. A tranzakciók listájának frissítéséhez alkalmazza a dátumtartományt.",
-      "A Pénzügyekben nyissa meg a saját bérek és kiadások oldalát. Adjon hozzá nyugtát, jelölje meg, ki fizetett, és küldje el a könyvelésnek. Itt követheti az állapotát. A könyvelő az ellenőrzésre váró nyugtát elfogadhatja vagy indoklással visszaküldheti. Kiadott bérjegyzék letöltéséhez nyissa meg a bérjegyzékeket, és igazolja személyazonosságát. A bizonylatok nézetében láthatja, hány munkavállalói bizonylat vár ellenőrzésre. Az elfogadott bizonylatot megnyithatja a pénztárkönyvben. A visszaküldött bizonylat újbóli beküldése után Ön és a könyvelő a bizonylat adatlapján a <strong>Korábbi beküldések</strong> alatt láthatják a korábbi adatokat és a visszaküldés okát. Az eredeti fájl csatolva marad.",
+      "A Pénzügyekben nyissa meg a saját bérek és kiadások oldalát. Adjon hozzá nyugtát, jelölje meg, ki fizetett, és küldje el a könyvelésnek. Itt követheti az állapotát. A könyvelő az ellenőrzésre váró nyugtát elfogadhatja vagy indoklással visszaküldheti. Kiadott bérjegyzék letöltéséhez nyissa meg a bérjegyzékeket, és igazolja személyazonosságát. A bizonylatok nézetében láthatja, hány munkavállalói bizonylat vár ellenőrzésre. Az elfogadott bizonylatot megnyithatja a pénztárkönyvben. A visszaküldött bizonylat újbóli beküldése után Ön és a könyvelő a bizonylat adatlapján a <strong>Korábbi beküldések</strong> alatt láthatják a korábbi adatokat és a visszaküldés okát. Az eredeti fájl csatolva marad. Ha iOS-en vagy Androidon nem biztos benne, hogy sikerült elküldeni a nyugtát, újraküldés előtt ellenőrizze az állapotát.",
       "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Bizonylatok</strong> menüpontot. Szükség esetén adja hozzá a szállítót, majd válassza a <strong>Bizonylat hozzáadása</strong> lehetőséget, és csatolja az eredeti XML, PDF, JPEG vagy PNG fájlt, legfeljebb 10 MiB méretben. Adja meg a bizonylaton szereplő összeget és pénznemet. A nyugta hozzáadásakor is kérhet javaslatot. A nyugtát telefonnal is lefényképezheti. Mentés előtt ellenőrizze az előnézetben, hogy olvasható-e a dátum és a végösszeg. Kérheti a kereskedő, a dátum, a pénznem, a végösszeg és a feltüntetett áfa beolvasását. Mentés előtt ellenőrizze az értékeket, és pótolja a hiányzó adatokat.",
       "Nyissa meg a mentett bizonylatot, és válassza a <strong>Kiadás rögzítése</strong> lehetőséget. Válasszon egy aktív számlát, amelynek pénzneme megegyezik a bizonylat pénznemével, majd adja meg a tényleges fizetés dátumát. Az eredeti fájl a bizonylatról tölthető le.",
       "Egy könyvelt bizonylat javításához először távolítsa el a tranzakcióhoz tartozó banki kivonat-párosítást. Nyissa meg a bizonylatot, válassza a <strong>Bizonylat érvénytelenítése</strong> lehetőséget, majd adjon meg okot és a javítás dátumát. Az eredeti bejegyzés és a javítás is megmarad a <strong>Bizonylat előzmények</strong> között.",
@@ -214,7 +215,7 @@
       "A Pénzügyekben nyissa meg a kiállított jóváíró számlát. Rendeljen hozzá elérhető jóváírást egy számlához, vagy rögzítse a már teljesített visszatérítést."
     ],
     "after": [
-      "Az <strong>Admin › Finance settings › Business entities</strong> menüpontban válassza a <strong>Invoice settings</strong> lehetőséget bármely vállalkozásnál (vagy váltson céget az <strong>Issuer and numbering</strong> nézetben). A csapat minden üzleti egysége külön kezeli saját címeit, jogszabályi közléseit, a 27 EU-tagállam és az Egyesült Királyság 2026-os szabályait, PNG vagy JPEG logóját, sablonját, kiemelőszínét, banki adatait, sorszámtartományait, piszkozatait és kiállított számláit. Mentés előtt az <strong>Appearance &amp; logo</strong> fülön a <strong>Download sample PDF</strong> gombbal ellenőrizheti az elrendezést.",
+      "Az <strong>Admin › Finance settings › Business entities</strong> menüpontban válassza a <strong>Invoice settings</strong> lehetőséget bármely vállalkozásnál (vagy váltson céget az <strong>Issuer and numbering</strong> nézetben). A csapat minden üzleti egysége külön kezeli saját címeit, jogszabályi közléseit, a 27 EU-tagállam és az Egyesült Királyság 2026-os szabályait, PNG vagy JPEG logóját, sablonját, kiemelőszínét, banki adatait, sorszámtartományait, piszkozatait és kiállított számláit. Mentés előtt az <strong>Appearance &amp; logo</strong> fülön a <strong>Download sample PDF</strong> gombbal ellenőrizheti az elrendezést. Egy csatlakoztatott program is olvashat, menthet és törölhet piszkozatokat bármelyik vállalkozásnál, ha megadja a vállalkozást.",
       "A rögzített PDF e-mailben történő elküldéséhez a számozott előkészítésből válassza a <strong>PDF e-mailben küldése</strong> lehetőséget a dokumentum kibocsátásának dátumán (UTC). Válasszon egy csapattal megosztott Mail postafiókot, majd ellenőrizze a mentett címzettet, a PDF-et és az üzenetet. Válassza az <strong>E-mail áttekintése</strong> lehetőséget, majd az <strong>E-mail küldése</strong> lehetőséget. Ha a kimenetel nem egyértelmű, válassza a <strong>Küldési állapot ellenőrzése</strong> lehetőséget. A levelezőszerver általi elfogadás rögzíti az átvitel bizonyítékát. Térjen vissza az előkészítéshez a kibocsátás megerősítéséhez."
     ]
   },
@@ -246,9 +247,10 @@
   "where": {
     "title": "Hol találja",
     "items": [
-      "Számítógépen a <strong>Clients</strong> megnyitásakor a <strong>Dashboard</strong> jelenik meg. iPhone-on koppintson a <strong>Clients</strong> lehetőségre a lapsávban vagy a <strong>More</strong> menüben, majd válasszon egy oldalt. Ha Androidon nem kapott visszaigazolást a válaszról, nyissa meg újra a beszélgetést, és az újraküldés előtt ellenőrizze a kézbesítést.",
-      "Androidon a Nessie automatikusan megújítja a munkamenetedet. Ha megjelenik az újrapróbálkozás lehetősége, koppints rá az oldal újratöltéséhez. Ha nem kapsz visszaigazolást a megbeszélés létrehozásáról, nézd meg a naptáradat, mielőtt újra elküldöd a meghívókat.",
-      "Nyissa meg a <strong>Calendars</strong> részt közvetlenül az <strong>Outbox</strong> felett. A rész alapból össze van csukva, és ezen az eszközön megjegyzi a választását. Androidon a kiválasztott naptár vagy fiók neve az összes naptár megjelenítésére szolgáló gomb felett látható.",
+      "Számítógépen a <strong>Clients</strong> megnyitásakor a <strong>Dashboard</strong> jelenik meg. A telefonos alkalmazásokban koppintson a(z) <strong>Clients</strong> elemre a lapsávon vagy a(z) <strong>More</strong> alatt, majd válasszon oldalt a menüből.",
+      "Ha nem kapsz visszaigazolást a megbeszélés létrehozásáról, nézd meg a naptáradat, mielőtt újra elküldöd a meghívókat.",
+      "Nyissa meg a <strong>Calendars</strong> részt közvetlenül az <strong>Outbox</strong> felett. A rész alapból össze van csukva, és ezen az eszközön megjegyzi a választását. A megosztott naptár megjeleníti a résztvevőket.",
+      "A telefonos alkalmazásokban koppints a postafiók melletti három pontra az ügyfelek menüjében a beállításai megnyitásához. A naptár alatti lista elmagyarázza, melyik szín mit jelent.",
       "A Clients menüben a <strong>Postafiók</strong> alatt az <strong>Összes</strong>, a <strong>Saját</strong> és a <strong>Hozzárendelés nélküli</strong> lehetőség van; utána a <strong>Fiókok</strong> alatt csatornánként egy sor, az <strong>Életciklus</strong> alatt pedig szakaszonként egy. A személyes csatornák <strong>Csak Ön</strong> jelzéssel vannak megjelölve, a <strong>Postafiók</strong> melletti + gombbal pedig megnyílik a <strong>Csatorna hozzáadása</strong>.",
       "A <strong>Feladatok</strong>, a menü tetején, a csapat által elvégzendő utánkövetéseket sorolja fel.",
       "A teljes csapat beállításai az <strong>Admin</strong> › <strong>Clients</strong> alatt vannak: <strong>Csatornák</strong>, <strong>Mentett válaszok</strong> és <strong>Nyelvek és fordítás</strong>."
@@ -259,13 +261,12 @@
     "text": [
       "A Kimenő üzenetek Életciklus részében válaszd a „Még nincs elküldve” lehetőséget az ellenőrzésre váró, ütemezett vagy az ügynöknek visszaküldött üzenetek megtekintéséhez.",
       "Az Ügyfelek területen nyissa meg az életciklust a kimenő vagy a beérkező üzenetek között. Csak az üzenetet tartalmazó szakaszok láthatók. Az első visszaigazolt küldés után az üzenet hideg kapcsolatként a kimenő üzenetek között marad. Az ügyfél válasza az egész beszélgetést áthelyezi a beérkező üzenetek közé. Ott előkészítheti a következő üzenetet, amelyet az aktuális szakaszban a kimenő üzenetek között ellenőrizhet.",
-      "A korábbi változatokat a piszkozat vagy az elküldött üzenet alatti verzióelőzményekben találja. Ha az ügynök átírta az üzenetet, itt látható a kért módosításokról szóló legutóbbi megjegyzés is. A csapatadminisztrátorok az Adminisztráció › Ügyfelek › Ügyféladatok › Értékesítési életciklus alatt szerkesztik a szakaszokat és az útmutatásokat. Jev ezek alapján sorolja be a kapcsolatokat."
+      "A korábbi változatokat a piszkozat vagy az elküldött üzenet alatti verzióelőzményekben találja. Ha az ügynök átírta az üzenetet, itt látható a kért módosításokról szóló legutóbbi megjegyzés is. A csapatadminisztrátorok az Adminisztráció › Ügyfelek › Ügyféladatok › Értékesítési életciklus alatt szerkesztik a szakaszokat és az útmutatásokat. Jev ezek alapján sorolja be a kapcsolatokat. Ha saját maga szeretne kijavítani egy szakaszt, nyissa meg a beszélgetésből az ügyfél adatait, és válasszon másikat az Értékesítési életciklus alatt."
     ]
   },
   "before": {
     "title": "Mielőtt elkezdi",
     "items": [
-      "Először, amikor megnyitja a Clients-et, a <strong>Próbálja ki a Clients-et ingyen egy hónapig</strong> gombot ajánlja. Csomag kiválasztásáig semmi nem terhelődik.",
       "A beszélgetések akkor érkeznek, ha a csatorna már csatlakoztatva van. Bárki a csapatban csatlakoztathat egyet, magának vagy a csapatnak; lásd: <channels>Ügyfélcsatornák</channels>."
     ]
   },
@@ -288,7 +289,8 @@
     ],
     "after": [
       "Olyan üzenet, amely nem igényel választ, például egy köszönet, a menüjéből megjelölhető a <strong>Nincs szükség válaszra</strong> jelöléssel, így a beszélgetés nem számít többé várakozónak.",
-      "Az első üzenet, amelyet a <strong>Kimenő üzenetek</strong> menüből küldtek el, a <strong>Kimenő üzenetek</strong> › <strong>Elküldve</strong> alatt vár; amint az ügyfél válaszol, a beszélgetés megjelenik a <strong>Postafiók</strong> menüben."
+      "Az első üzenet, amelyet a <strong>Kimenő üzenetek</strong> menüből küldtek el, a <strong>Kimenő üzenetek</strong> › <strong>Elküldve</strong> alatt vár; amint az ügyfél válaszol, a beszélgetés megjelenik a <strong>Postafiók</strong> menüben.",
+      "Ha te kezeled a beszélgetést, az üzenet menüjéből újra megpróbálhatod betölteni a mellékletet."
     ],
     "figure": {
       "alt": "Egy Facebook-beszélgetés a Clients postafiókban az Átvétel után, az üzenetek felett az Automatikus válaszok folytatása gombbal, alatta a válaszmezővel.",
@@ -346,14 +348,14 @@
     "title": "E-mail írása",
     "text": [
       "A <strong>Beszúrás</strong> gomb elérhető a <strong>Clients</strong> › <strong>Új e-mail</strong> menüpontban, a <strong>Kimenő üzenetek</strong> piszkozataiban, a <strong>Piszkozat MI-vel</strong> gombbal megnyitott e-mailekben, illetve a <strong>Beérkezett</strong>ben, ha csatlakoztatott postafiókból ír.",
-      "Androidon a levelezésben nyisd meg a keresési szűrőket, ha feladó, címzett, tárgy vagy dátum szerint keresel üzeneteket. A teljes tárgyat megadhatod szóközökkel együtt.",
+      "A telefonos alkalmazásokban a Levelezés keresési szűrőivel feladó, címzett, tárgy vagy dátum szerint kereshet üzeneteket. A teljes tárgyat megadhatod szóközökkel együtt.",
       "Húzd el az e-mailt a listában, ha olvasottként vagy olvasatlanként szeretnéd megjelölni, archiválnád, vagy további műveleteket néznél meg.",
-      "Androidon több oldalról is kijelölhetsz beszélgetéseket, majd egyszerre végezhetsz műveletet rajtuk. Ha nem férsz hozzá egy postaládához, a Levelezésből nyisd meg a beállításait. Ha a művelet csak részben sikerült, csak a kijelölve maradt beszélgetéseknél próbáld újra.",
-      "Androidon jelöljön ki szöveget egy formázott e-mailben, majd koppintson egy formázógombra. A mellékletre koppintva megtekintheti a PDF, a kép vagy az Office-dokumentum szövegének előnézetét. Széles képernyős táblagépen az üzenet a lista mellett nyílik meg.",
+      "A telefonos alkalmazásokban több szálat is kijelölhet, és egy műveletet választhat mindhez. Ha nem férsz hozzá egy postaládához, a Levelezésből nyisd meg a beállításait. Ha a művelet csak részben sikerült, csak a kijelölve maradt beszélgetéseknél próbáld újra. A levelező a piszkozat újbóli megnyitása előtt ellenőrzi a forrást. Ha ez nem sikerül, próbálja újra.",
+      "A mellékletre koppintva megtekintheti a PDF, a kép vagy az Office-dokumentum szövegének előnézetét. Széles képernyős táblagépen az üzenet a lista mellett nyílik meg.",
       "A levélváltásban a Továbbiak menüben megoszthatsz egy hivatkozást egy csatornán, kérdezhetsz egy ügynöktől vagy létrehozhatsz egy projektjegyet. A megfelelő mellékletet a Pénzügynek is elküldheted. Ellenőrizd, ki láthatja a privát postaládádból kimásolt tartalmat."
     ],
     "steps": [
-      "Írja meg az üzenetet. Az eszköztár félkövér és dőlt betűt, címsorokat, listákat, idézeteket és hivatkozásokat ad hozzá.",
+      "Írja meg az üzenetet. Az eszköztár félkövér és dőlt betűt, címsorokat, listákat, idézeteket és hivatkozásokat ad hozzá. A telefonos alkalmazásokban koppintson az <strong>Egyszerű szöveg</strong> lehetőségre, ha formázás nélkül, pontosan a beírt formában szeretné elküldeni az e-mailt.",
       "Képhez válassza a <strong>Beszúrás</strong> › <strong>Kép</strong> menüpontot, majd a <strong>Ez a számítógép</strong> vagy a <strong>Dokumentumok</strong> lehetőséget. Jelölje ki a beszúrt képet, ha használni szeretné a <strong>Hivatkozás hozzáadása</strong> vagy a <strong>Kép leírása</strong> funkciót.",
       "Videóhoz válassza a <strong>Beszúrás</strong> › <strong>Videó</strong> menüpontot, majd a <strong>Link beillesztése</strong> vagy a <strong>Dokumentumok</strong> lehetőséget. Ha a Nessie nem tud képkockát készíteni, válasszon egy képet. A címzett a képen lévő lejátszás gombra kattintva nyitja meg a videót.",
       "Dokumentumhoz válassza a <strong>Beszúrás</strong> › <strong>Dokumentum</strong> menüpontot, és válassza ki a <strong>Dokumentumok</strong>ból. Az e-mailben a címzett által megnyitható kártya jelenik meg.",
@@ -364,7 +366,12 @@
       "A szervezet tulajdonosa vagy adminisztrátora az <strong>Admin</strong> › <strong>E-mail-címek</strong> › <strong>E-mail-aláírások</strong> menüpontban állítja be az aláírás láblécét. Kezdje egy sablonból, vagy használja a <strong>Dizájn módosítása</strong> lehetőséget, majd válasszon elrendezést, logót, kiemelő színt, elválasztót, linkelt bannert és apró betűs szöveget. Az aláírás adatai között jelöljön ki egy képet, ha használni szeretné a <strong>Hivatkozás hozzáadása</strong> vagy a <strong>Kép leírása</strong> funkciót. Kapcsolja be a <strong>Használat minden e-mail-címen</strong> lehetőséget, hogy ez legyen a céges alapértelmezés. Minden cím saját döntést hozhat a <strong>Céges aláírás használata</strong> alatt.",
       "Lehetőleg 100 KB-nál kisebb képeket használj az aláírásban. Képenként legfeljebb 500 KB tölthető fel.",
       "Töltse ki saját aláírási adatait a <strong>Beállításai</strong> › <strong>Profil</strong> menüpontban.",
-      "A szervezet adminisztrátorai mindenki számára, a csapatadminisztrátorok a saját csapatuknak adhatnak hozzá aláírásokat. A csapatban használt aláírást a profiljában vagy levélíráskor választhatja ki."
+      "A szervezet adminisztrátorai mindenki számára, a csapatadminisztrátorok a saját csapatuknak adhatnak hozzá aláírásokat. A csapatban használt aláírást a profiljában vagy levélíráskor választhatja ki.",
+      "Ha a kézbesítésről nincs visszaigazolás, újabb levél írása előtt nézd meg az elküldött leveleket a levelezőszolgáltatódnál.",
+      "Ha a piszkozat nem szerkeszthető biztonságosan, vagy a módosítás nincs megerősítve, új levél írása előtt ellenőrizd a Gmailben.",
+      "Az ügynök által javasolt e-mailben válaszd a Szerkesztés lehetőséget. Küldés előtt ellenőrizd a címzetteket és az aláírást.",
+      "Koppints az e-mailben vagy az idézett szövegben lévő hivatkozásra vagy telefonszámra a megnyitásához.",
+      "Ha számlát küld a pénzügynek, válassza a megfelelő melléklet melletti műveletet, és ellenőrizze a fájl nevét."
     ]
   },
   "translate": {

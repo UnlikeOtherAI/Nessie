@@ -797,25 +797,6 @@
     "within": "Antworten innerhalb von {{count}} Minuten"
   },
   "setup": {
-    "intro": {
-      "title": "Kunden",
-      "lead": "Jede Kundenunterhaltung an einem Ort, beantwortet von Ihrem Team oder Ihren Agenten.",
-      "inbox": {
-        "title": "Ein Posteingang",
-        "body": "Nachrichten aus E-Mail, Facebook, Instagram, SMS und WhatsApp kommen zusammen an, jede mit dem ganzen Verlauf der schreibenden Person."
-      },
-      "agents": {
-        "title": "Agenten, die antworten",
-        "body": "Agenten nutzen die Dokumente und gespeicherten Antworten Ihres Teams, um auf Anfrage zu helfen oder Antworten vorzubereiten. E-Mails warten immer darauf, dass eine Person auf Senden klickt. Auf anderen Kanälen können Sie automatische Antworten erlauben."
-      },
-      "records": {
-        "title": "Mit wem Sie sprechen",
-        "body": "Kontakte, Unternehmen und Pipeline-Phasen, in DeepCRM gespeichert und automatisch mit Ihrem Team verknüpft."
-      },
-      "trial": "Kunden einen Monat kostenlos testen",
-      "back": "Zurück",
-      "trialNote": "Der erste Monat ist kostenlos. Es wird nichts berechnet, bis Sie einen Plan wählen."
-    },
     "guide": {
       "lead": "Verbinden Sie einen Kanal und legen Sie fest, wer antwortet.",
       "channel": {

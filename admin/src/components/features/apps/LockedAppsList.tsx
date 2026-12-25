@@ -76,7 +76,7 @@ const LockedAppRow = ({ app, nameOf, onUnlock, pending }: LockedAppRowProps) => 
  * organisation's own. Members can no longer connect these themselves;
  * accounts already connected keep working until somebody removes them.
  */
-export const LockedAppsList = () => {
+export const useAppLocks = () => {
   const locked = useLockedApps()
   const setLocked = useSetAppLocked()
   const nameOf = useLockerName()
@@ -90,6 +90,11 @@ export const LockedAppsList = () => {
     )
   }
 
+  return { locked, setLocked, nameOf, error, unlock }
+}
+
+export const LockedAppsList = () => {
+  const { locked, setLocked, nameOf, error, unlock } = useAppLocks()
   return (
     <Section
       description={appText('locks.list.description')}

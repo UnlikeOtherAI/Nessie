@@ -8,30 +8,10 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { createMockApi, EARLY_STEER, EARLY_THOUGHT_STEER, ids } from './mock-api.mjs'
 
 /**
- * Steering a working run, on screen (docs/standards/tech-and-run-budgets.md →
- * "A message reaches a working run"). A fixture suite: the real feed, bubble,
- * reply panel, thought-process dialog and composers over the real API client,
- * with `mock-api.mjs` answering `/api/**` and the runs driven the way the
- * thread stream drives them. It proves presentation; the worker and route
- * suites prove consumption. At 1280 px and at 390 px under a finger it pins:
- *
- * - the three composer shapes — "reads this at its next step" in a one-on-one
- *   room's main chat and in the viewer's run's thread, the slim "is answering
- *   in a thread · Open thread" row over a plain "Message" in a one-on-one
- *   room, the plain room placeholder in a shared room's main chat — and the
- *   thought composer's own, "Message Maxis" with its one line;
- * - a thought steer: its waiting row at the dialog's foot, then the person's
- *   row where the run read it, and nothing in the feed;
- * - a chat steer: its feed row, the line under it until 👀 lands, the bubble
- *   under it, and its row in the dialog whose jump finds it in the feed;
- * - a steer the run ended before reading: a row that says it was not read and
- *   offers nothing, still there after a reload, reopened from the pause notice
- *   the run left;
- * - a finished run reopened from its reply: the people's rows where it read
- *   them, the steer it never read, no composer — and the doorway only on what
- *   a run posted;
- * - a record the viewer may not read, which says so and nothing else;
- * - the bubble carrying Pause and Stop and nothing else.
+ * The real chat UI and API client with simulated responses and stream events.
+ * Check the live and saved answer against two follow-ups, the reply panel,
+ * private steers and run controls at 1280 px and 390 px. The worker and route
+ * suites check what each run reads (docs/standards/working-run-messages.md).
  */
 
 const screenshots = process.env.NESSIE_THOUGHT_STEERING_SCREENS
@@ -221,6 +201,8 @@ const oneOnOne = async (browser, options, width) => {
   assert.equal(api.state.messagePosts.length, 1)
   const posted = api.messages().find((entry) => entry.content === chat)
   const chatRow = row(posted.id)
+  assert.equal(await bubble.count(), 1)
+  assert.ok(await before(page.getByTestId('streaming-message'), chatRow), 'the live answer keeps its place')
   assert.equal(await chatRow.getByTestId('steering-sub-line').textContent(), 'Maxis reads this at its next step')
   assert.ok(await before(chatRow, bubble), 'the bubble stays under the new message')
   await shot(page, '05-dm-chat-steer', width)
@@ -243,13 +225,30 @@ const oneOnOne = async (browser, options, width) => {
   await dialog.waitFor({ state: 'detached' })
   await page.locator(`article.admin-msg-highlight[data-message-id="${posted.id}"]`).waitFor()
 
-  // Another exchange of the one-on-one room: Maxis reads it once this run ends.
+  const second = 'Show the totals in euros.'
+  await editor.fill(second)
+  await page.keyboard.press('Enter')
+  const secondRow = page.locator('[data-message-feed] article', { hasText: second })
+  await secondRow.waitFor()
+  assert.equal(await bubble.count(), 1)
+  assert.ok(await before(page.getByTestId('streaming-message'), chatRow))
+  assert.ok(await before(chatRow, secondRow))
+  assert.ok(await before(secondRow, bubble))
+
   await row(ids.earlyAsk).getByTestId('reply-summary').click()
   await at(page).panel.waitFor()
   await at(page).panelEditor.waitFor()
   assert.equal(await placeholder(at(page).panelEditor), 'Message Maxis — it will see this after it finishes')
   await shot(page, '08-dm-other-thread', width)
 
+  const answer = api.publishAnswer(ids.runMain, 'September and October total €1,240.')
+  await page.goto(`${ADMIN_URL}/e2e/thought-steering/index.html?case=dm-ended`)
+  await row(answer).waitFor()
+  assert.equal(await row(answer).locator('time').first().getAttribute('datetime'), '2026-10-12T08:54:00.000Z')
+  assert.ok(await before(row(ids.dmAsk), row(answer)) && await before(row(answer), chatRow))
+  assert.ok(await before(chatRow, secondRow))
+  assert.equal(await bubble.count(), 0)
+  await shot(page, '08-dm-completed', width)
   assert.deepEqual(api.state.unexpected, [])
   assert.deepEqual(errors, [])
   await context.close()
@@ -277,8 +276,7 @@ const endedFirst = async (browser, options, width) => {
   assert.equal(api.state.steers[0].id, sent.id)
   await shot(page, '09-dm-paused-row', width)
 
-  // Reloaded, with no run working: the pause notice the run left reopens its
-  // record, which still says why.
+  // The pause notice reopens the record after reload.
   await page.goto(`${ADMIN_URL}/e2e/thought-steering/index.html?case=dm-ended`)
   await page.locator('[data-message-feed]').waitFor()
   const fromNotice = await revealActions(page, width, ids.pauseNotice, 'paused before it produced an answer')

@@ -38,6 +38,7 @@ import {
   isAnnouncementAdministrator,
   isGroupDm,
   resolveDmUserId,
+  roomProjectName,
   setChannelArchived,
   updateChannel,
   UoaRosterIdentityError,
@@ -234,17 +235,18 @@ export const listChannelsForUser = async (
   const personDisplayUserIds = [...new Set([...principalUserIds, ...dmUserIds, ...groupDmUserIds])]
   const uniqueGroupDmAgentIds = [...new Set(groupDmAgentIds)]
 
-  // The threads each room counts come first, so unread and recency read only
-  // those: an agent DM's workspace threads would otherwise be scanned for
-  // totals they never join (`roomCountedThreadSql`, "One place counts").
-  const roomCountedThreadIds = await loadRoomCountedThreadIds(prisma, allThreadIds)
-  const countedThreadIds = allThreadIds.filter((id) => roomCountedThreadIds.has(id))
-
-  // Every other post-list enrichment read depends only on `channels` and the
-  // caller's verified claims, so they share a single round trip.
+  // Only the two message aggregates need to wait for workspace exclusion.
+  // Directory, display and permission reads can start with the channel list.
+  const activity = loadRoomCountedThreadIds(prisma, allThreadIds).then(async (roomCountedThreadIds) => {
+    const ids = allThreadIds.filter(id => roomCountedThreadIds.has(id))
+    const [unreadCountsByThread, lastMessageAtByThread] = await Promise.all([
+      loadUnreadCountsByThread(prisma, ids, userId),
+      loadLastMessageAtByThread(prisma, ids),
+    ])
+    return { roomCountedThreadIds, unreadCountsByThread, lastMessageAtByThread }
+  })
   const [
-    unreadCountsByThread,
-    lastMessageAtByThread,
+    { roomCountedThreadIds, unreadCountsByThread, lastMessageAtByThread },
     organization,
     viewerOrgMember,
     viewerTeamMembers,
@@ -252,8 +254,7 @@ export const listChannelsForUser = async (
     hierarchy,
     groupAgents,
   ] = await Promise.all([
-    loadUnreadCountsByThread(prisma, countedThreadIds, userId),
-    loadLastMessageAtByThread(prisma, countedThreadIds),
+    activity,
     prisma.organization.findUnique({
       where: { id: organizationId }, select: { externalOrgId: true },
     }),
@@ -407,7 +408,7 @@ export const listChannelsForUser = async (
     organizationId: parseOrganizationId(channel.organizationId),
     scope: channel.project?.channelRoot ? 'standalone' : 'project',
     projectId: channel.project ? parseProjectId(channel.project.id) : null,
-    projectName: channel.project?.name ?? null,
+    projectName: roomProjectName(channel, channel.project),
     teamId: parseTeamId(channel.teamId),
     teamName: organization?.externalOrgId ? teamNames.get(channel.team.externalTeamId ?? '') ?? null : channel.team.name,
     defaultThreadId: parseThreadId(defaultThreadIdByChannel.get(channel.id)!),

@@ -51,7 +51,7 @@
   "teamFinance": {
     "title": "Work with team finances",
     "text": [
-      "Select your team and open <strong>Finance</strong> in the main navigation. Each team has its own records. Your access in that team determines what you can see and change.",
+      "Select your team and open <strong>Finance</strong> in the main navigation. Each team has its own records. Your access in that team determines what you can see and change. On your phone, open Finance from the tab bar or from Clients. Choose Overview to switch businesses.",
       "Open Finance settings › Access to check who can assign a cash book role. An authorized team administrator can give a team member reader or bookkeeper access.",
       "Open Filters beside the list title to search or narrow the results. The number on the icon shows how many filters are active.",
       "Tap or click a date field to open the calendar. Choose a day for a date field or a month for a month field.",
@@ -84,6 +84,7 @@
     "title": "Review accounts and correct transactions",
     "steps": [
       "Open <strong>Finance</strong> › <strong>Accounts</strong> and choose <strong>Add account</strong>. Enter its name, currency, opening date and opening balance. Use an active account for new entries.",
+      "On your phone, open Filters to change the date range or clear a search. To switch businesses, open Business entities on the Finance overview.",
       "Open an account to review its transactions. Set <strong>Through</strong> to see its balance as of that booking date. Choose <strong>Manage account</strong> to rename, archive or reactivate it. End its remaining schedules before archiving. The account keeps its history and balance.",
       "From the account or <strong>Transactions</strong>, open the entry you want to correct. Remove any bank statement match first, checking both accounts for a transfer. Choose <strong>Reverse transaction</strong> or <strong>Reverse transfer</strong> and enter the date and reason. A transfer reversal offsets both entries. If the transaction came from a receipt, open the receipt to correct it.",
       "Review requests from connected programs in <strong>Cash book approvals</strong>.",
@@ -102,7 +103,7 @@
     "title": "File and post an expense receipt",
     "steps": [
       "Filter receipts by status. Apply a date range in Transactions to update the list.",
-      "In Finance › My pay and expenses, add a receipt, say who paid and send it to bookkeeping. Check its status here. A bookkeeper opens Receipts › Receipts to check to accept it or return it with a reason. To download an issued payslip, open Payslips and confirm your identity. Receipts shows how many employee receipts await review. After accepting one, choose Open receipt to see the entry in the cash book. After you resend a returned receipt, you and the bookkeeper can open <strong>Previous submissions</strong> on the receipt to see the earlier details and the reason for its return. The original file stays attached.",
+      "In Finance › My pay and expenses, add a receipt, say who paid and send it to bookkeeping. Check its status here. A bookkeeper opens Receipts › Receipts to check to accept it or return it with a reason. To download an issued payslip, open Payslips and confirm your identity. Receipts shows how many employee receipts await review. After accepting one, choose Open receipt to see the entry in the cash book. After you resend a returned receipt, you and the bookkeeper can open <strong>Previous submissions</strong> on the receipt to see the earlier details and the reason for its return. The original file stays attached. On iOS and Android, if you’re unsure whether a receipt was sent, check its status before sending it again.",
       "Open <strong>Finance</strong> › <strong>Receipts</strong>. Add the supplier if needed, then choose <strong>Add receipt</strong> and attach the original XML, PDF, JPEG or PNG, up to 10 MiB. Enter the amount and currency shown on the receipt. You can also request a suggestion when you add the receipt. On a phone, you can also take a receipt photo. Check that the date and total are legible in the preview before saving. Use Read receipt details to fill in the merchant, date, currency, total and any printed VAT. Check or correct each value before saving. If the receipt cannot be read, enter the details yourself.",
       "Open the saved receipt and choose <strong>Record expense</strong>. Select an active account in the receipt’s currency and enter the actual payment date. You can download the original from the receipt.",
       "To correct a posted receipt, remove any bank statement match from its transaction first. Open the receipt, choose <strong>Void receipt</strong> and give a reason and correction date. The original and the correction stay in <strong>Receipt history</strong>.",
@@ -214,7 +215,7 @@
       "In Finance, open the issued credit note. Allocate the available credit to an invoice or record a refund that has already been paid."
     ],
     "after": [
-      "In <strong>Admin › Finance settings › Business entities</strong>, choose <strong>Invoice settings</strong> on any company (or switch companies inside <strong>Issuer and numbering</strong>). Each business entity in the team keeps its own addresses, statutory disclosures, 2026 rules across all 27 EU countries and the UK, PNG or JPEG logo, template, accent color, bank details, numbering series, drafts, and issued invoices. Choose <strong>Download sample PDF</strong> in <strong>Appearance &amp; logo</strong> to check the layout before saving.",
+      "In <strong>Admin › Finance settings › Business entities</strong>, choose <strong>Invoice settings</strong> on any company (or switch companies inside <strong>Issuer and numbering</strong>). Each business entity in the team keeps its own addresses, statutory disclosures, 2026 rules across all 27 EU countries and the UK, PNG or JPEG logo, template, accent color, bank details, numbering series, drafts, and issued invoices. Choose <strong>Download sample PDF</strong> in <strong>Appearance &amp; logo</strong> to check the layout before saving. A connected program can also read, save, and delete drafts in any of these companies when it names the company.",
       "To email the fixed PDF from the numbered preparation, choose <strong>Email the PDF</strong> on the document’s issue date (UTC). Select a Mail mailbox shared with the team and check the saved recipient, PDF, and message. Choose <strong>Review email</strong>, then <strong>Send email</strong>. If the outcome is unclear, choose <strong>Check send status</strong>. Acceptance by the mail server records transmission evidence. Return to the preparation to confirm issuance."
     ]
   },
@@ -246,9 +247,10 @@
   "where": {
     "title": "Where to find it",
     "items": [
-      "On a computer, open <strong>Clients</strong> to see the <strong>Dashboard</strong>. On iPhone, tap <strong>Clients</strong> in the tab bar or under <strong>More</strong>, then choose a page from the menu. If a reply is unconfirmed on Android, reopen the conversation and check delivery before sending it again.",
-      "On Android, Nessie refreshes your sign-in automatically. If you see an option to retry, tap it to reload the page. If you don’t get confirmation that a meeting was created, check your calendar before sending the invitations again.",
-      "Open <strong>Calendars</strong> directly above <strong>Outbox</strong>. The section starts collapsed and remembers your choice on this device. On Android, the selected calendar or account name appears above the button to show all calendars.",
+      "On a computer, open <strong>Clients</strong> to see the <strong>Dashboard</strong>. In the phone apps, tap <strong>Clients</strong> in the tab bar or under <strong>More</strong>, then choose a page from the menu.",
+      "If you don’t get confirmation that a meeting was created, check your calendar before sending the invitations again.",
+      "Open <strong>Calendars</strong> directly above <strong>Outbox</strong>. The section starts collapsed and remembers your choice on this device. A shared calendar shows its attendees.",
+      "In the phone apps, tap the three dots beside a mailbox in the Clients menu to open its settings. Below the calendar, a list explains what each color means.",
       "The Clients menu has <strong>Inbox</strong> with <strong>All</strong>, <strong>Mine</strong> and <strong>Unassigned</strong>, then one row per channel under <strong>Accounts</strong> and one per stage under <strong>Lifecycle</strong>. Your personal channels are marked <strong>Only you</strong>, and the + beside <strong>Inbox</strong> opens <strong>Add channel</strong>.",
       "<strong>Tasks</strong>, at the top of the menu, lists the follow-ups your team has to do.",
       "Settings for the whole team are under <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> and <strong>Languages & translation</strong>."
@@ -259,13 +261,12 @@
     "text": [
       "Under Lifecycle in Outbox, choose Not sent yet to see messages waiting for review, scheduled to send, or back with the agent.",
       "In Clients, open Lifecycle in Outbox or Inbox. Only stages with messages appear. After the first send is accepted, the message stays in Outbox as Contacted · Cold. A customer reply moves the whole thread to Inbox. Prepare a follow-up there to review it in Outbox at the current stage.",
-      "Open Revision history below a draft or sent message to read earlier versions. For a rewritten message, the history also shows the latest note requesting changes. Team admins edit stages and their instructions under Admin › Clients › Customer records › Sales lifecycle. Jev uses those instructions to classify each relationship."
+      "Open Revision history below a draft or sent message to read earlier versions. For a rewritten message, the history also shows the latest note requesting changes. Team admins edit stages and their instructions under Admin › Clients › Customer records › Sales lifecycle. Jev uses those instructions to classify each relationship. To correct a stage yourself, open the customer's details from the conversation and choose another one under Sales lifecycle."
     ]
   },
   "before": {
     "title": "Before you start",
     "items": [
-      "The first time you open Clients, it offers <strong>Try Clients free for a month</strong>. Nothing is charged until you choose a plan.",
       "Conversations arrive once a channel is connected. Anyone in the team can connect one, for themselves or for the team; see <channels>Customer channels</channels>."
     ]
   },
@@ -288,7 +289,8 @@
     ],
     "after": [
       "A message that needs no answer, such as a thank you, can be marked <strong>No reply needed</strong> from its menu, so the conversation stops counting as waiting.",
-      "A first message sent from the <strong>Outbox</strong> waits under <strong>Outbox</strong> › <strong>Sent</strong>; once the customer replies, the conversation appears in the <strong>Inbox</strong>."
+      "A first message sent from the <strong>Outbox</strong> waits under <strong>Outbox</strong> › <strong>Sent</strong>; once the customer replies, the conversation appears in the <strong>Inbox</strong>.",
+      "If an attachment fails to load and you manage the conversation, open the message menu and choose Retry."
     ],
     "figure": {
       "alt": "A Facebook conversation in the Clients inbox after Take over, with Resume auto replies above the messages and the reply box underneath.",
@@ -346,14 +348,14 @@
     "title": "Write an email",
     "text": [
       "Use <strong>Insert</strong> in <strong>Clients</strong> › <strong>New email</strong>, an email draft in the <strong>Outbox</strong>, an email opened with <strong>Draft with AI</strong>, or when composing in <strong>Inbox</strong> from a connected mailbox.",
-      "In Mail on Android, open Search filters to find messages by sender, recipient, subject or date. You can enter the whole subject, including spaces.",
+      "In the phone apps, open the search filters in Mail to find messages by sender, recipient, subject or date. You can enter the whole subject, including spaces.",
       "Swipe an email in the list to mark it as read or unread, archive it, or see more actions.",
-      "On Android, select threads on several pages, then choose one action for all of them. If you lose access to a mailbox, open its settings from Mail. If only some changes succeed, tap Retry to repeat the action on the threads that remain selected.",
-      "On Android, select text in a rich email, then tap a formatting button. Tap an attachment to preview a PDF, an image or the text of an Office document. On a wide tablet, the message opens beside the list.",
+      "In the phone apps, you can select several threads and choose one action for all of them. If you lose access to a mailbox, open its settings from Mail. If only some changes succeed, tap Retry to repeat the action on the threads that remain selected. Mail checks the source before reopening a draft. If the check fails, tap Retry.",
+      "Tap an attachment to preview a PDF, an image or the text of an Office document. On a wide tablet, the message opens beside the list.",
       "In an email thread, open More to share a link in a channel, ask an agent, or create a project ticket. You can also send an eligible attachment to Finance. Check who can see anything you copy from a private mailbox."
     ],
     "steps": [
-      "Write the message. The toolbar adds bold, italics, headings, lists, quotes and links.",
+      "Write the message. The toolbar adds bold, italics, headings, lists, quotes and links. In the phone apps, tap <strong>Plain</strong> to send the email without formatting, exactly as you typed it.",
       "For a picture, choose <strong>Insert</strong> › <strong>Picture</strong>, then <strong>This computer</strong> or <strong>Documents</strong>. Select the inserted picture to use <strong>Add link</strong> or <strong>Describe the picture</strong>.",
       "For a video, choose <strong>Insert</strong> › <strong>Video</strong>, then <strong>Paste a link</strong> or <strong>Documents</strong>. If Nessie cannot get a still, choose a picture. The recipient presses the play button on the picture to open the video.",
       "For a document, choose <strong>Insert</strong> › <strong>Document</strong> and pick it from <strong>Documents</strong>. The email shows a card the recipient can open.",
@@ -364,7 +366,12 @@
       "An organization owner or admin sets up the footer in <strong>Admin</strong> › <strong>Email addresses</strong> › <strong>Email signatures</strong>. Start from a design or use <strong>Change design</strong>, then choose a layout, logo, accent color, divider, linked banner and small print. Select a picture in the signature details to use <strong>Add link</strong> or <strong>Describe the picture</strong>. Turn on <strong>Use on every email address</strong> to make it the company default. Each address can make its own choice under <strong>Use the company signature</strong>.",
       "Use signature pictures under 100 KB where possible. The upload limit is 500 KB per picture.",
       "Fill in your own signature details in <strong>Your settings</strong> › <strong>Profile</strong>.",
-      "Organization admins can add signatures for everyone. Team admins can add signatures for their own team. Choose your signature for the team in your profile or while composing an email."
+      "Organization admins can add signatures for everyone. Team admins can add signatures for their own team. Choose your signature for the team in your profile or while composing an email.",
+      "If delivery is unconfirmed, check Sent with your email provider before writing another message.",
+      "If Nessie can’t safely edit a draft or confirm an update, check the draft in Gmail before starting a new email.",
+      "Choose Edit on an email the agent proposes. Check the recipients and signature before sending.",
+      "Tap a link or phone number in the email or its quoted text to open it.",
+      "To send an invoice to Finance, choose the action beside the attachment and check the file name."
     ]
   },
   "translate": {

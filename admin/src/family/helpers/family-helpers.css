@@ -33,7 +33,7 @@
 .family-helper-card-name {
   margin: 0;
   overflow-wrap: anywhere;
-  font-size: 19px;
+  font-size: calc(19px * var(--family-scale));
   font-weight: 800;
   line-height: 1.25;
 }
@@ -41,7 +41,7 @@
 .family-helper-card-job {
   margin: 2px 0 0;
   color: var(--family-blue-deep);
-  font-size: 14px;
+  font-size: calc(14px * var(--family-scale));
   font-weight: 800;
 }
 
@@ -49,7 +49,7 @@
   flex: 1 1 auto;
   margin: 0;
   color: var(--family-muted);
-  font-size: 14px;
+  font-size: calc(14px * var(--family-scale));
   line-height: 1.45;
   text-wrap: pretty;
 }
@@ -72,14 +72,14 @@
 .family-helper-chip + .family-helper-card-actions { margin-left: auto; }
 
 /* The card's buttons are the family's chunky ones, one size down. */
-.family-helper-card-actions .family-button { min-height: 40px; padding: 0 14px; font-size: 14.5px; }
+.family-helper-card-actions .family-button { min-height: 40px; padding: 0 14px; font-size: calc(14.5px * var(--family-scale)); }
 
 .family-helper-chip {
   padding: 4px 10px;
   border-radius: var(--family-radius-pill);
   background: var(--family-soft);
   color: var(--family-muted);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--family-scale));
   font-weight: 800;
   white-space: nowrap;
 }
@@ -87,13 +87,13 @@
 .family-helper-note {
   margin: 0;
   color: var(--family-muted);
-  font-size: 14px;
+  font-size: calc(14px * var(--family-scale));
   font-weight: 700;
 }
 
 .family-helpers-store { display: flex; flex-direction: column; gap: 14px; }
 
-.family-helpers-status { margin: 8px 4px; color: var(--family-muted); font-size: 15px; }
+.family-helpers-status { margin: 8px 4px; color: var(--family-muted); font-size: calc(15px * var(--family-scale)); }
 
 .family-helpers-error {
   margin: 0 0 12px;
@@ -101,12 +101,12 @@
   border-radius: var(--family-radius-item);
   background: color-mix(in srgb, var(--family-pink) 12%, var(--family-card));
   color: var(--family-ink);
-  font-size: 14.5px;
+  font-size: calc(14.5px * var(--family-scale));
   font-weight: 700;
 }
 
 .family-helper-rename { display: flex; flex-direction: column; gap: 8px; }
-.family-helper-rename-label { font-size: 14px; font-weight: 700; }
+.family-helper-rename-label { font-size: calc(14px * var(--family-scale)); font-weight: 700; }
 
 .family-helper-rename-input {
   min-height: 46px;
@@ -116,7 +116,7 @@
   background: var(--family-card);
   color: var(--family-ink);
   font: inherit;
-  font-size: 16px;
+  font-size: calc(16px * var(--family-scale));
 }
 
 .family-helper-rename-input:focus-visible { border-color: var(--family-blue); outline: none; }
@@ -143,7 +143,7 @@
 
 .family-helper-access-heading {
   margin: 0;
-  font-size: 14px;
+  font-size: calc(14px * var(--family-scale));
   font-weight: 800;
 }
 
@@ -167,14 +167,14 @@
   display: grid;
   gap: 1px;
   min-width: 0;
-  font-size: 14px;
+  font-size: calc(14px * var(--family-scale));
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
 
 .family-helper-access-state {
   color: var(--family-muted);
-  font-size: 13px;
+  font-size: calc(13px * var(--family-scale));
 }
 
 .family-helper-confirm {

@@ -9,7 +9,9 @@ let replies = conversation + "/replies/" + message
 for path in [room, conversation, replies, replies + "?message=" + message, conversation + "?messageId=" + message,
              room + "/files", room + "/info", room + "/info?section=webhooks", room + "/info/members",
              room + "/info/members/add", conversation + "/info", conversation + "/info/members",
-             room + "/search", room + "/tools/conversations", room + "?research=" + thread, room + "?tab=files",
+             room + "/search", room + "/tools/conversations", room + "/tools/browser",
+             room + "/tools/browser?session=team", room + "/tools/browser?handoff=" + message,
+             room + "/tools/browser?take=" + message, room + "?research=" + thread, room + "?tab=files",
              "/threads", "/threads?research=new", "/unread-messages", "/unread-messages?channelId=" + channel,
              "/alerts", "/alerts?unread=true&page=1"] {
   precondition(ChatPath.canOpenFromChannels(path), path)
@@ -17,15 +19,38 @@ for path in [room, conversation, replies, replies + "?message=" + message, conve
 for path in [room + "#review", conversation + "?compose=research",
              replies + "?message=invalid", replies + "?tab=files",
              room + "/threads/invalid", room + "/threads/" + thread + "/unknown", "/channels/new",
-             room + "/tools/browser",
+             room + "/tools/unknown", room + "/tools/browser?session=other",
+             room + "/tools/browser?take=other",
              "/admin/computers?accessChange=" + channel + "#confirmationToken=test", "//elsewhere.example/channels/" + channel] {
   precondition(!ChatPath.canOpenFromChannels(path), path)
 }
 precondition(ChatPath.message(replies + "?message=" + message) == message)
 precondition(ChatPath.message(conversation + "?messageId=" + message) == message)
 precondition(ChatPath.tab(room + "?tab=files") == "files")
+// A conversation offers its tickets; its info pages and a reply thread do not.
+precondition(ChatPath.tab(room + "?tab=tickets") == "tickets")
+precondition(ChatPath.canOpenFromChannels(room + "?tab=tickets"))
+precondition(ChatPath.canOpenFromChannels(conversation + "?tab=tickets"))
+precondition(!ChatPath.canOpenFromChannels(room + "/info?tab=tickets"))
+precondition(!ChatPath.canOpenFromChannels(replies + "?tab=tickets"))
 precondition(ChatPath.infoSection(room + "/info?section=webhooks") == "webhooks")
 precondition(ChatPath.research(room + "?research=" + thread) == thread)
+// A push names the call to answer in a room, never in a reply thread, and only by its id.
+let incoming = "C6B6E1D2-8888-4A9E-9B1B-2C3D4E5F6071"
+precondition(ChatPath.canOpenFromChannels(room + "?incomingCall=" + incoming))
+precondition(ChatPath.canOpenFromChannels(conversation + "?incomingCall=" + incoming))
+precondition(!ChatPath.canOpenFromChannels(replies + "?incomingCall=" + incoming))
+precondition(!ChatPath.canOpenFromChannels(room + "?incomingCall=not-a-call"))
+let both = conversation + "?message=" + message + "&incomingCall=" + incoming
+precondition(ChatPath.canOpenFromChannels(both))
+precondition(ChatPath.incomingCall(both) == incoming)
+precondition(ChatPath.incomingCall(room) == nil)
+// A trigger's link connects a repository over the channel itself, never in a reply thread.
+precondition(ChatPath.canOpenFromChannels(room + "?repositorySetup=" + incoming))
+precondition(!ChatPath.canOpenFromChannels(replies + "?repositorySetup=" + incoming))
+precondition(!ChatPath.canOpenFromChannels(room + "?repositorySetup=not-an-agent"))
+precondition(ChatPath.repositorySetup(conversation + "?repositorySetup=" + incoming) == incoming)
+precondition(ChatPath.repositorySetup(room) == nil)
 precondition(ChatPath.channelFilter("/unread-messages?channelId=" + channel) == channel)
 let inboxProjectID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
 let inboxAccountID = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
@@ -48,6 +73,8 @@ for path in [
 }
 
 precondition(ChatPath.inboxRoute("/channels/inbox") == .mailInbox(account: nil, folder: nil, filter: nil))
+precondition(ChatPath.inboxRoute("/mail") == .mailAccounts)
+precondition(ChatPath.canonicalPath(for: .mailAccounts) == "/mail")
 precondition(ChatPath.inboxRoute("/channels/inbox/direct") == .unread(.direct))
 precondition(ChatPath.inboxRoute("/channels/inbox/shared") == .unread(.shared))
 precondition(ChatPath.inboxRoute("/channels/inbox/projects/" + inboxProjectID) == .unread(.project(inboxProjectID)))
@@ -68,8 +95,27 @@ if case .mailCompose(let target)? = ChatPath.inboxRoute("/channels/inbox/mail/co
 } else {
   preconditionFailure("compose mode=reply_all should normalize to replyAll")
 }
-precondition(!ChatPath.canOpenFromChannels("/channels/inbox/unread?channelId=" + inboxChannelID))
-precondition(!ChatPath.canOpenFromChannels("/channels/inbox/mail/gmail/" + inboxAccountID + "/compose?agentCard=" + inboxCardMessageID))
+// One channel's unread messages are a list of their own, not the inbox's triage.
+precondition(ChatPath.channelUnread("/channels/inbox/unread?channelId=" + inboxChannelID) == inboxChannelID)
+precondition(ChatPath.inboxRoute("/channels/inbox/unread?channelId=" + inboxChannelID) == nil)
+let agentCardCompose = "/channels/inbox/mail/gmail/" + inboxAccountID + "/compose"
+if case .mailCompose(let target)? =
+  ChatPath.connectedMailRoute(agentCardCompose + "?agentCard=" + inboxCardMessageID + "&threadId=proof") {
+  precondition(target.agentCardID == inboxCardMessageID && target.threadID == "proof")
+  precondition(
+    ChatPath.canonicalPath(for: .mailCompose(target))
+      == agentCardCompose + "?threadId=proof&agentCard=" + inboxCardMessageID)
+} else {
+  preconditionFailure("Edit on an agent's mail card should open the composer")
+}
+precondition(ChatPath.canOpenFromChannels("/mail/mailbox/" + inboxAccountID + "/compose?agentCard=" + inboxCardMessageID))
+for refused in [agentCardCompose + "?agentCard=card", agentCardCompose + "?agentCard=",
+                agentCardCompose + "?agentCard=" + inboxCardMessageID + "&to=other@example.com",
+                agentCardCompose + "?agentCard=" + inboxCardMessageID + "&agentCard=" + inboxCardMessageID,
+                "/channels/inbox/mail/microsoft/" + inboxAccountID + "/compose?agentCard=" + inboxCardMessageID,
+                "/channels/inbox/mail/gmail/" + inboxAccountID + "?agentCard=" + inboxCardMessageID] {
+  precondition(!ChatPath.canOpenFromChannels(refused))
+}
 
 let canonicalAccount = "/channels/inbox/mail/mailbox/" + inboxAccountID
 let canonicalFolder = canonicalAccount + "?folder=Studio%20reviews"

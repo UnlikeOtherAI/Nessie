@@ -23,7 +23,7 @@
   background: transparent;
   color: var(--family-ink);
   font: inherit;
-  font-size: 16px;
+  font-size: calc(16px * var(--family-scale));
   outline: none;
 }
 
@@ -32,14 +32,14 @@
 .fnote-shelf-title {
   margin: 0;
   color: var(--family-muted);
-  font-size: 13px;
+  font-size: calc(13px * var(--family-scale));
   font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
-.fnote-shelf-who { margin: 2px 0 10px; color: var(--family-muted); font-size: 14px; }
-.fnote-shelf-empty { margin: 0; padding: 14px 16px; border: 1px dashed var(--family-line); border-radius: var(--family-radius-item); color: var(--family-muted); font-size: 15px; }
+.fnote-shelf-who { margin: 2px 0 10px; color: var(--family-muted); font-size: calc(14px * var(--family-scale)); }
+.fnote-shelf-empty { margin: 0; padding: 14px 16px; border: 1px dashed var(--family-line); border-radius: var(--family-radius-item); color: var(--family-muted); font-size: calc(15px * var(--family-scale)); }
 
 .fnote-cards { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 
@@ -60,9 +60,9 @@
 .fnote-card:hover { border-color: var(--family-rule); box-shadow: var(--family-shadow); }
 .fnote-card:focus-visible { outline: 3px solid var(--family-blue); outline-offset: 2px; }
 .fnote-card[aria-current='page'] { border-color: var(--family-blue); background: var(--family-loch); }
-.fnote-card-title { overflow: hidden; font-size: 17px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
-.fnote-card-line { overflow: hidden; color: var(--family-ink); font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
-.fnote-card-when { color: var(--family-muted); font-size: 13px; }
+.fnote-card-title { overflow: hidden; font-size: calc(17px * var(--family-scale)); font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.fnote-card-line { overflow: hidden; color: var(--family-ink); font-size: calc(15px * var(--family-scale)); text-overflow: ellipsis; white-space: nowrap; }
+.fnote-card-when { color: var(--family-muted); font-size: calc(13px * var(--family-scale)); }
 
 /* ── New note: which shelf ── */
 .fnote-new { display: grid; gap: 10px; }
@@ -83,10 +83,10 @@
 .fnote-new-choice:hover:not(:disabled) { border-color: var(--family-blue); background: var(--family-loch); }
 .fnote-new-choice:focus-visible { outline: 3px solid var(--family-blue); outline-offset: 2px; }
 .fnote-new-choice:disabled { cursor: progress; opacity: 0.6; }
-.fnote-new-choice-title { font-size: 18px; font-weight: 800; }
-.fnote-new-choice-who { color: var(--family-muted); font-size: 14px; }
+.fnote-new-choice-title { font-size: calc(18px * var(--family-scale)); font-weight: 800; }
+.fnote-new-choice-who { color: var(--family-muted); font-size: calc(14px * var(--family-scale)); }
 
-.fnote-error { margin: 0; color: var(--danger-text); font-size: 15px; font-weight: 700; }
+.fnote-error { margin: 0; color: var(--danger-text); font-size: calc(15px * var(--family-scale)); font-weight: 700; }
 .fnote-note-error { padding: 0 var(--page-gutter, 24px) 8px; }
 
 /* ── One note ── */
@@ -96,9 +96,9 @@
 
 .fnote-editor { display: flex; min-height: 0; flex: 1 1 auto; flex-direction: column; }
 .fnote-editor .kb-editor-body { max-width: 820px; padding: 8px 24px 48px; }
-.fnote-editor .kb-document-title { color: var(--family-ink); font-family: var(--family-font); font-size: 30px; font-weight: 800; letter-spacing: -0.02em; }
-.fnote-editor .kb-prose { font-family: var(--family-font); font-size: 17px; line-height: 1.65; }
+.fnote-editor .kb-document-title { color: var(--family-ink); font-family: var(--family-font); font-size: calc(30px * var(--family-scale)); font-weight: 800; letter-spacing: -0.02em; }
+.fnote-editor .kb-prose { font-family: var(--family-font); font-size: calc(17px * var(--family-scale)); line-height: 1.65; }
 .fnote-editor .kb-editor-body > .mt-8 { margin-top: 16px; min-height: 18rem; }
 
 .family-frame[data-navigation='single'] .fnote-editor .kb-editor-body { padding: 4px 16px 32px; }
-.family-frame[data-navigation='single'] .fnote-editor .kb-document-title { font-size: 26px; }
+.family-frame[data-navigation='single'] .fnote-editor .kb-document-title { font-size: calc(26px * var(--family-scale)); }

@@ -4,13 +4,15 @@
     "news": {
       "title": "Lajmet dhe shënimet e versioneve të Nessie",
       "text": [
-        "Hap menunë e llogarisë dhe zgjidh <strong>Lajmet</strong>. Nëse ke lajme të palexuara, ato shfaqen të parat. Përndryshe, hapen <strong>Shënimet e versioneve</strong>. Zgjero një version për të parë çfarë ka ndryshuar. Zgjidh <strong>Ngarko më shumë</strong> për të parë versionet më të vjetra."
+        "Hap menunë e llogarisë dhe zgjidh <strong>Lajmet</strong>. Nëse ke lajme të palexuara, ato shfaqen të parat. Përndryshe, hapen <strong>Shënimet e versioneve</strong>. Zgjero një version për të parë çfarë ka ndryshuar. Zgjidh <strong>Ngarko më shumë</strong> për të parë versionet më të vjetra.",
+        "Në iPhone, iPad dhe Android, ndryshimet për pajisjen tuaj shfaqen një herë pas përditësimit të aplikacionit. Përdorni çelësin për të çaktivizuar shfaqjen automatike. Hapni <strong>Lajmet</strong> → <strong>Shënimet e versioneve</strong> për të lexuar shënimet ose për të riaktivizuar shfaqjen."
       ]
     },
     "where": {
       "title": "Ku t’i gjeni",
       "text": [
-        "Hapni menynë e llogarisë → <strong>Cilësimet tuaja</strong>."
+        "Hapni menynë e llogarisë → <strong>Cilësimet tuaja</strong>.",
+        "Në iOS dhe Android, zgjidhni ekipin tuaj para se të hapni <strong>Admin</strong>. Nëse nuk e shihni këtë opsion, kërkojeni te <strong>Më shumë</strong>. Lejet tuaja në atë ekip përcaktojnë cilat cilësime mund të ndryshoni."
       ],
       "items": [
         "<strong>Profili</strong> — si dukeni.",
@@ -24,6 +26,7 @@
       "title": "Ndryshoni pamjen e Nessie",
       "items": [
         "Hapni <strong>Cilësimet tuaja</strong> → <strong>Pamja</strong> → <strong>Ngjyrat</strong> për të zgjedhur një <strong>Temë</strong> për llogarinë tuaj.",
+        "Tema <strong>Classic</strong> ndjek cilësimin e pamjes së telefonit: sfond gri i errët në modalitetin e errët dhe i bardhë në modalitetin e çelët.",
         "Te <strong>Stilet</strong>, zgjidhni <strong>Madhësia e tekstit</strong> ose <strong>Stili i navigimit</strong>. <strong>Klasik</strong> i liston bisedat e agjentit pranë bisedës. <strong>Pema</strong> i liston nën agjentin në menynë e majtë dhe i hap dokumentet si pemë.",
         "Kur aplikacioni e mbështet, ndryshoni <strong>Ikonën e aplikacionit</strong> te <strong>Stilet</strong>.",
         "Për të ndryshuar gjuhën e Nessie, hapni menynë e llogarisë dhe zgjidhni <strong>Gjuha</strong>."

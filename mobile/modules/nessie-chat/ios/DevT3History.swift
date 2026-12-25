@@ -1,0 +1,127 @@
+import SwiftUI
+
+private struct DevHistoryRows: PreferenceKey {
+  static let defaultValue: [String: CGRect] = [:]
+  static func reduce(value: inout [String: CGRect], nextValue: () -> [String: CGRect]) {
+    value.merge(nextValue()) { _, latest in latest }
+  }
+}
+
+extension View {
+  func devHistoryRow(_ id: String) -> some View {
+    background {
+      GeometryReader { row in
+        Color.clear.preference(key: DevHistoryRows.self, value: [id: row.frame(in: .scrollView)])
+      }
+    }.id(id)
+  }
+}
+
+/// Save a real message just before applying the response, after any scrolling
+/// during the request. The earlier button moves or disappears on every page.
+final class DevHistoryAnchor {
+  fileprivate var visible: (id: String, point: UnitPoint)?
+  fileprivate var pending: (id: String, point: UnitPoint)?
+
+  func capture() { pending = visible }
+
+  fileprivate func observe(_ rows: [String: CGRect], viewport: CGFloat, scrollable: Bool) {
+    visible = nil
+    guard scrollable, viewport > 0 else { return }
+    let candidates = rows.filter { $0.value.maxY > 0 && $0.value.minY < viewport }
+    guard let (id, frame) = candidates.min(by: {
+      abs($0.value.midY - viewport / 2) < abs($1.value.midY - viewport / 2)
+    }) else { return }
+    // scrollTo aligns the same fraction of the row and viewport. Solve for
+    // that fraction so the row returns to its precise previous screen offset.
+    let space = viewport - frame.height
+    let fraction = abs(space) < 1 ? 0 : frame.minY / space
+    visible = (id, UnitPoint(x: 0.5, y: fraction))
+  }
+}
+
+/// T3 loads ahead of an upward gesture. Keep samples outside SwiftUI state so a long
+/// transcript doesn't re-render for every point of scrolling.
+private final class DevHistoryMotion {
+  var offset: CGFloat = 0
+  var height: CGFloat = 0
+  var time: TimeInterval = 0
+  var speed: CGFloat = 0
+  var requested = ""
+  var consecutive = 0
+  var tracking = false
+
+  func moved(_ frame: CGRect, viewport: CGFloat) -> Bool {
+    let now = ProcessInfo.processInfo.systemUptime
+    let elapsed = now - time
+    // Rubber-banding a short page back into place isn't a change of direction.
+    let distance = min(max(0, -frame.minY), max(0, frame.height - viewport))
+    let delta = offset - distance
+    let resized = abs(frame.height - height) > 2
+    offset = distance
+    height = frame.height
+    time = now
+    guard tracking, !resized, viewport > 0 else { speed = 0; return false }
+    if delta < -1 { consecutive = 0; tracking = false }
+    guard delta > 1 else { return false }
+    let instant = min(8000, delta / max(0.008, elapsed))
+    speed = elapsed > 0.4 ? 0 : speed * 0.6 + instant * 0.4
+    let base = min(max(700, viewport * 1.25), max(0, height - viewport) * 0.65)
+    return distance <= min(max(2400, viewport * 3), base + speed * 0.6)
+  }
+}
+
+struct DevT3History<Content: View>: View {
+  let cursor: String
+  let anchor: DevHistoryAnchor
+  let enabled: Bool
+  let earlier: () -> Void
+  @ViewBuilder let content: () -> Content
+  @State private var motion = DevHistoryMotion()
+
+  var body: some View {
+    GeometryReader { viewport in
+      ScrollViewReader { proxy in
+        ScrollView {
+          LazyVStack(alignment: .leading, spacing: 12, content: content)
+            .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .scrollView) }) { frame in
+              if motion.moved(frame, viewport: viewport.size.height) { request() }
+            }
+        }
+        .defaultScrollAnchor(.bottom)
+        .onPreferenceChange(DevHistoryRows.self) { rows in
+          anchor.observe(rows, viewport: viewport.size.height, scrollable: motion.height > viewport.size.height)
+        }
+        .onChange(of: cursor) {
+          if let target = anchor.pending {
+            anchor.pending = nil
+            proxy.scrollTo(target.id, anchor: target.point)
+          }
+        }
+      }
+      .simultaneousGesture(DragGesture().onChanged { drag in
+        let delta = drag.velocity.height
+        if delta < -1 { motion.consecutive = 0; motion.tracking = false }
+        if delta > 1 {
+          motion.tracking = true
+          // Short histories can have no scroll range at all.
+          if motion.offset <= 0 { request() }
+        }
+      })
+      .task(id: cursor) {
+        guard (1...3).contains(motion.consecutive), cursor != motion.requested else { return }
+        // Let SwiftUI restore the visible row before deciding whether another page fits.
+        try? await Task.sleep(for: .milliseconds(50))
+        guard !Task.isCancelled, motion.offset <= max(500, viewport.size.height * 0.75) else { return }
+        request(continuing: true)
+      }
+    }
+  }
+
+  private func request(continuing: Bool = false) {
+    guard enabled, !cursor.isEmpty, cursor != motion.requested else { return }
+    motion.requested = cursor
+    motion.consecutive = continuing ? motion.consecutive + 1 : 1
+    earlier()
+  }
+}

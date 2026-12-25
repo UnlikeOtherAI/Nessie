@@ -17,6 +17,7 @@ import {
   listIterations,
   updateIteration,
 } from '../services/iterations.js'
+import { publishBoardChange } from '../realtime/publish-invalidation.js'
 import type { RouteDeps } from './types.js'
 
 export const registerIterationRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
@@ -90,6 +91,7 @@ export const registerIterationRoutes = (app: FastifyInstance, deps: RouteDeps): 
     if (!body) return reply
 
     const iteration = await createIteration(prisma, project, body)
+    publishBoardChange(deps.realtimeHub, actorContext, project.id)
     return reply.code(201).send(createApiResponse(IterationRecordSchema.parse(iteration)))
   })
 
@@ -116,6 +118,7 @@ export const registerIterationRoutes = (app: FastifyInstance, deps: RouteDeps): 
       sendApiError(reply, 404, 'ITERATION_NOT_FOUND', 'Iteration not found')
       return reply
     }
+    publishBoardChange(deps.realtimeHub, actorContext, iteration.projectId)
     return createApiResponse(IterationRecordSchema.parse(result))
   })
 
@@ -132,6 +135,7 @@ export const registerIterationRoutes = (app: FastifyInstance, deps: RouteDeps): 
     if (!(await requireProjectModifier(actorContext, iteration.projectId, reply))) return reply
 
     await deleteIteration(prisma, iteration.projectId, iterationId)
+    publishBoardChange(deps.realtimeHub, actorContext, iteration.projectId)
     return acknowledge()
   })
 }

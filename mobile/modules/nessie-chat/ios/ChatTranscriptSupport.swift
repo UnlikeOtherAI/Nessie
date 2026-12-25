@@ -10,6 +10,21 @@ extension ChatValue {
     return name
   }
 
+  /// The number or address a passive text message came from.
+  var smsSender: String? {
+    guard self["userId"].text.isEmpty, self["agentId"].text.isEmpty,
+      self["metadata"]["personalSmsPassive"].yes else { return nil }
+    let address = self["metadata"]["personalSmsSenderAddress"].text
+    return address.isEmpty ? nil : address
+  }
+
+  /// How often a recurring watch has looked, on the one message it keeps rewriting.
+  var watchNote: String? {
+    let watch = self["metadata"]["watchStatus"]
+    guard watch["runCount"] != .null, let at = chatDate(watch["lastRunAt"].text) else { return nil }
+    return String(format: L("message.checkedLast"), String(watch["runCount"].count), ChatTranscript.clock(at))
+  }
+
   /// A copy of a reply into the channel names the thread it came from.
   var broadcastRoot: String? {
     let root = self["metadata"]["replyBroadcast"]["rootMessageId"].text
@@ -26,12 +41,14 @@ enum ChatTranscriptItem: Identifiable {
   case unread
   case message(ChatValue)
   case tombstone(ChatValue)
+  case stream(ChatLiveRun)
 
   var id: String {
     switch self {
     case .day(let id, _): id
     case .unread: "unread"
     case .message(let message): message.id
+    case .stream(let run): "stream:" + run.id
     case .tombstone(let message): "deleted:" + message.id
     }
   }
@@ -69,15 +86,21 @@ enum ChatTranscript {
   }
 
   static func items(
-    _ rows: [ChatValue], unreadAnchor: String?, visible: (ChatValue) -> Bool, calendar: Calendar = .current
+    _ rows: [ChatValue], unreadAnchor: String?, visible: (ChatValue) -> Bool,
+    runs: [ChatLiveRun] = [], calendar: Calendar = .current
   ) -> [ChatTranscriptItem] {
-    let shown = rows.filter(visible)
+    let shown = rows.filter(visible).sorted { $0.transcriptTime < $1.transcriptTime }
+    var replies = runs.filter { !$0.text.isEmpty }.sorted { $0.replyStartedAt > $1.replyStartedAt }
     let lastLive = shown.lastIndex { !$0.isDeleted }
     var items: [ChatTranscriptItem] = []
     var day: Date?
     for (index, message) in shown.enumerated() {
       if message.isDeleted && (lastLive.map { index > $0 } ?? true) { continue }
-      if let date = chatDate(message["createdAt"].text) {
+      while let run = replies.last, !run.replyStartedAt.isEmpty, run.replyStartedAt < message.transcriptTime {
+        items.append(.stream(run))
+        replies.removeLast()
+      }
+      if let date = chatDate(message.transcriptTime) {
         let start = calendar.startOfDay(for: date)
         if start != day {
           day = start
@@ -88,7 +111,22 @@ enum ChatTranscript {
       if message.id == unreadAnchor { items.append(.unread) }
       items.append(message.isDeleted ? .tombstone(message) : .message(message))
     }
+    items.append(contentsOf: replies.reversed().map(ChatTranscriptItem.stream))
     return items
+  }
+
+  /// A folded day keeps its divider and hides what was said under it.
+  static func folding(_ items: [ChatTranscriptItem], days: Set<String>) -> [ChatTranscriptItem] {
+    var folded = false
+    return items.filter { item in
+      switch item {
+      case .day(let id, _):
+        folded = days.contains(id)
+        return true
+      case .stream: return true
+      default: return !folded
+      }
+    }
   }
 
   /// The first message the viewer has not seen. The room reports how many are unread; the oldest
@@ -119,6 +157,8 @@ final class ChatAvatarStore {
   private var missing: [String: Date] = [:]
   private var inflight: [String: Task<UIImage?, Never>] = [:]
   private var cacheGeneration = 0
+  /// How often the person replaced their own picture in this run, as the pictures here know it.
+  private var revision = 0
   private var memoryObserver: NSObjectProtocol?
 
   private init() {
@@ -133,11 +173,17 @@ final class ChatAvatarStore {
     cacheGeneration += 1
     cache.removeAllObjects()
     missing.removeAll()
+    inflight.removeAll()
   }
 
   /// The first path that answers with a picture. A 404 from the profile relay means "none held",
-  /// so the next source is tried; the answer is remembered for a few minutes.
-  func image(_ api: ChatAPI, paths: [String]) async -> UIImage? {
+  /// so the next source is tried; the answer is remembered for a few minutes. A higher `revision`
+  /// than before says that the person has another picture now, at the same path.
+  func image(_ api: ChatAPI, paths: [String], revision: Int = 0) async -> UIImage? {
+    if revision > self.revision {
+      self.revision = revision
+      clear()
+    }
     for path in paths {
       if let image = await load(api, path) { return image }
       if Task.isCancelled { return nil }
@@ -158,12 +204,12 @@ final class ChatAvatarStore {
         guard let data = try? await api.bytes(path), !data.isEmpty, data.count <= 5 * 1024 * 1024 else { return nil }
         let svg = data.prefix(2048).range(of: Data("<svg".utf8)) != nil
         let type = svg ? "image/svg+xml" : "image/png"
-        return await ChatAvatarImages.decode(data, type)
+        return ChatAvatarImages.decode(data, type)
       }
       inflight[key] = task
     }
     let image = await task.value
-    inflight.removeValue(forKey: key)
+    if generation == cacheGeneration { inflight.removeValue(forKey: key) }
     guard api.isActive else { return nil }
     guard generation == cacheGeneration else { return image }
     if let image {

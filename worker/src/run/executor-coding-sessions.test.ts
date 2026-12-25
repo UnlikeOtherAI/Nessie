@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { conversationDeliveryWhere } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, TICKET_WORK_PURPOSE, type ExecutorCodingSessionsFacts } from '@nessie/schemas'
 
@@ -486,7 +487,10 @@ test('the person-wrote check reads a live chat message pending for this agent in
     // A message still pending from before this run began is not one the person wrote while it waited.
     createdAt: { gt: createdAt },
     threadId: 'thread-1',
-    OR: [{ interactive: true, principalUserId: null, triggerId: null }],
+    OR: [
+      { interactive: true, principalUserId: null, triggerId: null },
+      { interactive: true, principalUserId: null, triggerDelivery: { is: conversationDeliveryWhere } },
+    ],
   })
   assert.equal(await checks.stopRequested(), false)
 })
@@ -508,6 +512,7 @@ test('a ticket.work run\'s wait gives way to a wake for the same work pending be
   assert.equal(await checks.personWrote(), true)
   assert.deepEqual((queries[0] as { where: { OR: unknown[] } }).where.OR, [
     { interactive: true, principalUserId: null, triggerId: null },
+    { interactive: true, principalUserId: null, triggerDelivery: { is: conversationDeliveryWhere } },
     { actorContext: { path: ['actionContext', 'ticketWorkId'], equals: '00000000-0000-4000-8000-00000000000a' } },
   ])
 })

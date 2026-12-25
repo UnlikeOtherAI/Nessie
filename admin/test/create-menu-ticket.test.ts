@@ -64,10 +64,9 @@ test('Create offers Ticket directly after Message, and only with a project to pu
 
   const shell = read('layouts/AdminShellLayout.tsx')
   const shellHook = read('layouts/admin-shell/useAdminShell.ts')
-  // The rail and the native sheet take the same gate and the same handler.
   assert.equal(
     shell.split('onCreateTicket={shell.canCreateTicket ? shell.openCreateTicket : undefined}').length - 1,
-    2,
+    1,
   )
   assert.match(shellHook, /canCreateTicket: projects\.length > 0,/)
   // The dialog's code loads on demand, so it is mounted only while it is open.
@@ -76,26 +75,6 @@ test('Create offers Ticket directly after Message, and only with a project to pu
   assert.match(dialogs, /\{createTicketOpen \? \(\s+<Suspense fallback=\{null\}>\s+<CreateTicketDialog /)
   assert.match(dialogs, /<CreateTicketDialog onClose=\{onCloseCreateTicket\} open \/>/)
   assert.match(dialogs, /preloadWhenIdle\(CreateTicketDialog\)/)
-})
-
-test('the native sheet reaches the same handler and hears whether to offer Ticket', () => {
-  const bridge = read('layouts/admin-shell/NativeCreationBridge.tsx')
-  assert.match(bridge, /\} else if \(action === 'ticket'\) \{\n\s+onCreateTicket\?\.\(\)/)
-  assert.match(bridge, /NATIVE_CREATION_OPTIONS_MESSAGE_TYPE = 'nessie:creation-options'/)
-  assert.match(
-    bridge,
-    new RegExp(
-      'postCreationOptions\\(window as NativeCreationWindow, '
-      + '\\{ project: offersProject, suspended, ticket: offersTicket \\}\\)',
-    ),
-  )
-  // Sign-out takes the row away with the shell.
-  assert.match(
-    bridge,
-    /postCreationOptions\(window as NativeCreationWindow, \{ project: false, suspended: false, ticket: false \}\)/,
-  )
-  // An open dialog stands the control down: the same modal count the iPad's column uses.
-  assert.match(bridge, /useEffect\(\(\) => subscribeNativeChromeSuspended\(setSuspended\), \[\]\)/)
 })
 
 test('the ticket dialog asks where the ticket goes before anything that depends on it', () => {

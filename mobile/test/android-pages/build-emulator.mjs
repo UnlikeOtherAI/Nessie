@@ -6,6 +6,8 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 
 const win = process.platform === 'win32'
+// The emulator's own architecture: x86_64, or arm64-v8a on an Apple computer.
+const abi = process.argv.find(arg => arg.startsWith('--abi='))?.slice('--abi='.length) ?? 'x86_64'
 const sdk = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT ||
   join(homedir(), win ? 'AppData/Local/Android/Sdk' : process.platform === 'darwin' ? 'Library/Android/sdk' : 'Android/Sdk')
 Object.assign(process.env, { CI: 'true', ANDROID_HOME: sdk, NODE_ENV: 'development' })
@@ -13,12 +15,16 @@ for (const name of ['core/android/build.gradle.kts', 'core/native/CMakeLists.txt
   'scripts/native/generate-browser-contract.mjs', 'packages/shared/package.json', 'pnpm-lock.yaml']) {
   if (!existsSync('vendor/kelpie/' + name)) throw new Error('Include the full pinned Kelpie submodule. Missing ' + name)
 }
+if (!existsSync('executor/packaging/session-engine/source.mjs')) {
+  throw new Error('Include the pinned executor submodule for the schemas build.')
+}
 if (existsSync('mobile/android') || existsSync('mobile/google-services.json')) {
   throw new Error('Use a clean source archive without generated files or signing material')
 }
 const run = command => execSync(command, { stdio: 'inherit' })
-run('pnpm --filter @nessie/mobile... --filter . install --frozen-lockfile --ignore-scripts')
-run('pnpm exec turbo run build --filter=@nessie/schemas --concurrency=2')
+// The app bundles Admin's controllers, so it needs their packages too.
+run('pnpm --filter @nessie/mobile... --filter @nessie/admin... --filter . install --frozen-lockfile --ignore-scripts')
+run('pnpm --filter @nessie/mobile run build:packages')
 Object.assign(process.env, {
   NODE_ENV: 'production', SENTRY_DISABLE_AUTO_UPLOAD: 'true',
   EXPO_PUBLIC_ADMIN_URL: 'http://127.0.0.1:6517', EXPO_PUBLIC_CHAT_API_ORIGIN: 'http://127.0.0.1:6517',
@@ -49,6 +55,6 @@ android.buildTypes {
 // Keep the release graph out of a failed page compile. Gradle otherwise waits for
 // the browser and native dependencies to finish even after Kotlin reports errors.
 const gradle = (win ? 'gradlew.bat' : 'sh ./gradlew') +
-  ' --no-daemon --max-workers=2 --console=plain -PreactNativeArchitectures=x86_64'
+  ` --no-daemon --max-workers=2 --console=plain -PreactNativeArchitectures=${abi}`
 run(gradle + ' :nessie-chat:testDebugUnitTest')
-run(gradle + ' :app:assembleEmulator')
+if (!process.argv.includes('--unit-tests-only')) run(gradle + ' :app:assembleEmulator')

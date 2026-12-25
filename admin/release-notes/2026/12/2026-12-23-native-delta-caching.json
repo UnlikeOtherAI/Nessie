@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Faster native mobile loading with persistent caching and delta updates",
+  "changes": [
+    "The iOS and Android apps now cache non-admin screens on the device and fetch only delta changes on return visits, cold launches, and live updates, keeping Admin and Finance outside the persistent cache.",
+    "Open conversations and scrolled chat history receive edits, reactions, replies, deletions, attachments, and disclosure changes incrementally without re-downloading unchanged messages."
+  ]
+}

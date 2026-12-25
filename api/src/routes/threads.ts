@@ -16,7 +16,6 @@ import {
   TICKET_WORK_THREAD_READ_ONLY_SENTENCE,
 } from '@nessie/team-admin'
 import {
-  ListThreadMessagesQuerySchema,
   MarkThreadReadBodySchema,
   RunThinkingLogSchema,
   ThreadMessageRecordSchema,
@@ -28,7 +27,6 @@ import { acknowledge, createApiResponse, parseInput, sendApiError } from '../lib
 import { isPersonsOwnSession } from '../lib/person-session.js'
 import { softDeleteMessage, updateMessage } from '../services/message-edit.js'
 import {
-  listThreadMessages,
   mapMessageRecordWithAttachments,
 } from '../services/message-read-model.js'
 import { findThreadForUser, markThreadRead } from '../services/message-read-state.js'
@@ -38,6 +36,7 @@ import { loadRunThinkingLog, loadThreadThinking } from '../services/run-thinking
 import { canUserReadRunBasis } from '../services/run-disclosure.js'
 import { registerThreadDocumentStreamRoutes } from './thread-document-streams.js'
 import { registerThreadReminderRoutes } from './thread-reminders.js'
+import { registerThreadMessageReadRoute } from './thread-message-read.js'
 import { registerCreateThreadMessageRoute } from './thread-message-create.js'
 import { registerAnnouncementConfirmationRoutes } from './announcement-confirmations.js'
 import { registerThreadReplyRoutes } from './thread-replies.js'
@@ -59,60 +58,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   registerThreadReminderRoutes(app, deps)
   registerUnreadDirectMessageRoutes(app, deps)
 
-  app.get('/api/v1/messaging/threads/:threadId/messages', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) {
-      return reply
-    }
-
-    const { threadId } = routeParams(request.params, 'threadId')
-    const thread = await findThreadForUser(
-      prisma,
-      threadId,
-      actorContext.actor.actorId,
-      actorContext.tenant.organizationId,
-      selectedTeamIdOf(actorContext.tenant),
-      actorContext.actionContext.uoaIdentity,
-      actorContext.actionContext.uoaTeamRoles,
-      actorContext,
-    )
-    if (!thread) {
-      sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
-      return reply
-    }
-
-    const query = parseInput(ListThreadMessagesQuerySchema, request.query ?? {}, reply)
-    if (!query) {
-      return reply
-    }
-    if (query.channelId && query.channelId.toLowerCase() !== thread.channel.id) {
-      return sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
-    }
-    const page = await listThreadMessages(prisma, thread.id, {
-      signedThreadRead: request.authenticatedWith === 'session',
-      sourceActor: actorContext,
-      after: query.after,
-      before: query.before,
-      limit: query.limit,
-      senderId: query.senderId,
-      rootMessageId: query.rootMessageId,
-      // Disclosure predicate: thread visibility admits the caller to the thread,
-      // but a message drawn from sources they cannot reach is still withheld.
-      organizationId: actorContext.tenant.organizationId,
-      ...(actorContext.actor.actorType === 'user'
-        ? { viewerUserId: actorContext.actor.actorId, includeAuthorSendKeys: true }
-        : {}),
-      personDisplays: deps.personDisplays,
-      teamId: actorContext.tenant.teamId ?? null,
-      uoaIdentity: actorContext.actionContext.uoaIdentity,
-    })
-    reply.header('Cache-Control', 'private, no-store')
-    return createApiResponse(
-      ThreadMessageRecordSchema.array().parse(page.data),
-      page.meta,
-    )
-  })
-
+  registerThreadMessageReadRoute(app, deps)
   registerCreateThreadMessageRoute(app, deps)
   registerThreadCardTextRoute(app, deps)
   registerAnnouncementConfirmationRoutes(app, deps)
@@ -326,7 +272,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
         visibility: thread.channel.visibility,
       }),
       {
-        data: { messageId, userId: actorContext.actor.actorId, emoji: body.emoji },
+        data: { threadId: thread.id, messageId, userId: actorContext.actor.actorId, emoji: body.emoji },
         event: 'message.reaction',
       },
     )

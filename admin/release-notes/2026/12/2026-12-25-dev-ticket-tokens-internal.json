@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Exact T3 run usage through Nessie Computer",
+  "changes": [
+    "The heartbeat asks a paired computer for the finished runs of ticket-linked T3 threads and stores one row per ticket and run in dev_run_usage.",
+    "dev_thread_read returns ticketUsage, so an agent can compare roles, models and retries."
+  ]
+}

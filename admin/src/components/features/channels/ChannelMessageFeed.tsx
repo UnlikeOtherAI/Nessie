@@ -1,6 +1,7 @@
+import { FeedHistoryStatus, type MessageHistoryStatus } from './FeedHistoryStatus'
 import { Fragment, useCallback, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AgentCardMessageMetadataSchema } from '@nessie/schemas'
+import { pendingFeedRuns, withLiveReplies } from './feed-streams'
 import type {
   AgentRecord, ChannelRecord,
   PersonalAssistantPresenceParticipant,
@@ -24,8 +25,7 @@ import type { AvatarSources } from '../../shared/UserAvatar'
 import { ChannelMessageRow } from './ChannelMessageRow'
 import type { DisclosureDuration } from './RestrictedMessageCard'
 import type { MessageDeleteConsequence } from './message-delete'
-import { OptimisticMessageRow } from './ChannelTransientMessageRows'
-import { ChannelLiveStreamTail } from './ChannelLiveStreamTail'
+import { OptimisticMessageRow, StreamingMessageRow } from './ChannelTransientMessageRows'
 import { AgentLivenessHint } from './AgentLivenessHint'
 import { ThinkingBubble } from './ThinkingBubble'
 import { useAttachmentViewer } from '../../shared/AttachmentViewer'
@@ -57,13 +57,7 @@ import { ChannelAccessNotice } from './PrivateChannelAccess'
 // dialog's effects on a fresh array.
 const EMPTY_DOCUMENT_SESSIONS: DocumentStreamEntry[] = []
 
-export type MessageHistoryStatus = {
-  initialQuery?: { isLoading: boolean; isError: boolean; refetch: () => unknown }
-  hasOlder: boolean
-  isLoadingOlder: boolean
-  olderLoadFailed: boolean
-  retryOlder: () => void
-}
+export type { MessageHistoryStatus } from './FeedHistoryStatus'
 
 // Tombstone for a deleted message that still has replies below it: a small
 // light-dashed bubble in place of the original row (no avatar/name).
@@ -226,18 +220,8 @@ export const ChannelMessageFeed = ({
   steering,
 }: ChannelMessageFeedProps) => {
   const { t } = useTranslation('channels')
-  // The durable message can arrive via WebSocket before the thread SSE closes
-  // its preview. Match the actual card, including parallel posts by one run.
-  const hasCardPreviews = streamingMessages.some((run) => run.cardPreviews?.length)
-  const postedCards = useMemo(() => new Set(!hasCardPreviews ? [] : feedItems.flatMap((item) => {
-    if (item.kind !== 'message' || !item.message.metadata?.agentCard) return []
-    const card = AgentCardMessageMetadataSchema.shape.agentCard.safeParse(item.message.metadata.agentCard)
-    return card.success ? [card.data.cardId] : []
-  })), [hasCardPreviews, feedItems])
-  const pendingMessages = useMemo(() => postedCards.size === 0 ? streamingMessages : streamingMessages.map((run) =>
-    run.cardPreviews?.some((event) => postedCards.has(event.cardId))
-      ? { ...run, cardPreviews: run.cardPreviews.filter((event) => !postedCards.has(event.cardId)) } : run),
-  [streamingMessages, postedCards])
+  const pendingMessages = useMemo(() => pendingFeedRuns(feedItems, streamingMessages), [feedItems, streamingMessages])
+  const surfaceRuns = thinkingSurface === 'thread' ? pendingMessages : pendingMessages.filter((run) => !run.rootMessageId)
   const getPresence = usePresenceLookup()
   const personalAssistantPresenceByIdentity = useMemo(
     () => indexPersonalAssistantPresences(personalAssistantPresences),
@@ -320,7 +304,7 @@ export const ChannelMessageFeed = ({
         : new Map<string, PendingStreamMessage[]>(),
     [pendingMessages, thinkingSurface],
   )
-  const renderThinkingBubble = (entry: PendingStreamMessage) => {
+  const renderThinkingBubble = (entry: PendingStreamMessage, variant: 'compact' | 'full') => {
     const identity = resolveAgentIdentity(entry.agentId)
     return (
       <ThinkingBubble
@@ -329,7 +313,7 @@ export const ChannelMessageFeed = ({
         entry={entry}
         key={`thinking:${entry.runId}`}
         token={token}
-        variant="compact"
+        variant={variant}
         onOpen={openThoughtProcess}
       />
     )
@@ -347,7 +331,7 @@ export const ChannelMessageFeed = ({
   const { dateFocusRef, focusedDateKey, onDateFocusCapture } = useFeedDateFocus(conversationScope)
   const { collapsedDateKeys, toggleDateKey, visibleFeedItems } = useCollapsedFeedDates(feedItems, revealMessageId)
   const firstDate = visibleFeedItems[0]?.kind === 'date' ? visibleFeedItems[0] : null
-  const transcriptItems = firstDate ? visibleFeedItems.slice(1) : visibleFeedItems
+  const transcriptItems = withLiveReplies(firstDate ? visibleFeedItems.slice(1) : visibleFeedItems, surfaceRuns)
   // The transcript owns measured rows and its initial scroll position. Mount it
   // with actual content, rather than turning a pre-existing empty list into the
   // whole history when the first read answers.
@@ -364,27 +348,7 @@ export const ChannelMessageFeed = ({
     <FeedConversationContext.Provider value={conversation}>
       <FeedMessageRefsContext.Provider value={messageRefs}>
         <div ref={dateFocusRef} className="admin-chat-feed" data-message-feed onFocusCapture={onDateFocusCapture}>
-          {historyStatus?.isLoadingOlder ? (
-            <div
-              aria-live="polite"
-              className="px-5 py-2 text-center text-xs text-[color:var(--tx3)]"
-              role="status"
-            >
-              {t('messageFeed.loadingEarlier')}
-            </div>
-          ) : historyStatus?.olderLoadFailed && historyStatus.hasOlder ? (
-            <div className="flex items-center justify-center gap-2 px-5 py-2 text-xs text-[color:var(--danger-text)]">
-              <span>{t('messageFeed.earlierError')}</span>
-              <button
-                className="admin-button admin-button-secondary admin-button-compact"
-                onClick={historyStatus.retryOlder}
-                type="button"
-              >
-                {t('messageFeed.retry')}
-              </button>
-            </div>
-          ) : null}
-
+          <FeedHistoryStatus historyStatus={historyStatus} />
           {feedItems.length === 0 &&
           pendingMessages.length === 0 &&
           optimisticMessages.length === 0 ? (
@@ -411,12 +375,19 @@ export const ChannelMessageFeed = ({
             onToggle={toggleDateKey} /> : null}
           {hasTranscript ? <VirtualTranscript bounded={bounded} items={transcriptItems} follow={follow}
             initialPosition={initialPosition} scopeKey={conversationScope}
-            itemKey={(item) => item.kind === 'date' ? `date:${item.key}` : item.message.id}
+            itemKey={(item) => item.kind === 'stream' ? `stream:${item.entry.runId}`
+              : item.kind === 'date' ? `date:${item.key}` : item.message.id}
             retainKeys={[editingMessageId, activeActionMessageId, revealMessageId, focusedDateKey]}
             renderItem={(item, index) => {
             if (item.kind === 'date') return <FeedDateDivider item={item}
               collapsed={collapsedDateKeys.has(item.key)} onToggle={toggleDateKey} />
 
+            if (item.kind === 'stream') {
+              const { agent, name } = resolveAgentIdentity(item.entry.agentId)
+              return <StreamingMessageRow agent={agent} displayName={name} entry={item.entry}
+                isDedicatedAgentConversation={isDedicatedAgentConversation}
+                renderContent={renderContent} token={token} />
+            }
             if (item.message.deletedAt) {
               return index < lastMessageIndex ? <DeletedBubble key={item.message.id} /> : null
             }
@@ -488,7 +459,7 @@ export const ChannelMessageFeed = ({
                   onSubmitEdit={onSubmitEdit}
                   resolveThreadParticipant={resolveThreadParticipant}
                 />
-                {anchoredThinking.map((entry) => renderThinkingBubble(entry))}
+                {anchoredThinking.map((entry) => renderThinkingBubble(entry, 'compact'))}
               </Fragment>
             )
           }} footer={<>
@@ -505,15 +476,7 @@ export const ChannelMessageFeed = ({
             />
           ))}
 
-          <ChannelLiveStreamTail
-            isDedicatedAgentConversation={isDedicatedAgentConversation}
-            onOpenThoughtProcess={openThoughtProcess}
-            pendingMessages={pendingMessages}
-            renderContent={renderContent}
-            resolveAgentIdentity={resolveAgentIdentity}
-            thinkingSurface={thinkingSurface}
-            token={token}
-          />
+          {surfaceRuns.map((entry) => renderThinkingBubble(entry, 'full'))}
           {/* No run exists yet; the anonymous line carries no agent identity. */}
           {showLivenessHint ? <AgentLivenessHint /> : null}
 

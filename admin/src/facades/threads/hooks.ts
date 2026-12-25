@@ -7,13 +7,18 @@ import { agentKeys } from '../agents/keys'
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { markThreadActivityReadInCache, type ThreadActivityResponse } from './activity-hooks'
 import { threadKeys } from './keys'
+import type { ThreadMessagePage } from './queries'
 import { fetchThreadMessage, flattenThreadMessagePages, threadMessagesInfiniteQueryOptions } from './queries'
 import { invalidateThreadReadProjections } from './read-invalidation'
+import { refreshLiveQueries } from '../realtime/coalesced-refresh'
 
-export const useThreadMessages = (threadId?: string, options?: { refetchInterval?: number }) => {
+export const useThreadMessages = (threadId?: string, options?: {
+  refetchInterval?: number
+  readNewest?: (id: string) => Promise<ThreadMessagePage>
+}) => {
   const apiClient = useApiClient()
   const query = useInfiniteQuery({
-    ...threadMessagesInfiniteQueryOptions(apiClient, threadId ?? ''),
+    ...threadMessagesInfiniteQueryOptions(apiClient, threadId ?? '', undefined, options?.readNewest),
     enabled: Boolean(threadId),
     placeholderData: undefined,
     refetchInterval: options?.refetchInterval,
@@ -81,12 +86,12 @@ export const useMarkThreadRead = (threadId?: string) =>
       }),
     onError: (_error, input, { queryClient }) => {
       invalidateThreadReadProjections(queryClient, input.threadId, input.rootMessageId)
-      void queryClient.invalidateQueries({ queryKey: threadKeys.activityRoot })
+      refreshLiveQueries(queryClient, { queryKey: threadKeys.activityRoot })
     },
     onSuccess: (_result, input, { queryClient }) => {
       if (input.unread || input.preserveUnreadMarks) {
         invalidateThreadReadProjections(queryClient, input.threadId, input.rootMessageId)
-        void queryClient.invalidateQueries({ queryKey: threadKeys.activityRoot })
+        refreshLiveQueries(queryClient, { queryKey: threadKeys.activityRoot })
         return
       }
       for (const unreadOnly of [false, true]) {
@@ -96,7 +101,7 @@ export const useMarkThreadRead = (threadId?: string) =>
         )
       }
       invalidateThreadReadProjections(queryClient, input.threadId, input.rootMessageId)
-      void queryClient.invalidateQueries({
+      refreshLiveQueries(queryClient, {
         predicate: (query) => query.queryKey.length > 3,
         queryKey: threadKeys.activityRoot,
       })

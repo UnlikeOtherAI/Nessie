@@ -124,8 +124,10 @@ export const guestTeam = async (t: TestContext) => {
   const closedRoom = await room(`canary closed ${secret}`, inside.projectId, [owner, colleague],
     { visibility: 'private' })
   const closedDocs = await document(`private ${secret}`, inside.projectId, 'private')
-  // The guest's own direct message with the owner, filed under the team like every one.
-  const ownDirect = await room(`canary own direct ${shared}`, anchor.id, [owner, guest],
+  // The guest's own direct message with the owner. Its row sits in the team's home
+  // project, an ordinary named one the guest is not in, so its name must not come out.
+  const home = await prisma.project.create({ data: { organizationId, teamId: team.id, name: `Home ${secret}` } })
+  const ownDirect = await room(`canary own direct ${shared}`, home.id, [owner, guest],
     { type: 'dm', dmKey: `dm:${randomUUID()}` })
   const loose = (title: string, ownerUserId: string) => prisma.task.create({ data: {
     organizationId, teamId: team.id, title: `canary ticket ${title}`, ownerUserId, createdByUserId: ownerUserId,

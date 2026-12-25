@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 
 struct RecordsStageEditor: View {
@@ -10,6 +11,9 @@ struct RecordsStageEditor: View {
   @State private var outcome: ChatValue = .null
   @State private var error = ""
   @State private var busy = false
+  /// The CRM versions the next write is judged against, read again after somebody else changed the stages.
+  @State private var live: ChatValue = .null
+  @State private var elsewhere = false
   private let icons = ["signpost","flag","star","user","users","handshake","heart","check",
     "circle-check","bolt","seedling","trophy","briefcase","clock","archive","tag"]
   private func member(_ i: Int, _ key: String) -> Binding<String> {
@@ -20,17 +24,37 @@ struct RecordsStageEditor: View {
       options[i] = .object(row)
     })
   }
+  private var valid: Bool {
+    !options.isEmpty && options.count <= 30 && !options.contains { row in
+      let name = row.label.trimmingCharacters(in:.whitespacesAndNewlines)
+      let colour = row["color"].text
+      return name.isEmpty || name.count > 120 ||
+        (!colour.isEmpty && colour.range(of:"^#[0-9a-fA-F]{6}$",options:.regularExpression) == nil)
+    }
+  }
   var body: some View {
     NavigationStack {
       Form {
+        Text(recordsText("lifecycle.help")).font(.caption).foregroundStyle(.secondary)
+        if !valid { Text(recordsText("lifecycle.invalid")) }
+        if elsewhere { Text(recordsText("lifecycle.updatedElsewhere")) }
         ForEach(options.indices,id: \.self) { i in
           Section {
             TextField(recordsText("fields.label"),text:member(i,"label"))
-            TextField(recordsText("lifecycle.colourFor").replacingOccurrences(of:"{{name}}",with:options[i].label),text:member(i,"color")).textInputAutocapitalization(.never)
-            Picker(recordsText("lifecycle.chooseIcon"),selection:member(i,"icon")) {
-              Text("—").tag("")
-              ForEach(icons,id: \.self) { Text(recordsText("lifecycle.icons." + $0)).tag($0) }
-            }
+            NessieColorPicker(
+              recordsText("lifecycle.colourFor").replacingOccurrences(of: "{{name}}", with: options[i].label),
+              value: options[i]["color"].text.isEmpty ? "#829b9e" : options[i]["color"].text,
+              onChange: { member(i, "color").wrappedValue = $0 })
+            ClientsStageMarkPicker(
+              title: recordsText("lifecycle.chooseIcon"), value: options[i]["icon"].text,
+              options: ([""] + icons).map { icon in
+                ClientsStageOption(
+                  value: icon,
+                  name: icon.isEmpty ? recordsText("profiles.clear") : recordsText("lifecycle.icons." + icon),
+                  stage: clientsStage(
+                    key: options[i]["value"].text, icon: icon, color: options[i]["color"].text))
+              },
+              onPick: { member(i, "icon").wrappedValue = $0 })
             Button(recordsText("fields.remove"),role:.destructive) { options.remove(at:i) }
           }
         }.disabled(outcome != .null)
@@ -42,9 +66,7 @@ struct RecordsStageEditor: View {
         if outcome != .null {
           RecordsOutcome(result:outcome,confirm:{ await submit(confirm:true) },cancel:{ outcome = .null })
         } else {
-          Button(recordsText("fields.save")) { Task { await submit(confirm:false) } }
-            .disabled(options.isEmpty || options.contains { $0.label.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty ||
-              $0.label.count > 120 || (!$0["color"].text.isEmpty && $0["color"].text.range(of:"^#[0-9a-fA-F]{6}$",options:.regularExpression) == nil) })
+          Button(recordsText("fields.save")) { Task { await submit(confirm:false) } }.disabled(!valid)
         }
       }.disabled(busy)
       .navigationTitle(recordsText("lifecycle.edit"))
@@ -53,7 +75,8 @@ struct RecordsStageEditor: View {
   }
   @MainActor private func submit(confirm: Bool) async {
     guard !busy else { return }
-    busy = true; error = ""
+    busy = true; error = ""; elsewhere = false
+    let versions = live == .null ? schema : live
     defer { busy = false }
     do {
       if confirm {
@@ -62,10 +85,24 @@ struct RecordsStageEditor: View {
         var definition = field.recordsObject.filter { ["key","label","description","type","multiple"].contains($0.key) }
         definition["options"] = .array(options)
         outcome = try await api.get(scope.base + "/fields/" + recordsSegment(field["key"].text),"PUT",
-          ["authorityVersion":schema["authorityVersion"].text,"schemaVersion":schema["schemaVersion"].text,
+          ["authorityVersion":versions["authorityVersion"].text,"schemaVersion":versions["schemaVersion"].text,
            "field":definition.mapValues(\.recordsJSON)])
       }
       if outcome["state"].text == "done" { dismiss() }
-    } catch { self.error = recordsError(error) }
+    } catch {
+      self.error = recordsError(error)
+      let code = (error as? ChatFailure)?.code ?? ""
+      if ["CRM_AUTHORITY_CHANGED","CRM_SCHEMA_CHANGED"].contains(code) { await reload() }
+    }
+  }
+  /// Somebody else changed the stages first: show what the CRM holds now rather than overwrite it.
+  @MainActor private func reload() async {
+    guard let fresh = try? await api.get(scope.base + "/schema") else { return }
+    live = fresh
+    if let now = fresh["fields"].items.first(where: { $0["key"].text == field["key"].text }) {
+      options = now["options"].items
+    }
+    outcome = .null
+    elsewhere = true
   }
 }

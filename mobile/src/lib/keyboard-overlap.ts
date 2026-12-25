@@ -3,18 +3,13 @@ import type { KeyboardMetrics } from 'react-native'
 /**
  * How much of the window's floor a docked keyboard covers, in points.
  *
- * WKWebView does not resize its page for the keyboard: the layout viewport
- * keeps its full height and WebKit pans the whole document up to reveal the
- * focused field. The admin cannot undo that pan, and its own keyboard inset
- * (`--keyboard-inset`) then lifted the composer a second time — the composer
- * floated far above the keyboard and the messages above it slid out of view.
- * Ending the WebView frame at the keyboard's top edge instead gives the page a
- * genuinely shorter viewport, the way Android's `adjustResize` does.
+ * iOS does not shorten a window for its keyboard, so what React Native draws
+ * there ends at the keyboard's top edge by this much, the way Android's
+ * `adjustResize` does it.
  *
- * A floating/undocked keyboard must not shorten that frame. On its first
- * appearance iPadOS can report its actual on-screen rectangle, not a top edge
- * below the window. Using screenY alone then cuts the entire page off at the
- * floating keyboard's top and exposes the native background beneath it.
+ * A floating or undocked keyboard takes nothing. On its first appearance iPadOS
+ * can report its actual on-screen rectangle, not a top edge below the window.
+ * Using screenY alone then cuts everything off at the floating keyboard's top.
  * React Native converts these coordinates into the app window before emitting
  * them (RCTKeyboardObserver), including in Split View and Stage Manager.
  */

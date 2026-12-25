@@ -6,7 +6,7 @@
   },
   "baseUrl": {
     "heading": "Perus-URL",
-    "origin": "Nessie Cloud palvelee rajapintaa osoitteessa https://api.nessie.works. Alustan itse ylläpitäminen on tarkoitettu yritysasiakkaille; sen perus-URL on se osoite, jossa heidän käyttöönottonsa palvelee rajapintaa — ylläpitäjä asettaa sen muuttujaan <code>NESSIE_API_PUBLIC_URL</code>, ja sama arvo on se, jota API käyttää, kun sen pitää luoda oma absoluuttinen URL-osoite. Ylläpitämässämme ilmentymässä se on <code>https://api.nessie.works</code>; <code>pnpm dev</code>-komennolla käynnistetty kehitysilmentymä vastaa osoitteessa <code>http://localhost:5454</code>.",
+    "origin": "Nessie Cloud käyttää osoitetta <code>https://api.nessie.works</code>. Kun ylläpidät itse, käytä muuttujaan <code>NESSIE_API_PUBLIC_URL</code> määritettyä rajapinnan osoitetta. Komennon <code>pnpm dev</code> oletusosoite on <code>http://localhost:5454</code>.",
     "cors": "Hallintasovellus on eri alkuperä kuin API, joten selainasiakkaisiin sovelletaan CORS-sallittujen listaa (<code>NESSIE_CORS_ORIGINS</code>). Skriptin tai palvelimen pyynnöillä ei ole alkuperää tarkistettavana, eikä ne vaikuta."
   },
   "auth": {
@@ -16,7 +16,7 @@
     "getting": {
       "heading": "Tunnuksen hankkiminen",
       "session": "<code>POST /api/auth/session</code> luo istunnon. Se vastaa käyttöoikeustunnuksella ja kutsujan henkilöllisyydellä ja asettaa uusimistunnuksen erillisenä HTTP-only-evästeenä.",
-      "modes": "Käytä määritettyä identiteetin tarjoajaa isännöidyissä ja yrityskäytöissä. Paikallinen tila hyväksyy sähköpostin ja salasanan vain organisaation paikalliselle tilille ilman ulkoista identiteettisidontaa."
+      "modes": "Käytä määritettyä identiteetin tarjoajaa pilvikäytöissä ja itse ylläpidetyissä käyttöönotoissa. Paikallinen tila hyväksyy sähköpostin ja salasanan vain organisaation paikalliselle tilille ilman ulkoista identiteettisidontaa."
     },
     "sso": {
       "heading": "Kirjautuminen identiteettipalveluntarjoajan kautta",
@@ -43,7 +43,7 @@
   "firstRequest": {
     "title": "Tarkista API-yhteytesi",
     "text": [
-      "Kokeile kansanterveyspäätepistettä tarkistaaksesi API-isäntä ennen tunnuksen lähettämistä. Jos kyseessä on yritysisännöinti, korvaa käyttöönoton API-isäntä."
+      "Kokeile julkista kunnontarkistuspäätepistettä tarkistaaksesi API-isännän ennen tunnuksen lähettämistä. Kun ylläpidät itse, käytä käyttöönottosi API-isäntää."
     ],
     "after": [
       "Soita sisäänkirjautumisen jälkeen <code>GET /api/auth/me</code> istunnon siirtotietunnuksellasi ja tarkista palautettu identiteetti ja tiimi ennen tiimitietojen lukemista tai kirjoittamista. Säilytä siirtotietunnus ja uusimiseväste asiakkaasi yksityisessä tallennustilassa. Jos kyseessä on MCP:tä käyttävä tekoälysovellus, seuraa <mcp>MCP:tä ja liitettyjä työkaluja</mcp>."

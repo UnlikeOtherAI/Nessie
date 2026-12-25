@@ -7,13 +7,12 @@
   "where": {
     "title": "Ku e gjeni",
     "items": [
-      "Në iPhone (pamja paraprake, iOS 17 ose më i ri), filloni nga skeda <strong>Kanalet</strong> dhe hapni bisedën. Kartat e miratimit dhe të lejeve shfaqen në bisedë, ndaj u përgjigjeni atje. Nuk keni nevojë ta hapni bisedën në shfletues.",
-      "Në iPhone, pjesët e një bisede, si <strong>Skedarët</strong>, janë të dukshme në vetë bisedën. Zgjidhni një për ta hapur. Për t’u kthyer, prekni butonin e kthimit ose rrëshqitni nga cepi i majtë i ekranit.",
-      "Në iPhone, përdorni mjetet e kutisë së mesazhit për punë si bashkëngjitja e skedarëve, vendosja e një qëllimi ose nisja e një kërkimi të thelluar. Mjetet që shfaqen varen nga agjenti, ekipi juaj dhe lejet tuaja.",
+      "Në aplikacionet për telefon, nisni nga skeda <strong>Kanalet</strong> dhe hapni bisedën. Kartat e miratimit dhe lejes shfaqen aty, kështu që përgjigjeni pa shfletues.",
+      "Mjetet te fusha e mesazhit bashkëngjisin skedarë, vendosin një synim ose nisin një hulumtim të thelluar. Cilat shfaqen varet nga agjenti, ekipi dhe lejet tuaja.",
       "Në menynë e mesazhit, kopjoni lidhjen për ta hapur në ekipin dhe bisedën përkatëse, ose shënojeni si të palexuar për vete.",
       "Hapni <strong>Kutinë hyrëse</strong> në krye të <strong>Kanaleve</strong> për të parë të palexuarat sipas projektit, <strong>Direkte</strong> dhe <strong>të Përbashkëta</strong>. Prekni një mesazh për ta hapur në bisedë. Numërohen vetëm kanalet ku bëni pjesë. Sa herë hyni në një kanal, numri nis nga zero.",
       "Te <strong>Kanalet</strong>, çdo seksion i palosur tregon numrin e përgjithshëm të elementeve të palexuara që përmban.",
-      "Në iPhone, hapni <strong>Kanalet</strong> dhe prekni butonin lundrues <strong>+</strong> mbi skedat e poshtme. Zgjidhni <strong>Mesazh</strong>, <strong>Projekt</strong>, <strong>Kanal</strong> ose <strong>Agjent</strong>. Opsioni <strong>Detyrë</strong> shfaqet nëse keni një projekt ku mund të krijoni detyra.",
+      "Në aplikacionet për telefon, hapni <strong>Kanalet</strong> dhe prekni <strong>+</strong> pluskues mbi skedat e poshtme. Zgjidhni <strong>Mesazh</strong>, <strong>Projekt</strong>, <strong>Kanal</strong> ose <strong>Agjent</strong>. Opsioni <strong>Detyrë</strong> shfaqet nëse keni një projekt ku mund të krijoni detyra.",
       "Në aplikacionin për celular, prekni <strong>Më shumë</strong> në shiritin e poshtëm të navigimit. Butoni plus fshihet sa kohë që menuja është e hapur.",
       "<strong>Asistenti personal</strong> në menunë e majtë është biseda e asistentit tuaj personal. Kërkojini asistentit të gjejë dikë në listën aktuale të anëtarëve të ekipit.",
       "Çdo agjent me të cilin flisni ka bisedat e veta nën emrin e tij në menu. <strong>Bisedë e re</strong> hap një tjetër.",
@@ -21,7 +20,8 @@
       "Në faqen e një agjenti, <strong>Hap bisedën</strong>.",
       "Në një kanal, shkruani <strong>@</strong> dhe emrin e agjentit.",
       "Për të telefonuar një agjent, hapni bisedën me të në ekipin e zgjedhur dhe shtypni butonin e telefonatës. Për të ruajtur transkriptin, duhet të keni leje të shkruani në atë bisedë.",
-      "Te të preferuarat shihni personat, agjentët dhe dhomat ku keni qasje në ekipin e zgjedhur."
+      "Te të preferuarat shihni personat, agjentët dhe dhomat ku keni qasje në ekipin e zgjedhur.",
+      "Në listën e kanaleve, hap menynë pranë emrit të projektit dhe zgjidh cilësimet e projektit."
     ]
   },
   "start": {
@@ -44,7 +44,7 @@
       "Nëse një kanal duket bosh, hap <strong>Mesazhet e palexuara</strong> në kanal për të gjetur bisedat me mesazhe të palexuara.",
       "Shtoni një agjent të përbashkët në një kanal nga <strong>Detajet</strong> e kanalit → <strong>Agjentët</strong>. Agjentët privatë punojnë vetëm në bisedën private të pronarit të tyre.",
       "Përmendeni agjentin me <strong>@</strong> për ta pyetur diçka. Në një kanal me njerëz të tjerë, ai përgjigjet në fijen e përgjigjes nën mesazhin tuaj, që biseda kryesore të mbetet e lexueshme; në një bisedë vetëm me ju, përgjigjet në bisedën kryesore.",
-      "Ndërsa punon nga një mesazh, ai mesazh mban një reagim 👀.",
+      "Ndërsa punon nga një mesazh, ai mesazh mban një reagim 👀. Hapni reagimet e një mesazhi për të shfletuar ose kërkuar emoji. Për të shtuar një emoji në draft, prekni + dhe zgjidhni Emoji. Në të dyja rastet mund të zgjidhni kategorinë dhe ngjyrën e lëkurës.",
       "Pa përmendje, Jev, modeli i vendimeve të Nessie, vlerëson nëse një mesazh ka nevojë për një agjent fare. <strong>Detajet</strong> → <strong>Si u përgjigjen agjentët</strong> i vendosin ato zgjedhje për kanalin: cilat reagime mund të përdorin agjentët dhe cilat vendime çojnë në punë vijuese.",
       "Kur një agjent ju përmend me <strong>@</strong>, ose poston një kartelë që ju cakton juve për t’u përgjigjur, merrni një hyrje në zilen tuaj dhe të njëjtin njoftim në pajisjet tuaja si kur ju përmend një person. <strong>Cilësimet › Njoftimet › Përmendjet</strong> e ndez ose e fik njoftimin në pajisje. Edhe heshtja e kanalit e ndalon; hyrja në zilen tuaj mbetet."
     ]
@@ -143,9 +143,9 @@
       "Nën kartë, agjenti njofton kur ka bërë një pyetje te bileta, kur puna ka ngecur derisa ta shohë një njeri, dhe kur puna përfundon ose ndalet. Hapat e tij mbeten në fijen e punës së biletës.",
       "Për t’u përgjigjur, shkruaj një mesazh të vetëm nën kartë. Nëse është për punën e biletës, agjenti e përcjell fjalë për fjalë te fija e punës së biletës, ku e lexojnë personat që mund ta hapin atë fije. Bashkëngjitjet nuk përcillen: shtoji skedarët te bileta.",
       "Të duhet leje për të redaktuar tabelën e biletës. Nëse ke dërguar disa mesazhe, agjenti mund të të kërkojë ta përsëritësh përgjigjen në një mesazh të vetëm ose ta shkruash te bileta. Nëse puna ka mbaruar ose agjenti nuk mund ta përcjellë përgjigjen tënde, shkruaje te bileta.",
-      "Për të ndaluar lajmet e një bilete në bisedën tënde, fshi kartën e saj në aplikacionin web. Vetë puna vazhdon.",
+      "Për të ndalur lajmet e një tikete në bisedën tuaj, fshini kartën e saj. Vetë puna vazhdon.",
       "Nëse një biletë kalon në një projekt që nuk mund ta hapësh, titulli i saj nuk shfaqet më. Publikohet vetëm fundi i punës, si biletë që kaloi në një projekt tjetër.",
-      "Një bisedë projekti ka skedën <strong>Biletat</strong> me punën e agjentit në atë projekt. Është në aplikacionin web; aplikacionet e telefonit nuk e kanë ende.",
+      "Një bisedë projekti ka skedën <strong>Biletat</strong> me punën e agjentit në atë projekt.",
       "Pasi t’i zhvendosësh përditësimet e një projekti, puna në vazhdim merr një kartë të re në bisedën e re me lajmin e saj të radhës."
     ]
   },
@@ -176,7 +176,7 @@
     "title": "Ndryshoni drejtimin ndërsa punon",
     "steps": [
       "Shkruani në bisedë ndërsa agjenti është ende duke punuar. Kutia e mesazheve thotë <strong>e lexon në hapin e radhës</strong>.",
-      "Dërgojeni. Agjenti e merr mesazhin tuaj para hapit të radhës dhe e rregullon punën, pa filluar nga e para.",
+      "Dërgojeni. Agjenti e merr mesazhin tuaj para hapit të radhës dhe e rregullon punën, pa filluar nga e para. Përgjigjja qëndron në vend dhe mesazhet e reja shfaqen poshtë saj. Nëse i përgjigjeni një mesazhi të mëparshëm në një diskutim të veçantë, agjenti merr parasysh edhe atë mesazh.",
       "Për t’i thënë diçka vetëm agjentit, shkruani në procesin e tij të të menduarit. Ai mesazh <strong>mbahet në procesin e të menduarit</strong> në vend që të publikohet në bisedë, dhe mund të shihni se ku e lexoi agjenti."
     ],
     "notes": [
@@ -209,7 +209,8 @@
       "Nëse jeni personi që duhet të miratojë por nuk e shihni atë bisedë, kartela vjen edhe te biseda e Asistentit tuaj personal.",
       "Për emailin nga Gmail-i juaj, <strong>Miro dhe mos pyet përsëri</strong> ose <strong>Ndalo së pyeturi para dërgimit të emailit</strong> (<strong>për sot</strong>, <strong>për 30 ditë</strong> ose <strong>deri sa ta fik unë</strong>) ruan një rregull. Mund ta anuloni te <strong>Llogaritë e lidhura</strong>. Nuk zbatohet kurrë për një orar ose automatizim.",
       "Nuk ka listë të veçantë miratimesh. Ato janë gjithmonë në bisedën nga erdhën.",
-      "U përgjigjuni kartës së miratimit ose të lejes me kontrollet në vetë kartën, në iPhone si edhe në ueb. Nëse një kartë ju kërkon të hyni te një ofrues, bëjeni nga karta."
+      "Përgjigjuni një karte miratimi ose lejeje me butonat në vetë kartën. Nëse një kartë ju kërkon të hyni te një ofrues, bëjeni nga karta.",
+      "Faqen ose listën e detyrave mund ta hapni nga karta e publikimit edhe pasi të keni marrë vendimin."
     ],
     "figureAlt": "Një kartelë nga Dizajnuesi i agjentëve që propozon një agjent shitjesh, me Prano, Redakto dhe Refuzo",
     "figureCaption": "Një kartelë është pyetja dhe përgjigjja në një vend."
@@ -250,7 +251,7 @@
   "sendFiles": {
     "title": "Dërgoni dhe hapni skedarë në bisedë",
     "steps": [
-      "Në kutinë e mesazhit, zgjidhni <strong>Bashkëngjit skedarë</strong> ose tërhiqni skedarët në bisedë. Shkruani çfarë duhet të bëjë agjenti me ta dhe dërgojeni mesazhin. Përdorni <strong>Hiq</strong> pranë një skedari për ta hequr para dërgimit.",
+      "Në kutinë e mesazhit, zgjidhni <strong>Bashkëngjit skedarë</strong> ose tërhiqni skedarët në bisedë. Shkruani çfarë duhet të bëjë agjenti me ta dhe dërgojeni mesazhin. Përdorni <strong>Hiq</strong> pranë një skedari për ta hequr para dërgimit. Në aplikacionet për telefon, <strong>Regjistro mesazh zanor</strong> te kutia e mesazhit bashkëngjit një regjistrim që të tjerët mund ta dëgjojnë në bisedë.",
       "Për të hapur një skedar që ju ka dërguar dikush, zgjidhni emrin e tij në mesazh. Përdorni <strong>Shkarko</strong> për të ruajtur një kopje ose <strong>Ruaj te Dokumentet</strong> për të zgjedhur një dosje ku mund të shkruani. Mbyllni pamjen paraprake për t’u kthyer te mesazhi.",
       "Nëse Nessie nuk mund ta konfirmonte dërgimin, zgjidhni <strong>Provo përsëri ta dërgosh këtë mesazh</strong> në përpjekjen origjinale. Kjo kontrollon të njëjtin dërgim dhe i mban bashkë bashkëngjitjet e tij."
     ]
@@ -309,6 +310,7 @@
     "title": "Dobi për të ditur",
     "items": [
       "Biseda juaj me Asistentin personal, ose me një agjent të integruar, është private për ju, dhe aty agjenti punon me lejet tuaja.",
+      "Kur një agjent i kërkon ndihmë një specialisti, Nessie mban mend kush e bëri kërkesën fillestare. Lejet që keni aktualisht në këtë ekip përcaktojnë cilat detyra dhe përgjigje mund të lexoni.",
       "Agjentët përgjigjen në gjatësinë që do t’i përgjigjej një koleg. Kërkoni më shumë detaje dhe ai i jep.",
       "Nëse një bisedë nuk mund të nisë, mesazhi juaj mbetet në kutinë dhe arsyeja shfaqet mbi të, kështu që asgjë që keni shkruar nuk humbet.",
       "Pasi të keni një bisedë me një agjent, faqja e tij e hapjes tregon <strong>Fillo me bisedën e fundit</strong> në qoshen e poshtme. Kur është e ndezur, zgjedhja e agjentit në menu hap bisedën tuaj të fundit në vend të faqes së hapjes. Për t’u kthyer te faqja e hapjes, zgjidhni sërish agjentin nga brenda asaj bisede, ku mund ta çaktivizoni.",
@@ -321,7 +323,7 @@
     "title": "Thirrjet zanore me një agjent",
     "intro": "Nisni një bisedë zanore drejtpërdrejt me një agjent nga kreu i bisedës. Audioja kalon direkt mes pajisjes suaj dhe Fish Audio, OpenAI ose Google, ndërsa transkripti me tekst ruhet në bisedë.",
     "steps": [
-      "Hapni një bisedë me agjentin që dëshironi të telefononi dhe shtypni butonin e thirrjes në krye.",
+      "Hapni një bisedë me agjentin që dëshironi të telefononi dhe shtypni butonin e thirrjes në krye. Në aplikacionet për telefon, lejoni hyrjen te mikrofoni kur t’ju kërkohet.",
       "Rreth agjentit → Modeli → Më shumë opsione → Zëri — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Përdorni Kthehu te biseda gjatë thirrjes për të parë miratimet, kartat ose përgjigjet pa e ndërprerë audion."
     ],
@@ -329,7 +331,8 @@
       "Audioja e papërpunuar e mikrofonit dhe altoparlantit shkon drejtpërdrejt te Fish Audio, OpenAI ose Google dhe nuk ruhet e as ritransmetohet kurrë si audio nga Nessie.",
       "Pjesët e transkriptit dërgohen në grupe të numëruara duke ndjekur lejet e shkarkimit dhe politikën e mbajtjes së bisedës.",
       "Nëse lidhja ndërpritet para konfirmimit të grupit të fundit, Nessie ruan tekstin e marrë dhe i shënon regjistrin e skedarin si të pjesshëm.",
-      "Një telefonatë zgjat për sa kohë ka kredite për ta paguar. Nëse mbarojnë gjatë telefonatës, rreth një minutë para fundit do të dëgjoni tri bip-e të shkurtra, agjenti do t’ju përshëndesë dhe regjistrimi i telefonatës do të tregojë se kreditet mbaruan."
+      "Një telefonatë zgjat për sa kohë ka kredite për ta paguar. Nëse mbarojnë gjatë telefonatës, rreth një minutë para fundit do të dëgjoni tri bip-e të shkurtra, agjenti do t’ju përshëndesë dhe regjistrimi i telefonatës do të tregojë se kreditet mbaruan.",
+      "Aplikacionet për iPhone, iPad dhe Android telefonojnë me të njëjtin zë si në ueb: Fish Audio, OpenAI ose Google, sipas cilësimit të agjentit."
     ]
   }
 }

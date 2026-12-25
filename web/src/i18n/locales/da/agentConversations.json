@@ -7,13 +7,12 @@
   "where": {
     "title": "Sådan finder du den",
     "items": [
-      "På iPhone (forhåndsvisningen, iOS 17 eller nyere) skal du starte fra fanen <strong>Kanaler</strong> og åbne samtalen. Godkendelses- og tilladelseskort vises i samtalen, så du svarer på dem dér. Du behøver ikke åbne samtalen i en browser.",
-      "På iPhone er en samtales sektioner, f.eks. <strong>Filer</strong>, synlige i selve samtalen. Vælg en for at åbne den. Du går tilbage ved at trykke på tilbageknappen eller stryge ind fra skærmens venstre kant.",
-      "På iPhone bruger du beskedfeltets værktøjer til opgaver som at vedhæfte filer, sætte et mål eller starte dyb research. Hvilke værktøjer der vises, afhænger af agenten, dit team og dine tilladelser.",
+      "I telefonapps starter du på fanen <strong>Kanaler</strong> og åbner samtalen. Godkendelses- og tilladelseskort vises der, så du kan svare uden en browser.",
+      "Værktøjerne ved beskedfeltet vedhæfter filer, sætter et mål eller starter en dybdegående undersøgelse. Hvilke der vises, afhænger af agenten, dit team og dine tilladelser.",
       "Kopiér linket i beskedens menu for at åbne den i det rette team og den rette samtale, eller markér den som ulæst for dig selv.",
       "Åbn <strong>Indbakke</strong> øverst i <strong>Kanaler</strong> for at se ulæste efter projekt, <strong>Direkte</strong> og <strong>Delte</strong>. Tryk på en besked for at åbne den i samtalen. Kun kanaler, du er medlem af, tæller med. Hver gang du går ind i en kanal, starter tallet på nul.",
       "Under <strong>Kanaler</strong> viser hver sammenfoldet sektion det samlede antal ulæste elementer i sektionen.",
-      "Åbn <strong>Kanaler</strong> på iPhone, og tryk på den flydende <strong>+</strong>-knap over fanerne nederst. Vælg <strong>Besked</strong>, <strong>Projekt</strong>, <strong>Kanal</strong> eller <strong>Agent</strong>. <strong>Opgave</strong> vises, hvis du har et projekt, hvor du kan oprette opgaver.",
+      "I telefonapps skal du åbne <strong>Kanaler</strong> og trykke på det svævende <strong>+</strong> over de nederste faner. Vælg <strong>Besked</strong>, <strong>Projekt</strong>, <strong>Kanal</strong> eller <strong>Agent</strong>. <strong>Opgave</strong> vises, hvis du har et projekt, hvor du kan oprette opgaver.",
       "Tryk på <strong>Mere</strong> i den nederste navigationslinje i mobilappen. Plusknappen er skjult, mens menuen er åben.",
       "<strong>Personlig assistent</strong> i den venstre menu er din egen assistents samtale. Bed din assistent om at finde en person på teamets aktuelle medlemsliste.",
       "Hver agent, du taler med, har sine samtaler under sit navn i menuen. <strong>Ny samtale</strong> starter en ny.",
@@ -21,7 +20,8 @@
       "På en agents side: <strong>Åbn samtale</strong>.",
       "I en kanal skriver du <strong>@</strong> og agentens navn.",
       "Hvis du vil ringe til en agent, skal du åbne samtalen med agenten i det valgte team og bruge opkaldsknappen. Du skal have lov til at skrive i samtalen for at gemme udskriften der.",
-      "Dine favoritter viser de personer, agenter og rum, du har adgang til i det valgte team."
+      "Dine favoritter viser de personer, agenter og rum, du har adgang til i det valgte team.",
+      "Åbn menuen ved siden af projektets navn på kanallisten for at gå til projektets indstillinger."
     ]
   },
   "start": {
@@ -44,7 +44,7 @@
       "Hvis en kanal ser tom ud, skal du åbne <strong>Ulæste beskeder</strong> i kanalen for at finde samtaler med ulæste beskeder.",
       "Tilføj en delt agent til en kanal under kanalens <strong>Detaljer</strong> → <strong>Agenter</strong>. Private agenter arbejder kun i deres ejers private samtale.",
       "Nævn agenten med <strong>@</strong> for at spørge den om noget. I en kanal med andre svarer den i svartråden under din besked, så hovedchatten forbliver læsbar; i en samtale med kun dig svarer den i hovedchatten.",
-      "Mens den arbejder ud fra en besked, har den besked en 👀-reaktion.",
+      "Mens den arbejder ud fra en besked, har den besked en 👀-reaktion. Åbn reaktionerne på en besked for at gennemse eller søge efter emoji. Tryk på + og vælg Emoji for at føje en emoji til kladden. Begge steder kan du vælge kategori og hudtone.",
       "Uden en omtale vurderer Jev, Nessies beslutningsmodel, om en besked overhovedet har brug for en agent. <strong>Detaljer</strong> → <strong>Hvordan agenter svarer</strong> sætter valgene for kanalen: hvilke reaktioner agenter må bruge, og hvilke beslutninger der fører til opfølgende arbejde.",
       "Når en agent nævner dig med <strong>@</strong> eller sender et kort, der udpeger dig til at svare, får du et punkt i din klokke og den samme notifikation på dine enheder, som når en person nævner dig. <strong>Indstillinger › Notifikationer › Omtaler</strong> slår notifikationen på dine enheder til eller fra. Den stopper også, hvis du slår lyden fra for kanalen; punktet i din klokke bliver stående."
     ]
@@ -143,9 +143,9 @@
       "Under kortet fortæller agenten, når den har stillet et spørgsmål på ticketet, når arbejdet sidder fast, indtil et menneske ser på det, og når arbejdet bliver færdigt eller stopper. Dens trin bliver i ticketets arbejdstråd.",
       "Svar med én besked under kortet. Er den ment til arbejdet på ticketet, giver agenten den ord for ord videre til ticketets arbejdstråd, hvor dem, der kan åbne tråden, læser den. Vedhæftninger følger ikke med: læg filer på ticketet.",
       "Du skal have ret til at redigere ticketets board. Har du sendt flere beskeder, kan agenten bede dig om at gentage svaret i én besked eller skrive det på ticketet. Er arbejdet afsluttet, eller kan agenten ikke give dit svar videre, så skriv det på ticketet.",
-      "Slet kortet i webappen for at stoppe nyhederne om et ticket i din samtale. Selve arbejdet fortsætter.",
+      "Slet en tickets kort for at stoppe nyheder om den i din samtale. Selve arbejdet fortsætter.",
       "Flyttes et ticket til et projekt, du ikke kan åbne, vises dets titel ikke længere. Kun slutningen af arbejdet bliver postet, som et ticket, der er flyttet til et andet projekt.",
-      "En projektsamtale har fanen <strong>Tickets</strong> med agentens arbejde på det projekt. Den findes i webappen; telefonappene har den ikke endnu.",
+      "En projektsamtale har fanen <strong>Tickets</strong> med agentens arbejde på det projekt.",
       "Når du har flyttet et projekts opdateringer, får igangværende arbejde et nyt kort i den nye samtale med sin næste nyhed."
     ]
   },
@@ -176,7 +176,7 @@
     "title": "Skift kurs, mens den arbejder",
     "steps": [
       "Skriv i samtalen, mens agenten stadig arbejder. Beskedfeltet siger <strong>den læser dette ved sit næste trin</strong>.",
-      "Send den. Agenten tager din besked, før sit næste trin, og justerer sig uden at starte forfra.",
+      "Send den. Agenten tager din besked, før sit næste trin, og justerer sig uden at starte forfra. Svaret bliver stående, og dine nye beskeder vises nedenunder. Svarer du på en ældre besked i en tråd, tager agenten også højde for den.",
       "Vil du sige noget til agenten alene, skriv i stedet i dens tankeproces. Beskeden <strong>gemmes i dens tankeproces</strong> i stedet for at blive sendt til samtalen, og du kan se, hvor agenten læste den."
     ],
     "notes": [
@@ -209,7 +209,8 @@
       "Hvis du er den person, der skal godkende, men ikke kan se den samtale, kommer kortet også til din Personlige assistent-samtale.",
       "For mail fra din egen Gmail gemmer <strong>Godkend, og spørg ikke igen</strong> eller <strong>Stop med at spørge før afsendelse af mail</strong> (<strong>for i dag</strong>, <strong>for 30 dage</strong> eller <strong>indtil jeg slår det fra</strong>) en regel. Du kan tage den tilbage under <strong>Forbundne konti</strong>. Den gælder aldrig for en plan eller en automatisering.",
       "Der findes ingen særskilt liste over godkendelser. De ligger altid i den samtale, de kom fra.",
-      "Svar på et godkendelses- eller tilladelseskort med kortets egne knapper, på iPhone ligesom på nettet. Hvis et kort beder dig logge ind hos en udbyder, gør du det fra kortet."
+      "Besvar et godkendelses- eller tilladelseskort med knapperne på selve kortet. Hvis et kort beder dig logge ind hos en udbyder, gør du det fra kortet.",
+      "Du kan åbne siden eller opgavelisten fra kortet til udgivelse, også efter du har truffet en beslutning."
     ],
     "figureAlt": "Et kort fra Agentdesigneren, der foreslår en salgsagent, med Accepter, Rediger og Afvis",
     "figureCaption": "Et kort er spørgsmålet og svaret samlet ét sted."
@@ -250,7 +251,7 @@
   "sendFiles": {
     "title": "Send og åbn filer i chatten",
     "steps": [
-      "I beskedfeltet skal du vælge <strong>Vedhæft filer</strong> eller trække filer ind i samtalen. Skriv, hvad agenten skal gøre med dem, og send derefter beskeden. Brug <strong>Fjern</strong> ved siden af en fil for at tage den ud, før du sender.",
+      "I beskedfeltet skal du vælge <strong>Vedhæft filer</strong> eller trække filer ind i samtalen. Skriv, hvad agenten skal gøre med dem, og send derefter beskeden. Brug <strong>Fjern</strong> ved siden af en fil for at tage den ud, før du sender. I telefonapps vedhæfter <strong>Optag talebesked</strong> i beskedfeltet en optagelse, som andre kan afspille i samtalen.",
       "Hvis du vil åbne en fil, som nogen har sendt, skal du vælge dens navn i beskeden. Brug <strong>Download</strong> for at gemme en kopi eller <strong>Gem i Docs</strong> for at vælge en mappe, du kan skrive til. Luk forhåndsvisningen for at vende tilbage til beskeden.",
       "Hvis Nessie ikke kunne bekræfte leveringen, skal du vælge <strong>Prøv at sende denne besked igen</strong> på det oprindelige forsøg. Det kontrollerer den samme afsendelse og holder dens vedhæftede filer samlet."
     ]
@@ -309,6 +310,7 @@
     "title": "Godt at vide",
     "items": [
       "Din samtale med din Personlige assistent, eller med en indbygget agent, er privat for dig, og der arbejder agenten med dine tilladelser.",
+      "Når en agent beder en specialist om hjælp, husker Nessie, hvem der oprindeligt bad om arbejdet. Dine nuværende rettigheder i dette team afgør, hvilke opgaver og svar du kan læse.",
       "Agenter svarer i den længde, en kollega ville. Bed om mere detalje, så får du den.",
       "Hvis en samtale ikke kan startes, bliver din besked i boksen, og årsagen vises over den, så intet af det, du har skrevet, går tabt.",
       "Når du har en samtale med en agent, viser dens startside <strong>Start med seneste samtale</strong> i nederste hjørne. Når det er slået til, åbner valg af agenten i menuen din seneste samtale i stedet for startsiden. Vælg agenten igen inde i samtalen for at komme tilbage til startsiden, hvor du kan slå det fra.",
@@ -321,7 +323,7 @@
     "title": "Taleopkald med en agent",
     "intro": "Start en live talesamtale med en agent direkte fra samtalens header. Lyden sendes direkte mellem din enhed og Fish Audio, OpenAI eller Google, mens teksttransskriptet streames ind i samtalen.",
     "steps": [
-      "Åbn en samtale med den agent, du vil ringe til, og tryk på opkaldsknappen i headeren.",
+      "Åbn en samtale med den agent, du vil ringe til, og tryk på opkaldsknappen i headeren. I telefonapps skal du give adgang til mikrofonen, når du bliver spurgt.",
       "Om → Model → Flere muligheder → Stemme — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Brug Tilbage til chat under opkaldet for at se godkendelser, kort eller svar i hovedchatten uden at afbryde lyden."
     ],
@@ -329,7 +331,8 @@
       "Rå lyd fra mikrofon og højttaler sendes direkte til Fish Audio, OpenAI eller Google og gemmes eller videresendes aldrig som lyd af Nessie.",
       "Transskriptuddrag gemmes i nummererede batches og følger samtalens normale adgangs- og opbevaringsregler.",
       "Hvis forbindelsen afbrydes før sidste batch bekræftes, bevarer Nessie den modtagne tekst og markerer opkaldsloggen og filen som delvis.",
-      "Et opkald varer, så længe der er kreditter til at betale for det. Hvis de slipper op under opkaldet, hører du tre korte bip cirka et minut før slutningen, agenten siger farvel, og opkaldsposten viser, at kreditterne slap op."
+      "Et opkald varer, så længe der er kreditter til at betale for det. Hvis de slipper op under opkaldet, hører du tre korte bip cirka et minut før slutningen, agenten siger farvel, og opkaldsposten viser, at kreditterne slap op.",
+      "Apps til iPhone, iPad og Android ringer med samme stemme som på nettet: Fish Audio, OpenAI eller Google, alt efter hvad agenten er sat til."
     ]
   }
 }

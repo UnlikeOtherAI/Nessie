@@ -55,7 +55,7 @@
     "after": [
       "Az oldal <strong>Élőben itt: …</strong> feliratot mutat, amint a buborék betöltődik a webhelyén. Az üzenetek a Clients postafiókjába érkeznek.",
       "A <strong>Show on</strong> résznél válassza ki a mobilt, a táblagépet és/vagy az asztali gépet. Kezdetben mindhárom ki van jelölve; az összes kijelölés törlésével mindenhol elrejtheti a csevegést. A böngésző szélessége dönt: mobil 768 px alatt, táblagép 768–1023 px, asztali gép 1024 px-től. A megjelenés előnézete látható marad.",
-      "iPhone-on a szöveg szerkesztése után koppintson a <strong>Save</strong> gombra. A webalkalmazás automatikusan menti a módosításokat. A csevegést később a <strong>Csatornák</strong> menüből nyithatja meg, vagy a beérkezett üzenetek nézetben, ha csak ez a csevegés látszik, nyomja meg a <strong>Csatorna beállításai</strong> gombot.",
+      "A csevegést később a <strong>Csatornák</strong> menüből nyithatja meg, vagy a beérkezett üzenetek nézetben, ha csak ez a csevegés látszik, nyomja meg a <strong>Csatorna beállításai</strong> gombot.",
       "A buborék weboldalról való eltávolításához kapcsolja ki a <strong>Megjelenítés a weboldalon</strong> kapcsolót a <strong>Helyezze el a weboldalán</strong> részben. Néhány percen belül eltűnik, a beszélgetései pedig megmaradnak a postafiókban.",
       "Amíg egyetlen ügynök sem válaszol a látogatóknak, az oldal állapota ezt mondja: <strong>No agent answers visitors yet</strong>, és a csapata minden csevegésre a postafiókban válaszol."
     ],
@@ -132,7 +132,7 @@
       "Ha a Nessie a <strong>Beállítás befejezése</strong> üzenetet jeleníti meg, nyomja meg a <strong>Újrapróbálkozás</strong> gombot. A válaszok addig tiltva maradnak, amíg a Meta meg nem erősíti a számot.",
       "A Meta-bejelentkezés 15 percig érvényes. Utána jelentkezzen be újra a Metával.",
       "Az ügyfél utolsó üzenetétől számított 24 órán belül válaszolhat, legfeljebb 4 096 karakteres szövegben. Ezután a vázlat a válaszmezőben marad, de a <strong>Küldés</strong> gomb addig inaktív, amíg az ügyfél újra nem ír.",
-      "Az ügyfelek által küldött fotók, hangüzenetek, videók és fájlok az üzenetükkel együtt megmaradnak. A válaszok csak szövegesek.",
+      "Az ügyfelek által küldött fotók, hangüzenetek, videók és fájlok az üzenetükkel együtt megmaradnak. A hangüzenetek és a videók ott le is játszhatók, a telefonos alkalmazásokban pedig a sebesség is módosítható. A válaszok csak szövegesek.",
       "A Nessie soha nem küld kétszer választ. Ha a WhatsApp nem erősíti meg, hogy a válasz megérkezett, az üzenet a <strong>Kézbesítés nem igazolt</strong> állapotot mutatja.",
       "Az ügynökök csak olyan WhatsApp-számon dolgoznak, amely <strong>Csapat</strong> státusszal van csatlakoztatva."
     ]
@@ -178,7 +178,7 @@
     "steps": [
       "Nyissa meg a csatorna oldalát, és keresse meg az ügynököt az <strong>Ügynökök</strong> alatt. Weboldali csevegésnél a <strong>Ki válaszol</strong> lépésben van.",
       "Adja neki a <strong>Piszkozatok jóváhagyásra</strong> vagy az <strong>Automatikusan válaszol</strong> szerepkört, e-mailnél pedig a <strong>Piszkozat</strong> szerepkört. A mező a szerepkör alatt jelenik meg.",
-      "iPhone-on a szöveg szerkesztése után koppintson a <strong>Save</strong> gombra. A webalkalmazás automatikusan menti a módosításokat."
+      "A telefonos alkalmazásokban a szöveg szerkesztése után koppintson a(z) <strong>Save</strong> gombra. A webalkalmazás automatikusan menti a módosításokat."
     ],
     "after": [
       "Az ügynök minden alkalommal megkapja őket, amikor ügyfélüzenet érkezik erre a csatornára, az ügyfél szövegétől elkülönítve. Máshol nem jutnak el hozzá.",

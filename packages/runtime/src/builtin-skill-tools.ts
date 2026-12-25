@@ -79,7 +79,7 @@ export const PLATFORM_SKILL_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'retro_run_traces', category: 'knowledge', label: 'Inspect retro run traces', safe: true,
     requiresExplicitGrant: true, requiresPersonalAssistantGrant: true,
-    summary: 'Summarize recent run friction, failing tool calls, retries, and before/after deltas for retro.',
+    summary: 'Compare recent run failures, tool calls and retries for a retrospective.',
     description: 'Inspect deterministic trace metrics across recent eligible runs in this project/channel: '
       + 'run outcomes, step/tool-call counts, failing tool hotspots with exact runId/toolCallId previews, '
       + 'consecutive failure retries (wheel-spinning), and optional before/after metrics around a timestamp '

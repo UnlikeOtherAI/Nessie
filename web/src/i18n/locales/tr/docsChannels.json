@@ -55,7 +55,7 @@
     "after": [
       "Balon sitenizde yüklendiğinde sayfa <strong>Şurada canlı …</strong> yazar. Mesajlar Clients gelen kutusuna düşer.",
       "<strong>Show on</strong> altında telefon, tablet ve/veya masaüstünü seçin. Başlangıçta üçü de seçilidir; sohbeti her yerde gizlemek için tüm seçimleri kaldırın. Tarayıcı genişliği esas alınır: telefon 768 px altı, tablet 768–1023 px, masaüstü 1024 px ve üzeri. Tasarım önizlemesi görünür kalır.",
-      "iPhone’da metni düzenledikten sonra <strong>Save</strong> düğmesine dokunun. Web uygulamasında değişiklikler otomatik olarak kaydedilir. Sohbeti daha sonra değiştirmek için <strong>Kanallar</strong>’dan açın ya da yalnızca bu sohbet görünürken gelen kutusunda <strong>Kanal ayarları</strong>’na basın.",
+      "Sohbeti daha sonra değiştirmek için <strong>Kanallar</strong>’dan açın ya da yalnızca bu sohbet görünürken gelen kutusunda <strong>Kanal ayarları</strong>’na basın.",
       "Balonu web sitenizden kaldırmak için <strong>Web sitenizde yayınlayın</strong> altındaki <strong>Web sitenizde göster</strong> seçeneğini kapatın. Birkaç dakika içinde kaybolur, konuşmaları ise gelen kutusunda kalır.",
       "Ziyaretçilere yanıt veren bir ajan olmadığı sürece sayfanın durumu <strong>No agent answers visitors yet</strong> der ve ekibiniz her sohbeti gelen kutusunda yanıtlar."
     ],
@@ -132,7 +132,7 @@
       "Nessie <strong>Kurulum tamamlanıyor</strong> derse <strong>Yeniden dene</strong>’ye basın. Meta numarayı onaylayana kadar yanıtlar kapalı kalır.",
       "Meta oturumu 15 dakika geçerlidir. Bundan sonra Meta ile yeniden oturum açın.",
       "Müşterinin son mesajından itibaren 24 saat içinde, en fazla 4.096 karakterlik metinle yanıt verebilirsiniz. Bundan sonra taslağınız yanıt kutusunda kalır, ancak müşteri yeniden yazana kadar <strong>Gönder</strong> kapalıdır.",
-      "Müşterilerin gönderdiği fotoğraflar, sesli mesajlar, videolar ve dosyalar mesajlarıyla birlikte saklanır. Yanıtlar yalnızca metindir.",
+      "Müşterilerin gönderdiği fotoğraflar, sesli mesajlar, videolar ve dosyalar mesajlarıyla birlikte saklanır. Sesli mesajlar ve videolar orada oynatılır; telefon uygulamalarında hızı değiştirebilirsiniz. Yanıtlar yalnızca metindir.",
       "Nessie bir yanıtı asla iki kez göndermez. WhatsApp yanıtın ulaştığını doğrulamazsa mesajda <strong>Teslimat doğrulanamadı</strong> görünür.",
       "Ajanlar yalnızca <strong>Ekip</strong> olarak bağlanmış bir WhatsApp numarasında çalışır."
     ]
@@ -178,7 +178,7 @@
     "steps": [
       "Kanalın sayfasını açın ve ajanı <strong>Ajanlar</strong> altında bulun. Bir web sitesi sohbetinde <strong>Kim yanıtlar</strong> adımındadır.",
       "Ona <strong>Onay için taslaklar</strong> veya <strong>Otomatik yanıtlar</strong> rolünü, e-postada ise <strong>Taslak</strong> rolünü verin. Kutu rolün altında görünür.",
-      "iPhone’da metni düzenledikten sonra <strong>Save</strong> düğmesine dokunun. Web uygulamasında değişiklikler otomatik olarak kaydedilir."
+      "Telefon uygulamalarında metni düzenledikten sonra <strong>Save</strong> öğesine dokunun. Web uygulamasında değişiklikler otomatik olarak kaydedilir."
     ],
     "after": [
       "Ajan bunları bu kanala her müşteri iletisi geldiğinde, müşterinin yazdığından ayrı olarak alır. Başka hiçbir yerde ona ulaşmazlar.",
@@ -237,7 +237,7 @@
     "title": "Bilmeniz iyi olur",
     "items": [
       "Burada bağladığınız bir WhatsApp numarası konuşmalar içindir. <strong>Onaya gönder</strong> altındaki Outreach şablonları için sunulmaz.",
-      "WhatsApp replies olur kullanılabilir for 24 hours after customer’s last mesaj. On Facebook ve Instagram, check <strong>Replies</strong> üzerinde kanal sayfa. It shows when kişiler üzerinde sizin ekip ebilir reply for up içiçinde seven days.",
+      "WhatsApp’ta müşterinin son mesajından sonra 24 saat boyunca yanıt verilebilir. Facebook ve Instagram’da kanal sayfasındaki <strong>Yanıtlar</strong> bölümüne bakın. Burada ekibinizdekilerin yedi güne kadar ne zamana dek yanıt verebileceği gösterilir.",
       "Bir web sitesi sohbet ajanı, başka yerlerde ne görebilirse görsün, yalnızca sizin seçtiğiniz klasörleri okur.",
       "Bir ajan, tek bir sohbete saatte en fazla 8 ve günde 30 otomatik yanıt gönderir.",
       "<strong>Kişisel</strong> olarak bağladığınız bir e-posta adresi kendi postanız olarak kalır ve <strong>Yalnızca siz</strong> olarak işaretlenir. Yalnızca paylaşırsanız bir ekip kanalı olur.",
@@ -254,8 +254,8 @@
       "<strong>e-posta.</strong> On bir paylaşılan mailbox, check <strong>Incoming mail</strong>. Eğer it says <strong>Catching up</strong>, more mail olur queued. Kullanın <strong>Sync now</strong> if offered. İçiçinde <strong>Inbox monitor needs attention</strong>, choose someone ile geçerli mailbox erişim under <strong>Reads incoming mail as</strong> veya ask geçerli monitor içiçinde sign içinde again. Eğer bir paylaşılan Google connection needs reconnecting, ask person who paylaşılan it içiçinde reconnect their Google hesap. İçiçinde other paylaşılan mailboxes, use <strong>Açın mailbox ayarlar</strong> when offered.",
       "<strong>Facebook ve Instagram.</strong> Kontrol edin <strong>Incoming mesajlar</strong>. Kullanın <strong>Deneyin again</strong> if provider could not olur reached veya kanal needs attention. Eğer it says <strong>Needs reconnecting</strong>, use <strong>Reconnect</strong>. Once it says <strong>Receiving mesajlar</strong>, use <strong>Import recent konuşmalar</strong> if siz need içiçinde bring içinde recent mesajlar.",
       "<strong>WhatsApp.</strong> Eğer setup olur interrupted, open number ve select <strong>Finish setup</strong>. Eğer bir existing kanal says <strong>Needs reconnecting</strong>, select <strong>Reconnect</strong> ve choose same number içinde Meta içiçinde keep kanal’s history.",
-      "<strong>SMS.</strong> In <strong>yönetici</strong> › <strong>telefon numbers</strong>, open number ve check its <strong>ayrıntılar</strong>. Eğer messaging setup olur interrupted, use <strong>Continue setup</strong> when offered. Eğer provider hasn’t confirmed sonuç, use <strong>Kontrol edin durum</strong> before retrying. Eğer bir ekip metin fails for lack of prepaid credit, ekle credit içiçinde assigned ekip before trying again.",
-      "<strong>Website chat.</strong> Açın chat’s design sayfa ve check <strong>göster üzerinde sizin website</strong> under <strong>Put it üzerinde sizin website</strong>. Eğer it olur üzerinde ve visitors still cannot gör chat, use <strong>kopya code</strong> içiçinde check that site has embed for this chat. Açın published sayfa ve send bir test mesaj. Kontrol edin that it appears içinde <strong>Clients</strong> › <strong>Inbox</strong> under that chat’s hesap."
+      "<strong>SMS.</strong> <strong>Yönetici</strong> › <strong>Telefon numaraları</strong> altında numarayı açın ve <strong>Ayrıntılar</strong> bölümünü kontrol edin. Mesajlaşma kurulumu yarıda kaldıysa, sunulduğunda <strong>Kuruluma devam et</strong>’i kullanın. Sağlayıcı sonucu onaylamadıysa yeniden denemeden önce <strong>Durumu kontrol et</strong>’i kullanın. Bir ekip SMS’i ön ödemeli kredi yetersizliğinden gönderilemezse yeniden denemeden önce numaranın atandığı ekibe kredi ekleyin.",
+      "<strong>Web sitesi sohbeti.</strong> Sohbetin tasarım sayfasını açın ve <strong>Web sitenizde yayınlayın</strong> altındaki <strong>Web sitenizde göster</strong> seçeneğini kontrol edin. Açıksa ve ziyaretçiler sohbeti yine göremiyorsa, sitede bu sohbetin kodunun bulunduğunu doğrulamak için <strong>Kodu kopyala</strong>’yı kullanın. Yayınlanan sayfayı açıp bir deneme mesajı gönderin. Mesajın <strong>Clients</strong> › <strong>Gelen kutusu</strong>’nda bu sohbetin hesabı altında göründüğünü kontrol edin."
     ]
   }
 }

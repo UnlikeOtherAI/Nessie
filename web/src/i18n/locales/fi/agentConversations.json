@@ -7,13 +7,12 @@
   "where": {
     "title": "Mistä sen löytää",
     "items": [
-      "iPhonessa (esikatselu, iOS 17 tai uudempi) aloita <strong>Kanavat</strong>-välilehdeltä ja avaa keskustelu. Hyväksyntä- ja käyttöoikeuskortit näkyvät keskustelussa, joten vastaat niihin siellä. Keskustelua ei tarvitse avata selaimessa.",
-      "iPhonessa keskustelun osiot, kuten <strong>Tiedostot</strong>, näkyvät keskustelussa itsessään. Avaa osio valitsemalla se. Palaat takaisin napauttamalla takaisin-painiketta tai pyyhkäisemällä näytön vasemmasta reunasta.",
-      "iPhonessa käytä viestikentän työkaluja esimerkiksi tiedostojen liittämiseen, tavoitteen asettamiseen tai syvätutkimuksen aloittamiseen. Näkyvät työkalut riippuvat agentista, tiimistäsi ja käyttöoikeuksistasi.",
+      "Aloita puhelinsovelluksissa välilehdeltä <strong>Kanavat</strong> ja avaa keskustelu. Hyväksyntä- ja käyttöoikeuskortit näkyvät siellä, joten voit vastata ilman selainta.",
+      "Viestikentän työkaluilla liitetään tiedostoja, asetetaan tavoite tai aloitetaan syvätutkimus. Näkyvät työkalut riippuvat agentista, tiimistäsi ja käyttöoikeuksistasi.",
       "Kopioi viestin valikosta linkki, joka avaa viestin oikean tiimin keskustelussa, tai merkitse viesti itsellesi lukemattomaksi.",
       "Avaa <strong>Saapuneet</strong> <strong>Kanavien</strong> yläosasta nähdäksesi lukemattomat projekteittain sekä <strong>Yksityiset</strong> ja <strong>Jaetut</strong>. Napauta viestiä avataksesi sen keskustelussa. Vain kanavat, joiden jäsen olet, lasketaan. Aina kun liityt kanavalle, sen laskuri alkaa nollasta.",
       "Kohdassa <strong>Kanavat</strong> kukin suljettu osio näyttää, montako lukematonta kohdetta siinä on.",
-      "Avaa iPhonessa <strong>Kanavat</strong> ja napauta alavälilehtien yläpuolella olevaa kelluvaa <strong>+</strong>-painiketta. Valitse <strong>Viesti</strong>, <strong>Projekti</strong>, <strong>Kanava</strong> tai <strong>Agentti</strong>. <strong>Tehtävä</strong> näkyy, jos sinulla on projekti, jossa voit luoda tehtäviä.",
+      "Avaa puhelinsovelluksissa <strong>Kanavat</strong> ja napauta alavälilehtien yläpuolella kelluvaa <strong>+</strong>-painiketta. Valitse <strong>Viesti</strong>, <strong>Projekti</strong>, <strong>Kanava</strong> tai <strong>Agentti</strong>. <strong>Tehtävä</strong> näkyy, jos sinulla on projekti, jossa voit luoda tehtäviä.",
       "Napauta mobiilisovelluksen alareunan navigointipalkissa <strong>Lisää</strong>. Pluspainike pysyy piilossa, kun valikko on auki.",
       "<strong>Personal Assistant</strong> vasemmassa valikossa on oman avustajasi keskustelu. Pyydä avustajaasi etsimään henkilö tiimin ajantasaisesta jäsenluettelosta.",
       "Jokaisen agentin keskustelut ovat valikossa sen nimen alla. <strong>Uusi keskustelu</strong> aloittaa uuden.",
@@ -21,7 +20,8 @@
       "Agentin sivulla: <strong>Avaa keskustelu</strong>.",
       "Kanavalla kirjoita <strong>@</strong> ja agentin nimi.",
       "Jos haluat soittaa agentille, avaa sen keskustelu valitussa tiimissä ja paina soittopainiketta. Puhelun tekstiversion voi tallentaa vain, jos sinulla on oikeus lähettää viestejä keskusteluun.",
-      "Suosikeissa näet henkilöt, agentit ja huoneet, joihin sinulla on pääsy valitussa tiimissä."
+      "Suosikeissa näet henkilöt, agentit ja huoneet, joihin sinulla on pääsy valitussa tiimissä.",
+      "Avaa projektin asetukset kanavaluettelossa projektin nimen vieressä olevasta valikosta."
     ]
   },
   "start": {
@@ -44,7 +44,7 @@
       "Jos kanava näyttää tyhjältä, avaa kanavalla <strong>Lukemattomat viestit</strong>, niin löydät keskustelut, joissa on lukemattomia viestejä.",
       "Lisää jaettu agentti kanavalle kanavan <strong>Tiedot</strong> → <strong>Agentit</strong> -kohdasta. Yksityiset agentit toimivat vain omistajansa yksityisessä keskustelussa.",
       "Mainitse agentti <strong>@</strong>-merkillä kysyäksesi sen jotakin. Kanavalla, jossa on muitakin ihmisiä, se vastaa viestisi alla olevassa viestiketjussa, jotta pääkeskustelu pysyy luettavana. Keskustelussa, jossa olet vain sinä, se vastaa pääkeskustelussa.",
-      "Kun se työskentelee viestistä, siinä viestissä on 👀-reaktio.",
+      "Kun se työskentelee viestistä, siinä viestissä on 👀-reaktio. Avaa viestin reaktiot selataksesi tai hakeaksesi emojeita. Lisää emoji luonnokseen napauttamalla + ja valitsemalla Emoji. Voit valita kummassakin näkymässä luokan ja ihonsävyn.",
       "Ilman mainintaa Jev, Nessien päätösmalli, arvioi, tarvitseeko viesti ylipäätään agenttia. <strong>Tiedot</strong> → <strong>Miten agentit vastaavat</strong> asettaa kanavan valinnat: mitä reaktioita agentit saavat käyttää ja mitkä päätökset johtavat jatkotyöhön.",
       "Kun agentti mainitsee sinut <strong>@</strong>-merkillä tai julkaisee kortin, joka nimeää sinut vastaajaksi, saat merkinnän kelloosi ja saman ilmoituksen laitteisiisi kuin silloin, kun ihminen mainitsee sinut. <strong>Asetukset › Ilmoitukset › Maininnat</strong> kytkee laitteiden ilmoituksen päälle tai pois. Myös kanavan mykistäminen pysäyttää sen; merkintä kellossasi säilyy."
     ]
@@ -143,9 +143,9 @@
       "Kortin alla agentti kertoo, kun se on kysynyt jotain tiketissä, kun työ on jumissa siihen asti, että ihminen katsoo sitä, ja kun työ valmistuu tai pysähtyy. Sen vaiheet pysyvät tiketin työketjussa.",
       "Vastaa yhdellä viestillä kortin alle. Jos se on tarkoitettu tiketin työlle, agentti välittää sen sanasta sanaan tiketin työketjuun, jossa ketjun avaavat ihmiset lukevat sen. Liitteet eivät siirry mukana: lisää tiedostot tiketille.",
       "Tarvitset oikeuden muokata tiketin taulua. Jos lähetit useita viestejä, agentti voi pyytää sinua toistamaan vastauksen yhdessä viestissä tai kirjoittamaan sen tiketille. Jos työ on päättynyt tai agentti ei voi välittää vastaustasi, kirjoita se tiketille.",
-      "Poista kortti verkkosovelluksessa, niin tiketin uutiset lakkaavat tulemasta keskusteluusi. Itse työ jatkuu.",
+      "Poista tiketin kortti, kun et enää halua sen uutisia keskusteluusi. Itse työ jatkuu.",
       "Jos tiketti siirtyy projektiin, jota et voi avata, sen otsikkoa ei enää näytetä. Vain työn päättyminen kirjoitetaan, tikettinä, joka on siirtynyt toiseen projektiin.",
-      "Projektin keskustelussa on <strong>Tiketit</strong>-välilehti, jossa on agentin työ siinä projektissa. Se on verkkosovelluksessa; puhelinsovelluksissa sitä ei vielä ole.",
+      "Projektin keskustelussa on <strong>Tiketit</strong>-välilehti, jossa on agentin työ siinä projektissa.",
       "Kun olet siirtänyt projektin päivitykset, käynnissä oleva työ saa seuraavan uutisensa kanssa uuden kortin uuteen keskusteluun."
     ]
   },
@@ -176,7 +176,7 @@
     "title": "Muuta suuntaa sen työskennellessä",
     "steps": [
       "Kirjoita keskusteluun, kun agentti on yhä työssä. Viestikenttä kertoo, että se <strong>lukee tämän seuraavassa vaiheessaan</strong>.",
-      "Lähetä viesti. Agentti ottaa viestisi huomioon ennen seuraavaa vaihettaan ja mukautuu sen mukaan aloittamatta alusta.",
+      "Lähetä viesti. Agentti ottaa viestisi huomioon ennen seuraavaa vaihettaan ja mukautuu sen mukaan aloittamatta alusta. Vastaus pysyy paikallaan, ja uudet viestisi näkyvät sen alla. Jos vastaat ketjussa aiempaan viestiin, agentti ottaa myös sen huomioon.",
       "Jos haluat sanoa jotakin pelkälle agentille, kirjoita sen ajatteluprosessiin. Viesti <strong>säilyy ajatteluprosessissa</strong> eikä lähety keskusteluun, ja näet, missä kohdassa agentti sen luki."
     ],
     "notes": [
@@ -209,7 +209,8 @@
       "Jos sinun pitää hyväksyä asia, mutta et näe kyseistä keskustelua, kortti tulee myös Personal Assistant -keskusteluusi.",
       "Omasta Gmailistasi lähtevästä sähköpostista <strong>Hyväksy, äläkä kysy uudelleen</strong> tai <strong>Lopeta sähköpostin lähettämisen kysyminen</strong> (<strong>tänään</strong>, <strong>30 päivän ajan</strong> tai <strong>kunnes kytken pois</strong>) tallentaa säännön. Voit perua sen kohdassa <strong>Yhdistetyt tilit</strong>. Sääntö ei koskaan koske aikataulua tai automaatiota.",
       "Hyväksyntöjen erillistä luetteloa ei ole. Ne ovat aina siinä keskustelussa, josta ne tulivat.",
-      "Vastaa hyväksyntä- tai käyttöoikeuskorttiin kortin omilla säätimillä, iPhonessa kuten verkossakin. Jos kortti pyytää kirjautumaan palveluntarjoajaan, tee se kortista."
+      "Vastaa hyväksyntä- tai käyttöoikeuskorttiin kortin omilla painikkeilla. Jos kortti pyytää kirjautumaan palveluntarjoajaan, tee se kortista.",
+      "Voit avata sivun tai tehtävälistan julkaisukortista myös päätöksen jälkeen."
     ],
     "figureAlt": "Agent Designerin kortti, joka ehdottaa myyntiagenttia, ja vaihtoehdot Hyväksy, Muokkaa ja Hylkää",
     "figureCaption": "Kortti on kysymys ja vastaus samassa paikassa."
@@ -250,7 +251,7 @@
   "sendFiles": {
     "title": "Lähetä ja avaa tiedostoja keskustelussa",
     "steps": [
-      "Valitse viestikentässä <strong>Liitä tiedostoja</strong> tai vedä tiedostot keskusteluun. Kirjoita, mitä agentin pitää tehdä niillä, ja lähetä viesti. Poista tiedosto ennen lähettämistä valitsemalla sen vierestä <strong>Poista</strong>.",
+      "Valitse viestikentässä <strong>Liitä tiedostoja</strong> tai vedä tiedostot keskusteluun. Kirjoita, mitä agentin pitää tehdä niillä, ja lähetä viesti. Poista tiedosto ennen lähettämistä valitsemalla sen vierestä <strong>Poista</strong>. Puhelinsovelluksissa viestikentän <strong>Nauhoita ääniviesti</strong> liittää nauhoitteen, jonka muut voivat toistaa keskustelussa.",
       "Avaa jonkun lähettämä tiedosto valitsemalla sen nimi viestistä. Säilytä kopio valitsemalla <strong>Lataa</strong> tai valitse kansio, johon voit kirjoittaa, valitsemalla <strong>Tallenna Docs-palveluun</strong>. Sulje esikatselu palataksesi viestiin.",
       "Jos Nessie ei voinut vahvistaa toimitusta, valitse alkuperäisestä yrityksestä <strong>Yritä lähettää tämä viesti uudelleen</strong>. Tämä tarkistaa saman lähetyksen ja pitää sen liitteet yhdessä."
     ]
@@ -309,6 +310,7 @@
     "title": "Hyvä tietää",
     "items": [
       "Keskustelusi Personal Assistant -avustajasi tai sisäänrakennetun agentin kanssa on vain sinun, ja siellä agentti toimii sinun oikeuksillasi.",
+      "Kun agentti pyytää asiantuntijalta apua, Nessie muistaa, kuka alun perin pyysi työtä. Nykyiset käyttöoikeutesi tässä tiimissä ratkaisevat, mitä tehtäviä ja vastauksia voit lukea.",
       "Agentit vastaavat niin pitkästi kuin kollega vastaisi. Pyydä lisää yksityiskohtia, niin ne antavat niitä.",
       "Jos keskustelua ei voi aloittaa, viestisi pysyy kentässä ja syy näkyy sen yläpuolella, joten mitään kirjoittamaasi ei menetetä.",
       "Kun olet keskustellut agentin kanssa, sen aloitussivun alakulmassa näkyy <strong>Aloita viimeisimmästä keskustelusta</strong>. Kun se on päällä, valikosta agentin valitseminen avaa viimeisimmän keskustelusi aloitussivun sijaan. Palaa aloitussivulle valitsemalla agentti uudelleen kyseisestä keskustelusta; siellä voit kytkeä asetuksen pois.",
@@ -321,7 +323,7 @@
     "title": "Äänipuhelut agentin kanssa",
     "intro": "Aloita reaaliaikainen äänikeskustelu agentin kanssa suoraan keskustelun otsikkopalkista. Ääni kulkee suoraan laitteesi ja Fish Audion, OpenAI:n tai Googlen välillä, ja tekstilitterointi tallentuu keskusteluun.",
     "steps": [
-      "Avaa keskustelu agentin kanssa ja paina otsikon puhelupainiketta.",
+      "Avaa keskustelu agentin kanssa ja paina otsikon puhelupainiketta. Salli puhelinsovelluksissa mikrofonin käyttö, kun sitä pyydetään.",
       "Tietoja → Malli → Lisäasetukset → Ääni — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Palaa chattiin puhelun aikana nähdäksesi hyväksynnät, kortit ja vastaukset katkaisematta ääntä."
     ],
@@ -329,7 +331,8 @@
       "Mikrofonin ja kaiuttimen raaka ääni kulkee suoraan Fish Audion, OpenAI:lle tai Googlelle, eikä Nessie koskaan tallenna tai välitä sitä äänenä.",
       "Litteroinnin osat siirtyvät keskusteluun numeroiduissa erissä keskustelun lataus- ja säilytyskäytäntöjen mukaisesti.",
       "Jos yhteys katkeaa ennen viimeisen erän kuittausta, Nessie säilyttää vastaanotetun tekstin ja merkitsee tallenteen sekä ladattavan tiedoston osittaiseksi.",
-      "Puhelu kestää niin kauan kuin sen maksamiseen on krediittejä. Jos ne loppuvat kesken puhelun, kuulet noin minuuttia ennen loppua kolme lyhyttä piippausta, agentti hyvästelee ja puhelun tallenteessa kerrotaan, että krediitit loppuivat."
+      "Puhelu kestää niin kauan kuin sen maksamiseen on krediittejä. Jos ne loppuvat kesken puhelun, kuulet noin minuuttia ennen loppua kolme lyhyttä piippausta, agentti hyvästelee ja puhelun tallenteessa kerrotaan, että krediitit loppuivat.",
+      "iPhone-, iPad- ja Android-sovellukset soittavat samalla äänellä kuin verkossa: Fish Audiolla, OpenAI:lla tai Googlella agentin asetuksen mukaan."
     ]
   }
 }

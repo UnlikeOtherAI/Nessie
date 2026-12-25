@@ -15,6 +15,11 @@ and changed through Remember as the person looking. Explicit user-instructed
 local personal preferences also remain reviewable through the same pane, as
 described below.
 
+The [public client](https://github.com/UnlikeOtherAI/remember.ninja-learning)
+supplies the request types, validation and signing used by the worker and memory
+package. A local installation always includes this client. Pairing the remote
+service is optional.
+
 ## Home and doorways
 
 - **The Memories view** lives on the agent profile in Admin → Agents →

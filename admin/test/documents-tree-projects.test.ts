@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { isValidElement } from 'react'
-import { buildProjectDocumentsChildren, type ProjectDocumentsInput } from '../src/components/features/knowledge/finder/buildDocumentsTreeModel'
+import { buildProjectDocumentsChildren, type ProjectDocumentsInput } from '../src/components/features/knowledge/finder/buildProjectDocumentsChildren'
 import type { SidebarMenuChildren } from '../src/components/shared/sidebar-menu/model'
 import i18n from '../src/i18n/i18n.js'
 import { PAGES, listed, rowsOf, named, press, type Calls } from './support/documents-tree-model'

@@ -17,7 +17,7 @@ import { useTaskFields } from '../../../../facades/task-fields/hooks'
 import { useTaskAssignees } from '../../../../facades/tasks/hooks'
 import type { BoardView } from './board-view'
 import { statusLabel } from './kanban-config'
-import { TicketAssigneePill, TicketDuePill, TicketPriorityGlyph } from './ticket-meta'
+import { TicketAssigneePill, TicketDuePill, TicketKey, TicketPriorityGlyph, TicketWaitingCount } from './ticket-meta'
 import { EpicChip, EpicProgressCount, useBoardEpic } from './board-epics'
 import { markdownToPlainText } from './markdown-excerpt'
 import { userDisplayLabel } from '../../../../lib/user-display-label'
@@ -92,9 +92,10 @@ export const KanbanCardContent = ({
     <>
       {/* What the ticket is leads the card, before where it came from; a
           child names its epic after both. */}
-      {task.type || parentEpic ? (
+      {task.type || task.key || parentEpic ? (
         <div className="flex min-w-0 items-center gap-1.5" data-card-top>
           {task.type ? <TaskTypeMark type={task.type} /> : null}
+          <TicketKey ticketKey={task.key} />
           {origin}
           {parentEpic ? <EpicChip epic={parentEpic} /> : null}
         </div>
@@ -134,6 +135,7 @@ export const KanbanCardContent = ({
       <div className="flex flex-wrap items-center gap-1.5">
         <TicketPriorityGlyph evals={task.evalProgress} priority={task.priority} />
         <TicketAssigneePill task={task} />
+        <TicketWaitingCount task={task} />
         {/* Discussion and material to read are a different decision from a
             bare card, which is what earns the glyphs — shown only when > 0. */}
         {task.commentCount > 0 ? (
@@ -168,7 +170,7 @@ export const KanbanCardContent = ({
   )
 }
 
-// The `lines` view: the priority signal, the type's mark and the title,
+// The `lines` view: the priority signal, the type's mark, the key and the title,
 // nothing else — the mark is one glyph that says what the ticket is. The full
 // title stays reachable as a tooltip because one line truncates it.
 export const KanbanLineContent = ({ task, work, inactiveAssignmentRules, onOpen }: Pick<KanbanCardProps,
@@ -179,6 +181,7 @@ export const KanbanLineContent = ({ task, work, inactiveAssignmentRules, onOpen 
     <>
       <TicketPriorityGlyph evals={task.evalProgress} priority={task.priority} />
       {task.type ? <TaskTypeMark type={task.type} /> : null}
+      <TicketKey ticketKey={task.key} />
       {onOpen ? (
         <button
           aria-label={t('task.openNamed', { name: title })}
@@ -200,6 +203,7 @@ export const KanbanLineContent = ({ task, work, inactiveAssignmentRules, onOpen 
           {title}
         </span>
       )}
+      <TicketWaitingCount task={task} />
       <LiveVerificationPill state={task.liveVerificationState} />
       {work ? <TicketWorkCardDot work={work} /> : null}
       <InactiveAssignmentRules rules={inactiveAssignmentRules} />

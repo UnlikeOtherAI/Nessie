@@ -16,6 +16,18 @@ UnlikeOtherAI holds the fact: the person's live role in that exact team is `gues
 (`isUoaGuestRole`, `isGuestActor`). Someone can be a member of one team and a guest
 in another.
 
+UnlikeOtherAI answers a guest's `/org/me` and almost nothing under
+`/org/organisations/:orgId`: no team, whole roster or management read made as a guest
+succeeds. So a read for a guest of the session's team takes the standing from
+`/org/me` (`readUoaOrganizationRoleContext(...).guest`) and treats them as a member
+who manages nothing (`resolveSelectedTeamManagement`, `organizationLiveSummary`).
+The exception is people Nessie names: UOA answers a guest with the
+name and picture of anybody in the team Nessie asks for by subject, and never with a
+list. So every name a guest is shown is read as the guest, like anyone's
+(`withUoaRosterSubjectAssertion`), for people Nessie has already decided they may see
+(`guestColleagues`). Never read them as Nessie itself: UOA answers a product without a
+person only in organisations that product created, and a team can belong to another one's.
+
 Nessie keeps two small records, neither with a name, an email address or a role:
 
 - `ProjectGuestInvitation`: the projects an invitation carries. Used once, at the
@@ -43,6 +55,10 @@ The projects themselves are ordinary `ProjectMember` rows.
 3. **What an agent reads for them.** An agent working for a guest reads as that
    guest: `userScopes` and `resolveAccessibleScopes` leave out the team and the
    organisation ([disclosure-boundaries.md](disclosure-boundaries.md)).
+
+A direct chat's row sits in the team's home project, which its guest may not be in. Every
+read that says which project a room is in answers "Direct messages" for it, for everybody
+(`roomProjectName`, `channelOwningProject`).
 
 "Public" means public in the team, and for a guest public in one of their projects.
 A read that decides access without one of these fragments needs its own check with
@@ -93,6 +109,10 @@ without UOA have no guests. The hidden channel-root project can never be shared.
 Removing a guest deletes their project, room and document-space rows first and then
 ends the UOA membership, so it does not wait for UOA. A full member is never turned
 into a guest; remove them and invite them again.
+
+UOA answers whether someone may remove a guest or change their projects, live and
+for that team. The organisation role in the session does not decide it: a team's
+admin is often an ordinary member of the organisation.
 
 People see a **Guest** label wherever the person is named: messages, mentions, the
 people list, and a project's People page.

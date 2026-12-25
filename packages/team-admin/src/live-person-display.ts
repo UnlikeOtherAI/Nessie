@@ -48,27 +48,21 @@ export const createLivePersonDisplayResolver = (deps: UoaRosterDeps = {}): LiveP
     const externalOrgId = organization.externalOrgId
     const team = await prisma.team.findFirst({ where: { id: input.teamId, externalOrgId,
       project: { organizationId: input.organizationId }, externalTeamId: { not: null } },
-      select: { externalTeamId: true, guestSetups: { where: { user: { uoaSub: input.identity?.subject ?? '' } },
-        select: { userId: true } } } })
+      select: { externalTeamId: true } })
     const identity = input.identity
     if (!team?.externalTeamId || !identity || identity.tokenVersion === null
       || identity.organizationId !== externalOrgId
       || identity.teamId !== team.externalTeamId) {
       throw new UoaRosterIdentityError('The selected team proof is unavailable.')
     }
-    // UnlikeOtherAI answers no roster read made as a guest of the team, so for
-    // one (docs/standards/project-guests.md) Nessie reads the names itself. The
-    // people asked about are ones the caller already decided they may see.
-    const viewerIsGuest = team.guestSetups.length > 0
     const users = await prisma.user.findMany({ where: { id: { in: userIds } }, select: { id: true, uoaSub: true } })
     if (users.some(user => !user.uoaSub)) throw new UoaRosterIdentityError('A person has an unresolved identity binding.')
     const subjects = users.map(user => user.uoaSub!).sort()
-    const key = liveCacheKey(externalOrgId, identity, team.externalTeamId, viewerIsGuest ? 'product' : 'viewer',
-      ...subjects)
+    const key = liveCacheKey(externalOrgId, identity, team.externalTeamId, ...subjects)
     return displays.read(key, externalOrgId, async () => {
       const people = new Map<string, TeamMemberRecord>()
-      const subjectDeps = viewerIsGuest ? deps
-        : await withUoaRosterSubjectAssertion({ externalOrgId, externalTeamId: team.externalTeamId! }, identity, deps)
+      const subjectDeps = await withUoaRosterSubjectAssertion(
+        { externalOrgId, externalTeamId: team.externalTeamId! }, identity, deps)
       for (let index = 0; index < subjects.length; index += 100) {
         const selected = subjects.slice(index, index + 100)
         const page = await listTeamMembers({ externalOrgId, externalTeamId: team.externalTeamId! },

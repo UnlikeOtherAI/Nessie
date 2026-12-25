@@ -34,7 +34,16 @@ test('an unrecovered empty mail automation response terminalizes visibly as fail
       },
     },
     messageBasisScope: { createMany: async () => undefined },
-    run: { findFirst: async () => null },
+    $queryRaw: async (query: { strings: string[]; values: string[] }) => {
+      assert.match(query.strings.join(''), /FROM runs WHERE id = ::uuid AND .*FOR NO KEY UPDATE/)
+      assert.equal(query.values[0], IDS.run)
+      return [{ stopped: false }]
+    },
+    run: {
+      findFirst: async () => null,
+      update: async ({ data }: { data: { status: string } }) => { statuses.push(data.status) },
+    },
+    task: { update: async ({ data }: { data: { status: string } }) => { statuses.push(data.status) } },
     runBasisScope: { createMany: async () => undefined },
     runThreadPendingMessage: { findMany: async () => [] },
   }

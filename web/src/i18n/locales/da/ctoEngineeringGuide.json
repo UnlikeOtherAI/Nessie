@@ -9,7 +9,7 @@
   "where": {
     "title": "Hvor de enkelte dele bor",
     "items": [
-      "<strong>Agent → Færdigheder</strong>: slå de 13 indbyggede udviklingsfærdigheder til eller fra for enhver agent.",
+      "<strong>Agent → Færdigheder</strong>: slå de 14 indbyggede udviklingsfærdigheder til eller fra for enhver agent.",
       "<strong>Dokumenter</strong> og <strong>Projekt → Dokumenter</strong>: udgiv dine team- og projektspecifikke <code>development.md</code>-håndbøger.",
       "<strong>Dev → Modelpræferencer</strong>: vælg standardmodeller og indsatsniveauer for kodning og gennemgang for dit team.",
       "<strong>Projekt → Oversigt</strong>: hold øje med hvad der kræver din handling, aktivt kodningsarbejde, kunde- og nedbrudspres, gentagne agentfejl og manglende sporbarhedsværktøjer.",
@@ -34,7 +34,7 @@
   "skills": {
     "title": "Vælg udviklingsfærdigheder til din agent",
     "text": [
-      "Nessie indeholder 13 indbyggede udviklingsfærdigheder. Åbn en agent, gå til <strong>Færdigheder</strong>, og vælg hvordan hver færdighed indlæses: <strong>Tilgængelig</strong> (agenten indlæser den, når opgaven kræver det), <strong>Altid</strong> (indlæses ved hver kørsel) eller <strong>Ekskluderet</strong> (slået fra).",
+      "Nessie indeholder 14 indbyggede udviklingsfærdigheder. Åbn en agent, gå til <strong>Færdigheder</strong>, og vælg hvordan hver færdighed indlæses: <strong>Tilgængelig</strong> (agenten indlæser den, når opgaven kræver det), <strong>Altid</strong> (indlæses ved hver kørsel) eller <strong>Ekskluderet</strong> (slået fra).",
       "For en dedikeret CTO- eller lead-udviklingsagent kan du sætte <strong>Kodegennemgang</strong> (<code>code-review</code>) og <strong>Teknisk retro</strong> (<code>retro</code>) til <strong>Altid</strong>, hvis de skal være aktive som standard, og lade resten være <strong>Tilgængelig</strong>, så samtalerne forbliver fokuserede."
     ],
     "headers": {
@@ -44,6 +44,7 @@
     },
     "rows": [
       ["<strong>CTO-onboarding</strong><br/><code>cto-onboarding</code>", "Opsætning", "Udforske et projekts repositories, tavler og dokumenter, kun stille de manglende spørgsmål og udkaste eller opdatere team- og projektets <code>development.md</code>-håndbøger."],
+      ["<strong>Spørg mig løs</strong><br/><code>grill-me</code>", "Planlægning", "Interviewe dig om et helt nyt projekt på spørgekort og skrive et projektoplæg, en beslutningslog og en arkitektur i dets Docs."],
       ["<strong>Afklaring med dokumenter</strong><br/><code>grill-with-docs</code>", "Planlægning", "Interviewe dig grundigt for at fjerne uklarheder i designet før kodning, forankret i eksisterende dokumenter og kodebase."],
       ["<strong>Til spec</strong><br/><code>to-spec</code>", "Planlægning", "Omdanne en afstemt samtale til en kortfattet, testbar produktspecifikation med klare grænser og eksempler."],
       ["<strong>Til tickets</strong><br/><code>to-tickets</code>", "Planlægning", "Opdele en godkendt specifikation i små, uafhængigt verificerbare vertikale tickets på en projekttavle."],
@@ -88,7 +89,9 @@
     "title": "Sæt standarder for kodning og gennemgang med flere modeller",
     "text": [
       "Åbn <dev>Dev → Modelpræferencer</dev> for at vælge, hvilke modeller og indsatsniveauer der håndterer planlægning, implementering, hurtige rettelser og uafhængige gennemgange på dine tilsluttede computere.",
-      "At parre én modelfamilie til at skrive kode med en anden familie til kritisk gennemgang fanger blinde vinkler, som én model overser. Opdatér præferencerne, når nye modeller dukker op på dine computere — eller justér dem direkte fra MCP."
+      "At parre én modelfamilie til at skrive kode med en anden familie til kritisk gennemgang fanger blinde vinkler, som én model overser. Opdatér præferencerne, når nye modeller dukker op på dine computere — eller justér dem direkte fra MCP.",
+      "Som standard beder en CTO-agent om én uafhængig gennemgang af en lille ændring, der er let at fortryde. Den beder om to, fra forskellige modelfamilier, når en ændring berører login, tilladelser, fakturering, hemmeligheder eller gemte data, eller når risikoen er uklar. Dine egne regler for gennemgang kommer altid først.",
+      "En gennemgang stopper efter tre runder, medmindre dit projekt har en anden grænse. Hvis der stadig er et alvorligt problem, kommer agenten til dig med en anbefaling i stedet for at starte en ny runde."
     ]
   },
   "learning": {
@@ -105,7 +108,8 @@
     ],
     "retroTitle": "Kør spor-baserede retrospektiver",
     "retroText": [
-      "Bed din CTO-agent om at køre en teknisk retro efter et sprint, et epic eller en hård uge. I stedet for at gætte fra hukommelsen undersøger agenten seneste fuldførte og fejlslagne kørsler i projektets offentlige kanaler for at fremhæve, hvilke værktøjer der fejlede oftest, hvilke kørsler der sad fast i gentagne forsøg, og om fejlraten faldt efter den seneste gemte regel."
+      "Bed din CTO-agent om at køre en teknisk retro efter et sprint, et epic eller en hård uge. I stedet for at gætte fra hukommelsen undersøger agenten seneste fuldførte og fejlslagne kørsler i projektets offentlige kanaler for at fremhæve, hvilke værktøjer der fejlede oftest, hvilke kørsler der sad fast i gentagne forsøg, og om fejlraten faldt efter den seneste gemte regel.",
+      "Hvis agenten kan bruge T3 Code på en tilsluttet Nessie Computer, læser den også de kodesessioner. Når den samme fejl sker mere end én gang, foreslår den en lille test, der kan gentages og fejler på samme måde, så du kan se, om en rettelse virkelig virker."
     ]
   },
   "overview": {
@@ -114,7 +118,7 @@
       "Softwareprojekter viser et roligt driftsoverblik uden støj direkte på <strong>Projekt → Oversigt</strong>. Når alt er grønt, fylder intet ekstra skærmen. Kort dukker kun op, når noget kræver din opmærksomhed eller beslutning:"
     ],
     "items": [
-      "<strong>Kræver din handling</strong>: pausede eller fejlende automatiseringer, tickets der venter på en offline computer, og afventende godkendelser.",
+      "<strong>Kræver din handling</strong>: pausede eller ødelagte automatiseringer, tickets der venter på en offline computer, tickets der er gået i stå, og ventende godkendelser, der venter på dit ok.",
       "<strong>Live udviklingspuls</strong>: aktive kodningssessioner med den anvendte model, tickets der afventer gennemgang, og fejlslagne live-tjek.",
       "<strong>Kunde- og produktionspres</strong>: åbne Sentry-nedbrudstickets og kunderapporterede problemer koblet fra Clients.",
       "<strong>Gentagne agentfejl</strong>: regler med tilbagefald med ét-kliks handlingerne <strong>Markér som overholdt</strong> og <strong>Pensionér</strong> direkte på kortet.",

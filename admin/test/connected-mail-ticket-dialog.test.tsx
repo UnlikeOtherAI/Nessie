@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { ApiClientProvider, createApiClient } from '@nessie/client-core'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { notifyManager, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { JSDOM } from 'jsdom'
 
 import { installTestGlobals } from './support/install-test-globals.js'
@@ -47,7 +47,9 @@ const { CreateTicketFromMailDialog } = await import('../src/components/features/
 restoreAfterImport()
 
 const ORG_ID = '11111111-1111-4111-8111-111111111111'
-const makeProject = (id: string, name: string, overrides: { archivedAt?: string | null; viewerCanWrite?: boolean } = {}) => ({
+const makeProject = (
+  id: string, name: string, overrides: { archivedAt?: string | null; viewerCanWrite?: boolean } = {}
+) => ({
   id,
   name,
   avatarEmoji: null,
@@ -115,9 +117,11 @@ test('MARATHON-BUG-059: CreateTicketFromMailDialog only lists writable projects 
     // When the selected project is no longer writable, clear selection, disable submit, and show empty state.
     await act(async () => {
       queries.setQueryData(projectKeys.all, [readOnlyProject, archivedProject])
+      // Let the observer notification reach React before act flushes the dialog update.
+      await new Promise<void>(resolve => notifyManager.schedule(resolve))
     })
 
-    assert.equal(dom.window.document.querySelector('select'), null)
+    assert.equal(dom.window.document.querySelectorAll('select').length, 0)
     const status = dom.window.document.querySelector('[role="status"]')
     assert.ok(status)
     assert.match(status.textContent ?? '', /write access/i)

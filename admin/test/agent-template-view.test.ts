@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { templateListing, templateNotes } from '../src/components/features/agent-templates/template-offer.js'
+import { newTemplatePackage } from '../src/components/features/agent-templates/new-template-package.js'
+import { packageWithMember, validateTemplatePackage } from '../src/components/features/agent-templates/template-member.js'
 import { AGENT_PACKAGE_FORMAT, AgentPackageSchema, type AgentPackage } from '@nessie/schemas/agent-packages'
 
 import {
@@ -152,4 +155,63 @@ test('the changes are what teams would notice, short ones first and texts last',
   ['setting:summary', 'setting:level', 'agent_removed', 'setting:team', 'text:instructions'])
   const level = changes.find((change) => change.kind === 'setting' && change.field === 'level')
   assert.deepEqual(level, { after: 'lowest', agentName: 'Finder', before: '', field: 'level', kind: 'setting' })
+})
+
+test('member edits keep imported settings and exact tools and update the original links', () => {
+  const pkg = team()
+  const existing = pkg.agents.find(item => item.id === 'finder')!
+  existing.settings = { todosEnabled: true }
+  existing.tools = { on: ['read'], off: ['write'] }
+  const next = packageWithMember(pkg, existing, {
+    name: '  Research  ', role: 'Investigate', instructions: 'Work with sources.', personality: '', level: '',
+    skill: 'reading', pageSkills: ' index, glossary ', categories: [], limitTools: true,
+    handedBy: [{ from: 'lead', purpose: ' Find sources. ' }],
+  })
+  const updated = next.agents.find(item => item.id === existing.id)!
+  assert.equal(updated.name, 'Research')
+  assert.deepEqual(updated.tools, existing.tools)
+  assert.deepEqual(updated.settings, existing.settings)
+  assert.deepEqual(updated.pageSkills, ['index', 'glossary'])
+  assert.equal(updated.toolCategories, undefined)
+  assert.equal(linksTo(next, existing.id)[0]?.purpose, 'Find sources.')
+  assert.deepEqual(linksTo(next, 'checker'), linksTo(pkg, 'checker'))
+  assert.equal(linksTo(pkg, existing.id)[0]?.purpose, 'Find it.')
+  assert.equal(validateTemplatePackage(next).problems, undefined)
+})
+
+test('adding an agent never overwrites a namesake or saves an unreachable team member', () => {
+  const pkg = team()
+  const next = packageWithMember(pkg, undefined, {
+    name: 'Finder', role: 'Research', instructions: 'Investigate.', personality: '', level: 'lowest',
+    skill: '', pageSkills: 'discarded', categories: [], limitTools: false, handedBy: [],
+  })
+  assert.equal(next.agents.length, pkg.agents.length + 1)
+  assert.equal(new Set(next.agents.map(item => item.id)).size, next.agents.length)
+  assert.equal(next.agents.at(-1)?.pageSkills, undefined)
+  assert.ok(validateTemplatePackage(next).problems?.length)
+})
+
+test('template drafts keep their notes and accept only configured setup steps for the store', () => {
+  const draft = templateNotes(team(), '  Sign in  ', 'Talk to the lead')
+  const edited = templateListing(draft, {
+    teamInterface: 'family', age: 18, summary: ' Recheck sources ', offeredTo: 'everyone',
+    purpose: 'incorrect placement', setupSteps: ['unknown'],
+  })
+  assert.equal(edited.purpose, undefined)
+  assert.equal(edited.setupSteps, undefined)
+  assert.equal(edited.summary, 'Recheck sources')
+  assert.equal(edited.install, 'Sign in')
+  assert.equal(edited.minimumAge, 18)
+  assert.equal(edited.interface, 'family')
+  const without = templateNotes(edited, '', ' ')
+  assert.ok(!('install' in without) && !('afterImport' in without))
+  assert.equal(edited.afterImport, 'Talk to the lead')
+})
+
+test('a new sub-agent starts with one lead and its summary as purpose', () => {
+  const parsed = newTemplatePackage({ name: 'Desk', role: 'Lead', summary: 'Reviews research.',
+    instructions: 'Check every source.', placement: 'sub_agent', key: 'desk' })
+  assert.ok(parsed.success)
+  assert.equal(parsed.data.purpose, parsed.data.summary)
+  assert.equal(parsed.data.agents[0]?.id, parsed.data.lead)
 })

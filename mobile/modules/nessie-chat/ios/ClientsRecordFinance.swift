@@ -64,7 +64,6 @@ private struct ClientsRecordFinancePage: View {
   @State private var permissions: ClientsFinancePermissions?
   @State private var handoff: FinanceHandoff?
   @State private var visible = false
-  @Environment(\.locale) private var locale
 
   private func reset() {
     permissions = nil
@@ -165,11 +164,13 @@ private struct ClientsRecordFinancePage: View {
             }.frame(minHeight: 44).contentShape(Rectangle())
           }
         }
-        if let summary { balances(summary) }
+        if let summary { FinanceBalances(value: summary, team: false) }
       }
       if let notice {
         Text(verbatim: financeText(notice))
         Button(financeText("retry")) { reset(); retry += 1 }
+        // A record Finance cannot match still leads to the team's Finance, as on the web.
+        if client == nil { Button(financeCopy("financeNativeSummary.allFinance")) { navigate("/finance") } }
       } else if summary == nil {
         ProgressView(financeText("state.loading"))
       }
@@ -184,63 +185,5 @@ private struct ClientsRecordFinancePage: View {
       do { try await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000)) } catch { return }
       if lease?.expires == expiry { reset(); notice = "state.unavailable" }
     }
-  }
-
-  private func money(_ value: Decimal, _ currency: String) -> String {
-    let format = NumberFormatter()
-    format.locale = locale
-    format.numberStyle = .decimal
-    format.minimumFractionDigits = ClientsFinanceRead.scales[currency] ?? 2
-    format.maximumFractionDigits = format.minimumFractionDigits
-    return format.string(from: NSDecimalNumber(decimal: value)) ?? NSDecimalNumber(decimal: value).stringValue
-  }
-
-  private func utcDate(_ date: Date) -> String {
-    let formatter = DateFormatter()
-    formatter.locale = locale
-    formatter.timeZone = TimeZone(secondsFromGMT: 0)
-    formatter.dateStyle = .medium
-    return formatter.string(from: date)
-  }
-
-  @ViewBuilder private func balances(_ value: ClientsFinanceSummary) -> some View {
-    Text(verbatim: financeText("recordedTitle")).font(.headline)
-    Text(verbatim: financeText("clientFilter"))
-    Text(verbatim: financeText("coverage")).font(.footnote).foregroundStyle(.secondary)
-    let currencies = Set(value.balances.keys).union(value.net?.keys.map { $0 } ?? []).sorted()
-    if currencies.isEmpty { Text(verbatim: financeText("empty")) }
-    ForEach(currencies, id: \.self) { currency in
-      let balance = value.balances[currency] ?? ClientsFinanceBalance()
-      Text(verbatim: currency).font(.headline)
-      LabeledContent(financeText("invoiceBalance"), value: money(balance.outstanding, currency))
-      LabeledContent(financeText("payments"), value: money(balance.payments, currency))
-      LabeledContent(financeText("creditsApplied"), value: money(balance.credits, currency))
-      if let net = value.net {
-        LabeledContent(financeText("netPosition"), value: money(net[currency] ?? 0, currency))
-      }
-    }
-    Text(verbatim: financeText(value.net == nil ? "netUnavailable" : "netBasis")).font(.footnote)
-    if let date = try? Date.ISO8601FormatStyle(includingFractionalSeconds: true).parse(value.point["knownThrough"].text) {
-      let utc = TimeZone(secondsFromGMT: 0)!
-      let stamp = Date.FormatStyle(date: .abbreviated, time: .shortened, locale: locale, timeZone: utc).format(date)
-      Text(verbatim: financeText("asOf").replacingOccurrences(of: "{{date}}", with: stamp)).font(.footnote)
-    }
-    Text(verbatim: financeText("scheduleTitle")).font(.headline)
-    if let schedule = value.schedule {
-      if schedule.isEmpty { Text(verbatim: financeText("scheduleEmpty")) }
-      ForEach(schedule.indices, id: \.self) { index in
-        let row = schedule[index]
-        Text(verbatim: row.currency).font(.headline)
-        ForEach(row.facts.indices, id: \.self) { i in
-          LabeledContent(financeText(row.facts[i].label), value: money(row.facts[i].amount, row.currency))
-        }
-        ForEach(row.buckets.indices, id: \.self) { i in
-          let bucket = row.buckets[i]
-          let label = financeText("bucket").replacingOccurrences(of: "{{start}}", with: utcDate(bucket.start))
-            .replacingOccurrences(of: "{{end}}", with: utcDate(bucket.end))
-          LabeledContent(label, value: money(bucket.amount, row.currency))
-        }
-      }
-    } else { Text(verbatim: financeText("scheduleUnavailable")) }
   }
 }

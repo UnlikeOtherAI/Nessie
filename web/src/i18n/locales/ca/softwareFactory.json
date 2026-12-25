@@ -143,7 +143,7 @@
   "computers": {
     "title": "4. Tria els ordinadors i els models",
     "text": [
-      "La feina s’executa en màquines que controles tu. Instal·la <strong>Nessie Computer</strong>, una petita aplicació per a Mac, Windows i Linux, a cadascuna i connecta-la al teu equip. Es connecta cap enfora, cap a Nessie, així que no cal que obris res a la teva xarxa. És l’aplicació per a l’ordinador d’una persona o d’un equip. Allotjar tota la plataforma Nessie a la teva pròpia infraestructura és un servei a part per a clients empresarials."
+      "La feina s’executa en màquines que controles tu. Instal·la <strong>Nessie Computer</strong>, una petita aplicació per a Mac, Windows i Linux, a cadascuna i connecta-la al teu equip. Es connecta cap enfora, cap a Nessie, així que no cal que obris res a la teva xarxa. La plataforma es pot executar a Nessie Cloud o als teus propis servidors."
     ],
     "legend": [
       "<strong>Tu decideixes.</strong> Fixes les hores en què treballa una màquina, quantes sessions executa alhora, quines carpetes i programes pot fer servir i quins agents la poden fer servir. <strong>Pause all work</strong> atura una màquina de seguida.",

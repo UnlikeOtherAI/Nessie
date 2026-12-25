@@ -1,4 +1,5 @@
-import type { z } from 'zod'
+import { devSnapshot } from '../../lib/dev-snapshots'
+import { z } from 'zod'
 import { useMemo } from 'react'
 import { useInfiniteQuery, type InfiniteData, type QueryClient } from '@tanstack/react-query'
 import type { ApiClient } from '@nessie/client-core'
@@ -44,15 +45,23 @@ export type DevTaskRow = z.infer<typeof ExecutorHostSessionListSchema>[number]
 const devTasksPath = (cursor?: string) =>
   withQueryParams('/api/v1/executors/executor-sessions', { limit: MAX_PAGE_LIMIT, cursor })
 
+const CatalogPages = z.object({
+  pages: ExecutorSessionCatalogSchema.array(),
+  pageParams: z.array(z.object({
+    source: z.enum(['codex', 'claude', 'terminal']), cursor: z.string(),
+  }).nullish().transform(value => value ?? undefined)),
+}).refine(data => data.pages.length > 0 && data.pages.length === data.pageParams.length)
+
 /** The sidebar keeps each loaded page, so saved sessions remain reachable. */
-export const useDevTasks = (source: ExecutorSessionSourceFilter = 'all', executorId?: string) => {
+export const useDevTasks = (source: ExecutorSessionSourceFilter = 'all', executorId?: string, enabled = true) => {
   const apiClient = useApiClient()
   const live = useExecutorLiveUpdates()
   const context = useTeamContentContext()
   const query = useInfiniteQuery({
-    gcTime: 0,
+    ...devSnapshot(executorKeys.catalog(context.generation, source, executorId), CatalogPages),
     placeholderData: undefined,
     queryKey: executorKeys.catalog(context.generation, source, executorId),
+    enabled,
     initialPageParam: undefined as { source: NativeSessionSource; cursor: string } | undefined,
     getNextPageParam: (_page: ExecutorSessionCatalog, pages: ExecutorSessionCatalog[]) => {
       const next = mergeSessionCatalogPages(pages).find(section => section.availability === 'reported' && section.nextCursor)

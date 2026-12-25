@@ -51,7 +51,7 @@
   "teamFinance": {
     "title": "Rad sa finansijama tima",
     "text": [
-      "Izaberite tim i otvorite <strong>Finansije</strong> u glavnoj navigaciji. Svaki tim ima sopstvene zapise. Vaš pristup u timu određuje šta možete da vidite i menjate.",
+      "Izaberite tim i otvorite <strong>Finansije</strong> u glavnoj navigaciji. Svaki tim ima sopstvene zapise. Vaš pristup u timu određuje šta možete da vidite i menjate. Na telefonu otvorite Finansije na traci sa karticama ili u odeljku Klijenti. Da biste promenili firmu, izaberite Pregled.",
       "Отворите Приступ у подешавањима финансија. Овлашћени администратор тима може члану доделити право читања благајничке књиге или улогу књиговође.",
       "Отворите филтере поред наслова листе да претражите или сузите резултате. Број на икони показује колико је филтера активно.",
       "Dodirnite ili kliknite polje za datum da biste otvorili kalendar. Izaberite dan za tačan datum ili mesec ako se u polju traži mesec.",
@@ -84,6 +84,7 @@
     "title": "Pregled računa i ispravljanje transakcija",
     "steps": [
       "Otvorite <strong>Finansije</strong> › <strong>Računi</strong> i izaberite <strong>Dodaj račun</strong>. Unesite naziv, valutu, datum početka i početno stanje. Za nove unose koristite aktivan račun.",
+      "На телефону отворите филтере да бисте променили период или обрисали претрагу. Да бисте променили фирму, отворите списак пословних субјеката у прегледу финансија.",
       "Otvorite račun da pregledate njegove transakcije. Postavite <strong>Do</strong> da vidite njegov saldo na taj datum knjiženja. Izaberite <strong>Upravljaj računom</strong> da preimenujete, arhivirate ili ponovo aktivirate račun. Pre arhiviranja okončajte preostale zakazane unose. Račun zadržava istoriju i saldo.",
       "Iz računa ili iz <strong>Transakcije</strong> otvorite unos koji želite da ispravite. Prvo uklonite eventualno poklapanje sa stavkom bankovnog izvoda, proverivši oba računa ako je reč o prenosu. Izaberite <strong>Storniraj transakciju</strong> ili <strong>Storniraj prenos</strong> i unesite datum i razlog. Storno prenosa poništava oba unosa. Ako transakcija potiče od priznanice, otvorite priznanicu da je ispravite.",
       "Захтеве повезаних програма прегледајте у одељку <strong>Одобрења благајничке књиге</strong>.",
@@ -102,7 +103,7 @@
     "title": "Dodavanje i knjiženje priznanice za trošak",
     "steps": [
       "Filtrirajte račune prema statusu. U transakcijama primenite raspon datuma da biste ažurirali listu.",
-      "У Финансијама отворите Моја плата и трошкови, додајте рачун, наведите ко је платио и пошаљите га рачуноводству. Овде можете пратити статус. Рачуновођа може да прихвати рачун на провери или да га врати уз образложење. Да бисте преузели издату обрачунску листу, отворите обрачунске листе и потврдите идентитет. У прегледу рачуна видите колико рачуна запослених чека проверу. Када прихватите рачун, можете га отворити у благајничкој књизи. Када поново пошаљете враћени рачун, ви и књиговођа у детаљима рачуна можете отворити <strong>Претходна слања</strong> и видети раније податке и разлог враћања. Изворна датотека остаје приложена.",
+      "У Финансијама отворите Моја плата и трошкови, додајте рачун, наведите ко је платио и пошаљите га рачуноводству. Овде можете пратити статус. Рачуновођа може да прихвати рачун на провери или да га врати уз образложење. Да бисте преузели издату обрачунску листу, отворите обрачунске листе и потврдите идентитет. У прегледу рачуна видите колико рачуна запослених чека проверу. Када прихватите рачун, можете га отворити у благајничкој књизи. Када поново пошаљете враћени рачун, ви и књиговођа у детаљима рачуна можете отворити <strong>Претходна слања</strong> и видети раније податке и разлог враћања. Изворна датотека остаје приложена. На iOS-у и Android-у, ако нисте сигурни да ли је рачун послат, проверите његов статус пре него што га поново пошаљете.",
       "Otvorite <strong>Finansije</strong> › <strong>Priznanice</strong>. Po potrebi dodajte dobavljača, zatim izaberite <strong>Dodaj priznanicu</strong> i priložite originalni XML, PDF, JPEG ili PNG, do 10 MiB. Unesite iznos i valutu prikazane na priznanici. Предлог можете затражити и приликом додавања рачуна. Račun možete i fotografisati telefonom. Pre čuvanja proverite u pregledu da li su datum i ukupan iznos čitljivi. Zatražite očitavanje trgovca, datuma, valute, ukupnog iznosa i iskazanog PDV-a. Pre čuvanja proverite podatke i ručno unesite ono što nedostaje.",
       "Otvorite sačuvanu priznanicu i izaberite <strong>Evidentiraj trošak</strong>. Izaberite aktivan račun u valuti priznanice i unesite stvarni datum plaćanja. Originalnu datoteku možete preuzeti iz priznanice.",
       "Da ispravite proknjiženu priznanicu, prvo uklonite eventualno poklapanje sa bankovnim izvodom iz njene transakcije. Otvorite priznanicu, izaberite <strong>Poništi priznanicu</strong> i unesite razlog i datum ispravke. Originalna priznanica i ispravka ostaju u odeljku <strong>Istorija priznanica</strong>.",
@@ -214,7 +215,7 @@
       "У Финансијама отворите издато књижно одобрење. Распоредите расположиви износ на фактуру или евидентирајте већ извршени повраћај."
     ],
     "after": [
-      "У <strong>Admin › Finance settings › Business entities</strong> изаберите <strong>Invoice settings</strong> за било коју фирму (или промените фирму у <strong>Issuer and numbering</strong>). Сваки пословни субјект у тиму чува сопствене адресе, законске податке, правила за 2026. за свих 27 земаља ЕУ и Уједињено Краљевство, PNG или JPEG логотип, шаблон, акцентну боју, банковне податке, серије нумерисања, нацрте и издате фактуре. Изаберите <strong>Download sample PDF</strong> у <strong>Appearance &amp; logo</strong> да проверите изглед пре чувања.",
+      "У <strong>Admin › Finance settings › Business entities</strong> изаберите <strong>Invoice settings</strong> за било коју фирму (или промените фирму у <strong>Issuer and numbering</strong>). Сваки пословни субјект у тиму чува сопствене адресе, законске податке, правила за 2026. за свих 27 земаља ЕУ и Уједињено Краљевство, PNG или JPEG логотип, шаблон, акцентну боју, банковне податке, серије нумерисања, нацрте и издате фактуре. Изаберите <strong>Download sample PDF</strong> у <strong>Appearance &amp; logo</strong> да проверите изглед пре чувања. Повезани програм такође може да чита, чува и брише нацрте у било којој од ових фирми када наведе фирму.",
       "Da biste poslali popravljeni PDF iz numerisane pripreme, izaberite <strong>Pošalji PDF e-poštom</strong> na datumu izdavanja dokumenta (UTC). Izaberite poštansko sanduče Mail koje deli tim i proverite sačuvanog primaoca, PDF i poruku. Izaberite <strong>Pregledaj e-poruku</strong>, zatim <strong>Pošalji e-poruku</strong>. Ako ishod nije jasan, izaberite <strong>Proveri status slanja</strong>. Prihvatanje na poštanskom serveru beleži dokaz o prenosu. Vratite se na pripremu da potvrdite izdavanje."
     ]
   },
@@ -246,9 +247,10 @@
   "where": {
     "title": "Gde ga pronaći",
     "items": [
-      "Na računaru otvorite <strong>Clients</strong> da biste videli <strong>Dashboard</strong>. Na iPhone uređaju dodirnite <strong>Clients</strong> na traci sa karticama ili u meniju <strong>More</strong>, pa izaberite stranicu. Ако одговор на Android-у није потврђен, поново отворите разговор и проверите испоруку пре поновног слања.",
-      "Na Androidu Nessie automatski obnavlja vašu sesiju. Ako se pojavi opcija za ponovni pokušaj, dodirnite je da biste ponovo učitali stranicu. Ако не добијете потврду да је састанак заказан, проверите календар пре него што поново пошаљете позивнице.",
-      "Otvorite <strong>Calendars</strong> odmah iznad <strong>Outbox</strong>. Odeljak je podrazumevano skupljen i pamti vaš izbor na ovom uređaju. На Android-у се назив изабраног календара или налога приказује изнад дугмета за приказ свих календара.",
+      "Na računaru otvorite <strong>Clients</strong> da biste videli <strong>Dashboard</strong>. У апликацијама за телефон додирните <strong>Clients</strong> на траци картица или под <strong>More</strong>, а затим у менију изаберите страницу.",
+      "Ако не добијете потврду да је састанак заказан, проверите календар пре него што поново пошаљете позивнице.",
+      "Otvorite <strong>Calendars</strong> odmah iznad <strong>Outbox</strong>. Odeljak je podrazumevano skupljen i pamti vaš izbor na ovom uređaju. Дељени календар приказује учеснике.",
+      "U aplikacijama za telefon dodirnite tri tačke pored poštanskog sandučeta u meniju klijenata da biste otvorili njegova podešavanja. Spisak ispod kalendara objašnjava šta znači svaka boja.",
       "Meni Klijenti ima <strong>Inbox</strong> sa <strong>Sve</strong>, <strong>Moje</strong> i <strong>Nedodeljeno</strong>, zatim po jedan red za svaki kanal pod <strong>Nalozi</strong> i po jedan za svaku fazu pod <strong>Životni ciklus</strong>. Lični kanali označeni su sa <strong>Samo vi</strong>, a znak + pored <strong>Inboxa</strong> otvara <strong>Dodaj kanal</strong>.",
       "<strong>Zadaci</strong>, na vrhu menija, navodi praćenja koja vaš tim treba da obavi.",
       "Podešavanja za ceo tim su pod <strong>Admin</strong> › <strong>Klijenti</strong>: <strong>Kanali</strong>, <strong>Sačuvani odgovori</strong> i <strong>Jezici i prevođenje</strong>."
@@ -259,13 +261,12 @@
     "text": [
       "У Животном циклусу одлазног сандучета изаберите „Још није послато“ да видите поруке које чекају преглед, заказане су или су враћене агенту.",
       "У одељку Клијенти отворите животни циклус у одлазним или долазним порукама. Виде се само фазе са порукама. Након потврде првог слања порука остаје међу одлазним као хладан контакт. Одговор клијента премешта цео разговор међу долазне поруке. Тамо можете припремити наредну поруку за преглед међу одлазним у тренутној фази.",
-      "Историја испод нацрта или послате поруке садржи претходне верзије. Ако је агент прерадио поруку, овде ћете видети и последњу напомену о траженим изменама. Администратори тима уређују фазе и упутства у одељку Администрација › Клијенти › Евиденција клијената › Продајни циклус. Jev разврстава односе с клијентима према тим упутствима."
+      "Историја испод нацрта или послате поруке садржи претходне верзије. Ако је агент прерадио поруку, овде ћете видети и последњу напомену о траженим изменама. Администратори тима уређују фазе и упутства у одељку Администрација › Клијенти › Евиденција клијената › Продајни циклус. Jev разврстава односе с клијентима према тим упутствима. Да бисте сами исправили фазу, отворите податке о клијенту из разговора и изаберите другу у одељку Продајни циклус."
     ]
   },
   "before": {
     "title": "Pre nego što počnete",
     "items": [
-      "Kada prvi put otvorite Klijente, nudi se <strong>Isprobajte Klijente besplatno mesec dana</strong>. Ništa se ne naplaćuje dok ne izaberete plan.",
       "Razgovori stižu kada je kanal povezan. Povezati ga može svako u timu, za sebe ili za tim; pogledajte <channels>Kanali za kupce</channels>."
     ]
   },
@@ -288,7 +289,8 @@
     ],
     "after": [
       "Poruka kojoj nije potreban odgovor, kao što je zahvalnica, može se u svom meniju označiti sa <strong>Nije potreban odgovor</strong>, pa razgovor prestaje da se broji kao čekajući.",
-      "Prva poruka poslata iz odeljka <strong>Odlazna pošta</strong> čeka u odeljku <strong>Odlazna pošta</strong> › <strong>Poslato</strong>; kada kupac odgovori, razgovor se pojavljuje u odeljku <strong>Inbox</strong>."
+      "Prva poruka poslata iz odeljka <strong>Odlazna pošta</strong> čeka u odeljku <strong>Odlazna pošta</strong> › <strong>Poslato</strong>; kada kupac odgovori, razgovor se pojavljuje u odeljku <strong>Inbox</strong>.",
+      "Ако управљате разговором и прилог се не учита, покушајте поново из менија поруке."
     ],
     "figure": {
       "alt": "Razgovor na Facebook-u u inboxu Klijenata posle Preuzmi razgovor, sa Nastavi automatske odgovore iznad poruka i poljem za odgovor ispod.",
@@ -346,14 +348,14 @@
     "title": "Napišite imejl",
     "text": [
       "Koristite <strong>Umetni</strong> u <strong>Klijenti</strong> › <strong>Novi imejl</strong>, nacrt imejla u <strong>Odlaznoj pošti</strong>, imejl otvoren sa <strong>Napiši uz AI</strong>, ili pri sastavljanju u <strong>Premnoj pošti</strong> iz povezanog sandučeta.",
-      "У пошти на Андроиду отворите филтере претраге да бисте пронашли поруке по пошиљаоцу, примаоцу, наслову или датуму. Можете да унесете цео наслов са размацима.",
+      "У апликацијама за телефон отворите филтере претраге у Пошти и пронађите поруке по пошиљаоцу, примаоцу, наслову или датуму. Можете да унесете цео наслов са размацима.",
       "Превуците поруку на листи да бисте је означили као прочитану или непрочитану, архивирали је или видели још радњи.",
-      "На Android-у можете да изаберете преписке на више страница и примените једну радњу на све. Ако изгубите приступ поштанском сандучету, отворите његова подешавања у Пошти. Ако радња успе само делимично, поновите је само за преписке које су остале изабране.",
-      "На Android уређају означите текст у форматираној е-поруци и додирните дугме за форматирање. Додирните прилог да бисте прегледали PDF, слику или текст Office документа. На таблету са широким екраном порука се отвара поред листе.",
+      "У апликацијама за телефон можете изабрати више нити и једну радњу за све. Ако изгубите приступ поштанском сандучету, отворите његова подешавања у Пошти. Ако радња успе само делимично, поновите је само за преписке које су остале изабране. Пошта проверава извор пре поновног отварања нацрта. Ако провера не успе, покушајте поново.",
+      "Додирните прилог да бисте прегледали PDF, слику или текст Office документа. На таблету са широким екраном порука се отвара поред листе.",
       "U prepisci e-poštom otvorite „Više“ da podelite link u kanalu, pitate agenta ili otvorite tiket u projektu. Odgovarajući prilog možete poslati u Finansije. Proverite ko će videti sadržaj koji kopirate iz privatnog sandučeta."
     ],
     "steps": [
-      "Napišite poruku. Traka sa alatkama dodaje podebljano, kurziv, naslove, liste, citate i linkove.",
+      "Napišite poruku. Traka sa alatkama dodaje podebljano, kurziv, naslove, liste, citate i linkove. U aplikacijama za telefon dodirnite <strong>Običan tekst</strong> da pošaljete imejl bez formatiranja, tačno onako kako ste ga napisali.",
       "Za sliku izaberite <strong>Umetni</strong> › <strong>Slika</strong>, zatim <strong>Ovaj računar</strong> ili <strong>Dokumenti</strong>. Izaberite umetnutu sliku da biste koristili <strong>Dodaj link</strong> ili <strong>Opiši sliku</strong>.",
       "Za video izaberite <strong>Umetni</strong> › <strong>Video</strong>, zatim <strong>Nalepi link</strong> ili <strong>Dokumenti</strong>. Ako Nessie ne može da dobije kadar, izaberite sliku. Primalac pritiska dugme za reprodukciju na slici da bi otvorio video.",
       "Za dokument izaberite <strong>Umetni</strong> › <strong>Dokument</strong> i izaberite ga iz <strong>Dokumenata</strong>. Imejl prikazuje karticu koju primalac može da otvori.",
@@ -364,7 +366,12 @@
       "Vlasnik ili administrator organizacije podešava podnožje u <strong>Admin</strong> › <strong>Imejl adrese</strong> › <strong>Potpisi e-pošte</strong>. Počnite od dizajna ili koristite <strong>Promeni dizajn</strong>, zatim izaberite raspored, logotip, akcentnu boju, razdelnik, povezani baner i sitan tekst. Izaberite sliku u podacima potpisa da biste koristili <strong>Dodaj link</strong> ili <strong>Opiši sliku</strong>. Uključite <strong>Koristi na svakoj imejl adresi</strong> da potpis postane podrazumevani za kompaniju. Svaka adresa može sama da izabere pod <strong>Koristi potpis kompanije</strong>.",
       "Кад год је могуће, користите слике за потпис мање од 100 KB. Ограничење за отпремање је 500 KB по слици.",
       "Unesite svoje podatke za potpis u <strong>Vaša podešavanja</strong> › <strong>Profil</strong>.",
-      "Administratori organizacije mogu da dodaju potpise za sve, a administratori tima za svoj tim. Izaberite potpis za taj tim u profilu ili dok pišete e-poruku."
+      "Administratori organizacije mogu da dodaju potpise za sve, a administratori tima za svoj tim. Izaberite potpis za taj tim u profilu ili dok pišete e-poruku.",
+      "Ако испорука није потврђена, пре писања нове поруке проверите послату пошту код свог добављача услуге.",
+      "Ако нацрт није могуће безбедно уредити или измена није потврђена, проверите га у Gmail-у пре него што почнете нову поруку.",
+      "У имејлу који је предложио агент изаберите „Уреди“. Пре слања проверите примаоце и потпис.",
+      "Dodirnite link ili broj telefona u poruci ili citiranom tekstu da biste ga otvorili.",
+      "Да бисте послали рачун финансијама, изаберите радњу поред жељеног прилога и проверите назив датотеке."
     ]
   },
   "translate": {

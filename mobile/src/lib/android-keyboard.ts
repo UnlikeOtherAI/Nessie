@@ -4,12 +4,9 @@ import { Keyboard, Platform } from 'react-native'
 /**
  * Whether the Android soft keyboard is up.
  *
- * The iPhone needs a height (ios-keyboard-overlap.ts) because WKWebView does
- * not shorten its page for the keyboard and the shell moves the WebView frame
- * instead. Android needs only the fact: the page shortens itself to the
- * keyboard's top edge, and what the shell has to change is a decision, not a
- * measurement — the floating dock is behind the keyboard, so the page must
- * stop holding a band clear for it (see `androidDockShowing`).
+ * The iPhone needs a height (ios-keyboard-overlap.ts). Android shortens the
+ * window itself, so here the fact is enough: the dock is behind the keyboard,
+ * and the screens stop keeping a band clear for it.
  *
  * "Did", not "will": Android has no pre-animation keyboard event, and the
  * clearance this drives is a layout value rather than a frame that has to

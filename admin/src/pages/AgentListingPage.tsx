@@ -1,9 +1,9 @@
 import { useOpenRoute } from '../navigation/useOpenRoute'
-import { useEffect, useMemo, useRef } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { AgentListingHero } from '../components/features/agent-store/AgentListingHero'
-import { useInstallDialogRoute } from '../components/features/agent-store/useInstallDialogRoute'
+import { useListingInstallRoute } from '../components/features/agent-store/useInstallDialogRoute'
 import { InstallListingDialog } from '../components/features/agent-store/InstallListingDialog'
 import { ListingAboutTab } from '../components/features/agent-store/ListingAboutTab'
 import { ListingChecksTab } from '../components/features/agent-store/ListingChecksTab'
@@ -23,10 +23,7 @@ import { TabBar } from '../components/primitives/TabBar'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { useAgentListing } from '../facades/agent-store/hooks'
 import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
-import { useConsumedIntents } from '../navigation/intent'
 import { useTabParam } from '../navigation/useTabParam'
-
-const INSTALL_INTENT = ['add'] as const
 
 /**
  * One listing, as a full page at `/admin/agent-store/:slug`: About · What's
@@ -42,22 +39,12 @@ export const AgentListingPage = () => {
   const phoneNavigation = usePhoneNavigation()
   const { slug } = useParams<{ slug?: string }>()
   const { data: listing, error, isPending } = useAgentListing(slug)
-  const [installOpen, setInstallOpen, openInstallFromIntent] = useInstallDialogRoute(slug)
+  const [installOpen, setInstallOpen] = useListingInstallRoute(slug)
   const [searchParams, setSearchParams] = useSearchParams()
   const tabs = useMemo<ListingTab[]>(() => (listing ? listingTabs(listing) : []), [listing])
   const [tab, selectTab] = useTabParam('tab', tabs, 'about')
   const groupParam = searchParams.get('group')
   const group: ListingGroup | null = isListingGroup(groupParam) ? groupParam : null
-
-  // Consume the legacy instruction first, then retain the modal as route state
-  // so an account-setup detour can return to the same install form.
-  const addIntent = useConsumedIntents(INSTALL_INTENT)
-  const handledAdd = useRef(-1)
-  useEffect(() => {
-    if (addIntent.values.add !== 'true' || addIntent.pending || handledAdd.current === addIntent.serial) return
-    handledAdd.current = addIntent.serial
-    openInstallFromIntent()
-  }, [addIntent, openInstallFromIntent])
 
   const openGroup = (next: ListingGroup) => {
     setSearchParams((current) => {

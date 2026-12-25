@@ -7,13 +7,12 @@
   "where": {
     "title": "Kje ga najdete",
     "items": [
-      "Na iPhonu (predogled, iOS 17 ali novejši) začnite na zavihku <strong>Kanali</strong> in odprite pogovor. Kartice za odobritev in dovoljenja se prikažejo v pogovoru, zato nanje odgovorite tam. Pogovora vam ni treba odpirati v brskalniku.",
-      "Na iPhonu so razdelki pogovora, na primer <strong>Datoteke</strong>, vidni v samem pogovoru. Izberite enega, da ga odprete. Za vrnitev tapnite gumb za nazaj ali podrsajte z levega roba zaslona.",
-      "Na iPhonu uporabite orodja polja za sporočilo za opravila, kot so pripenjanje datotek, nastavitev cilja ali začetek poglobljene raziskave. Katera orodja so prikazana, je odvisno od agenta, vaše ekipe in vaših dovoljenj.",
+      "V aplikacijah za telefon začnite na zavihku <strong>Kanali</strong> in odprite pogovor. Kartice za odobritve in dovoljenja se prikažejo tam, zato lahko odgovorite brez brskalnika.",
+      "Orodja ob polju za sporočilo pripnejo datoteke, nastavijo cilj ali začnejo poglobljeno raziskavo. Katera se prikažejo, je odvisno od agenta, ekipe in vaših dovoljenj.",
       "V meniju sporočila kopirajte povezavo, ki ga odpre v pogovoru prave ekipe, ali ga zase označite kot neprebranega.",
       "Odprite <strong>Prejeto</strong> na vrhu <strong>Kanalov</strong>, da vidite neprebrano po projektih ter <strong>Neposredno</strong> in <strong>Skupno</strong>. Tapnite sporočilo, da ga odprete v pogovoru. Štejejo le kanali, katerih član ste. Ob vsaki pridružitvi se števec kanala začne z nič.",
       "V pogledu <strong>Kanali</strong> vsak strnjeni razdelek prikazuje skupno število neprebranih elementov v njem.",
-      "Na iPhonu odprite <strong>Kanali</strong> in tapnite plavajoči gumb <strong>+</strong> nad spodnjimi zavihki. Izberite <strong>Sporočilo</strong>, <strong>Projekt</strong>, <strong>Kanal</strong> ali <strong>Agent</strong>. Možnost <strong>Opravilo</strong> se prikaže, če imate projekt, v katerem lahko ustvarjate opravila.",
+      "V aplikacijah za telefon odprite <strong>Kanali</strong> in tapnite lebdeči <strong>+</strong> nad spodnjimi zavihki. Izberite <strong>Sporočilo</strong>, <strong>Projekt</strong>, <strong>Kanal</strong> ali <strong>Agent</strong>. Možnost <strong>Opravilo</strong> se prikaže, če imate projekt, v katerem lahko ustvarjate opravila.",
       "V mobilni aplikaciji v spodnji navigacijski vrstici tapnite <strong>Več</strong>. Gumb plus je skrit, dokler je meni odprt.",
       "<strong>Osebni pomočnik</strong> v levem meniju je pogovor z vašim lastnim pomočnikom. Pomočnika prosite, naj nekoga poišče na trenutnem seznamu članov ekipe.",
       "Vsak agent, s katerim se pogovarjate, ima svoje pogovore pod svojim imenom v meniju. <strong>Nov pogovor</strong> začne novega.",
@@ -21,7 +20,8 @@
       "Na strani agenta: <strong>Odpri pogovor</strong>.",
       "V kanalu vnesite <strong>@</strong> in ime agenta.",
       "Če želite poklicati agenta, v izbrani ekipi odprite pogovor z njim in pritisnite gumb za klic. Za shranjevanje prepisa potrebujete dovoljenje za objavljanje v tem pogovoru.",
-      "Med priljubljenimi so osebe, agenti in sobe, do katerih imate dostop v izbrani ekipi."
+      "Med priljubljenimi so osebe, agenti in sobe, do katerih imate dostop v izbrani ekipi.",
+      "Na seznamu kanalov odprite meni ob imenu projekta in izberite nastavitve projekta."
     ]
   },
   "start": {
@@ -44,7 +44,7 @@
       "Če je kanal videti prazen, v njem odpri <strong>Neprebrana sporočila</strong> in poišči pogovore z neprebranimi sporočili.",
       "Skupnega agenta dodate v kanal prek <strong>Podrobnosti</strong> kanala → <strong>Agenti</strong>. Zasebni agenti delajo samo v zasebnem pogovoru svojega lastnika.",
       "Agenta omenite z <strong>@</strong>, da ga kaj vprašate. V kanalu z drugimi ljudmi odgovori v niti pod vašim sporočilom, da glavni klepet ostane pregleden; v pogovoru samo z vami odgovori v glavnem klepetu.",
-      "Medtem ko dela na sporočilu, ima to sporočilo reakcijo 👀.",
+      "Medtem ko dela na sporočilu, ima to sporočilo reakcijo 👀. Odprite odzive na sporočilo in brskajte po emodžijih ali jih poiščite. Če želite v osnutek dodati čustveni simbol, tapnite + in izberite Emoji. Na obeh mestih lahko izberete kategorijo in odtenek kože.",
       "Brez omembe Jev, Nessiejev model odločanja, presodi, ali sporočilo sploh potrebuje agenta. <strong>Podrobnosti</strong> → <strong>Kako agenti odgovarjajo</strong> nastavijo te možnosti za kanal: katere reakcije smejo agenti uporabljati in katere odločitve vodijo do nadaljnjega dela.",
       "Ko vas agent omeni z <strong>@</strong> ali objavi kartico, ki za odgovor določi vas, dobite vnos v svojem zvonu in enako obvestilo na svojih napravah kot takrat, ko vas omeni oseba. <strong>Nastavitve › Obvestila › Omembe</strong> obvestilo na napravah vklopi ali izklopi. Ustavi ga tudi utišanje kanala; vnos v zvonu ostane."
     ]
@@ -143,9 +143,9 @@
       "Pod kartico agent pove, ko je na nalogi postavil vprašanje, ko se je delo zataknilo, dokler ga ne pogleda človek, in ko se delo konča ali ustavi. Njegovi koraki ostanejo v niti za delo naloge.",
       "Če želite odgovoriti, napišite eno sporočilo pod kartico. Če je namenjeno delu na nalogi, ga agent posreduje dobesedno v nit dela naloge, kjer ga preberejo ljudje, ki lahko odprejo to nit. Priloge se ne prenesejo: datoteke dodajte na nalogo.",
       "Potrebujete dovoljenje za urejanje table naloge. Če ste poslali več sporočil, vas agent lahko prosi, da odgovor ponovite v enem sporočilu ali ga napišete na nalogo. Če se je delo končalo ali agent odgovora ne more posredovati, ga napišite na nalogo.",
-      "Če želite, da novice o nalogi ne prihajajo več v vaš pogovor, izbrišite njeno kartico v spletni aplikaciji. Delo samo se nadaljuje.",
+      "Če v pogovoru ne želite več novic o zahtevku, izbrišite njegovo kartico. Delo samo se nadaljuje.",
       "Če se naloga premakne v projekt, ki ga ne morete odpreti, se njen naslov ne prikazuje več. Objavi se samo konec dela, kot naloga, premaknjena v drug projekt.",
-      "Pogovor projekta ima zavihek <strong>Naloge</strong> z delom agenta na tem projektu. Na voljo je v spletni aplikaciji; telefonske aplikacije ga še nimajo.",
+      "Pogovor projekta ima zavihek <strong>Naloge</strong> z delom agenta na tem projektu.",
       "Ko premaknete posodobitve projekta, delo, ki že teče, ob svoji naslednji novici dobi novo kartico v novem pogovoru."
     ]
   },
@@ -176,7 +176,7 @@
     "title": "Spremenite smer med delom",
     "steps": [
       "Pišite v pogovor, medtem ko agent še dela. Polje za sporočilo pravi <strong>to prebere ob naslednjem koraku</strong>.",
-      "Pošljite. Agent vaše sporočilo prevzame pred naslednjim korakom in se prilagodi, ne da bi začel znova.",
+      "Pošljite. Agent vaše sporočilo prevzame pred naslednjim korakom in se prilagodi, ne da bi začel znova. Odgovor ostane na svojem mestu, nova sporočila pa se prikažejo pod njim. Če v niti odgovorite na starejše sporočilo, agent upošteva tudi to sporočilo.",
       "Če želite agentu povedati nekaj samo njemu, pišite raje v njegov potek razmišljanja. Sporočilo se <strong>shrani v njegovem poteku razmišljanja</strong> in ne objavi v pogovoru, vi pa vidite, kje ga je agent prebral."
     ],
     "notes": [
@@ -209,7 +209,8 @@
       "Če ste oseba, ki mora odobriti, a ne vidi tega pogovora, kartica pride tudi v vaš pogovor z Osebnim pomočnikom.",
       "Za e-pošto iz vašega Gmaila <strong>Odobri in ne sprašuj več</strong> ali <strong>Preneha spraševati pred pošiljanjem e-pošte</strong> (<strong>za danes</strong>, <strong>za 30 dni</strong> ali <strong>dokler ne izklopim</strong>) shrani pravilo. Lahko ga prekličete v <strong>Povezanih računih</strong>. Nikoli ne velja za urnik ali avtomatizacijo.",
       "Ločenega seznama odobritev ni. Vedno so v pogovoru, iz katerega so prišle.",
-      "Na kartico za odobritev ali dovoljenje odgovorite s kontrolniki na sami kartici, na iPhonu enako kot v spletu. Če vas kartica prosi za prijavo pri ponudniku, to storite s kartice."
+      "Na kartico za odobritev ali dovoljenje odgovorite s kontrolniki na sami kartici. Če vas kartica prosi za prijavo pri ponudniku, to storite s kartice.",
+      "Stran ali seznam opravil lahko na kartici za objavo odprete tudi po odločitvi."
     ],
     "figureAlt": "Kartica Oblikovalca agentov, ki predlaga prodajnega agenta, z gumbi Sprejmi, Uredi in Zavrni",
     "figureCaption": "Kartica združuje vprašanje in odgovor na enem mestu."
@@ -250,7 +251,7 @@
   "sendFiles": {
     "title": "Pošiljajte in odpirajte datoteke v klepetu",
     "steps": [
-      "V polju za sporočilo izberite <strong>Priloži datoteke</strong> ali povlecite datoteke v pogovor. Napišite, kaj naj agent z njimi naredi, nato pošljite sporočilo. Če želite datoteko odstraniti pred pošiljanjem, ob njej uporabite <strong>Odstrani</strong>.",
+      "V polju za sporočilo izberite <strong>Priloži datoteke</strong> ali povlecite datoteke v pogovor. Napišite, kaj naj agent z njimi naredi, nato pošljite sporočilo. Če želite datoteko odstraniti pred pošiljanjem, ob njej uporabite <strong>Odstrani</strong>. V aplikacijah za telefon <strong>Posnemi glasovno sporočilo</strong> v polju za sporočilo priloži posnetek, ki ga drugi lahko predvajajo v pogovoru.",
       "Če želite odpreti datoteko, ki vam jo je nekdo poslal, v sporočilu izberite njeno ime. Uporabite <strong>Prenesi</strong>, da shranite kopijo, ali <strong>Shrani v Dokumente</strong>, da izberete mapo, v katero lahko pišete. Zaprite predogled, da se vrnete k sporočilu.",
       "Če Nessie ni mogla potrditi dostave, pri prvotnem poskusu izberite <strong>Ponovno pošlji to sporočilo</strong>. S tem preverite isto pošiljanje in ohranite njegove priloge skupaj."
     ]
@@ -309,6 +310,7 @@
     "title": "Dobro je vedeti",
     "items": [
       "Vaš pogovor z Osebnim pomočnikom ali z vgrajenim agentom je zaseben za vas, agent pa tam deluje z vašimi pravicami.",
+      "Ko agent za pomoč prosi strokovnjaka, si Nessie zapomni, kdo je naročil delo. Vaše trenutne pravice v tej ekipi določajo, katere naloge in odgovore lahko berete.",
       "Agenti odgovarjajo toliko, kot bi odgovoril sodelavec. Če želite več podrobnosti, jih dobite.",
       "Če pogovora ni mogoče začeti, vaše sporočilo ostane v polju, razlog pa se prikaže nad njim, tako da se nič, kar ste napisali, ne izgubi.",
       "Ko imate pogovor z agentom, njegova začetna stran v spodnjem kotu prikazuje <strong>Začni z zadnjim pogovorom</strong>. Ko je to vklopljeno, izbira agenta v meniju odpre vaš zadnji pogovor namesto začetne strani. Če se želite vrniti na začetno stran, znova izberite agenta iz tega pogovora, kjer lahko to izklopite.",
@@ -321,7 +323,7 @@
     "title": "Glasovni klici z agentom",
     "intro": "Začnite glasovni pogovor v živo z agentom neposredno iz glave pogovora. Zvok potuje neposredno med vašo napravo in Fish Audio, OpenAI ali Google, besedilni prepis pa se pretaka v pogovor.",
     "steps": [
-      "Odprite pogovor z agentom, ki ga želite poklicati, in pritisnite gumb za klic v glavi.",
+      "Odprite pogovor z agentom, ki ga želite poklicati, in pritisnite gumb za klic v glavi. V aplikacijah za telefon ob pozivu dovolite dostop do mikrofona.",
       "O agentu → Model → Več možnosti → Glas — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Med klicem uporabite Nazaj v klepet za ogled odobritev, kartic ali odgovorov brez prekinitve zvoka."
     ],
@@ -329,7 +331,8 @@
       "Surovi zvok mikrofona in zvočnika gre neposredno k Fish Audio, OpenAI ali Google ter se v Nessie nikoli ne shranjuje ali posreduje kot zvok.",
       "Deli prepisa prihajajo v oštevilčenih paketih in sledijo dovoljenjem za prenos ter pravilom hrambe pogovora.",
       "Če povezava pade pred potrditvijo zadnjega paketa, Nessie ohrani prejeto besedilo in označi zapis ter datoteko kot delna.",
-      "Klic traja, dokler je dovolj dobroimetja za plačilo. Če med klicem poide, približno minuto pred koncem zaslišite tri kratke piske, agent se poslovi, zapis klica pa navede, da je dobroimetje pošlo."
+      "Klic traja, dokler je dovolj dobroimetja za plačilo. Če med klicem poide, približno minuto pred koncem zaslišite tri kratke piske, agent se poslovi, zapis klica pa navede, da je dobroimetje pošlo.",
+      "Aplikacije za iPhone, iPad in Android kličejo z istim glasom kot splet: Fish Audio, OpenAI ali Google, odvisno od nastavitve agenta."
     ]
   }
 }

@@ -18,7 +18,9 @@ export const organizationLiveSummary = async (
     readUoaOrganizationRoleContext(organization.externalOrgId, identity, deps),
   ])
   const name = directory.entries.find(entry => entry.organizationId === organization.externalOrgId)?.orgName
-  const role = mapUoaMemberRole(context.role)
+  // A guest of the session's own team works in it as an ordinary member, as
+  // request admission already decided (`authorizeUoaRequest`).
+  const role = context.guest ? 'member' : mapUoaMemberRole(context.role)
   if (!name || !role) throw new UoaRosterUnavailableError('UnlikeOtherAI organisation display is unavailable.')
   return { name, role }
 }

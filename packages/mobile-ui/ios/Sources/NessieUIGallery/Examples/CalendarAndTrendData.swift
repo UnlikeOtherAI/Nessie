@@ -17,5 +17,7 @@ func calendarLanes(_ select: @escaping (String) -> Void) -> [NessieCalendarLane]
 }
 
 let trendValues = [("Mon", 4), ("Tue", 7), ("Wed", 6)]
-let trendPoints = trendValues.map { NessieTrendPoint($0.0, values: [Double($0.1)]) }
-let trendSeries = [NessieTrendSeries("Closed tickets", tone: .success)]
+let trendCategories = trendValues.map(\.0)
+let trendSeries = [
+  NessieChartSeries("Closed tickets", tone: .status(.success), values: trendValues.map { Double($0.1) })
+]

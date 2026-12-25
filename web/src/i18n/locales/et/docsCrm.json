@@ -47,8 +47,9 @@
   "record": {
     "title": "Tööta inimese kirjega",
     "text": [
-      "Ava keegi jaotisest <strong>Inimesed</strong>. <strong>Ülevaade</strong> näitab, kes nad on, nende järelkontakte, viimast märkust ja nende seoseid. <strong>Ajajoon</strong> on ajalugu: vajuta <strong>Lisa märkus</strong> või <strong>Logi suhtlus</strong> kõne, kohtumise või e-kirja jaoks. <strong>Vestlused</strong> loetleb iga vestluse nendega kõigi kanalite lõikes ning <strong>Üksikasjad</strong> hoiab nende välju. iPhone’is puudutage nuppu <strong>Edit</strong>, muutke välju ja puudutage seejärel nuppu <strong>Save</strong>.",
-      "Hiljem tehtava toimingu lisamiseks vajuta <strong>Add follow-up</strong>. See ilmub jaotises <strong>Clients</strong> › <strong>Tasks</strong>."
+      "Ava keegi jaotisest <strong>Inimesed</strong>. <strong>Ülevaade</strong> näitab, kes nad on, nende järelkontakte, viimast märkust ja nende seoseid. <strong>Ajajoon</strong> on ajalugu: vajuta <strong>Lisa märkus</strong> või <strong>Logi suhtlus</strong> kõne, kohtumise või e-kirja jaoks. <strong>Vestlused</strong> loetleb iga vestluse nendega kõigi kanalite lõikes ning <strong>Üksikasjad</strong> hoiab nende välju.",
+      "Hiljem tehtava toimingu lisamiseks vajuta <strong>Add follow-up</strong>. See ilmub jaotises <strong>Clients</strong> › <strong>Tasks</strong>.",
+      "Aadressi sidumisel kirjega saad vaadata rohkem vasteid või luua kirje otse otsingus."
     ],
     "figure": {
       "alt": "Inimese kirje CRM-is üksikasjade, elutsükli etapi, järelkontaktide ja viimase märkusega.",

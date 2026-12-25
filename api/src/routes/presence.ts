@@ -1,5 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 import type { PushSurface } from '@nessie/schemas'
+import { guestColleagues } from '@nessie/team-admin'
 import {
   PresenceEntrySchema,
   PresenceHeartbeatBodySchema,
@@ -32,12 +34,15 @@ export const registerPresenceRoutes = (app: FastifyInstance, deps: RouteDeps): v
   }
 
   // Org-wide live state + active custom status, polled by the admin to badge
-  // every human avatar.
+  // every human avatar. A guest gets the people they work with.
   app.get('/api/v1/identity/presence', async (request, reply) => {
-    const actor = actorFromRequest(request, reply)
-    if (!actor) return reply
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext || !requireUserActor(actorContext, reply)) return reply
 
-    const users = await listOrganizationPresence(prisma, actor.organizationId)
+    const colleagues = await guestColleagues(prisma, { teamId: selectedTeamIdOf(actorContext.tenant),
+      subject: actorContext.actionContext.uoaIdentity?.subject })
+    const users = await listOrganizationPresence(prisma, actorContext.tenant.organizationId,
+      colleagues && colleagues.map((person) => person.userId))
     return createApiResponse(PresenceListResponseSchema.parse({ users }))
   })
 

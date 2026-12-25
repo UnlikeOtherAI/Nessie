@@ -17,8 +17,7 @@ const intervalOf = (value: string): number | null | undefined => {
 }
 
 /** The interval saves when the person leaves the field, presses Enter or stops typing. */
-const PollIntervalField = ({ accountId, settings }: { accountId: string; settings: Settings }) => {
-  const { t } = useTranslation('settingsConnections')
+export function usePollInterval(accountId: string, settings: Settings) {
   const [value, setValue] = useState(settings.pollIntervalMinutes?.toString() ?? '')
   const write = useSetMailSyncSettings(accountId)
   const autosave = useAutosave<{ value: string }>(async ({ value: typed }) => {
@@ -29,12 +28,17 @@ const PollIntervalField = ({ accountId, settings }: { accountId: string; setting
   }, (_patch, error) => {
     if (!(error instanceof IntervalHeld)) setValue(settings.pollIntervalMinutes?.toString() ?? '')
   })
+  return { value, setValue, autosave, held: intervalOf(value) === undefined }
+}
+
+const PollIntervalField = ({ accountId, settings }: { accountId: string; settings: Settings }) => {
+  const { t } = useTranslation('settingsConnections')
+  const { value, setValue, autosave, held } = usePollInterval(accountId, settings)
   if (!settings.canManage) return (
     <p className="text-sm text-[color:var(--tx2)]">
       {t('mailSync.everyMinutes', { minutes: settings.pollIntervalMinutes ?? 10 })}
     </p>
   )
-  const held = intervalOf(value) === undefined
   return (
     <div className="grid max-w-md gap-2">
       <label className="grid gap-1 text-sm">

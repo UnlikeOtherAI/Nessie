@@ -22,16 +22,25 @@ private fun JSONObject.financeRows(key: String): List<JSONObject> {
     return values.rows().also { require(it.size == values.length()) }
 }
 
-internal suspend fun readRecordFinanceSchedule(
-    session: PageSession, reference: Map<String, String>, ledgerId: String,
-    point: JSONObject, invoices: Map<String, JSONObject>, amounts: Map<String, RecordFinanceAmounts>, expires: Long,
-): List<RecordFinanceSchedule> {
+internal suspend fun fetchRecordFinanceSchedule(
+    session: PageSession, reference: Map<String, String>?, point: JSONObject, expires: Long,
+): JSONObject {
     require(session.active() && SystemClock.elapsedRealtime() < expires)
-    val client = JSONObject(reference)
+    val client = reference?.let { JSONObject(it) }
     val read = session.post("/api/v1/finance/native/schedule/query", clientsBody(
         "snapshot" to JSONObject(financeSnapshot(point).toMap()),
-        "filter" to clientsBody("basis" to "reviewed_association", "client" to client)))
+        "filter" to (client?.let { clientsBody("basis" to "reviewed_association", "client" to it) } ?: JSONObject.NULL)))
     require(session.active() && SystemClock.elapsedRealtime() < expires)
+    return read
+}
+
+internal suspend fun readRecordFinanceSchedule(
+    session: PageSession, reference: Map<String, String>?, ledgerId: String,
+    point: JSONObject, invoices: Map<String, JSONObject>, amounts: Map<String, RecordFinanceAmounts>, expires: Long,
+    prefetched: JSONObject? = null,
+): List<RecordFinanceSchedule> {
+    val client = reference?.let { JSONObject(it) }
+    val read = prefetched ?: fetchRecordFinanceSchedule(session, reference, point, expires)
     val coverage = read.obj("coverage")
     val output = read.obj("output")
     val reconciliation = output.obj("reconciliation")
@@ -45,7 +54,8 @@ internal suspend fun readRecordFinanceSchedule(
         output.has("scenario") && output.isNull("scenario") && output.text("scheduleAsOfInstant") == point.text("knownThrough") &&
         output.text("state") in setOf("complete", "complete_zero") && output.text("freshness") == "complete" &&
         reconciliation.text("state") == "exact" && population.text("coverage") == "complete" &&
-        population.obj("clientFilter").financeSame(client) && population.optJSONArray("documentIds").matchesFinanceIds(ids) &&
+        population.has("clientFilter") &&
+        (if (client == null) population.isNull("clientFilter") else population.obj("clientFilter").financeSame(client)) && population.optJSONArray("documentIds").matchesFinanceIds(ids) &&
         sources.size == sourceIds.size && population.optJSONArray("sourceIds").matchesFinanceIds(sourceIds) &&
         contributions.size == ids.size && contributions.map { it.obj("document").text("documentId") }.toSet() == ids)
     val prefix = read.obj("disputePrefix")

@@ -14,7 +14,7 @@ import { SmsError, SmsQuery } from './SmsPage'
  * While nothing can have been paid, not adding the number needs no confirmation; once a payment is being
  * processed it does, since that payment has to be refunded.
  */
-export const NumberPayment = ({ operationId, active, begun, onSettled, onOpen }: {
+export type PaymentProps = {
   operationId: string; active: boolean
   /** The purchase began in this session: a payment page not readable yet is being prepared, not interrupted. */
   begun: boolean
@@ -22,7 +22,9 @@ export const NumberPayment = ({ operationId, active, begun, onSettled, onOpen }:
   onSettled: (operationId: string, numberId: string | null) => void
   /** A lone number's page: opened once it is added by itself, and where an unfinished setup continues. */
   onOpen?: (numberId: string) => void
-}) => {
+}
+
+export const useNumberPayment = ({ operationId, active, begun, onSettled, onOpen }: PaymentProps) => {
   const { t, i18n } = useTranslation('sms')
   const { query, openPayment, complete, cancel } = useSmsNumberPayment(operationId, active, { preparing: begun })
   const [confirmCancel, setConfirmCancel] = useState(false)
@@ -71,6 +73,24 @@ export const NumberPayment = ({ operationId, active, begun, onSettled, onOpen }:
     : needsNumberRecovery ? result?.state === 'acquisition_billing_pending'
       ? 'payment.states.refund_required' : 'operationPending'
     : `payment.states.${result?.paymentState ?? 'unavailable'}`
+  const resume = () => complete.mutate(undefined, { onSuccess: (value) => {
+    if (value.id && value.state !== 'awaiting_payment' && value.state !== 'payment_not_started') onOpen?.(value.id)
+  } })
+  const requestCancel = () => { cancel.reset(); if (unpaid) stop(); else setConfirmCancel(true) }
+  return {
+    t, i18n, query, openPayment, cancel, result, busy, acquired, cancelled, canPay, preparing, needsPaymentStart,
+    canContinue, needsNumberRecovery, canStop, error, status, stop, confirmCancel, setConfirmCancel, resume,
+    requestCancel,
+  }
+}
+
+export const NumberPayment = (props: PaymentProps) => {
+  const { operationId, onOpen } = props
+  const {
+    t, i18n, query, openPayment, cancel, result, busy, acquired, cancelled, canPay, preparing, needsPaymentStart,
+    canContinue, needsNumberRecovery, canStop, error, status, stop, confirmCancel, setConfirmCancel, resume,
+    requestCancel,
+  } = useNumberPayment(props)
   return <li className="grid gap-2 px-3 py-3" data-sms-payment={operationId}>
     <SmsQuery query={query}>{() => <>
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2">
@@ -84,14 +104,12 @@ export const NumberPayment = ({ operationId, active, begun, onSettled, onOpen }:
             text-[color:var(--success-text)]"><Icon name="check" size="sm" />{t('payment.added')}</span>}
           {cancelled && <span className="text-sm text-[color:var(--tx2)]">{t('payment.notAdded')}</span>}
           {canStop && <button type="button" className="admin-button admin-button-secondary" disabled={busy}
-            onClick={() => { cancel.reset(); if (unpaid) stop(); else setConfirmCancel(true) }}>
+            onClick={requestCancel}>
             {t('payment.cancel')}</button>}
           {canPay && <button type="button" className="admin-button admin-button-primary" disabled={busy}
             onClick={() => openPayment.mutate()}>{t('payment.pay')}</button>}
           {(canContinue || needsPaymentStart) && <button type="button" className="admin-button admin-button-primary"
-            disabled={busy} onClick={() => complete.mutate(undefined, { onSuccess: (value) => {
-              if (value.id && value.state !== 'awaiting_payment' && value.state !== 'payment_not_started') onOpen?.(value.id)
-            } })}>{t(needsPaymentStart ? 'payment.next' : 'payment.continue')}</button>}
+            disabled={busy} onClick={resume}>{t(needsPaymentStart ? 'payment.next' : 'payment.continue')}</button>}
           {needsNumberRecovery && result?.id && onOpen && <button type="button"
             className="admin-button admin-button-primary" onClick={() => onOpen(result.id!)}>{t('numberDetails')}</button>}
         </div>

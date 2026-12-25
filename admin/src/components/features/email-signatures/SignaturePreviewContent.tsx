@@ -39,6 +39,22 @@ export type SignaturePreviewContentProps = {
   maxWidth?: number
 }
 
+export function signaturePreviewHtml(
+  { bodyMarkdown, design, images, identity }: SignaturePreviewContentProps,
+  draftPictures: Record<string, SignaturePicture> = {},
+) {
+  const published = new Map(images?.map((image) => [image.attachmentId, {
+    src: image.publicUrl ?? `${getBaseUrl()}/api/email-signature/images/${image.imageId}`,
+    width: image.width, height: image.height,
+  }]))
+  const picture = (id: string) => published.get(id) ?? draftPictures[id]
+  const details = renderSignatureDetailPictures(renderSignatureDetails(bodyMarkdown,
+    { ...identity.values, FULL_NAME: identity.fullName, EMAIL: identity.email }), picture, Boolean(design))
+  const html = design ? renderSignatureDesign(design, details, picture).html : details.trim()
+
+  return { published, html }
+}
+
 export default function SignaturePreviewContent({
   bodyMarkdown, design, images, framed = true, identity, maxWidth,
 }: SignaturePreviewContentProps) {
@@ -52,14 +68,7 @@ export default function SignaturePreviewContent({
       return next
     })
   }, [])
-  const published = new Map(images?.map((image) => [image.attachmentId, {
-    src: image.publicUrl ?? `${getBaseUrl()}/api/email-signature/images/${image.imageId}`,
-    width: image.width, height: image.height,
-  }]))
-  const picture = (id: string) => published.get(id) ?? draftPictures[id]
-  const details = renderSignatureDetailPictures(renderSignatureDetails(bodyMarkdown,
-    { ...identity.values, FULL_NAME: identity.fullName, EMAIL: identity.email }), picture, Boolean(design))
-  const html = design ? renderSignatureDesign(design, details, picture).html : details.trim()
+  const { published, html } = signaturePreviewHtml({ design, bodyMarkdown, images, identity }, draftPictures)
 
   return (
     <>

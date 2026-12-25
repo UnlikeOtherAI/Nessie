@@ -93,8 +93,14 @@
       "Pilih <strong>Buat tugas</strong>. Tiket muncul di kolom pertama papan."
     ],
     "after": [
-      "Di iPhone atau iPad, tempel tangkapan layar ke deskripsi atau pilih foto dari perpustakaan foto.",
       "Jika Anda menutup dialog sebelum membuat tiket, draf Anda disimpan untuk lain kali."
+    ]
+  },
+  "ticketNumbers": {
+    "title": "Nomor tiket",
+    "text": [
+      "Setiap tiket punya nomor di proyeknya, ditampilkan setelah singkatan proyek: <strong>ERP-42</strong> adalah tiket 42 di proyek ERP. Pencarian tiket mana pun menemukannya lewat kunci lengkap, nomornya saja, atau sebagian judul.",
+      "Nessie memilih singkatannya. Untuk mengubahnya, buka <strong>Pengaturan</strong> proyek → <strong>Umum</strong> → <strong>Singkatan</strong>. Panjangnya 2 sampai 10 huruf atau angka, dan dua proyek dalam satu tim tidak bisa memakai singkatan yang sama. Kunci yang Anda lihat berubah; nomor tiket dan tautan tetap sama."
     ]
   },
   "assign": {
@@ -118,7 +124,7 @@
     ],
     "items": [
       "<strong>Komentar</strong>: tulis di kotak di bagian bawah dan pilih <strong>Posting</strong>. <strong>Lampirkan</strong> menambahkan berkas, baik sebagai dokumen maupun sebagai lampiran. Komentar Anda sendiri dapat diedit atau dihapus dari menunya.",
-      "<strong>Lampiran</strong>: <strong>Unggah berkas</strong>, atau seret berkas ke daftar. Menghapus berkas menandainya sebagai dihapus, dengan nama Anda dan alasan opsional; berkas itu tetap dapat diunduh.",
+      "<strong>Lampiran</strong>: <strong>Unggah berkas</strong>, atau seret berkas ke daftar. Menghapus berkas menandainya sebagai dihapus, dengan nama Anda dan alasan opsional; berkas itu tetap dapat diunduh. Pilih berkas untuk melihat pratinjaunya; suara dan video diputar di dalam pratinjau.",
       "<strong>Dokumen</strong>: tautkan dokumen atau folder dari Dokumen proyek, unggah berkas, atau mulai <strong>Catatan baru</strong> atau <strong>Spreadsheet baru</strong> yang menjadi milik tiket. Pilih dokumen yang ditautkan untuk membukanya di Dokumen, tempat berkas dapat diunduh. Setiap dokumen yang tertaut lalu mencantumkan tiket tersebut di bawah <strong>Tiket terkait</strong>.",
       "<strong>Label</strong>: pilih label yang sudah ada, atau ketik nama baru lalu buatlah. <strong>Kelola label…</strong> membuka pengaturan label papan.",
       "<strong>Aktivitas</strong>: tab ketiga tiket mendaftar apa yang berubah dan siapa yang mengubahnya, terbaru lebih dulu, selama tiket ada. Jika suatu perubahan menyebut sesuatu yang tidak lagi bisa Anda buka, daftar berhenti di situ dan mengatakannya."
@@ -177,6 +183,20 @@
       "Untuk memasukkan tiket ke dalam epik, pilih <strong>Epik</strong> di dalam tiket, atau seret kartunya ke kartu epik.",
       "Sebuah epik menampilkan <strong>Tiket dalam epik ini</strong> dan berapa banyak yang sudah selesai. <strong>Tambah tiket</strong> membuat tiket baru di dalamnya; <strong>Tambah yang sudah ada…</strong> memasukkan tiket yang sudah ada di papan.",
       "Sebuah epik tidak dapat berada di dalam epik lain."
+    ]
+  },
+  "dependencies": {
+    "title": "Dependensi",
+    "text": [
+      "Dependensi berarti sebuah tiket menunggu tiket lain. Satu tiket bisa bergantung pada beberapa tiket, dan beberapa tiket bisa bergantung padanya, juga antarproyek di tim Anda."
+    ],
+    "steps": [
+      "Buka tiket dan temukan <strong>Bergantung pada</strong>.",
+      "Pilih <strong>Tambah dependensi</strong>, cari berdasarkan judul atau nomor, lalu pilih tiket. Ulangi untuk setiap tiket.",
+      "Untuk menghapusnya, pilih <strong>Hapus</strong> di sampingnya (tanda silang di ponsel)."
+    ],
+    "after": [
+      "<strong>Menunggu tiket ini</strong> mencantumkan tiket yang bergantung pada tiket ini, dan kartu di papan menunjukkan berapa tiket belum selesai yang ditunggunya. Nessie menolak dependensi yang akan membentuk lingkaran dan menjelaskan alasannya. Dependensi memberi tahu orang dan agen; dependensi tidak menghalangi siapa pun memindahkan tiket."
     ]
   },
   "labels": {

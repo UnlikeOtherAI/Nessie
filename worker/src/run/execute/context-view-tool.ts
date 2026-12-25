@@ -1,3 +1,5 @@
+import { inspectManagedContext } from '@deep/agent'
+import type { StoredContextView } from './context-state-store.js'
 import { CONTEXT_VIEW_TOOL_ID, type ToolSchemaDescriptor } from '@nessie/runtime'
 import { z } from 'zod'
 import { MEMORY_GROUPS } from './context-memory-blocks.js'
@@ -21,13 +23,40 @@ export const EditSchema = z.object({ expectedRevision: z.number().int().nonnegat
 export const pageLimit = (bound: number) => z.number().int().positive().default(bound)
   .transform(limit => Math.min(limit, bound))
 
+const evidenceRoute = z.object({ assignmentId: z.string().uuid().optional(),
+  parentEvidenceId: z.string().uuid().optional() })
+export const EvidenceDirectoryPage = evidenceRoute.extend({
+  cursor: z.string().uuid().optional(), limit: pageLimit(16),
+})
+export const EvidencePage = evidenceRoute.extend({
+  offset: z.number().int().nonnegative().default(0), limit: pageLimit(4000),
+})
+
+export const inspectContextPage = (view: StoredContextView, args: Record<string, unknown>) => {
+  const page = z.object({ offset: z.number().int().nonnegative().default(0),
+    sourceOffset: z.number().int().nonnegative().default(0),
+    limit: pageLimit(16) }).parse(args)
+  const inventory = inspectManagedContext(view.manifest)
+  const spans = view.spanSources ?? []
+  return { success: true, output: JSON.stringify({ ...inventory,
+    blocks: inventory.blocks.slice(page.offset, page.offset + page.limit),
+    totalBlocks: inventory.blocks.length,
+    nextOffset: page.offset + page.limit < inventory.blocks.length ? page.offset + page.limit : null,
+    spanSources: spans.slice(page.sourceOffset, page.sourceOffset + page.limit).map(span => ({
+      source: span.source, evidenceRef: span.evidenceRef, length: span.length,
+      assignmentId: span.assignmentId, parentEvidenceId: span.parentEvidenceId,
+    })), totalSpanSources: spans.length,
+    nextSourceOffset: page.sourceOffset + page.limit < spans.length ? page.sourceOffset + page.limit : null,
+  }) }
+}
+
 export const contextViewDescriptor = (managed: boolean): ToolSchemaDescriptor => ({
   toolName: CONTEXT_VIEW_TOOL,
   description: 'Your plan, work log and retained evidence; both survive condensation, so rely on them rather '
     + 'than reading again. plan: no items shows it; items add steps (text) or change one by id (status; '
     + 'evidenceIds it still needs); tick a step done once saved; rules sets working rules. work_log: what you '
     + 'created, changed, read or found unavailable, newest first (nextCursor). evidence: JSON text ranges '
-    + '(nextOffset); a returned generic worker needs assignmentId, an inline one the outer parentEvidenceId. '
+    + '(start at 0, follow nextOffset until null). A returned generic worker needs assignmentId, an inline one the outer parentEvidenceId. '
     + 'evidence_directory: that exact scope\'s archive, a page at a time; nextCursor may lead to an empty page '
     + 'and there is no total. inspect: the view revision, 16 entries a page (nextOffset/nextSourceOffset). '
     + (managed ? 'Edit the broad working view: retain complete interaction groups in the chosen order, write bounded '

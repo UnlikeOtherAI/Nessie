@@ -14,6 +14,7 @@ import {
   prepareOutboxItems,
   resolveAgentDraftFrom,
   reviseOutboxItems,
+  teamScope,
   type AgentClientChannel,
 } from '@nessie/team-admin'
 import { hasEmailBodyMedia } from '@nessie/team-admin/email-media'
@@ -21,6 +22,7 @@ import type { ZodError } from 'zod'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { assertRunWriteReleasable } from '../execute/requester-authority.js'
+import { delegatedDraftRequester } from '../delegation/chat-requester.js'
 import { resolveEffectiveUserId, resolveRunTeamId } from './access.js'
 import { type ChannelChecks, agentClientChannels, channelName, chooseAgentChannel, stampClientsRead } from './clients-conversations.js'
 import { postOutboxRequestCard } from './outbox-request-card.js'
@@ -71,19 +73,25 @@ const scopeOf = (context: BuiltinToolRuntimeContext) => ({
  * team's to read (`teamAudienceBeyondTeamReadable`: the team, its public
  * projects and rooms, its team-readable agents), or the person whose live turn
  * this is must be in that team and able to read every other source right now
- * (`assertRunWriteReleasable`). A schedule, a trigger or a delegated child has
- * nobody behind it, so for those only the team's own material goes in. The
- * Personal Assistant's own conversation stays its owner's, as the
- * private-conversation gate leaves it.
+ * (`assertRunWriteReleasable`). A specialist can trace the same person through
+ * the original chat delivery. Scheduled and unattended work still uses only
+ * team-readable material.
  */
-export const assertOutboxSourcesShareable = (context: BuiltinToolRuntimeContext, toolName: string): Promise<void> =>
-  assertRunWriteReleasable(context, { toolName, surface: 'the Outbox', outcome: 'nothing was prepared' })
+export const assertOutboxSourcesShareable = async (context: BuiltinToolRuntimeContext, toolName: string) => {
+  const draftRequester = await delegatedDraftRequester(context.prisma, context.actorContext, {
+    ...scopeOf(context), toolName, runId: context.run.id, rootRunId: context.runContext?.run?.delegationRootRunId,
+  })
+  await assertRunWriteReleasable(context, {
+    toolName, surface: 'the Outbox', outcome: 'nothing was prepared', draftRequester,
+  })
+  return draftRequester?.userId ?? null
+}
 
 const prepareReviewedEmailBodies = async (context: BuiltinToolRuntimeContext, toolName: string,
-  bodies: readonly string[]): Promise<void> => {
+  bodies: readonly string[]) => {
   const media = agentEmailMedia(context, 'review')
   for (const body of bodies) await media.admit(body)
-  await assertOutboxSourcesShareable(context, toolName)
+  const requesterId = await assertOutboxSourcesShareable(context, toolName)
   // A file or page can move while the approval is checked. A new audience or
   // private author needs its own admission before a rendition becomes public.
   const fingerprint = () => hashJsonValue([context.consumedSources?.list() ?? [],
@@ -94,6 +102,7 @@ const prepareReviewedEmailBodies = async (context: BuiltinToolRuntimeContext, to
       throw new Error('Not prepared. The media’s source changed. Read it again before preparing.')
     }
   })
+  return requesterId
 }
 
 export const runClientsMessagePrepareTool = async (
@@ -103,7 +112,8 @@ export const runClientsMessagePrepareTool = async (
   if (!parsed.success) throw new Error(invalidInput(parsed.error))
   const args = parsed.data
   const mediaBodies = args.messages.map(message => message.body).filter(hasEmailBodyMedia)
-  if (!mediaBodies.length) await assertOutboxSourcesShareable(context, CLIENTS_MESSAGE_PREPARE_TOOL_ID)
+  let delegatedUserId = mediaBodies.length ? null
+    : await assertOutboxSourcesShareable(context, CLIENTS_MESSAGE_PREPARE_TOOL_ID)
   const checks: ChannelChecks = new Map()
   const ownerUserId = resolveEffectiveUserId(context)
   const senderContext = { ...scopeOf(context), runId: context.run.id, threadId: context.run.threadId,
@@ -119,20 +129,24 @@ export const runClientsMessagePrepareTool = async (
     'You were not added to an SMS or email channel, so there is no account a message could leave from.', checks)
   if (mediaBodies.length) {
     if (privateFrom) await resolveAgentDraftFrom(context.prisma, senderContext, privateFrom)
-    await prepareReviewedEmailBodies(context, CLIENTS_MESSAGE_PREPARE_TOOL_ID,
+    delegatedUserId = await prepareReviewedEmailBodies(context, CLIENTS_MESSAGE_PREPARE_TOOL_ID,
       channel.provider === 'email' ? mediaBodies : [])
   }
   stampClientsRead(context, [channel])
   const batchKey = args.idempotencyKey ?? callKey(context, input)
   const readableEndpointIds = args.messages.some(message => message.inReplyToMessageId)
     ? (await agentClientChannels(context, 'read')).map(channel => channel.endpointId) : undefined
+  const implicitIntentIds = new Set<string>()
   const messages = args.messages.map((message, index) => {
     if (message.intentId || message.replacesItemId || !(args.planningToken || args.idempotencyKey)) return message
     const intentId = createHash('sha256').update(JSON.stringify([batchKey, index])).digest('hex')
+    implicitIntentIds.add(intentId)
     return { ...message, intentId }
   })
   const prepared = await context.prisma.$transaction((tx) => prepareOutboxItems(tx, {
     ...senderContext, channel: channel.provider, endpointId: channel.endpointId, messages, privateFrom,
+    firstContactOnly: args.firstContactOnly, implicitIntentIds,
+    requestedByUserId: delegatedUserId ?? senderContext.requestedByUserId,
     ...(readableEndpointIds ? { readableEndpointIds } : {}),
     now: new Date(), idempotencyKey: batchKey, recheck: checks.get(channel.endpointId),
     request: args.requestId ? { id: args.requestId } : { title: args.request!,
@@ -147,19 +161,27 @@ export const runClientsMessagePrepareTool = async (
         data: { cardMessageId: card.messageId } })
     }
   }
+  if (!prepared.replayed && (prepared.created.length > 0 || prepared.replaced.length > 0)) {
+    await context.realtimeTransport?.publishWs([teamScope(context.channel.organizationId, channel.teamId)], {
+      event: 'comms.outbox.updated', data: { action: 'prepared' },
+    }).catch(() => undefined)
+  }
   const result = {
-    added: prepared.created.length, items: prepared.created, replaced: prepared.replaced,
-      duplicates: prepared.duplicates, outbox: outboxRequestPath(prepared.request.id),
+    added: prepared.replayed ? 0 : prepared.created.length, items: prepared.created,
+    replayed: Boolean(prepared.replayed), replaced: prepared.replayed ? [] : prepared.replaced,
+    duplicates: prepared.duplicates, outbox: outboxRequestPath(prepared.request.id),
     refused: prepared.refused, requestId: prepared.request.id,
   }
-  const sentence = prepared.created.length === 0
+  const sentence = prepared.replayed
+    ? 'This is the receipt for an earlier batch. No drafts were added or changed. Count each item ID only once.'
+    : prepared.created.length === 0
     ? prepared.replaced.length ? `${prepared.replaced.length} existing draft(s) updated for review.` : 'Nothing new was added.'
     : `${prepared.created.length} ${prepared.created.length === 1 ? 'message waits' : 'messages wait'} in Clients › `
       + `Outbox for “${prepared.request.title}”, from ${args.privateFrom ?? channelName(channel)}. Nothing was sent; a person reviews `
       + 'each one and sends it now or at a time they choose.'
   return { outputPreview: `${JSON.stringify(result)}\n${sentence}${prepared.refused.length > 0
-    ? ' Fix the refused ones and prepare them again with this requestId.' : ''}`,
-  workReceipts: outboxReceipts(prepared.created, prepared.replaced) }
+    ? ' Leave blocked addresses out. Retry only corrected entries with this requestId and a new batch key.' : ''}`,
+  workReceipts: prepared.replayed ? [] : outboxReceipts(prepared.created, prepared.replaced) }
 }
 
 export const runClientsMessageReviseTool = async (
@@ -198,10 +220,16 @@ export const runClientsMessageReviseTool = async (
   const result = await context.prisma.$transaction((tx) => reviseOutboxItems(tx, scopeOf(context),
     parsed.data.messages, new Date(), { writableEndpoints, checks,
       key: parsed.data.idempotencyKey ?? callKey(context, input) }))
-  const { refused } = result
+  if (result.revised.length > 0) {
+    await context.realtimeTransport?.publishWs([teamScope(context.channel.organizationId, resolveRunTeamId(context))], {
+      event: 'comms.outbox.updated', data: { action: 'rewritten' },
+    }).catch(() => undefined)
+  }
+  const { refused, replayed } = result
   const sentence = result.revised.length === 0 ? 'Nothing was rewritten.'
     : `${result.revised.length} rewritten ${result.revised.length === 1 ? 'message is' : 'messages are'} back in `
       + 'To review, beside the person’s note. Nothing was sent.'
-  return { outputPreview: `${JSON.stringify({ revised: result.revised, refused })}\n${sentence}`,
+  const retry = replayed.length ? ' Earlier revisions are listed under replayed. No new change was made to them.' : ''
+  return { outputPreview: `${JSON.stringify({ revised: result.revised, refused, replayed })}\n${sentence}${retry}`,
     workReceipts: outboxReceipts([], result.revised) }
 }

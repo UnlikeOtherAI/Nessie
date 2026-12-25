@@ -14,6 +14,7 @@ import {
   DeepTestStartKycBodySchema,
   DeepTestStartReviewBodySchema,
   DeepTestTrackKindSchema,
+  NativeCommsReturnSchema,
 } from '@nessie/schemas'
 import {
   DeepTestApiError,
@@ -22,7 +23,9 @@ import {
 } from '@nessie/runtime'
 
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
-import { routeParams } from '../../lib/request-input.js'
+import { resolveAdminOrigin } from '../../lib/public-admin-origin.js'
+import { routeParams, scalarQuery } from '../../lib/request-input.js'
+import { sendNativeConsentReturn } from '../comms/native-consent-return.js'
 import {
   askDeepTestSigner,
   DeepTestServiceError,
@@ -113,6 +116,17 @@ export const registerDeepTestRoutes = (app: FastifyInstance, deps: RouteDeps): v
     } catch (error) {
       return handleDeepTestError(reply, error)
     }
+  })
+
+  // Public: where Stripe's identity check sends an installed app's browser. The provider only accepts an
+  // https address on the product domain, so this hands the app back its own state and nothing else. The
+  // outcome itself is read by the app's signed-in refresh.
+  app.get('/api/v1/integrations/deeptest/kyc/return', { config: { public: true } }, async (request, reply) => {
+    const query = scalarQuery.parse(request.query)
+    const target = NativeCommsReturnSchema.safeParse({ app: query.app, transport: 'session', state: query.state })
+    if (!target.success) return sendApiError(reply, 400, 'VALIDATION_ERROR', 'Invalid app return.')
+    return sendNativeConsentReturn(reply, target.data, { connected: 'deeptest' },
+      `${resolveAdminOrigin(deps.config) ?? ''}/dev/deeptest?kyc=return`, request.headers['accept-language'])
   })
 
   app.post('/api/v1/integrations/deeptest/kyc/refresh', async (request, reply) => {

@@ -317,10 +317,15 @@ index 799f3c0..86a0ac6 100644
      } onLongPress: { key in
        self.delegate?.onLongPress(key: key, reactTag: self.reactTag)
      } onLayout: { size  in
-@@ -216,17 +258,116 @@ public final class TabInfo: NSObject {
+@@ -216,17 +258,121 @@ public final class TabInfo: NSObject {
      if let hostingController = self.hostingController, let parentViewController = reactViewController() {
        parentViewController.addChild(hostingController)
  #if !os(macOS)
++      // The bar stays at the floor of its host. With the keyboard's region SwiftUI moves it below the
++      // window, and leaves it there when the keyboard goes without saying so.
++      if #available(iOS 16.4, tvOS 16.4, *) {
++        hostingController.safeAreaRegions = .container
++      }
 +      backgroundColor = .clear
 +      isOpaque = false
        hostingController.view.backgroundColor = .clear
@@ -434,7 +439,7 @@ index 799f3c0..86a0ac6 100644
    @objc(insertChild:atIndex:)
    public func insertChild(_ child: PlatformView, at index: Int) {
      guard index >= 0 && index <= props.children.count else {
-@@ -273,7 +414,7 @@ public final class TabInfo: NSObject {
+@@ -273,7 +419,7 @@ public final class TabInfo: NSObject {
                    props.icons[index] = icon?.withRenderingMode(.alwaysTemplate)
                    props.iconsRevision += 1
                  } else {

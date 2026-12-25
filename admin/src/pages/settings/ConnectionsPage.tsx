@@ -26,7 +26,7 @@ import {
   DEFAULT_CONNECTION_TAB,
   type ConnectionTab,
 } from '../../facades/connections/connection-tabs'
-import { useConnectionLanding } from './connections/useConnectionLanding'
+import { useConnectionLanding } from '../../components/features/comms/useConnectionLanding'
 
 const GmailTransferRequests = lazyDoorway(
   () => import('../../components/features/mailbox-connections/GmailTransferRequests')
@@ -77,7 +77,7 @@ const PURPOSE_OF_TAB: Record<ConnectionTab, AccountRecord['purpose']> = {
   tickets: 'tickets',
 }
 
-const TAB_COPY: Record<ConnectionTab, { description: string; label: string }> = {
+export const TAB_COPY: Record<ConnectionTab, { description: string; label: string }> = {
   ai: { description: 'inferenceDescription', label: 'inferenceTab' },
   apps: { description: 'appsDescription', label: 'appsTab' },
   browsers: { description: 'browsersDescription', label: 'browsersTab' },
@@ -100,10 +100,8 @@ const TAB_COPY: Record<ConnectionTab, { description: string; label: string }> = 
  * present whether or not a computer is paired. Apps is what you connected for
  * yourself from the catalogue.
  */
-const ConnectedAccounts = () => {
-  const settingsPath = usePersonalSettingsPath()
+export const useConnectedAccounts = () => {
   const { t } = useTranslation('settingsConnections')
-  const { t: settingsT } = useTranslation('settings')
   const { me } = useAuthSession()
   const accounts = useAccounts('me')
   const start = useAuthorizeCommsConnection()
@@ -125,6 +123,15 @@ const ConnectedAccounts = () => {
   }
 
   const pagination = useClientPagination(rows, 'connections', accountsListStore)
+
+  return { me, t, accounts, start, tab, setTab, notice, showNotice, rows, connectSlack, pagination }
+}
+
+const ConnectedAccounts = () => {
+  const settingsPath = usePersonalSettingsPath()
+  const { t: settingsT } = useTranslation('settings')
+  const { me, t, accounts, start, tab, setTab, notice, showNotice, rows, connectSlack,
+    pagination } = useConnectedAccounts()
 
   // Each lane brings its own ways in, so the header's actions are the ones
   // that belong to what is on screen rather than a row of every connect button.

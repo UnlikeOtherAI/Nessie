@@ -81,8 +81,10 @@ for (const surface of ADOPTED_SURFACES) {
       `${draftFile} must key its draft on ${surface.key}`,
     )
     if (surface.file === 'components/features/knowledge/PageEditor.tsx') {
-      assert.match(source,
-        /const newDraftIdentity = spaceId \? JSON\.stringify\(\['new', spaceId, parentPageId \?\? null\]\)/,
+      assert.match(source, /const newDraftIdentity = newPageDraftIdentity\(spaceId, parentPageId\)/)
+      const identity = source.slice(source.indexOf('const newPageDraftIdentity ='),
+        source.indexOf('const PageEditor ='))
+      assert.match(identity, /spaceId \? JSON\.stringify\(\['new', spaceId, parentPageId \?\? null\]\)/,
         'new document drafts must stay distinct across destination spaces and parent folders')
       assert.match(source, /\buseDraft<PageDraft>\(storageKey,/,
         'the entity-scoped storage key must reach the durable draft hook')

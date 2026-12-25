@@ -6,7 +6,7 @@
   },
   "baseUrl": {
     "heading": "Bazowy adres URL",
-    "origin": "Nessie Cloud udostępnia API pod adresem https://api.nessie.works. Samodzielny hosting platformy jest przeznaczony dla klientów korporacyjnych; jego bazowym adresem URL jest źródło, pod którym wdrożenie udostępnia API — operator ustawia go jako <code>NESSIE_API_PUBLIC_URL</code>, a ta sama wartość jest używana przez API, gdy musi wygenerować własny bezwzględny adres URL. Na instancji, którą prowadzimy, jest to <code>https://api.nessie.works</code>; instancja deweloperska uruchomiona poleceniem <code>pnpm dev</code> odpowiada pod adresem <code>http://localhost:5454</code>.",
+    "origin": "Nessie Cloud korzysta z adresu <code>https://api.nessie.works</code>. Gdy hostujesz samodzielnie, użyj adresu API ustawionego w <code>NESSIE_API_PUBLIC_URL</code>. Domyślny adres dla <code>pnpm dev</code> to <code>http://localhost:5454</code>.",
     "cors": "Panel administracyjny w przeglądarce działa pod innym źródłem niż API, dlatego klienci przeglądarkowi podlegają liście dozwolonych źródeł CORS (<code>NESSIE_CORS_ORIGINS</code>). Żądania ze skryptu lub serwera nie mają źródła do sprawdzenia i nie są objęte tym ograniczeniem."
   },
   "auth": {
@@ -16,7 +16,7 @@
     "getting": {
       "heading": "Uzyskiwanie tokenu",
       "session": "<code>POST /api/auth/session</code> tworzy sesję. Odpowiada tokenem dostępu i tożsamością wywołującego, a token odnowienia ustawia jako osobny plik cookie HTTP-only.",
-      "modes": "Używaj skonfigurowanego dostawcy tożsamości w środowiskach hostowanych i firmowych. Tryb lokalny przyjmuje adres e-mail i hasło wyłącznie dla lokalnego konta w organizacji bez zewnętrznego powiązania tożsamości."
+      "modes": "Używaj skonfigurowanego dostawcy tożsamości we wdrożeniach chmurowych i hostowanych samodzielnie. Tryb lokalny przyjmuje adres e-mail i hasło wyłącznie dla lokalnego konta w organizacji bez zewnętrznego powiązania tożsamości."
     },
     "sso": {
       "heading": "Logowanie przez dostawcę tożsamości",
@@ -43,7 +43,7 @@
   "firstRequest": {
     "title": "Sprawdź połączenie z API",
     "text": [
-      "Przed wysłaniem tokenu wypróbuj publiczny punkt kontroli stanu, aby sprawdzić hosta API. W przypadku hostingu firmowego zastąp go hostem API swojego wdrożenia."
+      "Przed wysłaniem tokenu wypróbuj publiczny punkt kontroli stanu, aby sprawdzić hosta API. Gdy hostujesz samodzielnie, zastąp go hostem API swojego wdrożenia."
     ],
     "after": [
       "Po zalogowaniu wywołaj <code>GET /api/auth/me</code> z tokenem bearer sesji i sprawdź zwróconą tożsamość oraz zespół, zanim zaczniesz odczytywać lub zapisywać dane zespołu. Token bearer i plik cookie odnowienia przechowuj w prywatnym magazynie klienta. W przypadku aplikacji AI korzystającej z MCP zobacz <mcp>MCP i połączone narzędzia</mcp>."

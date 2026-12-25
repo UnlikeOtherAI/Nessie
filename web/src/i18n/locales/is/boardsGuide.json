@@ -93,8 +93,14 @@
       "Veldu <strong>Búa til verkefni</strong>. Verkmiðinn birtist í fyrsta dálki borðsins."
     ],
     "after": [
-      "Á iPhone eða iPad geturðu límt skjáskot í lýsinguna eða valið mynd úr myndasafninu.",
       "Ef þú lokar glugganum áður en verkmiðinn er búinn til er drögunum haldið fyrir næst."
+    ]
+  },
+  "ticketNumbers": {
+    "title": "Númer verkmiða",
+    "text": [
+      "Hver verkmiði hefur númer í sínu verkefni sem birtist á eftir skammstöfun verkefnisins: <strong>ERP-42</strong> er verkmiði 42 í verkefninu ERP. Öll leit að verkmiðum finnur hann eftir öllum lyklinum, númerinu einu eða hluta af titlinum.",
+      "Nessie velur skammstöfunina. Til að breyta henni opnarðu <strong>Settings</strong> verkefnisins → <strong>General</strong> → <strong>Abbreviation</strong>. Hún er 2 til 10 bókstafir eða tölustafir og tvö verkefni í sama teymi geta ekki haft þá sömu. Lyklarnir sem þú sérð breytast; númer verkmiða og tenglar haldast óbreytt."
     ]
   },
   "assign": {
@@ -118,7 +124,7 @@
     ],
     "items": [
       "<strong>Athugasemdir</strong>: skrifaðu í reitinn neðst og veldu <strong>Birta</strong>. <strong>Hengja við</strong> bætir við skrá, annaðhvort sem skjali eða viðhengi. Þínar eigin athugasemdir er hægt að breyta eða eyða úr valmyndinni.",
-      "<strong>Viðhengi</strong>: <strong>Hlaða upp skrá</strong>, eða dragðu skrár inn á listann. Þegar skrá er fjarlægð er hún merkt fjarlægð, með nafninu þínu og valfrjálsri ástæðu; hana er samt hægt að sækja.",
+      "<strong>Viðhengi</strong>: <strong>Hlaða upp skrá</strong>, eða dragðu skrár inn á listann. Þegar skrá er fjarlægð er hún merkt fjarlægð, með nafninu þínu og valfrjálsri ástæðu; hana er samt hægt að sækja. Veldu skrá til að forskoða hana; hljóð og myndbönd spilast í forskoðuninni.",
       "<strong>Skjöl</strong>: tengdu skjal eða möppu úr Skjölum verkefnisins, hlaðið upp skrá, eða byrjaðu <strong>Nýja minnisblað</strong> eða <strong>Nýtt spreadsheet</strong> sem tilheyrir verkmiðanum. Veldu tengt skjal til að opna það í Skjölum, þar sem hægt er að sækja skrána. Hvert tengt skjal sýnir síðan verkbeiðnina undir <strong>Tengdar verkbeiðnir</strong>.",
       "<strong>Merkimiðar</strong>: veldu þá sem fyrir eru, eða skrifaðu nýtt heiti og búðu það til. <strong>Stjórna merkimiðum…</strong> opnar stillingar merkimiða borðsins.",
       "<strong>Virkni</strong>: þriðji flipi beiðninnar sýnir hvað breyttist og hver breytti því, nýjast fyrst, svo lengi sem beiðnin er til. Nefni breyting eitthvað sem þú getur ekki lengur opnað stöðvast listinn þar og segir það."
@@ -177,6 +183,20 @@
       "Til að setja verkmiða í yfirflokk velurðu <strong>Yfirflokk</strong> í verkmiðanum, eða dregur spjald hans yfir spjald yfirflokksins.",
       "Yfirflokkur sýnir <strong>Verkmiða í þessum yfirflokki</strong> og hversu margir eru búnir. <strong>Bæta við verkmiða</strong> býr til nýjan inni í honum; <strong>Bæta við því sem er til…</strong> færir inn verkmiða sem þegar er á borðinu.",
       "Yfirflokkur getur ekki verið inni í öðrum yfirflokki."
+    ]
+  },
+  "dependencies": {
+    "title": "Tengsl milli verkmiða",
+    "text": [
+      "Tengsl segja að einn verkmiði bíði eftir öðrum. Verkmiði getur beðið eftir mörgum öðrum og margir geta beðið eftir honum, líka á milli verkefna í teyminu þínu."
+    ],
+    "steps": [
+      "Opnaðu verkmiðann og finndu <strong>Depends on</strong>.",
+      "Veldu <strong>Add dependency</strong>, leitaðu eftir titli eða númeri og veldu verkmiða. Endurtaktu fyrir hvern og einn.",
+      "Til að taka tengsl burt velurðu <strong>Remove</strong> við hliðina (kross í síma)."
+    ],
+    "after": [
+      "<strong>Waiting for this ticket</strong> sýnir verkmiðana sem bíða eftir þessum og spjaldið á borðinu sýnir hve mörgum ókláruðum verkmiðum það bíður eftir. Nessie hafnar tengslum sem myndu mynda hring og segir hvers vegna. Tengsl upplýsa fólk og gervigreindarfulltrúa; þau hindra engan í að færa verkmiða."
     ]
   },
   "labels": {

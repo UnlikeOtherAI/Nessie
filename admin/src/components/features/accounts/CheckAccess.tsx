@@ -20,7 +20,7 @@ import { QueryState } from '../../shared/QueryState'
  * Access tab), it asks which account. Either way it asks where from.
  */
 
-type CheckAccessProps = { accountId: string; agentId?: never } | { accountId?: never; agentId: string }
+export type CheckAccessProps = { accountId: string; agentId?: never } | { accountId?: never; agentId: string }
 
 const OUTCOME: Record<AccessCheckOutcome, { key: string; tone: PillTone }> = {
   fail: { key: 'outcomeFail', tone: 'danger' },
@@ -34,7 +34,7 @@ const OUTCOME: Record<AccessCheckOutcome, { key: string; tone: PillTone }> = {
  * not been checked. And the check stops at its first failing step; one that
  * fails after it also stops the agent, but it is not where the check stopped.
  */
-const outcomeLabel = (
+export const outcomeLabel = (
   step: AccessCheckStep,
   laterFailure: boolean,
   t: (key: string) => string,
@@ -67,8 +67,7 @@ const StepRow = ({ laterFailure, step, t }: {
   </li>
 )
 
-export const CheckAccess = (props: CheckAccessProps) => {
-  const { t } = useTranslation('settingsConnections')
+export function useAccountCheck(props: CheckAccessProps) {
   const agents = useAgents({ enabled: !props.agentId })
   // From an agent's side, the accounts to check are the viewer's own that an
   // agent can use at all — an account no agent uses has nothing to check.
@@ -81,6 +80,14 @@ export const CheckAccess = (props: CheckAccessProps) => {
 
   const rooms = (channels.data ?? []).filter((channel) => channel.type === 'standard' && !channel.systemChannelType)
   const usable = (accounts.data?.accounts ?? []).filter((account) => account.agents.rule !== 'not_used')
+
+  return { agents, setAgentId, agentId, accountId, setAccountId, context, setContext, check, rooms, usable }
+}
+
+export const CheckAccess = (props: CheckAccessProps) => {
+  const { t } = useTranslation('settingsConnections')
+  const { agents, setAgentId, agentId, accountId, setAccountId, context, setContext, check, rooms, usable }
+    = useAccountCheck(props)
 
   return (
     <div className="grid gap-4" data-testid="check-access">

@@ -1,46 +1,50 @@
-import type { ScreenBar, ScreenBarItem, ScreenBarMenuEntry } from '@nessie/screen-bar'
+import type { HistoryChrome } from '../core/navigation/history-bar'
 import type { NativeCopy } from '../i18n/native'
-import type { NativeCreationAction } from './native-shell-layout'
-import { nativeScreenBarSlotBudget, partitionNativeScreenBarItems } from './native-screen-bar'
-import { SCREEN_BAR_SF_SYMBOLS } from './native-stack-symbols'
-import { navigationTabIndex } from './navigation-tabs'
+import type { CreationOffers, NativeCreationAction } from './native-creation-menu'
 import type { TabDef } from './tabs'
 
 /**
- * What the app's own navigation stack is told, in the order it happened.
- *
- * A system navigation controller draws the screens, and a web page is one more
- * screen in it (docs/navigation/native-stack.md). On an iPhone that is every
- * screen. On an iPad the sections and a section's list have a column of their
- * own, and the stack is the detail beside it. The stack reduces these messages
- * itself, so nothing here decides which screen is on top: this module only
- * translates what the page and the shell said.
+ * What the app core tells the iOS navigation stack, in the order it happened
+ * (`PhoneStackMessage.swift`). A system navigation controller draws the screens
+ * (docs/navigation/native-stack.md). On an iPhone that is every screen. On an
+ * iPad the sections and a section's list have a column of their own, and the
+ * stack is the detail beside it. `StackPublisher` works the messages out.
  */
 export type NativeStackMessage =
-  | { t: 'reset'; clearCached?: boolean }
   | { t: 'cachedHome'; endpoint: string }
-  | { t: 'destination'; kind: 'menu' | 'chat' | 'web'; key: string; address: string
-      parent: string | null; depth: number; generation: string; clientsSplit?: boolean }
-  | { t: 'list'; section: string | null }
-  | { t: 'sections'; selected: string | null; current: string | null; items: NativeStackSection[]
-      creation: NativeStackCreation[]; creationLabel: string }
-  | { t: 'retireScope'; generation: string }
-  | { t: 'admit'; owner: string; path: string; routeKey: string | null; generation: string }
+  | { t: 'reset'; clearCached?: boolean }
   | { t: 'home'; owner: string; generation: string }
-  | { t: 'retire'; owner: string }
-  | { t: 'menu'; owner: string; generation: string; routeKey: string; revision: number; model: unknown
-      bounds: NativeStackBounds; own: boolean }
-  | { t: 'column'; owner: string; revision: number; model: unknown; bounds: NativeStackBounds }
-  | { t: 'panel'; owner: string; revision: number; panel: unknown; bounds: NativeStackBounds }
-  | { t: 'regionGone'; owner: string }
-  | { t: 'bar'; layerKey: string; bar: NativeStackBar | null }
-  | { t: 'change'; id: number; direction: 'back' | 'forward'; from: string; to: string }
-  | { t: 'painted'; id?: number; key?: string }
-  | { t: 'state'; layerKey: string; swipeBack: boolean }
-  | { t: 'overlay'; open: boolean }
-  | { t: 'tab'; key: string; reselect: boolean }
+  | { t: 'menu'; owner: string; generation: string; revision: number; model: unknown; own: boolean }
+  | { t: 'list'; section: string | null; owner?: string; generation?: string; current?: string }
+  | { t: 'sections'; selected: string | null; items: NativeStackSection[]
+      creation: NativeStackCreation[]; creationLabel: string }
+  /** The bar over a list column. */
+  | { t: 'bar'; bar: NativeStackBar }
+  /** Back, forward, recent conversations and help, under the iPad's list column. */
+  | { t: 'history'; history: HistoryChrome }
+  | NativeStackHistory
 
-export type NativeStackBounds = { left: number; top: number; width: number; height: number }
+/**
+ * The open tab's whole history, oldest first. `answered` is the number of the
+ * last request the core had seen: the stack ignores an answer that is older
+ * than what the person has done since. `live` names every visit whose screen
+ * stays built, those of the other recent tabs included.
+ */
+export type NativeStackHistory = {
+  t: 'stack'; answered: number; generation: string; tab: string; entries: NativeStackEntry[]; live: string[]
+  clientsSplit?: boolean
+}
+
+export type NativeStackEntry = {
+  /** `floor` is the empty detail beside the iPad's Channels list. */
+  kind: 'home' | 'menu' | 'page' | 'floor' | 'missing'
+  key: string
+  address: string
+  owner?: string
+  title?: string
+  message?: string
+  bar?: NativeStackBar
+}
 
 /** One row of the iPad's sections column. */
 export type NativeStackSection = { key: string; title: string; symbol: string; badge: number }
@@ -48,108 +52,17 @@ export type NativeStackSection = { key: string; title: string; symbol: string; b
 /** One thing the iPad's list column offers to create. */
 export type NativeStackCreation = { id: NativeCreationAction; label: string; symbol: string }
 
-export type NativeStackBarEntry =
-  | { kind: 'item'; id: string; label: string; symbol: string | null; checked: boolean | null
-      disabled: boolean; detail: string | null }
-  | { kind: 'separator'; id: string }
-  | { kind: 'note'; id: string; label: string }
-
-export type NativeStackBarItem = {
-  id: string
-  kind: ScreenBarItem['kind']
-  label: string
-  symbol: string | null
-  primary: boolean
-  disabled: boolean
-  selected: boolean
-  checked: boolean
-  danger: boolean
-  badge: number
-  entries: NativeStackBarEntry[]
-}
-
-/** A screen-bar descriptor resolved for the system navigation bar. */
+/** What the system navigation bar shows over a list: the account, and the team or Back. */
 export type NativeStackBar = {
   title: string
-  subtitle: string | null
-  leading: 'back' | 'team' | null
-  leadingLabel: string | null
-  /** Shown in the bar, in the descriptor's order. */
-  items: NativeStackBarItem[]
-  /** Folded into the bar's More menu, in the descriptor's order. */
-  overflow: NativeStackBarItem[]
-}
-
-const entry = (value: ScreenBarMenuEntry): NativeStackBarEntry => value.kind === 'item' ? {
-  kind: 'item', id: value.id, label: value.label,
-  symbol: value.icon === null ? null : SCREEN_BAR_SF_SYMBOLS[value.icon],
-  checked: value.checked, disabled: value.disabled, detail: value.detail,
-} : value
-
-const item = (value: ScreenBarItem): NativeStackBarItem => ({
-  id: value.id,
-  kind: value.kind,
-  label: value.accessibilityLabel ?? value.label,
-  symbol: value.icon === null ? null : SCREEN_BAR_SF_SYMBOLS[value.icon],
-  primary: value.primary,
-  disabled: value.disabled,
-  selected: value.selected,
-  checked: value.kind === 'toggle' || value.kind === 'focus' ? value.checked : false,
-  danger: value.tone === 'danger',
-  badge: value.badge !== null && value.badge > 0 ? value.badge : 0,
-  entries: value.kind === 'menu' ? value.entries.map(entry) : [],
-})
-
-/** A detail column has room for more controls than a phone's bar; the list column for fewer. */
-export const PAD_DETAIL_BAR_SLOTS = 5
-export const PAD_LIST_BAR_SLOTS = 2
-
-/**
- * The same width rules the React Native bar used, so nothing moves between the
- * two. An iPad's columns name their own number of controls instead of a width.
- */
-export const nativeStackBar = (bar: ScreenBar, width: number, slots?: number): NativeStackBar => {
-  const { visible, overflow } = partitionNativeScreenBarItems(
-    bar.items, slots ?? nativeScreenBarSlotBudget(width, bar.leading),
-  )
-  return {
-    title: bar.title,
-    subtitle: bar.subtitle,
-    leading: bar.leading?.kind ?? null,
-    leadingLabel: bar.leading?.label ?? null,
-    items: visible.map(item),
-    overflow: overflow.map(item),
-  }
+  /** The team where the list is a tab's root, Back where another screen opened it. */
+  leading: 'back' | 'team'
+  teamLabel: string
+  accountLabel: string
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
-
-/** `nessie:stack-change`, `nessie:stack-painted` and `nessie:stack-state`, or null. */
-export const parseNativeStackMessage = (message: unknown): NativeStackMessage | null => {
-  if (!isRecord(message)) return null
-  if (message.type === 'nessie:stack-change') {
-    const { id, direction, from, to } = message
-    if (typeof id !== 'number' || !Number.isSafeInteger(id) || id < 1) return null
-    if (direction !== 'back' && direction !== 'forward') return null
-    if (typeof from !== 'string' || typeof to !== 'string' || !from || !to) return null
-    return { t: 'change', id, direction, from, to }
-  }
-  if (message.type === 'nessie:stack-painted') {
-    if (typeof message.id === 'number' && Number.isSafeInteger(message.id)) return { t: 'painted', id: message.id }
-    if (typeof message.key === 'string' && message.key) return { t: 'painted', key: message.key }
-    return null
-  }
-  if (message.type === 'nessie:stack-state') {
-    if (typeof message.layerKey !== 'string' || !message.layerKey) return null
-    return { t: 'state', layerKey: message.layerKey, swipeBack: message.swipeBack === true }
-  }
-  if (message.type === 'nessie:stack-list') {
-    if (message.section === null) return { t: 'list', section: null }
-    return typeof message.section === 'string' && message.section ? { t: 'list', section: message.section } : null
-  }
-  return null
-}
 
 const CREATION_SYMBOLS: Record<NativeCreationAction, string> = {
   message: 'square.and.pencil', project: 'folder.badge.plus', channel: 'number', agent: 'sparkles',
@@ -157,23 +70,19 @@ const CREATION_SYMBOLS: Record<NativeCreationAction, string> = {
 }
 
 /**
- * The iPad's sections column: the shell's own tabs in the person's order, what
- * waits in each, and what its list column offers to create. `selected` is the
- * section the person chose; `current` is the one the page stands in, which
- * trails it while the page is on its way there and differs while Search is open.
+ * The iPad's sections column: the tabs in the person's order, what waits in
+ * each, and what its list column offers to create.
  */
 export const nativeStackSections = (
-  tabs: readonly TabDef[], index: number, page: { section: string; path: string | null },
-  badges: Partial<Record<string, number>>, copy: NativeCopy, offersTicket: boolean, offersProject = true,
+  tabs: readonly TabDef[], chosen: string, badges: Partial<Record<string, number>>, copy: NativeCopy,
+  offers: CreationOffers,
 ): Extract<NativeStackMessage, { t: 'sections' }> => {
   const actions: NativeCreationAction[] = [
-    'message', 'channel', ...(offersProject ? ['project' as const] : []), 'agent',
-    ...(offersTicket ? ['ticket' as const] : []),
+    'message', 'channel', ...(['project', 'agent', 'ticket'] as const).filter(action => offers[action]),
   ]
   return {
     t: 'sections',
-    selected: tabs[index]?.key ?? null,
-    current: tabs[navigationTabIndex(tabs, page.section, page.path)]?.key ?? null,
+    selected: tabs.find(tab => tab.key === chosen)?.key ?? null,
     items: tabs.map((tab) => ({
       key: tab.key, title: tab.title, symbol: tab.sfSymbol, badge: Math.max(0, badges[tab.key] ?? 0),
     })),
@@ -182,15 +91,8 @@ export const nativeStackSections = (
   }
 }
 
-const CREATION_ACTIONS: readonly string[] = ['message', 'project', 'channel', 'agent', 'ticket']
-export const isNativeCreationAction = (value: string): value is NativeCreationAction =>
-  CREATION_ACTIONS.includes(value)
-
-/** The name the stack finds the admin WebView by (`WebViewKeeper.wrapperIdentifier`). */
-export const NATIVE_STACK_WEBVIEW_ID = 'nessie-admin-webview'
-
-/** What the stack reports back, so the shell's own chrome matches the screen on top. */
-export type NativeStackTop = { kind: 'home' | 'menu' | 'chat' | 'web' | 'none'; depth: number; bar: boolean }
+/** What the stack reports back, so the frame around it matches the screen on top. */
+export type NativeStackTop = { kind: 'home' | 'menu' | 'chat' | 'none'; depth: number; bar: boolean }
 
 export const NATIVE_STACK_IDLE: NativeStackTop = { kind: 'none', depth: 0, bar: false }
 
@@ -199,11 +101,11 @@ export const parseNativeStackTop = (value: string): NativeStackTop | null => {
     const parsed: unknown = JSON.parse(value)
     if (!isRecord(parsed)) return null
     const { kind, depth, bar } = parsed
-    if (kind !== 'home' && kind !== 'menu' && kind !== 'chat' && kind !== 'web' && kind !== 'none') return null
+    if (kind !== 'home' && kind !== 'menu' && kind !== 'chat' && kind !== 'none') return null
     if (typeof depth !== 'number' || !Number.isSafeInteger(depth) || depth < 0) return null
     return { kind, depth, bar: bar === true }
   } catch { return null }
 }
 
-/** A section list is navigation-coloured; a conversation or a page is the work surface. */
+/** A section list is navigation-coloured; every other screen is the work surface. */
 export const nativeStackTopIsList = (top: NativeStackTop): boolean => top.kind === 'home' || top.kind === 'menu'

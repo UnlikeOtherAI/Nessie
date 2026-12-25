@@ -1,13 +1,17 @@
 # Focused verification gates
 
-**Android phones and tablets.** Use the [Compose launch and route checks](android-compose-pages.md) for WebView deferral, scoped grants, Channels, Clients, Calendar, Mail and Dev.
+**Self-hosting.** Check [the local installation](../self-hosting.md) on a fresh machine without GitHub credentials. Follow the [website and server checks](website-focused-gates.md#self-hosting) for the installation prompt, licence and sign-in.
+
+**Native Admin.** Follow the [route inventory and focused checks](../done/2026-12-21-native-admin.md#focused-checks) for shell admission, Android and iOS.
+
+**Android phones and tablets.** Use the [Compose launch and route checks](android-compose-pages.md) for launch, scoped grants, Channels, Clients, Calendar, Mail and Dev.
 
 **Shared document links.** Run `pnpm --filter @nessie/admin test:ui:shared-document` for the Share states, policy controls, list and capability path. Run `pnpm --filter @nessie/admin test:e2e:shared-document` locally at 1280 and 390 px for host binding, cross-origin playback under the shipped media policy, recipient recovery, copy, revocation and the organisation lock. Set `SHARED_DOCUMENT_EVIDENCE_DIR` outside the checkout.
 
 See also [App Release Agent](app-release-agent.md), [rich email, document links and signatures](focused-gates/rich-email.md),
 [Stripe, UOA and billing](billing-evaluation.md) and [private-agent creation and chat recovery](../standards/agent-communications.md#creation-verification).
 
-Lifecycle-disabled private Git dependencies: [scoped preparation](private-git-preparation.md).
+Lifecycle-disabled Git dependencies: [scoped preparation](private-git-preparation.md).
 The tooling gate is `node --test scripts/private-git-package-build.test.mjs`;
 it runs real compiler canaries without invoking package lifecycle hooks.
 
@@ -46,10 +50,10 @@ Shared UOA team archive: [authority, source withdrawal and signed-out recovery c
   iMessage until the server owns its switch and Personal Assistant authority.
   Export `DATABASE_URL` for both invocations; these unit gates do not open a database.
 
-Remember Git preparation: run `pnpm --filter @remember-ninja/learning test:install`
-in Remember, then the focused `@nessie/memory` `test:remember-protocol` Turbo gate
-with `DATABASE_URL` exported. Production image checks verify the compiler-free
-app, admin and web install stages; see [private Git dependencies](../standards/build-and-release.md#private-git-dependencies).
+Run `pnpm test:install` in the standalone Remember client repository, then
+run the `@nessie/memory` `test:remember-protocol` Turbo gate with
+`DATABASE_URL` exported. Verify the app, admin and web install stages
+using the [public Git dependencies](../standards/build-and-release.md#public-git-dependencies).
 
 Photo input, private-source recovery and read-only CRM hours follow [photo and CRM gates](focused-gates/photo-and-crm.md).
 
@@ -718,8 +722,8 @@ The focused Turbo gates and desktop/phone journeys are in [document agent gates]
 
 ## Page Help and chat
 
-See [Page Help and chat gates](focused-gates/page-help.md) for the header, drawer
-and Clients trial popup journeys.
+See [Page Help and chat gates](focused-gates/page-help.md) for the header and
+drawer journeys.
 
 Organisation-scoped tenant sign-in uses `test:tenant-organization` through Turbo
 for `@nessie/api`, `@nessie/admin` and `@nessie/client-core`, with `DATABASE_URL`

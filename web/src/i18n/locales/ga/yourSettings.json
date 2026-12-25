@@ -4,13 +4,15 @@
     "news": {
       "title": "Nuacht agus nótaí eisiúna Nessie",
       "text": [
-        "Oscail roghchlár do chuntais agus roghnaigh <strong>Nuacht</strong>. Má tá nuacht gan léamh agat, taispeántar ar dtús í. Seachas sin, osclaítear <strong>Nótaí eisiúna</strong>. Oscail leagan chun na hathruithe a fheiceáil agus roghnaigh <strong>Lódáil tuilleadh</strong> chun leaganacha níos sine a fheiceáil."
+        "Oscail roghchlár do chuntais agus roghnaigh <strong>Nuacht</strong>. Má tá nuacht gan léamh agat, taispeántar ar dtús í. Seachas sin, osclaítear <strong>Nótaí eisiúna</strong>. Oscail leagan chun na hathruithe a fheiceáil agus roghnaigh <strong>Lódáil tuilleadh</strong> chun leaganacha níos sine a fheiceáil.",
+        "Ar iPhone, iPad agus Android, taispeántar na hathruithe do do ghléas uair amháin tar éis nuashonrú na haipe. Úsáid an lasc chun an taispeáint uathoibríoch a mhúchadh. Oscail <strong>Nuacht</strong> → <strong>Nótaí eisiúna</strong> chun na nótaí a léamh nó an taispeáint a chur ar siúl arís."
       ]
     },
     "where": {
       "title": "Cá háit a bhfaighidh tú é",
       "text": [
-        "Oscail roghchlár do chuntais → <strong>Do shocruithe</strong>."
+        "Oscail roghchlár do chuntais → <strong>Do shocruithe</strong>.",
+        "Ar iOS agus Android, roghnaigh d’fhoireann sula n-osclaíonn tú <strong>Admin</strong>. Mura bhfeiceann tú an rogha sin, féach faoi <strong>Tuilleadh</strong>. Braitheann na socruithe is féidir leat a athrú ar na ceadanna atá agat san fhoireann sin."
       ],
       "items": [
         "<strong>Próifíl</strong> — an chuma atá ort.",
@@ -24,6 +26,7 @@
       "title": "Athraigh cuma Nessie",
       "items": [
         "Oscail <strong>Your settings</strong> → <strong>Appearance</strong> → <strong>Colours</strong> chun <strong>Theme</strong> a roghnú do do chuntas.",
+        "Leanann an téama <strong>Classic</strong> socrú taispeána do ghutháin: cúlra dúliath sa mhód dorcha agus cúlra bán sa mhód geal.",
         "Faoi <strong>Styles</strong>, roghnaigh do <strong>Text size</strong> nó <strong>Navigation style</strong>. Liostaíonn <strong>Classic</strong> comhráite gníomhaire taobh leis an gcomhrá. Liostaíonn <strong>Tree</strong> iad faoin ngníomhaire sa roghchlár clé agus osclaíonn sé doiciméid mar chrann.",
         "Nuair a thacaíonn an aip leis, athraigh <strong>App icon</strong> faoi <strong>Styles</strong>.",
         "Chun teanga Nessie a athrú, oscail roghchlár do chuntais agus roghnaigh <strong>Language</strong>."

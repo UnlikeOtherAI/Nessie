@@ -1,5 +1,5 @@
 {
-  "intro": "작업을 수행할 컴퓨터에 Nessie Computer를 설치하고 사용하려는 폴더와 프로그램을 소유한 계정으로 설치하세요. Nessie 팀에 연결됩니다. Nessie 플랫폼 자체를 호스팅하는 것은 별도의 엔터프라이즈 설정입니다.",
+  "intro": "작업을 수행할 컴퓨터에 Nessie Computer를 설치하고 사용하려는 폴더와 프로그램을 소유한 계정으로 설치하세요. Nessie 팀에 연결됩니다. Nessie 플랫폼 호스팅은 별도의 설치입니다.",
   "downloads": "다운로드",
   "guide": "Nessie Computer 설치",
   "macos": {

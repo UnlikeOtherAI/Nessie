@@ -26,6 +26,8 @@ type TaskEpicFieldProps = {
   projectId: string | null
   /** The ticket being edited; absent while one is created. */
   task: TaskRecord | null | undefined
+  /** The entitled detail already includes the current epic's title and type. */
+  parent?: Shown | null
   value: string | null
   /** Why the field waits: the Create menu has no board until one is chosen. */
   waitingForBoard?: boolean
@@ -50,6 +52,7 @@ export const TaskEpicField = ({
   draftIsEpic,
   error,
   onChange,
+  parent,
   projectId,
   task,
   value,
@@ -59,20 +62,18 @@ export const TaskEpicField = ({
   const { t: commonT } = useTranslation('common')
   const ticketLink = useTicketLink(projectId)
   const typesQuery = useBoardTaskTypes(projectId, boardId)
-  // The epic chosen in this dialog, as the picker found it; otherwise the
-  // ticket's own epic, read through the entitled task endpoint.
+  // Only an unrecognised selection (e.g. a prefilled create) needs another read.
   const [picked, setPicked] = useState<Shown | null>(null)
-  const epicQuery = usePresentedTask(value && picked?.id !== value ? value : undefined)
+  const known = picked?.id === value ? picked : parent?.id === value ? parent : null
+  const epicQuery = usePresentedTask(value && !known ? value : undefined)
   const hasEpicType = (typesQuery.data ?? []).some((type) => type.role === 'epic')
   if (draftIsEpic || (!waitingForBoard && !hasEpicType)) return null
 
   const shown: Shown | null = !value
     ? null
-    : picked?.id === value
-      ? picked
-      : epicQuery.data?.id === value
+    : known ?? (epicQuery.data?.id === value
         ? { id: value, title: epicQuery.data.title ?? epicQuery.data.purpose, type: epicQuery.data.type }
-        : null
+        : null)
 
   return (
     // A long epic title must truncate inside the dialog, not widen it.

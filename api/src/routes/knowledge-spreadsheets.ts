@@ -13,8 +13,10 @@ import {
 import {
   SPREADSHEET_LIMITS,
   SpreadsheetOpBatchInputSchema,
+  SpreadsheetSelectionSchema,
   parseA1Range,
 } from '@nessie/schemas'
+import type { FindScope } from '@nessie/spreadsheet'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput } from '../lib/api.js'
@@ -35,6 +37,7 @@ import {
   spreadsheetAttribution,
   type SpreadsheetRouteContext,
 } from './knowledge-spreadsheets-context.js'
+import { A1RangeSchema, registerKnowledgeSpreadsheetEditRoutes } from './knowledge-spreadsheets-edits.js'
 import { registerKnowledgeSpreadsheetFilterRoutes } from './knowledge-spreadsheets-filters.js'
 import { registerKnowledgeSpreadsheetIoRoutes } from './knowledge-spreadsheets-io.js'
 
@@ -79,9 +82,12 @@ const RangeQuerySchema = z.object({
 const FindQuerySchema = z.object({
   q: z.string().min(1).max(1_000),
   sheet: z.coerce.number().int().min(0).optional(),
+  /** Search only this range of `sheet`. */
+  a1: A1RangeSchema.optional(),
   limit: z.coerce.number().int().min(1).max(200).optional(),
   matchCase: z.enum(['true', 'false']).optional(),
   wholeCell: z.enum(['true', 'false']).optional(),
+  regex: z.enum(['true', 'false']).optional(),
   inFormulas: z.enum(['true', 'false']).optional(),
 })
 
@@ -94,7 +100,27 @@ const ReplaceBodySchema = z.object({
   wholeCell: z.boolean().optional(),
   regex: z.boolean().optional(),
   inFormulas: z.boolean().optional(),
+  /** Where to look. Without it, `sheet` alone decides: that sheet, or every one. */
+  scope: z.enum(['workbook', 'sheet', 'range']).optional(),
+  /** The range for `scope: 'range'`, or the match to replace for `all: false`. */
+  selection: SpreadsheetSelectionSchema.optional(),
+  /** `false` replaces only the match in the first cell of `selection`. */
+  all: z.boolean().optional(),
 })
+
+type ReplaceBody = z.infer<typeof ReplaceBodySchema>
+
+const replaceScopeOf = (body: ReplaceBody): { scope?: FindScope } => {
+  const { selection, sheet } = body
+  if (sheet === undefined) return {}
+  if (body.all === false && selection) {
+    const { r0, c0 } = selection
+    return { scope: { kind: 'range', sheet, range: { r0, c0, r1: r0, c1: c0 } } }
+  }
+  if (body.scope === 'workbook') return {}
+  if (body.scope === 'range' && selection) return { scope: { kind: 'range', sheet, range: selection } }
+  return { scope: { kind: 'sheet', sheet } }
+}
 
 const RestructureBodySchema = z.object({
   clientOpId: z.string().uuid().optional(),
@@ -299,9 +325,7 @@ export const registerKnowledgeSpreadsheetRoutes = (
           options: {
             query: body.query,
             replacement: body.replacement,
-            ...(body.sheet === undefined
-              ? {}
-              : { scope: { kind: 'sheet' as const, sheet: body.sheet } }),
+            ...replaceScopeOf(body),
             ...(body.matchCase === undefined ? {} : { matchCase: body.matchCase }),
             ...(body.wholeCell === undefined ? {} : { wholeCell: body.wholeCell }),
             ...(body.regex === undefined ? {} : { regex: body.regex }),
@@ -354,10 +378,15 @@ export const registerKnowledgeSpreadsheetRoutes = (
           query: query.q,
           ...(query.sheet === undefined
             ? {}
-            : { scope: { kind: 'sheet' as const, sheet: query.sheet } }),
+            : {
+                scope: query.a1
+                  ? { kind: 'range' as const, sheet: query.sheet, range: query.a1 }
+                  : { kind: 'sheet' as const, sheet: query.sheet },
+              }),
           ...(query.limit === undefined ? {} : { limit: query.limit }),
           matchCase: query.matchCase === 'true',
           wholeCell: query.wholeCell === 'true',
+          regex: query.regex === 'true',
           inFormulas: query.inFormulas === 'true',
         }),
       )
@@ -366,6 +395,7 @@ export const registerKnowledgeSpreadsheetRoutes = (
     }
   })
 
+  registerKnowledgeSpreadsheetEditRoutes(app, deps, context, openPage)
   registerKnowledgeSpreadsheetFilterRoutes(app, deps, context, openPage)
   registerKnowledgeSpreadsheetIoRoutes(app, deps, context)
 }

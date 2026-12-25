@@ -3,7 +3,7 @@
     "navigation": {
       "title": "Trova la tua strada",
       "text": [
-        "Quando apri l'indirizzo Nessie del tuo team, inizi in <strong>Channels</strong>. Usa la navigazione a sinistra su un computer, o le schede in basso su un telefono, per spostarti tra le aree. In un browser su telefono, controlla <strong>Altro</strong> se una scheda è fuori vista. Quando riapri l’app per Android, puoi scegliere dove andare mentre Nessie verifica il tuo accesso. Tocca un canale recente. Si aprirà appena Nessie confermerà che hai ancora accesso.",
+        "Quando apri l'indirizzo Nessie del tuo team, inizi in <strong>Channels</strong>. Usa la navigazione a sinistra su un computer, o le schede in basso su un telefono, per spostarti tra le aree. In un browser su telefono, controlla <strong>Altro</strong> se una scheda è fuori vista.",
         "Torna a <strong>Channels</strong> per <conversations>riprendere una conversazione</conversations>, apri <strong>Projects</strong> per <projects>trovare un progetto</projects>, o apri <strong>Docs</strong> per <documents>trovare un file</documents>.",
         "Usa <strong>Canali recenti</strong> per tornare a una conversazione visitata. Su un computer, usa <strong>Indietro</strong> e <strong>Avanti</strong> nella barra superiore per ripercorrere dove sei stato."
       ]
@@ -46,6 +46,18 @@
       "text": [
         "Cerca i <docs>documenti Nessie</docs> per i passaggi su un'attività. Per segnalare un problema o suggerire un miglioramento, apri il menu del tuo account e scegli <strong>Invia feedback</strong>. Su un telefono, trova il menu del account nella parte superiore di <strong>Canali</strong>.",
         "Puoi anche chiedere a qualsiasi agente con parole tue, per esempio «Come aggiungo un collega?». Cerca i passaggi in questa documentazione e mette il link alla pagina. Di’ «Portami lì» e ti apre la pagina."
+      ]
+    },
+    "phoneApps": {
+      "title": "Le app per telefono",
+      "items": [
+        "Dopo l’aggiornamento alle nuove app per telefono, tutti accedono di nuovo una volta. Anche eliminare e reinstallare un’app ti disconnette.",
+        "Un telefono ospita fino a sei account; li aggiungi e li cambi nel menu dell’account. Uscendo, dal telefono vengono rimossi i dati salvati e le notifiche di quell’account.",
+        "Le app conservano una copia di chat, progetti, ticket, documenti, tabelle, dashboard, elenchi Clienti e Famiglia, così le schermate si aprono subito e poi si aggiornano.",
+        "Non conservano copie delle pagine di Amministrazione, di Finanze, della posta collegata, degli avvisi, delle password, delle schermate di sicurezza di Famiglia né dei risultati di ricerca.",
+        "Dev conserva le sessioni che hai aperto. Una sessione T3 Code resta leggibile anche con il computer spento.",
+        "Amministrazione e Le tue impostazioni hanno le stesse pagine dell’app web; ciò che vedi dipende dal tuo ruolo. I link a pagine di Nessie nella risposta di un agente o su una scheda si aprono nell’app. I link condivisi e i moduli pubblici si aprono in un browser.",
+        "Per segnalare un problema, scuoti il telefono o il tablet. Si apre il feedback con un’immagine dello schermo allegata, che puoi rimuovere prima dell’invio. Non succede nulla mentre sullo schermo c’è una password o una chiave."
       ]
     }
   }

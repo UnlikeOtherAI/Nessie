@@ -51,7 +51,7 @@
   "teamFinance": {
     "title": "Oibrigh le hairgeadas na foirne",
     "text": [
-      "Roghnaigh do fhoireann agus oscail <strong>Airgeadas</strong> sa phríomhnascleanúint. Tá a dtaifeadtaí féin ag gach foireann. Is í do rochtain sa fhoireann sin a chinneann cad is féidir leat a fheiceáil agus a athrú.",
+      "Roghnaigh do fhoireann agus oscail <strong>Airgeadas</strong> sa phríomhnascleanúint. Tá a dtaifeadtaí féin ag gach foireann. Is í do rochtain sa fhoireann sin a chinneann cad is féidir leat a fheiceáil agus a athrú. Ar do ghuthán, oscail Airgeadas ó bharra na gcluaisíní nó ón rannán Cliaint. Roghnaigh Forbhreathnú chun gnólacht eile a roghnú.",
       "Oscail Rochtain sna socruithe airgeadais. Is féidir le riarthóir foirne údaraithe rochtain léitheoireachta ar an leabhar airgid nó ról coimeádaí leabhar a thabhairt do bhall.",
       "Oscail na scagairí in aice le teideal an liosta chun cuardach a dhéanamh nó na torthaí a chúngú. Léiríonn an uimhir ar an deilbhín líon na scagairí gníomhacha.",
       "Tapáil nó cliceáil ar an réimse dáta chun an féilire a oscailt. Roghnaigh lá le haghaidh dáta ar leith, nó roghnaigh mí má iarrann an réimse mí.",
@@ -84,6 +84,7 @@
     "title": "Athbhreithnigh cuntais agus ceartaigh idirbhearta",
     "steps": [
       "Oscail <strong>Airgeadas</strong> › <strong>Cuntais</strong> agus roghnaigh <strong>Cuir cuntas leis</strong>. Cuir a ainm, an t-airgeadra, an dáta oscailte agus an t-iarmhéid oscailte isteach. Úsáid cuntas gníomhach d’iontrálacha nua.",
+      "Ar an bhfón, oscail na scagairí chun an tréimhse a athrú nó an cuardach a ghlanadh. Chun gnólacht eile a roghnú, oscail liosta na ngnólachtaí san fhorléargas airgeadais.",
       "Oscail cuntas chun a idirbhearta a athbhreithniú. Socraigh <strong>Go dtí</strong> chun a iarmhéid ar dháta na hiontrála sin a fheiceáil. Roghnaigh <strong>Bainistigh cuntas</strong> chun é a athainmniú, a chartlannú nó a athghníomhachtú. Cuir deireadh leis na sceidil atá fágtha sula gcartlannaítear é. Coinníonn an cuntas a stair agus a iarmhéid.",
       "Ón gcuntas nó ó <strong>Idirbhearta</strong>, oscail an iontráil ba mhaith leat a cheartú. Bain aon mheaitseáil ráitis bainc ar dtús, agus seiceáil an dá chuntas le haghaidh aistrithe. Roghnaigh <strong>Aisiompaigh idirbheart</strong> nó <strong>Aisiompaigh aistriú</strong> agus cuir isteach an dáta agus an chúis. Cruthaíonn aisiompú iontráil chúitimh. Cruthaíonn aisiompú aistrithe ceann do gach ceann den dá iontráil. Má tháinig an idirbheart ó admháil, oscail an admháil chun é a cheartú.",
       "Déan athbhreithniú ar iarratais ó chláir nasctha i <strong>gCeaduithe an leabhair airgid</strong>.",
@@ -102,7 +103,7 @@
     "title": "Comhdaigh agus postáil admháil chaiteachais",
     "steps": [
       "Scag admhálacha de réir stádais. Cuir raon dátaí i bhfeidhm sna hidirbhearta chun an liosta a nuashonrú.",
-      "Faoi Airgeadas, oscail Mo phá agus mo chostais, cuir admháil leis, luaigh cé a d’íoc agus seol chuig na cuntais í. Feicfidh tú a stádas anseo. Is féidir leis an gcuntasóir glacadh léi nó í a sheoladh ar ais le cúis sa liosta admhálacha le seiceáil. Chun duillín pá eisithe a íoslódáil, oscail na duillíní pá agus deimhnigh d’aitheantas. Sa rannán admhálacha feicfidh tú cé mhéad admháil ó fhostaithe atá le seiceáil. Tar éis duit glacadh le hadmháil, is féidir leat í a oscailt sa leabhar airgid. Tar éis duit admháil a cuireadh ar ais a sheoladh arís, is féidir leat féin agus leis an gcoimeádaí leabhar <strong>Aighneachtaí roimhe seo</strong> a oscailt san admháil chun na sonraí roimhe seo agus an chúis leis an aischur a fheiceáil. Fanann an bunchomhad ceangailte.",
+      "Faoi Airgeadas, oscail Mo phá agus mo chostais, cuir admháil leis, luaigh cé a d’íoc agus seol chuig na cuntais í. Feicfidh tú a stádas anseo. Is féidir leis an gcuntasóir glacadh léi nó í a sheoladh ar ais le cúis sa liosta admhálacha le seiceáil. Chun duillín pá eisithe a íoslódáil, oscail na duillíní pá agus deimhnigh d’aitheantas. Sa rannán admhálacha feicfidh tú cé mhéad admháil ó fhostaithe atá le seiceáil. Tar éis duit glacadh le hadmháil, is féidir leat í a oscailt sa leabhar airgid. Tar éis duit admháil a cuireadh ar ais a sheoladh arís, is féidir leat féin agus leis an gcoimeádaí leabhar <strong>Aighneachtaí roimhe seo</strong> a oscailt san admháil chun na sonraí roimhe seo agus an chúis leis an aischur a fheiceáil. Fanann an bunchomhad ceangailte. Ar iOS agus Android, mura bhfuil tú cinnte ar seoladh admháil, seiceáil a stádas sula seolann tú arís í.",
       "Oscail <strong>Airgeadas</strong> › <strong>Admhálacha</strong>. Cuir an soláthraí leis más gá, ansin roghnaigh <strong>Cuir admháil leis</strong> agus ceangail an bunchóip XML, PDF, JPEG nó PNG, suas le 10 MiB. Cuir isteach an méid agus an t-airgeadra atá ar an admháil. Is féidir leat moladh a iarraidh agus an admháil á cur leis agat freisin. Is féidir leat grianghraf den admháil a ghlacadh le do ghuthán freisin. Sula sábhálann tú é, seiceáil sa réamhamharc go bhfuil an dáta agus an t-iomlán inléite. Iarr go léifí ainm an díoltóra, an dáta, an t-airgeadra, an t-iomlán agus an CBL atá luaite. Seiceáil na luachanna agus cuir isteach aon sonraí atá ar iarraidh sula sábhálann tú iad.",
       "Oscail an admháil shábháilte agus roghnaigh <strong>Taifead caiteachas</strong>. Roghnaigh cuntas gníomhach san airgeadra céanna leis an admháil agus cuir isteach an dáta íocaíochta iarbhír. Is féidir leat an bunchóip a íoslódáil ón admháil.",
       "Chun admháil phostáilte a cheartú, bain aon mheaitseáil ráitis bainc óna idirbheart ar dtús. Oscail an admháil, roghnaigh <strong>Neamhbhailigh admháil</strong>, agus tabhair cúis agus dáta an cheartaithe. Fanann an bunchóip agus an ceartú i <strong>Stair na n-admhálacha</strong>.",
@@ -214,7 +215,7 @@
       "In Airgeadas, oscail an nóta creidmheasa eisithe. Leithdháil an creidmheas atá ar fáil ar shonrasc nó taifead aisíocaíocht atá íoctha cheana."
     ],
     "after": [
-      "In <strong>Admin › Finance settings › Business entities</strong>, roghnaigh <strong>Invoice settings</strong> ar aon chuideachta (nó aistrigh idir chuideachtaí laistigh de <strong>Issuer and numbering</strong>). Coinníonn gach aonán gnó sa fhoireann a sheoltaí féin, nochtuithe reachtúla, rialacha 2026 do gach ceann de na 27 dtír san AE agus don Ríocht Aontaithe, lógó PNG nó JPEG, teimpléad, dath aibhsithe, sonraí bainc, sraitheanna uimhrithe, dréachtaí agus sonraisc eisithe. Roghnaigh <strong>Download sample PDF</strong> in <strong>Appearance &amp; logo</strong> chun an leagan amach a sheiceáil sula sábhálann tú.",
+      "In <strong>Admin › Finance settings › Business entities</strong>, roghnaigh <strong>Invoice settings</strong> ar aon chuideachta (nó aistrigh idir chuideachtaí laistigh de <strong>Issuer and numbering</strong>). Coinníonn gach aonán gnó sa fhoireann a sheoltaí féin, nochtuithe reachtúla, rialacha 2026 do gach ceann de na 27 dtír san AE agus don Ríocht Aontaithe, lógó PNG nó JPEG, teimpléad, dath aibhsithe, sonraí bainc, sraitheanna uimhrithe, dréachtaí agus sonraisc eisithe. Roghnaigh <strong>Download sample PDF</strong> in <strong>Appearance &amp; logo</strong> chun an leagan amach a sheiceáil sula sábhálann tú. Is féidir le ríomhchlár nasctha dréachtaí a léamh, a shábháil agus a scriosadh in aon cheann de na cuideachtaí seo freisin nuair a ainmníonn sé an chuideachta.",
       "Chun an PDF seasta ón ullmhúchán uimhrithe a sheoladh ar ríomhphost, roghnaigh <strong>Seol an PDF ar ríomhphost</strong> ar dháta eisiúna an doiciméid (UTC). Roghnaigh bosca poist Mail roinnte leis an bhfoireann agus seiceáil an faighteoir sábháilte, an PDF agus an teachtaireacht. Roghnaigh <strong>Athbhreithnigh an ríomhphost</strong>, agus ansin <strong>Seol an ríomhphost</strong>. Mura bhfuil an toradh soiléir, roghnaigh <strong>Seiceáil stádas seolta</strong>. Taifeadann glacadh an fhreastalaí Mail fianaithe an tarchurtha. Fill ar an ullmhúchán chun eisiúint a dhearbhú."
     ]
   },
@@ -246,9 +247,10 @@
   "where": {
     "title": "Cá bhfaighear é",
     "items": [
-      "Ar ríomhaire, oscail <strong>Clients</strong> chun <strong>Dashboard</strong> a fheiceáil. Ar iPhone, tapáil <strong>Clients</strong> ar bharra na gcluaisíní nó faoi <strong>More</strong>, ansin roghnaigh leathanach ón roghchlár. Mura bhfuil freagra deimhnithe ar Android, oscail an comhrá arís agus seiceáil an seachadadh sula seolann tú arís é.",
-      "Ar Android, déanann Nessie do sheisiún a athnuachan go huathoibríoch. Má fheiceann tú an rogha triail eile a bhaint as, tapáil í chun an leathanach a athlódáil. Mura bhfaigheann tú deimhniú gur cruthaíodh an cruinniú, seiceáil d’fhéilire sula seolfaidh tú na cuirí arís.",
-      "Oscail <strong>Calendars</strong> díreach os cionn <strong>Outbox</strong>. Bíonn an rannán fillte de réir réamhshocraithe agus cuimhníonn sé ar do rogha ar an ngléas seo. Ar Android, feictear ainm an fhéilire nó an chuntais roghnaithe os cionn an chnaipe a thaispeánann gach féilire.",
+      "Ar ríomhaire, oscail <strong>Clients</strong> chun <strong>Dashboard</strong> a fheiceáil. Sna haipeanna fóin, tapáil <strong>Clients</strong> sa bharra cluaisíní nó faoi <strong>More</strong>, ansin roghnaigh leathanach ón roghchlár.",
+      "Mura bhfaigheann tú deimhniú gur cruthaíodh an cruinniú, seiceáil d’fhéilire sula seolfaidh tú na cuirí arís.",
+      "Oscail <strong>Calendars</strong> díreach os cionn <strong>Outbox</strong>. Bíonn an rannán fillte de réir réamhshocraithe agus cuimhníonn sé ar do rogha ar an ngléas seo. Taispeánann an féilire comhroinnte na rannpháirtithe.",
+      "Sna haipeanna gutháin, tapáil na trí phonc in aice le bosca poist i roghchlár na gcliant chun a shocruithe a oscailt. Faoin bhféilire, míníonn liosta cad is brí le gach dath.",
       "Tá <strong>Bosca isteach</strong> sa roghchlár Clients le <strong>Gach</strong>, <strong>Liomsa</strong> agus <strong>Neamhshannta</strong>, agus ansin líne amháin do gach cainéal faoi <strong>Cuntais</strong> agus ceann amháin do gach céim faoi <strong>Saolré</strong>. Tá do chainéil phearsanta marcáilte <strong>Tusa amháin</strong>, agus oscann an + in aice le <strong>Bosca isteach</strong> <strong>Cuir cainéal leis</strong>.",
       "Liostálann <strong>Tascanna</strong>, ag barr an roghchláir, na leanúintí a chaithfidh d’fhoireann a dhéanamh.",
       "Socruithe don fhoireann ar fad faoi <strong>Admin</strong> › <strong>Clients</strong>: <strong>Cainéil</strong>, <strong>Freagraí sábháilte</strong> agus <strong>Teangacha & aistriúchán</strong>."
@@ -259,13 +261,12 @@
     "text": [
       "Faoi Saolré sa Bhosca Amach, roghnaigh „Gan seoladh fós“ chun teachtaireachtaí atá le hathbhreithniú, sceidealaithe nó curtha ar ais chuig an ngníomhaire a fheiceáil.",
       "Faoi Chliaint, oscail an saolré sa bhosca amach nó sa bhosca isteach. Ní thaispeántar ach céimeanna a bhfuil teachtaireachtaí iontu. Tar éis an chéad seoladh deimhnithe fanann an teachtaireacht sa bhosca amach mar theagmhálaí fuar. Bogann freagra an chliaint an comhrá ar fad go dtí an bosca isteach. Is féidir teachtaireacht leantach a ullmhú ansin agus í a sheiceáil sa bhosca amach ag an gcéim reatha.",
-      "Tá na leaganacha roimhe seo sa stair faoin dréacht nó faoin teachtaireacht seolta. Má d’athscríobh an gníomhaire an teachtaireacht, feicfidh tú anseo freisin an nóta is déanaí faoi na hathruithe a iarradh. Cuireann riarthóirí foirne na céimeanna agus na treoracha in eagar faoi Riarachán › Cliaint › Taifid cliant › Saolré díolacháin. Úsáideann Jev na treoracha chun gach caidreamh a rangú."
+      "Tá na leaganacha roimhe seo sa stair faoin dréacht nó faoin teachtaireacht seolta. Má d’athscríobh an gníomhaire an teachtaireacht, feicfidh tú anseo freisin an nóta is déanaí faoi na hathruithe a iarradh. Cuireann riarthóirí foirne na céimeanna agus na treoracha in eagar faoi Riarachán › Cliaint › Taifid cliant › Saolré díolacháin. Úsáideann Jev na treoracha chun gach caidreamh a rangú. Chun céim a cheartú tú féin, oscail sonraí an chustaiméara ón gcomhrá agus roghnaigh ceann eile faoi Saolré díolacháin."
     ]
   },
   "before": {
     "title": "Sula dtosaíonn tú",
     "items": [
-      "An chéad uair a osclaíonn tú Clients, tairgeann sé <strong>Bain triail as Clients saor in aisce ar feadh míosa</strong>. Ní ghearrtar aon rud go dtí go roghnaíonn tú plean.",
       "Tagann comhráite nuair a bhíonn cainéal nasctha. Is féidir le duine ar bith san fhoireann ceann a nascadh, dó féin nó don fhoireann; féach <channels>Cainéil custaiméirí</channels>."
     ]
   },
@@ -288,7 +289,8 @@
     ],
     "after": [
       "Is féidir teachtaireacht nach dteastaíonn freagra uaithi, mar shampla buíochas, a mharcáil <strong>Níl freagra de dhíth</strong> óna roghchlár, ionas nach gcomhairítear an comhrá mar fhanacht a thuilleadh.",
-      "An chéad teachtaireacht a sheoltar le <strong>Bosca Amach</strong>, fanann sí ag <strong>Bosca Amach</strong> › <strong>Seolta</strong> go dtí go bhfreagraíonn an cliant; ansin bogann an comhrá go dtí an <strong>Bosca isteach</strong>."
+      "An chéad teachtaireacht a sheoltar le <strong>Bosca Amach</strong>, fanann sí ag <strong>Bosca Amach</strong> › <strong>Seolta</strong> go dtí go bhfreagraíonn an cliant; ansin bogann an comhrá go dtí an <strong>Bosca isteach</strong>.",
+      "Má tá an comhrá á bhainistiú agat agus má theipeann ar iatán lódáil, bain triail eile as ó roghchlár na teachtaireachta."
     ],
     "figure": {
       "alt": "Comhrá Facebook sa bhosca isteach Clients tar éis Tóg seilbh, le Atosaigh freagraí uathoibríocha os cionn na dteachtaireachtaí agus an bosca freagartha faoi.",
@@ -346,14 +348,14 @@
     "title": "Scríobh ríomhphost",
     "text": [
       "Úsáid <strong>Cuir isteach</strong> in <strong>Clients</strong> › <strong>Ríomhphost nua</strong>, dréacht ríomhphoist sa <strong>Bosca Amach</strong>, ríomhphost a osclaítear le <strong>Dréachtaigh le AI</strong>, nó nuair a chumann tú i <strong>Bosca isteach</strong> ó bhosca poist nasctha.",
-      "Sa phost ar Android, oscail na scagairí cuardaigh chun teachtaireachtaí a aimsiú de réir seoltóra, faighteora, ábhair nó dáta. Is féidir leat an t-ábhar iomlán a chur isteach, na spásanna san áireamh.",
+      "Sna haipeanna fóin, oscail na scagairí cuardaigh sa Phost chun teachtaireachtaí a aimsiú de réir seoltóra, faighteora, ábhair nó dáta. Is féidir leat an t-ábhar iomlán a chur isteach, na spásanna san áireamh.",
       "Svaidhpeáil ríomhphost sa liosta chun é a mharcáil mar léite nó neamhléite, é a chur sa chartlann nó tuilleadh gníomhartha a fheiceáil.",
-      "Ar Android, roghnaigh snáitheanna ar roinnt leathanach agus cuir gníomh amháin i bhfeidhm orthu go léir. Mura bhfuil teacht agat ar bhosca poist, oscail a shocruithe sa Phost. Mura n-éiríonn leis an ngníomh ach go páirteach, bain triail eile as ar na snáitheanna atá fós roghnaithe.",
-      "Ar Android, roghnaigh téacs i ríomhphost formáidithe agus tapáil cnaipe formáidithe. Tapáil ceangaltán chun réamhamharc a fháil ar PDF, ar íomhá nó ar théacs doiciméid Office. Ar tháibléad le scáileán leathan, osclaítear an teachtaireacht taobh leis an liosta.",
+      "Sna haipeanna fóin is féidir roinnt snáitheanna a roghnú agus gníomh amháin a roghnú dóibh uile. Mura bhfuil teacht agat ar bhosca poist, oscail a shocruithe sa Phost. Mura n-éiríonn leis an ngníomh ach go páirteach, bain triail eile as ar na snáitheanna atá fós roghnaithe. Seiceálann an ríomhphost an fhoinse sula n-osclaítear dréacht arís. Má theipeann ar an seiceáil, bain triail eile as.",
+      "Tapáil ceangaltán chun réamhamharc a fháil ar PDF, ar íomhá nó ar théacs doiciméid Office. Ar tháibléad le scáileán leathan, osclaítear an teachtaireacht taobh leis an liosta.",
       "I snáithe ríomhphoist, oscail Tuilleadh chun nasc a roinnt i gcainéal, ceist a chur ar ghníomhaire nó ticéad tionscadail a chruthú. Is féidir leat ceangaltán oiriúnach a sheoladh chuig Airgeadas freisin. Seiceáil cé a fheicfidh an méid a chóipeálann tú ó do bhosca poist príobháideach."
     ],
     "steps": [
-      "Scríobh an teachtaireacht. Cuireann an barra uirlisí cló trom, cló iodálach, ceannteidil, liostaí, athfhriotail agus naisc leis.",
+      "Scríobh an teachtaireacht. Cuireann an barra uirlisí cló trom, cló iodálach, ceannteidil, liostaí, athfhriotail agus naisc leis. Sna haipeanna fóin, tapáil <strong>Gnáth-théacs</strong> chun an ríomhphost a sheoladh gan formáidiú, díreach mar a scríobh tú é.",
       "Le haghaidh pictiúir, roghnaigh <strong>Cuir isteach</strong> › <strong>Pictiúr</strong>, ansin <strong>An ríomhaire seo</strong> nó <strong>Doiciméid</strong>. Roghnaigh an pictiúr cuimsithe chun <strong>Cuir nasc leis</strong> nó <strong>Déan cur síos ar an bpictiúr</strong> a úsáid.",
       "Le haghaidh físe, roghnaigh <strong>Cuir isteach</strong> › <strong>Físeán</strong>, ansin <strong>Greamaigh nasc</strong> nó <strong>Doiciméid</strong>. Mura féidir le Nessie íomhá stad a fháil, roghnaigh pictiúr. Brúnn an faighteoir cnaipe an seinnte ar an bpictiúr chun an físeán a oscailt.",
       "Le haghaidh doiciméid, roghnaigh <strong>Cuir isteach</strong> › <strong>Doiciméad</strong> agus roghnaigh é ó <strong>Doiciméid</strong>. Taispeánann an ríomhphost cárta is féidir leis an bhfaighteoir a oscailt.",
@@ -364,7 +366,12 @@
       "Socraíonn úinéir nó riarthóir na heagraíochta an bun-tuairisc in <strong>Admin</strong> › <strong>Seoltaí ríomhphoist</strong> › <strong>Sínithe ríomhphoist</strong>. Tosaigh ó dhearadh nó úsáid <strong>Athraigh dearadh</strong>, ansin roghnaigh leagan amach, lógó, dath aicinne, scoilteán, meirge nasctha agus clóchló beag. Roghnaigh pictiúr sna sonraí síniú chun <strong>Cuir nasc leis</strong> nó <strong>Déan cur síos ar an bpictiúr</strong> a úsáid. Cas <strong>Úsáid ar gach seoladh ríomhphoist</strong> air chun é a dhéanamh mar réamhshocrú na cuideachta. Is féidir le gach seoladh a rogha féin a dhéanamh faoi <strong>Úsáid síniú na cuideachta</strong>.",
       "Úsáid íomhánna sínithe faoi 100 KB más féidir. Is é 500 KB an teorainn uaslódála in aghaidh na híomhá.",
       "Líon isteach do shonraí síniú féin in <strong>Do shocruithe</strong> › <strong>Próifíl</strong>.",
-      "Is féidir le riarthóirí na heagraíochta sínithe a chur leis do chách agus le riarthóirí foirne sínithe a chur leis dá bhfoireann féin. Roghnaigh do shíniú don fhoireann i do phróifíl nó agus ríomhphost á scríobh agat."
+      "Is féidir le riarthóirí na heagraíochta sínithe a chur leis do chách agus le riarthóirí foirne sínithe a chur leis dá bhfoireann féin. Roghnaigh do shíniú don fhoireann i do phróifíl nó agus ríomhphost á scríobh agat.",
+      "Mura bhfuil an seachadadh deimhnithe, seiceáil na teachtaireachtaí seolta i do sheirbhís ríomhphoist sula scríobhann tú teachtaireacht eile.",
+      "Mura féidir an dréacht a chur in eagar go sábháilte nó mura bhfuil an t-athrú deimhnithe, seiceáil an dréacht in Gmail sula dtosaíonn tú ríomhphost nua.",
+      "Roghnaigh Cuir in eagar sa ríomhphost a mhol an gníomhaire. Seiceáil na faighteoirí agus an síniú sula seolann tú é.",
+      "Tapáil nasc nó uimhir ghutháin sa ríomhphost nó sa téacs luaite chun é a oscailt.",
+      "Chun sonrasc a sheoladh chuig an rannóg airgeadais, roghnaigh an gníomh in aice leis an gceangaltán cuí agus seiceáil ainm an chomhaid."
     ]
   },
   "translate": {

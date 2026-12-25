@@ -211,7 +211,9 @@
     "text": [
       "Ava algses Nessie rakenduses <strong>Admin</strong> › <strong>AI models</strong> › <strong>Voice and audio</strong>. Kui sinu seadmes on saadaval <strong>Local English dictation</strong>, laadi mudel alla ja luba esimesel salvestamisel mikrofonile juurdepääs. Dikteerimiseks kasuta vestluses mikrofoni ja vaata tekst enne saatmist üle.",
       "Maci ja Windowsi versioonides, mille avatari menüüs on <strong>Nessie Dictation</strong>, vali see dikteerimisakna avamiseks. Macis saad vaadata ka <strong>Nessie</strong> › <strong>Tools</strong> alt valikut <strong>Dictation</strong>. Kohaliku dikteerimise seadistamiseks brauserist kasuta natiivset rakendust.",
-      "Tuvastamine toimub sinu seadmes. Allalaadimine jätkub rakenduse avatuna püsimisel ja jätkub rakenduse uuesti avamisel. Rakendus kontrollib faile enne mudeli kättesaadavaks tegemist."
+      "Tuvastamine toimub sinu seadmes. Allalaadimine jätkub rakenduse avatuna püsimisel ja jätkub rakenduse uuesti avamisel. Rakendus kontrollib faile enne mudeli kättesaadavaks tegemist.",
+      "Kui kohalik dikteerimine on välja lülitatud, saadab meeskonna mudel salvestise teie meeskonna kõneteenusele. Kontrolli teksti enne saatmist.",
+      "Telefonis või tahvelarvutis saad allalaaditud mudeli samal lehel ruumi vabastamiseks eemaldada ja hiljem uuesti alla laadida."
     ]
   },
   "article": {

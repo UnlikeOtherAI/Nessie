@@ -27,7 +27,7 @@ and `OutboxItem`.
 
 - **Request**: what a person asked an agent for, like "Pubs within ten miles"
   (`OutboxRequest`). It belongs to its agent and team, and remembers the
-  conversation it came from (`threadId`), the live person whose turn it was
+  conversation it came from (`threadId`), the person who asked for it
   (`requestedByUserId`), and its card (`cardMessageId`).
 - **Item**: one prepared message to one address (`OutboxItem`). It holds the
   agent's version (`agentSubject`, `agentBody`) and the words as they will go
@@ -53,7 +53,38 @@ lock (`lockOutboxItem`). A newer revision is refused
 channel and the failure codes are SQL `CHECK` constraints.
 
 Each list is a view: To review, Scheduled, With the agent, Sent (sent and
-sending), Skipped (`outboxViewOfStatus`).
+sending), Won’t send (`outboxViewOfStatus`). The button that puts a message there
+says **Don’t send**. The stored status, the `?view=` value and the MCP action
+keep `skipped` and `skip`.
+
+## On a phone
+
+A prepared message fills the phone: no cards, no borders and no tab bar
+(`isFullScreenTaskRoute`). A tablet keeps its list and navigation beside it.
+SwiftUI (`ClientsOutreachReader`) and Compose (`OutboxReader`) follow the same
+rules:
+
+- The top bar holds Back, **More** and a paper plane that sends at once.
+- To, Cc, From, Subject and the message are lines separated by hairlines. Cc
+  shows when it has an address or while the address rows are being edited, and
+  leaves again if it stays empty.
+- The message grows with its text and the page scrolls. The signature follows
+  directly under it and cannot be edited there.
+- Formatting and the paperclip appear above the keyboard while the message has
+  the focus.
+- Edits save themselves after a pause, on Back and before Send. A save that got
+  no answer goes out once more after two seconds, with the same idempotency key,
+  before the person is told. If that is lost too, the saved words are recognised
+  when the message is read again and are not reported as another person's edit.
+- **More** holds Schedule, Send back to agent, Track opens, the signature
+  choice, Undo my edits, Revision history, Why this message and Don’t send.
+- A notice appears only when something needs attention or the message can no
+  longer be edited. The list already says that a message waits for review.
+- Senders come from `/api/v1/comms/outbox/email-senders`, as on the web. That
+  list includes the reader's own private mailboxes, which
+  `/api/v1/comms/endpoints` leaves out. If the draft's From is an address the
+  reader cannot send from, Send offers their own addresses. Only a reader with
+  no address at all is told who can send it.
 
 ## Who may do what
 
@@ -83,7 +114,7 @@ same functions.
   senders and editable first-message email drafts in the selected team. `outbox_set_sender` saves
   the From address and an optional Markdown signature on up to 50 reviewed drafts. A stale revision
   rolls back the whole selection. Each message stays in To review until the owner sends it.
-- **Edit, Skip, Review again, Cancel schedule and Send back** need a responder
+- **Edit, Don’t send, Review again, Cancel schedule and Send back** need a responder
   or manager grant on the channel the item was prepared on, or being the person whose request it
   answers (`outboxAnswerableWhere`, checked under the item's lock by
   `lockOutboxItem`). Anyone else who reads it is refused
@@ -216,6 +247,28 @@ every minute) does two things:
 - queues a job, keyed per five-minute slot, for every scheduled item a minute
   past its time, which covers a lost job and a retry.
 
+## Paced Send All and seen state
+
+- **Send all** (`POST /api/v1/comms/outbox/send-all`, `packages/team-admin/src/outbox/send-all.ts`
+  and `pacing.ts`) queues every eligible `to_review` or `scheduled` item matching
+  the active Outbox filters. Items currently `with_agent`, stale follow-ups,
+  unsendable drafts, or items missing a subject or body are skipped. Eligible
+  items are grouped per sending endpoint and paced to avoid anti-spam lockouts:
+  - **Mailbox senders** (Gmail OAuth, Google Workspace, Microsoft 365, and
+    unrecognised SMTP relays) use human-like jittered spacing (45–95 s for the
+    first 19 messages per mailbox, widening to 90–160 s beyond 20).
+  - **Transactional relays** (Amazon SES, SendGrid, Postmark, Mailgun, Resend,
+    Brevo, SparkPost, SMTP2GO, Mandrill, Mailjet, ElasticEmail, SocketLabs,
+    ZeptoMail) send in micro-batches of 10 with 400–900 ms intra-batch jitter
+    and 4–8 s between batches.
+  - **SMS and Apple Messages** pace at 1.5–3.5 s per message.
+- **Per-user seen state** (`outbox_item_seens`, `packages/team-admin/src/outbox/seen.ts`,
+  `POST /api/v1/comms/outbox/items/:id/seen`) records `(itemId, userId, seenContentVersion)`.
+  It accepts `{}` or no body from a permitted origin for a signed-in reader in the selected team.
+  An item shows as `seen: true` when `seenContentVersion >= contentVersion`. A person's edits
+  advance both versions for that editor. An agent rewrite advances only `contentVersion`,
+  so the new revision stays unseen until the person opens it. Opening the editor never saves a revision.
+
 ## Sending back
 
 Send back… asks what should change, and offers the same note for the
@@ -283,16 +336,24 @@ conversation, a private agent's material, a document's — is released by
 (`assertOutboxSourcesShareable`, `requester-authority.ts`): the person whose
 own live turn the run serves is a member of the channel's team and can read
 every such source right now, read again at the write with their live
-entitlements. Who wrote a private conversation does not matter: a channel the
-person is in is theirs to read. Otherwise `clients_message_prepare` and
-`clients_message_revise` refuse, naming the kind of source: a run nobody is
-live in (a schedule, a trigger, a delegated child), a person who cannot read
-it, a person outside the team, or an entitlement check that could not answer.
+entitlements. A specialist or returning coordinator can also prepare or
+revise a draft for that person when the assignment leads back to their
+verified chat trigger. Within a job only the assigned specialist can use this
+proof, including when returning from a temporary worker. The proof belongs to
+the specialist, never the returning lead. Whether the person presses Accept,
+types an acceptance or reopens the job, the current approved revision must name
+the external destination `clients_outbox` and the specific operation
+(`clients_message_prepare` or `clients_message_revise`) in `allowedActions`.
+A private chat plan alone cannot release material into the team Outbox. New requests keep that person's `requestedByUserId`.
+This grants no right to send or schedule. A schedule, unattended trigger or
+assignment without that proof still requires team-readable sources.
+If the person cannot read a source, has left the team or cannot be verified,
+`clients_message_prepare` and `clients_message_revise` refuse.
 Nothing is prepared, and every release and refusal is audited as
 `disclosure.write_release`. The Personal Assistant's own conversation stays its
 owner's and needs no release.
 A run whose sources are all the team's prepares, live or not.
-`clients_batch_propose` is decided the same way
+`clients_batch_propose` still requires a live turn to release restricted sources
 ([outreach agent tools](outreach.md#agent-tools)).
 
 The Tools switches alone do not grant channel access. Save the shared agent's
@@ -354,13 +415,17 @@ authority. A read-only channel may hold prepared messages but cannot send them.
 | `POST items/:id/schedule` | send later, with the words on screen and `sendAt` |
 | `POST items/:id/{unschedule,skip,restore}` | the answers that send nothing |
 | `POST items/:id/send-back` | the note, and `everyWaiting` |
+| `POST items/:id/seen` | mark the item's current content version seen by the caller |
+| `POST send-all` | schedule all eligible `to_review` or `scheduled` items in paced batches |
 
 Browser changes come from a permitted origin
 (`requireMailMutationRequest`), with `expectedRevision`. Refusals are
 `OutboxError` codes (`OUTBOX_ERROR_CODES`). People are named at read time by
-the people directory (`personDisplays`), never stored. Realtime is not used:
-the lists, the menu and the card poll every 30 seconds, and every four
-seconds while an item is being sent. Every answer refreshes them all.
+the people directory (`personDisplays`), never stored. Mutations in the API
+and worker publish content-free `comms.outbox.updated` realtime events
+(`api/src/services/comms/outbox-realtime.ts`) so Web, iOS and Android update
+category counts and rows live without reloading the list; polling remains as
+a fallback.
 
 ## MCP
 
@@ -414,7 +479,16 @@ share eligible documents while sending.
   replies, in every team ([what the Inbox lists](clients-conversations.md#what-the-inbox-lists)).
 - **Page:** `/comms/outbox` and `/comms/outbox/:itemId` (`CommsOutboxPage`,
   surfaces in `clients-surfaces.ts`). The list sits beside the open message
-  as the Inbox lays out, and one of them at a time on a phone.
+  as the Inbox lays out, and one of them at a time on a phone. A top category
+  bar switches views with live counts, a top-right filter button opens the
+  secondary filters (`Mine`, `Requests`, `Email outcome`, `Lifecycle`) in a
+  sheet, and an animated double paperplane button appears on `To review` and
+  `Scheduled` to start paced Send all. Rows use a flat edge-to-edge layout
+  with uniform body type, scheduled-only timestamps, a right-hand vertical
+  stack of tiny indicators (orange rewrite refresh when `with_agent`, seen eye,
+  tracking line chart, `v<contentVersion>`) inside the chevron, and swipe-left
+  quick actions (`Don’t send` and `Send`). Returning from an item keeps the list in
+  place and updates or animates out only the changed row.
 - **Reading order:** the open message reads top to bottom as the reviewer
   decides. First the message, addressed (To, From, then the subject and body,
   editable while it waits; `OutboxMessageEditor`). Then **Why this message**
@@ -475,7 +549,13 @@ Before the first customer reply, use `sent.messageId` from `clients_outbox_read`
 use the latest eligible customer message on that stream. Preparation checks the account and recipient.
 Sending checks the anchor and conversation revision again.
 
-Start a plan with `clients_message_prepare`, a title and a stable `planningToken` for that run. Add later batches by the returned `requestId`. Reuse the batch's `idempotencyKey` only for identical input. An explicit `intentId` identifies one intended send in that request. Give a deliberate second send to the same address its own intent. Older calls retain their request and address replay fences.
+Start a plan with `clients_message_prepare`, a title and a stable `planningToken` for that run. Add later batches by the returned `requestId`. Reuse the batch's `idempotencyKey` only for identical input. An explicit `intentId` identifies one intended send in that request. Give a deliberate second send to the same address its own intent. A generated batch position never requests an additional send. Replaying an identical prepare returns the prior item IDs with zero additions and no new work receipts.
+
+For prospect lists set `firstContactOnly` on every new email batch, including scheduled and catch-up runs. This agent-only option compares normalized original primary addresses across requests by all writers on the same team channel. It includes skipped and previously sent items. A transaction lock serializes competing batches. Check prior correspondence, key accounts and other channels separately. Never infer contact eligibility from an empty Outbox lookup.
+
+The same team-wide unsubscribe and hard bounce checks apply to initial Outbox emails and follow-ups, including additional To and Cc recipients. Exclude suppressed addresses from new draft counts. A verified mailbox report that identifies a permanently invalid recipient adds that address to the team's suppression list. Older `failed_address` reports refer only to the reviewed primary address. These checks cannot detect bounces a provider never reported or that sync could not classify. Check the reviewed addresses before scheduling or sending and again at transport admission.
+
+A revision retry lists the previously applied item IDs under `replayed` and only new changes under `revised`. Only new changes produce work receipts.
 
 To replace an existing draft, pass its original request ID, `replacesItemId` and `expectedRevision`, or use `clients_message_revise` with those last two fields. Both require the preparing agent's authority on the selected sending channel. Cancel a schedule or reopen a skipped item through the review surface first. A sending or sent item retains its reviewed words.
 

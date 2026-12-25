@@ -22,20 +22,20 @@ final class NativeClientsTests: ClientsFixtureCase {
         XCTAssertTrue(element.exists && element.isHittable, app.debugDescription)
     }
 
-    private func open(_ row: String, expand: String? = nil) {
-        let dashboard = named("Dashboard", in: app)
-        if !dashboard.waitForExistence(timeout: 5) {
-            let tab = app.buttons["Clients"].firstMatch
-            if !tab.exists {
-                let more = app.buttons["More"].firstMatch
-                XCTAssertTrue(more.waitForExistence(timeout: 30), app.debugDescription)
-                more.tap()
-            }
-            XCTAssertTrue(tab.waitForExistence(timeout: 15), app.debugDescription)
-            tab.tap()
+    /// The Clients tab stands in the bar, or behind More. Pressed again, it goes back to its list.
+    private func showClients() {
+        for _ in 0..<2 where !clientsMenu.waitForExistence(timeout: 5) {
+            if let tab = tabButton("Clients") { tab.tap(); continue }
+            waitUntil(30) { [self] in tabButton("More") != nil }
+            tabButton("More")?.tap()
+            app.buttons["Clients"].firstMatch.waitAndTap()
         }
-        XCTAssertTrue(dashboard.waitForExistence(timeout: 30), app.debugDescription)
-        let root = clientsMenu.exists ? clientsMenu : app.webViews.firstMatch
+        XCTAssertTrue(clientsMenu.waitForExistence(timeout: 30), app.debugDescription)
+    }
+
+    private func open(_ row: String, expand: String? = nil) {
+        showClients()
+        let root = clientsMenu
         if let expand {
             let group = named(expand, in: root)
             reveal(group, in: root)
@@ -62,18 +62,11 @@ final class NativeClientsTests: ClientsFixtureCase {
         return element
     }
 
-    func testBeforeDashboard() {
-        open("Dashboard")
-        _ = content("Casey Morgan", in: app.webViews.firstMatch)
-        XCTAssertFalse(page.exists)
-        capture("clients-dashboard-before")
-    }
-
     func testDashboard() throws {
         open("Dashboard")
         _ = content("Casey Morgan", in: nativePage())
-        XCTAssertTrue(try fixture().grants.contains("/comms/dashboard"))
-        capture("clients-dashboard-after")
+        XCTAssertGreaterThanOrEqual(try fixture().dashboardQueueReads, 1)
+        capture("clients-dashboard")
     }
 
     func testDashboardQueueRetrySettles() throws {
@@ -86,7 +79,7 @@ final class NativeClientsTests: ClientsFixtureCase {
         try assertDashboardQueueSettles(at: initial + 2)
     }
 
-    func testRegularBuildReturnsFromClientsToWebChannels() throws {
+    func testReturnsFromChannelsToClients() throws {
         open("Dashboard")
         _ = content("Casey Morgan", in: nativePage())
         let first = try fixture().dashboardQueueReads
@@ -94,20 +87,10 @@ final class NativeClientsTests: ClientsFixtureCase {
         XCTAssertTrue(channels.waitForExistence(timeout: 10), app.debugDescription)
         channels.tap()
         XCTAssertTrue(page.waitForNonExistence(timeout: 15), app.debugDescription)
-        let web = app.webViews.firstMatch
-        XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: NSPredicate { _, _ in web.isHittable },
-            evaluatedWith: web)], timeout: 15), .completed, app.debugDescription)
-        XCTAssertFalse(try fixture().grants.contains("/channels-home"))
+        XCTAssertTrue(element("nessie.channels.home").waitForExistence(timeout: 15), app.debugDescription)
         open("Dashboard")
         _ = content("Casey Morgan", in: nativePage())
         try assertDashboardQueueSettles(at: first + 1)
-    }
-
-    func testBeforeInbox() {
-        open("All")
-        _ = content("Casey Morgan", in: app.webViews.firstMatch)
-        XCTAssertFalse(page.exists)
-        capture("clients-inbox-before")
     }
 
     func testInboxStateFilterKeepsUnsubmittedSearch() {
@@ -134,7 +117,7 @@ final class NativeClientsTests: ClientsFixtureCase {
         let state = try fixture()
         open("All")
         let row = content("Casey Morgan", in: nativePage())
-        capture("clients-inbox-after")
+        capture("clients-inbox")
         row.tap()
         // Bind the mutation to the exact running fixture visible in this app.
         _ = content("Fixture receipt " + state.marker, in: nativePage())
@@ -255,7 +238,7 @@ final class NativeClientsTests: ClientsFixtureCase {
     func testConnectedMailbox() throws {
         open("Alex work")
         XCTAssertTrue(mailRow("Launch checklist").waitForExistence(timeout: 15), app.debugDescription)
-        try assertMailGrant("/channels/inbox/mail/gmail/10000000-0000-4000-8000-000000000001")
+        try assertRead("/api/v1/comms/mail/accounts/gmail/10000000-0000-4000-8000-000000000001/threads")
     }
 
     func testMailboxFolderAttachmentAndReply() throws {
@@ -288,10 +271,9 @@ final class NativeClientsTests: ClientsFixtureCase {
         let state = try fixture()
         XCTAssertEqual(state.previews, 1)
         XCTAssertTrue(state.markedRead)
-        let base = "/channels/inbox/mail/mailbox/10000000-0000-4000-8000-000000000002"
-        XCTAssertTrue(state.grants.contains(base + "?folder=Studio%20reviews"))
-        XCTAssertTrue(state.grants.contains(base + "/threads/studio-proof?folder=Studio%20reviews"))
-        XCTAssertTrue(state.grants.contains { $0.hasPrefix(base + "/compose?") && $0.contains("reply=studio-message") })
+        let threads = "/api/v1/comms/mail/accounts/mailbox/10000000-0000-4000-8000-000000000002/threads"
+        try assertRead(threads, "folder=Studio reviews")
+        try assertRead(threads + "/studio-proof")
     }
 
     func testNewMailboxCompose() {
@@ -352,22 +334,20 @@ final class NativeClientsTests: ClientsFixtureCase {
         let field = page.textViews.firstMatch.exists ? page.textViews.firstMatch : page.textFields.firstMatch
         XCTAssertEqual(field.value as? String, "Check the proof.")
         field.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        // The edit saves itself after a pause, so the other person's change goes in just before it.
+        _ = try fixture("advance-outbox")
         field.typeText(" Follow up.")
         XCTAssertEqual(field.value as? String, "Check the proof. Follow up.")
-        _ = try fixture("advance-outbox")
-        let save = page.buttons["Save"].firstMatch
-        reveal(save, in: page)
-        save.tap()
         _ = content("The artwork changed.", in: nativePage())
         let reapply = page.buttons["Reapply my changes"].firstMatch
         reveal(reapply, in: page)
         reapply.tap()
         _ = content("Check the proof. Follow up.", in: nativePage())
-        reveal(save, in: page)
-        save.tap()
-        let saved = NSPredicate { _, _ in !save.exists }
-        XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: saved, evaluatedWith: app)], timeout: 10), .completed)
-        let state = try fixture()
+        var state = try fixture()
+        for _ in 0..<10 where state.outboxBody != "Check the proof. Follow up." {
+            Thread.sleep(forTimeInterval: 1)
+            state = try fixture()
+        }
         XCTAssertEqual(state.staleWrites, 1)
         XCTAssertEqual(state.outboxBody, "Check the proof. Follow up.")
     }

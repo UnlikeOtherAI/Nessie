@@ -18,7 +18,7 @@ export function PayLines({ entry, currency }: { entry: PayrollEntry; currency: P
   const group = (kind: PayrollLine['kind']) => {
     const lines = entry.lines.map((line, index) => ({ ...line, index })).filter(line => line.kind === kind)
     return lines.length ? <Section title={t(kind)}>
-      <DataTable expandable={false} label={t(kind)} rows={lines} rowKey={l => String(l.index)} columns={[
+      <DataTable stackBelowSm viewportClassName="finance-table" expandable={false} label={t(kind)} rows={lines} rowKey={l => String(l.index)} columns={[
         { key: 'item', header: t('item'), render: l => l.label },
         { key: 'amount', header: t('amount'), align: 'right', render: l => <Money amount={l.amount} currency={currency} /> },
         { key: 'source', header: t('source'), render: () => entry.sourceReference },

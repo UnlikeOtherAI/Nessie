@@ -15,22 +15,18 @@ import './country-picker.css'
 
 const pageSize = 6
 
-export const NumberCountryPicker = ({ countries, country, applicant, onChoose }: {
+type CountryProps = {
   countries: { country: string }[]; country: string; applicant?: SmsBusiness; onChoose: (country: string) => void
-}) => {
+}
+
+export const useNumberCountries = ({ countries, country, applicant }: CountryProps) => {
   const { t, i18n } = useTranslation('sms')
   const locale = i18n.resolvedLanguage
-  const id = useId()
-  const listId = id + '-list'
-  const anchor = useRef<HTMLDivElement>(null)
-  const input = useRef<HTMLInputElement>(null)
   const [all, setAll] = useState(false)
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState<string | null>(null)
   const [wanted, setWanted] = useState(pageSize)
   const [readCount, setReadCount] = useState(pageSize)
-  const [highlight, setHighlight] = useState('')
-  const [keyboard, setKeyboard] = useState(false)
   const term = countrySearchText(query ?? '', locale)
   const named = useMemo(() => countries.map(({ country: code }) => ({ code, name: smsCountryName(code, locale) })),
     [countries, locale])
@@ -55,6 +51,22 @@ export const NumberCountryPicker = ({ countries, country, applicant, onChoose }:
   useEffect(() => {
     if (fill) setReadCount((count) => count + Math.min(pageSize, wanted - rows.length))
   }, [fill, rows.length, wanted, readCount])
+  return {
+    t, locale, all, setAll, open, setOpen, query, setQuery, wanted, setWanted, readCount, setReadCount, term, named,
+    matches, candidates, summaries, rows, checking, more, fill, firstChoice,
+  }
+}
+
+export const NumberCountryPicker = (props: CountryProps) => {
+  const { country, onChoose } = props
+  const id = useId()
+  const listId = id + '-list'
+  const anchor = useRef<HTMLDivElement>(null)
+  const input = useRef<HTMLInputElement>(null)
+  const [highlight, setHighlight] = useState('')
+  const [keyboard, setKeyboard] = useState(false)
+  const { t, locale, all, setAll, open, setOpen, query, setQuery,
+    setWanted, setReadCount, summaries, rows, checking, more, fill } = useNumberCountries(props)
   const active = rows.find((row) => row.code === highlight) ?? rows[0]
   const activeId = active && listId + '-' + active.code
   useEffect(() => {

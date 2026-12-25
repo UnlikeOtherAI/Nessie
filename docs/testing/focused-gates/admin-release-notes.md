@@ -25,3 +25,14 @@ cache client with an isolated worker transport. Run `pnpm --filter @nessie/admin
 variables for current-version hiding, dismissal, restart, menu reopening, failed
 installation and retry at desktop and phone widths. `NATIVE_ADMIN_CACHE_BEFORE=1`
 captures the base menu. The release-version journey also checks menu reopening.
+
+Run `pnpm --filter @nessie/api exec tsx --test test/platform-announcements.test.ts`
+for the private reader's selected-team, actor, revocation and pagination checks.
+Run `node admin/e2e/release-audiences/run.mjs` for the member deep link,
+operator tab, paging and loss of access at phone and desktop widths.
+
+For iOS and Android install two successive builds preserving app data. Verify
+only system and matching-platform entries in the packaged JSON. Check first
+open, dismissal, relaunch, skipped builds, opt-out across an upgrade and
+re-enabling from News. Test private notes separately using a super-admin
+in UnlikeOtherAI, another team and a non-admin in UnlikeOtherAI.

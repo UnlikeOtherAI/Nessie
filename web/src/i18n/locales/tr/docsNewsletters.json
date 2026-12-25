@@ -20,7 +20,9 @@
     "items": [
       "Göndermek için, <strong>Yönetici</strong> › <strong>E-posta adresleri</strong> altında bağlanmış bir ekip posta kutusu. Yanıtlar oraya döner.",
       "A contact list içinde sizin selected ekip. gör <lists>Contacts ve CRM</lists>. Kontrol edin that siz ebilir read recipients ve send şuradan mailbox before siz schedule bir campaign.",
-      "<strong>Bülten</strong> › <strong>Ayarlar</strong> › <strong>Gönderim</strong> altında posta adresiniz. Her e-postanın altbilgisinde yazar."
+      "<strong>Bülten</strong> › <strong>Ayarlar</strong> › <strong>Gönderim</strong> altında posta adresiniz. Her e-postanın altbilgisinde yazar.",
+      "Gönderen adreslerini doğrudan bülten ayarlarından da yönetebilirsiniz.",
+      "Kullanılabilir gönderen yoksa taslaktan veya kayıt formundan bir posta kutusu bağlayın."
     ]
   },
   "designs": {
@@ -46,7 +48,7 @@
   "designPreview": {
     "title": "Renklerini ve yazı tiplerini seçin",
     "text": [
-      "Açık bir tasarım, e-postanın üstünde bir satırda yazı tipi çiftlerini, sağda ise renk şemalarını nokta sütunu olarak gösterir. Birine basarak e-postanın değiştiğini görün. <strong>Resimler</strong> sektörü değiştirir; geniş ekranda <strong>Masaüstü</strong> ve <strong>Telefon</strong> e-postayı her genişlikte gösterir. <strong>Tüm tasarımlar</strong> listeye geri döner."
+      "Açık bir tasarım, e-postanın üstünde bir satırda yazı tipi çiftlerini, sağda ise renk şemalarını nokta sütunu olarak gösterir. Birine basarak e-postanın değiştiğini görün. <strong>Resimler</strong> sektörü değiştirir; geniş ekranda <strong>Masaüstü</strong> ve <strong>Telefon</strong> e-postayı her genişlikte gösterir. <strong>Tüm tasarımlar</strong> listeye geri döner. iPhone, iPad ve Android uygulamalarında bunun yerine e-postanın üstündeki <strong>Renkler</strong> ve <strong>Yazı tipleri</strong> listelerinden seçin."
     ],
     "figure": {
       "alt": "Büyük açılmış bir bülten tasarımı; üstte dört yazı tipi çifti, sağ kenarında altı renk noktası ve Bu tasarımı kullan düğmesi.",
@@ -90,7 +92,12 @@
   "blocks": {
     "title": "Bloklar",
     "text": [
-      "Düzenleyicide altı grupta 31 blok bulunur. Birini e-postaya sürükleyin ya da seçili bloktan sonra eklemek için üzerine basın. Sözlerini ve ayarlarını değiştirmek için e-postada bir bloğu seçin."
+      "Düzenleyicide altı grupta 31 blok bulunur. Birini e-postaya sürükleyin ya da seçili bloktan sonra eklemek için üzerine basın. Sözlerini ve ayarlarını değiştirmek için e-postada bir bloğu seçin.",
+      "Metin bloğunda sözcükleri seçin ve araç çubuğundan biçimlendirin veya bağlantı ekleyin.",
+      "Telefonun tarayıcısında, e-postayı tam genişliğiyle görmek için masaüstü önizlemesinde yana kaydırın. iPhone, iPad ve Android uygulamalarında <strong>Masaüstü</strong>, genişliğin tamamını ekrana sığacak şekilde küçülterek gösterir.",
+      "iPhone, iPad ve Android uygulamalarında doğrudan e-postanın üzerinde düzenleme yaparsınız. Seçmek için bir bloğa dokunun; başlıklara, metne ve düğmelere bulundukları yerde yazın. Seçili bloğun üstündeki ya da altındaki artı işareti oraya yeni bir blok ekler. Bir bloğu taşımak için basılı tutup sürükleyin ya da ekranın altındaki çubuğu kullanın: <strong>Geri al</strong>, <strong>Yinele</strong>, <strong>Yukarı taşı</strong>, <strong>Aşağı taşı</strong> ve bloğun ayarları için <strong>Düzenle</strong>. Çubuğun menüsü bloğu çoğaltır ya da kaldırır, yanındaki karta, sütunlara ya da şeride taşır. <strong>Ana hat</strong> tüm blokları listeler; birine dokunduğunuzda ayarları açılır.",
+      "Taslağı başka biri düzenlediyse yeni sürümü yükleyin. Yalnızca kaydedilmemiş değişikliklerinizden vazgeçmek istiyorsanız onaylayın.",
+      "Ekibiniz henüz bir resim klasörü seçmediyse düzenleyiciden bülten ayarlarını açıp bir klasör seçin."
     ],
     "terms": [
       {
@@ -150,7 +157,9 @@
     "title": "Bir kampanyanın nasıl gittiğini görün",
     "text": [
       "Gönderilmiş bir kampanyayı açın. <strong>Genel bakış</strong>, kaç kişinin açtığını, tıkladığını, aboneliğini iptal ettiğini ve geri döndüğünü; her birini ortalamanıza karşı, ilk 24 saati, hangi bağlantıların tıklandığını ve insanların neden ayrıldığını gösterir. <strong>Alıcılar</strong>, her kişiyi ve ne yaptığını listeler; <strong>Göster</strong> ise örneğin açmayan herkesi görecek şekilde daraltır.",
-      "<strong>Yeniden gönder…</strong>, kampanyayı o zamandan beri listeye katılan kişilere ya da açmayanlara yeniden gönderir. <strong>Bülten</strong> › <strong>Performans</strong>, seçtiğiniz bir dönemde tüm kampanyalarınızı karşılaştırır."
+      "<strong>Yeniden gönder…</strong>, kampanyayı o zamandan beri listeye katılan kişilere ya da açmayanlara yeniden gönderir. <strong>Bülten</strong> › <strong>Performans</strong>, seçtiğiniz bir dönemde tüm kampanyalarınızı karşılaştırır.",
+      "Teslimat ayrıntılarını incelemek veya kişi kaydını açmak için alıcının satırını genişletin.",
+      "Planlanmış bir kampanyayı açıp alıcıları kontrol edin ve kendinize bir deneme e-postası gönderin. Takibi kimin yapacağını görmek için ilk rapordan yeniden gönderilen bir kampanyayı açın."
     ],
     "figure": {
       "alt": "Gönderilmiş bir kampanyanın raporu; açılan, tıklanan, abonelikten çıkılan ve geri dönen için kutucuklar ve ilk 24 saatin bir grafiği.",
@@ -172,7 +181,8 @@
       "<strong>Sitenize ekleyin</strong> altında <strong>Kodu kopyala</strong>’ya basın ve web sitenize yapıştırın ya da Nessie’nin barındırdığı <strong>Forma bağlantı</strong>’yı paylaşın."
     ],
     "after": [
-      "Her kayıt, sayılmadan önce e-posta ile onaylanır; bu nedenle kimse, bir başkasının adresini yazmasıyla eklenemez. <strong>Kayıtlar</strong> sekmesi her birini gösterir, geçici ya da şüpheli olanları işaretler ve onayı yeniden gönderebilir."
+      "Her kayıt, sayılmadan önce e-posta ile onaylanır; bu nedenle kimse, bir başkasının adresini yazmasıyla eklenemez. <strong>Kayıtlar</strong> sekmesi her birini gösterir, geçici ya da şüpheli olanları işaretler ve onayı yeniden gönderebilir.",
+      "Neden engellendiğini görmek için engellenen kaydı genişletin."
     ]
   },
   "subscriberAlerts": {

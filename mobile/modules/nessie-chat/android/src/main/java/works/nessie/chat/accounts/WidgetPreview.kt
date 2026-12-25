@@ -1,7 +1,14 @@
 package works.nessie.chat
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -20,6 +27,7 @@ internal fun WidgetPreview(session: PageSession, appearance: JSONObject, intake:
     fun label(key: String) = clientsAccountsCopy(session, key)
     var state by remember { mutableStateOf("closed") }
     var language by remember { mutableStateOf("en-GB") }
+    val words = accountsWidgetWords(session, language)
     fun word(key: String, fallback: String = appearance.text(key)) =
         widgetPreviewWord(appearance.obj("localization"), language, key, fallback)
     NessieSegmentedControl(label("web.preview.title"), state, { state = it },
@@ -36,7 +44,7 @@ internal fun WidgetPreview(session: PageSession, appearance: JSONObject, intake:
             NessiePageHeader(word("title"), subtitle = word("welcome"))
             if (state == "form") {
                 for (field in listOf("name", "email")) if (intake.text(field) != "off") key(field) {
-                    val title = word(field, label("web.intake.$field"))
+                    val title = word(field, words(field))
                     var sample by remember { mutableStateOf("") }
                     NessieFormField(title, isRequired = intake.text(field) == "required") {
                         NessieTextField(sample, { sample = it }, title)
@@ -50,27 +58,37 @@ internal fun WidgetPreview(session: PageSession, appearance: JSONObject, intake:
                 }
             } else {
                 var sample by remember { mutableStateOf("") }
-                NessieTextField(sample, { sample = it }, word("placeholder", label("widgetWords.placeholder")))
+                NessieTextField(sample, { sample = it }, word("placeholder", words("placeholder")))
             }
         }
         val left = appearance.text("position") == "bottom-left"
         Box(Modifier.fillMaxWidth(), contentAlignment = if (left) Alignment.CenterStart else Alignment.CenterEnd) {
             val mark = appearance.obj("icon")
             val emoji = mark.text("emoji").takeIf { mark.text("kind") == "emoji" }.orEmpty()
-            val icon = when (mark.text("name")) {
-                "message" -> NessieIconName.Mail
-                "help" -> NessieIconName.CircleHelp
-                "sparkle" -> NessieIconName.Sparkles
-                "wave" -> NessieIconName.Hand
-                else -> NessieIconName.Message
-            }
+            val icon = accountsWidgetMark(mark.text("name"))
             val title = word("label").ifBlank { word("title") }
             val toggle = { state = if (state == "closed") "form" else "closed" }
             val pill = appearance.text("shape") == "pill"
-            if (pill || emoji.isNotBlank()) {
-                val text = listOf(emoji, if (pill) title else "").filter(String::isNotBlank).joinToString(" ")
-                NessieButton(text, toggle, icon = icon.takeIf { emoji.isBlank() }, variant = NessieButtonVariant.Primary)
-            } else NessieIconButton(icon, title, toggle, variant = NessieIconButtonVariant.Filled)
+            val ink = accountsWidgetInk(appearance.text("accent"))
+            NessiePressable(
+                toggle,
+                Modifier.background(LocalNessiePalette.current.accent, CircleShape)
+                    .sizeIn(minWidth = NessieSize.touchTarget, minHeight = NessieSize.touchTarget)
+                    .padding(horizontal = NessieSpace.s12),
+                feedback = NessieFeedback.Fade,
+                label = title,
+                contentAlignment = Alignment.Center,
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    val style = NessieTextRole.Body.style.copy(color = ink)
+                    if (emoji.isNotBlank()) Text(emoji, style = style)
+                    else NessieBrandMark(icon, size = NessieIconSize.Lg, tint = ink)
+                    if (pill) Text(title, style = style)
+                }
+            }
         }
     }
 }

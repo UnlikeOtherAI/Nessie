@@ -71,19 +71,16 @@ export type QueueSubscription = {
  *   past which it dead-letters instead of waiting again. A producer derives it
  *   from a database-clock reading wherever it has one.
  *
- * The provider currently maps each kind onto the legacy `nack(claim, reason,
- * { retryAfterMs })` behaviour unchanged: `defer` is a delayed retry that adds
- * an attempt slot (its deadline is not enforced yet), and `failure` and
- * `release` are an immediate retry that spends one. The queue tranche gives
- * `release` and `defer` their own semantics; `attempt` stays the monotonic
- * claim fence throughout.
+ * A release restores a slot immediately. A delayed retry restores it when
+ * scheduled (the deferral deadline is not enforced yet). Neither decrements
+ * `attempt`, which identifies the holder of the claim.
  */
 export type QueueNackDisposition =
   | { kind: 'failure'; reason: string }
   | { kind: 'release'; reason: string }
   | { kind: 'defer'; reason: string; retryAfterMs: number; expiresAt: Date }
 
-/** The legacy positional nack arguments a disposition stands for today. */
+/** Project the reason and delay. Only the typed disposition can request a release. */
 export const legacyNackArguments = (
   disposition: QueueNackDisposition,
 ): { reason: string; options: { retryAfterMs?: number } } =>
@@ -125,6 +122,8 @@ export const LOCK_EXPIRED_AT_MAX_ATTEMPTS_REASON = 'lock_expired_at_max_attempts
 // a lost lock or an exhausted deadline. A handler that wants to tell "wind down
 // and hand the work back" apart from "you no longer hold this row" reads it.
 export const DRAIN_STARTED_REASON = 'worker_drain_started'
+/** A worker that has handed back ownership after a drain can release its claim. */
+export const WORKER_DRAIN_NACK_REASON = 'worker_drain'
 
 /** What a `QueueRetryAfterError` producer says about its wait, beside the delay. */
 export type QueueRetryAfterOptions = ErrorOptions & {

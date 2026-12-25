@@ -55,7 +55,7 @@
     "after": [
       "Pagina arată <strong>Live pe …</strong> după ce balonul se încarcă pe site-ul dvs. Mesajele ajung în căsuța de intrare Clienți.",
       "În <strong>Show on</strong>, selectează telefon, tabletă și/sau computer. Inițial sunt selectate toate trei; debifează-le pe toate pentru a ascunde chatul peste tot. Contează lățimea browserului: telefon sub 768 px, tabletă 768–1023 px, computer de la 1024 px. Previzualizarea designului rămâne vizibilă.",
-      "Pe iPhone, atingeți <strong>Save</strong> după ce editați textul. În aplicația web modificările se salvează automat. Pentru a schimba chatul mai târziu, deschideți-l din <strong>Canale</strong> sau apăsați <strong>Setările canalului</strong> în inbox, când afișează doar acest chat.",
+      "Pentru a schimba chatul mai târziu, deschideți-l din <strong>Canale</strong> sau apăsați <strong>Setările canalului</strong> în inbox, când afișează doar acest chat.",
       "Pentru a scoate balonul de pe site-ul dvs., dezactivați <strong>Afișare pe site-ul dvs.</strong> din <strong>Puneți-l pe site-ul dvs.</strong>. Dispare în câteva minute, iar conversațiile rămân în căsuța de intrare.",
       "Cât timp niciun agent nu răspunde vizitatorilor, starea paginii spune <strong>Niciun agent nu răspunde încă vizitatorilor</strong>, iar echipa dvs. răspunde la fiecare chat din Căsuța de intrare."
     ],
@@ -132,7 +132,7 @@
       "Dacă Nessie spune <strong>Finalizare configurare</strong>, apăsați <strong>Reîncercați</strong>. Răspunsurile rămân dezactivate până când Meta confirmă numărul.",
       "Autentificarea în Meta durează 15 minute. După aceea, autentificați-vă din nou în Meta.",
       "Puteți răspunde în 24 de ore de la ultimul mesaj al clientului, în text de până la 4.096 de caractere. După aceea, ciorna rămâne în caseta de răspuns, dar <strong>Trimiteți</strong> este dezactivat până când clientul scrie din nou.",
-      "Fotografiile, mesajele vocale, videoclipurile și fișierele trimise de clienți sunt păstrate împreună cu mesajul. Răspunsurile sunt doar text.",
+      "Fotografiile, mesajele vocale, videoclipurile și fișierele trimise de clienți sunt păstrate împreună cu mesajul. Mesajele vocale și videoclipurile se redau acolo, iar în aplicațiile pentru telefon puteți schimba viteza. Răspunsurile sunt doar text.",
       "Nessie nu trimite niciodată un răspuns de două ori. Dacă WhatsApp nu confirmă că răspunsul a ajuns, mesajul arată <strong>Livrare neconfirmată</strong>.",
       "Agenții lucrează doar pe un număr WhatsApp conectat ca <strong>Echipă</strong>."
     ]
@@ -178,7 +178,7 @@
     "steps": [
       "Deschideți pagina canalului și găsiți agentul sub <strong>Agenți</strong>. Pe un chat de site web, este la pasul <strong>Cine răspunde</strong>.",
       "Dați-i <strong>Ciorne pentru aprobare</strong> sau <strong>Răspunde automat</strong>, ori <strong>Ciornă</strong> la e-mail. Caseta apare sub rol.",
-      "Pe iPhone, atingeți <strong>Save</strong> după ce editați textul. În aplicația web modificările se salvează automat."
+      "În aplicațiile pentru telefon, atingeți <strong>Save</strong> după ce editați textul. În aplicația web modificările se salvează automat."
     ],
     "after": [
       "Agentul le primește de fiecare dată când sosește un mesaj de la un client pe acest canal, separate de ce a scris clientul. Nu le primește nicăieri altundeva.",

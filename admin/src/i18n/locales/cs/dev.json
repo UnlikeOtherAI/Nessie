@@ -521,7 +521,9 @@
     "needsYou": "Čeká na vás",
     "tickets": "Tikety v práci",
     "ticket": "{{title}}, {{status}}",
-    "deepTest": "DeepTest"
+    "deepTest": "DeepTest",
+    "t3Sessions": "Relace T3",
+    "t3Off": "Relace T3 jsou vypnuté. Zapněte je u počítače, abyste je zde viděli."
   },
   "work": {
     "title": "Práce",
@@ -547,6 +549,7 @@
       "open": "Právě teď se nevyvíjí žádný tiket. Přiřaďte tiket agentovi, nebo ho přesuňte do sloupce, ze kterého agenti tikety přebírají, a objeví se tady.",
       "done": "Zatím nebyl dokončen vývoj žádného tiketu."
     },
+    "t3Sessions": "Vaše relace T3 Code na každém počítači, který je zobrazuje. Poslední seznam zůstane zde, dokud je počítač offline.",
     "allSessions": {
       "title": "Všechny programovací relace",
       "description": "Všechny programovací relace na počítačích, ke kterým máte přístup, včetně těch spuštěných bez tiketu."
@@ -666,6 +669,26 @@
     "sessions": {
       "title": "Kdo na něm pracuje",
       "description": "Každý řádek je jedna programovací relace: agent, který na stroji píše nebo kontroluje kód. Otevřete ji a přečtěte si, co udělala."
+    },
+    "usage": {
+      "title": "Spotřebované tokeny",
+      "description": "Kolik toho každý model přečetl a napsal v relacích T3 Code pro tento tiket. Vstup z mezipaměti obvykle stojí mnohem méně.",
+      "none": "Zatím žádné údaje. Posílá je aktuální Nessie Computer na stroji, kde běží T3 Code.",
+      "input": "Vstup",
+      "cached": "Z mezipaměti",
+      "output": "Výstup",
+      "notReported": "Neuvedeno",
+      "unknownModel": "Neznámý model",
+      "atLeast": "nejméně {{amount}}",
+      "runs": "Běhy: {{amount}}",
+      "failed": "Neúspěšné: {{amount}}",
+      "restarts": "Restarty: {{amount}}",
+      "missing": "Nezapočítané starší běhy: {{amount}}. Když se na ně Nessie poprvé zeptala, T3 Code už je neuváděl.",
+      "line": {
+        "input": "Vstup: {{amount}}",
+        "cached": "Z mezipaměti: {{amount}}",
+        "output": "Výstup: {{amount}}"
+      }
     },
     "events": {
       "title": "Co se stalo",

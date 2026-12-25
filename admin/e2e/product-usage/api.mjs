@@ -18,7 +18,7 @@ export const installApi = async (context) => {
       memberCount: 1, externallyManaged: true, createdAt: stamp,
       callProviderAvailability: { google_meet: false, jitsi: false, microsoft_teams: false } }])
     if (path === '/api/v1/comms/voice/telephone/profile') return respond({ phone: null, canVerify: false })
-    if (path === '/api/v1/comms/voice/telephone/calls') return respond({ calls: [], nextCursor: null })
+    if (path === '/api/v1/comms/voice/telephone/calls') return route.fulfill({ json: { calls: [] } })
     if (path === '/api/v1/comms/email-signature') return respond({ template: { bodyMarkdown: '', design: null, applyToAll: true, updatedAt: null }, fields: [], canManage: false, coverage: { addresses: 0, signing: 0 } })
     if (path.startsWith('/api/v1/comms/email-signature/values/')) return respond({ userId: id, values: {} })
     if (path === '/api/auth/me') return respond({ user: { id, displayName: 'Alex Example', email: 'alex@example.test', preferences: {}, roleIds: [], superAdmin: false },

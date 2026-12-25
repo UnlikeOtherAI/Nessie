@@ -51,7 +51,7 @@
   "teamFinance": {
     "title": "Práce s financemi týmu",
     "text": [
-      "Vyberte svůj tým a v hlavní navigaci otevřete <strong>Finance</strong>. Každý tým má vlastní záznamy. Vaše přístupová práva v daném týmu určují, co můžete zobrazit a měnit.",
+      "Vyberte svůj tým a v hlavní navigaci otevřete <strong>Finance</strong>. Každý tým má vlastní záznamy. Vaše přístupová práva v daném týmu určují, co můžete zobrazit a měnit. Na telefonu otevřete Finance z lišty karet nebo ze sekce Klienti. Pokud chcete přepnout na jinou firmu, zvolte Přehled.",
       "V nastavení financí otevřete Přístup. Oprávněný správce týmu může přiřadit členovi týmu roli čtenáře peněžního deníku nebo účetního.",
       "Vedle názvu seznamu otevřete filtry a zadejte hledaný výraz nebo zužte výběr. Číslo na ikoně udává počet aktivních filtrů.",
       "Klepnutím nebo kliknutím na pole s datem otevřete kalendář. Vyberte konkrétní den, nebo celý měsíc, pokud pole vyžaduje měsíc.",
@@ -84,6 +84,7 @@
     "title": "Kontrola účtů a oprava transakcí",
     "steps": [
       "Otevřete <strong>Finance</strong> › <strong>Účty</strong> a zvolte <strong>Přidat účet</strong>. Zadejte jeho název, měnu, datum zahájení a počáteční zůstatek. Pro nové zápisy používejte aktivní účet.",
+      "V telefonu otevřete Filtry a změňte období nebo vymažte hledaný výraz. Firmu můžete přepnout v části Podnikatelské subjekty na přehledu financí.",
       "Otevřete účet a zkontrolujte jeho transakce. Nastavte <strong>Do</strong> a zobrazí se zůstatek k tomuto datu zaúčtování. Zvolte <strong>Spravovat účet</strong>, kde účet můžete přejmenovat, archivovat nebo znovu aktivovat. Před archivací ukončete zbývající plány opakovaných zápisů. Účet si zachovává historii i zůstatek.",
       "Z účtu nebo ze sekce <strong>Transakce</strong> otevřete zápis, který chcete opravit. Nejprve zrušte případné spárování s výpisem a u převodu zkontrolujte oba účty. Zvolte <strong>Stornovat pohyb</strong> nebo <strong>Stornovat převod</strong>, zadejte datum a důvod. Storno převodu vyrovnává oba zápisy. Pokud transakce pochází z dokladu, opravte ji otevřením tohoto dokladu.",
       "Požadavky připojených programů zkontrolujte v části <strong>Schvalování peněžních záznamů</strong>.",
@@ -102,7 +103,7 @@
     "title": "Založení a zaúčtování výdajového dokladu",
     "steps": [
       "Účtenky můžete filtrovat podle stavu. V transakcích vyberte období a potvrďte je, aby se seznam aktualizoval.",
-      "Ve Financích otevřete Moje výplaty a výdaje, přidejte účtenku, uveďte, kdo platil, a odešlete ji do účtárny. Zde uvidíte její stav. Účetní ji v části Účtenky ke kontrole přijme nebo vrátí s důvodem. Pro stažení vystavené výplatní pásky otevřete Výplatní pásky a potvrďte svou totožnost. V přehledu účtenek uvidíte počet zaměstnaneckých účtenek čekajících na kontrolu. Po přijetí můžete účtenku otevřít v pokladní knize. Po opětovném odeslání vrácené účtenky můžete vy i účetní v detailu účtenky otevřít <strong>Předchozí podání</strong> a zobrazit původní údaje a důvod vrácení. Původní soubor zůstává přiložený.",
+      "Ve Financích otevřete Moje výplaty a výdaje, přidejte účtenku, uveďte, kdo platil, a odešlete ji do účtárny. Zde uvidíte její stav. Účetní ji v části Účtenky ke kontrole přijme nebo vrátí s důvodem. Pro stažení vystavené výplatní pásky otevřete Výplatní pásky a potvrďte svou totožnost. V přehledu účtenek uvidíte počet zaměstnaneckých účtenek čekajících na kontrolu. Po přijetí můžete účtenku otevřít v pokladní knize. Po opětovném odeslání vrácené účtenky můžete vy i účetní v detailu účtenky otevřít <strong>Předchozí podání</strong> a zobrazit původní údaje a důvod vrácení. Původní soubor zůstává přiložený. Pokud si v aplikaci pro iOS nebo Android nejste jistí, zda se účtenka odeslala, zkontrolujte před dalším odesláním její stav.",
       "Otevřete <strong>Finance</strong> › <strong>Účtenky</strong>. Je-li to potřeba, přidejte dodavatele, poté zvolte <strong>Přidat doklad</strong> a připojte originál ve formátu XML, PDF, JPEG nebo PNG, nejvýše 10 MiB. Zadejte částku a měnu uvedenou na dokladu. O návrh můžete požádat i při přidávání účtenky. Účtenku můžete také vyfotit telefonem. Před uložením v náhledu zkontrolujte, zda jsou datum a celková částka čitelné. Zvolte Načíst údaje z účtenky. Zkontrolujte obchodníka, datum, měnu, celkovou částku a uvedenou DPH. Před uložením údaje opravte nebo doplňte ručně.",
       "Otevřete uložený doklad a zvolte <strong>Zaúčtovat výdaj</strong>. Vyberte aktivní účet v měně dokladu a zadejte skutečné datum platby. Originál si z dokladu můžete stáhnout.",
       "Zaúčtovaný doklad opravíte tak, že nejprve zrušíte případné spárování s výpisem u jeho transakce. Otevřete doklad, zvolte <strong>Stornovat doklad</strong> a uveďte důvod a datum opravy. Původní záznam i oprava zůstanou v sekci <strong>Historie dokladu</strong>.",
@@ -214,7 +215,7 @@
       "Ve Financích otevřete vystavený dobropis. Dostupnou částku přiřaďte k faktuře nebo zaevidujte už provedenou vratku."
     ],
     "after": [
-      "V <strong>Admin › Nastavení financí › Obchodní subjekty</strong> zvolte u libovolné firmy <strong>Nastavení fakturace</strong> (nebo přepněte firmu přímo v <strong>Výstavce a číslování</strong>). Každá společnost v týmu má vlastní adresy, zákonné údaje, pravidla pro rok 2026 pro všech 27 zemí EU a Spojené království, logo PNG nebo JPEG, šablonu, doplňkovou barvu, bankovní spojení, číselné řady, koncepty i vystavené faktury. V kartě <strong>Vzhled a logo</strong> zvolte <strong>Stáhnout ukázkové PDF</strong> a zkontrolujte rozvržení před uložením.",
+      "V <strong>Admin › Nastavení financí › Obchodní subjekty</strong> zvolte u libovolné firmy <strong>Nastavení fakturace</strong> (nebo přepněte firmu přímo v <strong>Výstavce a číslování</strong>). Každá společnost v týmu má vlastní adresy, zákonné údaje, pravidla pro rok 2026 pro všech 27 zemí EU a Spojené království, logo PNG nebo JPEG, šablonu, doplňkovou barvu, bankovní spojení, číselné řady, koncepty i vystavené faktury. V kartě <strong>Vzhled a logo</strong> zvolte <strong>Stáhnout ukázkové PDF</strong> a zkontrolujte rozvržení před uložením. Připojený program může také číst, ukládat a mazat koncepty v kterékoli z těchto firem, pokud firmu uvede.",
       "Chcete-li odeslat neměnné PDF z přípravy očíslovaného dokladu, zvolte v den vystavení (podle UTC) <strong>Odeslat PDF e-mailem</strong>. Vyberte poštovní schránku Mail sdílenou s týmem a zkontrolujte uloženého příjemce, PDF i zprávu. Zvolte <strong>Zkontrolovat e-mail</strong> a poté <strong>Odeslat e-mail</strong>. Pokud není výsledek jasný, zvolte <strong>Zkontrolovat stav odeslání</strong>. Jakmile poštovní server přijme zprávu, Nessie uloží doklad o odeslání. Vraťte se k připravenému dokladu a potvrďte vystavení."
     ]
   },
@@ -246,9 +247,10 @@
   "where": {
     "title": "Kde to najdete",
     "items": [
-      "Na počítači otevřete sekci <strong>Klienti</strong>. Zobrazí se <strong>Přehled</strong>. Na iPhonu klepněte na <strong>Klienti</strong> na liště karet nebo v nabídce <strong>Více</strong> a pak vyberte stránku. Pokud na Androidu chybí potvrzení o odeslání odpovědi, otevřete konverzaci znovu a před dalším odesláním ověřte doručení.",
-      "Na Androidu Nessie automaticky obnoví vaše přihlášení. Pokud se objeví možnost opakovat pokus, klepnutím na ni stránku načtete znovu. Pokud se vytvoření schůzky nepotvrdí, před dalším odesláním pozvánek zkontrolujte kalendář.",
-      "Otevřete <strong>Kalendáře</strong> přímo nad sekcí <strong>K odeslání</strong>. Sekce je ve výchozím stavu sbalená a na tomto zařízení si pamatuje vaši volbu. Na Androidu se název vybraného kalendáře nebo účtu zobrazí nad tlačítkem pro zobrazení všech kalendářů.",
+      "Na počítači otevřete sekci <strong>Klienti</strong>. Zobrazí se <strong>Přehled</strong>. V aplikacích pro telefony klepněte na <strong>Klienti</strong> v dolní liště nebo v nabídce <strong>Více</strong> a potom vyberte stránku z nabídky.",
+      "Pokud se vytvoření schůzky nepotvrdí, před dalším odesláním pozvánek zkontrolujte kalendář.",
+      "Otevřete <strong>Kalendáře</strong> přímo nad sekcí <strong>K odeslání</strong>. Sekce je ve výchozím stavu sbalená a na tomto zařízení si pamatuje vaši volbu. Sdílený kalendář zobrazí účastníky.",
+      "V aplikacích pro telefon klepněte v nabídce klientů na tři tečky vedle schránky a otevřete její nastavení. Pod kalendářem je seznam, který vysvětluje, co která barva znamená.",
       "Menu Klientů má <strong>Doručené</strong> s <strong>Vše</strong>, <strong>Moje</strong> a <strong>Nepřiřazené</strong>, pak jeden řádek na kanál pod <strong>Účty</strong> a jeden na fázi v sekci <strong>Životní cyklus</strong>. Vaše osobní kanály jsou označené <strong>Jen vy</strong> a znaménko + vedle <strong>Doručené</strong> otevře <strong>Přidat kanál</strong>.",
       "<strong>Úkoly</strong> nahoře v menu vypisují navazující kroky, které má tým udělat.",
       "Nastavení pro celý tým je pod <strong>Admin</strong> › <strong>Klienti</strong>: <strong>Kanály</strong>, <strong>Uložené odpovědi</strong> a <strong>Jazyky a překlady</strong>."
@@ -259,13 +261,12 @@
     "text": [
       "V části Životní cyklus ve složce K odeslání vyberte „Ještě neodesláno“. Uvidíte zprávy čekající na kontrolu, naplánované zprávy i zprávy vrácené agentovi.",
       "V Klientech otevřete Životní cyklus v odchozích nebo příchozích zprávách. Zobrazí se jen fáze se zprávami. Po potvrzení prvního odeslání zůstane zpráva mezi odchozími ve fázi studeného kontaktu. Odpověď zákazníka přesune celé vlákno mezi příchozí. Tam můžete připravit další zprávu ke kontrole ve stávající fázi.",
-      "Starší verze najdete v historii pod konceptem i pod odeslanou zprávou. Pokud agent zprávu přepsal, najdete zde také poslední poznámku s požadovanými úpravami. Správci týmu upravují fáze a jejich popisy v Administraci › Klienti › Záznamy zákazníků › Obchodní cyklus. Podle těchto pokynů Jev zařazuje jednotlivé vztahy."
+      "Starší verze najdete v historii pod konceptem i pod odeslanou zprávou. Pokud agent zprávu přepsal, najdete zde také poslední poznámku s požadovanými úpravami. Správci týmu upravují fáze a jejich popisy v Administraci › Klienti › Záznamy zákazníků › Obchodní cyklus. Podle těchto pokynů Jev zařazuje jednotlivé vztahy. Chcete-li fázi opravit sami, otevřete z konverzace údaje o zákazníkovi a v části Fáze obchodního vztahu vyberte jinou."
     ]
   },
   "before": {
     "title": "Než začnete",
     "items": [
-      "Když Klienty poprvé otevřete, nabídnou <strong>Vyzkoušet Klienty zdarma na měsíc</strong>. Dokud nezvolíte tarif, nic se neúčtuje.",
       "Konverzace přicházejí, jakmile je kanál připojen. Kanál může připojit kdokoli v týmu, pro sebe nebo pro tým; viz <channels>Zákaznické kanály</channels>."
     ]
   },
@@ -288,7 +289,8 @@
     ],
     "after": [
       "Zprávu, která nevyžaduje odpověď, například poděkování, lze v její nabídce označit <strong>Odpověď není potřeba</strong>, takže konverzace přestane být počítána jako čekající.",
-      "První zpráva odeslaná ze sekce <strong>K odeslání</strong> čeká v sekci <strong>K odeslání</strong> › <strong>Odeslané</strong>; jakmile zákazník odpoví, konverzace se objeví ve <strong>Schránce</strong>."
+      "První zpráva odeslaná ze sekce <strong>K odeslání</strong> čeká v sekci <strong>K odeslání</strong> › <strong>Odeslané</strong>; jakmile zákazník odpoví, konverzace se objeví ve <strong>Schránce</strong>.",
+      "Pokud spravujete konverzaci a přílohu se nepodařilo načíst, zkuste to znovu z nabídky zprávy."
     ],
     "figure": {
       "alt": "Konverzace na Facebooku ve schránce Klientů po Převzít, s tlačítkem Obnovit automatické odpovědi nad zprávami a polem pro odpověď pod nimi.",
@@ -346,14 +348,14 @@
     "title": "Napsat e-mail",
     "text": [
       "Použijte <strong>Vložit</strong> v <strong>Klienti</strong> › <strong>Nový e-mail</strong>, u konceptu e-mailu v <strong>K odeslání</strong>, u e-mailu otevřeného přes <strong>Navrhnout s AI</strong>, nebo při psaní v <strong>Doručená pošta</strong> z připojené schránky.",
-      "V poště na Androidu otevřete filtry vyhledávání a vyhledejte zprávy podle odesílatele, příjemce, předmětu nebo data. Můžete zadat celý předmět včetně mezer.",
+      "V aplikacích pro telefony otevřete v Poště filtry vyhledávání a najděte zprávy podle odesílatele, příjemce, předmětu nebo data. Můžete zadat celý předmět včetně mezer.",
       "Přejetím po e-mailu v seznamu ho můžete označit jako přečtený nebo nepřečtený, archivovat ho nebo zobrazit další akce.",
-      "Na Androidu můžete vybrat vlákna na několika stránkách a provést s nimi jednu akci. Pokud nemáte přístup ke schránce, otevřete její nastavení přímo v poště. Pokud se akce podaří jen částečně, zopakujte ji jen u vláken, která zůstala vybraná.",
-      "Na Androidu vyberte ve formátovaném e-mailu text a klepněte na tlačítko formátování. Klepnutím na přílohu zobrazíte náhled PDF, obrázku nebo textu dokumentu Office. Na tabletu s širokou obrazovkou se zpráva otevře vedle seznamu.",
+      "V aplikacích pro telefony můžete vybrat několik vláken a zvolit pro všechna jednu akci. Pokud nemáte přístup ke schránce, otevřete její nastavení přímo v poště. Pokud se akce podaří jen částečně, zopakujte ji jen u vláken, která zůstala vybraná. Před opětovným otevřením konceptu pošta ověří zdroj. Pokud se to nepodaří, klepněte na Zkusit znovu.",
+      "Klepnutím na přílohu zobrazíte náhled PDF, obrázku nebo textu dokumentu Office. Na tabletu s širokou obrazovkou se zpráva otevře vedle seznamu.",
       "V e-mailovém vlákně otevřete nabídku Další. Můžete sdílet odkaz v kanálu, zeptat se agenta nebo vytvořit tiket v projektu. Vhodnou přílohu můžete poslat do Financí. Ověřte si, kdo uvidí obsah, který kopírujete ze soukromé schránky."
     ],
     "steps": [
-      "Napište zprávu. Panel nástrojů přidá tučné písmo, kurzívu, nadpisy, seznamy, citace a odkazy.",
+      "Napište zprávu. Panel nástrojů přidá tučné písmo, kurzívu, nadpisy, seznamy, citace a odkazy. V aplikacích pro telefony klepněte na <strong>Prostý text</strong> a e-mail se odešle bez formátování, přesně tak, jak jste ho napsali.",
       "Pro obrázek zvolte <strong>Vložit</strong> › <strong>Obrázek</strong>, pak <strong>Tento počítač</strong> nebo <strong>Dokumenty</strong>. Vybráním vloženého obrázku použijete <strong>Přidat odkaz</strong> nebo <strong>Popsat obrázek</strong>.",
       "Pro video zvolte <strong>Vložit</strong> › <strong>Video</strong>, pak <strong>Vložit odkaz</strong> nebo <strong>Dokumenty</strong>. Pokud Nessie nedokáže získat náhled, zvolte obrázek. Příjemce stiskne tlačítko přehrávání na obrázku, aby video otevřel.",
       "Pro dokument zvolte <strong>Vložit</strong> › <strong>Dokument</strong> a vyberte jej v <strong>Dokumenty</strong>. E-mail ukáže kartu, kterou příjemce může otevřít.",
@@ -364,7 +366,12 @@
       "Vlastník nebo správce organizace nastaví patičku v <strong>Správa</strong> › <strong>E-mailové adresy</strong> › <strong>E-mailové podpisy</strong>. Začněte z návrhu nebo použijte <strong>Změnit návrh</strong>, pak zvolte rozložení, logo, barvu zvýraznění, oddělovač, banner s odkazem a drobný text. V údajích podpisu vyberte obrázek a použijte <strong>Přidat odkaz</strong> nebo <strong>Popsat obrázek</strong>. Zapněte <strong>Používat u všech e-mailových adres</strong>, aby se stal výchozím firemním podpisem. Každá adresa si to může nastavit sama v <strong>Používat firemní podpis</strong>.",
       "Pokud je to možné, používejte v podpisu obrázky menší než 100 KB. Maximální velikost nahrávaného obrázku je 500 KB.",
       "Údaje svého podpisu vyplňte v <strong>Vaše nastavení</strong> › <strong>Profil</strong>.",
-      "Správci organizace přidávají podpisy pro všechny, správci týmu pro svůj tým. Podpis pro tento tým si vyberte v profilu nebo při psaní e-mailu."
+      "Správci organizace přidávají podpisy pro všechny, správci týmu pro svůj tým. Podpis pro tento tým si vyberte v profilu nebo při psaní e-mailu.",
+      "Pokud doručení není potvrzené, před napsáním dalšího e-mailu zkontrolujte odeslanou poštu u svého poskytovatele.",
+      "Pokud koncept nelze bezpečně upravit nebo se změnu nepodařilo potvrdit, zkontrolujte ho v Gmailu, než začnete psát nový e-mail.",
+      "U e-mailu navrženého agentem zvolte Upravit. Před odesláním zkontrolujte příjemce a podpis.",
+      "Klepnutím otevřete odkaz nebo telefonní číslo ve zprávě i v citovaném textu.",
+      "Chcete-li odeslat fakturu do Financí, vyberte akci u příslušné přílohy a zkontrolujte název souboru."
     ]
   },
   "translate": {

@@ -1,6 +1,6 @@
 import {
   partitionByDisclosure, resolveDisclosureViewer, selectFollowingAgentIds,
-  originalHumanAuthorId, withDevSectionAccess, type BasisScopeRow,
+  originalHumanAuthorId, type BasisScopeRow,
 } from '@nessie/runtime'
 import type { OrchestrateDecideJobPayload } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
@@ -19,7 +19,7 @@ export const resolveDecisionViewer = async (
   actorContext: OrchestrateDecideJobPayload['actorContext'],
   channel: { id: string; organizationId: string },
   basis: readonly BasisScopeRow[],
-) => withDevSectionAccess(prisma, await resolveDisclosureViewer(
+) => resolveDisclosureViewer(
   prisma,
   channel.organizationId,
   actorContext.actionContext.effectiveUserId
@@ -34,8 +34,9 @@ export const resolveDecisionViewer = async (
       organizationId: channel.organizationId,
     }),
     uoaIdentity: actorContext.actionContext.uoaIdentity,
+    sourceActor: actorContext, requiredScopes: basis,
   },
-), basis)
+)
 
 /**
  * A message can be nothing but a photo. Naming its files gives a judgement

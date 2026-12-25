@@ -1,11 +1,11 @@
-import { AgentAvailability } from '../../../components/shared/AgentAvailability'
-import type { AgentRecord } from '../../../lib/api-client'
+import { AgentAvailabilityOverlay, type AgentInferenceIdentity } from '../../../components/shared/AgentAvailability'
 import type { ReactNode } from 'react'
 
 import { agentDisplayName } from '../../../facades/agents/agent-display-name'
 import { IdentityTile } from '../../../components/primitives/IdentityTile'
 import { Icon } from '../../../components/primitives/icons'
 import { ProjectAvatar } from '../../../components/shared/ProjectAvatar'
+import { sharedProjectRow } from '../../../components/shared/shared-project-row'
 import { UserStatusEmoji } from '../../../components/primitives/UserStatusEmoji'
 import { AgentAvatar } from '../../../components/shared/AgentAvatar'
 import { isProtectedRoom } from '../../../components/shared/RoomVisibilityGlyph'
@@ -86,7 +86,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
     /** What the row is called, where that is not the agent's name. */
     label?: string
     labelNode?: ReactNode
-    localInference?: Pick<AgentRecord, 'provider' | 'localInferenceBindingId' | 'systemManaged'>
+    localInference?: AgentInferenceIdentity
     leading: ReactNode
     name: string
     onSelect: () => void
@@ -113,18 +113,9 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
       label: options.label ?? name,
       labelNode: options.labelNode,
       leading: agentId && options.localInference ? (
-        <span className="relative inline-flex shrink-0">
+        <AgentAvailabilityOverlay agentId={agentId} agent={options.localInference} touch={input.touch}>
           {options.leading}
-          <AgentAvailability
-            agentId={agentId} canRepair={false} compact
-            className={[
-              'absolute -bottom-px -right-px rounded-full',
-              input.touch ? 'ring-[3px] ring-[color:var(--sb)]' : 'ring-2 ring-[color:var(--panel)]',
-            ].join(' ')}
-            provider={options.localInference.provider} localBindingId={options.localInference.localInferenceBindingId}
-            systemManaged={options.localInference.systemManaged}
-          />
-        </span>
+        </AgentAvailabilityOverlay>
       ) : options.leading,
       onSelect: options.onSelect,
       prewarm: channelId ? `/channels/${channelId}` : options.prewarm,
@@ -244,6 +235,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
       id: `project:${project.id}`,
       kind: 'row',
       label: project.name,
+      ...sharedProjectRow(project.sharedTeams, t.shell('projects.sharedWithOtherTeams')),
       leading: projectPicture(project),
       menu: {
         items: [
@@ -457,6 +449,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
         id: `starred:project:${project.id}`,
         kind: 'row',
         label: project.name,
+        ...sharedProjectRow(project.sharedTeams, t.shell('projects.sharedWithOtherTeams')),
         leading: projectPicture(project),
         onSelect: () => input.onNavigateProject(project.id),
         prewarm: `/projects/${project.id}`,

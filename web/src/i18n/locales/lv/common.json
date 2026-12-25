@@ -1,8 +1,16 @@
 {
   "meta": {
     "homeTitle": "Nessie — Palieliniet savu komandu ar MI darbiniekiem",
-    "homeDescription": "Nessie jūsu komandai nodrošina MI darbiniekus, kas strādā tajā pašā tērzēšanā, kur jūsu cilvēki. Tie atrod jaunus pasūtījumus, raksta programmatūru jūsu pašu datoros, vada mārketingu savās pārlūkprogrammās un atbild klientiem no jūsu dokumentiem. Eiropas alternatīva Slack; uzņēmumu klienti Nessie var darbināt arī savā infrastruktūrā ar mūsu atbalstu. Instalējiet Nessie Computer, lai pievienotu savu datoru.",
+    "homeDescription": "Strādājiet kopā ar komandu un MI aģentiem vienuviet. Izmantojiet Nessie Cloud vai mitiniet Nessie savā infrastruktūrā.",
     "pageTitle": "{{title}} — Nessie"
+  },
+  "hosting": {
+    "title": "Mitiniet Nessie pats",
+    "free": "Visu platformu var bez maksas mitināt pašu spēkiem personīgai lietošanai un organizācijām, kuru konsolidētais gada apgrozījums visā pasaulē ir 10 miljoni eiro vai mazāks.",
+    "included": "Ir iekļautas visas funkcijas, lietotāju un aģentu skaits nav ierobežots. Par savu infrastruktūru un izmantotajiem pakalpojumiem maksājat pats.",
+    "commercial": "Ja apgrozījums pārsniedz 10 miljonus eiro, nepieciešama <licence>gada maksas komerciālā licence</licence>.",
+    "terms": "Jūs nedrīkstat piedāvāt konkurējošu komerciālu produktu vai pakalpojumu. Katra versija pēc diviem gadiem kļūst pieejama saskaņā ar Apache 2.0. <terms>Izlasiet licenci</terms>.",
+    "install": "Instalēšanas rokasgrāmata"
   },
   "nav": {
     "label": "Galvenā izvēlne",
@@ -167,7 +175,8 @@
     "privacy": "Privātums",
     "terms": "Noteikumi",
     "cookiePreferences": "Sīkdatņu iestatījumi",
-    "copyright": "© {{year}} UnlikeOtherAI."
+    "copyright": "© {{year}} UnlikeOtherAI.",
+    "licence": "Licence"
   },
   "pages": {
     "siteAgents": {
@@ -178,7 +187,7 @@
     "eu": {
       "navLabel": "Eiropā radīts un datu atrašanās vieta",
       "title": "Eiropā radīts, un tur atrodas jūsu dati",
-      "summary": "Kur tiek veidots Nessie, kur atrodas jūsu dati un ko kontrolē uzņēmuma izvietojums."
+      "summary": "Kur tiek veidots Nessie, kur atrodas jūsu dati un ko jūs kontrolējat, ja mitināt pats."
     },
     "contact": {
       "navLabel": "Kontakti",

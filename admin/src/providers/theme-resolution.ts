@@ -1,4 +1,4 @@
-import type { Theme } from '../lib/theme-storage'
+import { isSignInTheme, type SignInTheme, type Theme } from '../lib/theme-storage'
 
 /**
  * Which theme is in force, and why
@@ -30,6 +30,14 @@ export type ThemeResolution = {
 }
 
 export const DEFAULT_THEME: AppliedTheme = 'nessie'
+
+/**
+ * What the identity service's own sign-in page wears. An organisation's or an
+ * uploaded palette has no counterpart there, so it gets the built-in of the
+ * same appearance: the pair `system` already uses.
+ */
+export const signInThemeOf = (applied: AppliedTheme, appearance: 'dark' | 'light' | undefined): SignInTheme =>
+  isSignInTheme(applied) ? applied : appearance === 'light' ? 'daylight' : 'midnight'
 
 export const resolveThemeChoice = (input: ThemeResolutionInput): ThemeResolution => {
   // Signed out there is no account to ask, and a server value from a previous

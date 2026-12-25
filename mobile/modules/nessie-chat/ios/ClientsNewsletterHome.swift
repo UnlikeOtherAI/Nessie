@@ -1,5 +1,5 @@
 import SwiftUI
-import Charts
+import NessieUI
 
 struct NewsletterHome: View {
   @ObservedObject var store: NewsletterStore
@@ -25,12 +25,9 @@ struct NewsletterHome: View {
       case "forms":
         Button(newsletterText("forms.newForm")) { create = true }
         if store.rows("forms").isEmpty { Text(newsletterText("forms.firstTime.body")) }
-        ForEach(store.rows("forms"), id: \.id) { row in
+        ForEach(newsletterSignupForms, id: \.id) { row in
           Button { store.openItem(row.id, form: true) } label: {
-            VStack(alignment: .leading) {
-              Text(row.label)
-              Text(newsletterText(row["blocked"] == .null ? "forms.status.open" : "forms.status.blocked")).font(.caption)
-            }
+            NewsletterSignupFormRow(form: row, lists: store.rows("lists"))
           }.contextMenu { Button(newsletterText("actions.delete"), role: .destructive) { deletion = row } }
         }
       default:
@@ -40,17 +37,15 @@ struct NewsletterHome: View {
           TextField(newsletterText("home.search"), text: $query)
             .onSubmit { store.open(store.location.setting("q", query)) }
           NewsletterChoices(title: "home.filterLabel", value: store.location.query("status", "all"),
-            options: ["all","draft","scheduled","sent"].map { ($0, newsletterText("home.filters." + $0)) }) {
+            options: ["all","draft","scheduled","sent"].map { filter in
+              (filter, newsletterText("home.filters." + filter) + " (" + campaignCount(filter).formatted() + ")")
+            }) {
               store.open(store.location.setting("status", $0))
             }
           if campaigns.isEmpty { Text(newsletterText("home.noMatch")) }
           ForEach(campaigns, id: \.id) { row in
             Button { store.openItem(row.id) } label: {
-              VStack(alignment: .leading) {
-                Text(row.label)
-                Text(newsletterText("status." + row["status"].text)).font(.caption)
-                if !row["subject"].text.isEmpty { Text(row["subject"].text).foregroundStyle(.secondary) }
-              }
+              NewsletterCampaignRow(campaign: row, lists: store.rows("lists"))
             }.contextMenu {
               Button(newsletterText("actions.duplicate")) { duplicate = row }
               if row["status"].text == "draft" {
@@ -95,6 +90,20 @@ struct NewsletterHome: View {
     } message: { _ in Text(newsletterText(tab == "forms" ? "forms.delete.body" : "delete.body")) }
   }
 
+  /// Newest first, as the web lists them.
+  private var newsletterSignupForms: [ChatValue] {
+    store.rows("forms").sorted {
+      $0["createdAt"].text == $1["createdAt"].text ? $0.id < $1.id : $0["createdAt"].text > $1["createdAt"].text
+    }
+  }
+  private func campaignCount(_ filter: String) -> Int {
+    store.rows("campaigns").filter { matches($0, filter) }.count
+  }
+  private func matches(_ row: ChatValue, _ filter: String) -> Bool {
+    let status = row["status"].text
+    return filter == "all" || status == filter || (status == "sending" && filter == "sent")
+  }
+
   private var campaigns: [ChatValue] {
     let filter = store.location.query("status", "all")
     let needle = query.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -102,8 +111,7 @@ struct NewsletterHome: View {
       ["sentAt","scheduledFor","updatedAt"].map { row[$0].text }.first { !$0.isEmpty } ?? ""
     }
     return store.rows("campaigns").filter { row in
-      let status = row["status"].text
-      return (filter == "all" || status == filter || (status == "sending" && filter == "sent"))
+      return matches(row, filter)
         && (needle.isEmpty || [row.label, row["subject"].text].contains { $0.localizedCaseInsensitiveContains(needle) })
     }.sorted { moment($0) == moment($1) ? $0.id < $1.id : moment($0) > moment($1) }
   }
@@ -118,6 +126,21 @@ private struct NewsletterPerformance: View {
     return store.rows("campaigns").filter {
       $0["status"].text == "sent" && (range == "all" || $0["sentAt"].text >= from)
     }.sorted { $0["sentAt"].text < $1["sentAt"].text }
+  }
+  private func day(_ row: ChatValue) -> String {
+    newsletterInstant(row["sentAt"].text)?.formatted(.dateTime.day().month(.abbreviated)) ?? ""
+  }
+  /// The web's trend: the share that opened and that clicked, campaign by campaign.
+  private var trend: some View {
+    NessieSeriesChart(
+      newsletterText("performance.trend"), categories: sent.map { day($0) },
+      series: [("opened", NessieTone.accent), ("clicked", .success)].map { field, tone in
+        NessieChartSeries(
+          newsletterText("performance." + field), tone: .status(tone), values: sent.map { rate($0, field) })
+      },
+      shape: .line, curve: .smooth,
+      placeNames: sent.map { [$0.label, day($0)].filter { !$0.isEmpty }.joined(separator: ", ") },
+      format: { $0.formatted(.percent.precision(.fractionLength(0...1))) })
   }
   private func metrics(_ row: ChatValue) -> NewsletterMetrics { NewsletterMetrics(counts:row["counts"]) }
   private func delivered(_ row: ChatValue) -> Int { metrics(row).delivered }
@@ -146,25 +169,7 @@ private struct NewsletterPerformance: View {
         Text(newsletterText("performance.standsOut", ["count":metrics(most).left.formatted(), "left":most.label]))
       }
       Section(newsletterText("performance.trend")) {
-        Chart {
-          ForEach(sent, id: \.id) { campaign in
-            ForEach(["opened", "clicked"], id: \.self) { field in
-              let metric = newsletterText("table." + field)
-              let dated = newsletterInstant(campaign["sentAt"].text)?.formatted(date: .abbreviated, time: .omitted) ?? ""
-              LineMark(x: .value(newsletterText("table.campaign"), campaign["sentAt"].text.prefix(10).description),
-                       y: .value(metric, rate(campaign, field)))
-                .foregroundStyle(by: .value(newsletterText("table.status"), metric))
-                .symbol(.circle)
-                .accessibilityLabel(Text([campaign.label, dated, metric].filter { !$0.isEmpty }.joined(separator: ", ")))
-                .accessibilityValue(Text(rate(campaign, field).formatted(.percent.precision(.fractionLength(1)))))
-            }
-          }
-        }.chartYAxis {
-          AxisMarks { value in
-            AxisGridLine()
-            AxisValueLabel { if let rate = value.as(Double.self) { Text(rate, format: .percent) } }
-          }
-        }.accessibilityLabel(newsletterText("performance.trend")).frame(height: 190)
+        trend
       }
       Section(newsletterText("performance.ranked")) {
         let avgOpen = NewsletterMetrics.average("opened", in:sent)
@@ -237,12 +242,12 @@ private struct NewsletterCreate: View {
               let row = try await store.api.get(newsletterAPI + (form ? "/forms" : "/campaigns"), "POST", body)
               if !meta.isEmpty {
                 do { try await store.api.get(newsletterAPI + "/campaigns/" + row.id, "PATCH", meta) }
-                catch { store.notice = error.localizedDescription }
+                catch { store.notice = newsletterRefusal(error) }
               }
               didCreate()
               dismiss()
               store.openItem(row.id, form: form)
-            } catch { self.error = error.localizedDescription }
+            } catch { self.error = newsletterRefusal(error) }
           }
         }.disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || name.count > 120)
       }.disabled(pending).interactiveDismissDisabled(pending)
@@ -256,7 +261,7 @@ private struct NewsletterCreate: View {
             templates = try await store.api.get(newsletterAPI + "/templates")["templates"].items
             brand = try await store.api.get(newsletterAPI + "/settings")["brand"]
           }
-          catch { self.error = error.localizedDescription }
+          catch { self.error = newsletterRefusal(error, newsletterText("home.loadFailed")) }
         }
       }
       .confirmationDialog(newsletterText("template.deleteTitle", ["name":deleting?.label ?? ""]),
@@ -270,7 +275,7 @@ private struct NewsletterCreate: View {
                 try await store.api.get(newsletterAPI + "/templates/" + target.id, "DELETE", ["delete":true])
                 templates.removeAll { $0.id == target.id }
                 start = NewsletterStartSelection()
-              } catch { self.error = error.localizedDescription }
+              } catch { self.error = newsletterRefusal(error) }
             }
           }
         } message: { _ in Text(newsletterText("template.deleteBody")) }

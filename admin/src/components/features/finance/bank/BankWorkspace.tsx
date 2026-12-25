@@ -11,6 +11,7 @@ import { useTabParam } from '../../../../navigation/useTabParam'
 import { Icon } from '../../../primitives/icons'
 import { Input } from '../../../shared/FormControls'
 import { FinanceDataTable } from '../FinanceDataTable'
+import { useFinancePageActions } from '../useFinancePageActions'
 import { FinanceFilterHeader } from '../FinanceFilterHeader'
 import { FinanceInventoryScreen, FinancePagedFooter, parseFinancePage } from '../FinanceInventoryScreen'
 import { FinanceViewTabs } from '../FinanceViewTabs'
@@ -47,6 +48,15 @@ export function BankWorkspace({ recordId }: { recordId?: string }) {
   const back = () => {
     void open(recordId ? bankListPath(tab, accountId) : accountId ? cashRecordPath('accounts', accountId) : '/finance')
   }
+  const actions = useFinancePageActions(!recordId && model ? [
+    ...(!data?.selectedAccount?.archived ? model.actions.map(action => ({
+      ...action, primary: true, priority: 100,
+      onSelect: () => { if (canImport()) void open(bankRecordPath('import', tab, accountId)) },
+    })) : []), {
+      id: 'bankConnections', label: t('bankSettings.tabs.banks'), priority: 80,
+      onSelect: () => { if (query.canUse()) void open(financeSettingsPath('banks')) },
+    },
+  ] : [])
   if (recordId && valid && !invalidAccount) return tab === 'statements'
     ? <BankStatementDetails key={recordId} id={recordId} accountId={accountId} proposalId={proposalId} />
     : <BankLineDetails key={recordId} id={recordId} tab={tab} accountId={accountId} proposalId={proposalId} />
@@ -71,13 +81,7 @@ export function BankWorkspace({ recordId }: { recordId?: string }) {
       title={t(startImport ? 'cash.action.import' : 'cash.reconciliation')}
       subtitle={startImport ? undefined : data?.selectedAccount?.title}
       leading={<Icon name="credits" size="lg" />} onBack={back}
-      actions={!recordId && model ? [...(!data?.selectedAccount?.archived ? model.actions.map(action => ({
-        ...action, primary: true, priority: 100,
-        onSelect: () => { if (canImport()) void open(bankRecordPath('import', tab, accountId)) },
-      })) : []), {
-        id: 'bankConnections', label: t('bankSettings.tabs.banks'), priority: 80,
-        onSelect: () => { if (query.canUse()) void open(financeSettingsPath('banks')) },
-      }] : []}
+      actions={actions} wrapTitle
     />}
     footer={!recordId && data ? <FinancePagedFooter page={page} pageSize={FINANCE_CASH_PAGE_SIZE}
       total={data.total} onPageChange={value => update('page', value === 1 ? '' : String(value))} /> : undefined}

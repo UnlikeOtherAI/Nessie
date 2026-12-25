@@ -202,5 +202,7 @@ export const usePresentedTask = (taskId?: string) =>
     queryKey: taskKeys.presented(taskId),
     refetchOnMount: 'always',
     retry: false,
-    staleTime: 60_000,
+    // ProjectView stays mounted when the ticket closes. Reopening changes
+    // the key, so refetchOnMount alone cannot renew the access decision.
+    staleTime: 0,
   })

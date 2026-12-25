@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 import UIKit
 
@@ -8,7 +9,7 @@ import UIKit
     case settings
   }
 
-  private enum SettingEdit: Equatable {
+  enum SettingEdit: Equatable, Codable {
     case string(String)
     case languages([String])
     case release
@@ -27,7 +28,22 @@ import UIKit
   let runID: String
   let navigate: (String) -> Void
   let close: () -> Void
+  var signOut: (() -> Void)?
+  @Environment(\.researchSignOut) private var environmentSignOut
 
+  private struct Replacement: Identifiable {
+    let id = UUID()
+    var topic = ""
+    var freshFor = ""
+  }
+
+  @State private var admin = false
+  @State private var draftRestored = false
+  @State private var sentEdits = ResearchBriefDraft()
+  @State private var changed: [String] = []
+  @State private var replacement: Replacement?
+
+  @State private var planChoices = ResearchPlanChoices()
   @State private var brief: ChatValue = .null
   @State private var legacyRunOnly = false
   @State private var loading = true
@@ -63,13 +79,34 @@ import UIKit
   @State private var sharedFile: CompanionFile?
   @State private var lastSharedFile: CompanionFile?
 
+  /// What Send again sends (`sendAgainMessage`): the reply sent from here, or the topic while nobody has answered.
+  private var unanswered: String {
+    if let lastSentReply, !lastSentReply.isEmpty { return lastSentReply }
+    let answered = brief["messages"].items.contains { ["person", "agent"].contains($0["author"]["kind"].text) }
+    return answered ? "" : brief["topic"].text
+  }
+
   private var basePath: String { CompanionPlans.researchRuns + runID }
   private var status: String { brief["status"].text }
   private var isDrafting: Bool { status == "drafting" }
   private var isFinished: Bool { ["completed", "failed", "cancelled"].contains(status) }
   private var viewer: ChatValue { brief["viewer"] }
-  private var canEdit: Bool { !legacyRunOnly && isDrafting && viewer["canEdit"].yes }
-  private var canStart: Bool { !legacyRunOnly && isDrafting && viewer["canStart"].yes }
+  /// A withdrawn permission cannot be repaired here: the way on is a new research.
+  private var withdrawn: Bool {
+    brief["delivery"]["state"].text == "blocked"
+      && brief["delivery"]["blockedReason"].text == "requester_identity_changed"
+  }
+  private var canEdit: Bool {
+    !legacyRunOnly && isDrafting && viewer["canEdit"].yes && !withdrawn && !cancelling && !hasPendingCancel
+  }
+  private var canStart: Bool { !legacyRunOnly && isDrafting && viewer["canStart"].yes && !withdrawn }
+  private var isRequester: Bool { brief["requestedByUserId"].text == api.userID }
+  private var draft: ResearchBriefDraft {
+    ResearchBriefDraft(reply: replyText, lastReply: lastSentReply, pillars: editedPillars, settings: editedSettings)
+  }
+  private var draftStore: ResearchDraftStore<ResearchBriefDraft> {
+    ResearchDraftStore(api: api, name: "brief/" + runID)
+  }
   private var canCancel: Bool { viewer["canCancel"].yes && !isFinished }
   private var isReplying: Bool { isDrafting && brief["plannerTurn"]["status"].text == "replying" }
   private var hasPendingCancel: Bool { brief["pendingAction"]["kind"].text == "cancel" }
@@ -100,6 +137,43 @@ import UIKit
     if cleaned.count > 60 { return L("A brief can have at most 60 pillars.") }
     if cleaned.contains(where: { $0.count > 400 }) { return L("Keep each pillar under 400 characters.") }
     return nil
+  }
+
+  private var needsSignIn: Bool {
+    isDrafting && brief["origin"]["kind"].text == "person" && brief["requestedByUserId"].text == api.userID
+      && brief["pendingAction"]["error"]["code"].text == "identity_required"
+  }
+
+  private var planComparison: some View {
+    ResearchPlanComparison(
+      brief: brief, choices: $planChoices, pillars: $editedPillars, settings: $editedSettings, facts: planFacts)
+  }
+
+  /// The settings a plan would run with, in the words the settings pickers use.
+  private func planFacts(_ plan: ResearchPlanSnapshot) -> [ResearchPlanFact] {
+    func value(_ key: String) -> String {
+      if case .string(let edited) = plan.settings[key] { return edited }
+      return brief["settings"][key].text
+    }
+    var languages = brief["settings"]["languages"].items.map(\.text)
+    if case .languages(let edited) = plan.settings["languages"] { languages = edited }
+    let detail = value("reportLength") == "dissertation" ? "dissertation" : value("chapterDepth")
+    var named = ["en"]
+    for code in languages where !named.contains(code) { named.append(code) }
+    return [
+      ResearchPlanFact(id: "recency", name: L("Sources from"), value: recencyLabel(value("recency"))),
+      ResearchPlanFact(
+        id: "languages", name: L("Source languages"),
+        value: named.map(localizedLanguageName).joined(separator: ", ")),
+      ResearchPlanFact(id: "chapterDepth", name: L("Report detail"), value: chapterDepthLabel(detail)),
+      ResearchPlanFact(id: "depth", name: L("How thorough"), value: depthLabel(value("depth"))),
+      ResearchPlanFact(
+        id: "searchQuality", name: L("Source search"), value: searchQualityLabel(value("searchQuality"))),
+      ResearchPlanFact(id: "writingStyle", name: L("Writing style"), value: writingStyleLabel(value("writingStyle"))),
+      ResearchPlanFact(
+        id: "outputLanguage", name: L("Report language"),
+        value: localizedLanguageName(value("outputLanguage")))
+    ]
   }
 
   private var shouldPoll: Bool {
@@ -159,9 +233,11 @@ import UIKit
                     .font(.footnote).foregroundStyle(palette.textMuted)
                   runOutcomeSection
                 } else if isDrafting {
+                  draftingNotices
                   if selectedTab == .conversation {
                     conversationSection
                   } else {
+                    if canEdit { planComparison }
                     pillarsSection
                     settingsSection
                     analysisSection
@@ -196,6 +272,24 @@ import UIKit
       }
     }
     .tint(palette.link)
+    .onChange(of: draft) { _, next in if draftRestored { draftStore.save(next) } }
+    .onChange(of: brief) { previous, next in rebase(from: previous, to: next) }
+    .task {
+      restoreDraft()
+      let person = try? await api.get("/api/auth/me")
+      admin = person?["user"]["roleIds"].items.contains { ["owner", "admin"].contains($0.text) } ?? false
+    }
+    .sheet(item: $replacement, onDismiss: { pollEpoch += 1 }, content: { asked in
+      ChatResearchNewSheet(
+        api: api, origin: ResearchOrigin(brief["origin"]), topic: asked.topic, freshFor: asked.freshFor,
+        navigate: { target in
+          replacement = nil
+          navigate(target)
+        },
+        close: { replacement = nil }, signOut: signOut ?? environmentSignOut
+      )
+      .environmentObject(palette)
+    })
     .task(id: runID + "/" + String(pollEpoch)) {
       await pollLoop()
     }
@@ -205,6 +299,54 @@ import UIKit
     }) { file in
       CompanionShareSheet(url: file.url)
     }
+  }
+
+  @ViewBuilder private var draftingNotices: some View {
+    if withdrawn && isRequester {
+      NessieNotice(
+        L("Start a new research brief to continue. The permission for this one is no longer valid."), tone: .warning
+      ) {
+        NessieButton(L("New research"), variant: .primary) { replacement = Replacement(freshFor: runID) }
+      }
+    }
+    if !changed.isEmpty {
+      NessieNotice(
+        String(
+          format: L("""
+            While you were editing, DeepWater changed %@. Your changes are kept on top — check them before \
+            you send.
+            """),
+          changed.joined(separator: ", "))
+      ) {
+        NessieButton(L("OK"), variant: .secondary) { changed = [] }
+      }
+    }
+    if needsSignIn && !withdrawn {
+      ResearchSignInNotice(
+        canRetry: viewer["canRetryDelivery"].yes, retrying: retryingDelivery,
+        signOut: signOut ?? environmentSignOut, retry: { Task { await retryDelivery() } })
+    }
+  }
+
+  private func restoreDraft() {
+    guard !draftRestored else { return }
+    if let saved = draftStore.read() {
+      if replyText.isEmpty { replyText = saved.reply }
+      lastSentReply = lastSentReply ?? saved.lastReply
+      if editedPillars == nil && editedSettings.isEmpty {
+        (editedPillars, editedSettings) = (saved.pillars, saved.settings)
+      }
+    }
+    draftRestored = true
+  }
+
+  private func rebase(from previous: ChatValue, to next: ChatValue) {
+    guard previous["revision"] != next["revision"], editedPillars != nil || !editedSettings.isEmpty else { return }
+    if previous != .null {
+      changed = ResearchRebase.changed(
+        from: previous, to: next, sentPillars: sentEdits.pillars, sentSettings: sentEdits.settings)
+    }
+    ResearchRebase.keep(next, pillars: &editedPillars, settings: &editedSettings)
   }
 
   // MARK: - Header
@@ -280,6 +422,7 @@ import UIKit
         ProgressView().tint(palette.link)
         Text(String(format: L("%@ is replying…"), plannerName))
           .font(.subheadline).foregroundStyle(palette.textMuted)
+        if let since = chatDate(brief["plannerTurn"]["since"].text) { ResearchElapsed(since: since) }
       }
       .padding(.vertical, 4)
     }
@@ -288,9 +431,9 @@ import UIKit
       VStack(alignment: .leading, spacing: 8) {
         Text(L("DeepWater’s research planner couldn’t answer."))
           .font(.subheadline).foregroundStyle(palette.danger)
-        if brief["plannerTurn"]["retryable"].yes, canEdit, let lastSentReply, !lastSentReply.isEmpty {
+        if brief["plannerTurn"]["retryable"].yes, canEdit, !unanswered.isEmpty {
           Button(L("Send again")) {
-            Task { await sendReply(text: lastSentReply) }
+            Task { await sendReply(text: unanswered) }
           }
           .buttonStyle(.bordered)
           .disabled(sendingReply || isReplying)
@@ -833,32 +976,7 @@ import UIKit
         Text(L("This research was cancelled.")).font(.subheadline).foregroundStyle(palette.textMuted)
       }
 
-      let stages = brief["stages"].items
-      if !stages.isEmpty {
-        ForEach(Array(stages.enumerated()), id: \.offset) { _, stage in
-          let stageID = stage["id"].text
-          if brief["outputTier"].text != "summary" || stageID != "final_report" {
-            HStack {
-              Text(stageLabel(stageID)).font(.subheadline).foregroundStyle(palette.text)
-              Spacer()
-              Text(stageStateLabel(stage["state"].text))
-                .font(.caption.weight(.medium))
-                .foregroundStyle(stage["state"].text == "failed" ? palette.danger : palette.textMuted)
-            }
-          }
-        }
-      }
-
-      if ["starting", "running"].contains(status), case .object = brief["progress"] {
-        let progress = brief["progress"]
-        if progress["percent"] != .null {
-          ProgressView(value: Double(progress["percent"].count), total: 100)
-            .tint(palette.link)
-        }
-        if !progress["note"].text.isEmpty {
-          Text(progress["note"].text).font(.caption).foregroundStyle(palette.textMuted)
-        }
-      }
+      ResearchProgressRows(run: brief)
 
       if let code = plan?.cancelFailure {
         Text(cancelFailureText(code)).font(.caption).foregroundStyle(palette.danger)
@@ -873,7 +991,15 @@ import UIKit
           }
           .buttonStyle(.borderedProminent)
           .disabled(retryingDelivery)
+        } else if block.action == .newResearch {
+          Button(L("New research")) { replacement = Replacement(freshFor: runID) }
+            .buttonStyle(.borderedProminent)
         }
+      }
+
+      if status == "failed" && isRequester && brief["origin"]["kind"].text == "person" && !withdrawn {
+        Button(L("Start again")) { replacement = Replacement(topic: brief["topic"].text) }
+          .buttonStyle(.borderedProminent)
       }
 
       if let summary = plan?.summary {
@@ -955,7 +1081,14 @@ import UIKit
             .disabled(startingRun)
           Text(L("Anyone with the link can read the finished report."))
             .font(.caption).foregroundStyle(palette.textMuted)
+          if publish {
+            Text(L("Will be published on research.deepwater.live.")).font(.caption).foregroundStyle(palette.text)
+          }
         }
+      }
+      if brief["origin"]["kind"].text == "agent" {
+        Text(L("An agent started this research, so it stays private to the people who can see this conversation."))
+          .font(.caption).foregroundStyle(palette.textMuted)
       }
 
       if cancelling || hasPendingCancel {
@@ -1026,7 +1159,7 @@ import UIKit
     }
     defer { if initial { loading = false } }
     do {
-      let next = try await api.get(basePath + "/brief")
+      let next = try await api.get(basePath + "/brief", forceNetwork: true)
       guard !Task.isCancelled else { return }
       brief = next
       legacyRunOnly = false
@@ -1036,7 +1169,7 @@ import UIKit
       guard !Task.isCancelled else { return }
       if let failure = error as? ChatFailure, failure.status == 404 {
         do {
-          let fallback = try await api.get(basePath)
+          let fallback = try await api.get(basePath, forceNetwork: true)
           guard !Task.isCancelled else { return }
           if fallback["id"].text == runID {
             brief = fallback
@@ -1048,14 +1181,14 @@ import UIKit
         } catch {
           if initial {
             loadStatus = (error as? ChatFailure)?.status
-            loadProblem = error.localizedDescription
+            loadProblem = L("Couldn’t load this research.")
           }
           return
         }
       }
       if initial {
         loadStatus = (error as? ChatFailure)?.status
-        loadProblem = error.localizedDescription
+        loadProblem = L("Couldn’t load this research.")
       }
     }
   }
@@ -1066,6 +1199,8 @@ import UIKit
     sendingReply = true
     actionProblem = nil
     lastSentReply = trimmed
+    changed = []
+    sentEdits = draft
     defer { sendingReply = false }
 
     var body: [String: Any] = ["actionId": replyActionID, "message": trimmed]
@@ -1084,12 +1219,13 @@ import UIKit
       let next = try await api.get(basePath + "/messages", "POST", body)
       brief = next
       replyText = ""
+      sentEdits = ResearchBriefDraft()
       editedPillars = nil
       editedSettings = [:]
       replyActionID = UUID().uuidString
       pollEpoch += 1
     } catch {
-      handleActionError(error, actionID: &replyActionID)
+      handleActionError(error, .reply, actionID: &replyActionID)
       await refresh(initial: false)
     }
   }
@@ -1099,6 +1235,8 @@ import UIKit
     guard case .number(let rev) = brief["revision"] else { return }
     startingRun = true
     actionProblem = nil
+    changed = []
+    sentEdits = draft
     defer { startingRun = false }
 
     var body: [String: Any] = [
@@ -1123,7 +1261,7 @@ import UIKit
       startActionID = UUID().uuidString
       pollEpoch += 1
     } catch {
-      handleActionError(error, actionID: &startActionID)
+      handleActionError(error, .start, actionID: &startActionID)
       await refresh(initial: false)
     }
   }
@@ -1139,7 +1277,7 @@ import UIKit
       await refresh(initial: false)
       pollEpoch += 1
     } catch {
-      handleActionError(error, actionID: &cancelActionID)
+      handleActionError(error, .cancel, actionID: &cancelActionID)
       await refresh(initial: false)
     }
   }
@@ -1155,7 +1293,7 @@ import UIKit
       deliverActionID = UUID().uuidString
       await refresh(initial: false)
     } catch {
-      handleActionError(error, actionID: &deliverActionID)
+      handleActionError(error, .deliver, actionID: &deliverActionID)
     }
   }
 
@@ -1180,7 +1318,7 @@ import UIKit
     actionProblem = nil
     defer { copyingMarkdown = false }
     do {
-      let report = try await api.get(basePath + "/artifacts/report")
+      let report = try await api.get(basePath + "/artifacts/report", forceNetwork: true)
       guard !report["markdown"].text.isEmpty else { throw ChatFailure(message: "") }
       UIPasteboard.general.string = report["markdown"].text
       copiedMarkdown = true
@@ -1191,24 +1329,10 @@ import UIKit
     }
   }
 
-  private func handleActionError(_ error: Error, actionID: inout String) {
-    if let failure = error as? ChatFailure {
-      if failure.code == "DEEP_WATER_BRIEF_REVISION_CONFLICT" {
-        actionID = UUID().uuidString
-        actionProblem = L("The brief changed just before you sent that. Check it, then try again.")
-        return
-      }
-      if failure.refusedDefinitively {
-        actionID = UUID().uuidString
-      }
-      if let mapped = mappedFailureCode(failure.code) {
-        actionProblem = mapped
-        return
-      }
-      actionProblem = failure.message.isEmpty ? L("Check your connection, then try again.") : failure.message
-    } else {
-      actionProblem = L("Check your connection, then try again.")
-    }
+  private func handleActionError(_ error: Error, _ action: ResearchWords.Action, actionID: inout String) {
+    let refusal = ResearchWords.refusal(error, action, admin: admin)
+    if !refusal.retrySame { actionID = UUID().uuidString }
+    actionProblem = refusal.message
   }
 
   // MARK: - Edit & Setting Helpers
@@ -1293,20 +1417,6 @@ import UIKit
   }
 
   // MARK: - Copy Mappers
-
-  private func mappedFailureCode(_ code: String) -> String? {
-    switch code {
-    case "DEEP_WATER_BRIEF_NOT_EDITABLE": return L("This brief can’t be changed any more.")
-    case "DEEP_WATER_BRIEF_THREAD_FORBIDDEN": return L("You can’t post in this conversation, so research can’t be started from it.")
-    case "DEEP_WATER_TEAM_MISMATCH": return L("This conversation belongs to another team. Switch to that team to start research here.")
-    case "DEEP_WATER_RESEARCH_NOT_FOUND": return L("This research isn’t available to you any more.")
-    case "DEEP_WATER_RUN_NOT_CANCELLABLE": return L("This research can’t be cancelled now.")
-    case "DEEP_WATER_BRIEF_INCOMPLETE": return L("Add at least one pillar before you start the research.")
-    case "DEEP_WATER_NOT_READY": return L("DeepWater isn’t ready for your team right now.")
-    case "DEEP_WATER_BRIEF_BUSY": return L("DeepWater is still working on the last change to this brief. Try again once it has answered.")
-    default: return nil
-    }
-  }
 
   private func pendingActionErrorText(_ code: String) -> String {
     switch code {
@@ -1424,28 +1534,6 @@ import UIKit
     case "high": return L("High")
     case "very_high": return L("Very high")
     default: return L("Medium")
-    }
-  }
-
-  private func stageLabel(_ id: String) -> String {
-    switch id {
-    case "setup": return L("Setup")
-    case "search": return L("Search")
-    case "research": return L("Research")
-    case "summary": return L("Compile summary")
-    case "final_report": return L("Compile final report")
-    default: return id
-    }
-  }
-
-  private func stageStateLabel(_ state: String) -> String {
-    switch state {
-    case "active": return L("In progress")
-    case "completed": return L("Completed")
-    case "failed": return L("Failed")
-    case "stopped": return L("Stopped")
-    case "skipped": return L("Skipped")
-    default: return L("Pending")
     }
   }
 

@@ -26,7 +26,7 @@ export function androidChannels() {
     { id: randomUUID(), rootMessageId: parent, role: 'user', author, content: 'Ready to print.',
       createdAt: new Date().toISOString(), threadId: thread, channelId: room, attachmentCount: 0 },
   ]
-  return function respond(route, request, { user, team }, role = 'member', direct) {
+  return function respond(route, request, { user, team }, role = 'member', direct, recoveryRoom) {
     const { pathname, searchParams } = new URL(request.url())
     const result = data => { void route.fulfill({ json: { data } }); return true }
     const denied = () => {
@@ -59,7 +59,11 @@ export function androidChannels() {
     }
     const projected = () => ({ ...channel, teamId: team, viewerCanManage: true,
       viewerCanManageAgents: role === 'org', viewerCanConfigureAnnouncements: role !== 'member' })
-    if (pathname === api + '/channels') return result([{ ...projected(), personalAssistantPresences: presences }])
+    if (pathname === api + '/channels') {
+      const rooms = [{ ...projected(), personalAssistantPresences: presences }]
+      if (recoveryRoom) rooms.push(recoveryRoom)
+      return result(rooms)
+    }
     if (pathname === roomPath + '/personal-assistant') {
       if (!['POST', 'DELETE'].includes(request.method())) return denied()
       presences = presences.filter(person => person.principalUserId !== user)
@@ -125,6 +129,15 @@ export function androidChannels() {
     if (pathname === '/api/v1/agents/threads/' + thread + '/conversation') {
       void route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND' } } })
       return true
+    }
+    if (request.method() === 'POST' && pathname.endsWith('/reactions')) {
+      const message = messages.find(row => pathname === base + '/messages/' + row.id + '/reactions')
+      const emoji = request.postDataJSON().emoji
+      if (!message || !emoji || !channel.viewerCanPost) return denied()
+      const prior = message.reactions ?? []
+      const remaining = prior.filter(entry => entry.userId !== user || entry.emoji !== emoji)
+      message.reactions = remaining.length === prior.length ? [...remaining, { userId: user, emoji }] : remaining
+      return result({ message })
     }
     if (pathname === base + '/messages' && request.method() === 'POST') {
       const body = request.postDataJSON()

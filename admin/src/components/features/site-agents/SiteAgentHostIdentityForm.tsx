@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { z } from 'zod'
+import { validateHostIdentityInput } from './validation'
 import { FormActions, FormError, FormSuccess } from '../../shared/FormActions'
 import { FormField } from '../../shared/FormField'
 import { Input, Textarea } from '../../shared/FormControls'
@@ -9,33 +9,7 @@ import { QueryState } from '../../shared/QueryState'
 import { useConfigureSiteAgentHostIdentity, useSiteAgentHostIdentity,
   type SiteAgentHostIdentity } from '../../../facades/site-agents/host-identity'
 
-export type HostIdentityValidation =
-  | { ok: true; externalTenantRef: string; publicKey: Record<string, string> }
-  | { ok: false; tenantErrorKey?: 'requiredField'; keyErrorKey?: 'requiredField' | 'hostKeyInvalid' }
-
-/** Validate both required fields together so submitting an empty form flags every missing field inline. */
-export const validateHostIdentityInput = (tenant: string, key: string): HostIdentityValidation => {
-  const externalTenantRef = tenant.trim()
-  const trimmedKey = key.trim()
-  const tenantErrorKey = externalTenantRef.length === 0 ? 'requiredField' : undefined
-  let keyErrorKey: 'requiredField' | 'hostKeyInvalid' | undefined
-  let publicKey: Record<string, string> | undefined
-
-  if (trimmedKey.length === 0) {
-    keyErrorKey = 'requiredField'
-  } else {
-    try {
-      publicKey = z.record(z.string(), z.string()).parse(JSON.parse(trimmedKey))
-    } catch {
-      keyErrorKey = 'hostKeyInvalid'
-    }
-  }
-
-  if (tenantErrorKey || keyErrorKey || !publicKey) {
-    return { ok: false, ...(tenantErrorKey ? { tenantErrorKey } : {}), ...(keyErrorKey ? { keyErrorKey } : {}) }
-  }
-  return { ok: true, externalTenantRef, publicKey }
-}
+export { validateHostIdentityInput, type HostIdentityValidation } from './validation'
 
 const Editor = ({ id, current }: { id: string; current: SiteAgentHostIdentity | null }) => {
   const { t } = useTranslation('siteAgents')

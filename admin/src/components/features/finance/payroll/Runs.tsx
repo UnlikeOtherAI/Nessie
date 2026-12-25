@@ -101,7 +101,7 @@ export function PayrollRuns({ session, adding }: { session: PayrollSession; addi
       ]} empty={<p>{t('noAttention')}</p>} />
       <StaffPayrollDetails session={session} embedded /></>
       : <DataTable viewportClassName="finance-table" label={t('runs')} expandable={false} stackBelowSm rows={periods} rowKey={p => p.id}
-        onRowClick={p => { void open(runPath(p.id)) }} columns={[
+        rowActionLabel={periodName} onRowClick={p => { void open(runPath(p.id)) }} columns={[
           { key: 'period', header: t('periodColumn'), render: p => <span className="tabular-nums">{periodName(p)}</span> },
           { key: 'pay', header: t('paydayColumn'), render: p => <time className="tabular-nums" dateTime={p.payOn}>{date(p.payOn)}</time> },
           { key: 'state', header: t('status'), render: p => t(p.status) },
@@ -199,7 +199,8 @@ export function RunReview({ session, run, correct }: { session: PayrollSession;
     {tab === 'payments' && <RunPayments run={run} session={session} />}
     {tab === 'people' && <>
     {choice && <ParticipationForm session={session} choice={choice} run={run} close={() => setChoice(null)} />}
-    <DataTable expandable={false} label={t('peopleInRun')} rows={allRows} rowKey={p => p.id}
+    <DataTable stackBelowSm viewportClassName="finance-table" expandable={false} label={t('peopleInRun')} rows={allRows} rowKey={p => p.id}
+      rowActionLabel={p => p.number}
       onRowClick={p => { void open(route + '/people/' + encodeURIComponent(p.id)) }} columns={[
         { key: 'person', header: t('people'), render: p => p.number },
         { key: 'gross', align: 'right', header: t('gross'), render: p =>

@@ -12,9 +12,8 @@ import org.json.JSONObject
 import works.nessie.ui.*
 
 @Composable
-internal fun FormPublication(
-    session: PageSession, form: JSONObject, signup: Boolean, actions: PageActions, previewOnly: Boolean = false,
-) {
+internal fun FormPublication(session: PageSession, form: JSONObject, signup: Boolean, actions: PageActions) {
+    FormBlocked(session, form, signup)
     val apiOrigin = Uri.parse(session.route.origin)
     val id = segment(form.id)
     if (apiOrigin.scheme !in listOf("http", "https") || apiOrigin.host.isNullOrEmpty() ||
@@ -53,15 +52,10 @@ internal fun FormPublication(
     if (rendered.failed) NessieErrorState(formsCopy(session, "loadFailedOne"), onRetry = actions::refresh)
     if (rendered.loading && rendered.value == null) NessieSpinner(label = session.copy("Loading…"))
     val result = rendered.value ?: return
-    if (previewOnly) {
-        val document = result.text("preview")
-        if (document.isBlank()) NessieErrorState(formsCopy(session, "loadFailedOne"))
-        else NessieHTMLPreview(document)
-        return
-    }
     val hosted = result.text("pageURL")
     val uriHandler = LocalUriHandler.current
-    val clipboard = LocalContext.current.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+    val context = LocalContext.current
+    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
     var copied by remember(hosted) { mutableStateOf("") }
     fun copy(key: String, value: String) {
         clipboard.setPrimaryClip(ClipData.newPlainText(formsCopy(session, key), value))
@@ -73,10 +67,14 @@ internal fun FormPublication(
         }
         PageNote(hosted)
         PageButton(formsCopy(session, if (copied == "copy") "embed.copied" else "copy")) { copy("copy", hosted) }
+        if (signup) PageButton(session.copy("Share")) { if (session.active()) context.sharePageText(hosted) }
     }
     val embed = result.text("embedCode")
+    fun words(key: String) = if (signup) newsletterCopy(session, "forms.$key") else formsCopy(session, key)
+    if (signup && hosted.isNotEmpty()) PageNote(words("embed.link.help"))
     NessieSection(title = formsCopy(session, "embed.code.title")) {
-        PageNote(formsCopy(session, "embed.code.help"))
+        PageNote(words("embed.code.help"))
+        PageNote(words(if (form.text("style") == "unstyled") "embed.code.unstyled" else "embed.code.styled"))
         PageNote(embed)
         PageButton(formsCopy(session, if (copied == "embed.code.copy") "embed.copied" else "embed.code.copy")) {
             copy("embed.code.copy", embed)
@@ -90,5 +88,20 @@ internal fun FormPublication(
         PageButton(formsCopy(session, if (copied == "embed.assistant.copy") "embed.copied" else "embed.assistant.copy")) {
             copy("embed.assistant.copy", brief)
         }
+    }
+    if (signup) NessieSection(title = words("embed.flow.title")) {
+        val mailbox = form.optJSONObject("sender")?.text("address").orEmpty()
+        PageNote(words("embed.flow.help"))
+        PageNote(words("embed.flow.step1"))
+        PageNote(newsletterCopy(session, "forms.embed.flow.step2",
+            "sender" to mailbox.ifEmpty { words("embed.flow.noSender") }))
+        PageNote(newsletterCopy(session, "forms.embed.flow.step3", "list" to words("embed.flow.theList")))
+    } else NessieSection(title = formsCopy(session, "embed.flow.title")) {
+        PageNote(formsCopy(session, "embed.flow.help"))
+        PageNote(formsCopy(session, "embed.flow.step1"))
+        val mailbox = form.optJSONObject("notify")?.text("address").orEmpty()
+        PageNote(if (mailbox.isEmpty()) formsCopy(session, "embed.flow.step2None")
+        else session.copy.text("ClientsForms", "embed.flow.step2", "mailbox" to mailbox))
+        PageNote(formsCopy(session, "embed.flow.step3"))
     }
 }

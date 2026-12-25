@@ -1,3 +1,4 @@
+import { photographReceipt, receiptImage } from './receipt-camera.mjs'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 
@@ -7,14 +8,7 @@ export async function verifyReceiptLines(page, width) {
   await page.getByRole('button', { name: 'Add receipt', exact: true }).click()
   const label = 'Retail receipt ' + width + ' · ' + Date.now()
   const filename = 'retail-receipt-' + width + '.png'
-  const encoded = await page.evaluate(text => {
-    const canvas = document.createElement('canvas')
-    const context = canvas.getContext('2d')
-    context.font = '14px sans-serif'
-    context.fillText(text, 4, 20)
-    context.fillText('10.05 GBP · VAT 20%', 4, 40)
-    return canvas.toDataURL('image/png').split(',')[1]
-  }, label)
+  const encoded = await receiptImage(page, label)
   const bytes = Buffer.from(encoded, 'base64')
   const form = page.locator('main form')
   const photo = form.getByRole('button', { name: 'Take a receipt photo' })
@@ -25,23 +19,7 @@ export async function verifyReceiptLines(page, width) {
   await form.getByRole('alert').filter({ hasText: 'This file is empty.' }).waitFor()
   assert.equal(await form.getByRole('button', { name: 'Add receipt', exact: true }).isEnabled(), false)
   if (width === 390) {
-    const [picker] = await Promise.all([page.waitForEvent('filechooser'), photo.click()])
-    assert.equal(await picker.element().getAttribute('capture'), 'environment')
-    // Phone OS cameras take focus from the page. Exercise Finance's actual renewal listener before delivery.
-    await page.evaluate(() => {
-      Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' })
-      document.dispatchEvent(new Event('visibilitychange'))
-    })
-    const renewed = page.waitForResponse(response => response.url().includes('/api/v1/finance/cash?')
-      && new URL(response.url()).searchParams.get('area') === 'receipts' && response.status() === 200)
-    await page.evaluate(() => {
-      delete document.visibilityState
-      document.dispatchEvent(new Event('visibilitychange'))
-      window.dispatchEvent(new Event('focus'))
-    })
-    await renewed
-    await picker.setFiles(image)
-    assert.equal(await original.evaluate(input => input.files[0]?.name), filename)
+    await photographReceipt(page, image)
   } else {
     assert.equal(await photo.isVisible(), false)
     await original.setInputFiles(image)
@@ -51,9 +29,9 @@ export async function verifyReceiptLines(page, width) {
   assert.ok(await preview.evaluate(async img => { await img.decode(); return img.naturalWidth > 0 }))
   assert.equal(await form.getByLabel('Description').inputValue(), label)
   await form.getByLabel('Currency').selectOption('GBP')
-  await form.getByLabel('Amount').fill('10.05')
+  await form.getByLabel(/^Amount\b/).fill('10.05')
   await form.getByRole('button', { name: 'Add receipt', exact: true }).click()
-  await page.waitForURL(url => url.pathname.startsWith('/finance/live/cash/receipts/'))
+  await page.waitForURL(url => /^\/finance\/live\/cash\/receipts\/[0-9a-f-]{36}$/.test(url.pathname))
   const record = page.getByRole('button', { name: 'Record expense', exact: true })
   const match = page.getByRole('button', { name: 'Find an existing expense', exact: true })
   await record.waitFor()

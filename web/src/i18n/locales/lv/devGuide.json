@@ -8,9 +8,9 @@
     "items": [
       "Sadaļā Dev atveriet darbu un izvēlieties darbplūsmas. Sāciet ar veidni vai tukšu audeklu. Pieskarieties solim, lai to rediģētu. Saglabājiet melnrakstu un publicējiet versiju. Pieteikuma plānu rediģējiet tā atkarību sadaļā.",
       "Galvenajā sānjoslā zem <strong>Projects</strong> (Projekti) atveriet <strong>Dev</strong>. Tas atveras lapā <strong>Work</strong> (Darbs).",
-      "Dev izvēlnē ir trīs lapas: <strong>Work</strong>, <strong>Machines</strong> (Mašīnas) un <strong>Failing CI</strong> (Neveiksmīgs CI), tad <strong>Needs you</strong> (Gaida jūs) un <strong>Tickets in progress</strong> (Uzdevumi darbā) ar vienu rindu katram uzdevumam. Pēc tām uzskaitītas kodēšanas sesijas jūsu datoros.",
+      "Dev izvēlnē ir trīs lapas: <strong>Work</strong>, <strong>Machines</strong> (Mašīnas) un <strong>Failing CI</strong> (Neveiksmīgs CI), tad <strong>Needs you</strong> (Gaida jūs) un <strong>Tickets in progress</strong> (Uzdevumi darbā) ar vienu rindu katram uzdevumam. Pēc tām ir jūsu T3 Code sesijas zem <strong>T3 Sessions</strong>; nospiediet, lai atvērtu vai aizvērtu sarakstu.",
       "Tālrunī Dev atveras ar izvēlni. Tur izvēlieties <strong>Work</strong> vai uzdevumu.",
-      "Mašīnas lapa atveras no tās rindas lapā <strong>Machines</strong>. Tajā ir cilnes <strong>Monitor</strong> (Uzraudzība), <strong>Computer sessions</strong> (Datoru sesijas) un <strong>Availability</strong> (Pieejamība), bet augšā — <strong>Pause all work</strong> (Pauzēt visu darbu)."
+      "Mašīnas lapa atveras no tās rindas lapā <strong>Machines</strong>. Tajā ir cilnes <strong>Monitor</strong> (Uzraudzība), <strong>Computer sessions</strong> (Datoru sesijas) un <strong>Availability</strong> (Pieejamība), bet augšā — <strong>Pause all work</strong> (Pauzēt visu darbu). <strong>Monitor</strong> grafikā rāda procesora un grafikas kartes noslodzi pēdējās 60 sekundēs; tālruņa un planšetdatora lietotnēs pieskarieties grafikam, lai nolasītu konkrētu brīdi."
     ]
   },
   "before": {
@@ -29,10 +29,10 @@
       "<strong>Katrs izstrādātājs to instalē un pierakstās pats.</strong> Nessie neinstalē T3 Code, nesatur nevienu tā daļu un to neaizstāj.",
       "<strong>Nessie savienojas ar to no ārpuses, kā lietotne</strong>, un tikai tad, kad izstrādātājs to izvēlas. Izstrādātājs apstiprina savienojumu T3 Code un tur var to atsaukt.",
       "<strong>Pavediens, ko Nessie sāk uzdevumam, ir parasts T3 Code pavediens.</strong> Tas redzams paša T3 Code lietotnēs blakus citiem izstrādātāja pavedieniem.",
-      "Sadaļā Dev atveriet vietējo T3 Code sesiju, lai lasītu agrākos ziņojumus, sūtītu norādījumus vai apturētu izpildi. Atkārtoti pierakstīties nav nepieciešams.",
+      "Sadaļā Dev atveriet vietējo T3 Code sesiju, lai lasītu agrākos ziņojumus, sūtītu norādījumus vai apturētu izpildi. Atkārtoti pierakstīties nav nepieciešams. Ritinot uz augšu T3 Code sesijā, vecākie ziņojumi tiek ielādēti automātiski.",
       "<strong>Nessie lasa tikai tos pavedienus, ko pats sācis uzdevumiem.</strong> Citi izstrādātāja T3 Code pavedieni Nessie netiek ne uzskaitīti, ne lasīti. Pieteikumā redzams darba zars un pēdējā izpildē izmantotais modelis. Ja savienojums pārtrūkst, turpiniet to pašu sesiju. Pēc katras izmaiņu nosūtīšanas ir nepieciešama jauna pārskatīšana. Datora īpašnieks katru iestatīšanas pieprasījumu apstiprina atsevišķi. Sadaļā Dev pieteikumu sarakstes var tikai lasīt."
     ],
-    "native": "Kodēšanas sesijas, ko darbina pats Nessie Computer, strādā kā iepriekš: tās redzamas tajos pašos sarakstos, un īpašnieks uz tām atbild sesijas lapā sadaļā Dev."
+    "native": "Dev uzskaita T3 Code sesijas. Kodēšanas sesijas, ko darbina pats Nessie Computer, strādā kā iepriekš: atveriet tās no uzdevuma vai no sarunas, kas tās sāka."
   },
   "work": {
     "title": "Skatiet, kuri uzdevumi tiek izstrādāti",
@@ -43,7 +43,7 @@
       "Skatiet <strong>Needs you</strong> izvēlnē vai posmu <strong>Needs you</strong> sarakstā. Šie uzdevumi gaida atbildi, ko varat dot tikai jūs.",
       "Atveriet rindu, lai redzētu šī uzdevuma izstrādi."
     ],
-    "allSessions": "Zem saraksta <strong>All coding sessions</strong> (Visas kodēšanas sesijas) rāda visas kodēšanas sesijas jums sasniedzamajos datoros, arī tās, kas sāktas bez uzdevuma.",
+    "allSessions": "Zem saraksta <strong>T3 Sessions</strong> rāda jūsu T3 Code sesijas no katra datora, kas tās rāda, ar datoru, projekta etiķeti, statusa krāsu, PR skaitu un modeļa ikonu katrā rindā. Kamēr dators ir bezsaistē, tā pēdējais saraksts paliek šeit.",
     "figure": {
       "alt": "Dev lapa Work: uzdevumu saraksts ar posmu, aģentu un sesijām, kas ar tiem strādā, un pull request. Divi augšējie uzdevumi atzīmēti Needs you.",
       "caption": "Work uzskaita izstrādājamos uzdevumus. Tie, kas gaida jūs, ir pirmie."
@@ -55,8 +55,9 @@
       "Atveriet uzdevumu no <strong>Work</strong> vai no Dev izvēlnes.",
       "Ja sesija gaida jūs, par to vēsta paziņojums augšā. T3 Code sesijai nospiediet <strong>Answer in T3 Code</strong> (Atbildēt T3 Code) un atbildiet tur. Nessie Computer sesijai nospiediet <strong>Answer it</strong> (Atbildēt tai), lai atbildētu tās lapā sadaļā Dev.",
       "Sadaļā <strong>Working on it</strong> katra rinda ir viena kodēšanas sesija: <strong>Main session</strong> (Galvenā sesija), <strong>Review session</strong> (Pārskatīšanas sesija) vai <strong>Helper session</strong> (Palīgsesija) ar stāvokli, mašīnu un modeli.",
-      "Atveriet T3 Code sesiju, lai izlasītu, ko tā izdarīja: jūsu norādījumus, aģenta ziņas un katru darbināto rīku; <strong>Show output</strong> (Rādīt izvadi) parāda rezultātu. Senākiem soļiem nospiediet <strong>Show earlier</strong> (Rādīt agrākos).",
+      "Atveriet T3 Code sesiju, lai izlasītu, ko tā izdarīja: jūsu norādījumus, aģenta ziņas un katru darbināto rīku; <strong>Show output</strong> (Rādīt izvadi) parāda rezultātu. Ritinot uz augšu T3 Code sesijā, vecākie ziņojumi tiek ielādēti automātiski.",
       "Lai atbildētu sesijai vai mainītu tās virzienu, nospiediet <strong>Open in T3 Code</strong>.",
+      "<strong>Tokens used</strong> (Izmantotie tokeni) rāda, ko katrs modelis izlasīja un uzrakstīja šī pieteikuma T3 Code sesijās un cik izpildes neizdevās vai tika restartētas. “At least” (vismaz) nozīmē, ka par daļu lietojuma nav ziņots. Skaitļiem vajadzīgs atjaunināts Nessie Computer mašīnā, kurā darbojas T3 Code.",
       "Apakšā <strong>What happened</strong> (Kas notika) uzskaita uzdevuma notikumus, jaunākos pirmos. Augšā <strong>Open ticket</strong> (Atvērt uzdevumu) un <strong>Open work conversation</strong> (Atvērt darba sarunu) aizved uz uzdevumu tā dēlī un uz aģenta sarunu par to."
     ],
     "readOnly": "Sesijas lapa sadaļā Dev ir žurnāls. Nekas, ko tur darāt, nesasniedz sesiju; uz to atbildat T3 Code.",
@@ -109,7 +110,7 @@
     "steps": [
       "Sadaļā <strong>What this machine is</strong> (Kas ir šī mašīna) izvēlieties <strong>A personal computer</strong> (Personīgais dators) (vispirms īpašnieka darbs) vai <strong>A team machine</strong> (Komandas mašīna) (atvēlēta komandas darbam; uzdevumi vispirms nonāk šeit).",
       "Sadaļā <strong>Coding sessions</strong> slēdzis <strong>Agents may work on tickets here</strong> (Aģenti šeit drīkst strādāt ar uzdevumiem) ieslēdz vai izslēdz darbu ar uzdevumiem.",
-      "Sadaļā <strong>When</strong> (Kad) izvēlieties <strong>Any time</strong> (Jebkurā laikā), <strong>Only during these hours</strong> (Tikai šajās stundās) vai <strong>Not during these hours</strong> (Ne šajās stundās), atzīmējiet dienas un iestatiet katras dienas laikus un <strong>Time zone</strong> (Laika josla). Lai darba datoru izmantotu naktīs un nedēļas nogalēs, izvēlieties <strong>Not during these hours</strong> un ievadiet savu darba laiku.",
+      "Sadaļā <strong>When</strong> (Kad) izvēlieties <strong>Any time</strong> (Jebkurā laikā), <strong>Only during these hours</strong> (Tikai šajās stundās) vai <strong>Not during these hours</strong> (Ne šajās stundās), atzīmējiet dienas un iestatiet katras dienas laikus un <strong>Time zone</strong> (Laika josla). Lai darba datoru izmantotu naktīs un nedēļas nogalēs, izvēlieties <strong>Not during these hours</strong> un ievadiet savu darba laiku. Android ierīcē meklējiet laika joslu pēc pilsētas.",
       "Sadaļā <strong>How many at once</strong> (Cik vienlaikus) iestatiet <strong>Sessions at once</strong> (Sesijas vienlaikus): lielāko kodēšanas sesiju skaitu, kas mašīnā drīkst darboties vienlaikus, ieskaitot palīgsesijas.",
       "Personīgajā datorā ieslēdziet <strong>Lend to the team</strong> (Aizdot komandai), lai komandas uzdevumi tajā varētu darboties iepriekš norādītajās stundās.",
       "Sadaļā <strong>Builds</strong> slēdzis <strong>Builds may run on this machine</strong> (Šajā mašīnā drīkst darboties būvējumi) un tā paša stundas nosaka, vai komandas būvējumi un testi drīkst tur darboties."
@@ -153,17 +154,17 @@
     "agentPicks": "Vairāk aģentam nevajag. Tas redz, kuros datoros darbojas jūsu T3 Code un kādi projekti tajā ir, un pats izvēlas projektu katram uzdevumam; projektu vai adresi tam ievadīt nevajag."
   },
   "apps": {
-    "title": "Dev iPhone un iPad lietotnēs",
-    "intro": "iPhone un iPad lietotnēs atveriet cilni <strong>More</strong> un izvēlieties <strong>Dev</strong>. Tas atveras savā izvēlnē (<strong>Work</strong>, <strong>Machines</strong> un <strong>Failing CI</strong>, tad uzdevumi, kam vajadzīgi jūs, un uzdevumi darbā), un jebkurā ekrānā varat vilkt uz leju, lai to izlasītu vēlreiz.",
+    "title": "Dev tālruņa lietotnēs",
+    "intro": "Tālruņa lietotnēs atveriet <strong>More</strong> un izvēlieties <strong>Dev</strong>. Tas atveras savā izvēlnē (<strong>Work</strong>, <strong>Machines</strong> un <strong>Failing CI</strong>, tad uzdevumi, kam vajadzīgi jūs, un uzdevumi darbā), un jebkurā ekrānā varat vilkt uz leju, lai to izlasītu vēlreiz.",
     "items": [
       "<strong>Work</strong>: pārslēdzieties starp <strong>In progress</strong> un <strong>Done</strong> un atveriet uzdevumu.",
       "Uzdevums: izlasiet tā posmu, tā kodēšanas sesijas un <strong>What happened</strong>, un sadaļā <strong>Where it runs</strong> izvēlieties platformu vai mašīnu. Kad sesija gaida jūs, nospiediet <strong>Answer in T3 Code</strong>.",
       "Sesijas žurnāls: izlasiet, ko T3 Code sesija darīja. Lai atbildētu, nospiediet <strong>Open in T3 Code</strong>.",
       "<strong>Machines</strong>: izlasiet komandas mašīnu, jūsu datoru un ar jums kopīgoto datoru <strong>Capacity</strong> un apskatiet T3 Code savienojumus.",
-      "Mašīna: sadaļā <strong>Availability</strong> iestatiet, kas ir mašīna, stundas kodēšanas sesijām un būvējumiem, <strong>Sessions at once</strong> un <strong>Lend to the team</strong> vai nospiediet <strong>Pause all work</strong> vai <strong>Resume work</strong>. Katra izvēle tiek saglabāta uzreiz. Stundām tiek izmantota laika josla, kas parādīta zem dienām."
+      "Mašīna: sadaļā <strong>Availability</strong> iestatiet, kas ir mašīna, stundas kodēšanas sesijām un būvējumiem, <strong>Sessions at once</strong> un <strong>Lend to the team</strong> vai nospiediet <strong>Pause all work</strong> vai <strong>Resume work</strong>. Katra izvēle tiek saglabāta uzreiz. Stundām tiek izmantota laika josla, kas parādīta zem dienām.",
+      "Programmēšanas sesija: nosūtiet ziņojumu vai apturiet to, kad savienojums to ļauj. Termināļa ekrānu var lasīt, bet tajā nevar rakstīt."
     ],
-    "pages": "Mašīnas cilnes <strong>Monitor</strong> un <strong>Sessions</strong>, <strong>Live load</strong> lapā <strong>Machines</strong>, <strong>Failing CI</strong> un sesija, ko Nessie Computer palaiž pats, lietotnē atveras kā tās pašas lapas, ko rāda pārlūks. Atpakaļ aizved jūs uz vietu, kur bijāt. Sāniski turēts tālrunis visu Dev rāda kā lapas. Uzdevumi, mašīnas un tas, kas tos drīkst mainīt, ir tādi paši kā pārlūkā.",
-    "android": "Android ierīcē atveriet sadaļu Vairāk un izvēlieties Dev, lai skatītu pieteikumus, lasītu sesiju žurnālus vai mainītu datora pieejamību. Izvēlnē Dev atveriet uzdevumu vai programmēšanas sesiju. Vispirms tiek rādīti uzdevumi, kas gaida jūsu atbildi."
+    "pages": "Tīmeklī, iOS un Android ierīcēs Dev savienojuma atjaunošanas laikā rāda šajā ierīcē saglabātās sesijas un ziņojumus. Pēc piekļuves tiesību pārbaudes atkal varēsiet sūtīt ziņojumus. iOS un Android ierīcēs atveriet Builderella, lai apskatītu būvējumu žurnālus, vai DeepTest, lai sekotu esošajiem pieteikumiem."
   },
   "words": {
     "title": "Ko nozīmē vārdi",
@@ -272,7 +273,7 @@
   },
   "organize": {
     "title": "T3 Code sesiju kārtošana",
-    "text": "Sadaļā Dev → Work → Visas programmēšanas sesijas atveriet ⋯, lai piespraustu, atliktu, pabeigtu vai arhivētu sesiju. Grupā var apvienot sesijas no vairākiem datoriem. Atjaunojiet sesiju no arhīva. Izvēlne ir arī sesijā, uzdevumā un žurnālā. Galvenā sesija paliek atvērta, kamēr uzdevums tiek veikts vai pārskatīts.",
+    "text": "Sadaļā Dev → Work → T3 Sessions atveriet ⋯, lai piespraustu, atliktu, pabeigtu vai arhivētu sesiju. Grupā var apvienot sesijas no vairākiem datoriem. Atjaunojiet sesiju no arhīva. Izvēlne ir arī sesijā, uzdevumā un žurnālā. Galvenā sesija paliek atvērta, kamēr uzdevums tiek veikts vai pārskatīts.",
     "availability": "Uzdevuma un žurnāla izvēlnē sesiju var pabeigt, atvērt no jauna, grupēt, arhivēt vai atjaunot. T3 Code iestatījumos atveriet Labs un ieslēdziet Thread Groups."
   },
   "deepTest": {

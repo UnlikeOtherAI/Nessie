@@ -14,6 +14,7 @@ import { ConfirmDialog } from '../components/shared/ConfirmDialog'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { appText } from '../i18n/apps'
 import {
+  appCanBeRemoved,
   appDetailTabIds,
   appDetailTabs,
   appNotFoundMessage,
@@ -43,11 +44,9 @@ const CONNECT_INTENT = ['connect'] as const
  * person sees the app's stated authentication requirements and its audience
  * before the server is contacted.
  */
-export const AppDetailPage = () => {
-  const { t } = useTranslation('apps')
-  const navigate = useOpenRoute()
-  const { slug } = useParams<{ slug?: string }>()
-  const { data: app, isPending } = useApp(slug)
+export const useAppDetail = (slug?: string) => {
+  const query = useApp(slug)
+  const { data: app, isPending } = query
   const administers = useIsOrganizationAdmin()
   const [connectScope, setConnectScope] = useState<AppConnectScopeChoice | null>(null)
   const [reconnecting, setReconnecting] = useState<AppConnectionSummaryRecord | null>(null)
@@ -55,7 +54,6 @@ export const AppDetailPage = () => {
   const [editOpen, setEditOpen] = useState(false)
   const [removeError, setRemoveError] = useState<string | null>(null)
   const removeApp = useRemoveAppConnections()
-  const phoneNavigation = usePhoneNavigation()
   const viewer = useMemo(() => ({ administers }), [administers])
   // Called before the loading/absent early returns, as every hook must be.
   // With no app yet the offered list is empty, so `?tab=` reads as About
@@ -85,6 +83,32 @@ export const AppDetailPage = () => {
     else setConnectScope('user')
   }, [app?.availableForNewConnections, app?.integrationPath, connect, connectPending, connectSerial, redirect])
 
+  const closeRemove = () => {
+    if (removeApp.isPending) return
+    setRemoveError(null)
+    setRemoveOpen(false)
+  }
+
+  const remove = () => {
+    if (!app || !appCanBeRemoved(app) || removeApp.isPending) return
+    removeApp.mutate(app.connections.map((connection) => connection.id), {
+      onError: (cause) => setRemoveError(formErrorMessage(cause, appText('detail.removeError'))),
+      onSuccess: () => setRemoveOpen(false),
+    })
+  }
+  return { query, app, isPending, viewer, activeTab, selectTab, connectScope, setConnectScope, reconnecting,
+    setReconnecting, editOpen, setEditOpen, removeOpen, setRemoveOpen, removeApp, removeError, setRemoveError,
+    closeRemove, remove }
+}
+
+export const AppDetailPage = () => {
+  const { t } = useTranslation('apps')
+  const navigate = useOpenRoute()
+  const { slug } = useParams<{ slug?: string }>()
+  const phoneNavigation = usePhoneNavigation()
+  const { app, isPending, viewer, activeTab, selectTab, connectScope, setConnectScope, reconnecting,
+    setReconnecting, editOpen, setEditOpen, removeOpen, setRemoveOpen, removeApp, removeError, setRemoveError,
+    closeRemove, remove } = useAppDetail(slug)
   // Apps owns this detail's immediate parent, and every layout resolves Back
   // through the shell's one ledger-aware action (docs/navigation/overview.md
   // §4) — the labelled Apps doorway, an edge swipe and Android hardware Back
@@ -132,12 +156,6 @@ export const AppDetailPage = () => {
         </div>
       </div>
     )
-  }
-
-  const closeRemove = () => {
-    if (removeApp.isPending) return
-    setRemoveError(null)
-    setRemoveOpen(false)
   }
 
   return (
@@ -193,12 +211,7 @@ export const AppDetailPage = () => {
         confirmLabel={removeApp.isPending ? appText('detail.removing') : appText('detail.removeAllAccounts')}
         destructive
         onCancel={closeRemove}
-        onConfirm={() => {
-          removeApp.mutate(app.connections.map((connection) => connection.id), {
-            onError: (cause) => setRemoveError(formErrorMessage(cause, appText('detail.removeError'))),
-            onSuccess: () => setRemoveOpen(false),
-          })
-        }}
+        onConfirm={remove}
         open={removeOpen}
         pending={removeApp.isPending}
         title={appText('detail.removeTitle', { name: app.displayName })}

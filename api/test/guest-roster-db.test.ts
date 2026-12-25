@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-import { guestRosterSubjects, guestsOutsideProject } from '@nessie/team-admin'
+import { guestColleagues, guestRosterSubjects, guestsOutsideProject } from '@nessie/team-admin'
 
+import { listOrganizationPresence } from '../src/services/presence.js'
 import { guestTeam } from './guest-team-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -14,7 +15,7 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
  */
 dbTest('a guest sees the people they work with, and a member the whole team', async t => {
   const team = await guestTeam(t)
-  const { prisma, teamId, inside, closedRoom, guest, owner, colleague } = team
+  const { prisma, organizationId, teamId, inside, closedRoom, guest, owner, colleague } = team
   const subjects = new Map<string, string>()
   for (const id of [guest, owner, colleague]) {
     const uoaSub = `subject-${randomUUID()}`
@@ -28,6 +29,15 @@ dbTest('a guest sees the people they work with, and a member the whole team', as
   // Null is "nobody is left out": a member's people are the whole team.
   assert.equal(await seenBy(colleague), null)
   assert.equal(await guestRosterSubjects(prisma, { teamId, subject: undefined }), null)
+
+  // So is who is online: a colleague they do not work with is not in it.
+  await prisma.userPresence.createMany({
+    data: [owner, colleague].map((userId) => ({ organizationId, userId, lastSeenAt: new Date() })) })
+  const present = async (userIds: string[] | null) =>
+    (await listOrganizationPresence(prisma, organizationId, userIds)).map((entry) => entry.userId).sort()
+  const colleagues = await guestColleagues(prisma, { teamId, subject: subjects.get(guest) })
+  assert.deepEqual(await present(colleagues!.map((person) => person.userId)), [owner])
+  assert.deepEqual(await present(null), [owner, colleague].sort())
 
   // A colleague in a private room of the guest's project stays unseen until they share an open one.
   assert.equal(await prisma.channelMember.count({ where: { channelId: closedRoom.channelId, userId: colleague } }), 1)

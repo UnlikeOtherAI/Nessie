@@ -75,7 +75,7 @@
     "installation": {
       "navLabel": "Začínáme",
       "title": "Začněte s Nessie",
-      "summary": "Přihlaste se do Nessie Cloud, najděte svůj tým nebo jako podnikový zákazník nasaďte platformu Nessie na infrastrukturu své organizace."
+      "summary": "Přihlaste se do Nessie Cloud, najděte svůj tým nebo si Nessie nainstalujte na vlastní server."
     },
     "api": {
       "navLabel": "API",

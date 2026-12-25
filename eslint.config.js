@@ -248,6 +248,8 @@ export default [
     ignores: [
       'admin/src/hooks/useViewport.ts',
       'admin/src/providers/ThemeProvider.tsx',
+      // The theme of Admin controllers running in the apps, where ThemeProvider is not mounted.
+      'admin/src/pages/admin/native-admin/host/HostPreferences.tsx',
       'admin/src/navigation/mobile-shell.ts',
       'admin/src/layouts/admin-shell/ResizableSidebar.tsx',
       // The same drag geometry, lifted out of useReplyThread so the reply
@@ -357,9 +359,13 @@ export default [
     },
   },
   {
-    // Router dispatch belongs to navigation and the named shell controller adapter.
+    // Router dispatch belongs to navigation and the two named shell adapters: the web app's, and the one
+    // that puts the native stack behind Admin controllers running in the apps.
     files: ['admin/src/**/*.ts', 'admin/src/**/*.tsx'],
-    ignores: ['admin/src/navigation/**', 'admin/src/layouts/admin-shell/PhoneNavigationProvider.tsx'],
+    ignores: [
+      'admin/src/navigation/**', 'admin/src/layouts/admin-shell/PhoneNavigationProvider.tsx',
+      'admin/src/pages/admin/native-admin/host/HostRouter.tsx',
+    ],
     rules: {
       'no-restricted-imports': ['error', { paths: [{ name: 'react-router-dom',
         importNames: ['useNavigate'],

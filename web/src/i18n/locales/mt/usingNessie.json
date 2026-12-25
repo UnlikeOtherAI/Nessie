@@ -3,7 +3,7 @@
     "navigation": {
       "title": "Sib triqtek madwar Nessie",
       "text": [
-        "Meta tiftaħ l-indirizz Nessie tat-tim tiegħek, tibda f’<strong>Kanali</strong>. Uża n-navigazzjoni fuq ix-xellug fuq kompjuter, jew it-tabs fil-qiegħ fuq telefon, biex tiċċaqlaq bejn l-oqsma. F’browser tat-telefon, iċċekkja <strong>Aktar</strong> jekk tab ma tkunx tidher. Meta terġa’ tiftaħ l-app tal-Android, tista’ tagħżel fejn tmur waqt li Nessie tivverifika jekk intix illoggjat. Tektek kanal li użajt dan l-aħħar. Jinfetaħ meta Nessie jikkonferma li għad għandek aċċess.",
+        "Meta tiftaħ l-indirizz Nessie tat-tim tiegħek, tibda f’<strong>Kanali</strong>. Uża n-navigazzjoni fuq ix-xellug fuq kompjuter, jew it-tabs fil-qiegħ fuq telefon, biex tiċċaqlaq bejn l-oqsma. F’browser tat-telefon, iċċekkja <strong>Aktar</strong> jekk tab ma tkunx tidher.",
         "Erġa’ lura għal <strong>Kanali</strong> biex <conversations>tkompli konverżazzjoni</conversations>, iftaħ <strong>Proġetti</strong> biex <projects>ssib proġett</projects>, jew iftaħ <strong>Dokumenti</strong> biex <documents>ssib fajl</documents>.",
         "Uża <strong>Kanali riċenti</strong> biex taqbeż lura għal konverżazzjoni li żort. Fuq kompjuter, uża <strong>Lura</strong> u <strong>’L quddiem</strong> fil-bar ta’ fuq biex terġa’ tgħaddi minn fejn kont."
       ]
@@ -46,6 +46,18 @@
       "text": [
         "Fittex fid-<docs>dokumenti ta’ Nessie</docs> għall-passi ta’ kompitu. Biex tirrapporta problema jew tissuġġerixxi titjib, iftaħ il-menu tal-kont tiegħek u agħżel <strong>Ibgħat feedback</strong>. Fuq telefon, sib il-menu tal-kont fil-parti ta’ fuq ta’ <strong>Kanali</strong>.",
         "Tista’ wkoll tistaqsi lil kwalunkwe aġent bi kliemek, pereżempju “Kif inżid kollega?”. Isib il-passi f’din id-dokumentazzjoni u jagħtik il-link tal-paġna. Għidlu “Ħudni hemm” u jiftaħlek il-paġna."
+      ]
+    },
+    "phoneApps": {
+      "title": "L-apps tal-mowbajl",
+      "items": [
+        "Wara l-aġġornament għall-apps il-ġodda, kulħadd jidħol darba oħra. Jekk tħassar app u terġa’ tinstallaha, tinħareġ ukoll.",
+        "Mowbajl wieħed iżomm sa sitt kontijiet; żidhom u ibdelhom mill-menu tal-kont. Meta toħroġ, id-data salvata u n-notifiki ta’ dak il-kont jitneħħew mill-mowbajl.",
+        "L-apps iżommu kopja taċ-chats, proġetti, biljetti, dokumenti, tabelli, dashboards, listi tal-klijenti u Familja, biex l-iskrins jinfetħu minnufih u mbagħad jaġġornaw.",
+        "Ma jżommux kopja tal-paġni tal-Amministrazzjoni, il-Finanzi, il-posta konnessa, it-twissijiet, il-passwords, l-iskrins tas-sigurtà tal-Familja jew ir-riżultati tat-tiftix.",
+        "Dev iżomm is-sessjonijiet li ftaħt. Sessjoni T3 Code tibqa’ tinqara anke meta l-kompjuter tagħha jkun mitfi.",
+        "L-Amministrazzjoni u s-Settings tiegħek għandhom l-istess paġni bħall-app tal-web; li tara jiddependi mir-rwol tiegħek. Links għal paġni ta’ Nessie fir-risposta ta’ aġent jew fuq kard jinfetħu fl-app. Links maqsuma u formoli pubbliċi jinfetħu f’browser.",
+        "Biex tirrapporta problema, ħawwad il-mowbajl jew it-tablet. Jinfetaħ il-feedback bi stampa tal-iskrin mehmuża, li tista’ tneħħi qabel tibgħat. Ma jiġri xejn waqt li jkun hemm password jew ċavetta fuq l-iskrin."
       ]
     }
   }

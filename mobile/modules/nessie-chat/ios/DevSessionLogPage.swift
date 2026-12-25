@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 
 /// What one T3 Code session did for its ticket, oldest first: the instructions it was
@@ -7,6 +8,7 @@ struct DevSessionLogPage: View {
   @Environment(\.openURL) private var openURL
   let api: ChatAPI
   let sessionID: String
+  let navigate: (String) -> Void
   @State private var revision = 0
   @State private var title = ""
   @State private var openInT3: URL?
@@ -25,11 +27,12 @@ struct DevSessionLogPage: View {
       DevRead(
         api: api, path: path, loadingKey: "log.loading", errorKey: "log.loadError", revision: revision,
         // A thread that works is read again quickly; a settled one is read once.
-        every: { ["working", "starting", "waiting"].contains($0["session"]["state"].text) ? .seconds(4) : nil }
-      ) { data in
+        every: { value in
+          ["working", "starting", "waiting"].contains(value["session"]["state"].text) ? .seconds(4) : nil
+        }, content: { data in
         let session = data["session"]
         let cursor = readOlder ? olderCursor : data["olderCursor"].text
-        let entries = older + data["entries"].items
+        let entries = DevSync.join(older, data["entries"].items).items
         Section {
           HStack(spacing: 8) {
             DevWords.sessionPill(session)
@@ -38,6 +41,12 @@ struct DevSessionLogPage: View {
               .font(.subheadline).foregroundStyle(.secondary)
           }
           DevNote(text: devText("log.readOnly"))
+          if session["organize"]["canOrganize"].yes {
+            DevOrganizeMenu(
+              api: api, subject: .session(session), ticketScope: true,
+              navigate: navigate, moved: { revision += 1 },
+              label: { NessieIcon(.more).frame(minWidth: 44, minHeight: 44) })
+          }
         }
         .onAppear { adopt(session) }
         .onChange(of: session) { _, next in adopt(next) }
@@ -49,7 +58,7 @@ struct DevSessionLogPage: View {
           if entries.isEmpty { Text(devText("log.empty")) }
           ForEach(entries, id: \.self) { DevLogEntry(entry: $0) }
         }
-      }
+      })
     }
     .refreshable { revision += 1 }
     .navigationTitle(title.isEmpty ? devText("log.title") : title)
@@ -74,7 +83,7 @@ struct DevSessionLogPage: View {
     Task { @MainActor in
       defer { olderPending = false }
       do {
-        let page = try await api.get(ClientsLink.api(path, ["before": cursor]))
+        let page = try await DevSnapshots.shared.earlierLog(api, path: path, cursor: cursor)
         guard api.isActive else { return }
         older = page["entries"].items + older
         olderCursor = page["olderCursor"].text
@@ -96,7 +105,8 @@ private struct DevLogEntry: View {
   var body: some View {
     let kind = entry["kind"].text
     if kind == "status" {
-      Text([when, entry["text"].text].filter { !$0.isEmpty }.joined(separator: " · "))
+      Text([when, entry["text"].text]
+          .filter { !$0.isEmpty }.joined(separator: " · "))
         .font(.caption).foregroundStyle(palette.textMuted)
     } else {
       VStack(alignment: .leading, spacing: 6) {
@@ -128,9 +138,11 @@ private struct DevLogEntry: View {
     return HStack(spacing: 8) {
       Text(name).font(.caption.weight(.semibold)).lineLimit(1)
       if !status.isEmpty {
-        DevPill(text: devWord("log.tool", status), tone: status == "failed" ? .danger : status == "succeeded" ? .success : .info)
+        DevPill(text: devWord("log.tool", status), tone: status == "failed" ? .danger :
+                  status == "succeeded" ? .success : .info)
       }
-      Text([when, entry["truncated"].yes ? devText("log.shortened") : ""].filter { !$0.isEmpty }.joined(separator: " · "))
+      Text([when, entry["truncated"].yes ? devText("log.shortened") : ""]
+          .filter { !$0.isEmpty }.joined(separator: " · "))
         .font(.caption).foregroundStyle(palette.textMuted)
     }
   }

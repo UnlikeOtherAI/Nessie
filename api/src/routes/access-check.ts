@@ -42,11 +42,13 @@ const NOT_FOUND = {
 
 export type SystemAdminAuthority = (actor: AuthorizedActionContext) => Promise<boolean>
 
-const liveSystemAdminAuthority: SystemAdminAuthority = async (actor) => {
+const liveSystemAdminAuthority = async (
+  actor: AuthorizedActionContext, assuranceResolver: RouteDeps['uoaAssuranceResolver'],
+) => {
   if (!actor.actionContext.uoaIdentity) return false
   try {
     return await readUoaSystemAdminCapability(
-      actor.actionContext.uoaIdentity.organizationId, actor.actionContext.uoaIdentity,
+      actor.actionContext.uoaIdentity.organizationId, actor.actionContext.uoaIdentity, { assuranceResolver },
     )
   } catch (error) {
     if (error instanceof UoaRosterIdentityError || error instanceof UoaRosterRejectedError) return false
@@ -57,7 +59,7 @@ const liveSystemAdminAuthority: SystemAdminAuthority = async (actor) => {
 export const registerAccessCheckRoutes = (
   app: FastifyInstance,
   deps: Pick<RouteDeps, 'prisma' | 'requireActorContext' | 'requireUserActor' | 'uoaAssuranceResolver'>,
-  authorizeSystemAdmin: SystemAdminAuthority = liveSystemAdminAuthority,
+  authorizeSystemAdmin: SystemAdminAuthority = actor => liveSystemAdminAuthority(actor, deps.uoaAssuranceResolver),
 ): void => {
   app.get('/api/v1/identity/accounts/access-check-capability', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)

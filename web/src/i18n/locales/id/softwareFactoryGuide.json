@@ -265,7 +265,7 @@
       "Siapa yang boleh me-merge diatur oleh aturan repositori Anda dan instruksi pengiriman yang Anda berikan kepada CTO. Nessie tidak melewati perlindungan cabang.",
       "Pemeriksaan staging membandingkan versi yang dilaporkan staging dengan versi yang sedang disetujui. Ia memerlukan alamat staging di kebijakan pengiriman ruang kerja; hapus langkahnya jika Anda tidak memiliki situs staging.",
       "Jika pemeriksaan live gagal setelah rilis, tiket kembali ke <strong>Sedang dikerjakan</strong> beserta alasannya. Setelah rilis baru, pilih <strong>Check again</strong>.",
-      "Alur kerja berjalan di Nessie yang di-hosting. Anda hanya memasang aplikasi Nessie Computer di mesin Anda. Menjalankan platform Nessie itu sendiri di infrastruktur Anda adalah pengaturan perusahaan yang terpisah."
+      "Alur kerja berjalan di Nessie Cloud atau di platform yang Anda host sendiri. Untuk menghubungkan mesin, pasang Nessie Computer di mesin tersebut."
     ]
   }
 }

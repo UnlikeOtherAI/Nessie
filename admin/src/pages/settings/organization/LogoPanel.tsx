@@ -18,7 +18,7 @@ import { SettingsGroup, SettingsMediaRow, SettingsRow } from '../../../component
 
 const ADMIN_ROLES = new Set(['owner', 'admin'])
 
-export const LogoPanel = () => {
+export function useOrganizationLogo() {
   const { t } = useTranslation('settings')
   const { token } = useAuthSession()
   const { data: organization, isLoading } = useCurrentOrganization()
@@ -29,7 +29,6 @@ export const LogoPanel = () => {
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
 
-  const logoUrl = useAuthedObjectUrl(organization?.logoAttachmentId ?? null, token)
   const canEdit = organization ? ADMIN_ROLES.has(organization.role) : false
   const busy = uploading || updateLogo.isPending
 
@@ -54,6 +53,7 @@ export const LogoPanel = () => {
       setNotice(t('organization.logoSaved'))
     } catch (saveError) {
       setError(formErrorMessage(saveError, t('organization.logoSaveFailed')))
+      throw saveError
     } finally {
       setUploading(false)
     }
@@ -69,6 +69,14 @@ export const LogoPanel = () => {
     })
   }
 
+  return { t, token, organization, isLoading, inputRef, selectedFile, setSelectedFile, handleFileChange,
+    handleSave, handleRemove, error, notice, canEdit, busy }
+}
+
+export const LogoPanel = () => {
+  const { t, token, organization, isLoading, inputRef, selectedFile, setSelectedFile, handleFileChange,
+    handleSave, handleRemove, error, notice, canEdit, busy } = useOrganizationLogo()
+  const logoUrl = useAuthedObjectUrl(organization?.logoAttachmentId ?? null, token)
   if (isLoading || !organization) {
     return (
       <SettingsGroup title={t('organization.logo')}>
@@ -128,7 +136,7 @@ export const LogoPanel = () => {
           description={t('organization.logoCropDescription')}
           file={selectedFile}
           onCancel={() => setSelectedFile(null)}
-          onSave={handleSave}
+          onSave={blob => handleSave(blob).catch(() => undefined)}
           saveLabel={t('organization.saveLogo')}
           shape="rounded"
           title={t('organization.editLogo')}

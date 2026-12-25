@@ -9,7 +9,7 @@
   "where": {
     "title": "Hol találja az egyes részeket",
     "items": [
-      "<strong>Ügynök → Készségek</strong>: kapcsolja be vagy ki a 13 beépített mérnöki készséget bármelyik ügynöknél.",
+      "<strong>Ügynök → Készségek</strong>: kapcsolja be vagy ki a 14 beépített mérnöki készséget bármelyik ügynöknél.",
       "<strong>Dokumentumok</strong> és <strong>Projekt → Dokumentumok</strong>: tegye közzé a csapat szintű és a projekt-specifikus <code>development.md</code> mérnöki útmutatókat.",
       "<strong>Dev → Modellbeállítások</strong>: válassza ki a csapat alapértelmezett kódolási és felülvizsgálati modelljeit, valamint a gondolkodási szinteket.",
       "<strong>Projekt → Áttekintés</strong>: kövesse nyomon, mi igényel beavatkozást, az aktív kódolási munkát, az ügyfél- és összeomlásnyomást, az ismétlődő ügynökhibákat és a hiányzó nyomonkövetési eszközöket.",
@@ -34,7 +34,7 @@
   "skills": {
     "title": "Válasszon mérnöki készségeket az ügynökéhez",
     "text": [
-      "A Nessie 13 beépített mérnöki készséget tartalmaz. Nyisson meg egy ügynököt, lépjen a <strong>Készségek</strong> fülre, és válassza ki, hogyan töltődjön be az egyes készségek: <strong>Elérhető</strong> (az ügynök akkor tölti be, amikor a feladat igényli), <strong>Mindig</strong> (minden futásnál betöltődik), vagy <strong>Kizárva</strong> (kikapcsolva).",
+      "A Nessie 14 beépített mérnöki készséget tartalmaz. Nyisson meg egy ügynököt, lépjen a <strong>Készségek</strong> fülre, és válassza ki, hogyan töltődjön be az egyes készségek: <strong>Elérhető</strong> (az ügynök akkor tölti be, amikor a feladat igényli), <strong>Mindig</strong> (minden futásnál betöltődik), vagy <strong>Kizárva</strong> (kikapcsolva).",
       "Egy dedikált CTO vagy vezető mérnöki ügynök esetén állítsa a <strong>Kód-felülvizsgálat</strong> (<code>code-review</code>) és a <strong>Mérnöki retrospektív</strong> (<code>retro</code>) készségeket <strong>Mindig</strong> módba, ha szeretné, hogy alapértelmezetten aktívak legyenek, a többit pedig tartsa <strong>Elérhető</strong> állapotban, hogy a beszélgetések fókuszáltak maradjanak."
     ],
     "headers": {
@@ -44,6 +44,7 @@
     },
     "rows": [
       ["<strong>CTO bevezetés</strong><br/><code>cto-onboarding</code>", "Beállítás", "Felmérje a projekt repóit, tábláit és dokumentumait, csak a hiányzó kérdéseket tegye fel, és vázolja fel vagy frissítse a csapat és a projekt <code>development.md</code> útmutatóit."],
+      ["<strong>Kérdezzen ki engem</strong><br/><code>grill-me</code>", "Tervezés", "Egy egészen új projektről kérdéskártyákon interjúvolja meg Önt, majd projektösszefoglalót, döntésnaplót és architektúrát ír a projekt Dokumentumai közé."],
       ["<strong>Kikérdezés dokumentumokkal</strong><br/><code>grill-with-docs</code>", "Tervezés", "Alaposan kikérdezze Önt, hogy a kódolás előtt tisztázza a tervezési kétértelműségeket a meglévő dokumentumokra és kódbázisra alapozva."],
       ["<strong>Specifikáció készítése</strong><br/><code>to-spec</code>", "Tervezés", "A közösen egyeztetett beszélgetést tömör, tesztelhető termékspecifikációvá alakítsa világos határokkal és példákkal."],
       ["<strong>Jegyekre bontás</strong><br/><code>to-tickets</code>", "Tervezés", "A jóváhagyott specifikációt kis, önállóan ellenőrizhető vertikális szelet jegyekre bontsa egy projekttáblán."],
@@ -88,7 +89,9 @@
     "title": "Állítsa be a kódolási és többmodelles felülvizsgálati alapértelmezéseket",
     "text": [
       "Nyissa meg a <dev>Dev → Modellbeállítások</dev> oldalt annak meghatározásához, hogy mely modellek és gondolkodási szintek kezeljék a tervezést, a megvalósítást, a gyors javításokat és a független felülvizsgálatokat a csatlakoztatott számítógépeken.",
-      "Ha az egyik modellcsaládot kódírásra, egy másikat pedig ellenvető felülvizsgálatra párosít, az olyan vakfoltokat is elkap, amelyeket egyetlen modell nem vesz észre. Frissítse a beállításokat, amikor új modellek jelennek meg a gépein — vagy módosítsa őket közvetlenül MCP-n keresztül."
+      "Ha az egyik modellcsaládot kódírásra, egy másikat pedig ellenvető felülvizsgálatra párosít, az olyan vakfoltokat is elkap, amelyeket egyetlen modell nem vesz észre. Frissítse a beállításokat, amikor új modellek jelennek meg a gépein — vagy módosítsa őket közvetlenül MCP-n keresztül.",
+      "Alapértelmezés szerint a CTO-ügynök egy független felülvizsgálót kér egy kis, könnyen visszavonható módosításhoz. Kettőt kér, különböző modellcsaládokból, ha a módosítás a bejelentkezést, a jogosultságokat, a számlázást, a titkokat vagy a tárolt adatokat érinti, vagy ha a kockázat nem egyértelmű. Az Ön saját felülvizsgálati szabályai mindig elsőbbséget élveznek.",
+      "A felülvizsgálat három kör után leáll, hacsak a projekt nem ad meg más korlátot. Ha súlyos probléma marad, az ügynök javaslattal együtt Ön elé tárja, és nem kezd új kört."
     ]
   },
   "learning": {
@@ -105,7 +108,8 @@
     ],
     "retroTitle": "Futtasson nyomvonal-alapú retrospektíveket",
     "retroText": [
-      "Kérje meg a CTO-ügynökét, hogy futtasson mérnöki retrospektívet egy sprint, egy epic vagy egy nehéz hét után. Emlékezetből való találgatás helyett az ügynök átvizsgálja a projekt nyilvános csatornáiban lévő legutóbbi befejezett és sikertelen futásokat, hogy kiemelje, mely eszközök hibáztak legtöbbször, mely futások akadtak el ugyanazon törött lépés újrapróbálásában, és hogy csökkent-e a hibaarány a legutóbbi mentett szabály után."
+      "Kérje meg a CTO-ügynökét, hogy futtasson mérnöki retrospektívet egy sprint, egy epic vagy egy nehéz hét után. Emlékezetből való találgatás helyett az ügynök átvizsgálja a projekt nyilvános csatornáiban lévő legutóbbi befejezett és sikertelen futásokat, hogy kiemelje, mely eszközök hibáztak legtöbbször, mely futások akadtak el ugyanazon törött lépés újrapróbálásában, és hogy csökkent-e a hibaarány a legutóbbi mentett szabály után.",
+      "Ha az ügynök használhatja a T3 Code-ot egy csatlakoztatott Nessie Computeren, azokat a kódolási munkameneteket is elolvassa. Ha ugyanaz a hiba többször is előfordul, egy kis, megismételhető tesztet javasol, amely ugyanúgy hibázik, így láthatja, hogy a javítás valóban működik-e."
     ]
   },
   "overview": {
@@ -114,7 +118,7 @@
       "A szoftverprojektek nyugodt, zajmentes üzemeltetési összefoglalót mutatnak közvetlenül a <strong>Projekt → Áttekintés</strong> oldalon. Ha minden zöld, semmi felesleges nem zsúfolja túl a képernyőt. A kártyák csak akkor jelennek meg, amikor valami figyelmet vagy döntést igényel:"
     ],
     "items": [
-      "<strong>Beavatkozást igényel</strong>: szüneteltetett vagy hibás automatizálások, offline számítógépre váró jegyek és a jóváhagyására váró függő kérések.",
+      "<strong>Beavatkozást igényel</strong>: szüneteltetett vagy hibás automatizálások, offline számítógépre váró jegyek, megállt jegyek és a jóváhagyásra váró függő kérések.",
       "<strong>Élő mérnöki pulzus</strong>: aktív kódolási munkamenetek a használt modellel, felülvizsgálatra váró jegyek és sikertelen élő ellenőrzések.",
       "<strong>Ügyfél- és éles nyomás</strong>: nyitott Sentry összeomlás-jegyek és a Clients-ből összekapcsolt ügyfélbejelentések.",
       "<strong>Ismétlődő ügynökhibák</strong>: visszaesett mérnöki szabályok egykattintásos <strong>Betartva jelölés</strong> és <strong>Nyugdíjazás</strong> műveletekkel közvetlenül a kártyán.",

@@ -22,7 +22,7 @@ const formOf = (record: AppCurationRecord): Form => ({
 const same = (left: unknown, right: unknown): boolean => JSON.stringify(left) === JSON.stringify(right)
 
 /** The durable editor lives on app detail. Live content stays visible until checked changes are applied. */
-export const AppEditDialog = ({ app, open, onClose }: Props) => {
+export const useAppEditor = ({ app, open, onClose }: Props) => {
   const query = useAppCuration(app.id, open && app.canCurate === true)
   const save = useSaveAppCuration(app.id), apply = useApplyAppCuration(app.id)
   const [form, setForm] = useState<Form | null>(null)
@@ -87,6 +87,14 @@ export const AppEditDialog = ({ app, open, onClose }: Props) => {
   const classificationOnly = Boolean(form && record && same(form.fields, record.fields)
     && form.classification !== 'checked')
   const canApply = Boolean(record?.candidate?.canApply && !dirty && !conflict)
+  return { query, form, setForm, errors, conflict, copy, focus, denied, record, checking, review, missingEvidence,
+    dirty, busy, field, submit, applyChanges, reload, classificationOnly, canApply }
+}
+
+export const AppEditDialog = ({ app, open, onClose }: Props) => {
+  const { query, form, setForm, errors, conflict, copy, focus, denied, record, checking, review, missingEvidence,
+    dirty, busy, field, submit, applyChanges, reload, classificationOnly, canApply,
+  } = useAppEditor({ app, open, onClose })
   return (
     <Dialog open={open} onClose={onClose} initialFocusRef={focus} size="lg"
       title={appText('curation.title', { name: app.displayName })}

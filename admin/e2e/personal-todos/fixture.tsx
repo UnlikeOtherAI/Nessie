@@ -209,7 +209,7 @@ const newTodo = (body: Record<string, unknown>): Todo => {
 }
 
 const hostedModel = { displayName: 'Fixture model', model: 'fixture-model', provider: 'openai',
-  providerDisplayName: 'OpenAI', source: 'ledger' }
+  providerDisplayName: 'OpenAI', source: 'subscription', modelSubscriptionId: makeUuid(959) }
 
 const client = {
   get: async (path: string) => {
@@ -232,9 +232,13 @@ const client = {
     if (path.startsWith('/api/v1/workflows/settings/scoped?')) return { settings: [] }
     if (path === '/api/v1/messaging/channels') return [{ id: channelId, label: 'A very long rehearsal channel name that must wrap on a phone', systemChannelType: 'personal_assistant' }]
     if (path === `/api/v1/workflows/agents/${agentId}/triggers`) return []
-    if (path.includes('/model-funding')) return { current: null, version: null, canRevoke: false, options: [] }
+    if (path.includes('/model-funding')) return {
+      current: hostedModel, version: makeUuid(960), canRevoke: true, options: [hostedModel],
+    }
     if (path.includes('/models?')) return [hostedModel]
-    if (path.includes('/model-tiers?')) return { enabled: false, tiers: [] }
+    if (path.includes('/inference/tiers?')) return {
+      residency: 'global', residencySource: 'organisation_default', surchargePercent: 0, referenceCredits: null, tiers: [],
+    }
     if (path.includes('/docs')) return { coreDocuments: [] }
     if (path.includes('/todo-templates')) {
       const id = path.split('/').at(-1)?.split('?')[0]

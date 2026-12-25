@@ -70,7 +70,7 @@
     "installation": {
       "navLabel": "Ibda",
       "title": "Ibda b’Nessie",
-      "summary": "Idħol f’Nessie Cloud, sib it-tim tiegħek, jew iddeployja l-pjattaforma Nessie fuq l-infrastruttura tal-organizzazzjoni tiegħek bħala klijent tal-intrapriża."
+      "summary": "Idħol f’Nessie Cloud, sib it-tim tiegħek jew installa Nessie fuq is-server tiegħek."
     },
     "api": {
       "navLabel": "API",

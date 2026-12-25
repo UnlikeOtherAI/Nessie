@@ -51,7 +51,7 @@
   "teamFinance": {
     "title": "Vinna með fjármál teymisins",
     "text": [
-      "Veljið teymi og opnið <strong>Fjármál</strong> í aðalvalmyndinni. Hvert teymi hefur sínar eigin skrár. Aðgangur ykkar í teyminu ákvarðar hvað þið getið séð og breytt.",
+      "Veljið teymi og opnið <strong>Fjármál</strong> í aðalvalmyndinni. Hvert teymi hefur sínar eigin skrár. Aðgangur ykkar í teyminu ákvarðar hvað þið getið séð og breytt. Í símanum opnið þið Fjármál á flipastikunni eða undir Viðskiptavinir. Veljið Yfirlit til að skipta um fyrirtæki.",
       "Opnaðu Aðgang í fjármálastillingum. Teymisstjóri með tilskilin réttindi getur veitt teymismeðlimi lesaðgang að sjóðbókinni eða hlutverk bókara.",
       "Opnaðu síurnar við hlið listatitilsins til að leita eða þrengja niðurstöðurnar. Talan á tákninu sýnir fjölda virkra sía.",
       "Pikkaðu eða smelltu á dagsetningarreitinn til að opna dagatalið. Veldu dag fyrir tiltekna dagsetningu eða mánuð ef reiturinn biður um mánuð.",
@@ -84,6 +84,7 @@
     "title": "Yfirfara reikninga og leiðrétta færslur",
     "steps": [
       "Opnið <strong>Fjármál</strong> › <strong>Reikningar</strong> og veljið <strong>Bæta við reikningi</strong>. Skráið heiti, gjaldmiðil, upphafsdagsetningu og upphafsstöðu. Notið virkan reikning fyrir nýjar færslur.",
+      "Opnaðu síurnar í símanum til að breyta tímabilinu eða hreinsa leitina. Til að skipta um fyrirtæki skaltu opna fyrirtækjalistann í fjármálayfirlitinu.",
       "Opnið reikning til að yfirfara færslur hans. Stillið <strong>Fram til</strong> til að sjá stöðu hans á þeirri dagsetningu bókunar. Veljið <strong>Stjórna reikningi</strong> til að endurnefna, setja í geymslu eða virkja hann aftur. Ljúkið öllum eftirstandandi áætlunum áður en reikningurinn er settur í geymslu. Reikningurinn heldur sögu sinni og stöðu.",
       "Opnið færsluna sem þið viljið leiðrétta úr reikningnum eða úr <strong>Færslur</strong>. Fjarlægið fyrst allar paranir við bankayfirlit og athugið bæði reikninga vegna millifærslu. Veljið <strong>Mótfæra færslu</strong> eða <strong>Mótfæra millifærslu</strong> og skráið dagsetningu og ástæðu. Mótfærsla millifærslu jafnar báðar færslurnar út. Ef færslan kemur úr kvittun skal opna kvittunina til að leiðrétta hana.",
       "Farðu yfir beiðnir tengdra forrita í <strong>Samþykktum í sjóðbók</strong>.",
@@ -102,7 +103,7 @@
     "title": "Skrá og bóka kostnaðarkvittun",
     "steps": [
       "Síaðu kvittanir eftir stöðu. Veldu tímabil í færslum og staðfestu til að uppfæra listann.",
-      "Opnaðu Launin mín og útgjöld í fjármálum, bættu við kvittun, tilgreindu hver greiddi og sendu hana í bókhaldið. Hér sérðu stöðuna. Bókari getur samþykkt kvittun sem bíður yfirferðar eða sent hana til baka með skýringu. Til að sækja útgefinn launaseðil skaltu opna launaseðla og staðfesta auðkenni þitt. Í yfirliti kvittana sérðu hversu margar kvittanir starfsfólks bíða yfirferðar. Þegar þú hefur samþykkt kvittun geturðu opnað hana í sjóðbókinni. Þegar þú hefur sent skilaða kvittun inn aftur getið þú og bókarinn opnað <strong>Fyrri innsendingar</strong> í upplýsingum kvittunarinnar til að sjá fyrri gögn og ástæðu skilanna. Upprunalega skráin fylgir enn með.",
+      "Opnaðu Launin mín og útgjöld í fjármálum, bættu við kvittun, tilgreindu hver greiddi og sendu hana í bókhaldið. Hér sérðu stöðuna. Bókari getur samþykkt kvittun sem bíður yfirferðar eða sent hana til baka með skýringu. Til að sækja útgefinn launaseðil skaltu opna launaseðla og staðfesta auðkenni þitt. Í yfirliti kvittana sérðu hversu margar kvittanir starfsfólks bíða yfirferðar. Þegar þú hefur samþykkt kvittun geturðu opnað hana í sjóðbókinni. Þegar þú hefur sent skilaða kvittun inn aftur getið þú og bókarinn opnað <strong>Fyrri innsendingar</strong> í upplýsingum kvittunarinnar til að sjá fyrri gögn og ástæðu skilanna. Upprunalega skráin fylgir enn með. Ef þú ert í vafa um hvort kvittun hafi verið send í iOS eða Android skaltu athuga stöðu hennar áður en þú sendir hana aftur.",
       "Opnið <strong>Fjármál</strong> › <strong>Kvittanir</strong>. Bætið við birgja ef þörf er á, veljið síðan <strong>Bæta við kvittun</strong> og hengið við upprunalega XML-, PDF-, JPEG- eða PNG-skrá, allt að 10 MiB. Skráið upphæðina og gjaldmiðilinn sem sýndur er á kvittuninni. Þú getur líka beðið um tillögu þegar þú bætir kvittuninni við. Þú getur líka tekið mynd af kvittuninni með símanum. Áður en þú vistar skaltu ganga úr skugga um að dagsetningin og heildarupphæðin séu læsilegar í forskoðuninni. Þú getur látið lesa nafn seljanda, dagsetningu, gjaldmiðil, heildarupphæð og tilgreindan virðisaukaskatt. Farðu yfir gildin og fylltu inn það sem vantar áður en þú vistar.",
       "Opnið vistuðu kvittunina og veljið <strong>Skrá kostnað</strong>. Veljið virkan reikning í gjaldmiðli kvittunarinnar og skráið raunverulega greiðsludagsetningu. Þið getið sótt upprunalegu kvittunina úr henni.",
       "Til að leiðrétta bókaða kvittun skal fyrst fjarlægja allar paranir við bankayfirlit úr færslunni. Opnið kvittunina, veljið <strong>Ógilda kvittun</strong> og skráið ástæðu og dagsetningu leiðréttingar. Upprunalega kvittunin og leiðréttingin haldast í <strong>Saga kvittana</strong>.",
@@ -214,7 +215,7 @@
       "Opnaðu útgefinn kreditreikning í Fjármálum. Ráðstafaðu tiltækri inneign á reikning eða skráðu endurgreiðslu sem þegar hefur verið greidd."
     ],
     "after": [
-      "Undir <strong>Admin › Finance settings › Business entities</strong> velurðu <strong>Invoice settings</strong> hjá hvaða fyrirtæki sem er (eða skiptir um fyrirtæki innan <strong>Issuer and numbering</strong>). Hvert félag í teyminu heldur utan um eigin heimilisföng, lögbundnar upplýsingar, reglur 2026 fyrir öll 27 ESB-lönd og Bretland, PNG- eða JPEG-merki, sniðmát, áherslulit, bankaupplýsingar, númeraraðir, drög og útgefna reikninga. Veldu <strong>Download sample PDF</strong> í <strong>Appearance &amp; logo</strong> til að skoða útlitið áður en vistað er.",
+      "Undir <strong>Admin › Finance settings › Business entities</strong> velurðu <strong>Invoice settings</strong> hjá hvaða fyrirtæki sem er (eða skiptir um fyrirtæki innan <strong>Issuer and numbering</strong>). Hvert félag í teyminu heldur utan um eigin heimilisföng, lögbundnar upplýsingar, reglur 2026 fyrir öll 27 ESB-lönd og Bretland, PNG- eða JPEG-merki, sniðmát, áherslulit, bankaupplýsingar, númeraraðir, drög og útgefna reikninga. Veldu <strong>Download sample PDF</strong> í <strong>Appearance &amp; logo</strong> til að skoða útlitið áður en vistað er. Tengt forrit getur einnig lesið, vistað og eytt drögum hjá hvaða fyrirtæki sem er af þessum þegar það tilgreinir fyrirtækið.",
       "Til að senda endanlegt PDF-skjal úr númeruðum undirbúningi með tölvupósti, veljið <strong>Senda PDF með tölvupósti</strong> á útgáfudegi skjalsins (UTC). Veljið Mail-pósthólf sem deilt er með teyminu og athugið vistaðan viðtakanda, PDF-skjalið og skilaboðin. Veljið <strong>Yfirfara tölvupóst</strong> og síðan <strong>Senda tölvupóst</strong>. Ef niðurstaðan er óljós, veljið <strong>Athuga sendingarstöðu</strong>. Móttaka hjá Mail server skráir sönnunargögn um sendingu. Farið aftur í undirbúninginn til að staðfesta útgáfu."
     ]
   },
@@ -246,9 +247,10 @@
   "where": {
     "title": "Hvar þetta er",
     "items": [
-      "Opnaðu <strong>Clients</strong> í tölvunni til að sjá <strong>Dashboard</strong>. Á iPhone skaltu ýta á <strong>Clients</strong> á flipastikunni eða undir <strong>More</strong> og velja síðan síðu úr valmyndinni. Ef svar á Android hefur ekki verið staðfest skaltu opna samtalið aftur og athuga hvort svarið hafi borist áður en þú sendir það aftur.",
-      "Í Android endurnýjar Nessie innskráninguna sjálfkrafa. Ef þú sérð valkost til að reyna aftur skaltu ýta á hann til að endurhlaða síðuna. Ef þú færð ekki staðfestingu á að fundurinn hafi verið bókaður skaltu skoða dagatalið áður en þú sendir fundarboðin aftur.",
-      "Opnaðu <strong>Calendars</strong> beint fyrir ofan <strong>Outbox</strong>. Hlutinn er sjálfgefinn samanbrotinn og man valið þitt í þessu tæki. Á Android birtist heiti valins dagatals eða reiknings fyrir ofan hnappinn sem sýnir öll dagatöl.",
+      "Opnaðu <strong>Clients</strong> í tölvunni til að sjá <strong>Dashboard</strong>. Í símaforritunum skaltu ýta á <strong>Clients</strong> á flipastikunni eða undir <strong>More</strong> og velja síðan síðu í valmyndinni.",
+      "Ef þú færð ekki staðfestingu á að fundurinn hafi verið bókaður skaltu skoða dagatalið áður en þú sendir fundarboðin aftur.",
+      "Opnaðu <strong>Calendars</strong> beint fyrir ofan <strong>Outbox</strong>. Hlutinn er sjálfgefinn samanbrotinn og man valið þitt í þessu tæki. Sameiginlegt dagatal sýnir þátttakendur.",
+      "Í símaforritunum skaltu ýta á punktana þrjá við hlið pósthólfs í viðskiptavinavalmyndinni til að opna stillingar þess. Fyrir neðan dagatalið er listi sem útskýrir hvað hver litur þýðir.",
       "Valmynd Viðskiptavina hefur <strong>Pósthólf</strong> með <strong>Allt</strong>, <strong>Mín</strong> og <strong>Úthlutað ekki</strong>, síðan eina línu fyrir hverja rás undir <strong>Reikningar</strong> og eina fyrir hvert stig undir <strong>Lífsferill</strong>. Persónulegu rásirnar þínar eru merktar <strong>Aðeins þú</strong> og hnappurinn + við hliðina á <strong>Pósthólf</strong> opnar <strong>Bæta við rás</strong>.",
       "<strong>Verkefni</strong>, efst í valmyndinni, listar eftirfylgni sem teymið þitt þarf að sinna.",
       "Stillingar fyrir allt teymið eru undir <strong>Stjórnun</strong> › <strong>Viðskiptavinir</strong>: <strong>Rásir</strong>, <strong>Vistuð svör</strong> og <strong>Tungumál og þýðing</strong>."
@@ -259,13 +261,12 @@
     "text": [
       "Veldu „Ekki sent enn“ undir Lífsferli í Úthólfi til að sjá skilaboð sem bíða yfirferðar, hafa verið tímasett eða hafa verið send aftur til fulltrúans.",
       "Opnaðu lífsferilinn í úthólfi eða innhólfi undir Viðskiptavinir. Aðeins stig með skilaboðum sjást. Eftir fyrstu staðfestu sendinguna eru skilaboðin áfram í úthólfinu sem köld tenging. Svar viðskiptavinar flytur allt samtalið í innhólfið. Þar geturðu undirbúið framhaldsskilaboð til yfirferðar í úthólfinu á núverandi stigi.",
-      "Eldri útgáfur eru í breytingasögunni undir drögum eða sendum skilaboðum. Ef fulltrúinn endurskrifaði skilaboðin sérðu hér einnig síðustu athugasemdina um þær breytingar sem óskað var eftir. Stjórnendur teymisins breyta stigum og leiðbeiningum undir Stjórnun › Viðskiptavinir › Viðskiptavinaskrár › Söluferill. Jev notar leiðbeiningarnar til að flokka tengslin."
+      "Eldri útgáfur eru í breytingasögunni undir drögum eða sendum skilaboðum. Ef fulltrúinn endurskrifaði skilaboðin sérðu hér einnig síðustu athugasemdina um þær breytingar sem óskað var eftir. Stjórnendur teymisins breyta stigum og leiðbeiningum undir Stjórnun › Viðskiptavinir › Viðskiptavinaskrár › Söluferill. Jev notar leiðbeiningarnar til að flokka tengslin. Þú getur líka leiðrétt stigið: opnaðu upplýsingar viðskiptavinarins úr samtalinu og veldu annað undir Söluferill."
     ]
   },
   "before": {
     "title": "Áður en þú byrjar",
     "items": [
-      "Í fyrsta skipti sem þú opnar Viðskiptavini býðst þér <strong>Prófaðu Viðskiptavini ókeypis í einn mánuð</strong>. Ekkert er innheimt fyrr en þú velur áskrift.",
       "Samtöl berast þegar rás er tengd. Allir í teyminu geta tengt rás, fyrir sjálfa sig eða teymið; sjá <channels>Rásir viðskiptavina</channels>."
     ]
   },
@@ -288,7 +289,8 @@
     ],
     "after": [
       "Skilaboð sem þurfa ekkert svar, eins og þakkir, er hægt að merkja <strong>Ekkert svar þarf</strong> úr valmynd þess, þannig að samtalið hættir að teljast til biðlistans.",
-      "Fyrstu skilaboð sem send eru úr hlutanum <strong>Útsendingarhólf</strong> bíða undir <strong>Útsendingarhólf</strong> › <strong>Sent</strong>; um leið og viðskiptavinurinn svarar birtist samtalið í hlutanum <strong>Pósthólf</strong>."
+      "Fyrstu skilaboð sem send eru úr hlutanum <strong>Útsendingarhólf</strong> bíða undir <strong>Útsendingarhólf</strong> › <strong>Sent</strong>; um leið og viðskiptavinurinn svarar birtist samtalið í hlutanum <strong>Pósthólf</strong>.",
+      "Ef þú hefur umsjón með samtalinu og viðhengi hleðst ekki skaltu reyna aftur í valmynd skilaboðanna."
     ],
     "figure": {
       "alt": "Facebook-samtal í pósthólfi Viðskiptavina eftir Taka yfir, með Halda áfram sjálfvirkum svörum fyrir ofan skilaboðin og svarreitnum undir.",
@@ -346,14 +348,14 @@
     "title": "Skrifa tölvupóst",
     "text": [
       "Notaðu <strong>Setja inn</strong> í <strong>Viðskiptavinir</strong> › <strong>Nýr póstur</strong>, í drögum að pósti í <strong>Útsendingarhólfi</strong>, í pósti sem opnast með <strong>Semja með gervigreind</strong>, eða þegar þú skrifar í <strong>Innhólfi</strong> úr tengdu pósthólfi.",
-      "Opnaðu leitarsíur í pósti á Android til að finna skeyti eftir sendanda, viðtakanda, efni eða dagsetningu. Þú getur slegið inn alla efnislínuna með bilum.",
+      "Í símaforritunum skaltu opna leitarsíurnar í Pósti til að finna skilaboð eftir sendanda, viðtakanda, efni eða dagsetningu. Þú getur slegið inn alla efnislínuna með bilum.",
       "Strjúktu yfir tölvupóst á listanum til að merkja hann sem lesinn eða ólesinn, setja hann í geymslu eða sjá fleiri aðgerðir.",
-      "Í Android geturðu valið þræði á mörgum síðum og framkvæmt sömu aðgerð á þeim öllum. Ef þú missir aðgang að pósthólfi skaltu opna stillingar þess í Pósti. Ef aðgerðin tekst aðeins að hluta skaltu reyna aftur með þræðina sem eru enn valdir.",
-      "Í Android skaltu velja texta í sniðnum tölvupósti og ýta á sniðhnapp. Ýttu á viðhengi til að forskoða PDF-skjal, mynd eða texta úr Office-skjali. Á spjaldtölvu með breiðum skjá opnast skeytið við hlið listans.",
+      "Í símaforritunum geturðu valið marga þræði og eina aðgerð fyrir þá alla. Ef þú missir aðgang að pósthólfi skaltu opna stillingar þess í Pósti. Ef aðgerðin tekst aðeins að hluta skaltu reyna aftur með þræðina sem eru enn valdir. Póstur athugar upprunann áður en drög eru opnuð aftur. Reyndu aftur ef það tekst ekki.",
+      "Ýttu á viðhengi til að forskoða PDF-skjal, mynd eða texta úr Office-skjali. Á spjaldtölvu með breiðum skjá opnast skeytið við hlið listans.",
       "Opnaðu Meira í tölvupóstþræði til að deila tengli á rás, spyrja fulltrúa eða stofna verkbeiðni í verkefni. Þú getur líka sent viðeigandi viðhengi til fjármáladeildar. Athugaðu hver getur séð það sem þú afritar úr einkapósthólfinu þínu."
     ],
     "steps": [
-      "Skrifaðu skilaboðin. Tækjastikan bætir við feitletrun, skáletrun, fyrirsögnum, listum, tilvitnunum og tenglum.",
+      "Skrifaðu skilaboðin. Tækjastikan bætir við feitletrun, skáletrun, fyrirsögnum, listum, tilvitnunum og tenglum. Í símaforritunum ýtirðu á <strong>Ósniðið</strong> til að senda tölvupóstinn án sniðs, nákvæmlega eins og þú skrifaðir hann.",
       "Fyrir mynd, veldu <strong>Setja inn</strong> › <strong>Mynd</strong>, og síðan <strong>Þessi tölva</strong> eða <strong>Skjöl</strong>. Veldu innsettu myndina til að nota <strong>Bæta við tengli</strong> eða <strong>Lýsa myndinni</strong>.",
       "Fyrir myndskeið, veldu <strong>Setja inn</strong> › <strong>Myndband</strong>, og síðan <strong>Líma inn tengil</strong> eða <strong>Skjöl</strong>. Ef Nessie nær ekki kyrrmynd, veldu mynd. Viðtakandinn ýtir á spilunarhnappinn á myndinni til að opna myndbandið.",
       "Fyrir skjal, veldu <strong>Setja inn</strong> › <strong>Skjal</strong> og veldu það úr <strong>Skjöl</strong>. Pósturinn sýnir spjald sem viðtakandinn getur opnað.",
@@ -364,7 +366,12 @@
       "Eigandi eða stjórnandi fyrirtækisins stillir undirskriftina í <strong>Stjórnun</strong> › <strong>Netföng</strong> › <strong>Tölvupóstundirskriftir</strong>. Byrjaðu á hönnun eða notaðu <strong>Breyta hönnun</strong>, veldu síðan útlit, merki, áherslulit, skilju, borða með tengli og smáletur. Veldu mynd í undirskriftarupplýsingunum til að nota <strong>Bæta við tengli</strong> eða <strong>Lýsa myndinni</strong>. Kveiktu á <strong>Nota á öllum netföngum</strong> til að gera hana að sjálfgefinni undirskrift fyrirtækisins. Hvert netfang getur valið sína eigin undir <strong>Nota undirskrift fyrirtækisins</strong>.",
       "Notaðu myndir undir 100 KB í undirskriftinni ef hægt er. Hámarksstærð til upphleðslu er 500 KB á mynd.",
       "Fylltu út þínar eigin upplýsingar fyrir undirskrift í <strong>Stillingarnar þínar</strong> › <strong>Prófíll</strong>.",
-      "Stjórnendur stofnunarinnar geta bætt við undirskriftum fyrir alla og teymisstjórnendur fyrir sitt teymi. Veldu undirskrift fyrir teymið í notandasniðinu þínu eða þegar þú skrifar tölvupóst."
+      "Stjórnendur stofnunarinnar geta bætt við undirskriftum fyrir alla og teymisstjórnendur fyrir sitt teymi. Veldu undirskrift fyrir teymið í notandasniðinu þínu eða þegar þú skrifar tölvupóst.",
+      "Ef afhending er óstaðfest skaltu skoða sendan póst hjá póstþjónustunni áður en þú skrifar annað skeyti.",
+      "Ef ekki er hægt að breyta drögum á öruggan hátt eða breyting hefur ekki verið staðfest skaltu athuga drögin í Gmail áður en þú byrjar á nýjum tölvupósti.",
+      "Veldu Breyta í tölvupóstinum sem aðstoðarmaðurinn leggur til. Athugaðu viðtakendur og undirskrift áður en þú sendir.",
+      "Pikkaðu á tengil eða símanúmer í tölvupóstinum eða tilvitnuðum texta til að opna það.",
+      "Til að senda reikning til fjármáladeildar skaltu velja aðgerðina við viðkomandi viðhengi og athuga skráarheitið."
     ]
   },
   "translate": {

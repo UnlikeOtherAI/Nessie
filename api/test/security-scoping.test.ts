@@ -97,6 +97,7 @@ test('ordinary channel directory keeps audience, team, project ownership and Cli
 test('hosted email directory visibility keeps its mailbox floor despite stale channel membership or owner role', () => {
   const room = makeScopeChannel({ organizationId, teamId }, { systemChannelType: 'agent_email', members: [{ userId }] })
   const mailbox = { organizationId, teamId, retiredAt: null, deletedAt: null, principalUserId: userId,
+    channel: { project: room.project },
     agent: { organizationId, deletedAt: null, parentAgentId: null, agentKind: 'personal_assistant',
       executionMode: 'internal', systemManaged: true } }
   for (const owner of [false, true]) {
@@ -104,6 +105,9 @@ test('hosted email directory visibility keeps its mailbox floor despite stale ch
     assert.equal(matchesVisibilityWhere({ ...room, agentMailbox: mailbox }, where), true)
     const anotherPerson = { ...room, agentMailbox: { ...mailbox, principalUserId: 'someone-else' } }
     assert.equal(matchesVisibilityWhere(anotherPerson, where), false)
+    const guestRoom = { project: { ...room.project!, team: { guestSetups: [{ userId }] } } }
+    const asGuest = { ...room, agentMailbox: { ...mailbox, channel: guestRoom } }
+    assert.equal(matchesVisibilityWhere(asGuest, where), false, 'a guest has no mailbox')
     assert.equal(matchesVisibilityWhere({ ...room, agentMailbox: null }, where), false)
   }
 })

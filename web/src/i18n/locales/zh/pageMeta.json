@@ -70,7 +70,7 @@
     "installation": {
       "navLabel": "开始使用",
       "title": "开始使用 Nessie",
-      "summary": "登录 Nessie Cloud，找到团队，或作为企业客户在组织自己的基础设施上部署 Nessie 平台。"
+      "summary": "登录 Nessie Cloud，找到你的团队，或在自己的服务器上安装 Nessie。"
     },
     "api": {
       "navLabel": "API",

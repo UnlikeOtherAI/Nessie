@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { Readable } from 'node:stream'
 import test from 'node:test'
+import { currentCharge, type UsageRow } from './attachment-usage.fixture.js'
 
 import type { PrismaClient } from '@prisma/client'
 import sharp from 'sharp'
@@ -48,7 +49,7 @@ const makeStorage = (): Storage & { blobs: Map<string, Buffer> } => {
 // plus the organization row for the strip opt-out flag.
 const makePrisma = (stripImageMetadata = true) => {
   const attachments = new Map<string, Record<string, unknown>>()
-  const usage: { deltaBytes: bigint; operation: string }[] = []
+  const usage: UsageRow[] = []
   let seq = 0
 
   const client = {
@@ -85,7 +86,8 @@ const makePrisma = (stripImageMetadata = true) => {
       },
     },
     storageUsageEvent: {
-      create: async ({ data }: { data: { deltaBytes: bigint; operation: string } }) => {
+      findFirst: currentCharge(usage),
+      create: async ({ data }: { data: UsageRow }) => {
         usage.push(data)
         return data
       },

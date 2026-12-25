@@ -4,13 +4,15 @@
     "news": {
       "title": "Aħbarijiet u noti tal-verżjonijiet ta’ Nessie",
       "text": [
-        "Iftaħ il-menu tal-kont u agħżel <strong>Aħbarijiet</strong>. Jekk hemm aħbarijiet li għadek ma qrajtx, jidhru l-ewwel. Inkella jinfetħu <strong>Noti tal-verżjonijiet</strong>. Iftaħ verżjoni biex tara x’inbidel. Agħżel <strong>Uri aktar</strong> biex tara verżjonijiet eqdem."
+        "Iftaħ il-menu tal-kont u agħżel <strong>Aħbarijiet</strong>. Jekk hemm aħbarijiet li għadek ma qrajtx, jidhru l-ewwel. Inkella jinfetħu <strong>Noti tal-verżjonijiet</strong>. Iftaħ verżjoni biex tara x’inbidel. Agħżel <strong>Uri aktar</strong> biex tara verżjonijiet eqdem.",
+        "Fuq iPhone, iPad u Android, il-bidliet għat-tagħmir tiegħek jidhru darba wara li taġġorna l-app. Uża l-iswiċċ biex twaqqaf il-wiri awtomatiku. Iftaħ <strong>Aħbarijiet</strong> → <strong>Noti tal-verżjonijiet</strong> biex taqra n-noti jew terġa’ tattiva l-wiri awtomatiku."
       ]
     },
     "where": {
       "title": "Fejn issibhom",
       "text": [
-        "Iftaħ il-menu tal-kont → <strong>L-impostazzjonijiet tiegħek</strong>."
+        "Iftaħ il-menu tal-kont → <strong>L-impostazzjonijiet tiegħek</strong>.",
+        "Fuq iOS u Android, agħżel it-tim tiegħek qabel tiftaħ <strong>Amministrazzjoni</strong>. Jekk ma tarax din l-għażla, fittex taħt <strong>Aktar</strong>. Il-permessi tiegħek f’dak it-tim jiddeterminaw liema settings tista’ tibdel."
       ],
       "items": [
         "<strong>Profil</strong> — kif tidher.",
@@ -24,6 +26,7 @@
       "title": "Ibdel kif tidher Nessie",
       "items": [
         "Iftaħ <strong>Settings tiegħek</strong> → <strong>Dehra</strong> → <strong>Kuluri</strong> biex tagħżel <strong>Tema</strong> għall-kont tiegħek.",
+        "It-tema <strong>Classic</strong> issegwi l-issettjar tal-wiri tat-telefon: sfond griż skur fil-modalità skura u abjad fil-modalità ċara.",
         "Taħt <strong>Stili</strong>, agħżel id-<strong>Daqs tat-test</strong> jew l-<strong>Istil tan-navigazzjoni</strong> tiegħek. <strong>Klassiku</strong> jelenka l-konverżazzjonijiet tal-aġent ħdejn iċ-chat. <strong>Siġra</strong> telenkahom taħt l-aġent fil-menu tax-xellug u tiftaħ id-dokumenti bħala siġra.",
         "Fejn l-app tappoġġjaha, ibdel l-<strong>Ikona tal-app</strong> taħt <strong>Stili</strong>.",
         "Biex tibdel il-lingwa ta’ Nessie, iftaħ il-menu tal-kont tiegħek u agħżel <strong>Lingwa</strong>."

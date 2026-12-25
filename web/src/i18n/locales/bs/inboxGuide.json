@@ -100,7 +100,7 @@
   "files": {
     "title": "Datoteke i udaljene slike",
     "items": [
-      "Otvorite prilog za pregled. Na iPhoneu i iPadu otvara se u Quick Looku, a na Androidu u sistemskom pregledniku.",
+      "Otvorite prilog za pregled. U aplikacijama za telefon zvuk i video reproduciraju se u Nessie. Ostale datoteke otvaraju se u Quick Looku na iPhoneu i iPadu; na Androidu se datoteka koju Nessie ne može prikazati otvara u drugoj aplikaciji.",
       "Preuzmite datoteku ili odaberite <strong>Spremi u Dokumente</strong> da kopiju stavite u folder u <documents>Dokumentima</documents>.",
       "Udaljene slike u e-porukama drugih su blokirane kako pošiljalac ne bi znao da ste otvorili poruku; ako mu vjerujete, odaberite <strong>Učitaj slike</strong>. Vaše vlastite poslane poruke uvijek prikazuju slike."
     ]
@@ -141,7 +141,7 @@
     "title": "Na telefonu i računaru",
     "items": [
       "iPhone i iPad: izvorni ekrani pošte s prevlačenjem i Quick Lookom. iPad prikazuje meni, listu i poruku jedno uz drugo.",
-      "Android: izvorni ekrani s prevlačenjem i poništavanjem, lista i poruka uporedo na širokim ekranima te sistemsko otvaranje i spremanje datoteka.",
+      "Android: izvorni ekrani s prevlačenjem i poništavanjem, lista i poruka uporedo na širokim ekranima te sistemski ekran za spremanje datoteka.",
       "Aplikacija za računar: meni <strong>Mail</strong> s prečicama za novu poruku, odgovor, odgovor svima, arhiviranje i sinhronizaciju sve sandučadi."
     ]
   },

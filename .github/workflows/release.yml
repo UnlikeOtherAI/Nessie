@@ -48,9 +48,6 @@ jobs:
 
       - name: Install dependencies
         uses: ./.github/actions/install-dependencies
-        with:
-          deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
-          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
       - name: Validate the tag and record shipped app versions
         id: release
@@ -151,9 +148,6 @@ jobs:
 
       - name: Install dependencies
         uses: ./.github/actions/install-dependencies
-        with:
-          deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
-          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
       - name: Build executor inputs
         # The profile must authorize the desktop's shared iCloud history container.
@@ -257,9 +251,6 @@ jobs:
 
       - name: Install dependencies
         uses: ./.github/actions/install-dependencies
-        with:
-          deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
-          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
       - uses: ./.github/actions/setup-apple-signing
 
@@ -382,9 +373,6 @@ jobs:
 
       - name: Install dependencies
         uses: ./.github/actions/install-dependencies
-        with:
-          deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
-          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
       - name: Build the Linux packages
         env:
@@ -473,9 +461,6 @@ jobs:
 
       - name: Install dependencies
         uses: ./.github/actions/install-dependencies
-        with:
-          deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
-          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
       - name: Build the signed Android APK locally
         env:

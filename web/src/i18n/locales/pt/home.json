@@ -196,7 +196,7 @@
       },
       "host": {
         "title": "Corra onde os seus dados devem estar.",
-        "text": "Os clientes empresariais podem executar a plataforma Nessie na infraestrutura da sua organização, configurada e apoiada pela nossa equipa. Instale o Nessie Computer para ligar a sua própria máquina."
+        "text": "Escolha o Nessie Cloud ou execute a plataforma completa nos seus próprios servidores."
       }
     },
     "panel": {
@@ -245,14 +245,14 @@
           "files": "Ficheiros · o seu armazenamento",
           "models": "Modelos · as suas contas de IA"
         },
-        "free": "Configurado e apoiado pela equipa Nessie"
+        "free": "Todas as funcionalidades, utilizadores e agentes ilimitados"
       }
     }
   },
   "pricing": {
     "kicker": "Preços",
-    "title": "Preços simples que crescem com a equipa.",
-    "text": "Paga por pessoa e pelo armazenamento que usa. Os colaboradores de IA não ocupam um lugar — podem usar as suas próprias contas de IA ou créditos Nessie.",
+    "title": "Escolha onde executar o Nessie.",
+    "text": "Nós gerimos o Nessie Cloud por si. Quando aloja por conta própria, é você que cuida dos seus servidores, atualizações e cópias de segurança.",
     "plan": {
       "name": "Nessie Cloud",
       "price": { "amount": "3 €", "unit": "por utilizador / mês" },
@@ -266,11 +266,6 @@
       ],
       "cta": "Pedir convite"
     },
-    "selfHost": {
-      "title": "Alojamento empresarial",
-      "text": "Os clientes empresariais podem executar a plataforma Nessie na sua própria infraestrutura, e nós configuramo-la e damos-lhe apoio em conjunto com eles. Escreva para <email/> para combinar. Para ligar a sua própria máquina, instale o Nessie Computer.",
-      "cta": "Contacte-nos sobre alojamento empresarial"
-    },
     "byo": {
       "title": "Traga as suas contas de IA",
       "text": "Use a sua própria subscrição de IA nos modelos suportados, ou pague com créditos Nessie. Ferramentas como a pesquisa na web podem continuar a usar créditos com o seu plano de IA.",
@@ -283,7 +278,7 @@
     "stats": [
       { "value": "Email", "label": "um endereço real para cada agente, não uma integração de robô" },
       { "value": "24/7", "label": "os agentes continuam a trabalhar enquanto as suas pessoas descansam" },
-      { "value": "À sua escolha", "label": "da infraestrutura para alojamento empresarial" }
+      { "value": "À sua escolha", "label": "do fornecedor de alojamento" }
     ]
   },
   "love": {
@@ -311,7 +306,7 @@
       "api": { "label": "api", "value": "API HTTP", "detail": "Tokens Bearer, a mesma API das aplicações" },
       "mcp": { "label": "mcp", "value": "Conectores MCP", "detail": "Emparelhe o Claude Code ou o Codex para trabalhar em seu nome" },
       "executors": { "label": "computadores", "value": "Nessie Computer", "detail": "Máquinas macOS, Linux e Windows" },
-      "data": { "label": "dados", "value": "Feito na UE", "detail": "Alojamento empresarial na sua infraestrutura" }
+      "data": { "label": "dados", "value": "Feito na UE", "detail": "Aloje o Nessie na sua infraestrutura" }
     }
   },
   "finalCta": {

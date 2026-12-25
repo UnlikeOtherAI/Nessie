@@ -1,8 +1,16 @@
 {
   "meta": {
     "homeTitle": "Nessie — Rozwijaj zespół dzięki pracownikom AI",
-    "homeDescription": "Nessie daje twojemu zespołowi pracowników AI, którzy pracują w tym samym czacie co twoi ludzie. Szukają nowych zleceń, piszą oprogramowanie na twoich własnych komputerach, prowadzą twój marketing we własnych przeglądarkach i odpowiadają klientom na podstawie twoich dokumentów. Europejska alternatywa dla Slacka; klienci korporacyjni mogą też uruchomić ją na własnej infrastrukturze, z naszym wsparciem. Zainstaluj Nessie Computer, aby połączyć własny komputer.",
+    "homeDescription": "Pracuj ze swoim zespołem i agentami AI w jednym miejscu. Korzystaj z Nessie Cloud lub hostuj Nessie samodzielnie na własnej infrastrukturze.",
     "pageTitle": "{{title}} — Nessie"
+  },
+  "hosting": {
+    "title": "Hostuj Nessie samodzielnie",
+    "free": "Całą platformę można bezpłatnie hostować samodzielnie na użytek osobisty oraz w organizacjach, których skonsolidowany roczny obrót na całym świecie wynosi 10 milionów euro lub mniej.",
+    "included": "Wszystkie funkcje są w cenie, bez limitu użytkowników i agentów. Sam pokrywasz koszty infrastruktury i usług, z których korzystasz.",
+    "commercial": "Powyżej 10 milionów euro potrzebujesz <licence>płatnej rocznej licencji komercyjnej</licence>.",
+    "terms": "Nie możesz oferować konkurencyjnego produktu ani usługi komercyjnej. Każda wersja po dwóch latach staje się dostępna na licencji Apache 2.0. <terms>Przeczytaj licencję</terms>.",
+    "install": "Instrukcja instalacji"
   },
   "nav": {
     "label": "Główna",
@@ -167,7 +175,8 @@
     "privacy": "Prywatność",
     "terms": "Regulamin",
     "cookiePreferences": "Preferencje plików cookie",
-    "copyright": "© {{year}} UnlikeOtherAI."
+    "copyright": "© {{year}} UnlikeOtherAI.",
+    "licence": "Licencja"
   },
   "pages": {
     "siteAgents": {
@@ -178,7 +187,7 @@
     "eu": {
       "navLabel": "Stworzone w UE i rezydencja danych",
       "title": "Stworzone w UE i miejsce przechowywania twoich danych",
-      "summary": "Gdzie powstaje Nessie, gdzie znajdują się twoje dane i co kontroluje wdrożenie korporacyjne."
+      "summary": "Gdzie powstaje Nessie, gdzie znajdują się twoje dane i co kontrolujesz, gdy hostujesz samodzielnie."
     },
     "contact": {
       "navLabel": "Kontakt",

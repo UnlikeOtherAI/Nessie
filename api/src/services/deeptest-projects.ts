@@ -17,7 +17,6 @@ import {
   type ResolvedDeepTestContext,
 } from './deeptest-access.js'
 import {
-  canonicalRepoUrl,
   encryptGitToken,
   normalizeTracks,
   triggerReviewJob,
@@ -32,25 +31,17 @@ import {
   mapSeverity,
   mapTaskStatusToTicketProgress,
 } from './deeptest-mapper.js'
+import {
+  adoptMatchingInvestigations,
+  canonicalRepoUrl,
+  syncReviewSnapshot,
+} from './deeptest-review-sync.js'
+
+export { collectOwnedInvestigationIds } from './deeptest-review-sync.js'
 
 export type { ReviewLaunchOptions }
 
 const VALID_TRACKS = new Set<DeepTestReviewTrack>(['security', 'decepticon', 'architecture'])
-
-export const collectOwnedInvestigationIds = (
-  reviews: Array<{ investigationId: string; trackInvestigations?: unknown }>,
-): Set<string> => {
-  const owned = new Set<string>()
-  for (const row of reviews) {
-    if (row.investigationId) owned.add(row.investigationId)
-    if (row.trackInvestigations && typeof row.trackInvestigations === 'object') {
-      for (const value of Object.values(row.trackInvestigations as Record<string, unknown>)) {
-        if (typeof value === 'string' && value) owned.add(value)
-      }
-    }
-  }
-  return owned
-}
 
 export const resolveTrackForInvestigationId = (
   reviews: Array<{ investigationId: string; trackInvestigations?: unknown }>,
@@ -172,6 +163,7 @@ export const listSecurityProjects = async (
   })
 
   const client = optionalDeepTestClient(deps)
+  await adoptMatchingInvestigations(deps, ctx, rows)
   const projects = await Promise.all(
     rows
       .filter((row) => Boolean(row.securityProject))
@@ -199,6 +191,7 @@ export const listSecurityProjects = async (
           try {
             if (latest.jobId && client.getJob) {
               const job = await client.getJob(ctx.deepTestCall, latest.jobId)
+              await syncReviewSnapshot(deps, latest.id, latest, job)
               for (const [sev, count] of Object.entries(job.findings_by_severity)) {
                 open[mapSeverity(sev)] += count
               }
@@ -208,6 +201,7 @@ export const listSecurityProjects = async (
                 client.getInvestigation(ctx.deepTestCall, latest.investigationId),
                 client.listFindings(ctx.deepTestCall, latest.investigationId),
               ])
+              await syncReviewSnapshot(deps, latest.id, latest, inv)
               for (const f of findings) {
                 if ((f.status ?? '').toLowerCase() !== 'rejected') open[mapSeverity(f.severity)] += 1
               }
@@ -321,8 +315,12 @@ export const createSecurityProject = async (
       )
       investigationId = started.investigationId
       jobId = started.jobId
-    } catch {
-      // Project stays created; review can be started again from the project page.
+    } catch (error) {
+      // Log diagnostic details while keeping the project so a review can be retried from the project page.
+      console.error('[deeptest] failed to start initial investigation', {
+        projectId: project.id,
+        error: error instanceof Error ? error.message : String(error),
+      })
     }
   }
   return { projectId: project.id, investigationId, jobId, tracks }
@@ -338,6 +336,7 @@ export const getSecurityProjectDetail = async (
   const project = await requireAuthorizedSecurityProject(deps, ctx, projectId)
   const sp = project.securityProject!
   const client = optionalDeepTestClient(deps)
+  await adoptMatchingInvestigations(deps, ctx, [project])
   const tickets = ticketMapFor(project.securityFindingTickets)
 
   let findingsRows: DeepTestFindingRow[] = []
@@ -360,6 +359,7 @@ export const getSecurityProjectDetail = async (
       try {
         if (row.jobId && client.getJob) {
           const job = await client.getJob(ctx.deepTestCall, row.jobId)
+          await syncReviewSnapshot(deps, row.id, row, job)
           if (index === 0) {
             const primaryTrackInv =
               job.tracks.find((t) => t.track === 'security')?.investigation_id ??
@@ -383,6 +383,7 @@ export const getSecurityProjectDetail = async (
           return mapJobToReview(job, fallback)
         }
         const inv = await client.getInvestigation(ctx.deepTestCall, row.investigationId)
+        await syncReviewSnapshot(deps, row.id, row, inv)
         let findingCount = 0
         if (index === 0) {
           const [fRows, rRows, cov, reqs] = await Promise.all([

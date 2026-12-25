@@ -9,7 +9,7 @@
   "where": {
     "title": "Fejn tgħix kull parti",
     "items": [
-      "<strong>Aġent → Ħiliet</strong>: ixgħel jew itfi t-13-il ħila tal-inġinerija integrati għal kwalunkwe aġent.",
+      "<strong>Aġent → Ħiliet</strong>: ixgħel jew itfi t-14-il ħila tal-inġinerija integrati għal kwalunkwe aġent.",
       "<strong>Dokumenti</strong> u <strong>Proġett → Dokumenti</strong>: ippubblika l-playbooks tal-inġinerija <code>development.md</code> tat-tim u speċifiċi għall-proġett.",
       "<strong>Żvilupp → Preferenzi tal-mudelli</strong>: agħżel mudelli awtomatiċi għall-coding u r-reviżjoni u livelli ta’ sforz għat-tim tiegħek.",
       "<strong>Proġett → Ħarsa ġenerali</strong>: ara x’jeħtieġ l-azzjoni tiegħek, ix-xogħol attiv ta’ coding, il-pressjoni mill-klijenti u mill-ħsarat, l-iżbalji ripetuti tal-aġenti u l-għodod ta’ traċċabbiltà neqsin.",
@@ -34,7 +34,7 @@
   "skills": {
     "title": "Agħżel ħiliet tal-inġinerija għall-aġent tiegħek",
     "text": [
-      "Nessie jinkludi 13-il ħila tal-inġinerija integrati. Iftaħ aġent, mur fuq <strong>Ħiliet</strong>, u agħżel kif titgħabba kull ħila: <strong>Disponibbli</strong> (l-aġent jgħabbiha meta l-kompitu jeħtieġha), <strong>Dejjem</strong> (titgħabba f’kull run), jew <strong>Eskluża</strong> (mitfija).",
+      "Nessie jinkludi 14-il ħila tal-inġinerija integrati. Iftaħ aġent, mur fuq <strong>Ħiliet</strong>, u agħżel kif titgħabba kull ħila: <strong>Disponibbli</strong> (l-aġent jgħabbiha meta l-kompitu jeħtieġha), <strong>Dejjem</strong> (titgħabba f’kull run), jew <strong>Eskluża</strong> (mitfija).",
       "Għal aġent CTO jew inġinier ewlieni dedikat, issettja <strong>Code review</strong> (<code>code-review</code>) u <strong>Engineering retro</strong> (<code>retro</code>) fuq <strong>Dejjem</strong> jekk tridhom attivi awtomatikament, u żomm il-bqija fuq <strong>Disponibbli</strong> biex il-konversazzjonijiet jibqgħu ffukati."
     ],
     "headers": {
@@ -47,6 +47,11 @@
         "<strong>CTO onboarding</strong><br/><code>cto-onboarding</code>",
         "Setup",
         "Jesplora r-repos, il-bordijiet u d-dokumenti tal-proġett, jistaqsi biss il-mistoqsijiet neqsin, u jħejji jew jaġġorna l-playbooks <code>development.md</code> tat-tim u tal-proġett."
+      ],
+      [
+        "<strong>Staqsini bil-qawwi</strong><br/><code>grill-me</code>",
+        "Ippjanar",
+        "Jintervistak dwar proġett ġdid kollu fuq kartijiet ta’ mistoqsijiet, u mbagħad jikteb brief tal-proġett, reġistru ta’ deċiżjonijiet u arkitettura fid-dokumenti tiegħu."
       ],
       [
         "<strong>Grill with docs</strong><br/><code>grill-with-docs</code>",
@@ -140,7 +145,9 @@
     "title": "Issettja l-mudelli awtomatiċi għall-coding u reviżjoni b’diversi mudelli",
     "text": [
       "Iftaħ <dev>Żvilupp → Preferenzi tal-mudelli</dev> biex tiddeċiedi liema mudelli u livelli ta’ sforz jieħdu ħsieb l-ippjanar, l-implimentazzjoni, tiswijiet veloċi u reviżjonijiet indipendenti fuq il-kompjuters konnessi tiegħek.",
-      "Meta tgħaqqad familja waħda ta’ mudelli biex tikteb il-kodiċi ma’ familja oħra għal reviżjoni avversarja, taqbad nuqqasijiet li mudell wieħed jaqbeż. Aġġorna l-preferenzi kull meta mudelli ġodda jidhru fuq il-kompjuters tiegħek — jew aġġustahom direttament mill-MCP."
+      "Meta tgħaqqad familja waħda ta’ mudelli biex tikteb il-kodiċi ma’ familja oħra għal reviżjoni avversarja, taqbad nuqqasijiet li mudell wieħed jaqbeż. Aġġorna l-preferenzi kull meta mudelli ġodda jidhru fuq il-kompjuters tiegħek — jew aġġustahom direttament mill-MCP.",
+      "B’mod awtomatiku, aġent CTO jitlob reviżur indipendenti wieħed għal bidla żgħira li tista’ titreġġa’ lura faċilment. Jitlob tnejn, minn familji ta’ mudelli differenti, meta bidla tmiss id-dħul, il-permessi, il-kontijiet, is-sigrieti jew id-data maħżuna, jew meta r-riskju ma jkunx ċar. Ir-regoli ta’ reviżjoni tiegħek dejjem jiġu l-ewwel.",
+      "Reviżjoni tieqaf wara tliet rawnds sakemm il-proġett tiegħek ma jistabbilixxix limitu ieħor. Jekk tibqa’ problema serja, l-aġent iġibha quddiemek b’rakkomandazzjoni minflok jibda rawnd ieħor."
     ]
   },
   "learning": {
@@ -157,7 +164,8 @@
     ],
     "retroTitle": "Mexxi retrospektivi bbażati fuq traċċi",
     "retroText": [
-      "Staqsi lill-aġent CTO biex imexxi retro tal-inġinerija wara sprint, epic jew ġimgħa diffiċli. Minflok jaqta’ mill-memorja, l-aġent jeżamina l-aħħar runs kompluti u falluti fil-kanali pubbliċi tal-proġett biex juri liema għodod fallew l-aktar, liema runs waħlu jirrepetu l-istess pass miksur, u jekk ir-rati tal-iżbalji niżlux wara l-aħħar regola salvata."
+      "Staqsi lill-aġent CTO biex imexxi retro tal-inġinerija wara sprint, epic jew ġimgħa diffiċli. Minflok jaqta’ mill-memorja, l-aġent jeżamina l-aħħar runs kompluti u falluti fil-kanali pubbliċi tal-proġett biex juri liema għodod fallew l-aktar, liema runs waħlu jirrepetu l-istess pass miksur, u jekk ir-rati tal-iżbalji niżlux wara l-aħħar regola salvata.",
+      "Jekk l-aġent jista’ juża T3 Code fuq Nessie Computer konness, jaqra wkoll dawk is-sessjonijiet tal-ikkowdjar. Meta l-istess falliment iseħħ aktar minn darba, jissuġġerixxi test żgħir li jista’ jiġi ripetut u li jfalli bl-istess mod, biex tara jekk it-tiswija taħdimx tassew."
     ]
   },
   "overview": {
@@ -166,7 +174,7 @@
       "Proġetti tas-softwer juru sommarju operattiv kalm u mingħajr storbju dritt fuq <strong>Proġett → Ħarsa ġenerali</strong>. Meta kollox ikun aħdar, xejn żejjed ma jħawwad l-iskrin. Il-karti jidhru biss meta xi ħaġa teħtieġ attenzjoni jew deċiżjoni:"
     ],
     "items": [
-      "<strong>Jeħtieġ l-azzjoni tiegħek</strong>: awtomazzjonijiet waqqfu jew miksura, biljetti jistennew kompjuter offline, u approvazzjonijiet pendenti jistennew il-firma tiegħek.",
+      "<strong>Jeħtieġ l-azzjoni tiegħek</strong>: awtomazzjonijiet waqqfu jew miksura, biljetti li jistennew kompjuter offline, biljetti li ma jiċċaqilqux, u approvazzjonijiet pendenti li jistennew il-firma tiegħek.",
       "<strong>Polz tal-inġinerija dirett</strong>: sessjonijiet attivi ta’ coding bil-mudell użat, biljetti jistennew reviżjoni, u kontrolli ta’ verifika diretta li fallew.",
       "<strong>Pressjoni mill-klijenti u mill-produzzjoni</strong>: biljetti miftuħa tal-ħsarat ta’ Sentry u problemi rrappurtati mill-klijenti konnessi minn Clients.",
       "<strong>Żbalji ripetuti tal-aġenti</strong>: regoli tal-inġinerija li reġgħu fallew b’azzjonijiet bi klikk waħda <strong>Immarka bħala miżmuma</strong> u <strong>Irtira</strong> dritt fuq il-karta.",

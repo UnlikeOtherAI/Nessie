@@ -223,7 +223,7 @@ export const ChannelAgentInfoDrawer = ({
                     canRepair={agent.ownerUserId === meUserId && agent.systemManaged !== true}
                     localBindingId={agent.localInferenceBindingId}
                     provider={agent.provider}
-                    systemManaged={agent.systemManaged && isPrivateDm}
+                    builtin={isPrivateDm ? agent : undefined}
                   />
                 </div>
                 <div className="mt-1 flex flex-wrap gap-1.5 text-[11px] font-semibold">

@@ -9,10 +9,17 @@ import { isAdmissionRefusal, type AdmissionRecovery } from './request-admission.
 
 /** A response data schema supplied by the domain that owns the endpoint. */
 export type ApiResponseDataSchema<TData> = {
+  readonly responseBody?: 'direct'
   safeParse: (input: unknown) =>
     | { data: TData; success: true }
     | { error: { flatten: () => unknown }; success: false }
 }
+
+/** Opt in only for endpoints whose successful JSON body is the record itself. */
+export const directResponse = <TData>(schema: ApiResponseDataSchema<TData>): ApiResponseDataSchema<TData> => ({
+  responseBody: 'direct',
+  safeParse: (input) => schema.safeParse(input),
+})
 
 export type ApiClient = {
   // `body` exists for the one DELETE that says why: removing a ticket file
@@ -132,12 +139,14 @@ const toApiError = async (response: Response): Promise<ApiClientError> => {
   return new ApiClientError(text, undefined, response.status)
 }
 
+const responseEnvelope = createApiResponseSchema(z.unknown())
+
 const parseResponseEnvelope = <TData>(
   payload: unknown,
   response: Response,
   schema?: ApiResponseDataSchema<TData>,
 ): ApiResponse<TData> => {
-  const envelope = createApiResponseSchema(z.unknown()).safeParse(payload)
+  const envelope = responseEnvelope.safeParse(schema?.responseBody === 'direct' ? { data: payload } : payload)
   if (!envelope.success) {
     throw new ApiClientError(
       'The server returned an invalid response.',

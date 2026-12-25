@@ -6,7 +6,7 @@
   },
   "baseUrl": {
     "heading": "Osnovna adresa",
-    "origin": "Nessie Cloud služi API na adresi https://api.nessie.works. Samostalno hostovanje platforme namenjeno je korisnicima iz preduzeća; njegova osnovna adresa je izvor na kome njihova instalacija služi API — operater je postavlja kao <code>NESSIE_API_PUBLIC_URL</code>, a ista vrednost je ono što API koristi kada mora da napravi sopstvenu apsolutnu URL adresu. Na instanci koju mi pokrećemo to je <code>https://api.nessie.works</code>; razvojna instanca pokrenuta sa <code>pnpm dev</code> odgovara na <code>http://localhost:5454</code>.",
+    "origin": "Nessie Cloud koristi <code>https://api.nessie.works</code>. Kada sami hostujete platformu, koristite API adresu podešenu u <code>NESSIE_API_PUBLIC_URL</code>. Podrazumevana adresa za <code>pnpm dev</code> je <code>http://localhost:5454</code>.",
     "cors": "Veb aplikacija za administraciju je drugi izvor od API-ja, pa su klijenti u pregledaču podvrgnuti CORS listi dozvoljenih izvora (<code>NESSIE_CORS_ORIGINS</code>). Zahtevi iz skripte ili sa servera nemaju izvor koji bi se proveravao i nisu pogođeni."
   },
   "auth": {
@@ -16,7 +16,7 @@
     "getting": {
       "heading": "Dobijanje tokena",
       "session": "<code>POST /api/auth/session</code> izdaje sesiju. Odgovara pristupnim tokenom i identitetom pozivaoca, a token za obnavljanje postavlja kao zaseban HTTP-only kolačić.",
-      "modes": "Koristite konfiguriranog davatelja identiteta u hostanim i poslovnim implementacijama. Lokalni način prihvaća e-poštu i lozinku samo za lokalni račun u organizaciji bez vanjskog povezivanja identiteta."
+      "modes": "Koristite podešenog provajdera identiteta u instalacijama u oblaku i na sopstvenim serverima. Lokalni režim prihvata e-poštu i lozinku samo za lokalni nalog u organizaciji bez spoljnog povezivanja identiteta."
     },
     "sso": {
       "heading": "Prijava preko provajdera identiteta",
@@ -43,7 +43,7 @@
   "firstRequest": {
     "title": "Provjerite svoju API vezu",
     "text": [
-      "Isprobajte javnu krajnju točku zdravlja da biste provjerili API host prije slanja tokena. Za poslovni hosting zamijenite je API hostom svoje implementacije."
+      "Isprobajte javni endpoint za proveru stanja da biste proverili API host pre slanja tokena. Kada sami hostujete platformu, zamenite ga API hostom svoje instalacije."
     ],
     "after": [
       "Nakon prijave pozovite <code>GET /api/auth/me</code> s nosivim tokenom sesije i proverite vraćeni identitet i tim prije čitanja ili pisanja timskih podataka. Nosivi token i kolačić za obnovu čuvajte u privatnoj pohrani klijenta. Za AI aplikaciju koja koristi MCP slijedite <mcp>MCP i povezani alati</mcp>."

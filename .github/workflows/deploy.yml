@@ -241,8 +241,6 @@ jobs:
             VITE_WEB_SENTRY_DSN=${{ matrix.name == 'web' && secrets.NESSIE_WEB_SENTRY_DSN || '' }}
           tags: ${{ steps.repo.outputs.prefix }}-${{ matrix.name }}:${{ needs.gate.outputs.sha }}
           secrets: |
-            "deep_agent_read_token=${{ secrets.DEEP_AGENT_READ_TOKEN }}"
-            "remember_read_token=${{ secrets.REMEMBER_READ_TOKEN }}"
             "sentry_auth_token=${{ secrets.NESSIE_SENTRY_AUTH_TOKEN }}"
           # Scoped per image so the three matrix legs don't evict each other.
           cache-from: type=gha,scope=${{ matrix.name }}

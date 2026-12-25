@@ -8,6 +8,11 @@ identifies the requester and the binding identifies the owner. Both must
 still be authorized in the selected team and room. Removing the presence
 ends work tied to that placement, including queued work.
 
+When the owner asks their own presence, the run already holds the owner's
+proof. In a company-managed organisation that proof is what says they still
+belong: its members have no `organization_members` row. If UnlikeOtherAI gives
+no answer the question stays queued. It is not cancelled.
+
 A prior placement without owner proof needs an explicit owner placement
 before it can answer someone else. A room answer uses shared conversation
 content. Private owner reads, including `kb_page_read`, remain withheld by

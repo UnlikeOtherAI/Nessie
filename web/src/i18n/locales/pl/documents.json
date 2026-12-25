@@ -1,5 +1,5 @@
 {
-  "intro": "Dokumenty to miejsce, w którym twój zespół trzyma to, co spisuje: plany, notatki, spreadsheety, makiety i każdy wgrany plik. Osoby i agenci pracują w tych samych dokumentach, z tymi samymi zasadami dostępu, a każda zmiana zachowuje się jako wersja, do której możesz wrócić.",
+  "intro": "Dokumenty to miejsce, w którym twój zespół trzyma to, co spisuje: plany, notatki, spreadsheety, strony internetowe, makiety i każdy wgrany plik. Osoby i agenci pracują w tych samych dokumentach, z tymi samymi zasadami dostępu, a każda zmiana zachowuje się jako wersja, do której możesz wrócić.",
   "sections": {
     "find": {
       "title": "Gdzie to znaleźć",
@@ -74,11 +74,11 @@
       ]
     },
     "create": {
-      "title": "Utwórz dokument, spreadsheet, tabelę lub makietę",
+      "title": "Utwórz dokument, spreadsheet, tabelę, stronę internetową lub makietę",
       "steps": [
         "Otwórz folder, w którym ma się znaleźć.",
-        "Naciśnij <strong>Nowy</strong> i wybierz <strong>Folder</strong>, <strong>Dokument</strong>, <strong>Spreadsheet</strong>, <strong>Tabela</strong>, <strong>Makieta</strong> albo <strong>Wgraj…</strong>.",
-        "Wpisz tytuł. Nowy dokument otwiera się w edytorze; spreadsheet lub makieta otwiera się gotowa do użycia."
+        "Naciśnij <strong>Nowy</strong> i wybierz <strong>Folder</strong>, <strong>Dokument</strong>, <strong>Spreadsheet</strong>, <strong>Tabela</strong>, <strong>Strona internetowa</strong>, <strong>Makieta</strong> albo <strong>Wgraj…</strong>.",
+        "Wpisz tytuł. Nowy dokument otwiera się w edytorze; spreadsheet otwiera się gotowy do użycia. W przypadku strony internetowej lub makiety napisz zamiast tego, do czego ma służyć."
       ],
       "after": [
         "Kliknięcie prawym przyciskiem w pustym miejscu folderu oferuje te same wybory. Pusty folder pokazuje też przyciski dla tych, które do niego pasują.",
@@ -123,23 +123,47 @@
         "Wybierz folder, do którego możesz zapisywać. Zapisany plik przyjmuje zasady dostępu tego folderu, więc sprawdź, kto może go czytać przed zapisaniem."
       ]
     },
-    "htmlMockups": {
-      "title": "Makiety HTML",
+    "website": {
+      "title": "Zaprojektuj stronę internetową",
       "text": [
-        "Prześlij samodzielny plik HTML, jeśli masz już zaprojektowaną stronę. Wybierz wireframe, aby naszkicować kilka stron współdzielących komponenty; jego strony są zapisane w formacie YAML. Agent może za ciebie edytować każdy z nich.",
-        "Dokumenty pokazują makiety HTML i szkielety w osadzonym podglądzie. Plik HTML ma trzy widoki: <strong>Preview</strong> pokazuje stronę, <strong>Code</strong> pokazuje jej HTML w edytorze, a <strong>Side by side</strong> pokazuje oba, przy czym strona aktualizuje się, gdy piszesz. Wybierz <strong>Phone</strong>, aby zobaczyć stronę w szerokości telefonu.",
-        "Aby zmienić treść bez ruszania kodu, naciśnij <strong>Edit text</strong> w Preview i pisz bezpośrednio na stronie. JavaScript pozostaje wyłączony, dopóki nie włączysz <strong>Interactive preview</strong>, który uruchamia samodzielny plik HTML, abyś mógł wypróbować jego elementy sterujące.",
-        "Aby agent zmienił stronę, napisz, czego chcesz, w czacie obok niej. Na szerokim ekranie czat jest otwarty po lewej stronie; <strong>Chat</strong> ukrywa go lub pokazuje. Rozmowa jest prywatna dla ciebie. Zmiany zapisują się w tym samym szkicu aż do jego opublikowania.",
+        "Opisz stronę, jakiej chcesz, a <strong>Web Designer</strong>, jeden z agentów Nessie, tworzy ją na twoich oczach. Zmieniasz ją w ten sam sposób: powiedz, co ma być inaczej, albo wskaż to."
+      ],
+      "steps": [
+        "Wybierz <strong>Utwórz</strong> → <strong>Strona internetowa</strong>. W folderze wybierz <strong>Nowy</strong> → <strong>Strona internetowa</strong>.",
+        "Powiedz, do czego służy strona i co ma się na niej znaleźć, albo zacznij od pomysłu. Potem naciśnij <strong>Design it</strong>.",
+        "Patrz, jak strona się pisze, od góry do dołu. Kolejną wiadomość możesz pisać już w trakcie pracy.",
+        "Proś o zmiany na czacie obok strony. Część, która się zmienia, jest zaznaczona na stronie."
+      ],
+      "items": [
+        "<strong>Powiedz, jaki ma mieć charakter.</strong> Wystarczy „spokojnie i jasno” albo „wyraziście, na ciemnym tle”: Web Designer dobierze do tego kroje pisma, kolory i układ. Zdjęcia, które doda sam, są przykładowe. Zanim udostępnisz stronę, zamień je na własne.",
+        "<strong>Wskaż część.</strong> Naciśnij <strong>Point & ask</strong>, kliknij nagłówek, obraz albo całą sekcję i powiedz, co ma się w niej zmienić. Działają też strzałki i Enter.",
+        "<strong>Dodaj własne obrazy.</strong> Wklej je albo upuść na czacie i powiedz, gdzie mają trafić. Zapisują się w tym samym folderze co strona. Możesz je też dodać przyciskiem <strong>Add photos</strong>, gdy po raz pierwszy opisujesz witrynę.",
+        "<strong>Cofnij zmianę.</strong> <strong>Undo</strong> i <strong>Redo</strong> nad stroną działają na całe zmiany. Każda zmiana jest też w historii wersji.",
+        "<strong>Popraw treść samodzielnie.</strong> Naciśnij <strong>Edit text</strong>, kliknij dowolny tekst na stronie i pisz.",
+        "<strong>Korzystaj ze strony jak odwiedzający.</strong> <strong>Try it</strong> włącza przyciski, menu i formularze strony. Nic, co wpiszesz w formularzu, nie jest wysyłane.",
+        "<strong>Zobacz ją na innych ekranach.</strong> Wybierz <strong>Tablet</strong> albo <strong>Phone</strong>, aby zobaczyć stronę w tej szerokości.",
+        "<strong>Pokaż ją komuś.</strong> Udostępnij plik i włącz <strong>Anyone with the link can view</strong>. Link otwiera samą stronę wraz z jej obrazami i stylami. Formularze na stronie niczego nie wysyłają."
+      ],
+      "after": [
+        "Czat jest prywatny dla ciebie. Stronę widzą wszyscy, którzy mogą otworzyć plik, i oni też widzą, jak się zmienia.",
+        "W aplikacjach na telefon i tablet wybierz <strong>New website</strong> z menu folderu. Tam też widać, jak strona powstaje, a <strong>Edit with agent</strong> otwiera czat. <strong>Point & ask</strong>, <strong>Undo</strong> i <strong>Redo</strong> są tylko w przeglądarce i w aplikacji na komputer."
+      ]
+    },
+    "websiteCode": {
+      "title": "Kod strony i strony, które już masz",
+      "text": [
+        "Strona internetowa to tu jeden plik HTML. <strong>Code</strong> pokazuje jego HTML w edytorze, a <strong>Side by side</strong> pokazuje kod i stronę razem, przy czym strona aktualizuje się, gdy piszesz.",
+        "Wgraj plik HTML, aby pracować nad stroną, którą już masz. Aby zastąpić go poprawionym, wybierz <strong>Upload new version…</strong> z menu pliku. Link i historia wersji pozostaną dostępne.",
         "Kiedy inni mają plik otwarty, ich zdjęcia profilowe pojawiają się na pasku nad nim, wraz z imieniem osoby, która go zmienia, także agenta. Ich zmiany pojawiają się w miarę zapisywania.",
-        "Aby zaktualizować istniejącą makietę, wybierz <strong>Upload new version…</strong> z menu pliku, a następnie wskaż zmieniony plik HTML. Link i historia wersji pozostaną dostępne.",
         "Jeśli dwie osoby edytują ten sam fragment, automatyczne zapisywanie zostaje wstrzymane. Sprawdź obie zmiany w widoku kodu i spróbuj zapisać ponownie."
       ]
     },
     "wireframes": {
       "title": "Makiety",
       "text": [
-        "Wybierz <strong>New</strong> → <strong>Wireframe</strong>, aby szkicować stronę internetową lub aplikację. Postępuj zgodnie z linkami w podglądzie lub użyj <strong>Files</strong>, aby przejść do strony. Zmiana <strong>Wireframe style</strong> na <strong>Cards</strong> lub <strong>Lines</strong> zmienia ją dla wszystkich, którzy otwierają wireframe.",
-        "Naciśnij <strong>Edit with agent</strong> i powiedz, co zmienić. Rozmowa jest prywatna dla ciebie. Zapisane zmiany są widoczne dla wszystkich, którzy mogą otworzyć wireframe."
+        "Makieta to prosty szkic strony internetowej lub aplikacji: co jest na każdej stronie i jak strony się łączą, zanim ktokolwiek wybierze kolory. Wybierz <strong>Nowy</strong> → <strong>Makieta</strong> i opisz ją tak samo jak stronę internetową. Strony pojawiają się jedna po drugiej, w miarę rysowania.",
+        "W podglądzie klikaj linki albo wybierz stronę z listy obok. <strong>Point & ask</strong>, <strong>Undo</strong> i <strong>Redo</strong> działają tak jak przy stronie internetowej. <strong>Cards</strong> i <strong>Lines</strong> zmieniają sposób rysowania makiety dla wszystkich, którzy ją otworzą, a <strong>Fullscreen</strong> pokazuje stronę osobno.",
+        "Rozmowa jest prywatna dla ciebie. Zapisane zmiany są widoczne dla wszystkich, którzy mogą otworzyć makietę."
       ]
     },
     "wireframeImport": {
@@ -241,17 +265,26 @@
     "phone": {
       "title": "Na telefonie",
       "text": [
-        "Dokumenty działają na telefonie tak samo. Foldery otwierają się jeden naraz; <strong>Nowy</strong> → <strong>Wgraj…</strong> dodaje zdjęcia i pliki z telefonu do folderu, w którym jesteś, a <strong>Udostępnij link</strong> wysyła dokument przez systemowe okno udostępniania telefonu."
+        "Aplikacje na telefon mają własne ekrany Dokumentów. Foldery otwierają się po jednym."
+      ],
+      "items": [
+        "Przycisk + tworzy nowy dokument. Menu tworzy foldery, arkusze, tabele i makiety szkieletowe, importuje arkusz i przesyła pliki.",
+        "Stuknij wiersz, aby w nim pisać. Przyciski nad nim formatują zaznaczone słowa albo to, co wpiszesz dalej. Możesz publikować dokumenty i nazywać wersje. Niezapisane słowa zostają w telefonie. Dokument z treścią, której aplikacja nie umie edytować, otwiera się tylko do odczytu.",
+        "Arkusze można w aplikacjach tworzyć, importować i edytować. Zobacz <spreadsheets>Spreadsheety</spreadsheets>.",
+        "Pliki tekstowe można edytować. Dźwięk i wideo odtwarzają się na stronie samego pliku. Pliki PDF i obrazy otwierają się w przeglądarce plików telefonu. Plik HTML ma widoki <strong>Preview</strong> i <strong>Code</strong>, a zmiany wprowadzone w Code zapisują się same. Aplikacja sama rysuje stronę i nigdy nie uruchamia jej skryptów, więc w przeglądarce może wyglądać inaczej; aby ją tam otworzyć, naciśnij <strong>Download</strong> i zapisz plik. Pliki SVG też są rysowane, a makiety szkieletowe otwierają się z działającymi stronami i linkami. Stuknij plik SVG, aby go powiększyć.",
+        "<strong>Edit with agent</strong> przy makiecie szkieletowej lub pliku HTML otwiera czat z agentem, który może je zmienić. Czat jest prywatny dla ciebie. Każdy, kto może otworzyć plik, widzi to, co zapisano. Cała reszta jest w menu <strong>More</strong> w pozycji <strong>Details</strong>: wersje, komentarze, udostępnianie, a dla makiety szkieletowej <strong>Cards</strong> lub <strong>Lines</strong>.",
+        "Aby dodać notatkę, przytrzymaj palec, żeby zaznaczyć słowa w akapicie, a potem stuknij <strong>Dodaj notatkę</strong>. Stuknij oznaczony fragment, aby przeczytać jego notatkę i odpowiedzieć. Jeśli zaznaczenie wychodzi poza podział wiersza, notatka obejmuje słowa przed nim. W bloku kodu nie można zaznaczyć słów na potrzeby notatki.",
+        "<strong>Historia wersji</strong> pokazuje jeden tekst zamiast dwóch kolumn. Usunięte słowa mają znak minus i są przekreślone. Dodane słowa mają znak plus i są podkreślone."
       ]
     },
     "download": {
       "title": "Pobierz plik na urządzenie",
       "steps": [
         "Otwórz przesłany plik z <strong>Docs</strong> lub z <strong>Docs</strong> projektu, następnie naciśnij <strong>Download</strong>. Możesz też wybrać <strong>Download</strong> z menu wiersza pliku.",
-        "W aplikacji Android wybierz folder docelowy. W aplikacji iPhone lub iPad wybierz <strong>Save to Files</strong> w arkuszu udostępniania. W przeglądarce plik trafia do pobierania w przeglądarce."
+        "W aplikacjach na telefon otwiera się menu udostępniania, w którym wybierasz, gdzie zapisać lub wysłać plik. W przeglądarce plik trafia do pobierania w przeglądarce."
       ],
       "after": [
-        "Jeśli aplikacja prosi o aktualizację do pobierania, zainstaluj aktualizację lub otwórz Nessie w przeglądarce. Dla plików większych niż 64 MiB użyj przeglądarki."
+        "Aplikacje na telefon pobierają jednorazowo do 60 MiB. Aby pobrać więcej, użyj przeglądarki."
       ]
     },
     "project": {
@@ -389,8 +422,12 @@
       "caption": "Utwórz przestrzeń: nazwa, kto ją widzi i którzy agenci mogą w niej pracować."
     },
     "newMenu": {
-      "alt": "Menu Nowy: Folder, Dokument, Spreadsheet, Makieta i Wgraj.",
-      "caption": "Nowy dodaje folder, dokument, spreadsheet lub makietę albo wgrywa pliki."
+      "alt": "Menu Nowy: Folder, Dokument, Spreadsheet, Strona internetowa, Makieta i Wgraj.",
+      "caption": "Nowy dodaje folder, dokument, spreadsheet, stronę internetową lub makietę albo wgrywa pliki."
+    },
+    "website": {
+      "alt": "Strona kawiarni otwarta obok czatu z agentem Web Designer. Nagłówek strony jest wskazany, a wiadomość „Skróć to i wyśrodkuj” zaraz zostanie wysłana.",
+      "caption": "Wskaż część strony, a potem powiedz, co ma się w niej zmienić."
     },
     "archive": {
       "alt": "Zawartość archiwum wymieniona w oknie, z przyciskiem Rozpakuj.",

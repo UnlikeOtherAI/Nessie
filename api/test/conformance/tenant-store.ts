@@ -260,7 +260,12 @@ export class TenantStore {
       },
       count: async (args?: Row) => this.filter(model, args?.['where']).length,
       aggregate: async () => ({ _count: 0, _sum: {}, _avg: {}, _min: {}, _max: {} }),
-      groupBy: async () => [],
+      groupBy: async (args?: Row) => {
+        const by = args?.['by']
+        if (model !== 'userAlert' || !Array.isArray(by) || by.length !== 1 || by[0] !== 'kind') return []
+        const kinds = new Set(this.filter(model, args?.['where']).map(row => row['kind']))
+        return [...kinds].map(kind => ({ kind }))
+      },
       create: async (args?: Row) => {
         const data = { ...(args?.['data'] as Row) }
         this.table(model).push(data)

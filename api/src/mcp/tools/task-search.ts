@@ -39,7 +39,8 @@ const Assignee = z.discriminatedUnion('kind', [
 export const taskSearchInputSchema = {
   text: z.string().trim().min(1).max(200).optional()
     .describe('Words to find, in any language and each as the start of a word, in the title, purpose, description, '
-      + 'a comment or a custom field value; or a ticket id or a mirrored ticket’s exact key, such as ENG-214.'),
+      + 'a comment or a custom field value; or a ticket id, a ticket’s number or key, such as 42 or ERP-42, or a mirrored '
+      + 'ticket’s exact key.'),
   projectId: z.string().uuid().optional().describe('A project from nessie_project_list.'),
   boardId: z.string().uuid().optional().describe('A board from nessie_board_list.'),
   status: TaskStatusSchema.optional(),
@@ -117,6 +118,8 @@ const taskSearchCards = async (context: McpToolContext, tasks: readonly ProjectT
     const columnId = placements[index]?.columnId
     return present({
       id: task.id,
+      key: task.key,
+      number: task.number,
       title: task.title,
       status: task.status,
       column: columnId ? columnName.get(columnId) : undefined,
@@ -145,7 +148,7 @@ export const taskSearchTools = (): McpToolDefinition[] => [{
     + 'instead of reading a whole board. `text` finds every ticket whose title, purpose, description, comments or '
     + 'custom field values contain any of its words (each as the start of a word, in any language), with the tickets '
     + 'matching the most words first, or the ticket a '
-    + 'pasted id or mirrored key names. Narrow by projectId, boardId, status, priority, assignee, unassigned, typeId, '
+    + 'pasted id, number, key or mirrored key names. Narrow by projectId, boardId, status, priority, assignee, unassigned, typeId, '
     + 'isEpic or parentTaskId (an epic’s tickets). Each result is a short card; read the full ticket, its description, '
     + 'comments and linked documents with nessie_task_get. When hasMore is true the list is partial: pass nextCursor '
     + 'as cursor with the same filters for the next page. A cursor works only for this connection, for ten minutes.',

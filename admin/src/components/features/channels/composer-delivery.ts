@@ -16,6 +16,9 @@ export type ComposerDelivery = {
   clientMessageId: string
   content: string
   explicitGoalIntent?: true
+  nativeBrowserClientId?: string
+  nativeBrowserInstallationId?: string
+  kelpieDeviceId?: string
   threadId?: string
   rememberThread: (threadId: string) => Promise<void>
 }

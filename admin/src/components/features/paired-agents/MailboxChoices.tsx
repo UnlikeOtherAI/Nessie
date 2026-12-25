@@ -30,26 +30,33 @@ export const useMailboxSelection = (requestKey: string) => {
  * ticking any: the program reads without asking each time, and what it has
  * read stays with it.
  */
+export function useMailboxChoices({ onSelectedChange, requestKey, selected }: {
+  onSelectedChange: (next: string[]) => void; requestKey: string; selected: string[]
+}, enabled = true) {
+  const { t } = useTranslation('settings')
+  const { me } = useAuthSession()
+  const team = activeTeam(me)?.label ?? ''
+  const choices = useAgentAccessMailboxChoices({
+    enabled, requestKey, teamId: me?.context.teamId ?? null,
+  })
+
+  // A mailbox that is no longer offered cannot stay ticked.
+  useEffect(() => {
+    if (!enabled || !choices.data) return
+    const offered = new Set(choices.data.map((choice) => choice.selectionToken))
+    const kept = selected.filter((token) => offered.has(token))
+    if (kept.length !== selected.length) onSelectedChange(kept)
+  }, [enabled, choices.data, onSelectedChange, selected])
+
+  return { t, team, choices }
+}
+
 export const MailboxChoices = ({ onSelectedChange, requestKey, selected }: {
   onSelectedChange: (next: string[]) => void
   requestKey: string
   selected: string[]
 }) => {
-  const { t } = useTranslation('settings')
-  const { me } = useAuthSession()
-  const team = activeTeam(me)?.label ?? ''
-  const choices = useAgentAccessMailboxChoices({
-    enabled: true, requestKey, teamId: me?.context.teamId ?? null,
-  })
-
-  // A mailbox that is no longer offered cannot stay ticked.
-  useEffect(() => {
-    if (!choices.data) return
-    const offered = new Set(choices.data.map((choice) => choice.selectionToken))
-    const kept = selected.filter((token) => offered.has(token))
-    if (kept.length !== selected.length) onSelectedChange(kept)
-  }, [choices.data, onSelectedChange, selected])
-
+  const { t, team, choices } = useMailboxChoices({ onSelectedChange, requestKey, selected })
   return (
     <fieldset className="grid gap-2 rounded-md border border-[var(--bd)] p-3" data-testid="mailbox-choices">
       <legend className="px-1 text-sm font-medium text-[color:var(--tx)]">

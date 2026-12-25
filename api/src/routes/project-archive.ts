@@ -1,7 +1,8 @@
 import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { canModifyProject, mapProjectRecord, projectCountsInclude } from '@nessie/team-admin'
-import { isAdminActor } from '@nessie/schemas'
+import { isAdminActor, parseProjectId } from '@nessie/schemas'
+import { publishDirectoryChange } from '../realtime/publish-invalidation.js'
 import { projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import { ensureProjectDocumentsSpaceInTransaction } from '@nessie/knowledge'
 import { createApiResponse, sendApiError } from '../lib/api.js'
@@ -61,6 +62,7 @@ export const registerProjectArchiveRoutes = (app: FastifyInstance, deps: RouteDe
       })
       await emitAuditEvent(deps.prisma, { actorContext: actor, action: `project.${action === 'archive' ? 'archived' : 'restored'}`,
         resourceType: 'project', resourceId: projectId, outcome: 'success' })
+      publishDirectoryChange(deps.realtimeHub, actor, { kind: 'project', id: parseProjectId(projectId) })
       return createApiResponse(project)
     })
   }

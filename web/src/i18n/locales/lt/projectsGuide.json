@@ -33,10 +33,45 @@
       "Naujas projektas turi vieną lentą, <strong>Pagrindinę lentą</strong>, su stulpeliais Atlikti, Vykdoma, Peržiūra ir Atlikta, bei užduočių tipais Klaida, Funkcija ir Epas. Pervadinkite ar pakeiskite bet kurį iš jų; žr. <boards>Lentos ir užduotys</boards>."
     ]
   },
+  "kickoff": {
+    "title": "Naujo projekto planavimas su Apklauskite mane",
+    "text": [
+      "Projektą lengviau kurti, kai kas nors pirmiausia užduoda sunkius klausimus. Jūsų CTO agentas arba kitas projektus vykdantis agentas gali jus apklausti ir surašyti atsakymus kaip dokumentus."
+    ],
+    "steps": [
+      "Atidarykite naują projektą. <strong>Apžvalga</strong> rodo kortelę <strong>Planuoti šį projektą</strong>.",
+      "Pasirinkite <strong>Apklauskite mane</strong>. Projekto kanale atsidaro pokalbis, o agentas klausia, kiek norite nueiti: produktą ir architektūrą ar tik produktą.",
+      "Atsakykite į kortelių klausimus. Kiekvienoje kortelėje yra keli klausimai su siūlomais atsakymais ir tuo, ką kiekvienas reikštų. Pasirinkite vieną, parašykite savo arba sakykite, kad dar nežinote.",
+      "Perskaitykite dokumentus, kuriuos agentas rašo projekto skiltyje <strong>Docs</strong>: <code>project-brief.md</code>, <code>decisions.md</code> ir, jei kalbėjote apie architektūrą, <code>architecture.md</code>. Tai juodraščiai, kol asmuo jų neskelbia."
+    ],
+    "after": [
+      "Agentas pirmiausia perskaito, ką projektas jau turi, ir apie tai nebeklausinėja. Klausimai gali liesti, kam skirtas projektas (tik jums, jūsų įmonei ar kitoms įmonėms), platformas (žiniatinklis, native programos, Flutter ar React Native), kiek žmonių jį naudos, kalbas, duomenis ir privatumą, prisijungimą, pinigus ir datas.",
+      "Kortelė dingsta, kai projektas turi aprašą. <strong>Nereikia</strong> pašalina ją visiems, o grąžinti galima skiltyje <strong>Nustatymai</strong> → <strong>Bendra</strong>. Agentui bet kada galite parašyti vienu iš projekto kanalų: „Apklauskite mane apie šį projektą.“",
+      "Kortelė rodoma tik tada, kai agentas, vykdantis projektus, gali dirbti viename iš viešų projekto kanalų. Projektas, senesnis nei 30 dienų ir jau turintis užduočių, jos nerodo."
+    ]
+  },
   "overview": {
     "title": "Apžvalga",
     "text": [
       "<strong>Apžvalga</strong> yra projekto pradinis puslapis. Jo plytelės atidaro <strong>Lentas</strong>, <strong>Docs</strong>, <strong>Skydelius</strong>, <strong>Kanalus</strong>, <strong>Žmones</strong> ir <strong>Nustatymus</strong>."
+    ]
+  },
+  "stalled": {
+    "title": "Užduotys, kurios nustojo judėti",
+    "text": [
+      "Nessie tikrina kiekvieną užduotį Vykdoma. Tos, kurios nejuda, išvardytos skiltyje <strong>Apžvalga</strong> po <strong>Reikia jūsų veiksmų</strong>, su priežastimi ir laiku, kiek jos stovi:"
+    ],
+    "items": [
+      "<strong>Laukiama, kol asmuo atsakys</strong>: agentas uždavė klausimą arba reikia patvirtinimo.",
+      "<strong>Laukiama kitos užduoties</strong>: užduotis, nuo kurios ji priklauso, dar nepabaigta.",
+      "<strong>Sujungta, bet vis dar Vykdoma</strong>: kodas sujungtas, bet užduotis neuždaryta.",
+      "<strong>Agentas dar nepradėjo</strong> arba <strong>Agentas nustojo dirbti su ja</strong>: užduotis priklauso agentui, bet darbas nevyksta.",
+      "<strong>Niekas to nevaro į priekį</strong>: agentas dirba su užduotimi, bet bent valandą nieko nevyko ir nieko nenumatyta.",
+      "<strong>Veiklos nėra</strong>: niekas tris dienas nelietė užduoties."
+    ],
+    "after": [
+      "Kai agento paties užduotis nutyla, Nessie tą agentą pažadina, kad jis į ją pažvelgtų. Tada agentas tęsia, klausia ko nors arba pasako, kada vėl pažiūrės.",
+      "Agentas, vykdantis projektą, žino, kiek užduočių sustojo, kai su juo kalbate projekto kanaluose. Paklauskite: „Kurios užduotys įstrigo?“, ir jis jas perskaitys bei išspręs tai, ką gali."
     ]
   },
   "people": {
@@ -64,6 +99,12 @@
     ],
     "after": [
       "Pakeiskite jį <strong>Nustatymai</strong> → <strong>Bendra</strong> → <strong>Matomumas</strong>. Puslapis parodo, ką pakeitimas reiškia, iš karto, kai jį padarote."
+    ]
+  },
+  "sharedTeams": {
+    "title": "Projektai, bendrinami su kita komanda",
+    "text": [
+      "Kai projekto lenta bendrinama su kita komanda, mažas tos komandos paveikslėlis rodomas šalia projekto pavadinimo sąrašuose ir projekto viršuje. Gauta lenta rodo komandos, iš kurios ji atėjo, paveikslėlį."
     ]
   },
   "agents": {
@@ -142,6 +183,10 @@
     "create": {
       "alt": "Projekto kūrimo dialogas su Pavadinimo lauku, Matomumo pasirinkimu nustatytu į Viešas ir mygtuku Sukurti projektą.",
       "caption": "Projekto kūrimas."
+    },
+    "kickoff": {
+      "alt": "Naujo projekto Apžvalga su kortele Planuoti šį projektą ir mygtukais Apklauskite mane ir Nereikia",
+      "caption": "Naujas projektas siūlo interviu savo Apžvalgoje."
     },
     "people": {
       "alt": "Projekto Žmonių nustatymai: trys nariai su el. pašto adresais ir pašalinimo mygtukais, o žemiau — Pridėti į šį projektą su mygtuku Pridėti.",

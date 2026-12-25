@@ -2295,6 +2295,11 @@ model Project {
   // exclusive so the display never needs a precedence rule.
   avatarEmoji              String?                   @map("avatar_emoji")
   avatarAttachmentId       String?                   @map("avatar_attachment_id") @db.Uuid
+  // The short code its ticket keys start with ("ERP" in "ERP-42"). Unique in
+  // its team among live projects (`projects_team_abbreviation_key`, a partial
+  // expression index Prisma cannot express). The `projects_abbreviation`
+  // trigger normalises it and gives every project one, whoever writes it.
+  abbreviation             String                    @default("")
   organizationId           String                    @map("organization_id") @db.Uuid
   // Expand phase of the team-model inversion. This is nullable until the
   // audited backfill can prove every existing non-root project has one team.
@@ -2327,6 +2332,7 @@ model Project {
   approvalRequests         ApprovalRequest[]
   statusRules              UserStatusRule[]
   tasks                    Task[]
+  ticketCounter            ProjectTicketCounter?
   outcomeJobs              OutcomeJob[]
   boards                   Board[]
   taskFieldDefinitions     TaskFieldDefinition[]
@@ -4324,6 +4330,7 @@ model Message {
   // posted without one is unaffected.
   clientMessageId             String?                        @map("client_message_id")
   createdAt                   DateTime                       @default(now()) @map("created_at")
+  updatedAt                   DateTime                       @default(now()) @updatedAt @map("updated_at")
   editedAt                    DateTime?                      @map("edited_at")
   deletedAt                   DateTime?                      @map("deleted_at")
   thread                      Thread                         @relation(fields: [threadId], references: [id], onDelete: Cascade)
@@ -4362,6 +4369,7 @@ model Message {
   @@index([agentId, createdAt(sort: Desc), id(sort: Desc)], map: "messages_agent_id_created_at_id_keyset_idx")
   @@index([userId, createdAt(sort: Desc)], map: "messages_user_created_at_idx")
   @@index([rootMessageId, createdAt])
+  @@index([threadId, updatedAt], map: "messages_thread_id_updated_at_idx")
   @@map("messages")
 }
 
@@ -4672,6 +4680,10 @@ model Agent {
   surfacePolicy                AgentSurfacePolicy              @default(shared) @map("surface_policy")
   delegationMode                 AgentDelegationMode             @default(none) @map("delegation_mode")
   visibility                     AgentVisibility                 @default(team) @map("visibility")
+  /// The people of the agent's team may each open their own one-to-one chat
+  /// with it (docs/standards/agent-member-conversations.md). Placing it among
+  /// several people stays an admin's decision.
+  memberConversations            Boolean                         @default(false) @map("member_conversations")
   executionMode                  AgentExecutionMode              @default(inference) @map("execution_mode")
   effort                         AgentEffort                     @default(medium)
   systemPrompt                   String?                         @map("system_prompt")
@@ -4742,6 +4754,11 @@ model Agent {
   /// The style (`AgentAvatarStyle`) the portrait was drawn in, so a team
   /// restyle redraws only what does not already match.
   avatarStyle                    Json?                           @map("avatar_style")
+  /// `sha256:<hex>` of the shipped picture a recruit's stock portrait is a
+  /// copy of, read only while `avatarOrigin` is `stock`. The reconcile job
+  /// copies the picture again when the shipped one is no longer this one.
+  /// Null for a copy older than the field and for a listing's stock.
+  avatarStockDigest              String?                         @map("avatar_stock_digest")
   parentAgentId                  String?                         @map("parent_agent_id") @db.Uuid
   /// Stewardship — the person this agent belongs to, their "virtual employee".
   /// NOT the same concept as `Task.ownerUserId`, which is work assignment.
@@ -5701,6 +5718,7 @@ model Run {
   thinkingChunks                      RunThinkingChunk[]
   steeringInputs                      RunSteeringInput[]
   documentSessions                   RunDocumentSession[]
+  pageLiveDrafts                     KnowledgePageLiveDraft[]
   basisScopes                         RunBasisScope[]
   executorSessions                    ExecutorSession[]
   executorBindings                    ExecutorBinding[]
@@ -8216,6 +8234,32 @@ model ProjectSetupReference {
   @@map("project_setup_references")
 }
 
+/// The last ticket number a project handed out. Written only by the
+/// `tasks_ticket_number` trigger, so a deleted ticket's number is never reused.
+model ProjectTicketCounter {
+  projectId  String  @id @map("project_id") @db.Uuid
+  lastNumber Int     @map("last_number")
+  project    Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@map("project_ticket_counters")
+}
+
+/// `taskId` waits for `dependsOnTaskId`. Separate from the epic a ticket is in
+/// (`Task.parentTaskId`). Written only by `task-dependencies.ts`, which refuses
+/// a circle (docs/standards/ticket-numbers-and-dependencies.md); the migration
+/// adds `task_dependencies_not_self`, which Prisma cannot express.
+model TaskDependency {
+  taskId          String   @map("task_id") @db.Uuid
+  dependsOnTaskId String   @map("depends_on_task_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at")
+  task            Task     @relation("TaskDependsOn", fields: [taskId], references: [id], onDelete: Cascade)
+  dependsOn       Task     @relation("TaskBlocks", fields: [dependsOnTaskId], references: [id], onDelete: Cascade)
+
+  @@id([taskId, dependsOnTaskId])
+  @@index([dependsOnTaskId])
+  @@map("task_dependencies")
+}
+
 model Task {
   liveVerificationRequired Boolean @default(false) @map("live_verification_required")
   liveVerificationRevision Int @default(0) @map("live_verification_revision")
@@ -8224,6 +8268,8 @@ model Task {
   importedSourceId String? @map("imported_source_id") @db.Uuid
   importedRepositoryId String? @map("imported_repository_id")
   ticketWriters DevTicketWriter[]
+  usageThreads DevUsageThread[]
+  runUsage DevRunUsage[]
   briefRevision Int @default(0) @map("brief_revision")
   startGeneration Int @default(0) @map("start_generation")
   assignmentEventId String? @map("assignment_event_id") @db.Uuid
@@ -8235,6 +8281,9 @@ model Task {
   agentId                 String?                  @map("agent_id") @db.Uuid
   organizationId          String                   @map("organization_id") @db.Uuid
   projectId               String?                  @map("project_id") @db.Uuid
+  /// Its number in the project ("42" in "ERP-42"), null without a project.
+  /// The `tasks_ticket_number` trigger assigns it; no writer sets it.
+  number                  Int?
   /// The team a projectless ticket belongs to: its creator's selected team.
   /// A ticket in a project is in its project's team and leaves this null.
   teamId                  String?                  @map("team_id") @db.Uuid
@@ -8288,6 +8337,9 @@ model Task {
   createdBy               User?                    @relation("TaskCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
   parentTask              Task?                    @relation("TaskHierarchy", fields: [parentTaskId], references: [id], onDelete: SetNull)
   childTasks              Task[]                   @relation("TaskHierarchy")
+  /// What this ticket waits for, and what waits for it.
+  dependencies            TaskDependency[]         @relation("TaskDependsOn")
+  blocking                TaskDependency[]         @relation("TaskBlocks")
   type                    TaskType?                @relation(fields: [typeId], references: [id], onDelete: SetNull)
   events                  TaskEvent[]
   approvalRequests        ApprovalRequest[]
@@ -8310,6 +8362,7 @@ model Task {
   clientConversations      CommsConversationTicket[]
   securityFindingTicket    SecurityFindingTicket?
 
+  @@unique([projectId, number])
   @@index([agentId, status])
   @@index([organizationId, status])
   @@index([organizationId, projectId, status])
@@ -11011,6 +11064,7 @@ model KnowledgePage {
   boardSharedResources   BoardSharedResource[]
   creationReceipts       KnowledgePageCreationReceipt[]
   ticketLinks            TaskDocumentLink[]
+  liveDrafts             KnowledgePageLiveDraft[]
 
   @@unique([id, projectId, organizationId])
   @@index([taskId], map: "knowledge_pages_task_id_idx")
@@ -11027,6 +11081,31 @@ model KnowledgePage {
   @@index([title(ops: raw("gin_trgm_ops"))], type: Gin, map: "knowledge_pages_title_trgm_idx")
   @@index([summary(ops: raw("gin_trgm_ops"))], type: Gin, map: "knowledge_pages_summary_trgm_idx")
   @@map("knowledge_pages")
+}
+
+/// What a tool call is writing into a page right now, ahead of its save: the
+/// text a reader who opens the page mid-way starts from. Working data. The row
+/// goes when the call ends, and a sweep takes one whose writer died
+/// (docs/standards/design-studio.md, "The page's live draft").
+model KnowledgePageLiveDraft {
+  id             String   @id @db.Uuid
+  pageId         String   @map("page_id") @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  runId          String   @map("run_id") @db.Uuid
+  mode           String
+  /// The last frame `files` contains.
+  seq            Int      @default(0)
+  files          Json
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  page KnowledgePage @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  run  Run           @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@index([pageId, updatedAt])
+  @@index([runId])
+  @@index([updatedAt])
+  @@map("knowledge_page_live_drafts")
 }
 
 /// A ticket references the original document or folder; this edge grants no access.
@@ -11126,6 +11205,13 @@ model SpreadsheetOpBatch {
   sheetIndexes      Int[]               @map("sheet_indexes")
   cellCount         Int                 @map("cell_count")
   summary           Json
+  /// Set only on a person's typed change: `edit`, `undo`, `redo`, or `final`
+  /// for an edit whose inverse was too large to keep.
+  undoKind          String?             @map("undo_kind")
+  /// For `undo` and `redo`: the `seq` of the edit taken back or put back.
+  undoOfSeq         BigInt?             @map("undo_of_seq")
+  /// For `edit`: the engine's own inverse of `diffs`.
+  undoDiffs         Bytes?              @map("undo_diffs")
   createdAt         DateTime            @default(now()) @map("created_at")
 
   page KnowledgePage @relation(fields: [pageId], references: [id], onDelete: Cascade)
@@ -18982,6 +19068,7 @@ model OutboxItem {
   intentId String? @map("intent_id")
   intentDigest String? @map("intent_digest")
   mutations OutboxRevisionMutation[]
+  seens     OutboxItemSeen[]
 
   @@unique([requestId, intentId])
   @@index([organizationId, teamId, status, createdAt])
@@ -19070,6 +19157,19 @@ model OutboxItemVersion {
 
   @@id([itemId, version])
   @@map("outbox_item_versions")
+}
+
+/// Per-user seen state for an Outbox item at a given content version, shared across platforms.
+model OutboxItemSeen {
+  itemId             String   @map("item_id") @db.Uuid
+  userId             String   @map("user_id") @db.Uuid
+  seenContentVersion Int      @default(1) @map("seen_content_version")
+  seenAt             DateTime @default(now()) @map("seen_at")
+  item               OutboxItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@id([itemId, userId])
+  @@index([userId, itemId])
+  @@map("outbox_item_seens")
 }
 
 model SalesRelationship {
@@ -21628,6 +21728,7 @@ model DevEnvironment {
   instanceId     String? @map("instance_id") @db.Uuid
   machineId      String? @map("machine_id") @db.Uuid
   remoteEnvironmentId String? @map("remote_environment_id")
+  usageThreads   DevUsageThread[]
 
   @@unique([id, organizationId, teamId])
   @@unique([instanceId, organizationId, teamId], map: "dev_environments_selected_instance_key")
@@ -21770,6 +21871,57 @@ model DevThreadLink {
   @@index([threadId], map: "dev_thread_links_physical_thread_idx")
   @@index([organizationId, teamId, taskId], map: "dev_thread_links_team_task_idx")
   @@map("dev_thread_links")
+}
+
+/// A ticket's T3 Code thread whose token usage its Nessie Computer reports.
+model DevUsageThread {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  teamId         String    @map("team_id") @db.Uuid
+  projectId      String    @map("project_id") @db.Uuid
+  taskId         String    @map("task_id") @db.Uuid
+  task           Task      @relation(fields: [taskId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  environmentId  String    @map("environment_id") @db.Uuid
+  environment    DevEnvironment @relation(fields: [environmentId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  threadId       String    @map("thread_id")
+  role           String
+  requestedAt    DateTime? @map("requested_at")
+  observedAt     DateTime? @map("observed_at")
+  /// When a new run was last seen, or the thread was listed.
+  changedAt      DateTime  @default(now()) @map("changed_at")
+  runs           DevRunUsage[]
+
+  @@unique([environmentId, threadId], map: "dev_usage_threads_thread_key")
+  @@index([taskId], map: "dev_usage_threads_task_idx")
+  @@map("dev_usage_threads")
+}
+
+/// One finished T3 run. A null counter is one the provider did not report.
+model DevRunUsage {
+  taskId           String    @map("task_id") @db.Uuid
+  task             Task      @relation(fields: [taskId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  runId            String    @map("run_id")
+  usageThreadId    String    @map("usage_thread_id") @db.Uuid
+  thread           DevUsageThread @relation(fields: [usageThreadId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  ordinal          Int
+  status           String
+  attempts         Int
+  models           String[]
+  effort           String?
+  coverage         String
+  inputTokens      BigInt?   @map("input_tokens")
+  cacheReadTokens  BigInt?   @map("cache_read_tokens")
+  cacheWriteTokens BigInt?   @map("cache_write_tokens")
+  outputTokens     BigInt?   @map("output_tokens")
+  otherInputTokens BigInt?   @map("other_input_tokens")
+  otherOutputTokens BigInt?  @map("other_output_tokens")
+  startedAt        DateTime? @map("started_at")
+  completedAt      DateTime? @map("completed_at")
+  observedAt       DateTime  @map("observed_at")
+
+  @@id([taskId, runId])
+  @@index([usageThreadId], map: "dev_run_usage_thread_idx")
+  @@map("dev_run_usage")
 }
 
 /// Consent history. Only withdrawnAt may change after a grant is issued.
@@ -22119,4 +22271,22 @@ model SecurityFindingTicket {
 
   @@unique([projectId, findingId])
   @@map("security_finding_tickets")
+}
+
+/// Encrypted, team- and principal-scoped response snapshots powering native-app
+/// HTTP delta patches across horizontally scaled API replicas.
+model NativeDeltaSnapshot {
+  id          String   @id @db.Uuid
+  scopeHash   String   @map("scope_hash")
+  requestHash String   @map("request_hash")
+  contentHash String   @map("content_hash")
+  payload     String
+  byteSize    Int      @map("byte_size")
+  expiresAt   DateTime @map("expires_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@unique([scopeHash, requestHash, contentHash], map: "native_delta_snapshots_scope_request_content_key")
+  @@index([scopeHash, requestHash], map: "native_delta_snapshots_scope_request_idx")
+  @@index([expiresAt], map: "native_delta_snapshots_expires_at_idx")
+  @@map("native_delta_snapshots")
 }

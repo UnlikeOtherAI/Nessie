@@ -196,7 +196,7 @@
       },
       "host": {
         "title": "Zaženite tam, kjer naj živijo vaši podatki.",
-        "text": "Poslovne stranke lahko platformo Nessie gostijo na infrastrukturi svoje organizacije, namestitev in podporo pa zagotovi naša ekipa. Namestite Nessie Computer in povežite svoj računalnik."
+        "text": "Izberite Nessie Cloud ali zaženite celotno platformo na lastnih strežnikih."
       }
     },
     "panel": {
@@ -245,14 +245,14 @@
           "files": "Datoteke · vaš prostor za shranjevanje",
           "models": "Modeli · vaši lastni AI računi"
         },
-        "free": "Namesti in podpira ekipa Nessie"
+        "free": "Vse funkcije, neomejeno število uporabnikov in agentov"
       }
     }
   },
   "pricing": {
     "kicker": "Cene",
-    "title": "Preprosta cena, ki raste z vašo ekipo.",
-    "text": "Plačate za osebo in za porabljen prostor. AI zaposleni ne zasedejo mesta – lahko uporabljajo vaše lastne AI račune ali kredite Nessie.",
+    "title": "Izberite, kje bo Nessie deloval.",
+    "text": "Nessie Cloud upravljamo za vas. Pri samostojnem gostovanju sami skrbite za strežnike, posodobitve in varnostne kopije.",
     "plan": {
       "name": "Nessie Cloud",
       "price": { "amount": "3 €", "unit": "na uporabnika / mesec" },
@@ -266,11 +266,6 @@
       ],
       "cta": "Zaprosite za povabilo"
     },
-    "selfHost": {
-      "title": "Gostovanje za poslovne stranke",
-      "text": "Poslovne stranke lahko platformo Nessie namestijo na lastno infrastrukturo, mi pa jo z njimi postavimo in podpiramo. Dogovor uredite s pisanjem na <email/>. Če želite povezati svoj računalnik, namestite Nessie Computer.",
-      "cta": "Pišite nam o gostovanju za poslovne stranke"
-    },
     "byo": {
       "title": "Pripeljite svoje AI račune",
       "text": "Za podprte modele uporabite svojo AI naročnino ali plačajte s krediti Nessie. Orodja, kot je spletno raziskovanje, lahko še vedno porabljajo kredite tudi z vašim AI paketom.",
@@ -283,7 +278,7 @@
     "stats": [
       { "value": "E-pošta", "label": "pravi naslov za vsakega agenta, ne integracija z botom" },
       { "value": "24/7", "label": "agenti delajo naprej, medtem ko se vaši ljudje odpočijejo" },
-      { "value": "Vaša izbira", "label": "infrastrukture za gostovanje za poslovne stranke" }
+      { "value": "Vaša izbira", "label": "ponudnika gostovanja" }
     ]
   },
   "love": {
@@ -311,7 +306,7 @@
       "api": { "label": "api", "value": "HTTP API", "detail": "Žetoni Bearer, isti API kot ga uporabljajo aplikacije" },
       "mcp": { "label": "mcp", "value": "Povezovalniki MCP", "detail": "Seznanite Claude Code ali Codex, da dela kot vi" },
       "executors": { "label": "računalniki", "value": "Nessie Computer", "detail": "Računalniki z macOS, Linuxom in Windows" },
-      "data": { "label": "podatki", "value": "Narejeno v EU", "detail": "Gostovanje za poslovne stranke na vaši infrastrukturi" }
+      "data": { "label": "podatki", "value": "Narejeno v EU", "detail": "Gostite Nessie na svoji infrastrukturi" }
     }
   },
   "finalCta": {

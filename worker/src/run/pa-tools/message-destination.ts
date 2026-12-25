@@ -269,7 +269,6 @@ export const resolveMessageDestination = async (
       select: {
         id: true,
         label: true,
-        type: true,
         systemChannelType: true,
         ...channelReferenceProjectSelect,
         team: { select: { name: true } },
@@ -315,7 +314,6 @@ export const resolveMessageDestination = async (
           select: {
             id: true,
             label: true,
-            type: true,
             systemChannelType: true,
             ...channelReferenceProjectSelect,
             team: { select: { name: true } },
@@ -358,7 +356,6 @@ export const resolveMessageDestination = async (
         select: {
           id: true,
           label: true,
-          type: true,
           systemChannelType: true,
           ...channelReferenceProjectSelect,
           team: { select: { name: true } },

@@ -5,7 +5,8 @@ import Foundation
     typealias Words = [String: ChatValue]
     func row(_ revision: Int, _ words: Words, writable: Bool = true) -> ChatValue {
       .object(["id": .string("item"), "channel": .string("email"), "endpointId": .string("default"),
-        "revision": .number(Double(revision)), "message": .object(words), "canChange": .flag(writable)])
+        "revision": .number(Double(revision)), "message": .object(words), "canChange": .flag(writable),
+        "recipient": .object(["address": .string("ana@example.com")])])
     }
     let original: Words = ["subject": .string("Original"), "body": .string("Original"), "trackOpens": .flag(true)]
     var submitted = original
@@ -48,7 +49,35 @@ import Foundation
     let canonical: Words = ["body": .string("one\ntwo"), "subject": .string("Subject line"), "trackOpens": .flag(true)]
     let cleaned = try ReachOutboxWrite(original: opened, submitted: pasted).reconcile(
       row(8, canonical), current: opened, draft: pasted, conflict: nil)
-    precondition(cleaned.draft == canonical && cleaned.conflict == nil)
+    precondition(cleaned.draft == pasted && cleaned.conflict == nil)
+    precondition(ReachOutboxWrite.settled(pasted, on: cleaned.item) == ReachOutboxWrite.settled([:], on: cleaned.item))
+
+    // A chosen sender becomes the item's own address, and an emptied Cc is no Cc. Neither is someone else's edit.
+    func sent(_ revision: Int, from sender: String, _ words: Words) -> ChatValue {
+      var fields = row(revision, words).reachObject
+      fields["endpointId"] = .string(sender)
+      return .object(fields)
+    }
+    var addressed = submitted
+    addressed["senderEndpointId"] = .string("chosen"); addressed["cc"] = .string("")
+    var kept = submitted
+    kept["senderEndpointId"] = .string("chosen")
+    let chosen = try ReachOutboxWrite(original: opened, submitted: addressed).reconcile(
+      sent(8, from: "chosen", kept), current: opened, draft: addressed, conflict: nil)
+    precondition(chosen.conflict == nil && chosen.draft == addressed)
+    var again = chosen.draft
+    again["body"] = .string("A second edit from the chosen address")
+    var stored = kept
+    stored["body"] = again["body"]
+    let second = try ReachOutboxWrite(original: chosen.item, submitted: again).reconcile(
+      sent(9, from: "chosen", stored), current: chosen.item, draft: again, conflict: nil)
+    precondition(second.conflict == nil && second.draft == again)
+    var back = again
+    back["senderEndpointId"] = .string("default")
+    stored.removeValue(forKey: "senderEndpointId")
+    let returnedHome = try ReachOutboxWrite(original: second.item, submitted: back).reconcile(
+      sent(10, from: "default", stored), current: second.item, draft: back, conflict: nil)
+    precondition(returnedHome.conflict == nil && returnedHome.draft == back)
     print("Outbox receipt, lost response, concurrent read, revocation and reapply checks passed")
   }
 }

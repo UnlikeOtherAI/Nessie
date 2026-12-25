@@ -1,5 +1,6 @@
 import { useId, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useMobileLayout } from '../../../navigation/mobile-shell'
 import { Popover } from '../../overlays/Popover'
 import { Dialog } from '../../shared/Dialog'
 import { ScreenHeader, type ScreenHeaderProps } from '../../shared/ScreenHeader'
@@ -13,6 +14,7 @@ type Props = ScreenHeaderProps & {
 
 export function FinanceFilterHeader({ filters, count, onClear, actions = [], ...header }: Props) {
   const { t } = useTranslation(['financeHelp', 'operations', 'common'])
+  const mobile = useMobileLayout()
   const anchor = useRef<HTMLButtonElement>(null)
   const [panel, setPanel] = useState<'anchored' | 'dialog' | null>(null)
   const popupId = useId()
@@ -33,8 +35,13 @@ export function FinanceFilterHeader({ filters, count, onClear, actions = [], ...
         onClick={() => { close(); anchor.current?.focus() }}>{t('common:close')}</button>}
     </div>
   </div>
+  // Let the shared header move even the plus button into More if the title would be squeezed out.
+  const buttons = mobile ? actions.map(item => item.primary && item.icon
+    ? { ...item, compact: true, primary: actions.length === 1 || item.collapse === 'never' }
+    : item) : actions
   return <>
-    <ScreenHeader {...header} actions={filters ? [action, ...actions] : actions} />
+    <ScreenHeader {...header} leading={mobile ? undefined : header.leading}
+      actions={filters ? [action, ...buttons] : buttons} />
     {filters && (panel === 'dialog'
       ? <Dialog open title={label} onClose={close}>{content}</Dialog>
       : <Popover focusOnOpen id={popupId} anchorRef={anchor} label={label} role="dialog" open={panel === 'anchored'} onClose={close}

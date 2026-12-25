@@ -60,9 +60,12 @@ type PageEditorProps = {
   spaceName: string
 }
 
+export const newPageDraftIdentity = (spaceId?: string, parentPageId?: string | null) =>
+  spaceId ? JSON.stringify(['new', spaceId, parentPageId ?? null]) : undefined
+
 export const PageEditor = (props: PageEditorProps) => {
   const { spaceId, parentPageId, draftIdentity, page, mode } = props
-  const newDraftIdentity = spaceId ? JSON.stringify(['new', spaceId, parentPageId ?? null]) : undefined
+  const newDraftIdentity = newPageDraftIdentity(spaceId, parentPageId)
   const storageKey = draftKey('kb-page', draftIdentity ?? page?.id ?? newDraftIdentity)
   if (props.autosave && mode === 'edit' && page && page.kind !== 'spreadsheet') {
     return <PageAutosaveEditor bodyFormat={props.bodyFormat} editorTitle={props.editorTitle}
@@ -73,35 +76,15 @@ export const PageEditor = (props: PageEditorProps) => {
   return <PageEditorSession {...props} key={`${mode}:${storageKey ?? 'none'}`} storageKey={storageKey} />
 }
 
-const PageEditorSession = ({
-  bodyFormat,
-  createAction = 'publish',
-  errorMessage,
-  submissionError,
-  initialTitle,
-  labelsEditable = true,
-  locationEditable = false,
-  editorTitle,
-  mode,
-  hideNavigation = false,
-  onBack,
-  onCancel,
-  onSubmit,
-  page,
-  pages,
-  parentPageId,
-  pending,
-  spaceName,
-  screen = false,
-  spaceId,
-  storageKey,
-}: PageEditorProps & { storageKey: string | null }) => {
+export const usePageSubmission = ({
+  createAction = 'publish', errorMessage, initialTitle, locationEditable = false, mode, onSubmit,
+  page, parentPageId, pending, spaceId, storageKey,
+}: Pick<PageEditorProps, 'createAction' | 'errorMessage' | 'initialTitle' | 'locationEditable' | 'mode' |
+  'onSubmit' | 'page' | 'parentPageId' | 'pending' | 'spaceId'> & { storageKey: string | null }) => {
   const { t } = useTranslation('knowledgeContent')
-  const formId = useId()
   const [titleError, setTitleError] = useState<string | undefined>()
   const [formError, setFormError] = useState<string | undefined>()
   const [pendingAction, setPendingAction] = useState<'draft' | 'publish' | null>(null)
-  const publishOnCreate = useRef(true)
   const submitting = useRef(false)
   const mounted = useRef(true)
   useEffect(() => { mounted.current = true; return () => { mounted.current = false } }, [])
@@ -146,11 +129,9 @@ const PageEditorSession = ({
     setFormError(undefined)
   }, [page, initialTitle])
 
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
+  const save = async (publish = true) => {
     if (submitting.current || pending) return
-    const shouldPublish = mode === 'create' && createAction === 'publish' && publishOnCreate.current
-    publishOnCreate.current = true
+    const shouldPublish = mode === 'create' && createAction === 'publish' && publish
     if (!title.trim()) {
       setTitleError(t('titleRequired'))
       return
@@ -201,6 +182,48 @@ const PageEditorSession = ({
   const isSaving = Boolean(pending || pendingAction !== null)
   const isDraftSaving = isSaving && pendingAction === 'draft'
   const isPrimarySaving = isCreatePublish ? (isSaving && pendingAction !== 'draft') : isSaving
+
+  return { formError, isCreatePublish, isDraftSaving, isPrimarySaving, isSaving,
+    patchDraft, save, titleError, values: pageDraft.draft }
+}
+
+const PageEditorSession = ({
+  bodyFormat,
+  createAction = 'publish',
+  errorMessage,
+  submissionError,
+  initialTitle,
+  labelsEditable = true,
+  locationEditable = false,
+  editorTitle,
+  mode,
+  hideNavigation = false,
+  onBack,
+  onCancel,
+  onSubmit,
+  page,
+  pages,
+  parentPageId,
+  pending,
+  spaceName,
+  screen = false,
+  spaceId,
+  storageKey,
+}: PageEditorProps & { storageKey: string | null }) => {
+  const { t } = useTranslation('knowledgeContent')
+  const formId = useId()
+  const publishOnCreate = useRef(true)
+  const { formError, isCreatePublish, isDraftSaving, isPrimarySaving, isSaving,
+    patchDraft, save, titleError, values } = usePageSubmission({
+      createAction, errorMessage, initialTitle, locationEditable, mode, onSubmit,
+      page, parentPageId, pending, spaceId, storageKey,
+    })
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const publish = publishOnCreate.current
+    publishOnCreate.current = true
+    void save(publish)
+  }
 
   const actions: PageHeaderAction[] = [
     {
@@ -276,7 +299,7 @@ const PageEditorSession = ({
         spaceName={spaceName}
         title={editorTitle ?? (mode === 'create' ? t('newDocument') : t('editDocument'))}
         titleError={titleError}
-        values={pageDraft.draft}
+        values={values}
       />
     </form>
   )

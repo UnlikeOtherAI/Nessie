@@ -1,52 +1,23 @@
-import { useOpenRoute } from '../../navigation/useOpenRoute'
+import { useNumbersHome } from '../../components/features/sms/useNumbersHome'
 import { smsCountryName, smsNumberListed } from '../../facades/sms/display'
 
-import { useTranslation } from 'react-i18next'
 import { DataTable } from '../../components/shared/DataTable'
 import { TabBar } from '../../components/primitives/TabBar'
-import { useTabParam } from '../../navigation/useTabParam'
-import { useSmsDirectory, useSmsStatus } from '../../facades/sms/hooks'
-import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { SmsPage, SmsQuery, SmsStatus } from '../../components/features/sms/SmsPage'
 import { SmsAvailability } from '../../components/features/sms/SmsAvailability'
 import { NumberScopePill } from '../../components/features/sms/NumberScopePill'
 import { ApplicationRowMenu } from '../../components/features/sms/ApplicationCancellation'
 import { TeamCallUsage } from '../../components/features/voice/TeamCallUsage'
-import { useEffect } from 'react'
-import { useConsumedIntents } from '../../navigation/intent'
-import { parseUoaRecurringAddonReturn, UOA_BILLING_CHECKOUT_RETURN_PARAMETER } from '../../facades/billing/checkout-return'
-import { smsHeldPaymentPath } from '../../facades/sms/payment-return'
-
-const tabs = ['numbers', 'applications', 'calls'] as const
-const checkoutIntent = [UOA_BILLING_CHECKOUT_RETURN_PARAMETER] as const
 
 export const SmsNumbersPage = () => {
-  const { t, i18n } = useTranslation('sms')
-  const navigate = useOpenRoute()
-  const directory = useSmsDirectory()
-  const status = useSmsStatus()
-  const [tab, setTab] = useTabParam('tab', tabs, 'numbers')
-  const canManage = useIsOrganizationAdmin()
-  const configured = status.data?.configured
-  // Back from a number's subscription checkout, paid or not: continue its payment where it was left.
-  const checkoutReturn = useConsumedIntents(checkoutIntent)
-  const returned = parseUoaRecurringAddonReturn(checkoutReturn.values.uoa_billing) !== null
-  const numbers = directory.data?.numbers
-  useEffect(() => {
-    // After the intent's own strip of the address has committed, so it cannot replace this move.
-    if (!returned || !numbers || checkoutReturn.pending) return
-    const path = smsHeldPaymentPath(numbers)
-    if (path) void navigate(path, { replace: true })
-    // Once per return: the serial marks the arrival, and the directory is read only to find its payment.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [checkoutReturn.serial, checkoutReturn.pending, returned, Boolean(numbers)])
-  return <SmsPage title={t('phoneNumbers')} help="help.numbers" actions={canManage && configured ? [{
+  const { t, i18n, navigate, tabs, tab, setTab, canManage, configured, directory } = useNumbersHome()
+  return <SmsPage title={t('phoneNumbers')} actions={canManage && configured ? [{
     id: 'add-number', label: t('addNumber'), priority: 1, primary: true,
     onSelect: () => void navigate('/admin/phone-numbers/new'),
   }] : []} tabs={configured === false ? undefined : <TabBar ariaLabel={t('numberSections')}
     items={tabs.map((value) => ({ value, label: t(value) }))} value={tab} onChange={setTab} />}>
     {!canManage ? <p>{t('adminRequired')}</p> : <SmsAvailability audience="organisation">{() =>
-      <SmsQuery query={directory}>{() => tab === 'numbers'
+      tab === 'calls' ? <TeamCallUsage /> : <SmsQuery query={directory}>{() => tab === 'numbers'
       ? <DataTable label={t('phoneNumbers')} layout="fixed" expandable={false} rowKey={(row) => row.id}
         rows={directory.data?.numbers.filter(smsNumberListed) ?? []} empty={t('noNumbers')}
         rowActionLabel={(row) => row.name}
@@ -61,7 +32,7 @@ export const SmsNumbersPage = () => {
           { key: 'team', header: t('team'), secondary: true, width: '9rem', render: (row) => <div className="grid gap-2">
             {row.teamName ?? t('unassigned')}<div><SmsStatus status={row.status} /></div></div> },
         ]} />
-      : tab === 'applications' ? <DataTable label={t('applications')} layout="fixed" expandable={false} rowKey={(row) => row.id}
+      : <DataTable label={t('applications')} layout="fixed" expandable={false} rowKey={(row) => row.id}
         rows={directory.data?.applications ?? []} empty={t('noApplications')}
         rowActionLabel={() => t('application')}
         onRowClick={(row) => void navigate('/admin/phone-numbers/applications/' + row.id)} columns={[
@@ -71,6 +42,6 @@ export const SmsNumbersPage = () => {
           { key: 'status', header: t('statusLabel'), render: (row) => <SmsStatus status={row.status} /> },
           { key: 'actions', header: t('applicationActions'), headerSrOnly: true, compact: true, width: '3rem',
             render: (row) => <ApplicationRowMenu application={row} /> },
-        ]} /> : <TeamCallUsage />}</SmsQuery>}</SmsAvailability>}
+        ]} />}</SmsQuery>}</SmsAvailability>}
   </SmsPage>
 }

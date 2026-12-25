@@ -64,6 +64,15 @@ lists/cards, reply summaries and unread DM inbox together. The headless
 `pnpm --filter @nessie/admin test:e2e:unread-badges` evaluation checks chat reads,
 sibling reply badges and Classic/Tree conversation lists on desktop and phone.
 
+The shell handles each read acknowledgement once for both the Channels menu
+and the open inbox. If the socket and notification stream announce the same
+new message during the read it started, that read covers both deliveries.
+A different message during a read still schedules a final refresh. New posts
+refresh the directory, totals and the affected room's detail, search and files.
+Access notices also refresh private room availability. An unknown room keeps
+the broader room refresh. Access changes and recovery after a gap keep their
+own invalidations.
+
 ## Container threads as conversations
 
 The Threads inbox pages followed activity in SQL and hydrates message bodies
@@ -74,6 +83,13 @@ unread count using earlier admission. Page hydration repeats the current room
 and disclosure checks using the request's admitted human authority. If a
 selected message loses access, the read retries once; continued changes return
 HTTP 409 so a later read can recover without exposing stale content.
+
+The Channels inbox asks for the Threads total alone. It applies the same
+admission, newest unread pair recheck and retry rule. It skips reply counts,
+message text and author display lookups. Room previews and their unread counts
+come from the same database statement and read cursors. Workspace threads in
+an agent DM remain outside the room total. Disclosure checks still decide
+whether a preview can show text and link to a particular conversation.
 
 A `Thread` whose `agent_id` is set is a **conversation with that agent** — a
 second, isolated context inside the same room, with its own model window, its
@@ -359,7 +375,9 @@ room: `resolveReplyRootMessageId`'s in-thread rule outranks any placement.
 
 When the room also has exactly one agent (`isOneOnOneAgentRoom`; an
 external-agent DM is excluded because every turn is proxied to its own
-product), each message is structurally addressed to that agent, so **Jev**
+product), each message is structurally addressed to that agent. Ordinary
+follow-ups to a working run go straight to that run
+([working-run-messages.md](working-run-messages.md)). For a new turn **Jev**
 decides *how* it answers, in one evaluation before the run — the bubble
 anchors where the reply will land from its first thinking token
 (`judgeOneOnOneTurn` in `packages/runtime/src/one-on-one-decisions.ts`, called
@@ -386,9 +404,9 @@ from `decideOneOnOneTurn`):
 - **reference** — how the answer points there: `mention`, in the main chat and
   in words; `link`, in the main chat with `metadata.messageRef` drawn as a chip
   that jumps to the earlier message (`MessageRefChip`, resolved from the
-  reader's own feed, never a copy kept on the reply); or `thread`, posted in the
-  earlier message's reply thread (the rule after the in-thread one in
-  `resolveReplyRootMessageId`).
+  reader's own feed). Only the person's explicit reply to a message opens a
+  separate exchange. The original
+  message and replies remain part of the wider conversation.
 
 Every choice below 0.8 falls back — to a written reply, no earlier message,
 `mention`, 👍. No judgement at all — no Ledger evaluation client, an evaluation
@@ -419,7 +437,13 @@ own room.
 
 ## Reply placement + thinking bubbles
 
-([docs/plans/2026-08-05-agent-thinking-bubbles-and-reply-routing.md](../plans/2026-08-05-agent-thinking-bubbles-and-reply-routing.md)): where a run's reply lands is decided **before** the run starts — engagement decisions carry a model-judged `replyPlacement` (`thread` = answer owed to the asker's exchange; `channel` = standalone message to the room; @mentions stamp `thread` and system DMs `channel` structurally, and a one-on-one room takes Jev's placement or the main chat — never content heuristics) persisted on `Run.replyPlacement`; `resolveReplyRootMessageId` (`worker/src/run/execute/reply-placement.ts`) applies it after the DeepWater-handoff/external-agent/PA-delegation carve-outs and persists the resolved anchor on `Run.replyRootMessageId`. While a run thinks, a per-run `ThinkingRecorder` coalesces visible reasoning deltas (2 KiB/250 ms) plus tool-activity lines into durable `run_thinking_chunks` rows, each also published on the thread SSE stream with its chunk id (`stream.reasoning` / `stream.thinking.tool`; `stream.start` now carries the reply anchor, and `stream.done` is always published last). A tool line can be rewritten in place — the same row, republished under the same chunk id — so a call that watches something for minutes (a coding-session wait) keeps one current line rather than one per look, and still names the ToolCall its call became (`ThinkingRecorder.replaceToolLine`); the admin replaces that entry where it stands (`appendThinkingEntry`). The admin renders a dashed, full-width **thinking bubble** with a live thought ticker (one row — name, the latest line truncated, its Pause and Stop — on a `split` layout and always in the compact marker; two ticker lines under the name for the full bubble on a phone, `single`) wherever the reply will land — bottom of the channel feed for top-level replies; compact under the root row plus full bubble in the thread panel for threaded ones (reply text streams only where the reply will land) — and clicking it opens a centered thought-process dialog that streams live and merges the durable log (`GET /api/v1/messaging/threads/:id/thinking` bootstrap for mid-run joiners, `GET /api/v1/messaging/threads/:id/runs/:runId/thinking` full log, both thread-visibility-gated; `stream.*` stays excluded from SSE backlog replay). The dialog always reads the full log, and again each time another tool line is known to have returned, because only the full log carries a tool line's screenshots: the recorder names the `ToolCall` a line became once its call ends (`run_thinking_chunks.tool_call_id`), and a line whose call returned a local program's images carries their refs, drawn as thumbnails under it ([executor-local-mcp.md](executor-local-mcp.md) → "People see a call's screenshots where they read the call").
+The first visible `stream.delta` fixes `replyStartedAt` for the run. Every
+later delta carries it and the final reply keeps it in metadata. Clients use
+that time for display order and the row's clock. History cursors and read receipts still use
+the actual send time. A new start for the same agent, requester and reply root
+replaces a stale bubble. A different reply root retains its own activity.
+
+([docs/plans/2026-08-05-agent-thinking-bubbles-and-reply-routing.md](../plans/2026-08-05-agent-thinking-bubbles-and-reply-routing.md)): where a run's reply lands is decided **before** the run starts — engagement decisions carry a model-judged `replyPlacement` (`thread` = answer owed to the asker's exchange; `channel` = standalone message to the room; @mentions stamp `thread` and system DMs `channel` structurally, and a one-on-one room uses the main chat unless the person replied in a thread — never content heuristics) persisted on `Run.replyPlacement`; `resolveReplyRootMessageId` (`worker/src/run/execute/reply-placement.ts`) applies it after the DeepWater-handoff/external-agent/PA-delegation carve-outs and persists the resolved anchor on `Run.replyRootMessageId`. While a run thinks, a per-run `ThinkingRecorder` coalesces visible reasoning deltas (2 KiB/250 ms) plus tool-activity lines into durable `run_thinking_chunks` rows, each also published on the thread SSE stream with its chunk id (`stream.reasoning` / `stream.thinking.tool`; `stream.start` now carries the reply anchor, and `stream.done` is always published last). A tool line can be rewritten in place — the same row, republished under the same chunk id — so a call that watches something for minutes (a coding-session wait) keeps one current line rather than one per look, and still names the ToolCall its call became (`ThinkingRecorder.replaceToolLine`); the admin replaces that entry where it stands (`appendThinkingEntry`). The admin renders a dashed, full-width **thinking bubble** with a live thought ticker (one row — name, the latest line truncated, its Pause and Stop — on a `split` layout and always in the compact marker; two ticker lines under the name for the full bubble on a phone, `single`) wherever the reply will land — bottom of the channel feed for top-level replies; compact under the root row plus full bubble in the thread panel for threaded ones (reply text streams only where the reply will land) — and clicking it opens a centered thought-process dialog that streams live and merges the durable log (`GET /api/v1/messaging/threads/:id/thinking` bootstrap for mid-run joiners, `GET /api/v1/messaging/threads/:id/runs/:runId/thinking` full log, both thread-visibility-gated; `stream.*` stays excluded from SSE backlog replay). The dialog always reads the full log, and again each time another tool line is known to have returned, because only the full log carries a tool line's screenshots: the recorder names the `ToolCall` a line became once its call ends (`run_thinking_chunks.tool_call_id`), and a line whose call returned a local program's images carries their refs, drawn as thumbnails under it ([executor-local-mcp.md](executor-local-mcp.md) → "People see a call's screenshots where they read the call").
 
 **The thought process outlives the run.** Every message a run writes into its
 own thread records the run that posted it (`metadata.postedByRunId`, stamped by

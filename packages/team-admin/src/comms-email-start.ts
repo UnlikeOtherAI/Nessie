@@ -2,10 +2,10 @@ import type { PrismaClient } from '@prisma/client'
 
 import { startCommsMailboxConversation } from './comms-mailbox-start.js'
 import { CommsMailboxReplyError } from './comms-mailbox-reply.js'
-import type { CommsReplyFile } from './comms-reply-admission.js'
+import type { CommsReplyClaimInput, CommsReplyFile } from './comms-reply-admission.js'
 import type { ConnectedMailDeps } from './connected-mail.js'
 
-export type CommsEmailStartInput = {
+export type CommsEmailStartInput = Pick<CommsReplyClaimInput, 'admitOutboxClaim'> & {
   organizationId: string
   /** The selected team: the channel must be one of its own. */
   teamId: string

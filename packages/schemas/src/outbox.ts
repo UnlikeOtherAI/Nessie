@@ -202,6 +202,8 @@ export const OutboxItemSchema = z.object({
   status: OutboxItemStatusSchema,
   revision: z.number().int().nonnegative(),
   contentVersion: z.number().int().positive().optional(),
+  /** Whether the signed-in reader has viewed the current content version of this item. */
+  seen: z.boolean().optional(),
   lifecycle: z.string().optional(),
   lifecycleStage: CommsLifecycleStageSchema.optional(),
   recipient: z.object({
@@ -322,9 +324,30 @@ export const OutboxItemSendBackSchema = z.object({
   /** Send the same note with the request's other messages waiting for review. */
   everyWaiting: z.boolean(),
 }).strict()
+export const OutboxSendAllInputSchema = z.object({
+  view: z.enum(['to_review', 'scheduled']),
+  mine: z.boolean().optional(),
+  request: z.string().uuid().optional(),
+  lifecycle: z.string().min(1).max(64).optional(),
+  unsent: z.boolean().optional(),
+}).strict()
+export const OutboxSendAllResultSchema = z.object({
+  queued: z.number().int().nonnegative(),
+  skipped: z.number().int().nonnegative(),
+  pacing: z.enum(['mailbox', 'relay', 'mixed']),
+  estimatedSeconds: z.number().int().nonnegative(),
+}).strict()
+export const OutboxItemSeenResultSchema = z.object({
+  id: z.string().uuid(),
+  seen: z.literal(true),
+  contentVersion: z.number().int().positive(),
+}).strict()
 export type OutboxItemUpdate = z.infer<typeof OutboxItemUpdateSchema>
 export type OutboxItemSchedule = z.infer<typeof OutboxItemScheduleSchema>
 export type OutboxItemSendBack = z.infer<typeof OutboxItemSendBackSchema>
+export type OutboxSendAllInput = z.infer<typeof OutboxSendAllInputSchema>
+export type OutboxSendAllResult = z.infer<typeof OutboxSendAllResultSchema>
+export type OutboxItemSeenResult = z.infer<typeof OutboxItemSeenResultSchema>
 
 export const OUTBOX_ERROR_CODES = [
   'OUTBOX_ITEM_NOT_FOUND',

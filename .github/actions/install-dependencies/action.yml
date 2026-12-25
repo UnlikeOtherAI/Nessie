@@ -1,12 +1,5 @@
 name: Install dependencies
-description: Install dependencies with the scoped read tokens for the private Git dependencies.
-inputs:
-  deep-agent-read-token:
-    description: Fine-grained Contents:read token for UnlikeOtherAI/deep.agent.
-    required: true
-  remember-read-token:
-    description: Fine-grained Contents:read token for UnlikeOtherAI/remember.ninja.
-    required: true
+description: Install pinned public packages with the frozen workspace lockfile.
 runs:
   using: composite
   steps:
@@ -18,7 +11,7 @@ runs:
         # Compute hashFiles ONCE before node_modules exists (~0.5s). Evaluating
         # hashFiles('**/...') in a later step after node_modules is restored
         # forces act_runner to walk 172k+ files (~65-75s wasted per job).
-        LOCK_HASH: ${{ hashFiles('**/pnpm-lock.yaml', '**/pnpm-workspace.yaml', '**/.npmrc', '**/.pnpmfile.cjs', '**/*.patch', '.github/actions/install-dependencies/**', 'scripts/with-private-package-tokens*.sh') }}
+        LOCK_HASH: ${{ hashFiles('**/pnpm-lock.yaml', '**/pnpm-workspace.yaml', '**/.npmrc', '**/.pnpmfile.cjs', '**/*.patch', '.github/actions/install-dependencies/**') }}
         RUNNER_OS_NAME: ${{ runner.os }}
         RUNNER_ARCH_NAME: ${{ runner.arch }}
       run: |
@@ -78,26 +71,11 @@ runs:
       if: steps.host_ws.outputs.hit != 'true' && steps.installed.outputs.cache-hit != 'true'
       shell: bash
       env:
-        DEEP_AGENT_READ_TOKEN: ${{ inputs.deep-agent-read-token }}
-        REMEMBER_READ_TOKEN: ${{ inputs.remember-read-token }}
         # The pnpm version Deep.Agent's packages pin in their own
         # `packageManager` field. Keep it in step with that repository.
-        # remember.ninja pins this repository's own pnpm, so it needs no warm-up.
+        # The Remember client pins this repository's own pnpm, so it needs no warm-up.
         DEEP_AGENT_PNPM_VERSION: ${{ steps.tool.outputs.version }}
       run: |
-        # An unset repository secret reaches here as an empty string. Name it
-        # on the run summary instead of failing later inside a Git fetch.
-        missing=0
-        for secret in DEEP_AGENT_READ_TOKEN REMEMBER_READ_TOKEN; do
-          if [ -z "${!secret:-}" ]; then
-            echo "::error title=Missing $secret secret::The $secret repository secret is not set, so the private Git dependencies cannot be installed. See docs/standards/build-and-release.md#private-git-dependencies."
-            missing=1
-          fi
-        done
-        [ "$missing" = 0 ] || exit 1
-
-        time bash scripts/with-private-package-tokens.test.sh
-
         # Deep.Agent is a git-hosted dependency, so pnpm prepares each of its
         # packages by running `pnpm install` inside it. Those packages pin an
         # older pnpm, and this repository's pnpm switches to it on demand by
@@ -113,7 +91,7 @@ runs:
         (cd "$warm_dir" && time pnpm --version)
         rm -rf "$warm_dir"
 
-        scripts/with-private-package-tokens.sh pnpm install --frozen-lockfile
+        pnpm install --frozen-lockfile
     - name: Save the installed workspace
       if: github.server_url == 'https://github.com' && steps.installed.outcome == 'success' && steps.host_ws.outputs.hit != 'true' && steps.installed.outputs.cache-hit != 'true'
       uses: actions/cache/save@v4

@@ -1,17 +1,28 @@
 import { useState } from 'react'
-import { NessieRichTextEditor } from '../../inputs/NessieRichTextEditor'
+import { View } from 'react-native'
+import type { NessieMenuItem } from '../../actions/NessieMenu'
+import {
+  NessieRichTextBar, NessieRichTextEditor, useNessieRichTextState,
+} from '../../inputs/NessieRichTextEditor'
 import type { NessieRichTextLabels } from '../../inputs/NessieRichTextEditor'
+import { NessieColorPicker } from '../../inputs/NessieColorPicker'
 import { NessieDateField } from '../../inputs/NessieDateField'
 import { NessieSegmentedControl, NessieSelect, NessieStepper, NessieTabStrip } from '../../inputs/NessieSelect'
 import type { NessieOption } from '../../inputs/NessieSelect'
-import { NessieFormField, NessieSearchField, NessieTextArea, NessieTextField } from '../../inputs/NessieTextField'
-import { Specimen } from '../furniture'
+import {
+  NessieFormField, NessieInlineField, NessieSearchField, NessieTextArea, NessieTextField,
+} from '../../inputs/NessieTextField'
+import { NessieText } from '../../theme/primitives'
+import { noop, Specimen } from '../furniture'
+import { AnnotatedTextSpecimen, FormattingSpecimen, TextDiffSpecimen } from './WritingSpecimens'
 
 const priorities: NessieOption<string>[] = [
   { value: 'low', title: 'Low' },
   { value: 'normal', title: 'Normal' },
   { value: 'high', title: 'High' },
 ]
+
+const files: NessieMenuItem[] = [{ title: 'Document', icon: 'file', onPress: noop }]
 
 export const richTextExampleLabels: NessieRichTextLabels = {
   command: command => ({
@@ -21,7 +32,8 @@ export const richTextExampleLabels: NessieRichTextLabels = {
   })[command],
   linkUrl: 'Link URL',
   save: 'Save',
-  cancel: 'Cancel',
+  format: 'Formatting',
+  attach: 'Attach',
 }
 
 export function InputsPage() {
@@ -31,6 +43,8 @@ export function InputsPage() {
   const [empty, setEmpty] = useState('')
   const [notes, setNotes] = useState('Customer asked for the invoice to be split across two cost centres.')
   const [message, setMessage] = useState('## Follow-up\nThanks for the **review**.\n- Send the final invoice')
+  const [recipient, setRecipient] = useState('ana@example.com')
+  const letter = useNessieRichTextState()
   const [query, setQuery] = useState('invoice')
   const [priority, setPriority] = useState<string | null>('normal')
   const [owner, setOwner] = useState<string | null>(null)
@@ -38,8 +52,18 @@ export function InputsPage() {
   const [tab, setTab] = useState('open')
   const [seats, setSeats] = useState(3)
   const [due, setDue] = useState(() => new Date(1_797_000_000_000))
+  const [colour, setColour] = useState('#2563eb')
   return (
     <>
+      <Specimen name="NessieColorPicker" note="Swatches, any colour by channel or hex, and contrast.">
+        <NessieColorPicker
+          label="Accent"
+          value={colour}
+          onChange={setColour}
+          swatches={[{ value: '#2563eb', name: 'Blue' }, { value: '#54b87a', name: 'Green' }, { value: '#d57578', name: 'Red' }]}
+          checks={[{ label: 'White text on it', against: '#ffffff' }]}
+        />
+      </Specimen>
       <Specimen name="NessieFormField" note="Label above, help or error below. Wraps any input.">
         <NessieFormField label="Title" isRequired help="Shown in the list and in notifications.">
           <NessieTextField placeholder="Add a title" value={name} onChangeText={setName} />
@@ -57,10 +81,47 @@ export function InputsPage() {
       <Specimen name="NessieTextArea" note="Grows from its minimum to its maximum, then scrolls.">
         <NessieTextArea placeholder="Add a note" value={notes} onChangeText={setNotes} />
       </Specimen>
-      <Specimen name="NessieRichTextEditor" note="Select text to format it or add a link.">
+      <Specimen
+        name="NessieStyledTextArea"
+        note="Words in their own styles, with a NessieFormatBar for the ones selected."
+      >
+        <FormattingSpecimen />
+      </Specimen>
+      <Specimen name="NessieTextDiff" note="Removed and added words carry a sign and a line, not only a colour.">
+        <TextDiffSpecimen />
+      </Specimen>
+      <Specimen name="NessieAnnotatedText" note="A tap opens a marked passage. Selected words offer an action.">
+        <AnnotatedTextSpecimen />
+      </Specimen>
+      <Specimen name="NessieInlineField" note="A line of a letter's heading, edited in place, with no box." bleeds>
+        <View>
+          <NessieInlineField label="To" value={recipient} onChangeText={setRecipient} />
+          <NessieInlineField label="From">
+            <NessieText>robin@example.com</NessieText>
+          </NessieInlineField>
+        </View>
+      </Specimen>
+      <Specimen name="NessieRichTextEditor" note="As tall as what is written. A field formats itself.">
         <NessieRichTextEditor
           label="Message" value={message} onChangeText={setMessage} labels={richTextExampleLabels}
         />
+      </Specimen>
+      <Specimen
+        name="NessieRichTextEditor · page"
+        note="The body of a letter. The screen shows a NessieRichTextBar for it."
+      >
+        <NessieRichTextEditor
+          variant="page" label="Message" value={message} onChangeText={setMessage} labels={richTextExampleLabels}
+          state={letter}
+        />
+      </Specimen>
+      <Specimen
+        name="NessieRichTextBar"
+        note="Above the keyboard while a page is edited: formatting and files."
+        bleeds
+      >
+        <NessieRichTextBar state={letter} labels={richTextExampleLabels} attachments={files} />
+        <NessieRichTextBar state={letter} labels={richTextExampleLabels} attachments={files} showsCommands />
       </Specimen>
       <Specimen name="NessieSearchField" note="Filters the list under it as you type.">
         <NessieSearchField value={query} onChangeText={setQuery} placeholder="Search tickets" />

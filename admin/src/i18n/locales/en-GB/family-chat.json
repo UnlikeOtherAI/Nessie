@@ -56,5 +56,58 @@
   "composer": {
     "family": "Message the family. Type @ to ask a helper",
     "chat": "Message {{name}}"
+  },
+  "starters": {
+    "title": "To get started",
+    "nessie": {
+      "one": "What’s on today?",
+      "two": "Add milk to the shopping list",
+      "three": "Help me plan the weekend"
+    },
+    "digit": {
+      "one": "Help me with my maths homework",
+      "two": "Explain fractions to me",
+      "three": "Test me on times tables"
+    },
+    "lingo": {
+      "one": "Chat with me in the language I’m learning",
+      "two": "Test me on new words",
+      "three": "Check a sentence I wrote"
+    },
+    "atom": {
+      "one": "Why is the sky blue?",
+      "two": "Suggest an experiment for the kitchen table",
+      "three": "Help me with my science homework"
+    },
+    "sage": {
+      "one": "Help me with my history homework",
+      "two": "Tell me about ancient Egypt",
+      "three": "Help me plan my essay"
+    },
+    "coach": {
+      "one": "Help me plan my revision",
+      "two": "I don’t know where to start",
+      "three": "Make me a plan for this week"
+    },
+    "basil": {
+      "one": "Plan this week’s dinners",
+      "two": "What can I cook with what we have?",
+      "three": "Show me the shopping list"
+    },
+    "tick": {
+      "one": "What’s on this week?",
+      "two": "Does anything clash this week?",
+      "three": "Who is free on Saturday?"
+    },
+    "clip": {
+      "one": "What paperwork is due soon?",
+      "two": "Remind me about a school form",
+      "three": "Help me with a letter I got"
+    },
+    "atlas": {
+      "one": "Find us a holiday for the summer",
+      "two": "Where could we go for a weekend?",
+      "three": "How much would a week by the sea cost?"
+    }
   }
 }

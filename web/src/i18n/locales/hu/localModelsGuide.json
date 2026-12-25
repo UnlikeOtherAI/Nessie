@@ -211,7 +211,9 @@
     "text": [
       "A natív Nessie-alkalmazásban nyisd meg az <strong>Admin</strong> › <strong>MI-modellek</strong> › <strong>Hang és hanganyag</strong> menüt. Ha az eszközödön elérhető a <strong>Helyi angol diktálás</strong>, töltsd le a modellt, és első felvételkor engedélyezd a mikrofonhozzáférést. Diktáláshoz használd a mikrofont egy beszélgetésben, és küldés előtt nézd át a szöveget.",
       "A Mac- és Windows-verziókban, amelyek avatármenüjében megtalálható a <strong>Nessie Diktálás</strong>, válaszd ezt a diktálóablak megnyitásához. Macen a <strong>Nessie</strong> › <strong>Eszközök</strong> alatt is megtalálod a <strong>Diktálás</strong> lehetőséget. A helyi diktálás beállításához használj natív alkalmazást a böngészőből.",
-      "A felismerés az eszközödön fut. A letöltés az alkalmazás megnyitva tartása közben folytatódik, és újranyitáskor folytatódik. Az alkalmazás ellenőrzi a fájlokat, mielőtt elérhetővé tenné a modellt."
+      "A felismerés az eszközödön fut. A letöltés az alkalmazás megnyitva tartása közben folytatódik, és újranyitáskor folytatódik. Az alkalmazás ellenőrzi a fájlokat, mielőtt elérhetővé tenné a modellt.",
+      "Ha a helyi diktálás ki van kapcsolva, a csapat modellje a felvételt a csapat beszédszolgáltatásának küldi. Küldés előtt ellenőrizd a szöveget.",
+      "Telefonon vagy táblagépen ugyanezen az oldalon eltávolíthatod a letöltött modellt, hogy helyet szabadíts fel, és később újra letöltheted."
     ]
   },
   "article": {

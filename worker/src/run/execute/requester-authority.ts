@@ -12,6 +12,7 @@ import { emitWorkerAuditEvent } from './policy.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import type { RunContext } from './types.js'
 import { resolveRunTeamId } from '../pa-tools/access.js'
+import type { DelegatedDraftRequester } from '../delegation/chat-requester.js'
 
 /*
  * Requester authority (docs/standards/disclosure-boundaries/requester-authority.md).
@@ -69,6 +70,8 @@ export type WriteReleaseInput = {
   humanAuthorityAdmission?: HumanAuthorityAdmission
   uoaAssuranceResolver?: UoaAssuranceResolver
   destination: WriteDestination
+  /** A verified chat assignment, only for preparing or revising a reviewed Outbox draft. */
+  draftRequester?: DelegatedDraftRequester | null
   /**
    * Whether a private conversation's own scope needs releasing. On a surface
    * with no basis of its own the Personal Assistant's own conversation stays
@@ -98,8 +101,8 @@ export const resolveWriteRelease = async (input: WriteReleaseInput): Promise<Wri
   const { organizationId, teamId, projectId } = input.destination
   const beyond = await teamAudienceBeyondTeamReadable(input.prisma, input.sources, input.destination)
   const scopes = [...beyond.blocking, ...(input.releasesPrivateConversations ? beyond.privateConversation : [])]
-  if (scopes.length === 0) return { kind: 'team_common' }
-  const requester = liveRequesterOf(input.sources, input.actorContext)
+  if (scopes.length === 0 && !input.draftRequester) return { kind: 'team_common' }
+  const requester = liveRequesterOf(input.sources, input.actorContext) ?? input.draftRequester
   if (scopes.some(requiresDirectDisclosureAccess)) {
     const reason = scopes.some(scope => scope.scopeType === DEV_SECTION_SCOPE)
       ? 'dev_section_restricted' : 'exact_space_restricted'
@@ -200,6 +203,7 @@ export const assertRunWriteReleasable = (
   context: BuiltinToolRuntimeContext, write: WriteWording & {
     toolName: string
     destination?: Partial<WriteDestination>
+    draftRequester?: WriteReleaseInput['draftRequester']
     /** The run's sources with what the call reads itself; the run's own by default. */
     sources?: ReleasableSources
   },
@@ -209,6 +213,7 @@ export const assertRunWriteReleasable = (
   destination: { organizationId: context.channel.organizationId, teamId: resolveRunTeamId(context),
     ...write.destination },
   releasesPrivateConversations: context.agentKind === 'shared',
+  draftRequester: write.draftRequester,
   agentId: context.agentId, runId: context.run.id, toolName: write.toolName,
   surface: write.surface, outcome: write.outcome,
   ...(write.readers ? { readers: write.readers } : {}), ...(write.instead ? { instead: write.instead } : {}),

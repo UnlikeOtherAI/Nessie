@@ -200,7 +200,7 @@
       },
       "host": {
         "title": "Draai het waar je data hoort te staan.",
-        "text": "Zakelijke klanten kunnen het Nessie-platform draaien op de infrastructuur van hun organisatie, ingericht en ondersteund door ons team. Installeer Nessie Computer om je eigen computer aan te sluiten."
+        "text": "Kies Nessie Cloud of draai het volledige platform op je eigen servers."
       }
     },
     "panel": {
@@ -258,14 +258,14 @@
           "files": "Bestanden · je eigen opslagbucket",
           "models": "Modellen · je eigen AI-accounts"
         },
-        "free": "Ingericht en ondersteund door het Nessie-team"
+        "free": "Alle functies, onbeperkt gebruikers en agents"
       }
     }
   },
   "pricing": {
     "kicker": "Prijzen",
-    "title": "Eenvoudige prijzen die meegroeien met je team.",
-    "text": "Je betaalt per persoon en voor de opslag die je gebruikt. AI-medewerkers kosten geen licentie — ze kunnen je eigen AI-accounts of Nessie-credits gebruiken.",
+    "title": "Kies waar je Nessie draait.",
+    "text": "Nessie Cloud draaien wij voor je. Als je zelf host, zorg je zelf voor je servers, updates en back-ups.",
     "plan": {
       "name": "Nessie Cloud",
       "price": {
@@ -284,11 +284,6 @@
         "Goedkeuringsstappen, auditspoor en kostenregister"
       ],
       "cta": "Vraag een uitnodiging aan"
-    },
-    "selfHost": {
-      "title": "Hosting voor bedrijven",
-      "text": "Zakelijke klanten kunnen het Nessie-platform op hun eigen infrastructuur draaien; wij richten het samen met hen in en ondersteunen het. Schrijf naar <email/> om het te regelen. Installeer Nessie Computer om je eigen computer aan te sluiten.",
-      "cta": "Neem contact op over zakelijke hosting"
     },
     "byo": {
       "title": "Neem je eigen AI-accounts mee",
@@ -310,7 +305,7 @@
       },
       {
         "value": "Jouw keuze",
-        "label": "van de infrastructuur voor hosting door bedrijven"
+        "label": "van hostingprovider"
       }
     ]
   },
@@ -370,7 +365,7 @@
       "data": {
         "label": "data",
         "value": "Made in de EU",
-        "detail": "Hosting van het Nessie-platform op je infrastructuur"
+        "detail": "Host Nessie op je eigen infrastructuur"
       }
     }
   },

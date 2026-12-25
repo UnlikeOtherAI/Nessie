@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 
 struct ReachPictures: View {
@@ -48,52 +49,71 @@ private struct ReachPicture: Identifiable {
 }
 
 private struct ReachPictureControl: View {
+  @EnvironmentObject private var palette: ChatPalette
   let api: ChatAPI
   let picture: ReachPicture
   let editable: Bool
   let write: (String) -> Void
   @State private var image: UIImage?
+  @State private var editing = false
   @State private var alt = ""
   @State private var href = ""
   @State private var play = false
-  var valid: Bool {
+  private var valid: Bool {
+    if alt.count > 300 || href.count > 2000 { return false }
     if href.isEmpty { return true }
     guard !href.contains(where: { $0.isWhitespace || "<>\\".contains($0) }) else { return false }
     if href.hasPrefix("/documents/") { return true }
     return URL(string: href)?.scheme.map { ["https", "http", "mailto", "tel"].contains($0.lowercased()) } == true
   }
   var body: some View {
-    VStack(alignment: .leading) {
+    Group {
       if let image {
         Image(uiImage: image).resizable().scaledToFit().frame(maxHeight: 160)
-          .accessibilityLabel(picture.alt).overlay {
-            if picture.play { Image(systemName: "play.circle.fill").font(.largeTitle).foregroundStyle(.white).shadow(radius: 3) }
+          .overlay {
+            if picture.play { NessieIcon(.play, size: .hero).foregroundStyle(.white).shadow(radius: 3) }
           }
+          .overlay(alignment: .topTrailing) {
+            if editable {
+              NessieIconButton(
+                .pencil, label: reachText("p.pictureActions"), variant: .tinted, size: .compact, action: startEditing)
+            }
+          }
+          .accessibilityElement(children: .contain)
+          .accessibilityLabel(picture.alt)
+      } else {
+        NessieAttachmentPill(name: picture.alt, icon: .image, action: editable ? { startEditing() } : nil)
       }
-      if editable {
-        DisclosureGroup(reachText("p.pictureActions")) {
-          TextField(reachText("p.describePicture"), text: $alt)
-          TextField(reachText("p.pictureLinkField"), text: $href).keyboardType(.URL).textInputAutocapitalization(.never)
-          Toggle(reachText("p.playButton"), isOn: $play).disabled(href.isEmpty)
-          Button(reachText("t.variant.save")) { save() }.disabled(!valid || alt.count > 300 || href.count > 2000)
-          Button(reachText("p.removePicture"), role: .destructive) { write("") }
+    }
+    .nessieSheet(
+      reachText("p.pictureActions"), isPresented: $editing,
+      confirm: NessieSheetAction(reachText("t.variant.save"), disabled: !valid, action: save)
+    ) {
+      Group {
+        NessieFormField(reachText("p.describePicture")) { NessieTextField(reachText("p.describePicture"), text: $alt) }
+        NessieFormField(reachText("p.pictureLinkField")) {
+          NessieTextField("https://", text: $href)
+            .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
         }
       }
-    }.task(id: picture.id) {
-      alt = picture.alt; href = picture.href; play = picture.play
+      .nessiePageMargin()
+      if !href.isEmpty { NessieSwitchRow(reachText("p.playButton"), isOn: $play) }
+      NessieButton(reachText("p.removePicture"), icon: .trash, destructive: true) { editing = false; write("") }
+        .nessiePageMargin()
+    }
+    .nessieAppearance(palette)
+    .task(id: picture.id) {
       if let bytes = try? await api.bytes("/api/attachments/" + picture.attachment + "/thumbnail"), !Task.isCancelled {
         image = UIImage(data: bytes)
       }
     }
   }
+  private func startEditing() {
+    alt = picture.alt; href = picture.href; play = picture.play
+    editing = true
+  }
   private func save() {
-    let escaped = alt.reduce(into: "") { result, character in
-      if "\\\u{0060}*_[]<>".contains(character) { result.append("\\") }
-      result.append(character.isNewline ? " " : character)
-    }
-    let src = "/api/attachments/" + picture.attachment + (play && !href.isEmpty ? "#play" : "")
-    let markup = "![" + escaped + "](" + src + ")"
-    let link = href.contains("(") || href.contains(")") ? "<" + href + ">" : href
-    write(link.isEmpty ? markup : "[" + markup + "](" + link + ")")
+    editing = false
+    write(ReachMarkup.picture(picture.attachment, alt: alt, href: href, play: play))
   }
 }

@@ -16,23 +16,8 @@ type ListingManageTabProps = {
   manage: AgentListingManage
 }
 
-const SECTION = 'border-t border-[color:var(--sep)] pt-5 first:border-t-0 first:pt-0'
-
-/**
- * A listing for the people who manage it: where it stands, what is open, what
- * a reviewer said, how many teams added it — a number, never which — and the
- * two ways it leaves the store.
- */
-export const ListingManageTab = ({ listing, manage }: ListingManageTabProps) => {
+export function useListingManagement(listing: AgentListingDetail, manage: AgentListingManage) {
   const { t } = useTranslation('agentStore')
-  const withdraw = useWithdrawAgentListing(listing.slug)
-  const remove = useRemoveAgentListing(listing.slug)
-  const [withdrawOpen, setWithdrawOpen] = useState(false)
-  const [withdrawError, setWithdrawError] = useState<string | null>(null)
-  const [removeOpen, setRemoveOpen] = useState(false)
-  const [reason, setReason] = useState('')
-  const [reasonError, setReasonError] = useState<string | undefined>()
-  const [removeError, setRemoveError] = useState<string | null>(null)
   const open = manage.openVersion
 
   const state = (() => {
@@ -61,6 +46,28 @@ export const ListingManageTab = ({ listing, manage }: ListingManageTabProps) => 
     }[manage.lastDecision.decision]
     : null
   const publishHref = manage.sourceAgentId ? agentPublishHref(manage.sourceAgentId) : null
+
+  return { open, state, openLine, decisionLabel, publishHref }
+}
+
+const SECTION = 'border-t border-[color:var(--sep)] pt-5 first:border-t-0 first:pt-0'
+
+/**
+ * A listing for the people who manage it: where it stands, what is open, what
+ * a reviewer said, how many teams added it — a number, never which — and the
+ * two ways it leaves the store.
+ */
+export const ListingManageTab = ({ listing, manage }: ListingManageTabProps) => {
+  const { t } = useTranslation('agentStore')
+  const withdraw = useWithdrawAgentListing(listing.slug)
+  const remove = useRemoveAgentListing(listing.slug)
+  const [withdrawOpen, setWithdrawOpen] = useState(false)
+  const [withdrawError, setWithdrawError] = useState<string | null>(null)
+  const [removeOpen, setRemoveOpen] = useState(false)
+  const [reason, setReason] = useState('')
+  const [reasonError, setReasonError] = useState<string | undefined>()
+  const [removeError, setRemoveError] = useState<string | null>(null)
+  const { open, state, openLine, decisionLabel, publishHref } = useListingManagement(listing, manage)
 
   return (
     <div className="grid max-w-2xl gap-5" data-testid="listing-manage">

@@ -8,9 +8,9 @@
     "items": [
       "W sekcji Dev otwórz Pracę i wybierz Przepływy pracy. Zacznij od szablonu lub pustego obszaru roboczego. Dotknij kroku, aby go edytować. Zapisz szkic i opublikuj wersję. Plan zgłoszenia zmienisz w jego zależnościach.",
       "Otwórz <strong>Dev</strong> w głównym pasku bocznym, pod <strong>Projects</strong> (Projekty). Otwiera się na <strong>Work</strong> (Praca).",
-      "Menu Dev ma trzy strony: <strong>Work</strong>, <strong>Machines</strong> (Maszyny) i <strong>Failing CI</strong> (Nieudane CI), potem <strong>Needs you</strong> (Czeka na ciebie) i <strong>Tickets in progress</strong> (Zgłoszenia w toku) z jednym wierszem na zgłoszenie. Dalej są sesje programistyczne na twoich komputerach.",
+      "Menu Dev ma trzy strony: <strong>Work</strong>, <strong>Machines</strong> (Maszyny) i <strong>Failing CI</strong> (Nieudane CI), potem <strong>Needs you</strong> (Czeka na ciebie) i <strong>Tickets in progress</strong> (Zgłoszenia w toku) z jednym wierszem na zgłoszenie. Poniżej są twoje sesje T3 Code w sekcji <strong>T3 Sessions</strong>; kliknij ją, aby otworzyć lub zwinąć listę.",
       "Na telefonie Dev otwiera się na swoim menu. Wybierz w nim <strong>Work</strong> albo zgłoszenie.",
-      "Stronę maszyny otworzysz z jej wiersza w <strong>Machines</strong>. Ma karty <strong>Monitor</strong> (Monitorowanie), <strong>Computer sessions</strong> (Sesje komputerów) i <strong>Availability</strong> (Dostępność), a u góry <strong>Pause all work</strong> (Wstrzymaj całą pracę)."
+      "Stronę maszyny otworzysz z jej wiersza w <strong>Machines</strong>. Ma karty <strong>Monitor</strong> (Monitorowanie), <strong>Computer sessions</strong> (Sesje komputerów) i <strong>Availability</strong> (Dostępność), a u góry <strong>Pause all work</strong> (Wstrzymaj całą pracę). <strong>Monitor</strong> pokazuje na wykresie użycie procesora i karty graficznej z ostatnich 60 sekund; w aplikacjach na telefon i tablet dotknij wykresu, aby odczytać wybrany moment."
     ]
   },
   "before": {
@@ -29,10 +29,10 @@
       "<strong>Każdy programista sam go instaluje i sam się loguje.</strong> Nessie nie instaluje T3 Code, nie zawiera żadnej jego części i go nie zastępuje.",
       "<strong>Nessie łączy się z nim z zewnątrz, jako aplikacja</strong>, i tylko wtedy, gdy programista tego chce. Programista zatwierdza połączenie w T3 Code i może je tam cofnąć.",
       "<strong>Wątek, który Nessie uruchamia dla zgłoszenia, to zwykły wątek T3 Code.</strong> Pojawia się w aplikacjach T3 Code obok innych wątków programisty.",
-      "W sekcji Dev otwórz lokalną sesję T3 Code, aby przeczytać wcześniejsze wiadomości, wysłać instrukcje lub zatrzymać wykonywanie zadania. Nie musisz logować się ponownie.",
+      "W sekcji Dev otwórz lokalną sesję T3 Code, aby przeczytać wcześniejsze wiadomości, wysłać instrukcje lub zatrzymać wykonywanie zadania. Nie musisz logować się ponownie. Gdy przewijasz sesję T3 Code w górę, starsze wiadomości wczytują się automatycznie.",
       "<strong>Nessie czyta tylko wątki, które sama uruchomiła dla zgłoszeń.</strong> Inne wątki programisty w T3 Code nigdy nie są w Nessie wyświetlane ani czytane. W zgłoszeniu widać gałąź roboczą i model użyty przy ostatnim uruchomieniu. Po utracie połączenia wznów tę samą sesję. Po każdym wysłaniu zmian poprzednia ocena traci ważność. Właściciel komputera zatwierdza każdy wniosek o konfigurację osobno. W sekcji Dev wątki zgłoszeń są tylko do odczytu."
     ],
-    "native": "Sesje programistyczne uruchamiane przez sam Nessie Computer działają jak dotąd: widać je na tych samych listach, a właściciel odpowiada na nie na ich stronie w Dev."
+    "native": "Dev pokazuje sesje T3 Code. Sesje programistyczne uruchamiane przez sam Nessie Computer działają jak dotąd: otwórz je ze zgłoszenia albo z rozmowy, która je uruchomiła."
   },
   "work": {
     "title": "Zobacz, które zgłoszenia są rozwijane",
@@ -43,7 +43,7 @@
       "Zajrzyj do <strong>Needs you</strong> w menu albo poszukaj etapu <strong>Needs you</strong> na liście. Te zgłoszenia czekają na odpowiedź, którą możesz dać tylko ty.",
       "Otwórz wiersz, aby zobaczyć rozwój tego zgłoszenia."
     ],
-    "allSessions": "Pod listą <strong>All coding sessions</strong> (Wszystkie sesje programistyczne) pokazuje każdą sesję programistyczną na komputerach, do których masz dostęp, także uruchomione bez zgłoszenia.",
+    "allSessions": "Pod listą zgłoszeń <strong>T3 Sessions</strong> pokazuje twoje sesje T3 Code ze wszystkich komputerów, które je udostępniają; w każdym wierszu komputer, etykieta projektu, kolor statusu, liczba PR i ikona modelu. Gdy komputer jest offline, jego ostatnia lista pozostaje tutaj.",
     "figure": {
       "alt": "Strona Work w Dev: lista zgłoszeń z etapem, agentem i sesjami, które nad nimi pracują, oraz pull requestem. Dwa zgłoszenia na górze są oznaczone jako Needs you.",
       "caption": "Work wymienia rozwijane zgłoszenia. Te, które czekają na ciebie, są pierwsze."
@@ -55,8 +55,9 @@
       "Otwórz zgłoszenie z <strong>Work</strong> albo z menu Dev.",
       "Jeśli jakaś sesja na ciebie czeka, mówi o tym komunikat u góry. W sesji T3 Code naciśnij <strong>Answer in T3 Code</strong> (Odpowiedz w T3 Code) i odpowiedz tam. W sesji Nessie Computer naciśnij <strong>Answer it</strong> (Odpowiedz), aby odpowiedzieć na jej stronie w Dev.",
       "W <strong>Working on it</strong> każdy wiersz to jedna sesja programistyczna: <strong>Main session</strong> (Sesja główna), <strong>Review session</strong> (Sesja przeglądu) lub <strong>Helper session</strong> (Sesja pomocnicza), ze stanem, maszyną i modelem.",
-      "Otwórz sesję T3 Code, aby przeczytać, co zrobiła: twoje instrukcje, wiadomości agenta i każde uruchomione narzędzie, z <strong>Show output</strong> (Pokaż wynik) dla rezultatu. Naciśnij <strong>Show earlier</strong> (Pokaż wcześniejsze), aby zobaczyć starsze kroki.",
+      "Otwórz sesję T3 Code, aby przeczytać, co zrobiła: twoje instrukcje, wiadomości agenta i każde uruchomione narzędzie, z <strong>Show output</strong> (Pokaż wynik) dla rezultatu. Gdy przewijasz sesję T3 Code w górę, starsze wiadomości wczytują się automatycznie.",
       "Aby odpowiedzieć sesji albo zmienić jej kierunek, naciśnij <strong>Open in T3 Code</strong>.",
+      "<strong>Tokens used</strong> (Zużyte tokeny) pokazuje, ile każdy model przeczytał i napisał w sesjach T3 Code tego zgłoszenia oraz ile uruchomień się nie powiodło lub zostało wznowionych. „At least” (co najmniej) oznacza, że części zużycia nie zgłoszono. Dane wymagają aktualnej aplikacji Nessie Computer na maszynie, na której działa T3 Code.",
       "<strong>What happened</strong> (Co się stało) na dole wymienia zdarzenia zgłoszenia, od najnowszych. <strong>Open ticket</strong> (Otwórz zgłoszenie) i <strong>Open work conversation</strong> (Otwórz rozmowę o pracy) u góry prowadzą do zgłoszenia na jego tablicy i do rozmowy agenta na jego temat."
     ],
     "readOnly": "Strona sesji w Dev to zapis. Nic, co tam zrobisz, nie dociera do sesji; odpowiadasz jej w T3 Code.",
@@ -109,7 +110,7 @@
     "steps": [
       "W <strong>What this machine is</strong> (Czym jest ta maszyna) wybierz <strong>A personal computer</strong> (Komputer osobisty; praca właściciela ma pierwszeństwo) albo <strong>A team machine</strong> (Maszyna zespołu; do pracy zespołu, zgłoszenia trafiają tu najpierw).",
       "W <strong>Coding sessions</strong> opcja <strong>Agents may work on tickets here</strong> (Agenci mogą tu pracować nad zgłoszeniami) włącza i wyłącza pracę nad zgłoszeniami.",
-      "W <strong>When</strong> (Kiedy) wybierz <strong>Any time</strong> (O każdej porze), <strong>Only during these hours</strong> (Tylko w tych godzinach) lub <strong>Not during these hours</strong> (Poza tymi godzinami), potem zaznacz dni oraz ustaw godziny każdego z nich i <strong>Time zone</strong> (Strefa czasowa). Aby korzystać ze służbowego komputera w nocy i w weekendy, wybierz <strong>Not during these hours</strong> i wpisz swoje godziny pracy.",
+      "W <strong>When</strong> (Kiedy) wybierz <strong>Any time</strong> (O każdej porze), <strong>Only during these hours</strong> (Tylko w tych godzinach) lub <strong>Not during these hours</strong> (Poza tymi godzinami), potem zaznacz dni oraz ustaw godziny każdego z nich i <strong>Time zone</strong> (Strefa czasowa). Aby korzystać ze służbowego komputera w nocy i w weekendy, wybierz <strong>Not during these hours</strong> i wpisz swoje godziny pracy. Na Androidzie wyszukaj strefę czasową według miasta.",
       "W <strong>How many at once</strong> (Ile naraz) ustaw <strong>Sessions at once</strong> (Sesje jednocześnie): największą liczbę sesji programistycznych, które mogą razem działać na maszynie, łącznie z pomocniczymi.",
       "Na komputerze osobistym włącz <strong>Lend to the team</strong> (Użycz zespołowi), aby w powyższych godzinach mogły na nim działać zgłoszenia zespołu.",
       "W <strong>Builds</strong> opcja <strong>Builds may run on this machine</strong> (Na tej maszynie mogą działać kompilacje) i osobne godziny decydują, czy mogą tam działać kompilacje i testy zespołu."
@@ -153,17 +154,17 @@
     "agentPicks": "Agentowi nie trzeba nic więcej. Widzi, na których komputerach działa twój T3 Code i jakie są w nim projekty, i sam wybiera projekt dla każdego zgłoszenia; nie podajesz mu ani projektu, ani adresu."
   },
   "apps": {
-    "title": "Dev w aplikacjach na iPhone i iPad",
-    "intro": "W aplikacjach na iPhone i iPad otwórz kartę <strong>More</strong> (Więcej) i wybierz <strong>Dev</strong>. Otwiera się na swoim menu (<strong>Work</strong>, <strong>Machines</strong> i <strong>Failing CI</strong>, potem zgłoszenia, które na ciebie czekają, i zgłoszenia w toku), a na dowolnym ekranie możesz pociągnąć w dół, aby odczytać go ponownie.",
+    "title": "Dev w aplikacjach na telefon",
+    "intro": "W aplikacjach na telefon otwórz <strong>More</strong> i wybierz <strong>Dev</strong>. Otwiera się na swoim menu (<strong>Work</strong>, <strong>Machines</strong> i <strong>Failing CI</strong>, potem zgłoszenia, które na ciebie czekają, i zgłoszenia w toku), a na dowolnym ekranie możesz pociągnąć w dół, aby odczytać go ponownie.",
     "items": [
       "<strong>Work</strong>: przełączaj się między <strong>In progress</strong> (W toku) a <strong>Done</strong> (Gotowe) i otwórz zgłoszenie.",
       "Zgłoszenie: przeczytaj jego etap, jego sesje programistyczne i <strong>What happened</strong> (Co się stało), a platformę lub maszynę wybierz w <strong>Where it runs</strong> (Gdzie działa). Gdy sesja na ciebie czeka, naciśnij <strong>Answer in T3 Code</strong> (Odpowiedz w T3 Code).",
       "Log sesji: przeczytaj, co zrobiła sesja T3 Code. Aby jej odpowiedzieć, naciśnij <strong>Open in T3 Code</strong> (Otwórz w T3 Code).",
       "<strong>Machines</strong>: sprawdź <strong>Capacity</strong> (Pojemność) maszyn zespołu, twoich komputerów i komputerów udostępnionych tobie oraz zobacz połączenia T3 Code.",
-      "Maszyna: w <strong>Availability</strong> (Dostępność) ustaw, czym jest maszyna, godziny sesji programistycznych i kompilacji, <strong>Sessions at once</strong> (Sesje jednocześnie) i <strong>Lend to the team</strong> (Użycz zespołowi) albo naciśnij <strong>Pause all work</strong> (Wstrzymaj całą pracę) lub <strong>Resume work</strong> (Wznów pracę). Każdy wybór zapisuje się od razu. Godziny używają strefy czasowej widocznej pod dniami."
+      "Maszyna: w <strong>Availability</strong> (Dostępność) ustaw, czym jest maszyna, godziny sesji programistycznych i kompilacji, <strong>Sessions at once</strong> (Sesje jednocześnie) i <strong>Lend to the team</strong> (Użycz zespołowi) albo naciśnij <strong>Pause all work</strong> (Wstrzymaj całą pracę) lub <strong>Resume work</strong> (Wznów pracę). Każdy wybór zapisuje się od razu. Godziny używają strefy czasowej widocznej pod dniami.",
+      "Sesja programowania: wyślij wiadomość lub zatrzymaj ją, gdy pozwala na to połączenie. Ekran terminala można czytać, ale nie można w nim pisać."
     ],
-    "pages": "Karty <strong>Monitor</strong> (Monitorowanie) i <strong>Sessions</strong> (Sesje) maszyny, <strong>Live load</strong> (Obciążenie na żywo) w <strong>Machines</strong>, <strong>Failing CI</strong> (Nieudane CI) oraz sesja, którą Nessie Computer uruchamia sam, otwierają się w aplikacji jako te same strony, które pokazuje przeglądarka. Wstecz cofa cię do poprzedniego miejsca. Telefon trzymany poziomo pokazuje cały Dev jako strony. Zgłoszenia, maszyny i to, kto może je zmieniać, są takie same jak w przeglądarce.",
-    "android": "Na Androidzie otwórz Więcej i wybierz Dev, aby przejrzeć zgłoszenia, przeczytać dzienniki sesji lub zmienić dostępność komputera. Z menu Dev otwórz zgłoszenie lub sesję programowania. Najpierw zobaczysz zgłoszenia czekające na Twoją odpowiedź."
+    "pages": "W przeglądarce oraz na iOS i Androidzie podczas ponownego łączenia Dev wyświetla sesje i wiadomości zapisane na tym urządzeniu. Po potwierdzeniu dostępu przez Nessie możesz znów wysyłać wiadomości. W systemach iOS i Android otwórz Builderella, aby przejrzeć dzienniki kompilacji, lub DeepTest, aby śledzić istniejące zgłoszenia."
   },
   "words": {
     "title": "Co znaczą te słowa",
@@ -272,7 +273,7 @@
   },
   "organize": {
     "title": "Porządkowanie sesji T3 Code",
-    "text": "W Dev → Work → Wszystkie sesje programowania otwórz ⋯, aby przypiąć, odłożyć, zakończyć lub zarchiwizować sesję. Grupy mogą łączyć sesje z kilku komputerów. Przywróć sesję z archiwum. To menu znajdziesz również w sesji, zgłoszeniu i dzienniku. Główna sesja pozostaje otwarta, dopóki zgłoszenie jest w toku lub w przeglądzie.",
+    "text": "W Dev → Work → T3 Sessions otwórz ⋯, aby przypiąć, odłożyć, zakończyć lub zarchiwizować sesję. Grupy mogą łączyć sesje z kilku komputerów. Przywróć sesję z archiwum. To menu znajdziesz również w sesji, zgłoszeniu i dzienniku. Główna sesja pozostaje otwarta, dopóki zgłoszenie jest w toku lub w przeglądzie.",
     "availability": "W menu zgłoszenia i dziennika możesz zakończyć, ponownie otworzyć, pogrupować, zarchiwizować lub przywrócić sesję. Włącz Thread Groups w T3 Code w sekcji Ustawienia → Labs."
   },
   "deepTest": {

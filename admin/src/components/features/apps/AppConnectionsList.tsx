@@ -27,7 +27,7 @@ type RefreshFeedback =
   | { connectionId: string; kind: 'unhealthy'; status: AppCapabilitiesRefreshResult['status'] }
   | { connectionId: string; kind: 'request_failed' }
 
-const refreshFailureCopy = (status: AppCapabilitiesRefreshResult['status']) => {
+export const refreshFailureCopy = (status: AppCapabilitiesRefreshResult['status']) => {
   switch (status) {
     case 'error':
     case 'expired':
@@ -60,13 +60,7 @@ type AppConnectionsListProps = {
 // `displayName` is already the server's wording for who the account works for,
 // so each row says it once: the name, the status pill, and — only when there is
 // one — how recently it was reached.
-export const AppConnectionsList = ({
-  app,
-  onConnectAnother,
-  onReconnect,
-  onRemoveAll,
-  removing = false,
-}: AppConnectionsListProps) => {
+export const useAppAccounts = () => {
   const now = Date.now()
   const disconnect = useDisconnectAppConnection()
   const toolset = useSetAppToolset()
@@ -81,6 +75,33 @@ export const AppConnectionsList = ({
     setDisconnecting(null)
   }
 
+  const refreshAccount = (connection: AppConnectionSummaryRecord) => {
+    setRefreshFeedback(null)
+    refreshCapabilities.mutate(connection.id, {
+      onSuccess: (result) => {
+        setRefreshFeedback(
+          result.status === 'connected'
+            ? { connectionId: result.connectionId, kind: 'updated', toolCount: result.toolCount }
+            : { connectionId: result.connectionId, kind: 'unhealthy', status: result.status },
+        )
+      },
+      onError: () => setRefreshFeedback({ connectionId: connection.id, kind: 'request_failed' }),
+    })
+  }
+
+  return { now, disconnect, toolset, refreshCapabilities, editingAudience, setEditingAudience, disconnecting,
+    setDisconnecting, refreshFeedback, closeDisconnect, refreshAccount }
+}
+
+export const AppConnectionsList = ({
+  app,
+  onConnectAnother,
+  onReconnect,
+  onRemoveAll,
+  removing = false,
+}: AppConnectionsListProps) => {
+  const { now, disconnect, toolset, refreshCapabilities, editingAudience, setEditingAudience, disconnecting,
+    setDisconnecting, refreshFeedback, closeDisconnect, refreshAccount } = useAppAccounts()
   if (app.connections.length === 0) {
     return (
       <EmptyState>
@@ -127,19 +148,7 @@ export const AppConnectionsList = ({
                       className="admin-button admin-button-secondary admin-button-compact"
                       data-testid={`app-refresh-capabilities-${connection.id}`}
                       disabled={refreshCapabilities.isPending}
-                      onClick={() => {
-                        setRefreshFeedback(null)
-                        refreshCapabilities.mutate(connection.id, {
-                          onSuccess: (result) => {
-                            setRefreshFeedback(
-                              result.status === 'connected'
-                                ? { connectionId: result.connectionId, kind: 'updated', toolCount: result.toolCount }
-                                : { connectionId: result.connectionId, kind: 'unhealthy', status: result.status },
-                            )
-                          },
-                          onError: () => setRefreshFeedback({ connectionId: connection.id, kind: 'request_failed' }),
-                        })
-                      }}
+                      onClick={() => refreshAccount(connection)}
                       type="button"
                     >
                       {refreshCapabilities.isPending ? appText('detail.refreshing') : appText('detail.refreshCapabilities')}

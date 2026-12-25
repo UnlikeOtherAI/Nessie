@@ -1,5 +1,5 @@
 {
-  "intro": "Dokumendid on koht, kuhu sinu meeskond hoiab kirja, mida kirjutatakse: plaanid, märkmed, spreadsheetid, vaateraamid ja iga fail, mille üles laadid. Inimesed ja agendid töötavad samades dokumentides samade ligipääsureeglitega ning iga muudatus salvestatakse versioonina, millele saad tagasi pöörduda.",
+  "intro": "Dokumendid on koht, kuhu sinu meeskond hoiab kirja, mida kirjutatakse: plaanid, märkmed, spreadsheetid, veebisaidid, vaateraamid ja iga fail, mille üles laadid. Inimesed ja agendid töötavad samades dokumentides samade ligipääsureeglitega ning iga muudatus salvestatakse versioonina, millele saad tagasi pöörduda.",
   "sections": {
     "find": {
       "title": "Kust seda leida",
@@ -74,11 +74,11 @@
       ]
     },
     "create": {
-      "title": "Loo dokument, spreadsheet, andmetabel või vaateraam",
+      "title": "Loo dokument, spreadsheet, andmetabel, veebisait või vaateraam",
       "steps": [
         "Ava kaust, kuhu see peaks minema.",
-        "Vajuta <strong>Uus</strong> ja vali <strong>Kaust</strong>, <strong>Dokument</strong>, <strong>Spreadsheet</strong>, <strong>Andmetabel</strong>, <strong>Vaateraam</strong> või <strong>Laadi üles…</strong>.",
-        "Kirjuta pealkiri. Uus dokument avaneb redaktoris; spreadsheet või vaateraam avaneb kasutamiseks valmis."
+        "Vajuta <strong>Uus</strong> ja vali <strong>Kaust</strong>, <strong>Dokument</strong>, <strong>Spreadsheet</strong>, <strong>Andmetabel</strong>, <strong>Veebisait</strong>, <strong>Vaateraam</strong> või <strong>Laadi üles…</strong>.",
+        "Kirjuta pealkiri. Uus dokument avaneb redaktoris; spreadsheet avaneb kasutamiseks valmis. Veebisaidi või vaateraami puhul ütle selle asemel, milleks see on."
       ],
       "after": [
         "Kausta tühja osa paremklõps pakub samu valikuid. Tühi kaust näitab ka nende nuppe, mis sinna sobivad.",
@@ -123,23 +123,47 @@
         "Vali kaust, kuhu saad kirjutada. Salvestatud fail võtab selle kausta juurdepääsureeglid, seega kontrolli enne salvestamist, kes seda lugeda saab."
       ]
     },
-    "htmlMockups": {
-      "title": "HTML-maketid",
+    "website": {
+      "title": "Kujunda veebisait",
       "text": [
-        "Laadi üles eraldiseisev HTML-fail, kui sul on juba kujundatud leht. Vali sõrestikmudel, kui soovid visandada mitu lehte, mis jagavad ühiseid komponente; selle lehed on kirjutatud YAML-vormingus. Agent saab kumbagi sinu eest muuta.",
-        "Dokumendid kuvab HTML-makette ja sõrestikmudeleid manustatud eelvaateraamis. HTML-failil on kolm vaadet: <strong>Preview</strong> näitab lehte, <strong>Code</strong> näitab selle HTML-i redaktoris ja <strong>Side by side</strong> näitab mõlemat, nii et leht uueneb sinu kirjutades. Vali <strong>Phone</strong>, et näha lehte telefoni laiuses.",
-        "Sõnastuse muutmiseks koodi puutumata vajuta Preview-vaates nuppu <strong>Edit text</strong> ja kirjuta otse lehele. JavaScript on väljas, kuni lülitad sisse <strong>Interactive preview</strong>, mis käivitab iseseisva HTML-faili, et saaksid proovida selle juhtelemente.",
-        "Lehe agendiga muutmiseks kirjuta, mida soovid, lehe kõrval olevasse vestlusesse. Laiel ekraanil on vestlus vasakul avatud; <strong>Chat</strong> peidab selle või näitab seda. Vestlus on ainult sinule nähtav. Muudatused salvestatakse avaldamiseni samasse mustandisse.",
+        "Kirjelda veebisaiti, mida soovid, ja <strong>Web Designer</strong>, üks Nessie enda agente, teeb selle sinu silme all valmis. Muudad seda samamoodi: ütle, mis peaks teisiti olema, või osuta sellele."
+      ],
+      "steps": [
+        "Vali <strong>Loo</strong> → <strong>Veebisait</strong>. Kaustas vali <strong>Uus</strong> → <strong>Veebisait</strong>.",
+        "Ütle, milleks veebisait on ja mis sellel peaks olema, või alusta ideest. Seejärel vajuta <strong>Design it</strong>.",
+        "Vaata, kuidas leht kirjutatakse, ülevalt alla. Järgmist sõnumit võid kirjutada juba töö ajal.",
+        "Palu muudatusi lehe kõrval olevas vestluses. Muutuv osa märgitakse lehel."
+      ],
+      "items": [
+        "<strong>Ütle, millise mulje see jätma peab.</strong> Piisab näiteks „rahulik ja hele” või „jõuline, tumedal taustal”: Web Designer valib selle järgi kirjatüübid, värvid ja paigutuse. Fotod, mille ta ise lisab, on näidised. Vaheta need enda omade vastu, enne kui lehte jagad.",
+        "<strong>Osuta osale.</strong> Vajuta <strong>Point & ask</strong>, klõpsa pealkirjal, pildil või tervel lõigul ja ütle, mida selles muuta. Toimivad ka nooleklahvid ja Enter.",
+        "<strong>Lisa oma pildid.</strong> Kleebi või lohista need vestlusesse ja ütle, kuhu need kuuluvad. Need salvestatakse samasse kausta, kus leht. Võid need lisada ka nupuga <strong>Add photos</strong>, kui veebisaiti esimest korda kirjeldad.",
+        "<strong>Võta muudatus tagasi.</strong> Lehe kohal olevad <strong>Undo</strong> ja <strong>Redo</strong> töötavad tervete muudatustega. Iga muudatus on ka versiooniajaloos.",
+        "<strong>Paranda sõnastust ise.</strong> Vajuta <strong>Edit text</strong>, klõpsa lehel suvalisel tekstil ja kirjuta.",
+        "<strong>Kasuta seda nagu külastaja.</strong> <strong>Try it</strong> lülitab sisse lehe nupud, menüüd ja vormid. Vormi kirjutatut ei saadeta kuhugi.",
+        "<strong>Vaata seda teistel ekraanidel.</strong> Vali <strong>Tablet</strong> või <strong>Phone</strong>, et näha lehte selles laiuses.",
+        "<strong>Näita seda kellelegi.</strong> Jaga faili ja lülita sisse <strong>Anyone with the link can view</strong>. Link avab lehe enda koos piltide ja stiilidega. Lehel olevad vormid ei saada midagi."
+      ],
+      "after": [
+        "Vestlus on ainult sinule nähtav. Leht on jagatud kõigiga, kes faili avada saavad, ja nemad näevad seda samuti muutumas.",
+        "Telefoni- ja tahvlirakenduses vali kausta menüüst <strong>New website</strong>. Ka seal näed, kuidas lehte joonistatakse, ja <strong>Edit with agent</strong> avab vestluse. <strong>Point & ask</strong>, <strong>Undo</strong> ja <strong>Redo</strong> on olemas ainult brauseris ja lauaarvuti rakenduses."
+      ]
+    },
+    "websiteCode": {
+      "title": "Lehe kood ja juba olemasolevad lehed",
+      "text": [
+        "Veebisait on siin üks HTML-fail. <strong>Code</strong> näitab selle HTML-i redaktoris ja <strong>Side by side</strong> näitab koodi ja lehte koos, nii et leht uueneb sinu kirjutades.",
+        "Laadi üles HTML-fail, kui tahad töötada juba olemasoleva lehega. Selle asendamiseks muudetud failiga vali faili menüüst <strong>Upload new version…</strong>. Link ja versiooniajalugu säilivad.",
         "Kui teised inimesed on faili avanud, ilmuvad nende pildid selle kohal olevale ribale koos nende nimega, kes seda muudab, sealhulgas agendi omaga. Nende muudatused ilmuvad, kui need salvestatakse.",
-        "Olemasoleva maketi uuendamiseks vali faili menüüst <strong>Upload new version…</strong> ja seejärel muudetud HTML-fail. Link ja versiooniajalugu säilivad.",
         "Kui kaks inimest muudavad sama lõiku, peatub automaatne salvestamine. Vaata mõlemad muudatused koodivaates üle ja proovi uuesti salvestada."
       ]
     },
     "wireframes": {
       "title": "Vaateraamid",
       "text": [
-        "Veebisaidi või rakenduse visandamiseks vali <strong>New</strong> → <strong>Wireframe</strong>. Järgi eelvaate linke või kasuta lehele hüppamiseks <strong>Files</strong>. <strong>Wireframe style</strong>-i muutmine väärtuseks <strong>Cards</strong> või <strong>Lines</strong> muudab seda kõigi jaoks, kes traatraami avavad.",
-        "Vajuta <strong>Edit with agent</strong> ja ütle, mida muuta. Vestlus on ainult sinule nähtav. Salvestatud muudatused ilmuvad kõigile, kes saavad traatraami avada."
+        "Vaateraam on veebisaidi või rakenduse lihtne visand: mis igal lehel on ja kuidas lehed omavahel seotud on, enne kui keegi värve valib. Vali <strong>Uus</strong> → <strong>Vaateraam</strong> ja kirjelda seda nii, nagu kirjeldaksid veebisaiti. Lehed ilmuvad üksteise järel, kui neid joonistatakse.",
+        "Järgi eelvaate linke või vali leht kõrval olevast loendist. <strong>Point & ask</strong>, <strong>Undo</strong> ja <strong>Redo</strong> töötavad nagu veebisaidil. <strong>Cards</strong> ja <strong>Lines</strong> muudavad vaateraami joonistamise viisi kõigi jaoks, kes selle avavad, ning <strong>Fullscreen</strong> näitab lehte eraldi.",
+        "Vestlus on ainult sinule nähtav. Salvestatud muudatused ilmuvad kõigile, kes saavad vaateraami avada."
       ]
     },
     "wireframeImport": {
@@ -241,17 +265,26 @@
     "phone": {
       "title": "Sinu telefonis",
       "text": [
-        "Dokumendid töötavad telefonis samamoodi. Kaustad avanevad korraga ühe kaupa; <strong>Uus</strong> → <strong>Laadi üles…</strong> lisab fotod ja failid telefonist kausta, kus oled, ning <strong>Jaga linki</strong> saadab dokumendi läbi telefoni jagamispaneeli."
+        "Telefonirakendustel on oma Dokumentide kuvad. Kaustad avanevad ükshaaval."
+      ],
+      "items": [
+        "Uue dokumendi loomiseks kasutage nuppu +. Menüü loob kaustu, arvutustabeleid, tabeleid ja traatmudeleid, impordib arvutustabeli ja laadib üles faile.",
+        "Puudutage rida, et sellesse kirjutada. Selle kohal olevad nupud vormindavad valitud sõnu või seda, mida järgmisena trükite. Saate dokumente avaldada ja versioonidele nimesid anda. Salvestamata sõnad jäävad telefoni. Dokument, mille sisu rakendus muuta ei oska, avaneb ainult vaatamiseks.",
+        "Rakendustes saab arvutustabeleid luua, importida ja muuta. Vt <spreadsheets>Spreadsheets</spreadsheets>.",
+        "Tekstifaile saab muuta. Heli ja video mängivad faili enda lehel. PDF-id ja pildid avanevad telefoni vaaturis. HTML-failil on <strong>Preview</strong> ja <strong>Code</strong> ning see, mida muudate vaates Code, salvestub ise. Rakendus joonistab lehe ise ega käivita kunagi selle skripte, nii et brauseris võib see teistsugune välja näha; lehe seal avamiseks vajutage <strong>Download</strong>, et fail salvestada. Ka SVG-failid joonistatakse välja ning traatmudelid avanevad töötavate lehtede ja linkidega. Suurendamiseks puudutage SVG-faili.",
+        "<strong>Edit with agent</strong> traatmudeli või HTML-faili juures avab vestluse agendiga, kes saab seda muuta. Vestlus on ainult teile nähtav. Kõik, kes saavad faili avada, näevad salvestatut. Kõik muu on menüüs <strong>More</strong> jaotises <strong>Details</strong>: versioonid, kommentaarid, jagamine ja traatmudeli puhul <strong>Cards</strong> või <strong>Lines</strong>.",
+        "Märkuse lisamiseks puudutage ja hoidke, et valida lõigus sõnu, ning puudutage siis <strong>Lisa märkus</strong>. Puudutage märgitud lõiku, et lugeda selle märkust ja vastata. Kui valik ulatub üle reavahetuse, seotakse märkus reavahetusele eelnevate sõnadega. Koodiplokis ei saa märkuse jaoks sõnu valida.",
+        "<strong>Versiooniajalugu</strong> näitab kahe veeru asemel ühte teksti. Eemaldatud sõnadel on miinusmärk ja need on läbi kriipsutatud. Lisatud sõnadel on plussmärk ja need on alla joonitud."
       ]
     },
     "download": {
       "title": "Laadi fail seadmesse alla",
       "steps": [
         "Ava üleslaaditud fail <strong>Docs</strong>-ist või projekti <strong>Docs</strong>-ist ja vajuta <strong>Download</strong>. Faili real olevast menüüst saad valida ka <strong>Download</strong>.",
-        "Androidi rakenduses vali sihtkaust. iPhone'i või iPadi rakenduses vali jagamislehel <strong>Save to Files</strong>. Brauseris liigub fail brauseri allalaadimistesse."
+        "Telefonirakendustes avaneb jagamismenüü, kus valite, kuhu fail salvestada või saata. Brauseris liigub fail brauseri allalaadimistesse."
       ],
       "after": [
-        "Kui rakendus palub allalaadimiseks uuendada, paigalda uuendus või ava Nessie brauseris. Üle 64 MiB failide puhul kasuta brauserit."
+        "Telefonirakendused laadivad korraga alla kuni 60 MiB. Suurema jaoks kasutage brauserit."
       ]
     },
     "project": {
@@ -389,8 +422,12 @@
       "caption": "Loo ruum: nimi, kes seda näeb ja millised agendid selles töötada saavad."
     },
     "newMenu": {
-      "alt": "Menüü Uus: Kaust, Dokument, Spreadsheet, Vaateraam ja Laadi üles.",
-      "caption": "Uus lisab kausta, dokumendi, spreadsheeti või vaateraami või laadib failid üles."
+      "alt": "Menüü Uus: Kaust, Dokument, Spreadsheet, Veebisait, Vaateraam ja Laadi üles.",
+      "caption": "Uus lisab kausta, dokumendi, spreadsheeti, veebisaidi või vaateraami või laadib failid üles."
+    },
+    "website": {
+      "alt": "Kohviku veebisait avatud Web Designeriga peetava vestluse kõrval. Lehe pealkiri on valitud ja sõnum „Tee see lühemaks ja keskenda“ on saatmisel.",
+      "caption": "Osuta lehe osale ja ütle, mida selles muuta."
     },
     "archive": {
       "alt": "Arhiivi sisu dialoogis loetletuna, nupuga Paki lahti.",

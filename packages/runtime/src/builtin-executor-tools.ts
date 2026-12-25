@@ -206,7 +206,9 @@ export const EXECUTOR_TEAM_PROMOTION_PREPARE_TOOL_DEFINITION: BuiltinToolDefinit
 
 export const EXECUTOR_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   ...BUILD_READS.map(({ id, title, description, schema }): BuiltinToolDefinition => ({
-    id, label: title, summary: description, description, category: 'executors',
+    id, label: title, description, category: 'executors',
+    summary: id === 'dev_builds' ? 'List accessible builds and their current status.'
+      : 'Read the status, steps and resource use of one accessible build.',
     parameters: { type: 'object', properties: {} }, inputSchema: schema, deriveParametersFromInputSchema: true,
     safe: true, requiresExplicitGrant: true,
   })),

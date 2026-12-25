@@ -10,7 +10,7 @@ import {
   connectedAccountsPath,
   tabForProvider,
 } from '../src/facades/connections/connection-tabs'
-import { landingMessage } from '../src/pages/settings/connections/useConnectionLanding'
+import { landingMessage } from '../src/components/features/comms/useConnectionLanding'
 
 // Connected accounts groups a person's accounts by what they are for, in six
 // tabs addressed by `?tab=`. A synced account is listed on its provider's tab
@@ -114,7 +114,7 @@ const landOn = async (entry: string): Promise<Landed> => {
     const { createMemoryRouter, RouterProvider } = await import('react-router-dom')
     const { useTrackLocationKey } = await import('../src/navigation/redirect')
     const { useTabParam } = await import('../src/navigation/useTabParam')
-    const { useConnectionLanding } = await import('../src/pages/settings/connections/useConnectionLanding')
+    const { useConnectionLanding } = await import('../src/components/features/comms/useConnectionLanding')
 
     const Probe = () => {
       useTrackLocationKey()

@@ -2,36 +2,50 @@
   "en-GB": {
     "Replied": "Replied",
     "Forwarded": "Forwarded",
-    "mail.organiseFailed": "Some email changes didn’t go through. Try again."
+    "mail.verifyDraftFailed": "Couldn’t verify the draft, original message or delivery status.",
+    "mail.saveDraftFailed": "Couldn’t save this draft.",
+    "mail.sendFailed": "Couldn’t complete the send."
   },
   "en-US": {
     "Replied": "Replied",
     "Forwarded": "Forwarded",
-    "mail.organiseFailed": "Some email changes didn’t go through. Try again."
+    "mail.verifyDraftFailed": "Couldn’t verify the draft, original message, or delivery status.",
+    "mail.saveDraftFailed": "Couldn’t save this draft.",
+    "mail.sendFailed": "Couldn’t complete the send."
   },
   "cs": {
     "Replied": "Odpovězeno",
     "Forwarded": "Přeposláno",
-    "mail.organiseFailed": "Některé změny v poště se nepodařilo provést. Zkuste to znovu."
+    "mail.verifyDraftFailed": "Nepodařilo se ověřit koncept, původní zprávu nebo stav doručení.",
+    "mail.saveDraftFailed": "Koncept se nepodařilo uložit.",
+    "mail.sendFailed": "Odeslání se nepodařilo dokončit."
   },
   "de": {
     "Replied": "Beantwortet",
     "Forwarded": "Weitergeleitet",
-    "mail.organiseFailed": "Einige Änderungen an den E-Mails sind fehlgeschlagen. Versuche es erneut."
+    "mail.verifyDraftFailed": "Entwurf, ursprüngliche Nachricht oder Zustellstatus konnten nicht überprüft werden.",
+    "mail.saveDraftFailed": "Der Entwurf konnte nicht gespeichert werden.",
+    "mail.sendFailed": "Der Versand konnte nicht abgeschlossen werden."
   },
   "es": {
     "Replied": "Respondido",
     "Forwarded": "Reenviado",
-    "mail.organiseFailed": "No se pudieron aplicar algunos cambios al correo. Inténtalo de nuevo."
+    "mail.verifyDraftFailed": "No se pudo comprobar el borrador, el mensaje original o el estado de entrega.",
+    "mail.saveDraftFailed": "No se pudo guardar este borrador.",
+    "mail.sendFailed": "No se pudo completar el envío."
   },
   "fr": {
     "Replied": "Répondu",
     "Forwarded": "Transféré",
-    "mail.organiseFailed": "Certaines modifications des e-mails ont échoué. Réessayez."
+    "mail.verifyDraftFailed": "Impossible de vérifier le brouillon, le message d’origine ou l’état de la livraison.",
+    "mail.saveDraftFailed": "Impossible d’enregistrer ce brouillon.",
+    "mail.sendFailed": "Impossible de terminer l’envoi."
   },
   "it": {
     "Replied": "Risposta inviata",
     "Forwarded": "Inoltrato",
-    "mail.organiseFailed": "Alcune modifiche alla posta non sono riuscite. Riprova."
+    "mail.verifyDraftFailed": "Impossibile verificare la bozza, il messaggio originale o lo stato della consegna.",
+    "mail.saveDraftFailed": "Impossibile salvare la bozza.",
+    "mail.sendFailed": "Impossibile completare l’invio."
   }
 }

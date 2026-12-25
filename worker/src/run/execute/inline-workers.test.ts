@@ -95,7 +95,7 @@ for (const name of ['delegate', HISTORY_LOOKUP_TOOL_ID]) {
 test('the canonical builtin executor refuses aborted dispatch before constructing runtime authority', () => {
   const cancelled = new AbortController()
   cancelled.abort()
-  const builtin = createBuiltinToolExecutor({} as Parameters<typeof createBuiltinToolExecutor>[0])
+  const builtin = createBuiltinToolExecutor({ deps: {} } as Parameters<typeof createBuiltinToolExecutor>[0])
   assert.throws(() => builtin.execute('web_search', {}, {} as never, 'cancelled', { signal: cancelled.signal }),
     /abort/i)
   assert.throws(() => builtin.executeAuthorized('web_search', {}, 'cancelled', {

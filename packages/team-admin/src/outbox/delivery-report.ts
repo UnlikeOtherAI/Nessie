@@ -1,6 +1,26 @@
-import type { Prisma } from '@prisma/client'
+import { Prisma } from '@prisma/client'
 import { normalizeOutboundAddress, statusNamesDeadAddress } from '@nessie/agent-mail'
 import { parseOutboxEmailAddresses, type ConnectedMailMessage } from '@nessie/schemas'
+
+import { addNewsletterSuppression, newsletterSkippedEmails, normalizeNewsletterEmail } from '../newsletter-suppression.js'
+
+/** A report belongs to the reviewed primary To, which may differ from the original draft.
+ * Older reports predate the shared suppression row. Include them without rewriting history. */
+export async function outboxBlockedEmails(tx: Prisma.TransactionClient, teamId: string, emails: readonly string[]) {
+  const normalized = [...new Set(emails.map(normalizeNewsletterEmail))]
+  const blocked = new Set((await newsletterSkippedEmails(tx, { emails: normalized, teamId, listId: null })).keys())
+  const remaining = normalized.filter(email => !blocked.has(email))
+  if (!remaining.length) return blocked
+  const rows = await tx.$queryRaw<{ email: string }[]>(Prisma.sql`
+    SELECT DISTINCT address AS email FROM (
+      SELECT lower(substring(coalesce(email_to, recipient_address) from '[^,;[:space:]]+')) AS address
+      FROM outbox_items
+      WHERE team_id = ${teamId}::uuid AND channel = 'email' AND delivery_report = 'failed_address'
+        AND status IN ('sent', 'sending')
+    ) AS bounced WHERE address IN (${Prisma.join(remaining)})`)
+  for (const row of rows) blocked.add(row.email)
+  return blocked
+}
 
 /** Mailbox sync keeps the report itself. Only its structured recipient outcome reaches the Outbox. */
 export const recordOutboxDeliveryReport = async (tx: Prisma.TransactionClient, input: {
@@ -17,12 +37,22 @@ export const recordOutboxDeliveryReport = async (tx: Prisma.TransactionClient, i
   } }, select: { clientRequestId: true } })
   if (!attempt) return
   const item = await tx.outboxItem.findUnique({ where: { sendKey: attempt.clientRequestId },
-    select: { id: true, teamId: true, channel: true, endpointId: true, emailSenderEndpointId: true,
-      recipientAddress: true, emailTo: true } })
+    select: { id: true, organizationId: true, teamId: true, channel: true, endpointId: true,
+      emailSenderEndpointId: true, recipientAddress: true, emailTo: true, emailCc: true, status: true } })
   if (!item || item.teamId !== input.teamId || item.channel !== 'email'
     || (item.emailSenderEndpointId ?? item.endpointId) !== input.endpointId) return
   const reviewed = parseOutboxEmailAddresses(item.emailTo ?? item.recipientAddress, 'to')
-  if (!reviewed.success || normalizeOutboundAddress(reviewed.data?.[0]) !== address) return
+  if (!reviewed.success || !['sending', 'sent'].includes(item.status)) return
+  const primary = normalizeOutboundAddress(reviewed.data?.[0]) === address
+  if (action === 'failed' && statusNamesDeadAddress(status)) {
+    // A copy can bounce independently of the primary. Never suppress a forwarded address.
+    const cc = parseOutboxEmailAddresses(item.emailCc ?? '', 'cc')
+    if (!primary && ![...(reviewed.data ?? []), ...(cc.success ? cc.data ?? [] : [])]
+      .some(recipient => normalizeOutboundAddress(recipient) === address)) return
+    await addNewsletterSuppression(tx, { organizationId: item.organizationId, teamId: item.teamId,
+      email: address, kind: 'bounced', listId: null })
+  }
+  if (!primary) return
   const earlier = ['delivery_unknown', 'delayed', 'relayed', 'expanded']
   if (action === 'failed') earlier.push('delivered')
   let outcome = action

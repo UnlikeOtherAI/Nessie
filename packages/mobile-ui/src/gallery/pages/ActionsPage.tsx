@@ -16,6 +16,7 @@ import { NessieDivider, NessieIcon, NessieText } from '../../theme/primitives'
 import { nessieTones } from '../../theme/theme'
 import { size, space } from '../../theme/tokens.generated'
 import { Flow, Specimen, noop } from '../furniture'
+import { BrandMarkSample, StageMarkSample } from './MarkSamples'
 
 const menu: NessieMenuItem[][] = [
   [
@@ -136,6 +137,12 @@ export function MarksPage() {
           <NessiePill text="Agent" outlined />
           <NessiePill text="Overdue" tone="danger" outlined />
         </Flow>
+      </Specimen>
+      <Specimen name="NessieBrandMark" note="A service's, network's or maker's own mark, drawn by name.">
+        <BrandMarkSample />
+      </Specimen>
+      <Specimen name="NessieStageMark" note="A stage's face or icon in its own colour, alone, in a pill and as people.">
+        <StageMarkSample />
       </Specimen>
       <Specimen name="NessieBadge · NessieDot" note="A count, or the fact that there is something.">
         <Flow>

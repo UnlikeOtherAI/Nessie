@@ -7,13 +7,12 @@
   "where": {
     "title": "Kde to najdete",
     "items": [
-      "Na iPhonu (náhled, iOS 17 nebo novější) začněte na kartě <strong>Kanály</strong> a otevřete konverzaci. Karty ke schválení a oprávnění se zobrazují v konverzaci, takže na ně odpovídáte tam. Konverzaci nemusíte otevírat v prohlížeči.",
-      "Na iPhonu jsou sekce konverzace, například <strong>Soubory</strong>, vidět přímo v konverzaci. Vyberte některou, aby se otevřela. Zpět se vrátíte klepnutím na tlačítko zpět nebo přejetím od levého okraje obrazovky.",
-      "Na iPhonu použijte nástroje u pole pro zprávu třeba k připojení souborů, zadání cíle nebo spuštění hloubkového výzkumu. Které nástroje se zobrazí, závisí na agentovi, vašem týmu a vašich oprávněních.",
+      "V aplikacích pro telefony začněte na kartě <strong>Kanály</strong> a otevřete konverzaci. Karty schválení a oprávnění se zobrazují přímo v ní, takže na ně odpovíte bez prohlížeče.",
+      "Nástroje u pole zprávy přiloží soubory, nastaví cíl nebo spustí hloubkový průzkum. Které se zobrazí, záleží na agentovi, vašem týmu a vašich oprávněních.",
       "V nabídce zprávy zkopírujte odkaz, který ji otevře ve správném týmu a konverzaci, nebo si ji označte jako nepřečtenou.",
       "Nahoře v nabídce <strong>Kanály</strong> otevřete <strong>Doručená pošta</strong> a uvidíte nepřečtené zprávy po projektech a v částech <strong>Soukromé</strong> a <strong>Sdílené</strong>. Klepnutím zprávu otevřete v konverzaci. Do počtu nepřečtených se počítají jen kanály, jejichž jste členem. Po každém připojení ke kanálu začíná počet od nuly.",
       "V nabídce <strong>Kanály</strong> zobrazuje každá sbalená sekce celkový počet nepřečtených položek, které obsahuje.",
-      "Na iPhonu otevřete <strong>Kanály</strong> a klepněte na plovoucí tlačítko <strong>+</strong> nad spodní lištou. Vyberte <strong>Zpráva</strong>, <strong>Projekt</strong>, <strong>Kanál</strong> nebo <strong>Agent</strong>. Možnost <strong>Úkol</strong> se zobrazí, pokud máte projekt, ve kterém můžete vytvářet úkoly.",
+      "V aplikacích pro telefony otevřete <strong>Kanály</strong> a klepněte na plovoucí <strong>+</strong> nad dolními kartami. Vyberte <strong>Zpráva</strong>, <strong>Projekt</strong>, <strong>Kanál</strong> nebo <strong>Agent</strong>. Možnost <strong>Úkol</strong> se zobrazí, pokud máte projekt, ve kterém můžete vytvářet úkoly.",
       "V mobilní aplikaci klepněte na <strong>Více</strong> na spodní navigační liště. Tlačítko plus se skryje, dokud nabídku nezavřete.",
       "<strong>Osobní asistent</strong> v levém menu je konverzace s vaším vlastním asistentem. Požádejte asistenta, aby někoho vyhledal v aktuálním seznamu členů týmu.",
       "Každý agent, se kterým mluvíte, má své konverzace pod svým jménem v menu. <strong>Nová konverzace</strong> založí další.",
@@ -21,7 +20,8 @@
       "Na stránce agenta klikněte na <strong>Otevřít konverzaci</strong>.",
       "V kanálu napište <strong>@</strong> a jméno agenta.",
       "Chcete-li agentovi zavolat, otevřete ve vybraném týmu jeho konverzaci a stiskněte tlačítko hovoru. Přepis lze uložit, jen pokud můžete do této konverzace přispívat.",
-      "V oblíbených najdete lidi, agenty a místnosti, ke kterým máte ve vybraném týmu přístup."
+      "V oblíbených najdete lidi, agenty a místnosti, ke kterým máte ve vybraném týmu přístup.",
+      "V seznamu kanálů otevřete nabídku vedle názvu projektu a přejděte do jeho nastavení."
     ]
   },
   "start": {
@@ -44,7 +44,7 @@
       "Pokud kanál vypadá prázdný, otevřete v něm <strong>Nepřečtené zprávy</strong> a najdete konverzace s nepřečtenými zprávami.",
       "Sdíleného agenta přidáte do kanálu v části <strong>Podrobnosti</strong> → <strong>Agenti</strong>. Soukromí agenti pracují jen v soukromé konverzaci svého vlastníka.",
       "Agenta oslovte přes <strong>@</strong>, když se ho chcete na něco zeptat. V kanálu s dalšími lidmi odpovídá ve vlákně odpovědí pod vaší zprávou, takže hlavní konverzace zůstane přehledná; v konverzaci jen s vámi odpovídá v hlavní konverzaci.",
-      "Zatímco agent pracuje na zprávě, nese tato zpráva reakci 👀.",
+      "Zatímco agent pracuje na zprávě, nese tato zpráva reakci 👀. Otevřete reakce u zprávy a procházejte nebo vyhledávejte emoji. Pokud chcete přidat emoji do rozepsané zprávy, klepněte na + a vyberte Emoji. V obou nabídkách můžete zvolit kategorii a odstín pleti.",
       "Bez zmínky posuzuje, zda zpráva vůbec potřebuje agenta, Jev, rozhodovací model Nessie. <strong>Podrobnosti</strong> → <strong>Odpovědi agentů</strong> nastavují tyto volby pro kanál: které reakce smějí agenti používat a které rozhodnutí vedou k navazující práci.",
       "Když vás agent zmíní přes <strong>@</strong> nebo zveřejní kartu, která vás jmenuje jako toho, kdo má odpovědět, dostanete položku ve svém zvonku a stejné oznámení na svá zařízení, jako když vás zmíní člověk. <strong>Nastavení › Oznámení › Zmínky</strong> zapíná nebo vypíná oznámení na zařízeních. Zastaví ho i ztlumení kanálu; položka ve zvonku zůstane."
     ]
@@ -143,9 +143,9 @@
       "Pod kartou agent napíše, když se na úkolu na něco zeptal, když práce stojí, dokud se na ni nepodívá člověk, a když práce skončí nebo se zastaví. Jednotlivé kroky zůstávají ve vlákně práce na úkolu.",
       "Chcete-li odpovědět, napište pod kartu jednu zprávu. Pokud je určená pro práci na úkolu, agent ji doslovně předá do vlákna práce na úkolu, kde si ji přečtou lidé, kteří toto vlákno mohou otevřít. Přílohy se nepřenášejí: soubory přidejte k úkolu.",
       "Potřebujete oprávnění upravovat nástěnku úkolu. Pokud jste poslali víc zpráv, agent vás může požádat, abyste odpověď zopakovali v jedné zprávě, nebo abyste ji napsali k úkolu. Pokud práce skončila nebo agent vaši odpověď předat nemůže, napište ji k úkolu.",
-      "Chcete-li, aby novinky k úkolu přestaly chodit do vaší konverzace, smažte jeho kartu ve webové aplikaci. Samotná práce pokračuje.",
+      "Chcete-li ve své konverzaci ukončit zprávy o tiketu, smažte jeho kartu. Samotná práce pokračuje.",
       "Když se úkol přesune do projektu, který nemůžete otevřít, jeho název se přestane zobrazovat. Napíše se jen konec práce, a to jako úkol, který se přesunul do jiného projektu.",
-      "Konverzace projektu má kartu <strong>Tikety</strong> s prací agenta na tomto projektu. Je ve webové aplikaci; aplikace pro telefon ji zatím nemají.",
+      "Konverzace projektu má kartu <strong>Tikety</strong> s prací agenta na tomto projektu.",
       "Po přesunu zpráv projektu dostane rozběhnutá práce se svou další novinkou novou kartu v nové konverzaci."
     ]
   },
@@ -176,7 +176,7 @@
     "title": "Změňte postup během práce",
     "steps": [
       "Pište do konverzace, zatímco agent ještě pracuje. Pole pro zprávu říká <strong>agent to přečte při svém dalším kroku</strong>.",
-      "Odešlete zprávu. Agent ji přijme před dalším krokem a upraví postup, aniž by začínal znovu.",
+      "Odešlete zprávu. Agent ji přijme před dalším krokem a upraví postup, aniž by začínal znovu. Odpověď zůstane na místě a další zprávy se objeví pod ní. Když ve vlákně odpovíte na starší zprávu, agent zohlední i ji.",
       "Chcete-li agentovi něco říct jen jemu, napište to místo toho do jeho postupu. Zpráva se <strong>uchová v jeho postupu</strong> a nezveřejní se v konverzaci; uvidíte, kde ji agent přečetl."
     ],
     "notes": [
@@ -209,7 +209,8 @@
       "Pokud jste ten, kdo musí schválit, ale danou konverzaci nevidíte, karta se zobrazí také ve vaší konverzaci s Osobním asistentem.",
       "U e-mailů z vašeho vlastního Gmailu uloží pravidlo volba <strong>Schválit a už se neptat</strong> nebo <strong>Před odesláním e-mailu se už neptat</strong> (<strong>pro dnešek</strong>, <strong>na 30 dní</strong> nebo <strong>do vypnutí</strong>). Pravidlo můžete zrušit v části <strong>Připojené účty</strong>. Nikdy se nepoužije na plán ani na automatizaci.",
       "Samostatný seznam schválení neexistuje. Vždy jsou v konverzaci, ze které vzešla.",
-      "Na kartu ke schválení nebo oprávnění odpovídejte ovládacími prvky přímo na ní, na iPhonu stejně jako na webu. Pokud vás karta žádá o přihlášení k poskytovateli, udělejte to z karty."
+      "Na kartu schválení nebo oprávnění odpovíte ovládacími prvky přímo na kartě. Pokud vás karta žádá o přihlášení k poskytovateli, udělejte to z karty.",
+      "Stránku nebo seznam úkolů můžete z karty pro schválení publikace otevřít i po rozhodnutí."
     ],
     "figureAlt": "Karta od Agent Designeru navrhující obchodního agenta s volbami Přijmout, Upravit a Odmítnout",
     "figureCaption": "Karta je otázka i odpověď na jednom místě."
@@ -250,7 +251,7 @@
   "sendFiles": {
     "title": "Posílejte a otevírejte soubory v chatu",
     "steps": [
-      "V poli zprávy zvolte <strong>Připojit soubory</strong> nebo soubory přetáhněte do konverzace. Napište, co s nimi má agent udělat, a zprávu odešlete. Před odesláním soubor odeberete volbou <strong>Odebrat</strong> vedle něj.",
+      "V poli zprávy zvolte <strong>Připojit soubory</strong> nebo soubory přetáhněte do konverzace. Napište, co s nimi má agent udělat, a zprávu odešlete. Před odesláním soubor odeberete volbou <strong>Odebrat</strong> vedle něj. V aplikacích pro telefony připojí volba <strong>Nahrát hlasovou zprávu</strong> v poli zprávy nahrávku, kterou si ostatní v konverzaci přehrají.",
       "Chcete-li otevřít soubor, který vám někdo poslal, vyberte jeho název ve zprávě. Pomocí <strong>Stáhnout</strong> si ponecháte kopii nebo zvolte <strong>Uložit do Dokumentů</strong> a vyberte složku, do které můžete zapisovat. Náhled zavřete a vraťte se ke zprávě.",
       "Pokud Nessie nemohla potvrdit doručení, zvolte u původního pokusu <strong>Zkusit odeslání této zprávy znovu</strong>. Ověří se stejné odeslání a přílohy zůstanou pohromadě."
     ]
@@ -309,6 +310,7 @@
     "title": "Dobré vědět",
     "items": [
       "Vaše konverzace s Osobním asistentem nebo s vestavěným agentem je soukromá, jen vaše, a agent v ní pracuje s vašimi oprávněními.",
+      "Když si agent přizve specialistu, Nessie si pamatuje, kdo práci zadal. Které úkoly a odpovědi si můžete přečíst, záleží na vašich aktuálních oprávněních v tomto týmu.",
       "Agenti odpovídají v délce, jakou by měl kolega. Požádejte o více podrobností a dostanete je.",
       "Pokud konverzaci nelze zahájit, vaše zpráva zůstane v poli a důvod se zobrazí nad ní, takže nic z toho, co jste napsali, se neztratí.",
       "Jakmile máte konverzaci s agentem, jeho úvodní stránka v pravém dolním rohu zobrazuje <strong>Začínat poslední konverzací</strong>. Je-li to zapnuto, výběr agenta v nabídce otevře vaši nejnovější konverzaci místo úvodní stránky. Chcete-li se vrátit na úvodní stránku, vyberte agenta znovu zevnitř konverzace, kde to můžete vypnout.",
@@ -321,7 +323,7 @@
     "title": "Hlasové hovory s agentem",
     "intro": "Spusťte živý hlasový hovor s agentem přímo z hlavičky konverzace. Zvuk proudí přímo mezi vaším zařízením a Fish Audio, OpenAI nebo Googlem, zatímco textový přepis se průběžně ukládá do konverzace.",
     "steps": [
-      "Otevřete konverzaci s agentem, kterému chcete zavolat, a stiskněte tlačítko hovoru v hlavičce.",
+      "Otevřete konverzaci s agentem, kterému chcete zavolat, a stiskněte tlačítko hovoru v hlavičce. V aplikacích pro telefony po vyzvání povolte přístup k mikrofonu.",
       "O agentovi → Model → Další možnosti → Hlas — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Během hovoru použijte Zpět do chatu pro zobrazení schválení, karet nebo odpovědí v hlavní konverzaci bez ukončení hovoru."
     ],
@@ -329,7 +331,8 @@
       "Hrubý zvuk z mikrofonu a reproduktoru jde přímo k Fish Audio, OpenAI nebo Googlu a Nessie jej nikdy neukládá ani nepřenáší jako zvuk.",
       "Části přepisu se zapisují do konverzace v číslovaných dávkách a řídí se oprávněními ke stažení a dobou uchování dané konverzace.",
       "Pokud spojení spadne před potvrzením poslední dávky, Nessie uloží přijatý text a označí záznam hovoru i stažený přepis jako částečný.",
-      "Hovor trvá, dokud jsou kredity na jeho zaplacení. Když během hovoru dojdou, asi minutu před koncem uslyšíte tři krátká pípnutí, agent se rozloučí a záznam hovoru uvede, že došly kredity."
+      "Hovor trvá, dokud jsou kredity na jeho zaplacení. Když během hovoru dojdou, asi minutu před koncem uslyšíte tři krátká pípnutí, agent se rozloučí a záznam hovoru uvede, že došly kredity.",
+      "Aplikace pro iPhone, iPad a Android volají stejným hlasem jako web: Fish Audio, OpenAI nebo Google, podle nastavení agenta."
     ]
   }
 }

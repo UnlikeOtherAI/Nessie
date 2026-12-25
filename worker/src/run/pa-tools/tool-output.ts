@@ -1,5 +1,5 @@
 import { boardColumnDisplayName, buildChannelMessagePath } from '@nessie/schemas'
-import { qualifiedChannelLabel, type ChannelReferenceSource } from '../channel-reference.js'
+import { channelOwningProject, qualifiedChannelLabel, type ChannelReferenceSource } from '../channel-reference.js'
 
 import { formatBoardTypeLines } from './ticket-hierarchy-lines.js'
 
@@ -24,7 +24,9 @@ export type ChannelScopeSource = ChannelReferenceSource & {
 }
 
 export const formatChannelScope = (channel: ChannelScopeSource): string => {
-  const projectName = channel.project?.channelRoot ? 'Standalone channels' : channel.project?.name ?? 'No project'
+  const projectName = channel.project?.channelRoot
+    ? 'Standalone channels'
+    : channelOwningProject(channel)?.name ?? (channel.type === 'dm' ? 'Direct messages' : 'No project')
   const teamName = channel.team?.name ?? 'Unknown team'
   return `${projectName} / ${teamName}`
 }

@@ -1,6 +1,6 @@
 import type { PolicyAction, PolicyResourceType } from '@nessie/schemas'
 import { useIsSuperAdmin } from '../facades/auth/hooks'
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pill } from '../components/primitives/Pill'
 import { Dialog } from '../components/shared/Dialog'
@@ -32,7 +32,7 @@ const bindingPhrase = (rule: PolicyRule, rolePhrase: Record<string, string>, nob
   return roles.length === 0 ? nobody : roles.join(', ')
 }
 
-export const PolicyPage = () => {
+export const useAccessRules = () => {
   const { t } = useTranslation('operations')
   const isSuperAdmin = useIsSuperAdmin()
   const [createOpen, setCreateOpen] = useState(false)
@@ -46,8 +46,8 @@ export const PolicyPage = () => {
   const createRule = useCreatePolicyRule()
   const deleteRule = useDeletePolicyRule()
 
-  const handleCreate = (e: FormEvent) => {
-    e.preventDefault()
+  const create = () => {
+    if (!isSuperAdmin || createRule.isPending) return
     createRule.mutate({
       resourceType: newResourceType,
       action: newAction,
@@ -73,6 +73,42 @@ export const PolicyPage = () => {
     ROLES.map((role) => [role, t(`policy.rolePhrase.${role === '*' ? 'all' : role}`)]),
   )
 
+  const changeResource = (resource: PolicyResourceType) => {
+    setNewResourceType(resource)
+    if (!policyActionsFor(resource).includes(newAction)) setNewAction('view')
+  }
+  const detail = (rule: PolicyRule) => t('policy.ruleApplies', {
+    roles: bindingPhrase(rule, rolePhrases, t('policy.nobody')),
+    scope: rule.scope === 'organization' ? t('policy.wholeOrganisation')
+      : t('policy.scopeNamed', { scope: rule.scope, id: rule.scopeId.slice(0, 8) }),
+    priority: rule.priority,
+  })
+  const rule = pendingDeleteRule
+  const deletion = rule ? t('policy.ruleDeleteBody', {
+    resource: resourceLabels[rule.resourceType] ?? rule.resourceType,
+    action: actionLabels[rule.action] ?? rule.action,
+    roles: bindingPhrase(rule, rolePhrases, t('policy.nobody')),
+  }) + (rule.defaultRule === 'restored' ? ' ' + t('policy.protectedDeleteBody') : '') : undefined
+  const remove = () => {
+    if (!isSuperAdmin || !rule || rule.defaultRule === 'protected' || deleteRule.isPending) return
+    deleteRule.mutate(rule.id, { onSuccess: () => setPendingDeleteId(null) })
+  }
+  const scopeHint = isNativeFinanceRule(newResourceType)
+    ? t(newResourceType === 'finance_cash' ? 'policy.financeCashReceiptScope'
+      : newResourceType === 'finance_cash_recovery' ? 'policy.financeCashRecoveryScope' : 'policy.financeNativeScope')
+    : newResourceType === 'finance_draft' ? t('policy.financeDraftScope')
+      : newResourceType === 'finance_books' ? t('policy.financeBooksScope') : undefined
+  return { t, isSuperAdmin, rows, createOpen, setCreateOpen, createRule, create, createErrors,
+    deleteRule, pendingDeleteRule, setPendingDeleteId, deleteErrors, remove, deletion, detail,
+    resourceLabels, actionLabels, roleLabels, availableActions, newResourceType, changeResource,
+    newAction, setNewAction, newEffect, setNewEffect, newRole, setNewRole, scopeHint, roles: ROLES }
+}
+
+export const PolicyPage = () => {
+  const { t, isSuperAdmin, rows, createOpen, setCreateOpen, createRule, create, createErrors,
+    deleteRule, pendingDeleteRule, setPendingDeleteId, deleteErrors, remove, deletion, detail,
+    resourceLabels, actionLabels, roleLabels, availableActions, newResourceType, changeResource,
+    newAction, setNewAction, newEffect, setNewEffect, newRole, setNewRole, scopeHint } = useAccessRules()
   return (
     <section className="flex h-full min-h-0 flex-col">
       {/* The header is always rendered: a refusal is a state of this screen,
@@ -119,12 +155,7 @@ export const PolicyPage = () => {
                           ? <span>{resourceLabels[rule.resourceType]} · {actionLabels[rule.action]}</span>
                           : <code>{rule.resourceType}.{rule.action}</code>}
                         <span className="mt-0.5 block text-xs text-[color:var(--tx3)]">
-                          {t('policy.ruleApplies', {
-                            roles: bindingPhrase(rule, rolePhrases, t('policy.nobody')),
-                            scope: rule.scope === 'organization' ? t('policy.wholeOrganisation')
-                              : t('policy.scopeNamed', { scope: rule.scope, id: rule.scopeId.slice(0, 8) }),
-                            priority: rule.priority,
-                          })}
+                          {detail(rule)}
                         </span>
                       </> },
                       { key: 'effect', header: t('policy.effect'), render: (rule) => <span className="flex flex-wrap gap-2">
@@ -148,20 +179,12 @@ export const PolicyPage = () => {
             </QueryState>
           </Section>
         <Dialog dismissDisabled={createRule.isPending} onClose={() => setCreateOpen(false)} open={createOpen} title={t('policy.createTitle')}>
-              <form className="grid gap-3" onSubmit={handleCreate}>
-                {isNativeFinanceRule(newResourceType) ? <p className="text-sm text-[color:var(--tx2)]">
-                  {t(newResourceType === 'finance_cash' ? 'policy.financeCashReceiptScope'
-                    : newResourceType === 'finance_cash_recovery' ? 'policy.financeCashRecoveryScope'
-                      : 'policy.financeNativeScope')}</p> : null}
-                {newResourceType === 'finance_draft' || newResourceType === 'finance_books' ? <p className="text-sm text-[color:var(--tx2)]">
-                  {t(newResourceType === 'finance_books' ? 'policy.financeBooksScope' : 'policy.financeDraftScope')}</p> : null}
+              <form className="grid gap-3" onSubmit={event => { event.preventDefault(); create() }}>
+                {scopeHint ? <p className="text-sm text-[color:var(--tx2)]">{scopeHint}</p> : null}
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <FormField error={createErrors.fieldErrors.resourceType} label={t('policy.resourceType')} required>
-                    <Select onChange={(e) => {
-                      const resource = e.target.value as PolicyResourceType
-                      setNewResourceType(resource)
-                      if (!policyActionsFor(resource).includes(newAction)) setNewAction('view')
-                    }} value={newResourceType}>
+                    <Select onChange={(e) => changeResource(e.target.value as PolicyResourceType)}
+                      value={newResourceType}>
                       {POLICY_RESOURCE_TYPES.map((t) => (
                         <option key={t} value={t}>
                           {resourceLabels[t]}
@@ -210,25 +233,12 @@ export const PolicyPage = () => {
 
 
         <ConfirmDialog
-          body={
-            pendingDeleteRule
-              ? t('policy.ruleDeleteBody', {
-                resource: resourceLabels[pendingDeleteRule.resourceType] ?? pendingDeleteRule.resourceType,
-                action: actionLabels[pendingDeleteRule.action] ?? pendingDeleteRule.action,
-                roles: bindingPhrase(pendingDeleteRule, rolePhrases, t('policy.nobody')),
-              })
-                + (pendingDeleteRule.defaultRule === 'restored'
-                  ? ` ${t('policy.protectedDeleteBody')}`
-                  : '')
-              : undefined
-          }
+          body={deletion}
           confirmLabel={t('policy.deleteRule')}
           destructive
           onCancel={() => setPendingDeleteId(null)}
-          onConfirm={() => {
-            if (pendingDeleteId) deleteRule.mutate(pendingDeleteId, { onSuccess: () => setPendingDeleteId(null) })
-          }}
-          open={pendingDeleteId !== null}
+          onConfirm={remove}
+          open={pendingDeleteRule !== null}
           pending={deleteRule.isPending}
           title={t('rootPages.deleteAccessRuleTitle')}
         />

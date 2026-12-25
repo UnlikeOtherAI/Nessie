@@ -41,7 +41,6 @@
   "start": {
     "title": "Sāciet ar tīmekļa vietnes tērzēšanu",
     "steps": [
-      "Atveriet <strong>Klienti</strong> un nospiediet <strong>Izmēģiniet Klientus bez maksas uz mēnesi</strong>.",
       "Ievietojiet savas atbildes vienā mapē sadaļā <strong>Dokumenti</strong>.",
       "Pievienojiet <channels>tīmekļa vietnes tērzēšanu</channels>, izvēlieties aģentu un šo mapi un ielīmējiet vienu koda rindu savā vietnē.",
       "Sāciet ar <strong>Melnraksti apstiprināšanai</strong> un lasiet, ko aģents raksta. Pārslēdzieties uz <strong>Atbild automātiski</strong>, kad tam uzticaties."

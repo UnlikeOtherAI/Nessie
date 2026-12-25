@@ -51,7 +51,7 @@
   "teamFinance": {
     "title": "Werken met de financiën van het team",
     "text": [
-      "Selecteer je team en open <strong>Financiën</strong> in de hoofdnavigatie. Elk team heeft eigen gegevens. Je toegang binnen dat team bepaalt wat je kunt zien en wijzigen.",
+      "Selecteer je team en open <strong>Financiën</strong> in de hoofdnavigatie. Elk team heeft eigen gegevens. Je toegang binnen dat team bepaalt wat je kunt zien en wijzigen. Open Financiën op je telefoon via de tabbladbalk of via Klanten. Kies Overzicht om van bedrijf te wisselen.",
       "Open Toegang in de financiële instellingen. Een bevoegde teambeheerder kan een lid leestoegang tot het kasboek of de rol van boekhouder geven.",
       "Open de filters naast de titel van de lijst om te zoeken of de resultaten te beperken. Het getal op het pictogram geeft het aantal actieve filters aan.",
       "Tik of klik op het datumveld om de kalender te openen. Kies een dag voor een specifieke datum of een maand als het veld om een maand vraagt.",
@@ -84,6 +84,7 @@
     "title": "Rekeningen controleren en transacties corrigeren",
     "steps": [
       "Open <strong>Financiën</strong> › <strong>Rekeningen</strong> en kies <strong>Rekening toevoegen</strong>. Vul de naam, valuta, openingsdatum en het beginsaldo in. Gebruik voor nieuwe boekingen een actieve rekening.",
+      "Open op je telefoon de filters om de periode te wijzigen of de zoekopdracht te wissen. Open de lijst met bedrijven in het financiële overzicht om van bedrijf te wisselen.",
       "Open een rekening om de transacties te bekijken. Stel <strong>Tot en met</strong> in om het saldo op die boekingsdatum te zien. Kies <strong>Rekening beheren</strong> om de rekening te hernoemen, te archiveren of weer te activeren. Beëindig de resterende schema's voordat je archiveert. De rekening behoudt haar geschiedenis en saldo.",
       "Open vanuit de rekening of via <strong>Transacties</strong> de boeking die je wilt corrigeren. Verwijder eerst een eventuele koppeling met een bankafschrift en controleer bij een overboeking beide rekeningen. Kies <strong>Transactie storneren</strong> of <strong>Overboeking storneren</strong> en vul de datum en reden in. Bij het storneren van een overboeking worden beide boekingen gecompenseerd. Komt de transactie uit een bon, open dan de bon om die te corrigeren.",
       "Beoordeel aanvragen van gekoppelde programma’s onder <strong>Kasboekgoedkeuringen</strong>.",
@@ -102,7 +103,7 @@
     "title": "Een uitgavenbon opslaan en boeken",
     "steps": [
       "Filter bonnen op status. Pas bij Transacties een datumbereik toe om de lijst bij te werken.",
-      "Open onder Financiën Mijn loon en onkosten. Voeg een bon toe, geef aan wie heeft betaald en stuur deze naar de boekhouding. Hier ziet u de status. De boekhouder kan een te controleren bon accepteren of met een reden terugsturen. Open Loonstroken en bevestig uw identiteit om een uitgegeven loonstrook te downloaden. Bij Bonnen ziet u hoeveel bonnen van medewerkers nog moeten worden gecontroleerd. Nadat u een bon hebt geaccepteerd, kunt u deze in het kasboek openen. Nadat je een teruggestuurde bon opnieuw hebt ingediend, kunnen jij en de boekhouder bij de bon <strong>Eerdere inzendingen</strong> openen om de eerdere gegevens en de reden van terugsturen te bekijken. Het oorspronkelijke bestand blijft bijgevoegd.",
+      "Open onder Financiën Mijn loon en onkosten. Voeg een bon toe, geef aan wie heeft betaald en stuur deze naar de boekhouding. Hier ziet u de status. De boekhouder kan een te controleren bon accepteren of met een reden terugsturen. Open Loonstroken en bevestig uw identiteit om een uitgegeven loonstrook te downloaden. Bij Bonnen ziet u hoeveel bonnen van medewerkers nog moeten worden gecontroleerd. Nadat u een bon hebt geaccepteerd, kunt u deze in het kasboek openen. Nadat je een teruggestuurde bon opnieuw hebt ingediend, kunnen jij en de boekhouder bij de bon <strong>Eerdere inzendingen</strong> openen om de eerdere gegevens en de reden van terugsturen te bekijken. Het oorspronkelijke bestand blijft bijgevoegd. Weet je op iOS of Android niet zeker of een bon is verzonden? Controleer dan de status voordat je de bon opnieuw verstuurt.",
       "Open <strong>Financiën</strong> › <strong>Bonnen</strong>. Voeg indien nodig de leverancier toe, kies daarna <strong>Bon toevoegen</strong> en voeg het origineel als XML, PDF, JPEG of PNG toe, tot 10 MiB. Vul het bedrag en de valuta in zoals die op de bon staan. Je kunt ook een suggestie vragen wanneer je de bon toevoegt. U kunt de bon ook met uw telefoon fotograferen. Controleer vóór het opslaan in het voorbeeld of de datum en het totaalbedrag leesbaar zijn. Laat de naam van de winkel, de datum, de valuta, het totaalbedrag en de vermelde btw uitlezen. Controleer de gegevens en vul ontbrekende waarden in voordat u opslaat.",
       "Open de opgeslagen bon en kies <strong>Uitgave boeken</strong>. Selecteer een actieve rekening in de valuta van de bon en vul de werkelijke betaaldatum in. Je kunt het origineel downloaden via de bon.",
       "Om een geboekte bon te corrigeren, verwijder je eerst de koppeling met een bankafschriftregel bij de transactie. Open de bon, kies <strong>Bon ongeldig maken</strong> en geef een reden en correctiedatum op. Het origineel en de correctie blijven staan in de <strong>Bongeschiedenis</strong>.",
@@ -214,7 +215,7 @@
       "Open in Financiën de uitgegeven creditnota. Wijs het beschikbare tegoed toe aan een factuur of registreer een terugbetaling die al is gedaan."
     ],
     "after": [
-      "Kies in <strong>Admin › Finance settings › Business entities</strong> bij elk bedrijf <strong>Invoice settings</strong> (of wissel van bedrijf binnen <strong>Issuer and numbering</strong>). Elke bedrijfsentiteit in het team bewaart eigen adressen, wettelijke vermeldingen, 2026-regels voor alle 27 EU-landen en het Verenigd Koninkrijk, PNG- of JPEG-logo, sjabloon, accentkleur, bankgegevens, nummerreeksen, concepten en uitgegeven facturen. Kies <strong>Download sample PDF</strong> bij <strong>Appearance &amp; logo</strong> om de opmaak vóór het opslaan te controleren.",
+      "Kies in <strong>Admin › Finance settings › Business entities</strong> bij elk bedrijf <strong>Invoice settings</strong> (of wissel van bedrijf binnen <strong>Issuer and numbering</strong>). Elke bedrijfsentiteit in het team bewaart eigen adressen, wettelijke vermeldingen, 2026-regels voor alle 27 EU-landen en het Verenigd Koninkrijk, PNG- of JPEG-logo, sjabloon, accentkleur, bankgegevens, nummerreeksen, concepten en uitgegeven facturen. Kies <strong>Download sample PDF</strong> bij <strong>Appearance &amp; logo</strong> om de opmaak vóór het opslaan te controleren. Een gekoppeld programma kan ook concepten lezen, opslaan en verwijderen in elk van deze bedrijven als het het bedrijf opgeeft.",
       "Om het vaste PDF-bestand uit de genummerde voorbereiding per e-mail te versturen, kies je <strong>PDF per e-mail versturen</strong> op de uitgiftedatum van het document (UTC). Selecteer een met het team gedeelde Mail-postbus en controleer de opgeslagen ontvanger, het PDF-bestand en het bericht. Kies <strong>E-mail controleren</strong> en daarna <strong>E-mail verzenden</strong>. Als het resultaat onduidelijk is, kies je <strong>Verzendstatus controleren</strong>. Acceptatie door de mailserver legt het bewijs van verzending vast. Keer terug naar de voorbereiding om de uitgifte te bevestigen."
     ]
   },
@@ -246,9 +247,10 @@
   "where": {
     "title": "Waar je het vindt",
     "items": [
-      "Open op de computer <strong>Clients</strong> om het <strong>Dashboard</strong> te bekijken. Tik op de iPhone op <strong>Clients</strong> in de tabbladbalk of onder <strong>More</strong> en kies een pagina uit het menu. Is een antwoord op Android nog niet bevestigd, open dan het gesprek opnieuw en controleer de bezorging voordat je het weer verstuurt.",
-      "Op Android vernieuwt Nessie automatisch je sessie. Als je de optie ziet om het opnieuw te proberen, tik je erop om de pagina opnieuw te laden. Als je geen bevestiging krijgt dat de vergadering is aangemaakt, kijk dan in je agenda voordat je de uitnodigingen opnieuw verstuurt.",
-      "Open <strong>Calendars</strong> direct boven <strong>Outbox</strong>. De sectie is standaard ingeklapt en onthoudt je keuze op dit apparaat. Op Android staat de naam van de gekozen agenda of het gekozen account boven de knop om alle agenda’s te tonen.",
+      "Open op de computer <strong>Clients</strong> om het <strong>Dashboard</strong> te bekijken. Tik in de telefoonapps op <strong>Clients</strong> in de tabbalk of onder <strong>More</strong> en kies dan een pagina in het menu.",
+      "Als je geen bevestiging krijgt dat de vergadering is aangemaakt, kijk dan in je agenda voordat je de uitnodigingen opnieuw verstuurt.",
+      "Open <strong>Calendars</strong> direct boven <strong>Outbox</strong>. De sectie is standaard ingeklapt en onthoudt je keuze op dit apparaat. Een gedeelde agenda toont de deelnemers.",
+      "Tik in de telefoonapps op de drie puntjes naast een mailbox in het klantenmenu om de instellingen ervan te openen. Onder de agenda staat een lijst die uitlegt wat elke kleur betekent.",
       "Het menu Clients heeft <strong>Inbox</strong> met <strong>Alle</strong>, <strong>Mijn</strong> en <strong>Niet toegewezen</strong>, daarna één rij per kanaal onder <strong>Accounts</strong> en één per fase onder <strong>Levensfase</strong>. Je persoonlijke kanalen zijn gemarkeerd met <strong>Alleen jij</strong>, en de + naast <strong>Inbox</strong> opent <strong>Kanaal toevoegen</strong>.",
       "<strong>Taken</strong>, bovenaan het menu, toont de vervolgacties die je team moet doen.",
       "Instellingen voor het hele team staan onder <strong>Admin</strong> › <strong>Clients</strong>: <strong>Kanalen</strong>, <strong>Opgeslagen antwoorden</strong> en <strong>Talen & vertaling</strong>."
@@ -259,13 +261,12 @@
     "text": [
       "Kies in de levenscyclus van het Postvak UIT ‘Nog niet verzonden’ om berichten te zien die op beoordeling wachten, gepland zijn of naar de agent zijn teruggestuurd.",
       "Open in Klanten de levenscyclus in Postvak UIT of Postvak IN. Alleen fasen met berichten zijn zichtbaar. Na de eerste bevestigde verzending blijft het bericht als koud contact in Postvak UIT. Een antwoord van de klant verplaatst het hele gesprek naar Postvak IN. Daar kun je een vervolgbericht voorbereiden en het in de huidige fase in Postvak UIT controleren.",
-      "Onder een concept of verzonden bericht vind je de versiegeschiedenis. Als de agent het bericht heeft herschreven, zie je hier ook de laatste notitie met de gevraagde wijzigingen. Teambeheerders bewerken de fasen en instructies via Beheer › Klanten › Klantgegevens › Verkoopcyclus. Jev gebruikt die instructies om relaties in te delen."
+      "Onder een concept of verzonden bericht vind je de versiegeschiedenis. Als de agent het bericht heeft herschreven, zie je hier ook de laatste notitie met de gevraagde wijzigingen. Teambeheerders bewerken de fasen en instructies via Beheer › Klanten › Klantgegevens › Verkoopcyclus. Jev gebruikt die instructies om relaties in te delen. Wil je zelf een fase corrigeren, open dan de klantgegevens vanuit het gesprek en kies een andere onder Verkoopcyclus."
     ]
   },
   "before": {
     "title": "Voordat je begint",
     "items": [
-      "De eerste keer dat je Clients opent, biedt het <strong>Probeer Clients een maand gratis</strong> aan. Er wordt niets in rekening gebracht totdat je een abonnement kiest.",
       "Gesprekken komen binnen zodra een kanaal is gekoppeld. Iedereen in het team kan er een koppelen, voor zichzelf of voor het team; zie <channels>Klantkanalen</channels>."
     ]
   },
@@ -288,7 +289,8 @@
     ],
     "after": [
       "Een bericht dat geen antwoord nodig heeft, zoals een bedankje, kun je via het menu markeren als <strong>Geen antwoord nodig</strong>, zodat het gesprek niet langer als wachtend telt.",
-      "Een eerste bericht dat uit de <strong>Outbox</strong> is verstuurd, wacht onder <strong>Outbox</strong> › <strong>Verzonden</strong>; zodra de klant antwoordt, verschijnt het gesprek in de <strong>Inbox</strong>."
+      "Een eerste bericht dat uit de <strong>Outbox</strong> is verstuurd, wacht onder <strong>Outbox</strong> › <strong>Verzonden</strong>; zodra de klant antwoordt, verschijnt het gesprek in de <strong>Inbox</strong>.",
+      "Als je het gesprek beheert en een bijlage niet laadt, kun je het opnieuw proberen via het berichtmenu."
     ],
     "figure": {
       "alt": "Een Facebook-gesprek in de Clients-inbox na Overnemen, met Automatisch antwoorden hervatten boven de berichten en het antwoordvak eronder.",
@@ -346,14 +348,14 @@
     "title": "Een e-mail schrijven",
     "text": [
       "Gebruik <strong>Invoegen</strong> in <strong>Clients</strong> › <strong>Nieuwe e-mail</strong>, een e-mailconcept in de <strong>Outbox</strong>, een e-mail die je opent met <strong>Met AI concipiëren</strong>, of wanneer je in <strong>Postvak IN</strong> opstelt vanuit een gekoppelde mailbox.",
-      "Open de zoekfilters in Mail op Android om te zoeken op afzender, ontvanger, onderwerp of datum. Je kunt het hele onderwerp inclusief spaties invoeren.",
+      "Open in de telefoonapps de zoekfilters in Mail om berichten te vinden op afzender, ontvanger, onderwerp of datum. Je kunt het hele onderwerp inclusief spaties invoeren.",
       "Veeg over een e-mail in de lijst om die als gelezen of ongelezen te markeren, te archiveren of meer acties te bekijken.",
-      "Op Android kun je gesprekken op meerdere pagina’s selecteren en er in één keer een actie op uitvoeren. Als je geen toegang meer hebt tot een postvak, open je de instellingen ervan vanuit Mail. Als de actie maar deels lukt, probeer je het opnieuw voor de gesprekken die geselecteerd blijven.",
-      "Selecteer op Android tekst in een opgemaakte e-mail en tik op een opmaakknop. Tik op een bijlage voor een voorbeeld van een pdf, een afbeelding of de tekst van een Office-document. Op een tablet met een breed scherm opent het bericht naast de lijst.",
+      "In de telefoonapps kun je meerdere threads selecteren en één actie voor allemaal kiezen. Als je geen toegang meer hebt tot een postvak, open je de instellingen ervan vanuit Mail. Als de actie maar deels lukt, probeer je het opnieuw voor de gesprekken die geselecteerd blijven. Mail controleert de bron voordat een concept opnieuw opent. Tik op Opnieuw proberen als dit mislukt.",
+      "Tik op een bijlage voor een voorbeeld van een pdf, een afbeelding of de tekst van een Office-document. Op een tablet met een breed scherm opent het bericht naast de lijst.",
       "Open Meer in een e-mailgesprek om een link in een kanaal te delen, een agent iets te vragen of een projectticket te maken. Je kunt ook een geschikte bijlage naar Financiën sturen. Controleer wie kan zien wat je uit je privépostvak kopieert."
     ],
     "steps": [
-      "Schrijf het bericht. De werkbalk voegt vet, cursief, koppen, lijsten, citaten en links toe.",
+      "Schrijf het bericht. De werkbalk voegt vet, cursief, koppen, lijsten, citaten en links toe. Tik in de telefoonapps op <strong>Platte tekst</strong> om de e-mail zonder opmaak te versturen, precies zoals je hem hebt getypt.",
       "Kies voor een afbeelding <strong>Invoegen</strong> › <strong>Afbeelding</strong> en dan <strong>Deze computer</strong> of <strong>Documenten</strong>. Selecteer de ingevoegde afbeelding om <strong>Link toevoegen</strong> of <strong>Afbeelding beschrijven</strong> te gebruiken.",
       "Kies voor een video <strong>Invoegen</strong> › <strong>Video</strong> en dan <strong>Link plakken</strong> of <strong>Documenten</strong>. Als Nessie geen stilstaand beeld kan ophalen, kies je een afbeelding. De ontvanger drukt op de afspeelknop op de afbeelding om de video te openen.",
       "Kies voor een document <strong>Invoegen</strong> › <strong>Document</strong> en selecteer het in <strong>Documenten</strong>. De e-mail toont een kaart die de ontvanger kan openen.",
@@ -364,7 +366,12 @@
       "Een eigenaar of beheerder van de organisatie stelt de voettekst in via <strong>Admin</strong> › <strong>E-mailadressen</strong> › <strong>E-mailhandtekeningen</strong>. Begin met een ontwerp of gebruik <strong>Ontwerp wijzigen</strong>, en kies dan een indeling, logo, accentkleur, scheidingslijn, gekoppelde banner en kleine lettertjes. Selecteer een afbeelding in de handtekeninggegevens om <strong>Link toevoegen</strong> of <strong>Afbeelding beschrijven</strong> te gebruiken. Zet <strong>Gebruiken op elk e-mailadres</strong> aan om die de standaard van het bedrijf te maken. Elk adres kan een eigen keuze maken onder <strong>Bedrijfshandtekening gebruiken</strong>.",
       "Gebruik waar mogelijk afbeeldingen van minder dan 100 KB voor je handtekening. De uploadlimiet is 500 KB per afbeelding.",
       "Vul je eigen handtekeninggegevens in bij <strong>Jouw instellingen</strong> › <strong>Profiel</strong>.",
-      "Organisatiebeheerders kunnen handtekeningen toevoegen voor iedereen en teambeheerders voor hun eigen team. Kies je handtekening voor dit team in je profiel of tijdens het schrijven van een e-mail."
+      "Organisatiebeheerders kunnen handtekeningen toevoegen voor iedereen en teambeheerders voor hun eigen team. Kies je handtekening voor dit team in je profiel of tijdens het schrijven van een e-mail.",
+      "Is de bezorging niet bevestigd, controleer dan de verzonden berichten bij je e-mailprovider voordat je nog een bericht schrijft.",
+      "Kun je een concept niet veilig bewerken of is de wijziging niet bevestigd? Controleer het concept in Gmail voordat je een nieuwe e-mail begint.",
+      "Kies Bewerken bij de e-mail die de agent voorstelt. Controleer de ontvangers en de handtekening voordat je de e-mail verstuurt.",
+      "Tik op een link of telefoonnummer in de e-mail of de geciteerde tekst om deze te openen.",
+      "Kies de actie naast de juiste bijlage en controleer de bestandsnaam voordat je een factuur naar Financiën stuurt."
     ]
   },
   "translate": {

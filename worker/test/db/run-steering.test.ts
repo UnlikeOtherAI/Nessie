@@ -286,6 +286,29 @@ runDatabaseTest('T3: a message whose sources the room may not read is not taken;
   assert.equal((await runsIn(h.prisma, room)).at(-1)?.triggerMessageId, steerId)
 })
 
+runDatabaseTest('two same-chat messages during the last inference change one answer in place', async t => {
+  const h = await useHarness()
+  const room = await h.seedRoom(t)
+  const started = await h.startRun(room, 'Spočítej září.')
+  const updates = ['Přidej říjen.', 'v eurech pls']
+  h.script([{ text: 'September only.' }, { text: 'September and October in euros.' }], async (_, index) => {
+    if (index === 0) for (const content of updates) await h.sendWhileWorking(room, { content })
+  })
+  await h.executeRunJob(h.pipeline.deps, started.payload, { attempt: 1, maxAttempts: 3 })
+  await h.deliver(started.runId)
+  assert.equal(h.requests.length, 2)
+  for (const steer of updates) assert.equal(occurrences(h.requests[1]!, steer), 1)
+  assert.equal((await runsIn(h.prisma, room)).length, 1)
+  assert.equal((await waiting(h.prisma, room)).length, 0)
+  const messages = await answers(h.prisma, room)
+  assert.deepEqual(messages.map(m => m.content), ['September and October in euros.'])
+  const deltas = h.sse.filter(frame => frame.event === 'stream.delta')
+  assert.ok(deltas.length)
+  const stamp = (messages[0]!.metadata as { replyStartedAt: string }).replyStartedAt
+  assert.ok(stamp)
+  assert.ok(deltas.every(frame => frame.data.replyStartedAt === stamp))
+})
+
 runDatabaseTest('harness teardown', async () => {
   if (!harness) return
   await harness.close()

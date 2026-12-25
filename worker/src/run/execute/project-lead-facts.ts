@@ -1,0 +1,45 @@
+import type { PrismaClient } from '@prisma/client'
+import {
+  isProjectLeadAgent, PROJECT_KICKOFF_SKILL_SLUG, projectLeadAgentSelect, projectOwesKickoff, readStalledTickets,
+} from '@nessie/team-admin'
+
+import type { RunContext } from './types.js'
+
+const KICKOFF_FACT = 'This project is new and has no project-brief.md. When the person is starting or planning it, '
+  + 'offer the grill-me interview once: a few cards of questions that end in a project brief, a decision log and, if '
+  + 'they want it, an architecture in Project Docs. Read the grill-me skill first. Never offer it again after they '
+  + 'declined, never interrupt other work with it, and carry on when it is already under way.'
+
+const stalledFact = (count: number) => `Nessie checked this project’s tickets In progress: ${count === 1
+  ? '1 is not moving' : `${count} are not moving`}. When this turn is about the project’s work or its state, call `
+  + 'ticket_list with needsAttention: true, read those tickets, decide which are really stuck, and resolve what you '
+  + 'can or name who has to act. Otherwise leave it out of your reply.'
+
+/**
+ * What an agent that leads projects is told on a person's own turn in one of
+ * the project's rooms: that the project still owes its interview, and that work
+ * under way has stalled. Both are structural facts; whether this turn is the
+ * moment to act on either is the agent's judgement
+ * (docs/standards/project-kickoff.md, docs/standards/ticket-stalls.md).
+ */
+export const projectLeadFacts = async (
+  prisma: PrismaClient,
+  context: RunContext,
+  turn: { confined: boolean; holds: (toolId: string) => boolean; liveRequester: boolean },
+): Promise<string | null> => {
+  const { organizationId, owningTeamId, projectId, systemChannelType, teamId } = context.channel
+  if (!turn.liveRequester || turn.confined || !projectId || systemChannelType) return null
+  const agent = await prisma.agent.findUnique({ where: { id: context.agent.id }, select: projectLeadAgentSelect })
+  if (!agent || !isProjectLeadAgent(agent)) return null
+
+  const [skill, stalls] = await Promise.all([
+    turn.holds('card_post')
+      ? prisma.platformSkill.findUnique({ where: { slug: PROJECT_KICKOFF_SKILL_SLUG }, select: { id: true } }) : null,
+    turn.holds('ticket_list') ? readStalledTickets(prisma, { organizationId, projectId }) : [],
+  ])
+  const owesKickoff = Boolean(skill && context.admittedSkillIds?.includes(skill.id))
+    && await projectOwesKickoff(prisma, { organizationId, projectId, teamId: owningTeamId ?? teamId })
+  // A ticket a run opened is read under that run's own rule, so it is counted only by the tool.
+  const stalled = stalls.filter((stall) => stall.runId === null).length
+  return [owesKickoff ? KICKOFF_FACT : null, stalled > 0 ? stalledFact(stalled) : null].filter(Boolean).join('\n') || null
+}

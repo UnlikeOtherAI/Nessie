@@ -1,16 +1,40 @@
 package works.nessie.chat
 
+import android.icu.text.CompactDecimalFormat
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import org.json.JSONObject
 import works.nessie.ui.*
 
 @Composable
 internal fun DevTicket(session: PageSession, id: String) {
     val actions = rememberActions()
+    val context = LocalContext.current
+    LaunchedEffect(session.route.owner, id) {
+        DevSnapshots.prefetch(context, session, this, "$DEV_API/placement/${segment(id)}")
+    }
     val read = devRead(session, "$DEV_API/work/${segment(id)}", actions) { 10_000L }
     val key = read.value?.text("key").orEmpty()
-    DevScreen(session, key.takeIf { it.isNotBlank() && it != id } ?: session.dev("ticket.title"), actions) {
+    // Only its live verification is read and shown here: the ticket is worked on from its board.
+    val checks = rememberActions()
+    val store = remember(session, id) {
+        TicketStore(session, checks, projectId = "", openedBoardId = null, taskId = id, canWrite = false)
+            .also { it.onOpenRoute = session::open }
+    }
+    // A ticket that moves on may have been merged or deployed, so its checks are read again.
+    val stage = read.value?.text("stage")
+    LaunchedEffect(store, checks.version, stage) { if (stage != null) store.readVerification() }
+    DevScreen(
+        session, key.takeIf { it.isNotBlank() && it != id } ?: session.dev("ticket.title"), actions,
+        onRefresh = {
+            checks.refresh()
+            actions.refresh()
+        },
+    ) {
         DevReadResult(session, read, actions, "ticket.loadError") { ticket ->
+            TicketLiveVerification(store)
             NessieCard {
                 NessieCardHeader(ticket.text("title"), status = session.devWord("workStage", ticket.text("stage")))
                 CardText(devDetails(ticket.obj("project").text("name"), ticket.obj("board").text("name")))
@@ -18,15 +42,13 @@ internal fun DevTicket(session: PageSession, id: String) {
                 val agent = ticket.obj("agent").text("name")
                 if (agent.isNotEmpty()) NessieText(session.dev("ticket.workedBy", "name" to agent))
                 val pr = ticket.obj("pullRequest")
-                if (pr.text("url").startsWith("https://")) {
-                    val prStatus = if (pr.text("state") == "open") {
-                        session.devWord("pull.checks", pr.text("checks")).ifBlank { session.dev("pull.open") }
-                    } else session.devWord("pull", pr.text("state"))
-                    CardLink(session, devDetails(session.dev("ticket.pullRequest", "number" to pr.optInt("number")), prStatus),
-                        pr.text("url"))
-                }
+                if (pr.text("url").startsWith("https://")) CardLink(session, devDetails(
+                    session.dev("ticket.pullRequest", "number" to pr.optInt("number")), devPullState(session, pr),
+                ), pr.text("url"))
                 CardLink(session, session.dev("ticket.openTicket"), ticket.text("ticketPath"))
                 CardLink(session, session.dev("ticket.openConversation"), ticket.text("threadPath"))
+                CardLink(session, session.dev("workflows.v2.ticket"),
+                    "/admin/automations/workflows/designer?schema=2&view=ticket&ticket=${segment(id)}")
             }
             val sessions = ticket.rows("sessions")
             sessions.filter { !it.isNull("waiting") }.forEach { item ->
@@ -51,32 +73,141 @@ internal fun DevTicket(session: PageSession, id: String) {
                         "${devTicketPath(id)}/sessions/${segment(item.id)}"
                     } else item.text("watchPath")
                     DevSessionRow(session, item, target)
+                    DevSessionActions(session, item, actions)
                 }
             }
+            val builds = ticket.optJSONObject("builds")
+            if (builds != null && (builds.rows("jobs").isNotEmpty() || !builds.isNull("coverage"))) {
+                NessieCard {
+                    NessieCardHeader(session.dev("machines.columns.builds"))
+                    val coverage = builds.optJSONObject("coverage")
+                    if (coverage != null) {
+                        NessieText(session.devWord("build.revision", coverage.text("status")),
+                            role = NessieTextRole.Caption)
+                        val head = coverage.text("head")
+                        NessieText(devDetails(session.dev("build.revision.current"),
+                            head.ifEmpty { session.dev("sessionState.unknown") }.take(12)),
+                            role = NessieTextRole.Caption)
+                    }
+                    builds.rows("jobs").forEach { job ->
+                        NessieListRow(job.text("name").ifEmpty { session.dev("machines.columns.builds") },
+                            subtitle = job.text("project"),
+                            meta = devDetails(session.devWord("build.phase", job.text("phase")),
+                                session.devWord("build.sign", job.text("sign"))))
+                    }
+                }
+            }
+            ticket.optJSONObject("usage")?.let { DevTicketUsage(session, it) }
             DevPlacement(session, id)
             NessieCard {
                 NessieCardHeader(session.dev("ticket.events.title"))
                 val events = ticket.rows("events")
                 if (events.isEmpty()) NessieText(session.dev("ticket.events.none"))
                 events.forEach { event ->
-                    NessieListRow(devDetails(session.devWord("ticket.events.kind", event.text("kind")),
-                        event.text("detail")), subtitle = session.copy.date(event.text("at")))
+                    val line = if (event.text("kind").startsWith("repository_feedback")) {
+                        val status = event.text("repositoryFeedbackStatus").ifEmpty {
+                            when (event.text("kind")) {
+                                "repository_feedback_sent" -> "sent"
+                                "repository_feedback_unverified" -> "unverified"
+                                else -> "observed"
+                            }
+                        }
+                        devDetails(event.text("detail"), session.dev("triggers.repository.feedback.$status"))
+                    } else listOfNotNull(
+                        session.devWord("ticket.events.kind", event.text("kind")).ifBlank { null },
+                        event.text("detail").ifBlank { null }).joinToString(": ")
+                    NessieListRow(line, subtitle = session.copy.date(event.text("at")))
+                    val trigger = event.text("repositoryTriggerId")
+                    if (trigger.isNotEmpty()) {
+                        PageButton(session.dev("triggers.facts.recentDeliveries")) {
+                            session.open("/admin/automations/triggers/${segment(trigger)}")
+                        }
+                    }
                 }
             }
         }
     }
 }
 
+/** What the ticket's T3 Code sessions used, by role, model and effort. A count nobody reported says so. */
+@Composable
+private fun DevTicketUsage(session: PageSession, usage: JSONObject) {
+    fun amount(row: JSONObject, name: String): String {
+        if (row.isNull(name)) return session.dev("ticket.usage.notReported")
+        val compact = CompactDecimalFormat.getInstance(session.copy.locale, CompactDecimalFormat.CompactStyle.SHORT)
+            .apply { maximumFractionDigits = 1 }.format(row.optLong(name))
+        return if (row.optInt("incompleteRuns") > 0) session.dev("ticket.usage.atLeast", "amount" to compact) else compact
+    }
+    fun count(row: JSONObject, name: String, key: String) = row.optInt(name).takeIf { it > 0 }
+        ?.let { session.dev("ticket.usage.$key", "amount" to it) }.orEmpty()
+    NessieCard {
+        NessieCardHeader(session.dev("ticket.usage.title"))
+        NessieText(session.dev("ticket.usage.description"))
+        val rows = usage.rows("rows")
+        if (rows.isEmpty()) NessieText(session.dev("ticket.usage.none"))
+        rows.forEach { row ->
+            val names = row.optJSONArray("models")
+            val models = (0 until (names?.length() ?: 0)).joinToString(", ") { names!!.optString(it) }
+            NessieListRow(
+                devDetails(models.ifBlank { session.dev("ticket.usage.unknownModel") }, row.text("effort")),
+                subtitle = devDetails(session.devWord("sessionRole", row.text("role")), count(row, "runs", "runs"),
+                    count(row, "failedRuns", "failed"), count(row, "restarts", "restarts")) + "\n" +
+                    devDetails(session.dev("ticket.usage.line.input", "amount" to amount(row, "inputTokens")),
+                        session.dev("ticket.usage.line.cached", "amount" to amount(row, "cacheReadTokens")),
+                        session.dev("ticket.usage.line.output", "amount" to amount(row, "outputTokens"))),
+                titleLines = 3, subtitleLines = 6)
+        }
+        val missing = usage.optInt("missingRuns")
+        if (missing > 0) NessieText(session.dev("ticket.usage.missing", "amount" to missing))
+    }
+}
+
+internal fun PageSession.devSessionStatus(item: JSONObject): String =
+    devWord("sessionWaiting", item.obj("waiting").text("kind"))
+        .ifBlank { devWord("sessionState", item.text("state")) }
+
 @Composable
 internal fun DevSessionRow(session: PageSession, item: JSONObject, target: String) {
-    val waiting = item.obj("waiting").text("kind")
+    val lineage = item.optJSONObject("lineage")
     NessieListRow(item.text("title"), subtitle = devDetails(
         session.devWord("sessionRole", item.text("role")), session.devWord("sessionSource", item.text("source")),
+        item.obj("organize").obj("group").text("name"), accountsAgo(session, item.text("updatedAt")),
         item.obj("machine").text("label"), item.text("model"),
-    ), meta = if (waiting.isEmpty()) session.devWord("sessionState", item.text("state"))
-        else session.devWord("sessionWaiting", waiting),
+    ), subtitleLines = 3, meta = session.devSessionStatus(item),
         accessory = if (target.isBlank()) null else NessieRowAccessory.Chevron,
         onClick = if (target.isBlank()) null else ({ session.open(target) }))
+    lineage?.let { row -> session.writerLineage(row).forEach { NessieText(it, role = NessieTextRole.Caption) } }
+    // A wait this app cannot answer says where it is answered.
+    if (item.optJSONObject("waiting")?.optBoolean("answerableHere") == false) {
+        NessieText(session.devWord("sessionAnswerIn", item.text("source")), role = NessieTextRole.Caption)
+    }
+}
+
+/** Opening the thread in T3 Code and moving it on its shelves, under the row they are about. */
+@Composable
+private fun DevSessionActions(session: PageSession, item: JSONObject, actions: PageActions) {
+    val link = item.text("openUrl").takeIf { it.startsWith("https://") }.orEmpty()
+    CardLink(session, session.dev("ticket.openInT3"), link)
+    if (item.text("source") == "t3" && item.obj("organize").optBoolean("canOrganize") && !item.isNull("machine")) {
+        DevOrganizeMenu(
+            session, DevOrganizeSubject.session(item), actions, ticketScope = true, moved = actions::refresh)
+    }
+}
+
+private fun devPullState(session: PageSession, pull: JSONObject) = if (pull.text("state") == "open") {
+    session.devWord("pull.checks", pull.text("checks")).ifBlank { session.dev("pull.open") }
+} else session.devWord("pull", pull.text("state"))
+
+/** A ticket's pull request, and the branch of the writer that holds the ticket now. */
+@Composable
+internal fun DevPullLink(session: PageSession, ticket: JSONObject) {
+    val writer = ticket.rows("sessions").map { it.obj("lineage") }.firstOrNull { it.optBoolean("active") }
+    if (writer != null && writer.text("branch").isNotEmpty()) {
+        NessieText(session.writerLineage(writer).first(), role = NessieTextRole.Caption)
+    }
+    val pull = ticket.obj("pullRequest")
+    if (pull.text("url").startsWith("https://")) CardLink(
+        session, devDetails("#${pull.optInt("number")}", devPullState(session, pull)), pull.text("url"))
 }
 
 @Composable

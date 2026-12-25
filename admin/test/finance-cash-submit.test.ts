@@ -1,10 +1,33 @@
 import { uncertainCashOperations } from '../src/facades/finance-cash/uncertain-operations'
 import assert from 'node:assert/strict'
+import { installDeviceWindow } from './support/device-window'
 import { test, type TestContext } from 'node:test'
 import type { ApiClient } from '@nessie/client-core'
-import type { FinanceCashCommand } from '@nessie/schemas/finance-cash'
+import { cashReceiptLineForm, changeCashReceiptLine } from '../src/facades/finance-cash/receipt-line-model'
+import type {
+  FinanceCashCommand, FinanceCashReceiptDetail, FinanceCashReceiptLineInput,
+} from '@nessie/schemas/finance-cash'
 import { submitCash } from '../src/facades/finance-cash/api'
 import { activateTeamContent, retireTeamContent } from '../src/lib/team-content-context'
+
+test('versioned receipts preserve VAT-inclusive unit prices on standard-rate lines', () => {
+  const item: FinanceCashReceiptLineInput = {
+    description: 'Stationery', quantity: '1', unitPrice: '10.05', treatment: 'standard', rate: '20',
+  }
+  const fields = (line: FinanceCashReceiptLineInput, version: FinanceCashReceiptDetail['contractVersion']) =>
+    cashReceiptLineForm(line, key => key, 'Save', version).fields
+  assert.equal(fields(item, undefined).some(field => field.id === 'priceBasis'), false)
+  for (const version of [2, 3] as const) {
+    const choice = fields(item, version).find(field => field.id === 'priceBasis')
+    assert.equal(choice?.value, 'exclusive')
+    assert.deepEqual(choice?.options.map(option => option.id), ['exclusive', 'inclusive'])
+    const included = changeCashReceiptLine(item, 'priceBasis', 'inclusive')
+    assert.equal(fields(included, version).find(field => field.id === 'priceBasis')?.value, 'inclusive')
+    const exempt = changeCashReceiptLine(included, 'treatment', 'exempt')
+    assert.equal(exempt.priceBasis, undefined)
+    assert.equal(fields(exempt, version).some(field => field.id === 'priceBasis'), false)
+  }
+})
 
 const confirm: FinanceCashCommand = { action: 'postScheduled', scheduleId: '8d4130bc-d699-4cd2-942d-8d65791f3e7d',
   expectedDate: '2026-11-27', expectedRevision: 3 }
@@ -12,14 +35,14 @@ const confirm: FinanceCashCommand = { action: 'postScheduled', scheduleId: '8d41
 const admittedDevice = (t: TestContext) => {
   activateTeamContent({ apiOrigin: '', userId: 'synthetic', organizationId: 'org', teamId: crypto.randomUUID() })
   const values = new Map<string, string>()
-  Object.assign(globalThis, { window: { localStorage: {
+  installDeviceWindow(t, { localStorage: {
     get length() { return values.size },
     key: (index: number) => [...values.keys()][index] ?? null,
     getItem: (key: string) => values.get(key) ?? null,
     setItem: (key: string, value: string) => { values.set(key, value) },
     removeItem: (key: string) => { values.delete(key) },
-  } } })
-  t.after(() => { Reflect.deleteProperty(globalThis, 'window'); retireTeamContent() })
+  } })
+  t.after(retireTeamContent)
   return values
 }
 

@@ -71,7 +71,6 @@ type SidebarNavProps = {
   visibleSidebarProjects: SidebarProject[];
   visibleStarredEntries: VisibleStarredEntry[];
   standaloneChannels: ChannelRecord[];
-  threadsUnreadCount: number;
   unreadMessageCount: number;
 };
 
@@ -129,7 +128,7 @@ export const SidebarNav = (props: SidebarNavProps) => {
     toggleProjectsCollapsed,
     toggleStarredCollapsed,
   ]);
-  const { collapsedProjectIds, controller } = useChannelsMenuExpansion({
+  const { collapsedProjectIds, controller, threadsUnreadCount } = useChannelsMenuExpansion({
     groups,
     pathname,
     revealedChannel,
@@ -141,6 +140,7 @@ export const SidebarNav = (props: SidebarNavProps) => {
   const { data: lockedChannels } = useLockedChannelDoors();
   const model = buildChannelsMenuModel({
     ...shown,
+    threadsUnreadCount,
     lockedChannels,
     markReadAction: (scope, count) => ({
       disabled: bulkRead.isPending || count === 0,

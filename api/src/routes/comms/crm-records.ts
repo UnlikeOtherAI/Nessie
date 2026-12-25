@@ -16,6 +16,7 @@ import type { RouteDeps } from '../types.js'
 import { requireMailMutationRequest } from '../connected-mail-route-context.js'
 import { registerCrmProfileRoutes } from './crm-profiles.js'
 import { deepCrmConnectionFor, sendCustomerProviderError } from './customer-read.js'
+import { publishContactsTeamHint } from '../../realtime/publish-invalidation.js'
 
 const ListParams = z.object({ kind: CrmRecordKindSchema }).strict()
 const ListQuery = z.object({
@@ -84,7 +85,11 @@ export const registerCommsCrmRecordRoutes = (app: FastifyInstance, deps: RouteDe
       const params = parseInput(CrmScopeParamsSchema, request.params, reply, 'params')
       const body = parseInput(CrmBulkUpsertSchema, request.body, reply)
       if (!actor || !params || !body) return reply
-      return answer(reply, async () => CrmBulkUpsertResultSchema.parse(await service.bulkUpsert(actor, params, body)))
+      return answer(reply, async () => {
+        const res = CrmBulkUpsertResultSchema.parse(await service.bulkUpsert(actor, params, body))
+        publishContactsTeamHint(deps.realtimeHub, actor)
+        return res
+      })
     })
   app.get(`${scopedBase}/records/bulk-upsert/:taskId`, async (request, reply) => {
     const actor = actorFor(request, reply)
@@ -107,16 +112,24 @@ export const registerCommsCrmRecordRoutes = (app: FastifyInstance, deps: RouteDe
     const params = parseInput(CrmScopeParamsSchema, request.params, reply, 'params')
     const body = parseInput(CrmRecordWriteSchema, request.body, reply)
     if (!actor || !params || !body) return reply
-    return answer(reply, async () => CrmMutationResultSchema.parse(await service.write(actor, params,
-      { ...body, operation: 'create' })))
+    return answer(reply, async () => {
+      const res = CrmMutationResultSchema.parse(await service.write(actor, params,
+        { ...body, operation: 'create' }))
+      publishContactsTeamHint(deps.realtimeHub, actor)
+      return res
+    })
   })
   app.patch(`${scopedBase}/records/:recordId`, async (request, reply) => {
     const actor = actorFor(request, reply, true)
     const params = parseInput(CrmRecordParamsSchema, request.params, reply, 'params')
     const body = parseInput(CrmRecordWriteSchema, request.body, reply)
     if (!actor || !params || !body) return reply
-    return answer(reply, async () => CrmMutationResultSchema.parse(await service.write(actor, params,
-      { ...body, operation: 'update', recordId: params.recordId })))
+    return answer(reply, async () => {
+      const res = CrmMutationResultSchema.parse(await service.write(actor, params,
+        { ...body, operation: 'update', recordId: params.recordId }))
+      publishContactsTeamHint(deps.realtimeHub, actor)
+      return res
+    })
   })
   for (const operation of ['delete', 'restore'] as const) {
     app.post(`${scopedBase}/records/:recordId/${operation}`, async (request, reply) => {
@@ -124,8 +137,12 @@ export const registerCommsCrmRecordRoutes = (app: FastifyInstance, deps: RouteDe
       const params = parseInput(CrmRecordParamsSchema, request.params, reply, 'params')
       const body = parseInput(CrmRecordLifecycleSchema, request.body, reply)
       if (!actor || !params || !body) return reply
-      return answer(reply, async () => CrmMutationResultSchema.parse(await service.write(actor, params,
-        { ...body, operation, recordId: params.recordId })))
+      return answer(reply, async () => {
+        const res = CrmMutationResultSchema.parse(await service.write(actor, params,
+          { ...body, operation, recordId: params.recordId }))
+        publishContactsTeamHint(deps.realtimeHub, actor)
+        return res
+      })
     })
   }
   app.post(`${scopedBase}/fields`, async (request, reply) => {
@@ -133,8 +150,12 @@ export const registerCommsCrmRecordRoutes = (app: FastifyInstance, deps: RouteDe
     const params = parseInput(CrmScopeParamsSchema, request.params, reply, 'params')
     const body = parseInput(CrmFieldWriteSchema, request.body, reply)
     if (!actor || !params || !body) return reply
-    return answer(reply, async () => CrmMutationResultSchema.parse(await service.write(actor, params,
-      { ...body, operation: 'define' })))
+    return answer(reply, async () => {
+      const res = CrmMutationResultSchema.parse(await service.write(actor, params,
+        { ...body, operation: 'define' }))
+      publishContactsTeamHint(deps.realtimeHub, actor)
+      return res
+    })
   })
   app.put(`${scopedBase}/fields/:fieldKey`, async (request, reply) => {
     const actor = actorFor(request, reply, true)
@@ -143,16 +164,24 @@ export const registerCommsCrmRecordRoutes = (app: FastifyInstance, deps: RouteDe
     if (!actor || !params || !body) return reply
     if (body.field.key !== params.fieldKey) return sendApiError(reply, 400, 'CRM_FIELD_IMMUTABLE',
       'CRM_FIELD_IMMUTABLE')
-    return answer(reply, async () => CrmMutationResultSchema.parse(await service.write(actor, params,
-      { ...body, operation: 'edit' })))
+    return answer(reply, async () => {
+      const res = CrmMutationResultSchema.parse(await service.write(actor, params,
+        { ...body, operation: 'edit' }))
+      publishContactsTeamHint(deps.realtimeHub, actor)
+      return res
+    })
   })
   app.post(`${scopedBase}/fields/:fieldKey/archive`, async (request, reply) => {
     const actor = actorFor(request, reply, true)
     const params = parseInput(FieldParams, request.params, reply, 'params')
     const body = parseInput(CrmFieldArchiveSchema, request.body, reply)
     if (!actor || !params || !body) return reply
-    return answer(reply, async () => CrmMutationResultSchema.parse(await service.write(actor, params,
-      { ...body, operation: 'archive', fieldKey: params.fieldKey })))
+    return answer(reply, async () => {
+      const res = CrmMutationResultSchema.parse(await service.write(actor, params,
+        { ...body, operation: 'archive', fieldKey: params.fieldKey }))
+      publishContactsTeamHint(deps.realtimeHub, actor)
+      return res
+    })
   })
   app.post(`${scopedBase}/continue`, async (request, reply) => {
     const actor = actorFor(request, reply, true)

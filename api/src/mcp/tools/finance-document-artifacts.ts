@@ -12,7 +12,7 @@ const freezePdf = pdf.omit({ artifactId: true }).extend({ locale: FinanceInvoice
 export const financeDocumentPdfPrepareTool = (): McpToolDefinition => financeTool({
   name: 'nessie_finance_document_pdf_prepare', title: 'Freeze a numbered invoice or credit PDF', effect: 'write',
   description: 'Create or recover the frozen PDF for this numbered document and locale. '
-    + 'This neither sends nor issues the document. Verify the same artifact through nessie_finance_document_pdf_get.',
+    + 'This neither sends nor issues the document. Verify the same artifact through nessie_finance_document_get (`mode` pdf).',
   recovery: 'The PDF may be frozen. With current access, read the preparation or retry the same document and locale.',
   inputSchema: freezePdf.shape, scopes: ['finance_read', 'finance_write', 'clients_read'],
   run: (session, input) => {
@@ -54,11 +54,3 @@ export const readFrozenDocumentPdf = (
     return { ...original.receipt, mime: 'application/pdf', base64: Buffer.concat(chunks, length).toString('base64') }
   })
 }
-
-export const financeDocumentArtifactTool = (): McpToolDefinition => financeTool({
-  name: 'nessie_finance_document_pdf_get', title: 'Read a frozen invoice or credit PDF', effect: 'read',
-  description: 'Return the exact frozen PDF and its SHA-256 by document and artifact ID. Obtain the artifact ID from '
-    + 'the preparation. Requires Read Finance and Read Clients, and current access to every retained source.',
-  inputSchema: pdf.shape, scopes: ['finance_read', 'clients_read'],
-  run: (session, input) => readFrozenDocumentPdf(session, input),
-})

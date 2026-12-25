@@ -106,13 +106,20 @@ export const TEAM_STRUCTURE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'the new project as [Name](/projects/<projectId>): the last path segment '
       + 'of that link is the projectId channel_create and team_create take. It '
       + 'names the team the project is in as "Name" (teamId=<teamId>), the '
-      + 'teamId channel_create takes with it.',
+      + 'teamId channel_create takes with it. A new project has no plan yet: when '
+      + 'you can read the grill-me skill, offer once to plan it with the person as '
+      + 'that skill describes.',
     parameters: {
       type: 'object',
       properties: {
         name: {
           type: 'string',
           description: 'The project name, e.g. "Marketing".',
+        },
+        abbreviation: {
+          type: 'string',
+          description: 'Optional: what its ticket keys start with, MKT in MKT-12. 2 to 10 letters A to Z and digits, '
+            + 'starting with a letter, unique in the team. Omitted, one is made from the name.',
         },
         teamId: {
           type: 'string',

@@ -1,5 +1,17 @@
 import SwiftUI
 
+/// A "/" just typed at the start or after a space asks for a saved reply, as on the web.
+func inboxSlashTyped(_ old: String, _ new: String) -> Bool {
+  new == old + "/" && (old.last?.isWhitespace ?? true)
+}
+
+/// The reply in place of the "/" that asked for it, or after what is already written.
+func inboxWithSavedReply(_ text: String, _ reply: String) -> String {
+  if text == "/" { return reply }
+  if text.hasSuffix("/"), text.dropLast().last?.isWhitespace == true { return String(text.dropLast()) + reply }
+  return text.isEmpty ? reply : text + " " + reply
+}
+
 struct ClientsInboxSavedReplies: View {
   let api: ChatAPI
   let team: String
@@ -36,14 +48,22 @@ struct ClientsInboxSavedReplies: View {
             TextField(inboxText("saved.search"), text: $query)
             if hits.isEmpty { Text(inboxText("saved.picker.empty")) }
             ForEach(hits, id: \.id) { hit in
-              Button(hit["title"].text) { Task { await select(hit) } }
+              Button { Task { await select(hit) } } label: {
+                VStack(alignment: .leading) {
+                  Text(hit["title"].text)
+                  if !hit["summary"].text.isEmpty { Text(hit["summary"].text).font(.caption).lineLimit(1) }
+                }
+              }
             }
             if !cursor.isEmpty { Button(inboxText("saved.more")) { Task { await search(more: true) } } }
             if !bodyText.isEmpty && spaces.first(where: { $0.id == space })?["canWrite"].yes == true {
               Button(inboxText("saved.picker.saveDraft")) { content = bodyText; writing = true }
             }
           }
-        } else if !busy { Text(inboxText("saved.noSpaces")) }
+        } else if !busy {
+          Text(inboxText("saved.noSpaces"))
+          Button(inboxText("saved.manage")) { dismiss(); navigate("/comms/saved-replies") }
+        }
         if !error.isEmpty { Text(error).foregroundStyle(.red) }
       }
       .navigationTitle(inboxText("composer.savedReplies"))
@@ -62,7 +82,7 @@ struct ClientsInboxSavedReplies: View {
           } while !next.isEmpty && !Task.isCancelled
           spaces = all
           space = all.first?.id ?? ""
-        } catch { self.error = error.localizedDescription }
+        } catch { self.error = inboxText("saved.picker.unavailable") }
       }
       .task(id: [space, query]) {
         if !space.isEmpty {
@@ -85,7 +105,7 @@ struct ClientsInboxSavedReplies: View {
       hits = (more ? hits : []) + rows
       cursor = result["meta"]["nextCursor"].text
       error = ""
-    } catch { if !Task.isCancelled { self.error = error.localizedDescription } }
+    } catch { if !Task.isCancelled { self.error = inboxText("saved.picker.unavailable") } }
   }
   @MainActor private func select(_ hit: ChatValue) async {
     guard !busy else { return }
@@ -99,7 +119,7 @@ struct ClientsInboxSavedReplies: View {
       }
       insert(page["publishedVersion"]["body"].text)
       dismiss()
-    } catch { self.error = error.localizedDescription }
+    } catch { self.error = inboxText("saved.picker.unavailable") }
   }
   @MainActor private func save() async {
     guard !busy else { return }
@@ -110,6 +130,6 @@ struct ClientsInboxSavedReplies: View {
         ["title": title, "body": content, "labels": [label]])
       dismiss()
       navigate(inboxPath("/knowledge-base/spaces/" + inboxSegment(space), ["pageId": page.id]))
-    } catch { self.error = error.localizedDescription }
+    } catch { self.error = inboxText("saved.picker.unavailable") }
   }
 }

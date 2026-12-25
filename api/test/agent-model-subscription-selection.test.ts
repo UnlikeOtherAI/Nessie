@@ -9,6 +9,7 @@ import {
   AGENT_MODEL_SELECTION_ERROR_CODES,
   AgentModelSelectionError,
   assertAgentModelSelection,
+  listSubscriptionModelOptions,
 } from '@nessie/team-admin'
 import { createInMemorySubscriptionSecretStore, requireSubscriptionAdapter,
   recordSubscriptionModelRestriction } from '@nessie/model-subscriptions'
@@ -137,14 +138,20 @@ const cleanup = async (prisma: PrismaClient, value: Seed) => {
   await prisma.organization.deleteMany({ where: { id: value.organizationId } })
 }
 
-const discoveryFixture = async (prisma: PrismaClient, subscriptionId: string, t: { after: (fn: () => void) => void }) => {
+const discoveryFixture = async (
+  prisma: PrismaClient, subscriptionId: string, t: { after: (fn: () => void) => void },
+) => {
   const store = createInMemorySubscriptionSecretStore()
   const name = `model-fixture-${randomUUID()}`
   await store.write({ name, bundle: { accessToken: 'test-only-key' } })
-  await prisma.modelSubscriptionCredential.create({ data: { subscriptionId, vaultSecretName: name, vaultReference: name } })
+  await prisma.modelSubscriptionCredential.create({
+    data: { subscriptionId, vaultSecretName: name, vaultReference: name },
+  })
   const adapter = requireSubscriptionAdapter('kimi')
   const original = adapter.discoverModels
-  adapter.discoverModels = async () => [{ model: 'kimi-for-coding', displayName: 'kimi-for-coding', availability: 'listed' }]
+  adapter.discoverModels = async () => [
+    { model: 'kimi-for-coding', displayName: 'kimi-for-coding', availability: 'listed' },
+  ]
   t.after(() => { adapter.discoverModels = original })
   return store
 }
@@ -282,4 +289,33 @@ runDatabaseTest('live model selection shares account discovery and rejects only 
     'active')
   await assert.rejects(assertAgentModelSelection(prisma, { ...input, actingUserId: randomUUID() }),
     AgentModelSelectionError)
+})
+
+runDatabaseTest('picker keeps account order across batches when one plan is unavailable', async t => {
+  const prisma = new PrismaClient()
+  const value = await seed(prisma)
+  t.after(async () => {
+    await cleanup(prisma, value)
+    await prisma.$disconnect()
+  })
+  const subscriptionSecrets = await discoveryFixture(prisma, value.kimiSubscriptionId, t)
+  const expected = [[value.kimiSubscriptionId, 'kimi']]
+  for (let i = 1; i <= 5; i++) {
+    const accountLabel = 'account-' + i
+    const account = await prisma.modelSubscription.create({ data: {
+      accountLabel, organizationId: value.organizationId, userId: value.userId, provider: 'kimi',
+      providerAccountId: randomUUID(), createdAt: new Date(Date.now() + i * 1000),
+    } })
+    const name = 'picker-' + randomUUID()
+    await subscriptionSecrets.write({ name, bundle: { accessToken: randomUUID() } })
+    await prisma.modelSubscriptionCredential.create({
+      data: { subscriptionId: account.id, vaultSecretName: name, vaultReference: name },
+    })
+    expected.push([account.id, accountLabel])
+  }
+  // The GLM plan has no discovery fixture. It must not hide the working plans.
+  const input = { organizationId: value.organizationId, userId: value.userId, subscriptionSecrets }
+  const options = await listSubscriptionModelOptions(prisma, input)
+  assert.deepEqual(options.map(row => [row.modelSubscriptionId, row.accountLabel]), expected)
+  assert.deepEqual(await listSubscriptionModelOptions(prisma, { ...input, cachedOnly: true }), options)
 })

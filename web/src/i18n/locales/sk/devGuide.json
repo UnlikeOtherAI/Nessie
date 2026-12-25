@@ -8,9 +8,9 @@
     "items": [
       "V časti Vývoj otvorte Prácu a vyberte Pracovné postupy. Začnite šablónou alebo prázdnym plátnom. Ťuknutím upravte krok. Uložte koncept a publikujte verziu. Plán tiketu upravíte v jeho závislostiach.",
       "Otvorte <strong>Dev</strong> v hlavnom bočnom paneli pod položkou <strong>Projekty</strong>. Otvorí sa na stránke <strong>Práca</strong>.",
-      "Ponuka sekcie Dev má tri stránky, <strong>Práca</strong>, <strong>Stroje</strong> a <strong>Zlyhávajúce CI</strong>, potom <strong>Potrebujú vás</strong> a <strong>Rozpracované tikety</strong> s jedným riadkom na tiket. Za nimi sú programátorské relácie na vašich počítačoch.",
+      "Ponuka sekcie Dev má tri stránky, <strong>Práca</strong>, <strong>Stroje</strong> a <strong>Zlyhávajúce CI</strong>, potom <strong>Potrebujú vás</strong> a <strong>Rozpracované tikety</strong> s jedným riadkom na tiket. Za nimi sú <strong>T3 Sessions</strong> – vaše relácie v T3 Code; stlačením ich otvoríte alebo zatvoríte.",
       "Na telefóne sa Dev otvorí na svojej ponuke. Vyberte v nej <strong>Prácu</strong> alebo tiket.",
-      "Stránka stroja sa otvára z jeho riadka na stránke <strong>Stroje</strong>. Má karty <strong>Monitor</strong>, <strong>Relácie počítača</strong> a <strong>Dostupnosť</strong> a hore tlačidlo <strong>Pozastaviť všetku prácu</strong>."
+      "Stránka stroja sa otvára z jeho riadka na stránke <strong>Stroje</strong>. Má karty <strong>Monitor</strong>, <strong>Relácie počítača</strong> a <strong>Dostupnosť</strong> a hore tlačidlo <strong>Pozastaviť všetku prácu</strong>. <strong>Monitor</strong> ukazuje v grafe vyťaženie procesora a grafiky za posledných 60 sekúnd; v aplikáciách pre telefón a tablet sa grafu dotknite a odčítate hodnotu v danom okamihu."
     ]
   },
   "before": {
@@ -29,10 +29,10 @@
       "<strong>Každý vývojár si ho sám nainštaluje a prihlási sa.</strong> Nessie neinštaluje T3 Code, neobsahuje z neho nič a nenahrádza ho.",
       "<strong>Nessie sa k nemu pripája zvonka ako aplikácia</strong>, a len keď sa tak vývojár rozhodne. Vývojár pripojenie schváli v T3 Code a tam ho môže aj odvolať.",
       "<strong>Vlákno, ktoré Nessie spustí pre tiket, je obyčajné vlákno T3 Code.</strong> Zobrazuje sa v aplikáciách samotného T3 Code vedľa ostatných vlákien vývojára.",
-      "V časti Dev otvorte miestnu reláciu T3 Code. Bez ďalšieho prihlásenia si môžete prečítať staršie správy, poslať pokyny alebo zastaviť beh.",
+      "V časti Dev otvorte miestnu reláciu T3 Code. Bez ďalšieho prihlásenia si môžete prečítať staršie správy, poslať pokyny alebo zastaviť beh. Pri posúvaní nahor v relácii T3 Code sa automaticky načítajú staršie správy.",
       "<strong>Nessie číta iba vlákna, ktoré spustilo pre tikety.</strong> Ostatné vlákna vývojára v T3 Code sa v Nessie nikdy nezobrazujú ani nečítajú. Na karte úlohy vidíte pracovnú vetvu a model použitý pri poslednom spustení. Po výpadku spojenia pokračujte v rovnakej relácii. Po každom odoslaní zmien je potrebná nová kontrola. Vlastník počítača schvaľuje každú žiadosť o nastavenie osobitne. V časti Dev môžete vlákna úloh iba čítať."
     ],
-    "native": "Programátorské relácie, ktoré spúšťa sám Nessie Computer, fungujú ako doteraz: zobrazujú sa v tých istých zoznamoch a ich vlastník na ne odpovedá na ich stránke v sekcii Dev."
+    "native": "Dev zobrazuje relácie T3 Code. Programátorské relácie, ktoré spúšťa sám Nessie Computer, fungujú ako doteraz: otvoríte ich z ich tiketu alebo z konverzácie, ktorá ich začala."
   },
   "work": {
     "title": "Zistite, ktoré tikety sa vyvíjajú",
@@ -43,7 +43,7 @@
       "Pozrite sa na <strong>Potrebujú vás</strong> v ponuke alebo na fázu <strong>Potrebujú vás</strong> v zozname. Tieto tikety čakajú na odpoveď, ktorú môžete dať iba vy.",
       "Otvorením riadka zobrazíte vývoj daného tiketu."
     ],
-    "allSessions": "Pod zoznamom ukazujú <strong>Všetky programátorské relácie</strong> každú programátorskú reláciu na počítačoch, ku ktorým máte prístup, vrátane tých spustených bez tiketu.",
+    "allSessions": "Pod zoznamom tiketov <strong>T3 Sessions</strong> ukazuje vaše relácie T3 Code z každého počítača, ktorý ich zobrazuje, s počítačom, odznakom projektu, farbou stavu, počtom PR a ikonou modelu pri každom riadku. Kým je počítač offline, zostáva tu jeho posledný zoznam.",
     "figure": {
       "alt": "Stránka Práca v sekcii Dev: zoznam tiketov s ich fázou, agentom a reláciami, ktoré na nich pracujú, a ich pull requestom. Dva tikety hore sú označené ako Potrebujú vás.",
       "caption": "Práca uvádza vyvíjané tikety. Tikety, ktoré potrebujú vás, sú prvé."
@@ -55,8 +55,9 @@
       "Otvorte tiket zo stránky <strong>Práca</strong> alebo z ponuky sekcie Dev.",
       "Ak na vás čaká relácia, hovorí to upozornenie hore. Pri relácii T3 Code stlačte <strong>Odpovedať v T3 Code</strong> a odpovedzte tam. Pri relácii Nessie Computer stlačte <strong>Odpovedať</strong> a odpovedzte na jej stránke v sekcii Dev.",
       "V časti <strong>Pracujú na ňom</strong> je každý riadok jedna programátorská relácia: <strong>Hlavná relácia</strong>, <strong>Kontrolná relácia</strong> alebo <strong>Pomocná relácia</strong>, s jej stavom, strojom a modelom.",
-      "Otvorte reláciu T3 Code a prečítajte si, čo urobila: vaše pokyny, správy agenta a každý nástroj, ktorý spustil, s voľbou <strong>Zobraziť výstup</strong> pre výsledok. Staršie kroky zobrazíte tlačidlom <strong>Zobraziť staršie</strong>.",
+      "Otvorte reláciu T3 Code a prečítajte si, čo urobila: vaše pokyny, správy agenta a každý nástroj, ktorý spustil, s voľbou <strong>Zobraziť výstup</strong> pre výsledok. Pri posúvaní nahor v relácii T3 Code sa automaticky načítajú staršie správy.",
       "Ak chcete relácii odpovedať alebo zmeniť jej smer, stlačte <strong>Otvoriť v T3 Code</strong>.",
+      "<strong>Spotrebované tokeny</strong> ukazujú, koľko toho každý model prečítal a napísal v reláciách T3 Code pre tento tiket a koľko behov zlyhalo alebo sa reštartovalo. „Najmenej“ znamená, že časť spotreby nebola nahlásená. Údaje vyžadujú aktuálny Nessie Computer na stroji, na ktorom beží T3 Code.",
       "<strong>Čo sa stalo</strong> dole uvádza udalosti tiketu od najnovších. <strong>Otvoriť tiket</strong> a <strong>Otvoriť pracovnú konverzáciu</strong> hore vás zavedú na tiket na jeho nástenke a do konverzácie agenta o ňom."
     ],
     "readOnly": "Stránka relácie v sekcii Dev je záznam. Nič, čo tam urobíte, sa k relácii nedostane; odpovedáte jej v T3 Code.",
@@ -109,7 +110,7 @@
     "steps": [
       "V časti <strong>Čo je tento stroj</strong> vyberte <strong>Osobný počítač</strong> (práca jeho vlastníka má prednosť) alebo <strong>Tímový stroj</strong> (vyhradený pre prácu tímu; tikety idú najprv sem).",
       "V časti <strong>Programátorské relácie</strong> voľba <strong>Agenti tu smú pracovať na tiketoch</strong> prácu na tiketoch zapína alebo vypína.",
-      "V časti <strong>Kedy</strong> vyberte <strong>Kedykoľvek</strong>, <strong>Iba v týchto hodinách</strong> alebo <strong>Mimo týchto hodín</strong>, potom označte dni a nastavte časy pre každý deň a <strong>Časové pásmo</strong>. Ak chcete pracovný počítač využívať v noci a cez víkendy, vyberte <strong>Mimo týchto hodín</strong> a zadajte svoj pracovný čas.",
+      "V časti <strong>Kedy</strong> vyberte <strong>Kedykoľvek</strong>, <strong>Iba v týchto hodinách</strong> alebo <strong>Mimo týchto hodín</strong>, potom označte dni a nastavte časy pre každý deň a <strong>Časové pásmo</strong>. Ak chcete pracovný počítač využívať v noci a cez víkendy, vyberte <strong>Mimo týchto hodín</strong> a zadajte svoj pracovný čas. Na Androide vyhľadajte časové pásmo podľa mesta.",
       "V časti <strong>Koľko naraz</strong> nastavte <strong>Relácie naraz</strong>: najvyšší počet programátorských relácií, ktoré smú na stroji bežať súčasne, vrátane pomocných.",
       "Na osobnom počítači zapnite <strong>Požičať tímu</strong>, aby na ňom v uvedených hodinách mohli bežať tímové tikety.",
       "V časti <strong>Zostavy</strong> voľba <strong>Na tomto stroji smú bežať zostavy</strong> a jej vlastné hodiny určujú, či tam smú bežať zostavy a testy tímu."
@@ -153,17 +154,17 @@
     "agentPicks": "Viac agent nepotrebuje. Vidí, na ktorých počítačoch váš T3 Code beží a aké projekty obsahuje, a projekt pre každý tiket si vyberie sám; projekt ani adresu mu nezadávate."
   },
   "apps": {
-    "title": "Dev v aplikáciách pre iPhone a iPad",
-    "intro": "V aplikáciách pre iPhone a iPad otvorte kartu <strong>Viac</strong> a vyberte <strong>Dev</strong>. Otvorí sa na svojej ponuke (<strong>Práca</strong>, <strong>Stroje</strong> a <strong>Zlyhávajúce CI</strong>, potom tikety, ktoré vás potrebujú, a rozpracované tikety) a ťahom nadol na ktorejkoľvek obrazovke ju načítate znova.",
+    "title": "Dev v aplikáciách pre telefóny",
+    "intro": "V aplikáciách pre telefóny otvorte <strong>Viac</strong> a zvoľte <strong>Dev</strong>. Otvorí sa na svojej ponuke (<strong>Práca</strong>, <strong>Stroje</strong> a <strong>Zlyhávajúce CI</strong>, potom tikety, ktoré vás potrebujú, a rozpracované tikety) a ťahom nadol na ktorejkoľvek obrazovke ju načítate znova.",
     "items": [
       "<strong>Práca</strong>: prepínajte medzi <strong>Prebieha</strong> a <strong>Hotové</strong> a otvorte tiket.",
       "Tiket: prečítajte si jeho štádium, jeho programátorské relácie a <strong>Čo sa stalo</strong> a v časti <strong>Kde beží</strong> vyberte platformu alebo stroj. Keď na vás čaká relácia, stlačte <strong>Odpovedať v T3 Code</strong>.",
       "Záznam relácie: prečítajte si, čo relácia T3 Code urobila. Ak na ňu chcete odpovedať, stlačte <strong>Otvoriť v T3 Code</strong>.",
       "<strong>Stroje</strong>: prečítajte si <strong>Kapacita</strong> pre tímové stroje, vaše počítače a počítače zdieľané s vami a pozrite si pripojenia T3 Code.",
-      "Stroj: v časti <strong>Dostupnosť</strong> nastavte, čo stroj je, hodiny pre programátorské relácie a zostavy, <strong>Relácie naraz</strong> a <strong>Požičať tímu</strong>, alebo stlačte <strong>Pozastaviť všetku prácu</strong> alebo <strong>Obnoviť prácu</strong>. Každá voľba sa uloží hneď, ako ju urobíte. Hodiny používajú časové pásmo zobrazené pod dňami."
+      "Stroj: v časti <strong>Dostupnosť</strong> nastavte, čo stroj je, hodiny pre programátorské relácie a zostavy, <strong>Relácie naraz</strong> a <strong>Požičať tímu</strong>, alebo stlačte <strong>Pozastaviť všetku prácu</strong> alebo <strong>Obnoviť prácu</strong>. Každá voľba sa uloží hneď, ako ju urobíte. Hodiny používajú časové pásmo zobrazené pod dňami.",
+      "Programátorská relácia: pošlite správu alebo ju zastavte, ak to pripojenie umožňuje. Obrazovku terminálu možno čítať, ale nedá sa do nej písať."
     ],
-    "pages": "Karty <strong>Monitor</strong> a <strong>Relácie</strong> stroja, <strong>Zaťaženie naživo</strong> v časti <strong>Stroje</strong>, <strong>Zlyhávajúce CI</strong> a relácia, ktorú Nessie Computer spúšťa sám, sa v aplikácii otvoria ako tie isté stránky, aké zobrazuje prehliadač. Tlačidlo Späť vás vráti tam, kde ste boli. Telefón držaný nabok zobrazí celé Dev ako stránky. Tikety, stroje a to, kto ich môže meniť, sú rovnaké ako v prehliadači.",
-    "android": "V Androide otvorte Viac a vyberte Dev. Môžete si pozrieť tikety, prečítať záznamy relácií a zmeniť dostupnosť počítača. V ponuke Dev otvorte úlohu alebo programovaciu reláciu. Najprv sa zobrazia úlohy, ktoré čakajú na vašu odpoveď."
+    "pages": "Na webe, v systéme iOS aj v Androide sa počas obnovovania pripojenia v časti Vývoj zobrazia relácie a správy uložené v tomto zariadení. Po overení prístupu môžete znova posielať správy. V systémoch iOS a Android otvorte Builderella na zobrazenie denníkov zostavenia alebo DeepTest na sledovanie existujúcich tiketov."
   },
   "words": {
     "title": "Čo znamenajú slová",
@@ -272,7 +273,7 @@
   },
   "organize": {
     "title": "Usporiadanie relácií T3 Code",
-    "text": "V časti Dev → Work → Všetky relácie programovania otvorte ⋯. Reláciu môžete pripnúť, odložiť, uzavrieť alebo archivovať. Skupiny môžu spájať relácie z viacerých počítačov. Reláciu môžete obnoviť z archívu. Ponuka je aj v relácii, úlohe a denníku. Hlavná relácia zostáva otvorená, kým sa na úlohe pracuje alebo sa kontroluje.",
+    "text": "V časti Dev → Work → T3 Sessions otvorte ⋯. Reláciu môžete pripnúť, odložiť, uzavrieť alebo archivovať. Skupiny môžu spájať relácie z viacerých počítačov. Otvorte Archivované a vyberte Obnoviť, čím reláciu vrátite. Ponuka je aj v relácii, úlohe a denníku. Hlavná relácia zostáva otvorená, kým sa na úlohe pracuje alebo sa kontroluje.",
     "availability": "V ponuke úlohy a záznamu môžete reláciu uzavrieť, znovu otvoriť, zoskupiť, archivovať alebo obnoviť. Skupiny vlákien zapnete v T3 Code v Nastaveniach → Labs."
   },
   "deepTest": {

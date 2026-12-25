@@ -1,3 +1,4 @@
+import SwiftUI
 import UIKit
 
 /// The stored Markdown is the source of truth. Hidden delimiters are mapped to visible UTF-16
@@ -13,8 +14,11 @@ public struct NessieRichMarkdown {
   let visible: [Int]
   let spans: [Span]
 
-  public init(_ markdown: String) {
-    var renderer = RichMarkdownRenderer(markdown)
+  /// `ink` is the colour of plain text. Pass the palette's, so the text matches what stands around it.
+  /// `size` is the text size of the environment, which a font of UIKit does not know. Without it the
+  /// device's own counts.
+  public init(_ markdown: String, ink: UIColor = .label, size: DynamicTypeSize? = nil) {
+    var renderer = RichMarkdownRenderer(markdown, ink: ink, size: size)
     renderer.formatCode()
     let codeRanges = renderer.verbatim
     renderer.formatLinks()
@@ -33,79 +37,75 @@ public struct NessieRichMarkdown {
   func sourceRange(_ selection: NSRange) -> NSRange {
     let lower = min(selection.location, visible.count)
     let upper = min(NSMaxRange(selection), visible.count)
-    let start = lower < visible.count ? visible[lower] : visible.last.map { $0 + 1 } ?? source.length
+    var start = lower < visible.count ? visible[lower] : visible.last.map { $0 + 1 } ?? source.length
     let end = upper > lower ? visible[upper - 1] + 1 : start
+    if upper > lower, let escape = spans.first(where: { $0.type == "escape" && $0.content.location == start }) {
+      start = escape.outer.location
+    }
     return NSRange(location: start, length: end - start)
   }
 
-  struct LiteralEdit {
-    let range: NSRange
-    let text: String
-    let caret: Int
+  /// The words as a field or an email without formatting shows them. Escapes and delimiters are gone,
+  /// so typed text comes back exactly as it was typed. A link keeps its address behind its words.
+  /// A picture and a link to a document have no words to stand for them and stay as they are stored.
+  public static func plainText(_ markdown: String) -> String {
+    let model = NessieRichMarkdown(markdown)
+    let source = model.source
+    let whole = model.wordless
+    var links: [Span] = []
+    var hidden = IndexSet(integersIn: 0..<source.length)
+    for offset in model.visible { hidden.remove(offset) }
+    for span in model.spans {
+      if whole.contains(where: { NSLocationInRange(span.outer.location, $0) }) { continue }
+      if span.type == "link" { links.append(span) }
+    }
+    for range in whole { hidden.remove(integersIn: range.location..<NSMaxRange(range)) }
+    let result = NSMutableString(string: source)
+    for run in hidden.rangeView.reversed() {
+      var words = ""
+      if let link = links.first(where: { run.contains(NSMaxRange($0.content)) }) {
+        let target = model.address(link).replacingOccurrences(of: "^mailto:", with: "", options: .regularExpression)
+        if source.substring(with: link.content) != target { words = " (" + target + ")" }
+      }
+      result.replaceCharacters(in: NSRange(location: run.lowerBound, length: run.count), with: words)
+    }
+    return result as String
   }
 
-  /// Keep the wrappers belonging to surviving text on either side of an edit. A
-  /// visible selection can cross a closing marker and the next run's opening marker.
-  func literalEdit(_ selection: NSRange, input: String, marker: String?) -> LiteralEdit {
-    let raw = sourceRange(selection)
-    let lower = raw.location, upper = NSMaxRange(raw)
-    var covered = raw
-    var closing: [Span] = [], opening: [Span] = []
-    if raw.length > 0 {
-      for span in spans {
-        let start = span.content.location, end = NSMaxRange(span.content)
-        if lower <= start && upper >= end {
-          covered = NSUnionRange(covered, span.outer)
-        } else if start < lower && lower < end && upper >= end {
-          covered = NSUnionRange(covered, NSRange(location: end, length: NSMaxRange(span.outer) - end))
-          closing.append(span)
-        } else if lower <= start && start < upper && upper < end {
-          covered = NSUnionRange(covered, NSRange(location: span.outer.location, length: start - span.outer.location))
-          opening.append(span)
-        }
-      }
+  /// The other way round: words that carry no formatting, stored so that they read exactly as they are.
+  /// Pictures and links to documents stay what they are.
+  public static func markdown(_ plainText: String) -> String {
+    let model = NessieRichMarkdown(plainText)
+    var result = "", start = 0
+    func add(upTo end: Int) {
+      let words = model.source.substring(with: NSRange(location: start, length: end - start))
+      let line = result.components(separatedBy: "\n").last ?? ""
+      result += RichMarkdownEscape.words(words, before: line, after: "")
     }
-    let left = closing.sorted { $0.outer.location > $1.outer.location }.map {
-      let end = NSMaxRange($0.content)
-      return source.substring(with: NSRange(location: end, length: NSMaxRange($0.outer) - end))
-    }.joined()
-    let right = opening.sorted { $0.outer.location < $1.outer.location }.map {
-      source.substring(with: NSRange(location: $0.outer.location, length: $0.content.location - $0.outer.location))
-    }.joined()
-    let retainedCode = spans.first { span in
-      ["inlineCode", "codeBlock"].contains(span.type) && covered.location >= span.content.location &&
-        NSMaxRange(covered) <= NSMaxRange(span.content)
+    for range in model.wordless.sorted(by: { $0.location < $1.location }) where range.location >= start {
+      add(upTo: range.location)
+      result += model.source.substring(with: range)
+      start = NSMaxRange(range)
     }
-    var words = input
-    if let span = retainedCode, input.contains("\u{0060}") || (span.type == "inlineCode" && input.contains("\n")) {
-      // Literal backticks cannot be escaped inside an inline code run. Widen the
-      // delimiter for that run (or its fenced block) to keep the typed text verbatim.
-      let offset = covered.location - span.content.location
-      let original = source.substring(with: span.content) as NSString
-      let result = original.replacingCharacters(in: NSRange(location: offset, length: covered.length), with: input)
-      var longest = 0, run = 0
-      for character in result { run = character == "\u{0060}" ? run + 1 : 0; longest = max(longest, run) }
-      let block = span.type == "codeBlock" || result.contains("\n")
-      let fence = String(repeating: "\u{0060}", count: max(block ? 3 : 1, longest + 1))
-      let padding = block ? "\n" : (result.hasPrefix("\u{0060}") || result.hasSuffix("\u{0060}") ? " " : "")
-      let lead = fence + padding
-      let caret = span.outer.location + lead.utf16.count + offset + input.utf16.count
-      return LiteralEdit(range: span.outer, text: lead + result + padding + fence, caret: caret)
-    } else if retainedCode == nil {
-      var previous: Character?
-      if lower > 0 {
-        previous = source.substring(with: source.rangeOfComposedCharacterSequence(at: lower - 1)).last
-      }
-      words = input.reduce(into: "") { output, character in
-        let literalUnderscore = character == "_" && previous?.isLetter != true && previous?.isNumber != true
-        if literalUnderscore || "\\*\u{0060}[]!#>+-.|~<".contains(character) { output.append("\\") }
-        output.append(character); previous = character
-      }
-    }
-    let wrap = input.isEmpty ? "" : marker ?? ""
-    let prefix = left + wrap + words
-    return LiteralEdit(range: covered, text: prefix + wrap + right, caret: covered.location + prefix.utf16.count)
+    add(upTo: model.source.length)
+    return result.components(separatedBy: "\n").map { line in
+      guard let place = RichMarkdownEscape.marker(line) else { return line }
+      return (line as NSString).replacingCharacters(in: NSRange(location: place, length: 0), with: "\\")
+    }.joined(separator: "\n")
   }
+
+  func address(_ link: Span) -> String {
+    let start = NSMaxRange(link.content) + 2
+    return source.substring(with: NSRange(location: start, length: max(0, NSMaxRange(link.outer) - start - 1)))
+      .trimmingCharacters(in: CharacterSet(charactersIn: "<>"))
+  }
+
+  /// Pictures, videos and links to documents.
+  private var wordless: [NSRange] {
+    spans.filter { ["picture", "video"].contains($0.type) || $0.type == "link" && address($0).hasPrefix("/") }
+      .map(\.outer)
+  }
+
   func displayOffset(_ offset: Int) -> Int {
     var lower = 0, upper = visible.count
     while lower < upper {
@@ -139,17 +139,20 @@ private struct RichMarkdownRenderer {
   let markdown: String
   let text: NSString
   let font: UIFont
+  let traits: UITraitCollection?
   let value: NSMutableAttributedString
   var hidden = IndexSet()
   var verbatim = IndexSet()
   var tokens: [NessieRichMarkdown.Span] = []
 
-  init(_ markdown: String) {
+  init(_ markdown: String, ink: UIColor, size: DynamicTypeSize?) {
     self.markdown = markdown
     self.text = markdown as NSString
-    let font = UIFont.preferredFont(forTextStyle: .body)
+    let traits = size.map { UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory($0)) }
+    let font = UIFont.preferredFont(forTextStyle: .body, compatibleWith: traits)
+    self.traits = traits
     self.font = font
-    value = NSMutableAttributedString(string: markdown, attributes: [.font: font, .foregroundColor: UIColor.label])
+    value = NSMutableAttributedString(string: markdown, attributes: [.font: font, .foregroundColor: ink])
   }
 
   func matches(_ pattern: String) -> [NSTextCheckingResult] {
@@ -213,7 +216,8 @@ private struct RichMarkdownRenderer {
       if prefix.hasPrefix("#") {
         mask(NSRange(location: match.range.location, length: inner.location - match.range.location))
         let style: UIFont.TextStyle = prefix.count < 3 ? .title2 : .headline
-        value.addAttribute(.font, value: UIFont.preferredFont(forTextStyle: style), range: inner)
+        let heading = UIFont.preferredFont(forTextStyle: style, compatibleWith: traits)
+        value.addAttribute(.font, value: heading, range: inner)
       } else if prefix == ">" || ["-", "*", "+"].contains(prefix) {
         value.replaceCharacters(in: match.range(at: 1), with: prefix == ">" ? "▎" : "•")
         if prefix == ">" { value.addAttribute(.foregroundColor, value: UIColor.secondaryLabel, range: inner) }
@@ -222,12 +226,17 @@ private struct RichMarkdownRenderer {
   }
 
   mutating func formatEmphasis() {
+    // The underscores of a web address belong to it.
+    let addresses = matches(#"(?:https?://|www\.)[^\s<>*`]+"#).map(\.range)
     let inline = [("bold", #"(?<!\\)(\*\*|__)(?=\S)(.+?)(?<=\S)(?<!\\)\1"#, UIFontDescriptor.SymbolicTraits.traitBold),
-      ("italic", #"(?<![\\*])(\*)(?!\*)(?=\S)(.+?)(?<=\S)(?<!\\)\1(?!\*)"#, .traitItalic),
+      ("italic", #"(?<![\\*])(\*)(?!\*)(?=\S)((?:\\.|[^*\\\n]|\*\*(?=\S).+?(?<=\S)\*\*)+?)(?<=\S)\1(?!\*)"#,
+        .traitItalic),
       ("italic", #"(?<![\w\\])(_)(?!_)(?=\S)(.+?)(?<=\S)(?<!\\)\1(?!\w)"#, .traitItalic)]
     for (type, pattern, trait) in inline {
       for match in matches(pattern)
         where !verbatim.contains(match.range.location) && !hidden.contains(match.range.location) {
+        if text.character(at: match.range.location) == 95,
+          addresses.contains(where: { NSLocationInRange(match.range.location, $0) }) { continue }
         let inner = decorate(type, match, 2)
         value.enumerateAttribute(.font, in: inner) { original, run, _ in
           let old = original as? UIFont ?? font

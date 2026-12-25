@@ -51,7 +51,7 @@
   "teamFinance": {
     "title": "Tiimin talouden hallinta",
     "text": [
-      "Valitse tiimi ja avaa <strong>Talous</strong> päävalikosta. Jokaisella tiimillä on omat tietueensa. Tiimin roolisi määrää, mitä voit nähdä ja muuttaa.",
+      "Valitse tiimi ja avaa <strong>Talous</strong> päävalikosta. Jokaisella tiimillä on omat tietueensa. Tiimin roolisi määrää, mitä voit nähdä ja muuttaa. Avaa puhelimessa Talous välilehtipalkista tai Asiakkaat-osiosta. Valitse Yleiskatsaus, jos haluat vaihtaa yritystä.",
       "Avaa talousasetusten käyttöoikeudet. Valtuutettu tiimin ylläpitäjä voi antaa jäsenelle kassakirjan lukuoikeuden tai kirjanpitäjän roolin.",
       "Avaa luettelon otsikon vierestä suodattimet, kun haluat hakea tai rajata tuloksia. Kuvakkeen luku kertoo käytössä olevien suodattimien määrän.",
       "Avaa kalenteri napauttamalla tai napsauttamalla päivämääräkenttää. Valitse päivä, tai jos kenttä pyytää kuukautta, valitse kuukausi.",
@@ -84,6 +84,7 @@
     "title": "Tarkista tilit ja korjaa tapahtumat",
     "steps": [
       "Avaa <strong>Talous</strong> › <strong>Tilit</strong> ja valitse <strong>Lisää tili</strong>. Anna tilin nimi, valuutta, avauspäivä ja alkusaldo. Käytä uusien kirjausten kirjaamiseen aktiivista tiliä.",
+      "Avaa puhelimessa suodattimet, jos haluat vaihtaa ajanjaksoa tai tyhjentää haun. Voit vaihtaa yritystä talousnäkymän yritysluettelossa.",
       "Avaa tili nähdäksesi sen tapahtumat. Aseta <strong>Päivään asti</strong> nähdäksesi tilin saldon kyseisenä kirjauspäivänä. Valitse <strong>Hallinnoi tiliä</strong> nimetäksesi, arkistoidaksesi tai aktivoidaksesi tilin uudelleen. Lopeta tilin jäljellä olevat ajastukset ennen arkistointia. Tili säilyttää historiansa ja saldonsa.",
       "Avaa korjattava kirjaus tililtä tai kohdasta <strong>Tapahtumat</strong>. Poista ensin mahdollinen pankkitiliotteen yhdistäminen ja tarkista molemmat tilit, jos kyseessä on siirto. Valitse <strong>Vastakirjaa tapahtuma</strong> tai <strong>Vastakirjaa siirto</strong> ja anna päivämäärä ja syy. Siirron vastakirjaus kumoaa molemmat kirjaukset. Jos tapahtuma on peräisin kuitista, avaa kuitti ja korjaa se siellä.",
       "Tarkista yhdistettyjen ohjelmien pyynnöt kohdassa <strong>Kassakirjan hyväksynnät</strong>.",
@@ -102,7 +103,7 @@
     "title": "Arkistoi ja kirjaa menokuitti",
     "steps": [
       "Suodata kuitit tilan mukaan. Päivitä tapahtumaluettelo ottamalla päivämääräväli käyttöön.",
-      "Avaa talousosiossa omat palkat ja kulut, lisää kuitti, ilmoita maksaja ja lähetä kuitti kirjanpitoon. Näet kuitin tilan täällä. Kirjanpitäjä voi hyväksyä tarkastettavan kuitin tai palauttaa sen perusteluineen. Voit ladata annetun palkkalaskelman avaamalla palkkalaskelmat ja vahvistamalla henkilöllisyytesi. Kuittinäkymästä näet, kuinka monta työntekijöiden kuittia odottaa tarkastusta. Hyväksyttyäsi kuitin voit avata sen kassakirjassa. Kun olet lähettänyt palautetun kuitin uudelleen, sinä ja kirjanpitäjä voitte avata kuitin tiedoista kohdan <strong>Aiemmat lähetykset</strong> ja katsoa aiemmat tiedot sekä palautuksen syyn. Alkuperäinen tiedosto säilyy liitteenä.",
+      "Avaa talousosiossa omat palkat ja kulut, lisää kuitti, ilmoita maksaja ja lähetä kuitti kirjanpitoon. Näet kuitin tilan täällä. Kirjanpitäjä voi hyväksyä tarkastettavan kuitin tai palauttaa sen perusteluineen. Voit ladata annetun palkkalaskelman avaamalla palkkalaskelmat ja vahvistamalla henkilöllisyytesi. Kuittinäkymästä näet, kuinka monta työntekijöiden kuittia odottaa tarkastusta. Hyväksyttyäsi kuitin voit avata sen kassakirjassa. Kun olet lähettänyt palautetun kuitin uudelleen, sinä ja kirjanpitäjä voitte avata kuitin tiedoista kohdan <strong>Aiemmat lähetykset</strong> ja katsoa aiemmat tiedot sekä palautuksen syyn. Alkuperäinen tiedosto säilyy liitteenä. Jos et ole varma, lähtikö kuitti iOS- tai Android-sovelluksessa, tarkista sen tila ennen kuin lähetät sen uudelleen.",
       "Avaa <strong>Talous</strong> › <strong>Kuitit</strong>. Lisää tarvittaessa toimittaja, valitse sitten <strong>Lisää kuitti</strong> ja liitä alkuperäinen XML, PDF, JPEG tai PNG enintään 10 MiB:n kokoisena. Anna kuitissa näkyvä summa ja valuutta. Voit pyytää ehdotusta myös kuittia lisätessäsi. Voit myös kuvata kuitin puhelimella. Tarkista esikatselusta ennen tallentamista, että päivämäärä ja loppusumma erottuvat selvästi. Voit pyytää lukemaan kuitista kauppiaan, päivämäärän, valuutan, loppusumman ja merkityn arvonlisäveron. Tarkista tiedot ja täytä puuttuvat kohdat ennen tallentamista.",
       "Avaa tallennettu kuitti ja valitse <strong>Kirjaa meno</strong>. Valitse aktiivinen tili, jonka valuutta on kuitin valuutta, ja anna todellinen maksupäivä. Voit ladata alkuperäisen kuitista.",
       "Korjataksesi kirjatun kuitin poista ensin mahdollinen pankkitiliotteen yhdistäminen sen tapahtumasta. Avaa kuitti, valitse <strong>Mitätöi kuitti</strong> ja anna syy sekä korjauspäivä. Alkuperäinen kuitti ja korjaus säilyvät kohdassa <strong>Kuittihistoria</strong>.",
@@ -214,7 +215,7 @@
       "Avaa annettu hyvityslasku Talous-osiossa. Kohdista käytettävissä oleva summa laskulle tai kirjaa jo maksettu palautus."
     ],
     "after": [
-      "Valitse kohdassa <strong>Admin › Finance settings › Business entities</strong> minkä tahansa yrityksen kohdalta <strong>Invoice settings</strong> (tai vaihda yritystä kohdassa <strong>Issuer and numbering</strong>). Jokaisella tiimin yrityksellä on omat osoitteet, lakisääteiset merkinnät, vuoden 2026 säännöt kaikille 27 EU-maalle ja Yhdistyneelle kuningaskunnalle, PNG- tai JPEG-logo, malli, korostusväri, pankkitiedot, numerosarjat, luonnokset ja lähetetyt laskut. Tarkista ulkoasu ennen tallennusta valitsemalla <strong>Download sample PDF</strong> kohdassa <strong>Appearance &amp; logo</strong>.",
+      "Valitse kohdassa <strong>Admin › Finance settings › Business entities</strong> minkä tahansa yrityksen kohdalta <strong>Invoice settings</strong> (tai vaihda yritystä kohdassa <strong>Issuer and numbering</strong>). Jokaisella tiimin yrityksellä on omat osoitteet, lakisääteiset merkinnät, vuoden 2026 säännöt kaikille 27 EU-maalle ja Yhdistyneelle kuningaskunnalle, PNG- tai JPEG-logo, malli, korostusväri, pankkitiedot, numerosarjat, luonnokset ja lähetetyt laskut. Tarkista ulkoasu ennen tallennusta valitsemalla <strong>Download sample PDF</strong> kohdassa <strong>Appearance &amp; logo</strong>. Yhdistetty ohjelma voi myös lukea, tallentaa ja poistaa luonnoksia missä tahansa näistä yrityksistä, kun se ilmoittaa yrityksen.",
       "Lähetä numeroidusta valmistelusta kiinteä PDF sähköpostitse valitsemalla asiakirjan antopäivänä (UTC) <strong>Lähetä PDF sähköpostitse</strong>. Valitse tiimin kanssa jaettu Mail-postilaatikko ja tarkista tallennettu vastaanottaja, PDF ja viesti. Valitse <strong>Tarkista sähköposti</strong> ja sen jälkeen <strong>Lähetä sähköposti</strong>. Jos lopputulos on epäselvä, valitse <strong>Tarkista lähetyksen tila</strong>. Mail-palvelimen hyväksyntä kirjaa lähetyksen todisteen. Palaa valmisteluun vahvistaaksesi, että asiakirja on annettu."
     ]
   },
@@ -246,9 +247,10 @@
   "where": {
     "title": "Mistä sen löytää",
     "items": [
-      "Avaa tietokoneella <strong>Clients</strong>, niin näet näkymän <strong>Dashboard</strong>. Napauta iPhonessa välilehtipalkin tai <strong>More</strong>-valikon kohtaa <strong>Clients</strong> ja valitse sitten valikosta sivu. Jos vastauksen lähetyksestä ei tullut vahvistusta Androidissa, avaa keskustelu uudelleen ja tarkista toimitus ennen kuin lähetät vastauksen uudelleen.",
-      "Androidissa Nessie uusii istuntosi automaattisesti. Jos näet vaihtoehdon yrittää uudelleen, napauta sitä ladataksesi sivun uudelleen. Jos et saa vahvistusta kokouksen luomisesta, tarkista kalenterisi ennen kuin lähetät kutsut uudelleen.",
-      "Avaa <strong>Calendars</strong> heti <strong>Outbox</strong>-osion yläpuolelta. Osio on oletuksena supistettu ja muistaa valintasi tällä laitteella. Androidissa valitun kalenterin tai tilin nimi näkyy kaikkien kalenterien näyttöpainikkeen yläpuolella.",
+      "Avaa tietokoneella <strong>Clients</strong>, niin näet näkymän <strong>Dashboard</strong>. Napauta puhelinsovelluksissa kohtaa <strong>Clients</strong> välilehtipalkissa tai kohdassa <strong>More</strong> ja valitse sitten sivu valikosta.",
+      "Jos et saa vahvistusta kokouksen luomisesta, tarkista kalenterisi ennen kuin lähetät kutsut uudelleen.",
+      "Avaa <strong>Calendars</strong> heti <strong>Outbox</strong>-osion yläpuolelta. Osio on oletuksena supistettu ja muistaa valintasi tällä laitteella. Jaettu kalenteri näyttää osallistujat.",
+      "Avaa postilaatikon asetukset puhelinsovelluksissa napauttamalla sen vieressä olevia kolmea pistettä asiakasvalikossa. Kalenterin alla oleva luettelo kertoo, mitä kukin väri tarkoittaa.",
       "Clients-valikossa on <strong>Postilaatikko</strong>, jossa ovat <strong>Kaikki</strong>, <strong>Minun</strong> ja <strong>Kohdistamattomat</strong>, sitten yksi rivi kullekin kanavalle kohdassa <strong>Tilit</strong> ja yksi kullekin vaiheelle kohdassa <strong>Elinkaari</strong>. Henkilökohtaiset kanavasi on merkitty <strong>Vain sinä</strong>, ja <strong>Postilaatikko</strong>-kohdan vieressä oleva + avaa kohdan <strong>Lisää kanava</strong>.",
       "<strong>Tehtävät</strong>, valikon yläreunassa, listaa tiimisi seurantatehtävät.",
       "Koko tiimin asetukset ovat kohdassa <strong>Ylläpito</strong> › <strong>Clients</strong>: <strong>Kanavat</strong>, <strong>Tallennetut vastaukset</strong> ja <strong>Kielet ja käännös</strong>."
@@ -259,13 +261,12 @@
     "text": [
       "Valitse Lähtevät-kansion Elinkaari-osiosta ”Ei vielä lähetetty”, niin näet tarkistusta odottavat, ajastetut tai agentille palautetut viestit.",
       "Avaa Asiakkaat ja valitse lähtevien tai saapuneiden viestien elinkaari. Näet vain vaiheet, joissa on viestejä. Ensimmäisen vahvistetun lähetyksen jälkeen viesti jää lähteviin kylmänä kontaktina. Asiakkaan vastaus siirtää koko keskustelun saapuneisiin. Siellä voit valmistella jatkoviestin tarkistettavaksi lähtevissä nykyisessä vaiheessa.",
-      "Aiemmat versiot löytyvät luonnoksen tai lähetetyn viestin alta versiohistoriasta. Jos agentti muokkasi viestiä, näet historiassa myös viimeisimmän muutospyynnön. Tiimin ylläpitäjät muokkaavat vaiheita ja ohjeita kohdassa Hallinta › Asiakkaat › Asiakastiedot › Myynnin elinkaari. Jev luokittelee asiakassuhteet ohjeiden perusteella."
+      "Aiemmat versiot löytyvät luonnoksen tai lähetetyn viestin alta versiohistoriasta. Jos agentti muokkasi viestiä, näet historiassa myös viimeisimmän muutospyynnön. Tiimin ylläpitäjät muokkaavat vaiheita ja ohjeita kohdassa Hallinta › Asiakkaat › Asiakastiedot › Myynnin elinkaari. Jev luokittelee asiakassuhteet ohjeiden perusteella. Jos haluat korjata vaiheen itse, avaa keskustelusta asiakkaan tiedot ja valitse toinen vaihe kohdasta Myynnin elinkaari."
     ]
   },
   "before": {
     "title": "Ennen kuin aloitat",
     "items": [
-      "Kun avaat Clientsin ensimmäisen kerran, se tarjoaa <strong>Kokeile Clientsia ilmaiseksi kuukauden</strong>. Mitään ei veloiteta, ennen kuin valitset tilauksen.",
       "Keskustelut saapuvat, kun kanava on yhdistetty. Kuka tahansa tiimissä voi yhdistää kanavan itselleen tai tiimille; katso <channels>Asiakaskanavat</channels>."
     ]
   },
@@ -288,7 +289,8 @@
     ],
     "after": [
       "Viesti, joka ei vaadi vastausta, kuten kiitos, voidaan merkitä valikosta kohdalla <strong>Vastausta ei tarvita</strong>, jolloin keskustelu lakkaa laskemasta odottavaksi.",
-      "Kohdasta <strong>Lähtevät</strong> lähetetty ensimmäinen viesti odottaa kohdassa <strong>Lähtevät</strong> › <strong>Lähetetty</strong>; kun asiakas vastaa, keskustelu näkyy kohdassa <strong>Postilaatikko</strong>."
+      "Kohdasta <strong>Lähtevät</strong> lähetetty ensimmäinen viesti odottaa kohdassa <strong>Lähtevät</strong> › <strong>Lähetetty</strong>; kun asiakas vastaa, keskustelu näkyy kohdassa <strong>Postilaatikko</strong>.",
+      "Jos hallinnoit keskustelua eikä liite lataudu, yritä uudelleen viestin valikosta."
     ],
     "figure": {
       "alt": "Facebook-keskustelu Clients-postilaatikossa Ota haltuun -toiminnon jälkeen, Jatka automaattisia vastauksia viestien yläpuolella ja vastauskenttä alla.",
@@ -346,14 +348,14 @@
     "title": "Kirjoita sähköposti",
     "text": [
       "<strong>Lisää</strong> on käytettävissä kohdassa <strong>Clients</strong> › <strong>Uusi sähköposti</strong>, sähköpostiluonnoksessa kohdassa <strong>Lähtevät</strong>, sähköpostissa, joka on avattu painikkeella <strong>Luonnostele tekoälyllä</strong>, tai kun kirjoitat <strong>Saapuneet-osiossa</strong> yhdistetystä postilaatikosta.",
-      "Avaa Androidin sähköpostin hakusuodattimet, kun haluat etsiä viestejä lähettäjän, vastaanottajan, aiheen tai päivämäärän perusteella. Voit kirjoittaa koko aiheen välilyönteineen.",
+      "Avaa puhelinsovelluksissa Sähköpostin hakusuodattimet ja etsi viestejä lähettäjän, vastaanottajan, aiheen tai päivämäärän mukaan. Voit kirjoittaa koko aiheen välilyönteineen.",
       "Pyyhkäise sähköpostiviestiä luettelossa, niin voit merkitä sen luetuksi tai lukemattomaksi, arkistoida sen tai nähdä lisää toimintoja.",
-      "Androidissa voit valita viestiketjuja useilta sivuilta ja tehdä niille saman toiminnon. Jos et pääse postilaatikkoon, avaa sen asetukset Sähköpostissa. Jos toiminto onnistuu vain osittain, yritä uudelleen niiden viestiketjujen osalta, jotka jäivät valituiksi.",
-      "Valitse Androidissa tekstiä muotoillusta sähköpostista ja napauta muotoilupainiketta. Napauta liitettä, niin näet PDF-tiedoston, kuvan tai Office-asiakirjan tekstin esikatselun. Leveänäyttöisellä tabletilla viesti avautuu luettelon viereen.",
+      "Puhelinsovelluksissa voit valita useita ketjuja ja niille kaikille yhden toiminnon. Jos et pääse postilaatikkoon, avaa sen asetukset Sähköpostissa. Jos toiminto onnistuu vain osittain, yritä uudelleen niiden viestiketjujen osalta, jotka jäivät valituiksi. Sähköposti tarkistaa lähteen ennen luonnoksen avaamista uudelleen. Jos tarkistus epäonnistuu, yritä uudelleen.",
+      "Napauta liitettä, niin näet PDF-tiedoston, kuvan tai Office-asiakirjan tekstin esikatselun. Leveänäyttöisellä tabletilla viesti avautuu luettelon viereen.",
       "Avaa sähköpostiketjussa Lisää, kun haluat jakaa linkin kanavalla, kysyä agentilta tai luoda projektiin tiketin. Voit lähettää sopivan liitteen myös taloushallintoon. Tarkista, kuka näkee yksityisestä postilaatikostasi kopioimasi sisällön."
     ],
     "steps": [
-      "Kirjoita viesti. Työkalurivi lisää lihavoinnin, kursiivin, otsikot, luettelot, lainaukset ja linkit.",
+      "Kirjoita viesti. Työkalurivi lisää lihavoinnin, kursiivin, otsikot, luettelot, lainaukset ja linkit. Puhelinsovelluksissa voit lähettää sähköpostin ilman muotoiluja, täsmälleen niin kuin kirjoitit sen, napauttamalla <strong>Pelkkä teksti</strong>.",
       "Kuvaa varten valitse <strong>Lisää</strong> › <strong>Kuva</strong> ja sitten <strong>Tämä tietokone</strong> tai <strong>Dokumentit</strong>. Valitse lisätty kuva, niin voit käyttää toimintoa <strong>Lisää linkki</strong> tai <strong>Kuvaile kuva</strong>.",
       "Videota varten valitse <strong>Lisää</strong> › <strong>Video</strong> ja sitten <strong>Liitä linkki</strong> tai <strong>Dokumentit</strong>. Jos Nessie ei saa videosta kuvakaappausta, valitse kuva. Vastaanottaja avaa videon painamalla kuvan toistopainiketta.",
       "Dokumenttia varten valitse <strong>Lisää</strong> › <strong>Dokumentti</strong> ja valitse se kohdasta <strong>Dokumentit</strong>. Sähköpostissa näkyy kortti, jonka vastaanottaja voi avata.",
@@ -364,7 +366,12 @@
       "Organisaation omistaja tai ylläpitäjä määrittää alatunnisteen kohdassa <strong>Ylläpito</strong> › <strong>Sähköpostiosoitteet</strong> › <strong>Sähköpostin allekirjoitukset</strong>. Aloita mallista tai valitse <strong>Vaihda malli</strong>, valitse sitten asettelu, logo, korostusväri, erotin, linkitetty banneri ja pienellä kirjoitettu osa. Valitse allekirjoituksen tiedoissa kuva, jotta voit käyttää toimintoa <strong>Lisää linkki</strong> tai <strong>Kuvaile kuva</strong>. Ota käyttöön <strong>Käytä kaikissa sähköpostiosoitteissa</strong>, jolloin siitä tulee yrityksen oletus. Jokainen osoite voi tehdä oman valintansa kohdassa <strong>Käytä yrityksen allekirjoitusta</strong>.",
       "Käytä mahdollisuuksien mukaan alle 100 kt:n allekirjoituskuvia. Latausraja on 500 kt kuvaa kohti.",
       "Täytä omat allekirjoitustietosi kohdassa <strong>Omat asetukset</strong> › <strong>Profiili</strong>.",
-      "Organisaation ylläpitäjät voivat lisätä allekirjoituksia kaikille ja tiimin ylläpitäjät omalle tiimilleen. Valitse tiimissä käyttämäsi allekirjoitus profiilissasi tai sähköpostia kirjoittaessasi."
+      "Organisaation ylläpitäjät voivat lisätä allekirjoituksia kaikille ja tiimin ylläpitäjät omalle tiimilleen. Valitse tiimissä käyttämäsi allekirjoitus profiilissasi tai sähköpostia kirjoittaessasi.",
+      "Jos toimitusta ei ole vahvistettu, tarkista sähköpostipalvelun lähetetyt viestit ennen uuden viestin kirjoittamista.",
+      "Jos luonnosta ei voi muokata turvallisesti tai muutosta ei ole vahvistettu, tarkista luonnos Gmailissa ennen uuden viestin aloittamista.",
+      "Valitse agentin ehdottamassa sähköpostissa Muokkaa. Tarkista vastaanottajat ja allekirjoitus ennen lähettämistä.",
+      "Avaa sähköpostissa tai lainatussa tekstissä oleva linkki tai puhelinnumero napauttamalla sitä.",
+      "Jos haluat lähettää laskun talousosastolle, valitse toiminto haluamasi liitteen vierestä ja tarkista tiedoston nimi."
     ]
   },
   "translate": {

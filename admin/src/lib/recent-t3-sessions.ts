@@ -49,10 +49,10 @@ export const resolveSection = (row: T3SessionRow, nowMs: number): T3LocalThreadS
 const resolveStatus = (row: T3SessionRow): T3LocalThreadStatus =>
   row.status ?? (row.running ? 'working' : 'ready')
 
-/** Deduplicated local T3 sessions across all connected computers, newest first. */
+/** Deduplicated local T3 sessions across the reader's computers, newest first. */
 export const collectT3Sessions = (lists: readonly T3SessionList[], nowMs = Date.now()): T3DisplaySession[] => {
   const combined: T3DisplaySession[] = lists.flatMap(list =>
-    list.enabled && list.available && !list.serviceOnly && list.snapshot
+    list.enabled && !list.serviceOnly && list.snapshot
       ? list.snapshot.rows.map(row => ({
           ...row,
           executorId: list.executorId,
@@ -125,6 +125,15 @@ export const partitionT3Sessions = (
   archived.sort((left, right) => ts(right.archivedAt ?? right.updatedAt) - ts(left.archivedAt ?? left.updatedAt)
     || left.url.localeCompare(right.url))
   return { active, working, snoozed, settled, archived, all }
+}
+
+/** Why there is no row to show, most useful reason first. */
+export const t3EmptyReason = (lists: readonly T3SessionList[]) => {
+  const on = lists.filter(list => list.enabled && !list.serviceOnly)
+  if (!on.length) return lists.some(list => list.enabled) ? 'serviceOnly' as const : 'off' as const
+  const answering = on.filter(list => list.available)
+  if (answering.some(list => !list.snapshot)) return 'waiting' as const
+  return answering.length ? 'empty' as const : 'paused' as const
 }
 
 export const recentT3Sessions = (lists: readonly T3SessionList[], limit = 10) =>

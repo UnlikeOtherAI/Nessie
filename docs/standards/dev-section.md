@@ -76,16 +76,32 @@ A second implementation of either view is the defect Rule zero names.
 `buildDevMenuModel` draws, in order: the four pages (**Work**, **Machines**,
 **Failing CI**, **Model preferences**), then **Needs you** (tickets in `needs_you`) and **Tickets in
 progress** (every other open ticket), each row saying the ticket's key and its
-stage reason or stage. The shared session catalog (`ExecutorSessionCatalog`
-with `home="dev"`) adds the reader's coding sessions after them. Each group
-folds and remembers its fold in a cookie; the session catalog's settled group
-starts folded. Work, Machines and Failing CI are peers: no page Back beside the
+stage reason or stage. **T3 Sessions** follows as one section that starts
+folded (`useT3SidebarGroup`): open sessions first, then Working, Snoozed and
+Settled folded inside it. Each group folds and remembers its fold in a cookie.
+Work, Machines and Failing CI are peers: no page Back beside the
 pinned menu; on a phone the shared Back returns to the menu.
 
 A reader who can reach no computer and has no open work sees the shared
 `SetupDoorway` on Work and on Machines (one button to Admin › Computers, per
 [setup flows](setup-flows.md)); Failing CI keeps working, because it reads the
 team's GitHub app, never a computer.
+
+### Other coding sessions
+
+Dev lists T3 Code sessions only. Sessions the Nessie Computer runs itself
+(Codex, Claude and terminals) are behind the UnlikeOtherAuthenticator feature
+flag `other_coding_sessions`, off unless UOA answers `true`
+(`isOtherCodingSessionsEnabled`). `GET /api/v1/executors/dev/features` tells
+the page and both phone apps; a missing answer means off. While it is off:
+
+- the session catalog endpoint returns no Codex, Claude or terminal section,
+  whatever source or page is asked for;
+- the source filter, the reported groups in the menu and **New session** are
+  not shown.
+
+An agent's own sessions keep running. Their addresses, alerts, ticket rows and
+MCP tools work as before, so nothing already linked breaks.
 
 ## Work
 
@@ -94,13 +110,13 @@ team's GitHub app, never a computer.
 native sessions that belong to no ticket. **In progress** and **Done** are the
 `view=open|done` tabs. Tickets in `needs_you` come first, then latest change,
 then ticket id; the cursor keeps that order across pages. Below the list,
-**All coding sessions** is the shared session catalog (sources All, T3, Codex,
-Claude, and Import T3 history), so sessions started without a ticket stay
-reachable.
+**T3 Sessions** is the shared session catalog, so sessions started without a
+ticket stay reachable. With `other_coding_sessions` on it is headed **All coding
+sessions** and offers the sources All, T3, Codex and Claude.
 
 ### Organizing T3 sessions
 
-**All coding sessions** and the Dev menu group open T3 sessions by their T3 group ID.
+**T3 Sessions** on Work and in the Dev menu groups open T3 sessions by their T3 group ID.
 Rows without an ID use the folded group name. Different IDs stay separate even
 when their names match. Creating a group reuses a visible group with that name.
 Each row names its computer. Snoozed, settled and archived sessions have their own
@@ -159,6 +175,20 @@ the team, `platform_mismatch` No machine with the right platform,
 cannot use a machine, and `no_machine` No machine can take it. Precedence,
 highest first: [S1 notes](../plans/2026-12-07-dev-on-t3/s1-notes.md#work-list-stages-and-paging), `dev-work-stage.ts`.
 
+The work list checks run disclosure in batches before computing stages. It
+resolves board names, columns and visible agents for the returned page only.
+The board and pin reads use the same placement rule as a single ticket,
+including the exact Linear route and state binding. A ticket detail limits
+native session reads to the session ids recorded on that ticket. Each match
+still needs the reader's session grant and the original machine binding.
+
+The session catalogue resolves current native access once per request. It
+reads at most one page per provider concurrently with T3 discovery, keeping
+the original section order and a cursor for each provider. Every continuation
+rechecks access. Catalogue and work-list scans only need the next cursor.
+The full session list retains its exact total. Directory reads select summary
+fields and leave screen frames and conversations for the session viewer.
+
 Reads of T3 state are bounded: a list or detail read refreshes at most four of
 the least recently checked links, and a database claim allows one sample per
 link per 30 seconds across API replicas (`dev-thread-refresh.ts`). A failed
@@ -178,8 +208,36 @@ the conversation's own read gate admits the reader). Then:
 - **Working on it**: one row per session (`DevSessionsTable`) with role (Main,
   Review or Helper session), source, state, machine and model. A T3 row opens
   its log and offers **Open in T3 Code**; a native row opens its session screen.
+- **Tokens used**: what the ticket's T3 Code threads used, [below](#tokens-used).
 - **Where it runs**: placement, below.
 - **What happened**: `events`, newest first, worded by `ticket.events.kind.*`.
+
+### Tokens used
+
+T3's MCP tools return no usage. The local T3 app stores the provider's exact
+counters for every turn, so the paired Nessie Computer reads them there and
+answers in its signed heartbeat (`t3ThreadUsageRequest` → `t3ThreadUsage`).
+Nessie never estimates a count from text.
+
+- **What is asked for.** `dev_usage_threads` lists the ticket's threads: session
+  links are listed on a heartbeat, a T3 reviewer when `reviewTicket` launches it.
+  A thread with changes in the last day is read every five minutes, a quiet one
+  once a day.
+- **What is accepted.** Only threads Nessie asked for, from an unpaused private
+  computer that is still the verified host of that T3 environment.
+- **What is stored.** `dev_run_usage` holds one row per ticket and finished T3
+  run, so repeated reads and several API replicas count it once. A later read
+  replaces an earlier one, except that a partial read never replaces a complete one.
+- **What is unknown stays unknown.** A counter the provider left out is null.
+  A row with `incompleteRuns` is shown as a minimum. `missingRuns` counts runs
+  T3 had already dropped from its window. Threads a session started itself are
+  not linked to the ticket; T3 reports only the part it folds into the parent run.
+- **Who reads it.** `usage` on `DevWorkDetail`, after the ticket's own read rules,
+  and `ticketUsage` in the agents' `dev_thread_read`. Both are grouped by role,
+  model and effort. Account names, balances and prices are not part of it.
+
+A computer reports nothing until it runs a Nessie Computer release with this
+field. Until then the section says that no counts have arrived.
 
 ## A T3 Code session's log
 
@@ -283,7 +341,8 @@ The pairing owner of a private computer starts a native session from
 `/dev/computers/:executorId` with **New session**: a reviewed folder
 (`codingSessions.rootNames`), an optional subfolder, the coding agent, model and
 effort the installed CLIs advertise (catalog tied to the configuration digest,
-five-minute expiry) and the first prompt. Nobody else is offered it; the routes
+five-minute expiry) and the first prompt. It is offered only while
+`other_coding_sessions` is on. Nobody else is offered it; the routes
 tell anyone else the computer does not exist. A computer that cannot take one
 says why instead of offering the button.
 
@@ -447,6 +506,9 @@ no person types either.
 
 `dev_thread_start` commits a launch receipt before dispatch and uses its id as
 T3's `clientRequestId`, so a retried or concurrent start fills one thread.
+Every T3 thread Nessie starts, for a ticket, its review or a direct request, is named
+`Nessie: <what it does>` by `nessieT3Title`. The launch marker stays at the end of the
+title because recovery of a lost reply matches on it.
 Removing a registration revokes its grants and keeps the ticket history and original connection ID.
 Withdrawal blocks sends and publication immediately. The worker interrupts the original T3 thread,
 archives it and checks that it is archived with no active run before releasing the reservation.
@@ -472,6 +534,9 @@ When the project has several verified repositories, pass `repository` as
 `host/owner/repo` and use the approved base listed for it.
 The Computer generates an isolated branch from the launch key. Retry with
 that key on the selected Computer if the receipt is lost.
+Only the Computer owner's own request can start one: a chat message they typed, or a
+**Run on a computer** launch. A run started by a trigger, schedule or webhook gets
+`t3_project_access_required`.
 
 A cold capacity check requests a fresh signed sample. CPU, free memory, active
 T3 runs and tool availability stay unknown when the Computer cannot report them.
@@ -520,37 +585,95 @@ and provider, take the lowest window (low below 15%, some below 50%, otherwise p
 
 ## In the phone apps
 
-The iPhone and iPad apps draw five Dev screens natively. Android draws the same
-five where it draws its other native pages: in the chat preview
-(`EXPO_PUBLIC_NATIVE_CHAT_PREVIEW=1`), on a phone. Every other Dev page is the
-page, shown as a web screen in the same stack, so nothing is unreachable.
+The app core resolves Dev addresses with the shared `@nessie/screen-bar` matcher
+(`packages/screen-bar/src/dev.ts`). SwiftUI parses them with `DevRoute` and
+Compose in `DevPage`. Phones from before the core advertise the ones they draw
+in `nativeDev`. A phone opens the Dev menu at `/dev`, drawn from the core's menu
+model like every other section's. A tablet opens Work beside it. Switching a machine tab replaces the same entry.
 
-| Address | Screen | iOS (`mobile/modules/nessie-chat/ios`) | Android (`android-ui/dev`) |
-| --- | --- | --- | --- |
-| `/dev/work`, and `/dev` beside an iPad's list column | Work | `DevWorkPage` (`DevPage.swift`) | `AndroidDevWork` |
-| `/dev/work/:taskId` | A ticket, with where it runs | `DevTicketPage.swift` | `AndroidDevTicket` |
-| `/dev/work/:taskId/sessions/:sessionId` | A T3 Code session's log | `DevSessionLogPage.swift` | `AndroidDevSessionLog` |
-| `/dev/machines` (`view` absent or `capacity`) | Machines: capacity and T3 Code environments | `DevMachinesPage.swift` | `AndroidDevMachines` |
-| `/dev/computers/:id?view=availability` | A machine: pause and availability | `DevMachinePage.swift` | `AndroidDevMachine` |
+| Destination | SwiftUI | Compose |
+| --- | --- | --- |
+| Work and the session catalogue | DevWorkPage, DevCatalog | DevWork, DevCatalog |
+| Ticket, placement and session log | DevTicketPage, DevSessionLogPage | DevTicket, DevLog |
+| Local T3 session | DevT3SessionDetailPage | DevT3 |
+| Computer session and new session | DevComputerSession, DevStart | DevComputerSession, DevStart |
+| Capacity and availability | DevMachinesPage, DevMachinePage | DevMachines, DevMachine |
+| Live load and machine sessions | DevMonitor | DevMonitor |
+| Builds and build detail | DevBuilds, DevBuildDetail | DevBuilds, DevBuildDetail |
+| Failing CI and model preferences | DevCI, DevModels | DevCI, DevModels |
+| Builderella fleets, dashboard, jobs and logs | DevFleets, DevFleetPanel | DevFleets, FleetPanel |
+| DeepTest access, agreement and ticket progress | DevDeepTest | DevDeepTest |
 
-- **The page routes; the app draws.** Three tables name the same addresses and
-  the same query rule: `NATIVE_DEV_ROUTES` and `nativeDevQueryAllowed`
-  (`admin/src/navigation/native-dev-routes.ts`), `DevRoute` (iOS) and
-  `parseDevRoute` (Android). Their tests read each other's source, so a screen
-  added on one side fails until the others have it.
-- **Handoff.** A build advertises its screens as
-  `window.__nessieNativeShell.nativeDev`. A regular iOS build hands Dev over the
-  way it hands Clients over ([the native stack](../navigation/native-stack.md)):
-  every Dev page is in the app's stack, the five above as native screens, the
-  rest as web screens. That holds on an upright phone and on an iPad; a phone
-  held sideways shows Dev as pages, because only Clients has a column of its own
-  there. On an iPad the first detail beside the list is Work, so `/dev` itself is
-  the app's there and the menu's on a phone.
-- **Tabs the app does not draw** are the same address with another `view`:
-  Machines › Live load, a machine's Monitor and Sessions. A computer's page with
-  no `view` is its monitor, so it stays the page's; a row on the native Machines
-  screen opens `?view=availability`. Choosing such a tab on a native screen
-  replaces the entry with the page.
+Both apps send `x-nessie-build-evidence: 1` when they read builds, a build or a
+ticket's work, as the web does. Without it the API leaves out revisions,
+coverage and set-up needs (`applyBuildHeaders`, `buildReadHeaders`).
+
+Both mobile apps open a selected fleet at `/dev/builderella?fleet=flt_…`.
+They refresh the saved fleet directory before accepting a token and check the
+controller’s identity and the signed-in role before showing controls. The
+controller exchange uses the same encrypted envelope as the web dashboard.
+Tokens stay in memory for the selected connection. Controller responses,
+including build logs, are excluded from Dev snapshots.
+
+When a computer's T3 Code cannot be read, the session read carries
+`bridgeError` (English) and `bridgeErrorCode`. The web shows the sentence; the
+apps word the code in the reader's language (`interface/dev-bridge-strings.json`)
+and use a general sentence for a code without words of its own.
+
+DeepTest reads access and agreement status live. Project and ticket progress
+require a verified identity, a signed agreement and an unlocked response.
+The identity and signing flow opens the hosted form. Neither access details
+nor project responses enter the Dev cache.
+
+### Resuming Dev
+
+The browser binds `dev-snapshots.ts` to the admitted team query client. Each
+read opts in with its schema. The origin, person, organisation and team
+identify the store. A generation limits live writes to the current document.
+A single timer coalesces updates, with an immediate flush on page hide.
+The browser keeps up to 96 records within 2.5 million characters. Native
+`DevSnapshots` keeps a scoped, epoch-fenced in-memory cache alongside up to 128
+records and 32 MiB in protected iOS cache files or Android private storage
+excluded from backups. Screens paint synchronously from memory (and from
+`ChatReadCache` / `NativeReadCache` for eligible routes), coalesce concurrent
+in-flight reads, prefetch sibling sections in parallel (ticket placement and
+machine environments), and flush unchanged-skipped disk writes asynchronously.
+`GET /api/v1/executors/dev/machines/t3-sessions` emits a stateless weak `ETag`
+(`W/"t3l-..."`) after live authorization so unchanged polls answer
+`304 Not Modified` with an empty body. All three discard snapshots after 24
+hours, except the list of T3 sessions and the sessions opened from it: they
+stay readable while their computer is off, as in T3 Code. Losing the session
+removes every snapshot. Missing or unreadable storage leaves live reads
+working.
+
+The T3 session list follows T3 Code's own client cache. The saved list paints
+at once and has no age limit. A computer that stops answering keeps its last
+rows, read-only and without a working state, because nobody can say they still
+run. A late answer never replaces a newer list: it is dropped only when it is
+for the same environment with an older `observedAt` and a lower sequence, so a
+restarted feed is accepted. Switching the list off for a computer or losing the
+computer removes its rows (`resume-t3-lists.ts`, `DevSync.swift`,
+`DevSnapshots.kt`). A session read answers 503 `COMPUTER_NOT_ANSWERING` while
+its computer is off, so a saved conversation stays.
+
+Reopening a session can paint saved text while the app confirms access.
+A cached view cannot submit input, answer requests or supply a build stop
+proof. Viewer addresses and the pairing owner's close key are always read
+live. Session owners can add and remove read-only viewers. The Close action
+requires the computer's current permission and a matching open session.
+The computer detail endpoint must confirm the identity before a new
+conversation read. Version 2 transcripts resume after the saved cursor.
+Local T3 history joins overlapping pages by source thread and item, within
+one environment. On the web, iOS and Android, a session opens at the newest
+message. Scrolling towards the start prefetches older pages and preserves
+the visible row. Faster gestures look further ahead. A short page can
+continue up to four requests in total, stopping on reversal, error or
+exhaustion. Keep the earlier-messages control for explicit retry. Work
+details have their own cursor. A stale sequence cannot replace a newer timeline. A
+temporary outage retains readable history. An authoritative refusal drops
+the corresponding saved read. Foreground refresh and the web socket
+reconnect check for missed changes.
+
 - **Reads and writes** are the page's own endpoints, with the page's own pace:
   lists re-read every 10 seconds while the screen is in front, a log every 4
   seconds while its session works, and a pull reads at once. A switch or a choice
@@ -561,14 +684,10 @@ page, shown as a web screen in the same stack, so nothing is unreachable.
   `useDevLoadDemand`).
 - **Words.** `ios/Dev.xcstrings` holds the admin's own Dev keys and wording in
   every app language, built by `node interface/dev-strings.mjs` from the admin's
-  `dev` namespace (plus the few words only the apps need). Android's copy,
-  `android-ui/dev/strings.generated.ts`, is built from the catalogue by
-  `node interface/compile.mjs`. `pnpm lint:navigation-surfaces` fails when either
-  is behind; `pnpm lint:translations` checks the catalogue.
-- **Still the page's:** Dev's menu (the page's menu model, drawn by the shell's
-  list like every section's), Failing CI, a session Nessie Computer runs itself,
-  New session, Live load, Builds and the build detail. The native Machines
-  segments open the web monitor and Builds even with no connected computer.
+  `dev` namespace (plus the few words only the apps need). The Android build
+  reads the same catalogue (`android/page-copy.gradle`). `pnpm
+  lint:navigation-surfaces` fails when it is behind; `pnpm lint:translations`
+  checks it.
 
 ## Boundaries and where each is enforced
 

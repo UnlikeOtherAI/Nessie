@@ -5,6 +5,7 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { CommsConversationChangeError } from '../services/comms/conversation-changes.js'
 import { resumeCommsConversationAutomation } from '../services/comms/conversation-resume.js'
 import { requireMailMutationRequest } from './connected-mail-route-context.js'
+import { publishCommsTeamHint } from '../realtime/publish-invalidation.js'
 import type { RouteDeps } from './types.js'
 
 const IdParamsSchema = z.object({ id: z.string().uuid() }).strict()
@@ -21,9 +22,11 @@ export const registerCustomerCommsAutomationRoutes = (app: FastifyInstance, deps
     const input = parseInput(ResumeInputSchema, request.body, reply)
     if (!params || !input) return reply
     try {
-      return createApiResponse(await resumeCommsConversationAutomation(
+      const resumed = await resumeCommsConversationAutomation(
         prisma, actor, params.id, input.expectedRevision,
-      ))
+      )
+      publishCommsTeamHint(deps.realtimeHub, actor)
+      return createApiResponse(resumed)
     } catch (error) {
       if (!(error instanceof CommsConversationChangeError)) throw error
       return sendApiError(reply, error.status, error.code, error.message)

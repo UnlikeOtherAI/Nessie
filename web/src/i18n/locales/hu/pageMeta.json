@@ -75,7 +75,7 @@
     "installation": {
       "navLabel": "Kezdés",
       "title": "Kezdj hozzá a Nessie-hez",
-      "summary": "Jelentkezz be a Nessie Cloudba, keresd meg a csapatodat, vagy vállalati ügyfélként telepítsd a Nessie-platformot a szervezeted infrastruktúrájára."
+      "summary": "Jelentkezz be a Nessie Cloudba, keresd meg a csapatodat, vagy telepítsd a Nessie-t a saját szerveredre."
     },
     "api": {
       "navLabel": "API",

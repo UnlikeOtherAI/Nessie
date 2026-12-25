@@ -1,8 +1,16 @@
 {
   "meta": {
     "homeTitle": "Nessie — 用 AI 员工壮大你的团队",
-    "homeDescription": "Nessie 为你的团队配备与同事在同一个聊天里工作的 AI 员工：寻找新业务，在你自己的电脑上开发软件，用专属浏览器开展营销，并依据你的文档回答客户。这是一款欧洲版 Slack 替代品；企业客户也可在自己的基础设施上运行，并获得我们的支持。安装 Nessie Computer 可连接你自己的设备。",
+    "homeDescription": "与团队和 AI 代理在同一个地方协作。使用 Nessie Cloud，或在你自己的基础设施上自托管 Nessie。",
     "pageTitle": "{{title}} — Nessie"
+  },
+  "hosting": {
+    "title": "自托管 Nessie",
+    "free": "个人使用，以及全球合并年营业额不超过（含）1000 万欧元的组织，可免费自托管完整平台。",
+    "included": "包含所有功能，用户和代理数量不限。基础设施及所用服务的费用由你承担。",
+    "commercial": "超过 1000 万欧元时，需要<licence>付费的年度商业许可证</licence>。",
+    "terms": "你不得提供与之竞争的商业产品或服务。每个版本在两年后以 Apache 2.0 许可提供。<terms>阅读许可证</terms>。",
+    "install": "安装指南"
   },
   "nav": {
     "label": "主导航",
@@ -167,7 +175,8 @@
     "privacy": "隐私",
     "terms": "条款",
     "cookiePreferences": "Cookie 偏好设置",
-    "copyright": "© {{year}} UnlikeOtherAI."
+    "copyright": "© {{year}} UnlikeOtherAI.",
+    "licence": "许可协议"
   },
   "pages": {
     "siteAgents": {
@@ -178,7 +187,7 @@
     "eu": {
       "navLabel": "欧盟制造与数据驻留",
       "title": "欧盟制造，你的数据存放何处",
-      "summary": "Nessie 的开发地点、你的数据存放位置，以及企业部署可以掌控的内容。"
+      "summary": "Nessie 的开发地点、你的数据存放位置，以及自托管时你能掌控的内容。"
     },
     "contact": {
       "navLabel": "联系",

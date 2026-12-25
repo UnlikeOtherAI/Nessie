@@ -3,12 +3,14 @@ import { ensureInitialPlatformSkills } from '@nessie/knowledge'
 import { INITIAL_PLATFORM_SKILLS } from '../services/platform-skill-seed-data.js'
 import { disconnectPrismaClient, getPrismaClient } from '@nessie/db'
 import { captureNodeFault, flushNodeErrorReporting } from '@nessie/error-reporting/node'
+import { createFileService, getStorage, type FileService } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import { pathToFileURL } from 'node:url'
 import { Pool } from 'pg'
 import { createSubscriptionSecretStoreFromEnv, reconcileRetiredServerCodex } from '@nessie/model-subscriptions'
 
 import { initApiErrorReporting } from '../instrument.js'
+import { refreshRecruitStockPortraits } from '@nessie/team-admin/agent-portrait-stock-refresh'
 import { reconcileTriggerConversations } from '@nessie/team-admin/agent-source-conversation'
 import { reconcileTicketWorkCards } from '@nessie/team-admin/ticket-work-conversation'
 
@@ -40,6 +42,7 @@ export type ReconcileSummary = {
   contactNamesClaimed: number
   contactStreamsLinked: number
   contactStreamsUnresolved: number
+  recruitPortraitsRefreshed: number
   triggerConversationsOpened: number
   ticketWorkCardsWritten: number
   ticketWorkQuestionsWritten: number
@@ -52,6 +55,8 @@ export const runReconcile = async (
   log: ReconcileLog,
   /** The CRM reader for the contact backfill's HubSpot evidence; absent, local evidence only. */
   contactCrm: ContactServiceDeps | null = null,
+  /** Where files are kept, for the recruits' stock portraits; absent, their copies are left as they are. */
+  files: Pick<FileService, 'delete' | 'openStream' | 'store'> | null = null,
 ): Promise<ReconcileSummary> => {
   const retirement = await reconcileRetiredServerCodex({ prisma, secretStore: createSubscriptionSecretStoreFromEnv() })
   log(`retired server Codex: ${retirement.deleted} credential(s) deleted; no active or pending authority`)
@@ -128,7 +133,21 @@ export const runReconcile = async (
   log(`ticket work cards: ${ticketCards.cards} card(s) and ${ticketCards.questions} question(s) written `
     + `of ${ticketCards.examined} examined`)
 
+  // A hired recruit's stock portrait is a copy of the picture that ships: a
+  // redrawn picture replaces every copy of the old one (agent-portraits.md).
+  const portraits = files ? await refreshRecruitStockPortraits(prisma, files, {
+    onFailure: (agentId, error) => {
+      log(`recruit portraits: agent ${agentId} keeps its copy until the next run: `
+        + (error instanceof Error ? error.message : String(error)))
+    },
+  }) : null
+  log(portraits
+    ? `recruit portraits: ${portraits.refreshed} copied again of ${portraits.examined} examined, `
+      + `${portraits.failed} failed`
+    : 'recruit portraits: left as they are, no file storage given')
+
   return {
+    recruitPortraitsRefreshed: portraits?.refreshed ?? 0,
     triggerConversationsOpened: conversations.opened,
     ticketWorkCardsWritten: ticketCards.cards,
     ticketWorkQuestionsWritten: ticketCards.questions,
@@ -162,9 +181,15 @@ const main = async (): Promise<void> => {
       deepCrm: { mcpUrl: config.integrations.deepCrmMcpUrl, identity: null },
       embeddingModel: null,
     }) : null
+    const files = createFileService({
+      maxUploadBytes: config.storage.maxUploadBytes,
+      prisma,
+      signedDownloadMinBytes: config.storage.signedDownloadMinBytes,
+      storage: getStorage(config.storage),
+    })
     await runReconcile(prisma, (message) => {
       console.log(`[reconcile] ${message}`)
-    }, contactCrm)
+    }, contactCrm, files)
   } finally {
     await disconnectPrismaClient()
   }

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 
 import {
+  SPREADSHEET_LIMITS,
   selectionCellCount,
   type SpreadsheetBatchSummary,
   type SpreadsheetIntent,
@@ -31,7 +32,9 @@ import type { Prisma } from '@prisma/client'
 
 import { applySpreadsheetBatch, type ApplySpreadsheetBatchResult } from './apply.js'
 import { parseFilters } from './filter-model.js'
+import { ensureSpreadsheetFormulaTokenizer } from './formula-tokenizer.js'
 import { loadHead, lockSpreadsheetPage, modelAtHead } from './head.js'
+import { recordChange } from './recording.js'
 import type { SpreadsheetServiceDeps, SpreadsheetWriteActor } from './deps.js'
 
 /**
@@ -59,7 +62,7 @@ export type SpreadsheetAction =
   | { op: 'axis'; action: AxisAction }
   | { op: 'tab'; action: TabAction }
 
-const runAction = (
+export const runSpreadsheetAction = (
   model: Parameters<typeof writeRange>[0],
   action: SpreadsheetAction,
 ): SpreadsheetBatchSummary => {
@@ -104,7 +107,7 @@ export type RestructureInput = {
  * Advisory, like the rest of the summary: it feeds the rebase, the filter remap
  * and the version decision, never an authorization one.
  */
-const rebaseIntentsForAction = (action: SpreadsheetAction): SpreadsheetIntent[] => {
+export const rebaseIntentsForAction = (action: SpreadsheetAction): SpreadsheetIntent[] => {
   if (action.op !== 'axis') return []
   const axis = action.action
   switch (axis.kind) {
@@ -139,7 +142,7 @@ const rebaseIntentsForAction = (action: SpreadsheetAction): SpreadsheetIntent[] 
  * summary as intents, the write door's own `remapFiltersForBatch` handles them,
  * and doing it in both places would shift every filter twice.
  */
-const sheetEditsForAction = (
+export const sheetEditsForAction = (
   action: SpreadsheetAction,
   sheetsBefore: number,
 ): SpreadsheetStructuralEdit[] => {
@@ -148,6 +151,7 @@ const sheetEditsForAction = (
   // `newSheet()` always appends, so the index a new sheet gets is the count
   // before the call — the caller never chooses it.
   if (tab.kind === 'addSheet') return [{ kind: 'addSheet', index: sheetsBefore }]
+  if (tab.kind === 'duplicateSheet') return [{ kind: 'addSheet', index: tab.sheet + 1 }]
   if (tab.kind === 'deleteSheet') return [{ kind: 'deleteSheet', index: tab.sheet }]
   if (tab.kind === 'moveSheet') return [{ kind: 'moveSheet', from: tab.sheet, to: tab.toIndex }]
   return []
@@ -176,8 +180,10 @@ const TAB_STRUCTURAL_KINDS: Record<string, SpreadsheetStructuralKind | null> = {
   deleteSheet: 'deleteSheet',
   renameSheet: 'renameSheet',
   moveSheet: 'moveSheet',
+  duplicateSheet: 'addSheet',
   hideSheet: null,
   unhideSheet: null,
+  setSheetColor: null,
 }
 
 /**
@@ -197,7 +203,7 @@ const TAB_STRUCTURAL_KINDS: Record<string, SpreadsheetStructuralKind | null> = {
  * audit text read it, never an authorization one, and the journal still
  * records whatever the engine actually reported.
  */
-const advisorySummaryForAction = (action: SpreadsheetAction): SpreadsheetBatchSummary => {
+export const advisorySummaryForAction = (action: SpreadsheetAction): SpreadsheetBatchSummary => {
   const intents = rebaseIntentsForAction(action)
   const blank = {
     sheetIndexes: [] as number[],
@@ -248,6 +254,9 @@ export const restructureSpreadsheet = async (
   deps: SpreadsheetServiceDeps,
   input: RestructureInput,
 ): Promise<ApplySpreadsheetBatchResult> => {
+  // Without it a sort reorders the rows and leaves every relative formula
+  // pointing at the row it used to be on.
+  if (input.action.op === 'sortRange') await ensureSpreadsheetFormulaTokenizer()
   let edits: SpreadsheetStructuralEdit[] = []
   const intents = rebaseIntentsForAction(input.action)
   const result = await applySpreadsheetBatch(
@@ -266,7 +275,7 @@ export const restructureSpreadsheet = async (
           // The engine helper reports what it touched; the intents say where
           // the grid moved. Both are journalled, because the summary this
           // returns is the one a peer is handed to rebase against.
-          const produced = runAction(model, input.action)
+          const produced = runSpreadsheetAction(model, input.action)
           return intents.length > 0 ? { ...produced, intents } : produced
         },
       },
@@ -305,6 +314,7 @@ export const replaceInSpreadsheet = async (
     options: ReplaceOptions
   },
 ): Promise<SpreadsheetReplaceResult> => {
+  if (input.options.inFormulas) await ensureSpreadsheetFormulaTokenizer()
   const preview = await deps.prisma.$transaction(async (tx) => {
     await lockSpreadsheetPage(tx as never, input.pageId)
     const head = await loadHead(tx as never, input.organizationId, input.pageId)
@@ -340,11 +350,19 @@ export const replaceInSpreadsheet = async (
       clientOpId: input.clientOpId ?? randomUUID(),
       actor: input.actor,
       attribution: input.attribution,
+      // Recorded, so a person's app can undo a replace like any other edit.
       source: {
-        kind: 'server',
-        mutate: (model) => {
-          outcome = replaceInWorkbook(model, input.options)
-          return outcome.summary
+        kind: 'person',
+        prepare: async () => (workbook) => {
+          const recorded = recordChange(workbook, (model) => replaceInWorkbook(model, input.options))
+          outcome = recorded.result
+          const keep = recorded.undoDiffs.byteLength <= SPREADSHEET_LIMITS.maxBatchBytes
+          return {
+            diffs: recorded.diffs,
+            summary: outcome.summary,
+            sheetEdits: [],
+            undo: { kind: keep ? 'edit' : 'final', ofSeq: null, diffs: keep ? recorded.undoDiffs : null },
+          }
         },
       },
     },

@@ -108,6 +108,8 @@ export const activityChange = (item: ActivityItem, words: ActivityWords, thing: 
       return say('checklist_updated')
     case 'evals_updated':
       return say('evals_updated')
+    case 'dependencies_changed':
+      return say('dependencies_changed')
     case 'schedule_changed':
       return fromTo('schedule')
     case 'version_saved':

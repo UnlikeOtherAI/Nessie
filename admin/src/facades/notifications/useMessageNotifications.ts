@@ -20,10 +20,10 @@ import {
 } from '../../lib/push-surface'
 import type { SseFrame } from '../../lib/sse'
 import { channelKeys } from '../channels/keys'
-import { threadKeys } from '../threads/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useEventStream } from '../realtime/event-stream'
+import { refreshMessageReads } from '../channels/message-refresh'
 import type { EventStreamConnection } from '../realtime/event-stream-fanout'
 import { showBrowserNotification } from './browser-notification'
 
@@ -396,12 +396,7 @@ export const useMessageNotifications = (input: {
     if (!isCurrentTeamContent(context)) return
     const channelId = payload.channelId ?? channel?.id
 
-    if (payload.threadId) {
-      void queryClient.invalidateQueries({
-        queryKey: threadKeys.messages(payload.threadId),
-      })
-    }
-    void queryClient.invalidateQueries({ queryKey: channelKeys.all })
+    refreshMessageReads(queryClient, payload, true)
 
     // A move's history card is already shown in its destination. Keep all
     // readers current above without creating in-app, browser or desktop alerts.

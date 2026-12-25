@@ -165,8 +165,9 @@
       "Muokkaa sanoja halutessasi ja lähetä se, ajasta se tai jätä se henkilölle, joka vastaa kyseiselle kanavalle."
     ],
     "after": [
+      "Lähetys keskeytyy, jos Nessien tietojen mukaan joku vastaanottajista on peruuttanut tiimin kaikkien uutiskirjeiden tilauksen tai hänen osoitteensa on pysyvästi virheellinen.",
       "Sanat väärin? <strong>Lähetä takaisin agentille…</strong> muistiinpanon kera. Agentti lukee sen työkalulla <strong>Read The Outbox</strong> ja palauttaa uudelleenkirjoituksen, joka on merkitty <strong>Uudelleenkirjoitettu</strong>.",
-      "Todisteet väärin, kuten väärä rivi tai väärä yritys? Uudelleenkirjoitus muuttaa aiheen, tekstin ja syyn. Jos haluat korvata todisteet, paina <strong>Ohita</strong> ja pyydä edustajaa korvaamaan uusi pyyntö. Pyydä sitä nimeämään vanha viesti syyn mukaan. Vanhassa pyynnössä on jo kyseinen osoite, ja vanha luonnos pysyy kohdassa <strong>Ohitettu</strong>.",
+      "Todisteet väärin, kuten väärä rivi tai väärä yritys? Uudelleenkirjoitus muuttaa aiheen, tekstin ja syyn. Jos haluat korvata todisteet, paina <strong>Älä lähetä</strong> ja pyydä edustajaa korvaamaan uusi pyyntö. Pyydä sitä nimeämään vanha viesti syyn mukaan. Vanhassa pyynnössä on jo kyseinen osoite, ja vanha luonnos pysyy kohdassa <strong>Ei lähetetä</strong>.",
       "Kun asiakas vastaa, avaa hänen keskustelunsa <strong>Asiakkaat</strong> -kohdassa <followUp>valmistaaksesi seurantasi Lähtevät-kansiossa</followUp>."
     ],
     "figure": {

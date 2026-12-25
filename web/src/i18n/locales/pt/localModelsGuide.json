@@ -211,7 +211,9 @@
     "text": [
       "No aplicativo nativo do Nessie, abra <strong>Administração</strong> › <strong>Modelos de IA</strong> › <strong>Voz e áudio</strong>. Se <strong>Ditado local em inglês</strong> estiver disponível no seu dispositivo, baixe o modelo e permita o acesso ao microfone quando gravar pela primeira vez. Use o microfone em uma conversa para ditar e revise o texto antes de enviar.",
       "Em versões para Mac e Windows com <strong>Nessie Dictation</strong> no menu do avatar, escolha-o para abrir a janela de ditado. No Mac, você também pode procurar em <strong>Nessie</strong> › <strong>Ferramentas</strong> por <strong>Ditado</strong>. Use um aplicativo nativo para configurar o ditado local pelo navegador.",
-      "O reconhecimento é executado no seu dispositivo. Um download continua enquanto o aplicativo está aberto e é retomado quando você o reabre. O aplicativo verifica os arquivos antes de disponibilizar o modelo."
+      "O reconhecimento é executado no seu dispositivo. Um download continua enquanto o aplicativo está aberto e é retomado quando você o reabre. O aplicativo verifica os arquivos antes de disponibilizar o modelo.",
+      "Com o ditado local desativado, o modelo da equipa envia a gravação para o serviço de voz da sua equipa. Reveja o texto antes de o enviar.",
+      "Num telemóvel ou tablet, pode remover o modelo descarregado na mesma página para libertar espaço e descarregá-lo novamente mais tarde."
     ]
   },
   "article": {

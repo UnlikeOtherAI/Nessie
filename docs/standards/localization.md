@@ -40,13 +40,18 @@ confirms it. A local login saves the staged choice through the preferences
 endpoint and clears the cookie after confirmation. The SSO provider's own
 pages are outside Nessie's localization surface. Nessie's sign-in completion
 and local bootstrap screens use the same selected language.
-Native wrappers receive the same selected code in the
-existing `nessie:account` WebView message as `language: '<language-code>'`
+The desktop app and phones from before the app core receive the same selected
+code in the `nessie:account` message as `language: '<language-code>'`
 (for example, `language: 'en-GB'`); the message continues to include the
 existing avatar, display name, presence and focus fields.
 The `nessie:locale` message publishes the choice before authentication so
-native chrome and recovery prompts use the sign-in screen's language too.
+their native chrome uses the sign-in screen's language too.
 Native update prompts wait until the stored or bridged locale is available.
+The apps' own sign-in screen (`mobile/src/core/sign-in/screens/SignedOutScreen.tsx`)
+has the same picker. Its choice waits on the device under
+`nessie.native-language.chosen`, goes with the code exchange as `locale`, and
+is saved after the sign-in when that write failed
+(`mobile/src/core/services/language.ts`).
 The platform push test request carries the selected app language, and its APNs
 notification title and body use the matching server-side copy.
 

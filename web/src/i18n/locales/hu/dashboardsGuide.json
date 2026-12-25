@@ -69,7 +69,8 @@
     "after": [
       "Az elrendezés minden húzás vagy átméretezés végén mentődik: a cím alatti sor <strong>Mentés…</strong>, majd <strong>Mentve</strong> feliratot mutat. A <strong>Kész</strong> csak kilép a szerkesztésből, így nincs mit menteni vagy elvetni. Ha valaki más módosította az irányítópultot, miközben Ön rendezte, a sor megmondja: <strong>Valaki más most frissítette</strong>, és az irányítópult az ő módosításával töltődik újra.",
       "Egy irányítópult külön elrendezést tart a széles, a közepes és a telefonszélességű képernyőkhöz. Mindig azt rendezi, amelyet éppen néz.",
-      "A beszélgetés melletti irányítópultot ugyanúgy lehet rendezni, az <strong>Elrendezés szerkesztése</strong> és a <strong>Kész</strong> gombokkal."
+      "A beszélgetés melletti irányítópultot ugyanúgy lehet rendezni, az <strong>Elrendezés szerkesztése</strong> és a <strong>Kész</strong> gombokkal.",
+      "Az irányítópultot a telefonos és táblagépes alkalmazásokban is elrendezheti: válassza a jobb felső menüben a <strong>Szerkesztés</strong> lehetőséget, majd húzza az elemet a fogantyújánál, vagy használja a menüjében a mozgatás és a méret lehetőségeit. A telefon egy oszlopot mutat, ahol az elemek sorrendjét és magasságát módosíthatja; szélesebb képernyőn a szélességüket is módosíthatja, és egymás mellé helyezheti őket."
     ]
   },
   "addWidget": {
@@ -86,7 +87,7 @@
       "Válassza az <strong>Elem hozzáadása</strong> lehetőséget. Az elem az irányítópult alján jelenik meg; húzza oda, ahová tartozik."
     ],
     "after": [
-      "A panel a legegyszerűbb formájában ad hozzá elemet, és már létező forrásokat használ. Új forrás csatlakoztatásához, elem módosításához vagy eltávolításához, egy korábbi időszakhoz való összehasonlításhoz, kártyán lévő trendvonalhoz, egy vonal helyett oszlopokhoz vagy táblázatban lévő állapotcímkékhez kérdezze az Irányítópult-tervezőt."
+      "A panel a legegyszerűbb formájában ad hozzá elemet, és már létező forrásokat használ. Új forrás csatlakoztatásához, elem módosításához vagy eltávolításához, egy korábbi időszakhoz való összehasonlításhoz, kártyán lévő trendvonalhoz, egy vonal helyett oszlopokhoz vagy táblázatban lévő állapotcímkékhez kérdezze az Irányítópult-tervezőt. A telefonos és táblagépes alkalmazásokban saját maga is módosíthat vagy eltávolíthat egy elemet: az irányítópult szerkesztése közben válassza az elem menüjében a <strong>Szerkesztés</strong> vagy az <strong>Eltávolítás</strong> lehetőséget."
     ]
   },
   "upToDate": {
@@ -156,7 +157,7 @@
   "versions": {
     "title": "Módosítások ellenőrzése egy irányítópulton",
     "steps": [
-      "Nyisd meg az irányítópultot, és válaszd az <strong>Előzmények</strong> lehetőséget.",
+      "Nyisd meg az irányítópultot, és válaszd az <strong>Előzmények</strong> lehetőséget. A telefonos és táblagépes alkalmazásokban válassza a jobb felső menüben a <strong>Verziók</strong> lehetőséget.",
       "A <strong>Verziók</strong> alatt ellenőrizd, mikor változott az irányítópult, mi változott, és egy ügynök végezte-e a módosítást."
     ],
     "after": [

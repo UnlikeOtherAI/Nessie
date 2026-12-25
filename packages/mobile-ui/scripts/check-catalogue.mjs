@@ -96,7 +96,8 @@ for (const match of swiftGallery.matchAll(/NessieGalleryPage\(\s*"([^"]+)"([\s\S
   });
 }
 const rnPages = new Map();
-for (const match of rnGallery.matchAll(/id: '([^']+)',[\s\S]*?kind: '(components|example)',[\s\S]*?render: \([^)]*\) => <(\w+)/g)) {
+// Example content has ids of its own. Only the registry declares pages.
+for (const match of read('src/gallery/Gallery.tsx').matchAll(/id: '([^']+)',[\s\S]*?kind: '(components|example)',[\s\S]*?render: \([^)]*\) => <(\w+)/g)) {
   rnPages.set(match[1], { kind: match[2], source: slice(rnGallery, new RegExp(`^export function ${match[3]}\\(`, 'm')) });
 }
 const composePages = new Map();
@@ -190,13 +191,9 @@ for (const name of [...composeViews, ...composeModifiers]) {
 // ── Icons the app's bars already use ───────────────────────────────────────
 
 const icons = JSON.parse(read('tokens/icons.json'));
-const shell = [
-  ['../screen-bar/src/icons.ts', 'material'],
-  ['../../mobile/src/lib/native-stack-symbols.ts', 'sf'],
-];
-for (const [file, key] of shell) {
-  // The library is also used outside this repository, where these files do not exist.
-  if (!existsSync(join(root, file))) continue;
+const [file, key] = ['../screen-bar/src/icons.ts', 'material'];
+// The library is also used outside this repository, where this file does not exist.
+if (existsSync(join(root, file))) {
   for (const match of read(file).matchAll(/^ {2}(\w+): '([^']+)',?$/gm)) {
     const [, name, glyph] = match;
     if (!icons[name]) fail(`tokens/icons.json has no "${name}", which ${relative(root, join(root, file))} uses`);

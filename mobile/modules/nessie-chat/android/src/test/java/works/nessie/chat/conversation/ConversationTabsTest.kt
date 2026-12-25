@@ -4,6 +4,17 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ConversationTabsTest {
+    @Test fun latestEntryRequiresAnOrdinaryConversationWithTheSameRoomAndAgent() {
+        val thread = "846babe9-0635-4674-b3ce-5bf8f8345522"
+        val entry = DirectEntry("studio", "general")
+        assertTrue(entry.accepts("room", "room", "studio", thread, false))
+        assertFalse(entry.accepts("room", "other", "studio", thread, false))
+        assertFalse(entry.accepts("room", "room", "other", thread, false))
+        assertFalse(entry.accepts("room", "room", "studio", thread, true))
+        assertFalse(entry.accepts("room", "room", "studio", "bad", false))
+        assertFalse(entry.copy(general = thread).accepts("room", "room", "studio", thread, false))
+    }
+
     @Test fun aLinkCannotActivateAnUnavailableSectionOrReplaceAReply() {
         val controls = listOf("conversations", "messages", "files")
         assertEquals("messages", selectedConversationTab("conversations", controls, false))
@@ -29,16 +40,7 @@ class ConversationTabsTest {
         assertFalse(canStartTrigger("active", "event", false))
     }
 
-    @Test fun participantNeedsBothAnOwnedThreadAndAnEnabledChoice() {
-        val messages = "messages" to "Messages"
-        val triggers = "triggers" to "Triggers"
-        val tickets = "tickets" to "Tickets"
-        val all = listOf(messages, triggers, tickets)
-        assertEquals(listOf(messages), conversationTabs(all, null, false))
-        assertEquals(listOf(messages, triggers), conversationTabs(all, null, true))
-        assertEquals(listOf(messages), conversationTabs(all, listOf(messages), true))
-        assertEquals(listOf(messages), conversationTabs(listOf(messages), all, false))
-        assertEquals(all, conversationTabs(all, all, false))
+    @Test fun aConversationThreadMustBeItsOwnRoomAndAgents() {
         assertTrue(matchesDirectThread("a", "t", "g", "p", "a", "t", "p", false))
         assertFalse(matchesDirectThread("a", "t", "g", "p", "b", "t", "p", false))
         assertFalse(matchesDirectThread("a", "t", "g", "p", "a", "t", "q", false))

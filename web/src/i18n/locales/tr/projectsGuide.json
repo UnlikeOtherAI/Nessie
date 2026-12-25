@@ -33,10 +33,45 @@
       "Yeni projenin Yapılacak, Devam ediyor, İnceleme ve Tamamlandı sütunları ve Bug, Feature ve Epic görev türleriyle birlikte, <strong>Ana pano</strong> adında bir panosu vardır. Bunların herhangi birini yeniden adlandırın ya da değiştirin; bkz. <boards>Panolar ve görevler</boards>."
     ]
   },
+  "kickoff": {
+    "title": "Yeni bir projeyi “Beni sorgula” ile planlayın",
+    "text": [
+      "Bir proje, önce birisi zor soruları sorduğunda daha kolay kurulur. CTO ajanınız ya da projeleri yöneten başka bir ajan sizinle görüşüp yanıtları belge olarak yazabilir."
+    ],
+    "steps": [
+      "Yeni projeyi açın. <strong>Genel bakış</strong>, <strong>Bu projeyi planla</strong> kartını gösterir.",
+      "<strong>Beni sorgula</strong>’yı seçin. Projenin kanalında bir görüşme açılır ve ajan ne kadar derine inmek istediğinizi sorar: ürün ve mimari mi, yoksa yalnızca ürün mü.",
+      "Kartları yanıtlayın. Her kartta birkaç soru, önerilen yanıtlar ve her birinin ne anlama geleceği yer alır. Birini seçin, kendi yanıtınızı yazın ya da henüz bilmediğinizi söyleyin.",
+      "Ajanın projenin <strong>Belgeler</strong> bölümüne yazdığı belgeleri okuyun: <code>project-brief.md</code>, <code>decisions.md</code> ve mimariden konuştuysanız <code>architecture.md</code>. Bir kişi yayımlayana kadar taslaktırlar."
+    ],
+    "after": [
+      "Ajan önce projede zaten bulunanları okur ve bunları yeniden sormaz. Sorular projenin kime yönelik olduğunu (yalnızca siz, şirketiniz ya da başka şirketler), platformları (web, yerel uygulamalar, Flutter ya da React Native), kaç kişinin kullanacağını, dilleri, verileri ve gizliliği, oturum açmayı, parayı ve tarihleri kapsayabilir.",
+      "Proje bir özete sahip olduğunda kart kaybolur. <strong>Gerekli değil</strong> onu herkes için kaldırır; <strong>Ayarlar</strong> → <strong>Genel</strong> yolundan geri getirebilirsiniz. Ajana projenin herhangi bir genel kanalında istediğiniz zaman da sorabilirsiniz: “Bu proje hakkında beni sorgula.”",
+      "Kart yalnızca projeleri yöneten bir ajan projenin genel kanallarından birinde çalışabiliyorsa görünür. Görevleri olan 30 günden eski bir proje bunu göstermez."
+    ]
+  },
   "overview": {
     "title": "Genel bakış",
     "text": [
       "<strong>Overview</strong> olur proje's front sayfa. Its tiles open <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>kanallar</strong>, <strong>kişiler</strong> ve <strong>ayarlar</strong>."
+    ]
+  },
+  "stalled": {
+    "title": "İlerlemeyi durduran görevler",
+    "text": [
+      "Nessie, devam eden her görevi denetler. İlerlemeyen görevler <strong>Genel bakış</strong> sayfasında <strong>İşleminizi bekliyor</strong> altında, nedeni ve ne kadar süredir bu durumda olduklarıyla birlikte listelenir:"
+    ],
+    "items": [
+      "<strong>Bir kişinin yanıt vermesini bekliyor</strong>: bir ajan soru sormuş ya da onay gerekiyor.",
+      "<strong>Başka bir görevi bekliyor</strong>: bağlı olduğu bir görev bitmemiş.",
+      "<strong>Birleştirildi, ama hâlâ Devam ediyor</strong>: kod birleştirilmiş, ama görev kapatılmamış.",
+      "<strong>Ajan henüz başlamadı</strong> ya da <strong>Ajan üzerinde çalışmayı bıraktı</strong>: görev bir ajana ait, ama hiçbir iş çalışmıyor.",
+      "<strong>Onu ilerleten bir şey yok</strong>: bir ajan görev üzerinde çalışıyor, ama en az bir saattir hiçbir şey olmadı ve planlanmış bir şey yok.",
+      "<strong>Etkinlik yok</strong>: üç gündür kimse göreve dokunmadı."
+    ],
+    "after": [
+      "Bir ajanın kendi görevi sessizleştiğinde, Nessie o ajanı uyandırıp göreve bakmasını sağlar. Ajan ardından devam eder, birine sorar ya da ne zaman yeniden bakacağını söyler.",
+      "Projenin kanallarında onunla konuştuğunuzda, projeyi yöneten bir ajana kaç görevin durduğu bildirilir. Ona “Hangi görevler takılı kaldı?” diye sorun; görevleri okur ve yapabildiklerini çözer."
     ]
   },
   "people": {
@@ -64,6 +99,12 @@
     ],
     "after": [
       "<strong>Ayarlar</strong> → <strong>Genel</strong> → <strong>Görünürlük</strong> bölümünde değiştirin. Sayfa, değişikliği yaptığınız anda ne anlama geldiğini söyler."
+    ]
+  },
+  "sharedTeams": {
+    "title": "Başka bir ekiple paylaşılan projeler",
+    "text": [
+      "Bir projedeki pano başka bir ekiple paylaşıldığında, o ekibin küçük resmi listelerde proje adının yanında ve projenin üst kısmında görünür. Aldığınız bir pano, geldiği ekibin resmini gösterir."
     ]
   },
   "agents": {
@@ -142,6 +183,10 @@
     "create": {
       "alt": "Ad alanı, Herkese açık olarak ayarlı bir Görünürlük seçeneği ve bir Proje oluştur düğmesi olan Proje oluştur iletişim kutusu.",
       "caption": "Bir proje oluşturma."
+    },
+    "kickoff": {
+      "alt": "Yeni bir projenin Genel bakış sayfası; Bu projeyi planla kartı ile Beni sorgula ve Gerekli değil düğmeleri",
+      "caption": "Yeni bir proje, görüşmeyi Genel bakış sayfasında sunar."
     },
     "people": {
       "alt": "Projenin İnsanlar ayarları: e-posta adresleri ve bir kaldır düğmesiyle üç üye, altlarında bir Ekle düğmesiyle Bu projeye ekle.",

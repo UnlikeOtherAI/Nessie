@@ -1,0 +1,31 @@
+{
+  "id": "0f8fad5b-d9cb-469f-a165-70867728950e",
+  "state": "failed",
+  "tableId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "source": {
+    "kind": "page",
+    "id": "0f8fad5b-d9cb-469f-a165-70867728950e",
+    "name": "Venues",
+    "format": "xlsx",
+    "sheet": "Venues",
+    "firstRowIsHeadings": true
+  },
+  "rowsTotal": 10,
+  "rowsDone": 4,
+  "rowsSkipped": 1,
+  "skipped": [
+    {
+      "row": 3,
+      "column": "seats",
+      "value": "many",
+      "reason": "invalid_value"
+    }
+  ],
+  "failure": {
+    "code": "limit_rows",
+    "path": "",
+    "message": "A table holds at most 5 rows."
+  },
+  "createdAt": "2026-11-17T09:00:00Z",
+  "updatedAt": "2026-11-17T09:00:01Z"
+}

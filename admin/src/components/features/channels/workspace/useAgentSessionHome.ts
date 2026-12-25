@@ -1,3 +1,5 @@
+import { nativeBrowserContext } from '../../../../lib/native-kelpie'
+import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useCallback, useState } from 'react'
 
@@ -16,7 +18,7 @@ import { MessageNotSentError, type ComposerDelivery } from '../composer-delivery
 import { agentHomeComposerDraftKey } from '../composer-draft'
 
 /** What a first message carries: whatever any message can, under its own key. */
-type FirstMessage = {
+type FirstMessage = Pick<ComposerDelivery, 'nativeBrowserClientId' | 'nativeBrowserInstallationId' | 'kelpieDeviceId'> & {
   agentMentions: AgentMention[]
   attachmentIds: string[]
   clientMessageId: string
@@ -78,6 +80,7 @@ export const useAgentSessionHome = (input: {
   threadRoute: boolean
 }): AgentSessionHomeState | null => {
   const { t } = useTranslation('agentConversations')
+  const subject = useAuthSession().me?.auth?.uoaSubject
   const navigate = useOpenRoute()
   const { mutateAsync: startConversation } = useStartAgentConversation()
   const { mutateAsync: sendMessage } = useSendMessageToThread()
@@ -142,6 +145,7 @@ export const useAgentSessionHome = (input: {
       setError(null)
       setAsking(true)
       open({
+        ...nativeBrowserContext(subject),
         agentMentions: [], attachmentIds: [], clientMessageId: newChannelConversationMessageId(), content: question,
       })
         .then((path) => void navigate(path))

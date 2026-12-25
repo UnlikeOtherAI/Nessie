@@ -1,7 +1,8 @@
 import { routeParams, scalarQuery } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
-import { isAdminActor, SetChannelMuteRequestSchema } from '@nessie/schemas'
+import { isAdminActor, parseChannelId, SetChannelMuteRequestSchema } from '@nessie/schemas'
+import { publishDirectoryChange, publishUserDirectoryChange } from '../realtime/publish-invalidation.js'
 
 import {
   ChannelRecordSchema,
@@ -29,7 +30,7 @@ import {
 import { emitAuditEvent } from '../services/audit.js'
 import { ChannelDecisionPolicyError, ChannelTeamAccessError } from '@nessie/team-admin'
 import {
-  isOwnSharedAgentSingleDm,
+  isMemberSharedAgentSingleDm,
   resolveHomeAgentConversation,
 } from '../services/private-agent-conversations.js'
 import { registerChannelDirectoryRoutes } from './channel-directory.js'
@@ -203,6 +204,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       metadata: { muted: updated.muted, setting: 'notifications' },
     })
 
+    publishUserDirectoryChange(deps.realtimeHub, actorContext, { kind: 'channel', id: parseChannelId(channelId) })
     return createApiResponse({ muted: updated.muted })
   })
 
@@ -261,6 +263,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       return reply
     }
 
+    publishDirectoryChange(deps.realtimeHub, actorContext, { kind: 'channel', id: parseChannelId(channel.id) })
     return createApiResponse(ChannelRecordSchema.parse(channel))
   })
 
@@ -291,6 +294,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       outcome: 'success',
       metadata: { archived: true },
     })
+    publishDirectoryChange(deps.realtimeHub, actorContext, { kind: 'channel', id: parseChannelId(channel.id) })
     return createApiResponse(ChannelRecordSchema.parse(channel))
   })
 
@@ -461,13 +465,14 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       return reply.code(201).send(createApiResponse(ChannelRecordSchema.parse(outcome.channel)))
     }
 
-    // Owner, admin, or the live owner starting a 1:1 DM with their own shared agent
-    // (matching `selectAddressableAgents` in `admin/src/lib/channel-compose-recipients.ts`).
-    const ownSharedAgentDm = agentIds.length > 0
+    // Owner, admin, or a member starting a 1:1 DM with a shared agent that is theirs to
+    // open: their own, or one an admin opened to the team's people (matching
+    // `selectAddressableAgents` in `admin/src/lib/channel-compose-recipients.ts`).
+    const memberSharedAgentDm = agentIds.length > 0
       && !isAdminActor(actorContext)
       && actorContext.actor.actorType === 'user'
-      && await isOwnSharedAgentSingleDm(prisma, agentConversationInput)
-    if (agentIds.length > 0 && !ownSharedAgentDm && !requireOrgAdmin(actorContext, reply)) return reply
+      && await isMemberSharedAgentSingleDm(prisma, agentConversationInput)
+    if (agentIds.length > 0 && !memberSharedAgentDm && !requireOrgAdmin(actorContext, reply)) return reply
 
     const channel = await findOrCreatePrivateConversationChannel(prisma, {
       actorContext, identityDirectory: deps.uoaIdentityDirectory,

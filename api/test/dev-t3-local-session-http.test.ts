@@ -46,6 +46,11 @@ dbTest('local T3 session bridge streams bounded history, paginates, loads items 
     })
     registerDevMachineRoutes(app, deps)
 
+    // Without an answer from UOA only T3 Code's sessions are offered.
+    const features = await app.inject({ url: '/api/v1/executors/dev/features' })
+    assert.equal(features.statusCode, 200, features.body)
+    assert.deepEqual(features.json().data, { otherSessions: false })
+
     const envId = randomUUID()
     const threadId = 'thread-local-1'
     const listing = await app.inject({ url: '/api/v1/executors/dev/machines/t3-sessions' })
@@ -79,6 +84,7 @@ dbTest('local T3 session bridge streams bounded history, paginates, loads items 
     const driveBridge = async <T>(
       httpPromise: Promise<T>,
       answer: (req: T3LocalBridgeRequest) => unknown,
+      refusal?: { status: number; code: string; error: string },
     ): Promise<T> => {
       const response = Promise.resolve(httpPromise)
       for (let attempt = 0; attempt < 80; attempt++) {
@@ -86,7 +92,8 @@ dbTest('local T3 session bridge streams bounded history, paginates, loads items 
         const req = beat.t3LocalBridgeRequests?.[0]
         if (req) {
           const payload = answer(req)
-          await heartbeat({ id: req.id, ok: true, status: 200, payloadGzip: gz(payload) })
+          await heartbeat(refusal ? { id: req.id, ok: false, ...refusal }
+            : { id: req.id, ok: true, status: 200, payloadGzip: gz(payload) })
           break
         }
         await delay(25)
@@ -144,6 +151,14 @@ dbTest('local T3 session bridge streams bounded history, paginates, loads items 
     assert.equal(detail.items.length, 2)
     assert.equal(detail.runs[0].id, 'run-1')
     assert.equal(detail.providers[0].provider, 'codex')
+    assert.equal(detail.bridgeErrorCode, null)
+
+    // A computer that cannot read the session says why, by a code a client can word.
+    const refusedRes = await driveBridge(app.inject({ url: base, method: 'GET' }), () => null,
+      { status: 503, code: 't3_offline', error: 'T3 Code is not running on this computer.' })
+    assert.equal(refusedRes.statusCode, 200, refusedRes.body)
+    assert.equal(refusedRes.json().data.bridgeReady, false)
+    assert.equal(refusedRes.json().data.bridgeErrorCode, 't3_offline')
 
     // 2. Paginated history read -> returns older page and nextCursor.
     const historyRes = await driveBridge(
@@ -262,6 +277,13 @@ dbTest('local T3 session bridge streams bounded history, paginates, loads items 
     assert.equal(interruptRes.json().data.interrupted, true)
     const hidden = base.replace(threadId, 'not-listed')
     assert.equal((await app.inject({ url: hidden + '/history?cursor=abc' })).statusCode, 404)
+    // While the computer is not answering, nothing says the session is gone: a reader keeps its saved copy.
+    const { lastSeenAt } = await prisma.executor.findUniqueOrThrow({ where: { id: world.executorId } })
+    await prisma.executor.update({ where: { id: world.executorId }, data: { lastSeenAt: new Date(0) } })
+    const asleep = await app.inject({ url: hidden })
+    assert.equal(asleep.statusCode, 503, asleep.body)
+    assert.equal(asleep.json().error.code, 'COMPUTER_NOT_ANSWERING')
+    await prisma.executor.update({ where: { id: world.executorId }, data: { lastSeenAt } })
     const invalid = await app.inject({ url: base + '/inspect', method: 'POST',
       payload: { kind: 'workspace', cwd: '/other' } })
     assert.equal(invalid.statusCode, 400)

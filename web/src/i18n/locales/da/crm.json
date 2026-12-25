@@ -56,7 +56,6 @@
   "start": {
     "title": "Kom i gang på en eftermiddag",
     "steps": [
-      "Åbn <strong>Clients</strong>, og tryk på <strong>Prøv Clients gratis i en måned</strong>.",
       "Under <strong>Admin</strong> › <strong>Clients</strong> › <strong>Kanaler</strong> tilføjer du en <channels>chat på hjemmesiden eller din Facebook-side</channels>.",
       "Sæt en agent på kanalen, og vælg <strong>Udkast til godkendelse</strong>, så du ser hvert svar, før det sendes.",
       "<crm>Importér dine kontakter</crm> fra et spreadsheet, og læg de faste kunder på en liste.",

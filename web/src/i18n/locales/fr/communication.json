@@ -47,7 +47,7 @@
     "title": "Vos conversations restent celles de votre équipe",
     "items": [
       "<strong>Les équipes sont séparées.</strong> Rien des canaux, des documents ou des agents d’une équipe n’apparaît dans une autre, même pour le propriétaire de l’organisation.",
-      "<strong>Conçu et hébergé en Europe.</strong> Nessie est conçu par une entreprise européenne et hébergé chez des prestataires européens. Les entreprises clientes peuvent l’exploiter sur leur propre infrastructure, installée et assistée par notre équipe.",
+      "<strong>Conçu et hébergé en Europe.</strong> Nessie est conçu par une entreprise européenne et hébergé chez des prestataires européens. Vous pouvez aussi héberger Nessie sur votre propre infrastructure.",
       "<strong>Votre connexion, vos personnes.</strong> Votre organisation, vos équipes et vos collaborateurs viennent de votre fournisseur d’identité, jamais d’une seconde copie."
     ],
     "link": "Lire <eu>où vivent vos données</eu>."

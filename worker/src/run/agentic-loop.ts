@@ -165,6 +165,20 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     ...(resume?.toolResults ? { restored: resume.toolResults } : {}),
   })
 
+  // The same atomic delivery at the iteration top and after a proposed final answer.
+  const appendArrivals = async (): Promise<boolean> => {
+    if (!input.arrivals) return false
+    const turns = await drainGate.expiry(input.arrivals.deliver(
+      (turns) => ({ ...snapshot(), messages: [...messages, ...turns],
+        ...(turns.some(turn => providerInputAdapterOf(turn) === 'steering_message')
+          ? { discoveryContinuation: { ignoredThrough: Object.keys(toolRecorder.recorded()).at(-1),
+            reviews: 0, allowedThrough: 0 } } : {}) })))
+    messages.push(...turns)
+    const steered = turns.some(turn => providerInputAdapterOf(turn) === 'steering_message')
+    if (steered) discovery.reset(toolRecorder.recorded())
+    return steered
+  }
+
   // Every exit saves the admitted working transcript and physical totals.
   const finish = async (
     exhaustedBudget: BudgetExhaustionReason | null,
@@ -225,24 +239,8 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     // answered first: that batch's calls are already in the transcript.
     if (!reenteredToolCalls && await pauseRequested()) return paused()
 
-    // The iteration top, the one boundary where what reached the run joins it:
-    // the person's steers and every message that arrived in its conversation
-    // since it last read — after a settled batch, the completion review's
-    // `continuing` hop, or the setup before the first inference — so the next
-    // inference, and the compaction before it, holds them. Only once every stop
-    // above has passed, so a run about to end takes nothing it would not
-    // answer; never on a pass re-entering a batch, whose open exchange takes no
-    // turns, nor while provider-output recovery is pending. An advisory effort
-    // reminder never withholds new instructions.
-    if (!reenteredToolCalls && !outputFinalization.pending && input.arrivals) {
-      const turns = await drainGate.expiry(input.arrivals.deliver(
-        (turns) => ({ ...snapshot(), messages: [...messages, ...turns],
-          ...(turns.some(turn => providerInputAdapterOf(turn) === 'steering_message')
-            ? { discoveryContinuation: { ignoredThrough: Object.keys(toolRecorder.recorded()).at(-1),
-              reviews: 0, allowedThrough: 0 } } : {}) })))
-      messages.push(...turns)
-      if (turns.some(turn => providerInputAdapterOf(turn) === 'steering_message')) discovery.reset(toolRecorder.recorded())
-    }
+    // An open batch and provider-output recovery must finish their own exchange first.
+    if (!reenteredToolCalls && !outputFinalization.pending) await appendArrivals()
     // Delivery can settle during drain grace, including after a rolled-back
     // append. Hand over before advancing the checkpoint or asking the model.
     drainGate.assert()
@@ -375,6 +373,8 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
         allInvocations, cancelled: cancellationRequested,
         deliveredToConversation, followUp, lastAssistantText, messages,
         outputFinalization, result, safeOutputText,
+        ...(input.arrivals?.steeringWaiting && !finalizationPending
+          ? { steeringWaiting: input.arrivals.steeringWaiting, appendArrivals } : {}),
         reviewCompletion: input.reviewCompletion && ((reviewed, answer, options) =>
           input.reviewCompletion!(reviewed, answer, { ...options, tools: toolSnapshot?.descriptors ?? input.tools })),
       })).catch(interruptedExit)

@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Harden native Projects, Knowledge, Search, News, and Feedback routing on iOS and Android",
+  "changes": [
+    "Admitted query parameters on native Knowledge, Search, News, and Feedback routes and aligned iOS Channels home navigation and title hints with Projects routes.",
+    "Resolved iOS SwiftUI strict lint and concurrency issues in native Projects and Work utility screens.",
+    "Permitted Projects, Knowledge, Search, News, and Feedback routes during Android returning-launch restoration and fixed Knowledge folder deep links."
+  ],
+  "pullRequest": 264
+}

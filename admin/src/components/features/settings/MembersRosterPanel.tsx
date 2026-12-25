@@ -105,17 +105,9 @@ const teamNotLinked = (error: unknown): boolean =>
  * invitations and automatic-access rules on the same Pending and Automatic
  * tabs a team's administrator uses for the team's.
  */
-export const MembersRosterPanel = ({
-  host,
-  organisation,
-  team,
-}: {
-  host?: SettingsTabHostProps
-  /** The viewer administers the organisation, so its whole roster is one more tab. */
-  organisation: boolean
-  /** The working team, whose roster this is. Absent, the page opens on the organisation's. */
-  team?: { id: string; name: string }
-}) => {
+export function useMembersRoster({ organisation, team }: {
+  organisation: boolean; team?: { id: string; name: string }
+}) {
   const { t } = useTranslation('settings')
   const { me, token } = useAuthSession()
   const [searchParams] = useSearchParams()
@@ -197,6 +189,28 @@ export const MembersRosterPanel = ({
   const members = roster.items
   const invitationsRows = invitations.items
   const tabPanelId = `members-tabpanel-${tab}`
+  return { t, me, token, searchParams, inviteOpen, setInviteOpen, selectedMember, setSelectedMember,
+    selectedInvitation, setSelectedInvitation, readingMember, setReadingMember, isAdmin, tab, setTab, status,
+    setStatus, people, scope, list, teamId, roster, invitations, current, permissions, guestsTab, canInvite,
+    inviteRequested, closeInvite, tabs, notLinked, members, invitationsRows, tabPanelId }
+}
+
+export const MembersRosterPanel = ({
+  host,
+  organisation,
+  team,
+}: {
+  host?: SettingsTabHostProps
+  /** The viewer administers the organisation, so its whole roster is one more tab. */
+  organisation: boolean
+  /** The working team, whose roster this is. Absent, the page opens on the organisation's. */
+  team?: { id: string; name: string }
+}) => {
+  const { t, me, token, searchParams, inviteOpen, setInviteOpen, selectedMember, setSelectedMember,
+    selectedInvitation, setSelectedInvitation, readingMember, setReadingMember, isAdmin, tab, setTab, status,
+    setStatus, people, scope, list, teamId, roster, invitations, current, permissions, guestsTab, canInvite,
+    inviteRequested, closeInvite, tabs, notLinked, members, invitationsRows, tabPanelId } =
+    useMembersRoster({ organisation, team })
   return (
     <SettingsPanel footer={current ? <PaginationFooter
               canNext={current.canNext}

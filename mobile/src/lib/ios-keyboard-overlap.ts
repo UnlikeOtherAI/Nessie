@@ -4,7 +4,7 @@ import { keyboardOverlapHeight } from './keyboard-overlap'
 
 /**
  * The keyboard's overlap with the window on iOS, kept current as it moves.
- * See keyboard-overlap.ts for why the WebView frame, not the page, owns it.
+ * `keyboard-overlap.ts` says what counts as covered.
  */
 export const useIosKeyboardOverlap = (windowWidth: number, windowHeight: number): number => {
   const [overlap, setOverlap] = useState(0)

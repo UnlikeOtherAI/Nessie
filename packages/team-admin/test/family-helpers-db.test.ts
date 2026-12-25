@@ -15,6 +15,8 @@ import {
   writeTeamInterface,
   type NessieRecruitDeps,
 } from '../src/index.js'
+import { recruitStockPortrait } from '../src/agent-portrait-stock.js'
+import { refreshRecruitStockPortraits } from '../src/agent-portrait-stock-refresh.js'
 import { BASIL_INSTRUCTIONS, BASIL_PERSONALITY } from '../src/recruits/family/basil-instructions.js'
 import { agentStoreTestDeps, dbTest, withPublisher, type PublisherSeed } from './agent-store-db-fixture.js'
 
@@ -187,6 +189,45 @@ dbTest('a family helper is hired with its texts, its one portrait undrawn even i
       assert.deepEqual(setup.items, hired.setup.items, 'the list reads the same afterwards')
     })
   })
+
+dbTest('a helper hired before its picture was redrawn gets the picture that ships, and only then', async () => {
+  await withFamily('family-portrait-refresh', async (prisma, seed, deps) => {
+    const actor = seed.actor(seed.owner.id, 'member', seed.teamB.id)
+    const organizationId = seed.organization.id
+    const portraitOf = async (id: string) => prisma.agent.findUniqueOrThrow({
+      select: { avatarAttachmentId: true, avatarOrigin: true, avatarStockDigest: true, avatarStyle: true },
+      where: { id },
+    })
+    const refresh = () => refreshRecruitStockPortraits(prisma, deps.files, { organizationId })
+    const shipped = recruitStockPortrait('digit', { preset: 'little-nessies' })?.digest
+    assert.match(shipped ?? '', /^sha256:[0-9a-f]{64}$/)
+
+    const digit = (await hireNessieRecruit(prisma, deps, actor, 'digit')).agentId
+    const lingo = (await hireNessieRecruit(prisma, deps, actor, 'lingo')).agentId
+    const hired = await portraitOf(digit)
+    assert.equal(hired.avatarStockDigest, shipped, 'a hire records which picture it copied')
+    assert.deepEqual(await refresh(), { examined: 2, failed: 0, refreshed: 0 }, 'a copy of the shipped picture stays')
+    assert.equal((await portraitOf(digit)).avatarAttachmentId, hired.avatarAttachmentId)
+
+    // Digit as hired before the record existed, and Lingo with a parent's own picture since.
+    await prisma.agent.update({ data: { avatarStockDigest: null }, where: { id: digit } })
+    await prisma.agent.update({ data: { avatarOrigin: 'uploaded', avatarStockDigest: null }, where: { id: lingo } })
+    const own = await portraitOf(lingo)
+    assert.deepEqual(await refresh(), { examined: 1, failed: 0, refreshed: 1 })
+    const redrawn = await portraitOf(digit)
+    assert.notEqual(redrawn.avatarAttachmentId, hired.avatarAttachmentId, 'the old copy is replaced')
+    assert.deepEqual([redrawn.avatarOrigin, redrawn.avatarStockDigest, redrawn.avatarStyle],
+      ['stock', shipped, { preset: 'little-nessies' }])
+    const stored = await prisma.attachment.findUniqueOrThrow({ where: { id: redrawn.avatarAttachmentId ?? '' } })
+    assert.deepEqual([stored.mime, stored.organizationId, stored.uploaderId], ['image/webp', organizationId, null])
+    assert.deepEqual(await portraitOf(lingo), own, 'a person\'s own picture is never replaced')
+
+    // A copy of an earlier drawing is replaced too, and a second run finds nothing to do.
+    await prisma.agent.update({ data: { avatarStockDigest: `sha256:${'0'.repeat(64)}` }, where: { id: digit } })
+    assert.deepEqual(await refresh(), { examined: 1, failed: 0, refreshed: 1 })
+    assert.deepEqual(await refresh(), { examined: 1, failed: 0, refreshed: 0 })
+  })
+})
 
 dbTest('the Sales Director still lists its setup rows and writes no tool policy', async () => {
   await withFamily('family-work-unchanged', async (prisma, seed, deps) => {

@@ -200,7 +200,7 @@
       },
       "host": {
         "title": "Pokrenite ga tamo gdje trebaju biti vaši podaci.",
-        "text": "Poslovni korisnici mogu hostirati platformu Nessie na infrastrukturi svoje organizacije, a postavlja je i podržava naš tim. Instalirajte Nessie Computer kako biste povezali vlastito računalo."
+        "text": "Odaberite Nessie Cloud ili pokrenite cijelu platformu na vlastitim poslužiteljima."
       }
     },
     "panel": {
@@ -258,14 +258,14 @@
           "files": "Datoteke · vaš prostor za pohranu",
           "models": "Modeli · vaši vlastiti AI računi"
         },
-        "free": "Postavlja i podržava Nessie tim"
+        "free": "Sve značajke, neograničeno korisnika i agenata"
       }
     }
   },
   "pricing": {
     "kicker": "Cijene",
-    "title": "Jednostavna cijena koja raste s vašim timom.",
-    "text": "Plaćate po osobi i za pohranu koju koristite. AI zaposlenici ne zauzimaju mjesto — mogu koristiti vaše AI račune ili Nessie kredite.",
+    "title": "Odaberite gdje će Nessie raditi.",
+    "text": "Nessie Cloud vodimo mi za vas. Kad sami hostirate, brinete se o svojim poslužiteljima, ažuriranjima i sigurnosnim kopijama.",
     "plan": {
       "name": "Nessie Cloud",
       "price": {
@@ -284,11 +284,6 @@
         "Odobrenja, revizijski trag i evidencija troškova"
       ],
       "cta": "Zatražite pozivnicu"
-    },
-    "selfHost": {
-      "title": "Hosting za poslovne korisnike",
-      "text": "Poslovni korisnici mogu postaviti platformu Nessie na vlastitu infrastrukturu, a mi je s njima postavljamo i podržavamo. Za dogovor nam pišite na <email/>. Za povezivanje vlastitog računala instalirajte Nessie Computer.",
-      "cta": "Javite nam se za poslovni hosting"
     },
     "byo": {
       "title": "Donesite vlastite AI račune",
@@ -310,7 +305,7 @@
       },
       {
         "value": "Vaš izbor",
-        "label": "infrastrukture za hosting za poslovne korisnike"
+        "label": "pružatelja hostinga"
       }
     ]
   },
@@ -370,7 +365,7 @@
       "data": {
         "label": "podaci",
         "value": "Izrađeno u EU-u",
-        "detail": "Hosting na vašoj infrastrukturi za poslovne korisnike"
+        "detail": "Hostirajte Nessie na svojoj infrastrukturi"
       }
     }
   },

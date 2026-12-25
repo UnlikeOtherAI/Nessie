@@ -44,12 +44,11 @@ const FieldError = ({ field, message }: { field: TicketFormField; message?: stri
 const Section = TriggerFieldSection
 
 /** A board's In progress columns: where a board's work usually starts, so a new trigger starts there. */
-const startColumnsOf = (board: { columns: { category: string; id: string }[] } | undefined): string[] =>
+export const startColumnsOf = (board: { columns: { category: string; id: string }[] } | undefined): string[] =>
   (board?.columns ?? []).filter((column) => column.category === 'in_progress').map((column) => column.id)
 
-export const TicketTriggerFields = ({
-  errors, form, projectId: channelProjectId, privateHome = false, setForm,
-}: TicketTriggerFieldsProps) => {
+export function useTicketTriggerFields({ form, projectId: channelProjectId, privateHome = false, setForm }:
+  Omit<TicketTriggerFieldsProps, 'errors'>) {
   const { t } = useTranslation('triggers')
   const ticket = form.ticket ?? getDefaultTicketState()
   const { data: projects = [] } = useProjects(privateHome)
@@ -94,6 +93,14 @@ export const TicketTriggerFields = ({
 
   const columns = board?.columns ?? []
 
+  return { t, ticket, projects, boards, types, mirrored, manual, combined, legacy, patch, toggle, columns }
+}
+
+export const TicketTriggerFields = ({
+  errors, form, projectId: channelProjectId, privateHome = false, setForm,
+}: TicketTriggerFieldsProps) => {
+  const { t, ticket, projects, boards, types, mirrored, manual, combined, legacy, patch, toggle, columns } =
+    useTicketTriggerFields({ form, projectId: channelProjectId, privateHome, setForm })
   return (
     <div className="grid gap-5 md:grid-cols-2">
       {privateHome ? (
@@ -183,7 +190,8 @@ export const TicketTriggerFields = ({
                 description={ends
                   ? t('ticket.endsWorkCannotStart')
                   // The category, when the name does not already say it.
-                  : columnName.trim().toLocaleLowerCase() === t(`ticket.categories.${column.category}`).toLocaleLowerCase()
+                  : columnName.trim().toLocaleLowerCase()
+                    === t(`ticket.categories.${column.category}`).toLocaleLowerCase()
                     ? undefined
                     : t(`ticket.categories.${column.category}`)}
                 disabled={ends && !ticket.pickupColumnIds.includes(column.id)}

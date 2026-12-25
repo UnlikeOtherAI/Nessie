@@ -180,6 +180,7 @@ export const AgentsGuidePage = () => {
       <RichItems items={copy.specialists.notes} />
 
       <h2 id="delete">{copy.delete.title}</h2>
+      <p>{copy.delete.mobile}</p>
       <p><Rich text={copy.delete.text} /></p>
 
       <h2 id="words">{copy.words.title}</h2>

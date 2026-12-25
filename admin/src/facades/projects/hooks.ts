@@ -6,7 +6,7 @@ import {
   TeamDirectoryRecordSchema,
   type ProjectDirectoryDisplayEntry,
 } from '@nessie/schemas'
-import type { ProjectMemberRecord, ProjectRecord, TeamRecord } from '../../lib/api-client'
+import type { ApiClient, ProjectMemberRecord, ProjectRecord, TeamRecord } from '../../lib/api-client'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { channelKeys } from '../channels/keys'
@@ -40,14 +40,16 @@ export const useProjectDirectory = () => usePagedList<ProjectDirectoryDisplayEnt
   schema: ProjectDirectoryEntrySchema.array(),
 })
 
+export const projectMembersQuery = (api: ApiClient, projectId: string | null) => ({
+  enabled: Boolean(projectId),
+  queryFn: () => api.get<ProjectMemberRecord[]>(`/api/v1/tasks/projects/${projectId}/members`),
+  queryKey: projectKeys.members(projectId),
+  refetchOnMount: 'always' as const,
+  refetchOnWindowFocus: 'always' as const,
+})
+
 export const useProjectMembers = (projectId: string | null) =>
-  useApiQuery<ProjectMemberRecord[]>({
-    enabled: Boolean(projectId),
-    path: `/api/v1/tasks/projects/${projectId}/members`,
-    queryKey: projectKeys.members(projectId),
-    refetchOnMount: 'always',
-    refetchOnWindowFocus: 'always',
-  })
+  useQuery(projectMembersQuery(useApiClient(), projectId))
 
 export const useTeams = () =>
   useApiQuery<TeamRecord[]>({
@@ -90,7 +92,7 @@ export const useRenameTeam = () =>
 export const useCreateProject = () => {
   const apiClient = useApiClient()
   return useApiMutation({
-    mutationFn: (api, input: { name: string; teamId: string; visibility?: 'protected' | 'public' }) =>
+    mutationFn: (api, input: { abbreviation?: string; name: string; teamId: string; visibility?: 'protected' | 'public' }) =>
       api.post<ProjectRecord>('/api/v1/tasks/projects', input, undefined, ProjectRecordSchema),
     onSuccess: (project, _v, { queryClient }) =>
       refreshDirectoryRecord(queryClient, apiClient, { kind: 'project', id: project.id }).catch(() => undefined),
@@ -128,6 +130,7 @@ export const useUpdateProject = () => {
     mutationFn: (
       api,
       { projectId, ...fields }: {
+        abbreviation?: string
         avatarAttachmentId?: string | null
         avatarEmoji?: string | null
         description?: string | null

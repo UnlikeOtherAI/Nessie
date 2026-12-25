@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "How agents recover from stalled tickets and wrongly filled tools",
+  "changes": [
+    "The Overview, ticket_list needsAttention, the note to lead agents and the hourly ticket check all read one stall check. A run that fails before it starts no longer loses the next hourly check.",
+    "kb_document_compose names the missing and unknown fields of a refused call. A refused card says which question is wrong. Neither refusal counts towards switching the tool off for the run.",
+    "kb_list includes the project's Docs when nobody has opened them yet.",
+    "The platform skill grill-me is added as a draft. Projects offer the interview once a super-admin checks and publishes it in Admin, Advanced, Skills."
+  ]
+}

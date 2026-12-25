@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Check where new agent triggers report",
+  "changes": [
+    "Automated checks now read back the saved trigger after its reporting conversation is selected."
+  ]
+}

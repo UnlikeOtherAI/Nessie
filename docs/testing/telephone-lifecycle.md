@@ -4,9 +4,35 @@ The selected team's Calls surface owns transfer and post-call history. The
 call row is the entry point. The API is wired by `registerPhoneCallRoutes`;
 the integrated Calls UI must expose these actions in the same release.
 
+## Browser responses
+
+Under `/api/v1/comms/voice/telephone`, the calls list, monthly usage, call
+history and the place, end and transfer commands return JSON records directly.
+Each browser operation opts into `directResponse` with its record schema. The
+profile and verification routes keep their usual `{ data }` responses. Keep
+the two formats distinct in fixtures. Wrapping a calls record a second time
+once made testing pass while every real visit retried and showed an error.
+
+Visit Settings → Profile with a seeded completed call. The profile and call
+list can start together. Expect one calls read, no retry or failure alert and
+a working Call history button. History loads only when opened. Check monthly
+usage in Admin → Phone numbers → Calls against the same record. Use the local
+telephone fixture for all actions that would place, transfer or end a call.
+
+## Phone number directory
+
+For two numbers on one messaging service, expect one service lookup and one
+membership lookup per directory read. Both start together. Check that another
+team's number stays out of the team and acquisition views, even if it belongs
+to the same service. Destination choices still belong to individual numbers.
+The organisation and team directories use the API's original sign-in proof
+when looking up personal owners in the corresponding live roster. Test
+missing proof separately from a directory without personal owners, which
+needs no member lookup.
+
 ## Generated text and privacy
 
-`GET /api/voice/telephone/calls/:callId/history` requires current selected-team
+`GET /api/v1/comms/voice/telephone/calls/:callId/history` requires current selected-team
 membership and the call's participant: the UOA caller subject for inbound calls,
 or the frozen initiating UOA subject for outbound calls. Team management alone
 does not authorize private conversation text. Legacy outbound calls without a
@@ -25,7 +51,7 @@ is made from the missing half of a conversation.
 
 ## Explicit human transfer
 
-`POST /api/voice/telephone/calls/:callId/transfer` accepts an E.164 `to` and UUID
+`POST /api/v1/comms/voice/telephone/calls/:callId/transfer` accepts an E.164 `to` and UUID
 `idempotencyKey`. It requires the selected team's management authority; personal
 numbers additionally require their current UOA owner. The response is
 `{id,to,state,status,billingState,deadline,createdAt}`. One transfer is admitted
@@ -71,7 +97,7 @@ shared-ownership marker remain visible only to their initiating participant.
 
 The Calls list supplies `historyAvailable`, the public `transfer` status,
 participant subject, signed terminal duration and settled telephone credits.
-The manager-only `GET /api/voice/telephone/usage?month=YYYY-MM` returns one
+The manager-only `GET /api/v1/comms/voice/telephone/usage?month=YYYY-MM` returns one
 selected-team row per participant with call count, connected seconds, rounded
 billed minutes per leg, settled phone credits and pending count. It does not
 return numbers or generated speech. The UI resolves names from UOA's live

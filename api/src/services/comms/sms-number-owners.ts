@@ -1,17 +1,18 @@
-import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { listOrganisationMembers, listTeamMembers, readSmsDirectory,
   resolveUoaRosterTeam, withUoaOrgRosterSubjectAssertion,
   withUoaRosterSubjectAssertion } from '@nessie/team-admin'
+import type { SmsAuthorityDeps } from './sms-authority.js'
 
 /** Resolve the owners appearing in this directory response from their live UOA roster. */
 export const namePersonalNumbers = async (
-  prisma: PrismaClient, actor: AuthorizedActionContext,
+  deps: SmsAuthorityDeps, actor: AuthorizedActionContext,
   directory: Awaited<ReturnType<typeof readSmsDirectory>>, teamId?: string,
 ) => {
   const missing = new Set(directory.numbers.flatMap((number) =>
     number.personalOwnerSubject ? [number.personalOwnerSubject] : []))
   if (!missing.size) return directory
+  const { prisma, uoaAssuranceResolver: assuranceResolver } = deps
   const org = await prisma.organization.findUniqueOrThrow({ where: {
     id: actor.tenant.organizationId,
   }, select: { externalOrgId: true } })
@@ -23,8 +24,8 @@ export const namePersonalNumbers = async (
   }) : null
   if (teamId && !team) throw new Error('PERSONAL_OWNER_TEAM_UNAVAILABLE')
   const access = team ? await withUoaRosterSubjectAssertion(team,
-    actor.actionContext.uoaIdentity, {}) : await withUoaOrgRosterSubjectAssertion(
-    org.externalOrgId, actor.actionContext.uoaIdentity, {})
+    actor.actionContext.uoaIdentity, { assuranceResolver }) : await withUoaOrgRosterSubjectAssertion(
+    org.externalOrgId, actor.actionContext.uoaIdentity, { assuranceResolver })
   const names = new Map<string, string>()
   const cursors = new Set<string>()
   let cursor: string | undefined

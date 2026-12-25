@@ -6,7 +6,7 @@
   },
   "baseUrl": {
     "heading": "URL dasar",
-    "origin": "Nessie Cloud melayani API di https://api.nessie.works. Hosting mandiri platform ditujukan untuk pelanggan enterprise; URL dasarnya adalah origin tempat penerapan mereka melayani API — operator mengaturnya sebagai <code>NESSIE_API_PUBLIC_URL</code>, dan nilai yang sama juga digunakan API saat harus membuat URL absolut sendiri. Pada instans yang kami jalankan, itu adalah <code>https://api.nessie.works</code>; instans pengembangan yang dijalankan dengan <code>pnpm dev</code> merespons di <code>http://localhost:5454</code>.",
+    "origin": "Nessie Cloud menggunakan <code>https://api.nessie.works</code>. Saat meng-host sendiri, gunakan alamat API yang diatur di <code>NESSIE_API_PUBLIC_URL</code>. Alamat bawaan untuk <code>pnpm dev</code> adalah <code>http://localhost:5454</code>.",
     "cors": "Aplikasi web admin memiliki origin yang berbeda dari API, sehingga klien peramban tunduk pada daftar izin CORS (<code>NESSIE_CORS_ORIGINS</code>). Permintaan dari skrip atau server tidak memiliki origin untuk diperiksa dan tidak terpengaruh."
   },
   "auth": {
@@ -16,7 +16,7 @@
     "getting": {
       "heading": "Mendapatkan token",
       "session": "<code>POST /api/auth/session</code> membuat sesi. Ia merespons dengan token akses dan identitas pemanggil, serta mengatur token pembaruan sebagai cookie HTTP-only yang terpisah.",
-      "modes": "Gunakan penyedia identitas yang dikonfigurasi pada deployment ter-host dan enterprise. Mode lokal hanya menerima email dan kata sandi untuk akun lokal dalam organisasi tanpa pengikatan identitas eksternal."
+      "modes": "Gunakan penyedia identitas yang dikonfigurasi pada deployment cloud dan yang di-host sendiri. Mode lokal hanya menerima email dan kata sandi untuk akun lokal dalam organisasi tanpa pengikatan identitas eksternal."
     },
     "sso": {
       "heading": "Masuk melalui penyedia identitas",
@@ -43,7 +43,7 @@
   "firstRequest": {
     "title": "Periksa koneksi API Anda",
     "text": [
-      "Coba endpoint kesehatan publik untuk memeriksa host API sebelum mengirim token. Untuk hosting enterprise, ganti dengan host API deployment Anda."
+      "Coba endpoint kesehatan publik untuk memeriksa host API sebelum mengirim token. Saat meng-host sendiri, ganti dengan host API deployment Anda."
     ],
     "after": [
       "Setelah login, panggil <code>GET /api/auth/me</code> dengan token bearer sesi Anda dan periksa identitas serta tim yang dikembalikan sebelum membaca atau menulis data tim. Simpan token bearer dan cookie pembaruan di penyimpanan pribadi klien Anda. Untuk aplikasi AI yang menggunakan MCP, ikuti <mcp>MCP dan alat terhubung</mcp>."

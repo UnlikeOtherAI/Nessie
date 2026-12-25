@@ -165,8 +165,9 @@
       "Cuir na focail in eagar más maith leat, ansin seol é, sceidealaigh é, nó fág é don duine a fhreagraíonn an cainéal sin."
     ],
     "after": [
+      "Stopann an seoladh má tá sé taifeadta ag Nessie gur dhíliostáil faighteoir ó nuachtlitreacha uile na foirne nó go bhfuil a sheoladh neamhbhailí go buan.",
       "Níl na focail ceart? <strong>Seol ar ais chuig an ngníomhaire…</strong> le nóta. Léann an gníomhaire é le <strong>Read The Outbox</strong> agus filleann sé athscríobh marcáilte <strong>Athscríofa</strong>.",
-      "Fianaise mhícheart, amhail an tsraith mhícheart nó an chuideachta mhícheart? Athraíonn athscríobh an t-ábhar, an téacs agus an chúis. Chun an fhianaise a athsholáthar, brúigh <strong>Skip</strong> agus iarr ar an ngníomhaire athsholáthar in iarratas nua. Iarr air an seanteachtaireacht a ainmniú ina chúis. Tá an seoladh sin ag an sean-iarratas cheana, agus fanann an sean-dréacht faoi <strong>Skipped</strong>.",
+      "Fianaise mhícheart, amhail an tsraith mhícheart nó an chuideachta mhícheart? Athraíonn athscríobh an t-ábhar, an téacs agus an chúis. Chun an fhianaise a athsholáthar, brúigh <strong>Ná seol</strong> agus iarr ar an ngníomhaire athsholáthar in iarratas nua. Iarr air an seanteachtaireacht a ainmniú ina chúis. Tá an seoladh sin ag an sean-iarratas cheana, agus fanann an sean-dréacht faoi <strong>Ní sheolfar</strong>.",
       "Nuair a fhreagraíonn an custaiméir, oscail a chomhrá in <strong>Clients</strong> chun <followUp>do bheart leantach a ullmhú sa Bhosca Amach</followUp>."
     ],
     "figure": {

@@ -7,13 +7,19 @@ def source = new File(buildscript.sourceFile.parentFile, '../ios')
 def additional = new File(buildscript.sourceFile.parentFile, 'page-strings.json')
 def features = fileTree(new File(buildscript.sourceFile.parentFile, 'page-strings')) { include '*.json' }
 def tables = fileTree(source) { include '**/*.xcstrings' }
+def emojiCatalogue = new File(source, 'Emoji.json')
 def output = layout.buildDirectory.dir('generated/pageCopy')
 def generatePageCopy = tasks.register('generatePageCopy') {
     inputs.files(tables)
     inputs.file(additional)
     inputs.files(features)
+    inputs.file(emojiCatalogue)
     outputs.dir(output)
     doLast {
+        project.copy {
+            from emojiCatalogue
+            into new File(output.get().asFile, 'nessie-chat')
+        }
         def dir = new File(output.get().asFile, 'pages')
         dir.mkdirs()
         def languages = ['en-GB', 'en-US', 'cs', 'de', 'es', 'fr', 'it']
@@ -56,7 +62,7 @@ def generatePageCopy = tasks.register('generatePageCopy') {
                 'Back', 'Try again', 'Cancel', 'Done', 'Close', 'Clear', 'Search', 'More', 'Next', 'Previous', 'Load more',
                 'Required', 'Remove', 'Inbox', 'Direct messages', 'Projects', 'Shared channels'])
             def required = ['Channels', 'Unread messages', 'Threads', 'Alerts', 'tasks.title', 'Loading…',
-                            'Open in web', 'Back', 'Try again', 'Mark read', 'Required', 'tasks.add', 'tasks.confirmCancel']
+                            'Back', 'Try again', 'Mark read', 'Required', 'tasks.add', 'tasks.confirmCancel']
             def missing = required.findAll { !copy[it] }
             if (missing) throw new GradleException("Missing Android page strings for ${language}: ${missing.join(', ')}")
             new File(dir, "launch-${language}.json").setText(JsonOutput.toJson(launch), 'UTF-8')
@@ -65,3 +71,17 @@ def generatePageCopy = tasks.register('generatePageCopy') {
 }
 android.sourceSets.main.assets.srcDir(output)
 tasks.named('preBuild').configure { dependsOn generatePageCopy }
+
+// Package only this platform's public snapshot, alongside the native strings.
+def repo = new File(source, '../../../..')
+def releaseNotes = layout.buildDirectory.dir('generated/releaseNotes')
+def packageNotes = tasks.register('packageReleaseNotes', Exec) {
+    def script = new File(repo, 'mobile/scripts/release-notes.mjs')
+    inputs.file(script)
+    inputs.file(new File(repo, 'admin/scripts/release-notes.mjs'))
+    inputs.dir(new File(repo, 'admin/release-notes'))
+    outputs.dir(releaseNotes)
+    commandLine 'node', script, 'android', new File(releaseNotes.get().asFile, 'release-notes.json')
+}
+android.sourceSets.main.assets.srcDir(releaseNotes)
+tasks.named('preBuild').configure { dependsOn packageNotes }

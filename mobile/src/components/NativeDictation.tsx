@@ -12,14 +12,15 @@ import mobileStrings from '../../../native/dictation/ui/mobile-strings.json'
 import { KeyboardSessionControl } from './KeyboardSessionControl'
 import { PhoneKeyboardDoorway } from './PhoneKeyboard'
 import keyboardStrings from '../../modules/nessie-dictation/keyboard-ios/host-strings.json'
-import { readNativeLocale } from '../i18n/native'
+import { useNativeLocale } from '../i18n/use-native-locale'
 import { DictationButton as Button, DictationText as Text, useDictationColours } from './DictationSurface'
 import { isDark } from '../lib/native-colour'
 
 type Row = { id: number; text: string }
 export const NativeDictation = ({ standalone = false }: { standalone?: boolean }) => {
   const [visible, setVisible] = useState(standalone)
-  const [locale, setLocale] = useState<keyof typeof strings>('en')
+  const { locale: language } = useNativeLocale()
+  const locale: keyof typeof strings = language === 'en-GB' || language === 'en-US' ? 'en' : language
   const [status, setStatus] = useState<DictationStatus | null>(null)
   const [history, setHistory] = useState<Row[]>([])
   const [retain, setRetain] = useState(true)
@@ -52,7 +53,6 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
   const m = mobileStrings[locale]
   const k = keyboardStrings[locale]
   useEffect(() => {
-    void readNativeLocale().then((value) => setLocale(value.startsWith('en') ? 'en' : value as keyof typeof strings))
     const subscription = DeviceEventEmitter.addListener('nessie:open-dictation', () => setVisible(true))
     const open = (url: string | null) => {
       // A computer-keyboard pairing link opens here too; the keyboard doorway below takes the link.
@@ -90,11 +90,12 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
     return () => { current = false; clearInterval(timer) }
   }, [visible])
   useEffect(() => {
-    const interruption = Platform.OS === 'ios' ? dictationMicrophone.addListener('recordingInterrupted', () => {
+    const interruption = dictationMicrophone.addListener('recordingInterrupted', () => {
+      if (Platform.OS === 'android' && !capture.recording) return
       generation.current += 1; keyboardId.current = null
       transcription.current?.abort()
       void capture.cancel().finally(() => setFailed(true)).catch(() => undefined)
-    }) : null
+    })
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'background') {
         generation.current += 1
@@ -106,7 +107,7 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
       }
     })
     return () => {
-      subscription.remove(); interruption?.remove()
+      subscription.remove(); interruption.remove()
       transcription.current?.abort()
       void capture.cancel().catch(() => undefined)
     }

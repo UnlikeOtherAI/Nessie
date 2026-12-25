@@ -143,7 +143,7 @@
   "computers": {
     "title": "4. Bilgisayarları ve modelleri seçin",
     "text": [
-      "İş, kontrol ettiğiniz makinelerde çalışır. Her birine Mac, Windows ve Linux için küçük bir uygulama olan <strong>Nessie Computer</strong>’ı kurun ve ekibinize bağlayın. Uygulama dışarıya bağlanır; ağınızda hiçbir şeyi açmanız gerekmez. Bu, bir kişinin ya da ekibin kendi makinesi için uygulamadır. Tüm Nessie platformunu kendi altyapınızda barındırmak, kurumsal müşteriler için ayrı bir hizmettir."
+      "İş, kontrol ettiğiniz makinelerde çalışır. Her birine Mac, Windows ve Linux için küçük bir uygulama olan <strong>Nessie Computer</strong>’ı kurun ve ekibinize bağlayın. Uygulama dışarıya bağlanır; ağınızda hiçbir şeyi açmanız gerekmez. Platformun kendisi Nessie Cloud’da ya da kendi sunucularınızda çalışabilir."
     ],
     "legend": [
       "<strong>Siz karar verirsiniz.</strong> Bir makinenin hangi saatlerde çalışacağını, aynı anda kaç oturum yürüteceğini, hangi klasör ve programları kullanabileceğini ve hangi ajanların kullanabileceğini siz belirlersiniz. <strong>Pause all work</strong>, bir makineyi hemen durdurur.",

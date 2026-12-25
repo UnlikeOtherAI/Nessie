@@ -1,5 +1,17 @@
 import SwiftUI
 
+private struct DeviceBrowserKey: EnvironmentKey {
+  static let defaultValue: (() -> Void)? = nil
+}
+
+extension EnvironmentValues {
+  /// Asks the app to show the browser on this device. The page's picker offers the same.
+  var openDeviceBrowser: (() -> Void)? {
+    get { self[DeviceBrowserKey.self] }
+    set { self[DeviceBrowserKey.self] = newValue }
+  }
+}
+
 /// Choose which of the person's own browsers (a signed-in Nessie desktop, or an open Kelpie) takes this
 /// conversation's messages, see what those browsers are doing for this conversation, stop it, and open the page
 /// that manages them. The choice rides on each message as its browser, and clears when the screen closes.
@@ -7,6 +19,7 @@ import SwiftUI
 /// ones the web composer uses (`/api/v1/integrations/kelpie/devices`, `/api/v1/integrations/kelpie/jobs`, Settings → Accounts → Browsers).
 @MainActor struct ChatBrowserSheet: View {
   @EnvironmentObject private var palette: ChatPalette
+  @Environment(\.openDeviceBrowser) private var openDeviceBrowser
   let api: ChatAPI
   let model: ChatComposerModel
   /// The conversation whose browser activity is shown; activity belongs to it and to the selected team.
@@ -125,6 +138,14 @@ import SwiftUI
           Text(L("Choose the browser for messages you send in this conversation. The agent can control its visible tabs; local extraction needs a ready text model."))
             .font(.footnote).foregroundStyle(palette.textMuted)
         }.listRowBackground(palette.surface)
+        if api.nativeBrowserClientID != nil, let openDeviceBrowser {
+          Section {
+            Button(L("Open browser on this device")) {
+              close()
+              openDeviceBrowser()
+            }.frame(minHeight: 44)
+          }.listRowBackground(palette.controlSurface)
+        }
         if failed {
           Text(L("Could not load your browsers. Try again.")).font(.footnote).foregroundStyle(palette.danger)
             .listRowBackground(palette.surface)
@@ -170,7 +191,10 @@ import SwiftUI
           HStack {
             VStack(alignment: .leading, spacing: 2) {
               Text(device.label).foregroundStyle(palette.text)
-              Text(platform(device["platform"].text) + " · " + status(device["status"].text))
+              let model = device["modelReady"].yes
+                ? "kelpie.aiReady" : device["modelInstalled"].yes ? "kelpie.aiLoading" : "kelpie.aiAbsent"
+              let facts = [platform(device["platform"].text), status(device["status"].text), L(model)]
+              Text(facts.joined(separator: " · "))
                 .font(.caption).foregroundStyle(palette.textMuted)
             }
             Spacer()

@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Nessie Family: a calendar of the next seven days, and a family app that fits each person",
+  "changes": [
+    "The family calendar shows the next seven days from today as one list. Today and Tomorrow are always there, a later day appears when something is on, and the days with nothing on share one line.",
+    "Press a face to see one person's week. When two things overlap for the same person, the day says so in a sentence.",
+    "A line beginning \"Last checked\" says when the week was read and which calendars it covers.",
+    "Add asks what it is, when, and who it is for: one or more people, or Everyone. The new entry is marked in the list and Undo takes it away again. Before, Add put an item on the To do list.",
+    "A child of 8 to 12 sees My week: what is theirs and what is for everyone. They can add to their own week, and the form says who will see it.",
+    "A younger child sees My day: large cards for what is still to come today, read aloud when pressed, tomorrow one press away, and Ask a grown-up underneath.",
+    "Nessie Family now looks different for a grown-up, a child and a young child. Children see fewer sections, larger controls and brighter screens that stay light. Grown-ups' screens follow the device's light or dark setting.",
+    "The nine family helpers have new portraits that are easier to tell apart at a glance. Helpers a family already added get the new portrait too.",
+    "Everyone in a family can chat one to one with a helper. A child still reaches only the helpers their parents allowed. An empty helper chat offers things to ask, and the navigation shows what is waiting for you.",
+    "In a work team, an admin can open a shared agent to the team's people on the agent's Access tab. Each person may then start their own one-to-one chat with it.",
+    "A member whose hours with agents are limited sees when agents are back under the agent's name in the message box.",
+    "In the browser, you can dictate a list item."
+  ]
+}

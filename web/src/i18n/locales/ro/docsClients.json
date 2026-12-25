@@ -51,7 +51,7 @@
   "teamFinance": {
     "title": "Lucrul cu finanțele echipei",
     "text": [
-      "Selectați echipa și deschideți <strong>Finanțe</strong> din navigarea principală. Fiecare echipă are propriile înregistrări. Accesul dumneavoastră în echipă determină ce puteți vedea și modifica.",
+      "Selectați echipa și deschideți <strong>Finanțe</strong> din navigarea principală. Fiecare echipă are propriile înregistrări. Accesul dumneavoastră în echipă determină ce puteți vedea și modifica. Pe telefon, deschideți Finanțe din bara de file sau din secțiunea Clienți. Pentru a schimba firma, selectați Prezentare generală.",
       "Deschideți secțiunea Acces din setările financiare. Un administrator de echipă autorizat poate acorda unui membru acces de citire la registrul de casă sau rolul de contabil.",
       "Deschideți filtrele de lângă titlul listei pentru a căuta sau a restrânge rezultatele. Numărul de pe pictogramă arată câte filtre sunt active.",
       "Atingeți sau faceți clic pe câmpul pentru dată ca să deschideți calendarul. Alegeți o zi pentru o dată exactă sau o lună dacă vi se cere să alegeți luna.",
@@ -84,6 +84,7 @@
     "title": "Verificați conturile și corectați tranzacțiile",
     "steps": [
       "Deschideți <strong>Finanțe</strong> › <strong>Conturi</strong> și alegeți <strong>Adaugă cont</strong>. Introduceți numele, moneda, data de deschidere și soldul de deschidere. Folosiți un cont activ pentru înregistrările noi.",
+      "Pe telefon, deschide filtrele pentru a schimba intervalul de date sau a șterge căutarea. Pentru a schimba firma, deschide lista de firme din prezentarea generală a finanțelor.",
       "Deschideți un cont pentru a-i verifica tranzacțiile. Setați <strong>Până la</strong> pentru a vedea soldul de la data respectivă a înregistrării. Alegeți <strong>Gestionează contul</strong> pentru a redenumi, arhiva sau reactiva contul. Încheiați programările rămase înainte de arhivare. Contul își păstrează istoricul și soldul.",
       "Din cont sau din <strong>Tranzacții</strong>, deschideți înregistrarea pe care doriți să o corectați. Înlăturați mai întâi asocierea cu extrasul bancar, verificând ambele conturi în cazul unui transfer. Alegeți <strong>Stornează tranzacția</strong> sau <strong>Stornează transferul</strong> și introduceți data și motivul. Stornarea unui transfer compensează ambele înregistrări. Dacă tranzacția provine dintr-o chitanță, deschideți chitanța pentru a o corecta.",
       "Verifică solicitările programelor conectate în <strong>Aprobări pentru registrul de casă</strong>.",
@@ -102,7 +103,7 @@
     "title": "Depuneți și contabilizați o chitanță de cheltuială",
     "steps": [
       "Filtrați chitanțele după stare. În tranzacții, aplicați un interval de date pentru a actualiza lista.",
-      "În Finanțe, deschideți Salariul și cheltuielile mele, adăugați un bon, indicați cine a plătit și trimiteți-l la contabilitate. Aici îi puteți urmări starea. Contabilul poate accepta bonul aflat la verificare sau îl poate returna cu un motiv. Pentru a descărca un fluturaș de salariu emis, deschideți fluturașii și confirmați-vă identitatea. Secțiunea de chitanțe arată câte chitanțe ale angajaților așteaptă verificarea. După ce acceptați o chitanță, o puteți deschide în registrul de casă. După retrimiterea unui bon returnat, atât angajatul, cât și contabilul pot deschide <strong>Trimiteri anterioare</strong> în detaliile bonului pentru a vedea datele anterioare și motivul returnării. Fișierul original rămâne atașat.",
+      "În Finanțe, deschideți Salariul și cheltuielile mele, adăugați un bon, indicați cine a plătit și trimiteți-l la contabilitate. Aici îi puteți urmări starea. Contabilul poate accepta bonul aflat la verificare sau îl poate returna cu un motiv. Pentru a descărca un fluturaș de salariu emis, deschideți fluturașii și confirmați-vă identitatea. Secțiunea de chitanțe arată câte chitanțe ale angajaților așteaptă verificarea. După ce acceptați o chitanță, o puteți deschide în registrul de casă. După retrimiterea unui bon returnat, atât angajatul, cât și contabilul pot deschide <strong>Trimiteri anterioare</strong> în detaliile bonului pentru a vedea datele anterioare și motivul returnării. Fișierul original rămâne atașat. Pe iOS și Android, dacă nu știi sigur dacă s-a trimis bonul, verifică-i starea înainte de a-l trimite din nou.",
       "Deschideți <strong>Finanțe</strong> › <strong>Chitanțe</strong>. Adăugați furnizorul dacă este necesar, apoi alegeți <strong>Adaugă chitanță</strong> și atașați originalul în format XML, PDF, JPEG sau PNG, de până la 10 MiB. Introduceți suma și moneda indicate pe chitanță. Poți cere o sugestie și atunci când adaugi chitanța. Puteți și să fotografiați chitanța cu telefonul. Înainte de a salva, verificați în previzualizare dacă data și suma totală sunt lizibile. Puteți cere citirea comerciantului, datei, monedei, totalului și TVA-ului indicat. Verificați valorile și completați datele lipsă înainte de salvare.",
       "Deschideți chitanța salvată și alegeți <strong>Înregistrează cheltuiala</strong>. Selectați un cont activ în moneda chitanței și introduceți data reală a plății. Puteți descărca originalul din chitanță.",
       "Pentru a corecta o chitanță contabilizată, înlăturați mai întâi asocierea cu extrasul bancar din tranzacția sa. Deschideți chitanța, alegeți <strong>Anulează chitanța</strong> și indicați motivul și data corecției. Originalul și corecția rămân în <strong>Istoricul chitanțelor</strong>.",
@@ -214,7 +215,7 @@
       "În Finanțe, deschideți nota de credit emisă. Alocați creditul disponibil unei facturi sau înregistrați o rambursare deja efectuată."
     ],
     "after": [
-      "În <strong>Admin › Finance settings › Business entities</strong>, alegeți <strong>Invoice settings</strong> pentru orice firmă (sau comutați firmele în <strong>Issuer and numbering</strong>). Fiecare entitate din echipă își păstrează propriile adrese, mențiuni legale, regulile din 2026 pentru toate cele 27 de state UE și Regatul Unit, sigla PNG sau JPEG, șablonul, culoarea de accent, detaliile bancare, seriile de numerotare, ciornele și facturile emise. Alegeți <strong>Download sample PDF</strong> în <strong>Appearance &amp; logo</strong> pentru a verifica aspectul înainte de salvare.",
+      "În <strong>Admin › Finance settings › Business entities</strong>, alegeți <strong>Invoice settings</strong> pentru orice firmă (sau comutați firmele în <strong>Issuer and numbering</strong>). Fiecare entitate din echipă își păstrează propriile adrese, mențiuni legale, regulile din 2026 pentru toate cele 27 de state UE și Regatul Unit, sigla PNG sau JPEG, șablonul, culoarea de accent, detaliile bancare, seriile de numerotare, ciornele și facturile emise. Alegeți <strong>Download sample PDF</strong> în <strong>Appearance &amp; logo</strong> pentru a verifica aspectul înainte de salvare. Și un program conectat poate citi, salva și șterge ciorne în oricare dintre aceste firme atunci când indică firma.",
       "Pentru a trimite prin e-mail PDF-ul fix din pregătirea numerotată, alegeți <strong>Trimiteți PDF-ul prin e-mail</strong> la data emiterii (UTC). Selectați o cutie poștală Mail partajată cu echipa și verificați destinatarul salvat, PDF-ul și mesajul. Alegeți <strong>Verificați e-mailul</strong>, apoi <strong>Trimiteți e-mailul</strong>. Dacă rezultatul nu este clar, alegeți <strong>Verificați starea trimiterii</strong>. Acceptarea de către serverul Mail înregistrează dovada transmiterii. Reveniți la pregătire pentru a confirma emiterea."
     ]
   },
@@ -246,9 +247,10 @@
   "where": {
     "title": "Unde îl găsiți",
     "items": [
-      "Pe computer, deschideți <strong>Clients</strong> pentru a vedea <strong>Dashboard</strong>. Pe iPhone, atingeți <strong>Clients</strong> în bara de file sau în <strong>More</strong>, apoi alegeți o pagină din meniu. Dacă nu ai primit confirmarea unui răspuns pe Android, redeschide conversația și verifică livrarea înainte de a-l retrimite.",
-      "Pe Android, Nessie îți reînnoiește automat sesiunea. Dacă apare opțiunea de a încerca din nou, atinge-o pentru a reîncărca pagina. Dacă nu primești confirmarea că întâlnirea a fost creată, verifică-ți calendarul înainte de a retrimite invitațiile.",
-      "Deschideți <strong>Calendars</strong>, chiar deasupra secțiunii <strong>Outbox</strong>. Secțiunea este restrânsă implicit și reține alegerea dvs. pe acest dispozitiv. Pe Android, numele calendarului sau al contului selectat apare deasupra butonului pentru afișarea tuturor calendarelor.",
+      "Pe computer, deschideți <strong>Clients</strong> pentru a vedea <strong>Dashboard</strong>. În aplicațiile pentru telefon, atingeți <strong>Clients</strong> în bara de file sau sub <strong>More</strong>, apoi alegeți o pagină din meniu.",
+      "Dacă nu primești confirmarea că întâlnirea a fost creată, verifică-ți calendarul înainte de a retrimite invitațiile.",
+      "Deschideți <strong>Calendars</strong>, chiar deasupra secțiunii <strong>Outbox</strong>. Secțiunea este restrânsă implicit și reține alegerea dvs. pe acest dispozitiv. Calendarul partajat afișează participanții.",
+      "În aplicațiile pentru telefon, atingeți cele trei puncte de lângă o cutie poștală din meniul clienților pentru a-i deschide setările. Sub calendar, o listă explică ce înseamnă fiecare culoare.",
       "Meniul Clienți are <strong>Căsuța de intrare</strong> cu <strong>Toate</strong>, <strong>Ale mele</strong> și <strong>Neatribuit</strong>, apoi câte un rând pentru fiecare canal sub <strong>Conturi</strong> și câte unul pentru fiecare etapă sub <strong>Ciclu de viață</strong>. Canalele dvs. personale sunt marcate cu <strong>Doar dvs.</strong>, iar semnul + de lângă <strong>Căsuța de intrare</strong> deschide <strong>Adăugați canal</strong>.",
       "<strong>Sarcini</strong>, în partea de sus a meniului, listează urmăririle pe care trebuie să le facă echipa dvs.",
       "Setările pentru întreaga echipă se află sub <strong>Admin</strong> › <strong>Clienți</strong>: <strong>Canale</strong>, <strong>Răspunsuri salvate</strong> și <strong>Limbi și traducere</strong>."
@@ -259,13 +261,12 @@
     "text": [
       "În secțiunea Ciclu de viață a căsuței de ieșire, alege „Încă netrimise” pentru a vedea mesajele care așteaptă verificarea, sunt programate sau au fost returnate agentului.",
       "În Clienți, deschide ciclul de viață din căsuța de ieșire sau de intrare. Apar doar etapele cu mesaje. După confirmarea primei trimiteri, mesajul rămâne în căsuța de ieșire ca un contact rece. Răspunsul clientului mută întreaga conversație în căsuța de intrare. Acolo poți pregăti următorul mesaj pentru verificare în căsuța de ieșire, în etapa curentă.",
-      "Istoricul de sub ciornă sau de sub mesajul trimis arată versiunile anterioare. Dacă agentul a rescris mesajul, aici apare și ultima notă cu modificările solicitate. Administratorii echipei editează etapele și instrucțiunile în Administrare › Clienți › Fișe clienți › Ciclu de vânzare. Jev folosește instrucțiunile pentru a clasifica fiecare relație."
+      "Istoricul de sub ciornă sau de sub mesajul trimis arată versiunile anterioare. Dacă agentul a rescris mesajul, aici apare și ultima notă cu modificările solicitate. Administratorii echipei editează etapele și instrucțiunile în Administrare › Clienți › Fișe clienți › Ciclu de vânzare. Jev folosește instrucțiunile pentru a clasifica fiecare relație. Puteți corecta și dvs. o etapă: deschideți detaliile clientului din conversație și alegeți alta la Ciclu de vânzare."
     ]
   },
   "before": {
     "title": "Înainte de a începe",
     "items": [
-      "Prima dată când deschideți Clienți, vi se propune <strong>Încercați Clienți gratuit o lună</strong>. Nu se taxează nimic până alegeți un plan.",
       "Conversațiile sosesc după ce un canal este conectat. Oricine din echipă poate conecta unul, pentru sine sau pentru echipă; vedeți <channels>Canalele cu clienții</channels>."
     ]
   },
@@ -288,7 +289,8 @@
     ],
     "after": [
       "Un mesaj care nu cere răspuns, precum un mulțumesc, poate fi marcat cu <strong>Nu este nevoie de răspuns</strong> din meniul său, astfel încât conversația nu mai este numărată ca așteptând.",
-      "Un prim mesaj trimis din <strong>Cutia de ieșire</strong> așteaptă în <strong>Cutia de ieșire</strong> › <strong>Trimis</strong>; când clientul răspunde, conversația apare în <strong>Căsuța de intrare</strong>."
+      "Un prim mesaj trimis din <strong>Cutia de ieșire</strong> așteaptă în <strong>Cutia de ieșire</strong> › <strong>Trimis</strong>; când clientul răspunde, conversația apare în <strong>Căsuța de intrare</strong>.",
+      "Dacă gestionezi conversația și un atașament nu se încarcă, încearcă din nou din meniul mesajului."
     ],
     "figure": {
       "alt": "O conversație de Facebook în căsuța Clienți după Preia, cu Reia răspunsurile automate deasupra mesajelor și caseta de răspuns dedesubt.",
@@ -346,14 +348,14 @@
     "title": "Scrieți un e-mail",
     "text": [
       "Folosiți <strong>Inserare</strong> în <strong>Clienți</strong> › <strong>E-mail nou</strong>, o ciornă de e-mail din <strong>Cutia de ieșire</strong>, un e-mail deschis cu <strong>Redactează cu AI</strong> sau când compuneți în <strong>Mesaje primite</strong> dintr-o căsuță conectată.",
-      "În aplicația de e-mail pe Android, deschide filtrele de căutare pentru a găsi mesaje după expeditor, destinatar, subiect sau dată. Poți introduce tot subiectul, inclusiv spațiile.",
+      "În aplicațiile pentru telefon, deschideți filtrele de căutare din Mail pentru a găsi mesaje după expeditor, destinatar, subiect sau dată. Poți introduce tot subiectul, inclusiv spațiile.",
       "Glisează pe un e-mail din listă pentru a-l marca drept citit sau necitit, a-l arhiva sau a vedea mai multe acțiuni.",
-      "Pe Android, selectează conversații de pe mai multe pagini și alege o acțiune pentru toate. Dacă pierzi accesul la o căsuță poștală, deschide setările acesteia din Poștă. Dacă acțiunea reușește doar parțial, repet-o doar pentru conversațiile care au rămas selectate.",
-      "Pe Android, selectați textul dintr-un e-mail formatat și atingeți un buton de formatare. Atingeți un atașament pentru a previzualiza un PDF, o imagine sau textul unui document Office. Pe o tabletă cu ecran lat, mesajul se deschide lângă listă.",
+      "În aplicațiile pentru telefon puteți selecta mai multe fire și alege o acțiune pentru toate. Dacă pierzi accesul la o căsuță poștală, deschide setările acesteia din Poștă. Dacă acțiunea reușește doar parțial, repet-o doar pentru conversațiile care au rămas selectate. Aplicația de e-mail verifică sursa înainte să redeschidă o ciornă. Dacă verificarea eșuează, încearcă din nou.",
+      "Atingeți un atașament pentru a previzualiza un PDF, o imagine sau textul unui document Office. Pe o tabletă cu ecran lat, mesajul se deschide lângă listă.",
       "Într-o conversație prin e-mail, deschide Mai multe pentru a distribui un link pe un canal, a întreba un agent sau a crea un tichet de proiect. Poți trimite un atașament compatibil și la Finanțe. Verifică cine poate vedea ce copiezi din căsuța poștală privată."
     ],
     "steps": [
-      "Scrieți mesajul. Bara de instrumente adaugă aldine, cursive, titluri, liste, citate și linkuri.",
+      "Scrieți mesajul. Bara de instrumente adaugă aldine, cursive, titluri, liste, citate și linkuri. În aplicațiile pentru telefon, atingeți <strong>Text simplu</strong> ca să trimiteți e-mailul fără formatare, exact așa cum l-ați scris.",
       "Pentru o imagine, alegeți <strong>Inserare</strong> › <strong>Imagine</strong>, apoi <strong>Acest computer</strong> sau <strong>Documente</strong>. Selectați imaginea inserată ca să folosiți <strong>Adaugă link</strong> sau <strong>Descrieți imaginea</strong>.",
       "Pentru un videoclip, alegeți <strong>Inserare</strong> › <strong>Video</strong>, apoi <strong>Lipiți un link</strong> sau <strong>Documente</strong>. Dacă Nessie nu poate obține un cadru, alegeți o imagine. Destinatarul apasă butonul de redare de pe imagine ca să deschidă videoclipul.",
       "Pentru un document, alegeți <strong>Inserare</strong> › <strong>Document</strong> și selectați-l din <strong>Documente</strong>. E-mailul afișează un card pe care destinatarul îl poate deschide.",
@@ -364,7 +366,12 @@
       "Un proprietar sau administrator al organizației configurează subsolul în <strong>Admin</strong> › <strong>Adrese de e-mail</strong> › <strong>Semnături de e-mail</strong>. Porniți de la un design sau folosiți <strong>Schimbă designul</strong>, apoi alegeți un aspect, un logo, culoarea de accent, separatorul, un banner cu link și textul mărunt. Selectați o imagine în detaliile semnăturii ca să folosiți <strong>Adaugă link</strong> sau <strong>Descrieți imaginea</strong>. Activați <strong>Folosiți pe fiecare adresă de e-mail</strong> ca să devină implicită pentru companie. Fiecare adresă își poate face propria alegere sub <strong>Folosește semnătura companiei</strong>.",
       "Folosește imagini de semnătură sub 100 KB, dacă este posibil. Limita de încărcare este de 500 KB pentru fiecare imagine.",
       "Completați-vă detaliile proprii de semnătură în <strong>Setările dvs.</strong> › <strong>Profil</strong>.",
-      "Administratorii organizației pot adăuga semnături pentru toți, iar administratorii echipei pentru propria echipă. Alege semnătura pentru această echipă în profil sau când scrii un e-mail."
+      "Administratorii organizației pot adăuga semnături pentru toți, iar administratorii echipei pentru propria echipă. Alege semnătura pentru această echipă în profil sau când scrii un e-mail.",
+      "Dacă livrarea nu este confirmată, verifică mesajele trimise în serviciul tău de e-mail înainte de a scrie alt mesaj.",
+      "Dacă nu poți edita schița în siguranță sau modificarea nu este confirmată, verifică schița în Gmail înainte de a începe un e-mail nou.",
+      "Alege Editează în e-mailul propus de agent. Verifică destinatarii și semnătura înainte de trimitere.",
+      "Atinge un link sau un număr de telefon din e-mail sau din textul citat pentru a-l deschide.",
+      "Pentru a trimite o factură departamentului financiar, alege acțiunea de lângă atașamentul dorit și verifică numele fișierului."
     ]
   },
   "translate": {

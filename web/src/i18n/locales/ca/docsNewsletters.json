@@ -20,7 +20,9 @@
     "items": [
       "Una bústia de l'equip des de la qual enviar, connectada a <strong>Admin</strong> › <strong>Adreces de correu</strong>. Les respostes hi tornen.",
       "Una llista de contactes de l'equip seleccionat. Consulta <lists>Contactes i el CRM</lists>. Comprova que puguis llegir els destinataris i enviar des de la bústia abans de programar una campanya.",
-      "La teva adreça postal a <strong>Butlletí</strong> › <strong>Configuració</strong> › <strong>Enviament</strong>. S'imprimeix al peu de cada correu electrònic."
+      "La teva adreça postal a <strong>Butlletí</strong> › <strong>Configuració</strong> › <strong>Enviament</strong>. S'imprimeix al peu de cada correu electrònic.",
+      "També pots gestionar les adreces d’enviament directament des de la configuració del butlletí.",
+      "Si no hi ha cap remitent disponible, connecta una bústia des de l’esborrany o el formulari de subscripció."
     ]
   },
   "designs": {
@@ -46,7 +48,7 @@
   "designPreview": {
     "title": "Tria'n els colors i les tipografies",
     "text": [
-      "Un disseny obert mostra les parelles de tipografies en una fila sobre el correu, i els seus esquemes de color com una columna de punts a la dreta. Prem-ne un per veure canviar el correu. <strong>Imatges</strong> canvia el sector, i en una pantalla ampla <strong>Escriptori</strong> i <strong>Telèfon</strong> mostren el correu en qualsevol de les dues amplades. <strong>Tots els dissenys</strong> torna a la llista."
+      "Un disseny obert mostra les parelles de tipografies en una fila sobre el correu, i els seus esquemes de color com una columna de punts a la dreta. Prem-ne un per veure canviar el correu. <strong>Imatges</strong> canvia el sector, i en una pantalla ampla <strong>Escriptori</strong> i <strong>Telèfon</strong> mostren el correu en qualsevol de les dues amplades. <strong>Tots els dissenys</strong> torna a la llista. A les aplicacions per a iPhone, iPad i Android, tria-ho a les llistes <strong>Colors</strong> i <strong>Tipus de lletra</strong> de damunt del correu."
     ],
     "figure": {
       "alt": "Un disseny de butlletí obert en gran, amb quatre parelles de tipografies sobre ell, sis punts de color a la vora dreta i un botó Usa aquest disseny.",
@@ -90,7 +92,12 @@
   "blocks": {
     "title": "Els blocs",
     "text": [
-      "El constructor té 31 blocs en sis grups. Arrossega'n un al correu o prem-lo per afegir-lo després del bloc seleccionat. Selecciona un bloc al correu per canviar-ne les paraules i la configuració."
+      "El constructor té 31 blocs en sis grups. Arrossega'n un al correu o prem-lo per afegir-lo després del bloc seleccionat. Selecciona un bloc al correu per canviar-ne les paraules i la configuració.",
+      "En un bloc de text, selecciona les paraules i fes servir la barra d’eines per donar-los format o afegir-hi un enllaç.",
+      "Al navegador del telèfon, llisca cap als costats a la previsualització d’escriptori per veure tota l’amplada del correu. A les aplicacions per a iPhone, iPad i Android, <strong>Escriptori</strong> mostra tota l’amplada, reduïda perquè hi càpiga.",
+      "A les aplicacions per a iPhone, iPad i Android edites directament sobre el correu. Toca un bloc per seleccionar-lo i escriu als títols, al text i als botons allà on són. El signe més de sobre o de sota d’un bloc seleccionat n’afegeix un en aquell lloc. Mantén premut un bloc i arrossega’l per moure’l, o fes servir la barra de la part inferior de la pantalla: <strong>Desfés</strong>, <strong>Refés</strong>, <strong>Mou amunt</strong>, <strong>Mou avall</strong> i <strong>Edita</strong> per a la configuració del bloc. El menú de la barra duplica o treu el bloc, i el mou a la targeta, les columnes o la franja del costat. <strong>Esquema</strong> mostra tots els blocs, i en tocar-ne un se n’obre la configuració.",
+      "Si algú altre ha editat l’esborrany, carrega la versió més recent. Confirma-ho només si vols descartar els canvis sense desar.",
+      "Si l’equip encara no ha triat cap carpeta d’imatges, obre la configuració del butlletí des de l’editor i tria’n una."
     ],
     "terms": [
       {
@@ -150,7 +157,9 @@
     "title": "Mira com ha anat una campanya",
     "text": [
       "Obre una campanya enviada. <strong>Visió general</strong> mostra quants l'han obert, han fet clic, s'han donat de baixa i han rebotat, cadascun comparat amb la teva mitjana, les primeres 24 hores, quins enllaços s'han clicat i per què se n'ha anat la gent. <strong>Destinataris</strong> enumera cada persona i què ha fet, i <strong>Mostra</strong> el redueix, per exemple, a tots els que no l'han obert.",
-      "<strong>Torna a enviar…</strong> envia la campanya de nou a les persones que s'han unit a la llista des de llavors, o a les que no l'han obert. <strong>Butlletí</strong> › <strong>Rendiment</strong> compara totes les teves campanyes durant un període que tries."
+      "<strong>Torna a enviar…</strong> envia la campanya de nou a les persones que s'han unit a la llista des de llavors, o a les que no l'han obert. <strong>Butlletí</strong> › <strong>Rendiment</strong> compara totes les teves campanyes durant un període que tries.",
+      "Desplega un destinatari per consultar els detalls del lliurament o obrir la seva fitxa de contacte.",
+      "Obre una campanya programada per comprovar els destinataris i enviar-te un correu de prova. Des de l’informe original, obre un reenviament per veure qui en fa el seguiment."
     ],
     "figure": {
       "alt": "L'informe d'una campanya enviada, amb blocs per a obertes, clicats, baixes i rebots, i un gràfic de les primeres 24 hores.",
@@ -172,7 +181,8 @@
       "A <strong>Afegeix-lo a la teva web</strong>, prem <strong>Copia el codi</strong> i enganxa'l a la teva web, o comparteix l'<strong>Enllaç al formulari</strong> que aloja Nessie."
     ],
     "after": [
-      "Cada subscripció es confirma per correu electrònic abans de comptar, de manera que ningú no s'afegeix perquè algú altre escrigui la seva adreça. La pestanya <strong>Subscripcions</strong> mostra cadascuna, marca les adreces d'un sol ús o sospitoses, i pot tornar a enviar la confirmació."
+      "Cada subscripció es confirma per correu electrònic abans de comptar, de manera que ningú no s'afegeix perquè algú altre escrigui la seva adreça. La pestanya <strong>Subscripcions</strong> mostra cadascuna, marca les adreces d'un sol ús o sospitoses, i pot tornar a enviar la confirmació.",
+      "Desplega una subscripció bloquejada per veure’n el motiu."
     ]
   },
   "subscriberAlerts": {

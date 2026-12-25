@@ -16,13 +16,15 @@ struct ScreensPage: View {
   }
 
   var body: some View {
-    Specimen("NessieTopBar · nessieTopBar", "Where you are, the way back, two actions and More.", bleeds: true) {
+    Specimen("NessieTopBar · nessieTopBar", "Where you are, the way back, two actions, More, and Send.", bleeds: true) {
       NessieTopBar("Inbox", leading: .menu({}), actions: [NessieBarAction(.search, label: "Search") {}])
       NessieTopBar(
         "Brightwater Ltd", subtitle: "INV-20418", leading: .back({}),
         actions: [NessieBarAction(.share, label: "Share") {}, NessieBarAction(.pencil, label: "Edit") {}],
         overflow: overflow)
       NessieTopBar("New ticket", leading: .close({}))
+      NessieTopBar(
+        "Ana Novak", leading: .back({}), overflow: overflow, primary: NessieBarAction(.paperPlane, label: "Send") {})
       NessieTopBar("Notifications", actions: [NessieBarAction(.notifications, label: "Alerts", badge: 4) {}])
     }
     Specimen("NessiePageHeader", "The heading of a page inside its scroll.", bleeds: true) {
@@ -75,6 +77,12 @@ struct ScreensPage: View {
     Specimen("NessieAttachmentPreview", "The full image or active PDF page.", bleeds: true) {
       Frame(height: 230) { AttachmentExample() }
     }
+    Specimen(
+      "NessieEmailCanvas", "An email in its own colours, phone or wide. Tap a block to change it; hold it to drag.",
+      bleeds: true) {
+      EmailCanvasExample()
+    }
+    Specimen("NessieEmailThumbnail", "A small drawing of an email for a list or a chooser.") { EmailThumbnailExample() }
     Specimen("NessieSelectSheet", "Picks from a long list, with search past eight choices.") {
       Frame(height: 280) {
         NessieSelectSheet("Owner", options: people, selection: $owner, emptyTitle: "No one matches", onClose: {})

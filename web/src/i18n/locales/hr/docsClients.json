@@ -51,7 +51,7 @@
   "teamFinance": {
     "title": "Rad s financijama tima",
     "text": [
-      "Odaberite tim i u glavnoj navigaciji otvorite <strong>Financije</strong>. Svaki tim ima vlastite zapise. Vaš pristup u timu određuje što možete vidjeti i mijenjati.",
+      "Odaberite tim i u glavnoj navigaciji otvorite <strong>Financije</strong>. Svaki tim ima vlastite zapise. Vaš pristup u timu određuje što možete vidjeti i mijenjati. Na telefonu otvorite Financije na traci s karticama ili u odjeljku Klijenti. Za promjenu tvrtke odaberite Pregled.",
       "Otvorite Pristup u postavkama financija. Ovlašteni administrator tima može članu dodijeliti pristup za čitanje blagajničke knjige ili ulogu knjigovođe.",
       "Otvorite filtre uz naslov popisa za pretraživanje ili sužavanje rezultata. Broj na ikoni pokazuje koliko je filtara aktivno.",
       "Dodirnite ili kliknite polje za datum da biste otvorili kalendar. Odaberite dan za točan datum ili mjesec ako polje traži mjesec.",
@@ -84,6 +84,7 @@
     "title": "Pregledajte račune i ispravite transakcije",
     "steps": [
       "Otvorite <strong>Financije</strong> › <strong>Računi</strong> i odaberite <strong>Dodaj račun</strong>. Unesite naziv, valutu, datum početka i početni saldo. Za nove unose koristite aktivni račun.",
+      "Na telefonu otvorite filtre da biste promijenili razdoblje ili očistili pretragu. Za promjenu tvrtke otvorite popis poslovnih subjekata u pregledu financija.",
       "Otvorite račun da pregledate njegove transakcije. Postavite <strong>Do</strong> da vidite saldo na taj datum knjiženja. Odaberite <strong>Upravljaj računom</strong> za preimenovanje, arhiviranje ili ponovnu aktivaciju. Prije arhiviranja završite preostale rasporede. Račun zadržava svoju povijest i saldo.",
       "S računa ili iz <strong>Transakcije</strong> otvorite unos koji želite ispraviti. Prvo uklonite svako poklapanje s izvodom banke, provjeravajući oba računa kod prijenosa. Odaberite <strong>Storniraj transakciju</strong> ili <strong>Storniraj prijenos</strong> i unesite datum i razlog. Storno prijenosa poništava oba unosa. Ako je transakcija nastala iz potvrde, otvorite potvrdu da je ispravite.",
       "Zahtjeve povezanih programa pregledajte u odjeljku <strong>Odobrenja blagajničke knjige</strong>.",
@@ -102,7 +103,7 @@
     "title": "Pohranite i evidentirajte potvrdu o trošku",
     "steps": [
       "Filtrirajte račune prema statusu. U transakcijama primijenite raspon datuma da biste ažurirali popis.",
-      "U Financijama otvorite Moja plaća i troškovi, dodajte račun, navedite tko je platio i pošaljite ga računovodstvu. Ovdje možete pratiti status. Računovođa ga može prihvatiti ili vratiti uz obrazloženje među računima za provjeru. Za preuzimanje izdane platne liste otvorite platne liste i potvrdite identitet. U pregledu računa vidite koliko računa zaposlenika čeka provjeru. Nakon što prihvatite račun, možete ga otvoriti u blagajničkoj knjizi. Nakon ponovnog slanja vraćenog računa vi i knjigovođa možete u pojedinostima računa otvoriti <strong>Prethodna slanja</strong> i vidjeti ranije podatke i razlog vraćanja. Izvorna datoteka ostaje priložena.",
+      "U Financijama otvorite Moja plaća i troškovi, dodajte račun, navedite tko je platio i pošaljite ga računovodstvu. Ovdje možete pratiti status. Računovođa ga može prihvatiti ili vratiti uz obrazloženje među računima za provjeru. Za preuzimanje izdane platne liste otvorite platne liste i potvrdite identitet. U pregledu računa vidite koliko računa zaposlenika čeka provjeru. Nakon što prihvatite račun, možete ga otvoriti u blagajničkoj knjizi. Nakon ponovnog slanja vraćenog računa vi i knjigovođa možete u pojedinostima računa otvoriti <strong>Prethodna slanja</strong> i vidjeti ranije podatke i razlog vraćanja. Izvorna datoteka ostaje priložena. Ako na iOS-u ili Androidu niste sigurni je li račun poslan, provjerite njegov status prije ponovnog slanja.",
       "Otvorite <strong>Financije</strong> › <strong>Potvrde</strong>. Po potrebi dodajte dobavljača, zatim odaberite <strong>Dodaj potvrdu</strong> i priložite izvorni XML, PDF, JPEG ili PNG, do 10 MiB. Unesite iznos i valutu prikazane na potvrdi. Prijedlog možete zatražiti i pri dodavanju računa. Račun možete i fotografirati mobitelom. Prije spremanja provjerite jesu li datum i ukupan iznos čitljivi u pretpregledu. Zatražite očitavanje trgovca, datuma, valute, ukupnog iznosa i iskazanog PDV-a. Prije spremanja provjerite podatke i ručno unesite one koji nedostaju.",
       "Otvorite spremljenu potvrdu i odaberite <strong>Evidentiraj trošak</strong>. Odaberite aktivni račun u valuti potvrde i unesite stvarni datum plaćanja. Izvornik možete preuzeti iz potvrde.",
       "Za ispravak knjižene potvrde prvo uklonite svako poklapanje s izvodom banke iz njezine transakcije. Otvorite potvrdu, odaberite <strong>Poništi potvrdu</strong> i navedite razlog i datum ispravka. Izvornik i ispravak ostaju u <strong>Povijest potvrda</strong>.",
@@ -214,7 +215,7 @@
       "U Financijama otvorite izdano knjižno odobrenje. Rasporedite raspoloživi iznos na račun ili evidentirajte već izvršeni povrat novca."
     ],
     "after": [
-      "U <strong>Admin › Finance settings › Business entities</strong> odaberite <strong>Invoice settings</strong> za bilo koju tvrtku (ili promijenite tvrtku u <strong>Issuer and numbering</strong>). Svaki poslovni subjekt u timu čuva vlastite adrese, zakonske podatke, pravila za 2026. za svih 27 zemalja EU-a i Ujedinjeno Kraljevstvo, PNG ili JPEG logotip, predložak, boju, bankovne podatke, serije numeriranja, nacrte i izdane račune. Odaberite <strong>Download sample PDF</strong> u <strong>Appearance &amp; logo</strong> za provjeru izgleda prije spremanja.",
+      "U <strong>Admin › Finance settings › Business entities</strong> odaberite <strong>Invoice settings</strong> za bilo koju tvrtku (ili promijenite tvrtku u <strong>Issuer and numbering</strong>). Svaki poslovni subjekt u timu čuva vlastite adrese, zakonske podatke, pravila za 2026. za svih 27 zemalja EU-a i Ujedinjeno Kraljevstvo, PNG ili JPEG logotip, predložak, boju, bankovne podatke, serije numeriranja, nacrte i izdane račune. Odaberite <strong>Download sample PDF</strong> u <strong>Appearance &amp; logo</strong> za provjeru izgleda prije spremanja. Povezani program također može čitati, spremati i brisati nacrte u bilo kojoj od ovih tvrtki kada navede tvrtku.",
       "Da biste zaključani PDF iz numerirane pripreme poslali e-poštom, na datum izdavanja dokumenta (UTC) odaberite <strong>Pošalji PDF e-poštom</strong>. Odaberite poštanski sandučić Mail koji dijelite s timom i provjerite spremljenog primatelja, PDF i poruku. Odaberite <strong>Pregledaj e-poruku</strong>, zatim <strong>Pošalji e-poruku</strong>. Ako ishod nije jasan, odaberite <strong>Provjeri status slanja</strong>. Prihvaćanje poruke na poslužitelju e-pošte bilježi dokaz o prijenosu. Vratite se na pripremu i potvrdite izdavanje."
     ]
   },
@@ -246,9 +247,10 @@
   "where": {
     "title": "Gdje ga pronaći",
     "items": [
-      "Na računalu otvorite <strong>Clients</strong> da biste vidjeli <strong>Dashboard</strong>. Na iPhoneu dodirnite <strong>Clients</strong> na traci s karticama ili pod <strong>More</strong>, a zatim odaberite stranicu iz izbornika. Ako odgovor na Androidu nije potvrđen, ponovno otvorite razgovor i provjerite isporuku prije ponovnog slanja.",
-      "Na Androidu Nessie automatski obnavlja vašu sesiju. Ako se prikaže mogućnost ponovnog pokušaja, dodirnite je za ponovno učitavanje stranice. Ako ne dobijete potvrdu da je sastanak zakazan, provjerite kalendar prije ponovnog slanja pozivnica.",
-      "Otvorite <strong>Calendars</strong> odmah iznad <strong>Outbox</strong>. Odjeljak je prema zadanim postavkama sklopljen i pamti vaš odabir na ovom uređaju. Na Androidu se naziv odabranog kalendara ili računa prikazuje iznad gumba za prikaz svih kalendara.",
+      "Na računalu otvorite <strong>Clients</strong> da biste vidjeli <strong>Dashboard</strong>. U aplikacijama za telefon dodirnite <strong>Clients</strong> na traci kartica ili pod <strong>More</strong>, zatim u izborniku odaberite stranicu.",
+      "Ako ne dobijete potvrdu da je sastanak zakazan, provjerite kalendar prije ponovnog slanja pozivnica.",
+      "Otvorite <strong>Calendars</strong> odmah iznad <strong>Outbox</strong>. Odjeljak je prema zadanim postavkama sklopljen i pamti vaš odabir na ovom uređaju. Dijeljeni kalendar prikazuje sudionike.",
+      "U aplikacijama za telefon dodirnite tri točke pokraj poštanskog sandučića u izborniku klijenata da biste otvorili njegove postavke. Popis ispod kalendara objašnjava što znači svaka boja.",
       "Izbornik Clients ima <strong>Sandučić</strong> s <strong>Sve</strong>, <strong>Moji</strong> i <strong>Nedodijeljeno</strong>, zatim po jedan redak za svaki kanal pod <strong>Računi</strong> i po jedan za svaku fazu pod <strong>Životni ciklus</strong>. Vaši osobni kanali označeni su s <strong>Samo vi</strong>, a gumb + pored <strong>Sandučić</strong> otvara <strong>Dodaj kanal</strong>.",
       "<strong>Zadaci</strong>, na vrhu izbornika, popisuje naknadne radnje koje vaš tim treba obaviti.",
       "Postavke za cijeli tim nalaze se pod <strong>Administracija</strong> › <strong>Clients</strong>: <strong>Kanali</strong>, <strong>Spremljeni odgovori</strong> i <strong>Jezici i prijevod</strong>."
@@ -259,13 +261,12 @@
     "text": [
       "U životnom ciklusu izlazne pošte odaberite „Još nije poslano“ da biste vidjeli poruke koje čekaju pregled, zakazane su ili su vraćene agentu.",
       "U odjeljku Klijenti otvorite životni ciklus u odlaznim ili dolaznim porukama. Vide se samo faze s porukama. Nakon potvrde prvog slanja poruka ostaje u odlaznim porukama kao hladan kontakt. Odgovor klijenta premješta cijeli razgovor među dolazne poruke. Tamo možete pripremiti sljedeću poruku za pregled u odlaznim porukama u trenutačnoj fazi.",
-      "Povijest ispod skice ili poslane poruke sadrži prethodne verzije. Ako je agent preradio poruku, ovdje ćete vidjeti i posljednju napomenu o traženim izmjenama. Administratori tima uređuju faze i upute u Administracija › Klijenti › Evidencija klijenata › Prodajni ciklus. Jev razvrstava odnose s klijentima prema tim uputama."
+      "Povijest ispod skice ili poslane poruke sadrži prethodne verzije. Ako je agent preradio poruku, ovdje ćete vidjeti i posljednju napomenu o traženim izmjenama. Administratori tima uređuju faze i upute u Administracija › Klijenti › Evidencija klijenata › Prodajni ciklus. Jev razvrstava odnose s klijentima prema tim uputama. Da sami ispravite fazu, iz razgovora otvorite podatke o klijentu i odaberite drugu pod Prodajni ciklus."
     ]
   },
   "before": {
     "title": "Prije nego što počnete",
     "items": [
-      "Kad prvi put otvorite Clients, nudi se <strong>Isprobaj Clients besplatno mjesec dana</strong>. Ništa se ne naplaćuje dok ne odaberete paket.",
       "Razgovori stižu kad je kanal povezan. Svatko iz tima može povezati kanal, za sebe ili za tim; pogledajte <channels>Kanale s kupcima</channels>."
     ]
   },
@@ -288,7 +289,8 @@
     ],
     "after": [
       "Poruka koja ne traži odgovor, primjerice zahvala, može se označiti s <strong>Nije potreban odgovor</strong> iz njezina izbornika, pa razgovor prestaje ubrajati kao čekanje.",
-      "Prva poruka poslana iz odjeljka <strong>Odlazna pošta</strong> čeka u odjeljku <strong>Odlazna pošta</strong> › <strong>Poslano</strong>; kada klijent odgovori, razgovor se pojavljuje u odjeljku <strong>Sandučić</strong>."
+      "Prva poruka poslana iz odjeljka <strong>Odlazna pošta</strong> čeka u odjeljku <strong>Odlazna pošta</strong> › <strong>Poslano</strong>; kada klijent odgovori, razgovor se pojavljuje u odjeljku <strong>Sandučić</strong>.",
+      "Ako upravljate razgovorom i privitak se ne učita, pokušajte ponovno iz izbornika poruke."
     ],
     "figure": {
       "alt": "Facebook razgovor u sandučiću Clients nakon Preuzmi razgovor, s Nastavi automatske odgovore iznad poruka i poljem za odgovor ispod.",
@@ -346,14 +348,14 @@
     "title": "Napišite e-poruku",
     "text": [
       "Upotrijebite <strong>Umetni</strong> u <strong>Clients</strong> › <strong>Nova e-poruka</strong>, pri nacrtu e-poruke u <strong>Odlaznoj pošti</strong>, pri e-poruci otvorenoj s <strong>Napiši nacrt s AI-jem</strong> ili pri pisanju u <strong>Pristigloj pošti</strong> iz povezanog sandučića.",
-      "U pošti na Androidu otvorite filtre pretraživanja da biste pronašli poruke prema pošiljatelju, primatelju, predmetu ili datumu. Možete unijeti cijeli predmet s razmacima.",
+      "U aplikacijama za telefon otvorite filtre pretraživanja u Pošti i pronađite poruke po pošiljatelju, primatelju, predmetu ili datumu. Možete unijeti cijeli predmet s razmacima.",
       "Prijeđite prstom preko poruke na popisu da biste je označili kao pročitanu ili nepročitanu, arhivirali je ili vidjeli više radnji.",
-      "Na Androidu možete odabrati razgovore na više stranica i primijeniti istu radnju na sve. Ako nemate pristup poštanskom sandučiću, otvorite njegove postavke u Pošti. Ako radnja uspije samo djelomično, ponovite je samo za razgovore koji su ostali odabrani.",
-      "Na Androidu označite tekst u oblikovanoj e-poruci pa dodirnite gumb za oblikovanje. Dodirnite privitak za pretpregled PDF-a, slike ili teksta dokumenta sustava Office. Na tabletu sa širokim zaslonom poruka se otvara pokraj popisa.",
+      "U aplikacijama za telefon možete odabrati više niti i jednu radnju za sve. Ako nemate pristup poštanskom sandučiću, otvorite njegove postavke u Pošti. Ako radnja uspije samo djelomično, ponovite je samo za razgovore koji su ostali odabrani. Pošta provjerava izvor prije ponovnog otvaranja skice. Ako provjera ne uspije, pokušajte ponovno.",
+      "Dodirnite privitak za pretpregled PDF-a, slike ili teksta dokumenta sustava Office. Na tabletu sa širokim zaslonom poruka se otvara pokraj popisa.",
       "U razgovoru e-poštom otvorite Više da biste podijelili poveznicu u kanalu, pitali agenta ili izradili prijavu u projektu. Odgovarajući privitak možete poslati u Financije. Provjerite tko će vidjeti sadržaj koji kopirate iz privatnog poštanskog sandučića."
     ],
     "steps": [
-      "Napišite poruku. Alatna traka dodaje podebljano, kurziv, naslove, popise, citate i poveznice.",
+      "Napišite poruku. Alatna traka dodaje podebljano, kurziv, naslove, popise, citate i poveznice. U aplikacijama za telefon dodirnite <strong>Običan tekst</strong> da pošaljete e-poruku bez oblikovanja, točno onako kako ste je napisali.",
       "Za sliku odaberite <strong>Umetni</strong> › <strong>Slika</strong>, zatim <strong>Ovo računalo</strong> ili <strong>Dokumenti</strong>. Odaberite umetnutu sliku da biste upotrijebili <strong>Dodaj poveznicu</strong> ili <strong>Opiši sliku</strong>.",
       "Za video odaberite <strong>Umetni</strong> › <strong>Video</strong>, zatim <strong>Zalijepi poveznicu</strong> ili <strong>Dokumenti</strong>. Ako Nessie ne može dohvatiti kadar, odaberite sliku. Primatelj pritisne gumb za reprodukciju na slici da bi otvorio video.",
       "Za dokument odaberite <strong>Umetni</strong> › <strong>Dokument</strong> i odaberite ga u <strong>Dokumentima</strong>. E-poruka prikazuje karticu koju primatelj može otvoriti.",
@@ -364,7 +366,12 @@
       "Vlasnik ili administrator organizacije postavlja podnožje u <strong>Administracija</strong> › <strong>Adrese e-pošte</strong> › <strong>Potpisi e-pošte</strong>. Počnite od dizajna ili upotrijebite <strong>Promijeni dizajn</strong>, zatim odaberite izgled, logotip, boju naglaska, razdjelnik, povezani banner i sitni tisak. U pojedinostima potpisa odaberite sliku da biste upotrijebili <strong>Dodaj poveznicu</strong> ili <strong>Opiši sliku</strong>. Uključite <strong>Koristi na svim adresama e-pošte</strong> da bi potpis bio zadani potpis tvrtke. Svaka adresa može sama odabrati pod <strong>Koristi potpis tvrtke</strong>.",
       "Kad god je moguće, upotrijebite slike za potpis manje od 100 KB. Ograničenje prijenosa je 500 KB po slici.",
       "Upišite svoje podatke za potpis u <strong>Vaše postavke</strong> › <strong>Profil</strong>.",
-      "Administratori organizacije mogu dodavati potpise za sve, a administratori tima za svoj tim. Odaberite potpis za taj tim u profilu ili pri pisanju e-pošte."
+      "Administratori organizacije mogu dodavati potpise za sve, a administratori tima za svoj tim. Odaberite potpis za taj tim u profilu ili pri pisanju e-pošte.",
+      "Ako isporuka nije potvrđena, prije pisanja nove poruke provjerite poslanu poštu kod svog pružatelja usluge.",
+      "Ako se skica ne može sigurno urediti ili izmjena nije potvrđena, provjerite je na Gmailu prije nego što počnete pisati novu poruku.",
+      "Na e-poruci koju predlaže agent odaberite Uredi. Prije slanja provjerite primatelje i potpis.",
+      "Dodirnite poveznicu ili telefonski broj u poruci ili citiranom tekstu da biste ih otvorili.",
+      "Za slanje računa financijama odaberite radnju uz željeni privitak i provjerite naziv datoteke."
     ]
   },
   "translate": {

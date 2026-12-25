@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "android",
+  "title": "Nessie Family's chats, lists and calendar are native on Android phones and tablets",
+  "changes": [
+    "Chats, Lists, a list and the Calendar are drawn by the app itself, for a grown-up, a child and a young child.",
+    "On a tablet the calendar lays the days out in columns.",
+    "A young child's My day reads a card aloud when pressed, at the media volume."
+  ]
+}

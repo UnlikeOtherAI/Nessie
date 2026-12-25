@@ -20,7 +20,7 @@ type LocalModelNoticeProps = {
  * Save pins the model, including when it creates the private agent. On a team
  * agent it also says who else can talk to it there, with the doorway to share.
  */
-export const LocalModelNotice = ({ option, teamAgent = false }: LocalModelNoticeProps) => {
+export function useLocalModelNotice(option: AgentModelOption) {
   const { t } = useTranslation('settingsConnections')
   const hosts = useLocalInferenceHosts()
   const personalPlan = option.source === 'personal_plan'
@@ -31,12 +31,21 @@ export const LocalModelNotice = ({ option, teamAgent = false }: LocalModelNotice
   const computer = option.localComputerLabel
     ?? computers.data?.find((candidate) => candidate.id === host?.executorId)?.label ?? ''
   const shareName = option.localCliEngine ? computer : host?.displayLabel ?? ''
+  const withdrawn = host ? localCliWithdrawnWords(host, computer, t) : null
+  const reported = Boolean(option.localInferenceHostId && option.localManifestDigest)
+    && Boolean(host) && !withdrawn
+  const warning = hosts.isLoading || reported ? null : personalPlan
+    ? t('localInference.personalPlanUnavailable') : withdrawn ?? t('localInference.binding.modelUnavailable')
+  return { t, host, computer, shareName, personalPlan, warning }
+}
+
+export const LocalModelNotice = ({ option, teamAgent = false }: LocalModelNoticeProps) => {
+  const { t, host, computer, shareName, personalPlan, warning } = useLocalModelNotice(option)
   // Claude Code or Codex answers with its owner's own plan at its provider: never "stays on the computer".
   const cliDisclosure = option.localCliEngine ? <Notice data-testid="local-cli-disclosure" tone="neutral">
     {option.teamCodex ? t('localInference.teamShare.codex', { computer })
       : t('localInference.cli.disclosure', localCliWordValues(option.localCliEngine, computer))}
   </Notice> : null
-  const withdrawn = host ? localCliWithdrawnWords(host, computer, t) : null
   const teamShare = host?.executorId && teamAgent && !option.localCliEngine
     ? <p className="text-xs leading-5 text-[color:var(--tx3)]"
       data-testid="local-model-team-share">
@@ -56,12 +65,9 @@ export const LocalModelNotice = ({ option, teamAgent = false }: LocalModelNotice
         computer: { id: host.executorId, label: host.displayLabel },
       } : {})} />
     </div> : cliDisclosure || teamShare ? <div className="grid gap-1.5">{cliDisclosure}{teamShare}</div> : null
-  const reported = Boolean(option.localInferenceHostId && option.localManifestDigest)
-    && Boolean(host) && !withdrawn
-  if (hosts.isLoading || reported) return disclosure
+  if (!warning) return disclosure
   return <div className="grid gap-3">
     {disclosure}
-    <Notice tone="warning">{personalPlan ? t('localInference.personalPlanUnavailable')
-      : withdrawn ?? t('localInference.binding.modelUnavailable')}</Notice>
+    <Notice tone="warning">{warning}</Notice>
   </div>
 }

@@ -1,118 +1,15 @@
 import { Skeleton } from '../../primitives/Skeleton'
-import { ApiClientError } from '@nessie/client-core'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
-import { useTranslation } from 'react-i18next'
-import type {
-  BillingCreditBudgetListV1,
-  BillingCreditBudgetV1,
-} from '@unlikeotherai/billing-statement-protocol'
-
-import { useProjects } from '../../../facades/projects/hooks'
-import { billingKeys } from '../../../facades/billing/keys'
-import { useAutosave } from '../../../hooks/useAutosave'
-import { useApiClient } from '../../../providers/ApiClientProvider'
 import { Select } from '../../shared/FormControls'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { Section } from '../../shared/PageBody'
 import { SaveStatus } from '../../shared/SaveStatus'
+import { older, RULES, type Rule, useCreditBudgets } from './useCreditBudgets'
 
-type Mode = BillingCreditBudgetV1['mode']
-/** The rules Nessie writes. Neither stops paid work (docs/standards/customer-billing.md). */
-type Rule = 'off' | 'unlimited'
-const RULES: readonly Rule[] = ['off', 'unlimited']
-
-/** An older budget: it may stop paid work at its cap, so it is shown, then replaced or deleted. */
-const older = (mode: Mode): boolean => !(RULES as readonly string[]).includes(mode)
-
-/**
- * One write of the section's queue, keyed `rule:<policy>` or `delete:<policy>`
- * so a later choice for the same budget replaces an earlier one.
- */
-type BudgetWrite =
-  | { kind: 'delete'; budget: BillingCreditBudgetV1 }
-  | { kind: 'rule'; policyId: string; rule: Rule }
-
-const conflict = (error: unknown): boolean => error instanceof ApiClientError && error.status === 409
-
-/**
- * Credit budgets UnlikeOtherAI holds for this team. Nessie never stops paid
- * work at a credit cap, so it creates none: this section shows what each
- * budget's scope has spent and lets a billing manager replace an older budget
- * that stops paid work at its cap, or delete it. A rule saves when it is
- * chosen (docs/standards/design-system.md → "Settings save as they change"),
- * carrying the version last read, so a budget somebody else changed meanwhile
- * is refused, read again, and the line says so. A deletion keeps its
- * confirmation.
- */
 export const CreditBudgetsSection = ({ scopeKey, canManageBilling }: {
   scopeKey: string; canManageBilling: boolean
 }) => {
-  const { t } = useTranslation('billing')
-  const { t: commonT } = useTranslation('common')
-  const api = useApiClient()
-  const queryClient = useQueryClient()
-  const projects = useProjects()
-  // The rule a row shows while its change is on its way; the stored budget takes over once it lands.
-  const [chosen, setChosen] = useState<Record<string, Rule>>({})
-  const [refusal, setRefusal] = useState<'conflict' | 'failed' | null>(null)
-  const [pendingDelete, setPendingDelete] = useState<BillingCreditBudgetV1 | null>(null)
-  const queryKey = billingKeys.creditBudgets(scopeKey)
-  const budgets = useQuery<BillingCreditBudgetListV1>({
-    queryKey,
-    queryFn: () => api.get('/api/v1/billing-platform/billing/credit-budgets'),
-    retry: false,
-  })
-
-  useEffect(() => {
-    setChosen({})
-    setRefusal(null)
-    setPendingDelete(null)
-  }, [scopeKey, canManageBilling])
-
-  const autosave = useAutosave<Record<string, BudgetWrite>>(async (patch) => {
-    for (const write of Object.values(patch)) {
-      if (write.kind === 'delete') {
-        await api.delete(`/api/v1/billing-platform/billing/credit-budgets/${encodeURIComponent(write.budget.policy_id)}`,
-          { expected_version: write.budget.version })
-        await queryClient.invalidateQueries({ queryKey })
-        continue
-      }
-      // The version is read when the write goes, so a second change follows the first one's answer.
-      const budget = queryClient.getQueryData<BillingCreditBudgetListV1>(queryKey)?.budgets
-        .find((row) => row.policy_id === write.policyId)
-      if (!budget) continue
-      const list = await api.put<BillingCreditBudgetListV1>('/api/v1/billing-platform/billing/credit-budgets', {
-        scope_type: budget.scope_type,
-        scope_id: budget.scope_type === 'project' || budget.scope_type === 'run' ? budget.scope_id : undefined,
-        period: budget.period,
-        mode: write.rule,
-        limit_credits: null,
-        warn_threshold_percent: 100,
-        degrade_model: null,
-        degrade_provider: null,
-        expected_version: budget.version,
-      })
-      queryClient.setQueryData(queryKey, list)
-      setChosen((current) => Object.fromEntries(Object.entries(current)
-        .filter(([policyId]) => policyId !== write.policyId)))
-    }
-  }, (patch, error) => {
-    setRefusal(conflict(error) ? 'conflict' : 'failed')
-    // Refused: each row goes back to what is stored, read again after a conflict.
-    setChosen((current) => Object.fromEntries(Object.entries(current)
-      .filter(([policyId]) => !(`rule:${policyId}` in patch))))
-    void queryClient.invalidateQueries({ queryKey })
-  })
-  const write = (key: string, next: BudgetWrite) => {
-    setRefusal(null)
-    autosave.save({ [key]: next })
-  }
-  const choose = (budget: BillingCreditBudgetV1, rule: Rule) => {
-    setChosen((current) => ({ ...current, [budget.policy_id]: rule }))
-    if (rule !== budget.mode) write(`rule:${budget.policy_id}`, { kind: 'rule', policyId: budget.policy_id, rule })
-  }
-
+  const { t, commonT, projects, budgets, autosave, refusal, chosen, choose, pendingDelete,
+    setPendingDelete, confirmDelete } = useCreditBudgets({ scopeKey, canManageBilling })
   return <Section title={t('budgets.title')} description={t('budgets.intro')}>
     {budgets.isLoading ? <Skeleton label={t('budgets.loading')} variant="list" /> : null}
     {budgets.isError ? <p role="alert">{t('budgets.loadError')}</p> : null}
@@ -162,10 +59,7 @@ export const CreditBudgetsSection = ({ scopeKey, canManageBilling }: {
       confirmLabel={t('budgets.delete')}
       destructive
       onCancel={() => setPendingDelete(null)}
-      onConfirm={() => {
-        if (pendingDelete) write(`delete:${pendingDelete.policy_id}`, { budget: pendingDelete, kind: 'delete' })
-        setPendingDelete(null)
-      }}
+      onConfirm={confirmDelete}
       open={pendingDelete !== null}
       title={t('budgets.deleteTitle')}
     />

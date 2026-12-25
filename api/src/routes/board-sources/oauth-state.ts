@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
-import type { BoardSourceProvider, AuthorizedActionContext } from '@nessie/schemas'
+import type { NativeCommsReturn, BoardSourceProvider, AuthorizedActionContext } from '@nessie/schemas'
 
 /**
  * Single-use, TTL-bound OAuth state for a board-source connection, backed by
@@ -23,6 +23,8 @@ export type BoardSourceOAuthStatePayload = {
   /** Where the callback page sends the person on a full-page redirect. */
   redirectFlow?: boolean
   returnPath?: string
+  /** The installed app that started the flow and gets the outcome back, with its own state value. */
+  nativeReturn?: NativeCommsReturn
 }
 
 export const createOAuthState = async (

@@ -14,7 +14,7 @@ import {
   type TicketWorkKickoffEvent,
   type TicketWorkWakeReason,
 } from '@nessie/schemas'
-import { taskDetailSha256 } from '@nessie/team-admin'
+import { readStalledTickets, taskDetailSha256, ticketStallSentence } from '@nessie/team-admin'
 import { ticketReferenceNote } from '../run/ticket-reference.js'
 
 /**
@@ -289,9 +289,10 @@ const describeThreadMessage = async (
 /**
  * A reminder the agent set for itself. Its note is the agent's own words, so
  * it is not third-party content, and the thread row may carry it: the agent
- * writes in that thread anyway.
+ * writes in that thread anyway. When the ticket is not moving, the platform
+ * says so and why (docs/standards/ticket-stalls.md).
  */
-const describeReminder = async (loader: Loader, reminderId: string): Promise<Described> => {
+const describeReminder = async (loader: Loader, taskId: string, reminderId: string): Promise<Described> => {
   const reminder = await loader.prisma.agentReminder.findUnique({
     where: { id: reminderId },
     select: { note: true, createdAt: true, dueAt: true },
@@ -299,10 +300,15 @@ const describeReminder = async (loader: Loader, reminderId: string): Promise<Des
   if (!reminder) return { text: 'A reminder you set fired.', summary: 'reminder' }
   const set = reminder.createdAt.toISOString().slice(11, 16)
   const minutes = Math.round((reminder.dueAt.getTime() - reminder.createdAt.getTime()) / 60_000)
+  const [stall] = await readStalledTickets(loader.prisma, {
+    now: reminder.dueAt, organizationId: loader.organizationId, projectId: loader.projectId, taskIds: [taskId],
+  })
   const note = reminder.note.length > ROW_NOTE_MAX_CHARS ? `${reminder.note.slice(0, ROW_NOTE_MAX_CHARS - 1)}…` : reminder.note
   return {
     text: `The reminder you set at ${set} UTC to check back in ${minutes} minutes fired. Your note: `
-      + `${JSON.stringify(reminder.note)}. Check what you were waiting for, then decide what to do next.`,
+      + `${JSON.stringify(reminder.note)}. Check what you were waiting for, then decide what to do next.`
+      + (stall ? ` Nessie checked this ticket and it is not moving: ${ticketStallSentence(stall)}. Do what gets it `
+        + 'moving: continue the work, ask the person who can unblock it, or move the ticket to where it belongs.' : ''),
     summary: `reminder, ${note}`,
   }
 }
@@ -343,7 +349,7 @@ export const describeWakeEvent = async (
     : source.kind === 'thread_message'
       ? await describeThreadMessage(loader, source.messageId)
       : source.kind === 'reminder'
-        ? await describeReminder(loader, source.reminderId)
+        ? await describeReminder(loader, input.taskId, source.reminderId)
         : source.kind === 'quiet'
           ? describeQuiet(source.quietMinutes)
           : await describeTaskEvent(loader, { ...input, taskEventId: source.taskEventId })

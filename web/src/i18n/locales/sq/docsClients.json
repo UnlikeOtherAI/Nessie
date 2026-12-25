@@ -51,7 +51,7 @@
   "teamFinance": {
     "title": "Punoni me financat e ekipit",
     "text": [
-      "Zgjidhni ekipin tuaj dhe hapni <strong>Financat</strong> në navigimin kryesor. Çdo ekip ka regjistrimet e veta. Roli juaj në atë ekip përcakton çfarë mund të shihni dhe ndryshoni.",
+      "Zgjidhni ekipin tuaj dhe hapni <strong>Financat</strong> në navigimin kryesor. Çdo ekip ka regjistrimet e veta. Roli juaj në atë ekip përcakton çfarë mund të shihni dhe ndryshoni. Në telefon, hapni Financat nga shiriti i skedave ose nga seksioni Klientët. Për të ndërruar biznesin, zgjidhni Përmbledhje.",
       "Hapni Qasjen te cilësimet e financave. Një administrator i autorizuar i ekipit mund t’i caktojë një anëtari rolin e lexuesit të librit të arkës ose të kontabilistit.",
       "Hapni filtrat pranë titullit të listës për të kërkuar ose për të ngushtuar rezultatet. Numri në ikonë tregon sa filtra janë aktivë.",
       "Prekni ose klikoni fushën e datës për të hapur kalendarin. Zgjidhni një ditë për një datë të caktuar, ose një muaj nëse fusha kërkon muajin.",
@@ -84,6 +84,7 @@
     "title": "Shqyrto llogaritë dhe korrigjo transaksionet",
     "steps": [
       "Hapni <strong>Financat</strong> › <strong>Llogaritë</strong> dhe zgjidhni <strong>Shto llogari</strong>. Shkruani emrin, monedhën, datën e hapjes dhe gjendjen e hapjes. Për regjistrimet e reja përdorni një llogari aktive.",
+      "Në telefon, hap filtrat për të ndryshuar periudhën ose për të pastruar kërkimin. Për të kaluar te një biznes tjetër, hap listën e bizneseve në pasqyrën e financave.",
       "Hapni një llogari për të shqyrtuar transaksionet e saj. Vendosni <strong>Deri më</strong> për ta parë gjendjen sipas asaj date kontabilizimi. Zgjidhni <strong>Menaxho llogarinë</strong> për ta riemërtuar, arkivuar ose riaktivizuar. Mbyllni planifikimet që i mbeten përpara arkivimit. Llogaria ruan historikun dhe gjendjen e saj.",
       "Nga llogaria ose nga <strong>Transaksionet</strong>, hapni regjistrimin që dëshironi të korrigjoni. Hiqni fillimisht çdo përputhje me pasqyrën bankare, duke kontrolluar të dyja llogaritë për një transfer. Zgjidhni <strong>Storno transaksionin</strong> ose <strong>Storno transfertën</strong>, dhe shkruani datën dhe arsyen. Storno krijon një regjistrim kompensues. Storno e transfertës kompenson të dy hyrjet. Nëse transaksioni vjen nga një dëftesë, hapeni dëftesën për ta korrigjuar.",
       "Shqyrtoni kërkesat nga programet e lidhura te <strong>Miratimet e librit të arkës</strong>.",
@@ -102,7 +103,7 @@
     "title": "Arkivo dhe kontabilizo një dëftesë shpenzimi",
     "steps": [
       "Filtroni faturat sipas statusit. Te transaksionet, zbatoni një interval datash për të përditësuar listën.",
-      "Te Financat hapni pagën dhe shpenzimet tuaja, shtoni një faturë, tregoni kush pagoi dhe dërgojeni te kontabiliteti. Këtu mund të ndiqni gjendjen e saj. Kontabilisti mund ta pranojë faturën në shqyrtim ose ta kthejë duke dhënë arsyen. Për të shkarkuar një fletëpage të lëshuar, hapni fletëpagat dhe konfirmoni identitetin tuaj. Te faturat shihni sa fatura të punonjësve presin për shqyrtim. Pasi ta pranoni një faturë, mund ta hapni në librin e arkës. Pasi ta ridërgoni një faturë të kthyer, ju dhe kontabilisti mund të hapni <strong>Dorëzimet e mëparshme</strong> te hollësitë e faturës për të parë të dhënat e mëparshme dhe arsyen e kthimit. Skedari origjinal mbetet i bashkëngjitur.",
+      "Te Financat hapni pagën dhe shpenzimet tuaja, shtoni një faturë, tregoni kush pagoi dhe dërgojeni te kontabiliteti. Këtu mund të ndiqni gjendjen e saj. Kontabilisti mund ta pranojë faturën në shqyrtim ose ta kthejë duke dhënë arsyen. Për të shkarkuar një fletëpage të lëshuar, hapni fletëpagat dhe konfirmoni identitetin tuaj. Te faturat shihni sa fatura të punonjësve presin për shqyrtim. Pasi ta pranoni një faturë, mund ta hapni në librin e arkës. Pasi ta ridërgoni një faturë të kthyer, ju dhe kontabilisti mund të hapni <strong>Dorëzimet e mëparshme</strong> te hollësitë e faturës për të parë të dhënat e mëparshme dhe arsyen e kthimit. Skedari origjinal mbetet i bashkëngjitur. Në iOS dhe Android, nëse nuk jeni të sigurt nëse është dërguar fatura, kontrolloni statusin e saj para se ta dërgoni përsëri.",
       "Hapni <strong>Financat</strong> › <strong>Dëftesat</strong>. Shtoni furnitorin nëse nevojitet, pastaj zgjidhni <strong>Shto dëftesë</strong> dhe bashkëngjitni dokumentin origjinal XML, PDF, JPEG ose PNG, deri në 10 MiB. Shkruani shumën dhe monedhën siç shfaqen në dëftesë. Mund të kërkoni një sugjerim edhe kur shtoni faturën. Faturën mund ta fotografoni edhe me telefon. Para se ta ruani, kontrolloni në pamjen paraprake nëse data dhe shuma totale lexohen qartë. Kërkoni leximin e emrit të tregtarit, datës, monedhës, shumës totale dhe TVSH-së së shënuar. Para ruajtjes, kontrolloni vlerat dhe plotësoni ato që mungojnë.",
       "Hapni dëftesën e ruajtur dhe zgjidhni <strong>Regjistro shpenzimin</strong>. Zgjidhni një llogari aktive në monedhën e dëftesës dhe shkruani datën aktuale të pagesës. Dokumentin origjinal mund ta shkarkoni nga dëftesa.",
       "Për të korrigjuar një dëftesë të kontabilizuar, hiqni fillimisht çdo përputhje me pasqyrën bankare nga transaksioni i saj. Hapni dëftesën, zgjidhni <strong>Anulo dëftesën</strong> dhe jepni një arsye dhe datën e korrigjimit. Origjinali dhe korrigjimi mbeten në <strong>Historiku i dëftesave</strong>.",
@@ -214,7 +215,7 @@
       "Te Financat, hapni notën e kreditit të lëshuar. Caktoni kredinë e disponueshme në një faturë ose regjistroni një rimbursim të kryer."
     ],
     "after": [
-      "Te <strong>Admin › Finance settings › Business entities</strong>, zgjidhni <strong>Invoice settings</strong> për çdo kompani (ose ndërroni kompanitë brenda <strong>Issuer and numbering</strong>). Çdo entitet biznesi në ekip ruan adresat e veta, deklarimet ligjore, rregullat e vitit 2026 për të 27 vendet e BE-së dhe Mbretërinë e Bashkuar, logon PNG ose JPEG, shabllonin, ngjyrën e theksit, të dhënat bankare, seritë e numërimit, draftet dhe faturat e lëshuara. Zgjidhni <strong>Download sample PDF</strong> te <strong>Appearance &amp; logo</strong> për të kontrolluar paraqitjen përpara se të ruani.",
+      "Te <strong>Admin › Finance settings › Business entities</strong>, zgjidhni <strong>Invoice settings</strong> për çdo kompani (ose ndërroni kompanitë brenda <strong>Issuer and numbering</strong>). Çdo entitet biznesi në ekip ruan adresat e veta, deklarimet ligjore, rregullat e vitit 2026 për të 27 vendet e BE-së dhe Mbretërinë e Bashkuar, logon PNG ose JPEG, shabllonin, ngjyrën e theksit, të dhënat bankare, seritë e numërimit, draftet dhe faturat e lëshuara. Zgjidhni <strong>Download sample PDF</strong> te <strong>Appearance &amp; logo</strong> për të kontrolluar paraqitjen përpara se të ruani. Edhe një program i lidhur mund të lexojë, të ruajë dhe të fshijë drafte në cilëndo nga këto kompani kur përcakton kompaninë.",
       "Për të dërguar me email PDF-in e fiksuar nga përgatitja e numëruar, zgjidhni <strong>Dërgo PDF-in me email</strong> në datën e lëshimit të dokumentit (UTC). Zgjidhni një kutinë postare Mail të ndarë me ekipin dhe kontrolloni marrësin e ruajtur, PDF-in dhe mesazhin. Zgjidhni <strong>Shqyrto email-in</strong>, pastaj <strong>Dërgo email-in</strong>. Nëse rezultati është i paqartë, zgjidhni <strong>Kontrollo statusin e dërgimit</strong>. Pranimi nga serveri i postës regjistron provën e transmetimit. Kthehuni te përgatitja për të konfirmuar lëshimin."
     ]
   },
@@ -246,9 +247,10 @@
   "where": {
     "title": "Ku ta gjeni",
     "items": [
-      "Në kompjuter, hapni <strong>Clients</strong> për të parë <strong>Dashboard</strong>. Në iPhone, prekni <strong>Clients</strong> në shiritin e skedave ose te <strong>More</strong>, pastaj zgjidhni një faqe nga menyja. Nëse përgjigjja nuk është konfirmuar në Android, rihapni bisedën dhe kontrolloni dorëzimin para se ta dërgoni përsëri.",
-      "Në Android, Nessie e rinovon automatikisht seancën tuaj. Nëse shfaqet mundësia për të provuar përsëri, prekeni për të ringarkuar faqen. Nëse nuk merr konfirmim se takimi është krijuar, kontrollo kalendarin para se t’i dërgosh sërish ftesat.",
-      "Hapni <strong>Calendars</strong> menjëherë mbi <strong>Outbox</strong>. Seksioni është i palosur si parazgjedhje dhe e mban mend zgjedhjen tuaj në këtë pajisje. Në Android, emri i kalendarit ose llogarisë së zgjedhur shfaqet mbi butonin për shfaqjen e të gjithë kalendarëve.",
+      "Në kompjuter, hapni <strong>Clients</strong> për të parë <strong>Dashboard</strong>. Në aplikacionet për telefon, prekni <strong>Clients</strong> në shiritin e skedave ose te <strong>More</strong>, pastaj zgjidhni një faqe nga menyja.",
+      "Nëse nuk merr konfirmim se takimi është krijuar, kontrollo kalendarin para se t’i dërgosh sërish ftesat.",
+      "Hapni <strong>Calendars</strong> menjëherë mbi <strong>Outbox</strong>. Seksioni është i palosur si parazgjedhje dhe e mban mend zgjedhjen tuaj në këtë pajisje. Kalendari i përbashkët tregon pjesëmarrësit.",
+      "Në aplikacionet për telefon, prekni tri pikat pranë një kutie postare në menynë e klientëve për të hapur cilësimet e saj. Poshtë kalendarit, një listë shpjegon çfarë do të thotë secila ngjyrë.",
       "Menuja e Klientëve ka <strong>Kutinë hyrëse</strong> me <strong>Të gjitha</strong>, <strong>Të mijat</strong> dhe <strong>Të pacaktuara</strong>, pastaj një rresht për çdo kanal nën <strong>Llogaritë</strong> dhe një për çdo fazë nën <strong>Ciklin e jetës</strong>. Kanalet personale shënohen me <strong>Vetëm ju</strong>, dhe shenja + pranë <strong>Kutisë hyrëse</strong> hap <strong>Shto kanal</strong>.",
       "<strong>Detyrat</strong>, në krye të menusë, liston ndjekjet që ekipi juaj duhet t’i bëjë.",
       "Cilësimet për gjithë ekipin janë nën <strong>Admin</strong> › <strong>Klientët</strong>: <strong>Kanalet</strong>, <strong>Përgjigje të ruajtura</strong> dhe <strong>Gjuhët & përkthimi</strong>."
@@ -259,13 +261,12 @@
     "text": [
       "Në Ciklin e jetës te Kutia dalëse, zgjidhni “Nuk janë dërguar ende” për të parë mesazhet që presin shqyrtim, janë planifikuar ose i janë kthyer agjentit.",
       "Te Klientët, hapni ciklin e jetës në kutinë dalëse ose hyrëse. Shfaqen vetëm fazat me mesazhe. Pas konfirmimit të dërgimit të parë, mesazhi mbetet në kutinë dalëse si kontakt i ftohtë. Përgjigjja e klientit e zhvendos të gjithë bisedën në kutinë hyrëse. Aty mund të përgatitni mesazhin vijues për ta kontrolluar në kutinë dalëse në fazën aktuale.",
-      "Versionet e mëparshme gjenden te historiku poshtë draftit ose mesazhit të dërguar. Nëse agjenti e ka rishkruar mesazhin, këtu shfaqet edhe shënimi i fundit me ndryshimet e kërkuara. Administratorët e ekipit ndryshojnë fazat dhe udhëzimet te Administrimi › Klientët › Kartelat e klientëve › Cikli i shitjes. Jev i përdor këto udhëzime për të klasifikuar çdo marrëdhënie."
+      "Versionet e mëparshme gjenden te historiku poshtë draftit ose mesazhit të dërguar. Nëse agjenti e ka rishkruar mesazhin, këtu shfaqet edhe shënimi i fundit me ndryshimet e kërkuara. Administratorët e ekipit ndryshojnë fazat dhe udhëzimet te Administrimi › Klientët › Kartelat e klientëve › Cikli i shitjes. Jev i përdor këto udhëzime për të klasifikuar çdo marrëdhënie. Për ta korrigjuar vetë një fazë, hapni të dhënat e klientit nga biseda dhe zgjidhni një tjetër te Cikli i shitjes."
     ]
   },
   "before": {
     "title": "Para se të filloni",
     "items": [
-      "Hera e parë që hapni Klientët, ju ofron <strong>Provoni Klientët falas për një muaj</strong>. Asgjë nuk paguhet deri sa të zgjidhni një plan.",
       "Bisedat arrijnë pasi lidhet një kanal. Kushdo në ekip mund ta lidhë, për veten ose për ekipin; shihni <channels>Kanalet e klientëve</channels>."
     ]
   },
@@ -288,7 +289,8 @@
     ],
     "after": [
       "Një mesazh që nuk kërkon përgjigje, si një faleminderit, mund të shënohet <strong>Nuk nevojitet përgjigje</strong> nga menuja e tij, që biseda të mos numërohet më si në pritje.",
-      "Mesazhi i parë i dërguar nga <strong>Kutia e daljes</strong> pret te <strong>Kutia e daljes</strong> › <strong>Dërguar</strong>; sapo klienti përgjigjet, biseda shfaqet te <strong>Kutia hyrëse</strong>."
+      "Mesazhi i parë i dërguar nga <strong>Kutia e daljes</strong> pret te <strong>Kutia e daljes</strong> › <strong>Dërguar</strong>; sapo klienti përgjigjet, biseda shfaqet te <strong>Kutia hyrëse</strong>.",
+      "Nëse menaxhoni bisedën dhe bashkëngjitja nuk ngarkohet, provoni sërish nga menyja e mesazhit."
     ],
     "figure": {
       "alt": "Një bisedë në Facebook në kutinë e Klientëve pas Merr përsipër, me Rifillo përgjigjet automatike mbi mesazhet dhe kutinë e përgjigjes poshtë.",
@@ -346,14 +348,14 @@
     "title": "Shkruani një email",
     "text": [
       "Përdorni <strong>Fut</strong> te <strong>Klientët</strong> › <strong>Email i ri</strong>, te një draft email-i te <strong>Kutia e daljes</strong>, te një email i hapur me <strong>Harto me IA</strong>, ose kur shkruani te <strong>Kutia hyrëse</strong> nga një kuti postare e lidhur.",
-      "Te posta në Android, hap filtrat e kërkimit për të gjetur mesazhe sipas dërguesit, marrësit, subjektit ose datës. Mund ta shkruash të gjithë subjektin bashkë me hapësirat.",
+      "Në aplikacionet për telefon, hapni filtrat e kërkimit te Posta për të gjetur mesazhe sipas dërguesit, marrësit, temës ose datës. Mund ta shkruash të gjithë subjektin bashkë me hapësirat.",
       "Rrëshqitni gishtin mbi një email në listë për ta shënuar si të lexuar ose të palexuar, për ta arkivuar ose për të parë veprime të tjera.",
-      "Në Android, zgjidhni biseda në disa faqe dhe kryeni një veprim për të gjitha. Nëse humbni qasjen në një kuti postare, hapni cilësimet e saj te Posta. Nëse veprimi kryhet vetëm pjesërisht, provojeni sërish vetëm për bisedat që mbeten të përzgjedhura.",
-      "Në Android, përzgjidhni tekstin në një email të formatuar dhe prekni një buton formatimi. Prekni një bashkëngjitje për të parë një PDF, një imazh ose tekstin e një dokumenti të Office. Në tablet me ekran të gjerë, mesazhi hapet përkrah listës.",
+      "Në aplikacionet për telefon mund të zgjidhni disa fije dhe një veprim për të gjitha. Nëse humbni qasjen në një kuti postare, hapni cilësimet e saj te Posta. Nëse veprimi kryhet vetëm pjesërisht, provojeni sërish vetëm për bisedat që mbeten të përzgjedhura. Posta kontrollon burimin para se të rihapë një draft. Nëse kontrolli dështon, provoni përsëri.",
+      "Prekni një bashkëngjitje për të parë një PDF, një imazh ose tekstin e një dokumenti të Office. Në tablet me ekran të gjerë, mesazhi hapet përkrah listës.",
       "Në një bisedë me email, hapni Më shumë për të ndarë një lidhje në kanal, për të pyetur një agjent ose për të krijuar një kërkesë në projekt. Mund t’i dërgoni Financës edhe një bashkëngjitje të përshtatshme. Kontrolloni kush mund ta shohë atë që kopjoni nga kutia juaj private postare."
     ],
     "steps": [
-      "Shkruani mesazhin. Shiriti i veglave shton shkronja të trasha, të pjerrëta, tituj, lista, citate dhe lidhje.",
+      "Shkruani mesazhin. Shiriti i veglave shton shkronja të trasha, të pjerrëta, tituj, lista, citate dhe lidhje. Në aplikacionet për telefon, prekni <strong>Tekst i thjeshtë</strong> për ta dërguar emailin pa formatim, pikërisht siç e keni shkruar.",
       "Për një figurë, zgjidhni <strong>Fut</strong> › <strong>Figurë</strong>, pastaj <strong>Ky kompjuter</strong> ose <strong>Dokumentet</strong>. Zgjidhni figurën e futur për të përdorur <strong>Shto lidhje</strong> ose <strong>Përshkruaj figurën</strong>.",
       "Për një video, zgjidhni <strong>Fut</strong> › <strong>Video</strong>, pastaj <strong>Ngjit një lidhje</strong> ose <strong>Dokumentet</strong>. Nëse Nessie nuk mund të marrë një kornizë, zgjidhni një figurë. Marrësi shtyp butonin e luajtjes mbi figurë për ta hapur videon.",
       "Për një dokument, zgjidhni <strong>Fut</strong> › <strong>Dokument</strong> dhe zgjidhni nga <strong>Dokumentet</strong>. Email-i shfaq një kartë që marrësi mund ta hapë.",
@@ -364,7 +366,12 @@
       "Një pronar ose administrator i organizatës e cakton footer-in te <strong>Admin</strong> › <strong>Adresat e email-it</strong> › <strong>Nënshkrimet e email-it</strong>. Filloni nga një dizajn ose përdorni <strong>Ndrysho dizajnin</strong>, pastaj zgjidhni një paraqitje, logo, ngjyrë theksi, ndarës, banderolë me lidhje dhe tekst të vogël. Zgjidhni një figurë te të dhënat e nënshkrimit për të përdorur <strong>Shto lidhje</strong> ose <strong>Përshkruaj figurën</strong>. Aktivizoni <strong>Përdor në çdo adresë email-i</strong> për ta bërë atë parazgjedhjen e kompanisë. Çdo adresë mund të bëjë zgjedhjen e vet te <strong>Përdor nënshkrimin e kompanisë</strong>.",
       "Kur të jetë e mundur, përdorni imazhe nën 100 KB për nënshkrimin. Kufiri i ngarkimit është 500 KB për imazh.",
       "Plotësoni të dhënat tuaja të nënshkrimit te <strong>Cilësimet tuaja</strong> › <strong>Profili</strong>.",
-      "Administratorët e organizatës mund të shtojnë nënshkrime për të gjithë, ndërsa administratorët e ekipit për ekipin e tyre. Zgjidhni nënshkrimin për këtë ekip në profilin tuaj ose gjatë shkrimit të një emaili."
+      "Administratorët e organizatës mund të shtojnë nënshkrime për të gjithë, ndërsa administratorët e ekipit për ekipin e tyre. Zgjidhni nënshkrimin për këtë ekip në profilin tuaj ose gjatë shkrimit të një emaili.",
+      "Nëse dorëzimi nuk është konfirmuar, kontrolloni mesazhet e dërguara te shërbimi juaj i emailit para se të shkruani një tjetër.",
+      "Nëse drafti nuk mund të redaktohet në mënyrë të sigurt ose ndryshimi nuk është konfirmuar, kontrollojeni në Gmail para se të nisni një email të ri.",
+      "Zgjidhni Ndrysho në emailin e propozuar nga agjenti. Kontrolloni marrësit dhe nënshkrimin para se ta dërgoni.",
+      "Prekni një lidhje ose një numër telefoni në email ose në tekstin e cituar për ta hapur.",
+      "Për t’i dërguar një faturë financës, zgjidhni veprimin pranë bashkëngjitjes së duhur dhe kontrolloni emrin e skedarit."
     ]
   },
   "translate": {

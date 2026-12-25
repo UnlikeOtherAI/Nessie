@@ -21,6 +21,7 @@ import { AgentSpeakingStyleSchema } from './agent-speech.js'
 import { VoiceNameSchema } from './voice.js'
 import { ChannelDecisionPolicySchema } from './channel-decisions.js'
 import { RunCreditLimitSchema } from './jobs.js'
+import { ProjectDirectoryMemberSchema } from './project-records.js'
 import { AgentModelTierSchema } from './model-tier-plan.js'
 import { StoredAgentThinkingSchema } from './agent-thinking.js'
 
@@ -165,82 +166,6 @@ export type ProjectOwnedChannelRecord = ChannelRecord & { projectId: string; pro
 export const isProjectOwnedChannelRecord = (channel: ChannelRecord): channel is ProjectOwnedChannelRecord =>
   channel.systemChannelType !== 'client_channel' && channel.scope !== 'clients'
   && channel.projectId !== null && channel.projectName !== null
-
-/**
- * A project and a team, produced by `@nessie/team-admin` for both
- * `POST /api/v1/tasks/projects` / `POST /api/v1/identity/teams` and the Agent Designer's
- * `project_create` / `team_create` tools — so, like `ChannelRecord`, the shape
- * has to live where both processes can see it.
- */
-export const ProjectRecordSchema = z.object({
-  archivedAt: TimestampSchema.nullable().optional(),
-  id: ProjectIdSchema,
-  name: NonEmptyStringSchema,
-  avatarEmoji: z.string().min(1).max(32).nullable(),
-  avatarAttachmentId: z.string().uuid().nullable(),
-  // Optional on the wire so an older API build that omits it still parses.
-  description: z.string().nullable().optional(),
-  organizationId: OrganizationIdSchema,
-  teamId: TeamIdSchema.optional(),
-  // Optional on the wire so an older API build that omits it still parses.
-  // Present for projects read through routes that know the viewer.
-  visibility: z.enum(['public', 'protected']).optional(),
-  // Optional on the wire: true when the project mirrors a sign-in provider team.
-  membershipManagedBySso: z.boolean().optional(),
-  // Optional on the wire: true when the viewer may modify this project.
-  viewerCanWrite: z.boolean().optional(),
-  memberCount: z.number().int().nonnegative(),
-  teamCount: z.number().int().nonnegative().optional(),
-  channelCount: z.number().int().nonnegative().optional(),
-  createdAt: TimestampSchema,
-})
-export type ProjectRecord = z.infer<typeof ProjectRecordSchema>
-
-/**
- * A person in a project, as somebody outside it may see them: who they are,
- * and nothing about what they do there.
- */
-export const ProjectDirectoryMemberSchema = z.object({
-  userId: UserIdSchema,
-  displayName: z.string().nullable(),
-  avatarUrl: z.string().nullable(),
-  avatarAttachmentId: z.string().uuid().nullable(),
-})
-export type ProjectDirectoryMember = z.infer<typeof ProjectDirectoryMemberSchema>
-
-/**
- * One row of `GET /api/v1/tasks/projects/directory` — every project in the organisation,
- * shaped by role (`docs/standards/team-model.md` → "What a person outside a
- * project may see").
- *
- * - `limited`: somebody outside the project. Its name, description and members
- *   and **nothing else** — no counts, avatar, boards, tasks, fields, sources,
- *   iterations, channels, settings or watchers. `.strict()` so a field added to
- *   the reader cannot reach an outsider without this schema changing too.
- * - `full`: a member of the project, or an organisation owner or admin, who may
- *   open it and gets the ordinary project record alongside.
- */
-export const ProjectDirectoryEntrySchema = z.discriminatedUnion('access', [
-  z.object({
-    access: z.literal('limited'),
-    id: ProjectIdSchema,
-    name: NonEmptyStringSchema,
-    description: z.string().nullable(),
-    visibility: z.enum(['public', 'protected']),
-    members: z.array(ProjectDirectoryMemberSchema),
-  }).strict(),
-  z.object({
-    access: z.literal('full'),
-    id: ProjectIdSchema,
-    name: NonEmptyStringSchema,
-    description: z.string().nullable(),
-    visibility: z.enum(['public', 'protected']),
-    members: z.array(ProjectDirectoryMemberSchema),
-    project: ProjectRecordSchema,
-    viewerIsMember: z.boolean(),
-  }).strict(),
-])
-export type ProjectDirectoryEntry = z.infer<typeof ProjectDirectoryEntrySchema>
 
 /**
  * One row of a channel directory or single-channel read for a non-member.
@@ -428,6 +353,14 @@ export const AgentRecordSchema = z.object({
    * client naming a slug.
    */
   dmAddressable: z.boolean().optional(),
+  /**
+   * An admin opened this shared agent to the team's people: each may start
+   * their own one-to-one chat with it
+   * (docs/standards/agent-member-conversations.md). Present only when true.
+   * Unlike `dmAddressable` it says nothing about group chats, which the agent
+   * may still be placed in by an admin.
+   */
+  memberConversations: z.boolean().optional(),
   visibility: AgentVisibilitySchema,
   /** Owner-only DM provisioned together with a private agent. */
   homeChannelId: ChannelIdSchema.optional(),

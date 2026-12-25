@@ -20,7 +20,9 @@
     "items": [
       "Ein Team-Postfach zum Senden, verbunden unter <strong>Admin</strong> › <strong>E-Mail-Adressen</strong>. Antworten gehen dorthin zurück.",
       "Eine Kontaktliste im ausgewählten Team. Siehe <lists>Kontakte und das CRM</lists>. Prüfen Sie vor dem Planen einer Kampagne, ob Sie die Empfänger lesen und vom Postfach aus senden dürfen.",
-      "Ihre Postanschrift unter <strong>Newsletter</strong> › <strong>Einstellungen</strong> › <strong>Versand</strong>. Sie steht in der Fußzeile jeder E-Mail."
+      "Ihre Postanschrift unter <strong>Newsletter</strong> › <strong>Einstellungen</strong> › <strong>Versand</strong>. Sie steht in der Fußzeile jeder E-Mail.",
+      "Du kannst die Absenderadressen auch direkt in den Newsletter-Einstellungen verwalten.",
+      "Wenn kein Absender verfügbar ist, verbinden Sie direkt im Entwurf oder im Anmeldeformular ein Postfach."
     ]
   },
   "designs": {
@@ -46,7 +48,7 @@
   "designPreview": {
     "title": "Farben und Schriften wählen",
     "text": [
-      "Eine geöffnete Vorlage zeigt ihre Schriftpaare in einer Reihe über der E-Mail und ihre Farbschemata als Spalte von Punkten rechts. Drücken Sie auf eines, um zu sehen, wie sich die E-Mail ändert. <strong>Bilder</strong> wechselt die Branche, und auf einem breiten Bildschirm zeigen <strong>Desktop</strong> und <strong>Smartphone</strong> die E-Mail in der jeweiligen Breite. <strong>Alle Vorlagen</strong> führt zurück zur Liste."
+      "Eine geöffnete Vorlage zeigt ihre Schriftpaare in einer Reihe über der E-Mail und ihre Farbschemata als Spalte von Punkten rechts. Drücken Sie auf eines, um zu sehen, wie sich die E-Mail ändert. <strong>Bilder</strong> wechselt die Branche, und auf einem breiten Bildschirm zeigen <strong>Desktop</strong> und <strong>Smartphone</strong> die E-Mail in der jeweiligen Breite. <strong>Alle Vorlagen</strong> führt zurück zur Liste. In den Apps für iPhone, iPad und Android wählen Sie stattdessen aus den Listen <strong>Farben</strong> und <strong>Schriften</strong> über der E-Mail."
     ],
     "figure": {
       "alt": "Eine groß geöffnete Newsletter-Vorlage mit vier Schriftpaaren darüber, sechs Farbpunkten am rechten Rand und einer Schaltfläche Diese Vorlage verwenden.",
@@ -90,7 +92,12 @@
   "blocks": {
     "title": "Die Blöcke",
     "text": [
-      "Der Editor hat 31 Blöcke in sechs Gruppen. Ziehen Sie einen in die E-Mail oder drücken Sie darauf, um ihn nach dem gewählten Block einzufügen. Wählen Sie einen Block in der E-Mail, um seinen Text und seine Einstellungen zu ändern."
+      "Der Editor hat 31 Blöcke in sechs Gruppen. Ziehen Sie einen in die E-Mail oder drücken Sie darauf, um ihn nach dem gewählten Block einzufügen. Wählen Sie einen Block in der E-Mail, um seinen Text und seine Einstellungen zu ändern.",
+      "Markieren Sie Wörter in einem Textblock. Über die Werkzeugleiste können Sie die Auswahl formatieren oder verlinken.",
+      "Im Browser eines Telefons wischen Sie in der Desktop-Vorschau zur Seite, um die ganze Breite der E-Mail zu sehen. In den Apps für iPhone, iPad und Android zeigt <strong>Desktop</strong> die ganze Breite, passend verkleinert.",
+      "In den Apps für iPhone, iPad und Android bearbeiten Sie direkt die E-Mail. Tippen Sie auf einen Block, um ihn auszuwählen, und schreiben Sie in Überschriften, Texten und Schaltflächen an Ort und Stelle. Das Plus über oder unter einem ausgewählten Block fügt dort einen neuen ein. Halten Sie einen Block gedrückt und ziehen Sie ihn, um ihn zu verschieben, oder nutzen Sie die Leiste am unteren Bildschirmrand: <strong>Rückgängig</strong>, <strong>Wiederholen</strong>, <strong>Nach oben</strong>, <strong>Nach unten</strong> und <strong>Bearbeiten</strong> für die Einstellungen des Blocks. Über das Menü der Leiste duplizieren oder entfernen Sie den Block oder verschieben ihn in die Karte, die Spalten oder das Band daneben. <strong>Gliederung</strong> listet alle Blöcke auf; ein Tipp auf einen Block öffnet seine Einstellungen.",
+      "Wenn jemand anderes den Entwurf bearbeitet hat, lade die neuere Version. Bestätige dies nur, wenn du deine ungespeicherten Änderungen verwerfen möchtest.",
+      "Wenn dein Team noch keinen Bilderordner ausgewählt hat, öffne im Editor die Newsletter-Einstellungen und wähle einen Ordner aus."
     ],
     "terms": [
       {
@@ -150,7 +157,9 @@
     "title": "Sehen, wie eine Kampagne gelaufen ist",
     "text": [
       "Öffnen Sie eine gesendete Kampagne. <strong>Übersicht</strong> zeigt, wie viele sie geöffnet, angeklickt, abbestellt und zurückgewiesen haben, jeweils im Vergleich zu Ihrem Durchschnitt, die ersten 24 Stunden, welche Links angeklickt wurden und warum Menschen gegangen sind. <strong>Empfänger</strong> listet jede Person und ihre Aktionen auf, und <strong>Anzeigen</strong> engt das ein, etwa auf alle, die nicht geöffnet haben.",
-      "<strong>Erneut senden…</strong> schickt die Kampagne noch einmal an Personen, die seither der Liste beigetreten sind, oder an Personen, die sie nicht geöffnet haben. <strong>Newsletter</strong> › <strong>Leistung</strong> vergleicht alle Ihre Kampagnen über einen Zeitraum Ihrer Wahl."
+      "<strong>Erneut senden…</strong> schickt die Kampagne noch einmal an Personen, die seither der Liste beigetreten sind, oder an Personen, die sie nicht geöffnet haben. <strong>Newsletter</strong> › <strong>Leistung</strong> vergleicht alle Ihre Kampagnen über einen Zeitraum Ihrer Wahl.",
+      "Klappen Sie einen Empfänger auf, um die Zustelldetails anzusehen oder seinen Kontakteintrag zu öffnen.",
+      "Öffnen Sie eine geplante Kampagne, um die Empfänger zu prüfen und sich eine Testmail zu senden. Öffnen Sie im ursprünglichen Bericht einen erneuten Versand, um zu sehen, wer nachfasst."
     ],
     "figure": {
       "alt": "Der Bericht einer gesendeten Kampagne mit Kacheln für geöffnet, angeklickt, abbestellt und zurückgewiesen sowie einem Diagramm der ersten 24 Stunden.",
@@ -172,7 +181,8 @@
       "Drücken Sie unter <strong>Auf Ihre Website übernehmen</strong> auf <strong>Code kopieren</strong> und fügen Sie ihn in Ihre Website ein, oder teilen Sie den <strong>Link zum Formular</strong>, den Nessie hostet."
     ],
     "after": [
-      "Jede Anmeldung wird per E-Mail bestätigt, bevor sie zählt, sodass niemand von jemand anderem eingetragen werden kann, der Ihre Adresse tippt. Der Tab <strong>Anmeldungen</strong> zeigt jede einzeln, kennzeichnet Wegwerfadressen oder verdächtige und kann die Bestätigung erneut senden."
+      "Jede Anmeldung wird per E-Mail bestätigt, bevor sie zählt, sodass niemand von jemand anderem eingetragen werden kann, der Ihre Adresse tippt. Der Tab <strong>Anmeldungen</strong> zeigt jede einzeln, kennzeichnet Wegwerfadressen oder verdächtige und kann die Bestätigung erneut senden.",
+      "Klappen Sie eine blockierte Anmeldung auf, um den Grund zu sehen."
     ]
   },
   "subscriberAlerts": {

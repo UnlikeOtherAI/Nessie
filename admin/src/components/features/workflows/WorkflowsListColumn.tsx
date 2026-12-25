@@ -21,7 +21,7 @@ import { formatRelativeTime, formatTimestamp } from './presentation'
  * every row. An absent summary means the endpoint did not report one, which
  * is not the same as zero, so the badge says nothing rather than "draft".
  */
-const summarizeInstallations = (
+export const summarizeInstallations = (
   summary: WorkflowTemplateRecord['installationSummary'],
   t: (key: string, options?: Record<string, unknown>) => string,
 ): { label: string; tone: 'accent' | 'danger' | 'muted' | 'success' | 'warning' } | null => {
@@ -80,6 +80,7 @@ export const WorkflowsListColumn = ({
   templatesList,
 }: WorkflowsListColumnProps) => {
   const { t } = useTranslation('workflows')
+  const { t: tCommon } = useTranslation('common')
   return (
     <ColumnBrowserColumn footer={<PaginationFooter
                   canNext={templatesList.canNext}
@@ -191,7 +192,7 @@ export const WorkflowsListColumn = ({
           )}
         </div>
       ) : (
-        <EmptyState>{t('common:adminAccessRequired')}</EmptyState>
+        <EmptyState>{tCommon('adminAccessRequired')}</EmptyState>
       )}
     </ColumnBrowserColumn>
   )

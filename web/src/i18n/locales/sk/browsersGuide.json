@@ -2,7 +2,7 @@
   "intro": "Keď agent používa prehliadač — na rezerváciu, objednávku, zverejnenie alebo vyhľadanie niečoho na webovej stránke —, môžete sledovať každý krok z konverzácie, nechať prehliadač v samostatnom okne, kým robíte niečo iné, a kedykoľvek prevziať kontrolu. Agent čaká, kým máte kontrolu, a pokračuje, keď ju vrátite.",
   "desktop": {
     "title": "Používanie Kelpie na počítači",
-    "text": "Nechajte Nessie otvorenú a prihlásenú na Macu alebo počítači s Windows, aby agent mohol používať Kelpie. Požiadavku môžete odoslať z iného zariadenia vrátane telefónu. Na Macu môžete Kelpie otvoriť aj cez Okno → Otvoriť prehliadač. V ponuke účtu v počítačovej aplikácii nájdete otvorenie prehliadača vedľa diktovania. Na Macu sú oba príkazy aj v ponuke Nessie → Nástroje."
+    "text": "Nessie najprv použije prehliadač v tejto aplikácii, potom počítač, na ktorom ste prihlásení do Nessie, a až nakoniec platený prehliadač v cloude. Na počítači sa môže otvoriť okno, aj keď požiadavku odošlete z webu. Nechajte Nessie otvorenú a prihlásenú na Macu alebo počítači s Windows, aby agent mohol používať Kelpie. Požiadavku môžete odoslať z iného zariadenia vrátane telefónu. Na Macu môžete Kelpie otvoriť aj cez Okno → Otvoriť prehliadač. V ponuke účtu v počítačovej aplikácii nájdete otvorenie prehliadača vedľa diktovania. Na Macu sú oba príkazy aj v ponuke Nessie → Nástroje."
   },
   "computer": {
     "steps": [
@@ -21,7 +21,7 @@
     ]
   },
   "before": {
-    "title": "Predtým, než začnete",
+    "title": "Pred použitím cloudového prehliadača",
     "steps": [
       "Superpoužívateľ celej inštancie Nessie nastaví spoločný účet Browserbase v časti <strong>Superpoužívatelia → Cloudové prehliadače</strong>. Vlastný API kľúč nepotrebujete. Predplatený zostatok nájdete vo <strong>Fakturácii</strong>. Čas v prehliadači sa účtuje za každú začatú minútu podľa ceny uvedenej v nastaveniach prehliadača. Pevné mesačné predplatné hradí Nessie.",
       "Ak prehliadač oznámi, že treba vyriešiť fakturáciu, vyberte <strong>Otvoriť fakturáciu</strong> alebo kontaktujte správcu svojej organizácie.",

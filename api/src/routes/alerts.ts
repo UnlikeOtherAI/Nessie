@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyReply } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import { UoaOrgRequestRejectedError, UoaOrgRequestUnavailableError } from '@nessie/runtime'
 
-import { parseChannelId, parseUserId, type AuthorizedActionContext } from '@nessie/schemas'
+import { parseChannelId, parseOrganizationId, parseTeamId, parseUserId, type AuthorizedActionContext } from '@nessie/schemas'
 import {
   ListAlertsResponseSchema,
   ListAlertsQuerySchema,
@@ -70,12 +70,8 @@ export const registerAlertRoutes = (
       }
       throw error
     }
-    const [, billingAuthority] = await Promise.all([
-      materializeAnnouncementAlerts(prisma, actorContext, reader.uoaTeamIds),
-      reader.currentAuthority ? currentBillingAuthority(actorContext) : Promise.resolve(null),
-    ])
-    if (reader.currentAuthority && billingAuthority) Object.assign(reader.currentAuthority, billingAuthority)
-    return reader
+    await materializeAnnouncementAlerts(prisma, actorContext, reader.uoaTeamIds)
+    return { ...reader, loadBillingAuthority: () => currentBillingAuthority(actorContext) }
   }
 
   app.get('/api/v1/messaging/alerts', async (request, reply) => {
@@ -170,6 +166,25 @@ export const registerAlertRoutes = (
           }
         : undefined,
     })
+
+    // Recipient-private read sync covers channel-less alerts that have no channel room fan-out.
+    const channelLessAlertIds = result.readAlerts.filter((a) => !a.channelId).map((a) => a.id)
+    if (channelLessAlertIds.length > 0) {
+      const alertTeamId = selectedTeamIdOf(actorContext.tenant)
+      void realtimeHub.publishWs([{
+        kind: 'user',
+        organizationId: parseOrganizationId(organizationId),
+        userId: parseUserId(userId),
+        ...(alertTeamId ? { teamId: parseTeamId(alertTeamId) } : {}),
+      }], {
+        data: {
+          userId: parseUserId(userId),
+          alertIds: channelLessAlertIds,
+          readAt: result.readAt.toISOString(),
+        },
+        event: 'alert.read',
+      }).catch(() => {})
+    }
 
     // Cross-device read-state sync: one alert.read event per affected channel,
     // best-effort — the read itself is already durable.

@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Reopen recent channels and assign customer addresses on Android",
+  "changes": [
+    "Open Recent channels from the Channels menu. Use the email address in Account to tell apart accounts with the same name.",
+    "In Customer details, search more results or create a record when assigning an address. Customer and Finance details are checked again when you return to the app.",
+    "Format text and links in newsletter drafts. Choose which invoice to send to Finance from its attachment. Open a page or to-do template from its approval request.",
+    "Read emails and campaign previews with the rest of the page. Tap links and phone numbers in plain text or quoted replies. A discarded Gmail draft offers a new email once Nessie confirms its status."
+  ]
+}

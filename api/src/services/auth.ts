@@ -192,7 +192,8 @@ const parseHttpUrl = (value: unknown): string | undefined => {
   }
 }
 
-const uoaTeamAvatarImageUrl = (teamId: string, value: unknown): string | undefined => {
+/** A team's public picture on UnlikeOtherAI: the one supplied, else the address every team has. */
+export const uoaTeamAvatarImageUrl = (teamId: string, value?: unknown): string | undefined => {
   const supplied = parseHttpUrl(value)
   const fallbackBase = supplied ? undefined : parseHttpUrl(resolveUoaBaseUrl())
   if (!supplied && !fallbackBase) return undefined
@@ -347,6 +348,7 @@ export const buildMeResponse = async (
       teamInterface,
       allowedSections: allowedTeamSections(sectionPolicy),
       supervised: supervision !== null,
+      ageBand: supervision?.ageBand ?? null,
       channelId: null,
       bootstrapMode: false,
       ...(guest ? { standing: 'guest' as const } : {}),

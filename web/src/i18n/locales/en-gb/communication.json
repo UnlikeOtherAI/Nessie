@@ -47,7 +47,7 @@
     "title": "Your conversations stay your team’s",
     "items": [
       "<strong>Teams are separate.</strong> Nothing from one team’s channels, documents or agents appears in another team, for the organisation’s owner either.",
-      "<strong>Built and hosted in Europe.</strong> Nessie is made by a European company and hosted with European providers. Enterprise customers can run it on their own infrastructure, set up and supported by our team.",
+      "<strong>Built and hosted in Europe.</strong> Nessie is made by a European company and hosted with European providers. You can also host Nessie on your own infrastructure.",
       "<strong>Your sign-in, your people.</strong> Your organisation, teams and people come from your identity provider, never a second copy."
     ],
     "link": "Read <eu>where your data lives</eu>."

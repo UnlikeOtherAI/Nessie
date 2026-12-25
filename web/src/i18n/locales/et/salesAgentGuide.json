@@ -165,8 +165,9 @@
       "Muuda sõnu, kui soovid, ja seejärel saada see, ajasta see või jäta see inimesele, kes sellele kanalile vastab."
     ],
     "after": [
+      "Saatmine peatub, kui Nessie andmetel on mõni saaja loobunud kõigist tiimi uudiskirjadest või tema aadress on jäädavalt kehtetu.",
       "Sõnad valesti? <strong>Saada tagasi agendile…</strong> koos märkusega. Agent loeb seda käsuga <strong>Read The Outbox</strong> ja tagastab ümberkirjutuse, mis on märgitud <strong>Ümber kirjutatud</strong>.",
-      "Kas tõendus on vale, näiteks vale rida või ettevõte? Ümberkirjutus muudab teemat, teksti ja põhjust. Tõenduse asendamiseks vajuta <strong>Skip</strong> ja palu agendilt uue päringuga asendust. Palu tal põhjuses vana sõnum nimetada. Vana päring hoiab seda aadressi juba alles ja vana mustand jääb jaotisesse <strong>Skipped</strong>.",
+      "Kas tõendus on vale, näiteks vale rida või ettevõte? Ümberkirjutus muudab teemat, teksti ja põhjust. Tõenduse asendamiseks vajuta <strong>Ära saada</strong> ja palu agendilt uue päringuga asendust. Palu tal põhjuses vana sõnum nimetada. Vana päring hoiab seda aadressi juba alles ja vana mustand jääb jaotisesse <strong>Ei saadeta</strong>.",
       "Kui klient vastab, ava tema vestlus jaotises <strong>Clients</strong>, et <followUp>valmistada järelvastus Outboxis ette</followUp>."
     ],
     "figure": {

@@ -23,19 +23,6 @@ export const normalizeTracks = (raw: readonly string[] | null | undefined): Deep
   return valid.length ? [...new Set(valid)] : ['security']
 }
 
-export const canonicalRepoUrl = (host: 'git' | 'github' | 'gitlab', repository: string): string => {
-  const trimmed = repository.trim()
-  if (host === 'github') {
-    if (/^https?:\/\//i.test(trimmed)) return trimmed
-    return `https://github.com/${trimmed.replace(/^\/+/, '').replace(/\.git$/i, '')}.git`
-  }
-  if (host === 'gitlab') {
-    if (/^https?:\/\//i.test(trimmed)) return trimmed
-    return `https://gitlab.com/${trimmed.replace(/^\/+/, '').replace(/\.git$/i, '')}.git`
-  }
-  return trimmed
-}
-
 export const encryptGitToken = (ring: EncryptionKeyRing, token: string): string =>
   JSON.stringify(encryptWithKeyRing(ring, AT_REST_SECRET_PURPOSE.deepTestGitToken, token))
 
@@ -92,7 +79,7 @@ export const triggerReviewJob = async (
         }
       : undefined
     const job = await client.createJob(ctx.deepTestCall, {
-      name: `${project.name} (${project.branch})`,
+      name: `${project.name} (${project.branch})`.slice(0, 200),
       source: {
         kind: 'git',
         url: project.repositoryUrl,
@@ -167,8 +154,8 @@ export const triggerReviewJob = async (
       ref: project.branch,
       ...(credentialRef ? { credential_ref: credentialRef } : {}),
     },
-    mode: 'complete',
-    title: `${project.name} (${project.branch})`,
+    mode: 'bounded',
+    name: `${project.name} (${project.branch})`.slice(0, 200),
   })
   const started = await client.startInvestigation(ctx.deepTestCall, created.id).catch(() => created)
 

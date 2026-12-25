@@ -200,7 +200,7 @@
       },
       "host": {
         "title": "Ejecútalo donde deban estar tus datos.",
-        "text": "Los clientes empresariales pueden ejecutar la plataforma Nessie en la infraestructura de su organización, con la puesta en marcha y el soporte de nuestro equipo. Instala Nessie Computer para conectar tu propio ordenador."
+        "text": "Elige Nessie Cloud o ejecuta la plataforma completa en tus propios servidores."
       }
     },
     "panel": {
@@ -258,14 +258,14 @@
           "files": "Archivos · tu bucket de almacenamiento",
           "models": "Modelos · tus propias cuentas de IA"
         },
-        "free": "Puesta en marcha y soporte del equipo de Nessie"
+        "free": "Todas las funciones, usuarios y agentes ilimitados"
       }
     }
   },
   "pricing": {
     "kicker": "Precios",
-    "title": "Precios sencillos que crecen con tu equipo.",
-    "text": "Pagas por persona y por el almacenamiento que usas. Los empleados de IA no ocupan una licencia: pueden usar tus propias cuentas de IA o créditos de Nessie.",
+    "title": "Elige dónde ejecutar Nessie.",
+    "text": "Nosotros gestionamos Nessie Cloud por ti. Cuando lo autoalojas, te ocupas de tus servidores, actualizaciones y copias de seguridad.",
     "plan": {
       "name": "Nessie Cloud",
       "price": {
@@ -284,11 +284,6 @@
         "Aprobaciones, registro de auditoría y libro de costes"
       ],
       "cta": "Solicita una invitación"
-    },
-    "selfHost": {
-      "title": "Alojamiento empresarial",
-      "text": "Los clientes empresariales pueden ejecutar la plataforma Nessie en su propia infraestructura; la ponemos en marcha y la mantenemos con ellos. Escribe a <email/> para acordarlo. Para conectar tu propio ordenador, instala Nessie Computer.",
-      "cta": "Contacta con nosotros sobre alojamiento empresarial"
     },
     "byo": {
       "title": "Trae tus propias cuentas de IA",
@@ -310,7 +305,7 @@
       },
       {
         "value": "Tú eliges",
-        "label": "de infraestructura para alojamiento empresarial"
+        "label": "el proveedor de alojamiento"
       }
     ]
   },
@@ -370,7 +365,7 @@
       "data": {
         "label": "datos",
         "value": "Hecho en la UE",
-        "detail": "Alojamiento empresarial en tu infraestructura"
+        "detail": "Aloja Nessie en tu infraestructura"
       }
     }
   },

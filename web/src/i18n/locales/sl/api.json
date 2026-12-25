@@ -6,7 +6,7 @@
   },
   "baseUrl": {
     "heading": "Osnovni URL",
-    "origin": "Nessie Cloud strežnik API ponuja na naslovu https://api.nessie.works. Samostojno gostovanje platforme je namenjeno poslovnim strankam; njen osnovni URL je izvor, na katerem njihova namestitev strežnik API ponuja – operater ga nastavi kot <code>NESSIE_API_PUBLIC_URL</code>, enaka vrednost pa je tista, ki jo API uporabi, kadar mora sam ustvariti absolutni URL. Na primerku, ki ga upravljamo, je to <code>https://api.nessie.works</code>; razvojni primerek, zagnan s <code>pnpm dev</code>, odgovarja na <code>http://localhost:5454</code>.",
+    "origin": "Nessie Cloud uporablja <code>https://api.nessie.works</code>. Pri samostojnem gostovanju uporabite naslov API-ja, nastavljen v <code>NESSIE_API_PUBLIC_URL</code>. Privzeti naslov za <code>pnpm dev</code> je <code>http://localhost:5454</code>.",
     "cors": "Spletna aplikacija Admin je drug izvor od API-ja, zato so brskalniški odjemalci podvrženi seznamu dovoljenih izvorov CORS (<code>NESSIE_CORS_ORIGINS</code>). Zahtevki skripte ali strežnika nimajo izvora za preverjanje in na to ne vplivajo."
   },
   "auth": {
@@ -16,7 +16,7 @@
     "getting": {
       "heading": "Pridobitev žetona",
       "session": "<code>POST /api/auth/session</code> ustvari sejo. Odgovori z dostopnim žetonom in identiteto klicatelja ter nastavi žeton za obnovo kot ločen piškotek HTTP-only.",
-      "modes": "Pri gostovanih in poslovnih namestitvah uporabite konfiguriranega ponudnika identitete. Lokalni način sprejme e-pošto in geslo samo za lokalni račun v organizaciji brez zunanje vezave identitete."
+      "modes": "Pri namestitvah v oblaku in samostojno gostovanih namestitvah uporabite konfiguriranega ponudnika identitete. Lokalni način sprejme e-pošto in geslo samo za lokalni račun v organizaciji brez zunanje vezave identitete."
     },
     "sso": {
       "heading": "Prijava prek ponudnika identitete",
@@ -43,7 +43,7 @@
   "firstRequest": {
     "title": "Preverite povezavo z API-jem",
     "text": [
-      "Poskusite javno končno točko za stanje, da preverite gostitelja API-ja, preden pošljete žeton. Pri poslovnem gostovanju zamenjajte gostitelja API-ja z gostiteljem svoje namestitve."
+      "Poskusite javno končno točko za stanje, da preverite gostitelja API-ja, preden pošljete žeton. Pri samostojnem gostovanju ga zamenjajte z gostiteljem API-ja svoje namestitve."
     ],
     "after": [
       "Po prijavi pokličite <code>GET /api/auth/me</code> s prenašalnim žetonom seje in preverite vrnjeno identiteto ter ekipo, preden berete ali zapisujete podatke ekipe. Prenašalni žeton in piškotek za obnovo hranite v zasebnem pomnilniku odjemalca. Za aplikacijo z umetno inteligenco, ki uporablja MCP, sledite <mcp>MCP in povezana orodja</mcp>."

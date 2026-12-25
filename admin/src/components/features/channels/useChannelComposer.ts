@@ -1,14 +1,10 @@
+import { nativeBrowserContext } from '../../../lib/native-kelpie'
+import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  CHAT_MESSAGE_MAX_CHARS,
-  detectSecrets,
-} from '@nessie/schemas'
+import { CHAT_MESSAGE_MAX_CHARS, detectSecrets } from '@nessie/schemas'
 import type { AgentMention, MentionInputHandle } from '../../shared/MentionInput'
-import {
-  useSendMessage,
-  type SendMessageThreadExtras,
-} from '../../../facades/messages/hooks'
+import { useSendMessage, type SendMessageThreadExtras } from '../../../facades/messages/hooks'
 import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import type { ChannelRecord, ThreadMessageRecord } from '../../../lib/api-client'
 import type { OptimisticMessage } from './channel-feed'
@@ -75,6 +71,7 @@ export const useChannelComposer = ({
   loadedMessages,
 }: UseChannelComposerParams) => {
   const { t } = useTranslation('channels')
+  const subject = useAuthSession().me?.auth?.uoaSubject
   const sendMessage = useSendMessage(activeThreadId)
   const attachments = useComposerAttachments()
   // Drafts (docs/navigation/overview.md → "Drafts"): text and staged-attachment
@@ -202,7 +199,8 @@ export const useChannelComposer = ({
       if (sendMessage.isPending) return
       if (!options.ownsSendLock) sendInFlightRef.current = true
       const attemptAttachmentIds = attachmentIds
-      const sendExtras = getSendExtras?.() ?? {}
+      const extras: SendMessageThreadExtras = getSendExtras?.() ?? {}
+      const sendExtras = extras.nativeBrowserClientId ? extras : { ...extras, ...nativeBrowserContext(subject) }
       const sendAttempt = currentDraft.sendAttempt ?? {
         agentMentions,
         clientMessageId: newClientMessageId(),
@@ -256,6 +254,9 @@ export const useChannelComposer = ({
         }
         setSendError(null)
         const delivered = deliver ? await deliver({
+          nativeBrowserClientId: sendAttempt.extras?.nativeBrowserClientId,
+          nativeBrowserInstallationId: sendAttempt.extras?.nativeBrowserInstallationId,
+          kelpieDeviceId: sendAttempt.extras?.kelpieDeviceId,
           agentMentions: sendAttempt.agentMentions,
           attachmentIds: attemptAttachmentIds,
           clientMessageId: sendAttempt.clientMessageId,
@@ -348,8 +349,9 @@ export const useChannelComposer = ({
         if (!options.ownsSendLock) sendInFlightRef.current = false
       }
     },
-    [activeChannel, attachments, clearDraft, deliver, deliverDirectCopies, draft, draftKey, interceptSecret, sendMessage,
-      getSendExtras, setDraft, requiresConfirmation, recordPendingInvites, setOptimisticMessages, t],
+    [activeChannel, attachments, clearDraft, deliver, deliverDirectCopies, draft, draftKey, interceptSecret,
+      sendMessage, getSendExtras, subject, setDraft, requiresConfirmation, recordPendingInvites,
+      setOptimisticMessages, t],
   )
 
   const mentionGate = useMentionInviteGate({

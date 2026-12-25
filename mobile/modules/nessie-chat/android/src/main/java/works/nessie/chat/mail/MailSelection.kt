@@ -119,7 +119,8 @@ internal class MailBatch {
 
     private fun retain(allowed: (AndroidMailAccount) -> Boolean) {
         selected = selected.filterKeys { allowed(it.account) }
-        retry = if (selected.isEmpty()) null else retry?.let { it.copy(destinations = it.destinations.filterKeys(allowed)) }
+        retry = retry?.takeIf { selected.isNotEmpty() }
+            ?.let { it.copy(destinations = it.destinations.filterKeys(allowed)) }
         for (entry in pages.entries) entry.setValue(entry.value.filterKeys { allowed(it.account) })
     }
 
@@ -143,7 +144,7 @@ internal fun JSONObject.confirmedMailThreads(): Set<String> {
 internal fun MailThreadRows(
     session: PageSession, rows: List<JSONObject>, accounts: List<JSONObject>, account: AndroidMailAccount?,
     folder: String?, cursor: String?, batch: MailBatch, actions: PageActions,
-    reading: MailSelectionId?, onRead: ((MailSelectionId?) -> Unit)?,
+    reading: MailSelectionId?, onRead: (MailSelectionId?) -> Unit,
 ) {
     val copy = session.copy
     val readable = accounts.filter { it.optBoolean("canRead") }.map { it.androidMailAccount() }.toSet()
@@ -156,7 +157,10 @@ internal fun MailThreadRows(
     var movingSingle by remember { mutableStateOf<MailSelectionId?>(null) }
     val page = items.mapValues { (_, row) -> MailFlags(row.optBoolean("unread"), row.optBoolean("flagged")) }
     val refreshed = batch.refreshed(page).filterKeys { it.account in readable }
-    LaunchedEffect(batch, cursor, rows, readable) { batch.loaded(cursor, page) }
+    LaunchedEffect(batch, cursor, rows, readable) {
+        batch.loaded(cursor, page)
+        MailListedRows.note(session, items)
+    }
     val targets = if (editing) refreshed else page.filterKeys { it == (more ?: movingSingle) }
     val enabled = actions.busy == null
     fun organise(
@@ -165,7 +169,7 @@ internal fun MailThreadRows(
     ) {
         val groups = mailBatches(ids.filterTo(mutableSetOf()) { it.account in readable })
         if (groups.isEmpty() || !enabled) return
-        actions.submit("mail-batch", copy("mail.organiseFailed")) {
+        actions.submitRecovering("mail-batch", { session.mailFailure(it, "mail.actions.organiseFailed") }) {
             batch.begin(action, destinations)
             try {
                 for (group in groups) {
@@ -177,8 +181,9 @@ internal fun MailThreadRows(
                     val updated = session.post(mailbox.endpoint + "/threads/organise", body).confirmedMailThreads()
                     val confirmed = group.filterTo(mutableSetOf()) { it.thread in updated }
                     batch.confirmed(confirmed, action)
+                    for (id in confirmed) MailListedRows.apply(session, id.account, id.thread, action)
                     if (reading != null && reading in confirmed && action in setOf("archive", "trash", "move")) {
-                        onRead?.invoke(null)
+                        onRead(null)
                     }
                     check(confirmed.size == group.size)
                 }
@@ -236,11 +241,13 @@ internal fun MailThreadRows(
         val date = copy.date(row.text("receivedAt"))
         val status = mailThreadStatus(row.optInt("messageCount", 1), row.optBoolean("flagged"),
             row.optBoolean("replied"), row.optBoolean("forwarded"), copy("Replied"), copy("Forwarded"))
-        val subtitle = (status + context + row.text("from") + row.text("snippet")).filter(String::isNotBlank).joinToString(" · ")
+        val subtitle = (status + context + row.text("from") + row.text("snippet"))
+            .filter(String::isNotBlank).joinToString(" · ")
         val content: @Composable () -> Unit = {
             NessieListRow(
                 title = row.text("subject").ifEmpty { session.mail("mail.noSubject") },
-                subtitle = if (compact) listOf(date, subtitle).filter(String::isNotBlank).joinToString("\n") else subtitle,
+                subtitle = listOf(date.takeIf { compact }.orEmpty(), subtitle).filter(String::isNotBlank)
+                    .joinToString("\n"),
                 meta = date.takeUnless { compact },
                 titleLines = if (compact) 3 else 2,
                 subtitleLines = if (compact) 5 else if (context.isEmpty()) 2 else 3,
@@ -258,8 +265,7 @@ internal fun MailThreadRows(
                 isEmphasized = row.optBoolean("unread"),
                 onClick = if (!enabled) null else ({
                     if (editing) batch.choose(if (chosen) refreshed - id else refreshed + (id to page.getValue(id)))
-                    else if (onRead != null) onRead(id)
-                    else session.open(clientsQuery(id.account.path + "/threads/" + segment(id.thread), mapOf("folder" to id.folder)))
+                    else onRead(id)
                 }),
             )
         }
@@ -285,7 +291,9 @@ internal fun MailThreadRows(
         val sources = targets.keys.map { it.account }.distinct()
         val next = sources.firstOrNull { it !in chosen } ?: return@let
         val mailbox = accounts.firstOrNull { it.androidMailAccount() == next }
-        NessieSheet(copy("Move to…"), true, { moveTo = null; movingSingle = null }, subtitle = mailbox?.conversationLabel()) {
+        NessieSheet(
+            copy("Move to…"), true, { moveTo = null; movingSingle = null }, subtitle = mailbox?.conversationLabel(),
+        ) {
             MailFolders(session, next, actions) { target ->
                 val updated = chosen + (next to target)
                 if (sources.all { it in updated }) {

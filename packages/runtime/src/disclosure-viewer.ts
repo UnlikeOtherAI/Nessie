@@ -3,7 +3,7 @@ import {
   agentBoundProjectWhere, channelInTeamWhere, isTeamGuest, listCustomConnectorScopes, listVisibleAgentIdsForUser,
   memberCanUseTeamSection, projectInTeamWhere, teamContentProjectWhere, visibleKnowledgeSpaceWhere,
 } from '@nessie/db'
-import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
+import { isAdminRole, type AuthorizedActionContext, type UoaSessionIdentity } from '@nessie/schemas'
 import { consumeActorHumanAuthority } from './actor-human-authority.js'
 import { projectContentReadLevel } from './project-read-policy.js'
 import { DEV_SECTION_SCOPE, type BasisScopeRow, type DisclosureViewer } from './disclosure-predicate.js'
@@ -148,8 +148,8 @@ const userScopes = async (
   // Every arm below stays inside the selected team: a person in two teams
   // holds the channels (direct messages and homes included), projects and
   // agents of the one they stand in. Without one, nothing.
-  const [channels, teams, projects, visibleAgentIds, privateSpaces, guest] = !teamId
-    ? [[], [], [], [], [], false]
+  const [channels, teams, projects, privateSpaces, guest] = !teamId
+    ? [[], [], [], [], false]
     : await Promise.all([
       prisma.channelMember.findMany({
         where: {
@@ -173,14 +173,6 @@ const userScopes = async (
           },
           select: { projectId: true },
         }),
-      !needsAgents
-        ? Promise.resolve([])
-        : listVisibleAgentIdsForUser(prisma, {
-          organizationId,
-          teamId,
-          userId,
-          ...(uoa ? { uoaMembershipVerified: true } : {}),
-        }),
       citedSpaceIds?.length === 0 ? [] : prisma.knowledgeSpace.findMany({
         where: {
           ...visibleKnowledgeSpaceWhere({ organizationId, teamId, userId }),
@@ -200,11 +192,18 @@ const userScopes = async (
   const requiredProjectIds = [...new Set(citedScopes
     .filter(scope => scope.scopeType === 'project' && !projectIds.has(scope.scopeId))
     .map(scope => scope.scopeId))]
-  if (teamId && requiredProjectIds.length > 0) {
-    const localMember = uoa ? null : await prisma.organizationMember.findFirst({
+  const localMember = !uoa && teamId && ((needsAgents && teams.length > 0 && !guest) || requiredProjectIds.length)
+    ? await prisma.organizationMember.findFirst({
       where: { organizationId, userId, deactivatedAt: null }, select: { role: true },
-    })
-    const role = uoa ? entitlements.organizationRole : localMember?.role
+    }) : null
+  const role = uoa ? entitlements.organizationRole : localMember?.role
+  // Job discovery can cite every agent in the requester's picker. Apply the
+  // same visibility rule to existing replies, job records and agent reads.
+  const visibleAgentIds = teamId && needsAgents && teams.length
+    ? await listVisibleAgentIdsForUser(prisma, { organizationId, teamId, userId,
+      ...(uoa ? { uoaMembershipVerified: true } : {}) }, !guest && isAdminRole(role))
+    : []
+  if (teamId && requiredProjectIds.length > 0) {
     const candidates = await prisma.project.findMany({
       where: { id: { in: requiredProjectIds }, organizationId, deletedAt: null,
         AND: [projectInTeamWhere(teamId, userId)] },
@@ -213,7 +212,7 @@ const userScopes = async (
     })
     for (const project of candidates) {
       if (projectContentReadLevel({ visibility: project.visibility,
-        isMember: project.members.length > 0, isOrganizationAdmin: role === 'owner' || role === 'admin' }) === 'full') {
+        isMember: project.members.length > 0, isOrganizationAdmin: isAdminRole(role) }) === 'full') {
         projectIds.add(project.id)
       }
     }

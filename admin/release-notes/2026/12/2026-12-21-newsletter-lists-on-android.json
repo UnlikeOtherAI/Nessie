@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Start a newsletter or signup form from a contact list on Android",
+  "changes": [
+    "Open a list in People and choose Send a newsletter to this list or Signup form for this list. The editor selects that list for you. You can change it before creating the draft or form.",
+    "Open sender addresses from Newsletter settings. Choose an assistant for subscriber notifications, set follow-up agents by list and pick pictures for newsletter designs.",
+    "The campaign list shows the subject and honours search and status filters. The signup form list shows whether each form can accept signups."
+  ]
+}

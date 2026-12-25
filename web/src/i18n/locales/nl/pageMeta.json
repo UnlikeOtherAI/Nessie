@@ -75,7 +75,7 @@
     "installation": {
       "navLabel": "Aan de slag",
       "title": "Aan de slag met Nessie",
-      "summary": "Log in bij Nessie Cloud, vind je team of implementeer het Nessie-platform als enterprise-klant op de infrastructuur van je organisatie."
+      "summary": "Log in bij Nessie Cloud, vind je team of installeer Nessie op je eigen server."
     },
     "api": {
       "navLabel": "API",

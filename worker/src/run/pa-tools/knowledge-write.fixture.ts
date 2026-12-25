@@ -171,7 +171,11 @@ export const buildFakePrisma = (options: FakePrismaOptions = {}) => {
     // Every worker save announces its version to the document triggers of its
     // page's project; this fake's project has none.
     agentTrigger: { findMany: async () => [] },
-    project: { findMany: async () => [{ id: 'project-1' }] },
+    project: {
+      findMany: async () => [{ id: 'project-1' }],
+      findUnique: async ({ where }: { where: { id: string } }) =>
+        where.id === 'project-1' ? { teamId: 'team-1', teams: [] } : null,
+    },
     agent: {
       findUnique: async (args: { where: { id: string } }) => {
         const agent = agents.find((candidate) => candidate.id === args.where.id)
@@ -292,7 +296,7 @@ export const buildFakePrisma = (options: FakePrismaOptions = {}) => {
       },
     },
     knowledgeSpace: {
-      findFirst: async () => options.space ?? null,
+      findFirst: async () => options.space ? { ...options.space, project: { channelRoot: false } } : null,
       findMany: async () => [],
     },
     // A personal assistant delegated to a person resolves that person's live

@@ -93,8 +93,14 @@
       "Choose <strong>Create task</strong>. The ticket appears in the board's first column."
     ],
     "after": [
-      "On iPhone or iPad, paste a screenshot into Description or use Add image to choose a photo.",
       "If you close the dialog before creating the ticket, your draft is kept for next time."
+    ]
+  },
+  "ticketNumbers": {
+    "title": "Ticket numbers",
+    "text": [
+      "Every ticket has a number in its project, shown after the project's abbreviation: <strong>ERP-42</strong> is ticket 42 in the project ERP. Any ticket search finds it by the whole key, by the number alone or by part of the title.",
+      "Nessie picks the abbreviation. To change it, open the project's <strong>Settings</strong> → <strong>General</strong> → <strong>Abbreviation</strong>. It has 2 to 10 letters or digits, and no two projects in a team share one. The keys you see change; ticket numbers and links stay the same."
     ]
   },
   "assign": {
@@ -118,7 +124,7 @@
     ],
     "items": [
       "<strong>Comments</strong>: write in the box at the bottom and choose <strong>Post</strong>. <strong>Attach</strong> adds a file, either as a document or as an attachment. Your own comments can be edited or deleted from their menu.",
-      "<strong>Attachments</strong>: <strong>Upload file</strong>, or drop files onto the list. Removing a file marks it removed, with your name and an optional reason; it can still be downloaded.",
+      "<strong>Attachments</strong>: <strong>Upload file</strong>, or drop files onto the list. Removing a file marks it removed, with your name and an optional reason; it can still be downloaded. Select a file to preview it; sound and video play in the preview.",
       "<strong>Documents</strong>: link a document or folder from the project's Docs, upload a file, or start a <strong>New note</strong> or <strong>New spreadsheet</strong> that belongs to the ticket. Choose a linked document to open it in Documents, where a file can be downloaded. Each linked document then lists the ticket under <strong>Linked tickets</strong>.",
       "<strong>Labels</strong>: pick existing ones, or type a new name and create it. <strong>Manage labels…</strong> opens the board's label settings.",
       "<strong>Activity</strong>: the third tab of the ticket lists what changed on it, newest first, and who changed it, for as long as the ticket exists. If a change names something you can no longer open, the list stops there and says so."
@@ -177,6 +183,20 @@
       "To put a ticket in an epic, choose the <strong>Epic</strong> in the ticket, or drag its card onto the epic's card.",
       "An epic shows <strong>Tickets in this epic</strong> and how many are done. <strong>Add ticket</strong> creates a new one inside it; <strong>Add existing…</strong> brings in a ticket already on the board.",
       "An epic cannot be inside another epic."
+    ]
+  },
+  "dependencies": {
+    "title": "Dependencies",
+    "text": [
+      "A dependency says that a ticket waits for another one. A ticket can depend on several others and several can depend on it, also across projects in your team."
+    ],
+    "steps": [
+      "Open the ticket and find <strong>Depends on</strong>.",
+      "Choose <strong>Add dependency</strong>, search by title or number and pick a ticket. Repeat for each one.",
+      "To take one away, choose <strong>Remove</strong> beside it (a cross on a phone)."
+    ],
+    "after": [
+      "<strong>Waiting for this ticket</strong> lists the tickets that depend on this one, and a card on the board shows how many unfinished tickets it waits for. Nessie refuses a dependency that would make a circle and says why. A dependency informs people and agents; it does not stop anyone moving a ticket."
     ]
   },
   "labels": {

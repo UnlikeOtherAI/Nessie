@@ -4,6 +4,7 @@ import type { TeamCalendarWeekDeps } from '@nessie/team-admin'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { scheduleMeetingForPerson } from '../services/team-calendar.js'
+import { publishDirectoryChange } from '../realtime/publish-invalidation.js'
 import type { RouteDeps } from './types.js'
 
 /**
@@ -28,6 +29,7 @@ export const registerTeamCalendarMeetingRoutes = (
       fetch: options.fetch, warn: (details, message) => request.log.warn(details, message),
     })
     if (outcome.ok) {
+      publishDirectoryChange(deps.realtimeHub, actorContext, { kind: 'calendar', id: outcome.created.id })
       reply.code(201)
       return createApiResponse(outcome.created)
     }

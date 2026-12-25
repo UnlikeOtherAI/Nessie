@@ -70,7 +70,16 @@ export const exerciseRichOutbox = async ({
     const image = page.getByTestId('outbox-email').getByRole('img', { name: 'Fotka pivovaru', exact: true })
     assert.equal(await image.evaluate((node) => node.complete && node.naturalWidth > 0), true)
   })
-  await page.goto(`${ADMIN_URL}/comms/outbox/${item.id}`, { waitUntil: 'domcontentloaded' })
+  const [seen] = await Promise.all([
+    page.waitForResponse(response => response.request().method() === 'POST'
+      && new URL(response.url()).pathname === `/api/v1/comms/outbox/items/${item.id}/seen`),
+    page.goto(`${ADMIN_URL}/comms/outbox/${item.id}`, { waitUntil: 'domcontentloaded' }),
+  ])
+  assert.equal(seen.status(), 200, 'opening the email must save the seen mark')
+  const receipt = await prisma.outboxItemSeen.findUniqueOrThrow({
+    where: { itemId_userId: { itemId: item.id, userId } },
+  })
+  assert.equal(receipt.seenContentVersion, item.contentVersion)
   await page.getByTestId('markdown-document-card').filter({ hasText: 'Tasting guide' })
     .getByText('When you send this, anyone with the link can open it.').waitFor()
   await showsPicture()
@@ -81,6 +90,17 @@ export const exerciseRichOutbox = async ({
     assert.equal(row.status, 'to_review')
   })
   await snap('outbox-private-from')
+  // A late opt-out must reach the reviewer before any mail or public link leaves.
+  const suppression = await prisma.newsletterSuppression.create({ data: {
+    organizationId, teamId, email: item.recipientAddress, kind: 'unsubscribed', scopeKey: 'all',
+  } })
+  await page.getByRole('button', { name: 'Send email', exact: true }).click()
+  await page.getByText('The address or number cannot be sent to.', { exact: true }).first().waitFor()
+  const held = await prisma.outboxItem.findUniqueOrThrow({ where: { id: item.id } })
+  assert.equal(held.status, 'to_review')
+  assert.equal(held.sendKey, null)
+  assert.equal(await prisma.documentPublicLink.count({ where: { pageId: guide.id } }), 0)
+  await prisma.newsletterSuppression.delete({ where: { id: suppression.id } })
   await page.getByRole('button', { name: 'Send email', exact: true }).click()
   await eventually(async () => {
     const row = await prisma.outboxItem.findUniqueOrThrow({ where: { id: item.id } })

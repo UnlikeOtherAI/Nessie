@@ -20,7 +20,7 @@ import { sessionCatalogPath } from '../../../lib/session-catalog'
 import { TabBar } from '../../primitives/TabBar'
 
 type Directory = Extract<ExecutorSessionCatalog['sections'][number], { availability: 'directory' }>
-type Environment = Directory['environments'][number]
+export type Environment = Directory['environments'][number]
 export default function T3CatalogDirectory({ section, home = 'dev', compact = false }: {
   section: Directory; home?: 'dev' | 'admin'; compact?: boolean;
 }) {
@@ -57,10 +57,7 @@ function T3EnvironmentCatalog({ environment, home, compact, initiallyOpen }: {
   </section>
 }
 
-function T3EnvironmentRows({ environment, home, compact, view, threadId, onFamily }: {
-  environment: Environment; home: 'dev' | 'admin'; compact: boolean;
-  view: T3CatalogQuery['view']; threadId?: string; onFamily: (threadId: string) => void;
-}) {
+export function useEnvironmentCatalog(environment: Environment, view: T3CatalogQuery['view'], threadId?: string) {
   const { t } = useTranslation('executors')
   const api = useApiClient()
   const context = useTeamContentContext()
@@ -79,13 +76,11 @@ function T3EnvironmentRows({ environment, home, compact, view, threadId, onFamil
       ...(pageParam ? { cursor: pageParam } : {}) }, { signal }),
     getNextPageParam: (page: T3CatalogResult) => page.state === 'available' ? page.nextCursor ?? undefined : undefined,
   })
-  const retry = <button type="button" className="admin-button admin-button-secondary" disabled={query.isFetching}
-    onClick={() => { void query.refetch() }}>{t('catalog.t3.retry')}</button>
-  if (query.isPending) return <p role="status">{t('sessions.loading')}</p>
-  if (query.isError) return <div role="status">{t('catalog.t3.unavailable')}{retry}</div>
-  const joined = joinT3CatalogPages(query.data.pages)
-  if (joined.state !== 'available') return <div role="status" data-t3-catalog-state={joined.state}>
-    <p>{t(`catalog.t3.${joined.state}`)}</p>{retry}</div>
+  return { t, navigate, query }
+}
+
+export function environmentThreads(environment: Environment,
+  joined: Extract<ReturnType<typeof joinT3CatalogPages>, { state: 'available' }>) {
   const environmentId = SourceContracts.EnvironmentId.make(environment.environmentId)
   const threads = joined.threads.map(thread => Shell.scopeThreadShell(environmentId, thread))
   const first = decodeT3CatalogReply(joined.first.reply)
@@ -93,6 +88,25 @@ function T3EnvironmentRows({ environment, home, compact, view, threadId, onFamil
     workingShelfEnabled: true, workingShelfExpanded: true, snoozedShelfExpanded: true, settledShelfExpanded: true })
   const items = buildThreadListV2ListItems({ ...layout, pendingTasks: [], workingShelfExpanded: true,
     snoozedShelfExpanded: true, settledShelfExpanded: true })
+  const archives = first.kind === 'result' && first.method === 'orchestration.getArchivedShellSnapshot'
+    ? buildArchivedThreadGroups({ snapshots: [{ environmentId, snapshot: first.result }],
+      environmentLabels: { [environmentId]: environment.label }, environmentId, searchQuery: '', sortOrder: 'newest' }) : []
+  return { environmentId, threads, items, archives }
+}
+
+function T3EnvironmentRows({ environment, home, compact, view, threadId, onFamily }: {
+  environment: Environment; home: 'dev' | 'admin'; compact: boolean;
+  view: T3CatalogQuery['view']; threadId?: string; onFamily: (threadId: string) => void;
+}) {
+  const { t, navigate, query } = useEnvironmentCatalog(environment, view, threadId)
+  const retry = <button type="button" className="admin-button admin-button-secondary" disabled={query.isFetching}
+    onClick={() => { void query.refetch() }}>{t('catalog.t3.retry')}</button>
+  if (query.isPending) return <p role="status">{t('sessions.loading')}</p>
+  if (query.isError) return <div role="status">{t('catalog.t3.unavailable')}{retry}</div>
+  const joined = joinT3CatalogPages(query.data.pages)
+  if (joined.state !== 'available') return <div role="status" data-t3-catalog-state={joined.state}>
+    <p>{t(`catalog.t3.${joined.state}`)}</p>{retry}</div>
+  const { environmentId, threads, items, archives } = environmentThreads(environment, joined)
   const row = (thread: Shell.EnvironmentThreadShell, familyDoor = true) => {
     const sessionId = joined.identities.get(thread.id)!
     const organize = joined.organize.get(thread.id)
@@ -112,9 +126,6 @@ function T3EnvironmentRows({ environment, home, compact, view, threadId, onFamil
         onClick={() => onFamily(thread.id)}>{t('catalog.t3.family')}</button> : null}
     </li>
   }
-  const archives = first.kind === 'result' && first.method === 'orchestration.getArchivedShellSnapshot'
-    ? buildArchivedThreadGroups({ snapshots: [{ environmentId, snapshot: first.result }],
-      environmentLabels: { [environmentId]: environment.label }, environmentId, searchQuery: '', sortOrder: 'newest' }) : []
   return <div data-t3-catalog-state="available" className="min-w-0">
     {view === 'archive' ? archives.map(group => <section key={group.key}>
       <h4 className="text-sm font-medium">{group.project.title}</h4><ul>{group.threads.map(thread => row(thread, false))}</ul>

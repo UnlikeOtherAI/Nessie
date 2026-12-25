@@ -6,7 +6,7 @@
   },
   "baseUrl": {
     "heading": "URL bazë",
-    "origin": "Nessie Cloud e shërben API-në te https://api.nessie.works. Vetë-strehimi i platformës është për klientët e ndërmarrjeve; URL-ja e tyre bazë është origjina ku shërbehet API-ja nga vendosja e tyre — operatori e vendos si <code>NESSIE_API_PUBLIC_URL</code>, dhe e njëjta vlerë është ajo që përdor API-ja kur duhet të krijojë një URL absolute të vetën. Në instancën që ne e drejtojmë, kjo është <code>https://api.nessie.works</code>; një instancë zhvillimi e nisur me <code>pnpm dev</code> përgjigjet te <code>http://localhost:5454</code>.",
+    "origin": "Nessie Cloud përdor <code>https://api.nessie.works</code>. Kur e strehoni vetë, përdorni adresën e API-së të vendosur në <code>NESSIE_API_PUBLIC_URL</code>. Adresa e paracaktuar për <code>pnpm dev</code> është <code>http://localhost:5454</code>.",
     "cors": "Aplikacioni web i administratorit është një origjinë tjetër nga API-ja, prandaj klientët e shfletuesit i nënshtrohen një liste të lejuar CORS (<code>NESSIE_CORS_ORIGINS</code>). Kërkesat nga një skript ose server nuk kanë origjinë për t’u kontrolluar dhe nuk preken."
   },
   "auth": {
@@ -16,7 +16,7 @@
     "getting": {
       "heading": "Marrja e një tokeni",
       "session": "<code>POST /api/auth/session</code> krijon një sesion. Përgjigjet me tokenin e qasjes dhe identitetin e thirrësit, dhe e vendos tokenin e rinovimit si një cookie të veçantë vetëm-HTTP.",
-      "modes": "Përdorni ofruesin e konfiguruar të identitetit në vendosjet e hostuara dhe të ndërmarrjeve. Modaliteti lokal pranon email dhe fjalëkalim vetëm për një llogari lokale në një organizatë pa lidhje të jashtme identiteti."
+      "modes": "Përdorni ofruesin e konfiguruar të identitetit në vendosjet në cloud dhe në ato të strehuara vetë. Modaliteti lokal pranon email dhe fjalëkalim vetëm për një llogari lokale në një organizatë pa lidhje të jashtme identiteti."
     },
     "sso": {
       "heading": "Hyrja përmes një ofruesi identiteti",
@@ -43,7 +43,7 @@
   "firstRequest": {
     "title": "Kontrolloni lidhjen me API-në tuaj",
     "text": [
-      "Provoni endpoint-in publik të shëndetit për të kontrolluar hostin e API-së para se të dërgoni një token. Për hostimin e ndërmarrjes, zëvendësoni me hostin e API-së së vendosjes suaj."
+      "Provoni endpoint-in publik të shëndetit për të kontrolluar hostin e API-së para se të dërgoni një token. Kur e strehoni vetë, zëvendësojeni me hostin e API-së së vendosjes suaj."
     ],
     "after": [
       "Pas hyrjes, thirrni <code>GET /api/auth/me</code> me tokenin bartës të sesionit dhe kontrolloni identitetin dhe ekipin e kthyer para se të lexoni ose shkruani të dhëna të ekipit. Mbajeni tokenin bartës dhe cookie-n e rinovimit në ruajtjen private të klientit tuaj. Për një aplikacion AI që përdor MCP, ndiqni <mcp>MCP dhe mjetet e lidhura</mcp>."

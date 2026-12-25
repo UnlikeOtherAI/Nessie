@@ -10,7 +10,7 @@ import { DEFAULT_NATIVE_SHELL_PRESENTATION, nativeShellPresentationFor } from '.
 import enGB from '../i18n/locales/en-GB/native.json'
 import { nativeAppCopy } from './native-app-copy'
 import {
-  adminDocumentUrl, adminOwnsOrigin, DEV_ADMIN_ORIGIN, NESSIE_IDENTITY, nativeAuthCallbackUrl, parseVariantIdentity,
+  adminDocumentUrl, DEV_ADMIN_ORIGIN, NESSIE_IDENTITY, nativeAuthCallbackUrl, parseVariantIdentity,
   resolveAdminUrl,
 } from './variant-identity'
 
@@ -66,6 +66,18 @@ test('without a variant the Nessie app keeps its own identity', () => {
   assert.equal(nessie.extra.nessieVariant, undefined)
   assert.deepEqual(pluginOptions(nessie, 'expo-splash-screen'), pluginOptions(appJson.expo, 'expo-splash-screen'))
   assert.equal(nessie.ios.infoPlist.NSCameraUsageDescription, appJson.expo.ios.infoPlist.NSCameraUsageDescription)
+})
+
+test('all work app locales supply camera permission copy and English matches the receipt capture prompt', () => {
+  const nessie = resolve(undefined)
+  const fallback = nessie.ios.infoPlist.NSCameraUsageDescription
+  for (const [locale, file] of Object.entries(nessie.locales)) {
+    const copy = (JSON.parse(readFileSync(`${mobileRoot}/${file}`, 'utf8')) as { ios: Record<string, string> }).ios
+    const camera = copy.NSCameraUsageDescription
+    assert.ok(camera?.trim(), locale)
+    if (locale === 'en-GB' || locale === 'en-US') assert.equal(camera, fallback, locale)
+    else assert.notEqual(camera, fallback, locale)
+  }
 })
 
 test('Nessie Family carries its own identity on the same plugins', () => {
@@ -146,14 +158,6 @@ test('each app signs in through its own scheme', () => {
   assert.equal(family.scheme, INTERFACE_NATIVE_APP_SCHEMES.family)
 })
 
-test('only an admin that owns its origin uses the cached release', () => {
-  assert.equal(adminOwnsOrigin('https://app.nessie.works'), true)
-  assert.equal(adminOwnsOrigin('https://app.nessie.works/'), true)
-  assert.equal(adminOwnsOrigin(DEV_ADMIN_ORIGIN), true)
-  assert.equal(adminOwnsOrigin('https://family.nessie.works/app'), false)
-  assert.equal(adminOwnsOrigin(`${DEV_ADMIN_ORIGIN}/app`), false)
-})
-
 test('reload addresses stay inside the entry address\'s folder', () => {
   assert.equal(adminDocumentUrl('https://app.nessie.works', '/').href, 'https://app.nessie.works/')
   assert.equal(adminDocumentUrl('https://app.nessie.works', '/channels?x=1').href, 'https://app.nessie.works/channels?x=1')
@@ -179,6 +183,5 @@ test('the generated display name fills the shared native app titles for both var
     assert.equal(config.name, name)
     const copy = nativeAppCopy(enGB, config.name)
     assert.equal(copy.updates.title, `Update ${name}?`)
-    assert.equal(copy.connection.title, `Can’t reach ${name}`)
   }
 })

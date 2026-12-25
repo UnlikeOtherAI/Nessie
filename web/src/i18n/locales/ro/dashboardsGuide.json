@@ -69,7 +69,8 @@
     "after": [
       "Aranjamentul se salvează la sfârșitul fiecărei trageri sau redimensionări: linia de sub titlu spune <strong>Se salvează…</strong>, apoi <strong>Salvat</strong>. <strong>Gata</strong> doar iese din editare, așa că nu există nimic de salvat sau de anulat. Dacă altcineva a modificat tabloul cât timp l-ați aranjat, linia spune <strong>Actualizat chiar acum de altcineva</strong>, iar tabloul se reîncarcă cu modificarea lor.",
       "Un tablou de bord păstrează un aranjament separat pentru ecrane late, medii și de lățimea unui telefon. Aranjați-l pe cel pe care îl priviți.",
-      "Un tablou de bord deschis alături de o conversație se aranjează în același mod, cu <strong>Editați aspectul</strong> și <strong>Gata</strong>."
+      "Un tablou de bord deschis alături de o conversație se aranjează în același mod, cu <strong>Editați aspectul</strong> și <strong>Gata</strong>.",
+      "Puteți aranja un tablou de bord și în aplicațiile pentru telefon și tabletă: alegeți <strong>Editați</strong> din meniul din dreapta sus, apoi trageți un widget de mânerul lui sau folosiți opțiunile de mutare și dimensiune din meniul lui. Telefonul afișează o singură coloană, în care schimbați ordinea și înălțimea widgeturilor; pe un ecran mai lat le puteți schimba și lățimea și le puteți așeza alăturat."
     ]
   },
   "addWidget": {
@@ -86,7 +87,7 @@
       "Alegeți <strong>Adăugați un widget</strong>. Widgetul apare la baza tabloului; trageți-l acolo unde trebuie."
     ],
     "after": [
-      "Panoul adaugă un widget în forma lui cea mai simplă și folosește surse care există deja. Pentru a conecta o sursă nouă, pentru a modifica sau elimina un widget ori pentru a adăuga o comparație cu o perioadă anterioară, o linie de trend pe un card, coloane în locul unei linii sau cipuri de stare într-un tabel, cereți-le lui Dashboard Designer."
+      "Panoul adaugă un widget în forma lui cea mai simplă și folosește surse care există deja. Pentru a conecta o sursă nouă, pentru a modifica sau elimina un widget ori pentru a adăuga o comparație cu o perioadă anterioară, o linie de trend pe un card, coloane în locul unei linii sau cipuri de stare într-un tabel, cereți-le lui Dashboard Designer. În aplicațiile pentru telefon și tabletă puteți modifica sau elimina un widget și direct: în timp ce editați tabloul de bord, alegeți <strong>Editați</strong> sau <strong>Eliminați</strong> din meniul widgetului."
     ]
   },
   "upToDate": {
@@ -156,7 +157,7 @@
   "versions": {
     "title": "Verificați ce s-a schimbat pe un tablou de bord",
     "steps": [
-      "Deschideți tabloul de bord și alegeți <strong>History</strong>.",
+      "Deschideți tabloul de bord și alegeți <strong>History</strong>. În aplicațiile pentru telefon și tabletă, alegeți <strong>Versiuni</strong> din meniul din dreapta sus.",
       "În <strong>Versions</strong>, verificați când s-a schimbat tabloul de bord, ce s-a schimbat și dacă un agent a făcut modificarea."
     ],
     "after": [

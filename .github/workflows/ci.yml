@@ -119,9 +119,6 @@ jobs:
 
       - name: Install dependencies
         uses: ./.github/actions/install-dependencies
-        with:
-          deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
-          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
       - name: Lint repository rules and affected packages
         run: pnpm lint
@@ -161,9 +158,6 @@ jobs:
 
       - name: Install dependencies
         uses: ./.github/actions/install-dependencies
-        with:
-          deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
-          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
       - name: Fetch main's admin size
         if: needs.scope.outputs.code == '1' && github.ref != 'refs/heads/main' && env.QUEUE != 'true'
@@ -305,9 +299,6 @@ jobs:
 
       - name: Install dependencies
         uses: ./.github/actions/install-dependencies
-        with:
-          deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
-          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
       - name: Restore incremental TypeScript build info (host NVMe)
         id: tsbuildinfo_host
@@ -370,6 +361,17 @@ jobs:
           TURBO_SCOPE: ${{ needs.scope.outputs.is_pr_ci == '1' && needs.scope.outputs.pr_typecheck_scope || needs.scope.outputs.turbo_scope }}
           TURBO_CONCURRENCY: ${{ env.COMPILERS }}
           VITE_API_BASE_URL: https://api.nessie.works
+
+      # The phone apps bundle Admin's controllers from admin/src, which Metro compiles without
+      # types. An import that needs a page builds for the web and breaks the apps, so an Admin
+      # change is bundled here the way Metro bundles it.
+      - name: Check the Admin code the phone apps bundle
+        if: >-
+          needs.scope.outputs.code == '1'
+          && (needs.scope.outputs.test_admin_unit == '1' || needs.scope.outputs.test_other == '1')
+        run: |
+          pnpm --filter @nessie/mobile build:packages
+          pnpm --filter @nessie/mobile check:admin-bundle
 
       - name: Typecheck Admin E2E fixtures
         if: needs.scope.outputs.admin_e2e == '1'
@@ -565,9 +567,6 @@ jobs:
       - name: Install dependencies
         if: steps.matrix.outputs.has_shards == 'true'
         uses: ./.github/actions/install-dependencies
-        with:
-          deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
-          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
       - name: Generate Prisma client
         if: steps.matrix.outputs.has_shards == 'true'
         uses: ./.github/actions/prisma-generate
@@ -628,9 +627,6 @@ jobs:
 
       - name: Install dependencies
         uses: ./.github/actions/install-dependencies
-        with:
-          deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
-          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
       - name: Generate Prisma client
         uses: ./.github/actions/prisma-generate
@@ -695,9 +691,6 @@ jobs:
 
       - name: Install dependencies
         uses: ./.github/actions/install-dependencies
-        with:
-          deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
-          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
       - name: Generate Prisma client
         uses: ./.github/actions/prisma-generate
@@ -759,9 +752,6 @@ jobs:
 
       - name: Install dependencies
         uses: ./.github/actions/install-dependencies
-        with:
-          deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
-          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
       - name: Generate Prisma client
         uses: ./.github/actions/prisma-generate
@@ -849,9 +839,6 @@ jobs:
         uses: ./.github/actions/setup-turbo-cache
       - name: Install dependencies
         uses: ./.github/actions/install-dependencies
-        with:
-          deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
-          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
       - name: Generate Prisma client
         uses: ./.github/actions/prisma-generate
       - name: Restore prerequisites
@@ -907,9 +894,6 @@ jobs:
         uses: ./.github/actions/setup-turbo-cache
       - name: Install dependencies
         uses: ./.github/actions/install-dependencies
-        with:
-          deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
-          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
       - name: Generate Prisma client
         uses: ./.github/actions/prisma-generate
       - name: Migrate database
@@ -965,9 +949,6 @@ jobs:
         uses: ./.github/actions/setup-turbo-cache
       - name: Install dependencies
         uses: ./.github/actions/install-dependencies
-        with:
-          deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
-          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
       - name: Test deployment gate policy and root Turbo scope
         run: >-
@@ -1046,9 +1027,6 @@ jobs:
         uses: ./.github/actions/setup-turbo-cache
       - name: Install dependencies
         uses: ./.github/actions/install-dependencies
-        with:
-          deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
-          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
       - name: Generate Prisma client
         uses: ./.github/actions/prisma-generate
       - name: Migrate database
@@ -1229,9 +1207,6 @@ jobs:
         uses: ./.github/actions/setup-toolchain
       - name: Install dependencies
         uses: ./.github/actions/install-dependencies
-        with:
-          deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
-          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
       - name: Generate Prisma client
         uses: ./.github/actions/prisma-generate
       - name: Tune database
@@ -1292,9 +1267,6 @@ jobs:
         uses: ./.github/actions/setup-turbo-cache
       - name: Install dependencies
         uses: ./.github/actions/install-dependencies
-        with:
-          deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
-          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
       - name: Generate Prisma client
         uses: ./.github/actions/prisma-generate
       - name: Restore worker build
@@ -1346,9 +1318,6 @@ jobs:
         uses: ./.github/actions/setup-turbo-cache
       - name: Install dependencies
         uses: ./.github/actions/install-dependencies
-        with:
-          deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
-          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
       - name: Generate Prisma client
         uses: ./.github/actions/prisma-generate
       - name: Build api and worker
@@ -1490,8 +1459,6 @@ jobs:
             ${{ steps.turbo.outcome == 'success' && format('TURBO_API={0}', env.TURBO_API) || '' }}
             ${{ steps.turbo.outcome == 'success' && format('TURBO_TEAM={0}', env.TURBO_TEAM) || '' }}
           secrets: |
-            "deep_agent_read_token=${{ secrets.DEEP_AGENT_READ_TOKEN }}"
-            "remember_read_token=${{ secrets.REMEMBER_READ_TOKEN }}"
             "sentry_auth_token=${{ secrets.NESSIE_SENTRY_AUTH_TOKEN }}"
             ${{ steps.turbo.outcome == 'success' && format('turbo_token={0}', env.TURBO_TOKEN) || '' }}
           cache-from: type=gha,scope=${{ matrix.name }}

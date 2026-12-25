@@ -9,7 +9,7 @@
   "where": {
     "title": "Gdje se koji dio nalazi",
     "items": [
-      "<strong>Agent → Vještine</strong>: uključite ili isključite 13 ugrađenih inženjerskih vještina za bilo kojeg agenta.",
+      "<strong>Agent → Vještine</strong>: uključite ili isključite 14 ugrađenih inženjerskih vještina za bilo kojeg agenta.",
       "<strong>Dokumenti</strong> i <strong>Projekt → Dokumenti</strong>: objavite timske i projektne <code>development.md</code> inženjerske priručnike.",
       "<strong>Dev → Postavke modela</strong>: odaberite zadane modele i razine truda za kodiranje i preglede za svoj tim.",
       "<strong>Projekt → Pregled</strong>: pratite što zahtijeva vašu radnju, aktivan rad na kodu, pritisak korisnika i rušenja, ponovljene pogreške agenata te alate za sljedivost koji nedostaju.",
@@ -34,7 +34,7 @@
   "skills": {
     "title": "Odaberite inženjerske vještine za svog agenta",
     "text": [
-      "Nessie uključuje 13 ugrađenih inženjerskih vještina. Otvorite agenta, idite na <strong>Vještine</strong> i odaberite kako se svaka vještina učitava: <strong>Dostupno</strong> (agent je učitava kada je zadatak zatraži), <strong>Uvijek</strong> (učitava se pri svakom pokretanju) ili <strong>Isključeno</strong> (deaktivirano).",
+      "Nessie uključuje 14 ugrađenih inženjerskih vještina. Otvorite agenta, idite na <strong>Vještine</strong> i odaberite kako se svaka vještina učitava: <strong>Dostupno</strong> (agent je učitava kada je zadatak zatraži), <strong>Uvijek</strong> (učitava se pri svakom pokretanju) ili <strong>Isključeno</strong> (deaktivirano).",
       "Za posvećenog CTO ili glavnog inženjerskog agenta postavite <strong>Pregled koda</strong> (<code>code-review</code>) i <strong>Inženjersku retrospektivu</strong> (<code>retro</code>) na <strong>Uvijek</strong> ako želite da budu aktivne prema zadanom, a ostale ostavite na <strong>Dostupno</strong> kako bi razgovori ostali usmjereni."
     ],
     "headers": {
@@ -44,6 +44,7 @@
     },
     "rows": [
       ["<strong>Uvođenje CTO-a</strong><br/><code>cto-onboarding</code>", "Postavljanje", "Istraži repozitorije, ploče i dokumente projekta, postavi samo pitanja koja nedostaju te napiše ili ažurira timske i projektne <code>development.md</code> priručnike."],
+      ["<strong>Ispitajte me</strong><br/><code>grill-me</code>", "Planiranje", "Ispituje vas o potpuno novom projektu putem kartica s pitanjima, a zatim u njegovim dokumentima zapisuje sažetak projekta, dnevnik odluka i arhitekturu."],
       ["<strong>Propitivanje uz dokumente</strong><br/><code>grill-with-docs</code>", "Planiranje", "Temeljito vas ispita kako bi razriješio nejasnoće u dizajnu prije kodiranja, oslanjajući se na postojeće dokumente i bazu koda."],
       ["<strong>U specifikaciju</strong><br/><code>to-spec</code>", "Planiranje", "Pretvori usklađenu raspravu u sažetu, provjerljivu specifikaciju proizvoda s jasnim granicama i primjerima."],
       ["<strong>U zadatke</strong><br/><code>to-tickets</code>", "Planiranje", "Podijeli odobrenu specifikaciju u male, neovisno provjerljive vertikalne zadatke na ploči projekta."],
@@ -88,7 +89,9 @@
     "title": "Postavite zadane postavke kodiranja i pregleda s više modela",
     "text": [
       "Otvorite <dev>Dev → Postavke modela</dev> kako biste odlučili koji modeli i razine truda obrađuju planiranje, implementaciju, brze popravke i neovisne preglede na vašim povezanim računalima.",
-      "Kombiniranjem jedne obitelji modela za pisanje koda i druge za kritički pregled otkrivaju se slijepe točke koje jedan model propusti. Ažurirajte postavke kad god se na vašim računalima pojave novi modeli — ili ih prilagodite izravno putem MCP-a."
+      "Kombiniranjem jedne obitelji modela za pisanje koda i druge za kritički pregled otkrivaju se slijepe točke koje jedan model propusti. Ažurirajte postavke kad god se na vašim računalima pojave novi modeli — ili ih prilagodite izravno putem MCP-a.",
+      "CTO agent prema zadanim postavkama traži jednog neovisnog recenzenta za malu izmjenu koju je lako poništiti. Traži dva, iz različitih obitelji modela, kada izmjena zahvaća prijavu, dopuštenja, naplatu, tajne ili pohranjene podatke, ili kada rizik nije jasan. Vaša vlastita pravila pregleda uvijek imaju prednost.",
+      "Pregled se zaustavlja nakon tri kruga, osim ako vaš projekt ne odredi drugo ograničenje. Ako ostane ozbiljan problem, agent vam ga iznosi s preporukom umjesto da započne novi krug."
     ]
   },
   "learning": {
@@ -105,7 +108,8 @@
     ],
     "retroTitle": "Pokrećite retrospektive temeljene na tragovima",
     "retroText": [
-      "Zamolite svog CTO agenta da pokrene inženjersku retrospektivu nakon sprinta, epika ili napornog tjedna. Umjesto nagađanja po sjećanju, agent pregledava nedavna dovršena i neuspjela izvođenja u javnim kanalima projekta kako bi istaknuo koji su alati najčešće zakazali, koja su izvođenja zapela ponavljajući isti neispravni korak i jesu li stope grešaka pale nakon vašeg najnovijeg spremljenog pravila."
+      "Zamolite svog CTO agenta da pokrene inženjersku retrospektivu nakon sprinta, epika ili napornog tjedna. Umjesto nagađanja po sjećanju, agent pregledava nedavna dovršena i neuspjela izvođenja u javnim kanalima projekta kako bi istaknuo koji su alati najčešće zakazali, koja su izvođenja zapela ponavljajući isti neispravni korak i jesu li stope grešaka pale nakon vašeg najnovijeg spremljenog pravila.",
+      "Ako agent može koristiti T3 Code na povezanom Nessie Computeru, čita i te sesije programiranja. Kad se ista pogreška dogodi više puta, predlaže mali ponovljivi test koji pada na isti način, da vidite radi li ispravak doista."
     ]
   },
   "overview": {
@@ -114,7 +118,7 @@
       "Softverski projekti prikazuju miran operativni sažetak bez buke izravno na <strong>Projekt → Pregled</strong>. Kada je sve u redu, ništa suvišno ne zatrpava zaslon. Kartice se pojavljuju samo kada nešto treba vašu pozornost ili odluku:"
     ],
     "items": [
-      "<strong>Zahtijeva vašu radnju</strong>: pauzirane ili neispravne automatizacije, zadaci koji čekaju izvanmrežno računalo i odobrenja na čekanju.",
+      "<strong>Zahtijeva vašu radnju</strong>: pauzirane ili neispravne automatizacije, zadaci koji čekaju računalo izvan mreže, zadaci koji su stali i odobrenja na čekanju koja čekaju vaš potpis.",
       "<strong>Inženjerski puls uživo</strong>: aktivne sesije kodiranja s modelom koji se koristi, zadaci koji čekaju pregled i neuspjele provjere uživo.",
       "<strong>Pritisak korisnika i produkcije</strong>: otvoreni Sentry zadaci rušenja i korisnički prijavljeni problemi povezani iz Clientsa.",
       "<strong>Ponovljene pogreške agenata</strong>: pravila u regresiji s radnjama jednim klikom <strong>Označi održanim</strong> i <strong>Umirovi</strong> izravno na kartici.",

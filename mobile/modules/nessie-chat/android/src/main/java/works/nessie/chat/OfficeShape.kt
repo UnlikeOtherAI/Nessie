@@ -1,48 +1,73 @@
 package works.nessie.chat
 
+import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.cos
 import kotlin.math.roundToInt
+import kotlin.math.sin
+import kotlin.math.sqrt
 
-internal data class SlideStop(val rgb: String, val position: Double?)
-internal data class SlideFill(val css: String = "", val contours: SlideContours? = null)
-internal data class SlideContours(
-    val shape: Boolean, val left: Double, val top: Double, val right: Double, val bottom: Double,
-    val stops: List<SlideStop>,
-)
+/** The most parts one silhouette holds. A longer one is not a silhouette and gets no fill. */
+internal const val OFFICE_OUTLINE_PARTS = 2_048
 
-private const val rectangle = "M0 0H100V100H0Z"
+/** The box itself, as a silhouette. */
+internal val officeBoxOutline = OfficeOutline(listOf(
+    OfficeSegment.Move(0.0, 0.0), OfficeSegment.Line(100.0, 0.0), OfficeSegment.Line(100.0, 100.0),
+    OfficeSegment.Line(0.0, 100.0), OfficeSegment.Close,
+))
 
-// All coordinates below are in a 100 x 100 viewBox. Never pass document
-// markup, path data, identifiers, or arbitrary style values to the browser.
-private fun outline(properties: OfficeNode?, transform: OfficeNode?): String? {
-    val custom = properties?.child("custGeom")
-    if (custom != null) return customOutline(custom, transform)
-    return when (properties?.child("prstGeom")?.get("prst")) {
-        "ellipse" -> "M0 50A50 50 0 1 0 100 50A50 50 0 1 0 0 50Z"
-        "roundRect" -> "M16 0H84Q100 0 100 16V84Q100 100 84 100H16Q0 100 0 84V16Q0 0 16 0Z"
-        "rightArrow" -> "M0 25H50V0L100 50L50 100V75H0Z"
-        "leftArrow" -> "M100 25H50V0L0 50L50 100V75H100Z"
-        "upArrow" -> "M25 100V50H0L50 0L100 50H75V100Z"
-        "downArrow" -> "M25 0V50H0L50 100L100 50H75V0Z"
-        "leftRightArrow" -> "M0 50L25 0V25H75V0L100 50L75 100V75H25V100Z"
-        "upDownArrow" -> "M50 0L100 25H75V75H100L50 100L0 75H25V25H0Z"
-        "triangle" -> "M0 100L50 0L100 100Z"
-        "rtTriangle" -> "M0 0L100 100H0Z"
-        "diamond", "flowChartDecision" -> "M50 0L100 50L50 100L0 50Z"
-        "chevron" -> "M0 0H75L100 50L75 100H0L25 50Z"
-        "hexagon" -> "M25 0H75L100 50L75 100H25L0 50Z"
-        "parallelogram" -> "M25 0H100L75 100H0Z"
-        "trapezoid" -> "M20 0H80L100 100H0Z"
-        "pentagon" -> "M50 0L100 38L81 100H19L0 38Z"
-        "star5" -> "M50 0L62 38H100L69 61L81 100L50 76L19 100L31 61L0 38H38Z"
-        "plus" -> "M35 0H65V35H100V65H65V100H35V65H0V35H35Z"
-        "line", "straightConnector1" -> null
-        else -> rectangle
-    }
+private fun officePolygon(vararg points: Int): OfficeOutline {
+    val parts = mutableListOf<OfficeSegment>(OfficeSegment.Move(points[0].toDouble(), points[1].toDouble()))
+    for (at in 2 until points.size step 2) parts += OfficeSegment.Line(points[at].toDouble(), points[at + 1].toDouble())
+    return OfficeOutline(parts + OfficeSegment.Close)
 }
 
-// DrawingML paths use their own coordinate system or the shape's extents. Resolve
-// dimensions and common guide formulas as numbers. Never evaluate document code.
-private class ShapeCoordinates(val width: Double, val height: Double) {
+/** The silhouette of a preset shape in a box of 100 by 100. */
+private fun officePreset(name: String?): OfficeOutline = when (name) {
+    "ellipse" -> OfficeOutline(listOf(
+        OfficeSegment.Move(0.0, 50.0), OfficeSegment.Arc(50.0, 50.0, 100.0, 50.0, clockwise = false),
+        OfficeSegment.Arc(50.0, 50.0, 0.0, 50.0, clockwise = false), OfficeSegment.Close,
+    ))
+    "roundRect" -> OfficeOutline(listOf(
+        OfficeSegment.Move(16.0, 0.0), OfficeSegment.Line(84.0, 0.0), OfficeSegment.Bend(100.0, 0.0, 100.0, 16.0),
+        OfficeSegment.Line(100.0, 84.0), OfficeSegment.Bend(100.0, 100.0, 84.0, 100.0),
+        OfficeSegment.Line(16.0, 100.0), OfficeSegment.Bend(0.0, 100.0, 0.0, 84.0),
+        OfficeSegment.Line(0.0, 16.0), OfficeSegment.Bend(0.0, 0.0, 16.0, 0.0), OfficeSegment.Close,
+    ))
+    "rightArrow" -> officePolygon(0, 25, 50, 25, 50, 0, 100, 50, 50, 100, 50, 75, 0, 75)
+    "leftArrow" -> officePolygon(100, 25, 50, 25, 50, 0, 0, 50, 50, 100, 50, 75, 100, 75)
+    "upArrow" -> officePolygon(25, 100, 25, 50, 0, 50, 50, 0, 100, 50, 75, 50, 75, 100)
+    "downArrow" -> officePolygon(25, 0, 25, 50, 0, 50, 50, 100, 100, 50, 75, 50, 75, 0)
+    "leftRightArrow" -> officePolygon(0, 50, 25, 0, 25, 25, 75, 25, 75, 0, 100, 50, 75, 100, 75, 75, 25, 75, 25, 100)
+    "upDownArrow" -> officePolygon(50, 0, 100, 25, 75, 25, 75, 75, 100, 75, 50, 100, 0, 75, 25, 75, 25, 25, 0, 25)
+    "triangle" -> officePolygon(0, 100, 50, 0, 100, 100)
+    "rtTriangle" -> officePolygon(0, 0, 100, 100, 0, 100)
+    "diamond", "flowChartDecision" -> officePolygon(50, 0, 100, 50, 50, 100, 0, 50)
+    "chevron" -> officePolygon(0, 0, 75, 0, 100, 50, 75, 100, 0, 100, 25, 50)
+    "hexagon" -> officePolygon(25, 0, 75, 0, 100, 50, 75, 100, 25, 100, 0, 50)
+    "parallelogram" -> officePolygon(25, 0, 100, 0, 75, 100, 0, 100)
+    "trapezoid" -> officePolygon(20, 0, 80, 0, 100, 100, 0, 100)
+    "pentagon" -> officePolygon(50, 0, 100, 38, 81, 100, 19, 100, 0, 38)
+    "star5" -> officePolygon(50, 0, 62, 38, 100, 38, 69, 61, 81, 100, 50, 76, 19, 100, 31, 61, 0, 38, 38, 38)
+    "plus" -> officePolygon(
+        35, 0, 65, 0, 65, 35, 100, 35, 100, 65, 65, 65, 65, 100, 35, 100, 35, 65, 0, 65, 0, 35, 35, 35,
+    )
+    "line", "straightConnector1" -> OfficeOutline(emptyList())
+    else -> officeBoxOutline
+}
+
+/**
+ * The silhouette a shape's fill is drawn in. Null for a line, or for geometry that cannot be read: these get no fill.
+ */
+internal fun officeSilhouette(properties: OfficeNode?, transform: OfficeNode?): OfficeOutline? {
+    val custom = properties?.child("custGeom")
+    if (custom != null) return officeCustomOutline(custom, transform)
+    return officePreset(properties?.child("prstGeom")?.get("prst")).takeIf { it.segments.isNotEmpty() }
+}
+
+// DrawingML paths use their own coordinate system or the shape's extents. Resolve dimensions and common guide
+// formulas as numbers. Never evaluate document code.
+private class OfficeCoordinates(val width: Double, val height: Double) {
     private val guides = mutableMapOf<String, Double>()
 
     fun value(key: String?): Double? {
@@ -82,7 +107,7 @@ private class ShapeCoordinates(val width: Double, val height: Double) {
         val c = args.getOrNull(2)
         val result = when (fields[0]) {
             "val" -> a
-            "abs" -> kotlin.math.abs(a)
+            "abs" -> abs(a)
             "min" -> minOf(a, b ?: return)
             "max" -> maxOf(a, b ?: return)
             "*/" -> a * (b ?: return) / (c ?: return)
@@ -92,52 +117,48 @@ private class ShapeCoordinates(val width: Double, val height: Double) {
             "pin" -> minOf(maxOf(a, b ?: return), c ?: return)
             else -> return
         }
-        if (result.isFinite() && kotlin.math.abs(result) <= 1e18) guides[key] = result
+        if (result.isFinite() && abs(result) <= 1e18) guides[key] = result
     }
 }
 
-private fun customOutline(geometry: OfficeNode, transform: OfficeNode?): String? {
+private fun officeCustomOutline(geometry: OfficeNode, transform: OfficeNode?): OfficeOutline? {
     val paths = geometry.child("pathLst")?.children ?: return null
     val extents = transform?.child("ext")
-    val d = StringBuilder()
     val guides = geometry.child("avLst")?.children.orEmpty() + geometry.child("gdLst")?.children.orEmpty()
     if (guides.size > 1024 || paths.size > 256 || paths.size * guides.size > 8192) return null
-    val frames = mutableMapOf<Pair<Long, Long>, ShapeCoordinates>()
+    val frames = mutableMapOf<Pair<Long, Long>, OfficeCoordinates>()
+    val parts = mutableListOf<OfficeSegment>()
     for (path in paths) {
         if (path["fill"] == "none") continue
         val width = (path["w"] ?: extents?.get("cx"))?.toLongOrNull()?.takeIf { it > 0 } ?: return null
         val height = (path["h"] ?: extents?.get("cy"))?.toLongOrNull()?.takeIf { it > 0 } ?: return null
         val frame = frames.getOrPut(width to height) {
-            ShapeCoordinates(width.toDouble(), height.toDouble()).also { guides.forEach(it::define) }
+            OfficeCoordinates(width.toDouble(), height.toDouble()).also { place -> guides.forEach { place.define(it) } }
         }
         var x = 0.0
         var y = 0.0
-        fun appendPoint() {
-            d.append((100.0 * x / width).coerceIn(-500.0, 500.0)).append(' ')
-            d.append((100.0 * y / height).coerceIn(-500.0, 500.0)).append(' ')
-        }
+        fun across(value: Double) = (100.0 * value / width).coerceIn(-500.0, 500.0)
+        fun down(value: Double) = (100.0 * value / height).coerceIn(-500.0, 500.0)
         for (part in path.children) {
-            if (d.length > 32_000) return null
+            if (parts.size >= OFFICE_OUTLINE_PARTS) return null
             if (part.name == "arcTo") {
-                val rx = frame.value(part["wR"])?.takeIf { it > 0 } ?: return null
-                val ry = frame.value(part["hR"])?.takeIf { it > 0 } ?: return null
+                val radiusX = frame.value(part["wR"])?.takeIf { it > 0 } ?: return null
+                val radiusY = frame.value(part["hR"])?.takeIf { it > 0 } ?: return null
                 var start = (frame.value(part["stAng"]) ?: return null) % 21600000.0
                 var sweep = (frame.value(part["swAng"]) ?: return null).coerceIn(-21600000.0, 21600000.0)
-                // DrawingML measures the ray from the centre. Convert to the
-                // ellipse parameter, splitting full circles into two arcs.
+                // DrawingML measures the ray from the centre. Convert it to the ellipse's own angle,
+                // splitting a full circle into arcs of at most half.
                 fun angle(raw: Double): Double {
                     val rad = Math.toRadians(raw / 60000.0)
-                    return kotlin.math.atan2(rx * kotlin.math.sin(rad), ry * kotlin.math.cos(rad))
+                    return atan2(radiusX * sin(rad), radiusY * cos(rad))
                 }
                 while (sweep != 0.0) {
                     val delta = sweep.coerceIn(-10800000.0, 10800000.0)
-                    val a = angle(start)
-                    val b = angle(start + delta)
-                    x += rx * (kotlin.math.cos(b) - kotlin.math.cos(a))
-                    y += ry * (kotlin.math.sin(b) - kotlin.math.sin(a))
-                    d.append('A').append((100.0 * rx / width).coerceAtMost(500.0)).append(' ')
-                    d.append((100.0 * ry / height).coerceAtMost(500.0)).append(if (delta > 0) " 0 0 1 " else " 0 0 0 ")
-                    appendPoint()
+                    val from = angle(start)
+                    val to = angle(start + delta)
+                    x += radiusX * (cos(to) - cos(from))
+                    y += radiusY * (sin(to) - sin(from))
+                    parts += OfficeSegment.Arc(across(radiusX), down(radiusY), across(x), down(y), delta > 0)
                     start += delta
                     sweep -= delta
                 }
@@ -152,78 +173,108 @@ private fun customOutline(geometry: OfficeNode, transform: OfficeNode?): String?
                 else -> return null
             }
             if (part.children.size != size) return null
-            d.append(command)
+            val points = mutableListOf<Pair<Double, Double>>()
             for (point in part.children) {
                 x = frame.value(point["x"]) ?: return null
                 y = frame.value(point["y"]) ?: return null
-                appendPoint()
+                points += across(x) to down(y)
+            }
+            when (command) {
+                'M' -> parts += OfficeSegment.Move(points[0].first, points[0].second)
+                'L' -> parts += OfficeSegment.Line(points[0].first, points[0].second)
+                'Q' -> parts += OfficeSegment.Bend(points[0].first, points[0].second, points[1].first, points[1].second)
+                'C' -> parts += OfficeSegment.Curve(
+                    points[0].first, points[0].second, points[1].first, points[1].second,
+                    points[2].first, points[2].second,
+                )
+                else -> parts += OfficeSegment.Close
             }
         }
     }
-    return d.toString().takeIf { it.startsWith('M') }
+    val first = parts.firstOrNull() as? OfficeSegment.Move ?: return null
+    return OfficeOutline(parts)
 }
 
-// Draw the fill behind the text. Clipping the text box itself would cut off
-// labels that extend past a chevron or other non-rectangular silhouette.
-internal fun slidePaint(
-    id: Int, properties: OfficeNode?, transform: OfficeNode?, fill: SlideFill,
-): String {
-    val shape = outline(properties, transform) ?: return ""
-    val contours = fill.contours
-    if (contours == null && fill.css.isEmpty()) return ""
-    val layer = "position:absolute;inset:0;z-index:-1;transform:${slideTransform(transform)};"
-    val clip = "slideClip$id"
-    val definition = "<clipPath id='$clip' clipPathUnits='objectBoundingBox'>" +
-        "<path transform='scale(.01)' d='$shape'/></clipPath>"
-    if (contours == null) {
-        val mask = if (shape == rectangle) "" else "clip-path:url(#$clip);"
-        val defs = if (mask.isEmpty()) "" else "<svg width='0' height='0'><defs>$definition</defs></svg>"
-        return "$defs<div aria-hidden='true' style='$layer$mask${fill.css}'></div>"
+/**
+ * Where an arc's ellipse is in the outline's box: its centre, its radii, and where it starts and how far it turns,
+ * in degrees clockwise from three o'clock.
+ */
+internal data class OfficeArcPlace(
+    val centerX: Double,
+    val centerY: Double,
+    val radiusX: Double,
+    val radiusY: Double,
+    val start: Double,
+    val sweep: Double,
+)
+
+/** Resolves an arc that starts at (`fromX`, `fromY`) the way SVG does for an arc that is less than half a turn. */
+internal fun officeArc(fromX: Double, fromY: Double, arc: OfficeSegment.Arc): OfficeArcPlace? {
+    var radiusX = abs(arc.radiusX)
+    var radiusY = abs(arc.radiusY)
+    val halfX = (fromX - arc.x) / 2
+    val halfY = (fromY - arc.y) / 2
+    if (radiusX == 0.0 || radiusY == 0.0 || halfX == 0.0 && halfY == 0.0) return null
+    val reach = halfX * halfX / (radiusX * radiusX) + halfY * halfY / (radiusY * radiusY)
+    if (reach > 1) {
+        val grow = sqrt(reach)
+        radiusX *= grow
+        radiusY *= grow
     }
-    val boundary = if (contours.shape) shape else rectangle
-    return buildString {
-        append("<svg aria-hidden='true' viewBox='0 0 100 100' preserveAspectRatio='none' ")
-        append("style='${layer}width:100%;height:100%'>")
-        append("<defs><path id='outline$id' d='$boundary'/><clipPath id='$clip'><path d='$shape'/></clipPath></defs>")
-        append("<g clip-path='url(#$clip)'>")
-        contours.draw { color, dx, dy, sx, sy ->
-            append("<use href='#outline$id' transform='translate($dx $dy) scale($sx $sy)' fill='#$color'/>")
-        }
-        append("</g></svg>")
-    }
+    val below = radiusX * radiusX * halfY * halfY + radiusY * radiusY * halfX * halfX
+    val above = radiusX * radiusX * radiusY * radiusY - below
+    val coefficient = (if (arc.clockwise) 1.0 else -1.0) * sqrt((above / below).coerceAtLeast(0.0))
+    val shiftX = coefficient * radiusX * halfY / radiusY
+    val shiftY = -coefficient * radiusY * halfX / radiusX
+    val startX = (halfX - shiftX) / radiusX
+    val startY = (halfY - shiftY) / radiusY
+    val endX = (-halfX - shiftX) / radiusX
+    val endY = (-halfY - shiftY) / radiusY
+    val start = Math.toDegrees(atan2(startY, startX))
+    var sweep = Math.toDegrees(atan2(startX * endY - startY * endX, startX * endX + startY * endY))
+    if (!arc.clockwise && sweep > 0) sweep -= 360.0
+    if (arc.clockwise && sweep < 0) sweep += 360.0
+    return OfficeArcPlace(fromX - halfX + shiftX, fromY - halfY + shiftY, radiusX, radiusY, start, sweep)
 }
 
-// A path gradient follows the silhouette or the rectangle, shrinking from
-// its outer edge to fillToRect. Include both sides of each hard stop.
-private fun SlideContours.draw(paint: (String, Double, Double, Double, Double) -> Unit) {
-    val values = stops.mapIndexed { i, stop ->
-        (stop.position ?: (100.0 * i / stops.lastIndex)) to stop.rgb
+/**
+ * One shape inside another, which a path gradient is drawn with: the boundary moved in by [x], [y] percent of the
+ * box and scaled by [scaleX] and [scaleY].
+ */
+internal data class OfficeLayer(val rgb: String, val x: Double, val y: Double, val scaleX: Double, val scaleY: Double)
+
+/** The shapes of a path gradient, the outermost first. Include both sides of each hard stop. */
+internal fun officeLayers(contours: OfficeFill.Contours): List<OfficeLayer> {
+    val values = contours.stops.mapIndexed { index, stop ->
+        (stop.position ?: 100.0 * index / contours.stops.lastIndex) to stop.rgb
     }.sortedBy { it.first }
-    fun layer(at: Double, color: String) {
+    val layers = mutableListOf<OfficeLayer>()
+    fun layer(at: Double, rgb: String) {
         val fraction = 1 - at / 100
-        paint(color, left * fraction, top * fraction,
-            1 - (left + right) * fraction / 100, 1 - (top + bottom) * fraction / 100)
+        layers += OfficeLayer(
+            rgb,
+            contours.left * fraction,
+            contours.top * fraction,
+            1 - (contours.left + contours.right) * fraction / 100,
+            1 - (contours.top + contours.bottom) * fraction / 100,
+        )
     }
     layer(100.0, values.last().second)
-    for (i in values.lastIndex downTo 1) {
-        val (from, a) = values[i]
-        val (to, b) = values[i - 1]
+    for (index in values.lastIndex downTo 1) {
+        val (from, outer) = values[index]
+        val (to, inner) = values[index - 1]
         val steps = ((from - to) * 0.64).roundToInt().coerceAtLeast(1)
         for (step in 1..steps) {
             val t = step.toDouble() / steps
-            val rgb = (0..4 step 2).joinToString("") { offset ->
-                val start = a.substring(offset, offset + 2).toInt(16)
-                val end = b.substring(offset, offset + 2).toInt(16)
-                (start + t * (end - start)).roundToInt().toString(16).padStart(2, '0')
-            }
-            layer(from + (to - from) * t, rgb)
+            layer(from + (to - from) * t, officeBlend(outer, inner, t))
         }
     }
+    return layers
 }
 
-internal fun slideTransform(transform: OfficeNode?): String {
-    val rotation = (transform?.get("rot")?.toLongOrNull() ?: 0L) % 21_600_000L / 60_000.0
-    val x = if (transform?.get("flipH") in setOf("1", "true")) -1 else 1
-    val y = if (transform?.get("flipV") in setOf("1", "true")) -1 else 1
-    return "rotate(${rotation}deg) scale($x,$y)"
-}
+/** How a shape's geometry is turned: degrees clockwise, and whether it is mirrored either way. */
+internal fun OfficeNode?.officeTurn(): OfficeTurn = OfficeTurn(
+    degrees = (this?.get("rot")?.toLongOrNull() ?: 0L) % 21_600_000L / 60_000.0,
+    flipHorizontal = this?.get("flipH") in setOf("1", "true"),
+    flipVertical = this?.get("flipV") in setOf("1", "true"),
+)

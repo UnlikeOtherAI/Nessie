@@ -69,6 +69,20 @@ export const AgentHoursSchema = z.object({
 }).strict().refine((hours) => hours.start !== hours.end, { message: 'EMPTY_HOURS', path: ['end'] })
 export type AgentHours = z.infer<typeof AgentHoursSchema>
 
+/**
+ * `GET /api/v1/identity/me/agent-hours`: the hours that apply to the caller in
+ * the selected team and whether agents answer them now. `reopens` says when
+ * they next do (in `dayOffset` days, at `start`), and is null while they answer.
+ */
+export const OwnAgentHoursSchema = z.object({
+  hours: AgentHoursSchema.nullable(),
+  open: z.boolean(),
+  reopens: z.object({
+    dayOffset: z.number().int().min(0).max(7), day: AgentHoursDaySchema, start: TimeOfDay,
+  }).nullable(),
+})
+export type OwnAgentHours = z.infer<typeof OwnAgentHoursSchema>
+
 /** One team's entry in the stored person-scope value. */
 export const MemberAgentRulesEntrySchema = z.object({
   guidance: z.array(GuidanceLineSchema).max(GUIDANCE_MAX_LINES).default([]),

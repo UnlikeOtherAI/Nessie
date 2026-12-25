@@ -93,8 +93,14 @@
       "Odaberite <strong>Stvori zadatak</strong>. Zadatak se pojavljuje u prvom stupcu ploče."
     ],
     "after": [
-      "Na iPhoneu ili iPadu zalijepite snimku zaslona u opis ili odaberite fotografiju iz fototeke.",
       "Ako zatvorite prozor prije stvaranja zadatka, vaš nacrt se čuva za sljedeći put."
+    ]
+  },
+  "ticketNumbers": {
+    "title": "Brojevi zadataka",
+    "text": [
+      "Svaki zadatak ima broj u svom projektu, prikazan iza kratice projekta: <strong>ERP-42</strong> je zadatak 42 u projektu ERP. Svaka pretraga zadataka pronalazi ga po cijelom ključu, samo po broju ili po dijelu naslova.",
+      "Kraticu odabire Nessie. Da biste je promijenili, otvorite <strong>Postavke</strong> projekta → <strong>Općenito</strong> → <strong>Kratica</strong>. Ima od 2 do 10 slova ili znamenki i dva projekta u timu ne mogu imati istu. Mijenjaju se prikazani ključevi; brojevi zadataka i poveznice ostaju isti."
     ]
   },
   "assign": {
@@ -118,7 +124,7 @@
     ],
     "items": [
       "<strong>Komentari</strong>: pišite u okvir na dnu i odaberite <strong>Objavi</strong>. <strong>Priloži</strong> dodaje datoteku, bilo kao dokument ili kao privitak. Vlastite komentare možete urediti ili obrisati iz njihova izbornika.",
-      "<strong>Prilozi</strong>: <strong>Učitaj datoteku</strong> ili ispustite datoteke na popis. Uklanjanje datoteke je označava kao uklonjenu, uz vaše ime i izborni razlog; i dalje se može preuzeti.",
+      "<strong>Prilozi</strong>: <strong>Učitaj datoteku</strong> ili ispustite datoteke na popis. Uklanjanje datoteke je označava kao uklonjenu, uz vaše ime i izborni razlog; i dalje se može preuzeti. Odaberite datoteku da biste je pregledali; zvuk i video reproduciraju se u pregledu.",
       "<strong>Dokumenti</strong>: poveži dokument ili mapu iz Docs projekta, učitajte datoteku ili pokrenite <strong>Nova bilješka</strong> ili <strong>Novi spreadsheet</strong> koji pripada zadatku. Odaberite povezani dokument da ga otvorite u Dokumentima, gdje se datoteka može preuzeti. Svaki povezani dokument zatim navodi zadatak pod <strong>Povezani zadaci</strong>.",
       "<strong>Oznake</strong>: odaberite postojeće ili upišite novi naziv i stvorite ga. <strong>Upravljaj oznakama…</strong> otvara postavke oznaka ploče.",
       "<strong>Aktivnost</strong>: treća kartica zahtjeva prikazuje što se promijenilo i tko je to promijenio, od najnovijeg, dok zahtjev postoji. Ako promjena imenuje nešto što više ne možete otvoriti, popis tu staje i to kaže."
@@ -177,6 +183,20 @@
       "Da stavite zadatak u epic, odaberite <strong>Epic</strong> u zadatku ili povucite njegovu karticu na karticu epica.",
       "Epic prikazuje <strong>Zadaci u ovom epicu</strong> i koliko ih je gotovo. <strong>Dodaj zadatak</strong> stvara novi unutar njega; <strong>Dodaj postojeći…</strong> dovodi zadatak koji je već na ploči.",
       "Epic ne može biti unutar drugog epica."
+    ]
+  },
+  "dependencies": {
+    "title": "Ovisnosti",
+    "text": [
+      "Ovisnost govori da jedan zadatak čeka drugi. Zadatak može ovisiti o više drugih i više njih može ovisiti o njemu, i između projekata vašeg tima."
+    ],
+    "steps": [
+      "Otvorite zadatak i pronađite <strong>Ovisi o</strong>.",
+      "Odaberite <strong>Dodaj ovisnost</strong>, tražite po naslovu ili broju i odaberite zadatak. Ponovite za svaki.",
+      "Da biste uklonili ovisnost, odaberite <strong>Ukloni</strong> pokraj nje (križić na telefonu)."
+    ],
+    "after": [
+      "<strong>Čekaju ovaj zadatak</strong> navodi zadatke koji ovise o ovom, a kartica na ploči pokazuje koliko nedovršenih zadataka čeka. Nessie odbija ovisnost koja bi stvorila krug i kaže zašto. Ovisnost obavještava ljude i agente; nikoga ne sprječava da premjesti zadatak."
     ]
   },
   "labels": {

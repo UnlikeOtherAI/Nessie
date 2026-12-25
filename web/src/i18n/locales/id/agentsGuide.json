@@ -24,7 +24,7 @@
       "<strong>Manajer Proyek</strong> — mengatur papan proyek dan memutuskan agen mana yang mengerjakan tiket dan caranya.",
       "<strong>Perancang Dasbor</strong> — membangun dasbor dari data Anda.",
       "<strong>CFO</strong> — menyusun ulang dan menjaga buku keuangan perusahaan dari catatan aslinya, sebagai draf atau secara lengkap.",
-      "<strong>Perancang Wireframe</strong> — mengedit wireframe yang dapat diklik.",
+      "<strong>Web Designer</strong> — merancang situs web dan wireframe yang dapat diklik.",
       "<strong>App Release Agent</strong> — Mengambil alih proses rilis aplikasi yang ada atau membantu membuatnya. Buka percakapannya dari daftar agen bawaan. Saat pertama digunakan, pilih perbaikan mandiri atau persetujuan akhir Anda. Hubungkan akun dan komputer yang diperlukan. Agen memeriksa catatan rilis, tangkapan layar, deskripsi, dan kompatibilitas API serta mengikuti jadwal dan izin publikasi yang disepakati. Anda mungkin perlu masuk kembali jika akses kedaluwarsa."
     ],
     "hire": "<strong>Toko Agen</strong> juga memiliki rak <strong>Disediakan oleh Nessie</strong> berisi agen yang dapat dipekerjakan tim Anda, seperti <strong>Direktur Penjualan</strong>. Agen yang dipekerjakan bukan agen bawaan: ia bergabung dengan tim Anda sebagai agen bersama biasa yang dapat Anda ubah. Lihat <hire>Pekerjakan agen yang disediakan Nessie</hire>."
@@ -386,6 +386,7 @@
     "figureCaption": "Sub-agen: diagram menunjukkan siapa memberi pekerjaan kepada siapa."
   },
   "delete": {
+    "mobile": "Di iOS dan Android, buka menu di samping nama agen untuk menemukan opsi hapus.",
     "title": "Hapus agen",
     "text": "Buka <strong>Admin</strong> → <strong>Agen</strong> di tim agen tersebut. Anda dapat menghapus agen Anda sendiri; pemilik dan admin organisasi juga dapat menghapus agen bersama. Gunakan tombol hapus pada barisnya, atau buka agen → <strong>Lanjutan</strong> → <strong>Hapus agen ini</strong>. Konfirmasi menawarkan <strong>Unduh ZIP</strong> agar Anda dapat menyimpan dokumennya terlebih dahulu. ZIP mencakup berkas yang diunggah, teks dokumen, spreadsheet, dan folder, hingga 500 item dan 60 MiB isi berkas. Jika unduhan gagal, agen dan dokumennya tetap ada. Pilih <strong>Hapus agen</strong> untuk menghapus agen beserta folder dokumennya, menghapus pemicunya, dan membatalkan eksekusi yang sedang berjalan. Pesan dan referensi sebelumnya tetap ada di bawah <strong>Agen yang Sudah Dihapus</strong>."
   },

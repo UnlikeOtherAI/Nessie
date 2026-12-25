@@ -1,6 +1,6 @@
 import { BULK_DOWNLOAD_MAX_BYTES, BULK_DOWNLOAD_MAX_ITEMS, exportEntries, exportName, uniqueExportPath, type ExportEntry } from './bulk-export-plan'
 import type { ApiClient } from '../../lib/api-client'
-import { isKnowledgeHtml } from '../../lib/knowledge-body'
+import { isKnowledgeHtml } from '@nessie/schemas'
 import { assertCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
 import { readExportBytes, saveDownloadBlob } from '../../lib/uploads'
 import { fetchKnowledgeSpacePages, type KnowledgePageRecord } from './hooks'

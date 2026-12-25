@@ -7,13 +7,12 @@
   "where": {
     "title": "Where to find it",
     "items": [
-      "On iPhone (the iPhone preview, iOS 17 or later), start from the <strong>Channels</strong> tab and open the conversation. Approval and permission cards appear in the conversation, so you answer them there. You do not need to open the conversation in a browser.",
-      "On iPhone, a conversation’s sections, such as <strong>Files</strong>, are visible in the conversation. Choose one to open it. To go back, tap the back button or swipe in from the left edge of the screen.",
-      "On iPhone, use the message box’s tools for jobs such as attaching files, setting a goal or starting deep research. Which tools appear depends on the agent, your team and your permissions.",
+      "In the phone apps, start from the <strong>Channels</strong> tab and open the conversation. Approval and permission cards appear there, so you can answer them without a browser.",
+      "The message box’s tools attach files, set a goal or start deep research. Which ones appear depends on the agent, your team and your permissions.",
       "In a message’s menu, copy its link to open it in the right team and conversation, or mark it as unread for yourself.",
       "Open <strong>Inbox</strong> at the top of <strong>Channels</strong> to see unread messages by project, <strong>Direct</strong> and <strong>Shared</strong>. Tap a message to open it in the conversation. Only channels you belong to count towards your unread total. Each time you join a channel, its unread count starts at zero.",
       "In <strong>Channels</strong>, each collapsed section shows its total unread count.",
-      "On iPhone, open <strong>Channels</strong> and tap the floating <strong>+</strong> above the bottom tabs. Choose <strong>Message</strong>, <strong>Project</strong>, <strong>Channel</strong> or <strong>Agent</strong>. <strong>Ticket</strong> appears when you have a project where you can create one.",
+      "In the phone apps, open <strong>Channels</strong> and tap the floating <strong>+</strong> above the bottom tabs. Choose <strong>Message</strong>, <strong>Project</strong>, <strong>Channel</strong> or <strong>Agent</strong>. <strong>Ticket</strong> appears when you have a project where you can create one.",
       "In the mobile app, tap <strong>More</strong> in the bottom navigation. The plus button is hidden while the menu is open.",
       "<strong>Personal Assistant</strong> in the left menu is your own assistant’s conversation. Ask your assistant to find someone in the team’s current member list.",
       "Each agent you talk to has its conversations under its name in the menu. <strong>New conversation</strong> starts another one.",
@@ -21,7 +20,8 @@
       "On an agent’s page, <strong>Open conversation</strong>.",
       "In a channel, type <strong>@</strong> and the agent’s name.",
       "To call an agent, open its conversation in the selected team and use the call button. Saving the transcript requires permission to post in that conversation.",
-      "Your favourites show the people, agents and rooms you can access in the selected team."
+      "Your favourites show the people, agents and rooms you can access in the selected team.",
+      "In Channels, open the menu beside a project’s name and choose Project settings."
     ]
   },
   "start": {
@@ -44,7 +44,7 @@
       "If a channel looks empty, open <strong>Unread messages</strong> from the channel to find conversations with unread messages.",
       "Add a shared agent to a channel from the channel’s <strong>Details</strong> → <strong>Agents</strong>. Private agents work only in their owner’s private conversation.",
       "Mention the agent with <strong>@</strong> to ask it something. In a channel with other people, it answers in the reply thread under your message, so the main chat stays readable; in a conversation with only you, it answers in the main chat.",
-      "While it is working from a message, that message carries a 👀 reaction.",
+      "While it is working from a message, that message carries a 👀 reaction. Open a message’s reactions to browse or search for emoji. To add an emoji to a draft, tap + and choose Emoji. You can choose a category and skin tone in either picker.",
       "Without a mention, Jev, Nessie’s decision model, judges whether a message needs an agent at all. <strong>Details</strong> → <strong>How agents respond</strong> sets those choices for the channel: which reactions agents may use, and which decisions lead to follow-up work.",
       "When an agent mentions you with <strong>@</strong>, or posts a card that names you to answer, you get an entry in your bell and the same notification on your devices as when a person mentions you. <strong>Settings › Notifications › Mentions</strong> turns the device notification on or off. Muting the channel also stops it; the entry in your bell stays."
     ]
@@ -143,9 +143,9 @@
       "Under the card, the agent says when it has asked a question on the ticket, when the work is stuck until a person looks at it, and when the work finishes or stops. Its steps stay in the ticket’s work thread.",
       "To answer, reply under the card with one message. If it is meant for the ticket’s work, the agent passes it on word for word into the ticket’s work thread, where people who can open that thread read it. Attachments are not carried over: add files on the ticket.",
       "You need permission to edit the ticket’s board. If you sent several messages, the agent may ask you to repeat the answer in one message or to write it on the ticket. If the work has ended or the agent cannot pass your answer on, write it on the ticket.",
-      "To stop a ticket’s news in your conversation, delete its card in the web app. The work itself goes on.",
+      "To stop a ticket’s news in your conversation, delete its card. The work itself goes on.",
       "If a ticket moves to a project you cannot open, its title is no longer shown. Only the end of the work is posted, as a ticket that moved to another project.",
-      "A project conversation has a <strong>Tickets</strong> tab with the agent’s work on that project. It is in the web app; the phone apps do not have it yet.",
+      "A project conversation has a <strong>Tickets</strong> tab with the agent’s work on that project.",
       "After you move a project’s updates, work already under way gets a new card in the new conversation with its next news."
     ]
   },
@@ -176,7 +176,7 @@
     "title": "Change course while it works",
     "steps": [
       "Type in the conversation while the agent is still working. The message box says <strong>it reads this at its next step</strong>.",
-      "Send it. The agent picks your message up before its next step and adjusts, without starting over.",
+      "Send it. The agent picks your message up before its next step and adjusts, without starting over. The reply stays in place and your new messages appear below it. If you reply to an older message in a thread, the agent also takes that message into account.",
       "To say something to the agent alone, write in its thought process instead. That message is <strong>kept in its thought process</strong> rather than posted to the conversation, and you can see where the agent read it."
     ],
     "notes": [
@@ -209,7 +209,8 @@
       "If you are the person who must approve but cannot see that conversation, the card also comes to your Personal Assistant conversation.",
       "For email from your own Gmail, <strong>Approve, and don’t ask again</strong> or <strong>Stop asking before sending email</strong> (<strong>for today</strong>, <strong>for 30 days</strong> or <strong>until I turn it off</strong>) saves a rule. You can take it back in <strong>Connected accounts</strong>. It never applies to a schedule or an automation.",
       "There is no separate list of approvals. They are always in the conversation they came from.",
-      "Answer an approval or permission card with the controls on the card itself, on iPhone as on the web. If a card asks you to sign in to a provider, do that from the card."
+      "Answer an approval or permission card with the controls on the card itself. If a card asks you to sign in to a provider, do that from the card.",
+      "You can open the page or to-do list from the publication card even after you decide."
     ],
     "figureAlt": "A card from the Agent Designer proposing a sales agent, with Accept, Edit and Decline",
     "figureCaption": "A card is the question and the answer in one place."
@@ -250,7 +251,7 @@
   "sendFiles": {
     "title": "Send and open files in chat",
     "steps": [
-      "In the message box, choose <strong>Attach files</strong>, or drag files into the conversation. Write what the agent should do with them, then send the message. Use <strong>Remove</strong> beside a file to take it out before sending.",
+      "In the message box, choose <strong>Attach files</strong>, or drag files into the conversation. Write what the agent should do with them, then send the message. Use <strong>Remove</strong> beside a file to take it out before sending. In the phone apps, <strong>Record voice message</strong> in the message box attaches a recording that people can play in the conversation.",
       "To open a file someone sent, select its name on the message. Use <strong>Download</strong> to keep a copy or <strong>Save to Docs</strong> to choose a folder you can write to. Close the preview to return to the message.",
       "If Nessie could not confirm delivery, choose <strong>Retry sending this message</strong> on the original attempt. This checks the same send and keeps its attachments together."
     ]
@@ -309,6 +310,7 @@
     "title": "Good to know",
     "items": [
       "Your conversation with your Personal Assistant, or with a built-in agent, is private to you, and there the agent works with your permissions.",
+      "When an agent asks a specialist for help, Nessie remembers who asked. Your current permissions in this team determine which jobs and replies you can read.",
       "Agents answer at the length a colleague would. Ask for more detail and they give it.",
       "If a conversation cannot be started, your message stays in the box and the reason appears above it, so nothing you wrote is lost.",
       "Once you have a conversation with an agent, its opening page shows <strong>Start with the latest conversation</strong> in the bottom corner. With it on, choosing the agent in the menu opens your latest conversation instead of the opening page. Choose the agent again from inside that conversation to get back to the opening page, where you can turn it off.",
@@ -321,7 +323,7 @@
     "title": "Voice calls with an agent",
     "intro": "Start a live voice conversation with an agent directly from its conversation header. Audio flows straight between your device and Fish Audio, OpenAI or Google, while text transcripts stream into the conversation.",
     "steps": [
-      "Open a conversation with the agent you want to call and press the call button in the header.",
+      "Open a conversation with the agent you want to call and press the call button in the header. In the phone apps, allow microphone access when asked.",
       "About → Model → More options → Voice — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Use Back to chat during the call to view approvals, cards, or replies in the main conversation without ending audio."
     ],
@@ -329,7 +331,8 @@
       "Raw microphone and speaker audio is sent directly to Fish Audio, OpenAI or Google and is never saved or relayed as audio by Nessie. That privacy guarantee covers Nessie storage, not the provider’s own processing.",
       "Transcript fragments stream into the conversation in numbered batches and follow the conversation’s normal download permissions and retention policy.",
       "If a connection drops before the final transcript batch is confirmed, Nessie keeps the received text and marks the saved call record and downloadable transcript file as partial.",
-      "A call lasts as long as there are credits to pay for it. If they run out during a call, you hear three short beeps about a minute before it ends, the agent says goodbye, and the call record says that the credits ran out."
+      "A call lasts as long as there are credits to pay for it. If they run out during a call, you hear three short beeps about a minute before it ends, the agent says goodbye, and the call record says that the credits ran out.",
+      "The iPhone, iPad and Android apps call with the same voice as the web: Fish Audio, OpenAI or Google, whichever the agent is set to."
     ]
   }
 }

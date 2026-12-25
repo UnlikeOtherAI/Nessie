@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { agentInSelectedTeamWhere, buildAgentVisibilityWhere, buildVisibleAgentWhere, conversableSiteAgentFilter } from '@nessie/db'
+import { buildAgentVisibilityWhere, buildVisibleAgentWhere, conversableSiteAgentFilter } from '@nessie/db'
 import type { EntitySearchGenerator, GeneratorQuery, SearchHit, SearchViewer } from '@nessie/retrieval'
 import {
   AgentAvatarBackgroundColorSchema, buildEntityPath, buildPage, decodeKeysetCursor, NESSIE_SUPPORT_AGENT_SLUG,
@@ -105,18 +105,10 @@ export const buildAgentEntitlementWhere = (
 ): Prisma.AgentWhereInput => {
   const { includeSystemManaged = false, includeUnbound, organizationId, teamId, userId } = scope
   const visibilityFilters: Prisma.AgentWhereInput[] = [
-    buildVisibleAgentWhere({ organizationId, teamId, userId, uoaMembershipVerified: canonicalScopes.has(scope) }),
+    buildVisibleAgentWhere({ organizationId, teamId, userId, uoaMembershipVerified: canonicalScopes.has(scope) },
+      includeUnbound),
   ]
 
-  if (includeUnbound) {
-    // Organization owners and admins widen the ordinary entitlement to every
-    // agent of the selected team, including private-channel and unbound
-    // agents. This remains an additional route-only arm, not part of the
-    // shared member rule.
-    visibilityFilters.push(
-      { systemManaged: false, AND: [agentInSelectedTeamWhere(teamId, userId)] },
-    )
-  }
   if (includeSystemManaged) {
     // System agents are a read-only tier, and they are app-provided — vendor
     // definitions holding no tenant secrets. Availability must not depend on a
@@ -177,7 +169,7 @@ export const listAgentsForUser = async (
   includeUnbound: boolean,
   includeSystemManaged = false,
   sourceActor?: AuthorizedActionContext,
-  options: { agentIds?: readonly string[] } = {},
+  options: { agentIds?: readonly string[]; topLevelOnly?: boolean } = {},
 ): Promise<AgentRecord[]> => {
   const scope = await prepareAgentEntitlementScope(prisma, {
     sourceActor, includeSystemManaged,
@@ -191,7 +183,10 @@ export const listAgentsForUser = async (
   if (agentIds?.length === 0) return []
   const entitled = buildAgentEntitlementWhere(scope)
   const agents = await prisma.agent.findMany({
-    where: agentIds ? { AND: [entitled, { id: { in: [...agentIds] } }] } : entitled,
+    where: {
+      ...(agentIds ? { AND: [entitled, { id: { in: [...agentIds] } }] } : entitled),
+      ...(options.topLevelOnly ? { parentAgentId: null } : {}),
+    },
     include: agentEntitlementInclude(scope),
     orderBy: { createdAt: 'asc' },
   })

@@ -44,7 +44,7 @@ type LocalPeopleRosterProps = {
  * roster sees its one control greyed, saying who holds it. The people switched
  * off are a "Show inactive" switch at the end of the tab row, not a tab.
  */
-export const LocalPeopleRoster = ({ host, organisation, team }: LocalPeopleRosterProps) => {
+export function useLocalPeopleRoster({ organisation, team }: LocalPeopleRosterProps) {
   const { t } = useTranslation('operations')
   const { t: settingsT } = useTranslation('settings')
   const { me, token } = useAuthSession()
@@ -99,14 +99,21 @@ export const LocalPeopleRoster = ({ host, organisation, team }: LocalPeopleRoste
         refusal: t('adminPages.addToTeamRefusal'),
       }
 
-  if (!me) return null
-
   const emptyLabel = list === 'deactivated'
     ? t('adminPages.deactivatedEmpty')
     : scope === 'team'
       ? t('adminPages.teamPeopleEmpty', { team: team?.name ?? t('adminPages.teamPlaceholder') })
       : t('adminPages.peopleEmpty')
 
+  return { t, settingsT, me, token, isOrganizationAdmin, tabValues, tab, setTab, list, setList, scope, roster,
+    permissions, manageSections, adding, setAdding, tree, agentsByUserId, add, emptyLabel }
+}
+
+export const LocalPeopleRoster = ({ host, organisation, team }: LocalPeopleRosterProps) => {
+  const { t, settingsT, me, token, isOrganizationAdmin, tabValues, tab, setTab, list, setList, scope, roster,
+    permissions, manageSections, adding, setAdding, tree, agentsByUserId, add, emptyLabel } =
+    useLocalPeopleRoster({ organisation, team })
+  if (!me) return null
   return (
     <SettingsPanel footer={<PaginationFooter
           canNext={roster.canNext}

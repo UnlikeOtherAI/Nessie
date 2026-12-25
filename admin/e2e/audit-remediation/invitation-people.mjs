@@ -44,6 +44,7 @@ try {
       page = await context.newPage()
       const errors = diagnostics.pageErrors, writes = [], addressReads = [], unexpected = []
       let missing = mode === 'null', read = false, accepted = false
+      let listReads = 0
       let refusal = null
       page.on('pageerror', (error) => errors.push(error.message))
       page.on('console', (message) => {
@@ -64,6 +65,7 @@ try {
       await context.route('**/api/**', async (route) => {
         const request = route.request(), path = new URL(request.url()).pathname
         if (request.method() === 'GET' && path === '/api/v1/messaging/alerts') {
+          listReads++
           if (refusal) return route.fulfill({ status: refusal,
             json: { error: { code: 'UNAVAILABLE', message: 'Invitation read unavailable' } } })
           return route.fulfill({ json: { data: accepted ? [] : [alert(missing, read, mode === 'unnamed-team')] } })
@@ -96,9 +98,13 @@ try {
       await page.goto(`${ADMIN_URL}/e2e/audit-remediation/index.html?mode=invitation-people`,
         { waitUntil: 'domcontentloaded', timeout: 180_000 })
       const bell = page.locator('button[aria-haspopup="menu"]').first()
+      await page.getByRole('button', { name: 'Alerts, 1 unread', exact: true }).waitFor()
+      assert.equal(listReads, 0, 'the closed badge only needs the summary')
+      await bell.focus()
       await bell.click()
       const menu = page.getByRole('menu', { name: 'Alerts', exact: true })
       await menu.getByRole('button', { name: 'Accept', exact: true }).waitFor()
+      assert.equal(listReads, 1, 'focus and opening the menu share the same current page')
       const shot = (suffix) => page.screenshot({ path: resolve(output, `${width}-${mode}-${suffix}.png`),
         fullPage: true, animations: 'disabled' })
       if (mode === 'unnamed-team') {

@@ -4,13 +4,15 @@
     "news": {
       "title": "Berita dan catatan rilis Nessie",
       "text": [
-        "Buka menu akun dan pilih <strong>Berita</strong>. Berita yang belum dibaca ditampilkan lebih dulu. Jika tidak ada, <strong>Catatan rilis</strong> akan terbuka. Buka versi untuk melihat perubahannya. Pilih <strong>Muat lainnya</strong> untuk melihat versi terdahulu."
+        "Buka menu akun dan pilih <strong>Berita</strong>. Berita yang belum dibaca ditampilkan lebih dulu. Jika tidak ada, <strong>Catatan rilis</strong> akan terbuka. Buka versi untuk melihat perubahannya. Pilih <strong>Muat lainnya</strong> untuk melihat versi terdahulu.",
+        "Di iPhone, iPad, dan Android, perubahan untuk perangkat Anda muncul satu kali setelah aplikasi diperbarui. Gunakan sakelar untuk menonaktifkan tampilan otomatis. Buka <strong>Berita</strong> → <strong>Catatan rilis</strong> untuk membaca catatan atau mengaktifkan kembali tampilan otomatis."
       ]
     },
     "where": {
       "title": "Di mana menemukannya",
       "text": [
-        "Buka menu akun → <strong>Pengaturan Anda</strong>."
+        "Buka menu akun → <strong>Pengaturan Anda</strong>.",
+        "Di iOS dan Android, pilih tim Anda sebelum membuka <strong>Admin</strong>. Jika opsi ini tidak terlihat, cari di <strong>Lainnya</strong>. Izin Anda di tim tersebut menentukan pengaturan yang dapat Anda ubah."
       ],
       "items": [
         "<strong>Profil</strong> — cara Anda tampil.",
@@ -24,6 +26,7 @@
       "title": "Ubah tampilan Nessie",
       "items": [
         "Buka <strong>Pengaturan Anda</strong> → <strong>Tampilan</strong> → <strong>Warna</strong> untuk memilih <strong>Tema</strong> akun Anda.",
+        "Tema <strong>Classic</strong> mengikuti pengaturan tampilan ponsel, dengan latar abu-abu gelap dalam mode gelap dan putih dalam mode terang.",
         "Di bawah <strong>Gaya</strong>, pilih <strong>Ukuran teks</strong> atau <strong>Gaya navigasi</strong>. <strong>Klasik</strong> mencantumkan percakapan agen di samping chat. <strong>Pohon</strong> mencantumkannya di bawah agen pada menu kiri dan membuka dokumen sebagai pohon.",
         "Jika didukung aplikasi, ubah <strong>Ikon aplikasi</strong> di bawah <strong>Gaya</strong>.",
         "Untuk mengganti bahasa Nessie, buka menu akun lalu pilih <strong>Bahasa</strong>."

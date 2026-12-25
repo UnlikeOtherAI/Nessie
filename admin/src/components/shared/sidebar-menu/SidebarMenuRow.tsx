@@ -1,14 +1,15 @@
 import { MenuRowContent } from '../../../lib/interface/catalogue.generated'
 import { bindMenuEntry, type EntryContent, type MenuControl } from '../interface/menu-entry'
 import { ScreenSlots } from '../interface/ScreenSlots'
-import type { PointerEvent, ReactNode } from 'react'
+import type { FocusEvent, MouseEvent, PointerEvent, ReactNode, TouchEvent } from 'react'
 import { Link } from 'react-router-dom'
 
 import { prewarmRowHandlers } from '../../../navigation/prewarm'
-import { Icon, type IconName } from '../../primitives/icons'
+import { preloadRouteScreenCode } from '../../../navigation/screen-code'
+import { Icon } from '../../primitives/icons'
 import { sidebarAriaCurrent } from '../row-a11y'
 import { rowHasDisclosure, rowHasStartDisclosure, type SidebarMenuListShape, useSidebarMenu } from './context'
-import { sidebarActionToControlItem, type SidebarMenuAction, type SidebarMenuRow } from './model'
+import { isNamedIcon, sidebarActionToControlItem, type SidebarMenuAction, type SidebarMenuRow } from './model'
 import { useContextAction } from '../../overlays/useContextAction'
 import { SidebarRowMenu, SidebarRowMenuTrigger } from './SidebarRowMenu'
 
@@ -20,10 +21,6 @@ type SidebarMenuRowShellProps = {
   row: SidebarMenuRow
   shape: SidebarMenuListShape
 }
-
-const isNamedIcon = (leading: SidebarMenuRow['leading']): leading is { icon: IconName } =>
-  typeof leading === 'object' && leading !== null && 'icon' in leading
-  && typeof (leading as { icon: unknown }).icon === 'string'
 
 const Leading = ({ leading, touch }: { leading: SidebarMenuRow['leading']; touch: boolean }) => (
   <span className="sidebar-menu-lead">
@@ -89,7 +86,7 @@ export const SidebarMenuRowShell = ({ childrenId, dragHandle, expanded, row, sha
   const labels = row.expansion && row.expansion.mode !== 'open' ? row.expansion.labels : undefined
 
   const entry: EntryContent = {
-    kind: 'row', depth: shape.level, title: row.label, hint: row.hint,
+    kind: 'row', depth: shape.level, title: row.label, hint: row.hint ?? row.plainHint,
     icon: isNamedIcon(row.leading) ? row.leading.icon : undefined,
     count: row.count?.text, countLabel: row.count?.label, unread: unread ? String(unreadCount) : undefined,
     unreadLabel: unread ? unreadLabel(unreadCount) : undefined,
@@ -177,7 +174,8 @@ export const SidebarMenuRowShell = ({ childrenId, dragHandle, expanded, row, sha
     }}</ScreenSlots>
   )
 
-  const prewarmHandlers = row.prewarm ? prewarmRowHandlers(prewarm, row.prewarm) : undefined
+  const prewarmHandlers = row.prewarm ? prewarmRowHandlers(prewarm, row.prewarm)
+    : row.to && !row.disabled ? prewarmRowHandlers(preloadRouteScreenCode, row.to) : undefined
   const gestures = contextAction.gestures ?? row.gestures
   const pressProps = {
     ...gestures,
@@ -188,7 +186,18 @@ export const SidebarMenuRowShell = ({ childrenId, dragHandle, expanded, row, sha
     'data-menu-part': 'link',
     'data-testid': row.testId,
     title: row.title,
-    ...prewarmHandlers,
+    onFocus: (event: FocusEvent<HTMLElement>) => {
+      gestures?.onFocus?.(event)
+      prewarmHandlers?.onFocus()
+    },
+    onMouseEnter: (event: MouseEvent<HTMLElement>) => {
+      gestures?.onMouseEnter?.(event)
+      if (row.to && !row.disabled) preloadRouteScreenCode(row.to)
+    },
+    onTouchStart: (event: TouchEvent<HTMLElement>) => {
+      gestures?.onTouchStart?.(event)
+      prewarmHandlers?.onTouchStart()
+    },
     onPointerDown: (event: PointerEvent<HTMLElement>) => {
       gestures?.onPointerDown?.(event)
       prewarmHandlers?.onPointerDown?.()

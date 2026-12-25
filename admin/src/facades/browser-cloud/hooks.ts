@@ -43,6 +43,14 @@ const CONNECTION_INVALIDATIONS = [
   accountKeys.all,
 ] as const
 
+/** Native credential entry finishes directly on the device. Refresh the same reads as a web save. */
+export const useRefreshCloudBrowserConnections = () => {
+  const cache = useQueryClient()
+  return () => {
+    for (const queryKey of CONNECTION_INVALIDATIONS) void cache.invalidateQueries({ queryKey })
+  }
+}
+
 export const useConnectCloudBrowser = () =>
   useApiMutation<{ id: string }, ConnectCloudBrowserInput>({
     invalidate: CONNECTION_INVALIDATIONS,

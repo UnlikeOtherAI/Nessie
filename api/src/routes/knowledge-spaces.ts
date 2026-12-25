@@ -4,6 +4,7 @@ import { type KnowledgeSpaceRecord } from '@nessie/knowledge';
 import { CreateKnowledgeSpaceBodySchema, KnowledgeListQuerySchema, UpdateKnowledgeSpaceBodySchema } from '../contracts/knowledge-base.js';
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js';
 import { emitAuditEvent } from '../services/audit.js';
+import { publishDirectoryChange } from '../realtime/publish-invalidation.js';
 import { attachSpaceEnvelope, canManageKnowledgeSpaceAccess, createKnowledgeAccess, requireKnowledgePolicy, requireProjectId, requestIds, toKnowledgePaginationMeta, type KnowledgeRouteDeps } from './knowledge-base-access.js';
 import { sendKnowledgeMutationError } from './knowledge-base-errors.js';
 import { createKnowledgeSpace, KnowledgeSpaceProjectError } from '../services/knowledge-space-creation.js'
@@ -78,6 +79,7 @@ export const registerKnowledgeSpaceRoutes = (
         statusCode: 400,
       })
     }
+    publishDirectoryChange(deps.realtimeHub, actorContext, { kind: 'knowledge-space', id: space.id })
     return reply.code(201).send(
       createApiResponse(attachSpaceEnvelope(space, decision, viewer, actorContext)),
     )
@@ -148,6 +150,7 @@ export const registerKnowledgeSpaceRoutes = (
       outcome: 'success',
       ...requestIds(request),
     })
+    publishDirectoryChange(deps.realtimeHub, actorContext, { kind: 'knowledge-space', id: space.id })
     return createApiResponse(attachSpaceEnvelope(space, decision, viewer, actorContext))
   })
 

@@ -8,6 +8,14 @@ export type LazyDoorway<Props> = LazyExoticComponent<ComponentType<Props>> & {
   preload: () => void
 }
 
+/** Routes and smaller surfaces share one download and one synchronous warm render. */
+export const lazyModule = <Props,>(
+  load: () => Promise<{ default: ComponentType<Props> }>,
+): LazyDoorway<Props> => {
+  const code = earlyLoad(load)
+  return Object.assign(lazy(code.load), { preload: code.preload })
+}
+
 /**
  * A surface a person opens (a dialog, drawer, sheet, tab panel or card) whose
  * code stays out of the first download. Render it inside `Suspense`, only
@@ -21,10 +29,8 @@ export type LazyDoorway<Props> = LazyExoticComponent<ComponentType<Props>> & {
  * Once the code has arrived the doorway renders on its first pass, with no
  * fallback: `earlyLoad` says why plain `React.lazy` would not.
  */
-export const lazyDoorway = <Props,>(load: () => Promise<ComponentType<Props>>): LazyDoorway<Props> => {
-  const code = earlyLoad(() => load().then((component) => ({ default: component })))
-  return Object.assign(lazy(code.load), { preload: code.preload })
-}
+export const lazyDoorway = <Props,>(load: () => Promise<ComponentType<Props>>): LazyDoorway<Props> =>
+  lazyModule(() => load().then((component) => ({ default: component })))
 
 type IdleWindow = Window & { requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number }
 

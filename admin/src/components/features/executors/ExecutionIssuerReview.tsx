@@ -4,6 +4,11 @@ import type { T3ExecutionIssuerReview } from '@nessie/schemas/t3-session/executi
 import { Dialog } from '../../shared/Dialog'
 import { FormActions, FormError } from '../../shared/FormActions'
 
+export const executionReviewStatus = (review: T3ExecutionIssuerReview, now: number) =>
+  review.status === 'revoked' ? 'revoked'
+    : Date.parse(review.expiresAt) <= now || (review.status !== 'active' && review.challenge.expiresAtMs <= now)
+      ? 'expired' : review.status
+
 /** Canonical status drives presentation only; the server checks both proofs.
  * The private boundary includes the portal footer as well as the review body.
  */
@@ -17,9 +22,7 @@ export const ExecutionIssuerReview = ({ review, computer, team, now, pending, er
   const { t, i18n } = useTranslation('executors')
   const { t: common } = useTranslation('common')
   const cancel = useRef<HTMLButtonElement>(null)
-  const status = review.status === 'revoked' ? 'revoked'
-    : Date.parse(review.expiresAt) <= now || (review.status !== 'active' && review.challenge.expiresAtMs <= now)
-      ? 'expired' : review.status
+  const status = executionReviewStatus(review, now)
   const expiry = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })
     .format(new Date(review.expiresAt))
   return <Dialog open title={t(revoking ? 'executionIssuer.revokeTitle' : 'executionIssuer.title')}

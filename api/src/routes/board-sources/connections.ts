@@ -19,6 +19,7 @@ import {
   BoardSourceConnectionRecordSchema,
   BoardSourceProviderSchema,
   ConnectApiKeyBodySchema,
+  NativeCommsReturnSchema,
   parseUserId,
 } from '@nessie/schemas'
 import {
@@ -26,11 +27,14 @@ import {
   loadBoardSourceConnectionContext,
 } from '@nessie/team-admin'
 
+import { sendNativeConsentReturn } from '../comms/native-consent-return.js'
 import { acknowledge, createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import type { RouteDeps } from '../types.js'
-import { callbackPage as renderCallbackPage } from './callback-page.js'
+import { appReturnUrl, callbackPage as renderCallbackPage } from './callback-page.js'
 import { persistBoardSourceConnection } from './connection-persist.js'
-import { consumeOAuthState, createOAuthState, createPkcePair, hashToken } from './oauth-state.js'
+import {
+  consumeOAuthState, createOAuthState, createPkcePair, hashToken, type BoardSourceOAuthStatePayload,
+} from './oauth-state.js'
 
 const BOARD_RETURN_PATH =
   /^\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]*(?:\?tab=[a-z-]+(?:&connect=(?:trello|github|linear|jira))?)?$/
@@ -79,8 +83,10 @@ export const registerBoardSourceConnectionRoutes = (
       return reply
     }
     const body = (request.body ?? {}) as {
-      reauthorizeConnectionId?: string; externalBrowser?: boolean; returnPath?: string
+      reauthorizeConnectionId?: string; externalBrowser?: boolean; returnPath?: string; nativeReturn?: unknown
     }
+    const nativeReturn = NativeCommsReturnSchema.optional().safeParse(body.nativeReturn)
+    if (!nativeReturn.success) return sendApiError(reply, 400, 'VALIDATION_ERROR', 'Invalid app return.')
 
     let adapter
     try {
@@ -136,7 +142,8 @@ export const registerBoardSourceConnectionRoutes = (
       mode: config.mode, teamHostBaseDomain: deps.teamHostBaseDomain })) {
       return sendApiError(reply, 403, 'ORIGIN_FORBIDDEN', 'Sign-in origin is not permitted.')
     }
-    const external = body.externalBrowser === true
+    // An installed app signs in through the system browser, whatever else it says.
+    const external = body.externalBrowser === true || nativeReturn.data !== undefined
     const externalTeam = actorContext.actionContext.uoaIdentity?.teamId
     const teamAddress = external && externalTeam
       ? await resolveTeamAppUrl({ prisma, teamHostBaseDomain: deps.teamHostBaseDomain }, externalTeam) : null
@@ -164,7 +171,8 @@ export const registerBoardSourceConnectionRoutes = (
         authorizerOrigin: AuthorizedActionContextSchema.parse(captureHumanAuthorityReference(actorContext)),
         codeVerifier: pkce.verifier,
         returnPath,
-        ...(typeof body.externalBrowser === 'boolean' ? { redirectFlow: true } : {}),
+        ...(typeof body.externalBrowser === 'boolean' || nativeReturn.data ? { redirectFlow: true } : {}),
+        ...(nativeReturn.data ? { nativeReturn: nativeReturn.data } : {}),
         ...(openerOrigin ? { openerOrigin } : {}),
         ...(body.reauthorizeConnectionId
           ? { targetConnectionId: body.reauthorizeConnectionId }
@@ -192,9 +200,10 @@ export const registerBoardSourceConnectionRoutes = (
       const row = await prisma.boardSourceOAuthState.findFirst({ where: {
         token: query.state, provider: 'trello', expiresAt: { gt: new Date() },
       }, select: { payload: true } })
-      const payload = row?.payload as { openerOrigin?: string; returnPath?: string; redirectFlow?: boolean } | null
+      const payload = row?.payload as BoardSourceOAuthStatePayload | undefined
       if (payload?.openerOrigin) return reply.type('text/html').send(
-        renderCallbackPage(false, '', payload.openerOrigin, true, payload.returnPath, payload.redirectFlow))
+        renderCallbackPage(false, '', payload.openerOrigin, true, payload.returnPath, payload.redirectFlow,
+          payload.nativeReturn ? appReturnUrl(payload.nativeReturn) : null))
     }
     if (!query.state || (!query.error && (!query.code || provider === 'trello'))) {
       return reply.type('text/html').send(callbackPage(false, 'The provider sent no code.'))
@@ -205,12 +214,20 @@ export const registerBoardSourceConnectionRoutes = (
         .type('text/html')
         .send(callbackPage(false, 'That sign-in link has already been used.'))
     }
-    const finishPage = (ok: boolean, detail: string) =>
-      renderCallbackPage(ok, detail, claimed.payload.openerOrigin ?? resolveAdminOrigin(config),
-        false, claimed.payload.returnPath, claimed.payload.redirectFlow)
-    if (query.error) {
-      return reply.type('text/html').send(finishPage(false, 'Authorization was declined.'))
+    const webOrigin = claimed.payload.openerOrigin ?? resolveAdminOrigin(config)
+    // An app gets a code it can word itself; the web page says the sentence.
+    const finish = (outcome: { connectionId: string } | { error: string; detail: string }): FastifyReply => {
+      const ok = 'connectionId' in outcome
+      const app = claimed.payload.nativeReturn
+      if (app) {
+        return sendNativeConsentReturn(reply, app,
+          ok ? { connected: claimed.provider } : { error: outcome.error, provider: claimed.provider },
+          `${webOrigin ?? ''}${claimed.payload.returnPath ?? ''}`, request.headers['accept-language'])
+      }
+      return reply.type('text/html').send(renderCallbackPage(ok, ok ? outcome.connectionId : outcome.detail,
+        webOrigin, false, claimed.payload.returnPath, claimed.payload.redirectFlow))
     }
+    if (query.error) return finish({ error: 'access_denied', detail: 'Authorization was declined.' })
 
     try {
       const adapter = resolveBoardSourceAdapter(claimed.provider)
@@ -231,9 +248,9 @@ export const registerBoardSourceConnectionRoutes = (
         claimed.payload.expectedAccountId &&
         claimed.payload.expectedAccountId !== result.externalAccountId
       ) {
-        return reply
-          .type('text/html')
-          .send(finishPage(false, 'That is a different account than the one being reconnected.'))
+        return finish({
+          error: 'account_mismatch', detail: 'That is a different account than the one being reconnected.',
+        })
       }
 
       const connection = await persistBoardSourceConnection(prisma, {
@@ -249,11 +266,9 @@ export const registerBoardSourceConnectionRoutes = (
         encryptionSecret: encryptionKeyRing,
       })
 
-      return reply.type('text/html').send(finishPage(true, connection.id))
+      return finish({ connectionId: connection.id })
     } catch {
-      return reply
-        .type('text/html')
-        .send(finishPage(false, 'The provider refused the sign-in.'))
+      return finish({ error: 'connect_failed', detail: 'The provider refused the sign-in.' })
     }
   })
 

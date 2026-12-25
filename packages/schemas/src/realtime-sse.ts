@@ -88,7 +88,7 @@ export type SseEventMap = {
   // the thought log's gates. `messageId` names the chat message it was, and is
   // absent for a thought steer.
   'stream.thinking.message': { runId: RunId; chunkId: string; messageId?: string | null }
-  'stream.delta': { runId: RunId; content: string }
+  'stream.delta': { runId: RunId; content: string; replyStartedAt?: string }
   // `messageId` is absent when the run answered with a reaction: the
   // terminator still fires (clearing the bubble) but there is no message.
   'stream.done': {
@@ -198,6 +198,7 @@ export const StreamStartEventSchema = z.object({
 })
 export type StreamStartEvent = z.infer<typeof StreamStartEventSchema>
 export const StreamDeltaEventSchema = z.object({
+  replyStartedAt: z.string().datetime().optional(),
   runId: RunIdSchema,
   content: z.string(),
 })
@@ -263,6 +264,7 @@ export const MessageReactionRecordSchema = z.object({
 export type MessageReactionRecord = z.infer<typeof MessageReactionRecordSchema>
 
 export const MessageReactionEventSchema = z.object({
+  threadId: ThreadIdSchema.optional(),
   messageId: NonEmptyStringSchema,
   agentId: AgentIdSchema.optional(),
   userId: z.string().uuid().optional(),

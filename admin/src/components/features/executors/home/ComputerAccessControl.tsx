@@ -43,32 +43,18 @@ const audienceOf = (computer: ComputerSummary, sharing: ExecutorSharingView) => 
  * computer's People tab). Every change goes through the existing sharing
  * write. Readers the sharing read refuses see how it was shared with them.
  */
-export const ComputerAccessControl = ({ computer, teamId, teamName }: ComputerAccessControlProps) => {
+export const useComputerAudience = ({ computer, teamId, teamName }: ComputerAccessControlProps) => {
   const { t } = useTranslation('computersHome')
   const words = useComputerWords()
   const navigate = useOpenRoute()
-  const menu = useContextMenu()
-  const button = useRef<HTMLButtonElement | null>(null)
   const sharing = useExecutorSharing(computer.id, teamId)
   const update = useUpdateExecutorSharing()
   const change = useExecutorSharingChangeState(computer.id, teamId)
   if (!teamId || (sharing.error instanceof ApiClientError && sharing.error.status === 403)) {
-    return <span className="whitespace-normal text-sm text-[color:var(--tx2)]">{words.access(computer.access, teamName)}</span>
+    return { kind: 'read' as const, sharing, t, summary: words.access(computer.access, teamName) }
   }
-  if (sharing.isPending) {
-    return <div aria-label={t('sharing.loading')} role="status"><SkeletonBlock className="h-8 w-32 rounded-md" /></div>
-  }
-  // The control sits in a row that opens the computer; nothing pressed here
-  // reaches the row, the menu included (React bubbles through its portal).
-  const stop = (event: { stopPropagation: () => void }) => event.stopPropagation()
-  if (sharing.isError || !sharing.data) {
-    return <div className="grid gap-1" onClick={stop}>
-      <p className="text-xs text-[color:var(--danger)]" role="alert">{t('sharing.loadFailed')}</p>
-      <button className="admin-button admin-button-secondary" onClick={() => void sharing.refetch()} type="button">
-        {t('sharing.retry')}
-      </button>
-    </div>
-  }
+  if (sharing.isPending) return { kind: 'pending' as const, t, sharing }
+  if (sharing.isError || !sharing.data) return { kind: 'error' as const, t, sharing }
   const data = sharing.data
   const audience = audienceOf(computer, data)
   const people = t('sharing.people', { count: audience.people })
@@ -92,15 +78,46 @@ export const ComputerAccessControl = ({ computer, teamId, teamName }: ComputerAc
     }
     for (const project of data.projects) await write({ kind: 'project', enabled: false, projectId: project.projectId })
   }
-  const items: ContextMenuItem[] = [
+  const actions = [
     ...(computer.access.kind === 'yours' ? [{
-      checked: onlyOwner, id: 'just-me', kind: 'radio' as const, label: t('sharing.justMe'),
+      checked: onlyOwner, id: 'just-me', label: t('sharing.justMe'),
       onSelect: () => { if (!onlyOwner) void justMe().catch(() => undefined) },
     }] : []),
-    { checked: data.everyone, id: 'everyone', kind: 'radio', label: everyone,
+    { checked: data.everyone, id: 'everyone', label: everyone,
       onSelect: () => { if (!data.everyone) void write({ kind: 'team', enabled: true }).catch(() => undefined) } },
+  ]
+  const manage = { id: 'manage', label: t('sharing.manage'), onSelect: () => void navigate(computerPeoplePath(computer.id)) }
+  return { kind: 'edit' as const, t, sharing, change, summary, actions, manage }
+}
+
+export const ComputerAccessControl = (props: ComputerAccessControlProps) => {
+  const { computer } = props
+  const model = useComputerAudience(props)
+  const { t, sharing } = model
+  const menu = useContextMenu()
+  const button = useRef<HTMLButtonElement | null>(null)
+  if (model.kind === 'read') {
+    return <span className="whitespace-normal text-sm text-[color:var(--tx2)]">{model.summary}</span>
+  }
+  if (model.kind === 'pending') {
+    return <div aria-label={t('sharing.loading')} role="status"><SkeletonBlock className="h-8 w-32 rounded-md" /></div>
+  }
+  // The control sits in a row that opens the computer; nothing pressed here
+  // reaches the row, the menu included (React bubbles through its portal).
+  const stop = (event: { stopPropagation: () => void }) => event.stopPropagation()
+  if (model.kind === 'error') {
+    return <div className="grid gap-1" onClick={stop}>
+      <p className="text-xs text-[color:var(--danger)]" role="alert">{t('sharing.loadFailed')}</p>
+      <button className="admin-button admin-button-secondary" onClick={() => void sharing.refetch()} type="button">
+        {t('sharing.retry')}
+      </button>
+    </div>
+  }
+  const { actions, change, manage, summary } = model
+  const items: ContextMenuItem[] = [
+    ...actions.map(item => ({ ...item, kind: 'radio' as const })),
     { kind: 'separator' },
-    { id: 'manage', kind: 'item', label: t('sharing.manage'), onSelect: () => void navigate(computerPeoplePath(computer.id)) },
+    { ...manage, kind: 'item' },
   ]
   return <div className="grid min-w-0 gap-1" onClick={stop}>
     <button

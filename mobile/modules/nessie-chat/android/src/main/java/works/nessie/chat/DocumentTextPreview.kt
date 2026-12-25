@@ -1,9 +1,8 @@
 package works.nessie.chat
 
-import android.graphics.BitmapFactory
-import android.util.Base64
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.*
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.Modifier
 import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -13,23 +12,24 @@ import works.nessie.ui.*
 @Composable
 internal fun DocumentTextPreview(
     session: PageSession, name: String, path: String, cache: File, kind: PreviewKind, close: () -> Unit,
+    onDisplayed: (() -> Unit)? = null, onFailure: (() -> Unit)? = null,
 ) {
     val copy = session.copy
     var retry by remember { mutableIntStateOf(0) }
-    var text by remember(retry) { mutableStateOf<String?>(null) }
+    var text by remember(retry) { mutableStateOf<TextStart?>(null) }
     var office by remember(retry) { mutableStateOf<OfficePreview?>(null) }
     var failed by remember(retry) { mutableStateOf(false) }
     LaunchedEffect(retry) {
         try {
             if (kind == PreviewKind.Text) {
-                text = session.previewAttachment(path, cache, 200_000L) {
-                    withContext(Dispatchers.IO) { it.readBytes().decodeToString(throwOnInvalidSequence = true) }
+                text = session.previewAttachment(path, cache, previewByteLimit) {
+                    withContext(Dispatchers.IO) { textStart(it) }
                 }
             } else {
                 office = session.previewAttachment(path, cache, 16_000_000L) { file ->
                     withContext(Dispatchers.IO) {
                         val pictures = OfficePictures()
-                        officePreview(file, kind, pictures::decode)
+                        officePreview(file, kind, pictures::admit)
                     }
                 }
             }
@@ -40,39 +40,56 @@ internal fun DocumentTextPreview(
         }
     }
     val document = office
-    NessieSheet(name, true, close, subtitle = copy("Text preview").takeIf { kind == PreviewKind.Text },
-        size = NessieSheetSize.Large) {
+    val read = text
+    val displayed by rememberUpdatedState(onDisplayed)
+    val reportFailure by rememberUpdatedState(onFailure)
+    LaunchedEffect(document, text, failed) {
+        if (failed) reportFailure?.invoke()
+        else if (text != null || document != null) {
+            withFrameNanos { }
+            if (session.active()) displayed?.invoke()
+        }
+    }
+    // A document lists its blocks itself, row by row as they are scrolled to, so its sheet does not scroll.
+    val isText = kind == PreviewKind.Text
+    NessieSheet(
+        name, true, close, subtitle = copy("Text preview").takeIf { isText },
+        size = NessieSheetSize.Large, scrolls = isText,
+    ) {
         when {
             failed -> NessieErrorState(copy("Could not read the selected file."), onRetry = { retry++ })
-            document != null -> {
-                NessieHTMLPreview(document.html, height = 420.dp,
-                    viewportWidth = if (kind == PreviewKind.Slides) 832 else 620)
-                val tones = listOf(NessieTone.Info, NessieTone.Success, NessieTone.Warning, NessieTone.Accent)
-                for (chart in document.charts) {
-                    val title = chart.title.ifBlank { name }
-                    NessieText(title, role = NessieTextRole.Label)
-                    NessieTrendChart(title, chart.series.mapIndexed { i, label ->
-                        NessieTrendSeries(label, tones[i % tones.size])
-                    }, chart.points)
+            document != null -> OfficePreviewView(document, session, name, Modifier.weight(1f).fillMaxWidth())
+            read == null -> NessieSpinner(label = copy("Loading…"))
+            else -> {
+                NessieText(read.text, selectable = true)
+                if (read.cut) {
+                    NessieText(copy("Preview shortened. Download the file to read it in full."),
+                        role = NessieTextRole.Footnote)
                 }
             }
-            text == null -> NessieSpinner(label = copy("Loading…"))
-            else -> NessieText(text.orEmpty(), selectable = true)
         }
     }
 }
 
-/** Restrict decoded size across the entire document, independently of ZIP size. */
-private class OfficePictures {
-    private var remaining = 8_000_000L
+private const val TEXT_START = 512 * 1024
 
-    fun decode(bytes: ByteArray): String? {
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
-        val pixels = bounds.outWidth.toLong() * bounds.outHeight
-        if (pixels > remaining || bounds.outMimeType !in setOf("image/png", "image/jpeg")) return null
-        remaining -= pixels
-        return "data:" + bounds.outMimeType + ";base64," + Base64.encodeToString(bytes, Base64.NO_WRAP)
+/** As much of a file as a preview shows, and whether there is more of it. */
+internal class TextStart(val text: String, val cut: Boolean)
+
+/** Reads the start of a text file. A character that the limit would divide is left out. */
+internal fun textStart(file: File, limit: Int = TEXT_START): TextStart {
+    if (file.length() <= limit) return TextStart(file.readBytes().decodeToString(), false)
+    val bytes = ByteArray(limit + 1)
+    var filled = 0
+    file.inputStream().use { source ->
+        while (filled < bytes.size) {
+            val count = source.read(bytes, filled, bytes.size - filled)
+            if (count < 0) break
+            filled += count
+        }
     }
+    var end = minOf(limit, filled)
+    // UTF-8 marks every byte after a character's first with the bits 10.
+    while (end > 0 && end < filled && bytes[end].toInt() and 0xC0 == 0x80) end--
+    return TextStart(bytes.decodeToString(0, end), true)
 }

@@ -93,8 +93,14 @@
       "Zgjidhni <strong>Krijo detyrën</strong>. Biletat shfaqen në kolonën e parë të tabelës."
     ],
     "after": [
-      "Në iPhone ose iPad, ngjitni një pamje ekrani në përshkrim ose zgjidhni një fotografi nga biblioteka.",
       "Nëse mbyllni dialogun para se të krijoni biletën, drafti juaj ruhet për herën tjetër."
+    ]
+  },
+  "ticketNumbers": {
+    "title": "Numrat e biletave",
+    "text": [
+      "Çdo biletë ka një numër në projektin e vet, të shfaqur pas shkurtesës së projektit: <strong>ERP-42</strong> është bileta 42 në projektin ERP. Çdo kërkim biletash e gjen me çelësin e plotë, vetëm me numrin ose me një pjesë të titullit.",
+      "Shkurtesën e zgjedh Nessie. Për ta ndryshuar, hapni <strong>Cilësimet</strong> e projektit → <strong>Të përgjithshme</strong> → <strong>Shkurtesa</strong>. Ka nga 2 deri në 10 shkronja ose shifra dhe dy projekte të një ekipi nuk mund të kenë të njëjtën. Ndryshojnë çelësat që shihni; numrat e biletave dhe lidhjet mbeten të njëjta."
     ]
   },
   "assign": {
@@ -118,7 +124,7 @@
     ],
     "items": [
       "<strong>Komentet</strong>: shkruani në kutinë në fund dhe zgjidhni <strong>Posto</strong>. <strong>Bashkëngjit</strong> shton një skedar, ose si dokument ose si bashkëngjitje. Komentet tuaja mund të redaktohen ose fshihen nga menuja e tyre.",
-      "<strong>Bashkëngjitjet</strong>: <strong>Ngarko skedarin</strong>, ose lëshoni skedarë mbi listë. Heqja e një skedari e shënon si të hequr, me emrin tuaj dhe një arsye opsionale; ai mund të shkarkohet akoma.",
+      "<strong>Bashkëngjitjet</strong>: <strong>Ngarko skedarin</strong>, ose lëshoni skedarë mbi listë. Heqja e një skedari e shënon si të hequr, me emrin tuaj dhe një arsye opsionale; ai mund të shkarkohet akoma. Zgjidhni një skedar për ta parë; zëri dhe videoja luhen aty.",
       "<strong>Dokumentet</strong>: lidhni një dokument ose dosje nga Dokumentet e projektit, ngarkoni një skedar, ose nisni një <strong>Shënim të ri</strong> ose një <strong>Spreadsheet të ri</strong> që i përket biletës. Zgjidhni një dokument të lidhur për ta hapur te Dokumentet, ku një skedar mund të shkarkohet. Çdo dokument i lidhur e radhit më pas biletën te <strong>Bileta të lidhura</strong>.",
       "<strong>Etiketat</strong>: zgjidhni ato ekzistuese, ose shkruani një emër të ri dhe krijojeni. <strong>Menaxho etiketat…</strong> hap cilësimet e etiketave të tabelës.",
       "<strong>Aktiviteti</strong>: skeda e tretë e kërkesës rendit çfarë ka ndryshuar dhe kush e ndryshoi, nga më e reja, për sa kohë ekziston kërkesa. Nëse një ndryshim emërton diçka që nuk mund ta hapni më, lista ndalon aty dhe e thotë këtë."
@@ -177,6 +183,20 @@
       "Për ta vendosur një biletë në një epikë, zgjidhni <strong>Epikën</strong> te biletë, ose tërhiqni kartelën e saj mbi kartelën e epikës.",
       "Një epikë shfaq <strong>Biletat në këtë epikë</strong> dhe sa prej tyre janë të kryera. <strong>Shto biletë</strong> krijon një të re brenda saj; <strong>Shto ekzistuese…</strong> sjell brenda një biletë që është tashmë në tabelë.",
       "Një epikë nuk mund të jetë brenda një epike tjetër."
+    ]
+  },
+  "dependencies": {
+    "title": "Varësitë",
+    "text": [
+      "Një varësi tregon se një biletë pret një tjetër. Një biletë mund të varet nga disa të tjera dhe disa mund të varen prej saj, edhe mes projekteve të ekipit tuaj."
+    ],
+    "steps": [
+      "Hapni biletën dhe gjeni <strong>Varet nga</strong>.",
+      "Zgjidhni <strong>Shto varësi</strong>, kërkoni sipas titullit ose numrit dhe zgjidhni një biletë. Përsëriteni për secilën.",
+      "Për të hequr një varësi, zgjidhni <strong>Hiq</strong> pranë saj (një kryq në telefon)."
+    ],
+    "after": [
+      "<strong>Presin këtë biletë</strong> rendit biletat që varen nga kjo, dhe një kartë në tabelë tregon sa bileta të papërfunduara pret. Nessie refuzon një varësi që do të krijonte një rreth dhe tregon pse. Një varësi informon njerëzit dhe agjentët; nuk e pengon askënd të zhvendosë një biletë."
     ]
   },
   "labels": {

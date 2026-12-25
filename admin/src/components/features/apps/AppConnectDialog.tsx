@@ -1,6 +1,6 @@
 import { DEV_T3_CATALOG_ID, SHOPIFY_ADMIN_CATALOG_ID } from '@nessie/schemas'
 import { AppAudienceField, audienceDraft, audienceReady } from './AppAudienceField'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { AppConnectionSummaryRecord, AppSummaryRecord } from '@nessie/schemas'
 
 import { useAppConnectFlow } from '../../../facades/apps/connect-hooks'
@@ -49,7 +49,7 @@ type AppConnectDialogProps = {
   reconnectConnection?: AppConnectionSummaryRecord | null
 }
 
-export const AppConnectDialog = ({
+export const useAppConnectReview = ({
   app,
   initialScope = 'user',
   personalOnly: personalRequired = false,
@@ -93,7 +93,8 @@ export const AppConnectDialog = ({
   // fields build (`fieldsBeforeConnect`); a key-based app asks in the key dialog.
   const signInFields = app.authMethod === 'oauth2' || app.fieldsBeforeConnect ? app.connectionFields ?? [] : []
   // Compute the suggestion separately. Polling must never replace an edit, even a deliberate clear.
-  const fieldValues = t3 && host !== undefined ? { ...typed, instanceHost: host } : typed
+  const fieldValues = useMemo(() => t3 && host !== undefined
+    ? { ...typed, instanceHost: host } : typed, [t3, host, typed])
   const [accountLabel, setAccountLabel] = useState('')
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   useEffect(() => {
@@ -137,6 +138,55 @@ export const AppConnectDialog = ({
           ? appText('connect.noSignIn')
           : expectationFromCatalogue
 
+  const begin = () => {
+    if (!audienceReady(audience)) return
+    const checked = checkConnectionFields(signInFields, fieldValues, app.displayName)
+    setFieldErrors(checked.errors)
+    if (Object.keys(checked.errors).length) return
+    connect.connect({
+      scopeType: scopeChoice,
+      ...(scopeChoice === 'custom' ? {
+        scopeId: customId.current ??= crypto.randomUUID(), customAudience: audience.recipients,
+      }
+        : audience.scopeId ? { scopeId: audience.scopeId } : {}),
+      ...(accountLabel.trim() ? { accountLabel: accountLabel.trim() } : {}),
+      ...(signInFields.length ? { connectionFields: checked.values } : {}),
+    })
+  }
+  const chooseComputer = (id: string) => {
+    selectComputer(id)
+    setFieldValues(current => Object.fromEntries(
+      Object.entries(current).filter(([key]) => key !== 'instanceHost')))
+    setFieldErrors({})
+  }
+  const editField = (key: string, value: string) => {
+    setFieldValues(current => ({
+      ...current, [key]: t3 && key === 'instanceHost' ? t3HostInput(value) : value,
+    }))
+    setFieldErrors((current) => Object.fromEntries(
+      Object.entries(current).filter(([name]) => name !== key)))
+  }
+
+  const canShare = (!reconnectConnection || reconnectConnection.canDisconnect)
+    && canShareAppConnectionKey(app.authMethod, effectiveSecretScope)
+  const cancelSignIn = () => {
+    if (reconnectConnection) return handleClose()
+    customId.current = null
+    connect.dismiss()
+  }
+  return { t3, computers, host, typed, personalOnly, connect, confirmRef, secretConnectionId, setSecretConnectionId,
+    audience, setAudience, scopeChoice, signInFields, fieldValues, accountLabel, setAccountLabel, fieldErrors,
+    handleClose, phase, publisher, expectationFromCatalogue, authExpectation, begin, chooseComputer,
+    editField, canShare, cancelSignIn }
+}
+
+export const AppConnectDialog = (props: AppConnectDialogProps) => {
+  const { app, open, reconnectConnection } = props
+  const { t3, computers, host, typed, personalOnly, connect, confirmRef, secretConnectionId, setSecretConnectionId,
+    audience, setAudience, scopeChoice, signInFields, fieldValues, accountLabel, setAccountLabel, fieldErrors,
+    handleClose, phase, publisher, expectationFromCatalogue, authExpectation, begin, chooseComputer,
+    editField, canShare, cancelSignIn,
+  } = useAppConnectReview(props)
   return (
     <>
       <Dialog
@@ -156,19 +206,7 @@ export const AppConnectDialog = ({
               className="admin-button admin-button-primary"
               data-testid="app-connect-confirm"
               disabled={!audienceReady(audience)}
-              onClick={() => {
-                if (!audienceReady(audience)) return
-                const checked = checkConnectionFields(signInFields, fieldValues, app.displayName)
-                setFieldErrors(checked.errors)
-                if (Object.keys(checked.errors).length) return
-                connect.connect({
-                  scopeType: scopeChoice,
-                  ...(scopeChoice === 'custom' ? { scopeId: customId.current ??= crypto.randomUUID(), customAudience: audience.recipients }
-                    : audience.scopeId ? { scopeId: audience.scopeId } : {}),
-                  ...(accountLabel.trim() ? { accountLabel: accountLabel.trim() } : {}),
-                  ...(signInFields.length ? { connectionFields: checked.values } : {}),
-                })
-              }}
+              onClick={begin}
               ref={confirmRef}
               type="button"
             >
@@ -194,23 +232,13 @@ export const AppConnectDialog = ({
               <div className="grid gap-4" data-testid="app-connect-fields">
                 {t3 && <T3ComputerPicker computers={computers}
                   selectedId={computers.find(row => row.t3ConnectHost === host)?.id}
-                  onSelect={id => {
-                    selectComputer(id)
-                    setFieldValues(current => Object.fromEntries(Object.entries(current).filter(([key]) => key !== 'instanceHost')))
-                    setFieldErrors({})
-                  }} />}
+                  onSelect={chooseComputer} />}
                 <ConnectionFieldInputs
                   help={t3 ? { instanceHost: appText('fields.t3Host') } : undefined}
                   appName={app.displayName}
                   errors={t3 && host && typed.instanceHost === undefined ? {} : fieldErrors}
                   fields={signInFields}
-                  onChange={(key, value) => {
-                    setFieldValues(current => ({
-                      ...current, [key]: t3 && key === 'instanceHost' ? t3HostInput(value) : value,
-                    }))
-                    setFieldErrors((current) => Object.fromEntries(
-                      Object.entries(current).filter(([name]) => name !== key)))
-                  }}
+                  onChange={editField}
                   values={fieldValues}
                 />
               </div>
@@ -276,10 +304,7 @@ export const AppConnectDialog = ({
             <ConnectProgress
               appName={app.displayName}
               onAddSecret={setSecretConnectionId}
-              onDismiss={reconnectConnection ? handleClose : () => {
-                customId.current = null
-                connect.dismiss()
-              }}
+              onDismiss={cancelSignIn}
               onFollowAuthorization={connect.followAuthorizationLink}
               onReopenAuthorization={connect.reopenAuthorization}
               onRetry={connect.retry}
@@ -301,8 +326,7 @@ export const AppConnectDialog = ({
       </Dialog>
       <AppSecretDialog
         app={app}
-        canShare={(!reconnectConnection || reconnectConnection.canDisconnect)
-          && canShareAppConnectionKey(app.authMethod, effectiveSecretScope)}
+        canShare={canShare}
         connectionId={secretConnectionId}
         // The address the connection was made with is asked again beside the key, already filled.
         initialFieldValues={app.fieldsBeforeConnect ? fieldValues : undefined}

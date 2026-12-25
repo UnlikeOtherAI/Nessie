@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Your assistant answers you in channels",
+  "changes": [
+    "When you ask your own assistant in a channel you added it to, it answers. In company workspaces it stayed silent and nobody was told why."
+  ]
+}

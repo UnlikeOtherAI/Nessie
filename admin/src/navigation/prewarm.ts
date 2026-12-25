@@ -45,7 +45,7 @@ import {
 import { threadMessagesInfiniteQueryOptions } from '../facades/threads/queries'
 import { readTeamContentContext } from '../lib/team-content-context'
 import { useTeamContentContext } from '../providers/useTeamContentContext'
-import { preloadConversationScreenCode } from './screen-code'
+import { preloadConversationScreenCode, preloadRouteScreenCode } from './screen-code'
 import { matchSurface, normalizeNavigationPathname } from './surfaces'
 
 /**
@@ -233,6 +233,7 @@ export const matchPrewarm = (
  * TTL to honour: a download that has started, or finished, is not started again.
  */
 export const prewarmScreenCode = (to: string): void => {
+  preloadRouteScreenCode(to)
   if (matchSurface(to)?.surface.section === 'channels') preloadConversationScreenCode()
 }
 

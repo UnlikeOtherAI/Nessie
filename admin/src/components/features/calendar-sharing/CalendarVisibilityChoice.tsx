@@ -16,7 +16,7 @@ export type CalendarVisibilityLabels = {
 }
 
 /** From the most shown to the least. */
-const CHOICES: readonly CalendarVisibility[] = ['guests', 'everything', 'busy', 'nothing']
+export const CHOICES: readonly CalendarVisibility[] = ['guests', 'everything', 'busy', 'nothing']
 
 /**
  * What the people in the person's team see of their connected calendar: the

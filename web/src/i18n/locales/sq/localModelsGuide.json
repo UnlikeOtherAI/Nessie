@@ -211,7 +211,9 @@
     "text": [
       "Në aplikacionin vendas Nessie, hapni <strong>Administrimi</strong> › <strong>Modelet AI</strong> › <strong>Zëri dhe audio</strong>. Nëse <strong>Diktimi lokal në anglisht</strong> është i disponueshëm në pajisjen tuaj, shkarkoni modelin dhe lejoni qasjen në mikrofon kur regjistroni për herë të parë. Përdorni mikrofonin në një bisedë për të diktuar dhe rishikoni tekstin para dërgimit.",
       "Në versionet Mac dhe Windows me <strong>Nessie Dictation</strong> në menynë e avatarit, zgjidheni për të hapur dritaren e diktimit. Në Mac mund të shikoni edhe te <strong>Nessie</strong> › <strong>Mjetet</strong> për <strong>Diktimi</strong>. Përdorni një aplikacion vendas për të konfiguruar diktimin lokal nga shfletuesi.",
-      "Njohja ekzekutohet në pajisjen tuaj. Shkarkimi vazhdon ndërsa aplikacioni është i hapur dhe rifillon kur e rihapni. Aplikacioni kontrollon skedarët para se ta bëjë modelin të disponueshëm."
+      "Njohja ekzekutohet në pajisjen tuaj. Shkarkimi vazhdon ndërsa aplikacioni është i hapur dhe rifillon kur e rihapni. Aplikacioni kontrollon skedarët para se ta bëjë modelin të disponueshëm.",
+      "Kur diktimi lokal është i fikur, modeli i ekipit ia dërgon regjistrimin shërbimit të zërit të ekipit tuaj. Kontrollojeni tekstin para dërgimit.",
+      "Në telefon ose tablet mund ta hiqni modelin e shkarkuar në të njëjtën faqe për të liruar hapësirë dhe ta shkarkoni përsëri më vonë."
     ]
   },
   "article": {

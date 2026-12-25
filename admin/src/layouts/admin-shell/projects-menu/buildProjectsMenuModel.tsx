@@ -3,6 +3,7 @@ import type { TFunction } from 'i18next'
 import { securityProjectPath } from '../../../components/features/deep-test/deep-test-paths'
 import { Icon } from '../../../components/primitives/icons'
 import { ProjectAvatar } from '../../../components/shared/ProjectAvatar'
+import { sharedProjectRow } from '../../../components/shared/shared-project-row'
 import {
   sidebarBranch,
   type SidebarMenuGroup,
@@ -105,6 +106,7 @@ export const buildProjectsMenuModel = (input: ProjectsMenuInput): SidebarMenuMod
       id: `${listId}:${project.id}`,
       kind: 'row',
       label: project.name,
+      ...sharedProjectRow(project.sharedTeams, t('projects.sharedWithOtherTeams')),
       leading: (
         <ProjectAvatar
           avatarAttachmentId={project.avatarAttachmentId}
@@ -181,6 +183,7 @@ export const buildProjectsMenuModel = (input: ProjectsMenuInput): SidebarMenuMod
       id: 'directory',
       kind: 'row',
       label: t('projects.browseAll'),
+      leading: { icon: 'folder' as const },
       selection: pathname === PROJECT_DIRECTORY_PATH ? 'current' : undefined,
       to: PROJECT_DIRECTORY_PATH,
       tone: 'quiet',

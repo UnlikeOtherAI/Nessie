@@ -37,18 +37,18 @@ export type ConversationSourceView = {
 
 export const loadConversationSourceViews = async (
   prisma: PrismaClient,
-  input: { threadIds: readonly string[]; viewer: ProjectViewer | null },
+  input: { rows: readonly { id: string; agentId: string | null }[]; viewer: ProjectViewer | null },
 ): Promise<Map<string, ConversationSourceView>> => {
-  const threadIds = [...new Set(input.threadIds)]
-  if (threadIds.length === 0) return new Map()
-  const [conversations, sources] = await Promise.all([
-    prisma.thread.findMany({ where: { id: { in: threadIds }, agentId: { not: null } }, select: { id: true } }),
-    loadSources(prisma, threadsSourceScope(threadIds), input.viewer, { nameTriggers: false }),
-  ])
-  const isConversation = new Set(conversations.map((thread) => thread.id))
+  // The page's room and agent checks already established which rows are
+  // conversations. A page of General threads needs no source queries at all.
+  const conversations = new Set(input.rows.flatMap(row => row.agentId ? [row.id] : []))
+  if (conversations.size === 0) return new Map()
+  const sources = await loadSources(prisma, threadsSourceScope([...conversations]), input.viewer, {
+    nameTriggers: false,
+  })
   const views = new Map<string, ConversationSourceView>()
   for (const source of sources) {
-    if (!source.standing || source.kind === 'manual' || !isConversation.has(source.threadId)
+    if (!source.standing || source.kind === 'manual' || !conversations.has(source.threadId)
       || views.has(source.threadId)) continue
     views.set(source.threadId, {
       source: { kind: source.kind, ...(source.projectId ? { projectId: parseProjectId(source.projectId) } : {}) },

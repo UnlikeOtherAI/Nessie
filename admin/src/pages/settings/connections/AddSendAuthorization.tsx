@@ -26,13 +26,7 @@ import { agentSelectionLabel } from '../../../components/shared/AgentVisibilityP
 
 type Mode = 'judged' | 'always'
 
-export const AddSendAuthorization = ({
-  connection,
-  existing,
-}: {
-  connection: CommsConnectionSummary
-  existing: SendGrant[]
-}) => {
+export function useAddSendGrant(connection: CommsConnectionSummary, existing: readonly SendGrant[]) {
   const { t } = useTranslation('settingsConnections')
   const agents = useAgents()
   // The Personal Assistant is system-managed and therefore absent from
@@ -67,21 +61,6 @@ export const AddSendAuthorization = ({
     })),
   ].filter((agent) => !granted.has(agent.id))
 
-  if (!open) {
-    return (
-      <div className="mt-3">
-        <button
-          className="text-xs font-semibold text-[color:var(--accent)]"
-          data-testid="add-send-authorization"
-          onClick={() => setOpen(true)}
-          type="button"
-        >
-          {t('send.add')}
-        </button>
-      </div>
-    )
-  }
-
   const save = () => {
     setError(null)
     if (!agentId) {
@@ -104,6 +83,35 @@ export const AddSendAuthorization = ({
         },
         onError: () => setError(t('send.saveError')),
       },
+    )
+  }
+
+  return { grant, open, setOpen, agentId, setAgentId, mode, setMode, boundary, setBoundary, error, choices, save }
+}
+
+export const AddSendAuthorization = ({
+  connection,
+  existing,
+}: {
+  connection: CommsConnectionSummary
+  existing: SendGrant[]
+}) => {
+  const { t } = useTranslation('settingsConnections')
+  const { grant, open, setOpen, agentId, setAgentId, mode, setMode, boundary, setBoundary, error, choices, save }
+    = useAddSendGrant(connection, existing)
+
+  if (!open) {
+    return (
+      <div className="mt-3">
+        <button
+          className="text-xs font-semibold text-[color:var(--accent)]"
+          data-testid="add-send-authorization"
+          onClick={() => setOpen(true)}
+          type="button"
+        >
+          {t('send.add')}
+        </button>
+      </div>
     )
   }
 

@@ -39,11 +39,14 @@ internal fun ClientMarketingScreen(
     actions: PageActions,
     read: Read<*>,
     keepDuringRefreshFailure: Boolean = false,
+    onBack: () -> Unit = { session.emit("back") },
+    bottomBar: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     NessieScreen(
-        topBar = { NessieTopBar(title, leading = NessieBarLeading.Back { session.emit("back") }) },
+        topBar = { PageTopBar(title, leading = NessieBarLeading.Back { onBack() }) },
         onRefresh = { actions.refresh() },
+        bottomBar = bottomBar,
     ) {
         if (read.failed) NessieErrorState(failure, onRetry = actions::refresh)
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
@@ -82,8 +85,11 @@ internal fun ClientMarketingChoice(
 }
 
 @Composable
-internal fun ClientMarketingLink(title: String, detail: String? = null, open: () -> Unit) {
-    NessieListRow(title, subtitle = detail, accessory = NessieRowAccessory.Chevron, onClick = open)
+internal fun ClientMarketingLink(
+    title: String, detail: String? = null, mark: NessieMarkName? = null, open: () -> Unit,
+) {
+    NessieListRow(title, subtitle = detail, leading = mark?.let(NessieRowLeading::Mark),
+        accessory = NessieRowAccessory.Chevron, onClick = open)
 }
 
 internal fun List<JSONObject>.clientMarketingOptions() =

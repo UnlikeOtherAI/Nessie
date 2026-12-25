@@ -27,8 +27,7 @@ export function CashReceiptLines({ id, receipt, canUse, onSaved, onEditingChange
   const [editing, setEditing] = useState<{ revision: number; rows: Draft[] }>()
   const editable = Boolean(receipt?.write && receipt.status === 'unposted' && !receipt.payableBill)
   const mutation = useBankMutation(() => canUse() && editable)
-  const supportsInclusive = receipt?.contractVersion === 2
-  const form = cashReceiptLineForm(blankLine, t, common('save'), supportsInclusive)
+  const form = cashReceiptLineForm(blankLine, t, common('save'), receipt?.contractVersion)
   const heading = form.title
   const start = () => {
     if (!canUse() || !receipt || !editable) return
@@ -74,7 +73,7 @@ export function CashReceiptLines({ id, receipt, canUse, onSaved, onEditingChange
         lines: editing.rows.map(row => row.value) }, () => { close(); onSaved() })
     }}>
       {editing.rows.map(({ key, value }) => {
-        const model = cashReceiptLineForm(value, t, common('save'), supportsInclusive)
+        const model = cashReceiptLineForm(value, t, common('save'), receipt?.contractVersion)
         return <fieldset key={key} disabled={mutation.busy} className="grid gap-3 border-b border-[color:var(--sep)] pb-3">
           <div className="grid gap-3 sm:grid-cols-2">
             {model.fields.map(field => <FinanceFieldControl key={field.id} field={field}

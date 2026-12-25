@@ -8,7 +8,7 @@ import {
   type AgentStoreVersionItem,
 } from '@nessie/schemas'
 
-import { diffChanged, lineDiff } from '../src/components/shared/line-diff.js'
+import { diffChanged, lineDiff } from '../src/lib/line-diff.js'
 import {
   findingKey,
   findingSentenceKey,

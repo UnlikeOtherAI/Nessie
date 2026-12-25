@@ -78,6 +78,7 @@ const codingBridgeNames = (descriptor: unknown): ReadonlySet<string> => {
 }
 
 export type ExecutorToolset = {
+  kelpieComputerIds?: string[]
   repositorySetup?: RepositoryComputer
   /** Original T3 finite tools use their own catalog group and current authorized actor. */
   t3Tools?: import('./execute/run-t3-tools.js').RunT3Tools
@@ -472,6 +473,8 @@ export const buildExecutorToolset = async (
         data: { endedAt: new Date(), outputPreview: 'Repository setup', success } }) }) : undefined
   return {
     repositorySetup: setup,
+    kelpieComputerIds: bindings[0] && ['mcp.tools', 'mcp.call'].every(key =>
+      entryByName.get(executorToolName(key))?.mcpServers.includes('kelpie')) ? [bindings[0].executorId] : [],
     codingSessions,
     descriptors: [...entries.filter((entry) => !browserControl || !entry.operationKey.startsWith('browser.'))
       .map((entry) => entry.descriptor),

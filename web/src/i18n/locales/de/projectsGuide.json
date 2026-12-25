@@ -33,10 +33,45 @@
       "Das neue Projekt hat ein Board, <strong>Hauptboard</strong>, mit den Spalten To do, In Arbeit, Review und Erledigt sowie den Ticket-Typen Bug, Feature und Epic. Benennen Sie jede davon um oder ändern Sie sie; siehe <boards>Boards und Tickets</boards>."
     ]
   },
+  "kickoff": {
+    "title": "Ein neues Projekt mit Befrag mich planen",
+    "text": [
+      "Ein Projekt gelingt leichter, wenn zuerst jemand die schweren Fragen stellt. Ihr CTO-Agent oder ein anderer Agent, der Projekte betreut, kann Sie befragen und die Antworten als Dokumente festhalten."
+    ],
+    "steps": [
+      "Öffnen Sie das neue Projekt. Die <strong>Übersicht</strong> zeigt die Karte <strong>Dieses Projekt planen</strong>.",
+      "Wählen Sie <strong>Befrag mich</strong>. Im Kanal des Projekts öffnet sich eine Unterhaltung, und der Agent fragt, wie weit Sie gehen wollen: Produkt und Architektur oder nur Produkt.",
+      "Beantworten Sie die Karten. Jede Karte hat einige Fragen mit Vorschlägen und einer Erklärung, was sie bedeuten würden. Wählen Sie eine Antwort, schreiben Sie Ihre eigene oder sagen Sie, dass Sie es noch nicht wissen.",
+      "Lesen Sie die Dokumente, die der Agent in den <strong>Docs</strong> des Projekts schreibt: <code>project-brief.md</code>, <code>decisions.md</code> und, falls Sie über die Architektur gesprochen haben, <code>architecture.md</code>. Bis eine Person sie veröffentlicht, sind es Entwürfe."
+    ],
+    "after": [
+      "Der Agent liest zuerst, was das Projekt bereits hat, und fragt danach nicht erneut. Die Fragen können abdecken, für wen das Projekt ist (nur Sie, Ihr Unternehmen oder andere Unternehmen), die Plattformen (Web, native Apps, Flutter oder React Native), wie viele Personen es nutzen werden, Sprachen, Daten und Datenschutz, Anmeldung, Geld und Termine.",
+      "Die Karte verschwindet, sobald das Projekt ein Briefing hat. <strong>Nicht nötig</strong> entfernt sie für alle, und Sie können sie unter <strong>Einstellungen</strong> → <strong>Allgemein</strong> zurückholen. Sie können den Agenten auch jederzeit in einem Kanal des Projekts bitten: „Befrag mich zu diesem Projekt.“",
+      "Die Karte erscheint nur, wenn ein Agent, der Projekte betreut, in einem der öffentlichen Kanäle des Projekts arbeiten kann. Ein Projekt, das älter als 30 Tage ist und bereits Tickets hat, zeigt sie nicht."
+    ]
+  },
   "overview": {
     "title": "Die Übersicht",
     "text": [
       "Die <strong>Übersicht</strong> ist die Startseite des Projekts. Über ihre Kacheln öffnen Sie <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Kanäle</strong>, <strong>Personen</strong> und <strong>Einstellungen</strong>."
+    ]
+  },
+  "stalled": {
+    "title": "Tickets, die sich nicht mehr bewegen",
+    "text": [
+      "Nessie prüft jedes Ticket In Arbeit. Die, die sich nicht bewegen, stehen in der <strong>Übersicht</strong> unter <strong>Erfordert Ihr Handeln</strong>, mit Grund und Dauer:"
+    ],
+    "items": [
+      "<strong>Wartet auf die Antwort einer Person</strong>: Ein Agent hat eine Frage gestellt oder braucht eine Freigabe.",
+      "<strong>Wartet auf ein anderes Ticket</strong>: Ein Ticket, von dem es abhängt, ist noch nicht fertig.",
+      "<strong>Zusammengeführt, aber noch In Arbeit</strong>: Der Code ist zusammengeführt, das Ticket wurde aber nicht geschlossen.",
+      "<strong>Der Agent hat noch nicht begonnen</strong> oder <strong>Der Agent hat die Arbeit daran beendet</strong>: Das Ticket gehört einem Agenten, aber es läuft keine Arbeit.",
+      "<strong>Nichts treibt es voran</strong>: Ein Agent arbeitet am Ticket, aber seit mindestens einer Stunde ist nichts passiert und nichts ist geplant.",
+      "<strong>Keine Aktivität</strong>: Seit drei Tagen hat niemand das Ticket angefasst."
+    ],
+    "after": [
+      "Wenn das eigene Ticket eines Agenten still wird, weckt Nessie diesen Agenten, damit er nachsieht. Der Agent macht dann weiter, fragt jemanden oder sagt, wann er wieder nachsieht.",
+      "Ein Agent, der das Projekt betreut, erfährt, wie viele Tickets stehen geblieben sind, wenn Sie in den Kanälen des Projekts mit ihm sprechen. Fragen Sie „Welche Tickets hängen?“, dann liest er sie und löst, was er kann."
     ]
   },
   "people": {
@@ -64,6 +99,12 @@
     ],
     "after": [
       "Ändern Sie es unter <strong>Einstellungen</strong> → <strong>Allgemein</strong> → <strong>Sichtbarkeit</strong>. Die Seite erklärt, was die Änderung bedeutet, sobald Sie sie vornehmen."
+    ]
+  },
+  "sharedTeams": {
+    "title": "Mit einem anderen Team geteilte Projekte",
+    "text": [
+      "Wenn ein Board eines Projekts mit einem anderen Team geteilt ist, erscheint das kleine Bild dieses Teams neben dem Projektnamen in Listen und oben im Projekt. Ein erhaltenes Board zeigt das Bild des Teams, von dem es stammt."
     ]
   },
   "agents": {
@@ -142,6 +183,10 @@
     "create": {
       "alt": "Der Dialog Projekt erstellen mit einem Feld für den Namen, einer Sichtbarkeitsauswahl auf Öffentlich und einer Schaltfläche Projekt erstellen.",
       "caption": "Ein Projekt anlegen."
+    },
+    "kickoff": {
+      "alt": "Die Übersicht eines neuen Projekts mit der Karte Dieses Projekt planen und den Schaltflächen Befrag mich und Nicht nötig",
+      "caption": "Ein neues Projekt bietet das Interview auf seiner Übersicht an."
     },
     "people": {
       "alt": "Die Einstellungen Personen des Projekts: drei Mitglieder mit ihren E-Mail-Adressen und einer Schaltfläche zum Entfernen, darunter Zu diesem Projekt hinzufügen mit einer Schaltfläche Hinzufügen.",

@@ -59,7 +59,7 @@ dbTest('signed bank originals preserve published storage and charge only a commi
     assert.match(response.headers.get('content-type') ?? '', /^text\/csv/)
     assert.equal(response.headers.get('cache-control'), 'private, no-store')
     assert.deepEqual(Buffer.from(await response.arrayBuffer()), bytes)
-    const paired = await run('read', 'file_get', { kind: 'statement', recordId: id })
+    const paired = await run('read', 'receipt_get', { mode: 'file', kind: 'statement', recordId: id })
     assert.equal(paired.error, false, JSON.stringify(paired.data))
     assert.deepEqual(csvFile.parse(paired.data), { filename, mime: 'text/csv', byteLength: bytes.length,
       base64: bytes.toString('base64') })
@@ -164,7 +164,7 @@ dbTest('signed bank originals preserve published storage and charge only a commi
     assert.equal(grant.status, 201, JSON.stringify(grant.body))
   }
   const successor = await connect(recoveryPerson.credential.token)
-  const lookup = await run('read', 'cash_operation_get', { key: completed.receipt.key }, successor)
+  const lookup = await run('read', 'operation_get', { mode: 'cash_operation', key: completed.receipt.key }, successor)
   assert.equal(lookup.error, false, JSON.stringify(lookup.data))
   assert.deepEqual(FinanceCashRecoveryResultSchema.parse(lookup.data).effect,
     { action: 'statementImport', target: { kind: 'statement', id: statementId } })
@@ -183,16 +183,23 @@ dbTest('signed bank originals preserve published storage and charge only a commi
   })
   const beforeLinks = await cashEntries()
   const setGroup = (entryIds: string[], expectedEntryIds: string[], key = randomUUID()) =>
-    run('write', 'cash_match_group', { key, command: { action: 'matchGroup', lineId: line.id,
+    run('write', 'cash_save', { key, command: { action: 'matchGroup', lineId: line.id,
       entryIds, expectedEntryIds } })
+  // Every group change waits for the person; a retry with the same key returns the same proposal.
+  const approveGroup = async (entryIds: string[], expectedEntryIds: string[]) => {
+    const key = randomUUID()
+    const opened = await setGroup(entryIds, expectedEntryIds, key)
+    const pending = z.object({ proposal: FinanceCashBankMatchProposalSchema }).parse(opened.data).proposal
+    assert.equal(pending.status, 'pending')
+    assert.deepEqual(await setGroup(entryIds, expectedEntryIds, key), opened)
+    const decided = await decide(pending.id, pending.intentHash)
+    assert.equal(decided.status, 200, JSON.stringify(decided.body))
+  }
   const ids = [principal, fee.id]
-  const clearKey = randomUUID()
-  const cleared = await setGroup([], ids, clearKey)
-  assert.deepEqual(FinanceCashResultSchema.parse(cleared.data), { key: clearKey, resultId: line.id })
-  assert.deepEqual(await setGroup([], ids, clearKey), cleared)
+  await approveGroup([], ids)
   assert.equal(await prisma.financeCashEntry.count({ where: { matchedLineId: line.id } }), 0)
   assert.equal((await setGroup(ids, ids)).error, true)
-  assert.equal((await setGroup(ids, [])).error, false)
+  await approveGroup(ids, [])
   assert.equal(await prisma.financeCashEntry.count({ where: { matchedLineId: line.id } }), 2)
   assert.deepEqual(await cashEntries(), beforeLinks)
   await cash({ action: 'statementClose', statementId, expectedRevision: 1 })
@@ -213,7 +220,7 @@ dbTest('signed bank originals preserve published storage and charge only a commi
   assert.equal(FinanceCashPageSchema.parse(detail.body?.data).rows[0]?.statement?.filename, 'statement.csv')
 
   const sibling = await connect(f.tokens.sibling)
-  assert.equal((await run('read', 'file_get', { kind: 'statement', recordId: publishedId }, sibling)).error, true)
+  assert.equal((await run('read', 'receipt_get', { mode: 'file', kind: 'statement', recordId: publishedId }, sibling)).error, true)
   const view = await prisma.policyRule.findFirstOrThrow({ where: { scopeId: teamId, resourceType: 'finance_cash',
     action: 'view', bindings: { some: { actorId: userId } } } })
   const originalStream = files.openStream.bind(files)
@@ -227,6 +234,6 @@ dbTest('signed bank originals preserve published storage and charge only a commi
     assert.equal(withdrawn.status, 403)
     assert.doesNotMatch(await withdrawn.text(), /Printed, original/)
     assert.equal(intercepted.mock.callCount(), 1)
-    assert.equal((await run('read', 'file_get', { kind: 'statement', recordId: publishedId })).error, true)
+    assert.equal((await run('read', 'receipt_get', { mode: 'file', kind: 'statement', recordId: publishedId })).error, true)
   } finally { await prisma.policyRule.update({ where: { id: view.id }, data: { effect: 'allow' } }) }
 })

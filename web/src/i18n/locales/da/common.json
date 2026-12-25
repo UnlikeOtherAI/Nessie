@@ -1,8 +1,16 @@
 {
   "meta": {
     "homeTitle": "Nessie — Lad dit team vokse med AI-medarbejdere",
-    "homeDescription": "Nessie giver dit team AI-medarbejdere, der arbejder i den samme chat som dine folk. De finder nye ordrer, bygger software på dine egne computere, kører din markedsføring i deres egne browsere og svarer kunderne ud fra dine dokumenter. Et europæisk Slack-alternativ; erhvervskunder kan også køre det på egen infrastruktur med vores support. Installér Nessie Computer for at forbinde din egen maskine.",
+    "homeDescription": "Arbejd sammen med dit team og AI-agenter ét sted. Brug Nessie Cloud, eller selvhost Nessie på din egen infrastruktur.",
     "pageTitle": "{{title}} — Nessie"
+  },
+  "hosting": {
+    "title": "Selvhost Nessie",
+    "free": "Den komplette platform er gratis at selvhoste til personlig brug og for organisationer med en konsolideret global årsomsætning på 10 millioner euro eller derunder.",
+    "included": "Alle funktioner er inkluderet med ubegrænset antal brugere og agenter. Du dækker selv din infrastruktur og de tjenester, du bruger.",
+    "commercial": "Over 10 millioner euro skal du have en <licence>betalt årlig kommerciel licens</licence>.",
+    "terms": "Du må ikke tilbyde et konkurrerende kommercielt produkt eller en konkurrerende tjeneste. Hver version bliver tilgængelig under Apache 2.0 efter to år. <terms>Læs licensen</terms>.",
+    "install": "Installationsvejledning"
   },
   "nav": {
     "label": "Hovedmenu",
@@ -167,7 +175,8 @@
     "privacy": "Privatliv",
     "terms": "Vilkår",
     "cookiePreferences": "Cookieindstillinger",
-    "copyright": "© {{year}} UnlikeOtherAI."
+    "copyright": "© {{year}} UnlikeOtherAI.",
+    "licence": "Licens"
   },
   "pages": {
     "siteAgents": {
@@ -178,7 +187,7 @@
     "eu": {
       "navLabel": "Lavet i EU og dataplacering",
       "title": "Lavet i EU, og hvor dine data ligger",
-      "summary": "Hvor Nessie er bygget, hvor dine data ligger, og hvad en enterprise-udrulning styrer."
+      "summary": "Hvor Nessie er bygget, hvor dine data ligger, og hvad du styrer, når du selvhoster."
     },
     "contact": {
       "navLabel": "Kontakt",

@@ -165,8 +165,9 @@
       "Upravte znění, pokud chcete, a pak ji odešlete, naplánujte, nebo ji nechte na člověka, který na tomto kanálu odpovídá."
     ],
     "after": [
+      "Odeslání se zastaví, pokud Nessie eviduje, že se někdo z příjemců odhlásil ze všech newsletterů týmu nebo že je jeho adresa trvale neplatná.",
       "Špatná slova? <strong>Poslat zpět agentovi…</strong> s poznámkou. Agent ji přečte pomocí <strong>Read The Outbox</strong> a vrátí přepis označený <strong>Přepsáno</strong>.",
-      "Je důkaz nesprávný, například nesprávný řádek nebo firma? Přepsáním změníte předmět, text i důvod. Chcete-li důkaz nahradit, stiskněte <strong>Přeskočit</strong> a požádejte agenta o náhradu v novém požadavku. Požádejte ho, aby ve zdůvodnění uvedl starou zprávu. Starý požadavek už tuto adresu obsahuje a starý koncept zůstane pod <strong>Přeskočeno</strong>.",
+      "Je důkaz nesprávný, například nesprávný řádek nebo firma? Přepsáním změníte předmět, text i důvod. Chcete-li důkaz nahradit, stiskněte <strong>Neodesílat</strong> a požádejte agenta o náhradu v novém požadavku. Požádejte ho, aby ve zdůvodnění uvedl starou zprávu. Starý požadavek už tuto adresu obsahuje a starý koncept zůstane pod <strong>Nebudou odeslány</strong>.",
       "Když zákazník odpoví, otevřete jeho konverzaci v <strong>Klientech</strong> a <followUp>připravte následnou odpověď v Outboxu</followUp>."
     ],
     "figure": {

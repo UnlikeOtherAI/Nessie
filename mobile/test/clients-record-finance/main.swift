@@ -89,8 +89,8 @@ final class ChatAPI {
       "externalBooks": .string("not_assessed"), "principal": .string("complete"), "associations": .string("complete"),
       "payments": .string("complete"), "credits": .string("complete"), "refunds": .string("complete"),
       "settlements": .string("complete")])
-    let data = try JSONSerialization.data(withJSONObject: body!["filter"]!)
-    let filter = try JSONDecoder().decode(ChatValue.self, from: data)
+    let data = try JSONSerialization.data(withJSONObject: body!["filter"]!, options: [.fragmentsAllowed])
+    let filter = change == "unexpectedFilter" ? ChatValue.object([:]) : try JSONDecoder().decode(ChatValue.self, from: data)
     return .object(["snapshot": point, "filter": filter, "coverage": coverage, "nextCursor": .null,
       "sourceIdentity": .string(String(repeating: "a", count: 64)), "pageCoverage": .string("exhausted"),
       "settlements": .array([]), "page": .object(["documents": .array([]), "throughSequence": sequence,
@@ -127,5 +127,18 @@ final class ChatAPI {
       }
     }
     print("Passed 28 client Finance publication and handoff scenarios")
+    for change in ["none", "unexpectedFilter"] {
+      let api = ChatAPI()
+      api.heldFirstLedgerPage = true
+      api.change = change
+      let read = ClientsFinanceRead(api, api.record)
+      do {
+        let summary = try await read.summary(nil, ledgerId: id(7), canSchedule: false)
+        precondition(change == "none" && summary.net == nil && summary.balances.isEmpty)
+      } catch ClientsFinanceProblem.changed {
+        precondition(change == "unexpectedFilter")
+      }
+      precondition(api.financeRequests == 1, "Team summaries must not query a single debtor's position")
+    }
   }
 }

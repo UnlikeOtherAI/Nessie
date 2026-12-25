@@ -6,7 +6,7 @@
   },
   "baseUrl": {
     "heading": "Grunnslóð",
-    "origin": "Nessie Cloud þjónar API-inu á https://api.nessie.works. Hýsing á eigin vegum er fyrir stórfyrirtæki; grunnslóðin er sá uppruni sem uppsetning þeirra þjónar API-inu á — rekstraraðilinn stillir hana sem <code>NESSIE_API_PUBLIC_URL</code>, og sama gildi er það sem API-ið notar þegar það þarf að búa til eigin algilda slóð. Á þeim þjóni sem við keyrum er það <code>https://api.nessie.works</code>; þróunarþjónn sem er ræstur með <code>pnpm dev</code> svarar á <code>http://localhost:5454</code>.",
+    "origin": "Nessie Cloud notar <code>https://api.nessie.works</code>. Þegar þú hýsir á eigin vegum skaltu nota API-vistfangið sem stillt er í <code>NESSIE_API_PUBLIC_URL</code>. Sjálfgefið vistfang fyrir <code>pnpm dev</code> er <code>http://localhost:5454</code>.",
     "cors": "Vefforritið fyrir stjórnun er annar uppruni en API-ið, þannig að biðlarar í vafra falla undir CORS-listann yfir leyfða uppruna (<code>NESSIE_CORS_ORIGINS</code>). Beiðnir frá skriftu eða þjóni hafa engan uppruna til að athuga og verða ekki fyrir áhrifum."
   },
   "auth": {
@@ -16,7 +16,7 @@
     "getting": {
       "heading": "Að fá merki",
       "session": "<code>POST /api/auth/session</code> býr til setu. Það svarar með aðgangsmerkinu og auðkenni notandans, og setur endurnýjunarmerkið sem sérstaka HTTP-only smáköku.",
-      "modes": "Notaðu stillta auðkennisveituna í hýstum uppsetningum og fyrirtækisuppsetningum. Staðbundin stilling tekur aðeins við netfangi og lykilorði fyrir staðbundinn reikning í fyrirtæki án ytri auðkennisbindingar."
+      "modes": "Notaðu stillta auðkennisveitu í skýjauppsetningum og sjálfhýstum uppsetningum. Staðbundin stilling tekur aðeins við netfangi og lykilorði fyrir staðbundinn reikning í fyrirtæki án ytri auðkennisbindingar."
     },
     "sso": {
       "heading": "Innskráning í gegnum auðkenningaraðila",
@@ -43,7 +43,7 @@
   "firstRequest": {
     "title": "Athugaðu API-tenginguna þína",
     "text": [
-      "Prófaðu opinbera heilsufarsleið til að athuga API-hýsilinn áður en þú sendir merki. Fyrir fyrirtækishýsingu skaltu setja API-hýsil uppsetningarinnar í staðinn."
+      "Prófaðu opinbera heilsufarsleið til að athuga API-hýsilinn áður en þú sendir merki. Þegar þú hýsir á eigin vegum skaltu setja API-hýsil uppsetningarinnar í staðinn."
     ],
     "after": [
       "Eftir innskráningu skaltu kalla á <code>GET /api/auth/me</code> með bearer-lotumerkinu þínu og athuga auðkennið og teymið sem skilað er áður en þú lest eða skrifar teymisgögn. Geymdu bearer-merkið og endurnýjunarkökuna í einka geymslu biðlarans. Fyrir gervigreindarforrit sem notar MCP skaltu fylgja <mcp>MCP og tengdum verkfærum</mcp>."

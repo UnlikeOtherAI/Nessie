@@ -4,13 +4,15 @@
     "news": {
       "title": "Nessie uudised ja väljalaskemärkmed",
       "text": [
-        "Ava oma konto menüü ja vali <strong>Uudised</strong>. Lugemata uudised kuvatakse esimesena. Muidu avanevad <strong>Väljalaskemärkmed</strong>. Muudatuste nägemiseks ava versioon. Vanemate versioonide vaatamiseks vali <strong>Laadi rohkem</strong>."
+        "Ava oma konto menüü ja vali <strong>Uudised</strong>. Lugemata uudised kuvatakse esimesena. Muidu avanevad <strong>Väljalaskemärkmed</strong>. Muudatuste nägemiseks ava versioon. Vanemate versioonide vaatamiseks vali <strong>Laadi rohkem</strong>.",
+        "iPhone’is, iPadis ja Androidis kuvatakse pärast rakenduse värskendamist üks kord sinu seadme muudatused. Lülitiga saad automaatse kuvamise välja lülitada. Märkmete lugemiseks või automaatse kuvamise taastamiseks ava <strong>Uudised</strong> → <strong>Väljalaskemärkmed</strong>."
       ]
     },
     "where": {
       "title": "Kust see leida",
       "text": [
-        "Ava oma konto menüü → <strong>Sinu seaded</strong>."
+        "Ava oma konto menüü → <strong>Sinu seaded</strong>.",
+        "Vali iOS-is ja Androidis enne menüü <strong>Admin</strong> avamist oma tiim. Kui sa seda valikut ei näe, vaata jaotist <strong>Veel</strong>. Sinu õigused selles tiimis määravad, milliseid seadeid saad muuta."
       ],
       "items": [
         "<strong>Profiil</strong> — kuidas sa välja paistad.",
@@ -24,6 +26,7 @@
       "title": "Muuda Nessie välimust",
       "items": [
         "Ava <strong>Your settings</strong> → <strong>Appearance</strong> → <strong>Colours</strong>, et valida oma kontole <strong>Theme</strong>.",
+        "Teema <strong>Classic</strong> järgib telefoni kuvarežiimi: tumedas režiimis on taust söehall ja heledas valge.",
         "Valikus <strong>Styles</strong> vali <strong>Text size</strong> või <strong>Navigation style</strong>. <strong>Classic</strong> loetleb agendi vestlused vestluse kõrval. <strong>Tree</strong> loetleb need vasakpoolses menüüs agendi all ja avab dokumendid puuna.",
         "Kui rakendus seda toetab, muuda jaotises <strong>Styles</strong> <strong>App icon</strong>-i.",
         "Nessie keele muutmiseks ava kontomenüü ja vali <strong>Language</strong>."

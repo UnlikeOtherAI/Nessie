@@ -14,7 +14,7 @@ import { startCommsEmailConversation } from '../comms-email-start.js'
 import { CommsMailboxReplyError, sendOutboxMailboxReply } from '../comms-mailbox-reply.js'
 import { sendCommsSmsReply } from '../comms-sms-reply.js'
 import { recoverCommsReply } from '../comms-reply-recovery.js'
-import { checkOutboxReply, checkReviewedFollowup, outboxReplyBinding } from './followup-transport.js'
+import { checkOutboxEmailRecipients, checkOutboxReply, checkReviewedRecipients, outboxReplyBinding } from './followup-transport.js'
 import { sendCommsFirstSms } from '../comms-sms-start.js'
 import type { ConnectedMailDeps } from '../connected-mail.js'
 import { SmsDomainError } from '../sms-domain.js'
@@ -85,7 +85,7 @@ export const claimOutboxItemForSend = async (
     throw new OutboxError('OUTBOX_SENDER_UNAVAILABLE', 'You cannot send from this channel')
   }
   const recipients = addressing && outboxEmailRecipients(addressing, row.recipientAddress)
-  await checkReviewedFollowup(tx, row, scope.userId, endpointId, recipients)
+  await checkReviewedRecipients(tx, row, scope.userId, endpointId, recipients)
   const sendKey = randomUUID()
   const emailMediaRequired = row.channel === 'email'
     && hasEmailBodyMedia(words.body)
@@ -171,29 +171,35 @@ export const sendOutboxClaim = async (
   const author = { kind: 'person' as const, userId: claim.byUserId }
   const binding = claim.followup
   const primary = claim.recipients?.to[0] ?? claim.to
-  let followupRefusal: string | undefined
+  let claimRefusal: string | undefined
   const admitOutboxClaim = async (tx: Tx, channelClaimed: boolean) => {
     const active = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM outbox_items WHERE id = ${claim.itemId}::uuid
       AND send_key = ${claim.sendKey}::uuid AND status = 'sending' FOR UPDATE`
-    if (!binding || !active.length) return false
+    if (!active.length) return false
+    const recipients = claim.recipients ? [...claim.recipients.to, ...claim.recipients.cc] : [primary]
     try {
+      if (!binding) {
+        if (claim.channel !== 'email') return false
+        await checkOutboxEmailRecipients(tx, claim.teamId, recipients)
+        return true
+      }
       await checkOutboxReply(tx, { binding, organizationId: claim.organizationId, teamId: claim.teamId,
         endpointId: claim.endpointId, userId: claim.byUserId, channel: claim.channel, primary,
-        recipients: claim.recipients ? [...claim.recipients.to, ...claim.recipients.cc] : [primary],
-        channelClaimed })
+        recipients, channelClaimed })
       return true
     } catch (error) {
       if (error instanceof OutboxError) {
-        followupRefusal = error.code === 'OUTBOX_RECIPIENTS_INVALID' ? 'ADDRESS_INVALID' : 'CONVERSATION_CHANGED'
+        claimRefusal = error.code === 'OUTBOX_RECIPIENTS_INVALID' || error.details?.failure === 'address'
+          ? 'ADDRESS_INVALID' : 'CONVERSATION_CHANGED'
         return false
       }
       throw error
     }
   }
   try {
-    if (binding && !await prisma.commsMessage.count({ where: { clientRequestId: claim.sendKey } })
+    if ((binding || claim.channel === 'email') && !await prisma.commsMessage.count({ where: { clientRequestId: claim.sendKey } })
       && !await prisma.$transaction((tx) => admitOutboxClaim(tx, false))) {
-      return { code: followupRefusal ?? 'CONVERSATION_CHANGED', kind: 'refused' }
+      return { code: claimRefusal ?? 'CONVERSATION_CHANGED', kind: 'refused' }
     }
     if (claim.channel === 'apple_business') {
       if (!binding) return { code: 'REPLY_UNAVAILABLE', kind: 'refused' }
@@ -228,7 +234,7 @@ export const sendOutboxClaim = async (
         cc: claim.recipients?.cc }, senders.email)
       return { kind: 'sent' }
     }
-    await startCommsEmailConversation(prisma, { author, outboxItemId: claim.itemId,
+    await startCommsEmailConversation(prisma, { author, admitOutboxClaim, outboxItemId: claim.itemId,
       authorize: senders.authorize, body: claim.body, openPixelUrl,
       endpointId: claim.endpointId, idempotencyKey: claim.sendKey, organizationId: claim.organizationId,
       subject: claim.subject ?? '', teamId: claim.teamId, to: claim.recipients?.to[0] ?? claim.to,
@@ -236,7 +242,7 @@ export const sendOutboxClaim = async (
     return { kind: 'sent' }
   } catch (error) {
     if (error instanceof EmailMediaError) return { code: error.code, kind: 'refused', refusals: error.refusals }
-    return { code: followupRefusal ?? refusalCode(error), kind: 'refused' }
+    return { code: claimRefusal ?? refusalCode(error), kind: 'refused' }
   }
 }
 

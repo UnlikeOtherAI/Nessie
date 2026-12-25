@@ -12,7 +12,7 @@ import { Skeleton } from '../../primitives/Skeleton'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 
 import { draftKey, useDraft } from '../../../hooks/useDraft'
-import { useLeaveGuard } from '../../../hooks/useLeaveGuard'
+import { useLeaveGuard } from '../../../providers/useLeaveGuard'
 import { useEmailMediaCheck } from '../../shared/email-composer/use-email-media-check'
 import { useEmailComposerMedia } from '../comms/useEmailComposerMedia'
 import { ConnectedMailComposerFields } from './ConnectedMailComposerFields'

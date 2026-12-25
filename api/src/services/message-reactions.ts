@@ -62,6 +62,7 @@ export const toggleUserReaction = async (
     if (existing) {
       // Taking a thumb back withdraws nothing: the first verdict on a memory stands.
       await tx.messageReaction.delete({ where })
+      await tx.message.update({ where: { id: input.messageId }, data: { updatedAt: new Date() } })
       return { kind: 'deleted' }
     }
 
@@ -72,6 +73,7 @@ export const toggleUserReaction = async (
         userId: input.userId,
       },
     })
+    await tx.message.update({ where: { id: input.messageId }, data: { updatedAt: new Date() } })
     // A thumb on an agent's reply is the outcome of the memories the run
     // that wrote it applied; on anything else it is only a reaction.
     const outcome = reactionOutcome(input.emoji)

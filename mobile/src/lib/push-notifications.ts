@@ -143,6 +143,12 @@ export const subscribeToPushTokenChanges = (
   return () => subscription.remove()
 }
 
+/**
+ * Gives this installation's token up: nothing the server still sends to it
+ * arrives. `getNativePushRegistration` asks the system for one again.
+ */
+export const stopNativePush = (): Promise<void> => Notifications.unregisterForNotificationsAsync()
+
 /** Native presentation only; the API remains the authoritative attention state. */
 export const reconcileNativeAttentionPresentation = async (total: number): Promise<void> => {
   if (Platform.OS === 'ios' || Platform.OS === 'android') {
@@ -179,7 +185,7 @@ const isRingForCall = (value: unknown, callId: string): boolean => {
 }
 
 /** Remove only the matching incoming-call card; message notifications remain. */
-export const dismissNativeCallNotification = async (callId: string): Promise<void> => {
+const dismissNativeCallNotification = async (callId: string): Promise<void> => {
   const presented = await Notifications.getPresentedNotificationsAsync()
   await Promise.all(
     presented
@@ -209,14 +215,13 @@ const consumePushResponse = createPushTapConsumer((key) => {
   }
 })
 
-/** Claim the notification that launched the process before creating the WebView. */
+/** Claim the notification that launched the process. */
 export const takeInitialPushNavigationPath = (): string | null =>
   consumePushResponse(Notifications.getLastNotificationResponse())
 
 /**
- * Delivers foreground notification taps to the WebView shell as internal SPA
- * paths. Cold starts use takeInitialPushNavigationPath before WebView creation.
- * The native app never sees an authenticated Nessie token.
+ * Delivers foreground notification taps to the shell as internal paths.
+ * Cold starts use takeInitialPushNavigationPath.
  */
 export const subscribeToPushNavigation = (
   navigate: (path: string) => void,

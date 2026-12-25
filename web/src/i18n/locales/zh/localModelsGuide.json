@@ -211,7 +211,9 @@
     "text": [
       "在原生 Nessie 应用中，打开 <strong>Admin</strong> › <strong>AI models</strong> › <strong>Voice and audio</strong>。如果设备提供 <strong>Local English dictation</strong>，请下载其模型，并在首次录音时允许麦克风访问。使用对话中的麦克风进行听写，发送前检查文本。",
       "在头像菜单中显示 <strong>Nessie Dictation</strong> 的 Mac 和 Windows 版本上，选择它打开听写窗口。在 Mac 上，也可以在 <strong>Nessie</strong> › <strong>Tools</strong> 中找到 <strong>Dictation</strong>。请使用原生应用从浏览器设置本地听写。",
-      "识别在设备上运行。应用打开时下载会继续，重新打开应用后会恢复。应用会在模型可用前检查文件。"
+      "识别在设备上运行。应用打开时下载会继续，重新打开应用后会恢复。应用会在模型可用前检查文件。",
+      "关闭本地听写后，团队模型会将录音发送到团队的语音服务。发送前请检查文字。",
+      "在手机或平板电脑上，可以在同一页面移除已下载的模型以释放空间，以后再重新下载。"
     ]
   },
   "article": {

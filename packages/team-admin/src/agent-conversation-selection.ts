@@ -123,14 +123,17 @@ export const selectAgentConversationPage = async (
   // A project conversation is found by its project's name only when the list
   // would show that name: the reader's own membership, as the source loader
   // reads it, never the organisation-admin shortcut.
-  const projectSearch = search && !input.publicSearchOnly
-    ? await boundProjectSearchWhere(prisma, { search, viewer: { ...projectViewer, isOrganizationAdmin: false } })
-    : null
-  const narrowing: Prisma.ThreadWhereInput[] = [
-    ...(input.channelId ? [{ channelId: input.channelId }] : []),
-    ...await conversationListFilterWhere(prisma, {
+  const [projectSearch, filters] = await Promise.all([
+    search && !input.publicSearchOnly
+      ? boundProjectSearchWhere(prisma, { search, viewer: { ...projectViewer, isOrganizationAdmin: false } })
+      : null,
+    conversationListFilterWhere(prisma, {
       agentId: input.agentId, filter: input.filter ?? {}, viewer: projectViewer,
     }),
+  ])
+  const narrowing: Prisma.ThreadWhereInput[] = [
+    ...(input.channelId ? [{ channelId: input.channelId }] : []),
+    ...filters,
     ...(search ? [buildConversationSearchWhere(search, projectSearch ? [projectSearch] : [])] : []),
     ...(search && input.publicSearchOnly ? [{ channel: {
       systemChannelType: null, type: 'standard' as const, visibility: 'public' as const,
@@ -169,17 +172,17 @@ export const selectAgentConversationPage = async (
     })))
   const found = newestCandidates(arms.flat())
 
-  const lastActivityByThread = await loadLastMessageAtByThread(
-    prisma,
-    found.map((row) => row.id),
-  )
+  const [lastActivityByThread, visible] = await Promise.all([
+    loadLastMessageAtByThread(prisma, found.map((row) => row.id)),
+    filterVisibleConversationAgents(prisma, viewer, found),
+  ])
   // Activity is the newest visible message (`loadLastMessageAtByThread`), the
   // same rule the arms admitted by, so a silent sweep never lifts a row; the
   // filter below only drops a row whose visible messages were deleted between
   // the two reads.
   // A conversation with another agent is listed only when that agent is
   // visible to this person: asked once per distinct agent, not once per row.
-  const candidates = (await filterVisibleConversationAgents(prisma, viewer, found))
+  const candidates = visible
     .filter((row) => lastActivityByThread.has(row.id) || (keepsSilentGeneral && row.agentId === null))
 
   // A silent General row — the only row here with no activity — sorts by its
@@ -214,7 +217,7 @@ export const selectAgentConversationPage = async (
   // The candidates were chosen on their keys alone; only the page's rows carry
   // their room, bindings and project into the record. Keys grant no access:
   // repeat the complete resource predicate in case the room changed meanwhile.
-  const pageRows = await prisma.thread.findMany({
+  const pageRows = page.data.length === 0 ? [] : await prisma.thread.findMany({
     where: { id: { in: page.data.map((row) => row.id) },
       AND: [viewerWhere, { OR: buildAgentConversationArms(input) }, ...narrowing] },
     select: conversationThreadSelect,

@@ -64,6 +64,8 @@ export type AddFileVersionInput = KnowledgePageVersionDisclosureInput & {
   requireObservedDraft?: boolean
   /** A streamed run result will retain the exact bytes saved here. */
   retainForRun?: boolean
+  /** One step of a design: this save and what it replaces can both be gone back to (`page-steps.ts`). */
+  keepStep?: boolean
   /** Admit extraction in the same transaction before the draft is advanced. */
   onVersionWritten?: (tx: Prisma.TransactionClient, version: KnowledgePageVersionRecord) => Promise<void>
   /** An autosaving editor's save (`version-collapse.ts`); absent = its own sealed version. */

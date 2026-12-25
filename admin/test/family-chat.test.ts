@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { buildFamilyChats, familyChatName, orderFamilyChats } from '../src/family/chat/chat-list'
+import { STARTER_KEYS, starterKeyOf, startersOf } from '../src/family/chat/chat-starters'
 import {
   chatsOneToOneOnly,
   familyNewChatPath,
@@ -97,21 +99,26 @@ test('New chat: one person or one helper is one to one; several make a group', (
     { agentId: 'nessie', kind: 'one-to-one-only' })
 })
 
-test('New chat offers everyone else, Nessie to everybody and the family\'s helpers to parents', () => {
+test('New chat offers everyone else, Nessie and opened helpers to everybody and every helper to parents', () => {
   const agents = [
     agent('nessie', 'Nessie', [], { agentKind: 'personal_assistant', dmAddressable: true, systemManaged: true }),
     agent('designer', 'Agent Designer', [], { dmAddressable: true, systemManaged: true }),
     agent('tick', 'Tick', [], { systemManaged: false }),
+    agent('digit', 'Digit', [], { memberConversations: true, systemManaged: false }),
   ]
   const users = [user('mum', 'Sarah', []), user('tom', 'Tom', []),
     { ...user('gone', 'Gone', []), deactivatedAt: at(1) } as UserRecord]
   const parent = newChatChoices({ agents, meUserId: 'mum', parent: true, users })
   assert.deepEqual(parent.people.map((person) => person.id), ['tom'])
-  assert.deepEqual(parent.helpers.map((helper) => helper.id), ['nessie', 'tick'])
+  assert.deepEqual(parent.helpers.map((helper) => helper.id), ['nessie', 'tick', 'digit'])
+  // A helper a parent did not open to the family is not offered to anybody else.
   const child = newChatChoices({ agents, meUserId: 'tom', parent: false, users })
-  assert.deepEqual(child.helpers.map((helper) => helper.id), ['nessie'])
-  assert.equal(chatsOneToOneOnly(agents[0]!), true)
-  assert.equal(chatsOneToOneOnly(agents[2]!), false)
+  assert.deepEqual(child.helpers.map((helper) => helper.id), ['nessie', 'digit'])
+  assert.equal(chatsOneToOneOnly(agents[0]!, { parent: true }), true)
+  assert.equal(chatsOneToOneOnly(agents[2]!, { parent: true }), false)
+  assert.equal(chatsOneToOneOnly(agents[3]!, { parent: true }), false)
+  // Only a parent places a helper among several people.
+  assert.equal(chatsOneToOneOnly(agents[3]!, { parent: false }), true)
 })
 
 test('New chat opens from anywhere with people or a helper already chosen', () => {
@@ -130,4 +137,41 @@ test('every chat screen is a family-chat surface under the Chat root', () => {
   }
   assert.equal(matchSurface('/family/chat/new')?.surface.identityOf?.(matchSurface('/family/chat/new')!.match), 'new-chat')
   assert.ok(familyChatSurfaces.length >= 4)
+})
+
+test('an empty chat offers things to ask only with Nessie or one helper the family has words for', () => {
+  const helperChat = (over: Partial<Parameters<typeof starterKeyOf>[0]> = {}) => ({
+    helpers: [agent('digit-agent', 'Digit', ['digit'], { recruitKey: 'digit' })],
+    kind: 'helper' as const, people: [], personalAssistant: false, ...over,
+  })
+  assert.equal(starterKeyOf(helperChat()), 'digit')
+  assert.equal(starterKeyOf(helperChat({ helpers: [], personalAssistant: true })), 'nessie')
+  // A helper the family made itself, a work recruit, or two helpers: no words to offer.
+  assert.equal(starterKeyOf(helperChat({ helpers: [agent('own', 'Biscuit', ['own'])] })), null)
+  assert.equal(starterKeyOf(helperChat({ helpers: [agent('sales', 'Sales', ['s'], { recruitKey: 'sales-director' })] })), null)
+  assert.equal(starterKeyOf(helperChat({
+    helpers: [agent('a', 'Digit', ['c'], { recruitKey: 'digit' }), agent('b', 'Tick', ['c'], { recruitKey: 'tick' })],
+  })), null)
+  // People talk to each other in their own words.
+  assert.equal(starterKeyOf(helperChat({ kind: 'family' })), null)
+  assert.equal(starterKeyOf(helperChat({ kind: 'group' })), null)
+  assert.equal(starterKeyOf(helperChat({ kind: 'person', people: [user('dad', 'Dan', [])] })), null)
+})
+
+test('every helper has three things to ask, in English and in Czech', () => {
+  for (const language of ['en-GB', 'cs']) {
+    const words = JSON.parse(readFileSync(new URL(`../src/i18n/locales/${language}/family-chat.json`, import.meta.url), 'utf8')) as {
+      starters: Record<string, Record<string, string> | string>
+    }
+    const read = ((key: string) => key.split('.').reduce<unknown>(
+      (node, part) => (node as Record<string, unknown> | undefined)?.[part], words)) as never
+    assert.equal(typeof words.starters.title, 'string')
+    assert.deepEqual(Object.keys(words.starters).filter((key) => key !== 'title').sort(), [...STARTER_KEYS].sort())
+    for (const key of STARTER_KEYS) {
+      const lines = startersOf(key, read)
+      assert.equal(lines.length, 3, `${language} ${key}`)
+      for (const line of lines) assert.ok(typeof line === 'string' && line.trim().length > 0 && line.length <= 60, `${language} ${key}: ${line}`)
+      assert.equal(new Set(lines).size, 3, `${language} ${key} repeats a line`)
+    }
+  }
 })

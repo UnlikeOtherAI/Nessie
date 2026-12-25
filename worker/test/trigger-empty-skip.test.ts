@@ -207,6 +207,11 @@ const makeSweepPrisma = (opts: {
     agentTriggerDelivery: {
       create: async ({ data }: { data: { triggerId: string; status: string } }) => {
         if (data.status === 'skipped') calls.skippedDeliveries.push(data)
+        if (data.status === 'failed') {
+          existingDelivery = { id: DELIVERY_ID, status: data.status }
+          calls.failedDeliveries.push(data)
+          return { id: DELIVERY_ID }
+        }
         deliveredTriggerId = data.triggerId
         return { id: DELIVERY_ID }
       },
@@ -227,7 +232,19 @@ const makeSweepPrisma = (opts: {
       findFirst: async () => null,
     },
     task: { create: async () => ({ id: TASK_ID }) },
-    $queryRaw: async (query: { strings?: string[]; values?: unknown[] }) => {
+    $queryRaw: async (
+      query: { strings?: string[]; values?: unknown[] } | TemplateStringsArray, ...parameters: unknown[]
+    ) => {
+      if ('raw' in query) {
+        if (query.join('').includes('FROM agent_triggers')) {
+          assert.match(query.join(''), /SELECT id FROM agent_triggers WHERE id = ::uuid FOR NO KEY UPDATE/)
+          assert.deepEqual(parameters, [TRIGGER_ID])
+          return [{ id: TRIGGER_ID }]
+        }
+        assert.match(query.join(''), /SELECT id FROM agents WHERE id = ::uuid AND deleted_at IS NULL FOR SHARE/)
+        assert.deepEqual(parameters, [AGENT_ID])
+        return [{ id: AGENT_ID }]
+      }
       const sql = query.strings?.join('') ?? ''
       const values = query.values ?? []
       if (sql.includes('AS "taskSetParentCurrent"')) {

@@ -2,12 +2,13 @@ import { documentPublicationPolicy } from '../services/knowledge-document-policy
 import { routeParams } from '../lib/request-input.js'
 import { randomUUID } from 'node:crypto'
 import type { FastifyInstance } from 'fastify';
-import { KnowledgePageRevisionConflictError, purgeArchiveFileCleanups, canWriteSpace, coreDocumentFilename, isAgentCoreDocumentPage, restoreSpreadsheetVersion, type KnowledgePageRecord } from '@nessie/knowledge';
+import { KnowledgePageRevisionConflictError, purgeArchiveFileCleanups, canWriteSpace, coreDocumentFilename, isAgentCoreDocumentPage, isHtmlFilePage, restoreSpreadsheetVersion, type KnowledgePageRecord } from '@nessie/knowledge';
 import { attributionFromActorContext } from '@nessie/runtime';
 import { MoveKnowledgePageBodySchema, PublishKnowledgePageBodySchema, RestoreKnowledgePageVersionBodySchema, UpdateKnowledgePageBodySchema } from '../contracts/knowledge-base.js';
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js';
 import { readIfMatchRevision, sendMalformedIfMatch, sendRevisionConflict } from '../lib/if-match.js';
 import { emitAuditEvent } from '../services/audit.js';
+import { publishDirectoryChange } from '../realtime/publish-invalidation.js';
 import { actorAuthorType, attachPageEnvelope, createKnowledgeAccess, requireKnowledgePolicy, requireAgentCoreDocumentEditAuthority, requestIds, type KnowledgeRouteDeps } from './knowledge-base-access.js';
 import { sendKnowledgeMutationError } from './knowledge-base-errors.js';
 import { createSpreadsheetRouteContext, sendSpreadsheetError, spreadsheetActorFor, type SpreadsheetRouteContext } from './knowledge-spreadsheets-context.js';
@@ -18,6 +19,8 @@ import { registerSavedReplyImportRoute } from './comms/saved-reply-import.js'
 import { registerKnowledgeBodyDisclosureRoutes } from './knowledge-body-disclosure.js'
 import { registerKnowledgeSpaceRoutes } from './knowledge-spaces.js'
 import { registerKnowledgePageReadRoutes } from './knowledge-page-reads.js'
+import { registerKnowledgeLiveDraftRoute } from './knowledge-live-draft.js'
+import { registerKnowledgePageStepsRoute } from './knowledge-page-steps.js'
 import { registerKnowledgeLiveRoute } from './knowledge-live.js'
 import { registerKnowledgePackageRoutes } from './knowledge-packages.js'
 import { createKnowledgePresenceRouteContext, registerKnowledgePresenceRoutes } from './knowledge-presence.js'
@@ -50,6 +53,8 @@ export const registerKnowledgeBaseRoutes = (
   const presenceContext = createKnowledgePresenceRouteContext(deps, access)
   registerKnowledgeLiveRoute(app, deps, presenceContext)
   registerKnowledgePresenceRoutes(app, deps, presenceContext)
+  registerKnowledgeLiveDraftRoute(app, deps, presenceContext)
+  registerKnowledgePageStepsRoute(app, deps, access)
   registerKnowledgePackageRoutes(app, deps)
 
   // Lazy and memoised: the restore branch is the only spreadsheet work this
@@ -154,6 +159,7 @@ export const registerKnowledgeBaseRoutes = (
         ...requestIds(request),
       })
     }
+    publishDirectoryChange(deps.realtimeHub, actorContext, { kind: 'knowledge-page', id: page.id, spaceId: page.spaceId })
     return createApiResponse(attachPageEnvelope(await projectPageParent(page, space, viewer), decision))
   })
 
@@ -200,6 +206,7 @@ export const registerKnowledgeBaseRoutes = (
       outcome: 'success',
       ...requestIds(request),
     })
+    publishDirectoryChange(deps.realtimeHub, actorContext, { kind: 'knowledge-page', id: page.id, spaceId: page.spaceId })
     return createApiResponse(attachPageEnvelope(page, decision))
   })
 
@@ -263,6 +270,7 @@ export const registerKnowledgeBaseRoutes = (
       metadata: { publishedVersionId: page.publishedVersionId },
       ...requestIds(request),
     })
+    publishDirectoryChange(deps.realtimeHub, actorContext, { kind: 'knowledge-page', id: page.id, spaceId: page.spaceId })
     return createApiResponse(attachPageEnvelope(page, decision))
   })
 
@@ -316,6 +324,7 @@ export const registerKnowledgeBaseRoutes = (
       metadata: { parentPageId: page.parentPageId, position: page.position },
       ...requestIds(request),
     })
+    publishDirectoryChange(deps.realtimeHub, actorContext, { kind: 'knowledge-page', id: page.id, spaceId: page.spaceId })
     return createApiResponse(attachPageEnvelope(page, decision))
   })
 
@@ -392,6 +401,7 @@ export const registerKnowledgeBaseRoutes = (
         authorType: actorAuthorType(actorContext),
         changeComment: body.changeComment,
         expectedRevision: ifMatch.kind === 'revision' ? ifMatch.revision : existingPage.revision,
+        keepStep: isHtmlFilePage(existingPage),
         releaseAttachment: attachmentId => deps.fileService.delete(
           attachmentId, actorContext.tenant.organizationId, attributionFromActorContext(actorContext),
           undefined, { onlyUnreferenced: true },
@@ -418,6 +428,7 @@ export const registerKnowledgeBaseRoutes = (
       metadata: { restoredVersionId: versionId, latestVersionId: page.latestVersion?.id ?? null },
       ...requestIds(request),
     })
+    publishDirectoryChange(deps.realtimeHub, actorContext, { kind: 'knowledge-page', id: page.id, spaceId: page.spaceId })
     return createApiResponse(attachPageEnvelope(page, decision))
   })
 }
