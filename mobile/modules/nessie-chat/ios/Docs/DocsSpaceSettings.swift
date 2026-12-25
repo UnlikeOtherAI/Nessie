@@ -185,7 +185,7 @@ struct DocsSpaceSettings: View {
         agents = try await api.get("/api/v1/agents").items
       }
       if isProjectFolder(found) {
-        let projects = try await api.get("/api/v1/projects").items
+        let projects = try await api.get("/api/v1/tasks/projects").items
         projectName = projects.first { $0.id == found["projectId"].text }?["name"].text ?? ""
       }
       used = DocsSpaceSettings.bytes(try await DocsAPI.storage(api, scope: "space", id: spaceID))

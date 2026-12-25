@@ -80,7 +80,7 @@ private suspend fun tableCardForm(
 private suspend fun tableProjectForm(session: PageSession, projectId: String): TableCardForm {
     if (projectId.isEmpty()) return TableCardForm.CantOpen
     return try {
-        val project = session.projRows("/api/v1/projects").firstOrNull { it.id == projectId }
+        val project = session.projRows("/api/v1/tasks/projects").firstOrNull { it.id == projectId }
         if (project == null) TableCardForm.CantOpen else TableCardForm.ProjectOnly(project.text("name"))
     } catch (cancelled: CancellationException) {
         throw cancelled

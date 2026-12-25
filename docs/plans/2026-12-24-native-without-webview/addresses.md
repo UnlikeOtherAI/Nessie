@@ -61,6 +61,7 @@ No app was built or run for this table, so it says which screen claims an addres
 | /search | `GlobalSearchNativePage` | `GlobalSearchNativePage` |
 | /news | `NewsNativePage` | `NewsNativePage` |
 | /feedback (help button on the iPad and tablet bar) | `FeedbackNativePage` | `FeedbackNativePage` |
+| /browser-window/:sessionId (Nessie Desktop's pop-out) | `ChannelBrowserWindowPage` | `BrowserWindowPage` |
 
 ## Dev
 
@@ -134,7 +135,6 @@ No app was built or run for this table, so it says which screen claims an addres
 | /bootstrap (first account on a new server) | `FirstRunScreen`, while nobody is signed in (`mobile/src/core/sign-in/entrance.ts`) | same |
 | /shared/:token, /team-archived, /newsletter/subscribe/:formId[/:outcome], /newsletter/unsubscribe/:token, /contact/:formId[/:outcome] | public pages: not claimed as app links, so they open in the browser. Archiving a team in the app needs no receipt page: `native-admin/ArchiveTeam.tsx` reads the receipt and the app says what became of it | same |
 | /site-agent/embed/:publicId, /site-agent/sign-in/:publicId | for other websites; not an app screen | same |
-| /browser-window/:sessionId (desktop pop-out) | missing; the app draws the browser in the conversation | same |
 
 ## Links the server writes
 
@@ -150,8 +150,13 @@ No app was built or run for this table, so it says which screen claims an addres
 
 ## What is still missing
 
-- A known address with a query field or value its table does not list says it cannot be opened here, where the web ignores
-  the field. The tables are `packages/screen-bar/src/{admin,projects,chat-location,finance}.ts`.
-- A tapped system link opens the app only for the sections in `mobile/variants/hosted-links.js`, so `/calendar` and
-  `/feedback` links open in the browser.
-- `/browser-window/:sessionId` has no native screen (table above).
+Nothing on this list. What was here is done:
+
+- A query field or value the screen's table does not list is dropped, as the web ignores it (`resolveAddress` in
+  `presenter.ts`), so a known address no longer says it cannot be opened.
+- `/calendar`, `/feedback` and `/browser-window` links open the app. The sections are in `mobile/variants/hosted-links.js`
+  (Android intent filters), `packages/schemas/src/native-hosted-link.ts` (the parser) and
+  `infrastructure/docker/native-links/{app,root}-aasa.json` (iOS); `mobile/src/core/app-links.test.ts` compares them. They
+  work on a phone after the admin and website images are deployed with those files and a build with the new list is installed.
+- `/browser-window/:sessionId` has a screen (table above). The address names only the browser, so an agent's window size is
+  still changed from its conversation. The Mac app does not claim these links: it opens that page in a window of its own.

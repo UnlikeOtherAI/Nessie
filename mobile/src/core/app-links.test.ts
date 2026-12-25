@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import test from 'node:test'
 import { answer, faults, room, settled } from './core-fixtures'
 import { approvalTeam, classifyLink, type LinkConfig, type TeamIds } from './links/classify'
@@ -28,6 +30,33 @@ test('a link to this app opens in the app, and only a link to somewhere else lea
   for (const url of ['nessie://other', 'javascript:alert(1)', 'https://ada:pw@example.com/', 'https://a.example\\b',
     'https://example.com/\u0000', 'file:///etc/hosts', '', `https://example.com/${'a'.repeat(4096)}`]) {
     assert.deepEqual(classifyLink(url, CONFIG), { kind: 'refused' }, url)
+  }
+})
+
+test('every section the system hands to the app is one it opens, on iOS and Android alike', () => {
+  const sections: string[] = createRequire(import.meta.url)('../../variants/hosted-links').workSections
+  const associated = (file: string, prefix: string, app: string): string[] => {
+    const site = JSON.parse(readFileSync(
+      new URL(`../../../infrastructure/docker/native-links/${file}`, import.meta.url), 'utf8'))
+    const details: { appIDs: string[]; components: { '/': string }[] }[] = site.applinks.details
+    const paths = details.filter(detail => detail.appIDs.includes(app))
+      .flatMap(detail => detail.components.map(component => component['/']))
+    const named = paths.filter(path => !path.endsWith('/*')).map(path => path.slice(prefix.length))
+    assert.deepEqual(paths, named.flatMap(name => [`${prefix}${name}`, `${prefix}${name}/*`]), file)
+    return named
+  }
+  const phone = '23B7GTLBN7.com.unlikeotherai.nessie'
+  for (const [file, prefix] of [['app-aasa.json', '/'], ['root-aasa.json', '/*/']] as const) {
+    assert.deepEqual(associated(file, prefix, phone), sections, file)
+    // The Mac app gives a browser a window of its own; its main window is no place for that page.
+    assert.deepEqual(associated(file, prefix, `${phone}.desktop`),
+      sections.filter(section => section !== 'browser-window'), file)
+  }
+  for (const section of sections) {
+    assert.deepEqual(classifyLink(`https://app.nessie.works/${section}`, CONFIG),
+      { kind: 'open', address: `/${section}` })
+    assert.deepEqual(classifyLink(`https://acme.nessie.works/sales/${section}`, CONFIG),
+      { kind: 'team', host: 'acme.nessie.works', team: 'sales', address: `/${section}` })
   }
 })
 

@@ -8,6 +8,8 @@ import SwiftUI
   @Published private(set) var detail: ChatValue = .null
   @Published private(set) var busy = false
   @Published private(set) var problem: String?
+  /// The server no longer shows this browser: it closed, or it is not this person's to watch.
+  @Published private(set) var gone = false
 
   init(api: ChatAPI, session: String) {
     self.api = api
@@ -27,9 +29,12 @@ import SwiftUI
       let read = try await api.get(path)
       guard api.isActive, !Task.isCancelled, read != .null else { return }
       detail = read
+      gone = false
     } catch {
-      // A closed browser is no longer readable; the list beside it says so on its next read.
-      if !Task.isCancelled, (error as? ChatFailure)?.status == 404 { detail = .null }
+      if !Task.isCancelled, (error as? ChatFailure)?.status == 404 {
+        detail = .null
+        gone = true
+      }
     }
   }
 
@@ -111,6 +116,7 @@ struct ChannelBrowserViewer: View {
   /// Take control was pressed on the conversation's miniature: claim once, whoever's run this is.
   private let takeRequested: Bool
   private let handBackTo: String
+  /// An agent's window is sized through its conversation; empty where the browser stands on its own.
   private let thread: String
   private let ended: () -> Void
 
@@ -143,12 +149,14 @@ struct ChannelBrowserViewer: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: NessieSpace.s8) {
-      if model.detail == .null {
+      if model.gone {
+        NessieEmptyState(L("This browser has closed."), icon: .globe)
+      } else if model.detail == .null {
         NessieSpinner(L("Connecting to the browser…"))
       } else {
         heading
         if canDrive { navigation }
-        if model.live && (!direct || canDrive) { windowSize }
+        if model.live && (direct ? canDrive : !thread.isEmpty) { windowSize }
         ChannelBrowserSurface(canvas: canvas, canDrive: canDrive)
         if canDrive { keyboard }
         if let problem = model.problem { NessieNotice(problem, tone: .danger) }

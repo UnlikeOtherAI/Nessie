@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 
 @MainActor struct ClientsInboxNew: View {
@@ -241,6 +242,11 @@ struct ClientsInboxTicket: View {
               .replacingOccurrences(of: "{{project}}", with: destination.label)).font(.footnote)
           }
           TextField(inboxText("tickets.instructionLabel"), text: $instruction, axis: .vertical)
+          if drafting != nil { NessieSpinner(inboxText("tickets.drafting")) }
+          if response != .null {
+            Text(inboxText("tickets.writtenIn").replacingOccurrences(of: "{{language}}", with: draftLanguage))
+              .font(.footnote)
+          }
           Button(inboxText(response == .null ? "tickets.draftWithAi" : "tickets.draftAgain")) {
             if title.isEmpty && detail.isEmpty && summary.isEmpty { Task { await draftTicket() } }
             else { replaceDraft = true }
@@ -273,6 +279,7 @@ struct ClientsInboxTicket: View {
         await restoreTicket()
         do {
           projects = try await api.get("/api/v1/tasks/projects").items
+            .filter { $0["viewerCanWrite"] != .flag(false) && $0["archivedAt"].text.isEmpty }
           let previous = UserDefaults.standard.string(forKey: projectPreference)
           project = projects.first { $0.id == previous }?.id ?? projects.first?.id ?? ""
         }
@@ -292,6 +299,17 @@ struct ClientsInboxTicket: View {
       }
     }
   }
+  private var draftLanguage: String {
+    let tag = response["draft"]["language"].text
+    return tag == "und" ? inboxText("translation.unknownLanguage")
+      : chatLocale().localizedString(forIdentifier: tag) ?? tag
+  }
+  private func draftReason(_ error: Error) -> String {
+    guard let failure = error as? ChatFailure else { return inboxText("tickets.draftFailed") }
+    if failure.code == "TICKET_DRAFT_MODEL_UNAVAILABLE" { return inboxText("tickets.modelUnavailable") }
+    if failure.status == 402 { return inboxText("tickets.noCredits") }
+    return inboxReason(failure, fallback: "tickets.draftFailed")
+  }
   @MainActor private func draftTicket() async {
     guard !busy else { return }
     busy = true
@@ -300,7 +318,8 @@ struct ClientsInboxTicket: View {
     defer { if drafting == generation { busy = false; drafting = nil } }
     var input = ["projectId": project, "boardId": selection.board]
     if !anchor.isEmpty { input["anchorMessageId"] = anchor }
-    if !instruction.isEmpty { input["instruction"] = instruction }
+    // The server takes no more than this of what the draft should focus on.
+    if !instruction.isEmpty { input["instruction"] = String(instruction.prefix(500)) }
     do {
       let result = try await api.get(base + "/ticket-draft", "POST", input)
       guard drafting == generation else { return }
@@ -313,7 +332,7 @@ struct ClientsInboxTicket: View {
       selection.priority = draft["priority"].text
       files = Set(response["files"].items.filter { $0["suggested"].yes }.map { $0["attachmentId"].text })
       error = ""
-    } catch { if drafting == generation { self.error = inboxReason(error) } }
+    } catch { if drafting == generation { self.error = draftReason(error) } }
   }
   @MainActor private func restoreTicket() async {
     do {

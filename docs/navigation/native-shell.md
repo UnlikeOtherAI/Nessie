@@ -529,7 +529,11 @@ Family on iOS and Android associates its own pages under
 `family.nessie.works/app`. The corresponding association files are served
 directly by the admin and website images at `/.well-known/`; the apex hosts
 the wildcard association. The [hosted link parser](../../packages/schemas/src/native-hosted-link.ts)
-turns such a link into an address inside the app.
+turns such a link into an address inside the app. A new section is added to that
+parser, to `mobile/variants/hosted-links.js` and to the `app` and `root`
+association files; `mobile/src/core/app-links.test.ts` fails when they differ.
+The macOS wrapper does not claim `/browser-window`, which it opens in a window
+of its own.
 Before a team link opens, `/api/hosts/team` checks membership with the
 current session. For a link to another team, Nessie first uses the current
 sign-in to open that team. If UOA asks the person to sign in again, the app

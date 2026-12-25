@@ -24,7 +24,8 @@ private suspend fun facts(session: PageSession, spaceId: String): DocsSpaceFacts
     val space = DocsApi.space(session, spaceId)
     val manages = space.optBoolean("canManageAccess")
     val projectName = if (space.obj("metadata").optBoolean("projectDocuments")) {
-        session.projRows("/api/v1/projects").firstOrNull { it.id == space.text("projectId") }?.text("name").orEmpty()
+        session.projRows("/api/v1/tasks/projects").firstOrNull { it.id == space.text("projectId") }
+            ?.text("name").orEmpty()
     } else {
         ""
     }

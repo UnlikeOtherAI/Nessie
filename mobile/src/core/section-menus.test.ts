@@ -254,6 +254,34 @@ test('each Clients stage wears its own mark, in its own colour or its tone', () 
   assert.equal(row('stage:prospect')?.tone, 'info')
 })
 
+test('each mailbox of Clients opens its own settings, a shared one where the team manages it', () => {
+  const mailboxes = [
+    { id: 'm1', source: 'mailbox', label: 'Mine', address: 'me@acme.com', shared: false, problem: null },
+    { id: 'm2', source: 'mailbox', label: 'Support', address: 'support@acme.com', shared: true, problem: null },
+    { id: 'm3', source: 'mailbox', label: 'Sales', address: 'sales@acme.com', shared: true, problem: 'off' as const },
+    { id: 'g1', source: 'gmail', label: 'Gmail', address: 'me@gmail.com', shared: false, problem: null },
+    { id: 'o1', source: 'microsoft', label: 'Outlook', address: 'me@corp.com', shared: false, problem: null },
+  ]
+  const accounts = [
+    { id: 'e2', label: 'Support', provider: 'email', mailbox: 'm2', personal: false },
+    { id: 'e9', label: 'Page', provider: 'facebook', mailbox: '', personal: false },
+  ]
+  const column = clientsMenu.draw({ ...NO_CLIENTS_DATA, accounts, mailboxes }, { ...INPUT, expanded: () => true })
+  const row = (id: string) => column.entries.find(({ id: at }) => at === id)
+  const settings = (id: string) => row(id)?.commands.filter(({ role }) => role === 'menu')
+    .flatMap(({ items }) => items ?? []).map(item => [item.label, menuRequest(item.id)])
+  const opens = (address: string) => [['Open mailbox settings', { kind: 'open', address }]]
+  assert.deepEqual(settings('mailbox:mailbox:m1'), opens('/settings/accounts/mailbox:m1'))
+  // A shared mailbox that is also a channel keeps its queue's address and gains the same action.
+  assert.deepEqual(settings('mailbox:mailbox:m2'), opens('/admin/connections/mailbox:m2'))
+  assert.equal(row('mailbox:mailbox:m2')?.commands[0]?.id, 'open:/comms/inbox?view=all&endpoint=e2')
+  // One that cannot be read is fixed there too.
+  assert.deepEqual(settings('mailbox:mailbox:m3'), opens('/admin/connections/mailbox:m3'))
+  assert.deepEqual(settings('mailbox:gmail:g1'), opens('/settings/accounts/comms:g1'))
+  assert.deepEqual(settings('mailbox:microsoft:o1'), opens('/settings/accounts/comms:o1'))
+  assert.deepEqual(settings('account:e9'), [])
+})
+
 test('addresses sort by company and then by person', () => {
   assert.deepEqual(['zoe@acme.com', 'Ann@zeta.com', 'bob@Acme.com'].sort(compareNames),
     ['bob@Acme.com', 'zoe@acme.com', 'Ann@zeta.com'])

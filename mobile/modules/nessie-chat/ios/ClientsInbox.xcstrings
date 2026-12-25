@@ -20074,6 +20074,266 @@
         }
       }
     },
+    "tickets.writtenIn": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Written in {{language}}"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Written in {{language}}"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Written in {{language}}"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Napsáno v jazyce: {{language}}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verfasst auf {{language}}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rédigé en {{language}}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escrito en {{language}}"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scritto in {{language}}"
+          }
+        }
+      }
+    },
+    "tickets.drafting": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drafting the ticket from the conversation…"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drafting the ticket from the conversation…"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drafting the ticket from the conversation…"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Připravuji tiket z konverzace…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Ticket wird aus der Unterhaltung entworfen…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rédaction du ticket à partir de la conversation…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redactando el ticket a partir de la conversación…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sto preparando il ticket dalla conversazione…"
+          }
+        }
+      }
+    },
+    "tickets.draftFailed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The draft could not be written. Try again, or write the ticket yourself."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The draft could not be written. Try again, or write the ticket yourself."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The draft could not be written. Try again, or write the ticket yourself."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Návrh se nepodařilo napsat. Zkuste to znovu, nebo tiket napište sami."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Entwurf konnte nicht geschrieben werden. Versuchen Sie es erneut oder schreiben Sie das Ticket selbst."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le brouillon n’a pas pu être rédigé. Réessayez ou rédigez le ticket vous-même."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo redactar el borrador. Inténtalo de nuevo o escribe el ticket tú mismo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile scrivere la bozza. Riprova o scrivi il ticket tu stesso."
+          }
+        }
+      }
+    },
+    "tickets.modelUnavailable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No AI model is set up for where this team’s models may run. Write the ticket yourself."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No AI model is set up for where this team’s models may run. Write the ticket yourself."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No AI model is set up for where this team’s models may run. Write the ticket yourself."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro místo, kde smí běžet modely tohoto týmu, není nastavený žádný AI model. Tiket napište sami."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für den Ort, an dem die Modelle dieses Teams laufen dürfen, ist kein KI-Modell eingerichtet. Schreiben Sie das Ticket selbst."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun modèle d’IA n’est configuré pour l’endroit où les modèles de cette équipe peuvent s’exécuter. Rédigez le ticket vous-même."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay ningún modelo de IA configurado para donde pueden ejecutarse los modelos de este equipo. Escribe el ticket tú mismo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun modello di IA è configurato per dove possono girare i modelli di questo team. Scrivi il ticket tu stesso."
+          }
+        }
+      }
+    },
+    "tickets.noCredits": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are no credits left for an AI draft. Write the ticket yourself; creating it costs nothing."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are no credits left for an AI draft. Write the ticket yourself; creating it costs nothing."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are no credits left for an AI draft. Write the ticket yourself; creating it costs nothing."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na AI návrh už nezbývají kredity. Tiket napište sami, jeho vytvoření nic nestojí."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für einen KI-Entwurf sind keine Credits mehr übrig. Schreiben Sie das Ticket selbst; das Erstellen kostet nichts."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il ne reste plus de crédits pour un brouillon par IA. Rédigez le ticket vous-même ; le créer ne coûte rien."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No quedan créditos para un borrador con IA. Escribe el ticket tú mismo; crearlo no cuesta nada."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non restano crediti per una bozza con IA. Scrivi il ticket tu stesso; crearlo non costa nulla."
+          }
+        }
+      }
+    },
     "timeline.needsReply": {
       "localizations": {
         "en": {

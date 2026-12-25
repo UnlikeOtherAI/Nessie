@@ -2,6 +2,7 @@ package works.nessie.chat
 
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.platform.LocalContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.SimpleDateFormat
@@ -77,30 +78,70 @@ private fun TicketEditor(
     var epicSearch by remember(base, anchor, project, board) { mutableStateOf("") }
     var epics by remember(base, anchor, project, board) { mutableStateOf<List<JSONObject>>(emptyList()) }
     var pending by remember(base, anchor) { mutableStateOf(saved) }
-    var instruction by remember(base, anchor) { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
+    val drafting = remember(base, anchor) { InboxTicketDraft(scope) }
+    val uploads = remember(base, anchor) { InboxTicketFiles() }
+    val context = LocalContext.current
+    // The project and board of the last ticket are offered first, as on iOS.
+    val destinations = remember(context) { PersonStore.preferences(context, PersonPreferences.TicketDestinations) }
+    val projectKey = session.route.preferenceKey("clients/project")
+    val boardKey = session.route.preferenceKey("clients/board/$project")
     var suggestion by remember(base, anchor, project, board) { mutableStateOf<JSONObject?>(null) }
     var checkedFiles by remember(base, anchor, project, board) { mutableStateOf<Set<String>>(emptySet()) }
-    val projects = readPage("inbox-ticket-projects", actions.version) { session.page("/api/v1/tasks/projects").rows("data") }
-    val editable = pending == null && actions.busy == null
+    val projects = readPage("inbox-ticket-projects", actions.version) {
+        session.page("/api/v1/tasks/projects").rows("data")
+            .filter { it.opt("viewerCanWrite") != false && it.text("archivedAt").isEmpty() }
+    }
+    val editable = pending == null && actions.busy == null && !drafting.running
     val boards = if (project.isNotEmpty()) readPage(project, actions.version) {
         session.page("/api/v1/tasks/projects/${segment(project)}/boards").rows("data")
             .filter { it.text("managedSourceId").isEmpty() }
     } else Read(loading = false)
-    val selectedBoard = boards.value?.firstOrNull { it.id == board } ?: boards.value?.firstOrNull { it.optBoolean("isDefault") }
-        ?: boards.value?.firstOrNull()
+    val previousBoard = remember(boardKey) { destinations.getString(boardKey, null) }
+    val selectedBoard = boards.value?.firstOrNull { it.id == board }
+        ?: boards.value?.firstOrNull { it.id == previousBoard }
+        ?: boards.value?.firstOrNull { it.optBoolean("isDefault") } ?: boards.value?.firstOrNull()
     val members = if (project.isNotEmpty()) readPage("ticket-members" to project, actions.version) {
         session.page("/api/v1/tasks/projects/${segment(project)}/members").rows("data")
     } else Read(loading = false)
     val boardRoot = if (project.isNotEmpty() && selectedBoard != null)
         "/api/v1/tasks/projects/${segment(project)}/boards/${segment(selectedBoard.id)}" else ""
     val types = if (boardRoot.isNotEmpty()) readPage("ticket-types" to boardRoot, actions.version) {
-        session.page("$boardRoot/types").rows("data")
+        session.get("$boardRoot/types").rows("types")
     } else Read(loading = false)
     val boardLabels = if (boardRoot.isNotEmpty()) readPage("ticket-labels" to boardRoot, actions.version) {
-        session.page("$boardRoot/labels").rows("data")
+        session.get("$boardRoot/labels").rows("labels")
     } else Read(loading = false)
     val typeRows = types.value.orEmpty()
     val isEpicType = typeRows.firstOrNull { it.id == type }?.text("role") == "epic"
+    val ready = selectedBoard != null && types.value != null && boardLabels.value != null
+    val empty = title.isBlank() && purpose.isBlank() && detail.isBlank()
+    fun requestDraft(instruction: String) {
+        val input = JSONObject().put("projectId", project).put("boardId", selectedBoard?.id)
+        if (anchor.isNotEmpty()) input.put("anchorMessageId", anchor)
+        if (instruction.isNotEmpty()) input.put("instruction", instruction)
+        drafting.ask(session, "$base/ticket-draft", input) { result ->
+            val draft = result.obj("draft")
+            suggestion = result
+            title = draft.text("title")
+            purpose = draft.text("purpose")
+            detail = draft.text("detail")
+            // The draft's type fills the picker, so what the person then chooses is what the ticket gets.
+            type = draft.text("typeId").takeIf { id -> typeRows.any { it.id == id } }.orEmpty()
+            priority = draft.text("priority").ifEmpty { priority }
+            checkedFiles = result.rows("files").filter { it.optBoolean("suggested") }
+                .map { it.text("attachmentId") }.filter(String::isNotEmpty).toSet()
+        }
+    }
+    LaunchedEffect(projects.value) {
+        val rows = projects.value.orEmpty()
+        if (project.isNotEmpty() || rows.isEmpty()) return@LaunchedEffect
+        val previous = destinations.getString(projectKey, null)
+        project = (rows.firstOrNull { it.id == previous } ?: rows.first()).id
+    }
+    LaunchedEffect(boardRoot, ready) {
+        if (ready && empty && pending == null && !drafting.asked) requestDraft("")
+    }
     // Epic search, debounced like iOS; a task becomes the parent when chosen.
     LaunchedEffect(boardRoot, epicSearch) {
         epics = emptyList()
@@ -113,21 +154,28 @@ private fun TicketEditor(
         }.onSuccess { if (session.active()) epics = it }
     }
     NessieSection(title = session.inbox("tickets.create")) {
-        if (projects.failed || boards.failed) NessieErrorState(session.inbox("tickets.retry"), onRetry = actions::refresh)
+        if (projects.failed || boards.failed || types.failed || boardLabels.failed) {
+            NessieErrorState(session.inbox("tickets.retry"), onRetry = actions::refresh)
+        }
         if (editable) {
             InboxChoice(projects.value?.firstOrNull { it.id == project }?.ticketLabel()
                 ?: session.inbox("tickets.projectRequired"), projects.value.orEmpty().map { row ->
-                row.ticketLabel() to { project = row.id }
+                row.ticketLabel() to {
+                    project = row.id
+                    destinations.edit().putString(projectKey, row.id).apply()
+                }
             })
             if (!boards.value.isNullOrEmpty()) InboxChoice(selectedBoard?.ticketLabel()
                 ?: session.inbox("projects.taskDialog.board"), boards.value.orEmpty().map { row ->
-                row.ticketLabel() to { board = row.id }
+                row.ticketLabel() to {
+                    board = row.id
+                    destinations.edit().putString(boardKey, row.id).apply()
+                }
             })
             InboxChoice(session.inbox("projects.taskDialog.priority.$priority"),
                 listOf("low", "medium", "high", "urgent").map { value ->
                     session.inbox("projects.taskDialog.priority.$value") to { priority = value }
                 })
-            val typeRows = types.value.orEmpty()
             if (typeRows.isNotEmpty()) InboxChoice(
                 typeRows.firstOrNull { it.id == type }?.ticketLabel()
                     ?: session.inbox("projects.taskDialog.typeNone"),
@@ -173,39 +221,28 @@ private fun TicketEditor(
                 SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).parse(due) ?: Date(), { date ->
                     due = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(date)
                 }, mode = NessieDateMode.Date)
-            if (selectedBoard != null) {
-                NessieTextArea(instruction, { instruction = it }, session.inbox("tickets.instructionLabel"))
-                if (title.isBlank() && purpose.isBlank() && detail.isBlank()) {
-                    PageButton(session.inbox("tickets.draftWithAi")) {
-                        actions.submit("ticket-draft", session.inbox("tickets.retry")) {
-                            val input = JSONObject().put("projectId", project).put("boardId", selectedBoard.id)
-                            if (anchor.isNotEmpty()) input.put("anchorMessageId", anchor)
-                            if (instruction.isNotBlank()) input.put("instruction", instruction)
-                            val result = session.post("$base/ticket-draft", input)
-                            val draft = result.obj("draft")
-                            suggestion = result
-                            title = draft.text("title")
-                            purpose = draft.text("purpose")
-                            detail = draft.text("detail")
-                            priority = draft.text("priority").ifEmpty { priority }
-                            checkedFiles = result.rows("files").filter { it.optBoolean("suggested") }
-                                .map { it.text("attachmentId") }.filter(String::isNotEmpty).toSet()
-                        }
-                    }
-                }
-            }
-        }
+            InboxTicketDraftControls(session, drafting, suggestion?.obj("draft")?.text("language"), empty, ready,
+                ::requestDraft)
+        } else if (drafting.running) InboxTicketDrafting(session, drafting)
         NessieTextField(title, { title = it }, session.inbox("ticketTitle"), enabled = editable)
         NessieTextArea(purpose, { purpose = it }, session.inbox("ticketSummary"), enabled = editable)
         NessieTextArea(detail, { detail = it }, session.inbox("ticketDescription"), enabled = editable)
-        suggestion?.rows("files")?.forEach { file ->
+        val offered = suggestion?.rows("files").orEmpty()
+        if (offered.isNotEmpty()) PageNote(session.inbox("tickets.files"))
+        offered.forEach { file ->
             val id = file.text("attachmentId")
             if (id.isNotEmpty()) NessieListRow(file.text("name"), isSelected = id in checkedFiles, onClick = {
                 if (editable) checkedFiles = if (id in checkedFiles) checkedFiles - id else checkedFiles + id
             })
         }
+        InboxTicketUploads(session, uploads, editable)
+        projects.value?.firstOrNull { it.id == project }?.let { destination ->
+            PageNote(session.inbox(if (checkedFiles.isEmpty()) "tickets.audience" else "tickets.audienceWithFiles",
+                "project" to destination.ticketLabel()))
+        }
         PageButton(session.inbox(if (pending == null) "tickets.create" else "tickets.retry"),
-            actions.busy == null && (pending != null || selectedBoard != null && title.isNotBlank())) {
+            actions.busy == null && !drafting.running && !uploads.uploading &&
+                (pending != null || selectedBoard != null && title.isNotBlank())) {
             actions.submit("ticket", session.inbox("tickets.retry")) {
                 val existing = pending
                 if (existing != null && session.get("$base/tickets").rows("tickets").any {
@@ -229,7 +266,7 @@ private fun TicketEditor(
                         if (span != null) put("span", span)
                         else if (anchor.isNotEmpty()) put("span", JSONObject()
                             .put("fromMessageId", anchor).put("toMessageId", anchor))
-                        suggestion?.obj("draft")?.text("typeId")?.takeIf(String::isNotEmpty)?.let { put("typeId", it) }
+                        if (uploads.rows.isNotEmpty()) put("attachmentIds", JSONArray(uploads.rows.map { it.id }))
                     }
                 store.save(request)
                 pending = request
@@ -249,8 +286,9 @@ private fun TicketEditor(
                 close()
             }
         }
-        PageButton(session.inbox("tickets.cancel"), editable, close)
+        PageButton(session.inbox("tickets.cancel"), actions.busy == null && pending == null, close)
     }
 }
 
-private fun JSONObject.ticketLabel() = text("label").ifEmpty { text("name") }
+/** A project, board, type and label have a name; an epic is a ticket and has a title. */
+private fun JSONObject.ticketLabel() = text("label").ifEmpty { text("name") }.ifEmpty { text("title") }

@@ -50,6 +50,7 @@ struct ClientsCalendarPage: View {
             openPerson: { update(["view": "week", "people": $0["userId"].text]) },
             openEvent: open, addEvent: { add($0, on: day) }, meeting: { schedule($0) })
         }
+        ClientsCalendarLegend(showsFreeTime: focused == nil)
         ownAccountSection
         ClientsCalendarAvailability(api: api, setForYou: hoursSetForYou) { revision += 1 }
         ClientsCalendarManagement(api: api, calendars: calendars, hasProvider: !accounts.isEmpty,

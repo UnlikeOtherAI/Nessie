@@ -21,6 +21,7 @@ enum ProjectsSection: String {
   case search
   case news
   case feedback
+  case browserWindow
 }
 
 /// A Projects address the app draws natively: which screen owns it, and its parsed parts.
@@ -76,6 +77,7 @@ struct ProjectsRoute: Equatable {
     case .search: return projectsText("search.title")
     case .news: return projectsText("announcements.newsTitle")
     case .feedback: return projectsText("feedback.title")
+    case .browserWindow: return L("Browser")
     }
   }
 
@@ -111,6 +113,9 @@ struct ProjectsRoute: Equatable {
     if parts == ["search"] { return .search }
     if parts == ["news"] { return .news }
     if parts == ["feedback"] { return .feedback }
+    if parts.first == "browser-window" {
+      return parts.count == 2 && UUID(uuidString: parts[1]) != nil ? .browserWindow : nil
+    }
     if parts.first == "knowledge-base" { return knowledgeSection(of: parts) }
     // A dashboard opened from a conversation is the same page as inside its project.
     if parts.count == 6, parts[0] == "channels", parts[2] == "threads", parts[4] == "dashboards" {
@@ -209,7 +214,8 @@ struct ProjectsRoute: Equatable {
     ],
     .search: ["query", "mode"],
     .news: ["tab"],
-    .feedback: []
+    .feedback: [],
+    .browserWindow: []
   ]
 
   private static func draws(_ section: ProjectsSection, _ query: [String: String]) -> Bool {
