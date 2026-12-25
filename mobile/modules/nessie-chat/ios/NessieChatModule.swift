@@ -42,9 +42,6 @@ public final class NessieChatModule: Module {
     Function("admit") { (grant: [String: String], origin: String) in
       self.admit(grant, origin: origin)
     }
-    Function("adminScreen") { (owner: String, wire: String) in
-      AdminSnapshot.receive(owner: owner, wire: wire)
-    }
     // Help and the assistant, as JSON (Assistant/AssistantState.swift).
     Function("assistant") { (state: String) in
       DispatchQueue.main.async { MainActor.assumeIsolated { AssistantStore.shared.receive(state) } }

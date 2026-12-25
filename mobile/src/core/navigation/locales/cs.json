@@ -303,7 +303,13 @@
     "fallback": "Novinky otevřete z nabídky účtu.",
     "open": "Otevřít"
   },
-  "history": {"back": "Zpět", "forward": "Vpřed", "recent": "Nedávné kanály", "noRecent": "Žádné nedávné kanály", "help": "Nápověda a zpětná vazba"},
+  "history": {
+    "back": "Zpět",
+    "forward": "Vpřed",
+    "recent": "Nedávné kanály",
+    "noRecent": "Žádné nedávné kanály",
+    "help": "Nápověda a zpětná vazba"
+  },
   "sessionNotice": {
     "approval": "{{program}} čeká na vaše schválení",
     "question": "{{program}} má pro vás otázku",
@@ -313,5 +319,41 @@
     "body": "{{title}} · {{computer}}",
     "open": "Otevřít relaci",
     "turnEnded": "{{program}} čeká na vaši další zprávu"
+  },
+  "admin": {
+    "title": "Správa",
+    "failedWorkflowRuns": "Neúspěšné běhy pracovních postupů: {{total}}",
+    "groups": {
+      "agents": "Agenti",
+      "workflows": "Workflow",
+      "computers": "Počítače",
+      "billing": "Využití + fakturace",
+      "security": "Zabezpečení",
+      "connections": "Aplikace a propojení",
+      "finance": "Finance",
+      "preferences": "Profil",
+      "appearance": "Vzhled",
+      "people": "Lidé",
+      "models": "Modely AI",
+      "clients": "Klienti",
+      "phoneNumbers": "Telefonní čísla",
+      "emailAddresses": "E-mailové adresy",
+      "advanced": "Pokročilé",
+      "enterprise": "Enterprise",
+      "superUsers": "Superuživatelé"
+    }
+  },
+  "yourSettings": {
+    "title": "Vaše nastavení",
+    "items": {
+      "profile": "Profil",
+      "notifications": "Oznámení",
+      "appearance": "Vzhled",
+      "status": "Stav",
+      "google": "Google",
+      "accounts": "Připojené účty",
+      "computers": "Vaše počítače",
+      "security": "Zabezpečení"
+    }
   }
 }

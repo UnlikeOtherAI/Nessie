@@ -38,7 +38,7 @@ internal object NativeDeltaHttp {
         val bodyText = options["body"]
         val generation = route?.generation.orEmpty()
         val scope = route?.let(ReadScopes::of).orEmpty()
-        val excludedAddress = route == null || route.usesAdminScreen || isExcludedAddress(route.address)
+        val excludedAddress = route == null || route.isAdminPage || isExcludedAddress(route.address)
         val allowsDelta = kind == "json" && !excludedAddress && NativeReadCache.isCacheable(path, method)
         if (kind == "json" && method != "GET" && !NativeReadCache.isReadOnlyPost(path, method) && generation.isNotEmpty()) {
             PageReadCache.noteMutation(generation)

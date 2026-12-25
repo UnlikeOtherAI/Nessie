@@ -19,11 +19,7 @@ import {
   type PhoneTabAction,
 } from '../../navigation/phone-navigation-ledger'
 import { getPhoneTabRootPath } from '../../navigation/phone-navigation'
-import { NativePhoneNavigationBridge } from './NativePhoneNavigationBridge'
-import { isNativeAdminRoute, isNativeFinanceRoute } from '../../lib/native-shell'
-import { isNativeClientsRoute } from '../../navigation/native-clients-routes'
 import { useLocalBackRegistry, useLocalBackSnapshot } from '../../navigation/LocalBackContext'
-import { useNativeLargePhoneLandscapeApp } from '../../navigation/mobile-shell'
 import { resolveBack, type BackAction } from '../../navigation/back'
 import { menuRootState, menuSelectionHistory, readMenuReturnTo } from '../../navigation/menu-return'
 import { ANNOUNCER_ATTRIBUTE } from '../../navigation/settle'
@@ -51,7 +47,6 @@ export const PhoneNavigationProvider = ({ children }: { children: ReactNode }) =
   const navigationType = useNavigationType()
   const localBack = useLocalBackSnapshot()
   const backRegistry = useLocalBackRegistry()
-  const nativeLargePhoneLandscape = useNativeLargePhoneLandscapeApp()
   const { t } = useTranslation('shell')
   useTrackLocationKey()
 
@@ -102,20 +97,6 @@ export const PhoneNavigationProvider = ({ children }: { children: ReactNode }) =
     },
     [],
   )
-
-  // Clients restores its own Back path when the sidebar closes. Native Finance
-  // and Admin keep the same full-width detail. Hosted details return to their menu.
-  const wasNativeLargePhoneLandscape = useRef(nativeLargePhoneLandscape)
-  useLayoutEffect(() => {
-    const returnedToPortrait = wasNativeLargePhoneLandscape.current && !nativeLargePhoneLandscape
-    wasNativeLargePhoneLandscape.current = nativeLargePhoneLandscape
-    if (!returnedToPortrait || isNativeClientsRoute(location.pathname)) return
-    if (isNativeFinanceRoute(location.pathname + location.search)) return
-    if (isNativeAdminRoute(fullPath(location))) return
-
-    const menuPath = getPhoneTabRootPath(location.pathname)
-    if (location.pathname !== menuPath) redirect(menuPath)
-  }, [location, nativeLargePhoneLandscape, redirect])
 
   const value = useMemo<PhoneNavigationApi>(() => {
     const currentLedger = (): PhoneHistoryLedger => ledgerRef.current ?? ledger
@@ -255,7 +236,6 @@ export const PhoneNavigationProvider = ({ children }: { children: ReactNode }) =
   return (
     <PhoneNavigationContext.Provider value={value}>
       {children}
-      <NativePhoneNavigationBridge />
       {/* The one polite live region: the settled screen's heading, debounced
           (docs/navigation/overview.md §12). Overlays announce through their own
           dialog semantics instead. */}

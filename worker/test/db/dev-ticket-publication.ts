@@ -120,6 +120,7 @@ export async function checkPublication(db: PrismaClient, writer: TicketWriter, r
     if (name === 't3_thread_launch') {
       key = String(args.clientRequestId).split('/').at(-1)!
       branch = 'nessie-review/' + key
+      assert.match(String(args.title), /^Nessie: Review ticket /)
       assert.deepEqual(args.workspaceStrategy, { type: 'worktree', branch, baseRef: state.head, startFromOrigin: false })
       return ok({ threadId: 'review-' + key, projectId: 'demo', modelSelection: args.modelSelection,
         runId: 'review-run', status: 'running' })

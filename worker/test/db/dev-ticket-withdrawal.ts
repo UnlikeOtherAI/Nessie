@@ -103,6 +103,7 @@ export async function checkWithdrawnLaunch(parent: ReturnType<typeof ticketWorkT
       id = String(input.clientRequestId)
       launches++
       title = String(input.title)
+      assert.match(title, /^Nessie: /)
       if (lost) throw new Error('Lost start response')
       if (mode === 'accepted' || retiring) return { isError: false, content: [], structuredContent: {
         threadId, projectId: 'demo', modelSelection: input.modelSelection, runId: 'running-now', status: 'running' } }

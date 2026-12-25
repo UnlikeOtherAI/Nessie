@@ -1,9 +1,9 @@
 # The native stack
 
 Chapter of [Navigation — how it is done](overview.md). How the iOS and Android
-apps decide what is open and draw it. They have no web page and no web engine
-(`pnpm lint:no-web-engine`). What the admin still says to desktop and to phones
-installed before this is in [the native shell contract](native-shell.md).
+apps decide what is open and draw it. They have no web page, no web engine, and
+no JavaScript screen controllers (`pnpm lint:no-web-engine`). What the admin
+still says to desktop is in [the native shell contract](native-shell.md).
 
 On iOS one `UINavigationController` (`PhoneStackHost`,
 `mobile/modules/nessie-chat/ios/PhoneStack.swift`) draws every screen and the one
@@ -16,7 +16,7 @@ as [Compose pages](../testing/android-compose-pages.md).
 | Channels home | `ChannelsHomeView` | Compose, from the same reads |
 | A section's list | `MenuColumnView`, from a `MenuColumn` of the core | Compose, from the same model |
 | A page or a conversation | SwiftUI | Compose |
-| An Admin page | SwiftUI, from the model of Admin's controller | Compose, from the same model |
+| An Admin or Settings page | SwiftUI (`AdminPage` & `Admin/*`) | Compose (`AdminPage` & `admin/*`) |
 
 ## The app core
 
@@ -50,7 +50,7 @@ as [Compose pages](../testing/android-compose-pages.md).
   themselves.
 
 What each native request does now, and who owns it, is in
-[native actions](../plans/2026-12-24-native-without-webview/native-actions.md).
+[native actions](../done/2026-12-24-native-without-webview/native-actions.md).
 Tests: `mobile/src/core/*.test.ts`.
 
 ## Nessie Family
@@ -254,7 +254,7 @@ refused write is reported to the caller and is never replayed by a renewal.
 
 `packages/screen-bar/src/finance.ts` is the one list of Finance addresses, drawn
 in SwiftUI and Compose. Finance settings paint directly from the Finance API.
-Only routes with an `adminPage` grant wait for a model of an Admin controller.
+Other Admin routes open natively in `AdminPage` with no JavaScript controller.
 On a phone `/finance` is the native menu, and Overview opens `/finance/live`. The
 menu checks cash, sales, payroll, client and settings access independently and
 keeps the business selection on every link. Beside the list on a tablet, both

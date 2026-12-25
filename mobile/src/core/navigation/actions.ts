@@ -1,4 +1,3 @@
-import type { AdminHostHandle } from '../../admin-host'
 import type { SignedInSession, SignedInAccount } from '../contract'
 import type { AccessGate } from '../services'
 import type { Setting } from '../services/settings'
@@ -27,9 +26,12 @@ export type ActionHost = {
   signOut(): Promise<void>
   /** Asks for a newer bearer, and for `me` as it is now. */
   renew(): Promise<void>
-  admin(): AdminHostHandle | null
   /** A web address in what a person reads: a page of the app, or the browser. */
   follow(url: string): void
+  /** Opens an external URL in the system browser. */
+  openExternal?(url: string): void
+  /** Opens on-device dictation setup / screen. */
+  openDictation?(): void
   /** The person is writing on this screen, so a push waits. */
   editing(owner: string, busy: boolean): void
   openTeamPicker(): void
@@ -39,8 +41,8 @@ export type ActionHost = {
   showBrowser(screen: string, thread: string): void
   /** A conversation on this device posted a message, so an agent's answer may take the person to a page. */
   sent(value: string): void
-  /** The person chose another picture of themselves on a native screen. */
-  pictureReplaced(): void
+  /** The person chose another picture of themselves or their team on a native screen. */
+  pictureReplaced(whose?: 'person' | 'team'): void
   /** Whether the organisation may use Nessie, and the reminder about it. */
   access(): Pick<AccessGate, 'again' | 'dismiss'> | null
   /** Focus mode, the language or the text size, for this person everywhere. */
@@ -50,7 +52,7 @@ export type ActionHost = {
 
 /**
  * Answers what the native screens ask for
- * (docs/plans/2026-12-24-native-without-webview/native-actions.md). A request
+ * (docs/done/2026-12-24-native-without-webview/native-actions.md). A request
  * counts only while its screen is the one a person can touch, except for a
  * newer session, which a covered screen needs too.
  */
@@ -71,11 +73,11 @@ export class ScreenActions {
       // The screen gives its place to another: a new chat to the chat it made.
       case 'replace': return host.navigation.open(value, 'replace')
       case 'follow': return host.follow(value)
+      case 'open-external': return (host.openExternal ?? host.follow)(value)
+      case 'open-dictation': return host.openDictation?.()
       case 'back': return this.back(key)
       case 'close': return this.close(key)
       case 'confirm': return this.confirm(key)
-      case 'admin': return host.admin()?.perform(value)
-      case 'refresh': return this.run(host.admin()?.refresh() ?? Promise.resolve())
       case 'open-or-missing': return this.openOrMissing(key, value)
       // The screen knows no page for its own address: it says so, as for any other.
       case 'missing': return host.navigation.markMissing(key)
@@ -85,7 +87,8 @@ export class ScreenActions {
       case 'team-picker': return host.openTeamPicker()
       case 'open-browser': return this.run(host.openBrowser())
       case 'message-sent': return host.sent(value)
-      case 'picture-replaced': return host.pictureReplaced()
+      case 'picture-replaced': return host.pictureReplaced('person')
+      case 'team-picture-replaced': return host.pictureReplaced('team')
       case 'check-access': return host.access()?.again()
       case 'dismiss-billing': return host.access()?.dismiss()
       case 'focus': case 'language': case 'text-size': return host.change(id, value)
@@ -102,12 +105,7 @@ export class ScreenActions {
   create(value: string): void { this.openIf(creationAddress(value)) }
 
   /** The system's Back, or a screen's own. True when something closed. */
-  leave(): boolean {
-    const { state } = this.host.navigation.getView()
-    // A step inside an Admin screen closes before the screen does. UIKit has already popped by now.
-    if (!state.sheet && state.layout.platform === 'android' && this.host.admin()?.back() === true) return true
-    return this.host.navigation.back()
-  }
+  leave(): boolean { return this.host.navigation.back() }
 
   private openIf(address: string | null): void {
     if (address !== null) this.host.navigation.open(address)

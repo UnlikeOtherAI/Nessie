@@ -303,7 +303,13 @@
     "fallback": "Apri le novità dal menu del tuo account.",
     "open": "Apri"
   },
-  "history": {"back": "Indietro", "forward": "Avanti", "recent": "Canali recenti", "noRecent": "Nessun canale recente", "help": "Aiuto e feedback"},
+  "history": {
+    "back": "Indietro",
+    "forward": "Avanti",
+    "recent": "Canali recenti",
+    "noRecent": "Nessun canale recente",
+    "help": "Aiuto e feedback"
+  },
   "sessionNotice": {
     "approval": "{{program}} ha bisogno della tua approvazione",
     "question": "{{program}} ha una domanda per te",
@@ -313,5 +319,41 @@
     "body": "{{title}} · {{computer}}",
     "open": "Apri sessione",
     "turnEnded": "{{program}} aspetta il tuo prossimo messaggio"
+  },
+  "admin": {
+    "title": "Admin",
+    "failedWorkflowRuns": "Esecuzioni dei flussi di lavoro non riuscite: {{total}}",
+    "groups": {
+      "agents": "Agenti",
+      "workflows": "Workflow",
+      "computers": "Computer",
+      "billing": "Utilizzo + fatturazione",
+      "security": "Sicurezza",
+      "connections": "App e connessioni",
+      "finance": "Finanze",
+      "preferences": "Profilo",
+      "appearance": "Aspetto",
+      "people": "Persone",
+      "models": "Modelli IA",
+      "clients": "Clienti",
+      "phoneNumbers": "Numeri di telefono",
+      "emailAddresses": "Indirizzi email",
+      "advanced": "Avanzate",
+      "enterprise": "Enterprise",
+      "superUsers": "Super utenti"
+    }
+  },
+  "yourSettings": {
+    "title": "Le tue impostazioni",
+    "items": {
+      "profile": "Profilo",
+      "notifications": "Notifiche",
+      "appearance": "Aspetto",
+      "status": "Stato",
+      "google": "Google",
+      "accounts": "Account collegati",
+      "computers": "I tuoi computer",
+      "security": "Sicurezza"
+    }
   }
 }

@@ -30,6 +30,8 @@ internal enum class PersonPreferences(val file: String) {
     DevReports("dev-ci"),
     ReleaseNotes("nessie-release-notes"),
     VoiceInstallations("voice-installations"),
+    WorkflowDrafts("nessie-workflow-designer"),
+    AdminAgents("nessie-admin-agents"),
 }
 
 /** The person has left. A screen that closes after them has nothing to write any more. */

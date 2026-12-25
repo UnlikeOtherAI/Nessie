@@ -1,10 +1,9 @@
 {
   "schema": 1,
   "audience": "system",
-  "title": "Billing cycles stay on screen, and an invoice for credits opens in the phone apps",
+  "title": "Billing cycles stay on screen",
   "changes": [
     "The list of billing cycles was empty when you came back to it from the invoices. It now stays.",
-    "In the iOS and Android apps, an invoice with credits showed \"Something went wrong\". It now opens with its charges.",
     "In Nessie Family, the two billing history screens no longer talk about the teams of an organization."
   ]
 }
