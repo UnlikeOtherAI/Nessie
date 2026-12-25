@@ -149,7 +149,7 @@ struct FamilyChatMark: View {
     if chat.kind == .family {
       FamDisc(.wholeFamily, size: .large)
     } else if chat.personalAssistant {
-      FamilyHelpers.nessie(.md)
+      FamilyHelpers.nessie(.md).frame(width: FamSize.discLarge, height: FamSize.discLarge)
     } else if chat.kind == .group, chat.people.count > 1 {
       ZStack {
         disc(chat.people[0], .regular).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -161,6 +161,7 @@ struct FamilyChatMark: View {
       disc(person, .large)
     } else if let agent = chat.helpers.first {
       (helpers.first { $0.id == agent.id } ?? FamilyHelper(agent: agent, key: nil)).avatar(.md)
+        .frame(width: FamSize.discLarge, height: FamSize.discLarge)
     } else {
       FamDisc(.wholeFamily, size: .large)
     }
