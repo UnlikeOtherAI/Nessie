@@ -36,6 +36,7 @@ struct FinancePage: View {
   @ObservedObject var api: ChatAPI
   let route: FinanceRoute
   let action: ChatAction
+  @Environment(\.nativeListColumn) private var listColumn
   @State private var visible = false
 
   var body: some View {
@@ -53,8 +54,8 @@ struct FinancePage: View {
     .id(api.path)
     .navigationTitle(route.title)
     .navigationBarTitleDisplayMode(.inline)
-    .nessieTheme(palette.conversationTheme)
-    .environment(\.nessieStrings, palette.conversationStrings)
+    .nessieScope(listColumn ? .navigation : .content)
+    .nessieAppearance(palette)
     .onAppear { visible = true }
     .onDisappear { visible = false }
     .privacySensitive()

@@ -82,12 +82,11 @@ private struct FamilyNotesColumn: View {
   var body: some View { FamilyNotesShelves(screen: screen, current: selection.current) }
 }
 
-/// The list column in the person's theme. Not every menu that stands in it sets the theme itself.
-private struct ListColumnLook<Content: View>: View {
+/// The Projects or Finance menu in the colours of the app's own navigation, like the lists of the other sections.
+struct ListColumnLook: ViewModifier {
   @EnvironmentObject private var palette: ChatPalette
-  let content: Content
 
-  var body: some View { content.nessieAppearance(palette) }
+  func body(content: Content) -> some View { content.nessieScope(.navigation).nessieAppearance(palette) }
 }
 
 /// The Projects or Finance menu, or Nessie Family's chats or notes, in the iPad's list column. Each reads its own rows.
@@ -110,7 +109,7 @@ final class CoreListController: UIHostingController<AnyView> {
       } else if section == "family-notes", let route = FamilyRoute(path: FamilyRoute.notes) {
         FamilyNotesColumn(selection: selection, screen: FamilyScreen(api: api, route: route, action: action))
       } else if section == "projects" {
-        ProjectsMenuPage(api: api) { action("navigate", $0) }
+        ProjectsMenuPage(api: api) { action("navigate", $0) }.modifier(ListColumnLook())
       } else if let route = FinanceRoute("/finance") {
         FinancePage(api: api, route: route, action: action)
       }
@@ -118,7 +117,7 @@ final class CoreListController: UIHostingController<AnyView> {
     .environment(\.nativeListColumn, true)
     .environment(\.nessieHostDressesBar, true)
     .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
-    rootView = AnyView(LocalizedChatRoot(palette: palette, content: ListColumnLook(content: list)))
+    rootView = AnyView(LocalizedChatRoot(palette: palette, content: list))
   }
 
   @MainActor required dynamic init?(coder aDecoder: NSCoder) { fatalError("init(coder:) is not supported") }

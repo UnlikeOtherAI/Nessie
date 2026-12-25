@@ -23,6 +23,8 @@ internal fun PagesTheme(copy: PageCopy, palette: Map<String, String>, content: @
             val base = if (dark) NessieThemes.dark.content else NessieThemes.light.content
             return base.applying(buildMap {
                 palette[background]?.let { put(NessieColorRole.Surface, it) }
+                // Rows of a list column stand on the navigation itself, not on cards.
+                if (background == "list") palette[background]?.let { put(NessieColorRole.SurfaceSunken, it) }
                 palette[text]?.let { put(NessieColorRole.Ink, it) }
                 muted?.let(palette::get)?.let { put(NessieColorRole.InkMuted, it) }
                 palette["accent"]?.let { put(NessieColorRole.Accent, it) }

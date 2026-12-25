@@ -11,6 +11,7 @@
     "While a ticket's comments are loading, it no longer says that there are none.",
     "An empty board or board column says that it is empty, not that an assignee has no cards.",
     "On a tablet, the Finance terms appear once instead of twice, and the Finance menu appears as soon as you accept them.",
-    "On a tablet, Back in a document leads to the folder you opened it from, and choosing Docs again returns to its first page."
+    "On a tablet, Back in a document leads to the folder you opened it from, and choosing Docs again returns to its first page.",
+    "On a tablet, the project and finance menus take the colours of your theme, like the lists of the other sections."
   ]
 }

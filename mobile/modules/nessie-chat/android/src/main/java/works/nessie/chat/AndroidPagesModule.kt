@@ -20,6 +20,8 @@ import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import expo.modules.kotlin.viewevent.EventDispatcher
 import expo.modules.kotlin.views.ExpoView
+import works.nessie.ui.NessieScope
+import works.nessie.ui.NessieScopeKind
 import works.nessie.ui.NessieTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -254,7 +256,7 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
                                 val alerts = words("Alerts").takeIf { context.packageName != "works.nessie.family" }
                                 WithHistory({ session.emit("history", it) }, alerts = alerts) {
                                     CompositionLocalProvider(LocalShellRoot provides shell.takeIf { root }) {
-                                        WithAssistant(assistant) { AndroidDestination(session) }
+                                        WithAssistant(assistant) { ColumnOrPage(session) }
                                     }
                                 }
                             }
@@ -268,4 +270,12 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
             }
         }
     }
+}
+
+/** The Projects and Finance menus beside a page have the colours of the lists of the other sections. */
+@Composable
+private fun ColumnOrPage(session: PageSession) {
+    val isColumn = LocalPagePalette.current["sidebarPercent"] != null
+    val isMenu = isColumn && session.uri.path in setOf("/projects", "/finance")
+    if (isMenu) NessieScope(NessieScopeKind.Navigation) { AndroidDestination(session) } else AndroidDestination(session)
 }
