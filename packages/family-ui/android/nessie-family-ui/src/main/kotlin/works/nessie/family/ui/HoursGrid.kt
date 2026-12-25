@@ -32,6 +32,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layoutId
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -93,6 +94,9 @@ private const val HOUR = 60
 /** A narrower block writes its words smaller and leaves its time to the hours beside it. */
 private val ROOMY = 104.dp
 
+/** The same where a time says "10:00 AM". */
+private val ROOMY_LONG = 132.dp
+
 /**
  * A day, or seven beside each other, against the clock. Above the hours stands what has none: whole
  * days and jobs. Overlapping entries stand side by side. In a week the day in hand, `wide`, is drawn
@@ -108,7 +112,7 @@ fun FamHours(
     val isWeek = days.size > 1
     val shown = remember(days) { FamHourMath.shown(days.flatMap(::spans)) }
     val parts = days.fold(0f) { sum, day -> sum + share(days, day, wide) }
-    val roomy = ROOMY * unit
+    val roomy = (if (famHasLongTimes(LocalConfiguration.current.locales[0])) ROOMY_LONG else ROOMY) * unit
     // How wide a day is drawn.
     val forDays = maxWidth - FamSize.gutter * unit
     val across = { day: FamHoursDay -> forDays * (share(days, day, wide) / parts) }

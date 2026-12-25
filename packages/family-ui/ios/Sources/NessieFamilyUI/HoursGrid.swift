@@ -101,6 +101,7 @@ private struct FamTracks: Layout {
 /// drawn wider than the others.
 public struct FamHours: View {
   @Environment(\.famPalette) private var palette
+  @Environment(\.famHasLongTimes) private var longTimes
   @ScaledMetric(relativeTo: .body) private var unit: CGFloat = 1
   @State private var width: CGFloat = 0
   private let days: [FamHoursDay]
@@ -112,7 +113,7 @@ public struct FamHours: View {
   /// Under this many minutes a block has room for one line.
   private static let oneLine = 45
   /// A narrower block writes its words smaller and leaves its time to the hours beside it.
-  private static let roomy: CGFloat = 104
+  private var roomy: CGFloat { longTimes ? 132 : 104 }
 
   /// `hourLabel` says "17:00" for 17. `now` is minutes since midnight, for the line on today.
   /// `wide` is the day drawn wider.
@@ -138,7 +139,7 @@ public struct FamHours: View {
 
   private func isTight(_ day: FamHoursDay, lanes: Int = 1) -> Bool {
     let share = (day.id == wide && isWeek ? 1.8 : 1) / weights.reduce(0, +)
-    return width > 0 && (width - FamSize.gutter * unit) * share / CGFloat(lanes) < Self.roomy * unit
+    return width > 0 && (width - FamSize.gutter * unit) * share / CGFloat(lanes) < roomy * unit
   }
 
   public var body: some View {
