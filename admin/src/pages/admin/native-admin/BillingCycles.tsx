@@ -7,8 +7,8 @@ type Cycles = ReturnType<typeof useBillingCycles>
 
 export default function BillingCycles({ publish }: AdminPublisher) {
   const data = useBillingCycles()
-  const { t, selectedId, setSelectedId, setCursor, capability, canRead, list, detail, billingMode, introduced, statedMode,
-    olderCycles } = data
+  const { t, selectedId, setSelectedId, setCursor, capability, canRead, list, detail, billingMode, introduced,
+    statedMode, olderCycles } = data
   const open = useOpenRoute()
   const { state } = useAdminList()
   const items: AdminItem[] = []
