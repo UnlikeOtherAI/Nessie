@@ -143,7 +143,13 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
     stampDevSetupDisclosure(context, setup, setup.privateChat)
   }
   const facts = { machines, unassignedEnvironments, placement }
-  const result = work ? TicketPlacementCatalogueSchema.parse({ catalogue: 'ticket-placement/v1', ...facts })
+  // A merge ends the session, and the agent still has to check the result there.
+  const ended = work && !environments.some(entry => entry.item.writer)
+    ? await context.prisma.devTicketWriter.findFirst({ where: { workId: work.id, taskId: work.taskId, teamId,
+      agentId: context.agentId, source: 't3', sessionId: { not: null }, withdrawnAt: { not: null } },
+    orderBy: { createdAt: 'desc' }, select: { id: true } }) : null
+  const result = work ? TicketPlacementCatalogueSchema.parse({ catalogue: 'ticket-placement/v1',
+    endedSessionId: ended?.id, ...facts })
     : DevAgentCapacitySchema.parse({ ...facts, standaloneRepository })
   return { toolName: 'dev_machines', inputSummary: '', outputPreview: devMachineReport(result, machineOffset,
     Boolean(environmentId || requestedMachine || t3ProjectId)) }

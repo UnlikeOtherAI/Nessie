@@ -90,7 +90,8 @@ export const DEV_THREAD_TOOLS = [
     { sessionId, requestKey, message, sourceDelegationIds }, ['sessionId', 'requestKey', 'message'], false),
   tool('dev_thread_read', 'Read ticket thread', 'Read a page of activity from a linked ticket thread.',
     'Read a page of activity from a linked ticket thread. ticketUsage counts the tokens the ticket has used so far, by '
-    + 'role, model and effort. A null count was not reported; with incompleteRuns or missingRuns the counts are a minimum.',
+    + 'role, model and effort. A null count was not reported; with incompleteRuns or missingRuns the counts are a minimum. '
+    + 'After the session ends, for example because its pull request merged, dev_machines still returns its endedSessionId.',
     { sessionId, before: { type: 'string' }, after: { type: 'string' }, limit: { type: 'integer', maximum: 100 } },
     ['sessionId'], true),
   tool('dev_thread_wait', 'Wait for ticket thread', 'Wait up to 30 seconds for a linked ticket thread.', null,

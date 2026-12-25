@@ -27,6 +27,7 @@ import { DevT3Client } from '@nessie/mcp-manage'
 import { createConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
 import { changeEnvironment } from '../../../api/src/services/dev-environments.js'
 import { reconcileWithdrawnWriter } from '../../src/control/dev-ticket-reconcile.js'
+import { runDevMachines } from '../../src/run/dev-machine-tools.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { fixtureRead, fixtureStart } from './dev-ticket-writer.js'
 import { newTask, ticketWorkToolContext } from './ticket-work-fixture.js'
@@ -153,6 +154,8 @@ export async function checkWithdrawnLaunch(parent: ReturnType<typeof ticketWorkT
         const reader = { ...ctx, consumedSources: createConsumedSourceSink() }
         const record = await runDevThread('dev_thread_read', { sessionId: stopped }, reader, connect)
         assert.match('notice' in record ? String(record.notice) : '', /has ended/)
+        const machines = JSON.parse((await runDevMachines(reader, connect)).outputPreview!)
+        assert.equal(machines.endedSessionId, stopped, 'the agent can find the session it has to check')
         await assert.rejects(runDevThread('dev_thread_send', { sessionId: stopped, requestKey: randomUUID(),
           message: 'One more turn' }, ctx, connect), /has ended/)
         const reassigned = async (assignmentRevision: { increment: number } | { decrement: number }) =>

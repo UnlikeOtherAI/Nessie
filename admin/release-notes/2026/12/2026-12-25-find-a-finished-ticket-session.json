@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "A ticket agent finds its finished coding session",
+  "changes": [
+    "When a coding session has ended, for example because its pull request merged, the ticket agent now gets the session's ID with its computers. Before, a new run had no way to find the session it had to check."
+  ]
+}
