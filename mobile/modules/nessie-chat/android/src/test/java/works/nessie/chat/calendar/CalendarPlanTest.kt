@@ -146,6 +146,54 @@ class CalendarPlanTest {
         assertEquals("/calendar", alertDestination(json("{'kind':'calendar_shift','calendarShift':{'eventId':null}}")))
     }
 
+    private fun keys(days: List<Date>) = listOf(planDayKey(days.first()), planDayKey(days.last()))
+
+    @Test
+    fun aViewCoversItsDaysAndTheWeeksADayIsChosenFrom() {
+        val day = planDay("2026-12-10")
+        assertEquals("a view nobody has is the usual one", "day", PlanRange.of(mapOf("view" to "agenda"), "day").view)
+        assertEquals(listOf("2026-12-07", "2026-12-13"), keys(PlanRange("day", day).weeks))
+        assertEquals(listOf("2026-11-30", "2027-01-03"), keys(PlanRange("month", day).weeks))
+        assertEquals(31, PlanRange("month", day).days.size)
+        assertEquals(listOf("2026-12-10", "2027-01-06"), keys(PlanRange("list", day).days))
+        assertEquals("a shorter month ends on its last day", "2027-02-28",
+            planDayKey(PlanRange("month", planDay("2027-01-31")).move(1)))
+        assertEquals("today, while it is on screen", monday, PlanRange("week", day).newDay(now))
+        assertEquals("the chosen day", day, PlanRange("month", day).newDay(now))
+    }
+
+    @Test
+    fun daysBesideEachOtherShowTheHoursWorthDrawing() {
+        val next = monday.plusPlanDays(1)
+        val alone = PlanAxis.of(listOf(monday), emptyList())
+        assertEquals(7 to 18, alone.from to alone.until)
+        assertEquals(listOf(9, 12, 15).map(monday::atPlanHour), alone.marks)
+        val night = PlanAxis.of(listOf(monday, next), listOf(CalendarInterval(monday.atPlanHour(22), next.atPlanHour(6))))
+        assertEquals("a night shift needs both ends of the day", 0 to 24, night.from to night.until)
+        assertEquals(0.5, night.at(next), 0.0)
+        assertEquals(0.75, night.at(next.atPlanHour(12)), 0.0)
+        assertEquals(0.5, night.only(next).at(next.atPlanHour(12)), 0.0)
+        assertEquals("after hours stands at their edge", 0.5,
+            PlanAxis.of(listOf(monday, next), emptyList()).at(monday.atPlanHour(23)), 0.0)
+    }
+
+    @Test
+    fun asksWhatAShiftWouldRunIntoWhileItIsWritten() {
+        val named = form().copy(attendees = listOf("a"))
+        assertEquals("a", planTrying(named, null, false)!!.getJSONArray("attendees").getString(0))
+        assertEquals("e1", planTrying(named, "e1", false)!!.getString("eventId"))
+        assertNull(planTrying(named, null, true))
+        assertNull(planTrying(form("event"), null, false))
+        assertNull(planTrying(named.copy(end = named.start), null, false))
+    }
+
+    @Test
+    fun aClashWithSomethingOnADayNotShownIsSaidHere() {
+        val checks = listOf(json("{'eventId':'e1','otherEventId':'e0','repeats':true}"),
+            json("{'eventId':'e1','otherEventId':'e2','repeats':true}"))
+        assertEquals(listOf("e0"), listedChecks(checks, setOf("e1", "e2")).map { it.text("otherEventId") })
+    }
+
     @Test
     fun knowsTheWorkingTimeLeftToday() {
         val entry = planEntry(shift("e1", 9, 12, "'me'"), "me", now)!!

@@ -48,6 +48,7 @@ enum PlanClock {
   }
   static func day(_ date: Date) -> String { date.formatted(plain.weekday(.abbreviated).day().month(.abbreviated)) }
   static func long(_ date: Date) -> String { date.formatted(plain.weekday(.wide).day().month(.wide)) }
+  static func weekday(_ date: Date) -> String { date.formatted(plain.weekday(.abbreviated)) }
   static func month(_ date: Date) -> String { date.formatted(plain.month(.wide).year()) }
   static func stamp(_ date: Date) -> String {
     date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: chatLocale()))
@@ -107,6 +108,12 @@ func planTone(_ entry: PlanEntry) -> NessieTone {
   if entry.unanswered || entry.away { return .warning }
   if entry.draft || entry.free || entry.done { return .neutral }
   return entry.kind == "busy" ? .info : .accent
+}
+
+/// How a team's shift is drawn: what still needs people stands out, a draft steps back.
+func shiftTone(_ entry: PlanEntry) -> NessieTone {
+  if entry.event.map(CalendarPlan.openPlaces) ?? 0 > 0 || entry.away { return .warning }
+  return entry.draft ? .neutral : .accent
 }
 
 /// One warning about a plan, as a sentence. The server finds them; the words are the page's.

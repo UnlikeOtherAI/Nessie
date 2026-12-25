@@ -3,6 +3,7 @@ import SwiftUI
 
 struct ChartsPage: View {
   @State private var event = ""
+  @State private var day = 11
 
   var body: some View {
     Specimen("NessieSheetGrid", "A spreadsheet of ten thousand rows. Only what is on the screen is drawn.") {
@@ -24,6 +25,12 @@ struct ChartsPage: View {
     Specimen("NessieCalendarGrid", "Shared hours, selectable overlapping events and availability.") {
       NessieCalendarGrid(ticks: calendarTicks, lanes: calendarLanes { event = $0 })
       if !event.isEmpty { Text(event).nessieText(.captionStrong) }
+    }
+    Specimen("NessieDayGrid", "A month to look over. Days wide enough name what is on them.") {
+      NessieDayGrid(weekdays: weekdays, days: monthDays, selection: day) { day = $0 }
+    }
+    Specimen("NessieDayGrid", "One week, to choose the day shown under it.") {
+      NessieDayGrid(weekdays: weekdays, days: Array(monthDays[7..<14]), selection: day - 7) { day = $0 + 7 }
     }
     Specimen("NessieSeriesChart", "Columns, lines and areas on one scale. A press reads a place.") {
       SeriesChartSpecimen()

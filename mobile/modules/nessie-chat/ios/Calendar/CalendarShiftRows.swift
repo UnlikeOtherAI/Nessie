@@ -87,12 +87,15 @@ extension CalendarPlan {
   }
 
   /// The hours the person works in the range, less their time off; nil when they set none.
-  static func workingMinutes(_ person: ChatValue, in range: Range<Date>) -> Int? {
+  static func workingTime(_ person: ChatValue, in range: Range<Date>) -> [Range<Date>]? {
     guard person["workingHours"] != .null else { return nil }
     let off = person["timeOff"].items.compactMap(ClientsCalendarClock.range)
-    return minutes(off.reduce(ClientsCalendarClock.working(person["workingHours"], within: range)) { left, stretch in
+    return off.reduce(ClientsCalendarClock.working(person["workingHours"], within: range)) { left, stretch in
       left.flatMap { ClientsCalendarClock.subtract(stretch, from: $0) }
-    })
+    }
+  }
+  static func workingMinutes(_ person: ChatValue, in range: Range<Date>) -> Int? {
+    workingTime(person, in: range).map(minutes)
   }
 
   /// Clashes with people's own connected calendars. The schedule is answered without asking one, so they are
@@ -125,6 +128,11 @@ extension CalendarPlan {
   }
 
   /// The checks a list names: one said again, from a clash's other side or by a shift's own journey, only marks
-  /// its event.
-  static func listed(_ checks: [ChatValue]) -> [ChatValue] { checks.filter { !$0["repeats"].yes } }
+  /// its event. When only the events `shown` are asked about, a clash with another one is said here first.
+  static func listed(_ checks: [ChatValue], among shown: Set<String>? = nil) -> [ChatValue] {
+    checks.filter { check in
+      let other = check["otherEventId"].text
+      return !check["repeats"].yes || !other.isEmpty && shown?.contains(other) == false
+    }
+  }
 }

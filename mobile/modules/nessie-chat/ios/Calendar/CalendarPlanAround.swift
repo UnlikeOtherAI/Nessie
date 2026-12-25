@@ -192,6 +192,19 @@ extension PlanForm {
     return body
   }
 
+  /// How long ahead the plan is ever read at once (`TEAM_CALENDAR_MAX_RANGE_DAYS`).
+  private static let mostDays = 42
+
+  /// The work as it stands, for what it would run into; nil while there is nothing to ask about.
+  func trying(_ event: ChatValue?, personal: Bool) -> [String: ChatValue]? {
+    guard !personal, ["shift", "journey"].contains(kind), until > from,
+      until <= ClientsCalendarClock.add(Self.mostDays, to: from) else { return nil }
+    let asked: Set = ["kind", "start", "end", "allDay", "everyone", "attendees", "placeId", "bookableIds"]
+    var trying = body(personal: personal, draft: false).filter { asked.contains($0.key) }
+    if let id = event?.id, !id.isEmpty { trying["eventId"] = .string(id) }
+    return trying
+  }
+
   /// Only what differs from the event as it was opened, so two people changing different things both keep theirs.
   func patch(from before: PlanForm, personal: Bool, scope: String, publish: Bool) -> [String: ChatValue] {
     let next = body(personal: personal, draft: false)

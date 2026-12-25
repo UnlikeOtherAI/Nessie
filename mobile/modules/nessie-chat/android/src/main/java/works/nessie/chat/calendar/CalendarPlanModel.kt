@@ -241,11 +241,14 @@ internal fun plannedMinutes(events: List<JSONObject>, user: String, range: Calen
 }
 
 /** The hours the person works in the range, less their time off; null when they set none. */
-internal fun workingMinutes(person: JSONObject, range: CalendarInterval): Int? {
+internal fun workingTime(person: JSONObject, range: CalendarInterval): List<CalendarInterval>? {
     var left = calendarWorkingHours(person.optJSONObject("workingHours") ?: return null, range)
     for (off in person.rows("timeOff").mapNotNull(::calendarEventInterval)) left = left.flatMap { it.subtract(off) }
-    return (left.sumOf { it.end.time - it.start.time } / 60_000).toInt()
+    return left
 }
+
+internal fun workingMinutes(person: JSONObject, range: CalendarInterval): Int? =
+    workingTime(person, range)?.let { left -> (left.sumOf { it.end.time - it.start.time } / 60_000).toInt() }
 
 /**
  * Clashes with people's own connected calendars. The schedule is answered
@@ -274,5 +277,12 @@ internal fun busyChecks(events: List<JSONObject>, everyone: List<String>, week: 
     }
 }
 
-/** The checks a list names: one said again, from a clash's other side or by a shift's own journey, only marks its event. */
-internal fun listedChecks(checks: List<JSONObject>): List<JSONObject> = checks.filterNot { it.optBoolean("repeats") }
+/**
+ * The checks a list names: one said again, from a clash's other side or by a
+ * shift's own journey, only marks its event. When only the events [shown] are
+ * asked about, a clash with another one is said here first.
+ */
+internal fun listedChecks(checks: List<JSONObject>, shown: Set<String>? = null): List<JSONObject> = checks.filter {
+    val other = it.text("otherEventId")
+    !it.optBoolean("repeats") || shown != null && other.isNotEmpty() && other !in shown
+}

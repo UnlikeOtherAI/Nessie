@@ -22,7 +22,7 @@ internal fun CalendarShiftsPage(session: PageSession) {
     val query = session.clientsQueryValues()
     val range = PlanRange.of(query, "day")
     val by = query["by"].takeIf { it in planRowKinds } ?: "person"
-    val span = mapOf("from" to wireTime(range.first), "to" to wireTime(range.end))
+    val span = mapOf("from" to wireTime(range.read.start), "to" to wireTime(range.read.end))
     val path = clientsQuery(SCHEDULE, span)
     val read = readPage(path, actions.version) { session.get(path) }
     // People's own calendars are asked beside the plan, never before it is drawn.
@@ -34,17 +34,23 @@ internal fun CalendarShiftsPage(session: PageSession) {
 
     val schedule = read.value
     val canPlan = schedule?.optBoolean("canPlan") == true
-    val events = remember(schedule) { schedule?.let(::scheduledEvents).orEmpty().filter { eventInRange(it, range.span) } }
+    // The days read may be more than the days asked about: a warning can name something on one of the others.
+    val around = remember(schedule) { schedule?.let(::scheduledEvents).orEmpty().filter { eventInRange(it, range.read) } }
+    val events = around.filter { eventInRange(it, range.span) }
+    val shown = events.map { it.id }.toSet()
+    val planned = remember(around, now) { around.filter(::isShiftWork).mapNotNull { planEntry(it, session.route.user, now) } }
+    // A day and a week have a row for everybody; a month and a list go day by day.
+    val hasRows = range.view == "day" || range.view == "week"
     val people = schedule?.rows("people").orEmpty()
-    val checks = remember(schedule, week.value) {
+    val found = remember(schedule, week.value) {
         schedule?.rows("checks").orEmpty() +
-            busyChecks(events, people.map { it.text("userId") }, week.value?.rows("people").orEmpty())
+            busyChecks(around, people.map { it.text("userId") }, week.value?.rows("people").orEmpty())
     }
+    val checks = found.filter { it.text("eventId") in shown }
     fun change(values: Map<String, String?>) = session.open(clientsQuery("/calendar", query + ("tab" to "shifts") + values))
     fun begin(row: String) {
         val plan = PlanAround(schedule ?: return)
-        val today = startOfPlanDay(now)
-        val day = if (range.first < today && range.end > today) today else range.first
+        val day = range.newDay(now)
         val form = PlanForm("shift", plan.shifts, day.atPlanHour(8), day.atPlanHour(16))
         starting = when {
             row == OPEN_ROW || row == NONE_ROW -> form
@@ -68,111 +74,38 @@ internal fun CalendarShiftsPage(session: PageSession) {
                 actions.refresh()
             }
         }
-        if (copying) CopyWeek(session, clock, startOfPlanWeek(range.first), actions, { copying = false }) { first ->
+        if (copying) CopyWeek(session, clock, startOfPlanWeek(range.shown), actions, { copying = false }) { first ->
             copying = false
             change(mapOf("day" to planDayKey(first)))
         }
         CalendarTabs(session, "shifts")
         PlanDates(session, clock, range, ::change)
-        if (range.view != "month") NessieChipStrip {
+        if (range.isChosen) PlanDayChoice(clock, range, now, planned, ::shiftTone) { change(mapOf("day" to planDayKey(it))) }
+        if (hasRows) NessieChipStrip {
             planRowKinds.forEach { kind ->
                 NessieChip(session.plan("rows.by.$kind"), isSelected = kind == by, onClick = { change(mapOf("by" to kind)) })
             }
         }
         schedule?.let { plan ->
-            val work = events.filter(::isShiftWork)
-            if (canPlan) PlanBar(session, clock, draftsIn(plan, events), checks, events, people, plan.rows("bookables"), actions)
+            if (canPlan) PlanBar(session, clock, draftsIn(plan, events), listedChecks(checks, shown), around, people, plan.rows("bookables"), actions)
             val warnings = checks.groupBy { it.text("eventId") }.mapValues { (_, about) ->
-                about.joinToString(" ") { session.checkSentence(it, clock, people, plan.rows("bookables")) { id -> events.firstOrNull { row -> row.id == id } } }
+                about.joinToString(" ") { session.checkSentence(it, clock, people, plan.rows("bookables")) { id -> around.firstOrNull { row -> row.id == id } } }
             }
             when {
-                work.isEmpty() -> NessieEmptyState(session.plan("shifts.none"), icon = NessieIconName.Briefcase,
+                events.none(::isShiftWork) -> NessieEmptyState(session.plan("shifts.none"), icon = NessieIconName.Briefcase,
                     message = session.plan(if (canPlan) "shifts.noneHelp" else "shifts.noneYet")) {
                     if (canPlan) NessieButton(session.plan("new.shift"), { begin(OPEN_ROW) }, variant = NessieButtonVariant.Primary)
                 }
-                range.view == "month" -> ShiftDays(session, clock, range, work, people, warnings, now)
-                else -> ShiftSections(session, clock, range, shiftRows(plan, events, by), by, people, warnings, now,
-                    if (canPlan) ::begin else null)
+                hasRows -> {
+                    val rows = shiftRows(plan, events, by)
+                    val words = ShiftRowWords(session, clock, range, by, people)
+                    ShiftRoster(rows, words, warnings, now)
+                    ShiftSections(rows, words, warnings, now, if (canPlan) ::begin else null)
+                }
+                else -> ShiftDays(session, clock, range, planned, people, warnings,
+                    if (canPlan) ({ begin(OPEN_ROW) }) else null)
             }
         }
-    }
-}
-
-/** A month of shifts, day by day; a day with nothing on it is left out. */
-@Composable
-private fun ShiftDays(
-    session: PageSession, clock: PlanClock, range: PlanRange, work: List<JSONObject>, people: List<JSONObject>,
-    warnings: Map<String, String>, now: Date,
-) {
-    val entries = remember(work, now) { work.mapNotNull { planEntry(it, session.route.user, now) } }
-    range.days.forEach { day ->
-        val on = entriesOn(entries, day)
-        if (on.isNotEmpty()) NessieSection(title = clock.long(day)) {
-            on.forEach { entry -> PlanRow(session, clock, entry, day, people, warnings[entry.id]) { session.open(it.address!!) } }
-        }
-    }
-}
-
-@Composable
-private fun ShiftSections(
-    session: PageSession, clock: PlanClock, range: PlanRange, rows: List<ShiftRow>, by: String, people: List<JSONObject>,
-    warnings: Map<String, String>, now: Date, begin: ((String) -> Unit)?,
-) {
-    val day = range.first.takeIf { range.view == "day" }
-    fun openThing(row: ShiftRow) = session.open(when (by) {
-        // A person opens as their whole week: shifts beside everything else they show the team.
-        "person" -> clientsQuery("/calendar", mapOf("tab" to "team", "view" to "week", "day" to planDayKey(range.first), "people" to row.key))
-        "crew" -> "/calendar/crews/${segment(row.key)}"
-        "project" -> "/projects/${segment(row.key)}"
-        "place" -> "/calendar/places/${segment(row.key)}"
-        else -> "/calendar/bookables/${segment(row.key)}"
-    })
-    fun name(row: ShiftRow) = when {
-        row.key == OPEN_ROW -> session.plan("rows.open")
-        row.key == NONE_ROW -> session.plan("rows.none.$by")
-        row.person != null -> session.planName(row.person)
-        else -> row.name
-    }
-    val (busy, idle) = rows.partition { it.events.isNotEmpty() }
-    busy.forEach { row ->
-        val named = row.key != OPEN_ROW && row.key != NONE_ROW
-        NessieSection(title = if (named) null else name(row)) {
-            if (named) NessieListRow(name(row), subtitle = rowLoad(session, clock, row, range), isEmphasized = true,
-                leading = rowLeading(session, by, row), accessory = NessieRowAccessory.Chevron,
-                accessibilityLabel = session.plan("resource.open", "name" to name(row)), onClick = { openThing(row) })
-            row.events.mapNotNull { planEntry(it, session.route.user, now) }.sortedBy { it.start }.forEach { entry ->
-                PlanRow(session, clock, entry, day, people, warnings[entry.id]) { session.open(it.address!!) }
-            }
-        }
-    }
-    val quiet = idle.filter { it.key != OPEN_ROW && it.key != NONE_ROW }
-    if (quiet.isNotEmpty()) NessieSection(title = session.plan("rows.nothing")) {
-        quiet.forEach { row ->
-            NessieListRow(name(row), subtitle = rowLoad(session, clock, row, range), leading = rowLeading(session, by, row),
-                accessory = if (begin == null) NessieRowAccessory.Chevron else NessieRowAccessory.Value(session.plan("new.shift")),
-                onClick = { if (begin == null) openThing(row) else begin(row.key) })
-        }
-    }
-}
-
-private fun rowLeading(session: PageSession, by: String, row: ShiftRow): NessieRowLeading = when (by) {
-    "person" -> NessieRowLeading.Avatar(row.person?.text("displayName")?.ifBlank { null } ?: session.plan("someone"))
-    "crew" -> NessieRowLeading.Icon(NessieIconName.Users)
-    "project" -> NessieRowLeading.Icon(NessieIconName.Folder)
-    "place" -> NessieRowLeading.Icon(NessieIconName.Pin)
-    else -> NessieRowLeading.Icon(NessieIconName.Tools)
-}
-
-/** How full a row is: a person's planned hours beside the hours they work, anything else's shifts. */
-private fun rowLoad(session: PageSession, clock: PlanClock, row: ShiftRow, range: PlanRange): String? {
-    val person = row.person ?: return row.events.count { it.text("kind") == "shift" }.takeIf { it > 0 }
-        ?.let { session.planCount("rows.shifts", it) }
-    val planned = plannedMinutes(row.events, row.key, range.span)
-    val hours = workingMinutes(person, range.span)
-    return when {
-        hours != null -> session.plan("rows.hours", "planned" to clock.duration(planned), "hours" to clock.duration(hours))
-        planned > 0 -> clock.duration(planned)
-        else -> null
     }
 }
 
@@ -196,11 +129,10 @@ private fun PlanBar(
                 enabled = actions.busy == null)
         }
     }
-    val listed = listedChecks(checks)
-    if (listed.isNotEmpty()) {
+    if (checks.isNotEmpty()) {
         var open by remember { mutableStateOf(false) }
-        NessieDisclosure(session.planCount("check.count", listed.size), open, { open = it }) {
-            PlanChecks(session, clock, listed, events, people, bookables)
+        NessieDisclosure(session.planCount("check.count", checks.size), open, { open = it }) {
+            PlanChecks(session, clock, checks, events, people, bookables)
         }
     }
 }

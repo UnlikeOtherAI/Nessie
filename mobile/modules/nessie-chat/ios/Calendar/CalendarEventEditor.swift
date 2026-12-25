@@ -34,6 +34,7 @@ struct CalendarEventEditor: View {
   /// Called with the event that was saved, or with nil when the sheet was left.
   let close: (String?) -> Void
   @StateObject private var store: PlanStore
+  @StateObject private var trial = PlanTrial()
   @State private var form: PlanForm
   @State private var scope = "one"
   @State private var keepPlace = false
@@ -63,6 +64,7 @@ struct CalendarEventEditor: View {
     plan?.canPlan == true && form.place.isEmpty
       && !form.location.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
   }
+  private var trying: [String: ChatValue]? { plan == nil ? nil : form.trying(event, personal: personal) }
   private var confirm: NessieSheetAction {
     NessieSheetAction(
       planText(mayDraft ? "save.publish" : event == nil ? "save.add" : "save.save"),
@@ -88,6 +90,7 @@ struct CalendarEventEditor: View {
       })
       .interactiveDismissDisabled(store.busy != nil || form != start.form)
       .task(id: store.revision) { await store.load(path) }
+      .task(id: trying) { await trial.ask(trying, answers: event?["answers"] ?? .null, api: api) }
       .onChange(of: form) { problem = nil }
   }
 
@@ -108,6 +111,13 @@ struct CalendarEventEditor: View {
     if fields.headcount {
       PlanNumber(label: planText("field.headcount"), text: $form.headcount, help: planText("field.headcountHelp"))
       PlanNumber(label: planText("field.break"), text: $form.breakMinutes)
+    }
+    if !trial.checks.isEmpty {
+      NessieSection(planText("check.label")) {
+        PlanChecks(
+          checks: trial.checks, events: trial.events, people: plan.people, bookables: plan.bookables,
+          reader: api.userID)
+      }
     }
     EventExtras(api: api, form: $form, plan: plan, fields: fields)
     calendars(plan)

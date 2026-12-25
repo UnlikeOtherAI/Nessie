@@ -24,19 +24,24 @@ struct CalendarMinePage: View {
   }
 
   private static let tickets = "/api/v1/tasks?assignee=me"
+  private var names: PlanNames {
+    PlanNames(untitled: planText("untitled"), busy: planText("kind.busy"), away: planText("kind.off"))
+  }
   private var range: PlanRange { PlanRange(route.query) }
-  private var week: String { PlanAPI.week(range.span, people: api.userID) }
+  private var week: String { PlanAPI.week(range.read, people: api.userID) }
   private var ahead: String { PlanAPI.linked("person", api.userID, limit: 100) }
 
   var body: some View {
+    let entries = store[week].map { CalendarPlan.own($0, names: names, now: now) } ?? []
     NessieScreen(surface: .grouped, onRefresh: { await load() }) {
       CalendarTabs(route: route, current: "mine", navigate: navigate)
       PlanDates(range: range, change: change)
-      NessieLoadState(store.phase(week), retry: { store.revision += 1 }, content: days)
+      if range.isChosen { PlanDayChoice(range: range, now: now, entries: entries, choose: show) }
+      NessieLoadState(store.phase(week), retry: { store.revision += 1 }, content: { days($0, entries) })
     }
     .navigationTitle(calendarText("title"))
     .toolbar {
-      NessieBarItems { NessieIconButton(.plus, label: planText("new.event")) { begin(range.first) } }
+      NessieBarItems { NessieIconButton(.plus, label: planText("new.event")) { begin(range.newDay(now)) } }
     }
     .planFresh(store, key: week, load: load)
     .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { now = $0 }
@@ -50,19 +55,20 @@ struct CalendarMinePage: View {
       }
   }
 
-  @ViewBuilder private func days(_ value: ChatValue) -> some View {
-    let entries = CalendarPlan.own(value, names: .init(
-      untitled: planText("untitled"), busy: planText("kind.busy"), away: planText("kind.off")), now: now)
+  @ViewBuilder private func days(_ value: ChatValue, _ entries: [PlanEntry]) -> some View {
     let person = value["people"].items.first { $0["self"].yes } ?? .null
     let asked = store[ahead]?["events"].items ?? []
     let asks = asked.filter { CalendarPlan.awaitsAnswer($0, api.userID, now: now) }
     if person != .null { OwnCalendarStep(api: api, person: person, navigate: navigate) }
     AnswerShifts(asks: asks, store: store, navigate: navigate)
-    if range.view == "day" {
-      OwnDayGrid(entries: entries, day: range.first, hours: person["workingHours"], now: now, open: open)
+    if range.view == "day" || range.view == "week" {
+      OwnHours(range: range, entries: entries, hours: person["workingHours"], now: now, open: open) {
+        change(["view": "day", "day": ClientsCalendarClock.dayKey($0)])
+      }
     }
-    // A month names the days that have something; an empty week still says how free each day is.
-    let shown = range.days.filter { range.view != "month" || !CalendarPlan.entries(entries, on: $0).isEmpty }
+    // A list names the days that have something; an empty day still says how free it is.
+    let shown = range.view == "month" ? [range.shown]
+      : range.days.filter { range.view != "list" || !CalendarPlan.entries(entries, on: $0).isEmpty }
     if shown.isEmpty { NessieEmptyState(planText("list.empty"), icon: .calendar) }
     ForEach(shown, id: \.self) { day in
       let on = CalendarPlan.entries(entries, on: day)
@@ -77,8 +83,7 @@ struct CalendarMinePage: View {
     if let tickets = store[Self.tickets], store[ahead] != nil {
       TicketsToPlan(
         groups: CalendarPlan.ticketsToPlan(tickets.items, planned: asked + CalendarPlan.ownEvents(value), now: now),
-        nothingToAnswer: asks.isEmpty, navigate: navigate
-      ) { plan($0, entries, person["workingHours"]) }
+        nothingToAnswer: asks.isEmpty, store: store, navigate: navigate, plan: plan)
     }
   }
 
@@ -95,6 +100,8 @@ struct CalendarMinePage: View {
     navigate(route.with(query: values.merging(["tab": "mine"]) { $1 }))
   }
 
+  private func show(_ day: Date) { change(["day": ClientsCalendarClock.dayKey(day)]) }
+
   private func open(_ entry: PlanEntry) {
     if let address = entry.address { navigate(address) } else { connected = entry }
   }
@@ -105,58 +112,59 @@ struct CalendarMinePage: View {
     starting = PlanStart(PlanForm(kind: "event", calendar: "mine", start: start, end: start.addingTimeInterval(3600)))
   }
 
-  /// The next free hour from now, or from the day on screen when that is later.
-  private func plan(_ ticket: ChatValue, _ entries: [PlanEntry], _ hours: ChatValue) {
-    let from = max(range.first, now)
-    let next = ClientsCalendarClock.add(1, to: ClientsCalendarClock.local.startOfDay(for: from))
-    let gap = CalendarPlan.nextGap(
-      entries, hours: hours, from: from, days: Self.lookAheadDays, minutes: Self.ticketMinutes)
-      ?? ClientsCalendarClock.hour(9, of: next)..<ClientsCalendarClock.hour(10, of: next)
+  /// The next free hour from now. The weeks it is looked for in are read first: the days on screen may not hold them.
+  private func plan(_ ticket: ChatValue) {
     let title = ticket["title"].text.isEmpty ? planText("untitled") : ticket["title"].text
-    var form = PlanForm(kind: "block", calendar: "mine", start: gap.lowerBound, end: gap.upperBound)
-    form.title = title
-    form.ticket = PlanTicket(id: ticket.id, title: title)
-    form.project = ticket["projectId"].text
-    starting = PlanStart(form)
+    store.run("plan:" + ticket.id, again: false) {
+      let from = Date()
+      let today = ClientsCalendarClock.local.startOfDay(for: from)
+      let ahead = today..<ClientsCalendarClock.add(Self.lookAheadDays, to: today)
+      let value = try await api.get(PlanAPI.week(ahead, people: api.userID))
+      let hours = value["people"].items.first { $0["self"].yes }?["workingHours"] ?? .null
+      let gap = CalendarPlan.nextGap(
+        CalendarPlan.own(value, names: names, now: from), hours: hours, from: from, days: Self.lookAheadDays,
+        minutes: Self.ticketMinutes)
+        ?? ClientsCalendarClock.hour(9, of: ahead.upperBound)..<ClientsCalendarClock.hour(10, of: ahead.upperBound)
+      var form = PlanForm(kind: "block", calendar: "mine", start: gap.lowerBound, end: gap.upperBound)
+      form.title = title
+      form.ticket = PlanTicket(id: ticket.id, title: title)
+      form.project = ticket["projectId"].text
+      starting = PlanStart(form)
+      return nil
+    }
   }
 }
 
-/// The person's day as hours: what is on it beside the hours they work.
-private struct OwnDayGrid: View {
+/// The person's days as hours: what is on them beside the hours they work. A week has a line for every day, and
+/// the name of one opens it.
+private struct OwnHours: View {
+  let range: PlanRange
   let entries: [PlanEntry]
-  let day: Date
   let hours: ChatValue
   let now: Date
   let open: (PlanEntry) -> Void
+  let show: (Date) -> Void
 
   var body: some View {
-    let whole = ClientsCalendarClock.dayRange(day)
-    let timed = CalendarPlan.entries(entries, on: day).filter { !$0.allDay }
-    if !timed.isEmpty {
-      let ticks = [0, 6, 12, 18].map { hour in
-        let mark = ClientsCalendarClock.hour(hour, of: day)
-        return NessieCalendarTick(at(mark, whole), PlanClock.time(mark))
-      }
-      let working = hours == .null ? [NessieCalendarSpan(0, 1)]
-        : ClientsCalendarClock.working(hours, within: whole).map { span($0, whole) }
-      let blocks = timed.map { entry in
-        NessieCalendarBlock(
-          span((entry.start..<entry.end).clamped(to: whole), whole),
-          label: entry.title + ", " + PlanClock.hours(entry.start, entry.end), tone: planTone(entry)
-        ) { open(entry) }
-      }
-      NessieCalendarGrid(
-        ticks: ticks, lanes: [NessieCalendarLane(planText("you"), working: working, blocks: blocks)],
-        now: whole.contains(now) ? at(now, whole) : nil)
-        .nessiePageMargin()
+    let timed = entries.filter { !$0.allDay }
+    let axis = PlanAxis(range.days, timed: timed.map { $0.start..<max($0.start, $0.end) })
+    let isWeek = range.view == "week"
+    let isEmpty = CalendarPlan.entries(timed, on: range.first).isEmpty
+    if isWeek || !isEmpty {
+      PlanLanes(lanes: range.days.map { day in
+        PlanLane(
+          label: isWeek ? name(day) : planText("you"), axis: axis.only(day),
+          working: hours == .null ? nil
+            : ClientsCalendarClock.working(hours, within: ClientsCalendarClock.dayRange(day)),
+          entries: CalendarPlan.entries(entries, on: day).filter { !$0.allDay || $0.away },
+          openLabel: isWeek ? { show(day) } : nil)
+      }, now: isWeek ? nil : now, open: open)
     }
   }
 
-  private func at(_ date: Date, _ whole: Range<Date>) -> CGFloat {
-    CGFloat(date.timeIntervalSince(whole.lowerBound) / whole.upperBound.timeIntervalSince(whole.lowerBound))
-  }
-  private func span(_ range: Range<Date>, _ whole: Range<Date>) -> NessieCalendarSpan {
-    NessieCalendarSpan(at(range.lowerBound, whole), at(range.upperBound, whole))
+  private func name(_ day: Date) -> String {
+    let today = ClientsCalendarClock.local.isDate(day, inSameDayAs: now)
+    return (today ? planText("today") + " · " : "") + PlanClock.day(day)
   }
 }
 

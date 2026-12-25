@@ -7,6 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import works.nessie.ui.NessieCalendarGrid
+import works.nessie.ui.NessieDayGrid
 import works.nessie.ui.NessieGauge
 import works.nessie.ui.NessieSparkline
 import works.nessie.ui.NessieText
@@ -35,6 +36,13 @@ internal fun ChartsPage() {
     Specimen("NessieCalendarGrid", "Shared hours, selectable overlapping events and availability.") {
         NessieCalendarGrid(calendarTicks, calendarLanes { event = it })
         if (event.isNotEmpty()) NessieText(event)
+    }
+    var day by remember { mutableStateOf(11) }
+    Specimen("NessieDayGrid", "A month to look over. Days wide enough name what is on them.") {
+        NessieDayGrid(weekdays, monthDays, day, { day = it })
+    }
+    Specimen("NessieDayGrid", "One week, to choose the day shown under it.") {
+        NessieDayGrid(weekdays, monthDays.subList(7, 14), day - 7, { day = it + 7 })
     }
     Specimen("NessieSeriesChart", "Columns, lines and areas on one scale. A press reads a place.") {
         SeriesChartSpecimen()

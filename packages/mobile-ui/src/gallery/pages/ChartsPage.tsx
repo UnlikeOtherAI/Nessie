@@ -5,6 +5,7 @@ import { FormulaLineExample, SheetExample } from '../examples/SheetExample'
 import { workflowLabels } from '../examples/WorkflowExample'
 import { DiagramSpecimens } from '../examples/DiagramSpecimens'
 import { NessieCalendarGrid } from '../../lists/NessieCalendarGrid'
+import { NessieDayGrid } from '../../lists/NessieDayGrid'
 import { NessieSeriesChart } from '../../charts/NessieSeriesChart'
 import { NessieSparkline } from '../../charts/NessieSparkline'
 import { NessieGauge } from '../../charts/NessieGauge'
@@ -13,14 +14,17 @@ import { Specimen, noop } from '../furniture'
 import {
   calendarLanes,
   calendarTicks,
+  monthDays,
   trendCategories,
   trendSeries,
   trendValues,
+  weekdays,
 } from '../examples/calendarAndTrendData'
 import { ArrangeGridSpecimen, BarRowsSpecimen, DonutChartSpecimen, ScatterChartSpecimen } from './ChartSpecimens'
 
 export function ChartsPage() {
   const [event, setEvent] = useState('')
+  const [day, setDay] = useState(11)
   return (
     <>
       <Specimen name="NessieSheetGrid" note="A spreadsheet of ten thousand rows. Only what is on the screen is drawn.">
@@ -43,6 +47,13 @@ export function ChartsPage() {
       <Specimen name="NessieCalendarGrid" note="Shared hours, selectable overlapping events and availability.">
         <NessieCalendarGrid ticks={calendarTicks} lanes={calendarLanes(setEvent)} />
         {event ? <NessieText accessibilityLiveRegion="polite">{event}</NessieText> : null}
+      </Specimen>
+      <Specimen name="NessieDayGrid" note="A month to look over. Days wide enough name what is on them.">
+        <NessieDayGrid weekdays={weekdays} days={monthDays} selection={day} onSelect={setDay} />
+      </Specimen>
+      <Specimen name="NessieDayGrid" note="One week, to choose the day shown under it.">
+        <NessieDayGrid weekdays={weekdays} days={monthDays.slice(7, 14)} selection={day - 7}
+          onSelect={(index) => setDay(index + 7)} />
       </Specimen>
       <Specimen name="NessieSeriesChart" note="Lines, areas or columns on one shared scale. Press to read a place.">
         <NessieSeriesChart label="Closed tickets" categories={trendCategories} series={trendSeries} />

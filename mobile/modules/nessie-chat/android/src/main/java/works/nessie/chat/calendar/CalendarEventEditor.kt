@@ -31,6 +31,8 @@ internal fun CalendarEventEditor(
     val personal = plan?.personal(form) ?: (form.calendar == "mine")
     val canPlan = plan?.schedule?.optBoolean("canPlan") == true
     val mayDraft = !personal && !ofShift && (event == null || event.optBoolean("draft"))
+    val clock = remember(session.copy) { PlanClock(session) }
+    val tried = rememberTried(session, if (plan == null) null else planTrying(form, event?.id, personal), event)
     val keepsPlace = canPlan && form.place.isEmpty() && form.location.isNotBlank()
 
     fun set(next: PlanForm) {
@@ -83,6 +85,9 @@ internal fun CalendarEventEditor(
         if (keepsPlace) NessieSwitchRow(session.plan("place.keep"), keepPlace, { keepPlace = it })
         if (fields.people) EventNamed(session, form, plan, fields, ::set)
         else if (fields.headcount) EventNumbers(session, form, ::set)
+        if (tried.checks.isNotEmpty()) NessieSection(title = session.plan("check.label")) {
+            PlanChecks(session, clock, tried.checks, tried.events, plan.people, plan.bookables, opens = false)
+        }
         EventExtras(session, form, plan, fields, ::set)
         val calendars = plan.calendars.filter { it.optBoolean("canChange") }.map { NessieOption(it.id, session.planCalendarName(it)) } +
             listOfNotNull(NessieOption("mine", session.plan("calendar.mine")).takeIf { plan.own == null },

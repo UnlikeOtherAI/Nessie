@@ -213,4 +213,48 @@ do {
   expectEqual(groups.mapValues { $0.map(\.id) }, ["late": ["t1"], "due": ["t2"], "later": ["t3"]])
 }
 
+// The days a view covers, and the weeks a day is chosen from.
+do {
+  func range(_ view: String, _ day: String) -> PlanRange { PlanRange(["view": view, "day": day]) }
+  let keys = { (days: [Date]) in [days.first, days.last].compactMap { $0.map(ClientsCalendarClock.dayKey) } }
+  expectEqual(range("agenda", "2026-12-10").view, "day", "a view nobody has is the usual one")
+  expectEqual(keys(range("day", "2026-12-10").weeks), ["2026-12-07", "2026-12-13"])
+  expectEqual(keys(range("month", "2026-12-10").weeks), ["2026-11-30", "2027-01-03"])
+  expectEqual(range("month", "2026-12-10").days.count, 31)
+  expectEqual(keys(range("list", "2026-12-10").days), ["2026-12-10", "2027-01-06"])
+  let next = range("month", "2027-01-31").move(1)
+  expectEqual(ClientsCalendarClock.dayKey(next), "2027-02-28", "a shorter month ends on its last day")
+  expectEqual(range("week", "2026-12-10").newDay(now), monday, "today, while it is on screen")
+  expectEqual(range("month", "2026-12-10").newDay(now), day(3), "the chosen day")
+}
+
+// Days beside each other, each as the hours worth drawing.
+do {
+  let alone = PlanAxis([monday], timed: [])
+  expectEqual([alone.from, alone.until], [7, 18])
+  expectEqual(alone.marks, [hour(9), hour(12), hour(15)])
+  let night = PlanAxis([monday, day(1)], timed: [hour(22)..<hour(6, 1)])
+  expectEqual([night.from, night.until], [0, 24], "a night shift needs both ends of the day")
+  expectEqual(night.at(day(1)), 0.5)
+  expectEqual(night.at(hour(12, 1)), 0.75)
+  expectEqual(night.only(day(1)).at(hour(12, 1)), 0.5)
+  expectEqual(PlanAxis([monday, day(1)], timed: []).at(hour(23)), 0.5, "after hours stands at their edge")
+}
+
+// What a shift would run into is asked while it is written, and only for work on a shared calendar.
+do {
+  let named = with(form()) { $0.attendees = ["a"] }
+  expectEqual(named.trying(nil, personal: false)?["attendees"], .array([.string("a")]))
+  expectEqual(named.trying(shift("e1", 8, 16, ""), personal: false)?["eventId"], .string("e1"))
+  expectEqual(named.trying(nil, personal: true), nil)
+  expectEqual(with(named) { $0.kind = "event" }.trying(nil, personal: false), nil)
+  expectEqual(with(named) { $0.end = $0.start }.trying(nil, personal: false), nil)
+}
+
+// A clash with something on a day not shown is said here.
+do {
+  let checks = json("[{'eventId':'e1','otherEventId':'e0','repeats':true},{'eventId':'e1','otherEventId':'e2','repeats':true}]")
+  expectEqual(CalendarPlan.listed(checks.items, among: ["e1", "e2"]).map { $0["otherEventId"].text }, ["e0"])
+}
+
 print("calendar rules: \(checks) checks pass")

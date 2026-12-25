@@ -1,50 +1,6 @@
 import NessieUI
 import SwiftUI
 
-/// The days on screen, for how much of the calendar the reader looks at.
-struct PlanRange: Equatable {
-  static let views = ["day", "week", "month"]
-  let view: String
-  let shown: Date
-
-  init(_ query: [String: String], usual: String = "day") {
-    let asked = query["view"] == "list" ? "month" : query["view"] ?? ""
-    view = Self.views.contains(asked) ? asked : usual
-    shown = ClientsCalendarClock.local.startOfDay(
-      for: query["day"].flatMap(ClientsCalendarClock.date) ?? Date())
-  }
-
-  var first: Date {
-    switch view {
-    case "week": return ClientsCalendarClock.monday(of: shown)
-    case "month":
-      let calendar = ClientsCalendarClock.local
-      return calendar.date(from: calendar.dateComponents([.year, .month], from: shown)) ?? shown
-    default: return shown
-    }
-  }
-  var end: Date { move(1) }
-  var span: Range<Date> { first..<end }
-  var days: [Date] {
-    let count = ClientsCalendarClock.local.dateComponents([.day], from: first, to: end).day ?? 1
-    return (0..<max(1, count)).map { ClientsCalendarClock.add($0, to: first) }
-  }
-
-  /// The start of the range `steps` on: a day, a week or a month at a time.
-  func move(_ steps: Int) -> Date {
-    if view == "month" { return ClientsCalendarClock.local.date(byAdding: .month, value: steps, to: first) ?? first }
-    return ClientsCalendarClock.add(view == "week" ? 7 * steps : steps, to: first)
-  }
-
-  var heading: String {
-    switch view {
-    case "week": return PlanClock.week(first)
-    case "month": return PlanClock.month(first)
-    default: return PlanClock.long(first)
-    }
-  }
-}
-
 /// The four parts of the calendar: the reader's own days, the team's time, the shifts, and what they are made of.
 struct CalendarTabs: View {
   let route: ClientsRoute
@@ -64,12 +20,22 @@ struct PlanDates: View {
   let range: PlanRange
   let change: ([String: String?]) -> Void
 
+  private var heading: String {
+    switch range.view {
+    case "week": return PlanClock.week(range.first)
+    case "month": return PlanClock.month(range.first)
+    case "list":
+      return PlanClock.between(PlanClock.day(range.first), PlanClock.day(ClientsCalendarClock.add(-1, to: range.end)))
+    default: return PlanClock.long(range.first)
+    }
+  }
+
   var body: some View {
     VStack(alignment: .leading, spacing: NessieSpace.s8) {
       NessieSegmentedControl(
         planText("view.label"), selection: Binding(get: { range.view }, set: { change(["view": $0]) }),
         options: PlanRange.views.map { NessieOption($0, planText("view." + $0)) })
-      NessieDateField(range.heading, selection: Binding(get: { range.shown }, set: { show($0) }))
+      NessieDateField(heading, selection: Binding(get: { range.shown }, set: { show($0) }))
     }
     .nessiePageMargin()
     NessieChipStrip {

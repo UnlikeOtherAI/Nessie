@@ -288,6 +288,22 @@ internal fun planBody(form: PlanForm, personal: Boolean, draft: Boolean): JSONOb
     return body
 }
 
+/** How many days of the plan are ever read at once (`TEAM_CALENDAR_MAX_RANGE_DAYS`). */
+private const val MOST_DAYS = 42
+private val triedKeys = listOf("kind", "start", "end", "allDay", "everyone", "attendees", "placeId", "bookableIds")
+
+/** The work as it stands, for what it would run into; null while there is nothing to ask about. */
+internal fun planTrying(form: PlanForm, eventId: String?, personal: Boolean): JSONObject? {
+    val bounds = form.bounds
+    if (personal || form.kind != "shift" && form.kind != "journey" || bounds.end <= bounds.start ||
+        bounds.end > bounds.start.plusPlanDays(MOST_DAYS)) return null
+    val body = planBody(form, personal, false)
+    return JSONObject().apply {
+        triedKeys.forEach { put(it, body.get(it)) }
+        if (eventId != null) put("eventId", eventId)
+    }
+}
+
 /** Only what differs from the event as it was opened, so two people changing different things both keep theirs. */
 internal fun planPatch(before: PlanForm, form: PlanForm, personal: Boolean, scope: String, publish: Boolean): JSONObject {
     val next = planBody(form, personal, false)

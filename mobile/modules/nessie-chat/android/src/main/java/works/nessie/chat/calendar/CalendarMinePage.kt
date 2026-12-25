@@ -1,10 +1,7 @@
 package works.nessie.chat
 
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
 import org.json.JSONObject
-import java.util.Calendar
 import java.util.Date
 import works.nessie.ui.*
 
@@ -29,7 +26,8 @@ internal fun CalendarMinePage(session: PageSession) {
     val query = session.clientsQueryValues()
     val range = PlanRange.of(query, "day")
     val user = session.route.user
-    val path = clientsQuery(TEAM_WEEK, mapOf("from" to wireTime(range.first), "to" to wireTime(range.end), "people" to user))
+    val path = clientsQuery(TEAM_WEEK,
+        mapOf("from" to wireTime(range.read.start), "to" to wireTime(range.read.end), "people" to user))
     val read = readPage(path, actions.version) { session.get(path) }
     val aheadPath = clientsQuery(LINKED, mapOf("person" to user, "when" to "ahead", "limit" to "100"))
     val ahead = readPage(aheadPath, actions.version) { session.get(aheadPath) }
@@ -41,9 +39,9 @@ internal fun CalendarMinePage(session: PageSession) {
     KeepPlanFresh(session, path, read, actions, starting != null)
 
     val week = read.value
-    val entries = remember(week, now) {
-        week?.let { ownPlan(it, session.plan("untitled"), session.plan("kind.busy"), session.plan("kind.off"), now) }.orEmpty()
-    }
+    fun own(value: JSONObject, at: Date) =
+        ownPlan(value, session.plan("untitled"), session.plan("kind.busy"), session.plan("kind.off"), at)
+    val entries = remember(week, now) { week?.let { own(it, now) }.orEmpty() }
     val self = week?.rows("people")?.firstOrNull { it.optBoolean("self") }
     val people = week?.rows("roster").orEmpty()
     fun change(values: Map<String, String?>) = session.open(clientsQuery("/calendar", query + ("tab" to "mine") + values))
@@ -55,18 +53,22 @@ internal fun CalendarMinePage(session: PageSession) {
         val start = if (day == null || planDayKey(day) == planDayKey(now)) span.start else day.atPlanHour(9)
         starting = PlanForm("event", "mine", start, Date(start.time + 3_600_000))
     }
-    /** The next free hour from now, or from the day on screen when that is later. */
-    fun planTicket(ticket: JSONObject) {
-        val from = maxOf(range.first, now)
-        val gap = nextGap(entries, self?.optJSONObject("workingHours"), from, LOOK_AHEAD_DAYS, TICKET_MINUTES)
-            ?: startOfPlanDay(from).plusPlanDays(1).let { CalendarInterval(it.atPlanHour(9), it.atPlanHour(10)) }
+    /** The next free hour from now. The weeks it is looked for in are read first: the days on screen may not hold them. */
+    fun planTicket(ticket: JSONObject) = actions.submit("plan:${ticket.id}", session.plan("problem.failed")) {
+        val from = Date()
+        val until = startOfPlanDay(from).plusPlanDays(LOOK_AHEAD_DAYS)
+        val ahead = session.get(clientsQuery(TEAM_WEEK,
+            mapOf("from" to wireTime(startOfPlanDay(from)), "to" to wireTime(until), "people" to user)))
+        val hours = ahead.rows("people").firstOrNull { it.optBoolean("self") }?.optJSONObject("workingHours")
+        val gap = nextGap(own(ahead, from), hours, from, LOOK_AHEAD_DAYS, TICKET_MINUTES)
+            ?: CalendarInterval(until.atPlanHour(9), until.atPlanHour(10))
         val title = ticket.text("title").ifEmpty { session.plan("untitled") }
         starting = PlanForm("block", "mine", gap.start, gap.end, title = title, ticket = PlanTicket(ticket.id, title),
             project = ticket.text("projectId"))
     }
 
     ClientsNativeScreen(session, session.cal("title"), actions, read, session.plan("error"),
-        barActions = listOf(NessieBarAction(NessieIconName.Plus, session.plan("new.event")) { begin(range.first) })) {
+        barActions = listOf(NessieBarAction(NessieIconName.Plus, session.plan("new.event")) { begin(range.newDay(now)) })) {
         val said = LocalClientsToast.current
         starting?.let { form ->
             CalendarEventEditor(session, form, null, { starting = null }) {
@@ -80,12 +82,16 @@ internal fun CalendarMinePage(session: PageSession) {
         }
         CalendarTabs(session, "mine")
         PlanDates(session, clock, range, ::change)
+        if (range.isChosen) PlanDayChoice(clock, range, now, entries) { change(mapOf("day" to planDayKey(it))) }
         OwnCalendarStep(session, self, actions)
         val asks = ahead.value?.rows("events").orEmpty().filter { awaitsAnswer(it, user, now) }
         AnswerShifts(session, clock, asks, actions)
-        if (range.view == "day") OwnDayGrid(session, clock, entries, range.first, self, now, ::open)
-        // A month names the days that have something; an empty week still says how free each day is.
-        val days = range.days.filter { range.view != "month" || entriesOn(entries, it).isNotEmpty() }
+        if (range.view == "day" || range.view == "week") OwnHours(session, clock, range, entries, self, now, ::open) {
+            change(mapOf("view" to "day", "day" to planDayKey(it)))
+        }
+        // A list names the days that have something; an empty day still says how free it is.
+        val days = if (range.view == "month") listOf(range.shown)
+            else range.days.filter { range.view != "list" || entriesOn(entries, it).isNotEmpty() }
         if (days.isEmpty()) NessieEmptyState(session.plan("list.empty"), icon = NessieIconName.Calendar)
         days.forEach { day ->
             val on = entriesOn(entries, day)
@@ -101,33 +107,32 @@ internal fun CalendarMinePage(session: PageSession) {
         val planned = ahead.value?.rows("events").orEmpty() + week?.rows("mine").orEmpty() +
             week?.rows("calendars").orEmpty().filter { it.optBoolean("mine") }.flatMap { it.rows("events") }
         if (tickets.value != null && ahead.value != null) {
-            TicketsToPlan(session, clock, ticketsToPlan(tickets.value, planned, now), asks.isEmpty(), ::planTicket)
+            TicketsToPlan(session, clock, ticketsToPlan(tickets.value, planned, now), asks.isEmpty(), actions.busy, ::planTicket)
         }
     }
 }
 
-/** The person's day as hours: what is on it beside the hours they work. */
+/**
+ * The person's days as hours: what is on them beside the hours they work. A
+ * week has a line for every day, and the name of one opens it.
+ */
 @Composable
-private fun OwnDayGrid(
-    session: PageSession, clock: PlanClock, entries: List<PlanEntry>, day: Date, self: JSONObject?, now: Date,
-    open: (PlanEntry) -> Unit,
+private fun OwnHours(
+    session: PageSession, clock: PlanClock, range: PlanRange, entries: List<PlanEntry>, self: JSONObject?, now: Date,
+    open: (PlanEntry) -> Unit, show: (Date) -> Unit,
 ) {
-    val whole = CalendarInterval(day, day.plusPlanDays(1))
-    val length = (whole.end.time - whole.start.time).toDouble()
-    fun at(date: Date) = (date.time - whole.start.time) / length
-    fun span(interval: CalendarInterval) = NessieCalendarSpan(at(interval.start), at(interval.end))
-    val working = self?.optJSONObject("workingHours")?.let { calendarWorkingHours(it, whole) } ?: listOf(whole)
-    val timed = entriesOn(entries, day).filter { !it.allDay }
-    if (timed.isEmpty()) return
-    val ticks = listOf(0, 6, 12, 18).map { hour ->
-        val mark = Calendar.getInstance().also { it.time = day; it.set(Calendar.HOUR_OF_DAY, hour) }.time
-        NessieCalendarTick(at(mark), clock.time(mark))
-    }
-    NessieCalendarGrid(ticks, listOf(NessieCalendarLane(session.plan("you"), "", working.map(::span), timed.mapNotNull { entry ->
-        CalendarInterval(entry.start, entry.end).intersect(whole)?.let { shown ->
-            NessieCalendarBlock(span(shown), "${entry.title}, ${clock.hours(entry.start, entry.end)}", planTone(entry)) { open(entry) }
-        }
-    })), Modifier.padding(horizontal = NessieSpace.s16), now = at(now).takeIf { it in 0.0..1.0 })
+    val isWeek = range.view == "week"
+    val timed = entries.filter { !it.allDay }
+    if (!isWeek && entriesOn(timed, range.first).isEmpty()) return
+    val axis = PlanAxis.of(range.days, timed.map { CalendarInterval(it.start, it.end) })
+    val hours = self?.optJSONObject("workingHours")
+    val today = planDayKey(now)
+    PlanLanes(clock, range.days.map { day ->
+        val name = if (planDayKey(day) == today) "${session.plan("today")} · ${clock.day(day)}" else clock.day(day)
+        PlanLane(if (isWeek) name else session.plan("you"), null, axis.only(day),
+            hours?.let { calendarWorkingHours(it, CalendarInterval(day, day.plusPlanDays(1))) },
+            entriesOn(entries, day).filter { !it.allDay || it.away }, if (isWeek) ({ show(day) }) else null)
+    }, if (isWeek) null else now, open = open)
 }
 
 /** The one thing that would make the reader's own days more complete, while there is one. Done in Set up. */
@@ -186,7 +191,7 @@ private fun AnswerShifts(session: PageSession, clock: PlanClock, asks: List<JSON
 /** The reader's open tickets with no time set aside. A ticket opens; its button finds the next free hour for it. */
 @Composable
 private fun TicketsToPlan(
-    session: PageSession, clock: PlanClock, groups: Map<String, List<JSONObject>>, nothingToAnswer: Boolean,
+    session: PageSession, clock: PlanClock, groups: Map<String, List<JSONObject>>, nothingToAnswer: Boolean, busy: String?,
     planTicket: (JSONObject) -> Unit,
 ) {
     var all by remember { mutableStateOf(false) }
@@ -209,7 +214,7 @@ private fun TicketsToPlan(
                     accessory = address?.let { NessieRowAccessory.Chevron }, onClick = address?.let { { session.open(it) } })
                 NessiePageMargin {
                     NessieButton(session.plan("plan.plan"), { planTicket(ticket) }, icon = NessieIconName.CalendarClock,
-                        size = NessieButtonSize.Compact)
+                        size = NessieButtonSize.Compact, isLoading = busy == "plan:${ticket.id}", enabled = busy == null)
                 }
             }
             if (shown.size < tickets.size) NessieListRow(session.planCount("plan.all", tickets.size), onClick = { all = true })

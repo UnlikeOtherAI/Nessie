@@ -2,7 +2,6 @@ package works.nessie.chat
 
 import androidx.compose.runtime.*
 import org.json.JSONObject
-import java.util.Calendar
 import java.util.Date
 import works.nessie.ui.*
 
@@ -29,37 +28,6 @@ internal fun CalendarTabs(session: PageSession, current: String) {
         listOf("mine", "team", "shifts", "setup").map { NessieTab(it, session.plan("tab.$it")) })
 }
 
-/** The days on screen, for how much of the calendar the reader looks at. */
-internal data class PlanRange(val view: String, val shown: Date) {
-    val first: Date = when (view) {
-        "week" -> startOfPlanWeek(shown)
-        "month" -> Calendar.getInstance().also { it.time = startOfPlanDay(shown); it.set(Calendar.DAY_OF_MONTH, 1) }.time
-        else -> startOfPlanDay(shown)
-    }
-    val end: Date = move(1)
-    val span get() = CalendarInterval(first, end)
-    val days: List<Date>
-        get() = generateSequence(first) { it.plusPlanDays(1) }.takeWhile { it < end }.toList()
-
-    /** The start of the range [steps] on: a day, a week or a month at a time. */
-    fun move(steps: Int): Date = Calendar.getInstance().also {
-        it.time = first
-        when (view) {
-            "week" -> it.add(Calendar.DATE, 7 * steps)
-            "month" -> it.add(Calendar.MONTH, steps)
-            else -> it.add(Calendar.DATE, steps)
-        }
-    }.time
-
-    companion object {
-        val views = listOf("day", "week", "month")
-        fun of(query: Map<String, String?>, usual: String) = PlanRange(
-            when (query["view"]) { "day" -> "day"; "week" -> "week"; "month", "list" -> "month"; else -> usual },
-            planDay(query["day"]),
-        )
-    }
-}
-
 /** Which days: how many at once, the one shown, and the way back and on. */
 @Composable
 internal fun PlanDates(session: PageSession, clock: PlanClock, range: PlanRange, change: (Map<String, String?>) -> Unit) {
@@ -70,6 +38,7 @@ internal fun PlanDates(session: PageSession, clock: PlanClock, range: PlanRange,
     val heading = when (range.view) {
         "day" -> clock.long(range.first)
         "week" -> clock.week(range.first)
+        "list" -> clock.between(clock.day(range.first), clock.day(range.end.plusPlanDays(-1)))
         else -> clock.month(range.first)
     }
     NessiePageMargin {

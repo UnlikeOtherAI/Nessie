@@ -67,7 +67,9 @@ struct AnswerShifts: View {
           .nessiePageMargin()
         }
       }
-      if let problem = store.problem { NessieErrorState(problem, layout: .inline) }
+      if store.tried.hasPrefix("answer:"), let problem = store.problem {
+        NessieErrorState(problem, layout: .inline)
+      }
     }
   }
 
@@ -84,6 +86,7 @@ struct TicketsToPlan: View {
   private static let laterShown = 8
   let groups: [String: [ChatValue]]
   let nothingToAnswer: Bool
+  @ObservedObject var store: PlanStore
   let navigate: (String) -> Void
   let plan: (ChatValue) -> Void
   @State private var all = false
@@ -93,6 +96,9 @@ struct TicketsToPlan: View {
       if nothingToAnswer { NessieSection(planText("plan.title")) { PlanNote(planText("plan.nothing")) } }
     } else {
       NessieSectionHeader(planText("plan.title"))
+      if store.tried.hasPrefix("plan:"), let problem = store.problem {
+        NessieErrorState(problem, layout: .inline)
+      }
       ForEach(["late", "due", "later"].filter { groups[$0] != nil }, id: \.self) { group in
         let tickets = groups[group] ?? []
         let shown = group == "later" && !all ? Array(tickets.prefix(Self.laterShown)) : tickets
@@ -114,6 +120,10 @@ struct TicketsToPlan: View {
       subtitle: due.map { planText(late ? "plan.wasDue" : "plan.dueOn", ["day": PlanClock.day($0)]) },
       leading: .icon(.ticket, tone: late ? .warning : .neutral), accessory: address == nil ? .none : .chevron,
       action: address.map { address in { navigate(address) } })
-    NessieButton(planText("plan.plan"), icon: .calendarClock, size: .compact) { plan(ticket) }.nessiePageMargin()
+    NessieButton(
+      planText("plan.plan"), icon: .calendarClock, size: .compact, isLoading: store.busy == "plan:" + ticket.id
+    ) { plan(ticket) }
+      .disabled(store.busy != nil)
+      .nessiePageMargin()
   }
 }

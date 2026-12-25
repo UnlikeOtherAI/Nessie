@@ -74,12 +74,14 @@ internal class PlanClock(private val session: PageSession) {
     private val shortDay = of("EEEdMMM")
     private val longDay = of("EEEEdMMMM")
     private val date = of("dMMM")
+    private val weekdayName = SimpleDateFormat("EEE", locale)
     private val monthName = of("MMMMyyyy")
     private val stamp = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, locale)
 
     fun time(value: Date): String = clock.format(value)
     fun day(value: Date): String = shortDay.format(value)
     fun long(value: Date): String = longDay.format(value)
+    fun weekday(value: Date): String = weekdayName.format(value)
     fun month(value: Date): String = monthName.format(value)
     fun stamp(value: Date): String = stamp.format(value)
     fun week(first: Date): String = between(date.format(first), date.format(first.plusPlanDays(6)))
@@ -134,6 +136,13 @@ internal fun planTone(entry: PlanEntry): NessieTone = when {
     entry.unanswered || entry.away -> NessieTone.Warning
     entry.draft || entry.free || entry.done -> NessieTone.Neutral
     entry.kind == "busy" -> NessieTone.Info
+    else -> NessieTone.Accent
+}
+
+/** How a team's shift is drawn: what still needs people stands out, a draft steps back. */
+internal fun shiftTone(entry: PlanEntry): NessieTone = when {
+    entry.away || entry.event != null && openPlaces(entry.event) > 0 -> NessieTone.Warning
+    entry.draft -> NessieTone.Neutral
     else -> NessieTone.Accent
 }
 

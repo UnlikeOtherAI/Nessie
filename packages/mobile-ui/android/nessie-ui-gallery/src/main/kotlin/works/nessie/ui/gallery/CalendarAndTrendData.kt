@@ -16,6 +16,23 @@ internal fun calendarLanes(select: (String) -> Unit) = listOf(
     )),
 )
 
+internal val weekdays = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+private val plannedDays = mapOf(
+    2 to listOf(NessieDayMark("Kitchen fitting")),
+    9 to listOf(NessieDayMark("Kitchen fitting"), NessieDayMark("Drive to site", NessieTone.Info),
+        NessieDayMark("Team meeting", NessieTone.Info), NessieDayMark("Quote", NessieTone.Success)),
+    11 to listOf(NessieDayMark("Kitchen fitting"), NessieDayMark("Needs one more", NessieTone.Warning)),
+    23 to listOf(NessieDayMark("Away", NessieTone.Warning)),
+)
+
+/** December 2026 in whole weeks, from Monday 30 November. */
+internal val monthDays = List(35) { index ->
+    val number = if (index == 0) 30 else if (index <= 31) index else index - 31
+    val marks = plannedDays[index].orEmpty()
+    NessieDay(number.toString(), (listOf(number.toString()) + marks.map { it.label }).joinToString(", "), marks,
+        isToday = index == 9, isMuted = index == 0 || index > 31)
+}
+
 internal val trendValues = listOf("Mon" to 4, "Tue" to 7, "Wed" to 6)
 internal val trendCategories = trendValues.map { it.first }
 internal val trendSeries = listOf(

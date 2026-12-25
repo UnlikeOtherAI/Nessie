@@ -38,6 +38,8 @@ final class PlanStore: ObservableObject {
   @Published private var failures: [String: Int] = [:]
   @Published private(set) var busy: String?
   @Published var problem: String?
+  /// The change tried last, so its problem is said beside it.
+  private(set) var tried = ""
   @Published var toast: NessieToast?
   @Published var revision = 0
 
@@ -83,6 +85,7 @@ final class PlanStore: ObservableObject {
   func run(_ name: String, again: Bool = true, _ work: @escaping @MainActor () async throws -> String?) {
     guard busy == nil else { return }
     busy = name
+    tried = name
     problem = nil
     Task {
       do {
@@ -96,6 +99,45 @@ final class PlanStore: ObservableObject {
         if api.isActive, !Task.isCancelled { problem = planText("problem.failed") }
       }
     }
+  }
+}
+
+/// What work being written down would run into, asked while there is still time to change it. Nothing is saved.
+@MainActor
+final class PlanTrial: ObservableObject {
+  private static let pause = Duration.milliseconds(500)
+
+  @Published private(set) var checks: [ChatValue] = []
+  /// The events the checks name.
+  private(set) var events: [ChatValue] = []
+
+  /// Asks once the person has stopped for a moment. What was found before stays until there is an answer; one that
+  /// fails says nothing, for the shift can be saved without it.
+  func ask(_ asked: [String: ChatValue]?, answers: ChatValue, api: ChatAPI) async {
+    guard let asked else {
+      checks = []
+      return
+    }
+    try? await Task.sleep(for: Self.pause)
+    guard !Task.isCancelled else { return }
+    let tried = try? await api.get(PlanAPI.schedule + "/try", "POST", asked.mapValues(\.json))
+    guard !Task.isCancelled, api.isActive else { return }
+    events = tried?["events"].items ?? []
+    checks = CalendarPlan.listed(tried?["checks"].items ?? [])
+    // People's own calendars answer in their own time, so they are asked after the plan has.
+    let busy = await busy(asked, answers: answers, api: api)
+    guard !Task.isCancelled, api.isActive, !busy.isEmpty else { return }
+    checks += busy
+  }
+
+  private func busy(_ asked: [String: ChatValue], answers: ChatValue, api: ChatAPI) async -> [ChatValue] {
+    let work = ChatValue.object(asked.merging(["id": asked["eventId"] ?? .string("new"), "answers": answers]) { $1 })
+    let people = CalendarPlan.people(on: work)
+    guard let span = ClientsCalendarClock.range(work), !work["allDay"].yes, work["everyone"].yes || !people.isEmpty,
+      let week = try? await api.get(PlanAPI.week(
+        span, people: work["everyone"].yes ? nil : people.joined(separator: ","))) else { return [] }
+    let rows = week["people"].items
+    return CalendarPlan.busyChecks([work], everyone: rows.map { $0["userId"].text }, week: rows)
   }
 }
 
