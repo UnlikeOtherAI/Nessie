@@ -3049,8 +3049,8 @@ description = "Typecheck and test platform skill checks, approval and publicatio
 timeout = "45m"
 requires = ["docker", "node>=22", "pnpm"]
 hosts = ["any"]
-cpu = 4
-memory = "12GiB"
+cpu = 2
+memory = "8GiB"
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -3111,7 +3111,7 @@ run = "pnpm --filter @nessie/api prisma:generate"
 [[recipes.platform-skills-db.steps]]
 name = "build"
 needs = ["prisma"]
-run = "pnpm exec turbo run build --filter=@nessie/worker... --concurrency=2"
+run = "pnpm exec turbo run build --filter=@nessie/worker... --concurrency=1"
 
 [[recipes.platform-skills-db.steps]]
 name = "typecheck"
