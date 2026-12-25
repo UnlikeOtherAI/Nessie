@@ -201,6 +201,11 @@ The iPhone, iPad and Android apps have no web view. They draw the page themselve
 designer's conversation as an ordinary chat:
 
 - A website or a wireframe starts from a brief, ideas and up to eight photos.
+- The page has the screen. Above a website is only **Preview** and **Code**, with **Edit with
+  agent** floating over its end; above a wireframe is one row with its page and **Edit with
+  agent**. Everything else, with **Cards** and **Lines**, is in the ⋯ menu under **Details**
+  (`DocsDesignDetails`). Until the designer has begun, the screen says so in place of the
+  empty page.
 - The page is drawn while it is being written. `DocsLiveDraft` listens for `page.draft`
   on the page's lane and reads the snapshot at most every half second. It keeps the
   draft until the revision that `end` names has been read.

@@ -5,7 +5,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalUriHandler
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.launch
@@ -61,14 +60,6 @@ internal fun DocsWireframeScreen(session: PageSession, page: DocsPage, file: Str
     val mayTell = rememberMayTellAgents(session, page.spaceId)
     var detailed by remember { mutableStateOf(false) }
     val menu = buildList {
-        // The designer changes the wireframe; this person says how, about the page they are looking at.
-        if (around.writable) {
-            add(NessieMenuItem(session.docs("wireframe.edit"), NessieIconName.Message, enabled = actions.busy == null) {
-                actions.submitRecovering("designer", { it.refusal(session.docs("wireframe.chatError")) }) {
-                    session.open(DocsDesignChats.open(session, page, player.view?.path))
-                }
-            })
-        }
         add(NessieMenuItem(session.docs("action.details"), NessieIconName.List) { detailed = true })
         addAll(page.rowActions(session, around.writable, mayTell) { acting.request = it })
     }
@@ -83,63 +74,65 @@ internal fun DocsWireframeScreen(session: PageSession, page: DocsPage, file: Str
         toast = player.toast, onDismissToast = { player.toast = null },
     ) {
         DocsActions(session, acting) { gone -> if (gone) session.emit("back") else changed() }
-        DocsWireframeHeader(session, player, around.writable) { mode ->
-            actions.submitRecovering("style", { session.docs("wireframe.actionError") }) {
-                try {
-                    DocsWireframeApi.style(session, page, mode)
-                } finally {
-                    changed()
-                }
-            }
-        }
+        // The designer was asked for a new wireframe and has not begun: what is saved is an empty beginning.
+        val waits = live.files == null && DocsDesignChats.awaits(page)
+        if (!waits) DocsWireframeHeader(session, page, player, around.writable, actions)
         actions.error?.let { NessiePageMargin { NessieNotice(it, tone = NessieTone.Warning) } }
-        DocsPresenceSection(session, presence.peers)
-        if (live.files == null && DocsDesignChats.awaits(page.id)) {
-            NessiePageMargin {
-                NessieNotice(session.docs("design.workingHint"), title = session.docs("design.working"))
-            }
+        when {
+            waits -> NessieEmptyState(
+                session.docs("design.working"), message = session.docs("design.workingHint"),
+                icon = NessieIconName.Sparkles,
+            )
+            written.isEmpty() -> NessieEmptyState(session.docs("state.noContent"), icon = page.icon)
+            else -> DocsWireframePage(session, page, player, follow)
         }
-        if (written.isEmpty()) NessieEmptyState(session.docs("state.noContent"), icon = page.icon)
-        else DocsWireframePage(session, page, player, follow)
     }
-    if (detailed) DocsWireframeDetails(session, page, around.writable, changed) { detailed = false }
+    if (detailed) {
+        DocsDesignDetails(session, page, presence.peers, around.writable, changed, close = { detailed = false }) {
+            if (around.writable) DocsWireframeStyle(session, page, player, changed)
+        }
+    }
     DocsWireframeAsking(session, player) { key, value -> scope.launch { follow(player.answer(key, value)) } }
 }
 
-/** Who sees the wireframe, what was said about it, its versions and what happened to it. */
+/** Cards or lines, for everyone who opens the wireframe. */
 @Composable
-private fun DocsWireframeDetails(
-    session: PageSession, page: DocsPage, writable: Boolean, changed: () -> Unit, close: () -> Unit,
+private fun DocsWireframeStyle(
+    session: PageSession, page: DocsPage, player: DocsWireframePlayer, changed: () -> Unit,
 ) {
+    val view = player.view ?: return
     val actions = rememberActions()
-    val handler = LocalUriHandler.current
-    NessieSheet(session.docs("action.details"), isPresented = true, onClose = close, size = NessieSheetSize.Large) {
-        actions.error?.let { NessiePageMargin { NessieNotice(it, tone = NessieTone.Warning) } }
-        DocsExtras(session, page, writable, open = { destination ->
-            when (destination) {
-                is DocsDestination.Address -> {
-                    close()
-                    session.open(destination.path)
-                }
-                is DocsDestination.External -> actions.submit("link", session.docs("error.actionFailed")) {
-                    if (!session.follow(destination.href)) handler.openUri(destination.href)
-                }
-                is DocsDestination.CreatePage -> Unit
-            }
-        }, changed = {
-            close()
-            changed()
-        })
+    actions.error?.let { NessiePageMargin { NessieNotice(it, tone = NessieTone.Warning) } }
+    NessiePageMargin {
+        NessieFormField(session.docs("wireframe.style"), help = session.docs("wireframe.sharedStyle")) {
+            NessieSegmentedControl(
+                session.docs("wireframe.style"), view.mode,
+                { mode ->
+                    if (mode != view.mode) {
+                        actions.submitRecovering("style", { session.docs("wireframe.actionError") }) {
+                            try {
+                                DocsWireframeApi.style(session, page, mode)
+                            } finally {
+                                changed()
+                            }
+                        }
+                    }
+                },
+                listOf(
+                    NessieOption("card", session.docs("wireframe.card")),
+                    NessieOption("line", session.docs("wireframe.line")),
+                ),
+            )
+        }
     }
 }
 
-/** Where the person is in the wireframe, the way to its other pages, and cards or lines. */
+/** Where the person is in the wireframe, the way to its other pages, and the designer who changes it. */
 @Composable
 private fun DocsWireframeHeader(
-    session: PageSession, player: DocsWireframePlayer, writable: Boolean, style: (String) -> Unit,
+    session: PageSession, page: DocsPage, player: DocsWireframePlayer, writable: Boolean, actions: PageActions,
 ) {
     val view = player.view ?: return
-    if (view.invalid && view.pages.isEmpty()) return
     val scope = rememberCoroutineScope()
     var listing by remember { mutableStateOf(false) }
     NessiePageMargin {
@@ -149,27 +142,25 @@ private fun DocsWireframeHeader(
                     NessieIconName.Back, session.docs("wireframe.previous"), { scope.launch { player.back() } },
                 )
             }
-            NessieButton(
-                view.name ?: session.docs("wireframe.pages"), { listing = true }, Modifier.weight(1f),
-                icon = NessieIconName.FileText, fullWidth = true,
-            )
-        }
-    }
-    if (writable) {
-        NessiePageMargin {
-            NessieSegmentedControl(
-                session.docs("wireframe.style"), view.mode, { if (it != view.mode) style(it) },
-                listOf(
-                    NessieOption("card", session.docs("wireframe.card")),
-                    NessieOption("line", session.docs("wireframe.line")),
-                ),
-            )
-        }
-        NessiePageMargin {
-            NessieText(
-                session.docs("wireframe.sharedStyle"), role = NessieTextRole.Footnote,
-                color = NessieColorRole.InkSubtle,
-            )
+            if (view.pages.isNotEmpty()) {
+                NessieButton(
+                    view.name ?: session.docs("wireframe.pages"), { listing = true }, Modifier.weight(1f),
+                    icon = NessieIconName.FileText, fullWidth = true,
+                )
+            }
+            // The designer changes the wireframe; this person says how, about the page they are looking at.
+            if (writable) {
+                NessieButton(
+                    session.docs("wireframe.edit"),
+                    {
+                        actions.submitRecovering("designer", { it.refusal(session.docs("wireframe.chatError")) }) {
+                            session.open(DocsDesignChats.open(session, page, view.path))
+                        }
+                    },
+                    icon = NessieIconName.Message, variant = NessieButtonVariant.Primary,
+                    isLoading = actions.busy == "designer",
+                )
+            }
         }
     }
     NessieSheet(session.docs("wireframe.pages"), listing, { listing = false }) {

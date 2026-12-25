@@ -52,7 +52,15 @@ internal fun DocsFileScreen(session: PageSession, page: DocsPage, pin: DocsPin?,
     val acting = remember { DocsActionState() }
     val mayTell = rememberMayTellAgents(session, page.spaceId)
     val tables = rememberTablesEnabled(session)
+    // The web, too, draws no page longer than this and offers it as a file.
+    val drawnWeb = kind == DocsFileKind.Web && (page.sizeBytes.toLongOrNull() ?: 0) <= WEB_FILE_LIMIT
+    val edits = writable && drawnWeb && DocsFileNames.isEditableWeb(page)
+    // A web page is there to be looked at, so it has the screen, and what else is known about it is in its details.
+    val pageFirst = drawnWeb && pin == null && version != null
+    val code = remember(page.id) { mutableStateOf(false) }
+    var detailed by remember { mutableStateOf(false) }
     val menu = buildList {
+        if (pageFirst) add(NessieMenuItem(session.docs("action.details"), NessieIconName.List) { detailed = true })
         if (writable) {
             add(NessieMenuItem(session.docs("action.uploadNewVersion"), NessieIconName.Upload) {
                 picker.launch(arrayOf("*/*"))
@@ -89,7 +97,27 @@ internal fun DocsFileScreen(session: PageSession, page: DocsPage, pin: DocsPin?,
             )
         },
         onRefresh = { changed() },
+        floating = if (pageFirst && edits && !code.value) {
+            {
+                // The designer changes the page; this person says how. Words typed here are saved as the screen goes.
+                NessieFAB(NessieIconName.Message, session.docs("wireframe.edit"), {
+                    actions.submitRecovering("designer", { it.refusal(session.docs("wireframe.chatError")) }) {
+                        session.open(DocsDesignChats.open(session, page))
+                    }
+                }, title = session.docs("wireframe.edit"))
+            }
+        } else {
+            null
+        },
     ) {
+        if (pageFirst && version != null) {
+            actions.error?.let { NessiePageMargin { NessieNotice(it, tone = NessieTone.Warning) } }
+            DocsActions(session, acting) { gone -> if (gone) session.emit("back") else changed() }
+            // Whoever changes the source has to know who else is in it.
+            if (code.value) DocsPresenceSection(session, presence.peers)
+            DocsWebView(session, page, version, edits, code, live, { typing = it }, changed)
+            return@NessieScreen
+        }
         NessieSection {
             NessieListRow(
                 page.title, subtitle = projDetails(size, session.copy.date(page.updatedAt)).ifEmpty { null },
@@ -123,8 +151,6 @@ internal fun DocsFileScreen(session: PageSession, page: DocsPage, pin: DocsPin?,
             }
         }
         val path = DocsApi.downloadPath(page, version)
-        // The web, too, draws no page longer than this and offers it as a file.
-        val drawnWeb = kind == DocsFileKind.Web && (page.sizeBytes.toLongOrNull() ?: 0) <= WEB_FILE_LIMIT
         if (drawnWeb) NessiePageMargin { NessieNotice(session.docs("web.differs"), tone = NessieTone.Info) }
         if (kind == DocsFileKind.Web || kind == DocsFileKind.Drawing) {
             DocsSaveAndShare(session, actions, page, path, saver)
@@ -136,21 +162,12 @@ internal fun DocsFileScreen(session: PageSession, page: DocsPage, pin: DocsPin?,
         val follow: (DocsDestination) -> Unit = { destination ->
             if (destination is DocsDestination.Address) session.open(destination.path)
         }
-        val edits = writable && drawnWeb && DocsFileNames.isEditableWeb(page)
-        // The designer changes the page; this person says how. Words typed here are saved as the screen goes.
-        if (edits) NessiePageMargin {
-            NessieButton(session.docs("wireframe.edit"), {
-                actions.submitRecovering("designer", { it.refusal(session.docs("wireframe.chatError")) }) {
-                    session.open(DocsDesignChats.open(session, page))
-                }
-            }, icon = NessieIconName.Message, fullWidth = true, isLoading = actions.busy == "designer")
-        }
         if (writable) DocsFileTools(session, page, follow, changed)
         when (kind) {
             DocsFileKind.Archive -> DocsArchiveSection(session, page, version, writable, changed)
             DocsFileKind.Markdown -> DocsMarkdownFile(session, path, version.id) { creating = it }
             DocsFileKind.Web -> if (drawnWeb) {
-                DocsWebView(session, page, version, edits, live, { typing = it }, changed)
+                DocsWebView(session, page, version, edits, code, live, { typing = it }, changed)
             } else {
                 DocsSourceView(session, page, path, version)
             }
@@ -173,11 +190,19 @@ internal fun DocsFileScreen(session: PageSession, page: DocsPage, pin: DocsPin?,
             }
         }, changed = changed)
     }
+    if (detailed && version != null) {
+        DocsDesignDetails(session, page, presence.peers, writable, changed, close = { detailed = false }) { open ->
+            DocsWebAbout(session, page, version, writable, open) { gone ->
+                detailed = false
+                if (gone) session.emit("back") else changed()
+            }
+        }
+    }
 }
 
 /** A file the app will not draw can still leave it: saved, or handed to another app. */
 @Composable
-private fun DocsSaveAndShare(
+internal fun DocsSaveAndShare(
     session: PageSession, actions: PageActions, page: DocsPage, path: String, save: (String, String) -> Unit,
 ) {
     val context = LocalContext.current

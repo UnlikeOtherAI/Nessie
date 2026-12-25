@@ -8,6 +8,8 @@ struct DocsWebView: View {
   let version: DocsVersion
   /// Whether this person may change this file here.
   let writable: Bool
+  /// Whether the source is shown in place of the page.
+  @Binding var code: Bool
   let presence: DocsPresence
   /// What the designer is writing into it.
   @ObservedObject var live: DocsLiveDraft
@@ -16,7 +18,6 @@ struct DocsWebView: View {
 
   @StateObject private var session: DocsWebSession
   @StateObject private var player: DocsWebPlayer
-  @State private var code = false
   @State private var width: CGFloat = 0
   @State private var attempt = 0
   @State private var kept: DocsKeptWords?
@@ -25,13 +26,15 @@ struct DocsWebView: View {
   @Environment(\.dynamicTypeSize) private var letters
 
   init(
-    api: ChatAPI, page: DocsPage, version: DocsVersion, writable: Bool, presence: DocsPresence,
-    live: DocsLiveDraft, navigate: @escaping (String) -> Void, changed: @escaping () -> Void
+    api: ChatAPI, page: DocsPage, version: DocsVersion, writable: Bool, code: Binding<Bool>,
+    presence: DocsPresence, live: DocsLiveDraft, navigate: @escaping (String) -> Void,
+    changed: @escaping () -> Void
   ) {
     self.api = api
     self.page = page
     self.version = version
     self.writable = writable
+    _code = code
     self.presence = presence
     self.live = live
     self.navigate = navigate
@@ -49,7 +52,7 @@ struct DocsWebView: View {
           NessieOption(false, docsText("view.preview")), NessieOption(true, docsText("view.code"))
         ])
         .nessiePageMargin()
-        standing(edit)
+        if hasStanding(edit) { standing(edit) }
         if code { source(edit) } else { preview }
       } else if session.failed {
         NessieErrorState(docsText("web.loadError"), retry: { attempt += 1 })
@@ -93,6 +96,11 @@ struct DocsWebView: View {
 
   // MARK: How the words stand
 
+  /// The page follows its two views at once when there is nothing to say about the words.
+  private func hasStanding(_ edit: DocsHTMLEdit) -> Bool {
+    session.restored != nil || session.notKept || edit.held != nil || session.state != .idle
+  }
+
   @ViewBuilder private func standing(_ edit: DocsHTMLEdit) -> some View {
     VStack(alignment: .leading, spacing: NessieSpace.s8) {
       if let line = session.restored { NessieNotice(line, tone: edit.held == nil ? .info : .warning) }
@@ -106,8 +114,6 @@ struct DocsWebView: View {
         }
       } else if session.state != .idle {
         NessieSaveStatus(session.state) { session.retry() }
-      } else if edit.head.number > 0 {
-        Text(docsText("versions.number", ["number": String(edit.head.number)])).nessieText(.footnote, .inkSubtle)
       }
     }
     .nessiePageMargin()
@@ -159,7 +165,7 @@ struct DocsWebView: View {
 
   /// The designer has the page to write, or nobody has asked for anything yet.
   @ViewBuilder private var blank: some View {
-    if live.files != nil || DocsDesignChats.awaits(page: page.id) {
+    if live.files != nil || DocsDesignChats.awaits(page) {
       let missed = DocsDesignChats.missedPhotos(page: page.id)
       NessieEmptyState(
         docsText("design.working"), message: docsText(missed ? "design.photosMissed" : "design.workingHint"),

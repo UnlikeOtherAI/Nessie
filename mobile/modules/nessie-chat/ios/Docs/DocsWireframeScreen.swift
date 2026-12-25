@@ -32,11 +32,13 @@ struct DocsWireframeScreen: View {
       VStack(spacing: NessieSpace.s8) {
         header
         if let failure { NessieNotice(failure, tone: .warning).nessiePageMargin() }
-        DocsPresenceSection(peers: presence.peers)
-        if live.files == nil, DocsDesignChats.awaits(page: page.id) {
-          NessieNotice(docsText("design.workingHint"), title: docsText("design.working")).nessiePageMargin()
+        if waits {
+          NessieEmptyState(
+            docsText("design.working"), message: docsText("design.workingHint"), icon: .sparkles)
+          Spacer(minLength: NessieSpace.s0)
+        } else {
+          content
         }
-        content
       }
       .padding(.top, NessieSpace.s8)
     }
@@ -48,16 +50,7 @@ struct DocsWireframeScreen: View {
       if gone { dismiss() } else { changed() }
     })
     .nessieSheet(docsText("wireframe.pages"), isPresented: $listing) { pages }
-    .nessieSheet(docsText("action.details"), isPresented: $detailed, size: .large) {
-      DocsExtras(api: api, page: page, writable: writable, open: { destination in
-        guard case .address(let address) = destination else { return }
-        detailed = false
-        navigate(address)
-      }, changed: {
-        detailed = false
-        changed()
-      })
-    }
+    .nessieSheet(docsText("action.details"), isPresented: $detailed, size: .large) { details }
     .modifier(DocsWireframeAsking(question: $player.question) { key, value in
       Task { follow(await player.answer(key, value)) }
     })
@@ -78,14 +71,11 @@ struct DocsWireframeScreen: View {
     }
   }
 
+  /// The designer was asked for a new wireframe and has not begun: what is saved is an empty beginning.
+  private var waits: Bool { live.files == nil && DocsDesignChats.awaits(page) }
+
   private var menu: [NessieMenuItem] {
-    var items: [NessieMenuItem] = []
-    if writable {
-      items.append(NessieMenuItem(docsText("wireframe.edit"), icon: .message, disabled: asking) {
-        Task { await askDesigner() }
-      })
-    }
-    items.append(NessieMenuItem(docsText("action.details"), icon: .list) { detailed = true })
+    let items = [NessieMenuItem(docsText("action.details"), icon: .list) { detailed = true }]
     let tell = { navigate(DocsAPI.tellAgentAddress(page)) }
     return items + page.rowActions(writable: writable, tell: mayTell ? tell : nil) { request = $0 }
   }
@@ -106,28 +96,54 @@ struct DocsWireframeScreen: View {
   // MARK: Above the page
 
   @ViewBuilder private var header: some View {
-    if let view = player.view, view.invalid != true || !view.pages.isEmpty {
+    if let view = player.view, !waits {
       HStack(spacing: NessieSpace.s8) {
         if !player.trail.isEmpty {
           NessieIconButton(.back, label: docsText("wireframe.previous")) { Task { await player.back() } }
         }
-        NessieButton(view.name ?? docsText("wireframe.pages"), icon: .fileText, fullWidth: true) { listing = true }
-          .accessibilityHint(docsText("wireframe.pages"))
+        if !view.pages.isEmpty {
+          NessieButton(view.name ?? docsText("wireframe.pages"), icon: .fileText, fullWidth: true) { listing = true }
+            .accessibilityHint(docsText("wireframe.pages"))
+        }
+        if writable {
+          NessieButton(docsText("wireframe.edit"), icon: .message, variant: .primary, isLoading: asking) {
+            Task { await askDesigner() }
+          }
+        }
       }
       .nessiePageMargin()
-      if writable {
+    }
+  }
+
+  // MARK: Beside the page
+
+  private var details: some View {
+    DocsDesignDetails(
+      api: api, page: page, peers: presence.peers, writable: writable,
+      open: { destination in
+        guard case .address(let address) = destination else { return }
+        detailed = false
+        navigate(address)
+      },
+      changed: {
+        detailed = false
+        changed()
+      },
+      about: { drawing })
+  }
+
+  /// How it is drawn, for everyone who opens it.
+  @ViewBuilder private var drawing: some View {
+    if let failure { NessieNotice(failure, tone: .warning).nessiePageMargin() }
+    if writable, let view = player.view {
+      NessieFormField(docsText("wireframe.style"), help: docsText("wireframe.sharedStyle")) {
         NessieSegmentedControl(
           docsText("wireframe.style"), selection: Binding(get: { view.mode }, set: { style($0) }),
           options: [
             NessieOption("card", docsText("wireframe.card")), NessieOption("line", docsText("wireframe.line"))
-          ]
-        )
-        .nessiePageMargin()
-        Text(docsText("wireframe.sharedStyle"))
-          .nessieText(.footnote, .inkSubtle)
-          .frame(maxWidth: .infinity, alignment: .leading)
-          .nessiePageMargin()
+          ])
       }
+      .nessiePageMargin()
     }
   }
 

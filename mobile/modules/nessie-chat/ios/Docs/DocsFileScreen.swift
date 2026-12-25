@@ -24,6 +24,9 @@ struct DocsFileScreen: View {
   @State private var picking = false
   @State private var toast: NessieToast?
   @State private var request: DocsRequest?
+  /// Whether a web page is shown as its source.
+  @State private var code = false
+  @State private var detailed = false
   @StateObject private var presence = DocsPresence()
   @StateObject private var live = DocsLiveDraft()
   @Environment(\.dismiss) private var dismiss
@@ -35,42 +38,28 @@ struct DocsFileScreen: View {
   private var isDrawnWeb: Bool { kind == .web && (Int(page.sizeBytes) ?? 0) <= 8 * 1024 * 1024 }
   private var version: DocsVersion? { pin == nil ? DocsVersion.shown(of: page) : pinned }
 
+  /// A web page is there to be looked at, so it has the screen, and what else is known about it is in its details.
+  private var isPageFirst: Bool { isDrawnWeb && pin == nil && version != nil }
+
   var body: some View {
     NessieScreen(surface: .grouped, onRefresh: { changed() }) {
-      NessieCardHeader(page.title, status: docsText("status." + page.status), tone: page.tone).nessiePageMargin()
-      NessieSection {
-        NessieListRow(
-          docsDetails(DocsFiles.size(page.sizeBytes), DevTime.relative(page.updatedAt)), leading: .icon(page.icon))
-      }
-      DocsPresenceSection(peers: presence.peers)
-      DocsReviewNotices(
-        api: api, page: page, writable: writable, open: follow, publish: { request = .publish(page) })
-      if let version {
-        if pin != nil {
-          Text(docsText("versions.number", ["number": String(version.number)]))
-            .nessieText(.footnote, .inkSubtle).nessiePageMargin()
-        }
-        if isDrawnWeb { NessieNotice(docsText("web.differs"), tone: .info).nessiePageMargin() }
-        actions(version)
-        if writable { DocsFileTools(api: api, page: page, open: follow, changed: changed) }
+      if let version, isPageFirst {
+        // Whoever changes the source has to know who else is in it.
+        if code { DocsPresenceSection(peers: presence.peers) }
         content(version)
-        if DocsFileNames.ending(page.title) == "xlsx" {
-          DocsWorkbookSection(
-            api: api, page: page, version: version, writable: writable, navigate: navigate, changed: changed
-          ).id(version.id)
-        }
-        if DocsReadablePreview.offered(page) {
-          DocsReadablePreview(api: api, page: page, version: version).id(version.id)
-        }
-        DocsAttachments(api: api, page: page, writable: writable)
-        DocsExtras(api: api, page: page, writable: writable, open: follow, changed: changed)
-      } else if pinFailed {
-        NessieNotice(docsText("version.unavailable"), tone: .danger).nessiePageMargin()
-      } else if pin != nil {
-        NessieSkeleton(.detail)
       } else {
-        NessieEmptyState(docsText("state.noContent"), icon: .document)
+        parts
       }
+    }
+    .nessieFloating {
+      if isPageFirst, !code, writable, DocsFileNames.isEditableWeb(page) {
+        NessieFAB(.message, label: docsText("wireframe.edit"), title: docsText("wireframe.edit")) {
+          Task { await askDesigner() }
+        }
+      }
+    }
+    .nessieSheet(docsText("action.details"), isPresented: $detailed, size: .large) {
+      if let version { details(version) }
     }
     .navigationTitle(page.title)
     .toolbar {
@@ -101,8 +90,68 @@ struct DocsFileScreen: View {
     .onDisappear(perform: clean)
   }
 
+  /// A file that is not drawn as a page of its own: what it is, what can be done with it, and what is in it.
+  @ViewBuilder private var parts: some View {
+    NessieCardHeader(page.title, status: docsText("status." + page.status), tone: page.tone).nessiePageMargin()
+    NessieSection {
+      NessieListRow(
+        docsDetails(DocsFiles.size(page.sizeBytes), DevTime.relative(page.updatedAt)), leading: .icon(page.icon))
+    }
+    DocsPresenceSection(peers: presence.peers)
+    DocsReviewNotices(
+      api: api, page: page, writable: writable, open: follow, publish: { request = .publish(page) })
+    if let version {
+      if pin != nil {
+        Text(docsText("versions.number", ["number": String(version.number)]))
+          .nessieText(.footnote, .inkSubtle).nessiePageMargin()
+      }
+      if isDrawnWeb { NessieNotice(docsText("web.differs"), tone: .info).nessiePageMargin() }
+      actions(version)
+      if writable { DocsFileTools(api: api, page: page, open: follow, changed: changed) }
+      content(version)
+      if DocsFileNames.ending(page.title) == "xlsx" {
+        DocsWorkbookSection(
+          api: api, page: page, version: version, writable: writable, navigate: navigate, changed: changed
+        ).id(version.id)
+      }
+      if DocsReadablePreview.offered(page) {
+        DocsReadablePreview(api: api, page: page, version: version).id(version.id)
+      }
+      DocsAttachments(api: api, page: page, writable: writable)
+      DocsExtras(api: api, page: page, writable: writable, open: follow, changed: changed)
+    } else if pinFailed {
+      NessieNotice(docsText("version.unavailable"), tone: .danger).nessiePageMargin()
+    } else if pin != nil {
+      NessieSkeleton(.detail)
+    } else {
+      NessieEmptyState(docsText("state.noContent"), icon: .document)
+    }
+  }
+
+  private func details(_ version: DocsVersion) -> some View {
+    let open: (DocsDestination) -> Void = { destination in
+      detailed = false
+      follow(destination)
+    }
+    return DocsDesignDetails(
+      api: api, page: page, peers: presence.peers, writable: writable, open: open,
+      changed: {
+        detailed = false
+        changed()
+      },
+      about: {
+        DocsWebAbout(api: api, page: page, version: version, writable: writable, open: open) { gone in
+          detailed = false
+          if gone { dismiss() } else { changed() }
+        }
+      })
+  }
+
   private var menu: [NessieMenuItem] {
     var items: [NessieMenuItem] = []
+    if isPageFirst {
+      items.append(NessieMenuItem(docsText("action.details"), icon: .list) { detailed = true })
+    }
     if writable {
       items.append(NessieMenuItem(docsText("action.uploadNewVersion"), icon: .upload) { picking = true })
     }
@@ -134,11 +183,6 @@ struct DocsFileScreen: View {
       NessieButton(docsText("action.download"), icon: .download, fullWidth: true, isLoading: busy) {
         Task { await fetch(version) { shared = DocsSharedFile(url: $0) } }
       }
-      if writable, isDrawnWeb, DocsFileNames.isEditableWeb(page) {
-        NessieButton(docsText("wireframe.edit"), icon: .message, fullWidth: true, isLoading: busy) {
-          Task { await askDesigner() }
-        }
-      }
     }
     .nessiePageMargin()
   }
@@ -164,7 +208,7 @@ struct DocsFileScreen: View {
       if isDrawnWeb {
         DocsWebView(
           api: api, page: page, version: version, writable: writable && DocsFileNames.isEditableWeb(page),
-          presence: presence, live: live, navigate: navigate, changed: changed
+          code: $code, presence: presence, live: live, navigate: navigate, changed: changed
         )
         .id(page.id)
       } else {

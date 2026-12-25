@@ -9,15 +9,17 @@ extension DocsDesignContext {
 /// from the channel list is an ordinary one, as on the web.
 @MainActor enum DocsDesignChats {
   private static var contexts: [String: DocsDesignContext] = [:]
-  /// When the designer was asked for a page that had just been made, by the page's id.
-  private static var asked: [String: Date] = [:]
+  /// When the designer was asked for a page that had just been made, and its revision then, by the page's id.
+  private static var asked: [String: (at: Date, revision: Int)] = [:]
   /// Pages that were asked for without some of the photos chosen for them.
   private static var short: Set<String> = []
 
   static func context(thread: String) -> DocsDesignContext? { contexts[thread] }
 
-  /// Whether the designer was asked for the page a moment ago and has not begun to write.
-  static func awaits(page id: String) -> Bool { asked[id].map { Date().timeIntervalSince($0) < 180 } ?? false }
+  /// Whether the designer was asked for the page a moment ago and nothing has been written into it since.
+  static func awaits(_ page: DocsPage) -> Bool {
+    asked[page.id].map { $0.revision == page.revision && Date().timeIntervalSince($0.at) < 180 } ?? false
+  }
 
   static func missedPhotos(page id: String) -> Bool { short.contains(id) }
 
@@ -40,7 +42,7 @@ extension DocsDesignContext {
     _ = try await api.get(
       "/api/v1/messaging/threads/" + ClientsLink.segment(thread) + "/messages", "POST",
       ["clientMessageId": UUID().uuidString.lowercased(), "content": words, "wireframeContext": about])
-    asked[page.id] = Date()
+    asked[page.id] = (Date(), page.revision)
     if missedPhotos { short.insert(page.id) }
   }
 

@@ -32,8 +32,10 @@ internal class DocsDesignContext(
 internal object DocsDesignChats {
     private val contexts = ConcurrentHashMap<String, DocsDesignContext>()
 
-    /** When the designer was asked for a page that had just been made, by the page's id. */
-    private val asked = ConcurrentHashMap<String, Long>()
+    /** When the designer was asked for a page that had just been made, and the page's revision then. */
+    private class Asked(val at: Long, val revision: Int)
+
+    private val asked = ConcurrentHashMap<String, Asked>()
 
     /** Pages that were asked for without some of the photos chosen for them. */
     private val short = ConcurrentHashMap.newKeySet<String>()
@@ -41,8 +43,10 @@ internal object DocsDesignChats {
     fun context(route: ConversationRoute): DocsDesignContext? =
         if (route.root.isEmpty()) contexts[route.thread] else null
 
-    /** Whether the designer was asked for the page a moment ago and has not begun to write. */
-    fun awaits(pageId: String): Boolean = asked[pageId]?.let { System.currentTimeMillis() - it < 180_000 } ?: false
+    /** Whether the designer was asked for the page a moment ago and nothing has been written into it since. */
+    fun awaits(page: DocsPage): Boolean = asked[page.id]?.let {
+        it.revision == page.revision && System.currentTimeMillis() - it.at < 180_000
+    } ?: false
 
     fun missedPhotos(pageId: String): Boolean = pageId in short
 
@@ -69,7 +73,7 @@ internal object DocsDesignChats {
             JSONObject().put("clientMessageId", UUID.randomUUID().toString()).put("content", words)
                 .put("wireframeContext", about),
         )
-        asked[page.id] = System.currentTimeMillis()
+        asked[page.id] = Asked(System.currentTimeMillis(), page.revision)
         if (missedPhotos) short += page.id
     }
 

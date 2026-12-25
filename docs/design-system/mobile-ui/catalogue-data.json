@@ -1981,8 +1981,6 @@
           "mobile/modules/nessie-chat/ios/Docs/DocsSourceView.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsSpaceAccess.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsSpaceSettings.swift",
-          "mobile/modules/nessie-chat/ios/Docs/DocsWebView.swift",
-          "mobile/modules/nessie-chat/ios/Docs/DocsWireframeScreen.swift",
           "mobile/modules/nessie-chat/ios/Family/FamilyCalendarSettingsSheet.swift",
           "mobile/modules/nessie-chat/ios/Family/FamilyChildReader.swift",
           "mobile/modules/nessie-chat/ios/Family/FamilyHelpPage.swift",
@@ -2190,8 +2188,6 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsSourceView.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsSpaceAccess.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsSpaceSettings.kt",
-          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsWebView.kt",
-          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsWireframeScreen.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/family/FamilyCalendarSettingsSheet.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/family/FamilyChatStarters.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/family/FamilyHelpPage.kt",
@@ -2287,7 +2283,7 @@
           "mobile/src/core/sign-in/screens/CreateScreen.tsx"
         ]
       },
-      "usageCount": 356,
+      "usageCount": 352,
       "sourceHash": "199bb470280b607a",
       "visualHash": "1310edeb93503e9d",
       "recentCommits": [
@@ -5428,6 +5424,7 @@
       "usedIn": {
         "swift": [
           "mobile/modules/nessie-chat/ios/Docs/DocsCreate.swift",
+          "mobile/modules/nessie-chat/ios/Docs/DocsFileScreen.swift",
           "mobile/modules/nessie-chat/ios/Projects/KnowledgeBasePages.swift",
           "mobile/modules/nessie-chat/ios/Projects/ProjectBoardPage.swift",
           "mobile/modules/nessie-chat/ios/Projects/ProjectSharedBoardPage.swift",
@@ -5437,6 +5434,7 @@
         ],
         "compose": [
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsBrowser.kt",
+          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsFileScreen.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/projects/KnowledgeBasePages.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/projects/ProjectBoardPage.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/projects/ProjectSharedBoard.kt",
@@ -5445,7 +5443,7 @@
         ],
         "reactNative": []
       },
-      "usageCount": 13,
+      "usageCount": 15,
       "sourceHash": "5ab06b9f29dc6a56",
       "visualHash": "9a4a59ed0b5652f8",
       "recentCommits": [
@@ -12060,6 +12058,7 @@
           "mobile/modules/nessie-chat/ios/DevDeepTest.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsArchiveSection.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsBrowser.swift",
+          "mobile/modules/nessie-chat/ios/Docs/DocsDesignDetails.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsExtras.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsFileScreen.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsHistorySheets.swift",
@@ -12326,6 +12325,7 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/dev/DevPreferences.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/dev/DevT3List.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsBrowser.kt",
+          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsDesignDetails.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsExtras.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsFileScreen.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsHistorySheets.kt",
@@ -12579,7 +12579,7 @@
           "mobile/src/core/sign-in/screens/SignedOutScreen.tsx"
         ]
       },
-      "usageCount": 522,
+      "usageCount": 524,
       "sourceHash": "e4283622b362ac39",
       "visualHash": "bf9a548e7433b3ec",
       "recentCommits": [
@@ -13409,6 +13409,7 @@
           "mobile/modules/nessie-chat/ios/DevTicketPage.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsArchiveSection.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsBrowser.swift",
+          "mobile/modules/nessie-chat/ios/Docs/DocsDesignDetails.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsExtras.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsFileScreen.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsHistorySheets.swift",
@@ -13666,6 +13667,7 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/dev/DevT3List.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/dev/DevTicket.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsBrowser.kt",
+          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsDesignDetails.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsExtras.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsFileScreen.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsHistorySheets.kt",
@@ -13884,7 +13886,7 @@
           "mobile/src/core/sign-in/screens/SignedOutScreen.tsx"
         ]
       },
-      "usageCount": 499,
+      "usageCount": 501,
       "sourceHash": "33e6534ca664c7eb",
       "visualHash": "35f3f6073d464bda",
       "recentCommits": [
@@ -17073,6 +17075,7 @@
           "mobile/modules/nessie-chat/ios/Docs/DocsBrowser.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsCommentsSheet.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsDesignCreate.swift",
+          "mobile/modules/nessie-chat/ios/Docs/DocsDesignDetails.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsDocumentScreen.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsDraftOffer.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsDrawingView.swift",
@@ -17365,6 +17368,7 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsCommentsSheet.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsCreate.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsDesignCreate.kt",
+          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsDesignDetails.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsDocumentScreen.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsDraftOffer.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsDrawingView.kt",
@@ -17588,7 +17592,7 @@
           "mobile/src/core/services/AnnouncementNotice.tsx"
         ]
       },
-      "usageCount": 571,
+      "usageCount": 573,
       "sourceHash": "6a845e76c125e6bb",
       "visualHash": "2a52bfa38aa341c6",
       "recentCommits": [
@@ -23163,6 +23167,7 @@
       "usedIn": {
         "swift": [
           "mobile/modules/nessie-chat/ios/Docs/DocsCreate.swift",
+          "mobile/modules/nessie-chat/ios/Docs/DocsFileScreen.swift",
           "mobile/modules/nessie-chat/ios/Projects/KnowledgeBasePages.swift",
           "mobile/modules/nessie-chat/ios/Projects/ProjectBoardPage.swift",
           "mobile/modules/nessie-chat/ios/Projects/ProjectSharedBoardPage.swift",
@@ -23240,7 +23245,7 @@
           "mobile/src/core/sign-in/screens/EntryFrame.tsx"
         ]
       },
-      "usageCount": 72,
+      "usageCount": 73,
       "sourceHash": "6d4b2890d9efb1e0",
       "visualHash": "7e7835679d955c04",
       "recentCommits": [
@@ -23379,6 +23384,7 @@
           "mobile/modules/nessie-chat/ios/Docs/DocsCommentsSheet.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsCreate.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsDesignCreate.swift",
+          "mobile/modules/nessie-chat/ios/Docs/DocsDesignDetails.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsDocumentScreen.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsDownloadForm.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsDraftOffer.swift",
@@ -23660,6 +23666,7 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsCommentsSheet.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsCreate.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsDesignCreate.kt",
+          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsDesignDetails.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsDocumentScreen.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsDownloadForm.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsDraftOffer.kt",
@@ -23918,7 +23925,7 @@
           "mobile/src/core/sign-in/screens/SignedOutScreen.tsx"
         ]
       },
-      "usageCount": 580,
+      "usageCount": 582,
       "sourceHash": "dfb7a570f41db994",
       "visualHash": "9073fc83b7ae737c",
       "recentCommits": [
@@ -25317,6 +25324,7 @@
           "mobile/modules/nessie-chat/ios/Docs/DocsDrawingView.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsEditorSheets.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsExtras.swift",
+          "mobile/modules/nessie-chat/ios/Docs/DocsFileScreen.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsInsert.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsNotes.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsPageParts.swift",
@@ -25437,6 +25445,7 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsBrowser.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsCreate.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsDesignCreate.kt",
+          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsDesignDetails.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsDocumentScreen.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsDrawingView.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsEditorSheets.kt",
@@ -25548,7 +25557,7 @@
         ],
         "reactNative": []
       },
-      "usageCount": 245,
+      "usageCount": 247,
       "sourceHash": "165652b6096d765c",
       "visualHash": "e3586976c2370dd9",
       "recentCommits": [
