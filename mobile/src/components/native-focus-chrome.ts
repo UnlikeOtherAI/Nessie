@@ -1,19 +1,15 @@
 import { mixColor } from '../lib/chrome-transition'
-import { isDark, parseRgb } from '../lib/webview-inject'
+import { isDark, parseRgb } from '../lib/native-colour'
 import type { NativeShellPresentation } from './native-shell-presentation'
 
 /**
- * Focus mode's navigation palette, for a page that does not publish its own.
+ * Focus mode's navigation palette until a theme has set its own.
  *
- * The admin paints focus as charcoal navigation framing a paper-white work
- * surface. A current admin publishes that palette itself: its
- * `.native-chrome-palette` element sits in the `.focus-mode > .admin-topbar`
- * rule, so its `theme` message already carries focus colours and says so with
- * `chromeSource: 'page'` (docs/navigation/native-shell.md, "theme and bg").
- * These constants are only the fallback for an admin predating that, whose
- * document root never carried focus colours to read back.
+ * Focus is charcoal navigation framing a paper-white work surface. The theme
+ * service works its colours out (`core/theme/palette.ts`), but the person's
+ * focus mode is known first, from `me`.
  *
- * Keep these in step with that `.focus-mode > .admin-topbar` block.
+ * Keep these in step with `.focus-mode > .admin-topbar` in `admin/src/styles.css`.
  */
 export const NATIVE_FOCUS_CHROME = {
   accent: '#b9b9bc',
@@ -33,17 +29,16 @@ const LIGHT_FOCUS_CONTROLS = {
 } as const
 
 /**
- * Focus swaps only the chrome colours. `background` still comes from the page,
- * so the frame behind the WebView keeps matching the work surface rather than
- * being repainted from here, and the status bar keeps deriving its contrast
- * from whichever backdrop it is actually sitting on.
+ * Focus swaps only the chrome colours. `background` stays the theme's, so the
+ * frame matches the work surface, and the status bar keeps deriving its
+ * contrast from whichever backdrop it is actually sitting on.
  */
 export const applyNativeFocusChrome = (
   presentation: NativeShellPresentation,
 ): NativeShellPresentation => {
   if (!presentation.nativeAccount.focusModeEnabled) return presentation
 
-  const chrome = presentation.pageOwnsChrome ? presentation : { ...presentation, ...NATIVE_FOCUS_CHROME }
+  const chrome = presentation.themed ? presentation : { ...presentation, ...NATIVE_FOCUS_CHROME }
   // The floating controls sit over the work surface, separate from the header palette.
   return isDark(presentation.background) ? chrome : { ...chrome, ...LIGHT_FOCUS_CONTROLS }
 }
@@ -77,9 +72,6 @@ export const pickNativeChrome = (
   }
   return Object.fromEntries(NATIVE_CHROME_KEYS.map(key => [key, colors[key]])) as NativeChromeColors
 }
-
-export const nativeChromeKey = (chrome: NativeChromeColors): string =>
-  NATIVE_CHROME_KEYS.map((key) => chrome[key]).join('|')
 
 /** Every chrome colour, one step along the transition. */
 export const blendNativeChrome = (

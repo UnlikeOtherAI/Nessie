@@ -11,7 +11,7 @@ import type { useFinderMenus } from './FinderContextMenus'
 import type { useFinderMove } from './useFinderMove'
 import type { useFinderPageOpening } from './useFinderPageOpening'
 import type { useFinderSpreadsheets } from './useFinderSpreadsheets'
-import type { useFinderWireframes } from './useFinderWireframes'
+import type { useFinderDesigns } from './useFinderDesigns'
 import type { useFinderColumnWidths } from './finder-view'
 import type { finderSelectionReducer } from './finder-selection'
 
@@ -48,14 +48,14 @@ type FolderColumnsInput = {
   /** A project's Docs: its Tables, at the top of the first column. */
   onOpenTables?: () => void
   spreadsheets: ReturnType<typeof useFinderSpreadsheets>
-  wireframes: ReturnType<typeof useFinderWireframes>
+  designs: ReturnType<typeof useFinderDesigns>
 }
 
 /** Folder columns share their navigation, creation doorways, selection and drop targets. */
 export const buildFinderFolderColumns = ({ knowledge, levels, rowsIn, single, orgScope, actions,
   agentOpenAction, statusBar, backToAgents, backToRoot, resizeFor, spaceCanWrite, activeKey,
   creatingFolderIn, openNewFolderIn, closeNewFolder, dispatch, drag, openPageIn, pagesQuery,
-  submitFolder, menus, uploads, selection, siblingSpaces, spreadsheets, wireframes, onOpenTables,
+  submitFolder, menus, uploads, selection, siblingSpaces, spreadsheets, designs, onOpenTables,
 }: FolderColumnsInput) => {
   const { browseTo, pagePath, pageById, selectedSpaceId } = knowledge
   return levels.map((level, index) => (
@@ -96,7 +96,8 @@ export const buildFinderFolderColumns = ({ knowledge, levels, rowsIn, single, or
               dropActive={drop.active} dropCount={drop.count}
               onCreateFolder={spaceCanWrite ? () => openNewFolderIn(level.key) : undefined}
               onCreateDocument={spaceCanWrite ? () => knowledge.openCreate(level.parentPageId) : undefined}
-              onCreateWireframe={spaceCanWrite ? () => wireframes.openCreate(level.parentPageId) : undefined}
+              onCreateWebsite={spaceCanWrite ? () => designs.openWebsite(level.parentPageId) : undefined}
+              onCreateWireframe={spaceCanWrite ? () => designs.openWireframe(level.parentPageId) : undefined}
               onCreateSpreadsheet={spaceCanWrite ? () => spreadsheets.openCreate(level.parentPageId) : undefined}
               onUpload={spaceCanWrite ? () => uploads.openPicker({
                 parentPageId: level.parentPageId, spaceId: selectedSpaceId,

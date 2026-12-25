@@ -123,11 +123,12 @@ private fun LinkedDraftFile(workspace: DraftWorkspace, id: String, number: Int, 
             FinanceRead(session, rememberActions(), {
                 val task = session.get("/api/v1/tasks/" + source.id)
                 require(task.id == source.id && task.text("organizationId") == session.route.organization)
-                require(session.financeEvidenceFiles(source.id).any { it.id == id })
+                require(session.financeEvidenceFiles(source.id).second.any { it.id == id })
                 task
             }) { task, live ->
                 NessieSection(title = session.finance("evidence.source")) {
                     NessieValueRow(session.finance("evidence.chooseTicket"), task.text("title").ifEmpty { task.text("purpose") })
+                    FinanceTicketDoorway(session, task) { current() && valid() && live() }
                     DraftPreview(session, file, url, { valid() && current() && live() })
                 }
             }

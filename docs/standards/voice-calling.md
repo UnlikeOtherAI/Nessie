@@ -45,6 +45,38 @@ turns enter the bound conversation through the normal message route. Nessie send
 the agent's readable reply text to Fish for speech and records the spoken prefix
 reported by Fish. Ledger holds usage for reconciliation with provider evidence.
 
+### Native iOS and Android calls
+
+The apps send `supportsFish: true`, a WebRTC offer and no provider, so the
+server picks Fish, OpenAI or Gemini from the agent's voice, as for a browser.
+An offer that is not needed is dropped before the call's audio starts. Fish runs
+over the same socket as the browser, with its credential in the subprotocol
+only; the apps report no usage for it.
+
+An OpenAI call runs over WebRTC with the browser's protocol: sound both ways,
+the `oai-events` channel, and Nessie's control socket for transcript batches,
+`delegation.request` and `usage.report`. Voice, instructions and seeded history
+are set by the server. The app makes a new offer a minute before the session
+ends and closes the old connection once the new one is open. A lost connection
+is renewed for up to 30 seconds, then the call ends and says so. Out of credits,
+the app does what it does for Gemini: beeps, one more try, a goodbye, hang up.
+
+- iOS: `OpenAiLiveClient`, `OpenAiPeer` and `OpenAiLiveProtocol` in
+  `nessie-voice-call`. CallKit owns the audio session, so WebRTC runs with manual
+  audio and starts sound only when CallKit activates it.
+- Android: `OpenAiCall`, `OpenAiPeer` and `OpenAiProtocol` in `nessie-chat`.
+  `VoiceAudio` holds the audio focus and the communication mode.
+- WebRTC's own logging is off on both: it prints session descriptions and
+  addresses. WebRTC errors are replaced before they leave the peer, because they
+  can quote the description. Never log an offer or an answer.
+- Library: `WebRTC-SDK` (CocoaPods) and `io.github.webrtc-sdk:android` (Maven),
+  both 144.7559.15 from the same project, BSD 3-Clause. Before compression it adds
+  11.9 MB to an iPhone (arm64), 12.1 MB to an arm64-v8a phone and 6.8 MB to an
+  armeabi-v7a one. Raise both together, with the iOS stand-in
+  `mobile/test/ios-module/WebRtcStandIn.swift`.
+- Apps released before this send no offer. The server still answers them
+  `VOICE_SDP_REQUIRED` for an OpenAI voice, and they ask again for `gemini`.
+
 The selected team's number detail assigns a voice agent through
 `PhoneVoiceBinding`, keyed to the current `SmsAllocation`. It checks Twilio's
 owned-number voice flag before saving and has its own revision. The Calls
@@ -172,6 +204,11 @@ and stops its queue drains; teardown retains its transcript only in the original
 Team namespace. A held submission cannot clear a replacement generation's queue.
 The [browser retirement evaluation](../testing/team-client-followup.md) records
 the source and rendered verification boundary.
+
+A call in the iOS or Android app ends with the session generation that started it: a sign-out, a session the server
+refuses, or another person or team (`ChatVoiceProvisioner.retire` and `AgentCalls.retire`, both called by the app
+core's `retireScope`). A credential that arrives after that starts nothing. The ended call still delivers its last
+usage and words. Neither it nor its failure is shown to whoever signs in next.
 
 Native device credentials retain the original provisioning subject, UOA
 organisation, team and token version in `VoiceDeviceCredential.uoaIdentity`.
@@ -439,8 +476,11 @@ session runs out: three beeps a minute before, one more renewal 35 seconds
 before (a top-up keeps the call going), the model told to say goodbye in the
 call's language 20 seconds before, then the app hangs up and the call record
 carries `endedFor: credits_exhausted`. A renewal refused for a passing reason
-(network, 5xx, 429) is retried every five seconds while time remains. Native
-apps keep their current behaviour until they adopt the same response.
+(network, 5xx, 429) is retried every five seconds while time remains. The iOS
+and Android call engines answer the same refusal the same way, and renew a
+minute before expiry too; neither ends a call on `maxDurationMs` or refuses a
+tool at `maxToolCalls`. Both say every refusal in the person's language from its
+code, never the server's English.
 
 The guards that remain:
 

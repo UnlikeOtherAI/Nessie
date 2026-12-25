@@ -12,7 +12,7 @@ internal fun PageSession.summaryText(name: String, vararg fields: Pair<String, A
 internal fun FinanceHome(session: PageSession, sessionId: String) {
     val actions = rememberActions()
     FinanceScreen(session, session.finance("title"), actions) {
-        FinanceRead(session, actions, { session.financeHome() }) { home, current ->
+        FinanceRead(session, actions, { session.financeHome() }, accessDoorway = true) { home, current ->
             val open: (String) -> Unit = { if (current()) session.open(it) }
             if (home.entities.visible) FinanceEntityStrip(session, home.entities, open)
             if (home.failed) NessieErrorState(session.summaryText("state.unavailable"),
@@ -26,7 +26,8 @@ internal fun FinanceHome(session: PageSession, sessionId: String) {
 
 @Composable
 internal fun FinanceLink(label: String, path: String, open: (String) -> Unit) {
-    NessieListRow(label, accessory = NessieRowAccessory.Chevron, onClick = { open(path) })
+    val leave = financeLeave()
+    NessieListRow(label, accessory = NessieRowAccessory.Chevron, onClick = { leave { open(path) } })
 }
 
 @Composable
@@ -43,7 +44,8 @@ private fun FinanceEntityStrip(session: PageSession, entities: FinanceEntities, 
         NessieDisclosure(session.finance("entities.title"), showing, { showing = it }, detail = detail) {
             if (entities.rows.size > 1 || entities.id == null) {
                 NessieSelect(session.finance("cash.choose"), entities.id.orEmpty(),
-                    { open("/finance/live?entityId=" + it) }, entities.rows.map { NessieOption(it.id, label(it)) })
+                    { FinanceBusiness.choose(session.route, it); open("/finance/live?entityId=" + it) },
+                    entities.rows.map { NessieOption(it.id, label(it)) })
             }
             if (entities.id != null) {
                 FinanceLink(session.finance("entities.actions.invoiceSettings"),
@@ -98,7 +100,7 @@ private fun FinanceDashboard(
             key(ledger, schedule) {
                 FinanceRead(session, rememberActions(), {
                     readRecordFinanceBalances(session, null, ledger, SystemClock.elapsedRealtime() + 30_000, schedule)
-                }) { value, _ -> RecordFinanceBalances(session, value, team = true) }
+                }, accessDoorway = true) { value, _ -> RecordFinanceBalances(session, value, team = true) }
             }
         }
     }

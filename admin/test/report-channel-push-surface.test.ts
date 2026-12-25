@@ -151,3 +151,28 @@ test('opening a reply thread reports the thread, and closing it reports the feed
     assert.equal(page.reports.at(-1), null, 'unmounting the page reports that nothing is on screen')
   })
 })
+
+test('a design watched with its chat put away has the designer\'s answer in view', async () => {
+  await withDom(async (dom) => {
+    const { act, createElement: h } = await import('react')
+    const { createRoot } = await import('react-dom/client')
+    const { MemoryRouter } = await import('react-router-dom')
+    const { useReportDesignChat } = await import('../src/components/features/knowledge/html/useReportDesignChat')
+    const { getLatestPushSurfaceReport } = await import('../src/lib/push-surface')
+    const Studio = ({ watched }: { watched: boolean }) => {
+      useReportDesignChat({ channelId: CHANNEL_ID, threadId: THREAD_ID }, watched)
+      return null
+    }
+    const root = createRoot(dom.window.document.body.appendChild(dom.window.document.createElement('div')))
+    const show = (watched: boolean) => act(async () =>
+      root.render(h(MemoryRouter, { initialEntries: ['/knowledge-base/spaces/a/items/b'] }, h(Studio, { watched }))))
+
+    await show(true)
+    const report = getLatestPushSurfaceReport()
+    assert.equal(report?.pathname, '/knowledge-base/spaces/a/items/b')
+    assert.deepEqual(report?.surface, { channelId: CHANNEL_ID, kind: 'channel', rootMessageId: null, threadId: THREAD_ID })
+    await show(false)
+    assert.equal(getLatestPushSurfaceReport()?.surface, null, 'an answer nobody has in view rings again')
+    await act(async () => root.unmount())
+  })
+})

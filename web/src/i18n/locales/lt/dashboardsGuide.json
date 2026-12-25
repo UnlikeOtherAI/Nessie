@@ -69,7 +69,8 @@
     "after": [
       "Išdėstymas išsaugomas kiekvieno tempimo ar dydžio keitimo pabaigoje: eilutė po antrašte rodo <strong>Saugoma…</strong>, tada <strong>Išsaugota</strong>. <strong>Atlikta</strong> tik išeina iš redagavimo, todėl nėra ko išsaugoti ar atmesti. Jei kas nors kitas pakeitė skydelį, kol jūs jį tvarkėte, eilutėje rodoma <strong>Ką tik atnaujino kažkas kitas</strong>, ir skydelis įkeliamas iš naujo su jų pakeitimu.",
       "Skydelis saugo atskirą išdėstymą plačiam, vidutiniam ir telefono pločio ekranui. Tvarkote tą, kurį žiūrite.",
-      "Skydelis, atidarytas šalia pokalbio, tvarkomas taip pat, su <strong>Redaguoti išdėstymą</strong> ir <strong>Atlikta</strong>."
+      "Skydelis, atidarytas šalia pokalbio, tvarkomas taip pat, su <strong>Redaguoti išdėstymą</strong> ir <strong>Atlikta</strong>.",
+      "Skydelį galima išdėstyti ir telefono bei planšetės programėlėse: viršuje dešinėje esančiame meniu pasirinkite <strong>Redaguoti</strong>, tada vilkite valdiklį už rankenėlės arba naudokite jo meniu esančias perkėlimo ir dydžio parinktis. Telefone rodomas vienas stulpelis, kuriame keičiate valdiklių tvarką ir aukštį; platesniame ekrane galite keisti ir jų plotį bei išdėstyti juos greta."
     ]
   },
   "addWidget": {
@@ -86,7 +87,7 @@
       "Pasirinkite <strong>Pridėti valdiklį</strong>. Valdiklis atsiranda skydelio apačioje; nutempkite jį ten, kur jam vieta."
     ],
     "after": [
-      "Skydelis prideda valdiklį paprasčiausia forma ir naudoja jau esančius šaltinius. Norėdami prijungti naują šaltinį, pakeisti ar pašalinti valdiklį arba pridėti palyginimą su ankstesniu laikotarpiu, tendencijos liniją kortelėje, stulpelius vietoj linijos ar būsenos žymes lentelėje, klauskite Skydelių kūrėjo."
+      "Skydelis prideda valdiklį paprasčiausia forma ir naudoja jau esančius šaltinius. Norėdami prijungti naują šaltinį, pakeisti ar pašalinti valdiklį arba pridėti palyginimą su ankstesniu laikotarpiu, tendencijos liniją kortelėje, stulpelius vietoj linijos ar būsenos žymes lentelėje, klauskite Skydelių kūrėjo. Telefono ir planšetės programėlėse valdiklį galite pakeisti ar pašalinti ir patys: redaguodami skydelį, valdiklio meniu pasirinkite <strong>Redaguoti</strong> arba <strong>Pašalinti</strong>."
     ]
   },
   "upToDate": {
@@ -156,7 +157,7 @@
   "versions": {
     "title": "Patikrinkite, kas pasikeitė skydelyje",
     "steps": [
-      "Atidarykite skydelį ir pasirinkite <strong>Istorija</strong>.",
+      "Atidarykite skydelį ir pasirinkite <strong>Istorija</strong>. Telefono ir planšetės programėlėse viršuje dešinėje esančiame meniu pasirinkite <strong>Versijos</strong>.",
       "Skiltyje <strong>Versijos</strong> patikrinkite, kada skydelis pakeistas, kas pasikeitė ir ar pakeitimą atliko agentas."
     ],
     "after": [

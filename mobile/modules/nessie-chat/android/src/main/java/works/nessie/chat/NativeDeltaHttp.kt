@@ -1,9 +1,7 @@
 package works.nessie.chat
 
-import okhttp3.HttpUrl
 import okhttp3.Request
 import okhttp3.Response
-import okhttp3.ResponseBody
 
 /**
  * Coordinates `NativeReadCache` and `nd1` HTTP delta headers/responses for `NessieChatModule.perform()`.
@@ -39,8 +37,8 @@ internal object NativeDeltaHttp {
         val isDeltaRetry = options["deltaRetry"] == "1"
         val bodyText = options["body"]
         val generation = route?.generation.orEmpty()
-        val scope = route?.let { listOf(it.origin, it.user, it.organization, it.team).joinToString("|") }.orEmpty()
-        val excludedAddress = route == null || route.usesAdminScreen || isExcludedAddress(route.address)
+        val scope = route?.let(ReadScopes::of).orEmpty()
+        val excludedAddress = route == null || route.isAdminPage || isExcludedAddress(route.address)
         val allowsDelta = kind == "json" && !excludedAddress && NativeReadCache.isCacheable(path, method)
         if (kind == "json" && method != "GET" && !NativeReadCache.isReadOnlyPost(path, method) && generation.isNotEmpty()) {
             PageReadCache.noteMutation(generation)
@@ -73,6 +71,13 @@ internal object NativeDeltaHttp {
         }
     }
 
+    /** Something changed on the server: the next read asks for it, however recent the held answer is. */
+    fun noteLiveEvent(ctx: DeltaRequestContext) {
+        if (ctx.generation.isEmpty() || ctx.path.substringBefore('?') != "/api/v1/messaging/events/stream") return
+        PageReadCache.noteMutation(ctx.generation)
+        NativeReadCache.shared.noteMutation(ctx.generation)
+    }
+
     fun attachHeaders(builder: Request.Builder, ctx: DeltaRequestContext, options: Map<String, String>) {
         if (ctx.allowsDelta) {
             builder.header("X-Nessie-Native-Delta", "1")
@@ -80,6 +85,8 @@ internal object NativeDeltaHttp {
                 ctx.cachedRecord.etag?.takeIf { it.isNotEmpty() }?.let { builder.header("If-None-Match", it) }
                 ctx.cachedRecord.deltaBase?.takeIf { it.isNotEmpty() }?.let { builder.header("X-Nessie-Delta-Base", it) }
             }
+        } else {
+            options["ifNoneMatch"]?.takeIf { it.isNotEmpty() }?.let { builder.header("If-None-Match", it) }
         }
         options["ifMatch"]?.takeIf { it.isNotEmpty() }?.let { builder.header("If-Match", it) }
     }
@@ -112,68 +119,15 @@ internal object NativeDeltaHttp {
         )
     }
 
-    fun attachFinanceHeaders(builder: Request.Builder, method: String, target: HttpUrl) {
-        if (method != "GET") return
-        if (target.encodedPath in setOf("/api/v1/finance/me/receipts", "/api/v1/finance/expense-review") &&
-            target.queryParameter("id") != null) {
-            builder.header("x-nessie-employee-receipt-history", "1")
-        }
-        if (target.encodedPath.startsWith("/api/v1/finance/payroll/periods/")) {
-            builder.header("x-nessie-payroll-reporting-timezone", "1")
-        }
-        if (target.encodedPath == "/api/v1/finance/access/payroll") {
-            builder.header("x-nessie-payroll-self-assignment", "1")
-        }
-        if (target.encodedPath.startsWith("/api/v1/finance/cash/receipts/") &&
-            financeId(target.pathSegments.last())) {
-            builder.header("x-nessie-finance-receipt-detail", "3")
-        }
-    }
+    fun isConditionalNotModified(delta: DeltaRequestContext, options: Map<String, String>, code: Int): Boolean =
+        code == 304 && (!options["ifNoneMatch"].isNullOrEmpty() || (delta.allowsDelta && !delta.isDeltaRetry && delta.cachedRecord != null))
 
-    fun readSse(path: String, body: ResponseBody, publish: (String, String, String) -> Unit): String {
-        if (path == "/api/v1/messaging/events/stream") publish("connected", "", "{}")
-        var name = ""
-        var eventId = ""
-        val source = body.source()
-        while (!source.exhausted()) {
-            val line = source.readUtf8Line() ?: break
-            when (line.substringBefore(':')) {
-                "event" -> name = line.substringAfter(':').trim()
-                "id" -> eventId = line.substringAfter(':').trim()
-                "data" -> {
-                    publish(name, eventId, line.substringAfter(':'))
-                    name = ""
-                    eventId = ""
-                }
-            }
+    fun trackConditionalEtag(delta: DeltaRequestContext, options: Map<String, String>, path: String, etag: String?) {
+        if (options["trackEtag"] == "1" && delta.scope.isNotEmpty() && !etag.isNullOrEmpty()) {
+            DevSnapshots.recordEtag(delta.scope, path, etag)
         }
-        return ""
-    }
-
-    fun readAvatar(body: ResponseBody): String {
-        val limit = 5 * 1024 * 1024
-        val stream = body.byteStream()
-        val buffer = ByteArray(16_384)
-        val output = java.io.ByteArrayOutputStream()
-        while (true) {
-            val read = stream.read(buffer)
-            if (read < 0) break
-            check(output.size() + read <= limit) { "Avatar too large" }
-            output.write(buffer, 0, read)
-        }
-        val bytes = output.toByteArray()
-        val contentType = body.contentType()?.let { "${it.type}/${it.subtype}" }?.lowercase() ?: ""
-        val prefix = bytes.take(2048).toByteArray().toString(Charsets.UTF_8).trimStart()
-        val sniffSvg = prefix.startsWith("<svg", ignoreCase = true) ||
-            (prefix.startsWith("<?xml") && prefix.contains("<svg", ignoreCase = true))
-        val mime = when {
-            contentType == "image/svg+xml" || sniffSvg -> "image/svg+xml"
-            contentType in setOf("image/png", "image/jpeg", "image/jpg", "image/webp", "image/gif") ->
-                if (contentType == "image/jpg") "image/jpeg" else contentType
-            else -> "image/png"
-        }
-        return avatarDataUrl(mime, bytes)
     }
 
     const val CACHE_MISS_SENTINEL = "__NESSIE_CACHE_MISS__"
+    const val NOT_MODIFIED_SENTINEL = "__NESSIE_NOT_MODIFIED__"
 }

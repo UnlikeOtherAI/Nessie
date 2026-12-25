@@ -1,5 +1,5 @@
 {
-  "intro": "Dokumenti su mesto na kome vaš tim čuva ono što zapisuje: planove, beleške, spreadsheete, wireframe-ove i svaki fajl koji otpremite. Ljudi i agenti rade u istim dokumentima, sa istim pravilima pristupa, a svaka izmena se čuva kao verzija na koju se možete vratiti.",
+  "intro": "Dokumenti su mesto na kome vaš tim čuva ono što zapisuje: planove, beleške, spreadsheete, web-mesta, wireframe-ove i svaki fajl koji otpremite. Ljudi i agenti rade u istim dokumentima, sa istim pravilima pristupa, a svaka izmena se čuva kao verzija na koju se možete vratiti.",
   "sections": {
     "find": {
       "title": "Gde ga pronaći",
@@ -74,11 +74,11 @@
       ]
     },
     "create": {
-      "title": "Napravite dokument, spreadsheet, tabelu ili wireframe",
+      "title": "Napravite dokument, spreadsheet, tabelu, web-mesto ili wireframe",
       "steps": [
         "Otvorite fasciklu u koju treba da ide.",
-        "Pritisnite <strong>Novo</strong> i izaberite <strong>Fascikla</strong>, <strong>Dokument</strong>, <strong>Spreadsheet</strong>, <strong>Tabela</strong>, <strong>Wireframe</strong> ili <strong>Otpremi…</strong>.",
-        "Ukucajte naslov. Novi dokument se otvara u uređivaču; spreadsheet ili wireframe se otvara spreman za upotrebu."
+        "Pritisnite <strong>Novo</strong> i izaberite <strong>Fascikla</strong>, <strong>Dokument</strong>, <strong>Spreadsheet</strong>, <strong>Tabela</strong>, <strong>Web-mesto</strong>, <strong>Wireframe</strong> ili <strong>Otpremi…</strong>.",
+        "Ukucajte naslov. Novi dokument se otvara u uređivaču; spreadsheet se otvara spreman za upotrebu. Za web-mesto ili wireframe umesto toga recite čemu služi."
       ],
       "after": [
         "Desni klik na prazan deo fascikle nudi iste izbore. Prazna fascikla takođe prikazuje dugmad za one koji u nju spadaju.",
@@ -123,23 +123,47 @@
         "Izaberite mapu u koju možete pisati. Spremljena datoteka preuzima pravila pristupa te mape, zato prije spremanja proverite ko je može čitati."
       ]
     },
-    "htmlMockups": {
-      "title": "HTML makete",
+    "website": {
+      "title": "Dizajnirajte web-mesto",
       "text": [
-        "Otpremite samostalnu HTML datoteku ako već imate oblikovanu stranicu. Izaberite wireframe da skicirate više stranica koje dele komponente; njegove stranice pišu se u YAML-u. Agent može umesto vas da uredi bilo koju od te dve stvari.",
-        "Dokumenti prikazuju HTML makete i wireframeove u ugrađenom okviru za pregled. HTML fajl ima tri prikaza: <strong>Preview</strong> prikazuje stranicu, <strong>Code</strong> prikazuje njen HTML u uređivaču, a <strong>Side by side</strong> prikazuje oba, pri čemu se stranica ažurira dok kucate. Izaberite <strong>Phone</strong> da vidite stranicu u širini telefona.",
-        "Da biste promenili tekst bez diranja koda, pritisnite <strong>Edit text</strong> u Preview i kucajte direktno na stranici. JavaScript ostaje isključen dok ne uključite <strong>Interactive preview</strong>, koji pokreće samostalan HTML fajl kako biste isprobali njegove kontrole.",
-        "Da agent promeni stranicu, napišite šta želite u chatu pored nje. Na širokom ekranu chat je otvoren levo; <strong>Chat</strong> ga sakriva ili prikazuje. Razgovor je privatan za vas. Izmene se čuvaju u istom nacrtu sve do objavljivanja.",
+        "Opišite web-mesto koje želite, a <strong>Web Designer</strong>, jedan od Nessinih sopstvenih agenata, napraviće ga pred vama. Menjate ga na isti način: recite šta treba da bude drugačije ili pokažite na to."
+      ],
+      "steps": [
+        "Izaberite <strong>Napravi</strong> → <strong>Web-mesto</strong>. U fascikli izaberite <strong>Novo</strong> → <strong>Web-mesto</strong>.",
+        "Recite čemu web-mesto služi i šta treba da bude na njemu, ili krenite od ideje. Zatim pritisnite <strong>Design it</strong>.",
+        "Gledajte kako se stranica piše, od vrha ka dnu. Dok radi, već možete da pišete sledeću poruku.",
+        "Tražite izmene u chatu pored stranice. Deo koji se menja označen je na stranici."
+      ],
+      "items": [
+        "<strong>Recite kakav utisak treba da ostavi.</strong> Dovoljno je „mirno i svetlo“ ili „upadljivo, na tamnoj pozadini“: Web Designer bira odgovarajuća pisma, boje i raspored. Fotografije koje sam doda su primeri. Zamenite ih svojima pre nego što podelite stranicu.",
+        "<strong>Pokažite na deo.</strong> Pritisnite <strong>Point & ask</strong>, kliknite naslov, sliku ili ceo odeljak i recite šta u njemu treba da se promeni. Rade i strelice i Enter.",
+        "<strong>Dodajte sopstvene slike.</strong> Nalepite ih ili ih prevucite u chat i recite gde pripadaju. Čuvaju se u istoj fascikli kao stranica. Možete ih dodati i dugmetom <strong>Add photos</strong> kada prvi put opisujete veb-sajt.",
+        "<strong>Vratite izmenu.</strong> <strong>Undo</strong> i <strong>Redo</strong> iznad stranice rade na celim izmenama. Svaka izmena nalazi se i u istoriji verzija.",
+        "<strong>Sami ispravite tekst.</strong> Pritisnite <strong>Edit text</strong>, kliknite bilo koji tekst na stranici i kucajte.",
+        "<strong>Koristite je kao posetilac.</strong> <strong>Try it</strong> uključuje dugmad, menije i obrasce na stranici. Ništa što upišete u obrazac ne šalje se.",
+        "<strong>Pogledajte je na drugim ekranima.</strong> Izaberite <strong>Tablet</strong> ili <strong>Phone</strong> da vidite stranicu u toj širini.",
+        "<strong>Pokažite je nekome.</strong> Podelite fajl i uključite <strong>Anyone with the link can view</strong>. Link otvara samu stranicu, sa slikama i stilovima. Obrasci na stranici ništa ne šalju."
+      ],
+      "after": [
+        "Chat je privatan za vas. Stranicu deli svako ko može da otvori fajl i vidi kako se menja.",
+        "U aplikacijama za telefon i tablet izaberite <strong>New website</strong> u meniju fascikle. I tamo gledate kako se stranica crta, a <strong>Уреди с агентом</strong> otvara chat. <strong>Point & ask</strong>, <strong>Undo</strong> i <strong>Redo</strong> postoje samo u pregledaču i u aplikaciji za računar."
+      ]
+    },
+    "websiteCode": {
+      "title": "Kod stranice i stranice koje već imate",
+      "text": [
+        "Web-mesto je ovde jedan HTML fajl. <strong>Code</strong> prikazuje njegov HTML u uređivaču, a <strong>Side by side</strong> prikazuje kod i stranicu zajedno, pri čemu se stranica ažurira dok kucate.",
+        "Otpremite HTML fajl da radite na stranici koju već imate. Da je zamenite izmenjenom, u meniju fajla izaberite <strong>Upload new version…</strong>. Link i istorija verzija ostaju sačuvani.",
         "Kada drugi imaju fajl otvoren, njihove profilne slike pojavljuju se u traci iznad njega, zajedno s imenom onoga ko ga menja, uključujući agenta. Njihove izmene se prikazuju čim se sačuvaju.",
-        "Da ažurirate postojeću maketu, u meniju fajla izaberite <strong>Upload new version…</strong>, pa izaberite izmenjeni HTML fajl. Link i istorija verzija ostaju sačuvani.",
-        "Ако две особе уређују исти одломак, аутоматско чување се паузира. Прегледајте обе измене у приказу кода и покушајте поново да сачувате."
+        "Ako dve osobe uređuju isti odlomak, automatsko čuvanje se pauzira. Pregledajte obe izmene u prikazu koda i pokušajte ponovo da sačuvate."
       ]
     },
     "wireframes": {
       "title": "Wireframe-ovi",
       "text": [
-        "Izaberite <strong>Nova</strong> → <strong>Wireframe</strong> da biste skicirali web-mesto ili aplikaciju. Slijedite poveznice u pretpregledu ili koristite <strong>Datoteke</strong> za skok na stranicu. Promjena <strong>Stila wireframea</strong> na <strong>Kartice</strong> ili <strong>Linije</strong> mijenja ga za sve koji otvore wireframe.",
-        "Pritisnite <strong>Uredi s agentom</strong> i recite šta treba promijeniti. Razgovor je privatan za vas. Spremljene izmjene pojavljuju se svima koji mogu otvoriti wireframe."
+        "Wireframe je jednostavna skica web-mesta ili aplikacije: šta je na kojoj stranici i kako su stranice povezane, pre nego što iko izabere boje. Izaberite <strong>Novo</strong> → <strong>Wireframe</strong> i opišite ga, kao što biste opisali web-mesto. Stranice se pojavljuju jedna za drugom dok se crtaju.",
+        "Pratite linkove u pregledu ili izaberite stranicu sa spiska pored njega. <strong>Point & ask</strong>, <strong>Undo</strong> i <strong>Redo</strong> rade kao kod web-mesta. <strong>Cards</strong> i <strong>Lines</strong> menjaju način na koji je wireframe nacrtan za sve koji ga otvore, a <strong>Fullscreen</strong> prikazuje samu stranicu.",
+        "Razgovor je privatan za vas. Sačuvane izmene pojavljuju se svima koji mogu da otvore wireframe."
       ]
     },
     "wireframeImport": {
@@ -241,17 +265,26 @@
     "phone": {
       "title": "Na telefonu",
       "text": [
-        "Dokumenti rade isto na telefonu. Fascikle se otvaraju jedna po jedna; <strong>Novo</strong> → <strong>Otpremi…</strong> dodaje fotografije i fajlove sa telefona u fasciklu u kojoj ste, a <strong>Podeli link</strong> šalje dokument preko menija za deljenje telefona."
+        "Апликације за телефон имају сопствене екране Докумената. Фасцикле се отварају једна по једна."
+      ],
+      "items": [
+        "Дугметом + правите нови документ. Мени прави фасцикле, радне табеле, табеле и жичане моделе, увози радну табелу и отпрема датотеке.",
+        "Додирните ред да бисте писали у њему. Дугмад изнад њега обликује речи које изаберете или оно што следеће куцате. Можете објављивати документе и именовати верзије. Несачуване речи остају на телефону. Документ са садржајем који апликација не може да уређује отвара се само за преглед.",
+        "Радне табеле се у апликацијама могу правити, увозити и уређивати. Погледајте <spreadsheets>Spreadsheeti</spreadsheets>.",
+        "Текстуалне датотеке могу се уређивати. Звук и видео се репродукују на страници саме датотеке. PDF-ови и слике отварају се у прегледачу телефона. Датотека HTML има <strong>Preview</strong> и <strong>Code</strong>, а оно што промените у приказу Code чува се само. Апликација сама исцртава страницу и никада не покреће њене скрипте, па у прегледачу може изгледати другачије; притисните <strong>Преузми</strong> да сачувате датотеку и тамо је отворите. Исцртавају се и SVG датотеке, а жичани модели се отварају са страницама и линковима који раде. Додирните SVG датотеку да је увећате.",
+        "<strong>Уреди с агентом</strong> на жичаном моделу или HTML датотеци отвара ћаскање са агентом који их може изменити. Ћаскање је приватно за вас. Свако ко може да отвори датотеку види оно што је сачувано. Све остало је у менију <strong>Više</strong> под <strong>Detalji</strong>: верзије, коментари, дељење, а за жичани модел и <strong>Cards</strong> или <strong>Lines</strong>.",
+        "Да бисте додали белешку, додирните и задржите да бисте изабрали речи у пасусу, а затим додирните <strong>Додај белешку</strong>. Додирните означени одломак да прочитате његову белешку и одговорите. Ако избор прелази преко прелома реда, белешка узима речи пре њега. Не можете изабрати речи у блоку кода за белешку.",
+        "<strong>Историја верзија</strong> приказује један текст уместо две колоне. Уклоњене речи имају знак минус и прецртане су. Додате речи имају знак плус и подвучене су."
       ]
     },
     "download": {
       "title": "Preuzmite datoteku na svoj uređaj",
       "steps": [
         "Otvorite prenesenu datoteku iz <strong>Dokumenata</strong> ili projektovih <strong>Dokumenata</strong>, zatim pritisnite <strong>Preuzmi</strong>. Možete odabrati i <strong>Preuzmi</strong> iz izbornika retka datoteke.",
-        "U aplikaciji za Android izaberite odredišnu mapu. U aplikaciji za iPhone ili iPad izaberite <strong>Spremi u Datoteke</strong> na listu dijeljenja. U pregledniku datoteka prolazi kroz preuzimanja preglednika."
+        "У апликацијама за телефон отвара се мени за дељење у ком бирате где да сачувате или пошаљете датотеку. U pregledniku datoteka prolazi kroz preuzimanja preglednika."
       ],
       "after": [
-        "Ako aplikacija traži ažuriranje za preuzimanja, instalirajte ažuriranje ili otvorite Nessie u pregledniku. Za datoteke veće od 64 MiB koristite preglednik."
+        "Апликације за телефон одједном преузимају до 60 MiB. За више користите прегледач."
       ]
     },
     "project": {
@@ -389,8 +422,12 @@
       "caption": "Napravite prostor: naziv, ko ga može videti i koji agenti mogu u njemu da rade."
     },
     "newMenu": {
-      "alt": "Meni Novo: Fascikla, Dokument, Spreadsheet, Wireframe i Otpremi.",
-      "caption": "Novo dodaje fasciklu, dokument, spreadsheet ili wireframe, ili otprema fajlove."
+      "alt": "Meni Novo: Fascikla, Dokument, Spreadsheet, Web-mesto, Wireframe i Otpremi.",
+      "caption": "Novo dodaje fasciklu, dokument, spreadsheet, web-mesto ili wireframe, ili otprema fajlove."
+    },
+    "website": {
+      "alt": "Web-mesto jednog kafea otvoreno pored chata sa agentom Web Designer. Naslov stranice je izabran, a poruka „Skrati ovo i centriraj” upravo će biti poslata.",
+      "caption": "Pokažite na deo stranice, pa recite šta u njemu treba da se promeni."
     },
     "archive": {
       "alt": "Sadržaj arhive naveden u dijalogu, sa dugmetom Raspakuj.",

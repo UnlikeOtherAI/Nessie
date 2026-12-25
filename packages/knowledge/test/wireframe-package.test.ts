@@ -1,12 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { starterWireframe } from '@nessie/schemas'
+import { linkedWireframe } from './linked-wireframe-fixture.mjs'
 import { validateWireframePackage } from '../src/wireframe-validation.js'
 import { wireframeRouteIndex } from '../src/wireframe-route-index.js'
 import { applyPackageDelta } from '@nessie/schemas'
 import { parseProject, renderProject } from '@nessie/wireframes'
 
-const starter = () => starterWireframe({ title: 'Website', home: 'Home', about: 'About', footer: 'Shared footer' })
+const starter = () => linkedWireframe({ title: 'Website', home: 'Home', about: 'About', footer: 'Shared footer' })
 const render = (files: Record<string, string>, mode: 'card' | 'line' = 'card') =>
   renderProject(Object.fromEntries(Object.entries(files).map(([path, source]) => [path.slice(8), source])), { mode })
 

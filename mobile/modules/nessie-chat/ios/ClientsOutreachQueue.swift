@@ -68,6 +68,9 @@ struct ReachQueue: View {
           .padding(.horizontal, NessieSpace.s16)
           .padding(.top, NessieSpace.s8)
       }
+      ReachScopeChips(
+        criteria: criteria, summary: store.summary, requests: requests,
+        clearUnsent: { navigate(reachBox) }, clear: { filter($0, "") })
       NessieList(style: .plain) {
         if matched && !store.error.isEmpty {
           NessieListSection {
@@ -79,7 +82,10 @@ struct ReachQueue: View {
           }
         } else if store.rows.isEmpty {
           NessieListSection {
-            NessieEmptyState(emptyCopy)
+            ReachQueueEmpty(
+              api: api, criteria: criteria, counts: store.summary["counts"],
+              openStage: { filter("lifecycle", $0) },
+              openQueue: { navigate(reachURL(reachBox, view.isEmpty ? [:] : ["view": view])) })
           }
         } else {
           NessieListSection {
@@ -108,6 +114,11 @@ struct ReachQueue: View {
                 }
               }
             }
+          }
+        }
+        if matched && store.truncated && store.cursor.isEmpty {
+          NessieListSection {
+            Text(reachText("b.queue.truncated")).font(.footnote).foregroundStyle(.secondary)
           }
         }
         if matched && !store.cursor.isEmpty {
@@ -169,13 +180,6 @@ struct ReachQueue: View {
     .modifier(ClientsInboxLive(api: api, key: reachURL(reachBox, criteria), interval: liveInterval) {
       await store.load(api, criteria: criteria, silent: true)
     })
-  }
-
-  private var emptyCopy: String {
-    reachText(criteria["delivery"] != nil ? "b.tracking.noMatches" : "b.empty." +
-      (criteria["mine"] != nil ? "mine"
-        : criteria["unsent"] != nil ? "unsent"
-          : criteria["lifecycle"] != nil ? "lifecycle" : view))
   }
 
   @ViewBuilder private var filterSheetContent: some View {
@@ -248,7 +252,7 @@ struct ReachQueue: View {
       } catch {
         guard ClientsGrant(api) == grant else { return }
         noticeIsError = true
-        notice = error.localizedDescription
+        notice = reachOutboxRefusal(error)
         await store.load(api, criteria: criteria, silent: true)
       }
     }
@@ -273,7 +277,7 @@ struct ReachQueue: View {
       } catch {
         guard ClientsGrant(api) == grant else { return }
         noticeIsError = true
-        notice = error.localizedDescription
+        notice = reachOutboxRefusal(error)
         await store.load(api, criteria: criteria, silent: true)
       }
     }
@@ -308,7 +312,7 @@ struct ReachQueue: View {
       } catch {
         guard ClientsGrant(api) == grant else { return }
         noticeIsError = true
-        notice = error.localizedDescription
+        notice = reachOutboxRefusal(error)
       }
     }
   }

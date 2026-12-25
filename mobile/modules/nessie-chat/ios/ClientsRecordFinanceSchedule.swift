@@ -7,16 +7,23 @@ struct ClientsFinanceScheduleGroup {
 }
 
 extension FinanceSummarySource {
-  /// A partial forecast never becomes a dated total. Match every contribution to the same invoice
-  /// and recorded dispute prefix before accepting reconciled, per-currency amounts.
-  func schedule(_ client: (any FinanceClientIdentity)?, invoices: ClientsFinanceInventory,
-    totals: [String: ClientsFinanceBalance]) async throws -> [ClientsFinanceScheduleGroup] {
-    let point = invoices.point
+  func fetchSchedule(_ client: (any FinanceClientIdentity)?, point: ChatValue) async throws -> ChatValue {
     let filter: Any
     if let client {
       filter = ["basis": "reviewed_association", "client": client.reference] as [String: Any]
     } else { filter = NSNull() }
-    let read = try await self.read("/api/v1/finance/native/schedule/query", ["snapshot": snapshot(point), "filter": filter])
+    return try await self.read("/api/v1/finance/native/schedule/query", ["snapshot": snapshot(point), "filter": filter])
+  }
+
+  /// A partial forecast never becomes a dated total. Match every contribution to the same invoice
+  /// and recorded dispute prefix before accepting reconciled, per-currency amounts.
+  func schedule(
+    _ client: (any FinanceClientIdentity)?, invoices: ClientsFinanceInventory,
+    totals: [String: ClientsFinanceBalance], prefetched: ChatValue? = nil
+  ) async throws -> [ClientsFinanceScheduleGroup] {
+    let point = invoices.point
+    let read: ChatValue
+    if let prefetched { read = prefetched } else { read = try await fetchSchedule(client, point: point) }
     let output = read["output"]
     let population = output["population"]
     let reference = client.map { ChatValue.object($0.reference.mapValues(ChatValue.string)) } ?? .null

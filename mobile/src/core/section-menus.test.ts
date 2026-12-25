@@ -1,0 +1,298 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { answer, faults, meOf, sessionOf, settled } from './core-fixtures'
+import { navigationCopy } from './navigation/copy'
+import { MENU_REFRESH_MS, MenuController, type MenuScene } from './navigation/menu-controller'
+import {
+  defineMenu, markCurrent, menuFold, menuRequest, menuRow, type MenuColumn, type MenuInput, type MenuSource,
+} from './navigation/menu-model'
+import { menuSlotOf, type MenuSlot } from './navigation/menu-slots'
+import { clientsMenu, compareNames } from './navigation/menus/clients'
+import { NO_CLIENTS_DATA } from './navigation/menus/clients-data'
+import { devMenu } from './navigation/menus/dev'
+import { readData, readTotal } from './navigation/read'
+
+const COPY = navigationCopy('en-GB')
+const INPUT: MenuInput = {
+  me: meOf(), copy: COPY, locale: 'en-GB', besideList: false, current: null, expanded: (_id, startsOpen) => startsOpen,
+}
+const SCENE: MenuScene = { session: sessionOf(), copy: COPY, locale: 'en-GB', besideList: false, current: null }
+const ids = (column: MenuColumn | undefined): string[] => column?.entries.map(({ id }) => id) ?? []
+
+/** A list with one row for each name it reads. */
+const names = (id: string, root: string): MenuSource => defineMenu<string[]>({
+  id, root,
+  read: async get => await get(`/${id}`) as string[],
+  draw: (rows = [], input) => ({ id, label: id, entries: [
+    menuRow('top', id, root), ...menuFold({ id: 'group', title: 'Group', rows: rows.map(name =>
+      menuRow(name, name, `${root}/${name}`)) }, input),
+  ] }),
+})
+
+const setUp = (read: (path: string) => Promise<unknown>) => {
+  const { report, messages } = faults()
+  const opened: string[] = []
+  const folds = new Map<string, boolean>()
+  let tick: (() => void) | null = null
+  const menus = new MenuController({
+    sources: {
+      '/comms': names('comms', '/comms'), '/dev': names('dev', '/dev'),
+      '/admin': names('admin', '/admin'), '/settings': names('settings', '/settings'),
+    },
+    folds: {
+      expanded: (menu, group, startsOpen) => folds.get(`${menu}/${group}`) ?? startsOpen,
+      set: (menu, group, open) => { folds.set(`${menu}/${group}`, open) },
+    },
+    read: Object.assign(read, { total: () => Promise.resolve(0) }),
+    write: () => Promise.resolve({ ok: true }),
+    open: address => { opened.push(address) },
+    report,
+    timer: { every: (milliseconds, run) => {
+      assert.equal(milliseconds, MENU_REFRESH_MS)
+      tick = run
+      return () => { tick = null }
+    } },
+  })
+  return { menus, messages, opened, tick: () => tick?.(), ticking: () => tick !== null }
+}
+
+test('a list is drawn at once and again when its rows arrive', async () => {
+  const { menus, messages } = setUp(() => Promise.resolve(['one', 'two']))
+  menus.show(SCENE, ['/comms'])
+  assert.deepEqual(ids(menus.drawn('/comms')?.model), ['top', 'group'])
+  const { revision } = menus.drawn('/comms') ?? { revision: 0 }
+  await settled()
+  assert.deepEqual(ids(menus.drawn('/comms')?.model), ['top', 'group', 'one', 'two'])
+  assert.equal(menus.drawn('/comms')?.revision, revision + 1)
+  assert.deepEqual(messages(), [])
+})
+
+test('a list on screen is read again, and rows that did not change are not sent again', async () => {
+  let reads = 0
+  const { menus, tick, ticking } = setUp(() => {
+    reads += 1
+    return Promise.resolve(['one'])
+  })
+  menus.show(SCENE, ['/comms'])
+  await settled()
+  const revision = menus.drawn('/comms')?.revision
+  tick()
+  await settled()
+  assert.equal(reads, 2)
+  assert.equal(menus.drawn('/comms')?.revision, revision)
+  menus.setForeground(false)
+  assert.equal(ticking(), false)
+  menus.setForeground(true)
+  await settled()
+  assert.equal(reads, 3)
+  menus.show(SCENE, [])
+  assert.equal(ticking(), false)
+})
+
+test('a list that never loaded offers another try, and one that did keeps its rows', async () => {
+  let works = false
+  const { menus, messages, tick } = setUp(() => works ? Promise.resolve(['one']) : Promise.reject(new Error('offline')))
+  menus.show(SCENE, ['/comms'])
+  await settled()
+  const failed = menus.drawn('/comms')?.model.entries.at(-1)
+  assert.equal(failed?.kind, 'error')
+  assert.deepEqual(messages(), ['offline'])
+  works = true
+  assert.equal(menus.press('/comms', failed?.commands[0]?.id ?? ''), true)
+  await settled()
+  assert.deepEqual(ids(menus.drawn('/comms')?.model), ['top', 'group', 'one'])
+  works = false
+  tick()
+  await settled()
+  assert.deepEqual(ids(menus.drawn('/comms')?.model), ['top', 'group', 'one'])
+})
+
+test('a press opens a row or folds a group, and anything else is not a command', async () => {
+  const { menus, opened } = setUp(() => Promise.resolve(['one']))
+  menus.show(SCENE, ['/dev'])
+  await settled()
+  assert.equal(menus.press('/dev', 'open:/dev/one'), true)
+  assert.deepEqual(opened, ['/dev/one'])
+  menus.press('/dev', 'fold:group')
+  assert.deepEqual(ids(menus.drawn('/dev')?.model), ['top', 'group'])
+  menus.press('/dev', 'fold:group')
+  assert.deepEqual(ids(menus.drawn('/dev')?.model), ['top', 'group', 'one'])
+  assert.equal(menus.press('/dev', 'open:https://evil.example'), false)
+  assert.equal(menus.press('/dev', 'account'), false)
+})
+
+test('no row of one team is drawn for another, however late its read lands', async () => {
+  let land: (rows: string[]) => void = () => undefined
+  const { menus } = setUp(() => new Promise(resolve => { land = resolve }))
+  menus.show(SCENE, ['/comms'])
+  const late = land
+  menus.show({ ...SCENE, session: sessionOf({ generation: 'g2' }) }, ['/comms'])
+  late(['private'])
+  await settled()
+  assert.deepEqual(ids(menus.drawn('/comms')?.model), ['top', 'group'])
+  menus.end()
+  assert.equal(menus.drawn('/comms'), null)
+})
+
+test('only an address inside the app is a row', () => {
+  assert.deepEqual(menuRequest('open:/admin/agents'), { kind: 'open', address: '/admin/agents' })
+  assert.deepEqual(menuRequest('fold:lists'), { kind: 'fold', id: 'lists' })
+  assert.deepEqual(menuRequest('retry'), { kind: 'retry' })
+  for (const command of ['open:', 'open:https://evil.example', 'fold:', '', 'back']) {
+    assert.equal(menuRequest(command), null)
+  }
+})
+
+test('one row is marked: the one that says most about the open screen', () => {
+  const rows = [menuRow('inbox', 'Inbox', '/comms/inbox'), menuRow('mine', 'Mine', '/comms/inbox?view=mine'),
+    menuRow('outbox', 'Outbox', '/comms/outbox')]
+  const marked = (current: string | null): string[] =>
+    markCurrent(rows, current).filter(({ selected }) => selected).map(({ id }) => id)
+  assert.deepEqual(marked('/comms/inbox?view=mine'), ['mine'])
+  assert.deepEqual(marked('/comms/inbox?view=all'), ['inbox'])
+  assert.deepEqual(marked('/comms/outbox/m1'), ['outbox'])
+  assert.deepEqual(marked('/comms/outreach'), [])
+  assert.deepEqual(marked(null), [])
+})
+
+test('only the sections the core draws have a slot', () => {
+  const slots: (MenuSlot | null)[] = ['/comms', '/dev', '/admin', '/settings', '/channels', '/toString'].map(menuSlotOf)
+  assert.deepEqual(slots, ['/comms', '/dev', '/admin', '/settings', null, null])
+})
+
+test('tickets that wait for the person come first in Dev, and an unknown stage is left out of the hint', async () => {
+  const items = [
+    { taskId: 't1', title: 'Fix login', key: 'N-1', stage: 'no_such_stage' },
+    { taskId: 't2', title: 'Add search', key: 'N-2', stage: 'needs_you' }, { title: 'No id' },
+  ]
+  const get = Object.assign(() => Promise.resolve({ items }), { total: () => Promise.resolve(0) })
+  const column = devMenu.draw(await devMenu.read(get, INPUT, undefined), INPUT)
+  const shown = ids(column)
+  assert.ok(shown.indexOf('dev-ticket-t2') > 0)
+  assert.ok(shown.indexOf('dev-ticket-t2') < shown.indexOf('dev-ticket-t1'))
+  assert.equal(column.entries.find(({ id }) => id === 'dev-ticket-t1')?.hint, 'N-1')
+})
+
+const menuRequestCommand = (command: string): string => {
+  const request = menuRequest(command)
+  return request?.kind === 'act' ? request.command : ''
+}
+
+const T3_LIST = {
+  executorId: 'm1', label: 'Studio', enabled: true, available: true, serviceOnly: false,
+  snapshot: { environmentId: 'e1', rows: [
+    { id: 'ask', title: 'Waits', status: 'approval', section: 'active', updatedAt: '2026-12-01T10:00:00Z',
+      canOrganize: true, supportsGroups: false },
+    { id: 'done', title: 'Done', status: 'ready', settled: true, updatedAt: '2026-12-01T09:00:00Z' },
+  ] },
+}
+
+const devRead = (lists: unknown[]) => Object.assign(
+  (path: string) => Promise.resolve(path.endsWith('/t3-sessions') ? { items: lists } : {}),
+  { total: () => Promise.resolve(0) })
+
+test('the Dev list folds T3 sessions, counts who waits, and offers the row changes', async () => {
+  const input = { ...INPUT, expanded: () => true }
+  const data = await devMenu.read(devRead([T3_LIST]), input, undefined)
+  const { entries } = devMenu.draw(data, input)
+  const header = entries.find(({ id }) => id === 'dev-t3')
+  assert.equal(header?.count, '1')
+  assert.equal(header?.badge, '1')
+  const row = entries.find(({ id }) => id === 'dev-t3-m1/ask')
+  assert.equal(row?.accessories?.[0]?.warning, true)
+  const settle = row?.context?.find(({ label }) => label === input.copy.dev.t3.organize.settle)
+  const write = devMenu.act?.(menuRequestCommand(settle?.id ?? ''), data, input)
+  assert.equal(write?.path, '/api/v1/executors/m1/t3-sessions/ask/organize')
+  assert.deepEqual(write?.body, { action: 'settle' })
+  assert.equal(write?.refusal({ ok: true }), null)
+  assert.ok(write?.refusal({ ok: false, code: 'offline' })?.body.includes('Studio'))
+  assert.ok(entries.some(({ id }) => id === 'dev-t3-settled'))
+})
+
+test('the Dev list says that T3 sessions are off', async () => {
+  const input = { ...INPUT, expanded: () => true }
+  const data = await devMenu.read(devRead([{ ...T3_LIST, enabled: false, snapshot: null }]), input, undefined)
+  const note = devMenu.draw(data, input).entries.find(({ id }) => id === 'dev-t3-empty')
+  assert.equal(note?.title, input.copy.dev.t3.off)
+})
+
+test('Clients draws its pages before any read, and Finance only where the team has it', () => {
+  assert.ok(ids(clientsMenu.draw(undefined, INPUT)).includes('finance'))
+  const without = clientsMenu.draw(undefined, { ...INPUT, me: meOf({ sections: ['comms'] }) })
+  assert.ok(!ids(without).includes('finance'))
+  assert.ok(ids(without).includes('dashboard'))
+})
+
+test('one refused read leaves the rest of Clients, and none at all is a failure', async () => {
+  const paths: string[] = []
+  const get = Object.assign((path: string): Promise<unknown> => {
+    paths.push(path)
+    return path === '/api/v1/comms/contact-lists'
+      ? Promise.resolve({ lists: [{ id: 'l1', name: 'Friends', count: 2 }] }) : Promise.reject(new Error('refused'))
+  }, { total: () => Promise.resolve(0) })
+  const data = await clientsMenu.read(get, INPUT, undefined) as { lists: unknown[] }
+  assert.deepEqual(data.lists, [{ id: 'l1', name: 'Friends', count: 2 }])
+  // The people of each stage are read only while their group is open.
+  assert.ok(!paths.includes('/api/v1/comms/overview/stages'))
+  const none = Object.assign(() => Promise.reject(new Error('offline')), { total: () => Promise.resolve(0) })
+  await assert.rejects(clientsMenu.read(none, INPUT, undefined), /offline/)
+})
+
+test('each Clients stage wears its own mark, in its own colour or its tone', () => {
+  const stages = [
+    { key: 'uncontacted', label: 'Uncontacted', count: 3, mark: 'uncontacted', color: '#88929e' },
+    { key: 'prospect', label: 'Prospect', count: 2 },
+    { key: 'vip', label: 'VIP', count: 1, icon: 'trophy' },
+  ]
+  const column = clientsMenu.draw({ ...NO_CLIENTS_DATA, hasCrm: true, people: { teamId: 'team', stages } },
+    { ...INPUT, expanded: () => true })
+  const row = (id: string) => column?.entries.find(({ id: at }) => at === id)
+  assert.equal(row('stage:uncontacted')?.face, 'smile')
+  assert.equal(row('stage:uncontacted')?.color, '#88929e')
+  assert.equal(row('stage:vip')?.icon, 'trophy')
+  assert.equal(row('stage:prospect')?.icon, 'lifecycleStage')
+  assert.equal(row('stage:prospect')?.tone, 'info')
+})
+
+test('each mailbox of Clients opens its own settings, a shared one where the team manages it', () => {
+  const mailboxes = [
+    { id: 'm1', source: 'mailbox', label: 'Mine', address: 'me@acme.com', shared: false, problem: null },
+    { id: 'm2', source: 'mailbox', label: 'Support', address: 'support@acme.com', shared: true, problem: null },
+    { id: 'm3', source: 'mailbox', label: 'Sales', address: 'sales@acme.com', shared: true, problem: 'off' as const },
+    { id: 'g1', source: 'gmail', label: 'Gmail', address: 'me@gmail.com', shared: false, problem: null },
+    { id: 'o1', source: 'microsoft', label: 'Outlook', address: 'me@corp.com', shared: false, problem: null },
+  ]
+  const accounts = [
+    { id: 'e2', label: 'Support', provider: 'email', mailbox: 'm2', personal: false },
+    { id: 'e9', label: 'Page', provider: 'facebook', mailbox: '', personal: false },
+  ]
+  const column = clientsMenu.draw({ ...NO_CLIENTS_DATA, accounts, mailboxes }, { ...INPUT, expanded: () => true })
+  const row = (id: string) => column.entries.find(({ id: at }) => at === id)
+  const settings = (id: string) => row(id)?.commands.filter(({ role }) => role === 'menu')
+    .flatMap(({ items }) => items ?? []).map(item => [item.label, menuRequest(item.id)])
+  const opens = (address: string) => [['Open mailbox settings', { kind: 'open', address }]]
+  assert.deepEqual(settings('mailbox:mailbox:m1'), opens('/settings/accounts/mailbox:m1'))
+  // A shared mailbox that is also a channel keeps its queue's address and gains the same action.
+  assert.deepEqual(settings('mailbox:mailbox:m2'), opens('/admin/connections/mailbox:m2'))
+  assert.equal(row('mailbox:mailbox:m2')?.commands[0]?.id, 'open:/comms/inbox?view=all&endpoint=e2')
+  // One that cannot be read is fixed there too.
+  assert.deepEqual(settings('mailbox:mailbox:m3'), opens('/admin/connections/mailbox:m3'))
+  assert.deepEqual(settings('mailbox:gmail:g1'), opens('/settings/accounts/comms:g1'))
+  assert.deepEqual(settings('mailbox:microsoft:o1'), opens('/settings/accounts/comms:o1'))
+  assert.deepEqual(settings('account:e9'), [])
+})
+
+test('addresses sort by company and then by person', () => {
+  assert.deepEqual(['zoe@acme.com', 'Ann@zeta.com', 'bob@Acme.com'].sort(compareNames),
+    ['bob@Acme.com', 'zoe@acme.com', 'Ann@zeta.com'])
+})
+
+test('an answer is its data, a count is its total, and a refusal keeps its status and no text', async () => {
+  const counted = (): Promise<Response> =>
+    Promise.resolve(new Response(JSON.stringify({ data: [], meta: { total: 3 } }), { status: 200 }))
+  assert.equal(await readTotal(counted, '/runs?countOnly=true'), 3)
+  assert.equal(await readTotal(() => Promise.resolve(answer([])), '/runs?countOnly=true'), 0)
+  assert.deepEqual(await readData(() => Promise.resolve(answer({ a: 1 })), '/a'), { a: 1 })
+  await assert.rejects(readData(() => Promise.resolve(answer({ code: 'NO', message: 'Ada may not' }, 403)), '/a'),
+    { name: 'ReadRefusedError', status: 403, code: 'NO', message: 'The server answered 403 (NO).' })
+})

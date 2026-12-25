@@ -14,8 +14,9 @@ struct ClientsInboxEmailEditor: View {
   @State private var error = ""
 
   var body: some View {
-    ClientsMailEditor(text: $message)
+    ReachRichEditor(words: $message, title: mailText("compose.message"))
       .task(id: message) { await media.load(api: api, body: message) }
+    ReachPictures(api: api, words: $message, editable: true)
     HStack {
       Menu(mailText("media.insert")) {
         ForEach(ClientsMailInsert.allCases) { kind in Button(kind.title) { insert = kind } }
@@ -41,7 +42,7 @@ struct ClientsInboxEmailEditor: View {
           guard api.isActive, UUID(uuidString: file.id) != nil else { throw URLError(.badServerResponse) }
           files.append(ChatDraftFile(id: file.id, filename: url.lastPathComponent))
           error = ""
-        } catch { if (error as NSError).code != NSUserCancelledError { self.error = error.localizedDescription } }
+        } catch { if (error as NSError).code != NSUserCancelledError { self.error = inboxReason(error) } }
       }
     }
     ForEach(files, id: \.id) { file in
@@ -82,7 +83,7 @@ struct ClientsInboxEmailEditor: View {
       try Task.checkCancellation()
       checked = body
       check = result
-    } catch { if !Task.isCancelled { self.error = error.localizedDescription } }
+    } catch { if !Task.isCancelled { self.error = inboxReason(error) } }
   }
 
   func validate(api: ChatAPI, body: String, reviewedBody: String? = nil) async throws {

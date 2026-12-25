@@ -11,7 +11,7 @@ import java.util.Date
 import java.util.Locale
 import works.nessie.ui.*
 
-private const val CALENDARS = "/api/v1/comms/calendars"
+internal const val CALENDARS = "/api/v1/comms/calendars"
 internal fun PageSession.cal(key: String) = copy.text("ClientsCalendar", key)
 internal fun PageSession.calendarName(calendar: JSONObject) =
     if (calendar.text("kind") == "person") cal("nessie.kind.person") else calendar.text("name")
@@ -54,10 +54,9 @@ internal fun CalendarPage(session: PageSession) {
     val read = readPageWithPolicy(path, actions.version, clearOnAccessLoss = draft == null) { session.get(path) }
     LaunchedEffect(read.accessLost) { if (read.accessLost) draft = null }
     val directory = readPage(CALENDARS, actions.version) { session.get(CALENDARS) }
-    val hoursPath = "/api/v1/workflows/settings/scoped?scope=user&keys=person.workingHours"
-    val hours = readPage(hoursPath, actions.version) {
-        session.get(hoursPath).rows("settings").firstOrNull()?.optJSONObject("value") ?: JSONObject()
-    }
+    val hoursPath = calendarSettingsPath(WORKING_HOURS, TIME_ZONE)
+    val hours = readPage(hoursPath, actions.version) { session.get(hoursPath) }
+    val hoursSetForYou = rememberFirstHours(session, hours, actions)
     val minutes = query["length"]?.toIntOrNull()?.takeIf { it in setOf(30, 60, 120) } ?: 60
     val people = read.value?.rows("people").orEmpty()
     val now by produceState(Date()) {
@@ -66,7 +65,7 @@ internal fun CalendarPage(session: PageSession) {
             delay(60_000L - value.time % 60_000L)
         }
     }
-    val slots = calendarFreeTime(people, hours.value?.takeUnless { it.length() == 0 },
+    val slots = calendarFreeTime(people, hours.value?.let(::ownWorkingHours),
         CalendarInterval(first.time, first.shiftDays(count).time), minutes, now)
     HoldLaunchPush(session, draft != null)
     RefreshVisiblePage(session, read.loading || directory.loading || hours.loading || actions.busy != null) {
@@ -75,6 +74,7 @@ internal fun CalendarPage(session: PageSession) {
     if (!read.accessLost) InboxLive(session, "calendar:$path", 120_000L, read.loading || actions.busy != null) {
         actions.refresh()
     }
+    var personQuery by remember { mutableStateOf("") }
     var consumed by remember(session.route.address) { mutableStateOf(false) }
     var invited by remember(session.route.address, read.accessLost) { mutableStateOf<Int?>(null) }
     fun schedule() {
@@ -212,11 +212,17 @@ internal fun CalendarPage(session: PageSession) {
                     }
                 }
             }
+            CalendarLegend(session, showsFreeTime = focus == null)
             val roster = data.rows("roster").filter { it.text("userId").isNotEmpty() }
             val ids = roster.map { it.text("userId") }.toSet()
             val selected = query["people"].orEmpty().split(',').filter(String::isNotBlank).toSet()
             if (selected.isNotEmpty()) PageButton(session.cal("people.showEveryone")) { change("people" to null) }
-            roster.forEach { person ->
+            if (roster.size > 8) NessiePageMargin {
+                NessieSearchField(personQuery, { personQuery = it }, placeholder = session.cal("people.search"))
+            }
+            val named = calendarPeopleNamed(roster, personQuery, session::calendarPerson)
+            if (named.isEmpty() && roster.isNotEmpty()) PageNote(session.cal("people.noMatch"))
+            named.forEach { person ->
                 val id = person.text("userId")
                 val included = selected.isEmpty() || id in selected
                 NessieListRow(session.calendarPerson(person), isSelected = included,
@@ -227,7 +233,7 @@ internal fun CalendarPage(session: PageSession) {
                 change("account" to account, "people" to session.route.user, "view" to "week", "calendar" to null)
             }
             PageButton(session.cal("schedule.openAccounts")) { session.open("/settings/accounts?tab=mail") }
-            CalendarAvailability(session, actions)
+            CalendarAvailability(session, actions, hoursSetForYou)
             CalendarManagement(session, calendars, directory.value?.rows("accounts").orEmpty().isNotEmpty(), actions) {
                 change("calendar" to it, "view" to "week", "account" to null,
                     "people" to query["people"].takeIf { query["account"] == null })
@@ -260,6 +266,7 @@ private fun CalendarEditor(
         var notes by remember { mutableStateOf(event?.text("notes").orEmpty()) }
         var guestText by remember { mutableStateOf<String?>(null) }
         var refusal by remember { mutableStateOf<String?>(null) }
+        var guestsInvalid by remember { mutableStateOf(false) }
         var unconfirmed by remember { mutableStateOf<CalendarInterval?>(null) }
         var allDay by remember { mutableStateOf(event?.optBoolean("allDay") == true) }
         var away by remember { mutableStateOf(event?.optBoolean("away") == true) }
@@ -315,6 +322,9 @@ private fun CalendarEditor(
                     val names = missing.joinToString(", ") { session.calendarPerson(it) }
                     NessieNotice(session.copy.text("ClientsCalendar", "schedule.noAddress", "names" to names))
                 }
+                PageNote(session.cal("schedule.howItWorks"))
+                if (guestsInvalid) NessieErrorState(session.copy.text("ClientsCalendar", "schedule.guestsInvalid",
+                    "max" to MEETING_MOST_GUESTS), layout = NessieStateLayout.Inline)
                 refusal?.let { reason ->
                     NessieNotice(session.cal("schedule.refusal.$reason"), tone = NessieTone.Warning)
                     PageButton(session.cal("schedule.openAccounts")) { session.open("/settings/accounts?tab=mail") }
@@ -347,6 +357,8 @@ private fun CalendarEditor(
         PageButton(session.cal(if (meeting) "schedule.create" else "nessie.event.save"),
             enabled && (meeting || destination != null) && !loadingGuests && title.isNotBlank() && bounds.start < bounds.end) {
             if (unconfirmed != null) return@PageButton
+            guestsInvalid = meeting && !guestsAreAddresses(guestAddresses(guests))
+            if (guestsInvalid) return@PageButton
             actions.submit("event", session.cal("schedule.failed")) {
                 val startWire = wireTime(bounds.start)
                 val endWire = wireTime(bounds.end)
@@ -391,84 +403,5 @@ private fun CalendarEditor(
             }
         }
         PageButton(session.cal("nessie.cancel"), actions.busy == null) { done(null) }
-    }
-}
-
-@Composable
-private fun CalendarManagement(
-    session: PageSession, calendars: List<JSONObject>, hasProvider: Boolean, actions: PageActions, focus: (String) -> Unit,
-) {
-    var name by remember { mutableStateOf("") }
-    var project by remember { mutableStateOf("") }
-    var rename by remember { mutableStateOf<JSONObject?>(null) }
-    var replacement by remember { mutableStateOf("") }
-    var remove by remember { mutableStateOf<JSONObject?>(null) }
-    val projects = readPage("calendar-projects", actions.version) {
-        session.page("/api/v1/tasks/projects").rows("data").filter { it.isNull("archivedAt") }
-    }
-    NessieSection(title = session.cal("nessie.title")) {
-        calendars.forEach { row ->
-            NessieListRow(session.calendarName(row), onClick = { focus(row.id) })
-            if (row.optBoolean("canChange") && row.text("kind") != "person") {
-                NessieMenu(listOf(listOf(
-                    NessieMenuItem(session.cal("nessie.rename")) { rename = row; replacement = row.text("name") },
-                    NessieMenuItem(session.cal("nessie.remove"), destructive = true) { remove = row },
-                )), row.text("name")) { PageNote(session.cal("nessie.title")) }
-            }
-        }
-        rename?.let { row ->
-            NessiePageMargin {
-                NessieTextField(replacement, { replacement = it }, session.cal("nessie.name"))
-            }
-            PageButton(session.cal("nessie.save"), replacement.trim().length in 1..80 && actions.busy == null) {
-                actions.submit("rename", session.cal("tryAgain")) {
-                    session.exchange("$CALENDARS/${segment(row.id)}", "PATCH", JSONObject().put("name", replacement.trim()))
-                    rename = null
-                    actions.refresh()
-                }
-            }
-            PageButton(session.cal("nessie.cancel")) { rename = null }
-        }
-        remove?.let { row ->
-            PageNote(session.copy.text("ClientsCalendar", "nessie.removeAsk", "name" to row.text("name")))
-            PageButton(session.cal("nessie.removeConfirm"), actions.busy == null) {
-                actions.submit("remove", session.cal("tryAgain")) {
-                    session.exchange("$CALENDARS/${segment(row.id)}", "DELETE")
-                    remove = null
-                    actions.refresh()
-                }
-            }
-            PageButton(session.cal("nessie.cancel")) { remove = null }
-        }
-        if (!hasProvider && calendars.none { it.optBoolean("mine") }) {
-            PageButton(session.cal("nessie.keepOwn"), actions.busy == null) {
-                actions.submit("calendar", session.cal("tryAgain")) {
-                    session.post(CALENDARS, JSONObject().put("kind", "person"))
-                    actions.refresh()
-                }
-            }
-        }
-        NessiePageMargin {
-            NessieTextField(name, { name = it }, session.cal("nessie.name"))
-        }
-        if (projects.failed) NessieErrorState(session.copy("Something went wrong"), onRetry = actions::refresh)
-        val available = projects.value.orEmpty()
-        if (available.isNotEmpty()) {
-            val selected = available.firstOrNull { it.id == project }
-            NessieMenu(listOf(listOf(NessieMenuItem(session.cal("nessie.forTeam")) { project = "" }) +
-                available.map { row -> NessieMenuItem(row.text("label").ifEmpty { row.text("name") }) { project = row.id } }),
-                session.cal("nessie.for")) {
-                PageNote(selected?.text("label")?.ifEmpty { selected.text("name") } ?: session.cal("nessie.forTeam"))
-            }
-        }
-        PageButton(session.cal("nessie.create"), name.trim().length in 1..80 && actions.busy == null) {
-            actions.submit("calendar", session.cal("tryAgain")) {
-                val payload = JSONObject().put("kind", if (project.isEmpty()) "team" else "project").put("name", name.trim())
-                if (project.isNotEmpty()) payload.put("projectId", project)
-                session.post(CALENDARS, payload)
-                name = ""
-                actions.refresh()
-            }
-        }
     }
 }

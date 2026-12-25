@@ -50,6 +50,7 @@ public enum NessieSize {
   public static let avatarXl: CGFloat = 64
   public static let avatarXxl: CGFloat = 96
   public static let badge: CGFloat = 18
+  public static let pictureTile: CGFloat = 112
   public static let dot: CGFloat = 8
   public static let borderWidth: CGFloat = 1
   public static let focusRing: CGFloat = 3
@@ -61,6 +62,12 @@ public enum NessieSize {
   public static let workflowPort: CGFloat = 26
   public static let workflowHeight: CGFloat = 360
   public static let workflowPadding: CGFloat = 48
+  public static let gridRow: CGFloat = 32
+  public static let mediaHeight: CGFloat = 320
+  public static let sheetText: CGFloat = 13
+  public static let sheetColumnHeader: CGFloat = 36
+  public static let sheetRowHeader: CGFloat = 40
+  public static let sheetHandle: CGFloat = 14
 }
 
 /// Opacities for states that dim what is already drawn.
@@ -68,6 +75,7 @@ public enum NessieOpacity {
   public static let disabled: Double = 0.5
   public static let pressed: Double = 0.72
   public static let skeleton: Double = 0.6
+  public static let tint: Double = 0.14
 }
 
 /// Durations in seconds and the one curve every transition uses.
@@ -106,6 +114,40 @@ public enum NessieTextStyle: String, CaseIterable, Sendable {
     case .captionStrong: return Font.caption.weight(.semibold)
     case .micro: return Font.caption2.weight(.semibold)
     case .mono: return Font.system(.footnote, design: .monospaced).weight(.regular)
+    }
+  }
+
+  /// What a text view of UIKit needs to draw the same role.
+  var system: (style: UIFont.TextStyle, weight: UIFont.Weight) {
+    switch self {
+    case .display: return (.title1, .bold)
+    case .title: return (.title3, .semibold)
+    case .heading: return (.headline, .semibold)
+    case .body: return (.body, .regular)
+    case .bodyStrong: return (.body, .semibold)
+    case .label: return (.subheadline, .regular)
+    case .labelStrong: return (.subheadline, .semibold)
+    case .footnote: return (.footnote, .regular)
+    case .caption: return (.caption1, .regular)
+    case .captionStrong: return (.caption1, .semibold)
+    case .micro: return (.caption2, .semibold)
+    case .mono: return (.footnote, .regular)
+    }
+  }
+}
+
+/// The colour a person is known by, on every device and in both themes.
+public enum NessiePersonTone: String, CaseIterable, Sendable {
+  case orange, blue, green, violet, pink, sun
+
+  public var color: Color {
+    switch self {
+    case .orange: return Color(red: 1, green: 0.5412, blue: 0.2392, opacity: 1)
+    case .blue: return Color(red: 0.0078, green: 0.4, blue: 0.9804, opacity: 1)
+    case .green: return Color(red: 0.0235, green: 0.7373, blue: 0.5647, opacity: 1)
+    case .violet: return Color(red: 0.4863, green: 0.3608, blue: 1, opacity: 1)
+    case .pink: return Color(red: 1, green: 0.1804, blue: 0.5451, opacity: 1)
+    case .sun: return Color(red: 0.9882, green: 0.7725, blue: 0.0118, opacity: 1)
     }
   }
 }
@@ -244,6 +286,40 @@ public struct NessiePalette: Equatable {
       }
     }
   }
+}
+
+/// The colours of a chart's series, in categorical order, and of the slice that stands for the rest.
+enum NessieSeriesColors {
+  static let light: [Color] = [
+    Color(red: 0.1647, green: 0.4706, blue: 0.8392, opacity: 1),
+    Color(red: 0.9216, green: 0.4078, blue: 0.2039, opacity: 1),
+    Color(red: 0.1059, green: 0.6863, blue: 0.4784, opacity: 1),
+    Color(red: 0.9294, green: 0.6314, blue: 0, opacity: 1),
+    Color(red: 0.9098, green: 0.4824, blue: 0.6431, opacity: 1),
+    Color(red: 0, green: 0.5137, blue: 0, opacity: 1),
+    Color(red: 0.3843, green: 0.3137, blue: 0.8392, opacity: 1),
+    Color(red: 0.8902, green: 0.2863, blue: 0.2824, opacity: 1),
+    Color(red: 0, green: 0.5137, blue: 0.5608, opacity: 1),
+    Color(red: 0.5529, green: 0.3333, blue: 0.1412, opacity: 1),
+    Color(red: 0.6078, green: 0.1725, blue: 0.5412, opacity: 1),
+    Color(red: 0.4196, green: 0.4863, blue: 0, opacity: 1)
+  ]
+  static let lightOther = Color(red: 0.5412, green: 0.5529, blue: 0.5765, opacity: 1)
+  static let dark: [Color] = [
+    Color(red: 0.2235, green: 0.5294, blue: 0.898, opacity: 1),
+    Color(red: 0.851, green: 0.349, blue: 0.149, opacity: 1),
+    Color(red: 0.098, green: 0.6196, blue: 0.4392, opacity: 1),
+    Color(red: 0.7882, green: 0.5216, blue: 0, opacity: 1),
+    Color(red: 0.8353, green: 0.3176, blue: 0.5059, opacity: 1),
+    Color(red: 0.2471, green: 0.6078, blue: 0.2471, opacity: 1),
+    Color(red: 0.5647, green: 0.5216, blue: 0.9137, opacity: 1),
+    Color(red: 0.902, green: 0.4039, blue: 0.4039, opacity: 1),
+    Color(red: 0.149, green: 0.651, blue: 0.7098, opacity: 1),
+    Color(red: 0.7255, green: 0.5137, blue: 0.3529, opacity: 1),
+    Color(red: 0.7686, green: 0.3882, blue: 0.7059, opacity: 1),
+    Color(red: 0.5765, green: 0.6471, blue: 0.1647, opacity: 1)
+  ]
+  static let darkOther = Color(red: 0.4902, green: 0.5098, blue: 0.5412, opacity: 1)
 }
 
 extension NessieTheme {

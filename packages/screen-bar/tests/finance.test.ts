@@ -51,6 +51,10 @@ test('reporting checks paths and filters before mounting', () => {
   assert.equal(nativeFinanceSection('/admin/finance?section=reporting&rateFrom=EUR&rateDate=2026-12-21'), 'reporting')
   assert.equal(nativeFinanceSection('/admin/finance?section=reporting&ratePage=0'), null)
   assert.equal(nativeFinanceSection('/admin/finance?section=reporting&rateFrom=XYZ'), null)
+  // The retired preferences address redirects to the reporting settings, as the web page does.
+  assert.equal(nativeFinanceSection('/finance/live/cash/preferences'), 'reporting')
+  assert.equal(nativeFinanceSection('/finance/live/cash/preferences?rateFrom=EUR'), 'reporting')
+  assert.equal(nativeFinanceSection('/finance/live/cash/preferences?section=reporting'), null)
 })
 
 test('bookReceipt checks paths and filters before mounting', () => {

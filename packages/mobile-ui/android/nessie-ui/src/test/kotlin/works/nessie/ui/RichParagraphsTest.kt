@@ -34,6 +34,20 @@ class RichParagraphsTest {
         assertNull(doc.apply(Tool.Link, selected, "javascript:alert(1)"))
     }
 
+    @Test fun aProductCompletesTheAddressAPersonTyped() {
+        val completing = NessieParagraphFormat(
+            { listOf(NessieParagraph(listOf(NessieRichRun(it)))) }, { it.toString() },
+            { typed -> if (':' in typed) typed else "https://$typed".takeIf { '.' in typed } },
+        )
+        val doc = completing.read("site")
+        val all = TextRange(0, 4)
+        assertTrue(doc.validLink("acme.com"))
+        assertEquals("https://acme.com", doc.apply(Tool.Link, all, "acme.com")?.document?.linkDestination(all))
+        assertFalse(doc.validLink("acme"))
+        assertNull(doc.apply(Tool.Link, all, "javascript:alert(1)"))
+        assertFalse(format.read("site").validLink("acme.com"))
+    }
+
     @Test fun listChangeAndLiteralInsertionPreserveSurrogatePairs() {
         val doc = format.read("✉️\n🌍")
         val list = requireNotNull(doc.apply(Tool.NumberedList, TextRange(0, doc.text.length)))

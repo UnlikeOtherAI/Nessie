@@ -38,7 +38,6 @@ class PagesProbe : ComponentActivity() {
             intent.getStringExtra("ticketGate").orEmpty(), intent.getStringExtra("approval"),
             intent.getBooleanExtra("guest", false), direct, team, organization, cacheDir, intent.data?.path.takeIf { financeScope })
         setContent {
-            val admin = remember { ExampleAdmin() }
             var history by remember { mutableStateOf(listOf(intent.getStringExtra("path") ?: when (intent.data?.host) {
                 "news" -> "/news"
                 "dev" -> if (intent.data?.path == "/history") "/dev/t3/studio/review" else "/dev"
@@ -148,22 +147,16 @@ class PagesProbe : ComponentActivity() {
                 Box(Modifier.fillMaxSize().background(LocalNessiePalette.current.surface).safeDrawingPadding()) {
                     key(path) {
                         if (path == "/launch") {
-                            ReturningHome(launch) { event, target ->
-                                if (event == "navigate") history += target
-                                if (event == "wake-web") history += "/channels"
+                            ReturningHome(launch) { event, target -> if (event == "navigate") history += target }
+                            // A row waits for the live list, as it does while the app's session comes back.
+                            LaunchedEffect(ChannelsLaunchCache.queued) {
+                                if (ChannelsLaunchCache.queued) history += "/channels"
                             }
                         } else {
                             var revision by remember { mutableIntStateOf(1) }
                             val session = remember(revision) {
                                 PageSession(PageRoute("test", path, team, family?.user ?: "me", organization, revision,
                                     generation = "test", origin = "https://example.invalid",
-                                    adminScreen = if (path.startsWith("/admin/")) admin.screen(path) else null,
-                                    sections = direct?.let {
-                                        JSONObject("""{"id":"/channels/room/threads/proof","layout":"picker","controls":[
-                                            {"id":"messages","label":"Messages","role":"choice"},
-                                            {"id":"triggers","label":"Triggers","role":"choice","disabled":${it == "disabled"}},
-                                            {"id":"files","label":"Files","role":"choice"}]}""")
-                                    },
                                     teams = listOf(JSONObject().put("id", team)
                                         .put("name", if (family != null) "Carter family" else "Maple Studio"))).also {
                                         ChannelsLaunchCache.enter(this@PagesProbe, it)
@@ -173,11 +166,8 @@ class PagesProbe : ComponentActivity() {
                                     if (id == "navigate") {
                                         history = if (path.substringBefore('?') == target.substringBefore('?'))
                                             history.dropLast(1) + target else history + target
-                                    } else if (id == "admin") {
-                                        admin.respond(target)
-                                        revision++
                                     } else if (id == "renew") revision++
-                                    else if (id in setOf("back", "close", "confirm", "present-web")) back()
+                                    else if (id in setOf("back", "close", "confirm", "open-or-missing")) back()
                                 }
                             }
                             LaunchedEffect(path) {

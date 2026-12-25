@@ -8,6 +8,7 @@ export const NATIVE_UUID_RE = new RegExp(`^${UUID}$`, 'i')
 export const NATIVE_ROOM_RE = new RegExp(`^/channels/${UUID}(?:/threads/${UUID}(?:/replies/${UUID})?)?/?$`, 'i')
 export const NATIVE_INFO_RE = new RegExp(`^/channels/${UUID}(?:/threads/${UUID})?/info(?:/members(?:/add)?)?/?$`, 'i')
 export const NATIVE_ROOM_INFO_RE = new RegExp(`^/channels/${UUID}/info/?$`, 'i')
+export const NATIVE_BROWSER_TOOL_RE = new RegExp(`^/channels/${UUID}/tools/browser/?$`, 'i')
 export const HOSTED_THREAD_TAB_RE = new RegExp(`^/channels/${UUID}/threads/${UUID}/?\\?tab=(tickets|triggers)$`)
 const CHANNELS_INBOX_RE = /^\/channels\/inbox(?:\/(?:direct|shared|threads|unread|compose|projects\/[^/]+))?\/?$/i
 export const isNativeInboxPath = (path: string): boolean =>
@@ -35,7 +36,10 @@ export function hasAllowedNativeQuery(path: string, search: string, besideList: 
   const info = !alerts && NATIVE_INFO_RE.test(path)
   const room = !alerts && !info && NATIVE_ROOM_RE.test(path)
   const inbox = !alerts && !info && !room && isNativeInboxPath(path)
+  const browser = NATIVE_BROWSER_TOOL_RE.test(path)
   const tabs = /^(?:conversations|messages|files|to-dos|triggers|automations|agents)$/
+  // A conversation also offers its tickets, and a push names the call to answer in a room.
+  const roomTabs = /^(?:conversations|messages|tickets|files|to-dos|triggers|automations|agents)$/
   const params = new URLSearchParams(search)
   if ((info || room) && params.getAll('tab').length > 1) return false
   for (const [k, v] of params) {
@@ -61,8 +65,20 @@ export function hasAllowedNativeQuery(path: string, search: string, besideList: 
       if (k === 'research') {
         if (v !== 'new' && !NATIVE_UUID_RE.test(v)) return false
       } else if (k === 'tab') {
-        if (/\/replies\//i.test(path) || !tabs.test(v)) return false
+        if (/\/replies\//i.test(path) || !roomTabs.test(v)) return false
+      } else if (k === 'repositorySetup') {
+        // A trigger's link opens the run sheet over the channel, for one of its agents.
+        if (/\/replies\//i.test(path) || !NATIVE_UUID_RE.test(v)) return false
+      } else if (k === 'incomingCall') {
+        if (/\/replies\//i.test(path) || !NATIVE_UUID_RE.test(v)) return false
       } else if ((k !== 'message' && k !== 'messageId') || !NATIVE_UUID_RE.test(v)) {
+        return false
+      }
+    } else if (browser) {
+      // The sign-in card it answers, the running browser to take control of, or the saved one to offer first.
+      if (k === 'handoff' || k === 'take') {
+        if (!NATIVE_UUID_RE.test(v)) return false
+      } else if (k !== 'session' || !/^(?:personal|team|private)$/.test(v)) {
         return false
       }
     } else {

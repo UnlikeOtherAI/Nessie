@@ -3,6 +3,28 @@ import SwiftUI
 
 func reportCopy(_ key: String) -> String { financeCopy("cashReports." + key) }
 
+/// The last five years of months, newest first, and the month in the address when it is none of them.
+private func monthChoices(_ selected: String) -> [NessieOption<String>] {
+  var calendar = Calendar(identifier: .gregorian)
+  calendar.timeZone = .gmt
+  let name = DateFormatter()
+  name.locale = chatLocale()
+  name.calendar = calendar
+  name.timeZone = .gmt
+  name.setLocalizedDateFormatFromTemplate("LLLLyyyy")
+  let value = DateFormatter()
+  value.locale = Locale(identifier: "en_US_POSIX")
+  value.calendar = calendar
+  value.timeZone = .gmt
+  value.dateFormat = "yyyy-MM"
+  var months = (0..<60).compactMap { calendar.date(byAdding: .month, value: -$0, to: Date()) }
+    .map { NessieOption(value.string(from: $0), name.string(from: $0)) }
+  if !months.contains(where: { $0.value == selected }), let date = value.date(from: selected) {
+    months.append(NessieOption(selected, name.string(from: date)))
+  }
+  return months
+}
+
 private struct MonthAccess {
   let month: String
   let payroll: Bool
@@ -15,11 +37,11 @@ struct FinanceMonthEnd: View {
 
   var body: some View {
     FinanceRead(session: session, load: access) { access, current, refresh in
-      NessieScreen(surface: .grouped, onRefresh: { await MainActor.run { refresh() } }, content: {
+      FinanceScreen(refresh: { refresh() }, content: {
         let selected = month ?? access.month
         NessieFormField(reportCopy("packageMonth"), isRequired: true) {
-          NessieTextField("YYYY-MM", text: Binding(get: { selected }, set: { month = $0 }))
-            .keyboardType(.numbersAndPunctuation)
+          NessieSelect(reportCopy("packageMonth"), selection: Binding(get: { selected }, set: { month = $0 }),
+                       options: monthChoices(selected))
         }.nessiePageMargin()
         if let period = FinanceMonth(selected) {
           if access.cash {
@@ -37,18 +59,34 @@ struct FinanceMonthEnd: View {
   }
 
   private func access() async throws -> MonthAccess {
-    var payroll = false
-    do {
-      payroll = try await session.scoped("payroll/access")["canExportPapers"].yes
-    } catch let error as ChatFailure where error.status == 403 { payroll = false }
+    async let payrollRead: Bool = {
+      do {
+        return try await session.scoped("payroll/access")["canExportPapers"].yes
+      } catch let error as ChatFailure where error.status == 403 {
+        return false
+      }
+    }()
+    async let cashRead: Result<String, Error> = {
+      do {
+        return .success(try await session.scoped("cash/reports/overview")["through"].text)
+      } catch {
+        return .failure(error)
+      }
+    }()
+    let payroll = try await payrollRead
     let today: String
     let cash: Bool
-    do {
-      today = try await session.scoped("cash/reports/overview")["through"].text
+    switch await cashRead {
+    case .success(let value):
+      today = value
       cash = true
-    } catch let error as ChatFailure where error.status == 403 && payroll {
-      today = Date().ISO8601Format()
-      cash = false
+    case .failure(let error):
+      if let failure = error as? ChatFailure, failure.status == 403, payroll {
+        today = Date().ISO8601Format()
+        cash = false
+      } else {
+        throw error
+      }
     }
     guard let period = FinanceMonth(String(today.prefix(7))) else { throw URLError(.badServerResponse) }
     return MonthAccess(month: session.route.params["month"] ?? period.previous, payroll: payroll, cash: cash)

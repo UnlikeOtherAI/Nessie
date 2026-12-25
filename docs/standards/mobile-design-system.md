@@ -4,12 +4,13 @@ Native screens on iPhone, iPad and Android are built from one library, `packages
 has the same components in three halves, drawn from one set of tokens:
 
 - **iOS:** the Swift package `NessieUI` (SwiftUI, iOS 17).
-- **Android, native:** the Gradle module `works.nessie.ui` (Kotlin, Jetpack Compose). The Android
-  app is becoming native screen by screen, as the iOS app did, and every new native Android screen
-  uses this half.
-- **Android, React Native:** the package `@nessie/mobile-ui`, for the Android screens in
-  `mobile/modules/nessie-chat/android-ui` that are still React Native. It also draws React Native
-  chrome on iOS.
+- **Android:** the Gradle module `works.nessie.ui` (Kotlin, Jetpack Compose).
+- **React Native:** the package `@nessie/mobile-ui`, for the few screens both apps share in
+  `mobile/src/core`: signing in, making a team, and notices.
+
+No screen of the apps is a web page. `pnpm lint:no-web-engine` (`scripts/lint-no-web-engine.mjs`) fails when a
+web view, its library or an import of a web engine appears in the apps or in this library. Kelpie, the browser that
+agents drive, is the one exception.
 
 The library is standalone. It imports nothing from Nessie, holds no product words, and can be used
 by another app as it is.
@@ -120,6 +121,10 @@ NessieTheme(theme = theme, strings = strings) { content() }
 
 - A theme has three scopes, `content`, `navigation` and `bar`, each a palette of colour roles. The
   built-in light and dark themes are for previews; an app passes its own colours as CSS strings.
+- A person can choose a text size of their own, on top of the device's. Compose and React Native take it
+  as `textScale` (1 follows the device alone). SwiftUI takes it from `dynamicTypeSize` in the environment,
+  which UIKit does not see: a `UITextView` inside a screen is told it with `traitOverrides`, and a
+  `UIFont` is made `compatibleWith` it.
 - Components speak a status through a tone (`neutral`, `accent`, `info`, `success`, `warning`,
   `danger`). A screen never picks the colour.
 - Every word a person reads is passed in, already translated. The few words components say by
@@ -139,6 +144,8 @@ NessieTheme(theme = theme, strings = strings) { content() }
 - **A component:** follow the four rules. Write SwiftUI, Compose and React Native, add the specimen
   to the same gallery page in each, add or update the catalogue entry as `proposed`, and take the
   pictures.
+- **Words:** `node scripts/lint-native-words.mjs` (part of `pnpm lint`) finds every text key a Swift or
+  Kotlin screen asks for that its catalogue lacks. Such a key compiles, and the screen then shows the key.
 - **Checks:** `pnpm lint:mobile-ui` (generated sources are current; the catalogue, the three
   libraries and the three galleries agree; the tracked HTML screenshot catalogue under
   `docs/design-system/mobile-ui/` matches the current component sources; the icons the app's bars
@@ -165,15 +172,48 @@ scrolls. `NessieTopBar` takes the page's main action as `primary`, drawn last on
 side. The iOS app's stack colours one navigation bar for every screen and sets
 `nessieHostDressesBar`, so `nessieTopBar` adds only the title and the buttons there.
 
-The Containers gallery shows `NessieHTMLPreview`. Instantiate the document renderer only
-when the person opens the content. Keep scripts, form submission and external resources off.
-Mail can offer a per-message choice to load remote images. The Screens gallery and overlay
-example show `NessieAttachmentPreview`. The host reads the authorized file and supplies the
-current image or PDF page. Keep Save and Share separate from preview.
+Where the text is not stored as Markdown, use the proposed `NessieStyledTextArea` with a
+`NessieFormatBar` above it. The host keeps the text in its own form: it gets every change as the
+characters replaced and the text that took their place, applies it, and says where the caret then
+stands. Document editing works this way, so a save changes only what a person touched. The buttons
+show the formats of the words selected, or of the caret. Formatting buttons elsewhere are the same bar.
 
-The proposed calendar grid and trend chart live on the Lists gallery page. Calendar lanes share
-an elapsed-time scale and expose labelled events alongside an agenda. Trend charts use a shared
-numeric scale and require a readable data alternative.
+Two versions of a text are shown as one with the proposed `NessieTextDiff`, never as two whole texts
+to compare by eye. Removed words have a minus sign and are struck through, added words have a plus
+sign and are underlined, so the difference does not depend on colour. The host compares the texts and
+passes the words for the marks. Document version history, an Outbox message somebody else changed and
+the changes to a published agent text use it.
+
+Where something hangs on a passage of a text a person reads, use the proposed `NessieAnnotatedText`.
+A tap on a marked passage opens what hangs on it, and selected words offer one action. A screen
+reader has the marks and the action, for the whole line, among the actions of the text. Notes in a
+document work this way. `DocsPassages` finds the words of a note again by the rules of
+`packages/schemas/src/kb-anchor.ts`, so a passage that changed or vanished behaves as on the web.
+
+The Screens gallery and the overlay example show `NessieAttachmentPreview`. The host reads the
+authorized file and supplies the current image or PDF page. Keep Save and Share separate from
+preview.
+
+Sound and video play in the proposed `NessieMediaPlayer` on the Containers page: play, position, length,
+scrubbing, speed, sound and, for a video, full screen. It draws a `NessieMediaState` and answers with a
+`NessieMediaAction`. The host owns the player (`AVPlayer`, Android's `MediaPlayer`), the authorised
+download, the words in `NessieMediaLabels` and the rule that one recording plays at a time. Pass the player
+only once it is ready. React Native has no player, so its half takes the host's own `picture`.
+
+The proposed calendar grid, charts and arrange grid live on the Lists gallery page. Calendar lanes
+share an elapsed-time scale and expose labelled events alongside an agenda.
+
+Draw data only with `NessieSeriesChart` (lines, areas, columns), `NessieBarRows` (horizontal bars),
+`NessieDonutChart`, `NessieGauge`, `NessieScatterChart` and `NessieSparkline`. A series takes its
+colour from `NessieChartTone`: its place among twelve series tones, a status, or the folded rest.
+Colour is never the only carrier: series are named in a legend and every value can be read as text.
+`NessieBarRows` and the donut legend write values out; in the others each place is an element for
+VoiceOver and TalkBack and a press reads it. The host formats values and supplies category names.
+The React Native charts draw with plain views, so a smooth curve is straight there.
+
+`NessieArrangeGrid` moves and resizes tiles by drag and, for every change, from each tile's menu and
+accessibility actions. The host supplies one layout per width, saves what `onChange` returns and owns
+the words in `NessieArrangeLabels`. A one-column layout changes only order and height.
 
 ## Workflow diagrams
 
@@ -186,10 +226,118 @@ placing a step. Expression, source and JSON editors use the standard fields with
 capitalisation and spelling correction disabled. Set `verbatim` on the Admin field. In other hosts
 use SwiftUI's input modifiers, Compose `keyboardOptions` or React Native `autoCapitalize` and `autoCorrect`.
 
+A picture nobody placed by hand is a `NessieDiagram`: nodes, links and groups with no positions. Give it to
+the same canvas, which lays it out in layers and draws it. The `fitted` style fits the width of a message or
+card and opens larger; the `explorable` style pans and zooms in a sheet. Always offer the same content as a list
+beside it, and show the list first when a screen reader is on. In conversations, team diagrams and Mermaid
+flowcharts are drawn. Every other Mermaid kind stays as source code, as on the web.
+
+## Marks and pickers
+
+- **Provider and stage marks.** `NessieBrandMark` draws a provider's own mark by name and
+  `NessieStageMark` a lifecycle stage's face or icon in the stage's colour. The paths live in
+  `tokens/marks.json`, so no screen loads a picture from the network or substitutes a generic icon.
+  A list row takes either as its leading element.
+- **A stage under a row.** `NessieListRow` takes a `stageTag` (name and stage) where the web puts a
+  stage pill on a row. A choice whose options have marks opens a sheet of rows, since a system
+  picker cannot draw them.
+- **People's colours** are `NessiePersonTone`, never a status tone.
+- **Colours.** `NessieColorPicker` is the one colour control: swatches, hue, saturation, lightness
+  and a hex value, the same on iOS and Android.
+- **Choices that cannot be taken** stay on screen. Give `NessieChoiceRow` a `lockedReason`, or
+  disable it, rather than hiding it. A font choice draws its name in that font.
+- **Choosing a picture** uses `NessiePictureGrid`, not a list of file names.
+
+## Emails made of blocks
+
+Use the proposed `NessieEmailCanvas` to preview or edit an email, at a phone's or a desktop's width.
+It is always light, left to right and in its own text size, as the sent email is. The host reduces its
+document to a `NessieEmailPage` and owns the document: with a `NessieEmailEditor` the canvas reports
+what a person selected, typed, added or moved, and draws what the host makes of it. Give each block
+`actions` for everything a drag does. Fetch the pictures named in `page.sources` and pass them by those
+names; a missing one is a grey frame.
+
+`NessieEmailThumbnail` is the same drawing made small for a list or a chooser, kept in memory by its
+`key`. Change the key when the email changes, pass the page only when its pictures are there, and ask
+whether a drawing is kept before reading an email for it. The React Native half draws it live and moves
+blocks through actions, without dragging.
+
+## Spreadsheets
+
+Use the proposed `NessieSheetGrid` with `NessieFormulaLine` above it. The grid knows nothing about
+formulas: the host gives it the sizes of the rows and columns, asks for the look and value of one
+cell at a time, and fetches the blocks `onShow` says are on the screen. It draws only those, so a
+sheet of ten thousand rows costs what a sheet of thirty does. List only the sizes that differ from
+the standard one. A size of 0 hides a row or a column.
+
+- A tap selects, a second tap asks to edit, the round handles stretch the selection, a heading
+  selects its row or column, and a selected column shows a grip for its width. Leave out `onEdit`
+  and `onResize` for someone who may only read.
+- Commands for the selection belong in a small `NessieBottomBar` and in menus, never in a strip of
+  icons over the grid.
+- Mark what a person typed and the server has not calculated yet with `isPending`, and replace it
+  with the answer. Say under the formula line why something was refused.
+- Column A is on the left in every language, as it is in the file. The formula line follows the
+  reading direction.
+- A look says only what differs from the plain one. Text without a colour of its own follows the
+  theme, and on a fill it takes whichever ink can be read there.
+- VoiceOver and TalkBack get each heading and cell on the screen, with actions that stretch the
+  selection and change a column's width.
+- Cells are smaller than a touch target, as in every spreadsheet. The handles and the column grip
+  have full-size targets around them.
+
+A table of records is the same grid with `records` (`NessieSheetRecords`), never a second grid:
+
+- Columns have a name, the icon of what they hold and the way they are sorted. A tap on a heading asks the host for
+  that column's menu. Every column's edge can be dragged, within `widths`.
+- With `onTick` each row number has a box, and the corner one for all of them. Leave it out for someone who can do
+  nothing with ticked rows. `footings` add a line of totals that stays at the bottom.
+- Values can be a `choice` (a small label), a `check` (a box the first tap changes) or a `link`. Text is cut with an
+  ellipsis at the edge of its own cell.
+- `editor` (`NessieSheetEditor`) lays a field of the library over one cell and says under it why a value was
+  refused. The host owns the draft and closes the field. It works in a spreadsheet too.
+- The app's team tables use it: `TableGrid` in both apps.
+
+## Drawings from a file
+
+`NessieVectorImage` draws an SVG file without a web view, a script or a network request. Read the bytes into a
+`NessieVectorDocument` away from the main thread and pass that. The reader follows shapes, paths, groups,
+transforms, gradients, text, clips, markers, references, plain CSS rules and pictures inside the file. It leaves
+out filters, masks, patterns, repeating gradients, text on a path and linked files, and then `isComplete` is
+false: say so next to the drawing and offer Share. A file with an entity declaration is refused. The React Native
+half draws straight stretches, curves, flat colour and plain text only. Portraits keep their own stricter rules.
+
+## Pages made elsewhere
+
+`NessieDrawnPage` draws a page somebody else designed, a wireframe or an HTML file, without a web view. It takes a
+`NessieDrawnDocument`: boxes that already know their colours, measures and layout, in the shape of
+`packages/mobile-ui/src/containers/drawnPage.ts`. `fitted` fits the column of a screen; `explorable` pans and zooms.
+A page keeps its own colours in light and dark. Give it the pictures the host could read, by the document's own
+keys, and act on the name that `onAction` returns. `reach` scrolls the screen around a fitted page to one of its boxes.
+
+In the app those documents come from `mobile/src/core/services/drawing`. The app's JavaScript reads the HTML and CSS,
+or runs the wireframe engine, and answers one request at a time from `DrawingReader` in Swift and Kotlin. The rules:
+
+- Nothing in a page runs and nothing outside its space is fetched. Scripts, frames and event attributes are dropped.
+  A form is drawn and cannot be filled in. Stylesheets, drawings and pictures come from files of the same space, read
+  with the person's own access. The stock pictures Nessie hosts come from the person's own server.
+- A link leads to a place on the page or a file of the space. Any other link is plain words, as on the web.
+- An element the reader does not know shows a labelled box, never nothing. The screen says that a page may look
+  different in a browser and offers Share.
+- An HTML file follows the reader's text size. A wireframe keeps the width and letters it was designed with.
+- A rule in an `@layer` gives way to any rule outside one. Lengths in `cqi` go by the width of the nearest container.
+  An inset shadow without blur is drawn as the line it makes. A link to a section shown by `:target` shows it.
+- Left out: floats that words wrap around, scrolling boxes, radial and conic gradients, other inset shadows, masks,
+  clip paths, `@container` rules, nested rules, hover states, web fonts, video, sound and icon fonts.
+- A page that is being written is read from its live draft, one drawing at a time: text that arrives meanwhile waits,
+  and only the newest is drawn (`DocsNewest`, `conflate`). A draft with nothing on it never replaces a page.
+
+`DocsHTMLEdit` and `DocsHtmlEdit` hold the web's autosave, merge and conflict rules for the source of an HTML file.
+Change them together with `html-session.ts`, `html-merge.ts` and `useHtmlAutosave.ts`.
+
 ## What is not in it
 
-Code editors, boards with drag and drop, the terminal and
-spreadsheets keep their existing renderer or stay on the web. Raise gaps under rule 2.
+Code editors, boards with drag and drop and the terminal keep their existing renderer or stay on
+the web. Raise gaps under rule 2.
 
-New native screens use the shared SwiftUI and Compose components from the start. The hybrid
-shell can still present older React Native screens. Reuse the same components there.
+New native screens use the shared SwiftUI and Compose components from the start.

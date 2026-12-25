@@ -24,15 +24,40 @@ func devWord(_ group: String, _ code: String) -> String {
 }
 
 enum DevTime {
+  private static let lock = NSLock()
+  private static var relativeFormatters: [String: RelativeDateTimeFormatter] = [:]
+  private static let isoFormatter: ISO8601DateFormatter = {
+    let format = ISO8601DateFormatter()
+    format.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+    return format
+  }()
+
   static func date(_ raw: String) -> Date? { workDate(raw) }
 
   /// "5 minutes ago", as the lists say when something last changed.
   static func relative(_ raw: String) -> String {
     guard let date = date(raw) else { return "" }
-    let format = RelativeDateTimeFormatter()
-    format.locale = chatLocale()
-    format.unitsStyle = .short
-    return format.localizedString(for: min(date, Date()), relativeTo: Date())
+    let locale = chatLocale()
+    return lock.withLock {
+      let format: RelativeDateTimeFormatter
+      if let cached = relativeFormatters[locale.identifier] {
+        format = cached
+      } else {
+        let created = RelativeDateTimeFormatter()
+        created.locale = locale
+        created.unitsStyle = .short
+        relativeFormatters[locale.identifier] = created
+        format = created
+      }
+      let now = Date()
+      return format.localizedString(for: min(date, now), relativeTo: now)
+    }
+  }
+
+  /// The time of day alone, as a conversation's own lines say it.
+  static func clock(_ raw: String) -> String {
+    guard let date = date(raw) else { return "" }
+    return date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: chatLocale()))
   }
 
   static func dateTime(_ raw: String) -> String {
@@ -47,9 +72,7 @@ enum DevTime {
   }
 
   static func stamp(_ date: Date) -> String {
-    let format = ISO8601DateFormatter()
-    format.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-    return format.string(from: date)
+    lock.withLock { isoFormatter.string(from: date) }
   }
 }
 
@@ -175,15 +198,6 @@ enum DevWords {
     }
     return parts.isEmpty ? devText("machines.noReading") : parts.joined(separator: " · ")
   }
-
-  static func osSymbol(_ platform: String) -> String {
-    switch platform {
-    case "macos": return "apple.logo"
-    case "windows": return "pc"
-    case "linux": return "server.rack"
-    default: return "desktopcomputer"
-    }
-  }
 }
 
 private struct DevReadTask: Equatable {
@@ -215,9 +229,12 @@ struct DevRead<Content: View>: View {
 
   var body: some View {
     let key = ClientsReadKey(grant: ClientsGrant(api), query: ["path": path, "cacheOnly": String(cacheOnly)])
+    let resolved: Result<ChatValue, Error>? = result?.key == key
+      ? result?.value
+      : DevSnapshots.shared.cachedSync(api, path).map(Result.success)
     Group {
-      if let result, result.key == key {
-        switch result.value {
+      if let resolved {
+        switch resolved {
         case .success(let value): content(value)
         case .failure:
           VStack(alignment: .leading, spacing: 8) {
@@ -231,15 +248,20 @@ struct DevRead<Content: View>: View {
     }
     .task(id: DevReadTask(key: key, visible: visible && phase == .active, attempt: attempt, revision: revision)) {
       guard visible, phase == .active else { return }
-      if result?.key != key, let cached = await DevSnapshots.shared.read(api, path),
+      if result?.key != key, let cached = DevSnapshots.shared.cachedSync(api, path) {
+        result = (key, .success(cached))
+      } else if result?.key != key, let cached = await DevSnapshots.shared.read(api, path),
         !Task.isCancelled, api.isActive {
         result = (key, .success(cached))
       }
       guard !cacheOnly else { return }
+      var forceNetwork = revision > 0 || attempt > 0
       while !Task.isCancelled {
         var wait: Duration? = .seconds(10)
         do {
-          let value = try await DevSnapshots.shared.fetch(api, path, request: request)
+          let value = try await DevSnapshots.shared.fetch(
+            api, path, forceNetwork: forceNetwork, request: request
+          )
           try Task.checkCancellation()
           guard api.isActive else { return }
           result = (key, .success(value))
@@ -252,6 +274,7 @@ struct DevRead<Content: View>: View {
             result = (key, .success(value.devDisplay))
           } else { result = (key, .failure(error)) }
         }
+        forceNetwork = true
         guard let wait else { return }
         try? await Task.sleep(for: wait)
       }
@@ -272,6 +295,8 @@ private struct DevLoadDemandKey: Equatable {
 struct DevLoadDemand: View {
   let api: ChatAPI
   let machines: [String]
+  /// Whether each computer answered as online; nil when its reading could not be had.
+  var answered: (String, Bool?) -> Void = { _, _ in }
   @Environment(\.nativeClientsPageVisible) private var visible
 
   var body: some View {
@@ -279,10 +304,14 @@ struct DevLoadDemand: View {
       .task(id: DevLoadDemandKey(grant: ClientsGrant(api), machines: machines, visible: visible)) {
         guard visible, !machines.isEmpty else { return }
         while !Task.isCancelled, api.isActive {
-          await withTaskGroup(of: Void.self) { group in
+          await withTaskGroup(of: (String, Bool?).self) { group in
             for machine in machines {
-              group.addTask { _ = try? await api.get("/api/v1/executors/" + ClientsLink.segment(machine) + "/monitor") }
+              group.addTask {
+                let read = try? await api.get("/api/v1/executors/" + ClientsLink.segment(machine) + "/monitor")
+                return (machine, read.map { $0["online"].yes })
+              }
             }
+            for await (machine, online) in group where !Task.isCancelled { answered(machine, online) }
           }
           try? await Task.sleep(for: .seconds(DevLoadDemand.interval))
         }
@@ -340,6 +369,9 @@ struct DevDoorway: View {
           devText("shell.navigation.admin"), devText("shell.adminNav.adminNavigation.groups.computers")
         ].joined(separator: " › ")])) { navigate("/admin/computers") }
           .buttonStyle(.borderedProminent)
+        if let guide = URL(string: "https://nessie.works/docs/executors") {
+          Link(devText("doorway.guide"), destination: guide)
+        }
       }
       .padding(.vertical, 8)
     }

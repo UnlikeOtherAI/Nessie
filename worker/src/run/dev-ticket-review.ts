@@ -1,10 +1,12 @@
 import { selectWorkflowReview, type ReviewRequest } from './workflow-review-selection.js'
 import { z } from 'zod'
 import type { Prisma } from '@prisma/client'
+import { nessieT3Title } from '@nessie/schemas'
 import { recordUnitReview } from './workflow-unit-authority.js'
 import type { DevThreadLink, PrismaClient } from '@prisma/client'
 import { deliveryReceipt, invalidateReview, reviewBlocksDelivery, sha } from './ticket-work-delivery.js'
 import { currentWriter, readWriter, type TicketWriter } from './dev-ticket-writer.js'
+import { trackDevUsageThread } from '@nessie/executor-manage'
 import { digest, type WorkspaceReader } from './dev-ticket-workspace.js'
 import type { DevT3Client } from '@nessie/mcp-manage'
 import { providersFor } from './dev-ticket-workspace.js'
@@ -73,7 +75,7 @@ export async function reviewTicket(db: PrismaClient, writer: TicketWriter, link:
   const branch = 'nessie-review/' + key
   await revalidate()
   const launched = await client.launch({ projectId: writer.intent.t3ProjectId,
-    title: 'Review ticket ' + writer.taskId, clientRequestId: writer.id + '/review/' + key,
+    title: nessieT3Title('Review ticket ' + writer.taskId, 200), clientRequestId: writer.id + '/review/' + key,
     message: 'Review this PR independently without editing, committing, pushing or merging. Inspect only the pinned head. '
       + 'Return a single JSON object as your final message. Use verdict "approved" only with no findings, otherwise '
       + '"changes_requested". Include each finding as a string in findings. PR ' + url + '\n'
@@ -83,6 +85,9 @@ export async function reviewTicket(db: PrismaClient, writer: TicketWriter, link:
     workspaceStrategy: { type: 'worktree', branch, baseRef: head, startFromOrigin: false } })
   if (!launched.runId || launched.threadId === writer.sessionId || launched.modelSelection.instanceId !== instanceId
     || launched.modelSelection.model !== target.model) throw stale()
+  // The writer has a session link; the reviewer has only this launch, so its usage is listed here.
+  await trackDevUsageThread(db, { organizationId: link.organizationId, teamId: link.teamId, projectId: link.projectId,
+    taskId: link.taskId, environmentId: link.environmentId, threadId: launched.threadId, role: 'reviewer' })
   const page = await client.read(launched.threadId, { beforePosition: Number.MAX_SAFE_INTEGER, limit: 100 })
   const run = page.recentRuns?.find(r => r.runId === launched.runId)
   if (page.thread.projectId !== writer.intent.t3ProjectId || page.thread.latestRunId !== launched.runId

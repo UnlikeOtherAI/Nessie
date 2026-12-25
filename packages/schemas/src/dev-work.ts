@@ -151,6 +151,39 @@ export const DevWorkEventSchema = z.object({
 }).strict()
 export type DevWorkEvent = z.infer<typeof DevWorkEventSchema>
 
+const tokens = z.number().int().nonnegative().safe().nullable()
+
+/**
+ * What a ticket's T3 Code threads used, by role, model and effort. A null count
+ * is one nobody reported. With `incompleteRuns` the counts are a lower bound.
+ */
+export const DevTicketUsageSchema = z.object({
+  rows: z.array(z.object({
+    role: DevSessionRoleSchema,
+    /** Empty when the provider named no model. */
+    models: z.array(z.string().max(200)).max(8),
+    effort: z.string().max(200).nullable(),
+    runs: z.number().int().positive(),
+    failedRuns: z.number().int().nonnegative(),
+    /** Extra starts of the same run, after a retry or a steer. */
+    restarts: z.number().int().nonnegative(),
+    /** Runs whose usage is missing or only partly reported. */
+    incompleteRuns: z.number().int().nonnegative(),
+    /** Everything sent to the model: cache reads, cache writes and subagents included. */
+    inputTokens: tokens,
+    cacheReadTokens: tokens,
+    cacheWriteTokens: tokens,
+    /** Everything the model wrote, subagents included. */
+    outputTokens: tokens,
+    /** The part of the input and output above that subagents and compaction used. */
+    subagentInputTokens: tokens,
+    subagentOutputTokens: tokens,
+  }).strict()).max(50),
+  /** Earlier runs T3 no longer returned when Nessie first asked. */
+  missingRuns: z.number().int().nonnegative(),
+}).strict()
+export type DevTicketUsage = z.infer<typeof DevTicketUsageSchema>
+
 /** `GET /api/v1/executors/dev/work/:taskId`: one ticket's development, newest event first. */
 export const DevWorkDetailSchema = DevWorkItemSchema.extend({
   /** Where the ticket opens on its board. */
@@ -159,6 +192,8 @@ export const DevWorkDetailSchema = DevWorkItemSchema.extend({
   threadPath: z.string().max(300).nullable(),
   events: z.array(DevWorkEventSchema).max(200),
   builds: DevBuildReportSchema.optional(),
+  /** Absent for a ticket with no T3 Code thread; empty rows mean nothing was reported yet. */
+  usage: DevTicketUsageSchema.optional(),
 }).strict()
 export type DevWorkDetail = z.infer<typeof DevWorkDetailSchema>
 

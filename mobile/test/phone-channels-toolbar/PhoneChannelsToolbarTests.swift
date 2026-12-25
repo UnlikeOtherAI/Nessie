@@ -1,11 +1,11 @@
 import XCTest
 
-final class PhoneChannelsToolbarTests: XCTestCase {
+final class PhoneChannelsToolbarTests: InstalledAppCase {
     func testTeamPickerOpensAcrossToolbarButton() {
         continueAfterFailure = false
         XCUIDevice.shared.orientation = .portrait
-        let app = XCUIApplication(bundleIdentifier: "com.unlikeotherai.nessie")
         app.activate()
+        signInIfNeeded()
 
         let channels = app.tabBars.buttons["Channels"].firstMatch
         XCTAssertTrue(channels.waitForExistence(timeout: 30), app.debugDescription)

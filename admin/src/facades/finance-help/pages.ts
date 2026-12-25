@@ -1,4 +1,4 @@
-import { matchPath } from 'react-router-dom'
+import { matchRoutePath } from '../../lib/route-match'
 import { FinanceCashAreaSchema, type FinanceCashArea } from '@nessie/schemas/finance-cash'
 import { FinanceLedgerActivityModeSchema } from '@nessie/schemas/finance-general-ledger-statements'
 
@@ -111,7 +111,7 @@ export const financeHelpPage = (pathname: string, search = ''): FinanceHelpPageI
   if (root !== 'finance' || (live !== undefined && live !== 'live')) return 'unknown'
   if (!section) return 'home'
   if (section === 'payroll' || section === 'me' || section === 'month-end' || section === 'compliance') {
-    return payrollRoutes.find(([pattern]) => matchPath(pattern, pathname))?.[1] ?? 'unknown'
+    return payrollRoutes.find(([pattern]) => matchRoutePath(pattern, pathname))?.[1] ?? 'unknown'
   }
   const query = new URLSearchParams(search)
   if (section === 'cash') return cashPage(rest.at(-2) === 'edit' ? rest.slice(0, -2) : rest, query)

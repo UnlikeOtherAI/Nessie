@@ -10,7 +10,7 @@
       "Otvorite <strong>Dev</strong> u glavnoj bočnoj traci, ispod <strong>Projekti</strong>. Otvara se na stranici <strong>Rad</strong>.",
       "Meni odjeljka Dev ima tri stranice, <strong>Rad</strong>, <strong>Mašine</strong> i <strong>CI koji ne prolazi</strong>, zatim <strong>Treba vas</strong> i <strong>Tiketi u toku</strong> s po jednim redom za svaki tiket. Vaše sesije T3 Code nalaze se iza njih pod <strong>T3 Sessions</strong>; pritisnite ga da otvorite ili zatvorite spisak.",
       "Na telefonu se Dev otvara na svom meniju. Odatle izaberite <strong>Rad</strong> ili tiket.",
-      "Stranica pojedine mašine otvara se iz njenog reda na stranici <strong>Mašine</strong>. Ima kartice <strong>Nadzor</strong>, <strong>Sesije računara</strong> i <strong>Dostupnost</strong>, a pri vrhu <strong>Pauziraj sav rad</strong>."
+      "Stranica pojedine mašine otvara se iz njenog reda na stranici <strong>Mašine</strong>. Ima kartice <strong>Nadzor</strong>, <strong>Sesije računara</strong> i <strong>Dostupnost</strong>, a pri vrhu <strong>Pauziraj sav rad</strong>. <strong>Nadzor</strong> grafički prikazuje opterećenje procesora i grafičke kartice u posljednjih 60 sekundi; u aplikacijama za telefon i tablet dodirnite grafikon da očitate određeni trenutak."
     ]
   },
   "before": {
@@ -57,6 +57,7 @@
       "Pod <strong>Rade na njemu</strong> svaki red je jedna programerska sesija: <strong>Glavna sesija</strong>, <strong>Sesija pregleda</strong> ili <strong>Pomoćna sesija</strong>, sa stanjem, mašinom i modelom.",
       "Otvorite T3 Code sesiju da pročitate šta je uradila: vaše upute, poruke agenta i svaki alat koji je pokrenuo, uz <strong>Prikaži izlaz</strong> za rezultat. Pomaknite se prema gore u sesiji T3 Code da bi se starije poruke automatski učitale.",
       "Da odgovorite sesiji ili joj promijenite smjer, pritisnite <strong>Otvori u T3 Codeu</strong>.",
+      "<strong>Iskorišteni tokeni</strong> pokazuje šta je svaki model pročitao i napisao u T3 Code sesijama za ovaj tiket i koliko pokretanja nije uspjelo ili je ponovo pokrenuto. „Najmanje“ znači da dio potrošnje nije prijavljen. Za brojeve je potreban ažuran Nessie Computer na mašini na kojoj radi T3 Code.",
       "<strong>Šta se desilo</strong> na dnu navodi događaje tiketa, od najnovijih. <strong>Otvori tiket</strong> i <strong>Otvori radni razgovor</strong> pri vrhu vode vas do tiketa na njegovoj tabli i do agentovog razgovora o njemu."
     ],
     "readOnly": "Stranica sesije u odjeljku Dev je zapis. Ništa što tamo uradite ne dolazi do sesije; na nju odgovarate u T3 Codeu.",
@@ -153,17 +154,17 @@
     "agentPicks": "To je sve što agentu treba. On vidi na kojim računarima radi vaš T3 Code i projekte u njemu te sam bira projekat za svaki tiket; ne unosite mu ni projekat ni adresu."
   },
   "apps": {
-    "title": "Dev u aplikacijama za iPhone i iPad",
-    "intro": "U aplikacijama za iPhone i iPad otvorite karticu <strong>Više</strong> i izaberite <strong>Dev</strong>. Otvara se na svom meniju (<strong>Rad</strong>, <strong>Mašine</strong> i <strong>CI koji ne prolazi</strong>, zatim tiketi koji trebaju vas i tiketi u toku), a povlačenjem prema dolje na bilo kojem ekranu možete ga ponovo učitati.",
+    "title": "Dev u aplikacijama za telefon",
+    "intro": "U aplikacijama za telefon otvorite <strong>Više</strong> i odaberite <strong>Dev</strong>. Otvara se na svom meniju (<strong>Rad</strong>, <strong>Mašine</strong> i <strong>CI koji ne prolazi</strong>, zatim tiketi koji trebaju vas i tiketi u toku), a povlačenjem prema dolje na bilo kojem ekranu možete ga ponovo učitati.",
     "items": [
       "<strong>Rad</strong>: prebacujte se između <strong>U toku</strong> i <strong>Završeno</strong> i otvorite tiket.",
       "Tiket: pročitajte njegovu fazu, njegove programerske sesije i <strong>Šta se desilo</strong>, a platformu ili mašinu izaberite pod <strong>Gdje se izvršava</strong>. Kada sesija čeka vas, pritisnite <strong>Odgovori u T3 Codeu</strong>.",
       "Dnevnik sesije: pročitajte šta je uradila sesija T3 Codea. Da biste odgovorili, pritisnite <strong>Otvori u T3 Codeu</strong>.",
       "<strong>Mašine</strong>: pročitajte <strong>Kapacitet</strong> za timske mašine, vaše računare i računare podijeljene s vama te pogledajte T3 Code veze.",
-      "Mašina: pod <strong>Dostupnost</strong> podesite šta je mašina, sate za programerske sesije i buildove, <strong>Sesija odjednom</strong> i <strong>Posudi timu</strong>, ili pritisnite <strong>Pauziraj sav rad</strong> ili <strong>Nastavi rad</strong>. Svaki izbor se sprema čim ga napravite. Sati koriste vremensku zonu prikazanu ispod dana."
+      "Mašina: pod <strong>Dostupnost</strong> podesite šta je mašina, sate za programerske sesije i buildove, <strong>Sesija odjednom</strong> i <strong>Posudi timu</strong>, ili pritisnite <strong>Pauziraj sav rad</strong> ili <strong>Nastavi rad</strong>. Svaki izbor se sprema čim ga napravite. Sati koriste vremensku zonu prikazanu ispod dana.",
+      "Programerska sesija: pošaljite poruku ili je zaustavite kada veza to dozvoljava. Ekran terminala može se čitati, ali se u njega ne može kucati."
     ],
-    "pages": "Na webu te na iOS-u i Androidu Dev prikazuje sesije i poruke sačuvane na ovom uređaju dok se ponovo povezuje. Poruke možete ponovo slati nakon provjere pristupa. Na iOS-u i Androidu otvorite Builderella za pregled zapisa izgradnje ili DeepTest za praćenje postojećih tiketa.",
-    "android": "Na Androidu otvorite Više i odaberite Dev da pregledate tikete, pročitate zapise sesija ili promijenite dostupnost računara. Iz menija Dev otvorite zadatak ili sesiju programiranja. Prvi su zadaci koji čekaju vaš odgovor."
+    "pages": "Na webu te na iOS-u i Androidu Dev prikazuje sesije i poruke sačuvane na ovom uređaju dok se ponovo povezuje. Poruke možete ponovo slati nakon provjere pristupa. Na iOS-u i Androidu otvorite Builderella za pregled zapisa izgradnje ili DeepTest za praćenje postojećih tiketa."
   },
   "words": {
     "title": "Šta riječi znače",

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { applyPackageDelta, DocumentPackageSchema, PackagePathSchema, type DocumentPackage } from '../document-package.js'
+import { starterWireframe } from '../wireframe-starter.js'
 
 const example = (): DocumentPackage => ({
   formatVersion: 1, type: 'wireframe', settings: { mode: 'card' },
@@ -39,6 +40,24 @@ test('ambiguous edits, missing files, duplicate creation and deleting the final 
     { type: 'create_file' as const, path: 'content/components.yaml', content: 'other' },
     { type: 'delete_file' as const, path: 'content/pages/home.yaml' },
   ]) assert.throws(() => applyPackageDelta(current, { revision: 0, operations: [operation] }))
+})
+
+test('write_file takes the place of a file or adds one', () => {
+  const updated = applyPackageDelta(example(), { revision: 1, operations: [
+    { type: 'write_file', path: 'content/pages/home.yaml', content: 'page: {id: home}\n' },
+    { type: 'write_file', path: 'content/pages/order.yaml', content: 'page: {id: order}\n' },
+  ] })
+  assert.equal(updated.files['content/pages/home.yaml'], 'page: {id: home}\n')
+  assert.equal(updated.files['content/pages/order.yaml'], 'page: {id: order}\n')
+})
+
+test('a new wireframe is a valid package whatever the person called it', () => {
+  for (const title of ['Pekárna "U mola"', "Bäcker's: #1", '- {id: x}', 'a\\nb']) {
+    const starter = starterWireframe({ title, home: 'Domů' })
+    assert.equal(DocumentPackageSchema.safeParse(starter).success, true, title)
+    // A name stands in the file as one quoted string, so nothing in it is read as YAML.
+    assert.equal(starter.files['content/manifest.yaml']!.includes(`name: ${JSON.stringify(title)},`), true)
+  }
 })
 
 test('package paths cannot escape their root or modify object prototypes', () => {

@@ -64,6 +64,10 @@ dbTest('a helper registered before the address move admits canonical and tenant 
         headers: { origin: canonical, 'x-nessie-site-origin': hostOrigin }, payload: input })
       assert.equal(chat.statusCode, 200, chat.body)
       assert.equal(f.modelCalls.at(-1)!.usage!.teamId, consumer.tenant.teamId)
+      const noOrigin = await app.inject({ method: 'POST', url: `${prefix}/chat`, payload: input,
+        headers: { authorization: 'Bearer synthetic', 'x-nessie-site-origin': hostOrigin } })
+      assert.equal(noOrigin.statusCode, 403, 'a website assistant is only ever reached through its frame')
+      assert.equal(noOrigin.json().error.code, 'ORIGIN_FORBIDDEN')
       if (hostOrigin === canonical) t.diagnostic(JSON.stringify({ memberAllow: chat.body, status: chat.statusCode, decisionCalls: f.modelCalls.length }))
       const calls = f.modelCalls.length
       const denied = await app.inject({ method: 'POST', url: `${prefix}/chat`,
@@ -314,6 +318,22 @@ dbTest('Fastify routes keep same-origin reads usable and reject untrusted writes
       headers: { origin: 'https://attacker.example.test' }, payload: f.input() })).statusCode, 403)
     assert.equal((await app.inject({ method: 'POST', url: '/api/site-agent/chat', headers: { origin: ORIGIN },
       payload: { ...f.input(), payerTeamId: randomUUID() } })).statusCode, 400)
+    // The apps carry the bearer themselves and have no origin; a browser cannot leave out both marks.
+    const bearer = { authorization: 'Bearer synthetic' }
+    for (const [headers, status] of [
+      [bearer, 200],
+      [{}, 403],
+      [{ ...bearer, origin: 'https://attacker.example.test' }, 403],
+      [{ ...bearer, origin: 'null' }, 403],
+      [{ ...bearer, 'sec-fetch-site': 'cross-site' }, 403],
+      [{ cookie: 'session=synthetic' }, 403],
+    ] as const) {
+      const page = await app.inject({ method: 'POST', url: '/api/site-agent/page', headers,
+        payload: { pageEpoch: randomUUID(), instanceId: randomUUID(), routeTemplate: AGENTS_ROUTE } })
+      assert.equal(page.statusCode, status, JSON.stringify(headers))
+    }
+    const appTurn = await app.inject({ method: 'POST', url: '/api/site-agent/chat', headers: bearer, payload: f.input() })
+    assert.equal(appTurn.statusCode, 200, appTurn.body)
     const turn = f.input()
     turn.messages.push({ role: 'assistant', content: 'The previous step is complete.' },
       { role: 'user', content: 'teď jen navrhni obecn postup pls, nic nedělej' })

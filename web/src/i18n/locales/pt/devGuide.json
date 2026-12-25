@@ -10,7 +10,7 @@
       "Abra <strong>Dev</strong> na barra lateral principal, abaixo de <strong>Projects</strong> (Projetos). Abre em <strong>Work</strong> (Trabalho).",
       "O menu do Dev tem três páginas, <strong>Work</strong>, <strong>Machines</strong> (Máquinas) e <strong>Failing CI</strong> (CI com falhas), depois <strong>Needs you</strong> (Precisa de si) e <strong>Tickets in progress</strong> (Tickets em curso), com uma linha por ticket. A seguir aparecem as suas sessões do T3 Code em <strong>T3 Sessions</strong>; carregue nela para abrir ou fechar a lista.",
       "No telemóvel, o Dev abre no seu menu. Escolha aí <strong>Work</strong> ou um ticket.",
-      "A página de uma máquina abre a partir da sua linha em <strong>Machines</strong>. Tem os separadores <strong>Monitor</strong> (Monitorização), <strong>Computer sessions</strong> (Sessões de computadores) e <strong>Availability</strong> (Disponibilidade), e <strong>Pause all work</strong> (Pausar todo o trabalho) no topo."
+      "A página de uma máquina abre a partir da sua linha em <strong>Machines</strong>. Tem os separadores <strong>Monitor</strong> (Monitorização), <strong>Computer sessions</strong> (Sessões de computadores) e <strong>Availability</strong> (Disponibilidade), e <strong>Pause all work</strong> (Pausar todo o trabalho) no topo. <strong>Monitor</strong> mostra num gráfico a utilização do processador e da placa gráfica nos últimos 60 segundos; nas apps para telemóvel e tablet, toque no gráfico para ler um momento específico."
     ]
   },
   "before": {
@@ -57,6 +57,7 @@
       "Em <strong>Working on it</strong>, cada linha é uma sessão de programação: uma <strong>Main session</strong> (Sessão principal), uma <strong>Review session</strong> (Sessão de revisão) ou uma <strong>Helper session</strong> (Sessão auxiliar), com o estado, a máquina e o modelo.",
       "Abra uma sessão do T3 Code para ler o que fez: as suas instruções, as mensagens do agente e cada ferramenta que executou, com <strong>Show output</strong> (Mostrar resultado) para ver o resultado. Ao deslocar-se para cima numa sessão do T3 Code, as mensagens anteriores são carregadas automaticamente.",
       "Para responder à sessão ou mudar o seu rumo, carregue em <strong>Open in T3 Code</strong>.",
+      "<strong>Tokens used</strong> (Tokens usados) mostra o que cada modelo leu e escreveu nas sessões do T3 Code deste ticket, e quantas execuções falharam ou recomeçaram. «At least» (pelo menos) significa que parte da utilização não foi comunicada. Os números precisam de um Nessie Computer atualizado na máquina que executa o T3 Code.",
       "<strong>What happened</strong> (O que aconteceu), no fundo, lista os eventos do ticket, os mais recentes primeiro. <strong>Open ticket</strong> (Abrir ticket) e <strong>Open work conversation</strong> (Abrir a conversa de trabalho), no topo, levam ao ticket no seu quadro e à conversa do agente sobre ele."
     ],
     "readOnly": "A página da sessão no Dev é um registo. Nada do que fizer lá chega à sessão; responde-lhe no T3 Code.",
@@ -153,17 +154,17 @@
     "agentPicks": "É tudo o que um agente precisa. Vê em que computadores corre o seu T3 Code e os projetos que tem, e escolhe ele próprio o projeto para cada ticket; não lhe indica projeto nem endereço."
   },
   "apps": {
-    "title": "Dev nas aplicações para iPhone e iPad",
-    "intro": "Nas aplicações para iPhone e iPad, abra o separador <strong>More</strong> (Mais) e escolha <strong>Dev</strong>. Abre no seu menu (<strong>Work</strong>, <strong>Machines</strong> e <strong>Failing CI</strong>, depois os tickets que precisam de si e os tickets em curso), e pode puxar para baixo em qualquer ecrã para o ler de novo.",
+    "title": "Dev nas apps para telemóvel",
+    "intro": "Nas apps para telemóvel, abra <strong>More</strong> e escolha <strong>Dev</strong>. Abre no seu menu (<strong>Work</strong>, <strong>Machines</strong> e <strong>Failing CI</strong>, depois os tickets que precisam de si e os tickets em curso), e pode puxar para baixo em qualquer ecrã para o ler de novo.",
     "items": [
       "<strong>Work</strong>: alterne entre <strong>In progress</strong> (Em curso) e <strong>Done</strong> (Concluídos) e abra um ticket.",
       "Um ticket: leia a sua fase, as suas sessões de programação e <strong>What happened</strong> (O que aconteceu), e escolha a plataforma ou a máquina em <strong>Where it runs</strong> (Onde corre). Quando uma sessão estiver à sua espera, carregue em <strong>Answer in T3 Code</strong> (Responder no T3 Code).",
       "O registo de uma sessão: leia o que uma sessão do T3 Code fez. Para lhe responder, carregue em <strong>Open in T3 Code</strong> (Abrir no T3 Code).",
       "<strong>Machines</strong>: leia a <strong>Capacity</strong> (Capacidade) das máquinas da equipa, dos seus computadores e dos computadores partilhados consigo, e veja as ligações do T3 Code.",
-      "Uma máquina: em <strong>Availability</strong> (Disponibilidade), defina o que a máquina é, o horário das sessões de programação e das compilações, <strong>Sessions at once</strong> (Sessões em simultâneo) e <strong>Lend to the team</strong> (Emprestar à equipa), ou carregue em <strong>Pause all work</strong> (Pausar todo o trabalho) ou <strong>Resume work</strong> (Retomar o trabalho). Cada escolha fica guardada quando a faz. O horário usa o fuso horário indicado por baixo dos dias."
+      "Uma máquina: em <strong>Availability</strong> (Disponibilidade), defina o que a máquina é, o horário das sessões de programação e das compilações, <strong>Sessions at once</strong> (Sessões em simultâneo) e <strong>Lend to the team</strong> (Emprestar à equipa), ou carregue em <strong>Pause all work</strong> (Pausar todo o trabalho) ou <strong>Resume work</strong> (Retomar o trabalho). Cada escolha fica guardada quando a faz. O horário usa o fuso horário indicado por baixo dos dias.",
+      "Uma sessão de programação: envie uma mensagem ou pare-a quando a ligação o permitir. Um ecrã de terminal pode ser lido, mas não se pode escrever nele."
     ],
-    "pages": "Na Web, no iOS e no Android, o Dev mostra as sessões e mensagens guardadas neste dispositivo enquanto restabelece a ligação. Pode voltar a enviar mensagens assim que a Nessie confirmar o seu acesso. No iOS e no Android, abra o Builderella para consultar os registos de compilação ou o DeepTest para acompanhar os pedidos existentes.",
-    "android": "No Android, abra Mais e selecione Dev para consultar os pedidos, ler os registos das sessões ou alterar a disponibilidade de um computador. Abra um pedido ou uma sessão de programação no menu Dev. Os pedidos que aguardam a sua resposta aparecem primeiro."
+    "pages": "Na Web, no iOS e no Android, o Dev mostra as sessões e mensagens guardadas neste dispositivo enquanto restabelece a ligação. Pode voltar a enviar mensagens assim que a Nessie confirmar o seu acesso. No iOS e no Android, abra o Builderella para consultar os registos de compilação ou o DeepTest para acompanhar os pedidos existentes."
   },
   "words": {
     "title": "O que significam as palavras",

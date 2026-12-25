@@ -6,7 +6,8 @@
       "items": [
         "Åbn <strong>Docs</strong> i den venstre side, gå til en mappe, og åbn et spreadsheet. Spreadsheets har et gitterikon.",
         "I et projekt åbner du <strong>Docs</strong> i projektmenuen.",
-        "Stribben nederst i et åbent spreadsheet rummer dets handlinger: sortér, filtrér, find, <strong>Gem version</strong>, <strong>Historik</strong>, <strong>Eksportér</strong> og <strong>Fuld skærm</strong>."
+        "Stribben nederst i et åbent spreadsheet rummer dets handlinger: sortér, filtrér, find, <strong>Gem version</strong>, <strong>Historik</strong>, <strong>Eksportér</strong> og <strong>Fuld skærm</strong>.",
+        "I apps til iPhone, iPad og Android indeholder linjen under gitteret <strong>Fortryd</strong>, <strong>Gentag</strong>, <strong>Format</strong>, <strong>Celler, rækker og kolonner</strong>, <strong>Filtrér</strong>, <strong>Find</strong> og <strong>Ark</strong>. <strong>Sortér…</strong>, <strong>Eksportér regneark</strong>, <strong>Gem version</strong> og <strong>Detaljer og historik</strong> ligger i menuen øverst til højre."
       ]
     },
     "create": {
@@ -36,14 +37,16 @@
         "<strong>Sortér.</strong> Markér et område, og tryk på <strong>Sortér…</strong>. Sortér efter en eller flere kolonner, og sæt flueben ved <strong>Data har overskriftsrække</strong> for at holde overskrifterne øverst.",
         "<strong>Filtrér.</strong> <strong>Filtrér</strong> tilføjer et filter til hver kolonne. Filtrér efter de værdier, du sætter flueben ved, eller efter en betingelse som <strong>Større end</strong> eller <strong>Tekst indeholder</strong>. Stribben over gitteret lister de filtre, der er i brug; <strong>Ryd alle</strong> fjerner dem.",
         "<strong>Find &amp; erstat.</strong> Søg i dette ark, alle ark eller et område, med valg for at matche store/små bogstaver, hele celler, søge inde i formler eller bruge regulære udtryk.",
-        "<strong>Fuld skærm.</strong> Fylder vinduet med gitteret."
+        "<strong>Fuld skærm.</strong> Fylder vinduet med gitteret.",
+        "<strong>På telefon eller tablet.</strong> I apps trykker du på en celle for at vælge den og trykker igen for at redigere den. Træk i de runde håndtag for at vælge et område, eller tryk på en overskrift for at vælge hele rækken eller kolonnen. Når du skriver en formel, indsætter et tryk på en celle dens adresse. Du ændrer en kolonnes bredde ved at vælge kolonnen og trække i grebet på dens overskrift."
       ]
     },
     "together": {
       "title": "Arbejd sammen i det",
       "text": [
         "Alle, der har regnearket åbent, kan se hinandens ændringer, mens de sker, og se, hvem der er i det, øverst. Hvis din forbindelse falder ud, kan du fortsætte med at skrive. Nessie sender dine kølagte redigeringer, når du er online igen.",
-        "Hvis nogen flytter eller sletter rækker, mens en redigering venter, prøver Nessie at anvende den det rigtige sted. Hvis den rapporterer, at en redigering ikke kunne anvendes igen, skal du kontrollere de berørte rækker, før du indtaster den igen."
+        "Hvis nogen flytter eller sletter rækker, mens en redigering venter, prøver Nessie at anvende den det rigtige sted. Hvis den rapporterer, at en redigering ikke kunne anvendes igen, skal du kontrollere de berørte rækker, før du indtaster den igen.",
+        "I apps skal du holde Nessie åben, indtil ventende ændringer er sendt: lukker du appen, mens du er offline, går de tabt. Det kræver forbindelse at tilføje, slette eller flytte rækker, kolonner og ark, omdøbe eller duplikere et ark, sortere, filtrere, søge og kopiere celler."
       ]
     },
     "versions": {
@@ -66,7 +69,7 @@
       ],
       "after": [
         "I Excel-projektmappen forbliver rækker, der er skjult af et filter, skjulte. Projektmappen gemmer ikke filterreglerne.",
-        "I den installerede telefonapp skal du følge de <downloads>samme gemmetrin som for andre Docs-downloads</downloads>."
+        "I apps til iPhone, iPad og Android ligger <strong>Eksportér regneark</strong> i menuen øverst til højre i det åbne regneark."
       ]
     },
     "agents": {
@@ -78,6 +81,7 @@
     "good": {
       "title": "Godt at vide",
       "items": [
+        "I apps tager <strong>Fortryd</strong> dine egne ændringer tilbage, når de er lavet i en app. Ændringer, du har lavet i en browser, fortryder du dér eller via <strong>Historik</strong>.",
         "Flettede celler fra en importeret fil bevares i filen, men vises ikke som flettede. Datavalidering, cellekommentarer, diagrammer, billeder og pivottabeller understøttes endnu ikke.",
         "Et spreadsheet følger adgangen til den mappe, det ligger i, ligesom ethvert andet dokument. Se <documents>Hvem der kan se hvad</documents>.",
         "En ændring af et spreadsheet vækker ikke en agent, der overvåger mappen for ændringer."

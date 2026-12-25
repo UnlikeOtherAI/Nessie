@@ -45,7 +45,7 @@ struct ReachDocumentPicker: View {
         async let shares = all("/api/v1/knowledge/shared-with-me", [:])
         (spaces, shared) = try await (available, shares); error = ""
         if options.count == 1 { root = options.first?.value }
-      } catch { if !Task.isCancelled { spaces = []; shared = []; self.error = error.localizedDescription } }
+      } catch { if !Task.isCancelled { spaces = []; shared = []; self.error = reachOutboxRefusal(error, reachText("b.problem.load")) } }
     }
     .task(id: [root ?? "", String(reload)]) {
       select(.null); pages = []; query = ""
@@ -57,7 +57,7 @@ struct ReachDocumentPicker: View {
           ["sharedRootPageId": sharedRow?.id ?? ""]))
         try Task.checkCancellation()
         pages = response.items; error = ""
-      } catch { if !Task.isCancelled { self.error = error.localizedDescription } }
+      } catch { if !Task.isCancelled { self.error = reachOutboxRefusal(error, reachText("b.problem.load")) } }
     }
     if !error.isEmpty { NessieErrorState(error, layout: .inline) { reload += 1 } }
     if loading { NessieSpinner() }

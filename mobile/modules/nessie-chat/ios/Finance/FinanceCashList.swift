@@ -35,8 +35,8 @@ struct FinanceCashList: View {
   private var root: String { "/finance/live/cash/" }
 
   var body: some View {
-    FinanceRead(session: session, load: load) { page, current, refresh in
-      NessieScreen(surface: .grouped, onRefresh: { await MainActor.run { refresh() } }, content: {
+    FinanceRead(session: session, accessDoorway: true, load: load) { page, current, refresh in
+      FinanceScreen(refresh: { refresh() }, content: {
         let open: (String) -> Void = { if current() { session.open($0) } }
         if route.recordID != nil { account(page, open: open) }
         actions(page, open: open)

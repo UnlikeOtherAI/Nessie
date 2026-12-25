@@ -108,10 +108,11 @@ struct ClientsNativeHTMLView: View {
   var remoteImages = false
   var preview = false
   var onMailto: ((URL) -> Void)?
+  @Environment(\.dynamicTypeSize) private var textSize
   @State private var loaded: [URL: UIImage] = [:]
 
   private var imageURLs: [URL] {
-    remoteImages ? ClientsNativeHTML.render(html).images : []
+    remoteImages ? ClientsNativeHTML.render(html, size: textSize).images : []
   }
 
   var body: some View {
@@ -120,13 +121,13 @@ struct ClientsNativeHTMLView: View {
     }
     .frame(height: 0)
     .onPreferenceChange(ClientsHTMLWidth.self) { width = $0 }
-    ClientsAttributedBody(text: ClientsNativeHTML.render(html, images: remoteImages ? loaded : [:],
+    ClientsAttributedBody(text: ClientsNativeHTML.render(html, size: textSize, images: remoteImages ? loaded : [:],
       width: width, preview: preview).text, activateLinks: !preview, onMailto: onMailto)
     .task(id: imageURLs) {
       loaded = [:]
       let urls = imageURLs
       guard !urls.isEmpty else { return }
-      let session = NewsletterPreviewAssets.session()
+      let session = NewsletterPictures.session()
       defer { session.invalidateAndCancel() }
       for url in urls.prefix(20) {
         guard !Task.isCancelled else { return }
@@ -198,8 +199,8 @@ private struct ClientsAttributedBody: UIViewRepresentable {
 enum ClientsNativeHTML {
   typealias Attributes = [NSAttributedString.Key: Any]
 
-  static var bodyAttributes: Attributes {
-    [.font: UIFont.preferredFont(forTextStyle: .body), .foregroundColor: UIColor.label]
+  static func bodyAttributes(_ size: DynamicTypeSize) -> Attributes {
+    [.font: UIFont.preferredFont(forTextStyle: .body, compatibleWith: size.traits), .foregroundColor: UIColor.label]
   }
 
   private static let tokens = #/<!--[\s\S]*?-->|</?[a-zA-Z][\w:-]*(?:"[^"]*"|'[^']*'|[^'"<>])*>|<![^>]*>|[^<]+|</#
@@ -234,10 +235,10 @@ enum ClientsNativeHTML {
     line.firstMatch(of: prefixes).map { String($0.0) } ?? ""
   }
 
-  static func render(_ html: String, editing: Bool = false, images: [URL: UIImage] = [:],
+  static func render(_ html: String, size: DynamicTypeSize, editing: Bool = false, images: [URL: UIImage] = [:],
                      width: CGFloat = 320, preview: Bool = false) -> (text: NSAttributedString, images: [URL]) {
     let output = NSMutableAttributedString(string: "")
-    var stack = [Frame(tag: "", attributes: bodyAttributes, hidden: false)]
+    var stack = [Frame(tag: "", attributes: bodyAttributes(size), hidden: false)]
     var urls: [URL] = []
     var needsBreak = false
     var pendingSpace = false

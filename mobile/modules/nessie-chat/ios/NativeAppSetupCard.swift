@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 
 /// The app setup card an agent posts when it needs an app connected (`metadata.appSetupCard`).
@@ -14,7 +15,6 @@ struct NativeAppSetupCard: View {
   let api: ChatAPI
   let message: ChatValue
   let navigate: (String) -> Void
-  let openInWeb: (() -> Void)?
   @State private var card: ChatValue = .null
   @State private var busy: String?
   @State private var problem: String?
@@ -39,68 +39,13 @@ struct NativeAppSetupCard: View {
   }
   private var selectedFields: [ChatValue] { selected?["connectionFields"].items ?? [] }
   private var selectedName: String { selected?["displayName"].text ?? "" }
+  private var words: NativeAppSetupCardWords { NativeAppSetupCardWords(card: card, selected: selected) }
   private var lead: ChatValue? {
     candidates.first { $0["catalogEntryId"].text == card["selectedCatalogEntryId"].text }
       ?? candidates.first { $0["trust"].text == "made" } ?? candidates.first
   }
   private var shown: [ChatValue] {
     showOthers ? candidates : lead.map { [$0] } ?? []
-  }
-
-  private var statusLabel: String {
-    switch status {
-    case "awaiting_grant": L("Needs permission")
-    case "awaiting_scope_upgrade": L("Needs a wider scope")
-    case "cancelled": L("Cancelled")
-    case "connecting": L("Signing in")
-    case "expired": L("Expired")
-    case "failed": L("Could not connect")
-    case "needs_secret": L("Needs an API key")
-    case "needs_client": L("Needs your API app")
-    case "ready": L("Connected")
-    case "selecting_resources": L("Choose what to connect")
-    case "superseded": L("Replaced by a newer request")
-    default: L("Ready to connect")
-    }
-  }
-
-  private var detail: String? {
-    if !card["detail"].text.isEmpty { return card["detail"].text }
-    let app = selectedName
-    switch status {
-    case "offered": return nil
-    case "expired": return L("This connection request expired before an app was selected.")
-    case "needs_secret":
-      return String(
-        format: selectedFields.isEmpty
-          ? L("%@ needs an API key. Enter it below; Nessie checks it before saving.")
-          : L("%@ needs its address and an API key. Enter them below; Nessie checks them before saving."),
-        app)
-    case "failed": return failure(app) ?? L("The connection did not finish.")
-    case "ready": return String(format: L("%@ can now use the approved app access."), card["agent"]["name"].text)
-    case "needs_client":
-      return String(
-        format: card["serviceAccount"].yes
-          ? L("Set up a service account in %@")
-          : L("Register a web app in %@"),
-        app)
-    default: return L("This connection request is being updated.")
-    }
-  }
-
-  private func failure(_ app: String) -> String? {
-    let sentence: String
-    switch card["failureCode"].text {
-    case "oauth_invalid_client": sentence = L("%@ did not accept that client ID and secret.")
-    case "oauth_redirect_mismatch":
-      sentence = L("The redirect URI in your %@ app does not match. Copy the one below into it, then try again.")
-    case "oauth_access_denied": sentence = L("The connection was cancelled in %@.")
-    case "oauth_no_organisation": sentence = L("No organisation was chosen in %@.")
-    case "oauth_probe_failed":
-      sentence = L("Sign-in finished, but %@ could not verify the connection. Check the account and try again.")
-    default: return nil
-    }
-    return String(format: sentence, app)
   }
 
   // MARK: Actions
@@ -111,7 +56,7 @@ struct NativeAppSetupCard: View {
       return
     }
     do {
-      card = try await api.get(path)
+      card = try await api.get(path, forceNetwork: true)
       problem = nil
     } catch { problem = L("App connection details are unavailable.") }
   }
@@ -137,7 +82,9 @@ struct NativeAppSetupCard: View {
         if let details = NativeConnectionFields.refusals(error, fields: fields, app: app) {
           refused = details
         } else {
-          problem = error.localizedDescription
+          problem = card["recovery"] == .null
+            ? L("The connection did not finish. Open Apps to review the available connection.")
+            : L("The action did not finish. Your routines remain paused; check the connection and try again.")
         }
         await load()
       }
@@ -172,7 +119,7 @@ struct NativeAppSetupCard: View {
       if card == .null, problem == nil { ProgressView() }
       if card != .null { cardBody }
       if let problem {
-        NativeCardProblem(message: problem, retry: { Task { await load() } }, openInWeb: openInWeb)
+        NativeCardProblem(message: problem, retry: { Task { await load() } })
       }
     }
     .task(id: requestID + "/" + revisions.revision(requestID)) { await load() }
@@ -190,9 +137,13 @@ struct NativeAppSetupCard: View {
           .font(.caption).foregroundStyle(palette.textMuted)
       }
       Spacer()
-      NativeCardStatus(text: statusLabel, warning: Self.attention.contains(status))
+      NativeCardStatus(text: words.statusLabel, warning: Self.attention.contains(status))
     }
-    if let detail { Text(detail).font(.subheadline) }
+    if let detail = words.detail { Text(detail).font(.subheadline) }
+    if let recovery = words.recoveryLine { Text(recovery).font(.subheadline).foregroundStyle(palette.textMuted) }
+    if let failure = words.failure(selectedName) {
+      Text(failure).font(.subheadline).foregroundStyle(palette.danger)
+    }
     // A mismatch is fixed before trying again, so its value sits above the app's Try again.
     if status != "needs_client", card["failureCode"].text == "oauth_redirect_mismatch",
       !card["redirectUri"].text.isEmpty {
@@ -221,22 +172,27 @@ struct NativeAppSetupCard: View {
     if signInOpened, status == "connecting" {
       Text(L("Finish signing in in your browser, then come back here.")).font(.caption)
     }
+    if status == "failed", !card["failureCode"].text.isEmpty, words.failure(selectedName) == nil {
+      DisclosureGroup(L("Connection details")) { Text(card["failureCode"].text).font(.caption) }.font(.caption)
+    }
   }
 
   private func candidateRow(_ candidate: ChatValue) -> some View {
     let trust = candidate["trust"].text
     let canBegin = action == "begin" || action == "reconnect"
     return VStack(alignment: .leading, spacing: 4) {
-      Text(candidate["displayName"].text).font(.subheadline.weight(.semibold))
+      HStack(spacing: 8) {
+        AppCandidateIcon(api: api, name: candidate["displayName"].text, path: candidate["iconUrl"].text)
+        Text(candidate["displayName"].text).font(.subheadline.weight(.semibold))
+      }
       Text(candidate["shortDescription"].text).font(.caption).foregroundStyle(palette.textMuted)
-      Text(trustLabel(trust, builtIn: !candidate["integrationPath"].text.isEmpty)).font(.caption.weight(.semibold))
+      Text(words.trustLabel(trust, builtIn: !candidate["integrationPath"].text.isEmpty))
+        .font(.caption.weight(.semibold))
       if trust == "notReviewed" {
         Text(L("Nessie hasn’t checked this app. Connect it only if you trust who made it."))
           .font(.caption).foregroundStyle(palette.textMuted)
       }
-      Text(candidate["authMethod"].text == "oauth2" ? L("Sign-in required")
-        : candidate["authMethod"].text == "none" ? L("No sign-in required") : L("API key required"))
-        .font(.caption).foregroundStyle(palette.textMuted)
+      Text(words.authLine(candidate)).font(.caption).foregroundStyle(palette.textMuted)
       if canBegin {
         let name = candidate["displayName"].text
         NativeCardButton(
@@ -245,19 +201,14 @@ struct NativeAppSetupCard: View {
             : String(format: action == "reconnect" ? L("Reconnect %@") : L("Connect %@"), name),
           prominent: true, disabled: busy != nil || trust == "blocked"
         ) { connect(candidate) }
+        if !candidate["integrationPath"].text.isEmpty {
+          Text(L("Opens its page in Nessie, where you connect it."))
+            .font(.caption).foregroundStyle(palette.textMuted)
+        }
       }
     }
     .padding(10).frame(maxWidth: .infinity, alignment: .leading)
     .background(palette.controlSurface, in: RoundedRectangle(cornerRadius: 10))
-  }
-
-  private func trustLabel(_ trust: String, builtIn: Bool) -> String {
-    switch trust {
-    case "reviewed": L("Reviewed by Nessie")
-    case "made": if builtIn { L("Built into Nessie") } else { L("Made by Nessie") }
-    case "blocked": L("Blocked")
-    default: L("Not reviewed")
-    }
   }
 
   @ViewBuilder private var resources: some View {
@@ -304,5 +255,21 @@ struct NativeAppSetupCard: View {
       if !selectedFields.isEmpty { body["connectionFields"] = details }
       post("secret", body, fields: selectedFields, app: selectedName)
     }
+  }
+}
+
+/// The app's mark, served by Nessie and read with the session, or its initials when it has none.
+private struct AppCandidateIcon: View {
+  let api: ChatAPI
+  let name: String
+  let path: String
+  @State private var picture: UIImage?
+
+  var body: some View {
+    NessieAvatar(name: name, image: picture.map { Image(uiImage: $0) }, size: .lg, shape: .tile)
+      .accessibilityHidden(true)
+      .task(id: path) {
+        picture = path.isEmpty ? nil : await ChatAvatarStore.shared.image(api, paths: [path])
+      }
   }
 }

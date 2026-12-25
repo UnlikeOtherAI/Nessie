@@ -33,6 +33,10 @@ struct EmployerForm: View {
   @State private var weekend: String
   @State private var format: String
   @State private var from: String
+  private var typed: [String] {
+    [country, name, registration, provider, frequency, payDay, month, weekend, format, from]
+  }
+  @State private var start: [String]?
 
   init(scope: PayrollSetupScope, employer: ChatValue) {
     self.scope = scope
@@ -81,6 +85,8 @@ struct EmployerForm: View {
         NessieButton(setupCopy(step < 2 ? "continue" : "save"), variant: .primary, action: next).disabled(!valid)
       }
     }
+    .financeUnsaved(scope.editable && start.map { $0 != typed } ?? false)
+    .onAppear { if start == nil { start = typed } }
   }
 
   @ViewBuilder private var region: some View {
@@ -153,7 +159,7 @@ struct PayrollDepartments: View {
           NessieButton(setupCopy("addDepartment"), variant: .primary) {
             scope.save(["action": "department", "employerId": employer.id, "name": name, "costCode": code])
           }.disabled(!validSetupText(name) || !validSetupText(code, limit: 64))
-        }
+        }.financeUnsaved(!name.isEmpty || !code.isEmpty)
       }
     }
   }
@@ -176,6 +182,6 @@ struct PayrollDepartments: View {
         scope.save(["action": "archiveDepartment", "departmentId": row.id, "replacementId": target])
       }.disabled(needsMove && !valid)
       NessieButton(financeCopy("cancel")) { remove = "" }
-    }
+    }.financeUnsaved(!replacement.isEmpty)
   }
 }

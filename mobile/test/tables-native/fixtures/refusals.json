@@ -1,0 +1,53 @@
+[
+  {
+    "code": "count_mismatch",
+    "path": "/expectedCount",
+    "message": "The filter matches 14 rows, not 12.",
+    "count": 14
+  },
+  {
+    "code": "empty_required_cells",
+    "path": "/required",
+    "message": "3 rows have no value in this column.",
+    "count": 3,
+    "rowIds": [
+      "row-0",
+      "row-1",
+      "row-2"
+    ]
+  },
+  {
+    "code": "repeated_values",
+    "path": "/unique",
+    "message": "Some values repeat.",
+    "count": 4,
+    "examples": [
+      "a@b.cz"
+    ],
+    "rowIds": [
+      "row-0",
+      "row-1",
+      "row-2",
+      "row-3"
+    ]
+  },
+  {
+    "code": "unknown_field",
+    "path": "/where/items/0/field",
+    "message": "No column named Town.",
+    "alternatives": [
+      "city",
+      "name"
+    ]
+  },
+  {
+    "code": "not_available",
+    "path": "",
+    "message": "not available"
+  },
+  {
+    "code": "version_conflict",
+    "path": "/rows/0",
+    "message": "changed first"
+  }
+]

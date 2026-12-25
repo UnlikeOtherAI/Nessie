@@ -1,71 +1,7 @@
 import NessieUI
 import SwiftUI
 
-struct DevT3Drawer: View {
-  let api: ChatAPI
-  let detail: ChatValue
-  let path: String
-  let machine: String
-  let thread: String
-  let kind: String
-  let navigate: (String) -> Void
-  @State private var inspection: String?
-  @State private var loading = false
-
-  var body: some View {
-    if kind != "group" {
-      let item = detail["session"]
-      let environment = detail["environmentId"].text
-      VStack(alignment: .leading) {
-        if kind == "terminal" {
-          Text(devText("t3Session.drawers.computerSession", ["machine": detail["machineLabel"].text, "id": thread]))
-            .textSelection(.enabled)
-          NessieButton(devText("t3Session.drawers.openComputer")) {
-            navigate(DevRoute.machine(machine, view: "sessions"))
-          }
-        } else {
-          let diff = kind == "branches"
-          let workspace = detail["thread"]["worktreePath"].text
-          if diff {
-            Text(item["branch"].text.isEmpty ? devText("t3Session.drawers.defaultBranch") : item["branch"].text)
-            if item["pullRequestCount"].count >= 1 {
-              Text(devCount("t3Session.drawers.prCount", item["pullRequestCount"].count))
-            }
-          } else { Text(workspace.isEmpty ? item["projectTitle"].text : workspace) }
-          if detail["bridgeReady"].yes && (diff || !workspace.isEmpty) {
-            NessieButton(devText(diff ? "t3Session.drawers.loadDiff" : "t3Session.drawers.listFiles")) {
-              Task { await inspect(diff) }
-            }.disabled(loading)
-          }
-          if let inspection {
-            ScrollView { Text(inspection).font(.caption.monospaced()).textSelection(.enabled) }.frame(maxHeight: 180)
-          }
-        }
-        if let url = DevT3SessionsModel.threadURL(environmentID: environment, threadID: thread) {
-          Link(devText("ticket.openInT3"), destination: url)
-        }
-      }
-    }
-  }
-
-  private func inspect(_ diff: Bool) async {
-    loading = true
-    defer { loading = false }
-    do {
-      let data = try await api.get(path + "/inspect", "POST", ["kind": diff ? "diff" : "workspace"])["result"]
-      if diff {
-        let text = data.text.isEmpty ? data["diff"].text : data.text
-        inspection = text.isEmpty ? devText("t3Session.drawers.emptyDiff") : text
-      } else {
-        let files = data["entries"].items.prefix(120).map {
-          $0["path"].text.isEmpty ? $0["name"].text : $0["path"].text
-        }
-        inspection = files.isEmpty ? devText("t3Session.drawers.noFiles") : files.joined(separator: "\n")
-      }
-    } catch { inspection = devText("t3Session.drawers.loadFailed") }
-  }
-}
-
+/// One thing a T3 thread did, with the facts the web's row shows for it.
 struct DevT3Item: View {
   let load: () -> Void
   let bodyItem: ChatValue
@@ -75,32 +11,154 @@ struct DevT3Item: View {
   let respond: ([String: Any]) -> Void
   @State private var expanded = false
 
+  private var item: ChatValue { bodyItem == .null ? row["item"] : bodyItem }
+  private var omitted: Bool {
+    ["textOmitted", "outputOmitted", "filesOmitted", "promptOmitted", "resultOmitted"].contains { item[$0].yes }
+  }
+  private var when: String {
+    ["completedAt", "updatedAt", "startedAt"].map { item[$0].text }.first { !$0.isEmpty } ?? ""
+  }
+  private var title: String { item["title"].text }
+
   var body: some View {
-    let item = bodyItem == .null ? row["item"] : bodyItem
     let kind = item["type"].text
+    switch kind {
+    case "user_message", "assistant_message":
+      DevT3Bubble(user: kind == "user_message", text: item["text"].text, when: when,
+                  note: row["visibility"].text == "inherited" ? devText("detail.inherited") : "")
+      loadButton
+    case "proposed_plan":
+      DevT3Bubble(user: false, text: item["markdown"].text, when: when, heading: devText("t3Session.items.plan"))
+      loadButton
+    case "reasoning":
+      if !item["text"].text.isEmpty || omitted {
+        fold(title.isEmpty ? devText("t3Session.items.thinking") : title) {
+          ChatMarkdown(text: item["text"].text)
+        }
+      }
+    case "command_execution": command
+    case "file_change": fileChange
+    case "dynamic_tool":
+      fold(title.isEmpty ? first(item["toolName"].text, devText("t3Session.items.tool")) : title) {
+        code(item["input"].text)
+        code(item["output"].text)
+      }
+    case "todo_list": steps
+    case "subagent":
+      fold(title.isEmpty ? devText("t3Session.items.subagent") : title) {
+        if !item["prompt"].text.isEmpty { ChatMarkdown(text: item["prompt"].text) }
+        if !item["result"].text.isEmpty { ChatMarkdown(text: item["result"].text) }
+      }
+    case "approval_request", "user_input_request", "secret_request": request(kind)
+    case "error":
+      NessieNotice(first(item["failure"]["message"].text, devText("t3Session.items.errorFallback")), tone: .danger)
+    case "system_notice", "run_interrupt_request", "run_interrupt_result":
+      if !item["message"].text.isEmpty { DevNote(text: item["message"].text) }
+    case "compaction", "handoff":
+      if !item["summary"].text.isEmpty {
+        fold(devText("t3Session.items.compaction")) { ChatMarkdown(text: item["summary"].text) }
+      }
+    case "checkpoint":
+      let files = item["files"].items.count
+      DevNote(text: files > 0 ? devText("t3Session.items.checkpointFiles", ["count": String(files)])
+                : devText("t3Session.items.checkpoint"))
+    default: EmptyView()
+    }
+  }
+
+  private func first(_ values: String...) -> String { values.first { !$0.isEmpty } ?? "" }
+
+  @ViewBuilder private var loadButton: some View {
+    if omitted { NessieButton(devText("detail.loadItem"), size: .compact) { load() } }
+  }
+
+  private func fold<Content: View>(
+    _ label: String, detail: String? = nil, @ViewBuilder content: () -> Content
+  ) -> some View {
+    NessieDisclosure(label, detail: detail, isExpanded: $expanded) {
+      VStack(alignment: .leading, spacing: 8) {
+        content()
+        loadButton
+      }
+    }
+  }
+
+  @ViewBuilder private func code(_ text: String) -> some View {
+    if !text.isEmpty { NessieCodeBlock(text) }
+  }
+
+  private var command: some View {
+    let input = item["input"].text
+    let firstLine = String((input.split(separator: "\n").first ?? "").prefix(90))
+    let label = "$ " + first(title, firstLine, devText("t3Session.items.command"))
+    var exit: String?
+    if case .number(let value) = item["exitCode"] {
+      exit = devText("t3Session.items.exitCode", ["code": String(Int(value))])
+    }
+    return fold(label, detail: exit) {
+      code(input)
+      code(item["output"].text)
+    }
+  }
+
+  private var fileChange: some View {
+    var counts: [String] = []
+    if case .number(let added) = item["additions"] { counts.append("+" + String(Int(added))) }
+    if case .number(let removed) = item["deletions"] { counts.append("-" + String(Int(removed))) }
+    return fold(first(item["fileName"].text, devText("t3Session.items.fileChange")),
+                detail: counts.joined(separator: " ")) {
+      code(item["diffStr"].text)
+    }
+  }
+
+  private var steps: some View {
+    VStack(alignment: .leading, spacing: 4) {
+      Text(devText("t3Session.items.steps")).font(.caption.weight(.semibold))
+      ForEach(Array(item["steps"].items.enumerated()), id: \.offset) { _, step in
+        let status = step["status"].text
+        let mark = status == "completed" ? "✓" : ["in_progress", "running"].contains(status) ? "●" : "○"
+        Text(mark + " " + step["text"].text).font(.subheadline).textSelection(.enabled)
+      }
+    }
+  }
+
+  @ViewBuilder private func request(_ kind: String) -> some View {
     let id = item.id.isEmpty ? row["sourceItemId"].text : item.id
-    let omitted = ["textOmitted", "outputOmitted", "filesOmitted", "promptOmitted", "resultOmitted"]
-      .contains { item[$0].yes }
-    if omitted {
-      NessieButton(devText("detail.loadItem")) { load() }
-    } else if ["approval_request", "user_input_request", "secret_request"].contains(kind) {
-      let request = item["requestId"].text.isEmpty ? id : item["requestId"].text
-      if kind == "secret_request" {
-        NessieNotice(devDetails(item["label"].text, item["reason"].text))
-      } else if pending.contains(request) && enabled {
-        DevT3Prompt(item: item, request: request, respond: respond)
-      } else { DevNote(text: item["prompt"].text) }
-    } else if kind == "user_message" || kind == "assistant_message" {
-      let name = devText(kind == "user_message" ? "chat.role.user" : "chat.role.assistant")
-      NessieMessageRow(author: name, time: DevTime.relative(item["at"].text), avatar: NessieAvatar(name: name),
-                       text: item["text"].text)
-    } else {
-      let text = ["markdown", "input", "text", "output", "diffStr", "message", "summary"].map { item[$0].text }
-      let parts = text + item["steps"].items.map { $0["text"].text }
-      let label = [item["title"].text, item["fileName"].text, item["toolName"].text].first { !$0.isEmpty }
-      if !parts.allSatisfy(\.isEmpty) {
-        NessieDisclosure(label ?? devText("detail.activity"), isExpanded: $expanded) {
-          Text(parts.filter { !$0.isEmpty }.joined(separator: "\n")).font(.callout.monospaced()).textSelection(.enabled)
+    let request = item["requestId"].text.isEmpty ? id : item["requestId"].text
+    if kind == "secret_request" {
+      NessieNotice(devDetails(item["label"].text, item["reason"].text))
+    } else if pending.contains(request) && enabled {
+      DevT3Prompt(item: item, request: request, respond: respond)
+    } else { DevNote(text: item["prompt"].text) }
+  }
+}
+
+/// A message of a T3 thread: a person's words as typed, the agent's drawn as Markdown, each copyable.
+struct DevT3Bubble: View {
+  let user: Bool
+  let text: String
+  let when: String
+  var note = ""
+  var heading = ""
+  @State private var copied = false
+
+  var body: some View {
+    let author = devText(user ? "chat.role.user" : "chat.role.assistant")
+    NessieMessageRow(author: author, time: DevTime.clock(when), avatar: NessieAvatar(name: author),
+                     note: note.isEmpty ? nil : note) {
+      VStack(alignment: .leading, spacing: 6) {
+        if !heading.isEmpty { Text(heading).font(.caption.weight(.semibold)) }
+        if user { Text(text).textSelection(.enabled) } else { ChatMarkdown(text: text) }
+        if !text.isEmpty {
+          NessieButton(devText(copied ? "t3Session.copied" : "t3Session.copy"), variant: .plain, size: .compact) {
+            UIPasteboard.general.string = text
+            copied = true
+            Task {
+              try? await Task.sleep(for: .milliseconds(1500))
+              copied = false
+            }
+          }
+          .accessibilityLabel(devText("t3Session.copyMessage"))
         }
       }
     }

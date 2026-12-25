@@ -53,6 +53,10 @@ export const FinanceNativeTransportEventsQuerySchema = z.object({ snapshot: Fina
   limit: z.number().int().min(1).max(100).default(50), cursor: z.string().min(1).max(4096).optional() }).strict()
 export const FinanceNativeTransportCapacityQuerySchema = z.object({ snapshot: FinanceNativeTransportSnapshotSchema,
   source: FinanceNativeAllocationSourceSchema }).strict()
+export const FinanceNativeTransportBalancesQuerySchema = z.object({ snapshot: FinanceNativeTransportSnapshotSchema,
+  invoiceIds: z.array(FinanceNativeIdSchema).min(1).max(100) }).strict()
+export const FinanceNativeTransportCapacitiesQuerySchema = z.object({ snapshot: FinanceNativeTransportSnapshotSchema,
+  sources: z.array(FinanceNativeAllocationSourceSchema).min(1).max(100) }).strict()
 export const FinanceNativeTransportCoverageSchema = z.object({ basis: z.literal('native_recorded_only'),
   point: FinanceNativeTransportPointSchema, externalBooks: z.literal('not_assessed'),
   disputes: z.literal('unavailable'), principal: z.literal('complete'), payments: z.literal('complete'),
@@ -82,6 +86,8 @@ export const FinanceNativeTransportBalanceSchema = z.object({
   document: FinanceNativeTransportRecordedDocumentSchema,
   balance: FinanceNativeInvoiceBalanceSchema, allocations: z.array(RecordedAllocation),
   coverage: FinanceNativeTransportCoverageSchema }).strict()
+export const FinanceNativeTransportBalancesSchema = z.object({
+  items: z.array(FinanceNativeTransportBalanceSchema).max(100) }).strict()
 export const FinanceNativeTransportCapacitySchema = z.object({
   record: z.union([FinanceNativeTransportRecordedDocumentSchema, RecordedSettlement]),
   capacity: FinanceNativeSourceCapacitySchema, allocations: z.array(RecordedAllocation),
@@ -90,6 +96,8 @@ export const FinanceNativeTransportCapacitySchema = z.object({
   compatibility: z.object({ authority: FinanceNativeAuthoritySchema, economicDebtor: FinanceClientRefSchema,
     currency: z.string().length(3), basis: z.literal('immutable_economic_anchors') }).strict(),
 }).strict()
+export const FinanceNativeTransportCapacitiesSchema = z.object({
+  items: z.array(FinanceNativeTransportCapacitySchema).max(100) }).strict()
 export const FinanceNativeTransportOperationSchema = z.object({ receipt: FinanceNativeReceiptSchema.nullable(),
   snapshot: FinanceNativeTransportPointSchema, absence: z.literal('no_committed_receipt_in_snapshot').nullable() }).strict()
 export const FinanceNativeTransportSettlementsSchema = FinanceNativeSettlementInventorySchema

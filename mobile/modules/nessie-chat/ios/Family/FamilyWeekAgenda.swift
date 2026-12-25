@@ -61,6 +61,7 @@ struct FamilyWeekAgenda: View {
           size: .compact
         ) { add(day.date) }
       }
+      if !day.entries.isEmpty { whoLine(day) }
       ForEach(clashLines(day), id: \.self) { line in
         NessieNotice(line, tone: .warning).nessiePageMargin()
       }
@@ -80,6 +81,28 @@ struct FamilyWeekAgenda: View {
           }
         }
       }
+    }
+  }
+
+  /// Who has something on the day, each by their colour and name, four at most and then "+".
+  private func whoLine(_ day: FamilyWeekDay) -> some View {
+    var seen: [String?] = []
+    for entry in day.entries {
+      for person in entry.named.isEmpty ? [nil] : entry.named.map(Optional.some) where !seen.contains(person) {
+        seen.append(person)
+      }
+    }
+    let shown = seen.filter { $0.map { faces[$0] != nil } ?? true }
+    return NessieChipStrip {
+      ForEach(Array(shown.prefix(4).enumerated()), id: \.offset) { _, id in
+        let person = id.flatMap { faces[$0] }
+        HStack(spacing: NessieSpace.s4) {
+          FamilyColourDots(colours: [person?.colour])
+          Text(person?.said ?? familyText("calendar.entry.everyone")).nessieText(.footnote, .inkMuted)
+        }
+        .accessibilityElement(children: .combine)
+      }
+      if shown.count > 4 { Text("+").nessieText(.footnote, .inkMuted) }
     }
   }
 

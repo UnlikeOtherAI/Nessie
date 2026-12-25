@@ -25,9 +25,14 @@ struct ClientsInboxSender: View {
   @State private var receipt: InboxSendReceipt?
   @State private var requestKey = UUID()
   @State private var pending: [String: Any]?
+  @State private var endpoints: [ChatValue] = []
   private var base: String { "/api/v1/comms/conversations/" + inboxSegment(id) + "/sender" }
   private var admitted: Bool { admittedGrant == ClientsGrant(api) && api.isActive }
   private var draft: ChatComposerDraft { api.drafts.composer(channel: "clients:sender:" + sender, thread: query["endpoint"]) }
+  /// The ticked emails are kept beside the instructions, so leaving the screen loses neither.
+  private var ticks: ChatComposerDraft {
+    api.drafts.composer(channel: "clients:sender:" + sender, thread: "ticks:" + (query["endpoint"] ?? ""))
+  }
   private var target: ChatValue? {
     let targets = page["replyTargets"].items
     if let first = selected.first, let message = messages.first(where: { $0.id == first }),
@@ -39,7 +44,7 @@ struct ClientsInboxSender: View {
   }
   var body: some View {
     @Bindable var writing = draft
-    List {
+    ClientsInboxTimeline(newest: timeline.last?.id) {
       if (!admitted || page == .null) && error.isEmpty { ProgressView() }
       if admitted && (!cursor.isEmpty || !activityCursors.isEmpty) {
         Button(inboxText("reader.earlierMessages")) { Task { await read(more: true) } }.disabled(busy)
@@ -69,26 +74,38 @@ struct ClientsInboxSender: View {
       }
       if !error.isEmpty { Text(error).foregroundStyle(.red); Button(inboxText("tickets.retry")) { Task { await read() } } }
     }
-    .navigationTitle((admitted ? page["sources"].items.first?["customerLabel"].text : nil) ?? inboxText("reader.title"))
+    .task { endpoints = (try? await api.get("/api/v1/comms/endpoints"))?["endpoints"].items ?? [] }
+    .navigationTitle((admitted ? page["sources"].items.first.map {
+      inboxCustomerName($0["customerLabel"].text, provider: $0["provider"].text) } : nil) ?? inboxText("reader.title"))
     .refreshable { await read() }
     .modifier(ClientsInboxLive(api: api, key: sender, interval: 10, refresh: { await read() }))
     .onAppear { restore() }
+    .onChange(of: selected) { _, ids in ticks.text = ids.joined(separator: ",") }
     .safeAreaInset(edge: .bottom) {
       if page != .null {
         VStack(alignment: .leading) {
           if pending != nil {
             Text(draft.text).lineLimit(3)
+            if !busy { Text(inboxText("sender.retryHelp")).font(.caption) }
             Button(inboxText("sender.retry")) { Task { await request(.null) } }.disabled(busy)
           } else if let target {
             Text(inboxText("sender.askAgent").replacingOccurrences(of: "{{agent}}", with: target["agent"]["name"].text))
             Text(inboxText(selected.isEmpty ? "sender.all" : "sender.selected")
               .replacingOccurrences(of: "{{count}}", with: String(selected.isEmpty ? page["emailCount"].count : selected.count)))
               .font(.caption)
+            if !selected.isEmpty {
+              Button(inboxText("sender.clear")) { selected.removeAll(); requestKey = UUID() }.disabled(busy)
+            }
             TextField(inboxText("sender.instructions"), text: $writing.text, axis: .vertical)
               .textFieldStyle(.roundedBorder).disabled(busy || pending != nil)
             Button(inboxText(pending == nil ? "sender.prepare" : "sender.retry")) { Task { await request(target) } }
               .disabled(busy || receipt == nil || writing.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-          } else { Text(inboxText("sender.noAgent")).font(.footnote) }
+          } else {
+            Text(inboxText("sender.noAgent")).font(.footnote)
+            if let endpoint = page["sources"].items.first?["endpointId"].text, !endpoint.isEmpty {
+              Button(inboxText("navigation.settings")) { navigate("/comms/accounts/" + inboxSegment(endpoint)) }
+            }
+          }
         }.padding().background(.regularMaterial)
           .opacity(admitted ? 1 : 0).disabled(!admitted).accessibilityHidden(!admitted)
       }
@@ -106,8 +123,12 @@ struct ClientsInboxSender: View {
             requestKey = UUID()
           })).disabled(busy || pending != nil || (selected.count >= 200 && !selected.contains(message.id)))
       } else { Text(conversation["topic"].text).font(.caption) }
+      if let mailbox = endpoints.first(where: { $0.id == stream?["endpointId"].text })?["address"].text {
+        Text(mailbox).font(.caption).foregroundStyle(.secondary)
+      }
       ClientsInboxMessage(api: api, base: "/api/v1/comms/conversations/" + inboxSegment(conversation.id),
-        message: message, provider: stream?["provider"].text ?? conversation["provider"].text, translation: .null)
+        message: message, provider: stream?["provider"].text ?? conversation["provider"].text, translation: .null,
+        customer: conversation["customerLabel"].text, navigate: navigate)
       Button(inboxText("sender.openConversation")) {
         var next = query
         next.removeValue(forKey: "sender")
@@ -145,7 +166,8 @@ struct ClientsInboxSender: View {
         for message in result["messages"].items { unique[message.id] = message }
         following = result["nextCursor"].text
         args["before"] = following
-      } while unique.count < count && !following.isEmpty && visited.insert(following).inserted
+      } while (unique.count < count || !more && selected.contains { unique[$0] == nil })
+        && !following.isEmpty && visited.insert(following).inserted
       sources = nextSources
       messages = unique.values.sorted { ($0["occurredAt"].text, $0.id) < ($1["occurredAt"].text, $1.id) }
       cursor = following
@@ -156,7 +178,7 @@ struct ClientsInboxSender: View {
     } catch {
       guard !Task.isCancelled, ClientsGrant(api) == grant else { return }
       if inboxAccessLost(error) { page = .null; messages = []; activityMessages = []; sources = [:]; cursor = ""; activityCursors = [:] }
-      self.error = error.localizedDescription
+      self.error = inboxReason(error)
     }
   }
   @MainActor private func readActivities(more: Bool) async throws {
@@ -190,9 +212,11 @@ struct ClientsInboxSender: View {
         draft.text = saved.body["content"] as? String ?? ""
         selected = (saved.body["selection"] as? [String: Any])?["messageIds"] as? [String] ?? []
         pending = saved.body
+      } else if selected.isEmpty {
+        selected = ticks.text.split(separator: ",").map(String.init)
       }
       receipt = store
-    } catch { self.error = error.localizedDescription }
+    } catch { self.error = inboxReason(error) }
   }
 
   @MainActor private func request(_ target: ChatValue) async {
@@ -210,15 +234,16 @@ struct ClientsInboxSender: View {
       try await api.get(inboxPath(base + "/request", ["identityId": sender]), "POST", pending)
       try receipt.clear()
       draft.clear()
+      ticks.clear()
       selected.removeAll()
       pending = nil
       requestKey = UUID()
       busy = false
       await read()
     } catch {
-      self.error = error.localizedDescription
+      self.error = inboxReason(error)
       if let failure = error as? ChatFailure, (400..<500).contains(failure.status ?? 0) {
-        do { try receipt.clear(); pending = nil; requestKey = UUID() } catch { self.error = error.localizedDescription }
+        do { try receipt.clear(); pending = nil; requestKey = UUID() } catch { self.error = inboxReason(error) }
       }
       busy = false
     }

@@ -2,9 +2,6 @@ import type { SiteAgentChatInput } from '@nessie/schemas'
 import { SITE_AGENT_SCREENSHOT_MAX_BYTES, SITE_AGENT_SCREENSHOT_MAX_HEIGHT,
   SITE_AGENT_SCREENSHOT_MAX_WIDTH } from '@nessie/site-agent-browser'
 
-type Message = SiteAgentChatInput['messages'][number]
-type Progress = NonNullable<SiteAgentChatInput['progress']>
-
 export type SiteAgentScreenshotPreview = { dataUrl: string; width: number; height: number }
 const screenshotErrors = new Set([
   'screenshot_unsupported_content', 'screenshot_unavailable', 'page_unavailable', 'cancelled',
@@ -40,29 +37,5 @@ export const splitSiteAgentScreenshotResult = (
       mime: 'image/jpeg', width, height, pixelsAvailableToAssistant: false, shownInChat: true,
     } },
     preview: { dataUrl: captured.dataUrl as string, width, height },
-  }
-}
-
-/** Same-goal navigation receipts contain no record addresses, refs, field values or page-derived prose. */
-export const appendSiteAgentProgress = (
-  progress: Progress, input: Progress[number],
-): Progress => [...progress, {
-  fromRouteTemplate: input.fromRouteTemplate, toRouteTemplate: input.toRouteTemplate,
-  action: input.action, status: input.status,
-}].slice(-24)
-
-/** Keep human-supplied context, but retire page-derived assistant prose and every live reference. */
-export const retireSiteAgentConversation = (messages: Message[], goal: Message & { role: 'user' }): void => {
-  const human = messages.filter((message) => message.role === 'user').slice(-20)
-  if (!human.includes(goal)) human.push(goal)
-  messages.splice(0, messages.length, ...human.slice(-20))
-}
-
-/** Retain active-task human details; retire the oldest assistant prose first. */
-export const appendSiteAgentReply = (messages: Message[], reply: Message & { role: 'assistant' }): void => {
-  messages.push(reply)
-  while (messages.length > 20) {
-    const oldestAssistant = messages.findIndex((message) => message.role === 'assistant')
-    messages.splice(oldestAssistant >= 0 ? oldestAssistant : 0, 1)
   }
 }

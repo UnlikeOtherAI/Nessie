@@ -7,6 +7,16 @@ public struct NessiePill: View {
   private let tone: NessieTone
   private let icon: NessieIconName?
   private let outlined: Bool
+  private let stage: NessieStage?
+
+  /// A stage's name with its mark, in the stage's own colour.
+  public init(_ text: String, stage: NessieStage) {
+    self.text = text
+    self.tone = stage.tone
+    self.icon = nil
+    self.outlined = false
+    self.stage = stage
+  }
 
   /// `outlined` is for a state nobody has confirmed: unknown, not checked yet.
   public init(_ text: String, tone: NessieTone = .neutral, icon: NessieIconName? = nil, outlined: Bool = false) {
@@ -14,22 +24,28 @@ public struct NessiePill: View {
     self.tone = tone
     self.icon = icon
     self.outlined = outlined
+    self.stage = nil
   }
 
   public var body: some View {
     HStack(spacing: NessieSpace.s4) {
       if let icon { NessieIcon(icon, size: .sm) }
+      if let stage { NessieStageMark(stage, size: .sm) }
       Text(text)
     }
     .nessieText(.captionStrong)
-    .foregroundStyle(tone.text(palette))
+    .foregroundStyle(stage?.color.flatMap(NessieColor.css) ?? tone.text(palette))
     .padding(.horizontal, NessieSpace.s8)
     .padding(.vertical, NessieSpace.s2)
-    .background(outlined ? Color.clear : tone.soft(palette), in: Capsule())
+    .background(outlined ? Color.clear : soft, in: Capsule())
     .overlay {
       if outlined { Capsule().strokeBorder(palette.border, lineWidth: NessieSize.borderWidth) }
     }
     .fixedSize(horizontal: false, vertical: true)
+  }
+
+  private var soft: Color {
+    stage?.color.flatMap(NessieColor.css)?.opacity(NessieOpacity.tint) ?? tone.soft(palette)
   }
 }
 
@@ -63,15 +79,24 @@ public struct NessieBadge: View {
 public struct NessieDot: View {
   @Environment(\.nessiePalette) private var palette
   private let tone: NessieTone
+  private let person: NessiePersonTone?
   private let label: String?
 
   public init(_ tone: NessieTone = .accent, label: String? = nil) {
     self.tone = tone
+    self.person = nil
+    self.label = label
+  }
+
+  /// A person's own colour.
+  public init(person: NessiePersonTone, label: String? = nil) {
+    self.tone = .neutral
+    self.person = person
     self.label = label
   }
 
   public var body: some View {
-    Circle().fill(tone.fill(palette))
+    Circle().fill(person?.color ?? tone.fill(palette))
       .frame(width: NessieSize.dot, height: NessieSize.dot)
       .accessibilityLabel(label ?? "")
       .accessibilityHidden(label == nil)

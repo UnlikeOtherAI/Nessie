@@ -140,10 +140,6 @@ final class ChatDrafts {
     return draft
   }
 
-  func hasDraft(channel: String, thread: String?, replyRoot: String?) -> Bool {
-    composer(channel: channel, thread: thread, replyRoot: replyRoot).hasContent
-  }
-
   /// The session ended or moved to another team: what is stored stays, scoped to its own person and team.
   func clear() {
     entries.values.forEach { $0.release() }

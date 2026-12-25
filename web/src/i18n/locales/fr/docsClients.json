@@ -247,9 +247,10 @@
   "where": {
     "title": "Où le trouver",
     "items": [
-      "Sur ordinateur, ouvrez <strong>Clients</strong> pour afficher le <strong>Tableau de bord</strong>. Sur iPhone, touchez <strong>Clients</strong> dans la barre d’onglets ou sous <strong>Plus</strong>, puis choisissez une page dans le menu. Si vous n’avez pas reçu de confirmation sur Android, rouvrez la conversation et vérifiez la remise de la réponse avant de la renvoyer.",
-      "Sur Android, Nessie renouvelle automatiquement votre session. Si l’option de réessayer apparaît, touchez-la pour recharger la page. Si la création de la réunion n’est pas confirmée, vérifiez votre agenda avant de renvoyer les invitations. Vous pouvez modifier la taille de la police ou de l’affichage dans les paramètres Android sans fermer votre brouillon.",
-      "Ouvrez <strong>Calendriers</strong>, juste au-dessus de <strong>Boîte d’envoi</strong>. La section est repliée par défaut et mémorise votre choix sur cet appareil. Sur Android, le nom du calendrier ou du compte sélectionné apparaît au-dessus du bouton qui affiche tous les calendriers. Le calendrier partagé affiche les participants. Tout afficher rétablit le filtre de personnes.",
+      "Sur ordinateur, ouvrez <strong>Clients</strong> pour afficher le <strong>Tableau de bord</strong>. Dans les applications mobiles, touchez <strong>Clients</strong> dans la barre d’onglets ou sous <strong>Plus</strong>, puis choisissez une page dans le menu.",
+      "Si la création de la réunion n’est pas confirmée, vérifiez votre agenda avant de renvoyer les invitations.",
+      "Ouvrez <strong>Calendriers</strong>, juste au-dessus de <strong>Boîte d’envoi</strong>. La section est repliée par défaut et mémorise votre choix sur cet appareil. Le calendrier partagé affiche les participants.",
+      "Dans les applications pour téléphone, touchez les trois points à côté d’une boîte aux lettres dans le menu des clients pour ouvrir ses paramètres. Sous le calendrier, une liste explique la signification de chaque couleur.",
       "Le menu Clients comporte <strong>Boîte de réception</strong> avec <strong>Tous</strong>, <strong>Les miens</strong> et <strong>Non attribués</strong>, puis une ligne par canal sous <strong>Comptes</strong>, et une par étape sous <strong>Cycle de vie</strong>. Vos canaux personnels sont marqués <strong>Vous uniquement</strong>, et le + à côté de <strong>Boîte de réception</strong> ouvre <strong>Ajouter un canal</strong>.",
       "<strong>Tâches</strong>, en haut du menu, liste les relances que votre équipe doit effectuer.",
       "Les réglages de toute l’équipe se trouvent sous <strong>Admin</strong> › <strong>Clients</strong> : <strong>Canaux</strong>, <strong>Réponses enregistrées</strong> et <strong>Langues & traduction</strong>."
@@ -260,7 +261,7 @@
     "text": [
       "Dans le cycle de vie de la boîte d’envoi, choisissez « Pas encore envoyés » pour voir les messages à vérifier, programmés ou renvoyés à l’agent.",
       "Dans Clients, ouvrez le cycle de vie dans la boîte d’envoi ou de réception. Seules les étapes contenant des messages apparaissent. Après le premier envoi confirmé, le message reste dans la boîte d’envoi comme contact froid. Une réponse du client déplace toute la conversation dans la boîte de réception. Vous pouvez y préparer une relance à vérifier dans la boîte d’envoi, à l’étape en cours.",
-      "L’historique sous le brouillon ou le message envoyé donne accès aux versions précédentes. Si l’agent a réécrit le message, vous y trouverez aussi la dernière note précisant les changements demandés. Les administrateurs de l’équipe modifient les étapes et leurs consignes dans Administration › Clients › Fiches clients › Cycle de vente. Jev suit ces consignes pour classer chaque relation."
+      "L’historique sous le brouillon ou le message envoyé donne accès aux versions précédentes. Si l’agent a réécrit le message, vous y trouverez aussi la dernière note précisant les changements demandés. Les administrateurs de l’équipe modifient les étapes et leurs consignes dans Administration › Clients › Fiches clients › Cycle de vente. Jev suit ces consignes pour classer chaque relation. Pour corriger vous-même une étape, ouvrez la fiche du client depuis la conversation et choisissez-en une autre sous Cycle de vente."
     ]
   },
   "before": {
@@ -289,8 +290,7 @@
     "after": [
       "Un message qui n’appelle aucune réponse, comme un remerciement, peut être marqué <strong>Aucune réponse nécessaire</strong> depuis son menu : la conversation ne compte alors plus comme en attente.",
       "Un premier message envoyé depuis la <strong>Boîte d’envoi</strong> attend dans <strong>Boîte d’envoi</strong> › <strong>Envoyés</strong> ; dès que le client répond, la conversation apparaît dans la <strong>Boîte de réception</strong>.",
-      "Si vous gérez la conversation et qu’une pièce jointe ne se charge pas, réessayez depuis le menu du message.",
-      "Sur Android, Nessie mémorise pour chaque équipe l’ordre de tri de votre boîte de réception et les boîtes mail que vous avez dépliées dans Canaux."
+      "Si vous gérez la conversation et qu’une pièce jointe ne se charge pas, réessayez depuis le menu du message."
     ],
     "figure": {
       "alt": "Une conversation Facebook dans la boîte de réception Clients après Prendre le relais, avec Reprendre les réponses automatiques au-dessus des messages et la zone de réponse en dessous.",
@@ -348,14 +348,14 @@
     "title": "Écrire un e-mail",
     "text": [
       "<strong>Insérer</strong> est disponible dans <strong>Clients</strong> › <strong>Nouvel e-mail</strong>, un brouillon d’e-mail dans la <strong>Boîte d’envoi</strong>, un e-mail ouvert avec <strong>Rédiger avec l’IA</strong>, ou lors de la rédaction dans <strong>Boîte de réception</strong> depuis une boîte connectée.",
-      "Dans la messagerie sur Android, ouvrez les filtres de recherche pour trouver des messages par expéditeur, destinataire, objet ou date. Vous pouvez saisir l’objet entier avec les espaces.",
+      "Dans les applications mobiles, ouvrez les filtres de recherche de Courrier pour trouver des messages par expéditeur, destinataire, objet ou date. Vous pouvez saisir l’objet entier avec les espaces.",
       "Balayez un e-mail dans la liste pour le marquer comme lu ou non lu, l’archiver ou afficher d’autres actions.",
-      "Sur Android, sélectionnez des fils de discussion sur plusieurs pages, puis choisissez une action pour l’ensemble. Si vous perdez l’accès à une boîte, ouvrez ses réglages depuis la messagerie. Si l’action ne réussit qu’en partie, réessayez uniquement pour les fils qui restent sélectionnés. La messagerie vérifie la source avant de rouvrir un brouillon. En cas d’échec, touchez Réessayer.",
-      "Sur Android, sélectionnez du texte dans un e-mail au format enrichi, puis appuyez sur un bouton de mise en forme. Touchez une pièce jointe pour afficher un aperçu d’un PDF, d’une image ou du texte d’un document Office. Sur une tablette à écran large, le message s’ouvre à côté de la liste.",
+      "Dans les applications mobiles, vous pouvez sélectionner plusieurs fils et choisir une action pour tous. Si vous perdez l’accès à une boîte, ouvrez ses réglages depuis la messagerie. Si l’action ne réussit qu’en partie, réessayez uniquement pour les fils qui restent sélectionnés. La messagerie vérifie la source avant de rouvrir un brouillon. En cas d’échec, touchez Réessayer.",
+      "Touchez une pièce jointe pour afficher un aperçu d’un PDF, d’une image ou du texte d’un document Office. Sur une tablette à écran large, le message s’ouvre à côté de la liste.",
       "Dans un fil de discussion, ouvrez Plus pour partager un lien dans un canal, interroger un agent ou créer un ticket de projet. Vous pouvez aussi envoyer une pièce jointe compatible aux Finances. Vérifiez qui pourra voir ce que vous copiez depuis votre boîte privée."
     ],
     "steps": [
-      "Rédigez le message. La barre d’outils ajoute gras, italique, titres, listes, citations et liens.",
+      "Rédigez le message. La barre d’outils ajoute gras, italique, titres, listes, citations et liens. Dans les applications mobiles, touchez <strong>Texte brut</strong> pour envoyer l’e-mail sans mise en forme, exactement comme vous l’avez écrit.",
       "Pour une image, choisissez <strong>Insérer</strong> › <strong>Image</strong>, puis <strong>Cet ordinateur</strong> ou <strong>Documents</strong>. Sélectionnez l’image insérée pour utiliser <strong>Ajouter un lien</strong> ou <strong>Décrire l’image</strong>.",
       "Pour une vidéo, choisissez <strong>Insérer</strong> › <strong>Vidéo</strong>, puis <strong>Coller un lien</strong> ou <strong>Documents</strong>. Si Nessie ne peut pas obtenir d’image fixe, choisissez une image. Le destinataire appuie sur le bouton de lecture de l’image pour ouvrir la vidéo.",
       "Pour un document, choisissez <strong>Insérer</strong> › <strong>Document</strong> et sélectionnez-le dans <strong>Documents</strong>. L’e-mail affiche une carte que le destinataire peut ouvrir.",

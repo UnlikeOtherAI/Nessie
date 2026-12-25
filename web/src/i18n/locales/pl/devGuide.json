@@ -10,7 +10,7 @@
       "Otwórz <strong>Dev</strong> w głównym pasku bocznym, pod <strong>Projects</strong> (Projekty). Otwiera się na <strong>Work</strong> (Praca).",
       "Menu Dev ma trzy strony: <strong>Work</strong>, <strong>Machines</strong> (Maszyny) i <strong>Failing CI</strong> (Nieudane CI), potem <strong>Needs you</strong> (Czeka na ciebie) i <strong>Tickets in progress</strong> (Zgłoszenia w toku) z jednym wierszem na zgłoszenie. Poniżej są twoje sesje T3 Code w sekcji <strong>T3 Sessions</strong>; kliknij ją, aby otworzyć lub zwinąć listę.",
       "Na telefonie Dev otwiera się na swoim menu. Wybierz w nim <strong>Work</strong> albo zgłoszenie.",
-      "Stronę maszyny otworzysz z jej wiersza w <strong>Machines</strong>. Ma karty <strong>Monitor</strong> (Monitorowanie), <strong>Computer sessions</strong> (Sesje komputerów) i <strong>Availability</strong> (Dostępność), a u góry <strong>Pause all work</strong> (Wstrzymaj całą pracę)."
+      "Stronę maszyny otworzysz z jej wiersza w <strong>Machines</strong>. Ma karty <strong>Monitor</strong> (Monitorowanie), <strong>Computer sessions</strong> (Sesje komputerów) i <strong>Availability</strong> (Dostępność), a u góry <strong>Pause all work</strong> (Wstrzymaj całą pracę). <strong>Monitor</strong> pokazuje na wykresie użycie procesora i karty graficznej z ostatnich 60 sekund; w aplikacjach na telefon i tablet dotknij wykresu, aby odczytać wybrany moment."
     ]
   },
   "before": {
@@ -57,6 +57,7 @@
       "W <strong>Working on it</strong> każdy wiersz to jedna sesja programistyczna: <strong>Main session</strong> (Sesja główna), <strong>Review session</strong> (Sesja przeglądu) lub <strong>Helper session</strong> (Sesja pomocnicza), ze stanem, maszyną i modelem.",
       "Otwórz sesję T3 Code, aby przeczytać, co zrobiła: twoje instrukcje, wiadomości agenta i każde uruchomione narzędzie, z <strong>Show output</strong> (Pokaż wynik) dla rezultatu. Gdy przewijasz sesję T3 Code w górę, starsze wiadomości wczytują się automatycznie.",
       "Aby odpowiedzieć sesji albo zmienić jej kierunek, naciśnij <strong>Open in T3 Code</strong>.",
+      "<strong>Tokens used</strong> (Zużyte tokeny) pokazuje, ile każdy model przeczytał i napisał w sesjach T3 Code tego zgłoszenia oraz ile uruchomień się nie powiodło lub zostało wznowionych. „At least” (co najmniej) oznacza, że części zużycia nie zgłoszono. Dane wymagają aktualnej aplikacji Nessie Computer na maszynie, na której działa T3 Code.",
       "<strong>What happened</strong> (Co się stało) na dole wymienia zdarzenia zgłoszenia, od najnowszych. <strong>Open ticket</strong> (Otwórz zgłoszenie) i <strong>Open work conversation</strong> (Otwórz rozmowę o pracy) u góry prowadzą do zgłoszenia na jego tablicy i do rozmowy agenta na jego temat."
     ],
     "readOnly": "Strona sesji w Dev to zapis. Nic, co tam zrobisz, nie dociera do sesji; odpowiadasz jej w T3 Code.",
@@ -153,17 +154,17 @@
     "agentPicks": "Agentowi nie trzeba nic więcej. Widzi, na których komputerach działa twój T3 Code i jakie są w nim projekty, i sam wybiera projekt dla każdego zgłoszenia; nie podajesz mu ani projektu, ani adresu."
   },
   "apps": {
-    "title": "Dev w aplikacjach na iPhone i iPad",
-    "intro": "W aplikacjach na iPhone i iPad otwórz kartę <strong>More</strong> (Więcej) i wybierz <strong>Dev</strong>. Otwiera się na swoim menu (<strong>Work</strong>, <strong>Machines</strong> i <strong>Failing CI</strong>, potem zgłoszenia, które na ciebie czekają, i zgłoszenia w toku), a na dowolnym ekranie możesz pociągnąć w dół, aby odczytać go ponownie.",
+    "title": "Dev w aplikacjach na telefon",
+    "intro": "W aplikacjach na telefon otwórz <strong>More</strong> i wybierz <strong>Dev</strong>. Otwiera się na swoim menu (<strong>Work</strong>, <strong>Machines</strong> i <strong>Failing CI</strong>, potem zgłoszenia, które na ciebie czekają, i zgłoszenia w toku), a na dowolnym ekranie możesz pociągnąć w dół, aby odczytać go ponownie.",
     "items": [
       "<strong>Work</strong>: przełączaj się między <strong>In progress</strong> (W toku) a <strong>Done</strong> (Gotowe) i otwórz zgłoszenie.",
       "Zgłoszenie: przeczytaj jego etap, jego sesje programistyczne i <strong>What happened</strong> (Co się stało), a platformę lub maszynę wybierz w <strong>Where it runs</strong> (Gdzie działa). Gdy sesja na ciebie czeka, naciśnij <strong>Answer in T3 Code</strong> (Odpowiedz w T3 Code).",
       "Log sesji: przeczytaj, co zrobiła sesja T3 Code. Aby jej odpowiedzieć, naciśnij <strong>Open in T3 Code</strong> (Otwórz w T3 Code).",
       "<strong>Machines</strong>: sprawdź <strong>Capacity</strong> (Pojemność) maszyn zespołu, twoich komputerów i komputerów udostępnionych tobie oraz zobacz połączenia T3 Code.",
-      "Maszyna: w <strong>Availability</strong> (Dostępność) ustaw, czym jest maszyna, godziny sesji programistycznych i kompilacji, <strong>Sessions at once</strong> (Sesje jednocześnie) i <strong>Lend to the team</strong> (Użycz zespołowi) albo naciśnij <strong>Pause all work</strong> (Wstrzymaj całą pracę) lub <strong>Resume work</strong> (Wznów pracę). Każdy wybór zapisuje się od razu. Godziny używają strefy czasowej widocznej pod dniami."
+      "Maszyna: w <strong>Availability</strong> (Dostępność) ustaw, czym jest maszyna, godziny sesji programistycznych i kompilacji, <strong>Sessions at once</strong> (Sesje jednocześnie) i <strong>Lend to the team</strong> (Użycz zespołowi) albo naciśnij <strong>Pause all work</strong> (Wstrzymaj całą pracę) lub <strong>Resume work</strong> (Wznów pracę). Każdy wybór zapisuje się od razu. Godziny używają strefy czasowej widocznej pod dniami.",
+      "Sesja programowania: wyślij wiadomość lub zatrzymaj ją, gdy pozwala na to połączenie. Ekran terminala można czytać, ale nie można w nim pisać."
     ],
-    "pages": "W przeglądarce oraz na iOS i Androidzie podczas ponownego łączenia Dev wyświetla sesje i wiadomości zapisane na tym urządzeniu. Po potwierdzeniu dostępu przez Nessie możesz znów wysyłać wiadomości. W systemach iOS i Android otwórz Builderella, aby przejrzeć dzienniki kompilacji, lub DeepTest, aby śledzić istniejące zgłoszenia.",
-    "android": "Na Androidzie otwórz Więcej i wybierz Dev, aby przejrzeć zgłoszenia, przeczytać dzienniki sesji lub zmienić dostępność komputera. Z menu Dev otwórz zgłoszenie lub sesję programowania. Najpierw zobaczysz zgłoszenia czekające na Twoją odpowiedź."
+    "pages": "W przeglądarce oraz na iOS i Androidzie podczas ponownego łączenia Dev wyświetla sesje i wiadomości zapisane na tym urządzeniu. Po potwierdzeniu dostępu przez Nessie możesz znów wysyłać wiadomości. W systemach iOS i Android otwórz Builderella, aby przejrzeć dzienniki kompilacji, lub DeepTest, aby śledzić istniejące zgłoszenia."
   },
   "words": {
     "title": "Co znaczą te słowa",

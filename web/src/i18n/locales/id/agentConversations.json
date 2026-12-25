@@ -7,13 +7,12 @@
   "where": {
     "title": "Di mana menemukannya",
     "items": [
-      "Di iPhone (pratinjau, iOS 17 atau lebih baru), mulai dari tab <strong>Saluran</strong> dan buka percakapan. Kartu persetujuan dan izin muncul di percakapan, jadi Anda menjawabnya di sana. Anda tidak perlu membuka percakapan di browser.",
-      "Di iPhone, bagian percakapan, seperti <strong>Berkas</strong>, terlihat di dalam percakapan itu sendiri. Pilih satu untuk membukanya. Untuk kembali, ketuk tombol kembali atau geser dari tepi kiri layar.",
-      "Di iPhone, gunakan alat pada kotak pesan untuk tugas seperti melampirkan berkas, menetapkan tujuan, atau memulai riset mendalam. Alat yang muncul bergantung pada agen, tim Anda, dan izin Anda.",
+      "Di aplikasi ponsel, mulai dari tab <strong>Saluran</strong> dan buka percakapan. Kartu persetujuan dan izin muncul di sana, jadi Anda bisa menjawab tanpa peramban.",
+      "Alat di kotak pesan melampirkan berkas, menetapkan tujuan, atau memulai riset mendalam. Yang muncul bergantung pada agen, tim, dan izin Anda.",
       "Di menu pesan, salin tautannya untuk membuka pesan di tim dan percakapan yang tepat, atau tandai sebagai belum dibaca untuk Anda sendiri.",
       "Buka <strong>Kotak Masuk</strong> di atas <strong>Kanal</strong> untuk melihat yang belum dibaca per proyek, <strong>Langsung</strong>, dan <strong>Bersama</strong>. Ketuk pesan untuk membukanya di percakapan. Hanya kanal yang Anda ikuti yang dihitung. Setiap kali bergabung, hitungan kanal mulai dari nol.",
       "Di <strong>Saluran</strong>, setiap bagian yang diciutkan menampilkan jumlah semua item yang belum dibaca di dalamnya.",
-      "Di iPhone, buka <strong>Saluran</strong> dan ketuk tombol mengambang <strong>+</strong> di atas tab bagian bawah. Pilih <strong>Pesan</strong>, <strong>Proyek</strong>, <strong>Saluran</strong>, atau <strong>Agen</strong>. Opsi <strong>Tiket</strong> muncul jika Anda memiliki proyek tempat Anda dapat membuat tiket.",
+      "Di aplikasi ponsel, buka <strong>Saluran</strong> dan ketuk <strong>+</strong> mengambang di atas tab bawah. Pilih <strong>Pesan</strong>, <strong>Proyek</strong>, <strong>Saluran</strong>, atau <strong>Agen</strong>. Opsi <strong>Tiket</strong> muncul jika Anda memiliki proyek tempat Anda dapat membuat tiket.",
       "Di aplikasi seluler, ketuk <strong>Lainnya</strong> di bilah navigasi bawah. Tombol plus disembunyikan selama menu terbuka.",
       "<strong>Asisten Pribadi</strong> di menu kiri adalah percakapan dengan asisten Anda sendiri. Minta asisten Anda mencari seseorang dalam daftar anggota tim saat ini.",
       "Setiap agen yang Anda ajak bicara memiliki percakapannya di bawah namanya di menu. <strong>Percakapan baru</strong> memulai percakapan lain.",
@@ -45,7 +44,7 @@
       "Jika kanal tampak kosong, buka <strong>Pesan belum dibaca</strong> dari kanal untuk menemukan percakapan dengan pesan yang belum dibaca.",
       "Tambahkan agen bersama ke saluran dari <strong>Rincian</strong> → <strong>Agen</strong> pada saluran tersebut. Agen pribadi hanya bekerja dalam percakapan pribadi pemiliknya.",
       "Sebutkan agen dengan <strong>@</strong> untuk menanyakan sesuatu. Di saluran dengan orang lain, agen menjawab di utas balasan di bawah pesan Anda, sehingga obrolan utama tetap mudah dibaca; dalam percakapan yang hanya berisi Anda, agen menjawab di obrolan utama.",
-      "Selagi agen bekerja berdasarkan sebuah pesan, pesan tersebut diberi reaksi 👀. Di Android, buka reaksi pesan untuk menjelajahi atau mencari emoji. Untuk menambahkan emoji ke draf, ketuk + dan pilih Emoji. Di kedua tempat itu, Anda dapat memilih kategori dan warna kulit.",
+      "Selagi agen bekerja berdasarkan sebuah pesan, pesan tersebut diberi reaksi 👀. Buka reaksi pesan untuk menelusuri atau mencari emoji. Untuk menambahkan emoji ke draf, ketuk + dan pilih Emoji. Di kedua tempat itu, Anda dapat memilih kategori dan warna kulit.",
       "Tanpa sebutan, Jev, model keputusan Nessie, menilai apakah sebuah pesan memerlukan agen. <strong>Rincian</strong> → <strong>Cara agen merespons</strong> mengatur pilihan tersebut untuk saluran: reaksi apa yang boleh digunakan agen, dan keputusan mana yang memicu pekerjaan lanjutan.",
       "Saat agen menyebut Anda dengan <strong>@</strong>, atau mengirim kartu yang menunjuk Anda untuk menjawab, Anda mendapat entri di lonceng Anda dan notifikasi yang sama di perangkat Anda seperti saat seseorang menyebut Anda. <strong>Pengaturan › Notifikasi › Sebutan</strong> menghidupkan atau mematikan notifikasi di perangkat. Membisukan saluran juga menghentikannya; entri di lonceng Anda tetap ada."
     ]
@@ -144,9 +143,9 @@
       "Di bawah kartu, agen memberi tahu saat ia mengajukan pertanyaan di tiket, saat pekerjaan macet sampai ada orang yang melihatnya, dan saat pekerjaan selesai atau berhenti. Langkah-langkahnya tetap di thread kerja tiket.",
       "Untuk menjawab, tulis satu pesan di bawah kartu. Jika ditujukan untuk pekerjaan tiket, agen meneruskannya apa adanya ke thread kerja tiket, yang dibaca orang yang bisa membuka thread itu. Lampiran tidak ikut diteruskan: tambahkan file di tiket.",
       "Anda perlu izin untuk mengedit papan tiket. Jika Anda mengirim beberapa pesan, agen mungkin meminta Anda mengulang jawaban dalam satu pesan atau menuliskannya di tiket. Jika pekerjaan sudah berakhir atau agen tidak bisa meneruskan jawaban Anda, tulis jawaban itu di tiket.",
-      "Untuk menghentikan kabar sebuah tiket di percakapan Anda, hapus kartunya di aplikasi web. Pekerjaannya sendiri tetap berjalan.",
+      "Untuk menghentikan kabar tiket di percakapan Anda, hapus kartunya. Pekerjaannya sendiri tetap berjalan.",
       "Jika tiket pindah ke proyek yang tidak bisa Anda buka, judulnya tidak lagi ditampilkan. Hanya akhir pekerjaan yang diposting, sebagai tiket yang pindah ke proyek lain.",
-      "Percakapan proyek punya tab <strong>Tiket</strong> berisi pekerjaan agen di proyek itu. Tab ini ada di aplikasi web; aplikasi ponsel belum memilikinya.",
+      "Percakapan proyek punya tab <strong>Tiket</strong> berisi pekerjaan agen di proyek itu.",
       "Setelah Anda memindahkan pembaruan sebuah proyek, pekerjaan yang sedang berjalan mendapat kartu baru di percakapan baru bersama kabar berikutnya."
     ]
   },
@@ -210,7 +209,7 @@
       "Jika Anda adalah orang yang harus menyetujui tetapi tidak dapat melihat percakapan tersebut, kartunya juga masuk ke percakapan Asisten Pribadi Anda.",
       "Untuk email dari Gmail Anda sendiri, <strong>Setujui, dan jangan tanya lagi</strong> atau <strong>Berhenti bertanya sebelum mengirim email</strong> (<strong>untuk hari ini</strong>, <strong>untuk 30 hari</strong>, atau <strong>sampai saya matikan</strong>) menyimpan sebuah aturan. Anda dapat mencabutnya di <strong>Akun terhubung</strong>. Aturan ini tidak pernah berlaku untuk jadwal atau otomatisasi.",
       "Tidak ada daftar persetujuan yang terpisah. Persetujuan selalu berada di percakapan asalnya.",
-      "Jawab kartu persetujuan atau izin dengan kontrol pada kartu itu sendiri, di iPhone maupun di web. Jika kartu meminta Anda masuk ke penyedia, lakukan dari kartu tersebut.",
+      "Jawab kartu persetujuan atau izin dengan kontrol pada kartu itu sendiri. Jika kartu meminta Anda masuk ke penyedia, lakukan dari kartu tersebut.",
       "Anda tetap bisa membuka halaman atau daftar tugas dari kartu publikasi setelah mengambil keputusan."
     ],
     "figureAlt": "Kartu dari Perancang Agen yang mengusulkan agen penjualan, dengan Terima, Edit, dan Tolak",
@@ -252,7 +251,7 @@
   "sendFiles": {
     "title": "Kirim dan buka file dalam chat",
     "steps": [
-      "Di kotak pesan, pilih <strong>Lampirkan file</strong>, atau seret file ke dalam percakapan. Tulis tindakan yang harus dilakukan agen terhadap file tersebut, lalu kirim pesan. Gunakan <strong>Hapus</strong> di samping file untuk mengeluarkannya sebelum mengirim.",
+      "Di kotak pesan, pilih <strong>Lampirkan file</strong>, atau seret file ke dalam percakapan. Tulis tindakan yang harus dilakukan agen terhadap file tersebut, lalu kirim pesan. Gunakan <strong>Hapus</strong> di samping file untuk mengeluarkannya sebelum mengirim. Di aplikasi ponsel, <strong>Rekam pesan suara</strong> di kotak pesan melampirkan rekaman yang dapat diputar orang lain di percakapan.",
       "Untuk membuka file yang dikirim seseorang, pilih namanya pada pesan. Gunakan <strong>Unduh</strong> untuk menyimpan salinan atau <strong>Simpan ke Dokumen</strong> untuk memilih folder yang dapat Anda tulisi. Tutup pratinjau untuk kembali ke pesan.",
       "Jika Nessie tidak dapat mengonfirmasi pengiriman, pilih <strong>Coba kirim pesan ini lagi</strong> pada percobaan asli. Ini memeriksa pengiriman yang sama dan menjaga lampirannya tetap bersama."
     ]
@@ -324,7 +323,7 @@
     "title": "Panggilan suara dengan agen",
     "intro": "Mulai percakapan suara langsung dengan agen dari header percakapan. Audio mengalir langsung antara perangkat Anda dan Fish Audio, OpenAI atau Google, sementara transkrip teks masuk ke percakapan.",
     "steps": [
-      "Buka percakapan dengan agen yang ingin dihubungi lalu tekan tombol panggilan di header. Di Android, izinkan aplikasi menggunakan mikrofon untuk panggilan.",
+      "Buka percakapan dengan agen yang ingin dihubungi lalu tekan tombol panggilan di header. Di aplikasi ponsel, izinkan akses mikrofon saat diminta.",
       "Tentang → Model → Opsi lainnya → Suara — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Gunakan Kembali ke chat selama panggilan untuk melihat persetujuan, kartu, atau balasan tanpa memutus audio."
     ],
@@ -332,7 +331,8 @@
       "Audio mentah mikrofon dan speaker dikirim langsung ke Fish Audio, OpenAI atau Google dan tidak pernah disimpan atau diteruskan sebagai audio oleh Nessie.",
       "Potongan transkrip dikirim dalam batch bernomor dan mengikuti izin unduhan serta kebijakan retensi percakapan.",
       "Jika koneksi terputus sebelum batch terakhir dikonfirmasi, Nessie menyimpan teks yang sudah diterima dan menandai catatan serta berkasnya sebagai parsial.",
-      "Panggilan berlangsung selama masih ada kredit untuk membayarnya. Jika kredit habis selama panggilan, Anda akan mendengar tiga bunyi bip singkat sekitar satu menit sebelum berakhir, agen akan berpamitan, dan catatan panggilan akan menyebutkan bahwa kredit telah habis."
+      "Panggilan berlangsung selama masih ada kredit untuk membayarnya. Jika kredit habis selama panggilan, Anda akan mendengar tiga bunyi bip singkat sekitar satu menit sebelum berakhir, agen akan berpamitan, dan catatan panggilan akan menyebutkan bahwa kredit telah habis.",
+      "Aplikasi iPhone, iPad, dan Android menelepon dengan suara yang sama seperti di web: Fish Audio, OpenAI, atau Google, sesuai pengaturan agen."
     ]
   }
 }

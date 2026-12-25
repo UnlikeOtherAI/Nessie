@@ -206,7 +206,6 @@ internal fun ReturningHome(copy: PageCopy, send: (String, String) -> Unit) {
                             onClick = {
                                 selected = row.path
                                 ChannelsLaunchCache.queue(menu.scope, row.path)
-                                send("wake-web", "")
                             })
                     }
                 }

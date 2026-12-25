@@ -128,6 +128,7 @@ struct DraftFiles: View {
           if data.rows.contains(where: { $0.id == id }) {
             NessieSection(financeCopy("evidence.source")) {
               NessieValueRow(financeCopy("evidence.chooseTicket"), value: data.task.label)
+              FinanceTicketDoorway(session: session, task: data.task, current: { current() && valid() && live() })
             }
             preview(file, path: entity(path), valid: { valid() && live() })
           }

@@ -7,6 +7,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkMarks, kotlinMarks, swiftMarks } from './generate-marks.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => JSON.parse(readFileSync(join(root, file), 'utf8'));
@@ -82,6 +83,21 @@ function swiftTokens(tokens) {
     const base = design ? `Font.system(.${style}, design: .${design})` : `Font.${style}`;
     lines.push(`    case .${key}: return ${base}.weight(.${weight})`);
   }
+  lines.push('    }', '  }', '',
+    '  /// What a text view of UIKit needs to draw the same role.',
+    '  var system: (style: UIFont.TextStyle, weight: UIFont.Weight) {', '    switch self {');
+  const uiKitNames = { title: 'title1', caption: 'caption1' };
+  for (const [key, value] of styles) {
+    const { style, weight } = value.ios;
+    lines.push(`    case .${key}: return (.${uiKitNames[style] ?? style}, .${weight})`);
+  }
+  lines.push('    }', '  }', '}', '');
+
+  const people = Object.entries(tokens.people);
+  lines.push('/// The colour a person is known by, on every device and in both themes.',
+    'public enum NessiePersonTone: String, CaseIterable, Sendable {',
+    `  case ${people.map(([key]) => key).join(', ')}`, '', '  public var color: Color {', '    switch self {');
+  for (const [key, value] of people) lines.push(`    case .${key}: return ${swiftColor(value)}`);
   lines.push('    }', '  }', '}', '');
 
   const roles = tokens.roles;
@@ -102,6 +118,17 @@ function swiftTokens(tokens) {
   lines.push('      }', '    }', '    set {', '      switch role {');
   for (const role of roles) lines.push(`      case .${role}: ${role} = newValue`);
   lines.push('      }', '    }', '  }', '}', '');
+
+  lines.push('/// The colours of a chart\'s series, in categorical order, and of the slice that stands for the rest.',
+    'enum NessieSeriesColors {');
+  for (const [scheme, series] of Object.entries(tokens.series)) {
+    lines.push(`  static let ${scheme}: [Color] = [`);
+    series.colors.forEach((css, at) => {
+      lines.push(`    ${swiftColor(css)}${at === series.colors.length - 1 ? '' : ','}`);
+    });
+    lines.push('  ]', `  static let ${scheme}Other = ${swiftColor(series.other)}`);
+  }
+  lines.push('}', '');
 
   lines.push('extension NessieTheme {');
   for (const [themeName, theme] of Object.entries(tokens.themes)) {
@@ -160,6 +187,18 @@ function tsTokens(tokens) {
       const font = family ? `, fontFamily: ios ? 'Menlo' : '${family}'` : '';
       return [key, `{ fontSize: ${size}, lineHeight: ${lineHeight}, fontWeight: '${weight}'${font} }`];
     }));
+
+  lines.push("/** The colours of a chart's series, in categorical order, and of the slice that stands for the rest. */",
+    'export const seriesColors = {');
+  for (const [scheme, series] of Object.entries(tokens.series)) {
+    lines.push(`  ${scheme}: {`, '    colors: [');
+    for (const css of series.colors) lines.push(`      '${css}',`);
+    lines.push('    ],', `    other: '${series.other}',`, '  },');
+  }
+  lines.push('} as const', '');
+  object('personTones', 'The colour a person is known by, on every device and in both themes.',
+    Object.entries(tokens.people).map(([key, value]) => [key, `'${value}'`]));
+  lines.push('export type PersonTone = keyof typeof personTones', '');
 
   lines.push('/** Every colour a palette holds. */',
     `export const colorRoles = [${tokens.roles.map((role) => `'${role}'`).join(', ')}] as const`,
@@ -249,6 +288,22 @@ function kotlinTokens(tokens) {
   });
   lines.push('}', '');
 
+  lines.push("/** The colours of a chart's series, in categorical order, and of the slice that stands for the rest. */",
+    'internal object NessieSeriesColors {');
+  for (const [scheme, series] of Object.entries(tokens.series)) {
+    lines.push(`    val ${scheme}: List<Color> = listOf(`);
+    for (const css of series.colors) lines.push(`        ${kotlinColor(css)},`);
+    lines.push('    )', `    val ${scheme}Other: Color = ${kotlinColor(series.other)}`);
+  }
+  lines.push('}', '');
+  lines.push('/** The colour a person is known by, on every device and in both themes. */',
+    'enum class NessiePersonTone(val color: Color) {');
+  const people = Object.entries(tokens.people);
+  people.forEach(([key, value], at) => {
+    lines.push(`    ${pascal(key)}(${kotlinColor(value)})${at === people.length - 1 ? '' : ','}`);
+  });
+  lines.push('}', '');
+
   const roles = tokens.roles;
   lines.push('/** One colour a palette holds. */', 'enum class NessieColorRole {');
   lines.push(`    ${roles.map(pascal).join(',\n    ')}`, '}', '',
@@ -296,6 +351,8 @@ function kotlinIcons(icons) {
 export function generate() {
   const tokens = read('tokens/tokens.json');
   const icons = read('tokens/icons.json');
+  const marks = read('tokens/marks.json');
+  checkMarks(marks);
   for (const [name, icon] of Object.entries(icons)) {
     if (!/^[0-9a-f]{4,5}$/.test(icon.codepoint ?? '')) throw new Error(`icons.${name}: no Material codepoint`);
   }
@@ -315,6 +372,8 @@ export function generate() {
     'android/nessie-ui/src/main/kotlin/works/nessie/ui/Icons.generated.kt': kotlinIcons(icons),
     'src/theme/tokens.generated.ts': tsTokens(tokens),
     'src/theme/icons.generated.ts': tsIcons(icons),
+    'ios/Sources/NessieUI/Foundations/Marks.generated.swift': swiftMarks(marks),
+    'android/nessie-ui/src/main/kotlin/works/nessie/ui/Marks.generated.kt': kotlinMarks(marks),
   };
 }
 

@@ -664,6 +664,26 @@
       "title": "Chi ci sta lavorando",
       "description": "Ogni riga corrisponde a una sessione di programmazione: un agente che scrive o revisiona codice su una macchina. Apri una sessione per leggere cosa ha fatto."
     },
+    "usage": {
+      "title": "Token usati",
+      "description": "Quanto ha letto e scritto ogni modello nelle sessioni di T3 Code di questo ticket. L’input dalla cache di solito costa molto meno.",
+      "none": "Ancora nessun dato. Arrivano da un Nessie Computer aggiornato sulla macchina che esegue T3 Code.",
+      "input": "Input",
+      "cached": "Dalla cache",
+      "output": "Output",
+      "notReported": "Non comunicato",
+      "unknownModel": "Modello sconosciuto",
+      "atLeast": "almeno {{amount}}",
+      "runs": "Esecuzioni: {{amount}}",
+      "failed": "Non riuscite: {{amount}}",
+      "restarts": "Riavvii: {{amount}}",
+      "missing": "Esecuzioni precedenti non conteggiate: {{amount}}. T3 Code non le elencava più quando Nessie le ha richieste per la prima volta.",
+      "line": {
+        "input": "Input: {{amount}}",
+        "cached": "Dalla cache: {{amount}}",
+        "output": "Output: {{amount}}"
+      }
+    },
     "events": {
       "title": "Cosa è successo",
       "none": "Non è ancora successo nulla.",

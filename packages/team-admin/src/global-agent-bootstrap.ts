@@ -67,6 +67,7 @@ const buildGlobalAgentData = (
     // On the organisation's models at the blueprint's tier: never a named pair.
     model: null,
     modelTier: blueprint.modelTier,
+    ...(blueprint.thinking ? { thinking: blueprint.thinking } : {}),
     name: blueprint.name,
     organizationId,
     provider: null,

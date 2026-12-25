@@ -234,7 +234,7 @@ test('R4: client draft preview uses persisted catalogModels and matches worker e
   const clientPreview = compileDevModelPreferencesPrompt(draftRows, clientCatalog)
   const workerPrompt = compileDevModelPreferencesPrompt(draftRows, bySlug)
   assert.equal(clientPreview.prompt, workerPrompt.prompt)
-  assert.equal(clientPreview.rows[1]!.effortCell, 'xhigh')
+  assert.equal(clientPreview.rows[1]!.effortCell, 'medium, up to xhigh for harder work')
 })
 
 test('R12: rebaseDevModelRows keeps concurrent server edits while re-applying local edits, additions & deletes', () => {

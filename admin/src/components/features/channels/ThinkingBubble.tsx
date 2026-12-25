@@ -9,6 +9,7 @@ import { AgentAvatar } from '../../shared/AgentAvatar'
 import { RunPauseButton, RunStopButton } from '../../shared/RunStopButton'
 import { useNavigationLayout } from '../../../navigation/mobile-shell'
 import { InFlightCard } from './InFlightCard'
+import { useRunProgress } from './run-progress'
 import { thinkingLineLabel } from './thinking-line-label'
 
 // The ticker is lossy: only this many trailing lines stay in the DOM, and the
@@ -76,7 +77,8 @@ export const ThinkingBubble = ({
   const layout = useNavigationLayout()
   const compact = variant === 'compact'
   const oneLine = layout === 'split' || compact
-  const lines = toThinkingLines(entry.thinking, TICKER_MAX_LINES)
+  const progress = useRunProgress()
+  const lines = progress ? [] : toThinkingLines(entry.thinking, TICKER_MAX_LINES)
   const open = (event: KeyboardEvent<HTMLDivElement> | MouseEvent<HTMLDivElement>) => {
     // The feed's rows toggle their hover actions on click; the bubble is its
     // own affordance and must not trigger them.
@@ -92,7 +94,7 @@ export const ThinkingBubble = ({
       ].join(' ')}
     >
       {lines.length === 0 ? (
-        <div className="italic opacity-80">{t('thinking.loading')}</div>
+        <div className={progress ? 'truncate' : 'italic opacity-80'}>{progress ?? t('thinking.loading')}</div>
       ) : (
         lines.map((line) => (
           <div className={oneLine ? 'truncate' : 'whitespace-pre-wrap break-words'} key={line.key}>
@@ -130,7 +132,7 @@ export const ThinkingBubble = ({
       >
         <div className={oneLine ? 'flex flex-shrink-0 items-center gap-2' : 'flex items-center gap-2'}>
           <AgentAvatar agent={agent} size="xs" token={token} />
-          <span className="text-xs font-semibold text-[var(--tx2)]">{agentName}</span>
+          {progress ? null : <span className="text-xs font-semibold text-[var(--tx2)]">{agentName}</span>}
           <span className="thinking-dots" aria-hidden="true">
             <span />
             <span />

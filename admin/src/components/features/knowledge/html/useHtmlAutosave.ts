@@ -175,7 +175,11 @@ export const useHtmlAutosave = ({ canEdit, onConflict, onSave, onSaved, version 
   const resolveConflict = () => {
     if (canResolveConflict && reviewedRevision) save({ reviewedRevision })
   }
-  const endPageEdit = useCallback(() => { lastPageText.current = null }, [])
+  /** The page is no longer edited in place. What was changed on it is one step to undo, so that sitting closes. */
+  const endPageEdit = useCallback(() => {
+    lastPageText.current = null
+    save({ seal: true })
+  }, [save])
 
   // Leaving the file closes the sitting, so the next one starts a version of its own.
   useSealOnLeave(() => Boolean(open.current), () => {

@@ -95,6 +95,23 @@ export function usedRange(model: SpreadsheetEngineModel, sheet: number): Spreads
   return content ? range : null
 }
 
+/** Every cell of the workbook that holds a formula, sheet by sheet. */
+export function forEachFormula(
+  model: SpreadsheetEngineModel,
+  visit: (sheet: number, row: number, column: number, formula: string) => void,
+): void {
+  model.sheets().forEach((_, sheet) => {
+    const used = usedRange(model, sheet)
+    if (!used) return
+    for (let row = used.r0; row <= used.r1; row++) {
+      for (let column = used.c0; column <= used.c1; column++) {
+        const content = model.cellContent(sheet, row, column)
+        if (content?.startsWith('=')) visit(sheet, row, column, content)
+      }
+    }
+  })
+}
+
 export interface SpreadsheetSheetDescription extends SpreadsheetSheetInfo {
   usedRange: SpreadsheetSelection | null
   usedRangeA1: string | null

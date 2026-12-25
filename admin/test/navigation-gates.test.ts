@@ -102,9 +102,7 @@ test('no new navigation-motion keyframes or transitions on a stack layer', () =>
 // directly or through one of the primitives already built on it. A bespoke
 // `role="dialog"` is exactly the fifty-overlays-disagreeing defect the hook
 // replaced.
-const BESPOKE_DIALOG_ALLOWLIST = [
-  'admin/src/layouts/admin-shell/NativeSearchOverlay.tsx',
-]
+const BESPOKE_DIALOG_ALLOWLIST: string[] = []
 
 const SANCTIONED_OVERLAY_USAGE = /<Dialog|<ConfirmDialog|<Sheet|<Popover|useOverlay\(/
 

@@ -22,16 +22,25 @@ private fun JSONObject.financeRows(key: String): List<JSONObject> {
     return values.rows().also { require(it.size == values.length()) }
 }
 
-internal suspend fun readRecordFinanceSchedule(
-    session: PageSession, reference: Map<String, String>?, ledgerId: String,
-    point: JSONObject, invoices: Map<String, JSONObject>, amounts: Map<String, RecordFinanceAmounts>, expires: Long,
-): List<RecordFinanceSchedule> {
+internal suspend fun fetchRecordFinanceSchedule(
+    session: PageSession, reference: Map<String, String>?, point: JSONObject, expires: Long,
+): JSONObject {
     require(session.active() && SystemClock.elapsedRealtime() < expires)
     val client = reference?.let { JSONObject(it) }
     val read = session.post("/api/v1/finance/native/schedule/query", clientsBody(
         "snapshot" to JSONObject(financeSnapshot(point).toMap()),
         "filter" to (client?.let { clientsBody("basis" to "reviewed_association", "client" to it) } ?: JSONObject.NULL)))
     require(session.active() && SystemClock.elapsedRealtime() < expires)
+    return read
+}
+
+internal suspend fun readRecordFinanceSchedule(
+    session: PageSession, reference: Map<String, String>?, ledgerId: String,
+    point: JSONObject, invoices: Map<String, JSONObject>, amounts: Map<String, RecordFinanceAmounts>, expires: Long,
+    prefetched: JSONObject? = null,
+): List<RecordFinanceSchedule> {
+    val client = reference?.let { JSONObject(it) }
+    val read = prefetched ?: fetchRecordFinanceSchedule(session, reference, point, expires)
     val coverage = read.obj("coverage")
     val output = read.obj("output")
     val reconciliation = output.obj("reconciliation")

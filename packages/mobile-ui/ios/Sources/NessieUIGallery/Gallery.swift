@@ -39,6 +39,9 @@ public enum NessieGallery {
     NessieGalleryPage("marks", "Marks", "Pills, badges, chips, avatars") { MarksPage() },
     NessieGalleryPage("inputs", "Inputs", "Fields, selects, tabs, steppers, dates") { InputsPage() },
     NessieGalleryPage("lists", "Lists", "Sections and every kind of row") { ListsPage() },
+    NessieGalleryPage("charts", "Charts and canvases", "Charts, calendars, spreadsheets, diagrams") {
+      ChartsPage()
+    },
     NessieGalleryPage("containers", "Containers", "Cards, notices, stats, steps, timelines") {
       ContainersPage()
     },

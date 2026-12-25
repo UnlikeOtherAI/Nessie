@@ -6,7 +6,8 @@
       "items": [
         "Buka <strong>Dokumen</strong> di bilah kiri, masuk ke sebuah folder, dan buka spreadsheet. Spreadsheet memiliki ikon kisi.",
         "Di sebuah proyek, buka <strong>Dokumen</strong> di menu proyek.",
-        "Bilah di bagian bawah spreadsheet yang terbuka memuat tindakannya: urutkan, filter, cari, <strong>Simpan versi</strong>, <strong>Riwayat</strong>, <strong>Ekspor</strong>, dan <strong>Layar penuh</strong>."
+        "Bilah di bagian bawah spreadsheet yang terbuka memuat tindakannya: urutkan, filter, cari, <strong>Simpan versi</strong>, <strong>Riwayat</strong>, <strong>Ekspor</strong>, dan <strong>Layar penuh</strong>.",
+        "Di aplikasi iPhone, iPad, dan Android, bilah di bawah kisi memuat <strong>Urungkan</strong>, <strong>Ulangi</strong>, <strong>Format</strong>, <strong>Sel, baris, dan kolom</strong>, <strong>Filter</strong>, <strong>Temukan</strong>, dan <strong>Lembar</strong>. <strong>Urutkan…</strong>, <strong>Ekspor spreadsheet</strong>, <strong>Simpan versi</strong>, serta <strong>Detail dan riwayat</strong> ada di menu kanan atas."
       ]
     },
     "create": {
@@ -36,14 +37,16 @@
         "<strong>Urutkan.</strong> Pilih rentang dan tekan <strong>Urutkan…</strong>. Urutkan menurut satu atau lebih kolom, dan centang <strong>Data memiliki baris judul</strong> untuk menjaga judul tetap di atas.",
         "<strong>Filter.</strong> <strong>Filter</strong> menambahkan filter ke setiap kolom. Filter menurut nilai yang Anda centang, atau menurut kondisi seperti <strong>Lebih besar dari</strong> atau <strong>Teks berisi</strong>. Deretan di atas kisi mencantumkan filter yang sedang dipakai; <strong>Hapus semua</strong> menghapusnya.",
         "<strong>Temukan &amp; ganti.</strong> Cari di lembar ini, di semua lembar, atau dalam rentang, dengan opsi untuk mencocokkan huruf besar-kecil, mencocokkan seluruh sel, mencari di dalam rumus, atau menggunakan ekspresi reguler.",
-        "<strong>Layar penuh.</strong> Memenuhi jendela dengan kisi."
+        "<strong>Layar penuh.</strong> Memenuhi jendela dengan kisi.",
+        "<strong>Di ponsel atau tablet.</strong> Di aplikasi, ketuk sel untuk memilihnya dan ketuk lagi untuk mengeditnya. Seret gagang bulat untuk memilih rentang, atau ketuk judul untuk memilih seluruh baris atau kolom. Saat Anda menulis rumus, mengetuk sel akan memasukkan alamatnya. Untuk mengubah lebar kolom, pilih kolomnya lalu seret gagang pada judulnya."
       ]
     },
     "together": {
       "title": "Bekerja bersama di dalamnya",
       "text": [
         "Setiap orang yang membuka spreadsheet melihat perubahan satu sama lain saat terjadi, dan melihat siapa yang ada di dalamnya di bagian atas. Jika koneksi terputus, Anda dapat terus mengetik. Nessie mengirim editan yang mengantre saat Anda kembali online.",
-        "Jika seseorang memindahkan atau menghapus baris saat editan menunggu, Nessie mencoba menerapkannya di tempat yang benar. Jika melaporkan editan tidak dapat diterapkan lagi, periksa baris yang terdampak sebelum memasukkannya kembali."
+        "Jika seseorang memindahkan atau menghapus baris saat editan menunggu, Nessie mencoba menerapkannya di tempat yang benar. Jika melaporkan editan tidak dapat diterapkan lagi, periksa baris yang terdampak sebelum memasukkannya kembali.",
+        "Di aplikasi, biarkan Nessie tetap terbuka sampai editan yang mengantre terkirim: menutupnya saat luring akan menghilangkannya. Menambah, menghapus, atau memindahkan baris, kolom, dan lembar, mengganti nama atau menggandakan lembar, mengurutkan, memfilter, mencari, dan menyalin sel memerlukan koneksi."
       ]
     },
     "versions": {
@@ -66,7 +69,7 @@
       ],
       "after": [
         "Dalam workbook Excel, baris yang disembunyikan oleh filter tetap tersembunyi. Workbook tidak mempertahankan aturan filter.",
-        "Di aplikasi ponsel yang terinstal, ikuti <downloads>langkah penyimpanan yang sama seperti unduhan Dokumen lainnya</downloads>."
+        "Di aplikasi iPhone, iPad, dan Android, <strong>Ekspor spreadsheet</strong> ada di menu kanan atas pada spreadsheet yang terbuka."
       ]
     },
     "agents": {
@@ -78,6 +81,7 @@
     "good": {
       "title": "Perlu diketahui",
       "items": [
+        "Di aplikasi, <strong>Urungkan</strong> membatalkan perubahan Anda sendiri yang dibuat di aplikasi. Perubahan yang Anda buat di peramban dibatalkan di sana atau lewat <strong>Riwayat</strong>.",
         "Sel yang digabung dari berkas yang diimpor tetap disimpan dalam berkas tetapi tidak ditampilkan sebagai digabung. Validasi data, komentar sel, bagan, gambar, dan tabel pivot belum didukung.",
         "Sebuah spreadsheet mengikuti akses folder tempat ia berada, seperti dokumen lainnya. Lihat <documents>Siapa yang dapat melihat apa</documents>.",
         "Perubahan pada spreadsheet tidak membangunkan agen yang memantau folder untuk perubahan."

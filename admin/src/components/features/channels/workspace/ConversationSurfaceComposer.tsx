@@ -1,5 +1,5 @@
 import { WaitingOnYou } from '../WaitingOnYou'
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useViewport } from '../../../../hooks/useViewport'
 import { useResearchComposerButton } from '../../deep-water/useResearchComposerButton'
@@ -41,7 +41,7 @@ export const ConversationSurfaceComposer = ({
   } = surface
   const home = surface.sessionHome ?? null
   const researchButton = useResearchComposerButton(composer.message)
-  const plain = useComposerPolicy().plain
+  const { onSent, plain } = useComposerPolicy()
   // Research, computers and browsers are sections a guest does not have.
   const conversationTools = !packageEditor && !home && !plain && me.context.standing !== 'guest'
 
@@ -58,6 +58,16 @@ export const ConversationSurfaceComposer = ({
       || held.matches('input, textarea, select') || held.closest('[aria-modal="true"]'))) return
     mentionRef.current?.focus()
   }, [coarsePointer, homeChannelId, mentionRef])
+
+  // What the owning surface attached to the message stays with the box until the message is out.
+  const { isSendPending, sendError } = composer
+  const sending = useRef(false)
+  useEffect(() => {
+    if (isSendPending) sending.current = true
+    if (isSendPending || !sending.current || composer.hasUnresolvedAttempt) return
+    sending.current = false
+    if (!sendError) onSent?.()
+  }, [composer.hasUnresolvedAttempt, isSendPending, onSent, sendError])
 
   // A conversation's feed follows what was just sent; the home has no feed.
   const sent = () => {

@@ -6,7 +6,13 @@ import org.json.JSONObject
 import works.nessie.ui.*
 
 @Composable
-internal fun ConversationMedia(session: PageSession, route: ConversationRoute, search: Boolean) {
+internal fun ConversationMedia(
+    session: PageSession,
+    route: ConversationRoute,
+    search: Boolean,
+    /** The one agent this conversation is with, when there is one. */
+    agent: JSONObject? = null,
+) {
     val copy = session.copy
     val actions = rememberActions()
     var input by remember(route, search) { mutableStateOf("") }
@@ -22,13 +28,14 @@ internal fun ConversationMedia(session: PageSession, route: ConversationRoute, s
         }
     }
     if (search) NessieSearchField(input, { input = it }, placeholder = copy("Search messages"))
+    else if (agent != null) ConversationAgentDocumentsLink(session, agent)
     if (search && query.isEmpty()) return
     ConversationReadStatus(session, result, actions)
     actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
     val rows = (result.value?.rows("data").orEmpty() + extra).distinctBy { it.id }
     rows.forEach { row ->
         if (search) NessieListRow(row.text("authorName"), subtitle = row.text("snippet"),
-            accessory = NessieRowAccessory.Chevron, onClick = {
+            meta = session.copy.date(row.text("createdAt")), accessory = NessieRowAccessory.Chevron, onClick = {
                 actions.submit(row.id, copy("Could not load this message.")) {
                     val target = route.copy(thread = row.text("threadId"))
                     val message = session.get("${target.threadApi}/messages/${segment(row.id)}").obj("message")
@@ -67,6 +74,10 @@ internal fun ConversationFile(session: PageSession, file: JSONObject) {
     val save = rememberMailFileSaver(session, actions)
     PageAttachment(session, actions, name, "/api/attachments/$id", file.attachmentContentType(), save,
         sizeBytes = file.optLong("sizeBytes", -1))
+    // The web offers it on a file of a message that is not already a document's.
+    if (file.text("messageId").isNotEmpty() && file.text("knowledgePageId").isEmpty()) {
+        ConversationFileSave(session, file.id)
+    }
     if (actions.busy != null) NessieSpinner(label = copy("Loading…"))
     actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
 }
@@ -86,6 +97,8 @@ internal fun ConversationThreads(
     home: Boolean,
     revision: Int,
     canWrite: Boolean = channel.optBoolean("viewerCanPost", true),
+    /** Whether this person's sections include the agents' administration, where exchanges are read. */
+    readsExchanges: Boolean = false,
 ) {
     val actions = rememberActions()
     val copy = session.copy
@@ -115,6 +128,7 @@ internal fun ConversationThreads(
         }) {
             val thread = conversationCreateThread(session, route.channel, target, starter)
             pending = null
+            if (starter == null) ConversationArrival.expect(thread)
             session.open(route.copy(thread = thread).threadPath)
         }
     }
@@ -136,10 +150,24 @@ internal fun ConversationThreads(
     }
     val ongoing = if (home) ConversationSummaryList(session, route, selected, revision, "conversation.ongoing",
         listOf("bound" to "only"), display = 5, search = query, allowMarkRead = true) else ConversationResults.Empty
+    val exchanges = if (readsExchanges && query == input.trim()) {
+        rememberConversationExchanges(session, selected, query)
+    } else null
     val chats = ConversationSummaryList(session, route, selected, revision, "conversation.chats",
-        if (home) listOf("bound" to "exclude") else emptyList(), search = query, allowMarkRead = home,
-        emptyKey = if (home) null else "No conversations yet")
-    if (!home || query != input.trim()) return
+        if (home) listOf("bound" to "exclude") else emptyList(), search = query, allowMarkRead = true,
+        exchanges = exchanges)
+    if (!home) {
+        // Beside a room, workspace threads stand in folds of their own.
+        val folds = listOf("ticket", "document", "event").map { work ->
+            key(work) {
+                ConversationSummaryList(session, route, selected, revision, "conversation.fold.$work",
+                    listOf("work" to work), fold = true, allowMarkRead = true)
+            }
+        }
+        if ((folds + chats).all { it == ConversationResults.Empty }) NessieEmptyState(copy("No conversations yet"))
+        return
+    }
+    if (query != input.trim()) return
     if (ongoing == ConversationResults.Empty && chats == ConversationResults.Empty) {
         when {
             query.isNotEmpty() -> NessieEmptyState(copy("No conversations match your search"))
@@ -149,6 +177,11 @@ internal fun ConversationThreads(
             }
         }
     } else if (query.isEmpty() && (ongoing == ConversationResults.Items || chats == ConversationResults.Items)) {
+        // The questions stay on the agent's own page after the first conversation.
+        if (canWrite) ConversationIdeas(session, route, bound.first { it.id == selected }, actions.busy == null,
+            intro = false) { question ->
+            start(pending?.takeIf { it.question == question } ?: ConversationStarter(question))
+        }
         var latest by remember(route.channel, selected, channel.optBoolean("startWithLatestConversation")) {
             mutableStateOf(channel.optBoolean("startWithLatestConversation"))
         }
@@ -168,7 +201,8 @@ internal fun conversationIdeas(questions: List<String>, fallback: String): List<
 
 @Composable
 private fun ConversationIdeas(
-    session: PageSession, route: ConversationRoute, agent: JSONObject, enabled: Boolean, onAsk: (String) -> Unit,
+    session: PageSession, route: ConversationRoute, agent: JSONObject, enabled: Boolean, intro: Boolean = true,
+    onAsk: (String) -> Unit,
 ) {
     val copy = session.copy
     val path = conversationQuery("/api/v1/agents/${segment(agent.id)}/conversation-suggestions", "channelId" to route.channel)
@@ -179,8 +213,11 @@ private fun ConversationIdeas(
         }
     }
     if (ideas.accessLost) return
-    val name = if (agent.text("agentKind") == "personal_assistant") copy("Personal Assistant") else agent.conversationLabel()
-    NessieEmptyState(copy("Talk with %@", name), message = copy("Start a new conversation for each subject."))
+    // The assistant is called what its team calls it, which the roster already says.
+    val name = agent.conversationLabel().ifEmpty { copy("Personal Assistant") }
+    if (intro) {
+        NessieEmptyState(copy("Talk with %@", name), message = copy("Start a new conversation for each subject."))
+    }
     NessieSection(title = copy("Try asking")) {
         // A tap immediately sends this text. Do not replace a tappable generic
         // question under the user's finger while the actual suggestions load.
@@ -196,4 +233,16 @@ private fun ConversationIdeas(
             }
         }
     }
+}
+
+/** The way to the agent's documents, drawn only for a reader who may open them. */
+@Composable
+private fun ConversationAgentDocumentsLink(session: PageSession, agent: JSONObject) {
+    if (agent.id.isEmpty() || agent.optBoolean("systemManaged")) return
+    val path = "/api/v1/agents/${segment(agent.id)}/docs"
+    val documents = readPage(path, 0) { session.get(path) }.value ?: return
+    if (!documents.obj("space").optBoolean("canRead")) return
+    NessieLink(session.copy("files.agentDocuments", agent.conversationLabel()), onClick = {
+        session.open("/admin/agents/${segment(agent.id)}?tab=documents")
+    })
 }

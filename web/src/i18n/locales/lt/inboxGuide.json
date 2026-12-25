@@ -100,7 +100,7 @@
   "files": {
     "title": "Failai ir nuotoliniai paveikslėliai",
     "items": [
-      "Atverkite priedą peržiūrai. iPhone ir iPad jis atsiveria Quick Look, Android — sistemos peržiūros programoje.",
+      "Atverkite priedą peržiūrai. Telefono programėlėse garsas ir vaizdo įrašai leidžiami „Nessie“ viduje. Kiti failai „iPhone“ ir „iPad“ įrenginiuose atsiveria „Quick Look“; „Android“ įrenginiuose failas, kurio „Nessie“ negali parodyti, atsiveria kitoje programėlėje.",
       "Atsisiųskite failą arba pasirinkite <strong>Įrašyti į Dokumentus</strong>, kad kopija atsidurtų aplanke skiltyje <documents>Dokumentai</documents>.",
       "Nuotoliniai paveikslėliai kitų žmonių laiškuose blokuojami, kad siuntėjas nežinotų, jog atvėrėte laišką; jei pasitikite, pasirinkite <strong>Įkelti paveikslėlius</strong>. Jūsų pačių išsiųsti laiškai visada rodo savo paveikslėlius."
     ]
@@ -141,7 +141,7 @@
     "title": "Telefone ir kompiuteryje",
     "items": [
       "iPhone ir iPad: savieji pašto ekranai su braukimo veiksmais ir Quick Look. iPad rodo meniu, sąrašą ir žinutę greta.",
-      "Android: savieji ekranai su braukimu ir anuliavimu, plačiuose ekranuose sąrašas ir žinutė greta bei sistemos failų peržiūra ir įrašymas.",
+      "Android: savieji ekranai su braukimu ir anuliavimu, plačiuose ekranuose sąrašas ir žinutė greta bei sistemos ekranas failams įrašyti.",
       "Kompiuterio programa: meniu <strong>Mail</strong> su sparčiaisiais klavišais naujam laiškui, atsakymui, atsakymui visiems, archyvavimui ir visų dėžučių sinchronizavimui."
     ]
   },

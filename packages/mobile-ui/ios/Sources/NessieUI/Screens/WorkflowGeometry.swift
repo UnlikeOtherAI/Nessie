@@ -96,17 +96,22 @@ struct WorkflowViewport {
     CGPoint(x: (point.x - offset.x) / zoom, y: (point.y - offset.y) / zoom)
   }
 
-  func scaled(_ value: CGFloat, around pivot: CGPoint) -> Self {
-    let factor = min(2, max(0.2, value))
+  func scaled(_ value: CGFloat, around pivot: CGPoint, floor: CGFloat = 0.2, ceiling: CGFloat = 2) -> Self {
+    let factor = min(ceiling, max(floor, value))
     let focus = world(pivot)
     return Self(zoom: factor, offset: CGPoint(x: pivot.x - focus.x * factor, y: pivot.y - focus.y * factor))
   }
 
   static func fit(_ nodes: [NessieWorkflowNode], size: CGSize) -> Self {
     let rect = nodes.reduce(CGRect.null) { $0.union($1.bounds) }
+    return fit(rect, size: size, padding: NessieSize.workflowPadding)
+  }
+
+  /// The whole of `rect` in view and centred, never larger than life.
+  static func fit(_ rect: CGRect, size: CGSize, padding: CGFloat, floor: CGFloat = 0.2) -> Self {
     guard !rect.isNull, size.width > 0, size.height > 0 else { return Self() }
-    let margin = 2 * NessieSize.workflowPadding
-    let factor = max(0.2, min(1, (size.width - margin) / rect.width, (size.height - margin) / rect.height))
+    let width = (size.width - 2 * padding) / max(1, rect.width)
+    let factor = max(floor, min(1, width, (size.height - 2 * padding) / max(1, rect.height)))
     return Self(zoom: factor, offset: CGPoint(
       x: size.width / 2 - rect.midX * factor, y: size.height / 2 - rect.midY * factor
     ))

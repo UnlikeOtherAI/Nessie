@@ -5,8 +5,6 @@ import Foundation
 /// request ID is persisted. Reads never submit or replay a write.
 private actor FinanceRequestKeys {
   static let shared = FinanceRequestKeys()
-  private let root = URL.applicationSupportDirectory.appending(path: "NessieFinanceOperations",
-                                                               directoryHint: .isDirectory)
 
   // A lookup removes only the reminder. It never invalidates the request ID used on retries.
   func outstanding(_ scope: String) -> [String] {
@@ -27,20 +25,16 @@ private actor FinanceRequestKeys {
     let fresh: Bool
   }
 
-  func reserve(_ input: Data) throws -> Reservation {
+  func reserve(_ input: Data, user: String) throws -> Reservation {
     let hash = SHA256.hash(data: input).map { String(format: "%02x", $0) }.joined()
-    let file = root.appending(path: hash)
+    let file = PersonStore.item(hash, on: .financeOperations, user: user)
     let manager = FileManager.default
     if manager.fileExists(atPath: file.path) {
       let key = try String(contentsOf: file, encoding: .utf8)
       guard UUID(uuidString: key) != nil else { throw CocoaError(.fileReadCorruptFile) }
       return Reservation(file: file, key: key, fresh: false)
     }
-    try manager.createDirectory(at: root, withIntermediateDirectories: true)
-    var directory = root
-    var flags = URLResourceValues()
-    flags.isExcludedFromBackup = true
-    try directory.setResourceValues(flags)
+    try PersonStore.open(file.deletingLastPathComponent(), user: user)
     let key = UUID().uuidString.lowercased()
     try Data(key.utf8).write(to: file, options: [.atomic, .completeFileProtection])
     return Reservation(file: file, key: key, fresh: true)
@@ -55,7 +49,8 @@ extension FinanceSession {
   private var cashScope: String {
     let fields = [api.endpoint.absoluteString, api.organizationID, api.teamID, api.userID]
     let data = Data(fields.joined(separator: "\u{0}").utf8)
-    return "finance.pending." + SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    let team = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    return PersonStore.key("finance.unconfirmed." + team, user: api.userID, earlier: "finance.pending." + team)
   }
 
   func resolveCash(_ key: String) async {
@@ -72,7 +67,7 @@ extension FinanceSession {
   ) async throws -> ChatValue {
     let scope: [Any] = [api.endpoint.absoluteString, api.organizationID, api.teamID, api.userID, path, command]
     let input = try JSONSerialization.data(withJSONObject: scope, options: [.sortedKeys])
-    let reservation = try await FinanceRequestKeys.shared.reserve(input)
+    let reservation = try await FinanceRequestKeys.shared.reserve(input, user: api.userID)
     let key = reservation.key
     let recoverable = path == "cash" || path.hasPrefix("cash/") || path.hasPrefix("payables")
     let reminder = cashScope

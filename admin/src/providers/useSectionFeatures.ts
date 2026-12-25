@@ -47,7 +47,7 @@ export const useSectionFeatures = () => {
         home: FAMILY_HOME_PATH,
         // A work address a family meets opens its own screen; anything else lands on Home.
         landingFor: (address: { pathname: string; search?: string }) => familyAddressOf(address) ?? FAMILY_HOME_PATH,
-        items: familyNavItems(current, (id) => t(`sections.${id}`)) as NavigationItem[],
+        items: orderedNavigation(familyNavItems(current, (id) => t(`sections.${id}`)) as NavigationItem[], order),
       }
     }
     const enabled = (section: string | null | undefined) => {

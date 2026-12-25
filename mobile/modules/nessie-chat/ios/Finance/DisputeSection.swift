@@ -72,6 +72,7 @@ private struct DisputeForm: View {
   let current: () -> Bool
   let close: (Bool, Bool) -> Void
   @State var input: DisputeInput
+  @State private var start: DisputeInput?
   @State private var pending = ChatValue.null
   @State private var failure = ""
   @State private var busy = false
@@ -95,7 +96,7 @@ private struct DisputeForm: View {
       NessieNotice(financeDate(minDay) + " – " + financeDate(history.today))
       if input.date < minDay || input.date > history.today { NessieNotice(disputeCopy("invalidDate")) }
       NessieFormField(disputeCopy("reason"), isRequired: true) {
-        NessieTextField(disputeCopy("reason"), text: $input.reason)
+        NessieTextArea(disputeCopy("reason"), text: $input.reason)
       }
       NessieFormField(disputeCopy("reference"), isRequired: true) {
         NessieTextField(disputeCopy("reference"), text: $input.reference)
@@ -111,6 +112,8 @@ private struct DisputeForm: View {
     NessieButton(pending == .null ? draftCopy("cancel") : disputeCopy("checkHistory")) {
       close(pending != .null, false)
     }.disabled(busy)
+      .financeUnsaved(pending == .null && start.map { $0 != input } ?? false)
+      .onAppear { if start == nil { start = input } }
   }
 
   private func submit(_ command: ChatValue) {

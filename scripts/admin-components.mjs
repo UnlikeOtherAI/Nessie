@@ -60,6 +60,7 @@ const EXACT_TEST_OWNER = {
   'menu-presence': 'shell-nav',
   'nessie-help-navigation': 'shell-nav',
   'page-arrival': 'shell-nav',
+  'page-help': 'shell-nav',
   'people-agents-tree': 'shell-nav',
   'personal-settings-navigation': 'shell-nav',
   'prewarm': 'shell-nav',
@@ -126,7 +127,6 @@ const EXACT_TEST_OWNER = {
   'budget-presentation': 'finance-clients',
   'customer-import-mapping': 'finance-clients',
   'native-clients-routes': 'finance-clients',
-  'native-comms-screen': 'finance-clients',
   'native-finance-doorway': 'finance-clients',
 
   // knowledge-projects
@@ -139,6 +139,7 @@ const EXACT_TEST_OWNER = {
   'html-merge': 'knowledge-projects',
   'html-session': 'knowledge-projects',
   'indexing-copy': 'knowledge-projects',
+  'live-draft-store': 'knowledge-projects',
   'managed-board-moves': 'knowledge-projects',
   'page-creation-recovery-state': 'knowledge-projects',
   'recover-page-creation': 'knowledge-projects',
@@ -278,6 +279,7 @@ export const ADMIN_COMPONENTS = [
       'admin/src/facades/native-app-icon.ts',
       'admin/src/facades/navigation-directory/',
       'admin/src/facades/nessie-help/',
+      'admin/src/facades/page-help/',
       'admin/src/facades/realtime/',
       'admin/src/lib/admin-release-notes.ts',
       'admin/src/lib/build-freshness.ts',
@@ -548,7 +550,6 @@ export const ADMIN_COMPONENTS = [
       'admin/src/lib/collaboration-presence/',
       'admin/src/lib/document-*.ts',
       'admin/src/lib/highlight-passage.ts',
-      'admin/src/lib/knowledge-body.ts',
       'admin/src/lib/markdown-editor.ts',
       'admin/src/lib/project-icon*.ts',
       'admin/src/lib/research-report.ts',
@@ -802,8 +803,6 @@ export const ADMIN_COMPONENT_IDS = ADMIN_COMPONENTS.map(component => component.i
 const COMPONENT_BY_ID = new Map(ADMIN_COMPONENTS.map(component => [component.id, component]))
 
 export const GLOBAL_ADMIN_TRIGGER_PATHS = [
-  // Native admin pages span account, agent, finance and team settings.
-  'admin/src/pages/admin/native-admin/',
   'package.json',
   'pnpm-lock.yaml',
   'pnpm-workspace.yaml',

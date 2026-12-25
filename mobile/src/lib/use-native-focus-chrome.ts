@@ -13,7 +13,7 @@ import type { NativeShellPresentation } from '../components/native-shell-present
 
 /**
  * Run all native surface colours (header, tab bar, list, chat palette, and
- * backdrop) on the page's own 300ms ease curve so colour changes stay
+ * backdrop) on one 300ms ease curve so colour changes stay
  * synchronized across every native surface.
  *
  * When `animate` is false (e.g. while the cold-start splash still covers the

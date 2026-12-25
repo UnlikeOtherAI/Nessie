@@ -67,14 +67,20 @@ final class ChatRedirects: NSObject, URLSessionTaskDelegate, @unchecked Sendable
       completionHandler(request)
       return
     }
-    // Attachment downloads can redirect to short-lived signed HTTPS storage.
-    guard task.originalRequest?.httpMethod == "GET", old.path.hasPrefix("/api/attachments/"),
-      url.scheme == "https"
-    else {
+    // Stored files can redirect to short-lived signed HTTPS storage. The new request carries no session.
+    guard task.originalRequest?.httpMethod == "GET", Self.isStoredFile(old.path), url.scheme == "https" else {
       completionHandler(nil)
       return
     }
     completionHandler(URLRequest(url: url))
+  }
+
+  /// Attachments, a document version, a note's file and a file in a child's chat that a parent opens.
+  private static func isStoredFile(_ path: String) -> Bool {
+    let knowledge = path.hasPrefix("/api/v1/knowledge/pages/") || path.hasPrefix("/api/v1/knowledge/attachments/")
+    let supervised = "^/api/v1/identity/people/[^/]+/supervision/conversations/[^/]+/attachments/[^/]+$"
+    return path.hasPrefix("/api/attachments/") || knowledge && path.hasSuffix("/download")
+      || path.range(of: supervised, options: .regularExpression) != nil
   }
 }
 
@@ -92,70 +98,25 @@ struct ChatFailure: LocalizedError {
   }
 }
 
-/// Only screen data crosses the bridge. The mounted route owns its commands.
-struct AdminSnapshot: Decodable {
-  enum SessionView: String, Decodable { case catalog, detail }
-
-  struct Screen: Decodable {
-    let title: String
-    let items: [Item]
-    let sheet: Sheet?
-    let sessionView: SessionView?
+/// A small square picture painted natively: flat colours, and images fitted whole into the middle of their box.
+struct AdminDrawing: Decodable, Equatable {
+  struct Layer: Decodable, Equatable {
+    let x, y, width, height: Double
+    let fill, image: String?
   }
 
-  struct Sheet: Decodable {
-    let title: String
-    let items: [Item]
-    let close: Int
-  }
+  let size: Double
+  let layers: [Layer]
+}
 
-  struct Choice: Decodable, Identifiable {
-    let id, label: String
-    let run: Int
-    let danger: Bool?
-  }
+/// One line of a changed text. `DiffLine` in admin/src/components/shared/line-diff.ts.
+struct AdminDiffLine: Decodable, Equatable {
+  enum Kind: String, Decodable { case same, removed, added }
+  let kind: Kind
+  let text: String
+}
 
-  struct Diagram: Decodable {
-    struct Node: Decodable {
-      let id, title, detail, icon, tone: String
-      let x, y: Double
-      let input, output, selected: Bool
-      let ports: [String]
-    }
-    struct Link: Decodable {
-      let id, source, target, label: String
-      let port: Int
-      let selected: Bool
-    }
-    let nodes: [Node]
-    let links: [Link]
-  }
-
-  enum Kind: String, Decodable {
-    case row, button, templateUpload, notice, empty, loading, tabs, chips, select, pager, message
-    case markdown, mailBody, mailFile, browserSetup, pushUpload, newsImage, signatureImage, smsEvidence, teamAvatar
-    case profileAvatar, imagePreview, themeArchive, workflowFile, keyReveal, webhookSecret
-    case field, area, secret, toggle, submit, code, time, dateTime, switchRow, clock, workflowCanvas
-  }
-
-  struct Item: Decodable, Identifiable {
-    let id: String
-    let kind: Kind
-    let label, detail, meta, tone, selected: String?
-    let form, value, error, placeholder, copy, copied: String?
-    let portrait, submit, progress: String?
-    let project, projectLabel, requiredMessage: String?
-    let words: [String: String]?
-    let fileId, mime, html: String?
-    let required, dateOnly, richText, verbatim: Bool?
-    let limit: Int?
-    let danger, primary, disabled, avatar, checked, sensitive: Bool?
-    let run, page, pageCount, previous, next: Int?
-    let choices: [Choice]?
-    let diagram: Diagram?
-  }
-
-  let path: String
-  let revision: Int
-  let screen: Screen
+/// The part of the chosen photo that is kept: 1 to 3 times larger, and 0 to 1 across what is cut off.
+struct AdminCrop: Decodable, Equatable {
+  let zoom, x, y: Double
 }

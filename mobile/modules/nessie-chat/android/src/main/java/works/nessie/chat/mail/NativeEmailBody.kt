@@ -29,15 +29,21 @@ internal fun parseEmail(document: String, links: Boolean, canCompose: Boolean): 
 @Composable
 internal fun NativeEmailBody(
     session: PageSession, html: String, modifier: Modifier = Modifier, reveal: Boolean = false,
-    canCompose: Boolean = false, onLink: ((String) -> Unit)? = null,
+    canCompose: Boolean = false, onLink: ((String) -> Unit)? = null, onRendered: (() -> Unit)? = null,
 ) {
     val links = onLink != null
     val document = readPage(Triple(html, links, canCompose), 0) {
         withContext(Dispatchers.Default) { parseEmail(html, links, canCompose) }
     }
-    if (document.failed) NessieErrorState(session.copy("Could not read the selected file."), layout = NessieStateLayout.Inline)
+    if (document.failed) {
+        NessieErrorState(session.copy("Could not read the selected file."), layout = NessieStateLayout.Inline)
+    }
     if (document.loading) NessieSpinner(label = session.copy("Loading…"))
     val blocks = document.value ?: return
+    // Approval cards gate their Send button on the body having drawn; the parse landing is
+    // the native equivalent of the old preview's onRendered.
+    val renderedCallback by rememberUpdatedState(onRendered)
+    LaunchedEffect(document.value) { renderedCallback?.invoke() }
     val images = remember(blocks, reveal) {
         blocks.mapNotNull { it.image }.filter { reveal || it.startsWith("data:image/") }.distinct().take(20).toSet()
     }
@@ -45,7 +51,10 @@ internal fun NativeEmailBody(
     LaunchedEffect(decoded) {
         for (url in images) readingImage(url, reveal, 1024)?.let { decoded[url] = it }
     }
-    Column(modifier.fillMaxWidth().background(NessieTheme.palette.surface), verticalArrangement = Arrangement.spacedBy(NessieSpace.s2)) {
+    Column(
+        modifier.fillMaxWidth().background(NessieTheme.palette.surface),
+        verticalArrangement = Arrangement.spacedBy(NessieSpace.s2),
+    ) {
         for (block in blocks) {
             val image = block.image?.let { decoded[it] }
             val label = block.runs.firstOrNull()?.text.orEmpty()
@@ -67,7 +76,8 @@ internal fun NativeEmailBody(
                 } else block.runs
                 if (runs.any { it.text.isNotEmpty() }) {
                     NessieRichText(runs, role = if (block.heading) NessieTextRole.Heading else NessieTextRole.Body,
-                        isHeading = block.heading, selectable = true, alignment = block.alignment, onLink = onLink ?: {})
+                        isHeading = block.heading, selectable = true, alignment = block.alignment,
+                        onLink = onLink ?: {})
                 }
             }
         }

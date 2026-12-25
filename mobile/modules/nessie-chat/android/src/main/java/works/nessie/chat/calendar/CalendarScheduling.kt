@@ -48,6 +48,20 @@ internal fun guestAddresses(text: String) = text.split(Regex("""[,;\s]+""")).fil
 internal fun PageSession.calendarPerson(person: JSONObject) = if (person.optBoolean("self")) cal("you")
     else person.text("displayName").trim().ifBlank { cal("unknownUser") }
 
+/** The most a meeting takes (`MEETING_MAX_GUESTS`). */
+internal const val MEETING_MOST_GUESTS = 100
+private const val HOST_LABEL = "[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?"
+private val guestAddress = Regex("[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@$HOST_LABEL(?:\\.$HOST_LABEL)+")
+
+internal fun guestsAreAddresses(guests: List<String>) =
+    guests.size <= MEETING_MOST_GUESTS && guests.all { it.length <= 320 && guestAddress.matches(it) }
+
+/** The people whose name holds [query], in the roster's order. */
+internal fun calendarPeopleNamed(roster: List<JSONObject>, query: String, name: (JSONObject) -> String) =
+    query.trim().let { term ->
+        if (term.isEmpty()) roster else roster.filter { name(it).contains(term, ignoreCase = true) }
+    }
+
 internal suspend fun PageSession.calendarGuests(ids: Set<String>): Map<String, String> {
     if (ids.isEmpty()) return emptyMap()
     val result = mutableMapOf<String, String>()

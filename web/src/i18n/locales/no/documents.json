@@ -1,5 +1,5 @@
 {
-  "intro": "Dokumenter er der teamet ditt oppbevarer det det skriver ned: planer, notater, spreadsheets, wireframes og hver fil du laster opp. Personer og agenter jobber i de samme dokumentene, med de samme tilgangsreglene, og hver endring lagres som en versjon du kan gå tilbake til.",
+  "intro": "Dokumenter er der teamet ditt oppbevarer det det skriver ned: planer, notater, spreadsheets, nettsteder, wireframes og hver fil du laster opp. Personer og agenter jobber i de samme dokumentene, med de samme tilgangsreglene, og hver endring lagres som en versjon du kan gå tilbake til.",
   "sections": {
     "find": {
       "title": "Slik finner du det",
@@ -74,11 +74,11 @@
       ]
     },
     "create": {
-      "title": "Opprett et dokument, spreadsheet, tabell eller wireframe",
+      "title": "Opprett et dokument, spreadsheet, tabell, nettsted eller wireframe",
       "steps": [
         "Åpne mappen den skal inn i.",
-        "Trykk på <strong>Ny</strong> og velg <strong>Mappe</strong>, <strong>Dokument</strong>, <strong>Spreadsheet</strong>, <strong>Tabell</strong>, <strong>Wireframe</strong> eller <strong>Last opp…</strong>.",
-        "Skriv en tittel. Et nytt dokument åpnes i redigeringsverktøyet; et spreadsheet eller wireframe åpnes klart til bruk."
+        "Trykk på <strong>Ny</strong> og velg <strong>Mappe</strong>, <strong>Dokument</strong>, <strong>Spreadsheet</strong>, <strong>Tabell</strong>, <strong>Nettsted</strong>, <strong>Wireframe</strong> eller <strong>Last opp…</strong>.",
+        "Skriv en tittel. Et nytt dokument åpnes i redigeringsverktøyet; et spreadsheet åpnes klart til bruk. For et nettsted eller en wireframe sier du i stedet hva det skal brukes til."
       ],
       "after": [
         "Høyreklikk på en tom del av en mappe for de samme valgene. En tom mappe viser også knapper for dem som hører hjemme i den.",
@@ -123,23 +123,47 @@
         "Velg en mappe du kan skrive til. Den lagrede filen følger tilgangsreglene til mappen, så kontroller hvem som kan lese den før du lagrer."
       ]
     },
-    "htmlMockups": {
-      "title": "HTML-mockuper",
+    "website": {
+      "title": "Design et nettsted",
       "text": [
-        "Last opp en frittstående HTML-fil hvis du allerede har en utformet side. Velg en redigerbar trådskisse for å skissere flere sider som deler komponenter; sidene er skrevet i YAML. En agent kan redigere begge for deg.",
-        "Dokumenter viser HTML-mockuper og trådskisser i en innebygd forhåndsvisning. En HTML-fil har tre visninger: <strong>Preview</strong> viser siden, <strong>Code</strong> viser HTML-koden i en editor, og <strong>Side by side</strong> viser begge, der siden oppdateres mens du skriver. Velg <strong>Phone</strong> for å se siden i mobilbredde.",
-        "For å endre tekst uten å røre koden, trykk på <strong>Edit text</strong> i Preview og skriv direkte på siden. JavaScript er av til du slår på <strong>Interactive preview</strong>, som kjører en frittstående HTML-fil slik at du kan prøve kontrollene.",
-        "For å få en agent til å endre siden skriver du hva du vil ha endret, i chatten ved siden av den. På en bred skjerm er chatten åpen til venstre; <strong>Chat</strong> skjuler eller viser den. Samtalen er privat for deg. Endringer lagres i det samme utkastet frem til det publiseres.",
+        "Beskriv nettstedet du vil ha, så lager <strong>Web Designer</strong>, en av Nessies egne agenter, det foran øynene dine. Du endrer det på samme måte: si hva som skal være annerledes, eller pek på det."
+      ],
+      "steps": [
+        "Velg <strong>Opprett</strong> → <strong>Nettsted</strong>. I en mappe velger du <strong>Ny</strong> → <strong>Nettsted</strong>.",
+        "Si hva nettstedet skal brukes til og hva som skal stå på det, eller start med en idé. Trykk deretter på <strong>Design it</strong>.",
+        "Se siden bli skrevet, fra toppen og nedover. Du kan allerede skrive neste melding mens den jobber.",
+        "Be om endringer i chatten ved siden av siden. Delen som endres, er markert på siden."
+      ],
+      "items": [
+        "<strong>Si hvordan det skal føles.</strong> «Rolig og lyst» eller «tydelig, på mørk bakgrunn» er nok: Web Designer velger skrifttyper, farger og et oppsett som passer. Bildene den legger til selv, er eksempler. Bytt dem ut med dine egne før du deler siden.",
+        "<strong>Pek på en del.</strong> Trykk på <strong>Point & ask</strong>, klikk på en overskrift, et bilde eller en hel seksjon, og si hva som skal endres ved den. Piltastene og Enter virker også.",
+        "<strong>Legg til egne bilder.</strong> Lim dem inn i chatten eller slipp dem der, og si hvor de hører hjemme. De lagres i samme mappe som siden. Du kan også legge dem til med <strong>Add photos</strong> når du beskriver nettstedet første gang.",
+        "<strong>Angre en endring.</strong> <strong>Undo</strong> og <strong>Redo</strong> over siden virker på hele endringer. Hver endring ligger også i versjonshistorikken.",
+        "<strong>Rett teksten selv.</strong> Trykk på <strong>Edit text</strong>, klikk på en hvilken som helst tekst på siden og skriv.",
+        "<strong>Bruk siden som en besøkende.</strong> <strong>Try it</strong> slår på sidens knapper, menyer og skjemaer. Ingenting du skriver i et skjema, blir sendt.",
+        "<strong>Se den på andre skjermer.</strong> Velg <strong>Tablet</strong> eller <strong>Phone</strong> for å se siden i den bredden.",
+        "<strong>Vis den til andre.</strong> Del filen og slå på <strong>Anyone with the link can view</strong>. Lenken åpner selve siden, med bilder og stiler. Skjemaer på siden sender ingenting."
+      ],
+      "after": [
+        "Chatten er privat for deg. Siden deles med alle som kan åpne filen, og de ser den endre seg også.",
+        "I appene for mobil og nettbrett velger du <strong>New website</strong> i menyen til en mappe. Også der ser du siden bli tegnet, og <strong>Rediger med agent</strong> åpner chatten. <strong>Point & ask</strong>, <strong>Undo</strong> og <strong>Redo</strong> finnes bare i nettleseren og i skrivebordsappen."
+      ]
+    },
+    "websiteCode": {
+      "title": "Sidens kode, og sider du allerede har",
+      "text": [
+        "Et nettsted er her én HTML-fil. <strong>Code</strong> viser HTML-koden i en editor, og <strong>Side by side</strong> viser koden og siden sammen, der siden oppdateres mens du skriver.",
+        "Last opp en HTML-fil for å jobbe med en side du allerede har. For å erstatte den med en revidert versjon velger du <strong>Upload new version…</strong> i filmenyen. Lenken og versjonshistorikken beholdes.",
         "Når andre har filen åpen, vises profilbildene deres i linjen over den, sammen med navnet til hver som endrer den, inkludert agenten. Endringene deres vises etter hvert som de lagres.",
-        "Velg <strong>Upload new version…</strong> i filmenyen for å oppdatere en eksisterende mockup, og velg den reviderte HTML-filen. Lenken og versjonshistorikken beholdes.",
         "Hvis to personer redigerer samme avsnitt, settes automatisk lagring på pause. Se gjennom begge endringene i kodevisningen, og prøv å lagre på nytt."
       ]
     },
     "wireframes": {
       "title": "Wireframes",
       "text": [
-        "Velg <strong>Ny</strong> → <strong>Wireframe</strong> for å skissere et nettsted eller en app. Følg lenker i forhåndsvisningen, eller bruk <strong>Filer</strong> for å hoppe til en side. Når du endrer <strong>Wireframe-stil</strong> til <strong>Kort</strong> eller <strong>Linjer</strong>, endres den for alle som åpner wireframen.",
-        "Trykk på <strong>Rediger med agent</strong> og si hva som skal endres. Samtalen er privat for deg. Lagrede endringer vises for alle som kan åpne wireframen."
+        "En wireframe er en enkel skisse av et nettsted eller en app: hva som står på hver side og hvordan sidene henger sammen, før noen velger farger. Velg <strong>Ny</strong> → <strong>Wireframe</strong> og beskriv den, slik du ville beskrevet et nettsted. Sidene dukker opp én etter én mens de tegnes.",
+        "Følg lenker i forhåndsvisningen, eller velg en side fra listen ved siden av. <strong>Point & ask</strong>, <strong>Undo</strong> og <strong>Redo</strong> fungerer som på et nettsted. <strong>Cards</strong> og <strong>Lines</strong> endrer hvordan wireframen tegnes for alle som åpner den, og <strong>Fullscreen</strong> viser én side for seg selv.",
+        "Samtalen er privat for deg. Lagrede endringer vises for alle som kan åpne wireframen."
       ]
     },
     "wireframeImport": {
@@ -241,17 +265,26 @@
     "phone": {
       "title": "På telefonen din",
       "text": [
-        "Dokumenter fungerer på samme måte på en telefon. Mapper åpnes én om gangen; <strong>Ny</strong> → <strong>Last opp…</strong> legger bilder og filer fra telefonen til mappen du er i, og <strong>Del lenke</strong> sender et dokument gjennom telefonens delingsmeny."
+        "Mobilappene har egne skjermer for Dokumenter. Mapper åpnes én om gangen."
+      ],
+      "items": [
+        "Bruk knappen + for et nytt dokument. Menyen oppretter mapper, regneark, tabeller og trådskisser, importerer et regneark og laster opp filer.",
+        "Trykk på en linje for å skrive i den. Knappene over den formaterer ordene du merker, eller det du skriver som det neste. Du kan publisere dokumenter og gi versjoner navn. Ord som ikke er lagret, blir liggende på telefonen. Et dokument med innhold appen ikke kan redigere, åpnes skrivebeskyttet.",
+        "Regneark kan opprettes, importeres og redigeres i appene. Se <spreadsheets>Spreadsheets</spreadsheets>.",
+        "Tekstfiler kan redigeres. Lyd og video spilles av på filens egen side. PDF-er og bilder åpnes i telefonens visningsprogram. En HTML-fil har <strong>Preview</strong> og <strong>Code</strong>, og det du endrer i Code, lagres av seg selv. Appen tegner siden selv og kjører aldri skriptene i den, så den kan se annerledes ut i en nettleser; trykk på <strong>Last ned</strong> for å lagre filen og åpne den der. SVG-filer tegnes også, og trådskisser åpnes med sider og lenker som virker. Trykk på en SVG-fil for å zoome inn.",
+        "<strong>Rediger med agent</strong> på en trådskisse eller en HTML-fil åpner en chat med en agent som kan endre den. Chatten er privat for deg. Alle som kan åpne filen, ser det som er lagret. Alt annet ligger i <strong>Mer</strong>-menyen under <strong>Detaljer</strong>: versjoner, kommentarer, deling og for en trådskisse <strong>Cards</strong> eller <strong>Lines</strong>.",
+        "For å legge til et notat trykker og holder du for å merke ord i et avsnitt, og trykker så på <strong>Legg til notat</strong>. Trykk på et merket parti for å lese notatet og svare. Går merkingen over et linjeskift, får notatet ordene foran det. Du kan ikke merke ord i en kodeblokk for et notat.",
+        "<strong>Versjonshistorikk</strong> viser én tekst i stedet for to kolonner. Fjernede ord har et minustegn og er gjennomstreket. Tilføyde ord har et plusstegn og er understreket."
       ]
     },
     "download": {
       "title": "Last ned en fil til enheten din",
       "steps": [
         "Åpne en opplastet fil fra <strong>Dokumenter</strong> eller et prosjekts <strong>Dokumenter</strong>, og trykk deretter på <strong>Last ned</strong>. Du kan også velge <strong>Last ned</strong> fra filens radmeny.",
-        "I Android-appen velger du en målmappe. I iPhone- eller iPad-appen velger du <strong>Lagre i Filer</strong> i delingsarket. I en nettleser går filen gjennom nettleserens nedlastinger."
+        "I mobilappene åpnes delingsmenyen, der du velger hvor filen skal lagres eller sendes. I en nettleser går filen gjennom nettleserens nedlastinger."
       ],
       "after": [
-        "Hvis appen ber deg oppdatere for å laste ned, installerer du oppdateringen eller åpner Nessie i nettleseren. For filer over 64 MiB bruker du nettleseren."
+        "Mobilappene laster ned opptil 60 MiB om gangen. Bruk en nettleser for mer."
       ]
     },
     "project": {
@@ -389,8 +422,12 @@
       "caption": "Opprett et område: et navn, hvem som kan se det, og hvilke agenter som kan jobbe i det."
     },
     "newMenu": {
-      "alt": "Ny-menyen: Mappe, Dokument, Spreadsheet, Wireframe og Last opp.",
-      "caption": "Ny legger til en mappe, et dokument, et spreadsheet eller en wireframe, eller laster opp filer."
+      "alt": "Ny-menyen: Mappe, Dokument, Spreadsheet, Nettsted, Wireframe og Last opp.",
+      "caption": "Ny legger til en mappe, et dokument, et spreadsheet, et nettsted eller en wireframe, eller laster opp filer."
+    },
+    "website": {
+      "alt": "Et kafénettsted ved siden av chatten med Web Designer. Overskriften på siden er valgt, og meldingen “Gjør dette kortere og sentrer det” er i ferd med å bli sendt.",
+      "caption": "Pek på en del av siden, og si hva som skal endres ved den."
     },
     "archive": {
       "alt": "Innholdet i et arkiv listet i en dialog, med en knapp for Pakk ut.",

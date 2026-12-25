@@ -114,7 +114,7 @@ private struct ClientsFormsHome: View {
       rows = forms.sorted {
         $0["createdAt"] == $1["createdAt"] ? $0.id < $1.id : $0["createdAt"].text > $1["createdAt"].text
       }
-    } catch { if !Task.isCancelled { problem = error.localizedDescription } }
+    } catch { if !Task.isCancelled { problem = formsRefusal(error, formsText("loadFailed")) } }
   }
 }
 
@@ -194,7 +194,7 @@ private struct ClientsFormsCreate: View {
   private func load() async {
     loadingError = nil
     do { lists = try await api.get("/api/v1/comms/contact-lists")["lists"].items }
-    catch { if !Task.isCancelled { loadingError = error.localizedDescription } }
+    catch { if !Task.isCancelled { loadingError = formsRefusal(error, formsText("loadFailedOne")) } }
   }
   private func create() async {
     guard !saving else { return }
@@ -204,7 +204,7 @@ private struct ClientsFormsCreate: View {
       let new = try await api.get(formsAPI, "POST", ["name": trimmedName, "language": language,
         "listId": listId.isEmpty ? NSNull() as Any : listId])
       if api.isActive { created(new.id) }
-    } catch { problem = error.localizedDescription }
+    } catch { problem = formsRefusal(error) }
   }
 }
 
@@ -274,7 +274,7 @@ private struct ClientsFormsDetail: View {
       guard request == detail.generation, api.isActive else { return }
       detail.apply(result, for: request)
       problem = nil
-    } catch { if !Task.isCancelled && request == detail.generation { problem = error.localizedDescription } }
+    } catch { if !Task.isCancelled && request == detail.generation { problem = formsRefusal(error, formsText("loadFailedOne")) } }
   }
   private func save(_ patch: [String: Any]) async throws {
     guard !busy else { throw CancellationError() }
@@ -294,6 +294,6 @@ private struct ClientsFormsDetail: View {
     do {
       try await api.get(formsAPI + "/" + id, "DELETE", ["delete": true])
       if api.isActive { navigate(formsRoute) }
-    } catch { problem = error.localizedDescription }
+    } catch { problem = formsRefusal(error) }
   }
 }

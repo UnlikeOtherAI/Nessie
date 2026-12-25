@@ -7,7 +7,6 @@ import android.text.style.URLSpan
 import android.text.util.Linkify
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import works.nessie.ui.*
 
 private val startBody = Regex("""<body(?:\s[^>]*)?>""", RegexOption.IGNORE_CASE)
@@ -34,8 +33,9 @@ internal fun mailReadingTarget(value: String, compose: Boolean): String? = value
 }
 
 @Composable
-private fun MailLinks(session: PageSession, compose: ((MailLink) -> Unit)?, body: @Composable ((String) -> Unit) -> Unit) {
-    val handler = LocalUriHandler.current
+internal fun MailLinks(
+    session: PageSession, compose: ((MailLink) -> Unit)?, body: @Composable ((String) -> Unit) -> Unit,
+) {
     val actions = rememberActions()
     val context = LocalContext.current
     body { url ->
@@ -48,7 +48,7 @@ private fun MailLinks(session: PageSession, compose: ((MailLink) -> Unit)?, body
                     context.startActivity(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", number, null)))
                 }
                 else -> cardExternalUrl(url)?.let { target ->
-                    actions.submit("link", session.copy("Try again")) { handler.openUri(target) }
+                    session.follow(target)
                 }
             }
         }
@@ -56,20 +56,24 @@ private fun MailLinks(session: PageSession, compose: ((MailLink) -> Unit)?, body
     actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
 }
 
+/** Remote pictures tell the sender the email was opened. The person's own, [trusted] email has nobody to tell. */
 @Composable
 internal fun MailReading(
     session: PageSession, html: String, messageId: String, blocked: Boolean, onCompose: ((MailLink) -> Unit)?,
+    trusted: Boolean = false,
 ) {
-    var reveal by remember(session, messageId, html) { mutableStateOf(false) }
+    var asked by remember(session, messageId, html) { mutableStateOf(false) }
+    val reveal = asked || trusted
     val dark = NessieTheme.palette.isDark
     var light by remember(session.route.owner, messageId, html) { mutableStateOf(false) }
     if (dark) {
         NessieIconButton(if (light) NessieIconName.Moon else NessieIconName.Sun,
-            session.copy("Toggle light paper"), { light = !light })
+            session.mail(if (light) "mail.darkContrast" else "mail.lightPaper"), { light = !light })
     }
     if (!reveal && (blocked || remoteImage.containsMatchIn(html))) {
-        PageNote(session.mail("mail.remoteImagesBlocked"))
-        PageButton(session.mail("mail.loadImages")) { reveal = true }
+        NessieNotice(session.mail("mail.remoteImagesBlocked"), tone = NessieTone.Neutral) {
+            NessieLink(session.mail("mail.loadImages"), { asked = true })
+        }
     }
     MailLinks(session, onCompose) { open ->
         val palette = if (dark && light) NessieThemes.light.content else NessieTheme.palette
@@ -107,7 +111,7 @@ internal fun PlainMailReading(session: PageSession, text: String, onCompose: ((M
     MailLinks(session, onCompose) { open ->
         NessieRichText(remember(primary, compose) { plainMailRuns(primary, compose) }, selectable = true, onLink = open)
         if (quoted != null) {
-            PageButton(session.copy(if (expanded) "Hide quoted text" else "Show quoted text")) { expanded = !expanded }
+            NessieLink(session.copy(if (expanded) "Hide quoted text" else "Show quoted text"), { expanded = !expanded })
             if (expanded) NessieRichText(remember(quoted, compose) { plainMailRuns(quoted, compose) },
                 role = NessieTextRole.Footnote, selectable = true, onLink = open)
         }

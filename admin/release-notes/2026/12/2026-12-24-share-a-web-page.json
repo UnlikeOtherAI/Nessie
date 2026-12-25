@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "A shared web page opens as a page",
+  "changes": [
+    "A public link to an HTML file now opens the page itself, with its pictures and styles. Before, people could only download the file.",
+    "For a web page, the public link comes first in Share, and it says that forms on the page don't send anything.",
+    "The link gives access to the page and to the files it uses in its own folder, and to nothing else in the folder."
+  ]
+}

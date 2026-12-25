@@ -104,8 +104,10 @@ private fun ActiveLedger(scope: LedgerScope) {
         }
         path.startsWith("$LEDGER/journals/") -> LedgerJournal(scope, area)
         else -> {
+            val leave = financeLeave()
             NessieTabStrip(area.takeIf { it in tabs } ?: "accounts",
-                { scope.open(if (it == "accounts") "" else "/" + it) }, tabs.map { NessieTab(it, session.ledger(it)) })
+                { leave { scope.open(if (it == "accounts") "" else "/" + it) } },
+                tabs.map { NessieTab(it, session.ledger(it)) })
             when (area) {
                 "history" -> LedgerHistory(scope)
                 "sources" -> LedgerSources(scope)
@@ -150,7 +152,8 @@ internal fun PageSession.settingsAddress(section: String, employer: String = "")
 @Composable
 internal fun FinanceSettingsTabs(session: PageSession, section: String, current: () -> Boolean) {
     val tabs = listOf("entities", "banks", "reporting", "labels", "issuer", "ledger", "access", "employers", "payroll")
+    val leave = financeLeave()
     NessieTabStrip(section, {
-        if (current()) session.open(session.settingsAddress(it))
+        leave { if (current()) session.open(session.settingsAddress(it)) }
     }, tabs.map { NessieTab(it, session.finance("bankSettings.tabs." + it)) })
 }

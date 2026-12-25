@@ -40,11 +40,6 @@ extension ChatValue {
     case .null: return NSNull()
     }
   }
-  func changing(_ key: String, to value: ChatValue) -> ChatValue {
-    guard case .object(var fields) = self else { return self }
-    fields[key] = value
-    return .object(fields)
-  }
 }
 
 struct NewsletterLocation {
@@ -94,6 +89,7 @@ final class NewsletterStore: ObservableObject {
     self.location = location
     self.navigate = navigate
   }
+  private(set) lazy var pictures = NewsletterPictures(self)
   var item: ChatValue { records["item"] ?? .null }
   var ready: Bool { loadedFor == key && api.isActive }
   private var key: ClientsReadKey { ClientsReadKey(grant: ClientsGrant(api), query: location.readQuery) }
@@ -105,7 +101,8 @@ final class NewsletterStore: ObservableObject {
     if location.route != route { location = NewsletterLocation(route: route) }
   }
 
-  func refresh() async {
+  /// `quiet` is the timed reload: a failure keeps what is shown and says nothing, unless access is gone.
+  func refresh(quiet: Bool = false) async {
     let api = self.api
     let location = self.location
     let base = self.base
@@ -165,11 +162,16 @@ final class NewsletterStore: ObservableObject {
     } catch {
       guard !Task.isCancelled, read == request, key == scope, api.isActive else { return }
       failedToLoad = true
-      if inboxAccessLost(error) { records = [:]; loadedFor = nil }
-      self.error = error.localizedDescription
+      let lost = inboxAccessLost(error)
+      if lost { records = [:]; loadedFor = nil }
+      if !quiet || lost { self.error = newsletterRefusal(error, loadFailure(error)) }
     }
   }
-  private func addPictures(_ api: ChatAPI, to next: inout [String: ChatValue]) async throws {
+  private func loadFailure(_ error: Error) -> String {
+    if (error as? ChatFailure)?.status == 404 && !location.id.isEmpty { return newsletterText("campaign.notFound") }
+    return newsletterText(item["status"].text == "sent" ? "report.loadFailed" : "home.loadFailed")
+  }
+  func addPictures(_ api: ChatAPI, to next: inout [String: ChatValue]) async throws {
     let folder = next["settings"]?["picturesFolder"] ?? .null
     guard UUID(uuidString: folder["spaceId"].text) != nil else { return }
     let pages = try await api.get("/api/v1/knowledge/spaces/" + folder["spaceId"].text + "/page-summaries")
@@ -178,7 +180,9 @@ final class NewsletterStore: ObservableObject {
         && ["image/png","image/jpeg","image/gif","image/webp"].contains($0["mime"].text)
     })
   }
-  func perform(_ action: @escaping @MainActor () async throws -> Void) {
+  func perform(
+    _ failure: String = newsletterText("errors.notSaved"), _ action: @escaping @MainActor () async throws -> Void
+  ) {
     guard !busy && ready else { return }
     let scope = key
     busy = true
@@ -186,7 +190,11 @@ final class NewsletterStore: ObservableObject {
       defer { busy = false }
       guard key == scope, ready else { return }
       do { try await action() }
-      catch { if key == scope && api.isActive && !(error is CancellationError) { self.error = error.localizedDescription } }
+      catch {
+        if key == scope && api.isActive && !(error is CancellationError) {
+          self.error = newsletterRefusal(error, failure)
+        }
+      }
     }
   }
   func open(_ path: String) { if api.isActive { navigate(path) } }
@@ -227,6 +235,16 @@ private struct NewsletterScreen: View {
   private var ready: Bool {
     store.ready && ClientsGrant(store.api) == grant && store.location.route == route
   }
+  /// Seconds between reloads, as on the web: 4 while something is going out, 30 for figures still coming in.
+  private var interval: Int {
+    if store.location.campaign {
+      let status = store.item["status"].text
+      return status == "sending" ? 4 : status == "sent" ? 30 : 0
+    }
+    let tab = store.location.query("tab")
+    guard store.location.path == "/comms/newsletter", tab != "settings", tab != "forms" else { return 0 }
+    return store.rows("campaigns").contains { $0["status"].text == "sending" } ? 4 : 30
+  }
   var title: String {
     let location = NewsletterLocation(route: route)
     if location.editor { return newsletterText("setup.editEmail") }
@@ -261,10 +279,10 @@ private struct NewsletterScreen: View {
       store.bind(api, route: route, navigate: navigate)
       if sameRoute || !store.ready { await store.refresh() }
     }
-    .task(id: ready && store.item["status"].text == "sending") {
-      while ready && store.item["status"].text == "sending" && !Task.isCancelled {
-        do { try await Task.sleep(for: .seconds(4)) } catch { return }
-        if !store.busy { await store.refresh() }
+    .task(id: ready ? interval : 0) {
+      while ready && interval > 0 && !Task.isCancelled {
+        do { try await Task.sleep(for: .seconds(interval)) } catch { return }
+        if !store.busy { await store.refresh(quiet: true) }
       }
     }
     .alert(store.error ?? store.notice ?? "", isPresented: Binding(

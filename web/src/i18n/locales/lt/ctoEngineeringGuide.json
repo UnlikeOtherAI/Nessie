@@ -89,7 +89,9 @@
     "title": "Nustatykite numatytuosius kodavimo ir kelių modelių peržiūros modelius",
     "text": [
       "Atverkite <dev>Dev → Modelių nuostatos</dev>, kad pasirinktumėte, kurie modeliai ir pastangų lygiai atlieka planavimą, įgyvendinimą, greitus pataisymus ir nepriklausomas peržiūras jūsų prijungtuose kompiuteriuose.",
-      "Suporuodami vieną modelių šeimą kodo rašymui su kita šeima kritinei peržiūrai, pastebėsite akląsias zonas, kurių vienas modelis nemato. Atnaujinkite nuostatas kaskart, kai jūsų kompiuteriuose atsiranda naujų modelių — arba koreguokite jas tiesiai per MCP."
+      "Suporuodami vieną modelių šeimą kodo rašymui su kita šeima kritinei peržiūrai, pastebėsite akląsias zonas, kurių vienas modelis nemato. Atnaujinkite nuostatas kaskart, kai jūsų kompiuteriuose atsiranda naujų modelių — arba koreguokite jas tiesiai per MCP.",
+      "Pagal numatytuosius nustatymus CTO agentas mažam, lengvai atšaukiamam pakeitimui prašo vieno nepriklausomo peržiūrėtojo. Dviejų, iš skirtingų modelių šeimų, jis prašo, kai pakeitimas liečia prisijungimą, leidimus, atsiskaitymą, slaptus duomenis ar saugomus duomenis arba kai rizika neaiški. Jūsų pačių peržiūros taisyklės visada svarbesnės.",
+      "Peržiūra sustoja po trijų ratų, nebent jūsų projektas nustato kitą ribą. Jei lieka rimta problema, agentas pateikia ją jums su rekomendacija, o ne pradeda naują ratą."
     ]
   },
   "learning": {
@@ -106,7 +108,8 @@
     ],
     "retroTitle": "Atlikite vykdymų pėdsakais grįstas retrospektyvas",
     "retroText": [
-      "Paprašykite CTO agento atlikti inžinerijos retrospektyvą po sprinto, epiko ar sunkios savaitės. Užuot spėliojęs iš atminties, agentas patikrina naujausius užbaigtus ir nepavykusius vykdymus viešuose projekto kanaluose, kad parodytų, kurie įrankiai dažniausiai klydo, kurie vykdymo procesai įstrigo kartodami tą patį sugedusį žingsnį ir ar klaidų dažnis sumažėjo po paskutinės išsaugotos taisyklės."
+      "Paprašykite CTO agento atlikti inžinerijos retrospektyvą po sprinto, epiko ar sunkios savaitės. Užuot spėliojęs iš atminties, agentas patikrina naujausius užbaigtus ir nepavykusius vykdymus viešuose projekto kanaluose, kad parodytų, kurie įrankiai dažniausiai klydo, kurie vykdymo procesai įstrigo kartodami tą patį sugedusį žingsnį ir ar klaidų dažnis sumažėjo po paskutinės išsaugotos taisyklės.",
+      "Jei agentas gali naudoti „T3 Code“ prijungtame „Nessie Computer“, jis perskaito ir tuos programavimo seansus. Kai ta pati klaida pasikartoja, jis pasiūlo nedidelį pakartojamą testą, kuris nepavyksta taip pat, kad matytumėte, ar pataisymas tikrai veikia."
     ]
   },
   "overview": {

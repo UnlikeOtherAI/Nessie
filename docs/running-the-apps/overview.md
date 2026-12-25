@@ -2,8 +2,8 @@
 
 This guide gives copy-paste paths for running Nessie's desktop and mobile apps.
 The desktop shell can run unsigned for UI development, but executor controls
-require a publisher-verified release on macOS, Windows, or Linux. The mobile
-WebView shell needs Apple Developer signing to run on a physical device.
+require a publisher-verified release on macOS, Windows, or Linux. The iOS app
+needs Apple Developer signing to run on a physical device.
 
 For public desktop and Android downloads, see
 [Publishing direct downloads](../releasing.md). The Android APK is currently an
@@ -15,7 +15,7 @@ App Store delivery.
 
 - [executor-cli.md](executor-cli.md) — Homebrew, APT, RPM and WinGet installation, code pairing and per-team startup.
 - This file: physical-device delivery, prerequisites, the Mac desktop shell, desktop notifications, Mac TestFlight, status and caveats.
-- [mobile.md](mobile.md) — the mobile WebView shell, device builds, push, iOS TestFlight, Android.
+- [mobile.md](mobile.md) — the iOS and Android apps, device builds, push, iOS TestFlight, Android.
 - [windows-desktop.md](windows-desktop.md) — the Windows desktop app, signed release, the Nessie Computer service and tray.
 - [linux-desktop.md](linux-desktop.md) — the Linux desktop app and the standalone `nessie-executor` daemon.
 - [chrome-cookie-import-macos.md](chrome-cookie-import-macos.md) — the prepared macOS Chrome selected-site import package and its release prerequisites.
@@ -31,7 +31,7 @@ that it remains running. Do not treat an EAS download link as delivery.
 
 This is the default unless the request explicitly names TestFlight, a store
 release, Metro hot reload, or an Expo development client. The resulting app
-embeds its JavaScript, loads the hosted Nessie service, and does not need the
+embeds its JavaScript, talks to the hosted Nessie service, and does not need the
 developer Mac or its local network after installation. It does still need normal
 internet access for the installed app's hosted service.
 
@@ -42,17 +42,17 @@ the web workspace's React package drift into an incompatible device bundle.
 
 Apple labels the required direct iOS installation signature **Ad Hoc**. That is
 only the provisioning method: it is a normal standalone app, not the Expo
-development launcher and not TestFlight. The app variant supplies the hosted
-address. Nessie opens `https://app.nessie.works`. For Nessie Family, set
-`NESSIE_APP_VARIANT=family` during both project generation and bundling so it
-opens `https://family.nessie.works/app`. A true Expo debug client is for developer work and requires
+development launcher and not TestFlight. The app variant names the server by the
+address of its web app: `https://app.nessie.works` for Nessie. For Nessie Family,
+set `NESSIE_APP_VARIANT=family` during both project generation and bundling, for
+`https://family.nessie.works/app`. A true Expo debug client is for developer work and requires
 Metro, so it is not a substitute for this request.
 
 ## Prerequisites
 
 - Work from the Nessie repository root.
 - Node.js, pnpm, and Rust are already installed locally.
-- For the mobile app on a physical device, use an iPhone/iPad on the same Wi-Fi network as your Mac and an Apple Developer Program membership for signing (the app uses a native WebView module, so Expo Go cannot host it).
+- For the mobile app on a physical device, use an iPhone/iPad on the same Wi-Fi network as your Mac and an Apple Developer Program membership for signing (the app has native modules of its own, so Expo Go cannot host it).
 - For EAS iOS builds later, use an Expo account and an Apple Developer Program membership.
 
 ## Mac Desktop - Works Now

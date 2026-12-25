@@ -45,6 +45,17 @@ internal fun ComplianceDeadlines(desk: ComplianceScope) {
     }
 }
 
+/** The authority's own name for the file, as the web's pill reads it. */
+private fun exportLabel(session: PageSession, row: JSONObject): String {
+    val code = row.text("exportFormat")
+    val dialect = row.text("exportDialect")
+    return when {
+        dialect.isEmpty() -> session.compliance("formats.$code")
+        dialect.uppercase().contains(code.uppercase()) -> dialect
+        else -> dialect + " " + code.uppercase()
+    }
+}
+
 @Composable
 private fun DeadlineDetail(session: PageSession, row: JSONObject) {
     val due = row.text("dueDate")
@@ -60,7 +71,7 @@ private fun DeadlineDetail(session: PageSession, row: JSONObject) {
     }
     val date = financeDay(due, session.copy.locale)
     NessieValueRow(row.text("entityName"), countdown)
-    NessieValueRow(row.text("authority"), session.compliance("formats." + row.text("exportFormat")))
+    NessieValueRow(row.text("authority"), exportLabel(session, row))
     if (due == statutory) NessieNotice(session.compliance("deadlines.dueOn", "due" to date))
     else NessieNotice(session.compliance("deadlines.adjustedFrom", "due" to date,
         "statutory" to financeDay(statutory, session.copy.locale), "by" to if (by.isEmpty()) "" else session.compliance("adjustedBy.$by")))
@@ -82,6 +93,9 @@ private fun DeadlineForm(desk: ComplianceScope, row: JSONObject?, cancel: () -> 
         mutableStateMapOf("category" to "other", "exportFormat" to "portal", "cadence" to "one_off",
             "reminders" to (row?.reminders() ?: "30, 14, 7, 3, 1"), "adjustmentReason" to row?.text("adjustmentReason").orEmpty())
     }
+    val typed = values.toMap() + mapOf("due" to due, "entity" to entity)
+    val start = remember { typed }
+    FinanceUnsaved(typed != start)
     fun save() {
         issue = ""
         val fields = values.mapValues { it.value.trim() }

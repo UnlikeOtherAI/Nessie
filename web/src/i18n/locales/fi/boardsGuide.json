@@ -93,7 +93,6 @@
       "Valitse <strong>Luo tehtävä</strong>. Tiketti ilmestyy taulun ensimmäiseen sarakkeeseen."
     ],
     "after": [
-      "Liitä iPhonessa tai iPadissa kuvakaappaus kuvaukseen tai valitse kuva kuvakirjastosta.",
       "Jos suljet ikkunan ennen tiketin luomista, luonnoksesi säilyy seuraavaa kertaa varten."
     ]
   },
@@ -125,7 +124,7 @@
     ],
     "items": [
       "<strong>Kommentit</strong>: kirjoita alalaidan ruutuun ja valitse <strong>Julkaise</strong>. <strong>Liitä</strong> lisää tiedoston joko dokumenttina tai liitteenä. Omia kommentteja voi muokata tai poistaa niiden valikosta.",
-      "<strong>Liitteet</strong>: <strong>Lataa tiedosto</strong>, tai pudota tiedostoja listalle. Tiedoston poistaminen merkitsee sen poistetuksi omalla nimelläsi ja valinnaisella syyllä; sen voi silti ladata.",
+      "<strong>Liitteet</strong>: <strong>Lataa tiedosto</strong>, tai pudota tiedostoja listalle. Tiedoston poistaminen merkitsee sen poistetuksi omalla nimelläsi ja valinnaisella syyllä; sen voi silti ladata. Esikatsele tiedostoa valitsemalla se; ääni ja video toistetaan esikatselussa.",
       "<strong>Dokumentit</strong>: linkitä dokumentti tai kansio projektin Dokumentit-osiosta, lataa tiedosto tai aloita <strong>Uusi muistiinpano</strong> tai <strong>Uusi spreadsheet</strong>, joka kuuluu tikettiin. Valitse linkitetty dokumentti avataksesi sen Dokumentit-osiossa, josta tiedoston voi ladata. Jokainen linkitetty dokumentti listaa tämän jälkeen tiketin kohdassa <strong>Linkitetyt tiketit</strong>.",
       "<strong>Tunnisteet</strong>: valitse olemassa olevia tai kirjoita uusi nimi ja luo se. <strong>Hallinnoi tunnisteita…</strong> avaa taulun tunnisteasetukset.",
       "<strong>Toiminta</strong>: tiketin kolmas välilehti listaa, mitä siinä on muuttunut ja kuka muutti, uusin ensin, niin kauan kuin tiketti on olemassa. Jos muutos mainitsee jotain, mitä et enää voi avata, luettelo päättyy siihen ja sanoo sen."

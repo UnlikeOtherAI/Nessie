@@ -92,7 +92,7 @@
     "embeddings": "<strong>Embeddings अलग से route होते हैं</strong>, क्योंकि चैट provider शायद embeddings देता ही न हो — उदाहरण के लिए DeepSeek में embeddings endpoint नहीं है। हर unset <code>NESSIE_EMBEDDING_*</code> फ़ील्ड चैट provider से मान लेता है, इसलिए इनमें से कुछ भी सेट न करने पर तैनाती चैट endpoint से embedding करती है। Chat provider embedding न दे सके तो <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> और सेवा के आधार पर route करने वाले proxy में सेवा segment सेट करें। ग़लत कॉन्फ़िगरेशन साफ़ तौर पर विफल नहीं होता: याद recall और knowledge-base search केवल lexical तरीके पर निर्भर हो जाते हैं और चलते रहते हैं; साथ में <code>kb_search: query embedding failed</code> लॉग होता है।"
   },
   "signIn": {
-    "mobileLaunch": "फ़ोन या टैबलेट पर Nessie खोलने पर ऐप लोड होते समय बीच में ऐप आइकन दिखता है और सीधे आपके मेनू में फ़ेड हो जाता है। iPhone पर चैनल खोलने पर आपका सत्र अपने आप बहाल हो जाता है। अगर आपको दोबारा साइन इन करना हो, तो ऐप साइन इन स्क्रीन खोल देता है। सभी टैब एक ही साइन-इन सत्र का उपयोग करते हैं। पूरे ऐप में टीम बदलने के लिए ऊपर दिए गए टीम चयनकर्ता का उपयोग करें। एक डिवाइस पर थीम या फ़ोकस मोड बदलने पर आपके उन दूसरे डिवाइस पर भी बदलाव दिखता है जिन पर आपने साइन इन किया है।",
+    "mobileLaunch": "अगर आपको दोबारा साइन इन करना हो, तो ऐप साइन इन स्क्रीन खोल देता है। पूरे ऐप में टीम बदलने के लिए ऊपर दिए गए टीम चयनकर्ता का उपयोग करें। एक डिवाइस पर थीम या फ़ोकस मोड बदलने पर आपके उन दूसरे डिवाइस पर भी बदलाव दिखता है जिन पर आपने साइन इन किया है।",
     "heading": "साइन इन करना",
     "intro": "फ़ोन या टैबलेट पर, ब्राउज़र में Nessie Cloud के साथ इस्तेमाल किया वही UnlikeOtherAI खाता उपयोग करें।",
     "flow": "यह integration मानक OIDC के बजाय config-JWT flow है: API अपने host पर हस्ताक्षरित RS256 config दस्तावेज़ <code>GET /api/auth/sso/config</code> पर और उससे मेल खाने वाला JWKS <code>GET /.well-known/jwks.json</code> पर देती है। इसे एक बार सेट करना होता है — RSA-2048 keypair बनाएँ और <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> तथा <code>UOA_CONTACT_EMAIL</code> सेट करें; बटन एक बार दबाएँ, जिससे integration अनुरोध बनेगा; उसकी मंज़ूरी के बाद संपर्क पते पर client secret वाला एक बार इस्तेमाल होने वाला लिंक आएगा; फिर <code>UOA_CLIENT_SECRET</code> सेट करके API रीस्टार्ट करें। <code>kid</code> हर domain के लिए अलग होना चाहिए।",
@@ -124,7 +124,6 @@
   },
   "upgrading": {
     "heading": "अपग्रेड करना",
-    "appUpdate": "Nessie ऐप में अपने अवतार का मेन्यू → अपडेट करें खोलें। इससे उपलब्ध अपडेट फिर से खुल जाएगा, भले ही आपने पहले अभी नहीं चुना हो। अपडेट के बाद भी आप उसी खाते में साइन इन रहते हैं।",
     "parked": "<strong>एक विफल migration उसके बाद के सभी deploy रोक देता है।</strong> <code>migrate deploy</code> पहली विफलता पर रुकता है और बाद के हर migration को <code>P3009</code> से अस्वीकार करता है, इसलिए किसी के हाथ से स्थिति साफ़ करने तक इंस्टॉल पुराने release पर रहता है। प्रोजेक्ट के अपने प्रोडक्शन ने इसी कारण एक दिन तक हर deploy अस्वीकार किया था। स्थिति साफ़ करने से पहले पुष्टि करें कि विफल migration सचमुच rollback हुआ है — उससे बनने वाले कोई object मौजूद न हों और जिनमें बदलाव होना था वे अपनी मूल स्थिति में हों — उसके बाद ही उसे rolled back के रूप में resolve करें। आधा लागू हुआ migration ऐसा उम्मीदवार नहीं है।"
   },
   "scaling": {

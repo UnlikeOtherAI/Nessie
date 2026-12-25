@@ -89,7 +89,9 @@
     "title": "Állítsa be a kódolási és többmodelles felülvizsgálati alapértelmezéseket",
     "text": [
       "Nyissa meg a <dev>Dev → Modellbeállítások</dev> oldalt annak meghatározásához, hogy mely modellek és gondolkodási szintek kezeljék a tervezést, a megvalósítást, a gyors javításokat és a független felülvizsgálatokat a csatlakoztatott számítógépeken.",
-      "Ha az egyik modellcsaládot kódírásra, egy másikat pedig ellenvető felülvizsgálatra párosít, az olyan vakfoltokat is elkap, amelyeket egyetlen modell nem vesz észre. Frissítse a beállításokat, amikor új modellek jelennek meg a gépein — vagy módosítsa őket közvetlenül MCP-n keresztül."
+      "Ha az egyik modellcsaládot kódírásra, egy másikat pedig ellenvető felülvizsgálatra párosít, az olyan vakfoltokat is elkap, amelyeket egyetlen modell nem vesz észre. Frissítse a beállításokat, amikor új modellek jelennek meg a gépein — vagy módosítsa őket közvetlenül MCP-n keresztül.",
+      "Alapértelmezés szerint a CTO-ügynök egy független felülvizsgálót kér egy kis, könnyen visszavonható módosításhoz. Kettőt kér, különböző modellcsaládokból, ha a módosítás a bejelentkezést, a jogosultságokat, a számlázást, a titkokat vagy a tárolt adatokat érinti, vagy ha a kockázat nem egyértelmű. Az Ön saját felülvizsgálati szabályai mindig elsőbbséget élveznek.",
+      "A felülvizsgálat három kör után leáll, hacsak a projekt nem ad meg más korlátot. Ha súlyos probléma marad, az ügynök javaslattal együtt Ön elé tárja, és nem kezd új kört."
     ]
   },
   "learning": {
@@ -106,7 +108,8 @@
     ],
     "retroTitle": "Futtasson nyomvonal-alapú retrospektíveket",
     "retroText": [
-      "Kérje meg a CTO-ügynökét, hogy futtasson mérnöki retrospektívet egy sprint, egy epic vagy egy nehéz hét után. Emlékezetből való találgatás helyett az ügynök átvizsgálja a projekt nyilvános csatornáiban lévő legutóbbi befejezett és sikertelen futásokat, hogy kiemelje, mely eszközök hibáztak legtöbbször, mely futások akadtak el ugyanazon törött lépés újrapróbálásában, és hogy csökkent-e a hibaarány a legutóbbi mentett szabály után."
+      "Kérje meg a CTO-ügynökét, hogy futtasson mérnöki retrospektívet egy sprint, egy epic vagy egy nehéz hét után. Emlékezetből való találgatás helyett az ügynök átvizsgálja a projekt nyilvános csatornáiban lévő legutóbbi befejezett és sikertelen futásokat, hogy kiemelje, mely eszközök hibáztak legtöbbször, mely futások akadtak el ugyanazon törött lépés újrapróbálásában, és hogy csökkent-e a hibaarány a legutóbbi mentett szabály után.",
+      "Ha az ügynök használhatja a T3 Code-ot egy csatlakoztatott Nessie Computeren, azokat a kódolási munkameneteket is elolvassa. Ha ugyanaz a hiba többször is előfordul, egy kis, megismételhető tesztet javasol, amely ugyanúgy hibázik, így láthatja, hogy a javítás valóban működik-e."
     ]
   },
   "overview": {

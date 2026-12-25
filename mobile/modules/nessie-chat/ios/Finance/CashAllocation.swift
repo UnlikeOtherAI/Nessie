@@ -1,12 +1,13 @@
 import Foundation
 
-struct CashPart: Identifiable {
+struct CashPart: Identifiable, Equatable {
+  static func == (left: Self, right: Self) -> Bool { left.category == right.category && left.amount == right.amount }
   let id = UUID()
   var category: String
   var amount: String
 }
 
-struct CashAllocation {
+struct CashAllocation: Equatable {
   let revision: Int
   var splits: [CashPart]
   var tags: [String]

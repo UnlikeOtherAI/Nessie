@@ -193,6 +193,10 @@ test('explicit native route filters survive encoding and reject malformed, dupli
 })
 
 test('native live surfaces classify detail, inventory and malformed addresses without demo fallback', () => {
+  const overview = '/finance/live'
+  const overviewSurface = financeSurfaces.find(row => row.pattern.test(overview))!
+  assert.equal(overviewSurface.type, 'detail')
+  assert.equal(overviewSurface.parentOf!(overview.match(overviewSurface.pattern)!).pathname, '/finance')
   for (const family of ['invoices', 'credits', 'settlements']) {
     const list = financeSurfaces.filter(row => row.pattern.test('/finance/live/' + family))
     assert.equal(list.length, 1); assert.equal(list[0]!.depth, 1)

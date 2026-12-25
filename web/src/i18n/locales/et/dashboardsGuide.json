@@ -69,7 +69,8 @@
     "after": [
       "Paigutus salvestub iga lohistamise või suuruse muutmise lõpus: pealkirja all olev rida ütleb <strong>Salvestan…</strong>, siis <strong>Salvestatud</strong>. <strong>Valmis</strong> lahkub ainult muutmisest, nii et ei ole midagi salvestada ega loobuda. Kui keegi teine muutis armatuurlauda, kui sina seda korraldasid, ütleb rida <strong>Keegi teine uuendas just nüüd</strong> ja armatuurlaud laaditakse uuesti koos tema muudatusega.",
       "Armatuurlaud hoiab eraldi paigutust laiale, keskmisele ja telefoni laiusega ekraanile. Korraldad selle, mida vaatad.",
-      "Vestluse kõrval avatud armatuurlauda korraldatakse samamoodi, nupuga <strong>Muuda paigutust</strong> ja <strong>Valmis</strong>."
+      "Vestluse kõrval avatud armatuurlauda korraldatakse samamoodi, nupuga <strong>Muuda paigutust</strong> ja <strong>Valmis</strong>.",
+      "Töölauda saab paigutada ka telefoni- ja tahvlirakendustes: vali paremal üleval menüüst <strong>Muuda</strong>, seejärel lohista vidinat pidemest või kasuta selle menüüs liigutamise ja suuruse valikuid. Telefon näitab ühte veergu, kus saad muuta vidinate järjekorda ja kõrgust; laiemal ekraanil saad muuta ka laiust ja paigutada need kõrvuti."
     ]
   },
   "addWidget": {
@@ -86,7 +87,7 @@
       "Vali <strong>Lisa vidin</strong>. Vidin ilmub armatuurlaua lõppu; lohista see sinna, kuhu ta kuulub."
     ],
     "after": [
-      "Paneel lisab vidina kõige lihtsamal kujul ja kasutab juba olemasolevaid allikaid. Uue allika ühendamiseks, vidina muutmiseks või eemaldamiseks või võrdluse lisamiseks varasema perioodiga, trendijoone lisamiseks kaardile, veergude lisamiseks joone asemel või olekumärkide lisamiseks tabelisse, küsi armatuurlaua kujundajalt."
+      "Paneel lisab vidina kõige lihtsamal kujul ja kasutab juba olemasolevaid allikaid. Uue allika ühendamiseks, vidina muutmiseks või eemaldamiseks või võrdluse lisamiseks varasema perioodiga, trendijoone lisamiseks kaardile, veergude lisamiseks joone asemel või olekumärkide lisamiseks tabelisse, küsi armatuurlaua kujundajalt. Telefoni- ja tahvlirakendustes saad vidinat ka ise muuta või eemaldada: vali töölaua muutmise ajal vidina menüüst <strong>Muuda</strong> või <strong>Eemalda</strong>."
     ]
   },
   "upToDate": {
@@ -156,7 +157,7 @@
   "versions": {
     "title": "Kontrolli, mis armatuurlaual muutus",
     "steps": [
-      "Ava armatuurlaud ja vali <strong>History</strong>.",
+      "Ava armatuurlaud ja vali <strong>History</strong>. Telefoni- ja tahvlirakendustes vali paremal üleval menüüst <strong>Versioonid</strong>.",
       "Kontrolli jaotises <strong>Versions</strong>, millal armatuurlaud muutus, mis muutus ja kas muudatuse tegi agent."
     ],
     "after": [

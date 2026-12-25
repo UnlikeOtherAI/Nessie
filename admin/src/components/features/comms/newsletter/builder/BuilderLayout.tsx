@@ -9,7 +9,8 @@ import { Notice } from '../../../../primitives/Notice'
 import { TabBar } from '../../../../primitives/TabBar'
 import type { PageHeaderAction } from '../../../../shared/page-header-action-types'
 import { ScreenHeader } from '../../../../shared/ScreenHeader'
-import { HelpRail, HelpRailGuideLink, HelpRailLayout, HelpRailSection, useHelpRail } from '../../../../shared/HelpRail'
+import { HelpRail, HelpRailLayout, useHelpRail } from '../../../../shared/HelpRail'
+import { PageHelpPassages } from '../../../../shared/PageHelpPassages'
 import { useTabParam } from '../../../../../navigation/useTabParam'
 import { BlockList } from './BlockList'
 import { ROOT_ZONE, zoneHolds } from './BuilderActionBar'
@@ -122,8 +123,7 @@ export const BuilderLayout = ({
       onOpen={() => { selectAssistant('page'); help.setOpen(true) }} onClose={() => help.setOpen(false)}
       rail={<HelpRail id="newsletter-builder-help" onClose={() => help.setOpen(false)}
         assistant={{ label: t('builder.designer.name'), content: designer }}>
-        <HelpRailSection title={t('builder.help.title')}>{t('builder.help.body')}</HelpRailSection>
-        <HelpRailGuideLink href="https://nessie.works/docs/newsletters" />
+        <PageHelpPassages topic="newsletterBuilder" />
       </HelpRail>}>
       <ScreenHeader actions={actions} backLabel={t('builder.back')} flowOwnsBack onBack={onDone} title={campaignName} />
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">

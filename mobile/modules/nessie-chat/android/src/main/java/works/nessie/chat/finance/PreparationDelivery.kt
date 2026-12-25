@@ -91,6 +91,8 @@ internal fun PreparationDelivery(
                 finally { busy = false; reviewed = null }
             }
         }
+        FinanceUnsaved(attempt == null && (sender.isNotEmpty() ||
+            text != session.delivery("defaultBody", "number" to document.number)))
         NessieSection(title = title("title")) {
             if (failed) NessieNotice(title("failed"), tone = NessieTone.Warning)
             if (busy) NessieSpinner(label = title("working"))
@@ -110,7 +112,7 @@ internal fun PreparationDelivery(
                 NessieValueRow(title("to"), status.text("recipient"))
                 NessieValueRow(title("subject"), document.number)
                 NessieValueRow(title("attachment"), status.text("filename"))
-                NessieTextField(text, { if (!busy) text = it }, title("message"))
+                NessieTextArea(text, { if (!busy) text = it }, title("message"), enabled = !busy)
             }
             when {
                 failed || state in setOf("sending", "unknown") -> NessieButton(title("check"), {
@@ -165,7 +167,7 @@ internal fun DeliveryProposals(
         !document.issued && books.allows(document.kind, "create") && exact(row)?.text("renderVersion") == FINANCE_RENDER_VERSION
     }, { row -> row.draftAt("review.message").text("subject") }, { id ->
         session.open(books.entities.path(clientsQuery(requireNotNull(session.uri.encodedPath), mapOf("mailProposal" to id))))
-    }, mail = true) { row, valid ->
+    }, mail = true, refusal = { session.delivery("failed") }) { row, valid ->
         NessieSection(title = session.delivery("title")) {
             DeliveryEnvelope(session, row.draftAt("review.message"), "", row.obj("receipt").text("observedAt"))
         }

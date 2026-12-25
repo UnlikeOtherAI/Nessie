@@ -4,8 +4,8 @@ import UIKit
 /// One thing a conversation's bar can do. The same list draws the phone stack's system bar and
 /// the SwiftUI bar a page draws for itself where no stack draws one.
 enum ConversationCommand: String, Hashable {
-  case join, favorite, rename, reminders, people, agent, details, call, endCall
-  case search, mute, archive, leave, web, moveUpdates
+  case join, favorite, rename, reminders, people, agent, details, call
+  case search, mute, archive, leave, moveUpdates
 }
 
 struct ConversationBarItem: Hashable, Identifiable {
@@ -26,7 +26,7 @@ struct ConversationBarItem: Hashable, Identifiable {
 /// is one of them. Join is the room's way in, so it never folds away.
 struct ConversationBarLayout {
   let inline: [ConversationBarItem]
-  /// The More menu's sections: everything else, then what removes or hides, then Open in web.
+  /// The More menu's sections: everything else, then what removes or hides.
   let groups: [[ConversationBarItem]]
 
   init(_ items: [ConversationBarItem], width: CGFloat) {
@@ -47,9 +47,8 @@ struct ConversationBarLayout {
     }
     inline = shown
     groups = [
-      rest.filter { !$0.destructive && $0.command != .web },
+      rest.filter { !$0.destructive },
       rest.filter { $0.destructive },
-      rest.filter { $0.command == .web },
     ].filter { !$0.isEmpty }
   }
 

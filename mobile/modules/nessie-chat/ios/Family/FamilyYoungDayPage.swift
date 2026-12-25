@@ -78,6 +78,7 @@ private struct FamilyYoungCard: View {
             }
           }
           .frame(maxWidth: .infinity, alignment: .leading)
+          FamilyColourDots(colours: entry.named.isEmpty ? [nil] : people.map(\.colour))
           if people.isEmpty {
             NessieAvatar(name: familyText("calendar.wholeFamily"), icon: .users, size: .md)
           } else {
@@ -175,6 +176,7 @@ struct FamilyYoungDayPage: View {
     let seen = familyText("calendar.young.seenBy", ["names": familyList(others.map(\.said))])
     return Button { voice.say(seen) } label: {
       HStack(spacing: NessieSpace.s8) {
+        FamilyColourDots(colours: others.map(\.colour))
         NessieAvatarStack(names: others.map(\.name), size: .sm, limit: 5)
         Text(seen).nessieText(.footnote, .inkMuted).multilineTextAlignment(.leading)
           .frame(maxWidth: .infinity, alignment: .leading)

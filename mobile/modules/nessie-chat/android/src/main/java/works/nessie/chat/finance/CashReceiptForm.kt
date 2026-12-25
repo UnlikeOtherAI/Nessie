@@ -41,6 +41,9 @@ internal fun CashReceiptForm(
         })
     }
     var autoSuggest by remember { mutableStateOf(false) }
+    val start = remember { draft }
+    FinanceUnsaved(if (row == null) draft.source != null || supplier != null
+        else draft.values != start.values || supplier?.id.orEmpty() != row.text("supplierId"))
     var finishing by remember { mutableStateOf(false) }
     val ready = actions.busy == null && !files.busy && !finishing
     LaunchedEffect(files.selection, ready) {
@@ -93,6 +96,8 @@ internal fun ReceiptDecision(
     var date by remember { mutableStateOf(if (posting) access.row.text("date") else "") }
     var reason by remember { mutableStateOf("") }
     var account by remember { mutableStateOf<JSONObject?>(null) }
+    FinanceUnsaved(account != null || reason.isNotEmpty() ||
+        date.isNotEmpty() && (!posting || date != access.row.text("date")))
     val money = access.row.obj("money")
     val amount = financeAmount(money, session.copy.locale)
     NessieSection(title = session.receiptAction(action)) {
@@ -153,6 +158,10 @@ internal fun ReceiptProposals(session: PageSession, access: CashReceiptAccess, c
         open = { session.open(CASH_RECEIPTS + id + "?proposal=" + it) }) { row, valid ->
         val data = row.obj("review")
         if (posting(row)) {
+            NessiePageMargin {
+                NessieNotice(session.finance("cash.postReceiptHelp",
+                    "amount" to financeAmount(data.obj("money"), session.copy.locale)))
+            }
             NessieSection(title = data.text("label")) {
                 NessieValueRow(session.cashText("amount"), financeAmount(data.obj("money"), session.copy.locale))
                 NessieValueRow(session.cashText("account"), data.text("accountName"))

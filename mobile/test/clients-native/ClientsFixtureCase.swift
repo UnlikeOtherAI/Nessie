@@ -1,13 +1,14 @@
 import UIKit
 import XCTest
 
-class ClientsFixtureCase: XCTestCase {
-    let app = XCUIApplication(bundleIdentifier: "com.unlikeotherai.nessie")
-    let pageID = "nessie.native.clients"
-    var page: XCUIElement { app.descendants(matching: .any)[pageID].firstMatch }
+class ClientsFixtureCase: InstalledAppCase {
+    var page: XCUIElement { element("nessie.native.clients") }
+    /// The list of the Clients section: a screen of its own on iPhone, the leading column on iPad.
     var clientsMenu: XCUIElement {
-        app.descendants(matching: .any).matching(identifier: "nessie.interface.navigation")
-            .matching(NSPredicate(format: "label == %@", "Clients")).firstMatch
+        app.descendants(matching: .any).matching(NSPredicate(format:
+            "(identifier == 'nessie.interface.navigation' OR identifier BEGINSWITH 'nessie.interface.menu.')"
+                + " AND label == 'Clients'"
+        )).firstMatch
     }
 
     struct FixtureState: Decodable {
@@ -17,7 +18,7 @@ class ClientsFixtureCase: XCTestCase {
             let mismatches: Int
             let originalKey: String?
         }
-        let grants: [String]
+        let reads: [String]
         let dashboardQueueReads: Int
         let marker: String
         let replies: Int
@@ -57,40 +58,21 @@ class ClientsFixtureCase: XCTestCase {
         app.terminate()
         _ = try fixture("reset")
         XCUIDevice.shared.orientation = orientation
-        app.launchArguments = ["-AppleLanguages", "(en-GB)", "-AppleLocale", "en_GB", "-AppleInterfaceStyle", "Light"]
         launchApp()
     }
 
-    func launchApp() {
-        app.launch()
-        if ProcessInfo.processInfo.environment["CLIENTS_UNSIGNED_SIMULATOR"] == "1" {
-            let warning = app.staticTexts["redbox-error"]
-            if warning.waitForExistence(timeout: 10),
-               warning.label.contains("[expo-notifications] Error reading persisted server registration info"),
-               ["A required entitlement isn't present", "A required entitlement is not present"]
-                    .contains(where: warning.label.contains) {
-                let devMenu = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Runtime version: exposdk:"))
-                if devMenu.firstMatch.exists { app.buttons["Close"].firstMatch.tap() }
-                app.buttons["redbox-dismiss"].tap()
-            }
-        }
-    }
+    func launchApp() { launchSignedIn(["-AppleInterfaceStyle", "Light"]) }
 
     func nativePage() -> XCUIElement {
         XCTAssertTrue(page.waitForExistence(timeout: 20), app.debugDescription)
-        XCTAssertFalse(app.webViews.descendants(matching: .any)[pageID].exists)
         return page
     }
 
-    func assertMailGrant(_ path: String) throws {
-        XCTAssertTrue(try fixture().grants.contains(path), path)
-    }
-
-    func capture(_ name: String) {
-        let image = XCTAttachment(screenshot: app.screenshot())
-        image.name = name
-        image.lifetime = .keepAlways
-        add(image)
+    /// The app read this address below `/api/v1/comms/`: its path, and what its query has to name.
+    func assertRead(_ path: String, _ query: String = "", file: StaticString = #filePath, line: UInt = #line) throws {
+        let reads = try fixture().reads
+        let found = reads.contains { ($0 == path || $0.hasPrefix(path + "?")) && (query.isEmpty || $0.contains(query)) }
+        XCTAssertTrue(found, path + " " + query + "\n" + reads.joined(separator: "\n"), file: file, line: line)
     }
 
     func assertDashboardQueueSettles(at count: Int) throws {
@@ -98,15 +80,5 @@ class ClientsFixtureCase: XCTestCase {
         // Keep the rendered rows visible across several SwiftUI layout cycles.
         RunLoop.current.run(until: Date(timeIntervalSinceNow: 1))
         XCTAssertEqual(try fixture().dashboardQueueReads, count)
-    }
-}
-
-
-extension XCUIElement {
-    func waitAndTap() {
-        let tappable = NSPredicate { [self] _, _ in exists && isHittable && isEnabled }
-        let ready = XCTNSPredicateExpectation(predicate: tappable, object: self)
-        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 15), .completed)
-        tap()
     }
 }

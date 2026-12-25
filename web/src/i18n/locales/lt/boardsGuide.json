@@ -93,7 +93,6 @@
       "Pasirinkite <strong>Sukurti užduotį</strong>. Užduotis pasirodo pirmajame lentos stulpelyje."
     ],
     "after": [
-      "„iPhone“ arba „iPad“ įklijuokite ekrano kopiją į aprašą arba pasirinkite nuotrauką iš nuotraukų bibliotekos.",
       "Jei uždarote langą prieš sukurdami užduotį, jūsų juodraštis išsaugomas kitam kartui."
     ]
   },
@@ -125,7 +124,7 @@
     ],
     "items": [
       "<strong>Komentarai</strong>: rašykite apatinėje dėžutėje ir pasirinkite <strong>Skelbti</strong>. <strong>Pridėti</strong> įdeda failą — kaip dokumentą ar kaip priedą. Savo komentarus galite redaguoti ar ištrinti iš jų meniu.",
-      "<strong>Priedai</strong>: <strong>Įkelti failą</strong> arba įmeskite failus į sąrašą. Pašalinus failą, jis pažymimas kaip pašalintas su jūsų vardu ir pasirinktinai priežastimi; jį vis tiek galima atsisiųsti.",
+      "<strong>Priedai</strong>: <strong>Įkelti failą</strong> arba įmeskite failus į sąrašą. Pašalinus failą, jis pažymimas kaip pašalintas su jūsų vardu ir pasirinktinai priežastimi; jį vis tiek galima atsisiųsti. Pasirinkite failą, kad jį peržiūrėtumėte; garsas ir vaizdo įrašai leidžiami peržiūroje.",
       "<strong>Dokumentai</strong>: susiekite dokumentą ar aplanką iš projekto dokumentų, įkelkite failą arba pradėkite <strong>Nauja pastaba</strong> ar <strong>Nauja spreadsheet</strong>, priklausančią užduočiai. Pasirinkus susietą dokumentą, jis atidaromas Dokumentuose, kur failą galima atsisiųsti. Kiekvienas susietas dokumentas po to išvardija užduotį skiltyje <strong>Susietos užduotys</strong>.",
       "<strong>Žymos</strong>: pasirinkite esamas arba įveskite naują pavadinimą ir sukurkite jį. <strong>Tvarkyti žymas…</strong> atveria lentos žymų nustatymus.",
       "<strong>Veikla</strong>: trečiasis užklausos skirtukas pateikia, kas pasikeitė ir kas tai pakeitė, nuo naujausio, kol užklausa egzistuoja. Jei pakeitime minima kas nors, ko nebegalite atidaryti, sąrašas ten sustoja ir tai pasako."

@@ -2,10 +2,9 @@ import SwiftUI
 
 /// The connect prompt the Personal Assistant posts for communication accounts
 /// (`metadata.card.kind == "comms_connect"`). Each provider row says whether this person already has an
-/// active connection, read from their own `GET /api/v1/comms/connections`, or offers the connect step.
-/// Slack and Microsoft start on the server and open the provider's own sign-in in the system browser, never
-/// in the card; Google's consent is the Google settings screen, which owns it. The card reads the
-/// connections again when the person comes back.
+/// active connection, read from their own `GET /api/v1/comms/connections`, or opens the native
+/// capability picker for its sign-in; only Slack starts directly, it has no capability catalog.
+/// The card reads the connections again when the person comes back.
 struct NativeConnectCommsCard: View {
   @EnvironmentObject private var palette: ChatPalette
   @Environment(\.scenePhase) private var scenePhase
@@ -16,6 +15,7 @@ struct NativeConnectCommsCard: View {
   @State private var busy: String?
   @State private var problem: String?
   @State private var opened = false
+  @State private var picker: IdentifiableID?
 
   private var providers: [String] { CompanionPlans.commsProviders(message["metadata"]) ?? [] }
 
@@ -49,6 +49,14 @@ struct NativeConnectCommsCard: View {
       .onChange(of: scenePhase) { _, phase in
         if phase == .active, opened { Task { await load() } }
       }
+      .sheet(item: $picker) { provider in
+        NavigationStack {
+          ClientsCapabilityPicker(api: api, provider: provider.id) { _ in
+            picker = nil
+            Task { await load() }
+          }
+        }
+      }
     }
   }
 
@@ -77,6 +85,10 @@ struct NativeConnectCommsCard: View {
 
   private func connect(_ provider: String) {
     guard busy == nil else { return }
+    if ["google", "microsoft"].contains(provider) {
+      picker = IdentifiableID(id: provider)
+      return
+    }
     if !CompanionPlans.startsFromCard(provider) {
       navigate("/settings/google")
       opened = true

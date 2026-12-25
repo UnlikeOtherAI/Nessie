@@ -19,7 +19,7 @@ const ROOT_BUILD_TOOLS = ['@types/node', 'typescript', 'tsx', 'turbo'];
 // within admin, web and their server code.
 export const SERVER_ADMIN_SCHEMA_MODULES = new Set([
   'site-agent-routes', 'site-agent-chat', 'landing-teams', 'clients-profile-model',
-  'crm-journal', 'crm-record-watch', 'github-ci', 'sentry-webhooks', 'billing-access',
+  'crm-journal', 'crm-record-watch', 'github-ci', 'sentry-webhooks',
   'comms-saved-reply-import', 'finance-issuer', 'finance-capabilities', 'finance-money',
   'finance-clients', 'finance-schedule', 'finance-books', 'finance-drafts', 'finance-draft-evidence',
   'finance-forecast-admission', 'finance-bank-connections', 'finance-cash', 'finance-cash-bank', 'finance-cash-classification',
@@ -32,6 +32,7 @@ export const SERVER_ADMIN_SCHEMA_MODULES = new Set([
   'finance-native-setup', 'finance-native-source', 'finance-native-transport',
   'finance-accountant-package', 'finance-accountant-country-models', 'finance-payroll-live',
   'finance-entities', 'finance-country-tax', 'finance-compliance', 'finance-cfo-sandbox',
+  'finance-invoicing-jurisdictions/index', 'finance-invoicing-jurisdictions/types',
   'finance-payroll/contract', 'finance-payroll/uk-payroll', 'finance-payroll/eu-west/shared',
   'finance-payroll/live/calculation', 'finance-payroll/live/fields',
   'dev-model-preferences',

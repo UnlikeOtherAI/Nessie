@@ -130,6 +130,29 @@ export const createDocumentLane = (input: {
    */
   const collectors = new Set<(document: DocumentNotification['document']) => void>()
 
+  const deliverTo = async (
+    connection: DocumentSseConnection,
+    document: DocumentNotification['document'],
+  ): Promise<void> => {
+    // Dropped before the entitlement query, not after: a saturated socket
+    // cannot be written to either way, and the query is the expensive half.
+    if (connection.saturated) return
+    if (!(await canAccessPage(connection))) {
+      // An EOF triggers the existing reconnect/onOpen REST catch-up. Keeping
+      // this socket alive would silently lose a final event during an outage.
+      documentConnections.delete(connection)
+      try { connection.response.end?.() } catch { /* A closed transport carries no event. */ }
+      return
+    }
+    if (input.admitsSession && !await input.admitsSession(connection)) return
+    if (documentConnections.has(connection)) writeDocumentSseEvent(connection, document)
+  }
+
+  // One line per socket. The checks above answer from memory most of the time
+  // and from the database now and then, so without it an event would overtake
+  // the one before it, and a reader of a numbered stream would see a gap.
+  const lines = new WeakMap<DocumentSseConnection, Promise<void>>()
+
   const deliverDocumentNotification = async (
     notification: DocumentNotification,
   ): Promise<void> => {
@@ -138,21 +161,14 @@ export const createDocumentLane = (input: {
     for (const collector of collectors) {
       try { collector(document) } catch { /* A collector's own failure is its route's to report. */ }
     }
-    for (const connection of documentConnections) {
-      if (connection.pageId !== document.pageId) continue
-      // Dropped before the entitlement query, not after: a saturated socket
-      // cannot be written to either way, and the query is the expensive half.
-      if (connection.saturated) continue
-      if (!(await canAccessPage(connection))) {
-        // An EOF triggers the existing reconnect/onOpen REST catch-up. Keeping
-        // this socket alive would silently lose a final event during an outage.
-        documentConnections.delete(connection)
-        try { connection.response.end?.() } catch { /* A closed transport carries no event. */ }
-        continue
-      }
-      if (input.admitsSession && !await input.admitsSession(connection)) continue
-      if (documentConnections.has(connection)) writeDocumentSseEvent(connection, document)
-    }
+    await Promise.all([...documentConnections]
+      .filter((connection) => connection.pageId === document.pageId)
+      .map((connection) => {
+        const turn = (lines.get(connection) ?? Promise.resolve()).then(() => deliverTo(connection, document))
+        // A failed check is reported to this event's caller and holds up nothing behind it.
+        lines.set(connection, turn.catch(() => undefined))
+        return turn
+      }))
   }
 
   /** Listen to one page's lane events until the returned function is called. */

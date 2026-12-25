@@ -1,0 +1,114 @@
+{
+  "cs": {
+    "arrange": {
+      "move": "Přesunout",
+      "moveLeft": "Posunout doleva",
+      "moveRight": "Posunout doprava",
+      "narrower": "Užší",
+      "resize": "Změnit velikost",
+      "shorter": "Nižší",
+      "taller": "Vyšší",
+      "wider": "Širší"
+    },
+    "grid": {
+      "openLink": "Otevřít odkaz",
+      "openRow": "Otevřít řádek"
+    }
+  },
+  "de": {
+    "arrange": {
+      "move": "Verschieben",
+      "moveLeft": "Nach links",
+      "moveRight": "Nach rechts",
+      "narrower": "Schmaler",
+      "resize": "Größe ändern",
+      "shorter": "Niedriger",
+      "taller": "Höher",
+      "wider": "Breiter"
+    },
+    "grid": {
+      "openLink": "Link öffnen",
+      "openRow": "Zeile öffnen"
+    }
+  },
+  "en-GB": {
+    "arrange": {
+      "move": "Move",
+      "moveLeft": "Move left",
+      "moveRight": "Move right",
+      "narrower": "Narrower",
+      "resize": "Resize",
+      "shorter": "Shorter",
+      "taller": "Taller",
+      "wider": "Wider"
+    },
+    "grid": {
+      "openLink": "Open link",
+      "openRow": "Open row"
+    }
+  },
+  "en-US": {
+    "arrange": {
+      "move": "Move",
+      "moveLeft": "Move left",
+      "moveRight": "Move right",
+      "narrower": "Narrower",
+      "resize": "Resize",
+      "shorter": "Shorter",
+      "taller": "Taller",
+      "wider": "Wider"
+    },
+    "grid": {
+      "openLink": "Open link",
+      "openRow": "Open row"
+    }
+  },
+  "es": {
+    "arrange": {
+      "move": "Mover",
+      "moveLeft": "Mover a la izquierda",
+      "moveRight": "Mover a la derecha",
+      "narrower": "Más estrecho",
+      "resize": "Cambiar tamaño",
+      "shorter": "Más bajo",
+      "taller": "Más alto",
+      "wider": "Más ancho"
+    },
+    "grid": {
+      "openLink": "Abrir enlace",
+      "openRow": "Abrir fila"
+    }
+  },
+  "fr": {
+    "arrange": {
+      "move": "Déplacer",
+      "moveLeft": "Déplacer vers la gauche",
+      "moveRight": "Déplacer vers la droite",
+      "narrower": "Plus étroit",
+      "resize": "Redimensionner",
+      "shorter": "Moins haut",
+      "taller": "Plus haut",
+      "wider": "Plus large"
+    },
+    "grid": {
+      "openLink": "Ouvrir le lien",
+      "openRow": "Ouvrir la ligne"
+    }
+  },
+  "it": {
+    "arrange": {
+      "move": "Sposta",
+      "moveLeft": "Sposta a sinistra",
+      "moveRight": "Sposta a destra",
+      "narrower": "Più stretto",
+      "resize": "Ridimensiona",
+      "shorter": "Più basso",
+      "taller": "Più alto",
+      "wider": "Più largo"
+    },
+    "grid": {
+      "openLink": "Apri link",
+      "openRow": "Apri riga"
+    }
+  }
+}

@@ -100,7 +100,7 @@
   "files": {
     "title": "Files and remote images",
     "items": [
-      "Open an attachment to preview it. On iPhone and iPad it opens in Quick Look, and on Android in the system viewer.",
+      "Open an attachment to preview it. In the phone apps, sound and video play inside Nessie. Other files open in Quick Look on iPhone and iPad; on Android, a file Nessie cannot show opens in another app.",
       "Download a file, or choose <strong>Save to Documents</strong> to put a copy in a folder in <documents>Documents</documents>.",
       "Remote pictures in emails from others are blocked, so the sender cannot tell that you opened the message; choose <strong>Load images</strong> if you trust it. Your own sent emails always show their images."
     ]
@@ -141,7 +141,7 @@
     "title": "On phones and desktop",
     "items": [
       "iPhone and iPad: native mail screens with swipe actions and Quick Look. iPad shows the menu, the list and the message side by side.",
-      "Android: native screens with swipe and undo, a list and message side by side on wide screens, and the system’s own file viewer and save screen.",
+      "Android: native screens with swipe and undo, a list and message side by side on wide screens, and the system’s own save screen for files.",
       "Desktop app: a <strong>Mail</strong> menu with shortcuts for a new email, reply, reply all, archive and syncing all mailboxes."
     ]
   },

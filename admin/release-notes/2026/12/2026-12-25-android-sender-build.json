@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Keep the Android app’s sender screen buildable",
+  "changes": [
+    "The Clients screen that shows a customer’s emails beside their agent’s messages no longer returns early from a Compose key block, which Kotlin compiled but the Android packaging step refused.",
+    "The mobile-android check now builds an APK instead of only compiling the Kotlin, so code that cannot be packaged fails it."
+  ]
+}

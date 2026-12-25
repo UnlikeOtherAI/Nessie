@@ -48,7 +48,7 @@
   "designPreview": {
     "title": "Velg farger og skrifter",
     "text": [
-      "Et åpent design viser skriftparene sine i en rad over e-posten, og fargeskjemaene som en kolonne med prikker til høyre. Trykk på en, så ser du e-posten endre seg. <strong>Bilder</strong> endrer bransjen, og på en bred skjerm viser <strong>Datamaskin</strong> og <strong>Telefon</strong> e-posten i begge bredder. <strong>Alle design</strong> går tilbake til listen."
+      "Et åpent design viser skriftparene sine i en rad over e-posten, og fargeskjemaene som en kolonne med prikker til høyre. Trykk på en, så ser du e-posten endre seg. <strong>Bilder</strong> endrer bransjen, og på en bred skjerm viser <strong>Datamaskin</strong> og <strong>Telefon</strong> e-posten i begge bredder. <strong>Alle design</strong> går tilbake til listen. I appene for iPhone, iPad og Android velger du i stedet fra listene <strong>Farger</strong> og <strong>Skrifter</strong> over e-posten."
     ],
     "figure": {
       "alt": "Et nyhetsbrevdesign åpnet stort, med fire skriftpar over seg, seks fargeprikker til høyre og en knapp for Bruk dette designet.",
@@ -94,8 +94,8 @@
     "text": [
       "Redigeringsverktøyet har 31 blokker i seks grupper. Dra én inn i e-posten, eller trykk på den for å legge den til etter blokken du har valgt. Velg en blokk i e-posten for å endre ordene og innstillingene.",
       "Merk ord i en tekstblokk og bruk verktøylinjen til å formatere dem eller legge til en lenke.",
-      "Sveip sidelengs i forhåndsvisningen for datamaskin på telefonen for å se hele bredden på e-posten.",
-      "Hvis automatisk lagring på Android mislykkes etter at du har trykket på Tilbake, kan du prøve igjen, forkaste endringene eller fortsette å redigere.",
+      "I nettleseren på en telefon sveiper du sidelengs i forhåndsvisningen for datamaskin for å se hele bredden på e-posten. I appene for iPhone, iPad og Android viser <strong>Datamaskin</strong> hele bredden, forminsket så den får plass.",
+      "I appene for iPhone, iPad og Android redigerer du rett i e-posten. Trykk på en blokk for å velge den, og skriv i overskrifter, tekst og knapper der de står. Plusstegnet over eller under en valgt blokk legger til en ny der. Hold på en blokk og dra den for å flytte den, eller bruk linjen nederst på skjermen: <strong>Angre</strong>, <strong>Gjør om</strong>, <strong>Flytt opp</strong>, <strong>Flytt ned</strong> og <strong>Rediger</strong> for innstillingene til blokken. Menyen på linjen dupliserer eller fjerner blokken og flytter den inn i kortet, kolonnene eller båndet ved siden av. <strong>Disposisjon</strong> viser alle blokkene, og når du trykker på en, åpnes innstillingene.",
       "Hvis noen andre har redigert utkastet, kan du laste inn den nyere versjonen. Bekreft bare hvis du vil forkaste endringene du ikke har lagret.",
       "Hvis teamet ditt ikke har valgt en bildemappe ennå, åpner du innstillingene for nyhetsbrevet fra redigeringsverktøyet og velger en mappe."
     ],
@@ -178,7 +178,7 @@
       "Gå til <strong>Nyhetsbrev</strong> › <strong>Påmeldingsskjemaer</strong> og trykk på <strong>Nytt påmeldingsskjema</strong>.",
       "Velg listen folk blir med på under <strong>Folk melder seg på</strong> – eller la skjemaet ha sin egen nye liste – og <strong>Språk</strong>. Trykk på <strong>Opprett skjema</strong>.",
       "På fanen <strong>Skjema</strong> skriver du hva skjemaet sier, legger til et felt for fornavn eller etternavn hvis du vil, velger et <strong>Utseende</strong>, og velger postboksen bekreftelsen kommer fra.",
-      "Under <strong>Legg til på nettstedet ditt</strong> trykker du på <strong>Kopier kode</strong> og limer den inn på nettstedet ditt, eller deler <strong>Lenke til skjemaet</strong> som Nessie er vert for. På Android kan du også dele den publiserte lenken fra denne skjermen."
+      "Under <strong>Legg til på nettstedet ditt</strong> trykker du på <strong>Kopier kode</strong> og limer den inn på nettstedet ditt, eller deler <strong>Lenke til skjemaet</strong> som Nessie er vert for."
     ],
     "after": [
       "Hver påmelding bekreftes med e-post før den teller, så ingen legges til fordi noen andre skrev inn adressen. Fanen <strong>Påmeldinger</strong> viser hver enkelt, flagger engangs- eller mistenkelige påmeldinger, og kan sende bekreftelsen på nytt.",

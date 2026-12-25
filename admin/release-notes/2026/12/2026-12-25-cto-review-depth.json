@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "CTO agents match the number of reviewers to the risk",
+  "changes": [
+    "A CTO agent now asks for one independent reviewer on a small change that is easy to undo. It asks for two, from different model families, for sign-in, permissions, billing, secrets, stored data and changes whose risk is unclear.",
+    "The two Review rows in Dev › Model preferences say when each reviewer is used. Rows your team edited stay as they are, and your own review rules still come first."
+  ]
+}

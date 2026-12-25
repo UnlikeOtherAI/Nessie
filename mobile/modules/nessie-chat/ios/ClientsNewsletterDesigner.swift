@@ -71,7 +71,7 @@ struct NewsletterDesigner: View {
           }
           event = ""
         }
-      } catch { if !Task.isCancelled && store.api.isActive { self.error = error.localizedDescription } }
+      } catch { if !Task.isCancelled && store.api.isActive { self.error = newsletterRefusal(error, newsletterText("builder.designer.failed")) } }
     }
   }
 }

@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 
 struct NewsletterSettings: View {
@@ -32,6 +33,9 @@ struct NewsletterSettings: View {
           if alerts["channel"].text == "email" && alerts["emailUnavailable"].yes { Text(newsletterText("settings.subscriberAlerts.emailUnavailable")) }
           NewsletterChoices(title: "settings.subscriberAlerts.frequency", value: alerts["cadence"].text,
             options: ["immediate","daily","weekly"].map { ($0,newsletterText("settings.subscriberAlerts." + $0)) }) { alertChange("cadence",$0) }
+          Text(newsletterText("settings.subscriberAlerts."
+            + (alerts["channel"].text == "email" ? "deliveryWindow" : "notificationWindow"),
+            ["timezone": alerts["timezone"].text])).font(.caption)
         }
       }
       Section(newsletterText("settings.followUp.title")) {
@@ -68,7 +72,7 @@ struct NewsletterSettings: View {
               query.queryItems = [.init(name:"limit",value:"100"),.init(name:"cursor",value:cursor)]
             }
             spaces = rows
-          } catch { if !Task.isCancelled { store.error = error.localizedDescription } }
+          } catch { if !Task.isCancelled { store.error = newsletterRefusal(error, newsletterText("home.loadFailed")) } }
         }
         .task(id: space) {
           folders = []
@@ -77,7 +81,7 @@ struct NewsletterSettings: View {
             let rows = try await store.api.get("/api/v1/knowledge/spaces/" + space + "/page-summaries").items
             try Task.checkCancellation()
             folders = rows.filter { $0["kind"].text == "folder" }
-          } catch { if !Task.isCancelled { store.error = error.localizedDescription } }
+          } catch { if !Task.isCancelled { store.error = newsletterRefusal(error, newsletterText("home.loadFailed")) } }
         }
         if !space.isEmpty {
           ForEach(folders, id: \.id) { folder in
@@ -85,9 +89,14 @@ struct NewsletterSettings: View {
           }
         }
       }
-      brandSettings.task { do { catalogue = try ClientsOfflineRenderer.value("catalogue") } catch { store.error = error.localizedDescription } }
+      brandSettings.task { do { catalogue = try ClientsOfflineRenderer.value("catalogue") } catch { store.error = newsletterRefusal(error, newsletterText("native.failed")) } }
       Section(newsletterText("settings.sending.title")) {
         Button(newsletterText("settings.sending.from")) { store.open("/admin/email-addresses") }
+        let addresses = store.rows("senders").map { $0["address"].text }
+        if store.records["senders"] != nil {
+          Text(addresses.isEmpty ? newsletterText("settings.sending.noAddresses") : addresses.joined(separator: " · "))
+            .font(.caption)
+        }
         NewsletterField(key: "settings.sending.address", initial: settings["postalAddress"].text, limit: 500) { save("postalAddress",$0) }
       }
       NewsletterChallenge(store: store, challenge: settings["challenge"])
@@ -107,7 +116,10 @@ struct NewsletterSettings: View {
         let links = brand["socialLinks"].items
         ForEach(links.indices, id: \.self) { index in
           let link = links[index]
-          Text(link["network"].text.capitalized)
+          HStack(spacing: NessieSpace.s8) {
+            NessieBrandMark(socialNetworkMark(link["network"].text))
+            Text(link["network"].text.capitalized)
+          }
           NewsletterField(key: "builder.fields.profileUrl", initial: link["url"].text, limit: 2000) { address in
             var rows = links
             rows[index] = link.changing("url",to:.string(address))
@@ -131,13 +143,16 @@ struct NewsletterSettings: View {
         if settings["picturesFolder"] == .null { Text(newsletterText("designs.brand.picturesNoFolder")) }
         else {
           ForEach(catalogue["slots"].items, id: \.self) { slot in
-            Picker(newsletterSlotName(slot.text), selection: Binding(get: { brand["ownPictures"][slot.text].text }, set: { value in
+            NewsletterBrandPicture(
+              assets: NewsletterPictureChoices(
+                api: store.api, folder: settings["picturesFolder"], pictures: store.records["pictures"]?.items ?? [],
+                loaded: store.records["pictures"] != nil, refresh: { await store.refresh() }),
+              title: newsletterSlotName(slot.text),
+              value: brand["ownPictures"][slot.text].text
+            ) { value in
               var pictures = brand["ownPictures"].newsletterJSON as? [String:Any] ?? [:]
               pictures[slot.text] = value.isEmpty ? nil : value
               save("brand", ["ownPictures":pictures])
-            })) {
-              Text(newsletterText("designs.brand.clearPicture")).tag("")
-              ForEach(store.records["pictures"]?.items ?? [], id: \.id) { Text($0.label).tag($0.id) }
             }
           }
         }
@@ -162,6 +177,7 @@ private struct NewsletterChallenge: View {
       if !provider.isEmpty {
         TextField(newsletterText("settings.challenge.siteKey"), text: $siteKey).autocorrectionDisabled().textInputAutocapitalization(.never)
         SecureField(newsletterText("settings.challenge.secret"), text: $secret)
+          .secretOnScreen(!secret.isEmpty)
         if challenge["secretSet"].yes { Text(newsletterText("settings.challenge.secretHeld")).font(.caption) }
       }
       Button(newsletterText("settings.challenge.save")) {

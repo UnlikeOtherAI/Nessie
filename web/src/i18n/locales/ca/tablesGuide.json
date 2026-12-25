@@ -138,7 +138,7 @@
         "No hi ha fórmules ni enllaços entre files de taules diferents. L'única cerca entre taules és el filtre <strong>està a una columna d'una altra taula</strong>.",
         "«Aquesta setmana», «el mes passat» i «en els últims 30 dies» es calculen en UTC.",
         "Un spreadsheet importat des de Docs es llegeix a l'última versió desada.",
-        "Una taula funciona al telèfon com una llista: cerca, obre una fila per editar-ne els camps, o tria <strong>Mostra com a taula</strong> per a la graella completa.",
+        "A les aplicacions, un iPad o una tauleta Android mostra una taula com una graella que podeu editar, on podeu enganxar i ajustar l’amplada de les columnes. Al telèfon, una taula és una llista de fitxes: obriu-ne una per editar-ne els camps, o trieu <strong>Mostra com a taula</strong> al menú de la taula per veure la graella.",
         "Si qui gestiona el teu Nessie desactiva les Taules, desapareix la secció Taules, i també les eines de taules dels agents i dels programes d'IA connectats."
       ]
     }

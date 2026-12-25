@@ -12,6 +12,7 @@ const schemas = {
   read: object({ path: { type: 'string', maxLength: 240 }, offset: { type: 'integer', minimum: 0 }, observation }),
   edit: object({ observation, operations: { type: 'array', minItems: 1, maxItems: 64, items: { anyOf: [
     operation('create_file', { path: string, content: string }, ['path', 'content']),
+    operation('write_file', { path: string, content: string }, ['path', 'content']),
     operation('edit_file', { path: string, find: { ...string, minLength: 1 }, replace: string }, ['path', 'find', 'replace']),
     operation('delete_file', { path: string }, ['path']),
     operation('set_mode', { mode: { enum: ['card', 'line'] } }, ['mode']),
@@ -78,14 +79,16 @@ export const createWireframeSiteAgentCapabilities = (owner: Owner): SiteAgentCap
         nextOffset: offset + 8000 < content.files[path]!.length ? offset + 8000 : null }
     }),
     definition('edit', 'Edit the open wireframe through its normal package editor. Apply atomic create_file, '
-      + 'edit_file (exact single find/replace), delete_file or set_mode operations at the inspected revision. '
+      + 'write_file (a whole file, new or existing), edit_file (exact single find/replace), delete_file or set_mode operations at the inspected revision. '
       + 'Existing files must have been read in this observation. All edits save together or none do; re-read after '
       + 'a conflict. Changes appear in the current preview and file list.', true, async (input, signal) => {
       const state = admitted(input, signal)
       const parsed = PackageDeltaSchema.safeParse({ revision: state.revision, operations: input.operations })
       if (!parsed.success) return refuse('invalid_package_edit')
+      const existing = parseDocumentPackage(state.body).files
       for (const operation of parsed.data.operations) {
-        if ((operation.type === 'edit_file' || operation.type === 'delete_file') && !lease!.read.has(operation.path)) {
+        if (operation.type === 'set_mode' || operation.type === 'create_file') continue
+        if ((operation.type !== 'write_file' || Object.hasOwn(existing, operation.path)) && !lease!.read.has(operation.path)) {
           return refuse('package_file_not_observed')
         }
       }

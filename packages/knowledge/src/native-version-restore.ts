@@ -31,7 +31,9 @@ export const restoreVersion = async (
         throw new KnowledgeConflictError('Only an authorized person may restore required agent instructions')
       }
       const version = await tx.knowledgePageVersion.findFirst({
-        where: { id: input.versionId, pageId: input.pageId, supersededDraft: false },
+        // A draft that was replaced can be gone back to only as a step of its design.
+        where: { id: input.versionId, pageId: input.pageId,
+          ...(input.keepStep ? {} : { supersededDraft: false }) },
         include: versionInclude,
       })
       if (!version) return null
@@ -47,6 +49,7 @@ export const restoreVersion = async (
         body: projection?.body ?? version.body,
         bodyRef: projection ? null : version.bodyRef,
         attachmentId: version.attachmentId,
+        ...(input.keepStep ? { draftPinned: true, keepReplaced: true } : {}),
         sourceContentHash: projection?.sourceContentHash ?? version.sourceContentHash,
         authorType: input.authorType,
         authorId: input.authorId,

@@ -10,7 +10,7 @@
       "在主侧边栏中打开 <strong>Projects</strong>（项目）下方的 <strong>Dev</strong>。它默认打开 <strong>Work</strong>（工作）。",
       "Dev 的菜单有三个页面：<strong>Work</strong>、<strong>Machines</strong>（机器）和 <strong>Failing CI</strong>（失败的 CI），之后是 <strong>Needs you</strong>（需要你处理）和 <strong>Tickets in progress</strong>（进行中的工单），每个工单一行。其后的 <strong>T3 Sessions</strong> 中是你的 T3 Code 会话；点击即可展开或收起列表。",
       "在手机上，Dev 打开的是它的菜单。从中选择 <strong>Work</strong> 或某个工单。",
-      "机器自己的页面从 <strong>Machines</strong> 中它所在的行打开。页面上有 <strong>Monitor</strong>（监控）、<strong>Computer sessions</strong>（电脑会话）和 <strong>Availability</strong>（可用时间）标签页，顶部有 <strong>Pause all work</strong>（暂停全部工作）。"
+      "机器自己的页面从 <strong>Machines</strong> 中它所在的行打开。页面上有 <strong>Monitor</strong>（监控）、<strong>Computer sessions</strong>（电脑会话）和 <strong>Availability</strong>（可用时间）标签页，顶部有 <strong>Pause all work</strong>（暂停全部工作）。<strong>Monitor</strong> 以图表显示过去 60 秒的处理器和显卡使用率；在手机和平板应用中，触摸图表即可查看某一时刻的数值。"
     ]
   },
   "before": {
@@ -57,6 +57,7 @@
       "在 <strong>Working on it</strong> 下，每一行是一个编程会话：<strong>Main session</strong>（主会话）、<strong>Review session</strong>（评审会话）或 <strong>Helper session</strong>（辅助会话），并显示状态、机器和模型。",
       "打开 T3 Code 会话阅读它做了什么：你的指示、智能体的消息以及它运行的每个工具，结果用 <strong>Show output</strong>（显示输出）查看。在 T3 Code 会话中向上滚动，即可自动加载更早的消息。",
       "要回复会话或改变它的方向，按 <strong>Open in T3 Code</strong>。",
+      "<strong>Tokens used</strong>（已用令牌）显示每个模型在此工单的 T3 Code 会话中读取和写入了多少，以及有多少次运行失败或重新启动。“At least”（至少）表示有一部分用量未上报。要看到这些数字，运行 T3 Code 的机器上需要最新版的 Nessie Computer。",
       "底部的 <strong>What happened</strong>（发生了什么）按从新到旧列出工单的事件。顶部的 <strong>Open ticket</strong>（打开工单）和 <strong>Open work conversation</strong>（打开工作对话）带你前往看板上的工单，以及智能体关于它的对话。"
     ],
     "readOnly": "Dev 中的会话页面只是记录。你在那里做的任何操作都不会传到会话；请在 T3 Code 中回复它。",
@@ -153,17 +154,17 @@
     "agentPicks": "智能体需要的就是这些。它能看到你的 T3 Code 在哪些电脑上运行、里面有哪些项目，并为每个工单自行挑选项目；你不用为它填写项目或地址。"
   },
   "apps": {
-    "title": "iPhone 和 iPad 应用中的 Dev",
-    "intro": "在 iPhone 和 iPad 应用中，打开 <strong>More</strong>（更多）标签页并选择 <strong>Dev</strong>。它先打开自己的菜单（<strong>Work</strong>、<strong>Machines</strong> 和 <strong>Failing CI</strong>，然后是需要你处理的工单和进行中的工单），在任何屏幕上下拉都可以重新读取。",
+    "title": "手机应用中的 Dev",
+    "intro": "在手机应用中，打开<strong>More</strong>并选择<strong>Dev</strong>。它先打开自己的菜单（<strong>Work</strong>、<strong>Machines</strong> 和 <strong>Failing CI</strong>，然后是需要你处理的工单和进行中的工单），在任何屏幕上下拉都可以重新读取。",
     "items": [
       "<strong>Work</strong>：在 <strong>In progress</strong>（进行中）和 <strong>Done</strong>（已完成）之间切换，并打开工单。",
       "工单：查看它的阶段、编程会话和 <strong>What happened</strong>（发生了什么），并在 <strong>Where it runs</strong>（在哪里运行）下选择平台或机器。会话在等你时，按 <strong>Answer in T3 Code</strong>（在 T3 Code 中回复）。",
       "会话日志：查看 T3 Code 会话做了什么。要回复它，按 <strong>Open in T3 Code</strong>（在 T3 Code 中打开）。",
       "<strong>Machines</strong>：查看团队机器、你的电脑和与你共享的电脑的 <strong>Capacity</strong>（容量），并查看 T3 Code 连接。",
-      "机器：在 <strong>Availability</strong>（可用时间）下设置机器是什么、编程会话和构建的时段、<strong>Sessions at once</strong>（同时会话数）和 <strong>Lend to the team</strong>（借给团队），或按 <strong>Pause all work</strong>（暂停全部工作）或 <strong>Resume work</strong>（恢复工作）。每个选择在你操作时即保存。时段使用日期下方显示的时区。"
+      "机器：在 <strong>Availability</strong>（可用时间）下设置机器是什么、编程会话和构建的时段、<strong>Sessions at once</strong>（同时会话数）和 <strong>Lend to the team</strong>（借给团队），或按 <strong>Pause all work</strong>（暂停全部工作）或 <strong>Resume work</strong>（恢复工作）。每个选择在你操作时即保存。时段使用日期下方显示的时区。",
+      "编码会话：连接允许时，可以发送消息或停止会话。终端屏幕只能查看，无法输入。"
     ],
-    "pages": "在网页、iOS 和 Android 上，Dev 会在重新连接时显示保存在这台设备上的会话和消息。Nessie 确认你的访问权限后，你就可以再次发送消息。在 iOS 和 Android 上，打开 Builderella 可查看构建日志，打开 DeepTest 可跟踪已有工单的进度。",
-    "android": "在 Android 上，打开“更多”并选择“Dev”，即可查看工单、阅读会话日志或调整计算机的可用时间。从 Dev 菜单打开工单或编程会话。等待你处理的工单排在最前面。"
+    "pages": "在网页、iOS 和 Android 上，Dev 会在重新连接时显示保存在这台设备上的会话和消息。Nessie 确认你的访问权限后，你就可以再次发送消息。在 iOS 和 Android 上，打开 Builderella 可查看构建日志，打开 DeepTest 可跟踪已有工单的进度。"
   },
   "words": {
     "title": "这些词的含义",

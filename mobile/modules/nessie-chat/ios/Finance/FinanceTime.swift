@@ -10,6 +10,7 @@ private func periodLabel(_ period: ChatValue) -> String {
 }
 
 struct FinanceTime: View {
+  @Environment(\.financeLeave) private var leave
   let session: FinanceSession
   private var own: Bool { session.route.path == "/finance/live/me" }
   private var endpoint: String { own ? "me/time" : "payroll/time" }
@@ -17,7 +18,7 @@ struct FinanceTime: View {
 
   var body: some View {
     FinanceRead(session: session, load: load) { page, current, refresh in
-      NessieScreen(surface: .grouped, onRefresh: { await MainActor.run { refresh() } }, content: {
+      FinanceScreen(refresh: { refresh() }, content: {
         if page["period"] == .null { NessieEmptyState(timeCopy("noPeriod")) } else {
           sheet(page, current: current, refresh: refresh)
         }
@@ -54,7 +55,9 @@ struct FinanceTime: View {
     items.append(URLQueryItem(name: "period", value: period))
     if let person { items.append(URLQueryItem(name: "person", value: person)) }
     address.queryItems = items
-    if let next = address.string { session.open(next) }
+    guard let next = address.string else { return }
+    let open = { session.open(next) }
+    if let leave { leave.go(open) } else { open() }
   }
 
   @ViewBuilder private func sheet(

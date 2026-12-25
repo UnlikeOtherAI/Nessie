@@ -1,5 +1,5 @@
 {
-  "intro": "Dokumenty sú miesto, kam váš tím ukladá to, čo zapisuje: plány, poznámky, spreadsheety, wireframy a každý súbor, ktorý nahráte. Ľudia a agenti pracujú v tých istých dokumentoch s tými istými pravidlami prístupu a každá zmena sa uchová ako verzia, ku ktorej sa môžete vrátiť.",
+  "intro": "Dokumenty sú miesto, kam váš tím ukladá to, čo zapisuje: plány, poznámky, spreadsheety, webové stránky, wireframy a každý súbor, ktorý nahráte. Ľudia a agenti pracujú v tých istých dokumentoch s tými istými pravidlami prístupu a každá zmena sa uchová ako verzia, ku ktorej sa môžete vrátiť.",
   "sections": {
     "find": {
       "title": "Kde to nájdete",
@@ -74,11 +74,11 @@
       ]
     },
     "create": {
-      "title": "Vytvorte dokument, spreadsheet, tabuľku alebo wireframe",
+      "title": "Vytvorte dokument, spreadsheet, tabuľku, webovú stránku alebo wireframe",
       "steps": [
         "Otvorte priečinok, kam má patriť.",
-        "Stlačte <strong>Nové</strong> a vyberte <strong>Priečinok</strong>, <strong>Dokument</strong>, <strong>Spreadsheet</strong>, <strong>Tabuľku</strong>, <strong>Wireframe</strong> alebo <strong>Nahrať…</strong>.",
-        "Napíšte názov. Nový dokument sa otvorí v editore; spreadsheet alebo wireframe sa otvorí pripravený na použitie."
+        "Stlačte <strong>Nové</strong> a vyberte <strong>Priečinok</strong>, <strong>Dokument</strong>, <strong>Spreadsheet</strong>, <strong>Tabuľku</strong>, <strong>Web</strong>, <strong>Wireframe</strong> alebo <strong>Nahrať…</strong>.",
+        "Napíšte názov. Nový dokument sa otvorí v editore; spreadsheet sa otvorí pripravený na použitie. Pri webe alebo wireframe namiesto toho napíšte, na čo má slúžiť."
       ],
       "after": [
         "Kliknutie pravým tlačidlom na prázdnu časť priečinka ponúka rovnaké možnosti. Prázdny priečinok zobrazuje tlačidlá pre tie, ktoré do neho patria.",
@@ -123,23 +123,47 @@
         "Vyberte priečinok, do ktorého môžete zapisovať. Uložený súbor prevezme pravidlá prístupu priečinka, preto pred uložením skontrolujte, kto ho môže čítať."
       ]
     },
-    "htmlMockups": {
-      "title": "HTML makety",
+    "website": {
+      "title": "Navrhnite webovú stránku",
       "text": [
-        "Nahrajte samostatný súbor HTML, ak už máte navrhnutú stránku. Vyberte wireframe, ak chcete načrtnúť viac stránok so spoločnými komponentmi; jeho stránky sú napísané v YAML. Agent môže za vás upraviť ktorýkoľvek z nich.",
-        "Dokumenty zobrazujú HTML makety a wireframy vo vloženom náhľade. Súbor HTML má tri zobrazenia: <strong>Preview</strong> zobrazuje stránku, <strong>Code</strong> zobrazuje jej HTML v editore a <strong>Side by side</strong> zobrazuje obe, pričom sa stránka aktualizuje, keď píšete. Vyberte <strong>Phone</strong>, ak chcete vidieť stránku v šírke telefónu.",
-        "Ak chcete zmeniť znenie bez zásahu do kódu, v Preview stlačte <strong>Edit text</strong> a píšte na stránke. JavaScript zostáva vypnutý, kým nezapnete <strong>Interactive preview</strong>, ktorý spustí samostatný súbor HTML, aby ste mohli vyskúšať jeho ovládacie prvky.",
-        "Ak chcete, aby agent zmenil stránku, napíšte, čo chcete zmeniť, do chatu vedľa nej. Na širokej obrazovke je chat otvorený vľavo; <strong>Chat</strong> ho skryje alebo zobrazí. Konverzácia je súkromná len pre vás. Zmeny sa až do zverejnenia ukladajú do rovnakého konceptu.",
+        "Opíšte web, ktorý chcete, a <strong>Web Designer</strong>, jeden z agentov priamo od Nessie, ho vytvorí pred vašimi očami. Meníte ho rovnako: povedzte, čo má byť inak, alebo na to ukážte."
+      ],
+      "steps": [
+        "Vyberte <strong>Vytvoriť</strong> → <strong>Web</strong>. V priečinku vyberte <strong>Nové</strong> → <strong>Web</strong>.",
+        "Povedzte, na čo web slúži a čo na ňom má byť, alebo začnite nápadom. Potom stlačte <strong>Design it</strong>.",
+        "Sledujte, ako sa stránka píše, zhora nadol. Ďalšiu správu môžete písať už počas práce.",
+        "O zmeny požiadajte v chate vedľa stránky. Časť, ktorá sa mení, je na stránke označená."
+      ],
+      "items": [
+        "<strong>Povedzte, ako má pôsobiť.</strong> Stačí „pokojne a svetlo“ alebo „výrazne, na tmavom pozadí“: Web Designer k tomu vyberie písma, farby a rozloženie. Fotky, ktoré pridá sám, sú len ukážky. Skôr než stránku zdieľate, vymeňte ich za vlastné.",
+        "<strong>Ukážte na časť.</strong> Stlačte <strong>Point & ask</strong>, kliknite na nadpis, obrázok alebo celú sekciu a povedzte, čo sa na nej má zmeniť. Fungujú aj šípky a Enter.",
+        "<strong>Pridajte vlastné obrázky.</strong> Vložte ich alebo pretiahnite do chatu a povedzte, kam patria. Uložia sa do rovnakého priečinka ako stránka. Môžete ich pridať aj tlačidlom <strong>Add photos</strong>, keď web prvýkrát opisujete.",
+        "<strong>Vráťte zmenu.</strong> <strong>Undo</strong> a <strong>Redo</strong> nad stránkou fungujú po celých zmenách. Každá zmena je aj v histórii verzií.",
+        "<strong>Opravte text sami.</strong> Stlačte <strong>Edit text</strong>, kliknite na ľubovoľný text na stránke a píšte.",
+        "<strong>Použite ju ako návštevník.</strong> <strong>Try it</strong> zapne tlačidlá, ponuky a formuláre stránky. Nič, čo do formulára napíšete, sa neodošle.",
+        "<strong>Pozrite si ju na iných obrazovkách.</strong> Vyberte <strong>Tablet</strong> alebo <strong>Phone</strong> a uvidíte stránku v tejto šírke.",
+        "<strong>Ukážte ju niekomu.</strong> Zdieľajte súbor a zapnite <strong>Anyone with the link can view</strong>. Odkaz otvorí samotnú stránku s obrázkami a štýlmi. Formuláre na stránke nič neodosielajú."
+      ],
+      "after": [
+        "Chat je súkromný pre vás. Stránku vidí každý, kto môže súbor otvoriť, a zmeny sa zobrazujú aj jemu.",
+        "V aplikáciách pre telefón a tablet zvoľte v ponuke priečinka <strong>New website</strong>. Aj tam vidíte, ako sa stránka kreslí, a chat otvoríte cez <strong>Upraviť s agentom</strong>. <strong>Point & ask</strong>, <strong>Undo</strong> a <strong>Redo</strong> sú len v prehliadači a v aplikácii pre počítač."
+      ]
+    },
+    "websiteCode": {
+      "title": "Kód stránky a stránky, ktoré už máte",
+      "text": [
+        "Web je tu jeden súbor HTML. <strong>Code</strong> zobrazí jeho HTML v editore a <strong>Side by side</strong> zobrazí kód a stránku spolu, pričom sa stránka aktualizuje, keď píšete.",
+        "Nahrajte súbor HTML a pracujte na stránke, ktorú už máte. Ak ho chcete nahradiť upraveným, v ponuke súboru vyberte <strong>Upload new version…</strong>. Odkaz aj história verzií sa zachovajú.",
         "Keď majú ostatní súbor otvorený, ich profilové fotky sa zobrazia v lište nad ním, spolu s menom každého, kto ho mení, vrátane agenta. Ich zmeny sa zobrazia podľa toho, ako sa ukladajú.",
-        "Ak chcete aktualizovať existujúcu maketu, v ponuke súboru vyberte <strong>Upload new version…</strong> a potom vyberte upravený súbor HTML. Odkaz aj história verzií sa zachovajú.",
         "Keď dvaja ľudia upravia ten istý úsek, automatické ukladanie sa pozastaví. Skontrolujte obe úpravy v zobrazení kódu a skúste ich znova uložiť."
       ]
     },
     "wireframes": {
       "title": "Wireframy",
       "text": [
-        "Výberom <strong>Nové</strong> → <strong>Wireframe</strong> načrtnite webovú stránku alebo aplikáciu. Pomocou odkazov v náhľade alebo možnosti <strong>Súbory</strong> preskočte na stránku. Zmena <strong>Štýl wireframu</strong> na <strong>Karty</strong> alebo <strong>Čiary</strong> ho zmení pre každého, kto wireframe otvorí.",
-        "Stlačte <strong>Upraviť s agentom</strong> a povedzte, čo treba zmeniť. Konverzácia je súkromná pre vás. Uložené úpravy sa zobrazia každému, kto môže wireframe otvoriť."
+        "Wireframe je jednoduchý náčrt webovej stránky alebo aplikácie: čo je na každej stránke a ako spolu stránky súvisia, ešte než niekto vyberie farby. Vyberte <strong>Nové</strong> → <strong>Wireframe</strong> a opíšte ho tak, ako by ste opísali web. Stránky sa objavujú jedna po druhej, ako sa kreslia.",
+        "V náhľade sledujte odkazy alebo vyberte stránku zo zoznamu vedľa neho. <strong>Point & ask</strong>, <strong>Undo</strong> a <strong>Redo</strong> fungujú rovnako ako pri webe. <strong>Cards</strong> a <strong>Lines</strong> menia vzhľad wireframu pre každého, kto ho otvorí, a <strong>Fullscreen</strong> ukáže stránku samostatne.",
+        "Konverzácia je súkromná pre vás. Uložené úpravy sa zobrazia každému, kto môže wireframe otvoriť."
       ]
     },
     "wireframeImport": {
@@ -241,17 +265,26 @@
     "phone": {
       "title": "Na vašom telefóne",
       "text": [
-        "Dokumenty fungujú na telefóne rovnako. Priečinky sa otvárajú jeden naraz; <strong>Nové</strong> → <strong>Nahrať…</strong> pridá fotky a súbory z telefónu do priečinka, v ktorom ste, a <strong>Zdieľať odkaz</strong> pošle dokument cez zdieľací panel telefónu."
+        "Aplikácie pre telefóny majú vlastné obrazovky Dokumentov. Priečinky sa otvárajú po jednom."
+      ],
+      "items": [
+        "Tlačidlom + vytvoríte nový dokument. Ponuka vytvára priečinky, tabuľkové hárky, tabuľky a drôtené modely, importuje hárok a nahráva súbory.",
+        "Ťuknutím na riadok doň môžete písať. Tlačidlá nad ním formátujú vybrané slová alebo to, čo napíšete ďalej. Dokumenty môžete publikovať a verzie pomenovať. Neuložené slová zostávajú v telefóne. Dokument s obsahom, ktorý aplikácia nevie upraviť, sa otvorí len na čítanie.",
+        "Tabuľkové hárky možno v aplikáciách vytvárať, importovať aj upravovať. Pozrite si <spreadsheets>Spreadsheety</spreadsheets>.",
+        "Textové súbory sa dajú upravovať. Zvuk a video sa prehrávajú na stránke daného súboru. PDF a obrázky sa otvoria v prehliadači telefónu. Súbor HTML má zobrazenia <strong>Preview</strong> a <strong>Code</strong> a to, čo zmeníte v zobrazení Code, sa uloží samo. Aplikácia stránku vykresľuje sama a nikdy nespúšťa jej skripty, takže v prehliadači môže vyzerať inak; ak ju tam chcete otvoriť, stlačte <strong>Stiahnuť</strong> a súbor uložte. Vykresľujú sa aj súbory SVG a drôtené modely sa otvárajú s funkčnými stránkami a odkazmi. Ťuknutím na súbor SVG ho priblížite.",
+        "<strong>Upraviť s agentom</strong> pri drôtenom modeli alebo súbore HTML otvorí čet s agentom, ktorý ho môže zmeniť. Čet je súkromný pre vás. Každý, kto môže súbor otvoriť, vidí to, čo je uložené. Všetko ostatné je v ponuke <strong>Viac</strong> pod položkou <strong>Podrobnosti</strong>: verzie, komentáre, zdieľanie a pri drôtenom modeli <strong>Cards</strong> alebo <strong>Lines</strong>.",
+        "Ak chcete pridať poznámku, podržaním prsta vyberte slová v odseku a ťuknite na <strong>Pridať poznámku</strong>. Ťuknutím na označenú pasáž si prečítate jej poznámku a môžete odpovedať. Ak výber presahuje zalomenie riadka, poznámka sa vzťahuje na slová pred ním. Slová v bloku kódu na poznámku vybrať nemožno.",
+        "<strong>História verzií</strong> zobrazuje jeden text namiesto dvoch stĺpcov. Odstránené slová majú znamienko mínus a sú prečiarknuté. Pridané slová majú znamienko plus a sú podčiarknuté."
       ]
     },
     "download": {
       "title": "Stiahnite súbor do zariadenia",
       "steps": [
         "Otvorte nahraný súbor z časti <strong>Dokumenty</strong> alebo z časti <strong>Dokumenty</strong> projektu a stlačte <strong>Stiahnuť</strong>. <strong>Stiahnuť</strong> môžete vybrať aj z ponuky riadka súboru.",
-        "V aplikácii pre Android vyberte cieľový priečinok. V aplikácii pre iPhone alebo iPad vyberte v hárku zdieľania <strong>Uložiť do Súborov</strong>. V prehliadači súbor prejde cez sťahovanie prehliadača."
+        "V aplikáciách pre telefóny sa otvorí ponuka zdieľania, kde vyberiete, kam súbor uložiť alebo poslať. V prehliadači súbor prejde cez sťahovanie prehliadača."
       ],
       "after": [
-        "Ak vás aplikácia požiada o aktualizáciu pre sťahovanie, nainštalujte ju alebo otvorte Nessie v prehliadači. Pri súboroch väčších ako 64 MiB použite prehliadač."
+        "Aplikácie pre telefóny stiahnu naraz najviac 60 MiB. Na viac použite prehliadač."
       ]
     },
     "project": {
@@ -389,8 +422,12 @@
       "caption": "Vytvoriť priestor: názov, kto ho môže vidieť a ktorí agenti v ňom môžu pracovať."
     },
     "newMenu": {
-      "alt": "Ponuka Nové: Priečinok, Dokument, Spreadsheet, Wireframe a Nahrať.",
-      "caption": "Nové pridá priečinok, dokument, spreadsheet alebo wireframe, alebo nahrá súbory."
+      "alt": "Ponuka Nové: Priečinok, Dokument, Spreadsheet, Web, Wireframe a Nahrať.",
+      "caption": "Nové pridá priečinok, dokument, spreadsheet, web alebo wireframe, alebo nahrá súbory."
+    },
+    "website": {
+      "alt": "Web kaviarne otvorený vedľa chatu s agentom Web Designer. Nadpis stránky je vybraný a správa „Skráťte to a dajte to na stred“ sa chystá na odoslanie.",
+      "caption": "Ukážte na časť stránky a povedzte, čo sa na nej má zmeniť."
     },
     "archive": {
       "alt": "Obsah archívu vypísaný v dialógu s tlačidlom Rozbaliť.",

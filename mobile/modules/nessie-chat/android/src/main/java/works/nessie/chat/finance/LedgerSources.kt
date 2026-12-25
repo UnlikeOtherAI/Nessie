@@ -9,6 +9,7 @@ import java.time.LocalDate
 internal fun LedgerSources(scope: LedgerScope) {
     val session = scope.session
     val kind = scope.params["kind"] ?: "cash_entry"
+    val leave = financeLeave()
     fun move(key: String, value: String) {
         val fields = if (key == "kind") scope.params - "after" - "selected" else scope.params
         scope.open("/sources", fields + (key to value))
@@ -30,7 +31,7 @@ internal fun LedgerSources(scope: LedgerScope) {
         val rows = page.rows("rows")
         val selected = scope.params["selected"]
         if (selected != null) {
-            NessiePageMargin { NessieButton(session.ledger("backToSources"), { move("selected", "") }) }
+            NessiePageMargin { NessieButton(session.ledger("backToSources"), { leave { move("selected", "") } }) }
             val row = rows.singleOrNull { it.obj("ref").id == selected }
             if (row != null && scope.reviewable(row)) key(row.toString()) { LedgerMatch(scope, row, valid) }
             else NessiePageMargin { NessieNotice(session.ledger("errors.missing")) }
@@ -112,6 +113,8 @@ internal fun LedgerJournalForm(
 ) {
     val session = scope.session
     var draft by remember { mutableStateOf(LedgerPosting.initial(scope.today, source)) }
+    val start = remember { draft }
+    FinanceUnsaved(draft != start)
     val currency = scope.book.text("currency")
     NessiePageMargin {
         if (source != null) SourceEvidence(scope, source, matches, draft) { draft = it }

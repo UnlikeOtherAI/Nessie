@@ -1,0 +1,143 @@
+import NessieUI
+import SwiftUI
+
+/// One finding in the order somebody fixing it needs: what is wrong, the code that proves it, how it would be
+/// used, what it would cost, how to fix it and how to know the fix worked.
+struct SecurityFinding: View {
+  let finding: ChatValue
+  /// The commit the review read, which the evidence was compared with.
+  let commit: String
+
+  var body: some View {
+    let severity = finding["severity"].text
+    NessiePageHeader(finding["title"].text, subtitle: finding["statement"].text) {
+      NessiePill(deepText("severity." + severity), tone: deepSeverityTone(severity))
+      NessiePill(deepText("confidence." + finding["confidence"].text), outlined: true)
+    }
+    if finding["confidence"].text == "unchecked" {
+      let key = finding["ticket"]["key"].text
+      NessieNotice(
+        key.isEmpty ? deepText("finding.needsYou") : deepText("finding.needsYouTicket", ["key": key]),
+        tone: .warning)
+        .nessiePageMargin()
+    }
+    facts(severity)
+    prose("finding.found", finding["found"])
+    if !finding["evidence"].items.isEmpty {
+      NessieSectionHeader(deepText("finding.evidence"))
+      Text(deepText("finding.evidenceText")).nessieText(.footnote, .inkMuted).nessiePageMargin()
+      ForEach(Array(finding["evidence"].items.enumerated()), id: \.offset) { _, excerpt in
+        CodeExcerpt(excerpt: excerpt, commit: commit)
+      }
+    }
+    if !finding["path"].items.isEmpty {
+      NessieSection(deepText("finding.path")) {
+        ForEach(Array(finding["path"].items.enumerated()), id: \.offset) { index, step in
+          NessieListRow(String(index + 1) + ". " + step.text)
+        }
+      }
+    }
+    prose("finding.impact", finding["impact"])
+    prose("finding.fix", finding["fix"])
+    if finding["fixExample"] != .null { CodeExcerpt(excerpt: finding["fixExample"], commit: "") }
+    checklist
+    opinion
+  }
+
+  private func facts(_ severity: String) -> some View {
+    let scoring = finding["scoring"]
+    let score = { (key: String) in deepText("finding.outOfFive", ["value": scoring[key].text]) }
+    return NessieSection {
+      NessieListRow(deepText("finding.facts.where"), subtitle: finding["where"].text)
+      NessieListRow(
+        deepText("finding.facts.fixBy"),
+        subtitle: deepText("finding.facts.fixByValue", [
+          "date": deepDate(finding["fixBy"].text), "target": deepText("finding.target." + severity)
+        ]))
+      NessieListRow(deepText("finding.facts.found"), accessory: .value(deepDate(finding["foundAt"].text)))
+      NessieListRow(deepText("finding.facts.rule"), subtitle: finding["rule"].text)
+      NessieListRow(
+        deepText("finding.facts.scores"),
+        subtitle: deepText("finding.facts.scoresValue", [
+          "exploitability": score("exploitability"), "exposure": score("exposure"), "impact": score("impact")
+        ]))
+    }
+  }
+
+  @ViewBuilder private func prose(_ title: String, _ paragraphs: ChatValue) -> some View {
+    if !paragraphs.items.isEmpty {
+      NessieCard {
+        NessieCardHeader(deepText(title))
+        VStack(alignment: .leading, spacing: NessieSpace.s12) {
+          ForEach(Array(paragraphs.items.enumerated()), id: \.offset) { _, paragraph in
+            Text(verbatim: paragraph.text).nessieText(.body, .ink)
+          }
+        }
+      }
+      .nessiePageMargin()
+    }
+  }
+
+  @ViewBuilder private var checklist: some View {
+    if !finding["checklist"].items.isEmpty {
+      NessieSection(deepText("finding.checklist"), footer: deepText("finding.checklistText")) {
+        ForEach(Array(finding["checklist"].items.enumerated()), id: \.offset) { _, item in
+          let state = item["passed"] == .null ? "open" : item["passed"].yes ? "passed" : "failed"
+          NessieListRow(
+            item["text"].text,
+            accessory: .pill(
+              deepText("finding.check." + state),
+              tone: state == "passed" ? .success : state == "failed" ? .danger : .neutral))
+        }
+      }
+    }
+  }
+
+  private var opinion: some View {
+    let opinion = finding["secondOpinion"]
+    let text: String
+    switch opinion["state"].text {
+    case "agreed": text = deepText("finding.secondOpinion.agreed") + " " + opinion["text"].text
+    case "lowered":
+      text = deepText("finding.secondOpinion.lowered", [
+        "from": deepText("severity." + opinion["from"].text),
+        "to": deepText("severity." + finding["severity"].text)
+      ]) + " " + opinion["text"].text
+    default: text = deepText("finding.secondOpinion.none")
+    }
+    return NessieCard {
+      NessieCardHeader(deepText("finding.secondOpinion.title"))
+      Text(text).nessieText(.body, .ink)
+    }
+    .nessiePageMargin()
+  }
+}
+
+/// A few lines of the reviewed code, numbered as in the file, with the lines the finding is about marked.
+private struct CodeExcerpt: View {
+  let excerpt: ChatValue
+  let commit: String
+
+  var body: some View {
+    let start = excerpt["startLine"].count
+    let lines = excerpt["lines"].items.map(\.text)
+    let marked = excerpt["highlight"].items.map(\.count)
+    let numbered = lines.enumerated().map { offset, line in
+      let number = start + offset
+      let inside = marked.count == 2 && number >= marked[0] && number <= marked[1]
+      return String(number) + (inside ? " ▸ " : "   ") + line
+    }
+    VStack(alignment: .leading, spacing: NessieSpace.s4) {
+      Text(excerpt["path"].text + " · " + deepText("finding.lines", [
+        "from": String(start), "to": String(start + max(lines.count - 1, 0))
+      ])).nessieText(.caption, .inkMuted)
+      NessieCodeBlock(numbered.joined(separator: "\n"), wraps: false)
+      if !commit.isEmpty {
+        Text(deepText(
+          excerpt["verified"].yes ? "finding.evidenceVerified" : "finding.evidenceUnverified", ["commit": commit]))
+          .nessieText(.caption, .inkSubtle)
+      }
+    }
+    .nessiePageMargin()
+  }
+}

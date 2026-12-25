@@ -69,7 +69,8 @@
     "after": [
       "Raspored se čuva na kraju svakog prevlačenja ili promene veličine: red ispod naslova kaže <strong>Čuva se…</strong>, pa <strong>Sačuvano</strong>. <strong>Gotovo</strong> samo izlazi iz izmene, pa nema ničeg za čuvanje ni odbacivanje. Ako je neko drugi menjao kontrolnu tablu dok ste je raspoređivali, red kaže <strong>Ažurirao je neko drugi upravo sada</strong> i kontrolna tabla se ponovo učitava sa njegovom izmenom.",
       "Kontrolna tabla čuva zaseban raspored za široke, srednje i ekrane širine telefona. Rasporedite onaj koji gledate.",
-      "Kontrolna tabla otvorena pored razgovora raspoređuje se na isti način, sa <strong>Izmeni raspored</strong> i <strong>Gotovo</strong>."
+      "Kontrolna tabla otvorena pored razgovora raspoređuje se na isti način, sa <strong>Izmeni raspored</strong> i <strong>Gotovo</strong>.",
+      "Kontrolnu tablu možete rasporediti i u aplikacijama za telefon i tablet: izaberite <strong>Izmeni</strong> u meniju gore desno, zatim prevucite vidžet za ručicu ili koristite opcije za pomeranje i veličinu u njegovom meniju. Telefon prikazuje jednu kolonu, u kojoj menjate redosled i visinu vidžeta; na širem ekranu možete da im promenite i širinu i da ih postavite jedan pored drugog."
     ]
   },
   "addWidget": {
@@ -86,7 +87,7 @@
       "Izaberite <strong>Dodaj vidžet</strong>. Vidžet se pojavljuje na dnu kontrolne table; prevucite ga tamo gde pripada."
     ],
     "after": [
-      "Panel dodaje vidžet u najjednostavnijem obliku i koristi izvore koji već postoje. Da povežete novi izvor, da menjate ili uklonite vidžet, ili da dodate poređenje sa ranijim periodom, liniju trenda na kartici, kolone umesto linije, ili statusne čipove u tabeli, zamolite Dizajnera kontrolnih tabli."
+      "Panel dodaje vidžet u najjednostavnijem obliku i koristi izvore koji već postoje. Da povežete novi izvor, da menjate ili uklonite vidžet, ili da dodate poređenje sa ranijim periodom, liniju trenda na kartici, kolone umesto linije, ili statusne čipove u tabeli, zamolite Dizajnera kontrolnih tabli. U aplikacijama za telefon i tablet vidžet možete da promenite ili uklonite i sami: dok uređujete kontrolnu tablu, izaberite <strong>Izmeni</strong> ili <strong>Ukloni</strong> u meniju vidžeta."
     ]
   },
   "upToDate": {
@@ -156,7 +157,7 @@
   "versions": {
     "title": "Provjerite šta se promenilo na nadzornoj ploči",
     "steps": [
-      "Otvorite nadzornu ploču i izaberite <strong>Istorija</strong>.",
+      "Otvorite nadzornu ploču i izaberite <strong>Istorija</strong>. U aplikacijama za telefon i tablet izaberite <strong>Verzije</strong> u meniju gore desno.",
       "U odeljku <strong>Verzije</strong> proverite kada se nadzorna ploča promijenila, šta se promenilo i je li promjenu napravio agent."
     ],
     "after": [

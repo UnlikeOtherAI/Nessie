@@ -8,8 +8,8 @@ export type ClientRendererModule = {
   clientRenderReply?(id: string, reply: string): void
 }
 const actions = new Set([
-  'contact', 'signup', 'email', 'catalogue', 'newNewsletterBlock', 'layoutDocument',
-  'presetDocument', 'designList', 'design', 'designerChange',
+  'contact', 'signup', 'emailCanvas', 'catalogue', 'newNewsletterBlock', 'layoutDocument',
+  'presetDocument', 'designList', 'designSearch', 'design', 'designerChange',
 ])
 
 // JavaScriptCore and Hermes lack the browser clone/UUID APIs on some OS

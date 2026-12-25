@@ -10,7 +10,7 @@
       "Oscail <strong>Dev</strong> sa phríomh-chliathán, faoi <strong>Projects</strong> (Tionscadail). Osclaíonn sé ar <strong>Work</strong> (Obair).",
       "Tá trí leathanach i roghchlár Dev, <strong>Work</strong>, <strong>Machines</strong> (Meaisíní) agus <strong>Failing CI</strong> (CI ag teip), ansin <strong>Needs you</strong> (Ag fanacht leat) agus <strong>Tickets in progress</strong> (Ticéid ar siúl) le sraith amháin do gach ticéad. Ina dhiaidh sin, tá do sheisiúin T3 Code faoi <strong>T3 Sessions</strong>; brúigh air chun an liosta a oscailt nó a dhúnadh.",
       "Ar ghuthán, osclaíonn Dev ar a roghchlár. Roghnaigh <strong>Work</strong> nó ticéad as.",
-      "Osclaítear leathanach meaisín óna shraith ar <strong>Machines</strong>. Tá na cluaisíní <strong>Monitor</strong> (Monatóireacht), <strong>Computer sessions</strong> (Seisiúin ríomhaire) agus <strong>Availability</strong> (Infhaighteacht) air, agus <strong>Pause all work</strong> (Cuir an obair ar fad ar sos) ag a bharr."
+      "Osclaítear leathanach meaisín óna shraith ar <strong>Machines</strong>. Tá na cluaisíní <strong>Monitor</strong> (Monatóireacht), <strong>Computer sessions</strong> (Seisiúin ríomhaire) agus <strong>Availability</strong> (Infhaighteacht) air, agus <strong>Pause all work</strong> (Cuir an obair ar fad ar sos) ag a bharr. Taispeánann <strong>Monitor</strong> úsáid an phróiseálaí agus na grafaice le 60 soicind anuas i gcairt; sna haipeanna fóin agus táibléid, teagmhaigh leis an gcairt chun nóiméad ar leith a léamh."
     ]
   },
   "before": {
@@ -57,6 +57,7 @@
       "Faoi <strong>Working on it</strong>, is seisiún códaithe amháin gach sraith: <strong>Main session</strong> (Príomhsheisiún), <strong>Review session</strong> (Seisiún athbhreithnithe) nó <strong>Helper session</strong> (Seisiún cúnta), lena staid, a mheaisín agus a mhúnla.",
       "Oscail seisiún T3 Code chun a léamh cad a rinne sé: do threoracha, teachtaireachtaí an ghníomhaire agus gach uirlis a rith sé, le <strong>Show output</strong> (Taispeáin an t-aschur) don toradh. Scrollaigh suas i seisiún T3 Code chun teachtaireachtaí níos sine a lódáil go huathoibríoch.",
       "Chun an seisiún a fhreagairt nó a threo a athrú, brúigh <strong>Open in T3 Code</strong>.",
+      "Taispeánann <strong>Tokens used</strong> (Comharthaí a úsáideadh) an méid a léigh agus a scríobh gach múnla i seisiúin T3 Code an ticéid seo, agus cé mhéad rith a theip nó a atosaíodh. Ciallaíonn “at least” (ar a laghad) nár tuairiscíodh cuid den úsáid. Teastaíonn Nessie Computer cothrom le dáta ar an meaisín a ritheann T3 Code chun na huimhreacha a fháil.",
       "Liostaíonn <strong>What happened</strong> (Cad a tharla) ag an mbun imeachtaí an ticéid, na cinn is nuaí ar dtús. Tugann <strong>Open ticket</strong> (Oscail an ticéad) agus <strong>Open work conversation</strong> (Oscail an comhrá oibre) ag an mbarr chuig an ticéad ar a chlár agus chuig comhrá an ghníomhaire faoi thú."
     ],
     "readOnly": "Is taifead é leathanach an tseisiúin i Dev. Ní shroicheann aon rud a dhéanann tú ansin an seisiún; freagraíonn tú é i T3 Code.",
@@ -153,17 +154,17 @@
     "agentPicks": "Sin an méid atá de dhíth ar ghníomhaire. Feiceann sé cé na ríomhairí a ritheann do T3 Code orthu agus na tionscadail ann, agus roghnaíonn sé féin an tionscadal do gach ticéad; ní chuireann tú tionscadal ná seoladh isteach dó."
   },
   "apps": {
-    "title": "Dev sna haipeanna iPhone agus iPad",
-    "intro": "Sna haipeanna iPhone agus iPad, oscail an cluaisín <strong>More</strong> agus roghnaigh <strong>Dev</strong>. Osclaíonn sé ar a roghchlár (<strong>Work</strong>, <strong>Machines</strong> agus <strong>Failing CI</strong>, ansin ticéid a bhfuil tú de dhíth orthu agus ticéid ar siúl), agus is féidir leat tarraingt anuas ar aon scáileán chun é a léamh arís.",
+    "title": "Dev sna haipeanna fóin",
+    "intro": "Sna haipeanna fóin, oscail <strong>More</strong> agus roghnaigh <strong>Dev</strong>. Osclaíonn sé ar a roghchlár (<strong>Work</strong>, <strong>Machines</strong> agus <strong>Failing CI</strong>, ansin ticéid a bhfuil tú de dhíth orthu agus ticéid ar siúl), agus is féidir leat tarraingt anuas ar aon scáileán chun é a léamh arís.",
     "items": [
       "<strong>Work</strong>: athraigh idir <strong>In progress</strong> agus <strong>Done</strong> agus oscail ticéad.",
       "Ticéad: léigh a chéim, a sheisiúin códaithe agus <strong>What happened</strong>, agus roghnaigh an t-ardán nó an meaisín faoi <strong>Where it runs</strong>. Nuair a bhíonn seisiún ag fanacht leat, brúigh <strong>Answer in T3 Code</strong>.",
       "Logchomhad seisiúin: léigh cad a rinne seisiún T3 Code. Chun freagra a thabhairt air, brúigh <strong>Open in T3 Code</strong>.",
       "<strong>Machines</strong>: léigh <strong>Capacity</strong> do mheaisíní foirne, do ríomhairí féin agus ríomhairí roinnte leat, agus féach ar na ceangail T3 Code.",
-      "Meaisín: ar <strong>Availability</strong>, socraigh cad é an meaisín, na huaireanta do sheisiúin códaithe agus tógálacha, <strong>Sessions at once</strong> agus <strong>Lend to the team</strong>, nó brúigh <strong>Pause all work</strong> nó <strong>Resume work</strong>. Sábháltar gach rogha nuair a dhéanann tú í. Úsáideann na huaireanta an crios ama a thaispeántar faoi na laethanta."
+      "Meaisín: ar <strong>Availability</strong>, socraigh cad é an meaisín, na huaireanta do sheisiúin códaithe agus tógálacha, <strong>Sessions at once</strong> agus <strong>Lend to the team</strong>, nó brúigh <strong>Pause all work</strong> nó <strong>Resume work</strong>. Sábháltar gach rogha nuair a dhéanann tú í. Úsáideann na huaireanta an crios ama a thaispeántar faoi na laethanta.",
+      "Seisiún códaithe: seol teachtaireacht nó stop é nuair a cheadaíonn an nasc é. Is féidir scáileán teirminéil a léamh ach ní féidir clóscríobh ann."
     ],
-    "pages": "Ar an ngréasán, ar iOS agus ar Android, taispeánann Dev na seisiúin agus na teachtaireachtaí atá sábháilte ar an ngléas seo agus é ag athcheangal. Is féidir leat teachtaireachtaí a sheoladh arís nuair a dheimhníonn Nessie do rochtain. Ar iOS agus Android, oscail Builderella chun logaí tógála a sheiceáil nó DeepTest chun ticéid atá ann cheana a leanúint.",
-    "android": "Ar Android, oscail Tuilleadh agus roghnaigh Dev chun ticéid a sheiceáil, logaí seisiúin a léamh nó infhaighteacht ríomhaire a athrú. Oscail ticéad nó seisiún ríomhchláraithe ón roghchlár Dev. Is iad na ticéid atá ag fanacht le do fhreagra a fheicfidh tú ar dtús."
+    "pages": "Ar an ngréasán, ar iOS agus ar Android, taispeánann Dev na seisiúin agus na teachtaireachtaí atá sábháilte ar an ngléas seo agus é ag athcheangal. Is féidir leat teachtaireachtaí a sheoladh arís nuair a dheimhníonn Nessie do rochtain. Ar iOS agus Android, oscail Builderella chun logaí tógála a sheiceáil nó DeepTest chun ticéid atá ann cheana a leanúint."
   },
   "words": {
     "title": "Cad is brí leis na focail",

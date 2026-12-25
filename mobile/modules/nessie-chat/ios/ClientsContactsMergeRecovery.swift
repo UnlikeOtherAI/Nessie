@@ -29,7 +29,7 @@ struct ContactsMergeRecovery: View {
         VStack(alignment:.leading) {
           Text(contactsText("merge.undone").replacingOccurrences(of:"{{name}}",with:merge["mergedLabel"].text)
             .replacingOccurrences(of:"{{actor}}",with:merge["actor"].label)
-            .replacingOccurrences(of:"{{when}}",with:merge["mergedAt"].text))
+            .replacingOccurrences(of:"{{when}}",with:contactsAgo(merge["mergedAt"].text)))
           Button(contactsText("merge.unmerge"),role:.destructive) { undo = merge }.disabled(!contact["canAct"].yes || busy || !outcome.isEmpty)
         }
       }
@@ -41,7 +41,8 @@ struct ContactsMergeRecovery: View {
   func crmMessage(_ crm: ChatValue) -> String {
     if crm["state"].text == "done" { return contactsText("merge.crmDone") }
     if crm["state"].text == "approval_required" { return contactsText("merge.crmApproval") }
-    return contactsText("merge.crmFailed").replacingOccurrences(of:"{{error}}",with:crm["error"].text.isEmpty ? contactsText("merge.crmNoReason") : crm["error"].text)
+    return contactsFill("merge.crmFailed",
+      ["error": crm["error"].text.isEmpty ? contactsText("merge.crmNoReason") : crm["error"].text])
   }
   func perform(_ merge: ChatValue, retry: Bool) {
     guard api.isActive && contact["teamId"].text == api.teamID && contact["canAct"].yes && !busy && !merge.id.isEmpty else { return }
@@ -59,7 +60,7 @@ struct ContactsMergeRecovery: View {
           if let key = reasons[value["recordLink"]["reason"].text], value["recordLink"]["status"].text == "not_restored" { outcome = contactsText(key) }
           else { outcome = contactsText("merge.unmerged").replacingOccurrences(of:"{{name}}",with:merge["mergedLabel"].text) }
         }
-      } catch { outcome = error.localizedDescription }
+      } catch { outcome = contactsText(retry ? "merge.retryFailed" : "merge.unmergeFailed") }
     }
   }
 }

@@ -7,30 +7,45 @@ import UIKit
 /// One Nessie voice call, on the platform side of the seam.
 ///
 /// CallKit owns the call and the audio session; this owns the credential, the
-/// Gemini socket, the usage relay and the transcript. `connect()` deliberately
+/// provider's connection, the usage relay and the transcript. `connect()` deliberately
 /// starts no I/O — audio begins only when the platform says the call is active,
 /// which is the property that lets Android reuse everything here unchanged.
 @MainActor
 final class VoiceCallSession: AgentCallSession {
     var onSessionEnded: ((AgentCallEndReason) -> Void)?
-    /// Fired on every observable change, so the JS side can mirror it.
+    /// Fired on every observable change, so the controller can mirror it.
     var onChange: (() -> Void)?
 
     private(set) var agentName: String?
     private(set) var startedAt: Date?
-    private(set) var liveAssistantText = ""
-    private(set) var assistantSpeaking = false
-    private(set) var usagePersistenceError: String?
+    var liveAssistantText = ""
+    var transcript: [VoiceCallLine] {
+        let heard = hearing.trimmingCharacters(in: .whitespacesAndNewlines)
+        return collector.recent(50) + (heard.isEmpty ? [] : [VoiceCallLine(mine: true, text: heard)])
+    }
+    var assistantSpeaking = false
+    /// What a Fish call is still hearing; it is not part of the record until the turn is committed.
+    var hearing = ""
+    private(set) var usagePersistenceProblem: VoiceCallError?
+    var creditEnding: Task<Void, Never>?
+    var creditBeeps: AVAudioPlayer?
+    var endedForCredits = false
 
     /// Reachable from the tools extension, which lives in its own file.
     let api: NessieVoiceApi
     private(set) var credential: VoiceSessionCredential?
     private(set) var handoff: VoiceAssistantHandoff?
-    var client: GeminiLiveClient?
+    var client: (any VoiceLiveClient)?
+    var gemini: GeminiLiveClient? { client as? GeminiLiveClient }
     var catalogRevision: String?
     var catalogSequence = 0
-    private let collector = VoiceTranscriptCollector()
+    let collector = VoiceTranscriptCollector()
     private var usage: VoiceUsageRelay?
+    private(set) var record: VoiceTranscriptStream?
+    /// An OpenAI call's current Ledger session; it changes when the call is renewed.
+    var openAiLease: (ledgerSessionId: String, model: String)?
+    /// Keeps the batches in the order the turns ended.
+    private var recordChain: Task<Void, Never>?
     private(set) var connectionFault: VoiceCallFault = .audio
     private var toolCallCount = 0
     var isTearingDown = false
@@ -50,22 +65,26 @@ final class VoiceCallSession: AgentCallSession {
     // MARK: - AgentCallSession
 
     func connect() async throws {
-        // Prove the local audio path before minting. The Gemini credential is
+        // Prove the local audio path before minting. The voice credential is
         // one-use and holds a daily budget reservation, so an audio failure
         // after minting wastes one until it expires.
-        try GeminiLiveClient.configureAudioSession()
-        guard await GeminiLiveClient.requestMicrophoneAccess() else {
+        try VoiceAudioPipeline.configureAudioSession()
+        guard await VoiceAudioPipeline.requestMicrophoneAccess() else {
             throw VoiceCallError.microphoneDenied
         }
 
         connectionFault = .connection
-        let session = try await api.startSession()
+        // Nessie picks the provider from the agent's voice. An OpenAI call needs this phone's offer at once.
+        let (openAi, offer) = await prepareOpenAi()
+        let session: VoiceSessionCredential
+        do {
+            session = try await api.startSession(offer: offer)
+        } catch {
+            openAi.discard()
+            throw error
+        }
+        if !session.isOpenAi { openAi.discard() }
         credential = session
-        // Convert with checked integer arithmetic before opening the socket.
-        guard let milliseconds = UInt64(exactly: session.limits.maxDurationMs),
-              milliseconds > 0, milliseconds <= UInt64(Int64.max) / 1_000_000
-        else { throw NessieVoiceApiError.malformedResponse }
-        let durationNanoseconds = milliseconds * 1_000_000
         catalogRevision = session.catalogRevision
         catalogSequence = session.catalogSequence
         agentName = session.agentName
@@ -73,15 +92,35 @@ final class VoiceCallSession: AgentCallSession {
 
         let relay = VoiceUsageRelay(api: api, installationId: await api.installationId,
                                     voiceSessionId: session.voiceSessionId,
-                                    ledgerSessionId: session.ledgerSessionId, model: session.model)
+                                    ledgerSessionId: session.ledgerSessionId, model: session.model,
+                                    reportsUsage: !session.isFish && !session.isOpenAi)
         usage = relay
+        record = VoiceTranscriptStream(api: api, voiceSessionId: session.voiceSessionId)
         await relay.retryPending()
         if await relay.hasPersistenceFailure() {
-            usagePersistenceError = VoiceCallError.usageOutboxUnreadable.localizedDescription
+            usagePersistenceProblem = .usageOutboxUnreadable
             throw VoiceCallError.usageOutboxUnreadable
         }
         handoff = VoiceAssistantHandoff(api: api, voiceSessionId: session.voiceSessionId)
 
+        if session.isOpenAi {
+            try await connectOpenAi(session, over: openAi)
+        } else if session.isFish {
+            try await connectFish(session)
+        } else {
+            try await connectGemini(session)
+        }
+
+        startedAt = Date()
+        if missedAudioActivation {
+            missedAudioActivation = false
+            connectionFault = .audio
+            try client?.activateAudio()
+        }
+        onChange?()
+    }
+
+    private func connectGemini(_ session: VoiceSessionCredential) async throws {
         let live = GeminiLiveClient(
             setup: GeminiSetup(
                 voiceName: session.voiceName,
@@ -107,14 +146,6 @@ final class VoiceCallSession: AgentCallSession {
         try await live.connect { [weak self] event in
             Task { @MainActor [weak self] in self?.handle(event) }
         }
-
-        startedAt = Date()
-        if missedAudioActivation {
-            missedAudioActivation = false
-            connectionFault = .audio
-            try live.activateAudio()
-        }
-        onChange?()
     }
 
     func activateAudio() throws {
@@ -156,6 +187,8 @@ final class VoiceCallSession: AgentCallSession {
         // already reported, and a `clearCallState(error: nil)` that wipes the
         // real failure reason before it reaches anyone.
         onSessionEnded = nil
+        cancelCreditEnding()
+        creditBeeps = nil
         await handoff?.stop()
         handoff = nil
 
@@ -169,9 +202,19 @@ final class VoiceCallSession: AgentCallSession {
             // completion marker races the last turn's spend.
             await usageChain?.value
             usageChain = nil
-            await usage?.finish(lines: collector.lines, durationMs: elapsed)
+            let endedFor = endedForCredits ? "credits_exhausted" : nil
+            await recordChain?.value
+            recordChain = nil
+            await record?.finish(collector.lines, durationMs: elapsed, endedFor: endedFor)
+            if session.isOpenAi { await record?.end(durationMs: elapsed) }
+            // What Nessie has not said it holds is kept on the device and delivered as the last batch.
+            let accepted = await record?.accepted ?? 0
+            let batched = await record?.batched ?? false
+            let complete = await record?.complete ?? false
+            await usage?.finish(lines: Array(collector.lines.dropFirst(accepted)), durationMs: elapsed,
+                                endedFor: endedFor, unfinished: batched && !complete)
             if await usage?.hasPersistenceFailure() == true {
-                usagePersistenceError = VoiceCallError.usageOutboxWriteFailed.localizedDescription
+                usagePersistenceProblem = .usageOutboxWriteFailed
                 onChange?()
             }
             if collector.lines.isEmpty {
@@ -180,15 +223,20 @@ final class VoiceCallSession: AgentCallSession {
                 } catch { VoiceLog.failure("call end could not be delivered") }
             }
         }
+        await record?.close()
+        record = nil
         usage = nil
         credential = nil
+        openAiLease = nil
         catalogRevision = nil
         catalogSequence = 0
         startedAt = nil
         liveAssistantText = ""
+        hearing = ""
         assistantSpeaking = false
         toolCallCount = 0
         missedAudioActivation = false
+        endedForCredits = false
         isTearingDown = false
         onChange?()
     }
@@ -214,7 +262,7 @@ final class VoiceCallSession: AgentCallSession {
             catalogSequence = rotated.catalogSequence
             if rotated.catalogRevision != catalogRevision {
                 catalogRevision = rotated.catalogRevision
-                client?.applyCatalogDeclarations(rotated.functionDeclarations.map(\.foundationValue))
+                gemini?.applyCatalogDeclarations(rotated.functionDeclarations.map(\.foundationValue))
             }
         }
         return GeminiCredential(
@@ -231,6 +279,7 @@ final class VoiceCallSession: AgentCallSession {
             break
         case .userTranscript(let text):
             collector.appendUser(text)
+            onChange?()
         case .assistantTranscript(let text):
             collector.appendAssistant(text)
             liveAssistantText = collector.liveAssistantText
@@ -241,6 +290,7 @@ final class VoiceCallSession: AgentCallSession {
         case .turnComplete:
             collector.finalise(atMs: elapsedMs())
             liveAssistantText = ""
+            sendRecord()
             onChange?()
         case .usage(let metadata):
             let relay = usage
@@ -250,18 +300,39 @@ final class VoiceCallSession: AgentCallSession {
                 await relay?.record(metadata)
                 if await relay?.hasPersistenceFailure() == true {
                     // Full local storage is the person's to fix, not an app fault to report.
-                    let message = VoiceCallError.usageOutboxWriteFailed.localizedDescription
-                    self.onSessionEnded?(.failed(message, fault: nil))
+                    let problem = VoiceCallError.usageOutboxWriteFailed
+                    self.onSessionEnded?(.refused(problem.localizedDescription, code: problem.refusal))
                 }
             }
+        case .creditsExhausted(let expiry):
+            endForCredits(expiring: expiry)
+        case .credentialRenewed:
+            cancelCreditEnding()
         case .failed(let message, let fault):
+            // A socket Google closed while the call was running out is that ending, not a new fault.
+            if creditEnding != nil { return hangUpForCredits() }
             onSessionEnded?(.failed(message, fault: fault))
         case .disconnected:
+            if creditEnding != nil { return hangUpForCredits() }
             // A socket that closed for good after the call was up is the
             // conversation ending, not a failure to report as one.
             onSessionEnded?(.remoteEnded)
         }
     }
+
+    /// Sends the lines finished since the last batch, in the order the turns ended.
+    func sendRecord() {
+        let finished = collector.lines
+        let stream = record
+        let previous = recordChain
+        recordChain = Task {
+            await previous?.value
+            await stream?.send(finished)
+        }
+    }
+
+    /// Waits until every line finished so far is on its way.
+    func recordSent() async { await recordChain?.value }
 
     /// Records tool activity without enforcing the session's advisory target.
     func claimToolCall() {
@@ -288,7 +359,7 @@ final class VoiceCallSession: AgentCallSession {
     private func endBackgroundWork(_ identifier: Int) {}
 #endif
 
-    private func elapsedMs() -> Int {
+    func elapsedMs() -> Int {
         guard let startedAt else { return 0 }
         return max(0, Int(Date().timeIntervalSince(startedAt) * 1_000))
     }
@@ -298,6 +369,14 @@ enum VoiceCallError: LocalizedError {
     case usageOutboxUnreadable
     case usageOutboxWriteFailed
     case microphoneDenied
+
+    var refusal: String {
+        switch self {
+        case .usageOutboxUnreadable: return VoiceRefusalCode.usageUnreadable
+        case .usageOutboxWriteFailed: return VoiceRefusalCode.usageNotSaved
+        case .microphoneDenied: return VoiceRefusalCode.microphoneDenied
+        }
+    }
 
     var errorDescription: String? {
         switch self {

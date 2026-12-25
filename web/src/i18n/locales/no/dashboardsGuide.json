@@ -69,7 +69,8 @@
     "after": [
       "Oppsettet lagres på slutten av hvert drag eller hver endring av størrelse: linjen under tittelen sier <strong>Lagrer …</strong>, og deretter <strong>Lagret</strong>. <strong>Ferdig</strong> forlater bare redigeringen, så det er ingenting å lagre eller forkaste. Hvis noen andre endret dashbordet mens du ordnet det, sier linjen <strong>Oppdatert av noen andre nettopp</strong>, og dashbordet lastes inn på nytt med deres endring.",
       "Et dashbord har et eget oppsett for brede, middels brede og telefonbrede skjermer. Du ordner den du ser på.",
-      "Et dashbord åpnet ved siden av en samtale ordnes på samme måte, med <strong>Rediger oppsett</strong> og <strong>Ferdig</strong>."
+      "Et dashbord åpnet ved siden av en samtale ordnes på samme måte, med <strong>Rediger oppsett</strong> og <strong>Ferdig</strong>.",
+      "Du kan også ordne et dashbord i telefon- og nettbrettappene: velg <strong>Rediger</strong> i menyen øverst til høyre, og dra en widget i håndtaket eller bruk valgene for flytting og størrelse i menyen dens. En telefon viser én kolonne, der du endrer rekkefølgen og høyden på widgetene; på en bredere skjerm kan du også endre bredden og sette dem side om side."
     ]
   },
   "addWidget": {
@@ -86,7 +87,7 @@
       "Velg <strong>Legg til en widget</strong>. Widgeten vises nederst på dashbordet; dra den dit den hører hjemme."
     ],
     "after": [
-      "Panelet legger til en widget i sin enkleste form og bruker kilder som allerede finnes. For å koble til en ny kilde, endre eller fjerne en widget, eller legge til en sammenligning med en tidligere periode, en trendlinje på et kort, kolonner i stedet for en linje, eller statusbrikker i en tabell, spør Dashboard Designer."
+      "Panelet legger til en widget i sin enkleste form og bruker kilder som allerede finnes. For å koble til en ny kilde, endre eller fjerne en widget, eller legge til en sammenligning med en tidligere periode, en trendlinje på et kort, kolonner i stedet for en linje, eller statusbrikker i en tabell, spør Dashboard Designer. I telefon- og nettbrettappene kan du også endre eller fjerne en widget selv: mens du redigerer dashbordet, velger du <strong>Rediger</strong> eller <strong>Fjern</strong> i menyen til widgeten."
     ]
   },
   "upToDate": {
@@ -156,7 +157,7 @@
   "versions": {
     "title": "Sjekk hva som ble endret på et dashbord",
     "steps": [
-      "Åpne dashbordet og velg <strong>Historikk</strong>.",
+      "Åpne dashbordet og velg <strong>Historikk</strong>. I telefon- og nettbrettappene velger du <strong>Versjoner</strong> i menyen øverst til høyre.",
       "I <strong>Versjoner</strong> sjekker du når dashbordet ble endret, hva som ble endret, og om en agent gjorde endringen."
     ],
     "after": [

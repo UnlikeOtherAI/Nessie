@@ -1,6 +1,7 @@
 package works.nessie.chat
 
 import android.content.Context
+import android.util.Log
 import android.view.ViewGroup
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -19,16 +20,14 @@ import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import expo.modules.kotlin.viewevent.EventDispatcher
 import expo.modules.kotlin.views.ExpoView
-import works.nessie.ui.NessieScreen
-import works.nessie.ui.NessieSpinner
 import works.nessie.ui.NessieTheme
-import works.nessie.ui.NessieTopBar
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.CancellationException
 import org.json.JSONObject
 
-/** A returning launch can paint a display snapshot before the document starts. */
+/** The Compose screens. A returning launch paints the menu of the last run before the session is back. */
 class AndroidPagesModule : Module() {
     private val preferences get() = requireNotNull(appContext.reactContext)
         .getSharedPreferences("nessie-launch", Context.MODE_PRIVATE)
@@ -38,10 +37,19 @@ class AndroidPagesModule : Module() {
 
     override fun definition() = ModuleDefinition {
         Name("NessieAndroidPages")
-        Constant("version") { 2 }
-        // The Nessie Family screens this build draws (family/FamilyRoute.kt).
-        Constant("familySections") { FamilySection.nativeSections }
+        OnCreate {
+            appContext.reactContext?.let { context ->
+                appContext.backgroundCoroutineScope.launch(Dispatchers.IO) { EarlierBuilds.forget(context) }
+            }
+        }
         Function("returning") { origin: String -> returning(origin) }
+        Function("mailboxOrder") { origin: String, user: String, organization: String, team: String ->
+            MailboxOrder.saved(requireNotNull(appContext.reactContext), origin, user, organization, team)
+        }
+        Function("saveMailboxOrder") {
+            origin: String, user: String, organization: String, team: String, ids: List<String> ->
+            MailboxOrder.save(requireNotNull(appContext.reactContext), origin, user, organization, team, ids)
+        }
         // Same private preference file as the launch marker, for the first frame only.
         // Only the shell's reduced theme and published tab labels/paths go here.
         Function("readAppearance") { origin: String, key: String ->
@@ -60,7 +68,6 @@ class AndroidPagesModule : Module() {
             if (signedIn) update.putString("origin", origin).putLong("visited", System.currentTimeMillis())
             else {
                 update.clear()
-                AndroidSessionStart.clear(requireNotNull(appContext.reactContext))
                 ConversationMoves.retire()
                 AgentCalls.retire()
                 DevSnapshots.clear(requireNotNull(appContext.reactContext))
@@ -68,29 +75,30 @@ class AndroidPagesModule : Module() {
                 PageReadCache.clear()
                 OutboxStore.clear()
                 OutboxOrder.clear()
-                val cacheRoot = java.io.File(requireNotNull(appContext.reactContext).noBackupFilesDir, "nessie-read-cache-v1")
-                NativeReadCache.shared.configureDiskRoot(cacheRoot)
+                ReadScopes.open(requireNotNull(appContext.reactContext))
                 NativeReadCache.shared.clearAllDisk()
             }
             update.apply()
         }
         Function("consumePageBack") { owner: String -> PageBackActions.consume(owner) }
-        Function("cancelLaunch") { ChannelsLaunchCache.cancel() }
         Function("finishConsent") { owner: String, state: String, kind: String, url: String ->
             PageConsent.finish(owner, state, kind, url)
         }
         Function("retireScope") { generation: String ->
             preferences.edit().remove("theme").remove("tabs").remove("appearanceOrigin").apply()
-            AndroidSessionStart.clear(requireNotNull(appContext.reactContext), generation)
             ConversationMoves.retire(generation)
             AgentCalls.retire(generation)
-            // A document can retire on normal navigation. Keep scoped snapshots across reloads.
+            // Dev's snapshots stay on the device until somebody signs out.
             DevSnapshots.retire(generation)
             ChannelsLaunchCache.retire(requireNotNull(appContext.reactContext), generation)
             PageReadCache.retire(generation)
             NativeReadCache.shared.retire(generation)
             OutboxStore.clear()
             OutboxOrder.clear()
+        }
+        // Sign-out only: another team of the same person keeps their unsent words.
+        Function("forgetPerson") { userId: String ->
+            PersonStore.forget(requireNotNull(appContext.reactContext), userId)
         }
         View(AndroidPageView::class) {
             Events("onAction")
@@ -127,36 +135,38 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
     var palette by mutableStateOf<Map<String, String>>(emptyMap())
     private val onAction by EventDispatcher()
 
+    /** A menu has no session of its own. What its assistant reads, it reads as any open page of this team. */
+    private fun menuSession(copy: PageCopy): PageSession? {
+        val transport = appContext.registry.getModule("NessieAndroidChat") as NessieChatModule
+        val route = transport.routes.value.values.firstOrNull() ?: return null
+        return PageSession(route, copy, { transport.routes.value.containsKey(route.owner) },
+            { options, receive -> transport.request(route, options, receive) }) { name, value ->
+            onAction(mapOf("owner" to route.owner, "id" to name, "value" to value))
+        }
+    }
+
     init {
         val page = ComposeView(context)
         addView(page, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         page.setContent {
             val id = owner ?: return@setContent
             val language = palette["language"]
-            val launch = id.isEmpty() || id == "dock" || id == "loading-tab"
+            val launch = id.isEmpty() || id == "dock"
             val send: (String, String) -> Unit = { name, value ->
                 onAction(mapOf("owner" to id, "id" to name, "value" to value))
             }
-            var copy by remember(language, launch) { mutableStateOf(PageCopy.cached(language, launch)) }
+            // Another language keeps the old words until its own are read, so the page and its drafts stay.
+            var copy by remember(launch) { mutableStateOf(PageCopy.cached(language, launch)) }
             LaunchedEffect(language, launch) {
-                if (copy != null) return@LaunchedEffect
                 try {
                     copy = withContext(Dispatchers.IO) { PageCopy.read(context, language, launch) }
                 } catch (cancelled: CancellationException) { throw cancelled }
-                catch (_: Exception) { send(if (launch) "unavailable" else "present-web", "") }
-            }
-            val words = copy
-            if (words == null) {
-                // Keep hosted routes and retained sheet parents visible until admission.
-                // Only the standalone restored page has no presenter underneath it.
-                if (!launch && palette["restoring"] == "true" && palette["sheet"] != "true") {
-                    val labels = PageCopy.cached(language, true) ?: return@setContent
-                    PagesTheme(labels, palette) {
-                        NessieScreen { NessieSpinner(label = labels("Loading…")) }
-                    }
+                catch (_: Exception) {
+                    if (copy == null) send("open-or-missing", "")
+                    else Log.w("NessiePages", "The words of $language could not be read.")
                 }
-                return@setContent
             }
+            val words = copy ?: return@setContent
             PagesTheme(words, palette) {
                 // The dock is removed for the keyboard. Consume the complete
                 // keyboard inset before the shell's navigation-bar allowance.
@@ -175,13 +185,30 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
                         when (id) {
                             "team-picker" -> TeamChooser(model) { respond(it) }
                             "dock" -> ShellDock(model, ::respond)
-                            "loading-tab" -> NessieScreen(topBar = { NessieTopBar(model.text("title")) }) {
-                                NessieSpinner(label = words("Loading…"))
-                            }
                             "more" -> MoreSections(model, words, ::respond)
                             else -> {
-                                ShellColumn(model, id.startsWith("panel/"), words, palette["focus"] == "true", ::respond)
-                                LaunchedEffect(id, revision) { withFrameNanos { }; respond("presented") }
+                                // A family's tabs have no Alerts bell on the web.
+                                val alerts = words("Alerts").takeIf { context.packageName != "works.nessie.family" }
+                                WithHistory({ respond("history", it) }, alerts = alerts) {
+                                    val list = @Composable {
+                                        ShellColumn(model, words, palette["focus"] == "true", ::respond)
+                                    }
+                                    if (id.startsWith("menu/")) {
+                                        val assistant = remember(id, words) {
+                                            AssistantPage(id.removePrefix("menu/"), words, { menuSession(words) },
+                                                { onAction(mapOf("owner" to id, "id" to "assistant", "value" to it)) })
+                                        }
+                                        // A list that is a tab's whole screen; the sidebar beside a page has the row.
+                                        val root = id != "menu//settings" && !palette["menuTitle"].isNullOrEmpty() &&
+                                            palette["menuLeading"] != "back"
+                                        val shell = remember(id, words) {
+                                            ShellRoot(words, { menuSession(words) }) { respond("navigate", it) }
+                                        }
+                                        CompositionLocalProvider(LocalShellRoot provides shell.takeIf { root }) {
+                                            WithAssistant(assistant, list)
+                                        }
+                                    } else list()
+                                }
                             }
                         }
                     } else if (id.isEmpty()) {
@@ -191,16 +218,12 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
                         val routes by transport.routes.collectAsState()
                         val route = routes[id] ?: return@Box
                         key(id) {
-                            if (palette["restoring"] == "true" && route.address == "/account-menu") {
-                                LaunchedEffect(id, route.revision) {
-                                    withContext(Dispatchers.IO) { transport.listLaunchAccounts(id) }
-                                }
-                            }
                             // A fresh credential should restart reads, without discarding a task draft
                             // or automatically repeating a write that may already have reached the server.
                             val session = remember(route, words) {
                                 PageSession(route, words, { transport.routes.value.containsKey(id) },
-                                    { options, receive -> transport.request(route, options, receive) }, send)
+                                    { options, receive -> transport.request(route, options, receive) },
+                                    keeper = { transport.keep(route.owner, words, send) }, action = send)
                             }
                             val authorization = remember(session) {
                                 val family = context.packageName == "works.nessie.family"
@@ -221,9 +244,21 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
                                 if (palette["sheet"] != "true" && session.uri.path != "/account-menu") {
                                     InstalledReleasePrompt(session)
                                 }
-                                AndroidDestination(session)
+                                val assistant = remember(session) {
+                                    AssistantPage(id, words, { session }, { session.emit("assistant", it) })
+                                }
+                                val shell = remember(session) { ShellRoot(words, { session }, session::open) }
+                                // Beside a list column the row under the list has the bell instead.
+                                val root = session.uri.path in shellRootPages && palette["sheet"] != "true" &&
+                                    palette["besideList"] != "true" && palette["history"] == null
+                                val alerts = words("Alerts").takeIf { context.packageName != "works.nessie.family" }
+                                WithHistory({ session.emit("history", it) }, alerts = alerts) {
+                                    CompositionLocalProvider(LocalShellRoot provides shell.takeIf { root }) {
+                                        WithAssistant(assistant) { AndroidDestination(session) }
+                                    }
+                                }
                             }
-                            if (!route.waitingForAdmin && palette["waitForDirectory"] != "true") LaunchedEffect(id) {
+                            LaunchedEffect(id) {
                                 withFrameNanos { }
                                 session.emit("ready")
                             }
