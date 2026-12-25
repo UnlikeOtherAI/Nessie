@@ -369,8 +369,12 @@ services:
       # (Gemini image primary, OpenAI gpt-image-2 fallback), so the exhausted
       # OpenAI image key no longer 503s avatar generation. See docs/deployment.md.
       NESSIE_LEDGER_IMAGE_PURPOSE_API_ID: pa_dd11af80_25a7
+      # Repository tokens for coding sessions on tickets. The file is optional
+      # (docs/deployment/operations.md, "Repository tokens for ticket sessions").
+      NESSIE_TICKET_PUBLISHERS_FILE: /run/secrets/ticket-publishers/publishers.json
     volumes:
       - ./nessie.config.json:/app/nessie.config.json:ro
+      - /srv/nessie-secrets/ticket-publishers:/run/secrets/ticket-publishers:ro
     networks:
       - db
     depends_on:
