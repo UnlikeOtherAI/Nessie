@@ -19,7 +19,8 @@ const ref = z.object({ ref: z.string(), repo: repository })
 const identity = z.object({ login: z.string() })
 const number = z.number().int().positive().max(2147483647)
 const pull = z.object({ number, html_url: z.string(), user: identity, body: z.string().nullable(), state: z.literal('open'),
-  base: ref, head: ref.extend({ sha }), merged: z.literal(false).optional() })
+  base: ref.extend({ sha: sha.optional() }), head: ref.extend({ sha }), merged: z.literal(false).optional(),
+  draft: z.boolean().optional(), mergeable: z.boolean().nullish() })
 const branch = z.object({ name: z.string(), commit: z.object({ id: sha.optional(), sha: sha.optional() }) })
 const mismatch = () => new Error('Repository, ticket, writer, branch or PR head changed. Read the original outcome.')
 
@@ -148,7 +149,10 @@ export async function reconcilePull(writer: TicketWriter, route: TicketWorkspace
       + 'ties it to the ticket. Have the session add this line on its own, then publish again: ' + marker)
   }
   if (!withdrawing) await checkBranch()
-  return { number: selected, head: value.head.sha, pullRequestUrl: prefixOf(repo.repository) + selected }
+  // The state goes back too, so the agent does not have to look the pull request up elsewhere.
+  return { number: selected, head: value.head.sha, pullRequestUrl: prefixOf(repo.repository) + selected, state: value.state,
+    draft: value.draft ?? false, base: value.base.sha,
+    conflicts: value.mergeable == null ? 'unknown' : value.mergeable ? 'clear' : 'present' }
 }
 
 export async function publishTicket(db: PrismaClient, writer: TicketWriter, link: DevThreadLink, input: Publication,

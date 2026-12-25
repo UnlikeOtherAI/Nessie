@@ -61,7 +61,8 @@ export const DEV_THREAD_TOOLS = [
     'Open or recover the ticket’s pull request for the pushed revision.',
     'After the writer pushes its assigned branch, verify the full head SHA with the host and open or recover this ticket’s one PR. '
     + 'If the session opened the pull request itself, this links it to the ticket, also while the session works. Then Nessie '
-    + 'follows its state, conflicts and comments, and tells the session. Retry with the same head after a lost reply.',
+    + 'follows its state, conflicts and comments, and tells the session. The answer has the state on the host right now: '
+    + 'head, base, draft and conflicts. Call it again with the current head to check, or to retry after a lost reply.',
     { sessionId, head: { type: 'string', pattern: '^[0-9a-f]{40}$' }, pullRequestUrl: { type: 'string' } },
     ['sessionId', 'head'], false),
   tool('dev_thread_coordinate', 'Coordinate ticket specialists',

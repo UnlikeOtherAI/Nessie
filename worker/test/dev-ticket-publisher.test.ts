@@ -9,6 +9,7 @@ import { digest, withPublisher, type TicketWorkspace } from '../src/run/dev-tick
 import { pullRequestMarker, type TicketWriter } from '../src/run/dev-ticket-writer.js'
 
 const HEAD = 'a'.repeat(40)
+const BASE = 'b'.repeat(40)
 const scope = { organizationId: randomUUID(), teamId: randomUUID(), projectId: randomUUID() }
 const stock: TicketWorkspace = { ...scope, machineId: randomUUID(), environmentId: randomUUID(), revision: randomUUID(),
   t3ProjectId: 'app', providers: [], installed: [], isolation: 'stock',
@@ -64,7 +65,7 @@ function host(writer: TicketWriter, body: string | null) {
     }
     assert.equal(path, '/repositories/987/pulls/4')
     return { number: 4, html_url: 'https://github.com/client/app/pull/4', user: { login: 'dev' }, body, state: 'open',
-      base: { ref: 'main', repo }, head: { ref: writer.branch, repo, sha: HEAD } }
+      base: { ref: 'main', repo, sha: BASE }, head: { ref: writer.branch, repo, sha: HEAD }, draft: true, mergeable: false }
   } }
 }
 
@@ -74,7 +75,9 @@ test('publishing links a pull request the session opened, after its repository m
   const marker = pullRequestMarker(writer)
   const publish = (body: string | null, route = stock, pullRequestUrl?: string) => reconcilePull(writer, route,
     { sessionId: writer.id, head: HEAD, pullRequestUrl }, host(writer, body).request, async () => assert.fail('No POST'))
-  const linked = { number: 4, head: HEAD, pullRequestUrl: 'https://github.com/studio/app/pull/4' }
+  // The agent reads the state from the answer.
+  const linked = { number: 4, head: HEAD, pullRequestUrl: 'https://github.com/studio/app/pull/4', state: 'open',
+    draft: true, base: BASE, conflicts: 'present' }
   assert.deepEqual(await publish('Adds sign-in.\r\n\r\n' + marker), linked)
   for (const name of ['studio/app', 'client/app']) {
     assert.deepEqual(await publish(marker, stock, 'https://github.com/' + name + '/pull/4'), linked)
