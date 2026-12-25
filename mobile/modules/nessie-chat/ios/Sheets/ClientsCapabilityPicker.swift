@@ -118,7 +118,7 @@ struct ClientsCapabilityPicker: View {
           .disabled(action.busy || grantSelected.isEmpty || !ClientsConnections.offered(providers, provider))
       }
       .padding()
-      .background(.bar)
+      .pageFooter()
     }
     .task {
       guard providers == .null, !loaded else { return }

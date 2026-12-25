@@ -141,7 +141,7 @@ import UniformTypeIdentifiers
         api: api, detail: detail, stream: stream, closed: streams.isEmpty ? closedStream : nil,
         noStreams: streams.isEmpty, isNote: isNote, words: writing.text)
       TextField(inboxText(isNote ? "reader.notePlaceholder" : "reader.replyPlaceholder"), text: typed, axis: .vertical)
-        .lineLimit(1...5).textFieldStyle(.roundedBorder).disabled(busy || pending != nil)
+        .lineLimit(1...5).textFieldStyle(.themed).disabled(busy || pending != nil)
       if isEmail {
         ClientsInboxMediaDisclosure(api: api, media: plainMedia, message: writing.text)
       }
@@ -156,7 +156,7 @@ import UniformTypeIdentifiers
       tools
       outcome
     }
-    .padding().background(.regularMaterial)
+    .padding().pageFooter()
   }
 
   private var typed: Binding<String> {

@@ -212,7 +212,7 @@ struct RecordsDirectory: View {
   var body: some View {
     ThemedList {
       TextField(recordsText("profiles.searchRecords"), text: $searchDraft)
-        .textFieldStyle(.roundedBorder)
+        .textFieldStyle(.themed)
         .onChange(of: search, initial: true) { _, value in searchDraft = value }
         .task(id: searchDraft) {
           guard searchDraft != search else { return }

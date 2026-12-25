@@ -234,7 +234,6 @@ struct ChatActiveVoiceCallBanner: View {
                 .frame(width: 36, height: 36)
             }
             .buttonStyle(.prominent)
-            .tint(palette.danger)
             .accessibilityLabel(L("End call"))
           }
         }

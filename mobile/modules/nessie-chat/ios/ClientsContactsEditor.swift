@@ -38,7 +38,7 @@ struct ContactsRecordEditor: View {
           .safeAreaInset(edge:.bottom) {
             if contact == .null {
               ContactsDestinationList(api:api,lists:lists,selected:$selectedList,busy:$creatingList)
-                .padding(.horizontal).frame(maxWidth:.infinity).background(.bar)
+                .padding(.horizontal).frame(maxWidth:.infinity).pageFooter()
             }
           }
       } else {

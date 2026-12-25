@@ -284,7 +284,7 @@ struct EvidenceQuestion: View {
     VStack(alignment: .leading, spacing: 6) {
       Text(L("Your question")).font(.caption).foregroundStyle(palette.textMuted)
       TextField(L("Why this one?"), text: $question, axis: .vertical)
-        .textFieldStyle(.roundedBorder).disabled(sending)
+        .textFieldStyle(.themed).disabled(sending)
         .onChange(of: question) { _, next in if next.count > 1000 { question = String(next.prefix(1000)) } }
       if let paged, paged.current == nil {
         note(String(

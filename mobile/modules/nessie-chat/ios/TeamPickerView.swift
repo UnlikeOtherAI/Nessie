@@ -70,7 +70,6 @@ private struct TeamPickerSheet: View {
                       Text(model.acceptLabel).foregroundStyle(palette.contentOnAccent)
                     }
                     .buttonStyle(.prominent)
-                    .tint(palette.contentAccent)
                     .accessibilityLabel([model.acceptLabel, row.title].joined(separator: ", "))
                     if let decline = model.declineLabel {
                       Button(decline) { send(current, "decline/" + row.id) }

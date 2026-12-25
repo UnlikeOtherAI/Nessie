@@ -304,7 +304,10 @@ final class ChatPalette: ObservableObject {
   var controlSurface: Color {
     color("controlSurface", default: Color(uiColor: .secondarySystemBackground))
   }
-  var groupedSurface: some View { surface.overlay(controlSurface) }
+  var groupedSurface: some View {
+    // One layer to the edge of the sheet: a background drawn by a closure stops at the home indicator otherwise.
+    ZStack { surface; controlSurface }.ignoresSafeArea()
+  }
   var controlPressed: Color { color("controlPressed", default: text.opacity(0.12)) }
   var link: Color { color("link", default: text) }
   var danger: Color { color("danger", default: Color(uiColor: .systemRed)) }

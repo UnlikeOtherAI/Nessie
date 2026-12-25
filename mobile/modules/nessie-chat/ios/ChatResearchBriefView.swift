@@ -631,7 +631,7 @@ import UIKit
                 }
               )
             )
-            .textFieldStyle(.roundedBorder)
+            .textFieldStyle(.themed)
             Button {
               var updated = effectivePillars
               guard index > 0, updated.indices.contains(index) else { return }
