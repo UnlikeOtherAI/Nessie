@@ -227,7 +227,12 @@ export const createRequestAdmission = (deps: RequestAdmissionDependencies) => {
       // Organisation-only recovery: no selected-team carrier and no reusable read scope.
       actorContext.tenant = { organizationId: actorContext.tenant.organizationId }
       const reuseAuthorization = !billingAuthority && reusableRequest(request)
-      if (reuseAuthorization && identity?.assuranceCredentialId && deps.humanAuthority?.assuranceResolver) {
+      if (
+        reuseAuthorization
+        && identity?.assuranceCredentialId
+        && identity.tokenVersion !== null
+        && deps.humanAuthority?.assuranceResolver
+      ) {
         const custody = await checkUoaCustody({
           assuranceCredentialId: identity.assuranceCredentialId,
           organizationId: identity.organizationId,

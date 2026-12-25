@@ -305,17 +305,32 @@ export const attachLocalInferenceDaemonSocket = (socket: WebSocket, deps: LocalI
     const now = Date.now()
     for (const [attemptId, attempt] of tracked) if (attempt.deadlineAt <= now) tracked.delete(attemptId)
     const live = [...tracked].filter(([, attempt]) => !attempt.stopped).map(([attemptId]) => attemptId)
-    if (!current || live.length === 0) return
-    void deps.prisma.localInferenceAttempt.updateMany({
-      where: {
-        hostId: current.authorization.host.id,
-        host: { revokedAt: null, connectionEpoch: current.authorization.host.connectionEpoch },
-        id: { in: live },
-        leaseExpiresAt: { gt: new Date(now) },
-        state: 'accepted',
-      },
-      data: { leaseExpiresAt: new Date(now + LEASE_RENEWAL_MS) },
-    }).catch(() => undefined)
+    if (!current) return
+    void (async () => {
+      const activeHost = await deps.prisma.localInferenceHost.findFirst({
+        where: {
+          id: current.authorization.host.id,
+          revokedAt: null,
+          connectionEpoch: current.authorization.host.connectionEpoch,
+        },
+        select: { id: true },
+      })
+      if (!activeHost) {
+        close(4003, 'Local inference host session was revoked or superseded.')
+        return
+      }
+      if (live.length === 0) return
+      await deps.prisma.localInferenceAttempt.updateMany({
+        where: {
+          hostId: current.authorization.host.id,
+          hostEpoch: current.authorization.host.connectionEpoch,
+          id: { in: live },
+          leaseExpiresAt: { gt: new Date(now) },
+          state: 'accepted',
+        },
+        data: { leaseExpiresAt: new Date(now + LEASE_RENEWAL_MS) },
+      })
+    })().catch(() => undefined)
   })
   socket.on('error', () => close(1011, 'Socket error.'))
   socket.on('close', () => {

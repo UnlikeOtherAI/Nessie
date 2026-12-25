@@ -222,7 +222,15 @@ export const registerBrowserCookieImportRoutes = (
           where: { executorId: body.executorId, expiresAt: { gt: new Date() }, state: 'pending' },
           include: {
             agent: { select: { name: true } },
-            executor: { select: { organizationId: true, ownerPausedAt: true, pairingOwnerUserId: true, removedAt: true, scopeKind: true } },
+            executor: {
+              select: {
+                organizationId: true,
+                ownerPausedAt: true,
+                pairingOwnerUserId: true,
+                removedAt: true,
+                scopeKind: true,
+              },
+            },
           },
           orderBy: { createdAt: 'asc' },
         })
@@ -282,7 +290,15 @@ export const registerBrowserCookieImportRoutes = (
             executorId: body.executorId, id: body.requestId, expiresAt: { gt: new Date() }, state: 'pending',
           },
           include: {
-            executor: { select: { organizationId: true, ownerPausedAt: true, pairingOwnerUserId: true, removedAt: true, scopeKind: true } },
+            executor: {
+              select: {
+                organizationId: true,
+                ownerPausedAt: true,
+                pairingOwnerUserId: true,
+                removedAt: true,
+                scopeKind: true,
+              },
+            },
           },
         })
         if (!row || !row.teamId || row.executor.organizationId !== row.organizationId

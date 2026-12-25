@@ -51,7 +51,7 @@ export type CommsWebIntakeInput = {
     visitor: CommsWebVisitorFacts
     /** sha256 hex of the fresh bearer the visitor's browser will hold from now on. */
     tokenHash: string
-    /** sha256 hex of an existing bearer presented on start (required to open another conversation while one is active). */
+    /** sha256 hex of an existing bearer presented on start (required to open another active conversation). */
     presentedTokenHash?: string | null
   }
   | {
