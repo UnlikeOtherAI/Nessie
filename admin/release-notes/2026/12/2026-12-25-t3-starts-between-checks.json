@@ -9,6 +9,7 @@
     "When you write to an agent, it can read your machines and T3 setup again.",
     "The project setup check no longer tells an agent that it may not start work. Each start is checked on its own.",
     "An agent working from a board ticket is told when its T3 session stops for an approval, and restarts the session or asks the person who can approve. Nessie used to miss these requests.",
-    "T3 sessions started for a ticket run without asking before each command, up to the access you gave Nessie in T3 Code."
+    "T3 sessions started for a ticket run without asking before each command, up to the access you gave Nessie in T3 Code.",
+    "An agent that has read a T3 session's log for a ticket can then correct or replace that session, when the work runs in a public channel of the ticket's project. Nessie used to refuse with \"The current sources cannot be shared with the ticket writer\"."
   ]
 }

@@ -218,9 +218,12 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   const a = { sessionId: id, requestKey: randomUUID(), message: 'A' }
   const send = (args: typeof a) => runDevThread('dev_thread_send', args, ctx, connect, routes)
   const beforeRestrictedSend = calls.length
-  await assert.rejects(runDevThread('dev_thread_send', a, reading, connect, routes), /cannot be shared/)
+  const elsewhere = { ...ctx, consumedSources: createConsumedSourceSink() }
+  elsewhere.consumedSources.addHostOutputScope({ scopeType: 'channel', scopeId: randomUUID() })
+  await assert.rejects(runDevThread('dev_thread_send', a, elsewhere, connect, routes), /cannot be shared/)
   assert.equal(calls.length, beforeRestrictedSend)
-  const first = await send(a)
+  // The run that read the session's log can answer it: the log is what this public project channel may read.
+  const first = await runDevThread('dev_thread_send', a, reading, connect, routes)
   await send({ ...a, requestKey: randomUUID(), message: 'B' })
   assert.deepEqual(await send(a), first)
   await assert.rejects(send({ ...a, message: 'changed' }), /another request/)
