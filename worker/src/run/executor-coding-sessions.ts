@@ -414,7 +414,8 @@ export const codingWaitRunChecks = (
         OR: [
           // A typed message names its own chat receipt; an older pending row names no trigger.
           { interactive: true, principalUserId: run.principalUserId, triggerId: null },
-          { interactive: true, principalUserId: run.principalUserId, triggerDelivery: { is: conversationDeliveryWhere } },
+          { interactive: true, principalUserId: run.principalUserId,
+            triggerDelivery: { is: conversationDeliveryWhere } },
           ...(input.ticketWorkId
             ? [{ actorContext: { path: ['actionContext', 'ticketWorkId'], equals: input.ticketWorkId } }]
             : []),
