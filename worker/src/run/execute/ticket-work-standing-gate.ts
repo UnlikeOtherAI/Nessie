@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import {
-  BUILTIN_TOOL_DEFINITIONS, privateTicketOwnerGrantForActor, resolvePrivateTicketWorkAuthority, TOOL_CATALOG_NAME,
+  BUILTIN_TOOL_DEFINITIONS, CONTEXT_VIEW_TOOL_ID, privateTicketOwnerGrantForActor, resolvePrivateTicketWorkAuthority,
+  TOOL_CATALOG_NAME,
 } from '@nessie/runtime'
 import { PRIVATE_TICKET_HISTORY_TOOL_IDS, TICKET_WORK_STANDING_WITHHELD_TOOL_IDS } from './run-tool-restrictions.js'
 import type { AuthorizedActionContext, RunExecuteJobPayload } from '@nessie/schemas'
@@ -39,7 +40,14 @@ export const TICKET_WORK_OWN_TICKET_REFUSAL = 'This run has read the machine\'s 
 /** The writes that name a ticket, admitted after host output only for the run's own. */
 const OWN_TICKET_TOOL_IDS: ReadonlySet<string> = new Set(['ticket_comment_add', 'ticket_move', 'ticket_transition'])
 
-const BUILTIN_IDS: ReadonlySet<string> = new Set(BUILTIN_TOOL_DEFINITIONS.map((tool) => tool.id))
+/**
+ * Every builtin, plus the two tools the run loop adds itself: the catalog and
+ * `context_view`, which reads and writes only this run's own plan, work log
+ * and saved results.
+ */
+const NESSIE_TOOL_IDS: ReadonlySet<string> = new Set([
+  ...BUILTIN_TOOL_DEFINITIONS.map((tool) => tool.id), TOOL_CATALOG_NAME, CONTEXT_VIEW_TOOL_ID,
+])
 
 /**
  * A `ticket.work` run's facts, read and bound at the start of setup, before
@@ -110,8 +118,7 @@ export const ticketWorkStandingRefusal = (input: {
   }
   if (!scope.standing) return null
   if (TICKET_WORK_STANDING_WITHHELD_TOOL_IDS.has(toolName)) return TICKET_WORK_STANDING_REFUSAL
-  const known = BUILTIN_IDS.has(toolName) || toolName === TOOL_CATALOG_NAME
-    || (input.executorToolNames?.has(toolName) ?? false)
+  const known = NESSIE_TOOL_IDS.has(toolName) || (input.executorToolNames?.has(toolName) ?? false)
   return known ? null : TICKET_WORK_STANDING_REFUSAL
 }
 
