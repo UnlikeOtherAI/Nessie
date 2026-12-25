@@ -1,9 +1,10 @@
 {
   "schema": 1,
   "audience": "android",
-  "title": "Design websites and wireframes in the Android app",
+  "title": "Describe a website or a wireframe in the Android app",
   "changes": [
-    "Create has a Website row, and a web page or wireframe opens with the Web Designer's chat.",
-    "On a phone the page comes forward while it is being written, and the chat is one tap away."
+    "In Documents, choose New website or New wireframe from the menu of a folder, say what it is for and add up to eight photos. The page opens and you watch it being drawn.",
+    "A page that the Web Designer is changing is redrawn as the words arrive, for everybody who has it open.",
+    "Pages from the Web Designer look the way they do in a browser: their sizes, columns, buttons and photos are drawn, in the typeface of your device."
   ]
 }

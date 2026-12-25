@@ -146,7 +146,7 @@
       ],
       "after": [
         "El xat és privat per a tu. La pàgina es comparteix amb tothom qui pugui obrir el fitxer, i també veuen com canvia.",
-        "En un telèfon, el xat i la pàgina es van alternant. La pàgina passa al davant quan hi ha alguna cosa per mirar, i <strong>Chat</strong> et torna a la conversa."
+        "A les aplicacions per a telèfon i tauleta, tria <strong>New website</strong> al menú d’una carpeta. Allà també veus com es dibuixa la pàgina, i <strong>Edita amb l'agent</strong> obre el xat. <strong>Point & ask</strong>, <strong>Undo</strong> i <strong>Redo</strong> només són al navegador i a l’aplicació d’escriptori."
       ]
     },
     "websiteCode": {

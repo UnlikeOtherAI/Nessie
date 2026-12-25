@@ -146,7 +146,7 @@
       ],
       "after": [
         "Chat on yksityinen sinulle. Sivu on jaettu kaikille, jotka voivat avata tiedoston, ja he näkevät sen muuttuvan myös.",
-        "Puhelimessa chat ja sivu vuorottelevat. Sivu tulee esiin, kun siinä on jotain katsottavaa, ja <strong>Chat</strong> tuo sinut takaisin."
+        "Valitse puhelimen ja tabletin sovelluksissa kansion valikosta <strong>New website</strong>. Sielläkin näet, kuinka sivu piirtyy, ja <strong>Muokkaa agentin kanssa</strong> avaa chatin. <strong>Point & ask</strong>, <strong>Undo</strong> ja <strong>Redo</strong> ovat vain selaimessa ja työpöytäsovelluksessa."
       ]
     },
     "websiteCode": {

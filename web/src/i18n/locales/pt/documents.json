@@ -146,7 +146,7 @@
       ],
       "after": [
         "A conversa é privada para si. A página é partilhada com todas as pessoas que puderem abrir o ficheiro, e elas também veem a alteração.",
-        "Num telemóvel, a conversa e a página alternam. A página passa para a frente quando há algo para ver, e <strong>Chat</strong> traz de volta a conversa."
+        "Nas apps para telemóvel e tablet, escolha <strong>New website</strong> no menu de uma pasta. Também aí vê a página a ser desenhada, e <strong>Editar com agente</strong> abre a conversa. <strong>Point & ask</strong>, <strong>Undo</strong> e <strong>Redo</strong> só existem no navegador e na app para computador."
       ]
     },
     "websiteCode": {

@@ -146,7 +146,7 @@
       ],
       "after": [
         "Chatten är privat för dig. Sidan delas med alla som kan öppna filen, och de ser den ändras också.",
-        "På en telefon turas chatten och sidan om att visas. Sidan kommer fram när det finns något att titta på, och <strong>Chat</strong> tar dig tillbaka."
+        "I apparna för mobil och surfplatta väljer du <strong>New website</strong> i en mapps meny. Även där ser du sidan ritas, och <strong>Redigera med agent</strong> öppnar chatten. <strong>Point & ask</strong>, <strong>Undo</strong> och <strong>Redo</strong> finns bara i webbläsaren och i datorappen."
       ]
     },
     "websiteCode": {

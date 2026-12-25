@@ -146,7 +146,7 @@
       ],
       "after": [
         "La discussion est privée pour vous. La page est partagée avec tous ceux qui peuvent ouvrir le fichier, et ils la voient changer eux aussi.",
-        "Sur un téléphone, la discussion et la page passent tour à tour. La page passe devant quand il y a quelque chose à regarder, et <strong>Discussion</strong> vous ramène à la conversation."
+        "Dans les applications pour téléphone et tablette, choisissez <strong>Nouveau site web</strong> dans le menu d’un dossier. Vous y voyez aussi la page se dessiner, et <strong>Modifier avec l’agent</strong> ouvre la discussion. <strong>Pointer et demander</strong>, <strong>Annuler</strong> et <strong>Rétablir</strong> n’existent que dans le navigateur et l’application de bureau."
       ]
     },
     "websiteCode": {

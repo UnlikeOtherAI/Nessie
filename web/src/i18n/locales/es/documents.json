@@ -146,7 +146,7 @@
       ],
       "after": [
         "El chat es privado para ti. La página se comparte con todas las personas que puedan abrir el archivo, y también ven cómo cambia.",
-        "En un teléfono, el chat y la página se turnan. La página pasa al frente cuando hay algo que ver, y <strong>Chat</strong> te devuelve a la conversación."
+        "En las apps para teléfono y tableta, elige <strong>Nuevo sitio web</strong> en el menú de una carpeta. Allí también ves cómo se dibuja la página, y <strong>Editar con el agente</strong> abre el chat. <strong>Señalar y pedir</strong>, <strong>Deshacer</strong> y <strong>Rehacer</strong> solo están en el navegador y en la app de escritorio."
       ]
     },
     "websiteCode": {

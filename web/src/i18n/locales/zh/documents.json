@@ -146,7 +146,7 @@
       ],
       "after": [
         "聊天仅你可见。页面与所有能打开该文件的人共享，他们也会看到页面的变化。",
-        "在手机上，聊天和页面轮流显示。有内容可看时页面会移到前面，按 <strong>Chat</strong> 即可回到聊天。"
+        "在手机和平板应用中，从文件夹的菜单里选择 <strong>New website</strong>。在那里同样能看到页面逐步画出来，<strong>Edit with agent</strong> 会打开聊天。<strong>Point & ask</strong>、<strong>Undo</strong> 和 <strong>Redo</strong> 只在浏览器和桌面应用中提供。"
       ]
     },
     "websiteCode": {

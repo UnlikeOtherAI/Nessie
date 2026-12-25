@@ -59,6 +59,14 @@ final class VectorDocumentTests: XCTestCase {
     XCTAssertEqual(CGPoint.zero.applying(fitted), CGPoint(x: 25, y: 0))
   }
 
+  func testAPageFillsItsFrameWhereItAsksTo() throws {
+    let page = CGRect(x: 0, y: 0, width: 10, height: 10)
+    let asked = try read("", "viewBox='0 0 10 10' preserveAspectRatio='xMidYMid slice'")
+    let filled = VectorTransform.fit(page, into: CGRect(x: 0, y: 0, width: 100, height: 50), asked.ratio)
+    XCTAssertEqual(CGPoint.zero.applying(filled), CGPoint(x: 0, y: -25))
+    XCTAssertNil(try read("").ratio)
+  }
+
   func testStyleGoesFromAttributeToRuleToInline() throws {
     let drawn = try read("""
       <style>.a{fill:#00f} #b{fill:lime} rect{fill:yellow}</style><g fill='red'><path d='M0 0h1'/>

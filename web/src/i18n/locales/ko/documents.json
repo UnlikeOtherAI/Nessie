@@ -146,7 +146,7 @@
       ],
       "after": [
         "채팅은 나에게만 비공개입니다. 페이지는 파일을 열 수 있는 모든 사람과 공유되며, 그 사람들도 변경되는 모습을 볼 수 있습니다.",
-        "휴대폰에서는 채팅과 페이지가 번갈아 표시됩니다. 볼 것이 있을 때 페이지가 앞으로 나오고, <strong>Chat</strong>을 누르면 채팅으로 돌아옵니다."
+        "휴대폰과 태블릿 앱에서는 폴더 메뉴에서 <strong>New website</strong>를 선택하세요. 거기서도 페이지가 그려지는 모습이 보이며, <strong>에이전트로 편집</strong>을 누르면 채팅이 열립니다. <strong>Point & ask</strong>, <strong>Undo</strong>, <strong>Redo</strong>는 브라우저와 데스크톱 앱에만 있습니다."
       ]
     },
     "websiteCode": {

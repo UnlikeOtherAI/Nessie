@@ -14,8 +14,8 @@ This file covers what the studio adds.
 
 | From | To |
 | --- | --- |
-| **Create** → **Website**, on every platform | Docs with the New website dialog, `/knowledge-base?new=website` |
-| Docs → **New** → **Website** or **Wireframe** | The same dialog in the open folder |
+| **Create** → **Website**, in the browser and the desktop app | Docs with the New website dialog, `/knowledge-base?new=website` |
+| Docs → **New** → **Website** or **Wireframe**, on every platform | The same dialog in the open folder |
 | An HTML file or a wireframe | The studio, for anybody who may edit it |
 
 The dialog asks what the page is for and, for a website, takes the person's
@@ -25,8 +25,9 @@ their page being drawn. A photo that cannot be saved does not stop the page: a
 message says it is missing. **Start empty** opens the page with starters instead.
 On a page with nothing on it, **Try it**, **Point & ask** and **Edit text** are off.
 A page that only its own script draws is not such a page: it says so and offers **Try it**.
-The native creation sheet gets the row through `nessie:creation-options`
-([native shell](../navigation/native-shell.md)).
+The phone and tablet apps ask the same in a sheet over the folder (`DocsDesignCreate`,
+`DocsDesignStart` in Swift and Kotlin). The app's JavaScript makes the empty page
+(`startDesign`), so its name and its first text are the ones the browser would give it.
 
 ## The first step is the change
 
@@ -142,7 +143,7 @@ rules:
   (`withoutEmptyStart`). Anything that could mean two things is still refused.
 - **One unreadable file holds up no other.** While a wireframe is written, a
   finished file with a slip in it stands as it was last drawn, and the pages after
-  it are drawn as they come (`drawWireframeDraft`).
+  it are drawn as they come (`drawWireframeDraft`; `WireframePlayer.follow` in the apps).
 
 In the browser `useLiveDraft` holds the text and `morphDocument` changes only
 what differs on the page, matched by id or by tag and class. Images, scroll
@@ -191,9 +192,22 @@ opens another.
 
 ## Platforms
 
-The studio is a web surface everywhere: the browser, the desktop app and the
-phone and tablet apps show the same page. On a narrow screen the chat and the
-page take turns, and the page comes forward while it is being drawn.
+The browser and the desktop app show the studio described above. On a narrow
+screen the chat and the page take turns, and the page comes forward while it is
+being drawn.
+
+The iPhone, iPad and Android apps have no web view. They draw the page themselves
+([pages made elsewhere](mobile-design-system.md#pages-made-elsewhere)) and open the
+designer's conversation as an ordinary chat:
+
+- A website or a wireframe starts from a brief, ideas and up to eight photos.
+- The page is drawn while it is being written. `DocsLiveDraft` listens for `page.draft`
+  on the page's lane and reads the snapshot at most every half second. It keeps the
+  draft until the revision that `end` names has been read.
+- A wireframe opens the page that is being written, until the person opens another.
+- The page is drawn with the phone's own typefaces, and its scripts never run.
+- Not there: pointing at a part, Undo and Redo, the code beside the page, following the
+  writing down a long page, and the Website row in the create button over Channels.
 
 ## Checks
 
@@ -202,7 +216,8 @@ page take turns, and the page comes forward while it is being drawn.
 `worker/src/run/pa-tools/{design-html,html-file,wireframe-change,wireframe-package,written-files}.test.ts`,
 `packages/knowledge/test/{web-page,page-steps,page-steps-db,wireframe-guide}.test.ts`,
 `packages/team-admin/test/web-designer-prompt.test.ts`,
-`packages/schemas/src/__tests__/wireframe-node-lines.test.ts`, and the
+`packages/schemas/src/__tests__/wireframe-node-lines.test.ts`,
+`mobile/src/core/drawing-{html,html-file,wireframe}.test.ts`, and the
 `knowledge-html` and `wireframe-packages` Playwright suites. A change to the
 prompt, the tools or the draft is also tried in a real conversation, timing the
 first change on the page. A change to the method or the shared style is tried on

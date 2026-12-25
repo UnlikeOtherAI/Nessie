@@ -146,7 +146,7 @@
       ],
       "after": [
         "Czat jest prywatny dla ciebie. Stronę widzą wszyscy, którzy mogą otworzyć plik, i oni też widzą, jak się zmienia.",
-        "Na telefonie czat i strona pojawiają się na zmianę. Strona wysuwa się na przód, gdy jest co oglądać, a <strong>Chat</strong> przywraca czat."
+        "W aplikacjach na telefon i tablet wybierz <strong>New website</strong> z menu folderu. Tam też widać, jak strona powstaje, a <strong>Edit with agent</strong> otwiera czat. <strong>Point & ask</strong>, <strong>Undo</strong> i <strong>Redo</strong> są tylko w przeglądarce i w aplikacji na komputer."
       ]
     },
     "websiteCode": {

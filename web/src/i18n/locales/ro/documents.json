@@ -146,7 +146,7 @@
       ],
       "after": [
         "Chatul este privat pentru dumneavoastră. Pagina este partajată cu toți cei care pot deschide fișierul, iar ei o văd schimbându-se.",
-        "Pe un telefon, chatul și pagina se alternează. Pagina vine în față când e ceva de urmărit, iar <strong>Chat</strong> vă readuce la conversație."
+        "În aplicațiile pentru telefon și tabletă, alegeți <strong>New website</strong> din meniul unui dosar. Și acolo vedeți cum se desenează pagina, iar <strong>Edit cu agent</strong> deschide chatul. <strong>Point & ask</strong>, <strong>Undo</strong> și <strong>Redo</strong> există doar în browser și în aplicația pentru computer."
       ]
     },
     "websiteCode": {

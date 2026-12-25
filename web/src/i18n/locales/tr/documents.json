@@ -146,7 +146,7 @@
       ],
       "after": [
         "Sohbeti yalnızca siz görebilirsiniz. Sayfa, dosyayı açabilen herkesle paylaşılır ve onlar da sayfanın değiştiğini görür.",
-        "Telefonda sohbet ve sayfa sırayla görünür. İzlenecek bir şey olduğunda sayfa öne gelir, <strong>Chat</strong> sizi sohbete geri getirir."
+        "Telefon ve tablet uygulamalarında bir klasörün menüsünden <strong>New website</strong> seçin. Sayfanın çizilişini orada da izlersiniz; <strong>Edit with agent</strong> sohbeti açar. <strong>Point & ask</strong>, <strong>Undo</strong> ve <strong>Redo</strong> yalnızca tarayıcıda ve masaüstü uygulamasında bulunur."
       ]
     },
     "websiteCode": {

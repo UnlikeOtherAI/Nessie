@@ -146,7 +146,7 @@
       ],
       "after": [
         "Chat je soukromý. Stránku vidí všichni, kdo mohou soubor otevřít, a změny se zobrazují i jim.",
-        "Na telefonu se chat a stránka střídají. Když je na co se dívat, stránka se přesune dopředu a <strong>Chat</strong> vás vrátí zpět."
+        "V aplikacích pro telefon a tablet zvolte v nabídce složky <strong>Nový web</strong>. I tam vidíte, jak se stránka kreslí, a chat otevřete přes <strong>Upravit s agentem</strong>. <strong>Ukázat a změnit</strong>, <strong>Zpět</strong> a <strong>Znovu</strong> jsou jen v prohlížeči a v aplikaci pro počítač."
       ]
     },
     "websiteCode": {

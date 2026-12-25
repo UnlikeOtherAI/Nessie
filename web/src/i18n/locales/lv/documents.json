@@ -146,7 +146,7 @@
       ],
       "after": [
         "Tērzēšana ir privāta jums. Lapa ir kopīga visiem, kas var atvērt failu, un viņi redz, kā tā mainās.",
-        "Tālrunī tērzēšana un lapa mainās pēc kārtas. Lapa iznāk priekšplānā, kad ir ko skatīties, un <strong>Chat</strong> atgriež jūs atpakaļ."
+        "Tālruņa un planšetdatora lietotnēs mapes izvēlnē izvēlieties <strong>New website</strong>. Arī tur redzat, kā lapa tiek zīmēta, un <strong>Edit with agent</strong> atver tērzēšanu. <strong>Point & ask</strong>, <strong>Undo</strong> un <strong>Redo</strong> ir tikai pārlūkā un datora lietotnē."
       ]
     },
     "websiteCode": {

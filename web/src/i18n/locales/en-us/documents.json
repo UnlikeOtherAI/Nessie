@@ -146,7 +146,7 @@
       ],
       "after": [
         "The chat is private to you. The page is shared with everyone who can open the file, and they see it change too.",
-        "On a phone the chat and the page take turns. The page comes forward when there is something to watch, and <strong>Chat</strong> brings you back."
+        "In the phone and tablet apps, choose <strong>New website</strong> from the menu of a folder. You watch the page being drawn there too, and <strong>Edit with agent</strong> opens the chat. <strong>Point & ask</strong>, <strong>Undo</strong> and <strong>Redo</strong> are only in the browser and the desktop app."
       ]
     },
     "websiteCode": {

@@ -146,7 +146,7 @@
       ],
       "after": [
         "Vestlus on ainult sinule nähtav. Leht on jagatud kõigiga, kes faili avada saavad, ja nemad näevad seda samuti muutumas.",
-        "Telefonis vahelduvad vestlus ja leht. Leht tuleb ette, kui on midagi vaadata, ja <strong>Chat</strong> toob su tagasi."
+        "Telefoni- ja tahvlirakenduses vali kausta menüüst <strong>New website</strong>. Ka seal näed, kuidas lehte joonistatakse, ja <strong>Edit with agent</strong> avab vestluse. <strong>Point & ask</strong>, <strong>Undo</strong> ja <strong>Redo</strong> on olemas ainult brauseris ja lauaarvuti rakenduses."
       ]
     },
     "websiteCode": {
