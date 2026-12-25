@@ -2,9 +2,15 @@ import type { FastifyCorsOptions } from '@fastify/cors'
 import type { AgentAccessCredential, VoiceDeviceCredential } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { RequestTiming } from '@nessie/runtime'
+import type { BillingAccessCheck } from '../lib/billing-access-hook.js'
 import type { AuthenticatedRequestState } from '../services/request-admission.js'
 
 declare module 'fastify' {
+  interface FastifyInstance {
+    /** Per-app UOA billing access gate registered by `registerBillingAccessHook`. */
+    checkBillingAccess?: BillingAccessCheck
+  }
+
   interface FastifyContextConfig {
     /**
      * This route's own CORS, read by the API's one `@fastify/cors`
@@ -71,7 +77,7 @@ declare module 'fastify' {
      * The MCP endpoint reads its `scopes` to decide which tools it may run;
      * the actor context beside it is an ordinary one for the granting human.
      */
-    agentCredential?: AgentAccessCredential
+    agentCredential?: AgentAccessCredential & { hasAdditionalTeams?: boolean }
     /**
      * Set by the global auth hook, and only there, when the request
      * authenticated with a person's own session token — the web admin, the

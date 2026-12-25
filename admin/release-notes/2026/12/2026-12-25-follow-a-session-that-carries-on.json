@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Ticket agents keep hold of a T3 session that carries on by itself",
+  "changes": [
+    "An agent can read and steer its T3 session again after that session wakes up on its own, for example when a long test run ends. It used to be refused for good, with \"Reconcile the original T3 turn\".",
+    "The agent is also told when such a turn ends.",
+    "When a person writes to the session in T3 Code, the agent keeps control of it. Nessie does not show that turn; the agent asks the session what it was told."
+  ]
+}

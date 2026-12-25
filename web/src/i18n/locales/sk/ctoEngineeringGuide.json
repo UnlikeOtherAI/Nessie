@@ -147,7 +147,7 @@
       "Otvorte <dev>Vývoj → Predvoľby modelov</dev>, aby ste určili, ktoré modely a úrovne úsilia zvládnu plánovanie, implementáciu, rýchle opravy a nezávislé revízie naprieč vašimi pripojenými počítačmi.",
       "Spojenie jednej rodiny modelov na písanie kódu s inou rodinou modelov na kontrarevíziu odhalí slepé miesta, ktoré jeden model prehliadne. Predvoľby aktualizujte vždy, keď sa na vašich počítačoch objavia nové modely — alebo ich upravte priamo cez MCP.",
       "CTO agent predvolene požiada pri malej, ľahko vratnej zmene o jedného nezávislého revidujúceho. O dvoch z rôznych rodín modelov požiada, keď sa zmena týka prihlasovania, oprávnení, fakturácie, tajných údajov alebo uložených dát, alebo keď riziko nie je jasné. Vaše vlastné pravidlá revízie majú vždy prednosť.",
-      "Revízia sa končí po troch kolách, pokiaľ váš projekt neurčí iný limit. Ak zostane vážny problém, agent vám ho predloží s odporúčaním a ďalšie kolo nezačne."
+      "Revízia sa opakuje, kým nezostane žiadny vážny problém a neprejdú všetky dohodnuté overenia, ak váš projekt neurčí limit. Keď sa ten istý problém vracia, agent skúsi iný postup. Za vami príde len vtedy, keď je rozhodnutie na vás."
     ]
   },
   "learning": {

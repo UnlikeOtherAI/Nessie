@@ -147,7 +147,7 @@
       "Abra <dev>Dev → Preferências de modelos</dev> para decidir que modelos e níveis de esforço tratam do planeamento, implementação, correções rápidas e revisões independentes nos computadores ligados.",
       "Emparelhar uma família de modelos para escrever código com outra família para revisão crítica deteta pontos cegos que um único modelo deixa passar. Atualize as preferências sempre que surgirem novos modelos — ou ajuste-as diretamente a partir do MCP.",
       "Por predefinição, um agente CTO pede um revisor independente para uma alteração pequena e fácil de reverter. Pede dois, de famílias de modelos diferentes, quando a alteração afeta o início de sessão, as permissões, a faturação, os segredos ou os dados guardados, ou quando o risco não é claro. As suas próprias regras de revisão têm sempre prioridade.",
-      "Uma revisão termina após três rondas, a menos que o seu projeto defina outro limite. Se restar um problema grave, o agente apresenta-lho com uma recomendação em vez de iniciar outra ronda."
+      "A revisão repete-se até não restar nenhum problema grave e todas as verificações acordadas passarem, a menos que o seu projeto defina um limite. Se o mesmo problema continuar a voltar, o agente tenta outra abordagem. Só recorre a si quando a decisão é sua."
     ]
   },
   "learning": {

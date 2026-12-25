@@ -91,7 +91,7 @@
       "Atveriet <dev>Dev → Modeļu preferences</dev>, lai izvēlētos, kuri modeļi un piepūles līmeņi apstrādā plānošanu, ieviešanu, ātros labojumus un neatkarīgus pārskatus jūsu savienotajos datoros.",
       "Vienas modeļu saimes izmantošana koda rakstīšanai kopā ar citu saimi kritiskam pārskatam palīdz atklāt aklās zonas, ko viens modelis palaiž garām. Atjauniniet preferences ikreiz, kad jūsu datoros parādās jauni modeļi — vai mainiet tās tieši caur MCP.",
       "Pēc noklusējuma CTO aģents mazām, viegli atceļamām izmaiņām prasa vienu neatkarīgu pārskatītāju. Divus, no dažādām modeļu saimēm, tas prasa, ja izmaiņas skar pierakstīšanos, atļaujas, norēķinus, noslēpumus vai saglabātos datus vai ja risks nav skaidrs. Jūsu pašu pārskatīšanas noteikumi vienmēr ir pirmajā vietā.",
-      "Pārskatīšana beidzas pēc trim kārtām, ja vien jūsu projektā nav noteikts cits ierobežojums. Ja paliek nopietna problēma, aģents to nodod jums kopā ar ieteikumu, nevis sāk jaunu kārtu."
+      "Pārskatīšana atkārtojas, līdz nav palikusi neviena nopietna problēma un visas saskaņotās pārbaudes ir izturētas, ja vien jūsu projekts nenosaka ierobežojumu. Ja tā pati problēma atgriežas, aģents izmēģina citu pieeju. Pie jums tas vēršas tikai tad, kad lēmums ir jūsu ziņā."
     ]
   },
   "learning": {
