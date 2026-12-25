@@ -243,7 +243,8 @@ export async function authorizeDevEnvironment(ctx: BuiltinToolRuntimeContext, en
     if (ctx.agentKind !== 'personal_assistant' || run.agent.agentKind !== 'personal_assistant' || !run.agent.systemManaged
       || !ctx.run.interactive
       || !asker || asker.userId !== instance.installedBy || asker.messageId !== ctx.run.messageId
-      || (run.principalUserId !== null && run.principalUserId !== asker.userId) || run.triggerId !== null
+      || (run.principalUserId !== null && run.principalUserId !== asker.userId)
+      || (run.triggerId !== null && !isConversationDelivery(run.triggerDelivery))
       || run.agent.delegationMode !== 'act_as_requesting_user'
       || (run.agent.ownerUserId !== null && run.agent.ownerUserId !== asker.userId)) throw denied()
     const member = await resolveLiveActingMember(ctx)
