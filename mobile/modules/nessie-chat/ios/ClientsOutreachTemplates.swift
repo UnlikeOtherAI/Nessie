@@ -77,7 +77,7 @@ struct ReachTemplate: View {
           }
         }
         Text(reachText("t.page.purposeLine." + template["purpose"].text))
-        Text(reachText("t.page.writtenIn", ["language": template["defaultLanguage"].text]))
+        Text(reachText("t.page.writtenIn", ["language": reachLanguage(template["defaultLanguage"].text)]))
         ForEach(reachChannels, id: \.self) { channel in section(channel) }
         ReachMergeFields(api: api, template: template, writer: writable) { template = $0 }
         if rights.writer {
@@ -216,8 +216,8 @@ private struct ReachWording: View {
   var title: String {
     switch action.kind {
     case .edit: return reachText("t.grid.label", ["channel": reachText("r.channels." + action.channel)])
-    case .translate: return reachText("t.translate.title", ["language": action.variant["language"].text])
-    case .submit: return reachText("t.submit.title", ["language": action.variant["language"].text])
+    case .translate: return reachText("t.translate.title", ["language": reachLanguage(action.variant["language"].text)])
+    case .submit: return reachText("t.submit.title", ["language": reachLanguage(action.variant["language"].text)])
     }
   }
   var valid: Bool {
