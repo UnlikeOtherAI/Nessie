@@ -18,7 +18,7 @@
     "items": [
       "Google sign-in has to be set up on your Nessie. If the page says Google is not available, ask whoever runs it.",
       "Use your own Google account. In a Google Workspace organisation, your administrator may limit which permissions you can grant.",
-      "A permission marked <strong>Not available yet</strong> has not been enabled on your Nessie. Whoever runs it has to enable it before anyone can grant it. Drive, Docs, Sheets and Slides are off until they do.",
+      "A permission marked <strong>Not available yet</strong> has not been enabled on your Nessie. Whoever runs it has to enable it before anyone can grant it. Drive, Docs, Sheets and Slides are not enabled by default.",
       "Your Personal Assistant can use Google as soon as you have granted a permission. Any other agent also needs its Google tools switched on, under <strong>Access</strong> on its page."
     ]
   },
@@ -117,7 +117,7 @@
       "The connection belongs to you in the team you made it in. In another team, connect again.",
       "An agent reads files up to 20 MB as text. A larger file, or an image, gives only its details. A copy saved into Nessie can be up to 25 MB, and so can a saved email attachment.",
       "One change to a spreadsheet is limited to 500 rows, 2,000 cells and 20,000 characters. One addition to a document is limited to 20,000 characters.",
-      "Agents do not use your Google account for work on a ticket."
+      "Agents working on a ticket cannot use your Drive, Docs, Sheets or Slides."
     ]
   }
 }
