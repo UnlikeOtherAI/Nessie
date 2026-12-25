@@ -2,6 +2,7 @@ package works.nessie.chat
 
 import android.content.Context
 import android.util.Log
+import android.view.MotionEvent
 import android.view.ViewGroup
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -131,6 +132,16 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
         requestLayout()
     }
 
+    // The screens that wait lie unseen over the open one, and Compose hears a touch whatever React's
+    // `pointerEvents` says. A gesture that has begun runs to its end, or it would stay half done.
+    private val unseen get() = alpha == 0f
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean =
+        !(unseen && event.actionMasked == MotionEvent.ACTION_DOWN) && super.dispatchTouchEvent(event)
+
+    override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean =
+        !unseen && super.dispatchGenericMotionEvent(event)
+
     var owner by mutableStateOf<String?>(null)
     var presented by mutableStateOf(false)
     var column by mutableStateOf<String?>(null)
@@ -204,7 +215,7 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
                                         val root = id != "menu//settings" && !palette["menuTitle"].isNullOrEmpty() &&
                                             palette["menuLeading"] != "back"
                                         val shell = remember(id, words) {
-                                            ShellRoot(words, { menuSession(words) }) { respond("navigate", it) }
+                                            ShellRoot(words, { menuSession(words) }, { respond("navigate", it) }) { respond(it) }
                                         }
                                         CompositionLocalProvider(LocalShellRoot provides shell.takeIf { root }) {
                                             WithAssistant(assistant, list)
@@ -249,7 +260,7 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
                                 val assistant = remember(session) {
                                     AssistantPage(id, words, { session }, { session.emit("assistant", it) })
                                 }
-                                val shell = remember(session) { ShellRoot(words, { session }, session::open) }
+                                val shell = remember(session) { ShellRoot(words, { session }, session::open) { session.emit(it) } }
                                 // Beside a list column the row under the list has the bell instead.
                                 val root = session.uri.path in shellRootPages && palette["sheet"] != "true" &&
                                     palette["besideList"] != "true" && palette["history"] == null
