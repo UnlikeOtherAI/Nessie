@@ -57,6 +57,7 @@
       "Jaotises <strong>Working on it</strong> on iga rida üks kodeerimisseanss: <strong>Main session</strong> (Põhiseanss), <strong>Review session</strong> (Ülevaatusseanss) või <strong>Helper session</strong> (Abiseanss), koos oleku, masina ja mudeliga.",
       "Ava T3 Code'i seanss ja loe, mida see tegi: sinu juhised, agendi sõnumid ja iga käivitatud tööriist, tulemuse näitab <strong>Show output</strong> (Näita väljundit). T3 Code’i seansis üles kerides laaditakse vanemad sõnumid automaatselt.",
       "Seansile vastamiseks või suuna muutmiseks vajuta <strong>Open in T3 Code</strong>.",
+      "<strong>Tokens used</strong> (Kasutatud tokenid) näitab, mida iga mudel selle pileti T3 Code’i seanssides luges ja kirjutas ning mitu käitust ebaõnnestus või taaskäivitus. „At least“ (vähemalt) tähendab, et osa kasutusest jäi teatamata. Arvude jaoks peab T3 Code’i käitavas masinas olema ajakohane Nessie Computer.",
       "<strong>What happened</strong> (Mis juhtus) all loetleb pileti sündmused, uusimad eespool. <strong>Open ticket</strong> (Ava pilet) ja <strong>Open work conversation</strong> (Ava töövestlus) üleval viivad piletini selle tahvlil ja agendi vestluseni sellest."
     ],
     "readOnly": "Seansi leht Devis on logi. Mitte midagi, mida seal teed, ei jõua seansini; vastad sellele T3 Code'is.",

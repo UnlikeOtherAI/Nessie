@@ -57,6 +57,7 @@
       "En <strong>Quién lo desarrolla</strong>, cada fila es una sesión de programación: una <strong>Sesión principal</strong>, una <strong>Sesión de revisión</strong> o una <strong>Sesión auxiliar</strong>, con su estado, máquina y modelo.",
       "Abre una sesión de T3 Code para leer lo que ha hecho: tus instrucciones, los mensajes del agente y cada herramienta que ha ejecutado, con <strong>Mostrar la salida</strong> para el resultado. Al desplazarte hacia arriba en una sesión de T3 Code, los mensajes anteriores se cargan automáticamente.",
       "Para responder a la sesión o cambiar su rumbo, pulsa <strong>Abrir en T3 Code</strong>.",
+      "<strong>Tokens usados</strong> muestra lo que leyó y escribió cada modelo en las sesiones de T3 Code de este ticket, y cuántas ejecuciones fallaron o se reiniciaron. «Al menos» significa que parte del uso no se comunicó. Para tener datos hace falta un Nessie Computer actualizado en la máquina que ejecuta T3 Code.",
       "<strong>Qué ha pasado</strong>, abajo del todo, lista los eventos del ticket, los más recientes primero. <strong>Abrir ticket</strong> y <strong>Abrir la conversación de trabajo</strong>, arriba, te llevan al ticket en su tablero y a la conversación del agente sobre él."
     ],
     "readOnly": "La página de la sesión en Dev es un registro. Nada de lo que hagas allí llega a la sesión; la respondes en T3 Code.",

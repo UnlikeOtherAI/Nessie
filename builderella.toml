@@ -2902,13 +2902,75 @@ kind = "test"
 needs = ["deps"]
 run = "node scripts/spreadsheet-db.mjs"
 
+[recipes.dev-work-e2e]
+description = "Drive Dev's ticket pages in headless Chromium on phone and desktop and keep the pictures"
+hosts = ["linux"]
+cpu = 4
+memory = "8GiB"
+timeout = "45m"
+artifacts = ["dev-work-pictures/*.png"]
+inputs = [
+  "package.json",
+  "pnpm-lock.yaml",
+  "pnpm-workspace.yaml",
+  "turbo.json",
+  "tsconfig.json",
+  "tsconfig.base.json",
+  "admin",
+  "api/package.json",
+  "api/patches",
+  "api/prisma",
+  "worker/package.json",
+  "worker/tsconfig.workspace-declarations.json",
+  "web/package.json",
+  "api/tsconfig.json",
+  "worker/tsconfig.json",
+  "web/tsconfig.json",
+  "cli/tsconfig.json",
+  "cli/package.json",
+  "mobile/package.json",
+  "mobile/patches",
+  "native/dictation-mobile/package.json",
+  "native/dictation/contract.ts",
+  "native/dictation/transcription.ts",
+  "desktop/package.json",
+  "gateway/package.json",
+  "executor/package.json",
+  "executor/pnpm-lock.yaml",
+  "executor/LICENSE",
+  "executor/tray-windows/package.json",
+  "executor/packages",
+  "executor/scripts/compile.mjs",
+  "executor/tsconfig.base.json",
+  "executor/packaging/session-engine",
+  "executor/patches/t3-session",
+  "executor/src/t3-session/requests",
+  "packages",
+  "scripts/dev-ports.mjs",
+]
+
+[[recipes.dev-work-e2e.steps]]
+name = "install"
+run = "pnpm install --frozen-lockfile"
+
+[[recipes.dev-work-e2e.steps]]
+name = "browser"
+needs = ["install"]
+run = "pnpm exec playwright-core install chromium --only-shell"
+
+[[recipes.dev-work-e2e.steps]]
+name = "dev-work"
+needs = ["browser"]
+kind = "test"
+run = "pnpm --filter @nessie/admin test:e2e:dev-work && mkdir -p dev-work-pictures && cp $HOME/.nessie/testing/dev-work/ticket-*.png dev-work-pictures/"
+
 [recipes.dev-t3-db]
 description = "Build API and worker, typecheck API, and run Dev T3 environment & ticket-writer DB suites on disposable Postgres"
 timeout = "45m"
 requires = ["docker", "node>=22", "pnpm"]
 hosts = ["any"]
 cpu = 4
-memory = "8GiB"
+memory = "12GiB"
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -2918,6 +2980,8 @@ inputs = [
   "tsconfig.base.json",
   "eslint.config.js",
   "admin/package.json",
+  "admin/scripts/release-notes.mjs",
+  "admin/scripts/release-notes.d.mts",
   "web/package.json",
   "cli/package.json",
   "mobile/package.json",
