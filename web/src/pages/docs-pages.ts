@@ -63,6 +63,8 @@ import { WorkflowsGuidePage } from './workflows-guide'
 import { YourSettingsPage } from './your-settings'
 
 export const docsGuides: Page[] = [
+  // Tutorials
+
   // Team chat
   docsGuide('/docs/channels', 'channelsGuide', TeamChannelsGuidePage, 'chat'),
   docsGuide('/docs/calls', 'callsGuide', CallsGuidePage, 'chat'),
