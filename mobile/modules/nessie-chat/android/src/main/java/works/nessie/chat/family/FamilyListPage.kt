@@ -100,7 +100,7 @@ internal fun FamilyListPage(session: PageSession, boardId: String) {
                         FamilyListKind.ToDo -> "lists.add.placeholderToDo"
                         FamilyListKind.Other -> "lists.add.placeholder"
                     }),
-                    busy = state.adding, add = ::add,
+                    add = ::add,
                     photo = if (!shopping) null else FamilyAddPhoto(photoState == FamilyPhotoState.Sending) {
                         photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                     },
@@ -203,7 +203,7 @@ internal class FamilyAddPhoto(val isSending: Boolean, val pick: () -> Unit)
  */
 @Composable
 internal fun FamilyAddItemField(
-    session: PageSession, text: String, onChange: (String) -> Unit, placeholder: String, busy: Boolean,
+    session: PageSession, text: String, onChange: (String) -> Unit, placeholder: String,
     add: () -> Unit, modifier: Modifier = Modifier, photo: FamilyAddPhoto? = null,
 ) = FamField(
     text, onChange, placeholder, modifier, label = session.fam("lists.add.label"), icon = NessieIconName.Plus,
@@ -215,7 +215,7 @@ internal fun FamilyAddItemField(
     }
     if (text.isNotBlank()) {
         FamRoundButton(
-            NessieIconName.ArrowUp, session.fam("lists.add.label"), add, tone = FamRoundTone.Action, enabled = !busy)
+            NessieIconName.ArrowUp, session.fam("lists.add.label"), add, tone = FamRoundTone.Action)
     }
 }
 

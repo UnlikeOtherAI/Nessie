@@ -40,7 +40,9 @@ internal class FamilyListState(
     var refusal by mutableStateOf<String?>(null)
     /** Titles typed while an add is still on its way, the oldest first. */
     private val typed = ArrayList<String>()
-    private var sending: Job? = null
+    /** While any of them is still on its way. */
+    var adding by mutableStateOf(false)
+        private set
     private val moves = mutableListOf<Job>()
     private var loaded: Loaded? = null
 
@@ -134,8 +136,9 @@ internal class FamilyListState(
         val current = loaded ?: return
         refusal = null
         typed += title
-        if (sending != null) return
-        sending = scope.launch {
+        if (adding) return
+        adding = true
+        scope.launch {
             while (typed.isNotEmpty()) {
                 // Off the list before it is sent, so a refusal never sends it twice.
                 val next = typed.removeAt(0)
@@ -145,7 +148,7 @@ internal class FamilyListState(
                 }
                 if (added) reloadItems() else refusal = session.fam("lists.refused.add", "title" to next)
             }
-        }.also { it.invokeOnCompletion { sending = null } }
+        }.invokeOnCompletion { adding = false }
     }
 
     /** Sent once every tap still on its way has landed, so it clears what the person sees. */

@@ -232,7 +232,7 @@ internal fun FamilyHomeListCard(
             }
             if (shopping) {
                 FamilyAddItemField(
-                    session, draft, { draft = it }, session.fam("home.lists.add"), state.adding, ::add,
+                    session, draft, { draft = it }, session.fam("home.lists.add"), ::add,
                     Modifier.padding(top = 6.dp))
             }
         }
@@ -249,7 +249,7 @@ internal fun FamilyAddShoppingCard(session: PageSession, state: FamilyListState)
 
     fun add() {
         val item = draft.trim()
-        if (item.isEmpty() || state.adding) return
+        if (item.isEmpty()) return
         draft = ""
         added = null
         sent = item
@@ -270,7 +270,7 @@ internal fun FamilyAddShoppingCard(session: PageSession, state: FamilyListState)
             FamLink(session.fam("home.lists.open"), { session.open(FamilyPaths.list(state.boardId)) })
         },
     ) {
-        FamilyAddItemField(session, draft, { draft = it }, session.fam("home.lists.addChild"), state.adding, ::add)
+        FamilyAddItemField(session, draft, { draft = it }, session.fam("home.lists.addChild"), ::add)
         val refusal = state.refusal
         val title = added
         if (refusal != null) {

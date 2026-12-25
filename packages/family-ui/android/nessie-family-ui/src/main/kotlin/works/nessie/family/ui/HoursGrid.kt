@@ -110,7 +110,8 @@ fun FamHours(
     val parts = days.fold(0f) { sum, day -> sum + share(days, day, wide) }
     val roomy = ROOMY * unit
     // How wide a day is drawn.
-    val across = { day: FamHoursDay -> (maxWidth - FamSize.gutter * unit) * (share(days, day, wide) / parts) }
+    val forDays = maxWidth - FamSize.gutter * unit
+    val across = { day: FamHoursDay -> forDays * (share(days, day, wide) / parts) }
     Column(Modifier.fillMaxWidth()) {
         if (isWeek) {
             Tracks(days, wide, Modifier.height(IntrinsicSize.Min), {}) { Heading(it) }

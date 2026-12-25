@@ -232,30 +232,25 @@ private fun FamilyEntryWho(
         return
     }
     if (form.refused == FamilyEntryDraft.Problem.Who) FamilyRefusalLine(session.fam("calendar.entry.whoRequired"))
-    val colours = FamilyColour.byId(people)
     NessieSection(title = session.fam("calendar.entry.who")) {
-        FamilyColourMarked(listOf(null)) {
-            NessieChoiceRow(
-                session.fam("calendar.entry.everyone"), draft.whoChosen && draft.people.isEmpty(),
-                { form.change(draft.copy(people = emptySet(), whoChosen = true)) }, kind = NessieChoiceKind.Multiple,
-            )
-        }
+        NessieChoiceRow(
+            session.fam("calendar.entry.everyone"), draft.whoChosen && draft.people.isEmpty(),
+            { form.change(draft.copy(people = emptySet(), whoChosen = true)) }, kind = NessieChoiceKind.Multiple,
+        )
         people.forEach { person ->
             val id = person.text("userId")
             key(id) {
-                FamilyColourMarked(listOf(colours[id])) {
-                    NessieChoiceRow(
-                        if (person.optBoolean("self")) session.fam("calendar.people.you")
-                        else FamilyWeek.firstName(person.text("displayName")),
-                        id in draft.people,
-                        {
-                            val next = if (id in draft.people) draft.people - id else draft.people + id
-                            // Taking the last person away leaves the question open again.
-                            form.change(draft.copy(people = next, whoChosen = next.isNotEmpty()))
-                        },
-                        kind = NessieChoiceKind.Multiple,
-                    )
-                }
+                NessieChoiceRow(
+                    if (person.optBoolean("self")) session.fam("calendar.people.you")
+                    else FamilyWeek.firstName(person.text("displayName")),
+                    id in draft.people,
+                    {
+                        val next = if (id in draft.people) draft.people - id else draft.people + id
+                        // Taking the last person away leaves the question open again.
+                        form.change(draft.copy(people = next, whoChosen = next.isNotEmpty()))
+                    },
+                    kind = NessieChoiceKind.Multiple,
+                )
             }
         }
     }
