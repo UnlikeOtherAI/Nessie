@@ -235,5 +235,21 @@
       "alt": "A computer’s People tab in Nessie: a switch for everyone in the team, the owner and a person with Can use, and a project.",
       "caption": "People decides who may use the computer; Agents decides which agents."
     }
+  },
+  "unattended": {
+    "title": "Let agents work tickets while you are away",
+    "text": [
+      "Switching an agent on for a computer is the permission to work tickets there. There is no separate permission to give and nothing else to renew."
+    ],
+    "steps": [
+      "Open the computer in <strong>Admin</strong> › <strong>Computers</strong> and choose <strong>Agents</strong>.",
+      "Switch on the agent that works your tickets.",
+      "Set up the ticket workflow on the project’s board with <strong>Set up with Project Manager</strong>.",
+      "To stop the agent working on that computer, switch it off again. It sends no further commands there and closes its ticket sessions on the computer."
+    ],
+    "after": [
+      "Ticket work runs under the computer’s account, with that account’s Git and coding sign-ins. Engineering questions and approvals still come to you unless the computer’s owner has let the ticket agent answer its own questions. Switching the agent off is how you stop it: nothing ends ticket work after a number of hours or an amount of spend.",
+      "A <strong>Standing access</strong> list on a computer’s <strong>Activity</strong> tab only holds earlier records. You do not need to set anything there."
+    ]
   }
 }
