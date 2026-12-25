@@ -1,5 +1,6 @@
 {
   "schema": 1,
+  "audience": "system",
   "title": "DeepTest: parallel security, Decepticon and architecture reviews, live WebSocket updates and database reports",
   "changes": [
     "Security projects now let you pick any combination of Security review, Decepticon, and Architecture tracks when creating a project or starting a new review, running all selected tracks in parallel.",
