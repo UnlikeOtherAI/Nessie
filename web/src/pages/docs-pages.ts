@@ -16,11 +16,13 @@ import { ConnectPage } from './connect'
 import {
   ChannelsGuidePage, ClientsGuidePage, CrmGuidePage, NewslettersGuidePage, OutreachGuidePage,
 } from './crm-guides'
+import { ContactFormsGuidePage } from './contact-forms-guide'
 import { CtoEngineeringGuidePage } from './cto-engineering-guide'
 import { DashboardsGuidePage } from './dashboards-guide'
 import { DevelopmentGuidePage } from './development-guide'
 import { DevGuidePage } from './dev-guide'
 import { DocumentsPage } from './documents'
+import { EmailAddressesGuidePage } from './email-addresses-guide'
 import { ExecutorsPage } from './executors'
 import { ExecutorSetupPage } from './executor-setup'
 import { FinanceAgentsGuidePage } from './finance-agents-guide'
@@ -40,6 +42,7 @@ import { McpPage } from './mcp'
 import { Microsoft365GuidePage } from './microsoft-365-guide'
 import { docsGuide, type Page } from './page'
 import { PeopleGuidePage } from './people-guide'
+import { PhoneNumbersGuidePage } from './phone-numbers-guide'
 import { ProjectsGuidePage } from './projects-guide'
 import { SalesAgentGuidePage } from './sales-agent-guide'
 import { SoftwareFactoryGuidePage } from './software-factory-guide'
@@ -84,6 +87,9 @@ export const docsGuides: Page[] = [
   docsGuide('/docs/clients', 'docsClients', ClientsGuidePage, 'clients'),
   docsGuide('/docs/customer-channels', 'docsChannels', ChannelsGuidePage, 'clients', { docsParent: '/docs/clients' }),
   docsGuide('/docs/crm', 'docsCrm', CrmGuidePage, 'clients'),
+  docsGuide('/docs/email-addresses', 'emailAddressesGuide', EmailAddressesGuidePage, 'clients'),
+  docsGuide('/docs/phone-numbers', 'phoneNumbersGuide', PhoneNumbersGuidePage, 'clients'),
+  docsGuide('/docs/contact-forms', 'contactFormsGuide', ContactFormsGuidePage, 'clients'),
   docsGuide('/docs/newsletters', 'docsNewsletters', NewslettersGuidePage, 'clients'),
   docsGuide('/docs/outreach', 'docsOutreach', OutreachGuidePage, 'clients'),
   docsGuide('/docs/sales-agent', 'salesAgentGuide', SalesAgentGuidePage, 'clients'),

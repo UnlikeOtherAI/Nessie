@@ -29,8 +29,10 @@ import type communication from './locales/en-gb/communication.json'
 import type common from './locales/en-gb/common.json'
 import type connect from './locales/en-gb/connect.json'
 import type contact from './locales/en-gb/contact.json'
+import type contactFormsGuide from './locales/en-gb/contactFormsGuide.json'
 import type crm from './locales/en-gb/crm.json'
 import type ctoEngineeringGuide from './locales/en-gb/ctoEngineeringGuide.json'
+import type emailAddressesGuide from './locales/en-gb/emailAddressesGuide.json'
 import type financeAgents from './locales/en-gb/financeAgents.json'
 import type financeBank from './locales/en-gb/financeBank.json'
 import type financeCash from './locales/en-gb/financeCash.json'
@@ -40,6 +42,7 @@ import type financeInvoicing from './locales/en-gb/financeInvoicing.json'
 import type financeLedger from './locales/en-gb/financeLedger.json'
 import type financePayroll from './locales/en-gb/financePayroll.json'
 import type financeSuppliers from './locales/en-gb/financeSuppliers.json'
+import type phoneNumbersGuide from './locales/en-gb/phoneNumbersGuide.json'
 import type taskSetsGuide from './locales/en-gb/taskSetsGuide.json'
 import type teamFinance from './locales/en-gb/teamFinance.json'
 import type dashboardsGuide from './locales/en-gb/dashboardsGuide.json'
@@ -114,8 +117,10 @@ export type Catalogs = {
   common: typeof common
   connect: typeof connect
   contact: typeof contact
+  contactFormsGuide: typeof contactFormsGuide
   crm: typeof crm
   ctoEngineeringGuide: typeof ctoEngineeringGuide
+  emailAddressesGuide: typeof emailAddressesGuide
   financeAgents: typeof financeAgents
   financeBank: typeof financeBank
   financeCash: typeof financeCash
@@ -125,6 +130,7 @@ export type Catalogs = {
   financeLedger: typeof financeLedger
   financePayroll: typeof financePayroll
   financeSuppliers: typeof financeSuppliers
+  phoneNumbersGuide: typeof phoneNumbersGuide
   taskSetsGuide: typeof taskSetsGuide
   teamFinance: typeof teamFinance
   dashboardsGuide: typeof dashboardsGuide

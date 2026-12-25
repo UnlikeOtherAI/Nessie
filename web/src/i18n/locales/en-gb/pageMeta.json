@@ -377,6 +377,21 @@
       "navLabel": "Batch jobs",
       "title": "Work through a list with a batch job",
       "summary": "Give a model a file or a list of items, have it work through them one at a time and keep every result."
+    },
+    "emailAddressesGuide": {
+      "navLabel": "Email and signatures",
+      "title": "Set up company email addresses and signatures",
+      "summary": "Add team email addresses, choose who uses them and give outgoing email a company signature."
+    },
+    "phoneNumbersGuide": {
+      "navLabel": "Phone numbers",
+      "title": "Manage phone numbers, texts and calls",
+      "summary": "Add a business phone number, choose who answers its texts and calls, and check what calls cost."
+    },
+    "contactFormsGuide": {
+      "navLabel": "Contact forms",
+      "title": "Take messages with a contact form",
+      "summary": "Build a contact form for your website and read the messages people send through it."
     }
   }
 }
