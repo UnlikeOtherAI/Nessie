@@ -21,6 +21,7 @@ import { ConnectionsGuidePage } from './connections-guide'
 import { ContactFormsGuidePage } from './contact-forms-guide'
 import { CtoEngineeringGuidePage } from './cto-engineering-guide'
 import { DashboardsGuidePage } from './dashboards-guide'
+import { DeepTestGuidePage } from './deeptest-guide'
 import { DeepwaterGuidePage } from './deepwater-guide'
 import { DevelopmentGuidePage } from './development-guide'
 import { DevGuidePage } from './dev-guide'
@@ -83,6 +84,7 @@ export const docsGuides: Page[] = [
   docsGuide('/docs/development', 'developmentGuide', DevelopmentGuidePage, 'projects'),
   docsGuide('/docs/dev', 'devGuide', DevGuidePage, 'projects', { docsParent: '/docs/development' }),
   docsGuide('/docs/cto-engineering', 'ctoEngineeringGuide', CtoEngineeringGuidePage, 'projects', { docsParent: '/docs/development' }),
+  docsGuide('/docs/deeptest', 'deepTestGuide', DeepTestGuidePage, 'projects', { docsParent: '/docs/development' }),
 
   // Documents
   docsGuide('/docs/documents', 'documents', DocumentsPage, 'documents'),

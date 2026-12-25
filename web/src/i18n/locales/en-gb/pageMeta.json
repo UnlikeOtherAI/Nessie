@@ -422,6 +422,11 @@
       "navLabel": "Security",
       "title": "Keep your account and team secure",
       "summary": "Manage sessions, access keys and paired programs, check the audit log and control sharing documents by link."
+    },
+    "deepTestGuide": {
+      "navLabel": "DeepTest security reviews",
+      "title": "Run a security review of a repository",
+      "summary": "Verify your identity, sign the agreement, have DeepTest review a repository and read what it finds."
     }
   }
 }

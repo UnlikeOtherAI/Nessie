@@ -82,5 +82,6 @@
   "connections": "connections",
   "personal-assistant": "personal-assistant",
   "teams-and-organisation": "teams-and-organisation",
-  "security": "security"
+  "security": "security",
+  "deeptest": "deeptest"
 }
