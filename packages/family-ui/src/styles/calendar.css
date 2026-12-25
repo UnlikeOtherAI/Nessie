@@ -70,6 +70,12 @@ button.fam-block:hover { filter: brightness(0.97); }
 .fam-block[data-clash] { box-shadow: 0 0 0 1px var(--fam-page), inset 0 0 0 1px color-mix(in srgb, var(--fam-alert) 60%, transparent); }
 .fam-block[data-over] { opacity: 0.62; }
 .fam-block[data-marked] { outline: 2px solid var(--fam-good); }
+/* A narrow block writes its words smaller and leaves its time to the hours beside it. */
+.fam-block { container-type: inline-size; }
+@container (max-width: 104px) {
+  .fam-block b { font: var(--fam-text-small); font-weight: 600; }
+  .fam-block span { display: none; }
+}
 .fam-shelf .fam-block { position: relative; width: 100%; min-height: 30px; flex-direction: row; align-items: center; gap: 7px; padding: 4px 9px; }
 .fam-shelf .fam-block[data-job]::before { position: static; width: 13px; height: 13px; box-sizing: border-box; flex: none; border: 1.5px solid var(--fam-person); border-radius: var(--fam-radius-full); background: none; }
 .fam-shelf .fam-block[data-job][data-done]::before { background: var(--fam-person); }

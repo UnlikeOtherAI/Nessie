@@ -308,9 +308,15 @@ try {
     const ring = page.locator('.fam-tick-row', { hasText: 'Pack football kit' }).locator('.fam-disc')
     await ring.waitFor()
     assert.equal(await ring.getAttribute('data-person-colour'), 'violet')
-    assert.equal(await ring.evaluate((element) => getComputedStyle(element).backgroundColor),
-      await page.evaluate(() => { const probe = document.createElement('i'); probe.style.color = 'var(--person-violet)'
-        document.body.append(probe); const colour = getComputedStyle(probe).color; probe.remove(); return colour }))
+    const [drawn, violet] = await ring.evaluate((element) => {
+      const probe = document.createElement('i')
+      probe.style.color = 'var(--fam-person-violet)'
+      element.append(probe)
+      const colours = [getComputedStyle(element).color, getComputedStyle(probe).color]
+      probe.remove()
+      return colours
+    })
+    assert.equal(drawn, violet)
     await shot(page, '1280-lists-violet')
     check('Lists draws Tom in the violet he chose')
 
