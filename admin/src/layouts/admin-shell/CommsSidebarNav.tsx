@@ -135,12 +135,8 @@ export const CommsSidebarNav = () => {
   // The menu's model gives an action a press and nothing to hover or focus, so
   // its dialogs are fetched once the menu is up and the browser is idle.
   useEffect(() => {
-    const preload = [
-      ...(nativeAddContacts ? [] : [AddContactsDialog, NewListDialog, DeleteListDialog]),
-      ...(nativeConnect ? [] : [AddChannelDialog]),
-    ]
-    if (preload.length > 0) preloadWhenIdle(...preload)
-  }, [nativeAddContacts, nativeConnect])
+    preloadWhenIdle(AddContactsDialog, NewListDialog, DeleteListDialog, AddChannelDialog)
+  }, [])
 
   return (
     <>
@@ -176,7 +172,7 @@ export const CommsSidebarNav = () => {
           onReorderMailboxes: mailboxOrder.reorder,
           onMailboxSettings: openMailboxSettings,
           onAddChannel: () => {
-            if (!nativeConnect) setChannelDialogLoaded(true)
+            setChannelDialogLoaded(true)
             setAddingChannel(true)
           },
           lists: lists.data,
