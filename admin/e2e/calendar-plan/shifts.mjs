@@ -166,8 +166,14 @@ export const shifts = async ({ check, kit, prisma, session, world }) => {
   assert.equal((await bells(people.tom.id))[0].metadata.reason, 'changed')
   check('1280 px: a whole repeat is moved at once, its journeys with it, and its people are told')
 
+  // A shift's own page names what it clashes with, a day earlier here, and leads to it.
+  await kit.goto(page, `/calendar/events/${events.early.id}`)
+  await page.locator('.cal-checks').getByRole('link', { name: 'Priya Nair: only 7 h of rest since “Seal the floor”' }).click()
+  await page.waitForURL(new RegExp(`/calendar/events/${events.late.id}`, 'u'))
+  await page.getByRole('heading', { name: 'Seal the floor' }).first().waitFor()
+  check('1280 px: a warning on a shift’s own page opens what it clashes with')
+
   // Removing asks first, and says who is told.
-  await kit.goto(page, `/calendar/events/${events.late.id}`)
   await page.locator('.cal-facts').waitFor()
   const removeAction = page.getByRole('button', { name: en.edit.remove, exact: true })
   if (await removeAction.count() === 0) await page.getByRole('button', { name: /more/iu }).last().click()
