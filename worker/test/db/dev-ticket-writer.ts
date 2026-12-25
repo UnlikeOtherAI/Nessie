@@ -1,5 +1,6 @@
 import { checkReadOnlyHttp, checkLegacyLink } from './dev-ticket-http.js'
 import { checkSetupApproval } from './dev-ticket-approval.js'
+import { checkFollowedSession } from './dev-ticket-follow.js'
 import { checkPlacement } from './dev-ticket-placement.js'
 import { reconcileWithdrawnWriter } from '../../src/control/dev-ticket-reconcile.js'
 import { checkPublication } from './dev-ticket-publication.js'
@@ -204,7 +205,7 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   latestRunId = 'unexpected-turn'
   const reading = { ...ctx, consumedSources: createConsumedSourceSink() }
   const read = () => runDevThread('dev_thread_read', { sessionId: id }, reading, connect, routes)
-  await assert.rejects(read(), /original T3 turn/)
+  await assert.rejects(read(), /started another turn/)
   await assert.rejects(runDevThread('dev_thread_wait', { sessionId: id }, ctx, connect, routes), /different T3 turn/)
   latestRunId = 'run'
   const log = await read()
@@ -242,6 +243,7 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   branch = reservedBranch
   assert.ok(!('notice' in await runDevThread('dev_thread_read', { sessionId: id }, reading, connect, routes)))
   assert.equal((await readWriter(prisma, id))?.lastRunId, 'sent-3')
+  await checkFollowedSession(seed, reading, { id, branch, credentialDigest, routes })
   // A pre-upgrade pending turn (digest without audience proof) may still reconcile,
   // but must not be stamped with the retry's project-only audience.
   const legacyPending = { sessionId: id, requestKey: randomUUID(), message: 'Pre-upgrade send' }

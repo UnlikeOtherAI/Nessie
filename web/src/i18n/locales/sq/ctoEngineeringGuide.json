@@ -147,7 +147,7 @@
       "Hapni <dev>Zhvillimi → Preferencat e modeleve</dev> për të vendosur cilat modele dhe nivele përpjekjeje merren me planifikimin, zbatimin, rregullimet e shpejta dhe rishikimet e pavarura në kompjuterët tuaj të lidhur.",
       "Kombinimi i një familjeje modelesh për shkrimin e kodit me një familje tjetër për rishikim kundërshtar kap pikat e verbëra që një model i vetëm i humbet. Përditësoni preferencat sa herë shfaqen modele të reja në kompjuterët tuaj — ose rregullojini direkt nga MCP.",
       "Si parazgjedhje, një agjent CTO kërkon një rishikues të pavarur për një ndryshim të vogël që zhbëhet lehtë. Kërkon dy, nga familje të ndryshme modelesh, kur ndryshimi prek hyrjen, lejet, faturimin, sekretet ose të dhënat e ruajtura, ose kur rreziku nuk është i qartë. Rregullat tuaja të rishikimit kanë gjithmonë përparësi.",
-      "Një rishikim ndalet pas tri raundeve, përveç kur projekti juaj cakton një kufi tjetër. Nëse mbetet një problem serioz, agjenti jua paraqet me një rekomandim në vend që të nisë një raund tjetër."
+      "Rishikimi përsëritet derisa të mos mbetet asnjë problem serioz dhe të kalojnë të gjitha kontrollet e dakorduara, përveç nëse projekti juaj vendos një kufi. Nëse i njëjti problem kthehet vazhdimisht, agjenti provon një qasje tjetër. Ju drejtohet vetëm kur vendimi është i juaji."
     ]
   },
   "learning": {
