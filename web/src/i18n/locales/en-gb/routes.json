@@ -60,5 +60,11 @@
   "communication": "communication",
   "support": "support",
   "inbox": "inbox",
-  "licence": "licence"
+  "licence": "licence",
+  "finance": "finance",
+  "finance-cash": "finance-cash",
+  "finance-bank": "finance-bank",
+  "finance-suppliers": "finance-suppliers",
+  "finance-invoicing": "finance-invoicing",
+  "finance-ledger": "finance-ledger"
 }

@@ -312,6 +312,36 @@
       "navLabel": "Inbox",
       "title": "Email and unread conversations in Inbox",
       "summary": "Connect your mailboxes, sort and answer email, catch up on replies and turn messages into work."
+    },
+    "financeGuide": {
+      "navLabel": "Finance",
+      "title": "Keep your team’s money records",
+      "summary": "Open Finance, accept the terms, choose who can use the books and set up your businesses."
+    },
+    "financeCash": {
+      "navLabel": "Cash book",
+      "title": "Record money and keep receipts",
+      "summary": "Add accounts, record transactions, file receipts, use templates and schedules, and correct mistakes."
+    },
+    "financeBank": {
+      "navLabel": "Bank and reconciliation",
+      "title": "Check your books against the bank",
+      "summary": "Connect a bank to view balances, import statements, match lines and close the period."
+    },
+    "financeSuppliers": {
+      "navLabel": "Suppliers and bills",
+      "title": "Track supplier bills and what you owe",
+      "summary": "Add suppliers, record bills, payments and credits, and see what is due."
+    },
+    "financeInvoicing": {
+      "navLabel": "Invoices and payments",
+      "title": "Invoice clients and record what they pay",
+      "summary": "Set up your issuer details, issue numbered invoices and credit notes, record payments and see what each client owes."
+    },
+    "financeLedger": {
+      "navLabel": "Ledger and reports",
+      "title": "Keep the books, run reports and close the month",
+      "summary": "Set up the general ledger, post records, read cash and accounting reports and send your accountant the month’s records."
     }
   }
 }

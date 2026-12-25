@@ -75,6 +75,29 @@ export const commonCopy = (key: keyof Catalogs['common']['pages']) =>
 export const pageMetaCopy = (key: keyof Catalogs['pageMeta']['pages']) =>
   (get: CopyGetter): PageCopy => get('pageMeta').pages[key]
 
+/**
+ * A `/docs/` guide whose catalog has the page's key. `docsParent` hangs it
+ * under another guide of the same category; `namespaces` are catalogs it
+ * reads beyond its own.
+ */
+export function docsGuide(
+  path: `/docs/${string}`,
+  key: Namespace & keyof Catalogs['pageMeta']['pages'],
+  Component: ComponentType,
+  docsCategory: DocsCategory,
+  more: { docsParent?: `/docs/${string}`; namespaces?: Namespace[] } = {},
+): Page {
+  return {
+    Component,
+    copy: pageMetaCopy(key),
+    docsCategory,
+    group: 'resources',
+    namespaces: [key, ...(more.namespaces ?? [])],
+    path,
+    ...(more.docsParent ? { docsParent: more.docsParent } : {}),
+  }
+}
+
 /** An article in the Solutions menu, whose one catalog has the page's key. */
 export function solutionArticle(path: string, key: Namespace & keyof Catalogs['pageMeta']['pages'], Component: ComponentType): Page {
   return { Component, copy: pageMetaCopy(key), group: 'solutions', namespaces: [key], path }

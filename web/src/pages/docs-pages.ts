@@ -1,0 +1,105 @@
+// Every guide under `/docs/`, category by category in reading order. The
+// registry spreads this list into the site's pages; the docs tree
+// (`docs-tree.ts`) keeps the order written here inside each category.
+
+import { AgentAutomationsPage } from './agent-automations'
+import { AgentConversationsPage } from './agent-conversations'
+import { AgentsGuidePage } from './agents-guide'
+import { ApiPage } from './api'
+import { BillingGuidePage } from './billing-guide'
+import { BoardSourcesGuidePage } from './board-sources-guide'
+import { BoardsGuidePage } from './boards-guide'
+import { BrowsersGuidePage } from './browsers-guide'
+import { ConnectPage } from './connect'
+import {
+  ChannelsGuidePage, ClientsGuidePage, CrmGuidePage, NewslettersGuidePage, OutreachGuidePage,
+} from './crm-guides'
+import { CtoEngineeringGuidePage } from './cto-engineering-guide'
+import { DashboardsGuidePage } from './dashboards-guide'
+import { DevelopmentGuidePage } from './development-guide'
+import { DevGuidePage } from './dev-guide'
+import { DocumentsPage } from './documents'
+import { ExecutorsPage } from './executors'
+import { ExecutorSetupPage } from './executor-setup'
+import { FinanceBankGuidePage } from './finance-bank-guide'
+import { FinanceCashGuidePage } from './finance-cash-guide'
+import { FinanceGuidePage } from './finance-guide'
+import { FinanceInvoicingGuidePage } from './finance-invoicing-guide'
+import { FinanceLedgerGuidePage } from './finance-ledger-guide'
+import { FinanceSuppliersGuidePage } from './finance-suppliers-guide'
+import { FolderSyncPage } from './folder-sync'
+import { InboxGuidePage } from './inbox-guide'
+import { InstallationPage } from './installation'
+import { LocalModelsGuidePage } from './local-models-guide'
+import { McpPage } from './mcp'
+import { Microsoft365GuidePage } from './microsoft-365-guide'
+import { docsGuide, type Page } from './page'
+import { PeopleGuidePage } from './people-guide'
+import { ProjectsGuidePage } from './projects-guide'
+import { SalesAgentGuidePage } from './sales-agent-guide'
+import { SoftwareFactoryGuidePage } from './software-factory-guide'
+import { SpreadsheetsPage } from './spreadsheets'
+import { TablesGuidePage } from './tables-guide'
+import { UsingNessiePage } from './using-nessie'
+import { YourSettingsPage } from './your-settings'
+
+export const docsGuides: Page[] = [
+  // Team chat
+  docsGuide('/docs/inbox', 'inboxGuide', InboxGuidePage, 'chat'),
+
+  // Agents
+  docsGuide('/docs/agents', 'agentsGuide', AgentsGuidePage, 'agents'),
+  docsGuide('/docs/agent-conversations', 'agentConversations', AgentConversationsPage, 'agents'),
+  docsGuide('/docs/agent-automations', 'agentAutomations', AgentAutomationsPage, 'agents', { namespaces: ['docsClients'] }),
+  docsGuide('/docs/browsers', 'browsersGuide', BrowsersGuidePage, 'agents'),
+
+  // Projects
+  docsGuide('/docs/projects', 'projectsGuide', ProjectsGuidePage, 'projects'),
+  docsGuide('/docs/boards', 'boardsGuide', BoardsGuidePage, 'projects'),
+  docsGuide('/docs/board-sources', 'boardSourcesGuide', BoardSourcesGuidePage, 'projects', { docsParent: '/docs/boards' }),
+  docsGuide('/docs/dashboards', 'dashboardsGuide', DashboardsGuidePage, 'projects'),
+  docsGuide('/docs/software-factory', 'softwareFactoryGuide', SoftwareFactoryGuidePage, 'projects'),
+  docsGuide('/docs/development', 'developmentGuide', DevelopmentGuidePage, 'projects'),
+  docsGuide('/docs/dev', 'devGuide', DevGuidePage, 'projects', { docsParent: '/docs/development' }),
+  docsGuide('/docs/cto-engineering', 'ctoEngineeringGuide', CtoEngineeringGuidePage, 'projects', { docsParent: '/docs/development' }),
+
+  // Documents
+  docsGuide('/docs/documents', 'documents', DocumentsPage, 'documents'),
+  docsGuide('/docs/folder-sync', 'folderSync', FolderSyncPage, 'documents', { docsParent: '/docs/documents' }),
+  docsGuide('/docs/spreadsheets', 'spreadsheets', SpreadsheetsPage, 'documents'),
+  docsGuide('/docs/tables', 'tablesGuide', TablesGuidePage, 'documents'),
+
+  // Clients
+  docsGuide('/docs/clients', 'docsClients', ClientsGuidePage, 'clients'),
+  docsGuide('/docs/customer-channels', 'docsChannels', ChannelsGuidePage, 'clients', { docsParent: '/docs/clients' }),
+  docsGuide('/docs/crm', 'docsCrm', CrmGuidePage, 'clients'),
+  docsGuide('/docs/newsletters', 'docsNewsletters', NewslettersGuidePage, 'clients'),
+  docsGuide('/docs/outreach', 'docsOutreach', OutreachGuidePage, 'clients'),
+  docsGuide('/docs/sales-agent', 'salesAgentGuide', SalesAgentGuidePage, 'clients'),
+
+  // Finance
+  docsGuide('/docs/finance', 'financeGuide', FinanceGuidePage, 'finance'),
+  docsGuide('/docs/finance-cash', 'financeCash', FinanceCashGuidePage, 'finance'),
+  docsGuide('/docs/finance-bank', 'financeBank', FinanceBankGuidePage, 'finance'),
+  docsGuide('/docs/finance-suppliers', 'financeSuppliers', FinanceSuppliersGuidePage, 'finance'),
+  docsGuide('/docs/finance-invoicing', 'financeInvoicing', FinanceInvoicingGuidePage, 'finance'),
+  docsGuide('/docs/finance-ledger', 'financeLedger', FinanceLedgerGuidePage, 'finance'),
+
+  // Computers
+  docsGuide('/docs/executors', 'executors', ExecutorsPage, 'computers'),
+  docsGuide('/docs/executor-setup', 'executorSetup', ExecutorSetupPage, 'computers', { docsParent: '/docs/executors' }),
+  docsGuide('/docs/local-models', 'localModelsGuide', LocalModelsGuidePage, 'computers', { docsParent: '/docs/executors' }),
+
+  // Administration
+  docsGuide('/docs/people', 'peopleGuide', PeopleGuidePage, 'admin'),
+  docsGuide('/docs/billing', 'billingGuide', BillingGuidePage, 'admin'),
+
+  // Install and connect
+  docsGuide('/docs/installation', 'installation', InstallationPage, 'connect'),
+  docsGuide('/docs/using-nessie', 'usingNessie', UsingNessiePage, 'connect'),
+  docsGuide('/docs/your-settings', 'yourSettings', YourSettingsPage, 'connect'),
+  docsGuide('/docs/api', 'api', ApiPage, 'connect'),
+  docsGuide('/docs/connect', 'connect', ConnectPage, 'connect'),
+  docsGuide('/docs/mcp', 'mcp', McpPage, 'connect'),
+  docsGuide('/docs/microsoft-365', 'microsoft365Guide', Microsoft365GuidePage, 'connect'),
+]
