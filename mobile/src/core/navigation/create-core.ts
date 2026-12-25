@@ -48,6 +48,7 @@ const screenModule = (): ScreenModule => {
     keepReads: (origin, userId, teams) => module.keepReads(origin, userId, teams),
     accounts: (owner, json) => module.accounts(owner, json),
     adminScreen: (owner, snapshot) => module.adminScreen(owner, snapshot),
+    followsQuery: Platform.OS === 'ios',
   }
 }
 

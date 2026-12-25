@@ -11,6 +11,11 @@ export type GrantModule = {
   retireScope(generation: string): void
   /** The only teams whose reads may stay on the device. Everything read in another goes, in memory and on disk. */
   keepReads(origin: string, userId: string, teams: HeldTeam[]): void
+  /**
+   * True when a session follows its screen to another query of the same page, as on iOS. A sheet over the page
+   * holds the session it opened with: a board names its open ticket in its address, and the ticket goes on saving.
+   */
+  readonly followsQuery: boolean
 }
 
 /** A closed screen keeps its session while it slides away. */
@@ -42,6 +47,8 @@ const ownerId = (): string => {
   const [a, b, c, d] = [hex(), hex(), hex(), hex()]
   return `${a}-${b.slice(0, 4)}-4${b.slice(5)}-8${c.slice(1, 4)}-${c.slice(4)}${d}`
 }
+
+const pageOf = (path: string): string => path.replace(/\?.*$/s, '')
 
 /**
  * Gives every open screen a session of its own and takes it back when the
@@ -76,7 +83,7 @@ export class ScreenGrants {
       if (current && current.path === path && current.token === session.token && current.teams === teams
         && current.browser === browser) continue
       // The same screen at another address of its own takes a new session, and the old one goes after it.
-      const owner = current?.path === path ? current.owner : ownerId()
+      const owner = current && this.follows(current.path, path) ? current.owner : ownerId()
       if (!this.hand(session, owner, path, teams, browser)) continue
       if (current && current.owner !== owner) this.replaced.set(current.owner, key)
       this.open.set(key, { key, path, owner, token: session.token, teams, browser })
@@ -122,6 +129,12 @@ export class ScreenGrants {
     if (next === this.kept) return
     this.kept = next
     this.config.module.keepReads(this.config.apiOrigin, userId, teams)
+  }
+
+  private follows(from: string, to: string): boolean {
+    if (from === to) return true
+    // An Admin or Settings page is told what it shows for the address its session was given for.
+    return this.config.module.followsQuery && !/^\/(?:admin|settings)\//.test(to) && pageOf(from) === pageOf(to)
   }
 
   private retireScope(generation: string): void {

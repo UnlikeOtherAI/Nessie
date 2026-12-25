@@ -3,6 +3,7 @@
   "audience": "ios",
   "title": "Corrections to tickets, channels and buttons in the iPhone and iPad apps",
   "changes": [
+    "Changes you make in a ticket opened from a board or a project overview are saved again.",
     "Links in an open ticket, such as Open in Dev, open their page again instead of only closing the ticket.",
     "A new channel appears in the Channels list as soon as you go back to it.",
     "A ticket with no epic no longer names one, and its description, files and checklist line up with the rest of the ticket.",
