@@ -104,7 +104,8 @@ function buildCatalog() {
     } else {
       let foundPlural = false
       for (const form of PLURAL_FORMS) {
-        if (Object.hasOwn(catalogs[ENGLISH], `${key}_${form}`)) {
+        if (Object.hasOwn(catalogs[ENGLISH], `${key}_${form}`)
+          || LANGUAGES.some(lang => Object.hasOwn(catalogs[lang], `${key}_${form}`))) {
           selected.add(`${key}_${form}`)
           foundPlural = true
         }
@@ -116,6 +117,11 @@ function buildCatalog() {
     for (const candidate of allEnglishKeys) {
       if (candidate.startsWith(prefix)) selected.add(candidate)
     }
+    for (const lang of LANGUAGES) {
+      for (const candidate of Object.keys(catalogs[lang])) {
+        if (candidate.startsWith(prefix)) selected.add(candidate)
+      }
+    }
   }
 
   if (missing.length) {
@@ -125,10 +131,12 @@ function buildCatalog() {
   const strings = {}
   for (const key of [...selected].sort()) {
     const localizations = {}
-    const enValue = catalogs[ENGLISH][key]
+    const fallbackKey = key.endsWith('_few') ? `${key.slice(0, -4)}_other` : key
+    const enValue = catalogs[ENGLISH][key] ?? catalogs[ENGLISH][fallbackKey]
+    if (enValue === undefined) continue
     localizations.en = { stringUnit: { state: 'translated', value: enValue } }
     for (const lang of LANGUAGES) {
-      const value = catalogs[lang][key] ?? enValue
+      const value = catalogs[lang][key] ?? catalogs[lang][fallbackKey] ?? enValue
       localizations[lang] = { stringUnit: { state: 'translated', value } }
     }
     strings[key] = { localizations }

@@ -88,7 +88,8 @@ internal class AdminSession(
     fun errorMessage(error: Throwable, fallback: String? = null): String {
         if (error is CancellationException) throw error
         if (error is PageFailure) {
-            val detail = error.detail?.obj("error")?.text("message").orEmpty()
+            val detail = error.detail?.text("message").orEmpty()
+                .ifEmpty { error.detail?.obj("error")?.text("message").orEmpty() }
             if (detail.isNotEmpty()) return detail
         }
         return fallback ?: adminText("common.forms.actionFailed")

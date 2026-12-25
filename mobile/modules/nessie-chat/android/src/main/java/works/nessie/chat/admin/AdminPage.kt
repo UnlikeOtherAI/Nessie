@@ -26,7 +26,8 @@ internal fun AdminPage(session: PageSession) {
         } catch (error: CancellationException) {
             throw error
         } catch (error: Throwable) {
-            val detail = (error as? PageFailure)?.detail?.obj("error")?.text("message").orEmpty()
+            val detail = (error as? PageFailure)?.detail?.text("message").orEmpty()
+                .ifEmpty { (error as? PageFailure)?.detail?.obj("error")?.text("message").orEmpty() }
             loadError = detail.ifEmpty { session.adminText("common.forms.actionFailed") }
         }
     }
