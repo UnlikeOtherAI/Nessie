@@ -62,6 +62,7 @@ export const DevTicketUsageTable = ({ usage }: { usage: DevTicketUsage }) => {
         label={t('ticket.usage.title')}
         rowKey={row => JSON.stringify([row.role, row.models, row.effort])}
         rows={usage.rows}
+        stackBelowSm
       />
       {usage.missingRuns ? (
         <p className="text-sm text-[color:var(--tx2)]">{t('ticket.usage.missing', { amount: usage.missingRuns })}</p>
