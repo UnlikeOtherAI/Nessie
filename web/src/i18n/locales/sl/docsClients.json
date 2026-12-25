@@ -250,6 +250,7 @@
       "V računalniku odprite <strong>Clients</strong>, da se prikaže <strong>Dashboard</strong>. V aplikacijah za telefon tapnite <strong>Clients</strong> v vrstici zavihkov ali pod <strong>More</strong>, nato v meniju izberite stran.",
       "Če ne prejmete potrditve, da je sestanek ustvarjen, pred ponovnim pošiljanjem vabil preverite koledar.",
       "Odprite <strong>Calendars</strong> tik nad <strong>Outbox</strong>. Razdelek je privzeto strnjen in si na tej napravi zapomni vašo izbiro. Koledar v skupni rabi prikaže udeležence.",
+      "V aplikacijah za telefon se v meniju strank dotaknite treh pik ob poštnem predalu, da odprete njegove nastavitve. Seznam pod koledarjem pojasnjuje, kaj pomeni posamezna barva.",
       "Meni Clients ima <strong>Nabiralnik</strong> z <strong>Vsi</strong>, <strong>Moji</strong> in <strong>Nedodeljeni</strong>, nato po eno vrstico za vsak kanal pod <strong>Računi</strong> in po eno za vsako stopnjo pod <strong>Življenjski cikel</strong>. Osebni kanali so označeni z <strong>Samo vi</strong>, gumb + ob <strong>Nabiralniku</strong> pa odpre <strong>Dodaj kanal</strong>.",
       "<strong>Naloge</strong> na vrhu menija našteva naknadna opravila, ki jih mora ekipa opraviti.",
       "Nastavitve za celotno ekipo so pod <strong>Admin</strong> › <strong>Clients</strong>: <strong>Kanali</strong>, <strong>Shranjeni odgovori</strong> in <strong>Jeziki in prevajanje</strong>."

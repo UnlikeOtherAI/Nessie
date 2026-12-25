@@ -7,6 +7,9 @@
     "A ticket in Dev shows its live verification, and its dependencies open in the workflow designer.",
     "A build’s page shows its ticket, revision, recent activity and processor use. You can ask Nessie about it from there.",
     "When you upload a project picture, you choose which part of the photo to keep.",
-    "Under Admin, AI models, Voice and audio, you can download, turn off or remove the model for local English dictation."
+    "Under Admin, AI models, Voice and audio, you can download, turn off or remove the model for local English dictation.",
+    "When you make a ticket from a customer’s conversation, Nessie says which language its draft is in.",
+    "The calendar explains its colours, and shades only the hours outside someone’s working time.",
+    "Tap the three dots beside a mailbox in the Clients menu to open its settings."
   ]
 }
