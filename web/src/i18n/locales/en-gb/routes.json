@@ -71,5 +71,7 @@
   "finance-compliance": "finance-compliance",
   "finance-agents": "finance-agents",
   "channels": "channels",
-  "calls": "calls"
+  "calls": "calls",
+  "workflows": "workflows",
+  "task-sets": "task-sets"
 }

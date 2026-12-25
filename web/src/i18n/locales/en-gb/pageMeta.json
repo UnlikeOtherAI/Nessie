@@ -367,6 +367,16 @@
       "navLabel": "Calls",
       "title": "Start and answer calls",
       "summary": "Ring the people in a conversation, answer or decline calls, and choose Google Meet, Jitsi or Microsoft Teams."
+    },
+    "workflowsGuide": {
+      "navLabel": "Workflows",
+      "title": "Run a fixed series of steps with a workflow",
+      "summary": "Draw, test, install and run workflows in Nessie, start them automatically and fix a run that failed."
+    },
+    "taskSetsGuide": {
+      "navLabel": "Batch jobs",
+      "title": "Work through a list with a batch job",
+      "summary": "Give a model a file or a list of items, have it work through them one at a time and keep every result."
     }
   }
 }

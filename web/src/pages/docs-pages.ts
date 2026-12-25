@@ -45,7 +45,9 @@ import { SalesAgentGuidePage } from './sales-agent-guide'
 import { SoftwareFactoryGuidePage } from './software-factory-guide'
 import { SpreadsheetsPage } from './spreadsheets'
 import { TablesGuidePage } from './tables-guide'
+import { TaskSetsGuidePage } from './task-sets-guide'
 import { UsingNessiePage } from './using-nessie'
+import { WorkflowsGuidePage } from './workflows-guide'
 import { YourSettingsPage } from './your-settings'
 
 export const docsGuides: Page[] = [
@@ -58,6 +60,8 @@ export const docsGuides: Page[] = [
   docsGuide('/docs/agents', 'agentsGuide', AgentsGuidePage, 'agents'),
   docsGuide('/docs/agent-conversations', 'agentConversations', AgentConversationsPage, 'agents'),
   docsGuide('/docs/agent-automations', 'agentAutomations', AgentAutomationsPage, 'agents', { namespaces: ['docsClients'] }),
+  docsGuide('/docs/workflows', 'workflowsGuide', WorkflowsGuidePage, 'agents'),
+  docsGuide('/docs/task-sets', 'taskSetsGuide', TaskSetsGuidePage, 'agents'),
   docsGuide('/docs/browsers', 'browsersGuide', BrowsersGuidePage, 'agents'),
 
   // Projects

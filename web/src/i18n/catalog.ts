@@ -40,6 +40,7 @@ import type financeInvoicing from './locales/en-gb/financeInvoicing.json'
 import type financeLedger from './locales/en-gb/financeLedger.json'
 import type financePayroll from './locales/en-gb/financePayroll.json'
 import type financeSuppliers from './locales/en-gb/financeSuppliers.json'
+import type taskSetsGuide from './locales/en-gb/taskSetsGuide.json'
 import type teamFinance from './locales/en-gb/teamFinance.json'
 import type dashboardsGuide from './locales/en-gb/dashboardsGuide.json'
 import type demos from './locales/en-gb/demos.json'
@@ -90,6 +91,7 @@ import type support from './locales/en-gb/support.json'
 import type tablesGuide from './locales/en-gb/tablesGuide.json'
 import type terms from './locales/en-gb/terms.json'
 import type pageMeta from './locales/en-gb/pageMeta.json'
+import type workflowsGuide from './locales/en-gb/workflowsGuide.json'
 import type yourSettings from './locales/en-gb/yourSettings.json'
 import type usingNessie from './locales/en-gb/usingNessie.json'
 import { useCopyLocale } from './locale-context'
@@ -123,6 +125,7 @@ export type Catalogs = {
   financeLedger: typeof financeLedger
   financePayroll: typeof financePayroll
   financeSuppliers: typeof financeSuppliers
+  taskSetsGuide: typeof taskSetsGuide
   teamFinance: typeof teamFinance
   dashboardsGuide: typeof dashboardsGuide
   demos: typeof demos
@@ -173,6 +176,7 @@ export type Catalogs = {
   support: typeof support
   tablesGuide: typeof tablesGuide
   terms: typeof terms
+  workflowsGuide: typeof workflowsGuide
   yourSettings: typeof yourSettings
   usingNessie: typeof usingNessie
 }
