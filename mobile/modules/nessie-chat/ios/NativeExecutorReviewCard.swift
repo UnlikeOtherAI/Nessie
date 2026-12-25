@@ -310,6 +310,7 @@ private struct NativeExecutorReviewForm: View {
       NessieFormField(L("Confirm with current password")) {
         NessieTextField(L("Confirm with current password"), text: $model.password, isSecure: true)
           .textContentType(.password)
+          .secretOnScreen(!model.password.isEmpty)
       }
     }
     if model.usesCode {

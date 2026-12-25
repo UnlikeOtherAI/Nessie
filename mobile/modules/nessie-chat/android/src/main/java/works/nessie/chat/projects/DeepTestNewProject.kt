@@ -234,6 +234,7 @@ private fun NewProjectField(
     change: (String) -> Unit,
 ) {
     val label = session.deep("new.repository.$key")
+    if (secure) SecretOnScreen(value.isNotEmpty())
     NessiePageMargin {
         NessieFormField(label, isRequired = true, help = help?.let { session.deep("new.repository.$it") }) {
             NessieTextField(value, change, label, isSecure = secure)

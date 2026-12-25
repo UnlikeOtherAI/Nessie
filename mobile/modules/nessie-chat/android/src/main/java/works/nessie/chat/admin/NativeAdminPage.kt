@@ -305,6 +305,7 @@ private fun AdminControl(item: JSONObject, drafts: MutableMap<String, String>, s
                     area -> KeyboardOptions(capitalization = KeyboardCapitalization.Sentences)
                     else -> KeyboardOptions.Default
                 }
+                if (secure) SecretOnScreen(value.isNotEmpty())
                 NessieFormField(label, isRequired = item.optBoolean("required"), help = detail, error = error) {
                     if (area) {
                         NessieTextArea(value, edit, item.text("placeholder"), hasError = error != null,
@@ -320,6 +321,7 @@ private fun AdminControl(item: JSONObject, drafts: MutableMap<String, String>, s
             val context = LocalContext.current
             val value = item.text("value")
             val copied = remember(value) { mutableStateOf(false) }
+            SecretOnScreen(item.optBoolean("sensitive"))
             LaunchedEffect(copied.value) {
                 if (copied.value) {
                     delay(2000)

@@ -24,6 +24,7 @@ internal fun AdminBrowserSetup(
     val latest by rememberUpdatedState(completed)
     val required = item.text("requiredMessage")
     val missingKey = attempted && key.isBlank()
+    SecretOnScreen(key.isNotEmpty())
     val missingProject = attempted && project.isBlank()
     NessiePageMargin {
         NessieFormField(item.text("label"), isRequired = true, error = if (missingKey) required else null) {

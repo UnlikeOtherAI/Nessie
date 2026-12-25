@@ -347,6 +347,7 @@ private fun MailboxNameField(session: PageSession, label: String, change: (Strin
 
 @Composable
 private fun MailboxPasswordField(session: PageSession, password: String, change: (String) -> Unit, enabled: Boolean) {
+    SecretOnScreen(password.isNotEmpty())
     NessiePageMargin {
         NessieFormField(session.mailboxWord("password"), isRequired = true) {
             NessieTextField(password, change, session.mailboxWord("password"), isSecure = true, enabled = enabled)

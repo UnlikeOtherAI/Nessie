@@ -40,6 +40,7 @@ struct AdminKeyReveal: View {
       if let problem { NessieNotice(word(problem), tone: .danger) }
     }
     .privacySensitive()
+    .secretOnScreen(shown != nil || method != nil)
     .nessiePageMargin()
     .task(id: job) {
       guard let job, active else { return }
@@ -224,6 +225,7 @@ struct AdminWebhookSecret: View {
       }
     }
     .privacySensitive()
+    .secretOnScreen(value != nil)
     .nessiePageMargin()
     .task(id: requested) {
       guard requested else { return }

@@ -40,12 +40,19 @@ export type ChatModule = {
   /** Pages made elsewhere, read by JavaScript for the native screens (src/core/services/drawing/service.ts). */
   drawingConnected?(connected: boolean): void
   drawingReply?(id: string, json: string): void
+  /**
+   * Photographs the screen for the Feedback page of this session (`ShakeReport` on both platforms). False when
+   * nothing may be photographed: a secret, a sheet or a dialog is up.
+   */
+  takeScreenshot(generation: string): Promise<boolean>
   /** Android asks for the text of a team recording here. iOS asks the server itself. */
   transcribeTeamSegment?(id: string, pcm: string): Promise<string>
   addListener(event: 'onMore', listener: (event: NativeMoreEvent) => void): { remove(): void }
   addListener(event: 'onCreation', listener: (event: NativeChatAction) => void): { remove(): void }
   addListener(event: 'onStatusInk', listener: () => void): { remove(): void }
   addListener(event: 'onDictation', listener: (message: { id: string; command: string }) => void): { remove(): void }
+  /** The device was shaken, and what is on screen may be photographed. */
+  addListener(event: 'onShake', listener: () => void): { remove(): void }
   addListener(event: 'onDrawing', listener: (message: { id: string; request: string }) => void): { remove(): void }
 }
 export type NativeMoreEvent =

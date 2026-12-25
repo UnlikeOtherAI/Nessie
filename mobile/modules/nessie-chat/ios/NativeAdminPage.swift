@@ -170,6 +170,7 @@ struct NativeAdminPage<Catalog: View>: View {
           } else {
             NessieTextField(item.placeholder ?? "", text: value, isSecure: item.kind == .secret,
               hasError: item.error != nil)
+              .secretOnScreen(item.kind == .secret && !value.wrappedValue.isEmpty)
           }
         }
         .textInputAutocapitalization(verbatim ? .never : nil)
@@ -281,7 +282,8 @@ struct NativeAdminPage<Catalog: View>: View {
     case .keyReveal:
       AdminKeyReveal(api: api, item: item)
     case .code:
-      AdminCopyField(item: item).privacySensitive(item.sensitive == true).nessiePageMargin()
+      AdminCopyField(item: item).privacySensitive(item.sensitive == true)
+        .secretOnScreen(item.sensitive == true).nessiePageMargin()
     case .browserSetup, .pushUpload:
       setup(item)
     case .templateUpload, .newsImage, .signatureImage, .smsEvidence, .teamAvatar,

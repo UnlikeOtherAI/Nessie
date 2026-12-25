@@ -127,6 +127,7 @@ private fun NewsletterChallengeSettings(session: PageSession, configured: JSONOb
     var site by remember(configured.text("siteKey")) { mutableStateOf(configured.text("siteKey")) }
     var secret by remember(configured.toString(), provider) { mutableStateOf("") }
     var remove by remember { mutableStateOf(false) }
+    SecretOnScreen(secret.isNotEmpty())
     NessieSection(title = label("title")) {
         ClientMarketingChoice(label("provider"), provider,
             listOf("" to label("none")) + listOf("turnstile", "hcaptcha").map { it to label("providers.$it") }) {

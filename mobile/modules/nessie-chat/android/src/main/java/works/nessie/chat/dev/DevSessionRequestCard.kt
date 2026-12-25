@@ -198,6 +198,7 @@ private fun DevRequestContent(
                             detail = option.text("description").ifEmpty { null },
                             onClick = { if (!busy) draft.choose(label, question) })
                     }
+                    if (secret) SecretOnScreen(!draft.custom[question.id].isNullOrEmpty())
                     if (secret || question.optBoolean("allowCustomAnswer") || options.isEmpty()) {
                         NessieTextField(draft.custom[question.id].orEmpty(), {
                             draft.custom[question.id] = it
@@ -218,6 +219,7 @@ private fun DevRequestContent(
             }
             val name = request.text("secretName")
             if (answers && !answering) {
+                SecretOnScreen(draft.secret.isNotEmpty())
                 NessieTextField(draft.secret, { draft.secret = it }, name.ifEmpty { request.text("title") },
                     isSecure = true, enabled = context.online)
                 CardText(say("request.secret.$key"), color = NessieColorRole.InkMuted)

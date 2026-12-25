@@ -22,6 +22,7 @@ struct AdminBrowserSetup: View {
       error: attempted && missingKey ? item.requiredMessage : nil
     ) {
       NessieTextField(item.placeholder ?? "", text: $key, isSecure: true, hasError: attempted && missingKey)
+        .secretOnScreen(!key.isEmpty)
         .textInputAutocapitalization(.never).autocorrectionDisabled()
     }.disabled(busy).nessiePageMargin()
     NessieFormField(

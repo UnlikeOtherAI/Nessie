@@ -20,6 +20,7 @@ const faults = {
   push_initial_read_failed: ['push', 'read'],
   push_clear_failed: ['push', 'clear'],
   push_navigation_failed: ['push', 'navigation'],
+  screenshot_failed: ['shell', 'screenshot'],
 } as const
 
 type FaultCode = keyof typeof faults

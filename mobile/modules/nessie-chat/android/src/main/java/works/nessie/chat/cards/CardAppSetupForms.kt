@@ -61,6 +61,7 @@ internal fun AppKeyForm(
 ) {
     val state = appFields(requestId, initial)
     var secret by remember(requestId) { mutableStateOf("") }
+    SecretOnScreen(secret.isNotEmpty())
     CardConnectionFieldInputs(t, fields, app, state.values, state.shown(refused), !busy, state::set)
     val error = state.errors["secret"]
     NessieFormField(t("API key"), isRequired = true, error = error) {
@@ -85,6 +86,7 @@ internal fun AppClientForm(
     val state = appFields(requestId, initial)
     var clientId by remember(requestId) { mutableStateOf("") }
     var secret by remember(requestId) { mutableStateOf("") }
+    SecretOnScreen(secret.isNotEmpty())
     CardConnectionFieldInputs(t, fields, app, state.values, state.shown(refused), !busy, state::set)
     val idError = state.errors["clientId"]
     NessieFormField(t("Client ID"), isRequired = true, error = idError) {

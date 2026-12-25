@@ -60,6 +60,7 @@ internal fun AgentBlock(
             val typedOnPage = block.text("delivery") == "page"
             CardText(if (typedOnPage) "$label · $destination" else label, NessieTextRole.BodyStrong)
             if (open) {
+                SecretOnScreen(secret.isNotEmpty())
                 NessieTextField(secret, setSecret, label, enabled = enabled, isSecure = true, hasError = invalid)
                 CardText(when {
                     typedOnPage -> t("Goes straight into the password field on %1$@. %2$@ never sees it " +

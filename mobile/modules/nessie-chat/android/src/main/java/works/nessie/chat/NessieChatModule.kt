@@ -1,6 +1,7 @@
 package works.nessie.chat
 
 import expo.modules.kotlin.Promise
+import expo.modules.kotlin.functions.Queues
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import okhttp3.Call
@@ -45,10 +46,15 @@ class NessieChatModule : Module() {
 
     override fun definition() = ModuleDefinition {
         Name("NessieAndroidChat")
-        Events("onDictation", "onClientRender", "onDrawing")
+        Events("onDictation", "onClientRender", "onDrawing", "onShake")
         OnCreate { DrawingReader.send = { sendEvent("onDrawing", it) } }
         Function("drawingConnected") { connected: Boolean -> DrawingReader.connect(connected) }
         Function("drawingReply") { id: String, json: String -> DrawingReader.receive(id, json) }
+        AsyncFunction("takeScreenshot") { generation: String, promise: Promise ->
+            val activity = appContext.currentActivity
+            if (activity == null) promise.resolve(false)
+            else ShakeReport.photograph(activity, generation) { promise.resolve(it) }
+        }.runOnQueue(Queues.MAIN)
         Function("clientBlockId") { UUID.randomUUID().toString() }
         Function("clientRenderReply") { id: String, json: String -> renderer.reply(id, json) }
         AsyncFunction("transcribeTeamSegment") { key: String, pcm: String, promise: Promise ->
@@ -98,9 +104,18 @@ class NessieChatModule : Module() {
                 grants.filterValues { it.scope.first() == generation }.keys.forEach(::retire)
                 clearOutbox()
             }
+            ShakeReport.forget(generation)
         }
-        OnActivityEntersForeground { appContext.currentActivity?.let(SecretClipboard::returned) }
+        OnActivityEntersForeground {
+            appContext.currentActivity?.let(SecretClipboard::returned)
+            ShakeReport.listen(context) {
+                val ready = appContext.currentActivity?.let(ShakeReport::ready) == true
+                if (ready) sendEvent("onShake", emptyMap<String, Any>())
+            }
+        }
+        OnActivityEntersBackground { ShakeReport.stop() }
         OnDestroy {
+            ShakeReport.stop()
             DrawingReader.connect(false)
             DrawingReader.send = null
             synchronized(grants) {
