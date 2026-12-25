@@ -156,7 +156,9 @@ export const mailComposeTools = (): McpToolDefinition[] => [
     run: (context, input) => {
       const action = DraftActionSchema.safeParse(input.action)
       const op = action.success && action.data === 'discard' ? 'delete' : 'write'
-      return withMailOp(context, op, ['mail_write'], async mail => {
+      const needsDocs = Array.isArray(input.documentIds) && input.documentIds.length > 0
+      const scopes = needsDocs ? (['mail_write', 'documents_read'] as const) : (['mail_write'] as const)
+      return withMailOp(context, op, scopes, async mail => {
         const parsedAction = DraftActionSchema.parse(input.action)
         if (!mail.actions) {
           return {
@@ -227,7 +229,10 @@ export const mailComposeTools = (): McpToolDefinition[] => [
       draftId: z.string().uuid().optional(),
       expectedFingerprint: z.string().min(1).max(200).optional(),
     },
-    run: (context, input) => withMailOp(context, 'send', ['mail_send'], async mail => {
+    run: (context, input) => {
+      const needsDocs = Array.isArray(input.documentIds) && input.documentIds.length > 0
+      const scopes = needsDocs ? (['mail_send', 'documents_read'] as const) : (['mail_send'] as const)
+      return withMailOp(context, 'send', scopes, async mail => {
       if (!mail.actions) return { code: 'CAPABILITY_UNSUPPORTED', error: 'Sending mail is unavailable.' }
       const grants = await mail.grants()
       const grant = grants.find(row => row.grantId === input.mailboxId)
@@ -270,7 +275,10 @@ export const mailComposeTools = (): McpToolDefinition[] => [
     effect: 'write',
     description: 'Cancel a held send (actionId from nessie_mail_send) inside the 15-second Undo Send window.',
     inputSchema: { mailboxId: mailboxIdSchema, actionId: z.string().uuid() },
-    run: (context, input) => withMailOp(context, 'send', ['mail_send'], async mail => {
+    run: (context, input) => {
+      const needsDocs = Array.isArray(input.documentIds) && input.documentIds.length > 0
+      const scopes = needsDocs ? (['mail_send', 'documents_read'] as const) : (['mail_send'] as const)
+      return withMailOp(context, 'send', scopes, async mail => {
       if (!mail.actions) return { code: 'CAPABILITY_UNSUPPORTED', error: 'Undo Send is unavailable.' }
       const remaining = await mail.releaseGrants()
       const grant = remaining?.find(row => row.grantId === input.mailboxId)

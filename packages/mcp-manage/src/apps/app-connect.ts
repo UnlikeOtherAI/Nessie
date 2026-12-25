@@ -2,6 +2,7 @@ import type { McpServerScopeType } from '@nessie/schemas'
 import { selectedTeamIdOf } from '@nessie/db'
 
 import { getCatalogEntry, type McpCatalogEntryRow } from '../mcp-catalog.js'
+import { endpointMatchesCatalogDefault } from '../mcp-catalog-endpoint-lock.js'
 import { McpCredentialError, resolveCredentialRef } from '../mcp-credentials.js'
 import { MCP_INSTANCE_ERROR_CODES, McpInstanceError } from '../mcp-instance-errors.js'
 import { refreshInstance, testInstance } from '../mcp-instance-testing.js'
@@ -159,12 +160,17 @@ const learnAuthFromServer = async (
   // through every catalogue caller for a field only this decision needs.
   if (entry.authMethod !== 'none') return null
   const row = await ctx.prisma.mcpCatalogEntry.findUnique({
-    select: { appSource: true },
+    select: { appSource: true, defaultTransportConfig: true, organizationId: true },
     where: { id: entry.id },
   })
   if (row?.appSource !== 'mcp_registry' && row?.appSource !== 'nessie_catalog') return null
   const endpoint = instanceEndpointUrl(instance, entry)
   if (!endpoint) return null
+  if (row.organizationId === null
+    && (remoteAddressConfigOf(row.defaultTransportConfig)
+      || !endpointMatchesCatalogDefault(row, endpoint))) {
+    return null
+  }
 
   // Injected so a unit test never dials a real host; production takes the
   // shared, SSRF-pinned implementation.

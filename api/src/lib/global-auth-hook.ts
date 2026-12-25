@@ -19,6 +19,7 @@ import { timeAdmission } from './request-timing.js'
 import type { ServerContext } from './server-context.js'
 import type { AgentGrantDeps } from '../services/mcp-agent/agent-connection-grant.js'
 import { retireRequestUoaRead } from '../services/request-uoa-read.js'
+import { isWebsocketQueryTokenRoute } from '../services/request-admission.js'
 
 type GlobalAuthHookDeps = Pick<
   ServerContext,
@@ -43,7 +44,7 @@ const bearerToken = (header: string | undefined): string | null => {
 }
 
 const websocketQueryToken = (request: FastifyRequest): string | null => {
-  if (request.headers.upgrade?.toLowerCase() !== 'websocket') return null
+  if (!isWebsocketQueryTokenRoute(request)) return null
   const token = (request.query as { token?: unknown } | undefined)?.token
   return typeof token === 'string' && token.trim().length > 0 ? token.trim() : null
 }
@@ -103,9 +104,9 @@ export const registerGlobalAuthHook = (
     return undefined
   })
 
-  const admit = async (request: FastifyRequest, reply: FastifyReply): Promise<void> => {
+  const admit = async (request: FastifyRequest, reply: FastifyReply): Promise<FastifyReply | undefined> => {
     if (request.routeOptions.config.public === true) {
-      return
+      return undefined
     }
 
     // RFC 9728 §5.1, set before verification so EVERY refusal on an
@@ -133,26 +134,24 @@ export const registerGlobalAuthHook = (
       if (request.routeOptions.config.voiceCredential !== true) {
         // The scope, enforced. Presenting it anywhere else is not a partial
         // success to be retried — it is a route this credential cannot reach.
-        sendApiError(
+        return sendApiError(
           reply,
           403,
           'VOICE_CREDENTIAL_OUT_OF_SCOPE',
           'This credential is only accepted on voice call routes.',
         )
-        return
       }
       const verified = await verifyVoiceDeviceCredential(prisma, presented, authorizeUoaRequest)
       if (!verified.ok) {
-        sendApiError(reply, verified.code === 'UOA_AUTHORIZATION_UNAVAILABLE' ? 503 : 401,
+        return sendApiError(reply, verified.code === 'UOA_AUTHORIZATION_UNAVAILABLE' ? 503 : 401,
           verified.code, verified.message)
-        return
       }
       request.actorContext = verified.actorContext
       request.voiceCredential = verified.credential
       // Best-effort: an operator looking at a device list wants to see which
       // one is on a call, and a failed bookkeeping write must not fail a call.
       void touchVoiceDeviceCredential(prisma, verified.credential.id)
-      return
+      return undefined
     }
 
     // The agent access credential, on the same terms as the voice one: its own
@@ -163,13 +162,12 @@ export const registerGlobalAuthHook = (
     // account".
     if (presented && isAgentCredentialToken(presented)) {
       if (request.routeOptions.config.agentCredential !== true) {
-        sendApiError(
+        return sendApiError(
           reply,
           403,
           'AGENT_CREDENTIAL_OUT_OF_SCOPE',
           'This credential is only accepted on the MCP endpoint.',
         )
-        return
       }
       const rpc = request.body as { method?: string; params?: { arguments?: { teamId?: unknown } } } | undefined
       const argumentTeam = rpc?.method === 'tools/call' ? rpc.params?.arguments?.teamId : undefined
@@ -189,12 +187,10 @@ export const registerGlobalAuthHook = (
             + `resource_metadata="${metadataUrl}"`,
           )
         }
-        sendApiError(reply, status, verified.code, verified.message)
-        return
+        return sendApiError(reply, status, verified.code, verified.message)
       }
       if (!credentialMatchesMcpRoute(request, config, verified.credential)) {
-        sendApiError(reply, 403, 'AGENT_CREDENTIAL_OUT_OF_SCOPE', 'Use the MCP endpoint authorized for this credential.')
-        return
+        return sendApiError(reply, 403, 'AGENT_CREDENTIAL_OUT_OF_SCOPE', 'Use the MCP endpoint authorized for this credential.')
       }
       request.actorContext = verified.actorContext
       request.agentCredential = { ...verified.credential, scopes: verified.scopes }
@@ -203,17 +199,22 @@ export const registerGlobalAuthHook = (
       // which agents are actually live, and a failed bookkeeping write must
       // not fail the call it was recording.
       void touchAgentAccessCredential(prisma, verified.credential.id)
-      return
+      return undefined
     }
 
     // A person's own session token, verified: the one credential whose ticket
     // changes may start or steer an agent's work. Voice and agent credentials
     // returned above and never reach this line.
     const authenticated = await authenticateRequest(request, reply)
-    if (authenticated) {
-      request.authenticatedState = authenticated
-      request.authenticatedWith = 'session'
+    if (!authenticated) {
+      // Returning `reply` is mandatory in Fastify async preHandler hooks when
+      // async `onSend` hooks are registered; otherwise downstream hooks and the
+      // route handler still execute on rejected requests.
+      return reply
     }
+    request.authenticatedState = authenticated
+    request.authenticatedWith = 'session'
+    return undefined
   }
 
   // Server-Timing's `admission` span is this gate, public routes included (as ~0).

@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto'
+import { randomUUID, timingSafeEqual } from 'node:crypto'
 
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
@@ -51,6 +51,8 @@ export type CommsWebIntakeInput = {
     visitor: CommsWebVisitorFacts
     /** sha256 hex of the fresh bearer the visitor's browser will hold from now on. */
     tokenHash: string
+    /** sha256 hex of an existing bearer presented on start (required to open another conversation while one is active). */
+    presentedTokenHash?: string | null
   }
   | {
     kind: 'message'
@@ -71,6 +73,8 @@ export type CommsWebIntakeRefusal =
   | 'TOO_MANY_OPEN_CONVERSATIONS'
   /** The client id names a message this visitor stored in another conversation. */
   | 'CLIENT_ID_REUSED'
+  /** The visitor has an active open conversation and did not prove ownership of its bearer token. */
+  | 'VISITOR_TOKEN_REQUIRED'
 
 export type CommsWebIntakeStored = {
   /** `replayed`: the client id was already stored, and nothing was written. */
@@ -82,6 +86,8 @@ export type CommsWebIntakeStored = {
   streamId: string
   conversationId: string
   messageId: string
+  /** True when an authenticated start preserved the visitor's existing bearer token. */
+  reusedToken?: boolean
 }
 
 export type CommsWebIntakeResult = CommsWebIntakeStored | { outcome: 'refused'; code: CommsWebIntakeRefusal }
@@ -130,8 +136,15 @@ const VISITOR_SELECT = { id: true, visitorId: true, name: true, email: true, crm
  * whoever learns a visitor id cannot point that visitor's contact, or the CRM capture, somewhere else.
  * Called under the endpoint's lock, so the read and the write cannot interleave with another start.
  */
+const tokenHashMatches = (presented: string | null | undefined, stored: string): boolean => {
+  if (!presented) return false
+  const left = Buffer.from(presented, 'utf8')
+  const right = Buffer.from(stored, 'utf8')
+  return left.length === right.length && timingSafeEqual(left, right)
+}
+
 const saveVisitor = async (tx: Tx, endpointId: string, input: Extract<CommsWebIntakeInput, { kind: 'start' }>,
-  now: Date): Promise<Visitor> => {
+  now: Date, preserveTokenHash: boolean): Promise<Visitor> => {
   const { visitor } = input
   const where = { endpointId_visitorId: { endpointId, visitorId: visitor.visitorId } }
   const known = await tx.commsWebsiteChatVisitor.findUnique({ where, select: { email: true } })
@@ -143,8 +156,11 @@ const saveVisitor = async (tx: Tx, endpointId: string, input: Extract<CommsWebIn
       : {}),
   }
   if (known) {
-    return tx.commsWebsiteChatVisitor.update({ where, data: { tokenHash: input.tokenHash, ...given },
-      select: VISITOR_SELECT })
+    return tx.commsWebsiteChatVisitor.update({
+      where,
+      data: { ...(preserveTokenHash ? {} : { tokenHash: input.tokenHash }), ...given },
+      select: VISITOR_SELECT,
+    })
   }
   return tx.commsWebsiteChatVisitor.create({
     data: { endpointId, visitorId: visitor.visitorId, tokenHash: input.tokenHash, firstPageUrl: visitor.pageUrl,
@@ -206,7 +222,29 @@ const storeMessage = async (tx: Tx, endpoint: Endpoint, input: {
 
 const start = async (tx: Tx, input: Extract<CommsWebIntakeInput, { kind: 'start' }>, now: Date) => {
   const endpoint = await lockEndpoint(tx, input.endpointId)
-  const visitor = await saveVisitor(tx, endpoint.id, input, now)
+  const existingVisitor = await tx.commsWebsiteChatVisitor.findUnique({
+    where: { endpointId_visitorId: { endpointId: endpoint.id, visitorId: input.visitor.visitorId } },
+    select: { tokenHash: true },
+  })
+  const existingStream = existingVisitor
+    ? await tx.commsStream.findUnique({
+        where: { endpointId_externalStreamId: { endpointId: endpoint.id, externalStreamId: input.visitor.visitorId } },
+        select: { id: true },
+      })
+    : null
+  const existingOpen = existingStream
+    ? await tx.commsConversationStream.count({
+        where: { streamId: existingStream.id, conversation: { state: { notIn: [...COMMS_WEB_CLOSED_STATES] } } },
+      })
+    : 0
+  let reusedToken = false
+  if (existingVisitor && existingOpen > 0) {
+    if (!tokenHashMatches(input.presentedTokenHash, existingVisitor.tokenHash)) {
+      throw new Refused('VISITOR_TOKEN_REQUIRED')
+    }
+    reusedToken = true
+  }
+  const visitor = await saveVisitor(tx, endpoint.id, input, now, reusedToken)
   const streamId = await openStream(tx, endpoint, visitor, now)
   const open = await tx.commsConversationStream.count({
     where: { streamId, conversation: { state: { notIn: [...COMMS_WEB_CLOSED_STATES] } } },
@@ -239,6 +277,7 @@ const start = async (tx: Tx, input: Extract<CommsWebIntakeInput, { kind: 'start'
   return {
     outcome: 'stored' as const, organizationId: endpoint.organizationId, teamId: endpoint.teamId,
     endpointId: endpoint.id, visitorRowId: visitor.id, streamId, conversationId: conversation.id, messageId,
+    ...(reusedToken ? { reusedToken: true } : {}),
   }
 }
 

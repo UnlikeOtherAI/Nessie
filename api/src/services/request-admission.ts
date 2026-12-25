@@ -2,6 +2,7 @@ import type { FastifyReply, FastifyRequest } from 'fastify'
 import type { PrismaClient, User } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
+  checkUoaCustody,
   createUoaOrgMeRequestScope,
   prepareActorHumanAuthority,
   retireUoaOrgMeRequestScope,
@@ -50,8 +51,23 @@ const UOA_REVOKED: Refusal = { ok: false, status: 403, code: 'UOA_ACCESS_REVOKED
   message: 'Sign in with UnlikeOtherAI to verify your current access.' }
 
 /**
+ * Authenticated WebSocket routes where browsers cannot send an Authorization
+ * header on upgrade and therefore supply `?token=`. Ordinary HTTP routes and
+ * non-allowlisted paths never accept credentials in the URL query string.
+ */
+export const WEBSOCKET_QUERY_TOKEN_ROUTES = new Set<string>([
+  '/api/v1/messaging/activity',
+  '/api/v1/executors/browser-sessions/:sessionId/canvas',
+  '/api/v1/messaging/voice/sessions/:sessionId/stream',
+])
+
+export const isWebsocketQueryTokenRoute = (request: FastifyRequest): boolean =>
+  request.headers.upgrade?.toLowerCase() === 'websocket'
+  && WEBSOCKET_QUERY_TOKEN_ROUTES.has(request.routeOptions.url ?? '')
+
+/**
  * Reads a bearer from the normal header, or from a WebSocket upgrade query
- * where browsers cannot set request headers.
+ * on explicitly allowlisted WebSocket routes where browsers cannot set headers.
  */
 export const getAuthorizationToken = (request: FastifyRequest): string | null => {
   const header = request.headers.authorization
@@ -60,7 +76,7 @@ export const getAuthorizationToken = (request: FastifyRequest): string | null =>
     if (scheme === 'Bearer' && token) return token
   }
 
-  if (request.headers.upgrade?.toLowerCase() === 'websocket') {
+  if (isWebsocketQueryTokenRoute(request)) {
     const query = request.query as { token?: unknown } | undefined
     if (query && typeof query.token === 'string' && query.token) return query.token
   }
@@ -211,6 +227,20 @@ export const createRequestAdmission = (deps: RequestAdmissionDependencies) => {
       // Organisation-only recovery: no selected-team carrier and no reusable read scope.
       actorContext.tenant = { organizationId: actorContext.tenant.organizationId }
       const reuseAuthorization = !billingAuthority && reusableRequest(request)
+      if (reuseAuthorization && identity?.assuranceCredentialId && deps.humanAuthority?.assuranceResolver) {
+        const custody = await checkUoaCustody({
+          assuranceCredentialId: identity.assuranceCredentialId,
+          organizationId: identity.organizationId,
+          subject: identity.subject,
+          teamId: identity.teamId,
+          tokenVersion: identity.tokenVersion,
+        }, deps.humanAuthority.assuranceResolver)
+        if (!custody.ok) {
+          return custody.decision.status === 'unavailable'
+            ? reject(UOA_UNAVAILABLE.status, UOA_UNAVAILABLE.code, UOA_UNAVAILABLE.message)
+            : reject(UOA_REVOKED.status, UOA_REVOKED.code, UOA_REVOKED.message)
+        }
+      }
       const authorization = await (reuseAuthorization ? authorizeRead : authorize)(
         organization.externalOrgId, verification.claims.uoaIdentity)
       if (authorization.status === 'unavailable') {

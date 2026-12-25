@@ -182,6 +182,7 @@ export const attachLocalInferenceDaemonSocket = (socket: WebSocket, deps: LocalI
       authorization, connectionId: randomUUID(), machinePublicKey, resourceId: host?.inferenceResourceId ?? null,
     }
     removeFromHub = deps.hub.addHost({
+      connectionEpoch: authorization.host.connectionEpoch,
       hostId: authorization.host.id,
       organizationId: authorization.host.organizationId,
       resourceId: () => session?.resourceId ?? null,
@@ -306,8 +307,13 @@ export const attachLocalInferenceDaemonSocket = (socket: WebSocket, deps: LocalI
     const live = [...tracked].filter(([, attempt]) => !attempt.stopped).map(([attemptId]) => attemptId)
     if (!current || live.length === 0) return
     void deps.prisma.localInferenceAttempt.updateMany({
-      where: { hostId: current.authorization.host.id, id: { in: live }, leaseExpiresAt: { gt: new Date(now) },
-        state: 'accepted' },
+      where: {
+        hostId: current.authorization.host.id,
+        host: { revokedAt: null, connectionEpoch: current.authorization.host.connectionEpoch },
+        id: { in: live },
+        leaseExpiresAt: { gt: new Date(now) },
+        state: 'accepted',
+      },
       data: { leaseExpiresAt: new Date(now + LEASE_RENEWAL_MS) },
     }).catch(() => undefined)
   })

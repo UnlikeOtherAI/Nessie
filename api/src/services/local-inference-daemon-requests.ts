@@ -114,6 +114,7 @@ export const answerLocalInferenceDaemonRequest = async (
       for (const prepared of preparations.values()) await lockPreparedPersonalInferenceAttempt(tx, prepared)
       if (!await stillAuthorized(tx)) return null
       return pollLocalInferenceAttempt(tx, {
+        connectionEpoch: authorization.host.connectionEpoch,
         encryptionKeyRing: context.encryptionKeyRing, hostId, requestId: poll.data.requestId, boardResearch,
         inferenceSource: poll.data.inferenceSource,
         authorizePersonalAttempt: attemptId => authorizePersonalInferenceAttemptAdmission(tx, {

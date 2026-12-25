@@ -2,11 +2,13 @@ import { randomUUID } from 'node:crypto'
 
 import { Prisma } from '@prisma/client'
 import type { FastifyInstance } from 'fastify'
+import { isSelectedTeam, selectedTeamIdOf } from '@nessie/db'
 import { canModifyProject, findAccessibleTask } from '@nessie/team-admin'
 import { createTaskActivityGate } from './task-activity-gate.js'
 import { canWriteSpace, collectTransferSubtree, isSpaceInViewerTeam } from '@nessie/knowledge'
 import { attributionFromActorContext } from '@nessie/runtime'
 import {
+  isAdminActor,
   TransferPagesBodySchema,
   TransferResultSchema,
   TransferStatusSchema,
@@ -317,15 +319,39 @@ export const registerKnowledgeTransferRoutes = (
       LIMIT 1
     `)
     const row = rows[0]
-    const payloadOrg = row
+    const payload = row
       && row.payload
       && typeof row.payload === 'object'
       && !Array.isArray(row.payload)
-      ? (row.payload as Record<string, unknown>)['organizationId']
+      ? (row.payload as Record<string, unknown>)
       : undefined
-    // A transfer belonging to another tenant is indistinguishable here from one
-    // that never existed.
-    if (!row || payloadOrg !== actorContext.tenant.organizationId) {
+    const payloadOrg = payload?.['organizationId']
+    const authority = payload?.['authority'] && typeof payload['authority'] === 'object'
+      && !Array.isArray(payload['authority'])
+      ? (payload['authority'] as Record<string, unknown>)
+      : undefined
+    const origin = authority?.['origin'] && typeof authority['origin'] === 'object'
+      && !Array.isArray(authority['origin'])
+      ? (authority['origin'] as Record<string, unknown>)
+      : undefined
+    const originTenant = origin?.['tenant'] && typeof origin['tenant'] === 'object'
+      && !Array.isArray(origin['tenant'])
+      ? (origin['tenant'] as Record<string, unknown>)
+      : undefined
+    const payloadTeamId = typeof originTenant?.['teamId'] === 'string' ? originTenant['teamId'] : undefined
+    const payloadActor = payload?.['actor'] && typeof payload['actor'] === 'object'
+      && !Array.isArray(payload['actor'])
+      ? (payload['actor'] as Record<string, unknown>)
+      : undefined
+    const payloadActorId = typeof payloadActor?.['actorId'] === 'string' ? payloadActor['actorId'] : undefined
+    const callerTeamId = selectedTeamIdOf(actorContext.tenant)
+    const teamMatches = !payloadTeamId || (isSelectedTeam(callerTeamId) && payloadTeamId === callerTeamId)
+    const actorMatches = !payloadActorId
+      || payloadActorId === actorContext.actor.actorId
+      || isAdminActor(actorContext)
+    // A transfer belonging to another tenant, team, or non-admin initiator is
+    // indistinguishable here from one that never existed.
+    if (!row || payloadOrg !== actorContext.tenant.organizationId || !teamMatches || !actorMatches) {
       sendApiError(reply, 404, 'TRANSFER_NOT_FOUND', 'Transfer not found')
       return reply
     }

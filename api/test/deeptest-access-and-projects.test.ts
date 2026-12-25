@@ -5,11 +5,13 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { DeepTestClient, UoaDeepTestComplianceClient } from '@nessie/runtime'
 
 import {
+  askDeepTestSigner,
   getDeepTestAccess,
   startDeepTestKyc,
   type DeepTestServiceDeps,
 } from '../src/services/deeptest-access.js'
 import {
+  addSecurityProjectMember,
   createSecurityProject,
   getSecurityProjectDetail,
   listSecurityProjects,
@@ -568,4 +570,70 @@ test('createRequestHelpers blocks org-admin non-members and unverified members f
   // Verified org-owner Carol who is NOT a member: denied
   assert.equal(await helpers.isProjectAccessibleToActor(actorFor(CAROL_ID, 'uoa-carol'), PROJECT_ID), false)
   assert.equal(await helpers.canActorModifyProject(actorFor(CAROL_ID, 'uoa-carol'), PROJECT_ID), false)
+})
+
+test('DeepTest rejects cross-team or guest userIds when selected-team roster is wired', async () => {
+  const users = new Map([
+    [ALICE_ID, { id: ALICE_ID, displayName: 'Alice', email: 'alice@northwind.test', uoaSub: 'uoa-alice' }],
+    [CAROL_ID, { id: CAROL_ID, displayName: 'Carol', email: 'carol@other-team.test', uoaSub: 'uoa-carol' }],
+  ])
+  const compliance: Pick<UoaDeepTestComplianceClient, 'getOrgContract' | 'askOrgContractSigner'> = {
+    getOrgContract: async () => ({
+      organisation_id: 'uoa-org-1',
+      organisation_name: 'Northwind Ltd',
+      contract_key: 'deeptest_authorization',
+      document: { version: '1.0', revised_at: '2026-12-20', draft: false, sha256: 'abc', sections: [] },
+      agreement: {
+        state: 'signed',
+        signed_at: '2026-12-20T11:00:00.000Z',
+        signed_by_user_id: 'uoa-alice',
+        signed_by_name: 'Alice',
+        signer_role: 'CTO',
+        version: '1.0',
+        verification_reference: 'UOA-DT-TEST',
+      },
+      viewer_kyc: { user_id: 'uoa-alice', state: 'verified', verified_at: '2026-12-20T10:00:00.000Z',
+        verified_name: 'Alice', refusal_reason: null },
+    }),
+    askOrgContractSigner: async () => { throw new Error('must not notify foreign user') },
+  }
+  const fakePrisma = {
+    organization: { findUnique: async () => ({ id: ORG_ID, name: 'Northwind Ltd', externalOrgId: 'uoa-org-1' }) },
+    team: { findUnique: async () => ({ id: TEAM_ID, externalTeamId: 'uoa-team-1' }) },
+    user: { findUnique: async ({ where }: { where: { id: string } }) => users.get(where.id) ?? null },
+    project: {
+      findFirst: async () => ({
+        id: PROJECT_ID, name: 'Payments API', organizationId: ORG_ID, teamId: TEAM_ID,
+        members: [{ userId: ALICE_ID, role: 'owner', user: users.get(ALICE_ID) }],
+      }),
+    },
+    projectMember: { create: async () => { throw new Error('must not add foreign member') } },
+  }
+  const deps: DeepTestServiceDeps = {
+    prisma: fakePrisma as unknown as DeepTestServiceDeps['prisma'],
+    encryptionKeyRing: { activeVersion: 'v1', keys: { v1: 'test-encryption-key-material-32bytes!' } },
+    personDisplays: { resolve: async () => [] } as unknown as DeepTestServiceDeps['personDisplays'],
+    uoaCompliance: compliance as UoaDeepTestComplianceClient,
+    deepTestIdentity: null,
+    // Only Alice is a non-guest member of the caller's selected team; Carol is in another team or a guest.
+    resolveSelectedTeamSubjects: async () => new Set(['uoa-alice']),
+  }
+  const isNotFound = (err: { code?: string; statusCode?: number }) =>
+    err.code === 'USER_NOT_FOUND' && err.statusCode === 404
+
+  await assert.rejects(
+    () => createSecurityProject(deps, actorFor(ALICE_ID, 'uoa-alice'), 'req-foreign-1', {
+      name: 'Payments API', host: 'git', repository: 'https://git.northwind.test/payments.git',
+      branch: 'main', token: 'pat_secret_123', userIds: [CAROL_ID],
+    }),
+    isNotFound,
+  )
+  await assert.rejects(
+    () => addSecurityProjectMember(deps, actorFor(ALICE_ID, 'uoa-alice'), 'req-foreign-2', PROJECT_ID, CAROL_ID),
+    isNotFound,
+  )
+  await assert.rejects(
+    () => askDeepTestSigner(deps, actorFor(ALICE_ID, 'uoa-alice'), 'req-foreign-3', CAROL_ID),
+    isNotFound,
+  )
 })

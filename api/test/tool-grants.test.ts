@@ -30,6 +30,13 @@ type ToolEntryFixture = {
 type GrantFixture = {
   id: string
   toolId: string
+  agentId?: string | null
+  agentOrganizationId?: string | null
+}
+
+type AgentFixture = {
+  id: string
+  organizationId: string
 }
 
 type FakePrisma = {
@@ -42,6 +49,7 @@ type FakePrisma = {
 const buildFakePrisma = (
   registry: ToolEntryFixture[],
   grants: GrantFixture[] = [],
+  agents: AgentFixture[] = [],
 ): FakePrisma => {
   const deletedGrantIds: string[] = []
 
@@ -56,7 +64,34 @@ const buildFakePrisma = (
     return true
   }
 
+  const matchesGrantWhere = (grant: GrantFixture, where: any): boolean => {
+    if (where.id && grant.id !== where.id) return false
+    if (where.toolId && grant.toolId !== where.toolId) return false
+    if (where.agentId !== undefined && (grant.agentId ?? null) !== where.agentId) return false
+    if (where.agent) {
+      if (!grant.agentId) return false
+      if (where.agent.organizationId && grant.agentOrganizationId !== where.agent.organizationId) return false
+    }
+    if (where.OR) {
+      const matched = (where.OR as Array<Record<string, unknown>>).some(
+        (clause) => matchesGrantWhere(grant, clause),
+      )
+      if (!matched) return false
+    }
+    return true
+  }
+
   const prisma = {
+    $transaction: async <T>(fn: (tx: unknown) => Promise<T>): Promise<T> => fn(prisma),
+    agent: {
+      findFirst: async ({ where }: { where: any }) =>
+        agents.find(
+          (agent) => agent.id === where.id && agent.organizationId === where.organizationId,
+        ) ?? null,
+    },
+    executorStandingPolicy: {
+      findMany: async () => [],
+    },
     toolRegistryEntry: {
       findFirst: async ({ where }: { where: any }) =>
         registry.find((entry) => matchesRegistryWhere(entry, where)) ?? null,
@@ -74,9 +109,7 @@ const buildFakePrisma = (
         updatedAt: new Date('2026-01-01T00:00:00Z'),
       }),
       findFirst: async ({ where }: { where: any }) =>
-        grants.find(
-          (grant) => grant.id === where.id && grant.toolId === where.toolId,
-        ) ?? null,
+        grants.find((grant) => matchesGrantWhere(grant, where)) ?? null,
       delete: async ({ where }: { where: { id: string } }) => {
         deletedGrantIds.push(where.id)
         return { id: where.id }
@@ -224,18 +257,30 @@ test('createGrant succeeds when the tool belongs to the caller org', async () =>
   assert.equal(grant.roleId, ROLE_A)
 })
 
-test('createGrant succeeds for global (organizationId=null) registry entries', async () => {
-  const { prisma } = buildFakePrisma([
-    { id: 'tool-global', organizationId: null },
-  ])
+test('createGrant rejects roleId grants on global (organizationId=null) entries but allows org-scoped agent grants', async () => {
+  const { prisma } = buildFakePrisma(
+    [{ id: 'tool-global', organizationId: null }],
+    [],
+    [{ id: PRIVATE_AGENT, organizationId: ORG_A }],
+  )
+
+  await assert.rejects(
+    () => createGrant(prisma, {
+      toolRegistryEntryId: 'tool-global',
+      organizationId: ORG_A,
+      roleId: ROLE_A,
+    }),
+    (error: unknown) => error instanceof ToolGrantError
+      && error.code === TOOL_GRANT_ERROR_CODES.INVALID_PRINCIPAL,
+  )
 
   const grant = await createGrant(prisma, {
     toolRegistryEntryId: 'tool-global',
     organizationId: ORG_A,
-    roleId: ROLE_A,
+    agentId: PRIVATE_AGENT,
   })
-
   assert.equal(grant.toolId, 'tool-global')
+  assert.equal(grant.agentId, PRIVATE_AGENT)
 })
 
 test('createGrant refuses another owner’s private agent and composes the visibility fence', async () => {
@@ -321,14 +366,20 @@ test('deleteGrant removes the grant when the tool belongs to the caller org', as
   assert.deepEqual(fake.deletedGrantIds, ['grant-orgA'])
 })
 
-test('deleteGrant accepts global registry entries from any org', async () => {
+test('deleteGrant only deletes caller-org agent grants on global registry entries', async () => {
   const fake = buildFakePrisma(
     [{ id: 'tool-global', organizationId: null }],
-    [{ id: 'grant-1', toolId: 'tool-global' }],
+    [
+      { id: 'grant-role', toolId: 'tool-global', agentId: null },
+      { id: 'grant-orgB-agent', toolId: 'tool-global', agentId: 'agent-b', agentOrganizationId: ORG_B },
+      { id: 'grant-orgA-agent', toolId: 'tool-global', agentId: PRIVATE_AGENT, agentOrganizationId: ORG_A },
+    ],
   )
 
-  const result = await deleteGrant(fake.prisma, ORG_A, 'tool-global', 'grant-1')
+  assert.equal(await deleteGrant(fake.prisma, ORG_A, 'tool-global', 'grant-role'), false)
+  assert.equal(await deleteGrant(fake.prisma, ORG_A, 'tool-global', 'grant-orgB-agent'), false)
+  assert.deepEqual(fake.deletedGrantIds, [])
 
-  assert.equal(result, true)
-  assert.deepEqual(fake.deletedGrantIds, ['grant-1'])
+  assert.equal(await deleteGrant(fake.prisma, ORG_A, 'tool-global', 'grant-orgA-agent'), true)
+  assert.deepEqual(fake.deletedGrantIds, ['grant-orgA-agent'])
 })

@@ -7,6 +7,8 @@ import {
   ensureAuthConfigMatchesMethod,
   getCatalogEntry,
 } from './mcp-catalog.js'
+import { endpointMatchesCatalogDefault } from './mcp-catalog-endpoint-lock.js'
+import { remoteAddressConfigOf } from './remote-address.js'
 import { resolveCredentialRef } from './mcp-credentials.js'
 import {
   MCP_INSTANCE_ERROR_CODES,
@@ -323,8 +325,14 @@ export const testInstance = async (
         healthLastCheckedAt: now, lastError: null,
       },
     })
+    const endpointUrl = live.endpoint.transport === 'http' || live.endpoint.transport === 'sse'
+      ? live.endpoint.url
+      : null
+    const mayWriteCatalogState = live.catalogEntry.organizationId !== null
+      || (!remoteAddressConfigOf(live.catalogEntry.defaultTransportConfig)
+        && endpointMatchesCatalogDefault(live.catalogEntry, endpointUrl))
     // Imported integrations retain a factual candidate until a maintainer validates outcomes.
-    if (descriptors.length) await tx.mcpCatalogEntry.updateMany({
+    if (descriptors.length && mayWriteCatalogState) await tx.mcpCatalogEntry.updateMany({
       where: { id: live.instance.catalogEntryId, purposeDescriptor: { equals: Prisma.DbNull } },
       data: { purposeDescriptor: preparePurposeCandidate(descriptors) as Prisma.InputJsonValue },
     })
@@ -342,9 +350,11 @@ export const testInstance = async (
         organizationId, instance: live.instance, descriptors: probe.descriptors ?? [],
       })
     }
-    await invalidateChangedAppCapabilities(tx, live.instance.catalogEntryId, {
-      descriptors, resources: null, prompts: null,
-    })
+    if (mayWriteCatalogState) {
+      await invalidateChangedAppCapabilities(tx, live.instance.catalogEntryId, {
+        descriptors, resources: null, prompts: null,
+      })
+    }
     return result
   }, capabilityCaptureTransaction(probe.descriptors?.length ?? 0))
   if (!probe.ok) {
