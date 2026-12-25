@@ -218,9 +218,7 @@ private fun TicketStepMenu(
             ),
         )
     }
-    NessieMenu(
-        listOf(items), label = more, modifier = Modifier.padding(end = NessieSpace.s8),
-    ) { NessieIconButton(NessieIconName.Ellipsis, more, onClick = {}) }
+    NessieMoreButton(listOf(items), Modifier.padding(end = NessieSpace.s8), label = more)
 }
 
 /** The next step, and the way to remove a checklist that holds none. */

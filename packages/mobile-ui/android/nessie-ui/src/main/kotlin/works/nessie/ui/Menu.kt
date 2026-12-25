@@ -84,10 +84,13 @@ fun NessieMenu(
     }
 }
 
-/** The “More” button of a bar or a row: the actions that did not fit. */
+/**
+ * The “More” button of a bar or a row: the actions that did not fit. In a list, `label` says aloud
+ * which row they are for.
+ */
 @Composable
-fun NessieMoreButton(sections: List<List<NessieMenuItem>>, modifier: Modifier = Modifier) {
-    NessieMenu(sections, LocalNessieStrings.current.more, modifier) {
+fun NessieMoreButton(sections: List<List<NessieMenuItem>>, modifier: Modifier = Modifier, label: String? = null) {
+    NessieMenu(sections, label ?: LocalNessieStrings.current.more, modifier) {
         Box(
             Modifier.sizeIn(minWidth = NessieSize.touchTarget, minHeight = NessieSize.touchTarget),
             contentAlignment = Alignment.Center,

@@ -196,7 +196,7 @@ private fun TicketCommentFile(store: TicketStore, file: JSONObject, opened: (JSO
 /** The small menu a row's actions sit behind, in one or more groups. */
 @Composable
 internal fun TicketRowMenu(label: String, sections: List<List<NessieMenuItem>>) {
-    NessieMenu(sections, label = label) { NessieIconButton(NessieIconName.Ellipsis, label, onClick = {}) }
+    NessieMoreButton(sections, label = label)
 }
 
 /** Changing a comment: its words, with Cancel and Save. */

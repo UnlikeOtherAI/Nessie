@@ -27,6 +27,9 @@
     "On an iPad, the menu of a table's column opens at the column.",
     "On an iPad, the question before you sign out opens at the Sign out row.",
     "In dark mode, the note and reply field under a client conversation takes the colours of your theme, and filled buttons in Dev are easier to read.",
-    "Buttons and fields in a group, such as those in Finance, no longer touch the edges of the group."
+    "Buttons and fields in a group, such as those in Finance, no longer touch the edges of the group.",
+    "An outreach template names the language it was first written in, not its code.",
+    "In a newsletter campaign, the sender's name is marked as such, and Load the newer version appears only when there is one.",
+    "Resolving a dispute opens its form where you pressed Resolve."
   ]
 }

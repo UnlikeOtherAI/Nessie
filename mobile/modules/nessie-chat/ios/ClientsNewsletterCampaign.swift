@@ -80,7 +80,9 @@ struct NewsletterCampaign: View {
           + offeredSenders.map { ($0["connectionId"].text,clientsSenderLabel($0)) }) {
           store.change("senderConnectionId",newsletterNullable($0))
         }
-      NewsletterField(key: "setup.senderName", initial: campaign["fromName"].text, limit: 100) { store.change("fromName",$0) }
+      NewsletterField(
+        key: "setup.senderName", initial: campaign["fromName"].text, limit: 100, group: "setup.sender"
+      ) { store.change("fromName",$0) }
       NewsletterField(key: "setup.subjectLine", initial: campaign["subject"].text, limit: 200) { store.change("subject",$0) }
       NewsletterField(key: "setup.previewText", initial: campaign["previewText"].text, limit: 200) { store.change("previewText",$0) }
       NewsletterChoices(title: "setup.followUp.title", value: campaign["agentId"].text,
