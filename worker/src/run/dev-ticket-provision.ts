@@ -1,6 +1,6 @@
 import { hashJsonValue } from './tool-util.js'
 import type { PrismaClient } from '@prisma/client'
-import { executorInSelectedTeamWhere, standaloneT3HumanOrigin, ticketWriterFence,
+import { executorInSelectedTeamWhere, standaloneT3HumanOrigin, standaloneT3PersonRunWhere, ticketWriterFence,
   verifiedDevEnvironmentMachine } from '@nessie/executor-manage'
 import { devThreadGrantees } from '@nessie/mcp-manage'
 import type { AuthorizedActionContext } from '@nessie/schemas'
@@ -36,8 +36,8 @@ export async function provisionOwner(db: PrismaClient, actor: AuthorizedActionCo
         pairingOwnerUserId: owner, scopeKind: 'private', AND: [await executorInSelectedTeamWhere(db, { organizationId, teamId })] },
       select: { label: true } }),
       db.run.findFirst({ where: { id: runId, agentId, status: approvedContinuation ? 'completed' : 'running',
-        cancelRequestedAt: null, ticketWorkId: null,
-        triggerId: null, continuationOfRunId: null, restartOfRunId: null, delegationInvocationId: null,
+        cancelRequestedAt: null, ticketWorkId: null, AND: [standaloneT3PersonRunWhere],
+        continuationOfRunId: null, restartOfRunId: null, delegationInvocationId: null,
         agent: { organizationId, teamId, deletedAt: null, agentKind: 'shared', parentAgentId: null, systemManaged: false },
         thread: { channel: { organizationId, ...channelInTeamWhere(teamId, owner),
           members: { some: { userId: owner } } } },

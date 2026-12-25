@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import type test from 'node:test'
+import { recordManualStartDelivery } from '@nessie/db'
 import { STANDALONE_T3_BRIDGE_VERSION } from '@nessie/schemas'
 import { pollExecutorCommandInTransaction } from '../src/executor-commands.js'
 import { readExecutorCommandResult } from '../src/executor-command-results.js'
@@ -125,6 +126,27 @@ export function standalonePollChecks(dbTest: typeof test, nativeStart: CommandFa
       assert.equal(await poll(first), null)
       assert.equal(await db.devSessionSlot.count({ where: { commandId: first } }), 0)
       assert.equal(await db.devT3LaunchRoute.count({ where: { commandId: first } }), 0)
+
+      // A typed message records its own delivery, so its run names that receipt's trigger.
+      const typed = await nativeStart(world, launch, 'typed-message', selected)
+      const chat = await db.$transaction(tx => recordManualStartDelivery(tx, world.holderContext, { agentId }, {
+        kind: 'conversation_message', actionKey: 'ordinary', subjectId: launch.message.id,
+        binding: { channelId, threadId: world.threadId, principalUserId: null, uoaSubject: null } }))
+      const { triggerId, triggerDeliveryId } = chat
+      await db.message.update({ where: { id: launch.message.id }, data: { metadata: { authorship: 'person' } } })
+      const setRun = (data: { triggerId: string | null; triggerDeliveryId: string | null }) =>
+        db.run.update({ where: { id: launch.run.id }, data })
+      await setRun({ triggerId, triggerDeliveryId })
+      assert.deepEqual((await poll(typed))?.payload.standaloneT3Authority, authority)
+      // A rule's run is refused, even when a person wrote the message it answers.
+      const rule = await db.agentTrigger.create({ data: { agentId, type: 'manual', enabled: false, status: 'paused' } })
+      const fired = await db.agentTriggerDelivery.create({ data: { triggerId: rule.id, dedupeKey: randomUUID(),
+        source: 'schedule', status: 'delivered', payload: {} } })
+      await setRun({ triggerId: rule.id, triggerDeliveryId: fired.id })
+      assert.equal(await poll(typed), null)
+      assert.equal((await result(typed))?.code, 't3_project_access_required')
+      await setRun({ triggerId: null, triggerDeliveryId: null })
+
       const reserved = await nativeStart(world, launch, 'refuse-at-delivery', selected)
       assert.deepEqual((await poll(reserved))?.payload.standaloneT3Authority, authority)
       await db.agentTrigger.updateMany({ where: { scopeProjectId: projectId }, data: { enabled: false } })
