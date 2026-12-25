@@ -57,10 +57,9 @@ test('overnight lending in Tokyo ends at the next local morning, including the U
 })
 
 test('the T3 bridge stays available between two sweeps of the local apps', () => {
-  const bridge = (age: number) => standaloneT3Bridge({ localMcpObservedAt: now, localMcp: [{
-    server: 't3-code', available: true, observedAt: new Date(+now - age).toISOString(),
-    serverVersion: STANDALONE_T3_BRIDGE_VERSION,
-  }] }, now)
+  const bridge = (age: number) => standaloneT3Bridge({ localMcpObservedAt: now, localMcp: [{ server: 't3-code',
+    available: true, observedAt: new Date(+now - age).toISOString(),
+    serverVersion: STANDALONE_T3_BRIDGE_VERSION }] }, now)
   assert.equal(bridge(LOCAL_MCP_REFRESH_INTERVAL_MS), null)
   assert.equal(bridge(LOCAL_MCP_REFRESH_INTERVAL_MS + EXECUTOR_HEARTBEAT_INTERVAL_MS + 1), 't3_bridge_unavailable')
 })

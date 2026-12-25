@@ -91,7 +91,7 @@
       "Otvorite <dev>Dev → Postavke modela</dev> kako biste odlučili koji modeli i razine truda obrađuju planiranje, implementaciju, brze popravke i neovisne preglede na vašim povezanim računalima.",
       "Kombiniranjem jedne obitelji modela za pisanje koda i druge za kritički pregled otkrivaju se slijepe točke koje jedan model propusti. Ažurirajte postavke kad god se na vašim računalima pojave novi modeli — ili ih prilagodite izravno putem MCP-a.",
       "CTO agent prema zadanim postavkama traži jednog neovisnog recenzenta za malu izmjenu koju je lako poništiti. Traži dva, iz različitih obitelji modela, kada izmjena zahvaća prijavu, dopuštenja, naplatu, tajne ili pohranjene podatke, ili kada rizik nije jasan. Vaša vlastita pravila pregleda uvijek imaju prednost.",
-      "Pregled se zaustavlja nakon tri kruga, osim ako vaš projekt ne odredi drugo ograničenje. Ako ostane ozbiljan problem, agent vam ga iznosi s preporukom umjesto da započne novi krug."
+      "Pregled se ponavlja dok ne preostane nijedan ozbiljan problem i dok ne prođu sve dogovorene provjere, osim ako vaš projekt ne postavi ograničenje. Ako se isti problem stalno vraća, agent pokušava drukčiji pristup. Vama se obraća samo kad je odluka vaša."
     ]
   },
   "learning": {

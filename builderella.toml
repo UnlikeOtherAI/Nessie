@@ -39,6 +39,7 @@ description = "Repository lint rules and workspace package lint"
 hosts = ["any"]
 cpu = 2
 memory = "6GiB"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   ".github",
   ".gitignore",
@@ -128,6 +129,7 @@ hosts = ["any"]
 cpu = 2
 memory = "5GiB"
 timeout = "30m"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -186,6 +188,7 @@ hosts = ["any"]
 cpu = 4
 memory = "8GiB"
 timeout = "40m"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "turbo.json", "tsconfig.json", "tsconfig.base.json",
   "eslint.config.js", "scripts", "assets", "admin", "api/package.json", "api/patches", "worker/package.json",
@@ -269,6 +272,7 @@ cpu = 2
 memory = "6GiB"
 # The compile alone takes over half an hour on a machine that is shared with other builds.
 timeout = "100m"
+caches = [{ name = "android-pages-gradle", path = "mobile/test/android-pages/.gradle", scope = "recipe" }]
 inputs = [
   "package.json", "admin/package.json", "admin/scripts", "admin/release-notes", "mobile/package.json",
   "mobile/scripts", "mobile/modules/nessie-chat", "mobile/modules/nessie-session", "mobile/test/android-pages",
@@ -299,6 +303,7 @@ requires = ["android-sdk", "jdk>=17"]
 cpu = 4
 memory = "12GiB"
 timeout = "60m"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "android-app-gradle", path = "mobile/android/.gradle", scope = "recipe" }]
 inputs = [
   "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "turbo.json", "tsconfig.json", "tsconfig.base.json",
   "eslint.config.js", "scripts", "assets", "admin", "api/package.json", "api/patches", "worker/package.json",
@@ -331,6 +336,7 @@ requires = ["android-sdk", "jdk>=17"]
 cpu = 2
 memory = "11GiB"
 timeout = "240m"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "android-emulator-gradle", path = "mobile/android/.gradle", scope = "recipe" }]
 inputs = [
   "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "turbo.json", "tsconfig.json", "tsconfig.base.json",
   "eslint.config.js", "scripts", "assets", "admin", "api/package.json", "api/patches", "worker/package.json",
@@ -387,7 +393,7 @@ cpu = 2
 # Two targets compile at a time: four together went over 16 GiB.
 memory = "17GiB"
 timeout = "90m"
-caches = [{ name = "ios-derived-data", path = ".artifacts/ios-app/derived", scope = "recipe" }]
+caches = [{ name = "ios-derived-data", path = ".artifacts/ios-app/derived", scope = "recipe" }, { name = "node-modules", path = "node_modules", scope = "project" }]
 inputs = [
   "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "turbo.json", "tsconfig.json", "tsconfig.base.json",
   "eslint.config.js", "scripts", "assets", "admin", "api/package.json", "api/patches", "worker/package.json",
@@ -419,6 +425,7 @@ hosts = ["linux", "macos-x86_64"]
 cpu = 4
 memory = "8GiB"
 timeout = "40m"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "turbo.json", "tsconfig.json", "tsconfig.base.json",
   "eslint.config.js", "scripts", "assets", "admin", "api/package.json", "api/patches", "worker/package.json",
@@ -448,6 +455,7 @@ description = "Build @nessie/admin and its workspace dependencies"
 hosts = ["any"]
 cpu = 4
 memory = "8GiB"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -510,6 +518,7 @@ description = "Typecheck @nessie/admin (incremental app source without e2e fixtu
 hosts = ["any"]
 cpu = 4
 memory = "8GiB"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -571,6 +580,7 @@ description = "Run @nessie/admin non-UI unit tests"
 hosts = ["any"]
 cpu = 4
 memory = "8GiB"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -656,6 +666,7 @@ description = "Run @nessie/admin shell, navigation, routing & startup unit tests
 hosts = ["any"]
 cpu = 2
 memory = "6GiB"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -728,6 +739,7 @@ description = "Run @nessie/admin conversations, agents, triggers & workflows uni
 hosts = ["any"]
 cpu = 2
 memory = "6GiB"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -796,6 +808,7 @@ description = "Run @nessie/admin finance, billing, clients & comms CRM unit test
 hosts = ["any"]
 cpu = 2
 memory = "6GiB"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -866,6 +879,7 @@ description = "Run @nessie/admin knowledge, documents, tables, boards & projects
 hosts = ["any"]
 cpu = 2
 memory = "6GiB"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -934,6 +948,7 @@ description = "Run @nessie/admin settings, UOA, teams, auth, computers & connect
 hosts = ["any"]
 cpu = 2
 memory = "6GiB"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -1003,6 +1018,7 @@ description = "Run @nessie/admin platform, i18n, primitives & design-system inva
 hosts = ["any"]
 cpu = 2
 memory = "6GiB"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -1075,6 +1091,7 @@ description = "Build @nessie/worker and its workspace dependencies"
 hosts = ["any"]
 cpu = 4
 memory = "8GiB"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -1126,6 +1143,7 @@ description = "Run @nessie/worker unit and database test suites"
 hosts = ["any"]
 cpu = 4
 memory = "8GiB"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -1194,6 +1212,7 @@ description = "Run @nessie/worker pure unit control, execute loop, inference & o
 hosts = ["any"]
 cpu = 2
 memory = "8GiB"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -1261,6 +1280,7 @@ description = "Run @nessie/worker pure unit PA tools, builtin handlers & integra
 hosts = ["any"]
 cpu = 2
 memory = "8GiB"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -1328,6 +1348,7 @@ description = "Run @nessie/worker DB agents, channels, runs, context, steering &
 hosts = ["any"]
 cpu = 2
 memory = "8GiB"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -1394,6 +1415,7 @@ description = "Run @nessie/worker DB mail, clients, CRM, newsletters, outreach &
 hosts = ["any"]
 cpu = 2
 memory = "8GiB"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -1460,6 +1482,7 @@ description = "Run @nessie/worker DB knowledge, docs, sheets, tables, Deepwater 
 hosts = ["any"]
 cpu = 2
 memory = "8GiB"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -1526,6 +1549,7 @@ description = "Run @nessie/worker DB projects, boards, tickets, Sentry & DeepSig
 hosts = ["any"]
 cpu = 2
 memory = "8GiB"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -1593,6 +1617,7 @@ description = "Run @nessie/worker DB workflows, triggers, schedules, task sets, 
 hosts = ["any"]
 cpu = 2
 memory = "8GiB"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -1660,6 +1685,7 @@ description = "Run @nessie/worker DB executors, coding sessions, local inference
 hosts = ["any"]
 cpu = 2
 memory = "8GiB"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -1733,6 +1759,7 @@ description = "Build @nessie/api and its workspace dependencies"
 hosts = ["any"]
 cpu = 4
 memory = "8GiB"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -1786,8 +1813,9 @@ run = "pnpm exec turbo run build --filter=@nessie/api... --concurrency=2"
 [recipes.api-typecheck]
 description = "Typecheck @nessie/api against workspace declarations"
 hosts = ["any"]
-cpu = 4
-memory = "8GiB"
+cpu = 2
+memory = "11GiB"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -1848,7 +1876,8 @@ run = "pnpm exec turbo run typecheck --filter=@nessie/api... --concurrency=2"
 description = "Run @nessie/api foundation, auth & tenancy test component"
 hosts = ["any"]
 cpu = 2
-memory = "6GiB"
+memory = "4GiB"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -1924,6 +1953,7 @@ description = "Run @nessie/api agents, skills & site assistants test component"
 hosts = ["any"]
 cpu = 2
 memory = "6GiB"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -1993,6 +2023,7 @@ description = "Run @nessie/api conversations, realtime & voice test component"
 hosts = ["any"]
 cpu = 2
 memory = "6GiB"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -2065,7 +2096,8 @@ run = "pnpm --filter @nessie/api exec node scripts/run-api-component.mjs convers
 description = "Run @nessie/api knowledge, documents & deepwater test component"
 hosts = ["any"]
 cpu = 2
-memory = "6GiB"
+memory = "4GiB"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -2137,7 +2169,8 @@ run = "pnpm --filter @nessie/api exec node scripts/run-api-component.mjs knowled
 description = "Run @nessie/api projects, boards, tasks & workflows test component"
 hosts = ["any"]
 cpu = 2
-memory = "6GiB"
+memory = "4GiB"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -2206,6 +2239,7 @@ description = "Run @nessie/api finance, payroll & ledger test component"
 hosts = ["any"]
 cpu = 2
 memory = "6GiB"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -2274,6 +2308,7 @@ description = "Run @nessie/api clients, CRM, newsletters, outreach & SMS test co
 hosts = ["any"]
 cpu = 2
 memory = "6GiB"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -2342,6 +2377,7 @@ description = "Run @nessie/api T3 sessions, executors & local inference test com
 hosts = ["any"]
 cpu = 2
 memory = "6GiB"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -2411,6 +2447,7 @@ description = "Run @nessie/api MCP, apps, connectors & mailboxes test component"
 hosts = ["any"]
 cpu = 2
 memory = "6GiB"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -2483,6 +2520,7 @@ description = "Run @nessie/api billing, models, vaults, access & ops test compon
 hosts = ["any"]
 cpu = 2
 memory = "6GiB"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -2586,6 +2624,7 @@ description = "Check workflow DAG, classifier, bindings and model selection"
 hosts = ["any"]
 cpu = 2
 memory = "4GiB"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -2639,6 +2678,7 @@ requires = ["docker", "node>=22", "pnpm"]
 hosts = ["any"]
 cpu = 4
 memory = "8GiB"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -2725,6 +2765,7 @@ description = "Workflow navigation and locale coverage"
 hosts = ["any"]
 cpu = 2
 memory = "4GiB"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "interface",
   "package.json",
@@ -2776,6 +2817,7 @@ hosts = ["any"]
 cpu = 4
 memory = "8GiB"
 timeout = "45m"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -2838,6 +2880,7 @@ requires = ["docker", "node>=22", "pnpm"]
 hosts = ["any"]
 cpu = 4
 memory = "8GiB"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -2912,6 +2955,7 @@ cpu = 4
 memory = "8GiB"
 timeout = "45m"
 artifacts = ["dev-work-pictures/*.png"]
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -2974,6 +3018,7 @@ requires = ["docker", "node>=22", "pnpm"]
 hosts = ["any"]
 cpu = 4
 memory = "12GiB"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -3059,6 +3104,7 @@ requires = ["docker", "node>=22", "pnpm"]
 hosts = ["any"]
 cpu = 2
 memory = "8GiB"
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
