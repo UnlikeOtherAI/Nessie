@@ -387,7 +387,8 @@ artifacts = [".artifacts/ios-app/Nessie.app.zip"]
 hosts = ["macos-aarch64"]
 requires = ["xcode>=16"]
 cpu = 4
-memory = "12GiB"
+# The compilers of the app and its pods together peaked at 13.9 GB.
+memory = "16GiB"
 timeout = "90m"
 inputs = [
   "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "turbo.json", "tsconfig.json", "tsconfig.base.json",
