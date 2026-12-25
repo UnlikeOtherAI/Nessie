@@ -5,31 +5,27 @@ web app exchanges with a native app around it.
 
 ## 10. Native shell contract
 
-The iOS and Android apps in this repository have no web page. Their screens,
-history and session are native: read [the native stack](native-stack.md) first.
-This contract has three users left:
+The iOS and Android apps in this repository have no web page and no JavaScript
+Admin host. Their screens, history, session and Admin/Settings pages are 100%
+native: read [the native stack](native-stack.md) first. The mobile WebView
+shell bridges and `admin/src/pages/admin/native-admin/` have been removed.
+This contract now serves the desktop app:
 
 | Who | What they use |
 | --- | --- |
 | The desktop app (`desktop/`) | the whole admin in its window: dictation, Kelpie, colours, links and consent |
-| Phones installed before the app core | the whole admin in a WebView, with every message below |
-| Admin's controllers inside the current phone apps (`mobile/src/admin-host`) | file export, app icon, sign-in and consent, connected-app authorization, call links. `shell-messages.ts` answers these and reports any other |
 
-`admin/` keeps its half until those older phones are retired, so it must not
-send them anything they cannot read. Where this chapter says *the shell*, it
-means the desktop app or such an older phone. Their own code is in the
-release they were built from, not in `mobile/`.
+Where this chapter says *the shell*, it refers to the desktop app (or historical
+behaviour for retired pre-native phone installs).
 
 ### Local English dictation
 
-The desktop app and older phones advertise `__nessieLocalDictation`. The hosted
-composer and AI Models use the native-owned status/download/enable/transcribe
-bridge. The current phone apps call the recognizer without a page. Their hosted Admin
-screens advertise it too: AI Models › Audio reads the status, downloads, turns
-on or off and removes the model, and opens the app's dictation screen
-(`mobile/src/admin-host/dictation-messages.ts`). Desktop also
-owns an opt-in loopback API; phones do not expose a listener. Model
-verification, admission and the API contract are in [local dictation](../testing/local-dictation.md).
+The desktop app advertises `__nessieLocalDictation`. The hosted composer and AI
+Models use the native-owned status/download/enable/transcribe bridge. The phone
+apps call their native recognizers directly from SwiftUI and Compose without any
+web page or JavaScript bridge. Desktop also owns an opt-in loopback API; phones
+do not expose a listener. Model verification, admission and the API contract are
+in [local dictation](../testing/local-dictation.md).
 
 ### File export
 
@@ -385,16 +381,10 @@ the incoming-call ring (`warning`); nothing else buzzes.
   older phone, and falls back to the browser's Vibration API for
   `warning`/`error` everywhere else. The current apps' screens use the
   system's feedback directly.
-- **`nessie:app-icon { icon }` bridge message.** Your settings → Appearance shows
-  an *App icon* panel (`admin/src/pages/settings/appearance/AppIconPanel.tsx`)
-  only when `window.__nessieNativeShell.appIcon` is `true` — an iOS build that
-  carries `mobile/modules/nessie-app-icon`. Picking *Dark* (the primary icon)
-  or *Light* posts the message; `mobile/src/admin-host/shell-messages.ts` changes
-  the icon and answers `nessie:native-app-icon` with the one in effect, also kept
-  on `window.__nessieNativeAppIcon`. The panel shows that answer, not the tap.
-  The light set is compiled into the asset catalog as `AppIconLight` by
-  `mobile/plugins/with-light-app-icon.js`. Every icon and favicon is generated
-  from one geometry by `assets/logo/generate.py`.
+- **App icon switching (iOS).** On iOS, Your settings → Appearance switches the
+  alternate app icon natively via `mobile/modules/nessie-app-icon` (`AppIconLight`
+  compiled into the asset catalog by `mobile/plugins/with-light-app-icon.js`).
+  Every icon and favicon is generated from one geometry by `assets/logo/generate.py`.
 - **The selected tab and Back come from `nessie:screen`**, never from matching a
   path. `nessie:back-state { hasBackDepth }` stays for phones older than it, and
   no longer overrides Back once a `nessie:screen` has arrived.

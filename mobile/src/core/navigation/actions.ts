@@ -52,7 +52,7 @@ export type ActionHost = {
 
 /**
  * Answers what the native screens ask for
- * (docs/plans/2026-12-24-native-without-webview/native-actions.md). A request
+ * (docs/done/2026-12-24-native-without-webview/native-actions.md). A request
  * counts only while its screen is the one a person can touch, except for a
  * newer session, which a covered screen needs too.
  */
