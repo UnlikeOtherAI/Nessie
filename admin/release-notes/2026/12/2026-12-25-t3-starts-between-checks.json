@@ -7,6 +7,8 @@
     "Nessie Computer no longer refuses a T3 start from chat because its checksum did not match.",
     "A T3 start from a project channel asks the computer for its current load. It used to be refused because nobody had the Machines page open.",
     "When you write to an agent, it can read your machines and T3 setup again.",
-    "The project setup check no longer tells an agent that it may not start work. Each start is checked on its own."
+    "The project setup check no longer tells an agent that it may not start work. Each start is checked on its own.",
+    "An agent working from a board ticket is told when its T3 session stops for an approval, and restarts the session or asks the person who can approve. Nessie used to miss these requests.",
+    "T3 sessions started for a ticket run without asking before each command, up to the access you gave Nessie in T3 Code."
   ]
 }

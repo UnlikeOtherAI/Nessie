@@ -88,7 +88,7 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
         threadId: 'remote-thread', projectId: 'demo', title: 'Fixture', archived, settled: false,
         branch: 'nessie/' + taskId + '/' + ctx.actorContext.actionContext.ticketWorkId, worktreePath: '/fixture/isolated',
         latestRunId, activeRunId: null, status: stopped ? 'interrupted' : 'completed', pendingRequestCount: 0,
-        runtimeMode: 'approval-required', providerInstanceId: 'codex', model: 'fixture', updatedAt: at },
+        providerInstanceId: 'codex', model: 'fixture', updatedAt: at },
         recentRuns: [{ runId: 'foreign', startedAt: at, status: 'completed', providerInstanceId: 'private', model: 'foreign' },
           { runId: 'run', startedAt: at, status: 'completed', providerInstanceId: 'codex', model: 'fixture', executedModel: 'reported' }],
         items: ['foreign', 'run', null].map((runId, position) => ({ itemId: String(position), runId,
@@ -97,7 +97,7 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
         nextPosition: 2, hasMore: false } }
     }
     assert.equal(tool, 't3_thread_launch')
-    assert.equal(args.runtimeMode, 'approval-required')
+    assert.equal(args.runtimeMode, 'full-access')
     assert.deepEqual(args.modelSelection, { instanceId: 'codex', model: 'fixture', options: [{ id: 'effort', value: 'high' }, { id: 'speed', value: 'normal' }] })
     assert.deepEqual(args.workspaceStrategy, { type: 'worktree', startFromOrigin: true, baseRef: 'origin/main',
       branch: 'nessie/' + taskId + '/' + ctx.actorContext.actionContext.ticketWorkId })

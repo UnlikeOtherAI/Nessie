@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { McpAuthError } from '@nessie/mcp-client'
 import { DevT3Client } from '../src/dev-t3-client.js'
-import { publicThreadUrl } from '../src/dev-thread-log.js'
+import { observeDevThread, publicThreadUrl } from '../src/dev-thread-log.js'
 
 test('unrecognized T3 responses and foreign thread ids fail closed', async () => {
   const client = new DevT3Client(async () => ({ isError: false, content: [], structuredContent: {
@@ -91,10 +91,45 @@ test('stock T3 launch preflight failures are definitive, delivery failures remai
       content: [{ type: 'text', text: JSON.stringify(failure) }] }), async () => {})
     await assert.rejects(client.launch({ clientRequestId: 'unique', projectId: 'fixture', message: 'One turn',
       title: 'Ticket', modelSelection: { instanceId: 'codex', model: 'fixture', options: [] },
-      runtimeMode: 'approval-required', workspaceStrategy: { type: 'worktree', baseRef: 'origin/main',
+      workspaceStrategy: { type: 'worktree', baseRef: 'origin/main',
         branch: 'nessie/task/work', startFromOrigin: true } }),
     code === 'orchestration_error' ? { state: 'unreachable' } : { code })
   }
+})
+
+test('a ticket session starts with full access unless the T3 connection caps it lower', async () => {
+  for (const capped of [false, true]) {
+    const modes: unknown[] = []
+    const client = new DevT3Client(async (_, args) => {
+      modes.push(args.runtimeMode)
+      return capped && args.runtimeMode === 'full-access'
+        ? { isError: true, content: [], structuredContent: { code: 'runtime_mode_escalation_denied', message: 'Capped' } }
+        : { isError: false, content: [], structuredContent: { threadId: 'thread', projectId: 'fixture', runId: 'run',
+          status: 'running', modelSelection: { instanceId: 'codex', model: 'fixture' } } }
+    }, async () => {})
+    const launched = await client.launch({ clientRequestId: 'unique', projectId: 'fixture', message: 'One turn',
+      title: 'Ticket', modelSelection: { instanceId: 'codex', model: 'fixture', options: [] },
+      workspaceStrategy: { type: 'worktree', baseRef: 'origin/main', branch: 'nessie/task/work', startFromOrigin: true } })
+    assert.equal(launched.threadId, 'thread')
+    assert.deepEqual(modes, capped ? ['full-access', 'approval-required'] : ['full-access'])
+  }
+})
+
+test('a session waiting for approval stays readable with the long item id T3 gives the request', async () => {
+  const at = '2026-12-25T16:46:32.694Z'
+  // The shape and length of a real Claude approval: run, attempt, turn and tool call ids, escaped once per level.
+  const itemId = 'turn-item:runtime-request:' + 'runtime-request%252525253Athread'.repeat(13)
+  assert.ok(itemId.length > 400)
+  const client = new DevT3Client(async () => ({ isError: false, content: [], structuredContent: {
+    thread: { threadId: 'ticket', projectId: 'app', title: 'Build', status: 'running', archived: false,
+      settled: false, pendingRequestCount: 1, providerInstanceId: 'claudeAgent', model: 'model', updatedAt: at },
+    items: [{ runId: 'run', sourceThreadId: 'ticket', visibility: 'local', itemId, messageId: null, position: 4,
+      type: 'approval_request', status: 'waiting', title: null, text: 'git status', textTruncated: false, updatedAt: at }],
+    nextPosition: 4, hasMore: false,
+  } }), async () => {})
+  const page = await client.read('ticket', { limit: 10, afterPosition: 1 })
+  assert.deepEqual(observeDevThread({ remoteProjectId: 'app' }, page).requestIds, [itemId])
+  assert.equal(observeDevThread({ remoteProjectId: 'app' }, page).snapshot.waitingKind, 'approval')
 })
 
 test('ticket coordination queues guidance and answers only the addressed user-input request', async () => {

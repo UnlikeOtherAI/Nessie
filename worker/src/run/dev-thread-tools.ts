@@ -75,7 +75,7 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
     }
     if (!page.thread.worktreePath || page.thread.branch !== writer.branch || page.thread.archived
       || page.thread.providerInstanceId !== writer.intent.provider || page.thread.model !== writer.intent.choice.model
-      || page.thread.runtimeMode !== 'approval-required' || !writer.pendingTurn && (page.thread.latestRunId ?? null) !== writer.lastRunId) {
+      || !writer.pendingTurn && (page.thread.latestRunId ?? null) !== writer.lastRunId) {
       throw new Error('T3 writer workspace is not confirmed.')
     }
     await recordThreadEvidence(prisma, writer, page)

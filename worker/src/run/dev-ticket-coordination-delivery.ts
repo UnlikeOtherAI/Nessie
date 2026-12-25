@@ -85,7 +85,7 @@ const availableWriter = (writer: TicketWriter, page: CoordinationPage) =>
   page.thread.threadId === writer.sessionId && page.thread.projectId === writer.intent.t3ProjectId
   && page.thread.branch === writer.branch && !!page.thread.worktreePath
   && (!writer.worktree || page.thread.worktreePath === writer.worktree)
-  && page.thread.runtimeMode === 'approval-required' && !page.thread.archived && !page.thread.settled
+  && !page.thread.archived && !page.thread.settled
   && page.thread.providerInstanceId === writer.intent.provider && page.thread.model === writer.intent.choice.model
 
 /** Only the next approved item can claim the existing writer turn slot. */
