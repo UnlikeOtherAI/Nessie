@@ -19,27 +19,17 @@ struct FamilyPlanSubscription: View {
     NessieSection(familyBillingText("statement.yourPlan")) {
       let monthly = plan["plan"]["monthly_subscription"]
       let status = plan["subscription"]["display_status"].text
-      NessieListRow(
-        plan["plan"]["display_name"].text,
-        subtitle: familyDetails(
-          familyBillingText(
-            monthly["amount_role"].text == "per_seat_unit" ? "statement.planTermsPerSeat" : "statement.planTerms",
-            ["monthly": monthly["display"].text]),
-          status.isEmpty ? familyBillingText("statement.notSubscribed") : status),
-        subtitleLines: 4)
-      VStack(alignment: .leading, spacing: NessieSpace.s8) {
-        ForEach(cancels, id: \.id) { action in
-          NessieButton(action["label"].text, isLoading: busy && preview == nil) {
-            Task { await open(action) }
-          }
-          .disabled(!action["enabled"].yes || busy)
-          if !action["enabled"].yes, !action["disabled_reason"].text.isEmpty {
-            Text(action["disabled_reason"].text).nessieText(.footnote, .inkMuted)
-          }
-        }
-        if let problem, preview == nil { Text(problem).nessieText(.footnote, .danger) }
+      VStack(alignment: .leading, spacing: NessieSpace.s0) {
+        NessieListRow(
+          plan["plan"]["display_name"].text,
+          subtitle: familyDetails(
+            familyBillingText(
+              monthly["amount_role"].text == "per_seat_unit" ? "statement.planTermsPerSeat" : "statement.planTerms",
+              ["monthly": monthly["display"].text]),
+            status.isEmpty ? familyBillingText("statement.notSubscribed") : status),
+          subtitleLines: 4)
+        if !cancels.isEmpty { cancelling }
       }
-      .nessiePageMargin()
     }
     .nessieSheet(
       confirmation?["title"].text ?? preview?["title"].text ?? familyBillingText("cancellation.subscription"),
@@ -51,6 +41,19 @@ struct FamilyPlanSubscription: View {
       } else if let preview {
         choices(preview)
       }
+    }
+  }
+
+  private var cancelling: some View {
+    FamilyPlanFacts {
+      ForEach(cancels, id: \.id) { action in
+        NessieButton(action["label"].text, isLoading: busy && preview == nil) {
+          Task { await open(action) }
+        }
+        .disabled(!action["enabled"].yes || busy)
+        if !action["enabled"].yes { FamilyPlanLine(action["disabled_reason"].text) }
+      }
+      if let problem, preview == nil { Text(problem).nessieText(.footnote, .danger) }
     }
   }
 

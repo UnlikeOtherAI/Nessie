@@ -124,6 +124,9 @@ on('GET /api/v1/knowledge/spaces/:space/page-summaries', (ctx) => ctx.home.pages
 on('POST /api/v1/knowledge/spaces/:space/pages', (ctx) => made(Object.assign(
   ctx.home.page(shelf(ctx), ctx.body.title, null, { kind: ctx.body.kind, minutes: 0 }), { createdBy: ctx.asker.id })))
 on('GET /api/v1/knowledge/pages/:page', page)
+// Whether the reader may write: everybody who sees one of a family's shelves may.
+on('GET /api/v1/knowledge/directory/pages/:page', (ctx) => ({ page: page(ctx), listInSpace: true, canEditSharedPage: false }))
+on('GET /api/v1/knowledge/directory/spaces/:space', (ctx) => ({ root: { id: shelf(ctx), canWrite: true } }))
 on('PATCH /api/v1/knowledge/pages/:page', (ctx) => {
   const row = page(ctx)
   const read = ctx.headers['if-match']

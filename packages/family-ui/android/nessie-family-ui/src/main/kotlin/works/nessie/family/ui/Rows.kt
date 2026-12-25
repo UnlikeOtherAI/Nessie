@@ -145,6 +145,26 @@ fun FamSwitchRow(
     }
 }
 
+/** The title of a page that is being written, as large as it reads. It wraps, and never takes a line break. */
+@Composable
+fun FamTitleField(
+    value: String, onValueChange: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier,
+    label: String = placeholder,
+) {
+    val palette = LocalFamPalette.current
+    BasicTextField(
+        value, { typed -> onValueChange(typed.replace('\n', ' ')) },
+        modifier.fillMaxWidth().semantics { contentDescription = label },
+        textStyle = FamType.Title.style.copy(color = palette.ink),
+        keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences), cursorBrush = SolidColor(palette.link),
+    ) { field ->
+        Box {
+            if (value.isEmpty()) FamText(placeholder, FamType.Title, colour = palette.inkMuted)
+            field()
+        }
+    }
+}
+
 /** One field: ask, add, look for. What it can do beside typing stands at its end. */
 @Composable
 fun FamField(

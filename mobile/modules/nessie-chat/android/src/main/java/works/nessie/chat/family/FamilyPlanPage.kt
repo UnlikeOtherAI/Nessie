@@ -1,6 +1,11 @@
 package works.nessie.chat
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
 import works.nessie.ui.*
 
 /** `/family/parents/plan` — plan and payment. */
@@ -30,9 +35,26 @@ internal fun FamilyPlanPage(session: PageSession) {
     }
 }
 
+/** What belongs together under one heading, as one row of its section: a figure, its notes, its buttons. */
+@Composable
+internal fun FamilyPlanFacts(content: @Composable () -> Unit) {
+    NessiePageMargin {
+        Column(
+            Modifier.fillMaxWidth().padding(bottom = NessieSpace.s12),
+            verticalArrangement = Arrangement.spacedBy(NessieSpace.s8),
+        ) { content() }
+    }
+}
+
+/** One muted line. The billing service leaves out what it has nothing to say about. */
+@Composable
+internal fun FamilyPlanLine(text: String) {
+    if (text.isNotBlank()) NessieText(text, role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted)
+}
+
 @Composable
 internal fun FamilyPlanNote(text: String) {
-    NessiePageMargin { NessieText(text, role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted) }
+    if (text.isNotBlank()) NessiePageMargin { FamilyPlanLine(text) }
 }
 
 /** A parent who does not look after payments asks the one who does. The service picks who is told. */
@@ -54,7 +76,7 @@ private fun FamilyPlanFundingRequest(session: PageSession) {
                 delivered = session.post(session.familyBillingPath("/credits/funding-request"), org.json.JSONObject())
                     .optBoolean("delivered")
             }
-        }, enabled = actions.busy == null)
+        }, variant = NessieButtonVariant.Primary, enabled = actions.busy == null)
     }
     actions.error?.let { FamilyRefusalLine(it) }
     if (delivered == false) FamilyRefusalLine(session.famBilling("credits.fundingRequestNotDelivered"))

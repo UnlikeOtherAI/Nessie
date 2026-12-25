@@ -250,27 +250,6 @@ on('POST /api/v1/messaging/devices', (ctx) => {
   return made(row)
 })
 
-// The plan, for the parent who looks after payments.
-const money = (pence) => ({ amount_minor: pence, currency: 'GBP', display: `£${(pence / 100).toFixed(2)}` })
-on('GET /api/v1/billing-platform/billing/capability', (ctx) => ({ canManageBilling: ctx.asker.role === 'owner' }))
-on('GET /api/v1/billing-platform/billing/overview', (ctx) => {
-  if (ctx.asker.role !== 'owner') throw new Refusal(403, 'FORBIDDEN')
-  return {
-    sections: {
-      accrued_bill: {
-        status: 'ok', message: null,
-        data: {
-          totals: [{ currency: 'GBP', total_due: money(900) }],
-          lines: [
-            { id: 'seats', label: 'Family plan, 4 people', amount: money(0) },
-            { id: 'helpers', label: 'Helpers', amount: money(900) },
-          ],
-        },
-      },
-      credits: { status: 'ok', message: null, data: { spendable_balance: money(1250) } },
-    },
-  }
-})
 on('GET /api/v1/tasks/assignees', ({ home }) => Object.values(home.people).map((row) => ({
   id: row.id, displayName: row.displayName, colour: home.settings[row.id]?.['person.colour'] ?? null,
 })))

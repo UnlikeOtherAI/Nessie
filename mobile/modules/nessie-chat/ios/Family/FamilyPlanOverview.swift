@@ -11,9 +11,10 @@ struct FamilyPlanOverview: View {
   var body: some View {
     NessieLoadState(store.overview, skeleton: .detail, retry: reload, content: { data in
       let sections = data["sections"]
-      Text(familyBillingText("overview." + data["financial_scope"]["mode"].text) + " · "
-        + familyBillingText("overview.organisation"))
-        .nessieText(.footnote, .inkMuted).nessiePageMargin()
+      // A family is one team, so only a trial billing account is worth a line.
+      if data["financial_scope"]["mode"].text == "sandbox" {
+        Text(familyBillingText("overview.sandbox")).nessieText(.footnote, .inkMuted).nessiePageMargin()
+      }
       attention(sections["attention"])
       confirmed(sections["accrued_bill"], title: familyBillingText("overview.billToday")) { bill($0, sections) }
       confirmed(sections["credits"], title: familyBillingText("credits.balance")) { credits($0, sections) }
@@ -70,13 +71,12 @@ struct FamilyPlanOverview: View {
       content(section["data"])
     } else {
       NessieSection(title) {
-        VStack(alignment: .leading, spacing: NessieSpace.s8) {
-          Text(section["message"].text).nessieText(.footnote, .inkMuted)
+        FamilyPlanFacts {
+          FamilyPlanLine(section["message"].text)
           if section["state"].text == "unavailable" {
             NessieButton(familyBillingText("cycles.retry"), action: reload)
           }
         }
-        .nessiePageMargin()
       }
     }
   }
@@ -95,18 +95,16 @@ struct FamilyPlanOverview: View {
 
   private func bill(_ bill: ChatValue, _ sections: ChatValue) -> some View {
     NessieSection(familyBillingText("overview.billToday")) {
-      VStack(alignment: .leading, spacing: NessieSpace.s4) {
+      FamilyPlanFacts {
         if bill["totals"].items.isEmpty {
           Text(familyBillingText("statement.totalUnavailable")).nessieText(.body)
         }
         ForEach(Array(bill["totals"].items.enumerated()), id: \.offset) { _, total in
           Text(total["total_due"]["display"].text).nessieText(.title)
         }
-        Text(familyBillingText("overview.asOf", ["time": familyBillingTime(bill["as_of"].text)]))
-          .nessieText(.footnote, .inkMuted)
-        Text(sections["accrued_bill"]["message"].text).nessieText(.footnote, .inkMuted)
+        FamilyPlanLine(familyBillingText("overview.asOf", ["time": familyBillingTime(bill["as_of"].text)]))
+        FamilyPlanLine(sections["accrued_bill"]["message"].text)
       }
-      .nessiePageMargin()
       ForEach(bill["lines"].items, id: \.id) { line in
         NessieListRow(line["label"].text, meta: line["amount"]["display"].text, titleLines: 3)
       }
@@ -115,20 +113,18 @@ struct FamilyPlanOverview: View {
 
   private func credits(_ credits: ChatValue, _ sections: ChatValue) -> some View {
     NessieSection(familyBillingText("credits.balance")) {
-      VStack(alignment: .leading, spacing: NessieSpace.s4) {
+      FamilyPlanFacts {
         Text(credits["spendable_balance"]["display"].text).nessieText(.title)
-        Text(familyBillingText("overview.asOf", ["time": familyBillingTime(credits["as_of"].text)]))
-          .nessieText(.footnote, .inkMuted)
-        Text(sections["credits"]["message"].text).nessieText(.footnote, .inkMuted)
+        FamilyPlanLine(familyBillingText("overview.asOf", ["time": familyBillingTime(credits["as_of"].text)]))
+        FamilyPlanLine(sections["credits"]["message"].text)
         if credits["reserved_credits"]["credits"].text != "0" {
-          Text(familyBillingText("overview.reserved", ["amount": credits["reserved_credits"]["display"].text]))
-            .nessieText(.footnote, .inkMuted)
+          FamilyPlanLine(
+            familyBillingText("overview.reserved", ["amount": credits["reserved_credits"]["display"].text]))
         }
         if credits["billing_status"]["settlement_state"].text != "current" {
-          Text(credits["billing_status"]["message"].text).nessieText(.footnote, .inkMuted)
+          FamilyPlanLine(credits["billing_status"]["message"].text)
         }
       }
-      .nessiePageMargin()
     }
   }
 }

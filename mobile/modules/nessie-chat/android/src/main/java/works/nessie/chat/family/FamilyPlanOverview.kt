@@ -11,10 +11,8 @@ import works.nessie.ui.*
 @Composable
 internal fun FamilyPlanOverview(session: PageSession, data: JSONObject, addons: JSONObject?, reload: () -> Unit) {
     val sections = data.obj("sections")
-    FamilyPlanNote(
-        session.famBilling("overview." + data.obj("financial_scope").text("mode")) + " · " +
-            session.famBilling("overview.organisation"),
-    )
+    // A family is one team, so only a trial billing account is worth a line.
+    if (data.obj("financial_scope").text("mode") == "sandbox") FamilyPlanNote(session.famBilling("overview.sandbox"))
     val attention = sections.obj("attention")
     if (attention.text("state") == "confirmed") {
         val lines = attention.rows("data").map { session.famBilling("credits.attention." + it.text("kind")) }
@@ -76,8 +74,8 @@ private fun FamilyPlanSection(
 ) {
     if (section.text("state") == "confirmed") return content()
     NessieSection(title = session.famBilling(title)) {
-        NessiePageMargin {
-            NessieText(section.text("message"), role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted)
+        FamilyPlanFacts {
+            FamilyPlanLine(section.text("message"))
             if (section.text("state") == "unavailable") {
                 NessieButton(session.famBilling("cycles.retry"), reload, variant = NessieButtonVariant.Secondary)
             }
@@ -89,15 +87,13 @@ private fun FamilyPlanSection(
 private fun FamilyPlanBill(session: PageSession, section: JSONObject) {
     val bill = section.obj("data")
     NessieSection(title = session.famBilling("overview.billToday")) {
-        val totals = bill.rows("totals")
-        if (totals.isEmpty()) NessieListRow(session.famBilling("statement.totalUnavailable"))
-        totals.forEach { total ->
-            NessiePageMargin { NessieText(total.obj("total_due").text("display"), role = NessieTextRole.Title) }
+        FamilyPlanFacts {
+            val totals = bill.rows("totals")
+            if (totals.isEmpty()) NessieText(session.famBilling("statement.totalUnavailable"))
+            totals.forEach { NessieText(it.obj("total_due").text("display"), role = NessieTextRole.Title) }
+            FamilyPlanLine(session.famBilling("overview.asOf", "time" to session.familyBillingTime(bill.text("as_of"))))
+            FamilyPlanLine(section.text("message"))
         }
-        FamilyPlanNote(
-            session.famBilling("overview.asOf", "time" to session.familyBillingTime(bill.text("as_of"))),
-        )
-        FamilyPlanNote(section.text("message"))
         bill.rows("lines").forEach { line ->
             key(line.id) { NessieListRow(line.text("label"), meta = line.obj("amount").text("display")) }
         }
@@ -107,19 +103,19 @@ private fun FamilyPlanBill(session: PageSession, section: JSONObject) {
 @Composable
 private fun FamilyPlanCredits(session: PageSession, section: JSONObject) {
     val credits = section.obj("data")
+    val reserved = credits.obj("reserved_credits")
+    val status = credits.obj("billing_status")
     NessieSection(title = session.famBilling("credits.balance")) {
-        NessiePageMargin {
+        FamilyPlanFacts {
             NessieText(credits.obj("spendable_balance").text("display"), role = NessieTextRole.Title)
+            FamilyPlanLine(
+                session.famBilling("overview.asOf", "time" to session.familyBillingTime(credits.text("as_of"))),
+            )
+            FamilyPlanLine(section.text("message"))
+            if (reserved.text("credits") != "0") {
+                FamilyPlanLine(session.famBilling("overview.reserved", "amount" to reserved.text("display")))
+            }
+            if (status.text("settlement_state") != "current") FamilyPlanLine(status.text("message"))
         }
-        FamilyPlanNote(
-            session.famBilling("overview.asOf", "time" to session.familyBillingTime(credits.text("as_of"))),
-        )
-        FamilyPlanNote(section.text("message"))
-        val reserved = credits.obj("reserved_credits")
-        if (reserved.text("credits") != "0") {
-            FamilyPlanNote(session.famBilling("overview.reserved", "amount" to reserved.text("display")))
-        }
-        val status = credits.obj("billing_status")
-        if (status.text("settlement_state") != "current") FamilyPlanNote(status.text("message"))
     }
 }

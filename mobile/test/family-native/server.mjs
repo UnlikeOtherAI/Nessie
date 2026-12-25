@@ -16,6 +16,7 @@ import { createServer } from 'node:http'
 import { ALEX, blank, carters } from './households.mjs'
 import { account } from './routes-people.mjs'
 import './routes-chat.mjs'
+import './routes-plan.mjs'
 import './routes-things.mjs'
 import { Answer, Refusal, found, route } from './routing.mjs'
 

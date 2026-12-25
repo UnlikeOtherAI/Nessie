@@ -38,6 +38,29 @@ struct FamilyPlanPage: View {
   private func reload() { Task { await store.load() } }
 }
 
+/// What belongs together under one heading, as one row of its section: a figure, its notes, its buttons.
+struct FamilyPlanFacts<Content: View>: View {
+  @ViewBuilder var content: Content
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: NessieSpace.s8) { content }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .padding(.bottom, NessieSpace.s12)
+      .nessiePageMargin()
+  }
+}
+
+/// One muted line. The billing service leaves out what it has nothing to say about.
+struct FamilyPlanLine: View {
+  private let text: String
+
+  init(_ text: String) { self.text = text }
+
+  var body: some View {
+    if !text.isEmpty { Text(text).nessieText(.footnote, .inkMuted) }
+  }
+}
+
 /// A parent who does not look after payments asks the one who does. The service picks who is told.
 private struct FamilyFundingRequest: View {
   let api: ChatAPI

@@ -1,5 +1,6 @@
 package works.nessie.chat
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.*
 import org.json.JSONObject
 import works.nessie.ui.*
@@ -12,8 +13,8 @@ internal fun FamilyPlanAddons(session: PageSession, data: JSONObject?, reload: (
     var preview by remember { mutableStateOf<JSONObject?>(null) }
     if (data == null) {
         NessieSection(title = session.famBilling("addons.title")) {
-            FamilyRefusalLine(session.famBilling("addons.unavailable"))
-            NessiePageMargin {
+            FamilyPlanFacts {
+                FamilyRefusal(session.famBilling("addons.unavailable"))
                 NessieButton(session.famBilling("addons.retry"), reload, variant = NessieButtonVariant.Secondary)
             }
         }
@@ -48,31 +49,42 @@ internal fun FamilyPlanAddons(session: PageSession, data: JSONObject?, reload: (
         if (data.text("description").isNotEmpty()) FamilyPlanNote(data.text("description"))
         offers.forEach { offer ->
             key(offer.id) {
-                NessieListRow(
-                    offer.text("name"), subtitle = offer.text("description"),
-                    meta = offer.obj("monthly_price").text("display"),
-                )
-                val entitlement = offer.obj("entitlement")
-                FamilyPlanNote(entitlement.text("display_status") + " · " + entitlement.text("description"))
-                offer.strings("benefits").forEach { FamilyPlanNote("• $it") }
-                val subscribed = offer.optJSONObject("subscription") != null
-                offer.rows("actions").filter {
-                    manages && (it.id != "subscribe" || !subscribed || it.optBoolean("enabled"))
-                }.forEach { action ->
-                    NessiePageMargin {
-                        NessieButton(
-                            action.text("label"), { run(offer, action) },
-                            variant = if (action.id == "subscribe") NessieButtonVariant.Primary
-                            else NessieButtonVariant.Secondary,
-                            enabled = action.optBoolean("enabled") && actions.busy == null,
-                        )
-                    }
-                }
+                FamilyPlanOffer(offer, manages, enabled = actions.busy == null) { run(offer, it) }
             }
         }
         actions.error?.let { FamilyRefusalLine(it) }
     }
     preview?.let { FamilyAddonCancellation(session, it, { preview = null }, reload) }
+}
+
+/** One add-on as one row: what it is and costs, where it stands, and what can be done about it. */
+@Composable
+private fun FamilyPlanOffer(
+    offer: JSONObject, manages: Boolean, enabled: Boolean, run: (JSONObject) -> Unit,
+) {
+    val entitlement = offer.obj("entitlement")
+    val subscribed = offer.optJSONObject("subscription") != null
+    val offered = offer.rows("actions").filter {
+        manages && (it.id != "subscribe" || !subscribed || it.optBoolean("enabled"))
+    }
+    Column {
+        NessieListRow(
+            offer.text("name"), subtitle = offer.text("description"),
+            meta = offer.obj("monthly_price").text("display"),
+        )
+        FamilyPlanFacts {
+            FamilyPlanLine(familyDetails(entitlement.text("display_status"), entitlement.text("description")).orEmpty())
+            offer.strings("benefits").forEach { FamilyPlanLine("• $it") }
+            offered.forEach { action ->
+                NessieButton(
+                    action.text("label"), { run(action) },
+                    variant = if (action.id == "subscribe") NessieButtonVariant.Primary
+                    else NessieButtonVariant.Secondary,
+                    enabled = enabled && action.optBoolean("enabled"),
+                )
+            }
+        }
+    }
 }
 
 @Composable

@@ -8,6 +8,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import works.nessie.family.ui.*
 import works.nessie.ui.*
 
 /** Everything read about one note. [shelf] is null while only the kept copy is shown. */
@@ -35,6 +36,7 @@ internal fun FamilyNotesView(session: PageSession, noteId: String) {
     var files by remember { mutableStateOf(false) }
     var moving by remember { mutableStateOf(false) }
     var removing by remember { mutableStateOf(false) }
+    val pen = remember(editor) { DocsWriting() }
 
     fun readHeld(): DocsDraft? = try {
         drafts.read()
@@ -129,6 +131,20 @@ internal fun FamilyNotesView(session: PageSession, noteId: String) {
     }
     val shown = note
     val shelf = shown?.shelf
+    // What can be done with the note as a whole, behind the bar's More.
+    val pageMenu = editor?.let { docsEditorActions(it, pen) }.orEmpty()
+    val noteMenu = buildList {
+        if (shown == null || shelf == null || actions.busy != null) return@buildList
+        add(NessieMenuItem(session.fam("notes.note.files"), NessieIconName.Paperclip) { files = true })
+        if (!shown.writable) return@buildList
+        if (shown.spaces?.space(shelf.other) != null) {
+            val icon = if (shelf.other == FamilyNotesShelf.Family) NessieIconName.Users else NessieIconName.Lock
+            add(NessieMenuItem(session.fam("notes.move.to.${shelf.other.key}"), icon) { moving = true })
+        }
+        add(NessieMenuItem(session.fam("notes.note.remove"), NessieIconName.Trash, destructive = true) {
+            removing = true
+        })
+    }
 
     NessieScreen(
         onRefresh = if (writing != null) null else {
@@ -138,6 +154,7 @@ internal fun FamilyNotesView(session: PageSession, noteId: String) {
             NessieTopBar(
                 shelf?.let { session.famShelf(it, "one") } ?: session.fam("notes.title"),
                 leading = NessieBarLeading.Back { session.emit("back") },
+                overflow = listOf(pageMenu, noteMenu).filter { it.isNotEmpty() },
                 primary = writing?.let { current ->
                     NessieBarAction(NessieIconName.Check, session.docs("action.done")) {
                         scope.launch { if (current.save(seal = true)) done() }
@@ -158,32 +175,21 @@ internal fun FamilyNotesView(session: PageSession, noteId: String) {
             return@NessieScreen
         }
         if (shelf != null) {
-            NessiePageMargin { NessieNotice(session.famShelf(shelf, "whoOne"), tone = NessieTone.Info) }
-            (problem ?: actions.error)?.let { FamilyRefusalLine(it) }
             NessiePageMargin {
-                NessieButtonRow {
-                    NessieButton(
-                        session.fam("notes.note.files"), { files = true }, icon = NessieIconName.Paperclip,
-                        size = NessieButtonSize.Compact,
-                    )
-                    if (shown.writable) {
-                        if (shown.spaces?.space(shelf.other) != null) {
-                            NessieButton(
-                                session.fam("notes.move.to.${shelf.other.key}"), { moving = true },
-                                size = NessieButtonSize.Compact, enabled = actions.busy == null,
-                            )
-                        }
-                        NessieButton(
-                            session.fam("notes.note.remove"), { removing = true },
-                            size = NessieButtonSize.Compact, destructive = true, enabled = actions.busy == null,
-                        )
-                    }
-                }
+                FamText(session.famShelf(shelf, "whoOne"), FamType.Note, colour = LocalFamPalette.current.inkMuted)
             }
+            (problem ?: actions.error)?.let { FamilyRefusalLine(it) }
         }
         DocsPresenceSection(session, presence.peers)
         if (writing != null) {
-            key(writing) { DocsEditorContent(writing, done) }
+            key(writing) {
+                DocsEditorContent(writing, done, pen) {
+                    FamTitleField(
+                        writing.title, writing::rename, session.docs("field.titlePlaceholder"),
+                        label = session.docs("field.title"),
+                    )
+                }
+            }
         } else {
             held?.let { draft ->
                 DocsDraftOffer(

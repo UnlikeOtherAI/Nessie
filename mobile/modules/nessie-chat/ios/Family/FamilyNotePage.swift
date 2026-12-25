@@ -271,9 +271,15 @@ private struct FamilyNotesWriter: View {
   let done: () -> Void
 
   var body: some View {
-    DocsEditorView(session: session, more: actions, done: done)
+    DocsEditorView(session: session, more: actions, title: AnyView(title), done: done)
       .onChange(of: session.blocks) { _, blocks in
         session.summarise(FamilyNotes.line(DocsHTMLWriter.document(blocks)))
       }
+  }
+
+  private var title: some View {
+    FamTitleField(
+      docsText("field.titlePlaceholder"), text: Binding(get: { session.title }, set: { session.rename($0) }),
+      label: docsText("field.title"))
   }
 }

@@ -120,6 +120,30 @@ public struct FamTickRow<Trailing: View>: View {
   }
 }
 
+/// The title of a page that is being written, as large as it reads. It wraps, and never takes a line break.
+public struct FamTitleField: View {
+  @Environment(\.famPalette) private var palette
+  @Binding private var text: String
+  private let placeholder: String
+  private let label: String
+
+  public init(_ placeholder: String, text: Binding<String>, label: String? = nil) {
+    self.placeholder = placeholder
+    self._text = text
+    self.label = label ?? placeholder
+  }
+
+  public var body: some View {
+    TextField(
+      label, text: Binding(get: { text }, set: { text = $0.replacingOccurrences(of: "\n", with: " ") }),
+      prompt: Text(placeholder).foregroundColor(palette.inkMuted), axis: .vertical
+    )
+    .famText(.title, \.ink)
+    .tint(palette.link)
+    .accessibilityLabel(label)
+  }
+}
+
 /// One field: ask, add, look for. What it can do beside typing stands at its end.
 public struct FamField<Actions: View>: View {
   @Environment(\.famPalette) private var palette

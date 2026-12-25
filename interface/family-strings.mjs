@@ -51,7 +51,7 @@ const SHARED = {
   ].map(key => [key, 'files.' + key])),
 }
 const BILLING = [
-  'overview.billToday', 'overview.organisation', 'overview.live', 'overview.sandbox', 'overview.asOf',
+  'overview.billToday', 'overview.sandbox', 'overview.asOf',
   'overview.reserved', 'overview.unavailable', 'credits.balance', 'credits.buyCredits', 'credits.autoTopUp',
   'credits.about', 'credits.askForCredits', 'credits.fundingRequestSending', 'credits.fundingRequestDelivered',
   'credits.fundingRequestNotDelivered', 'credits.fundingRequestFailed', 'credits.reviewUpdatedOptions',

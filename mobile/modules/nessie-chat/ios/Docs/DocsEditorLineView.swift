@@ -11,6 +11,7 @@ struct DocsKindChoice: Equatable {
 struct DocsEditorLineView: View {
   @ObservedObject var session: DocsEditorSession
   let line: DocsEditorLine
+  let isQuiet: Bool
   @Binding var selected: [Int]?
   @Binding var kinds: DocsKindChoice?
   @Binding var selection: NSRange
@@ -26,7 +27,8 @@ struct DocsEditorLineView: View {
         content
       }
       .frame(maxWidth: .infinity, alignment: .leading)
-      NessieMoreButton(sections: sections)
+      // A picture or a table cannot be chosen by writing in it, so its menu always stands there.
+      if !isQuiet || selected == line.path || !line.isText { NessieMoreButton(sections: sections) }
     }
     .padding(.leading, CGFloat(max(line.depth - 1, 0)) * NessieSpace.s16)
   }

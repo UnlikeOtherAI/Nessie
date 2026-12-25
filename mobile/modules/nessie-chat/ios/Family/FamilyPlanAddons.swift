@@ -16,11 +16,10 @@ struct FamilyPlanAddons: View {
     Group {
       if case .failed(let message) = store.addons {
         NessieSection(familyBillingText("addons.title")) {
-          VStack(alignment: .leading, spacing: NessieSpace.s8) {
+          FamilyPlanFacts {
             Text(message).nessieText(.footnote, .danger)
             NessieButton(familyBillingText("addons.retry")) { Task { await store.load() } }
           }
-          .nessiePageMargin()
         }
       } else if case .loaded(let data) = store.addons {
         list(data)
@@ -51,15 +50,15 @@ struct FamilyPlanAddons: View {
   }
 
   private func row(_ offer: ChatValue, manages: Bool) -> some View {
-    VStack(alignment: .leading, spacing: NessieSpace.s8) {
+    VStack(alignment: .leading, spacing: NessieSpace.s0) {
       NessieListRow(
         offer["name"].text, subtitle: offer["description"].text,
         meta: offer["monthly_price"]["display"].text, titleLines: 3, subtitleLines: 6)
-      VStack(alignment: .leading, spacing: NessieSpace.s4) {
-        Text(offer["entitlement"]["display_status"].text + " · " + offer["entitlement"]["description"].text)
-          .nessieText(.footnote, .inkMuted)
+      FamilyPlanFacts {
+        FamilyPlanLine(familyDetails(
+          offer["entitlement"]["display_status"].text, offer["entitlement"]["description"].text) ?? "")
         ForEach(Array(offer["benefits"].items.enumerated()), id: \.offset) { _, benefit in
-          Text("• " + benefit.text).nessieText(.footnote, .inkMuted)
+          FamilyPlanLine("• " + benefit.text)
         }
         if manages {
           ForEach(offer["actions"].items.filter { $0.id == "cancel" }, id: \.id) { action in
@@ -68,7 +67,6 @@ struct FamilyPlanAddons: View {
           }
         }
       }
-      .nessiePageMargin()
     }
   }
 

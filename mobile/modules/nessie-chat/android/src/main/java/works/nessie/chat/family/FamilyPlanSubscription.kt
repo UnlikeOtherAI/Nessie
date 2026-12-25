@@ -1,5 +1,6 @@
 package works.nessie.chat
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.*
 import androidx.compose.ui.text.input.KeyboardType
@@ -44,41 +45,39 @@ internal fun FamilyPlanSubscription(session: PageSession, plan: JSONObject, relo
 
     NessieSection(title = session.famBilling("statement.yourPlan")) {
         val terms = if (monthly.text("amount_role") == "per_seat_unit") "planTermsPerSeat" else "planTerms"
-        NessieListRow(
-            plan.obj("plan").text("display_name"),
-            subtitle = familyDetails(
-                session.famBilling("statement.$terms", "monthly" to monthly.text("display")),
-                plan.optJSONObject("subscription")?.text("display_status")
-                    ?: session.famBilling("statement.notSubscribed"),
-            ),
-        )
-        if (fixedSeats && offered.any { it.id == "upgrade" }) {
-            FamilyPlanNote(session.famBilling("statement.fixedSeatsLabel"))
-            NessiePageMargin {
-                NessieTextField(
-                    seats, { seats = it.filter(Char::isDigit); seatsWrong = false },
-                    placeholder = session.famBilling("statement.fixedSeatsLabel"), hasError = seatsWrong,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                )
-            }
-            if (seatsWrong) FamilyRefusalLine(session.famBilling("statement.fixedSeatsError"))
-        }
-        offered.forEach { action ->
-            key(action.id) {
-                NessiePageMargin {
-                    NessieButton(
-                        action.text("label"), { run(action) },
-                        variant = if (action.id == "upgrade") NessieButtonVariant.Primary
-                        else NessieButtonVariant.Secondary,
-                        enabled = action.optBoolean("enabled") && actions.busy == null,
+        Column {
+            NessieListRow(
+                plan.obj("plan").text("display_name"),
+                subtitle = familyDetails(
+                    session.famBilling("statement.$terms", "monthly" to monthly.text("display")),
+                    plan.optJSONObject("subscription")?.text("display_status")
+                        ?: session.famBilling("statement.notSubscribed"),
+                ),
+            )
+            FamilyPlanFacts {
+                if (fixedSeats && offered.any { it.id == "upgrade" }) {
+                    FamilyPlanLine(session.famBilling("statement.fixedSeatsLabel"))
+                    NessieTextField(
+                        seats, { seats = it.filter(Char::isDigit); seatsWrong = false },
+                        placeholder = session.famBilling("statement.fixedSeatsLabel"), hasError = seatsWrong,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     )
+                    if (seatsWrong) FamilyRefusal(session.famBilling("statement.fixedSeatsError"))
                 }
-                if (!action.optBoolean("enabled") && action.text("disabled_reason").isNotEmpty()) {
-                    FamilyPlanNote(action.text("disabled_reason"))
+                offered.forEach { action ->
+                    key(action.id) {
+                        NessieButton(
+                            action.text("label"), { run(action) },
+                            variant = if (action.id == "upgrade") NessieButtonVariant.Primary
+                            else NessieButtonVariant.Secondary,
+                            enabled = action.optBoolean("enabled") && actions.busy == null,
+                        )
+                        if (!action.optBoolean("enabled")) FamilyPlanLine(action.text("disabled_reason"))
+                    }
                 }
+                actions.error?.let { FamilyRefusal(it) }
             }
         }
-        actions.error?.let { FamilyRefusalLine(it) }
     }
     preview?.let { FamilyPlanCancellation(session, it, { preview = null }, reload) }
 }

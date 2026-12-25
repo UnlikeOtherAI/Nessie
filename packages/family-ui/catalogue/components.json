@@ -29,6 +29,7 @@
     {"web": null, "swift": "FamCard", "kotlin": "FamCard", "group": "rows", "status": "proposed", "use": "Something with several things to do about it: a helper.", "note": "The web draws this with a class of the same stylesheet."},
     {"web": null, "swift": "FamSwitchRow", "kotlin": "FamSwitchRow", "group": "rows", "status": "proposed", "use": "Something allowed or not, saved when it is pressed.", "note": "The web uses the app’s own ToggleSwitch."},
     {"web": "FamField", "swift": "FamField", "kotlin": "FamField", "group": "rows", "status": "proposed", "use": "The one field of a screen: ask, add, look for."},
+    {"web": null, "swift": "FamTitleField", "kotlin": "FamTitleField", "group": "rows", "status": "proposed", "use": "The title of a page that is being written, as large as it reads.", "note": "The web’s document editor draws its own title."},
     {"web": "FamTick", "swift": "FamTick", "kotlin": "FamTick", "group": "things", "status": "proposed", "use": "The circle that says done or not."},
     {"web": "FamTickRow", "swift": "FamTickRow", "kotlin": "FamTickRow", "group": "things", "status": "proposed", "use": "One thing to do or to buy. The circle ticks it; the words open it."},
     {"web": "FamJobCard", "swift": "FamJobCard", "kotlin": "FamJobCard", "group": "things", "status": "proposed", "use": "A young child’s job: the whole card ticks it."},
