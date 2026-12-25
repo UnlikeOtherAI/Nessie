@@ -77,7 +77,7 @@ One-way verifier hashes, including `ownershipProofHash`, are intentionally outsi
 
 ## Security invariant
 
-The unqualified [T13 session-answer source](plans/2026-11-07-t3-coding-sessions/session-answers.md)
+The unqualified T13 session-answer source
 extends the canonical Infisical adapter with exact-object save reconciliation
 and purpose-bound sealed use. It exposes no raw-value endpoint. Production
 claim schema is authored in additive migration `20261108007000` but unrun.

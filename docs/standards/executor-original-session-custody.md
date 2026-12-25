@@ -26,7 +26,7 @@ Legacy admission gaps remain unresolved work, never permission to claim a
 silently filtered catalog complete. Importer and parity harness work remain
 outside this custody implementation.
 
-The independent [T03C source review](../reviews/2026-11-08-t03c-original-custody-source-review.md)
+The independent T03C source review
 found that computer-generation checks still allowed the MCP bridge to read
 unknown external or same-key managed history. Raw results were persisted before
 the start-only admission hook. The cutover remains blocked on that boundary.
@@ -185,7 +185,7 @@ The new correction has no evidence backfill.
 The private PostgreSQL gate and worker gate passed on Maxis, including
 prepared-target restoration and reference contention. API/upgrade, final-source
 checks and installed host qualification remain pending. Exact counts,
-revisions and limitations are recorded in [T03C qualification](../reviews/2026-11-08-t03c-custody-recovery-qualification.md).
+revisions and limitations are recorded in T03C qualification.
 The historical T03B pure probe keeps its original revision and is not repair
 acceptance. See [focused gates](../testing/executor-focused-gates.md).
 

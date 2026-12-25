@@ -25,7 +25,7 @@ this endpoint.
 
 A local-apps launch opens a conversation lease that lets the launching person's
 own follow-ups in that conversation keep the pair
-([conversation-lease plan](../plans/2026-09-22-executor-local-apps/conversation-lease.md)).
+([conversation-leases.md](conversation-leases.md)).
 Three routes read and end one; none of them can tell anyone but the holder, or
 the machine's administrators, that a lease exists.
 

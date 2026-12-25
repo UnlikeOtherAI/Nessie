@@ -48,7 +48,7 @@ The snapshot, delta and webhook contracts below are likewise required upstream
 work, not capabilities Nessie may assume.
 
 These are implementation dependencies, not external blockers: the UOA repository
-is available for the work. The [staged handoff](2026-09-10-uoa-authority-next-slices.md)
+is available for the work. The staged handoff
 selects the credential, commit-order and migration boundaries for the next slices.
 Complete those contracts before removing their dependent render mirrors and
 authorization copies. Nessie must fail closed where a live contract is required; it must
@@ -311,7 +311,7 @@ commit order; aborted transactions publish neither a revision nor an event.
 Snapshot reads take the corresponding shared lock and return a consistent
 high-water revision. Delta pages retain a stable upper bound. An unprotected
 serial, transaction-ID watermark or timestamp/overlap fallback is not this
-contract. The [next-slices handoff](2026-09-10-uoa-authority-next-slices.md)
+contract. The next-slices handoff
 specifies the implementation and concurrency acceptance.
 
 ## 4. Proposal

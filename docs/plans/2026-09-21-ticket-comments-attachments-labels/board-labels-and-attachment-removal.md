@@ -1,6 +1,6 @@
 # Board-scoped labels and attachment removal
 
-Part of [ticket comments, attachments and labels](overview.md). An addendum
+Part of ticket comments, attachments and labels. An addendum
 written after the feature was built (PR #603) and Ondrej answered §2. It
 changes two decisions and specifies the change against the code **as built**,
 not against the earlier chapters; where this chapter and an earlier chapter

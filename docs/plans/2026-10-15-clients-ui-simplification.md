@@ -496,7 +496,7 @@ gesture (Use photo, Use avatar, Use this folder → the pick itself saves).
 
 - [Inbox §5 Composer](2026-09-28-comms/inbox.md) — the toolbar, the ✨ menu,
   Send's label, Save as reply's new home.
-- [Clients identity assignment](2026-10-15-clients-identity-assignment.md) —
+- Clients identity assignment —
   one-step link, Unlink in the row menu, the "link" vocabulary.
 - [Contact identities surfaces §3, §5, §7](2026-09-28-comms/contact-identities/surfaces.md)
   — the Languages section and the link dialog.

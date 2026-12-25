@@ -134,7 +134,7 @@ the named reads it replaces.**
 
 | Work | Where |
 | --- | --- |
-| Measure first, on a branch: `related` for a ticket against `ticket_comment_list` + `ticket_attachment_list` + `kb_list(taskId)`; `open` against `ticket_read` and `kb_page_read`; from a cold catalog, with a nearly full 8,192-token window and a continuation | the evaluation protocol in [tool-routing evaluation](../2026-11-24-tool-routing-evaluation.md) |
+| Measure first, on a branch: `related` for a ticket against `ticket_comment_list` + `ticket_attachment_list` + `kb_list(taskId)`; `open` against `ticket_read` and `kb_page_read`; from a cold catalog, with a nearly full 8,192-token window and a continuation | the evaluation protocol in tool-routing evaluation |
 | If equal or better on a frontier and a 4–8B model: ship that generic read and delete the named ones from the catalog, family by family | `packages/runtime/src/builtin-*-tools.ts`, `worker/src/run/pa-tools/` |
 | If worse: do not ship it | — |
 | A version list for a page as an agent read, whatever the outcome above (the route exists) | `api/src/routes/knowledge-page-reads.ts`, a `kb_page_versions` read |

@@ -9,7 +9,7 @@ place where the build departs from the text below is marked **As built**.
 The user asked for a Clients home page that follows Respond.io's Dashboard
 one-to-one, with Respond.io's left-hand structure: a few main sections, each
 opening into its own submenu. This supersedes two statements in
-[Interface](interface.md) §1: Clients no longer opens on the Inbox, and the
+Interface §1: Clients no longer opens on the Inbox, and the
 dashboard no longer waits for Reports.
 
 ## 1. Decisions
@@ -35,7 +35,7 @@ dashboard no longer waits for Reports.
   Respond.io logo, illustration, icon artwork or wording beyond plain labels.
 - **Cards without Nessie data yet.** Lifecycle reads the team's CRM authority or
   shows a setup doorway. Merge suggestions arrive with the contact-identity work,
-  designed separately in [contact identities](contact-identities/overview.md); the Dashboard does not render
+  designed separately in contact identities; the Dashboard does not render
   that card until the capability exists. Upcoming Broadcasts is omitted until
   Broadcasts ships.
 - **Customer avatars are generated, deterministic and drawn by Nessie.** Team
@@ -155,7 +155,7 @@ Its count is fetched even when Contacts is closed.
 
 **As built (first-run review, 2026-10-10):** a row is drawn only where it
 opens onto something, so a first-time person meets no dead ends in the menu
-(skills/ui-design/SKILL.md §2; [review](../2026-10-10-clients-first-run-review.md)).
+(skills/ui-design/SKILL.md §2; review).
 **Mailboxes** is the menu's last section, drawn only for a reader who has a
 connected mailbox of their own (`GET /api/mail/accounts`); for everyone else it
 would open onto "nothing is connected". Like Contacts and Businesses it opens
@@ -484,7 +484,7 @@ stays the customer's name.
 ## 7. First visit: setup steps and help rail
 
 Added by the first-run review of 2026-10-10
-([review](../2026-10-10-clients-first-run-review.md)). The Dashboard is the
+(review). The Dashboard is the
 section's home. A team with no connected channels opens the setup guide
 directly. Links to other Clients pages open their own screens.
 
@@ -565,5 +565,5 @@ returns to the screen that opened it, Dashboard or Admin.
     and chips;
   - on a phone, Back from a conversation to the Dashboard with the tab and
     page kept.
-- **Docs.** Update [Interface](interface.md) §1–3 and record the slice in
-  [Implementation](implementation.md).
+- **Docs.** Update Interface §1–3 and record the slice in
+  Implementation.

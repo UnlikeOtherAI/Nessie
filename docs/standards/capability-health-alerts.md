@@ -1,9 +1,5 @@
 # A capability that can stop working owns the way a person finds out
 
-Authoritative standard, moved verbatim out of [`AGENTS.md`](../../AGENTS.md)
-so it is read when the work touches this area rather than loaded into every
-session. `AGENTS.md` carries the one-line invariant and points here; **this
-file is the rule**.
 
 - **A capability that can stop working owns the way a person finds out.** A
   recurring trigger whose captured UOA identity stopped verifying was flipped to
@@ -31,9 +27,6 @@ file is the rule**.
   `AGENTS.md` → "A schedule that stops says so".
 
 ## Detail
-
-Moved verbatim out of the former `AGENTS.md` → "A schedule that stops says so".
-
 
 The transition owns the alert — failure classification into a remedy-naming
 state, exactly-once alerting per transition, explicit recovery (never

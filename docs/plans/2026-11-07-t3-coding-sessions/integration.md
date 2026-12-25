@@ -1,6 +1,6 @@
 # T3 integration and qualification
 
-The current delivery is the [Codex MVP](codex-mvp-handover.md). Its real browser
+The current delivery is the Codex MVP. Its real browser
 inference and interactive session checks passed on source/debug candidates
 ([12 November qualification](../../testing/codex-mvp-qualification.md)). The
 protected T3 activation plan below remains deferred and does not gate ordinary
@@ -89,9 +89,9 @@ unqualified. The isolated PostgreSQL fixture is outside the worktree; Prisma
 generation now passes after correcting two split relation declarations without
 changing their fields, relations or migrations.
 
-T3 source contracts, admitted root mapping and render-free source/request/upgrade gates follow [the session foundation](../../../docs/plans/2026-11-07-t3-coding-sessions/foundation.md); generated engine exports, shared types, integrated focused gates and frozen producer preparation follow [the public package contract](../../../executor/docs/session-engine-package.md). Retained passive capture and its required unbound producers follow [T04](../../../executor/docs/retained-t3-capture.md). T3 directory, hashed credentials, DPoP and selected-team source-grant prerequisites follow [environment admission](../../../docs/plans/2026-11-07-t3-coding-sessions/environment-admission.md). Session MCP schemas, retained management tools, conditional receipts and explicit read/execute consent follow [coding-session tools](../../../docs/plans/2026-11-07-t3-coding-sessions/mcp-tools.md). T3 runtime composition, scoped broker slots, required native/provider bindings and combined qualification follow [the runtime handoff](../../../docs/plans/2026-11-07-t3-coding-sessions/runtime-composition.md).
+T3 source contracts, admitted root mapping and render-free source/request/upgrade gates follow the session foundation; generated engine exports, shared types, integrated focused gates and frozen producer preparation follow [the public package contract](../../../executor/docs/session-engine-package.md). Retained passive capture and its required unbound producers follow [T04](../../../executor/docs/retained-t3-capture.md). T3 directory, hashed credentials, DPoP and selected-team source-grant prerequisites follow environment admission. Session MCP schemas, retained management tools, conditional receipts and explicit read/execute consent follow [coding-session tools](../../../docs/plans/2026-11-07-t3-coding-sessions/mcp-tools.md). T3 runtime composition, scoped broker slots, required native/provider bindings and combined qualification follow the runtime handoff.
 
-Raw T3 HTTP/RPC registration, required canonical ingress/broker bindings and source-only wire qualification follow [the gateway contract](../../../docs/plans/2026-11-07-t3-coding-sessions/gateway.md). Signed resource admission and file byte routes follow [session files](../../../docs/plans/2026-11-07-t3-coding-sessions/files.md). T3 signed receipt intake, source-unavailable reports and pending catalog publication contracts follow [broker intake](../../../docs/plans/2026-11-07-t3-coding-sessions/broker-intake.md). Prospective retained T3 issuer enrollment, human-only approval and shared WebMCP/MCP boundaries follow [retained import authority](../../../docs/plans/2026-11-07-t3-coding-sessions/retained-import-authority.md).
+Raw T3 HTTP/RPC registration, required canonical ingress/broker bindings and source-only wire qualification follow the gateway contract. Signed resource admission and file byte routes follow session files. T3 signed receipt intake, source-unavailable reports and pending catalog publication contracts follow [broker intake](../../../docs/plans/2026-11-07-t3-coding-sessions/broker-intake.md). Prospective retained T3 issuer enrollment, human-only approval and shared WebMCP/MCP boundaries follow retained import authority.
 
 Computer Sessions retained-import review, human-only verification controls and scoped local checks follow [retained import review](../../../docs/testing/retained-import-review.md).
 
@@ -161,7 +161,7 @@ and receipt consumers are now integrated as source alongside inspection
 delivery, held execution resources and human enrollment. The SYSTEM process
 creator and original runtime binding still require completion and installed
 qualification. See the
-[native association prerequisite](../../reviews/2026-11-08-t03c-native-association-prerequisite.md).
+native association prerequisite.
 
 - Qualify the integrated tray snapshot handoff through the existing daemon,
   held source/database callback, capture, ordered publication and read graph.
