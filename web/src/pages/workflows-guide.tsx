@@ -27,7 +27,7 @@ const sections: readonly GuideSectionSpec<Key>[] = [
   { id: 'draw-a-workflow', key: 'draw' },
   { id: 'step-kinds', key: 'kinds' },
   { id: 'classify-a-step', key: 'classify', level: 3 },
-  { id: 'test-and-save', key: 'test' },
+  { id: 'test-a-workflow', key: 'test' },
   { id: 'install-and-run', key: 'install' },
   { id: 'triggers-on-a-workflow', key: 'triggers' },
   { id: 'fix-a-failed-run', key: 'failed' },
