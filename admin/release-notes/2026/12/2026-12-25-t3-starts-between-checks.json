@@ -7,14 +7,6 @@
     "Nessie Computer no longer refuses a T3 start from chat because its checksum did not match.",
     "A T3 start from a project channel asks the computer for its current load. It used to be refused because nobody had the Machines page open.",
     "When you write to an agent, it can read your machines and T3 setup again.",
-    "The project setup check no longer tells an agent that it may not start work. Each start is checked on its own.",
-    "An agent working from a board ticket is told when its T3 session stops for an approval, and restarts the session or asks the person who can approve. Nessie used to miss these requests.",
-    "T3 sessions started for a ticket run without asking before each command, up to the access you gave Nessie in T3 Code.",
-    "An agent that has read a T3 session's log for a ticket can then correct or replace that session, when the work runs in a public channel of the ticket's project. Nessie used to refuse with \"The current sources cannot be shared with the ticket writer\".",
-    "A ticket has one T3 session from the first line of code to the merge. The agent has that session launch its own reviewer, instead of opening a second session.",
-    "A stopped ticket session can be started again on the same computer. It continues in the same worktree and takes over the pull request. T3 used to refuse because the branch already existed.",
-    "Changing the instructions of a board trigger no longer stops the T3 sessions it started.",
-    "An agent can still read and message a ticket session that switched to another branch, and tell it to go back. Nessie used to answer \"T3 workspace changed\" and lose the session. A new session is now told which branch it has to use.",
-    "An agent that asks for the published version of a page that was never published is told to read the draft."
+    "The project setup check no longer tells an agent that it may not start work. Each start is checked on its own."
   ]
 }

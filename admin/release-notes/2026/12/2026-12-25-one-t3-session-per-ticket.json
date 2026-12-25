@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "One T3 session per ticket, from the first line of code to the merge",
+  "changes": [
+    "A T3 session started for a ticket is named after the project and the work, for example \"Website: Fix the sign-in form\", without \"Nessie:\", a ticket key or an id. Sessions an agent starts straight on a computer still begin with \"Nessie:\".",
+    "A ticket has one T3 session. The agent has that session launch its own reviewer, fix what it finds and merge, instead of opening a second session.",
+    "The agent is told when its T3 session stops for an approval, and restarts the session or asks the person who can approve. Nessie used to miss these requests.",
+    "T3 sessions started for a ticket run without asking before each command, up to the access you gave Nessie in T3 Code.",
+    "An agent that has read a session's log can then correct or replace that session, when the work runs in a public channel of the ticket's project. Nessie used to refuse with \"The current sources cannot be shared with the ticket writer\".",
+    "A stopped ticket session can be started again on the same computer. It continues in the same worktree and takes over the pull request. T3 used to refuse because the branch already existed.",
+    "Changing the instructions of a board trigger no longer stops the T3 sessions it started.",
+    "An agent can still read and message a session that switched to another branch, and tell it to go back. Nessie used to answer \"T3 workspace changed\" and lose the session. A new session is told which branch it has to use.",
+    "An agent that asks for the published version of a page that was never published is told to read the draft."
+  ]
+}
