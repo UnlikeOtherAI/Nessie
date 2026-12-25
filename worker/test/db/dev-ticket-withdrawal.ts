@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import type { DevThreadLink, PrismaClient } from '@prisma/client'
 import { ticketWriterFence } from '@nessie/executor-manage'
-import { launchGrant } from '../../src/run/dev-ticket-writer.js'
+import { launchGrant, readableEndedSession } from '../../src/run/dev-ticket-writer.js'
 import { digest } from '../../src/run/dev-ticket-workspace.js'
 import { fixtureRoute } from './dev-ticket-writer.js'
 import { bindFixtureDevHost } from './dev-verified-host.js'
@@ -162,6 +162,8 @@ export async function checkWithdrawnLaunch(parent: ReturnType<typeof ticketWorkT
           prisma.task.update({ where: { id: activeTask }, data: { assignmentRevision } })
         await reassigned({ increment: 1 })
         await assert.rejects(runDevThread('dev_thread_read', { sessionId: stopped }, reader, connect), /Stale/)
+        assert.equal(await readableEndedSession(prisma, { workId: work.id, taskId: activeTask, teamId,
+          agentId }), undefined, 'a session it may not read is not offered')
         await reassigned({ decrement: 1 })
         const branch = 'nessie/' + activeTask + '/' + work.id
         const fresh = { type: 'worktree', baseRef: 'origin/main', branch, startFromOrigin: true }
