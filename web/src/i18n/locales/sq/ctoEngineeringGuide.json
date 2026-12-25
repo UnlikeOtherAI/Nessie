@@ -145,7 +145,8 @@
     "title": "Vendosni parazgjedhjet e kodimit dhe rishikimit me shumë modele",
     "text": [
       "Hapni <dev>Zhvillimi → Preferencat e modeleve</dev> për të vendosur cilat modele dhe nivele përpjekjeje merren me planifikimin, zbatimin, rregullimet e shpejta dhe rishikimet e pavarura në kompjuterët tuaj të lidhur.",
-      "Kombinimi i një familjeje modelesh për shkrimin e kodit me një familje tjetër për rishikim kundërshtar kap pikat e verbëra që një model i vetëm i humbet. Përditësoni preferencat sa herë shfaqen modele të reja në kompjuterët tuaj — ose rregullojini direkt nga MCP."
+      "Kombinimi i një familjeje modelesh për shkrimin e kodit me një familje tjetër për rishikim kundërshtar kap pikat e verbëra që një model i vetëm i humbet. Përditësoni preferencat sa herë shfaqen modele të reja në kompjuterët tuaj — ose rregullojini direkt nga MCP.",
+      "Si parazgjedhje, një agjent CTO kërkon një rishikues të pavarur për një ndryshim të vogël që zhbëhet lehtë. Kërkon dy, nga familje të ndryshme modelesh, kur ndryshimi prek hyrjen, lejet, faturimin, sekretet ose të dhënat e ruajtura, ose kur rreziku nuk është i qartë. Rregullat tuaja të rishikimit kanë gjithmonë përparësi."
     ]
   },
   "learning": {

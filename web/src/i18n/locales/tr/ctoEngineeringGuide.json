@@ -145,7 +145,8 @@
     "title": "Kodlama ve çok modelli inceleme varsayılanlarını ayarlayın",
     "text": [
       "Bağlı bilgisayarlarınızda planlama, uygulama, hızlı düzeltmeler ve bağımsız incelemeleri hangi modellerin ve çaba düzeylerinin yürüteceğini belirlemek için <dev>Geliştirme → Model tercihleri</dev> bölümünü açın.",
-      "Kod yazmak için bir model ailesini eleştirel inceleme için farklı bir model ailesiyle eşleştirmek, tek bir modelin gözden kaçırdığı kör noktaları yakalar. Bilgisayarlarınızda yeni modeller göründüğünde tercihleri güncelleyin — veya doğrudan MCP üzerinden ayarlayın."
+      "Kod yazmak için bir model ailesini eleştirel inceleme için farklı bir model ailesiyle eşleştirmek, tek bir modelin gözden kaçırdığı kör noktaları yakalar. Bilgisayarlarınızda yeni modeller göründüğünde tercihleri güncelleyin — veya doğrudan MCP üzerinden ayarlayın.",
+      "Varsayılan olarak bir CTO ajanı, geri alması kolay küçük bir değişiklik için tek bir bağımsız inceleyici ister. Değişiklik oturum açma, izinler, faturalandırma, gizli bilgiler veya saklanan verilerle ilgiliyse ya da risk belirsizse farklı model ailelerinden iki inceleyici ister. Kendi inceleme kurallarınız her zaman önce gelir."
     ]
   },
   "learning": {

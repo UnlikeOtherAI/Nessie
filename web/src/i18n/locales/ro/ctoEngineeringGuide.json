@@ -145,7 +145,8 @@
     "title": "Setează modelele implicite pentru programare și recenzii cu mai multe modele",
     "text": [
       "Deschide <dev>Dev → Preferințe modele</dev> pentru a alege ce modele și niveluri de efort se ocupă de planificare, implementare, remedieri rapide și recenzii independente pe calculatoarele conectate.",
-      "Asocierea unei familii de modele pentru scrierea codului cu alta pentru recenzia critică prinde puncte oarbe pe care un singur model le ratează. Actualizează preferințele ori de câte ori apar modele noi — sau ajustează-le direct din MCP."
+      "Asocierea unei familii de modele pentru scrierea codului cu alta pentru recenzia critică prinde puncte oarbe pe care un singur model le ratează. Actualizează preferințele ori de câte ori apar modele noi — sau ajustează-le direct din MCP.",
+      "În mod implicit, un agent CTO cere un singur recenzent independent pentru o modificare mică, ușor de anulat. Cere doi, din familii de modele diferite, când o modificare afectează autentificarea, permisiunile, facturarea, secretele sau datele stocate ori când riscul este neclar. Propriile tale reguli de recenzie au întotdeauna prioritate."
     ]
   },
   "learning": {

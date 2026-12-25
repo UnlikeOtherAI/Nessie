@@ -17,6 +17,7 @@ All 14 skills live under `docs/platform-skills/` and are generated into `api/src
 **Seeding and publication contract:**
 - `ensureInitialPlatformSkills` seeds new slugs as **draft** pages (never overwriting existing slugs). A platform superuser reviews and publishes them in **Admin → Advanced → Skills** before agents can use them.
 - Per-agent enablement lives in **Agent → Skills** (`AgentSkillSelection`). Multi-seat review models live in **Dev → Model Preferences** (`workTypeKey: 'review'`). When to invoke which skill or extra review seat lives in Team/Project `development.md`.
+- **Review depth:** `code-review` section 1 is the default when no rule decides: one independent reviewer for a small, reversible change with a clear scope, and two from different model families for a risky or unclear one. The notes on the two `review` presets carry the short form into the compiled prompt. The model judges the risk from the change; no code classifies it. A delivery policy, workflow review slots, `development.md` or a person's instruction always wins, and `dev_thread_review` enforces the policy whatever the skill says.
 
 ---
 

@@ -89,7 +89,8 @@
     "title": "Iestatiet kodēšanas un vairāku modeļu pārskata noklusējumus",
     "text": [
       "Atveriet <dev>Dev → Modeļu preferences</dev>, lai izvēlētos, kuri modeļi un piepūles līmeņi apstrādā plānošanu, ieviešanu, ātros labojumus un neatkarīgus pārskatus jūsu savienotajos datoros.",
-      "Vienas modeļu saimes izmantošana koda rakstīšanai kopā ar citu saimi kritiskam pārskatam palīdz atklāt aklās zonas, ko viens modelis palaiž garām. Atjauniniet preferences ikreiz, kad jūsu datoros parādās jauni modeļi — vai mainiet tās tieši caur MCP."
+      "Vienas modeļu saimes izmantošana koda rakstīšanai kopā ar citu saimi kritiskam pārskatam palīdz atklāt aklās zonas, ko viens modelis palaiž garām. Atjauniniet preferences ikreiz, kad jūsu datoros parādās jauni modeļi — vai mainiet tās tieši caur MCP.",
+      "Pēc noklusējuma CTO aģents mazām, viegli atceļamām izmaiņām prasa vienu neatkarīgu pārskatītāju. Divus, no dažādām modeļu saimēm, tas prasa, ja izmaiņas skar pierakstīšanos, atļaujas, norēķinus, noslēpumus vai saglabātos datus vai ja risks nav skaidrs. Jūsu pašu pārskatīšanas noteikumi vienmēr ir pirmajā vietā."
     ]
   },
   "learning": {

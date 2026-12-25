@@ -89,7 +89,8 @@
     "title": "Nastavte výchozí modely pro kódování a revize",
     "text": [
       "Otevřete <dev>Vývoj → Předvolby modelů</dev> a určete, které modely a úrovně úsilí řeší plánování, implementaci, rychlé opravy a nezávislé revize na připojených počítačích.",
-      "Spojení jedné rodiny modelů pro psaní kódu s jinou rodinou pro kritickou revizi odhalí slepá místa, která jeden model přehlédne. Předvolby aktualizujte, kdykoli se na počítačích objeví nové modely — nebo je upravte přímo přes MCP."
+      "Spojení jedné rodiny modelů pro psaní kódu s jinou rodinou pro kritickou revizi odhalí slepá místa, která jeden model přehlédne. Předvolby aktualizujte, kdykoli se na počítačích objeví nové modely — nebo je upravte přímo přes MCP.",
+      "CTO agent ve výchozím nastavení požádá u malé, snadno vratné změny o jednoho nezávislého revidujícího. O dva z různých rodin modelů požádá, když se změna týká přihlašování, oprávnění, fakturace, tajných údajů nebo uložených dat, nebo když riziko není jasné. Vaše vlastní pravidla pro revize mají vždy přednost."
     ]
   },
   "learning": {

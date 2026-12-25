@@ -145,7 +145,8 @@
     "title": "Issettja l-mudelli awtomatiċi għall-coding u reviżjoni b’diversi mudelli",
     "text": [
       "Iftaħ <dev>Żvilupp → Preferenzi tal-mudelli</dev> biex tiddeċiedi liema mudelli u livelli ta’ sforz jieħdu ħsieb l-ippjanar, l-implimentazzjoni, tiswijiet veloċi u reviżjonijiet indipendenti fuq il-kompjuters konnessi tiegħek.",
-      "Meta tgħaqqad familja waħda ta’ mudelli biex tikteb il-kodiċi ma’ familja oħra għal reviżjoni avversarja, taqbad nuqqasijiet li mudell wieħed jaqbeż. Aġġorna l-preferenzi kull meta mudelli ġodda jidhru fuq il-kompjuters tiegħek — jew aġġustahom direttament mill-MCP."
+      "Meta tgħaqqad familja waħda ta’ mudelli biex tikteb il-kodiċi ma’ familja oħra għal reviżjoni avversarja, taqbad nuqqasijiet li mudell wieħed jaqbeż. Aġġorna l-preferenzi kull meta mudelli ġodda jidhru fuq il-kompjuters tiegħek — jew aġġustahom direttament mill-MCP.",
+      "B’mod awtomatiku, aġent CTO jitlob reviżur indipendenti wieħed għal bidla żgħira li tista’ titreġġa’ lura faċilment. Jitlob tnejn, minn familji ta’ mudelli differenti, meta bidla tmiss id-dħul, il-permessi, il-kontijiet, is-sigrieti jew id-data maħżuna, jew meta r-riskju ma jkunx ċar. Ir-regoli ta’ reviżjoni tiegħek dejjem jiġu l-ewwel."
     ]
   },
   "learning": {

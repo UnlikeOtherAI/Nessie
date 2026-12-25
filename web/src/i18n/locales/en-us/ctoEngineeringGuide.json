@@ -89,7 +89,8 @@
     "title": "Set coding and multi-model review defaults",
     "text": [
       "Open <dev>Dev → Model preferences</dev> to decide which models and effort levels handle planning, implementation, fast fixes and independent reviews across your connected computers.",
-      "Pairing one model family for writing code with a different model family for adversarial review catches blind spots that a single model misses. Update preferences whenever new models appear on your computers — or adjust them straight from MCP."
+      "Pairing one model family for writing code with a different model family for adversarial review catches blind spots that a single model misses. Update preferences whenever new models appear on your computers — or adjust them straight from MCP.",
+      "By default, a CTO agent asks for one independent reviewer on a small change that is easy to undo. It asks for two, from different model families, when a change touches sign-in, permissions, billing, secrets or stored data, or when the risk is unclear. Your own review rules always come first."
     ]
   },
   "learning": {

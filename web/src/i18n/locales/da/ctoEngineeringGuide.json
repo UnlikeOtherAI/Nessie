@@ -89,7 +89,8 @@
     "title": "Sæt standarder for kodning og gennemgang med flere modeller",
     "text": [
       "Åbn <dev>Dev → Modelpræferencer</dev> for at vælge, hvilke modeller og indsatsniveauer der håndterer planlægning, implementering, hurtige rettelser og uafhængige gennemgange på dine tilsluttede computere.",
-      "At parre én modelfamilie til at skrive kode med en anden familie til kritisk gennemgang fanger blinde vinkler, som én model overser. Opdatér præferencerne, når nye modeller dukker op på dine computere — eller justér dem direkte fra MCP."
+      "At parre én modelfamilie til at skrive kode med en anden familie til kritisk gennemgang fanger blinde vinkler, som én model overser. Opdatér præferencerne, når nye modeller dukker op på dine computere — eller justér dem direkte fra MCP.",
+      "Som standard beder en CTO-agent om én uafhængig gennemgang af en lille ændring, der er let at fortryde. Den beder om to, fra forskellige modelfamilier, når en ændring berører login, tilladelser, fakturering, hemmeligheder eller gemte data, eller når risikoen er uklar. Dine egne regler for gennemgang kommer altid først."
     ]
   },
   "learning": {

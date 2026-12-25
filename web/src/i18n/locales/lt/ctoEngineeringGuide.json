@@ -89,7 +89,8 @@
     "title": "Nustatykite numatytuosius kodavimo ir kelių modelių peržiūros modelius",
     "text": [
       "Atverkite <dev>Dev → Modelių nuostatos</dev>, kad pasirinktumėte, kurie modeliai ir pastangų lygiai atlieka planavimą, įgyvendinimą, greitus pataisymus ir nepriklausomas peržiūras jūsų prijungtuose kompiuteriuose.",
-      "Suporuodami vieną modelių šeimą kodo rašymui su kita šeima kritinei peržiūrai, pastebėsite akląsias zonas, kurių vienas modelis nemato. Atnaujinkite nuostatas kaskart, kai jūsų kompiuteriuose atsiranda naujų modelių — arba koreguokite jas tiesiai per MCP."
+      "Suporuodami vieną modelių šeimą kodo rašymui su kita šeima kritinei peržiūrai, pastebėsite akląsias zonas, kurių vienas modelis nemato. Atnaujinkite nuostatas kaskart, kai jūsų kompiuteriuose atsiranda naujų modelių — arba koreguokite jas tiesiai per MCP.",
+      "Pagal numatytuosius nustatymus CTO agentas mažam, lengvai atšaukiamam pakeitimui prašo vieno nepriklausomo peržiūrėtojo. Dviejų, iš skirtingų modelių šeimų, jis prašo, kai pakeitimas liečia prisijungimą, leidimus, atsiskaitymą, slaptus duomenis ar saugomus duomenis arba kai rizika neaiški. Jūsų pačių peržiūros taisyklės visada svarbesnės."
     ]
   },
   "learning": {
