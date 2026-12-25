@@ -3,7 +3,7 @@
     "title": "Who can see billing",
     "text": [
       "Open <strong>Admin</strong> → <strong>Credits and billing</strong>, or follow the billing link in an alert or access notice.",
-      "Organisation owners and admins can see the bill, credits, subscriptions and payment history for all teams in the organisation. If you only administer a team, switch to that team and open <strong>Credits and billing</strong> to see its <strong>Team usage</strong>. Only organisation billing managers can see the shared balance or make payments."
+      "Organisation owners and admins can see the bill, credits, subscriptions and payment history for all teams in the organisation. If you only administer a team, switch to that team and open <strong>Credits and billing</strong> to see its <strong>Team usage</strong>. Organisation owners and admins are the organisation’s billing managers: only they can see the shared balance or make payments."
     ]
   },
   "setup": {
@@ -58,8 +58,8 @@
   "creditBudgets": {
     "title": "Credit budgets",
     "text": [
-      "Credit budgets never stop paid work; only running out of credits does. A credit target set for one run, or as an agent’s default, is advice: the agent aims to stay within it and still finishes the work.",
-      "Owners, admins and billing managers see each budget and what it has spent under <strong>Admin</strong> → <strong>Operations usage</strong>, on a page headed <strong>Usage and limits</strong>. If an older budget says it stops paid work at its cap, choose another rule in its row or press <strong>Delete</strong>."
+      "Credit budgets never stop paid work; only running out of credits does. An agent can have a default credit target for each run. It is advice: the agent aims to stay within it and still finishes the work. The web app has no field for it, so ask your Personal Assistant to set it, or use a connected app that is allowed to change agents.",
+      "Owners, admins and billing managers see each budget and what it has spent under <strong>Admin</strong> → <strong>Operations usage</strong>, on a page headed <strong>Usage and limits</strong>. If an older budget says it stops paid work at its cap, a billing manager can choose <strong>Inherit</strong> or <strong>No cap at this scope</strong> in its row, or press <strong>Delete</strong>."
     ]
   },
   "storage": {

@@ -61,7 +61,7 @@
         "Drag a few files into it: a price list, a contract, last month’s notes.",
         "In a conversation, ask your Personal Assistant to read them and write a one-page summary into the same folder. Watch it write.",
         "Open the summary, press <strong>Edit</strong> and change a line. Then open <strong>Version history</strong> to see both versions.",
-        "Right-click the summary, choose <strong>Sharing…</strong> and share it with a colleague."
+        "Right-click the summary, choose <strong>Share</strong> and share it with a colleague."
       ],
       "after": [
         "Every step is explained in the guides: <documents>Documents</documents>, <spreadsheets>Spreadsheets</spreadsheets> and <folderSync>Sync documents to your computer</folderSync>."
